@@ -2,8 +2,11 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use tokio::runtime::Handle;
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+
+use crate::history::{Plan, answered, plan, reconcile};
 
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
 use crate::server::{ServerSlot, Starting};
@@ -107,5 +110,22 @@ impl Adapter for OpenCodeAdapter {
             decisions: decisions_tx,
             process_group,
         })
+    }
+
+    fn reconcile(
+        &self,
+        request: ReconcileRequest,
+    ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
+        let check = match plan(request)? {
+            Plan::Check(check) => check,
+            Plan::Answer(verdict) => return Ok(answered(verdict)),
+        };
+
+        let (runtime, server) = self.server_for(&check.cwd)?;
+        let (reply, receiver) = oneshot::channel();
+
+        runtime.spawn(reconcile(check, server, self.timeouts.request, reply));
+
+        Ok(receiver)
     }
 }

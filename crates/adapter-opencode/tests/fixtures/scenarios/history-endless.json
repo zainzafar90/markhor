@@ -1,0 +1,31 @@
+{
+ "events": [],
+ "messages": [
+  {
+   "type": "user",
+   "id": "msg_u1",
+   "time": {
+    "created": 1792843200500
+   },
+   "text": "Say hello"
+  },
+  {
+   "repeat": 1100,
+   "message": {
+    "type": "assistant",
+    "id": "msg_a1",
+    "time": {
+     "created": 1792843201000,
+     "completed": 1792843201050
+    },
+    "agent": "build",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    },
+    "content": [],
+    "finish": "tool-calls"
+   }
+  }
+ ]
+}
