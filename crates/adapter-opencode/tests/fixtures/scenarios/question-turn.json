@@ -1,0 +1,52 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "question.asked",
+   "data": {
+    "sessionID": "{{session}}",
+    "id": "que_1",
+    "questions": [
+     {
+      "question": "Which one?",
+      "options": []
+     }
+    ]
+   }
+  },
+  {
+   "emit": "form.created",
+   "data": {
+    "form": {
+     "id": "frm_1",
+     "sessionID": "{{session}}",
+     "title": "Pick",
+     "fields": []
+    }
+   }
+  },
+  {
+   "wait": "form"
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "Done."
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ]
+}

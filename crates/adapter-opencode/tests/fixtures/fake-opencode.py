@@ -112,6 +112,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.route("POST")
 
+    def do_DELETE(self):
+        self.route("DELETE")
+
     def route(self, method):
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
@@ -150,6 +153,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"interrupted": True})
         if len(tail) == 3 and tail[0] == "permission":
             signal(session, "permission").set()
+            return self.reply(204, None)
+        if len(tail) == 2 and tail[0] == "form" and method == "DELETE":
+            signal(session, "form").set()
             return self.reply(204, None)
         if tail == ["prompt"]:
             user = f"msg_user_{session}"

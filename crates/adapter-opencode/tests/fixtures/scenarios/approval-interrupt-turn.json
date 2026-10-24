@@ -1,0 +1,59 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.tool.input.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1",
+    "name": "bash"
+   }
+  },
+  {
+   "emit": "session.tool.called",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1",
+    "input": {
+     "command": "touch zenro-approval-test"
+    }
+   }
+  },
+  {
+   "emit": "permission.asked",
+   "data": {
+    "sessionID": "{{session}}",
+    "id": "per_1",
+    "action": "bash",
+    "resources": [
+     "touch zenro-approval-test"
+    ],
+    "source": {
+     "type": "tool",
+     "messageID": "msg_a_{{session}}",
+     "id": "call_1"
+    }
+   }
+  },
+  {
+   "wait": "permission"
+  },
+  {
+   "wait": "interrupt"
+  },
+  {
+   "emit": "session.execution.interrupted",
+   "data": {
+    "sessionID": "{{session}}",
+    "reason": "user"
+   }
+  }
+ ]
+}
