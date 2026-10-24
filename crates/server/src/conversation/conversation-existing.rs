@@ -1,15 +1,22 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::chat_settings::Subagents;
+use zenro_contract::harness::Harness;
 use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
-use zenro_contract::write::ConversationMode;
+use zenro_contract::reply::ErrorCode;
+use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
-use crate::conversation::create::Stored;
+use crate::conversation::create::{Stored, reply};
+use crate::conversation::settings::{parse_subagents, requested_subagents};
 use crate::op_error::OpError;
+use crate::store::open::EnvironmentMeta;
 
 pub struct Existing {
     pub request_title: Option<String>,
     pub request_cwd: Option<String>,
     pub mode: ConversationMode,
+    /* as created; later settings changes don't count */
+    pub created_subagents: Subagents,
     pub stored: Stored,
 }
 
@@ -20,7 +27,10 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
             "SELECT c.request_title, c.request_cwd, c.title, c.cwd, c.default_model, c.harness,
                  c.project_id, c.worktree_id,
                  EXISTS (SELECT 1 FROM worktrees w WHERE w.conversation_id = c.conversation_id
-                         AND w.kind = 'folder')
+                         AND w.kind = 'folder'),
+                 c.subagents,
+                 (SELECT json_extract(j.envelope, '$.data.subagents') FROM journal j
+                  WHERE j.conversation_id = c.conversation_id AND j.type = 'conversation.created')
              FROM conversations c WHERE c.conversation_id = ?1",
             params![id.to_string()],
             |row| {
@@ -36,12 +46,13 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                     row.get::<_, Option<String>>(6)?,
                     row.get::<_, Option<String>>(7)?,
                     row.get::<_, bool>(8)?,
+                    (row.get::<_, String>(9)?, row.get::<_, String>(10)?),
                 ))
             },
         )
         .optional()?;
 
-    let Some((texts, harness, project_id, worktree_id, folder)) = row else {
+    let Some((texts, harness, project_id, worktree_id, folder, subagents)) = row else {
         return Ok(None);
     };
     let (request_title, request_cwd, title, cwd, default_model) = texts;
@@ -55,6 +66,7 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
         request_title,
         request_cwd,
         mode,
+        created_subagents: parse_subagents(&subagents.1)?,
         stored: Stored {
             title,
             cwd,
@@ -66,6 +78,53 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
             worktree_id: worktree_id
                 .map(|id| parse_uuid(&id).map(WorktreeId))
                 .transpose()?,
+            subagents: parse_subagents(&subagents.0)?,
         },
     }))
+}
+
+/* same id: same body replays, else conflict */
+pub fn replay(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    body: &CreateConversation,
+    harness: Harness,
+) -> Result<Option<ConversationCreatedReply>, OpError> {
+    let Some(existing) = find_existing(conn, body.conversation_id)? else {
+        return Ok(None);
+    };
+    let same = existing.request_title == body.title
+        && existing.request_cwd == body.cwd
+        && existing.stored.harness == harness
+        && existing.stored.project_id == body.project_id
+        && existing.mode == body.mode.unwrap_or(ConversationMode::InFolder)
+        && existing.created_subagents == requested_subagents(body, harness);
+
+    if !same {
+        return Err(OpError::rejected(
+            ErrorCode::ConversationIdConflict,
+            "conversation_id was already used with a different body",
+        ));
+    }
+
+    Ok(Some(reply(
+        meta,
+        body.conversation_id,
+        true,
+        existing.stored,
+    )))
+}
+
+pub fn require_enabled(enabled: bool, harness: Harness) -> Result<(), OpError> {
+    if enabled {
+        return Ok(());
+    }
+
+    Err(OpError::rejected(
+        ErrorCode::Unsupported,
+        format!(
+            "harness {} is not enabled on this server; nothing was stored",
+            harness.as_str()
+        ),
+    ))
 }

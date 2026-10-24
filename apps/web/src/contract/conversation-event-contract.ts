@@ -1,3 +1,4 @@
+import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 import { readExact, readOptionalUuid } from "./contract-reader.ts";
 import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
@@ -8,11 +9,13 @@ export type ConversationCreated = {
   cwd: string;
   harness: Harness;
   project_id: string | null;
+  subagents: Subagents;
 };
 
 export type ConversationEventBody =
   | { type: "conversation.created"; data: ConversationCreated }
-  | { type: "conversation.titled"; data: { title: string; source: TitleSource } };
+  | { type: "conversation.titled"; data: { title: string; source: TitleSource } }
+  | { type: "conversation.settings_changed"; data: { subagents: Subagents } };
 
 export function readConversationEvent(
   type: ConversationEventBody["type"],
@@ -28,8 +31,19 @@ export function readConversationEvent(
     };
   }
 
+  if (type === "conversation.settings_changed") {
+    const data = readExact(value, path, ["subagents"]);
+
+    return { type, data: { subagents: data.oneOf("subagents", SUBAGENTS) } };
+  }
+
   /* project_id is absent before v8 */
-  const data = readExact(value, path, ["title", "default_model", "cwd", "harness"], ["project_id"]);
+  const data = readExact(
+    value,
+    path,
+    ["title", "default_model", "cwd", "harness", "subagents"],
+    ["project_id"],
+  );
 
   return {
     type,
@@ -39,6 +53,7 @@ export function readConversationEvent(
       cwd: data.str("cwd"),
       harness: data.oneOf("harness", HARNESSES),
       project_id: readOptionalUuid(data, "project_id"),
+      subagents: data.oneOf("subagents", SUBAGENTS),
     },
   };
 }

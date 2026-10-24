@@ -1,0 +1,35 @@
+use serde::{Deserialize, Serialize};
+
+use crate::ids::{ConversationId, EnvironmentId};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Subagents {
+    On,
+    Off,
+}
+
+impl Subagents {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::On => "on",
+            Self::Off => "off",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChatSettings {
+    pub subagents: Subagents,
+}
+
+/* uncached_reread: the next turn misses the cache once */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChatSettingsReply {
+    pub environment_id: EnvironmentId,
+    pub replayed: bool,
+    pub conversation_id: ConversationId,
+    pub subagents: Subagents,
+    pub uncached_reread: bool,
+}

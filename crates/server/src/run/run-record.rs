@@ -1,7 +1,7 @@
 use rusqlite::{Connection, params};
 use zenro_contract::block::{run_status_block_id, user_block_id};
 use zenro_contract::command::CommandStatus;
-use zenro_contract::event::{Event, RunEndStatus, Usage};
+use zenro_contract::event::{Event, RunEndStatus};
 use zenro_contract::ids::{BlockId, CommandId, ConversationId, NativeSessionId, RunId};
 
 use crate::approval::expire::expire_run_approvals;
@@ -124,12 +124,6 @@ pub fn record_delta(
     )?;
 
     scope.journal(conn, &at, event)
-}
-
-pub fn record_usage(conn: &Connection, scope: &RunScope, usage: Usage) -> Result<(), OpError> {
-    let at = now(conn)?;
-
-    scope.journal(conn, &at, Event::RunUsage(usage))
 }
 
 /* dispatch step 4: end, then pause unless completed */

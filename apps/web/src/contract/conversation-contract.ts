@@ -1,5 +1,6 @@
 import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
+import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 
 export const CONVERSATION_STATUSES = [
   "idle",
@@ -58,6 +59,8 @@ export type CreateConversation = {
   harness: Harness | null;
   project_id: string | null;
   mode: ConversationMode | null;
+  /* absent: the harness default */
+  subagents?: Subagents | null;
 };
 
 export type ConversationCreatedReply = {
@@ -70,6 +73,7 @@ export type ConversationCreatedReply = {
   harness: Harness;
   project_id: string | null;
   worktree_id: string | null;
+  subagents: Subagents;
 };
 
 function readSummary(value: unknown, path: string): ConversationSummary {
@@ -116,7 +120,7 @@ export function readCreateConversation(value: unknown): CreateConversation {
     value,
     "create",
     ["conversation_id", "title", "cwd"],
-    ["harness", "project_id", "mode"],
+    ["harness", "project_id", "mode", "subagents"],
   );
 
   return {
@@ -126,6 +130,7 @@ export function readCreateConversation(value: unknown): CreateConversation {
     harness: body.nullableOneOf("harness", HARNESSES),
     project_id: readOptionalUuid(body, "project_id"),
     mode: body.nullableOneOf("mode", CONVERSATION_MODES),
+    subagents: body.nullableOneOf("subagents", SUBAGENTS),
   };
 }
 
@@ -160,6 +165,7 @@ export function readConversationCreatedReply(value: unknown): ConversationCreate
     "harness",
     "project_id",
     "worktree_id",
+    "subagents",
   ]);
 
   return {
@@ -172,5 +178,6 @@ export function readConversationCreatedReply(value: unknown): ConversationCreate
     harness: reply.oneOf("harness", HARNESSES),
     project_id: readNullableUuid(reply, "project_id"),
     worktree_id: readNullableUuid(reply, "worktree_id"),
+    subagents: reply.oneOf("subagents", SUBAGENTS),
   };
 }

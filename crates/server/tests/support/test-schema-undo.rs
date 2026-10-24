@@ -16,8 +16,33 @@ SET sql = replace(sql, 'conversation_id TEXT,', 'conversation_id TEXT NOT NULL,'
 WHERE type = 'table' AND name = 'journal';
 ";
 
+/* v8: input_tokens usage, no subagents setting */
+const BACK_TO_V8: &str = "
+DROP TRIGGER journal_no_update;
+UPDATE journal SET envelope = json_remove(envelope, '$.data.subagents')
+WHERE type = 'conversation.created';
+UPDATE journal SET envelope = json_set(envelope, '$.data', json_object(
+    'input_tokens', json_extract(envelope, '$.data.run.uncached_input_tokens'),
+    'output_tokens', json_extract(envelope, '$.data.run.output_tokens'),
+    'cache_read_tokens', json_extract(envelope, '$.data.run.cache_read_tokens'),
+    'cache_write_tokens', json_extract(envelope, '$.data.run.cache_write_tokens')))
+WHERE type = 'run.usage';
+CREATE TRIGGER journal_no_update BEFORE UPDATE ON journal
+BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
+DROP TABLE usage_checkpoints;
+ALTER TABLE conversations DROP COLUMN subagents;
+UPDATE environment SET schema_version = 8;
+";
+
+/* leaves the database exactly as v8 shaped it */
+pub fn undo_v9(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V8).unwrap();
+}
+
 /* leaves the database exactly as v7 shaped it */
 pub fn undo_v8(conn: &Connection) {
+    undo_v9(conn);
+
     let version: i64 = conn
         .query_row("PRAGMA schema_version", [], |row| row.get(0))
         .unwrap();

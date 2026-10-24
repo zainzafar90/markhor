@@ -5,6 +5,7 @@ use serde_json::Value;
 use tempfile::TempDir;
 use zenro_adapter_codex::{CodexAdapter, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
+use zenro_contract::chat_settings::Subagents;
 use zenro_contract::ids::{NativeSessionId, RunId};
 
 pub const FAKE_THREAD: &str = "019a0000-0000-7000-8000-00000000c0de";
@@ -79,6 +80,7 @@ impl FakeCodex {
             native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
             resume,
             references: Vec::new(),
+            subagents: Subagents::On,
         }
     }
 

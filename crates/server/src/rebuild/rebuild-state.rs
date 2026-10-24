@@ -1,4 +1,5 @@
 use rusqlite::{Connection, params};
+use zenro_contract::chat_settings::Subagents;
 use zenro_contract::command::{CommandStatus, Receipt};
 use zenro_contract::event::{ApprovalStatus, TitleSource};
 use zenro_contract::ids::{ApprovalId, ConversationId};
@@ -56,6 +57,14 @@ pub fn set_title(
     )?;
 
     Ok(())
+}
+
+pub fn set_subagents(
+    conn: &Connection,
+    id: ConversationId,
+    subagents: Subagents,
+) -> Result<(), OpError> {
+    set_conversation(conn, id, "subagents = ?2", Some(subagents.as_str()))
 }
 
 pub fn insert_command(

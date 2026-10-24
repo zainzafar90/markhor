@@ -36,6 +36,7 @@ mod server;
 mod server_start;
 mod setup;
 mod sse;
+mod subagents;
 mod turn;
 mod wire;
 

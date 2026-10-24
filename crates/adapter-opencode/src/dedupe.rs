@@ -1,8 +1,9 @@
 use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::event::Usage;
+use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::bus::Kind;
 use crate::normalize::Normalizer;
+use crate::payload::Tokens;
 
 impl Normalizer {
     pub(crate) fn delta(
@@ -79,19 +80,38 @@ impl Normalizer {
         })
     }
 
+    /* steps and side calls, each counted once */
     pub fn total_usage(&self) -> Option<Usage> {
-        if self.usage.is_empty() {
-            return None;
-        }
-
-        let steps = self.usage.values();
-        let cached: Vec<(u64, u64)> = steps.clone().filter_map(|tokens| tokens.cache).collect();
+        let run = self
+            .usage
+            .values()
+            .map(token_counts)
+            .reduce(|total, more| total.plus(&more))?;
+        let completeness = if self.children.is_empty() {
+            UsageCompleteness::Complete
+        } else {
+            UsageCompleteness::ChildrenUnknown
+        };
 
         Some(Usage {
-            input_tokens: steps.clone().map(|tokens| tokens.input).sum(),
-            output_tokens: steps.map(|tokens| tokens.output).sum(),
-            cache_read_tokens: (!cached.is_empty()).then(|| cached.iter().map(|c| c.0).sum()),
-            cache_write_tokens: (!cached.is_empty()).then(|| cached.iter().map(|c| c.1).sum()),
+            scope: UsageScope::SelfOnly,
+            completeness,
+            run: Some(run),
+            session: self.session_total.as_ref().map(token_counts),
+            models: Vec::new(),
         })
+    }
+}
+
+/* input excludes cache; reasoning is billed output */
+fn token_counts(tokens: &Tokens) -> TokenCounts {
+    TokenCounts {
+        uncached_input_tokens: tokens.input,
+        cache_read_tokens: tokens.cache.map(|cache| cache.0),
+        cache_write_tokens: tokens.cache.map(|cache| cache.1),
+        cache_write_5m_tokens: None,
+        cache_write_1h_tokens: None,
+        output_tokens: tokens.output + tokens.reasoning,
+        reported_cost_usd: tokens.cost,
     }
 }

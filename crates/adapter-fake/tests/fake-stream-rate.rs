@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
+use zenro_contract::chat_settings::Subagents;
 use zenro_contract::ids::{NativeSessionId, RunId};
 
 #[tokio::test]
@@ -17,6 +18,7 @@ async fn a_stream_directive_holds_its_token_rate() {
         native_session_id: NativeSessionId("fake".to_owned()),
         resume: false,
         references: Vec::new(),
+        subagents: Subagents::On,
     };
     let started = Instant::now();
     let mut handle = adapter.start_turn(request).unwrap();

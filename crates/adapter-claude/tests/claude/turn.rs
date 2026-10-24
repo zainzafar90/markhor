@@ -1,7 +1,7 @@
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::event::Usage;
 use zenro_contract::ids::NativeSessionId;
+use zenro_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 #[tokio::test]
 async fn text_turn_streams_deltas_usage_and_one_completed_end() {
@@ -33,12 +33,7 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
             AdapterEvent::TextDelta("Hello".into()),
             AdapterEvent::TextDelta(" there".into()),
             AdapterEvent::TextDelta("!".into()),
-            AdapterEvent::Usage(Usage {
-                input_tokens: 18,
-                output_tokens: 12,
-                cache_read_tokens: Some(49648),
-                cache_write_tokens: Some(3719),
-            }),
+            AdapterEvent::Usage(golden_usage()),
             AdapterEvent::Ended {
                 status: TurnEndStatus::Completed,
                 error: None,
@@ -141,4 +136,32 @@ async fn session_id_mismatch_fails_before_any_output() {
             .as_str()
         )
     );
+}
+
+fn golden_usage() -> Usage {
+    let counts = TokenCounts {
+        uncached_input_tokens: 18,
+        cache_read_tokens: Some(49648),
+        cache_write_tokens: Some(3719),
+        cache_write_5m_tokens: None,
+        cache_write_1h_tokens: None,
+        output_tokens: 12,
+        reported_cost_usd: Some(0.0145),
+    };
+
+    Usage {
+        scope: UsageScope::Tree,
+        completeness: UsageCompleteness::Complete,
+        run: Some(TokenCounts {
+            cache_write_5m_tokens: Some(19),
+            cache_write_1h_tokens: Some(3700),
+            ..counts
+        }),
+        session: Some(counts),
+        models: vec![ModelUsage {
+            model: "claude-haiku-4-5-20251001".into(),
+            run: Some(counts),
+            session: Some(counts),
+        }],
+    }
 }

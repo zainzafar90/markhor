@@ -10,4 +10,5 @@ mod interrupt;
 mod reconcile;
 mod reference;
 mod shared;
+mod subagents;
 mod turn;
