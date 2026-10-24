@@ -5,6 +5,7 @@ import { chromium, type Browser } from "playwright";
 
 import { openClient } from "./bench-browser.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
+import { followGates } from "./bench-gates-follow.ts";
 import { switchingGates } from "./bench-gates-switching.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { describeRun } from "./bench-notes.ts";
@@ -14,6 +15,7 @@ import { findArtifacts, seedHistory, startZenro, type Artifacts } from "./bench-
 import { runColdOpens } from "./scenario-cold-open.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
+import { runFollow } from "./scenario-follow.ts";
 import { runScroll } from "./scenario-scroll.ts";
 import { runStreaming } from "./scenario-stream.ts";
 
@@ -96,9 +98,13 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
     const server = await startZenro(artifacts, dir);
 
     try {
+      console.log("bench: S8 follow while streaming");
+
+      const follow = await runFollow(browser, server);
+
       console.log(`bench: S3-S5 streaming for ${sizes.streamSeconds} s`);
 
-      return await runStreaming(browser, server, sizes);
+      return { follow, stream: await runStreaming(browser, server, sizes) };
     } finally {
       await server.stop();
     }
@@ -115,9 +121,13 @@ async function main(): Promise<number> {
     const machine = await machineInfo(browser.version(), ROOT);
     const seeded = await seededScenarios(browser, artifacts, options.sizes);
     const preload = await preloadScenario(browser, artifacts, options.sizes);
-    const stream = await streamingScenarios(browser, artifacts, options.sizes);
-    const results: Results = { ...seeded, preload, stream };
-    const gates = [...evaluateGates(results), ...switchingGates(results)];
+    const streaming = await streamingScenarios(browser, artifacts, options.sizes);
+    const results: Results = { ...seeded, preload, ...streaming };
+    const gates = [
+      ...evaluateGates(results),
+      ...switchingGates(results),
+      ...followGates(results.follow),
+    ];
     const report = { startedAt, options, machine, gates, notes: describeRun(results), results };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
     const failed = gates.filter((gate) => !gate.pass);

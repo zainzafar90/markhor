@@ -39,6 +39,7 @@ export function useTranscriptScroll(
   const viewport = useRef<HTMLDivElement | null>(null);
   const follow = useRef<FollowState>({ stuck: true, lastTop: null });
   const anchor = useRef<Anchor | null>(null);
+  const totalSize = useRef(0);
   const virtualizer = useVirtualizer({
     count: order.length,
     getScrollElement: () => viewport.current,
@@ -47,6 +48,22 @@ export function useTranscriptScroll(
     overscan: 6,
     paddingStart: 56,
     paddingEnd: 8,
+    /* pin before paint, not a render later */
+    onChange: (instance) => {
+      const total = instance.getTotalSize();
+      const element = viewport.current;
+
+      if (total === totalSize.current) {
+        return;
+      }
+
+      totalSize.current = total;
+
+      if (element && follow.current.stuck) {
+        element.scrollTop = element.scrollHeight;
+        follow.current.lastTop = element.scrollTop;
+      }
+    },
   });
 
   const saveAnchor = useCallback(() => {
