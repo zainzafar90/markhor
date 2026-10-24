@@ -8,6 +8,7 @@ use zenro_contract::event::RunEndStatus;
 use zenro_contract::harness::Harness;
 
 use crate::dispatch::pump::pump_events;
+use crate::dispatch::references::turn_input;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::process::own::{owned_process, remember_process};
@@ -60,15 +61,25 @@ async fn drive(
         return finish(ctx, scope, outcome).await;
     }
 
+    let (text, references) = match turn_input(&ctx.store, &claim).await {
+        Ok(input) => input,
+        Err(error) => {
+            let outcome = RunOutcome::Ended {
+                status: RunEndStatus::Failed,
+                error: Some(format!("could not read project references: {error}")),
+            };
+
+            return finish(ctx, scope, outcome).await;
+        }
+    };
     let request = TurnRequest {
         run_id: claim.run_id,
         cwd: claim.cwd,
-        text: claim.text,
+        text,
         model: claim.model,
         native_session_id: claim.native_session_id,
         resume: claim.resume,
-        /* integrator: project references land next */
-        references: Vec::new(),
+        references,
     };
 
     let (handle, owned) = match start_turn(ctx, claim.harness, request).await {

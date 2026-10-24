@@ -46,17 +46,59 @@ pub fn append(
     new: NewEvent,
 ) -> Result<EventEnvelope, OpError> {
     let conversation_id = new.conversation_id;
+    let envelope = insert_envelope(
+        conn,
+        meta,
+        at,
+        Some(conversation_id),
+        new.run_id,
+        new.command_id,
+        new.event,
+    )?;
+    let touched = conn.execute(
+        "UPDATE conversations SET revision = revision + 1, last_activity_at = ?2
+         WHERE conversation_id = ?1",
+        params![conversation_id.to_string(), at],
+    )?;
+
+    if touched != 1 {
+        return Err(OpError::Persistence(format!(
+            "conversation {conversation_id} missing while journaling"
+        )));
+    }
+
+    Ok(envelope)
+}
+
+/* project.* events; no conversation revision moves */
+pub fn append_project(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    at: &str,
+    event: Event,
+) -> Result<EventEnvelope, OpError> {
+    insert_envelope(conn, meta, at, None, None, None, event)
+}
+
+fn insert_envelope(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    at: &str,
+    conversation_id: Option<ConversationId>,
+    run_id: Option<RunId>,
+    command_id: Option<CommandId>,
+    event: Event,
+) -> Result<EventEnvelope, OpError> {
     let envelope = EventEnvelope {
         environment_id: meta.environment_id,
         journal_generation: meta.journal_generation,
         seq: next_seq(conn)?,
-        conversation_id: Some(conversation_id),
-        run_id: new.run_id,
-        command_id: new.command_id,
+        conversation_id,
+        run_id,
+        command_id,
         at: at.to_owned(),
-        event: new.event,
+        event,
     };
-
     let value = serde_json::to_value(&envelope)?;
     let event_type = value["type"]
         .as_str()
@@ -69,25 +111,13 @@ pub fn append(
         params![
             to_i64(envelope.seq)?,
             to_i64(envelope.journal_generation)?,
-            conversation_id.to_string(),
-            envelope.run_id.map(|id| id.to_string()),
-            envelope.command_id.map(|id| id.to_string()),
+            conversation_id.map(|id| id.to_string()),
+            run_id.map(|id| id.to_string()),
+            command_id.map(|id| id.to_string()),
             event_type,
             value.to_string(),
         ],
     )?;
-
-    let touched = conn.execute(
-        "UPDATE conversations SET revision = revision + 1, last_activity_at = ?2
-         WHERE conversation_id = ?1",
-        params![conversation_id.to_string(), at],
-    )?;
-
-    if touched != 1 {
-        return Err(OpError::Persistence(format!(
-            "conversation {conversation_id} missing while journaling"
-        )));
-    }
 
     Ok(envelope)
 }

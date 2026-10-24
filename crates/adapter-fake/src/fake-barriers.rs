@@ -9,6 +9,8 @@ pub enum Point {
     AfterClaim,
     MidStream,
     AfterEnded,
+    AfterWorktreeAdd,
+    AfterWorktreeRemove,
 }
 
 struct Gate {

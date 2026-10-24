@@ -2,11 +2,13 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use tokio::sync::{Notify, watch};
+use zenro_adapter_fake::Barriers;
 use zenro_contract::ids::EnvironmentId;
 
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::AccessToken;
 use crate::command::submit::SubmitContext;
+use crate::project::paths::WorkspaceRoots;
 use crate::store::handle::Store;
 
 pub struct App {
@@ -17,6 +19,8 @@ pub struct App {
     pub token: AccessToken,
     pub limiter: RateLimiter,
     pub shutdown: watch::Receiver<bool>,
+    pub roots: WorkspaceRoots,
+    pub barriers: Arc<Barriers>,
 }
 
 impl App {

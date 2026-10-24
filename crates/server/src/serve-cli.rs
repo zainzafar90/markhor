@@ -9,6 +9,7 @@ use crate::access::bind_guard::check_bind;
 use crate::access::cors::allowed_origins;
 use crate::adapter_select::select_adapters;
 use crate::admin_cli::AdminCommand;
+use crate::project::paths::WorkspaceRoots;
 use crate::run::reconcile::RECONCILE_TIMEOUT;
 use crate::server_start::ServerConfig;
 
@@ -49,6 +50,8 @@ pub struct ServeArgs {
     pub harnesses: Vec<Harness>,
     #[arg(long, help = "Allow a non-private --bind; put TLS in front first")]
     pub allow_public_bind: bool,
+    #[arg(long, help = "Where new and cloned projects go (default ~/projects)")]
+    pub projects_root: Option<PathBuf>,
 }
 
 pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
@@ -79,7 +82,14 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         adapters,
         barriers,
         reconcile_timeout: RECONCILE_TIMEOUT,
+        roots: workspace_roots(args.projects_root)?,
     })
+}
+
+fn workspace_roots(projects_root: Option<PathBuf>) -> Result<WorkspaceRoots, String> {
+    let home = std::env::var_os("HOME").ok_or_else(|| "HOME is not set".to_owned())?;
+
+    WorkspaceRoots::resolve(&PathBuf::from(home), projects_root.as_deref())
 }
 
 pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {

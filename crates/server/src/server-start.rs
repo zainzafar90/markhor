@@ -17,12 +17,14 @@ use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::http::router::build_router;
 use crate::op_error::OpError;
+use crate::project::paths::WorkspaceRoots;
 use crate::run::boot::recover_at_boot;
 use crate::run::reconcile::{Reconciler, reconcile_all};
 use crate::server_app::App;
 use crate::store::handle::Store;
 use crate::store::lock::{DataDirLock, lock_data_dir};
 use crate::store::open::DATABASE_FILE;
+use crate::worktree::reconcile::reconcile_at_boot;
 
 const RUN_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
@@ -35,6 +37,7 @@ pub struct ServerConfig {
     pub adapters: Adapters,
     pub barriers: Arc<Barriers>,
     pub reconcile_timeout: Duration,
+    pub roots: WorkspaceRoots,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -62,6 +65,7 @@ pub struct RunningServer {
     serve: JoinHandle<std::io::Result<()>>,
     scheduler: JoinHandle<()>,
     reconcile: JoinHandle<()>,
+    worktrees: JoinHandle<()>,
     _lock: DataDirLock,
 }
 
@@ -92,6 +96,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         token,
         limiter: RateLimiter::new(),
         shutdown: shutdown_rx.clone(),
+        roots: config.roots.clone(),
+        barriers: config.barriers.clone(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)
@@ -120,6 +126,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         timeout: config.reconcile_timeout,
     };
     let reconcile_task = tokio::spawn(reconcile_all(reconciler, boot.asked));
+    let worktrees_task = tokio::spawn(reconcile_at_boot(store.clone(), config.barriers.clone()));
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,
@@ -141,6 +148,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         serve,
         scheduler: scheduler_task,
         reconcile: reconcile_task,
+        worktrees: worktrees_task,
         _lock: lock,
     })
 }
@@ -184,5 +192,6 @@ impl RunningServer {
 
         self.scheduler.abort();
         self.reconcile.abort();
+        self.worktrees.abort();
     }
 }

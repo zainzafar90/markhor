@@ -6,6 +6,7 @@ use zenro_contract::reconcile::RecoveryNote;
 
 use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::op_error::OpError;
+use crate::project::chat::touch_project;
 use crate::rebuild::blocks::{
     EventRow, approval_block, end_block, text_block, tool_call_block, tool_result_block, user_block,
 };
@@ -13,12 +14,12 @@ use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
     insert_command, resolve_approval, set_command, set_conversation, set_title, touch_conversation,
 };
+use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
 
 /* mirrors each write path, in journal order */
 pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), OpError> {
     let Some(conversation) = envelope.conversation_id else {
-        /* integrator: project events replay with the server work */
-        return Ok(());
+        return replay_project(conn, envelope);
     };
 
     let row = EventRow::from(&envelope, conversation);
@@ -27,16 +28,22 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     match envelope.event {
         Event::RunUsage(_) => Ok(()),
-        /* integrator: workspace events replay with the server work */
-        Event::ConversationArchived {}
+        event @ (Event::ConversationArchived {}
         | Event::ConversationUnarchived {}
         | Event::ProjectCreated(_)
         | Event::ProjectUpdated(_)
         | Event::ProjectRemoved { .. }
         | Event::WorktreeCreated(_)
         | Event::WorktreeStateChanged { .. }
-        | Event::WorktreePublished { .. } => Ok(()),
-        Event::ConversationCreated { title, .. } => set_title(conn, conversation, &title, None),
+        | Event::WorktreePublished { .. }) => {
+            replay_chat_workspace(conn, conversation, &envelope.at, event)
+        }
+        Event::ConversationCreated {
+            title, project_id, ..
+        } => {
+            set_title(conn, conversation, &title, None)?;
+            join_project(conn, conversation, project_id, &envelope.at)
+        }
         Event::ConversationTitled { title, source } => {
             set_title(conn, conversation, &title, Some(source))
         }
@@ -44,6 +51,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             set_recovery(conn, row.command()?, &RecoveryNote { outcome, evidence })
         }
         Event::CommandAccepted(accepted) => {
+            touch_project(conn, conversation, &envelope.at)?;
+
             if accepted.receipt.kind == CommandKind::Interrupt {
                 return insert_command(conn, &accepted.receipt, CommandStatus::Completed);
             }
