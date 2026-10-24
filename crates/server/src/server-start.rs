@@ -84,6 +84,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             harness: config.harness.clone(),
             scheduler: scheduler.clone(),
             active_runs: active_runs.clone(),
+            can_interrupt: config.adapter.capabilities().interrupt,
         },
         scheduler: scheduler.clone(),
         token,

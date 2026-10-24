@@ -7,7 +7,7 @@ use crate::command::receipt::parse_uuid;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 
-pub fn validate_shape(body: &SubmitCommand) -> Result<(), OpError> {
+pub fn validate_shape(body: &SubmitCommand, can_interrupt: bool) -> Result<(), OpError> {
     match body.kind {
         CommandKind::Steer => Err(OpError::rejected(
             ErrorCode::Unsupported,
@@ -18,6 +18,10 @@ pub fn validate_shape(body: &SubmitCommand) -> Result<(), OpError> {
         }
         CommandKind::QueueNext if body.expected_run_id.is_some() => Err(OpError::invalid(
             "queue_next must not carry expected_run_id",
+        )),
+        CommandKind::Interrupt if !can_interrupt => Err(OpError::rejected(
+            ErrorCode::Unsupported,
+            "this adapter cannot interrupt; nothing was stored",
         )),
         CommandKind::Interrupt if body.expected_run_id.is_none() => {
             Err(OpError::invalid("interrupt needs expected_run_id"))
