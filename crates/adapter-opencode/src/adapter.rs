@@ -1,12 +1,12 @@
 use std::path::PathBuf;
-use std::sync::Arc;
 use std::time::Duration;
 
+use tokio::runtime::Handle;
 use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
 
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
-use crate::server::ServerSlot;
+use crate::server::{ServerSlot, Starting};
 use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
@@ -36,8 +36,8 @@ pub struct OpenCodeAdapter {
     timeouts: Timeouts,
     /* dropped first: turns see shutdown, not death */
     shutdown: watch::Sender<()>,
-    /* last owner; dropping it kills the server */
-    server: Arc<ServerSlot>,
+    /* dropping it kills the server */
+    server: ServerSlot,
 }
 
 impl OpenCodeAdapter {
@@ -48,12 +48,26 @@ impl OpenCodeAdapter {
             binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
             timeouts,
             shutdown,
-            server: Arc::new(ServerSlot::new(timeouts.start)),
+            server: ServerSlot::new(timeouts.start),
         }
     }
 
     pub fn from_env() -> Self {
         Self::new(None, Timeouts::default())
+    }
+
+    fn server_for(&self, cwd: &str) -> Result<(Handle, Starting), AdapterError> {
+        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
+
+        let runtime = Handle::try_current()
+            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
+
+        let server = self
+            .server
+            .ensure(&binary, cwd)
+            .map_err(AdapterError::Spawn)?;
+
+        Ok((runtime, server))
     }
 }
 
@@ -68,10 +82,8 @@ impl Adapter for OpenCodeAdapter {
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
         validate_request(&request)?;
 
-        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
-
-        let runtime = tokio::runtime::Handle::try_current()
-            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
+        let (runtime, server) = self.server_for(&request.cwd)?;
+        let process_group = Some(server.group);
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
@@ -79,8 +91,7 @@ impl Adapter for OpenCodeAdapter {
 
         let setup = TurnSetup {
             request,
-            binary,
-            server: Arc::clone(&self.server),
+            server,
             events: events_tx,
             interrupt: interrupt_rx,
             decisions: decisions_rx,
@@ -94,7 +105,7 @@ impl Adapter for OpenCodeAdapter {
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,
-            process_group: None,
+            process_group,
         })
     }
 }

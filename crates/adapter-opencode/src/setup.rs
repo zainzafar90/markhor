@@ -1,12 +1,9 @@
-use std::path::Path;
-use std::sync::Arc;
-
 use zenro_contract::adapter::TurnRequest;
 
 use crate::adapter::Timeouts;
 use crate::api::{SessionApi, create_session};
 use crate::launch::model_ref;
-use crate::server::{Live, ServerSlot};
+use crate::server::{Live, Starting};
 use crate::sse::EventStream;
 
 pub struct Prepared {
@@ -17,14 +14,11 @@ pub struct Prepared {
 }
 
 pub async fn prepare(
-    server: Arc<ServerSlot>,
-    binary: &Path,
+    server: Starting,
     request: &TurnRequest,
     timeouts: &Timeouts,
 ) -> Result<Prepared, String> {
-    let live = server.acquire(binary, &request.cwd).await?;
-
-    drop(server);
+    let live = server.live().await?;
 
     let stream = EventStream::open(&live.endpoint, timeouts.request)
         .await
