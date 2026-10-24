@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::chat_settings::Subagents;
 use crate::command::Receipt;
 use crate::harness::Harness;
 use crate::ids::{
@@ -38,9 +39,12 @@ pub enum Event {
         /* absent in events journaled before v8 */
         #[serde(default)]
         project_id: Option<ProjectId>,
+        subagents: Subagents,
     },
     #[serde(rename = "conversation.titled")]
     ConversationTitled { title: String, source: TitleSource },
+    #[serde(rename = "conversation.settings_changed")]
+    ConversationSettingsChanged { subagents: Subagents },
     #[serde(rename = "command.accepted")]
     CommandAccepted(AcceptedCommand),
     #[serde(rename = "command.resolved")]

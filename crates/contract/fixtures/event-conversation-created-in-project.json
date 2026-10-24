@@ -12,6 +12,7 @@
     "default_model": "default",
     "cwd": "/home/zain/projects/zenro-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
     "harness": "claude",
-    "project_id": "01920000-0000-7000-8000-000000001001"
+    "project_id": "01920000-0000-7000-8000-000000001001",
+    "subagents": "off"
   }
 }

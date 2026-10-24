@@ -4,5 +4,6 @@
   "cwd": null,
   "harness": null,
   "project_id": null,
-  "mode": null
+  "mode": null,
+  "subagents": null
 }

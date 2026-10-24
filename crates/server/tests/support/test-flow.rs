@@ -52,6 +52,16 @@ pub async fn send_new(client: &Client, conversation: ConversationId, text: &str)
     command_id
 }
 
+pub async fn set_subagents(
+    client: &Client,
+    conversation: ConversationId,
+    value: &str,
+) -> HttpReply {
+    let path = format!("/v1/conversations/{conversation}/settings");
+
+    client.post(&path, &json!({ "subagents": value })).await
+}
+
 pub async fn page(client: &Client, conversation: ConversationId) -> BlockPage {
     page_before(client, conversation, None).await
 }

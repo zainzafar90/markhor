@@ -11,7 +11,7 @@ use zenro_contract::ids::{CommandId, ConversationId};
 use zenro_contract::usage::Usage;
 
 use support::fixture::{fixture, fixtures_dir, sorted_keys};
-use support::flow::{journal, page, send, wait_status};
+use support::flow::{journal, page, send, set_subagents, wait_status};
 use support::recovery::crash_and_reconcile;
 use support::server::TestServer;
 use support::workspace_flow::workspace_flow;
@@ -27,16 +27,12 @@ fn golden_turn() -> Script {
         .text("Hi")
         .tool_call("t1", "Read", "{\"file_path\":\"README.md\"}")
         .tool_result("t1", false, "# Zenro")
-        .step(Step::Emit(AdapterEvent::Usage(Usage {
-            uncached_input_tokens: 200,
-            cache_read_tokens: Some(1000),
-            cache_write_tokens: Some(2000),
-            cache_write_5m_tokens: Some(0),
-            cache_write_1h_tokens: Some(2000),
-            output_tokens: 4,
-            reported_cost_usd: Some(0.0175),
-        })))
+        .step(Step::Emit(AdapterEvent::Usage(golden_usage())))
         .completed()
+}
+
+fn golden_usage() -> Usage {
+    serde_json::from_value(fixture("event-run-usage")["data"].clone()).unwrap()
 }
 
 fn with_fixture_run(value: &Value, run_id: &str) -> Value {
@@ -152,6 +148,10 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     wait_status(&client, conversation, third, CommandStatus::Completed).await;
     assert!(page(&client, conversation).await.blocks.len() >= 6);
     workspace_flow(&client, &support::workspace::home(&server)).await;
+    assert_eq!(
+        set_subagents(&client, conversation, "off").await.status,
+        200
+    );
 
     let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;
     let client = server.client();

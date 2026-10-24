@@ -1,6 +1,8 @@
 pub mod adapter;
 pub mod block;
 pub mod browse;
+#[path = "chat-settings.rs"]
+pub mod chat_settings;
 pub mod command;
 pub mod event;
 pub mod git;

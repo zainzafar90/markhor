@@ -34,6 +34,7 @@ function newMockConversation(body: CreateConversation, placement: Placement): Mo
     requestedTitle: body.title,
     requestedCwd: body.cwd,
     harness: placement.harness,
+    subagents: body.subagents ?? (placement.harness === "codex" ? "off" : "on"),
     blocks: [],
     positions: new Map(),
     queue: [],
@@ -73,6 +74,7 @@ function reply(
     harness: conversation.harness,
     project_id: conversation.projectId,
     worktree_id: conversation.worktreeId,
+    subagents: conversation.subagents,
   });
 }
 
@@ -120,6 +122,7 @@ export function createMockConversation(
         cwd: conversation.cwd,
         harness,
         project_id: conversation.projectId,
+        subagents: conversation.subagents,
       },
     },
   );

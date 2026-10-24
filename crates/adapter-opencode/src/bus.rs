@@ -28,6 +28,8 @@ pub enum BusEvent {
         id: String,
         tokens: Tokens,
     },
+    /* the session's running total */
+    SessionTotal(Tokens),
     Delta {
         message: String,
         kind: Kind,

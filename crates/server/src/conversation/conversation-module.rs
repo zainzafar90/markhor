@@ -12,5 +12,7 @@ pub mod list;
 pub mod project;
 #[path = "conversation-rename.rs"]
 pub mod rename;
+#[path = "conversation-settings.rs"]
+pub mod settings;
 #[path = "conversation-title.rs"]
 pub mod title;

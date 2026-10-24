@@ -6,6 +6,7 @@ use zenro_contract::ids::NativeSessionId;
 use crate::content::{assistant_block, tool_results};
 use crate::ending::TurnEnd;
 use crate::failure::{assistant_error_text, result_error_text, result_failed};
+use crate::launch::SUBAGENT_TOOLS;
 use crate::usage::turn_usage;
 use crate::wire::{Frame, MessageFrame, ResultFrame, StreamEventFrame, SystemFrame};
 
@@ -32,6 +33,7 @@ pub struct Normalizer {
     saw_init: bool,
     streamed_messages: HashSet<String>,
     assistant_error: Option<String>,
+    spawned: bool,
 }
 
 impl Normalizer {
@@ -41,6 +43,7 @@ impl Normalizer {
             saw_init: false,
             streamed_messages: HashSet::new(),
             assistant_error: None,
+            spawned: false,
         }
     }
 
@@ -137,16 +140,20 @@ impl Normalizer {
             .as_ref()
             .is_some_and(|id| self.streamed_messages.contains(id));
 
-        message
+        let events: Vec<AdapterEvent> = message
             .message
             .blocks()
             .into_iter()
             .filter_map(|block| assistant_block(block, streamed))
-            .collect()
+            .collect();
+
+        self.spawned |= events.iter().any(spawns_subagent);
+
+        events
     }
 
     fn result(&mut self, result: ResultFrame, interrupted: bool) -> Normalized {
-        let usage = AdapterEvent::Usage(turn_usage(&result.usage, result.total_cost_usd));
+        let usage = AdapterEvent::Usage(turn_usage(&result, self.spawned));
 
         let end = if interrupted {
             TurnEnd::new(TurnEndStatus::Interrupted, None)
@@ -163,4 +170,8 @@ impl Normalizer {
             stop: Some(Stop::Result(end)),
         }
     }
+}
+
+fn spawns_subagent(event: &AdapterEvent) -> bool {
+    matches!(event, AdapterEvent::ToolCall { name, .. } if SUBAGENT_TOOLS.contains(&name.as_str()))
 }

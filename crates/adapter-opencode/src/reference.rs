@@ -31,14 +31,16 @@ pub fn reference_rules(cwd: &str, references: &[ReferenceDir]) -> Result<Vec<Val
 }
 
 /* ours go last: OpenCode's last match wins */
-pub fn with_rules(existing: &[Value], ours: &[Value]) -> Option<Vec<Value>> {
-    if ours.is_empty() || existing.ends_with(ours) {
+pub fn with_rules(existing: &[Value], ours: &[Value], retired: &[Value]) -> Option<Vec<Value>> {
+    let stale = existing.iter().any(|rule| retired.contains(rule));
+
+    if !stale && (ours.is_empty() || existing.ends_with(ours)) {
         return None;
     }
 
     let mut merged: Vec<Value> = existing
         .iter()
-        .filter(|rule| !ours.contains(rule))
+        .filter(|rule| !ours.contains(rule) && !retired.contains(rule))
         .cloned()
         .collect();
 
@@ -171,11 +173,11 @@ mod tests {
         let user = rule("bash", "*", "ask");
         let ours = vec![rule("edit", "/r/*", "deny")];
 
-        assert_eq!(with_rules(&[], &[]), None);
+        assert_eq!(with_rules(&[], &[], &[]), None);
         assert_eq!(
-            with_rules(&[ours[0].clone(), user.clone()], &ours),
+            with_rules(&[ours[0].clone(), user.clone()], &ours, &[]),
             Some(vec![user.clone(), ours[0].clone()])
         );
-        assert_eq!(with_rules(&[user, ours[0].clone()], &ours), None);
+        assert_eq!(with_rules(&[user, ours[0].clone()], &ours, &[]), None);
     }
 }

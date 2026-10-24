@@ -6,9 +6,9 @@ use serde_json::{Value, json};
 use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step};
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::command::CommandStatus;
-use zenro_contract::event::Event;
+use zenro_contract::event::{Event, EventEnvelope};
 use zenro_contract::ids::ConversationId;
-use zenro_contract::usage::Usage;
+use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use support::flow::{create_conversation, journal, send_new, wait_status};
 use support::recovery::database;
@@ -20,20 +20,30 @@ fn turn_with_usage() -> Script {
         .session()
         .text("Hi")
         .step(Step::Emit(AdapterEvent::Usage(Usage {
-            uncached_input_tokens: 1200,
-            cache_read_tokens: Some(1000),
-            output_tokens: 4,
-            ..Usage::default()
+            scope: UsageScope::Tree,
+            completeness: UsageCompleteness::Complete,
+            run: Some(counts(1200)),
+            session: None,
+            models: Vec::new(),
         })))
         .completed()
 }
 
-fn usage_of(events: &[zenro_contract::event::EventEnvelope], id: ConversationId) -> Usage {
+fn counts(uncached: u64) -> TokenCounts {
+    TokenCounts {
+        uncached_input_tokens: uncached,
+        cache_read_tokens: Some(1000),
+        output_tokens: 4,
+        ..TokenCounts::default()
+    }
+}
+
+fn usage_of(events: &[EventEnvelope], id: ConversationId) -> Usage {
     events
         .iter()
         .filter(|event| event.conversation_id == Some(id))
-        .find_map(|event| match event.event {
-            Event::RunUsage(usage) => Some(usage),
+        .find_map(|event| match &event.event {
+            Event::RunUsage(usage) => Some(usage.clone()),
             _ => None,
         })
         .unwrap()
@@ -90,10 +100,11 @@ async fn v8_usage_events_gain_explicit_fields_per_agent() {
     let server = TestServer::start(dir.path(), adapter);
     let events = journal(&server.client()).await;
     let expected = |uncached| Usage {
-        uncached_input_tokens: uncached,
-        cache_read_tokens: Some(1000),
-        output_tokens: 4,
-        ..Usage::default()
+        scope: UsageScope::SelfOnly,
+        completeness: UsageCompleteness::ChildrenUnknown,
+        run: Some(counts(uncached)),
+        session: None,
+        models: Vec::new(),
     };
 
     assert_eq!(usage_of(&events, chats[0]), expected(1200));

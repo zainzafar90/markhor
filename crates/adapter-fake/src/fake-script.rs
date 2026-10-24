@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 use zenro_contract::question::AgentQuestion;
-use zenro_contract::usage::Usage;
+use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::fake_barriers::Point;
 use crate::fake_question::{QUESTION_DIRECTIVE, sample_questions};
@@ -89,10 +89,18 @@ impl Script {
     }
 
     pub fn usage(self, uncached_input_tokens: u64, output_tokens: u64) -> Self {
-        self.step(Step::Emit(AdapterEvent::Usage(Usage {
+        let run = TokenCounts {
             uncached_input_tokens,
             output_tokens,
-            ..Usage::default()
+            ..TokenCounts::default()
+        };
+
+        self.step(Step::Emit(AdapterEvent::Usage(Usage {
+            scope: UsageScope::SelfOnly,
+            completeness: UsageCompleteness::Complete,
+            run: Some(run),
+            session: None,
+            models: Vec::new(),
         })))
     }
 
