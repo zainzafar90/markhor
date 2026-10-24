@@ -1,0 +1,36 @@
+/* plain JSON: it crosses the worker boundary */
+export type MdInline =
+  | { kind: "text"; text: string }
+  | { kind: "emphasis"; children: MdInline[] }
+  | { kind: "strong"; children: MdInline[] }
+  | { kind: "delete"; children: MdInline[] }
+  | { kind: "inline_code"; text: string }
+  | { kind: "link"; href: string; children: MdInline[] }
+  | { kind: "image"; href: string | null; alt: string }
+  | { kind: "break" };
+
+export type CodeSpan = { tone: string | null; text: string };
+
+export type CodeLine = CodeSpan[];
+
+export type TaskState = "none" | "checked" | "unchecked";
+
+export type TableAlign = "left" | "right" | "center" | null;
+
+export type MdListItem = { kind: "list_item"; task: TaskState; children: MdBlock[] };
+
+export type MdBlock =
+  | { kind: "paragraph"; children: MdInline[] }
+  | { kind: "heading"; depth: 1 | 2 | 3 | 4 | 5 | 6; children: MdInline[] }
+  | { kind: "list"; ordered: boolean; start: number | null; items: MdListItem[] }
+  | { kind: "blockquote"; children: MdBlock[] }
+  | { kind: "code"; language: string | null; lines: CodeLine[] }
+  | { kind: "table"; align: TableAlign[]; head: MdInline[][]; rows: MdInline[][][] }
+  | { kind: "thematic_break" };
+
+/* omitted counts characters dropped by the size limit */
+export type MdDocument = { blocks: MdBlock[]; omitted: number };
+
+export function codeText(lines: readonly CodeLine[]): string {
+  return lines.map((line) => line.map((span) => span.text).join("")).join("\n");
+}
