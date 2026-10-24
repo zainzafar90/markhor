@@ -2,8 +2,11 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
+use serde_json::json;
 use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
+
+use crate::reference::ReferenceGuard;
 
 pub const BINARY_ENV: &str = "ZENRO_CLAUDE_BIN";
 
@@ -79,7 +82,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     Ok(())
 }
 
-pub fn turn_args(request: &TurnRequest) -> Vec<String> {
+pub fn turn_args(request: &TurnRequest, roots: &[PathBuf]) -> Vec<String> {
     let mut args: Vec<String> = [
         "-p",
         "--input-format",
@@ -111,14 +114,39 @@ pub fn turn_args(request: &TurnRequest) -> Vec<String> {
         args.push(model.clone());
     }
 
+    args.extend(reference_args(roots));
+
     args
 }
 
-pub fn turn_command(binary: &Path, request: &TurnRequest) -> Command {
+/* deny rules beat any allow rule */
+fn reference_args(roots: &[PathBuf]) -> Vec<String> {
+    if roots.is_empty() {
+        return Vec::new();
+    }
+
+    let mut args = Vec::new();
+    let mut deny = Vec::new();
+
+    for root in roots {
+        let root = root.display().to_string();
+
+        deny.push(format!("Edit(/{root}/**)"));
+        args.push("--add-dir".to_owned());
+        args.push(root);
+    }
+
+    args.push("--settings".to_owned());
+    args.push(json!({ "permissions": { "deny": deny } }).to_string());
+
+    args
+}
+
+pub fn turn_command(binary: &Path, request: &TurnRequest, guard: &ReferenceGuard) -> Command {
     let mut command = Command::new(binary);
 
     command
-        .args(turn_args(request))
+        .args(turn_args(request, guard.roots()))
         .current_dir(&request.cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

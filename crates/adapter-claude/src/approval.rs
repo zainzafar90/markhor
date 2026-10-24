@@ -6,11 +6,19 @@ use zenro_contract::question::AgentQuestion;
 
 use crate::control::{ControlRequest, allow_line, deny_line, error_line};
 use crate::question::{answered_input, parse_questions};
+use crate::reference::{ReferenceGuard, denial};
 use crate::summary::approval_summary;
 
 pub const DENIED: &str = "Denied in Zenro";
 pub const SKIPPED: &str = "Skipped in Zenro";
 pub const NO_QUESTIONS: &str = "Zenro can't answer questions yet";
+
+const WRITE_TOOLS: [(&str, &str); 4] = [
+    ("Edit", "file_path"),
+    ("MultiEdit", "file_path"),
+    ("Write", "file_path"),
+    ("NotebookEdit", "notebook_path"),
+];
 
 pub enum Reaction {
     Ask(AdapterEvent),
@@ -21,9 +29,17 @@ pub enum Reaction {
 pub struct Approvals {
     pending: HashMap<String, Value>,
     questions: HashMap<String, (Value, Vec<AgentQuestion>)>,
+    guard: ReferenceGuard,
 }
 
 impl Approvals {
+    pub fn new(guard: ReferenceGuard) -> Self {
+        Self {
+            guard,
+            ..Self::default()
+        }
+    }
+
     pub fn is_pending(&self) -> bool {
         !self.pending.is_empty() || !self.questions.is_empty()
     }
@@ -44,6 +60,12 @@ impl Approvals {
             return self.on_question(request_id, request.input);
         }
 
+        if let Some(message) = self.reference_denial(&request.tool_name, &request.input) {
+            tracing::debug!(tool = %request.tool_name, "denied a write into a reference folder");
+
+            return Reaction::Reply(deny_line(&request_id, &message));
+        }
+
         let summary = approval_summary(&request.tool_name, &request.input);
 
         self.pending.insert(request_id.clone(), request.input);
@@ -53,6 +75,17 @@ impl Approvals {
             tool_name: request.tool_name,
             summary,
         })
+    }
+
+    fn reference_denial(&self, tool_name: &str, input: &Value) -> Option<String> {
+        let field = WRITE_TOOLS
+            .iter()
+            .find(|(name, _)| *name == tool_name)
+            .map(|(_, field)| *field)?;
+
+        let path = input.get(field).and_then(Value::as_str)?;
+
+        self.guard.guarded_root(path).map(|root| denial(path, root))
     }
 
     fn on_question(&mut self, request_id: String, input: Value) -> Reaction {
