@@ -16,7 +16,7 @@ test("a hit is keyed by content, not by block", () => {
   const cache = createMarkdownCache(1_000);
   const parsed = doc("same");
 
-  cache.put("same text", parsed, 10);
+  cache.put("same text", parsed, 10, "txt:same text");
 
   assert.equal(cache.get("same text"), parsed);
   assert.equal(cache.get("other text"), undefined);
@@ -27,11 +27,11 @@ test("a hit is keyed by content, not by block", () => {
 test("evicts least recently used entries past the byte budget", () => {
   const cache = createMarkdownCache(300);
 
-  cache.put("a", doc("a"), 100);
-  cache.put("b", doc("b"), 100);
-  cache.put("c", doc("c"), 100);
+  cache.put("a", doc("a"), 100, "txt:a");
+  cache.put("b", doc("b"), 100, "txt:b");
+  cache.put("c", doc("c"), 100, "txt:c");
   cache.get("a");
-  cache.put("d", doc("d"), 100);
+  cache.put("d", doc("d"), 100, "txt:d");
 
   assert.equal(cache.get("b"), undefined, "b was least recently used");
   assert.ok(cache.get("a") && cache.get("c") && cache.get("d"));
@@ -42,8 +42,8 @@ test("evicts least recently used entries past the byte budget", () => {
 test("an entry larger than the budget is not kept", () => {
   const cache = createMarkdownCache(100);
 
-  cache.put("small", doc("small"), 50);
-  cache.put("huge", doc("huge"), 101);
+  cache.put("small", doc("small"), 50, "txt:small");
+  cache.put("huge", doc("huge"), 101, "txt:huge");
 
   assert.equal(cache.get("huge"), undefined);
   assert.ok(cache.get("small"));
@@ -53,11 +53,24 @@ test("an entry larger than the budget is not kept", () => {
 test("replacing and deleting keep the byte count right", () => {
   const cache = createMarkdownCache(1_000);
 
-  cache.put("x", doc("x"), 100);
-  cache.put("x", doc("x2"), 40);
+  cache.put("x", doc("x"), 100, "txt:x");
+  cache.put("x", doc("x2"), 40, "txt:x");
   assert.equal(cache.usedBytes(), 40);
 
   cache.delete("x");
   assert.equal(cache.usedBytes(), 0);
   assert.equal(cache.get("x"), undefined);
+});
+
+test("an owner's newer prefix replaces its older one, not other owners'", () => {
+  const cache = createMarkdownCache(1_000);
+
+  cache.put("ab", doc("ab"), 10, "txt:1");
+  cache.put("a", doc("a"), 10, "txt:2");
+  cache.put("abc", doc("abc"), 10, "txt:1");
+  cache.put("x", doc("x"), 10, "txt:1");
+
+  assert.equal(cache.get("ab"), undefined, "superseded by abc");
+  assert.ok(cache.get("a") && cache.get("abc") && cache.get("x"));
+  assert.equal(cache.usedBytes(), 30);
 });
