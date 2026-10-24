@@ -1,0 +1,5 @@
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"Say "},{"type":"text","text":"hello"}]},"isSidechain":false,"timestamp":"2026-10-24T09:59:57.000Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Checking."}],"stop_reason":null},"isSidechain":false,"timestamp":"2026-10-24T09:59:58.000Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_b1","name":"Bash","input":{"command":"sleep 100"}}],"stop_reason":"tool_use"},"isSidechain":false,"timestamp":"2026-10-24T09:59:59.000Z","sessionId":"s"}
+{"type":"user","message":{"role":"user","content":"[Request interrupted by user for tool use]"},"isSidechain":false,"timestamp":"2026-10-24T10:00:30.000Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Stopped."}],"stop_reason":"end_turn"},"isSidechain":false,"timestamp":"2026-10-24T10:00:31.000Z","sessionId":"s"}

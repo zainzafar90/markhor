@@ -1,0 +1,11 @@
+{"type":"user","message":{"role":"user","content":"Say hello"},"isSidechain":false,"timestamp":"2026-10-24T09:00:00.000Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Old hello."}],"stop_reason":"end_turn"},"isSidechain":false,"timestamp":"2026-10-24T09:00:01.000Z","sessionId":"s"}
+{"type":"queue-operation","operation":"enqueue","content":"Say hello","timestamp":"2026-10-24T10:00:00.050Z","sessionId":"s"}
+{"type":"user","message":{"role":"user","content":"Say hello"},"isSidechain":false,"timestamp":"2026-10-24T10:00:00.100Z","sessionId":"s"}
+{"type":"attachment","attachment":{"type":"hook"},"isSidechain":false,"timestamp":"2026-10-24T10:00:00.200Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"thinking","thinking":"Greet them."}],"stop_reason":null},"isSidechain":false,"timestamp":"2026-10-24T10:00:01.000Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Let me look. "},{"type":"tool_use","id":"toolu_a1","name":"Bash","input":{"command":"ls"}}],"stop_reason":"tool_use"},"isSidechain":false,"timestamp":"2026-10-24T10:00:02.000Z","sessionId":"s"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_a1","content":"a.txt"}]},"isSidechain":false,"timestamp":"2026-10-24T10:00:03.000Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Sidechain."}],"stop_reason":"tool_use"},"isSidechain":true,"timestamp":"2026-10-24T10:00:03.500Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Hello there!"}],"stop_reason":"end_turn"},"isSidechain":false,"timestamp":"2026-10-24T10:00:04.000Z","sessionId":"s"}
+{"type":"system","subtype":"stop_hook_summary","isSidechain":false,"timestamp":"2026-10-24T10:00:04.100Z","sessionId":"s"}
