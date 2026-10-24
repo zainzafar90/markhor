@@ -48,6 +48,18 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
 }
 
 #[tokio::test]
+async fn a_spawned_turn_reports_its_process_group() {
+    let fake = fake("replay", "text-turn.jsonl");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+    let _ = collect(&mut handle).await;
+
+    let leader = u32::try_from(fake.logged_pid("pid")).unwrap();
+
+    assert_eq!(handle.process_group, Some(leader));
+}
+
+#[tokio::test]
 async fn tool_turn_reports_calls_and_results() {
     let fake = fake("replay", "tool-turn.jsonl");
 
