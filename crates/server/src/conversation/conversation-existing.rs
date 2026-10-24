@@ -1,10 +1,13 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::harness::Harness;
 use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
-use zenro_contract::write::ConversationMode;
+use zenro_contract::reply::ErrorCode;
+use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
-use crate::conversation::create::Stored;
+use crate::conversation::create::{Stored, reply};
 use crate::op_error::OpError;
+use crate::store::open::EnvironmentMeta;
 
 pub struct Existing {
     pub request_title: Option<String>,
@@ -68,4 +71,49 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                 .transpose()?,
         },
     }))
+}
+
+/* same id: same body replays, else conflict */
+pub fn replay(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    body: &CreateConversation,
+    harness: Harness,
+) -> Result<Option<ConversationCreatedReply>, OpError> {
+    let Some(existing) = find_existing(conn, body.conversation_id)? else {
+        return Ok(None);
+    };
+    let same = existing.request_title == body.title
+        && existing.request_cwd == body.cwd
+        && existing.stored.harness == harness
+        && existing.stored.project_id == body.project_id
+        && existing.mode == body.mode.unwrap_or(ConversationMode::InFolder);
+
+    if !same {
+        return Err(OpError::rejected(
+            ErrorCode::ConversationIdConflict,
+            "conversation_id was already used with a different body",
+        ));
+    }
+
+    Ok(Some(reply(
+        meta,
+        body.conversation_id,
+        true,
+        existing.stored,
+    )))
+}
+
+pub fn require_enabled(enabled: bool, harness: Harness) -> Result<(), OpError> {
+    if enabled {
+        return Ok(());
+    }
+
+    Err(OpError::rejected(
+        ErrorCode::Unsupported,
+        format!(
+            "harness {} is not enabled on this server; nothing was stored",
+            harness.as_str()
+        ),
+    ))
 }

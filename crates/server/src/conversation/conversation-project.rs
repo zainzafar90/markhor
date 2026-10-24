@@ -7,8 +7,9 @@ use zenro_contract::worktree::{WorktreeFacts, WorktreeKind};
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::conversation::create::{
-    CreateContext, DEFAULT_MODEL, Stored, chat_event, insert, replay, reply, require_enabled,
+    CreateContext, DEFAULT_MODEL, Stored, chat_event, insert, reply,
 };
+use crate::conversation::existing::{replay, require_enabled};
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::project::row::{find_project, live_project};

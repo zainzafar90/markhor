@@ -6,11 +6,10 @@ use zenro_adapter_fake::Barriers;
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{ConversationId, NativeSessionId, ProjectId, WorktreeId};
-use zenro_contract::reply::ErrorCode;
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::adapter_select::Adapters;
-use crate::conversation::existing::find_existing;
+use crate::conversation::existing::{replay, require_enabled};
 use crate::conversation::input::{resolve_cwd, validate_title};
 use crate::conversation::project::create_project_chat;
 use crate::journal::append::{NewEvent, append, now};
@@ -81,51 +80,6 @@ pub async fn create_conversation(
             Ok(reply(meta, body.conversation_id, false, stored))
         })
         .await
-}
-
-/* same id: same body replays, else conflict */
-pub fn replay(
-    conn: &Connection,
-    meta: EnvironmentMeta,
-    body: &CreateConversation,
-    harness: Harness,
-) -> Result<Option<ConversationCreatedReply>, OpError> {
-    let Some(existing) = find_existing(conn, body.conversation_id)? else {
-        return Ok(None);
-    };
-    let same = existing.request_title == body.title
-        && existing.request_cwd == body.cwd
-        && existing.stored.harness == harness
-        && existing.stored.project_id == body.project_id
-        && existing.mode == body.mode.unwrap_or(ConversationMode::InFolder);
-
-    if !same {
-        return Err(OpError::rejected(
-            ErrorCode::ConversationIdConflict,
-            "conversation_id was already used with a different body",
-        ));
-    }
-
-    Ok(Some(reply(
-        meta,
-        body.conversation_id,
-        true,
-        existing.stored,
-    )))
-}
-
-pub fn require_enabled(enabled: bool, harness: Harness) -> Result<(), OpError> {
-    if enabled {
-        return Ok(());
-    }
-
-    Err(OpError::rejected(
-        ErrorCode::Unsupported,
-        format!(
-            "harness {} is not enabled on this server; nothing was stored",
-            harness.as_str()
-        ),
-    ))
 }
 
 /* the row and conversation.created; never commits */
