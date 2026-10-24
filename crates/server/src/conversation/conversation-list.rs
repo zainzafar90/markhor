@@ -1,7 +1,7 @@
 use zenro_contract::block::{ConversationList, ConversationStatus, ConversationSummary};
 use zenro_contract::ids::ConversationId;
 
-use crate::command::receipt::parse_uuid;
+use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
@@ -38,7 +38,7 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
     store
         .read(move |conn| {
             let mut statement = conn.prepare_cached(
-                "SELECT c.conversation_id, c.title, c.last_activity_at, c.queue_paused_reason,
+                "SELECT c.conversation_id, c.title, c.last_activity_at, c.queue_paused_reason, c.harness,
                     EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
                             AND s.status IN ('dispatching', 'running')),
                     EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
@@ -53,15 +53,17 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     row.get::<_, String>(1)?,
                     row.get::<_, String>(2)?,
                     row.get::<_, Option<String>>(3)?,
-                    row.get::<_, bool>(4)?,
+                    row.get::<_, String>(4)?,
                     row.get::<_, bool>(5)?,
                     row.get::<_, bool>(6)?,
+                    row.get::<_, bool>(7)?,
                 ))
             })?;
             let mut conversations = Vec::new();
 
             for row in rows {
-                let (id, title, last_activity_at, paused_reason, running, unknown, queued) = row?;
+                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued) =
+                    row?;
                 let facts = StatusFacts {
                     running,
                     needs_attention: unknown,
@@ -75,6 +77,7 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     status: summarize_status(&facts),
                     last_activity_at,
                     queue_paused_reason: paused_reason,
+                    harness: parse_harness(&harness)?,
                 });
             }
 

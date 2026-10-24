@@ -1,0 +1,107 @@
+CREATE TABLE environment (
+    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+    environment_id TEXT NOT NULL,
+    journal_generation INTEGER NOT NULL,
+    schema_version INTEGER NOT NULL
+);
+
+CREATE TABLE journal (
+    seq INTEGER PRIMARY KEY,
+    generation INTEGER NOT NULL,
+    conversation_id TEXT NOT NULL,
+    run_id TEXT,
+    command_id TEXT,
+    type TEXT NOT NULL,
+    envelope TEXT NOT NULL
+);
+CREATE INDEX journal_by_command ON journal (command_id, type);
+
+CREATE TRIGGER journal_gapless BEFORE INSERT ON journal
+WHEN NEW.seq IS NOT (SELECT COALESCE(MAX(seq), 0) + 1 FROM journal)
+BEGIN SELECT RAISE(ABORT, 'journal seq must be gapless'); END;
+CREATE TRIGGER journal_no_update BEFORE UPDATE ON journal
+BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
+CREATE TRIGGER journal_no_delete BEFORE DELETE ON journal
+BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
+
+CREATE TABLE conversations (
+    conversation_id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    cwd TEXT NOT NULL,
+    default_model TEXT NOT NULL,
+    request_title TEXT,
+    request_cwd TEXT,
+    native_session_id TEXT NOT NULL,
+    session_started INTEGER NOT NULL DEFAULT 0,
+    revision INTEGER NOT NULL DEFAULT 0,
+    next_queue_position INTEGER NOT NULL DEFAULT 1,
+    next_ordinal INTEGER NOT NULL DEFAULT 1,
+    queue_paused_reason TEXT,
+    last_activity_at TEXT NOT NULL
+);
+
+CREATE TABLE receipts (
+    command_id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversations (conversation_id),
+    kind TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    text TEXT NOT NULL,
+    model TEXT,
+    expected_run_id TEXT,
+    queue_position INTEGER NOT NULL,
+    seq INTEGER NOT NULL UNIQUE REFERENCES journal (seq),
+    revision INTEGER NOT NULL,
+    accepted_at TEXT NOT NULL,
+    harness TEXT NOT NULL,
+    snapshot_model TEXT NOT NULL,
+    cwd TEXT NOT NULL
+);
+CREATE UNIQUE INDEX receipts_queue_position ON receipts (conversation_id, queue_position)
+WHERE kind = 'queue_next';
+
+CREATE TRIGGER receipts_no_update BEFORE UPDATE ON receipts
+BEGIN SELECT RAISE(ABORT, 'receipts are immutable'); END;
+CREATE TRIGGER receipts_no_delete BEFORE DELETE ON receipts
+BEGIN SELECT RAISE(ABORT, 'receipts are immutable'); END;
+
+CREATE TABLE command_states (
+    command_id TEXT PRIMARY KEY REFERENCES receipts (command_id),
+    conversation_id TEXT NOT NULL,
+    queue_position INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('queued', 'dispatching', 'running', 'completed',
+        'failed', 'interrupted', 'dispatch_unknown', 'cancelled')),
+    run_id TEXT UNIQUE,
+    resolution TEXT CHECK (resolution IN ('cancel', 'mark_done'))
+);
+CREATE UNIQUE INDEX one_active_run ON command_states (conversation_id)
+WHERE status IN ('dispatching', 'running');
+CREATE INDEX queued_commands ON command_states (conversation_id, queue_position)
+WHERE status = 'queued';
+
+CREATE TABLE blocks (
+    conversation_id TEXT NOT NULL,
+    ordinal INTEGER NOT NULL,
+    block_id TEXT NOT NULL UNIQUE,
+    command_id TEXT,
+    run_id TEXT,
+    kind TEXT NOT NULL,
+    text TEXT,
+    tool_id TEXT,
+    name TEXT,
+    input_preview TEXT,
+    input_blob_id TEXT,
+    is_error INTEGER,
+    output_preview TEXT,
+    blob_id TEXT,
+    run_status TEXT,
+    error TEXT,
+    PRIMARY KEY (conversation_id, ordinal)
+);
+
+CREATE TABLE blobs (
+    blob_id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL,
+    content TEXT NOT NULL
+);
+CREATE TRIGGER blobs_no_update BEFORE UPDATE ON blobs
+BEGIN SELECT RAISE(ABORT, 'blobs are immutable'); END;

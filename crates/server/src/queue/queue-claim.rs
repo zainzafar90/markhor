@@ -1,7 +1,8 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 
-use crate::command::receipt::parse_uuid;
+use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::create::DEFAULT_MODEL;
 use crate::op_error::OpError;
 
@@ -10,6 +11,7 @@ pub struct Claim {
     pub conversation_id: ConversationId,
     pub command_id: CommandId,
     pub run_id: RunId,
+    pub harness: Harness,
     pub text: String,
     pub model: Option<String>,
     pub cwd: String,
@@ -45,7 +47,7 @@ pub fn claim_next(
 ) -> Result<Option<Claim>, OpError> {
     let sql = format!(
         "SELECT q.command_id, r.text, r.snapshot_model, r.cwd, c.native_session_id,
-                c.session_started
+                c.resume_session_id, c.harness
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -60,14 +62,17 @@ pub fn claim_next(
                 row.get::<_, String>(2)?,
                 row.get::<_, String>(3)?,
                 row.get::<_, String>(4)?,
-                row.get::<_, bool>(5)?,
+                row.get::<_, Option<String>>(5)?,
+                row.get::<_, String>(6)?,
             ))
         })
         .optional()?;
 
-    let Some((command_id, text, model, cwd, native_session_id, resume)) = next else {
+    let Some((command_id, text, model, cwd, generated, reported, harness)) = next else {
         return Ok(None);
     };
+
+    let resume = reported.is_some();
 
     let claimed = conn.execute(
         "UPDATE command_states SET status = 'dispatching', run_id = ?2
@@ -83,10 +88,11 @@ pub fn claim_next(
         conversation_id,
         command_id: CommandId(parse_uuid(&command_id)?),
         run_id,
+        harness: parse_harness(&harness)?,
         text,
         model: (model != DEFAULT_MODEL).then_some(model),
         cwd,
-        native_session_id: NativeSessionId(native_session_id),
+        native_session_id: NativeSessionId(reported.unwrap_or(generated)),
         resume,
     }))
 }

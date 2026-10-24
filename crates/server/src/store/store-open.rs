@@ -7,7 +7,8 @@ use uuid::Uuid;
 use zenro_contract::ids::EnvironmentId;
 
 use crate::op_error::OpError;
-use crate::store::schema::{DDL, SCHEMA_VERSION};
+use crate::store::migrate::migrate;
+use crate::store::schema::{DDL, SCHEMA_VERSION, search_ddl};
 
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -68,11 +69,16 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
 
     let meta = match inspect(&tx)? {
-        Some(meta) => meta,
+        Some((meta, version)) => {
+            migrate(&tx, version)?;
+
+            meta
+        }
         None => {
             let environment_id = EnvironmentId::new_v7();
 
             tx.execute_batch(DDL)?;
+            tx.execute_batch(&search_ddl())?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],
@@ -91,7 +97,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
 }
 
 /* None: empty file that may be initialized */
-fn inspect(conn: &Connection) -> Result<Option<EnvironmentMeta>, OpError> {
+fn inspect(conn: &Connection) -> Result<Option<(EnvironmentMeta, i64)>, OpError> {
     let objects: i64 =
         conn.query_row("SELECT COUNT(*) FROM sqlite_schema", [], |row| row.get(0))?;
     let has_environment: bool = conn.query_row(
@@ -124,9 +130,9 @@ fn inspect(conn: &Connection) -> Result<Option<EnvironmentMeta>, OpError> {
         ));
     };
 
-    if version != SCHEMA_VERSION {
+    if !(1..=SCHEMA_VERSION).contains(&version) {
         return Err(OpError::invalid(format!(
-            "unsupported schema version {version}; this build supports {SCHEMA_VERSION}"
+            "unsupported schema version {version}; this build supports 1 to {SCHEMA_VERSION}"
         )));
     }
 
@@ -134,9 +140,11 @@ fn inspect(conn: &Connection) -> Result<Option<EnvironmentMeta>, OpError> {
         .map(EnvironmentId)
         .map_err(|error| OpError::invalid(format!("stored environment_id is invalid: {error}")))?;
 
-    Ok(Some(EnvironmentMeta {
+    let meta = EnvironmentMeta {
         environment_id,
         journal_generation: u64::try_from(generation)
             .map_err(|_| OpError::invalid("stored journal_generation is negative"))?,
-    }))
+    };
+
+    Ok(Some((meta, version)))
 }

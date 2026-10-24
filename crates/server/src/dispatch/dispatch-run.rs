@@ -5,6 +5,7 @@ use tokio::sync::watch;
 use zenro_adapter_fake::Point;
 use zenro_contract::adapter::{TurnEndStatus, TurnHandle, TurnRequest};
 use zenro_contract::event::RunEndStatus;
+use zenro_contract::harness::Harness;
 
 use crate::dispatch::pump::pump_events;
 use crate::dispatch::scheduler::Dispatcher;
@@ -66,7 +67,7 @@ async fn drive(
         resume: claim.resume,
     };
 
-    let handle = match start_turn(ctx, request).await {
+    let handle = match start_turn(ctx, claim.harness, request).await {
         Ok(handle) => handle,
         Err(outcome) => return finish(ctx, scope, outcome).await,
     };
@@ -76,8 +77,20 @@ async fn drive(
     finish(ctx, scope, outcome).await
 }
 
-async fn start_turn(ctx: &Arc<Dispatcher>, request: TurnRequest) -> Result<TurnHandle, RunOutcome> {
-    let adapter = ctx.adapter.clone();
+async fn start_turn(
+    ctx: &Arc<Dispatcher>,
+    harness: Harness,
+    request: TurnRequest,
+) -> Result<TurnHandle, RunOutcome> {
+    let Some(adapter) = ctx.adapters.get(harness).cloned() else {
+        return Err(RunOutcome::Ended {
+            status: RunEndStatus::Failed,
+            error: Some(format!(
+                "harness {} is not enabled on this server",
+                harness.as_str()
+            )),
+        });
+    };
     let started = tokio::time::timeout(
         START_TIMEOUT,
         tokio::task::spawn_blocking(move || adapter.start_turn(request)),

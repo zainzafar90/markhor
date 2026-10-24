@@ -3,9 +3,9 @@ use std::time::Duration;
 
 use tokio::sync::{Notify, watch};
 use zenro_adapter_fake::{Barriers, Point};
-use zenro_contract::adapter::Adapter;
 use zenro_contract::ids::RunId;
 
+use crate::adapter_select::Adapters;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::run::run_claimed;
 use crate::op_error::OpError;
@@ -16,7 +16,7 @@ const RETRY_DELAY: Duration = Duration::from_secs(1);
 
 pub struct Dispatcher {
     pub store: Store,
-    pub adapter: Arc<dyn Adapter>,
+    pub adapters: Arc<Adapters>,
     pub active_runs: Arc<ActiveRuns>,
     pub scheduler: Arc<Notify>,
     pub barriers: Arc<Barriers>,

@@ -34,7 +34,7 @@ pub async fn post_conversation(
     let env = app.environment_id();
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
     let conversation_id = body.conversation_id;
-    let reply = create_conversation(&app.store, &app.data_dir, body)
+    let reply = create_conversation(&app.store, &app.data_dir, &app.submit.adapters, body)
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
