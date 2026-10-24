@@ -1,0 +1,173 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod support;
+
+use serde_json::{Value, json};
+use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step};
+use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::block::BlockPage;
+use zenro_contract::command::CommandStatus;
+use zenro_contract::event::Usage;
+use zenro_contract::ids::{CommandId, ConversationId};
+
+use support::fixture::{fixture, fixtures_dir, sorted_keys};
+use support::flow::{journal, page, send, wait_status};
+use support::server::TestServer;
+
+const FIXTURE_CONVERSATION: &str = "01920000-0000-7000-8000-00000000c001";
+const FIXTURE_COMMAND: &str = "01920000-0000-7000-8000-00000000a001";
+const FIXTURE_RUN: &str = "01920000-0000-7000-8000-00000000b001";
+
+fn golden_turn() -> Script {
+    Script::new()
+        .session()
+        .reasoning("Greeting.")
+        .text("Hi")
+        .tool_call("t1", "Read", "{\"file_path\":\"README.md\"}")
+        .tool_result("t1", false, "# Zenro")
+        .step(Step::Emit(AdapterEvent::Usage(Usage {
+            input_tokens: 1200,
+            output_tokens: 4,
+            cache_read_tokens: Some(1000),
+            cache_write_tokens: None,
+        })))
+        .completed()
+}
+
+fn with_fixture_run(value: &Value, run_id: &str) -> Value {
+    serde_json::from_str(&value.to_string().replace(run_id, FIXTURE_RUN)).unwrap()
+}
+
+#[tokio::test]
+async fn block_page_and_run_events_match_golden_fixtures() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+
+    adapter.push_script(golden_turn());
+
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let conversation: ConversationId = serde_json::from_value(json!(FIXTURE_CONVERSATION)).unwrap();
+    let command: CommandId = serde_json::from_value(json!(FIXTURE_COMMAND)).unwrap();
+
+    client
+        .post(
+            "/v1/conversations",
+            &json!({ "conversation_id": conversation }),
+        )
+        .await;
+    assert_eq!(
+        send(&client, conversation, command, "Say hi in one word.")
+            .await
+            .status,
+        201
+    );
+    wait_status(&client, conversation, command, CommandStatus::Completed).await;
+
+    let run_id = adapter.starts()[0].run_id.to_string();
+    let reply = client
+        .get(&format!("/v1/conversations/{conversation}/blocks"))
+        .await;
+    let mut page_value = with_fixture_run(&reply.value(), &run_id);
+    let expected = fixture("block-page");
+
+    reply.json::<BlockPage>();
+    page_value["environment_id"] = expected["environment_id"].clone();
+    assert_eq!(page_value, expected);
+
+    let events = journal(&client).await;
+
+    for name in [
+        "run-text",
+        "run-reasoning",
+        "run-tool-call",
+        "run-tool-result",
+        "run-usage",
+        "run-ended",
+    ] {
+        let golden = fixture(&format!("event-{name}"));
+        let emitted = events
+            .iter()
+            .map(|event| with_fixture_run(&serde_json::to_value(event).unwrap(), &run_id))
+            .find(|event| event["type"] == golden["type"])
+            .unwrap_or_else(|| panic!("no {name} event emitted"));
+
+        assert_eq!(emitted["data"], golden["data"], "{name} data");
+        assert_eq!(emitted["run_id"], golden["run_id"], "{name} run_id");
+        assert_eq!(
+            emitted["command_id"], golden["command_id"],
+            "{name} command_id"
+        );
+    }
+}
+
+#[tokio::test]
+async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+
+    adapter.push_script(golden_turn());
+    adapter.push_script(Script::new().step(Step::CrashBeforeOutput));
+
+    let server = TestServer::start(dir.path(), adapter);
+    let client = server.client();
+    let conversation = support::flow::create_conversation(&client).await;
+    let first = support::flow::send_new(&client, conversation, "one").await;
+
+    wait_status(&client, conversation, first, CommandStatus::Completed).await;
+
+    let second = support::flow::send_new(&client, conversation, "two").await;
+
+    wait_status(
+        &client,
+        conversation,
+        second,
+        CommandStatus::DispatchUnknown,
+    )
+    .await;
+
+    let resolve = client
+        .post(
+            &format!("/v1/commands/{second}/resolve"),
+            &json!({ "action": "mark_done" }),
+        )
+        .await;
+
+    assert_eq!(resolve.status, 200, "{}", resolve.body);
+    assert!(page(&client, conversation).await.blocks.len() >= 6);
+
+    let events: Vec<Value> = journal(&client)
+        .await
+        .iter()
+        .map(|event| serde_json::to_value(event).unwrap())
+        .collect();
+    let fixtures = std::fs::read_dir(fixtures_dir()).unwrap();
+
+    for entry in fixtures {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+
+        let Some(name) = name
+            .strip_prefix("event-")
+            .and_then(|n| n.strip_suffix(".json"))
+        else {
+            continue;
+        };
+
+        let golden = fixture(&format!("event-{name}"));
+        let emitted = events
+            .iter()
+            .find(|event| event["type"] == golden["type"])
+            .unwrap_or_else(|| panic!("server never emitted {}", golden["type"]));
+
+        assert_eq!(
+            sorted_keys(emitted),
+            sorted_keys(&golden),
+            "{name} envelope keys"
+        );
+        assert_eq!(
+            sorted_keys(&emitted["data"]),
+            sorted_keys(&golden["data"]),
+            "{name} data keys"
+        );
+    }
+}

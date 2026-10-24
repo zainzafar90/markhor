@@ -1,0 +1,56 @@
+use zenro_contract::ids::{CommandId, ConversationId, RunId};
+
+use crate::command::receipt::parse_uuid;
+use crate::op_error::OpError;
+use crate::run::record::{RunOutcome, RunScope, record_end};
+use crate::store::handle::Store;
+
+pub const RECOVERY_REASON: &str = "server restarted before the run was confirmed";
+
+/* dispatch step 5: never re-sent, only marked */
+pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, OpError> {
+    let meta = store.meta();
+
+    store
+        .write(move |tx| {
+            let mut statement = tx.prepare(
+                "SELECT command_id, conversation_id, run_id FROM command_states
+                 WHERE status IN ('dispatching', 'running') ORDER BY queue_position",
+            )?;
+            let rows = statement.query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, Option<String>>(2)?,
+                ))
+            })?;
+            let mut scopes = Vec::new();
+
+            for row in rows {
+                let (command_id, conversation_id, run_id) = row?;
+                let run_id = run_id.ok_or_else(|| {
+                    OpError::Persistence(format!("claimed command {command_id} has no run_id"))
+                })?;
+
+                scopes.push(RunScope {
+                    meta,
+                    conversation_id: ConversationId(parse_uuid(&conversation_id)?),
+                    command_id: CommandId(parse_uuid(&command_id)?),
+                    run_id: RunId(parse_uuid(&run_id)?),
+                });
+            }
+
+            drop(statement);
+
+            for scope in &scopes {
+                let outcome = RunOutcome::Unknown {
+                    reason: RECOVERY_REASON.to_owned(),
+                };
+
+                record_end(tx, scope, outcome)?;
+            }
+
+            Ok(scopes)
+        })
+        .await
+}
