@@ -46,10 +46,21 @@ pub enum AdapterEvent {
         output: String,
     },
     Usage(Usage),
+    ApprovalRequested {
+        native_id: String,
+        tool_name: String,
+        summary: String,
+    },
     Ended {
         status: TurnEndStatus,
         error: Option<String>,
     },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApprovalDecision {
+    pub native_id: String,
+    pub allow: bool,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -65,6 +76,7 @@ pub enum AdapterError {
 pub struct TurnHandle {
     pub events: mpsc::Receiver<AdapterEvent>,
     pub interrupt: watch::Sender<bool>,
+    pub decisions: mpsc::Sender<ApprovalDecision>,
 }
 
 impl TurnHandle {

@@ -7,14 +7,15 @@ use std::path::PathBuf;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
-use zenro_contract::block::{BlockPage, ConversationList};
+use zenro_contract::block::{Block, BlockPage, ConversationList};
 use zenro_contract::command::{CommandKind, SubmitCommand, fingerprint};
 use zenro_contract::event::{EventEnvelope, ResyncRequired};
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorReply};
 use zenro_contract::search::SearchResults;
 use zenro_contract::write::{
-    ConversationCreatedReply, CreateConversation, OkReply, ResolveCommand,
+    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, CreateConversation, OkReply,
+    ResolveCommand,
 };
 
 fn fixtures_dir() -> PathBuf {
@@ -78,6 +79,16 @@ const TYPED: &[FixtureCheck] = &[
     ("environment", assert_round_trip::<EnvironmentInfo>),
     ("conversation-list", assert_round_trip::<ConversationList>),
     ("block-page", assert_round_trip::<BlockPage>),
+    ("block-approval", assert_round_trip::<Block>),
+    (
+        "approval-decision",
+        assert_round_trip::<ApprovalDecisionBody>,
+    ),
+    ("reply-approval", assert_round_trip::<ApprovalReply>),
+    (
+        "reply-error-approval-resolved",
+        assert_round_trip::<ErrorReply>,
+    ),
     ("search-results", assert_round_trip::<SearchResults>),
     (
         "stream-resync-required",

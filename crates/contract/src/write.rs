@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::event::ResolveAction;
+use crate::event::{ApprovalStatus, ResolveAction};
 use crate::harness::Harness;
-use crate::ids::{ConversationId, EnvironmentId};
+use crate::ids::{ApprovalId, ConversationId, EnvironmentId};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -36,4 +36,24 @@ pub struct ResolveCommand {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OkReply {
     pub environment_id: EnvironmentId,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Decision {
+    Allow,
+    Deny,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ApprovalDecisionBody {
+    pub decision: Decision,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ApprovalReply {
+    pub environment_id: EnvironmentId,
+    pub approval_id: ApprovalId,
+    pub status: ApprovalStatus,
 }

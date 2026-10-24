@@ -29,6 +29,7 @@ uuid_id!(EnvironmentId);
 uuid_id!(ConversationId);
 uuid_id!(CommandId);
 uuid_id!(RunId);
+uuid_id!(ApprovalId);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]

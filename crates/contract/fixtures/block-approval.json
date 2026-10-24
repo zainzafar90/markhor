@@ -1,0 +1,11 @@
+{
+  "block_id": "apr:01920000-0000-7000-8000-00000000d001",
+  "ordinal": 7,
+  "command_id": "01920000-0000-7000-8000-00000000a001",
+  "run_id": "01920000-0000-7000-8000-00000000b001",
+  "kind": "approval",
+  "approval_id": "01920000-0000-7000-8000-00000000d001",
+  "tool_name": "Bash",
+  "summary": "touch zenro-approval-test",
+  "status": "pending"
+}

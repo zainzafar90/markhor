@@ -90,6 +90,7 @@ impl Adapter for OpenCodeAdapter {
         Ok(TurnHandle {
             events: events_rx,
             interrupt: interrupt_tx,
+            decisions: tokio::sync::mpsc::channel(16).0,
         })
     }
 }
