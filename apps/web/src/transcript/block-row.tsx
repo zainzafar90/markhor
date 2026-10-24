@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, type ReactElement } from "react";
 
+import { ApprovalCard } from "../approvals/approval-card.tsx";
 import type { Block } from "../contract/block-contract.ts";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
 import { ToolBlock } from "./tool-block.tsx";
@@ -61,6 +62,9 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
     }
     case "run_status": {
       return <RunStatus block={block} />;
+    }
+    case "approval": {
+      return <ApprovalCard store={props.store} block={block} />;
     }
   }
 }

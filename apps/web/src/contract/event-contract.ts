@@ -1,3 +1,9 @@
+import {
+  readApprovalRequested,
+  readApprovalResolved,
+  type ApprovalRequested,
+  type ApprovalResolved,
+} from "./approval-contract.ts";
 import { RUN_END_STATUSES, type RunEndStatus } from "./block-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
@@ -31,7 +37,9 @@ export type EventBody =
     }
   | { type: "run.usage"; data: Usage }
   | { type: "run.ended"; data: { status: RunEndStatus; error: string | null } }
-  | { type: "run.dispatch_unknown"; data: { reason: string } };
+  | { type: "run.dispatch_unknown"; data: { reason: string } }
+  | { type: "run.approval_requested"; data: ApprovalRequested }
+  | { type: "run.approval_resolved"; data: ApprovalResolved };
 
 export type ZenroEvent = {
   environment_id: string;
@@ -150,6 +158,12 @@ function readBody(type: string, value: unknown): EventBody {
         type,
         data: { status: data.oneOf("status", RUN_END_STATUSES), error: data.nullableStr("error") },
       };
+    }
+    case "run.approval_requested": {
+      return { type, data: readApprovalRequested(value, path) };
+    }
+    case "run.approval_resolved": {
+      return { type, data: readApprovalResolved(value, path) };
     }
     default: {
       return fail("event.type", `unknown event type "${type}"`);
