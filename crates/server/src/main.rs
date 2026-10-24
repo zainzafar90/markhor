@@ -3,7 +3,7 @@ use std::process::ExitCode;
 use clap::Parser;
 use tokio::signal::unix::{SignalKind, signal};
 use tracing_subscriber::EnvFilter;
-use zenro_server::{Cli, CliCommand, serve_config, start_server};
+use zenro_server::{Cli, CliCommand, run_admin, serve_config, start_server};
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -14,13 +14,30 @@ async fn main() -> ExitCode {
         .with_writer(std::io::stderr)
         .init();
 
-    let Cli { command } = Cli::parse();
-    let CliCommand::Serve(args) = command;
+    let args = match Cli::parse().command {
+        CliCommand::Serve(args) => args,
+        CliCommand::Admin(admin) => return report(run_admin(admin)),
+    };
 
     match serve(args).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             tracing::error!(%error, "zenro serve failed");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn report(result: Result<String, String>) -> ExitCode {
+    match result {
+        Ok(output) => {
+            println!("{output}");
+
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("zenro: {error}");
+
             ExitCode::FAILURE
         }
     }
