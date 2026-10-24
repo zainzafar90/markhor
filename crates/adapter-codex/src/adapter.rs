@@ -70,7 +70,7 @@ impl Adapter for CodexAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let (child, group, _) = spawn_app_server(&binary, &request.cwd)?;
+        let (child, group, leader) = spawn_app_server(&binary, &request.cwd)?;
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
@@ -93,7 +93,7 @@ impl Adapter for CodexAdapter {
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,
-            process_group: None,
+            process_group: Some(leader),
         })
     }
 }
