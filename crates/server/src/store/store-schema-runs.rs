@@ -31,3 +31,21 @@ UPDATE blocks SET (recovery_outcome, recovery_evidence) = (
     ORDER BY j.seq DESC LIMIT 1)
 WHERE kind = 'user_text';
 ";
+
+/* v7; the block reads its state here */
+pub const QUESTIONS_DDL: &str = "
+CREATE TABLE questions (
+    question_id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversations (conversation_id),
+    command_id TEXT NOT NULL REFERENCES receipts (command_id),
+    run_id TEXT NOT NULL,
+    native_id TEXT NOT NULL,
+    questions TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'answered', 'skipped', 'expired')),
+    answers TEXT NOT NULL DEFAULT '[]',
+    asked_at TEXT NOT NULL,
+    answered_at TEXT,
+    UNIQUE (run_id, native_id)
+);
+CREATE INDEX pending_questions ON questions (conversation_id) WHERE status = 'pending';
+";

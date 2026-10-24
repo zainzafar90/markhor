@@ -11,8 +11,9 @@ use support::flow::{create_conversation, send_new};
 use support::recovery::database;
 use support::server::TestServer;
 
-/* v6 only added this column */
+/* v6 and v7 only added these */
 const BACK_TO_V5: &str = "
+DROP TABLE questions;
 ALTER TABLE conversations DROP COLUMN title_source;
 UPDATE environment SET schema_version = 5;
 ";
@@ -59,6 +60,6 @@ async fn a_v5_database_gains_title_sources_and_keeps_titles() {
         )
         .unwrap();
 
-    assert_eq!(version, 6);
+    assert_eq!(version, 7);
     assert_eq!(sources, "auto,none");
 }

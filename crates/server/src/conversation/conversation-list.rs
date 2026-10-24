@@ -6,16 +6,16 @@ use crate::op_error::OpError;
 use crate::store::handle::Store;
 
 pub struct StatusFacts {
-    pub approval_pending: bool,
+    pub awaiting_answer: bool,
     pub running: bool,
     pub needs_attention: bool,
     pub paused: bool,
     pub queued: bool,
 }
 
-/* a pending approval outranks its own running run */
+/* a pending ask outranks its own running run */
 pub fn summarize_status(facts: &StatusFacts) -> ConversationStatus {
-    if facts.approval_pending {
+    if facts.awaiting_answer {
         return ConversationStatus::NeedsAttention;
     }
 
@@ -53,6 +53,8 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                             AND s.status = 'queued'),
                     EXISTS (SELECT 1 FROM approvals a WHERE a.conversation_id = c.conversation_id
                             AND a.status = 'pending')
+                    OR EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
+                            AND q.status = 'pending')
                  FROM conversations c ORDER BY c.last_activity_at DESC",
             )?;
             let rows = statement.query_map([], |row| {
@@ -74,7 +76,7 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                 let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, asking) =
                     row?;
                 let facts = StatusFacts {
-                    approval_pending: asking,
+                    awaiting_answer: asking,
                     running,
                     needs_attention: unknown,
                     paused: paused_reason.is_some(),

@@ -9,6 +9,7 @@ use crate::op_error::OpError;
 use crate::rebuild::blocks::{
     EventRow, approval_block, end_block, text_block, tool_call_block, tool_result_block, user_block,
 };
+use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
     insert_command, resolve_approval, set_command, set_conversation, set_title, touch_conversation,
 };
@@ -22,8 +23,6 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     match envelope.event {
         Event::RunUsage(_) => Ok(()),
-        /* integrator: questions land with the server work */
-        Event::RunQuestionAsked { .. } | Event::RunQuestionAnswered { .. } => Ok(()),
         Event::ConversationCreated { title, .. } => set_title(conn, conversation, &title, None),
         Event::ConversationTitled { title, source } => {
             set_title(conn, conversation, &title, Some(source))
@@ -108,6 +107,15 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             approval_id,
             status,
         } => resolve_approval(conn, &row, approval_id, status),
+        Event::RunQuestionAsked {
+            question_id,
+            questions,
+        } => question_block(conn, &row, question_id, questions),
+        Event::RunQuestionAnswered {
+            question_id,
+            status,
+            answers,
+        } => answer_question(conn, &row, question_id, status, answers),
     }
 }
 

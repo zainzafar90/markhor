@@ -13,18 +13,8 @@ mod access {
     pub mod token;
 }
 
-mod approval {
-    #[path = "approval-decide.rs"]
-    pub mod decide;
-    #[path = "approval-expire.rs"]
-    pub mod expire;
-    #[path = "approval-request.rs"]
-    pub mod request;
-    #[path = "approval-row.rs"]
-    pub mod row;
-    #[path = "approval-status.rs"]
-    pub mod status;
-}
+#[path = "approval/approval-module.rs"]
+mod approval;
 
 mod command {
     #[path = "command-receipt.rs"]
@@ -83,6 +73,8 @@ mod http {
     pub mod event_stream;
     #[path = "query-number.rs"]
     pub mod query_number;
+    #[path = "question-routes.rs"]
+    pub mod question_routes;
     #[path = "read-routes.rs"]
     pub mod read_routes;
     #[path = "http-router.rs"]
@@ -127,9 +119,14 @@ mod rebuild {
     pub mod event;
     #[path = "rebuild-projections.rs"]
     pub mod projections;
+    #[path = "rebuild-questions.rs"]
+    pub mod questions;
     #[path = "rebuild-state.rs"]
     pub mod state;
 }
+
+#[path = "question/question-module.rs"]
+mod question;
 
 mod run {
     #[path = "run-boot.rs"]

@@ -4,6 +4,7 @@ use crate::approval::expire::expire_all_pending;
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::now;
 use crate::op_error::OpError;
+use crate::question::expire::expire_all_pending_questions;
 use crate::queue::state::pause_queue;
 use crate::run::record::{RunOutcome, RunScope, record_end};
 use crate::store::handle::Store;
@@ -50,6 +51,7 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
             }
 
             expire_all_pending(tx, meta)?;
+            expire_all_pending_questions(tx, meta)?;
 
             Ok(scopes)
         })

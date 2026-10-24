@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, ApprovalDecision, Capabilities, TurnHandle, TurnRequest,
+    Adapter, AdapterError, ApprovalDecision, Capabilities, QuestionAnswer, TurnHandle, TurnRequest,
 };
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
 
@@ -24,6 +24,7 @@ pub struct FakeAdapter {
     plans: Mutex<VecDeque<Plan>>,
     starts: Mutex<Vec<TurnRequest>>,
     decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
+    answers: Arc<Mutex<Vec<QuestionAnswer>>>,
     reconciles: Mutex<Vec<ReconcileRequest>>,
     hanging: Mutex<Vec<oneshot::Sender<Reconciled>>>,
     reconcile_override: Option<ReconcilePlan>,
@@ -54,6 +55,7 @@ impl FakeAdapter {
             plans: Mutex::new(VecDeque::new()),
             starts: Mutex::new(Vec::new()),
             decisions: Arc::new(Mutex::new(Vec::new())),
+            answers: Arc::new(Mutex::new(Vec::new())),
             reconciles: Mutex::new(Vec::new()),
             hanging: Mutex::new(Vec::new()),
             reconcile_override,
@@ -80,6 +82,11 @@ impl FakeAdapter {
     /* every decision a turn received, in order */
     pub fn decisions(&self) -> Vec<ApprovalDecision> {
         lock(&self.decisions).clone()
+    }
+
+    /* every answer a turn received, in order */
+    pub fn answers(&self) -> Vec<QuestionAnswer> {
+        lock(&self.answers).clone()
     }
 
     pub fn reconciles(&self) -> Vec<ReconcileRequest> {
@@ -118,12 +125,15 @@ impl Adapter for FakeAdapter {
         let (events, receiver) = mpsc::channel(64);
         let (interrupt, interrupt_rx) = watch::channel(false);
         let (decisions, decisions_rx) = mpsc::channel(16);
+        let (answers, answers_rx) = mpsc::channel(16);
         let turn = Turn {
             request,
             events,
             interrupt: interrupt_rx,
             decisions: Some(decisions_rx),
             received: self.decisions.clone(),
+            answers: Some(answers_rx),
+            received_answers: self.answers.clone(),
             barriers: self.barriers.clone(),
             sent_output: false,
         };
@@ -141,7 +151,7 @@ impl Adapter for FakeAdapter {
             interrupt,
             decisions,
             process_group,
-            answers: tokio::sync::mpsc::channel(16).0,
+            answers,
         })
     }
 
