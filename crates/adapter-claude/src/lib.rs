@@ -12,6 +12,7 @@ mod launch;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
+mod question;
 mod stdin;
 mod summary;
 mod timestamp;
