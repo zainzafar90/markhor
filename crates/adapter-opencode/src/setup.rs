@@ -1,8 +1,10 @@
+use serde_json::Value;
 use zenro_contract::adapter::TurnRequest;
 
 use crate::adapter::Timeouts;
 use crate::api::{SessionApi, create_session};
 use crate::launch::model_ref;
+use crate::reference::with_rules;
 use crate::server::{Live, Starting};
 use crate::sse::EventStream;
 
@@ -16,6 +18,7 @@ pub struct Prepared {
 pub async fn prepare(
     server: Starting,
     request: &TurnRequest,
+    rules: &[Value],
     timeouts: &Timeouts,
 ) -> Result<Prepared, String> {
     let live = server.live().await?;
@@ -34,9 +37,13 @@ pub async fn prepare(
             lookup.set_model(model).await?;
         }
 
+        if let Some(permissions) = with_rules(&info.permissions, rules) {
+            lookup.set_permissions(permissions).await?;
+        }
+
         info
     } else {
-        create_session(&live.endpoint, &request.cwd, model, timeouts.request).await?
+        create_session(&live.endpoint, &request.cwd, model, rules, timeouts.request).await?
     };
 
     if request.resume && info.id != request.native_session_id.0 {

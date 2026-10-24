@@ -9,6 +9,7 @@ use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use crate::history::{Plan, answered, plan, reconcile};
 
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
+use crate::reference::reference_rules;
 use crate::server::{ServerSlot, Starting};
 use crate::turn::{TurnSetup, run_turn};
 
@@ -85,6 +86,7 @@ impl Adapter for OpenCodeAdapter {
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
         validate_request(&request)?;
 
+        let rules = reference_rules(&request.cwd, &request.references)?;
         let (runtime, server) = self.server_for(&request.cwd)?;
         let process_group = Some(server.group);
 
@@ -95,6 +97,7 @@ impl Adapter for OpenCodeAdapter {
 
         let setup = TurnSetup {
             request,
+            rules,
             server,
             events: events_tx,
             interrupt: interrupt_rx,
