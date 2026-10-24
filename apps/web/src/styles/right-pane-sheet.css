@@ -1,0 +1,52 @@
+/* phones: panels become bottom sheets */
+@media (max-width: 640px) {
+  .app[data-pane="panel"],
+  .app[data-pane="diff"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .right-pane {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    flex-direction: column;
+    justify-content: flex-end;
+    border: 0;
+    background: transparent;
+  }
+
+  .sheet-backdrop {
+    display: block;
+    flex: 1;
+    min-height: 12dvh;
+    border: 0;
+    background: var(--backdrop);
+  }
+
+  .right-pane .session-panel,
+  .right-pane .diff-pane {
+    flex: none;
+    max-height: 88dvh;
+    border-top: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--bg-sidebar);
+    box-shadow: var(--shadow-raised);
+    animation: sheet-in var(--motion) var(--ease-out);
+  }
+
+  .right-pane .diff-pane {
+    height: 88dvh;
+  }
+
+  .session-panel-body,
+  .diff-pane-body {
+    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
