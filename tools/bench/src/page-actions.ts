@@ -1,22 +1,18 @@
-export type OpenChat = { title: string; click: boolean };
+export type OpenChat = { conversationId: string; click: boolean };
 
 /* in page: ms from click, or from navigation, to painted chat */
 export async function openChatInPage(args: OpenChat): Promise<number> {
-  const ready = (): boolean =>
-    document.querySelector(".pane-title")?.textContent === args.title &&
-    document.querySelector(".transcript-row") !== null &&
-    document.querySelector(".history-edge")?.textContent?.includes("Loading conversation") ===
-      false;
+  const selector = `.transcript[data-conversation-id="${args.conversationId}"][data-phase="ready"]`;
+  const ready = (): boolean => document.querySelector(`${selector} .transcript-row`) !== null;
   let started = 0;
 
   if (args.click) {
-    const rows = [...document.querySelectorAll<HTMLButtonElement>(".conversation-row")];
-    const row = rows.find(
-      (candidate) => candidate.querySelector(".conversation-title")?.textContent === args.title,
+    const row = document.querySelector<HTMLButtonElement>(
+      `.conversation-row[data-conversation-id="${args.conversationId}"]`,
     );
 
     if (!row) {
-      throw new Error(`no sidebar row titled ${args.title}`);
+      throw new Error(`no sidebar row for ${args.conversationId}`);
     }
 
     started = performance.now();

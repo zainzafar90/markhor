@@ -5,11 +5,14 @@ import { TitleEditor } from "./title-editor.tsx";
 type RowMode = "view" | "menu" | "edit";
 
 export type ConversationRowProps = {
+  id: string;
   title: string;
   current: boolean;
   /* null while the server has no such conversation */
   onRename: ((title: string) => Promise<string | null>) | null;
   onSelect(): void;
+  onPreload(): void;
+  onLeave(): void;
   children: ReactNode;
 };
 
@@ -50,9 +53,14 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         ref={button}
         type="button"
         className="conversation-row"
+        data-conversation-id={props.id}
         aria-current={props.current ? "page" : undefined}
         aria-keyshortcuts={onRename ? "F2" : undefined}
         onClick={props.onSelect}
+        onPointerEnter={props.onPreload}
+        onPointerLeave={props.onLeave}
+        onFocus={props.onPreload}
+        onBlur={props.onLeave}
         onKeyDown={(event) => {
           if (event.key === "F2" && onRename) {
             event.preventDefault();

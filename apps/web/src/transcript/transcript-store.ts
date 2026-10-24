@@ -1,7 +1,6 @@
-import type { BlockPage } from "../contract/block-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
-import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
-import { createBlockIndex, type BlockIndex } from "./transcript-blocks.ts";
+import { failureMessage } from "../api/zenro-api.ts";
+import { createBlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 import { findActiveRunId, trackEventRuns, trackRuns } from "./transcript-active-run.ts";
 import {
@@ -11,26 +10,9 @@ import {
   type TranscriptPhase,
   type TranscriptWindow,
 } from "./transcript-phase.ts";
+import type { TranscriptSource, TranscriptStore } from "./transcript-store-types.ts";
 
-export type TranscriptSource = {
-  getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
-  onUnauthorized(): void;
-};
-
-export type TranscriptStore = {
-  conversationId: string;
-  blocks: BlockIndex;
-  phase(): TranscriptPhase;
-  subscribePhase(listener: () => void): () => void;
-  focus(): string | null;
-  clearFocus(): void;
-  activeRunId(): string | null;
-  appliedSeq(): number;
-  applyEvent(event: ZenroEvent): void;
-  load(): Promise<void>;
-  loadOlder(): Promise<void>;
-  jumpTo(target: JumpTarget): Promise<void>;
-};
+export type { TranscriptStore } from "./transcript-store-types.ts";
 
 export function createTranscriptStore(
   conversationId: string,
@@ -42,6 +24,7 @@ export function createTranscriptStore(
   let phase: TranscriptPhase = { kind: "loading" };
   let focus: string | null = null;
   let view: TranscriptWindow = "latest";
+  let wanted: TranscriptWindow = "latest";
   let buffer: ZenroEvent[] = [];
   let seq = 0;
   let generation: number | null = null;
@@ -70,30 +53,29 @@ export function createTranscriptStore(
     blocks.upsert(changed);
   }
 
-  function failure(result: Exclude<ApiResult<BlockPage>, { kind: "ok" }>): string {
-    if (result.kind === "rejected" && result.status === 401) {
-      source.onUnauthorized();
-    }
-
-    return describeFailure(result);
-  }
-
   async function loadPage(before: number | null, focusBlockId: string | null): Promise<void> {
     epoch += 1;
 
     const started = epoch;
 
     buffer = [];
-    setPhase({ kind: "loading" });
+    wanted = before === null ? "latest" : "history";
+    setPhase(phase.kind === "syncing" && wanted === "latest" ? phase : { kind: "loading" });
 
-    const result = await source.getBlocks(conversationId, before);
+    const request = source.getBlocks(conversationId, before);
+
+    if (wanted === "latest" && blocks.order().length === 0) {
+      void showSnapshot();
+    }
+
+    const result = await request;
 
     if (started !== epoch) {
       return;
     }
 
     if (result.kind !== "ok") {
-      setPhase({ kind: "error", message: failure(result) });
+      setPhase({ kind: "error", message: failureMessage(result, source.onUnauthorized) });
       return;
     }
 
@@ -104,7 +86,7 @@ export function createTranscriptStore(
     seq = page.seq;
     generation = page.journal_generation;
     nextBefore = page.next_before;
-    view = before === null ? "latest" : "history";
+    view = wanted;
     focus = focusBlockId;
     runs.clear();
     trackRuns(runs, page.blocks);
@@ -113,9 +95,22 @@ export function createTranscriptStore(
     /* folding needs the newest window's ordinals */
     if (view === "latest") {
       pending.forEach(fold);
+      void source.snapshots?.save(conversationId, page);
     }
 
     setPhase(readyPhase({ kind: "idle" }));
+  }
+
+  /* only while nothing else has filled the transcript */
+  async function showSnapshot(): Promise<void> {
+    const cached = await source.snapshots?.read(conversationId);
+
+    if (!cached || phase.kind !== "loading" || wanted !== "latest" || blocks.order().length > 0) {
+      return;
+    }
+
+    blocks.replaceAll(cached.blocks);
+    setPhase({ kind: "syncing" });
   }
 
   async function loadOlder(): Promise<void> {
@@ -134,7 +129,9 @@ export function createTranscriptStore(
     }
 
     if (result.kind !== "ok") {
-      setPhase(readyPhase({ kind: "failed", message: failure(result) }));
+      setPhase(
+        readyPhase({ kind: "failed", message: failureMessage(result, source.onUnauthorized) }),
+      );
       return;
     }
 
@@ -176,7 +173,7 @@ export function createTranscriptStore(
     activeRunId: () => findActiveRunId(blocks, runs),
     appliedSeq: () => seq,
     applyEvent(event) {
-      if (phase.kind === "loading") {
+      if (phase.kind === "loading" || phase.kind === "syncing") {
         buffer.push(event);
         return;
       }
@@ -189,5 +186,13 @@ export function createTranscriptStore(
     load: () => loadPage(null, null),
     loadOlder,
     jumpTo,
+    listenerCount: () => phaseListeners.size + blocks.listenerCount(),
+    dispose() {
+      epoch += 1;
+      buffer = [];
+      runs.clear();
+      phaseListeners.clear();
+      blocks.dispose();
+    },
   };
 }

@@ -48,7 +48,7 @@ async function start(): Promise<{
   const created = await createConversation(api, conversationId, null);
   assert.equal(created.kind, "created");
 
-  const store = app.sync.transcript(conversationId);
+  const store = app.sync.view(conversationId);
   await waitFor(() => store.phase().kind === "ready", "transcript ready");
 
   return { api, app, conversationId, store };

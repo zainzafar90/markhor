@@ -10,6 +10,11 @@ export type Sizes = {
   cycles: number;
   offlineAtSeconds: number;
   offlineSeconds: number;
+  coldOpens: number;
+  preloadChats: number;
+  preloadMessages: number;
+  preloadSwitches: number;
+  hoverDwellMs: number;
 };
 
 export type BenchOptions = { quick: boolean; label: string; sizes: Sizes };
@@ -27,6 +32,12 @@ const FULL: Sizes = {
   cycles: 100,
   offlineAtSeconds: 60,
   offlineSeconds: 60,
+  coldOpens: 5,
+  /* more than the 5 warm chats, so each target is cold */
+  preloadChats: 7,
+  preloadMessages: 2_000,
+  preloadSwitches: 50,
+  hoverDwellMs: 300,
 };
 
 const QUICK: Sizes = {
@@ -39,6 +50,8 @@ const QUICK: Sizes = {
   cycles: 10,
   offlineAtSeconds: 20,
   offlineSeconds: 15,
+  coldOpens: 3,
+  preloadSwitches: 14,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

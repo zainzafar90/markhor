@@ -1,0 +1,21 @@
+.transcript[data-phase="syncing"] .transcript-canvas {
+  opacity: var(--stale-opacity);
+}
+
+.transcript-syncing {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  height: 0;
+}
+
+.transcript-syncing span {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  box-shadow: var(--shadow-raised);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
