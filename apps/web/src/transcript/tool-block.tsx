@@ -1,0 +1,94 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState, type ReactElement } from "react";
+
+import type { Block } from "../contract/block-contract.ts";
+import { describeFailure } from "../api/zenro-api.ts";
+import { useAppSession } from "../app/app-context.tsx";
+
+type ToolBlockData = Extract<Block, { kind: "tool" }>;
+
+function toolState(block: ToolBlockData): { label: string; tone: string } {
+  if (block.is_error === null) {
+    return { label: "Running", tone: "running" };
+  }
+
+  return block.is_error ? { label: "Error", tone: "error" } : { label: "Done", tone: "done" };
+}
+
+function FullOutput(props: { blobId: string }): ReactElement {
+  const { api } = useAppSession();
+  const blob = useQuery({
+    queryKey: ["blob", props.blobId],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const result = await api.getBlob(props.blobId);
+
+      if (result.kind !== "ok") {
+        throw new Error(describeFailure(result));
+      }
+
+      return result.value;
+    },
+  });
+
+  if (blob.isPending) {
+    return <p className="tool-note">Loading full output…</p>;
+  }
+
+  if (blob.isError) {
+    return (
+      <p className="tool-note" role="alert">
+        Full output failed to load: {blob.error.message}{" "}
+        <button type="button" className="link-button" onClick={() => void blob.refetch()}>
+          Try again
+        </button>
+      </p>
+    );
+  }
+
+  return <pre className="tool-pre">{blob.data}</pre>;
+}
+
+export function ToolBlock(props: { block: ToolBlockData }): ReactElement {
+  const { block } = props;
+  const [open, setOpen] = useState(false);
+  const [full, setFull] = useState(false);
+  const state = toolState(block);
+
+  return (
+    <div className={`tool tool-${state.tone}`}>
+      <button
+        type="button"
+        className="tool-head"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="tool-chevron" aria-hidden="true" />
+        <span className="tool-name">{block.name || "Tool"}</span>
+        <span className="tool-preview">{block.input_preview}</span>
+        <span className={`tool-state tool-state-${state.tone}`}>{state.label}</span>
+      </button>
+      {open && (
+        <div className="tool-body">
+          <p className="tool-label">Input</p>
+          <pre className="tool-pre">{block.input_preview}</pre>
+          {block.output_preview !== null && (
+            <>
+              <p className="tool-label">Output</p>
+              {full && block.blob_id ? (
+                <FullOutput blobId={block.blob_id} />
+              ) : (
+                <pre className="tool-pre">{block.output_preview}</pre>
+              )}
+            </>
+          )}
+          {block.blob_id && !full && (
+            <button type="button" className="link-button" onClick={() => setFull(true)}>
+              Load full output
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

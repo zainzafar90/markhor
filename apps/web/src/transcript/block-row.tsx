@@ -1,0 +1,77 @@
+import { memo, useLayoutEffect, type ReactElement } from "react";
+
+import type { Block } from "../contract/block-contract.ts";
+import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
+import { ToolBlock } from "./tool-block.tsx";
+import { useBlock } from "./transcript-hooks.ts";
+import type { TranscriptStore } from "./transcript-store.ts";
+import { UserMessage } from "./user-message.tsx";
+
+function AssistantText(props: { block: Extract<Block, { kind: "assistant_text" }> }): ReactElement {
+  const { block_id, text } = props.block;
+
+  /* every commit here is a streamed text change */
+  useLayoutEffect(() => markCommitted(block_id));
+
+  return <div className="assistant-text">{text}</div>;
+}
+
+function Reasoning(props: { text: string }): ReactElement {
+  return (
+    <details className="reasoning">
+      <summary>
+        <span className="reasoning-label">Thinking</span>
+        <span className="reasoning-preview">{props.text.split("\n")[0]}</span>
+      </summary>
+      <p>{props.text}</p>
+    </details>
+  );
+}
+
+function RunStatus(props: { block: Extract<Block, { kind: "run_status" }> }): ReactElement {
+  const { status, error } = props.block;
+
+  if (status === "completed") {
+    return <div className="run-status run-completed" aria-hidden="true" />;
+  }
+
+  return (
+    <p className={`run-status run-${status}`} role={status === "failed" ? "alert" : undefined}>
+      {status === "failed" ? "Run failed" : "Run interrupted"}
+      {error && <span className="run-error">: {error}</span>}
+    </p>
+  );
+}
+
+function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElement {
+  const { block } = props;
+
+  switch (block.kind) {
+    case "user_text": {
+      return <UserMessage store={props.store} block={block} />;
+    }
+    case "assistant_text": {
+      return <AssistantText block={block} />;
+    }
+    case "reasoning": {
+      return <Reasoning text={block.text} />;
+    }
+    case "tool": {
+      return <ToolBlock block={block} />;
+    }
+    case "run_status": {
+      return <RunStatus block={block} />;
+    }
+  }
+}
+
+export const BlockRow = memo(function BlockRow(props: {
+  store: TranscriptStore;
+  blockId: string;
+}): ReactElement | null {
+  const block = useBlock(props.store, props.blockId);
+
+  countBlockRender();
+
+  return block ? <BlockBody store={props.store} block={block} /> : null;
+});

@@ -1,0 +1,145 @@
+import type { Block, BlockPage } from "../contract/block-contract.ts";
+import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
+import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import { uuidV7 } from "../api/uuid-v7.ts";
+import { foldEvent } from "../transcript/transcript-fold.ts";
+
+export type MockCommand = {
+  receipt: Receipt;
+  text: string;
+  status: CommandStatus;
+  runId: string | null;
+};
+
+export type MockConversation = {
+  id: string;
+  title: string;
+  cwd: string;
+  requestedTitle: string | null;
+  requestedCwd: string | null;
+  blocks: Block[];
+  positions: Map<string, number>;
+  queue: string[];
+  pausedReason: string | null;
+  activeRun: { runId: string; commandId: string; stop: () => void } | null;
+  revision: number;
+  lastActivityAt: string;
+};
+
+export type MockJournal = {
+  environmentId: string;
+  generation: number;
+  seq: number;
+  events: ZenroEvent[];
+  conversations: Map<string, MockConversation>;
+  commands: Map<string, MockCommand>;
+  blobs: Map<string, string>;
+  listeners: Set<(event: ZenroEvent) => void>;
+};
+
+export function createJournal(): MockJournal {
+  return {
+    environmentId: uuidV7(),
+    generation: 1,
+    seq: 0,
+    events: [],
+    conversations: new Map(),
+    commands: new Map(),
+    blobs: new Map(),
+    listeners: new Set(),
+  };
+}
+
+export function nowIso(): string {
+  return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+function upsertBlocks(conversation: MockConversation, changed: readonly Block[]): void {
+  for (const block of changed) {
+    const position = conversation.positions.get(block.block_id);
+
+    if (position === undefined) {
+      conversation.positions.set(block.block_id, conversation.blocks.length);
+      conversation.blocks.push(block);
+    } else {
+      conversation.blocks[position] = block;
+    }
+  }
+}
+
+export function lastOrdinal(conversation: MockConversation): number {
+  return conversation.blocks.at(-1)?.ordinal ?? 0;
+}
+
+export function emit(
+  journal: MockJournal,
+  conversation: MockConversation,
+  ids: { runId: string | null; commandId: string | null },
+  body: EventBody,
+): ZenroEvent {
+  journal.seq += 1;
+  conversation.lastActivityAt = nowIso();
+
+  const event: ZenroEvent = {
+    environment_id: journal.environmentId,
+    journal_generation: journal.generation,
+    seq: journal.seq,
+    conversation_id: conversation.id,
+    run_id: ids.runId,
+    command_id: ids.commandId,
+    at: conversation.lastActivityAt,
+    ...body,
+  };
+
+  const folded = foldEvent(event, {
+    get: (blockId) => {
+      const position = conversation.positions.get(blockId);
+      return position === undefined ? undefined : conversation.blocks[position];
+    },
+    nextOrdinal: () => lastOrdinal(conversation) + 1,
+    textFor: (commandId) => journal.commands.get(commandId)?.text ?? null,
+  });
+
+  upsertBlocks(conversation, folded.blocks);
+  journal.events.push(event);
+  journal.listeners.forEach((listener) => listener(event));
+
+  return event;
+}
+
+function firstAtOrAfter(blocks: readonly Block[], ordinal: number): number {
+  let low = 0;
+  let high = blocks.length;
+
+  while (low < high) {
+    const middle = (low + high) >> 1;
+
+    if ((blocks[middle]?.ordinal ?? 0) < ordinal) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  return low;
+}
+
+export function readPage(
+  journal: MockJournal,
+  conversation: MockConversation,
+  before: number | null,
+  limit: number,
+): BlockPage {
+  const end =
+    before === null ? conversation.blocks.length : firstAtOrAfter(conversation.blocks, before);
+  const start = Math.max(0, end - limit);
+  const blocks = conversation.blocks.slice(start, end).toReversed();
+
+  return {
+    environment_id: journal.environmentId,
+    journal_generation: journal.generation,
+    seq: journal.seq,
+    blocks,
+    next_before: start > 0 ? (blocks.at(-1)?.ordinal ?? null) : null,
+  };
+}

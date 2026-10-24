@@ -1,0 +1,25 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+
+import { AppRoot } from "./app/app-root.tsx";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/shell.css";
+import "./styles/sidebar.css";
+import "./styles/panels.css";
+import "./styles/transcript.css";
+import "./styles/tool.css";
+import "./styles/composer.css";
+import "./styles/dev.css";
+
+const root = document.getElementById("root");
+
+if (!root) {
+  throw new Error("index.html is missing #root");
+}
+
+createRoot(root).render(
+  <StrictMode>
+    <AppRoot />
+  </StrictMode>,
+);

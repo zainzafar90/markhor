@@ -1,0 +1,53 @@
+import type { BlockPage } from "../contract/block-contract.ts";
+import type { SubmitCommand } from "../contract/command-contract.ts";
+import type {
+  ConversationCreatedReply,
+  ConversationList,
+  CreateConversation,
+} from "../contract/conversation-contract.ts";
+import type { ZenroEvent } from "../contract/event-contract.ts";
+import type {
+  AcceptedReply,
+  EnvironmentInfo,
+  ErrorReply,
+  OkReply,
+  ResolveCommand,
+} from "../contract/reply-contract.ts";
+
+export type ApiResult<T> =
+  | { kind: "ok"; status: number; value: T }
+  | { kind: "rejected"; status: number; error: ErrorReply; retryAfterMs: number | null }
+  | { kind: "unknown"; reason: string };
+
+export type ConnectionState = "connected" | "reconnecting" | "offline";
+
+export type StreamHandlers = {
+  onEvent(event: ZenroEvent): void;
+  onResync(reason: string): void;
+  onConnection(state: ConnectionState): void;
+  onUnauthorized(): void;
+};
+
+export type StopStream = () => void;
+
+export type ZenroApi = {
+  getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
+  listConversations(): Promise<ApiResult<ConversationList>>;
+  createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;
+  submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
+  resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
+  resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
+  getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
+  getBlob(blobId: string): Promise<ApiResult<string>>;
+  streamEvents(after: number, handlers: StreamHandlers): StopStream;
+};
+
+export const PAGE_LIMIT = 100;
+
+export function describeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
+  if (result.kind === "unknown") {
+    return result.reason;
+  }
+
+  return `${result.error.error}: ${result.error.message}`;
+}

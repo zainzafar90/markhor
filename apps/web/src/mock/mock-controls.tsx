@@ -1,0 +1,76 @@
+import { useId, useState, type ReactElement } from "react";
+
+import type { MockApi, MockNetworkMode } from "./mock-api.ts";
+
+const MODES: Array<{ value: MockNetworkMode; label: string }> = [
+  { value: "online", label: "Online" },
+  { value: "offline", label: "Offline" },
+  { value: "drop_before_commit", label: "Drop before commit" },
+  { value: "drop_after_commit", label: "Drop reply after commit" },
+];
+
+/* dev-only knobs for the in-memory server */
+export function MockControls(props: { mock: MockApi }): ReactElement {
+  const modeId = useId();
+  const slowId = useId();
+  const [network, setNetwork] = useState(props.mock.network());
+  const [open, setOpen] = useState(false);
+
+  function patch(next: Partial<typeof network>): void {
+    props.mock.setNetwork(next);
+    setNetwork(props.mock.network());
+  }
+
+  return (
+    <aside className="mock-controls" aria-label="Mock server controls">
+      <button
+        type="button"
+        className="mock-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        Mock · {MODES.find((mode) => mode.value === network.mode)?.label}
+      </button>
+      {open && (
+        <div className="mock-panel">
+          <label htmlFor={modeId}>Network</label>
+          <select
+            id={modeId}
+            value={network.mode}
+            onChange={(event) =>
+              patch({
+                mode: MODES.find((mode) => mode.value === event.target.value)?.value ?? "online",
+              })
+            }
+          >
+            {MODES.map((mode) => (
+              <option key={mode.value} value={mode.value}>
+                {mode.label}
+              </option>
+            ))}
+          </select>
+          <label className="mock-check" htmlFor={slowId}>
+            <input
+              id={slowId}
+              type="checkbox"
+              checked={network.latencyMs > 500}
+              onChange={(event) => patch({ latencyMs: event.target.checked ? 1_500 : 40 })}
+            />
+            Slow network (1.5 s)
+          </label>
+          <button
+            type="button"
+            className="button small"
+            onClick={() => props.mock.restoreJournal()}
+          >
+            Restore journal (resync)
+          </button>
+          <p className="mock-hint">
+            Put <code>/fail</code>, <code>/unknown</code> or <code>/tool</code> in a message to
+            script the run.
+          </p>
+        </div>
+      )}
+    </aside>
+  );
+}
