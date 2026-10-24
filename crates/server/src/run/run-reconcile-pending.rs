@@ -14,7 +14,7 @@ pub struct PendingReconcile {
     pub request: ReconcileRequest,
 }
 
-/* a run claimed before v4 has no dispatch facts */
+/* runs claimed before v4 lack dispatch facts */
 pub fn pending_reconciles(
     conn: &Connection,
     scopes: &[RunScope],

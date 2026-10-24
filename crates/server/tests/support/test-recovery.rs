@@ -49,7 +49,7 @@ pub fn alive(pid: u32) -> bool {
     unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
 }
 
-/* an orphan is reaped by init a moment later */
+/* init reaps the orphan a moment later */
 pub async fn wait_gone(pid: u32) {
     let deadline = Instant::now() + WAIT;
 

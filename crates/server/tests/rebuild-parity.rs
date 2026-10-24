@@ -1,0 +1,130 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod support;
+
+use std::ffi::OsStr;
+use std::path::Path;
+use std::sync::Arc;
+
+use serde_json::json;
+use zenro_adapter_fake::{APPROVAL_DIRECTIVE, Barriers, FakeAdapter, HANG_DIRECTIVE, Script};
+use zenro_contract::command::CommandStatus;
+use zenro_contract::ids::{CommandId, ConversationId};
+
+use support::approval::{decide, wait_approval};
+use support::binary::{text, zenro_cli};
+use support::client::Client;
+use support::control::resolve;
+use support::flow::{create_conversation, send_new, wait_status};
+use support::recovery::{crash_and_reconcile, database};
+use support::server::TestServer;
+use support::snapshot::snapshot;
+
+const QUERIES: [&str; 5] = ["Echo", "Recovered", "readme", "allowed", "denied"];
+
+/* proves the rebuild derives, not keeps */
+const TAMPER: &str = "
+DELETE FROM block_search;
+DELETE FROM blocks;
+UPDATE command_states SET status = 'queued', run_id = NULL, resolution = NULL;
+UPDATE approvals SET status = 'pending', resolved_at = NULL;
+UPDATE conversations SET revision = 0, next_ordinal = 1, queue_paused_reason = 'tampered',
+    resume_session_id = NULL, last_activity_at = 'x';
+";
+
+async fn send_and_wait(client: &Client, id: ConversationId, prompt: &str, until: CommandStatus) {
+    let command = send_new(client, id, prompt).await;
+
+    wait_status(client, id, command, until).await;
+}
+
+async fn approve(client: &Client, prompt: &str, decision: &str) {
+    let id = create_conversation(client).await;
+    let command = send_new(client, id, &format!("{APPROVAL_DIRECTIVE} {prompt}")).await;
+    let approval = wait_approval(client, id).await;
+
+    assert_eq!(decide(client, approval, decision).await.status, 200);
+    wait_status(client, id, command, CommandStatus::Completed).await;
+}
+
+/* interrupted run, then a cancelled message */
+async fn interrupt_and_cancel(client: &Client, adapter: &Arc<FakeAdapter>) {
+    let id = create_conversation(client).await;
+    let running = send_new(client, id, &format!("{HANG_DIRECTIVE} stop me")).await;
+
+    wait_status(client, id, running, CommandStatus::Running).await;
+
+    let interrupt = json!({
+        "command_id": CommandId::new_v7(),
+        "kind": "interrupt",
+        "text": "",
+        "settings": { "model": null },
+        "expected_run_id": adapter.starts().last().unwrap().run_id,
+    });
+    let path = format!("/v1/conversations/{id}/commands");
+
+    assert_eq!(client.post(&path, &interrupt).await.status, 201);
+    wait_status(client, id, running, CommandStatus::Interrupted).await;
+
+    let parked = send_new(client, id, "never runs").await;
+
+    assert_eq!(resolve(client, parked, "cancel").await.0, 200);
+}
+
+async fn rebuild(dir: &Path) -> (bool, String) {
+    let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
+    let output = zenro_cli(&args).await;
+
+    (output.status.success(), text(&output.stderr))
+}
+
+#[tokio::test]
+async fn rebuild_recreates_every_page_summary_and_search() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+
+    adapter.push_script(
+        Script::new()
+            .session()
+            .text("Reading the readme")
+            .tool_call("t1", "Read", "{\"file_path\":\"README.md\"}")
+            .tool_result("t1", false, &"zenro readme line\n".repeat(400))
+            .usage(10, 2)
+            .completed(),
+    );
+
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let first = create_conversation(&client).await;
+
+    send_and_wait(&client, first, "show the readme", CommandStatus::Completed).await;
+    send_and_wait(&client, first, "plain hello", CommandStatus::Completed).await;
+    approve(&client, "allow me", "allow").await;
+    approve(&client, "deny me", "deny").await;
+    interrupt_and_cancel(&client, &adapter).await;
+
+    let recovered = create_conversation(&client).await;
+    let outcome = "completed:Recovered answer";
+    let server = crash_and_reconcile(server, adapter.clone(), recovered, outcome).await;
+
+    server.stop();
+
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let before = snapshot(&server.client(), dir.path(), &QUERIES).await;
+    let (refused, why) = rebuild(dir.path()).await;
+
+    assert!(!refused, "rebuild must refuse while a server runs");
+    assert!(why.contains("stop that server"), "{why}");
+    server.stop();
+    database(dir.path()).execute_batch(TAMPER).unwrap();
+
+    let (rebuilt, why) = rebuild(dir.path()).await;
+
+    assert!(rebuilt, "{why}");
+
+    let server = TestServer::start(dir.path(), adapter);
+    let after = snapshot(&server.client(), dir.path(), &QUERIES).await;
+
+    assert_eq!(before["searches"][1]["hits"].as_array().unwrap().len(), 2);
+    assert_eq!(after, before);
+}

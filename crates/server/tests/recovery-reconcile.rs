@@ -105,7 +105,7 @@ async fn a_disabled_harness_stays_dispatch_unknown() {
         CommandStatus::DispatchUnknown
     );
     assert!(reconciled(&client).await.is_empty());
-    assert!(fake.reconciles().len() + codex.reconciles().len() == 0);
+    assert_eq!(fake.reconciles().len() + codex.reconciles().len(), 0);
 }
 
 #[tokio::test]
