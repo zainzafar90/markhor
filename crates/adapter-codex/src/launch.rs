@@ -2,8 +2,10 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
-use tokio::process::Command;
+use tokio::process::{Child, Command};
 use zenro_contract::adapter::{AdapterError, TurnRequest};
+
+use crate::group::ProcessGroup;
 
 pub const BINARY_ENV: &str = "ZENRO_CODEX_BIN";
 
@@ -71,19 +73,38 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     Ok(())
 }
 
-pub fn turn_command(binary: &Path, request: &TurnRequest) -> Command {
-    let mut command = Command::new(binary);
-
-    command
+/* own group, so the whole tree dies */
+pub fn spawn_app_server(
+    binary: &Path,
+    cwd: &str,
+) -> Result<(Child, ProcessGroup, u32), AdapterError> {
+    let mut child = Command::new(binary)
         .arg("app-server")
-        .current_dir(&request.cwd)
+        .current_dir(cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .process_group(0)
-        .kill_on_drop(true);
+        .kill_on_drop(true)
+        .spawn()
+        .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
-    command
+    let Some(pid) = child.id() else {
+        return Err(AdapterError::Spawn("agent exited at spawn".to_owned()));
+    };
+
+    match ProcessGroup::from_leader(pid) {
+        Ok(group) => Ok((child, group, pid)),
+        Err(error) => {
+            if let Err(kill_error) = child.start_kill() {
+                tracing::warn!(%kill_error, "could not kill unowned codex child");
+            }
+
+            Err(AdapterError::Spawn(format!(
+                "agent process group unavailable: {error}"
+            )))
+        }
+    }
 }
 
 #[cfg(test)]

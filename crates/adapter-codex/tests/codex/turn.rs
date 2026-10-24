@@ -13,6 +13,7 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
     let events = collect(&mut handle).await;
 
+    assert_eq!(handle.process_group, Some(fake.logged_pid("pid") as u32));
     assert_eq!(
         events,
         vec![
