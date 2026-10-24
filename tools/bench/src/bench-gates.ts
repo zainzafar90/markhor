@@ -14,6 +14,7 @@ export type Gate = {
 export type Results = { open: OpenResult; scroll: ScrollResult; stream: StreamResult };
 
 export const KIB = 1024;
+const MIB = 1024 * KIB;
 
 export function ms(value: number): string {
   return `${value.toFixed(1)} ms`;
@@ -88,13 +89,6 @@ function streamGates(stream: StreamResult): Gate[] {
       pass: atMost(p95, 50),
     };
   };
-  const growth = (scenario: string, name: string, percent: number): Gate => ({
-    scenario,
-    name,
-    target: "≤ 15%",
-    measured: `${percent.toFixed(1)}%`,
-    pass: atMost(percent, 15),
-  });
 
   return [
     paint("A", a.paintMs),
@@ -106,8 +100,35 @@ function streamGates(stream: StreamResult): Gate[] {
       measured: `${rssMib.toFixed(1)} MiB`,
       pass: atMost(rssMib, 250),
     },
-    growth("S3", "Client A memory growth", a.growthPercent),
-    growth("S3", "Client B memory growth", b.growthPercent),
+    ...heapGates("S3", "Client A", a.heapAfterWarmup, a.heapAtEnd),
+    ...heapGates("S3", "Client B", b.heapAfterWarmup, b.heapAtEnd),
+  ];
+}
+
+/* the parse cache may fill; anything beyond is retention */
+const CACHE_CAP_MIB = 16;
+const CLIENT_BUDGET_MIB = 250;
+
+function heapGates(scenario: string, who: string, before: number, after: number): Gate[] {
+  const beforeMib = before / MIB;
+  const afterMib = after / MIB;
+  const allowanceMib = CACHE_CAP_MIB + 0.15 * beforeMib;
+
+  return [
+    {
+      scenario,
+      name: `${who} heap growth`,
+      target: `≤ +${allowanceMib.toFixed(1)} MiB (16 MiB cache cap + 15%)`,
+      measured: `${beforeMib.toFixed(1)} → ${afterMib.toFixed(1)} MiB (+${(afterMib - beforeMib).toFixed(1)})`,
+      pass: atMost(afterMib - beforeMib, allowanceMib),
+    },
+    {
+      scenario,
+      name: `${who} heap`,
+      target: `≤ ${CLIENT_BUDGET_MIB} MiB`,
+      measured: `${afterMib.toFixed(1)} MiB`,
+      pass: atMost(afterMib, CLIENT_BUDGET_MIB),
+    },
   ];
 }
 
@@ -115,13 +136,6 @@ function cycleGates(stream: StreamResult): Gate[] {
   const { switching, catchup } = stream;
   const allowance = 2 * catchup.missedBytes + 16 * KIB;
   const ratio = catchup.reconnectBytes / catchup.missedBytes;
-  const growth: Gate = {
-    scenario: "S4",
-    name: `Memory growth after ${switching.warmupCycles} warm-up cycles`,
-    target: "≤ 15%",
-    measured: `${switching.growthPercent.toFixed(1)}%`,
-    pass: atMost(switching.growthPercent, 15),
-  };
   const cycles: Gate = {
     scenario: "S4",
     name: "Switch and reconnect cycles done during S3",
@@ -137,7 +151,14 @@ function cycleGates(stream: StreamResult): Gate[] {
     pass: atMost(catchup.reconnectBytes, allowance),
   };
 
-  return [growth, cycles, bytes];
+  const growth = heapGates(
+    "S4",
+    `After ${switching.warmupCycles} warm-up cycles`,
+    switching.heapAfterWarmup,
+    switching.heapAtEnd,
+  );
+
+  return [...growth, cycles, bytes];
 }
 
 export function evaluateGates(results: Results): Gate[] {
