@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { useAppSession } from "../app/app-context.tsx";
 import { needsApproval } from "../approvals/approval-attention.ts";
 import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
@@ -28,7 +29,7 @@ type Row = {
   known: boolean;
 };
 
-function rowsFor(
+export function sidebarRows(
   list: readonly ConversationSummary[],
   creations: ReadonlyMap<string, CreationState>,
 ): Row[] {
@@ -64,9 +65,17 @@ export type ConversationListProps = {
 };
 
 export function ConversationList(props: ConversationListProps): ReactElement {
+  const { preloader } = useAppSession();
   const conversations = useConversations();
   const rename = useConversationRename();
-  const rows = rowsFor(conversations.data ?? [], props.creations);
+  const rows = sidebarRows(conversations.data ?? [], props.creations);
+
+  /* a chat still being created has no blocks yet */
+  function preload(row: Row): void {
+    if (row.status !== "creating" && row.status !== "failed") {
+      preloader.hover(row.id);
+    }
+  }
 
   return (
     <>
@@ -90,10 +99,13 @@ export function ConversationList(props: ConversationListProps): ReactElement {
         {rows.map((row) => (
           <li key={row.id} className="conversation-item">
             <ConversationRow
+              id={row.id}
               title={row.title}
               current={row.id === props.selected}
               onRename={row.known ? (title) => rename(row.id, title) : null}
               onSelect={() => props.onSelect(row.id)}
+              onPreload={() => preload(row)}
+              onLeave={() => preloader.leave(row.id)}
             >
               <span className={`status-dot dot-${row.status}`} aria-hidden="true" />
               <span className="conversation-title">{row.title}</span>

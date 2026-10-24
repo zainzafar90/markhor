@@ -14,6 +14,8 @@ export type BlockIndex = {
   subscribeBlock(blockId: string, listener: Listener): () => void;
   subscribeOrder(listener: Listener): () => void;
   subscribeAny(listener: Listener): () => void;
+  listenerCount(): number;
+  dispose(): void;
 };
 
 function byOrdinal(left: Block, right: Block): number {
@@ -163,6 +165,23 @@ export function createBlockIndex(): BlockIndex {
       anyListeners.add(listener);
 
       return () => anyListeners.delete(listener);
+    },
+    listenerCount() {
+      let count = orderListeners.size + anyListeners.size;
+
+      for (const listeners of blockListeners.values()) {
+        count += listeners.size;
+      }
+
+      return count;
+    },
+    dispose() {
+      blocks.clear();
+      blockListeners.clear();
+      orderListeners.clear();
+      anyListeners.clear();
+      pendingApprovals.clear();
+      order = [];
     },
   };
 }

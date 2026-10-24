@@ -2,11 +2,13 @@ import type { Page, Response } from "playwright";
 
 import type { BenchClient } from "./bench-browser.ts";
 import { openChatInPage } from "./page-actions.ts";
+import { switchInFrameInPage } from "./page-switch.ts";
 
 export type OpenResult = {
   coldOpenMs: number;
   coldSwitchMs: number;
   warmSwitchMs: number[];
+  warmFrameMs: number[];
   firstPageBlocks: number;
   firstPageBytes: number;
 };
@@ -47,29 +49,38 @@ export function captureFirstPage(page: Page, conversation: string): Promise<Firs
   });
 }
 
-/* S1: cold open, one cold switch, then warm switches */
+/* S1: cold open, one cold switch, then warm switches twice */
 export async function runOpen(
   client: BenchClient,
   firstPage: Promise<FirstPage>,
-  titles: [string, string],
+  ids: [string, string],
   switches: number,
 ): Promise<OpenResult> {
   const { page } = client;
-  const coldOpenMs = await page.evaluate(openChatInPage, { title: titles[0], click: false });
+  const coldOpenMs = await page.evaluate(openChatInPage, {
+    conversationId: ids[0],
+    click: false,
+  });
   const first = await firstPage;
-  const coldSwitchMs = await page.evaluate(openChatInPage, { title: titles[1], click: true });
+  const coldSwitchMs = await page.evaluate(openChatInPage, { conversationId: ids[1], click: true });
   const warmSwitchMs: number[] = [];
+  const warmFrameMs: number[] = [];
 
   for (let index = 0; index < switches; index += 1) {
-    const title = titles[index % 2] ?? titles[0];
+    const conversationId = ids[index % 2] ?? ids[0];
 
-    warmSwitchMs.push(await page.evaluate(openChatInPage, { title, click: true }));
+    warmSwitchMs.push(await page.evaluate(openChatInPage, { conversationId, click: true }));
+  }
+
+  for (let index = 0; index < switches; index += 1) {
+    warmFrameMs.push(await page.evaluate(switchInFrameInPage, ids[(index + 1) % 2] ?? ids[0]));
   }
 
   return {
     coldOpenMs,
     coldSwitchMs,
     warmSwitchMs,
+    warmFrameMs,
     firstPageBlocks: first.blocks,
     firstPageBytes: first.bytes,
   };

@@ -22,7 +22,7 @@ function ConversationView(props: {
   onOpenDrawer: (() => void) | null;
 }): ReactElement {
   const { sync } = useAppSession();
-  const store = useMemo(() => sync.transcript(props.conversationId), [sync, props.conversationId]);
+  const store = useMemo(() => sync.view(props.conversationId), [sync, props.conversationId]);
   const conversations = useConversations();
   const summary = conversations.data?.find((item) => item.conversation_id === props.conversationId);
   const rename = useConversationRename();

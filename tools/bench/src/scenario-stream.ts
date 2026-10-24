@@ -88,7 +88,7 @@ export async function runStreaming(
       runCatchup(b, reference, server, sizes.offlineSeconds),
     );
     const [switching, caughtUp] = await Promise.all([
-      runSwitchCycles(a, titles, sizes.cycles, endsAt),
+      runSwitchCycles(a, ids, sizes.cycles, endsAt),
       catchup,
     ]);
 

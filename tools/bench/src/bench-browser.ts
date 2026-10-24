@@ -106,7 +106,7 @@ export async function openClient(
       proxy.restore();
     },
     async waitConnected() {
-      await page.locator(".connection-connected").waitFor({ timeout: CONNECT_TIMEOUT_MS });
+      await page.locator('[data-connection="connected"]').waitFor({ timeout: CONNECT_TIMEOUT_MS });
     },
     async close() {
       await context.close();
