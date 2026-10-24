@@ -9,6 +9,7 @@ import "./styles/sidebar.css";
 import "./styles/panels.css";
 import "./styles/transcript.css";
 import "./styles/tool.css";
+import "./styles/approval.css";
 import "./styles/composer.css";
 import "./styles/harness.css";
 import "./styles/search.css";

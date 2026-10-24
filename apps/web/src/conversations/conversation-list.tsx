@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { needsApproval } from "../approvals/approval-attention.ts";
 import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
@@ -21,6 +22,7 @@ type Row = {
   title: string;
   status: keyof typeof STATUS_LABEL;
   harness: Harness | null;
+  needsApproval: boolean;
 };
 
 function rowsFor(
@@ -35,6 +37,7 @@ function rowsFor(
       title: "New chat",
       status: state.kind,
       harness: state.harness,
+      needsApproval: false,
     }));
 
   return [
@@ -44,6 +47,7 @@ function rowsFor(
       title: item.title,
       status: item.status,
       harness: item.harness,
+      needsApproval: needsApproval(item),
     })),
   ];
 }
@@ -87,8 +91,11 @@ export function ConversationList(props: ConversationListProps): ReactElement {
             >
               <span className={`status-dot dot-${row.status}`} aria-hidden="true" />
               <span className="conversation-title">{row.title}</span>
+              {row.needsApproval && <span className="attention-chip">Needs approval</span>}
               <HarnessBadge harness={row.harness} />
-              <span className="visually-hidden">, {STATUS_LABEL[row.status]}</span>
+              {!row.needsApproval && (
+                <span className="visually-hidden">, {STATUS_LABEL[row.status]}</span>
+              )}
             </button>
           </li>
         ))}

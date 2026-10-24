@@ -1,0 +1,46 @@
+import type { Virtualizer } from "@tanstack/react-virtual";
+import { useSyncExternalStore, type ReactElement, type RefObject } from "react";
+
+import { useNewestPendingApproval } from "../transcript/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/transcript-store.ts";
+
+export function ApprovalChip(props: {
+  store: TranscriptStore;
+  order: readonly string[];
+  viewport: RefObject<HTMLDivElement | null>;
+  virtualizer: Virtualizer<HTMLDivElement, Element>;
+}): ReactElement | null {
+  const { order, viewport, virtualizer } = props;
+  const newest = useNewestPendingApproval(props.store);
+  const index = newest === null ? -1 : order.indexOf(newest);
+
+  const subscribe = (listener: () => void): (() => void) => {
+    const element = viewport.current;
+
+    element?.addEventListener("scroll", listener, { passive: true });
+    return () => element?.removeEventListener("scroll", listener);
+  };
+
+  const below = useSyncExternalStore(subscribe, () => {
+    const element = viewport.current;
+    const start = virtualizer.measurementsCache[index]?.start;
+
+    return (
+      element !== null && start !== undefined && start > element.scrollTop + element.clientHeight
+    );
+  });
+
+  if (!below) {
+    return null;
+  }
+
+  return (
+    <button
+      type="button"
+      className="approval-chip"
+      onClick={() => virtualizer.scrollToIndex(index, { align: "center" })}
+    >
+      Approval needed ↓
+    </button>
+  );
+}
