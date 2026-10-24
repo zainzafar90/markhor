@@ -5,12 +5,14 @@ use clap::{Args, Parser, Subcommand};
 use zenro_adapter_fake::Barriers;
 use zenro_contract::harness::Harness;
 
+use crate::access::bind_guard::check_bind;
 use crate::access::cors::parse_dev_origin;
 use crate::adapter_select::select_adapters;
+use crate::admin_cli::AdminCommand;
 use crate::server_start::ServerConfig;
 
 #[derive(Debug, Parser)]
-#[command(name = "zenro", about = "Zenro server")]
+#[command(name = "zenro", version, about = "Zenro server")]
 pub struct Cli {
     #[command(subcommand)]
     pub command: CliCommand,
@@ -19,6 +21,8 @@ pub struct Cli {
 #[derive(Debug, Subcommand)]
 pub enum CliCommand {
     Serve(ServeArgs),
+    #[command(flatten)]
+    Admin(AdminCommand),
 }
 
 #[derive(Debug, Args)]
@@ -37,15 +41,14 @@ pub struct ServeArgs {
         help = "Repeatable; the first is the default (claude when absent)"
     )]
     pub harnesses: Vec<Harness>,
+    #[arg(long, help = "Allow a non-private --bind; put TLS in front first")]
+    pub allow_public_bind: bool,
 }
 
 pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
-    let data_dir = match args.data_dir {
-        Some(dir) => dir,
-        None => std::env::var_os("HOME")
-            .map(|home| PathBuf::from(home).join(".zenro"))
-            .ok_or("HOME is not set; pass --data-dir")?,
-    };
+    check_bind(args.bind, args.allow_public_bind)?;
+
+    let data_dir = resolve_data_dir(args.data_dir)?;
 
     if let Some(web_dir) = &args.web_dir
         && !web_dir.join("index.html").is_file()
@@ -74,6 +77,15 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         adapters,
         barriers,
     })
+}
+
+pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {
+    match data_dir {
+        Some(dir) => Ok(dir),
+        None => std::env::var_os("HOME")
+            .map(|home| PathBuf::from(home).join(".zenro"))
+            .ok_or_else(|| "HOME is not set; pass --data-dir".to_owned()),
+    }
 }
 
 fn parse_harness(text: &str) -> Result<Harness, String> {

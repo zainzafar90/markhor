@@ -11,6 +11,7 @@ use crate::store::migrate::migrate;
 use crate::store::schema::{APPROVALS_DDL, DDL, SCHEMA_VERSION, search_ddl};
 
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
+pub const DATABASE_FILE: &str = "zenro.sqlite3";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EnvironmentMeta {
@@ -61,7 +62,7 @@ pub fn open_reader(path: &Path) -> Result<Connection, OpError> {
     Ok(conn)
 }
 
-fn read_only_flags() -> OpenFlags {
+pub fn read_only_flags() -> OpenFlags {
     OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX
 }
 
@@ -98,7 +99,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
 }
 
 /* None: empty file that may be initialized */
-fn inspect(conn: &Connection) -> Result<Option<(EnvironmentMeta, i64)>, OpError> {
+pub fn inspect(conn: &Connection) -> Result<Option<(EnvironmentMeta, i64)>, OpError> {
     let objects: i64 =
         conn.query_row("SELECT COUNT(*) FROM sqlite_schema", [], |row| row.get(0))?;
     let has_environment: bool = conn.query_row(
