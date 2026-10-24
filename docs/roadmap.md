@@ -9,12 +9,19 @@ Rust server with durable journal and queue, one owner per data folder, native Cl
 adapters (live-tested), React web UI (desktop + phone), two-device sync and replay, search, approvals,
 headless Linux install with local and encrypted off-site backups.
 
+## Known limits after phase 1
+
+- A process started between spawn and its record write, or a reconcile-only OpenCode server, can outlive a
+  `kill -9` on a Mac; systemd's `KillMode=control-group` covers both on the VPS.
+- Reconcile against the real CLIs (Claude history file, Codex `thread/read`, OpenCode messages) is proven only against
+  their fakes; the first real crash on the VPS is the live test.
+
 ## Phases
 
 | # | Phase | Delivers | State |
 |---|---|---|---|
-| 1 | **Recovery and correctness** | Kill leftover agent processes after a crash, settle "outcome unknown" from each agent's own history, projections rebuildable from the journal, fault-injection tests through every adapter | in progress |
-| 2 | **Performance foundation** | Markdown and code rendering off the main thread, projection caching, sustained five-session streaming benchmarks, huge-chat tests on real hardware | next |
+| 1 | **Recovery and correctness** | Kill leftover agent processes after a crash, settle "outcome unknown" from each agent's own history, projections rebuildable from the journal, fault-injection tests through every adapter | **done** (327 Rust tests; real `kill -9` through all three adapters) |
+| 2 | **Performance foundation** | Markdown and code rendering off the main thread, projection caching, sustained five-session streaming benchmarks, huge-chat tests on real hardware | **next** |
 | 3 | **Desktop UX** | T3-style conversation flow, Codex-level polish; a GPUI spike benchmarked against the optimized React client on the same fixtures, then a decision (plus a license audit of any Zeron-derived crates) | |
 | 4 | **Workspaces** | Repositories, worktrees, projectless chats with explicit scratch folders, an optional local Mac environment beside the VPS | |
 | 5 | **Orchestration** | Claude implements → Codex reviews → Claude fixes, isolated and with durable task state | |
