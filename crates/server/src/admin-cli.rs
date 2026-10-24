@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use clap::{Args, Subcommand};
 
+use crate::access::pair_url::{DEFAULT_PAIR_HOST, pair_url};
 use crate::serve_cli::resolve_data_dir;
 use crate::store::backup::backup_database;
 use crate::store::restore::restore_database;
@@ -12,6 +13,8 @@ pub enum AdminCommand {
     Backup(BackupArgs),
     #[command(about = "Replace the database with a backup; the server must be stopped")]
     Restore(RestoreArgs),
+    #[command(about = "Print the pairing URL from the stored token")]
+    Pair(PairArgs),
 }
 
 #[derive(Debug, Args)]
@@ -30,10 +33,21 @@ pub struct RestoreArgs {
     pub from: PathBuf,
 }
 
+#[derive(Debug, Args)]
+pub struct PairArgs {
+    #[arg(long)]
+    pub data_dir: Option<PathBuf>,
+    #[arg(long, default_value = DEFAULT_PAIR_HOST, help = "HOST:PORT the phone will reach")]
+    pub host: String,
+}
+
 pub fn run_admin(command: AdminCommand) -> Result<String, String> {
     match command {
         AdminCommand::Backup(args) => backup(args),
         AdminCommand::Restore(args) => restore(args),
+        AdminCommand::Pair(args) => {
+            resolve_data_dir(args.data_dir).and_then(|dir| pair_url(&dir, &args.host))
+        }
     }
 }
 
