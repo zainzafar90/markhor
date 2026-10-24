@@ -16,12 +16,18 @@ headless Linux install with local and encrypted off-site backups.
 - Reconcile against the real CLIs (Claude history file, Codex `thread/read`, OpenCode messages) is proven only against
   their fakes; the first real crash on the VPS is the live test.
 
+## Known limits after phase 2
+
+- One very long reply is rendered whole (it isn't virtualized inside itself): a 160 KB reply costs about 9 MiB.
+- Per-chat stores are never dropped, and each reconnect reloads all of them (0.64 MiB for 5 chats today).
+- Cold open of a 50k-message chat takes 1.3–2.3 s from navigation; it isn't gated yet. Warm switches take 18 ms.
+
 ## Phases
 
 | # | Phase | Delivers | State |
 |---|---|---|---|
 | 1 | **Recovery and correctness** | Kill leftover agent processes after a crash, settle "outcome unknown" from each agent's own history, projections rebuildable from the journal, fault-injection tests through every adapter | **done** (327 Rust tests; real `kill -9` through all three adapters) |
-| 2 | **Performance foundation** | Markdown and code rendering off the main thread, projection caching, sustained five-session streaming benchmarks, huge-chat tests on real hardware | **next** |
+| 2 | **Performance foundation** | Markdown and code rendering off the main thread, projection caching, sustained five-session streaming benchmarks, huge-chat tests on real hardware | **done**: every gate passes on the full run ([report](perf/2026-10-24-markdown-full-fixed.md)) |
 | 3 | **Desktop UX** | T3-style conversation flow, Codex-level polish; a GPUI spike benchmarked against the optimized React client on the same fixtures, then a decision (plus a license audit of any Zeron-derived crates) | |
 | 4 | **Workspaces** | Repositories, worktrees, projectless chats with explicit scratch folders, an optional local Mac environment beside the VPS | |
 | 5 | **Orchestration** | Claude implements → Codex reviews → Claude fixes, isolated and with durable task state | |
