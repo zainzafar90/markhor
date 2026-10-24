@@ -1,7 +1,7 @@
 use rusqlite::{Connection, params};
 use zenro_contract::block::{approval_block_id, run_status_block_id, tool_block_id, user_block_id};
 use zenro_contract::event::{EventEnvelope, RunEndStatus};
-use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, RunId, Seq};
+use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId, Seq};
 
 use crate::history::block_write::{
     BlockRow, ToolOutput, append_block_text, block_exists, insert_block, set_tool_output,
@@ -11,7 +11,7 @@ use crate::rebuild::state::one_approval;
 use crate::run::record::end_status_text;
 
 pub struct EventRow {
-    pub conversation_id: zenro_contract::ids::ConversationId,
+    pub conversation_id: ConversationId,
     pub command_id: Option<CommandId>,
     pub run_id: Option<RunId>,
     pub seq: Seq,
@@ -19,9 +19,9 @@ pub struct EventRow {
 }
 
 impl EventRow {
-    pub fn from(envelope: &EventEnvelope) -> Self {
+    pub fn from(envelope: &EventEnvelope, conversation_id: ConversationId) -> Self {
         Self {
-            conversation_id: envelope.conversation_id,
+            conversation_id,
             command_id: envelope.command_id,
             run_id: envelope.run_id,
             seq: envelope.seq,

@@ -62,6 +62,7 @@ impl FakeClaude {
             model: model.map(str::to_owned),
             native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
             resume,
+            references: Vec::new(),
         }
     }
 

@@ -32,7 +32,7 @@ function at(seq: number, body: EventBody): ZenroEvent {
 }
 
 async function loaded(blocks: Block[]): Promise<TranscriptStore> {
-  const store = createTranscriptStore(envelope.conversation_id, {
+  const store = createTranscriptStore(envelope.conversation_id ?? "", {
     getBlocks: async () => ({
       kind: "ok",
       status: 200,

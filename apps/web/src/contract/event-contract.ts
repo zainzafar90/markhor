@@ -7,19 +7,22 @@ import {
 import { RUN_END_STATUSES, type RunEndStatus } from "./block-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
-import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
-import { HARNESSES, type Harness } from "./harness-contract.ts";
+import {
+  readConversationEvent,
+  type ConversationEventBody,
+} from "./conversation-event-contract.ts";
 import { readQuestionEvent, type QuestionEventBody } from "./question-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 import { readUsage, type Usage } from "./usage-contract.ts";
+import {
+  readWorkspaceEvent,
+  workspaceEventType,
+  type WorkspaceEventBody,
+} from "./workspace-event-contract.ts";
 
 export type EventBody =
-  | {
-      type: "conversation.created";
-      data: { title: string; default_model: string; cwd: string; harness: Harness };
-    }
-  | { type: "conversation.titled"; data: { title: string; source: TitleSource } }
+  | ConversationEventBody
   | { type: "command.accepted"; data: AcceptedCommand }
   | { type: "command.resolved"; data: { action: ResolveAction } }
   | { type: "queue.paused" | "queue.resumed"; data: { reason: string } }
@@ -39,23 +42,19 @@ export type EventBody =
   | { type: "run.reconciled"; data: Reconciled }
   | { type: "run.approval_requested"; data: ApprovalRequested }
   | { type: "run.approval_resolved"; data: ApprovalResolved }
-  | QuestionEventBody;
+  | QuestionEventBody
+  | WorkspaceEventBody;
 
 export type ZenroEvent = {
   environment_id: string;
   journal_generation: number;
   seq: number;
-  conversation_id: string;
+  /* null exactly for project.* events */
+  conversation_id: string | null;
   run_id: string | null;
   command_id: string | null;
   at: string;
 } & EventBody;
-
-export type ResyncRequired = {
-  environment_id: string;
-  journal_generation: number;
-  reason: string;
-};
 
 const ENVELOPE_KEYS = [
   "environment_id",
@@ -74,24 +73,9 @@ function readBody(type: string, value: unknown): EventBody {
   const exact = (keys: readonly string[]) => readExact(value, path, keys);
 
   switch (type) {
-    case "conversation.created": {
-      const data = exact(["title", "default_model", "cwd", "harness"]);
-      return {
-        type,
-        data: {
-          title: data.str("title"),
-          default_model: data.str("default_model"),
-          cwd: data.str("cwd"),
-          harness: data.oneOf("harness", HARNESSES),
-        },
-      };
-    }
+    case "conversation.created":
     case "conversation.titled": {
-      const data = exact(["title", "source"]);
-      return {
-        type,
-        data: { title: data.str("title"), source: data.oneOf("source", TITLE_SOURCES) },
-      };
+      return readConversationEvent(type, value, path);
     }
     case "command.accepted": {
       return { type, data: readAcceptedCommand(value, path) };
@@ -164,7 +148,13 @@ function readBody(type: string, value: unknown): EventBody {
       return readQuestionEvent(type, value, path);
     }
     default: {
-      return fail("event.type", `unknown event type "${type}"`);
+      const workspace = workspaceEventType(type);
+
+      if (workspace === undefined) {
+        return fail("event.type", `unknown event type "${type}"`);
+      }
+
+      return readWorkspaceEvent(workspace, value, path);
     }
   }
 }
@@ -176,20 +166,10 @@ export function readEvent(value: unknown): ZenroEvent {
     environment_id: readUuid(envelope, "environment_id"),
     journal_generation: envelope.uint("journal_generation"),
     seq: envelope.uint("seq"),
-    conversation_id: readUuid(envelope, "conversation_id"),
+    conversation_id: readNullableUuid(envelope, "conversation_id"),
     run_id: readNullableUuid(envelope, "run_id"),
     command_id: readNullableUuid(envelope, "command_id"),
     at: envelope.str("at"),
     ...readBody(readTag(value, "event", "type"), envelope.raw("data")),
-  };
-}
-
-export function readResyncRequired(value: unknown): ResyncRequired {
-  const resync = readExact(value, "resync", ["environment_id", "journal_generation", "reason"]);
-
-  return {
-    environment_id: readUuid(resync, "environment_id"),
-    journal_generation: resync.uint("journal_generation"),
-    reason: resync.str("reason"),
   };
 }

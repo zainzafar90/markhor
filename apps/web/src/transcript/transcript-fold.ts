@@ -176,7 +176,15 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "conversation.titled":
     case "queue.paused":
     case "queue.resumed":
-    case "run.usage": {
+    case "run.usage":
+    case "conversation.archived":
+    case "conversation.unarchived":
+    case "project.created":
+    case "project.updated":
+    case "project.removed":
+    case "worktree.created":
+    case "worktree.state_changed":
+    case "worktree.published": {
       return [];
     }
   }

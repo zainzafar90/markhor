@@ -5,5 +5,7 @@
   "title": "New chat",
   "cwd": "/srv/zenro/scratch/01920000-0000-7000-8000-00000000c001",
   "default_model": "default",
-  "harness": "claude"
+  "harness": "claude",
+  "project_id": null,
+  "worktree_id": null
 }

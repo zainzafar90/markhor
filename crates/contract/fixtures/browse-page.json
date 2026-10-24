@@ -1,0 +1,23 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "home": "/home/zain",
+  "path": "projects",
+  "entries": [
+    {
+      "name": "notes.md",
+      "is_dir": false,
+      "is_git_repo": false
+    },
+    {
+      "name": "scratchpad",
+      "is_dir": true,
+      "is_git_repo": false
+    },
+    {
+      "name": "zenro-site",
+      "is_dir": true,
+      "is_git_repo": true
+    }
+  ],
+  "next_cursor": null
+}

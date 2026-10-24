@@ -35,7 +35,7 @@ async fn titled(client: &Client, id: ConversationId) -> Vec<(String, TitleSource
     journal(client)
         .await
         .into_iter()
-        .filter(|event| event.conversation_id == id)
+        .filter(|event| event.conversation_id == Some(id))
         .filter_map(|event| match event.event {
             Event::ConversationTitled { title, source } => Some((title, source)),
             _ => None,

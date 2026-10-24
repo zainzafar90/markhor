@@ -111,6 +111,9 @@ pub struct ConversationSummary {
     pub queue_paused_reason: Option<String>,
     pub harness: Harness,
     pub attention: Option<AttentionKind>,
+    pub project_id: Option<crate::ids::ProjectId>,
+    pub worktree_id: Option<crate::ids::WorktreeId>,
+    pub archived: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -137,6 +137,7 @@ mod tests {
             model: None,
             native_session_id: NativeSessionId("0190f0a0-0000-7000-8000-000000000001".into()),
             resume,
+            references: Vec::new(),
         })
     }
 

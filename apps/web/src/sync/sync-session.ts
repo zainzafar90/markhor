@@ -61,7 +61,9 @@ export function createSyncSession(options: SyncOptions) {
       return;
     }
 
-    stores.get(event.conversation_id)?.applyEvent(event);
+    if (event.conversation_id !== null) {
+      stores.get(event.conversation_id)?.applyEvent(event);
+    }
 
     if (event.type === "command.accepted") {
       options.onCommandAccepted(event.data.command_id);

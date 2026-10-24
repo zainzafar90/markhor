@@ -15,6 +15,20 @@ const STATUS: Record<ErrorCode, number> = {
   unsupported: 422,
   rate_limited: 429,
   persistence_failed: 503,
+  path_outside_home: 403,
+  path_not_found: 404,
+  path_exists: 409,
+  not_a_git_repo: 422,
+  project_id_conflict: 409,
+  project_exists: 409,
+  project_not_empty: 409,
+  run_active: 409,
+  no_changes: 409,
+  push_rejected: 409,
+  gh_missing: 422,
+  gh_logged_out: 422,
+  git_failed: 502,
+  git_timeout: 504,
 };
 
 export function rejection(
