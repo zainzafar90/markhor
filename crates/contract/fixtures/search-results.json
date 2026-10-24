@@ -1,0 +1,27 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "query": "flaky test",
+  "hits": [
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "block_id": "txt:01920000-0000-7000-8000-00000000b001:0",
+      "ordinal": 42,
+      "kind": "assistant_text",
+      "snippet": "The flaky test was a race in the queue drain."
+    },
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "block_id": "tool:01920000-0000-7000-8000-00000000b001:toolu_01",
+      "ordinal": 41,
+      "kind": "tool",
+      "snippet": "cargo test --workspace\ntest queue_pause ... FAILED"
+    },
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "block_id": "cmd:01920000-0000-7000-8000-00000000a001",
+      "ordinal": 40,
+      "kind": "user_text",
+      "snippet": "Why is the queue test flaky?"
+    }
+  ]
+}

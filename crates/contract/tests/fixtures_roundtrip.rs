@@ -12,6 +12,7 @@ use zenro_contract::command::{CommandKind, SubmitCommand, fingerprint};
 use zenro_contract::event::{EventEnvelope, ResyncRequired};
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorReply};
+use zenro_contract::search::SearchResults;
 use zenro_contract::write::{
     ConversationCreatedReply, CreateConversation, OkReply, ResolveCommand,
 };
@@ -55,6 +56,10 @@ const TYPED: &[FixtureCheck] = &[
         assert_round_trip::<CreateConversation>,
     ),
     (
+        "conversation-create-with-harness",
+        assert_round_trip::<CreateConversation>,
+    ),
+    (
         "conversation-created-reply",
         assert_round_trip::<ConversationCreatedReply>,
     ),
@@ -73,6 +78,7 @@ const TYPED: &[FixtureCheck] = &[
     ("environment", assert_round_trip::<EnvironmentInfo>),
     ("conversation-list", assert_round_trip::<ConversationList>),
     ("block-page", assert_round_trip::<BlockPage>),
+    ("search-results", assert_round_trip::<SearchResults>),
     (
         "stream-resync-required",
         assert_round_trip::<ResyncRequired>,
@@ -155,4 +161,22 @@ fn fixture_names() -> Vec<String> {
     names.sort();
 
     names
+}
+
+#[test]
+fn create_without_harness_field_means_server_default() {
+    let mut body = read_fixture("conversation-create");
+    body.as_object_mut().unwrap().remove("harness");
+
+    let parsed: CreateConversation = serde_json::from_value(body).unwrap();
+
+    assert_eq!(parsed.harness, None);
+}
+
+#[test]
+fn unknown_harness_is_rejected() {
+    let mut body = read_fixture("conversation-create-with-harness");
+    body["harness"] = Value::String("pi".to_owned());
+
+    assert!(serde_json::from_value::<CreateConversation>(body).is_err());
 }

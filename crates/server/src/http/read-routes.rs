@@ -9,6 +9,7 @@ use serde::Deserialize;
 use zenro_contract::block::{BlockPage, ConversationList};
 use zenro_contract::ids::{BlobId, ConversationId};
 use zenro_contract::reply::EnvironmentInfo;
+use zenro_contract::search::SearchResults;
 
 use crate::conversation::list::list_conversations;
 use crate::history::blob_read::read_blob;
@@ -16,6 +17,8 @@ use crate::history::block_page::read_block_page;
 use crate::http::error::ApiError;
 use crate::http::query_number::empty_as_none;
 use crate::http::write_routes::parse_id;
+use crate::search::query::parse_search;
+use crate::search::read::search_blocks;
 use crate::server_app::App;
 
 const MAX_BLOB_ID_LEN: usize = 128;
@@ -29,6 +32,17 @@ pub struct PageQuery {
     pub limit: Option<u32>,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SearchParams {
+    #[serde(default)]
+    pub q: Option<String>,
+    #[serde(default)]
+    pub conversation_id: Option<String>,
+    #[serde(default, deserialize_with = "empty_as_none")]
+    pub limit: Option<u32>,
+}
+
 pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInfo> {
     let meta = app.store.meta();
     let seq = *app.store.subscribe_head().borrow();
@@ -37,6 +51,7 @@ pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInf
         environment_id: meta.environment_id,
         journal_generation: meta.journal_generation,
         seq,
+        harnesses: app.submit.adapters.harnesses(),
     })
 }
 
@@ -61,6 +76,25 @@ pub async fn get_blocks(
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
     read_block_page(&app.store, conversation_id, query.before, query.limit)
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
+}
+
+pub async fn get_search(
+    State(app): State<Arc<App>>,
+    params: Result<Query<SearchParams>, QueryRejection>,
+) -> Result<Json<SearchResults>, ApiError> {
+    let env = app.environment_id();
+    let Query(params) = params.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let conversation_id = match params.conversation_id.as_deref() {
+        None | Some("") => None,
+        Some(text) => Some(ConversationId(parse_id(env, text)?)),
+    };
+    let query = parse_search(params.q.as_deref(), conversation_id, params.limit)
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    search_blocks(&app.store, query)
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))

@@ -3,9 +3,10 @@ use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand};
 use zenro_adapter_fake::Barriers;
+use zenro_contract::harness::Harness;
 
 use crate::access::cors::parse_dev_origin;
-use crate::adapter_select::{AdapterKind, select_adapter};
+use crate::adapter_select::select_adapters;
 use crate::server_start::ServerConfig;
 
 #[derive(Debug, Parser)]
@@ -30,8 +31,12 @@ pub struct ServeArgs {
     pub web_dir: Option<PathBuf>,
     #[arg(long = "dev-origin")]
     pub dev_origins: Vec<String>,
-    #[arg(long, value_enum, default_value_t = AdapterKind::Fake)]
-    pub adapter: AdapterKind,
+    #[arg(
+        long = "harness",
+        value_parser = parse_harness,
+        help = "Repeatable; the first is the default (claude when absent)"
+    )]
+    pub harnesses: Vec<Harness>,
 }
 
 pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
@@ -53,16 +58,25 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         .iter()
         .map(|origin| parse_dev_origin(origin))
         .collect::<Result<Vec<_>, _>>()?;
+    let harnesses = if args.harnesses.is_empty() {
+        vec![Harness::Claude]
+    } else {
+        args.harnesses
+    };
     let barriers = Barriers::new();
-    let selected = select_adapter(args.adapter, barriers.clone());
+    let adapters = select_adapters(&harnesses, barriers.clone())?;
 
     Ok(ServerConfig {
         bind: args.bind,
         data_dir,
         web_dir: args.web_dir,
         dev_origins,
-        adapter: selected.adapter,
-        harness: selected.harness.to_owned(),
+        adapters,
         barriers,
     })
+}
+
+fn parse_harness(text: &str) -> Result<Harness, String> {
+    serde_json::from_value(serde_json::Value::String(text.to_owned()))
+        .map_err(|_| format!("{text} is not one of claude, codex, opencode, fake"))
 }

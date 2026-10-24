@@ -9,9 +9,12 @@ use zenro_contract::event::{AcceptedCommand, Event};
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::{AcceptedReply, ErrorCode};
 
+use crate::adapter_select::Adapters;
 use crate::command::receipt::{find_receipt, insert_receipt};
 use crate::command::status::{command_status, status_text};
-use crate::command::target::{active_run_matching, load_conversation, validate_shape};
+use crate::command::target::{
+    active_run_matching, load_conversation, validate_harness, validate_shape,
+};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::{NewEvent, append, next_revision, next_seq, now};
 use crate::op_error::OpError;
@@ -21,10 +24,9 @@ use crate::store::open::EnvironmentMeta;
 
 pub struct SubmitContext {
     pub store: Store,
-    pub harness: String,
+    pub adapters: Arc<Adapters>,
     pub scheduler: Arc<Notify>,
     pub active_runs: Arc<ActiveRuns>,
-    pub can_interrupt: bool,
 }
 
 struct Accepted {
@@ -38,15 +40,14 @@ pub async fn submit_command(
     body: SubmitCommand,
 ) -> Result<AcceptedReply, OpError> {
     let meta = ctx.store.meta();
-    let harness = ctx.harness.clone();
-    let can_interrupt = ctx.can_interrupt;
+    let adapters = ctx.adapters.clone();
     let scheduler = ctx.scheduler.clone();
     let active_runs = ctx.active_runs.clone();
 
     let accepted = ctx
         .store
         .write_then(
-            move |tx| accept(tx, meta, &harness, can_interrupt, conversation_id, &body),
+            move |tx| accept(tx, meta, &adapters, conversation_id, &body),
             move |accepted: &Accepted| {
                 if accepted.reply.replayed {
                     return;
@@ -67,8 +68,7 @@ pub async fn submit_command(
 fn accept(
     tx: &Transaction<'_>,
     meta: EnvironmentMeta,
-    harness: &str,
-    can_interrupt: bool,
+    adapters: &Adapters,
     conversation_id: ConversationId,
     body: &SubmitCommand,
 ) -> Result<Accepted, OpError> {
@@ -98,9 +98,12 @@ fn accept(
         });
     }
 
-    validate_shape(body, can_interrupt)?;
+    validate_shape(body)?;
 
     let conversation = load_conversation(tx, conversation_id)?;
+
+    validate_harness(adapters, conversation.harness, body)?;
+
     let interrupt = match body.kind {
         CommandKind::Interrupt => Some(active_run_matching(tx, conversation_id, body)?),
         _ => None,
@@ -121,7 +124,7 @@ fn accept(
         revision: next_revision(tx, conversation_id)?,
         accepted_at: at.clone(),
         settings_snapshot: SettingsSnapshot {
-            harness: harness.to_owned(),
+            harness: conversation.harness,
             model: body
                 .settings
                 .model

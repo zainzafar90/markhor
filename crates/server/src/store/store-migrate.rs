@@ -1,0 +1,59 @@
+use rusqlite::Connection;
+
+use crate::op_error::OpError;
+use crate::store::schema::{SCHEMA_VERSION, search_backfill, search_ddl};
+
+const V1_CONVERSATIONS: &str = "
+ALTER TABLE conversations ADD COLUMN harness TEXT NOT NULL DEFAULT 'claude'
+    CHECK (harness IN ('claude', 'codex', 'opencode', 'fake'));
+ALTER TABLE conversations ADD COLUMN resume_session_id TEXT;
+
+UPDATE conversations SET harness = COALESCE(
+    (SELECT r.harness FROM receipts r WHERE r.conversation_id = conversations.conversation_id
+     ORDER BY r.seq DESC LIMIT 1),
+    'claude');
+UPDATE conversations SET resume_session_id =
+    (SELECT json_extract(j.envelope, '$.data.native_session_id') FROM journal j
+     WHERE j.conversation_id = conversations.conversation_id AND j.type = 'run.started'
+     ORDER BY j.seq DESC LIMIT 1);
+
+ALTER TABLE conversations DROP COLUMN session_started;
+";
+
+/* keeps every stored event parseable as v2 */
+const V1_JOURNAL: &str = "
+DROP TRIGGER journal_no_update;
+
+UPDATE journal SET envelope = json_set(envelope, '$.data.harness',
+    (SELECT c.harness FROM conversations c WHERE c.conversation_id = journal.conversation_id))
+WHERE type = 'conversation.created';
+
+CREATE TRIGGER journal_no_update BEFORE UPDATE ON journal
+BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
+";
+
+/* runs inside the caller's open transaction */
+pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
+    if from == SCHEMA_VERSION {
+        return Ok(());
+    }
+
+    if from != 1 {
+        return Err(OpError::invalid(format!(
+            "cannot migrate schema version {from}; this build supports 1 to {SCHEMA_VERSION}"
+        )));
+    }
+
+    conn.execute_batch(V1_CONVERSATIONS)?;
+    conn.execute_batch(V1_JOURNAL)?;
+    conn.execute_batch(&search_ddl())?;
+    conn.execute_batch(&search_backfill())?;
+    conn.execute(
+        "UPDATE environment SET schema_version = ?1",
+        [SCHEMA_VERSION],
+    )?;
+
+    tracing::info!(from, to = SCHEMA_VERSION, "migrated database schema");
+
+    Ok(())
+}

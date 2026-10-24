@@ -69,8 +69,8 @@ pub fn record_started(
 
     set_status(conn, scope.command_id, CommandStatus::Running)?;
     conn.execute(
-        "UPDATE conversations SET session_started = 1 WHERE conversation_id = ?1",
-        params![scope.conversation_id.to_string()],
+        "UPDATE conversations SET resume_session_id = ?2 WHERE conversation_id = ?1",
+        params![scope.conversation_id.to_string(), native_session_id.0],
     )?;
 
     scope.journal(

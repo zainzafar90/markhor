@@ -25,6 +25,8 @@ mod command {
 mod conversation {
     #[path = "conversation-create.rs"]
     pub mod create;
+    #[path = "conversation-input.rs"]
+    pub mod input;
     #[path = "conversation-list.rs"]
     pub mod list;
 }
@@ -93,9 +95,22 @@ mod run {
     pub mod tools;
 }
 
+mod search {
+    #[path = "search-query.rs"]
+    pub mod query;
+    #[path = "search-read.rs"]
+    pub mod read;
+    #[path = "search-snippet.rs"]
+    pub mod snippet;
+}
+
 mod store {
     #[path = "store-handle.rs"]
     pub mod handle;
+    #[path = "store-lock.rs"]
+    pub mod lock;
+    #[path = "store-migrate.rs"]
+    pub mod migrate;
     #[path = "store-open.rs"]
     pub mod open;
     #[path = "store-schema.rs"]
@@ -113,6 +128,6 @@ mod server_app;
 #[path = "server-start.rs"]
 mod server_start;
 
-pub use adapter_select::{AdapterKind, SelectedAdapter, select_adapter};
+pub use adapter_select::{Adapters, select_adapters};
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
 pub use server_start::{RunningServer, ServerConfig, StartError, start_server};

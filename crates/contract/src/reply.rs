@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::command::{CommandStatus, Receipt};
+use crate::harness::Harness;
 use crate::ids::{EnvironmentId, JournalGeneration, Seq};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,4 +56,5 @@ pub struct EnvironmentInfo {
     pub environment_id: EnvironmentId,
     pub journal_generation: JournalGeneration,
     pub seq: Seq,
+    pub harnesses: Vec<Harness>,
 }
