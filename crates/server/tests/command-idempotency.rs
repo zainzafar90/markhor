@@ -71,13 +71,13 @@ async fn lost_reply_retry_proves_the_first_attempt_committed() {
         Some(&queue_next(command, "lost").to_string()),
     );
 
-    {
-        let mut socket = TcpStream::connect(server.addr).await.unwrap();
+    let mut socket = TcpStream::connect(server.addr).await.unwrap();
 
-        socket.write_all(raw.as_bytes()).await.unwrap();
-    }
+    socket.write_all(raw.as_bytes()).await.unwrap();
 
     let accepted = events.events_until(start + 1, WAIT).await;
+
+    drop(socket);
 
     assert_eq!(
         accepted[0].command_id,
