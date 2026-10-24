@@ -82,3 +82,8 @@
   .row-more {
     opacity: 1;
   }
+
+  .conversation-item .conversation-row {
+    padding-right: 34px;
+  }
+}
