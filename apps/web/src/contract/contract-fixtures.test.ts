@@ -28,6 +28,7 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "approval-decision.json": readApprovalDecision,
   "block-approval.json": (value) => readBlock(value, "block"),
   "block-page.json": readBlockPage,
+  "block-user-recovered.json": (value) => readBlock(value, "block"),
   "command-resolve.json": readResolveCommand,
   "command-submit-interrupt.json": readSubmitCommand,
   "command-submit-queue-next.json": readSubmitCommand,

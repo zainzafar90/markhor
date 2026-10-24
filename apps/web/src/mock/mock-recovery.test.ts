@@ -3,11 +3,12 @@ import { test } from "node:test";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { createAppSession, type AppSession } from "../app/app-session.ts";
-import type { ReconcileOutcome } from "../contract/reconcile-contract.ts";
+import { isRecoveredText } from "../contract/block-contract.ts";
+import type { Reconciled, ReconcileOutcome } from "../contract/reconcile-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
 import { sendRecoveredAgain } from "../transcript/recovery-send-again.ts";
-import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { createTranscriptStore, type TranscriptStore } from "../transcript/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { RECOVERED_PAUSE_REASON, RECOVERED_TEXT } from "./mock-recovery.ts";
 
@@ -59,7 +60,7 @@ async function crash(trigger: string): Promise<Crash> {
   const environmentId = app.sync.snapshot().environment?.environment_id ?? "";
   const commandId = app.outbox.send(conversationId, text, environmentId).command.command_id;
 
-  await waitFor(() => store.recovery.forCommand(commandId) !== undefined, "reconciled");
+  await waitFor(() => recoveryOf(store, commandId) !== null, "reconciled");
   await waitFor(() => api.server.listConversations().conversations[0]?.status !== "running", "end");
   await new Promise((resolve) => setTimeout(resolve, 10));
 
@@ -70,6 +71,12 @@ function typesFor(api: MockApi, commandId: string): string[] {
   return api.server.journal.events
     .filter((event) => event.command_id === commandId)
     .map((event) => event.type);
+}
+
+function recoveryOf(store: TranscriptStore, commandId: string): Reconciled | null {
+  const block = store.blocks.get(`cmd:${commandId}`);
+
+  return block?.kind === "user_text" ? block.recovery : null;
 }
 
 function userStatus(store: TranscriptStore, commandId: string): string | undefined {
@@ -117,7 +124,7 @@ for (const each of CASES) {
       "run.reconciled",
       ...each.after,
     ]);
-    assert.equal(store.recovery.forCommand(commandId)?.outcome, each.outcome);
+    assert.equal(recoveryOf(store, commandId)?.outcome, each.outcome);
     assert.equal(userStatus(store, commandId), each.status);
     assert.equal(api.server.journal.commands.get(commandId)?.status, each.status);
     assert.equal(api.server.journal.events.at(-1)?.type, "queue.paused");
@@ -137,7 +144,7 @@ test("/recover-completed labels only the recovered text", async () => {
     .filter((block) => block?.kind === "assistant_text");
 
   assert.deepEqual(
-    texts.map((block) => store.recovery.isRecovered(block?.block_id ?? "")),
+    texts.map((block) => block !== undefined && isRecoveredText(block)),
     [false, true],
   );
   assert.ok(texts[1]?.kind === "assistant_text" && texts[1].text === RECOVERED_TEXT);
@@ -160,5 +167,20 @@ test("send again after not_started sends a new command and leaves the old one", 
   assert.equal(api.server.journal.commands.get(commandId)?.status, "failed");
   assert.equal(userStatus(store, commandId), "failed");
   assert.deepEqual(typesFor(api, commandId), eventsBefore);
+  app.dispose();
+});
+
+test("a reload reads the recovery note from the page", async () => {
+  const { api, app, conversationId, commandId } = await crash("/recover-interrupted");
+  const reloaded = createTranscriptStore(conversationId, {
+    getBlocks: api.getBlocks,
+    onUnauthorized: () => assert.fail("unexpected 401"),
+  });
+
+  await reloaded.load();
+  assert.deepEqual(recoveryOf(reloaded, commandId), {
+    outcome: "interrupted",
+    evidence: "the prompt is in Claude's session history without a finished reply",
+  });
   app.dispose();
 });

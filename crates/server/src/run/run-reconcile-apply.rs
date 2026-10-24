@@ -1,19 +1,16 @@
 use rusqlite::Connection;
+use zenro_contract::block::recovered_text_block_id;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::event::{Event, RunEndStatus};
-use zenro_contract::ids::{BlockId, RunId};
-use zenro_contract::reconcile::Reconciled;
+use zenro_contract::reconcile::{Reconciled, RecoveryNote};
 
 use crate::command::status::command_status;
+use crate::history::block_write::set_recovery;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::run::record::{DeltaKind, RunOutcome, RunScope, record_delta, record_end};
 
 pub const NOT_STARTED_ERROR: &str = "never reached the agent (checked its history)";
-
-pub fn recovered_block_id(run_id: RunId) -> BlockId {
-    BlockId(format!("txt:{run_id}:recovered"))
-}
 
 /* false: the user settled it first */
 pub fn apply_reconciled(
@@ -42,10 +39,18 @@ pub fn apply_reconciled(
         Reconciled::Unknown { reason } => (reason, None, None),
     };
 
-    scope.journal(conn, &at, Event::RunReconciled { outcome, evidence })?;
+    scope.journal(
+        conn,
+        &at,
+        Event::RunReconciled {
+            outcome,
+            evidence: evidence.clone(),
+        },
+    )?;
+    set_recovery(conn, scope.command_id, &RecoveryNote { outcome, evidence })?;
 
     if let Some(text) = text.filter(|text| !text.is_empty()) {
-        let block_id = recovered_block_id(scope.run_id);
+        let block_id = recovered_text_block_id(scope.run_id);
 
         record_delta(conn, scope, DeltaKind::Text, block_id, text)?;
     }

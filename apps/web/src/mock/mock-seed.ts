@@ -43,7 +43,11 @@ function turnBlocks(turn: SeedTurn, firstOrdinal: number): Block[] {
   const commandId = uuidV7();
   const runId = uuidV7();
   const bodies: Array<[string, string | null, BlockBody]> = [
-    [userBlockId(commandId), null, { kind: "user_text", text: turn.prompt, status: "completed" }],
+    [
+      userBlockId(commandId),
+      null,
+      { kind: "user_text", text: turn.prompt, status: "completed", recovery: null },
+    ],
   ];
 
   if (turn.reasoning) {

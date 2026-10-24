@@ -8,13 +8,14 @@ import {
   readUuid,
   type Reader,
 } from "./contract-reader.ts";
+import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 
 export const RUN_END_STATUSES = ["completed", "failed", "interrupted"] as const;
 
 export type RunEndStatus = (typeof RUN_END_STATUSES)[number];
 
 export type BlockBody =
-  | { kind: "user_text"; text: string; status: CommandStatus }
+  | { kind: "user_text"; text: string; status: CommandStatus; recovery: Reconciled | null }
   | { kind: "assistant_text"; text: string }
   | { kind: "reasoning"; text: string }
   | {
@@ -54,7 +55,7 @@ export type BlockPage = {
 const BASE_KEYS = ["block_id", "ordinal", "command_id", "run_id", "kind"];
 
 const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
-  user_text: ["text", "status"],
+  user_text: ["text", "status", "recovery"],
   assistant_text: ["text"],
   reasoning: ["text"],
   tool: [
@@ -73,7 +74,14 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
 function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
   switch (kind) {
     case "user_text": {
-      return { kind, text: block.str("text"), status: block.oneOf("status", COMMAND_STATUSES) };
+      const recovery = block.raw("recovery");
+
+      return {
+        kind,
+        text: block.str("text"),
+        status: block.oneOf("status", COMMAND_STATUSES),
+        recovery: recovery === null ? null : readReconciled(recovery, `${block.path}.recovery`),
+      };
     }
     case "assistant_text":
     case "reasoning": {
@@ -156,6 +164,18 @@ export function userBlockId(commandId: string): string {
 
 export function textBlockId(runId: string, index: number): string {
   return `txt:${runId}:${index}`;
+}
+
+export function recoveredTextBlockId(runId: string): string {
+  return `txt:${runId}:recovered`;
+}
+
+export function isRecoveredText(block: Block): boolean {
+  return (
+    block.kind === "assistant_text" &&
+    block.run_id !== null &&
+    block.block_id === recoveredTextBlockId(block.run_id)
+  );
 }
 
 export function reasoningBlockId(runId: string, index: number): string {
