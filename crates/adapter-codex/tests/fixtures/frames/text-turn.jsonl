@@ -1,0 +1,11 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"inProgress"}}}
+{"method":"item/reasoning/summaryTextDelta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"rs_1","summaryIndex":0,"delta":"The user wants"}}
+{"method":"item/reasoning/summaryTextDelta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"rs_1","summaryIndex":0,"delta":" a greeting."}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"msg_1","delta":"Hello"}}
+{"method":"item/agentMessage/delta","params":{"threadId":"child-thread","turnId":"child-turn","itemId":"msg_9","delta":"from a child"}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"msg_1","delta":" there"}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"msg_1","delta":"!"}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"agentMessage","id":"msg_1","text":"Hello there!"}}}
+{"method":"some/brandNewNotification","params":{"x":1}}
+{"method":"thread/tokenUsage/updated","params":{"threadId":"{{thread}}","turnId":"turn-1","tokenUsage":{"total":{"totalTokens":13837,"inputTokens":13747,"cachedInputTokens":11008,"outputTokens":90},"last":{"totalTokens":13837,"inputTokens":13747,"cachedInputTokens":11008,"outputTokens":90},"modelContextWindow":258400}}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}
