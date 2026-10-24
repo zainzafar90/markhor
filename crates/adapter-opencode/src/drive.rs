@@ -1,0 +1,176 @@
+use std::future::pending;
+
+use tokio::sync::{mpsc, watch};
+use tokio::task::{JoinError, JoinHandle};
+use tokio::time::{Instant, sleep_until};
+use zenro_contract::adapter::AdapterEvent;
+
+use crate::adapter::Timeouts;
+use crate::api::SessionApi;
+use crate::ending::TurnFacts;
+use crate::http::{HttpError, Reply};
+use crate::normalize::{Normalizer, Step};
+use crate::server::Live;
+use crate::sse::EventStream;
+use crate::wire::{Native, parse_frame};
+
+pub type PromptTask = JoinHandle<Result<Reply, HttpError>>;
+
+pub enum Outcome {
+    Native(Native),
+    Rejected(String),
+    NoResult(Option<String>),
+    InterruptTimedOut,
+    AdapterGone,
+    ConsumerGone,
+}
+
+pub struct Driver {
+    pub api: SessionApi,
+    pub live: Live,
+    pub normalizer: Normalizer,
+    pub facts: TurnFacts,
+    pub events: mpsc::Sender<AdapterEvent>,
+    pub interrupt: watch::Receiver<bool>,
+    pub shutdown: watch::Receiver<()>,
+    pub timeouts: Timeouts,
+    pub prompt: Option<PromptTask>,
+    pub anchor: Option<String>,
+    pub reconcile_pending: bool,
+    pub(crate) interrupt_open: bool,
+    pub(crate) interrupt_sent: bool,
+    pub(crate) interrupt_deadline: Option<Instant>,
+    last_activity: Instant,
+}
+
+impl Driver {
+    pub fn new(
+        api: SessionApi,
+        live: Live,
+        events: mpsc::Sender<AdapterEvent>,
+        channels: (watch::Receiver<bool>, watch::Receiver<()>),
+        timeouts: Timeouts,
+        prompt: PromptTask,
+    ) -> Self {
+        let (mut interrupt, shutdown) = channels;
+
+        /* an interrupt may predate the loop */
+        interrupt.mark_changed();
+
+        Self {
+            normalizer: Normalizer::new(&api.session),
+            api,
+            live,
+            facts: TurnFacts::default(),
+            events,
+            interrupt,
+            shutdown,
+            timeouts,
+            prompt: Some(prompt),
+            anchor: None,
+            reconcile_pending: false,
+            interrupt_open: true,
+            interrupt_sent: false,
+            interrupt_deadline: None,
+            last_activity: Instant::now(),
+        }
+    }
+
+    pub async fn drive(&mut self, mut stream: EventStream) -> Outcome {
+        loop {
+            let watchdog = self.last_activity + self.timeouts.silence;
+            let grace = self.interrupt_deadline.unwrap_or(watchdog);
+
+            tokio::select! {
+                next = stream.next() => {
+                    let step = match next {
+                        Ok(Some(event)) => match parse_frame(&event) {
+                            Some(frame) => self.normalizer.frame(frame),
+                            None => continue,
+                        },
+                        Ok(None) | Err(_) => match self.recover().await {
+                            Ok((fresh, step)) => {
+                                stream = fresh;
+                                step
+                            }
+                            Err(reason) => return Outcome::NoResult(reason),
+                        },
+                    };
+
+                    if let Some(outcome) = self.apply(step).await {
+                        return outcome;
+                    }
+                }
+                joined = poll_prompt(&mut self.prompt), if self.prompt.is_some() => {
+                    self.prompt = None;
+
+                    if let Some(outcome) = self.on_prompt(joined).await {
+                        return outcome;
+                    }
+                }
+                changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
+                    self.on_interrupt_signal(changed.is_ok());
+                }
+                _ = sleep_until(grace), if self.interrupt_deadline.is_some() => {
+                    return Outcome::InterruptTimedOut;
+                }
+                _ = sleep_until(watchdog), if !self.facts.interrupted => {
+                    return Outcome::NoResult(Some(format!("no output for {:?}", self.timeouts.silence)));
+                }
+                _ = became_true(&mut self.live.exited) => return Outcome::NoResult(None),
+                _ = self.events.closed() => return Outcome::ConsumerGone,
+                Err(_) = self.shutdown.changed() => return Outcome::AdapterGone,
+            }
+        }
+    }
+
+    pub async fn apply(&mut self, mut step: Step) -> Option<Outcome> {
+        if step.relevant {
+            self.last_activity = Instant::now();
+            self.facts.saw_output = true;
+        }
+
+        if step.end.is_some() && self.normalizer.degraded {
+            match self.reconcile().await {
+                Ok(last) => step.events.extend(last.events),
+                Err(reason) => return Some(Outcome::NoResult(Some(reason))),
+            }
+        }
+
+        if let Some(rejection) = step.reject.take() {
+            let api = self.api.clone();
+
+            tokio::spawn(async move {
+                let replied = api
+                    .reject_permission(&rejection.session, &rejection.permission)
+                    .await;
+
+                if let Err(error) = replied {
+                    tracing::warn!(%error, "could not reject an opencode permission request");
+                }
+            });
+        }
+
+        for event in step.events {
+            if self.events.send(event).await.is_err() {
+                return Some(Outcome::ConsumerGone);
+            }
+        }
+
+        step.end.map(Outcome::Native)
+    }
+}
+
+/* false when the sender is gone */
+pub async fn became_true(flag: &mut watch::Receiver<bool>) -> bool {
+    flag.wait_for(|value| *value).await.is_ok()
+}
+
+async fn poll_prompt(
+    prompt: &mut Option<PromptTask>,
+) -> Result<Result<Reply, HttpError>, JoinError> {
+    match prompt {
+        Some(task) => task.await,
+        None => pending().await,
+    }
+}
