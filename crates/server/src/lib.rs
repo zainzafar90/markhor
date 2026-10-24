@@ -1,0 +1,116 @@
+mod access {
+    #[path = "access-auth.rs"]
+    pub mod auth;
+    #[path = "cors-policy.rs"]
+    pub mod cors;
+    #[path = "rate-limit.rs"]
+    pub mod rate_limit;
+    #[path = "access-token.rs"]
+    pub mod token;
+}
+
+mod command {
+    #[path = "command-receipt.rs"]
+    pub mod receipt;
+    #[path = "command-resolve.rs"]
+    pub mod resolve;
+    #[path = "command-status.rs"]
+    pub mod status;
+    #[path = "command-submit.rs"]
+    pub mod submit;
+    #[path = "command-target.rs"]
+    pub mod target;
+}
+
+mod conversation {
+    #[path = "conversation-create.rs"]
+    pub mod create;
+    #[path = "conversation-list.rs"]
+    pub mod list;
+}
+
+mod dispatch {
+    #[path = "active-runs.rs"]
+    pub mod active_runs;
+    #[path = "dispatch-pump.rs"]
+    pub mod pump;
+    #[path = "dispatch-run.rs"]
+    pub mod run;
+    #[path = "dispatch-scheduler.rs"]
+    pub mod scheduler;
+}
+
+mod history {
+    #[path = "blob-read.rs"]
+    pub mod blob_read;
+    #[path = "block-page.rs"]
+    pub mod block_page;
+    #[path = "block-row.rs"]
+    pub mod block_row;
+    #[path = "block-write.rs"]
+    pub mod block_write;
+}
+
+mod http {
+    #[path = "http-error.rs"]
+    pub mod error;
+    #[path = "event-stream.rs"]
+    pub mod event_stream;
+    #[path = "read-routes.rs"]
+    pub mod read_routes;
+    #[path = "http-router.rs"]
+    pub mod router;
+    #[path = "write-routes.rs"]
+    pub mod write_routes;
+}
+
+mod journal {
+    #[path = "journal-append.rs"]
+    pub mod append;
+    #[path = "journal-read.rs"]
+    pub mod read;
+}
+
+mod queue {
+    #[path = "queue-claim.rs"]
+    pub mod claim;
+    #[path = "queue-resume.rs"]
+    pub mod resume;
+    #[path = "queue-state.rs"]
+    pub mod state;
+}
+
+mod run {
+    #[path = "run-coalesce.rs"]
+    pub mod coalesce;
+    #[path = "run-record.rs"]
+    pub mod record;
+    #[path = "run-recovery.rs"]
+    pub mod recovery;
+    #[path = "run-tools.rs"]
+    pub mod tools;
+}
+
+mod store {
+    #[path = "store-handle.rs"]
+    pub mod handle;
+    #[path = "store-open.rs"]
+    pub mod open;
+    #[path = "store-schema.rs"]
+    pub mod schema;
+}
+
+#[path = "adapter-select.rs"]
+mod adapter_select;
+#[path = "op-error.rs"]
+mod op_error;
+#[path = "serve-cli.rs"]
+mod serve_cli;
+#[path = "server-app.rs"]
+mod server_app;
+#[path = "server-start.rs"]
+mod server_start;
+
+pub use adapter_select::{AdapterKind, SelectedAdapter, select_adapter};
+pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
+pub use server_start::{RunningServer, ServerConfig, StartError, start_server};

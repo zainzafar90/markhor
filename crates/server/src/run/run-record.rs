@@ -1,0 +1,174 @@
+use rusqlite::{Connection, params};
+use zenro_contract::block::run_status_block_id;
+use zenro_contract::command::CommandStatus;
+use zenro_contract::event::{Event, RunEndStatus, Usage};
+use zenro_contract::ids::{BlockId, CommandId, ConversationId, NativeSessionId, RunId};
+
+use crate::command::status::set_status;
+use crate::history::block_write::{BlockRow, append_block_text, insert_block};
+use crate::journal::append::{NewEvent, append, now};
+use crate::op_error::OpError;
+use crate::queue::state::pause_queue;
+use crate::store::open::EnvironmentMeta;
+
+#[derive(Debug, Clone, Copy)]
+pub struct RunScope {
+    pub meta: EnvironmentMeta,
+    pub conversation_id: ConversationId,
+    pub command_id: CommandId,
+    pub run_id: RunId,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeltaKind {
+    Text,
+    Reasoning,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RunOutcome {
+    Ended {
+        status: RunEndStatus,
+        error: Option<String>,
+    },
+    Unknown {
+        reason: String,
+    },
+}
+
+impl RunScope {
+    pub fn journal(&self, conn: &Connection, at: &str, event: Event) -> Result<(), OpError> {
+        let new = NewEvent {
+            conversation_id: self.conversation_id,
+            run_id: Some(self.run_id),
+            command_id: Some(self.command_id),
+            event,
+        };
+
+        append(conn, self.meta, at, new).map(|_| ())
+    }
+
+    fn block(&self, block_id: String, kind: &'static str) -> BlockRow {
+        BlockRow {
+            block_id,
+            command_id: Some(self.command_id),
+            run_id: Some(self.run_id),
+            kind,
+            ..BlockRow::default()
+        }
+    }
+}
+
+pub fn record_started(
+    conn: &Connection,
+    scope: &RunScope,
+    native_session_id: NativeSessionId,
+    model: String,
+) -> Result<(), OpError> {
+    let at = now(conn)?;
+
+    set_status(conn, scope.command_id, CommandStatus::Running)?;
+    conn.execute(
+        "UPDATE conversations SET session_started = 1 WHERE conversation_id = ?1",
+        params![scope.conversation_id.to_string()],
+    )?;
+
+    scope.journal(
+        conn,
+        &at,
+        Event::RunStarted {
+            native_session_id,
+            model,
+        },
+    )
+}
+
+pub fn record_delta(
+    conn: &Connection,
+    scope: &RunScope,
+    kind: DeltaKind,
+    block_id: BlockId,
+    text: String,
+) -> Result<(), OpError> {
+    let at = now(conn)?;
+    let (block_kind, event) = match kind {
+        DeltaKind::Text => (
+            "assistant_text",
+            Event::RunText {
+                block_id: block_id.clone(),
+                text: text.clone(),
+            },
+        ),
+        DeltaKind::Reasoning => (
+            "reasoning",
+            Event::RunReasoning {
+                block_id: block_id.clone(),
+                text: text.clone(),
+            },
+        ),
+    };
+
+    append_block_text(
+        conn,
+        scope.conversation_id,
+        scope.block(block_id.0, block_kind),
+        &text,
+    )?;
+
+    scope.journal(conn, &at, event)
+}
+
+pub fn record_usage(conn: &Connection, scope: &RunScope, usage: Usage) -> Result<(), OpError> {
+    let at = now(conn)?;
+
+    scope.journal(conn, &at, Event::RunUsage(usage))
+}
+
+/* dispatch step 4: end, then pause unless completed */
+pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> Result<(), OpError> {
+    let at = now(conn)?;
+
+    match outcome {
+        RunOutcome::Ended { status, error } => {
+            let (command_status, pause_reason) = match status {
+                RunEndStatus::Completed => (CommandStatus::Completed, None),
+                RunEndStatus::Failed => (CommandStatus::Failed, Some("run failed")),
+                RunEndStatus::Interrupted => (CommandStatus::Interrupted, Some("run interrupted")),
+            };
+            let row = BlockRow {
+                run_status: Some(end_status_text(status)),
+                error: error.clone(),
+                ..scope.block(run_status_block_id(scope.run_id).0, "run_status")
+            };
+
+            set_status(conn, scope.command_id, command_status)?;
+            insert_block(conn, scope.conversation_id, row)?;
+            scope.journal(conn, &at, Event::RunEnded { status, error })?;
+
+            if let Some(reason) = pause_reason {
+                pause_queue(conn, scope.meta, &at, scope.conversation_id, reason)?;
+            }
+        }
+        RunOutcome::Unknown { reason } => {
+            set_status(conn, scope.command_id, CommandStatus::DispatchUnknown)?;
+            scope.journal(conn, &at, Event::RunDispatchUnknown { reason })?;
+            pause_queue(
+                conn,
+                scope.meta,
+                &at,
+                scope.conversation_id,
+                "dispatch unknown",
+            )?;
+        }
+    }
+
+    Ok(())
+}
+
+pub fn end_status_text(status: RunEndStatus) -> &'static str {
+    match status {
+        RunEndStatus::Completed => "completed",
+        RunEndStatus::Failed => "failed",
+        RunEndStatus::Interrupted => "interrupted",
+    }
+}

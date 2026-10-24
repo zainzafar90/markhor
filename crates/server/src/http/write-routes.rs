@@ -1,0 +1,123 @@
+use std::str::FromStr;
+use std::sync::Arc;
+
+use axum::Json;
+use axum::extract::rejection::JsonRejection;
+use axum::extract::{Path, State};
+use axum::http::StatusCode;
+use serde::Deserialize;
+use uuid::Uuid;
+use zenro_contract::command::SubmitCommand;
+use zenro_contract::ids::{CommandId, ConversationId};
+use zenro_contract::reply::AcceptedReply;
+use zenro_contract::write::{
+    ConversationCreatedReply, CreateConversation, OkReply, ResolveCommand,
+};
+
+use crate::command::resolve::resolve_command;
+use crate::command::submit::submit_command;
+use crate::conversation::create::create_conversation;
+use crate::http::error::ApiError;
+use crate::queue::resume::resume_conversation_queue;
+use crate::server_app::App;
+
+type Reply<T> = Result<(StatusCode, Json<T>), ApiError>;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResumeBody {}
+
+pub async fn post_conversation(
+    State(app): State<Arc<App>>,
+    body: Result<Json<CreateConversation>, JsonRejection>,
+) -> Reply<ConversationCreatedReply> {
+    let env = app.environment_id();
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let conversation_id = body.conversation_id;
+    let reply = create_conversation(&app.store, &app.data_dir, body)
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    tracing::info!(%conversation_id, replayed = reply.replayed, "conversation create");
+
+    Ok((created_or_replayed(reply.replayed), Json(reply)))
+}
+
+pub async fn post_command(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    body: Result<Json<SubmitCommand>, JsonRejection>,
+) -> Reply<AcceptedReply> {
+    let env = app.environment_id();
+    let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let command_id = body.command_id;
+    let kind = body.kind;
+    let result = submit_command(&app.submit, conversation_id, body).await;
+
+    match &result {
+        Ok(reply) => tracing::info!(
+            %conversation_id,
+            %command_id,
+            ?kind,
+            replayed = reply.replayed,
+            seq = reply.receipt.seq,
+            "command accepted"
+        ),
+        Err(error) => {
+            tracing::info!(%conversation_id, %command_id, code = ?error.code(), "command not accepted")
+        }
+    }
+
+    let reply = result.map_err(|error| ApiError::from_op(env, error))?;
+
+    Ok((created_or_replayed(reply.replayed), Json(reply)))
+}
+
+pub async fn post_queue_resume(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    body: Result<Json<ResumeBody>, JsonRejection>,
+) -> Reply<OkReply> {
+    let env = app.environment_id();
+    let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
+
+    let Json(ResumeBody {}) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+
+    let reply = resume_conversation_queue(&app.store, app.scheduler.clone(), conversation_id)
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    tracing::info!(%conversation_id, "queue resume requested");
+
+    Ok((StatusCode::OK, Json(reply)))
+}
+
+pub async fn post_resolve(
+    State(app): State<Arc<App>>,
+    Path(command_id): Path<String>,
+    body: Result<Json<ResolveCommand>, JsonRejection>,
+) -> Reply<OkReply> {
+    let env = app.environment_id();
+    let command_id = CommandId(parse_id(env, &command_id)?);
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let reply = resolve_command(&app.store, app.scheduler.clone(), command_id, body.action)
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    tracing::info!(%command_id, action = ?body.action, "command resolved");
+
+    Ok((StatusCode::OK, Json(reply)))
+}
+
+pub fn parse_id(env: zenro_contract::ids::EnvironmentId, text: &str) -> Result<Uuid, ApiError> {
+    Uuid::from_str(text).map_err(|_| ApiError::invalid(env, "id must be a uuid"))
+}
+
+fn created_or_replayed(replayed: bool) -> StatusCode {
+    if replayed {
+        return StatusCode::OK;
+    }
+
+    StatusCode::CREATED
+}

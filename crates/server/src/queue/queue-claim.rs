@@ -1,0 +1,92 @@
+use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
+
+use crate::command::receipt::parse_uuid;
+use crate::conversation::create::DEFAULT_MODEL;
+use crate::op_error::OpError;
+
+#[derive(Debug, Clone)]
+pub struct Claim {
+    pub conversation_id: ConversationId,
+    pub command_id: CommandId,
+    pub run_id: RunId,
+    pub text: String,
+    pub model: Option<String>,
+    pub cwd: String,
+    pub native_session_id: NativeSessionId,
+    pub resume: bool,
+}
+
+const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
+    AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id
+                    AND a.status IN ('dispatching', 'running'))";
+
+pub fn ready_conversations(conn: &Connection) -> Result<Vec<ConversationId>, OpError> {
+    let sql = format!(
+        "SELECT DISTINCT q.conversation_id FROM command_states q
+         JOIN conversations c ON c.conversation_id = q.conversation_id WHERE {READY}"
+    );
+    let mut statement = conn.prepare_cached(&sql)?;
+    let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+    let mut ready = Vec::new();
+
+    for row in rows {
+        ready.push(ConversationId(parse_uuid(&row?)?));
+    }
+
+    Ok(ready)
+}
+
+/* dispatch step 1: claim and mark dispatching */
+pub fn claim_next(
+    conn: &Connection,
+    conversation_id: ConversationId,
+    run_id: RunId,
+) -> Result<Option<Claim>, OpError> {
+    let sql = format!(
+        "SELECT q.command_id, r.text, r.snapshot_model, r.cwd, c.native_session_id,
+                c.session_started
+         FROM command_states q
+         JOIN conversations c ON c.conversation_id = q.conversation_id
+         JOIN receipts r ON r.command_id = q.command_id
+         WHERE q.conversation_id = ?1 AND {READY}
+         ORDER BY q.queue_position LIMIT 1"
+    );
+    let next = conn
+        .query_row(&sql, params![conversation_id.to_string()], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+                row.get::<_, bool>(5)?,
+            ))
+        })
+        .optional()?;
+
+    let Some((command_id, text, model, cwd, native_session_id, resume)) = next else {
+        return Ok(None);
+    };
+
+    let claimed = conn.execute(
+        "UPDATE command_states SET status = 'dispatching', run_id = ?2
+         WHERE command_id = ?1 AND status = 'queued'",
+        params![command_id, run_id.to_string()],
+    )?;
+
+    if claimed != 1 {
+        return Ok(None);
+    }
+
+    Ok(Some(Claim {
+        conversation_id,
+        command_id: CommandId(parse_uuid(&command_id)?),
+        run_id,
+        text,
+        model: (model != DEFAULT_MODEL).then_some(model),
+        cwd,
+        native_session_id: NativeSessionId(native_session_id),
+        resume,
+    }))
+}
