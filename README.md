@@ -1,6 +1,6 @@
 # Zenro
 
-A fast, reliable chat UI for native coding agents (Claude Code now; Codex and OpenCode next).
+A fast, reliable chat UI for native coding agents (Claude Code and Codex now; OpenCode next).
 It runs on your Mac or headless on a VPS, and you reach it from desktop and phone browsers.
 Sends are never lost, duplicated or silently re-sent, even over a bad network.
 
@@ -18,6 +18,7 @@ Sends are never lost, duplicated or silently re-sent, even over a bad network.
 | `crates/contract` | Shared types and golden JSON fixtures |
 | `crates/server` | `zenro` binary: SQLite journal, queue, dispatcher, HTTP + SSE |
 | `crates/adapter-claude` | Claude Code via `claude -p` stream-json |
+| `crates/adapter-codex` | Codex via `codex app-server` JSON-RPC |
 | `crates/adapter-fake` | Scriptable fake agent for tests and demos |
 | `apps/web` | React UI (desktop + phone layout) |
 
@@ -28,11 +29,12 @@ cd apps/web && pnpm install && pnpm build && cd ../..
 ```
 
 ```bash
-cargo run -p zenro-server -- serve --adapter claude --web-dir apps/web/dist
+cargo run -p zenro-server -- serve --harness claude --harness codex --web-dir apps/web/dist
 ```
 
-Open the `http://127.0.0.1:7420/#token=…` link it prints. Use `--adapter fake` to try it
-without an agent; a message containing `[fake:hang]` never finishes.
+Open the `http://127.0.0.1:7420/#token=…` link it prints. `--harness` is repeatable; the first is
+the default, and each chat picks one. Use `--harness fake` to try it without an agent; a message
+containing `[fake:hang]` never finishes. Only one server can use a data folder at a time.
 
 ## Check
 
