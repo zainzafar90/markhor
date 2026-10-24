@@ -5,7 +5,7 @@ use crate::project::chat::chat_references;
 use crate::queue::claim::Claim;
 use crate::store::handle::Store;
 
-/* a new chat's first turn gets the hint lines */
+/* hint lines on a new chat's first turn */
 pub async fn turn_input(
     store: &Store,
     claim: &Claim,
@@ -31,7 +31,7 @@ pub async fn turn_input(
     Ok((text, references))
 }
 
-/* agent-only prefix; the stored user block keeps the text */
+/* agent-only prefix; stored user text unchanged */
 pub fn with_reference_lines(references: &[ReferenceDir], text: String) -> String {
     if references.is_empty() {
         return text;

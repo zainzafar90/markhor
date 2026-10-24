@@ -5,7 +5,7 @@ use zenro_contract::worktree::{Worktree, WorktreeKind, WorktreeStatus};
 use crate::git::command::{READ_STEP, Tool, ToolError, run};
 use crate::git::repo::{current_branch, merged_into_base, uncommitted, unpushed};
 
-/* a branch record only owns changes while checked out */
+/* branch records own changes only while checked out */
 pub async fn uncommitted_of(worktree: &Worktree) -> Result<u32, ToolError> {
     let dir = Path::new(&worktree.path);
 
@@ -39,7 +39,7 @@ pub async fn status_of(worktree: Worktree) -> WorktreeStatus {
     }
 }
 
-/* merged into base, or its PR merged on GitHub */
+/* merged into base, or its PR merged */
 pub async fn is_merged(worktree: &Worktree) -> bool {
     let dir = Path::new(&worktree.path);
     let local = merged_into_base(

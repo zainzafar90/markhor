@@ -14,7 +14,7 @@ use support::flow::{journal, of_type};
 use support::server::TestServer;
 use support::workspace::{error_code, git, home, make_repo, new_chat, open_project, worktree_chat};
 
-/* a project whose origin is a local bare repo */
+/* a project with a local bare origin */
 fn repo_with_remote(server: &TestServer) -> (PathBuf, PathBuf) {
     let home = home(server);
     let bare = home.join("remote.git");

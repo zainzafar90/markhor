@@ -9,7 +9,7 @@ use crate::project::row::{find_project, hydrate_new, insert_project};
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
 
-/* before touching disk: a replay or a conflict ends here */
+/* replays and conflicts stop before any disk work */
 pub async fn earlier_reply(
     store: &Store,
     facts: ProjectFacts,

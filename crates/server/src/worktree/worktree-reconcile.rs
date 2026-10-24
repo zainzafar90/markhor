@@ -17,7 +17,7 @@ use crate::worktree::row::select_worktrees;
 
 pub const LIVE_IN_PROJECT: &str = "project_id = ?1 AND state <> 'removed'";
 
-/* gone folders become removed; unknown ones are only reported */
+/* gone folders become removed; strays only reported */
 pub async fn reconcile_project(
     store: &Store,
     barriers: &Arc<Barriers>,

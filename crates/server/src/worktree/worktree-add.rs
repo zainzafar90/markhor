@@ -43,7 +43,7 @@ pub async fn base_of(project: &Path) -> Result<(String, String), OpError> {
     Ok((base_branch, base_commit))
 }
 
-/* git first; a crash after leaves an untracked folder */
+/* git first; a crash leaves an untracked folder */
 pub async fn add_worktree(
     project: &Path,
     conversation_id: ConversationId,
@@ -86,7 +86,7 @@ pub async fn add_worktree(
     })
 }
 
-/* a retry after a crash reuses its own folder */
+/* a retry after a crash reuses its folder */
 async fn adoptable(folder: &Path, branch: &str) -> bool {
     folder.join(".git").is_file()
         && matches!(current_branch(folder).await, Ok(Some(found)) if found == branch)
