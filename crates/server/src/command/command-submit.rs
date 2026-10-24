@@ -132,6 +132,20 @@ fn accept(
         None => CommandStatus::Queued,
     };
 
+    let event = NewEvent {
+        conversation_id,
+        run_id: None,
+        command_id: Some(body.command_id),
+        event: Event::CommandAccepted(receipt.clone()),
+    };
+    let envelope = append(tx, meta, &at, event)?;
+
+    if envelope.seq != receipt.seq {
+        return Err(OpError::Persistence(
+            "journal seq moved during accept".to_owned(),
+        ));
+    }
+
     insert_receipt(tx, &receipt, body)?;
     tx.execute(
         "INSERT INTO command_states (command_id, conversation_id, queue_position, status)
@@ -146,20 +160,6 @@ fn accept(
 
     if interrupt.is_none() {
         enqueue_command(tx, conversation_id, body)?;
-    }
-
-    let event = NewEvent {
-        conversation_id,
-        run_id: None,
-        command_id: Some(body.command_id),
-        event: Event::CommandAccepted(receipt.clone()),
-    };
-    let envelope = append(tx, meta, &at, event)?;
-
-    if envelope.seq != receipt.seq {
-        return Err(OpError::Persistence(
-            "journal seq moved during accept".to_owned(),
-        ));
     }
 
     Ok(Accepted {
