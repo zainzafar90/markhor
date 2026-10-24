@@ -1,9 +1,12 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { expireMockApprovals, requestMockApproval } from "./mock-approval.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
+import { askMockQuestion, expireMockQuestions } from "./mock-question.ts";
+import { answeredText, questionsFor } from "./mock-question-script.ts";
 import { crashSteps, recoverMockRun, recoveryFor } from "./mock-recovery.ts";
 import {
   AWAIT_APPROVAL,
+  AWAIT_QUESTION,
   endingFor,
   scriptFor,
   textStep,
@@ -41,6 +44,7 @@ export function startMockRun(
   function finish(end: RunEnd, error: string | null): void {
     conversation.activeRun = null;
     expireMockApprovals(journal, conversation, ids);
+    expireMockQuestions(journal, conversation, ids);
     command.status = end === "unknown" ? "dispatch_unknown" : end;
 
     if (end === "unknown") {
@@ -68,24 +72,37 @@ export function startMockRun(
   function crash(outcome: NonNullable<typeof recovery>): void {
     conversation.activeRun = null;
     expireMockApprovals(journal, conversation, ids);
+    expireMockQuestions(journal, conversation, ids);
     recoverMockRun(journal, conversation, command, ids, outcome);
     onEnd("recovered");
   }
 
+  function resume(reply: string): void {
+    awaiting = false;
+    steps.push(textStep(runId, reply));
+    timer = setTimeout(step, stepDelayMs);
+  }
+
   /* the hang variant ends the run while pending */
-  function awaitApproval(): void {
-    const hang = command.text.includes("/approve-hang");
+  function awaitUser(kind: typeof AWAIT_APPROVAL | typeof AWAIT_QUESTION): void {
+    const hang = /\/(approve|question)-hang/.test(command.text);
+    const reply = (text: string): void => {
+      if (!hang) {
+        resume(text);
+      }
+    };
 
     awaiting = !hang;
-    requestMockApproval(journal, conversation, ids, (decision) => {
-      if (hang) {
-        return;
-      }
 
-      awaiting = false;
-      steps.push(textStep(runId, decision === "allow" ? "Done." : "Okay, skipped."));
-      timer = setTimeout(step, stepDelayMs);
-    });
+    if (kind === AWAIT_APPROVAL) {
+      requestMockApproval(journal, conversation, ids, (decision) =>
+        reply(decision === "allow" ? "Done." : "Okay, skipped."),
+      );
+    } else {
+      askMockQuestion(journal, conversation, ids, questionsFor(command.text), (body) =>
+        reply(answeredText(body)),
+      );
+    }
 
     if (hang) {
       timer = setTimeout(step, stepDelayMs);
@@ -107,8 +124,8 @@ export function startMockRun(
 
     const next = steps[index];
 
-    if (next === AWAIT_APPROVAL) {
-      awaitApproval();
+    if (next === AWAIT_APPROVAL || next === AWAIT_QUESTION) {
+      awaitUser(next);
       return;
     }
 

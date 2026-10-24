@@ -1,10 +1,14 @@
 import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
 import { hasPendingMockApproval } from "./mock-approval.ts";
+import { hasPendingMockQuestion } from "./mock-question.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 
-/* a pending approval outranks running */
+/* a pending approval or question outranks running */
 function statusOf(journal: MockJournal, conversation: MockConversation): ConversationStatus {
-  if (hasPendingMockApproval(journal, conversation.id)) {
+  if (
+    hasPendingMockApproval(journal, conversation.id) ||
+    hasPendingMockQuestion(journal, conversation.id)
+  ) {
     return "needs_attention";
   }
 

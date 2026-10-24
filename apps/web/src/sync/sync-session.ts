@@ -167,5 +167,6 @@ export function createSyncSession(options: SyncOptions) {
       void stores.get(conversationId)?.load();
     },
     warmIds: (): readonly string[] => recent,
+    peek: (conversationId: string): TranscriptStore | undefined => stores.get(conversationId),
   };
 }

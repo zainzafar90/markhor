@@ -4,6 +4,7 @@ function fetchDeferredChunks(): void {
   Promise.all([
     import("../search/search-results.tsx"),
     import("../approvals/approval-card.tsx"),
+    import("../questions/question-card.tsx"),
     import("../transcript/recovery-note.tsx"),
   ]).catch((error: unknown) => console.warn("zenro: a deferred chunk failed to load", error));
 }

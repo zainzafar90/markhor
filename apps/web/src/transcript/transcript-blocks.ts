@@ -7,7 +7,7 @@ export type BlockIndex = {
   get(blockId: string): Block | undefined;
   order(): readonly string[];
   nextOrdinal(): number;
-  newestPendingApproval(): string | null;
+  newestAwaiting(): string | null;
   upsert(blocks: readonly Block[]): void;
   prepend(blocks: readonly Block[]): void;
   replaceAll(blocks: readonly Block[]): void;
@@ -41,12 +41,16 @@ function placementChanged(previous: Block | undefined, next: Block): boolean {
   return previous.ordinal !== next.ordinal || isQueued(previous) !== isQueued(next);
 }
 
+export function isAwaitingUser(block: Block): boolean {
+  return (block.kind === "approval" || block.kind === "question") && block.status === "pending";
+}
+
 export function createBlockIndex(): BlockIndex {
   const blocks = new Map<string, Block>();
   const blockListeners = new Map<string, Set<Listener>>();
   const orderListeners = new Set<Listener>();
   const anyListeners = new Set<Listener>();
-  const pendingApprovals = new Map<string, number>();
+  const awaiting = new Map<string, number>();
   let order: string[] = [];
   let maxOrdinal = 0;
 
@@ -72,17 +76,17 @@ export function createBlockIndex(): BlockIndex {
     blocks.set(block.block_id, block);
     maxOrdinal = Math.max(maxOrdinal, block.ordinal);
 
-    if (block.kind === "approval" && block.status === "pending") {
-      pendingApprovals.set(block.block_id, block.ordinal);
+    if (isAwaitingUser(block)) {
+      awaiting.set(block.block_id, block.ordinal);
     } else {
-      pendingApprovals.delete(block.block_id);
+      awaiting.delete(block.block_id);
     }
   }
 
-  function newestPendingApproval(): string | null {
+  function newestAwaiting(): string | null {
     let newest: [string, number] | null = null;
 
-    for (const entry of pendingApprovals) {
+    for (const entry of awaiting) {
       if (newest === null || entry[1] > newest[1]) {
         newest = entry;
       }
@@ -95,7 +99,7 @@ export function createBlockIndex(): BlockIndex {
     get: (blockId) => blocks.get(blockId),
     order: () => order,
     nextOrdinal: () => maxOrdinal + 1,
-    newestPendingApproval,
+    newestAwaiting,
     upsert(changed) {
       let reorder = false;
 
@@ -134,7 +138,7 @@ export function createBlockIndex(): BlockIndex {
       const previous = [...blocks.keys()];
 
       blocks.clear();
-      pendingApprovals.clear();
+      awaiting.clear();
       maxOrdinal = 0;
       next.forEach(remember);
       order = next.toSorted(byPlacement).map((block) => block.block_id);
@@ -180,7 +184,7 @@ export function createBlockIndex(): BlockIndex {
       blockListeners.clear();
       orderListeners.clear();
       anyListeners.clear();
-      pendingApprovals.clear();
+      awaiting.clear();
       order = [];
     },
   };

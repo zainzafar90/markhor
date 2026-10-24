@@ -8,6 +8,7 @@ import {
   readUuid,
   type Reader,
 } from "./contract-reader.ts";
+import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 
 export const RUN_END_STATUSES = ["completed", "failed", "interrupted"] as const;
@@ -35,7 +36,8 @@ export type BlockBody =
       tool_name: string;
       summary: string;
       status: ApprovalStatus;
-    };
+    }
+  | QuestionBlockBody;
 
 export type Block = {
   block_id: string;
@@ -69,6 +71,7 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
   ],
   run_status: ["status", "error"],
   approval: ["approval_id", "tool_name", "summary", "status"],
+  question: ["question_id", "questions", "status", "answers"],
 };
 
 function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
@@ -114,6 +117,9 @@ function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
         summary: block.str("summary"),
         status: block.oneOf("status", APPROVAL_STATUSES),
       };
+    }
+    case "question": {
+      return readQuestionBlockBody(block);
     }
   }
 }
