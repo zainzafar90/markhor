@@ -1,0 +1,27 @@
+# Zenro roadmap
+
+Adopted 2026-10-24 after the external review. Mobile (the web UI) keeps evolving in every phase; it never waits
+for the end. Steer and branching stay deferred: neither is needed for a dependable daily driver.
+
+## Done
+
+Rust server with durable journal and queue, one owner per data folder, native Claude Code / Codex / OpenCode
+adapters (live-tested), React web UI (desktop + phone), two-device sync and replay, search, approvals,
+headless Linux install with local and encrypted off-site backups.
+
+## Phases
+
+| # | Phase | Delivers | State |
+|---|---|---|---|
+| 1 | **Recovery and correctness** | Kill leftover agent processes after a crash, settle "outcome unknown" from each agent's own history, projections rebuildable from the journal, fault-injection tests through every adapter | in progress |
+| 2 | **Performance foundation** | Markdown and code rendering off the main thread, projection caching, sustained five-session streaming benchmarks, huge-chat tests on real hardware | next |
+| 3 | **Desktop UX** | T3-style conversation flow, Codex-level polish; a GPUI spike benchmarked against the optimized React client on the same fixtures, then a decision (plus a license audit of any Zeron-derived crates) | |
+| 4 | **Workspaces** | Repositories, worktrees, projectless chats with explicit scratch folders, an optional local Mac environment beside the VPS | |
+| 5 | **Orchestration** | Claude implements → Codex reviews → Claude fixes, isolated and with durable task state | |
+| 6 | **Product completion** | Artifacts, diffs and previews, desktop/mobile parity, install and operations testing | |
+
+## Notes that change how we measure
+
+- Fast database reads don't prove smooth scrolling: phase 2 measures end to end, during streaming, across five sessions.
+- Reusing a native session gives the provider a chance to hit its prompt cache; actual hits are the provider's.
+  Zenro records the cache tokens each agent reports and shows them, but promises no savings.

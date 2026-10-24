@@ -1,7 +1,8 @@
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::event::Usage;
 use crate::ids::{NativeSessionId, RunId};
+use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Capabilities {
@@ -77,6 +78,8 @@ pub struct TurnHandle {
     pub events: mpsc::Receiver<AdapterEvent>,
     pub interrupt: watch::Sender<bool>,
     pub decisions: mpsc::Sender<ApprovalDecision>,
+    /* the agent's process group, for crash cleanup */
+    pub process_group: Option<u32>,
 }
 
 impl TurnHandle {
@@ -90,4 +93,12 @@ pub trait Adapter: Send + Sync {
 
     /* must spawn its own process group */
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError>;
+
+    /* read-only: never starts a turn */
+    fn reconcile(
+        &self,
+        _request: ReconcileRequest,
+    ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
+        Ok(unsupported())
+    }
 }
