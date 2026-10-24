@@ -62,4 +62,11 @@ async fn the_first_harness_flag_is_the_default() {
     let listed: Vec<&str> = info.harnesses.iter().map(|h| h.as_str()).collect();
 
     assert_eq!(listed, vec!["fake", "claude"]);
+
+    let bare = tempfile::tempdir().unwrap();
+    let server = support::binary::spawn_zenro_with(bare.path(), &[], &[]).await;
+    let info: EnvironmentInfo = server.client.get("/v1/environment").await.json();
+
+    assert_eq!(info.harnesses.len(), 1);
+    assert_eq!(info.harnesses[0].as_str(), "claude", "no flag means claude");
 }
