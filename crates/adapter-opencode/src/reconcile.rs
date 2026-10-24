@@ -1,9 +1,10 @@
 use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
 
+use crate::bus::{Kind, Native};
 use crate::normalize::{Normalizer, Step};
 use crate::payload::{content_text, error_text, tokens};
-use crate::wire::{Kind, Native, tool_id};
+use crate::wire::tool_id;
 
 impl Normalizer {
     /* messages are oldest first; anchor is our prompt */

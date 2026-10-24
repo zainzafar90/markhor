@@ -7,12 +7,13 @@ use zenro_contract::adapter::AdapterEvent;
 
 use crate::adapter::Timeouts;
 use crate::api::SessionApi;
+use crate::bus::Native;
 use crate::ending::TurnFacts;
 use crate::http::{HttpError, Reply};
 use crate::normalize::{Normalizer, Step};
 use crate::server::Live;
 use crate::sse::EventStream;
-use crate::wire::{Native, parse_frame};
+use crate::wire::parse_frame;
 
 pub type PromptTask = JoinHandle<Result<Reply, HttpError>>;
 

@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use zenro_contract::adapter::AdapterEvent;
 
+use crate::bus::{BusEvent, Frame, Kind, Native};
 use crate::payload::Tokens;
-use crate::wire::{BusEvent, Frame, Kind, Native};
 
 pub const NO_APPROVALS: &str = "Zenro has no approvals yet";
 
