@@ -56,6 +56,8 @@ mod http {
     pub mod error;
     #[path = "event-stream.rs"]
     pub mod event_stream;
+    #[path = "query-number.rs"]
+    pub mod query_number;
     #[path = "read-routes.rs"]
     pub mod read_routes;
     #[path = "http-router.rs"]

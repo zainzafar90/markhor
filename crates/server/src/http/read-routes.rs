@@ -14,6 +14,7 @@ use crate::conversation::list::list_conversations;
 use crate::history::blob_read::read_blob;
 use crate::history::block_page::read_block_page;
 use crate::http::error::ApiError;
+use crate::http::query_number::empty_as_none;
 use crate::http::write_routes::parse_id;
 use crate::server_app::App;
 
@@ -22,7 +23,9 @@ const MAX_BLOB_ID_LEN: usize = 128;
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PageQuery {
+    #[serde(default, deserialize_with = "empty_as_none")]
     pub before: Option<u64>,
+    #[serde(default, deserialize_with = "empty_as_none")]
     pub limit: Option<u32>,
 }
 
