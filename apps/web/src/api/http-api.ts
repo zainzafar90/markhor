@@ -1,3 +1,4 @@
+import { readApprovalReply } from "../contract/approval-contract.ts";
 import { readBlockPage } from "../contract/block-contract.ts";
 import { parseJsonText, type Parsed } from "../contract/contract-reader.ts";
 import {
@@ -132,6 +133,8 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
       call("POST", `/v1/conversations/${id(conversationId)}/queue/resume`, json(readOkReply), {}),
     resolveCommand: (commandId, body) =>
       call("POST", `/v1/commands/${id(commandId)}/resolve`, json(readOkReply), body),
+    decideApproval: (approvalId, body) =>
+      call("POST", `/v1/approvals/${id(approvalId)}/decision`, json(readApprovalReply), body),
     getBlocks: (conversationId, before) => {
       const query = new URLSearchParams({ limit: String(PAGE_LIMIT) });
 

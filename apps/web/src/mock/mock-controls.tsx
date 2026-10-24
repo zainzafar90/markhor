@@ -66,8 +66,8 @@ export function MockControls(props: { mock: MockApi }): ReactElement {
             Restore journal (resync)
           </button>
           <p className="mock-hint">
-            Put <code>/fail</code>, <code>/unknown</code> or <code>/tool</code> in a message to
-            script the run.
+            Put <code>/fail</code>, <code>/unknown</code>, <code>/tool</code>, <code>/approve</code>{" "}
+            or <code>/approve-hang</code> in a message to script the run.
           </p>
         </div>
       )}

@@ -6,6 +6,10 @@ export type RunEnd = "completed" | "failed" | "interrupted" | "unknown";
 
 const PREVIEW_LIMIT = 4_096;
 
+export const AWAIT_APPROVAL = "await_approval";
+
+export type MockStep = EventBody | typeof AWAIT_APPROVAL;
+
 const REPLY =
   "Here is a calm, streamed answer from the mock agent. It arrives in small chunks, the way the " +
   "server merges deltas every 50 ms, so the transcript can show smooth typing without " +
@@ -53,7 +57,11 @@ function toolSteps(journal: MockJournal, runId: string): EventBody[] {
   ];
 }
 
-export function scriptFor(journal: MockJournal, text: string, runId: string): EventBody[] {
+export function textStep(runId: string, text: string): EventBody {
+  return { type: "run.text", data: { block_id: textBlockId(runId, 0), text } };
+}
+
+export function scriptFor(journal: MockJournal, text: string, runId: string): MockStep[] {
   const reasoning: EventBody = {
     type: "run.reasoning",
     data: {
@@ -61,14 +69,16 @@ export function scriptFor(journal: MockJournal, text: string, runId: string): Ev
       text: "Reading the request and planning a short reply.",
     },
   };
+
+  if (text.includes("/approve")) {
+    return [reasoning, AWAIT_APPROVAL];
+  }
+
   const body = text.includes("/long")
     ? Array.from({ length: 12 }, () => REPLY).join("\n\n")
     : REPLY;
   const reply = `You said: “${text.trim()}”.\n\n${body}`;
-  const textSteps = chunks(reply, 24).map((chunk): EventBody => ({
-    type: "run.text",
-    data: { block_id: textBlockId(runId, 0), text: chunk },
-  }));
+  const textSteps = chunks(reply, 24).map((chunk) => textStep(runId, chunk));
   const tools = text.includes("/tool") ? toolSteps(journal, runId) : [];
 
   return [reasoning, ...tools, ...textSteps];
