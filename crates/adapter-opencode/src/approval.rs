@@ -1,6 +1,8 @@
+use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
 
 use crate::bus::Asked;
+use crate::form::{PendingForm, form_fields, questions};
 use crate::launch::is_native_id;
 use crate::normalize::{Normalizer, Step};
 
@@ -10,6 +12,7 @@ pub const MAX_SUMMARY: usize = 4 * 1024;
 pub enum Ask {
     Permission { session: String, id: String },
     Question { session: String, id: String },
+    Form { id: String, form: PendingForm },
     Settled { id: String },
 }
 
@@ -47,6 +50,35 @@ impl Normalizer {
         }
 
         Step::asking(Vec::new(), Ask::Question { session, id })
+    }
+
+    pub(crate) fn form(
+        &mut self,
+        session: String,
+        id: String,
+        title: &str,
+        fields: &Value,
+    ) -> Step {
+        if !is_native_id(&id, "frm_") || !self.asked.insert(id.clone()) {
+            return Step::relevant(Vec::new());
+        }
+
+        let Some(fields) = form_fields(title, fields) else {
+            return Step::asking(Vec::new(), Ask::Question { session, id });
+        };
+
+        let asked = AdapterEvent::QuestionAsked {
+            native_id: id.clone(),
+            questions: questions(&fields),
+        };
+
+        Step::asking(
+            vec![asked],
+            Ask::Form {
+                id,
+                form: PendingForm { session, fields },
+            },
+        )
     }
 
     fn asked_tool(&self, asked: &Asked) -> String {

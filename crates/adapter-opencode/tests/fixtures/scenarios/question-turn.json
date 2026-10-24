@@ -26,7 +26,16 @@
      "id": "frm_1",
      "sessionID": "{{session}}",
      "title": "Pick",
-     "fields": []
+     "fields": [
+      {
+       "type": "string",
+       "key": "name"
+      },
+      {
+       "type": "boolean",
+       "key": "sure"
+      }
+     ]
     }
    }
   },

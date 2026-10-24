@@ -4,6 +4,8 @@ mod approval;
 mod approval_edges;
 mod exit;
 mod fake_opencode;
+mod form;
+mod form_edges;
 mod interrupt;
 mod reconcile;
 mod shared;

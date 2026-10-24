@@ -48,6 +48,11 @@ pub enum BusEvent {
     Question {
         id: String,
     },
+    Form {
+        id: String,
+        title: String,
+        fields: Value,
+    },
     ChildCreated {
         parent: String,
     },

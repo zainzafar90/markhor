@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids).
-# Steps: {emit, data} | {pending, data} | {sleep} | {drop} | {wait} | {exit};
-# asks listed until replied. History: fake_history.py.
+# Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
+# pending asks: fake_asks.py. History: fake_history.py.
 import base64
 import json
 import os
@@ -14,6 +14,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
+from fake_asks import held, hold, settle, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
@@ -46,23 +47,13 @@ port = int(sys.argv[sys.argv.index("--port") + 1])
 lock = threading.Lock()
 subscribers = []
 sessions = {}
-signals = {}
-pending = {}
-
-
-def signal(session, kind):
-    with lock:
-        return signals.setdefault((session, kind), threading.Event())
-
-
-def hold(data):
-    with lock:
-        pending.setdefault(data["sessionID"], []).append(data)
 
 
 def emit(kind, data):
     if kind == "permission.asked":
-        hold(data)
+        hold("permission", data)
+    elif kind == "form.created":
+        hold("form", data["form"])
     frame = json.dumps({"id": f"evt_{time.time_ns()}", "type": kind, "data": data})
     with lock:
         for subscriber in subscribers:
@@ -81,7 +72,7 @@ def run(session):
         if "emit" in step:
             emit(step["emit"], fill(step.get("data", {}), session))
         elif "pending" in step:
-            hold(fill(step["pending"], session))
+            hold(step.get("kind", "permission"), fill(step["pending"], session))
         elif "sleep" in step:
             time.sleep(step["sleep"])
         elif "drop" in step:
@@ -155,16 +146,11 @@ class Handler(BaseHTTPRequestHandler):
         if tail == ["interrupt"]:
             signal(session, "interrupt").set()
             return self.reply(200, {"interrupted": True})
-        if tail == ["permission"] and method == "GET":
-            with lock:
-                return self.reply(200, {"data": list(pending.get(session, []))})
-        if len(tail) == 3 and tail[0] == "permission":
-            with lock:
-                pending[session] = [ask for ask in pending.get(session, []) if ask["id"] != tail[1]]
-            signal(session, "permission").set()
-            return self.reply(204, None)
-        if len(tail) == 2 and tail[0] == "form" and method == "DELETE":
-            signal(session, "form").set()
+        asks = tail and tail[0] in ("permission", "form")
+        if asks and len(tail) == 1 and method == "GET":
+            return self.reply(200, {"data": held(session, tail[0])})
+        if asks and len(tail) in (2, 3) and method != "GET":
+            settle(session, tail[0], tail[1])
             return self.reply(204, None)
         if tail == ["prompt"]:
             user = f"msg_user_{session}"
