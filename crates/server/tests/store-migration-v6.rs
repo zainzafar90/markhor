@@ -9,6 +9,7 @@ use zenro_contract::question::QuestionStatus;
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::question::{answer, pick, question_status, wait_question};
 use support::recovery::database;
+use support::schema_undo::undo_v8;
 use support::server::TestServer;
 
 /* v7 only added this table */
@@ -28,7 +29,11 @@ async fn a_v6_database_gains_questions_and_keeps_history() {
 
     wait_status(&client, old, command, CommandStatus::Completed).await;
     server.stop();
-    database(dir.path()).execute_batch(BACK_TO_V6).unwrap();
+    let old_database = database(dir.path());
+
+    undo_v8(&old_database);
+    old_database.execute_batch(BACK_TO_V6).unwrap();
+    drop(old_database);
 
     let server = TestServer::start(dir.path(), adapter);
     let client = server.client();
@@ -59,6 +64,6 @@ async fn a_v6_database_gains_questions_and_keeps_history() {
         )
         .unwrap();
 
-    assert_eq!(version, 7);
+    assert_eq!(version, 8);
     assert_eq!(questions, 1);
 }
