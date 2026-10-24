@@ -1,0 +1,23 @@
+{
+  "id": "zenro-reconcile-every-boot",
+  "source": {
+    "kind": "local",
+    "path": "."
+  },
+  "base": "851a65c6222fdaea7e524889f90a3115df1c5799",
+  "gold": "0ca193485d20835ccdc3f1dcd1ba6ce998468cba",
+  "heldOut": ["crates/server/tests/recovery-reboot.rs"],
+  "setup": "cargo build --quiet --locked -p zenro-server --tests",
+  "test": "cargo test --quiet --locked -p zenro-server --test recovery-reboot",
+  "gradeEnv": {
+    "CARGO_TARGET_DIR": "${BENCH_CACHE}/target"
+  },
+  "setupTimeoutSeconds": 1800,
+  "testTimeoutSeconds": 1200,
+  "prompt": "Bug in the Zenro server's crash recovery (crates/server/src/run): if the server is killed (kill -9) while boot reconciliation is asking the agent about a `dispatch_unknown` run, that run stays `dispatch_unknown` forever, because the next boot only reconciles runs it marked itself during that boot. Boot must ask about every `dispatch_unknown` run that has no `run.reconciled` event in the journal yet, exactly once per such run. A run the user already resolved is no longer `dispatch_unknown` and is skipped. Keep it read-only: nothing is re-sent and the queue stays paused. Fix it and add a restart test.",
+  "group": "zenro-server",
+  "licence": "private (Zenro, Zain Zafar); not redistributed",
+  "language": "rust",
+  "origin": "zenro fix 0ca1934 re-broken on its parent",
+  "cacheKey": "zenro-rust"
+}
