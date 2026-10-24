@@ -10,6 +10,8 @@ import "./styles/panels.css";
 import "./styles/transcript.css";
 import "./styles/tool.css";
 import "./styles/composer.css";
+import "./styles/harness.css";
+import "./styles/search.css";
 import "./styles/dev.css";
 
 const root = document.getElementById("root");

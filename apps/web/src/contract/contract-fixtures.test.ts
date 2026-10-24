@@ -19,6 +19,7 @@ import {
   readOkReply,
   readResolveCommand,
 } from "./reply-contract.ts";
+import { readSearchResults } from "./search-contract.ts";
 
 const FIXTURE_DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 
@@ -28,6 +29,7 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "command-submit-interrupt.json": readSubmitCommand,
   "command-submit-queue-next.json": readSubmitCommand,
   "conversation-create.json": readCreateConversation,
+  "conversation-create-with-harness.json": readCreateConversation,
   "conversation-created-reply.json": readConversationCreatedReply,
   "conversation-list.json": readConversationList,
   "environment.json": readEnvironmentInfo,
@@ -35,6 +37,13 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-replayed.json": readAcceptedReply,
   "reply-ok.json": readOkReply,
   "stream-resync-required.json": readResyncRequired,
+  "search-results.json": readSearchResults,
+};
+
+/* fields the contract lets a client omit */
+const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
+  "conversation-create.json": ["harness"],
+  "conversation-create-with-harness.json": ["harness"],
 };
 
 function readerFor(file: string): ((value: unknown) => unknown) | undefined {
@@ -78,7 +87,10 @@ function* objectNodes(value: unknown): Generator<Record<string, unknown>> {
   }
 }
 
-function mutations(fixture: unknown): Array<{ label: string; value: unknown }> {
+function mutations(
+  fixture: unknown,
+  optional: readonly string[],
+): Array<{ label: string; value: unknown }> {
   const count = [...objectNodes(fixture)].length;
   const result: Array<{ label: string; value: unknown }> = [];
 
@@ -89,7 +101,11 @@ function mutations(fixture: unknown): Array<{ label: string; value: unknown }> {
     node["zz_unknown"] = 1;
     result.push({ label: `unknown field in node ${index}`, value: extra });
 
-    for (const key of Object.keys(node).filter((name) => name !== "zz_unknown")) {
+    const required = Object.keys(node).filter(
+      (name) => name !== "zz_unknown" && !optional.includes(name),
+    );
+
+    for (const key of required) {
       const missing = structuredClone(fixture);
       const target = [...objectNodes(missing)][index];
       assert.ok(target);
@@ -120,11 +136,30 @@ for (const file of files) {
     const read = readerFor(file);
     assert.ok(read);
 
-    for (const mutation of mutations(loadFixture(file))) {
+    for (const mutation of mutations(loadFixture(file), OPTIONAL_FIELDS[file] ?? [])) {
       assert.equal(parseWith(read, mutation.value).ok, false, `${file}: ${mutation.label}`);
     }
   });
 }
+
+test("create without harness reads as the server default", () => {
+  const fixture = loadFixture("conversation-create-with-harness.json");
+  assert.ok(isObject(fixture));
+  delete fixture["harness"];
+
+  assert.equal(readCreateConversation(fixture).harness, null);
+  assert.equal(readCreateConversation(loadFixture("conversation-create.json")).harness, null);
+  assert.equal(parseWith(readCreateConversation, { ...fixture, harness: "gpt" }).ok, false);
+});
+
+test("environment needs at least one known harness", () => {
+  const fixture = loadFixture("environment.json");
+  assert.ok(isObject(fixture));
+
+  assert.deepEqual(readEnvironmentInfo(fixture).harnesses, ["claude", "codex"]);
+  assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: [] }).ok, false);
+  assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: ["gpt"] }).ok, false);
+});
 
 for (const file of files.filter((name) => name.startsWith("fingerprint-vector"))) {
   test(`fingerprint ${file} matches the server hash`, async () => {

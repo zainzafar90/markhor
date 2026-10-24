@@ -12,6 +12,7 @@ export type Reader = {
   bool(key: string): boolean;
   nullableBool(key: string): boolean | null;
   oneOf<T extends string>(key: string, values: readonly T[]): T;
+  nullableOneOf<T extends string>(key: string, values: readonly T[]): T | null;
   list(key: string): unknown[];
 };
 
@@ -25,9 +26,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function checkKeys(fields: Record<string, unknown>, path: string, keys: readonly string[]): void {
+function checkKeys(
+  fields: Record<string, unknown>,
+  path: string,
+  keys: readonly string[],
+  optional: readonly string[],
+): void {
   for (const key of Object.keys(fields)) {
-    if (!keys.includes(key)) {
+    if (!keys.includes(key) && !optional.includes(key)) {
       fail(path, `unknown field "${key}"`);
     }
   }
@@ -63,12 +69,18 @@ function asBool(value: unknown, path: string): boolean {
   return value;
 }
 
-export function readExact(value: unknown, path: string, keys: readonly string[]): Reader {
+/* optional keys may be absent, read as null */
+export function readExact(
+  value: unknown,
+  path: string,
+  keys: readonly string[],
+  optional: readonly string[] = [],
+): Reader {
   if (!isRecord(value)) {
     return fail(path, "expected object");
   }
 
-  checkKeys(value, path, keys);
+  checkKeys(value, path, keys, optional);
 
   const at = (key: string): string => `${path}.${key}`;
 
@@ -82,6 +94,15 @@ export function readExact(value: unknown, path: string, keys: readonly string[])
     bool: (key) => asBool(value[key], at(key)),
     nullableBool: (key) => (value[key] === null ? null : asBool(value[key], at(key))),
     oneOf: (key, values) => {
+      const found = values.find((candidate) => candidate === value[key]);
+
+      return found ?? fail(at(key), `expected one of ${values.join(", ")}`);
+    },
+    nullableOneOf: (key, values) => {
+      if (value[key] === null || value[key] === undefined) {
+        return null;
+      }
+
       const found = values.find((candidate) => candidate === value[key]);
 
       return found ?? fail(at(key), `expected one of ${values.join(", ")}`);

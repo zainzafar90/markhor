@@ -45,7 +45,7 @@ async function start(): Promise<{
 
   await app.sync.connect();
 
-  const created = await createConversation(api, conversationId);
+  const created = await createConversation(api, conversationId, null);
   assert.equal(created.kind, "created");
 
   const store = app.sync.transcript(conversationId);

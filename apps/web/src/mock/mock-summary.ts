@@ -27,6 +27,7 @@ export function summarize(journal: MockJournal): ConversationSummary[] {
       status: statusOf(journal, conversation),
       last_activity_at: conversation.lastActivityAt,
       queue_paused_reason: conversation.pausedReason,
+      harness: conversation.harness,
     }))
     .toSorted((left, right) => right.last_activity_at.localeCompare(left.last_activity_at));
 }

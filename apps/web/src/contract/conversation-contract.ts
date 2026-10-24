@@ -1,4 +1,5 @@
 import { readExact, readUuid } from "./contract-reader.ts";
+import { HARNESSES, type Harness } from "./harness-contract.ts";
 
 export const CONVERSATION_STATUSES = [
   "idle",
@@ -16,6 +17,7 @@ export type ConversationSummary = {
   status: ConversationStatus;
   last_activity_at: string;
   queue_paused_reason: string | null;
+  harness: Harness;
 };
 
 export type ConversationList = {
@@ -27,6 +29,7 @@ export type CreateConversation = {
   conversation_id: string;
   title: string | null;
   cwd: string | null;
+  harness: Harness | null;
 };
 
 export type ConversationCreatedReply = {
@@ -36,6 +39,7 @@ export type ConversationCreatedReply = {
   title: string;
   cwd: string;
   default_model: string;
+  harness: Harness;
 };
 
 function readSummary(value: unknown, path: string): ConversationSummary {
@@ -45,6 +49,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     "status",
     "last_activity_at",
     "queue_paused_reason",
+    "harness",
   ]);
 
   return {
@@ -53,6 +58,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     status: summary.oneOf("status", CONVERSATION_STATUSES),
     last_activity_at: summary.str("last_activity_at"),
     queue_paused_reason: summary.nullableStr("queue_paused_reason"),
+    harness: summary.oneOf("harness", HARNESSES),
   };
 }
 
@@ -68,12 +74,13 @@ export function readConversationList(value: unknown): ConversationList {
 }
 
 export function readCreateConversation(value: unknown): CreateConversation {
-  const body = readExact(value, "create", ["conversation_id", "title", "cwd"]);
+  const body = readExact(value, "create", ["conversation_id", "title", "cwd"], ["harness"]);
 
   return {
     conversation_id: readUuid(body, "conversation_id"),
     title: body.nullableStr("title"),
     cwd: body.nullableStr("cwd"),
+    harness: body.nullableOneOf("harness", HARNESSES),
   };
 }
 
@@ -85,6 +92,7 @@ export function readConversationCreatedReply(value: unknown): ConversationCreate
     "title",
     "cwd",
     "default_model",
+    "harness",
   ]);
 
   return {
@@ -94,5 +102,6 @@ export function readConversationCreatedReply(value: unknown): ConversationCreate
     title: reply.str("title"),
     cwd: reply.str("cwd"),
     default_model: reply.str("default_model"),
+    harness: reply.oneOf("harness", HARNESSES),
   };
 }

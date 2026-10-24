@@ -1,5 +1,6 @@
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type { CreateConversation } from "../contract/conversation-contract.ts";
+import type { Harness } from "../contract/harness-contract.ts";
 import type { OkReply, ResolveCommand } from "../contract/reply-contract.ts";
 import { PAGE_LIMIT, type ApiResult } from "../api/zenro-api.ts";
 import { submitMockCommand } from "./mock-command-submit.ts";
@@ -7,12 +8,15 @@ import { createMockConversation } from "./mock-conversation-create.ts";
 import { createJournal, emit, readPage, type MockConversation } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
 import { startMockRun } from "./mock-run.ts";
+import { searchMock } from "./mock-search.ts";
 import { summarize } from "./mock-summary.ts";
 
 export type MockServer = ReturnType<typeof createMockServer>;
 
-export function createMockServer(options: { stepDelayMs: number }) {
-  const journal = createJournal();
+export type MockServerOptions = { stepDelayMs: number; harnesses?: readonly Harness[] };
+
+export function createMockServer(options: MockServerOptions) {
+  const journal = createJournal(options.harnesses ?? ["claude"]);
 
   function drain(conversation: MockConversation): void {
     if (conversation.activeRun || conversation.pausedReason !== null) {
@@ -100,7 +104,10 @@ export function createMockServer(options: { stepDelayMs: number }) {
       environment_id: journal.environmentId,
       journal_generation: journal.generation,
       seq: journal.seq,
+      harnesses: [...journal.harnesses],
     }),
+    search: (q: string, conversationId: string | null, limit: number | null) =>
+      searchMock(journal, q, conversationId, limit),
     listConversations: () => ({
       environment_id: journal.environmentId,
       conversations: summarize(journal),
