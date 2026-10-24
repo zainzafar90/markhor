@@ -72,6 +72,31 @@ Spacing and type rhythm; distinct states for queued, running, waiting on you and
 (no chats, lost connection, failed send); focus rings and hover states consistent in light and dark; the phone
 drawer and the composer sitting above the keyboard. Screenshots before and after, desktop and phone 375 px.
 
+## 7. Craft details
+
+Zain's bar: it must not feel like a generic app. Small, quiet touches that show care. Each one is subtle, never
+decoration for its own sake, and honours `prefers-reduced-motion` and screen readers (`aria-hidden` on art).
+
+- **ASCII art, monospace, muted:**
+  - empty states: no chats yet gets a small raked-sand "zen garden" in box and wave characters with one line
+    under it ("Nothing here yet. Start a chat."); a chat with no messages gets a quieter one-liner;
+  - lost connection: a tiny unplugged-cable drawing beside "Reconnecting…" with the retry countdown;
+  - the 404 / unknown chat page and the server error page each get one small drawing;
+  - the bottom of a finished long chat ends with a faint `· · ·` rule, not just whitespace.
+- **Running state:** a braille spinner (`⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏`) in monospace next to "Working", with a live elapsed
+  timer in tabular numbers; when the run ends it settles to "Worked for 4m 12s".
+- **Motion:** hover and press at 120–160 ms ease-out; cards enter with a fade and a 2 px rise; the sidebar's running
+  dot breathes slowly; nothing shifts layout. All of it off under reduced motion.
+- **Numbers:** tabular figures everywhere numbers change (timers, counts, +/− lines, percentages).
+- **Time:** relative ("2m", "3h", "Tue") in lists; the exact time on hover.
+- **Keyboard:** shortcuts shown as small `kbd` chips on hover in menus and buttons (⌘N, ⌘K, ⌘↵, 1–9 on options).
+- **Code blocks:** a quiet header with language and line count; Copy turns into a check and "Copied" for 1.5 s.
+- **Text:** caret and selection tinted with the accent; thin, dark scrollbars that appear on hover.
+- **Attention:** the favicon gains a small amber dot when a chat needs you, next to the existing title count.
+- **Voice:** short, plain, a little warm. "Queued. Sends when the current run ends." Never "Oops!", never emoji.
+
+Each detail ships in the before/after screenshots so it can be judged, and any one Zain dislikes gets cut.
+
 ## Constraints
 
 ENGINEERING.md rules hold: 200 lines per file, kebab-case domain names, `/* */` comments of 8 words or fewer,
