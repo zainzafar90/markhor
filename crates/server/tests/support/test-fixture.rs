@@ -12,7 +12,6 @@ pub fn fixture(name: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
-/* overwrite server-made values with the fixture's */
 pub fn copy_from(target: &mut Value, source: &Value, pointers: &[&str]) {
     for pointer in pointers {
         *target.pointer_mut(pointer).unwrap() = source.pointer(pointer).unwrap().clone();

@@ -142,7 +142,6 @@ impl RunningServer {
         format!("http://{}/#token={}", self.addr, self.token)
     }
 
-    /* stop claiming, interrupt runs, then drain HTTP */
     pub async fn shutdown(self) {
         self.shutdown.send_replace(true);
 

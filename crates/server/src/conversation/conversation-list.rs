@@ -12,7 +12,6 @@ pub struct StatusFacts {
     pub queued: bool,
 }
 
-/* one status per conversation, most urgent wins */
 pub fn summarize_status(facts: &StatusFacts) -> ConversationStatus {
     if facts.running {
         return ConversationStatus::Running;

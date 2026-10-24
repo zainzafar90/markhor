@@ -34,7 +34,6 @@ pub struct ServeArgs {
     pub adapter: AdapterKind,
 }
 
-/* validated once; fails fast */
 pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
     let data_dir = match args.data_dir {
         Some(dir) => dir,

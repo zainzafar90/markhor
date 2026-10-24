@@ -9,7 +9,6 @@ use crate::op_error::OpError;
 use crate::queue::state::{USER_RESUMED, resume_queue};
 use crate::store::handle::Store;
 
-/* no-op when already active */
 pub async fn resume_conversation_queue(
     store: &Store,
     scheduler: Arc<Notify>,

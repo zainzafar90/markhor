@@ -25,7 +25,6 @@ impl Bucket {
         }
     }
 
-    /* token bucket: 120 burst, refills 2 per second */
     pub fn admit(&mut self, now: Instant) -> Admission {
         let per_second = MUTATIONS_PER_MINUTE / 60.0;
         let elapsed = now.saturating_duration_since(self.updated).as_secs_f64();

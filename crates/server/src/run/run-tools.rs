@@ -12,7 +12,7 @@ use crate::run::record::RunScope;
 
 pub const PREVIEW_LIMIT: usize = 4 * 1024;
 
-/* largest prefix within the limit on a char boundary */
+/* longest prefix within limit, on char boundary */
 pub fn preview(text: &str) -> (&str, bool) {
     if text.len() <= PREVIEW_LIMIT {
         return (text, false);

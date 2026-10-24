@@ -27,7 +27,6 @@ pub struct ToolOutput {
     pub blob_id: Option<BlobId>,
 }
 
-/* ordinal is the block's place in the conversation */
 pub fn insert_block(
     conn: &Connection,
     conversation_id: ConversationId,
