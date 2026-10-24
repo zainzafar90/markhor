@@ -1,6 +1,7 @@
 /* move to tokens.css when shared */
 :root {
   --attention-text: #8a5a0b;
+  --attention-border: color-mix(in srgb, var(--tone-amber) 45%, transparent);
   --card-band-bg: color-mix(in srgb, var(--text) 5%, var(--bg-raised));
 }
 
@@ -31,7 +32,7 @@
 }
 
 .agent-card-enter {
-  animation: agent-card-enter 140ms ease-out both;
+  animation: agent-card-enter var(--motion) var(--ease-out) both;
 }
 
 @keyframes agent-card-enter {
@@ -80,7 +81,7 @@
   padding-top: 0;
 }
 
-.kbd-chip {
+.agent-card .kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -96,7 +97,7 @@
   opacity: 0.6;
 }
 
-.button .kbd-chip:first-of-type {
+.button .kbd:first-of-type {
   margin-left: var(--space-2);
 }
 
@@ -105,7 +106,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: 2px var(--space-3) 2px var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--tone-amber) 45%, transparent);
+  border: 1px solid var(--attention-border);
   border-radius: 999px;
   color: var(--attention-text);
   font-size: var(--text-xs);
@@ -128,7 +129,7 @@
     font-size: var(--text-md);
   }
 
-  .kbd-chip {
+  .agent-card .kbd {
     display: none;
   }
 }
