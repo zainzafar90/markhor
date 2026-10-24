@@ -4,7 +4,6 @@ use serde_json::{Value, json};
 
 use crate::http::{Endpoint, HttpError, Reply};
 use crate::launch::is_native_id;
-use crate::normalize::NO_APPROVALS;
 use crate::payload::model_name;
 
 /* ponytail: one page; longer turns reconcile partially */
@@ -70,11 +69,11 @@ fn session_info(value: &Value) -> Result<SessionInfo, String> {
 }
 
 impl SessionApi {
-    fn path(&self, session: &str, tail: &str) -> String {
+    pub(crate) fn path(&self, session: &str, tail: &str) -> String {
         format!("/api/session/{session}{tail}")
     }
 
-    async fn call(
+    pub(crate) async fn call(
         &self,
         method: &str,
         path: &str,
@@ -126,24 +125,6 @@ impl SessionApi {
             .get("interrupted")
             .and_then(Value::as_bool)
             .unwrap_or(false))
-    }
-
-    pub async fn reject_permission(&self, session: &str, permission: &str) -> Result<(), String> {
-        if !is_native_id(session, "ses") || !is_native_id(permission, "per") {
-            return Err(format!(
-                "unsafe permission ids {session:.40} {permission:.40}"
-            ));
-        }
-
-        let path = self.path(session, &format!("/permission/{permission}/reply"));
-        let body = json!({ "decision": "reject", "message": NO_APPROVALS });
-
-        let reply = self
-            .call("POST", &path, Some(&body))
-            .await
-            .map_err(|error| error.to_string())?;
-
-        success_json(&reply, "permission reply").map(|_| ())
     }
 
     /* oldest first, newest page only */

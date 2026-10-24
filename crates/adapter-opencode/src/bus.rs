@@ -1,0 +1,71 @@
+use serde_json::Value;
+
+use crate::payload::Tokens;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Kind {
+    Text,
+    Reasoning,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Native {
+    Succeeded,
+    Failed(Option<String>),
+    Interrupted,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BusEvent {
+    ExecutionStarted,
+    ExecutionEnded(Native),
+    StepEnded {
+        message: String,
+        tokens: Tokens,
+    },
+    Delta {
+        message: String,
+        kind: Kind,
+        text: String,
+    },
+    ToolNamed {
+        tool: String,
+        name: String,
+    },
+    ToolCalled {
+        tool: String,
+        input: String,
+    },
+    ToolDone {
+        tool: String,
+        is_error: bool,
+        output: String,
+    },
+    Permission(Asked),
+    PermissionSettled {
+        id: String,
+    },
+    Question {
+        id: String,
+    },
+    ChildCreated {
+        parent: String,
+    },
+    Ignored,
+}
+
+/* Permission.Request has no tool input */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Asked {
+    pub id: String,
+    pub action: String,
+    pub tool: Option<String>,
+    pub resources: Vec<String>,
+    pub metadata: Value,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Frame {
+    pub session: String,
+    pub event: BusEvent,
+}

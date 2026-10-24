@@ -1,6 +1,6 @@
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
-use crate::wire::Native;
+use crate::bus::Native;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnEnd {

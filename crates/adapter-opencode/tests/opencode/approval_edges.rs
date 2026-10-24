@@ -1,0 +1,98 @@
+use std::time::Duration;
+
+use serde_json::json;
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+
+use crate::approval::{REPLY, assert_completed, calls_eventually, decide, wait_for_approval};
+use crate::fake_opencode::{collect, ended, fake, fast_timeouts};
+
+const CANCEL: &str = "?message=Zenro%20can%27t%20answer%20questions%20yet";
+
+fn approvals(events: &[AdapterEvent]) -> usize {
+    events
+        .iter()
+        .filter(|event| matches!(event, AdapterEvent::ApprovalRequested { .. }))
+        .count()
+}
+
+#[tokio::test]
+async fn questions_are_cancelled_without_an_approval() {
+    let fake = fake("question-turn");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+    let events = collect(&mut handle).await;
+
+    assert_eq!(approvals(&events), 0);
+    assert_completed(&events);
+
+    for form in ["que_1", "frm_1"] {
+        let path = format!("/api/session/ses_fake1/form/{form}{CANCEL}");
+
+        assert_eq!(calls_eventually(&fake, "DELETE", &path, 1).await.len(), 1);
+    }
+}
+
+#[tokio::test]
+async fn interrupt_denies_pending_approvals_then_interrupts() {
+    let fake = fake("approval-interrupt-turn");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+
+    wait_for_approval(&mut handle).await;
+    handle.request_interrupt();
+
+    let events = collect(&mut handle).await;
+
+    assert_eq!(
+        *ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Interrupted,
+            error: None,
+        }
+    );
+
+    let paths: Vec<String> = fake
+        .requests()
+        .iter()
+        .filter(|request| request["method"] == "POST")
+        .map(|request| request["path"].as_str().unwrap().to_owned())
+        .collect();
+    let interrupt = "/api/session/ses_fake1/interrupt";
+
+    assert_eq!(
+        paths
+            .iter()
+            .filter(|path| path.as_str() == interrupt)
+            .count(),
+        1
+    );
+    let rejected = paths.iter().position(|path| path == REPLY).unwrap();
+    let interrupted = paths.iter().position(|path| path == interrupt).unwrap();
+
+    assert!(rejected < interrupted, "reject must precede the interrupt");
+    assert_eq!(
+        fake.calls("POST", REPLY)[0]["body"],
+        json!({"decision": "reject", "message": "Denied in Zenro"})
+    );
+}
+
+#[tokio::test]
+async fn a_reconnect_does_not_surface_an_approval_twice() {
+    let fake = fake("approval-drop-turn");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+
+    wait_for_approval(&mut handle).await;
+
+    /* the fake re-announces it after resubscribing */
+    calls_eventually(&fake, "GET", "/api/event", 2).await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    decide(&handle, true).await;
+
+    let events = collect(&mut handle).await;
+
+    assert_eq!(approvals(&events), 0);
+    assert_completed(&events);
+    assert_eq!(fake.calls("GET", "/api/event").len(), 2);
+    assert_eq!(fake.calls("POST", REPLY).len(), 1);
+}

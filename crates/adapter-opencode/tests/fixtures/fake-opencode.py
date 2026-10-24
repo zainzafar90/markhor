@@ -112,6 +112,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.route("POST")
 
+    def do_DELETE(self):
+        self.route("DELETE")
+
     def route(self, method):
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
@@ -151,6 +154,9 @@ class Handler(BaseHTTPRequestHandler):
         if len(tail) == 3 and tail[0] == "permission":
             signal(session, "permission").set()
             return self.reply(204, None)
+        if len(tail) == 2 and tail[0] == "form" and method == "DELETE":
+            signal(session, "form").set()
+            return self.reply(204, None)
         if tail == ["prompt"]:
             user = f"msg_user_{session}"
             self.reply(200, {"data": {"id": user, "sessionID": session, "type": "user", "delivery": "queue"}})
@@ -160,12 +166,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def stream(self):
         mine = queue.Queue()
+        # Subscribe before the head: the adapter treats the head as subscribed.
+        with lock:
+            subscribers.append(mine)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Transfer-Encoding", "chunked")
         self.end_headers()
-        with lock:
-            subscribers.append(mine)
         self.chunk(b'data: {"id":"evt_0","type":"server.connected","data":{}}\n\n')
         while (frame := mine.get()) is not None:
             self.chunk(frame.encode())

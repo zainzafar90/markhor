@@ -1,20 +1,29 @@
+use std::collections::HashMap;
 use std::future::pending;
 
 use tokio::sync::{mpsc, watch};
 use tokio::task::{JoinError, JoinHandle};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
 
 use crate::adapter::Timeouts;
 use crate::api::SessionApi;
+use crate::approval_drive::next_decision;
+use crate::bus::Native;
 use crate::ending::TurnFacts;
 use crate::http::{HttpError, Reply};
 use crate::normalize::{Normalizer, Step};
 use crate::server::Live;
 use crate::sse::EventStream;
-use crate::wire::{Native, parse_frame};
+use crate::wire::parse_frame;
 
 pub type PromptTask = JoinHandle<Result<Reply, HttpError>>;
+
+pub type Channels = (
+    watch::Receiver<bool>,
+    watch::Receiver<()>,
+    mpsc::Receiver<ApprovalDecision>,
+);
 
 pub enum Outcome {
     Native(Native),
@@ -33,6 +42,9 @@ pub struct Driver {
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub shutdown: watch::Receiver<()>,
+    pub(crate) decisions: Option<mpsc::Receiver<ApprovalDecision>>,
+    /* permission id to its session */
+    pub(crate) pending: HashMap<String, String>,
     pub timeouts: Timeouts,
     pub prompt: Option<PromptTask>,
     pub anchor: Option<String>,
@@ -40,7 +52,7 @@ pub struct Driver {
     pub(crate) interrupt_open: bool,
     pub(crate) interrupt_sent: bool,
     pub(crate) interrupt_deadline: Option<Instant>,
-    last_activity: Instant,
+    pub(crate) last_activity: Instant,
 }
 
 impl Driver {
@@ -48,11 +60,11 @@ impl Driver {
         api: SessionApi,
         live: Live,
         events: mpsc::Sender<AdapterEvent>,
-        channels: (watch::Receiver<bool>, watch::Receiver<()>),
+        channels: Channels,
         timeouts: Timeouts,
         prompt: PromptTask,
     ) -> Self {
-        let (mut interrupt, shutdown) = channels;
+        let (mut interrupt, shutdown, decisions) = channels;
 
         /* an interrupt may predate the loop */
         interrupt.mark_changed();
@@ -65,6 +77,8 @@ impl Driver {
             events,
             interrupt,
             shutdown,
+            decisions: Some(decisions),
+            pending: HashMap::new(),
             timeouts,
             prompt: Some(prompt),
             anchor: None,
@@ -108,13 +122,16 @@ impl Driver {
                         return outcome;
                     }
                 }
+                decision = next_decision(&mut self.decisions), if self.decisions.is_some() => {
+                    self.on_decision(decision);
+                }
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
                 }
                 _ = sleep_until(grace), if self.interrupt_deadline.is_some() => {
                     return Outcome::InterruptTimedOut;
                 }
-                _ = sleep_until(watchdog), if !self.facts.interrupted => {
+                _ = sleep_until(watchdog), if !self.facts.interrupted && self.pending.is_empty() => {
                     return Outcome::NoResult(Some(format!("no output for {:?}", self.timeouts.silence)));
                 }
                 _ = became_true(&mut self.live.exited) => return Outcome::NoResult(None),
@@ -137,18 +154,8 @@ impl Driver {
             }
         }
 
-        if let Some(rejection) = step.reject.take() {
-            let api = self.api.clone();
-
-            tokio::spawn(async move {
-                let replied = api
-                    .reject_permission(&rejection.session, &rejection.permission)
-                    .await;
-
-                if let Err(error) = replied {
-                    tracing::warn!(%error, "could not reject an opencode permission request");
-                }
-            });
+        if let Some(ask) = step.ask.take() {
+            self.on_ask(ask);
         }
 
         for event in step.events {
