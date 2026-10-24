@@ -125,6 +125,7 @@ impl Adapter for ClaudeAdapter {
             interrupt: interrupt_tx,
             decisions: decisions_tx,
             process_group: leader,
+            answers: tokio::sync::mpsc::channel(16).0,
         })
     }
 

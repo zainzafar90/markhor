@@ -1,0 +1,32 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 19,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": "01920000-0000-7000-8000-00000000b001",
+  "command_id": "01920000-0000-7000-8000-00000000a001",
+  "at": "2026-10-24T03:00:00Z",
+  "type": "run.question_asked",
+  "data": {
+    "question_id": "01920000-0000-7000-8000-00000000f001",
+    "questions": [
+      {
+        "id": "q1",
+        "header": "Approach",
+        "question": "Which test runner should I use?",
+        "options": [
+          {
+            "label": "Vitest",
+            "description": "Fast, Vite-native"
+          },
+          {
+            "label": "Node test",
+            "description": "Built in, no dependency"
+          }
+        ],
+        "multi_select": false,
+        "allow_other": true
+      }
+    ]
+  }
+}

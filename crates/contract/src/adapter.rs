@@ -2,6 +2,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::event::Usage;
 use crate::ids::{NativeSessionId, RunId};
+use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,10 +53,22 @@ pub enum AdapterEvent {
         tool_name: String,
         summary: String,
     },
+    QuestionAsked {
+        native_id: String,
+        questions: Vec<AgentQuestion>,
+    },
     Ended {
         status: TurnEndStatus,
         error: Option<String>,
     },
+}
+
+/* skipped: decline it the agent's own way */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QuestionAnswer {
+    pub native_id: String,
+    pub answers: Vec<AnswerItem>,
+    pub skipped: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -78,6 +91,7 @@ pub struct TurnHandle {
     pub events: mpsc::Receiver<AdapterEvent>,
     pub interrupt: watch::Sender<bool>,
     pub decisions: mpsc::Sender<ApprovalDecision>,
+    pub answers: mpsc::Sender<QuestionAnswer>,
     /* the agent's process group, for crash cleanup */
     pub process_group: Option<u32>,
 }

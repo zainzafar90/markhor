@@ -109,6 +109,7 @@ impl Adapter for OpenCodeAdapter {
             interrupt: interrupt_tx,
             decisions: decisions_tx,
             process_group,
+            answers: tokio::sync::mpsc::channel(16).0,
         })
     }
 

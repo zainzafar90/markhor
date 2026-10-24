@@ -135,6 +135,10 @@ impl Pump<'_> {
                 self.write(move |tx| record_approval(tx, &scope, native_id, tool_name, summary))
                     .await?;
             }
+            AdapterEvent::QuestionAsked { native_id, .. } => {
+                /* integrator: server questions land next */
+                tracing::warn!(run_id = %scope.run_id, native_id, "question ignored");
+            }
             AdapterEvent::Usage(usage) => {
                 self.flush().await?;
                 self.write(move |tx| record_usage(tx, &scope, usage))

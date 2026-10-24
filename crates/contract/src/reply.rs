@@ -23,6 +23,7 @@ pub enum ErrorCode {
     EnvironmentMismatch,
     RunMismatch,
     ApprovalResolved,
+    QuestionAnswered,
     Unsupported,
     RateLimited,
     PersistenceFailed,
@@ -38,7 +39,8 @@ impl ErrorCode {
             | Self::ConversationIdConflict
             | Self::EnvironmentMismatch
             | Self::RunMismatch
-            | Self::ApprovalResolved => 409,
+            | Self::ApprovalResolved
+            | Self::QuestionAnswered => 409,
             Self::Unsupported => 422,
             Self::RateLimited => 429,
             Self::PersistenceFailed => 503,
