@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
   type ReactElement,
@@ -11,7 +12,9 @@ import {
 import { useAppSession } from "../app/app-context.tsx";
 import { useApprovalTitle } from "../approvals/approval-attention.ts";
 import type { SearchHit } from "../contract/search-contract.ts";
+import { sidebarRows } from "../conversations/conversation-list.tsx";
 import { ConversationSidebar } from "../conversations/conversation-sidebar.tsx";
+import { useChatShortcuts } from "../conversations/use-chat-shortcuts.ts";
 import { useConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { useSelectedConversation } from "../conversations/use-selected-conversation.ts";
@@ -21,6 +24,7 @@ import { useHarnessPicker } from "../harness/use-harness-picker.ts";
 import { useSearchHotkey } from "../search/use-search-hotkey.ts";
 import { BrokenSends } from "../send/broken-sends.tsx";
 import { ConversationPane } from "./conversation-pane.tsx";
+import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 
 /* dev builds only; production drops these chunks */
 const MockControls = import.meta.env.DEV
@@ -57,6 +61,7 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
   const firstConversation = conversations.data?.[0]?.conversation_id;
 
   useApprovalTitle(conversations.data ?? []);
+  useEffect(prefetchDeferredChunks, []);
 
   useEffect(() => {
     if (selected === null && firstConversation) {
@@ -91,11 +96,16 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
     setDrawerOpen(false);
   }
 
+  const chatIds = useMemo(
+    () => sidebarRows(conversations.data ?? [], creator.creations).map((row) => row.id),
+    [conversations.data, creator.creations],
+  );
+
+  useChatShortcuts(chatIds, selected, open);
+
   function openHit(hit: SearchHit): void {
     open(hit.conversation_id);
-    void sync
-      .transcript(hit.conversation_id)
-      .jumpTo({ blockId: hit.block_id, ordinal: hit.ordinal });
+    void sync.view(hit.conversation_id).jumpTo({ blockId: hit.block_id, ordinal: hit.ordinal });
   }
 
   return (

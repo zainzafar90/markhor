@@ -47,7 +47,7 @@ export function useTranscriptScroll(
     paddingEnd: 8,
   });
 
-  const loadOlder = useCallback(() => {
+  const saveAnchor = useCallback(() => {
     const element = viewport.current;
     const first = virtualizer
       .getVirtualItems()
@@ -60,9 +60,12 @@ export function useTranscriptScroll(
         firstKey: order[0],
       };
     }
+  }, [order, virtualizer]);
 
+  const loadOlder = useCallback(() => {
+    saveAnchor();
     void store.loadOlder();
-  }, [order, store, virtualizer]);
+  }, [saveAnchor, store]);
 
   const onScroll = useCallback(() => {
     const element = viewport.current;
@@ -74,6 +77,11 @@ export function useTranscriptScroll(
 
     follow.current.stuck = keepsFollowing(follow.current, element);
 
+    /* the server page replaces the snapshot in place */
+    if (phase.kind === "syncing") {
+      saveAnchor();
+    }
+
     if (
       phase.kind === "ready" &&
       phase.hasOlder &&
@@ -82,7 +90,7 @@ export function useTranscriptScroll(
     ) {
       loadOlder();
     }
-  }, [loadOlder, store]);
+  }, [loadOlder, saveAnchor, store]);
 
   /* keep the reading position when older pages prepend */
   useLayoutEffect(() => {

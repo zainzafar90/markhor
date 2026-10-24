@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
   useId,
   useRef,
@@ -9,8 +11,11 @@ import {
 } from "react";
 
 import type { SearchHit } from "../contract/search-contract.ts";
-import { SearchResults } from "./search-results.tsx";
 import { useSearch } from "./use-search.ts";
+
+const SearchResults = lazy(() =>
+  import("./search-results.tsx").then((module) => ({ default: module.SearchResults })),
+);
 
 const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
 
@@ -101,15 +106,17 @@ export function SidebarSearch(props: SidebarSearchProps): ReactElement {
       {search.state.kind === "idle" ? (
         props.children
       ) : (
-        <SearchResults
-          state={search.state}
-          listId={listId}
-          active={active}
-          optionId={optionId}
-          onOpen={props.onOpenHit}
-          onActive={setActive}
-          onRetry={search.retry}
-        />
+        <Suspense fallback={<p className="sidebar-note">Searching…</p>}>
+          <SearchResults
+            state={search.state}
+            listId={listId}
+            active={active}
+            optionId={optionId}
+            onOpen={props.onOpenHit}
+            onActive={setActive}
+            onRetry={search.retry}
+          />
+        </Suspense>
       )}
     </>
   );

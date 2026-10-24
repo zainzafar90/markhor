@@ -55,3 +55,15 @@ export function describeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok"
 
   return `${result.error.error}: ${result.error.message}`;
 }
+
+/* a 401 also ends the session */
+export function failureMessage(
+  result: Exclude<ApiResult<unknown>, { kind: "ok" }>,
+  onUnauthorized: () => void,
+): string {
+  if (result.kind === "rejected" && result.status === 401) {
+    onUnauthorized();
+  }
+
+  return describeFailure(result);
+}

@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { lazy, Suspense, useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
@@ -6,8 +6,14 @@ import type { Reconciled } from "../contract/reconcile-contract.ts";
 import type { ResolveAction } from "../contract/reply-contract.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { RecoveryEvidence, RecoveryNote } from "./recovery-note.tsx";
 import type { TranscriptStore } from "./transcript-store.ts";
+
+const RecoveryNote = lazy(() =>
+  import("./recovery-note.tsx").then((module) => ({ default: module.RecoveryNote })),
+);
+const RecoveryEvidence = lazy(() =>
+  import("./recovery-note.tsx").then((module) => ({ default: module.RecoveryEvidence })),
+);
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
@@ -66,7 +72,11 @@ function UnknownActions(props: {
           The agent may or may not have run this. Nothing is re-sent on its own.
         </p>
       )}
-      {isUnknown && <RecoveryEvidence recovery={props.recovery} />}
+      {isUnknown && (
+        <Suspense fallback={null}>
+          <RecoveryEvidence recovery={props.recovery} />
+        </Suspense>
+      )}
       {isUnknown && (
         <button
           type="button"
@@ -121,11 +131,13 @@ export function UserMessage(props: { store: TranscriptStore; block: UserBlock })
         </div>
       )}
       {recovery && (
-        <RecoveryNote
-          recovery={recovery}
-          conversationId={props.store.conversationId}
-          text={block.text}
-        />
+        <Suspense fallback={null}>
+          <RecoveryNote
+            recovery={recovery}
+            conversationId={props.store.conversationId}
+            text={block.text}
+          />
+        </Suspense>
       )}
       {canResolve && block.command_id && (
         <UnknownActions block={block} store={props.store} recovery={recovery} />

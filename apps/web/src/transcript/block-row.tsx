@@ -1,6 +1,5 @@
-import { memo, useLayoutEffect, type ReactElement } from "react";
+import { lazy, memo, Suspense, useLayoutEffect, type ReactElement } from "react";
 
-import { ApprovalCard } from "../approvals/approval-card.tsx";
 import { isRecoveredText, type Block } from "../contract/block-contract.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
@@ -8,6 +7,10 @@ import { ToolBlock } from "./tool-block.tsx";
 import { useBlock } from "./transcript-hooks.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UserMessage } from "./user-message.tsx";
+
+const ApprovalCard = lazy(() =>
+  import("../approvals/approval-card.tsx").then((module) => ({ default: module.ApprovalCard })),
+);
 
 function AssistantText(props: { block: Extract<Block, { kind: "assistant_text" }> }): ReactElement {
   const { block_id, text } = props.block;
@@ -74,7 +77,11 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <RunStatus block={block} />;
     }
     case "approval": {
-      return <ApprovalCard store={props.store} block={block} />;
+      return (
+        <Suspense fallback={null}>
+          <ApprovalCard store={props.store} block={block} />
+        </Suspense>
+      );
     }
   }
 }
