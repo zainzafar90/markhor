@@ -46,6 +46,7 @@ pub async fn read_block_page(
         return Err(OpError::invalid("limit must be 1 to 100"));
     }
 
+    let newest = before.is_none();
     let before = to_i64(before.unwrap_or(u64::MAX >> 1))?;
     let meta = store.meta();
 
@@ -82,12 +83,16 @@ pub async fn read_block_page(
 
             blocks.truncate(limit as usize);
 
-            let (blocks, cut) = fit_page(blocks, MAX_PAGE_BYTES - ENVELOPE_RESERVE)?;
+            let (mut blocks, cut) = fit_page(blocks, MAX_PAGE_BYTES - ENVELOPE_RESERVE)?;
             let next_before = if more_rows || cut {
                 blocks.last().map(|block| block.ordinal)
             } else {
                 None
             };
+
+            if newest && let Some(oldest) = next_before {
+                blocks.extend(queued_below(&tx, conversation_id, oldest)?);
+            }
 
             Ok(BlockPage {
                 environment_id: meta.environment_id,
@@ -98,4 +103,28 @@ pub async fn read_block_page(
             })
         })
         .await
+}
+
+/* queued messages stay visible on the newest page */
+fn queued_below(
+    tx: &rusqlite::Transaction<'_>,
+    conversation_id: ConversationId,
+    ordinal: u64,
+) -> Result<Vec<Block>, OpError> {
+    let sql = format!(
+        "{BLOCK_SELECT} WHERE b.conversation_id = ?1 AND b.ordinal < ?2 AND q.status = 'queued'
+         ORDER BY b.ordinal DESC"
+    );
+    let mut statement = tx.prepare_cached(&sql)?;
+    let rows = statement.query_map(
+        params![conversation_id.to_string(), to_i64(ordinal)?],
+        read_raw,
+    )?;
+    let mut blocks = Vec::new();
+
+    for row in rows {
+        blocks.push(into_block(row?)?);
+    }
+
+    Ok(blocks)
 }

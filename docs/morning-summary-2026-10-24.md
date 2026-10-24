@@ -1,6 +1,6 @@
 # Overnight build: 2026-10-24
 
-Everything is committed locally on `master`. **Nothing is pushed.** **No real agent (Claude, Codex, OpenCode) was run.**
+Everything is committed on `master` and pushed. After your OK, each real agent ran harmless live turns (see below).
 
 ## What works now
 
@@ -40,14 +40,25 @@ and chat. Sends survive a bad network and a server crash without being lost, dup
 - Agent picker lists the enabled agents. ⌘K search found and highlighted messages.
 - A hostile search query (`"pel* OR NEAR(walrus:`) is treated as plain text. The console was clean.
 
-## Not verified: needs your OK for live runs
+## Live agent runs (after your OK)
 
-Each adapter is proven only against recorded or fake agent output. One harmless live turn each would confirm the rest:
-- **Claude:** our session id is echoed back; interrupt timing; exit after the result.
-- **Codex:** handshake fields; exit on stdin close; the interrupt status name; approval method names.
-  Reasoning may stay silent without `summary: auto`.
-- **OpenCode:** the prompt reply id matches the message id (reconcile depends on it); `delivery: queue`
-  returns at once; the event names on 2.0.32.
+Harmless prompts in empty scratch folders, through `zenro serve`, with your normal logins:
+
+| Check | Claude | Codex | OpenCode |
+|---|---|---|---|
+| Two turns, the second resuming the same native session | pass | pass | pass |
+| Tool call shown with its result | pass (`Bash ls`) | pass (shell) | pass (`read`) |
+| Interrupt mid-stream: ends `interrupted`, queue paused | pass, 1.0 s | pass, 0.5 s | pass, 0.5 s |
+| No agent processes left afterwards | pass | pass | pass |
+
+**Bug found and fixed:** a message queued during a run showed above that run's reply (Q1, Q2, A1, A2).
+- A message now takes its place when it starts running, and queued messages stay pinned at the bottom.
+- The newest page always includes queued messages.
+- Tests fail without the fix and pass with it, and the live rerun shows Q1, A1, Q2, A2.
+
+Still open:
+- Codex streams no reasoning without `summary: auto`, which I left unset to respect your config.
+- One unexplained test failure in 17 full runs; it did not repeat in 15 more runs.
 
 ## Calls I made that you should check
 

@@ -23,6 +23,17 @@ function withStatus(lookup: FoldLookup, commandId: string | null, status: Comman
   return [{ ...block, status }];
 }
 
+/* the server moves it to the end too */
+function startedUserBlock(lookup: FoldLookup, commandId: string | null): Block[] {
+  const block = commandId === null ? undefined : lookup.get(userBlockId(commandId));
+
+  if (block?.kind !== "user_text") {
+    return [];
+  }
+
+  return [{ ...block, status: "running", ordinal: lookup.nextOrdinal() }];
+}
+
 function created(event: ZenroEvent, lookup: FoldLookup, blockId: string, body: BlockBody): Block {
   return {
     block_id: blockId,
@@ -143,7 +154,7 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
       return withStatus(lookup, event.command_id, status);
     }
     case "run.started": {
-      return withStatus(lookup, event.command_id, "running");
+      return startedUserBlock(lookup, event.command_id);
     }
     case "run.dispatch_unknown": {
       return withStatus(lookup, event.command_id, "dispatch_unknown");

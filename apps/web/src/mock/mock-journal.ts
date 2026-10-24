@@ -66,10 +66,19 @@ function upsertBlocks(conversation: MockConversation, changed: readonly Block[])
     if (position === undefined) {
       conversation.positions.set(block.block_id, conversation.blocks.length);
       conversation.blocks.push(block);
-    } else {
+    } else if (conversation.blocks[position]?.ordinal === block.ordinal) {
       conversation.blocks[position] = block;
+    } else {
+      moveToEnd(conversation, position, block);
     }
   }
+}
+
+function moveToEnd(conversation: MockConversation, position: number, block: Block): void {
+  conversation.blocks.splice(position, 1);
+  conversation.blocks.push(block);
+  conversation.positions.clear();
+  conversation.blocks.forEach((each, index) => conversation.positions.set(each.block_id, index));
 }
 
 export function lastOrdinal(conversation: MockConversation): number {

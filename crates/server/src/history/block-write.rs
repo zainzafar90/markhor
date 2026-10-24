@@ -33,12 +33,7 @@ pub fn insert_block(
     row: BlockRow,
 ) -> Result<(), OpError> {
     let conversation = conversation_id.to_string();
-    let ordinal: i64 = conn.query_row(
-        "UPDATE conversations SET next_ordinal = next_ordinal + 1 WHERE conversation_id = ?1
-         RETURNING next_ordinal - 1",
-        params![conversation],
-        |row| row.get(0),
-    )?;
+    let ordinal = allocate_ordinal(conn, &conversation)?;
 
     conn.execute(
         "INSERT INTO blocks (conversation_id, ordinal, block_id, command_id, run_id, kind, text,
@@ -134,4 +129,30 @@ pub fn block_exists(conn: &Connection, block_id: &BlockId) -> Result<bool, OpErr
     )?;
 
     Ok(exists)
+}
+
+fn allocate_ordinal(conn: &Connection, conversation: &str) -> Result<i64, OpError> {
+    Ok(conn.query_row(
+        "UPDATE conversations SET next_ordinal = next_ordinal + 1 WHERE conversation_id = ?1
+         RETURNING next_ordinal - 1",
+        params![conversation],
+        |row| row.get(0),
+    )?)
+}
+
+/* a queued message takes its place when it runs */
+pub fn move_block_to_end(
+    conn: &Connection,
+    conversation_id: ConversationId,
+    block_id: &BlockId,
+) -> Result<(), OpError> {
+    let conversation = conversation_id.to_string();
+    let ordinal = allocate_ordinal(conn, &conversation)?;
+
+    conn.execute(
+        "UPDATE blocks SET ordinal = ?3 WHERE conversation_id = ?1 AND block_id = ?2",
+        params![conversation, block_id.0, ordinal],
+    )?;
+
+    Ok(())
 }
