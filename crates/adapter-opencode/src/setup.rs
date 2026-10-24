@@ -1,0 +1,81 @@
+use std::path::Path;
+use std::sync::Arc;
+
+use zenro_contract::adapter::TurnRequest;
+
+use crate::adapter::Timeouts;
+use crate::api::{SessionApi, create_session};
+use crate::launch::model_ref;
+use crate::server::{Live, ServerSlot};
+use crate::sse::EventStream;
+
+pub struct Prepared {
+    pub live: Live,
+    pub stream: EventStream,
+    pub api: SessionApi,
+    pub model: String,
+}
+
+pub async fn prepare(
+    server: Arc<ServerSlot>,
+    binary: &Path,
+    request: &TurnRequest,
+    timeouts: &Timeouts,
+) -> Result<Prepared, String> {
+    let live = server.acquire(binary, &request.cwd).await?;
+
+    drop(server);
+
+    let stream = EventStream::open(&live.endpoint, timeouts.request)
+        .await
+        .map_err(|error| format!("could not subscribe to OpenCode events: {error}"))?;
+
+    let model = request.model.as_deref().and_then(model_ref);
+
+    let info = if request.resume {
+        let lookup = session_api(&live, &request.native_session_id.0, request, timeouts);
+        let info = lookup.info().await?;
+
+        if let Some(model) = model {
+            lookup.set_model(model).await?;
+        }
+
+        info
+    } else {
+        create_session(&live.endpoint, &request.cwd, model, timeouts.request).await?
+    };
+
+    if request.resume && info.id != request.native_session_id.0 {
+        return Err(format!(
+            "session id mismatch: expected {}, got {}",
+            request.native_session_id.0, info.id
+        ));
+    }
+
+    let model = request
+        .model
+        .clone()
+        .or(info.model)
+        .unwrap_or_else(|| "unknown".to_owned());
+
+    Ok(Prepared {
+        api: session_api(&live, &info.id, request, timeouts),
+        live,
+        stream,
+        model,
+    })
+}
+
+fn session_api(
+    live: &Live,
+    session: &str,
+    request: &TurnRequest,
+    timeouts: &Timeouts,
+) -> SessionApi {
+    SessionApi {
+        endpoint: live.endpoint.clone(),
+        session: session.to_owned(),
+        directory: request.cwd.clone(),
+        limit: timeouts.request,
+    }
+}

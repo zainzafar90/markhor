@@ -1,0 +1,31 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    }
+   }
+  },
+  {
+   "emit": "session.execution.failed",
+   "data": {
+    "sessionID": "{{session}}",
+    "error": {
+     "type": "provider.auth",
+     "message": "Invalid API key"
+    }
+   }
+  }
+ ]
+}

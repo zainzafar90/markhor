@@ -1,0 +1,106 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    }
+   }
+  },
+  {
+   "emit": "session.tool.input.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "name": "read",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1"
+   }
+  },
+  {
+   "emit": "session.tool.called",
+   "data": {
+    "sessionID": "{{session}}",
+    "input": {
+     "path": "/tmp/probe/a.txt"
+    },
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1"
+   }
+  },
+  {
+   "emit": "session.tool.success",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1",
+    "content": [
+     {
+      "type": "text",
+      "text": "line one"
+     },
+     {
+      "type": "text",
+      "text": "line two"
+     }
+    ]
+   }
+  },
+  {
+   "emit": "session.tool.input.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "name": "bash",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_2"
+   }
+  },
+  {
+   "emit": "session.tool.called",
+   "data": {
+    "sessionID": "{{session}}",
+    "input": {
+     "command": "false"
+    },
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_2"
+   }
+  },
+  {
+   "emit": "session.tool.error",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_2",
+    "error": {
+     "type": "tool.failed",
+     "message": "exit status 1"
+    }
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "Done."
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ]
+}

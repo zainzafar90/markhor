@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+# Fake `opencode serve` speaking the v2 /api shapes. Never the real CLI.
+# Reads ./fake-opencode.json from its cwd (the first turn's cwd):
+#   log: dir for args, pid, env, requests.jsonl, grandchild
+#   scenario: JSON {events: [steps], messages: [snapshot]} run per prompt
+#   start: "hang" never listens; grandchild: spawn a long sleep
+# Steps: {emit, data} | {sleep} | {drop} | {wait} | {exit}.
+# {{session}} and {{user}} are replaced in emitted data and messages.
+import base64
+import json
+import os
+import queue
+import subprocess
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+conf = json.load(open("fake-opencode.json"))
+
+
+def note(name, text, mode="a"):
+    with open(os.path.join(conf["log"], name), mode) as out:
+        out.write(text)
+
+
+note("args", "\n".join(sys.argv[1:]) + "\n", "w")
+note("pid", f"{os.getpid()}\n", "w")
+password = os.environ.get("OPENCODE_PASSWORD", "")
+note("env", json.dumps({
+    "set": bool(password),
+    "same": password == os.environ.get("OPENCODE_SERVER_PASSWORD"),
+    "client": os.environ.get("OPENCODE_CLIENT"),
+}), "w")
+
+if conf.get("start") == "hang":
+    time.sleep(120)
+    sys.exit(0)
+
+if conf.get("grandchild"):
+    note("grandchild", f"{subprocess.Popen(['sleep', '60']).pid}\n", "w")
+
+scenario = json.load(open(conf["scenario"]))
+expected = "Basic " + base64.b64encode(f"opencode:{password}".encode()).decode()
+port = int(sys.argv[sys.argv.index("--port") + 1])
+lock = threading.Lock()
+subscribers = []
+sessions = {}
+signals = {}
+
+
+def signal(session, kind):
+    with lock:
+        return signals.setdefault((session, kind), threading.Event())
+
+
+def fill(value, session):
+    text = json.dumps(value).replace("{{session}}", session)
+    return json.loads(text.replace("{{user}}", f"msg_user_{session}"))
+
+
+def emit(kind, data):
+    frame = json.dumps({"id": f"evt_{time.time_ns()}", "type": kind, "data": data})
+    with lock:
+        for subscriber in subscribers:
+            subscriber.put(f"data: {frame}\n\n")
+
+
+def drop():
+    with lock:
+        for subscriber in subscribers:
+            subscriber.put(None)
+        subscribers.clear()
+
+
+def run(session):
+    for step in scenario["events"]:
+        if "emit" in step:
+            emit(step["emit"], fill(step.get("data", {}), session))
+        elif "sleep" in step:
+            time.sleep(step["sleep"])
+        elif "drop" in step:
+            drop()
+        elif step.get("wait") == "subscriber":
+            deadline = time.time() + 10
+            while not subscribers and time.time() < deadline:
+                time.sleep(0.02)
+        elif "wait" in step:
+            signal(session, step["wait"]).wait(10)
+        elif "exit" in step:
+            time.sleep(0.1)
+            os._exit(step["exit"])
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
+    def reply(self, status, body):
+        data = b"" if status == 204 else json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        self.route("GET")
+
+    def do_POST(self):
+        self.route("POST")
+
+    def route(self, method):
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length) if length else b""
+        body = json.loads(raw) if raw else None
+        note("requests.jsonl", json.dumps({
+            "method": method, "path": self.path, "body": body,
+            "directory": self.headers.get("x-opencode-directory"),
+        }) + "\n")
+        if self.headers.get("Authorization") != expected:
+            return self.reply(401, {"name": "UnauthorizedError"})
+        parts = self.path.split("?")[0].strip("/").split("/")
+        if parts == ["api", "info"]:
+            return self.reply(200, {"version": "2.0.32", "pid": os.getpid(), "urls": [], "paths": {"tmp": "/tmp"}})
+        if parts == ["api", "event"]:
+            return self.stream()
+        if parts == ["api", "session"] and method == "POST":
+            with lock:
+                session = f"ses_fake{len(sessions) + 1}"
+                sessions[session] = body
+            return self.reply(200, {"data": {"id": session, "model": (body or {}).get("model")}})
+        if len(parts) < 3 or parts[:2] != ["api", "session"]:
+            return self.reply(404, {"name": "NotFound"})
+        session, tail = parts[2], parts[3:]
+        known = session in sessions or session.startswith("ses_existing")
+        if not known:
+            return self.reply(404, {"name": "SessionNotFoundError"})
+        if not tail:
+            return self.reply(200, {"data": {"id": session, "model": {"providerID": "opencode", "id": "muse"}}})
+        if tail == ["model"]:
+            return self.reply(200, {"data": {"id": session}})
+        if tail == ["message"]:
+            messages = list(reversed(fill(scenario.get("messages", []), session)))
+            return self.reply(200, {"data": messages, "cursor": {}})
+        if tail == ["interrupt"]:
+            signal(session, "interrupt").set()
+            return self.reply(200, {"interrupted": True})
+        if len(tail) == 3 and tail[0] == "permission":
+            signal(session, "permission").set()
+            return self.reply(204, None)
+        if tail == ["prompt"]:
+            user = f"msg_user_{session}"
+            self.reply(200, {"data": {"id": user, "sessionID": session, "type": "user", "delivery": "queue"}})
+            threading.Thread(target=run, args=(session,), daemon=True).start()
+            return None
+        return self.reply(404, {"name": "NotFound"})
+
+    def stream(self):
+        mine = queue.Queue()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.end_headers()
+        with lock:
+            subscribers.append(mine)
+        self.chunk(b'data: {"id":"evt_0","type":"server.connected","data":{}}\n\n')
+        while (frame := mine.get()) is not None:
+            self.chunk(frame.encode())
+        self.wfile.write(b"0\r\n\r\n")
+        self.close_connection = True
+
+    def chunk(self, data):
+        self.wfile.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
+        self.wfile.flush()
+
+
+server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+server.daemon_threads = True
+server.serve_forever()

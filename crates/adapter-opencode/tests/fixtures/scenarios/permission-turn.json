@@ -1,0 +1,87 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    }
+   }
+  },
+  {
+   "emit": "session.tool.input.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1",
+    "name": "bash"
+   }
+  },
+  {
+   "emit": "session.tool.called",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1",
+    "input": {
+     "command": "rm -rf /tmp/x"
+    }
+   }
+  },
+  {
+   "emit": "permission.asked",
+   "data": {
+    "sessionID": "{{session}}",
+    "id": "per_1",
+    "action": "bash",
+    "resources": [
+     "rm -rf /tmp/x"
+    ],
+    "source": {
+     "type": "tool",
+     "messageID": "msg_a_{{session}}",
+     "id": "call_1"
+    }
+   }
+  },
+  {
+   "wait": "permission"
+  },
+  {
+   "emit": "session.tool.error",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "id": "call_1",
+    "error": {
+     "type": "permission.rejected",
+     "message": "The user rejected permission"
+    }
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "I could not run it."
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use tokio::sync::{mpsc, watch};
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use zenro_contract::ids::NativeSessionId;
+
+use crate::adapter::Timeouts;
+use crate::drive::{Driver, Outcome, became_true};
+use crate::ending::{TurnEnd, end_without_result, native_end};
+use crate::server::ServerSlot;
+use crate::setup::{Prepared, prepare};
+
+pub struct TurnSetup {
+    pub request: TurnRequest,
+    pub binary: PathBuf,
+    pub server: Arc<ServerSlot>,
+    pub events: mpsc::Sender<AdapterEvent>,
+    pub interrupt: watch::Receiver<bool>,
+    pub shutdown: watch::Receiver<()>,
+    pub timeouts: Timeouts,
+}
+
+pub async fn run_turn(setup: TurnSetup) {
+    let TurnSetup {
+        request,
+        binary,
+        server,
+        events,
+        mut interrupt,
+        mut shutdown,
+        timeouts,
+    } = setup;
+
+    let prepared = tokio::select! {
+        prepared = prepare(server, &binary, &request, &timeouts) => prepared,
+        true = became_true(&mut interrupt) => {
+            send(&events, TurnEnd::new(TurnEndStatus::Interrupted, None).into_event()).await;
+
+            return;
+        }
+        _ = events.closed() => return,
+        Err(_) = shutdown.changed() => {
+            send(&events, adapter_gone().into_event()).await;
+
+            return;
+        }
+    };
+
+    let Prepared {
+        live,
+        stream,
+        api,
+        model,
+    } = match prepared {
+        Ok(prepared) => prepared,
+        Err(reason) => {
+            send(
+                &events,
+                TurnEnd::new(TurnEndStatus::Failed, Some(reason)).into_event(),
+            )
+            .await;
+
+            return;
+        }
+    };
+
+    let started = AdapterEvent::SessionStarted {
+        native_session_id: NativeSessionId(api.session.clone()),
+        model,
+    };
+
+    if !send(&events, started).await {
+        return;
+    }
+
+    let prompt = tokio::spawn(api.clone().prompt(request.text.clone()));
+    let mut driver = Driver::new(api, live, events, (interrupt, shutdown), timeouts, prompt);
+    let outcome = driver.drive(stream).await;
+
+    finish(driver, outcome).await;
+}
+
+async fn finish(mut driver: Driver, outcome: Outcome) {
+    let adapter_dropped = driver.shutdown.has_changed().is_err();
+
+    let outcome = match outcome {
+        Outcome::NoResult(_) if adapter_dropped => Outcome::AdapterGone,
+        other => other,
+    };
+
+    let end = match outcome {
+        Outcome::Native(native) => Some(native_end(native, driver.facts.interrupted)),
+        Outcome::Rejected(reason) => Some(TurnEnd::new(TurnEndStatus::Failed, Some(reason))),
+        Outcome::NoResult(reason) => {
+            driver.resolve_prompt().await;
+            driver.interrupt_native();
+
+            Some(end_without_result(driver.facts, reason))
+        }
+        Outcome::InterruptTimedOut => Some(TurnEnd::new(TurnEndStatus::Interrupted, None)),
+        Outcome::AdapterGone => Some(adapter_gone()),
+        Outcome::ConsumerGone => {
+            driver.interrupt_native();
+
+            None
+        }
+    };
+
+    let Some(end) = end else {
+        return;
+    };
+
+    if let Some(usage) = driver.normalizer.total_usage()
+        && !send(&driver.events, AdapterEvent::Usage(usage)).await
+    {
+        return;
+    }
+
+    send(&driver.events, end.into_event()).await;
+}
+
+fn adapter_gone() -> TurnEnd {
+    TurnEnd::new(
+        TurnEndStatus::Interrupted,
+        Some("adapter shut down".to_owned()),
+    )
+}
+
+async fn send(events: &mpsc::Sender<AdapterEvent>, event: AdapterEvent) -> bool {
+    let sent = events.send(event).await.is_ok();
+
+    if !sent {
+        tracing::debug!("opencode turn event after its receiver closed");
+    }
+
+    sent
+}
