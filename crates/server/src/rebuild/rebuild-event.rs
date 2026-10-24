@@ -1,0 +1,112 @@
+use rusqlite::Connection;
+use zenro_contract::block::user_block_id;
+use zenro_contract::command::{CommandKind, CommandStatus};
+use zenro_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
+
+use crate::history::block_write::move_block_to_end;
+use crate::op_error::OpError;
+use crate::rebuild::blocks::{
+    EventRow, approval_block, end_block, text_block, tool_call_block, tool_result_block, user_block,
+};
+use crate::rebuild::state::{
+    insert_command, resolve_approval, set_command, set_conversation, touch_conversation,
+};
+
+/* mirrors each write path, in journal order */
+pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), OpError> {
+    let row = EventRow::from(&envelope);
+    let conversation = envelope.conversation_id;
+
+    touch_conversation(conn, conversation, &envelope.at)?;
+
+    match envelope.event {
+        Event::ConversationCreated { .. } | Event::RunUsage(_) | Event::RunReconciled { .. } => {
+            Ok(())
+        }
+        Event::CommandAccepted(accepted) => {
+            if accepted.receipt.kind == CommandKind::Interrupt {
+                return insert_command(conn, &accepted.receipt, CommandStatus::Completed);
+            }
+
+            insert_command(conn, &accepted.receipt, CommandStatus::Queued)?;
+            set_conversation(
+                conn,
+                conversation,
+                "next_queue_position = next_queue_position + 1",
+                None,
+            )?;
+            user_block(conn, &row, accepted.receipt.command_id, accepted.text)
+        }
+        Event::CommandResolved { action } => {
+            let (status, resolution) = match action {
+                ResolveAction::Cancel => (CommandStatus::Cancelled, "cancel"),
+                ResolveAction::MarkDone => (CommandStatus::Completed, "mark_done"),
+            };
+
+            set_command(conn, &row, status, Some(resolution))
+        }
+        Event::QueuePaused { reason } => set_conversation(
+            conn,
+            conversation,
+            "queue_paused_reason = ?2",
+            Some(&reason),
+        ),
+        Event::QueueResumed { .. } => {
+            set_conversation(conn, conversation, "queue_paused_reason = NULL", None)
+        }
+        Event::RunStarted {
+            native_session_id, ..
+        } => {
+            set_command(conn, &row, CommandStatus::Running, None)?;
+            move_block_to_end(conn, conversation, &user_block_id(row.command()?))?;
+            set_conversation(
+                conn,
+                conversation,
+                "resume_session_id = ?2",
+                Some(&native_session_id.0),
+            )
+        }
+        Event::RunText { block_id, text } => {
+            text_block(conn, &row, block_id, "assistant_text", &text)
+        }
+        Event::RunReasoning { block_id, text } => {
+            text_block(conn, &row, block_id, "reasoning", &text)
+        }
+        Event::RunToolCall {
+            tool_id,
+            name,
+            input_preview,
+            input_blob_id,
+        } => tool_call_block(conn, &row, tool_id, name, input_preview, input_blob_id),
+        Event::RunToolResult {
+            tool_id,
+            is_error,
+            output_preview,
+            blob_id,
+        } => tool_result_block(conn, &row, tool_id, is_error, output_preview, blob_id),
+        Event::RunEnded { status, error } => {
+            set_command(conn, &row, ended_status(status), None)?;
+            end_block(conn, &row, status, error)
+        }
+        Event::RunDispatchUnknown { .. } => {
+            set_command(conn, &row, CommandStatus::DispatchUnknown, None)
+        }
+        Event::RunApprovalRequested {
+            approval_id,
+            tool_name,
+            summary,
+        } => approval_block(conn, &row, approval_id, tool_name, summary),
+        Event::RunApprovalResolved {
+            approval_id,
+            status,
+        } => resolve_approval(conn, &row, approval_id, status),
+    }
+}
+
+fn ended_status(status: RunEndStatus) -> CommandStatus {
+    match status {
+        RunEndStatus::Completed => CommandStatus::Completed,
+        RunEndStatus::Failed => CommandStatus::Failed,
+        RunEndStatus::Interrupted => CommandStatus::Interrupted,
+    }
+}

@@ -116,6 +116,17 @@ mod queue {
     pub mod state;
 }
 
+mod rebuild {
+    #[path = "rebuild-blocks.rs"]
+    pub mod blocks;
+    #[path = "rebuild-event.rs"]
+    pub mod event;
+    #[path = "rebuild-projections.rs"]
+    pub mod projections;
+    #[path = "rebuild-state.rs"]
+    pub mod state;
+}
+
 mod run {
     #[path = "run-boot.rs"]
     pub mod boot;
