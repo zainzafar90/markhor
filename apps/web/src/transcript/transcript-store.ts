@@ -5,11 +5,7 @@ import { createBlockIndex, type BlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 import { findActiveRunId } from "./transcript-active-run.ts";
 import { patchUserTexts } from "./transcript-text-patch.ts";
-
-export type TranscriptPhase =
-  | { kind: "loading" }
-  | { kind: "ready"; hasOlder: boolean; loadingOlder: boolean }
-  | { kind: "error"; message: string };
+import type { OlderState, TranscriptPhase } from "./transcript-phase.ts";
 
 export type TranscriptSource = {
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
@@ -57,8 +53,8 @@ export function createTranscriptStore(
     }
   }
 
-  function readyPhase(loadingOlder: boolean): TranscriptPhase {
-    return { kind: "ready", hasOlder: nextBefore !== null, loadingOlder };
+  function readyPhase(older: OlderState): TranscriptPhase {
+    return { kind: "ready", hasOlder: nextBefore !== null, older };
   }
 
   function fold(event: ZenroEvent): void {
@@ -100,12 +96,12 @@ export function createTranscriptStore(
     blocks.upsert(patched);
   }
 
-  function failed(result: Exclude<ApiResult<BlockPage>, { kind: "ok" }>): void {
+  function failure(result: Exclude<ApiResult<BlockPage>, { kind: "ok" }>): string {
     if (result.kind === "rejected" && result.status === 401) {
       source.onUnauthorized();
     }
 
-    setPhase({ kind: "error", message: describeFailure(result) });
+    return describeFailure(result);
   }
 
   async function load(): Promise<void> {
@@ -123,7 +119,7 @@ export function createTranscriptStore(
     }
 
     if (result.kind !== "ok") {
-      failed(result);
+      setPhase({ kind: "error", message: failure(result) });
       return;
     }
 
@@ -139,17 +135,17 @@ export function createTranscriptStore(
     track(page.blocks);
     blocks.replaceAll(page.blocks);
     pending.forEach(fold);
-    setPhase(readyPhase(false));
+    setPhase(readyPhase({ kind: "idle" }));
   }
 
   async function loadOlder(): Promise<void> {
-    if (phase.kind !== "ready" || phase.loadingOlder || nextBefore === null) {
+    if (phase.kind !== "ready" || phase.older.kind === "loading" || nextBefore === null) {
       return;
     }
 
     const started = epoch;
 
-    setPhase(readyPhase(true));
+    setPhase(readyPhase({ kind: "loading" }));
 
     const result = await source.getBlocks(conversationId, nextBefore);
 
@@ -158,7 +154,7 @@ export function createTranscriptStore(
     }
 
     if (result.kind !== "ok") {
-      failed(result);
+      setPhase(readyPhase({ kind: "failed", message: failure(result) }));
       return;
     }
 
@@ -171,7 +167,7 @@ export function createTranscriptStore(
     nextBefore = result.value.next_before;
     track(result.value.blocks);
     blocks.prepend(result.value.blocks);
-    setPhase(readyPhase(false));
+    setPhase(readyPhase({ kind: "idle" }));
   }
 
   return {

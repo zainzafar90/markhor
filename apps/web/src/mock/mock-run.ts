@@ -57,7 +57,10 @@ function scriptFor(journal: MockJournal, text: string, runId: string): EventBody
       text: "Reading the request and planning a short reply.",
     },
   };
-  const reply = `You said: “${text.trim()}”.\n\n${REPLY}`;
+  const body = text.includes("/long")
+    ? Array.from({ length: 12 }, () => REPLY).join("\n\n")
+    : REPLY;
+  const reply = `You said: “${text.trim()}”.\n\n${body}`;
   const textSteps = chunks(reply, 24).map((chunk): EventBody => ({
     type: "run.text",
     data: { block_id: textBlockId(runId, 0), text: chunk },

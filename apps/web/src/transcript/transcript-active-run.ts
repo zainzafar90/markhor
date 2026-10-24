@@ -1,6 +1,6 @@
 import type { BlockIndex } from "./transcript-blocks.ts";
 
-/* newest user block that is not just queued decides */
+/* newest non-queued user block decides */
 export function findActiveRunId(
   blocks: BlockIndex,
   runs: ReadonlyMap<string, string>,

@@ -1,6 +1,6 @@
 import type { Block } from "../contract/block-contract.ts";
 
-/* user text is immutable, so any page may fill it */
+/* user text is immutable; any page fills it */
 export function patchUserTexts(
   page: readonly Block[],
   missing: Set<string>,
