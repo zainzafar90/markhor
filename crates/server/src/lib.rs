@@ -1,8 +1,12 @@
 mod access {
     #[path = "access-auth.rs"]
     pub mod auth;
+    #[path = "bind-guard.rs"]
+    pub mod bind_guard;
     #[path = "cors-policy.rs"]
     pub mod cors;
+    #[path = "pair-url.rs"]
+    pub mod pair_url;
     #[path = "rate-limit.rs"]
     pub mod rate_limit;
     #[path = "access-token.rs"]
@@ -118,6 +122,8 @@ mod search {
 }
 
 mod store {
+    #[path = "store-backup.rs"]
+    pub mod backup;
     #[path = "store-handle.rs"]
     pub mod handle;
     #[path = "store-lock.rs"]
@@ -126,12 +132,18 @@ mod store {
     pub mod migrate;
     #[path = "store-open.rs"]
     pub mod open;
+    #[path = "store-restore.rs"]
+    pub mod restore;
+    #[path = "store-restore-stage.rs"]
+    pub mod restore_stage;
     #[path = "store-schema.rs"]
     pub mod schema;
 }
 
 #[path = "adapter-select.rs"]
 mod adapter_select;
+#[path = "admin-cli.rs"]
+mod admin_cli;
 #[path = "op-error.rs"]
 mod op_error;
 #[path = "serve-cli.rs"]
@@ -142,5 +154,6 @@ mod server_app;
 mod server_start;
 
 pub use adapter_select::{Adapters, select_adapters};
+pub use admin_cli::{AdminCommand, run_admin};
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
 pub use server_start::{RunningServer, ServerConfig, StartError, start_server};
