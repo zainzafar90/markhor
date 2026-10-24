@@ -1,0 +1,27 @@
+{
+  "id": "zenro-reconcile-session-id",
+  "source": {
+    "kind": "local",
+    "path": "."
+  },
+  "base": "4a99f13f1643beaa50c7c0f49c9992b0efa55907",
+  "gold": "4624bf082d807feba63f83731d4edb7102c36c91",
+  "heldOut": [
+    "crates/server/tests/agent-crash-codex.rs",
+    "crates/server/tests/agent-crash-opencode.rs",
+    "crates/server/tests/support/test-agent-crash.rs"
+  ],
+  "setup": "cargo build --quiet --locked -p zenro-server --tests",
+  "test": "cargo test --quiet --locked -p zenro-server --test agent-crash-codex --test agent-crash-opencode",
+  "gradeEnv": {
+    "CARGO_TARGET_DIR": "${BENCH_CACHE}/target"
+  },
+  "setupTimeoutSeconds": 1800,
+  "testTimeoutSeconds": 1200,
+  "prompt": "Bug in the Zenro server's boot reconciliation (crates/server/src/run): after a crash, reconciliation asks the adapter about the run using the session id recorded at dispatch time. Codex and OpenCode assign their own thread or session id on a chat's first turn, so for Codex the server asks about a thread that does not exist (which reconciles to not_started and invites a resend) and OpenCode runs stay `dispatch_unknown`. Reconciliation must prefer the session id the agent itself reported in that run's `run.started` event and fall back to the dispatch-time id when there is none. Fix it and add kill -9 tests through the Codex and OpenCode adapters with their fake CLIs.",
+  "group": "zenro-server",
+  "licence": "private (Zenro, Zain Zafar); not redistributed",
+  "language": "rust",
+  "origin": "zenro fix 4624bf0 re-broken on its parent",
+  "cacheKey": "zenro-rust"
+}

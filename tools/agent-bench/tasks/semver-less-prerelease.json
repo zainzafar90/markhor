@@ -1,0 +1,23 @@
+{
+  "id": "semver-less-prerelease",
+  "source": {
+    "kind": "git",
+    "url": "https://github.com/dtolnay/semver"
+  },
+  "base": "cd33b80ddd33ad3ed4626b7ae1c48db32dba21f1",
+  "gold": "5742fc2f584dc14b46199d797de65305fe9b5144",
+  "heldOut": ["tests/test_version_req.rs"],
+  "setup": "cargo build --quiet --tests",
+  "test": "cargo test --quiet --test test_version_req -- --skip test_parse_errors",
+  "gradeEnv": {
+    "CARGO_TARGET_DIR": "${BENCH_CACHE}/target"
+  },
+  "setupTimeoutSeconds": 900,
+  "testTimeoutSeconds": 600,
+  "prompt": "Bug in this semver crate: a less-than comparator with a partial version matches prereleases of the bound. `VersionReq::parse(\">1.0.0-alpha, <1.0\")` and `\">1.0.0-alpha, <1\"` both match `1.0.0-beta`, but `<1.0` and `<1` mean below 1.0.0 and must exclude every 1.0.0 prerelease. A full bound keeps prerelease ordering: `\">1.0.0-alpha, <1.0.0\"` still matches `1.0.0-beta`. Fix how `<` and `<=` are evaluated and add tests.",
+  "group": "public-rust",
+  "licence": "MIT OR Apache-2.0",
+  "language": "rust",
+  "origin": "dtolnay/semver 5742fc2 (PR #241); test_parse_errors is skipped because it fails on current Rust's char Debug format, unrelated to the task",
+  "cacheKey": "semver"
+}
