@@ -171,6 +171,7 @@ export function createTranscriptStore(
       setPhase(phase);
     },
     activeRunId: () => runs.activeRunId(blocks),
+    runClock: runs.clock,
     appliedSeq: () => seq,
     applyEvent(event) {
       if (phase.kind === "loading" || phase.kind === "syncing") {

@@ -1,10 +1,12 @@
 import { lazy, memo, Suspense, useLayoutEffect, type ReactElement } from "react";
 
 import { isRecoveredText, type Block } from "../contract/block-contract.ts";
+import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
 import { ToolBlock } from "./tool-block.tsx";
 import { useBlock } from "./transcript-hooks.ts";
+import { formatElapsed } from "./transcript-run-clock.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UserMessage } from "./user-message.tsx";
 
@@ -39,14 +41,28 @@ function Reasoning(props: { block: Extract<Block, { kind: "reasoning" }> }): Rea
         <span className="reasoning-preview">{text.split("\n")[0]}</span>
       </summary>
       <div className="reasoning-body">
-        <MarkdownText slot={block_id} text={text} />
+        <CodeRunContext value={null}>
+          <MarkdownText slot={block_id} text={text} />
+        </CodeRunContext>
       </div>
     </details>
   );
 }
 
-function RunStatus(props: { block: Extract<Block, { kind: "run_status" }> }): ReactElement {
-  const { status, error } = props.block;
+function RunStatus(props: {
+  store: TranscriptStore;
+  block: Extract<Block, { kind: "run_status" }>;
+}): ReactElement {
+  const { status, error, run_id } = props.block;
+  const timing = run_id === null ? null : props.store.runClock.timing(run_id);
+
+  if (status === "completed" && timing !== null && timing.endedAt !== null) {
+    return (
+      <p className="run-status run-worked">
+        Worked for {formatElapsed(timing.endedAt - timing.startedAt)}
+      </p>
+    );
+  }
 
   if (status === "completed") {
     return <div className="run-status run-completed" aria-hidden="true" />;
@@ -77,7 +93,7 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <ToolBlock block={block} />;
     }
     case "run_status": {
-      return <RunStatus block={block} />;
+      return <RunStatus store={props.store} block={block} />;
     }
     case "approval": {
       return (
