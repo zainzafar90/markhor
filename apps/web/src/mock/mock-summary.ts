@@ -1,4 +1,8 @@
-import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
+import type {
+  AttentionKind,
+  ConversationStatus,
+  ConversationSummary,
+} from "../contract/conversation-contract.ts";
 import { hasPendingMockApproval } from "./mock-approval.ts";
 import { hasPendingMockQuestion } from "./mock-question.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
@@ -29,15 +33,38 @@ function statusOf(journal: MockJournal, conversation: MockConversation): Convers
   return conversation.queue.length > 0 ? "queued" : "idle";
 }
 
+function attentionOf(
+  journal: MockJournal,
+  conversation: MockConversation,
+  status: ConversationStatus,
+): AttentionKind | null {
+  if (status !== "needs_attention") {
+    return null;
+  }
+
+  if (hasPendingMockQuestion(journal, conversation.id)) {
+    return "question";
+  }
+
+  return hasPendingMockApproval(journal, conversation.id) ? "approval" : "recovery";
+}
+
+function summaryOf(journal: MockJournal, conversation: MockConversation): ConversationSummary {
+  const status = statusOf(journal, conversation);
+
+  return {
+    conversation_id: conversation.id,
+    title: conversation.title,
+    status,
+    last_activity_at: conversation.lastActivityAt,
+    queue_paused_reason: conversation.pausedReason,
+    harness: conversation.harness,
+    attention: attentionOf(journal, conversation, status),
+  };
+}
+
 export function summarize(journal: MockJournal): ConversationSummary[] {
   return [...journal.conversations.values()]
-    .map((conversation) => ({
-      conversation_id: conversation.id,
-      title: conversation.title,
-      status: statusOf(journal, conversation),
-      last_activity_at: conversation.lastActivityAt,
-      queue_paused_reason: conversation.pausedReason,
-      harness: conversation.harness,
-    }))
+    .map((conversation) => summaryOf(journal, conversation))
     .toSorted((left, right) => right.last_activity_at.localeCompare(left.last_activity_at));
 }

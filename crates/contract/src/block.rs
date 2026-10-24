@@ -110,6 +110,15 @@ pub struct ConversationSummary {
     pub last_activity_at: String,
     pub queue_paused_reason: Option<String>,
     pub harness: Harness,
+    pub attention: Option<AttentionKind>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AttentionKind {
+    Approval,
+    Question,
+    Recovery,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -120,7 +120,10 @@ async fn environment_and_ok_replies_parse_as_contract_types() {
 
     let list = client.get("/v1/conversations").await;
     let mut list_value = list.value();
-    let expected = fixture("conversation-list");
+    let mut expected = fixture("conversation-list");
+
+    /* the fixture's second row shows the attention shape */
+    expected["conversations"] = json!([expected["conversations"][0].clone()]);
 
     copy_from(
         &mut list_value,

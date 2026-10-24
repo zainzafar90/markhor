@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter, Script, sample_questions};
 use zenro_contract::adapter::QuestionAnswer;
-use zenro_contract::block::{BlockKind, ConversationStatus};
+use zenro_contract::block::{AttentionKind, BlockKind, ConversationList, ConversationStatus};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{CommandId, ConversationId, QuestionId};
 use zenro_contract::question::{AnswerItem, QuestionReply, QuestionStatus};
@@ -81,6 +81,15 @@ async fn answer_and_finish(body: serde_json::Value, expected: QuestionAnswer, ec
     assert_eq!(
         queue_state(client, conversation).await.0,
         ConversationStatus::NeedsAttention
+    );
+    assert_eq!(
+        client
+            .get("/v1/conversations")
+            .await
+            .json::<ConversationList>()
+            .conversations[0]
+            .attention,
+        Some(AttentionKind::Question)
     );
 
     let reply = answer(client, run.question_id, &body).await;
