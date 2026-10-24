@@ -1,0 +1,155 @@
+use std::fs::{self, File};
+use std::path::{Path, PathBuf};
+
+use rusqlite::Connection;
+
+use crate::store::lock::lock_data_dir;
+use crate::store::open::{BUSY_TIMEOUT, DATABASE_FILE, inspect, read_only_flags};
+use crate::store::restore_stage::stage_restore;
+
+const SIDECARS: [&str; 2] = ["-wal", "-shm"];
+
+#[derive(Debug)]
+pub struct RestoreReport {
+    pub generation: u64,
+    pub previous: Option<PathBuf>,
+}
+
+/* folder lock keeps servers out mid-restore */
+pub fn restore_database(data_dir: &Path, from: &Path) -> Result<RestoreReport, String> {
+    fs::create_dir_all(data_dir)
+        .map_err(|error| format!("cannot create {}: {error}", data_dir.display()))?;
+
+    let _lock = lock_data_dir(data_dir)
+        .map_err(|error| format!("{error}; stop that server before restoring"))?;
+    let current = data_dir.join(DATABASE_FILE);
+
+    refuse_split_files(from, &current)?;
+
+    let generation = current_generation(&current)?;
+    let staged = data_dir.join(format!("{DATABASE_FILE}.restoring"));
+
+    for suffix in ["", "-journal", "-wal", "-shm"] {
+        remove_if_present(&sidecar(&staged, suffix))?;
+    }
+
+    let prepared = stage_restore(from, &staged, generation);
+    let staged_ok = match prepared {
+        Ok(staged_ok) => staged_ok,
+        Err(error) => {
+            let _ = fs::remove_file(&staged);
+
+            return Err(error);
+        }
+    };
+    let previous = set_aside(&current, &staged_ok.stamp)?;
+
+    fs::rename(&staged, &current)
+        .map_err(|error| format!("cannot install the restored database: {error}"))?;
+    File::open(data_dir)
+        .and_then(|dir| dir.sync_all())
+        .map_err(|error| format!("cannot sync {}: {error}", data_dir.display()))?;
+
+    Ok(RestoreReport {
+        generation: staged_ok.generation,
+        previous,
+    })
+}
+
+fn sidecar(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+
+    name.push(suffix);
+
+    PathBuf::from(name)
+}
+
+/* a lone -wal would corrupt the installed file */
+fn refuse_split_files(from: &Path, current: &Path) -> Result<(), String> {
+    let from_wal = sidecar(from, "-wal");
+
+    if from_wal.exists() {
+        return Err(format!(
+            "{} exists; restore only single-file backups from zenro backup",
+            from_wal.display()
+        ));
+    }
+
+    let orphan = SIDECARS
+        .iter()
+        .map(|suffix| sidecar(current, suffix))
+        .find(|path| !current.exists() && path.exists());
+
+    match orphan {
+        Some(path) => Err(format!(
+            "{} has no database beside it; move it away first",
+            path.display()
+        )),
+        None => Ok(()),
+    }
+}
+
+fn current_generation(current: &Path) -> Result<Option<u64>, String> {
+    if !current.exists() {
+        return Ok(None);
+    }
+
+    let unreadable = |detail: String| {
+        format!(
+            "current database {} cannot be read ({detail}); move it out of the folder to restore",
+            current.display()
+        )
+    };
+    let conn = Connection::open_with_flags(current, read_only_flags())
+        .and_then(|conn| conn.busy_timeout(BUSY_TIMEOUT).map(|()| conn))
+        .map_err(|error| unreadable(error.to_string()))?;
+
+    inspect(&conn)
+        .map(|found| found.map(|(meta, _)| meta.journal_generation))
+        .map_err(|error| unreadable(error.to_string()))
+}
+
+fn set_aside(current: &Path, stamp: &str) -> Result<Option<PathBuf>, String> {
+    if !current.exists() {
+        return Ok(None);
+    }
+
+    let aside = current.with_file_name(format!("{DATABASE_FILE}.before-restore-{stamp}"));
+
+    if aside.exists() {
+        return Err(format!(
+            "{} already exists; retry in a second",
+            aside.display()
+        ));
+    }
+
+    move_file(current, &aside)?;
+
+    for suffix in SIDECARS {
+        let from = sidecar(current, suffix);
+
+        if from.exists() {
+            move_file(&from, &sidecar(&aside, suffix))?;
+        }
+    }
+
+    Ok(Some(aside))
+}
+
+fn move_file(from: &Path, to: &Path) -> Result<(), String> {
+    fs::rename(from, to).map_err(|error| {
+        format!(
+            "cannot move {} to {}: {error}",
+            from.display(),
+            to.display()
+        )
+    })
+}
+
+fn remove_if_present(path: &Path) -> Result<(), String> {
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(format!("cannot remove {}: {error}", path.display())),
+    }
+}

@@ -1,5 +1,6 @@
+use std::ffi::OsStr;
 use std::path::Path;
-use std::process::{ExitStatus, Stdio};
+use std::process::{ExitStatus, Output, Stdio};
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader};
@@ -75,6 +76,48 @@ pub async fn zenro_exit(data_dir: &Path, args: &[&str]) -> (ExitStatus, String) 
         output.status,
         String::from_utf8_lossy(&output.stderr).into_owned(),
     )
+}
+
+/* any subcommand, run to completion */
+pub async fn zenro_cli<S: AsRef<OsStr>>(args: &[S]) -> Output {
+    let output = Command::new(env!("CARGO_BIN_EXE_zenro"))
+        .args(args)
+        .env("NO_COLOR", "1")
+        .kill_on_drop(true)
+        .output();
+
+    tokio::time::timeout(Duration::from_secs(20), output)
+        .await
+        .expect("zenro exits on its own")
+        .unwrap()
+}
+
+pub async fn zenro_backup(dir: &Path, to: &Path) -> Output {
+    let args: [&OsStr; 5] = [
+        "backup".as_ref(),
+        "--data-dir".as_ref(),
+        dir.as_ref(),
+        "--to".as_ref(),
+        to.as_ref(),
+    ];
+
+    zenro_cli(&args).await
+}
+
+pub async fn zenro_restore(dir: &Path, from: &Path) -> Output {
+    let args: [&OsStr; 5] = [
+        "restore".as_ref(),
+        "--data-dir".as_ref(),
+        dir.as_ref(),
+        "--from".as_ref(),
+        from.as_ref(),
+    ];
+
+    zenro_cli(&args).await
+}
+
+pub fn text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).trim().to_owned()
 }
 
 pub fn rss_kib(pid: u32) -> u64 {
