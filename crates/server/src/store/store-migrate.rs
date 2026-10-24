@@ -2,7 +2,7 @@ use rusqlite::Connection;
 
 use crate::op_error::OpError;
 use crate::store::schema::{APPROVALS_DDL, SCHEMA_VERSION, search_backfill, search_ddl};
-use crate::store::schema_runs::RUNS_DDL;
+use crate::store::schema_runs::{RECOVERY_DDL, RUNS_DDL};
 
 const V1_CONVERSATIONS: &str = "
 ALTER TABLE conversations ADD COLUMN harness TEXT NOT NULL DEFAULT 'claude'
@@ -56,7 +56,11 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
         conn.execute_batch(APPROVALS_DDL)?;
     }
 
-    conn.execute_batch(RUNS_DDL)?;
+    if from <= 3 {
+        conn.execute_batch(RUNS_DDL)?;
+    }
+
+    conn.execute_batch(RECOVERY_DDL)?;
     conn.execute(
         "UPDATE environment SET schema_version = ?1",
         [SCHEMA_VERSION],
