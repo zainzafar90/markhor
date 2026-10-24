@@ -1,0 +1,84 @@
+import type { ReactElement, ReactNode } from "react";
+
+import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
+import type { MdInline } from "./markdown-tree.ts";
+
+function ExternalLink(props: { href: string; children: ReactNode }): ReactElement {
+  return (
+    <a className="md-link" href={props.href} target="_blank" rel="noopener noreferrer">
+      {props.children}
+    </a>
+  );
+}
+
+/* images are never fetched, only linked */
+function ImageLink(props: { href: string | null; alt: string }): ReactElement {
+  const label = `Image: ${props.alt || "untitled"}`;
+  const href = props.href === null ? null : safeImageHref(props.href);
+
+  if (href === null) {
+    return <span className="md-image">{label}</span>;
+  }
+
+  return (
+    <ExternalLink href={href}>
+      <span className="md-image">{label}</span>
+    </ExternalLink>
+  );
+}
+
+function InlineNode(props: { node: MdInline }): ReactNode {
+  const { node } = props;
+
+  switch (node.kind) {
+    case "text": {
+      return node.text;
+    }
+    case "emphasis": {
+      return (
+        <em>
+          <Inlines nodes={node.children} />
+        </em>
+      );
+    }
+    case "strong": {
+      return (
+        <strong>
+          <Inlines nodes={node.children} />
+        </strong>
+      );
+    }
+    case "delete": {
+      return (
+        <del>
+          <Inlines nodes={node.children} />
+        </del>
+      );
+    }
+    case "inline_code": {
+      return <code className="md-inline-code">{node.text}</code>;
+    }
+    case "link": {
+      const href = safeLinkHref(node.href);
+      const children = <Inlines nodes={node.children} />;
+
+      return href === null ? children : <ExternalLink href={href}>{children}</ExternalLink>;
+    }
+    case "image": {
+      return <ImageLink href={node.href} alt={node.alt} />;
+    }
+    case "break": {
+      return <br />;
+    }
+  }
+}
+
+export function Inlines(props: { nodes: readonly MdInline[] }): ReactElement {
+  return (
+    <>
+      {props.nodes.map((node, index) => (
+        <InlineNode key={index} node={node} />
+      ))}
+    </>
+  );
+}
