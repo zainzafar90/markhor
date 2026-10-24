@@ -1,3 +1,4 @@
+import type { ApprovalDecision, ApprovalReply } from "../contract/approval-contract.ts";
 import type { BlockPage } from "../contract/block-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type {
@@ -38,6 +39,7 @@ export type ZenroApi = {
   submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
   resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
   resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
+  decideApproval(approvalId: string, body: ApprovalDecision): Promise<ApiResult<ApprovalReply>>;
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
   getBlob(blobId: string): Promise<ApiResult<string>>;
   search(q: string, conversationId?: string, limit?: number): Promise<ApiResult<SearchResults>>;
