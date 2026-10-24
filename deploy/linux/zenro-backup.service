@@ -1,0 +1,6 @@
+[Unit]
+Description=Zenro database backup
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'mkdir -p "$HOME/.zenro/backups" && "$HOME/.local/bin/zenro" backup --data-dir "$HOME/.zenro" --to "$HOME/.zenro/backups/zenro-$(date -u +%%Y%%m%%dT%%H%%M%%SZ).db" && find "$HOME/.zenro/backups" -name "zenro-*.db" -mtime +14 -delete'

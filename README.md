@@ -9,6 +9,7 @@ Sends are never lost, duplicated or silently re-sent, even over a bad network.
   [runtime](docs/superpowers/specs/2026-10-24-zenro-runtime-design.md),
   [v2](docs/superpowers/specs/2026-10-24-zenro-contract-v2-design.md)
 - Old plan (background only): [agent-workspace-plan/](agent-workspace-plan/START_HERE.md)
+- Run it on a VPS: [docs/vps.md](docs/vps.md)
 - Lessons from the first attempt: [docs/legacy-learnings.md](docs/legacy-learnings.md)
 
 ## Layout
