@@ -16,7 +16,7 @@ export type ConversationRowProps = {
   children: ReactNode;
 };
 
-/* F2 or the context menu renames in place */
+/* F2, double-click or the context menu rename */
 export function ConversationRow(props: ConversationRowProps): ReactElement {
   const [mode, setMode] = useState<RowMode>("view");
   const returnFocus = useRef(false);
@@ -57,6 +57,11 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         aria-current={props.current ? "page" : undefined}
         aria-keyshortcuts={onRename ? "F2" : undefined}
         onClick={props.onSelect}
+        onDoubleClick={() => {
+          if (onRename) {
+            setMode("edit");
+          }
+        }}
         onPointerEnter={props.onPreload}
         onPointerLeave={props.onLeave}
         onFocus={props.onPreload}

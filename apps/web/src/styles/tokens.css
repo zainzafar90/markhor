@@ -34,7 +34,13 @@
   --radius-md: 10px;
   --radius-lg: 14px;
 
+  --motion-fast: 120ms;
+  --motion: 160ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --rail-width: 56px;
   --sidebar-width: 264px;
+  --row-height: 34px;
   --column-width: 760px;
   --header-height: 52px;
   --control-height: 32px;
@@ -58,6 +64,12 @@
   --focus: #3b6fe0;
   --accent: #18181b;
   --accent-text: #ffffff;
+  --accent-tint: #2f6fdf;
+  --selection: rgb(47 111 223 / 0.2);
+  --scrollbar-thumb: rgb(0 0 0 / 0.22);
+  --bg-rail: #efeff2;
+  --attention-text: #8a5a00;
+  --attention-border: #e3c58a;
 
   --tone-blue: #2f6fdf;
   --tone-amber: #b7791f;
@@ -104,6 +116,12 @@
     --focus: #6d98f5;
     --accent: #ececef;
     --accent-text: #111113;
+    --accent-tint: #4c8dff;
+    --selection: rgb(76 141 255 / 0.3);
+    --scrollbar-thumb: rgb(255 255 255 / 0.16);
+    --bg-rail: #08080a;
+    --attention-text: #f2b04a;
+    --attention-border: #6b5326;
 
     --tone-blue: #6d98f5;
     --tone-amber: #e0b04a;
