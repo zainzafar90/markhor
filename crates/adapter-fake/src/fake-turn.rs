@@ -2,7 +2,9 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use tokio::sync::{mpsc, watch};
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnRequest};
+use zenro_contract::adapter::{
+    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
+};
 
 use crate::fake_adapter::lock;
 use crate::fake_barriers::Barriers;
@@ -16,6 +18,8 @@ pub struct Turn {
     pub interrupt: watch::Receiver<bool>,
     pub decisions: Option<mpsc::Receiver<ApprovalDecision>>,
     pub received: Arc<Mutex<Vec<ApprovalDecision>>>,
+    pub answers: Option<mpsc::Receiver<QuestionAnswer>>,
+    pub received_answers: Arc<Mutex<Vec<QuestionAnswer>>>,
     pub barriers: Arc<Barriers>,
     pub sent_output: bool,
 }
@@ -74,8 +78,14 @@ impl Turn {
                 allow,
                 deny,
             } => self.await_decision(&native_id, allow, deny).await,
+            Step::AwaitAnswer { native_id } => self.await_answer(&native_id).await,
             Step::DropDecisions => {
                 self.decisions = None;
+
+                Flow::Continue
+            }
+            Step::DropAnswers => {
+                self.answers = None;
 
                 Flow::Continue
             }
@@ -152,7 +162,7 @@ impl Turn {
     }
 
     /* mirrors the adapter rule for a process exit */
-    async fn exit_without_ended(&mut self) {
+    pub async fn exit_without_ended(&mut self) {
         if self.sent_output {
             self.end(TurnEndStatus::Failed, Some("agent exited mid-turn"))
                 .await;
@@ -165,7 +175,7 @@ impl Turn {
         }
     }
 
-    async fn end(&mut self, status: TurnEndStatus, error: Option<&str>) {
+    pub async fn end(&mut self, status: TurnEndStatus, error: Option<&str>) {
         let event = AdapterEvent::Ended {
             status,
             error: error.map(str::to_owned),

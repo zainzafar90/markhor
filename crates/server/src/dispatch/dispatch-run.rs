@@ -76,8 +76,11 @@ async fn drive(
 
     remember_process(&ctx.store, owned).await;
 
-    ctx.active_runs
-        .attach_decisions(scope.run_id, handle.decisions.clone());
+    ctx.active_runs.attach_replies(
+        scope.run_id,
+        handle.decisions.clone(),
+        handle.answers.clone(),
+    );
 
     let outcome = pump_events(ctx, scope, handle, interrupt).await?;
 
