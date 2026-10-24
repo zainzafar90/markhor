@@ -1,3 +1,4 @@
+import { APPROVAL_STATUSES, type ApprovalStatus } from "./approval-contract.ts";
 import { COMMAND_STATUSES, type CommandStatus } from "./command-contract.ts";
 import {
   fail,
@@ -26,7 +27,14 @@ export type BlockBody =
       output_preview: string | null;
       blob_id: string | null;
     }
-  | { kind: "run_status"; status: RunEndStatus; error: string | null };
+  | { kind: "run_status"; status: RunEndStatus; error: string | null }
+  | {
+      kind: "approval";
+      approval_id: string;
+      tool_name: string;
+      summary: string;
+      status: ApprovalStatus;
+    };
 
 export type Block = {
   block_id: string;
@@ -59,6 +67,7 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
     "blob_id",
   ],
   run_status: ["status", "error"],
+  approval: ["approval_id", "tool_name", "summary", "status"],
 };
 
 function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
@@ -87,6 +96,15 @@ function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
         kind,
         status: block.oneOf("status", RUN_END_STATUSES),
         error: block.nullableStr("error"),
+      };
+    }
+    case "approval": {
+      return {
+        kind,
+        approval_id: readUuid(block, "approval_id"),
+        tool_name: block.str("tool_name"),
+        summary: block.str("summary"),
+        status: block.oneOf("status", APPROVAL_STATUSES),
       };
     }
   }

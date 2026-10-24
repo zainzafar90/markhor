@@ -15,6 +15,7 @@ export const ERROR_CODES = [
   "conversation_id_conflict",
   "environment_mismatch",
   "run_mismatch",
+  "approval_resolved",
   "unsupported",
   "rate_limited",
   "persistence_failed",

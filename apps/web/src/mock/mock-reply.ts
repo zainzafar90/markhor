@@ -10,6 +10,7 @@ const STATUS: Record<ErrorCode, number> = {
   conversation_id_conflict: 409,
   environment_mismatch: 409,
   run_mismatch: 409,
+  approval_resolved: 409,
   unsupported: 422,
   rate_limited: 429,
   persistence_failed: 503,

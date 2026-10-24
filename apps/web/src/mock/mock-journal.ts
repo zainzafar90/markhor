@@ -1,3 +1,4 @@
+import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts";
 import type { Block, BlockPage } from "../contract/block-contract.ts";
 import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
@@ -28,6 +29,15 @@ export type MockConversation = {
   lastActivityAt: string;
 };
 
+export type MockApproval = {
+  id: string;
+  conversationId: string;
+  runId: string;
+  commandId: string;
+  status: ApprovalStatus;
+  onDecided(decision: Decision): void;
+};
+
 export type MockJournal = {
   environmentId: string;
   harnesses: readonly Harness[];
@@ -37,6 +47,7 @@ export type MockJournal = {
   conversations: Map<string, MockConversation>;
   commands: Map<string, MockCommand>;
   blobs: Map<string, string>;
+  approvals: Map<string, MockApproval>;
   listeners: Set<(event: ZenroEvent) => void>;
 };
 
@@ -51,6 +62,7 @@ export function createJournal(harnesses: readonly Harness[]): MockJournal {
     conversations: new Map(),
     commands: new Map(),
     blobs: new Map(),
+    approvals: new Map(),
     listeners: new Set(),
   };
 }

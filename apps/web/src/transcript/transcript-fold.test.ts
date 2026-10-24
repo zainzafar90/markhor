@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readBlockPage, type Block, type BlockPage } from "../contract/block-contract.ts";
+import {
+  readBlock,
+  readBlockPage,
+  type Block,
+  type BlockPage,
+} from "../contract/block-contract.ts";
 import { readEvent, type ZenroEvent } from "../contract/event-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
@@ -18,6 +23,7 @@ const events = eventFiles
   .map((name) => readEvent(fixture(name)))
   .toSorted((left, right) => left.seq - right.seq);
 const finalPage = readBlockPage(fixture("block-page.json"));
+const approvalBlock = readBlock(fixture("block-approval.json"), "block");
 
 function emptyPage(): BlockPage {
   return { ...finalPage, seq: 0, blocks: [], next_before: null };
@@ -62,12 +68,14 @@ test("folding every event fixture yields the server's blocks", async () => {
   const store = await readyStore(emptyPage());
   ended.forEach(store.applyEvent);
 
-  const expected = [...finalPage.blocks]
+  assert.ok(approvalBlock.kind === "approval");
+
+  const expected = [...finalPage.blocks, { ...approvalBlock, status: "allowed" as const }]
     .map(withoutOrdinal)
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));
 
   assert.deepEqual(snapshot(store), expected);
-  assert.equal(store.appliedSeq(), 12);
+  assert.equal(store.appliedSeq(), 15);
 });
 
 test("folding is idempotent by seq", async () => {
@@ -143,4 +151,34 @@ test("an accepted command from another device carries its own text", async () =>
   const user = store.blocks.get("cmd:01920000-0000-7000-8000-00000000a001");
   assert.ok(user?.kind === "user_text");
   assert.equal(user.text, "Say hi in one word.");
+});
+
+function byType(type: ZenroEvent["type"]): ZenroEvent {
+  const found = events.find((event) => event.type === type);
+  assert.ok(found);
+  return found;
+}
+
+test("an approval request adds a pending block that its resolution updates", async () => {
+  const store = await readyStore(emptyPage());
+
+  const opening: Array<ZenroEvent["type"]> = ["command.accepted", "run.started", "run.text"];
+
+  opening.forEach((type) => store.applyEvent(byType(type)));
+
+  const ordinal = store.blocks.nextOrdinal();
+  store.applyEvent(byType("run.approval_requested"));
+
+  const pending = store.blocks.get(approvalBlock.block_id);
+  assert.deepEqual(pending, { ...approvalBlock, ordinal });
+  assert.equal(store.blocks.newestPendingApproval(), approvalBlock.block_id);
+
+  store.applyEvent(byType("run.approval_resolved"));
+
+  const resolved = store.blocks.get(approvalBlock.block_id);
+  const user = store.blocks.get("cmd:01920000-0000-7000-8000-00000000a001");
+  assert.ok(resolved?.kind === "approval" && user?.kind === "user_text");
+  assert.equal(resolved.status, "allowed");
+  assert.equal(user.status, "running");
+  assert.equal(store.blocks.newestPendingApproval(), null);
 });

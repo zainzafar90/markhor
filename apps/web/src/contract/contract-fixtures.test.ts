@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readBlockPage } from "./block-contract.ts";
+import { readApprovalDecision, readApprovalReply } from "./approval-contract.ts";
+import { readBlock, readBlockPage } from "./block-contract.ts";
 import { readSubmitCommand } from "./command-contract.ts";
 import { parseWith } from "./contract-reader.ts";
 import {
@@ -24,6 +25,8 @@ import { readSearchResults } from "./search-contract.ts";
 const FIXTURE_DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 
 const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
+  "approval-decision.json": readApprovalDecision,
+  "block-approval.json": (value) => readBlock(value, "block"),
   "block-page.json": readBlockPage,
   "command-resolve.json": readResolveCommand,
   "command-submit-interrupt.json": readSubmitCommand,
@@ -34,6 +37,7 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "conversation-list.json": readConversationList,
   "environment.json": readEnvironmentInfo,
   "reply-accepted.json": readAcceptedReply,
+  "reply-approval.json": readApprovalReply,
   "reply-replayed.json": readAcceptedReply,
   "reply-ok.json": readOkReply,
   "stream-resync-required.json": readResyncRequired,
@@ -120,7 +124,7 @@ function mutations(
 const files = readdirSync(FIXTURE_DIR).filter((file) => file.endsWith(".json"));
 
 test("fixture directory is not empty", () => {
-  assert.ok(files.length >= 29);
+  assert.ok(files.length >= 35);
 });
 
 for (const file of files) {
@@ -181,4 +185,13 @@ test("receipt fingerprint matches the queue-next command", async () => {
   });
 
   assert.equal(fingerprint, reply.receipt.fingerprint);
+});
+
+test("approval readers reject values outside the contract", () => {
+  const fixture = loadFixture("event-run-approval-resolved.json");
+  assert.ok(isObject(fixture) && isObject(fixture["data"]));
+
+  const pending = { ...fixture, data: { ...fixture["data"], status: "pending" } };
+  assert.equal(parseWith(readEvent, pending).ok, false);
+  assert.equal(parseWith(readApprovalDecision, { decision: "always" }).ok, false);
 });

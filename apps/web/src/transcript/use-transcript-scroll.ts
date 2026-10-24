@@ -7,7 +7,14 @@ import { useTranscriptFocus } from "./use-transcript-focus.ts";
 const STICK_DISTANCE_PX = 72;
 const LOAD_OLDER_DISTANCE_PX = 800;
 
-const ESTIMATES: Record<string, number> = { cmd: 72, txt: 140, rsn: 44, tool: 48, run: 12 };
+const ESTIMATES: Record<string, number> = {
+  cmd: 72,
+  txt: 140,
+  rsn: 44,
+  tool: 48,
+  run: 12,
+  apr: 150,
+};
 
 type Anchor = { key: string; offset: number; firstKey: string | undefined };
 

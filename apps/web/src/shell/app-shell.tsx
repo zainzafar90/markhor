@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { useApprovalTitle } from "../approvals/approval-attention.ts";
 import type { SearchHit } from "../contract/search-contract.ts";
 import { ConversationSidebar } from "../conversations/conversation-sidebar.tsx";
 import { useConversationCreator } from "../conversations/use-conversation-creator.ts";
@@ -54,6 +55,8 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
   const [searchFocusRequest, setSearchFocusRequest] = useState(0);
   const harnessChoice = useHarnessPicker();
   const firstConversation = conversations.data?.[0]?.conversation_id;
+
+  useApprovalTitle(conversations.data ?? []);
 
   useEffect(() => {
     if (selected === null && firstConversation) {
