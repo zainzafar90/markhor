@@ -3,31 +3,15 @@ import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 /* remembers which run each command started */
-export function trackRuns(runs: Map<string, string>, changed: readonly Block[]): void {
-  for (const block of changed) {
-    if (block.command_id !== null && block.run_id !== null) {
-      runs.set(block.command_id, block.run_id);
-    }
-  }
-}
-
-export function trackEventRuns(
-  runs: Map<string, string>,
-  event: ZenroEvent,
-  changed: readonly Block[],
-): void {
-  if (event.type === "run.started" && event.command_id && event.run_id) {
-    runs.set(event.command_id, event.run_id);
-  }
-
-  trackRuns(runs, changed);
-}
+export type RunTracker = {
+  trackBlocks(changed: readonly Block[]): void;
+  trackEvent(event: ZenroEvent, changed: readonly Block[]): void;
+  activeRunId(blocks: BlockIndex): string | null;
+  clear(): void;
+};
 
 /* newest non-queued user block decides */
-export function findActiveRunId(
-  blocks: BlockIndex,
-  runs: ReadonlyMap<string, string>,
-): string | null {
+function findActiveRunId(blocks: BlockIndex, runs: ReadonlyMap<string, string>): string | null {
   const order = blocks.order();
 
   for (let index = order.length - 1; index >= 0; index -= 1) {
@@ -43,4 +27,29 @@ export function findActiveRunId(
   }
 
   return null;
+}
+
+export function createRunTracker(): RunTracker {
+  const runs = new Map<string, string>();
+
+  function trackBlocks(changed: readonly Block[]): void {
+    for (const block of changed) {
+      if (block.command_id !== null && block.run_id !== null) {
+        runs.set(block.command_id, block.run_id);
+      }
+    }
+  }
+
+  return {
+    trackBlocks,
+    trackEvent(event, changed) {
+      if (event.type === "run.started" && event.command_id && event.run_id) {
+        runs.set(event.command_id, event.run_id);
+      }
+
+      trackBlocks(changed);
+    },
+    activeRunId: (blocks) => findActiveRunId(blocks, runs),
+    clear: () => runs.clear(),
+  };
 }
