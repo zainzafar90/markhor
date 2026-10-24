@@ -111,9 +111,4 @@
   .code-run-sheet[open] {
     animation: none;
   }
-
-  .md-code-action,
-  .md-code-more {
-    transition: none;
-  }
 }
