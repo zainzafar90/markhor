@@ -1,6 +1,6 @@
 # Zenro phase 4: workspaces
 
-Status: **draft, lean scope**  (2026-10-24). Builds on the phase 1–3 contracts. Every *call* here is the
+Status: **approved to build, lean scope** (2026-10-24). Builds on the phase 1–3 contracts. Every *call* here is the
 integrator's unless marked as Zain's.
 
 ## Why
