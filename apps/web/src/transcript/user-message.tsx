@@ -67,6 +67,9 @@ function UnknownActions(props: {
 
   return (
     <div className="message-actions">
+      {props.block.status === "queued" && (
+        <p className="message-hint">Queued. Sends when the current run ends.</p>
+      )}
       {isUnknown && (
         <p className="message-hint">
           The agent may or may not have run this. Nothing is re-sent on its own.

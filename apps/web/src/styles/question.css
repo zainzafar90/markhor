@@ -1,53 +1,7 @@
-.question {
-  margin: var(--space-2) 0;
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-raised);
-  font-size: var(--text-sm);
-}
-
-.question-pending {
-  border-color: var(--tone-blue);
-  background: var(--tone-blue-bg);
-}
-
-.question-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.question-title {
-  font-weight: 600;
-}
-
-.question-state {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  font-weight: 500;
-}
-
-.question-state-pending {
-  color: var(--tone-blue);
-}
-
-.question-state-answered {
-  color: var(--tone-green);
-}
-
 .question-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  outline-offset: var(--space-1);
-}
-
-.question-actions {
-  display: flex;
-  gap: var(--space-2);
+  outline-offset: -2px;
 }
 
 .question-button[aria-disabled="true"] {
@@ -55,50 +9,41 @@
   cursor: default;
 }
 
-.question-note {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
 .question-error {
   color: var(--tone-red);
+}
+
+.question-state {
+  text-align: right;
+}
+
+.question-state-answered {
+  color: var(--tone-green);
 }
 
 .question-resolved {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
 }
 
-.question-resolved-row dt {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.question-resolved-row + .question-resolved-row dt {
+  border-top: 1px solid var(--border);
 }
 
 .question-answer {
-  margin: var(--space-1) 0 0;
-  font-weight: 600;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-md);
 }
 
 @media (max-width: 640px) {
-  .question-option {
+  .question-row {
     min-height: var(--tap-height);
   }
 
   .question-other-input {
-    height: var(--tap-height);
-    font-size: var(--text-md);
-  }
-
-  .question-actions {
-    flex-direction: column;
-  }
-
-  .question-button {
-    width: 100%;
     height: var(--tap-height);
     font-size: var(--text-md);
   }

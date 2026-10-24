@@ -2,10 +2,18 @@ import type { ReactElement } from "react";
 
 import { ApprovalChip } from "../approvals/approval-chip.tsx";
 import { PendingSends } from "../send/pending-sends.tsx";
+import { CodeRunContext } from "../markdown/code-run.ts";
 import { BlockRow } from "./block-row.tsx";
-import { useBlockOrder, useTranscriptPhase } from "./transcript-hooks.ts";
+import {
+  useActiveRunId,
+  useBlockOrder,
+  useNewestAwaiting,
+  useTranscriptPhase,
+} from "./transcript-hooks.ts";
 import type { TranscriptPhase } from "./transcript-phase.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
+import { TranscriptTail } from "./transcript-tail.tsx";
+import { useRunCommand } from "./use-run-command.ts";
 import { useTranscriptScroll } from "./use-transcript-scroll.ts";
 
 function Retry(props: { label: string; onRetry(): void }): ReactElement {
@@ -72,6 +80,9 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
   const { store } = props;
   const order = useBlockOrder(store);
   const phase = useTranscriptPhase(store);
+  const activeRunId = useActiveRunId(store);
+  const awaiting = useNewestAwaiting(store) !== null;
+  const runCommand = useRunCommand(store);
   const { viewport, virtualizer, focus, intent, loadOlder, onScroll } = useTranscriptScroll(
     store,
     order,
@@ -102,21 +113,30 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
             <span>Syncing…</span>
           </div>
         )}
-        <div className="transcript-canvas" style={{ height: virtualizer.getTotalSize() }}>
-          {virtualizer.getVirtualItems().map((item) => (
-            <div
-              key={item.key}
-              className="transcript-row"
-              data-index={item.index}
-              data-block-id={order[item.index]}
-              data-focused={order[item.index] === focus ? "true" : undefined}
-              ref={virtualizer.measureElement}
-              style={{ transform: `translateY(${item.start}px)` }}
-            >
-              <BlockRow store={store} blockId={order[item.index] ?? ""} />
-            </div>
-          ))}
-        </div>
+        <CodeRunContext value={runCommand}>
+          <div className="transcript-canvas" style={{ height: virtualizer.getTotalSize() }}>
+            {virtualizer.getVirtualItems().map((item) => (
+              <div
+                key={item.key}
+                className="transcript-row"
+                data-index={item.index}
+                data-block-id={order[item.index]}
+                data-focused={order[item.index] === focus ? "true" : undefined}
+                ref={virtualizer.measureElement}
+                style={{ transform: `translateY(${item.start}px)` }}
+              >
+                <BlockRow store={store} blockId={order[item.index] ?? ""} />
+              </div>
+            ))}
+          </div>
+        </CodeRunContext>
+        <TranscriptTail
+          store={store}
+          order={order}
+          phase={phase}
+          activeRunId={activeRunId}
+          awaiting={awaiting}
+        />
         <PendingSends store={store} />
         <ApprovalChip store={store} order={order} viewport={viewport} virtualizer={virtualizer} />
         {phase.kind === "ready" && phase.window === "history" && (

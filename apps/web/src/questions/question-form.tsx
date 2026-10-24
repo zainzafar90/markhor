@@ -85,15 +85,7 @@ export function QuestionForm(props: {
           onOther={(text) => setDraft((current) => setOther(current, question, text))}
         />
       ))}
-      <div className="question-actions">
-        <button
-          type="submit"
-          className="button primary question-button"
-          aria-disabled={!ready || busy}
-          aria-busy={view.sending === "answer"}
-        >
-          {view.sending === "answer" ? "Submitting…" : "Submit"}
-        </button>
+      <div className="question-actions agent-card-actions">
         <button
           type="button"
           className="button question-button"
@@ -103,9 +95,24 @@ export function QuestionForm(props: {
         >
           {view.sending === "skip" ? "Skipping…" : "Skip"}
         </button>
+        <button
+          type="submit"
+          className="button primary question-button"
+          aria-disabled={!ready || busy}
+          aria-busy={view.sending === "answer"}
+          aria-keyshortcuts="Meta+Enter Control+Enter"
+        >
+          {view.sending === "answer" ? "Submitting…" : "Submit"}
+          <kbd className="kbd" aria-hidden="true">
+            ⌘
+          </kbd>
+          <kbd className="kbd" aria-hidden="true">
+            ↵
+          </kbd>
+        </button>
       </div>
       {view.error && (
-        <p className="question-note question-error" role="alert">
+        <p className="agent-card-note question-error" role="alert">
           The answer was not sent: {view.error}. Try again.
         </p>
       )}
