@@ -1,0 +1,119 @@
+.code-run-sheet {
+  width: min(440px, 100% - 2 * var(--space-4));
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--text);
+}
+
+.code-run-sheet::backdrop {
+  background: var(--backdrop);
+}
+
+.code-run-sheet[open] {
+  animation: code-run-enter 140ms ease-out both;
+}
+
+@keyframes code-run-enter {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+.code-run-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.code-run-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.code-run-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.code-run-command {
+  max-height: 40dvh;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code-run-ask {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.code-run-ask input {
+  margin: 0;
+  accent-color: var(--tone-blue);
+}
+
+.code-run-error {
+  margin: 0;
+  color: var(--tone-red);
+  font-size: var(--text-sm);
+}
+
+.code-run-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .code-run-sheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .code-run-form {
+    padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+
+  .code-run-actions .button {
+    flex: 1;
+    height: var(--tap-height);
+    font-size: var(--text-md);
+  }
+
+  .code-run-ask {
+    min-height: var(--tap-height);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-run-sheet[open] {
+    animation: none;
+  }
+
+  .md-code-action,
+  .md-code-more {
+    transition: none;
+  }
+}
