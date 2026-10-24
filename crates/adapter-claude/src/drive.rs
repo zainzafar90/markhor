@@ -6,6 +6,7 @@ use zenro_contract::adapter::AdapterEvent;
 
 use crate::adapter::Timeouts;
 use crate::ending::TurnFacts;
+use crate::escalation::Escalation;
 use crate::group::ProcessGroup;
 use crate::normalize::{Normalizer, Stop};
 use crate::stdin::StdinLink;
@@ -16,11 +17,6 @@ pub enum Outcome {
     NoResult(Option<String>),
     AdapterGone,
     ConsumerGone,
-}
-
-enum Escalation {
-    Terminate(Instant),
-    Kill(Instant),
 }
 
 pub struct Driver {
@@ -154,27 +150,20 @@ impl Driver {
 
         self.facts.interrupted = true;
         self.stdin.send(interrupt_request_line(&self.interrupt_id));
-        self.escalation = Some(Escalation::Terminate(
-            Instant::now() + self.timeouts.interrupt_grace,
-        ));
+        self.escalation = Some(Escalation::after_interrupt(&self.timeouts));
     }
 
     fn escalate(&mut self, group: &ProcessGroup) {
-        match self.escalation.take() {
-            Some(Escalation::Terminate(_)) => {
-                group.terminate();
-                self.escalation = Some(Escalation::Kill(Instant::now() + self.timeouts.kill_grace));
-            }
-            Some(Escalation::Kill(_)) => group.kill(),
-            None => {}
-        }
+        self.escalation = self
+            .escalation
+            .take()
+            .and_then(|step| step.fire(group, &self.timeouts));
     }
 
     fn escalation_deadline(&self) -> Instant {
-        match self.escalation {
-            Some(Escalation::Terminate(at) | Escalation::Kill(at)) => at,
-            None => self.started,
-        }
+        self.escalation
+            .as_ref()
+            .map_or(self.started, Escalation::deadline)
     }
 
     fn watchdog_deadline(&self) -> Instant {
