@@ -5,17 +5,19 @@ import { chromium, type Browser } from "playwright";
 
 import { openClient } from "./bench-browser.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
+import { switchingGates } from "./bench-gates-switching.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { describeRun } from "./bench-notes.ts";
 import { parseOptions, type Sizes } from "./bench-options.ts";
 import { writeReport } from "./bench-report.ts";
 import { findArtifacts, seedHistory, startZenro, type Artifacts } from "./bench-server.ts";
+import { runColdOpens } from "./scenario-cold-open.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
+import { runPreloadedSwitches } from "./scenario-preload.ts";
 import { runScroll } from "./scenario-scroll.ts";
 import { runStreaming } from "./scenario-stream.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const SEEDED_TITLES: [string, string] = ["Seed chat 1", "Seed chat 2"];
 
 async function withDataDir<T>(use: (dir: string) => Promise<T>): Promise<T> {
   const dir = await mkdtemp(join(tmpdir(), "zenro-bench-"));
@@ -31,13 +33,13 @@ async function seededScenarios(browser: Browser, artifacts: Artifacts, sizes: Si
   return withDataDir(async (dir) => {
     console.log(`bench: seeding 2 chats x ${sizes.messages} messages`);
 
-    const ids = await seedHistory(artifacts, dir, sizes.messages, 2);
+    const [first = "", second = ""] = await seedHistory(artifacts, dir, sizes.messages, 2);
     const server = await startZenro(artifacts, dir);
 
     try {
       const armed: { firstPage?: ReturnType<typeof captureFirstPage> } = {};
-      const client = await openClient(browser, server, ids[0] ?? null, (page) => {
-        armed.firstPage = captureFirstPage(page, ids[0] ?? "");
+      const client = await openClient(browser, server, first, (page) => {
+        armed.firstPage = captureFirstPage(page, first);
       });
 
       try {
@@ -48,17 +50,38 @@ async function seededScenarios(browser: Browser, artifacts: Artifacts, sizes: Si
         }
 
         console.log("bench: S1 open and switch");
-        const open = await runOpen(client, firstPage, SEEDED_TITLES, sizes.switches);
+        const open = await runOpen(client, firstPage, [first, second], sizes.switches);
 
         console.log("bench: S2 scroll");
-        const scroll = await runScroll(
-          client,
-          SEEDED_TITLES[0],
-          sizes.scrollBlocks,
-          sizes.scrollSeconds,
-        );
+        const scroll = await runScroll(client, first, sizes.scrollBlocks, sizes.scrollSeconds);
 
-        return { open, scroll };
+        console.log("bench: S6 cold open");
+        const cold = await runColdOpens(browser, server, first, sizes.coldOpens);
+
+        return { open, scroll, cold };
+      } finally {
+        await client.close();
+      }
+    } finally {
+      await server.stop();
+    }
+  });
+}
+
+async function preloadScenario(browser: Browser, artifacts: Artifacts, sizes: Sizes) {
+  return withDataDir(async (dir) => {
+    console.log(`bench: seeding ${sizes.preloadChats} chats x ${sizes.preloadMessages} messages`);
+
+    const ids = await seedHistory(artifacts, dir, sizes.preloadMessages, sizes.preloadChats);
+    const server = await startZenro(artifacts, dir);
+
+    try {
+      const client = await openClient(browser, server, ids[0] ?? null);
+
+      try {
+        console.log("bench: S7 preloaded switches");
+
+        return await runPreloadedSwitches(client, ids, sizes.preloadSwitches, sizes.hoverDwellMs);
       } finally {
         await client.close();
       }
@@ -91,9 +114,10 @@ async function main(): Promise<number> {
   try {
     const machine = await machineInfo(browser.version(), ROOT);
     const seeded = await seededScenarios(browser, artifacts, options.sizes);
+    const preload = await preloadScenario(browser, artifacts, options.sizes);
     const stream = await streamingScenarios(browser, artifacts, options.sizes);
-    const results: Results = { ...seeded, stream };
-    const gates = evaluateGates(results);
+    const results: Results = { ...seeded, preload, stream };
+    const gates = [...evaluateGates(results), ...switchingGates(results)];
     const report = { startedAt, options, machine, gates, notes: describeRun(results), results };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
     const failed = gates.filter((gate) => !gate.pass);

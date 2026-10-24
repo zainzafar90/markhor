@@ -28,6 +28,19 @@ const METHOD = [
   "- **Reconnect bytes:** CDP `Network.dataReceived` body bytes from going online until the client has seen the " +
     "journal head; missed bytes come from an always-online reference SSE reader over the offline window. " +
     "Offline = Chromium offline mode plus the proxy cutting open sockets (offline mode alone keeps streams open).",
+  "- **Cold open (S6):** a fresh browser context opens `/?c=<chat>` straight from the server (no proxy); an init " +
+    "script's `MutationObserver` waits for the first `.transcript-row`, then one `requestAnimationFrame` plus a " +
+    "`MessageChannel` turn; the time is `performance.now()` from navigation start. The same context then waits for " +
+    '`data-phase="ready"`, 500 ms for the IndexedDB snapshot write, and reloads: that reload is the run with a ' +
+    "snapshot. The gate takes the median run.",
+  "- **Frame-aligned switch (S7):** the click runs inside a `requestAnimationFrame` callback (Chrome delivers input " +
+    "at a frame's start), then a `MessageChannel` turn waits for that frame's paint; if the chat is not painted yet " +
+    '(`data-phase="ready"` with rows), it waits for the next frames. This leaves out the 0–16.7 ms wait for the ' +
+    "next vsync that the S1 click-anytime switch includes.",
+  "- **Preloaded switch (S7):** a separate server with 7 chats (more than the 5 the client keeps warm) and full " +
+    "100-block newest pages. Each switch targets the least recently used chat, so it is cold: the pointer hovers its " +
+    "sidebar row (Playwright mouse), rests for the dwell time, then the frame-aligned click above. The same number of " +
+    "switches without a hover gives the cold comparison.",
 ];
 
 function line(cells: string[]): string {
@@ -45,7 +58,9 @@ function sizesLine(options: BenchOptions): string {
     `${options.quick ? "Quick" : "Full"} run: ${s.messages.toLocaleString("en")} messages per seeded chat, ` +
     `${s.switches} warm switches, ${s.scrollBlocks} blocks scrolled in ${s.scrollSeconds} s, ` +
     `${s.sessions} chats streaming at ${s.tokensPerSecond} tokens/s for ${s.streamSeconds} s, ` +
-    `${s.cycles} switch and reconnect cycles, ${s.offlineSeconds} s offline at ${s.offlineAtSeconds} s.`
+    `${s.cycles} switch and reconnect cycles, ${s.offlineSeconds} s offline at ${s.offlineAtSeconds} s, ` +
+    `${s.coldOpens} cold opens, ${s.preloadSwitches} preloaded switches across ${s.preloadChats} chats of ` +
+    `${s.preloadMessages.toLocaleString("en")} messages (${s.hoverDwellMs} ms hover).`
   );
 }
 

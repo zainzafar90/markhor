@@ -20,7 +20,7 @@ async function reconnect(client: BenchClient): Promise<number> {
 
   await client.goOffline();
   await client.page
-    .locator(".connection:not(.connection-connected)")
+    .locator('[data-connection]:not([data-connection="connected"])')
     .waitFor({ timeout: DROP_TIMEOUT_MS });
   await client.goOnline();
   await client.waitConnected();
@@ -31,7 +31,7 @@ async function reconnect(client: BenchClient): Promise<number> {
 /* S4: switch chat, drop and restore the stream, repeat */
 export async function runSwitchCycles(
   client: BenchClient,
-  titles: readonly string[],
+  ids: readonly string[],
   cycles: number,
   deadline: number,
 ): Promise<SwitchResult> {
@@ -42,9 +42,9 @@ export async function runSwitchCycles(
   let cyclesDone = 0;
 
   for (let cycle = 0; cycle < cycles && Date.now() < deadline; cycle += 1) {
-    const title = titles[(cycle + 1) % titles.length] ?? "";
+    const conversationId = ids[(cycle + 1) % ids.length] ?? "";
 
-    switchMs.push(await client.page.evaluate(openChatInPage, { title, click: true }));
+    switchMs.push(await client.page.evaluate(openChatInPage, { conversationId, click: true }));
     reconnectMs.push(await reconnect(client));
     cyclesDone += 1;
 
