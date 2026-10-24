@@ -1,12 +1,15 @@
 use std::collections::HashMap;
 
 use serde_json::Value;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
+use zenro_contract::question::AgentQuestion;
 
 use crate::control::{ControlRequest, allow_line, deny_line, error_line};
+use crate::question::{answered_input, parse_questions};
 use crate::summary::approval_summary;
 
 pub const DENIED: &str = "Denied in Zenro";
+pub const SKIPPED: &str = "Skipped in Zenro";
 pub const NO_QUESTIONS: &str = "Zenro can't answer questions yet";
 
 pub enum Reaction {
@@ -17,11 +20,12 @@ pub enum Reaction {
 #[derive(Default)]
 pub struct Approvals {
     pending: HashMap<String, Value>,
+    questions: HashMap<String, (Value, Vec<AgentQuestion>)>,
 }
 
 impl Approvals {
     pub fn is_pending(&self) -> bool {
-        !self.pending.is_empty()
+        !self.pending.is_empty() || !self.questions.is_empty()
     }
 
     pub fn on_request(&mut self, control: ControlRequest) -> Reaction {
@@ -37,7 +41,7 @@ impl Approvals {
         }
 
         if request.tool_name == "AskUserQuestion" {
-            return Reaction::Reply(deny_line(&request_id, NO_QUESTIONS));
+            return self.on_question(request_id, request.input);
         }
 
         let summary = approval_summary(&request.tool_name, &request.input);
@@ -49,6 +53,36 @@ impl Approvals {
             tool_name: request.tool_name,
             summary,
         })
+    }
+
+    fn on_question(&mut self, request_id: String, input: Value) -> Reaction {
+        let Some(questions) = parse_questions(&input) else {
+            return Reaction::Reply(deny_line(&request_id, NO_QUESTIONS));
+        };
+
+        self.questions
+            .insert(request_id.clone(), (input, questions.clone()));
+
+        Reaction::Ask(AdapterEvent::QuestionAsked {
+            native_id: request_id,
+            questions,
+        })
+    }
+
+    pub fn answer(&mut self, answer: QuestionAnswer) -> Option<String> {
+        let Some((input, questions)) = self.questions.remove(&answer.native_id) else {
+            tracing::debug!(native_id = %answer.native_id, "ignored answer for unknown question");
+
+            return None;
+        };
+
+        if answer.skipped {
+            return Some(deny_line(&answer.native_id, SKIPPED));
+        }
+
+        let updated = answered_input(input, &questions, &answer.answers);
+
+        Some(allow_line(&answer.native_id, updated))
     }
 
     pub fn decide(&mut self, decision: ApprovalDecision) -> Option<String> {
@@ -66,9 +100,13 @@ impl Approvals {
     }
 
     pub fn deny_all(&mut self) -> Vec<String> {
+        let questions = self.questions.drain().map(|(native_id, _)| native_id);
+
         self.pending
             .drain()
-            .map(|(native_id, _)| deny_line(&native_id, DENIED))
+            .map(|(native_id, _)| native_id)
+            .chain(questions)
+            .map(|native_id| deny_line(&native_id, DENIED))
             .collect()
     }
 }
@@ -108,7 +146,7 @@ mod tests {
     }
 
     #[test]
-    fn questions_are_refused_without_waiting() {
+    fn unparseable_questions_are_refused_without_waiting() {
         let mut approvals = Approvals::default();
 
         let ask = approvals.on_request(request("can_use_tool", "AskUserQuestion"));

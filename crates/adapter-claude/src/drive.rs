@@ -2,7 +2,7 @@ use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::adapter::Timeouts;
 use crate::approval::Approvals;
@@ -30,6 +30,7 @@ pub struct Driver {
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
+    pub answers: mpsc::Receiver<QuestionAnswer>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
     pub interrupt_id: String,
@@ -37,6 +38,7 @@ pub struct Driver {
     last_output: Instant,
     interrupt_open: bool,
     decisions_open: bool,
+    answers_open: bool,
     approvals: Approvals,
     escalation: Option<Escalation>,
     exited: bool,
@@ -50,6 +52,7 @@ impl Driver {
         channels: (
             watch::Receiver<bool>,
             mpsc::Receiver<ApprovalDecision>,
+            mpsc::Receiver<QuestionAnswer>,
             watch::Receiver<()>,
         ),
         timeouts: Timeouts,
@@ -65,13 +68,15 @@ impl Driver {
             events,
             interrupt: channels.0,
             decisions: channels.1,
-            shutdown: channels.2,
+            answers: channels.2,
+            shutdown: channels.3,
             timeouts,
             interrupt_id,
             started: now,
             last_output: now,
             interrupt_open: true,
             decisions_open: true,
+            answers_open: true,
             approvals: Approvals::default(),
             escalation: None,
             exited: false,
@@ -112,6 +117,7 @@ impl Driver {
                     self.on_interrupt_signal(changed.is_ok());
                 }
                 decision = self.decisions.recv(), if self.decisions_open => self.on_decision(decision),
+                answer = self.answers.recv(), if self.answers_open => self.on_answer(answer),
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));

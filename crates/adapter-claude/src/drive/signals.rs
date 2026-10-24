@@ -1,5 +1,5 @@
 use tokio::time::Instant;
-use zenro_contract::adapter::ApprovalDecision;
+use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer};
 
 use super::{Driver, Outcome};
 use crate::approval::Reaction;
@@ -54,6 +54,19 @@ impl Driver {
         };
 
         if let Some(line) = self.approvals.decide(decision) {
+            self.stdin.send(line);
+            self.last_output = Instant::now();
+        }
+    }
+
+    pub(super) fn on_answer(&mut self, answer: Option<QuestionAnswer>) {
+        let Some(answer) = answer else {
+            self.answers_open = false;
+
+            return;
+        };
+
+        if let Some(line) = self.approvals.answer(answer) {
             self.stdin.send(line);
             self.last_output = Instant::now();
         }
