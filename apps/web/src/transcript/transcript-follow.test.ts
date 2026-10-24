@@ -8,7 +8,7 @@ const VIEW = { clientHeight: 600 };
 test("near the bottom always follows", () => {
   assert.equal(
     keepsFollowing(
-      { stuck: false, followTop: null },
+      { stuck: false, lastTop: null },
       { ...VIEW, scrollTop: 400, scrollHeight: 1_050 },
     ),
     true,
@@ -17,19 +17,38 @@ test("near the bottom always follows", () => {
 
 test("a tree swap that grows content does not stop following", () => {
   /* the scroll event arrives after the block grew */
-  const state = { stuck: true, followTop: 400 };
+  const state = { stuck: true, lastTop: 400 };
 
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 400, scrollHeight: 1_400 }), true);
 });
 
 test("scrolling up stops following", () => {
-  const state = { stuck: true, followTop: 400 };
+  const state = { stuck: true, lastTop: 400 };
 
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 250, scrollHeight: 1_400 }), false);
 });
 
+test("a small scroll up near the bottom stops following", () => {
+  const state = { stuck: true, lastTop: 800 };
+
+  assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 794, scrollHeight: 1_400 }), false);
+});
+
+test("scrolling back down near the bottom follows again", () => {
+  const state = { stuck: false, lastTop: 760 };
+
+  assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 770, scrollHeight: 1_400 }), true);
+});
+
+test("content shrinking to the bottom keeps following", () => {
+  /* the browser clamps scrollTop down */
+  const state = { stuck: true, lastTop: 800 };
+
+  assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 700, scrollHeight: 1_300 }), true);
+});
+
 test("far from the bottom without following stays put", () => {
-  const state = { stuck: false, followTop: 400 };
+  const state = { stuck: false, lastTop: 400 };
 
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 500, scrollHeight: 2_000 }), false);
 });

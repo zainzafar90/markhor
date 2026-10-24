@@ -1,22 +1,27 @@
 export const STICK_DISTANCE_PX = 72;
+const AT_BOTTOM_PX = 1;
 
 export type FollowState = {
   stuck: boolean;
-  /* scrollTop the follow effect last wrote */
-  followTop: number | null;
+  /* scrollTop at the previous reading or follow write */
+  lastTop: number | null;
 };
 
 export type ScrollReading = { scrollTop: number; scrollHeight: number; clientHeight: number };
 
-/* content growth alone never stops following; scrolling up does */
+/* content growth alone never stops following; any scroll up does */
 export function keepsFollowing(state: FollowState, reading: ScrollReading): boolean {
   const gap = reading.scrollHeight - reading.scrollTop - reading.clientHeight;
 
-  if (gap < STICK_DISTANCE_PX) {
+  if (gap <= AT_BOTTOM_PX) {
     return true;
   }
 
-  const scrolledUp = state.followTop === null || reading.scrollTop < state.followTop;
+  const scrolledUp = state.lastTop !== null && reading.scrollTop < state.lastTop;
 
-  return state.stuck && !scrolledUp;
+  if (scrolledUp) {
+    return false;
+  }
+
+  return gap < STICK_DISTANCE_PX || state.stuck;
 }

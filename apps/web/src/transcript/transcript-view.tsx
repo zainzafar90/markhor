@@ -72,13 +72,17 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
   const { store } = props;
   const order = useBlockOrder(store);
   const phase = useTranscriptPhase(store);
-  const { viewport, virtualizer, focus, loadOlder, onScroll } = useTranscriptScroll(store, order);
+  const { viewport, virtualizer, focus, intent, loadOlder, onScroll } = useTranscriptScroll(
+    store,
+    order,
+  );
 
   return (
     <div
       className="transcript"
       ref={viewport}
       onScroll={onScroll}
+      {...intent}
       tabIndex={0}
       role="log"
       aria-label="Conversation transcript"
