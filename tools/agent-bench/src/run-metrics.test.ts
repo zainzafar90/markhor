@@ -91,15 +91,19 @@ test("legacy Claude input excludes cache reads; Codex input includes them", () =
   assert.equal(parseUsage(legacy, "opencode").usage.uncachedInput, null);
 });
 
-test("the explicit shape is read as reported", () => {
+const counts = (n: number) => ({
+  uncached_input_tokens: n,
+  cache_read_tokens: n + 1,
+  cache_write_tokens: n + 5,
+  cache_write_5m_tokens: n + 2,
+  cache_write_1h_tokens: n + 3,
+  output_tokens: n + 4,
+  reported_cost_usd: null,
+});
+
+test("the explicit record sums only this run's numbers", () => {
   const parsed = parseUsage(
-    {
-      uncached_input_tokens: 5,
-      cache_read_tokens: 6,
-      cache_write_5m_tokens: 7,
-      cache_write_1h_tokens: 8,
-      output_tokens: 9,
-    },
+    { scope: "tree", completeness: "complete", run: counts(5), session: counts(500), models: [] },
     "codex",
   );
 
@@ -111,6 +115,33 @@ test("the explicit shape is read as reported", () => {
     cacheWrite1h: 8,
     output: 9,
   });
+});
+
+test("unknown children or an unsplit cache write is a lower bound", () => {
+  const run = {
+    uncached_input_tokens: 1,
+    cache_read_tokens: 2,
+    cache_write_tokens: 3,
+    cache_write_5m_tokens: null,
+    cache_write_1h_tokens: null,
+    output_tokens: 4,
+    reported_cost_usd: null,
+  };
+  const unsplit = parseUsage({ scope: "tree", completeness: "complete", run }, "claude");
+  const children = parseUsage(
+    {
+      scope: "self_only",
+      completeness: "children_unknown",
+      run: { ...run, cache_write_5m_tokens: 3, cache_write_1h_tokens: 0 },
+    },
+    "codex",
+  );
+
+  assert.equal(unsplit.shape, "partial");
+  assert.equal(unsplit.usage.cacheWrite5m, 3);
+  assert.equal(unsplit.usage.cacheWrite1h, 0);
+  assert.equal(children.shape, "partial");
+  assert.equal(parseUsage({ completeness: "complete", run: null }, "claude").usage.output, null);
 });
 
 test("unknown stays unknown when summed and priced", () => {

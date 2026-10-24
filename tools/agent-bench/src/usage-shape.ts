@@ -1,4 +1,4 @@
-import { optionalCount, type Json } from "./spec-read.ts";
+import { isObject, optionalCount, type Json } from "./spec-read.ts";
 
 /* null means unknown, never zero */
 export type TokenUsage = {
@@ -9,7 +9,8 @@ export type TokenUsage = {
   output: number | null;
 };
 
-export type UsageShape = "explicit" | "legacy";
+/* legacy and partial are priced as lower bounds */
+export type UsageShape = "explicit" | "partial" | "legacy";
 
 export const NO_USAGE: TokenUsage = {
   uncachedInput: 0,
@@ -27,15 +28,39 @@ export const UNKNOWN_USAGE: TokenUsage = {
   output: null,
 };
 
-/* field names of the planned explicit Usage */
-function explicitUsage(data: Json): TokenUsage {
-  return {
-    uncachedInput: optionalCount(data, "uncached_input_tokens"),
-    cacheRead: optionalCount(data, "cache_read_tokens"),
-    cacheWrite5m: optionalCount(data, "cache_write_5m_tokens"),
-    cacheWrite1h: optionalCount(data, "cache_write_1h_tokens"),
-    output: optionalCount(data, "output_tokens"),
+function explicitUsage(counts: Json): { usage: TokenUsage; split: boolean } {
+  const write5m = optionalCount(counts, "cache_write_5m_tokens");
+  const write1h = optionalCount(counts, "cache_write_1h_tokens");
+  const writeTotal = optionalCount(counts, "cache_write_tokens");
+  const split = write5m !== null && write1h !== null;
+  const base = {
+    uncachedInput: optionalCount(counts, "uncached_input_tokens"),
+    cacheRead: optionalCount(counts, "cache_read_tokens"),
+    output: optionalCount(counts, "output_tokens"),
   };
+
+  if (split) {
+    return { usage: { ...base, cacheWrite5m: write5m, cacheWrite1h: write1h }, split };
+  }
+
+  /* unsplit writes priced as 5 m: lower bound */
+  const cacheWrite1h = writeTotal === null ? null : 0;
+
+  return { usage: { ...base, cacheWrite5m: writeTotal, cacheWrite1h }, split };
+}
+
+/* `run` is this run's delta; `session` is never summed */
+function recordUsage(data: Json): { usage: TokenUsage; shape: UsageShape } {
+  const run = data["run"];
+
+  if (!isObject(run)) {
+    return { usage: UNKNOWN_USAGE, shape: "partial" };
+  }
+
+  const { usage, split } = explicitUsage(run);
+  const complete = data["completeness"] === "complete";
+
+  return { usage, shape: complete && split ? "explicit" : "partial" };
 }
 
 /* legacy input: Codex includes cache reads, Claude doesn't */
@@ -65,8 +90,8 @@ function legacyUsage(data: Json, harness: string): TokenUsage {
 }
 
 export function parseUsage(data: Json, harness: string): { usage: TokenUsage; shape: UsageShape } {
-  if ("uncached_input_tokens" in data) {
-    return { usage: explicitUsage(data), shape: "explicit" };
+  if ("run" in data || "completeness" in data) {
+    return recordUsage(data);
   }
 
   return { usage: legacyUsage(data, harness), shape: "legacy" };
