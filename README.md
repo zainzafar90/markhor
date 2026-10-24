@@ -1,6 +1,6 @@
 # Zenro
 
-A fast, reliable chat UI for native coding agents (Claude Code and Codex now; OpenCode next).
+A fast, reliable chat UI for native coding agents (Claude Code, Codex and OpenCode).
 It runs on your Mac or headless on a VPS, and you reach it from desktop and phone browsers.
 Sends are never lost, duplicated or silently re-sent, even over a bad network.
 
@@ -19,6 +19,7 @@ Sends are never lost, duplicated or silently re-sent, even over a bad network.
 | `crates/server` | `zenro` binary: SQLite journal, queue, dispatcher, HTTP + SSE |
 | `crates/adapter-claude` | Claude Code via `claude -p` stream-json |
 | `crates/adapter-codex` | Codex via `codex app-server` JSON-RPC |
+| `crates/adapter-opencode` | OpenCode via one headless `opencode serve` (v2 HTTP + SSE) |
 | `crates/adapter-fake` | Scriptable fake agent for tests and demos |
 | `apps/web` | React UI (desktop + phone layout) |
 

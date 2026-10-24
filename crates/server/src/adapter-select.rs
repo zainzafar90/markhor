@@ -3,6 +3,7 @@ use std::sync::Arc;
 use zenro_adapter_claude::ClaudeAdapter;
 use zenro_adapter_codex::CodexAdapter;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_adapter_opencode::OpenCodeAdapter;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
 
@@ -46,22 +47,18 @@ impl Adapters {
 pub fn select_adapters(harnesses: &[Harness], barriers: Arc<Barriers>) -> Result<Adapters, String> {
     let entries = harnesses
         .iter()
-        .map(|harness| Ok((*harness, build_adapter(*harness, barriers.clone())?)))
-        .collect::<Result<Vec<_>, String>>()?;
+        .map(|harness| (*harness, build_adapter(*harness, barriers.clone())))
+        .collect();
 
     Adapters::new(entries)
 }
 
 /* the one place a new adapter gets wired */
-fn build_adapter(harness: Harness, barriers: Arc<Barriers>) -> Result<Arc<dyn Adapter>, String> {
+fn build_adapter(harness: Harness, barriers: Arc<Barriers>) -> Arc<dyn Adapter> {
     match harness {
-        Harness::Claude => Ok(Arc::new(ClaudeAdapter::from_env())),
-        Harness::Codex => Ok(Arc::new(CodexAdapter::from_env())),
-        Harness::Fake => Ok(FakeAdapter::new(barriers)),
-        /* integrator: OpenCodeAdapter from_env goes here */
-        Harness::Opencode => Err(format!(
-            "harness {} is not built into this zenro yet",
-            harness.as_str()
-        )),
+        Harness::Claude => Arc::new(ClaudeAdapter::from_env()),
+        Harness::Codex => Arc::new(CodexAdapter::from_env()),
+        Harness::Fake => FakeAdapter::new(barriers),
+        Harness::Opencode => Arc::new(OpenCodeAdapter::from_env()),
     }
 }

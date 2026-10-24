@@ -15,6 +15,7 @@ zenro-contract = { path = "../contract" }
 zenro-adapter-fake = { path = "../adapter-fake" }
 zenro-adapter-claude = { path = "../adapter-claude" }
 zenro-adapter-codex = { path = "../adapter-codex" }
+zenro-adapter-opencode = { path = "../adapter-opencode" }
 axum = { workspace = true }
 clap = { workspace = true }
 futures = { workspace = true }
