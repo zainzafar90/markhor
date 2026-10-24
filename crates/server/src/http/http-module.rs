@@ -14,6 +14,8 @@ pub mod question_routes;
 pub mod read_routes;
 #[path = "http-router.rs"]
 pub mod router;
+#[path = "settings-routes.rs"]
+pub mod settings_routes;
 #[path = "worktree-routes.rs"]
 pub mod worktree_routes;
 #[path = "write-routes.rs"]

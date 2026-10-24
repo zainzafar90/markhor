@@ -1,3 +1,4 @@
+import type { Subagents } from "../contract/chat-settings-contract.ts";
 import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts";
 import type { Block, BlockPage } from "../contract/block-contract.ts";
 import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
@@ -28,6 +29,7 @@ export type MockConversation = {
   requestedTitle: string | null;
   requestedCwd: string | null;
   harness: Harness;
+  subagents: Subagents;
   blocks: Block[];
   positions: Map<string, number>;
   queue: string[];

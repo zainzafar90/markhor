@@ -18,7 +18,7 @@ pub struct Step {
 
 pub struct Normalizer {
     pub(crate) session: String,
-    children: HashSet<String>,
+    pub(crate) children: HashSet<String>,
     pub(crate) asked: HashSet<String>,
     pub(crate) started: bool,
     /* after a reconnect text comes from snapshots */
@@ -28,6 +28,7 @@ pub struct Normalizer {
     pub(crate) calls: HashSet<String>,
     pub(crate) results: HashSet<String>,
     pub(crate) usage: BTreeMap<String, Tokens>,
+    pub(crate) session_total: Option<Tokens>,
 }
 
 impl Normalizer {
@@ -43,6 +44,7 @@ impl Normalizer {
             calls: HashSet::new(),
             results: HashSet::new(),
             usage: BTreeMap::new(),
+            session_total: None,
         }
     }
 
@@ -89,6 +91,10 @@ impl Normalizer {
                 self.started = true;
                 self.usage.insert(message, tokens);
             }
+            BusEvent::SideUsage { id, tokens } => {
+                self.usage.insert(format!("usage:{id}"), tokens);
+            }
+            BusEvent::SessionTotal(tokens) => self.session_total = Some(tokens),
             BusEvent::Delta {
                 message,
                 kind,

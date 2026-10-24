@@ -2,6 +2,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::control::ControlRequest;
+use crate::usage::{ModelMap, SubagentStats, UsageBody};
 
 #[derive(Debug)]
 pub enum Frame {
@@ -117,18 +118,12 @@ pub struct ResultFrame {
     pub errors: Vec<Value>,
     #[serde(default)]
     pub usage: UsageBody,
-}
-
-#[derive(Debug, Default, Deserialize)]
-pub struct UsageBody {
+    #[serde(rename = "modelUsage", default)]
+    pub model_usage: Option<ModelMap>,
     #[serde(default)]
-    pub input_tokens: u64,
+    pub model_usage_since_last_result: Option<ModelMap>,
     #[serde(default)]
-    pub output_tokens: u64,
-    #[serde(default)]
-    pub cache_read_input_tokens: Option<u64>,
-    #[serde(default)]
-    pub cache_creation_input_tokens: Option<u64>,
+    pub subagent_stats: Option<SubagentStats>,
 }
 
 pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {

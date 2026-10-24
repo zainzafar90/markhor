@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use tempfile::TempDir;
 use zenro_adapter_claude::{ClaudeAdapter, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
+use zenro_contract::chat_settings::Subagents;
 use zenro_contract::ids::{NativeSessionId, RunId};
 
 pub struct FakeClaude {
@@ -63,6 +64,7 @@ impl FakeClaude {
             native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
             resume,
             references: Vec::new(),
+            subagents: Subagents::On,
         }
     }
 

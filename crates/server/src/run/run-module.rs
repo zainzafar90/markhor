@@ -14,3 +14,5 @@ pub mod record;
 pub mod recovery;
 #[path = "run-tools.rs"]
 pub mod tools;
+#[path = "run-usage.rs"]
+pub mod usage;

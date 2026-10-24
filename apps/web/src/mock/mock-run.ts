@@ -56,10 +56,19 @@ export function startMockRun(
       emit(journal, conversation, ids, {
         type: "run.usage",
         data: {
-          input_tokens: 1200,
-          output_tokens: 180,
-          cache_read_tokens: 1000,
-          cache_write_tokens: null,
+          scope: "self_only",
+          completeness: "complete",
+          run: {
+            uncached_input_tokens: 200,
+            cache_read_tokens: 1000,
+            cache_write_tokens: null,
+            cache_write_5m_tokens: null,
+            cache_write_1h_tokens: null,
+            output_tokens: 180,
+            reported_cost_usd: null,
+          },
+          session: null,
+          models: [],
         },
       });
       emit(journal, conversation, ids, { type: "run.ended", data: { status: end, error } });

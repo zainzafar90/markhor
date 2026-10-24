@@ -4,5 +4,6 @@
   "cwd": null,
   "harness": null,
   "project_id": "01920000-0000-7000-8000-000000001001",
-  "mode": "worktree"
+  "mode": "worktree",
+  "subagents": null
 }

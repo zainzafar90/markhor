@@ -1,9 +1,11 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::chat_settings::Subagents;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::create::DEFAULT_MODEL;
+use crate::conversation::settings::parse_subagents;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 
@@ -18,6 +20,7 @@ pub struct Claim {
     pub cwd: String,
     pub native_session_id: NativeSessionId,
     pub resume: bool,
+    pub subagents: Subagents,
 }
 
 const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
@@ -48,7 +51,7 @@ pub fn claim_next(
 ) -> Result<Option<Claim>, OpError> {
     let sql = format!(
         "SELECT q.command_id, r.text, r.snapshot_model, r.cwd, c.native_session_id,
-                c.resume_session_id, c.harness
+                c.resume_session_id, c.harness, c.subagents
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -65,11 +68,12 @@ pub fn claim_next(
                 row.get::<_, String>(4)?,
                 row.get::<_, Option<String>>(5)?,
                 row.get::<_, String>(6)?,
+                row.get::<_, String>(7)?,
             ))
         })
         .optional()?;
 
-    let Some((command_id, text, model, cwd, generated, reported, harness)) = next else {
+    let Some((command_id, text, model, cwd, generated, reported, harness, subagents)) = next else {
         return Ok(None);
     };
 
@@ -108,5 +112,6 @@ pub fn claim_next(
         cwd,
         native_session_id: NativeSessionId(native_session_id),
         resume,
+        subagents: parse_subagents(&subagents)?,
     }))
 }

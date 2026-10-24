@@ -15,6 +15,7 @@ const RESET: &str = "
 DELETE FROM block_search;
 DELETE FROM blocks;
 DELETE FROM command_states;
+DELETE FROM usage_checkpoints;
 UPDATE conversations SET revision = 0, next_queue_position = 1, next_ordinal = 1,
     queue_paused_reason = NULL, resume_session_id = NULL;
 ";

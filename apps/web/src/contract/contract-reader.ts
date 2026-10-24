@@ -9,6 +9,7 @@ export type Reader = {
   nullableStr(key: string): string | null;
   uint(key: string): number;
   nullableUint(key: string): number | null;
+  nullableNumber(key: string): number | null;
   bool(key: string): boolean;
   nullableBool(key: string): boolean | null;
   oneOf<T extends string>(key: string, values: readonly T[]): T;
@@ -53,6 +54,14 @@ function asUint(value: unknown, path: string): number {
   return value;
 }
 
+function asNumber(value: unknown, path: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return fail(path, "expected number");
+  }
+
+  return value;
+}
+
 function asString(value: unknown, path: string): string {
   if (typeof value !== "string") {
     return fail(path, "expected string");
@@ -91,6 +100,7 @@ export function readExact(
     nullableStr: (key) => (value[key] === null ? null : asString(value[key], at(key))),
     uint: (key) => asUint(value[key], at(key)),
     nullableUint: (key) => (value[key] === null ? null : asUint(value[key], at(key))),
+    nullableNumber: (key) => (value[key] === null ? null : asNumber(value[key], at(key))),
     bool: (key) => asBool(value[key], at(key)),
     nullableBool: (key) => (value[key] === null ? null : asBool(value[key], at(key))),
     oneOf: (key, values) => {

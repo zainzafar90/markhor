@@ -1,29 +1,79 @@
 use serde_json::Value;
-use zenro_contract::event::Usage;
+use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
-/* each update's last covers new requests only */
-pub fn add_usage(usage: &mut Option<Usage>, params: &Value) {
-    let Some(last) = params.pointer("/tokenUsage/last") else {
-        return;
-    };
-
-    let count = |key: &str| last.get(key).and_then(Value::as_u64);
-    let usage = usage.get_or_insert(Usage {
-        input_tokens: 0,
-        output_tokens: 0,
-        cache_read_tokens: None,
-        cache_write_tokens: None,
-    });
-
-    usage.input_tokens += count("inputTokens").unwrap_or(0);
-    usage.output_tokens += count("outputTokens").unwrap_or(0);
-    usage.cache_read_tokens = add(usage.cache_read_tokens, count("cachedInputTokens"));
-    usage.cache_write_tokens = add(usage.cache_write_tokens, count("cacheWriteInputTokens"));
+/* total is the thread's running sum; last one request */
+#[derive(Debug, Default)]
+pub struct UsageTrack {
+    before_turn: Option<TokenCounts>,
+    total: Option<TokenCounts>,
+    children: bool,
 }
 
-fn add(total: Option<u64>, more: Option<u64>) -> Option<u64> {
-    match (total, more) {
-        (None, None) => None,
-        (total, more) => Some(total.unwrap_or(0) + more.unwrap_or(0)),
+impl UsageTrack {
+    pub fn update(&mut self, params: &Value) {
+        let (Some(total), Some(last)) = (
+            params.pointer("/tokenUsage/total").map(counts),
+            params.pointer("/tokenUsage/last").map(counts),
+        ) else {
+            return;
+        };
+
+        if self.before_turn.is_none() {
+            self.before_turn = total.since(&last);
+        }
+
+        self.total = Some(total);
+    }
+
+    /* a child thread's usage never reaches us */
+    pub fn saw_child(&mut self) {
+        self.children = true;
+    }
+
+    pub fn finish(&mut self) -> Option<Usage> {
+        let total = self.total.take()?;
+        let completeness = if self.children {
+            UsageCompleteness::ChildrenUnknown
+        } else {
+            UsageCompleteness::Complete
+        };
+
+        Some(Usage {
+            scope: UsageScope::SelfOnly,
+            completeness,
+            run: self
+                .before_turn
+                .take()
+                .and_then(|before| total.since(&before)),
+            session: Some(total),
+            models: Vec::new(),
+        })
+    }
+}
+
+/* Codex inputTokens includes cache reads and writes */
+fn counts(breakdown: &Value) -> TokenCounts {
+    let count = |key: &str| breakdown.get(key).and_then(Value::as_u64);
+    let read = count("cachedInputTokens");
+    let written = count("cacheWriteInputTokens");
+    let input = count("inputTokens").unwrap_or(0);
+    let cached = read.unwrap_or(0) + written.unwrap_or(0);
+
+    if cached > input {
+        tracing::warn!(
+            input,
+            cached,
+            "codex reported more cached than input tokens"
+        );
+    }
+
+    TokenCounts {
+        uncached_input_tokens: input.saturating_sub(cached),
+        cache_read_tokens: read,
+        cache_write_tokens: written,
+        cache_write_5m_tokens: None,
+        cache_write_1h_tokens: None,
+        output_tokens: count("outputTokens").unwrap_or(0),
+        reported_cost_usd: None,
     }
 }

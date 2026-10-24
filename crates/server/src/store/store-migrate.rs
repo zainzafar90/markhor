@@ -5,6 +5,8 @@ use crate::store::schema::{
     APPROVALS_DDL, SCHEMA_VERSION, TITLES_DDL, search_backfill, search_ddl,
 };
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
+use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL};
+use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
 use crate::store::schema_workspace::{WORKSPACE_DDL, allow_projectless_journal};
 
 const V1_CONVERSATIONS: &str = "
@@ -75,8 +77,18 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
         conn.execute_batch(QUESTIONS_DDL)?;
     }
 
-    allow_projectless_journal(conn)?;
-    conn.execute_batch(WORKSPACE_DDL)?;
+    if from <= 7 {
+        allow_projectless_journal(conn)?;
+        conn.execute_batch(WORKSPACE_DDL)?;
+    }
+
+    if from <= 8 {
+        conn.execute_batch(SETTINGS_DDL)?;
+        conn.execute_batch(SETTINGS_JOURNAL)?;
+        conn.execute_batch(USAGE_DDL)?;
+        conn.execute_batch(USAGE_JOURNAL)?;
+    }
+
     conn.execute(
         "UPDATE environment SET schema_version = ?1",
         [SCHEMA_VERSION],

@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::event::Usage;
+use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::ending::TurnEnd;
 use crate::items::tool_item;
@@ -20,18 +20,32 @@ fn other_threads_are_ignored() {
     assert!(events(&mut normalizer, "item/agentMessage/delta", params).is_empty());
 }
 
+fn breakdown(input: u64, read: u64, write: u64, output: u64) -> Value {
+    json!({ "inputTokens": input, "cachedInputTokens": read, "cacheWriteInputTokens": write,
+            "outputTokens": output, "reasoningOutputTokens": 0 })
+}
+
+fn counts(uncached: u64, read: u64, write: u64, output: u64) -> TokenCounts {
+    TokenCounts {
+        uncached_input_tokens: uncached,
+        cache_read_tokens: Some(read),
+        cache_write_tokens: Some(write),
+        output_tokens: output,
+        ..TokenCounts::default()
+    }
+}
+
+/* resumed: total already holds earlier turns */
 #[test]
-fn usage_sums_each_update_and_keeps_cached_input() {
+fn usage_is_this_turns_share_of_the_running_total() {
     let mut normalizer = Normalizer::default();
+    let first = json!({ "tokenUsage": {
+        "total": breakdown(1100, 880, 0, 55), "last": breakdown(100, 80, 0, 5) } });
+    let second = json!({ "tokenUsage": {
+        "total": breakdown(1150, 920, 6, 60), "last": breakdown(50, 40, 6, 5) } });
 
-    for (input, cached) in [(100, 80), (50, 40)] {
-        let last = json!({ "inputTokens": input, "cachedInputTokens": cached, "outputTokens": 5 });
-
-        events(
-            &mut normalizer,
-            "thread/tokenUsage/updated",
-            json!({ "tokenUsage": { "last": last } }),
-        );
+    for update in [&first, &first, &second] {
+        events(&mut normalizer, "thread/tokenUsage/updated", update.clone());
     }
 
     let done = json!({ "turn": { "id": "t", "status": "completed" } });
@@ -39,12 +53,33 @@ fn usage_sums_each_update_and_keeps_cached_input() {
     assert_eq!(
         events(&mut normalizer, "turn/completed", done),
         vec![AdapterEvent::Usage(Usage {
-            input_tokens: 150,
-            output_tokens: 10,
-            cache_read_tokens: Some(120),
-            cache_write_tokens: None,
+            scope: UsageScope::SelfOnly,
+            completeness: UsageCompleteness::Complete,
+            run: Some(counts(24, 120, 6, 10)),
+            session: Some(counts(224, 920, 6, 60)),
+            models: Vec::new(),
         })]
     );
+}
+
+#[test]
+fn a_child_thread_makes_the_usage_incomplete() {
+    let mut normalizer = Normalizer::default();
+    let update = json!({ "tokenUsage": {
+        "total": breakdown(10, 0, 0, 1), "last": breakdown(10, 0, 0, 1) } });
+    let child = json!({ "threadId": "child", "itemId": "m", "delta": "hi" });
+
+    events(&mut normalizer, "thread/tokenUsage/updated", update);
+    events(&mut normalizer, "item/agentMessage/delta", child);
+
+    let done = json!({ "turn": { "id": "t", "status": "completed" } });
+    let usage = match &events(&mut normalizer, "turn/completed", done)[..] {
+        [AdapterEvent::Usage(usage)] => usage.clone(),
+        other => panic!("no usage: {other:?}"),
+    };
+
+    assert_eq!(usage.completeness, UsageCompleteness::ChildrenUnknown);
+    assert_eq!(usage.run, Some(counts(10, 0, 0, 1)));
 }
 
 #[test]

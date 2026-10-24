@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::chat_settings::Subagents;
 use crate::event::{ApprovalStatus, ResolveAction};
 use crate::harness::Harness;
 use crate::ids::{ApprovalId, ConversationId, EnvironmentId, ProjectId, WorktreeId};
@@ -27,6 +28,9 @@ pub struct CreateConversation {
     pub project_id: Option<ProjectId>,
     #[serde(default)]
     pub mode: Option<ConversationMode>,
+    /* absent: the harness default */
+    #[serde(default)]
+    pub subagents: Option<Subagents>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -40,6 +44,7 @@ pub struct ConversationCreatedReply {
     pub harness: Harness,
     pub project_id: Option<ProjectId>,
     pub worktree_id: Option<WorktreeId>,
+    pub subagents: Subagents,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

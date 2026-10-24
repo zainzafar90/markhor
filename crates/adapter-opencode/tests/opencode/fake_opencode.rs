@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 use zenro_adapter_opencode::{OpenCodeAdapter, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
+use zenro_contract::chat_settings::Subagents;
 use zenro_contract::ids::{NativeSessionId, RunId};
 
 pub struct FakeOpenCode {
@@ -71,6 +72,7 @@ impl FakeOpenCode {
             native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
             resume: false,
             references: Vec::new(),
+            subagents: Subagents::On,
         }
     }
 

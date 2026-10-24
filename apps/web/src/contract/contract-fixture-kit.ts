@@ -1,4 +1,5 @@
 import { readBrowsePage } from "./browse-contract.ts";
+import { readChatSettings, readChatSettingsReply } from "./chat-settings-contract.ts";
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
 import { readCreateConversation } from "./conversation-contract.ts";
 import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
@@ -14,6 +15,8 @@ import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.t
 
 export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "browse-page.json": readBrowsePage,
+  "chat-settings.json": readChatSettings,
+  "reply-chat-settings.json": readChatSettingsReply,
   "conversation-archive.json": readArchiveConversation,
   "conversation-create-in-project.json": readCreateConversation,
   "project-clone.json": readCloneProject,
@@ -32,7 +35,7 @@ export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "worktree-list.json": readWorktreeList,
 };
 
-const CREATE_OPTIONAL = ["harness", "project_id", "mode"];
+const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
 
 /* fields the contract lets a client omit */
 export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {

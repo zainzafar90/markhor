@@ -35,6 +35,20 @@ fn create_without_harness_field_means_server_default() {
 }
 
 #[test]
+fn subagents_absent_means_default_and_unknown_is_rejected() {
+    let mut body = read_fixture("conversation-create-with-harness");
+    body.as_object_mut().unwrap().remove("subagents");
+
+    let parsed: CreateConversation = serde_json::from_value(body.clone()).unwrap();
+
+    assert_eq!(parsed.subagents, None);
+
+    body["subagents"] = Value::String("auto".to_owned());
+
+    assert!(serde_json::from_value::<CreateConversation>(body).is_err());
+}
+
+#[test]
 fn unknown_harness_is_rejected() {
     let mut body = read_fixture("conversation-create-with-harness");
     body["harness"] = Value::String("pi".to_owned());

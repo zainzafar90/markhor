@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::event::Usage;
+use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::bus::Native;
 use crate::normalize::Normalizer;
@@ -64,10 +64,17 @@ fn usage_sums_steps_once_per_message() {
     assert_eq!(
         normalizer.total_usage(),
         Some(Usage {
-            input_tokens: 17,
-            output_tokens: 4,
-            cache_read_tokens: Some(10),
-            cache_write_tokens: Some(2),
+            scope: UsageScope::SelfOnly,
+            completeness: UsageCompleteness::Complete,
+            run: Some(TokenCounts {
+                uncached_input_tokens: 17,
+                cache_read_tokens: Some(10),
+                cache_write_tokens: Some(2),
+                output_tokens: 4,
+                ..TokenCounts::default()
+            }),
+            session: None,
+            models: Vec::new(),
         })
     );
 }
@@ -115,11 +122,39 @@ fn reconcile_emits_only_what_the_stream_missed() {
     );
     assert_eq!(step.end, Some(Native::Succeeded));
     assert!(again.events.is_empty());
-    assert_eq!(normalizer.total_usage().unwrap().input_tokens, 3);
+    assert_eq!(
+        normalizer
+            .total_usage()
+            .unwrap()
+            .run
+            .unwrap()
+            .uncached_input_tokens,
+        3
+    );
     assert!(
         normalizer
             .reconcile(&messages, "msg_missing")
             .events
             .is_empty()
     );
+}
+
+#[test]
+fn a_child_session_makes_usage_incomplete_and_keeps_the_running_total() {
+    let mut normalizer = Normalizer::new("ses_a");
+    let tokens = json!({"input": 5, "output": 1, "reasoning": 2, "cache": {"read": 0, "write": 0}});
+    let step =
+        json!({"sessionID": "ses_a", "assistantMessageID": "m", "tokens": tokens, "cost": 0.5});
+    let total = json!({"sessionID": "ses_a", "tokens": tokens, "cost": 0.75});
+    let child = json!({"sessionID": "ses_c", "parentID": "ses_a"});
+
+    feed(&mut normalizer, "session.created", child);
+    feed(&mut normalizer, "session.step.ended", step);
+    feed(&mut normalizer, "session.usage.updated", total);
+
+    let usage = normalizer.total_usage().unwrap();
+
+    assert_eq!(usage.completeness, UsageCompleteness::ChildrenUnknown);
+    assert_eq!(usage.run.unwrap().output_tokens, 3);
+    assert_eq!(usage.session.unwrap().reported_cost_usd, Some(0.75));
 }

@@ -1,16 +1,23 @@
 use serde_json::Value;
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/* input excludes cache; output excludes reasoning */
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Tokens {
     pub input: u64,
     pub output: u64,
+    pub reasoning: u64,
     pub cache: Option<(u64, u64)>,
+    pub cost: Option<f64>,
 }
 
 /* TokenUsage.Info; malformed counts are dropped */
-pub fn tokens(value: &Value) -> Option<Tokens> {
+pub fn tokens(value: &Value, cost: Option<&Value>) -> Option<Tokens> {
     let input = value.get("input")?.as_u64()?;
     let output = value.get("output")?.as_u64()?;
+    let reasoning = match value.get("reasoning") {
+        Some(reasoning) => reasoning.as_u64()?,
+        None => 0,
+    };
 
     let cache = value.get("cache").and_then(|cache| {
         let read = cache.get("read")?.as_u64()?;
@@ -22,7 +29,9 @@ pub fn tokens(value: &Value) -> Option<Tokens> {
     Some(Tokens {
         input,
         output,
+        reasoning,
         cache,
+        cost: cost.and_then(Value::as_f64),
     })
 }
 
@@ -68,24 +77,30 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn tokens_keep_cache_only_when_reported() {
+    fn tokens_keep_cache_and_cost_only_when_reported() {
         let full =
-            json!({"input": 10, "output": 2, "reasoning": 0, "cache": {"read": 4, "write": 1}});
+            json!({"input": 10, "output": 2, "reasoning": 3, "cache": {"read": 4, "write": 1}});
 
         assert_eq!(
-            tokens(&full),
+            tokens(&full, Some(&json!(0.25))),
             Some(Tokens {
                 input: 10,
                 output: 2,
+                reasoning: 3,
                 cache: Some((4, 1)),
+                cost: Some(0.25),
             })
         );
+
+        let bare = tokens(&json!({"input": 1, "output": 2}), None).unwrap();
+
+        assert_eq!((bare.cache, bare.cost, bare.reasoning), (None, None, 0));
+        assert_eq!(tokens(&json!("12"), None), None);
+        assert_eq!(tokens(&json!({"input": -1, "output": 2}), None), None);
         assert_eq!(
-            tokens(&json!({"input": 1, "output": 2})).unwrap().cache,
+            tokens(&json!({"input": 1, "output": 2, "reasoning": "x"}), None),
             None
         );
-        assert_eq!(tokens(&json!("12")), None);
-        assert_eq!(tokens(&json!({"input": -1, "output": 2})), None);
     }
 
     #[test]
