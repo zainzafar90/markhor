@@ -14,6 +14,7 @@ use zenro_contract::event::ResyncRequired;
 use zenro_contract::ids::Seq;
 
 use crate::http::error::ApiError;
+use crate::http::query_number::empty_as_none;
 use crate::journal::read::{StoredEvent, events_after};
 use crate::server_app::App;
 use crate::store::handle::Store;
@@ -25,7 +26,9 @@ const HEARTBEAT: Duration = Duration::from_secs(15);
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EventsQuery {
+    #[serde(default, deserialize_with = "empty_as_none")]
     pub after: Option<u64>,
+    #[serde(default, deserialize_with = "empty_as_none")]
     pub generation: Option<u64>,
 }
 

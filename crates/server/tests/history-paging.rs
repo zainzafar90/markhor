@@ -143,6 +143,17 @@ async fn pages_are_newest_first_and_bounded() {
     );
     assert_eq!(client.get(&format!("{path}?limit=101")).await.status, 400);
     assert_eq!(client.get(&format!("{path}?limit=0")).await.status, 400);
+    assert_eq!(client.get(&format!("{path}?before=abc")).await.status, 400);
+
+    let literal: BlockPage = client
+        .get(&format!("{path}?before=&limit=100"))
+        .await
+        .json();
+
+    assert_eq!(
+        literal.blocks[0].ordinal, first.blocks[0].ordinal,
+        "empty before is the newest page"
+    );
 }
 
 #[tokio::test]
