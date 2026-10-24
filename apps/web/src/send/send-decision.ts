@@ -66,7 +66,21 @@ export function decideSendReply(
     case "question_answered":
     case "unsupported":
     case "invalid":
-    case "not_found": {
+    case "not_found":
+    case "path_outside_home":
+    case "path_not_found":
+    case "path_exists":
+    case "not_a_git_repo":
+    case "project_id_conflict":
+    case "project_exists":
+    case "project_not_empty":
+    case "run_active":
+    case "no_changes":
+    case "push_rejected":
+    case "gh_missing":
+    case "gh_logged_out":
+    case "git_failed":
+    case "git_timeout": {
       return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
     }
   }

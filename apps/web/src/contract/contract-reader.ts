@@ -129,6 +129,15 @@ export function readNullableUuid(reader: Reader, key: string): string | null {
   return reader.raw(key) === null ? null : readUuid(reader, key);
 }
 
+/* for optional keys: absent reads as null */
+export function readOptionalStr(reader: Reader, key: string): string | null {
+  return reader.raw(key) === undefined ? null : reader.nullableStr(key);
+}
+
+export function readOptionalUuid(reader: Reader, key: string): string | null {
+  return reader.raw(key) === undefined ? null : readNullableUuid(reader, key);
+}
+
 export function readTag(value: unknown, path: string, tag: string): string {
   if (!isRecord(value)) {
     return fail(path, "expected object");

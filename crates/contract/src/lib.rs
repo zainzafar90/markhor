@@ -1,11 +1,15 @@
 pub mod adapter;
 pub mod block;
+pub mod browse;
 pub mod command;
 pub mod event;
+pub mod git;
 pub mod harness;
 pub mod ids;
+pub mod project;
 pub mod question;
 pub mod reconcile;
 pub mod reply;
 pub mod search;
+pub mod worktree;
 pub mod write;

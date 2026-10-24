@@ -2,7 +2,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::event::{ApprovalStatus, ResolveAction};
 use crate::harness::Harness;
-use crate::ids::{ApprovalId, ConversationId, EnvironmentId};
+use crate::ids::{ApprovalId, ConversationId, EnvironmentId, ProjectId, WorktreeId};
+use crate::worktree::WorktreeRemoval;
+
+/* worktree needs a project; absent means in_folder */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConversationMode {
+    InFolder,
+    Worktree,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -14,6 +23,10 @@ pub struct CreateConversation {
     pub cwd: Option<String>,
     #[serde(default)]
     pub harness: Option<Harness>,
+    #[serde(default)]
+    pub project_id: Option<ProjectId>,
+    #[serde(default)]
+    pub mode: Option<ConversationMode>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,6 +38,8 @@ pub struct ConversationCreatedReply {
     pub cwd: String,
     pub default_model: String,
     pub harness: Harness,
+    pub project_id: Option<ProjectId>,
+    pub worktree_id: Option<WorktreeId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,4 +85,21 @@ pub struct ApprovalReply {
     pub environment_id: EnvironmentId,
     pub approval_id: ApprovalId,
     pub status: ApprovalStatus,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArchiveConversation {
+    #[serde(default)]
+    pub remove_worktree: bool,
+}
+
+/* worktree: null unless removal was asked */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ArchiveReply {
+    pub environment_id: EnvironmentId,
+    pub replayed: bool,
+    pub conversation_id: ConversationId,
+    pub archived: bool,
+    pub worktree: Option<WorktreeRemoval>,
 }

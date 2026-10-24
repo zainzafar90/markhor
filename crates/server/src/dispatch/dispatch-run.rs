@@ -67,6 +67,8 @@ async fn drive(
         model: claim.model,
         native_session_id: claim.native_session_id,
         resume: claim.resume,
+        /* integrator: project references land next */
+        references: Vec::new(),
     };
 
     let (handle, owned) = match start_turn(ctx, claim.harness, request).await {

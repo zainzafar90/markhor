@@ -16,6 +16,7 @@ async fn a_stream_directive_holds_its_token_rate() {
         model: None,
         native_session_id: NativeSessionId("fake".to_owned()),
         resume: false,
+        references: Vec::new(),
     };
     let started = Instant::now();
     let mut handle = adapter.start_turn(request).unwrap();

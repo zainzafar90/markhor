@@ -60,9 +60,14 @@ function snapshot(store: TranscriptStore): Array<Omit<Block, "ordinal"> | undefi
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));
 }
 
+/* project events never reach a transcript */
 const ended = events.filter(
-  (event) => event.type !== "run.dispatch_unknown" && event.type !== "run.reconciled",
+  (event) =>
+    event.type !== "run.dispatch_unknown" &&
+    event.type !== "run.reconciled" &&
+    event.conversation_id !== null,
 );
+const lastSeq = Math.max(...ended.map((event) => event.seq));
 
 test("folding every event fixture yields the server's blocks", async () => {
   assert.equal(events.length, eventFiles.length);
@@ -85,7 +90,7 @@ test("folding every event fixture yields the server's blocks", async () => {
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));
 
   assert.deepEqual(snapshot(store), expected);
-  assert.equal(store.appliedSeq(), 20);
+  assert.equal(store.appliedSeq(), lastSeq);
 });
 
 test("folding is idempotent by seq", async () => {

@@ -1,0 +1,22 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "replayed": false,
+  "project": {
+    "project_id": "01920000-0000-7000-8000-000000001001",
+    "name": "zenro-site",
+    "path": "/home/zain/projects/zenro-site",
+    "default_harness": "claude",
+    "references": [
+      {
+        "path": "/home/zain/samples/cards",
+        "hint": "card patterns are in src/components/cards"
+      },
+      {
+        "path": "/home/zain/samples/landing",
+        "hint": null
+      }
+    ],
+    "created_at": "2026-10-24T03:00:00Z",
+    "last_active_at": "2026-10-24T03:00:00Z"
+  }
+}

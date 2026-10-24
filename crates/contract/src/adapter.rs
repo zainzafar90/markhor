@@ -2,6 +2,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::event::Usage;
 use crate::ids::{NativeSessionId, RunId};
+use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 
@@ -19,6 +20,8 @@ pub struct TurnRequest {
     pub model: Option<String>,
     pub native_session_id: NativeSessionId,
     pub resume: bool,
+    /* read-only folders; deny writes to them */
+    pub references: Vec<ReferenceDir>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

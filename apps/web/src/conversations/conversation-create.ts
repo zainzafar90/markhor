@@ -34,6 +34,8 @@ export async function createConversation(
       title: null,
       cwd: null,
       harness,
+      project_id: null,
+      mode: null,
     });
 
     if (result.kind === "ok") {

@@ -115,6 +115,10 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     queue_paused_reason: paused_reason,
                     harness: parse_harness(&harness)?,
                     attention: attention_kind(status, approval, question),
+                    /* integrator: v8 columns read with server work */
+                    project_id: None,
+                    worktree_id: None,
+                    archived: false,
                 });
             }
 

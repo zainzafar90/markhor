@@ -16,13 +16,26 @@ use crate::rebuild::state::{
 
 /* mirrors each write path, in journal order */
 pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), OpError> {
-    let row = EventRow::from(&envelope);
-    let conversation = envelope.conversation_id;
+    let Some(conversation) = envelope.conversation_id else {
+        /* integrator: project events replay with the server work */
+        return Ok(());
+    };
+
+    let row = EventRow::from(&envelope, conversation);
 
     touch_conversation(conn, conversation, &envelope.at)?;
 
     match envelope.event {
         Event::RunUsage(_) => Ok(()),
+        /* integrator: workspace events replay with the server work */
+        Event::ConversationArchived {}
+        | Event::ConversationUnarchived {}
+        | Event::ProjectCreated(_)
+        | Event::ProjectUpdated(_)
+        | Event::ProjectRemoved { .. }
+        | Event::WorktreeCreated(_)
+        | Event::WorktreeStateChanged { .. }
+        | Event::WorktreePublished { .. } => Ok(()),
         Event::ConversationCreated { title, .. } => set_title(conn, conversation, &title, None),
         Event::ConversationTitled { title, source } => {
             set_title(conn, conversation, &title, Some(source))
