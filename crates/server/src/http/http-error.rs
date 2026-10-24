@@ -1,0 +1,70 @@
+use axum::Json;
+use axum::http::{HeaderValue, StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use zenro_contract::ids::EnvironmentId;
+use zenro_contract::reply::{ErrorCode, ErrorReply};
+
+use crate::op_error::OpError;
+
+#[derive(Debug)]
+pub struct ApiError {
+    pub environment_id: Option<EnvironmentId>,
+    pub code: ErrorCode,
+    pub message: String,
+    pub retry_after_secs: Option<u64>,
+}
+
+impl ApiError {
+    pub fn new(
+        environment_id: Option<EnvironmentId>,
+        code: ErrorCode,
+        message: impl Into<String>,
+    ) -> Self {
+        Self {
+            environment_id,
+            code,
+            message: message.into(),
+            retry_after_secs: None,
+        }
+    }
+
+    pub fn invalid(environment_id: EnvironmentId, message: impl Into<String>) -> Self {
+        Self::new(Some(environment_id), ErrorCode::Invalid, message)
+    }
+
+    pub fn from_op(environment_id: EnvironmentId, error: OpError) -> Self {
+        match error {
+            OpError::Rejected { code, message } => Self::new(Some(environment_id), code, message),
+            OpError::Persistence(detail) => {
+                tracing::error!(%detail, "persistence failed; outcome unknown to client");
+
+                Self::new(
+                    Some(environment_id),
+                    ErrorCode::PersistenceFailed,
+                    "not confirmed; retry with the same id",
+                )
+            }
+        }
+    }
+}
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        let status = StatusCode::from_u16(self.code.http_status())
+            .unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+        let body = ErrorReply {
+            environment_id: self.environment_id,
+            error: self.code,
+            message: self.message,
+        };
+        let mut response = (status, Json(body)).into_response();
+
+        if let Some(seconds) = self.retry_after_secs {
+            response
+                .headers_mut()
+                .insert(header::RETRY_AFTER, HeaderValue::from(seconds));
+        }
+
+        response
+    }
+}

@@ -1,0 +1,129 @@
+use std::sync::Arc;
+use std::time::Duration;
+
+use tokio::sync::watch;
+use zenro_adapter_fake::Point;
+use zenro_contract::adapter::{TurnEndStatus, TurnHandle, TurnRequest};
+use zenro_contract::event::RunEndStatus;
+
+use crate::dispatch::pump::pump_events;
+use crate::dispatch::scheduler::Dispatcher;
+use crate::op_error::OpError;
+use crate::queue::claim::Claim;
+use crate::run::record::{RunOutcome, RunScope, record_end};
+
+const START_TIMEOUT: Duration = Duration::from_secs(30);
+
+pub async fn run_claimed(ctx: Arc<Dispatcher>, claim: Claim, interrupt: watch::Receiver<bool>) {
+    let scope = RunScope {
+        meta: ctx.store.meta(),
+        conversation_id: claim.conversation_id,
+        command_id: claim.command_id,
+        run_id: claim.run_id,
+    };
+
+    if let Err(error) = drive(&ctx, claim, &scope, interrupt).await {
+        tracing::error!(run_id = %scope.run_id, %error, "run recording failed mid-run");
+
+        let outcome = RunOutcome::Unknown {
+            reason: format!("server could not record the run: {error}"),
+        };
+
+        if let Err(error) = finish(&ctx, &scope, outcome).await {
+            tracing::error!(run_id = %scope.run_id, %error, "boot recovery will mark this run");
+        }
+    }
+
+    ctx.active_runs.remove(scope.run_id);
+    ctx.barriers.reach(Point::AfterEnded).await;
+    ctx.scheduler.notify_one();
+}
+
+/* dispatch step 2: start the turn */
+async fn drive(
+    ctx: &Arc<Dispatcher>,
+    claim: Claim,
+    scope: &RunScope,
+    interrupt: watch::Receiver<bool>,
+) -> Result<(), OpError> {
+    ctx.barriers.reach(Point::AfterClaim).await;
+
+    if *interrupt.borrow() {
+        let outcome = RunOutcome::Ended {
+            status: RunEndStatus::Interrupted,
+            error: Some("interrupted before the turn started".to_owned()),
+        };
+
+        return finish(ctx, scope, outcome).await;
+    }
+
+    let request = TurnRequest {
+        run_id: claim.run_id,
+        cwd: claim.cwd,
+        text: claim.text,
+        model: claim.model,
+        native_session_id: claim.native_session_id,
+        resume: claim.resume,
+    };
+
+    let handle = match start_turn(ctx, request).await {
+        Ok(handle) => handle,
+        Err(outcome) => return finish(ctx, scope, outcome).await,
+    };
+
+    let outcome = pump_events(ctx, scope, handle, interrupt).await?;
+
+    finish(ctx, scope, outcome).await
+}
+
+async fn start_turn(ctx: &Arc<Dispatcher>, request: TurnRequest) -> Result<TurnHandle, RunOutcome> {
+    let adapter = ctx.adapter.clone();
+    let started = tokio::time::timeout(
+        START_TIMEOUT,
+        tokio::task::spawn_blocking(move || adapter.start_turn(request)),
+    )
+    .await;
+
+    match started {
+        Ok(Ok(Ok(handle))) => Ok(handle),
+        Ok(Ok(Err(error))) => Err(RunOutcome::Ended {
+            status: RunEndStatus::Failed,
+            error: Some(error.to_string()),
+        }),
+        Ok(Err(join)) => Err(RunOutcome::Unknown {
+            reason: format!("start_turn panicked: {join}"),
+        }),
+        Err(_) => Err(RunOutcome::Unknown {
+            reason: "start_turn timed out".to_owned(),
+        }),
+    }
+}
+
+pub async fn finish(
+    ctx: &Arc<Dispatcher>,
+    scope: &RunScope,
+    outcome: RunOutcome,
+) -> Result<(), OpError> {
+    let scope = *scope;
+
+    tracing::info!(run_id = %scope.run_id, ?outcome, "run ended");
+
+    ctx.store
+        .write(move |tx| record_end(tx, &scope, outcome))
+        .await
+}
+
+pub fn outcome_from_end(status: TurnEndStatus, error: Option<String>) -> RunOutcome {
+    let status = match status {
+        TurnEndStatus::Completed => RunEndStatus::Completed,
+        TurnEndStatus::Failed => RunEndStatus::Failed,
+        TurnEndStatus::Interrupted => RunEndStatus::Interrupted,
+        TurnEndStatus::Unknown => {
+            return RunOutcome::Unknown {
+                reason: error.unwrap_or("adapter reported an unknown outcome".to_owned()),
+            };
+        }
+    };
+
+    RunOutcome::Ended { status, error }
+}

@@ -1,0 +1,85 @@
+use std::sync::Arc;
+use std::time::Duration;
+
+use tokio::sync::{Notify, watch};
+use zenro_adapter_fake::{Barriers, Point};
+use zenro_contract::adapter::Adapter;
+use zenro_contract::ids::RunId;
+
+use crate::dispatch::active_runs::ActiveRuns;
+use crate::dispatch::run::run_claimed;
+use crate::op_error::OpError;
+use crate::queue::claim::{claim_next, ready_conversations};
+use crate::store::handle::Store;
+
+const RETRY_DELAY: Duration = Duration::from_secs(1);
+
+pub struct Dispatcher {
+    pub store: Store,
+    pub adapter: Arc<dyn Adapter>,
+    pub active_runs: Arc<ActiveRuns>,
+    pub scheduler: Arc<Notify>,
+    pub barriers: Arc<Barriers>,
+}
+
+/* one loop; the claim enforces one run per conversation */
+pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<bool>) {
+    loop {
+        if *shutdown.borrow() {
+            return;
+        }
+
+        let retry = match dispatch_ready(&ctx).await {
+            Ok(()) => false,
+            Err(error) => {
+                tracing::error!(%error, "dispatch pass failed; retrying");
+                true
+            }
+        };
+
+        tokio::select! {
+            () = ctx.scheduler.notified() => {}
+            _ = shutdown.changed() => return,
+            () = tokio::time::sleep(RETRY_DELAY), if retry => {}
+        }
+    }
+}
+
+async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
+    let ready = ctx.store.read(|conn| ready_conversations(conn)).await?;
+
+    if ready.is_empty() {
+        return Ok(());
+    }
+
+    ctx.barriers.reach(Point::BeforeClaim).await;
+
+    for conversation_id in ready {
+        let run_id = RunId::new_v7();
+        let interrupt = ctx.active_runs.register(run_id);
+        let claimed = ctx
+            .store
+            .write(move |tx| claim_next(tx, conversation_id, run_id))
+            .await;
+
+        match claimed {
+            Ok(Some(claim)) => {
+                tracing::info!(
+                    %conversation_id,
+                    command_id = %claim.command_id,
+                    %run_id,
+                    "claimed command"
+                );
+                tokio::spawn(run_claimed(ctx.clone(), claim, interrupt));
+            }
+            Ok(None) => ctx.active_runs.remove(run_id),
+            Err(error) => {
+                ctx.active_runs.remove(run_id);
+
+                return Err(error);
+            }
+        }
+    }
+
+    Ok(())
+}
