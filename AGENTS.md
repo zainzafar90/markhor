@@ -11,7 +11,7 @@ Read these before working:
 ## Safety
 
 - Native Claude Code, Codex and OpenCode only. Preserve their native login, billing, permissions and sessions.
-- Commit locally on `master`. Don't push, deploy, buy anything, read or copy credentials, run live agent
+- Commit locally on `main` (the old plan lives on `legacy-plan`). Don't push, deploy, buy anything, read or copy credentials, run live agent
   prompts, or change auth or security settings without Zain's explicit OK.
 - Never claim a check passed without running it. Say what wasn't verified.
 - Anything deferred goes in the morning summary or a debt note right away.
