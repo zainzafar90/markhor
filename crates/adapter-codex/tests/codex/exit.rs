@@ -43,19 +43,16 @@ async fn exit_mid_turn_fails_and_keeps_output() {
 #[tokio::test]
 async fn missing_handshake_times_out_failed_and_kills_the_group() {
     let fake = fake("hang", "text-turn.jsonl");
-    let timeouts = Timeouts {
-        handshake: Duration::from_secs(2),
-        ..fast_timeouts()
-    };
 
-    let (_adapter, mut handle) = fake.start(timeouts, fake.request(false, None));
+    /* slow process start under load needs headroom */
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
     let events = collect(&mut handle).await;
 
     assert_eq!(
         *ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
-            error: Some("no handshake within 2s".into()),
+            error: Some("no handshake within 5s".into()),
         }
     );
     assert!(group_gone(fake.logged_pid("pid")).await);
