@@ -10,6 +10,8 @@ pub mod control;
 pub mod fixture;
 #[path = "test-flow.rs"]
 pub mod flow;
+#[path = "test-seed.rs"]
+pub mod seed;
 #[path = "test-server.rs"]
 pub mod server;
 #[path = "test-sse.rs"]
