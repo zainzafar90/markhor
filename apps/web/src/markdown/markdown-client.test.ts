@@ -82,7 +82,7 @@ test("an older result never replaces a newer one already shown", () => {
   const shown: string[] = [];
 
   client.render("txt:1", "ab", (parsed) => shown.push(parsed.text));
-  cache.put("abc", docFor("abc"), 6);
+  cache.put("abc", docFor("abc"), 6, "txt:1");
   client.render("txt:1", "abc", (parsed) => shown.push(parsed.text));
   answer(calls[0]);
 
@@ -106,6 +106,28 @@ test("a cache hit answers without the worker; released slots still fill the cach
   client.render("txt:2", "hello", (parsed) => shown.push(parsed.text));
   assert.deepEqual(shown, ["hello"]);
   assert.equal(calls.length, 1);
+});
+
+test("a block streamed across switches keeps only its newest prefix", (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+
+  const { link, calls } = fakeLink();
+  const cache = createMarkdownCache();
+  const client = createMarkdownClient({ link, cache });
+
+  for (const text of ["a", "ab", "abc"]) {
+    client.render("txt:1", text, () => {});
+    answer(calls.at(-1));
+    client.release("txt:1");
+    context.mock.timers.tick(STREAM_THROTTLE_MS);
+  }
+
+  client.render("txt:1", "abcd", () => {});
+  client.release("txt:1");
+  answer(calls.at(-1));
+
+  assert.equal(cache.size(), 1, "older prefixes are never asked for again");
+  assert.ok(client.peek("abcd"));
 });
 
 test("a failed parse keeps the plain text and lets newer text parse", (context) => {
