@@ -31,7 +31,7 @@ async fn a_second_server_on_the_same_folder_exits_with_a_clear_error() {
 async fn harnesses_without_an_adapter_are_refused_at_startup() {
     let dir = tempfile::tempdir().unwrap();
 
-    for (harness, wording) in [("codex", "not built"), ("opencode", "not built")] {
+    for (harness, wording) in [("opencode", "not built")] {
         let (status, stderr) = zenro_exit(dir.path(), &["--harness", harness]).await;
 
         assert!(!status.success(), "{harness}: {status:?}");

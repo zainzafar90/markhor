@@ -1241,6 +1241,7 @@ dependencies = [
  "tracing-subscriber",
  "uuid",
  "zenro-adapter-claude",
+ "zenro-adapter-codex",
  "zenro-adapter-fake",
  "zenro-contract",
 ]

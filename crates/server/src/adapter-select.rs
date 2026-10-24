@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use zenro_adapter_claude::ClaudeAdapter;
+use zenro_adapter_codex::CodexAdapter;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
@@ -55,9 +56,10 @@ pub fn select_adapters(harnesses: &[Harness], barriers: Arc<Barriers>) -> Result
 fn build_adapter(harness: Harness, barriers: Arc<Barriers>) -> Result<Arc<dyn Adapter>, String> {
     match harness {
         Harness::Claude => Ok(Arc::new(ClaudeAdapter::from_env())),
+        Harness::Codex => Ok(Arc::new(CodexAdapter::from_env())),
         Harness::Fake => Ok(FakeAdapter::new(barriers)),
-        /* integrator: CodexAdapter and OpenCodeAdapter from_env go here */
-        Harness::Codex | Harness::Opencode => Err(format!(
+        /* integrator: OpenCodeAdapter from_env goes here */
+        Harness::Opencode => Err(format!(
             "harness {} is not built into this zenro yet",
             harness.as_str()
         )),
