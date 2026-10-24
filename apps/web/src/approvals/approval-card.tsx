@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import type { Decision } from "../contract/approval-contract.ts";
-import { useNewestPendingApproval } from "../transcript/transcript-hooks.ts";
+import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { approvalCardView, type ApprovalCardView } from "./approval-card-state.ts";
 import { useApprovalDecision } from "./use-approval-decision.ts";
@@ -104,7 +104,7 @@ export function ApprovalCard(props: {
   const { store, block } = props;
   const { local, decide } = useApprovalDecision(store, block.block_id, block.approval_id);
   const view = approvalCardView(block.status, local);
-  const newest = useNewestPendingApproval(store) === block.block_id;
+  const newest = useNewestAwaiting(store) === block.block_id;
   const tone = view.kind === "resolved" ? view.status : "pending";
 
   return (

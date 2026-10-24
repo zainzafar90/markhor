@@ -2,9 +2,11 @@ import type { ApprovalDecision } from "../contract/approval-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type { CreateConversation, RenameConversation } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
+import type { QuestionAnswerBody } from "../contract/question-contract.ts";
 import type { OkReply, ResolveCommand } from "../contract/reply-contract.ts";
 import { PAGE_LIMIT, type ApiResult } from "../api/zenro-api.ts";
 import { decideMockApproval } from "./mock-approval.ts";
+import { answerMockQuestion } from "./mock-question.ts";
 import { submitMockCommand } from "./mock-command-submit.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
 import { createJournal, emit, readPage, type MockConversation } from "./mock-journal.ts";
@@ -115,6 +117,8 @@ export function createMockServer(options: MockServerOptions) {
     resolveCommand,
     decideApproval: (approvalId: string, body: ApprovalDecision) =>
       decideMockApproval(journal, approvalId, body),
+    answerQuestion: (questionId: string, body: QuestionAnswerBody) =>
+      answerMockQuestion(journal, questionId, body),
     environment: () => ({
       environment_id: journal.environmentId,
       journal_generation: journal.generation,

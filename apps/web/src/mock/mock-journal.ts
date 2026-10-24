@@ -4,6 +4,11 @@ import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
 import type { TitleSource } from "../contract/conversation-contract.ts";
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
+import type {
+  AgentQuestion,
+  QuestionAnswerBody,
+  QuestionStatus,
+} from "../contract/question-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { foldEvent } from "../transcript/transcript-fold.ts";
 
@@ -40,6 +45,17 @@ export type MockApproval = {
   onDecided(decision: Decision): void;
 };
 
+export type MockQuestion = {
+  id: string;
+  conversationId: string;
+  runId: string;
+  commandId: string;
+  status: QuestionStatus;
+  questions: AgentQuestion[];
+  body: QuestionAnswerBody | null;
+  onAnswered(body: QuestionAnswerBody): void;
+};
+
 export type MockJournal = {
   environmentId: string;
   harnesses: readonly Harness[];
@@ -50,6 +66,7 @@ export type MockJournal = {
   commands: Map<string, MockCommand>;
   blobs: Map<string, string>;
   approvals: Map<string, MockApproval>;
+  questions: Map<string, MockQuestion>;
   listeners: Set<(event: ZenroEvent) => void>;
 };
 
@@ -65,6 +82,7 @@ export function createJournal(harnesses: readonly Harness[]): MockJournal {
     commands: new Map(),
     blobs: new Map(),
     approvals: new Map(),
+    questions: new Map(),
     listeners: new Set(),
   };
 }

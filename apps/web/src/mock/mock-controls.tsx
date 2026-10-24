@@ -70,6 +70,10 @@ export function MockControls(props: { mock: MockApi }): ReactElement {
             or <code>/approve-hang</code> in a message to script the run.
           </p>
           <p className="mock-hint">
+            <code>/question</code>, <code>/question-text</code> or <code>/question-hang</code> ask
+            the user.
+          </p>
+          <p className="mock-hint">
             <code>/recover-not-started</code>, <code>/recover-completed</code>,{" "}
             <code>/recover-interrupted</code> or <code>/recover-unknown</code> simulate a crash and
             its recovery.

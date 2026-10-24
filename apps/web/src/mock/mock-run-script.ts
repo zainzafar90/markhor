@@ -8,7 +8,9 @@ const PREVIEW_LIMIT = 4_096;
 
 export const AWAIT_APPROVAL = "await_approval";
 
-export type MockStep = EventBody | typeof AWAIT_APPROVAL;
+export const AWAIT_QUESTION = "await_question";
+
+export type MockStep = EventBody | typeof AWAIT_APPROVAL | typeof AWAIT_QUESTION;
 
 const REPLY = [
   "## Streaming plan",
@@ -99,6 +101,10 @@ export function scriptFor(journal: MockJournal, text: string, runId: string): Mo
 
   if (text.includes("/approve")) {
     return [reasoning, AWAIT_APPROVAL];
+  }
+
+  if (text.includes("/question")) {
+    return [reasoning, AWAIT_QUESTION];
   }
 
   const body = text.includes("/long")

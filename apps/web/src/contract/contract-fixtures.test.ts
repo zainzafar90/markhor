@@ -22,6 +22,7 @@ import {
   readOkReply,
   readResolveCommand,
 } from "./reply-contract.ts";
+import { readQuestionAnswerBody, readQuestionReply } from "./question-contract.ts";
 import { readSearchResults } from "./search-contract.ts";
 
 const FIXTURE_DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
@@ -30,6 +31,9 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "approval-decision.json": readApprovalDecision,
   "block-approval.json": (value) => readBlock(value, "block"),
   "block-page.json": readBlockPage,
+  "block-question.json": (value) => readBlock(value, "block"),
+  "question-answer.json": readQuestionAnswerBody,
+  "reply-question.json": readQuestionReply,
   "block-user-recovered.json": (value) => readBlock(value, "block"),
   "command-resolve.json": readResolveCommand,
   "command-submit-interrupt.json": readSubmitCommand,

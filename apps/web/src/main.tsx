@@ -13,6 +13,8 @@ import "./styles/markdown.css";
 import "./styles/markdown-code.css";
 import "./styles/tool.css";
 import "./styles/approval.css";
+import "./styles/question.css";
+import "./styles/question-field.css";
 import "./styles/composer.css";
 import "./styles/harness.css";
 import "./styles/search.css";

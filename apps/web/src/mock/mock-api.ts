@@ -120,6 +120,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     resumeQueue: (conversationId) => write(() => server.resumeQueue(conversationId)),
     resolveCommand: (commandId, body) => write(() => server.resolveCommand(commandId, body)),
     decideApproval: (approvalId, body) => write(() => server.decideApproval(approvalId, body)),
+    answerQuestion: (questionId, body) => write(() => server.answerQuestion(questionId, body)),
     getBlocks: (conversationId, before) => read(() => server.getBlocks(conversationId, before)),
     getBlob: (blobId) => read(() => server.getBlob(blobId)),
     search: (q, conversationId, limit) =>

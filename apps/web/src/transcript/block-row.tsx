@@ -11,6 +11,9 @@ import { UserMessage } from "./user-message.tsx";
 const ApprovalCard = lazy(() =>
   import("../approvals/approval-card.tsx").then((module) => ({ default: module.ApprovalCard })),
 );
+const QuestionCard = lazy(() =>
+  import("../questions/question-card.tsx").then((module) => ({ default: module.QuestionCard })),
+);
 
 function AssistantText(props: { block: Extract<Block, { kind: "assistant_text" }> }): ReactElement {
   const { block_id, text } = props.block;
@@ -80,6 +83,13 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return (
         <Suspense fallback={null}>
           <ApprovalCard store={props.store} block={block} />
+        </Suspense>
+      );
+    }
+    case "question": {
+      return (
+        <Suspense fallback={null}>
+          <QuestionCard store={props.store} block={block} />
         </Suspense>
       );
     }

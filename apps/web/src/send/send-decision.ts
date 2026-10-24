@@ -63,6 +63,7 @@ export function decideSendReply(
     case "conversation_id_conflict":
     case "run_mismatch":
     case "approval_resolved":
+    case "question_answered":
     case "unsupported":
     case "invalid":
     case "not_found": {
