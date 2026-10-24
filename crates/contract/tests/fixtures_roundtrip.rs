@@ -11,6 +11,7 @@ use zenro_contract::block::{Block, BlockPage, ConversationList};
 use zenro_contract::command::{CommandKind, SubmitCommand, fingerprint};
 use zenro_contract::event::{EventEnvelope, ResyncRequired};
 use zenro_contract::ids::{ConversationId, RunId};
+use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
 use zenro_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorReply};
 use zenro_contract::search::SearchResults;
 use zenro_contract::write::{
@@ -88,6 +89,13 @@ const TYPED: &[FixtureCheck] = &[
     ("conversation-list", assert_round_trip::<ConversationList>),
     ("block-page", assert_round_trip::<BlockPage>),
     ("block-approval", assert_round_trip::<Block>),
+    ("block-question", assert_round_trip::<Block>),
+    ("question-answer", assert_round_trip::<QuestionAnswerBody>),
+    ("reply-question", assert_round_trip::<QuestionReply>),
+    (
+        "reply-error-question-answered",
+        assert_round_trip::<ErrorReply>,
+    ),
     ("block-user-recovered", assert_round_trip::<Block>),
     (
         "approval-decision",

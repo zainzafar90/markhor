@@ -22,6 +22,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     match envelope.event {
         Event::RunUsage(_) => Ok(()),
+        /* integrator: questions land with the server work */
+        Event::RunQuestionAsked { .. } | Event::RunQuestionAnswered { .. } => Ok(()),
         Event::ConversationCreated { title, .. } => set_title(conn, conversation, &title, None),
         Event::ConversationTitled { title, source } => {
             set_title(conn, conversation, &title, Some(source))

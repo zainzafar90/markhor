@@ -1,0 +1,12 @@
+{
+  "action": "answer",
+  "answers": [
+    {
+      "question_id": "q1",
+      "labels": [
+        "Node test"
+      ],
+      "other": null
+    }
+  ]
+}

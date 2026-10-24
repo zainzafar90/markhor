@@ -18,6 +18,7 @@ fn label(block: &Block) -> String {
         BlockKind::RunStatus { .. } => "end".to_owned(),
         BlockKind::Reasoning { .. } => "reasoning".to_owned(),
         BlockKind::Approval { tool_name, .. } => format!("approval:{tool_name}"),
+        BlockKind::Question { .. } => "question".to_owned(),
     }
 }
 

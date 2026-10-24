@@ -1,0 +1,23 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 20,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": "01920000-0000-7000-8000-00000000b001",
+  "command_id": "01920000-0000-7000-8000-00000000a001",
+  "at": "2026-10-24T03:00:00Z",
+  "type": "run.question_answered",
+  "data": {
+    "question_id": "01920000-0000-7000-8000-00000000f001",
+    "status": "answered",
+    "answers": [
+      {
+        "question_id": "q1",
+        "labels": [
+          "Node test"
+        ],
+        "other": null
+      }
+    ]
+  }
+}

@@ -4,8 +4,9 @@ use crate::command::Receipt;
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
-    NativeSessionId, RunId, Seq,
+    NativeSessionId, QuestionId, RunId, Seq,
 };
+use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::ReconcileOutcome;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -83,6 +84,17 @@ pub enum Event {
     RunApprovalResolved {
         approval_id: ApprovalId,
         status: ApprovalStatus,
+    },
+    #[serde(rename = "run.question_asked")]
+    RunQuestionAsked {
+        question_id: QuestionId,
+        questions: Vec<AgentQuestion>,
+    },
+    #[serde(rename = "run.question_answered")]
+    RunQuestionAnswered {
+        question_id: QuestionId,
+        status: QuestionStatus,
+        answers: Vec<AnswerItem>,
     },
     #[serde(rename = "run.reconciled")]
     RunReconciled {

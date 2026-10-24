@@ -98,6 +98,7 @@ impl Adapter for CodexAdapter {
             interrupt: interrupt_tx,
             decisions: decisions_tx,
             process_group: Some(leader),
+            answers: tokio::sync::mpsc::channel(16).0,
         })
     }
 

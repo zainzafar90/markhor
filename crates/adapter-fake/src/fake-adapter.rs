@@ -141,6 +141,7 @@ impl Adapter for FakeAdapter {
             interrupt,
             decisions,
             process_group,
+            answers: tokio::sync::mpsc::channel(16).0,
         })
     }
 

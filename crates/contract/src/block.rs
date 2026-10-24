@@ -4,8 +4,10 @@ use crate::command::CommandStatus;
 use crate::event::{ApprovalStatus, RunEndStatus};
 use crate::harness::Harness;
 use crate::ids::{
-    ApprovalId, BlobId, BlockId, CommandId, EnvironmentId, JournalGeneration, RunId, Seq,
+    ApprovalId, BlobId, BlockId, CommandId, EnvironmentId, JournalGeneration, QuestionId, RunId,
+    Seq,
 };
+use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::RecoveryNote;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -54,6 +56,12 @@ pub enum BlockKind {
         status: RunEndStatus,
         error: Option<String>,
     },
+    Question {
+        question_id: QuestionId,
+        questions: Vec<AgentQuestion>,
+        status: QuestionStatus,
+        answers: Vec<AnswerItem>,
+    },
     Approval {
         approval_id: ApprovalId,
         tool_name: String,
@@ -80,6 +88,10 @@ pub fn reasoning_block_id(run_id: RunId, index: u32) -> BlockId {
 
 pub fn tool_block_id(run_id: RunId, tool_id: &str) -> BlockId {
     BlockId(format!("tool:{run_id}:{tool_id}"))
+}
+
+pub fn question_block_id(question_id: QuestionId) -> BlockId {
+    BlockId(format!("qst:{question_id}"))
 }
 
 pub fn approval_block_id(approval_id: ApprovalId) -> BlockId {
