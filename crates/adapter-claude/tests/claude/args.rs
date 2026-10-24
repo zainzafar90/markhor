@@ -1,7 +1,7 @@
 use crate::fake_claude::{FakeClaude, collect, fake, fast_timeouts};
 use zenro_contract::adapter::TurnRequest;
 
-const BASE_ARGS: [&str; 9] = [
+const BASE_ARGS: [&str; 11] = [
     "-p",
     "--input-format",
     "stream-json",
@@ -11,6 +11,8 @@ const BASE_ARGS: [&str; 9] = [
     "--include-partial-messages",
     "--permission-mode",
     "default",
+    "--permission-prompt-tool",
+    "stdio",
 ];
 
 async fn run(fake: &FakeClaude, request: TurnRequest) -> Vec<String> {

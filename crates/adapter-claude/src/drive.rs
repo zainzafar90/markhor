@@ -2,25 +2,24 @@ use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
 
 use crate::adapter::Timeouts;
+use crate::approval::Approvals;
 use crate::ending::TurnFacts;
+use crate::escalation::Escalation;
 use crate::group::ProcessGroup;
 use crate::normalize::{Normalizer, Stop};
 use crate::stdin::StdinLink;
-use crate::wire::{interrupt_request_line, parse_frame};
+use crate::wire::{Frame, parse_frame};
+
+mod signals;
 
 pub enum Outcome {
     Stopped(Stop),
     NoResult(Option<String>),
     AdapterGone,
     ConsumerGone,
-}
-
-enum Escalation {
-    Terminate(Instant),
-    Kill(Instant),
 }
 
 pub struct Driver {
@@ -30,12 +29,15 @@ pub struct Driver {
     pub normalizer: Normalizer,
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
+    pub decisions: mpsc::Receiver<ApprovalDecision>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
     pub interrupt_id: String,
     pub started: Instant,
     last_output: Instant,
     interrupt_open: bool,
+    decisions_open: bool,
+    approvals: Approvals,
     escalation: Option<Escalation>,
     exited: bool,
 }
@@ -45,7 +47,11 @@ impl Driver {
         stdin: StdinLink,
         normalizer: Normalizer,
         events: mpsc::Sender<AdapterEvent>,
-        channels: (watch::Receiver<bool>, watch::Receiver<()>),
+        channels: (
+            watch::Receiver<bool>,
+            mpsc::Receiver<ApprovalDecision>,
+            watch::Receiver<()>,
+        ),
         timeouts: Timeouts,
         interrupt_id: String,
     ) -> Self {
@@ -58,12 +64,15 @@ impl Driver {
             normalizer,
             events,
             interrupt: channels.0,
-            shutdown: channels.1,
+            decisions: channels.1,
+            shutdown: channels.2,
             timeouts,
             interrupt_id,
             started: now,
             last_output: now,
             interrupt_open: true,
+            decisions_open: true,
+            approvals: Approvals::default(),
             escalation: None,
             exited: false,
         }
@@ -102,8 +111,9 @@ impl Driver {
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
                 }
+                decision = self.decisions.recv(), if self.decisions_open => self.on_decision(decision),
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
-                _ = sleep_until(watchdog), if !self.facts.interrupted => {
+                _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
                 status = child.wait(), if !self.exited => {
@@ -130,6 +140,10 @@ impl Driver {
             }
         };
 
+        if let Frame::ControlRequest(control) = frame {
+            return self.on_control_request(control).await;
+        }
+
         let normalized = self.normalizer.frame(frame, self.facts.interrupted);
 
         for event in normalized.events {
@@ -141,40 +155,8 @@ impl Driver {
         normalized.stop.map(Outcome::Stopped)
     }
 
-    fn on_interrupt_signal(&mut self, sender_alive: bool) {
-        if !sender_alive {
-            self.interrupt_open = false;
-
-            return;
-        }
-
-        if !*self.interrupt.borrow_and_update() {
-            return;
-        }
-
-        self.facts.interrupted = true;
-        self.stdin.send(interrupt_request_line(&self.interrupt_id));
-        self.escalation = Some(Escalation::Terminate(
-            Instant::now() + self.timeouts.interrupt_grace,
-        ));
-    }
-
-    fn escalate(&mut self, group: &ProcessGroup) {
-        match self.escalation.take() {
-            Some(Escalation::Terminate(_)) => {
-                group.terminate();
-                self.escalation = Some(Escalation::Kill(Instant::now() + self.timeouts.kill_grace));
-            }
-            Some(Escalation::Kill(_)) => group.kill(),
-            None => {}
-        }
-    }
-
-    fn escalation_deadline(&self) -> Instant {
-        match self.escalation {
-            Some(Escalation::Terminate(at) | Escalation::Kill(at)) => at,
-            None => self.started,
-        }
+    fn watchdog_armed(&self) -> bool {
+        !self.facts.interrupted && !self.approvals.is_pending()
     }
 
     fn watchdog_deadline(&self) -> Instant {

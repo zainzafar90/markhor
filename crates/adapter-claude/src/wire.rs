@@ -1,6 +1,8 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::control::ControlRequest;
+
 #[derive(Debug)]
 pub enum Frame {
     System(SystemFrame),
@@ -8,6 +10,7 @@ pub enum Frame {
     Assistant(MessageFrame),
     User(MessageFrame),
     Result(ResultFrame),
+    ControlRequest(ControlRequest),
     Other(String),
 }
 
@@ -139,6 +142,7 @@ pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
         "assistant" => Frame::Assistant(serde_json::from_value(value)?),
         "user" => Frame::User(serde_json::from_value(value)?),
         "result" => Frame::Result(serde_json::from_value(value)?),
+        "control_request" => Frame::ControlRequest(serde_json::from_value(value)?),
         other => Frame::Other(other.to_owned()),
     };
 
