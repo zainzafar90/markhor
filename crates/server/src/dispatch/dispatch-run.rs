@@ -72,6 +72,9 @@ async fn drive(
         Err(outcome) => return finish(ctx, scope, outcome).await,
     };
 
+    ctx.active_runs
+        .attach_decisions(scope.run_id, handle.decisions.clone());
+
     let outcome = pump_events(ctx, scope, handle, interrupt).await?;
 
     finish(ctx, scope, outcome).await
@@ -139,4 +142,17 @@ pub fn outcome_from_end(status: TurnEndStatus, error: Option<String>) -> RunOutc
     };
 
     RunOutcome::Ended { status, error }
+}
+
+pub fn closed_outcome(saw_anything: bool) -> RunOutcome {
+    let reason = "adapter closed its events without Ended".to_owned();
+
+    if saw_anything {
+        return RunOutcome::Ended {
+            status: RunEndStatus::Failed,
+            error: Some(reason),
+        };
+    }
+
+    RunOutcome::Unknown { reason }
 }

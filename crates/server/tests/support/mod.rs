@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 
+#[path = "test-approval.rs"]
+pub mod approval;
 #[path = "test-binary.rs"]
 pub mod binary;
 #[path = "test-client.rs"]

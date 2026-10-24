@@ -1,5 +1,6 @@
 use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
+use crate::approval::expire::expire_all_pending;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 use crate::run::record::{RunOutcome, RunScope, record_end};
@@ -49,6 +50,8 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
 
                 record_end(tx, scope, outcome)?;
             }
+
+            expire_all_pending(tx, meta)?;
 
             Ok(scopes)
         })
