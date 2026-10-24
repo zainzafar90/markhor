@@ -2,6 +2,20 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  scrollbar-width: thin;
+}
+
+:root {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+input,
+textarea {
+  caret-color: var(--accent-tint);
 }
 
 html,
@@ -67,7 +81,9 @@ pre {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 120ms ease;
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
 }
 
 .button:hover:not(:disabled) {
@@ -127,6 +143,9 @@ pre {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
 }
 
 .icon-button:hover {
@@ -134,7 +153,32 @@ pre {
   color: var(--text);
 }
 
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
 .boot-status {
   padding: var(--space-8);
   color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

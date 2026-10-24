@@ -4,18 +4,38 @@ import { fillerTurns, seedConversation } from "./mock-seed.ts";
 
 export const PERF_MESSAGE_COUNT = 50_000;
 
-export function createDemoMockApi(perf: boolean): MockApi {
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/* backdates a seed so the sidebar shows ages */
+function lastActive(api: MockApi, conversationId: string, daysAgo: number): void {
+  const conversation = api.server.journal.conversations.get(conversationId);
+
+  if (!conversation) {
+    throw new Error("mock seed: conversation to backdate is missing");
+  }
+
+  conversation.lastActivityAt = new Date(Date.now() - daysAgo * DAY_MS).toISOString();
+}
+
+export function createDemoMockApi(options: { perf: boolean; empty: boolean }): MockApi {
   const api = createMockApi({
     stepDelayMs: 50,
     latencyMs: 40,
     harnesses: ["claude", "codex", "opencode"],
   });
 
-  if (perf) {
+  if (options.empty) {
+    return api;
+  }
+
+  if (options.perf) {
     seedConversation(api, "50,000 messages", fillerTurns(PERF_MESSAGE_COUNT / 2));
     return probeStream(api);
   }
 
+  lastActive(api, seedConversation(api, "Cold open query plan", fillerTurns(2)), 12);
+  lastActive(api, seedConversation(api, "Tailscale HTTPS flag", fillerTurns(3), "codex"), 5);
+  lastActive(api, seedConversation(api, "Encrypted backups to R2", fillerTurns(4)), 1.2);
   seedConversation(api, "Paging long transcripts", fillerTurns(60));
   seedConversation(
     api,

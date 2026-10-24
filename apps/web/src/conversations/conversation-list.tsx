@@ -1,89 +1,105 @@
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { awaitsUser } from "../approvals/approval-attention.ts";
-import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
-import type { Harness } from "../contract/harness-contract.ts";
-import { HarnessBadge } from "../harness/harness-badge.tsx";
-import { AttentionChip } from "./attention-chip.tsx";
+import { CRACKED_GARDEN, StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
 import { ConversationRow } from "./conversation-row.tsx";
-import type { CreationState } from "./use-conversation-creator.ts";
+import { ConversationRowSignal } from "./conversation-row-signal.tsx";
+import { rowSignal } from "./sidebar-row-signal.ts";
+import type { SidebarRow, SidebarSections } from "./sidebar-rows.ts";
 import { useConversationRename } from "./use-conversation-rename.ts";
 import { useConversations } from "./use-conversations.ts";
 
-const STATUS_LABEL: Record<ConversationStatus | "creating" | "failed", string> = {
-  idle: "Idle",
-  queued: "Queued",
-  running: "Running",
-  paused: "Queue paused",
-  needs_attention: "Needs attention",
-  creating: "Creating",
-  failed: "Not created",
-};
-
-type Row = {
-  id: string;
-  title: string;
-  status: keyof typeof STATUS_LABEL;
-  harness: Harness | null;
-  awaitsUser: boolean;
-  known: boolean;
-};
-
-export function sidebarRows(
-  list: readonly ConversationSummary[],
-  creations: ReadonlyMap<string, CreationState>,
-): Row[] {
-  const known = new Set(list.map((item) => item.conversation_id));
-  const pending = [...creations]
-    .filter(([id]) => !known.has(id))
-    .map(([id, state]): Row => ({
-      id,
-      title: "New chat",
-      status: state.kind,
-      harness: state.harness,
-      awaitsUser: false,
-      known: false,
-    }));
-
-  return [
-    ...pending,
-    ...list.map((item): Row => ({
-      id: item.conversation_id,
-      title: item.title,
-      status: item.status,
-      harness: item.harness,
-      awaitsUser: awaitsUser(item),
-      known: true,
-    })),
-  ];
-}
-
 export type ConversationListProps = {
   selected: string | null;
-  creations: ReadonlyMap<string, CreationState>;
+  sections: SidebarSections;
+  settledOpen: boolean;
+  now: number;
+  onSettledOpen(open: boolean): void;
   onSelect(id: string): void;
 };
 
-export function ConversationList(props: ConversationListProps): ReactElement {
-  const { preloader, sync } = useAppSession();
-  const conversations = useConversations();
+function RowItems(props: ConversationListProps & { rows: readonly SidebarRow[] }): ReactElement {
+  const { preloader } = useAppSession();
   const rename = useConversationRename();
-  const rows = sidebarRows(conversations.data ?? [], props.creations);
 
   /* a chat still being created has no blocks yet */
-  function preload(row: Row): void {
-    if (row.status !== "creating" && row.status !== "failed") {
+  function preload(row: SidebarRow): void {
+    if (row.known) {
       preloader.hover(row.id);
     }
   }
 
   return (
     <>
-      {conversations.isPending && <p className="sidebar-note">Loading conversations…</p>}
+      {props.rows.map((row) => (
+        <li key={row.id} className="conversation-item">
+          <ConversationRow
+            id={row.id}
+            title={row.title}
+            current={row.id === props.selected}
+            onRename={row.known ? (title) => rename(row.id, title) : null}
+            onSelect={() => props.onSelect(row.id)}
+            onPreload={() => preload(row)}
+            onLeave={() => preloader.leave(row.id)}
+          >
+            <span className="conversation-title">{row.title}</span>
+            <ConversationRowSignal signal={rowSignal(row)} now={props.now} />
+          </ConversationRow>
+        </li>
+      ))}
+    </>
+  );
+}
+
+function SettledFold(props: ConversationListProps): ReactElement | null {
+  const listId = useId();
+  const { settled } = props.sections;
+
+  if (settled.length === 0) {
+    return null;
+  }
+
+  return (
+    <li className="settled">
+      <button
+        type="button"
+        className="settled-toggle"
+        aria-expanded={props.settledOpen}
+        aria-controls={listId}
+        onClick={() => props.onSettledOpen(!props.settledOpen)}
+      >
+        <span>
+          Settled <span className="tabular">({settled.length})</span>
+        </span>
+        <span className="settled-rule" aria-hidden="true" />
+        <svg
+          className="settled-caret"
+          viewBox="0 0 16 16"
+          width="12"
+          height="12"
+          aria-hidden="true"
+        >
+          <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
+      </button>
+      <ul id={listId} className="conversation-list-nested" hidden={!props.settledOpen}>
+        {props.settledOpen && <RowItems {...props} rows={settled} />}
+      </ul>
+    </li>
+  );
+}
+
+export function ConversationList(props: ConversationListProps): ReactElement {
+  const conversations = useConversations();
+  const { active, settled } = props.sections;
+  const empty = active.length === 0 && settled.length === 0;
+
+  return (
+    <>
+      {conversations.isPending && <p className="sidebar-note">Loading chats…</p>}
       {conversations.isError && (
-        <div className="sidebar-note" role="alert">
-          <p>Conversations failed to load: {conversations.error.message}</p>
+        <StateArt art={CRACKED_GARDEN} className="sidebar-state" role="alert">
+          <p>Chats didn't load: {conversations.error.message}</p>
           <button
             type="button"
             className="button small"
@@ -91,33 +107,16 @@ export function ConversationList(props: ConversationListProps): ReactElement {
           >
             Try again
           </button>
-        </div>
+        </StateArt>
       )}
-      {conversations.isSuccess && rows.length === 0 && (
-        <p className="sidebar-note">No conversations yet.</p>
+      {conversations.isSuccess && empty && (
+        <StateArt art={ZEN_GARDEN} className="sidebar-state">
+          <p>Nothing here yet. Start a chat.</p>
+        </StateArt>
       )}
       <ul className="conversation-list">
-        {rows.map((row) => (
-          <li key={row.id} className="conversation-item">
-            <ConversationRow
-              id={row.id}
-              title={row.title}
-              current={row.id === props.selected}
-              onRename={row.known ? (title) => rename(row.id, title) : null}
-              onSelect={() => props.onSelect(row.id)}
-              onPreload={() => preload(row)}
-              onLeave={() => preloader.leave(row.id)}
-            >
-              <span className={`status-dot dot-${row.status}`} aria-hidden="true" />
-              <span className="conversation-title">{row.title}</span>
-              {row.awaitsUser && <AttentionChip store={sync.peek(row.id)} />}
-              <HarnessBadge harness={row.harness} />
-              {!row.awaitsUser && (
-                <span className="visually-hidden">, {STATUS_LABEL[row.status]}</span>
-              )}
-            </ConversationRow>
-          </li>
-        ))}
+        <RowItems {...props} rows={active} />
+        <SettledFold {...props} />
       </ul>
     </>
   );

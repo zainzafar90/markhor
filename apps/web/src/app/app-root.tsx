@@ -38,7 +38,7 @@ export function AppRoot(): ReactElement {
 
     import("../mock/mock-demo.ts")
       .then(({ createDemoMockApi }) => {
-        const mock = createDemoMockApi(mode.perf);
+        const mock = createDemoMockApi({ perf: mode.perf, empty: mode.empty });
         setApi({ kind: "ready", api: mock, mock });
       })
       .catch((error: unknown) => {
