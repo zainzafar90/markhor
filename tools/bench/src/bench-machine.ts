@@ -35,12 +35,14 @@ export async function machineInfo(chromium: string, root: string): Promise<Machi
       ? await read("sysctl", ["-n", "machdep.cpu.brand_string"], "unknown")
       : (cpus()[0]?.model ?? "unknown");
 
+  const dirty = (await read("git", ["-C", root, "status", "--porcelain"], "")) !== "";
+
   return {
     chip: `${chip}, ${cpus().length} cores`,
     ramGiB: Math.round(totalmem() / 1024 ** 3),
     os,
     chromium,
     node: process.version,
-    commit: await read("git", ["-C", root, "rev-parse", "--short", "HEAD"], "unknown"),
+    commit: `${await read("git", ["-C", root, "rev-parse", "--short", "HEAD"], "unknown")}${dirty ? "+dirty" : ""}`,
   };
 }
