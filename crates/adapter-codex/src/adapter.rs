@@ -9,6 +9,7 @@ use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
 };
 use crate::reconcile::reconcile_thread;
+use crate::reference::ReferenceGuard;
 use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
@@ -69,6 +70,7 @@ impl Adapter for CodexAdapter {
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
         validate_request(&request)?;
 
+        let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
         let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
 
         let runtime = tokio::runtime::Handle::try_current()
@@ -83,6 +85,7 @@ impl Adapter for CodexAdapter {
 
         let setup = TurnSetup {
             request,
+            guard,
             child,
             group,
             events: events_tx,

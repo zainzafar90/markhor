@@ -10,11 +10,13 @@ use crate::adapter::Timeouts;
 use crate::drive::{Driver, Outcome, Stop};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::group::ProcessGroup;
+use crate::reference::ReferenceGuard;
 use crate::session::Session;
 use crate::stdin::spawn_writer;
 
 pub struct TurnSetup {
     pub request: TurnRequest,
+    pub guard: ReferenceGuard,
     pub child: Child,
     pub group: ProcessGroup,
     pub events: mpsc::Sender<AdapterEvent>,
@@ -28,6 +30,7 @@ pub struct TurnSetup {
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         request,
+        guard,
         mut child,
         group,
         events,
@@ -56,6 +59,7 @@ pub async fn run_turn(setup: TurnSetup) {
         events.clone(),
         (interrupt, shutdown, decisions, answers),
         timeouts,
+        guard,
     );
 
     let outcome = driver.drive(stdout, &mut child, &group).await;
