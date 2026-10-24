@@ -37,6 +37,7 @@
   --motion-fast: 120ms;
   --motion: 160ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --card-band-bg: color-mix(in srgb, var(--text) 5%, var(--bg-raised));
 
   --rail-width: 56px;
   --sidebar-width: 264px;
