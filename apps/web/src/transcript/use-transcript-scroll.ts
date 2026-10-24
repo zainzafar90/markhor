@@ -1,10 +1,10 @@
 import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
+import { keepsFollowing, type FollowState } from "./transcript-follow.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { useTranscriptFocus } from "./use-transcript-focus.ts";
 
-const STICK_DISTANCE_PX = 72;
 const LOAD_OLDER_DISTANCE_PX = 800;
 
 const ESTIMATES: Record<string, number> = {
@@ -35,7 +35,7 @@ export function useTranscriptScroll(
   order: readonly string[],
 ): TranscriptScroll {
   const viewport = useRef<HTMLDivElement | null>(null);
-  const stuck = useRef(true);
+  const follow = useRef<FollowState>({ stuck: true, followTop: null });
   const anchor = useRef<Anchor | null>(null);
   const virtualizer = useVirtualizer({
     count: order.length,
@@ -72,8 +72,7 @@ export function useTranscriptScroll(
       return;
     }
 
-    stuck.current =
-      element.scrollHeight - element.scrollTop - element.clientHeight < STICK_DISTANCE_PX;
+    follow.current.stuck = keepsFollowing(follow.current, element);
 
     if (
       phase.kind === "ready" &&
@@ -104,7 +103,7 @@ export function useTranscriptScroll(
   }, [order, virtualizer]);
 
   const unstick = useCallback(() => {
-    stuck.current = false;
+    follow.current.stuck = false;
   }, []);
   const focus = useTranscriptFocus(store, order, virtualizer, unstick);
 
@@ -112,8 +111,9 @@ export function useTranscriptScroll(
   useLayoutEffect(() => {
     const element = viewport.current;
 
-    if (element && stuck.current) {
+    if (element && follow.current.stuck) {
       element.scrollTop = element.scrollHeight;
+      follow.current.followTop = element.scrollTop;
     }
   });
 

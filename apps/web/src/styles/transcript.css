@@ -123,8 +123,6 @@
 
 .assistant-text {
   padding: var(--space-2) 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .recovered-label {
@@ -164,11 +162,10 @@
   text-overflow: ellipsis;
 }
 
-.reasoning p {
+.reasoning-body {
   margin: var(--space-1) 0 0;
   padding-left: var(--space-3);
-  border-left: 2px solid var(--border);
-  white-space: pre-wrap;
+  border-left: var(--md-quote-bar) solid var(--border);
 }
 
 .run-status {
