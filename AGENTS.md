@@ -1,32 +1,17 @@
 # Zenro repository entry point
 
-All code follows the [engineering base](ENGINEERING.md); it overrides older plan docs.
+Read these before working:
+1. [ENGINEERING.md](ENGINEERING.md): code rules. They override everything else.
+2. [README.md](README.md): what exists and how to run and check it.
+3. The contract in `docs/superpowers/specs/` (wave 1, runtime and v2). Only the integrator changes
+   `crates/contract`; a piece that needs a change asks.
 
-Start with the short [basic requirements](BASIC_REQUIREMENTS.md). Claude Code is
-the primary builder, Sol reviews and the coordinator assigns bounded work. Keep
-one writer; detailed docs support the working vertical slice.
+`agent-workspace-plan/` and `.legacy/` are background only. Don't follow their process or status files.
 
-The canonical engineering plan remains in `agent-workspace-plan/`. Read and follow
-`agent-workspace-plan/AGENTS.md` before any task, then its `START_HERE.md`,
-`state/STATUS.md`, `state/OPEN_QUESTIONS.md`, `docs/DECISIONS.md`, and the selected
-ticket and acceptance scenarios under `spec/`. Paths in that package's instructions
-are relative to `agent-workspace-plan/` unless explicitly repository-relative.
+## Safety
 
-Native Claude Code, Codex and OpenCode are required; Pi is excluded as a runtime.
-Preserve native authentication, billing, permissions and session ownership. Never
-claim documentation or a plan check proves runtime acceptance.
-
-Use stacked phase branches (`phase/m0`, then `phase/m1` from reviewed M0), not
-new branches per feature. Preserve existing branches/commits; record phase bases.
-
-Keep one repository writer. Commit bounded changes locally; do not push, deploy,
-purchase infrastructure, read/copy credentials, run live provider prompts or change
-authentication/security settings without the corresponding authorization. Record
-decisions, blockers, debt and actual verification in the package's existing state
-and evidence files. Stop at the task boundary requested by the coordinator.
-
-Plan check from the repository root:
-
-```sh
-python3 agent-workspace-plan/tools/check_plan.py
-```
+- Native Claude Code, Codex and OpenCode only. Preserve their native login, billing, permissions and sessions.
+- Commit locally on `master`. Don't push, deploy, buy anything, read or copy credentials, run live agent
+  prompts, or change auth or security settings without Zain's explicit OK.
+- Never claim a check passed without running it. Say what wasn't verified.
+- Anything deferred goes in the morning summary or a debt note right away.
