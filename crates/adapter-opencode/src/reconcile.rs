@@ -1,0 +1,130 @@
+use serde_json::Value;
+use zenro_contract::adapter::AdapterEvent;
+
+use crate::normalize::{Normalizer, Step};
+use crate::payload::{content_text, error_text, tokens};
+use crate::wire::{Kind, Native, tool_id};
+
+impl Normalizer {
+    /* messages are oldest first; anchor is our prompt */
+    pub fn reconcile(&mut self, messages: &[Value], anchor: &str) -> Step {
+        let mine = |message: &&Value| {
+            message.get("type").and_then(Value::as_str) == Some("user")
+                && message.get("id").and_then(Value::as_str) == Some(anchor)
+        };
+
+        let Some(start) = messages.iter().position(|message| mine(&message)) else {
+            return Step::default();
+        };
+
+        let mut step = Step::relevant(Vec::new());
+
+        for message in &messages[start + 1..] {
+            match message.get("type").and_then(Value::as_str) {
+                Some("assistant") => {
+                    self.started = true;
+                    step.events.extend(self.assistant(message));
+                }
+                Some("idle") => {
+                    step.end = Some(idle_outcome(message));
+
+                    break;
+                }
+                Some("user") => break,
+                _ => {}
+            }
+        }
+
+        step
+    }
+
+    fn assistant(&mut self, message: &Value) -> Vec<AdapterEvent> {
+        let id = message
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let items = message.get("content").and_then(Value::as_array);
+
+        let mut text = String::new();
+        let mut reasoning = String::new();
+        let mut tools = Vec::new();
+
+        for item in items.into_iter().flatten() {
+            let body = item.get("text").and_then(Value::as_str).unwrap_or_default();
+
+            match item.get("type").and_then(Value::as_str) {
+                Some("text") => text.push_str(body),
+                Some("reasoning") => reasoning.push_str(body),
+                Some("tool") => tools.extend(self.tool(id, item)),
+                _ => {}
+            }
+        }
+
+        let completed = message.pointer("/time/completed").is_some();
+
+        if let Some(tokens) = message.get("tokens").and_then(tokens).filter(|_| completed) {
+            self.usage.insert(id.to_owned(), tokens);
+        }
+
+        let mut events: Vec<AdapterEvent> = Vec::new();
+
+        events.extend(self.catch_up(id, Kind::Reasoning, &reasoning));
+        events.extend(self.catch_up(id, Kind::Text, &text));
+        events.extend(tools);
+
+        events
+    }
+
+    fn tool(&mut self, message: &str, item: &Value) -> Vec<AdapterEvent> {
+        let call = item.get("id").and_then(Value::as_str).unwrap_or_default();
+        let name = item.get("name").and_then(Value::as_str).map(str::to_owned);
+        let state = item.get("state").unwrap_or(&Value::Null);
+        let tool = tool_id(message, call);
+
+        let status = state
+            .get("status")
+            .and_then(Value::as_str)
+            .unwrap_or("streaming");
+
+        if status == "streaming" {
+            return Vec::new();
+        }
+
+        let input = state
+            .get("input")
+            .cloned()
+            .unwrap_or(Value::Null)
+            .to_string();
+        let mut events: Vec<AdapterEvent> =
+            self.call(tool.clone(), name, input).into_iter().collect();
+
+        let result = match status {
+            "completed" => Some((
+                false,
+                content_text(state.get("content").unwrap_or(&Value::Null)),
+            )),
+            "error" => Some((
+                true,
+                error_text(state.get("error").unwrap_or(&Value::Null)).unwrap_or_default(),
+            )),
+            _ => None,
+        };
+
+        if let Some((is_error, output)) = result {
+            events.extend(self.result(tool, is_error, output));
+        }
+
+        events
+    }
+}
+
+fn idle_outcome(message: &Value) -> Native {
+    let error = || error_text(message.get("error").unwrap_or(&Value::Null));
+
+    match message.get("outcome").and_then(Value::as_str) {
+        Some("succeeded") => Native::Succeeded,
+        Some("interrupted") => Native::Interrupted,
+        Some("failed") => Native::Failed(error()),
+        other => Native::Failed(Some(format!("unknown idle outcome {other:?}"))),
+    }
+}

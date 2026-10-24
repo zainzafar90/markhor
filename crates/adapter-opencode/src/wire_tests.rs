@@ -1,0 +1,59 @@
+use super::*;
+use serde_json::json;
+
+fn frame(kind: &str, data: Value) -> Option<Frame> {
+    parse_frame(&json!({"id": "evt_1", "type": kind, "data": data}))
+}
+
+#[test]
+fn frames_without_a_session_are_dropped() {
+    assert_eq!(frame("server.heartbeat", json!({})), None);
+    assert_eq!(parse_frame(&json!({"type": "x"})), None);
+}
+
+#[test]
+fn tool_frames_key_by_message_and_call() {
+    let called = frame(
+        "session.tool.called",
+        json!({"sessionID": "ses_1", "assistantMessageID": "msg_a", "id": "call_1", "input": {"path": "/x"}}),
+    );
+
+    assert_eq!(
+        called.unwrap().event,
+        BusEvent::ToolCalled {
+            tool: "msg_a:call_1".into(),
+            input: r#"{"path":"/x"}"#.into(),
+        }
+    );
+}
+
+#[test]
+fn permission_keeps_its_source_tool() {
+    let asked = frame(
+        "permission.asked",
+        json!({"id": "per_1", "sessionID": "ses_1", "action": "external_directory",
+               "resources": ["/tmp/*"], "source": {"type": "tool", "messageID": "msg_a", "id": "call_1"}}),
+    );
+
+    assert_eq!(
+        asked.unwrap().event,
+        BusEvent::Permission {
+            id: "per_1".into(),
+            action: "external_directory".into(),
+            tool: Some("msg_a:call_1".into()),
+        }
+    );
+}
+
+#[test]
+fn failed_execution_carries_the_error() {
+    let failed = frame(
+        "session.execution.failed",
+        json!({"sessionID": "ses_1", "error": {"type": "provider.auth", "message": ""}}),
+    );
+
+    assert_eq!(
+        failed.unwrap().event,
+        BusEvent::ExecutionEnded(Native::Failed(Some("provider.auth".into())))
+    );
+}
