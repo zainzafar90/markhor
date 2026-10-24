@@ -1,0 +1,5 @@
+{
+  "environment_id": null,
+  "error": "persistence_failed",
+  "message": "not stored; retry with the same command_id"
+}
