@@ -1,9 +1,11 @@
 import type { Block } from "../contract/block-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
+import { createRunClock, type RunClock } from "./transcript-run-clock.ts";
 
 /* remembers which run each command started */
 export type RunTracker = {
+  clock: RunClock;
   trackBlocks(changed: readonly Block[]): void;
   trackEvent(event: ZenroEvent, changed: readonly Block[]): void;
   activeRunId(blocks: BlockIndex): string | null;
@@ -31,6 +33,7 @@ function findActiveRunId(blocks: BlockIndex, runs: ReadonlyMap<string, string>):
 
 export function createRunTracker(): RunTracker {
   const runs = new Map<string, string>();
+  const clock = createRunClock();
 
   function trackBlocks(changed: readonly Block[]): void {
     for (const block of changed) {
@@ -41,12 +44,14 @@ export function createRunTracker(): RunTracker {
   }
 
   return {
+    clock,
     trackBlocks,
     trackEvent(event, changed) {
       if (event.type === "run.started" && event.command_id && event.run_id) {
         runs.set(event.command_id, event.run_id);
       }
 
+      clock.track(event);
       trackBlocks(changed);
     },
     activeRunId: (blocks) => findActiveRunId(blocks, runs),

@@ -3,6 +3,7 @@ import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import type { JumpTarget, TranscriptPhase } from "./transcript-phase.ts";
+import type { RunClock } from "./transcript-run-clock.ts";
 
 /* last newest pages, kept across reloads */
 export type TranscriptSnapshots = {
@@ -24,6 +25,7 @@ export type TranscriptStore = {
   focus(): string | null;
   clearFocus(): void;
   activeRunId(): string | null;
+  runClock: RunClock;
   appliedSeq(): number;
   applyEvent(event: ZenroEvent): void;
   load(): Promise<void>;
