@@ -1,0 +1,107 @@
+import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+
+import type { TranscriptStore } from "./transcript-store.ts";
+
+const STICK_DISTANCE_PX = 72;
+const LOAD_OLDER_DISTANCE_PX = 800;
+
+const ESTIMATES: Record<string, number> = { cmd: 72, txt: 140, rsn: 44, tool: 48, run: 12 };
+
+type Anchor = { key: string; offset: number; firstKey: string | undefined };
+
+export type TranscriptScroll = {
+  viewport: RefObject<HTMLDivElement | null>;
+  virtualizer: Virtualizer<HTMLDivElement, Element>;
+  loadOlder(): void;
+  onScroll(): void;
+};
+
+function estimateFor(blockId: string | undefined): number {
+  return ESTIMATES[blockId?.split(":")[0] ?? ""] ?? 80;
+}
+
+export function useTranscriptScroll(
+  store: TranscriptStore,
+  order: readonly string[],
+): TranscriptScroll {
+  const viewport = useRef<HTMLDivElement | null>(null);
+  const stuck = useRef(true);
+  const anchor = useRef<Anchor | null>(null);
+  const virtualizer = useVirtualizer({
+    count: order.length,
+    getScrollElement: () => viewport.current,
+    estimateSize: (index) => estimateFor(order[index]),
+    getItemKey: (index) => order[index] ?? index,
+    overscan: 6,
+    paddingStart: 56,
+    paddingEnd: 8,
+  });
+
+  const loadOlder = useCallback(() => {
+    const element = viewport.current;
+    const first = virtualizer
+      .getVirtualItems()
+      .find((item) => item.end > (element?.scrollTop ?? 0));
+
+    if (first) {
+      anchor.current = {
+        key: String(first.key),
+        offset: first.start - (element?.scrollTop ?? 0),
+        firstKey: order[0],
+      };
+    }
+
+    void store.loadOlder();
+  }, [order, store, virtualizer]);
+
+  const onScroll = useCallback(() => {
+    const element = viewport.current;
+    const phase = store.phase();
+
+    if (!element) {
+      return;
+    }
+
+    stuck.current =
+      element.scrollHeight - element.scrollTop - element.clientHeight < STICK_DISTANCE_PX;
+
+    if (
+      phase.kind === "ready" &&
+      phase.hasOlder &&
+      phase.older.kind === "idle" &&
+      element.scrollTop < LOAD_OLDER_DISTANCE_PX
+    ) {
+      loadOlder();
+    }
+  }, [loadOlder, store]);
+
+  /* keep the reading position when older pages prepend */
+  useLayoutEffect(() => {
+    const saved = anchor.current;
+
+    if (!saved || saved.firstKey === order[0]) {
+      return;
+    }
+
+    anchor.current = null;
+
+    const index = order.indexOf(saved.key);
+    const start = virtualizer.measurementsCache[index]?.start;
+
+    if (start !== undefined) {
+      virtualizer.scrollToOffset(start - saved.offset);
+    }
+  }, [order, virtualizer]);
+
+  /* follow the stream while at the bottom */
+  useLayoutEffect(() => {
+    const element = viewport.current;
+
+    if (element && stuck.current) {
+      element.scrollTop = element.scrollHeight;
+    }
+  });
+
+  return { viewport, virtualizer, loadOlder, onScroll };
+}

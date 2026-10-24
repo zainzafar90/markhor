@@ -1,0 +1,71 @@
+.mock-controls,
+.perf-panel {
+  position: fixed;
+  z-index: 40;
+  font-size: var(--text-xs);
+}
+
+.mock-controls {
+  bottom: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.perf-panel {
+  right: var(--space-3);
+}
+
+.mock-toggle {
+  padding: var(--space-1) var(--space-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.mock-panel,
+.perf-panel {
+  display: grid;
+  gap: var(--space-2);
+  width: 220px;
+  margin-bottom: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.mock-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mock-hint {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.perf-panel {
+  bottom: 120px;
+}
+
+.perf-panel dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.perf-panel dt {
+  color: var(--text-muted);
+}
+
+.perf-panel dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  text-align: right;
+}

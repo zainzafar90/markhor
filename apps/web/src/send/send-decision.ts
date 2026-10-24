@@ -1,0 +1,71 @@
+import type { CommandStatus } from "../contract/command-contract.ts";
+import type { AcceptedReply, ErrorCode } from "../contract/reply-contract.ts";
+import { backoffDelayMs } from "../api/retry-backoff.ts";
+import type { ApiResult } from "../api/zenro-api.ts";
+
+export type RefreshTarget = "none" | "conversation" | "conversations";
+
+export type SendDecision =
+  | { kind: "accepted"; status: CommandStatus }
+  | { kind: "retry"; reason: string; delayMs: number; rateLimited: boolean }
+  | { kind: "rejected"; code: ErrorCode; message: string; refresh: RefreshTarget }
+  | { kind: "blocked"; code: "unauthorized" | "environment_mismatch"; message: string };
+
+const REJECT_REFRESH: Partial<Record<ErrorCode, RefreshTarget>> = {
+  run_mismatch: "conversation",
+  not_found: "conversations",
+};
+
+/* the contract reply table, one row per branch */
+export function decideSendReply(
+  result: ApiResult<AcceptedReply>,
+  attempt: number,
+  commandId: string,
+): SendDecision {
+  if (result.kind === "ok" && result.value.receipt.command_id === commandId) {
+    return { kind: "accepted", status: result.value.status };
+  }
+
+  if (result.kind === "ok") {
+    const reason = "receipt names a different command";
+    return { kind: "retry", reason, delayMs: backoffDelayMs(attempt), rateLimited: false };
+  }
+
+  if (result.kind === "unknown") {
+    return {
+      kind: "retry",
+      reason: result.reason,
+      delayMs: backoffDelayMs(attempt),
+      rateLimited: false,
+    };
+  }
+
+  const { error, message } = result.error;
+
+  switch (error) {
+    case "persistence_failed": {
+      return {
+        kind: "retry",
+        reason: message,
+        delayMs: backoffDelayMs(attempt),
+        rateLimited: false,
+      };
+    }
+    case "rate_limited": {
+      const delayMs = result.retryAfterMs ?? backoffDelayMs(attempt);
+      return { kind: "retry", reason: message, delayMs, rateLimited: true };
+    }
+    case "unauthorized":
+    case "environment_mismatch": {
+      return { kind: "blocked", code: error, message };
+    }
+    case "command_id_conflict":
+    case "conversation_id_conflict":
+    case "run_mismatch":
+    case "unsupported":
+    case "invalid":
+    case "not_found": {
+      return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
+    }
+  }
+}

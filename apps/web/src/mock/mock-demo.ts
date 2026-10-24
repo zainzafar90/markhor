@@ -1,0 +1,53 @@
+import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
+import { createMockApi, type MockApi } from "./mock-api.ts";
+import { fillerTurns, seedConversation } from "./mock-seed.ts";
+
+export const PERF_MESSAGE_COUNT = 50_000;
+
+export function createDemoMockApi(perf: boolean): MockApi {
+  const api = createMockApi({ stepDelayMs: 50, latencyMs: 40 });
+
+  if (perf) {
+    seedConversation(api, "50,000 messages", fillerTurns(PERF_MESSAGE_COUNT / 2));
+    return probeStream(api);
+  }
+
+  seedConversation(api, "Paging long transcripts", fillerTurns(60));
+  seedConversation(api, "Queue drain rules", [
+    {
+      prompt: "When does the queue pause?",
+      reasoning: "The contract says any non-completed end pauses the queue.",
+      reply:
+        "Any run that ends without completing pauses the queue: failed, interrupted or an " +
+        "unknown dispatch. Nothing runs again until you press Resume, so a crash never turns " +
+        "into a silent retry.",
+    },
+    {
+      prompt: "List the source files",
+      tool: true,
+      reply: "Three files: the app shell, the queue and the transcript.",
+    },
+  ]);
+
+  return api;
+}
+
+/* stamps text deltas on client receipt */
+function probeStream(api: MockApi): MockApi {
+  const streamEvents = api.streamEvents;
+
+  enablePaintLatency();
+  api.streamEvents = (after, handlers) =>
+    streamEvents(after, {
+      ...handlers,
+      onEvent: (event) => {
+        if (event.type === "run.text") {
+          markReceived(event.data.block_id);
+        }
+
+        handlers.onEvent(event);
+      },
+    });
+
+  return api;
+}
