@@ -1,0 +1,91 @@
+import type { ReactElement } from "react";
+
+import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
+import type { CreationState } from "./use-conversation-creator.ts";
+import { useConversations } from "./use-conversations.ts";
+
+const STATUS_LABEL: Record<ConversationStatus | "creating" | "failed", string> = {
+  idle: "Idle",
+  queued: "Queued",
+  running: "Running",
+  paused: "Queue paused",
+  needs_attention: "Needs attention",
+  creating: "Creating",
+  failed: "Not created",
+};
+
+type Row = { id: string; title: string; status: keyof typeof STATUS_LABEL };
+
+function rowsFor(
+  list: readonly ConversationSummary[],
+  creations: ReadonlyMap<string, CreationState>,
+): Row[] {
+  const known = new Set(list.map((item) => item.conversation_id));
+  const pending = [...creations]
+    .filter(([id]) => !known.has(id))
+    .map(([id, state]): Row => ({ id, title: "New chat", status: state.kind }));
+
+  return [
+    ...pending,
+    ...list.map((item): Row => ({
+      id: item.conversation_id,
+      title: item.title,
+      status: item.status,
+    })),
+  ];
+}
+
+export type SidebarProps = {
+  selected: string | null;
+  creations: ReadonlyMap<string, CreationState>;
+  onSelect(id: string): void;
+  onCreate(): void;
+};
+
+export function ConversationSidebar(props: SidebarProps): ReactElement {
+  const conversations = useConversations();
+  const rows = rowsFor(conversations.data ?? [], props.creations);
+
+  return (
+    <nav className="sidebar" aria-label="Conversations">
+      <div className="sidebar-head">
+        <span className="brand">Zenro</span>
+        <button type="button" className="button primary small" onClick={props.onCreate}>
+          New chat
+        </button>
+      </div>
+      {conversations.isPending && <p className="sidebar-note">Loading conversations…</p>}
+      {conversations.isError && (
+        <div className="sidebar-note" role="alert">
+          <p>Conversations failed to load: {conversations.error.message}</p>
+          <button
+            type="button"
+            className="button small"
+            onClick={() => void conversations.refetch()}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+      {conversations.isSuccess && rows.length === 0 && (
+        <p className="sidebar-note">No conversations yet.</p>
+      )}
+      <ul className="conversation-list">
+        {rows.map((row) => (
+          <li key={row.id}>
+            <button
+              type="button"
+              className="conversation-row"
+              aria-current={row.id === props.selected ? "page" : undefined}
+              onClick={() => props.onSelect(row.id)}
+            >
+              <span className={`status-dot dot-${row.status}`} aria-hidden="true" />
+              <span className="conversation-title">{row.title}</span>
+              <span className="visually-hidden">, {STATUS_LABEL[row.status]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
