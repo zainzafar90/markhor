@@ -3,18 +3,21 @@
 # Run from the repo root after building:
 #   cargo build --release -p zenro-server
 #   (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
-#   deploy/linux/install.sh [--bind ADDR:PORT] [--harness NAME]... [--tailscale-https]
+#   deploy/linux/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
+#                           [--tailscale-https]
 set -euo pipefail
 
 port=7420
 bind=""
 harnesses=()
+peers=()
 tailscale_https=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --bind) bind="$2"; shift 2 ;;
     --harness) harnesses+=("$2"); shift 2 ;;
+    --peer-origin) peers+=("$2"); shift 2 ;;
     --tailscale-https) tailscale_https=true; shift ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
@@ -40,6 +43,14 @@ if [[ "$tailscale_https" == true ]]; then
 fi
 
 [[ ${#harnesses[@]} -gt 0 ]] || harnesses=(claude)
+
+peer_args=""
+for peer in "${peers[@]}"; do
+  [[ "$peer" =~ ^https?://([a-z0-9.-]+|\[[0-9a-f:.]+\])(:[0-9]{1,5})?$ ]] ||
+    fail "--peer-origin $peer must be http(s)://host[:port], lowercase, no path"
+  peer_args+="--peer-origin $peer "
+done
+peer_args="${peer_args% }"
 
 bin_dir="$HOME/.local/bin"
 share_dir="$HOME/.local/share/zenro"
@@ -68,6 +79,7 @@ if [[ ! -f "$env_file" ]]; then
   {
     echo "ZENRO_BIND=$bind"
     echo "ZENRO_HARNESS_ARGS=${harness_args% }"
+    echo "ZENRO_PEER_ARGS=$peer_args"
     # agent CLIs must be on the service's PATH
     echo "PATH=$PATH"
   } > "$env_file"
@@ -78,6 +90,12 @@ else
   if [[ "$tailscale_https" == true ]]; then
     sed -i "s|^ZENRO_BIND=.*|ZENRO_BIND=$bind|" "$env_file"
     echo "set ZENRO_BIND=$bind for HTTPS"
+  fi
+
+  if [[ -n "$peer_args" ]]; then
+    sed -i '/^ZENRO_PEER_ARGS=/d' "$env_file"
+    echo "ZENRO_PEER_ARGS=$peer_args" >> "$env_file"
+    echo "set ZENRO_PEER_ARGS=$peer_args"
   fi
 fi
 
