@@ -36,6 +36,7 @@ Setup is in [vps.md](vps.md).
 | An agent works in your shell but Zenro says the binary isn't found | The service's `PATH` was captured without `~/.local/bin` | Fix `PATH=` in `~/.config/zenro/zenro.env`, then `systemctl --user restart zenro` |
 | A login link opens nothing on the box | The box has no browser | Open the printed link or code on the Mac; Codex needs `--device-auth` |
 | `git clone` asks for a password, then "Password authentication is not supported" | The repo is private, and GitHub dropped password auth for git | Add a read-only deploy key (setup step 7) and clone with `git@github.com:…` |
+| `cargo build` says it can't find `Cargo.toml` | The clone checked out the old default branch (before 2026-10-24 the default held only the old plan) | `git fetch --prune && git checkout -B main origin/main` |
 | You end up in `/tmp` after installing OpenCode | An older version of the guide's download command did `cd /tmp` | `cd ~`; the guide now runs that step in a subshell |
 
 ## Zenro service
