@@ -1,63 +1,8 @@
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::payload::{Tokens, content_text, error_text, tokens};
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Kind {
-    Text,
-    Reasoning,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Native {
-    Succeeded,
-    Failed(Option<String>),
-    Interrupted,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum BusEvent {
-    ExecutionStarted,
-    ExecutionEnded(Native),
-    StepEnded {
-        message: String,
-        tokens: Tokens,
-    },
-    Delta {
-        message: String,
-        kind: Kind,
-        text: String,
-    },
-    ToolNamed {
-        tool: String,
-        name: String,
-    },
-    ToolCalled {
-        tool: String,
-        input: String,
-    },
-    ToolDone {
-        tool: String,
-        is_error: bool,
-        output: String,
-    },
-    Permission {
-        id: String,
-        action: String,
-        tool: Option<String>,
-    },
-    ChildCreated {
-        parent: String,
-    },
-    Ignored,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Frame {
-    pub session: String,
-    pub event: BusEvent,
-}
+use crate::bus::{Asked, BusEvent, Frame, Kind, Native};
+use crate::payload::{content_text, error_text, tokens};
 
 #[derive(Debug, Default, Deserialize)]
 struct Data {
@@ -67,6 +12,8 @@ struct Data {
     message: String,
     #[serde(rename = "parentID", default)]
     parent: Option<String>,
+    #[serde(rename = "requestID", default)]
+    request: String,
     #[serde(default)]
     id: String,
     #[serde(default)]
@@ -85,6 +32,13 @@ struct Data {
     tokens: Value,
     #[serde(default)]
     source: Value,
+    #[serde(default)]
+    resources: Vec<String>,
+    #[serde(default)]
+    metadata: Value,
+    /* form.created nests its id and session */
+    #[serde(default)]
+    form: Option<Box<Data>>,
 }
 
 /* provider call ids repeat across messages */
@@ -95,7 +49,11 @@ pub fn tool_id(message: &str, call: &str) -> String {
 /* v2 /api/event frame: {id, type, data} */
 pub fn parse_frame(event: &Value) -> Option<Frame> {
     let kind = event.get("type")?.as_str()?;
-    let data = Data::deserialize(event.get("data")?).ok()?;
+    let mut data = Data::deserialize(event.get("data")?).ok()?;
+
+    if let Some(form) = data.form.take() {
+        data = *form;
+    }
 
     if data.session.is_empty() {
         return None;
@@ -151,10 +109,18 @@ fn bus_event(kind: &str, data: &Data) -> BusEvent {
             is_error: true,
             output: error_text(&data.error).unwrap_or_default(),
         },
-        "permission.asked" if !data.id.is_empty() => BusEvent::Permission {
+        "permission.asked" if !data.id.is_empty() => BusEvent::Permission(Asked {
             id: data.id.clone(),
             action: data.action.clone(),
             tool: source_tool(&data.source),
+            resources: data.resources.clone(),
+            metadata: data.metadata.clone(),
+        }),
+        "permission.replied" if !data.request.is_empty() => BusEvent::PermissionSettled {
+            id: data.request.clone(),
+        },
+        "question.asked" | "form.created" if !data.id.is_empty() => BusEvent::Question {
+            id: data.id.clone(),
         },
         "session.created" => match &data.parent {
             Some(parent) => BusEvent::ChildCreated {

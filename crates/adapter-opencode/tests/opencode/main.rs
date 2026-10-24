@@ -1,5 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+mod approval;
+mod approval_edges;
 mod exit;
 mod fake_opencode;
 mod interrupt;
