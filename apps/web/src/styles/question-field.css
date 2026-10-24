@@ -47,7 +47,7 @@ legend.question-band + * {
 
 .question-option {
   cursor: pointer;
-  transition: background-color 140ms ease-out;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .question-option:hover,

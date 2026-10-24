@@ -103,10 +103,10 @@ export function QuestionForm(props: {
           aria-keyshortcuts="Meta+Enter Control+Enter"
         >
           {view.sending === "answer" ? "Submitting…" : "Submit"}
-          <kbd className="kbd-chip" aria-hidden="true">
+          <kbd className="kbd" aria-hidden="true">
             ⌘
           </kbd>
-          <kbd className="kbd-chip" aria-hidden="true">
+          <kbd className="kbd" aria-hidden="true">
             ↵
           </kbd>
         </button>

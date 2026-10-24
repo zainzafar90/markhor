@@ -36,8 +36,8 @@
   font-size: var(--text-xs);
   cursor: pointer;
   transition:
-    background-color 140ms ease-out,
-    color 140ms ease-out;
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
 }
 
 .md-code-action {

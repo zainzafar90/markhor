@@ -1,3 +1,10 @@
+/* move to tokens.css when shared */
+:root {
+  --motion-fast: 120ms;
+  --motion: 160ms;
+  --ease-out: ease-out;
+}
+
 .code-run-sheet {
   width: min(440px, 100% - 2 * var(--space-4));
   padding: 0;
@@ -13,7 +20,7 @@
 }
 
 .code-run-sheet[open] {
-  animation: code-run-enter 140ms ease-out both;
+  animation: code-run-enter var(--motion) var(--ease-out) both;
 }
 
 @keyframes code-run-enter {
