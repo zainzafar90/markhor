@@ -27,6 +27,9 @@ mod payload;
 mod ready;
 mod reconcile;
 mod recover;
+mod reference;
+#[cfg(test)]
+mod reference_tests;
 mod reply;
 mod rfc3339;
 mod server;

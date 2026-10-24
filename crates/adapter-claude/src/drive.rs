@@ -57,6 +57,7 @@ impl Driver {
         ),
         timeouts: Timeouts,
         interrupt_id: String,
+        approvals: Approvals,
     ) -> Self {
         let now = Instant::now();
 
@@ -77,7 +78,7 @@ impl Driver {
             interrupt_open: true,
             decisions_open: true,
             answers_open: true,
-            approvals: Approvals::default(),
+            approvals,
             escalation: None,
             exited: false,
         }

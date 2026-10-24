@@ -9,6 +9,7 @@ use crate::group::ProcessGroup;
 use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, turn_command, validate_request,
 };
+use crate::reference::ReferenceGuard;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
 use crate::turn::{TurnSetup, run_turn};
 
@@ -79,12 +80,13 @@ impl Adapter for ClaudeAdapter {
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
         validate_request(&request)?;
 
+        let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
         let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
 
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let mut child = turn_command(&binary, &request)
+        let mut child = turn_command(&binary, &request, &guard)
             .spawn()
             .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
@@ -110,6 +112,7 @@ impl Adapter for ClaudeAdapter {
 
         let setup = TurnSetup {
             request,
+            guard,
             child,
             group,
             events: events_tx,

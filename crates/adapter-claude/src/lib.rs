@@ -13,6 +13,7 @@ mod normalize;
 #[cfg(test)]
 mod normalize_tests;
 mod question;
+mod reference;
 mod stdin;
 mod summary;
 mod timestamp;

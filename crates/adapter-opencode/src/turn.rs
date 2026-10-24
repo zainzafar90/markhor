@@ -1,3 +1,4 @@
+use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
@@ -12,6 +13,7 @@ use crate::setup::{Prepared, prepare};
 
 pub struct TurnSetup {
     pub request: TurnRequest,
+    pub rules: Vec<Value>,
     pub server: Starting,
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
@@ -24,6 +26,7 @@ pub struct TurnSetup {
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         request,
+        rules,
         server,
         events,
         mut interrupt,
@@ -34,7 +37,7 @@ pub async fn run_turn(setup: TurnSetup) {
     } = setup;
 
     let prepared = tokio::select! {
-        prepared = prepare(server, &request, &timeouts) => prepared,
+        prepared = prepare(server, &request, &rules, &timeouts) => prepared,
         true = became_true(&mut interrupt) => {
             send(&events, TurnEnd::new(TurnEndStatus::Interrupted, None).into_event()).await;
 
