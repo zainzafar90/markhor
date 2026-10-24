@@ -8,6 +8,7 @@ import { RUN_END_STATUSES, type RunEndStatus } from "./block-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
+import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 import { readUsage, type Usage } from "./usage-contract.ts";
 
@@ -32,6 +33,7 @@ export type EventBody =
   | { type: "run.usage"; data: Usage }
   | { type: "run.ended"; data: { status: RunEndStatus; error: string | null } }
   | { type: "run.dispatch_unknown"; data: { reason: string } }
+  | { type: "run.reconciled"; data: Reconciled }
   | { type: "run.approval_requested"; data: ApprovalRequested }
   | { type: "run.approval_resolved"; data: ApprovalResolved };
 
@@ -136,6 +138,9 @@ function readBody(type: string, value: unknown): EventBody {
         type,
         data: { status: data.oneOf("status", RUN_END_STATUSES), error: data.nullableStr("error") },
       };
+    }
+    case "run.reconciled": {
+      return { type, data: readReconciled(value, path) };
     }
     case "run.approval_requested": {
       return { type, data: readApprovalRequested(value, path) };

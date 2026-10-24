@@ -59,7 +59,9 @@ function snapshot(store: TranscriptStore): Array<Omit<Block, "ordinal"> | undefi
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));
 }
 
-const ended = events.filter((event) => event.type !== "run.dispatch_unknown");
+const ended = events.filter(
+  (event) => event.type !== "run.dispatch_unknown" && event.type !== "run.reconciled",
+);
 
 test("folding every event fixture yields the server's blocks", async () => {
   assert.equal(events.length, eventFiles.length);
