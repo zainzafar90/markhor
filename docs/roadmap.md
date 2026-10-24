@@ -27,6 +27,14 @@ headless Linux install with local and encrypted off-site backups.
 | 5 | **Orchestration** | Claude implements → Codex reviews → Claude fixes, isolated and with durable task state | |
 | 6 | **Product completion** | Artifacts, diffs and previews, desktop/mobile parity, install and operations testing | |
 
+## Found on the live VPS (2026-10-24)
+
+All three agents, the queue and Tailscale access work on the CAX41. Queued for the phases above:
+- Phase 2: Markdown and code rendering (replies show raw `**bold**` today).
+- Phase 3: name chats from their first message; answer agent questions (Claude `AskUserQuestion`,
+  OpenCode forms) as buttons instead of declining them; HTTPS through `tailscale serve`, since some
+  phone browser features need a secure origin.
+
 ## Notes that change how we measure
 
 - Fast database reads don't prove smooth scrolling: phase 2 measures end to end, during streaming, across five sessions.
