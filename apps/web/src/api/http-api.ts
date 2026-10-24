@@ -10,6 +10,7 @@ import {
   readErrorReply,
   readOkReply,
 } from "../contract/reply-contract.ts";
+import { readSearchResults } from "../contract/search-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import { PAGE_LIMIT, type ApiResult, type ZenroApi } from "./zenro-api.ts";
 
@@ -145,6 +146,19 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
       );
     },
     getBlob: (blobId) => call("GET", `/v1/blobs/${id(blobId)}`, plainText),
+    search: (q, conversationId, limit) => {
+      const query = new URLSearchParams({ q });
+
+      if (conversationId !== undefined) {
+        query.set("conversation_id", conversationId);
+      }
+
+      if (limit !== undefined) {
+        query.set("limit", String(limit));
+      }
+
+      return call("GET", `/v1/search?${query}`, json(readSearchResults));
+    },
     streamEvents: (after, handlers) =>
       openEventStream({
         baseUrl: options.baseUrl,

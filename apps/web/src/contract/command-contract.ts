@@ -1,4 +1,5 @@
 import { readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
+import { HARNESSES, type Harness } from "./harness-contract.ts";
 
 export const COMMAND_KINDS = ["queue_next", "interrupt", "steer"] as const;
 
@@ -26,7 +27,7 @@ export type SubmitCommand = {
   expected_environment_id: string | null;
 };
 
-export type SettingsSnapshot = { harness: string; model: string; cwd: string };
+export type SettingsSnapshot = { harness: Harness; model: string; cwd: string };
 
 export type Receipt = {
   command_id: string;
@@ -80,7 +81,7 @@ function readSnapshot(value: unknown, path: string): SettingsSnapshot {
   const snapshot = readExact(value, path, ["harness", "model", "cwd"]);
 
   return {
-    harness: snapshot.str("harness"),
+    harness: snapshot.oneOf("harness", HARNESSES),
     model: snapshot.str("model"),
     cwd: snapshot.str("cwd"),
   };

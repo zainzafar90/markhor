@@ -1,4 +1,5 @@
 import type { ConversationCreatedReply } from "../contract/conversation-contract.ts";
+import type { Harness } from "../contract/harness-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import { describeFailure, type ZenroApi } from "../api/zenro-api.ts";
 
@@ -24,6 +25,7 @@ function isUnknownOutcome(result: Awaited<ReturnType<ZenroApi["createConversatio
 export async function createConversation(
   api: Pick<ZenroApi, "createConversation">,
   conversationId: string,
+  harness: Harness | null,
   sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ): Promise<CreateOutcome> {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
@@ -31,6 +33,7 @@ export async function createConversation(
       conversation_id: conversationId,
       title: null,
       cwd: null,
+      harness,
     });
 
     if (result.kind === "ok") {

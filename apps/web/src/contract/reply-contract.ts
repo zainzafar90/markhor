@@ -4,7 +4,8 @@ import {
   type CommandStatus,
   type Receipt,
 } from "./command-contract.ts";
-import { readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
+import { fail, readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
+import { readHarness, type Harness } from "./harness-contract.ts";
 
 export const ERROR_CODES = [
   "invalid",
@@ -40,6 +41,7 @@ export type EnvironmentInfo = {
   environment_id: string;
   journal_generation: number;
   seq: number;
+  harnesses: Harness[];
 };
 
 export const RESOLVE_ACTIONS = ["cancel", "mark_done"] as const;
@@ -73,13 +75,28 @@ export function readOkReply(value: unknown): OkReply {
   return { environment_id: readUuid(readExact(value, "ok", ["environment_id"]), "environment_id") };
 }
 
+/* the first harness is the default */
+function readHarnesses(items: unknown[]): Harness[] {
+  if (items.length === 0) {
+    return fail("environment.harnesses", "expected at least one harness");
+  }
+
+  return items.map((item, index) => readHarness(item, `environment.harnesses[${index}]`));
+}
+
 export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
-  const info = readExact(value, "environment", ["environment_id", "journal_generation", "seq"]);
+  const info = readExact(value, "environment", [
+    "environment_id",
+    "journal_generation",
+    "seq",
+    "harnesses",
+  ]);
 
   return {
     environment_id: readUuid(info, "environment_id"),
     journal_generation: info.uint("journal_generation"),
     seq: info.uint("seq"),
+    harnesses: readHarnesses(info.list("harnesses")),
   };
 }
 
