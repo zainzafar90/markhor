@@ -4,6 +4,7 @@ mod approval;
 mod exit;
 mod fake_codex;
 mod interrupt;
+mod question;
 mod reconcile;
 mod reconcile_thread;
 mod turn;

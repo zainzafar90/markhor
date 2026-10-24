@@ -4,7 +4,7 @@ use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::adapter::Timeouts;
 use crate::approval_pending::Pending;
@@ -45,6 +45,8 @@ pub struct Driver {
     shutdown: watch::Receiver<()>,
     decisions: mpsc::Receiver<ApprovalDecision>,
     decisions_open: bool,
+    answers: mpsc::Receiver<QuestionAnswer>,
+    answers_open: bool,
     pub timeouts: Timeouts,
     pub started: Instant,
     pub interrupt_open: bool,
@@ -61,6 +63,7 @@ impl Driver {
             watch::Receiver<bool>,
             watch::Receiver<()>,
             mpsc::Receiver<ApprovalDecision>,
+            mpsc::Receiver<QuestionAnswer>,
         ),
         timeouts: Timeouts,
     ) -> Self {
@@ -84,6 +87,8 @@ impl Driver {
             shutdown: channels.1,
             decisions: channels.2,
             decisions_open: true,
+            answers: channels.3,
+            answers_open: true,
             timeouts,
             started: now,
             interrupt_open: true,
@@ -134,6 +139,10 @@ impl Driver {
                         }
                     }
                     None => self.decisions_open = false,
+                },
+                answer = self.answers.recv(), if self.answers_open => match answer {
+                    Some(answer) => self.on_answer(answer),
+                    None => self.answers_open = false,
                 },
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if !self.facts.interrupted && self.pending.is_empty() => {

@@ -6,11 +6,26 @@ use crate::approval::{DENIED_OUTPUT, QUESTION_OUTPUT, Request, classify, reply_f
 use crate::approval_summary::summary;
 use crate::drive::{Driver, Outcome};
 use crate::items::ToolItem;
+use crate::question::skip_line;
 use crate::wire::native_id;
 
+pub enum Waiting {
+    Approval(ToolItem),
+    Question,
+}
+
 pub struct Pending {
-    rpc_id: Value,
-    tool: ToolItem,
+    pub rpc_id: Value,
+    pub waiting: Waiting,
+}
+
+impl Pending {
+    fn refusal(&self) -> String {
+        match &self.waiting {
+            Waiting::Approval(tool) => reply_for(&self.rpc_id, tool, false),
+            Waiting::Question => skip_line(&self.rpc_id),
+        }
+    }
 }
 
 impl Driver {
@@ -22,6 +37,7 @@ impl Driver {
     ) -> Option<Outcome> {
         let events = match classify(id, method, params) {
             Request::Approval(tool) => self.ask(id, tool),
+            Request::Ask(questions) => self.ask_questions(id, questions),
             Request::Question { reply, tool } => {
                 self.stdin.send(reply);
                 self.normalizer.declined(&tool, QUESTION_OUTPUT)
@@ -37,7 +53,7 @@ impl Driver {
     }
 
     pub async fn on_decision(&mut self, decision: ApprovalDecision) -> Option<Outcome> {
-        let Some(pending) = self.pending.remove(&decision.native_id) else {
+        let Some((rpc_id, tool)) = self.take_approval(&decision.native_id) else {
             tracing::debug!(
                 native_id = %decision.native_id,
                 "ignored decision for an unknown codex approval"
@@ -48,7 +64,7 @@ impl Driver {
 
         self.last_output = Instant::now();
 
-        let events = self.answer(pending, decision.allow);
+        let events = self.answer(&rpc_id, &tool, decision.allow);
 
         (!self.emit(events).await).then_some(Outcome::ConsumerGone)
     }
@@ -62,8 +78,7 @@ impl Driver {
     /* codex needs each reply before turn/interrupt */
     pub fn decline_pending(&mut self) {
         for pending in std::mem::take(&mut self.pending).into_values() {
-            self.stdin
-                .send(reply_for(&pending.rpc_id, &pending.tool, false));
+            self.stdin.send(pending.refusal());
         }
     }
 
@@ -83,7 +98,7 @@ impl Driver {
 
         let pending = Pending {
             rpc_id: id.clone(),
-            tool,
+            waiting: Waiting::Approval(tool),
         };
 
         self.pending.insert(native_id, pending);
@@ -92,14 +107,27 @@ impl Driver {
     }
 
     /* reported here; codex's declined item is then suppressed */
-    fn answer(&mut self, pending: Pending, allow: bool) -> Vec<AdapterEvent> {
-        self.stdin
-            .send(reply_for(&pending.rpc_id, &pending.tool, allow));
+    fn answer(&mut self, rpc_id: &Value, tool: &ToolItem, allow: bool) -> Vec<AdapterEvent> {
+        self.stdin.send(reply_for(rpc_id, tool, allow));
 
         if allow {
             return Vec::new();
         }
 
-        self.normalizer.declined(&pending.tool, DENIED_OUTPUT)
+        self.normalizer.declined(tool, DENIED_OUTPUT)
+    }
+
+    fn take_approval(&mut self, native_id: &str) -> Option<(Value, ToolItem)> {
+        match self.pending.remove(native_id)? {
+            Pending {
+                rpc_id,
+                waiting: Waiting::Approval(tool),
+            } => Some((rpc_id, tool)),
+            question => {
+                self.pending.insert(native_id.to_owned(), question);
+
+                None
+            }
+        }
     }
 }

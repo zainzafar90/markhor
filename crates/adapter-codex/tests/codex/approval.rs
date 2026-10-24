@@ -169,32 +169,3 @@ async fn file_change_approvals_summarise_paths_and_kinds() {
 
     assert_eq!(*ended(&collect(&mut handle).await), COMPLETED);
 }
-
-#[tokio::test]
-async fn questions_are_declined_as_a_failed_tool_result() {
-    let fake = fake("turn", "question.jsonl");
-
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
-    let events = collect(&mut handle).await;
-
-    let reply = &fake.sent()[4];
-
-    assert_eq!(reply["id"], 102);
-    assert_eq!(
-        reply["error"]["message"],
-        "Zenro can't answer questions yet"
-    );
-    assert!(matches!(
-        &events[1],
-        AdapterEvent::ToolCall { tool_id, name, .. } if tool_id == "ask-1" && name == "requestUserInput"
-    ));
-    assert_eq!(
-        events[2],
-        AdapterEvent::ToolResult {
-            tool_id: "ask-1".into(),
-            is_error: true,
-            output: "Zenro can't answer questions yet".into(),
-        }
-    );
-    assert_eq!(*ended(&events), COMPLETED);
-}
