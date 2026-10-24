@@ -1,12 +1,15 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
     Adapter, AdapterError, ApprovalDecision, Capabilities, TurnHandle, TurnRequest,
 };
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
 
 use crate::fake_barriers::Barriers;
+use crate::fake_child::{CHILD_DIRECTIVE, ChildGroup};
+use crate::fake_reconcile::{ReconcilePlan, answered, plan_from_prompt};
 use crate::fake_script::Script;
 use crate::fake_turn::Turn;
 
@@ -19,6 +22,8 @@ pub struct FakeAdapter {
     plans: Mutex<VecDeque<Plan>>,
     starts: Mutex<Vec<TurnRequest>>,
     decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
+    reconciles: Mutex<Vec<ReconcileRequest>>,
+    hanging: Mutex<Vec<oneshot::Sender<Reconciled>>>,
     barriers: Arc<Barriers>,
 }
 
@@ -28,6 +33,8 @@ impl FakeAdapter {
             plans: Mutex::new(VecDeque::new()),
             starts: Mutex::new(Vec::new()),
             decisions: Arc::new(Mutex::new(Vec::new())),
+            reconciles: Mutex::new(Vec::new()),
+            hanging: Mutex::new(Vec::new()),
             barriers,
         })
     }
@@ -52,6 +59,10 @@ impl FakeAdapter {
     pub fn decisions(&self) -> Vec<ApprovalDecision> {
         lock(&self.decisions).clone()
     }
+
+    pub fn reconciles(&self) -> Vec<ReconcileRequest> {
+        lock(&self.reconciles).clone()
+    }
 }
 
 impl Adapter for FakeAdapter {
@@ -73,6 +84,13 @@ impl Adapter for FakeAdapter {
             None => Script::echo(&request),
         };
 
+        let child = request
+            .text
+            .contains(CHILD_DIRECTIVE)
+            .then(ChildGroup::spawn)
+            .transpose()?;
+        let process_group = child.as_ref().map(ChildGroup::group);
+
         lock(&self.starts).push(request.clone());
 
         let (events, receiver) = mpsc::channel(64);
@@ -88,14 +106,42 @@ impl Adapter for FakeAdapter {
             sent_output: false,
         };
 
-        runtime.spawn(turn.play(script));
+        runtime.spawn(async move {
+            turn.play(script).await;
+
+            if let Some(child) = child {
+                let _ = tokio::task::spawn_blocking(move || child.stop()).await;
+            }
+        });
 
         Ok(TurnHandle {
             events: receiver,
             interrupt,
             decisions,
-            process_group: None,
+            process_group,
         })
+    }
+
+    /* the prompt scripts the answer */
+    fn reconcile(
+        &self,
+        request: ReconcileRequest,
+    ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
+        let plan = plan_from_prompt(&request.prompt);
+
+        lock(&self.reconciles).push(request);
+
+        match plan {
+            Some(ReconcilePlan::Answer(answer)) => Ok(answered(answer)),
+            Some(ReconcilePlan::Hang) => {
+                let (sender, receiver) = oneshot::channel();
+
+                lock(&self.hanging).push(sender);
+
+                Ok(receiver)
+            }
+            None => Ok(unsupported()),
+        }
     }
 }
 
