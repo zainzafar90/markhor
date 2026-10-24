@@ -1,0 +1,61 @@
+use std::sync::Arc;
+
+use crate::adapter_select::Adapters;
+use crate::dispatch::recovering::Recovering;
+use crate::op_error::OpError;
+use crate::process::leftovers::stop_leftover_processes;
+use crate::run::reconcile::Asked;
+use crate::run::reconcile_pending::pending_reconciles;
+use crate::run::recovery::recover_unconfirmed_runs;
+use crate::store::handle::Store;
+
+pub struct BootRecovery {
+    pub recovered: usize,
+    pub recovering: Arc<Recovering>,
+    pub asked: Vec<Asked>,
+}
+
+/* kill, then mark, then hold for reconciliation */
+pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootRecovery, OpError> {
+    let stopped = stop_leftover_processes(store).await?;
+    let recovered = recover_unconfirmed_runs(store).await?;
+
+    for scope in &recovered {
+        tracing::warn!(run_id = %scope.run_id, command_id = %scope.command_id, "marked dispatch_unknown at boot");
+    }
+
+    let scopes = recovered.clone();
+    let pending = store
+        .read(move |conn| pending_reconciles(conn, &scopes))
+        .await?;
+    let recovering = Arc::new(Recovering::default());
+    let mut asked = Vec::new();
+
+    for pending in pending {
+        let Some(adapter) = adapters.get(pending.harness).cloned() else {
+            tracing::warn!(
+                run_id = %pending.scope.run_id,
+                harness = pending.harness.as_str(),
+                "harness not enabled; left dispatch_unknown"
+            );
+
+            continue;
+        };
+
+        recovering.hold(pending.scope.conversation_id);
+        asked.push(Asked { pending, adapter });
+    }
+
+    tracing::info!(
+        stopped,
+        recovered = recovered.len(),
+        reconciling = asked.len(),
+        "boot recovery"
+    );
+
+    Ok(BootRecovery {
+        recovered: recovered.len(),
+        recovering,
+        asked,
+    })
+}

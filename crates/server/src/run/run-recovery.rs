@@ -2,11 +2,14 @@ use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use crate::approval::expire::expire_all_pending;
 use crate::command::receipt::parse_uuid;
+use crate::journal::append::now;
 use crate::op_error::OpError;
+use crate::queue::state::pause_queue;
 use crate::run::record::{RunOutcome, RunScope, record_end};
 use crate::store::handle::Store;
 
 pub const RECOVERY_REASON: &str = "server restarted before the run was confirmed";
+pub const RECOVERED_PAUSE: &str = "recovered after restart";
 
 /* dispatch step 5: never re-sent, only marked */
 pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, OpError> {
@@ -43,7 +46,11 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
 
             drop(statement);
 
+            let at = now(tx)?;
+
             for scope in &scopes {
+                pause_queue(tx, meta, &at, scope.conversation_id, RECOVERED_PAUSE)?;
+
                 let outcome = RunOutcome::Unknown {
                     reason: RECOVERY_REASON.to_owned(),
                 };

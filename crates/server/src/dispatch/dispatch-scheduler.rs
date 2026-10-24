@@ -7,6 +7,7 @@ use zenro_contract::ids::RunId;
 
 use crate::adapter_select::Adapters;
 use crate::dispatch::active_runs::ActiveRuns;
+use crate::dispatch::recovering::Recovering;
 use crate::dispatch::run::run_claimed;
 use crate::op_error::OpError;
 use crate::queue::claim::{claim_next, ready_conversations};
@@ -20,6 +21,7 @@ pub struct Dispatcher {
     pub active_runs: Arc<ActiveRuns>,
     pub scheduler: Arc<Notify>,
     pub barriers: Arc<Barriers>,
+    pub recovering: Arc<Recovering>,
 }
 
 /* the claim enforces one run per conversation */
@@ -55,6 +57,10 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
     ctx.barriers.reach(Point::BeforeClaim).await;
 
     for conversation_id in ready {
+        if ctx.recovering.holds(conversation_id) {
+            continue;
+        }
+
         let run_id = RunId::new_v7();
         let interrupt = ctx.active_runs.register(run_id);
         let claimed = ctx

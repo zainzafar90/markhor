@@ -17,7 +17,8 @@ use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::http::router::build_router;
 use crate::op_error::OpError;
-use crate::run::recovery::recover_unconfirmed_runs;
+use crate::run::boot::recover_at_boot;
+use crate::run::reconcile::{Reconciler, reconcile_all};
 use crate::server_app::App;
 use crate::store::handle::Store;
 use crate::store::lock::{DataDirLock, lock_data_dir};
@@ -33,6 +34,7 @@ pub struct ServerConfig {
     pub dev_origins: Vec<HeaderValue>,
     pub adapters: Adapters,
     pub barriers: Arc<Barriers>,
+    pub reconcile_timeout: Duration,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -59,6 +61,7 @@ pub struct RunningServer {
     active_runs: Arc<ActiveRuns>,
     serve: JoinHandle<std::io::Result<()>>,
     scheduler: JoinHandle<()>,
+    reconcile: JoinHandle<()>,
     _lock: DataDirLock,
 }
 
@@ -70,17 +73,12 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
-    let recovered = recover_unconfirmed_runs(&store).await?;
-
-    for scope in &recovered {
-        tracing::warn!(run_id = %scope.run_id, command_id = %scope.command_id, "marked dispatch_unknown at boot");
-    }
-
+    let adapters = Arc::new(config.adapters);
+    let boot = recover_at_boot(&store, &adapters).await?;
     let scheduler = Arc::new(Notify::new());
     let active_runs = Arc::new(ActiveRuns::default());
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
-    let adapters = Arc::new(config.adapters);
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
@@ -115,17 +113,25 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             })
             .await
     });
+    let reconciler = Reconciler {
+        store: store.clone(),
+        recovering: boot.recovering.clone(),
+        scheduler: scheduler.clone(),
+        timeout: config.reconcile_timeout,
+    };
+    let reconcile_task = tokio::spawn(reconcile_all(reconciler, boot.asked));
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,
         active_runs: active_runs.clone(),
         scheduler: scheduler.clone(),
         barriers: config.barriers,
+        recovering: boot.recovering,
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx));
 
     scheduler.notify_one();
-    tracing::info!(%addr, recovered = recovered.len(), "zenro serving");
+    tracing::info!(%addr, recovered = boot.recovered, "zenro serving");
 
     Ok(RunningServer {
         addr,
@@ -134,6 +140,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         active_runs,
         serve,
         scheduler: scheduler_task,
+        reconcile: reconcile_task,
         _lock: lock,
     })
 }
@@ -176,5 +183,6 @@ impl RunningServer {
         }
 
         self.scheduler.abort();
+        self.reconcile.abort();
     }
 }

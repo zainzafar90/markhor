@@ -4,6 +4,7 @@ use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::create::DEFAULT_MODEL;
+use crate::journal::append::now;
 use crate::op_error::OpError;
 
 #[derive(Debug, Clone)]
@@ -73,6 +74,7 @@ pub fn claim_next(
     };
 
     let resume = reported.is_some();
+    let native_session_id = reported.unwrap_or(generated);
 
     let claimed = conn.execute(
         "UPDATE command_states SET status = 'dispatching', run_id = ?2
@@ -84,6 +86,18 @@ pub fn claim_next(
         return Ok(None);
     }
 
+    conn.execute(
+        "INSERT INTO run_dispatches (run_id, command_id, native_session_id, resume, dispatched_at)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![
+            run_id.to_string(),
+            command_id,
+            native_session_id,
+            resume,
+            now(conn)?
+        ],
+    )?;
+
     Ok(Some(Claim {
         conversation_id,
         command_id: CommandId(parse_uuid(&command_id)?),
@@ -92,7 +106,7 @@ pub fn claim_next(
         text,
         model: (model != DEFAULT_MODEL).then_some(model),
         cwd,
-        native_session_id: NativeSessionId(reported.unwrap_or(generated)),
+        native_session_id: NativeSessionId(native_session_id),
         resume,
     }))
 }

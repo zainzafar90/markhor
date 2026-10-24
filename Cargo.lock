@@ -1244,6 +1244,7 @@ dependencies = [
  "axum",
  "clap",
  "futures",
+ "libc",
  "rusqlite",
  "serde",
  "serde_json",

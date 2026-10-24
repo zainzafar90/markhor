@@ -9,6 +9,7 @@ use crate::access::bind_guard::check_bind;
 use crate::access::cors::parse_dev_origin;
 use crate::adapter_select::select_adapters;
 use crate::admin_cli::AdminCommand;
+use crate::run::reconcile::RECONCILE_TIMEOUT;
 use crate::server_start::ServerConfig;
 
 #[derive(Debug, Parser)]
@@ -76,6 +77,7 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         dev_origins,
         adapters,
         barriers,
+        reconcile_timeout: RECONCILE_TIMEOUT,
     })
 }
 
