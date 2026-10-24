@@ -20,7 +20,6 @@ headless Linux install with local and encrypted off-site backups.
 
 - One very long reply is rendered whole (it isn't virtualized inside itself): a 160 KB reply costs about 9 MiB.
 - Per-chat stores are never dropped, and each reconnect reloads all of them (0.64 MiB for 5 chats today).
-- Cold open of a 50k-message chat takes 1.3–2.3 s from navigation; it isn't gated yet. Warm switches take 18 ms.
 
 ## Phases
 
