@@ -3,17 +3,19 @@
 # Run from the repo root after building:
 #   cargo build --release -p zenro-server
 #   (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
-#   deploy/linux/install.sh [--bind ADDR:PORT] [--harness NAME]...
+#   deploy/linux/install.sh [--bind ADDR:PORT] [--harness NAME]... [--tailscale-https]
 set -euo pipefail
 
 port=7420
 bind=""
 harnesses=()
+tailscale_https=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --bind) bind="$2"; shift 2 ;;
     --harness) harnesses+=("$2"); shift 2 ;;
+    --tailscale-https) tailscale_https=true; shift ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -25,9 +27,16 @@ command -v systemctl >/dev/null || fail "systemd is required"
 [[ -x target/release/zenro ]] || fail "missing target/release/zenro; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 
-if [[ -z "$bind" ]]; then
+if [[ -z "$bind" && "$tailscale_https" == true ]]; then
+  bind="127.0.0.1:$port"
+elif [[ -z "$bind" ]]; then
   tailnet_ip="$(tailscale ip -4 2>/dev/null | head -n1 || true)"
   bind="${tailnet_ip:-127.0.0.1}:$port"
+fi
+
+if [[ "$tailscale_https" == true ]]; then
+  command -v tailscale >/dev/null || fail "--tailscale-https needs tailscale"
+  command -v jq >/dev/null || fail "--tailscale-https needs jq (sudo apt install jq)"
 fi
 
 [[ ${#harnesses[@]} -gt 0 ]] || harnesses=(claude)
@@ -65,6 +74,11 @@ if [[ ! -f "$env_file" ]]; then
   echo "wrote $env_file (edit it to change the bind address or agents)"
 else
   echo "kept existing $env_file"
+
+  if [[ "$tailscale_https" == true ]]; then
+    sed -i "s|^ZENRO_BIND=.*|ZENRO_BIND=$bind|" "$env_file"
+    echo "set ZENRO_BIND=$bind for HTTPS"
+  fi
 fi
 
 install -m 644 deploy/linux/zenro.service deploy/linux/zenro-backup.service \
@@ -89,6 +103,21 @@ done
 
 [[ -f "$HOME/.zenro/token" ]] ||
   fail "Zenro did not start; see: journalctl --user -u zenro -n 50"
+
+if [[ "$tailscale_https" == true ]]; then
+  local_port="${configured_bind##*:}"
+
+  tailscale serve --bg --https=443 "http://127.0.0.1:$local_port" >/dev/null ||
+    fail "tailscale serve failed; run once: sudo tailscale set --operator=$USER, then rerun"
+
+  dns_name="$(tailscale status --json | jq -r '.Self.DNSName' | sed 's/\.$//')"
+  [[ -n "$dns_name" && "$dns_name" != "null" ]] ||
+    fail "no MagicDNS name; turn on MagicDNS and HTTPS in the Tailscale admin console"
+
+  echo "Zenro is running. Open this on your devices:"
+  echo "https://$dns_name/#token=$(cat "$HOME/.zenro/token")"
+  exit 0
+fi
 
 echo "Zenro is running. Open this on your devices:"
 "$bin_dir/zenro" pair --data-dir "$HOME/.zenro" --host "$configured_bind"
