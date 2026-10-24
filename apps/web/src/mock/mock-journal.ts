@@ -1,6 +1,7 @@
 import type { Block, BlockPage } from "../contract/block-contract.ts";
 import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { foldEvent } from "../transcript/transcript-fold.ts";
 
@@ -17,6 +18,7 @@ export type MockConversation = {
   cwd: string;
   requestedTitle: string | null;
   requestedCwd: string | null;
+  harness: Harness;
   blocks: Block[];
   positions: Map<string, number>;
   queue: string[];
@@ -28,6 +30,7 @@ export type MockConversation = {
 
 export type MockJournal = {
   environmentId: string;
+  harnesses: readonly Harness[];
   generation: number;
   seq: number;
   events: ZenroEvent[];
@@ -37,9 +40,11 @@ export type MockJournal = {
   listeners: Set<(event: ZenroEvent) => void>;
 };
 
-export function createJournal(): MockJournal {
+/* the first harness is the server default */
+export function createJournal(harnesses: readonly Harness[]): MockJournal {
   return {
     environmentId: uuidV7(),
+    harnesses,
     generation: 1,
     seq: 0,
     events: [],

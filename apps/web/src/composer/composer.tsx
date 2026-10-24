@@ -1,13 +1,28 @@
 import { useId, useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
+import type { Harness } from "../contract/harness-contract.ts";
+import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { readDraft, writeDraft } from "./composer-draft.ts";
 
 type SendError = { kind: "none" } | { kind: "failed"; message: string };
 
-export function Composer(props: { store: TranscriptStore; conversationId: string }): ReactElement {
+/* sends must show, so leave older windows */
+function showLatest(store: TranscriptStore): void {
+  const phase = store.phase();
+
+  if (phase.kind === "ready" && phase.window === "history") {
+    void store.load();
+  }
+}
+
+export function Composer(props: {
+  store: TranscriptStore;
+  conversationId: string;
+  harness: Harness | null;
+}): ReactElement {
   const { outbox } = useAppSession();
   const { environment } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
@@ -30,6 +45,7 @@ export function Composer(props: { store: TranscriptStore; conversationId: string
 
     try {
       outbox.send(props.conversationId, text, environment.environment_id);
+      showLatest(props.store);
       update("");
       setError({ kind: "none" });
     } catch (failure) {
@@ -63,7 +79,11 @@ export function Composer(props: { store: TranscriptStore; conversationId: string
         id={inputId}
         className="composer-input"
         rows={1}
-        placeholder={activeRunId ? "Queue a follow-up…" : "Message Claude Code…"}
+        placeholder={
+          activeRunId
+            ? "Queue a follow-up…"
+            : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
+        }
         value={text}
         onChange={(event) => update(event.target.value)}
         onKeyDown={onKeyDown}

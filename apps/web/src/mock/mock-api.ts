@@ -1,5 +1,5 @@
 import type { ApiResult, StreamHandlers, ZenroApi } from "../api/zenro-api.ts";
-import { createMockServer, type MockServer } from "./mock-server.ts";
+import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
 
 export type MockNetworkMode = "online" | "offline" | "drop_before_commit" | "drop_after_commit";
 
@@ -19,8 +19,8 @@ const LOST: ApiResult<never> = {
   reason: "network error: mock connection dropped",
 };
 
-export function createMockApi(options: { stepDelayMs: number; latencyMs?: number }): MockApi {
-  const server = createMockServer({ stepDelayMs: options.stepDelayMs });
+export function createMockApi(options: MockServerOptions & { latencyMs?: number }): MockApi {
+  const server = createMockServer(options);
   const streams = new Set<StreamControl>();
   let network: MockNetwork = { latencyMs: options.latencyMs ?? 0, mode: "online" };
 
@@ -119,6 +119,8 @@ export function createMockApi(options: { stepDelayMs: number; latencyMs?: number
     resolveCommand: (commandId, body) => write(() => server.resolveCommand(commandId, body)),
     getBlocks: (conversationId, before) => read(() => server.getBlocks(conversationId, before)),
     getBlob: (blobId) => read(() => server.getBlob(blobId)),
+    search: (q, conversationId, limit) =>
+      read(() => server.search(q, conversationId ?? null, limit ?? null)),
     streamEvents,
   };
 }

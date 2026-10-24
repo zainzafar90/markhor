@@ -27,10 +27,18 @@ function ConversationView(props: {
 
   return (
     <>
-      <PaneHeader title={summary?.title ?? "Conversation"} onOpenDrawer={props.onOpenDrawer} />
+      <PaneHeader
+        title={summary?.title ?? "Conversation"}
+        harness={summary?.harness ?? null}
+        onOpenDrawer={props.onOpenDrawer}
+      />
       {summary && <QueueBanner summary={summary} />}
       <TranscriptView store={store} />
-      <Composer store={store} conversationId={props.conversationId} />
+      <Composer
+        store={store}
+        conversationId={props.conversationId}
+        harness={summary?.harness ?? null}
+      />
     </>
   );
 }
@@ -60,7 +68,7 @@ export function ConversationPane(props: PaneProps): ReactElement {
         <PaneHeader title="Zenro" onOpenDrawer={props.onOpenDrawer} />
         <section className="pane-empty">
           <h1>No conversation open</h1>
-          <p>Start a chat with your local Claude Code.</p>
+          <p>Start a chat with a local coding agent.</p>
           <button type="button" className="button primary" onClick={props.onCreate}>
             New chat
           </button>
@@ -72,7 +80,7 @@ export function ConversationPane(props: PaneProps): ReactElement {
   if (creation) {
     return (
       <>
-        <PaneHeader title="New chat" onOpenDrawer={props.onOpenDrawer} />
+        <PaneHeader title="New chat" harness={creation.harness} onOpenDrawer={props.onOpenDrawer} />
         <section className="pane-empty" role={creation.kind === "failed" ? "alert" : "status"}>
           {creation.kind === "creating" ? (
             <p>Creating the conversation…</p>

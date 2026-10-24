@@ -71,7 +71,7 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
   const { store } = props;
   const order = useBlockOrder(store);
   const phase = useTranscriptPhase(store);
-  const { viewport, virtualizer, loadOlder, onScroll } = useTranscriptScroll(store, order);
+  const { viewport, virtualizer, focus, loadOlder, onScroll } = useTranscriptScroll(store, order);
 
   return (
     <div
@@ -96,6 +96,7 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
               key={item.key}
               className="transcript-row"
               data-index={item.index}
+              data-focused={order[item.index] === focus ? "true" : undefined}
               ref={virtualizer.measureElement}
               style={{ transform: `translateY(${item.start}px)` }}
             >
@@ -104,6 +105,14 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
           ))}
         </div>
         <PendingSends store={store} />
+        {phase.kind === "ready" && phase.window === "history" && (
+          <div className="history-newer">
+            <span>Showing older messages.</span>{" "}
+            <button type="button" className="link-button" onClick={() => void store.load()}>
+              Jump to latest
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

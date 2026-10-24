@@ -1,4 +1,14 @@
+import type { Block } from "../contract/block-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
+
+/* remembers which run each command started */
+export function trackRuns(runs: Map<string, string>, changed: readonly Block[]): void {
+  for (const block of changed) {
+    if (block.command_id !== null && block.run_id !== null) {
+      runs.set(block.command_id, block.run_id);
+    }
+  }
+}
 
 /* newest non-queued user block decides */
 export function findActiveRunId(

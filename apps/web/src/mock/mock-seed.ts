@@ -7,6 +7,7 @@ import {
   type Block,
   type BlockBody,
 } from "../contract/block-contract.ts";
+import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { MockApi } from "./mock-api.ts";
 
@@ -81,10 +82,15 @@ function turnBlocks(turn: SeedTurn, firstOrdinal: number): Block[] {
 }
 
 /* writes history straight into the mock, bypassing events */
-export function seedConversation(api: MockApi, title: string, turns: readonly SeedTurn[]): string {
+export function seedConversation(
+  api: MockApi,
+  title: string,
+  turns: readonly SeedTurn[],
+  harness: Harness | null = null,
+): string {
   const conversationId = uuidV7();
 
-  api.server.createConversation({ conversation_id: conversationId, title, cwd: null });
+  api.server.createConversation({ conversation_id: conversationId, title, cwd: null, harness });
 
   const conversation = api.server.journal.conversations.get(conversationId);
 

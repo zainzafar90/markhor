@@ -46,7 +46,7 @@ function receiptFor(
     revision: conversation.revision,
     accepted_at: nowIso(),
     settings_snapshot: {
-      harness: "claude",
+      harness: conversation.harness,
       model: body.settings.model ?? "default",
       cwd: conversation.cwd,
     },
