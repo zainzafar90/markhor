@@ -14,8 +14,8 @@ use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorReply};
 use zenro_contract::search::SearchResults;
 use zenro_contract::write::{
-    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, CreateConversation, OkReply,
-    ResolveCommand,
+    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, ConversationRenamedReply,
+    CreateConversation, OkReply, RenameConversation, ResolveCommand,
 };
 
 fn fixtures_dir() -> PathBuf {
@@ -63,6 +63,14 @@ const TYPED: &[FixtureCheck] = &[
     (
         "conversation-created-reply",
         assert_round_trip::<ConversationCreatedReply>,
+    ),
+    (
+        "conversation-rename",
+        assert_round_trip::<RenameConversation>,
+    ),
+    (
+        "conversation-renamed-reply",
+        assert_round_trip::<ConversationRenamedReply>,
     ),
     ("command-resolve", assert_round_trip::<ResolveCommand>),
     ("reply-ok", assert_round_trip::<OkReply>),

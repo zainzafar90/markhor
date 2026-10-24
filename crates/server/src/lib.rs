@@ -46,6 +46,10 @@ mod conversation {
     pub mod input;
     #[path = "conversation-list.rs"]
     pub mod list;
+    #[path = "conversation-rename.rs"]
+    pub mod rename;
+    #[path = "conversation-title.rs"]
+    pub mod title;
 }
 
 mod dispatch {

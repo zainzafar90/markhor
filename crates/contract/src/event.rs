@@ -31,6 +31,8 @@ pub enum Event {
         cwd: String,
         harness: Harness,
     },
+    #[serde(rename = "conversation.titled")]
+    ConversationTitled { title: String, source: TitleSource },
     #[serde(rename = "command.accepted")]
     CommandAccepted(AcceptedCommand),
     #[serde(rename = "command.resolved")]
@@ -87,6 +89,13 @@ pub enum Event {
         outcome: ReconcileOutcome,
         evidence: String,
     },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TitleSource {
+    Auto,
+    User,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -11,8 +11,9 @@ use support::flow::{create_conversation, page};
 use support::recovery::{crash_and_reconcile, database};
 use support::server::TestServer;
 
-/* v5 only added these two columns */
+/* v5 and v6 only added these columns */
 const BACK_TO_V4: &str = "
+ALTER TABLE conversations DROP COLUMN title_source;
 ALTER TABLE blocks DROP COLUMN recovery_outcome;
 ALTER TABLE blocks DROP COLUMN recovery_evidence;
 UPDATE environment SET schema_version = 4;
@@ -58,5 +59,5 @@ async fn a_v4_database_backfills_recovery_notes_from_the_journal() {
         })
         .unwrap();
 
-    assert_eq!(version, 5);
+    assert_eq!(version, 6);
 }

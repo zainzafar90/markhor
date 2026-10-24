@@ -29,6 +29,20 @@ pub struct ConversationCreatedReply {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct RenameConversation {
+    pub title: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConversationRenamedReply {
+    pub environment_id: EnvironmentId,
+    pub replayed: bool,
+    pub conversation_id: ConversationId,
+    pub title: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ResolveCommand {
     pub action: ResolveAction,
 }

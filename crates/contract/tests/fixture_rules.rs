@@ -5,7 +5,8 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 use zenro_contract::command::SubmitCommand;
-use zenro_contract::write::CreateConversation;
+use zenro_contract::event::EventEnvelope;
+use zenro_contract::write::{CreateConversation, RenameConversation};
 
 fn read_fixture(name: &str) -> Value {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -39,4 +40,17 @@ fn unknown_harness_is_rejected() {
     body["harness"] = Value::String("pi".to_owned());
 
     assert!(serde_json::from_value::<CreateConversation>(body).is_err());
+}
+
+#[test]
+fn rename_rejects_unknown_fields_and_sources() {
+    let mut body = read_fixture("conversation-rename");
+    body["source"] = Value::String("user".to_owned());
+
+    assert!(serde_json::from_value::<RenameConversation>(body).is_err());
+
+    let mut event = read_fixture("event-conversation-titled");
+    event["data"]["source"] = Value::String("agent".to_owned());
+
+    assert!(serde_json::from_value::<EventEnvelope>(event).is_err());
 }

@@ -10,10 +10,16 @@ pub fn validate_title(title: Option<&str>) -> Result<String, OpError> {
         return Ok(DEFAULT_TITLE.to_owned());
     };
 
+    checked_title(title, MAX_TITLE_CHARS)
+}
+
+pub fn checked_title(title: &str, max_chars: usize) -> Result<String, OpError> {
     let trimmed = title.trim();
 
-    if trimmed.is_empty() || trimmed.chars().count() > MAX_TITLE_CHARS {
-        return Err(OpError::invalid("title must be 1 to 200 characters"));
+    if trimmed.is_empty() || trimmed.chars().count() > max_chars {
+        return Err(OpError::invalid(format!(
+            "title must be 1 to {max_chars} characters"
+        )));
     }
 
     if trimmed.chars().any(char::is_control) {
