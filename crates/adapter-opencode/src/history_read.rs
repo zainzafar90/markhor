@@ -1,0 +1,78 @@
+use serde_json::Value;
+
+use crate::api::{SessionApi, success_json};
+use crate::http::encode_directory;
+
+const PAGE: &str = "200";
+const MAX_PAGES: usize = 5;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Lookup {
+    /* oldest first, back to the window start */
+    Found(Vec<Value>),
+    SessionMissing,
+}
+
+pub fn created(message: &Value) -> Option<f64> {
+    message.pointer("/time/created").and_then(Value::as_f64)
+}
+
+impl SessionApi {
+    /* GET only: reconcile must never change the session */
+    pub async fn history_since(&self, since: f64) -> Result<Lookup, String> {
+        let mut query = format!("order=desc&limit={PAGE}");
+        let mut newest_first = Vec::new();
+
+        for page in 0..MAX_PAGES {
+            let path = self.path(&self.session, &format!("/message?{query}"));
+            let reply = self
+                .call("GET", &path, None)
+                .await
+                .map_err(|error| format!("could not read OpenCode history: {error}"))?;
+
+            if page == 0 && session_missing(reply.status, &reply.json()) {
+                return Ok(Lookup::SessionMissing);
+            }
+
+            let value = success_json(&reply, "message list")?;
+            let messages = value
+                .get("data")
+                .and_then(Value::as_array)
+                .ok_or("OpenCode message list has no data")?;
+
+            newest_first.extend(messages.iter().cloned());
+
+            let covered = messages
+                .last()
+                .is_none_or(|oldest| created(oldest).is_some_and(|at| at < since));
+            let next = value.pointer("/cursor/next").and_then(Value::as_str);
+
+            match next {
+                Some(cursor) if !covered => {
+                    query = format!("cursor={}&limit={PAGE}", encode_directory(cursor));
+                }
+                _ => {
+                    newest_first.reverse();
+
+                    return Ok(Lookup::Found(newest_first));
+                }
+            }
+        }
+
+        Err(format!(
+            "OpenCode history since dispatch is longer than {MAX_PAGES} pages"
+        ))
+    }
+}
+
+/* a bare 404 may be a wrong route */
+fn session_missing(status: u16, body: &Result<Value, String>) -> bool {
+    let tagged = body
+        .as_ref()
+        .ok()
+        .and_then(|body| body.get("_tag"))
+        .and_then(Value::as_str)
+        == Some("SessionNotFoundError");
+
+    status == 404 && tagged
+}

@@ -1,0 +1,95 @@
+{
+ "events": [],
+ "messages": [
+  {
+   "type": "user",
+   "id": "msg_u0",
+   "time": {
+    "created": 1792843100000
+   },
+   "text": "Say hello"
+  },
+  {
+   "type": "assistant",
+   "id": "msg_a0",
+   "time": {
+    "created": 1792843101000,
+    "completed": 1792843101050
+   },
+   "agent": "build",
+   "model": {
+    "providerID": "opencode",
+    "id": "muse"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Hi"
+    }
+   ],
+   "finish": "stop"
+  },
+  {
+   "type": "idle",
+   "id": "msg_i0",
+   "time": {
+    "created": 1792843102000
+   },
+   "outcome": "succeeded"
+  },
+  {
+   "type": "user",
+   "id": "msg_u1",
+   "time": {
+    "created": 1792843200500
+   },
+   "text": "Say hello"
+  },
+  {
+   "repeat": 250,
+   "message": {
+    "type": "assistant",
+    "id": "msg_a1",
+    "time": {
+     "created": 1792843201000,
+     "completed": 1792843201050
+    },
+    "agent": "build",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    },
+    "content": [],
+    "finish": "tool-calls"
+   }
+  },
+  {
+   "type": "assistant",
+   "id": "msg_a2",
+   "time": {
+    "created": 1792843202000,
+    "completed": 1792843202050
+   },
+   "agent": "build",
+   "model": {
+    "providerID": "opencode",
+    "id": "muse"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Done"
+    }
+   ],
+   "finish": "stop"
+  },
+  {
+   "type": "idle",
+   "id": "msg_i1",
+   "time": {
+    "created": 1792843203000
+   },
+   "outcome": "succeeded"
+  }
+ ]
+}
