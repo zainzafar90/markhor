@@ -3,7 +3,7 @@ import type { ZenroEvent } from "../contract/event-contract.ts";
 import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
 import { createBlockIndex, type BlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
-import { findActiveRunId, trackRuns } from "./transcript-active-run.ts";
+import { findActiveRunId, trackEventRuns, trackRuns } from "./transcript-active-run.ts";
 import {
   JUMP_AFTER,
   type JumpTarget,
@@ -64,13 +64,9 @@ export function createTranscriptStore(
 
     seq = event.seq;
 
-    if (event.type === "run.started" && event.command_id && event.run_id) {
-      runs.set(event.command_id, event.run_id);
-    }
-
     const changed = foldEvent(event, { get: blocks.get, nextOrdinal: blocks.nextOrdinal });
 
-    trackRuns(runs, changed);
+    trackEventRuns(runs, event, changed);
     blocks.upsert(changed);
   }
 
