@@ -1,0 +1,127 @@
+# Run Zenro on your Mac
+
+The Mac runs its own Zenro next to the VPS. It is installed as a launchd user agent, bound to the Mac's
+Tailscale address, the same way the VPS installer works. Each browser pairs with each environment once and
+shows both sets of projects in one sidebar. When the Mac sleeps, its projects show as offline; their history
+stays on the Mac and comes back when it wakes. VPS setup is in [vps.md](vps.md).
+
+## 1. Before you start
+
+- The Tailscale app, signed in to the same tailnet as the VPS and your phone. The installer finds its CLI on
+  `PATH` or inside `/Applications/Tailscale.app`.
+- Rust, Node 22 and pnpm (`corepack enable pnpm`), plus the agent CLIs you want (`claude`, `codex`,
+  `opencode` v2), each logged in.
+- Zenro runs only while you are logged in to the Mac. After a restart it starts again when you log in.
+
+## 2. Build and install
+
+From the repo root:
+
+```bash
+cargo build --release -p zenro-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
+```
+
+Preview what the installer will do. Nothing is written:
+
+```bash
+deploy/macos/install.sh --harness claude --harness codex --dry-run
+```
+
+Then install for real, from a shell where every agent CLI is on `PATH` (the installer records your `PATH`
+for the agent):
+
+```bash
+deploy/macos/install.sh --harness claude --harness codex --harness opencode
+```
+
+It binds to `<mac-tailscale-ip>:7420` (`tailscale ip -4`). If no Tailscale address is found it stops; pass
+`--bind <tailscale-ip>:7420` yourself. It then prints `http://<mac-tailscale-ip>:7420/#token=…`.
+
+| What | Where |
+|---|---|
+| Binary | `~/.local/bin/zenro` |
+| Web files | `~/.local/share/zenro/web` |
+| Settings | `~/.config/zenro/zenro.env` (mode 600) |
+| Data and token | `~/.zenro` |
+| launchd agent | `~/Library/LaunchAgents/local.zenro.plist` |
+| Log | `~/Library/Logs/zenro/zenro.log` (the token is never written there) |
+
+**Upgrade later:** `git pull`, rebuild, rerun the installer. Your settings file is kept. A flag you pass
+again (`--bind`, `--harness`, `--peer-origin`, `--tailscale-https`) replaces its line; the rest stays.
+
+## 3. Pair, and let each environment allow the other
+
+Open each environment's link once in every browser you use (Mac and phone). The browser remembers both.
+
+The web app you open comes from one server and calls the other, so each server must allow the other's web
+address. That address is the link without the `/#token=…` part: `http://100.x.y.z:7420` or
+`https://<host>.<tailnet>.ts.net`. On the Mac, allow the VPS:
+
+```bash
+deploy/macos/install.sh --peer-origin https://zenro.<tailnet>.ts.net
+```
+
+On the VPS (`ssh zain@zenro`, `cd ~/zenro`), allow the Mac:
+
+```bash
+deploy/linux/install.sh --peer-origin https://<mac-host>.<tailnet>.ts.net
+```
+
+`--peer-origin` is repeatable. It must be exactly `http(s)://host[:port]`: lowercase, no path, no `*`, and
+no `:443` or `:80` (browsers leave the default port out). It only lets that page's requests through; every
+request still needs that server's token.
+
+## 4. Use the same scheme on both
+
+If the VPS uses Tailscale HTTPS, the Mac must too, and the other way round. A page served over `https://`
+may not call an `http://` server; browsers block it as mixed content.
+
+For HTTPS: turn on **MagicDNS** and **HTTPS Certificates** in the Tailscale admin console (DNS page), then:
+
+```bash
+deploy/macos/install.sh --tailscale-https --peer-origin https://zenro.<tailnet>.ts.net
+```
+
+Zenro moves to `127.0.0.1:7420`, Tailscale serves it at `https://<mac-host>.<tailnet>.ts.net/`, and the
+installer prints that link with the token.
+
+## 5. Day to day
+
+| Task | Command |
+|---|---|
+| Status | `launchctl print gui/$(id -u)/local.zenro` |
+| Log | `tail -f ~/Library/Logs/zenro/zenro.log` |
+| Restart | `launchctl kickstart -k gui/$(id -u)/local.zenro` (running turns end as "outcome unknown") |
+| Pairing link again | `~/.local/bin/zenro pair --data-dir ~/.zenro --host <bind from zenro.env>` |
+| Backup now | `~/.local/bin/zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |
+
+There is no daily backup job on the Mac yet. Take one by hand, or rely on Time Machine for `~/.zenro`.
+
+## 6. Uninstall
+
+```bash
+deploy/macos/install.sh --uninstall
+```
+
+This stops the agent and removes its plist. It never deletes `~/.zenro` or your settings. If you used
+`--tailscale-https`, also run `tailscale serve reset`. To remove everything, delete `~/.local/bin/zenro`,
+`~/.local/share/zenro`, `~/.config/zenro` and, only if you want your history gone, `~/.zenro`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| "no Tailscale address found" | Tailscale is off, signed out, or its CLI isn't found | Turn Tailscale on, or pass `--bind <tailscale-ip>:7420` (from the Tailscale menu bar icon) |
+| "missing target/release/zenro" or "missing apps/web/dist" | Not built, or not run from the repo root | Run the build in step 2 from the repo root |
+| "Zenro did not start" | The server refused to start | Read `~/Library/Logs/zenro/zenro.log`; the last lines name the cause |
+| The log says "…the access token would travel unencrypted" | `ZENRO_BIND` is not a private or Tailscale address | Fix `ZENRO_BIND` in `zenro.env`, then rerun the installer |
+| The log says "another zenro server already owns the data folder" | A `zenro serve` from a terminal uses `~/.zenro` | Stop it, or give it its own `--data-dir` |
+| The log says "--peer-origin … must be http(s)://host[:port]" | The origin has a path, a wildcard, capitals or a default port | Fix `ZENRO_PEER_ARGS` in `zenro.env` (or pass it again), then rerun |
+| Zenro doesn't come back after waking or logging in | Tailscale wasn't up yet | Nothing to do: launchd retries every few seconds until the address exists |
+| "launchctl bootstrap failed" | The old agent was still shutting down | Rerun the installer, or run the printed `launchctl bootstrap` command |
+| An agent works in your shell but Zenro says the binary isn't found | The agent's `PATH` doesn't include it | Fix `PATH=` in `zenro.env`, then rerun the installer |
+| The other environment's projects show offline, or requests fail with a CORS error | That server doesn't allow this page's address | Add `--peer-origin <this page's address>` on that server (step 3) |
+| Requests from an `https://` page to the Mac fail with "mixed content" | One environment uses HTTPS and the other doesn't | Use the same scheme on both (step 4) |
+| `--tailscale-https` says "tailscale serve failed" | Tailscale is signed out, or HTTPS is off for the tailnet | Sign in, turn on HTTPS Certificates, then rerun |
+| `--tailscale-https` says "no MagicDNS name" | MagicDNS is off | Turn on MagicDNS in the Tailscale admin console (DNS page), then rerun |
+| The Mac's projects show offline | The Mac is asleep, logged out, or Zenro stopped | Wake it or log in; history comes back as it was. Check status with the command in step 5 |
