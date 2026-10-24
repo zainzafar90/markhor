@@ -2,7 +2,7 @@ use rusqlite::params;
 use zenro_contract::block::{Block, BlockPage};
 use zenro_contract::ids::ConversationId;
 
-use crate::history::block_row::{BLOCK_SELECT, into_block, read_raw};
+use crate::history::block_row::{BLOCK_SELECT, QUEUED_BLOCKS_SQL, into_block, read_raw};
 use crate::journal::append::to_i64;
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;
@@ -111,11 +111,7 @@ fn queued_below(
     conversation_id: ConversationId,
     ordinal: u64,
 ) -> Result<Vec<Block>, OpError> {
-    let sql = format!(
-        "{BLOCK_SELECT} WHERE b.conversation_id = ?1 AND b.ordinal < ?2 AND q.status = 'queued'
-         ORDER BY b.ordinal DESC"
-    );
-    let mut statement = tx.prepare_cached(&sql)?;
+    let mut statement = tx.prepare_cached(QUEUED_BLOCKS_SQL)?;
     let rows = statement.query_map(
         params![conversation_id.to_string(), to_i64(ordinal)?],
         read_raw,
@@ -128,3 +124,7 @@ fn queued_below(
 
     Ok(blocks)
 }
+
+#[cfg(test)]
+#[path = "block-queued-tests.rs"]
+mod queued_tests;
