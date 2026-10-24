@@ -1,0 +1,158 @@
+export type LongTask = { start: number; duration: number };
+
+export type BenchProbe = {
+  longTasks: LongTask[];
+  paintMs: number[];
+  maxSeq: number;
+  reset(): void;
+};
+
+declare global {
+  interface Window {
+    zenroBench?: BenchProbe;
+  }
+}
+
+/* runs in the page; must stay self-contained */
+export function installProbe(): void {
+  const probe: BenchProbe = {
+    longTasks: [],
+    paintMs: [],
+    maxSeq: 0,
+    reset() {
+      probe.longTasks.length = 0;
+      probe.paintMs.length = 0;
+    },
+  };
+  let received: number[] = [];
+
+  window.zenroBench = probe;
+
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      probe.longTasks.push({ start: entry.startTime, duration: entry.duration });
+    }
+  }).observe({ type: "longtask", buffered: true });
+
+  function noteRecord(record: string, at: number): void {
+    const data = record
+      .split("\n")
+      .filter((line) => line.startsWith("data:"))
+      .map((line) => line.slice(5).trimStart())
+      .join("\n");
+
+    if (data === "") {
+      return;
+    }
+
+    try {
+      const event: unknown = JSON.parse(data);
+
+      if (typeof event !== "object" || event === null || !("seq" in event)) {
+        return;
+      }
+
+      probe.maxSeq = Math.max(probe.maxSeq, Number(event.seq));
+
+      const conversation = "conversation_id" in event ? event.conversation_id : null;
+      const type = "type" in event ? event.type : null;
+
+      const viewed = new URLSearchParams(window.location.search).get("c");
+
+      if (type === "run.text" && conversation === viewed) {
+        received.push(at);
+      }
+    } catch {
+      console.error("bench probe: unparsable SSE data", data.slice(0, 120));
+    }
+  }
+
+  async function tap(stream: ReadableStream<Uint8Array>): Promise<void> {
+    const reader = stream.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const chunk = await reader.read().catch(() => null);
+
+      if (!chunk || chunk.done) {
+        return;
+      }
+
+      const at = performance.now();
+
+      buffer += decoder.decode(chunk.value, { stream: true }).replaceAll("\r\n", "\n");
+
+      const records = buffer.split("\n\n");
+
+      buffer = records.pop() ?? "";
+      records.forEach((record) => noteRecord(record, at));
+    }
+  }
+
+  const originalFetch = window.fetch.bind(window);
+
+  window.fetch = async (input, init) => {
+    const response = await originalFetch(input, init);
+    const url = input instanceof Request ? input.url : String(input);
+
+    if (!url.includes("/v1/events") || !response.body) {
+      return response;
+    }
+
+    const [app, mine] = response.body.tee();
+
+    void tap(mine);
+
+    return new Response(app, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
+    });
+  };
+
+  function painted(starts: number[]): void {
+    requestAnimationFrame(() => {
+      const channel = new MessageChannel();
+
+      channel.port1.addEventListener(
+        "message",
+        () => {
+          const now = performance.now();
+
+          starts.forEach((start) => probe.paintMs.push(now - start));
+          channel.port1.close();
+        },
+        { once: true },
+      );
+      channel.port1.start();
+      channel.port2.postMessage(null);
+    });
+  }
+
+  window.addEventListener("popstate", () => {
+    received = [];
+  });
+
+  const observer = new MutationObserver((mutations) => {
+    const touched = mutations.some((mutation) => {
+      const target = mutation.target;
+      const element = target instanceof Element ? target : target.parentElement;
+
+      return element !== null && element.closest(".assistant-text") !== null;
+    });
+
+    if (received.length === 0 || !touched) {
+      return;
+    }
+
+    const starts = received;
+
+    received = [];
+    painted(starts);
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+}

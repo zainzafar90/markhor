@@ -1,0 +1,46 @@
+/* nearest rank, same as crates/server test-seed p95 */
+export function percentile(samples: readonly number[], fraction: number): number {
+  if (samples.length === 0) {
+    return Number.NaN;
+  }
+
+  const sorted = samples.toSorted((left, right) => left - right);
+
+  return sorted[Math.ceil(sorted.length * fraction) - 1] ?? Number.NaN;
+}
+
+export function mean(samples: readonly number[]): number {
+  if (samples.length === 0) {
+    return Number.NaN;
+  }
+
+  return samples.reduce((sum, value) => sum + value, 0) / samples.length;
+}
+
+export function max(samples: readonly number[]): number {
+  return samples.length === 0 ? Number.NaN : Math.max(...samples);
+}
+
+export function growthPercent(before: number, after: number): number {
+  return ((after - before) / before) * 100;
+}
+
+export function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function waitUntil(
+  check: () => Promise<boolean>,
+  timeoutMs: number,
+  what: string,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+
+  while (!(await check())) {
+    if (Date.now() > deadline) {
+      throw new Error(`timed out after ${timeoutMs} ms waiting for ${what}`);
+    }
+
+    await sleep(100);
+  }
+}
