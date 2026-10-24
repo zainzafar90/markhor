@@ -2,7 +2,9 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, ChildStderr};
 use tokio::sync::{mpsc, watch};
 use tokio::time::timeout;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnRequest};
+use zenro_contract::adapter::{
+    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
+};
 
 use crate::adapter::Timeouts;
 use crate::drive::{Driver, Outcome, Stop};
@@ -18,6 +20,7 @@ pub struct TurnSetup {
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
+    pub answers: mpsc::Receiver<QuestionAnswer>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
 }
@@ -30,6 +33,7 @@ pub async fn run_turn(setup: TurnSetup) {
         events,
         interrupt,
         decisions,
+        answers,
         shutdown,
         timeouts,
     } = setup;
@@ -50,7 +54,7 @@ pub async fn run_turn(setup: TurnSetup) {
         spawn_writer(stdin),
         Session::new(request),
         events.clone(),
-        (interrupt, shutdown, decisions),
+        (interrupt, shutdown, decisions, answers),
         timeouts,
     );
 

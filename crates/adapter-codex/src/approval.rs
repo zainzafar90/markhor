@@ -1,6 +1,9 @@
 use serde_json::{Value, json};
 
+use zenro_contract::question::AgentQuestion;
+
 use crate::items::{ToolItem, tool_item};
+use crate::question::questions;
 use crate::wire::{error_reply_line, native_id, reply_line, text_at};
 
 pub const DENIED_OUTPUT: &str = "Denied in Zenro.";
@@ -8,6 +11,7 @@ pub const QUESTION_OUTPUT: &str = "Zenro can't answer questions yet";
 
 pub enum Request {
     Approval(ToolItem),
+    Ask(Vec<AgentQuestion>),
     Question { reply: String, tool: ToolItem },
     Refuse(String),
 }
@@ -17,10 +21,13 @@ pub fn classify(id: &Value, method: &str, params: &Value) -> Request {
         "item/commandExecution/requestApproval" => approval(id, "commandExecution", params),
         "item/fileChange/requestApproval" => approval(id, "fileChange", params),
         "item/permissions/requestApproval" => approval(id, "permissions", params),
-        "item/tool/requestUserInput" => question(
-            error_reply_line(id, -32000, QUESTION_OUTPUT),
-            as_item(params, "requestUserInput", text_at(params, "/itemId")),
-        ),
+        "item/tool/requestUserInput" => match questions(params) {
+            Some(asked) => Request::Ask(asked),
+            None => question(
+                error_reply_line(id, -32000, QUESTION_OUTPUT),
+                as_item(params, "requestUserInput", text_at(params, "/itemId")),
+            ),
+        },
         "mcpServer/elicitation/request" => question(
             reply_line(id, json!({ "action": "decline" })),
             as_item(
@@ -130,7 +137,7 @@ mod tests {
     }
 
     #[test]
-    fn questions_are_declined_with_a_message() {
+    fn off_schema_questions_are_declined_with_a_message() {
         let params = json!({ "itemId": "q1", "questions": [], "isBlocking": true });
 
         let Request::Question { reply, tool } =
