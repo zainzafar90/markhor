@@ -6,6 +6,8 @@ use zenro_contract::reconcile::ReconcileRequest;
 use crate::command::receipt::parse_harness;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
+use crate::run::recovery::claimed_scope;
+use crate::store::open::EnvironmentMeta;
 
 #[derive(Debug, Clone)]
 pub struct PendingReconcile {
@@ -17,12 +19,12 @@ pub struct PendingReconcile {
 /* runs claimed before v4 lack dispatch facts */
 pub fn pending_reconciles(
     conn: &Connection,
-    scopes: &[RunScope],
+    meta: EnvironmentMeta,
 ) -> Result<Vec<PendingReconcile>, OpError> {
     let mut pending = Vec::new();
 
-    for scope in scopes {
-        match load_request(conn, scope)? {
+    for scope in unreconciled_runs(conn, meta)? {
+        match load_request(conn, &scope)? {
             Some(found) => pending.push(found),
             None => tracing::warn!(
                 run_id = %scope.run_id,
@@ -32,6 +34,24 @@ pub fn pending_reconciles(
     }
 
     Ok(pending)
+}
+
+/* a crash may have cut a reconcile short */
+fn unreconciled_runs(conn: &Connection, meta: EnvironmentMeta) -> Result<Vec<RunScope>, OpError> {
+    let mut statement = conn.prepare(
+        "SELECT c.command_id, c.conversation_id, c.run_id FROM command_states c
+         WHERE c.status = 'dispatch_unknown' AND NOT EXISTS (
+             SELECT 1 FROM journal j WHERE j.command_id = c.command_id AND j.type = 'run.reconciled')
+         ORDER BY c.queue_position",
+    )?;
+    let rows = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
+    let mut scopes = Vec::new();
+
+    for row in rows {
+        scopes.push(claimed_scope(meta, row?)?);
+    }
+
+    Ok(scopes)
 }
 
 fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingReconcile>, OpError> {

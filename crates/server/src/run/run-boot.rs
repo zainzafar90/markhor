@@ -24,9 +24,9 @@ pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootR
         tracing::warn!(run_id = %scope.run_id, command_id = %scope.command_id, "marked dispatch_unknown at boot");
     }
 
-    let scopes = recovered.clone();
+    let meta = store.meta();
     let pending = store
-        .read(move |conn| pending_reconciles(conn, &scopes))
+        .read(move |conn| pending_reconciles(conn, meta))
         .await?;
     let recovering = Arc::new(Recovering::default());
     let mut asked = Vec::new();
