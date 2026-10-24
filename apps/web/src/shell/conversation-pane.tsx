@@ -1,6 +1,7 @@
 import { useMemo, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { EMPTY_FRAME, StateArt } from "../art/state-art.tsx";
 import { Composer } from "../composer/composer.tsx";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
@@ -50,13 +51,12 @@ function NotFound(props: { onCreate(): void; onOpenDrawer: (() => void) | null }
   return (
     <>
       <PaneHeader title="Not found" onOpenDrawer={props.onOpenDrawer} />
-      <section className="pane-empty">
-        <h1>Conversation not found</h1>
-        <p>This server has no conversation at this link.</p>
+      <StateArt art={EMPTY_FRAME} title="This chat isn't here" className="pane-empty">
+        <p>The link may be old, or the chat lives on another server.</p>
         <button type="button" className="button primary" onClick={props.onCreate}>
           New chat
         </button>
-      </section>
+      </StateArt>
     </>
   );
 }
@@ -70,8 +70,8 @@ export function ConversationPane(props: PaneProps): ReactElement {
       <>
         <PaneHeader title="Zenro" onOpenDrawer={props.onOpenDrawer} />
         <section className="pane-empty">
-          <h1>No conversation open</h1>
-          <p>Start a chat with a local coding agent.</p>
+          <h2>No chat open</h2>
+          <p>Start one with a local coding agent.</p>
           <button type="button" className="button primary" onClick={props.onCreate}>
             New chat
           </button>

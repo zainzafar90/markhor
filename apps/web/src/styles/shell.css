@@ -1,17 +1,31 @@
 .app {
   display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-columns: calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
 }
 
 .sidebar-wrap {
+  display: flex;
+  min-width: 0;
   min-height: 0;
   border-right: 1px solid var(--border);
   background: var(--bg-sidebar);
 }
 
+/* scrollbars stay hidden until the pointer is over */
+.transcript,
+.conversation-list {
+  scrollbar-color: transparent transparent;
+}
+
+.transcript:hover,
+.conversation-list:hover {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
 .main {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -40,16 +54,15 @@
 }
 
 .connection {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--text-muted);
-  font-size: var(--text-xs);
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
 }
 
 .connection-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--tone-green);
 }
@@ -62,6 +75,47 @@
 
 .connection-offline .connection-dot {
   background: var(--tone-red);
+}
+
+/* floats, so losing the stream shifts nothing */
+.connection-notice-slot {
+  position: absolute;
+  top: calc(var(--header-height) + var(--space-3));
+  left: 50%;
+  z-index: 10;
+  width: max-content;
+  max-width: calc(100% - var(--space-8));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.connection-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  animation: notice-in var(--motion) var(--ease-out);
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+.connection-notice-art {
+  flex: none;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  white-space: pre;
 }
 
 .drawer-backdrop {
@@ -84,7 +138,7 @@
     width: min(84vw, 300px);
     box-shadow: var(--shadow-raised);
     transform: translateX(-105%);
-    transition: transform 180ms ease;
+    transition: transform var(--motion) var(--ease-out);
   }
 
   .app[data-drawer="open"] .sidebar-wrap {
@@ -93,14 +147,5 @@
 
   .pane-header {
     padding: 0 var(--space-2);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sidebar-wrap,
-  .dot-running,
-  .connection-dot {
-    transition: none;
-    animation: none;
   }
 }

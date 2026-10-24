@@ -1,33 +1,8 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
-import { useSyncSnapshot } from "../app/app-context.tsx";
 import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
-import type { SyncConnection } from "../sync/sync-session.ts";
-
-const CONNECTION_LABEL: Record<SyncConnection, string> = {
-  connecting: "Connecting",
-  connected: "Connected",
-  reconnecting: "Reconnecting",
-  offline: "Offline",
-};
-
-function ConnectionIndicator(): ReactElement {
-  const { connection } = useSyncSnapshot();
-
-  return (
-    <span
-      className={`connection connection-${connection}`}
-      data-connection={connection}
-      role="status"
-      aria-live="polite"
-    >
-      <span className="connection-dot" aria-hidden="true" />
-      {CONNECTION_LABEL[connection]}
-    </span>
-  );
-}
 
 /* double-click or F2 renames in place */
 function HeaderTitle(props: {
@@ -112,7 +87,6 @@ export function PaneHeader(props: {
       )}
       <HeaderTitle title={props.title} onRename={props.onRename} />
       <HarnessBadge harness={props.harness ?? null} />
-      <ConnectionIndicator />
     </header>
   );
 }
