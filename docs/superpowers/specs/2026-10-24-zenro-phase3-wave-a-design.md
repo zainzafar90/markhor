@@ -1,6 +1,6 @@
 # Zenro phase 3, wave A: sidebar, cards and polish
 
-Status: **draft for Zain's approval** (2026-10-24). Finishes phase 3. Web only, plus one small contract field.
+Status: **approved to build** (2026-10-24). Finishes phase 3. Web only, plus one small contract field.
 
 ## Why
 
@@ -42,7 +42,8 @@ in `design/inputs/` and the clickable prototype is the "Zenro layout experiments
 
 ## 2. Needs answer vs needs approval
 
-`ConversationSummary` gains `attention: "approval" | "question" | null`, set when `status` is `needs_attention`.
+`ConversationSummary` gains `attention: "approval" | "question" | "recovery" | null`, set when `status` is
+`needs_attention` ("recovery": a run's outcome is unknown after a crash).
 New golden fixture, Rust and TS readers, and the sidebar pill uses it, so unopened chats show the right label.
 This is the only server change in wave A.
 

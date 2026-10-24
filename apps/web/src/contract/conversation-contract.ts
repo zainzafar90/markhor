@@ -24,6 +24,10 @@ export type ConversationRenamedReply = {
   title: string;
 };
 
+export const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
+
+export type AttentionKind = (typeof ATTENTION_KINDS)[number];
+
 export type ConversationSummary = {
   conversation_id: string;
   title: string;
@@ -31,6 +35,7 @@ export type ConversationSummary = {
   last_activity_at: string;
   queue_paused_reason: string | null;
   harness: Harness;
+  attention: AttentionKind | null;
 };
 
 export type ConversationList = {
@@ -63,6 +68,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     "last_activity_at",
     "queue_paused_reason",
     "harness",
+    "attention",
   ]);
 
   return {
@@ -72,6 +78,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     last_activity_at: summary.str("last_activity_at"),
     queue_paused_reason: summary.nullableStr("queue_paused_reason"),
     harness: summary.oneOf("harness", HARNESSES),
+    attention: summary.nullableOneOf("attention", ATTENTION_KINDS),
   };
 }
 

@@ -1,4 +1,6 @@
-use zenro_contract::block::{ConversationList, ConversationStatus, ConversationSummary};
+use zenro_contract::block::{
+    AttentionKind, ConversationList, ConversationStatus, ConversationSummary,
+};
 use zenro_contract::ids::ConversationId;
 
 use crate::command::receipt::{parse_harness, parse_uuid};
@@ -38,6 +40,26 @@ pub fn summarize_status(facts: &StatusFacts) -> ConversationStatus {
     ConversationStatus::Idle
 }
 
+pub fn attention_kind(
+    status: ConversationStatus,
+    approval: bool,
+    question: bool,
+) -> Option<AttentionKind> {
+    if status != ConversationStatus::NeedsAttention {
+        return None;
+    }
+
+    if question {
+        return Some(AttentionKind::Question);
+    }
+
+    if approval {
+        return Some(AttentionKind::Approval);
+    }
+
+    Some(AttentionKind::Recovery)
+}
+
 pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpError> {
     let meta = store.meta();
 
@@ -52,8 +74,8 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
                             AND s.status = 'queued'),
                     EXISTS (SELECT 1 FROM approvals a WHERE a.conversation_id = c.conversation_id
-                            AND a.status = 'pending')
-                    OR EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
+                            AND a.status = 'pending'),
+                    EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
                             AND q.status = 'pending')
                  FROM conversations c ORDER BY c.last_activity_at DESC",
             )?;
@@ -68,28 +90,31 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     row.get::<_, bool>(6)?,
                     row.get::<_, bool>(7)?,
                     row.get::<_, bool>(8)?,
+                    row.get::<_, bool>(9)?,
                 ))
             })?;
             let mut conversations = Vec::new();
 
             for row in rows {
-                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, asking) =
+                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, approval, question) =
                     row?;
                 let facts = StatusFacts {
-                    awaiting_answer: asking,
+                    awaiting_answer: approval || question,
                     running,
                     needs_attention: unknown,
                     paused: paused_reason.is_some(),
                     queued,
                 };
+                let status = summarize_status(&facts);
 
                 conversations.push(ConversationSummary {
                     conversation_id: ConversationId(parse_uuid(&id)?),
                     title,
-                    status: summarize_status(&facts),
+                    status,
                     last_activity_at,
                     queue_paused_reason: paused_reason,
                     harness: parse_harness(&harness)?,
+                    attention: attention_kind(status, approval, question),
                 });
             }
 

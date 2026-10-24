@@ -7,7 +7,17 @@
       "status": "running",
       "last_activity_at": "2026-10-24T03:00:00Z",
       "queue_paused_reason": null,
-      "harness": "claude"
+      "harness": "claude",
+      "attention": null
+    },
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c002",
+      "title": "Pick a test runner",
+      "status": "needs_attention",
+      "last_activity_at": "2026-10-24T02:00:00Z",
+      "queue_paused_reason": null,
+      "harness": "codex",
+      "attention": "question"
     }
   ]
 }
