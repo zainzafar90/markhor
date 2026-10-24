@@ -113,24 +113,6 @@
   cursor: pointer;
 }
 
-.attention-chip {
-  flex: none;
-  margin-left: auto;
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-xs);
-  background: var(--tone-amber-bg);
-  color: var(--tone-amber);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: var(--badge-line);
-  white-space: nowrap;
-}
-
-/* the sidebar is too narrow for both */
-.conversation-row .attention-chip + .harness-badge {
-  display: none;
-}
-
 @media (max-width: 640px) {
   .approval-actions {
     flex-direction: column;

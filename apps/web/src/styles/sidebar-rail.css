@@ -1,0 +1,70 @@
+.sidebar-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: var(--rail-width);
+  padding: var(--space-3) 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg-rail);
+}
+
+.rail-spacer {
+  flex: 1;
+}
+
+.rail-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.rail-button:hover,
+.rail-button[aria-pressed="true"] {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+.drawer-modes {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .sidebar-rail {
+    display: none;
+  }
+
+  .drawer-modes {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .drawer-modes .rail-spacer {
+    display: none;
+  }
+
+  .drawer-modes .rail-button {
+    width: var(--tap-height);
+    height: var(--tap-height);
+  }
+
+  .sidebar-head {
+    height: var(--tap-height);
+  }
+
+  .conversation-row,
+  .sidebar-action {
+    height: var(--tap-height);
+  }
+}

@@ -10,10 +10,6 @@
   white-space: nowrap;
 }
 
-.conversation-row .harness-badge {
-  margin-left: auto;
-}
-
 .harness-picker {
   display: flex;
   align-items: center;
