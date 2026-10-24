@@ -113,6 +113,8 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     listConversations: () =>
       read(() => ({ kind: "ok", status: 200, value: server.listConversations() })),
     createConversation: (body) => write(() => server.createConversation(body)),
+    renameConversation: (conversationId, body) =>
+      write(() => server.renameConversation(conversationId, body)),
     submitCommand: (conversationId, body) =>
       write(() => server.submitCommand(conversationId, body)),
     resumeQueue: (conversationId) => write(() => server.resumeQueue(conversationId)),

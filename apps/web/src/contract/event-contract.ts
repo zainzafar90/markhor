@@ -7,6 +7,7 @@ import {
 import { RUN_END_STATUSES, type RunEndStatus } from "./block-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
+import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
@@ -17,6 +18,7 @@ export type EventBody =
       type: "conversation.created";
       data: { title: string; default_model: string; cwd: string; harness: Harness };
     }
+  | { type: "conversation.titled"; data: { title: string; source: TitleSource } }
   | { type: "command.accepted"; data: AcceptedCommand }
   | { type: "command.resolved"; data: { action: ResolveAction } }
   | { type: "queue.paused" | "queue.resumed"; data: { reason: string } }
@@ -80,6 +82,13 @@ function readBody(type: string, value: unknown): EventBody {
           cwd: data.str("cwd"),
           harness: data.oneOf("harness", HARNESSES),
         },
+      };
+    }
+    case "conversation.titled": {
+      const data = exact(["title", "source"]);
+      return {
+        type,
+        data: { title: data.str("title"), source: data.oneOf("source", TITLE_SOURCES) },
       };
     }
     case "command.accepted": {

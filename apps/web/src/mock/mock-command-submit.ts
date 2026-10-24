@@ -10,6 +10,7 @@ import {
   type MockJournal,
 } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
+import { titleFirstMessage } from "./mock-title.ts";
 
 function rejectNew(
   conversation: MockConversation,
@@ -117,6 +118,7 @@ export async function submitMockCommand(
     { runId: null, commandId: body.command_id },
     { type: "command.accepted", data: { ...receipt, text: body.text } },
   );
+  titleFirstMessage(journal, conversation, body);
 
   if (body.kind === "interrupt") {
     command.status = "completed";
