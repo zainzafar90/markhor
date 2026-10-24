@@ -1,0 +1,16 @@
+#![allow(dead_code)]
+
+#[path = "test-binary.rs"]
+pub mod binary;
+#[path = "test-client.rs"]
+pub mod client;
+#[path = "test-control.rs"]
+pub mod control;
+#[path = "test-fixture.rs"]
+pub mod fixture;
+#[path = "test-flow.rs"]
+pub mod flow;
+#[path = "test-server.rs"]
+pub mod server;
+#[path = "test-sse.rs"]
+pub mod sse;
