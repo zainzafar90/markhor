@@ -2,7 +2,7 @@ import type { ZenroEvent } from "../contract/event-contract.ts";
 import { failureMessage } from "../api/zenro-api.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
-import { findActiveRunId, trackEventRuns, trackRuns } from "./transcript-active-run.ts";
+import { createRunTracker } from "./transcript-active-run.ts";
 import {
   JUMP_AFTER,
   type JumpTarget,
@@ -20,7 +20,7 @@ export function createTranscriptStore(
 ): TranscriptStore {
   const blocks = createBlockIndex();
   const phaseListeners = new Set<() => void>();
-  const runs = new Map<string, string>();
+  const runs = createRunTracker();
   let phase: TranscriptPhase = { kind: "loading" };
   let focus: string | null = null;
   let view: TranscriptWindow = "latest";
@@ -49,7 +49,7 @@ export function createTranscriptStore(
 
     const changed = foldEvent(event, { get: blocks.get, nextOrdinal: blocks.nextOrdinal });
 
-    trackEventRuns(runs, event, changed);
+    runs.trackEvent(event, changed);
     blocks.upsert(changed);
   }
 
@@ -89,7 +89,7 @@ export function createTranscriptStore(
     view = wanted;
     focus = focusBlockId;
     runs.clear();
-    trackRuns(runs, page.blocks);
+    runs.trackBlocks(page.blocks);
     blocks.replaceAll(page.blocks);
 
     /* folding needs the newest window's ordinals */
@@ -142,7 +142,7 @@ export function createTranscriptStore(
     }
 
     nextBefore = result.value.next_before;
-    trackRuns(runs, result.value.blocks);
+    runs.trackBlocks(result.value.blocks);
     blocks.prepend(result.value.blocks);
     setPhase(readyPhase({ kind: "idle" }));
   }
@@ -170,7 +170,7 @@ export function createTranscriptStore(
       focus = null;
       setPhase(phase);
     },
-    activeRunId: () => findActiveRunId(blocks, runs),
+    activeRunId: () => runs.activeRunId(blocks),
     appliedSeq: () => seq,
     applyEvent(event) {
       if (phase.kind === "loading" || phase.kind === "syncing") {
