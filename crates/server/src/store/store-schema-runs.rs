@@ -18,3 +18,16 @@ CREATE TABLE run_processes (
     start_marker TEXT NOT NULL CHECK (start_marker <> '')
 );
 ";
+
+/* v5; backfilled from journaled reconciles */
+pub const RECOVERY_DDL: &str = "
+ALTER TABLE blocks ADD COLUMN recovery_outcome TEXT
+    CHECK (recovery_outcome IN ('not_started', 'completed', 'interrupted', 'unknown'));
+ALTER TABLE blocks ADD COLUMN recovery_evidence TEXT;
+
+UPDATE blocks SET (recovery_outcome, recovery_evidence) = (
+    SELECT json_extract(j.envelope, '$.data.outcome'), json_extract(j.envelope, '$.data.evidence')
+    FROM journal j WHERE j.command_id = blocks.command_id AND j.type = 'run.reconciled'
+    ORDER BY j.seq DESC LIMIT 1)
+WHERE kind = 'user_text';
+";

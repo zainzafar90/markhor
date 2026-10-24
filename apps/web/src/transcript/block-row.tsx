@@ -1,26 +1,22 @@
 import { memo, useLayoutEffect, type ReactElement } from "react";
 
 import { ApprovalCard } from "../approvals/approval-card.tsx";
-import type { Block } from "../contract/block-contract.ts";
+import { isRecoveredText, type Block } from "../contract/block-contract.ts";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
 import { ToolBlock } from "./tool-block.tsx";
-import { useBlock, useIsRecovered } from "./transcript-hooks.ts";
+import { useBlock } from "./transcript-hooks.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UserMessage } from "./user-message.tsx";
 
-function AssistantText(props: {
-  store: TranscriptStore;
-  block: Extract<Block, { kind: "assistant_text" }>;
-}): ReactElement {
+function AssistantText(props: { block: Extract<Block, { kind: "assistant_text" }> }): ReactElement {
   const { block_id, text } = props.block;
-  const recovered = useIsRecovered(props.store, block_id);
 
   /* every commit here is a streamed text change */
   useLayoutEffect(() => markCommitted(block_id));
 
   return (
     <div className="assistant-text">
-      {recovered && <span className="recovered-label">Recovered</span>}
+      {isRecoveredText(props.block) && <span className="recovered-label">Recovered</span>}
       {text}
     </div>
   );
@@ -61,7 +57,7 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <UserMessage store={props.store} block={block} />;
     }
     case "assistant_text": {
-      return <AssistantText store={props.store} block={block} />;
+      return <AssistantText block={block} />;
     }
     case "reasoning": {
       return <Reasoning text={block.text} />;

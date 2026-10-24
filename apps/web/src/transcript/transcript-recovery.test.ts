@@ -2,38 +2,53 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { readBlockPage, runStatusBlockId, textBlockId } from "../contract/block-contract.ts";
+import {
+  isRecoveredText,
+  readBlock,
+  readBlockPage,
+  recoveredTextBlockId,
+  runStatusBlockId,
+  textBlockId,
+  type Block,
+} from "../contract/block-contract.ts";
 import { readEvent, type EventBody, type ZenroEvent } from "../contract/event-contract.ts";
-import type { ReconcileOutcome } from "../contract/reconcile-contract.ts";
+import type { Reconciled, ReconcileOutcome } from "../contract/reconcile-contract.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";
 
 const FIXTURES = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 
-function fixture(name: string): ZenroEvent {
-  return readEvent(JSON.parse(readFileSync(new URL(name, FIXTURES), "utf8")));
+function load(name: string): unknown {
+  return JSON.parse(readFileSync(new URL(name, FIXTURES), "utf8"));
 }
 
-const accepted = fixture("event-command-accepted.json");
-const { type: _type, data: _data, ...envelope } = fixture("event-run-reconciled.json");
+const accepted = readEvent(load("event-command-accepted.json"));
+const { type: _type, data: _data, ...envelope } = readEvent(load("event-run-reconciled.json"));
 const runId = envelope.run_id ?? "";
 const userId = `cmd:${envelope.command_id ?? ""}`;
-const page = readBlockPage(JSON.parse(readFileSync(new URL("block-page.json", FIXTURES), "utf8")));
+const page = readBlockPage(load("block-page.json"));
 
 function at(seq: number, body: EventBody): ZenroEvent {
   return { ...envelope, seq, ...body };
 }
 
-async function crashed(before: readonly EventBody[] = []): Promise<TranscriptStore> {
+async function loaded(blocks: Block[]): Promise<TranscriptStore> {
   const store = createTranscriptStore(envelope.conversation_id, {
     getBlocks: async () => ({
       kind: "ok",
       status: 200,
-      value: { ...page, seq: 0, blocks: [], next_before: null },
+      value: { ...page, seq: 0, blocks, next_before: null },
     }),
     onUnauthorized: () => assert.fail("unexpected 401"),
   });
 
   await store.load();
+
+  return store;
+}
+
+async function crashed(before: readonly EventBody[] = []): Promise<TranscriptStore> {
+  const store = await loaded([]);
+
   store.applyEvent(accepted);
   before.forEach((body, index) => store.applyEvent(at(20 + index, body)));
   store.applyEvent(at(30, { type: "run.dispatch_unknown", data: { reason: "server restarted" } }));
@@ -46,27 +61,27 @@ function reconcile(store: TranscriptStore, outcome: ReconcileOutcome, after: Eve
   after.forEach((body, index) => store.applyEvent(at(32 + index, body)));
 }
 
-function userStatus(store: TranscriptStore): string | undefined {
+function user(store: TranscriptStore): { status: string; recovery: Reconciled | null } | undefined {
   const block = store.blocks.get(userId);
 
-  return block?.kind === "user_text" ? block.status : undefined;
+  return block?.kind === "user_text"
+    ? { status: block.status, recovery: block.recovery }
+    : undefined;
 }
 
 const NEVER_REACHED = "never reached the agent (checked its history)";
 
-test("not_started stores the evidence and fails the command", async () => {
+test("not_started keeps the note on the block and fails the command", async () => {
   const store = await crashed();
 
   reconcile(store, "not_started", [
     { type: "run.ended", data: { status: "failed", error: NEVER_REACHED } },
   ]);
 
-  assert.deepEqual(store.recovery.forCommand(envelope.command_id ?? ""), {
-    runId,
-    outcome: "not_started",
-    evidence: "from history",
+  assert.deepEqual(user(store), {
+    status: "failed",
+    recovery: { outcome: "not_started", evidence: "from history" },
   });
-  assert.equal(userStatus(store), "failed");
 
   const status = store.blocks.get(runStatusBlockId(runId));
 
@@ -74,9 +89,9 @@ test("not_started stores the evidence and fails the command", async () => {
   assert.deepEqual([status.status, status.error], ["failed", NEVER_REACHED]);
 });
 
-test("completed marks only the text recovered after the crash", async () => {
+test("completed labels only the block with the recovered id", async () => {
   const streamed = textBlockId(runId, 0);
-  const recovered = textBlockId(runId, 1);
+  const recovered = recoveredTextBlockId(runId);
   const store = await crashed([
     { type: "run.started", data: { native_session_id: "s1", model: "m" } },
     { type: "run.text", data: { block_id: streamed, text: "Hel" } },
@@ -88,13 +103,13 @@ test("completed marks only the text recovered after the crash", async () => {
   ]);
 
   const block = store.blocks.get(recovered);
+  const early = store.blocks.get(streamed);
 
-  assert.ok(block?.kind === "assistant_text");
+  assert.ok(block?.kind === "assistant_text" && early);
   assert.equal(block.text, "Hello.");
-  assert.equal(store.recovery.isRecovered(recovered), true);
-  assert.equal(store.recovery.isRecovered(streamed), false);
-  assert.equal(store.recovery.forCommand(envelope.command_id ?? "")?.outcome, "completed");
-  assert.equal(userStatus(store), "completed");
+  assert.deepEqual([isRecoveredText(block), isRecoveredText(early)], [true, false]);
+  assert.deepEqual(user(store)?.status, "completed");
+  assert.equal(user(store)?.recovery?.outcome, "completed");
 });
 
 test("interrupted ends the run as interrupted", async () => {
@@ -106,23 +121,20 @@ test("interrupted ends the run as interrupted", async () => {
 
   const status = store.blocks.get(runStatusBlockId(runId));
 
-  assert.equal(store.recovery.forCommand(envelope.command_id ?? "")?.outcome, "interrupted");
-  assert.equal(userStatus(store), "interrupted");
+  assert.equal(user(store)?.recovery?.outcome, "interrupted");
+  assert.equal(user(store)?.status, "interrupted");
   assert.ok(status?.kind === "run_status" && status.status === "interrupted");
 });
 
 test("unknown keeps dispatch_unknown and invents no run end", async () => {
   const store = await crashed();
-  let notified = 0;
 
-  store.recovery.subscribe(() => {
-    notified += 1;
-  });
   reconcile(store, "unknown", []);
 
-  assert.equal(notified, 1);
-  assert.equal(store.recovery.forCommand(envelope.command_id ?? "")?.evidence, "from history");
-  assert.equal(userStatus(store), "dispatch_unknown");
+  assert.deepEqual(user(store), {
+    status: "dispatch_unknown",
+    recovery: { outcome: "unknown", evidence: "from history" },
+  });
   assert.equal(store.blocks.get(runStatusBlockId(runId)), undefined);
 });
 
@@ -134,5 +146,15 @@ test("a replayed reconcile changes nothing", async () => {
     at(31, { type: "run.reconciled", data: { outcome: "completed", evidence: "stale" } }),
   );
 
-  assert.equal(store.recovery.forCommand(envelope.command_id ?? "")?.outcome, "unknown");
+  assert.equal(user(store)?.recovery?.outcome, "unknown");
+});
+
+test("a reloaded page brings the note without any live event", async () => {
+  const block = readBlock(load("block-user-recovered.json"), "block");
+  const store = await loaded([block]);
+
+  assert.deepEqual(user(store)?.recovery, {
+    outcome: "not_started",
+    evidence: "the prompt is not in Claude's session history",
+  });
 });

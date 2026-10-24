@@ -6,7 +6,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::sync::Arc;
 
-use serde_json::json;
+use serde_json::{Value, json};
 use zenro_adapter_fake::{APPROVAL_DIRECTIVE, Barriers, FakeAdapter, HANG_DIRECTIVE, Script};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{CommandId, ConversationId};
@@ -71,6 +71,18 @@ async fn interrupt_and_cancel(client: &Client, adapter: &Arc<FakeAdapter>) {
     assert_eq!(resolve(client, parked, "cancel").await.0, 200);
 }
 
+fn recovery_notes(snapshot: &Value) -> Vec<Value> {
+    snapshot["pages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|pages| pages.as_array().unwrap())
+        .flat_map(|page| page["blocks"].as_array().unwrap())
+        .filter(|block| block["kind"] == "user_text" && !block["recovery"].is_null())
+        .map(|block| block["recovery"].clone())
+        .collect()
+}
+
 async fn rebuild(dir: &Path) -> (bool, String) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
     let output = zenro_cli(&args).await;
@@ -126,5 +138,9 @@ async fn rebuild_recreates_every_page_summary_and_search() {
     let after = snapshot(&server.client(), dir.path(), &QUERIES).await;
 
     assert_eq!(before["searches"][1]["hits"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        recovery_notes(&before),
+        vec![json!({ "outcome": "completed", "evidence": "fake history says completed" })]
+    );
     assert_eq!(after, before);
 }

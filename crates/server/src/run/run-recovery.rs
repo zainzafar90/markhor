@@ -7,6 +7,7 @@ use crate::op_error::OpError;
 use crate::queue::state::pause_queue;
 use crate::run::record::{RunOutcome, RunScope, record_end};
 use crate::store::handle::Store;
+use crate::store::open::EnvironmentMeta;
 
 pub const RECOVERY_REASON: &str = "server restarted before the run was confirmed";
 pub const RECOVERED_PAUSE: &str = "recovered after restart";
@@ -31,17 +32,7 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
             let mut scopes = Vec::new();
 
             for row in rows {
-                let (command_id, conversation_id, run_id) = row?;
-                let run_id = run_id.ok_or_else(|| {
-                    OpError::Persistence(format!("claimed command {command_id} has no run_id"))
-                })?;
-
-                scopes.push(RunScope {
-                    meta,
-                    conversation_id: ConversationId(parse_uuid(&conversation_id)?),
-                    command_id: CommandId(parse_uuid(&command_id)?),
-                    run_id: RunId(parse_uuid(&run_id)?),
-                });
+                scopes.push(claimed_scope(meta, row?)?);
             }
 
             drop(statement);
@@ -63,4 +54,21 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
             Ok(scopes)
         })
         .await
+}
+
+pub type ClaimedRow = (String, String, Option<String>);
+
+/* command_id, conversation_id, run_id */
+pub fn claimed_scope(meta: EnvironmentMeta, row: ClaimedRow) -> Result<RunScope, OpError> {
+    let (command_id, conversation_id, run_id) = row;
+    let run_id = run_id.ok_or_else(|| {
+        OpError::Persistence(format!("claimed command {command_id} has no run_id"))
+    })?;
+
+    Ok(RunScope {
+        meta,
+        conversation_id: ConversationId(parse_uuid(&conversation_id)?),
+        command_id: CommandId(parse_uuid(&command_id)?),
+        run_id: RunId(parse_uuid(&run_id)?),
+    })
 }

@@ -50,7 +50,8 @@
       "run_id": null,
       "kind": "user_text",
       "text": "Say hi in one word.",
-      "status": "completed"
+      "status": "completed",
+      "recovery": null
     }
   ]
 }

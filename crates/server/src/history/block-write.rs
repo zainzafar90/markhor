@@ -1,5 +1,7 @@
 use rusqlite::{Connection, params};
+use zenro_contract::block::user_block_id;
 use zenro_contract::ids::{BlobId, BlockId, CommandId, ConversationId, RunId};
+use zenro_contract::reconcile::{ReconcileOutcome, RecoveryNote};
 
 use crate::op_error::OpError;
 
@@ -155,4 +157,37 @@ pub fn move_block_to_end(
     )?;
 
     Ok(())
+}
+
+pub fn set_recovery(
+    conn: &Connection,
+    command_id: CommandId,
+    note: &RecoveryNote,
+) -> Result<(), OpError> {
+    let updated = conn.execute(
+        "UPDATE blocks SET recovery_outcome = ?2, recovery_evidence = ?3
+         WHERE block_id = ?1 AND kind = 'user_text'",
+        params![
+            user_block_id(command_id).0,
+            outcome_text(note.outcome),
+            note.evidence
+        ],
+    )?;
+
+    if updated != 1 {
+        return Err(OpError::Persistence(format!(
+            "command {command_id} has no user block for its recovery note"
+        )));
+    }
+
+    Ok(())
+}
+
+fn outcome_text(outcome: ReconcileOutcome) -> &'static str {
+    match outcome {
+        ReconcileOutcome::NotStarted => "not_started",
+        ReconcileOutcome::Completed => "completed",
+        ReconcileOutcome::Interrupted => "interrupted",
+        ReconcileOutcome::Unknown => "unknown",
+    }
 }

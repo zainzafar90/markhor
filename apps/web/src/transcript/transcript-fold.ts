@@ -14,25 +14,28 @@ export type FoldLookup = {
   nextOrdinal(): number;
 };
 
-function withStatus(lookup: FoldLookup, commandId: string | null, status: CommandStatus): Block[] {
+function userBlock(
+  lookup: FoldLookup,
+  commandId: string | null,
+): Array<Extract<Block, { kind: "user_text" }>> {
   const block = commandId === null ? undefined : lookup.get(userBlockId(commandId));
 
-  if (block?.kind !== "user_text" || block.status === status) {
-    return [];
-  }
+  return block?.kind === "user_text" ? [block] : [];
+}
 
-  return [{ ...block, status }];
+function withStatus(lookup: FoldLookup, commandId: string | null, status: CommandStatus): Block[] {
+  return userBlock(lookup, commandId)
+    .filter((block) => block.status !== status)
+    .map((block) => ({ ...block, status }));
 }
 
 /* the server moves it to the end too */
 function startedUserBlock(lookup: FoldLookup, commandId: string | null): Block[] {
-  const block = commandId === null ? undefined : lookup.get(userBlockId(commandId));
-
-  if (block?.kind !== "user_text") {
-    return [];
-  }
-
-  return [{ ...block, status: "running", ordinal: lookup.nextOrdinal() }];
+  return userBlock(lookup, commandId).map((block) => ({
+    ...block,
+    status: "running",
+    ordinal: lookup.nextOrdinal(),
+  }));
 }
 
 function created(event: ZenroEvent, lookup: FoldLookup, blockId: string, body: BlockBody): Block {
@@ -64,6 +67,7 @@ function foldAccepted(
     kind: "user_text",
     text: receipt.text,
     status: "queued",
+    recovery: null,
   };
 
   return [block];
@@ -179,10 +183,15 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "run.approval_resolved": {
       return foldApprovalResolved(event, lookup);
     }
+    case "run.reconciled": {
+      return userBlock(lookup, event.command_id).map((block) => ({
+        ...block,
+        recovery: event.data,
+      }));
+    }
     case "conversation.created":
     case "queue.paused":
     case "queue.resumed":
-    case "run.reconciled":
     case "run.usage": {
       return [];
     }
