@@ -1,12 +1,16 @@
+use std::collections::BTreeMap;
+
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
 
 use crate::adapter::Timeouts;
+use crate::approval_pending::Pending;
 use crate::ending::{TurnEnd, TurnFacts};
 use crate::group::ProcessGroup;
+use crate::interrupt::Escalation;
 use crate::normalize::Normalizer;
 use crate::session::Session;
 use crate::stdin::StdinLink;
@@ -24,11 +28,6 @@ pub enum Outcome {
     ConsumerGone,
 }
 
-enum Escalation {
-    Terminate(Instant),
-    Kill(Instant),
-}
-
 pub struct Driver {
     pub facts: TurnFacts,
     pub stdin: StdinLink,
@@ -41,12 +40,15 @@ pub struct Driver {
     pub written_known: bool,
     pub interrupt_sent: bool,
     pub last_output: Instant,
-    interrupt: watch::Receiver<bool>,
+    pub pending: BTreeMap<String, Pending>,
+    pub interrupt: watch::Receiver<bool>,
     shutdown: watch::Receiver<()>,
-    timeouts: Timeouts,
-    started: Instant,
-    interrupt_open: bool,
-    escalation: Option<Escalation>,
+    decisions: mpsc::Receiver<ApprovalDecision>,
+    decisions_open: bool,
+    pub timeouts: Timeouts,
+    pub started: Instant,
+    pub interrupt_open: bool,
+    pub escalation: Option<Escalation>,
     exited: bool,
 }
 
@@ -55,7 +57,11 @@ impl Driver {
         stdin: StdinLink,
         session: Session,
         events: mpsc::Sender<AdapterEvent>,
-        channels: (watch::Receiver<bool>, watch::Receiver<()>),
+        channels: (
+            watch::Receiver<bool>,
+            watch::Receiver<()>,
+            mpsc::Receiver<ApprovalDecision>,
+        ),
         timeouts: Timeouts,
     ) -> Self {
         let now = Instant::now();
@@ -73,8 +79,11 @@ impl Driver {
             written_known: false,
             interrupt_sent: false,
             last_output: now,
+            pending: BTreeMap::new(),
             interrupt: channels.0,
             shutdown: channels.1,
+            decisions: channels.2,
+            decisions_open: true,
             timeouts,
             started: now,
             interrupt_open: true,
@@ -118,8 +127,16 @@ impl Driver {
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
                 }
+                decision = self.decisions.recv(), if self.decisions_open => match decision {
+                    Some(decision) => {
+                        if let Some(outcome) = self.on_decision(decision).await {
+                            return outcome;
+                        }
+                    }
+                    None => self.decisions_open = false,
+                },
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
-                _ = sleep_until(watchdog), if !self.facts.interrupted => {
+                _ = sleep_until(watchdog), if !self.facts.interrupted && self.pending.is_empty() => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
                 status = child.wait(), if !self.exited => {
@@ -130,47 +147,6 @@ impl Driver {
                 _ = self.events.closed() => return Outcome::ConsumerGone,
                 Err(_) = self.shutdown.changed() => return Outcome::AdapterGone,
             }
-        }
-    }
-
-    fn on_interrupt_signal(&mut self, sender_alive: bool) {
-        if !sender_alive {
-            self.interrupt_open = false;
-
-            return;
-        }
-
-        if !*self.interrupt.borrow_and_update() {
-            return;
-        }
-
-        self.facts.interrupted = true;
-
-        let grace = if self.turn_queued {
-            self.timeouts.interrupt_grace
-        } else {
-            std::time::Duration::ZERO
-        };
-
-        self.escalation = Some(Escalation::Terminate(Instant::now() + grace));
-        self.send_interrupt();
-    }
-
-    fn escalate(&mut self, group: &ProcessGroup) {
-        match self.escalation.take() {
-            Some(Escalation::Terminate(_)) => {
-                group.terminate();
-                self.escalation = Some(Escalation::Kill(Instant::now() + self.timeouts.kill_grace));
-            }
-            Some(Escalation::Kill(_)) => group.kill(),
-            None => {}
-        }
-    }
-
-    fn escalation_deadline(&self) -> Instant {
-        match self.escalation {
-            Some(Escalation::Terminate(at) | Escalation::Kill(at)) => at,
-            None => self.started,
         }
     }
 

@@ -1,41 +1,78 @@
 use serde_json::{Value, json};
 
 use crate::items::{ToolItem, tool_item};
-use crate::wire::{error_reply_line, reply_line, text_at};
+use crate::wire::{error_reply_line, native_id, reply_line, text_at};
 
-pub const DECLINED_OUTPUT: &str = "Declined: Zenro has no approvals UI yet.";
+pub const DENIED_OUTPUT: &str = "Denied in Zenro.";
+pub const QUESTION_OUTPUT: &str = "Zenro can't answer questions yet";
 
-pub struct Answer {
-    pub reply: String,
-    pub declined: Option<ToolItem>,
+pub enum Request {
+    Approval(ToolItem),
+    Question { reply: String, tool: ToolItem },
+    Refuse(String),
 }
 
-/* every approval is declined until Zenro asks */
-pub fn answer(id: &Value, method: &str, params: &Value) -> Answer {
-    let kind = match method {
-        "item/commandExecution/requestApproval" => "commandExecution",
-        "item/fileChange/requestApproval" => "fileChange",
+pub fn classify(id: &Value, method: &str, params: &Value) -> Request {
+    match method {
+        "item/commandExecution/requestApproval" => approval(id, "commandExecution", params),
+        "item/fileChange/requestApproval" => approval(id, "fileChange", params),
+        "item/tool/requestUserInput" => question(
+            error_reply_line(id, -32000, QUESTION_OUTPUT),
+            as_item(params, "requestUserInput", text_at(params, "/itemId")),
+        ),
+        "mcpServer/elicitation/request" => question(
+            reply_line(id, json!({ "action": "decline" })),
+            as_item(
+                params,
+                "mcpServerElicitation",
+                &format!("elicitation-{}", native_id(id)),
+            ),
+        ),
         other => {
             tracing::debug!(method = other, "unsupported codex server request");
 
-            return Answer {
-                reply: error_reply_line(id, -32601, &format!("unsupported method: {other}")),
-                declined: None,
-            };
+            Request::Refuse(error_reply_line(
+                id,
+                -32601,
+                &format!("unsupported method: {other}"),
+            ))
         }
-    };
+    }
+}
 
+pub fn decision_line(id: &Value, allow: bool) -> String {
+    let decision = if allow { "accept" } else { "decline" };
+
+    reply_line(id, json!({ "decision": decision }))
+}
+
+fn approval(id: &Value, kind: &str, params: &Value) -> Request {
+    match as_item(params, kind, text_at(params, "/itemId")) {
+        Some(tool) => Request::Approval(tool),
+        None => {
+            tracing::warn!(kind, "declined codex approval without an item id");
+
+            Request::Refuse(decision_line(id, false))
+        }
+    }
+}
+
+fn question(reply: String, tool: Option<ToolItem>) -> Request {
+    match tool {
+        Some(tool) => Request::Question { reply, tool },
+        None => Request::Refuse(reply),
+    }
+}
+
+fn as_item(params: &Value, kind: &str, id: &str) -> Option<ToolItem> {
     let mut item = params.clone();
 
     if let Some(fields) = item.as_object_mut() {
         fields.insert("type".into(), kind.into());
-        fields.insert("id".into(), text_at(params, "/itemId").into());
+        fields.insert("id".into(), id.into());
     }
 
-    Answer {
-        reply: reply_line(id, json!({ "decision": "decline" })),
-        declined: tool_item(&item),
-    }
+    tool_item(&item)
 }
 
 #[cfg(test)]
@@ -43,22 +80,66 @@ mod tests {
     use super::*;
 
     #[test]
-    fn command_approvals_are_declined_with_the_item() {
+    fn command_approvals_carry_their_item() {
         let params = json!({ "itemId": "c1", "command": "rm -rf /tmp/x", "threadId": "th" });
 
-        let answer = answer(&json!(9), "item/commandExecution/requestApproval", &params);
-        let declined = answer.declined.unwrap();
+        let Request::Approval(tool) =
+            classify(&json!(9), "item/commandExecution/requestApproval", &params)
+        else {
+            panic!("not an approval");
+        };
 
-        assert_eq!(answer.reply, r#"{"id":9,"result":{"decision":"decline"}}"#);
-        assert_eq!(declined.id, "c1");
-        assert_eq!(declined.name, "commandExecution");
+        assert_eq!(tool.id, "c1");
+        assert_eq!(tool.name, "commandExecution");
+    }
+
+    #[test]
+    fn decisions_map_to_accept_and_decline() {
+        assert_eq!(
+            decision_line(&json!(9), true),
+            r#"{"id":9,"result":{"decision":"accept"}}"#
+        );
+        assert_eq!(
+            decision_line(&json!("a"), false),
+            r#"{"id":"a","result":{"decision":"decline"}}"#
+        );
+    }
+
+    #[test]
+    fn questions_are_declined_with_a_message() {
+        let params = json!({ "itemId": "q1", "questions": [], "isBlocking": true });
+
+        let Request::Question { reply, tool } =
+            classify(&json!(5), "item/tool/requestUserInput", &params)
+        else {
+            panic!("not a question");
+        };
+
+        assert!(reply.contains(QUESTION_OUTPUT), "{reply}");
+        assert_eq!(tool.id, "q1");
+    }
+
+    #[test]
+    fn elicitations_are_declined() {
+        let params = json!({ "serverName": "linear", "message": "Pick one" });
+
+        let Request::Question { reply, tool } =
+            classify(&json!(6), "mcpServer/elicitation/request", &params)
+        else {
+            panic!("not a question");
+        };
+
+        assert_eq!(reply, r#"{"id":6,"result":{"action":"decline"}}"#);
+        assert_eq!(tool.id, "elicitation-6");
     }
 
     #[test]
     fn other_requests_get_a_method_error() {
-        let answer = answer(&json!("q"), "item/tool/requestUserInput", &json!({}));
+        let Request::Refuse(reply) = classify(&json!("q"), "attestation/generate", &json!({}))
+        else {
+            panic!("not refused");
+        };
 
-        assert!(answer.declined.is_none());
-        assert!(answer.reply.contains(r#""code":-32601"#));
+        assert!(reply.contains(r#""code":-32601"#));
     }
 }
