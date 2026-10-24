@@ -1,0 +1,149 @@
+use std::ffi::OsString;
+use std::fs::File;
+use std::io::{self, Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
+
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+
+use crate::history::{Entry, parse_entry};
+use crate::timestamp::unix_millis;
+use crate::verdict::{judge, unknown};
+
+pub const CONFIG_DIR_ENV: &str = "CLAUDE_CONFIG_DIR";
+
+const READ_CAP_BYTES: u64 = 50 * 1024 * 1024;
+const CLOCK_SLACK_MS: i64 = 5_000;
+
+pub fn default_config_root(
+    config_dir: Option<OsString>,
+    home: Option<OsString>,
+) -> Option<PathBuf> {
+    match (config_dir, home) {
+        (Some(dir), _) if !dir.is_empty() => Some(PathBuf::from(dir)),
+        (_, Some(home)) if !home.is_empty() => Some(PathBuf::from(home).join(".claude")),
+        _ => None,
+    }
+}
+
+pub fn reconcile_session(config_root: Option<&Path>, request: &ReconcileRequest) -> Reconciled {
+    let Some(window_start) = unix_millis(&request.dispatched_at).map(|at| at - CLOCK_SLACK_MS)
+    else {
+        return unknown("dispatch time is not a valid RFC 3339 time");
+    };
+
+    let Some(root) = config_root else {
+        return unknown("Claude's config folder is not known");
+    };
+
+    let path = match find_session_file(root, &request.native_session_id.0) {
+        Ok(Some(path)) => path,
+        Ok(None) if request.resume => {
+            return unknown("Claude's history file for this session is missing");
+        }
+        Ok(None) => {
+            return Reconciled::NotStarted {
+                evidence: "no Claude history for this session yet".to_owned(),
+            };
+        }
+        Err(error) => return read_failed(root, &error),
+    };
+
+    match read_tail(&path) {
+        Ok((bytes, truncated)) => judge_history(&bytes, truncated, &request.prompt, window_start),
+        Err(error) => read_failed(&path, &error),
+    }
+}
+
+fn judge_history(bytes: &[u8], truncated: bool, prompt: &str, window_start: i64) -> Reconciled {
+    let entries: Vec<Entry> = bytes
+        .split(|byte| *byte == b'\n')
+        .filter_map(|line| std::str::from_utf8(line).ok())
+        .filter(|line| !line.trim().is_empty())
+        .filter_map(parse_entry)
+        .collect();
+
+    if entries.is_empty() {
+        return unknown("Claude's history could not be read");
+    }
+
+    let window_in_tail = entries
+        .iter()
+        .filter_map(|entry| entry.at)
+        .min()
+        .is_some_and(|earliest| earliest < window_start);
+
+    if truncated && !window_in_tail {
+        return unknown("Claude's history is too long to check");
+    }
+
+    judge(&entries, prompt, window_start)
+}
+
+fn find_session_file(root: &Path, session: &str) -> io::Result<Option<PathBuf>> {
+    let projects = match std::fs::read_dir(root.join("projects")) {
+        Ok(projects) => projects,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error),
+    };
+
+    let file_name = format!("{session}.jsonl");
+
+    for project in projects {
+        let candidate = project?.path().join(&file_name);
+
+        if candidate.is_file() {
+            return Ok(Some(candidate));
+        }
+    }
+
+    Ok(None)
+}
+
+/* read-only: never open for writing */
+fn read_tail(path: &Path) -> io::Result<(Vec<u8>, bool)> {
+    let mut file = File::open(path)?;
+    let length = file.metadata()?.len();
+    let truncated = length > READ_CAP_BYTES;
+
+    if truncated {
+        file.seek(SeekFrom::Start(length - READ_CAP_BYTES))?;
+    }
+
+    let mut bytes = Vec::new();
+
+    file.take(READ_CAP_BYTES).read_to_end(&mut bytes)?;
+
+    if truncated {
+        let first_line_end = bytes.iter().position(|byte| *byte == b'\n').unwrap_or(0);
+
+        bytes.drain(..first_line_end);
+    }
+
+    Ok((bytes, truncated))
+}
+
+fn read_failed(path: &Path, error: &io::Error) -> Reconciled {
+    tracing::warn!(path = %path.display(), %error, "could not read claude history");
+
+    unknown(&format!(
+        "could not read Claude's history: {}",
+        error.kind()
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::default_config_root;
+    use std::path::PathBuf;
+
+    #[test]
+    fn config_dir_beats_home_and_empty_is_absent() {
+        let explicit = default_config_root(Some("/c".into()), Some("/h".into()));
+        let home = default_config_root(Some("".into()), Some("/h".into()));
+        let neither = default_config_root(None, Some("".into()));
+
+        assert_eq!(explicit, Some(PathBuf::from("/c")));
+        assert_eq!(home, Some(PathBuf::from("/h/.claude")));
+        assert_eq!(neither, None);
+    }
+}

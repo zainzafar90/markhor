@@ -1,13 +1,15 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::group::ProcessGroup;
 use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, turn_command, validate_request,
 };
+use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
 use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
@@ -35,6 +37,7 @@ impl Default for Timeouts {
 pub struct ClaudeAdapter {
     binary: PathBuf,
     timeouts: Timeouts,
+    config_root: Option<PathBuf>,
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
 }
@@ -46,8 +49,18 @@ impl ClaudeAdapter {
         Self {
             binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
             timeouts,
+            config_root: default_config_root(
+                std::env::var_os(CONFIG_DIR_ENV),
+                std::env::var_os("HOME"),
+            ),
             shutdown,
         }
+    }
+
+    pub fn with_config_root(mut self, config_root: PathBuf) -> Self {
+        self.config_root = Some(config_root);
+
+        self
     }
 
     pub fn from_env() -> Self {
@@ -75,7 +88,9 @@ impl Adapter for ClaudeAdapter {
             .spawn()
             .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
-        let group = match child.id().map(ProcessGroup::from_leader) {
+        let leader = child.id();
+
+        let group = match leader.map(ProcessGroup::from_leader) {
             Some(Ok(group)) => group,
             _ => {
                 if let Err(error) = child.start_kill() {
@@ -109,7 +124,34 @@ impl Adapter for ClaudeAdapter {
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,
-            process_group: None,
+            process_group: leader,
         })
+    }
+
+    fn reconcile(
+        &self,
+        request: ReconcileRequest,
+    ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
+        if uuid::Uuid::parse_str(&request.native_session_id.0).is_err() {
+            return Err(AdapterError::InvalidRequest(
+                "native session id must be a UUID".to_owned(),
+            ));
+        }
+
+        let runtime = tokio::runtime::Handle::try_current()
+            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
+
+        let config_root = self.config_root.clone();
+        let (sender, receiver) = oneshot::channel();
+
+        runtime.spawn_blocking(move || {
+            let verdict = reconcile_session(config_root.as_deref(), &request);
+
+            if sender.send(verdict).is_err() {
+                tracing::debug!("reconcile answered after its receiver closed");
+            }
+        });
+
+        Ok(receiver)
     }
 }
