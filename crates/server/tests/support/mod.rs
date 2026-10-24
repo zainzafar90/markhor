@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 
+#[path = "test-agent-crash.rs"]
+pub mod agent_crash;
 #[path = "test-approval.rs"]
 pub mod approval;
 #[path = "test-binary.rs"]
