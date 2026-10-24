@@ -1,0 +1,34 @@
+# Notices
+
+Parts of this crate are adapted from deesign's `crates/harness/src/codex/`, which is carried
+from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not copied verbatim:
+
+- `src/wire.rs` and `src/session.rs`: the app-server request shapes for `initialize`,
+  `initialized`, `thread/start`, `thread/resume`, `turn/start` and `turn/interrupt`, and the
+  `result.thread.id` / `result.turn.id` response fields (from `mod.rs`).
+- `src/ending.rs`: the `turn/completed` status and `turn.error.message` mapping (from
+  `turn_outcome.rs` and `normalize.rs`).
+- `src/approval.rs`: the `item/commandExecution/requestApproval` and
+  `item/fileChange/requestApproval` method names, the `{"decision":"decline"}` reply and the
+  `-32601` reply for unsupported server requests (from `control_requests.rs`).
+- `src/normalize.rs` and `src/items.rs`: the delta, item and `thread/tokenUsage/updated` field
+  names, and the fallback text for agent messages that never streamed (from `normalize.rs`,
+  `mod.rs` and the recorded `tests/fixtures/codex/live-0.146.1-multi-agent.jsonl`).
+- `tests/fixtures/fake-codex.sh`: the idea of a scripted fake app-server and its `rid` id
+  extraction (from `tests/fixtures/fake-codex.sh`).
+
+deesign's auto-resume fallback (a fresh `thread/start` after a failed `thread/resume`) was
+deliberately not carried over.
+
+MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal in the Software
+without restriction, including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to
+whom the Software is furnished to do so, subject to the following conditions: The above
+copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR
+A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
