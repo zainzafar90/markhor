@@ -34,14 +34,25 @@ export function createDemoMockApi(perf: boolean): MockApi {
       prompt: "When does the queue pause?",
       reasoning: "The contract says any non-completed end pauses the queue.",
       reply:
-        "Any run that ends without completing pauses the queue: failed, interrupted or an " +
-        "unknown dispatch. Nothing runs again until you press Resume, so a crash never turns " +
-        "into a silent retry.",
+        "Any run that ends **without completing** pauses the queue:\n\n" +
+        "| End | Queue |\n| --- | --- |\n| `failed` | paused |\n| `interrupted` | paused |\n" +
+        "| `dispatch_unknown` | paused |\n\nNothing runs again until you press *Resume*, so a " +
+        "crash never turns into a silent retry.",
     },
     {
       prompt: "List the source files",
       tool: true,
-      reply: "Three files: the app shell, the queue and the transcript.",
+      reply: [
+        "Three files:",
+        "",
+        "1. `src/app.ts`, the shell",
+        "2. `src/queue.ts`, the drain rules",
+        "3. `src/transcript.ts`, the view",
+        "",
+        "```ts",
+        'export const SOURCES = ["app", "queue", "transcript"] as const;',
+        "```",
+      ].join("\n"),
     },
   ]);
 
