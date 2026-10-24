@@ -11,12 +11,7 @@ import type { ZenroEvent } from "../contract/event-contract.ts";
 export type FoldLookup = {
   get(blockId: string): Block | undefined;
   nextOrdinal(): number;
-  textFor(commandId: string): string | null;
 };
-
-export type FoldResult = { blocks: Block[]; missingText: string | null };
-
-const NO_CHANGE: FoldResult = { blocks: [], missingText: null };
 
 function withStatus(lookup: FoldLookup, commandId: string | null, status: CommandStatus): Block[] {
   const block = commandId === null ? undefined : lookup.get(userBlockId(commandId));
@@ -41,26 +36,25 @@ function created(event: ZenroEvent, lookup: FoldLookup, blockId: string, body: B
 function foldAccepted(
   event: Extract<ZenroEvent, { type: "command.accepted" }>,
   lookup: FoldLookup,
-): FoldResult {
+): Block[] {
   const receipt = event.data;
   const blockId = userBlockId(receipt.command_id);
 
   if (receipt.kind !== "queue_next" || lookup.get(blockId)) {
-    return NO_CHANGE;
+    return [];
   }
 
-  const text = lookup.textFor(receipt.command_id);
   const block: Block = {
     block_id: blockId,
     ordinal: lookup.nextOrdinal(),
     command_id: receipt.command_id,
     run_id: null,
     kind: "user_text",
-    text: text ?? "",
+    text: receipt.text,
     status: "queued",
   };
 
-  return { blocks: [block], missingText: text === null ? blockId : null };
+  return [block];
 }
 
 function foldDelta(
@@ -99,6 +93,7 @@ function foldToolResult(
     tool_id: event.data.tool_id,
     name: "",
     input_preview: "",
+    input_blob_id: null,
     ...result,
   };
 
@@ -138,42 +133,39 @@ function foldEnded(event: Extract<ZenroEvent, { type: "run.ended" }>, lookup: Fo
   return [...status, created(event, lookup, blockId, { kind: "run_status", ...event.data })];
 }
 
-export function foldEvent(event: ZenroEvent, lookup: FoldLookup): FoldResult {
+export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
   switch (event.type) {
     case "command.accepted": {
       return foldAccepted(event, lookup);
     }
     case "command.resolved": {
       const status = event.data.action === "cancel" ? "cancelled" : "completed";
-      return { blocks: withStatus(lookup, event.command_id, status), missingText: null };
+      return withStatus(lookup, event.command_id, status);
     }
     case "run.started": {
-      return { blocks: withStatus(lookup, event.command_id, "running"), missingText: null };
+      return withStatus(lookup, event.command_id, "running");
     }
     case "run.dispatch_unknown": {
-      return {
-        blocks: withStatus(lookup, event.command_id, "dispatch_unknown"),
-        missingText: null,
-      };
+      return withStatus(lookup, event.command_id, "dispatch_unknown");
     }
     case "run.text":
     case "run.reasoning": {
-      return { blocks: foldDelta(event, lookup), missingText: null };
+      return foldDelta(event, lookup);
     }
     case "run.tool_call": {
-      return { blocks: foldToolCall(event, lookup), missingText: null };
+      return foldToolCall(event, lookup);
     }
     case "run.tool_result": {
-      return { blocks: foldToolResult(event, lookup), missingText: null };
+      return foldToolResult(event, lookup);
     }
     case "run.ended": {
-      return { blocks: foldEnded(event, lookup), missingText: null };
+      return foldEnded(event, lookup);
     }
     case "conversation.created":
     case "queue.paused":
     case "queue.resumed":
     case "run.usage": {
-      return NO_CHANGE;
+      return [];
     }
   }
 }

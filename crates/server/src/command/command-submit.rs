@@ -5,7 +5,7 @@ use tokio::sync::Notify;
 use zenro_contract::command::{
     CommandKind, CommandStatus, Receipt, SettingsSnapshot, SubmitCommand,
 };
-use zenro_contract::event::Event;
+use zenro_contract::event::{AcceptedCommand, Event};
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::{AcceptedReply, ErrorCode};
 
@@ -139,7 +139,10 @@ fn accept(
         conversation_id,
         run_id: None,
         command_id: Some(body.command_id),
-        event: Event::CommandAccepted(receipt.clone()),
+        event: Event::CommandAccepted(AcceptedCommand {
+            receipt: receipt.clone(),
+            text: body.text.clone(),
+        }),
     };
     let envelope = append(tx, meta, &at, event)?;
 

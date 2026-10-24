@@ -40,6 +40,7 @@ pub enum BlockKind {
         tool_id: String,
         name: String,
         input_preview: String,
+        input_blob_id: Option<BlobId>,
         is_error: Option<bool>,
         output_preview: Option<String>,
         blob_id: Option<BlobId>,

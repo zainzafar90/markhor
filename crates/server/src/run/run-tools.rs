@@ -39,8 +39,10 @@ pub fn record_tool_call(
     let input_preview = input_preview.to_owned();
     let block_id = tool_block_id(scope.run_id, &tool_id);
 
+    let mut input_blob_id = None;
+
     if !block_exists(conn, &block_id)? {
-        let input_blob_id = store_blob_if(conn, scope, overflow, &input)?;
+        input_blob_id = store_blob_if(conn, scope, overflow, &input)?;
         let row = BlockRow {
             block_id: block_id.0,
             command_id: Some(scope.command_id),
@@ -49,7 +51,7 @@ pub fn record_tool_call(
             tool_id: Some(tool_id.clone()),
             name: Some(name.clone()),
             input_preview: Some(input_preview.clone()),
-            input_blob_id,
+            input_blob_id: input_blob_id.clone(),
             ..BlockRow::default()
         };
 
@@ -60,6 +62,7 @@ pub fn record_tool_call(
         tool_id,
         name,
         input_preview,
+        input_blob_id,
     };
 
     scope.journal(conn, &at, event)

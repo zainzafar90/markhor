@@ -29,7 +29,7 @@ pub enum Event {
         cwd: String,
     },
     #[serde(rename = "command.accepted")]
-    CommandAccepted(Receipt),
+    CommandAccepted(AcceptedCommand),
     #[serde(rename = "command.resolved")]
     CommandResolved { action: ResolveAction },
     #[serde(rename = "queue.paused")]
@@ -50,6 +50,7 @@ pub enum Event {
         tool_id: String,
         name: String,
         input_preview: String,
+        input_blob_id: Option<BlobId>,
     },
     #[serde(rename = "run.tool_result")]
     RunToolResult {
@@ -67,6 +68,13 @@ pub enum Event {
     },
     #[serde(rename = "run.dispatch_unknown")]
     RunDispatchUnknown { reason: String },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AcceptedCommand {
+    #[serde(flatten)]
+    pub receipt: Receipt,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

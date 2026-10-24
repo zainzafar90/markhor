@@ -101,3 +101,12 @@ export function readReceipt(value: unknown, path: string): Receipt {
     settings_snapshot: readSnapshot(receipt.raw("settings_snapshot"), `${path}.settings_snapshot`),
   };
 }
+
+export type AcceptedCommand = Receipt & { text: string };
+
+export function readAcceptedCommand(value: unknown, path: string): AcceptedCommand {
+  const accepted = readExact(value, path, [...RECEIPT_KEYS, "text"]);
+  const receiptOnly = Object.fromEntries(RECEIPT_KEYS.map((key) => [key, accepted.raw(key)]));
+
+  return { ...readReceipt(receiptOnly, path), text: accepted.str("text") };
+}

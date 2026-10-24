@@ -52,7 +52,9 @@ async fn two_concurrent_sends_get_distinct_positions_and_one_order() {
     let accepted: Vec<(CommandId, u64)> = events
         .iter()
         .filter_map(|event| match &event.event {
-            Event::CommandAccepted(receipt) => Some((receipt.command_id, receipt.queue_position)),
+            Event::CommandAccepted(accepted) => {
+                Some((accepted.receipt.command_id, accepted.receipt.queue_position))
+            }
             _ => None,
         })
         .collect();

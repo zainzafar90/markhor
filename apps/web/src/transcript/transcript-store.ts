@@ -4,12 +4,10 @@ import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
 import { createBlockIndex, type BlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 import { findActiveRunId } from "./transcript-active-run.ts";
-import { patchUserTexts } from "./transcript-text-patch.ts";
 import type { OlderState, TranscriptPhase } from "./transcript-phase.ts";
 
 export type TranscriptSource = {
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
-  textFor(commandId: string): string | null;
   onUnauthorized(): void;
 };
 
@@ -32,7 +30,6 @@ export function createTranscriptStore(
   const blocks = createBlockIndex();
   const phaseListeners = new Set<() => void>();
   const runs = new Map<string, string>();
-  const missingText = new Set<string>();
   let phase: TranscriptPhase = { kind: "loading" };
   let buffer: ZenroEvent[] = [];
   let seq = 0;
@@ -68,32 +65,10 @@ export function createTranscriptStore(
       runs.set(event.command_id, event.run_id);
     }
 
-    const result = foldEvent(event, {
-      get: blocks.get,
-      nextOrdinal: blocks.nextOrdinal,
-      textFor: source.textFor,
-    });
+    const changed = foldEvent(event, { get: blocks.get, nextOrdinal: blocks.nextOrdinal });
 
-    track(result.blocks);
-    blocks.upsert(result.blocks);
-
-    if (result.missingText) {
-      missingText.add(result.missingText);
-      void patchMissingText();
-    }
-  }
-
-  async function patchMissingText(): Promise<void> {
-    const started = epoch;
-    const result = await source.getBlocks(conversationId, null);
-
-    if (started !== epoch || result.kind !== "ok") {
-      return;
-    }
-
-    const patched = patchUserTexts(result.value.blocks, missingText, blocks.get);
-
-    blocks.upsert(patched);
+    track(changed);
+    blocks.upsert(changed);
   }
 
   function failure(result: Exclude<ApiResult<BlockPage>, { kind: "ok" }>): string {
@@ -131,7 +106,6 @@ export function createTranscriptStore(
     generation = page.journal_generation;
     nextBefore = page.next_before;
     runs.clear();
-    missingText.clear();
     track(page.blocks);
     blocks.replaceAll(page.blocks);
     pending.forEach(fold);

@@ -23,17 +23,13 @@ function emptyPage(): BlockPage {
   return { ...finalPage, seq: 0, blocks: [], next_before: null };
 }
 
-async function readyStore(
-  page: BlockPage,
-  texts: Record<string, string>,
-): Promise<TranscriptStore> {
+async function readyStore(page: BlockPage): Promise<TranscriptStore> {
   const store = createTranscriptStore(finalPage.blocks[0]?.run_id ?? "", {
     getBlocks: async (): Promise<ApiResult<BlockPage>> => ({
       kind: "ok",
       status: 200,
       value: page,
     }),
-    textFor: (commandId) => texts[commandId] ?? null,
     onUnauthorized: () => assert.fail("unexpected 401"),
   });
 
@@ -57,14 +53,13 @@ function snapshot(store: TranscriptStore): Array<Omit<Block, "ordinal"> | undefi
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));
 }
 
-const userText = { "01920000-0000-7000-8000-00000000a001": "Say hi in one word." };
 const ended = events.filter((event) => event.type !== "run.dispatch_unknown");
 
 test("folding every event fixture yields the server's blocks", async () => {
   assert.equal(events.length, eventFiles.length);
   assert.ok(events.length >= 13);
 
-  const store = await readyStore(emptyPage(), userText);
+  const store = await readyStore(emptyPage());
   ended.forEach(store.applyEvent);
 
   const expected = [...finalPage.blocks]
@@ -76,7 +71,7 @@ test("folding every event fixture yields the server's blocks", async () => {
 });
 
 test("folding is idempotent by seq", async () => {
-  const store = await readyStore(emptyPage(), userText);
+  const store = await readyStore(emptyPage());
 
   ended.forEach(store.applyEvent);
   const once = snapshot(store);
@@ -90,7 +85,7 @@ test("folding is idempotent by seq", async () => {
 });
 
 test("dispatch_unknown marks the command and never invents a run end", async () => {
-  const store = await readyStore(emptyPage(), userText);
+  const store = await readyStore(emptyPage());
   const [accepted, unknown] = [
     events.find((event) => event.type === "command.accepted"),
     events.find((event) => event.type === "run.dispatch_unknown"),
@@ -107,7 +102,7 @@ test("dispatch_unknown marks the command and never invents a run end", async () 
 });
 
 test("events at or before the page seq are ignored", async () => {
-  const store = await readyStore(finalPage, {});
+  const store = await readyStore(finalPage);
   const before = snapshot(store);
 
   events.filter((event) => event.seq <= finalPage.seq).forEach(store.applyEvent);
@@ -118,7 +113,6 @@ test("events arriving while the page loads are buffered and applied after it", a
   const page = Promise.withResolvers<ApiResult<BlockPage>>();
   const store = createTranscriptStore("c", {
     getBlocks: () => page.promise,
-    textFor: () => null,
     onUnauthorized: () => {},
   });
   const loading = store.load();
@@ -139,23 +133,12 @@ test("events arriving while the page loads are buffered and applied after it", a
   assert.equal(store.appliedSeq(), 20);
 });
 
-test("a foreign accepted command gets its text from the newest page", async () => {
-  const page = { ...emptyPage(), seq: 1 };
-  let calls = 0;
-  const store = createTranscriptStore("c", {
-    getBlocks: async (): Promise<ApiResult<BlockPage>> => {
-      calls += 1;
-      return { kind: "ok", status: 200, value: calls === 1 ? page : finalPage };
-    },
-    textFor: () => null,
-    onUnauthorized: () => {},
-  });
+test("an accepted command from another device carries its own text", async () => {
+  const store = await readyStore({ ...emptyPage(), seq: 1 });
   const accepted = events.find((event): event is ZenroEvent => event.type === "command.accepted");
 
-  await store.load();
   assert.ok(accepted);
   store.applyEvent(accepted);
-  await new Promise((resolve) => setTimeout(resolve, 0));
 
   const user = store.blocks.get("cmd:01920000-0000-7000-8000-00000000a001");
   assert.ok(user?.kind === "user_text");

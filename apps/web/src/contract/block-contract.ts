@@ -21,6 +21,7 @@ export type BlockBody =
       tool_id: string;
       name: string;
       input_preview: string;
+      input_blob_id: string | null;
       is_error: boolean | null;
       output_preview: string | null;
       blob_id: string | null;
@@ -48,7 +49,15 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
   user_text: ["text", "status"],
   assistant_text: ["text"],
   reasoning: ["text"],
-  tool: ["tool_id", "name", "input_preview", "is_error", "output_preview", "blob_id"],
+  tool: [
+    "tool_id",
+    "name",
+    "input_preview",
+    "input_blob_id",
+    "is_error",
+    "output_preview",
+    "blob_id",
+  ],
   run_status: ["status", "error"],
 };
 
@@ -67,6 +76,7 @@ function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
         tool_id: block.str("tool_id"),
         name: block.str("name"),
         input_preview: block.str("input_preview"),
+        input_blob_id: block.nullableStr("input_blob_id"),
         is_error: block.nullableBool("is_error"),
         output_preview: block.nullableStr("output_preview"),
         blob_id: block.nullableStr("blob_id"),
