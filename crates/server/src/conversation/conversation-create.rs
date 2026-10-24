@@ -15,7 +15,7 @@ use crate::conversation::input::{resolve_cwd, validate_title};
 use crate::conversation::project::create_project_chat;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
-use crate::project::row::touch_project;
+use crate::project::chat::touch_project;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
 

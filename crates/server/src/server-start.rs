@@ -37,8 +37,7 @@ pub struct ServerConfig {
     pub adapters: Adapters,
     pub barriers: Arc<Barriers>,
     pub reconcile_timeout: Duration,
-    pub home: PathBuf,
-    pub projects_root: Option<PathBuf>,
+    pub roots: WorkspaceRoots,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -49,8 +48,6 @@ pub enum StartError {
     Locked(String),
     #[error("token: {0}")]
     Token(String),
-    #[error("workspace: {0}")]
-    Workspace(String),
     #[error("store: {0}")]
     Store(#[from] OpError),
     #[error("bind {addr}: {error}")]
@@ -77,8 +74,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         .and_then(|()| std::fs::canonicalize(&config.data_dir))
         .map_err(|error| StartError::DataDir(format!("{}: {error}", config.data_dir.display())))?;
 
-    let roots = WorkspaceRoots::resolve(&config.home, config.projects_root.as_deref())
-        .map_err(StartError::Workspace)?;
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
@@ -101,7 +96,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         token,
         limiter: RateLimiter::new(),
         shutdown: shutdown_rx.clone(),
-        roots,
+        roots: config.roots.clone(),
         barriers: config.barriers.clone(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);

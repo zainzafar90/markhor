@@ -2,6 +2,8 @@
 pub mod error;
 #[path = "event-stream.rs"]
 pub mod event_stream;
+#[path = "git-routes.rs"]
+pub mod git_routes;
 #[path = "project-routes.rs"]
 pub mod project_routes;
 #[path = "query-number.rs"]

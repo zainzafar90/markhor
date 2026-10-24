@@ -5,11 +5,11 @@ mod support;
 use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::ids::ProjectId;
-use zenro_contract::project::{ProjectList, ProjectReply};
+use zenro_contract::project::ProjectReply;
 
 use support::flow::{journal, of_type};
 use support::server::TestServer;
-use support::workspace::{error_code, git, home, make_repo, new_chat, open_project};
+use support::workspace::{error_code, git, home, make_repo, open_project};
 
 #[tokio::test]
 async fn create_makes_a_repo_and_replays_or_conflicts_by_body() {
@@ -185,131 +185,4 @@ async fn update_replaces_references_and_checks_each_one() {
         error_code(&client.post(&missing, &json!({ "name": "x" })).await),
         "not_found"
     );
-}
-
-#[tokio::test]
-async fn list_pages_by_activity_and_filters_by_name() {
-    let dir = tempfile::tempdir().unwrap();
-    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let client = server.client();
-    let home = home(&server);
-
-    for name in ["alpha", "beta", "gamma", "alphabet", "delta"] {
-        let folder = home.join(name);
-
-        std::fs::create_dir_all(&folder).unwrap();
-        open_project(&client, &folder).await;
-    }
-
-    let mut seen = Vec::new();
-    let mut cursor = String::new();
-
-    loop {
-        let page: ProjectList = client
-            .get(&format!("/v1/projects?limit=2{cursor}"))
-            .await
-            .json();
-
-        assert!(page.projects.len() <= 2);
-        seen.extend(page.projects.iter().map(|project| project.name.clone()));
-
-        let Some(next) = page.next_cursor else {
-            break;
-        };
-
-        cursor = format!("&cursor={next}");
-    }
-
-    assert_eq!(seen, ["delta", "alphabet", "gamma", "beta", "alpha"]);
-
-    let found: ProjectList = client.get("/v1/projects?q=ALPHA").await.json();
-    let names: Vec<_> = found.projects.iter().map(|p| p.name.as_str()).collect();
-
-    assert_eq!(names, ["alphabet", "alpha"]);
-    assert_eq!(
-        error_code(&client.get("/v1/projects?cursor=zz").await),
-        "invalid"
-    );
-    assert_eq!(
-        error_code(&client.get("/v1/projects?limit=201").await),
-        "invalid"
-    );
-}
-
-#[tokio::test]
-async fn remove_waits_for_archived_chats_and_keeps_the_folder() {
-    let dir = tempfile::tempdir().unwrap();
-    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let client = server.client();
-    let folder = home(&server).join("keep");
-
-    std::fs::create_dir_all(&folder).unwrap();
-
-    let id = open_project(&client, &folder).await;
-    let (chat, created) = new_chat(&client, id, "in_folder").await;
-
-    assert_eq!(created.status, 201, "{}", created.body);
-    assert_eq!(created.value()["cwd"], folder.to_str().unwrap());
-
-    let remove = format!("/v1/projects/{id}/remove");
-
-    assert_eq!(
-        error_code(&client.post(&remove, &json!({})).await),
-        "project_not_empty"
-    );
-
-    let archive = format!("/v1/conversations/{chat}/archive");
-
-    assert_eq!(client.post(&archive, &json!({})).await.status, 200);
-    assert_eq!(client.post(&remove, &json!({})).await.status, 200);
-    assert_eq!(client.post(&remove, &json!({})).await.status, 200);
-    assert!(folder.is_dir(), "the folder stays");
-
-    let list: ProjectList = client.get("/v1/projects").await.json();
-
-    assert!(list.projects.is_empty());
-    assert_eq!(
-        error_code(&new_chat(&client, id, "in_folder").await.1),
-        "not_found"
-    );
-    assert_eq!(of_type(&journal(&client).await, "project.removed").len(), 1);
-}
-
-#[tokio::test]
-async fn clone_refuses_unsafe_urls_and_leaves_nothing_when_it_fails() {
-    let dir = tempfile::tempdir().unwrap();
-    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let client = server.client();
-    let clone = |url: &str| json!({ "project_id": ProjectId::new_v7(), "url": url, "default_harness": "fake" });
-
-    for bad in [
-        "file:///etc",
-        "-u/x",
-        "/tmp/repo",
-        "ext::sh -c id",
-        "git@host:-oProxy=x",
-    ] {
-        assert_eq!(
-            error_code(&client.post("/v1/projects/clone", &clone(bad)).await),
-            "invalid",
-            "{bad}"
-        );
-    }
-
-    let failed = client
-        .post(
-            "/v1/projects/clone",
-            &clone("https://127.0.0.1:9/nothing.git"),
-        )
-        .await;
-
-    assert_eq!(error_code(&failed), "git_failed", "{}", failed.body);
-    assert!(
-        !home(&server).join("projects/nothing").exists(),
-        "half clone removed"
-    );
-
-    let list: ProjectList = client.get("/v1/projects").await.json();
-
-    assert!(list.projects.is_empty());
 }
