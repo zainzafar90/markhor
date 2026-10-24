@@ -1,4 +1,19 @@
-import { common, createLowlight } from "lowlight";
+import typescript from "highlight.js/lib/languages/typescript";
+import javascript from "highlight.js/lib/languages/javascript";
+import json from "highlight.js/lib/languages/json";
+import rust from "highlight.js/lib/languages/rust";
+import python from "highlight.js/lib/languages/python";
+import go from "highlight.js/lib/languages/go";
+import bash from "highlight.js/lib/languages/bash";
+import shell from "highlight.js/lib/languages/shell";
+import sql from "highlight.js/lib/languages/sql";
+import yaml from "highlight.js/lib/languages/yaml";
+import ini from "highlight.js/lib/languages/ini";
+import xml from "highlight.js/lib/languages/xml";
+import css from "highlight.js/lib/languages/css";
+import diff from "highlight.js/lib/languages/diff";
+import markdown from "highlight.js/lib/languages/markdown";
+import { createLowlight } from "lowlight";
 
 import type { CodeLine, CodeSpan } from "./markdown-tree.ts";
 
@@ -6,23 +21,24 @@ type HighlightRoot = ReturnType<ReturnType<typeof createLowlight>["highlight"]>;
 
 type HighlightNode = HighlightRoot["children"][number];
 
-const LANGUAGES = [
-  "typescript",
-  "javascript",
-  "json",
-  "rust",
-  "python",
-  "go",
-  "bash",
-  "shell",
-  "sql",
-  "yaml",
-  "ini",
-  "xml",
-  "css",
-  "diff",
-  "markdown",
-] as const;
+/* only these grammars ship in the worker */
+const LANGUAGES = {
+  typescript,
+  javascript,
+  json,
+  rust,
+  python,
+  go,
+  bash,
+  shell,
+  sql,
+  yaml,
+  ini,
+  xml,
+  css,
+  diff,
+  markdown,
+};
 
 /* larger code stays plain to bound worker time */
 export const HIGHLIGHT_LIMIT_CHARS = 100_000;
@@ -32,13 +48,7 @@ const TONE = /^hljs-[a-z_-]+$/;
 function createSubsetLowlight(): ReturnType<typeof createLowlight> {
   const lowlight = createLowlight();
 
-  for (const name of LANGUAGES) {
-    const grammar = common[name];
-
-    if (!grammar) {
-      throw new Error(`lowlight is missing the "${name}" grammar`);
-    }
-
+  for (const [name, grammar] of Object.entries(LANGUAGES)) {
     lowlight.register(name, grammar);
   }
 
