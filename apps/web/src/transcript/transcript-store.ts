@@ -4,6 +4,7 @@ import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
 import { createBlockIndex, type BlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
 import { findActiveRunId, trackEventRuns, trackRuns } from "./transcript-active-run.ts";
+import { createRecoveryIndex, type RecoveryIndex } from "./transcript-recovery.ts";
 import {
   JUMP_AFTER,
   type JumpTarget,
@@ -20,6 +21,7 @@ export type TranscriptSource = {
 export type TranscriptStore = {
   conversationId: string;
   blocks: BlockIndex;
+  recovery: RecoveryIndex;
   phase(): TranscriptPhase;
   subscribePhase(listener: () => void): () => void;
   focus(): string | null;
@@ -37,6 +39,7 @@ export function createTranscriptStore(
   source: TranscriptSource,
 ): TranscriptStore {
   const blocks = createBlockIndex();
+  const recovery = createRecoveryIndex();
   const phaseListeners = new Set<() => void>();
   const runs = new Map<string, string>();
   let phase: TranscriptPhase = { kind: "loading" };
@@ -67,6 +70,7 @@ export function createTranscriptStore(
     const changed = foldEvent(event, { get: blocks.get, nextOrdinal: blocks.nextOrdinal });
 
     trackEventRuns(runs, event, changed);
+    recovery.apply(event, changed);
     blocks.upsert(changed);
   }
 
@@ -163,6 +167,7 @@ export function createTranscriptStore(
   return {
     conversationId,
     blocks,
+    recovery,
     phase: () => phase,
     subscribePhase(listener) {
       phaseListeners.add(listener);
