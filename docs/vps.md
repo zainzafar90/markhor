@@ -1,42 +1,110 @@
-# Run Zenro on a VPS
+# Set up Zenro on a VPS
 
-Zenro runs headless on a Linux box (tested on Linux ARM64) and you reach it from your Mac and phone
-over Tailscale. No public port is opened, and the agents use their own logins on the box.
+These are the exact steps used for the first box (2026-10-24): a Hetzner **CAX41** (Ampere ARM64, 16 vCPU,
+32 GB RAM, 320 GB), Falkenstein, **Ubuntu 26.04**. You reach it only over Tailscale. Running it day to day is in
+[vps-operations.md](vps-operations.md); fixes for everything that went wrong are in
+[vps-troubleshooting.md](vps-troubleshooting.md).
 
-## 1. The box
+## 1. Create the server (Hetzner Cloud console)
 
-- Any Linux ARM64 or x86-64 VPS with systemd (for example a Hetzner CAX ARM64 server). 4 GB RAM is plenty
-  for Zenro itself; size it for your builds and agents.
-- Create a normal user for your work; don't run Zenro as root.
+- Type: Shared, Cost-Optimized, **Arm64**, CAX41. CAX31 (16 GB) works for one or two chats at a time.
+- Location: any EU site (the ARM servers are EU-only). Image: Ubuntu 26.04.
+- Networking: public **IPv4 and IPv6**. Keep IPv4, because GitHub still has no IPv6 for git.
+- SSH key: pick one whose private half is on your Mac (here `moltbot-hetzner` = `~/.ssh/hetzner`).
+- Firewall: attach `firewall-tailscale`. **Add one temporary inbound rule: TCP 22 from your own IP**
+  (`curl https://api.ipify.org` on the Mac shows it), or you can't SSH in before Tailscale is up.
+- Backups: optional (+20%); you can turn them on later in the server's **Backups** tab.
 
-## 2. Private network
+## 2. First SSH, from the Mac's terminal (not the Claude chat box)
 
-Install [Tailscale](https://tailscale.com/download/linux) on the box, your Mac and your phone, and sign all
-three into the same tailnet. Zenro binds to the box's Tailscale address, so only your devices can reach it.
-The server refuses public addresses (`0.0.0.0`, a public IP) unless you pass `--allow-public-bind`, because
-the token would cross the internet unencrypted.
+```bash
+ssh -i ~/.ssh/hetzner root@<public-ipv4>
+```
 
-## 3. Agents
+Answer `yes` to the fingerprint question once. The prompt then shows `root@ubuntu-…`; you're on the server.
 
-Install and sign in to each agent you want, as your user, on the box:
+## 3. Join Tailscale
+
+Tailscale admin → **Machines → Add device → Linux server**. Leave **Tags off** (a tag must be defined in Access
+Controls first), Ephemeral off, exit node off, Reusable off. Generate the script, then paste it **on the
+server**, and:
+
+```bash
+tailscale set --ssh --hostname=zenro
+```
+
+Back in the admin page: **zenro → … → Disable key expiry** (otherwise it drops off the tailnet in months).
+
+## 4. Your user, then close the public port
+
+```bash
+adduser zain && usermod -aG sudo zain && rsync -a ~/.ssh /home/zain/ && chown -R zain:zain /home/zain/.ssh
+```
+
+From the Mac, check that this works:
+
+```bash
+ssh zain@zenro
+```
+
+Then **delete the temporary TCP 22 rule** in the Hetzner firewall. From now on the box is reachable only from
+your tailnet. Do everything below as `zain` over `ssh zain@zenro`.
+
+## 5. Updates and toolchain
+
+```bash
+sudo apt update && sudo apt upgrade -y && sudo apt install -y build-essential pkg-config git curl age jq
+```
+
+"Not upgrading yet due to phasing" is normal: Ubuntu rolls some packages out gradually.
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && . "$HOME/.cargo/env"
+```
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash - && sudo apt install -y nodejs && sudo corepack enable pnpm
+```
+
+Check: `cargo --version && node --version && pnpm --version`. Answer `Y` once when Corepack offers to download
+pnpm. Inside `apps/web`, Corepack uses the pnpm version the project pins.
+
+## 6. Agents
+
+Claude Code and Codex come from npm:
+
+```bash
+sudo npm i -g @anthropic-ai/claude-code @openai/codex
+```
+
+**OpenCode must be v2.** npm's `opencode-ai` package is the old v1 line, which Zenro doesn't speak. Install
+the official 2.0.32 build, checksum-verified (values from the `anomalyco/tap/opencode-v2` Homebrew formula):
+
+```bash
+cd /tmp && curl -fsSLO https://opencode.ai/files/bin/2.0.32/opencode-linux-arm64.tar.gz && echo "c2e4f6c94f2e58a2df99cc647bd37285569600d7435e3796152825d8c9d10382  opencode-linux-arm64.tar.gz" | sha256sum -c -
+```
+
+```bash
+mkdir -p /tmp/oc ~/.local/bin && tar -xzf opencode-linux-arm64.tar.gz -C /tmp/oc && install -m 755 "$(find /tmp/oc -type f -name opencode | head -n1)" ~/.local/bin/opencode && export PATH="$HOME/.local/bin:$PATH" && hash -r && opencode --version
+```
+
+Log in to each one. Each prints a link or code; open it on the Mac:
 
 ```bash
 claude
 ```
 
 ```bash
-codex login
+codex login --device-auth
 ```
 
 ```bash
-opencode auth login
+opencode auth login opencode
 ```
 
-Zenro never handles these logins; it runs the agents exactly as you set them up.
+Check: `claude --version && codex --version && opencode --version` (OpenCode must say 2.0.32).
 
-## 4. Build and install
-
-Needs Rust (stable), Node 22 and pnpm on the box.
+## 7. Zenro
 
 ```bash
 git clone https://github.com/zainzafar90/zenro.git && cd zenro
@@ -46,103 +114,19 @@ git clone https://github.com/zainzafar90/zenro.git && cd zenro
 cargo build --release -p zenro-server && (cd apps/web && pnpm install --frozen-lockfile && pnpm build)
 ```
 
+Run the installer from a shell where `~/.local/bin` is on `PATH`. It records your `PATH` for the service, and
+OpenCode lives there:
+
 ```bash
 deploy/linux/install.sh --harness claude --harness codex --harness opencode
 ```
 
-The installer:
-- copies the binary to `~/.local/bin/zenro` and the UI to `~/.local/share/zenro/web`;
-- writes `~/.config/zenro/zenro.env` once (bind address, agents and your `PATH`), and keeps it on upgrades;
-- enables the `zenro` user service and a daily backup timer;
-- keeps Zenro running after you log out (it may ask you to run `sudo loginctl enable-linger $USER` once);
-- prints the pairing link: open it on each device. It stores the token in the browser and removes it from
-  the address bar.
+It binds to the box's Tailscale IP, enables the `zenro` service and the daily backup, and prints
+`http://<tailscale-ip>:7420/#token=…`. Open that link on the Mac and on the phone (Tailscale on); each browser
+keeps the token. If it says so, run `sudo loginctl enable-linger zain` once.
 
-To upgrade, pull, build again and rerun the installer.
+**First check:** send one harmless message per agent ("Reply with exactly: pong"), and try one approval
+("run `touch zenro-test`" → Allow).
 
-## 5. Day to day
-
-| Task | Command |
-|---|---|
-| Status and logs | `systemctl --user status zenro` · `journalctl --user -u zenro -f` |
-| Pairing link again | `zenro pair --data-dir ~/.zenro --host <tailscale-ip>:7420` |
-| Restart | `systemctl --user restart zenro` (running turns end as "outcome unknown"; nothing is re-sent) |
-| Backup now | `zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |
-
-Backups run daily into `~/.zenro/backups` and are kept for 14 days. They stay on the same box; add the
-off-site copy below so losing the box doesn't lose your history.
-
-## 6. Restore
-
-```bash
-systemctl --user stop zenro
-```
-
-```bash
-zenro restore --data-dir ~/.zenro --from ~/.zenro/backups/<file>.db
-```
-
-```bash
-systemctl --user start zenro
-```
-
-Restore keeps the old database as `zenro.sqlite3.before-restore-<time>`. Every open browser reloads its view,
-because the restore starts a new journal generation.
-
-## 7. Off-site backups (Cloudflare R2)
-
-After each daily backup, `zenro-offsite` compresses the newest snapshot, encrypts it with
-[age](https://age-encryption.org) and uploads it to R2. Your history can contain code and pasted secrets, so:
-
-- **Encrypted on the box, to a public key.** The VPS never holds the key that decrypts backups, so even a
-  compromised box can't read old ones. Cloudflare only ever sees ciphertext.
-- **A token for one bucket.** The box's token can touch only the backup bucket.
-- **Nothing is deleted by the box.** Old copies expire through a bucket rule, and a bucket lock stops anyone
-  holding the token from deleting recent ones early.
-
-**Set up once:**
-
-1. On your Mac, make the key pair. Keep the private key in your password manager; losing it means losing
-   the backups.
-
-```bash
-age-keygen -o zenro-backup.key
-```
-
-2. In Cloudflare, under R2:
-   - create a bucket, for example `zenro-backups`;
-   - add a lifecycle rule that deletes objects after 120 days;
-   - add a bucket lock rule that keeps objects for 30 days;
-   - create an R2 API token with **Object Read & Write** on that bucket only. Note the access key, the
-     secret, and your account ID.
-3. On the box, install age and write the config file (mode 600):
-
-```bash
-sudo apt install -y age
-```
-
-```bash
-install -m 600 /dev/null ~/.config/zenro/offsite.env && nano ~/.config/zenro/offsite.env
-```
-
-```text
-R2_ACCOUNT_ID=<account id>
-R2_BUCKET=zenro-backups
-R2_ACCESS_KEY_ID=<access key>
-R2_SECRET_ACCESS_KEY=<secret>
-AGE_RECIPIENT=<the age1... public key printed by age-keygen>
-```
-
-4. Test it; the daily job then runs on its own:
-
-```bash
-zenro-offsite
-```
-
-**Restore from R2:** download the `.gz.age` file from the bucket (under `zenro/<host>/`) to your Mac, then:
-
-```bash
-age -d -i zenro-backup.key zenro-<time>.db.gz.age | gunzip > zenro-restore.db
-```
-
-Copy `zenro-restore.db` to the box and follow the restore steps above.
+**Upgrade later:** `cd ~/zenro && git pull`, rebuild (step 7), rerun the installer. Your settings in
+`~/.config/zenro/zenro.env` are kept.
