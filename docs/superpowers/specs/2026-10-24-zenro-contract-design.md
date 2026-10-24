@@ -53,7 +53,8 @@ so drift fails a test on either side. TypeScript types are written by hand next 
 
 | Endpoint | Body | Notes |
 |---|---|---|
-| `POST /v1/conversations` | `conversation_id, title?, cwd?` | Idempotent by ID; a different body → 409 `conversation_id_conflict` |
+| `POST /v1/conversations` | `conversation_id, title?, cwd?, subagents?` | Idempotent by ID; a different body → 409 `conversation_id_conflict`; `subagents` defaults to `off` for Codex, `on` otherwise |
+| `POST /v1/conversations/{id}/settings` | `subagents: on \| off` | Same value replays; a change journals `conversation.settings_changed` and answers `uncached_reread: true` once the chat has a session |
 | `POST /v1/conversations/{id}/commands` | below | Send or interrupt |
 | `POST /v1/conversations/{id}/queue/resume` | `{}` | Resumes a paused queue; no-op if active |
 | `POST /v1/commands/{command_id}/resolve` | `action: cancel \| mark_done` | `cancel` for `queued` or `dispatch_unknown`; `mark_done` for `dispatch_unknown` only |
@@ -137,7 +138,8 @@ Every event has the same envelope:
 | `run.reasoning` | `block_id, text` |
 | `run.tool_call` | `tool_id, name, input_preview, input_blob_id?` (preview ≤ 4 KiB; full input as a blob) |
 | `run.tool_result` | `tool_id, is_error, output_preview, blob_id?` |
-| `run.usage` | `uncached_input_tokens, cache_read_tokens?, cache_write_tokens?, cache_write_5m_tokens?, cache_write_1h_tokens?, output_tokens, reported_cost_usd?` (null = not reported; output includes reasoning) |
+| `conversation.settings_changed` | `subagents` |
+| `run.usage` | `scope: self_only \| tree, completeness: complete \| children_unknown, run?, session?, models[]`; `run` is this run alone (sum it), `session` the agent's running total (never sum it), each a token-count object `uncached_input_tokens, cache_read_tokens?, cache_write_tokens?, cache_write_5m_tokens?, cache_write_1h_tokens?, output_tokens, reported_cost_usd?` (null = not reported; output includes reasoning). The server fills a missing `run` from the last stored `session` of the same agent session. |
 | `run.ended` | `status: completed \| failed \| interrupted, error?` |
 | `run.dispatch_unknown` | `reason` |
 
