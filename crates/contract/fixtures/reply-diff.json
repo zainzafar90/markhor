@@ -1,0 +1,43 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "branch": "zenro/00000000c001",
+  "base_branch": "main",
+  "base_commit": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  "has_remote": false,
+  "files": [
+    {
+      "path": "src/app.ts",
+      "old_path": null,
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "patch": {
+        "kind": "text",
+        "text": "@@ -1 +1 @@\n-export const title = \"old\";\n+export const title = \"new\";\n"
+      }
+    },
+    {
+      "path": "public/logo.png",
+      "old_path": null,
+      "status": "added",
+      "additions": null,
+      "deletions": null,
+      "patch": {
+        "kind": "binary"
+      }
+    },
+    {
+      "path": "src/data.json",
+      "old_path": "data.json",
+      "status": "renamed",
+      "additions": 9000,
+      "deletions": 0,
+      "patch": {
+        "kind": "too_large",
+        "bytes": 412000
+      }
+    }
+  ],
+  "truncated": false
+}

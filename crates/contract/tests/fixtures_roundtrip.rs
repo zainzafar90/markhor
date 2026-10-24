@@ -19,6 +19,11 @@ use zenro_contract::write::{
     CreateConversation, OkReply, RenameConversation, ResolveCommand,
 };
 
+#[path = "fixture-tables/workspace-fixture-table.rs"]
+mod workspace_table;
+
+use workspace_table::WORKSPACE_TYPED;
+
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures")
 }
@@ -117,7 +122,7 @@ const VECTORS: &[&str] = &["fingerprint-vector", "fingerprint-vector-unicode"];
 
 #[test]
 fn every_typed_fixture_round_trips() {
-    for (name, check) in TYPED {
+    for (name, check) in TYPED.iter().chain(WORKSPACE_TYPED) {
         check(name);
     }
 }
@@ -136,6 +141,7 @@ fn every_event_fixture_round_trips() {
 fn every_fixture_file_is_checked() {
     let checked: BTreeSet<String> = TYPED
         .iter()
+        .chain(WORKSPACE_TYPED)
         .map(|(name, _)| name.to_string())
         .chain(VECTORS.iter().map(|name| name.to_string()))
         .collect();

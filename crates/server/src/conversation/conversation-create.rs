@@ -9,7 +9,7 @@ use zenro_contract::write::{ConversationCreatedReply, CreateConversation};
 
 use crate::adapter_select::Adapters;
 use crate::command::receipt::parse_harness;
-use crate::conversation::input::{resolve_cwd, validate_title};
+use crate::conversation::input::{reject_project_chat, resolve_cwd, validate_title};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -36,6 +36,8 @@ pub async fn create_conversation(
     adapters: &Adapters,
     body: CreateConversation,
 ) -> Result<ConversationCreatedReply, OpError> {
+    reject_project_chat(&body)?;
+
     let title = validate_title(body.title.as_deref())?;
     let harness = body.harness.unwrap_or(adapters.default_harness());
     let enabled = adapters.get(harness).is_some();
@@ -116,6 +118,7 @@ fn insert(
         default_model: stored.default_model.clone(),
         cwd: stored.cwd.clone(),
         harness: stored.harness,
+        project_id: None,
     };
 
     append(
@@ -142,6 +145,8 @@ fn reply(
         cwd: stored.cwd,
         default_model: stored.default_model,
         harness: stored.harness,
+        project_id: None,
+        worktree_id: None,
     }
 }
 

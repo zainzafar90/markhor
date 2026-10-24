@@ -120,6 +120,7 @@ mod tests {
             model: None,
             native_session_id: NativeSessionId(session.into()),
             resume,
+            references: Vec::new(),
         }
     }
 

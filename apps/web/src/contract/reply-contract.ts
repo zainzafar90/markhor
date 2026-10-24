@@ -20,6 +20,20 @@ export const ERROR_CODES = [
   "unsupported",
   "rate_limited",
   "persistence_failed",
+  "path_outside_home",
+  "path_not_found",
+  "path_exists",
+  "not_a_git_repo",
+  "project_id_conflict",
+  "project_exists",
+  "project_not_empty",
+  "run_active",
+  "no_changes",
+  "push_rejected",
+  "gh_missing",
+  "gh_logged_out",
+  "git_failed",
+  "git_timeout",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

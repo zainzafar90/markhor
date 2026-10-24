@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 use zenro_contract::command::SubmitCommand;
-use zenro_contract::event::EventEnvelope;
+use zenro_contract::event::{Event, EventEnvelope};
 use zenro_contract::write::{CreateConversation, RenameConversation};
 
 fn read_fixture(name: &str) -> Value {
@@ -53,4 +53,20 @@ fn rename_rejects_unknown_fields_and_sources() {
     event["data"]["source"] = Value::String("agent".to_owned());
 
     assert!(serde_json::from_value::<EventEnvelope>(event).is_err());
+}
+
+#[test]
+fn created_events_journaled_before_projects_still_parse() {
+    let mut event = read_fixture("event-conversation-created");
+    event["data"].as_object_mut().unwrap().remove("project_id");
+
+    let parsed: EventEnvelope = serde_json::from_value(event).unwrap();
+
+    assert!(matches!(
+        parsed.event,
+        Event::ConversationCreated {
+            project_id: None,
+            ..
+        }
+    ));
 }

@@ -1,5 +1,8 @@
 use std::path::{Path, PathBuf};
 
+use zenro_contract::reply::ErrorCode;
+use zenro_contract::write::{ConversationMode, CreateConversation};
+
 use crate::op_error::OpError;
 
 pub const DEFAULT_TITLE: &str = "New chat";
@@ -60,4 +63,16 @@ fn path_text(path: PathBuf) -> Result<String, OpError> {
     path.into_os_string()
         .into_string()
         .map_err(|_| OpError::invalid("cwd must be valid UTF-8"))
+}
+
+/* integrator: project chats land with the server work */
+pub fn reject_project_chat(body: &CreateConversation) -> Result<(), OpError> {
+    if body.project_id.is_some() || body.mode == Some(ConversationMode::Worktree) {
+        return Err(OpError::rejected(
+            ErrorCode::Unsupported,
+            "project chats are not built yet",
+        ));
+    }
+
+    Ok(())
 }

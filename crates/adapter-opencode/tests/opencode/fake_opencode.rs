@@ -70,6 +70,7 @@ impl FakeOpenCode {
             model: None,
             native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
             resume: false,
+            references: Vec::new(),
         }
     }
 

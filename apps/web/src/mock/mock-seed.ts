@@ -94,7 +94,14 @@ export function seedConversation(
 ): string {
   const conversationId = uuidV7();
 
-  api.server.createConversation({ conversation_id: conversationId, title, cwd: null, harness });
+  api.server.createConversation({
+    conversation_id: conversationId,
+    title,
+    cwd: null,
+    harness,
+    project_id: null,
+    mode: null,
+  });
 
   const conversation = api.server.journal.conversations.get(conversationId);
 

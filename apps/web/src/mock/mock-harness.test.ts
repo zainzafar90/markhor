@@ -40,6 +40,8 @@ test("create with a harness the server did not enable is 422 and stores nothing"
     title: null,
     cwd: null,
     harness: "codex",
+    project_id: null,
+    mode: null,
   });
 
   assert.ok(result.kind === "rejected");
@@ -63,6 +65,8 @@ test("same id with a different harness conflicts", async () => {
     title: null,
     cwd: null,
     harness: "codex",
+    project_id: null,
+    mode: null,
   });
 
   assert.ok(again.kind === "rejected");

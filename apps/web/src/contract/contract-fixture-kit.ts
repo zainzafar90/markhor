@@ -1,0 +1,50 @@
+import { readBrowsePage } from "./browse-contract.ts";
+import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
+import { readCreateConversation } from "./conversation-contract.ts";
+import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
+import {
+  readCloneProject,
+  readCreateProject,
+  readOpenProject,
+  readProjectList,
+  readProjectReply,
+  readUpdateProject,
+} from "./project-contract.ts";
+import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
+
+export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
+  "browse-page.json": readBrowsePage,
+  "conversation-archive.json": readArchiveConversation,
+  "conversation-create-in-project.json": readCreateConversation,
+  "project-clone.json": readCloneProject,
+  "project-create.json": readCreateProject,
+  "project-list.json": readProjectList,
+  "project-open.json": readOpenProject,
+  "project-update.json": readUpdateProject,
+  "publish-request.json": readPublishBody,
+  "reply-archive.json": readArchiveReply,
+  "reply-diff.json": readDiffReply,
+  "reply-project.json": readProjectReply,
+  "reply-publish.json": readPublishReply,
+  "reply-unarchive.json": readArchiveReply,
+  "reply-worktree-kept.json": readRemoveWorktreeReply,
+  "reply-worktree-removed.json": readRemoveWorktreeReply,
+  "worktree-list.json": readWorktreeList,
+};
+
+const CREATE_OPTIONAL = ["harness", "project_id", "mode"];
+
+/* fields the contract lets a client omit */
+export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
+  "conversation-create.json": CREATE_OPTIONAL,
+  "conversation-create-with-harness.json": CREATE_OPTIONAL,
+  "conversation-create-in-project.json": CREATE_OPTIONAL,
+  "event-conversation-created.json": ["project_id"],
+  "event-conversation-created-in-project.json": ["project_id"],
+  "conversation-archive.json": ["remove_worktree"],
+  "project-create.json": ["default_harness"],
+  "project-open.json": ["name", "default_harness"],
+  "project-clone.json": ["name", "default_harness"],
+  "project-update.json": ["name", "default_harness", "references"],
+  "publish-request.json": ["message"],
+};

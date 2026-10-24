@@ -1,0 +1,19 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 33,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-24T03:00:00Z",
+  "type": "worktree.created",
+  "data": {
+    "worktree_id": "01920000-0000-7000-8000-000000002001",
+    "project_id": "01920000-0000-7000-8000-000000001001",
+    "kind": "folder",
+    "path": "/home/zain/projects/zenro-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
+    "branch": "zenro/00000000c001",
+    "base_branch": "main",
+    "base_commit": "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+  }
+}

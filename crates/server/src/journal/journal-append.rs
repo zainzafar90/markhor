@@ -45,11 +45,12 @@ pub fn append(
     at: &str,
     new: NewEvent,
 ) -> Result<EventEnvelope, OpError> {
+    let conversation_id = new.conversation_id;
     let envelope = EventEnvelope {
         environment_id: meta.environment_id,
         journal_generation: meta.journal_generation,
         seq: next_seq(conn)?,
-        conversation_id: new.conversation_id,
+        conversation_id: Some(conversation_id),
         run_id: new.run_id,
         command_id: new.command_id,
         at: at.to_owned(),
@@ -68,7 +69,7 @@ pub fn append(
         params![
             to_i64(envelope.seq)?,
             to_i64(envelope.journal_generation)?,
-            envelope.conversation_id.to_string(),
+            conversation_id.to_string(),
             envelope.run_id.map(|id| id.to_string()),
             envelope.command_id.map(|id| id.to_string()),
             event_type,
@@ -79,13 +80,12 @@ pub fn append(
     let touched = conn.execute(
         "UPDATE conversations SET revision = revision + 1, last_activity_at = ?2
          WHERE conversation_id = ?1",
-        params![envelope.conversation_id.to_string(), at],
+        params![conversation_id.to_string(), at],
     )?;
 
     if touched != 1 {
         return Err(OpError::Persistence(format!(
-            "conversation {} missing while journaling",
-            envelope.conversation_id
+            "conversation {conversation_id} missing while journaling"
         )));
     }
 

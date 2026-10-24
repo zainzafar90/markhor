@@ -64,6 +64,9 @@ test("rows put chats being created first and carry attention", () => {
     queue_paused_reason: null,
     harness: "claude",
     attention: "question",
+    project_id: null,
+    worktree_id: null,
+    archived: false,
   };
   const rows = sidebarRows([summary], new Map([["pending", { kind: "creating", harness: null }]]));
 

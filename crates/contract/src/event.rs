@@ -4,17 +4,20 @@ use crate::command::Receipt;
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
-    NativeSessionId, QuestionId, RunId, Seq,
+    NativeSessionId, ProjectId, QuestionId, RunId, Seq, WorktreeId,
 };
+use crate::project::ProjectFacts;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::ReconcileOutcome;
+use crate::worktree::{WorktreeFacts, WorktreeState};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EventEnvelope {
     pub environment_id: EnvironmentId,
     pub journal_generation: JournalGeneration,
     pub seq: Seq,
-    pub conversation_id: ConversationId,
+    /* null exactly for project.* events */
+    pub conversation_id: Option<ConversationId>,
     pub run_id: Option<RunId>,
     pub command_id: Option<CommandId>,
     pub at: String,
@@ -31,6 +34,9 @@ pub enum Event {
         default_model: String,
         cwd: String,
         harness: Harness,
+        /* absent in events journaled before v8 */
+        #[serde(default)]
+        project_id: Option<ProjectId>,
     },
     #[serde(rename = "conversation.titled")]
     ConversationTitled { title: String, source: TitleSource },
@@ -100,6 +106,30 @@ pub enum Event {
     RunReconciled {
         outcome: ReconcileOutcome,
         evidence: String,
+    },
+    #[serde(rename = "conversation.archived")]
+    ConversationArchived {},
+    #[serde(rename = "conversation.unarchived")]
+    ConversationUnarchived {},
+    #[serde(rename = "project.created")]
+    ProjectCreated(ProjectFacts),
+    #[serde(rename = "project.updated")]
+    ProjectUpdated(ProjectFacts),
+    #[serde(rename = "project.removed")]
+    ProjectRemoved { project_id: ProjectId },
+    #[serde(rename = "worktree.created")]
+    WorktreeCreated(WorktreeFacts),
+    #[serde(rename = "worktree.state_changed")]
+    WorktreeStateChanged {
+        worktree_id: WorktreeId,
+        state: WorktreeState,
+    },
+    #[serde(rename = "worktree.published")]
+    WorktreePublished {
+        worktree_id: WorktreeId,
+        commit: String,
+        pr_url: Option<String>,
+        pr_number: Option<u64>,
     },
 }
 

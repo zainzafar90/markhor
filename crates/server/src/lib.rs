@@ -175,6 +175,8 @@ mod store {
     pub mod schema;
     #[path = "store-schema-runs.rs"]
     pub mod schema_runs;
+    #[path = "store-schema-workspace.rs"]
+    pub mod schema_workspace;
 }
 
 #[path = "adapter-select.rs"]

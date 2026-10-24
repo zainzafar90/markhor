@@ -70,6 +70,7 @@ export function createMockConversation(
           default_model: "default",
           cwd: conversation.cwd,
           harness,
+          project_id: null,
         },
       },
     );
@@ -83,5 +84,7 @@ export function createMockConversation(
     cwd: conversation.cwd,
     default_model: "default",
     harness,
+    project_id: null,
+    worktree_id: null,
   });
 }

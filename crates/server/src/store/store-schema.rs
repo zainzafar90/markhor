@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 7;
+pub const SCHEMA_VERSION: i64 = 8;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (
@@ -11,7 +11,7 @@ CREATE TABLE environment (
 CREATE TABLE journal (
     seq INTEGER PRIMARY KEY,
     generation INTEGER NOT NULL,
-    conversation_id TEXT NOT NULL,
+    conversation_id TEXT,
     run_id TEXT,
     command_id TEXT,
     type TEXT NOT NULL,

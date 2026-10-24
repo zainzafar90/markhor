@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { readApprovalDecision, readApprovalReply } from "./approval-contract.ts";
 import { readBlock, readBlockPage } from "./block-contract.ts";
 import { readSubmitCommand } from "./command-contract.ts";
+import { OPTIONAL_FIELDS, WORKSPACE_READERS } from "./contract-fixture-kit.ts";
 import { parseWith } from "./contract-reader.ts";
 import {
   readConversationCreatedReply,
@@ -13,7 +14,8 @@ import {
   readCreateConversation,
   readRenameConversation,
 } from "./conversation-contract.ts";
-import { readEvent, readResyncRequired } from "./event-contract.ts";
+import { readEvent } from "./event-contract.ts";
+import { readResyncRequired } from "./resync-contract.ts";
 import { readFingerprintVector } from "./fingerprint-contract.ts";
 import {
   readAcceptedReply,
@@ -28,6 +30,7 @@ import { readSearchResults } from "./search-contract.ts";
 const FIXTURE_DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 
 const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
+  ...WORKSPACE_READERS,
   "approval-decision.json": readApprovalDecision,
   "block-approval.json": (value) => readBlock(value, "block"),
   "block-page.json": readBlockPage,
@@ -51,12 +54,6 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-ok.json": readOkReply,
   "stream-resync-required.json": readResyncRequired,
   "search-results.json": readSearchResults,
-};
-
-/* fields the contract lets a client omit */
-const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
-  "conversation-create.json": ["harness"],
-  "conversation-create-with-harness.json": ["harness"],
 };
 
 function readerFor(file: string): ((value: unknown) => unknown) | undefined {
