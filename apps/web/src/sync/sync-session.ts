@@ -13,7 +13,8 @@ export type SyncSnapshot = { connection: SyncConnection; environment: Environmen
 export type SyncOptions = {
   api: ZenroApi;
   onCommandAccepted(commandId: string): void;
-  onConversationsChanged(): void;
+  /* null after a reconnect, when anything may have changed */
+  onConversationsChanged(event: ZenroEvent | null): void;
   onUnauthorized(): void;
   snapshots?: SnapshotCache;
 };
@@ -70,7 +71,7 @@ export function createSyncSession(options: SyncOptions) {
     }
 
     if (!DELTA_TYPES.has(event.type)) {
-      options.onConversationsChanged();
+      options.onConversationsChanged(event);
     }
   }
 
@@ -113,7 +114,7 @@ export function createSyncSession(options: SyncOptions) {
     setSnapshot({ environment: result.value });
     void options.snapshots?.retain(result.value.environment_id, result.value.journal_generation);
     stores.forEach((store) => void store.load());
-    options.onConversationsChanged();
+    options.onConversationsChanged(null);
     stopStream = api.streamEvents(result.value.seq, {
       onEvent,
       onResync: (reason) => {

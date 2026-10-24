@@ -1,6 +1,7 @@
 import { useId, useState, type ReactElement } from "react";
 
 import type { MockApi, MockNetworkMode } from "./mock-api.ts";
+import { MockWorkspaceControls } from "./workspace/mock-workspace-controls.tsx";
 
 const MODES: Array<{ value: MockNetworkMode; label: string }> = [
   { value: "online", label: "Online" },
@@ -10,7 +11,7 @@ const MODES: Array<{ value: MockNetworkMode; label: string }> = [
 ];
 
 /* dev-only knobs for the in-memory server */
-export function MockControls(props: { mock: MockApi }): ReactElement {
+export function MockControls(props: { mock: MockApi; extras: readonly MockApi[] }): ReactElement {
   const modeId = useId();
   const slowId = useId();
   const [network, setNetwork] = useState(props.mock.network());
@@ -58,6 +59,7 @@ export function MockControls(props: { mock: MockApi }): ReactElement {
             />
             Slow network (1.5 s)
           </label>
+          <MockWorkspaceControls mock={props.mock} extras={props.extras} />
           <button
             type="button"
             className="button small"

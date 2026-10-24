@@ -44,6 +44,7 @@ async function waitFor(check: () => boolean, label: string): Promise<void> {
 
 function device(api: MockApi): AppSession {
   return createAppSession({
+    environment: { key: "test", label: "Test", current: true },
     api,
     storage: memoryStorage(),
     clock,

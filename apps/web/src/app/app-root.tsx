@@ -1,16 +1,21 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactElement } from "react";
 
-import { createHttpApi } from "../api/http-api.ts";
-import type { ZenroApi } from "../api/zenro-api.ts";
-import { readStoredToken } from "../auth/auth-token.ts";
+import { currentOriginSpec, type EnvironmentSpec } from "../environments/environment-spec.ts";
 import type { MockApi } from "../mock/mock-api.ts";
+import { memoryStorage } from "../send/send-record.ts";
 import { readAppMode } from "./app-mode.ts";
 import { SessionHost } from "./session-host.tsx";
 
 type ApiState =
   | { kind: "loading" }
-  | { kind: "ready"; api: ZenroApi; mock: MockApi | null }
+  | {
+      kind: "ready";
+      current: EnvironmentSpec;
+      extras: EnvironmentSpec[];
+      mock: MockApi | null;
+      mockExtras: MockApi[];
+    }
   | { kind: "failed"; message: string };
 
 function initialApi(): ApiState {
@@ -18,7 +23,16 @@ function initialApi(): ApiState {
     return { kind: "loading" };
   }
 
-  return { kind: "ready", api: createHttpApi({ baseUrl: "", token: readStoredToken }), mock: null };
+  return { kind: "ready", current: currentOriginSpec(), extras: [], mock: null, mockExtras: [] };
+}
+
+function mockSpec(api: MockApi, label: string, current: boolean): EnvironmentSpec {
+  return {
+    ref: { key: `mock-${label}`, label, current },
+    api,
+    storage: memoryStorage(),
+    snapshots: undefined,
+  };
 }
 
 export function AppRoot(): ReactElement {
@@ -36,15 +50,32 @@ export function AppRoot(): ReactElement {
       return;
     }
 
+    let active = true;
+
     import("../mock/mock-demo.ts")
-      .then(({ createDemoMockApi }) => {
-        const mock = createDemoMockApi({ perf: mode.perf, empty: mode.empty });
-        setApi({ kind: "ready", api: mock, mock });
+      .then(({ createDemoEnvironments }) => {
+        if (!active) {
+          return;
+        }
+
+        const { vps, mac } = createDemoEnvironments(mode);
+
+        setApi({
+          kind: "ready",
+          current: mockSpec(vps, "vps", true),
+          extras: mac ? [mockSpec(mac, "mac", false)] : [],
+          mock: vps,
+          mockExtras: mac ? [mac] : [],
+        });
       })
       .catch((error: unknown) => {
         console.error("zenro: mock failed to load", error);
         setApi({ kind: "failed", message: "The mock server failed to load." });
       });
+
+    return () => {
+      active = false;
+    };
   }, [mode]);
 
   if (api.kind === "loading") {
@@ -61,7 +92,13 @@ export function AppRoot(): ReactElement {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionHost api={api.api} mock={api.mock} perf={mode.kind === "mock" && mode.perf} />
+      <SessionHost
+        current={api.current}
+        extras={api.extras}
+        mock={api.mock}
+        mockExtras={api.mockExtras}
+        perf={mode.kind === "mock" && mode.perf}
+      />
     </QueryClientProvider>
   );
 }

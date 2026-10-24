@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import { staleKeys } from "./env-invalidation.ts";
+
+function event(body: EventBody): ZenroEvent {
+  return {
+    environment_id: "e",
+    journal_generation: 1,
+    seq: 1,
+    conversation_id: null,
+    run_id: null,
+    command_id: null,
+    at: "2026-10-24T00:00:00Z",
+    ...body,
+  };
+}
+
+test("a reconnect refreshes everything of that environment only", () => {
+  assert.deepEqual(staleKeys("mac", null), [["env", "mac"]]);
+});
+
+test("git lists refresh only on git-related events", () => {
+  const queued = staleKeys("vps", event({ type: "queue.resumed", data: { reason: "x" } }));
+  const ended = staleKeys(
+    "vps",
+    event({ type: "run.ended", data: { status: "completed", error: null } }),
+  );
+  const removed = staleKeys("vps", event({ type: "project.removed", data: { project_id: "p" } }));
+
+  assert.deepEqual(queued, [["env", "vps", "conversations"]]);
+  assert.ok(ended.some((key) => key[2] === "diff"));
+  assert.ok(ended.some((key) => key[2] === "worktrees"));
+  assert.ok(removed.some((key) => key[2] === "projects"));
+  assert.ok(!removed.some((key) => key[2] === "diff"));
+});
