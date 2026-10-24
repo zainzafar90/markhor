@@ -6,7 +6,8 @@ use tokio::time::{Instant, sleep_until};
 use zenro_contract::adapter::{AdapterEvent, TurnHandle};
 use zenro_contract::event::RunEndStatus;
 
-use crate::dispatch::run::outcome_from_end;
+use crate::approval::request::record_approval;
+use crate::dispatch::run::{closed_outcome, outcome_from_end};
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::run::coalesce::{BlockCursor, Chunk, Coalescer};
@@ -72,7 +73,7 @@ pub async fn pump_events(
                 let Some(event) = event else {
                     pump.flush().await?;
 
-                    return Ok(pump.closed_without_end());
+                    return Ok(closed_outcome(pump.saw_session || pump.saw_output));
                 };
 
                 if let Some(outcome) = pump.apply(event).await? {
@@ -125,9 +126,14 @@ impl Pump<'_> {
                 self.write(move |tx| record_tool_result(tx, &scope, tool_id, is_error, output))
                     .await?;
             }
-            AdapterEvent::ApprovalRequested { native_id, .. } => {
-                /* integrator: server approvals land next */
-                tracing::warn!(run_id = %scope.run_id, native_id, "approval ignored");
+            AdapterEvent::ApprovalRequested {
+                native_id,
+                tool_name,
+                summary,
+            } => {
+                self.break_text().await?;
+                self.write(move |tx| record_approval(tx, &scope, native_id, tool_name, summary))
+                    .await?;
             }
             AdapterEvent::Usage(usage) => {
                 self.flush().await?;
@@ -180,18 +186,5 @@ impl Pump<'_> {
         F: FnOnce(&rusqlite::Transaction<'_>) -> Result<(), OpError> + Send + 'static,
     {
         self.ctx.store.write(op).await
-    }
-
-    fn closed_without_end(&self) -> RunOutcome {
-        let reason = "adapter closed its events without Ended".to_owned();
-
-        if self.saw_session || self.saw_output {
-            return RunOutcome::Ended {
-                status: RunEndStatus::Failed,
-                error: Some(reason),
-            };
-        }
-
-        RunOutcome::Unknown { reason }
     }
 }

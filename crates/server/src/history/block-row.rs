@@ -1,8 +1,9 @@
 use rusqlite::Row;
 use zenro_contract::block::{Block, BlockKind};
 use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::{BlobId, BlockId, CommandId, RunId};
+use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, RunId};
 
+use crate::approval::status::parse_approval_status;
 use crate::command::receipt::parse_uuid;
 use crate::command::status::parse_status;
 use crate::journal::append::to_u64;
@@ -10,8 +11,9 @@ use crate::op_error::OpError;
 
 pub const BLOCK_SELECT: &str = "SELECT b.block_id, b.ordinal, b.command_id, b.run_id, b.kind,
     b.text, b.tool_id, b.name, b.input_preview, b.is_error, b.output_preview, b.blob_id,
-    b.run_status, b.error, q.status, b.input_blob_id
-    FROM blocks b LEFT JOIN command_states q ON q.command_id = b.command_id AND b.kind = 'user_text'";
+    b.run_status, b.error, q.status, b.input_blob_id, a.approval_id, a.tool_name, a.summary, a.status
+    FROM blocks b LEFT JOIN command_states q ON q.command_id = b.command_id AND b.kind = 'user_text'
+    LEFT JOIN approvals a ON b.kind = 'approval' AND a.approval_id = substr(b.block_id, 5)";
 
 pub struct RawBlock {
     block_id: String,
@@ -30,6 +32,10 @@ pub struct RawBlock {
     error: Option<String>,
     command_status: Option<String>,
     input_blob_id: Option<String>,
+    approval_id: Option<String>,
+    tool_name: Option<String>,
+    summary: Option<String>,
+    approval_status: Option<String>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -50,6 +56,10 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         error: row.get(13)?,
         command_status: row.get(14)?,
         input_blob_id: row.get(15)?,
+        approval_id: row.get(16)?,
+        tool_name: row.get(17)?,
+        summary: row.get(18)?,
+        approval_status: row.get(19)?,
     })
 }
 
@@ -77,6 +87,12 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
         "run_status" => BlockKind::RunStatus {
             status: parse_end_status(&required(raw.run_status, &raw.block_id)?)?,
             error: raw.error,
+        },
+        "approval" => BlockKind::Approval {
+            approval_id: ApprovalId(parse_uuid(&required(raw.approval_id, &raw.block_id)?)?),
+            tool_name: required(raw.tool_name, &raw.block_id)?,
+            summary: required(raw.summary, &raw.block_id)?,
+            status: parse_approval_status(&required(raw.approval_status, &raw.block_id)?)?,
         },
         other => {
             return Err(OpError::Persistence(format!(
