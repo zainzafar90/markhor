@@ -1,5 +1,8 @@
 mod adapter;
 mod api;
+mod approval;
+mod approval_api;
+mod approval_drive;
 mod auth;
 mod bus;
 mod dedupe;

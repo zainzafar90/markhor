@@ -1,3 +1,5 @@
+use serde_json::Value;
+
 use crate::payload::Tokens;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -39,15 +41,27 @@ pub enum BusEvent {
         is_error: bool,
         output: String,
     },
-    Permission {
+    Permission(Asked),
+    PermissionSettled {
         id: String,
-        action: String,
-        tool: Option<String>,
+    },
+    Question {
+        id: String,
     },
     ChildCreated {
         parent: String,
     },
     Ignored,
+}
+
+/* Permission.Request has no tool input */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Asked {
+    pub id: String,
+    pub action: String,
+    pub tool: Option<String>,
+    pub resources: Vec<String>,
+    pub metadata: Value,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
