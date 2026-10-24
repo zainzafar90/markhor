@@ -32,7 +32,6 @@ function ConversationView(props: {
     <>
       <PaneHeader
         title={summary?.title ?? "Conversation"}
-        harness={summary?.harness ?? null}
         onOpenDrawer={props.onOpenDrawer}
         onRename={summary ? (title) => rename(props.conversationId, title) : undefined}
       />
