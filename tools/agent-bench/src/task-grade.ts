@@ -72,12 +72,13 @@ export async function gradePatch(
 
   try {
     await writeFile(patchPath, patch);
-    await runSetup(roots, task, dir, "grade", logPath);
 
-    if (!(await applyPatch(dir, patchPath, patch))) {
+    /* patch before setup: setup may rewrite lockfiles */
+    if (!(await applyPatch(dir, patchPath, patch, task.heldOut))) {
       return { kind: "rejected", reason: "patch_failed", testMs: 0 };
     }
 
+    await runSetup(roots, task, dir, "grade", logPath);
     await applyHeldOut(source, task, dir);
 
     const result = await runShell(task.test, {

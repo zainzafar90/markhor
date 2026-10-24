@@ -137,13 +137,20 @@ export async function cloneForGrade(baseRepo: string, parent: string): Promise<s
 }
 
 /* false when the patch does not apply */
-export async function applyPatch(dir: string, patchPath: string, patch: string): Promise<boolean> {
+export async function applyPatch(
+  dir: string,
+  patchPath: string,
+  patch: string,
+  skip: readonly string[] = [],
+): Promise<boolean> {
   if (patch.trim() === "") {
     return true;
   }
 
+  const excluded = skip.map((path) => `--exclude=${path}`);
+
   try {
-    await git(dir, ["apply", "--binary", "--whitespace=nowarn", patchPath]);
+    await git(dir, ["apply", "--binary", "--whitespace=nowarn", ...excluded, patchPath]);
     return true;
   } catch {
     return false;
