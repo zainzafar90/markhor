@@ -21,10 +21,10 @@ use crate::run::recovery::recover_unconfirmed_runs;
 use crate::server_app::App;
 use crate::store::handle::Store;
 use crate::store::lock::{DataDirLock, lock_data_dir};
+use crate::store::open::DATABASE_FILE;
 
 const RUN_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
-const DATABASE_FILE: &str = "zenro.sqlite3";
 
 pub struct ServerConfig {
     pub bind: SocketAddr,
