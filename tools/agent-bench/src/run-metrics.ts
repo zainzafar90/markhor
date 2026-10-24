@@ -55,7 +55,7 @@ function agentRuns(events: ZenroEvent[]): Map<string, AgentRun> {
       const parsed = parseUsage(event.data, run.harness);
 
       run.usage = addUsage(run.usage ?? NO_USAGE, parsed.usage);
-      run.legacy ||= parsed.shape === "legacy";
+      run.legacy ||= parsed.shape !== "explicit";
     }
   }
 
