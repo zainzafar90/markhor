@@ -42,6 +42,14 @@ All three agents, the queue and Tailscale access work on the CAX41. Queued for t
   OpenCode forms) as buttons instead of declining them; HTTPS through `tailscale serve`, since some
   phone browser features need a secure origin.
 
+## Seamless across environments (Zain's wish, 2026-10-25)
+
+Working across the VPS and the Mac should feel like one place. Candidates, to design after the current UI, picker and
+usage work: pair a device once and receive every environment; the phone reaching Mac projects through the VPS while
+the Mac is awake; moving a chat between machines (its branch pushed and pulled for you); one project present on both
+machines kept in step through git, choosing per chat where it runs; one usage view across both. Pairing changes are
+auth changes and need Zain's sign-off.
+
 ## Ideas on hold
 
 - **Million.js** (faster React rendering through a compiled "block" virtual DOM). Last release 3.1.11 on
