@@ -35,7 +35,12 @@ function toolSteps(journal: MockJournal, runId: string): EventBody[] {
   return [
     {
       type: "run.tool_call",
-      data: { tool_id: "t1", name: "Read", input_preview: '{"file_path":"src/app.ts"}' },
+      data: {
+        tool_id: "t1",
+        name: "Read",
+        input_preview: '{"file_path":"src/app.ts"}',
+        input_blob_id: null,
+      },
     },
     {
       type: "run.tool_result",

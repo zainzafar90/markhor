@@ -10,7 +10,7 @@ use crate::op_error::OpError;
 
 pub const BLOCK_SELECT: &str = "SELECT b.block_id, b.ordinal, b.command_id, b.run_id, b.kind,
     b.text, b.tool_id, b.name, b.input_preview, b.is_error, b.output_preview, b.blob_id,
-    b.run_status, b.error, q.status
+    b.run_status, b.error, q.status, b.input_blob_id
     FROM blocks b LEFT JOIN command_states q ON q.command_id = b.command_id AND b.kind = 'user_text'";
 
 pub struct RawBlock {
@@ -29,6 +29,7 @@ pub struct RawBlock {
     run_status: Option<String>,
     error: Option<String>,
     command_status: Option<String>,
+    input_blob_id: Option<String>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -48,6 +49,7 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         run_status: row.get(12)?,
         error: row.get(13)?,
         command_status: row.get(14)?,
+        input_blob_id: row.get(15)?,
     })
 }
 
@@ -67,6 +69,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             tool_id: required(raw.tool_id, &raw.block_id)?,
             name: required(raw.name, &raw.block_id)?,
             input_preview: required(raw.input_preview, &raw.block_id)?,
+            input_blob_id: raw.input_blob_id.map(BlobId),
             is_error: raw.is_error,
             output_preview: raw.output_preview,
             blob_id: raw.blob_id.map(BlobId),

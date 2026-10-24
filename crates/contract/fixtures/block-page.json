@@ -22,6 +22,7 @@
       "tool_id": "t1",
       "name": "Read",
       "input_preview": "{\"file_path\":\"README.md\"}",
+      "input_blob_id": null,
       "is_error": false,
       "output_preview": "# Zenro",
       "blob_id": null

@@ -141,10 +141,6 @@ export function createOutbox(options: OutboxOptions) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    textFor(commandId: string): string | null {
-      const entry = entries.get(commandId);
-      return entry?.kind === "pending" ? entry.command.text : null;
-    },
     /* the accepted event proves the server stored it */
     settle: discard,
     interrupt(conversationId: string, runId: string, environmentId: string): void {

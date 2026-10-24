@@ -115,7 +115,7 @@ export async function submitMockCommand(
     journal,
     conversation,
     { runId: null, commandId: body.command_id },
-    { type: "command.accepted", data: receipt },
+    { type: "command.accepted", data: { ...receipt, text: body.text } },
   );
 
   if (body.kind === "interrupt") {

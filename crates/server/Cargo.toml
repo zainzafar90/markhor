@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 zenro-contract = { path = "../contract" }
 zenro-adapter-fake = { path = "../adapter-fake" }
+zenro-adapter-claude = { path = "../adapter-claude" }
 axum = { workspace = true }
 clap = { workspace = true }
 futures = { workspace = true }

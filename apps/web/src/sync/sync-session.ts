@@ -10,7 +10,6 @@ export type SyncSnapshot = { connection: SyncConnection; environment: Environmen
 
 export type SyncOptions = {
   api: ZenroApi;
-  textFor(commandId: string): string | null;
   onCommandAccepted(commandId: string): void;
   onConversationsChanged(): void;
   onUnauthorized(): void;
@@ -135,7 +134,6 @@ export function createSyncSession(options: SyncOptions) {
 
       const store = createTranscriptStore(conversationId, {
         getBlocks: api.getBlocks,
-        textFor: options.textFor,
         onUnauthorized: options.onUnauthorized,
       });
 

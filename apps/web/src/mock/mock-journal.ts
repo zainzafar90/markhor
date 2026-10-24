@@ -97,10 +97,9 @@ export function emit(
       return position === undefined ? undefined : conversation.blocks[position];
     },
     nextOrdinal: () => lastOrdinal(conversation) + 1,
-    textFor: (commandId) => journal.commands.get(commandId)?.text ?? null,
   });
 
-  upsertBlocks(conversation, folded.blocks);
+  upsertBlocks(conversation, folded);
   journal.events.push(event);
   journal.listeners.forEach((listener) => listener(event));
 

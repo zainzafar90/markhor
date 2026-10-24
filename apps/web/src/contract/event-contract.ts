@@ -1,5 +1,5 @@
 import { RUN_END_STATUSES, type RunEndStatus } from "./block-contract.ts";
-import { readReceipt, type Receipt } from "./command-contract.ts";
+import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 
@@ -12,12 +12,15 @@ export type Usage = {
 
 export type EventBody =
   | { type: "conversation.created"; data: { title: string; default_model: string; cwd: string } }
-  | { type: "command.accepted"; data: Receipt }
+  | { type: "command.accepted"; data: AcceptedCommand }
   | { type: "command.resolved"; data: { action: ResolveAction } }
   | { type: "queue.paused" | "queue.resumed"; data: { reason: string } }
   | { type: "run.started"; data: { native_session_id: string; model: string } }
   | { type: "run.text" | "run.reasoning"; data: { block_id: string; text: string } }
-  | { type: "run.tool_call"; data: { tool_id: string; name: string; input_preview: string } }
+  | {
+      type: "run.tool_call";
+      data: { tool_id: string; name: string; input_preview: string; input_blob_id: string | null };
+    }
   | {
       type: "run.tool_result";
       data: { tool_id: string; is_error: boolean; output_preview: string; blob_id: string | null };
@@ -87,7 +90,7 @@ function readBody(type: string, value: unknown): EventBody {
       };
     }
     case "command.accepted": {
-      return { type, data: readReceipt(value, path) };
+      return { type, data: readAcceptedCommand(value, path) };
     }
     case "command.resolved": {
       return { type, data: { action: exact(["action"]).oneOf("action", RESOLVE_ACTIONS) } };
@@ -110,13 +113,14 @@ function readBody(type: string, value: unknown): EventBody {
       return { type, data: { block_id: data.str("block_id"), text: data.str("text") } };
     }
     case "run.tool_call": {
-      const data = exact(["tool_id", "name", "input_preview"]);
+      const data = exact(["tool_id", "name", "input_preview", "input_blob_id"]);
       return {
         type,
         data: {
           tool_id: data.str("tool_id"),
           name: data.str("name"),
           input_preview: data.str("input_preview"),
+          input_blob_id: data.nullableStr("input_blob_id"),
         },
       };
     }

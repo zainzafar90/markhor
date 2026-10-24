@@ -39,7 +39,6 @@ export function createAppSession(options: AppSessionOptions): AppSession {
 
   const sync = createSyncSession({
     api: options.api,
-    textFor: outbox.textFor,
     onCommandAccepted: outbox.settle,
     onConversationsChanged: options.onConversationsChanged,
     onUnauthorized: options.onUnauthorized,

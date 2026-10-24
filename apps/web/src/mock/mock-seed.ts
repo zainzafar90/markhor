@@ -56,6 +56,7 @@ function turnBlocks(turn: SeedTurn, firstOrdinal: number): Block[] {
       tool_id: "t1",
       name: "Glob",
       input_preview: '{"pattern":"src/*.ts"}',
+      input_blob_id: null,
       is_error: false,
       output_preview: output,
       blob_id: null,

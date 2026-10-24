@@ -129,13 +129,13 @@ Every event has the same envelope:
 | `type` | `data` |
 |---|---|
 | `conversation.created` | `title, default_model, cwd` |
-| `command.accepted` | receipt |
+| `command.accepted` | receipt + `text` (so other devices can show it) |
 | `command.resolved` | `action: cancel \| mark_done` |
 | `queue.paused` / `queue.resumed` | `reason` |
 | `run.started` | `native_session_id, model` |
 | `run.text` | `block_id, text` (appended chunk) |
 | `run.reasoning` | `block_id, text` |
-| `run.tool_call` | `tool_id, name, input_preview` (≤ 4 KiB, rest as a blob) |
+| `run.tool_call` | `tool_id, name, input_preview, input_blob_id?` (preview ≤ 4 KiB; full input as a blob) |
 | `run.tool_result` | `tool_id, is_error, output_preview, blob_id?` |
 | `run.usage` | `input_tokens, output_tokens, cache_read_tokens?, cache_write_tokens?` |
 | `run.ended` | `status: completed \| failed \| interrupted, error?` |
@@ -158,7 +158,7 @@ A page is `{ environment_id, journal_generation, seq, blocks, next_before }`. A 
 `{ block_id, ordinal, command_id?, run_id?, kind, … }`, where `kind` is one of:
 - `user_text { text, status }`
 - `assistant_text { text }` / `reasoning { text }`
-- `tool { tool_id, name, input_preview, is_error?, output_preview?, blob_id? }`
+- `tool { tool_id, name, input_preview, input_blob_id?, is_error?, output_preview?, blob_id? }`
 - `run_status { status, error? }`
 
 `ordinal` is the block's position in the conversation. `before` and `next_before` are ordinals.
