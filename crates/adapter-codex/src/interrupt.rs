@@ -29,6 +29,7 @@ impl Driver {
         };
 
         self.escalation = Some(Escalation::Terminate(Instant::now() + grace));
+        self.decline_pending();
         self.send_interrupt();
     }
 

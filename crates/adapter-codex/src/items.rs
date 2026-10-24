@@ -30,6 +30,8 @@ fn input_keys(kind: &str) -> &'static [&'static str] {
         "fileChange" => &["changes"],
         "mcpToolCall" => &["server", "tool", "arguments"],
         "webSearch" => &["query"],
+        "requestUserInput" => &["questions"],
+        "mcpServerElicitation" => &["serverName", "message"],
         _ => &[],
     }
 }
