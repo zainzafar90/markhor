@@ -155,14 +155,6 @@ fn fingerprints_match_vectors() {
     }
 }
 
-#[test]
-fn submit_rejects_unknown_fields() {
-    let mut body = read_fixture("command-submit-queue-next");
-    body["settings_override"] = Value::Bool(true);
-
-    assert!(serde_json::from_value::<SubmitCommand>(body).is_err());
-}
-
 fn fixture_names() -> Vec<String> {
     let mut names: Vec<String> = fs::read_dir(fixtures_dir())
         .unwrap()
@@ -173,22 +165,4 @@ fn fixture_names() -> Vec<String> {
     names.sort();
 
     names
-}
-
-#[test]
-fn create_without_harness_field_means_server_default() {
-    let mut body = read_fixture("conversation-create");
-    body.as_object_mut().unwrap().remove("harness");
-
-    let parsed: CreateConversation = serde_json::from_value(body).unwrap();
-
-    assert_eq!(parsed.harness, None);
-}
-
-#[test]
-fn unknown_harness_is_rejected() {
-    let mut body = read_fixture("conversation-create-with-harness");
-    body["harness"] = Value::String("pi".to_owned());
-
-    assert!(serde_json::from_value::<CreateConversation>(body).is_err());
 }

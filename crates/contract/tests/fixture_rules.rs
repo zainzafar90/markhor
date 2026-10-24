@@ -1,0 +1,42 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::fs;
+use std::path::PathBuf;
+
+use serde_json::Value;
+use zenro_contract::command::SubmitCommand;
+use zenro_contract::write::CreateConversation;
+
+fn read_fixture(name: &str) -> Value {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures")
+        .join(format!("{name}.json"));
+
+    serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
+}
+
+#[test]
+fn submit_rejects_unknown_fields() {
+    let mut body = read_fixture("command-submit-queue-next");
+    body["settings_override"] = Value::Bool(true);
+
+    assert!(serde_json::from_value::<SubmitCommand>(body).is_err());
+}
+
+#[test]
+fn create_without_harness_field_means_server_default() {
+    let mut body = read_fixture("conversation-create");
+    body.as_object_mut().unwrap().remove("harness");
+
+    let parsed: CreateConversation = serde_json::from_value(body).unwrap();
+
+    assert_eq!(parsed.harness, None);
+}
+
+#[test]
+fn unknown_harness_is_rejected() {
+    let mut body = read_fixture("conversation-create-with-harness");
+    body["harness"] = Value::String("pi".to_owned());
+
+    assert!(serde_json::from_value::<CreateConversation>(body).is_err());
+}
