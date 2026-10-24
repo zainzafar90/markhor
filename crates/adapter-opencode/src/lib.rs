@@ -3,6 +3,7 @@ mod api;
 mod approval;
 mod approval_api;
 mod approval_drive;
+mod approval_recover;
 mod auth;
 mod bus;
 mod dedupe;
@@ -12,6 +13,7 @@ mod group;
 mod http;
 mod interrupt;
 mod launch;
+mod listen;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;

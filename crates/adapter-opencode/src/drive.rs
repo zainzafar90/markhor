@@ -105,6 +105,11 @@ impl Driver {
                         Ok(None) | Err(_) => match self.recover().await {
                             Ok((fresh, step)) => {
                                 stream = fresh;
+
+                                if let Some(outcome) = self.apply_missed().await {
+                                    return outcome;
+                                }
+
                                 step
                             }
                             Err(reason) => return Outcome::NoResult(reason),

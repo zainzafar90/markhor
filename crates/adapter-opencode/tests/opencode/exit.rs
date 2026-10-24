@@ -45,8 +45,9 @@ async fn server_dying_mid_turn_fails_and_keeps_output() {
 #[tokio::test]
 async fn server_that_never_answers_times_out_and_is_killed() {
     let fake = fake_with("text-turn", json!({"start": "hang"}));
+    /* slow process start under load needs headroom */
     let timeouts = Timeouts {
-        start: Duration::from_millis(1500),
+        start: Duration::from_secs(5),
         ..fast_timeouts()
     };
 
@@ -57,7 +58,7 @@ async fn server_that_never_answers_times_out_and_is_killed() {
         events,
         [AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
-            error: Some("opencode serve did not become ready within 1.5s".into()),
+            error: Some("opencode serve did not report its port within 5s".into()),
         }]
     );
     assert!(

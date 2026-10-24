@@ -53,10 +53,7 @@ async fn turn_starts_a_protected_server_and_queues_the_prompt() {
     let prompts = fake.calls("POST", "/api/session/ses_fake1/prompt");
 
     assert_eq!(args[0], "serve");
-    assert_eq!(
-        args[1..],
-        ["--port", args[2].as_str(), "--hostname", "127.0.0.1"]
-    );
+    assert_eq!(args[1..], ["--port", "0", "--hostname", "127.0.0.1"]);
     assert_eq!(env, json!({"set": true, "same": true, "client": "zenro"}));
     assert_eq!(created[0]["body"], json!({"location": {"directory": cwd}}));
     assert_eq!(prompts.len(), 1);
