@@ -25,15 +25,3 @@ pub fn sorted_keys(value: &Value) -> Vec<String> {
 
     keys
 }
-
-/* integrator: workspace server work removes these */
-pub const NOT_EMITTED_YET: &[&str] = &[
-    "conversation.archived",
-    "conversation.unarchived",
-    "project.created",
-    "project.updated",
-    "project.removed",
-    "worktree.created",
-    "worktree.state_changed",
-    "worktree.published",
-];

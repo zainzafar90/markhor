@@ -106,18 +106,19 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
   `project_id` nothing is reconciled. Boot reconciles only projects that have live records.
 - `uncommitted` counts `git status --porcelain` entries; `unpushed` counts commits not on the upstream (no upstream:
   not on `base_branch`). Null when git could not tell. `size_bytes` is null until the size work lands.
-- **Remove:** checks, all reported together: `uncommitted_changes`, `unpushed_commits`, `not_merged` (until the
-  project has a remote, merged into `base_branch` is enough), `run_active` (a run is dispatching or running in its
-  chat). Any failing: `outcome: kept` with every failing reason, nothing changes. All pass: `git worktree remove`,
-  `git branch -d`, state `removed`, `outcome: removed`. Already removed or folder gone: `outcome: removed`.
-  Automatic cleanup uses the same checks. Nothing with uncommitted or unpushed work is ever deleted.
+- **Remove:** checks, all reported together: `uncommitted_changes`, `unpushed_commits`, `run_active` (a run is
+  dispatching or running in its chat). Any failing: `outcome: kept` with every failing reason, nothing changes. All
+  pass: `git worktree remove`, `git branch -d`, state `removed`, `outcome: removed`. Already removed or folder gone:
+  `outcome: removed`. A manual remove (this route, or archive with `remove_worktree`) of a clean, pushed worktree
+  does not need a merge. Automatic cleanup adds `not_merged` (until the project has a remote, merged into
+  `base_branch` is enough). Nothing with uncommitted or unpushed work is ever deleted.
 
 ## Git actions
 
 | Method and path | Body | Reply | Errors |
 | --- | --- | --- | --- |
 | `GET /conversations/{id}/diff` | none | `DiffReply` (200) | `not_found`, `not_a_git_repo`, `git_failed`, `git_timeout` |
-| `POST /conversations/{id}/publish` | `PublishBody` | `PublishReply` (200) | `not_found`, `not_a_git_repo`, `run_active`, `no_changes`, `push_rejected`, `gh_missing`, `gh_logged_out`, `git_failed`, `git_timeout` |
+| `POST /conversations/{id}/publish` | `PublishBody` | `PublishReply` (200) | `invalid` (projectless chat, bad message), `not_found`, `not_a_git_repo`, `run_active`, `no_changes`, `push_rejected`, `gh_missing`, `gh_logged_out`, `git_failed`, `git_timeout` |
 
 - **Diff:** computed on demand, never stored. Working tree (untracked files as `added`, `.zenro-worktrees/` excluded)
   against `base_commit` = merge-base of `HEAD` and `base_branch`. `base_branch` is the chat's worktree record's, else
@@ -159,11 +160,11 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
 `projects` (soft-removed via `removed_at`; unique live `path`; index by `last_active_at`), `project_references`
 (ordered by `position`), `worktrees` (one live record per chat and per folder; indexes by project and by live state;
 `pr_url`, `pr_number`), and `conversations.project_id`, `.worktree_id`, `.archived_at`. DDL:
-`crates/server/src/store/store-schema-workspace.rs`. Columns are not read yet: conversation summaries return
-null/false placeholders, and `POST /conversations` with a project or worktree mode is `unsupported` until wired.
+`crates/server/src/store/store-schema-workspace.rs`.
 
 ## Adapters
 
 `TurnRequest.references` lists the project's reference folders. Adapters ignore it until each agent's flags are
 wired (Claude: added dir with edits denied; Codex: writes only to the cwd; OpenCode: permission rules). The server
-passes an empty list until projects are wired, then adds one short line per reference to each new chat's first turn.
+passes the project's references whose folders still exist (a vanished one is skipped and logged, never fails the turn)
+and adds one short line per reference to a new chat's first turn; the stored user block keeps the typed text.
