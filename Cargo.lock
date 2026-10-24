@@ -1257,6 +1257,7 @@ dependencies = [
  "zenro-adapter-claude",
  "zenro-adapter-codex",
  "zenro-adapter-fake",
+ "zenro-adapter-opencode",
  "zenro-contract",
 ]
 
