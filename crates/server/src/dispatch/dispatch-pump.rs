@@ -10,6 +10,7 @@ use crate::approval::request::record_approval;
 use crate::dispatch::run::{closed_outcome, outcome_from_end};
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
+use crate::question::request::record_question;
 use crate::run::coalesce::{BlockCursor, Chunk, Coalescer};
 use crate::run::record::{
     DeltaKind, RunOutcome, RunScope, record_delta, record_started, record_usage,
@@ -135,9 +136,13 @@ impl Pump<'_> {
                 self.write(move |tx| record_approval(tx, &scope, native_id, tool_name, summary))
                     .await?;
             }
-            AdapterEvent::QuestionAsked { native_id, .. } => {
-                /* integrator: server questions land next */
-                tracing::warn!(run_id = %scope.run_id, native_id, "question ignored");
+            AdapterEvent::QuestionAsked {
+                native_id,
+                questions,
+            } => {
+                self.break_text().await?;
+                self.write(move |tx| record_question(tx, &scope, native_id, questions))
+                    .await?;
             }
             AdapterEvent::Usage(usage) => {
                 self.flush().await?;
