@@ -3,13 +3,12 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, AdapterEvent, Capabilities, TurnEndStatus, TurnHandle, TurnRequest,
+    Adapter, AdapterError, ApprovalDecision, Capabilities, TurnHandle, TurnRequest,
 };
 
 use crate::fake_barriers::Barriers;
-use crate::fake_script::{Script, Step};
-
-const FAKE_MODEL: &str = "fake-model";
+use crate::fake_script::Script;
+use crate::fake_turn::Turn;
 
 enum Plan {
     Run(Script),
@@ -19,6 +18,7 @@ enum Plan {
 pub struct FakeAdapter {
     plans: Mutex<VecDeque<Plan>>,
     starts: Mutex<Vec<TurnRequest>>,
+    decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
     barriers: Arc<Barriers>,
 }
 
@@ -27,6 +27,7 @@ impl FakeAdapter {
         Arc::new(Self {
             plans: Mutex::new(VecDeque::new()),
             starts: Mutex::new(Vec::new()),
+            decisions: Arc::new(Mutex::new(Vec::new())),
             barriers,
         })
     }
@@ -45,6 +46,11 @@ impl FakeAdapter {
 
     pub fn starts(&self) -> Vec<TurnRequest> {
         lock(&self.starts).clone()
+    }
+
+    /* every decision a turn received, in order */
+    pub fn decisions(&self) -> Vec<ApprovalDecision> {
+        lock(&self.decisions).clone()
     }
 }
 
@@ -71,10 +77,13 @@ impl Adapter for FakeAdapter {
 
         let (events, receiver) = mpsc::channel(64);
         let (interrupt, interrupt_rx) = watch::channel(false);
+        let (decisions, decisions_rx) = mpsc::channel(16);
         let turn = Turn {
             request,
             events,
             interrupt: interrupt_rx,
+            decisions: Some(decisions_rx),
+            received: self.decisions.clone(),
             barriers: self.barriers.clone(),
             sent_output: false,
         };
@@ -84,112 +93,12 @@ impl Adapter for FakeAdapter {
         Ok(TurnHandle {
             events: receiver,
             interrupt,
-            decisions: tokio::sync::mpsc::channel(16).0,
+            decisions,
         })
     }
 }
 
-struct Turn {
-    request: TurnRequest,
-    events: mpsc::Sender<AdapterEvent>,
-    interrupt: watch::Receiver<bool>,
-    barriers: Arc<Barriers>,
-    sent_output: bool,
-}
-
-enum Flow {
-    Continue,
-    Stop,
-}
-
-impl Turn {
-    async fn play(mut self, script: Script) {
-        for step in script.steps {
-            if let Flow::Stop = self.run_step(step).await {
-                return;
-            }
-        }
-
-        self.exit_without_ended().await;
-    }
-
-    async fn run_step(&mut self, step: Step) -> Flow {
-        match step {
-            Step::Delay(duration) => self.wait_or_interrupt(tokio::time::sleep(duration)).await,
-            Step::Barrier(point) => {
-                let barriers = self.barriers.clone();
-
-                self.wait_or_interrupt(barriers.reach(point)).await
-            }
-            Step::Hang => self.wait_or_interrupt(std::future::pending()).await,
-            Step::SessionStarted => {
-                let event = AdapterEvent::SessionStarted {
-                    native_session_id: self.request.native_session_id.clone(),
-                    model: self.request.model.clone().unwrap_or(FAKE_MODEL.to_owned()),
-                };
-
-                self.send(event).await
-            }
-            Step::Emit(event) => self.send(event).await,
-            Step::CrashBeforeOutput | Step::CrashMidOutput => {
-                self.exit_without_ended().await;
-
-                Flow::Stop
-            }
-        }
-    }
-
-    async fn wait_or_interrupt(&mut self, wait: impl Future<Output = ()>) -> Flow {
-        let interrupt = &mut self.interrupt;
-        let requested = tokio::select! {
-            () = wait => return Flow::Continue,
-            requested = async { interrupt.wait_for(|requested| *requested).await.is_ok() } => requested,
-        };
-
-        if requested {
-            self.end(TurnEndStatus::Interrupted, None).await;
-        }
-
-        Flow::Stop
-    }
-
-    async fn send(&mut self, event: AdapterEvent) -> Flow {
-        let ended = matches!(event, AdapterEvent::Ended { .. });
-
-        if self.events.send(event).await.is_err() || ended {
-            return Flow::Stop;
-        }
-
-        self.sent_output = true;
-
-        Flow::Continue
-    }
-
-    /* mirrors the adapter rule for a process exit */
-    async fn exit_without_ended(&mut self) {
-        if self.sent_output {
-            self.end(TurnEndStatus::Failed, Some("agent exited mid-turn"))
-                .await;
-        } else {
-            self.end(
-                TurnEndStatus::Unknown,
-                Some("agent exited before any output"),
-            )
-            .await;
-        }
-    }
-
-    async fn end(&mut self, status: TurnEndStatus, error: Option<&str>) {
-        let event = AdapterEvent::Ended {
-            status,
-            error: error.map(str::to_owned),
-        };
-
-        let _ = self.events.send(event).await;
-    }
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     match mutex.lock() {
         Ok(guard) => guard,
         Err(poisoned) => poisoned.into_inner(),
