@@ -2,30 +2,24 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use zenro_contract::adapter::AdapterEvent;
 
+use crate::approval::Ask;
 use crate::bus::{BusEvent, Frame, Kind, Native};
 use crate::payload::Tokens;
 
-pub const NO_APPROVALS: &str = "Zenro has no approvals yet";
-
 const MAX_CHILDREN: usize = 1024;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Rejection {
-    pub session: String,
-    pub permission: String,
-}
 
 #[derive(Debug, Default)]
 pub struct Step {
     pub relevant: bool,
     pub events: Vec<AdapterEvent>,
-    pub reject: Option<Rejection>,
+    pub ask: Option<Ask>,
     pub end: Option<Native>,
 }
 
 pub struct Normalizer {
     pub(crate) session: String,
     children: HashSet<String>,
+    pub(crate) asked: HashSet<String>,
     pub(crate) started: bool,
     /* after a reconnect text comes from snapshots */
     pub(crate) degraded: bool,
@@ -41,6 +35,7 @@ impl Normalizer {
         Self {
             session: session.to_owned(),
             children: HashSet::new(),
+            asked: HashSet::new(),
             started: false,
             degraded: false,
             names: HashMap::new(),
@@ -63,8 +58,10 @@ impl Normalizer {
 
                 Step::relevant(Vec::new())
             }
-            BusEvent::Permission { id, action, tool } if own || child => {
-                self.permission(frame.session, id, &action, tool)
+            BusEvent::Permission(asked) if own || child => self.permission(frame.session, asked),
+            BusEvent::Question { id } if own || child => self.question(frame.session, id),
+            BusEvent::PermissionSettled { id } if own || child => {
+                Step::asking(Vec::new(), Ask::Settled { id })
             }
             _ if child => Step::relevant(Vec::new()),
             _ if !own => Step::default(),
@@ -110,26 +107,6 @@ impl Normalizer {
 
         step
     }
-
-    fn permission(
-        &mut self,
-        session: String,
-        id: String,
-        action: &str,
-        tool: Option<String>,
-    ) -> Step {
-        let tool_id = tool.unwrap_or_else(|| format!("permission:{id}"));
-        let output = format!("Rejected permission request ({action}): {NO_APPROVALS}");
-
-        let mut step = Step::relevant(self.result(tool_id, true, output).into_iter().collect());
-
-        step.reject = Some(Rejection {
-            session,
-            permission: id,
-        });
-
-        step
-    }
 }
 
 impl Step {
@@ -137,8 +114,15 @@ impl Step {
         Self {
             relevant: true,
             events,
-            reject: None,
+            ask: None,
             end: None,
+        }
+    }
+
+    pub fn asking(events: Vec<AdapterEvent>, ask: Ask) -> Self {
+        Self {
+            ask: Some(ask),
+            ..Self::relevant(events)
         }
     }
 }

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use tokio::sync::{mpsc, watch};
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnRequest};
 use zenro_contract::ids::NativeSessionId;
 
 use crate::adapter::Timeouts;
@@ -17,6 +17,7 @@ pub struct TurnSetup {
     pub server: Arc<ServerSlot>,
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
+    pub decisions: mpsc::Receiver<ApprovalDecision>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
 }
@@ -28,6 +29,7 @@ pub async fn run_turn(setup: TurnSetup) {
         server,
         events,
         mut interrupt,
+        decisions,
         mut shutdown,
         timeouts,
     } = setup;
@@ -75,7 +77,14 @@ pub async fn run_turn(setup: TurnSetup) {
     }
 
     let prompt = tokio::spawn(api.clone().prompt(request.text.clone()));
-    let mut driver = Driver::new(api, live, events, (interrupt, shutdown), timeouts, prompt);
+    let mut driver = Driver::new(
+        api,
+        live,
+        events,
+        (interrupt, shutdown, decisions),
+        timeouts,
+        prompt,
+    );
     let outcome = driver.drive(stream).await;
 
     finish(driver, outcome).await;

@@ -1,5 +1,6 @@
 use tokio::time::Instant;
 
+use crate::approval_drive::reply;
 use crate::drive::Driver;
 
 impl Driver {
@@ -31,8 +32,14 @@ impl Driver {
         self.interrupt_sent = true;
 
         let api = self.api.clone();
+        let pending: Vec<(String, String)> = self.pending.drain().collect();
 
+        /* pending approvals are denied first */
         tokio::spawn(async move {
+            for (permission, session) in pending {
+                reply(&api, &session, &permission, false).await;
+            }
+
             match api.interrupt().await {
                 Ok(interrupted) => tracing::debug!(interrupted, "opencode interrupt answered"),
                 Err(error) => tracing::warn!(%error, "opencode interrupt failed"),

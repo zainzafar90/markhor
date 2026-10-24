@@ -37,11 +37,42 @@ fn permission_keeps_its_source_tool() {
 
     assert_eq!(
         asked.unwrap().event,
-        BusEvent::Permission {
+        BusEvent::Permission(Asked {
             id: "per_1".into(),
             action: "external_directory".into(),
             tool: Some("msg_a:call_1".into()),
-        }
+            resources: vec!["/tmp/*".into()],
+            metadata: Value::Null,
+        })
+    );
+}
+
+#[test]
+fn questions_and_forms_parse_to_one_shape() {
+    let question = frame(
+        "question.asked",
+        json!({"id": "que_1", "sessionID": "ses_1"}),
+    );
+    let form = frame(
+        "form.created",
+        json!({"form": {"id": "frm_1", "sessionID": "ses_1", "title": "Pick", "fields": []}}),
+    );
+    let replied = frame(
+        "permission.replied",
+        json!({"sessionID": "ses_1", "requestID": "per_1", "reply": "once"}),
+    );
+
+    assert_eq!(
+        question.unwrap().event,
+        BusEvent::Question { id: "que_1".into() }
+    );
+    assert_eq!(
+        form.unwrap().event,
+        BusEvent::Question { id: "frm_1".into() }
+    );
+    assert_eq!(
+        replied.unwrap().event,
+        BusEvent::PermissionSettled { id: "per_1".into() }
     );
 }
 

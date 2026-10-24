@@ -143,42 +143,6 @@ async fn tool_parts_become_calls_and_results() {
 }
 
 #[tokio::test]
-async fn permission_requests_are_rejected_and_shown_as_failed_results() {
-    let fake = fake("permission-turn");
-
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
-    let events = collect(&mut handle).await;
-    let replies = fake.calls("POST", "/api/session/ses_fake1/permission/per_1/reply");
-
-    assert_eq!(
-        replies[0]["body"],
-        json!({"decision": "reject", "message": "Zenro has no approvals yet"})
-    );
-
-    let results: Vec<&AdapterEvent> = events
-        .iter()
-        .filter(|event| matches!(event, AdapterEvent::ToolResult { .. }))
-        .collect();
-
-    assert_eq!(
-        results,
-        [&AdapterEvent::ToolResult {
-            tool_id: "msg_a_ses_fake1:call_1".into(),
-            is_error: true,
-            output: "Rejected permission request (bash): Zenro has no approvals yet".into(),
-        }]
-    );
-    assert_eq!(text_of(&events), "I could not run it.");
-    assert!(matches!(
-        ended(&events),
-        AdapterEvent::Ended {
-            status: TurnEndStatus::Completed,
-            ..
-        }
-    ));
-}
-
-#[tokio::test]
 async fn error_event_fails_the_turn_with_its_message() {
     let fake = fake("error-turn");
 

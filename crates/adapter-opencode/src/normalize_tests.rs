@@ -3,7 +3,7 @@ use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::event::Usage;
 
 use crate::bus::Native;
-use crate::normalize::{NO_APPROVALS, Normalizer, Rejection};
+use crate::normalize::Normalizer;
 use crate::wire::parse_frame;
 
 fn feed(normalizer: &mut Normalizer, kind: &str, data: Value) -> crate::normalize::Step {
@@ -47,42 +47,6 @@ fn other_sessions_are_ignored_and_terminal_needs_a_start() {
     );
 
     assert_eq!(done.end, Some(Native::Succeeded));
-}
-
-#[test]
-fn permissions_reject_for_own_and_child_sessions_only() {
-    let mut normalizer = Normalizer::new("ses_a");
-    let ask = |session: &str, id: &str| json!({"id": id, "sessionID": session, "action": "bash"});
-
-    feed(
-        &mut normalizer,
-        "session.created",
-        json!({"sessionID": "ses_child", "parentID": "ses_a"}),
-    );
-
-    let foreign = feed(&mut normalizer, "permission.asked", ask("ses_b", "per_b"));
-    let child = feed(
-        &mut normalizer,
-        "permission.asked",
-        ask("ses_child", "per_c"),
-    );
-
-    assert!(foreign.reject.is_none());
-    assert_eq!(
-        child.reject,
-        Some(Rejection {
-            session: "ses_child".into(),
-            permission: "per_c".into(),
-        })
-    );
-    assert_eq!(
-        child.events,
-        vec![AdapterEvent::ToolResult {
-            tool_id: "permission:per_c".into(),
-            is_error: true,
-            output: format!("Rejected permission request (bash): {NO_APPROVALS}"),
-        }]
-    );
 }
 
 #[test]
