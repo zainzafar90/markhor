@@ -24,6 +24,7 @@ const events = eventFiles
   .toSorted((left, right) => left.seq - right.seq);
 const finalPage = readBlockPage(fixture("block-page.json"));
 const approvalBlock = readBlock(fixture("block-approval.json"), "block");
+const questionBlock = readBlock(fixture("block-question.json"), "block");
 
 function emptyPage(): BlockPage {
   return { ...finalPage, seq: 0, blocks: [], next_before: null };
@@ -70,14 +71,21 @@ test("folding every event fixture yields the server's blocks", async () => {
   const store = await readyStore(emptyPage());
   ended.forEach(store.applyEvent);
 
-  assert.ok(approvalBlock.kind === "approval");
+  assert.ok(approvalBlock.kind === "approval" && questionBlock.kind === "question");
 
-  const expected = [...finalPage.blocks, { ...approvalBlock, status: "allowed" as const }]
+  const answered = byType("run.question_answered");
+  assert.ok(answered.type === "run.question_answered");
+
+  const expected = [
+    ...finalPage.blocks,
+    { ...approvalBlock, status: "allowed" as const },
+    { ...questionBlock, status: "answered" as const, answers: answered.data.answers },
+  ]
     .map(withoutOrdinal)
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));
 
   assert.deepEqual(snapshot(store), expected);
-  assert.equal(store.appliedSeq(), 18);
+  assert.equal(store.appliedSeq(), 20);
 });
 
 test("folding is idempotent by seq", async () => {
@@ -173,7 +181,7 @@ test("an approval request adds a pending block that its resolution updates", asy
 
   const pending = store.blocks.get(approvalBlock.block_id);
   assert.deepEqual(pending, { ...approvalBlock, ordinal });
-  assert.equal(store.blocks.newestPendingApproval(), approvalBlock.block_id);
+  assert.equal(store.blocks.newestAwaiting(), approvalBlock.block_id);
 
   store.applyEvent(byType("run.approval_resolved"));
 
@@ -182,5 +190,5 @@ test("an approval request adds a pending block that its resolution updates", asy
   assert.ok(resolved?.kind === "approval" && user?.kind === "user_text");
   assert.equal(resolved.status, "allowed");
   assert.equal(user.status, "running");
-  assert.equal(store.blocks.newestPendingApproval(), null);
+  assert.equal(store.blocks.newestAwaiting(), null);
 });

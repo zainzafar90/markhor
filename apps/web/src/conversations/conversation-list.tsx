@@ -1,10 +1,11 @@
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { needsApproval } from "../approvals/approval-attention.ts";
+import { awaitsUser } from "../approvals/approval-attention.ts";
 import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
+import { AttentionChip } from "./attention-chip.tsx";
 import { ConversationRow } from "./conversation-row.tsx";
 import type { CreationState } from "./use-conversation-creator.ts";
 import { useConversationRename } from "./use-conversation-rename.ts";
@@ -25,7 +26,7 @@ type Row = {
   title: string;
   status: keyof typeof STATUS_LABEL;
   harness: Harness | null;
-  needsApproval: boolean;
+  awaitsUser: boolean;
   known: boolean;
 };
 
@@ -41,7 +42,7 @@ export function sidebarRows(
       title: "New chat",
       status: state.kind,
       harness: state.harness,
-      needsApproval: false,
+      awaitsUser: false,
       known: false,
     }));
 
@@ -52,7 +53,7 @@ export function sidebarRows(
       title: item.title,
       status: item.status,
       harness: item.harness,
-      needsApproval: needsApproval(item),
+      awaitsUser: awaitsUser(item),
       known: true,
     })),
   ];
@@ -65,7 +66,7 @@ export type ConversationListProps = {
 };
 
 export function ConversationList(props: ConversationListProps): ReactElement {
-  const { preloader } = useAppSession();
+  const { preloader, sync } = useAppSession();
   const conversations = useConversations();
   const rename = useConversationRename();
   const rows = sidebarRows(conversations.data ?? [], props.creations);
@@ -109,9 +110,9 @@ export function ConversationList(props: ConversationListProps): ReactElement {
             >
               <span className={`status-dot dot-${row.status}`} aria-hidden="true" />
               <span className="conversation-title">{row.title}</span>
-              {row.needsApproval && <span className="attention-chip">Needs approval</span>}
+              {row.awaitsUser && <AttentionChip store={sync.peek(row.id)} />}
               <HarnessBadge harness={row.harness} />
-              {!row.needsApproval && (
+              {!row.awaitsUser && (
                 <span className="visually-hidden">, {STATUS_LABEL[row.status]}</span>
               )}
             </ConversationRow>

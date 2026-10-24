@@ -1,7 +1,7 @@
 import type { Virtualizer } from "@tanstack/react-virtual";
 import { useSyncExternalStore, type ReactElement, type RefObject } from "react";
 
-import { useNewestPendingApproval } from "../transcript/transcript-hooks.ts";
+import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 
 export function ApprovalChip(props: {
@@ -11,7 +11,7 @@ export function ApprovalChip(props: {
   virtualizer: Virtualizer<HTMLDivElement, Element>;
 }): ReactElement | null {
   const { order, viewport, virtualizer } = props;
-  const newest = useNewestPendingApproval(props.store);
+  const newest = useNewestAwaiting(props.store);
   const index = newest === null ? -1 : order.indexOf(newest);
 
   const subscribe = (listener: () => void): (() => void) => {
@@ -40,7 +40,9 @@ export function ApprovalChip(props: {
       className="approval-chip"
       onClick={() => virtualizer.scrollToIndex(index, { align: "center" })}
     >
-      Approval needed ↓
+      {props.store.blocks.get(newest ?? "")?.kind === "question"
+        ? "Answer needed ↓"
+        : "Approval needed ↓"}
     </button>
   );
 }

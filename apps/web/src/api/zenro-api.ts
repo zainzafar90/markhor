@@ -9,6 +9,7 @@ import type {
   RenameConversation,
 } from "../contract/conversation-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { QuestionAnswerBody, QuestionReply } from "../contract/question-contract.ts";
 import type {
   AcceptedReply,
   EnvironmentInfo,
@@ -46,6 +47,7 @@ export type ZenroApi = {
   resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
   resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
   decideApproval(approvalId: string, body: ApprovalDecision): Promise<ApiResult<ApprovalReply>>;
+  answerQuestion(questionId: string, body: QuestionAnswerBody): Promise<ApiResult<QuestionReply>>;
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
   getBlob(blobId: string): Promise<ApiResult<string>>;
   search(q: string, conversationId?: string, limit?: number): Promise<ApiResult<SearchResults>>;
