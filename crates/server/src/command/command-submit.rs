@@ -24,6 +24,7 @@ pub struct SubmitContext {
     pub harness: String,
     pub scheduler: Arc<Notify>,
     pub active_runs: Arc<ActiveRuns>,
+    pub can_interrupt: bool,
 }
 
 struct Accepted {
@@ -38,13 +39,14 @@ pub async fn submit_command(
 ) -> Result<AcceptedReply, OpError> {
     let meta = ctx.store.meta();
     let harness = ctx.harness.clone();
+    let can_interrupt = ctx.can_interrupt;
     let scheduler = ctx.scheduler.clone();
     let active_runs = ctx.active_runs.clone();
 
     let accepted = ctx
         .store
         .write_then(
-            move |tx| accept(tx, meta, &harness, conversation_id, &body),
+            move |tx| accept(tx, meta, &harness, can_interrupt, conversation_id, &body),
             move |accepted: &Accepted| {
                 if accepted.reply.replayed {
                     return;
@@ -66,6 +68,7 @@ fn accept(
     tx: &Transaction<'_>,
     meta: EnvironmentMeta,
     harness: &str,
+    can_interrupt: bool,
     conversation_id: ConversationId,
     body: &SubmitCommand,
 ) -> Result<Accepted, OpError> {
@@ -95,7 +98,7 @@ fn accept(
         });
     }
 
-    validate_shape(body)?;
+    validate_shape(body, can_interrupt)?;
 
     let conversation = load_conversation(tx, conversation_id)?;
     let interrupt = match body.kind {
