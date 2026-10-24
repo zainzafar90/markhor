@@ -6,6 +6,7 @@ use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, EnvironmentId, JournalGeneration, RunId, Seq,
 };
+use crate::reconcile::RecoveryNote;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BlockPage {
@@ -32,6 +33,7 @@ pub enum BlockKind {
     UserText {
         text: String,
         status: CommandStatus,
+        recovery: Option<RecoveryNote>,
     },
     AssistantText {
         text: String,
@@ -66,6 +68,10 @@ pub fn user_block_id(command_id: CommandId) -> BlockId {
 
 pub fn text_block_id(run_id: RunId, index: u32) -> BlockId {
     BlockId(format!("txt:{run_id}:{index}"))
+}
+
+pub fn recovered_text_block_id(run_id: RunId) -> BlockId {
+    BlockId(format!("txt:{run_id}:recovered"))
 }
 
 pub fn reasoning_block_id(run_id: RunId, index: u32) -> BlockId {

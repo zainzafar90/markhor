@@ -2,8 +2,9 @@ use rusqlite::Connection;
 use zenro_contract::block::user_block_id;
 use zenro_contract::command::{CommandKind, CommandStatus};
 use zenro_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
+use zenro_contract::reconcile::RecoveryNote;
 
-use crate::history::block_write::move_block_to_end;
+use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::op_error::OpError;
 use crate::rebuild::blocks::{
     EventRow, approval_block, end_block, text_block, tool_call_block, tool_result_block, user_block,
@@ -20,8 +21,9 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
     touch_conversation(conn, conversation, &envelope.at)?;
 
     match envelope.event {
-        Event::ConversationCreated { .. } | Event::RunUsage(_) | Event::RunReconciled { .. } => {
-            Ok(())
+        Event::ConversationCreated { .. } | Event::RunUsage(_) => Ok(()),
+        Event::RunReconciled { outcome, evidence } => {
+            set_recovery(conn, row.command()?, &RecoveryNote { outcome, evidence })
         }
         Event::CommandAccepted(accepted) => {
             if accepted.receipt.kind == CommandKind::Interrupt {

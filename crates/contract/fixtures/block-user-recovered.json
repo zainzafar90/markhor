@@ -1,0 +1,13 @@
+{
+  "block_id": "cmd:01920000-0000-7000-8000-00000000a001",
+  "ordinal": 2,
+  "command_id": "01920000-0000-7000-8000-00000000a001",
+  "run_id": null,
+  "kind": "user_text",
+  "text": "Say hi in one word.",
+  "status": "failed",
+  "recovery": {
+    "outcome": "not_started",
+    "evidence": "the prompt is not in Claude's session history"
+  }
+}

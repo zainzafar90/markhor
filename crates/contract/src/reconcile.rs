@@ -49,6 +49,12 @@ pub enum ReconcileOutcome {
     Unknown,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RecoveryNote {
+    pub outcome: ReconcileOutcome,
+    pub evidence: String,
+}
+
 /* adapters without history support answer this */
 pub fn unsupported() -> oneshot::Receiver<Reconciled> {
     let (sender, receiver) = oneshot::channel();
