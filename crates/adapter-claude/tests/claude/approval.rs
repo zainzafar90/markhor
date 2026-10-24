@@ -27,7 +27,7 @@ async fn decide(handle: &TurnHandle, allow: bool) {
     handle.decisions.send(decision).await.unwrap();
 }
 
-fn controls(fake: &FakeClaude) -> Vec<Value> {
+pub fn controls(fake: &FakeClaude) -> Vec<Value> {
     fake.logged("stdin")
         .lines()
         .skip(1)
@@ -35,21 +35,21 @@ fn controls(fake: &FakeClaude) -> Vec<Value> {
         .collect()
 }
 
-fn response(request_id: &str, body: Value) -> Value {
+pub fn response(request_id: &str, body: Value) -> Value {
     json!({
         "type": "control_response",
         "response": { "subtype": "success", "request_id": request_id, "response": body },
     })
 }
 
-fn deny(request_id: &str, message: &str) -> Value {
+pub fn deny(request_id: &str, message: &str) -> Value {
     response(
         request_id,
         json!({ "behavior": "deny", "message": message }),
     )
 }
 
-fn tool_result(is_error: bool, output: &str) -> AdapterEvent {
+pub fn tool_result(is_error: bool, output: &str) -> AdapterEvent {
     AdapterEvent::ToolResult {
         tool_id: "toolu_01".into(),
         is_error,
@@ -57,7 +57,7 @@ fn tool_result(is_error: bool, output: &str) -> AdapterEvent {
     }
 }
 
-fn completed() -> AdapterEvent {
+pub fn completed() -> AdapterEvent {
     AdapterEvent::Ended {
         status: TurnEndStatus::Completed,
         error: None,
@@ -114,26 +114,6 @@ async fn deny_tells_claude_it_was_denied_in_zenro() {
     assert!(events.contains(&tool_result(true, "denied")), "{events:?}");
     assert_eq!(*ended(&events), completed());
     assert_eq!(controls(&fake), [deny("req-1", "Denied in Zenro")]);
-}
-
-#[tokio::test]
-async fn questions_are_denied_at_once_without_an_approval() {
-    let fake = fake("approve", "approval-question.jsonl");
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
-
-    let events = collect(&mut handle).await;
-
-    assert!(
-        !events
-            .iter()
-            .any(|event| matches!(event, AdapterEvent::ApprovalRequested { .. })),
-        "{events:?}"
-    );
-    assert_eq!(*ended(&events), completed());
-    assert_eq!(
-        controls(&fake),
-        [deny("req-q", "Zenro can't answer questions yet")]
-    );
 }
 
 #[tokio::test]
