@@ -1,0 +1,124 @@
+import type { ApiResult, StreamHandlers, ZenroApi } from "../api/zenro-api.ts";
+import { createMockServer, type MockServer } from "./mock-server.ts";
+
+export type MockNetworkMode = "online" | "offline" | "drop_before_commit" | "drop_after_commit";
+
+export type MockNetwork = { latencyMs: number; mode: MockNetworkMode };
+
+export type MockApi = ZenroApi & {
+  server: MockServer;
+  network(): MockNetwork;
+  setNetwork(patch: Partial<MockNetwork>): void;
+  restoreJournal(): void;
+};
+
+type StreamControl = { onNetwork(): void; onRestore(): void };
+
+const LOST: ApiResult<never> = {
+  kind: "unknown",
+  reason: "network error: mock connection dropped",
+};
+
+export function createMockApi(options: { stepDelayMs: number; latencyMs?: number }): MockApi {
+  const server = createMockServer({ stepDelayMs: options.stepDelayMs });
+  const streams = new Set<StreamControl>();
+  let network: MockNetwork = { latencyMs: options.latencyMs ?? 0, mode: "online" };
+
+  const wait = (): Promise<void> =>
+    new Promise((resolve) => setTimeout(resolve, network.latencyMs));
+
+  async function read<T>(run: () => ApiResult<T> | Promise<ApiResult<T>>): Promise<ApiResult<T>> {
+    await wait();
+
+    return network.mode === "offline" ? LOST : run();
+  }
+
+  async function write<T>(run: () => ApiResult<T> | Promise<ApiResult<T>>): Promise<ApiResult<T>> {
+    await wait();
+
+    if (network.mode === "offline" || network.mode === "drop_before_commit") {
+      return LOST;
+    }
+
+    const result = await run();
+
+    return network.mode === "drop_after_commit" ? LOST : result;
+  }
+
+  function streamEvents(after: number, handlers: StreamHandlers): () => void {
+    let cursor = after;
+    let connected = false;
+    let stopped = false;
+    let scheduled = false;
+
+    function flush(): void {
+      scheduled = false;
+
+      for (const event of server.journal.events.slice(cursor)) {
+        if (!connected || stopped) {
+          return;
+        }
+
+        cursor += 1;
+        handlers.onEvent(event);
+      }
+    }
+
+    function schedule(): void {
+      if (!scheduled) {
+        scheduled = true;
+        setTimeout(flush, network.latencyMs);
+      }
+    }
+
+    function sync(): void {
+      connected = network.mode !== "offline";
+      handlers.onConnection(connected ? "connected" : "offline");
+      schedule();
+    }
+
+    const control: StreamControl = {
+      onNetwork: () => setTimeout(() => !stopped && sync(), network.latencyMs),
+      onRestore: () => {
+        stop();
+        handlers.onResync("journal generation changed");
+      },
+    };
+
+    function stop(): void {
+      stopped = true;
+      streams.delete(control);
+      server.journal.listeners.delete(schedule);
+    }
+
+    streams.add(control);
+    server.journal.listeners.add(schedule);
+    control.onNetwork();
+
+    return stop;
+  }
+
+  return {
+    server,
+    network: () => network,
+    setNetwork(patch) {
+      network = { ...network, ...patch };
+      streams.forEach((stream) => stream.onNetwork());
+    },
+    restoreJournal() {
+      server.journal.generation += 1;
+      [...streams].forEach((stream) => stream.onRestore());
+    },
+    getEnvironment: () => read(() => ({ kind: "ok", status: 200, value: server.environment() })),
+    listConversations: () =>
+      read(() => ({ kind: "ok", status: 200, value: server.listConversations() })),
+    createConversation: (body) => write(() => server.createConversation(body)),
+    submitCommand: (conversationId, body) =>
+      write(() => server.submitCommand(conversationId, body)),
+    resumeQueue: (conversationId) => write(() => server.resumeQueue(conversationId)),
+    resolveCommand: (commandId, body) => write(() => server.resolveCommand(commandId, body)),
+    getBlocks: (conversationId, before) => read(() => server.getBlocks(conversationId, before)),
+    getBlob: (blobId) => read(() => server.getBlob(blobId)),
+    streamEvents,
+  };
+}

@@ -1,0 +1,35 @@
+import type { ErrorCode, ErrorReply } from "../contract/reply-contract.ts";
+import type { ApiResult } from "../api/zenro-api.ts";
+import type { MockJournal } from "./mock-journal.ts";
+
+const STATUS: Record<ErrorCode, number> = {
+  invalid: 400,
+  unauthorized: 401,
+  not_found: 404,
+  command_id_conflict: 409,
+  conversation_id_conflict: 409,
+  environment_mismatch: 409,
+  run_mismatch: 409,
+  unsupported: 422,
+  rate_limited: 429,
+  persistence_failed: 503,
+};
+
+export function rejection(
+  journal: MockJournal,
+  code: ErrorCode,
+  message: string,
+): ApiResult<never> {
+  const error: ErrorReply = { environment_id: journal.environmentId, error: code, message };
+
+  return {
+    kind: "rejected",
+    status: STATUS[code],
+    error,
+    retryAfterMs: code === "rate_limited" ? 1_000 : null,
+  };
+}
+
+export function ok<T>(status: number, value: T): ApiResult<T> {
+  return { kind: "ok", status, value };
+}
