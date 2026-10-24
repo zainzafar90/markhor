@@ -83,6 +83,8 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
       role="log"
       aria-label="Conversation transcript"
       data-loaded-blocks={order.length}
+      data-conversation-id={store.conversationId}
+      data-phase={phase.kind}
     >
       <div className="transcript-column">
         <TranscriptEdge
@@ -91,12 +93,18 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
           empty={order.length === 0}
           onLoadOlder={loadOlder}
         />
+        {phase.kind === "syncing" && (
+          <div className="transcript-syncing" role="status">
+            <span>Syncing…</span>
+          </div>
+        )}
         <div className="transcript-canvas" style={{ height: virtualizer.getTotalSize() }}>
           {virtualizer.getVirtualItems().map((item) => (
             <div
               key={item.key}
               className="transcript-row"
               data-index={item.index}
+              data-block-id={order[item.index]}
               data-focused={order[item.index] === focus ? "true" : undefined}
               ref={virtualizer.measureElement}
               style={{ transform: `translateY(${item.start}px)` }}

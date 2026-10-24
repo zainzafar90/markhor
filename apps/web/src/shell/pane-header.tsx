@@ -16,7 +16,12 @@ function ConnectionIndicator(): ReactElement {
   const { connection } = useSyncSnapshot();
 
   return (
-    <span className={`connection connection-${connection}`} role="status" aria-live="polite">
+    <span
+      className={`connection connection-${connection}`}
+      data-connection={connection}
+      role="status"
+      aria-live="polite"
+    >
       <span className="connection-dot" aria-hidden="true" />
       {CONNECTION_LABEL[connection]}
     </span>

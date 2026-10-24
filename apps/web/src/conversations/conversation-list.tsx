@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { useAppSession } from "../app/app-context.tsx";
 import { needsApproval } from "../approvals/approval-attention.ts";
 import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
@@ -25,7 +26,7 @@ type Row = {
   needsApproval: boolean;
 };
 
-function rowsFor(
+export function sidebarRows(
   list: readonly ConversationSummary[],
   creations: ReadonlyMap<string, CreationState>,
 ): Row[] {
@@ -59,8 +60,16 @@ export type ConversationListProps = {
 };
 
 export function ConversationList(props: ConversationListProps): ReactElement {
+  const { preloader } = useAppSession();
   const conversations = useConversations();
-  const rows = rowsFor(conversations.data ?? [], props.creations);
+  const rows = sidebarRows(conversations.data ?? [], props.creations);
+
+  /* a chat still being created has no blocks yet */
+  function preload(row: Row): void {
+    if (row.status !== "creating" && row.status !== "failed") {
+      preloader.hover(row.id);
+    }
+  }
 
   return (
     <>
@@ -86,8 +95,13 @@ export function ConversationList(props: ConversationListProps): ReactElement {
             <button
               type="button"
               className="conversation-row"
+              data-conversation-id={row.id}
               aria-current={row.id === props.selected ? "page" : undefined}
               onClick={() => props.onSelect(row.id)}
+              onPointerEnter={() => preload(row)}
+              onPointerLeave={() => preloader.leave(row.id)}
+              onFocus={() => preload(row)}
+              onBlur={() => preloader.leave(row.id)}
             >
               <span className={`status-dot dot-${row.status}`} aria-hidden="true" />
               <span className="conversation-title">{row.title}</span>

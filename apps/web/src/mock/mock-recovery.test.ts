@@ -54,7 +54,7 @@ async function crash(trigger: string): Promise<Crash> {
   await app.sync.connect();
   assert.equal((await createConversation(api, conversationId, null)).kind, "created");
 
-  const store = app.sync.transcript(conversationId);
+  const store = app.sync.view(conversationId);
   await waitFor(() => store.phase().kind === "ready", "transcript ready");
 
   const environmentId = app.sync.snapshot().environment?.environment_id ?? "";

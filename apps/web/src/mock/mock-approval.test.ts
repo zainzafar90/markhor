@@ -42,7 +42,7 @@ function device(api: MockApi): AppSession {
 }
 
 async function openTranscript(app: AppSession, conversationId: string): Promise<TranscriptStore> {
-  const store = app.sync.transcript(conversationId);
+  const store = app.sync.view(conversationId);
 
   await waitFor(() => store.phase().kind === "ready", "transcript ready");
   return store;

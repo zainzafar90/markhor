@@ -3,6 +3,8 @@ import type { EnvironmentInfo } from "../contract/reply-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import type { ConnectionState, StopStream, ZenroApi } from "../api/zenro-api.ts";
 import { createTranscriptStore, type TranscriptStore } from "../transcript/transcript-store.ts";
+import type { SnapshotCache } from "./snapshot-cache.ts";
+import { touchWarm } from "./warm-chats.ts";
 
 export type SyncConnection = ConnectionState | "connecting";
 
@@ -13,6 +15,7 @@ export type SyncOptions = {
   onCommandAccepted(commandId: string): void;
   onConversationsChanged(): void;
   onUnauthorized(): void;
+  snapshots?: SnapshotCache;
 };
 
 export type SyncSession = ReturnType<typeof createSyncSession>;
@@ -28,6 +31,8 @@ const DELTA_TYPES = new Set<ZenroEvent["type"]>([
 export function createSyncSession(options: SyncOptions) {
   const { api } = options;
   const stores = new Map<string, TranscriptStore>();
+  let recent: string[] = [];
+  let viewed: string | null = null;
   const listeners = new Set<() => void>();
   let snapshot: SyncSnapshot = { connection: "connecting", environment: null };
   let stopStream: StopStream | null = null;
@@ -104,6 +109,7 @@ export function createSyncSession(options: SyncOptions) {
 
     attempt = 0;
     setSnapshot({ environment: result.value });
+    void options.snapshots?.retain(result.value.environment_id, result.value.journal_generation);
     stores.forEach((store) => void store.load());
     options.onConversationsChanged();
     stopStream = api.streamEvents(result.value.seq, {
@@ -117,6 +123,32 @@ export function createSyncSession(options: SyncOptions) {
     });
   }
 
+  /* the store, and its first load when it was cold */
+  function warm(conversationId: string): [TranscriptStore, Promise<void>] {
+    const touched = touchWarm(recent, conversationId, viewed);
+    let store = stores.get(conversationId);
+    let loading = Promise.resolve();
+
+    recent = touched.recent;
+
+    for (const evicted of touched.evicted) {
+      stores.get(evicted)?.dispose();
+      stores.delete(evicted);
+    }
+
+    if (!store) {
+      store = createTranscriptStore(conversationId, {
+        getBlocks: api.getBlocks,
+        onUnauthorized: options.onUnauthorized,
+        snapshots: options.snapshots,
+      });
+      stores.set(conversationId, store);
+      loading = store.load();
+    }
+
+    return [store, loading];
+  }
+
   return {
     connect,
     stop: halt,
@@ -125,21 +157,15 @@ export function createSyncSession(options: SyncOptions) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    transcript(conversationId: string): TranscriptStore {
-      const existing = stores.get(conversationId);
-
-      if (existing) {
-        return existing;
-      }
-
-      const store = createTranscriptStore(conversationId, {
-        getBlocks: api.getBlocks,
-        onUnauthorized: options.onUnauthorized,
-      });
-
-      stores.set(conversationId, store);
-      void store.load();
-      return store;
+    /* opens a chat; loads it unless warm */
+    view(conversationId: string): TranscriptStore {
+      viewed = conversationId;
+      return warm(conversationId)[0];
     },
+    preload: (conversationId: string): Promise<void> => warm(conversationId)[1],
+    reload(conversationId: string): void {
+      void stores.get(conversationId)?.load();
+    },
+    warmIds: (): readonly string[] => recent,
   };
 }

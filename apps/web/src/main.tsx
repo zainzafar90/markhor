@@ -8,6 +8,7 @@ import "./styles/shell.css";
 import "./styles/sidebar.css";
 import "./styles/panels.css";
 import "./styles/transcript.css";
+import "./styles/transcript-sync.css";
 import "./styles/markdown.css";
 import "./styles/markdown-code.css";
 import "./styles/tool.css";
