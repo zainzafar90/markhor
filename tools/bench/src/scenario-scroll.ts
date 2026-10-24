@@ -37,13 +37,13 @@ async function preload(client: BenchClient, target: number): Promise<number> {
 /* S2: preload history, then a timed scroll through it */
 export async function runScroll(
   client: BenchClient,
-  title: string,
+  conversationId: string,
   blocks: number,
   seconds: number,
 ): Promise<ScrollResult> {
   const { page } = client;
 
-  await page.evaluate(openChatInPage, { title, click: true });
+  await page.evaluate(openChatInPage, { conversationId, click: true });
 
   const loadedBlocks = await preload(client, blocks + EXTRA_BLOCKS);
   const run = await page.evaluate(scrollUpInPage, { seconds, stopPx: STOP_PX });

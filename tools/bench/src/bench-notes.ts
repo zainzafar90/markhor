@@ -7,9 +7,14 @@ function mib(bytes: number): string {
   return `${(bytes / KIB / KIB).toFixed(1)} MiB`;
 }
 
+function runs(samples: readonly number[]): string {
+  return samples.map((value) => value.toFixed(0)).join(", ");
+}
+
 export function describeRun(results: Results): Note[] {
-  const { open, scroll, stream } = results;
+  const { open, scroll, stream, cold, preload } = results;
   const { a, b } = stream.clients;
+  const fromSnapshot = cold.snapshotPhases.filter((phase) => phase === "syncing").length;
 
   return [
     { scenario: "S1", name: "Cold open (navigation → painted)", value: ms(open.coldOpenMs) },
@@ -53,6 +58,36 @@ export function describeRun(results: Results): Note[] {
       scenario: "S5",
       name: "Missed events / catch-up time / requests",
       value: `${stream.catchup.missedEvents} / ${ms(stream.catchup.catchUpMs)} / ${stream.catchup.reconnectUrls.map((url) => new URL(url).pathname).join(", ")}`,
+    },
+    {
+      scenario: "S6",
+      name: "Cold open runs, ms (without / with snapshot)",
+      value: `${runs(cold.withoutSnapshotMs)} / ${runs(cold.withSnapshotMs)}`,
+    },
+    {
+      scenario: "S6",
+      name: "Reopens whose first paint was the snapshot",
+      value: `${fromSnapshot} of ${cold.runs} (phases: ${cold.snapshotPhases.join(", ")})`,
+    },
+    {
+      scenario: "S7",
+      name: "Warm switch, frame start → painted, p50 / max",
+      value: `${ms(percentile(open.warmFrameMs, 0.5))} / ${ms(max(open.warmFrameMs))}`,
+    },
+    {
+      scenario: "S7",
+      name: "Preloaded switch p50 / max",
+      value: `${ms(percentile(preload.preloadedMs, 0.5))} / ${ms(max(preload.preloadedMs))}`,
+    },
+    {
+      scenario: "S7",
+      name: "Hovers that started the target's page load",
+      value: `${preload.hoverFetches} of ${preload.preloadedMs.length}`,
+    },
+    {
+      scenario: "S7",
+      name: "Cold switch without hover, p50 / p95 (for comparison)",
+      value: `${ms(percentile(preload.coldMs, 0.5))} / ${ms(percentile(preload.coldMs, 0.95))} (${preload.coldMs.length} switches)`,
     },
   ];
 }

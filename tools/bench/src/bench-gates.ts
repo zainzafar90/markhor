@@ -1,5 +1,7 @@
 import { max, percentile } from "./bench-stats.ts";
+import type { ColdOpenResult } from "./scenario-cold-open.ts";
 import type { OpenResult } from "./scenario-open.ts";
+import type { PreloadResult } from "./scenario-preload.ts";
 import type { ScrollResult } from "./scenario-scroll.ts";
 import type { StreamResult } from "./scenario-stream.ts";
 
@@ -11,7 +13,13 @@ export type Gate = {
   pass: boolean;
 };
 
-export type Results = { open: OpenResult; scroll: ScrollResult; stream: StreamResult };
+export type Results = {
+  open: OpenResult;
+  scroll: ScrollResult;
+  stream: StreamResult;
+  cold: ColdOpenResult;
+  preload: PreloadResult;
+};
 
 export const KIB = 1024;
 const MIB = 1024 * KIB;
