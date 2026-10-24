@@ -8,6 +8,7 @@ import {
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
+import { foldAccepted } from "./transcript-fold-command.ts";
 
 export type FoldLookup = {
   get(blockId: string): Block | undefined;
@@ -46,31 +47,6 @@ function created(event: ZenroEvent, lookup: FoldLookup, blockId: string, body: B
     run_id: event.run_id,
     ...body,
   };
-}
-
-function foldAccepted(
-  event: Extract<ZenroEvent, { type: "command.accepted" }>,
-  lookup: FoldLookup,
-): Block[] {
-  const receipt = event.data;
-  const blockId = userBlockId(receipt.command_id);
-
-  if (receipt.kind !== "queue_next" || lookup.get(blockId)) {
-    return [];
-  }
-
-  const block: Block = {
-    block_id: blockId,
-    ordinal: lookup.nextOrdinal(),
-    command_id: receipt.command_id,
-    run_id: null,
-    kind: "user_text",
-    text: receipt.text,
-    status: "queued",
-    recovery: null,
-  };
-
-  return [block];
 }
 
 function foldDelta(
