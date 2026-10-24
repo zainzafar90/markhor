@@ -1,4 +1,5 @@
 import type { Block } from "../contract/block-contract.ts";
+import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 
 /* remembers which run each command started */
@@ -8,6 +9,18 @@ export function trackRuns(runs: Map<string, string>, changed: readonly Block[]):
       runs.set(block.command_id, block.run_id);
     }
   }
+}
+
+export function trackEventRuns(
+  runs: Map<string, string>,
+  event: ZenroEvent,
+  changed: readonly Block[],
+): void {
+  if (event.type === "run.started" && event.command_id && event.run_id) {
+    runs.set(event.command_id, event.run_id);
+  }
+
+  trackRuns(runs, changed);
 }
 
 /* newest non-queued user block decides */
