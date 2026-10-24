@@ -1,0 +1,16 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["Bash","Read"],"model":"claude-haiku-4-5-20251001","permissionMode":"default"}
+{"type":"stream_event","event":{"type":"message_start","message":{"id":"msg_01","type":"message","role":"assistant","content":[]}},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"stream_event","event":{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_01","name":"Bash","input":{}}},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"command\":\"ls\""}},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"stream_event","event":{"type":"content_block_stop","index":0},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"assistant","message":{"id":"msg_01","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_01","name":"Bash","input":{"command":"ls","description":"List files"},"caller":{"type":"direct"}}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"stream_event","event":{"type":"message_stop"},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_01","type":"tool_result","content":"a.txt\nb.txt","is_error":false}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"stream_event","event":{"type":"message_start","message":{"id":"msg_02","type":"message","role":"assistant","content":[]}},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"assistant","message":{"id":"msg_02","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_02","name":"Write","input":{"file_path":"/tmp/probe/c.txt","content":"x"}}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_02","content":"Claude requested permissions to write to /tmp/probe/c.txt, but you haven't granted it yet.","is_error":true}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"stream_event","event":{"type":"message_start","message":{"id":"msg_03","type":"message","role":"assistant","content":[]}},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Two files."}},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"assistant","message":{"id":"msg_03","type":"message","role":"assistant","content":[{"type":"text","text":"Two files."}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"stream_event","event":{"type":"message_stop"},"session_id":"{{session}}","parent_tool_use_id":null}
+{"type":"result","subtype":"success","is_error":false,"num_turns":3,"session_id":"{{session}}","usage":{"input_tokens":40,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":20},"permission_denials":[{"tool_name":"Write","tool_use_id":"toolu_02"}],"result":"Two files."}
