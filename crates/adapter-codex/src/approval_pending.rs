@@ -3,6 +3,7 @@ use tokio::time::Instant;
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
 
 use crate::approval::{DENIED_OUTPUT, QUESTION_OUTPUT, Request, classify, reply_for};
+use crate::approval_reference::reference_denial;
 use crate::approval_summary::summary;
 use crate::drive::{Driver, Outcome};
 use crate::items::ToolItem;
@@ -87,6 +88,15 @@ impl Driver {
             self.stdin.send(reply_for(id, &tool, false));
 
             return Vec::new();
+        }
+
+        let started = self.normalizer.file_changes(&tool.id);
+
+        if let Some(message) = reference_denial(&self.guard, &tool, started) {
+            tracing::debug!(tool = %tool.name, "declined a write into a reference folder");
+            self.stdin.send(reply_for(id, &tool, false));
+
+            return self.normalizer.declined(&tool, &message);
         }
 
         let native_id = native_id(id);

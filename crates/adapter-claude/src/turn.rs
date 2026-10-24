@@ -7,15 +7,18 @@ use zenro_contract::adapter::{
 };
 
 use crate::adapter::Timeouts;
+use crate::approval::Approvals;
 use crate::drive::{Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::group::ProcessGroup;
 use crate::normalize::{Normalizer, Stop};
+use crate::reference::ReferenceGuard;
 use crate::stdin::spawn_writer;
 use crate::wire::user_message_line;
 
 pub struct TurnSetup {
     pub request: TurnRequest,
+    pub guard: ReferenceGuard,
     pub child: Child,
     pub group: ProcessGroup,
     pub events: mpsc::Sender<AdapterEvent>,
@@ -29,6 +32,7 @@ pub struct TurnSetup {
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         request,
+        guard,
         mut child,
         group,
         events,
@@ -68,6 +72,7 @@ pub async fn run_turn(setup: TurnSetup) {
         (interrupt, decisions, answers, shutdown),
         timeouts,
         interrupt_id,
+        Approvals::new(guard),
     );
 
     let outcome = driver.drive(stdout, &mut child, &group).await;

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
-# {events, messages}, start "hang", grandchild, prefix (new session ids).
+# {events, messages}, start "hang", grandchild, prefix (new session ids),
+# permissions (rules an existing session already has).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py.
 import base64
@@ -110,6 +111,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self):
         self.route("DELETE")
 
+    def do_PATCH(self):
+        self.route("PATCH")
+
     def route(self, method):
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
@@ -136,8 +140,13 @@ class Handler(BaseHTTPRequestHandler):
         known = session in sessions or session.startswith("ses_existing")
         if not known:
             return self.reply(404, {"_tag": "SessionNotFoundError", "sessionID": session, "message": "no session"})
+        if not tail and method == "PATCH":
+            sessions[session] = {**(sessions.get(session) or {}), **body}
+            return self.reply(204, None)
         if not tail:
-            return self.reply(200, {"data": {"id": session, "model": {"providerID": "opencode", "id": "muse"}}})
+            rules = (sessions.get(session) or {}).get("permissions", conf.get("permissions", []))
+            model = {"providerID": "opencode", "id": "muse"}
+            return self.reply(200, {"data": {"id": session, "model": model, "permissions": rules}})
         if tail == ["model"]:
             return self.reply(200, {"data": {"id": session}})
         if tail == ["message"]:
