@@ -6,6 +6,8 @@ import { useAppSession } from "../app/app-context.tsx";
 
 type ResumeState = { kind: "idle" } | { kind: "resuming" } | { kind: "failed"; message: string };
 
+const REASON_TEXT: Record<string, string> = { "recovered after restart": "Zenro restarted" };
+
 export function QueueBanner(props: { summary: ConversationSummary }): ReactElement | null {
   const { api } = useAppSession();
   const [resume, setResume] = useState<ResumeState>({ kind: "idle" });
@@ -30,7 +32,8 @@ export function QueueBanner(props: { summary: ConversationSummary }): ReactEleme
   return (
     <div className="queue-banner" role="status">
       <span className="queue-banner-text">
-        <strong>Queue paused</strong> · {reason}. Nothing else runs until you resume.
+        <strong>Queue paused</strong> · {REASON_TEXT[reason] ?? reason}. Nothing else runs until you
+        resume.
       </span>
       {resume.kind === "failed" && <span className="queue-banner-error">{resume.message}</span>}
       <button
