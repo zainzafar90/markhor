@@ -6,16 +6,34 @@ import type { Harness } from "../contract/harness-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { emit, nowIso, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
+import {
+  attachMockWorktree,
+  placeMockChat,
+  touchMockProject,
+  type Placement,
+} from "./workspace/mock-chat-placement.ts";
 
-export function newMockConversation(body: CreateConversation, harness: Harness): MockConversation {
+function cwdFor(body: CreateConversation, placement: Placement): string {
+  const { project } = placement;
+
+  if (project === null) {
+    return body.cwd ?? `/mock/scratch/${body.conversation_id}`;
+  }
+
+  return body.mode === "worktree"
+    ? `${project.path}/.zenro-worktrees/${body.conversation_id}`
+    : project.path;
+}
+
+function newMockConversation(body: CreateConversation, placement: Placement): MockConversation {
   return {
     id: body.conversation_id,
     title: body.title ?? "New chat",
     titleSource: null,
-    cwd: body.cwd ?? `/mock/scratch/${body.conversation_id}`,
+    cwd: cwdFor(body, placement),
     requestedTitle: body.title,
     requestedCwd: body.cwd,
-    harness,
+    harness: placement.harness,
     blocks: [],
     positions: new Map(),
     queue: [],
@@ -23,6 +41,10 @@ export function newMockConversation(body: CreateConversation, harness: Harness):
     activeRun: null,
     revision: 0,
     lastActivityAt: nowIso(),
+    projectId: body.project_id,
+    worktreeId: null,
+    mode: body.mode,
+    archivedAt: null,
   };
 }
 
@@ -30,8 +52,28 @@ function sameBody(existing: MockConversation, body: CreateConversation, harness:
   return (
     existing.requestedTitle === body.title &&
     existing.requestedCwd === body.cwd &&
-    existing.harness === harness
+    existing.harness === harness &&
+    existing.projectId === body.project_id &&
+    existing.mode === body.mode
   );
+}
+
+function reply(
+  journal: MockJournal,
+  conversation: MockConversation,
+  replayed: boolean,
+): ApiResult<ConversationCreatedReply> {
+  return ok(replayed ? 200 : 201, {
+    environment_id: journal.environmentId,
+    replayed,
+    conversation_id: conversation.id,
+    title: conversation.title,
+    cwd: conversation.cwd,
+    default_model: "default",
+    harness: conversation.harness,
+    project_id: conversation.projectId,
+    worktree_id: conversation.worktreeId,
+  });
 }
 
 /* idempotent by id; a different body conflicts */
@@ -39,52 +81,54 @@ export function createMockConversation(
   journal: MockJournal,
   body: CreateConversation,
 ): ApiResult<ConversationCreatedReply> {
-  const harness = body.harness ?? journal.harnesses[0];
+  const placement = placeMockChat(journal, body);
 
-  if (harness === undefined || !journal.harnesses.includes(harness)) {
-    return rejection(journal, "unsupported", `harness ${body.harness} is not enabled`);
+  if ("kind" in placement) {
+    return placement;
+  }
+
+  const { harness, project } = placement;
+
+  if (!journal.harnesses.includes(harness)) {
+    return rejection(journal, "unsupported", `harness ${harness} is not enabled`);
   }
 
   const existing = journal.conversations.get(body.conversation_id);
 
-  if (existing && !sameBody(existing, body, harness)) {
-    return rejection(
-      journal,
-      "conversation_id_conflict",
-      "conversation_id was used with a different body",
-    );
+  if (existing) {
+    return sameBody(existing, body, harness)
+      ? reply(journal, existing, true)
+      : rejection(
+          journal,
+          "conversation_id_conflict",
+          "conversation_id was used with a different body",
+        );
   }
 
-  const conversation = existing ?? newMockConversation(body, harness);
+  const conversation = newMockConversation(body, placement);
 
-  if (!existing) {
-    journal.conversations.set(conversation.id, conversation);
-    emit(
-      journal,
-      conversation,
-      { runId: null, commandId: null },
-      {
-        type: "conversation.created",
-        data: {
-          title: conversation.title,
-          default_model: "default",
-          cwd: conversation.cwd,
-          harness,
-          project_id: null,
-        },
+  journal.conversations.set(conversation.id, conversation);
+  emit(
+    journal,
+    conversation,
+    { runId: null, commandId: null },
+    {
+      type: "conversation.created",
+      data: {
+        title: conversation.title,
+        default_model: "default",
+        cwd: conversation.cwd,
+        harness,
+        project_id: conversation.projectId,
       },
-    );
+    },
+  );
+
+  if (project !== null && body.mode === "worktree") {
+    attachMockWorktree(journal, conversation, project);
   }
 
-  return ok(existing ? 200 : 201, {
-    environment_id: journal.environmentId,
-    replayed: existing !== undefined,
-    conversation_id: conversation.id,
-    title: conversation.title,
-    cwd: conversation.cwd,
-    default_model: "default",
-    harness,
-    project_id: null,
-    worktree_id: null,
-  });
+  touchMockProject(journal, conversation.projectId);
+
+  return reply(journal, conversation, false);
 }

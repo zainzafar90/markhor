@@ -1,0 +1,142 @@
+import type { BrowseEntry } from "../../contract/browse-contract.ts";
+import type { EventBody, ZenroEvent } from "../../contract/event-contract.ts";
+import type { DiffFile } from "../../contract/git-contract.ts";
+import type { Project } from "../../contract/project-contract.ts";
+import type { UntrackedWorktree, Worktree } from "../../contract/worktree-contract.ts";
+import type { MockJournal } from "../mock-journal.ts";
+
+export type MockProject = Project & {
+  removedAt: string | null;
+  isGitRepo: boolean;
+  remoteUrl: string | null;
+  branch: string;
+};
+
+/* commits: made by publish, ahead of base */
+export type MockWorktree = Worktree & {
+  uncommitted: number | null;
+  unpushed: number | null;
+  commits: number;
+  merged: boolean;
+};
+
+export const PUBLISH_FAULTS = [
+  "none",
+  "gh_missing",
+  "gh_logged_out",
+  "push_rejected",
+  "git_timeout",
+] as const;
+
+export type PublishFault = (typeof PUBLISH_FAULTS)[number];
+
+/* dirs: relative path to its direct children */
+export type MockWorkspace = {
+  home: string;
+  projectsRoot: string;
+  projects: Map<string, MockProject>;
+  worktrees: Map<string, MockWorktree>;
+  untracked: UntrackedWorktree[];
+  dirs: Map<string, BrowseEntry[]>;
+  diffs: Map<string, DiffFile[]>;
+  publishFault: PublishFault;
+  nextPr: number;
+};
+
+export function createWorkspace(home: string): MockWorkspace {
+  return {
+    home,
+    projectsRoot: `${home}/projects`,
+    projects: new Map(),
+    worktrees: new Map(),
+    untracked: [],
+    dirs: new Map([
+      ["", [{ name: "projects", is_dir: true, is_git_repo: false }]],
+      ["projects", []],
+    ]),
+    diffs: new Map(),
+    publishFault: "none",
+    nextPr: 1,
+  };
+}
+
+/* home-relative path, or null outside home */
+export function relativeToHome(workspace: MockWorkspace, path: string): string | null {
+  if (path === workspace.home) {
+    return "";
+  }
+
+  if (!path.startsWith(`${workspace.home}/`) || path.split("/").includes("..")) {
+    return null;
+  }
+
+  return path.slice(workspace.home.length + 1).replace(/\/+$/, "");
+}
+
+export function isMockDir(workspace: MockWorkspace, path: string): boolean {
+  const relative = relativeToHome(workspace, path);
+
+  return relative !== null && workspace.dirs.has(relative);
+}
+
+/* adds a folder and its parents to the fake tree */
+export function addMockDir(workspace: MockWorkspace, relative: string, isGitRepo: boolean): void {
+  const parts = relative.split("/");
+
+  parts.forEach((name, index) => {
+    const parent = parts.slice(0, index).join("/");
+    const self = parts.slice(0, index + 1).join("/");
+    const siblings = workspace.dirs.get(parent) ?? [];
+    const last = index === parts.length - 1;
+
+    if (!siblings.some((entry) => entry.name === name)) {
+      siblings.push({ name, is_dir: true, is_git_repo: last && isGitRepo });
+    }
+
+    workspace.dirs.set(parent, siblings);
+
+    if (!workspace.dirs.has(self)) {
+      workspace.dirs.set(self, []);
+    }
+  });
+}
+
+export function liveProject(workspace: MockWorkspace, projectId: string): MockProject | null {
+  const project = workspace.projects.get(projectId);
+
+  return project && project.removedAt === null ? project : null;
+}
+
+export function liveWorktreeOf(
+  workspace: MockWorkspace,
+  conversationId: string,
+): MockWorktree | null {
+  return (
+    [...workspace.worktrees.values()].find(
+      (worktree) => worktree.conversation_id === conversationId && worktree.state !== "removed",
+    ) ?? null
+  );
+}
+
+/* journals events outside any chat's transcript */
+export function emitWorkspace(
+  journal: MockJournal,
+  conversationId: string | null,
+  body: EventBody,
+): void {
+  journal.seq += 1;
+
+  const event: ZenroEvent = {
+    environment_id: journal.environmentId,
+    journal_generation: journal.generation,
+    seq: journal.seq,
+    conversation_id: conversationId,
+    run_id: null,
+    command_id: null,
+    at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    ...body,
+  };
+
+  journal.events.push(event);
+  journal.listeners.forEach((listener) => listener(event));
+}

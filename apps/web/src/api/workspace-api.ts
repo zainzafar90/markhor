@@ -1,0 +1,47 @@
+import type {
+  ArchiveConversation,
+  ArchiveReply,
+} from "../contract/conversation-archive-contract.ts";
+import type { ConversationList } from "../contract/conversation-contract.ts";
+import type { BrowsePage } from "../contract/browse-contract.ts";
+import type { DiffReply, PublishBody, PublishReply } from "../contract/git-contract.ts";
+import type {
+  CloneProject,
+  CreateProject,
+  OpenProject,
+  ProjectList,
+  ProjectReply,
+  UpdateProject,
+} from "../contract/project-contract.ts";
+import type { OkReply } from "../contract/reply-contract.ts";
+import type { RemoveWorktreeReply, WorktreeList } from "../contract/worktree-contract.ts";
+import type { ApiResult } from "./zenro-api.ts";
+
+export type ProjectQuery = { q: string; cursor: string | null };
+
+/* path is relative to the environment's home */
+export type BrowseQuery = { path: string; q: string; cursor: string | null };
+
+export type WorkspaceApi = {
+  listProjects(query: ProjectQuery): Promise<ApiResult<ProjectList>>;
+  createProject(body: CreateProject): Promise<ApiResult<ProjectReply>>;
+  openProject(body: OpenProject): Promise<ApiResult<ProjectReply>>;
+  cloneProject(body: CloneProject): Promise<ApiResult<ProjectReply>>;
+  updateProject(projectId: string, body: UpdateProject): Promise<ApiResult<ProjectReply>>;
+  removeProject(projectId: string): Promise<ApiResult<OkReply>>;
+  browse(query: BrowseQuery): Promise<ApiResult<BrowsePage>>;
+  listArchivedConversations(): Promise<ApiResult<ConversationList>>;
+  archiveConversation(
+    conversationId: string,
+    body: ArchiveConversation,
+  ): Promise<ApiResult<ArchiveReply>>;
+  unarchiveConversation(conversationId: string): Promise<ApiResult<ArchiveReply>>;
+  listWorktrees(projectId: string | null): Promise<ApiResult<WorktreeList>>;
+  removeWorktree(worktreeId: string): Promise<ApiResult<RemoveWorktreeReply>>;
+  getDiff(conversationId: string): Promise<ApiResult<DiffReply>>;
+  publish(conversationId: string, body: PublishBody): Promise<ApiResult<PublishReply>>;
+};
+
+export const PROJECT_PAGE_LIMIT = 50;
+
+export const BROWSE_PAGE_LIMIT = 200;

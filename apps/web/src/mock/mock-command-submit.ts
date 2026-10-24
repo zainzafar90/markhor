@@ -11,6 +11,7 @@ import {
 } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
 import { titleFirstMessage } from "./mock-title.ts";
+import { touchMockProject } from "./workspace/mock-chat-placement.ts";
 
 function rejectNew(
   conversation: MockConversation,
@@ -119,6 +120,7 @@ export async function submitMockCommand(
     { type: "command.accepted", data: { ...receipt, text: body.text } },
   );
   titleFirstMessage(journal, conversation, body);
+  touchMockProject(journal, conversation.projectId);
 
   if (body.kind === "interrupt") {
     command.status = "completed";

@@ -18,6 +18,7 @@ import type {
   ResolveCommand,
 } from "../contract/reply-contract.ts";
 import type { SearchResults } from "../contract/search-contract.ts";
+import type { WorkspaceApi } from "./workspace-api.ts";
 
 export type ApiResult<T> =
   | { kind: "ok"; status: number; value: T }
@@ -35,7 +36,7 @@ export type StreamHandlers = {
 
 export type StopStream = () => void;
 
-export type ZenroApi = {
+export type ZenroApi = WorkspaceApi & {
   getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
   listConversations(): Promise<ApiResult<ConversationList>>;
   createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;
