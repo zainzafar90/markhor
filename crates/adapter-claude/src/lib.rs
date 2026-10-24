@@ -7,13 +7,17 @@ mod ending;
 mod escalation;
 mod failure;
 mod group;
+mod history;
 mod launch;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
 mod stdin;
 mod summary;
+mod timestamp;
+mod transcript;
 mod turn;
+mod verdict;
 mod wire;
 
 pub use adapter::{ClaudeAdapter, Timeouts};

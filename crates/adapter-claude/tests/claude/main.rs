@@ -5,4 +5,5 @@ mod args;
 mod exit;
 mod fake_claude;
 mod interrupt;
+mod reconcile;
 mod turn;
