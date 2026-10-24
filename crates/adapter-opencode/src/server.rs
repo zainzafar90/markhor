@@ -1,6 +1,8 @@
-use std::net::{Ipv4Addr, SocketAddr, TcpListener};
+use std::net::{Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::time::Duration;
+
+use tokio::time::Instant;
 
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, ChildStderr};
@@ -10,6 +12,7 @@ use crate::auth::{basic_authorization, new_password};
 use crate::group::ProcessGroup;
 use crate::http::Endpoint;
 use crate::launch::serve_command;
+use crate::listen::listening_port;
 use crate::ready::wait_ready;
 
 #[derive(Debug, Clone)]
@@ -65,10 +68,10 @@ impl ServerSlot {
 }
 
 async fn start(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerProcess, String> {
-    let port = free_port()?;
+    let deadline = Instant::now() + limit;
     let password = new_password();
 
-    let mut child = serve_command(binary, port, &password, cwd)
+    let mut child = serve_command(binary, &password, cwd)
         .spawn()
         .map_err(|error| format!("could not start {}: {error}", binary.display()))?;
 
@@ -87,11 +90,18 @@ async fn start(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerProces
         tokio::spawn(log_stderr(stderr, password.clone()));
     }
 
+    let stdout = child.stdout.take();
+
     let (exited_tx, exited_rx) = watch::channel(false);
     let (stop_tx, stop_rx) = oneshot::channel();
 
     tokio::spawn(reap(child, group, stop_rx, exited_tx));
 
+    let Some(stdout) = stdout else {
+        return Err("opencode stdout unavailable".to_owned());
+    };
+
+    let port = listening_port(stdout, limit, password.clone()).await?;
     let process = ServerProcess {
         live: Live {
             endpoint: Endpoint {
@@ -103,19 +113,13 @@ async fn start(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerProces
         _stop: stop_tx,
     };
 
-    wait_ready(&process.live, limit).await?;
+    wait_ready(
+        &process.live,
+        deadline.saturating_duration_since(Instant::now()),
+    )
+    .await?;
 
     Ok(process)
-}
-
-fn free_port() -> Result<u16, String> {
-    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
-        .map_err(|error| format!("no free loopback port: {error}"))?;
-
-    listener
-        .local_addr()
-        .map(|addr| addr.port())
-        .map_err(|error| format!("no free loopback port: {error}"))
 }
 
 async fn reap(

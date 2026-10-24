@@ -46,6 +46,12 @@ impl Normalizer {
         }
     }
 
+    pub(crate) fn watched_sessions(&self) -> Vec<String> {
+        std::iter::once(self.session.clone())
+            .chain(self.children.iter().cloned())
+            .collect()
+    }
+
     pub fn frame(&mut self, frame: Frame) -> Step {
         let own = frame.session == self.session;
         let child = self.children.contains(&frame.session);

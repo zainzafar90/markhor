@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
-# Fake `opencode serve` speaking the v2 /api shapes. Never the real CLI.
-# Reads ./fake-opencode.json from its cwd (the first turn's cwd):
-#   log: dir for args, pid, env, requests.jsonl, grandchild
-#   scenario: JSON {events: [steps], messages: [snapshot]} run per prompt
-#   start: "hang" never listens; grandchild: spawn a long sleep
-# Steps: {emit, data} | {sleep} | {drop} | {wait} | {exit}.
-# {{session}} and {{user}} are replaced in emitted data and messages.
+# Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
+# {events, messages}, start "hang", grandchild. Steps: {emit, data} | {pending, data} |
+# {sleep} | {drop} | {wait} | {exit}; {{session}}/{{user}} filled; asks listed until replied.
 import base64
 import json
 import os
@@ -47,6 +43,7 @@ lock = threading.Lock()
 subscribers = []
 sessions = {}
 signals = {}
+pending = {}
 
 
 def signal(session, kind):
@@ -59,7 +56,14 @@ def fill(value, session):
     return json.loads(text.replace("{{user}}", f"msg_user_{session}"))
 
 
+def hold(data):
+    with lock:
+        pending.setdefault(data["sessionID"], []).append(data)
+
+
 def emit(kind, data):
+    if kind == "permission.asked":
+        hold(data)
     frame = json.dumps({"id": f"evt_{time.time_ns()}", "type": kind, "data": data})
     with lock:
         for subscriber in subscribers:
@@ -77,6 +81,8 @@ def run(session):
     for step in scenario["events"]:
         if "emit" in step:
             emit(step["emit"], fill(step.get("data", {}), session))
+        elif "pending" in step:
+            hold(fill(step["pending"], session))
         elif "sleep" in step:
             time.sleep(step["sleep"])
         elif "drop" in step:
@@ -90,7 +96,6 @@ def run(session):
         elif "exit" in step:
             time.sleep(0.1)
             os._exit(step["exit"])
-
 
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -151,7 +156,12 @@ class Handler(BaseHTTPRequestHandler):
         if tail == ["interrupt"]:
             signal(session, "interrupt").set()
             return self.reply(200, {"interrupted": True})
+        if tail == ["permission"] and method == "GET":
+            with lock:
+                return self.reply(200, {"data": list(pending.get(session, []))})
         if len(tail) == 3 and tail[0] == "permission":
+            with lock:
+                pending[session] = [ask for ask in pending.get(session, []) if ask["id"] != tail[1]]
             signal(session, "permission").set()
             return self.reply(204, None)
         if len(tail) == 2 and tail[0] == "form" and method == "DELETE":
@@ -184,6 +194,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.flush()
 
 
+ThreadingHTTPServer.daemon_threads = True
 server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-server.daemon_threads = True
+print(f"server listening on http://127.0.0.1:{server.server_address[1]}", flush=True)
 server.serve_forever()

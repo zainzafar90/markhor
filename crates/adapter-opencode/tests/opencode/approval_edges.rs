@@ -96,3 +96,30 @@ async fn a_reconnect_does_not_surface_an_approval_twice() {
     assert_eq!(fake.calls("GET", "/api/event").len(), 2);
     assert_eq!(fake.calls("POST", REPLY).len(), 1);
 }
+
+#[tokio::test]
+async fn an_ask_sent_while_the_stream_was_down_is_recovered() {
+    let fake = fake("approval-missed-turn");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+    let asked = wait_for_approval(&mut handle).await;
+
+    assert!(matches!(
+        asked,
+        AdapterEvent::ApprovalRequested { ref native_id, .. } if native_id == "per_1"
+    ));
+    assert_eq!(
+        fake.calls("GET", "/api/session/ses_fake1/permission").len(),
+        1
+    );
+
+    decide(&handle, true).await;
+
+    let events = collect(&mut handle).await;
+
+    assert_completed(&events);
+    assert_eq!(
+        fake.calls("POST", REPLY)[0]["body"],
+        json!({"decision": "once"})
+    );
+}

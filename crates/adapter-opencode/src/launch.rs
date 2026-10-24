@@ -90,23 +90,18 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     Ok(())
 }
 
-pub fn serve_command(binary: &Path, port: u16, password: &str, cwd: &str) -> Command {
+/* port 0: opencode binds, then reports it */
+pub fn serve_command(binary: &Path, password: &str, cwd: &str) -> Command {
     let mut command = Command::new(binary);
 
     command
-        .args([
-            "serve",
-            "--port",
-            &port.to_string(),
-            "--hostname",
-            "127.0.0.1",
-        ])
+        .args(["serve", "--port", "0", "--hostname", "127.0.0.1"])
         .current_dir(cwd)
         .env("OPENCODE_PASSWORD", password)
         .env("OPENCODE_SERVER_PASSWORD", password)
         .env("OPENCODE_CLIENT", "zenro")
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .process_group(0)
         .kill_on_drop(true);

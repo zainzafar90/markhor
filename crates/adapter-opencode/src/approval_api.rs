@@ -1,4 +1,4 @@
-use serde_json::json;
+use serde_json::{Value, json};
 
 use crate::api::{SessionApi, success_json};
 use crate::http::encode_directory;
@@ -35,6 +35,26 @@ impl SessionApi {
             .map_err(|error| error.to_string())?;
 
         success_json(&reply, "permission reply").map(|_| ())
+    }
+
+    /* the bus never replays a missed ask */
+    pub async fn list_permissions(&self, session: &str) -> Result<Vec<Value>, String> {
+        if !is_native_id(session, "ses") {
+            return Err(format!("unsafe session id {session:.40}"));
+        }
+
+        let path = self.path(session, "/permission");
+        let reply = self
+            .call("GET", &path, None)
+            .await
+            .map_err(|error| error.to_string())?;
+        let value = success_json(&reply, "permission list")?;
+
+        value
+            .get("data")
+            .and_then(Value::as_array)
+            .cloned()
+            .ok_or_else(|| "OpenCode permission list has no data".to_owned())
     }
 
     /* v2 questions are forms */
