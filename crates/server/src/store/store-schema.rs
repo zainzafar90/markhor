@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 5;
+pub const SCHEMA_VERSION: i64 = 6;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (
@@ -127,6 +127,11 @@ CREATE TABLE approvals (
     UNIQUE (run_id, native_id)
 );
 CREATE INDEX pending_approvals ON approvals (conversation_id) WHERE status = 'pending';
+";
+
+/* v6; NULL means the create title stands */
+pub const TITLES_DDL: &str = "
+ALTER TABLE conversations ADD COLUMN title_source TEXT CHECK (title_source IN ('auto', 'user'));
 ";
 
 const SEARCHED_KINDS: &str = "('user_text', 'assistant_text', 'tool')";

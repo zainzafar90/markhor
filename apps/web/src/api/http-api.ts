@@ -4,6 +4,7 @@ import { parseJsonText, type Parsed } from "../contract/contract-reader.ts";
 import {
   readConversationCreatedReply,
   readConversationList,
+  readConversationRenamedReply,
 } from "../contract/conversation-contract.ts";
 import {
   readAcceptedReply,
@@ -122,6 +123,13 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     listConversations: () => call("GET", "/v1/conversations", json(readConversationList)),
     createConversation: (body) =>
       call("POST", "/v1/conversations", json(readConversationCreatedReply), body),
+    renameConversation: (conversationId, body) =>
+      call(
+        "POST",
+        `/v1/conversations/${id(conversationId)}/title`,
+        json(readConversationRenamedReply),
+        body,
+      ),
     submitCommand: (conversationId, body) =>
       call(
         "POST",

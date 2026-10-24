@@ -1,6 +1,7 @@
 import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts";
 import type { Block, BlockPage } from "../contract/block-contract.ts";
 import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
+import type { TitleSource } from "../contract/conversation-contract.ts";
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
@@ -16,6 +17,7 @@ export type MockCommand = {
 export type MockConversation = {
   id: string;
   title: string;
+  titleSource: TitleSource | null;
   cwd: string;
   requestedTitle: string | null;
   requestedCwd: string | null;

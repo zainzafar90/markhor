@@ -3,6 +3,7 @@ import { useMemo, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { Composer } from "../composer/composer.tsx";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
+import { useConversationRename } from "../conversations/use-conversation-rename.ts";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
@@ -24,6 +25,7 @@ function ConversationView(props: {
   const store = useMemo(() => sync.transcript(props.conversationId), [sync, props.conversationId]);
   const conversations = useConversations();
   const summary = conversations.data?.find((item) => item.conversation_id === props.conversationId);
+  const rename = useConversationRename();
 
   return (
     <>
@@ -31,6 +33,7 @@ function ConversationView(props: {
         title={summary?.title ?? "Conversation"}
         harness={summary?.harness ?? null}
         onOpenDrawer={props.onOpenDrawer}
+        onRename={summary ? (title) => rename(props.conversationId, title) : undefined}
       />
       {summary && <QueueBanner summary={summary} />}
       <TranscriptView store={store} />

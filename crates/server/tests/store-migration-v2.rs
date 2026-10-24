@@ -87,6 +87,6 @@ async fn a_v2_database_gains_approvals_and_keeps_its_data() {
         .query_row("SELECT COUNT(*) FROM approvals", [], |row| row.get(0))
         .unwrap();
 
-    assert_eq!(version, 5);
+    assert_eq!(version, 6);
     assert_eq!(approvals, 1);
 }

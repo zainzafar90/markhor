@@ -4,7 +4,9 @@ import type { SubmitCommand } from "../contract/command-contract.ts";
 import type {
   ConversationCreatedReply,
   ConversationList,
+  ConversationRenamedReply,
   CreateConversation,
+  RenameConversation,
 } from "../contract/conversation-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import type {
@@ -36,6 +38,10 @@ export type ZenroApi = {
   getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
   listConversations(): Promise<ApiResult<ConversationList>>;
   createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;
+  renameConversation(
+    conversationId: string,
+    body: RenameConversation,
+  ): Promise<ApiResult<ConversationRenamedReply>>;
   submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
   resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
   resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;

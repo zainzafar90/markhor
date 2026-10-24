@@ -17,6 +17,7 @@ use crate::http::read_routes::{
 };
 use crate::http::write_routes::{
     post_approval_decision, post_command, post_conversation, post_queue_resume, post_resolve,
+    post_title,
 };
 use crate::server_app::App;
 
@@ -30,6 +31,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         )
         .route("/conversations/{id}/commands", post(post_command))
         .route("/conversations/{id}/queue/resume", post(post_queue_resume))
+        .route("/conversations/{id}/title", post(post_title))
         .route("/conversations/{id}/blocks", get(get_blocks))
         .route("/commands/{command_id}/resolve", post(post_resolve))
         .route(

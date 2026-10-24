@@ -11,14 +11,15 @@ use zenro_contract::command::SubmitCommand;
 use zenro_contract::ids::{ApprovalId, CommandId, ConversationId};
 use zenro_contract::reply::AcceptedReply;
 use zenro_contract::write::{
-    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, CreateConversation, OkReply,
-    ResolveCommand,
+    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, ConversationRenamedReply,
+    CreateConversation, OkReply, RenameConversation, ResolveCommand,
 };
 
 use crate::approval::decide::decide_approval;
 use crate::command::resolve::resolve_command;
 use crate::command::submit::submit_command;
 use crate::conversation::create::create_conversation;
+use crate::conversation::rename::rename_conversation;
 use crate::http::error::ApiError;
 use crate::queue::resume::resume_conversation_queue;
 use crate::server_app::App;
@@ -74,6 +75,30 @@ pub async fn post_command(
     let reply = result.map_err(|error| ApiError::from_op(env, error))?;
 
     Ok((created_or_replayed(reply.replayed), Json(reply)))
+}
+
+pub async fn post_title(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    body: Result<Json<RenameConversation>, JsonRejection>,
+) -> Reply<ConversationRenamedReply> {
+    let env = app.environment_id();
+    let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let result = rename_conversation(&app.store, conversation_id, body).await;
+
+    match &result {
+        Ok(reply) => {
+            tracing::info!(%conversation_id, replayed = reply.replayed, "conversation renamed")
+        }
+        Err(error) => {
+            tracing::info!(%conversation_id, code = ?error.code(), "conversation not renamed")
+        }
+    }
+
+    let reply = result.map_err(|error| ApiError::from_op(env, error))?;
+
+    Ok((StatusCode::OK, Json(reply)))
 }
 
 pub async fn post_queue_resume(
