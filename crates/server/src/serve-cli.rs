@@ -6,7 +6,7 @@ use zenro_adapter_fake::Barriers;
 use zenro_contract::harness::Harness;
 
 use crate::access::bind_guard::check_bind;
-use crate::access::cors::parse_dev_origin;
+use crate::access::cors::allowed_origins;
 use crate::adapter_select::select_adapters;
 use crate::admin_cli::AdminCommand;
 use crate::run::reconcile::RECONCILE_TIMEOUT;
@@ -37,6 +37,11 @@ pub struct ServeArgs {
     #[arg(long = "dev-origin")]
     pub dev_origins: Vec<String>,
     #[arg(
+        long = "peer-origin",
+        help = "Repeatable; another Zenro web app allowed to call this server"
+    )]
+    pub peer_origins: Vec<String>,
+    #[arg(
         long = "harness",
         value_parser = parse_harness,
         help = "Repeatable; the first is the default (claude when absent)"
@@ -57,11 +62,7 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         return Err(format!("--web-dir {} has no index.html", web_dir.display()));
     }
 
-    let dev_origins = args
-        .dev_origins
-        .iter()
-        .map(|origin| parse_dev_origin(origin))
-        .collect::<Result<Vec<_>, _>>()?;
+    let dev_origins = allowed_origins(&args.dev_origins, &args.peer_origins)?;
     let harnesses = if args.harnesses.is_empty() {
         vec![Harness::Claude]
     } else {

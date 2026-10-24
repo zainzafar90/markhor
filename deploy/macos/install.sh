@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+# Installs or upgrades Zenro as a launchd user agent on macOS.
+# Run from the repo root after building (see docs/mac.md):
+#   deploy/macos/install.sh [--bind ADDR:PORT] [--harness NAME]... [--peer-origin ORIGIN]...
+#                           [--tailscale-https] [--dry-run] [--uninstall]
+set -euo pipefail
+
+port=7420
+bind=""
+harnesses=()
+peers=()
+tailscale_https=false
+dry_run=false
+uninstall=false
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --bind) bind="${2:?--bind needs ADDR:PORT}"; shift 2 ;;
+    --harness) harnesses+=("${2:?--harness needs a name}"); shift 2 ;;
+    --peer-origin) peers+=("${2:?--peer-origin needs an origin}"); shift 2 ;;
+    --tailscale-https) tailscale_https=true; shift ;;
+    --dry-run) dry_run=true; shift ;;
+    --uninstall) uninstall=true; shift ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
+fail() { echo "install: $*" >&2; exit 1; }
+
+# shellcheck source=deploy/macos/zenro-plist.sh
+. "$(dirname "$0")/zenro-plist.sh"
+
+run() {
+  if [[ "$dry_run" == true ]]; then
+    printf '+'; printf ' %q' "$@"; printf '\n'
+  else
+    "$@"
+  fi
+}
+
+label="local.zenro"
+domain="gui/$(id -u)"
+bin_dir="$HOME/.local/bin"
+share_dir="$HOME/.local/share/zenro"
+config_dir="$HOME/.config/zenro"
+env_file="$config_dir/zenro.env"
+data_dir="$HOME/.zenro"
+log_dir="$HOME/Library/Logs/zenro"
+plist="$HOME/Library/LaunchAgents/$label.plist"
+
+[[ "$(uname -s)" == "Darwin" ]] || fail "this installer is for macOS"
+
+if [[ "$uninstall" == true ]]; then
+  run launchctl bootout "$domain/$label" 2>/dev/null || true
+  run rm -f "$plist"
+  echo "Zenro is stopped and won't start at login. Kept $data_dir and $env_file."
+  exit 0
+fi
+
+[[ -x target/release/zenro ]] || fail "missing target/release/zenro; build it first"
+[[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
+
+ts_app="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+ts="$(command -v tailscale || true)"
+[[ -n "$ts" || ! -x "$ts_app" ]] || ts="$ts_app"
+
+if [[ "$tailscale_https" == true ]]; then
+  [[ -n "$bind" ]] || bind="127.0.0.1:$port"
+  [[ -n "$ts" ]] || fail "--tailscale-https needs the Tailscale app or CLI"
+  command -v jq >/dev/null || fail "--tailscale-https needs jq"
+fi
+
+join_flag() {
+  local flag="$1" out=""
+  shift
+  for value in "$@"; do out+="$flag $value "; done
+  printf '%s' "${out% }"
+}
+
+set_line() {
+  printf '%s\n' "$1" | grep -v "^$2=" || true
+  printf '%s=%s\n' "$2" "$3"
+}
+
+setting() { printf '%s\n' "$settings" | sed -n "s/^$1=//p" | tail -n1; }
+
+harness_args="$(join_flag --harness ${harnesses[@]+"${harnesses[@]}"})"
+peer_args="$(join_flag --peer-origin ${peers[@]+"${peers[@]}"})"
+
+if [[ -f "$env_file" ]]; then
+  settings="$(cat "$env_file")"
+  echo "kept existing $env_file (flags you pass replace their line)"
+  [[ -z "$bind" ]] || settings="$(set_line "$settings" ZENRO_BIND "$bind")"
+  [[ -z "$harness_args" ]] || settings="$(set_line "$settings" ZENRO_HARNESS_ARGS "$harness_args")"
+  [[ -z "$peer_args" ]] || settings="$(set_line "$settings" ZENRO_PEER_ARGS "$peer_args")"
+else
+  if [[ -z "$bind" && -n "$ts" ]]; then
+    tailnet_ip="$("$ts" ip -4 2>/dev/null | head -n1 || true)"
+    [[ -z "$tailnet_ip" ]] || bind="$tailnet_ip:$port"
+  fi
+  [[ -n "$bind" ]] || fail "no Tailscale address found; pass --bind <tailscale-ip>:$port"
+  # agent CLIs must be on the agent's PATH
+  settings="ZENRO_BIND=$bind
+ZENRO_HARNESS_ARGS=${harness_args:---harness claude}
+ZENRO_PEER_ARGS=$peer_args
+PATH=$PATH"
+  echo "new $env_file (edit it to change the bind address, agents or peers)"
+fi
+
+bind="$(setting ZENRO_BIND)"
+read -r -a harness_words <<< "$(setting ZENRO_HARNESS_ARGS)"
+read -r -a peer_words <<< "$(setting ZENRO_PEER_ARGS)"
+
+[[ "$bind" =~ ^([0-9.]+|\[[0-9a-f:.]+\]):[0-9]{1,5}$ ]] || fail "ZENRO_BIND=$bind must be IP:PORT"
+
+for word in ${harness_words[@]+"${harness_words[@]}"}; do
+  [[ "$word" == --harness || "$word" =~ ^[a-z]+$ ]] || fail "bad harness: $word"
+done
+
+for word in ${peer_words[@]+"${peer_words[@]}"}; do
+  [[ "$word" == --peer-origin || "$word" =~ ^https?://([a-z0-9.-]+|\[[0-9a-f:.]+\])(:[0-9]{1,5})?$ ]] ||
+    fail "peer origin $word must be http(s)://host[:port], lowercase, no path"
+done
+
+args=("$bin_dir/zenro" serve --data-dir "$data_dir" --web-dir "$share_dir/web" --bind "$bind"
+  ${harness_words[@]+"${harness_words[@]}"} ${peer_words[@]+"${peer_words[@]}"})
+
+write_file() {
+  if [[ "$dry_run" == true ]]; then
+    echo "--- would write $1 (mode $2):"
+    printf '%s\n' "$3"
+    return
+  fi
+  (umask 077 && printf '%s\n' "$3" > "$1.new")
+  chmod "$2" "$1.new"
+  mv "$1.new" "$1"
+}
+
+run install -d -m 700 "$data_dir" "$config_dir"
+run install -d "$bin_dir" "$share_dir" "$log_dir" "$(dirname "$plist")"
+run install -m 755 target/release/zenro "$bin_dir/zenro.new"
+run mv "$bin_dir/zenro.new" "$bin_dir/zenro"
+run rm -rf "$share_dir/web.new" "$share_dir/web.old"
+run cp -R apps/web/dist "$share_dir/web.new"
+[[ ! -d "$share_dir/web" ]] || run mv "$share_dir/web" "$share_dir/web.old"
+run mv "$share_dir/web.new" "$share_dir/web"
+run rm -rf "$share_dir/web.old"
+
+write_file "$env_file" 600 "$settings"
+run launchctl bootout "$domain/$label" 2>/dev/null || true
+write_file "$plist" 644 "$(render_plist "$label" "$log_dir/zenro.log" "$settings" "${args[@]}")"
+
+# bootstrap fails while the old agent exits
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  run launchctl bootstrap "$domain" "$plist" 2>/dev/null && break
+  [[ "$attempt" -lt 10 ]] || fail "launchctl bootstrap failed; run: launchctl bootstrap $domain $plist"
+  sleep 0.5
+done
+
+if [[ "$dry_run" == true ]]; then
+  echo "dry run: nothing was installed; the pairing link prints on a real run"
+  exit 0
+fi
+
+status=""
+for _ in $(seq 1 50); do
+  status="$(curl -sg -o /dev/null -w '%{http_code}' --max-time 1 "http://$bind/" || true)"
+  [[ "$status" != 200 ]] || break
+  sleep 0.2
+done
+[[ "$status" == 200 && -f "$data_dir/token" ]] || fail "Zenro did not start; see $log_dir/zenro.log"
+
+if [[ "$tailscale_https" == true ]]; then
+  "$ts" serve --bg --https=443 "http://$bind" >/dev/null ||
+    fail "tailscale serve failed; check that Tailscale is signed in and HTTPS is on"
+
+  dns_name="$("$ts" status --json | jq -r '.Self.DNSName' | sed 's/\.$//')"
+  [[ -n "$dns_name" && "$dns_name" != "null" ]] ||
+    fail "no MagicDNS name; turn on MagicDNS and HTTPS in the Tailscale admin console"
+
+  echo "Zenro is running. Open this on your devices:"
+  echo "https://$dns_name/#token=$(cat "$data_dir/token")"
+  exit 0
+fi
+
+echo "Zenro is running. Open this on your devices:"
+"$bin_dir/zenro" pair --data-dir "$data_dir" --host "$bind"
