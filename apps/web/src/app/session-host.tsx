@@ -1,29 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type ReactElement } from "react";
+import { useCallback, useMemo, useState, type ReactElement } from "react";
 
-import type { ZenroApi } from "../api/zenro-api.ts";
-import { adoptFragmentToken, clearToken, readStoredToken, storeToken } from "../auth/auth-token.ts";
+import { adoptFragmentToken, clearToken, storeToken } from "../auth/auth-token.ts";
 import { TokenScreen } from "../auth/token-screen.tsx";
+import { staleKeys } from "../environments/env-invalidation.ts";
+import type { EnvironmentSpec } from "../environments/environment-spec.ts";
+import { EnvironmentsContext } from "../environments/environments-context.tsx";
+import { useEnvironmentSessions } from "../environments/use-environment-sessions.ts";
+import { usePairings } from "../environments/use-pairings.ts";
 import type { MockApi } from "../mock/mock-api.ts";
-import { memoryStorage } from "../send/send-record.ts";
-import { createSnapshotCache, snapshotScope, type SnapshotCache } from "../sync/snapshot-cache.ts";
-import { openSnapshotPort } from "../sync/snapshot-idb.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
-import { CONVERSATIONS_KEY } from "../conversations/use-conversations.ts";
-
-function browserSnapshots(): SnapshotCache {
-  return createSnapshotCache({
-    port: openSnapshotPort(),
-    now: Date.now,
-    scope: () => {
-      const token = readStoredToken();
-
-      return token === null ? null : snapshotScope(window.location.origin, token);
-    },
-  });
-}
 
 type TokenState = { kind: "present" } | { kind: "missing"; reason: string | null };
 
@@ -33,9 +21,12 @@ const browserClock = {
   clearTimeout: (handle: unknown) => window.clearTimeout(Number(handle)),
 };
 
+/* current comes first; mock extras stand in for paired servers */
 export function SessionHost(props: {
-  api: ZenroApi;
+  current: EnvironmentSpec;
+  extras: readonly EnvironmentSpec[];
   mock: MockApi | null;
+  mockExtras: readonly MockApi[];
   perf: boolean;
 }): ReactElement {
   const queryClient = useQueryClient();
@@ -44,43 +35,61 @@ export function SessionHost(props: {
       ? { kind: "present" }
       : { kind: "missing", reason: null },
   );
-  const [session] = useState<AppSession>(() => {
-    const snapshots = props.mock ? undefined : browserSnapshots();
+  const [refused, setRefused] = useState<ReadonlySet<EnvironmentSpec>>(new Set());
+  const pairing = usePairings(props.mock === null);
+  const { current, extras } = props;
+  const specs = useMemo(
+    () => [current, ...extras, ...pairing.specs],
+    [current, extras, pairing.specs],
+  );
 
-    return createAppSession({
-      api: props.api,
-      snapshots,
-      storage: props.mock ? memoryStorage() : window.localStorage,
-      clock: browserClock,
-      onConversationsChanged: () =>
-        void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY }),
-      onUnauthorized: () => {
-        clearToken();
-        void snapshots?.clear();
-        setToken({
-          kind: "missing",
-          reason: "The server did not accept the token. Paste a new one.",
-        });
-      },
-    });
-  });
+  const make = useCallback(
+    (spec: EnvironmentSpec): AppSession => {
+      const key = spec.ref.key;
 
-  useEffect(() => {
-    if (token.kind !== "present") {
-      return;
-    }
+      return createAppSession({
+        environment: spec.ref,
+        api: spec.api,
+        snapshots: spec.snapshots,
+        storage: spec.storage,
+        clock: browserClock,
+        onConversationsChanged: (event) =>
+          staleKeys(key, event).forEach(
+            (queryKey) => void queryClient.invalidateQueries({ queryKey }),
+          ),
+        onUnauthorized: () => {
+          void spec.snapshots?.clear();
 
-    session.outbox.restore();
-    session.outbox.resumeUnauthorized();
-    void session.sync.connect();
-  }, [session, token.kind]);
+          if (!spec.ref.current) {
+            setRefused((refusedNow) => new Set(refusedNow).add(spec));
+            return;
+          }
 
-  useEffect(() => () => session.dispose(), [session]);
+          clearToken();
+          setToken({
+            kind: "missing",
+            reason: "The server did not accept the token. Paste a new one.",
+          });
+        },
+      });
+    },
+    [queryClient],
+  );
 
-  if (token.kind === "missing") {
+  const sessions = useEnvironmentSessions(specs, make, token.kind === "present");
+  const environments = useMemo(() => {
+    const unauthorized = new Set(
+      specs.filter((spec) => refused.has(spec)).map((spec) => spec.ref.key),
+    );
+
+    return { sessions, unauthorized, pairing: pairing.controls };
+  }, [sessions, specs, refused, pairing.controls]);
+  const [currentSession] = sessions;
+
+  if (token.kind === "missing" || !currentSession) {
     return (
       <TokenScreen
-        reason={token.reason}
+        reason={token.kind === "missing" ? token.reason : null}
         onToken={(value) => {
           storeToken(value);
           setToken({ kind: "present" });
@@ -90,8 +99,10 @@ export function SessionHost(props: {
   }
 
   return (
-    <AppSessionContext.Provider value={session}>
-      <AppShell mock={props.mock} perf={props.perf} />
-    </AppSessionContext.Provider>
+    <EnvironmentsContext.Provider value={environments}>
+      <AppSessionContext.Provider value={currentSession}>
+        <AppShell mock={props.mock} mockExtras={props.mockExtras} perf={props.perf} />
+      </AppSessionContext.Provider>
+    </EnvironmentsContext.Provider>
   );
 }
