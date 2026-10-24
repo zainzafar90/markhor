@@ -1,4 +1,4 @@
-/* a pid plus its start time names one process */
+/* pid plus start time names one process */
 #[cfg(target_os = "linux")]
 pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
     match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
@@ -24,7 +24,7 @@ pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
     Ok(Some(marker))
 }
 
-/* field 22; the name in parens may hold spaces */
+/* field 22; the name may hold spaces */
 #[cfg(any(target_os = "linux", test))]
 pub fn stat_start_time(stat: &str) -> Result<String, String> {
     let fields = stat

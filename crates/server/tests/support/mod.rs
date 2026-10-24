@@ -18,5 +18,7 @@ pub mod recovery;
 pub mod seed;
 #[path = "test-server.rs"]
 pub mod server;
+#[path = "test-snapshot.rs"]
+pub mod snapshot;
 #[path = "test-sse.rs"]
 pub mod sse;

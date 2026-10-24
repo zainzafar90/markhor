@@ -11,7 +11,7 @@ pub struct OwnedProcess {
     pub start_marker: String,
 }
 
-/* only while the run is still dispatching */
+/* only while the run is unfinished */
 pub fn record_process(conn: &Connection, owned: &OwnedProcess) -> Result<bool, OpError> {
     let recorded = conn.execute(
         "INSERT INTO run_processes (run_id, process_group, start_marker)
