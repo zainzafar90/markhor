@@ -12,6 +12,7 @@ use zenro_contract::ids::{CommandId, ConversationId};
 
 use support::fixture::{fixture, fixtures_dir, sorted_keys};
 use support::flow::{journal, page, send, wait_status};
+use support::recovery::crash_and_reconcile;
 use support::server::TestServer;
 
 const FIXTURE_CONVERSATION: &str = "01920000-0000-7000-8000-00000000c001";
@@ -115,7 +116,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
             .completed(),
     );
 
-    let server = TestServer::start(dir.path(), adapter);
+    let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();
     let conversation = support::flow::create_conversation(&client).await;
     let first = support::flow::send_new(&client, conversation, "one").await;
@@ -145,6 +146,9 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
 
     wait_status(&client, conversation, third, CommandStatus::Completed).await;
     assert!(page(&client, conversation).await.blocks.len() >= 6);
+
+    let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;
+    let client = server.client();
 
     let events: Vec<Value> = journal(&client)
         .await

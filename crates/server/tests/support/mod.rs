@@ -12,6 +12,8 @@ pub mod control;
 pub mod fixture;
 #[path = "test-flow.rs"]
 pub mod flow;
+#[path = "test-recovery.rs"]
+pub mod recovery;
 #[path = "test-seed.rs"]
 pub mod seed;
 #[path = "test-server.rs"]
