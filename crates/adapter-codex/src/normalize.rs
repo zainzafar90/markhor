@@ -1,10 +1,9 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::event::Usage;
 
-use crate::approval::DECLINED_OUTPUT;
 use crate::ending::{TurnEnd, turn_end};
 use crate::items::{ToolItem, tool_item};
 use crate::usage::add_usage;
@@ -31,6 +30,7 @@ pub struct Normalizer {
     called: HashSet<String>,
     streamed: HashSet<String>,
     declined: HashSet<String>,
+    file_changes: HashMap<String, Value>,
     usage: Option<Usage>,
 }
 
@@ -104,7 +104,11 @@ impl Normalizer {
         }
     }
 
-    pub fn declined(&mut self, tool: &ToolItem) -> Vec<AdapterEvent> {
+    pub fn file_changes(&self, item_id: &str) -> Option<&Value> {
+        self.file_changes.get(item_id)
+    }
+
+    pub fn declined(&mut self, tool: &ToolItem, output: &str) -> Vec<AdapterEvent> {
         self.declined.insert(tool.id.clone());
 
         let mut events = self.open(tool);
@@ -112,7 +116,7 @@ impl Normalizer {
         events.push(AdapterEvent::ToolResult {
             tool_id: tool.id.clone(),
             is_error: true,
-            output: DECLINED_OUTPUT.to_owned(),
+            output: output.to_owned(),
         });
 
         events
@@ -127,10 +131,15 @@ impl Normalizer {
     }
 
     fn item_started(&mut self, item: &Value) -> Vec<AdapterEvent> {
-        match tool_item(item) {
-            Some(tool) => self.open(&tool),
-            None => Vec::new(),
+        let Some(tool) = tool_item(item) else {
+            return Vec::new();
+        };
+
+        if let Some(changes) = item.get("changes").filter(|_| tool.name == "fileChange") {
+            self.file_changes.insert(tool.id.clone(), changes.clone());
         }
+
+        self.open(&tool)
     }
 
     fn item_completed(&mut self, item: &Value) -> Vec<AdapterEvent> {

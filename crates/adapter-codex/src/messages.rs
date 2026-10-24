@@ -2,7 +2,6 @@ use serde_json::Value;
 use tokio::time::Instant;
 use zenro_contract::adapter::AdapterEvent;
 
-use crate::approval::answer;
 use crate::drive::{Driver, Outcome, Stop};
 use crate::session::Advance;
 use crate::wire::{Message, parse_message};
@@ -82,6 +81,10 @@ impl Driver {
     }
 
     async fn on_notification(&mut self, method: &str, params: &Value) -> Option<Outcome> {
+        if method == "serverRequest/resolved" {
+            self.on_request_resolved(params);
+        }
+
         let normalized = self.normalizer.notification(
             method,
             params,
@@ -101,21 +104,6 @@ impl Driver {
         normalized.end.map(|end| Outcome::Stopped(Stop::Turn(end)))
     }
 
-    async fn on_server_request(
-        &mut self,
-        id: &Value,
-        method: &str,
-        params: &Value,
-    ) -> Option<Outcome> {
-        let answer = answer(id, method, params);
-
-        self.stdin.send(answer.reply);
-
-        let events = self.normalizer.declined(&answer.declined?);
-
-        (!self.emit(events).await).then_some(Outcome::ConsumerGone)
-    }
-
     pub fn send_interrupt(&mut self) {
         if !self.facts.interrupted || self.interrupt_sent {
             return;
@@ -127,7 +115,7 @@ impl Driver {
         }
     }
 
-    async fn emit(&self, events: Vec<AdapterEvent>) -> bool {
+    pub async fn emit(&self, events: Vec<AdapterEvent>) -> bool {
         for event in events {
             if self.events.send(event).await.is_err() {
                 return false;

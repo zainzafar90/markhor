@@ -1,5 +1,7 @@
 mod adapter;
 mod approval;
+mod approval_pending;
+mod approval_summary;
 mod drive;
 mod ending;
 mod group;

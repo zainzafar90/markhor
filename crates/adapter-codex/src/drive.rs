@@ -1,10 +1,13 @@
+use std::collections::BTreeMap;
+
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
 
 use crate::adapter::Timeouts;
+use crate::approval_pending::Pending;
 use crate::ending::{TurnEnd, TurnFacts};
 use crate::group::ProcessGroup;
 use crate::interrupt::Escalation;
@@ -37,8 +40,11 @@ pub struct Driver {
     pub written_known: bool,
     pub interrupt_sent: bool,
     pub last_output: Instant,
+    pub pending: BTreeMap<String, Pending>,
     pub interrupt: watch::Receiver<bool>,
     shutdown: watch::Receiver<()>,
+    decisions: mpsc::Receiver<ApprovalDecision>,
+    decisions_open: bool,
     pub timeouts: Timeouts,
     pub started: Instant,
     pub interrupt_open: bool,
@@ -51,7 +57,11 @@ impl Driver {
         stdin: StdinLink,
         session: Session,
         events: mpsc::Sender<AdapterEvent>,
-        channels: (watch::Receiver<bool>, watch::Receiver<()>),
+        channels: (
+            watch::Receiver<bool>,
+            watch::Receiver<()>,
+            mpsc::Receiver<ApprovalDecision>,
+        ),
         timeouts: Timeouts,
     ) -> Self {
         let now = Instant::now();
@@ -69,8 +79,11 @@ impl Driver {
             written_known: false,
             interrupt_sent: false,
             last_output: now,
+            pending: BTreeMap::new(),
             interrupt: channels.0,
             shutdown: channels.1,
+            decisions: channels.2,
+            decisions_open: true,
             timeouts,
             started: now,
             interrupt_open: true,
@@ -114,8 +127,16 @@ impl Driver {
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
                 }
+                decision = self.decisions.recv(), if self.decisions_open => match decision {
+                    Some(decision) => {
+                        if let Some(outcome) = self.on_decision(decision).await {
+                            return outcome;
+                        }
+                    }
+                    None => self.decisions_open = false,
+                },
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
-                _ = sleep_until(watchdog), if !self.facts.interrupted => {
+                _ = sleep_until(watchdog), if !self.facts.interrupted && self.pending.is_empty() => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
                 status = child.wait(), if !self.exited => {

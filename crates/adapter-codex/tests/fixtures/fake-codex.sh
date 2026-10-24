@@ -1,8 +1,9 @@
 #!/bin/sh
 # Fake Codex app-server. Never the real one.
 # FAKE_CODEX_LOG_DIR: where args, cwd, stdin and pids go.
-# FAKE_CODEX_FRAMES: jsonl replayed after turn/start; {{thread}} becomes the id.
-# FAKE_CODEX_MODE: turn | crash | silent | hang | approval | interrupt | stubborn.
+# FAKE_CODEX_FRAMES: jsonl replayed after turn/start; {{thread}} becomes the id,
+#   and a WAIT line logs the next stdin line before going on.
+# FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | stubborn.
 # Tests set them in ./fake-codex.env (the turn cwd).
 
 [ -f ./fake-codex.env ] && . ./fake-codex.env
@@ -17,7 +18,11 @@ thread="019a0000-0000-7000-8000-00000000c0de"
 emit() { printf '%s\n' "$1"; }
 rid() { printf '%s' "$1" | sed 's/^{"id":\([0-9]*\).*/\1/'; }
 take() { read -r line || exit 3; printf '%s\n' "$line" >> "$log/stdin"; }
-replay() { sed "s/{{thread}}/$thread/g" "$FAKE_CODEX_FRAMES"; }
+replay() {
+  while IFS= read -r frame <&3; do
+    if [ "$frame" = WAIT ]; then take; else printf '%s\n' "$frame" | sed "s/{{thread}}/$thread/g"; fi
+  done 3< "$FAKE_CODEX_FRAMES"
+}
 
 [ "$mode" = hang ] && exec sleep 60
 
@@ -42,11 +47,6 @@ case "$mode" in
     while read -r line; do printf '%s\n' "$line" >> "$log/stdin"; done
     ;;
   crash) replay ;;
-  approval)
-    emit "{\"id\":100,\"method\":\"item/commandExecution/requestApproval\",\"params\":{\"threadId\":\"$thread\",\"turnId\":\"turn-1\",\"itemId\":\"call-1\",\"command\":\"rm -rf /tmp/zenro-x\"}}"
-    take
-    replay
-    ;;
   interrupt)
     replay
     take
