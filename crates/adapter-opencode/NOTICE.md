@@ -1,0 +1,41 @@
+# Notices
+
+Parts of this crate are adapted from deesign's `crates/harness/src/opencode/`, which is carried
+from Zeron (MIT License, Copyright (c) 2026 Wing). The code was rewritten, not copied verbatim.
+Auto-resume and the fence/relay sandboxing were not carried over.
+
+- `src/launch.rs`, `src/auth.rs`, `src/ready.rs`: the `opencode serve --port --hostname 127.0.0.1`
+  launch, the `OPENCODE_PASSWORD` / `OPENCODE_SERVER_PASSWORD` HTTP Basic scheme with user
+  `opencode`, and the version-bearing `GET /api/info` readiness probe (from `mod.rs`, `Server::spawn_with`
+  and `Protocol::detect`).
+- `src/api.rs`, `src/http.rs`: the v2 routes (`POST /api/session` with `location.directory`,
+  `GET /api/session/{id}`, `POST /api/session/{id}/model`, `/prompt`, `/interrupt`,
+  `/permission/{id}/reply` with `decision`) and the percent-encoded `x-opencode-directory`
+  header (from `mod.rs`).
+- `src/wire.rs`, `src/payload.rs`: the v2 `/api/event` vocabulary (`session.execution.*`,
+  `session.step.*`, `session.text.delta`, `session.reasoning.delta`, `session.tool.*`,
+  `permission.asked`, `session.created`), the tool id keyed by message and call id, and per-step
+  tokens from `session.step.ended` instead of the cumulative `session.usage.updated` (from
+  `mod.rs` `normalize_v2_frame` and `src/opencode/tests.rs`).
+- `src/sse.rs`: the `Accept: text/event-stream` requirement and `data:` line parsing (from
+  `mod.rs` `bus_task` and `stream_bus.rs`); bounded reply sizes follow `http_limits.rs`.
+- `tests/fixtures/fake-opencode.py` and `tests/fixtures/scenarios/*.json`: the idea of a scripted
+  fake server with the frame shapes above (from `tests/opencode.rs` and `src/opencode/tests.rs`).
+
+Request and message schemas (`delivery`, `SessionInterruptResponse`, `Session.Message.*`,
+`Permission.Source`, `TokenUsage.Info`) follow OpenCode's own `packages/protocol/openapi.json` at
+`843a6c514e606b436a7fe713422ace0a93ad3d61` (anomalyco/opencode, MIT License), the version pinned
+in `agent-workspace-plan/evidence/m0-01/schema-pins.json`.
+
+MIT License text: Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal in the Software
+without restriction, including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to
+whom the Software is furnished to do so, subject to the following conditions: The above
+copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR
+A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
