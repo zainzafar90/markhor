@@ -182,6 +182,7 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "conversation.created":
     case "queue.paused":
     case "queue.resumed":
+    case "run.reconciled":
     case "run.usage": {
       return [];
     }

@@ -1,6 +1,7 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { expireMockApprovals, requestMockApproval } from "./mock-approval.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
+import { crashSteps, recoverMockRun, recoveryFor } from "./mock-recovery.ts";
 import {
   AWAIT_APPROVAL,
   endingFor,
@@ -10,17 +11,29 @@ import {
   type RunEnd,
 } from "./mock-run-script.ts";
 
+function stepsFor(journal: MockJournal, text: string, runId: string): MockStep[] {
+  const recovery = recoveryFor(text);
+
+  if (recovery) {
+    return crashSteps(runId, recovery);
+  }
+
+  return endingFor(text) === "unknown" ? [] : scriptFor(journal, text, runId);
+}
+
 export function startMockRun(
   journal: MockJournal,
   conversation: MockConversation,
   command: MockCommand,
   stepDelayMs: number,
-  onEnd: (end: RunEnd) => void,
+  onEnd: (end: RunEnd | "recovered") => void,
 ): void {
   const runId = uuidV7();
   const ids = { runId, commandId: command.receipt.command_id };
   const ending = endingFor(command.text);
-  const steps: MockStep[] = ending === "unknown" ? [] : scriptFor(journal, command.text, runId);
+  const recovery = recoveryFor(command.text);
+  const steps = stepsFor(journal, command.text, runId);
+  const startsRun = ending !== "unknown" && recovery !== "not_started";
   let timer: ReturnType<typeof setTimeout> | null = null;
   let awaiting = false;
   let index = -1;
@@ -51,6 +64,14 @@ export function startMockRun(
     onEnd(end);
   }
 
+  /* simulates a crash, then boot recovery */
+  function crash(outcome: NonNullable<typeof recovery>): void {
+    conversation.activeRun = null;
+    expireMockApprovals(journal, conversation, ids);
+    recoverMockRun(journal, conversation, command, ids, outcome);
+    onEnd("recovered");
+  }
+
   /* the hang variant ends the run while pending */
   function awaitApproval(): void {
     const hang = command.text.includes("/approve-hang");
@@ -74,7 +95,7 @@ export function startMockRun(
   function step(): void {
     timer = null;
 
-    if (index === -1 && ending !== "unknown") {
+    if (index === -1 && startsRun) {
       command.status = "running";
       emit(journal, conversation, ids, {
         type: "run.started",
@@ -94,6 +115,11 @@ export function startMockRun(
     if (next) {
       emit(journal, conversation, ids, next);
       timer = setTimeout(step, stepDelayMs);
+      return;
+    }
+
+    if (recovery) {
+      crash(recovery);
       return;
     }
 

@@ -5,6 +5,9 @@ import type { CommandStatus } from "../contract/command-contract.ts";
 import type { ResolveAction } from "../contract/reply-contract.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import { RecoveryEvidence, RecoveryNote } from "./recovery-note.tsx";
+import { useRecovery } from "./transcript-hooks.ts";
+import type { RunRecovery } from "./transcript-recovery.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
@@ -26,7 +29,11 @@ export function StatusChip(props: { tone: string; label: string }): ReactElement
   return <span className={`status-chip chip-${props.tone}`}>{props.label}</span>;
 }
 
-function UnknownActions(props: { block: UserBlock; store: TranscriptStore }): ReactElement {
+function UnknownActions(props: {
+  block: UserBlock;
+  store: TranscriptStore;
+  recovery: RunRecovery | undefined;
+}): ReactElement {
   const { api, outbox, sync } = useAppSession();
   const [action, setAction] = useState<ActionState>({ kind: "idle" });
   const commandId = props.block.command_id ?? "";
@@ -60,6 +67,7 @@ function UnknownActions(props: { block: UserBlock; store: TranscriptStore }): Re
           The agent may or may not have run this. Nothing is re-sent on its own.
         </p>
       )}
+      {isUnknown && <RecoveryEvidence recovery={props.recovery} />}
       {isUnknown && (
         <button
           type="button"
@@ -101,6 +109,7 @@ export function UserMessage(props: { store: TranscriptStore; block: UserBlock })
   const { block } = props;
   const label = STATUS_TEXT[block.status];
   const canResolve = block.status === "dispatch_unknown" || block.status === "queued";
+  const recovery = useRecovery(props.store, block.command_id ?? "");
 
   return (
     <article className={`user-message status-${block.status}`} aria-label="You">
@@ -112,7 +121,16 @@ export function UserMessage(props: { store: TranscriptStore; block: UserBlock })
           <StatusChip tone={block.status} label={label} />
         </div>
       )}
-      {canResolve && block.command_id && <UnknownActions block={block} store={props.store} />}
+      {recovery && (
+        <RecoveryNote
+          recovery={recovery}
+          conversationId={props.store.conversationId}
+          text={block.text}
+        />
+      )}
+      {canResolve && block.command_id && (
+        <UnknownActions block={block} store={props.store} recovery={recovery} />
+      )}
     </article>
   );
 }
