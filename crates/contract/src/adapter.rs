@@ -1,10 +1,10 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
-use crate::event::Usage;
 use crate::ids::{NativeSessionId, RunId};
 use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
+use crate::usage::Usage;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Capabilities {
@@ -32,7 +32,7 @@ pub enum TurnEndStatus {
     Unknown,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum AdapterEvent {
     SessionStarted {
         native_session_id: NativeSessionId,

@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::event::Usage;
+use zenro_contract::usage::Usage;
 
 use crate::ending::{TurnEnd, turn_end};
 use crate::items::{ToolItem, tool_item};

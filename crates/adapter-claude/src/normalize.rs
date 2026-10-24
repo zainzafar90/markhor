@@ -1,12 +1,12 @@
 use std::collections::HashSet;
 
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::event::Usage;
 use zenro_contract::ids::NativeSessionId;
 
 use crate::content::{assistant_block, tool_results};
 use crate::ending::TurnEnd;
 use crate::failure::{assistant_error_text, result_error_text, result_failed};
+use crate::usage::turn_usage;
 use crate::wire::{Frame, MessageFrame, ResultFrame, StreamEventFrame, SystemFrame};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -146,12 +146,7 @@ impl Normalizer {
     }
 
     fn result(&mut self, result: ResultFrame, interrupted: bool) -> Normalized {
-        let usage = AdapterEvent::Usage(Usage {
-            input_tokens: result.usage.input_tokens,
-            output_tokens: result.usage.output_tokens,
-            cache_read_tokens: result.usage.cache_read_input_tokens,
-            cache_write_tokens: result.usage.cache_creation_input_tokens,
-        });
+        let usage = AdapterEvent::Usage(turn_usage(&result.usage, result.total_cost_usd));
 
         let end = if interrupted {
             TurnEnd::new(TurnEndStatus::Interrupted, None)

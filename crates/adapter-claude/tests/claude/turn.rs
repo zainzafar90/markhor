@@ -1,7 +1,7 @@
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::event::Usage;
 use zenro_contract::ids::NativeSessionId;
+use zenro_contract::usage::Usage;
 
 #[tokio::test]
 async fn text_turn_streams_deltas_usage_and_one_completed_end() {
@@ -34,10 +34,13 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
             AdapterEvent::TextDelta(" there".into()),
             AdapterEvent::TextDelta("!".into()),
             AdapterEvent::Usage(Usage {
-                input_tokens: 18,
-                output_tokens: 12,
+                uncached_input_tokens: 18,
                 cache_read_tokens: Some(49648),
                 cache_write_tokens: Some(3719),
+                cache_write_5m_tokens: Some(19),
+                cache_write_1h_tokens: Some(3700),
+                output_tokens: 12,
+                reported_cost_usd: Some(0.0145),
             }),
             AdapterEvent::Ended {
                 status: TurnEndStatus::Completed,

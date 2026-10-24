@@ -89,6 +89,9 @@ impl Normalizer {
                 self.started = true;
                 self.usage.insert(message, tokens);
             }
+            BusEvent::SideUsage { id, tokens } => {
+                self.usage.insert(format!("usage:{id}"), tokens);
+            }
             BusEvent::Delta {
                 message,
                 kind,

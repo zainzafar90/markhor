@@ -63,7 +63,11 @@ impl Normalizer {
 
         let completed = message.pointer("/time/completed").is_some();
 
-        if let Some(tokens) = message.get("tokens").and_then(tokens).filter(|_| completed) {
+        if let Some(tokens) = message
+            .get("tokens")
+            .and_then(|counts| tokens(counts, message.get("cost")))
+            .filter(|_| completed)
+        {
             self.usage.insert(id.to_owned(), tokens);
         }
 

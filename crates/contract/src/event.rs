@@ -9,9 +9,10 @@ use crate::ids::{
 use crate::project::ProjectFacts;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::ReconcileOutcome;
+use crate::usage::Usage;
 use crate::worktree::{WorktreeFacts, WorktreeState};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EventEnvelope {
     pub environment_id: EnvironmentId,
     pub journal_generation: JournalGeneration,
@@ -25,7 +26,7 @@ pub struct EventEnvelope {
     pub event: Event,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", content = "data")]
 pub enum Event {
     #[serde(rename = "conversation.created")]
@@ -169,14 +170,6 @@ pub enum RunEndStatus {
     Completed,
     Failed,
     Interrupted,
-}
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Usage {
-    pub input_tokens: u64,
-    pub output_tokens: u64,
-    pub cache_read_tokens: Option<u64>,
-    pub cache_write_tokens: Option<u64>,
 }
 
 /* sent on the stream, never journaled */

@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::event::Usage;
+use zenro_contract::usage::Usage;
 
 use crate::bus::Native;
 use crate::normalize::Normalizer;
@@ -64,10 +64,13 @@ fn usage_sums_steps_once_per_message() {
     assert_eq!(
         normalizer.total_usage(),
         Some(Usage {
-            input_tokens: 17,
-            output_tokens: 4,
+            uncached_input_tokens: 17,
             cache_read_tokens: Some(10),
             cache_write_tokens: Some(2),
+            cache_write_5m_tokens: None,
+            cache_write_1h_tokens: None,
+            output_tokens: 4,
+            reported_cost_usd: None,
         })
     );
 }
@@ -115,7 +118,7 @@ fn reconcile_emits_only_what_the_stream_missed() {
     );
     assert_eq!(step.end, Some(Native::Succeeded));
     assert!(again.events.is_empty());
-    assert_eq!(normalizer.total_usage().unwrap().input_tokens, 3);
+    assert_eq!(normalizer.total_usage().unwrap().uncached_input_tokens, 3);
     assert!(
         normalizer
             .reconcile(&messages, "msg_missing")
