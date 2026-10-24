@@ -134,6 +134,11 @@ It binds to the box's Tailscale IP, enables the `zenro` service and the daily ba
 `http://<tailscale-ip>:7420/#token=…`. Open that link on the Mac and on the phone (Tailscale on); each browser
 keeps the token. If it says so, run `sudo loginctl enable-linger zain` once.
 
+**Optional: HTTPS.** In the Tailscale admin console, turn on **MagicDNS** and **HTTPS Certificates** (DNS page), run
+`sudo tailscale set --operator=$USER` once on the box, then rerun the installer with `--tailscale-https`. Zenro
+moves to `127.0.0.1` and Tailscale serves it at `https://<host>.<tailnet>.ts.net/`. This removes the browser's
+"Not Secure" label and enables the phone features that need HTTPS.
+
 **First check:** send one harmless message per agent ("Reply with exactly: pong"), and try one approval
 ("run `touch zenro-test`" → Allow).
 
