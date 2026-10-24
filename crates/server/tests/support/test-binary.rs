@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::process::Stdio;
+use std::process::{ExitStatus, Stdio};
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader};
@@ -12,21 +12,32 @@ pub struct Binary {
     pub client: Client,
 }
 
-/* parses addr and token from the open url */
-pub async fn spawn_zenro(data_dir: &Path) -> Binary {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_zenro"))
-        .args([
-            "serve",
-            "--bind",
-            "127.0.0.1:0",
-            "--harness",
-            "fake",
-            "--data-dir",
-        ])
+fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_zenro"));
+
+    command
+        .args(["serve", "--bind", "127.0.0.1:0", "--data-dir"])
         .arg(data_dir)
+        .args(args)
+        .env("NO_COLOR", "1")
+        .kill_on_drop(true);
+
+    for (name, value) in envs {
+        command.env(name, value);
+    }
+
+    command
+}
+
+pub async fn spawn_zenro(data_dir: &Path) -> Binary {
+    spawn_zenro_with(data_dir, &["--harness", "fake"], &[]).await
+}
+
+/* parses addr and token from the open url */
+pub async fn spawn_zenro_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Binary {
+    let mut child = zenro(data_dir, args, envs)
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
-        .kill_on_drop(true)
         .spawn()
         .unwrap();
     let stdout = child.stdout.take().unwrap();
@@ -50,6 +61,20 @@ pub async fn spawn_zenro(data_dir: &Path) -> Binary {
             token: Some(token.to_owned()),
         },
     }
+}
+
+/* for a server expected to refuse to start */
+pub async fn zenro_exit(data_dir: &Path, args: &[&str]) -> (ExitStatus, String) {
+    let output = zenro(data_dir, args, &[]).output();
+    let output = tokio::time::timeout(Duration::from_secs(20), output)
+        .await
+        .expect("zenro exits on its own")
+        .unwrap();
+
+    (
+        output.status,
+        String::from_utf8_lossy(&output.stderr).into_owned(),
+    )
 }
 
 pub fn rss_kib(pid: u32) -> u64 {
