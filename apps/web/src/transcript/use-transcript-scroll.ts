@@ -2,6 +2,7 @@ import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import type { TranscriptStore } from "./transcript-store.ts";
+import { useTranscriptFocus } from "./use-transcript-focus.ts";
 
 const STICK_DISTANCE_PX = 72;
 const LOAD_OLDER_DISTANCE_PX = 800;
@@ -13,6 +14,7 @@ type Anchor = { key: string; offset: number; firstKey: string | undefined };
 export type TranscriptScroll = {
   viewport: RefObject<HTMLDivElement | null>;
   virtualizer: Virtualizer<HTMLDivElement, Element>;
+  focus: string | null;
   loadOlder(): void;
   onScroll(): void;
 };
@@ -94,6 +96,11 @@ export function useTranscriptScroll(
     }
   }, [order, virtualizer]);
 
+  const unstick = useCallback(() => {
+    stuck.current = false;
+  }, []);
+  const focus = useTranscriptFocus(store, order, virtualizer, unstick);
+
   /* follow the stream while at the bottom */
   useLayoutEffect(() => {
     const element = viewport.current;
@@ -103,5 +110,5 @@ export function useTranscriptScroll(
     }
   });
 
-  return { viewport, virtualizer, loadOlder, onScroll };
+  return { viewport, virtualizer, focus, loadOlder, onScroll };
 }

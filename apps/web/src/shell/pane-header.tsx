@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
+import type { Harness } from "../contract/harness-contract.ts";
+import { HarnessBadge } from "../harness/harness-badge.tsx";
 import type { SyncConnection } from "../sync/sync-session.ts";
 
 const CONNECTION_LABEL: Record<SyncConnection, string> = {
@@ -23,6 +25,7 @@ function ConnectionIndicator(): ReactElement {
 
 export function PaneHeader(props: {
   title: string;
+  harness?: Harness | null;
   onOpenDrawer: (() => void) | null;
 }): ReactElement {
   return (
@@ -45,6 +48,7 @@ export function PaneHeader(props: {
         </button>
       )}
       <h1 className="pane-title">{props.title}</h1>
+      <HarnessBadge harness={props.harness ?? null} />
       <ConnectionIndicator />
     </header>
   );

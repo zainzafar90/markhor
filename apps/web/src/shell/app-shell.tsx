@@ -1,17 +1,23 @@
 import {
   lazy,
   Suspense,
+  useCallback,
   useEffect,
   useState,
   useSyncExternalStore,
   type ReactElement,
 } from "react";
 
+import { useAppSession } from "../app/app-context.tsx";
+import type { SearchHit } from "../contract/search-contract.ts";
 import { ConversationSidebar } from "../conversations/conversation-sidebar.tsx";
 import { useConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { useSelectedConversation } from "../conversations/use-selected-conversation.ts";
 import type { MockApi } from "../mock/mock-api.ts";
+import { chosenHarness } from "../harness/harness-choice.ts";
+import { useHarnessPicker } from "../harness/use-harness-picker.ts";
+import { useSearchHotkey } from "../search/use-search-hotkey.ts";
 import { BrokenSends } from "../send/broken-sends.tsx";
 import { ConversationPane } from "./conversation-pane.tsx";
 
@@ -39,11 +45,14 @@ function useIsPhone(): boolean {
 }
 
 export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactElement {
+  const { sync } = useAppSession();
   const [selected, select] = useSelectedConversation();
   const creator = useConversationCreator();
   const conversations = useConversations();
   const isPhone = useIsPhone();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchFocusRequest, setSearchFocusRequest] = useState(0);
+  const harnessChoice = useHarnessPicker();
   const firstConversation = conversations.data?.[0]?.conversation_id;
 
   useEffect(() => {
@@ -67,9 +76,23 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
     return () => window.removeEventListener("keydown", close);
   }, [drawerOpen]);
 
+  useSearchHotkey(
+    useCallback(() => {
+      setDrawerOpen(isPhone);
+      setSearchFocusRequest((count) => count + 1);
+    }, [isPhone]),
+  );
+
   function open(id: string): void {
     select(id);
     setDrawerOpen(false);
+  }
+
+  function openHit(hit: SearchHit): void {
+    open(hit.conversation_id);
+    void sync
+      .transcript(hit.conversation_id)
+      .jumpTo({ blockId: hit.block_id, ordinal: hit.ordinal });
   }
 
   return (
@@ -78,8 +101,11 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
         <ConversationSidebar
           selected={selected}
           creations={creator.creations}
+          harness={harnessChoice}
+          searchFocusRequest={searchFocusRequest}
           onSelect={open}
-          onCreate={() => open(creator.create(null))}
+          onCreate={(harness) => open(creator.create(harness))}
+          onOpenHit={openHit}
         />
       </div>
       {isPhone && drawerOpen && (
@@ -96,7 +122,7 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
           conversationId={selected}
           creation={selected === null ? undefined : creator.creations.get(selected)}
           onRetryCreate={creator.retry}
-          onCreate={() => open(creator.create(null))}
+          onCreate={() => open(creator.create(chosenHarness(harnessChoice.picker)))}
           onOpenDrawer={isPhone ? () => setDrawerOpen(true) : null}
         />
       </main>

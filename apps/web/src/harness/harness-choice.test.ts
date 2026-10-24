@@ -8,6 +8,10 @@ import {
   rememberHarness,
 } from "./harness-choice.ts";
 
+const blocked = (): Storage => {
+  throw new Error("SecurityError");
+};
+
 test("the picker is hidden when one harness is enabled", () => {
   const picker = pickerFor(["codex"], "claude");
 
@@ -38,17 +42,11 @@ test("the remembered choice survives storage, and storage failures are ignored",
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => void values.set(key, value),
   };
-  const broken = {
-    getItem: (): string | null => {
-      throw new Error("blocked");
-    },
-    setItem: (): void => {
-      throw new Error("blocked");
-    },
-  };
-
-  rememberHarness(storage, "opencode");
-  assert.equal(readRememberedHarness(storage), "opencode");
-  assert.doesNotThrow(() => rememberHarness(broken, "codex"));
-  assert.equal(readRememberedHarness(broken), null);
+  rememberHarness(() => storage, "opencode");
+  assert.equal(
+    readRememberedHarness(() => storage),
+    "opencode",
+  );
+  assert.doesNotThrow(() => rememberHarness(blocked, "codex"));
+  assert.equal(readRememberedHarness(blocked), null);
 });
