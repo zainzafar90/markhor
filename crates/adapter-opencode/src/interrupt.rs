@@ -1,6 +1,7 @@
 use tokio::time::Instant;
 
-use crate::approval_drive::reply;
+use crate::approval_api::SKIPPED;
+use crate::approval_drive::{cancel, reply};
 use crate::drive::Driver;
 
 impl Driver {
@@ -33,9 +34,18 @@ impl Driver {
 
         let api = self.api.clone();
         let pending: Vec<(String, String)> = self.pending.drain().collect();
+        let forms: Vec<(String, String)> = self
+            .forms
+            .drain()
+            .map(|(id, form)| (id, form.session))
+            .collect();
 
-        /* pending approvals are denied first */
+        /* pending asks are settled first */
         tokio::spawn(async move {
+            for (form, session) in forms {
+                cancel(&api, &session, &form, SKIPPED).await;
+            }
+
             for (permission, session) in pending {
                 reply(&api, &session, &permission, false).await;
             }

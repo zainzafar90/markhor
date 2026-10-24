@@ -1,0 +1,79 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "form.created",
+   "data": {
+    "form": {
+     "id": "frm_1",
+     "sessionID": "{{session}}",
+     "title": "Setup",
+     "fields": [
+      {
+       "type": "string",
+       "key": "db",
+       "title": "Database",
+       "description": "Which one?",
+       "required": true,
+       "options": [
+        {
+         "value": "pg",
+         "label": "Postgres",
+         "description": "Relational"
+        },
+        {
+         "value": "sqlite",
+         "label": "SQLite"
+        }
+       ],
+       "custom": true
+      },
+      {
+       "type": "multiselect",
+       "key": "langs",
+       "title": "Languages",
+       "options": [
+        {
+         "value": "rs",
+         "label": "Rust"
+        },
+        {
+         "value": "ts",
+         "label": "TS"
+        }
+       ]
+      },
+      {
+       "type": "string",
+       "key": "name",
+       "title": "Project name"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "wait": "form"
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "Done."
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ]
+}

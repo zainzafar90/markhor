@@ -96,6 +96,54 @@ fn questions_and_replies_become_asks_without_events() {
     assert_eq!(replied.ask, Some(Ask::Settled { id: "per_1".into() }));
 }
 
+fn form(session: &str, id: &str, kind: &str) -> Value {
+    json!({"form": {"id": id, "sessionID": session, "title": "Pick",
+                    "fields": [{"type": kind, "key": "k", "options": [{"value": "a", "label": "A"}]}]}})
+}
+
+#[test]
+fn forms_surface_once_and_unmappable_forms_are_cancelled() {
+    let mut normalizer = Normalizer::new("ses_a");
+
+    let foreign = feed(
+        &mut normalizer,
+        "form.created",
+        form("ses_b", "frm_b", "string"),
+    );
+    let first = feed(
+        &mut normalizer,
+        "form.created",
+        form("ses_a", "frm_1", "string"),
+    );
+    let again = feed(
+        &mut normalizer,
+        "form.created",
+        form("ses_a", "frm_1", "string"),
+    );
+    let boolean = feed(
+        &mut normalizer,
+        "form.created",
+        form("ses_a", "frm_2", "boolean"),
+    );
+
+    assert!(foreign.ask.is_none() && foreign.events.is_empty());
+    assert!(matches!(first.ask, Some(Ask::Form { ref id, .. }) if id == "frm_1"));
+    assert!(matches!(
+        first.events.as_slice(),
+        [AdapterEvent::QuestionAsked { native_id, questions }]
+            if native_id == "frm_1" && questions.len() == 1
+    ));
+    assert!(again.ask.is_none() && again.events.is_empty());
+    assert!(boolean.events.is_empty());
+    assert_eq!(
+        boolean.ask,
+        Some(Ask::Question {
+            session: "ses_a".into(),
+            id: "frm_2".into(),
+        })
+    );
+}
+
 #[test]
 fn summaries_are_clipped_on_a_char_boundary() {
     let asked = Asked {

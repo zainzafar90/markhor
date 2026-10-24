@@ -91,6 +91,7 @@ impl Adapter for OpenCodeAdapter {
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
         let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
+        let (answers_tx, answers_rx) = mpsc::channel(DECISION_BUFFER);
 
         let setup = TurnSetup {
             request,
@@ -98,6 +99,7 @@ impl Adapter for OpenCodeAdapter {
             events: events_tx,
             interrupt: interrupt_rx,
             decisions: decisions_rx,
+            answers: answers_rx,
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
         };
@@ -108,8 +110,8 @@ impl Adapter for OpenCodeAdapter {
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,
+            answers: answers_tx,
             process_group,
-            answers: tokio::sync::mpsc::channel(16).0,
         })
     }
 

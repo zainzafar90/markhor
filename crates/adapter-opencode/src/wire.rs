@@ -36,6 +36,10 @@ struct Data {
     resources: Vec<String>,
     #[serde(default)]
     metadata: Value,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    fields: Value,
     /* form.created nests its id and session */
     #[serde(default)]
     form: Option<Box<Data>>,
@@ -119,8 +123,13 @@ fn bus_event(kind: &str, data: &Data) -> BusEvent {
         "permission.replied" if !data.request.is_empty() => BusEvent::PermissionSettled {
             id: data.request.clone(),
         },
-        "question.asked" | "form.created" if !data.id.is_empty() => BusEvent::Question {
+        "question.asked" if !data.id.is_empty() => BusEvent::Question {
             id: data.id.clone(),
+        },
+        "form.created" if !data.id.is_empty() => BusEvent::Form {
+            id: data.id.clone(),
+            title: data.title.clone(),
+            fields: data.fields.clone(),
         },
         "session.created" => match &data.parent {
             Some(parent) => BusEvent::ChildCreated {
