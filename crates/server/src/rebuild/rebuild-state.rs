@@ -1,10 +1,11 @@
 use rusqlite::{Connection, params};
 use zenro_contract::command::{CommandStatus, Receipt};
-use zenro_contract::event::ApprovalStatus;
+use zenro_contract::event::{ApprovalStatus, TitleSource};
 use zenro_contract::ids::{ApprovalId, ConversationId};
 
 use crate::approval::status::status_text as approval_text;
 use crate::command::status::status_text;
+use crate::conversation::title::title_source_text;
 use crate::journal::append::to_i64;
 use crate::op_error::OpError;
 use crate::rebuild::blocks::EventRow;
@@ -39,6 +40,20 @@ pub fn set_conversation(
         Some(value) => conn.execute(&sql, params![id.to_string(), value])?,
         None => conn.execute(&sql, params![id.to_string()])?,
     };
+
+    Ok(())
+}
+
+pub fn set_title(
+    conn: &Connection,
+    id: ConversationId,
+    title: &str,
+    source: Option<TitleSource>,
+) -> Result<(), OpError> {
+    conn.execute(
+        "UPDATE conversations SET title = ?2, title_source = ?3 WHERE conversation_id = ?1",
+        params![id.to_string(), title, source.map(title_source_text)],
+    )?;
 
     Ok(())
 }

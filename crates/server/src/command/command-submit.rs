@@ -15,6 +15,7 @@ use crate::command::status::{command_status, status_text};
 use crate::command::target::{
     active_run_matching, load_conversation, validate_harness, validate_shape,
 };
+use crate::conversation::title::title_first_message;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::{NewEvent, append, next_revision, next_seq, now};
 use crate::op_error::OpError;
@@ -170,6 +171,8 @@ fn accept(
     if interrupt.is_none() {
         enqueue_command(tx, conversation_id, body)?;
     }
+
+    title_first_message(tx, meta, &at, conversation_id, body, position)?;
 
     Ok(Accepted {
         reply: accepted_reply(meta, receipt, status, false),

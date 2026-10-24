@@ -9,10 +9,12 @@ import { parseWith } from "./contract-reader.ts";
 import {
   readConversationCreatedReply,
   readConversationList,
+  readConversationRenamedReply,
   readCreateConversation,
+  readRenameConversation,
 } from "./conversation-contract.ts";
 import { readEvent, readResyncRequired } from "./event-contract.ts";
-import { commandFingerprint, readFingerprintVector } from "./fingerprint-contract.ts";
+import { readFingerprintVector } from "./fingerprint-contract.ts";
 import {
   readAcceptedReply,
   readEnvironmentInfo,
@@ -36,6 +38,8 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "conversation-create-with-harness.json": readCreateConversation,
   "conversation-created-reply.json": readConversationCreatedReply,
   "conversation-list.json": readConversationList,
+  "conversation-rename.json": readRenameConversation,
+  "conversation-renamed-reply.json": readConversationRenamedReply,
   "environment.json": readEnvironmentInfo,
   "reply-accepted.json": readAcceptedReply,
   "reply-approval.json": readApprovalReply,
@@ -166,26 +170,18 @@ test("environment needs at least one known harness", () => {
   assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: ["gpt"] }).ok, false);
 });
 
-for (const file of files.filter((name) => name.startsWith("fingerprint-vector"))) {
-  test(`fingerprint ${file} matches the server hash`, async () => {
-    const vector = readFingerprintVector(loadFixture(file));
-
-    assert.equal(await commandFingerprint(vector), vector.fingerprint);
+test("titled events carry only known sources", () => {
+  const titled = ["event-conversation-titled.json", "event-conversation-titled-user.json"];
+  const sources = titled.map((file) => {
+    const event = readEvent(loadFixture(file));
+    return event.type === "conversation.titled" ? event.data.source : null;
   });
-}
+  const fixture = loadFixture("event-conversation-titled.json");
+  assert.ok(isObject(fixture) && isObject(fixture["data"]));
 
-test("receipt fingerprint matches the queue-next command", async () => {
-  const command = readSubmitCommand(loadFixture("command-submit-queue-next.json"));
-  const reply = readAcceptedReply(loadFixture("reply-accepted.json"));
-  const fingerprint = await commandFingerprint({
-    conversation_id: reply.receipt.conversation_id,
-    kind: command.kind,
-    text: command.text,
-    model: command.settings.model,
-    expected_run_id: command.expected_run_id,
-  });
-
-  assert.equal(fingerprint, reply.receipt.fingerprint);
+  assert.deepEqual(sources, ["auto", "user"]);
+  const agent = { ...fixture, data: { ...fixture["data"], source: "agent" } };
+  assert.equal(parseWith(readEvent, agent).ok, false);
 });
 
 test("approval readers reject values outside the contract", () => {

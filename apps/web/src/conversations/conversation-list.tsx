@@ -4,7 +4,9 @@ import { needsApproval } from "../approvals/approval-attention.ts";
 import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
+import { ConversationRow } from "./conversation-row.tsx";
 import type { CreationState } from "./use-conversation-creator.ts";
+import { useConversationRename } from "./use-conversation-rename.ts";
 import { useConversations } from "./use-conversations.ts";
 
 const STATUS_LABEL: Record<ConversationStatus | "creating" | "failed", string> = {
@@ -23,6 +25,7 @@ type Row = {
   status: keyof typeof STATUS_LABEL;
   harness: Harness | null;
   needsApproval: boolean;
+  known: boolean;
 };
 
 function rowsFor(
@@ -38,6 +41,7 @@ function rowsFor(
       status: state.kind,
       harness: state.harness,
       needsApproval: false,
+      known: false,
     }));
 
   return [
@@ -48,6 +52,7 @@ function rowsFor(
       status: item.status,
       harness: item.harness,
       needsApproval: needsApproval(item),
+      known: true,
     })),
   ];
 }
@@ -60,6 +65,7 @@ export type ConversationListProps = {
 
 export function ConversationList(props: ConversationListProps): ReactElement {
   const conversations = useConversations();
+  const rename = useConversationRename();
   const rows = rowsFor(conversations.data ?? [], props.creations);
 
   return (
@@ -82,12 +88,12 @@ export function ConversationList(props: ConversationListProps): ReactElement {
       )}
       <ul className="conversation-list">
         {rows.map((row) => (
-          <li key={row.id}>
-            <button
-              type="button"
-              className="conversation-row"
-              aria-current={row.id === props.selected ? "page" : undefined}
-              onClick={() => props.onSelect(row.id)}
+          <li key={row.id} className="conversation-item">
+            <ConversationRow
+              title={row.title}
+              current={row.id === props.selected}
+              onRename={row.known ? (title) => rename(row.id, title) : null}
+              onSelect={() => props.onSelect(row.id)}
             >
               <span className={`status-dot dot-${row.status}`} aria-hidden="true" />
               <span className="conversation-title">{row.title}</span>
@@ -96,7 +102,7 @@ export function ConversationList(props: ConversationListProps): ReactElement {
               {!row.needsApproval && (
                 <span className="visually-hidden">, {STATUS_LABEL[row.status]}</span>
               )}
-            </button>
+            </ConversationRow>
           </li>
         ))}
       </ul>

@@ -29,7 +29,7 @@ DELETE FROM blocks;
 UPDATE command_states SET status = 'queued', run_id = NULL, resolution = NULL;
 UPDATE approvals SET status = 'pending', resolved_at = NULL;
 UPDATE conversations SET revision = 0, next_ordinal = 1, queue_paused_reason = 'tampered',
-    resume_session_id = NULL, last_activity_at = 'x';
+    resume_session_id = NULL, last_activity_at = 'x', title = 'tampered', title_source = NULL;
 ";
 
 async fn send_and_wait(client: &Client, id: ConversationId, prompt: &str, until: CommandStatus) {
@@ -83,6 +83,21 @@ fn recovery_notes(snapshot: &Value) -> Vec<Value> {
         .collect()
 }
 
+fn assert_titles(snapshot: &Value) {
+    let titles: Vec<&str> = snapshot["list"]["conversations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|summary| summary["title"].as_str().unwrap())
+        .collect();
+
+    assert!(titles.contains(&"Renamed by hand"), "{titles:?}");
+    assert!(
+        titles.contains(&format!("{APPROVAL_DIRECTIVE} allow me").as_str()),
+        "{titles:?}"
+    );
+}
+
 async fn rebuild(dir: &Path) -> (bool, String) {
     let args: [&OsStr; 3] = ["rebuild".as_ref(), "--data-dir".as_ref(), dir.as_ref()];
     let output = zenro_cli(&args).await;
@@ -111,6 +126,16 @@ async fn rebuild_recreates_every_page_summary_and_search() {
 
     send_and_wait(&client, first, "show the readme", CommandStatus::Completed).await;
     send_and_wait(&client, first, "plain hello", CommandStatus::Completed).await;
+
+    let renamed = json!({ "title": "Renamed by hand" });
+
+    assert_eq!(
+        client
+            .post(&format!("/v1/conversations/{first}/title"), &renamed)
+            .await
+            .status,
+        200
+    );
     approve(&client, "allow me", "allow").await;
     approve(&client, "deny me", "deny").await;
     interrupt_and_cancel(&client, &adapter).await;
@@ -138,6 +163,7 @@ async fn rebuild_recreates_every_page_summary_and_search() {
     let after = snapshot(&server.client(), dir.path(), &QUERIES).await;
 
     assert_eq!(before["searches"][1]["hits"].as_array().unwrap().len(), 2);
+    assert_titles(&before);
     assert_eq!(
         recovery_notes(&before),
         vec![json!({ "outcome": "completed", "evidence": "fake history says completed" })]

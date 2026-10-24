@@ -11,6 +11,7 @@ export function newMockConversation(body: CreateConversation, harness: Harness):
   return {
     id: body.conversation_id,
     title: body.title ?? "New chat",
+    titleSource: null,
     cwd: body.cwd ?? `/mock/scratch/${body.conversation_id}`,
     requestedTitle: body.title,
     requestedCwd: body.cwd,

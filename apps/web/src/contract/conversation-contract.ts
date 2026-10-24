@@ -11,6 +11,19 @@ export const CONVERSATION_STATUSES = [
 
 export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
 
+export const TITLE_SOURCES = ["auto", "user"] as const;
+
+export type TitleSource = (typeof TITLE_SOURCES)[number];
+
+export type RenameConversation = { title: string };
+
+export type ConversationRenamedReply = {
+  environment_id: string;
+  replayed: boolean;
+  conversation_id: string;
+  title: string;
+};
+
 export type ConversationSummary = {
   conversation_id: string;
   title: string;
@@ -81,6 +94,26 @@ export function readCreateConversation(value: unknown): CreateConversation {
     title: body.nullableStr("title"),
     cwd: body.nullableStr("cwd"),
     harness: body.nullableOneOf("harness", HARNESSES),
+  };
+}
+
+export function readRenameConversation(value: unknown): RenameConversation {
+  return { title: readExact(value, "rename", ["title"]).str("title") };
+}
+
+export function readConversationRenamedReply(value: unknown): ConversationRenamedReply {
+  const reply = readExact(value, "renamed", [
+    "environment_id",
+    "replayed",
+    "conversation_id",
+    "title",
+  ]);
+
+  return {
+    environment_id: readUuid(reply, "environment_id"),
+    replayed: reply.bool("replayed"),
+    conversation_id: readUuid(reply, "conversation_id"),
+    title: reply.str("title"),
   };
 }
 

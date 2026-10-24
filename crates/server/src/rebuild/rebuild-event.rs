@@ -10,7 +10,7 @@ use crate::rebuild::blocks::{
     EventRow, approval_block, end_block, text_block, tool_call_block, tool_result_block, user_block,
 };
 use crate::rebuild::state::{
-    insert_command, resolve_approval, set_command, set_conversation, touch_conversation,
+    insert_command, resolve_approval, set_command, set_conversation, set_title, touch_conversation,
 };
 
 /* mirrors each write path, in journal order */
@@ -21,7 +21,11 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
     touch_conversation(conn, conversation, &envelope.at)?;
 
     match envelope.event {
-        Event::ConversationCreated { .. } | Event::RunUsage(_) => Ok(()),
+        Event::RunUsage(_) => Ok(()),
+        Event::ConversationCreated { title, .. } => set_title(conn, conversation, &title, None),
+        Event::ConversationTitled { title, source } => {
+            set_title(conn, conversation, &title, Some(source))
+        }
         Event::RunReconciled { outcome, evidence } => {
             set_recovery(conn, row.command()?, &RecoveryNote { outcome, evidence })
         }
