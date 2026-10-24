@@ -26,7 +26,7 @@ The event channel delivers events in order and ends with exactly one `Ended { st
   - `unknown` if the prompt was written and nothing came back. The server records that as `dispatch_unknown`.
 - The adapter kills its whole process group on interrupt and on drop.
 - Claude route: `claude -p --input-format stream-json --output-format stream-json --verbose
-  --permission-mode default`. The user's normal CLI login and settings. No SDK.
+  --include-partial-messages --permission-mode default`. The user's normal CLI login and settings. No SDK.
   - `--session-id <native_session_id>` until a run has seen `SessionStarted`; `--resume <id>` after that.
   - If stdout's `session_id` differs from the one passed, the turn ends `failed`.
   - *Default to confirm:* with `default` mode and no approvals UI, Claude can run only the tools the user's own

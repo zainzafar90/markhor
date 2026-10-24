@@ -7,7 +7,7 @@ Code rules: [ENGINEERING.md](../../../ENGINEERING.md). The old plan's PROTOCOL.m
 
 Zain wants a chat UI for native coding agents that feels instant at any thread length and
 never loses, duplicates or stalls a message across Mac and phone, even on a bad network.
-Wave 1 builds three pieces in parallel. This file is the only thing they share, so they fit together.
+Wave 1 builds three pieces in parallel. This file and the runtime design are the only things they share, so the pieces fit together.
 
 ## Wave 1 goal
 
