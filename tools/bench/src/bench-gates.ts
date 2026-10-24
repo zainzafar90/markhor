@@ -1,5 +1,6 @@
 import { max, percentile } from "./bench-stats.ts";
 import type { ColdOpenResult } from "./scenario-cold-open.ts";
+import type { FollowResult } from "./scenario-follow.ts";
 import type { OpenResult } from "./scenario-open.ts";
 import type { PreloadResult } from "./scenario-preload.ts";
 import type { ScrollResult } from "./scenario-scroll.ts";
@@ -19,6 +20,7 @@ export type Results = {
   stream: StreamResult;
   cold: ColdOpenResult;
   preload: PreloadResult;
+  follow: FollowResult;
 };
 
 export const KIB = 1024;
