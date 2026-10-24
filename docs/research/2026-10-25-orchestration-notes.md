@@ -59,3 +59,11 @@
 - Caching: initial prompt+tools fixed, later changes as deltas; cache warming at 90% TTL if saving ≥ $0.05; compaction keeps last 20k; children short retention, parent long.
 - Issues: forked children still miss parent cache (28 forks wrote 7.4M cache tokens, 14% of day; closed not planned); changing tools mid-run re-billed 156k/193k; dead children stay "running" (need reapers); orphan worktrees.
 - Portable to Zenro: fresh-context brief, hard caps, async + push completion, worktree per writer with clean-tree precondition and patch back, pointer + verdict not transcript, never change tools/MCP in resumed session, reapers. Not portable: tiny system prompt, cache warming, tool deltas, compaction control.
+
+## Benchmark design (2026-10-25, proof agent)
+- Blockers: V0 not single-agent on Codex (spawning on by default); child usage dropped in all three adapters; V2 needs a delegation prototype; `Usage.input_tokens` means different things per adapter (Codex includes cache reads, Claude excludes; OpenCode unverified) and 5 m / 1 h cache writes are merged.
+- Tasks: 36 (30 scored + 6 spare): 12 SWE-rebench Python (post-cutoff), 10 Multi-SWE-bench TS/Rust/Go, 14 private re-broken fixes from Zain's repos, including 4–5 multi-part parallel tasks. Native ARM setup, no Docker; held-out tests applied after the run.
+- Metrics from events/journal: accepted, cost per accepted change (ratio of sums, failures included), cache-read share, wall-clock to last run in the tree, children, interventions; missing child usage = unknown → lower bound.
+- Stats: paired log-ratio vs V0, task-clustered bootstrap; ~28 tasks × 2 repeats for 80% power at ln 0.7 (assumed sd); promote if estimate ≤ 0.70, CI upper < 1.0, quality gap lower bound > −10 pts. Review question needs ~150 planted severe bugs, McNemar.
+- Cost (API-equivalent, uncertain): ~$11 per task-repeat across arms (~16M tokens, ~90% cache reads); pilot 10×1 ≈ $110; full 30×2 ≈ $650 + $60 review set. Subscriptions: record quota %, spread over ~2 weeks.
+- Harness: tools/agent-bench via Zenro API, deterministic UUIDv7 ids per (plan, task, arm, repeat, attempt), resumable state files, 45-min cap, 3 concurrent, report as pure function of runs/.
