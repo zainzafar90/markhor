@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
-# {events, messages}, start "hang", grandchild. Steps: {emit, data} | {pending, data} |
-# {sleep} | {drop} | {wait} | {exit}; asks listed until replied. History: fake_history.py.
+# {events, messages}, start "hang", grandchild, prefix (new session ids).
+# Steps: {emit, data} | {pending, data} | {sleep} | {drop} | {wait} | {exit};
+# asks listed until replied. History: fake_history.py.
 import base64
 import json
 import os
@@ -135,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.stream()
         if parts == ["api", "session"] and method == "POST":
             with lock:
-                session = f"ses_fake{len(sessions) + 1}"
+                session = f"{conf.get('prefix', 'ses_fake')}{len(sessions) + 1}"
                 sessions[session] = body
             return self.reply(200, {"data": {"id": session, "model": (body or {}).get("model")}})
         if len(parts) < 3 or parts[:2] != ["api", "session"]:
