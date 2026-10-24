@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { ApprovalChip } from "../approvals/approval-chip.tsx";
 import { PendingSends } from "../send/pending-sends.tsx";
 import { BlockRow } from "./block-row.tsx";
 import { useBlockOrder, useTranscriptPhase } from "./transcript-hooks.ts";
@@ -105,6 +106,7 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
           ))}
         </div>
         <PendingSends store={store} />
+        <ApprovalChip store={store} order={order} viewport={viewport} virtualizer={virtualizer} />
         {phase.kind === "ready" && phase.window === "history" && (
           <div className="history-newer">
             <span>Showing older messages.</span>{" "}
