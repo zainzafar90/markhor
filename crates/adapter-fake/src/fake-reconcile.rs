@@ -2,6 +2,7 @@ use tokio::sync::oneshot;
 use zenro_contract::reconcile::Reconciled;
 
 pub const RECONCILE_DIRECTIVE: &str = "[fake:reconcile=";
+pub const RECONCILE_ENV: &str = "ZENRO_FAKE_RECONCILE";
 
 /* what the fake's history implies for a prompt */
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,7 +15,12 @@ pub enum ReconcilePlan {
 pub fn plan_from_prompt(prompt: &str) -> Option<ReconcilePlan> {
     let start = prompt.find(RECONCILE_DIRECTIVE)? + RECONCILE_DIRECTIVE.len();
     let rest = &prompt[start..];
-    let body = &rest[..rest.find(']')?];
+
+    plan_from_body(&rest[..rest.find(']')?])
+}
+
+/* OUTCOME or completed:TEXT */
+pub fn plan_from_body(body: &str) -> Option<ReconcilePlan> {
     let (outcome, text) = match body.split_once(':') {
         Some((outcome, text)) => (outcome, Some(text.to_owned())),
         None => (body, None),
@@ -58,5 +64,11 @@ mod tests {
         );
         assert_eq!(plan_from_prompt("[fake:reconcile=nope]"), None);
         assert_eq!(plan_from_prompt("plain prompt"), None);
+        assert_eq!(
+            plan_from_body("not_started"),
+            Some(ReconcilePlan::Answer(Reconciled::NotStarted {
+                evidence: "fake history says not_started".to_owned(),
+            }))
+        );
     }
 }

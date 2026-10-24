@@ -14,5 +14,5 @@ mod fake_turn;
 pub use fake_adapter::FakeAdapter;
 pub use fake_barriers::{Barriers, Point};
 pub use fake_child::CHILD_DIRECTIVE;
-pub use fake_reconcile::RECONCILE_DIRECTIVE;
+pub use fake_reconcile::{RECONCILE_DIRECTIVE, RECONCILE_ENV};
 pub use fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script, Step};

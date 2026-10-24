@@ -47,18 +47,18 @@ impl Adapters {
 pub fn select_adapters(harnesses: &[Harness], barriers: Arc<Barriers>) -> Result<Adapters, String> {
     let entries = harnesses
         .iter()
-        .map(|harness| (*harness, build_adapter(*harness, barriers.clone())))
-        .collect();
+        .map(|harness| Ok((*harness, build_adapter(*harness, barriers.clone())?)))
+        .collect::<Result<_, String>>()?;
 
     Adapters::new(entries)
 }
 
 /* the one place a new adapter gets wired */
-fn build_adapter(harness: Harness, barriers: Arc<Barriers>) -> Arc<dyn Adapter> {
-    match harness {
+fn build_adapter(harness: Harness, barriers: Arc<Barriers>) -> Result<Arc<dyn Adapter>, String> {
+    Ok(match harness {
         Harness::Claude => Arc::new(ClaudeAdapter::from_env()),
         Harness::Codex => Arc::new(CodexAdapter::from_env()),
-        Harness::Fake => FakeAdapter::new(barriers),
+        Harness::Fake => FakeAdapter::from_env(barriers)?,
         Harness::Opencode => Arc::new(OpenCodeAdapter::from_env()),
-    }
+    })
 }

@@ -9,7 +9,9 @@ use zenro_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
 
 use crate::fake_barriers::Barriers;
 use crate::fake_child::{CHILD_DIRECTIVE, ChildGroup};
-use crate::fake_reconcile::{ReconcilePlan, answered, plan_from_prompt};
+use crate::fake_reconcile::{
+    RECONCILE_ENV, ReconcilePlan, answered, plan_from_body, plan_from_prompt,
+};
 use crate::fake_script::Script;
 use crate::fake_turn::Turn;
 
@@ -24,19 +26,39 @@ pub struct FakeAdapter {
     decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
     reconciles: Mutex<Vec<ReconcileRequest>>,
     hanging: Mutex<Vec<oneshot::Sender<Reconciled>>>,
+    reconcile_override: Option<ReconcilePlan>,
     barriers: Arc<Barriers>,
 }
 
 impl FakeAdapter {
     pub fn new(barriers: Arc<Barriers>) -> Arc<Self> {
-        Arc::new(Self {
+        Arc::new(Self::with_override(barriers, None))
+    }
+
+    /* the env answer beats each prompt's directive */
+    pub fn from_env(barriers: Arc<Barriers>) -> Result<Arc<Self>, String> {
+        let plan = match std::env::var(RECONCILE_ENV) {
+            Ok(body) => Some(
+                plan_from_body(&body)
+                    .ok_or_else(|| format!("{RECONCILE_ENV}={body} is not a reconcile answer"))?,
+            ),
+            Err(std::env::VarError::NotPresent) => None,
+            Err(error) => return Err(format!("{RECONCILE_ENV}: {error}")),
+        };
+
+        Ok(Arc::new(Self::with_override(barriers, plan)))
+    }
+
+    fn with_override(barriers: Arc<Barriers>, reconcile_override: Option<ReconcilePlan>) -> Self {
+        Self {
             plans: Mutex::new(VecDeque::new()),
             starts: Mutex::new(Vec::new()),
             decisions: Arc::new(Mutex::new(Vec::new())),
             reconciles: Mutex::new(Vec::new()),
             hanging: Mutex::new(Vec::new()),
+            reconcile_override,
             barriers,
-        })
+        }
     }
 
     pub fn barriers(&self) -> Arc<Barriers> {
@@ -127,7 +149,10 @@ impl Adapter for FakeAdapter {
         &self,
         request: ReconcileRequest,
     ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
-        let plan = plan_from_prompt(&request.prompt);
+        let plan = self
+            .reconcile_override
+            .clone()
+            .or_else(|| plan_from_prompt(&request.prompt));
 
         lock(&self.reconciles).push(request);
 
