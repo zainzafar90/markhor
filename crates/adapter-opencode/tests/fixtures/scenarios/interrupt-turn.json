@@ -1,0 +1,50 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    }
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "Working"
+   }
+  },
+  {
+   "wait": "interrupt"
+  },
+  {
+   "emit": "session.step.failed",
+   "data": {
+    "sessionID": "{{session}}",
+    "error": {
+     "type": "aborted",
+     "message": "Step interrupted"
+    }
+   }
+  },
+  {
+   "emit": "session.execution.interrupted",
+   "data": {
+    "sessionID": "{{session}}",
+    "reason": "user"
+   }
+  }
+ ]
+}

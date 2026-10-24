@@ -1,0 +1,115 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "ses_someone_else",
+    "assistantMessageID": "msg_x",
+    "ordinal": 0,
+    "delta": "NOT MINE"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    }
+   }
+  },
+  {
+   "emit": "session.reasoning.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "The user wants"
+   }
+  },
+  {
+   "emit": "session.reasoning.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": " a greeting."
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "Hello"
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": " there"
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "!"
+   }
+  },
+  {
+   "emit": "session.step.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "finish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 18,
+     "output": 12,
+     "reasoning": 3,
+     "cache": {
+      "read": 400,
+      "write": 20
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.usage.updated",
+   "data": {
+    "sessionID": "{{session}}",
+    "cost": 0,
+    "tokens": {
+     "input": 18,
+     "output": 12,
+     "reasoning": 3,
+     "cache": {
+      "read": 400,
+      "write": 20
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ]
+}

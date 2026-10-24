@@ -1,0 +1,125 @@
+use std::time::Duration;
+
+use serde_json::Value;
+use tokio::task::JoinError;
+use tokio::time::{sleep, timeout};
+
+use crate::drive::{Driver, Outcome};
+use crate::http::{HttpError, Reply};
+use crate::normalize::Step;
+use crate::sse::EventStream;
+
+const RECONNECT_ATTEMPTS: u32 = 5;
+const RECONNECT_DELAY: Duration = Duration::from_millis(200);
+const RECONNECT_OPEN: Duration = Duration::from_secs(2);
+const PROMPT_SETTLE: Duration = Duration::from_secs(2);
+
+impl Driver {
+    pub async fn on_prompt(
+        &mut self,
+        joined: Result<Result<Reply, HttpError>, JoinError>,
+    ) -> Option<Outcome> {
+        match joined {
+            Ok(Ok(reply)) if reply.is_success() => {
+                self.facts.prompt_accepted = true;
+                self.anchor = reply.json().ok().and_then(|value| {
+                    value
+                        .pointer("/data/id")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned)
+                });
+            }
+            Ok(Ok(reply)) => {
+                return Some(Outcome::Rejected(format!(
+                    "OpenCode rejected the prompt: {}",
+                    reply.excerpt()
+                )));
+            }
+            Ok(Err(HttpError::Unreachable(reason))) => {
+                return Some(Outcome::Rejected(format!(
+                    "prompt never reached OpenCode: {reason}"
+                )));
+            }
+            Ok(Err(HttpError::Unanswered(reason))) => {
+                tracing::warn!(%reason, "opencode prompt outcome unknown");
+                self.facts.prompt_accepted = true;
+            }
+            Err(error) => {
+                tracing::warn!(%error, "opencode prompt task failed");
+                self.facts.prompt_accepted = true;
+            }
+        }
+
+        if self.facts.interrupted {
+            self.send_interrupt();
+        }
+
+        if !self.reconcile_pending {
+            return None;
+        }
+
+        self.reconcile_pending = false;
+
+        match self.reconcile().await {
+            Ok(step) => self.apply(step).await,
+            Err(reason) => Some(Outcome::NoResult(Some(reason))),
+        }
+    }
+
+    /* a server that died may still have answered */
+    pub async fn resolve_prompt(&mut self) {
+        let Some(task) = self.prompt.take() else {
+            return;
+        };
+
+        match timeout(PROMPT_SETTLE, task).await {
+            Ok(Ok(Ok(reply))) => self.facts.prompt_accepted = reply.is_success(),
+            Ok(Ok(Err(HttpError::Unreachable(_)))) => self.facts.prompt_accepted = false,
+            _ => self.facts.prompt_accepted = true,
+        }
+    }
+
+    /* the bus never replays missed events */
+    pub async fn recover(&mut self) -> Result<(EventStream, Step), Option<String>> {
+        self.normalizer.degraded = true;
+
+        for attempt in 1..=RECONNECT_ATTEMPTS {
+            if self.live.is_gone() {
+                return Err(None);
+            }
+
+            sleep(RECONNECT_DELAY).await;
+
+            match EventStream::open(&self.live.endpoint, RECONNECT_OPEN).await {
+                Ok(stream) => {
+                    let step = self.reconcile().await.map_err(Some)?;
+
+                    tracing::info!(attempt, "opencode event stream reconnected");
+
+                    return Ok((stream, step));
+                }
+                Err(error) => tracing::debug!(attempt, %error, "opencode stream reconnect failed"),
+            }
+        }
+
+        if self.live.is_gone() {
+            return Err(None);
+        }
+
+        Err(Some(
+            "OpenCode event stream lost and did not reconnect".to_owned(),
+        ))
+    }
+
+    pub async fn reconcile(&mut self) -> Result<Step, String> {
+        let Some(anchor) = self.anchor.clone() else {
+            self.reconcile_pending = self.prompt.is_some();
+
+            return Ok(Step::default());
+        };
+
+        let messages = self.api.messages().await?;
+
+        Ok(self.normalizer.reconcile(&messages, &anchor))
+    }
+}
