@@ -75,3 +75,20 @@ async fn a_dead_server_is_restarted_for_the_next_turn() {
     assert_eq!(text_of(&events), "Hello there!");
     assert_ne!(dying.logged_pid("pid"), healthy.logged_pid("pid"));
 }
+
+#[tokio::test]
+async fn turns_report_the_shared_server_group() {
+    let fake = fake("text-turn");
+    let adapter = fake.adapter(fast_timeouts());
+
+    let mut first = adapter.start_turn(fake.request()).unwrap();
+
+    collect(&mut first).await;
+
+    let second = adapter.start_turn(fake.request()).unwrap();
+    let group = u32::try_from(fake.logged_pid("pid")).unwrap();
+
+    assert_eq!(first.process_group, Some(group));
+    assert_eq!(second.process_group, Some(group));
+    assert_eq!(fake.calls("GET", "/api/info").len(), 1, "one shared server");
+}
