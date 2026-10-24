@@ -12,6 +12,9 @@ mod messages;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
+mod reconcile;
+mod reconcile_history;
+mod rfc3339;
 mod session;
 mod stdin;
 mod turn;

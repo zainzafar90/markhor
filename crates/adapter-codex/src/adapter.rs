@@ -1,12 +1,14 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
 };
+use crate::reconcile::reconcile_thread;
 use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
@@ -18,6 +20,7 @@ pub struct Timeouts {
     pub silence: Duration,
     pub interrupt_grace: Duration,
     pub kill_grace: Duration,
+    pub reconcile: Duration,
 }
 
 impl Default for Timeouts {
@@ -27,6 +30,7 @@ impl Default for Timeouts {
             silence: Duration::from_secs(600),
             interrupt_grace: Duration::from_secs(5),
             kill_grace: Duration::from_secs(2),
+            reconcile: Duration::from_secs(30),
         }
     }
 }
@@ -95,5 +99,45 @@ impl Adapter for CodexAdapter {
             decisions: decisions_tx,
             process_group: Some(leader),
         })
+    }
+
+    fn reconcile(
+        &self,
+        request: ReconcileRequest,
+    ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
+        let (sender, receiver) = oneshot::channel();
+
+        /* Codex never picks a non-UUID id */
+        if !request.resume && uuid::Uuid::parse_str(&request.native_session_id.0).is_err() {
+            let _ = sender.send(Reconciled::NotStarted {
+                evidence: "codex never assigned this thread".to_owned(),
+            });
+
+            return Ok(receiver);
+        }
+
+        if !std::path::Path::new(&request.cwd).is_dir() {
+            return Err(AdapterError::InvalidRequest(
+                "cwd is not an existing directory".to_owned(),
+            ));
+        }
+
+        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
+
+        let runtime = tokio::runtime::Handle::try_current()
+            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
+
+        let (child, group, _) = spawn_app_server(&binary, &request.cwd)?;
+        let limit = self.timeouts.reconcile;
+
+        runtime.spawn(async move {
+            let answer = reconcile_thread(child, group, &request, limit).await;
+
+            if sender.send(answer).is_err() {
+                tracing::debug!("reconcile answer had no listener");
+            }
+        });
+
+        Ok(receiver)
     }
 }

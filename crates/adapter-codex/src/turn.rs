@@ -123,7 +123,7 @@ async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeout
     }
 }
 
-async fn log_stderr(stderr: ChildStderr) {
+pub async fn log_stderr(stderr: ChildStderr) {
     let mut lines = BufReader::new(stderr).lines();
 
     loop {
