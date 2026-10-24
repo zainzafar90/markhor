@@ -12,10 +12,9 @@ use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::question::request::record_question;
 use crate::run::coalesce::{BlockCursor, Chunk, Coalescer};
-use crate::run::record::{
-    DeltaKind, RunOutcome, RunScope, record_delta, record_started, record_usage,
-};
+use crate::run::record::{DeltaKind, RunOutcome, RunScope, record_delta, record_started};
 use crate::run::tools::{record_tool_call, record_tool_result};
+use crate::run::usage::record_usage;
 
 const INTERRUPT_GRACE: Duration = Duration::from_secs(30);
 

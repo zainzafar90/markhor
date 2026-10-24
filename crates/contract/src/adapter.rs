@@ -1,5 +1,6 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
+use crate::chat_settings::Subagents;
 use crate::ids::{NativeSessionId, RunId};
 use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
@@ -22,6 +23,8 @@ pub struct TurnRequest {
     pub resume: bool,
     /* read-only folders; deny writes to them */
     pub references: Vec<ReferenceDir>,
+    /* off: the agent cannot spawn its own */
+    pub subagents: Subagents,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

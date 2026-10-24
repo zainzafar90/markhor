@@ -80,6 +80,7 @@ async fn drive(
         native_session_id: claim.native_session_id,
         resume: claim.resume,
         references,
+        subagents: claim.subagents,
     };
 
     let (handle, owned) = match start_turn(ctx, claim.harness, request).await {

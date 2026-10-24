@@ -35,7 +35,8 @@ UPDATE approvals SET status = 'pending', resolved_at = NULL;
 UPDATE questions SET status = 'pending', answers = '[]', answered_at = NULL;
 UPDATE conversations SET revision = 0, next_ordinal = 1, queue_paused_reason = 'tampered',
     resume_session_id = NULL, last_activity_at = 'x', title = 'tampered', title_source = NULL,
-    project_id = NULL, worktree_id = NULL, archived_at = NULL;
+    project_id = NULL, worktree_id = NULL, archived_at = NULL, subagents = 'off';
+DELETE FROM usage_checkpoints;
 DELETE FROM worktrees;
 DELETE FROM project_references;
 DELETE FROM projects;

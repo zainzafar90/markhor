@@ -7,5 +7,6 @@
   "default_model": "default",
   "harness": "claude",
   "project_id": null,
-  "worktree_id": null
+  "worktree_id": null,
+  "subagents": "on"
 }

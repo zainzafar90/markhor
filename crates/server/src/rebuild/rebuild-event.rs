@@ -12,9 +12,11 @@ use crate::rebuild::blocks::{
 };
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
-    insert_command, resolve_approval, set_command, set_conversation, set_title, touch_conversation,
+    insert_command, resolve_approval, set_command, set_conversation, set_subagents, set_title,
+    touch_conversation,
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
+use crate::run::usage::save_checkpoint;
 
 /* mirrors each write path, in journal order */
 pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), OpError> {
@@ -27,7 +29,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
     touch_conversation(conn, conversation, &envelope.at)?;
 
     match envelope.event {
-        Event::RunUsage(_) => Ok(()),
+        Event::RunUsage(usage) => save_checkpoint(conn, conversation, &usage),
         event @ (Event::ConversationArchived {}
         | Event::ConversationUnarchived {}
         | Event::ProjectCreated(_)
@@ -39,10 +41,17 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             replay_chat_workspace(conn, conversation, &envelope.at, event)
         }
         Event::ConversationCreated {
-            title, project_id, ..
+            title,
+            project_id,
+            subagents,
+            ..
         } => {
             set_title(conn, conversation, &title, None)?;
+            set_subagents(conn, conversation, subagents)?;
             join_project(conn, conversation, project_id, &envelope.at)
+        }
+        Event::ConversationSettingsChanged { subagents } => {
+            set_subagents(conn, conversation, subagents)
         }
         Event::ConversationTitled { title, source } => {
             set_title(conn, conversation, &title, Some(source))

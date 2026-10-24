@@ -6,7 +6,8 @@ use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, T
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::launch::{
-    BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
+    APP_SERVER, BINARY_ENV, app_server_args, configured_binary, resolve_binary, spawn_app_server,
+    validate_request,
 };
 use crate::reconcile::reconcile_thread;
 use crate::reference::ReferenceGuard;
@@ -76,7 +77,8 @@ impl Adapter for CodexAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let (child, group, leader) = spawn_app_server(&binary, &request.cwd)?;
+        let args = app_server_args(request.subagents);
+        let (child, group, leader) = spawn_app_server(&binary, &request.cwd, args)?;
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
@@ -133,7 +135,7 @@ impl Adapter for CodexAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let (child, group, _) = spawn_app_server(&binary, &request.cwd)?;
+        let (child, group, _) = spawn_app_server(&binary, &request.cwd, &APP_SERVER)?;
         let limit = self.timeouts.reconcile;
 
         runtime.spawn(async move {

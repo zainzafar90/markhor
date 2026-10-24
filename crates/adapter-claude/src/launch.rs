@@ -5,6 +5,7 @@ use std::process::Stdio;
 use serde_json::json;
 use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
+use zenro_contract::chat_settings::Subagents;
 
 use crate::reference::ReferenceGuard;
 
@@ -19,6 +20,9 @@ const NESTED_MARKERS: [&str; 4] = [
     "CLAUDE_CODE_SSE_PORT",
     "CLAUDE_AGENT_SDK_VERSION",
 ];
+
+/* Agent is the 2.1.310 name; Task its alias */
+pub const SUBAGENT_TOOLS: [&str; 2] = ["Agent", "Task"];
 
 pub fn configured_binary(explicit: Option<PathBuf>, env_value: Option<OsString>) -> PathBuf {
     if let Some(path) = explicit {
@@ -114,17 +118,13 @@ pub fn turn_args(request: &TurnRequest, roots: &[PathBuf]) -> Vec<String> {
         args.push(model.clone());
     }
 
-    args.extend(reference_args(roots));
+    args.extend(permission_args(roots, request.subagents));
 
     args
 }
 
 /* deny rules beat any allow rule */
-fn reference_args(roots: &[PathBuf]) -> Vec<String> {
-    if roots.is_empty() {
-        return Vec::new();
-    }
-
+fn permission_args(roots: &[PathBuf], subagents: Subagents) -> Vec<String> {
     let mut args = Vec::new();
     let mut deny = Vec::new();
 
@@ -134,6 +134,14 @@ fn reference_args(roots: &[PathBuf]) -> Vec<String> {
         deny.push(format!("Edit(/{root}/**)"));
         args.push("--add-dir".to_owned());
         args.push(root);
+    }
+
+    if subagents == Subagents::Off {
+        deny.extend(SUBAGENT_TOOLS.map(str::to_owned));
+    }
+
+    if deny.is_empty() {
+        return args;
     }
 
     args.push("--settings".to_owned());

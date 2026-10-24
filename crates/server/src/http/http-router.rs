@@ -21,6 +21,7 @@ use crate::http::question_routes::post_question_answer;
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
+use crate::http::settings_routes::post_settings;
 use crate::http::worktree_routes::{
     get_worktrees, post_archive, post_unarchive, post_worktree_remove,
 };
@@ -41,6 +42,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/commands", post(post_command))
         .route("/conversations/{id}/queue/resume", post(post_queue_resume))
         .route("/conversations/{id}/title", post(post_title))
+        .route("/conversations/{id}/settings", post(post_settings))
         .route("/conversations/{id}/blocks", get(get_blocks))
         .route("/commands/{command_id}/resolve", post(post_resolve))
         .route(

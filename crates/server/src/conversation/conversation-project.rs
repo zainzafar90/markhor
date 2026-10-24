@@ -10,6 +10,7 @@ use crate::conversation::create::{
     CreateContext, DEFAULT_MODEL, Stored, chat_event, insert, reply,
 };
 use crate::conversation::existing::{replay, require_enabled};
+use crate::conversation::settings::requested_subagents;
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::project::row::{find_project, live_project};
@@ -95,6 +96,7 @@ pub async fn create_project_chat(
                 harness,
                 project_id: Some(project_id),
                 worktree_id: facts.as_ref().map(|facts| facts.worktree_id),
+                subagents: requested_subagents(&body, harness),
             };
 
             insert(tx, meta, &body, &stored, &at)?;

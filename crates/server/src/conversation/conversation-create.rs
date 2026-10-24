@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use rusqlite::{Connection, params};
 use zenro_adapter_fake::Barriers;
+use zenro_contract::chat_settings::Subagents;
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{ConversationId, NativeSessionId, ProjectId, WorktreeId};
@@ -12,6 +13,7 @@ use crate::adapter_select::Adapters;
 use crate::conversation::existing::{replay, require_enabled};
 use crate::conversation::input::{resolve_cwd, validate_title};
 use crate::conversation::project::create_project_chat;
+use crate::conversation::settings::requested_subagents;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
@@ -34,6 +36,7 @@ pub struct Stored {
     pub harness: Harness,
     pub project_id: Option<ProjectId>,
     pub worktree_id: Option<WorktreeId>,
+    pub subagents: Subagents,
 }
 
 pub async fn create_conversation(
@@ -73,6 +76,7 @@ pub async fn create_conversation(
                 harness,
                 project_id: None,
                 worktree_id: None,
+                subagents: requested_subagents(&body, harness),
             };
 
             insert(tx, meta, &body, &stored, &now(tx)?)?;
@@ -94,8 +98,8 @@ pub fn insert(
 
     conn.execute(
         "INSERT INTO conversations (conversation_id, title, cwd, default_model, request_title,
-             request_cwd, native_session_id, last_activity_at, harness, project_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+             request_cwd, native_session_id, last_activity_at, harness, project_id, subagents)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
         params![
             body.conversation_id.to_string(),
             stored.title,
@@ -107,6 +111,7 @@ pub fn insert(
             at,
             stored.harness.as_str(),
             stored.project_id.map(|id| id.to_string()),
+            stored.subagents.as_str(),
         ],
     )?;
 
@@ -116,6 +121,7 @@ pub fn insert(
         cwd: stored.cwd.clone(),
         harness: stored.harness,
         project_id: stored.project_id,
+        subagents: stored.subagents,
     };
 
     append(conn, meta, at, chat_event(body.conversation_id, event))?;
@@ -138,6 +144,7 @@ pub fn reply(
         harness: stored.harness,
         project_id: stored.project_id,
         worktree_id: stored.worktree_id,
+        subagents: stored.subagents,
     }
 }
 

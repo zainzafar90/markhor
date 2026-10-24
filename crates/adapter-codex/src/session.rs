@@ -12,7 +12,10 @@ use crate::wire::{
 pub enum Advance {
     Ignore,
     OpenThread(Vec<String>),
-    StartTurn { started: AdapterEvent, line: String },
+    StartTurn {
+        started: Box<AdapterEvent>,
+        line: String,
+    },
     TurnAccepted,
     Reject(TurnEnd),
 }
@@ -110,10 +113,10 @@ impl Session {
         self.thread_id = Some(thread.to_owned());
 
         Advance::StartTurn {
-            started: AdapterEvent::SessionStarted {
+            started: Box::new(AdapterEvent::SessionStarted {
                 native_session_id: NativeSessionId(thread.to_owned()),
                 model,
-            },
+            }),
             line: turn_line(thread, &self.request),
         }
     }
@@ -127,6 +130,7 @@ fn reject(error: String) -> Advance {
 mod tests {
     use super::*;
     use serde_json::json;
+    use zenro_contract::chat_settings::Subagents;
     use zenro_contract::ids::RunId;
 
     fn session(resume: bool) -> Session {
@@ -138,6 +142,7 @@ mod tests {
             native_session_id: NativeSessionId("0190f0a0-0000-7000-8000-000000000001".into()),
             resume,
             references: Vec::new(),
+            subagents: Subagents::On,
         })
     }
 
@@ -152,7 +157,7 @@ mod tests {
         };
 
         assert_eq!(
-            started,
+            *started,
             AdapterEvent::SessionStarted {
                 native_session_id: NativeSessionId("codex-own".into()),
                 model: "gpt-5".into(),

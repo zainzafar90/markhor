@@ -2,11 +2,10 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::usage::Usage;
 
 use crate::ending::{TurnEnd, turn_end};
 use crate::items::{ToolItem, tool_item};
-use crate::usage::add_usage;
+use crate::usage::UsageTrack;
 use crate::wire::text_at;
 
 #[derive(Debug, Default)]
@@ -31,7 +30,7 @@ pub struct Normalizer {
     streamed: HashSet<String>,
     declined: HashSet<String>,
     file_changes: HashMap<String, Value>,
-    usage: Option<Usage>,
+    usage: UsageTrack,
 }
 
 impl Normalizer {
@@ -45,6 +44,7 @@ impl Normalizer {
         let from = text_at(params, "/threadId");
 
         if thread.is_some_and(|ours| !from.is_empty() && from != ours) {
+            self.usage.saw_child();
             tracing::debug!(
                 method,
                 from,
@@ -74,7 +74,7 @@ impl Normalizer {
             "item/started" => Normalized::events(self.item_started(&params["item"])),
             "item/completed" => Normalized::events(self.item_completed(&params["item"])),
             "thread/tokenUsage/updated" => {
-                add_usage(&mut self.usage, params);
+                self.usage.update(params);
 
                 Normalized::default()
             }
@@ -85,7 +85,7 @@ impl Normalizer {
             "turn/completed" => Normalized {
                 events: self
                     .usage
-                    .take()
+                    .finish()
                     .map(AdapterEvent::Usage)
                     .into_iter()
                     .collect(),

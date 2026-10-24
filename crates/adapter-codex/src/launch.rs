@@ -4,12 +4,33 @@ use std::process::Stdio;
 
 use tokio::process::{Child, Command};
 use zenro_contract::adapter::{AdapterError, TurnRequest};
+use zenro_contract::chat_settings::Subagents;
 
 use crate::group::ProcessGroup;
 
 pub const BINARY_ENV: &str = "ZENRO_CODEX_BIN";
 
 const DEFAULT_BINARY: &str = "codex";
+
+pub const APP_SERVER: [&str; 1] = ["app-server"];
+
+/* 0.164: v2 ignores agents.enabled; disable all three */
+const NO_SUBAGENTS: [&str; 7] = [
+    "app-server",
+    "-c",
+    "agents.enabled=false",
+    "--disable",
+    "multi_agent",
+    "--disable",
+    "multi_agent_v2",
+];
+
+pub fn app_server_args(subagents: Subagents) -> &'static [&'static str] {
+    match subagents {
+        Subagents::On => &APP_SERVER,
+        Subagents::Off => &NO_SUBAGENTS,
+    }
+}
 
 pub fn configured_binary(explicit: Option<PathBuf>, env_value: Option<OsString>) -> PathBuf {
     if let Some(path) = explicit {
@@ -77,9 +98,10 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
 pub fn spawn_app_server(
     binary: &Path,
     cwd: &str,
+    args: &[&str],
 ) -> Result<(Child, ProcessGroup, u32), AdapterError> {
     let mut child = Command::new(binary)
-        .arg("app-server")
+        .args(args)
         .current_dir(cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -110,6 +132,7 @@ pub fn spawn_app_server(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use zenro_contract::chat_settings::Subagents;
     use zenro_contract::ids::{NativeSessionId, RunId};
 
     fn request(resume: bool, session: &str) -> TurnRequest {
@@ -121,6 +144,7 @@ mod tests {
             native_session_id: NativeSessionId(session.into()),
             resume,
             references: Vec::new(),
+            subagents: Subagents::On,
         }
     }
 

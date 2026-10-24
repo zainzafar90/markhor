@@ -8,4 +8,5 @@ mod interrupt;
 mod question;
 mod reconcile;
 mod reference;
+mod subagents;
 mod turn;

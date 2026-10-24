@@ -7,6 +7,7 @@ use crate::launch::model_ref;
 use crate::reference::with_rules;
 use crate::server::{Live, Starting};
 use crate::sse::EventStream;
+use crate::subagents::retired_rules;
 
 pub struct Prepared {
     pub live: Live,
@@ -37,7 +38,9 @@ pub async fn prepare(
             lookup.set_model(model).await?;
         }
 
-        if let Some(permissions) = with_rules(&info.permissions, rules) {
+        let retired = retired_rules(request.subagents);
+
+        if let Some(permissions) = with_rules(&info.permissions, rules, &retired) {
             lookup.set_permissions(permissions).await?;
         }
 
