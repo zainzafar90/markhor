@@ -41,6 +41,7 @@ install -d -m 700 "$HOME/.zenro" "$config_dir"
 install -d "$bin_dir" "$share_dir" "$unit_dir"
 install -m 755 target/release/zenro "$bin_dir/zenro.new"
 mv "$bin_dir/zenro.new" "$bin_dir/zenro"
+install -m 755 deploy/linux/zenro-offsite.sh "$bin_dir/zenro-offsite"
 
 rm -rf "$share_dir/web.new"
 cp -R apps/web/dist "$share_dir/web.new"
