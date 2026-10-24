@@ -77,7 +77,7 @@ test("folding every event fixture yields the server's blocks", async () => {
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));
 
   assert.deepEqual(snapshot(store), expected);
-  assert.equal(store.appliedSeq(), 15);
+  assert.equal(store.appliedSeq(), 18);
 });
 
 test("folding is idempotent by seq", async () => {

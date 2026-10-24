@@ -1,6 +1,6 @@
 import type { ApprovalDecision } from "../contract/approval-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
-import type { CreateConversation } from "../contract/conversation-contract.ts";
+import type { CreateConversation, RenameConversation } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { OkReply, ResolveCommand } from "../contract/reply-contract.ts";
 import { PAGE_LIMIT, type ApiResult } from "../api/zenro-api.ts";
@@ -13,6 +13,7 @@ import { RECOVERED_PAUSE_REASON } from "./mock-recovery.ts";
 import { startMockRun } from "./mock-run.ts";
 import { searchMock } from "./mock-search.ts";
 import { summarize } from "./mock-summary.ts";
+import { renameMockConversation } from "./mock-title.ts";
 
 export type MockServer = ReturnType<typeof createMockServer>;
 
@@ -107,6 +108,8 @@ export function createMockServer(options: MockServerOptions) {
   return {
     journal,
     createConversation: (body: CreateConversation) => createMockConversation(journal, body),
+    renameConversation: (conversationId: string, body: RenameConversation) =>
+      renameMockConversation(journal, conversationId, body),
     submitCommand: (conversationId: string, body: SubmitCommand) =>
       submitMockCommand(journal, conversationId, body, drain),
     resolveCommand,

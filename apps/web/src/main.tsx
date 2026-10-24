@@ -15,6 +15,7 @@ import "./styles/approval.css";
 import "./styles/composer.css";
 import "./styles/harness.css";
 import "./styles/search.css";
+import "./styles/title.css";
 import "./styles/dev.css";
 
 const root = document.getElementById("root");

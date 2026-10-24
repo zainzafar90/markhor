@@ -9,7 +9,9 @@ import { parseWith } from "./contract-reader.ts";
 import {
   readConversationCreatedReply,
   readConversationList,
+  readConversationRenamedReply,
   readCreateConversation,
+  readRenameConversation,
 } from "./conversation-contract.ts";
 import { readEvent, readResyncRequired } from "./event-contract.ts";
 import { readFingerprintVector } from "./fingerprint-contract.ts";
@@ -36,6 +38,8 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "conversation-create-with-harness.json": readCreateConversation,
   "conversation-created-reply.json": readConversationCreatedReply,
   "conversation-list.json": readConversationList,
+  "conversation-rename.json": readRenameConversation,
+  "conversation-renamed-reply.json": readConversationRenamedReply,
   "environment.json": readEnvironmentInfo,
   "reply-accepted.json": readAcceptedReply,
   "reply-approval.json": readApprovalReply,
@@ -164,6 +168,20 @@ test("environment needs at least one known harness", () => {
   assert.deepEqual(readEnvironmentInfo(fixture).harnesses, ["claude", "codex"]);
   assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: [] }).ok, false);
   assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: ["gpt"] }).ok, false);
+});
+
+test("titled events carry only known sources", () => {
+  const titled = ["event-conversation-titled.json", "event-conversation-titled-user.json"];
+  const sources = titled.map((file) => {
+    const event = readEvent(loadFixture(file));
+    return event.type === "conversation.titled" ? event.data.source : null;
+  });
+  const fixture = loadFixture("event-conversation-titled.json");
+  assert.ok(isObject(fixture) && isObject(fixture["data"]));
+
+  assert.deepEqual(sources, ["auto", "user"]);
+  const agent = { ...fixture, data: { ...fixture["data"], source: "agent" } };
+  assert.equal(parseWith(readEvent, agent).ok, false);
 });
 
 test("approval readers reject values outside the contract", () => {
