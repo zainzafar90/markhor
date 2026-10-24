@@ -1,16 +1,3 @@
-/* move to tokens.css when shared */
-:root {
-  --attention-text: #8a5a0b;
-  --attention-border: color-mix(in srgb, var(--tone-amber) 45%, transparent);
-  --card-band-bg: color-mix(in srgb, var(--text) 5%, var(--bg-raised));
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --attention-text: var(--tone-amber);
-  }
-}
-
 .agent-card-block {
   display: flex;
   flex-direction: column;

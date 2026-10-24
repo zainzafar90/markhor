@@ -86,12 +86,6 @@
   }
 }
 
-.approval-note {
-  margin: var(--space-2) 0 0;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
 .approval-error {
   color: var(--tone-red);
 }
