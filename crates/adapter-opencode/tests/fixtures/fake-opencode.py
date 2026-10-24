@@ -166,12 +166,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def stream(self):
         mine = queue.Queue()
+        # Subscribe before the head: the adapter treats the head as subscribed.
+        with lock:
+            subscribers.append(mine)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Transfer-Encoding", "chunked")
         self.end_headers()
-        with lock:
-            subscribers.append(mine)
         self.chunk(b'data: {"id":"evt_0","type":"server.connected","data":{}}\n\n')
         while (frame := mine.get()) is not None:
             self.chunk(frame.encode())
