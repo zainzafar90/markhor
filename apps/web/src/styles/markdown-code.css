@@ -1,0 +1,124 @@
+.md-code {
+  margin: var(--md-gap) 0;
+  border: var(--md-rule) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.md-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border-bottom: var(--md-rule) solid var(--border);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.md-code-language {
+  font-family: var(--font-mono);
+}
+
+.md-code-copy,
+.md-code-more {
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.md-code-copy {
+  height: calc(var(--control-height-sm) - var(--space-1));
+}
+
+.md-code-copy:hover,
+.md-code-more:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.md-code-pre {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  font-size: var(--text-sm);
+  line-height: var(--leading-code);
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 2;
+}
+
+.md-code-pre code {
+  font-size: inherit;
+}
+
+.md-code-more {
+  display: block;
+  width: 100%;
+  height: var(--control-height-sm);
+  border-top: var(--md-rule) solid var(--border);
+  border-radius: 0;
+}
+
+.md-code .hljs-keyword,
+.md-code .hljs-literal,
+.md-code .hljs-selector-tag,
+.md-code .hljs-doctag {
+  color: var(--syntax-keyword);
+}
+
+.md-code .hljs-string,
+.md-code .hljs-regexp,
+.md-code .hljs-template-tag,
+.md-code .hljs-char {
+  color: var(--syntax-string);
+}
+
+.md-code .hljs-number,
+.md-code .hljs-symbol,
+.md-code .hljs-bullet {
+  color: var(--syntax-number);
+}
+
+.md-code .hljs-comment,
+.md-code .hljs-quote {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+
+.md-code .hljs-title,
+.md-code .hljs-section,
+.md-code .hljs-name,
+.md-code .hljs-selector-id,
+.md-code .hljs-selector-class {
+  color: var(--syntax-title);
+}
+
+.md-code .hljs-type,
+.md-code .hljs-built_in,
+.md-code .hljs-class {
+  color: var(--syntax-type);
+}
+
+.md-code .hljs-attr,
+.md-code .hljs-attribute,
+.md-code .hljs-property,
+.md-code .hljs-variable,
+.md-code .hljs-template-variable,
+.md-code .hljs-meta {
+  color: var(--syntax-attr);
+}
+
+.md-code .hljs-addition {
+  background: var(--syntax-addition-bg);
+}
+
+.md-code .hljs-deletion {
+  background: var(--syntax-deletion-bg);
+}

@@ -8,6 +8,8 @@ import "./styles/shell.css";
 import "./styles/sidebar.css";
 import "./styles/panels.css";
 import "./styles/transcript.css";
+import "./styles/markdown.css";
+import "./styles/markdown-code.css";
 import "./styles/tool.css";
 import "./styles/approval.css";
 import "./styles/composer.css";
