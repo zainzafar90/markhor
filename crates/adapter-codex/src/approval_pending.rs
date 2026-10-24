@@ -2,7 +2,7 @@ use serde_json::Value;
 use tokio::time::Instant;
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
 
-use crate::approval::{DENIED_OUTPUT, QUESTION_OUTPUT, Request, classify, decision_line};
+use crate::approval::{DENIED_OUTPUT, QUESTION_OUTPUT, Request, classify, reply_for};
 use crate::approval_summary::summary;
 use crate::drive::{Driver, Outcome};
 use crate::items::ToolItem;
@@ -62,13 +62,14 @@ impl Driver {
     /* codex needs each reply before turn/interrupt */
     pub fn decline_pending(&mut self) {
         for pending in std::mem::take(&mut self.pending).into_values() {
-            self.stdin.send(decision_line(&pending.rpc_id, false));
+            self.stdin
+                .send(reply_for(&pending.rpc_id, &pending.tool, false));
         }
     }
 
     fn ask(&mut self, id: &Value, tool: ToolItem) -> Vec<AdapterEvent> {
         if self.facts.interrupted {
-            self.stdin.send(decision_line(id, false));
+            self.stdin.send(reply_for(id, &tool, false));
 
             return Vec::new();
         }
@@ -92,7 +93,8 @@ impl Driver {
 
     /* reported here; codex's declined item is then suppressed */
     fn answer(&mut self, pending: Pending, allow: bool) -> Vec<AdapterEvent> {
-        self.stdin.send(decision_line(&pending.rpc_id, allow));
+        self.stdin
+            .send(reply_for(&pending.rpc_id, &pending.tool, allow));
 
         if allow {
             return Vec::new();

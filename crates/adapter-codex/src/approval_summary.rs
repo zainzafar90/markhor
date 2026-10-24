@@ -12,6 +12,7 @@ pub fn summary(tool: &ToolItem, started_changes: Option<&Value>) -> String {
             .or_else(|| tool.item.get("changes"))
             .map(change_lines)
             .unwrap_or_default(),
+        "permissions" => permission_lines(&tool.item),
         _ => command_lines(&tool.item),
     };
 
@@ -31,6 +32,45 @@ pub fn summary(tool: &ToolItem, started_changes: Option<&Value>) -> String {
     }
 
     clip(lines.join("\n"), SUMMARY_LIMIT)
+}
+
+fn permission_lines(item: &Value) -> Vec<String> {
+    let mut lines = Vec::new();
+    let permissions = item.get("permissions").cloned().unwrap_or_default();
+
+    if permissions.pointer("/network/enabled") == Some(&Value::Bool(true)) {
+        lines.push("Network access".to_owned());
+    }
+
+    for entry in list_at(&permissions, "/fileSystem/entries") {
+        let path = entry
+            .pointer("/path/path")
+            .or_else(|| entry.pointer("/path/pattern"));
+        let shown = path.map_or_else(|| entry["path"].to_string(), text);
+
+        lines.push(format!("{} {shown}", text_at(entry, "/access")));
+    }
+
+    for (access, key) in [("read", "/fileSystem/read"), ("write", "/fileSystem/write")] {
+        for path in list_at(&permissions, key) {
+            lines.push(format!("{access} {}", text(path)));
+        }
+    }
+
+    lines
+}
+
+fn list_at<'a>(value: &'a Value, pointer: &str) -> &'a [Value] {
+    value
+        .pointer(pointer)
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice)
+}
+
+fn text(value: &Value) -> String {
+    value
+        .as_str()
+        .map_or_else(|| value.to_string(), str::to_owned)
 }
 
 fn command_lines(item: &Value) -> Vec<String> {

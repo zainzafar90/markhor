@@ -16,6 +16,7 @@ pub fn classify(id: &Value, method: &str, params: &Value) -> Request {
     match method {
         "item/commandExecution/requestApproval" => approval(id, "commandExecution", params),
         "item/fileChange/requestApproval" => approval(id, "fileChange", params),
+        "item/permissions/requestApproval" => approval(id, "permissions", params),
         "item/tool/requestUserInput" => question(
             error_reply_line(id, -32000, QUESTION_OUTPUT),
             as_item(params, "requestUserInput", text_at(params, "/itemId")),
@@ -46,13 +47,36 @@ pub fn decision_line(id: &Value, allow: bool) -> String {
     reply_line(id, json!({ "decision": decision }))
 }
 
+/* permissions grant the request or nothing, this turn only */
+pub fn reply_for(id: &Value, tool: &ToolItem, allow: bool) -> String {
+    if tool.name != "permissions" {
+        return decision_line(id, allow);
+    }
+
+    let granted = match allow {
+        true => tool
+            .item
+            .get("permissions")
+            .cloned()
+            .unwrap_or_else(|| json!({})),
+        false => json!({}),
+    };
+
+    reply_line(id, json!({ "permissions": granted, "scope": "turn" }))
+}
+
 fn approval(id: &Value, kind: &str, params: &Value) -> Request {
     match as_item(params, kind, text_at(params, "/itemId")) {
         Some(tool) => Request::Approval(tool),
         None => {
             tracing::warn!(kind, "declined codex approval without an item id");
 
-            Request::Refuse(decision_line(id, false))
+            let reply = match kind {
+                "permissions" => reply_line(id, json!({ "permissions": {}, "scope": "turn" })),
+                _ => decision_line(id, false),
+            };
+
+            Request::Refuse(reply)
         }
     }
 }
@@ -141,5 +165,26 @@ mod tests {
         };
 
         assert!(reply.contains(r#""code":-32601"#));
+    }
+
+    #[test]
+    fn permission_requests_grant_the_request_or_nothing() {
+        let params = json!({
+            "itemId": "perm-1",
+            "cwd": "/w",
+            "permissions": { "network": { "enabled": true } }
+        });
+        let Request::Approval(tool) =
+            classify(&json!(4), "item/permissions/requestApproval", &params)
+        else {
+            panic!("expected an approval");
+        };
+
+        assert!(
+            reply_for(&json!(4), &tool, true)
+                .contains(r#""permissions":{"network":{"enabled":true}}"#)
+        );
+        assert!(reply_for(&json!(4), &tool, false).contains(r#""permissions":{}"#));
+        assert!(reply_for(&json!(4), &tool, true).contains(r#""scope":"turn""#));
     }
 }

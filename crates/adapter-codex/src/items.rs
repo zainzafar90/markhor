@@ -28,6 +28,7 @@ fn input_keys(kind: &str) -> &'static [&'static str] {
     match kind {
         "commandExecution" => &["command", "cwd"],
         "fileChange" => &["changes"],
+        "permissions" => &["permissions", "cwd"],
         "mcpToolCall" => &["server", "tool", "arguments"],
         "webSearch" => &["query"],
         "requestUserInput" => &["questions"],
