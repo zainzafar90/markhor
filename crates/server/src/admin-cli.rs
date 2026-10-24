@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use clap::{Args, Subcommand};
 
 use crate::access::pair_url::{DEFAULT_PAIR_HOST, pair_url};
+use crate::rebuild::projections::rebuild_projections;
 use crate::serve_cli::resolve_data_dir;
 use crate::store::backup::backup_database;
 use crate::store::restore::restore_database;
@@ -15,6 +16,14 @@ pub enum AdminCommand {
     Restore(RestoreArgs),
     #[command(about = "Print the pairing URL from the stored token")]
     Pair(PairArgs),
+    #[command(about = "Rebuild blocks, states and search from the journal; server stopped")]
+    Rebuild(RebuildArgs),
+}
+
+#[derive(Debug, Args)]
+pub struct RebuildArgs {
+    #[arg(long)]
+    pub data_dir: Option<PathBuf>,
 }
 
 #[derive(Debug, Args)]
@@ -48,7 +57,18 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Pair(args) => {
             resolve_data_dir(args.data_dir).and_then(|dir| pair_url(&dir, &args.host))
         }
+        AdminCommand::Rebuild(args) => rebuild(args),
     }
+}
+
+fn rebuild(args: RebuildArgs) -> Result<String, String> {
+    let data_dir = resolve_data_dir(args.data_dir)?;
+    let report = rebuild_projections(&data_dir)?;
+
+    Ok(format!(
+        "rebuilt {} blocks and {} commands from {} events",
+        report.blocks, report.commands, report.events
+    ))
 }
 
 fn backup(args: BackupArgs) -> Result<String, String> {
