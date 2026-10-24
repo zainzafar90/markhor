@@ -1,0 +1,113 @@
+use std::time::Duration;
+
+use tokio::sync::oneshot;
+use tokio::time::timeout;
+use zenro_contract::adapter::AdapterError;
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+
+use crate::api::SessionApi;
+use crate::history_judge::judge;
+use crate::history_read::Lookup;
+use crate::launch::is_native_id;
+use crate::rfc3339::epoch_millis;
+use crate::server::Starting;
+
+const CHECK_LIMIT: Duration = Duration::from_secs(30);
+const CLOCK_SLACK_MS: i64 = 5_000;
+
+pub struct HistoryCheck {
+    pub session: String,
+    pub cwd: String,
+    pub prompt: String,
+    pub since: f64,
+    pub resume: bool,
+}
+
+pub enum Plan {
+    Check(HistoryCheck),
+    Answer(Reconciled),
+}
+
+pub fn plan(request: ReconcileRequest) -> Result<Plan, AdapterError> {
+    let invalid = |reason: &str| AdapterError::InvalidRequest(reason.to_owned());
+
+    if request.prompt.trim().is_empty() {
+        return Err(invalid("reconcile prompt is empty"));
+    }
+
+    let dispatched = epoch_millis(&request.dispatched_at)
+        .ok_or_else(|| invalid("dispatched_at is not RFC 3339"))?;
+
+    if !is_native_id(&request.native_session_id.0, "ses") {
+        return Ok(Plan::Answer(Reconciled::Unknown {
+            reason: "no OpenCode session id was recorded".to_owned(),
+        }));
+    }
+
+    Ok(Plan::Check(HistoryCheck {
+        session: request.native_session_id.0,
+        cwd: request.cwd,
+        prompt: request.prompt,
+        since: (dispatched - CLOCK_SLACK_MS) as f64,
+        resume: request.resume,
+    }))
+}
+
+pub fn answered(verdict: Reconciled) -> oneshot::Receiver<Reconciled> {
+    let (sender, receiver) = oneshot::channel();
+
+    let _ = sender.send(verdict);
+
+    receiver
+}
+
+pub async fn reconcile(
+    check: HistoryCheck,
+    server: Starting,
+    request_limit: Duration,
+    reply: oneshot::Sender<Reconciled>,
+) {
+    let verdict = match timeout(CHECK_LIMIT, check.run(server, request_limit)).await {
+        Ok(verdict) => verdict,
+        Err(_) => Reconciled::Unknown {
+            reason: format!("OpenCode history check took over {CHECK_LIMIT:?}"),
+        },
+    };
+
+    tracing::info!(outcome = ?verdict.outcome(), "opencode reconcile finished");
+
+    if reply.send(verdict).is_err() {
+        tracing::debug!("opencode reconcile result had no receiver");
+    }
+}
+
+impl HistoryCheck {
+    async fn run(self, server: Starting, limit: Duration) -> Reconciled {
+        let live = match server.live().await {
+            Ok(live) => live,
+            Err(reason) => {
+                return Reconciled::Unknown {
+                    reason: format!("OpenCode could not start: {reason}"),
+                };
+            }
+        };
+
+        let api = SessionApi {
+            endpoint: live.endpoint,
+            session: self.session,
+            directory: self.cwd,
+            limit,
+        };
+
+        match api.history_since(self.since).await {
+            Ok(Lookup::Found(messages)) => judge(&messages, &self.prompt, self.since),
+            Ok(Lookup::SessionMissing) if !self.resume => Reconciled::NotStarted {
+                evidence: "OpenCode has no such session".to_owned(),
+            },
+            Ok(Lookup::SessionMissing) => Reconciled::Unknown {
+                reason: "OpenCode no longer has this session".to_owned(),
+            },
+            Err(reason) => Reconciled::Unknown { reason },
+        }
+    }
+}

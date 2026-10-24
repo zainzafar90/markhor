@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild. Steps: {emit, data} | {pending, data} |
-# {sleep} | {drop} | {wait} | {exit}; {{session}}/{{user}} filled; asks listed until replied.
+# {sleep} | {drop} | {wait} | {exit}; asks listed until replied. History: fake_history.py.
 import base64
 import json
 import os
@@ -11,6 +11,9 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+sys.dont_write_bytecode = True  # keep tests/fixtures clean
+from fake_history import fill, page  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
 
@@ -49,11 +52,6 @@ pending = {}
 def signal(session, kind):
     with lock:
         return signals.setdefault((session, kind), threading.Event())
-
-
-def fill(value, session):
-    text = json.dumps(value).replace("{{session}}", session)
-    return json.loads(text.replace("{{user}}", f"msg_user_{session}"))
 
 
 def hold(data):
@@ -145,14 +143,14 @@ class Handler(BaseHTTPRequestHandler):
         session, tail = parts[2], parts[3:]
         known = session in sessions or session.startswith("ses_existing")
         if not known:
-            return self.reply(404, {"name": "SessionNotFoundError"})
+            return self.reply(404, {"_tag": "SessionNotFoundError", "sessionID": session, "message": "no session"})
         if not tail:
             return self.reply(200, {"data": {"id": session, "model": {"providerID": "opencode", "id": "muse"}}})
         if tail == ["model"]:
             return self.reply(200, {"data": {"id": session}})
         if tail == ["message"]:
-            messages = list(reversed(fill(scenario.get("messages", []), session)))
-            return self.reply(200, {"data": messages, "cursor": {}})
+            listed = page(fill(scenario.get("messages", []), session), self.path)
+            return self.reply(200, listed) if listed else self.reply(400, {"_tag": "InvalidCursorError"})
         if tail == ["interrupt"]:
             signal(session, "interrupt").set()
             return self.reply(200, {"interrupted": True})

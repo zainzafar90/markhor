@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-use std::sync::Arc;
-
 use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnRequest};
 use zenro_contract::ids::NativeSessionId;
@@ -8,13 +5,12 @@ use zenro_contract::ids::NativeSessionId;
 use crate::adapter::Timeouts;
 use crate::drive::{Driver, Outcome, became_true};
 use crate::ending::{TurnEnd, end_without_result, native_end};
-use crate::server::ServerSlot;
+use crate::server::Starting;
 use crate::setup::{Prepared, prepare};
 
 pub struct TurnSetup {
     pub request: TurnRequest,
-    pub binary: PathBuf,
-    pub server: Arc<ServerSlot>,
+    pub server: Starting,
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
@@ -25,7 +21,6 @@ pub struct TurnSetup {
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         request,
-        binary,
         server,
         events,
         mut interrupt,
@@ -35,7 +30,7 @@ pub async fn run_turn(setup: TurnSetup) {
     } = setup;
 
     let prepared = tokio::select! {
-        prepared = prepare(server, &binary, &request, &timeouts) => prepared,
+        prepared = prepare(server, &request, &timeouts) => prepared,
         true = became_true(&mut interrupt) => {
             send(&events, TurnEnd::new(TurnEndStatus::Interrupted, None).into_event()).await;
 

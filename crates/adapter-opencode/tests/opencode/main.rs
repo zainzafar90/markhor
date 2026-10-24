@@ -5,5 +5,6 @@ mod approval_edges;
 mod exit;
 mod fake_opencode;
 mod interrupt;
+mod reconcile;
 mod shared;
 mod turn;
