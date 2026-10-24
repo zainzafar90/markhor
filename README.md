@@ -1,34 +1,45 @@
 # Zenro
 
-Personal coding workspace around native Claude Code, Codex and OpenCode.
-T3-inspired interaction, Codex-quality polish, fast long chats, reliable sessions
-and queues, desktop/mobile synchronization, and headless Linux ARM64 execution
-are the product constraints. Pi is excluded as a runtime.
+A fast, reliable chat UI for native coding agents (Claude Code now; Codex and OpenCode next).
+It runs on your Mac or headless on a VPS, and you reach it from desktop and phone browsers.
+Sends are never lost, duplicated or silently re-sent, even over a bad network.
 
-The existing [engineering plan](agent-workspace-plan/START_HERE.md) remains in place.
-Start with [repository instructions](AGENTS.md) and
-[basic requirements](BASIC_REQUIREMENTS.md), then
-[current status](agent-workspace-plan/state/STATUS.md). Test fixtures and a thin UI
-baseline exist; the usable native queue slice is still to build.
+- Code rules: [ENGINEERING.md](ENGINEERING.md)
+- Contract: [wave 1](docs/superpowers/specs/2026-10-24-zenro-contract-design.md),
+  [runtime](docs/superpowers/specs/2026-10-24-zenro-runtime-design.md),
+  [v2](docs/superpowers/specs/2026-10-24-zenro-contract-v2-design.md)
+- Old plan (background only): [agent-workspace-plan/](agent-workspace-plan/START_HERE.md)
+- Old code (reference, to delete): [.legacy/](.legacy/LEARNINGS.md)
 
-`crates/intake` is the first M1 source: durable SQLite command intake behind a
-loopback-only authenticated HTTP boundary. It does no native dispatch. Its tests
-have **not yet compiled or run**; see
-[M1-01 evidence](agent-workspace-plan/evidence/m1-01/README.md).
+## Layout
 
-```sh
-cargo test --manifest-path crates/intake/Cargo.toml
+| Path | What |
+|---|---|
+| `crates/contract` | Shared types and golden JSON fixtures |
+| `crates/server` | `zenro` binary: SQLite journal, queue, dispatcher, HTTP + SSE |
+| `crates/adapter-claude` | Claude Code via `claude -p` stream-json |
+| `crates/adapter-fake` | Scriptable fake agent for tests and demos |
+| `apps/web` | React UI (desktop + phone layout) |
+
+## Run
+
+```bash
+cd apps/web && pnpm install && pnpm build && cd ../..
 ```
 
-Repository: `https://github.com/zainzafar90/zenro.git`.
-Selected name: **Zenro**, per the development handoff on 23 October 2026.
-
-```sh
-python3 agent-workspace-plan/tools/check_plan.py
+```bash
+cargo run -p zenro-server -- serve --adapter claude --web-dir apps/web/dist
 ```
 
-The checker validates plan links and dependencies; it does not run product tests.
-The first [offline fake-provider fixture](fixtures/fake-provider/README.md) now has
-executable subprocess self-tests; these do not establish application acceptance.
-The original 31-file package is preserved unchanged in commit `004c10f`.
-Its `MANIFEST.json` describes that import, not subsequent working revisions.
+Open the `http://127.0.0.1:7420/#token=…` link it prints. Use `--adapter fake` to try it
+without an agent; a message containing `[fake:hang]` never finishes.
+
+## Check
+
+```bash
+cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
+```
+
+```bash
+cd apps/web && pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm build
+```
