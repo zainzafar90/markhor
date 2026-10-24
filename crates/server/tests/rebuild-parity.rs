@@ -7,7 +7,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use zenro_adapter_fake::{APPROVAL_DIRECTIVE, Barriers, FakeAdapter, HANG_DIRECTIVE, Script};
+use zenro_adapter_fake::{
+    APPROVAL_DIRECTIVE, Barriers, FakeAdapter, HANG_DIRECTIVE, QUESTION_DIRECTIVE, Script,
+};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{CommandId, ConversationId};
 
@@ -16,6 +18,7 @@ use support::binary::{text, zenro_cli};
 use support::client::Client;
 use support::control::resolve;
 use support::flow::{create_conversation, send_new, wait_status};
+use support::question::{answer, wait_question};
 use support::recovery::{crash_and_reconcile, database};
 use support::server::TestServer;
 use support::snapshot::snapshot;
@@ -28,6 +31,7 @@ DELETE FROM block_search;
 DELETE FROM blocks;
 UPDATE command_states SET status = 'queued', run_id = NULL, resolution = NULL;
 UPDATE approvals SET status = 'pending', resolved_at = NULL;
+UPDATE questions SET status = 'pending', answers = '[]', answered_at = NULL;
 UPDATE conversations SET revision = 0, next_ordinal = 1, queue_paused_reason = 'tampered',
     resume_session_id = NULL, last_activity_at = 'x', title = 'tampered', title_source = NULL;
 ";
@@ -44,6 +48,17 @@ async fn approve(client: &Client, prompt: &str, decision: &str) {
     let approval = wait_approval(client, id).await;
 
     assert_eq!(decide(client, approval, decision).await.status, 200);
+    wait_status(client, id, command, CommandStatus::Completed).await;
+}
+
+async fn ask(client: &Client) {
+    let id = create_conversation(client).await;
+    let command = send_new(client, id, &format!("{QUESTION_DIRECTIVE} pick one")).await;
+    let question = wait_question(client, id).await;
+    let other = json!({ "action": "answer",
+        "answers": [{ "question_id": "q1", "labels": [], "other": "Bun test" }] });
+
+    assert_eq!(answer(client, question, &other).await.status, 200);
     wait_status(client, id, command, CommandStatus::Completed).await;
 }
 
@@ -138,6 +153,7 @@ async fn rebuild_recreates_every_page_summary_and_search() {
     );
     approve(&client, "allow me", "allow").await;
     approve(&client, "deny me", "deny").await;
+    ask(&client).await;
     interrupt_and_cancel(&client, &adapter).await;
 
     let recovered = create_conversation(&client).await;

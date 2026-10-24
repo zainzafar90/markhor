@@ -12,6 +12,7 @@ use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
+use crate::http::question_routes::post_question_answer;
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
@@ -37,6 +38,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route(
             "/approvals/{approval_id}/decision",
             post(post_approval_decision),
+        )
+        .route(
+            "/questions/{question_id}/answer",
+            post(post_question_answer),
         )
         .route("/blobs/{blob_id}", get(get_blob))
         .route("/search", get(get_search))

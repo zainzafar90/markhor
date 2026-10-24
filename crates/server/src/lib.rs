@@ -73,6 +73,8 @@ mod http {
     pub mod event_stream;
     #[path = "query-number.rs"]
     pub mod query_number;
+    #[path = "question-routes.rs"]
+    pub mod question_routes;
     #[path = "read-routes.rs"]
     pub mod read_routes;
     #[path = "http-router.rs"]
@@ -117,9 +119,14 @@ mod rebuild {
     pub mod event;
     #[path = "rebuild-projections.rs"]
     pub mod projections;
+    #[path = "rebuild-questions.rs"]
+    pub mod questions;
     #[path = "rebuild-state.rs"]
     pub mod state;
 }
+
+#[path = "question/question-module.rs"]
+mod question;
 
 mod run {
     #[path = "run-boot.rs"]

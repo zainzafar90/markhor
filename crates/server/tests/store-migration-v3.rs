@@ -70,7 +70,7 @@ async fn a_v3_database_gains_run_ownership_and_keeps_its_data() {
 
     let conn = Connection::open(dir.path().join("zenro.sqlite3")).unwrap();
 
-    assert_eq!(count(&conn, "SELECT schema_version FROM environment"), 6);
+    assert_eq!(count(&conn, "SELECT schema_version FROM environment"), 7);
     assert_eq!(count(&conn, "SELECT COUNT(*) FROM run_dispatches"), 1);
     assert_eq!(
         count(&conn, "SELECT COUNT(*) FROM run_processes"),

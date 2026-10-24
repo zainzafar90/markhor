@@ -2,8 +2,10 @@ use std::time::Duration;
 
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 use zenro_contract::event::Usage;
+use zenro_contract::question::AgentQuestion;
 
 use crate::fake_barriers::Point;
+use crate::fake_question::{QUESTION_DIRECTIVE, sample_questions};
 use crate::fake_stream::stream_script;
 
 pub const HANG_DIRECTIVE: &str = "[fake:hang]";
@@ -25,7 +27,11 @@ pub enum Step {
         allow: Vec<Step>,
         deny: Vec<Step>,
     },
+    AwaitAnswer {
+        native_id: String,
+    },
     DropDecisions,
+    DropAnswers,
     CrashBeforeOutput,
     CrashMidOutput,
 }
@@ -109,6 +115,25 @@ impl Script {
         }))
     }
 
+    /* asks, waits, then echoes the answer */
+    pub fn question(self, native_id: &str, questions: Vec<AgentQuestion>) -> Self {
+        self.question_unanswered(native_id, questions)
+            .step(Step::AwaitAnswer {
+                native_id: native_id.to_owned(),
+            })
+    }
+
+    pub fn question_unanswered(self, native_id: &str, questions: Vec<AgentQuestion>) -> Self {
+        self.step(Step::Emit(AdapterEvent::QuestionAsked {
+            native_id: native_id.to_owned(),
+            questions,
+        }))
+    }
+
+    pub fn drop_answers(self) -> Self {
+        self.step(Step::DropAnswers)
+    }
+
     pub fn drop_decisions(self) -> Self {
         self.step(Step::DropDecisions)
     }
@@ -149,6 +174,10 @@ impl Script {
             let deny = Self::new().text("denied").completed();
 
             return started.approval(["ask-1", "Bash", "touch zenro-approval-test"], allow, deny);
+        }
+
+        if request.text.contains(QUESTION_DIRECTIVE) {
+            return started.question("ask-1", sample_questions()).completed();
         }
 
         started

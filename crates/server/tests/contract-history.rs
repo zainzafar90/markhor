@@ -3,7 +3,7 @@
 mod support;
 
 use serde_json::{Value, json};
-use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step};
+use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step, sample_questions};
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::block::BlockPage;
 use zenro_contract::command::CommandStatus;
@@ -113,6 +113,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
         Script::new()
             .session()
             .approval_unanswered(["a1", "Bash", "touch zenro-approval-test"])
+            .question_unanswered("n1", sample_questions())
             .completed(),
     );
 

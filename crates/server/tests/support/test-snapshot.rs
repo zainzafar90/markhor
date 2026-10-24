@@ -7,9 +7,10 @@ use zenro_contract::ids::ConversationId;
 use crate::support::client::Client;
 use crate::support::recovery::database;
 
-const TABLES: [&str; 4] = [
+const TABLES: [&str; 5] = [
     "SELECT * FROM command_states ORDER BY command_id",
     "SELECT * FROM approvals ORDER BY approval_id",
+    "SELECT * FROM questions ORDER BY question_id",
     "SELECT * FROM conversations ORDER BY conversation_id",
     "SELECT * FROM blocks ORDER BY conversation_id, ordinal",
 ];
