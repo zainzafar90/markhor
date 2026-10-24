@@ -8,10 +8,16 @@ use crate::worktree::remove::{Rules, remove_worktree};
 use crate::worktree::row::change_state;
 use crate::worktree::status::is_merged;
 
-/* merged and safe: removed; merged but kept: marked */
+/* open chats keep their folder; only marked merged */
 pub async fn clean_merged(store: &Store, barriers: &Arc<Barriers>, records: Vec<Worktree>) {
     for record in records {
         if !is_merged(&record).await {
+            continue;
+        }
+
+        if record.state == WorktreeState::Active {
+            mark_merged(store, record).await;
+
             continue;
         }
 
@@ -21,7 +27,6 @@ pub async fn clean_merged(store: &Store, barriers: &Arc<Barriers>, records: Vec<
             Ok(done) if done.outcome == RemoveOutcome::Removed => {
                 tracing::info!(worktree_id = %record.worktree_id, "merged worktree cleaned up");
             }
-            Ok(_) if record.state == WorktreeState::Active => mark_merged(store, record).await,
             Ok(_) => {}
             Err(error) => {
                 tracing::warn!(worktree_id = %record.worktree_id, %error, "merged worktree cleanup failed");
