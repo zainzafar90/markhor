@@ -2,3 +2,4 @@ node_modules/
 target/
 dist/
 .claude/worktrees/
+tools/bench/results/

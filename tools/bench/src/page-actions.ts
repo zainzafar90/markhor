@@ -1,0 +1,145 @@
+export type OpenChat = { title: string; click: boolean };
+
+/* in page: ms from click, or from navigation, to painted chat */
+export async function openChatInPage(args: OpenChat): Promise<number> {
+  const ready = (): boolean =>
+    document.querySelector(".pane-title")?.textContent === args.title &&
+    document.querySelector(".transcript-row") !== null &&
+    document.querySelector(".history-edge")?.textContent?.includes("Loading conversation") ===
+      false;
+  let started = 0;
+
+  if (args.click) {
+    const rows = [...document.querySelectorAll<HTMLButtonElement>(".conversation-row")];
+    const row = rows.find(
+      (candidate) => candidate.querySelector(".conversation-title")?.textContent === args.title,
+    );
+
+    if (!row) {
+      throw new Error(`no sidebar row titled ${args.title}`);
+    }
+
+    started = performance.now();
+    row.click();
+  }
+
+  if (!ready()) {
+    await new Promise<void>((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (ready()) {
+          observer.disconnect();
+          resolve();
+        }
+      });
+
+      observer.observe(document.body, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+      });
+    });
+  }
+
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      const channel = new MessageChannel();
+
+      channel.port1.addEventListener("message", () => resolve(), { once: true });
+      channel.port1.start();
+      channel.port2.postMessage(null);
+    });
+  });
+
+  return performance.now() - started;
+}
+
+/* in page: scroll to the top once; resolves with loaded blocks */
+export async function loadOlderInPage(timeoutMs: number): Promise<number> {
+  const transcript = document.querySelector<HTMLElement>(".transcript");
+
+  if (!transcript) {
+    throw new Error("no .transcript element");
+  }
+
+  const loaded = (): number => Number(transcript.dataset["loadedBlocks"] ?? 0);
+  const before = loaded();
+  const deadline = performance.now() + timeoutMs;
+
+  transcript.scrollTop = 0;
+  transcript.dispatchEvent(new Event("scroll"));
+
+  while (loaded() === before && performance.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+
+  return loaded();
+}
+
+export type ScrollRun = {
+  frames: number;
+  startedAt: number;
+  endedAt: number;
+  distancePx: number;
+  firstIndex: number;
+  lastIndex: number;
+};
+
+/* in page: rAF-driven upward scroll that arrives on time */
+export async function scrollUpInPage(args: {
+  seconds: number;
+  stopPx: number;
+}): Promise<ScrollRun> {
+  const transcript = document.querySelector<HTMLElement>(".transcript");
+
+  if (!transcript) {
+    throw new Error("no .transcript element");
+  }
+
+  const topIndex = (): number => {
+    const top = transcript.getBoundingClientRect().top;
+    const rows = [...transcript.querySelectorAll<HTMLElement>(".transcript-row")];
+    const visible = rows.filter((row) => row.getBoundingClientRect().bottom > top);
+
+    return Math.min(...visible.map((row) => Number(row.dataset["index"] ?? Infinity)));
+  };
+
+  transcript.scrollTop = transcript.scrollHeight;
+  await new Promise((resolve) => setTimeout(resolve, 500));
+
+  const firstIndex = topIndex();
+  const startTop = transcript.scrollTop;
+  const startedAt = performance.now();
+  const budget = args.seconds * 1000;
+  let last = startedAt;
+  let frames = 0;
+
+  await new Promise<void>((resolve) => {
+    const step = (now: number): void => {
+      const remaining = transcript.scrollTop - args.stopPx;
+      const timeLeft = budget - (now - startedAt);
+
+      frames += 1;
+
+      if (timeLeft <= 0 || remaining <= 0) {
+        resolve();
+        return;
+      }
+
+      transcript.scrollTop -= remaining * Math.min(1, (now - last) / timeLeft);
+      last = now;
+      requestAnimationFrame(step);
+    };
+
+    requestAnimationFrame(step);
+  });
+
+  return {
+    frames,
+    startedAt,
+    endedAt: performance.now(),
+    distancePx: startTop - transcript.scrollTop,
+    firstIndex,
+    lastIndex: topIndex(),
+  };
+}
