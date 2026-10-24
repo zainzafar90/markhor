@@ -66,6 +66,9 @@ impl Normalizer {
             }
             BusEvent::Permission(asked) if own || child => self.permission(frame.session, asked),
             BusEvent::Question { id } if own || child => self.question(frame.session, id),
+            BusEvent::Form { id, title, fields } if own || child => {
+                self.form(frame.session, id, &title, &fields)
+            }
             BusEvent::PermissionSettled { id } if own || child => {
                 Step::asking(Vec::new(), Ask::Settled { id })
             }

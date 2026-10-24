@@ -48,7 +48,7 @@ fn permission_keeps_its_source_tool() {
 }
 
 #[test]
-fn questions_and_forms_parse_to_one_shape() {
+fn questions_and_forms_parse_with_their_ids() {
     let question = frame(
         "question.asked",
         json!({"id": "que_1", "sessionID": "ses_1"}),
@@ -68,7 +68,11 @@ fn questions_and_forms_parse_to_one_shape() {
     );
     assert_eq!(
         form.unwrap().event,
-        BusEvent::Question { id: "frm_1".into() }
+        BusEvent::Form {
+            id: "frm_1".into(),
+            title: "Pick".into(),
+            fields: json!([]),
+        }
     );
     assert_eq!(
         replied.unwrap().event,

@@ -6,6 +6,7 @@ use zenro_contract::adapter::ApprovalDecision;
 
 use crate::api::SessionApi;
 use crate::approval::Ask;
+use crate::approval_api::NO_QUESTIONS;
 use crate::drive::Driver;
 
 impl Driver {
@@ -19,13 +20,14 @@ impl Driver {
                     self.last_activity = Instant::now();
                 }
             }
+            Ask::Form { id, form } => {
+                self.forms.insert(id, form);
+            }
             Ask::Question { session, id } => {
                 let api = self.api.clone();
 
                 tokio::spawn(async move {
-                    if let Err(error) = api.cancel_question(&session, &id).await {
-                        tracing::warn!(%error, "could not reject an opencode question");
-                    }
+                    cancel(&api, &session, &id, NO_QUESTIONS).await;
                 });
             }
         }
@@ -64,11 +66,15 @@ pub async fn reply(api: &SessionApi, session: &str, permission: &str, allow: boo
     }
 }
 
-pub async fn next_decision(
-    decisions: &mut Option<mpsc::Receiver<ApprovalDecision>>,
-) -> Option<ApprovalDecision> {
-    match decisions {
-        Some(decisions) => decisions.recv().await,
+pub async fn cancel(api: &SessionApi, session: &str, form: &str, message: &str) {
+    if let Err(error) = api.cancel_form(session, form, message).await {
+        tracing::warn!(%error, message, "could not cancel an opencode form");
+    }
+}
+
+pub async fn next_from<T>(receiver: &mut Option<mpsc::Receiver<T>>) -> Option<T> {
+    match receiver {
+        Some(receiver) => receiver.recv().await,
         None => pending().await,
     }
 }

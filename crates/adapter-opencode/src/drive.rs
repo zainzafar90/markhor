@@ -4,13 +4,14 @@ use std::future::pending;
 use tokio::sync::{mpsc, watch};
 use tokio::task::{JoinError, JoinHandle};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::adapter::Timeouts;
 use crate::api::SessionApi;
-use crate::approval_drive::next_decision;
+use crate::approval_drive::next_from;
 use crate::bus::Native;
 use crate::ending::TurnFacts;
+use crate::form::PendingForm;
 use crate::http::{HttpError, Reply};
 use crate::normalize::{Normalizer, Step};
 use crate::server::Live;
@@ -23,6 +24,7 @@ pub type Channels = (
     watch::Receiver<bool>,
     watch::Receiver<()>,
     mpsc::Receiver<ApprovalDecision>,
+    mpsc::Receiver<QuestionAnswer>,
 );
 
 pub enum Outcome {
@@ -45,6 +47,8 @@ pub struct Driver {
     pub(crate) decisions: Option<mpsc::Receiver<ApprovalDecision>>,
     /* permission id to its session */
     pub(crate) pending: HashMap<String, String>,
+    pub(crate) answers: Option<mpsc::Receiver<QuestionAnswer>>,
+    pub(crate) forms: HashMap<String, PendingForm>,
     pub timeouts: Timeouts,
     pub prompt: Option<PromptTask>,
     pub anchor: Option<String>,
@@ -64,7 +68,7 @@ impl Driver {
         timeouts: Timeouts,
         prompt: PromptTask,
     ) -> Self {
-        let (mut interrupt, shutdown, decisions) = channels;
+        let (mut interrupt, shutdown, decisions, answers) = channels;
 
         /* an interrupt may predate the loop */
         interrupt.mark_changed();
@@ -79,6 +83,8 @@ impl Driver {
             shutdown,
             decisions: Some(decisions),
             pending: HashMap::new(),
+            answers: Some(answers),
+            forms: HashMap::new(),
             timeouts,
             prompt: Some(prompt),
             anchor: None,
@@ -127,8 +133,11 @@ impl Driver {
                         return outcome;
                     }
                 }
-                decision = next_decision(&mut self.decisions), if self.decisions.is_some() => {
+                decision = next_from(&mut self.decisions), if self.decisions.is_some() => {
                     self.on_decision(decision);
+                }
+                answer = next_from(&mut self.answers), if self.answers.is_some() => {
+                    self.on_answer(answer);
                 }
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());
@@ -136,7 +145,7 @@ impl Driver {
                 _ = sleep_until(grace), if self.interrupt_deadline.is_some() => {
                     return Outcome::InterruptTimedOut;
                 }
-                _ = sleep_until(watchdog), if !self.facts.interrupted && self.pending.is_empty() => {
+                _ = sleep_until(watchdog), if !self.facts.interrupted && !self.waiting() => {
                     return Outcome::NoResult(Some(format!("no output for {:?}", self.timeouts.silence)));
                 }
                 _ = became_true(&mut self.live.exited) => return Outcome::NoResult(None),
