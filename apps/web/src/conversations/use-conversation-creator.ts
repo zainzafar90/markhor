@@ -1,16 +1,19 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
+import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { createConversation } from "./conversation-create.ts";
 import { CONVERSATIONS_KEY } from "./use-conversations.ts";
 
-export type CreationState = { kind: "creating" } | { kind: "failed"; message: string };
+export type CreationState =
+  | { kind: "creating"; harness: Harness | null }
+  | { kind: "failed"; harness: Harness | null; message: string };
 
 export type ConversationCreator = {
   creations: ReadonlyMap<string, CreationState>;
-  create(): string;
+  create(harness: Harness | null): string;
   retry(conversationId: string): void;
 };
 
@@ -20,7 +23,7 @@ export function useConversationCreator(): ConversationCreator {
   const [creations, setCreations] = useState<ReadonlyMap<string, CreationState>>(new Map());
 
   const run = useCallback(
-    (conversationId: string) => {
+    (conversationId: string, harness: Harness | null) => {
       const set = (state: CreationState | null): void =>
         setCreations((current) => {
           const next = new Map(current);
@@ -34,8 +37,8 @@ export function useConversationCreator(): ConversationCreator {
           return next;
         });
 
-      set({ kind: "creating" });
-      void createConversation(session.api, conversationId).then(async (outcome) => {
+      set({ kind: "creating", harness });
+      void createConversation(session.api, conversationId, harness).then(async (outcome) => {
         if (outcome.kind === "created") {
           await queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
           set(null);
@@ -48,6 +51,7 @@ export function useConversationCreator(): ConversationCreator {
 
         set({
           kind: "failed",
+          harness,
           message: outcome.kind === "failed" ? outcome.message : "Not authorized",
         });
       });
@@ -55,12 +59,21 @@ export function useConversationCreator(): ConversationCreator {
     [queryClient, session],
   );
 
-  const create = useCallback(() => {
-    const conversationId = uuidV7();
+  const create = useCallback(
+    (harness: Harness | null) => {
+      const conversationId = uuidV7();
 
-    run(conversationId);
-    return conversationId;
-  }, [run]);
+      run(conversationId, harness);
+      return conversationId;
+    },
+    [run],
+  );
 
-  return { creations, create, retry: run };
+  /* retries must resend the same harness */
+  const retry = useCallback(
+    (conversationId: string) => run(conversationId, creations.get(conversationId)?.harness ?? null),
+    [creations, run],
+  );
+
+  return { creations, create, retry };
 }

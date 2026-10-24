@@ -79,7 +79,7 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
           selected={selected}
           creations={creator.creations}
           onSelect={open}
-          onCreate={() => open(creator.create())}
+          onCreate={() => open(creator.create(null))}
         />
       </div>
       {isPhone && drawerOpen && (
@@ -96,7 +96,7 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
           conversationId={selected}
           creation={selected === null ? undefined : creator.creations.get(selected)}
           onRetryCreate={creator.retry}
-          onCreate={() => open(creator.create())}
+          onCreate={() => open(creator.create(null))}
           onOpenDrawer={isPhone ? () => setDrawerOpen(true) : null}
         />
       </main>

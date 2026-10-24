@@ -1,6 +1,7 @@
 import { RUN_END_STATUSES, type RunEndStatus } from "./block-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
+import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 
 export type Usage = {
@@ -11,7 +12,10 @@ export type Usage = {
 };
 
 export type EventBody =
-  | { type: "conversation.created"; data: { title: string; default_model: string; cwd: string } }
+  | {
+      type: "conversation.created";
+      data: { title: string; default_model: string; cwd: string; harness: Harness };
+    }
   | { type: "command.accepted"; data: AcceptedCommand }
   | { type: "command.resolved"; data: { action: ResolveAction } }
   | { type: "queue.paused" | "queue.resumed"; data: { reason: string } }
@@ -79,13 +83,14 @@ function readBody(type: string, value: unknown): EventBody {
 
   switch (type) {
     case "conversation.created": {
-      const data = exact(["title", "default_model", "cwd"]);
+      const data = exact(["title", "default_model", "cwd", "harness"]);
       return {
         type,
         data: {
           title: data.str("title"),
           default_model: data.str("default_model"),
           cwd: data.str("cwd"),
+          harness: data.oneOf("harness", HARNESSES),
         },
       };
     }

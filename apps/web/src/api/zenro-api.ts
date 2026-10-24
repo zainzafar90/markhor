@@ -13,6 +13,7 @@ import type {
   OkReply,
   ResolveCommand,
 } from "../contract/reply-contract.ts";
+import type { SearchResults } from "../contract/search-contract.ts";
 
 export type ApiResult<T> =
   | { kind: "ok"; status: number; value: T }
@@ -39,6 +40,7 @@ export type ZenroApi = {
   resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
   getBlob(blobId: string): Promise<ApiResult<string>>;
+  search(q: string, conversationId?: string, limit?: number): Promise<ApiResult<SearchResults>>;
   streamEvents(after: number, handlers: StreamHandlers): StopStream;
 };
 
