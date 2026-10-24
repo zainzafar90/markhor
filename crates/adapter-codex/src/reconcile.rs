@@ -1,0 +1,100 @@
+use std::time::Duration;
+
+use serde_json::Value;
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines};
+use tokio::process::{Child, ChildStdin, ChildStdout};
+use tokio::time::timeout;
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+
+use crate::group::ProcessGroup;
+use crate::reconcile_history::judge;
+use crate::turn::log_stderr;
+use crate::wire::{
+    INITIALIZE_ID, Message, THREAD_ID, initialize_line, initialized_line, parse_message,
+    thread_read_line,
+};
+
+type RpcOutcome = Result<Value, String>;
+
+pub async fn reconcile_thread(
+    mut child: Child,
+    group: ProcessGroup,
+    request: &ReconcileRequest,
+    limit: Duration,
+) -> Reconciled {
+    if let Some(stderr) = child.stderr.take() {
+        tokio::spawn(log_stderr(stderr));
+    }
+
+    let thread = &request.native_session_id.0;
+
+    let answer = match timeout(limit, read_history(&mut child, thread)).await {
+        Ok(Ok(outcome)) => judge(outcome, request),
+        Ok(Err(reason)) => Reconciled::Unknown { reason },
+        Err(_) => Reconciled::Unknown {
+            reason: format!("codex history read timed out after {limit:?}"),
+        },
+    };
+
+    group.kill();
+
+    match child.wait().await {
+        Ok(_) => group.release(),
+        Err(error) => tracing::warn!(%error, "could not reap codex reconcile process"),
+    }
+
+    answer
+}
+
+async fn read_history(child: &mut Child, thread: &str) -> Result<RpcOutcome, String> {
+    let (Some(mut stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
+        return Err("agent pipes unavailable".to_owned());
+    };
+
+    let mut lines = BufReader::new(stdout).lines();
+
+    send(&mut stdin, &initialize_line()).await?;
+
+    if let Err(error) = response(&mut lines, INITIALIZE_ID).await? {
+        return Err(format!("codex initialize failed: {error}"));
+    }
+
+    send(&mut stdin, &initialized_line()).await?;
+    send(&mut stdin, &thread_read_line(thread)).await?;
+
+    response(&mut lines, THREAD_ID).await
+}
+
+async fn send(stdin: &mut ChildStdin, line: &str) -> Result<(), String> {
+    let written = async {
+        stdin.write_all(line.as_bytes()).await?;
+        stdin.write_all(b"\n").await?;
+        stdin.flush().await
+    };
+
+    written
+        .await
+        .map_err(|error| format!("codex stdin write failed: {error}"))
+}
+
+async fn response(
+    lines: &mut Lines<BufReader<ChildStdout>>,
+    id: u64,
+) -> Result<RpcOutcome, String> {
+    loop {
+        let line = lines
+            .next_line()
+            .await
+            .map_err(|error| format!("codex output unreadable: {error}"))?
+            .ok_or_else(|| "codex exited before answering".to_owned())?;
+
+        match parse_message(&line) {
+            Ok(Some(Message::Response {
+                id: Some(got),
+                outcome,
+            })) if got == id => return Ok(outcome),
+            Ok(_) => continue,
+            Err(error) => tracing::debug!(%error, "ignored non-JSON codex line"),
+        }
+    }
+}

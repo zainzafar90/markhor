@@ -132,6 +132,13 @@ pub fn turn_line(thread_id: &str, request: &TurnRequest) -> String {
     request_line(TURN_ID, "turn/start", params)
 }
 
+/* read-only: history with every item */
+pub fn thread_read_line(thread_id: &str) -> String {
+    let params = json!({ "threadId": thread_id, "includeTurns": true });
+
+    request_line(THREAD_ID, "thread/read", params)
+}
+
 pub fn interrupt_line(thread_id: &str, turn_id: &str) -> String {
     let params = json!({ "threadId": thread_id, "turnId": turn_id });
 
