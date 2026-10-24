@@ -10,11 +10,38 @@ export const AWAIT_APPROVAL = "await_approval";
 
 export type MockStep = EventBody | typeof AWAIT_APPROVAL;
 
-const REPLY =
-  "Here is a calm, streamed answer from the mock agent. It arrives in small chunks, the way the " +
-  "server merges deltas every 50 ms, so the transcript can show smooth typing without " +
-  "re-rendering older blocks.\n\nNothing here talks to a real model; the mock follows the " +
-  "contract so the UI can be exercised offline.";
+const REPLY = [
+  "## Streaming plan",
+  "",
+  "The mock agent streams **Markdown** in small chunks, the way the server merges deltas every",
+  "50 ms. Only the active block re-parses; older blocks stay put.",
+  "",
+  "- Parse in a worker with `mdast-util-from-markdown`",
+  "- Highlight code with `lowlight`",
+  "  - a small language subset keeps the bundle lean",
+  "- [x] plain text first",
+  "- [ ] swap in the tree without moving the scroll",
+  "",
+  "| Stage | Thread | Budget |",
+  "| :--- | :---: | ---: |",
+  "| Parse | worker | 50 ms |",
+  "| Render | main | 16 ms |",
+  "",
+  "```ts",
+  "export function throttle(slot: Slot, now: number): boolean {",
+  "  /* newest text wins */",
+  '  return now - slot.sentAt >= 50 && slot.queued !== "";',
+  "}",
+  "```",
+  "",
+  "```rust",
+  "fn merge(deltas: &[&str]) -> String {",
+  "    deltas.iter().copied().collect()",
+  "}",
+  "```",
+  "",
+  "> Nothing here talks to a real model. See [the spec](https://example.com/zenro) for more.",
+].join("\n");
 
 function chunks(text: string, size: number): string[] {
   const result: string[] = [];
