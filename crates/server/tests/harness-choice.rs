@@ -170,3 +170,19 @@ async fn resume_passes_the_session_id_the_agent_reported() {
     assert!(starts[1].resume);
     assert_eq!(starts[1].native_session_id, reported);
 }
+
+#[tokio::test]
+async fn a_conversation_whose_harness_is_gone_refuses_new_sends() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let conversation = support::flow::create_conversation(&server.client()).await;
+
+    server.stop();
+
+    let claude_only = vec![(Harness::Claude, FakeAdapter::new(Barriers::new()))];
+    let server = TestServer::start_harnesses(dir.path(), claude_only);
+    let reply = send(&server.client(), conversation, CommandId::new_v7(), "hi").await;
+
+    assert_eq!(reply.status, 422, "{}", reply.body);
+    assert_eq!(reply.json::<ErrorReply>().error, ErrorCode::Unsupported);
+}

@@ -12,6 +12,8 @@ use support::client::{Client, HttpReply};
 use support::flow::{create_conversation, send_new, wait_status};
 use support::server::TestServer;
 
+const SEARCHED: &str = "('user_text', 'assistant_text', 'tool')";
+
 const LITERAL: &str = r#"see NEAR(alpha beta) col:value "quoted" star* OR -minus ^caret"#;
 
 fn encode(text: &str) -> String {
@@ -162,4 +164,37 @@ async fn bad_search_requests_are_rejected() {
     }
 
     assert_eq!(search(&client, "q=ok&limit=50").await.status, 200);
+}
+
+#[tokio::test]
+async fn the_index_moves_with_block_writes_and_rollbacks() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let conversation = create_conversation(&client).await;
+
+    finished(&client, conversation, "streamed reply").await;
+    server.stop();
+
+    let mut conn = rusqlite::Connection::open(dir.path().join("zenro.sqlite3")).unwrap();
+    let count = |conn: &rusqlite::Connection, sql: &str| -> i64 {
+        conn.query_row(sql, [], |row| row.get(0)).unwrap()
+    };
+    let searchable = format!("SELECT COUNT(*) FROM blocks WHERE kind IN {SEARCHED}");
+    let indexed = "SELECT COUNT(*) FROM block_search";
+    let echo = "SELECT COUNT(*) FROM block_search WHERE block_search MATCH 'echo'";
+
+    assert_eq!(count(&conn, &searchable), count(&conn, indexed));
+    assert_eq!(count(&conn, echo), 1, "appended text is indexed");
+
+    let tx = conn.transaction().unwrap();
+
+    tx.execute(
+        "UPDATE blocks SET text = 'gone' WHERE kind = 'assistant_text'",
+        [],
+    )
+    .unwrap();
+    assert_eq!(count(&tx, echo), 0, "same transaction sees the update");
+    tx.rollback().unwrap();
+    assert_eq!(count(&conn, echo), 1, "rollback restores the index");
 }

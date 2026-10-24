@@ -113,7 +113,6 @@ BEGIN SELECT RAISE(ABORT, 'blobs are immutable'); END;
 
 const SEARCHED_KINDS: &str = "('user_text', 'assistant_text', 'tool')";
 
-/* indexed text of one blocks row */
 pub fn search_body(row: &str) -> String {
     format!(
         "CASE {row}.kind WHEN 'tool'

@@ -3,7 +3,7 @@ use std::path::Path;
 
 const LOCK_FILE: &str = "zenro.lock";
 
-/* flock; the OS releases it when the process dies */
+/* flock; OS releases it when the process dies */
 pub struct DataDirLock {
     _file: File,
 }
