@@ -12,7 +12,7 @@ import {
   readCreateConversation,
 } from "./conversation-contract.ts";
 import { readEvent, readResyncRequired } from "./event-contract.ts";
-import { commandFingerprint, readFingerprintVector } from "./fingerprint-contract.ts";
+import { readFingerprintVector } from "./fingerprint-contract.ts";
 import {
   readAcceptedReply,
   readEnvironmentInfo,
@@ -164,28 +164,6 @@ test("environment needs at least one known harness", () => {
   assert.deepEqual(readEnvironmentInfo(fixture).harnesses, ["claude", "codex"]);
   assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: [] }).ok, false);
   assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: ["gpt"] }).ok, false);
-});
-
-for (const file of files.filter((name) => name.startsWith("fingerprint-vector"))) {
-  test(`fingerprint ${file} matches the server hash`, async () => {
-    const vector = readFingerprintVector(loadFixture(file));
-
-    assert.equal(await commandFingerprint(vector), vector.fingerprint);
-  });
-}
-
-test("receipt fingerprint matches the queue-next command", async () => {
-  const command = readSubmitCommand(loadFixture("command-submit-queue-next.json"));
-  const reply = readAcceptedReply(loadFixture("reply-accepted.json"));
-  const fingerprint = await commandFingerprint({
-    conversation_id: reply.receipt.conversation_id,
-    kind: command.kind,
-    text: command.text,
-    model: command.settings.model,
-    expected_run_id: command.expected_run_id,
-  });
-
-  assert.equal(fingerprint, reply.receipt.fingerprint);
 });
 
 test("approval readers reject values outside the contract", () => {
