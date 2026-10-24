@@ -1,41 +1,42 @@
 import type { ReactElement } from "react";
 
 import { ConnectionDot } from "../connection/connection-status.tsx";
-import type { Harness } from "../contract/harness-contract.ts";
 import type { SearchHit } from "../contract/search-contract.ts";
-import { chosenHarness } from "../harness/harness-choice.ts";
 import type { HarnessChoice } from "../harness/use-harness-picker.ts";
 import { SidebarSearch } from "../search/sidebar-search.tsx";
+import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { ConversationList } from "./conversation-list.tsx";
+import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
 import { PlusIcon, SidebarRail, type SidebarMode } from "./sidebar-rail.tsx";
-import type { SidebarSections } from "./sidebar-rows.ts";
+import type { SidebarItem } from "./sidebar-items.ts";
 import { SidebarSettings } from "./sidebar-settings.tsx";
 
 const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
 
 export type SidebarProps = {
-  selected: string | null;
-  sections: SidebarSections;
-  settledOpen: boolean;
-  now: number;
+  items: readonly SidebarItem[];
+  load: ChatsLoad;
   harness: HarnessChoice;
   mode: SidebarMode;
+  archivedOpen: boolean;
   searchFocusRequest: number;
-  onSettledOpen(open: boolean): void;
+  filter: ProjectFilterState;
   onMode(mode: SidebarMode): void;
   onSearch(): void;
-  onSelect(id: string): void;
-  onCreate(harness: Harness | null): void;
+  onArchived(): void;
+  onCreate(): void;
   onOpenHit(hit: SearchHit): void;
+  onOpenWorktrees(envKey: string): void;
 };
 
 export function ConversationSidebar(props: SidebarProps): ReactElement {
-  const { picker, choose } = props.harness;
   const rail = {
     mode: props.mode,
+    archivedOpen: props.archivedOpen,
     onChats: () => props.onMode("chats"),
     onSearch: props.onSearch,
     onSettings: () => props.onMode("settings"),
+    onArchived: props.onArchived,
   };
 
   return (
@@ -52,7 +53,7 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
             type="button"
             className="sidebar-action"
             aria-keyshortcuts={IS_MAC ? "Meta+N" : "Control+N"}
-            onClick={() => props.onCreate(chosenHarness(picker))}
+            onClick={props.onCreate}
           >
             <PlusIcon />
             <span>New chat</span>
@@ -61,17 +62,17 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
             </kbd>
           </button>
           <SidebarSearch focusRequest={props.searchFocusRequest} onOpenHit={props.onOpenHit}>
-            <ConversationList
-              selected={props.selected}
-              sections={props.sections}
-              settledOpen={props.settledOpen}
-              now={props.now}
-              onSettledOpen={props.onSettledOpen}
-              onSelect={props.onSelect}
-            />
+            {props.filter.open && <ProjectFilter filter={props.filter} />}
+            <ConversationList items={props.items} load={props.load} />
           </SidebarSearch>
         </div>
-        {props.mode === "settings" && <SidebarSettings picker={picker} onChoose={choose} />}
+        {props.mode === "settings" && (
+          <SidebarSettings
+            picker={props.harness.picker}
+            onChoose={props.harness.choose}
+            onOpenWorktrees={props.onOpenWorktrees}
+          />
+        )}
       </nav>
     </>
   );

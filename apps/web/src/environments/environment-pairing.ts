@@ -1,0 +1,104 @@
+import { fail, parseJsonText, readExact } from "../contract/contract-reader.ts";
+
+/* another server this browser has paired with */
+export type Pairing = { url: string; token: string };
+
+export type PairingParse = { kind: "ok"; pairing: Pairing } | { kind: "invalid"; reason: string };
+
+const STORAGE_KEY = "zenro.environments.v1";
+
+type StorageGetter = () => Pick<Storage, "getItem" | "setItem">;
+
+function readPairing(value: unknown, path: string): Pairing {
+  const pairing = readExact(value, path, ["url", "token"]);
+
+  return { url: pairing.str("url"), token: pairing.str("token") };
+}
+
+function readPairings(value: unknown): Pairing[] {
+  if (!Array.isArray(value)) {
+    return fail("pairings", "expected array");
+  }
+
+  return value.map((item, index) => readPairing(item, `pairings[${index}]`));
+}
+
+export type StoredPairings =
+  | { kind: "ok"; pairings: Pairing[] }
+  | { kind: "unreadable"; reason: string };
+
+/* storage can throw or hold junk */
+export function loadPairings(storage: StorageGetter): StoredPairings {
+  let raw: string | null;
+
+  try {
+    raw = storage().getItem(STORAGE_KEY);
+  } catch (error) {
+    return { kind: "unreadable", reason: error instanceof Error ? error.message : "blocked" };
+  }
+
+  if (raw === null) {
+    return { kind: "ok", pairings: [] };
+  }
+
+  const parsed = parseJsonText(readPairings, raw);
+
+  return parsed.ok
+    ? { kind: "ok", pairings: parsed.value }
+    : { kind: "unreadable", reason: parsed.error };
+}
+
+/* returns false when the browser refused to store */
+export function savePairings(storage: StorageGetter, pairings: readonly Pairing[]): boolean {
+  try {
+    storage().setItem(STORAGE_KEY, JSON.stringify(pairings));
+    return true;
+  } catch (error) {
+    console.warn("zenro: paired environments not saved", error);
+    return false;
+  }
+}
+
+/* accepts the link zenro serve prints */
+export function parsePairingLink(text: string, currentOrigin: string): PairingParse {
+  let url: URL;
+
+  try {
+    url = new URL(text.trim());
+  } catch {
+    return { kind: "invalid", reason: "Paste the whole link, starting with https://." };
+  }
+
+  const token = new URLSearchParams(url.hash.slice(1)).get("token")?.trim() ?? "";
+
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    return { kind: "invalid", reason: "The link must start with https:// or http://." };
+  }
+
+  if (token === "") {
+    return { kind: "invalid", reason: "The link has no #token= part." };
+  }
+
+  if (url.origin === currentOrigin) {
+    return { kind: "invalid", reason: "That link is for this server, which is already here." };
+  }
+
+  return { kind: "ok", pairing: { url: url.origin, token } };
+}
+
+/* same origin replaces the old token */
+export function withPairing(pairings: readonly Pairing[], next: Pairing): Pairing[] {
+  return [...pairings.filter((pairing) => pairing.url !== next.url), next];
+}
+
+export function withoutPairing(pairings: readonly Pairing[], url: string): Pairing[] {
+  return pairings.filter((pairing) => pairing.url !== url);
+}
+
+export function hostLabel(url: string): string {
+  try {
+    return new URL(url).hostname.split(".")[0] ?? url;
+  } catch {
+    return url;
+  }
+}

@@ -53,6 +53,7 @@ test("titles reach the sidebar data live from the event stream", async () => {
   const api = createMockApi({ stepDelayMs: 1 });
   let latest: ApiResult<ConversationList> | null = null;
   const app = createAppSession({
+    environment: { key: "test", label: "Test", current: true },
     api,
     storage: memoryStorage(),
     clock,

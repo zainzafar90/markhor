@@ -42,6 +42,7 @@ type Crash = {
 async function crash(trigger: string): Promise<Crash> {
   const api = createMockApi({ stepDelayMs: 1 });
   const app = createAppSession({
+    environment: { key: "test", label: "Test", current: true },
     api,
     storage: memoryStorage(),
     clock: fastClock,

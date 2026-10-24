@@ -1,0 +1,131 @@
+import { useId, useState, type FormEvent, type ReactElement } from "react";
+
+import type { AppSession } from "../app/app-session.ts";
+import type { Harness } from "../contract/harness-contract.ts";
+import { ProjectAgentSelect } from "./project-agent-select.tsx";
+import { cloneFolderName, cloneUrlProblem, folderNameProblem } from "./project-rules.ts";
+import type { SubmitState } from "./use-project-submit.ts";
+
+export type FormProps = {
+  session: AppSession;
+  state: SubmitState;
+  onCreate(name: string, harness: Harness | null): void;
+  onClone(url: string, name: string | null, harness: Harness | null): void;
+};
+
+function Problem(props: { state: SubmitState; local: string | null }): ReactElement | null {
+  const message = props.local ?? (props.state.kind === "failed" ? props.state.message : null);
+
+  return message === null ? null : (
+    <p className="form-error" role="alert">
+      {message}
+    </p>
+  );
+}
+
+export function CreateProjectForm(props: FormProps): ReactElement {
+  const nameId = useId();
+  const [name, setName] = useState("");
+  const [harness, setHarness] = useState<Harness | null>(null);
+  const [touched, setTouched] = useState(false);
+  const problem = touched ? folderNameProblem(name.trim()) : null;
+
+  function submit(event: FormEvent): void {
+    event.preventDefault();
+    setTouched(true);
+
+    if (folderNameProblem(name.trim()) === null) {
+      props.onCreate(name.trim(), harness);
+    }
+  }
+
+  return (
+    <form className="project-form" onSubmit={submit}>
+      <div className="form-field">
+        <label htmlFor={nameId}>Folder name</label>
+        <input
+          id={nameId}
+          value={name}
+          autoComplete="off"
+          spellCheck={false}
+          autoFocus
+          placeholder="my-site"
+          onChange={(event) => setName(event.target.value)}
+        />
+        <p className="form-hint">
+          Makes <code>~/projects/{name.trim() || "name"}</code> with git and an empty first commit.
+        </p>
+      </div>
+      <ProjectAgentSelect
+        session={props.session}
+        value={harness}
+        allowDefault
+        onChange={setHarness}
+      />
+      <Problem state={props.state} local={problem} />
+      <div className="modal-actions">
+        <button type="submit" className="button primary" disabled={props.state.kind === "busy"}>
+          {props.state.kind === "busy" ? "Creating…" : "Create project"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function CloneProjectForm(props: FormProps): ReactElement {
+  const urlId = useId();
+  const nameId = useId();
+  const [url, setUrl] = useState("");
+  const [name, setName] = useState("");
+  const [touched, setTouched] = useState(false);
+  const folder = name.trim() || cloneFolderName(url.trim());
+  const problem = touched ? (cloneUrlProblem(url.trim()) ?? folderNameProblem(folder)) : null;
+
+  function submit(event: FormEvent): void {
+    event.preventDefault();
+    setTouched(true);
+
+    if (cloneUrlProblem(url.trim()) === null && folderNameProblem(folder) === null) {
+      props.onClone(url.trim(), name.trim() === "" ? null : name.trim(), null);
+    }
+  }
+
+  return (
+    <form className="project-form" onSubmit={submit}>
+      <div className="form-field">
+        <label htmlFor={urlId}>Git URL</label>
+        <input
+          id={urlId}
+          value={url}
+          type="text"
+          inputMode="url"
+          autoComplete="off"
+          spellCheck={false}
+          autoFocus
+          placeholder="git@github.com:you/repo.git"
+          onChange={(event) => setUrl(event.target.value)}
+        />
+        <p className="form-hint">
+          Clones with this machine's own git login; Zenro stores no credentials.
+        </p>
+      </div>
+      <div className="form-field">
+        <label htmlFor={nameId}>Folder name (optional)</label>
+        <input
+          id={nameId}
+          value={name}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={cloneFolderName(url.trim()) || "repo"}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </div>
+      <Problem state={props.state} local={problem} />
+      <div className="modal-actions">
+        <button type="submit" className="button primary" disabled={props.state.kind === "busy"}>
+          {props.state.kind === "busy" ? "Cloning… this can take a while" : "Clone"}
+        </button>
+      </div>
+    </form>
+  );
+}

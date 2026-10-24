@@ -1,0 +1,82 @@
+import type { ReactElement, ReactNode } from "react";
+
+export function Icon(props: { children: ReactNode; size?: number }): ReactElement {
+  const size = props.size ?? 18;
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {props.children}
+    </svg>
+  );
+}
+
+export function FolderIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </Icon>
+  );
+}
+
+export function BranchIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <circle cx="6" cy="5" r="2" />
+      <circle cx="6" cy="19" r="2" />
+      <circle cx="18" cy="7" r="2" />
+      <path d="M6 7v10M18 9c0 5-6 4-11 8" />
+    </Icon>
+  );
+}
+
+export function DotsIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />
+    </Icon>
+  );
+}
+
+export function CaretIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size ?? 12}>
+      <path d="M9 6l6 6-6 6" />
+    </Icon>
+  );
+}
+
+export function CloseIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Icon>
+  );
+}
+
+export function PanelIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M15 4v16" />
+    </Icon>
+  );
+}
+
+export function ArchiveIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="3" y="4" width="18" height="5" rx="1" />
+      <path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4" />
+    </Icon>
+  );
+}

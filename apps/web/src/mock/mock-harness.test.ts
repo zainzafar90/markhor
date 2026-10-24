@@ -4,14 +4,14 @@ import { test } from "node:test";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { readConversationCreatedReply } from "../contract/conversation-contract.ts";
 import { readEnvironmentInfo } from "../contract/reply-contract.ts";
-import { createConversation } from "../conversations/conversation-create.ts";
+import { createConversation, PROJECTLESS } from "../conversations/conversation-create.ts";
 import { createMockApi } from "./mock-api.ts";
 
 const noSleep = async (): Promise<void> => {};
 
 test("create picks the server default when no harness is sent", async () => {
   const api = createMockApi({ stepDelayMs: 1, harnesses: ["codex", "claude"] });
-  const outcome = await createConversation(api, uuidV7(), null, noSleep);
+  const outcome = await createConversation(api, uuidV7(), null, PROJECTLESS, noSleep);
 
   assert.ok(outcome.kind === "created");
   assert.equal(outcome.reply.harness, "codex");
@@ -21,7 +21,7 @@ test("create picks the server default when no harness is sent", async () => {
 test("create with an enabled harness stores it in summary, event and receipt", async () => {
   const api = createMockApi({ stepDelayMs: 1, harnesses: ["claude", "opencode"] });
   const conversationId = uuidV7();
-  const outcome = await createConversation(api, conversationId, "opencode", noSleep);
+  const outcome = await createConversation(api, conversationId, "opencode", PROJECTLESS, noSleep);
 
   assert.ok(outcome.kind === "created");
   assert.equal(outcome.reply.harness, "opencode");
@@ -50,7 +50,7 @@ test("create with a harness the server did not enable is 422 and stores nothing"
   assert.equal(api.server.journal.conversations.size, 0);
   assert.equal(api.server.journal.events.length, 0);
 
-  const outcome = await createConversation(api, conversationId, "codex", noSleep);
+  const outcome = await createConversation(api, conversationId, "codex", PROJECTLESS, noSleep);
   assert.equal(outcome.kind, "failed");
 });
 
@@ -58,7 +58,7 @@ test("same id with a different harness conflicts", async () => {
   const api = createMockApi({ stepDelayMs: 1, harnesses: ["claude", "codex"] });
   const conversationId = uuidV7();
 
-  await createConversation(api, conversationId, "claude", noSleep);
+  await createConversation(api, conversationId, "claude", PROJECTLESS, noSleep);
 
   const again = await api.createConversation({
     conversation_id: conversationId,

@@ -1,11 +1,16 @@
 import type { ZenroApi } from "../api/zenro-api.ts";
+import type { ZenroEvent } from "../contract/event-contract.ts";
 import { createOutbox, type Outbox, type OutboxClock } from "../send/send-outbox.ts";
 import type { StorageLike } from "../send/send-record.ts";
 import { createChatPreloader, type ChatPreloader } from "../sync/chat-preload.ts";
 import type { SnapshotCache } from "../sync/snapshot-cache.ts";
 import { createSyncSession, type SyncSession } from "../sync/sync-session.ts";
 
+/* where a session's server runs; current serves this page */
+export type EnvironmentRef = { key: string; label: string; current: boolean };
+
 export type AppSession = {
+  environment: EnvironmentRef;
   api: ZenroApi;
   sync: SyncSession;
   outbox: Outbox;
@@ -15,10 +20,11 @@ export type AppSession = {
 };
 
 export type AppSessionOptions = {
+  environment: EnvironmentRef;
   api: ZenroApi;
   storage: StorageLike;
   clock: OutboxClock;
-  onConversationsChanged(): void;
+  onConversationsChanged(event: ZenroEvent | null): void;
   onUnauthorized(): void;
   snapshots?: SnapshotCache;
 };
@@ -36,7 +42,7 @@ export function createAppSession(options: AppSessionOptions): AppSession {
       }
 
       if (target === "conversations") {
-        options.onConversationsChanged();
+        options.onConversationsChanged(null);
       }
     },
   });
@@ -52,6 +58,7 @@ export function createAppSession(options: AppSessionOptions): AppSession {
   const preloader = createChatPreloader({ load: sync.preload, clock: options.clock });
 
   return {
+    environment: options.environment,
     api: options.api,
     sync,
     outbox,

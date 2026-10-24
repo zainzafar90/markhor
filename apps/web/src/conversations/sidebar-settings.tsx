@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { Harness } from "../contract/harness-contract.ts";
+import { EnvironmentSettings } from "../environments/environment-settings.tsx";
 import { HARNESS_LABEL, type HarnessPicker as Picker } from "../harness/harness-choice.ts";
 import { HarnessPicker } from "../harness/harness-picker.tsx";
 
@@ -21,13 +22,17 @@ function AgentLine(props: { picker: Picker }): ReactElement | null {
 export function SidebarSettings(props: {
   picker: Picker;
   onChoose(harness: Harness): void;
+  onOpenWorktrees(envKey: string): void;
 }): ReactElement {
   return (
     <section className="sidebar-settings">
       <h2 className="sidebar-section-title">Settings</h2>
       <HarnessPicker picker={props.picker} onChoose={props.onChoose} />
       <AgentLine picker={props.picker} />
-      <p className="sidebar-note">The theme follows your system.</p>
+      <p className="sidebar-note">
+        Project chats use the project's agent. The theme follows your system.
+      </p>
+      <EnvironmentSettings onOpenWorktrees={props.onOpenWorktrees} />
     </section>
   );
 }

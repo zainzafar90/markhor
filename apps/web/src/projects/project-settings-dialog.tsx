@@ -1,0 +1,138 @@
+import { useId, useState, type FormEvent, type ReactElement } from "react";
+
+import type { AppSession } from "../app/app-session.ts";
+import type { Harness } from "../contract/harness-contract.ts";
+import type { Project, ReferenceDir, UpdateProject } from "../contract/project-contract.ts";
+import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { ModalDialog } from "../shell/modal-dialog.tsx";
+import { ProjectAgentSelect } from "./project-agent-select.tsx";
+import { displayNameProblem, hintProblem } from "./project-rules.ts";
+import { ReferenceEditor } from "./reference-editor.tsx";
+import { RemoveProject } from "./remove-project.tsx";
+import { useProjectSubmit } from "./use-project-submit.ts";
+
+function changes(
+  project: Project,
+  name: string,
+  harness: Harness,
+  references: ReferenceDir[],
+): UpdateProject {
+  return {
+    name: name === project.name ? null : name,
+    default_harness: harness === project.default_harness ? null : harness,
+    references:
+      JSON.stringify(references) === JSON.stringify(project.references) ? null : references,
+  };
+}
+
+export function ProjectSettingsDialog(props: {
+  envKey: string;
+  project: Project | null;
+  openChats: number;
+  onClose(): void;
+}): ReactElement {
+  const environments = useEnvironments();
+  const session = sessionFor(environments, props.envKey);
+  const { project } = props;
+
+  if (!session || !project) {
+    return (
+      <ModalDialog title="Project settings" onClose={props.onClose}>
+        <p className="modal-text">This project isn't loaded here any more. Close and try again.</p>
+      </ModalDialog>
+    );
+  }
+
+  return (
+    <ModalDialog title={`${project.name} settings`} onClose={props.onClose} wide>
+      <SettingsForm
+        session={session}
+        project={project}
+        openChats={props.openChats}
+        onClose={props.onClose}
+      />
+    </ModalDialog>
+  );
+}
+
+function SettingsForm(props: {
+  session: AppSession;
+  project: Project;
+  openChats: number;
+  onClose(): void;
+}): ReactElement {
+  const nameId = useId();
+  const { project, session } = props;
+  const [name, setName] = useState(project.name);
+  const [harness, setHarness] = useState<Harness>(project.default_harness);
+  const [references, setReferences] = useState<ReferenceDir[]>(project.references);
+  const { state, submit } = useProjectSubmit(session, props.onClose);
+  const nameProblem = displayNameProblem(name);
+  const hintsOk = references.every((each) => each.hint === null || hintProblem(each.hint) === null);
+
+  function save(event: FormEvent): void {
+    event.preventDefault();
+
+    const body = changes(project, name, harness, references);
+
+    if (body.name === null && body.default_harness === null && body.references === null) {
+      props.onClose();
+      return;
+    }
+
+    submit(() => session.api.updateProject(project.project_id, body));
+  }
+
+  return (
+    <form className="project-form" onSubmit={save}>
+      <div className="form-field">
+        <label htmlFor={nameId}>Name</label>
+        <input
+          id={nameId}
+          value={name}
+          autoComplete="off"
+          onChange={(event) => setName(event.target.value)}
+        />
+        <p className="form-hint">
+          Renaming never moves <code>{project.path}</code>.
+        </p>
+        {nameProblem && <p className="form-error">{nameProblem}</p>}
+      </div>
+      <ProjectAgentSelect
+        session={session}
+        value={harness}
+        allowDefault={false}
+        onChange={(next) => next && setHarness(next)}
+      />
+      <ReferenceEditor
+        session={session}
+        projectPath={project.path}
+        references={references}
+        onChange={setReferences}
+      />
+      {state.kind === "failed" && (
+        <p className="form-error" role="alert">
+          {state.message}
+        </p>
+      )}
+      <div className="modal-actions">
+        <RemoveProject
+          session={session}
+          project={project}
+          openChats={props.openChats}
+          onRemoved={props.onClose}
+        />
+        <button type="button" className="button quiet" onClick={props.onClose}>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="button primary"
+          disabled={nameProblem !== null || !hintsOk || state.kind === "busy"}
+        >
+          {state.kind === "busy" ? "Saving…" : "Save"}
+        </button>
+      </div>
+    </form>
+  );
+}
