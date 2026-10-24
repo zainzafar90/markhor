@@ -1,0 +1,186 @@
+use std::sync::Arc;
+
+use rusqlite::{Transaction, params};
+use tokio::sync::Notify;
+use zenro_contract::command::{
+    CommandKind, CommandStatus, Receipt, SettingsSnapshot, SubmitCommand,
+};
+use zenro_contract::event::Event;
+use zenro_contract::ids::{ConversationId, RunId};
+use zenro_contract::reply::{AcceptedReply, ErrorCode};
+
+use crate::command::receipt::{find_receipt, insert_receipt};
+use crate::command::status::{command_status, status_text};
+use crate::command::target::{active_run_matching, load_conversation, validate_shape};
+use crate::dispatch::active_runs::ActiveRuns;
+use crate::journal::append::{NewEvent, append, next_revision, next_seq, now};
+use crate::op_error::OpError;
+use crate::queue::state::enqueue_command;
+use crate::store::handle::Store;
+use crate::store::open::EnvironmentMeta;
+
+pub struct SubmitContext {
+    pub store: Store,
+    pub harness: String,
+    pub scheduler: Arc<Notify>,
+    pub active_runs: Arc<ActiveRuns>,
+    pub can_interrupt: bool,
+}
+
+struct Accepted {
+    reply: AcceptedReply,
+    interrupt: Option<RunId>,
+}
+
+pub async fn submit_command(
+    ctx: &SubmitContext,
+    conversation_id: ConversationId,
+    body: SubmitCommand,
+) -> Result<AcceptedReply, OpError> {
+    let meta = ctx.store.meta();
+    let harness = ctx.harness.clone();
+    let can_interrupt = ctx.can_interrupt;
+    let scheduler = ctx.scheduler.clone();
+    let active_runs = ctx.active_runs.clone();
+
+    let accepted = ctx
+        .store
+        .write_then(
+            move |tx| accept(tx, meta, &harness, can_interrupt, conversation_id, &body),
+            move |accepted: &Accepted| {
+                if accepted.reply.replayed {
+                    return;
+                }
+
+                match accepted.interrupt {
+                    Some(run_id) => active_runs.interrupt(run_id),
+                    None => scheduler.notify_one(),
+                }
+            },
+        )
+        .await?;
+
+    Ok(accepted.reply)
+}
+
+/* identity resolves before kind and shape checks */
+fn accept(
+    tx: &Transaction<'_>,
+    meta: EnvironmentMeta,
+    harness: &str,
+    can_interrupt: bool,
+    conversation_id: ConversationId,
+    body: &SubmitCommand,
+) -> Result<Accepted, OpError> {
+    if let Some(expected) = body.expected_environment_id
+        && expected != meta.environment_id
+    {
+        return Err(OpError::rejected(
+            ErrorCode::EnvironmentMismatch,
+            "command was meant for a different environment",
+        ));
+    }
+
+    if let Some(receipt) = find_receipt(tx, body.command_id)? {
+        if receipt.fingerprint != body.fingerprint(conversation_id) {
+            return Err(OpError::rejected(
+                ErrorCode::CommandIdConflict,
+                "command_id was already used for a different command",
+            ));
+        }
+
+        let status = command_status(tx, receipt.command_id)?;
+        let reply = accepted_reply(meta, receipt, status, true);
+
+        return Ok(Accepted {
+            reply,
+            interrupt: None,
+        });
+    }
+
+    validate_shape(body, can_interrupt)?;
+
+    let conversation = load_conversation(tx, conversation_id)?;
+    let interrupt = match body.kind {
+        CommandKind::Interrupt => Some(active_run_matching(tx, conversation_id, body)?),
+        _ => None,
+    };
+    let position = match interrupt {
+        Some(_) => 0,
+        None => conversation.next_queue_position,
+    };
+
+    let at = now(tx)?;
+    let receipt = Receipt {
+        command_id: body.command_id,
+        conversation_id,
+        kind: body.kind,
+        fingerprint: body.fingerprint(conversation_id),
+        queue_position: position,
+        seq: next_seq(tx)?,
+        revision: next_revision(tx, conversation_id)?,
+        accepted_at: at.clone(),
+        settings_snapshot: SettingsSnapshot {
+            harness: harness.to_owned(),
+            model: body
+                .settings
+                .model
+                .clone()
+                .unwrap_or(conversation.default_model),
+            cwd: conversation.cwd,
+        },
+    };
+    let status = match interrupt {
+        Some(_) => CommandStatus::Completed,
+        None => CommandStatus::Queued,
+    };
+
+    let event = NewEvent {
+        conversation_id,
+        run_id: None,
+        command_id: Some(body.command_id),
+        event: Event::CommandAccepted(receipt.clone()),
+    };
+    let envelope = append(tx, meta, &at, event)?;
+
+    if envelope.seq != receipt.seq {
+        return Err(OpError::Persistence(
+            "journal seq moved during accept".to_owned(),
+        ));
+    }
+
+    insert_receipt(tx, &receipt, body)?;
+    tx.execute(
+        "INSERT INTO command_states (command_id, conversation_id, queue_position, status)
+         VALUES (?1, ?2, ?3, ?4)",
+        params![
+            body.command_id.to_string(),
+            conversation_id.to_string(),
+            i64::try_from(position).map_err(|_| OpError::invalid("queue is full"))?,
+            status_text(status),
+        ],
+    )?;
+
+    if interrupt.is_none() {
+        enqueue_command(tx, conversation_id, body)?;
+    }
+
+    Ok(Accepted {
+        reply: accepted_reply(meta, receipt, status, false),
+        interrupt,
+    })
+}
+
+fn accepted_reply(
+    meta: EnvironmentMeta,
+    receipt: Receipt,
+    status: CommandStatus,
+    replayed: bool,
+) -> AcceptedReply {
+    AcceptedReply {
+        environment_id: meta.environment_id,
+        replayed,
+        receipt,
+        status,
+    }
+}

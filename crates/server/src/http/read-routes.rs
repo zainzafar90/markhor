@@ -1,0 +1,91 @@
+use std::sync::Arc;
+
+use axum::Json;
+use axum::extract::rejection::QueryRejection;
+use axum::extract::{Path, Query, State};
+use axum::http::header;
+use axum::response::IntoResponse;
+use serde::Deserialize;
+use zenro_contract::block::{BlockPage, ConversationList};
+use zenro_contract::ids::{BlobId, ConversationId};
+use zenro_contract::reply::EnvironmentInfo;
+
+use crate::conversation::list::list_conversations;
+use crate::history::blob_read::read_blob;
+use crate::history::block_page::read_block_page;
+use crate::http::error::ApiError;
+use crate::http::query_number::empty_as_none;
+use crate::http::write_routes::parse_id;
+use crate::server_app::App;
+
+const MAX_BLOB_ID_LEN: usize = 128;
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PageQuery {
+    #[serde(default, deserialize_with = "empty_as_none")]
+    pub before: Option<u64>,
+    #[serde(default, deserialize_with = "empty_as_none")]
+    pub limit: Option<u32>,
+}
+
+pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInfo> {
+    let meta = app.store.meta();
+    let seq = *app.store.subscribe_head().borrow();
+
+    Json(EnvironmentInfo {
+        environment_id: meta.environment_id,
+        journal_generation: meta.journal_generation,
+        seq,
+    })
+}
+
+pub async fn get_conversations(
+    State(app): State<Arc<App>>,
+) -> Result<Json<ConversationList>, ApiError> {
+    let env = app.environment_id();
+
+    list_conversations(&app.store)
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
+}
+
+pub async fn get_blocks(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    query: Result<Query<PageQuery>, QueryRejection>,
+) -> Result<Json<BlockPage>, ApiError> {
+    let env = app.environment_id();
+    let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
+    let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+
+    read_block_page(&app.store, conversation_id, query.before, query.limit)
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
+}
+
+pub async fn get_blob(
+    State(app): State<Arc<App>>,
+    Path(blob_id): Path<String>,
+) -> Result<impl IntoResponse, ApiError> {
+    let env = app.environment_id();
+    let well_formed = blob_id.len() <= MAX_BLOB_ID_LEN
+        && blob_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-');
+
+    if !well_formed {
+        return Err(ApiError::invalid(env, "blob id is malformed"));
+    }
+
+    let content = read_blob(&app.store, BlobId(blob_id))
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    Ok((
+        [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+        content,
+    ))
+}

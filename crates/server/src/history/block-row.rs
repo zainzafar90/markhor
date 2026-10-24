@@ -1,0 +1,111 @@
+use rusqlite::Row;
+use zenro_contract::block::{Block, BlockKind};
+use zenro_contract::event::RunEndStatus;
+use zenro_contract::ids::{BlobId, BlockId, CommandId, RunId};
+
+use crate::command::receipt::parse_uuid;
+use crate::command::status::parse_status;
+use crate::journal::append::to_u64;
+use crate::op_error::OpError;
+
+pub const BLOCK_SELECT: &str = "SELECT b.block_id, b.ordinal, b.command_id, b.run_id, b.kind,
+    b.text, b.tool_id, b.name, b.input_preview, b.is_error, b.output_preview, b.blob_id,
+    b.run_status, b.error, q.status
+    FROM blocks b LEFT JOIN command_states q ON q.command_id = b.command_id AND b.kind = 'user_text'";
+
+pub struct RawBlock {
+    block_id: String,
+    ordinal: i64,
+    command_id: Option<String>,
+    run_id: Option<String>,
+    kind: String,
+    text: Option<String>,
+    tool_id: Option<String>,
+    name: Option<String>,
+    input_preview: Option<String>,
+    is_error: Option<bool>,
+    output_preview: Option<String>,
+    blob_id: Option<String>,
+    run_status: Option<String>,
+    error: Option<String>,
+    command_status: Option<String>,
+}
+
+pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
+    Ok(RawBlock {
+        block_id: row.get(0)?,
+        ordinal: row.get(1)?,
+        command_id: row.get(2)?,
+        run_id: row.get(3)?,
+        kind: row.get(4)?,
+        text: row.get(5)?,
+        tool_id: row.get(6)?,
+        name: row.get(7)?,
+        input_preview: row.get(8)?,
+        is_error: row.get(9)?,
+        output_preview: row.get(10)?,
+        blob_id: row.get(11)?,
+        run_status: row.get(12)?,
+        error: row.get(13)?,
+        command_status: row.get(14)?,
+    })
+}
+
+pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
+    let kind = match raw.kind.as_str() {
+        "user_text" => BlockKind::UserText {
+            text: required(raw.text, &raw.block_id)?,
+            status: parse_status(&required(raw.command_status, &raw.block_id)?)?,
+        },
+        "assistant_text" => BlockKind::AssistantText {
+            text: required(raw.text, &raw.block_id)?,
+        },
+        "reasoning" => BlockKind::Reasoning {
+            text: required(raw.text, &raw.block_id)?,
+        },
+        "tool" => BlockKind::Tool {
+            tool_id: required(raw.tool_id, &raw.block_id)?,
+            name: required(raw.name, &raw.block_id)?,
+            input_preview: required(raw.input_preview, &raw.block_id)?,
+            is_error: raw.is_error,
+            output_preview: raw.output_preview,
+            blob_id: raw.blob_id.map(BlobId),
+        },
+        "run_status" => BlockKind::RunStatus {
+            status: parse_end_status(&required(raw.run_status, &raw.block_id)?)?,
+            error: raw.error,
+        },
+        other => {
+            return Err(OpError::Persistence(format!(
+                "unknown stored block kind {other}"
+            )));
+        }
+    };
+
+    Ok(Block {
+        block_id: BlockId(raw.block_id),
+        ordinal: to_u64(raw.ordinal)?,
+        command_id: raw
+            .command_id
+            .as_deref()
+            .map(parse_uuid)
+            .transpose()?
+            .map(CommandId),
+        run_id: raw
+            .run_id
+            .as_deref()
+            .map(parse_uuid)
+            .transpose()?
+            .map(RunId),
+        kind,
+    })
+}
+
+fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {
+    value.ok_or_else(|| OpError::Persistence(format!("block {block_id} is missing a field")))
+}
+
+fn parse_end_status(text: &str) -> Result<RunEndStatus, OpError> {
+    serde_json::from_value(serde_json::Value::String(text.to_owned()))
+        .map_err(|_| OpError::Persistence(format!("unknown stored run status {text}")))
+}

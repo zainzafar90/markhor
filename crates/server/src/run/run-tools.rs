@@ -1,0 +1,146 @@
+use rusqlite::{Connection, params};
+use zenro_contract::block::tool_block_id;
+use zenro_contract::event::Event;
+use zenro_contract::ids::{BlobId, BlockId};
+
+use crate::history::block_write::{
+    BlockRow, ToolOutput, block_exists, insert_block, set_tool_output,
+};
+use crate::journal::append::now;
+use crate::op_error::OpError;
+use crate::run::record::RunScope;
+
+pub const PREVIEW_LIMIT: usize = 4 * 1024;
+
+/* longest prefix within limit, on char boundary */
+pub fn preview(text: &str) -> (&str, bool) {
+    if text.len() <= PREVIEW_LIMIT {
+        return (text, false);
+    }
+
+    let mut end = PREVIEW_LIMIT;
+
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+
+    (&text[..end], true)
+}
+
+pub fn record_tool_call(
+    conn: &Connection,
+    scope: &RunScope,
+    tool_id: String,
+    name: String,
+    input: String,
+) -> Result<(), OpError> {
+    let at = now(conn)?;
+    let (input_preview, overflow) = preview(&input);
+    let input_preview = input_preview.to_owned();
+    let block_id = tool_block_id(scope.run_id, &tool_id);
+
+    if !block_exists(conn, &block_id)? {
+        let input_blob_id = store_blob_if(conn, scope, overflow, &input)?;
+        let row = BlockRow {
+            block_id: block_id.0,
+            command_id: Some(scope.command_id),
+            run_id: Some(scope.run_id),
+            kind: "tool",
+            tool_id: Some(tool_id.clone()),
+            name: Some(name.clone()),
+            input_preview: Some(input_preview.clone()),
+            input_blob_id,
+            ..BlockRow::default()
+        };
+
+        insert_block(conn, scope.conversation_id, row)?;
+    }
+
+    let event = Event::RunToolCall {
+        tool_id,
+        name,
+        input_preview,
+    };
+
+    scope.journal(conn, &at, event)
+}
+
+pub fn record_tool_result(
+    conn: &Connection,
+    scope: &RunScope,
+    tool_id: String,
+    is_error: bool,
+    output: String,
+) -> Result<(), OpError> {
+    let at = now(conn)?;
+    let (output_preview, overflow) = preview(&output);
+    let output_preview = output_preview.to_owned();
+    let blob_id = store_blob_if(conn, scope, overflow, &output)?;
+    let block_id: BlockId = tool_block_id(scope.run_id, &tool_id);
+    let row = BlockRow {
+        block_id: block_id.0,
+        command_id: Some(scope.command_id),
+        run_id: Some(scope.run_id),
+        kind: "tool",
+        tool_id: Some(tool_id.clone()),
+        name: Some(String::new()),
+        ..BlockRow::default()
+    };
+    let tool_output = ToolOutput {
+        is_error,
+        output_preview: output_preview.clone(),
+        blob_id: blob_id.clone(),
+    };
+
+    set_tool_output(conn, scope.conversation_id, row, tool_output)?;
+
+    let event = Event::RunToolResult {
+        tool_id,
+        is_error,
+        output_preview,
+        blob_id,
+    };
+
+    scope.journal(conn, &at, event)
+}
+
+fn store_blob_if(
+    conn: &Connection,
+    scope: &RunScope,
+    overflow: bool,
+    content: &str,
+) -> Result<Option<BlobId>, OpError> {
+    if !overflow {
+        return Ok(None);
+    }
+
+    let blob_id = BlobId(uuid::Uuid::now_v7().to_string());
+
+    conn.execute(
+        "INSERT INTO blobs (blob_id, conversation_id, content) VALUES (?1, ?2, ?3)",
+        params![blob_id.0, scope.conversation_id.to_string(), content],
+    )?;
+
+    Ok(Some(blob_id))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn short_text_is_its_own_preview() {
+        assert_eq!(preview("abc"), ("abc", false));
+    }
+
+    #[test]
+    fn long_text_is_cut_on_a_char_boundary() {
+        let text = "é".repeat(PREVIEW_LIMIT);
+        let (cut, overflow) = preview(&text);
+
+        assert!(overflow);
+        assert!(cut.len() <= PREVIEW_LIMIT);
+        assert!(cut.len() > PREVIEW_LIMIT - 2);
+        assert!(text.starts_with(cut));
+    }
+}
