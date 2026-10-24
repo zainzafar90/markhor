@@ -21,6 +21,19 @@ pub fn fixtures() -> PathBuf {
 }
 
 pub fn fake(mode: &str, frames: &str) -> FakeCodex {
+    fake_with(mode, &fixtures().join("frames").join(frames))
+}
+
+/* {{id}} stands in for the request id */
+pub fn fake_history(reply: &Value) -> FakeCodex {
+    let fake = fake_with("history", Path::new("reply.jsonl"));
+    let line = reply.to_string().replace("\"{{id}}\"", "{{id}}") + "\n";
+
+    std::fs::write(fake.cwd.join("reply.jsonl"), line).unwrap();
+    fake
+}
+
+fn fake_with(mode: &str, frames: &Path) -> FakeCodex {
     let root = TempDir::new().unwrap();
     let log = root.path().join("log");
     let cwd = root.path().join("work");
@@ -32,7 +45,7 @@ pub fn fake(mode: &str, frames: &str) -> FakeCodex {
     let env = format!(
         "FAKE_CODEX_LOG_DIR='{}'\nFAKE_CODEX_MODE='{mode}'\nFAKE_CODEX_FRAMES='{}'\n",
         log.display(),
-        fixtures().join("frames").join(frames).display(),
+        frames.display(),
     );
 
     std::fs::write(cwd.join("fake-codex.env"), env).unwrap();
@@ -90,6 +103,7 @@ pub fn fast_timeouts() -> Timeouts {
         silence: Duration::from_secs(5),
         interrupt_grace: Duration::from_millis(300),
         kill_grace: Duration::from_millis(300),
+        reconcile: Duration::from_secs(5),
     }
 }
 
