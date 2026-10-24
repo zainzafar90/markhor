@@ -41,6 +41,12 @@ All three agents, the queue and Tailscale access work on the CAX41. Queued for t
   OpenCode forms) as buttons instead of declining them; HTTPS through `tailscale serve`, since some
   phone browser features need a secure origin.
 
+## Ideas on hold
+
+- **Million.js** (faster React rendering through a compiled "block" virtual DOM). Last release 3.1.11 on
+  2024-06-04, with no stated React 19 support. Adopt only if a bench gate shows React rendering itself is the
+  bottleneck; today switching, scrolling and streaming all pass with room to spare.
+
 ## Notes that change how we measure
 
 - Fast database reads don't prove smooth scrolling: phase 2 measures end to end, during streaming, across five sessions.
