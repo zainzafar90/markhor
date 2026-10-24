@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import { keepsFollowing, type FollowState } from "./transcript-follow.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
+import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
 import { useTranscriptFocus } from "./use-transcript-focus.ts";
 
 const LOAD_OLDER_DISTANCE_PX = 800;
@@ -22,6 +23,7 @@ export type TranscriptScroll = {
   viewport: RefObject<HTMLDivElement | null>;
   virtualizer: Virtualizer<HTMLDivElement, Element>;
   focus: string | null;
+  intent: ScrollIntent;
   loadOlder(): void;
   onScroll(): void;
 };
@@ -35,7 +37,7 @@ export function useTranscriptScroll(
   order: readonly string[],
 ): TranscriptScroll {
   const viewport = useRef<HTMLDivElement | null>(null);
-  const follow = useRef<FollowState>({ stuck: true, followTop: null });
+  const follow = useRef<FollowState>({ stuck: true, lastTop: null });
   const anchor = useRef<Anchor | null>(null);
   const virtualizer = useVirtualizer({
     count: order.length,
@@ -75,7 +77,10 @@ export function useTranscriptScroll(
       return;
     }
 
-    follow.current.stuck = keepsFollowing(follow.current, element);
+    follow.current = {
+      stuck: keepsFollowing(follow.current, element),
+      lastTop: element.scrollTop,
+    };
 
     /* the server page replaces the snapshot in place */
     if (phase.kind === "syncing") {
@@ -114,6 +119,7 @@ export function useTranscriptScroll(
     follow.current.stuck = false;
   }, []);
   const focus = useTranscriptFocus(store, order, virtualizer, unstick);
+  const intent = useScrollIntent(unstick);
 
   /* follow the stream while at the bottom */
   useLayoutEffect(() => {
@@ -121,9 +127,9 @@ export function useTranscriptScroll(
 
     if (element && follow.current.stuck) {
       element.scrollTop = element.scrollHeight;
-      follow.current.followTop = element.scrollTop;
+      follow.current.lastTop = element.scrollTop;
     }
   });
 
-  return { viewport, virtualizer, focus, loadOlder, onScroll };
+  return { viewport, virtualizer, focus, intent, loadOlder, onScroll };
 }
