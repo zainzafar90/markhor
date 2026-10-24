@@ -2,29 +2,11 @@ import type { SubmitCommand } from "../contract/command-contract.ts";
 import type { AcceptedReply, ErrorCode } from "../contract/reply-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { OutboxClock } from "./send-outbox.ts";
-import type { StorageLike } from "./send-record.ts";
+
+export { memoryStorage } from "./send-record.ts";
 
 export const ENVIRONMENT = "01920000-0000-7000-8000-00000000e001";
 export const CONVERSATION = "01920000-0000-7000-8000-00000000c001";
-
-export function memoryStorage(): StorageLike & { items: Map<string, string> } {
-  const items = new Map<string, string>();
-
-  return {
-    items,
-    get length() {
-      return items.size;
-    },
-    key: (index) => [...items.keys()][index] ?? null,
-    getItem: (key) => items.get(key) ?? null,
-    setItem: (key, value) => {
-      items.set(key, value);
-    },
-    removeItem: (key) => {
-      items.delete(key);
-    },
-  };
-}
 
 export function manualClock(): OutboxClock & { advance(ms: number): Promise<void> } {
   let now = 0;
@@ -102,7 +84,6 @@ export type ScriptedApi = {
   submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
 };
 
-/* replies in order; each reply may depend on the body */
 export function scriptedApi(
   replies: Array<(body: SubmitCommand) => ApiResult<AcceptedReply>>,
 ): ScriptedApi {

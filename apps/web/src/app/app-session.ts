@@ -3,7 +3,13 @@ import { createOutbox, type Outbox, type OutboxClock } from "../send/send-outbox
 import type { StorageLike } from "../send/send-record.ts";
 import { createSyncSession, type SyncSession } from "../sync/sync-session.ts";
 
-export type AppSession = { api: ZenroApi; sync: SyncSession; outbox: Outbox; dispose(): void };
+export type AppSession = {
+  api: ZenroApi;
+  sync: SyncSession;
+  outbox: Outbox;
+  reportUnauthorized(): void;
+  dispose(): void;
+};
 
 export type AppSessionOptions = {
   api: ZenroApi;
@@ -43,6 +49,7 @@ export function createAppSession(options: AppSessionOptions): AppSession {
     api: options.api,
     sync,
     outbox,
+    reportUnauthorized: options.onUnauthorized,
     dispose: () => {
       sync.stop();
       outbox.dispose();

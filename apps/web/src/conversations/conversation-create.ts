@@ -20,7 +20,7 @@ function isUnknownOutcome(result: Awaited<ReturnType<ZenroApi["createConversatio
   );
 }
 
-/* idempotent by id, so retrying the same id is safe */
+/* idempotent by id; retries keep the id */
 export async function createConversation(
   api: Pick<ZenroApi, "createConversation">,
   conversationId: string,

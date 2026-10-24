@@ -79,3 +79,23 @@ export function saveSendRecord(
 
   return key;
 }
+
+/* used by mock mode and tests */
+export function memoryStorage(): StorageLike & { items: Map<string, string> } {
+  const items = new Map<string, string>();
+
+  return {
+    items,
+    get length() {
+      return items.size;
+    },
+    key: (index) => [...items.keys()][index] ?? null,
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => {
+      items.set(key, value);
+    },
+    removeItem: (key) => {
+      items.delete(key);
+    },
+  };
+}

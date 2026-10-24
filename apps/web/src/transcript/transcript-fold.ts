@@ -138,7 +138,6 @@ function foldEnded(event: Extract<ZenroEvent, { type: "run.ended" }>, lookup: Fo
   return [...status, created(event, lookup, blockId, { kind: "run_status", ...event.data })];
 }
 
-/* mirrors the server's block folding, one event at a time */
 export function foldEvent(event: ZenroEvent, lookup: FoldLookup): FoldResult {
   switch (event.type) {
     case "command.accepted": {
