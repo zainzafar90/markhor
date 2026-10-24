@@ -1,4 +1,4 @@
-import { textBlockId } from "../contract/block-contract.ts";
+import { recoveredTextBlockId } from "../contract/block-contract.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { EventBody } from "../contract/event-contract.ts";
 import type { ReconcileOutcome } from "../contract/reconcile-contract.ts";
@@ -51,7 +51,7 @@ function applied(
     case "completed": {
       const recovered: EventBody = {
         type: "run.text",
-        data: { block_id: textBlockId(runId, 1), text: RECOVERED_TEXT },
+        data: { block_id: recoveredTextBlockId(runId), text: RECOVERED_TEXT },
       };
 
       return {
