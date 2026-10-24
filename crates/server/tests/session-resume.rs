@@ -85,3 +85,41 @@ async fn start_failure_fails_the_command_and_pauses_the_queue() {
     );
     assert!(adapter.starts().is_empty());
 }
+
+#[tokio::test]
+async fn duplicate_adapter_output_does_not_duplicate_history() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+
+    adapter.push_script(
+        Script::new()
+            .session()
+            .session()
+            .tool_call("t1", "Read", "{}")
+            .tool_call("t1", "Read", "{}")
+            .tool_result("t1", false, "ok")
+            .completed(),
+    );
+
+    let server = TestServer::start(dir.path(), adapter);
+    let client = server.client();
+    let conversation = create_conversation(&client).await;
+    let command = send_new(&client, conversation, "dupes").await;
+
+    wait_status(&client, conversation, command, CommandStatus::Completed).await;
+
+    let events = support::flow::journal(&client).await;
+    let tools = page(&client, conversation)
+        .await
+        .blocks
+        .into_iter()
+        .filter(|block| matches!(block.kind, BlockKind::Tool { .. }))
+        .count();
+
+    assert_eq!(
+        support::flow::for_command(&events, "run.started", command),
+        1
+    );
+    assert_eq!(support::flow::for_command(&events, "run.ended", command), 1);
+    assert_eq!(tools, 1, "one tool block per tool_id");
+}
