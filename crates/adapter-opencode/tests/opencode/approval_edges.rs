@@ -5,6 +5,7 @@ use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::approval::{REPLY, assert_completed, calls_eventually, decide, wait_for_approval};
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts};
+use crate::form::questions;
 
 const CANCEL: &str = "?message=Zenro%20can%27t%20answer%20questions%20yet";
 
@@ -23,6 +24,7 @@ async fn questions_are_cancelled_without_an_approval() {
     let events = collect(&mut handle).await;
 
     assert_eq!(approvals(&events), 0);
+    assert_eq!(questions(&events), 0, "a boolean field can't be shown");
     assert_completed(&events);
 
     for form in ["que_1", "frm_1"] {

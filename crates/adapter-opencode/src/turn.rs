@@ -1,5 +1,7 @@
 use tokio::sync::{mpsc, watch};
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnRequest};
+use zenro_contract::adapter::{
+    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
+};
 use zenro_contract::ids::NativeSessionId;
 
 use crate::adapter::Timeouts;
@@ -14,6 +16,7 @@ pub struct TurnSetup {
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
+    pub answers: mpsc::Receiver<QuestionAnswer>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
 }
@@ -25,6 +28,7 @@ pub async fn run_turn(setup: TurnSetup) {
         events,
         mut interrupt,
         decisions,
+        answers,
         mut shutdown,
         timeouts,
     } = setup;
@@ -76,7 +80,7 @@ pub async fn run_turn(setup: TurnSetup) {
         api,
         live,
         events,
-        (interrupt, shutdown, decisions),
+        (interrupt, shutdown, decisions, answers),
         timeouts,
         prompt,
     );
