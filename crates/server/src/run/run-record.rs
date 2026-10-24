@@ -4,6 +4,7 @@ use zenro_contract::command::CommandStatus;
 use zenro_contract::event::{Event, RunEndStatus, Usage};
 use zenro_contract::ids::{BlockId, CommandId, ConversationId, NativeSessionId, RunId};
 
+use crate::approval::expire::expire_run_approvals;
 use crate::command::status::set_status;
 use crate::history::block_write::{BlockRow, append_block_text, insert_block, move_block_to_end};
 use crate::journal::append::{NewEvent, append, now};
@@ -132,6 +133,8 @@ pub fn record_usage(conn: &Connection, scope: &RunScope, usage: Usage) -> Result
 /* dispatch step 4: end, then pause unless completed */
 pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> Result<(), OpError> {
     let at = now(conn)?;
+
+    expire_run_approvals(conn, scope.meta, scope.run_id)?;
 
     match outcome {
         RunOutcome::Ended { status, error } => {

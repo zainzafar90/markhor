@@ -9,6 +9,19 @@ mod access {
     pub mod token;
 }
 
+mod approval {
+    #[path = "approval-decide.rs"]
+    pub mod decide;
+    #[path = "approval-expire.rs"]
+    pub mod expire;
+    #[path = "approval-request.rs"]
+    pub mod request;
+    #[path = "approval-row.rs"]
+    pub mod row;
+    #[path = "approval-status.rs"]
+    pub mod status;
+}
+
 mod command {
     #[path = "command-receipt.rs"]
     pub mod receipt;
