@@ -6,24 +6,16 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { readDraft, writeDraft } from "./composer-draft.ts";
+import { sendChatMessage } from "./composer-send.ts";
 
 type SendError = { kind: "none" } | { kind: "failed"; message: string };
-
-/* sends must show, so leave older windows */
-function showLatest(store: TranscriptStore): void {
-  const phase = store.phase();
-
-  if (phase.kind === "ready" && phase.window === "history") {
-    void store.load();
-  }
-}
 
 export function Composer(props: {
   store: TranscriptStore;
   conversationId: string;
   harness: Harness | null;
 }): ReactElement {
-  const { outbox } = useAppSession();
+  const session = useAppSession();
   const { environment } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
   const inputId = useId();
@@ -43,18 +35,15 @@ export function Composer(props: {
       return;
     }
 
-    try {
-      outbox.send(props.conversationId, text, environment.environment_id);
-      showLatest(props.store);
-      update("");
-      setError({ kind: "none" });
-    } catch (failure) {
-      console.error("zenro: could not save the send before posting", failure);
-      setError({
-        kind: "failed",
-        message: "Not sent: this browser could not save the message first.",
-      });
+    const result = sendChatMessage(session, props.store, text);
+
+    if (result.kind === "failed") {
+      setError(result);
+      return;
     }
+
+    update("");
+    setError({ kind: "none" });
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
@@ -66,7 +55,7 @@ export function Composer(props: {
 
   function stop(): void {
     if (activeRunId && environment) {
-      outbox.interrupt(props.conversationId, activeRunId, environment.environment_id);
+      session.outbox.interrupt(props.conversationId, activeRunId, environment.environment_id);
     }
   }
 
