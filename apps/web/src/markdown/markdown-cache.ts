@@ -2,11 +2,11 @@ import type { MdDocument } from "./markdown-tree.ts";
 
 export const CACHE_BUDGET_BYTES = 16 * 1024 * 1024;
 
-type Entry = { text: string; doc: MdDocument; bytes: number };
+type Entry = { text: string; doc: MdDocument; bytes: number; owner: string };
 
 export type MarkdownCache = {
   get(text: string): MdDocument | undefined;
-  put(text: string, doc: MdDocument, bytes: number): void;
+  put(text: string, doc: MdDocument, bytes: number, owner: string): void;
   delete(text: string): void;
   usedBytes(): number;
   size(): number;
@@ -33,11 +33,26 @@ export function contentHash(text: string): string {
 /* Map order is recency order */
 export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): MarkdownCache {
   const entries = new Map<string, Entry>();
+  const newestByOwner = new Map<string, string>();
   let used = 0;
 
   function drop(key: string, entry: Entry): void {
     entries.delete(key);
     used -= entry.bytes;
+
+    if (newestByOwner.get(entry.owner) === key) {
+      newestByOwner.delete(entry.owner);
+    }
+  }
+
+  /* a streamed prefix is never asked for again */
+  function dropOlderPrefix(owner: string, text: string): void {
+    const key = newestByOwner.get(owner);
+    const entry = key === undefined ? undefined : entries.get(key);
+
+    if (key !== undefined && entry && text.startsWith(entry.text)) {
+      drop(key, entry);
+    }
   }
 
   return {
@@ -55,7 +70,7 @@ export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): M
 
       return entry.doc;
     },
-    put(text, doc, bytes) {
+    put(text, doc, bytes, owner) {
       const key = contentHash(text);
       const previous = entries.get(key);
 
@@ -63,11 +78,14 @@ export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): M
         drop(key, previous);
       }
 
+      dropOlderPrefix(owner, text);
+
       if (bytes > budgetBytes) {
         return;
       }
 
-      entries.set(key, { text, doc, bytes });
+      entries.set(key, { text, doc, bytes, owner });
+      newestByOwner.set(owner, key);
       used += bytes;
 
       for (const [oldest, entry] of entries) {

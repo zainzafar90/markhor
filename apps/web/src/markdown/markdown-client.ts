@@ -71,7 +71,7 @@ export function createMarkdownClient(options: MarkdownClientOptions): MarkdownCl
       const useful = outcome.kind === "parsed" && (!live || !isStale(slot, text));
 
       if (useful) {
-        cache.put(text, outcome.doc, outcome.bytes);
+        cache.put(text, outcome.doc, outcome.bytes, key);
       }
 
       if (!live) {
