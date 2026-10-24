@@ -9,6 +9,7 @@ use crate::command::status::set_status;
 use crate::history::block_write::{BlockRow, append_block_text, insert_block, move_block_to_end};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
+use crate::process::record::clear_process;
 use crate::queue::state::pause_queue;
 use crate::store::open::EnvironmentMeta;
 
@@ -135,6 +136,7 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
     let at = now(conn)?;
 
     expire_run_approvals(conn, scope.meta, scope.run_id)?;
+    clear_process(conn, scope.run_id)?;
 
     match outcome {
         RunOutcome::Ended { status, error } => {

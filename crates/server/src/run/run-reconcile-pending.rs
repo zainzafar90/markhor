@@ -1,0 +1,72 @@
+use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::harness::Harness;
+use zenro_contract::ids::NativeSessionId;
+use zenro_contract::reconcile::ReconcileRequest;
+
+use crate::command::receipt::parse_harness;
+use crate::op_error::OpError;
+use crate::run::record::RunScope;
+
+#[derive(Debug, Clone)]
+pub struct PendingReconcile {
+    pub scope: RunScope,
+    pub harness: Harness,
+    pub request: ReconcileRequest,
+}
+
+/* runs claimed before v4 lack dispatch facts */
+pub fn pending_reconciles(
+    conn: &Connection,
+    scopes: &[RunScope],
+) -> Result<Vec<PendingReconcile>, OpError> {
+    let mut pending = Vec::new();
+
+    for scope in scopes {
+        match load_request(conn, scope)? {
+            Some(found) => pending.push(found),
+            None => tracing::warn!(
+                run_id = %scope.run_id,
+                "no dispatch record; left dispatch_unknown for the user"
+            ),
+        }
+    }
+
+    Ok(pending)
+}
+
+fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingReconcile>, OpError> {
+    let row = conn
+        .query_row(
+            "SELECT r.harness, r.cwd, r.text, d.native_session_id, d.dispatched_at, d.resume
+             FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
+             WHERE d.run_id = ?1 AND d.command_id = ?2",
+            params![scope.run_id.to_string(), scope.command_id.to_string()],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                    row.get::<_, String>(4)?,
+                    row.get::<_, bool>(5)?,
+                ))
+            },
+        )
+        .optional()?;
+
+    let Some((harness, cwd, prompt, session, dispatched_at, resume)) = row else {
+        return Ok(None);
+    };
+
+    Ok(Some(PendingReconcile {
+        scope: *scope,
+        harness: parse_harness(&harness)?,
+        request: ReconcileRequest {
+            native_session_id: NativeSessionId(session),
+            cwd,
+            prompt,
+            dispatched_at,
+            resume,
+        },
+    }))
+}

@@ -53,6 +53,8 @@ mod dispatch {
     pub mod active_runs;
     #[path = "dispatch-pump.rs"]
     pub mod pump;
+    #[path = "recovering-conversations.rs"]
+    pub mod recovering;
     #[path = "dispatch-run.rs"]
     pub mod run;
     #[path = "dispatch-scheduler.rs"]
@@ -92,6 +94,19 @@ mod journal {
     pub mod read;
 }
 
+mod process {
+    #[path = "process-leftovers.rs"]
+    pub mod leftovers;
+    #[path = "process-marker.rs"]
+    pub mod marker;
+    #[path = "process-own.rs"]
+    pub mod own;
+    #[path = "process-record.rs"]
+    pub mod record;
+    #[path = "process-stop.rs"]
+    pub mod stop;
+}
+
 mod queue {
     #[path = "queue-claim.rs"]
     pub mod claim;
@@ -101,9 +116,28 @@ mod queue {
     pub mod state;
 }
 
+mod rebuild {
+    #[path = "rebuild-blocks.rs"]
+    pub mod blocks;
+    #[path = "rebuild-event.rs"]
+    pub mod event;
+    #[path = "rebuild-projections.rs"]
+    pub mod projections;
+    #[path = "rebuild-state.rs"]
+    pub mod state;
+}
+
 mod run {
+    #[path = "run-boot.rs"]
+    pub mod boot;
     #[path = "run-coalesce.rs"]
     pub mod coalesce;
+    #[path = "run-reconcile.rs"]
+    pub mod reconcile;
+    #[path = "run-reconcile-apply.rs"]
+    pub mod reconcile_apply;
+    #[path = "run-reconcile-pending.rs"]
+    pub mod reconcile_pending;
     #[path = "run-record.rs"]
     pub mod record;
     #[path = "run-recovery.rs"]
@@ -138,6 +172,8 @@ mod store {
     pub mod restore_stage;
     #[path = "store-schema.rs"]
     pub mod schema;
+    #[path = "store-schema-runs.rs"]
+    pub mod schema_runs;
 }
 
 #[path = "adapter-select.rs"]
@@ -155,5 +191,6 @@ mod server_start;
 
 pub use adapter_select::{Adapters, select_adapters};
 pub use admin_cli::{AdminCommand, run_admin};
+pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
 pub use server_start::{RunningServer, ServerConfig, StartError, start_server};
