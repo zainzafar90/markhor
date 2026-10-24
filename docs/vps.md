@@ -81,11 +81,11 @@ sudo npm i -g @anthropic-ai/claude-code @openai/codex
 the official 2.0.32 build, checksum-verified (values from the `anomalyco/tap/opencode-v2` Homebrew formula):
 
 ```bash
-cd /tmp && curl -fsSLO https://opencode.ai/files/bin/2.0.32/opencode-linux-arm64.tar.gz && echo "c2e4f6c94f2e58a2df99cc647bd37285569600d7435e3796152825d8c9d10382  opencode-linux-arm64.tar.gz" | sha256sum -c -
+(cd /tmp && curl -fsSLO https://opencode.ai/files/bin/2.0.32/opencode-linux-arm64.tar.gz && echo "c2e4f6c94f2e58a2df99cc647bd37285569600d7435e3796152825d8c9d10382  opencode-linux-arm64.tar.gz" | sha256sum -c -)
 ```
 
 ```bash
-mkdir -p /tmp/oc ~/.local/bin && tar -xzf opencode-linux-arm64.tar.gz -C /tmp/oc && install -m 755 "$(find /tmp/oc -type f -name opencode | head -n1)" ~/.local/bin/opencode && export PATH="$HOME/.local/bin:$PATH" && hash -r && opencode --version
+mkdir -p /tmp/oc ~/.local/bin && tar -xzf /tmp/opencode-linux-arm64.tar.gz -C /tmp/oc && install -m 755 "$(find /tmp/oc -type f -name opencode | head -n1)" ~/.local/bin/opencode && export PATH="$HOME/.local/bin:$PATH" && hash -r && opencode --version
 ```
 
 Log in to each one. Each prints a link or code; open it on the Mac:
@@ -106,8 +106,17 @@ Check: `claude --version && codex --version && opencode --version` (OpenCode mus
 
 ## 7. Zenro
 
+The repo is private, so give the box a **read-only deploy key** (it can read only this repo):
+
 ```bash
-git clone https://github.com/zainzafar90/zenro.git && cd zenro
+ssh-keygen -t ed25519 -f ~/.ssh/zenro_deploy -N "" -C zenro-vps && printf 'Host github.com\n  IdentityFile ~/.ssh/zenro_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config && cat ~/.ssh/zenro_deploy.pub
+```
+
+GitHub → zenro → **Settings → Deploy keys → Add deploy key**: paste the printed line, name it `zenro-vps`,
+leave **Allow write access** unchecked. Then clone into your home folder:
+
+```bash
+cd ~ && git clone git@github.com:zainzafar90/zenro.git && cd zenro
 ```
 
 ```bash

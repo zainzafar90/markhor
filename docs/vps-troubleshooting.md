@@ -35,6 +35,8 @@ Setup is in [vps.md](vps.md).
 | `opencode --version` still shows 1.x | The old npm binary comes first on `PATH` | `sudo npm rm -g opencode-ai && hash -r`; `which opencode` must be `~/.local/bin/opencode` |
 | An agent works in your shell but Zenro says the binary isn't found | The service's `PATH` was captured without `~/.local/bin` | Fix `PATH=` in `~/.config/zenro/zenro.env`, then `systemctl --user restart zenro` |
 | A login link opens nothing on the box | The box has no browser | Open the printed link or code on the Mac; Codex needs `--device-auth` |
+| `git clone` asks for a password, then "Password authentication is not supported" | The repo is private, and GitHub dropped password auth for git | Add a read-only deploy key (setup step 7) and clone with `git@github.com:…` |
+| You end up in `/tmp` after installing OpenCode | An older version of the guide's download command did `cd /tmp` | `cd ~`; the guide now runs that step in a subshell |
 
 ## Zenro service
 
