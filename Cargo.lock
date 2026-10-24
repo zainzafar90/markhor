@@ -1191,6 +1191,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "zenro-adapter-codex"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+ "zenro-contract",
+]
+
+[[package]]
 name = "zenro-adapter-fake"
 version = "0.1.0"
 dependencies = [

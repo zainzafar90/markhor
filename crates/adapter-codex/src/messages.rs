@@ -1,0 +1,139 @@
+use serde_json::Value;
+use tokio::time::Instant;
+use zenro_contract::adapter::AdapterEvent;
+
+use crate::approval::answer;
+use crate::drive::{Driver, Outcome, Stop};
+use crate::session::Advance;
+use crate::wire::{Message, parse_message};
+
+impl Driver {
+    pub async fn on_line(&mut self, line: &str) -> Option<Outcome> {
+        self.last_output = Instant::now();
+
+        if self.turn_queued {
+            self.facts.saw_turn_output = true;
+        }
+
+        match parse_message(line) {
+            Ok(Some(Message::Response { id, outcome })) => self.on_response(id, outcome).await,
+            Ok(Some(Message::Notification { method, params })) => {
+                self.on_notification(&method, &params).await
+            }
+            Ok(Some(Message::ServerRequest { id, method, params })) => {
+                self.on_server_request(&id, &method, &params).await
+            }
+            Ok(None) => {
+                tracing::debug!("ignored non JSON-RPC codex line");
+
+                None
+            }
+            Err(error) => {
+                tracing::debug!(%error, "ignored unparsable codex stdout line");
+
+                None
+            }
+        }
+    }
+
+    async fn on_response(
+        &mut self,
+        id: Option<u64>,
+        outcome: Result<Value, String>,
+    ) -> Option<Outcome> {
+        match self.session.response(id, outcome) {
+            Advance::Ignore => None,
+            Advance::OpenThread(lines) => {
+                if !self.facts.interrupted {
+                    lines.into_iter().for_each(|line| self.stdin.send(line));
+                }
+
+                None
+            }
+            Advance::StartTurn { started, line } => {
+                if !self.emit(vec![started]).await {
+                    return Some(Outcome::ConsumerGone);
+                }
+
+                self.start_turn(line);
+
+                None
+            }
+            Advance::TurnAccepted => {
+                self.send_interrupt();
+
+                None
+            }
+            Advance::Reject(end) => Some(Outcome::Stopped(Stop::Reject(end))),
+        }
+    }
+
+    fn start_turn(&mut self, line: String) {
+        let Some(ack) = self.turn_ack.take() else {
+            return;
+        };
+
+        if self.facts.interrupted {
+            return;
+        }
+
+        self.turn_queued = true;
+        self.stdin.send_tracked(line, ack);
+    }
+
+    async fn on_notification(&mut self, method: &str, params: &Value) -> Option<Outcome> {
+        let normalized = self.normalizer.notification(
+            method,
+            params,
+            self.session.thread_id(),
+            self.facts.interrupted,
+        );
+
+        if let Some(turn) = normalized.turn {
+            self.session.note_turn(&turn);
+            self.send_interrupt();
+        }
+
+        if !self.emit(normalized.events).await {
+            return Some(Outcome::ConsumerGone);
+        }
+
+        normalized.end.map(|end| Outcome::Stopped(Stop::Turn(end)))
+    }
+
+    async fn on_server_request(
+        &mut self,
+        id: &Value,
+        method: &str,
+        params: &Value,
+    ) -> Option<Outcome> {
+        let answer = answer(id, method, params);
+
+        self.stdin.send(answer.reply);
+
+        let events = self.normalizer.declined(&answer.declined?);
+
+        (!self.emit(events).await).then_some(Outcome::ConsumerGone)
+    }
+
+    pub fn send_interrupt(&mut self) {
+        if !self.facts.interrupted || self.interrupt_sent {
+            return;
+        }
+
+        if let Some(line) = self.session.interrupt_line() {
+            self.stdin.send(line);
+            self.interrupt_sent = true;
+        }
+    }
+
+    async fn emit(&self, events: Vec<AdapterEvent>) -> bool {
+        for event in events {
+            if self.events.send(event).await.is_err() {
+                return false;
+            }
+        }
+
+        true
+    }
+}
