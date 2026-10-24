@@ -12,9 +12,16 @@ use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
+use crate::http::project_routes::{
+    get_browse, get_projects, post_project, post_project_clone, post_project_open,
+    post_project_remove, post_project_update,
+};
 use crate::http::question_routes::post_question_answer;
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
+};
+use crate::http::worktree_routes::{
+    get_worktrees, post_archive, post_unarchive, post_worktree_remove,
 };
 use crate::http::write_routes::{
     post_approval_decision, post_command, post_conversation, post_queue_resume, post_resolve,
@@ -42,6 +49,19 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route(
             "/questions/{question_id}/answer",
             post(post_question_answer),
+        )
+        .route("/projects", get(get_projects).post(post_project))
+        .route("/projects/open", post(post_project_open))
+        .route("/projects/clone", post(post_project_clone))
+        .route("/projects/{project_id}/update", post(post_project_update))
+        .route("/projects/{project_id}/remove", post(post_project_remove))
+        .route("/browse", get(get_browse))
+        .route("/conversations/{id}/archive", post(post_archive))
+        .route("/conversations/{id}/unarchive", post(post_unarchive))
+        .route("/worktrees", get(get_worktrees))
+        .route(
+            "/worktrees/{worktree_id}/remove",
+            post(post_worktree_remove),
         )
         .route("/blobs/{blob_id}", get(get_blob))
         .route("/search", get(get_search))

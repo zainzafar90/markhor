@@ -39,6 +39,8 @@ mod dispatch {
     pub mod pump;
     #[path = "recovering-conversations.rs"]
     pub mod recovering;
+    #[path = "turn-references.rs"]
+    pub mod references;
     #[path = "dispatch-run.rs"]
     pub mod run;
     #[path = "dispatch-scheduler.rs"]
@@ -55,6 +57,9 @@ mod history {
     #[path = "block-write.rs"]
     pub mod block_write;
 }
+
+#[path = "git/git-module.rs"]
+mod git;
 
 #[path = "http/http-module.rs"]
 mod http;
@@ -90,6 +95,9 @@ mod queue {
 
 #[path = "rebuild/rebuild-module.rs"]
 mod rebuild;
+
+#[path = "project/project-module.rs"]
+mod project;
 
 #[path = "question/question-module.rs"]
 mod question;
@@ -128,6 +136,9 @@ mod store {
     #[path = "store-schema-workspace.rs"]
     pub mod schema_workspace;
 }
+
+#[path = "worktree/worktree-module.rs"]
+mod worktree;
 
 #[path = "adapter-select.rs"]
 mod adapter_select;

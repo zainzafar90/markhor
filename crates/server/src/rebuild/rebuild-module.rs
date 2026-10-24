@@ -8,3 +8,5 @@ pub mod projections;
 pub mod questions;
 #[path = "rebuild-state.rs"]
 pub mod state;
+#[path = "rebuild-workspace.rs"]
+pub mod workspace;

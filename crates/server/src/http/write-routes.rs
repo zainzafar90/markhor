@@ -18,13 +18,13 @@ use zenro_contract::write::{
 use crate::approval::decide::decide_approval;
 use crate::command::resolve::resolve_command;
 use crate::command::submit::submit_command;
-use crate::conversation::create::create_conversation;
+use crate::conversation::create::{CreateContext, create_conversation};
 use crate::conversation::rename::rename_conversation;
 use crate::http::error::ApiError;
 use crate::queue::resume::resume_conversation_queue;
 use crate::server_app::App;
 
-type Reply<T> = Result<(StatusCode, Json<T>), ApiError>;
+pub type Reply<T> = Result<(StatusCode, Json<T>), ApiError>;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -37,9 +37,19 @@ pub async fn post_conversation(
     let env = app.environment_id();
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
     let conversation_id = body.conversation_id;
-    let reply = create_conversation(&app.store, &app.data_dir, &app.submit.adapters, body)
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
+    let ctx = CreateContext {
+        store: &app.store,
+        data_dir: &app.data_dir,
+        adapters: &app.submit.adapters,
+        barriers: &app.barriers,
+    };
+    let result = create_conversation(&ctx, body).await;
+
+    if let Err(error) = &result {
+        tracing::info!(%conversation_id, code = ?error.code(), "conversation not created");
+    }
+
+    let reply = result.map_err(|error| ApiError::from_op(env, error))?;
 
     tracing::info!(%conversation_id, replayed = reply.replayed, "conversation create");
 
@@ -171,7 +181,7 @@ pub fn parse_id(env: zenro_contract::ids::EnvironmentId, text: &str) -> Result<U
     Uuid::from_str(text).map_err(|_| ApiError::invalid(env, "id must be a uuid"))
 }
 
-fn created_or_replayed(replayed: bool) -> StatusCode {
+pub fn created_or_replayed(replayed: bool) -> StatusCode {
     if replayed {
         return StatusCode::OK;
     }

@@ -6,6 +6,7 @@ use zenro_contract::event::EventEnvelope;
 use crate::op_error::OpError;
 use crate::rebuild::event::replay_event;
 use crate::rebuild::state::apply_dispatches;
+use crate::rebuild::workspace::WORKSPACE_RESET;
 use crate::store::lock::lock_data_dir;
 use crate::store::open::{DATABASE_FILE, open_writer, validate_existing};
 
@@ -47,6 +48,7 @@ fn rebuild(conn: &mut Connection) -> Result<RebuildReport, OpError> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
 
     tx.execute_batch(RESET)?;
+    tx.execute_batch(WORKSPACE_RESET)?;
 
     let events = replay_journal(&tx)?;
 
