@@ -6,7 +6,7 @@
     "Claude base prices are Anthropic's first-party list prices cached on 2026-10-06; writes are 1.25x (5 m) and 2x (1 h) input, as in the research notes.",
     "Cache reads use the list price ($0.20 for Opus 5.5 and Sonnet 5.5). The notes say 0.05x for both; that matches Opus 5.5 (0.05 x $4) but not Sonnet 5.5 (0.1 x $2).",
     "Legacy usage events merge 5 m and 1 h writes; they are priced as 5 m writes, so their cost is a lower bound.",
-    "OpenAI prices for the Codex model are unknown here (null), so Codex cost stays unknown until filled in. The notes give the multipliers: reads 0.1x, writes 1.25x (30 m) or 2.5x (12 h). For OpenAI models cacheWrite5m and cacheWrite1h hold the short and long TTL rates."
+    "gpt-6.1-sol prices come from a third-party source (eesel.ai, cited in the research notes), not OpenAI's own page: input $2, reads 0.1x, writes 1.25x (30 m) or 2.5x (12 h), output $10. Replace them with first-party prices when available. For OpenAI models cacheWrite5m and cacheWrite1h hold the short and long TTL rates."
   ],
   "models": {
     "claude-opus-5-5": {
@@ -24,11 +24,11 @@
       "output": 10
     },
     "gpt-6.1-sol": {
-      "input": null,
-      "cacheWrite5m": null,
-      "cacheWrite1h": null,
-      "cacheRead": null,
-      "output": null
+      "input": 2,
+      "cacheWrite5m": 2.5,
+      "cacheWrite1h": 5,
+      "cacheRead": 0.2,
+      "output": 10
     }
   }
 }
