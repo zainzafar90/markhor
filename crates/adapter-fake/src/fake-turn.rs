@@ -20,7 +20,7 @@ pub struct Turn {
     pub sent_output: bool,
 }
 
-enum Flow {
+pub enum Flow {
     Continue,
     Branch(Vec<Step>),
     Stop,
@@ -59,6 +59,7 @@ impl Turn {
                 self.wait_or_interrupt(barriers.reach(point)).await
             }
             Step::Hang => self.wait_or_interrupt(std::future::pending()).await,
+            Step::Stream { deltas, every } => self.stream(deltas, every).await,
             Step::SessionStarted => {
                 let event = AdapterEvent::SessionStarted {
                     native_session_id: self.request.native_session_id.clone(),
@@ -124,7 +125,7 @@ impl Turn {
         }
     }
 
-    async fn wait_or_interrupt(&mut self, wait: impl Future<Output = ()>) -> Flow {
+    pub async fn wait_or_interrupt(&mut self, wait: impl Future<Output = ()>) -> Flow {
         let interrupt = &mut self.interrupt;
         let requested = tokio::select! {
             () = wait => return Flow::Continue,
@@ -138,7 +139,7 @@ impl Turn {
         Flow::Stop
     }
 
-    async fn send(&mut self, event: AdapterEvent) -> Flow {
+    pub async fn send(&mut self, event: AdapterEvent) -> Flow {
         let ended = matches!(event, AdapterEvent::Ended { .. });
 
         if self.events.send(event).await.is_err() || ended {
