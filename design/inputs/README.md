@@ -9,4 +9,5 @@ Reference images Zain picked. Use them as the target look, not as specs to copy 
 | `claude-session-panel.webp` | Right-side session panel in folding cards: environment (machine, folder, branch, remote control), context use, outputs, changes with Create PR, background tasks, connectors. |
 | `codex-home-rail.webp` | Thin icon rail beside the sidebar for top-level modes; empty state "What should we work on?" with chips under the composer (folder, files, plugins). |
 | `codex-project-sidebar.webp` | Projects as folders with their chats nested and "Show more"; Recents below. |
+| `claude-run-commands-terminal.webp` | Run (▶) and copy buttons on shell code blocks; a docked terminal pane with tabs (Terminal, dev server) where the command runs; session panel lists Outputs (files the agent touched); composer footer shows permission mode (Auto) and model plus effort. |
 | `t3-code-diff-pane.webp` | Two-line chat rows (project, title, branch or PR, age, agent); finished chats folded into "Settled (143)"; diff pane on the right picked by turn; composer footer showing worktree, PR and branch. |

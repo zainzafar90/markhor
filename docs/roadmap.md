@@ -31,7 +31,7 @@ headless Linux install with local and encrypted off-site backups.
 | 3 | **Desktop UX** | T3-style conversation flow, Codex-level polish; a GPUI spike benchmarked against the optimized React client on the same fixtures, then a decision (plus a license audit of any Zeron-derived crates) | in progress: switching, titles, HTTPS and agent questions done; **web first**; a GPUI client is optional phase 7 ([audit](research/2026-10-24-gpui-audit.md)); left: polish pass, live question check |
 | 4 | **Workspaces** | Repositories, worktrees, projectless chats with explicit scratch folders, an optional local Mac environment beside the VPS | |
 | 5 | **Orchestration** | Claude implements → Codex reviews → Claude fixes, isolated and with durable task state | |
-| 6 | **Product completion** | Artifacts, diffs and previews, desktop/mobile parity, install and operations testing; a rich session view: context use and compaction, attached connectors (MCP), remote control, branch name and worktree state | |
+| 6 | **Product completion** | Artifacts, diffs and previews, desktop/mobile parity, install and operations testing; a rich session view: context use and compaction, attached connectors (MCP), remote control, branch name and worktree state; a terminal pane with tabs, and a Run button on shell code blocks (a shell on the box through the web: needs its own security design first) | |
 | 7 | **Native desktop (optional)** | A GPUI Mac client beside the web UI, on the same HTTP API; starts from `spikes/gpui-client` and deesign's markdown, syntax and theme crates. Only after phase 6, and only if the web still feels short | later |
 
 ## Found on the live VPS (2026-10-24)
