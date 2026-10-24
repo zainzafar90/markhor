@@ -1,10 +1,16 @@
-import type { Block, BlockPage } from "../contract/block-contract.ts";
+import type { BlockPage } from "../contract/block-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
 import { createBlockIndex, type BlockIndex } from "./transcript-blocks.ts";
 import { foldEvent } from "./transcript-fold.ts";
-import { findActiveRunId } from "./transcript-active-run.ts";
-import type { OlderState, TranscriptPhase } from "./transcript-phase.ts";
+import { findActiveRunId, trackRuns } from "./transcript-active-run.ts";
+import {
+  JUMP_AFTER,
+  type JumpTarget,
+  type OlderState,
+  type TranscriptPhase,
+  type TranscriptWindow,
+} from "./transcript-phase.ts";
 
 export type TranscriptSource = {
   getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
@@ -16,11 +22,14 @@ export type TranscriptStore = {
   blocks: BlockIndex;
   phase(): TranscriptPhase;
   subscribePhase(listener: () => void): () => void;
+  focus(): string | null;
+  clearFocus(): void;
   activeRunId(): string | null;
   appliedSeq(): number;
   applyEvent(event: ZenroEvent): void;
   load(): Promise<void>;
   loadOlder(): Promise<void>;
+  jumpTo(target: JumpTarget): Promise<void>;
 };
 
 export function createTranscriptStore(
@@ -31,6 +40,8 @@ export function createTranscriptStore(
   const phaseListeners = new Set<() => void>();
   const runs = new Map<string, string>();
   let phase: TranscriptPhase = { kind: "loading" };
+  let focus: string | null = null;
+  let view: TranscriptWindow = "latest";
   let buffer: ZenroEvent[] = [];
   let seq = 0;
   let generation: number | null = null;
@@ -42,16 +53,8 @@ export function createTranscriptStore(
     phaseListeners.forEach((listener) => listener());
   }
 
-  function track(changed: readonly Block[]): void {
-    for (const block of changed) {
-      if (block.command_id !== null && block.run_id !== null) {
-        runs.set(block.command_id, block.run_id);
-      }
-    }
-  }
-
   function readyPhase(older: OlderState): TranscriptPhase {
-    return { kind: "ready", hasOlder: nextBefore !== null, older };
+    return { kind: "ready", hasOlder: nextBefore !== null, older, window: view };
   }
 
   function fold(event: ZenroEvent): void {
@@ -67,7 +70,7 @@ export function createTranscriptStore(
 
     const changed = foldEvent(event, { get: blocks.get, nextOrdinal: blocks.nextOrdinal });
 
-    track(changed);
+    trackRuns(runs, changed);
     blocks.upsert(changed);
   }
 
@@ -79,7 +82,7 @@ export function createTranscriptStore(
     return describeFailure(result);
   }
 
-  async function load(): Promise<void> {
+  async function loadPage(before: number | null, focusBlockId: string | null): Promise<void> {
     epoch += 1;
 
     const started = epoch;
@@ -87,7 +90,7 @@ export function createTranscriptStore(
     buffer = [];
     setPhase({ kind: "loading" });
 
-    const result = await source.getBlocks(conversationId, null);
+    const result = await source.getBlocks(conversationId, before);
 
     if (started !== epoch) {
       return;
@@ -105,10 +108,17 @@ export function createTranscriptStore(
     seq = page.seq;
     generation = page.journal_generation;
     nextBefore = page.next_before;
+    view = before === null ? "latest" : "history";
+    focus = focusBlockId;
     runs.clear();
-    track(page.blocks);
+    trackRuns(runs, page.blocks);
     blocks.replaceAll(page.blocks);
-    pending.forEach(fold);
+
+    /* folding needs the newest window's ordinals */
+    if (view === "latest") {
+      pending.forEach(fold);
+    }
+
     setPhase(readyPhase({ kind: "idle" }));
   }
 
@@ -134,14 +144,24 @@ export function createTranscriptStore(
 
     /* stale cursor: the journal was restored meanwhile */
     if (result.value.journal_generation !== generation) {
-      await load();
+      await loadPage(null, null);
       return;
     }
 
     nextBefore = result.value.next_before;
-    track(result.value.blocks);
+    trackRuns(runs, result.value.blocks);
     blocks.prepend(result.value.blocks);
     setPhase(readyPhase({ kind: "idle" }));
+  }
+
+  async function jumpTo(target: JumpTarget): Promise<void> {
+    if (phase.kind === "ready" && blocks.get(target.blockId) !== undefined) {
+      focus = target.blockId;
+      setPhase(phase);
+      return;
+    }
+
+    await loadPage(target.ordinal + JUMP_AFTER, target.blockId);
   }
 
   return {
@@ -152,6 +172,11 @@ export function createTranscriptStore(
       phaseListeners.add(listener);
       return () => phaseListeners.delete(listener);
     },
+    focus: () => focus,
+    clearFocus() {
+      focus = null;
+      setPhase(phase);
+    },
     activeRunId: () => findActiveRunId(blocks, runs),
     appliedSeq: () => seq,
     applyEvent(event) {
@@ -161,11 +186,12 @@ export function createTranscriptStore(
       }
 
       /* an errored transcript reloads before folding */
-      if (phase.kind === "ready") {
+      if (phase.kind === "ready" && view === "latest") {
         fold(event);
       }
     },
-    load,
+    load: () => loadPage(null, null),
     loadOlder,
+    jumpTo,
   };
 }
