@@ -20,6 +20,7 @@ headless Linux install with local and encrypted off-site backups.
 
 - One very long reply is rendered whole (it isn't virtualized inside itself): a 160 KB reply costs about 9 MiB.
 - Per-chat stores are never dropped, and each reconnect reloads all of them (0.64 MiB for 5 chats today).
+  Fixed in phase 3: only the viewed chat and 4 recent ones stay loaded.
 
 ## Phases
 
@@ -27,10 +28,10 @@ headless Linux install with local and encrypted off-site backups.
 |---|---|---|---|
 | 1 | **Recovery and correctness** | Kill leftover agent processes after a crash, settle "outcome unknown" from each agent's own history, projections rebuildable from the journal, fault-injection tests through every adapter | **done** (327 Rust tests; real `kill -9` through all three adapters) |
 | 2 | **Performance foundation** | Markdown and code rendering off the main thread, projection caching, sustained five-session streaming benchmarks, huge-chat tests on real hardware | **done**: every gate passes on the full run ([report](perf/2026-10-24-markdown-full-fixed.md)) |
-| 3 | **Desktop UX** | T3-style conversation flow, Codex-level polish; a GPUI spike benchmarked against the optimized React client on the same fixtures, then a decision (plus a license audit of any Zeron-derived crates) | |
+| 3 | **Desktop UX** | T3-style conversation flow, Codex-level polish; a GPUI spike benchmarked against the optimized React client on the same fixtures, then a decision (plus a license audit of any Zeron-derived crates) | in progress: switching, titles, HTTPS and agent questions done; GPUI decided **no** ([audit](research/2026-10-24-gpui-audit.md)); left: bottom-scroll jitter, polish pass, live question check |
 | 4 | **Workspaces** | Repositories, worktrees, projectless chats with explicit scratch folders, an optional local Mac environment beside the VPS | |
-| 5 | **Orchestration** | Claude implements → Codex reviews → Claude fixes, isolated and with durable task state | |
-| 6 | **Product completion** | Artifacts, diffs and previews, desktop/mobile parity, install and operations testing | |
+| 5 | **Orchestration** | Claude implements → Codex reviews → Claude fixes, isolated and with durable task state; then **re-run the GPUI vs web benchmark** on the full UI and apply the same decision rule | |
+| 6 | **Product completion** | Artifacts, diffs and previews, desktop/mobile parity, install and operations testing; a rich session view: context use and compaction, attached connectors (MCP), remote control, branch name and worktree state | |
 
 ## Found on the live VPS (2026-10-24)
 
