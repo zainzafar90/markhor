@@ -1,0 +1,128 @@
+import { useEffect, useId, useState, type ReactElement } from "react";
+
+import type { AppSession } from "../app/app-session.ts";
+import { FolderIcon } from "../art/icon.tsx";
+import { absolutePath, childPath, crumbs, homeOf, mergedEntries } from "./browse-paging.ts";
+import { useFolderBrowser } from "./use-folder-browser.ts";
+
+const FILTER_DEBOUNCE_MS = 200;
+
+function useDebounced(value: string): string {
+  const [settled, setSettled] = useState(value);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value.trim()), FILTER_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [value]);
+
+  return settled;
+}
+
+/* home-limited; the server refuses anything outside */
+export function FolderBrowser(props: {
+  session: AppSession;
+  chooseLabel: string;
+  start?: string;
+  onChoose(path: string): void;
+}): ReactElement {
+  const filterId = useId();
+  const [path, setPath] = useState(props.start ?? "");
+  const [filter, setFilter] = useState("");
+  const q = useDebounced(filter);
+  const query = useFolderBrowser(props.session, path, q);
+  const pages = query.data?.pages ?? [];
+  const entries = mergedEntries(pages);
+  const home = homeOf(pages);
+
+  function enter(next: string): void {
+    setPath(next);
+    setFilter("");
+  }
+
+  return (
+    <div className="folder-browser">
+      <nav className="folder-crumbs" aria-label="Folder path">
+        {crumbs(path).map((crumb) => (
+          <button
+            key={crumb.path}
+            type="button"
+            className="folder-crumb"
+            onClick={() => enter(crumb.path)}
+            aria-current={crumb.path === path ? "location" : undefined}
+          >
+            {crumb.label}
+          </button>
+        ))}
+      </nav>
+      <label htmlFor={filterId} className="visually-hidden">
+        Filter this folder
+      </label>
+      <input
+        id={filterId}
+        className="folder-filter"
+        type="search"
+        placeholder="Filter this folder…"
+        autoComplete="off"
+        spellCheck={false}
+        value={filter}
+        onChange={(event) => setFilter(event.target.value)}
+      />
+      <ul className="folder-list" aria-label="Folders" aria-busy={query.isFetching}>
+        {query.isPending && <li className="folder-note">Reading folder…</li>}
+        {query.isError && (
+          <li className="folder-note form-error" role="alert">
+            {query.error.message}
+          </li>
+        )}
+        {query.isSuccess && entries.length === 0 && (
+          <li className="folder-note">
+            {q === "" ? "This folder is empty." : `Nothing matches “${q}”.`}
+          </li>
+        )}
+        {entries.map((entry) =>
+          entry.is_dir ? (
+            <li key={entry.name}>
+              <button
+                type="button"
+                className="folder-entry"
+                onClick={() => enter(childPath(path, entry.name))}
+              >
+                <FolderIcon size={15} />
+                <span className="folder-name">{entry.name}</span>
+                {entry.is_git_repo && <span className="git-badge">git</span>}
+              </button>
+            </li>
+          ) : (
+            <li key={entry.name} className="folder-entry folder-file">
+              <span className="folder-name">{entry.name}</span>
+            </li>
+          ),
+        )}
+        {query.hasNextPage && (
+          <li>
+            <button
+              type="button"
+              className="sidebar-more"
+              disabled={query.isFetchingNextPage}
+              onClick={() => void query.fetchNextPage()}
+            >
+              {query.isFetchingNextPage ? "Loading…" : "Load more"}
+            </button>
+          </li>
+        )}
+      </ul>
+      <div className="folder-choice">
+        <span className="panel-path">{home ? absolutePath(home, path) : "…"}</span>
+        <button
+          type="button"
+          className="button primary"
+          disabled={home === null}
+          onClick={() => home && props.onChoose(absolutePath(home, path))}
+        >
+          {props.chooseLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
