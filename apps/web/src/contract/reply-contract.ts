@@ -1,0 +1,88 @@
+import {
+  COMMAND_STATUSES,
+  readReceipt,
+  type CommandStatus,
+  type Receipt,
+} from "./command-contract.ts";
+import { readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
+
+export const ERROR_CODES = [
+  "invalid",
+  "unauthorized",
+  "not_found",
+  "command_id_conflict",
+  "conversation_id_conflict",
+  "environment_mismatch",
+  "run_mismatch",
+  "unsupported",
+  "rate_limited",
+  "persistence_failed",
+] as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+export type AcceptedReply = {
+  environment_id: string;
+  replayed: boolean;
+  receipt: Receipt;
+  status: CommandStatus;
+};
+
+export type ErrorReply = {
+  environment_id: string | null;
+  error: ErrorCode;
+  message: string;
+};
+
+export type OkReply = { environment_id: string };
+
+export type EnvironmentInfo = {
+  environment_id: string;
+  journal_generation: number;
+  seq: number;
+};
+
+export const RESOLVE_ACTIONS = ["cancel", "mark_done"] as const;
+
+export type ResolveAction = (typeof RESOLVE_ACTIONS)[number];
+
+export type ResolveCommand = { action: ResolveAction };
+
+export function readAcceptedReply(value: unknown): AcceptedReply {
+  const reply = readExact(value, "accepted", ["environment_id", "replayed", "receipt", "status"]);
+
+  return {
+    environment_id: readUuid(reply, "environment_id"),
+    replayed: reply.bool("replayed"),
+    receipt: readReceipt(reply.raw("receipt"), "accepted.receipt"),
+    status: reply.oneOf("status", COMMAND_STATUSES),
+  };
+}
+
+export function readErrorReply(value: unknown): ErrorReply {
+  const reply = readExact(value, "error", ["environment_id", "error", "message"]);
+
+  return {
+    environment_id: readNullableUuid(reply, "environment_id"),
+    error: reply.oneOf("error", ERROR_CODES),
+    message: reply.str("message"),
+  };
+}
+
+export function readOkReply(value: unknown): OkReply {
+  return { environment_id: readUuid(readExact(value, "ok", ["environment_id"]), "environment_id") };
+}
+
+export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
+  const info = readExact(value, "environment", ["environment_id", "journal_generation", "seq"]);
+
+  return {
+    environment_id: readUuid(info, "environment_id"),
+    journal_generation: info.uint("journal_generation"),
+    seq: info.uint("seq"),
+  };
+}
+
+export function readResolveCommand(value: unknown): ResolveCommand {
+  return { action: readExact(value, "resolve", ["action"]).oneOf("action", RESOLVE_ACTIONS) };
+}
