@@ -59,6 +59,19 @@ pub fn load_or_create_token(data_dir: &Path) -> Result<AccessToken, String> {
     Ok(AccessToken(token))
 }
 
+pub fn load_existing_token(data_dir: &Path) -> Result<AccessToken, String> {
+    let path = data_dir.join(TOKEN_FILE);
+
+    if !path.exists() {
+        return Err(format!(
+            "{} has no token yet; start zenro serve once to create it",
+            data_dir.display()
+        ));
+    }
+
+    load_token(&path)
+}
+
 fn load_token(path: &Path) -> Result<AccessToken, String> {
     let metadata =
         fs::metadata(path).map_err(|error| format!("cannot stat token file: {error}"))?;
