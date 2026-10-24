@@ -1,0 +1,7 @@
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"call_1","command":"ls","cwd":"/w","status":"inProgress"}}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"call_1","command":"ls","cwd":"/w","status":"completed","exitCode":0,"aggregatedOutput":"a.txt\nb.txt"}}}
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"fileChange","id":"call_2","status":"inProgress","changes":[{"path":"/w/c.txt","kind":"add","diff":"+x"}]}}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"fileChange","id":"call_2","status":"failed","changes":[{"path":"/w/c.txt","kind":"add","diff":"+x"}]}}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"mcpToolCall","id":"call_3","server":"linear","tool":"search","arguments":{"q":"bug"},"status":"completed","result":{"content":[{"type":"text","text":"2 issues"}]}}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"msg_1","delta":"Two files."}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}

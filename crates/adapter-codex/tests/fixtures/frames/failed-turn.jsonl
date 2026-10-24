@@ -1,0 +1,2 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"inProgress"}}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"failed","error":{"message":"You've hit your usage limit."}}}}

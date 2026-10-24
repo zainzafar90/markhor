@@ -1,0 +1,2 @@
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"call-1","command":"rm -rf /tmp/zenro-x","status":"declined"}}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}
