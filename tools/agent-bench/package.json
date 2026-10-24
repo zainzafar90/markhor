@@ -1,0 +1,22 @@
+{
+  "name": "@zenro/agent-bench",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node src/agent-bench-main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src",
+    "format": "oxfmt --check src tasks plans prices.json package.json tsconfig.json .oxfmtrc.json .oxlintrc.json",
+    "format:write": "oxfmt src tasks plans prices.json package.json tsconfig.json .oxfmtrc.json .oxlintrc.json",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "e2e": "node src/e2e-fake.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "oxfmt": "0.74.0",
+    "oxlint": "1.89.0",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@10.27.0"
+}
