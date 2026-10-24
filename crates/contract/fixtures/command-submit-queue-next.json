@@ -1,0 +1,10 @@
+{
+  "command_id": "01920000-0000-7000-8000-00000000a001",
+  "kind": "queue_next",
+  "text": "Say hi in one word.",
+  "settings": {
+    "model": null
+  },
+  "expected_run_id": null,
+  "expected_environment_id": "01920000-0000-7000-8000-00000000e001"
+}

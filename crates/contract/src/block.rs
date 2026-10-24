@@ -1,0 +1,96 @@
+use serde::{Deserialize, Serialize};
+
+use crate::command::CommandStatus;
+use crate::event::RunEndStatus;
+use crate::ids::{BlobId, BlockId, CommandId, EnvironmentId, JournalGeneration, RunId, Seq};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BlockPage {
+    pub environment_id: EnvironmentId,
+    pub journal_generation: JournalGeneration,
+    pub seq: Seq,
+    pub blocks: Vec<Block>,
+    pub next_before: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Block {
+    pub block_id: BlockId,
+    pub ordinal: u64,
+    pub command_id: Option<CommandId>,
+    pub run_id: Option<RunId>,
+    #[serde(flatten)]
+    pub kind: BlockKind,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum BlockKind {
+    UserText {
+        text: String,
+        status: CommandStatus,
+    },
+    AssistantText {
+        text: String,
+    },
+    Reasoning {
+        text: String,
+    },
+    Tool {
+        tool_id: String,
+        name: String,
+        input_preview: String,
+        is_error: Option<bool>,
+        output_preview: Option<String>,
+        blob_id: Option<BlobId>,
+    },
+    RunStatus {
+        status: RunEndStatus,
+        error: Option<String>,
+    },
+}
+
+pub fn user_block_id(command_id: CommandId) -> BlockId {
+    BlockId(format!("cmd:{command_id}"))
+}
+
+pub fn text_block_id(run_id: RunId, index: u32) -> BlockId {
+    BlockId(format!("txt:{run_id}:{index}"))
+}
+
+pub fn reasoning_block_id(run_id: RunId, index: u32) -> BlockId {
+    BlockId(format!("rsn:{run_id}:{index}"))
+}
+
+pub fn tool_block_id(run_id: RunId, tool_id: &str) -> BlockId {
+    BlockId(format!("tool:{run_id}:{tool_id}"))
+}
+
+pub fn run_status_block_id(run_id: RunId) -> BlockId {
+    BlockId(format!("run:{run_id}"))
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConversationSummary {
+    pub conversation_id: crate::ids::ConversationId,
+    pub title: String,
+    pub status: ConversationStatus,
+    pub last_activity_at: String,
+    pub queue_paused_reason: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConversationStatus {
+    Idle,
+    Queued,
+    Running,
+    Paused,
+    NeedsAttention,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ConversationList {
+    pub environment_id: EnvironmentId,
+    pub conversations: Vec<ConversationSummary>,
+}

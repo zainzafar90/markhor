@@ -1,0 +1,81 @@
+use tokio::sync::{mpsc, watch};
+
+use crate::event::Usage;
+use crate::ids::{NativeSessionId, RunId};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Capabilities {
+    pub steer: bool,
+    pub interrupt: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TurnRequest {
+    pub run_id: RunId,
+    pub cwd: String,
+    pub text: String,
+    pub model: Option<String>,
+    pub native_session_id: NativeSessionId,
+    pub resume: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TurnEndStatus {
+    Completed,
+    Failed,
+    Interrupted,
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AdapterEvent {
+    SessionStarted {
+        native_session_id: NativeSessionId,
+        model: String,
+    },
+    TextDelta(String),
+    ReasoningDelta(String),
+    ToolCall {
+        tool_id: String,
+        name: String,
+        input: String,
+    },
+    ToolResult {
+        tool_id: String,
+        is_error: bool,
+        output: String,
+    },
+    Usage(Usage),
+    Ended {
+        status: TurnEndStatus,
+        error: Option<String>,
+    },
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum AdapterError {
+    #[error("agent binary not found: {0}")]
+    BinaryNotFound(String),
+    #[error("failed to spawn agent: {0}")]
+    Spawn(String),
+    #[error("invalid turn request: {0}")]
+    InvalidRequest(String),
+}
+
+pub struct TurnHandle {
+    pub events: mpsc::Receiver<AdapterEvent>,
+    pub interrupt: watch::Sender<bool>,
+}
+
+impl TurnHandle {
+    pub fn request_interrupt(&self) {
+        self.interrupt.send_replace(true);
+    }
+}
+
+pub trait Adapter: Send + Sync {
+    fn capabilities(&self) -> Capabilities;
+
+    /* must spawn its own process group */
+    fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError>;
+}

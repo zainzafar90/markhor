@@ -1,0 +1,8 @@
+{
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "kind": "interrupt",
+  "text": "naïve \"quote\"\n😀",
+  "model": "opus",
+  "expected_run_id": "01920000-0000-7000-8000-00000000b001",
+  "fingerprint": "04051250028a77c8c7b942cadd63747ce5de94626d21c0a99b59e21c7e499bd5"
+}

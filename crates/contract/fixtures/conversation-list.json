@@ -1,0 +1,12 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversations": [
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "title": "New chat",
+      "status": "running",
+      "last_activity_at": "2026-10-24T03:00:00Z",
+      "queue_paused_reason": null
+    }
+  ]
+}
