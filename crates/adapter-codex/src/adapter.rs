@@ -4,9 +4,8 @@ use std::time::Duration;
 use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
 
-use crate::group::ProcessGroup;
 use crate::launch::{
-    BINARY_ENV, configured_binary, resolve_binary, turn_command, validate_request,
+    BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
 };
 use crate::turn::{TurnSetup, run_turn};
 
@@ -71,22 +70,7 @@ impl Adapter for CodexAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let mut child = turn_command(&binary, &request)
-            .spawn()
-            .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
-
-        let group = match child.id().map(ProcessGroup::from_leader) {
-            Some(Ok(group)) => group,
-            _ => {
-                if let Err(error) = child.start_kill() {
-                    tracing::warn!(%error, "could not kill unowned codex child");
-                }
-
-                return Err(AdapterError::Spawn(
-                    "agent process group unavailable".to_owned(),
-                ));
-            }
-        };
+        let (child, group, _) = spawn_app_server(&binary, &request.cwd)?;
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
