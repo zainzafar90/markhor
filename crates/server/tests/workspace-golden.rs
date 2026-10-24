@@ -20,7 +20,7 @@ use support::server::TestServer;
 use support::workspace::{home, open_project, worktree_chat};
 use support::workspace_flow::workspace_flow;
 
-/* same keys at every level; arrays by first row */
+/* same keys at every level; first array row */
 fn assert_shape(emitted: &Value, golden: &Value, at: &str) {
     match (emitted, golden) {
         (Value::Object(left), Value::Object(right)) => {

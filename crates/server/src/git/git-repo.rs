@@ -107,7 +107,7 @@ pub async fn uncommitted(dir: &Path) -> Result<u32, ToolError> {
     Ok(count(text.lines().filter(|line| !line.is_empty()).count()))
 }
 
-/* not on the upstream; no upstream: not on base */
+/* not on upstream, else not on base */
 pub async fn unpushed(dir: &Path, branch: &str, base_branch: &str) -> Result<u32, ToolError> {
     let upstream = format!("{branch}@{{upstream}}");
     let tracked = run(

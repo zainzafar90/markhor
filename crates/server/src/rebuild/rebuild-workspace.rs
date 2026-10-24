@@ -60,7 +60,7 @@ pub fn replay_chat_workspace(
     }
 }
 
-/* as create does: the chat joins and bumps its project */
+/* as create: chat joins and bumps its project */
 pub fn join_project(
     conn: &Connection,
     conversation: ConversationId,

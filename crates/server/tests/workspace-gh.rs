@@ -16,7 +16,7 @@ fn gh_on(path: &str) -> bool {
     std::env::split_paths(path).any(|dir| dir.join("gh").is_file())
 }
 
-/* a binary with its own HOME and git identity */
+/* a binary with its own HOME and identity */
 async fn serve(dir: &Path, home: &Path, extra: &[(&str, &Path)]) -> Binary {
     std::fs::write(
         home.join(".gitconfig"),

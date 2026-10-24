@@ -76,7 +76,7 @@ pub async fn ahead_of(dir: &Path, base: &str, branch: &str) -> Result<u32, OpErr
     })
 }
 
-/* gh present and logged in, checked only when needed */
+/* gh installed and logged in, checked lazily */
 pub async fn require_gh(dir: &Path) -> Result<(), OpError> {
     let status = run(Tool::Gh, dir, &["auth", "status"], READ_STEP).await?;
 

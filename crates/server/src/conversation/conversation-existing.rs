@@ -13,7 +13,7 @@ pub struct Existing {
     pub stored: Stored,
 }
 
-/* mode is worktree when a folder worktree was made */
+/* worktree mode: a folder worktree exists */
 pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Existing>, OpError> {
     let row = conn
         .query_row(

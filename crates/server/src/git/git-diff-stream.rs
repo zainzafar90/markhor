@@ -7,7 +7,7 @@ use crate::git::command::{READ_STEP, Tool, ToolError, kill_group, spawn};
 
 pub const EXCLUDE_WORKTREES: &str = ":(exclude).zenro-worktrees";
 
-/* one file's hunks; text dropped past the file cap */
+/* one file's hunks; text dropped past cap */
 #[derive(Debug, Default)]
 pub struct Section {
     pub text: Option<String>,
@@ -60,7 +60,7 @@ impl Accumulator {
     }
 }
 
-/* streams `git diff`, memory bounded by the file cap */
+/* streams `git diff`; memory bounded by file cap */
 pub async fn stream_patches(
     dir: &Path,
     base: &str,

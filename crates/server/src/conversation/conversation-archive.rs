@@ -15,7 +15,7 @@ use crate::store::open::EnvironmentMeta;
 use crate::worktree::remove::{Rules, remove_worktree};
 use crate::worktree::row::{change_state, live_worktree_of};
 
-/* runs keep going; a kept active worktree is abandoned */
+/* runs continue; kept active worktrees become abandoned */
 pub async fn archive_conversation(
     store: &Store,
     barriers: &Arc<Barriers>,
