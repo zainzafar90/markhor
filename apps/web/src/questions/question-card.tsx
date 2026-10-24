@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import type { AgentQuestion, AnswerItem } from "../contract/question-contract.ts";
+import "../styles/agent-card.css";
 import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { questionCardView } from "./question-card-state.ts";
@@ -39,7 +40,7 @@ function ResolvedAnswers(props: {
 
         return (
           <div key={question.id} className="question-resolved-row">
-            <dt>
+            <dt className="question-band agent-card-band">
               <span className="question-header">{question.header}</span>
               <span className="question-text">{question.question}</span>
             </dt>
@@ -61,31 +62,35 @@ export function QuestionCard(props: {
   const newest = useNewestAwaiting(store) === block.block_id;
   const tone = view.kind === "resolved" ? view.status : "pending";
   const count = block.questions.length;
+  const enter = view.kind === "pending" ? " agent-card-enter" : "";
 
   return (
-    <section
-      className={`question question-${tone}`}
-      aria-label={count === 1 ? "Question from the agent" : `${count} questions from the agent`}
-      data-question-id={block.question_id}
-    >
-      <header className="question-head">
-        <span className="question-title">{count === 1 ? "Question" : `${count} questions`}</span>
-        <span className={`question-state question-state-${tone}`}>
-          {view.kind === "resolved" ? view.label : "Answer needed"}
-        </span>
-      </header>
-      <QuestionLive active={newest && view.kind === "pending"} />
-      {view.kind === "pending" && (
-        <QuestionForm questions={block.questions} view={view} onSend={send} />
-      )}
-      {view.kind === "checking" && (
-        <p className="question-note" role="status">
-          Checking the latest answer…
-        </p>
-      )}
-      {view.kind === "resolved" && (
-        <ResolvedAnswers questions={block.questions} answers={view.answers} />
-      )}
-    </section>
+    <div className="agent-card-block">
+      <section
+        className={`question agent-card question-${tone}${enter}`}
+        aria-label={count === 1 ? "Question from the agent" : `${count} questions from the agent`}
+        data-question-id={block.question_id}
+      >
+        <QuestionLive active={newest && view.kind === "pending"} />
+        {view.kind === "pending" && (
+          <QuestionForm questions={block.questions} view={view} onSend={send} />
+        )}
+        {view.kind === "checking" && (
+          <>
+            <ResolvedAnswers questions={block.questions} answers={[]} />
+            <p className="agent-card-note" role="status">
+              Checking the latest answer…
+            </p>
+          </>
+        )}
+        {view.kind === "resolved" && (
+          <>
+            <ResolvedAnswers questions={block.questions} answers={view.answers} />
+            <p className={`agent-card-note question-state question-state-${tone}`}>{view.label}</p>
+          </>
+        )}
+      </section>
+      {view.kind === "pending" && <span className="attention-pill">Needs your input</span>}
+    </div>
   );
 }

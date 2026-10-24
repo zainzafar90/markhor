@@ -1,0 +1,36 @@
+import type { AppSession } from "../app/app-session.ts";
+import type { TranscriptStore } from "../transcript/transcript-store.ts";
+
+export type ChatSendResult = { kind: "sent" } | { kind: "failed"; message: string };
+
+/* sends must show, so leave older windows */
+function showLatest(store: TranscriptStore): void {
+  const phase = store.phase();
+
+  if (phase.kind === "ready" && phase.window === "history") {
+    void store.load();
+  }
+}
+
+export function sendChatMessage(
+  session: Pick<AppSession, "outbox" | "sync">,
+  store: TranscriptStore,
+  text: string,
+): ChatSendResult {
+  const environment = session.sync.snapshot().environment;
+
+  if (environment === null) {
+    return { kind: "failed", message: "Not sent: still connecting. Try again in a moment." };
+  }
+
+  try {
+    session.outbox.send(store.conversationId, text, environment.environment_id);
+  } catch (failure) {
+    console.error("zenro: could not save the send before posting", failure);
+    return { kind: "failed", message: "Not sent: this browser could not save the message first." };
+  }
+
+  showLatest(store);
+
+  return { kind: "sent" };
+}

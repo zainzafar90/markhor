@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import type { Decision } from "../contract/approval-contract.ts";
+import "../styles/agent-card.css";
 import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { approvalCardView, type ApprovalCardView } from "./approval-card-state.ts";
@@ -84,12 +85,12 @@ function ApprovalActions(props: {
 
   return (
     <>
-      <div className="approval-actions">
-        <DecisionButton decision="allow" sending={sending} onDecide={props.onDecide} />
+      <div className="approval-actions agent-card-actions">
         <DecisionButton decision="deny" sending={sending} onDecide={props.onDecide} />
+        <DecisionButton decision="allow" sending={sending} onDecide={props.onDecide} />
       </div>
       {error && (
-        <p className="approval-note approval-error" role="alert">
+        <p className="agent-card-note approval-error" role="alert">
           The answer was not sent: {error}. Try again.
         </p>
       )}
@@ -106,27 +107,31 @@ export function ApprovalCard(props: {
   const view = approvalCardView(block.status, local);
   const newest = useNewestAwaiting(store) === block.block_id;
   const tone = view.kind === "resolved" ? view.status : "pending";
+  const enter = view.kind === "pending" ? " agent-card-enter" : "";
 
   return (
-    <section
-      className={`approval approval-${tone}`}
-      aria-label={`Approval for ${block.tool_name}`}
-      data-approval-id={block.approval_id}
-    >
-      <header className="approval-head">
-        <span className="approval-tool">{block.tool_name}</span>
-        <span className={`approval-state approval-state-${tone}`}>
-          {view.kind === "resolved" ? view.label : "Approval needed"}
-        </span>
-      </header>
-      <ApprovalSummary text={block.summary} />
-      <ApprovalLive active={newest && view.kind === "pending"} />
-      {view.kind === "pending" && <ApprovalActions view={view} onDecide={decide} />}
-      {view.kind === "checking" && (
-        <p className="approval-note" role="status">
-          Checking the latest answer…
-        </p>
-      )}
-    </section>
+    <div className="agent-card-block">
+      <section
+        className={`approval agent-card approval-${tone}${enter}`}
+        aria-label={`Approval for ${block.tool_name}`}
+        data-approval-id={block.approval_id}
+      >
+        <header className="approval-head agent-card-band">
+          <span className="approval-tool">{block.tool_name}</span>
+          <span className={`approval-state approval-state-${tone}`}>
+            {view.kind === "resolved" ? view.label : "Approval needed"}
+          </span>
+        </header>
+        <ApprovalSummary text={block.summary} />
+        <ApprovalLive active={newest && view.kind === "pending"} />
+        {view.kind === "pending" && <ApprovalActions view={view} onDecide={decide} />}
+        {view.kind === "checking" && (
+          <p className="agent-card-note" role="status">
+            Checking the latest answer…
+          </p>
+        )}
+      </section>
+      {view.kind === "pending" && <span className="attention-pill">Needs your approval</span>}
+    </div>
   );
 }

@@ -23,7 +23,7 @@ export function attentionTitle(pending: number): string {
 }
 
 export function useAttentionTitle(conversations: readonly ConversationSummary[]): void {
-  const pending = conversations.filter(awaitsUser).length;
+  const pending = conversations.filter((item) => item.attention !== null).length;
 
   useEffect(() => {
     document.title = attentionTitle(pending);
