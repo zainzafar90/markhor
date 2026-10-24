@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 2;
+pub const SCHEMA_VERSION: i64 = 3;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (
@@ -110,6 +110,24 @@ CREATE TABLE blobs (
 CREATE TRIGGER blobs_no_update BEFORE UPDATE ON blobs
 BEGIN SELECT RAISE(ABORT, 'blobs are immutable'); END;
 "#;
+
+/* v3; the block reads its status here */
+pub const APPROVALS_DDL: &str = "
+CREATE TABLE approvals (
+    approval_id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversations (conversation_id),
+    command_id TEXT NOT NULL REFERENCES receipts (command_id),
+    run_id TEXT NOT NULL,
+    native_id TEXT NOT NULL,
+    tool_name TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'allowed', 'denied', 'expired')),
+    requested_at TEXT NOT NULL,
+    resolved_at TEXT,
+    UNIQUE (run_id, native_id)
+);
+CREATE INDEX pending_approvals ON approvals (conversation_id) WHERE status = 'pending';
+";
 
 const SEARCHED_KINDS: &str = "('user_text', 'assistant_text', 'tool')";
 

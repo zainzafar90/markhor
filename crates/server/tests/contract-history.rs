@@ -108,6 +108,12 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
 
     adapter.push_script(golden_turn());
     adapter.push_script(Script::new().step(Step::CrashBeforeOutput));
+    adapter.push_script(
+        Script::new()
+            .session()
+            .approval_unanswered(["a1", "Bash", "touch zenro-approval-test"])
+            .completed(),
+    );
 
     let server = TestServer::start(dir.path(), adapter);
     let client = server.client();
@@ -134,6 +140,10 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
         .await;
 
     assert_eq!(resolve.status, 200, "{}", resolve.body);
+
+    let third = support::flow::send_new(&client, conversation, "three").await;
+
+    wait_status(&client, conversation, third, CommandStatus::Completed).await;
     assert!(page(&client, conversation).await.blocks.len() >= 6);
 
     let events: Vec<Value> = journal(&client)

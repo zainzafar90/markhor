@@ -8,12 +8,14 @@ use axum::http::StatusCode;
 use serde::Deserialize;
 use uuid::Uuid;
 use zenro_contract::command::SubmitCommand;
-use zenro_contract::ids::{CommandId, ConversationId};
+use zenro_contract::ids::{ApprovalId, CommandId, ConversationId};
 use zenro_contract::reply::AcceptedReply;
 use zenro_contract::write::{
-    ConversationCreatedReply, CreateConversation, OkReply, ResolveCommand,
+    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, CreateConversation, OkReply,
+    ResolveCommand,
 };
 
+use crate::approval::decide::decide_approval;
 use crate::command::resolve::resolve_command;
 use crate::command::submit::submit_command;
 use crate::conversation::create::create_conversation;
@@ -106,6 +108,36 @@ pub async fn post_resolve(
         .map_err(|error| ApiError::from_op(env, error))?;
 
     tracing::info!(%command_id, action = ?body.action, "command resolved");
+
+    Ok((StatusCode::OK, Json(reply)))
+}
+
+pub async fn post_approval_decision(
+    State(app): State<Arc<App>>,
+    Path(approval_id): Path<String>,
+    body: Result<Json<ApprovalDecisionBody>, JsonRejection>,
+) -> Reply<ApprovalReply> {
+    let env = app.environment_id();
+    let approval_id = ApprovalId(parse_id(env, &approval_id)?);
+    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let result = decide_approval(
+        &app.store,
+        &app.submit.active_runs,
+        approval_id,
+        body.decision,
+    )
+    .await;
+
+    match &result {
+        Ok(reply) => {
+            tracing::info!(%approval_id, decision = ?body.decision, status = ?reply.status, "approval decided")
+        }
+        Err(error) => {
+            tracing::info!(%approval_id, decision = ?body.decision, code = ?error.code(), "approval decision not applied")
+        }
+    }
+
+    let reply = result.map_err(|error| ApiError::from_op(env, error))?;
 
     Ok((StatusCode::OK, Json(reply)))
 }

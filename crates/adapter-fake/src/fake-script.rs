@@ -6,6 +6,7 @@ use zenro_contract::event::Usage;
 use crate::fake_barriers::Point;
 
 pub const HANG_DIRECTIVE: &str = "[fake:hang]";
+pub const APPROVAL_DIRECTIVE: &str = "[fake:approval]";
 
 #[derive(Debug, Clone)]
 pub enum Step {
@@ -14,6 +15,12 @@ pub enum Step {
     SessionStarted,
     Barrier(Point),
     Hang,
+    AwaitDecision {
+        native_id: String,
+        allow: Vec<Step>,
+        deny: Vec<Step>,
+    },
+    DropDecisions,
     CrashBeforeOutput,
     CrashMidOutput,
 }
@@ -75,6 +82,28 @@ impl Script {
         })))
     }
 
+    /* asks, then waits; the answer picks the branch */
+    pub fn approval(self, ask: [&str; 3], allow: Script, deny: Script) -> Self {
+        self.approval_unanswered(ask).step(Step::AwaitDecision {
+            native_id: ask[0].to_owned(),
+            allow: allow.steps,
+            deny: deny.steps,
+        })
+    }
+
+    /* [native_id, tool_name, summary]; later steps still run */
+    pub fn approval_unanswered(self, [native_id, tool_name, summary]: [&str; 3]) -> Self {
+        self.step(Step::Emit(AdapterEvent::ApprovalRequested {
+            native_id: native_id.to_owned(),
+            tool_name: tool_name.to_owned(),
+            summary: summary.to_owned(),
+        }))
+    }
+
+    pub fn drop_decisions(self) -> Self {
+        self.step(Step::DropDecisions)
+    }
+
     pub fn barrier(self, point: Point) -> Self {
         self.step(Step::Barrier(point))
     }
@@ -100,6 +129,13 @@ impl Script {
 
         if request.text.contains(HANG_DIRECTIVE) {
             return started.text("working").hang();
+        }
+
+        if request.text.contains(APPROVAL_DIRECTIVE) {
+            let allow = Self::new().text("allowed").completed();
+            let deny = Self::new().text("denied").completed();
+
+            return started.approval(["ask-1", "Bash", "touch zenro-approval-test"], allow, deny);
         }
 
         started

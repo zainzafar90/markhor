@@ -1,7 +1,7 @@
 use rusqlite::Connection;
 
 use crate::op_error::OpError;
-use crate::store::schema::{SCHEMA_VERSION, search_backfill, search_ddl};
+use crate::store::schema::{APPROVALS_DDL, SCHEMA_VERSION, search_backfill, search_ddl};
 
 const V1_CONVERSATIONS: &str = "
 ALTER TABLE conversations ADD COLUMN harness TEXT NOT NULL DEFAULT 'claude'
@@ -38,16 +38,20 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
         return Ok(());
     }
 
-    if from != 1 {
+    if !(1..SCHEMA_VERSION).contains(&from) {
         return Err(OpError::invalid(format!(
             "cannot migrate schema version {from}; this build supports 1 to {SCHEMA_VERSION}"
         )));
     }
 
-    conn.execute_batch(V1_CONVERSATIONS)?;
-    conn.execute_batch(V1_JOURNAL)?;
-    conn.execute_batch(&search_ddl())?;
-    conn.execute_batch(&search_backfill())?;
+    if from == 1 {
+        conn.execute_batch(V1_CONVERSATIONS)?;
+        conn.execute_batch(V1_JOURNAL)?;
+        conn.execute_batch(&search_ddl())?;
+        conn.execute_batch(&search_backfill())?;
+    }
+
+    conn.execute_batch(APPROVALS_DDL)?;
     conn.execute(
         "UPDATE environment SET schema_version = ?1",
         [SCHEMA_VERSION],

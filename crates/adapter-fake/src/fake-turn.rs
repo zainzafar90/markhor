@@ -1,0 +1,175 @@
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+
+use tokio::sync::{mpsc, watch};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus, TurnRequest};
+
+use crate::fake_adapter::lock;
+use crate::fake_barriers::Barriers;
+use crate::fake_script::{Script, Step};
+
+const FAKE_MODEL: &str = "fake-model";
+
+pub struct Turn {
+    pub request: TurnRequest,
+    pub events: mpsc::Sender<AdapterEvent>,
+    pub interrupt: watch::Receiver<bool>,
+    pub decisions: Option<mpsc::Receiver<ApprovalDecision>>,
+    pub received: Arc<Mutex<Vec<ApprovalDecision>>>,
+    pub barriers: Arc<Barriers>,
+    pub sent_output: bool,
+}
+
+enum Flow {
+    Continue,
+    Branch(Vec<Step>),
+    Stop,
+}
+
+enum Waited {
+    Decision(Option<ApprovalDecision>),
+    Interrupt(bool),
+}
+
+impl Turn {
+    pub async fn play(mut self, script: Script) {
+        let mut steps: VecDeque<Step> = script.steps.into();
+
+        while let Some(step) = steps.pop_front() {
+            match self.run_step(step).await {
+                Flow::Continue => {}
+                Flow::Branch(branch) => {
+                    for step in branch.into_iter().rev() {
+                        steps.push_front(step);
+                    }
+                }
+                Flow::Stop => return,
+            }
+        }
+
+        self.exit_without_ended().await;
+    }
+
+    async fn run_step(&mut self, step: Step) -> Flow {
+        match step {
+            Step::Delay(duration) => self.wait_or_interrupt(tokio::time::sleep(duration)).await,
+            Step::Barrier(point) => {
+                let barriers = self.barriers.clone();
+
+                self.wait_or_interrupt(barriers.reach(point)).await
+            }
+            Step::Hang => self.wait_or_interrupt(std::future::pending()).await,
+            Step::SessionStarted => {
+                let event = AdapterEvent::SessionStarted {
+                    native_session_id: self.request.native_session_id.clone(),
+                    model: self.request.model.clone().unwrap_or(FAKE_MODEL.to_owned()),
+                };
+
+                self.send(event).await
+            }
+            Step::Emit(event) => self.send(event).await,
+            Step::AwaitDecision {
+                native_id,
+                allow,
+                deny,
+            } => self.await_decision(&native_id, allow, deny).await,
+            Step::DropDecisions => {
+                self.decisions = None;
+
+                Flow::Continue
+            }
+            Step::CrashBeforeOutput | Step::CrashMidOutput => {
+                self.exit_without_ended().await;
+
+                Flow::Stop
+            }
+        }
+    }
+
+    /* other ids are recorded, then still waited past */
+    async fn await_decision(&mut self, native_id: &str, allow: Vec<Step>, deny: Vec<Step>) -> Flow {
+        loop {
+            let Some(decisions) = self.decisions.as_mut() else {
+                self.exit_without_ended().await;
+
+                return Flow::Stop;
+            };
+            let interrupt = &mut self.interrupt;
+            let waited = tokio::select! {
+                decision = decisions.recv() => Waited::Decision(decision),
+                requested = async { interrupt.wait_for(|requested| *requested).await.is_ok() } => {
+                    Waited::Interrupt(requested)
+                }
+            };
+
+            match waited {
+                Waited::Decision(Some(decision)) => {
+                    lock(&self.received).push(decision.clone());
+
+                    if decision.native_id != native_id {
+                        continue;
+                    }
+
+                    return Flow::Branch(if decision.allow { allow } else { deny });
+                }
+                Waited::Decision(None) => self.decisions = None,
+                Waited::Interrupt(requested) => {
+                    if requested {
+                        self.end(TurnEndStatus::Interrupted, None).await;
+                    }
+
+                    return Flow::Stop;
+                }
+            }
+        }
+    }
+
+    async fn wait_or_interrupt(&mut self, wait: impl Future<Output = ()>) -> Flow {
+        let interrupt = &mut self.interrupt;
+        let requested = tokio::select! {
+            () = wait => return Flow::Continue,
+            requested = async { interrupt.wait_for(|requested| *requested).await.is_ok() } => requested,
+        };
+
+        if requested {
+            self.end(TurnEndStatus::Interrupted, None).await;
+        }
+
+        Flow::Stop
+    }
+
+    async fn send(&mut self, event: AdapterEvent) -> Flow {
+        let ended = matches!(event, AdapterEvent::Ended { .. });
+
+        if self.events.send(event).await.is_err() || ended {
+            return Flow::Stop;
+        }
+
+        self.sent_output = true;
+
+        Flow::Continue
+    }
+
+    /* mirrors the adapter rule for a process exit */
+    async fn exit_without_ended(&mut self) {
+        if self.sent_output {
+            self.end(TurnEndStatus::Failed, Some("agent exited mid-turn"))
+                .await;
+        } else {
+            self.end(
+                TurnEndStatus::Unknown,
+                Some("agent exited before any output"),
+            )
+            .await;
+        }
+    }
+
+    async fn end(&mut self, status: TurnEndStatus, error: Option<&str>) {
+        let event = AdapterEvent::Ended {
+            status,
+            error: error.map(str::to_owned),
+        };
+
+        let _ = self.events.send(event).await;
+    }
+}

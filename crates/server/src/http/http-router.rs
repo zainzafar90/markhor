@@ -15,7 +15,9 @@ use crate::http::event_stream::get_events;
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
-use crate::http::write_routes::{post_command, post_conversation, post_queue_resume, post_resolve};
+use crate::http::write_routes::{
+    post_approval_decision, post_command, post_conversation, post_queue_resume, post_resolve,
+};
 use crate::server_app::App;
 
 pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[HeaderValue]) -> Router {
@@ -30,6 +32,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/queue/resume", post(post_queue_resume))
         .route("/conversations/{id}/blocks", get(get_blocks))
         .route("/commands/{command_id}/resolve", post(post_resolve))
+        .route(
+            "/approvals/{approval_id}/decision",
+            post(post_approval_decision),
+        )
         .route("/blobs/{blob_id}", get(get_blob))
         .route("/search", get(get_search))
         .route("/events", get(get_events))

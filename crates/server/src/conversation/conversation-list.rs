@@ -6,13 +6,19 @@ use crate::op_error::OpError;
 use crate::store::handle::Store;
 
 pub struct StatusFacts {
+    pub approval_pending: bool,
     pub running: bool,
     pub needs_attention: bool,
     pub paused: bool,
     pub queued: bool,
 }
 
+/* a pending approval outranks its own running run */
 pub fn summarize_status(facts: &StatusFacts) -> ConversationStatus {
+    if facts.approval_pending {
+        return ConversationStatus::NeedsAttention;
+    }
+
     if facts.running {
         return ConversationStatus::Running;
     }
@@ -44,7 +50,9 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
                             AND s.status = 'dispatch_unknown'),
                     EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-                            AND s.status = 'queued')
+                            AND s.status = 'queued'),
+                    EXISTS (SELECT 1 FROM approvals a WHERE a.conversation_id = c.conversation_id
+                            AND a.status = 'pending')
                  FROM conversations c ORDER BY c.last_activity_at DESC",
             )?;
             let rows = statement.query_map([], |row| {
@@ -57,14 +65,16 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     row.get::<_, bool>(5)?,
                     row.get::<_, bool>(6)?,
                     row.get::<_, bool>(7)?,
+                    row.get::<_, bool>(8)?,
                 ))
             })?;
             let mut conversations = Vec::new();
 
             for row in rows {
-                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued) =
+                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, asking) =
                     row?;
                 let facts = StatusFacts {
+                    approval_pending: asking,
                     running,
                     needs_attention: unknown,
                     paused: paused_reason.is_some(),

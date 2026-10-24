@@ -8,7 +8,7 @@ use zenro_contract::ids::EnvironmentId;
 
 use crate::op_error::OpError;
 use crate::store::migrate::migrate;
-use crate::store::schema::{DDL, SCHEMA_VERSION, search_ddl};
+use crate::store::schema::{APPROVALS_DDL, DDL, SCHEMA_VERSION, search_ddl};
 
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -79,6 +79,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
 
             tx.execute_batch(DDL)?;
             tx.execute_batch(&search_ddl())?;
+            tx.execute_batch(APPROVALS_DDL)?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],
