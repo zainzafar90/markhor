@@ -1,0 +1,110 @@
+import type { ReactElement } from "react";
+
+import { PendingSends } from "../send/pending-sends.tsx";
+import { BlockRow } from "./block-row.tsx";
+import { useBlockOrder, useTranscriptPhase } from "./transcript-hooks.ts";
+import type { TranscriptPhase } from "./transcript-phase.ts";
+import type { TranscriptStore } from "./transcript-store.ts";
+import { useTranscriptScroll } from "./use-transcript-scroll.ts";
+
+function Retry(props: { label: string; onRetry(): void }): ReactElement {
+  return (
+    <span role="alert">
+      {props.label} ·{" "}
+      <button type="button" className="link-button" onClick={props.onRetry}>
+        Try again
+      </button>
+    </span>
+  );
+}
+
+function OlderEdge(props: {
+  phase: Extract<TranscriptPhase, { kind: "ready" }>;
+  onLoadOlder(): void;
+}): ReactElement | null {
+  const { older, hasOlder } = props.phase;
+
+  if (older.kind === "loading") {
+    return <span role="status">Loading older messages…</span>;
+  }
+
+  if (older.kind === "failed") {
+    return (
+      <Retry
+        label={`Older messages failed to load: ${older.message}`}
+        onRetry={props.onLoadOlder}
+      />
+    );
+  }
+
+  return hasOlder ? (
+    <button type="button" className="link-button" onClick={props.onLoadOlder}>
+      Load older messages
+    </button>
+  ) : null;
+}
+
+function TranscriptEdge(props: {
+  store: TranscriptStore;
+  phase: TranscriptPhase;
+  empty: boolean;
+  onLoadOlder(): void;
+}): ReactElement {
+  const { phase } = props;
+
+  return (
+    <div className="history-edge">
+      {phase.kind === "loading" && <span role="status">Loading conversation…</span>}
+      {phase.kind === "error" && (
+        <Retry
+          label={`The conversation failed to load: ${phase.message}`}
+          onRetry={() => void props.store.load()}
+        />
+      )}
+      {phase.kind === "ready" && props.empty && <span>Send a message to start.</span>}
+      {phase.kind === "ready" && <OlderEdge phase={phase} onLoadOlder={props.onLoadOlder} />}
+    </div>
+  );
+}
+
+export function TranscriptView(props: { store: TranscriptStore }): ReactElement {
+  const { store } = props;
+  const order = useBlockOrder(store);
+  const phase = useTranscriptPhase(store);
+  const { viewport, virtualizer, loadOlder, onScroll } = useTranscriptScroll(store, order);
+
+  return (
+    <div
+      className="transcript"
+      ref={viewport}
+      onScroll={onScroll}
+      tabIndex={0}
+      role="log"
+      aria-label="Conversation transcript"
+      data-loaded-blocks={order.length}
+    >
+      <div className="transcript-column">
+        <TranscriptEdge
+          store={store}
+          phase={phase}
+          empty={order.length === 0}
+          onLoadOlder={loadOlder}
+        />
+        <div className="transcript-canvas" style={{ height: virtualizer.getTotalSize() }}>
+          {virtualizer.getVirtualItems().map((item) => (
+            <div
+              key={item.key}
+              className="transcript-row"
+              data-index={item.index}
+              ref={virtualizer.measureElement}
+              style={{ transform: `translateY(${item.start}px)` }}
+            >
+              <BlockRow store={store} blockId={order[item.index] ?? ""} />
+            </div>
+          ))}
+        </div>
+        <PendingSends store={store} />
+      </div>
+    </div>
+  );
+}
