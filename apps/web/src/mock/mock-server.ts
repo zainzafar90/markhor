@@ -1,0 +1,131 @@
+import type { SubmitCommand } from "../contract/command-contract.ts";
+import type { CreateConversation } from "../contract/conversation-contract.ts";
+import type { OkReply, ResolveCommand } from "../contract/reply-contract.ts";
+import { PAGE_LIMIT, type ApiResult } from "../api/zenro-api.ts";
+import { submitMockCommand } from "./mock-command-submit.ts";
+import { createMockConversation } from "./mock-conversation-create.ts";
+import { createJournal, emit, readPage, type MockConversation } from "./mock-journal.ts";
+import { ok, rejection } from "./mock-reply.ts";
+import { startMockRun } from "./mock-run.ts";
+import { summarize } from "./mock-summary.ts";
+
+export type MockServer = ReturnType<typeof createMockServer>;
+
+export function createMockServer(options: { stepDelayMs: number }) {
+  const journal = createJournal();
+
+  function drain(conversation: MockConversation): void {
+    if (conversation.activeRun || conversation.pausedReason !== null) {
+      return;
+    }
+
+    const command = journal.commands.get(conversation.queue.shift() ?? "");
+
+    if (!command) {
+      return;
+    }
+
+    startMockRun(journal, conversation, command, options.stepDelayMs, (end) => {
+      if (end === "completed") {
+        drain(conversation);
+        return;
+      }
+
+      conversation.pausedReason = end === "unknown" ? "dispatch unknown" : `run ${end}`;
+      emit(
+        journal,
+        conversation,
+        { runId: null, commandId: null },
+        { type: "queue.paused", data: { reason: conversation.pausedReason } },
+      );
+    });
+  }
+
+  function resume(conversation: MockConversation, reason: string): void {
+    if (conversation.pausedReason === null) {
+      return;
+    }
+
+    conversation.pausedReason = null;
+    emit(
+      journal,
+      conversation,
+      { runId: null, commandId: null },
+      { type: "queue.resumed", data: { reason } },
+    );
+    drain(conversation);
+  }
+
+  function resolveCommand(commandId: string, body: ResolveCommand): ApiResult<OkReply> {
+    const command = journal.commands.get(commandId);
+    const conversation = journal.conversations.get(command?.receipt.conversation_id ?? "");
+
+    if (!command || !conversation) {
+      return rejection(journal, "not_found", "unknown command");
+    }
+
+    const allowed =
+      command.status === "dispatch_unknown" ||
+      (body.action === "cancel" && command.status === "queued");
+
+    if (!allowed) {
+      return rejection(journal, "invalid", `cannot ${body.action} a ${command.status} command`);
+    }
+
+    const wasUnknown = command.status === "dispatch_unknown";
+
+    command.status = body.action === "cancel" ? "cancelled" : "completed";
+    conversation.queue = conversation.queue.filter((id) => id !== commandId);
+    emit(
+      journal,
+      conversation,
+      { runId: command.runId, commandId },
+      { type: "command.resolved", data: body },
+    );
+
+    if (wasUnknown) {
+      resume(conversation, "dispatch_unknown resolved");
+    }
+
+    return ok(200, { environment_id: journal.environmentId });
+  }
+
+  return {
+    journal,
+    createConversation: (body: CreateConversation) => createMockConversation(journal, body),
+    submitCommand: (conversationId: string, body: SubmitCommand) =>
+      submitMockCommand(journal, conversationId, body, drain),
+    resolveCommand,
+    environment: () => ({
+      environment_id: journal.environmentId,
+      journal_generation: journal.generation,
+      seq: journal.seq,
+    }),
+    listConversations: () => ({
+      environment_id: journal.environmentId,
+      conversations: summarize(journal),
+    }),
+    resumeQueue(conversationId: string): ApiResult<OkReply> {
+      const conversation = journal.conversations.get(conversationId);
+
+      if (!conversation) {
+        return rejection(journal, "not_found", "unknown conversation");
+      }
+
+      resume(conversation, "user resumed");
+      return ok(200, { environment_id: journal.environmentId });
+    },
+    getBlocks(conversationId: string, before: number | null) {
+      const conversation = journal.conversations.get(conversationId);
+
+      return conversation
+        ? ok(200, readPage(journal, conversation, before, PAGE_LIMIT))
+        : rejection(journal, "not_found", "unknown conversation");
+    },
+    getBlob(blobId: string): ApiResult<string> {
+      const blob = journal.blobs.get(blobId);
+
+      return blob === undefined ? rejection(journal, "not_found", "unknown blob") : ok(200, blob);
+    },
+  };
+}

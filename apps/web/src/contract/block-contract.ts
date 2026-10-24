@@ -121,3 +121,23 @@ export function readBlockPage(value: unknown): BlockPage {
     next_before: page.nullableUint("next_before"),
   };
 }
+
+export function userBlockId(commandId: string): string {
+  return `cmd:${commandId}`;
+}
+
+export function textBlockId(runId: string, index: number): string {
+  return `txt:${runId}:${index}`;
+}
+
+export function reasoningBlockId(runId: string, index: number): string {
+  return `rsn:${runId}:${index}`;
+}
+
+export function toolBlockId(runId: string, toolId: string): string {
+  return `tool:${runId}:${toolId}`;
+}
+
+export function runStatusBlockId(runId: string): string {
+  return `run:${runId}`;
+}

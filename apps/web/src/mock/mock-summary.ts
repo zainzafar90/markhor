@@ -1,0 +1,32 @@
+import type { ConversationStatus, ConversationSummary } from "../contract/conversation-contract.ts";
+import type { MockConversation, MockJournal } from "./mock-journal.ts";
+
+function statusOf(journal: MockJournal, conversation: MockConversation): ConversationStatus {
+  if (conversation.activeRun) {
+    return "running";
+  }
+
+  if (conversation.pausedReason !== null) {
+    const needsAttention = [...journal.commands.values()].some(
+      (command) =>
+        command.receipt.conversation_id === conversation.id &&
+        command.status === "dispatch_unknown",
+    );
+
+    return needsAttention ? "needs_attention" : "paused";
+  }
+
+  return conversation.queue.length > 0 ? "queued" : "idle";
+}
+
+export function summarize(journal: MockJournal): ConversationSummary[] {
+  return [...journal.conversations.values()]
+    .map((conversation) => ({
+      conversation_id: conversation.id,
+      title: conversation.title,
+      status: statusOf(journal, conversation),
+      last_activity_at: conversation.lastActivityAt,
+      queue_paused_reason: conversation.pausedReason,
+    }))
+    .toSorted((left, right) => right.last_activity_at.localeCompare(left.last_activity_at));
+}
