@@ -19,6 +19,7 @@
   --md-rule: 1px;
   --md-quote-bar: 2px;
   --md-inline-pad: 1px 4px;
+  --md-cell-max: 320px;
 
   --space-1: 4px;
   --space-2: 8px;

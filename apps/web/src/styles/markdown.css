@@ -114,6 +114,7 @@
 }
 
 .md-table {
+  width: max-content;
   min-width: 100%;
   border-collapse: collapse;
   font-size: var(--text-sm);
@@ -124,6 +125,7 @@
 .md-table td {
   padding: var(--space-1) var(--space-3);
   border-bottom: var(--md-rule) solid var(--border);
+  max-width: var(--md-cell-max);
   text-align: left;
   vertical-align: top;
 }
