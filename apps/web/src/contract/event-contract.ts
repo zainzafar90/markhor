@@ -9,6 +9,7 @@ import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
 import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
+import { readQuestionEvent, type QuestionEventBody } from "./question-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 import { readUsage, type Usage } from "./usage-contract.ts";
@@ -37,7 +38,8 @@ export type EventBody =
   | { type: "run.dispatch_unknown"; data: { reason: string } }
   | { type: "run.reconciled"; data: Reconciled }
   | { type: "run.approval_requested"; data: ApprovalRequested }
-  | { type: "run.approval_resolved"; data: ApprovalResolved };
+  | { type: "run.approval_resolved"; data: ApprovalResolved }
+  | QuestionEventBody;
 
 export type ZenroEvent = {
   environment_id: string;
@@ -156,6 +158,10 @@ function readBody(type: string, value: unknown): EventBody {
     }
     case "run.approval_resolved": {
       return { type, data: readApprovalResolved(value, path) };
+    }
+    case "run.question_asked":
+    case "run.question_answered": {
+      return readQuestionEvent(type, value, path);
     }
     default: {
       return fail("event.type", `unknown event type "${type}"`);

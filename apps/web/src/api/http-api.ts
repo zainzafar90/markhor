@@ -12,6 +12,7 @@ import {
   readErrorReply,
   readOkReply,
 } from "../contract/reply-contract.ts";
+import { readQuestionReply } from "../contract/question-contract.ts";
 import { readSearchResults } from "../contract/search-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import { PAGE_LIMIT, type ApiResult, type ZenroApi } from "./zenro-api.ts";
@@ -143,6 +144,8 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
       call("POST", `/v1/commands/${id(commandId)}/resolve`, json(readOkReply), body),
     decideApproval: (approvalId, body) =>
       call("POST", `/v1/approvals/${id(approvalId)}/decision`, json(readApprovalReply), body),
+    answerQuestion: (questionId, body) =>
+      call("POST", `/v1/questions/${id(questionId)}/answer`, json(readQuestionReply), body),
     getBlocks: (conversationId, before) => {
       const query = new URLSearchParams({ limit: String(PAGE_LIMIT) });
 

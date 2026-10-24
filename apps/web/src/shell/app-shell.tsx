@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { useApprovalTitle } from "../approvals/approval-attention.ts";
+import { useAttentionTitle } from "../approvals/approval-attention.ts";
 import type { SearchHit } from "../contract/search-contract.ts";
 import { sidebarRows } from "../conversations/conversation-list.tsx";
 import { ConversationSidebar } from "../conversations/conversation-sidebar.tsx";
@@ -60,7 +60,7 @@ export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactE
   const harnessChoice = useHarnessPicker();
   const firstConversation = conversations.data?.[0]?.conversation_id;
 
-  useApprovalTitle(conversations.data ?? []);
+  useAttentionTitle(conversations.data ?? []);
   useEffect(prefetchDeferredChunks, []);
 
   useEffect(() => {
