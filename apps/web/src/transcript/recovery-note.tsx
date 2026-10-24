@@ -1,9 +1,8 @@
 import { useState, type ReactElement } from "react";
 
-import type { ReconcileOutcome } from "../contract/reconcile-contract.ts";
+import type { ReconcileOutcome, Reconciled } from "../contract/reconcile-contract.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { sendRecoveredAgain, type SendAgainResult } from "./recovery-send-again.ts";
-import type { RunRecovery } from "./transcript-recovery.ts";
 
 export const RECOVERY_TEXT: Record<Exclude<ReconcileOutcome, "unknown">, string> = {
   not_started: "Never reached the agent (checked its history)",
@@ -35,7 +34,7 @@ function SendAgain(props: { conversationId: string; text: string }): ReactElemen
 }
 
 export function RecoveryNote(props: {
-  recovery: RunRecovery;
+  recovery: Reconciled;
   conversationId: string;
   text: string;
 }): ReactElement | null {
@@ -55,9 +54,7 @@ export function RecoveryNote(props: {
   );
 }
 
-export function RecoveryEvidence(props: {
-  recovery: RunRecovery | undefined;
-}): ReactElement | null {
+export function RecoveryEvidence(props: { recovery: Reconciled | null }): ReactElement | null {
   if (props.recovery?.outcome !== "unknown") {
     return null;
   }

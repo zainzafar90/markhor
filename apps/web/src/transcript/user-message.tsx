@@ -2,12 +2,11 @@ import { useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
+import type { Reconciled } from "../contract/reconcile-contract.ts";
 import type { ResolveAction } from "../contract/reply-contract.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { RecoveryEvidence, RecoveryNote } from "./recovery-note.tsx";
-import { useRecovery } from "./transcript-hooks.ts";
-import type { RunRecovery } from "./transcript-recovery.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
@@ -32,7 +31,7 @@ export function StatusChip(props: { tone: string; label: string }): ReactElement
 function UnknownActions(props: {
   block: UserBlock;
   store: TranscriptStore;
-  recovery: RunRecovery | undefined;
+  recovery: Reconciled | null;
 }): ReactElement {
   const { api, outbox, sync } = useAppSession();
   const [action, setAction] = useState<ActionState>({ kind: "idle" });
@@ -109,7 +108,7 @@ export function UserMessage(props: { store: TranscriptStore; block: UserBlock })
   const { block } = props;
   const label = STATUS_TEXT[block.status];
   const canResolve = block.status === "dispatch_unknown" || block.status === "queued";
-  const recovery = useRecovery(props.store, block.command_id ?? "");
+  const { recovery } = block;
 
   return (
     <article className={`user-message status-${block.status}`} aria-label="You">

@@ -16,6 +16,7 @@ function user(id: string, ordinal: number, status: CommandStatus): Block {
     kind: "user_text",
     text: id,
     status,
+    recovery: null,
   };
 }
 
