@@ -1,0 +1,96 @@
+import { lazy, Suspense, type ReactElement } from "react";
+
+import { AppSessionContext, useAppSession } from "../app/app-context.tsx";
+import { ConnectionNotice } from "../connection/connection-status.tsx";
+import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
+import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { BrokenSends } from "../send/broken-sends.tsx";
+import type { ChatWorkspace } from "./chat-workspace.ts";
+import { ConversationPane } from "./conversation-pane.tsx";
+import { RightPane } from "./right-pane.tsx";
+import type { MainView } from "./use-main-view.ts";
+import type { usePanelState } from "./use-panel-state.ts";
+
+const WorktreesView = lazy(() =>
+  import("../worktrees/worktrees-view.tsx").then((module) => ({ default: module.WorktreesView })),
+);
+const ArchivedView = lazy(() =>
+  import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
+);
+
+export type MainContentProps = {
+  view: MainView;
+  selected: string | null;
+  workspace: ChatWorkspace | null;
+  creator: ConversationCreator;
+  allChatsSettled: boolean;
+  panel: ReturnType<typeof usePanelState>;
+  inert: boolean;
+  onCreate(): void;
+  onOpen(id: string): void;
+  onOpenDrawer: (() => void) | null;
+};
+
+function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "chat" }> }) {
+  const { view } = props;
+
+  return (
+    <main className="main" inert={props.inert}>
+      <Suspense fallback={<p className="boot-status">Loading…</p>}>
+        {view.kind === "worktrees" ? (
+          <WorktreesView
+            envKey={view.envKey}
+            projectId={view.projectId}
+            onOpenDrawer={props.onOpenDrawer}
+            onOpenChat={props.onOpen}
+          />
+        ) : (
+          <ArchivedView onOpenDrawer={props.onOpenDrawer} onOpen={props.onOpen} />
+        )}
+      </Suspense>
+    </main>
+  );
+}
+
+/* the open chat runs against its own environment */
+export function MainContent(props: MainContentProps): ReactElement {
+  const environments = useEnvironments();
+  const current = useAppSession();
+  const { view, selected, workspace } = props;
+
+  if (view.kind !== "chat") {
+    return <OtherView {...props} view={view} />;
+  }
+
+  const session = (workspace && sessionFor(environments, workspace.envKey)) ?? current;
+
+  return (
+    <AppSessionContext.Provider value={session}>
+      <main className="main" inert={props.inert}>
+        <ConnectionNotice />
+        <BrokenSends />
+        <ConversationPane
+          conversationId={selected}
+          workspace={workspace}
+          creation={selected === null ? undefined : props.creator.creations.get(selected)}
+          lookupDone={props.allChatsSettled}
+          panelOpen={props.panel.pane !== "closed"}
+          onTogglePanel={props.panel.togglePanel}
+          onRetryCreate={props.creator.retry}
+          onCreate={props.onCreate}
+          onOpenDrawer={props.onOpenDrawer}
+        />
+      </main>
+      {selected !== null && workspace && props.panel.pane !== "closed" && (
+        <RightPane
+          pane={props.panel.pane}
+          conversationId={selected}
+          workspace={workspace}
+          onOpenDiff={props.panel.openDiff}
+          onCloseDiff={props.panel.closeDiff}
+          onClose={props.panel.close}
+        />
+      )}
+    </AppSessionContext.Provider>
+  );
+}

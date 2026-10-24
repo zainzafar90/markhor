@@ -1,123 +1,117 @@
-import { useId, type ReactElement } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useRef, type ReactElement } from "react";
 
-import { useAppSession } from "../app/app-context.tsx";
 import { CRACKED_GARDEN, StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
-import { ConversationRow } from "./conversation-row.tsx";
-import { ConversationRowSignal } from "./conversation-row-signal.tsx";
-import { rowSignal } from "./sidebar-row-signal.ts";
-import type { SidebarRow, SidebarSections } from "./sidebar-rows.ts";
-import { useConversationRename } from "./use-conversation-rename.ts";
-import { useConversations } from "./use-conversations.ts";
+import type { ChatsLoad } from "../shell/use-workspace-index.ts";
+import { SidebarItemView } from "./sidebar-item-view.tsx";
+import type { SidebarItem } from "./sidebar-items.ts";
 
-export type ConversationListProps = {
-  selected: string | null;
-  sections: SidebarSections;
-  settledOpen: boolean;
-  now: number;
-  onSettledOpen(open: boolean): void;
-  onSelect(id: string): void;
+/* past this many lines only the visible ones mount */
+export const VIRTUALIZE_AFTER = 150;
+
+const ESTIMATE: Record<SidebarItem["kind"], number> = {
+  heading: 30,
+  project: 34,
+  row: 34,
+  settled: 30,
+  "more-projects": 30,
+  unreachable: 40,
+  elsewhere: 30,
 };
 
-function RowItems(props: ConversationListProps & { rows: readonly SidebarRow[] }): ReactElement {
-  const { preloader } = useAppSession();
-  const rename = useConversationRename();
+function itemClass(item: SidebarItem): string {
+  if (item.kind === "row") {
+    return item.nested ? "conversation-item nested" : "conversation-item";
+  }
 
-  /* a chat still being created has no blocks yet */
-  function preload(row: SidebarRow): void {
-    if (row.known) {
-      preloader.hover(row.id);
-    }
+  return `sidebar-line sidebar-line-${item.kind}`;
+}
+
+function VirtualItems(props: { items: readonly SidebarItem[] }): ReactElement {
+  const list = useRef<HTMLUListElement>(null);
+  const virtualizer = useVirtualizer({
+    count: props.items.length,
+    getScrollElement: () => list.current,
+    estimateSize: (index) => ESTIMATE[props.items[index]?.kind ?? "row"],
+    getItemKey: (index) => props.items[index]?.key ?? index,
+    overscan: 12,
+  });
+
+  return (
+    <ul ref={list} className="conversation-list" data-virtual="true">
+      <li
+        className="virtual-spacer"
+        style={{ height: virtualizer.getTotalSize() }}
+        aria-hidden="true"
+      />
+      {virtualizer.getVirtualItems().map((virtual) => {
+        const item = props.items[virtual.index];
+
+        return item ? (
+          <li
+            key={item.key}
+            data-index={virtual.index}
+            ref={virtualizer.measureElement}
+            className={`${itemClass(item)} virtual-item`}
+            style={{ transform: `translateY(${virtual.start}px)` }}
+          >
+            <SidebarItemView item={item} />
+          </li>
+        ) : null;
+      })}
+    </ul>
+  );
+}
+
+function ChatsState(props: { load: ChatsLoad; empty: boolean }): ReactElement | null {
+  if (props.load.kind === "pending") {
+    return <p className="sidebar-note">Loading chats…</p>;
+  }
+
+  if (props.load.kind === "failed") {
+    const { retry } = props.load;
+
+    return (
+      <StateArt art={CRACKED_GARDEN} className="sidebar-state" role="alert">
+        <p>Chats didn't load: {props.load.message}</p>
+        <button type="button" className="button small" onClick={retry}>
+          Try again
+        </button>
+      </StateArt>
+    );
+  }
+
+  return props.empty ? (
+    <StateArt art={ZEN_GARDEN} className="sidebar-state">
+      <p>Nothing here yet. Start a chat.</p>
+    </StateArt>
+  ) : null;
+}
+
+export function ConversationList(props: {
+  items: readonly SidebarItem[];
+  load: ChatsLoad;
+}): ReactElement {
+  const empty = !props.items.some((item) => item.kind === "row");
+  const noProjects = !props.items.some((item) => item.kind === "project");
+
+  if (props.items.length > VIRTUALIZE_AFTER) {
+    return <VirtualItems items={props.items} />;
   }
 
   return (
-    <>
-      {props.rows.map((row) => (
-        <li key={row.id} className="conversation-item">
-          <ConversationRow
-            id={row.id}
-            title={row.title}
-            current={row.id === props.selected}
-            onRename={row.known ? (title) => rename(row.id, title) : null}
-            onSelect={() => props.onSelect(row.id)}
-            onPreload={() => preload(row)}
-            onLeave={() => preloader.leave(row.id)}
-          >
-            <span className="conversation-title">{row.title}</span>
-            <ConversationRowSignal signal={rowSignal(row)} now={props.now} />
-          </ConversationRow>
+    <ul className="conversation-list">
+      {props.items.map((item) => (
+        <li key={item.key} className={itemClass(item)}>
+          <SidebarItemView item={item} />
+          {item.kind === "heading" && item.section === "chats" && (
+            <ChatsState load={props.load} empty={empty} />
+          )}
+          {item.kind === "heading" && item.section === "projects" && noProjects && (
+            <p className="sidebar-note">No projects yet. Add a folder with +.</p>
+          )}
         </li>
       ))}
-    </>
-  );
-}
-
-function SettledFold(props: ConversationListProps): ReactElement | null {
-  const listId = useId();
-  const { settled } = props.sections;
-
-  if (settled.length === 0) {
-    return null;
-  }
-
-  return (
-    <li className="settled">
-      <button
-        type="button"
-        className="settled-toggle"
-        aria-expanded={props.settledOpen}
-        aria-controls={listId}
-        onClick={() => props.onSettledOpen(!props.settledOpen)}
-      >
-        <span>
-          Settled <span className="tabular">({settled.length})</span>
-        </span>
-        <span className="settled-rule" aria-hidden="true" />
-        <svg
-          className="settled-caret"
-          viewBox="0 0 16 16"
-          width="12"
-          height="12"
-          aria-hidden="true"
-        >
-          <path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
-      </button>
-      <ul id={listId} className="conversation-list-nested" hidden={!props.settledOpen}>
-        {props.settledOpen && <RowItems {...props} rows={settled} />}
-      </ul>
-    </li>
-  );
-}
-
-export function ConversationList(props: ConversationListProps): ReactElement {
-  const conversations = useConversations();
-  const { active, settled } = props.sections;
-  const empty = active.length === 0 && settled.length === 0;
-
-  return (
-    <>
-      {conversations.isPending && <p className="sidebar-note">Loading chats…</p>}
-      {conversations.isError && (
-        <StateArt art={CRACKED_GARDEN} className="sidebar-state" role="alert">
-          <p>Chats didn't load: {conversations.error.message}</p>
-          <button
-            type="button"
-            className="button small"
-            onClick={() => void conversations.refetch()}
-          >
-            Try again
-          </button>
-        </StateArt>
-      )}
-      {conversations.isSuccess && empty && (
-        <StateArt art={ZEN_GARDEN} className="sidebar-state">
-          <p>Nothing here yet. Start a chat.</p>
-        </StateArt>
-      )}
-      <ul className="conversation-list">
-        <RowItems {...props} rows={active} />
-        <SettledFold {...props} />
-      </ul>
-    </>
+    </ul>
   );
 }

@@ -1,4 +1,7 @@
-import type { ConversationCreatedReply } from "../contract/conversation-contract.ts";
+import type {
+  ConversationCreatedReply,
+  ConversationMode,
+} from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { backoffDelayMs } from "../api/retry-backoff.ts";
 import { describeFailure, type ZenroApi } from "../api/zenro-api.ts";
@@ -9,6 +12,11 @@ export type CreateOutcome =
   | { kind: "unauthorized" };
 
 const MAX_ATTEMPTS = 8;
+
+/* where a new chat lives; projectless keeps a scratch folder */
+export type ChatPlacement = { projectId: string | null; mode: ConversationMode | null };
+
+export const PROJECTLESS: ChatPlacement = { projectId: null, mode: null };
 
 function isUnknownOutcome(result: Awaited<ReturnType<ZenroApi["createConversation"]>>): boolean {
   if (result.kind === "unknown") {
@@ -26,6 +34,7 @@ export async function createConversation(
   api: Pick<ZenroApi, "createConversation">,
   conversationId: string,
   harness: Harness | null,
+  placement: ChatPlacement = PROJECTLESS,
   sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ): Promise<CreateOutcome> {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
@@ -34,8 +43,8 @@ export async function createConversation(
       title: null,
       cwd: null,
       harness,
-      project_id: null,
-      mode: null,
+      project_id: placement.projectId,
+      mode: placement.mode,
     });
 
     if (result.kind === "ok") {

@@ -1,5 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
+import { VIEW_PARAMS } from "../shell/use-main-view.ts";
+
 const PARAM = "c";
 
 function subscribe(listener: () => void): () => void {
@@ -19,6 +21,7 @@ export function useSelectedConversation(): [string | null, (id: string) => void]
     const params = new URLSearchParams(window.location.search);
 
     params.set(PARAM, id);
+    VIEW_PARAMS.forEach((key) => params.delete(key));
     window.history.pushState(null, "", `${window.location.pathname}?${params}`);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, []);

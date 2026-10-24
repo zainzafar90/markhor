@@ -41,6 +41,9 @@
 
   --rail-width: 56px;
   --sidebar-width: 264px;
+  --panel-width: 304px;
+  --diff-width: min(52vw, 780px);
+  --nest-indent: 22px;
   --row-height: 34px;
   --column-width: 760px;
   --header-height: 52px;

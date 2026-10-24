@@ -3,16 +3,22 @@ import { useMemo, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import { EMPTY_FRAME, StateArt } from "../art/state-art.tsx";
 import { Composer } from "../composer/composer.tsx";
+import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
-import { useConversations } from "../conversations/use-conversations.ts";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
-import { PaneHeader } from "./pane-header.tsx";
+import type { ChatWorkspace } from "./chat-workspace.ts";
+import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
 
 export type PaneProps = {
   conversationId: string | null;
+  workspace: ChatWorkspace | null;
   creation: CreationState | undefined;
+  /* every environment answered, so a miss is real */
+  lookupDone: boolean;
+  panelOpen: boolean;
+  onTogglePanel(): void;
   onRetryCreate(conversationId: string): void;
   onCreate(): void;
   onOpenDrawer: (() => void) | null;
@@ -20,20 +26,25 @@ export type PaneProps = {
 
 function ConversationView(props: {
   conversationId: string;
+  summary: ConversationSummary | null;
+  workspace: ChatWorkspace;
+  panel: PanelToggle;
   onOpenDrawer: (() => void) | null;
 }): ReactElement {
   const { sync } = useAppSession();
   const store = useMemo(() => sync.view(props.conversationId), [sync, props.conversationId]);
-  const conversations = useConversations();
-  const summary = conversations.data?.find((item) => item.conversation_id === props.conversationId);
   const rename = useConversationRename();
+  const { summary, workspace } = props;
 
   return (
     <>
       <PaneHeader
         title={summary?.title ?? "Conversation"}
+        panel={props.panel}
         onOpenDrawer={props.onOpenDrawer}
-        onRename={summary ? (title) => rename(props.conversationId, title) : undefined}
+        onRename={
+          summary ? (title) => rename(workspace.envKey, props.conversationId, title) : undefined
+        }
       />
       {summary && <QueueBanner summary={summary} />}
       <TranscriptView store={store} />
@@ -41,6 +52,7 @@ function ConversationView(props: {
         store={store}
         conversationId={props.conversationId}
         harness={summary?.harness ?? null}
+        workspace={workspace}
       />
     </>
   );
@@ -60,52 +72,56 @@ function NotFound(props: { onCreate(): void; onOpenDrawer: (() => void) | null }
   );
 }
 
-export function ConversationPane(props: PaneProps): ReactElement {
-  const { conversationId, creation } = props;
-  const conversations = useConversations();
+function Creating(props: PaneProps & { conversationId: string; creation: CreationState }) {
+  const { creation, conversationId } = props;
 
-  if (conversationId === null) {
+  return (
+    <>
+      <PaneHeader title="New chat" harness={creation.harness} onOpenDrawer={props.onOpenDrawer} />
+      <section className="pane-empty" role={creation.kind === "failed" ? "alert" : "status"}>
+        {creation.kind === "creating" ? (
+          <p>
+            {creation.mode === "worktree" ? "Making a worktree…" : "Creating the conversation…"}
+          </p>
+        ) : (
+          <>
+            <p>The conversation was not created: {creation.message}</p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => props.onRetryCreate(conversationId)}
+            >
+              Try again
+            </button>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+export function ConversationPane(props: PaneProps): ReactElement {
+  const { conversationId, creation, workspace } = props;
+
+  if (conversationId === null || workspace === null) {
     return (
       <>
         <PaneHeader title="Zenro" onOpenDrawer={props.onOpenDrawer} />
-        <section className="pane-empty">
-          <h2>No chat open</h2>
-          <p>Start one with a local coding agent.</p>
+        <StateArt art={EMPTY_FRAME} title="No chat open" className="pane-empty">
+          <p>Start one with a local coding agent, or pick a project on the left.</p>
           <button type="button" className="button primary" onClick={props.onCreate}>
             New chat
           </button>
-        </section>
+        </StateArt>
       </>
     );
   }
 
   if (creation) {
-    return (
-      <>
-        <PaneHeader title="New chat" harness={creation.harness} onOpenDrawer={props.onOpenDrawer} />
-        <section className="pane-empty" role={creation.kind === "failed" ? "alert" : "status"}>
-          {creation.kind === "creating" ? (
-            <p>Creating the conversation…</p>
-          ) : (
-            <>
-              <p>The conversation was not created: {creation.message}</p>
-              <button
-                type="button"
-                className="button"
-                onClick={() => props.onRetryCreate(conversationId)}
-              >
-                Try again
-              </button>
-            </>
-          )}
-        </section>
-      </>
-    );
+    return <Creating {...props} conversationId={conversationId} creation={creation} />;
   }
 
-  const known = conversations.data?.some((item) => item.conversation_id === conversationId);
-
-  if (conversations.isSuccess && !known) {
+  if (props.lookupDone && workspace.summary === null) {
     return <NotFound onCreate={props.onCreate} onOpenDrawer={props.onOpenDrawer} />;
   }
 
@@ -113,6 +129,9 @@ export function ConversationPane(props: PaneProps): ReactElement {
     <ConversationView
       key={conversationId}
       conversationId={conversationId}
+      summary={workspace.summary}
+      workspace={workspace}
+      panel={{ open: props.panelOpen, toggle: props.onTogglePanel }}
       onOpenDrawer={props.onOpenDrawer}
     />
   );

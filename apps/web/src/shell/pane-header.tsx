@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
+import { PanelIcon } from "../art/icon.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
 
 /* double-click or F2 renames in place */
@@ -60,9 +61,12 @@ function HeaderTitle(props: {
   );
 }
 
+export type PanelToggle = { open: boolean; toggle(): void };
+
 export function PaneHeader(props: {
   title: string;
   harness?: Harness | null;
+  panel?: PanelToggle;
   onOpenDrawer: (() => void) | null;
   onRename?: (title: string) => Promise<string | null>;
 }): ReactElement {
@@ -87,6 +91,18 @@ export function PaneHeader(props: {
       )}
       <HeaderTitle title={props.title} onRename={props.onRename} />
       <HarnessBadge harness={props.harness ?? null} />
+      {props.panel && (
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Session panel"
+          title="Session panel"
+          aria-pressed={props.panel.open}
+          onClick={props.panel.toggle}
+        >
+          <PanelIcon />
+        </button>
+      )}
     </header>
   );
 }

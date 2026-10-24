@@ -1,4 +1,6 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
+
+import { ArchiveIcon, Icon } from "../art/icon.tsx";
 
 export type SidebarMode = "chats" | "settings";
 
@@ -7,25 +9,9 @@ export type RailProps = {
   onChats(): void;
   onSearch(): void;
   onSettings(): void;
+  archivedOpen: boolean;
+  onArchived(): void;
 };
-
-function Icon(props: { children: ReactNode }): ReactElement {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {props.children}
-    </svg>
-  );
-}
 
 export function ChatIcon(): ReactElement {
   return (
@@ -86,6 +72,16 @@ export function SidebarRail(props: RailProps & { className: string }): ReactElem
         <SearchIcon />
       </button>
       <span className="rail-spacer" />
+      <button
+        type="button"
+        className="rail-button"
+        aria-label="Archived chats"
+        title="Archived chats"
+        aria-pressed={props.archivedOpen}
+        onClick={props.onArchived}
+      >
+        <ArchiveIcon />
+      </button>
       <button
         type="button"
         className="rail-button"

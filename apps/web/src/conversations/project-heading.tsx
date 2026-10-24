@@ -1,0 +1,75 @@
+import { useState, type ReactElement } from "react";
+
+import { CaretIcon, DotsIcon, FolderIcon } from "../art/icon.tsx";
+import { useSidebarActions } from "./sidebar-actions.ts";
+import type { ProjectGroup } from "./sidebar-groups.ts";
+import { SidebarMenu, type MenuItem } from "./sidebar-menu.tsx";
+import { PlusIcon } from "./sidebar-rail.tsx";
+
+type OpenMenu = "none" | "new" | "more";
+
+export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean }): ReactElement {
+  const actions = useSidebarActions();
+  const [menu, setMenu] = useState<OpenMenu>("none");
+  const { group } = props;
+  const name = group.project.name;
+  const newItems: MenuItem[] = [
+    { label: "New chat", hint: "In folder", run: () => actions.newChat(group, "in_folder") },
+    { label: "New worktree chat", hint: "Worktree", run: () => actions.newChat(group, "worktree") },
+  ];
+  const moreItems: MenuItem[] = [
+    { label: "Project settings", run: () => actions.openProjectSettings(group) },
+    {
+      label: "Worktrees",
+      run: () => actions.openWorktrees(group.envKey, group.project.project_id),
+    },
+  ];
+
+  return (
+    <div className="project-head" data-offline={group.offline ? "true" : undefined}>
+      <button
+        type="button"
+        className="project-toggle"
+        aria-expanded={!props.collapsed}
+        title={group.project.path}
+        onClick={() => actions.setCollapsed(group.key, !props.collapsed)}
+      >
+        <span className="project-caret">
+          <CaretIcon />
+        </span>
+        <FolderIcon size={15} />
+        <span className="project-name">{name}</span>
+        {group.envLabel && <span className="env-tag">{group.envLabel}</span>}
+        {group.offline && <span className="row-note">offline</span>}
+      </button>
+      <button
+        type="button"
+        className="icon-button small project-action"
+        aria-label={`New chat in ${name}`}
+        aria-haspopup="menu"
+        aria-expanded={menu === "new"}
+        disabled={group.offline}
+        onClick={() => setMenu("new")}
+      >
+        <PlusIcon />
+      </button>
+      <button
+        type="button"
+        className="icon-button small project-action"
+        aria-label={`More for ${name}`}
+        aria-haspopup="menu"
+        aria-expanded={menu === "more"}
+        onClick={() => setMenu("more")}
+      >
+        <DotsIcon size={16} />
+      </button>
+      {menu !== "none" && (
+        <SidebarMenu
+          label={menu === "new" ? `New chat in ${name}` : `Actions for ${name}`}
+          items={menu === "new" ? newItems : moreItems}
+          onClose={() => setMenu("none")}
+        />
+      )}
+    </div>
+  );
+}
