@@ -64,6 +64,13 @@ fn response_outcome(mut value: Value) -> Result<Value, String> {
     }
 }
 
+pub fn native_id(id: &Value) -> String {
+    match id.as_str() {
+        Some(text) => text.to_owned(),
+        None => id.to_string(),
+    }
+}
+
 pub fn text_at<'a>(value: &'a Value, pointer: &str) -> &'a str {
     value.pointer(pointer).and_then(Value::as_str).unwrap_or("")
 }

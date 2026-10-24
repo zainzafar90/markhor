@@ -1,12 +1,12 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::event::Usage;
 
-use crate::approval::DECLINED_OUTPUT;
 use crate::ending::{TurnEnd, turn_end};
 use crate::items::{ToolItem, tool_item};
+use crate::usage::add_usage;
 use crate::wire::text_at;
 
 #[derive(Debug, Default)]
@@ -30,6 +30,7 @@ pub struct Normalizer {
     called: HashSet<String>,
     streamed: HashSet<String>,
     declined: HashSet<String>,
+    file_changes: HashMap<String, Value>,
     usage: Option<Usage>,
 }
 
@@ -73,7 +74,7 @@ impl Normalizer {
             "item/started" => Normalized::events(self.item_started(&params["item"])),
             "item/completed" => Normalized::events(self.item_completed(&params["item"])),
             "thread/tokenUsage/updated" => {
-                self.add_usage(params);
+                add_usage(&mut self.usage, params);
 
                 Normalized::default()
             }
@@ -103,7 +104,11 @@ impl Normalizer {
         }
     }
 
-    pub fn declined(&mut self, tool: &ToolItem) -> Vec<AdapterEvent> {
+    pub fn file_changes(&self, item_id: &str) -> Option<&Value> {
+        self.file_changes.get(item_id)
+    }
+
+    pub fn declined(&mut self, tool: &ToolItem, output: &str) -> Vec<AdapterEvent> {
         self.declined.insert(tool.id.clone());
 
         let mut events = self.open(tool);
@@ -111,7 +116,7 @@ impl Normalizer {
         events.push(AdapterEvent::ToolResult {
             tool_id: tool.id.clone(),
             is_error: true,
-            output: DECLINED_OUTPUT.to_owned(),
+            output: output.to_owned(),
         });
 
         events
@@ -126,10 +131,15 @@ impl Normalizer {
     }
 
     fn item_started(&mut self, item: &Value) -> Vec<AdapterEvent> {
-        match tool_item(item) {
-            Some(tool) => self.open(&tool),
-            None => Vec::new(),
+        let Some(tool) = tool_item(item) else {
+            return Vec::new();
+        };
+
+        if let Some(changes) = item.get("changes").filter(|_| tool.name == "fileChange") {
+            self.file_changes.insert(tool.id.clone(), changes.clone());
         }
+
+        self.open(&tool)
     }
 
     fn item_completed(&mut self, item: &Value) -> Vec<AdapterEvent> {
@@ -158,33 +168,6 @@ impl Normalizer {
         }
 
         vec![AdapterEvent::TextDelta(text.to_owned())]
-    }
-
-    /* each update's last covers new requests only */
-    fn add_usage(&mut self, params: &Value) {
-        let Some(last) = params.pointer("/tokenUsage/last") else {
-            return;
-        };
-
-        let count = |key: &str| last.get(key).and_then(Value::as_u64);
-        let usage = self.usage.get_or_insert(Usage {
-            input_tokens: 0,
-            output_tokens: 0,
-            cache_read_tokens: None,
-            cache_write_tokens: None,
-        });
-
-        usage.input_tokens += count("inputTokens").unwrap_or(0);
-        usage.output_tokens += count("outputTokens").unwrap_or(0);
-        usage.cache_read_tokens = add(usage.cache_read_tokens, count("cachedInputTokens"));
-        usage.cache_write_tokens = add(usage.cache_write_tokens, count("cacheWriteInputTokens"));
-    }
-}
-
-fn add(total: Option<u64>, more: Option<u64>) -> Option<u64> {
-    match (total, more) {
-        (None, None) => None,
-        (total, more) => Some(total.unwrap_or(0) + more.unwrap_or(0)),
     }
 }
 

@@ -139,42 +139,6 @@ async fn tool_items_report_calls_and_results() {
 }
 
 #[tokio::test]
-async fn approval_requests_are_declined_and_reported_failed() {
-    let fake = fake("approval", "approval.jsonl");
-
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
-    let events = collect(&mut handle).await;
-
-    assert_eq!(
-        fake.sent()[4],
-        json!({ "id": 100, "result": { "decision": "decline" } })
-    );
-    assert_eq!(
-        events[1..3],
-        [
-            AdapterEvent::ToolCall {
-                tool_id: "call-1".into(),
-                name: "commandExecution".into(),
-                input: r#"{"command":"rm -rf /tmp/zenro-x"}"#.into(),
-            },
-            AdapterEvent::ToolResult {
-                tool_id: "call-1".into(),
-                is_error: true,
-                output: "Declined: Zenro has no approvals UI yet.".into(),
-            },
-        ]
-    );
-    assert_eq!(events.len(), 4, "one result per item: {events:?}");
-    assert!(matches!(
-        ended(&events),
-        AdapterEvent::Ended {
-            status: TurnEndStatus::Completed,
-            ..
-        }
-    ));
-}
-
-#[tokio::test]
 async fn failed_turn_ends_failed_with_codex_error() {
     let fake = fake("turn", "failed-turn.jsonl");
 

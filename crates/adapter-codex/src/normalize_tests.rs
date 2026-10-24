@@ -80,7 +80,7 @@ fn a_declined_item_reports_one_result() {
     let item = json!({ "type": "commandExecution", "id": "c1", "command": "rm x" });
     let tool = tool_item(&item).unwrap();
 
-    let declined = normalizer.declined(&tool);
+    let declined = normalizer.declined(&tool, "Denied in Zenro.");
 
     let mut completed = item.clone();
     completed["status"] = json!("declined");

@@ -1,0 +1,5 @@
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"fileChange","id":"call-2","status":"inProgress","changes":[{"path":"/w/a.rs","kind":{"type":"add"},"diff":"+a"},{"path":"/w/b.rs","kind":{"type":"update","move_path":null},"diff":"+b"}]}}}
+{"id":101,"method":"item/fileChange/requestApproval","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"call-2","startedAtMs":1}}
+WAIT
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"fileChange","id":"call-2","status":"completed","changes":[{"path":"/w/a.rs","kind":{"type":"add"},"diff":"+a"},{"path":"/w/b.rs","kind":{"type":"update","move_path":null},"diff":"+b"}]}}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}
