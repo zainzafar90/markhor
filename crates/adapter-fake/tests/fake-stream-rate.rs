@@ -1,0 +1,39 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use std::time::{Duration, Instant};
+
+use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus, TurnRequest};
+use zenro_contract::ids::{NativeSessionId, RunId};
+
+#[tokio::test]
+async fn a_stream_directive_holds_its_token_rate() {
+    let adapter = FakeAdapter::new(Barriers::new());
+    let request = TurnRequest {
+        run_id: RunId::new_v7(),
+        cwd: "/tmp".to_owned(),
+        text: "bench [fake:stream=1@50]".to_owned(),
+        model: None,
+        native_session_id: NativeSessionId("fake".to_owned()),
+        resume: false,
+    };
+    let started = Instant::now();
+    let mut handle = adapter.start_turn(request).unwrap();
+    let mut deltas = 0;
+    let mut ended = None;
+
+    while let Some(event) = handle.events.recv().await {
+        match event {
+            AdapterEvent::TextDelta(_) => deltas += 1,
+            AdapterEvent::Ended { status, .. } => ended = Some(status),
+            _ => {}
+        }
+    }
+
+    let elapsed = started.elapsed();
+
+    assert_eq!(deltas, 50);
+    assert_eq!(ended, Some(TurnEndStatus::Completed));
+    assert!(elapsed >= Duration::from_millis(950), "{elapsed:?}");
+    assert!(elapsed <= Duration::from_millis(1_500), "{elapsed:?}");
+}

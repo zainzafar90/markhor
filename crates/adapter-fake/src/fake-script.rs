@@ -4,6 +4,7 @@ use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 use zenro_contract::event::Usage;
 
 use crate::fake_barriers::Point;
+use crate::fake_stream::stream_script;
 
 pub const HANG_DIRECTIVE: &str = "[fake:hang]";
 pub const APPROVAL_DIRECTIVE: &str = "[fake:approval]";
@@ -15,6 +16,10 @@ pub enum Step {
     SessionStarted,
     Barrier(Point),
     Hang,
+    Stream {
+        deltas: Vec<String>,
+        every: Duration,
+    },
     AwaitDecision {
         native_id: String,
         allow: Vec<Step>,
@@ -51,6 +56,10 @@ impl Script {
 
     pub fn text(self, text: &str) -> Self {
         self.step(Step::Emit(AdapterEvent::TextDelta(text.to_owned())))
+    }
+
+    pub fn stream(self, deltas: Vec<String>, every: Duration) -> Self {
+        self.step(Step::Stream { deltas, every })
     }
 
     pub fn reasoning(self, text: &str) -> Self {
@@ -129,6 +138,10 @@ impl Script {
 
         if request.text.contains(HANG_DIRECTIVE) {
             return started.text("working").hang();
+        }
+
+        if let Some(streamed) = stream_script(started.clone(), &request.text) {
+            return streamed;
         }
 
         if request.text.contains(APPROVAL_DIRECTIVE) {

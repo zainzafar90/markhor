@@ -1,0 +1,93 @@
+import type { ZenroServer } from "./bench-server.ts";
+
+const REQUEST_TIMEOUT_MS = 15_000;
+
+function hex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/* copy of apps/web/src/api/uuid-v7.ts */
+export function uuidV7(now: number = Date.now()): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  let time = now;
+
+  for (let index = 5; index >= 0; index -= 1) {
+    bytes[index] = time % 256;
+    time = Math.floor(time / 256);
+  }
+
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x70;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+
+  const text = hex(bytes);
+
+  return `${text.slice(0, 8)}-${text.slice(8, 12)}-${text.slice(12, 16)}-${text.slice(16, 20)}-${text.slice(20)}`;
+}
+
+async function call(server: ZenroServer, method: string, path: string, body?: unknown) {
+  const response = await fetch(`${server.origin}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${server.token}`, "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  const text = await response.text();
+
+  if (!response.ok) {
+    throw new Error(`${method} ${path}: HTTP ${response.status}: ${text.slice(0, 300)}`);
+  }
+
+  const parsed: unknown = JSON.parse(text);
+
+  return parsed;
+}
+
+export async function createConversation(server: ZenroServer, title: string): Promise<string> {
+  const id = uuidV7();
+
+  await call(server, "POST", "/v1/conversations", {
+    conversation_id: id,
+    title,
+    harness: "fake",
+  });
+
+  return id;
+}
+
+export async function sendText(server: ZenroServer, conversation: string, text: string) {
+  await call(server, "POST", `/v1/conversations/${conversation}/commands`, {
+    command_id: uuidV7(),
+    kind: "queue_next",
+    text,
+    settings: { model: null },
+  });
+}
+
+export async function journalHead(server: ZenroServer): Promise<number> {
+  const reply = await call(server, "GET", "/v1/environment");
+
+  if (typeof reply === "object" && reply !== null && "seq" in reply) {
+    if (typeof reply.seq === "number") {
+      return reply.seq;
+    }
+  }
+
+  throw new Error(`/v1/environment has no numeric seq: ${JSON.stringify(reply)}`);
+}
+
+export async function conversationStatuses(server: ZenroServer): Promise<Map<string, string>> {
+  const reply = await call(server, "GET", "/v1/conversations");
+  const items = typeof reply === "object" && reply !== null && "conversations" in reply;
+  const list: unknown[] = items && Array.isArray(reply.conversations) ? reply.conversations : [];
+  const statuses = new Map<string, string>();
+
+  for (const item of list) {
+    if (typeof item === "object" && item !== null && "conversation_id" in item) {
+      const status = "status" in item ? String(item.status) : "unknown";
+
+      statuses.set(String(item.conversation_id), status);
+    }
+  }
+
+  return statuses;
+}

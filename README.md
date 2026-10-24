@@ -47,3 +47,5 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 ```bash
 cd apps/web && pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm build
 ```
+
+Performance gates (needs the release build and `apps/web/dist`): `cargo build --release -p zenro-server --bin zenro --example seed-history && cd tools/bench && pnpm install && pnpm bench --quick`; reports land in `docs/perf/`.
