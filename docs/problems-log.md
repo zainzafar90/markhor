@@ -9,12 +9,12 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 | 2026-10-25 | Reference folders: agents' shell commands (Bash) can still write into them; only edit tools are blocked. | open |
 | 2026-10-25 | Codex: a reference folder inside the project stays writable by Codex's own workspace sandbox; user `writable_roots` or full access still apply. | open |
 | 2026-10-25 | OpenCode: a symlink inside the project pointing into a reference gets past the rules (OpenCode doesn't resolve symlinks). | open |
-| 2026-10-25 | Reference folder rules for Claude (`--settings` deny) and OpenCode (session permissions) verified against the binaries only, not live. | open |
+| 2026-10-25 | Reference folder rules for Claude (`--settings` deny) and OpenCode (session permissions) verified against the binaries only, not live. | **closed** 2026-10-25: live check on the VPS and the Mac; all three agents read the reference, wrote in the worktree, and were denied writing into the reference (Claude "denied by your permission settings", Codex "Denied in Zenro", OpenCode "Permission denied: edit"). |
 | 2026-10-25 | A rare test failure (1 run in ~10) in the workspace suite, test name not captured. | open |
 | 2026-10-25 | VPS service wrote the pairing link with its token to journald (stdout). | **closed** 2026-10-25: `StandardOutput=null` in `deploy/linux/zenro.service`; installer rerun on the box 2026-10-25 (verified in the unit file); older journal lines still hold the old token until they rotate, or rotate the token. |
 | 2026-10-25 | The Mac has no daily backup job like the VPS timer. | open |
 | 2026-10-25 | On the Mac, launchd may not stop an agent that detaches from Zenro's process group; systemd's `KillMode=control-group` covers this on the VPS. | open |
-| 2026-10-25 | Mac launchd install verified only by dry run and a stubbed `launchctl`; real login start and wake after sleep untested. | open |
+| 2026-10-25 | Mac launchd: start at login and wake after sleep untested (installed and running for real since 2026-10-25). | open |
 | 2026-10-24 | Reconnecting notice has no retry countdown; the client doesn't know the retry time. | open |
 | 2026-10-24 | No unread state, so the sidebar has no unread dot. | open |
 | 2026-10-24 | Composer footer shows the model only after a run starts in that tab; no environment name. | open |
