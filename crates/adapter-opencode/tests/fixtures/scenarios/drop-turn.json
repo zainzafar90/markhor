@@ -1,0 +1,135 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.step.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "model": {
+     "providerID": "opencode",
+     "id": "muse"
+    }
+   }
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "Hel"
+   }
+  },
+  {
+   "drop": true
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": "lo"
+   }
+  },
+  {
+   "wait": "subscriber"
+  },
+  {
+   "sleep": 0.1
+  },
+  {
+   "emit": "session.text.delta",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "ordinal": 0,
+    "delta": " world"
+   }
+  },
+  {
+   "emit": "session.step.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "assistantMessageID": "msg_a_{{session}}",
+    "finish": "stop",
+    "cost": 0,
+    "tokens": {
+     "input": 18,
+     "output": 12,
+     "reasoning": 3,
+     "cache": {
+      "read": 400,
+      "write": 20
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ],
+ "messages": [
+  {
+   "type": "user",
+   "id": "msg_earlier",
+   "time": {
+    "created": 1
+   },
+   "text": "earlier turn"
+  },
+  {
+   "type": "user",
+   "id": "{{user}}",
+   "time": {
+    "created": 2
+   },
+   "text": "Say hello"
+  },
+  {
+   "type": "assistant",
+   "id": "msg_a_{{session}}",
+   "time": {
+    "created": 3,
+    "completed": 4
+   },
+   "agent": "build",
+   "model": {
+    "providerID": "opencode",
+    "id": "muse"
+   },
+   "tokens": {
+    "input": 18,
+    "output": 12,
+    "reasoning": 3,
+    "cache": {
+     "read": 400,
+     "write": 20
+    }
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "Hello world"
+    }
+   ]
+  },
+  {
+   "type": "idle",
+   "id": "msg_idle",
+   "time": {
+    "created": 5
+   },
+   "outcome": "succeeded"
+  }
+ ]
+}
