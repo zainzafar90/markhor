@@ -1,7 +1,5 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-/* run: cargo test -p zenro-server --release --test perf-history -- --ignored --nocapture */
-
 mod support;
 
 use std::path::Path;
@@ -94,7 +92,7 @@ fn p95(mut samples: Vec<Duration>) -> Duration {
 }
 
 #[tokio::test]
-#[ignore = "perf gate; run in release"]
+#[ignore = "perf gate: cargo test -p zenro-server --release --test perf-history -- --ignored --nocapture"]
 async fn recent_page_p95_on_50k_messages() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
@@ -136,7 +134,7 @@ async fn recent_page_p95_on_50k_messages() {
 }
 
 #[tokio::test]
-#[ignore = "perf gate; run in release"]
+#[ignore = "perf gate: cargo test -p zenro-server --release --test perf-history -- --ignored --nocapture"]
 async fn rss_with_five_idle_conversations() {
     let dir = tempfile::tempdir().unwrap();
     let binary = spawn_zenro(dir.path()).await;

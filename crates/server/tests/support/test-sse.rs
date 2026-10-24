@@ -57,7 +57,6 @@ impl SseStream {
         }
     }
 
-    /* next data frame; heartbeats are skipped */
     pub async fn next(&mut self, wait: Duration) -> Option<SseFrame> {
         tokio::time::timeout(wait, self.next_frame())
             .await

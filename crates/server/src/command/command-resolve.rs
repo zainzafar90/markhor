@@ -19,7 +19,6 @@ enum Decision {
     AlreadyDone,
 }
 
-/* the resolve rule from the contract */
 fn decide(
     action: ResolveAction,
     status: CommandStatus,

@@ -12,7 +12,7 @@ pub struct Binary {
     pub client: Client,
 }
 
-/* reads the printed open url for addr and token */
+/* parses addr and token from the open url */
 pub async fn spawn_zenro(data_dir: &Path) -> Binary {
     let mut child = Command::new(env!("CARGO_BIN_EXE_zenro"))
         .args([

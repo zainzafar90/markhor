@@ -22,7 +22,7 @@ pub struct Dispatcher {
     pub barriers: Arc<Barriers>,
 }
 
-/* one loop; the claim enforces one run per conversation */
+/* the claim enforces one run per conversation */
 pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<bool>) {
     loop {
         if *shutdown.borrow() {
