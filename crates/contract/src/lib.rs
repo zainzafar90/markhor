@@ -2,6 +2,8 @@ pub mod adapter;
 pub mod block;
 pub mod command;
 pub mod event;
+pub mod harness;
 pub mod ids;
 pub mod reply;
+pub mod search;
 pub mod write;

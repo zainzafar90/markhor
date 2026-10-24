@@ -5,7 +5,8 @@ mod support;
 use rusqlite::Connection;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
-use zenro_server::{ServerConfig, StartError, start_server};
+use zenro_contract::harness::Harness;
+use zenro_server::{Adapters, ServerConfig, StartError, start_server};
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::server::TestServer;
@@ -78,8 +79,11 @@ async fn a_foreign_database_is_refused_and_left_untouched() {
         data_dir: dir.path().to_path_buf(),
         web_dir: None,
         dev_origins: Vec::new(),
-        adapter: FakeAdapter::new(barriers.clone()),
-        harness: "fake".to_owned(),
+        adapters: Adapters::new(vec![(
+            Harness::Fake,
+            FakeAdapter::new(barriers.clone()) as _,
+        )])
+        .unwrap(),
         barriers,
     };
     let result = start_server(config).await;

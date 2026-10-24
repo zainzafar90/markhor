@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use crate::harness::Harness;
 use crate::ids::{CommandId, ConversationId, EnvironmentId, Revision, RunId, Seq};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -111,7 +112,7 @@ pub struct Receipt {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SettingsSnapshot {
-    pub harness: String,
+    pub harness: Harness,
     pub model: String,
     pub cwd: String,
 }

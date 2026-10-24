@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 1;
+pub const SCHEMA_VERSION: i64 = 2;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (
@@ -35,12 +35,13 @@ CREATE TABLE conversations (
     request_title TEXT,
     request_cwd TEXT,
     native_session_id TEXT NOT NULL,
-    session_started INTEGER NOT NULL DEFAULT 0,
     revision INTEGER NOT NULL DEFAULT 0,
     next_queue_position INTEGER NOT NULL DEFAULT 1,
     next_ordinal INTEGER NOT NULL DEFAULT 1,
     queue_paused_reason TEXT,
-    last_activity_at TEXT NOT NULL
+    last_activity_at TEXT NOT NULL,
+    harness TEXT NOT NULL CHECK (harness IN ('claude', 'codex', 'opencode', 'fake')),
+    resume_session_id TEXT
 );
 
 CREATE TABLE receipts (
@@ -109,3 +110,42 @@ CREATE TABLE blobs (
 CREATE TRIGGER blobs_no_update BEFORE UPDATE ON blobs
 BEGIN SELECT RAISE(ABORT, 'blobs are immutable'); END;
 "#;
+
+const SEARCHED_KINDS: &str = "('user_text', 'assistant_text', 'tool')";
+
+/* indexed text of one blocks row */
+pub fn search_body(row: &str) -> String {
+    format!(
+        "CASE {row}.kind WHEN 'tool'
+            THEN COALESCE({row}.input_preview, '') || char(10) || COALESCE({row}.output_preview, '')
+            ELSE COALESCE({row}.text, '') END"
+    )
+}
+
+/* rowid key; rebuild the index after any VACUUM */
+pub fn search_ddl() -> String {
+    let new_body = search_body("NEW");
+
+    format!(
+        "CREATE VIRTUAL TABLE block_search USING fts5 (body, prefix = '2 3');
+
+        CREATE TRIGGER block_search_insert AFTER INSERT ON blocks
+        WHEN NEW.kind IN {SEARCHED_KINDS}
+        BEGIN INSERT INTO block_search (rowid, body) VALUES (NEW.rowid, {new_body}); END;
+
+        CREATE TRIGGER block_search_update AFTER UPDATE OF text, input_preview, output_preview
+        ON blocks WHEN NEW.kind IN {SEARCHED_KINDS}
+        BEGIN
+            DELETE FROM block_search WHERE rowid = OLD.rowid;
+            INSERT INTO block_search (rowid, body) VALUES (NEW.rowid, {new_body});
+        END;"
+    )
+}
+
+pub fn search_backfill() -> String {
+    format!(
+        "INSERT INTO block_search (rowid, body)
+         SELECT b.rowid, {} FROM blocks b WHERE b.kind IN {SEARCHED_KINDS}",
+        search_body("b")
+    )
+}

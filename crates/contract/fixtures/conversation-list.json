@@ -6,7 +6,8 @@
       "title": "New chat",
       "status": "running",
       "last_activity_at": "2026-10-24T03:00:00Z",
-      "queue_paused_reason": null
+      "queue_paused_reason": null,
+      "harness": "claude"
     }
   ]
 }

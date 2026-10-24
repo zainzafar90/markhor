@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::command::CommandStatus;
 use crate::event::RunEndStatus;
+use crate::harness::Harness;
 use crate::ids::{BlobId, BlockId, CommandId, EnvironmentId, JournalGeneration, RunId, Seq};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -78,6 +79,7 @@ pub struct ConversationSummary {
     pub status: ConversationStatus,
     pub last_activity_at: String,
     pub queue_paused_reason: Option<String>,
+    pub harness: Harness,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

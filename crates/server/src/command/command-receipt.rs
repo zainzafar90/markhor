@@ -3,6 +3,7 @@ use std::str::FromStr;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
 use zenro_contract::command::{Receipt, SettingsSnapshot, SubmitCommand};
+use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId};
 
 use crate::command::status::parse_kind;
@@ -43,7 +44,7 @@ pub fn insert_receipt(
             to_i64(receipt.seq)?,
             to_i64(receipt.revision)?,
             receipt.accepted_at,
-            receipt.settings_snapshot.harness,
+            receipt.settings_snapshot.harness.as_str(),
             receipt.settings_snapshot.model,
             receipt.settings_snapshot.cwd,
         ],
@@ -107,11 +108,16 @@ fn into_receipt(row: ReceiptRow) -> Result<Receipt, OpError> {
         revision: to_u64(revision)?,
         accepted_at: at,
         settings_snapshot: SettingsSnapshot {
-            harness,
+            harness: parse_harness(&harness)?,
             model,
             cwd,
         },
     })
+}
+
+pub fn parse_harness(text: &str) -> Result<Harness, OpError> {
+    serde_json::from_value(serde_json::Value::String(text.to_owned()))
+        .map_err(|_| OpError::Persistence(format!("stored harness {text} is unknown")))
 }
 
 pub fn parse_uuid(text: &str) -> Result<Uuid, OpError> {

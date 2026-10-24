@@ -7,7 +7,9 @@ use std::time::Duration;
 
 use axum::http::HeaderValue;
 use zenro_adapter_fake::FakeAdapter;
-use zenro_server::{ServerConfig, start_server};
+use zenro_contract::adapter::Adapter;
+use zenro_contract::harness::Harness;
+use zenro_server::{Adapters, ServerConfig, start_server};
 
 use crate::support::client::Client;
 
@@ -36,6 +38,36 @@ impl TestServer {
         dev_origins: Vec<&'static str>,
         web_dir: Option<&Path>,
     ) -> Self {
+        let barriers = adapter.barriers();
+        let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
+
+        Self::start_config(data_dir, adapters, barriers, dev_origins, web_dir)
+    }
+
+    /* each fake stands in for one harness */
+    pub fn start_harnesses(data_dir: &Path, fakes: Vec<(Harness, Arc<FakeAdapter>)>) -> Self {
+        let barriers = fakes[0].1.barriers();
+        let entries = fakes
+            .into_iter()
+            .map(|(harness, fake)| (harness, fake as Arc<dyn Adapter>))
+            .collect();
+
+        Self::start_config(
+            data_dir,
+            Adapters::new(entries).unwrap(),
+            barriers,
+            Vec::new(),
+            None,
+        )
+    }
+
+    fn start_config(
+        data_dir: &Path,
+        adapters: Adapters,
+        barriers: Arc<zenro_adapter_fake::Barriers>,
+        dev_origins: Vec<&'static str>,
+        web_dir: Option<&Path>,
+    ) -> Self {
         let _ = tracing_subscriber::fmt()
             .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
             .with_test_writer()
@@ -50,9 +82,8 @@ impl TestServer {
                 .into_iter()
                 .map(HeaderValue::from_static)
                 .collect(),
-            barriers: adapter.barriers(),
-            adapter,
-            harness: "fake".to_owned(),
+            barriers,
+            adapters,
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()

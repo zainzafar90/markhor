@@ -19,7 +19,7 @@ pub async fn spawn_zenro(data_dir: &Path) -> Binary {
             "serve",
             "--bind",
             "127.0.0.1:0",
-            "--adapter",
+            "--harness",
             "fake",
             "--data-dir",
         ])
