@@ -1,0 +1,13 @@
+{
+  "source_commit_at_dispatch": "c24f1ede9f2cd20e0e51ba7ed5784d7667d460a6",
+  "source_sha256_at_dispatch": {
+    "appserver-probe.py": "e56546c6cbdcb416bc1d65d553466ad287378633a721ddae7248e14e0bbc8653",
+    "appserver_observation.py": "2f434e5ac279997c47eaab4c765628b98ae70035b2fc3f929e9ad0c802a04e2d",
+    "appserver_wire.py": "b8e393279908034660a79c0a10d74626a0a99f16cc6a56ca45e148cbcb9b54f4",
+    "native_support.py": "d6356f93e400b15893aadd5ae8ca3ff1ac59e7c913d06a18cff61093ac3295ec",
+    "codex_observation.py": "25b7f17c9e88872afba977127fc697078d4eabf413e3d13d61066eb6cbab1ad4",
+    "codex_process.py": "a05a57591834739790f6896270aa0ef48269d72cdfbb5d31bae25dfbd98a9198"
+  },
+  "post_run_fix": "Checkpoint projected stdout state before cleanup; cleanup errors now yield unknown. No new live attempt verifies these changes.",
+  "live_prompt_repeated": false
+}

@@ -1,0 +1,11 @@
+{
+  "action": "read-only native Claude cwd inventory",
+  "records": [
+    {
+      "pid": 53558,
+      "cwd_within_zenro": false,
+      "cwd": "[outside Zenro omitted]"
+    }
+  ],
+  "no_Zenro_writer": true
+}

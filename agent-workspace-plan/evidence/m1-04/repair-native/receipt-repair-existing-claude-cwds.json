@@ -1,0 +1,25 @@
+{
+  "action": "read-only cwd inventory for existing Claude processes",
+  "exit_code": 0,
+  "stderr_present": false,
+  "processes": [
+    {
+      "pid": "18121",
+      "cwd_is_zenro": false,
+      "cwd_within_zenro": false,
+      "cwd": "[outside Zenro; omitted]"
+    },
+    {
+      "pid": "21757",
+      "cwd_is_zenro": false,
+      "cwd_within_zenro": false,
+      "cwd": "[outside Zenro; omitted]"
+    },
+    {
+      "pid": "53558",
+      "cwd_is_zenro": false,
+      "cwd_within_zenro": false,
+      "cwd": "[outside Zenro; omitted]"
+    }
+  ]
+}

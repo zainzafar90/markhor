@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "/Users/zainzafar/.local/bin/codex",
+    "app-server",
+    "--stdio"
+  ],
+  "cwd": "/tmp/zenro-appserver-probe.6tyj1g_7",
+  "empty_before_dispatch": true,
+  "state": "dispatch_intent_unknown",
+  "native_invocations": 1
+}

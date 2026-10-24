@@ -1,0 +1,127 @@
+{
+  "checked_date_utc": "2026-10-23",
+  "note": "Hashes and immutable source/package URLs pin evidence; no third-party implementation or full schema bundle is vendored. Default Codex ClientRequest hash matches upstream release bytes.",
+  "codex": {
+    "generator": "codex-cli 0.164.0",
+    "experimental_fields": false,
+    "files": 320,
+    "manifest_sha256": "3adbbbfcc66fae72c53458130b9b2f2565c041b2eba4160b6f1bbe314973ed82",
+    "manifest_algorithm": "SHA256 of UTF-8 sorted relative-path TAB file-sha256 LF records",
+    "schemas": [
+      {
+        "path": "ClientRequest.json",
+        "bytes": 216762,
+        "sha256": "9b89e2459362d20cec67a429ef9430fe6b0e9fb8bd87d445d4c9a6acccd87450"
+      },
+      {
+        "path": "ServerNotification.json",
+        "bytes": 214381,
+        "sha256": "0352806952c06bf4b802b45966ca8d6f6442464aeebd816db74158da784d3c1c"
+      },
+      {
+        "path": "ServerRequest.json",
+        "bytes": 49887,
+        "sha256": "f339be472737a0003efa25fba2e6e6c9237e621cd065b6d6995c51256e9dc1fb"
+      },
+      {
+        "path": "codex_app_server_protocol.schemas.json",
+        "bytes": 736478,
+        "sha256": "5f633ad1f0a07459a5f63ed5604f8a61e0366ac5c36a15d648b44c8de4ffafb1"
+      },
+      {
+        "path": "codex_app_server_protocol.v2.schemas.json",
+        "bytes": 633771,
+        "sha256": "705a08b903fecb9457a6c888040b16ff20be4bc74682ee3896c61cb27ce43060"
+      },
+      {
+        "path": "v2/ThreadReadResponse.json",
+        "bytes": 75513,
+        "sha256": "a9883531c643c87e54e5275b30bf4380f36a6ec396a168940f9e57f057457a09"
+      },
+      {
+        "path": "v2/TurnStartParams.json",
+        "bytes": 23322,
+        "sha256": "835e0d4ca1a0ddc4fb6db1e2b3249dd67f07c50ac2506092ba81543efc92829b"
+      }
+    ],
+    "source_revision": "6aaac694803004a63c6f393d153c96d22521a6b9",
+    "source_base_url": "https://raw.githubusercontent.com/openai/codex/6aaac694803004a63c6f393d153c96d22521a6b9/codex-rs/app-server-protocol/schema/json/"
+  },
+  "claude_sdk": {
+    "name": "@anthropic-ai/claude-agent-sdk",
+    "version": "0.3.309",
+    "license": "SEE LICENSE IN README.md",
+    "gitHead": null,
+    "tarball": "https://registry.npmjs.org/@anthropic-ai/claude-agent-sdk/-/claude-agent-sdk-0.3.309.tgz",
+    "integrity": "sha512-Tou0fXBkxKJDcgT09v3Iv/Jd7bNgapgfAiHxGPctAADPFQhidfhZbcv7at1cVL0Lon5sbs+OzP/pEOigw2TI0A==",
+    "shasum": "8806fb5d1de8b375e4aea80d806def7570863ce6",
+    "download_sha256": "15b3bc4222e0e80abfba9ee22fe3f8771e446ac6badc684a60cc29190938f3a4",
+    "type_and_metadata_files": [
+      {
+        "path": "package/package.json",
+        "bytes": 2596,
+        "sha256": "14f244b39ff9a22066a5c8efb0aa5623c83b4d6f5f3b2438b6e6010651495825"
+      },
+      {
+        "path": "package/LICENSE.md",
+        "bytes": 147,
+        "sha256": "8ce94b9478bb9868f9641f818e06cd722fbe55d4c22e2d2ed11971b20146173a"
+      },
+      {
+        "path": "package/sdk-tools.d.ts",
+        "bytes": 171863,
+        "sha256": "25fa8caa18dacde752ebede11d55dccfc5f8c6ff011478cf92da49420e2690dc"
+      },
+      {
+        "path": "package/sdk.d.ts",
+        "bytes": 558970,
+        "sha256": "8aaa2164224ac20c7c74863fd7470e681ae5258944bf1784e730af42ae92a20e"
+      }
+    ],
+    "installed": false,
+    "source_revision": "82e441ed7669834e2f33e436e4e1c3a4f660a4ca",
+    "scope": "Downloaded/read without install or execution. Registry has no gitHead; source-to-package build identity unproven. integrity/shasum are registry declarations; download_sha256 was measured."
+  },
+  "opencode": {
+    "name": "opencode-openapi",
+    "url": "https://raw.githubusercontent.com/anomalyco/opencode/843a6c514e606b436a7fe713422ace0a93ad3d61/packages/protocol/openapi.json",
+    "bytes": 585865,
+    "sha256": "88f2f560cfa96bbfed5cb99144e4d840b1f923a1d5a3fe2bc55819d008e55e24",
+    "source_revision": "843a6c514e606b436a7fe713422ace0a93ad3d61",
+    "openapi": "3.1.0",
+    "protocol_info_version": "0.0.1",
+    "scope": "Experimental v2 source schema; no server started, no runtime validation"
+  },
+  "licenses_and_notice": [
+    {
+      "name": "claude-license",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/65823ec0034ed0aa0266bc43903fefd3ff94a327/LICENSE.md",
+      "bytes": 150,
+      "sha256": "728158fd1037143fad6907e8fa34804177e598b7326519503fe83cafdef849e6"
+    },
+    {
+      "name": "claude-sdk-license",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-agent-sdk-typescript/82e441ed7669834e2f33e436e4e1c3a4f660a4ca/LICENSE.md",
+      "bytes": 150,
+      "sha256": "728158fd1037143fad6907e8fa34804177e598b7326519503fe83cafdef849e6"
+    },
+    {
+      "name": "opencode-license",
+      "url": "https://raw.githubusercontent.com/anomalyco/opencode/843a6c514e606b436a7fe713422ace0a93ad3d61/LICENSE",
+      "bytes": 1065,
+      "sha256": "625f0f619133f89bbbb2abe37369613dfa1885eba1e50d02170deb62bb42cb6b"
+    },
+    {
+      "name": "codex-license",
+      "url": "https://raw.githubusercontent.com/openai/codex/6aaac694803004a63c6f393d153c96d22521a6b9/LICENSE",
+      "bytes": 10926,
+      "sha256": "d17f227e4df5da1600391338865ce0f3055211760a36688f816941d58232d8dc"
+    },
+    {
+      "name": "codex-notice",
+      "url": "https://raw.githubusercontent.com/openai/codex/6aaac694803004a63c6f393d153c96d22521a6b9/NOTICE",
+      "bytes": 242,
+      "sha256": "9d71575ecfd9a843fc1677b0efb08053c6ba9fd686a0de1a6f5382fd3c220915"
+    }
+  ]
+}

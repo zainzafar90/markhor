@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Zenro isolated receipt QA</title>
+<style>body{font:16px system-ui;max-width:1000px;margin:32px auto}button{margin:8px;padding:10px}textarea{width:100%;height:400px}code{overflow-wrap:anywhere}</style>
+<h1>Isolated synthetic receipt QA</h1>
+<p>Temporary test UI only. App bundle/source unchanged. Target: <code>http://localhost:7411|conv-browser</code>.</p>
+<p>Will refuse initialization unless the exact previous14 synthetic record hashes match. Other targets are never enumerated or changed. The previous saved target is restored at cleanup.</p>
+<button id="seed">Resume owned synthetic namespace</button><button id="snapshot">Snapshot test records</button>
+<button id="stale-hide">Damage accepted control in another tab</button><button id="stale-send">Damage pending control in another tab</button>
+<button id="restore">Restore previous selected target</button>
+<p id="status" role="status">Not initialized</p><textarea id="output" aria-label="QA record output" readonly></textarea>
+<script>
+const target='http://localhost:7411|conv-browser', prefix='zenro.intake.v1.cmd.'+encodeURIComponent(target)+'.';
+const environment='__ENVIRONMENT__', savedKey='zenro.intake.v1.target';
+let initialized=false, previousTarget, expected={}, protectedKeys=[];
+const key=id=>prefix+id, status=document.querySelector('#status'), output=document.querySelector('#output');
+const keys=()=>Object.keys(localStorage).filter(k=>k.startsWith(prefix));
+async function digest(text){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function record(id,accepted=true){
+ const text='Synthetic receipt recovery '+id;
+ const fingerprint=await digest(JSON.stringify(['zenro.submit.v1','conv-browser','queue_next',text,null,null]));
+ return {v:3,targetKey:target,conversationId:'conv-browser',environmentId:environment,commandId:id,
+ body:JSON.stringify({command_id:id,kind:'queue_next',text,expected_environment_id:environment}),text,fingerprint,createdAt:Date.now(),
+ state:accepted?'accepted':'unconfirmed',attempts:[],definiteAttempts:[],problem:null,status:accepted?'queued':null,
+ receipt:accepted?{command_id:id,conversation_id:'conv-browser',kind:'queue_next',fingerprint,origin_device:'synthetic-recovery-control',acceptance_state:'queued',accepted_at:'2026-10-23T23:59:00Z',queue_position:9000,journal_generation:1,event_seq:1,resulting_revision:1,snapshot:{harness:'none (fixture)',model:'synthetic-recovery-control',permission_policy_ref:'policy:fixture',workspace:'/fixture/scratch',settings_revision:1}}:null};
+}
+async function snapshot(){
+ const raws=Object.fromEntries(keys().map(k=>[k,localStorage.getItem(k)]));
+ const hashes={};for(const [k,v] of Object.entries(raws))hashes[k]=await digest(v);
+ output.value=JSON.stringify({environment,target,initialized,count:keys().length,protected:protectedKeys.map(k=>({key:k,unchanged:raws[k]===expected[k]})),hashes,raws},null,2);
+ await fetch('/__qa_evidence',{method:'POST',headers:{'Content-Type':'application/json'},body:output.value});
+ status.textContent='Snapshot: '+keys().length+' test records; protected unchanged '+protectedKeys.filter(k=>raws[k]===expected[k]).length+'/'+protectedKeys.length;
+}
+document.querySelector('#seed').onclick=async()=>{
+ if(initialized){status.textContent='REFUSED: already initialized';return}
+ const known=['badModel','empty','invalidState','mismatchCommand','mismatchConversation','mismatchFingerprint','mismatchKind','missing','missingState','noSnapshot','null','stalepending','validaccepted','validpending'];
+ if(keys().length!==known.length||known.some(id=>!keys().includes(key('qa-r06-'+id)))){status.textContent='REFUSED: prior owned synthetic namespace differs';return}
+ const baselines={"badModel": "7b1167a45e2f36361e4444db955fc40fef66065107238ffd1c367cdad0eda269", "empty": "b33f46c67f002412d14b127017dda8217d696ec915234f3f070946a1957fb9d6", "invalidState": "db286c868348ebc57feeaf9978ea40a544b1816299d2fbbc9fddad0eb869336d", "mismatchCommand": "38915249621c8f36ff545d9538df11fbee40df93c184bed6cfb9727358d4f3e0", "mismatchConversation": "63656d16aabca0868c0b81e02d9f6c95fdb8c153a6cc09a186ba5c3fc1fe3855", "mismatchFingerprint": "04455fd9063678ff4455429f74671daac077f0ba05277ac38afcf0de67d83457", "mismatchKind": "ab3f8c8d6d8b303df64e0149b155a0767cc1a40d4d98d7644ea55d47664a84a6", "missing": "7ce580f2ccc27e0487e4e5bcc1d62290dafe7b89e007f9d5ad9724e9f650abce", "missingState": "a9b36b9310b2346c62f4740e1a09c4868d4303193dc68719bc1713d37cb040c5", "noSnapshot": "d3aea6fd154d268c47183ba08c3881dd3ec0b24aa17fd4ca14dcc5b6eb770862", "null": "78312085cfb8e81e85ff891e998bc40865558fe927e320e43a5b5744bdddd35e", "stalepending": "dd70fa52f38f64c38e3f64c9c9e287831d9e3b1fa53357426c53fa34723c8c33", "validaccepted": "f465aa577940e44d6dc358d1a306da683e419dac3b5f8e5d13be63b5b1f75218", "validpending": "3f5094ea4adcb4837eab84ea85977748daf31b1212de423d455bb22b5f9250a2"};
+ for(const [id,hash] of Object.entries(baselines)){if(await digest(localStorage.getItem(key('qa-r06-'+id)))!==hash){status.textContent='REFUSED: previous synthetic bytes changed '+id;return}}
+ previousTarget=localStorage.getItem(savedKey);initialized=true;
+ localStorage.setItem(savedKey,JSON.stringify({apiBase:'http://localhost:7411',conversationId:'conv-browser'}));
+ for(const k of keys()){if(!k.endsWith('qa-r06-validpending')){expected[k]=localStorage.getItem(k);protectedKeys.push(k)}}
+ for(const [name,settings] of [['model',{model:'other-model'}],['policy',{permission_policy_ref:'policy:other'}]]){const r=await record('qa-r07-'+name,false);r.body=JSON.stringify({...JSON.parse(r.body),settings});const k=key(r.commandId);expected[k]=JSON.stringify(r);protectedKeys.push(k);localStorage.setItem(k,expected[k])}
+ const good=await record('qa-r07-validpending',false);localStorage.setItem(key(good.commandId),JSON.stringify(good));
+ await snapshot();
+};
+document.querySelector('#snapshot').onclick=snapshot;
+function damage(id){if(!initialized)throw Error('not initialized');const k=key(id),r=JSON.parse(localStorage.getItem(k));r.state='accepted';r.receipt={};expected[k]=JSON.stringify(r);protectedKeys.push(k);localStorage.setItem(k,expected[k]);snapshot()}
+document.querySelector('#stale-hide').disabled=true;
+document.querySelector('#stale-send').disabled=true;
+document.querySelector('#restore').onclick=()=>{if(!initialized)return;previousTarget===null?localStorage.removeItem(savedKey):localStorage.setItem(savedKey,previousTarget);status.textContent='Previous selected target restored; all synthetic records retained for evidence'};
+</script></html>

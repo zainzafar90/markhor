@@ -1,0 +1,12 @@
+{
+  "timestamp_utc": "2026-10-23T16:16:20.672678+00:00",
+  "scope": "M0-02 local Mac CLI exploration; not app-server T03 or Linux acceptance",
+  "prompt": "Reply with exactly ZENRO_OK. Do not use tools or read/write files.",
+  "native_invocations_planned": 1,
+  "automatic_retry": false,
+  "host": {
+    "system": "Darwin",
+    "release": "25.5.0",
+    "machine": "arm64"
+  }
+}

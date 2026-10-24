@@ -1,0 +1,117 @@
+.sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  padding: 26px 16px 18px;
+  display: flex;
+  flex-direction: column;
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  font-size: 26px;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: -1px;
+  color: var(--text);
+}
+.wordmark small {
+  margin-left: auto;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+.environment {
+  margin: 26px 0 32px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.environment span:last-child {
+  margin-left: auto;
+}
+.status-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.rail-heading {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  padding: 0 10px 10px;
+  display: flex;
+  justify-content: space-between;
+}
+.session {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  border: 1px solid transparent;
+  padding: 12px 9px;
+  gap: 9px;
+  margin: 3px 0;
+}
+.session.selected {
+  background: var(--soft);
+  border-color: var(--line);
+}
+.session strong {
+  font-weight: 500;
+  font-size: 12px;
+  display: block;
+}
+.session small {
+  font-size: 10px;
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.session-icon {
+  color: var(--accent);
+  font-size: 20px;
+}
+.rail-note {
+  margin-top: auto;
+  padding: 28px 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.rail-note > span {
+  font-size: 30px;
+}
+.rail-footer {
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 18px 8px 0;
+  font-size: 12px;
+}
+.rail-footer small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+.avatar {
+  height: 26px;
+  width: 26px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 12px;
+  flex-shrink: 0;
+}

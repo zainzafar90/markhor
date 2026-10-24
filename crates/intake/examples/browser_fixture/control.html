@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zenro intake fixture control</title>
+    <style>
+      body { font: 14px/1.5 -apple-system, sans-serif; margin: 24px; max-width: 980px; }
+      button { margin: 4px 6px 4px 0; padding: 6px 10px; }
+      table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 12px; }
+      th, td { border-bottom: 1px solid #ddd; padding: 4px 6px; text-align: left; vertical-align: top; }
+      code { font-size: 12px; }
+      .armed { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>Intake fixture control (synthetic, loopback only)</h1>
+    <p>
+      Fault modes apply to the <strong>next command POST</strong> through the proxy
+      (<code>http://127.0.0.1:7411</code>) and then disarm. While the proxy link is connected,
+      preflights and reads always pass.
+      This page is QA tooling; the product UI has no fault controls.
+    </p>
+    <p>
+      Environment <code id="env"></code> (new every run) · Armed:
+      <span id="armed" class="armed">…</span> · data dir <code id="dir"></code>
+    </p>
+    <div id="modes"></div>
+    <p>
+      Proxy link: <span id="link" class="armed">…</span>
+      <button id="link-down">Simulate disconnect (all proxy requests)</button>
+      <button id="link-up">Reconnect</button>
+      <br /><small>Simulation only: requests to :7411 are closed unanswered. This page, the
+      direct API (:7410), the OS network and real devices are unaffected.</small>
+    </p>
+    <p>
+      <button id="phone">Send from phone now</button>
+      <span id="phone-note"></span>
+    </p>
+    <h2>Request log (newest first, no headers or tokens)</h2>
+    <table>
+      <thead>
+        <tr><th>time</th><th>mode</th><th>request</th><th>command</th><th>server</th><th>receipt sha256</th><th>delivery / note</th></tr>
+      </thead>
+      <tbody id="log"></tbody>
+    </table>
+    <script>
+      const MODES = [
+        ["pass", "Normal (disarm)"],
+        ["drop_after_commit", "Lose reply after commit"],
+        ["slow_reply", "Slow reply (4 s)"],
+        ["stall_then_drop", "Stall past client timeout (20 s), then drop"],
+        ["drop_before_forward", "Disconnect before forwarding"],
+        ["conflict", "Same-ID conflict (store a different payload first)"],
+        ["race_phone", "Race a phone send with the next send"],
+      ];
+      const headers = { "content-type": "application/json", "x-fixture-control": "1" };
+      const modes = document.getElementById("modes");
+      for (const [mode, label] of MODES) {
+        const button = document.createElement("button");
+        button.textContent = label;
+        button.onclick = () =>
+          fetch("/arm", { method: "POST", headers, body: JSON.stringify({ mode }) }).then(refresh);
+        modes.append(button);
+      }
+      const setLink = (down) =>
+        fetch("/link", { method: "POST", headers, body: JSON.stringify({ down }) }).then(refresh);
+      document.getElementById("link-down").onclick = () => setLink(true);
+      document.getElementById("link-up").onclick = () => setLink(false);
+      document.getElementById("phone").onclick = async () => {
+        const response = await fetch("/phone-send", { method: "POST", headers });
+        document.getElementById("phone-note").textContent = (await response.json()).note;
+        refresh();
+      };
+      function cell(row, text) {
+        const td = document.createElement("td");
+        td.textContent = text ?? "";
+        row.append(td);
+      }
+      async function refresh() {
+        const state = await (await fetch("/state")).json();
+        document.getElementById("armed").textContent = state.armed;
+        document.getElementById("env").textContent = state.environment_id;
+        document.getElementById("link").textContent = state.link_down
+          ? "SIMULATED DISCONNECT"
+          : "connected";
+        document.getElementById("dir").textContent = state.data_dir;
+        const body = document.getElementById("log");
+        body.replaceChildren();
+        for (const e of state.log) {
+          const row = document.createElement("tr");
+          cell(row, new Date(e.at_ms).toLocaleTimeString());
+          cell(row, e.mode);
+          cell(row, `${e.method} ${e.path}`);
+          cell(row, e.command_id);
+          const server = e.upstream_status == null ? "not forwarded" : `HTTP ${e.upstream_status}`;
+          const detail = e.queue_position == null ? "" : ` · #${e.queue_position}`;
+          cell(row, server + detail + (e.replayed ? " · replayed" : ""));
+          const hash = document.createElement("td");
+          hash.textContent = e.receipt_sha256 ? `${e.receipt_sha256.slice(0, 16)}…` : "";
+          hash.title = e.receipt_sha256 ?? "";
+          row.append(hash);
+          cell(row, e.note ? `${e.delivery} · ${e.note}` : e.delivery);
+          body.append(row);
+        }
+      }
+      refresh();
+      setInterval(refresh, 1000);
+    </script>
+  </body>
+</html>

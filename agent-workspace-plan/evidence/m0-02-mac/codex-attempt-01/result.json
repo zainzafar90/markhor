@@ -1,0 +1,52 @@
+{
+  "disposition": "passed_local_cli_probe",
+  "exit_code": 0,
+  "stop_reason": null,
+  "native_event_types": [
+    "thread.started",
+    "turn.started",
+    "item.completed",
+    "turn.completed"
+  ],
+  "native_thread_ids": [
+    "01a1698c-8b9f-7d42-ad54-1b56c91af2cc"
+  ],
+  "native_turn_ids": [],
+  "native_item_ids": [
+    "item_0"
+  ],
+  "expected_reply_observed": true,
+  "unexpected_tool_event": false,
+  "parse_errors": 0,
+  "terminal_events": [
+    {
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 31904,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 7,
+        "reasoning_output_tokens": 0
+      },
+      "omitted_fields": []
+    }
+  ],
+  "elapsed_ms": 10131.266,
+  "group_cleanup_verified": true,
+  "process_pid": 91437,
+  "process_group_id": 91437,
+  "stdout_bytes": 347,
+  "stderr_bytes": 101591,
+  "native_invocations": 1,
+  "automatic_retry": false,
+  "isolated_cwd": "/tmp/zenro-native-probe.mje0dmu5",
+  "cwd_entries_after": [],
+  "completed_at_utc": "2026-10-23T16:16:30.883257+00:00",
+  "stderr_summary": {
+    "total_bytes": 101591,
+    "initial_capture_limit_lines": 100,
+    "initial_captured_lines": 100,
+    "incidental_diagnostics_removed_before_commit": true,
+    "policy": "Incidental account/plugin/config metadata omitted; stdout alone establishes native outcome. Stderr capture was truncated and is not exhaustive error evidence."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "coordinator_pid": 54826,
+  "fixture_pid": 54838,
+  "fixture_executable": "/Users/zainzafar/projects/fun/zenro/crates/intake/target/debug/examples/browser_fixture",
+  "fixture_sha256": "061ca3278e2a102a0af76c4a591c7da6bcb2e9b55c6317d539eabb10d6766c0c",
+  "source_commit": "8a552c9d1541d27dbd2de72678371ba6e4fc9298",
+  "ui_origin": "http://127.0.0.1:4173",
+  "static_dist": "/Users/zainzafar/projects/fun/zenro/apps/web/dist",
+  "test_namespace": "http://localhost:7411|conv-browser",
+  "environment_keys": [
+    "HOME",
+    "USER",
+    "LOGNAME",
+    "PATH",
+    "SHELL",
+    "TMPDIR",
+    "LANG",
+    "LC_ALL",
+    "TERM",
+    "__CF_USER_TEXT_ENCODING"
+  ],
+  "implementation_unchanged": true,
+  "environment_id": "env-browser-fixture-1792800196-54838",
+  "dist_files": {
+    "index.html": "8dd84fb35dac8a6fb89d209c00baca232b24ab62c1a3129119a7ec822edee632",
+    "assets/index-dVAE87mb.css": "5035ee79796c4d60497446043e06cb260dfd401bbd96e87179da4e61425c643d",
+    "assets/index-DZDl-XrB.js": "97404112b1e998ad1a17841a7069b212a40098d64685ee39feefc3e6ec75581c"
+  }
+}
