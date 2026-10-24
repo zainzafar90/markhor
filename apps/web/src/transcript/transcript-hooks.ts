@@ -29,3 +29,7 @@ export function useHasBlock(store: TranscriptStore, blockId: string): boolean {
     () => store.blocks.get(blockId) !== undefined,
   );
 }
+
+export function useNewestPendingApproval(store: TranscriptStore): string | null {
+  return useSyncExternalStore(store.blocks.subscribeAny, store.blocks.newestPendingApproval);
+}

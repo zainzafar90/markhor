@@ -7,6 +7,7 @@ export type BlockIndex = {
   get(blockId: string): Block | undefined;
   order(): readonly string[];
   nextOrdinal(): number;
+  newestPendingApproval(): string | null;
   upsert(blocks: readonly Block[]): void;
   prepend(blocks: readonly Block[]): void;
   replaceAll(blocks: readonly Block[]): void;
@@ -43,6 +44,7 @@ export function createBlockIndex(): BlockIndex {
   const blockListeners = new Map<string, Set<Listener>>();
   const orderListeners = new Set<Listener>();
   const anyListeners = new Set<Listener>();
+  const pendingApprovals = new Map<string, number>();
   let order: string[] = [];
   let maxOrdinal = 0;
 
@@ -67,12 +69,31 @@ export function createBlockIndex(): BlockIndex {
   function remember(block: Block): void {
     blocks.set(block.block_id, block);
     maxOrdinal = Math.max(maxOrdinal, block.ordinal);
+
+    if (block.kind === "approval" && block.status === "pending") {
+      pendingApprovals.set(block.block_id, block.ordinal);
+    } else {
+      pendingApprovals.delete(block.block_id);
+    }
+  }
+
+  function newestPendingApproval(): string | null {
+    let newest: [string, number] | null = null;
+
+    for (const entry of pendingApprovals) {
+      if (newest === null || entry[1] > newest[1]) {
+        newest = entry;
+      }
+    }
+
+    return newest?.[0] ?? null;
   }
 
   return {
     get: (blockId) => blocks.get(blockId),
     order: () => order,
     nextOrdinal: () => maxOrdinal + 1,
+    newestPendingApproval,
     upsert(changed) {
       let reorder = false;
 
@@ -111,6 +132,7 @@ export function createBlockIndex(): BlockIndex {
       const previous = [...blocks.keys()];
 
       blocks.clear();
+      pendingApprovals.clear();
       maxOrdinal = 0;
       next.forEach(remember);
       order = next.toSorted(byPlacement).map((block) => block.block_id);
