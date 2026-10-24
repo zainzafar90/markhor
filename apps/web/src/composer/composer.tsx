@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent, type KeyboardEvent, type ReactElement 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { readDraft, writeDraft } from "./composer-draft.ts";
@@ -15,6 +16,7 @@ export function Composer(props: {
   store: TranscriptStore;
   conversationId: string;
   harness: Harness | null;
+  workspace: ChatWorkspace;
 }): ReactElement {
   const session = useAppSession();
   const { environment } = useSyncSnapshot();
@@ -99,7 +101,12 @@ export function Composer(props: {
           </button>
         </div>
       </form>
-      <ComposerFooter store={props.store} harness={props.harness} />
+      <ComposerFooter
+        store={props.store}
+        conversationId={props.conversationId}
+        harness={props.harness}
+        workspace={props.workspace}
+      />
     </>
   );
 }
