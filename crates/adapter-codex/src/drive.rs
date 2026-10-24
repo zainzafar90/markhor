@@ -12,6 +12,7 @@ use crate::ending::{TurnEnd, TurnFacts};
 use crate::group::ProcessGroup;
 use crate::interrupt::Escalation;
 use crate::normalize::Normalizer;
+use crate::reference::ReferenceGuard;
 use crate::session::Session;
 use crate::stdin::StdinLink;
 use crate::wire::initialize_line;
@@ -51,6 +52,7 @@ pub struct Driver {
     pub started: Instant,
     pub interrupt_open: bool,
     pub escalation: Option<Escalation>,
+    pub guard: ReferenceGuard,
     exited: bool,
 }
 
@@ -66,6 +68,7 @@ impl Driver {
             mpsc::Receiver<QuestionAnswer>,
         ),
         timeouts: Timeouts,
+        guard: ReferenceGuard,
     ) -> Self {
         let now = Instant::now();
         let (turn_ack, turn_written) = oneshot::channel();
@@ -93,6 +96,7 @@ impl Driver {
             started: now,
             interrupt_open: true,
             escalation: None,
+            guard,
             exited: false,
         }
     }

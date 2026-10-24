@@ -1,6 +1,7 @@
 mod adapter;
 mod approval;
 mod approval_pending;
+mod approval_reference;
 mod approval_summary;
 mod drive;
 mod ending;
@@ -16,6 +17,7 @@ mod question;
 mod question_pending;
 mod reconcile;
 mod reconcile_history;
+mod reference;
 mod rfc3339;
 mod session;
 mod stdin;
