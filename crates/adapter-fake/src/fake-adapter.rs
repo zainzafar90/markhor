@@ -94,6 +94,7 @@ impl Adapter for FakeAdapter {
             events: receiver,
             interrupt,
             decisions,
+            process_group: None,
         })
     }
 }

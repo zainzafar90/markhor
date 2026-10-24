@@ -6,6 +6,7 @@ use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
     NativeSessionId, RunId, Seq,
 };
+use crate::reconcile::ReconcileOutcome;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EventEnvelope {
@@ -80,6 +81,11 @@ pub enum Event {
     RunApprovalResolved {
         approval_id: ApprovalId,
         status: ApprovalStatus,
+    },
+    #[serde(rename = "run.reconciled")]
+    RunReconciled {
+        outcome: ReconcileOutcome,
+        evidence: String,
     },
 }
 

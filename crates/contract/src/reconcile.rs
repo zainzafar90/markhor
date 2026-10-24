@@ -1,0 +1,61 @@
+use serde::{Deserialize, Serialize};
+use tokio::sync::oneshot;
+
+use crate::ids::NativeSessionId;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReconcileRequest {
+    pub native_session_id: NativeSessionId,
+    pub cwd: String,
+    pub prompt: String,
+    pub dispatched_at: String,
+    pub resume: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Reconciled {
+    NotStarted {
+        evidence: String,
+    },
+    Completed {
+        evidence: String,
+        text: Option<String>,
+    },
+    Interrupted {
+        evidence: String,
+    },
+    Unknown {
+        reason: String,
+    },
+}
+
+impl Reconciled {
+    pub fn outcome(&self) -> ReconcileOutcome {
+        match self {
+            Self::NotStarted { .. } => ReconcileOutcome::NotStarted,
+            Self::Completed { .. } => ReconcileOutcome::Completed,
+            Self::Interrupted { .. } => ReconcileOutcome::Interrupted,
+            Self::Unknown { .. } => ReconcileOutcome::Unknown,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ReconcileOutcome {
+    NotStarted,
+    Completed,
+    Interrupted,
+    Unknown,
+}
+
+/* adapters without history support answer this */
+pub fn unsupported() -> oneshot::Receiver<Reconciled> {
+    let (sender, receiver) = oneshot::channel();
+
+    let _ = sender.send(Reconciled::Unknown {
+        reason: "this agent can't be checked yet".to_owned(),
+    });
+
+    receiver
+}

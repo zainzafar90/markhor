@@ -109,6 +109,7 @@ impl Adapter for ClaudeAdapter {
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,
+            process_group: None,
         })
     }
 }
