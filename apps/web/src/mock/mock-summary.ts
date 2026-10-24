@@ -60,6 +60,9 @@ function summaryOf(journal: MockJournal, conversation: MockConversation): Conver
     queue_paused_reason: conversation.pausedReason,
     harness: conversation.harness,
     attention: attentionOf(journal, conversation, status),
+    project_id: null,
+    worktree_id: null,
+    archived: false,
   };
 }
 

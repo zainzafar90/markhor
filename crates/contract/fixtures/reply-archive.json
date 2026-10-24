@@ -1,0 +1,14 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "replayed": false,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "archived": true,
+  "worktree": {
+    "worktree_id": "01920000-0000-7000-8000-000000002001",
+    "outcome": "kept",
+    "reasons": [
+      "uncommitted_changes",
+      "not_merged"
+    ]
+  }
+}

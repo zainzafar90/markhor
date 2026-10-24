@@ -27,6 +27,20 @@ pub enum ErrorCode {
     Unsupported,
     RateLimited,
     PersistenceFailed,
+    PathOutsideHome,
+    PathNotFound,
+    PathExists,
+    NotAGitRepo,
+    ProjectIdConflict,
+    ProjectExists,
+    ProjectNotEmpty,
+    RunActive,
+    NoChanges,
+    PushRejected,
+    GhMissing,
+    GhLoggedOut,
+    GitFailed,
+    GitTimeout,
 }
 
 impl ErrorCode {
@@ -34,16 +48,27 @@ impl ErrorCode {
         match self {
             Self::Invalid => 400,
             Self::Unauthorized => 401,
-            Self::NotFound => 404,
+            Self::PathOutsideHome => 403,
+            Self::NotFound | Self::PathNotFound => 404,
             Self::CommandIdConflict
             | Self::ConversationIdConflict
             | Self::EnvironmentMismatch
             | Self::RunMismatch
             | Self::ApprovalResolved
-            | Self::QuestionAnswered => 409,
-            Self::Unsupported => 422,
+            | Self::QuestionAnswered
+            | Self::PathExists
+            | Self::ProjectIdConflict
+            | Self::ProjectExists
+            | Self::ProjectNotEmpty
+            | Self::RunActive
+            | Self::NoChanges
+            | Self::PushRejected => 409,
+            Self::Unsupported | Self::NotAGitRepo | Self::GhMissing | Self::GhLoggedOut => 422,
             Self::RateLimited => 429,
+            Self::GitFailed => 502,
             Self::PersistenceFailed => 503,
+            /* unknown outcome; publish converges on retry */
+            Self::GitTimeout => 504,
         }
     }
 }

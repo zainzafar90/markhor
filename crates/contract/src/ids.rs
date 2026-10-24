@@ -31,6 +31,8 @@ uuid_id!(CommandId);
 uuid_id!(RunId);
 uuid_id!(ApprovalId);
 uuid_id!(QuestionId);
+uuid_id!(ProjectId);
+uuid_id!(WorktreeId);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]

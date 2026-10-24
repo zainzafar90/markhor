@@ -10,6 +10,7 @@ use crate::op_error::OpError;
 use crate::store::migrate::migrate;
 use crate::store::schema::{APPROVALS_DDL, DDL, SCHEMA_VERSION, TITLES_DDL, search_ddl};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
+use crate::store::schema_workspace::WORKSPACE_DDL;
 
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 pub const DATABASE_FILE: &str = "zenro.sqlite3";
@@ -86,6 +87,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
             tx.execute_batch(RECOVERY_DDL)?;
             tx.execute_batch(TITLES_DDL)?;
             tx.execute_batch(QUESTIONS_DDL)?;
+            tx.execute_batch(WORKSPACE_DDL)?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],

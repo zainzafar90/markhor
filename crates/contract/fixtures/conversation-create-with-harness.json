@@ -2,5 +2,7 @@
   "conversation_id": "01920000-0000-7000-8000-00000000c002",
   "title": "Refactor with Codex",
   "cwd": "/Users/zain/projects/zenro",
-  "harness": "codex"
+  "harness": "codex",
+  "project_id": null,
+  "mode": null
 }

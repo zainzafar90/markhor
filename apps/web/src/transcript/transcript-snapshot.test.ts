@@ -20,7 +20,7 @@ const cached: BlockPage = { ...page, seq: 3, blocks: page.blocks.slice(0, 2) };
 function setup(snapshot: BlockPage | null) {
   const server = Promise.withResolvers<ApiResult<BlockPage>>();
   const saved: BlockPage[] = [];
-  const store = createTranscriptStore(text.conversation_id, {
+  const store = createTranscriptStore(text.conversation_id ?? "", {
     getBlocks: () => server.promise,
     onUnauthorized: () => assert.fail("unexpected 401"),
     snapshots: {
@@ -71,7 +71,7 @@ test("a failed server load keeps the snapshot visible with the error", async () 
 test("a snapshot that arrives after the server page is ignored", async () => {
   const server = Promise.withResolvers<ApiResult<BlockPage>>();
   const snapshot = Promise.withResolvers<BlockPage | null>();
-  const store = createTranscriptStore(text.conversation_id, {
+  const store = createTranscriptStore(text.conversation_id ?? "", {
     getBlocks: () => server.promise,
     onUnauthorized: () => assert.fail("unexpected 401"),
     snapshots: {

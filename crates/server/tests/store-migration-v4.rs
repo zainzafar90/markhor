@@ -9,6 +9,7 @@ use zenro_contract::reconcile::{ReconcileOutcome, RecoveryNote};
 
 use support::flow::{create_conversation, page};
 use support::recovery::{crash_and_reconcile, database};
+use support::schema_undo::undo_v8;
 use support::server::TestServer;
 
 /* v5 to v7 only added these */
@@ -29,7 +30,11 @@ async fn a_v4_database_backfills_recovery_notes_from_the_journal() {
     let server = crash_and_reconcile(server, adapter.clone(), conversation, "not_started").await;
 
     server.stop();
-    database(dir.path()).execute_batch(BACK_TO_V4).unwrap();
+    let old_database = database(dir.path());
+
+    undo_v8(&old_database);
+    old_database.execute_batch(BACK_TO_V4).unwrap();
+    drop(old_database);
 
     let server = TestServer::start(dir.path(), adapter);
     let blocks = page(&server.client(), conversation).await.blocks;
@@ -60,5 +65,5 @@ async fn a_v4_database_backfills_recovery_notes_from_the_journal() {
         })
         .unwrap();
 
-    assert_eq!(version, 7);
+    assert_eq!(version, 8);
 }

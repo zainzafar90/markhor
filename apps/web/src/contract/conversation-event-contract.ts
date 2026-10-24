@@ -1,0 +1,44 @@
+import { readExact, readOptionalUuid } from "./contract-reader.ts";
+import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
+import { HARNESSES, type Harness } from "./harness-contract.ts";
+
+export type ConversationCreated = {
+  title: string;
+  default_model: string;
+  cwd: string;
+  harness: Harness;
+  project_id: string | null;
+};
+
+export type ConversationEventBody =
+  | { type: "conversation.created"; data: ConversationCreated }
+  | { type: "conversation.titled"; data: { title: string; source: TitleSource } };
+
+export function readConversationEvent(
+  type: ConversationEventBody["type"],
+  value: unknown,
+  path: string,
+): ConversationEventBody {
+  if (type === "conversation.titled") {
+    const data = readExact(value, path, ["title", "source"]);
+
+    return {
+      type,
+      data: { title: data.str("title"), source: data.oneOf("source", TITLE_SOURCES) },
+    };
+  }
+
+  /* project_id is absent before v8 */
+  const data = readExact(value, path, ["title", "default_model", "cwd", "harness"], ["project_id"]);
+
+  return {
+    type,
+    data: {
+      title: data.str("title"),
+      default_model: data.str("default_model"),
+      cwd: data.str("cwd"),
+      harness: data.oneOf("harness", HARNESSES),
+      project_id: readOptionalUuid(data, "project_id"),
+    },
+  };
+}

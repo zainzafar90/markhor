@@ -1,0 +1,14 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 34,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-24T03:00:00Z",
+  "type": "worktree.state_changed",
+  "data": {
+    "worktree_id": "01920000-0000-7000-8000-000000002001",
+    "state": "merged"
+  }
+}

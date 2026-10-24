@@ -1,5 +1,6 @@
 import { parseJsonText } from "../contract/contract-reader.ts";
-import { readEvent, readResyncRequired } from "../contract/event-contract.ts";
+import { readEvent } from "../contract/event-contract.ts";
+import { readResyncRequired } from "../contract/resync-contract.ts";
 import { backoffDelayMs } from "./retry-backoff.ts";
 import { createSseParser, type SseRecord } from "./sse-parser.ts";
 import type { StopStream, StreamHandlers } from "./zenro-api.ts";

@@ -1,4 +1,4 @@
-import { readExact, readUuid } from "./contract-reader.ts";
+import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 
 export const CONVERSATION_STATUSES = [
@@ -14,6 +14,11 @@ export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
 export const TITLE_SOURCES = ["auto", "user"] as const;
 
 export type TitleSource = (typeof TITLE_SOURCES)[number];
+
+/* worktree needs a project; null means in_folder */
+export const CONVERSATION_MODES = ["in_folder", "worktree"] as const;
+
+export type ConversationMode = (typeof CONVERSATION_MODES)[number];
 
 export type RenameConversation = { title: string };
 
@@ -36,6 +41,9 @@ export type ConversationSummary = {
   queue_paused_reason: string | null;
   harness: Harness;
   attention: AttentionKind | null;
+  project_id: string | null;
+  worktree_id: string | null;
+  archived: boolean;
 };
 
 export type ConversationList = {
@@ -48,6 +56,8 @@ export type CreateConversation = {
   title: string | null;
   cwd: string | null;
   harness: Harness | null;
+  project_id: string | null;
+  mode: ConversationMode | null;
 };
 
 export type ConversationCreatedReply = {
@@ -58,6 +68,8 @@ export type ConversationCreatedReply = {
   cwd: string;
   default_model: string;
   harness: Harness;
+  project_id: string | null;
+  worktree_id: string | null;
 };
 
 function readSummary(value: unknown, path: string): ConversationSummary {
@@ -69,6 +81,9 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     "queue_paused_reason",
     "harness",
     "attention",
+    "project_id",
+    "worktree_id",
+    "archived",
   ]);
 
   return {
@@ -79,6 +94,9 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     queue_paused_reason: summary.nullableStr("queue_paused_reason"),
     harness: summary.oneOf("harness", HARNESSES),
     attention: summary.nullableOneOf("attention", ATTENTION_KINDS),
+    project_id: readNullableUuid(summary, "project_id"),
+    worktree_id: readNullableUuid(summary, "worktree_id"),
+    archived: summary.bool("archived"),
   };
 }
 
@@ -94,13 +112,20 @@ export function readConversationList(value: unknown): ConversationList {
 }
 
 export function readCreateConversation(value: unknown): CreateConversation {
-  const body = readExact(value, "create", ["conversation_id", "title", "cwd"], ["harness"]);
+  const body = readExact(
+    value,
+    "create",
+    ["conversation_id", "title", "cwd"],
+    ["harness", "project_id", "mode"],
+  );
 
   return {
     conversation_id: readUuid(body, "conversation_id"),
     title: body.nullableStr("title"),
     cwd: body.nullableStr("cwd"),
     harness: body.nullableOneOf("harness", HARNESSES),
+    project_id: readOptionalUuid(body, "project_id"),
+    mode: body.nullableOneOf("mode", CONVERSATION_MODES),
   };
 }
 
@@ -133,6 +158,8 @@ export function readConversationCreatedReply(value: unknown): ConversationCreate
     "cwd",
     "default_model",
     "harness",
+    "project_id",
+    "worktree_id",
   ]);
 
   return {
@@ -143,5 +170,7 @@ export function readConversationCreatedReply(value: unknown): ConversationCreate
     cwd: reply.str("cwd"),
     default_model: reply.str("default_model"),
     harness: reply.oneOf("harness", HARNESSES),
+    project_id: readNullableUuid(reply, "project_id"),
+    worktree_id: readNullableUuid(reply, "worktree_id"),
   };
 }

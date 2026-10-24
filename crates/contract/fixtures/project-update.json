@@ -1,0 +1,14 @@
+{
+  "name": null,
+  "default_harness": null,
+  "references": [
+    {
+      "path": "/home/zain/samples/cards",
+      "hint": "card patterns are in src/components/cards"
+    },
+    {
+      "path": "/home/zain/samples/landing",
+      "hint": null
+    }
+  ]
+}
