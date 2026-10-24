@@ -127,6 +127,18 @@
   overflow-wrap: anywhere;
 }
 
+.recovered-label {
+  display: block;
+  width: fit-content;
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--tone-green-bg);
+  color: var(--tone-green);
+  font-size: var(--text-xs);
+  line-height: var(--badge-line);
+}
+
 .reasoning {
   padding: var(--space-1) 0;
   color: var(--text-muted);
