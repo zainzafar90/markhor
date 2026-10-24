@@ -1,5 +1,7 @@
 # Zenro repository entry point
 
+All code follows the [engineering base](ENGINEERING.md); it overrides older plan docs.
+
 Start with the short [basic requirements](BASIC_REQUIREMENTS.md). Claude Code is
 the primary builder, Sol reviews and the coordinator assigns bounded work. Keep
 one writer; detailed docs support the working vertical slice.
