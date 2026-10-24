@@ -84,6 +84,7 @@ impl Adapter for FakeAdapter {
         Ok(TurnHandle {
             events: receiver,
             interrupt,
+            decisions: tokio::sync::mpsc::channel(16).0,
         })
     }
 }

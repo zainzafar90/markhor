@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use crate::command::Receipt;
 use crate::harness::Harness;
 use crate::ids::{
-    BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration, NativeSessionId,
-    RunId, Seq,
+    ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
+    NativeSessionId, RunId, Seq,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -70,6 +70,26 @@ pub enum Event {
     },
     #[serde(rename = "run.dispatch_unknown")]
     RunDispatchUnknown { reason: String },
+    #[serde(rename = "run.approval_requested")]
+    RunApprovalRequested {
+        approval_id: ApprovalId,
+        tool_name: String,
+        summary: String,
+    },
+    #[serde(rename = "run.approval_resolved")]
+    RunApprovalResolved {
+        approval_id: ApprovalId,
+        status: ApprovalStatus,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ApprovalStatus {
+    Pending,
+    Allowed,
+    Denied,
+    Expired,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

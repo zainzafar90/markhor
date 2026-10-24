@@ -1,9 +1,11 @@
 use serde::{Deserialize, Serialize};
 
 use crate::command::CommandStatus;
-use crate::event::RunEndStatus;
+use crate::event::{ApprovalStatus, RunEndStatus};
 use crate::harness::Harness;
-use crate::ids::{BlobId, BlockId, CommandId, EnvironmentId, JournalGeneration, RunId, Seq};
+use crate::ids::{
+    ApprovalId, BlobId, BlockId, CommandId, EnvironmentId, JournalGeneration, RunId, Seq,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BlockPage {
@@ -50,6 +52,12 @@ pub enum BlockKind {
         status: RunEndStatus,
         error: Option<String>,
     },
+    Approval {
+        approval_id: ApprovalId,
+        tool_name: String,
+        summary: String,
+        status: ApprovalStatus,
+    },
 }
 
 pub fn user_block_id(command_id: CommandId) -> BlockId {
@@ -66,6 +74,10 @@ pub fn reasoning_block_id(run_id: RunId, index: u32) -> BlockId {
 
 pub fn tool_block_id(run_id: RunId, tool_id: &str) -> BlockId {
     BlockId(format!("tool:{run_id}:{tool_id}"))
+}
+
+pub fn approval_block_id(approval_id: ApprovalId) -> BlockId {
+    BlockId(format!("apr:{approval_id}"))
 }
 
 pub fn run_status_block_id(run_id: RunId) -> BlockId {

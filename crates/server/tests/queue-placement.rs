@@ -17,6 +17,7 @@ fn label(block: &Block) -> String {
         BlockKind::Tool { tool_id, .. } => format!("tool:{tool_id}"),
         BlockKind::RunStatus { .. } => "end".to_owned(),
         BlockKind::Reasoning { .. } => "reasoning".to_owned(),
+        BlockKind::Approval { tool_name, .. } => format!("approval:{tool_name}"),
     }
 }
 
