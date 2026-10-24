@@ -19,6 +19,25 @@ function byOrdinal(left: Block, right: Block): number {
   return left.ordinal - right.ordinal;
 }
 
+function isQueued(block: Block): boolean {
+  return block.kind === "user_text" && block.status === "queued";
+}
+
+/* queued messages wait below everything else */
+function byPlacement(left: Block, right: Block): number {
+  const pinned = Number(isQueued(left)) - Number(isQueued(right));
+
+  return pinned === 0 ? byOrdinal(left, right) : pinned;
+}
+
+function placementChanged(previous: Block | undefined, next: Block): boolean {
+  if (!previous) {
+    return true;
+  }
+
+  return previous.ordinal !== next.ordinal || isQueued(previous) !== isQueued(next);
+}
+
 export function createBlockIndex(): BlockIndex {
   const blocks = new Map<string, Block>();
   const blockListeners = new Map<string, Set<Listener>>();
@@ -55,25 +74,22 @@ export function createBlockIndex(): BlockIndex {
     order: () => order,
     nextOrdinal: () => maxOrdinal + 1,
     upsert(changed) {
-      const added: Block[] = [];
+      let reorder = false;
 
       for (const block of changed) {
-        if (!blocks.has(block.block_id)) {
-          added.push(block);
-        }
-
+        reorder ||= placementChanged(blocks.get(block.block_id), block);
         remember(block);
       }
 
-      if (added.length > 0) {
-        order = [...order, ...added.toSorted(byOrdinal).map((block) => block.block_id)];
+      if (reorder) {
+        order = [...blocks.values()].toSorted(byPlacement).map((block) => block.block_id);
       }
 
       for (const block of changed) {
         notifyBlock(block.block_id);
       }
 
-      if (added.length > 0) {
+      if (reorder) {
         notifyOrder();
       }
 
@@ -97,7 +113,7 @@ export function createBlockIndex(): BlockIndex {
       blocks.clear();
       maxOrdinal = 0;
       next.forEach(remember);
-      order = next.toSorted(byOrdinal).map((block) => block.block_id);
+      order = next.toSorted(byPlacement).map((block) => block.block_id);
       previous.forEach(notifyBlock);
       notifyOrder();
       notifyAny();

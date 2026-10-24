@@ -1,11 +1,11 @@
 use rusqlite::{Connection, params};
-use zenro_contract::block::run_status_block_id;
+use zenro_contract::block::{run_status_block_id, user_block_id};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::event::{Event, RunEndStatus, Usage};
 use zenro_contract::ids::{BlockId, CommandId, ConversationId, NativeSessionId, RunId};
 
 use crate::command::status::set_status;
-use crate::history::block_write::{BlockRow, append_block_text, insert_block};
+use crate::history::block_write::{BlockRow, append_block_text, insert_block, move_block_to_end};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::queue::state::pause_queue;
@@ -68,6 +68,11 @@ pub fn record_started(
     let at = now(conn)?;
 
     set_status(conn, scope.command_id, CommandStatus::Running)?;
+    move_block_to_end(
+        conn,
+        scope.conversation_id,
+        &user_block_id(scope.command_id),
+    )?;
     conn.execute(
         "UPDATE conversations SET resume_session_id = ?2 WHERE conversation_id = ?1",
         params![scope.conversation_id.to_string(), native_session_id.0],
