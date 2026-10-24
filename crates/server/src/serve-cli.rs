@@ -5,12 +5,13 @@ use clap::{Args, Parser, Subcommand};
 use zenro_adapter_fake::Barriers;
 use zenro_contract::harness::Harness;
 
+use crate::access::bind_guard::check_bind;
 use crate::access::cors::parse_dev_origin;
 use crate::adapter_select::select_adapters;
 use crate::server_start::ServerConfig;
 
 #[derive(Debug, Parser)]
-#[command(name = "zenro", about = "Zenro server")]
+#[command(name = "zenro", version, about = "Zenro server")]
 pub struct Cli {
     #[command(subcommand)]
     pub command: CliCommand,
@@ -37,9 +38,13 @@ pub struct ServeArgs {
         help = "Repeatable; the first is the default (claude when absent)"
     )]
     pub harnesses: Vec<Harness>,
+    #[arg(long, help = "Allow a non-private --bind; put TLS in front first")]
+    pub allow_public_bind: bool,
 }
 
 pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
+    check_bind(args.bind, args.allow_public_bind)?;
+
     let data_dir = match args.data_dir {
         Some(dir) => dir,
         None => std::env::var_os("HOME")
