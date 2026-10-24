@@ -7,7 +7,7 @@
   "base": "4840c3a6817fbd0831f7e520c9a55367472a4a08",
   "gold": "55cbf1b9426f44455fa1a9e0836f1fc082cc8452",
   "heldOut": ["tests/test_ranges.py"],
-  "setup": "uv sync --quiet --group test",
+  "setup": "uv sync --quiet --no-default-groups --group test",
   "test": "uv run --no-sync python -m pytest -q -p no:cacheprovider tests/test_ranges.py",
   "setupTimeoutSeconds": 900,
   "testTimeoutSeconds": 600,
