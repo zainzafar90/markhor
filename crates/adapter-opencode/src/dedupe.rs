@@ -1,8 +1,8 @@
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::event::Usage;
 
+use crate::bus::Kind;
 use crate::normalize::Normalizer;
-use crate::wire::Kind;
 
 impl Normalizer {
     pub(crate) fn delta(

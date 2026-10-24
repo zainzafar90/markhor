@@ -1,6 +1,7 @@
 mod adapter;
 mod api;
 mod auth;
+mod bus;
 mod dedupe;
 mod drive;
 mod ending;

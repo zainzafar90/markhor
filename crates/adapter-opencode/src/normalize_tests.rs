@@ -2,8 +2,9 @@ use serde_json::{Value, json};
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::event::Usage;
 
+use crate::bus::Native;
 use crate::normalize::{NO_APPROVALS, Normalizer, Rejection};
-use crate::wire::{Native, parse_frame};
+use crate::wire::parse_frame;
 
 fn feed(normalizer: &mut Normalizer, kind: &str, data: Value) -> crate::normalize::Step {
     let frame = parse_frame(&json!({ "type": kind, "data": data })).unwrap();
