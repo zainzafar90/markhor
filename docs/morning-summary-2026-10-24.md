@@ -1,0 +1,90 @@
+# Overnight build: 2026-10-24
+
+Everything is committed locally on `master`. **Nothing is pushed.** **No real agent (Claude, Codex, OpenCode) was run.**
+
+## What works now
+
+You can run one `zenro` binary, open it in a browser on desktop or at phone width, pick an agent per chat,
+and chat. Sends survive a bad network and a server crash without being lost, duplicated or silently re-sent.
+
+| Piece | State |
+|---|---|
+| Contract (`crates/contract`) | Types plus 31 golden JSON fixtures that Rust and TypeScript both parse |
+| Server (`crates/server`) | SQLite journal, idempotent sends, queue, dispatcher, SSE replay, search, single-owner lock |
+| Claude adapter | `claude -p` stream-json, session id + resume, interrupt, process-group kill |
+| Codex adapter | `codex app-server` JSON-RPC, thread + resume, interrupt, approvals declined |
+| OpenCode adapter | One headless `opencode serve` (v2), queue delivery, stream-drop reconcile, permissions rejected |
+| Web UI (`apps/web`) | Chat, streaming, offline-safe sends, unknown-outcome actions, agent picker, ⌘K search, phone drawer |
+
+## Checks I ran myself on `master`
+
+- Rust: fmt clean, clippy `-D warnings` clean, **196 tests pass**, 0 fail.
+- Web: typecheck, lint, format and build clean, **120 tests pass**, 0 fail.
+- No source file is over 200 lines.
+- Perf gates in release:
+
+| Gate | Target | Measured |
+|---|---|---|
+| Recent page, 50k messages | p95 ≤ 100 ms, ≤ 256 KiB | 0.43 ms, 104 KiB |
+| Search, 50k messages | p95 ≤ 300 ms | 14.7 ms |
+| Server memory, 5 idle chats | ≤ 250 MiB | 7.5 MiB |
+| Streamed update painted (headless Chromium, mock) | p95 ≤ 50 ms | 12.4 ms (builder's number) |
+
+## Browser checks against the real server (fake agent)
+
+- Send → streamed reply. A second tab saw the first tab's message and reply live.
+- `kill -9` during a run, then restart:
+  - the run shows **Outcome unknown** with *Mark done / Send again / Cancel*;
+  - the queue is **paused**, and the queued follow-up was **not** sent;
+  - *Mark done* resumed the queue, and the follow-up ran exactly once.
+- Agent picker lists the enabled agents. ⌘K search found and highlighted messages.
+- A hostile search query (`"pel* OR NEAR(walrus:`) is treated as plain text. The console was clean.
+
+## Not verified: needs your OK for live runs
+
+Each adapter is proven only against recorded or fake agent output. One harmless live turn each would confirm the rest:
+- **Claude:** our session id is echoed back; interrupt timing; exit after the result.
+- **Codex:** handshake fields; exit on stdin close; the interrupt status name; approval method names.
+  Reasoning may stay silent without `summary: auto`.
+- **OpenCode:** the prompt reply id matches the message id (reconcile depends on it); `delivery: queue`
+  returns at once; the event names on 2.0.32.
+
+## Calls I made that you should check
+
+1. **Agent permissions** (no approvals UI yet):
+   - Claude runs with `--permission-mode default`, so only tools your own settings allow run.
+   - Codex approval requests are declined.
+   - OpenCode permission requests are rejected.
+   - Each refusal shows as a failed tool result.
+2. **The workflow changed:** AGENTS.md and CLAUDE.md now point at ENGINEERING.md, the README and the new
+   contract. The old plan and `.legacy/` are background only.
+3. **Parallel work ran as subagents in worktrees, not separate sessions,** so I could merge without waking you.
+   Their branches (`worktree-agent-*`) and worktrees under `.claude/worktrees/` are still there; all are merged.
+4. **The schema v1 → v2 migration rewrites old `conversation.created` journal rows** to add `harness`.
+   Only tonight's test databases were ever v1.
+5. **The web app's lint config turns off `react/incompatible-library`.** It's a React Compiler rule that flags
+   `useVirtualizer`, and the app doesn't use the compiler. It is a weakened lint rule.
+6. **Rust file naming is mixed:** the server uses kebab-case files with `#[path]` (your rule); the adapters
+   use single-word snake files. Pick one and I'll align the rest.
+7. **`zenro serve` with no `--harness` enables Claude only.**
+
+## Debt (deferred, with the reason)
+
+- The search index is keyed on the blocks rowid; a future `VACUUM` would need an index rebuild.
+- A single assistant text block over 256 KiB makes its page exceed the 256 KiB cap.
+- There is no HTTP header-read timeout (`axum::serve` doesn't expose one).
+- **OpenCode:**
+  - a still-running earlier execution in the same session could end our turn early;
+  - reconcile reads one page of 200 messages;
+  - after a reconnect, text arrives in one burst instead of streaming.
+- Codex input tokens include cached tokens, but Claude's don't, so usage totals aren't comparable across agents.
+- The tool input blob link exists in the API, but the UI doesn't fetch large tool inputs yet.
+- The `.legacy/` folder and the old `agent-workspace-plan/` can be deleted once you're happy.
+
+## Suggested next steps
+
+1. One harmless live turn per agent (needs your OK), then fix whatever it shows.
+2. Push `master` (needs your OK).
+3. VPS: a Linux ARM64 build, systemd unit and Tailscale bind; then test from your real phone.
+4. Approvals UI (lets agents edit files safely), then projects/worktrees, then the Claude → Codex review loop.
+5. Tauri desktop window around the same UI.
