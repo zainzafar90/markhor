@@ -9,6 +9,7 @@ use zenro_contract::ids::ConversationId;
 
 use support::flow::{create_conversation, send_new};
 use support::recovery::database;
+use support::schema_undo::undo_v8;
 use support::server::TestServer;
 
 /* v6 and v7 only added these */
@@ -30,7 +31,11 @@ async fn a_v5_database_gains_title_sources_and_keeps_titles() {
 
     assert_eq!(client.post("/v1/conversations", &body).await.status, 201);
     server.stop();
-    database(dir.path()).execute_batch(BACK_TO_V5).unwrap();
+    let old_database = database(dir.path());
+
+    undo_v8(&old_database);
+    old_database.execute_batch(BACK_TO_V5).unwrap();
+    drop(old_database);
 
     let server = TestServer::start(dir.path(), adapter);
     let client = server.client();
@@ -60,6 +65,6 @@ async fn a_v5_database_gains_title_sources_and_keeps_titles() {
         )
         .unwrap();
 
-    assert_eq!(version, 7);
+    assert_eq!(version, 8);
     assert_eq!(sources, "auto,none");
 }
