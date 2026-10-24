@@ -7,7 +7,7 @@ StartLimitIntervalSec=0
 
 [Service]
 EnvironmentFile=%h/.config/zenro/zenro.env
-ExecStart=%h/.local/bin/zenro serve --data-dir %h/.zenro --web-dir %h/.local/share/zenro/web --bind ${ZENRO_BIND} $ZENRO_HARNESS_ARGS
+ExecStart=%h/.local/bin/zenro serve --data-dir %h/.zenro --web-dir %h/.local/share/zenro/web --bind ${ZENRO_BIND} $ZENRO_HARNESS_ARGS $ZENRO_PEER_ARGS
 Restart=on-failure
 RestartSec=3
 # stopping Zenro stops the agents it started
