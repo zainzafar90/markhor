@@ -15,7 +15,7 @@
 }
 
 .run-elapsed {
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
