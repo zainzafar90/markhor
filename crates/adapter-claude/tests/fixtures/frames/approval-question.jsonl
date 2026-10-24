@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["AskUserQuestion"],"model":"claude-haiku-4-5-20251001","permissionMode":"default"}
+{"type":"control_request","request_id":"req-q","request":{"subtype":"can_use_tool","tool_name":"AskUserQuestion","input":{"questions":[{"question":"Which one?","options":[{"label":"A"}]}]},"tool_use_id":"toolu_q"}}
