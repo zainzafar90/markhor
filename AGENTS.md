@@ -6,7 +6,7 @@ Read these before working:
 3. The contract in `docs/superpowers/specs/` (wave 1, runtime and v2). Only the integrator changes
    `crates/contract`; a piece that needs a change asks.
 
-`agent-workspace-plan/` and `.legacy/` are background only. Don't follow their process or status files.
+`agent-workspace-plan/` is background only. Don't follow its process or status files.
 
 ## Safety
 

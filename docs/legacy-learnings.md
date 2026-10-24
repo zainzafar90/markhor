@@ -1,6 +1,6 @@
 # What to keep from the first attempt
 
-This folder holds the old code for reference. Delete it once the rewrite covers these points.
+The old code is gone from the tree (still in git history before commit `035011b`). These lessons still apply.
 
 ## Keep (ideas, not code)
 

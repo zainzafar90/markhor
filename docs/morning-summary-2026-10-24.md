@@ -105,7 +105,7 @@ Codex "wider permissions" requests also become cards; Allow grants exactly what 
   - after a reconnect, text arrives in one burst instead of streaming.
 - Codex input tokens include cached tokens, but Claude's don't, so usage totals aren't comparable across agents.
 - The tool input blob link exists in the API, but the UI doesn't fetch large tool inputs yet.
-- The `.legacy/` folder and the old `agent-workspace-plan/` can be deleted once you're happy.
+- `.legacy/` is deleted (its lessons live in `docs/legacy-learnings.md`). The old `agent-workspace-plan/` can go too.
 
 ## Suggested next steps
 
