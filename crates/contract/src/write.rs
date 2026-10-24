@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::event::ResolveAction;
+use crate::harness::Harness;
 use crate::ids::{ConversationId, EnvironmentId};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -11,6 +12,8 @@ pub struct CreateConversation {
     pub title: Option<String>,
     #[serde(default)]
     pub cwd: Option<String>,
+    #[serde(default)]
+    pub harness: Option<Harness>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -21,6 +24,7 @@ pub struct ConversationCreatedReply {
     pub title: String,
     pub cwd: String,
     pub default_model: String,
+    pub harness: Harness,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

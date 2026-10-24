@@ -1,13 +1,15 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::command::{CommandKind, SubmitCommand};
+use zenro_contract::harness::Harness;
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorCode;
 
-use crate::command::receipt::parse_uuid;
+use crate::adapter_select::Adapters;
+use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 
-pub fn validate_shape(body: &SubmitCommand, can_interrupt: bool) -> Result<(), OpError> {
+pub fn validate_shape(body: &SubmitCommand) -> Result<(), OpError> {
     match body.kind {
         CommandKind::Steer => Err(OpError::rejected(
             ErrorCode::Unsupported,
@@ -19,10 +21,6 @@ pub fn validate_shape(body: &SubmitCommand, can_interrupt: bool) -> Result<(), O
         CommandKind::QueueNext if body.expected_run_id.is_some() => Err(OpError::invalid(
             "queue_next must not carry expected_run_id",
         )),
-        CommandKind::Interrupt if !can_interrupt => Err(OpError::rejected(
-            ErrorCode::Unsupported,
-            "this adapter cannot interrupt; nothing was stored",
-        )),
         CommandKind::Interrupt if body.expected_run_id.is_none() => {
             Err(OpError::invalid("interrupt needs expected_run_id"))
         }
@@ -33,7 +31,33 @@ pub fn validate_shape(body: &SubmitCommand, can_interrupt: bool) -> Result<(), O
     }
 }
 
+pub fn validate_harness(
+    adapters: &Adapters,
+    harness: Harness,
+    body: &SubmitCommand,
+) -> Result<(), OpError> {
+    let Some(adapter) = adapters.get(harness) else {
+        return Err(OpError::rejected(
+            ErrorCode::Unsupported,
+            format!(
+                "harness {} is not enabled on this server; nothing was stored",
+                harness.as_str()
+            ),
+        ));
+    };
+
+    if body.kind == CommandKind::Interrupt && !adapter.capabilities().interrupt {
+        return Err(OpError::rejected(
+            ErrorCode::Unsupported,
+            "this adapter cannot interrupt; nothing was stored",
+        ));
+    }
+
+    Ok(())
+}
+
 pub struct ConversationRow {
+    pub harness: Harness,
     pub cwd: String,
     pub default_model: String,
     pub next_queue_position: u64,
@@ -45,20 +69,28 @@ pub fn load_conversation(
 ) -> Result<ConversationRow, OpError> {
     let row = conn
         .query_row(
-            "SELECT cwd, default_model, next_queue_position FROM conversations
+            "SELECT cwd, default_model, next_queue_position, harness FROM conversations
              WHERE conversation_id = ?1",
             params![id.to_string()],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get::<_, i64>(2)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get::<_, i64>(2)?,
+                    row.get::<_, String>(3)?,
+                ))
+            },
         )
         .optional()?;
 
-    let Some((cwd, default_model, position)) = row else {
+    let Some((cwd, default_model, position, harness)) = row else {
         return Err(OpError::not_found(
             "conversation not found; nothing was stored",
         ));
     };
 
     Ok(ConversationRow {
+        harness: parse_harness(&harness)?,
         cwd,
         default_model,
         next_queue_position: to_u64(position)?,

@@ -4,6 +4,7 @@ mod support;
 
 use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
+use zenro_contract::harness::Harness;
 use zenro_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorReply};
 use zenro_contract::write::{ConversationCreatedReply, OkReply};
 
@@ -13,7 +14,6 @@ use support::server::TestServer;
 const VOLATILE_RECEIPT: &[&str] = &[
     "/environment_id",
     "/receipt/accepted_at",
-    "/receipt/settings_snapshot/harness",
     "/receipt/settings_snapshot/cwd",
 ];
 
@@ -25,7 +25,7 @@ async fn accepted_replayed_and_conflict_replies_match_golden_fixtures() {
 
     adapter.push_script(Script::new().session().hang());
 
-    let server = TestServer::start(dir.path(), adapter);
+    let server = TestServer::start_harnesses(dir.path(), vec![(Harness::Claude, adapter)]);
     let client = server.client();
     let environment: EnvironmentInfo = client.get("/v1/environment").await.json();
     let mut create = fixture("conversation-create");
@@ -96,7 +96,8 @@ async fn accepted_replayed_and_conflict_replies_match_golden_fixtures() {
 #[tokio::test]
 async fn environment_and_ok_replies_parse_as_contract_types() {
     let dir = tempfile::tempdir().unwrap();
-    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start_harnesses(dir.path(), vec![(Harness::Claude, adapter)]);
     let client = server.client();
     let environment = client.get("/v1/environment").await;
     let keys = sorted_keys;

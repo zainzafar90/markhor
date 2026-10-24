@@ -8,10 +8,10 @@ use tokio::net::TcpListener;
 use tokio::sync::{Notify, watch};
 use tokio::task::JoinHandle;
 use zenro_adapter_fake::Barriers;
-use zenro_contract::adapter::Adapter;
 
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
+use crate::adapter_select::Adapters;
 use crate::command::submit::SubmitContext;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
@@ -20,6 +20,7 @@ use crate::op_error::OpError;
 use crate::run::recovery::recover_unconfirmed_runs;
 use crate::server_app::App;
 use crate::store::handle::Store;
+use crate::store::lock::{DataDirLock, lock_data_dir};
 
 const RUN_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
@@ -30,8 +31,7 @@ pub struct ServerConfig {
     pub data_dir: PathBuf,
     pub web_dir: Option<PathBuf>,
     pub dev_origins: Vec<HeaderValue>,
-    pub adapter: Arc<dyn Adapter>,
-    pub harness: String,
+    pub adapters: Adapters,
     pub barriers: Arc<Barriers>,
 }
 
@@ -39,6 +39,8 @@ pub struct ServerConfig {
 pub enum StartError {
     #[error("data dir: {0}")]
     DataDir(String),
+    #[error("{0}")]
+    Locked(String),
     #[error("token: {0}")]
     Token(String),
     #[error("store: {0}")]
@@ -57,6 +59,7 @@ pub struct RunningServer {
     active_runs: Arc<ActiveRuns>,
     serve: JoinHandle<std::io::Result<()>>,
     scheduler: JoinHandle<()>,
+    _lock: DataDirLock,
 }
 
 pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, StartError> {
@@ -64,6 +67,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         .and_then(|()| std::fs::canonicalize(&config.data_dir))
         .map_err(|error| StartError::DataDir(format!("{}: {error}", config.data_dir.display())))?;
 
+    let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
     let recovered = recover_unconfirmed_runs(&store).await?;
@@ -76,15 +80,15 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let active_runs = Arc::new(ActiveRuns::default());
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
+    let adapters = Arc::new(config.adapters);
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
         submit: SubmitContext {
             store: store.clone(),
-            harness: config.harness.clone(),
+            adapters: adapters.clone(),
             scheduler: scheduler.clone(),
             active_runs: active_runs.clone(),
-            can_interrupt: config.adapter.capabilities().interrupt,
         },
         scheduler: scheduler.clone(),
         token,
@@ -113,7 +117,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     });
     let dispatcher = Arc::new(Dispatcher {
         store,
-        adapter: config.adapter,
+        adapters,
         active_runs: active_runs.clone(),
         scheduler: scheduler.clone(),
         barriers: config.barriers,
@@ -130,6 +134,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         active_runs,
         serve,
         scheduler: scheduler_task,
+        _lock: lock,
     })
 }
 

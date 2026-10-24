@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::command::Receipt;
+use crate::harness::Harness;
 use crate::ids::{
     BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration, NativeSessionId,
     RunId, Seq,
@@ -27,6 +28,7 @@ pub enum Event {
         title: String,
         default_model: String,
         cwd: String,
+        harness: Harness,
     },
     #[serde(rename = "command.accepted")]
     CommandAccepted(AcceptedCommand),
