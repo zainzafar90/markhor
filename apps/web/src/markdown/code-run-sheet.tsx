@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement }
 import { deviceStorage, saveAsksBeforeRun } from "./code-run-setting.ts";
 import type { RunCommand } from "./code-run.ts";
 
-/* native modal dialog traps focus and handles Escape */
+/* native modal: focus trap and Escape */
 export function CodeRunSheet(props: {
   code: string;
   run: RunCommand;
@@ -12,6 +12,7 @@ export function CodeRunSheet(props: {
   onClose(): void;
 }): ReactElement {
   const dialog = useRef<HTMLDialogElement | null>(null);
+  const send = useRef<HTMLButtonElement | null>(null);
   const titleId = useId();
   const [dontAsk, setDontAsk] = useState(false);
   const [error, setError] = useState(props.error);
@@ -21,6 +22,7 @@ export function CodeRunSheet(props: {
 
     if (element && !element.open) {
       element.showModal();
+      send.current?.focus();
     }
   }, []);
 
@@ -73,7 +75,7 @@ export function CodeRunSheet(props: {
           <button type="button" className="button" onClick={() => dialog.current?.close()}>
             Cancel
           </button>
-          <button type="submit" className="button primary" autoFocus>
+          <button type="submit" className="button primary" ref={send}>
             Send to agent
           </button>
         </div>

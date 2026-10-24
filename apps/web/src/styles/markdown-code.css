@@ -138,3 +138,10 @@
 .md-code .hljs-deletion {
   background: var(--syntax-deletion-bg);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-code-action,
+  .md-code-more {
+    transition: none;
+  }
+}
