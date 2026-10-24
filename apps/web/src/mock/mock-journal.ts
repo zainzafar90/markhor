@@ -1,7 +1,7 @@
 import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts";
 import type { Block, BlockPage } from "../contract/block-contract.ts";
 import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
-import type { TitleSource } from "../contract/conversation-contract.ts";
+import type { ConversationMode, TitleSource } from "../contract/conversation-contract.ts";
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type {
@@ -11,6 +11,7 @@ import type {
 } from "../contract/question-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { foldEvent } from "../transcript/transcript-fold.ts";
+import { createWorkspace, type MockWorkspace } from "./workspace/mock-workspace-state.ts";
 
 export type MockCommand = {
   receipt: Receipt;
@@ -34,6 +35,10 @@ export type MockConversation = {
   activeRun: { runId: string; commandId: string; stop: () => void } | null;
   revision: number;
   lastActivityAt: string;
+  projectId: string | null;
+  worktreeId: string | null;
+  mode: ConversationMode | null;
+  archivedAt: string | null;
 };
 
 export type MockApproval = {
@@ -68,10 +73,11 @@ export type MockJournal = {
   approvals: Map<string, MockApproval>;
   questions: Map<string, MockQuestion>;
   listeners: Set<(event: ZenroEvent) => void>;
+  workspace: MockWorkspace;
 };
 
 /* the first harness is the server default */
-export function createJournal(harnesses: readonly Harness[]): MockJournal {
+export function createJournal(harnesses: readonly Harness[], home = "/home/zain"): MockJournal {
   return {
     environmentId: uuidV7(),
     harnesses,
@@ -84,6 +90,7 @@ export function createJournal(harnesses: readonly Harness[]): MockJournal {
     approvals: new Map(),
     questions: new Map(),
     listeners: new Set(),
+    workspace: createWorkspace(home),
   };
 }
 

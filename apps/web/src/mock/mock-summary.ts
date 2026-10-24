@@ -60,14 +60,15 @@ function summaryOf(journal: MockJournal, conversation: MockConversation): Conver
     queue_paused_reason: conversation.pausedReason,
     harness: conversation.harness,
     attention: attentionOf(journal, conversation, status),
-    project_id: null,
-    worktree_id: null,
-    archived: false,
+    project_id: conversation.projectId,
+    worktree_id: conversation.worktreeId,
+    archived: conversation.archivedAt !== null,
   };
 }
 
-export function summarize(journal: MockJournal): ConversationSummary[] {
+export function summarize(journal: MockJournal, archived = false): ConversationSummary[] {
   return [...journal.conversations.values()]
+    .filter((conversation) => (conversation.archivedAt !== null) === archived)
     .map((conversation) => summaryOf(journal, conversation))
     .toSorted((left, right) => right.last_activity_at.localeCompare(left.last_activity_at));
 }

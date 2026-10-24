@@ -26,10 +26,14 @@ const PAUSE_REASONS = {
   recovered: RECOVERED_PAUSE_REASON,
 } as const;
 
-export type MockServerOptions = { stepDelayMs: number; harnesses?: readonly Harness[] };
+export type MockServerOptions = {
+  stepDelayMs: number;
+  harnesses?: readonly Harness[];
+  home?: string;
+};
 
 export function createMockServer(options: MockServerOptions) {
-  const journal = createJournal(options.harnesses ?? ["claude"]);
+  const journal = createJournal(options.harnesses ?? ["claude"], options.home);
 
   function drain(conversation: MockConversation): void {
     if (conversation.activeRun || conversation.pausedReason !== null) {
