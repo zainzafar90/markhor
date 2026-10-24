@@ -55,12 +55,21 @@ pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInf
     })
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ListQuery {
+    #[serde(default, deserialize_with = "empty_as_none")]
+    pub archived: Option<bool>,
+}
+
 pub async fn get_conversations(
     State(app): State<Arc<App>>,
+    query: Result<Query<ListQuery>, QueryRejection>,
 ) -> Result<Json<ConversationList>, ApiError> {
     let env = app.environment_id();
+    let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
-    list_conversations(&app.store)
+    list_conversations(&app.store, query.archived.unwrap_or(false))
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))

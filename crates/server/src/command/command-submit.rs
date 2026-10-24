@@ -19,6 +19,7 @@ use crate::conversation::title::title_first_message;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::{NewEvent, append, next_revision, next_seq, now};
 use crate::op_error::OpError;
+use crate::project::chat::touch_project;
 use crate::queue::state::enqueue_command;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
@@ -173,6 +174,7 @@ fn accept(
     }
 
     title_first_message(tx, meta, &at, conversation_id, body, position)?;
+    touch_project(tx, conversation_id, &at)?;
 
     Ok(Accepted {
         reply: accepted_reply(meta, receipt, status, false),

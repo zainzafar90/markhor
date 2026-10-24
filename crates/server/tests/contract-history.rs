@@ -10,10 +10,11 @@ use zenro_contract::command::CommandStatus;
 use zenro_contract::event::Usage;
 use zenro_contract::ids::{CommandId, ConversationId};
 
-use support::fixture::{NOT_EMITTED_YET, fixture, fixtures_dir, sorted_keys};
+use support::fixture::{fixture, fixtures_dir, sorted_keys};
 use support::flow::{journal, page, send, wait_status};
 use support::recovery::crash_and_reconcile;
 use support::server::TestServer;
+use support::workspace_flow::workspace_flow;
 
 const FIXTURE_CONVERSATION: &str = "01920000-0000-7000-8000-00000000c001";
 const FIXTURE_COMMAND: &str = "01920000-0000-7000-8000-00000000a001";
@@ -147,6 +148,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
 
     wait_status(&client, conversation, third, CommandStatus::Completed).await;
     assert!(page(&client, conversation).await.blocks.len() >= 6);
+    workspace_flow(&client, &support::workspace::home(&server)).await;
 
     let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;
     let client = server.client();
@@ -169,10 +171,6 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
         };
 
         let golden = fixture(&format!("event-{name}"));
-
-        if NOT_EMITTED_YET.contains(&golden["type"].as_str().unwrap()) {
-            continue;
-        }
 
         let emitted = events
             .iter()
