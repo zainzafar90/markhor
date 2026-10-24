@@ -6,6 +6,7 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { readDraft, writeDraft } from "./composer-draft.ts";
+import { ComposerFooter } from "./composer-footer.tsx";
 import { sendChatMessage } from "./composer-send.ts";
 
 type SendError = { kind: "none" } | { kind: "failed"; message: string };
@@ -60,42 +61,45 @@ export function Composer(props: {
   }
 
   return (
-    <form className="composer" onSubmit={send}>
-      <label htmlFor={inputId} className="visually-hidden">
-        Message
-      </label>
-      <textarea
-        id={inputId}
-        className="composer-input"
-        rows={1}
-        placeholder={
-          activeRunId
-            ? "Queue a follow-up…"
-            : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
-        }
-        value={text}
-        onChange={(event) => update(event.target.value)}
-        onKeyDown={onKeyDown}
-      />
-      <div className="composer-bar">
-        <span className="composer-hint">
-          {error.kind === "failed" ? (
-            <span role="alert" className="message-error">
-              {error.message}
-            </span>
-          ) : (
-            "Enter to send · Shift+Enter for a new line"
+    <>
+      <form className="composer" onSubmit={send}>
+        <label htmlFor={inputId} className="visually-hidden">
+          Message
+        </label>
+        <textarea
+          id={inputId}
+          className="composer-input"
+          rows={1}
+          placeholder={
+            activeRunId
+              ? "Queue a follow-up…"
+              : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
+          }
+          value={text}
+          onChange={(event) => update(event.target.value)}
+          onKeyDown={onKeyDown}
+        />
+        <div className="composer-bar">
+          <span className="composer-hint">
+            {error.kind === "failed" ? (
+              <span role="alert" className="message-error">
+                {error.message}
+              </span>
+            ) : (
+              "Enter to send · Shift+Enter for a new line"
+            )}
+          </span>
+          {activeRunId && (
+            <button type="button" className="button" onClick={stop}>
+              Stop
+            </button>
           )}
-        </span>
-        {activeRunId && (
-          <button type="button" className="button" onClick={stop}>
-            Stop
+          <button type="submit" className="button primary" disabled={!canSend}>
+            Send
           </button>
-        )}
-        <button type="submit" className="button primary" disabled={!canSend}>
-          Send
-        </button>
-      </div>
-    </form>
+        </div>
+      </form>
+      <ComposerFooter store={props.store} harness={props.harness} />
+    </>
   );
 }
