@@ -55,6 +55,7 @@ impl Normalizer {
             Frame::Assistant(message) => Normalized::events(self.assistant(message)),
             Frame::User(message) => Normalized::events(tool_results(message)),
             Frame::Result(result) => self.result(result, interrupted),
+            Frame::ControlRequest(_) => Normalized::default(),
             Frame::Other(kind) => {
                 tracing::debug!(%kind, "ignored unknown claude frame");
 

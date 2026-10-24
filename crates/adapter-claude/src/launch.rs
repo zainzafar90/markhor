@@ -90,6 +90,8 @@ pub fn turn_args(request: &TurnRequest) -> Vec<String> {
         "--include-partial-messages",
         "--permission-mode",
         "default",
+        "--permission-prompt-tool",
+        "stdio",
     ]
     .into_iter()
     .map(str::to_owned)
