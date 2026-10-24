@@ -35,9 +35,17 @@ pub fn pending_reconciles(
 }
 
 fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingReconcile>, OpError> {
+    /* the agent may assign its own session id */
     let row = conn
         .query_row(
-            "SELECT r.harness, r.cwd, r.text, d.native_session_id, d.dispatched_at, d.resume
+            "SELECT r.harness, r.cwd, r.text,
+                    COALESCE((SELECT json_extract(j.envelope, '$.data.native_session_id')
+                              FROM journal j
+                              WHERE j.command_id = d.command_id AND j.type = 'run.started'
+                                AND j.run_id = d.run_id
+                              ORDER BY j.seq DESC LIMIT 1),
+                             d.native_session_id),
+                    d.dispatched_at, d.resume
              FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
              WHERE d.run_id = ?1 AND d.command_id = ?2",
             params![scope.run_id.to_string(), scope.command_id.to_string()],
