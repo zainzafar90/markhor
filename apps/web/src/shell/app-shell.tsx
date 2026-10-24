@@ -1,31 +1,27 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  type ReactElement,
-} from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useAttentionTitle } from "../approvals/approval-attention.ts";
 import type { SearchHit } from "../contract/search-contract.ts";
-import { ConnectionNotice } from "../connection/connection-status.tsx";
 import { ConversationSidebar } from "../conversations/conversation-sidebar.tsx";
+import { SidebarActionsContext } from "../conversations/sidebar-actions.ts";
 import { useChatShortcuts } from "../conversations/use-chat-shortcuts.ts";
 import { useConversationCreator } from "../conversations/use-conversation-creator.ts";
-import { useConversations } from "../conversations/use-conversations.ts";
 import { useSelectedConversation } from "../conversations/use-selected-conversation.ts";
 import type { MockApi } from "../mock/mock-api.ts";
 import { chosenHarness } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
 import { useSearchHotkey } from "../search/use-search-hotkey.ts";
-import { BrokenSends } from "../send/broken-sends.tsx";
-import { ConversationPane } from "./conversation-pane.tsx";
+import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
+import { chatWorkspace } from "./chat-workspace.ts";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
+import { MainContent } from "./main-content.tsx";
 import { useAttentionFavicon } from "./use-attention-favicon.ts";
+import { useDrawer, useIsPhone } from "./use-drawer.ts";
+import { useMainView } from "./use-main-view.ts";
 import { useNewChatHotkey } from "./use-new-chat-hotkey.ts";
+import { usePanelState } from "./use-panel-state.ts";
+import { useShellActions } from "./use-shell-actions.ts";
 import { useSidebarModel } from "./use-sidebar-model.ts";
 
 /* dev builds only; production drops these chunks */
@@ -38,122 +34,142 @@ const PerfPanel = import.meta.env.DEV
   ? lazy(() => import("../perf/perf-panel.tsx").then((module) => ({ default: module.PerfPanel })))
   : null;
 
-const PHONE_QUERY = "(max-width: 640px)";
-
-function useIsPhone(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      const query = window.matchMedia(PHONE_QUERY);
-      query.addEventListener("change", listener);
-      return () => query.removeEventListener("change", listener);
-    },
-    () => window.matchMedia(PHONE_QUERY).matches,
-  );
-}
-
-export function AppShell(props: { mock: MockApi | null; perf: boolean }): ReactElement {
-  const { sync } = useAppSession();
+export function AppShell(props: {
+  mock: MockApi | null;
+  mockExtras: readonly MockApi[];
+  perf: boolean;
+}): ReactElement {
+  const current = useAppSession();
   const [selected, select] = useSelectedConversation();
+  const [view, showView] = useMainView();
   const creator = useConversationCreator();
-  const conversations = useConversations();
+  const sidebar = useSidebarModel(creator.creations);
   const isPhone = useIsPhone();
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useDrawer();
+  const panel = usePanelState(isPhone);
+  const [dialog, setDialog] = useState<ShellDialog>({ kind: "none" });
   const [searchFocusRequest, setSearchFocusRequest] = useState(0);
   const harnessChoice = useHarnessPicker();
-  const firstConversation = conversations.data?.[0]?.conversation_id;
-  const sidebar = useSidebarModel(conversations.data, creator.creations);
+  const firstChat = sidebar.chatIds[0];
   const { setMode } = sidebar;
+  const { close: closeDrawer } = drawer;
 
-  useAttentionTitle(conversations.data ?? []);
+  useAttentionTitle(sidebar.allChats);
   useAttentionFavicon(sidebar.needsYou);
   useEffect(prefetchDeferredChunks, []);
 
   useEffect(() => {
-    if (selected === null && firstConversation) {
-      select(firstConversation);
+    if (selected === null && firstChat) {
+      select(firstChat);
     }
-  }, [firstConversation, select, selected]);
-
-  useEffect(() => {
-    if (!drawerOpen) {
-      return;
-    }
-
-    const close = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        setDrawerOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [drawerOpen]);
+  }, [firstChat, select, selected]);
 
   const focusSearch = useCallback(() => {
     setMode("chats");
-    setDrawerOpen(isPhone);
+    drawer.setOpen(isPhone);
     setSearchFocusRequest((count) => count + 1);
-  }, [isPhone, setMode]);
+  }, [drawer, isPhone, setMode]);
 
   useSearchHotkey(focusSearch);
 
-  function open(id: string): void {
-    select(id);
-    setDrawerOpen(false);
-  }
+  const open = useCallback(
+    (id: string) => {
+      select(id);
+      closeDrawer();
+    },
+    [closeDrawer, select],
+  );
 
   function createChat(): void {
-    open(creator.create(chosenHarness(harnessChoice.picker)));
+    open(
+      creator.create({
+        envKey: current.environment.key,
+        harness: chosenHarness(harnessChoice.picker),
+        projectId: null,
+        mode: null,
+      }),
+    );
   }
 
   useNewChatHotkey(createChat);
   useChatShortcuts(sidebar.chatIds, selected, open);
 
+  const actions = useShellActions({
+    selected: view.kind === "chat" ? selected : null,
+    sidebar,
+    creator,
+    open,
+    showView,
+    setDialog,
+    closeDrawer,
+  });
+  const workspace =
+    selected === null
+      ? null
+      : chatWorkspace(sidebar.index, creator.creations, selected, current.environment.key);
+
   function openHit(hit: SearchHit): void {
     open(hit.conversation_id);
-    void sync.view(hit.conversation_id).jumpTo({ blockId: hit.block_id, ordinal: hit.ordinal });
+    void current.sync
+      .view(hit.conversation_id)
+      .jumpTo({ blockId: hit.block_id, ordinal: hit.ordinal });
   }
 
   return (
-    <div className="app" data-drawer={drawerOpen ? "open" : "closed"}>
-      <div className="sidebar-wrap" inert={isPhone && !drawerOpen}>
-        <ConversationSidebar
-          selected={selected}
-          sections={sidebar.sections}
-          settledOpen={sidebar.settledOpen}
-          now={sidebar.now}
-          harness={harnessChoice}
-          mode={sidebar.mode}
-          searchFocusRequest={searchFocusRequest}
-          onSettledOpen={sidebar.setSettledOpen}
-          onMode={setMode}
-          onSearch={focusSearch}
-          onSelect={open}
-          onCreate={(harness) => open(creator.create(harness))}
-          onOpenHit={openHit}
-        />
+    <div
+      className="app"
+      data-drawer={drawer.open ? "open" : "closed"}
+      data-pane={view.kind === "chat" && selected ? panel.pane : "closed"}
+    >
+      <div className="sidebar-wrap" inert={isPhone && !drawer.open}>
+        <SidebarActionsContext.Provider value={actions}>
+          <ConversationSidebar
+            items={sidebar.items}
+            load={sidebar.index.currentChats}
+            harness={harnessChoice}
+            mode={sidebar.mode}
+            archivedOpen={view.kind === "archived"}
+            searchFocusRequest={searchFocusRequest}
+            filter={sidebar.filter}
+            onMode={setMode}
+            onSearch={focusSearch}
+            onArchived={() => {
+              closeDrawer();
+              showView({ kind: "archived" });
+            }}
+            onCreate={createChat}
+            onOpenHit={openHit}
+            onOpenWorktrees={(envKey) => actions.openWorktrees(envKey, null)}
+          />
+        </SidebarActionsContext.Provider>
       </div>
-      {isPhone && drawerOpen && (
+      {isPhone && drawer.open && (
         <button
           type="button"
           className="drawer-backdrop"
           aria-label="Close conversations"
-          onClick={() => setDrawerOpen(false)}
+          onClick={closeDrawer}
         />
       )}
-      <main className="main" inert={isPhone && drawerOpen}>
-        <ConnectionNotice />
-        <BrokenSends />
-        <ConversationPane
-          conversationId={selected}
-          creation={selected === null ? undefined : creator.creations.get(selected)}
-          onRetryCreate={creator.retry}
-          onCreate={createChat}
-          onOpenDrawer={isPhone ? () => setDrawerOpen(true) : null}
-        />
-      </main>
+      <MainContent
+        view={view}
+        selected={selected}
+        workspace={workspace}
+        creator={creator}
+        allChatsSettled={sidebar.index.allChatsSettled}
+        panel={panel}
+        inert={isPhone && drawer.open}
+        onCreate={createChat}
+        onOpen={open}
+        onOpenDrawer={isPhone ? () => drawer.setOpen(true) : null}
+      />
+      <AppDialogs
+        dialog={dialog}
+        index={sidebar.index}
+        onClose={() => setDialog({ kind: "none" })}
+      />
       <Suspense fallback={null}>
-        {MockControls && props.mock && <MockControls mock={props.mock} />}
+        {MockControls && props.mock && <MockControls mock={props.mock} extras={props.mockExtras} />}
         {PerfPanel && props.perf && <PerfPanel />}
       </Suspense>
     </div>

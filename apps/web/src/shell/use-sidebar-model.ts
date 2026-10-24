@@ -1,52 +1,71 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import { PROJECT_PAGE_LIMIT } from "../api/workspace-api.ts";
+import { sidebarGroups, type SidebarGroups } from "../conversations/sidebar-groups.ts";
+import { itemChatIds, sidebarItems, type SidebarItem } from "../conversations/sidebar-items.ts";
 import type { SidebarMode } from "../conversations/sidebar-rail.tsx";
-import {
-  sidebarRows,
-  sidebarSections,
-  visibleChatIds,
-  type SidebarSections,
-} from "../conversations/sidebar-rows.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { useNow } from "../conversations/use-now.ts";
-import { useSettledFold } from "../conversations/use-settled-fold.ts";
+import { useSidebarFolds, type FoldControls } from "../conversations/use-sidebar-folds.ts";
+import { useProjectFilter, type ProjectFilterState } from "../conversations/project-filter.tsx";
+import { useWorkspaceIndex, type WorkspaceIndex } from "./use-workspace-index.ts";
+
+const FIRST_PROJECTS = 10;
 
 export type SidebarModel = {
   now: number;
-  sections: SidebarSections;
+  index: WorkspaceIndex;
+  groups: SidebarGroups;
+  items: SidebarItem[];
   chatIds: string[];
-  settledOpen: boolean;
-  setSettledOpen(open: boolean): void;
+  allChats: ConversationSummary[];
+  folds: FoldControls;
+  filter: ProjectFilterState;
   mode: SidebarMode;
   setMode(mode: SidebarMode): void;
+  showMoreProjects(): void;
   needsYou: boolean;
 };
 
-const NO_CHATS: readonly ConversationSummary[] = [];
-
-export function useSidebarModel(
-  loaded: readonly ConversationSummary[] | undefined,
-  creations: ReadonlyMap<string, CreationState>,
-): SidebarModel {
-  const list = loaded ?? NO_CHATS;
+export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): SidebarModel {
   const now = useNow();
-  const [settledOpen, setSettledOpen] = useSettledFold();
+  const folds = useSidebarFolds();
+  const filter = useProjectFilter();
   const [mode, setMode] = useState<SidebarMode>("chats");
-  const sections = useMemo(
-    () => sidebarSections(sidebarRows(list, creations), now),
-    [list, creations, now],
+  const [limit, setLimit] = useState(FIRST_PROJECTS);
+  const pages = Math.max(1, Math.ceil(limit / PROJECT_PAGE_LIMIT));
+  const index = useWorkspaceIndex(filter.query, pages);
+  const groups = useMemo(
+    () =>
+      sidebarGroups(
+        index.envs,
+        creations,
+        now,
+        filter.query === "" ? limit : pages * PROJECT_PAGE_LIMIT,
+      ),
+    [index.envs, creations, now, limit, pages, filter.query],
   );
-  const chatIds = useMemo(() => visibleChatIds(sections, settledOpen), [sections, settledOpen]);
+  const items = useMemo(() => sidebarItems(groups, folds.folds), [groups, folds.folds]);
+  const chatIds = useMemo(() => itemChatIds(items), [items]);
+  const allChats = useMemo(() => index.envs.flatMap((env) => env.chats ?? []), [index.envs]);
+  const showMoreProjects = useCallback(
+    () => setLimit((current) => current + PROJECT_PAGE_LIMIT),
+    [],
+  );
 
   return {
     now,
-    sections,
+    index,
+    groups,
+    items,
     chatIds,
-    settledOpen,
-    setSettledOpen,
+    allChats,
+    folds,
+    filter,
     mode,
     setMode,
-    needsYou: list.some((item) => item.attention !== null),
+    showMoreProjects,
+    needsYou: allChats.some((item) => item.attention !== null),
   };
 }
