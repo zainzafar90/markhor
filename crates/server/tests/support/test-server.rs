@@ -92,6 +92,10 @@ impl TestServer {
             .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
             .with_test_writer()
             .try_init();
+        let home = data_dir.join("home");
+
+        std::fs::create_dir_all(&home).unwrap();
+
         let (ready_tx, ready_rx) = mpsc::channel();
         let (stop_tx, stop_rx) = mpsc::channel();
         let config = ServerConfig {
@@ -105,6 +109,8 @@ impl TestServer {
             barriers,
             adapters,
             reconcile_timeout,
+            home,
+            projects_root: None,
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()

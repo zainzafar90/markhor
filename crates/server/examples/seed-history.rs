@@ -42,6 +42,8 @@ async fn create_conversations(data_dir: &Path, count: usize) -> Result<Vec<Strin
         adapters: select_adapters(&[Harness::Fake], barriers.clone())?,
         barriers,
         reconcile_timeout: RECONCILE_TIMEOUT,
+        home: data_dir.to_path_buf(),
+        projects_root: None,
     };
     let server = start_server(config)
         .await

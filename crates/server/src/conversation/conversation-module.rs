@@ -1,9 +1,15 @@
+#[path = "conversation-archive.rs"]
+pub mod archive;
 #[path = "conversation-create.rs"]
 pub mod create;
+#[path = "conversation-existing.rs"]
+pub mod existing;
 #[path = "conversation-input.rs"]
 pub mod input;
 #[path = "conversation-list.rs"]
 pub mod list;
+#[path = "conversation-project.rs"]
+pub mod project;
 #[path = "conversation-rename.rs"]
 pub mod rename;
 #[path = "conversation-title.rs"]

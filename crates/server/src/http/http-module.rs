@@ -2,6 +2,8 @@
 pub mod error;
 #[path = "event-stream.rs"]
 pub mod event_stream;
+#[path = "project-routes.rs"]
+pub mod project_routes;
 #[path = "query-number.rs"]
 pub mod query_number;
 #[path = "question-routes.rs"]
@@ -10,5 +12,7 @@ pub mod question_routes;
 pub mod read_routes;
 #[path = "http-router.rs"]
 pub mod router;
+#[path = "worktree-routes.rs"]
+pub mod worktree_routes;
 #[path = "write-routes.rs"]
 pub mod write_routes;

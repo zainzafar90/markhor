@@ -1,0 +1,92 @@
+use rusqlite::{Connection, params};
+use zenro_contract::event::{Event, EventEnvelope};
+use zenro_contract::ids::{ConversationId, ProjectId};
+
+use crate::op_error::OpError;
+use crate::project::row::{insert_project, touch_project, update_project};
+use crate::worktree::row::{insert_worktree, store_pr, store_state};
+
+/* projects, references, worktrees and archive state */
+pub const WORKSPACE_RESET: &str = "
+UPDATE conversations SET project_id = NULL, worktree_id = NULL, archived_at = NULL;
+DELETE FROM worktrees;
+DELETE FROM project_references;
+DELETE FROM projects;
+";
+
+/* journaled with a null conversation_id */
+pub fn replay_project(conn: &Connection, envelope: EventEnvelope) -> Result<(), OpError> {
+    let at = envelope.at;
+
+    match envelope.event {
+        Event::ProjectCreated(facts) => insert_project(conn, &facts, &at),
+        Event::ProjectUpdated(facts) => update_project(conn, &facts),
+        Event::ProjectRemoved { project_id } => {
+            conn.execute(
+                "UPDATE projects SET removed_at = ?2 WHERE project_id = ?1",
+                params![project_id.to_string(), at],
+            )?;
+
+            Ok(())
+        }
+        _ => Err(OpError::Persistence(format!(
+            "event {} names no conversation",
+            envelope.seq
+        ))),
+    }
+}
+
+pub fn replay_chat_workspace(
+    conn: &Connection,
+    conversation: ConversationId,
+    at: &str,
+    event: Event,
+) -> Result<(), OpError> {
+    match event {
+        Event::ConversationArchived {} => set_archived(conn, conversation, Some(at)),
+        Event::ConversationUnarchived {} => set_archived(conn, conversation, None),
+        Event::WorktreeCreated(facts) => insert_worktree(conn, conversation, &facts, at),
+        Event::WorktreeStateChanged { worktree_id, state } => store_state(conn, worktree_id, state),
+        Event::WorktreePublished {
+            worktree_id,
+            pr_url,
+            pr_number,
+            ..
+        } => store_pr(conn, worktree_id, pr_url.as_deref(), pr_number),
+        _ => Err(OpError::Persistence(
+            "not a chat workspace event".to_owned(),
+        )),
+    }
+}
+
+/* as create does: the chat joins and bumps its project */
+pub fn join_project(
+    conn: &Connection,
+    conversation: ConversationId,
+    project_id: Option<ProjectId>,
+    at: &str,
+) -> Result<(), OpError> {
+    let Some(project_id) = project_id else {
+        return Ok(());
+    };
+
+    conn.execute(
+        "UPDATE conversations SET project_id = ?2 WHERE conversation_id = ?1",
+        params![conversation.to_string(), project_id.to_string()],
+    )?;
+
+    touch_project(conn, conversation, at)
+}
+
+fn set_archived(
+    conn: &Connection,
+    conversation: ConversationId,
+    at: Option<&str>,
+) -> Result<(), OpError> {
+    conn.execute(
+        "UPDATE conversations SET archived_at = ?2 WHERE conversation_id = ?1",
+        params![conversation.to_string(), at],
+    )?;
+
+    Ok(())
+}

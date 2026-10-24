@@ -1,7 +1,7 @@
 use zenro_contract::block::{
     AttentionKind, ConversationList, ConversationStatus, ConversationSummary,
 };
-use zenro_contract::ids::ConversationId;
+use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::op_error::OpError;
@@ -60,7 +60,11 @@ pub fn attention_kind(
     Some(AttentionKind::Recovery)
 }
 
-pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpError> {
+/* archived: only archived chats; else only live ones */
+pub async fn list_conversations(
+    store: &Store,
+    archived: bool,
+) -> Result<ConversationList, OpError> {
     let meta = store.meta();
 
     store
@@ -76,10 +80,12 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     EXISTS (SELECT 1 FROM approvals a WHERE a.conversation_id = c.conversation_id
                             AND a.status = 'pending'),
                     EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
-                            AND q.status = 'pending')
-                 FROM conversations c ORDER BY c.last_activity_at DESC",
+                            AND q.status = 'pending'),
+                    c.project_id, c.worktree_id
+                 FROM conversations c WHERE (c.archived_at IS NOT NULL) = ?1
+                 ORDER BY c.last_activity_at DESC",
             )?;
-            let rows = statement.query_map([], |row| {
+            let rows = statement.query_map([archived], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
                     row.get::<_, String>(1)?,
@@ -91,12 +97,13 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     row.get::<_, bool>(7)?,
                     row.get::<_, bool>(8)?,
                     row.get::<_, bool>(9)?,
+                    (row.get::<_, Option<String>>(10)?, row.get::<_, Option<String>>(11)?),
                 ))
             })?;
             let mut conversations = Vec::new();
 
             for row in rows {
-                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, approval, question) =
+                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, approval, question, (project, worktree)) =
                     row?;
                 let facts = StatusFacts {
                     awaiting_answer: approval || question,
@@ -115,10 +122,9 @@ pub async fn list_conversations(store: &Store) -> Result<ConversationList, OpErr
                     queue_paused_reason: paused_reason,
                     harness: parse_harness(&harness)?,
                     attention: attention_kind(status, approval, question),
-                    /* integrator: v8 columns read with server work */
-                    project_id: None,
-                    worktree_id: None,
-                    archived: false,
+                    project_id: project.map(|id| parse_uuid(&id).map(ProjectId)).transpose()?,
+                    worktree_id: worktree.map(|id| parse_uuid(&id).map(WorktreeId)).transpose()?,
+                    archived,
                 });
             }
 

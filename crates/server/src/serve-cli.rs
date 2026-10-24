@@ -44,6 +44,8 @@ pub struct ServeArgs {
     pub harnesses: Vec<Harness>,
     #[arg(long, help = "Allow a non-private --bind; put TLS in front first")]
     pub allow_public_bind: bool,
+    #[arg(long, help = "Where new and cloned projects go (default ~/projects)")]
+    pub projects_root: Option<PathBuf>,
 }
 
 pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
@@ -78,7 +80,15 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         adapters,
         barriers,
         reconcile_timeout: RECONCILE_TIMEOUT,
+        home: home_dir()?,
+        projects_root: args.projects_root,
     })
+}
+
+fn home_dir() -> Result<PathBuf, String> {
+    std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .ok_or_else(|| "HOME is not set".to_owned())
 }
 
 pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {
