@@ -5,6 +5,7 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | `Usage.input_tokens` means different things per adapter: Codex includes cache reads, Claude excludes them (OpenCode unverified); 5-minute and 1-hour cache writes are merged though priced differently. Cost totals across agents are not comparable until normalised. | open |
 | 2026-10-25 | Two test files break the 200-line rule: `crates/adapter-claude/tests/claude/question.rs` (229) and `crates/adapter-codex/tests/codex/question.rs` (209). | open |
 | 2026-10-25 | VPS has no git identity (`user.email`), so creating a project or publishing there fails with `git_failed` until it is set; `gh` is not installed on the VPS either. | open |
 | 2026-10-25 | Reference folders: agents' shell commands (Bash) can still write into them; only edit tools are blocked. | open |
