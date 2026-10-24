@@ -1,0 +1,20 @@
+{
+  "id": "packaging-unbounded-bounds",
+  "source": {
+    "kind": "git",
+    "url": "https://github.com/pypa/packaging"
+  },
+  "base": "4840c3a6817fbd0831f7e520c9a55367472a4a08",
+  "gold": "55cbf1b9426f44455fa1a9e0836f1fc082cc8452",
+  "heldOut": ["tests/test_ranges.py"],
+  "setup": "uv sync --quiet --group test",
+  "test": "uv run --no-sync python -m pytest -q -p no:cacheprovider tests/test_ranges.py",
+  "setupTimeoutSeconds": 900,
+  "testTimeoutSeconds": 600,
+  "prompt": "Bug in packaging's version ranges (src/packaging/_ranges.py): an unbounded end has two spellings. `LowerBound(None, True)` and `LowerBound(None, False)` both mean -inf (and the same for `UpperBound` and +inf), but they compare as different values, so under total_ordering each sorts above the other, and they hash differently from `NEG_INF` / `POS_INF`. An unbounded bound must have exactly one spelling: when the version is `None`, `inclusive` is forced to `False`, so both spellings are equal, hash the same as `NEG_INF` / `POS_INF`, and order as one value. Fix it and add tests.",
+  "group": "public-python",
+  "licence": "Apache-2.0 OR BSD-2-Clause",
+  "language": "python",
+  "origin": "pypa/packaging 55cbf1b (PR #1392)",
+  "cacheKey": "packaging"
+}

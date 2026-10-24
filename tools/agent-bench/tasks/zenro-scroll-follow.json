@@ -1,0 +1,21 @@
+{
+  "id": "zenro-scroll-follow",
+  "source": {
+    "kind": "local",
+    "path": "."
+  },
+  "base": "7211a2d352198502295e7959c2f4acb2766dc72b",
+  "gold": "8b18d71ca87429cd5f1f1e0ae0ee616ce9514db0",
+  "heldOut": ["apps/web/src/transcript/transcript-follow.test.ts"],
+  "setup": "pnpm --dir apps/web install --frozen-lockfile --prefer-offline --reporter=silent",
+  "test": "pnpm --dir apps/web exec tsc --noEmit && cd apps/web && node --test src/transcript/transcript-follow.test.ts",
+  "gradeEnv": {},
+  "setupTimeoutSeconds": 1800,
+  "testTimeoutSeconds": 1200,
+  "prompt": "Bug in the Zenro web app transcript (apps/web/src/transcript): while a reply streams, a slow scroll up near the bottom snaps back to the bottom, because following only stops once you are more than STICK_DISTANCE_PX away. Any scroll up must stop following. Change the follow rule in `transcript-follow.ts`: rename `FollowState.followTop` to `lastTop` (the scrollTop at the previous reading or follow write). `keepsFollowing(state, reading)` must return true when the view is at the very bottom (a gap of 1 px or less, which also covers content shrinking and the browser clamping scrollTop down), false whenever scrollTop is below `lastTop` (a scroll up, even near the bottom), true when scrolling down within STICK_DISTANCE_PX of the bottom, and otherwise keep the current `stuck` value. Content growth alone must never stop following. Read scroll intent from wheel, touch and keys before the scroll event so a follow write can't overwrite it. Update callers and tests.",
+  "group": "zenro-web",
+  "licence": "private (Zenro, Zain Zafar); not redistributed",
+  "language": "typescript",
+  "origin": "zenro fix 8b18d71 re-broken on its parent",
+  "cacheKey": "zenro-web"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "remeda-zip-data-last-empty",
+  "source": {
+    "kind": "git",
+    "url": "https://github.com/remeda/remeda"
+  },
+  "base": "6d956a9682a4a8ff0514a826fabfcec5b5259336",
+  "gold": "870135729da0427895af8cba11efd5b4ea6bbeb5",
+  "heldOut": ["packages/remeda/src/zip.test.ts", "packages/remeda/src/zipWith.test.ts"],
+  "setup": "npm ci --no-audit --no-fund --ignore-scripts --loglevel=error",
+  "test": "cd packages/remeda && npx vitest run --project runtime src/zip.test.ts src/zipWith.test.ts",
+  "setupTimeoutSeconds": 900,
+  "testTimeoutSeconds": 600,
+  "prompt": "Bug in remeda (packages/remeda): `zip` and `zipWith` called data-last (for example inside `pipe`) with an empty second array still produce one pair of `undefined` values instead of an empty result. `pipe([1, 2], zip([]))` must be `[]`, and data-last `zipWith` with an empty second array must return `[]` without calling the zipping function. Data-first behaviour stays the same. Fix both functions and add tests.",
+  "group": "public-typescript",
+  "licence": "MIT",
+  "language": "typescript",
+  "origin": "remeda/remeda 8701357 (PR #1420)",
+  "cacheKey": "remeda"
+}

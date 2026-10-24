@@ -4,3 +4,4 @@ dist/
 .claude/worktrees/
 tools/bench/results/
 .playwright-mcp/
+tools/agent-bench/results/
