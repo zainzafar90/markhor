@@ -60,13 +60,28 @@ Still open:
 - Codex streams no reasoning without `summary: auto`, which I left unset to respect your config.
 - One unexplained test failure in 17 full runs; it did not repeat in 15 more runs.
 
+## Approvals (built after the live runs)
+
+When an agent needs permission, an **Allow / Deny** card appears on every device. The first answer wins, and a
+conflicting second answer gets 409. Nothing is auto-approved.
+- When the run ends, unanswered requests expire.
+- There is no "always allow", so nothing is written into the agents' own config.
+- Agent questions (Claude's `AskUserQuestion`, OpenCode forms) are declined with a message.
+
+| Live check | Result |
+|---|---|
+| Claude: `touch` allowed in the browser, then via API | card shown, tab title "(1) Zenro", file created |
+| Claude: denied | tool shows "Denied in Zenro", Claude reports it, no file |
+| Codex: `touch` allowed (its sandbox is read-only, so it asked) | card shows command, folder and Codex's reason; file created |
+| OpenCode | **not tested live:** your OpenCode config allows everything, so it never asks; proven against its fake only |
+| Database upgrade (format 2 → 3) on the live data | ran cleanly on startup |
+
+Codex "wider permissions" requests also become cards; Allow grants exactly what was asked, for that turn only.
+
 ## Calls I made that you should check
 
-1. **Agent permissions** (no approvals UI yet):
-   - Claude runs with `--permission-mode default`, so only tools your own settings allow run.
-   - Codex approval requests are declined.
-   - OpenCode permission requests are rejected.
-   - Each refusal shows as a failed tool result.
+1. **Agent permissions:** superseded by approvals (below). Anything your own agent settings don't already allow
+   now asks in Zenro.
 2. **The workflow changed:** AGENTS.md and CLAUDE.md now point at ENGINEERING.md, the README and the new
    contract. The old plan and `.legacy/` are background only.
 3. **Parallel work ran as subagents in worktrees, not separate sessions,** so I could merge without waking you.
