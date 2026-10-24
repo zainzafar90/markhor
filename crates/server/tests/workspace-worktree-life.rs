@@ -42,14 +42,14 @@ async fn reconcile_reports_strays_and_retires_missing_folders() {
 }
 
 #[tokio::test]
-async fn merged_clean_worktrees_are_cleaned_up_automatically() {
+async fn merged_worktrees_are_marked_while_open_and_removed_once_archived() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
     let repo = make_repo(&home(&server).join("site"));
     let project = open_project(&client, &repo).await;
     let (_, fresh) = worktree_chat(&client, project).await;
-    let (_, merged) = worktree_chat(&client, project).await;
+    let (chat, merged) = worktree_chat(&client, project).await;
     let folder = Path::new(merged["cwd"].as_str().unwrap()).to_path_buf();
 
     std::fs::write(folder.join("feature.txt"), "done\n").unwrap();
@@ -61,13 +61,25 @@ async fn merged_clean_worktrees_are_cleaned_up_automatically() {
     git(&repo, &["merge", "-q", "--ff-only", &branch]);
 
     let list = worktrees(&client, project).await;
+    let states: Vec<Value> = list["worktrees"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| item["state"].clone())
+        .collect();
 
-    assert_eq!(
-        only(&list)["worktree_id"],
-        fresh["worktree_id"],
-        "fresh one stays"
-    );
-    assert!(!folder.exists());
+    assert_eq!(states.len(), 2, "an open chat keeps its folder");
+    assert!(states.contains(&json!("merged")));
+    assert!(folder.exists());
+
+    client
+        .post(&format!("/v1/conversations/{chat}/archive"), &json!({}))
+        .await;
+
+    let list = worktrees(&client, project).await;
+
+    assert_eq!(only(&list)["worktree_id"], fresh["worktree_id"]);
+    assert!(!folder.exists(), "removed once archived");
     assert_eq!(git(&repo, &["branch", "--list", &branch]), "");
 }
 
