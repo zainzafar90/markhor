@@ -94,8 +94,6 @@ Still open:
 
 ## Suggested next steps
 
-1. One harmless live turn per agent (needs your OK), then fix whatever it shows.
-2. Push `master` (needs your OK).
-3. VPS: a Linux ARM64 build, systemd unit and Tailscale bind; then test from your real phone.
-4. Approvals UI (lets agents edit files safely), then projects/worktrees, then the Claude → Codex review loop.
-5. Tauri desktop window around the same UI.
+1. VPS: a Linux ARM64 build, systemd unit and Tailscale bind; then test from your real phone.
+2. Approvals UI (lets agents edit files safely), then projects/worktrees, then the Claude → Codex review loop.
+3. Tauri desktop window around the same UI.
