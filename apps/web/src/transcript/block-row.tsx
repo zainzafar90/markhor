@@ -2,6 +2,7 @@ import { memo, useLayoutEffect, type ReactElement } from "react";
 
 import { ApprovalCard } from "../approvals/approval-card.tsx";
 import { isRecoveredText, type Block } from "../contract/block-contract.ts";
+import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
 import { ToolBlock } from "./tool-block.tsx";
 import { useBlock } from "./transcript-hooks.ts";
@@ -17,19 +18,23 @@ function AssistantText(props: { block: Extract<Block, { kind: "assistant_text" }
   return (
     <div className="assistant-text">
       {isRecoveredText(props.block) && <span className="recovered-label">Recovered</span>}
-      {text}
+      <MarkdownText slot={block_id} text={text} />
     </div>
   );
 }
 
-function Reasoning(props: { text: string }): ReactElement {
+function Reasoning(props: { block: Extract<Block, { kind: "reasoning" }> }): ReactElement {
+  const { block_id, text } = props.block;
+
   return (
     <details className="reasoning">
       <summary>
         <span className="reasoning-label">Thinking</span>
-        <span className="reasoning-preview">{props.text.split("\n")[0]}</span>
+        <span className="reasoning-preview">{text.split("\n")[0]}</span>
       </summary>
-      <p>{props.text}</p>
+      <div className="reasoning-body">
+        <MarkdownText slot={block_id} text={text} />
+      </div>
     </details>
   );
 }
@@ -60,7 +65,7 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <AssistantText block={block} />;
     }
     case "reasoning": {
-      return <Reasoning text={block.text} />;
+      return <Reasoning block={block} />;
     }
     case "tool": {
       return <ToolBlock block={block} />;
