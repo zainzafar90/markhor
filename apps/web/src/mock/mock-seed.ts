@@ -7,9 +7,12 @@ import {
   type Block,
   type BlockBody,
 } from "../contract/block-contract.ts";
+import type { ConversationMode } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { MockApi } from "./mock-api.ts";
+
+export type SeedPlacement = { projectId: string; mode: ConversationMode };
 
 export type SeedTurn = { prompt: string; reply: string; reasoning?: string; tool?: boolean };
 
@@ -91,6 +94,7 @@ export function seedConversation(
   title: string,
   turns: readonly SeedTurn[],
   harness: Harness | null = null,
+  placement: SeedPlacement | null = null,
 ): string {
   const conversationId = uuidV7();
 
@@ -99,8 +103,8 @@ export function seedConversation(
     title,
     cwd: null,
     harness,
-    project_id: null,
-    mode: null,
+    project_id: placement?.projectId ?? null,
+    mode: placement?.mode ?? null,
   });
 
   const conversation = api.server.journal.conversations.get(conversationId);

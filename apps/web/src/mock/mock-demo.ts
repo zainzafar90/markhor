@@ -1,23 +1,35 @@
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { fillerTurns, seedConversation } from "./mock-seed.ts";
+import { seedMacDemo, seedVpsProjects, seedVpsWorkspaceChats } from "./mock-demo-workspace.ts";
+import { backdateChat } from "./workspace/mock-workspace-seed.ts";
 
 export const PERF_MESSAGE_COUNT = 50_000;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export type DemoOptions = { perf: boolean; empty: boolean; projects: number };
 
-/* backdates a seed so the sidebar shows ages */
-function lastActive(api: MockApi, conversationId: string, daysAgo: number): void {
-  const conversation = api.server.journal.conversations.get(conversationId);
+export function createDemoEnvironments(options: DemoOptions): {
+  vps: MockApi;
+  mac: MockApi | null;
+} {
+  const vps = createDemoMockApi(options);
 
-  if (!conversation) {
-    throw new Error("mock seed: conversation to backdate is missing");
+  if (options.empty || options.perf) {
+    return { vps, mac: null };
   }
 
-  conversation.lastActivityAt = new Date(Date.now() - daysAgo * DAY_MS).toISOString();
+  const mac = createMockApi({
+    stepDelayMs: 50,
+    latencyMs: 60,
+    harnesses: ["claude", "codex"],
+    home: "/Users/zain",
+  });
+
+  seedMacDemo(mac);
+  return { vps, mac };
 }
 
-export function createDemoMockApi(options: { perf: boolean; empty: boolean }): MockApi {
+export function createDemoMockApi(options: DemoOptions): MockApi {
   const api = createMockApi({
     stepDelayMs: 50,
     latencyMs: 40,
@@ -33,9 +45,11 @@ export function createDemoMockApi(options: { perf: boolean; empty: boolean }): M
     return probeStream(api);
   }
 
-  lastActive(api, seedConversation(api, "Cold open query plan", fillerTurns(2)), 12);
-  lastActive(api, seedConversation(api, "Tailscale HTTPS flag", fillerTurns(3), "codex"), 5);
-  lastActive(api, seedConversation(api, "Encrypted backups to R2", fillerTurns(4)), 1.2);
+  const projects = seedVpsProjects(api, options.projects);
+  const zenro = { projectId: projects.zenro, mode: "in_folder" as const };
+
+  backdateChat(api, seedConversation(api, "Cold open query plan", fillerTurns(2), null, zenro), 12);
+  backdateChat(api, seedConversation(api, "Tailscale HTTPS flag", fillerTurns(3), "codex"), 5);
   seedConversation(api, "Paging long transcripts", fillerTurns(60));
   seedConversation(
     api,
@@ -48,6 +62,7 @@ export function createDemoMockApi(options: { perf: boolean; empty: boolean }): M
       },
     ],
     "codex",
+    zenro,
   );
   seedConversation(api, "Queue drain rules", [
     {
@@ -75,6 +90,7 @@ export function createDemoMockApi(options: { perf: boolean; empty: boolean }): M
       ].join("\n"),
     },
   ]);
+  seedVpsWorkspaceChats(api, projects);
 
   return api;
 }

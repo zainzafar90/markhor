@@ -1,0 +1,86 @@
+import { readArchiveReply } from "../contract/conversation-archive-contract.ts";
+import { readConversationList } from "../contract/conversation-contract.ts";
+import { readBrowsePage } from "../contract/browse-contract.ts";
+import { readDiffReply, readPublishReply } from "../contract/git-contract.ts";
+import { readProjectList, readProjectReply } from "../contract/project-contract.ts";
+import { readOkReply } from "../contract/reply-contract.ts";
+import { readRemoveWorktreeReply, readWorktreeList } from "../contract/worktree-contract.ts";
+import { json, type HttpCall } from "./http-call.ts";
+import { BROWSE_PAGE_LIMIT, PROJECT_PAGE_LIMIT, type WorkspaceApi } from "./workspace-api.ts";
+
+/* client waits past the server's git timeouts */
+const GIT_MS = 60_000;
+const PUBLISH_MS = 8 * 60_000;
+const CLONE_MS = 11 * 60_000;
+
+function pageQuery(q: string, cursor: string | null, limit: number): URLSearchParams {
+  const query = new URLSearchParams({ limit: String(limit) });
+
+  if (q !== "") {
+    query.set("q", q);
+  }
+
+  if (cursor !== null) {
+    query.set("cursor", cursor);
+  }
+
+  return query;
+}
+
+export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
+  const id = encodeURIComponent;
+  const chat = (conversationId: string, action: string): string =>
+    `/v1/conversations/${id(conversationId)}/${action}`;
+
+  return {
+    listProjects: ({ q, cursor }) =>
+      call(
+        "GET",
+        `/v1/projects?${pageQuery(q, cursor, PROJECT_PAGE_LIMIT)}`,
+        json(readProjectList),
+      ),
+    createProject: (body) => call("POST", "/v1/projects", json(readProjectReply), body, GIT_MS),
+    openProject: (body) => call("POST", "/v1/projects/open", json(readProjectReply), body),
+    cloneProject: (body) =>
+      call("POST", "/v1/projects/clone", json(readProjectReply), body, CLONE_MS),
+    updateProject: (projectId, body) =>
+      call("POST", `/v1/projects/${id(projectId)}/update`, json(readProjectReply), body),
+    removeProject: (projectId) =>
+      call("POST", `/v1/projects/${id(projectId)}/remove`, json(readOkReply)),
+    browse: ({ path, q, cursor }) => {
+      const query = pageQuery(q, cursor, BROWSE_PAGE_LIMIT);
+
+      if (path !== "") {
+        query.set("path", path);
+      }
+
+      return call("GET", `/v1/browse?${query}`, json(readBrowsePage));
+    },
+    listArchivedConversations: () =>
+      call("GET", "/v1/conversations?archived=true", json(readConversationList)),
+    archiveConversation: (conversationId, body) =>
+      call("POST", chat(conversationId, "archive"), json(readArchiveReply), body, GIT_MS),
+    unarchiveConversation: (conversationId) =>
+      call("POST", chat(conversationId, "unarchive"), json(readArchiveReply)),
+    listWorktrees: (projectId) =>
+      call(
+        "GET",
+        projectId === null ? "/v1/worktrees" : `/v1/worktrees?project_id=${id(projectId)}`,
+        json(readWorktreeList),
+        undefined,
+        GIT_MS,
+      ),
+    removeWorktree: (worktreeId) =>
+      call(
+        "POST",
+        `/v1/worktrees/${id(worktreeId)}/remove`,
+        json(readRemoveWorktreeReply),
+        undefined,
+        GIT_MS,
+      ),
+    getDiff: (conversationId) =>
+      call("GET", chat(conversationId, "diff"), json(readDiffReply), undefined, GIT_MS),
+    publish: (conversationId, body) =>
+      call("POST", chat(conversationId, "publish"), json(readPublishReply), body, PUBLISH_MS),
+  };
+}

@@ -1,0 +1,107 @@
+import { useId, useState, type FormEvent, type ReactElement } from "react";
+
+import { ENV_STATUS_LABEL } from "./environment-status.ts";
+import { useEnvironments, useEnvironmentStatuses } from "./environments-context.tsx";
+
+function PairForm(): ReactElement {
+  const { pairing } = useEnvironments();
+  const id = useId();
+  const [link, setLink] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+
+  function submit(event: FormEvent): void {
+    event.preventDefault();
+
+    const result = pairing.pair(link);
+
+    setProblem(result);
+
+    if (result === null) {
+      setLink("");
+    }
+  }
+
+  return (
+    <form className="pair-form" onSubmit={submit}>
+      <label htmlFor={id}>Pair another server</label>
+      <input
+        id={id}
+        type="url"
+        inputMode="url"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder="https://mac.tailnet.ts.net/#token=…"
+        value={link}
+        onChange={(event) => setLink(event.target.value)}
+      />
+      <p className="sidebar-hint">
+        Paste the link its zenro serve printed. The token stays in this browser.
+      </p>
+      {problem && (
+        <p className="form-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <button type="submit" className="button small" disabled={link.trim() === ""}>
+        Pair
+      </button>
+    </form>
+  );
+}
+
+export function EnvironmentSettings(props: {
+  onOpenWorktrees(envKey: string): void;
+}): ReactElement {
+  const { sessions, pairing } = useEnvironments();
+  const statuses = useEnvironmentStatuses();
+  const paired = new Set(pairing.pairings.map((each) => each.url));
+
+  return (
+    <section className="env-settings" aria-labelledby="env-settings-title">
+      <h2 id="env-settings-title" className="sidebar-section-title">
+        Environments
+      </h2>
+      <ul className="env-list">
+        {sessions.map((session) => {
+          const { key, label, current } = session.environment;
+          const status = statuses.get(key) ?? "connecting";
+
+          return (
+            <li key={key} className="env-item">
+              <span className={`env-dot env-dot-${status}`} aria-hidden="true" />
+              <span className="env-name">
+                {label}
+                <span className="env-meta">
+                  {current ? "this page · " : ""}
+                  {ENV_STATUS_LABEL[status]}
+                </span>
+              </span>
+              <button
+                type="button"
+                className="button small quiet"
+                onClick={() => props.onOpenWorktrees(key)}
+              >
+                Worktrees
+              </button>
+              {paired.has(key) && (
+                <button
+                  type="button"
+                  className="button small quiet"
+                  onClick={() => pairing.unpair(key)}
+                >
+                  Unpair
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {pairing.problem && (
+        <p className="form-error" role="alert">
+          {pairing.problem}
+        </p>
+      )}
+      <PairForm />
+    </section>
+  );
+}

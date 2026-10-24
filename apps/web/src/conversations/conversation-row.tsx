@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
+import { DotsIcon } from "../art/icon.tsx";
+import { SidebarMenu, type MenuItem } from "./sidebar-menu.tsx";
 import { TitleEditor } from "./title-editor.tsx";
 
 type RowMode = "view" | "menu" | "edit";
@@ -10,18 +12,19 @@ export type ConversationRowProps = {
   current: boolean;
   /* null while the server has no such conversation */
   onRename: ((title: string) => Promise<string | null>) | null;
+  onArchive: (() => void) | null;
   onSelect(): void;
   onPreload(): void;
   onLeave(): void;
   children: ReactNode;
 };
 
-/* F2, double-click or the context menu rename */
+/* F2, double-click or the menu rename */
 export function ConversationRow(props: ConversationRowProps): ReactElement {
   const [mode, setMode] = useState<RowMode>("view");
   const returnFocus = useRef(false);
   const button = useRef<HTMLButtonElement>(null);
-  const { onRename } = props;
+  const { onRename, onArchive } = props;
 
   useEffect(() => {
     if (mode === "view" && returnFocus.current) {
@@ -42,10 +45,18 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         initial={props.title}
         label="Conversation title"
         onSave={onRename}
-        onDone={close}
+        onDone={(refocus) => {
+          returnFocus.current = refocus;
+          setMode("view");
+        }}
       />
     );
   }
+
+  const items: MenuItem[] = [
+    ...(onRename ? [{ label: "Rename", hint: "F2", run: () => setMode("edit") }] : []),
+    ...(onArchive ? [{ label: "Archive", run: onArchive }] : []),
+  ];
 
   return (
     <>
@@ -73,7 +84,7 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
           }
         }}
         onContextMenu={(event) => {
-          if (onRename) {
+          if (items.length > 0) {
             event.preventDefault();
             setMode("menu");
           }
@@ -81,26 +92,20 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
       >
         {props.children}
       </button>
+      {items.length > 0 && (
+        <button
+          type="button"
+          className="row-more icon-button"
+          aria-label={`More for ${props.title}`}
+          aria-haspopup="menu"
+          aria-expanded={mode === "menu"}
+          onClick={() => setMode("menu")}
+        >
+          <DotsIcon size={16} />
+        </button>
+      )}
       {mode === "menu" && (
-        <div className="row-menu" role="menu" aria-label={`Actions for ${props.title}`}>
-          <button
-            type="button"
-            role="menuitem"
-            className="row-menu-item"
-            autoFocus
-            onClick={() => setMode("edit")}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
-                close(true);
-              }
-            }}
-            onBlur={() => setMode((current) => (current === "menu" ? "view" : current))}
-          >
-            Rename
-          </button>
-        </div>
+        <SidebarMenu label={`Actions for ${props.title}`} items={items} onClose={close} />
       )}
     </>
   );

@@ -1,0 +1,49 @@
+import type { ApiResult } from "../api/zenro-api.ts";
+import type { ErrorCode } from "../contract/reply-contract.ts";
+
+export type Failure = Exclude<ApiResult<unknown>, { kind: "ok" }>;
+
+export type CopyContext = { envLabel: string; baseBranch?: string | null };
+
+type Copy = (message: string, context: CopyContext) => string;
+
+const COPY: Partial<Record<ErrorCode, Copy>> = {
+  invalid: (message) => `That wasn't accepted: ${message}.`,
+  unauthorized: (_, { envLabel }) =>
+    `${envLabel} didn't accept this browser's token. Pair it again.`,
+  not_found: (_, { envLabel }) => `Not found on ${envLabel}; it may have been removed.`,
+  unsupported: (message, { envLabel }) => `${envLabel} can't do that: ${message}.`,
+  rate_limited: () => "Too many requests at once. Wait a moment, then try again.",
+  persistence_failed: () => "The server couldn't save that. Try again.",
+  path_outside_home: (_, { envLabel }) => `That folder is outside the home folder on ${envLabel}.`,
+  path_not_found: (_, { envLabel }) => `That folder doesn't exist on ${envLabel}.`,
+  path_exists: () => "A folder with that name is already in the projects folder.",
+  not_a_git_repo: () => "This folder isn't a git repository, so there's no diff or PR.",
+  project_id_conflict: () => "That clashed with an earlier request. Close this and try again.",
+  project_exists: () => "That folder is already a project.",
+  project_not_empty: () => "Archive the project's chats and remove its worktrees first.",
+  run_active: () => "A run is going in this chat. Try again when it ends.",
+  no_changes: (_, { baseBranch }) =>
+    `Nothing to commit, and nothing ahead of ${baseBranch ?? "the base branch"}.`,
+  push_rejected: () =>
+    "The push was rejected: the remote branch has commits this one lacks. Ask the agent to pull or rebase, then try again.",
+  gh_missing: (_, { envLabel }) =>
+    `The GitHub CLI (gh) isn't installed on ${envLabel}. Install it there, then try again.`,
+  gh_logged_out: (_, { envLabel }) =>
+    `The GitHub CLI isn't logged in on ${envLabel}. Run gh auth login there, then try again.`,
+  git_failed: (message) => `Git failed: ${message}`,
+  git_timeout: () => "Git took too long, so the outcome is unknown. Trying again is safe.",
+};
+
+/* plain words for a typed refusal or a lost reply */
+export function workspaceErrorCopy(failure: Failure, context: CopyContext): string {
+  if (failure.kind === "unknown") {
+    return `No reply from ${context.envLabel} (${failure.reason}). It may have gone through; check before trying again.`;
+  }
+
+  const copy = COPY[failure.error.error];
+
+  return copy
+    ? copy(failure.error.message, context)
+    : `${failure.error.error}: ${failure.error.message}`;
+}

@@ -3,27 +3,29 @@ import { useCallback, useState } from "react";
 
 import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { useAppSession } from "../app/app-context.tsx";
-import { createConversation } from "./conversation-create.ts";
-import { CONVERSATIONS_KEY } from "./use-conversations.ts";
+import { conversationsKey, envRootKey } from "../environments/env-query-keys.ts";
+import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { createConversation, type ChatPlacement } from "./conversation-create.ts";
 
-export type CreationState =
-  | { kind: "creating"; harness: Harness | null }
-  | { kind: "failed"; harness: Harness | null; message: string };
+export type CreationRequest = ChatPlacement & { envKey: string; harness: Harness | null };
+
+export type CreationState = CreationRequest &
+  ({ kind: "creating" } | { kind: "failed"; message: string });
 
 export type ConversationCreator = {
   creations: ReadonlyMap<string, CreationState>;
-  create(harness: Harness | null): string;
+  create(request: CreationRequest): string;
   retry(conversationId: string): void;
 };
 
 export function useConversationCreator(): ConversationCreator {
-  const session = useAppSession();
+  const environments = useEnvironments();
   const queryClient = useQueryClient();
   const [creations, setCreations] = useState<ReadonlyMap<string, CreationState>>(new Map());
 
   const run = useCallback(
-    (conversationId: string, harness: Harness | null) => {
+    (conversationId: string, request: CreationRequest) => {
+      const session = sessionFor(environments, request.envKey);
       const set = (state: CreationState | null): void =>
         setCreations((current) => {
           const next = new Map(current);
@@ -37,41 +39,55 @@ export function useConversationCreator(): ConversationCreator {
           return next;
         });
 
-      set({ kind: "creating", harness });
-      void createConversation(session.api, conversationId, harness).then(async (outcome) => {
-        if (outcome.kind === "created") {
-          await queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
-          set(null);
-          return;
-        }
+      if (!session) {
+        set({ ...request, kind: "failed", message: "that server is no longer paired" });
+        return;
+      }
 
-        if (outcome.kind === "unauthorized") {
-          session.reportUnauthorized();
-        }
+      set({ ...request, kind: "creating" });
+      void createConversation(session.api, conversationId, request.harness, request).then(
+        async (outcome) => {
+          if (outcome.kind === "created") {
+            await queryClient.invalidateQueries({ queryKey: conversationsKey(request.envKey) });
+            void queryClient.invalidateQueries({ queryKey: envRootKey(request.envKey) });
+            set(null);
+            return;
+          }
 
-        set({
-          kind: "failed",
-          harness,
-          message: outcome.kind === "failed" ? outcome.message : "Not authorized",
-        });
-      });
+          if (outcome.kind === "unauthorized") {
+            session.reportUnauthorized();
+          }
+
+          set({
+            ...request,
+            kind: "failed",
+            message: outcome.kind === "failed" ? outcome.message : "Not authorized",
+          });
+        },
+      );
     },
-    [queryClient, session],
+    [environments, queryClient],
   );
 
   const create = useCallback(
-    (harness: Harness | null) => {
+    (request: CreationRequest) => {
       const conversationId = uuidV7();
 
-      run(conversationId, harness);
+      run(conversationId, request);
       return conversationId;
     },
     [run],
   );
 
-  /* retries must resend the same harness */
+  /* retries must resend the same request */
   const retry = useCallback(
-    (conversationId: string) => run(conversationId, creations.get(conversationId)?.harness ?? null),
+    (conversationId: string) => {
+      const previous = creations.get(conversationId);
+
+      if (previous) {
+        run(conversationId, previous);
+      }
+    },
     [creations, run],
   );
 
