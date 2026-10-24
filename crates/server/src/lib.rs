@@ -1,6 +1,8 @@
 mod access {
     #[path = "access-auth.rs"]
     pub mod auth;
+    #[path = "bind-guard.rs"]
+    pub mod bind_guard;
     #[path = "cors-policy.rs"]
     pub mod cors;
     #[path = "rate-limit.rs"]
