@@ -11,6 +11,7 @@ use crate::launch::{
 use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
+const DECISION_BUFFER: usize = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Timeouts {
@@ -89,6 +90,7 @@ impl Adapter for ClaudeAdapter {
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
+        let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
 
         let setup = TurnSetup {
             request,
@@ -96,6 +98,7 @@ impl Adapter for ClaudeAdapter {
             group,
             events: events_tx,
             interrupt: interrupt_rx,
+            decisions: decisions_rx,
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
         };
@@ -105,7 +108,7 @@ impl Adapter for ClaudeAdapter {
         Ok(TurnHandle {
             events: events_rx,
             interrupt: interrupt_tx,
-            decisions: tokio::sync::mpsc::channel(16).0,
+            decisions: decisions_tx,
         })
     }
 }

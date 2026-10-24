@@ -1,6 +1,9 @@
 use tokio::time::Instant;
+use zenro_contract::adapter::ApprovalDecision;
 
-use super::Driver;
+use super::{Driver, Outcome};
+use crate::approval::Reaction;
+use crate::control::ControlRequest;
 use crate::escalation::Escalation;
 use crate::group::ProcessGroup;
 use crate::wire::interrupt_request_line;
@@ -18,8 +21,42 @@ impl Driver {
         }
 
         self.facts.interrupted = true;
+
+        for line in self.approvals.deny_all() {
+            self.stdin.send(line);
+        }
+
         self.stdin.send(interrupt_request_line(&self.interrupt_id));
         self.escalation = Some(Escalation::after_interrupt(&self.timeouts));
+    }
+
+    pub(super) async fn on_control_request(&mut self, control: ControlRequest) -> Option<Outcome> {
+        match self.approvals.on_request(control) {
+            Reaction::Reply(line) => {
+                self.stdin.send(line);
+
+                None
+            }
+            Reaction::Ask(event) => self
+                .events
+                .send(event)
+                .await
+                .err()
+                .map(|_| Outcome::ConsumerGone),
+        }
+    }
+
+    pub(super) fn on_decision(&mut self, decision: Option<ApprovalDecision>) {
+        let Some(decision) = decision else {
+            self.decisions_open = false;
+
+            return;
+        };
+
+        if let Some(line) = self.approvals.decide(decision) {
+            self.stdin.send(line);
+            self.last_output = Instant::now();
+        }
     }
 
     pub(super) fn escalate(&mut self, group: &ProcessGroup) {
