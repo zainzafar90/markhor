@@ -19,6 +19,7 @@ mod summary;
 mod timestamp;
 mod transcript;
 mod turn;
+mod usage;
 mod verdict;
 mod wire;
 

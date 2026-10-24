@@ -31,6 +31,8 @@ struct Data {
     #[serde(default)]
     tokens: Value,
     #[serde(default)]
+    cost: Option<Value>,
+    #[serde(default)]
     source: Value,
     #[serde(default)]
     resources: Vec<String>,
@@ -63,7 +65,8 @@ pub fn parse_frame(event: &Value) -> Option<Frame> {
         return None;
     }
 
-    let event = bus_event(kind, &data);
+    let frame_id = event.get("id").and_then(Value::as_str).unwrap_or_default();
+    let event = bus_event(kind, frame_id, &data);
 
     Some(Frame {
         session: data.session,
@@ -71,8 +74,9 @@ pub fn parse_frame(event: &Value) -> Option<Frame> {
     })
 }
 
-fn bus_event(kind: &str, data: &Data) -> BusEvent {
+fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
     let tool = || tool_id(&data.message, &data.id);
+    let counted = || tokens(&data.tokens, data.cost.as_ref());
     let delta = |kind| BusEvent::Delta {
         message: data.message.clone(),
         kind,
@@ -86,9 +90,16 @@ fn bus_event(kind: &str, data: &Data) -> BusEvent {
             BusEvent::ExecutionEnded(Native::Failed(error_text(&data.error)))
         }
         "session.execution.interrupted" => BusEvent::ExecutionEnded(Native::Interrupted),
-        "session.step.ended" => match tokens(&data.tokens) {
+        "session.step.ended" | "session.step.failed" => match counted() {
             Some(tokens) => BusEvent::StepEnded {
                 message: data.message.clone(),
+                tokens,
+            },
+            None => BusEvent::Ignored,
+        },
+        "session.usage.recorded" if !frame_id.is_empty() => match counted() {
+            Some(tokens) => BusEvent::SideUsage {
+                id: frame_id.to_owned(),
                 tokens,
             },
             None => BusEvent::Ignored,

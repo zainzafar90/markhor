@@ -1,5 +1,5 @@
 use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::event::Usage;
+use zenro_contract::usage::Usage;
 
 use crate::bus::Kind;
 use crate::normalize::Normalizer;
@@ -79,6 +79,7 @@ impl Normalizer {
         })
     }
 
+    /* steps and side calls, each counted once */
     pub fn total_usage(&self) -> Option<Usage> {
         if self.usage.is_empty() {
             return None;
@@ -86,12 +87,17 @@ impl Normalizer {
 
         let steps = self.usage.values();
         let cached: Vec<(u64, u64)> = steps.clone().filter_map(|tokens| tokens.cache).collect();
+        let costs: Vec<f64> = steps.clone().filter_map(|tokens| tokens.cost).collect();
+        let cost_known = costs.len() == self.usage.len();
 
         Some(Usage {
-            input_tokens: steps.clone().map(|tokens| tokens.input).sum(),
-            output_tokens: steps.map(|tokens| tokens.output).sum(),
+            uncached_input_tokens: steps.clone().map(|tokens| tokens.input).sum(),
             cache_read_tokens: (!cached.is_empty()).then(|| cached.iter().map(|c| c.0).sum()),
             cache_write_tokens: (!cached.is_empty()).then(|| cached.iter().map(|c| c.1).sum()),
+            cache_write_5m_tokens: None,
+            cache_write_1h_tokens: None,
+            output_tokens: steps.map(|tokens| tokens.output + tokens.reasoning).sum(),
+            reported_cost_usd: cost_known.then(|| costs.iter().sum()),
         })
     }
 }

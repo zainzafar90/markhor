@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use zenro_contract::adapter::AdapterEvent;
-use zenro_contract::event::Usage;
+use zenro_contract::usage::Usage;
 
 use crate::ending::TurnEnd;
 use crate::items::tool_item;
@@ -21,12 +21,16 @@ fn other_threads_are_ignored() {
 }
 
 #[test]
-fn usage_sums_each_update_and_keeps_cached_input() {
+fn usage_sums_updates_and_takes_cache_out_of_input() {
     let mut normalizer = Normalizer::default();
+    let updates = [
+        json!({ "inputTokens": 100, "cachedInputTokens": 80, "outputTokens": 5,
+                "reasoningOutputTokens": 3 }),
+        json!({ "inputTokens": 50, "cachedInputTokens": 40, "cacheWriteInputTokens": 6,
+                "outputTokens": 5, "reasoningOutputTokens": 0 }),
+    ];
 
-    for (input, cached) in [(100, 80), (50, 40)] {
-        let last = json!({ "inputTokens": input, "cachedInputTokens": cached, "outputTokens": 5 });
-
+    for last in updates {
         events(
             &mut normalizer,
             "thread/tokenUsage/updated",
@@ -39,10 +43,13 @@ fn usage_sums_each_update_and_keeps_cached_input() {
     assert_eq!(
         events(&mut normalizer, "turn/completed", done),
         vec![AdapterEvent::Usage(Usage {
-            input_tokens: 150,
-            output_tokens: 10,
+            uncached_input_tokens: 24,
             cache_read_tokens: Some(120),
-            cache_write_tokens: None,
+            cache_write_tokens: Some(6),
+            cache_write_5m_tokens: None,
+            cache_write_1h_tokens: None,
+            output_tokens: 10,
+            reported_cost_usd: None,
         })]
     );
 }

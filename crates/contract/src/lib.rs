@@ -11,5 +11,6 @@ pub mod question;
 pub mod reconcile;
 pub mod reply;
 pub mod search;
+pub mod usage;
 pub mod worktree;
 pub mod write;

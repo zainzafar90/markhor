@@ -133,6 +133,8 @@ mod store {
     pub mod schema;
     #[path = "store-schema-runs.rs"]
     pub mod schema_runs;
+    #[path = "store-schema-usage.rs"]
+    pub mod schema_usage;
     #[path = "store-schema-workspace.rs"]
     pub mod schema_workspace;
 }

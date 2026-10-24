@@ -1,7 +1,7 @@
 use serde_json::json;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::event::Usage;
 use zenro_contract::ids::NativeSessionId;
+use zenro_contract::usage::Usage;
 
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts, session_of, text_of};
 
@@ -25,10 +25,13 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
             AdapterEvent::TextDelta(" there".into()),
             AdapterEvent::TextDelta("!".into()),
             AdapterEvent::Usage(Usage {
-                input_tokens: 18,
-                output_tokens: 12,
+                uncached_input_tokens: 58,
                 cache_read_tokens: Some(400),
                 cache_write_tokens: Some(20),
+                cache_write_5m_tokens: None,
+                cache_write_1h_tokens: None,
+                output_tokens: 21,
+                reported_cost_usd: Some(0.0024),
             }),
             AdapterEvent::Ended {
                 status: TurnEndStatus::Completed,

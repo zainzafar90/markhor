@@ -15,12 +15,17 @@ pub enum Native {
     Interrupted,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum BusEvent {
     ExecutionStarted,
     ExecutionEnded(Native),
     StepEnded {
         message: String,
+        tokens: Tokens,
+    },
+    /* title and compaction calls outside any step */
+    SideUsage {
+        id: String,
         tokens: Tokens,
     },
     Delta {
@@ -69,7 +74,7 @@ pub struct Asked {
     pub metadata: Value,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Frame {
     pub session: String,
     pub event: BusEvent,

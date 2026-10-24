@@ -7,8 +7,8 @@ use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step, sample_questions};
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::block::BlockPage;
 use zenro_contract::command::CommandStatus;
-use zenro_contract::event::Usage;
 use zenro_contract::ids::{CommandId, ConversationId};
+use zenro_contract::usage::Usage;
 
 use support::fixture::{fixture, fixtures_dir, sorted_keys};
 use support::flow::{journal, page, send, wait_status};
@@ -28,10 +28,13 @@ fn golden_turn() -> Script {
         .tool_call("t1", "Read", "{\"file_path\":\"README.md\"}")
         .tool_result("t1", false, "# Zenro")
         .step(Step::Emit(AdapterEvent::Usage(Usage {
-            input_tokens: 1200,
-            output_tokens: 4,
+            uncached_input_tokens: 200,
             cache_read_tokens: Some(1000),
-            cache_write_tokens: None,
+            cache_write_tokens: Some(2000),
+            cache_write_5m_tokens: Some(0),
+            cache_write_1h_tokens: Some(2000),
+            output_tokens: 4,
+            reported_cost_usd: Some(0.0175),
         })))
         .completed()
 }

@@ -137,7 +137,7 @@ Every event has the same envelope:
 | `run.reasoning` | `block_id, text` |
 | `run.tool_call` | `tool_id, name, input_preview, input_blob_id?` (preview ≤ 4 KiB; full input as a blob) |
 | `run.tool_result` | `tool_id, is_error, output_preview, blob_id?` |
-| `run.usage` | `input_tokens, output_tokens, cache_read_tokens?, cache_write_tokens?` |
+| `run.usage` | `uncached_input_tokens, cache_read_tokens?, cache_write_tokens?, cache_write_5m_tokens?, cache_write_1h_tokens?, output_tokens, reported_cost_usd?` (null = not reported; output includes reasoning) |
 | `run.ended` | `status: completed \| failed \| interrupted, error?` |
 | `run.dispatch_unknown` | `reason` |
 
