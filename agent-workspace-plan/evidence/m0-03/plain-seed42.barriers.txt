@@ -1,0 +1,6 @@
+fixture.ready seed=42
+fixture.barrier before_accept command=7 run=13679457532755275413 request=2949826092126892291
+fixture.barrier before_ack command=7 run=13679457532755275413 request=2949826092126892291
+fixture.barrier before_effect command=7 run=13679457532755275413 request=2949826092126892291
+fixture.barrier after_effect command=7 run=13679457532755275413 request=2949826092126892291
+fixture.barrier before_terminal command=7 run=13679457532755275413 request=2949826092126892291

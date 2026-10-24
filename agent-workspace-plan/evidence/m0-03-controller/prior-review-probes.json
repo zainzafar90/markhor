@@ -1,0 +1,46 @@
+{
+  "scope": "Extra reviewer fixture probes only; no full acceptance",
+  "checks": [
+    {
+      "name": "drop_ack_remains_suppressed_through_success",
+      "exit": 0,
+      "event_types": [
+        "fake.side_effect_result",
+        "fake.completed"
+      ],
+      "counter": 1
+    },
+    {
+      "name": "generic_release_cannot_bypass_approval",
+      "exit": 2,
+      "event_types": [
+        "fake.ack",
+        "fake.approval_requested"
+      ],
+      "counter": 0
+    },
+    {
+      "name": "stdout_advertised_approval_identity_resolves",
+      "exit": 0,
+      "event_types": [
+        "fake.ack",
+        "fake.approval_requested",
+        "fake.approval_resolved",
+        "fake.side_effect_result",
+        "fake.completed"
+      ],
+      "counter": 1
+    },
+    {
+      "name": "drop_ack_approval_variant_stays_suppressed",
+      "exit": 0,
+      "event_types": [
+        "fake.approval_requested",
+        "fake.approval_resolved",
+        "fake.side_effect_result",
+        "fake.completed"
+      ],
+      "counter": 1
+    }
+  ]
+}

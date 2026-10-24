@@ -1,0 +1,13 @@
+{
+  "method": "initialize",
+  "params": {
+    "clientInfo": {
+      "name": "zenro_m0_probe",
+      "version": "0.1.0"
+    },
+    "capabilities": {
+      "experimentalApi": false
+    }
+  },
+  "state": "outcome_unknown_until_response"
+}

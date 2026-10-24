@@ -1,0 +1,69 @@
+{
+  "recorded_by": "local coordinator; documentation/evidence-only authorization from parent after native authentication failure",
+  "source_commit": "3109acae946846e09d2d850bc0918445797e807f",
+  "base_commit": "85e902859fe2e4e01fda82ea8bfdcbb33ae48c41",
+  "policy_sha256": "f875954daea1a6a2c93c1807e76bbd43536222f25e8fd9541031c0da5fd51959",
+  "no_runtime_checks_replayed": true,
+  "artifacts": [
+    {
+      "path": "native/invocation-browser-retention.json",
+      "sha256": "6c12286e8cf2bfa38e5eedeb194860a0c1dbee49f21061741b390d95c95cea70",
+      "bytes": 4839,
+      "copy": "byte-for-byte; reviewed for secrets, none present"
+    },
+    {
+      "path": "native/completion-browser-retention.json",
+      "sha256": "00f4710198738719240f4f7e9fceec4f676a3bacd45d0dc9f1b9171fd9e8bd5c",
+      "bytes": 108,
+      "copy": "byte-for-byte; reviewed for secrets, none present"
+    },
+    {
+      "path": "native/invocation-browser-evidence.json",
+      "sha256": "ade819e1d8589e4286eac66d900a8d173a8cc069f49699ec4c7615fd5e05c345",
+      "bytes": 4823,
+      "copy": "byte-for-byte; reviewed for secrets, none present"
+    },
+    {
+      "path": "native/completion-browser-evidence.json",
+      "sha256": "9692b5c1315050e2b044dc86ef9a413b51c2c883ef1aa8c91d5a1bfe1161851e",
+      "bytes": 106,
+      "copy": "byte-for-byte; reviewed for secrets, none present"
+    },
+    {
+      "path": "native/process-browser-evidence.json",
+      "sha256": "b3b61fc0f75a56bd13b6789ffb37ef3d7bc49d471d7a278b971cf6ab0c4a6f44",
+      "bytes": 104,
+      "copy": "byte-for-byte; reviewed for secrets, none present"
+    },
+    {
+      "path": "native/stderr-browser-evidence.txt",
+      "sha256": "de8f61180dfd6b00ad02c9688d8fbe00b27cad193f4531c9e2017688bbeca57d",
+      "bytes": 206,
+      "copy": "byte-for-byte; reviewed for secrets, none present"
+    },
+    {
+      "path": "native/stdout-browser-evidence.jsonl",
+      "sha256": "b3acc9e7dd7b1039ff24ca9aa474be7b294de708d8eb20b6aef30a803280480d",
+      "bytes": 3805,
+      "copy": "byte-for-byte; reviewed for secrets, none present"
+    },
+    {
+      "original": "/tmp/zenro-m1-builder/stdout-browser-retention.jsonl",
+      "sha256": "e255310e8668bfe2a5251cca9c11d511cb3a32c179ec889c74098e6cdf6ed1ba",
+      "archive": "selected command/result records and exact stdout/stderr only; entire native conversation not copied"
+    },
+    {
+      "path": "source-files.sha256",
+      "sha256": "6f9780bc033bce8ae54d523a72ae2e112a9c92265b8502bd57c1a96a272ac7a1",
+      "files": 44,
+      "algorithm": "sorted SHA256 + two spaces + repository-relative path + LF; verified using committed Git objects and working files"
+    },
+    {
+      "path": "review-3109aca.md",
+      "original": "/Users/zainzafar/Documents/Codex/2026-10-23/task/zenro-browser-review/review.md",
+      "sha256": "0b71f748114fd9a520e03f9c71ef94c73c728d988aef47525806b49c9ea22633",
+      "bytes": 7309,
+      "copy": "byte-for-byte; reviewer report unchanged; coordinator disposition separate"
+    }
+  ]
+}

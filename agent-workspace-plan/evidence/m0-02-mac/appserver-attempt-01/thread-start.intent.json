@@ -1,0 +1,10 @@
+{
+  "method": "thread/start",
+  "params": {
+    "cwd": "/tmp/zenro-appserver-probe.6tyj1g_7",
+    "config": {
+      "project_doc_max_bytes": 0
+    }
+  },
+  "state": "outcome_unknown_until_response"
+}

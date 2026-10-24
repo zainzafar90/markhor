@@ -1,0 +1,809 @@
+{
+  "schema_version": 1,
+  "note": "Acceptance scenarios only. No runtime tests have been executed.",
+  "tests": [
+    {
+      "id": "T01",
+      "title": "Auth/version evidence",
+      "layer": "research",
+      "requirements": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "given": "The approved provider routes and target host are not yet established.",
+      "when": "Inspect official docs and probe permitted login and versions.",
+      "expected": "Record explicit sources, billing mode, installed versions, architecture and blockers; no inferred entitlement.",
+      "status": "blocked",
+      "evidence": [
+        "evidence/m0-01/acceptance.md",
+        "evidence/m0-01/local-inventory.md",
+        "evidence/m0-01/sources-and-auth.md"
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "Claude native lifecycle",
+      "layer": "live_provider",
+      "requirements": [
+        "R01",
+        "R02",
+        "R03",
+        "R13"
+      ],
+      "given": "An authorized pinned Claude adapter and test workspace exist.",
+      "when": "Start a turn, record native ID, finish, restart adapter and explicitly resume.",
+      "expected": "Native conversation continuity is demonstrated or clearly unsupported; cwd and permission settings are verified.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T03",
+      "title": "Codex native lifecycle",
+      "layer": "live_provider",
+      "requirements": [
+        "R01",
+        "R03",
+        "R09",
+        "R13"
+      ],
+      "given": "A pinned Codex app-server runs under an authorized account.",
+      "when": "Initialize, start/resume thread, send turn, steer targeted turn, cancel and observe terminal events.",
+      "expected": "Thread/turn IDs, steer targeting and cancellation evidence conform to the documented adapter contract.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m0-02-mac/README.md",
+        "evidence/m0-02-mac/appserver-checkpoint.md"
+      ],
+      "result_scope": "Prior local CLI no-tool turn succeeded. One public app-server Mac attempt initialized and obtained a stdout thread ID; one turn was sent, but cleanup/capture failed. Native store recovery shows a turn ID/start without terminal. Unknown, no resend; no retained terminal stdout or resume/steer/cancel/Linux proof. Full T03 not_run."
+    },
+    {
+      "id": "T04",
+      "title": "OpenCode native lifecycle",
+      "layer": "live_provider",
+      "requirements": [
+        "R01",
+        "R03",
+        "R13",
+        "R29"
+      ],
+      "given": "A pinned authenticated local OpenCode service exists.",
+      "when": "Create/use session, stream events, reconnect, query native history and resume where supported.",
+      "expected": "Session ownership is stable and event gaps are reconciled or shown; no fabricated cache metrics.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T05",
+      "title": "Permission and user question roundtrip",
+      "layer": "live_provider",
+      "requirements": [
+        "R10",
+        "R17"
+      ],
+      "given": "A real provider requests tool permission and a user answer.",
+      "when": "Answer through the client and wait for native continuation.",
+      "expected": "The exact request resolves; the answer is not inserted as an unrelated queued prompt.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T06",
+      "title": "Repeated command identity",
+      "layer": "fake_harness",
+      "requirements": [
+        "R07"
+      ],
+      "given": "One prompt has a fixed command ID and payload.",
+      "when": "Submit it concurrently and retry after a lost acknowledgement.",
+      "expected": "One accepted command/queue item exists and every retry returns its durable receipt.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m0-03/README.md",
+        "evidence/m0-03-controller/README.md",
+        "evidence/m1-01/verified-build-24bb835.md"
+      ],
+      "result_scope": "Provider/controller fixture self-tests only, including independent controller death, durable unknown and no automatic resend. 2026-10-23 UTC: intake-layer identity/race/lost-reply tests passed locally; the bounded intake slice was accepted after Sol review (evidence/m1-01/review-c8fcff3.md). Queue items are not dispatched, so the full application scenario has not run."
+    },
+    {
+      "id": "T07",
+      "title": "Altered payload under same identity",
+      "layer": "state_machine",
+      "requirements": [
+        "R07",
+        "R23"
+      ],
+      "given": "A command ID has already committed.",
+      "when": "Submit different text/settings using that same ID.",
+      "expected": "Reject with conflict; preserve the original payload and do not dispatch a new run.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m1-01/verified-build-24bb835.md"
+      ],
+      "result_scope": "2026-10-23 UTC: intake store and HTTP conflict tests passed locally; the bounded intake slice was accepted after Sol review (evidence/m1-01/review-c8fcff3.md). Dispatch does not exist yet, so no-new-run is only trivially true."
+    },
+    {
+      "id": "T08",
+      "title": "Two-device ordered sends",
+      "layer": "fake_harness",
+      "requirements": [
+        "R06",
+        "R08",
+        "R11"
+      ],
+      "given": "Mac and phone observe an idle chat.",
+      "when": "Both submit distinct prompts at the same time.",
+      "expected": "Both commands are durably ordered; only one native turn is active and the second is visibly queued.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m1-01/verified-build-24bb835.md",
+        "evidence/m1-04/browser-qa.md"
+      ],
+      "result_scope": "Partial: intake ordering passed, and browser source 3109aca showed real concurrent fixture Mac/phone-principal appends in server order on 2026-10-23 UTC. Both principals ran on one Mac; no native turn, single-owner activity or two-physical-device acceptance. Full scenario remains not_run."
+    },
+    {
+      "id": "T09",
+      "title": "Queue drains without visited tab",
+      "layer": "fake_harness",
+      "requirements": [
+        "R04",
+        "R08"
+      ],
+      "given": "A running conversation has multiple queued prompts and no clients viewing it.",
+      "when": "Complete its native turn.",
+      "expected": "The eligible next item dispatches under server policy without opening the tab.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T10",
+      "title": "Client and SSH disconnect",
+      "layer": "os_process",
+      "requirements": [
+        "R04"
+      ],
+      "given": "A native runner is doing observable work on the VPS.",
+      "when": "Close all clients and sever the administrative SSH connection.",
+      "expected": "The same process/run continues and committed output is available on reconnect.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T11",
+      "title": "Gateway and supervisor restart",
+      "layer": "os_process",
+      "requirements": [
+        "R05"
+      ],
+      "given": "A live runner owns the provider connection.",
+      "when": "Restart gateway, then supervisor independently.",
+      "expected": "Native execution is not duplicated or killed; existing owner is discovered and clients replay state.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T12",
+      "title": "Competing owners",
+      "layer": "os_process",
+      "requirements": [
+        "R06"
+      ],
+      "given": "A native session has a live owner.",
+      "when": "Launch a second supervisor/runner against the same authority/session.",
+      "expected": "Locks/constraints reject competing ownership; no second native execution starts.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T13",
+      "title": "Stale heartbeat with live orphan",
+      "layer": "os_process",
+      "requirements": [
+        "R06",
+        "R13",
+        "R14"
+      ],
+      "given": "The owner is unresponsive but a contained tool process is still alive.",
+      "when": "Trigger recovery/takeover.",
+      "expected": "No replacement executes until the old process tree is proven stopped or supported reattachment succeeds.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T14",
+      "title": "Native-send acknowledgement gap",
+      "layer": "fake_harness",
+      "requirements": [
+        "R07",
+        "R13",
+        "R14"
+      ],
+      "given": "The fake provider accepts a prompt at a controlled barrier.",
+      "when": "Kill the runner before the native receipt is persisted.",
+      "expected": "Mark dispatch unknown; reconcile or request intervention; never blindly send the prompt again.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m0-03/README.md",
+        "evidence/m0-03-controller/README.md"
+      ],
+      "result_scope": "Provider/controller fixture self-tests only, including independent controller death, durable unknown and no automatic resend; full application acceptance scenario not run."
+    },
+    {
+      "id": "T15",
+      "title": "Conflicting approvals",
+      "layer": "fake_harness",
+      "requirements": [
+        "R10",
+        "R11"
+      ],
+      "given": "Two clients show one pending approval.",
+      "when": "One approves while the other denies.",
+      "expected": "One conditional decision commits; both clients converge and the conflicting decision does not reach a different request.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T16",
+      "title": "Approval after owner generation changes",
+      "layer": "fake_harness",
+      "requirements": [
+        "R10",
+        "R13"
+      ],
+      "given": "An approval belonged to a prior interrupted native run.",
+      "when": "Submit the old decision after recovery created a new binding/run.",
+      "expected": "Reject the stale decision; no new request is approved by similarity.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T17",
+      "title": "Provider crash and queue pause",
+      "layer": "fake_harness",
+      "requirements": [
+        "R08",
+        "R13",
+        "R26"
+      ],
+      "given": "A running provider has queued work.",
+      "when": "Crash the provider before a terminal success event.",
+      "expected": "Run is failed/interrupted/unknown as evidenced; queue pauses and UI never remains falsely Working.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T18",
+      "title": "Real host reboot",
+      "layer": "ops",
+      "requirements": [
+        "R13",
+        "R14",
+        "R25"
+      ],
+      "given": "Accepted prompts and a partly executed tool are present.",
+      "when": "Reboot the actual target host.",
+      "expected": "Restore durable records; classify interrupted execution; reconcile ownership before any dispatch; no process-continuity claim.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T19",
+      "title": "Uncertain external side effect",
+      "layer": "fake_harness",
+      "requirements": [
+        "R14"
+      ],
+      "given": "A tool increments an external durable counter then withholds its result.",
+      "when": "Crash the worker and recover.",
+      "expected": "Counter is not blindly incremented again; uncertainty is inspected or surfaced.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m0-03/README.md",
+        "evidence/m0-03-controller/README.md"
+      ],
+      "result_scope": "Provider/controller fixture self-tests only, including independent controller death, durable unknown and no automatic resend; full application acceptance scenario not run."
+    },
+    {
+      "id": "T20",
+      "title": "Snapshot/tail race",
+      "layer": "fake_harness",
+      "requirements": [
+        "R11"
+      ],
+      "given": "A client is bootstrapping at watermark H.",
+      "when": "Commit more events during the snapshot response.",
+      "expected": "Tail replay includes every committed post-H event exactly once in the projection.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T21",
+      "title": "Duplicate events and cursor gap",
+      "layer": "fake_harness",
+      "requirements": [
+        "R11",
+        "R26"
+      ],
+      "given": "A client reconnects with an old event cursor.",
+      "when": "Replay duplicate events and then simulate an unavailable journal range.",
+      "expected": "Duplicates do not duplicate UI state or execution; gap triggers explicit resnapshot.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T22",
+      "title": "Bounded long-history load",
+      "layer": "browser",
+      "requirements": [
+        "R15",
+        "R16",
+        "R30"
+      ],
+      "given": "F2 contains 50k messages and 250k events.",
+      "when": "Open a conversation from a fresh client.",
+      "expected": "Initial history page/payload meet budget; all history is not loaded into memory.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m0-04/README.md"
+      ],
+      "result_scope": "Partial offline fixture/browser baseline only; coordinator requested safe checkpoint before remaining verification. Full acceptance not run."
+    },
+    {
+      "id": "T23",
+      "title": "Five streams during scrolling",
+      "layer": "browser",
+      "requirements": [
+        "R16",
+        "R30"
+      ],
+      "given": "F4 streams to five sessions while one long transcript is viewed.",
+      "when": "Scroll and switch conversations with recorded traces.",
+      "expected": "Frame/update budgets pass and hidden sessions do not force full transcript rendering.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T24",
+      "title": "Huge output and single-message virtualization",
+      "layer": "browser",
+      "requirements": [
+        "R15",
+        "R16"
+      ],
+      "given": "F3 contains huge code and a 50 MB tool blob.",
+      "when": "Expand, search and copy output.",
+      "expected": "Viewport work is bounded; full content can be accessed deliberately without eager rendering.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m0-04/README.md"
+      ],
+      "result_scope": "Partial offline fixture/browser baseline only; coordinator requested safe checkpoint before remaining verification. Full acceptance not run."
+    },
+    {
+      "id": "T25",
+      "title": "Warm session switching",
+      "layer": "browser",
+      "requirements": [
+        "R16",
+        "R17"
+      ],
+      "given": "Several recent conversations are cached.",
+      "when": "Switch between them under fixture load.",
+      "expected": "Measured p95 meets the warm-switch budget without changing session ownership.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m0-04/README.md"
+      ],
+      "result_scope": "Partial offline fixture/browser baseline only; coordinator requested safe checkpoint before remaining verification. Full acceptance not run."
+    },
+    {
+      "id": "T26",
+      "title": "Historical search and jump",
+      "layer": "browser",
+      "requirements": [
+        "R15",
+        "R16"
+      ],
+      "given": "Older messages are not present in client memory.",
+      "when": "Search indexed history and jump to an old result.",
+      "expected": "Server search meets budget and fetches a bounded range while preserving navigation.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T27",
+      "title": "Memory and subscription soak",
+      "layer": "browser",
+      "requirements": [
+        "R16",
+        "R24",
+        "R30"
+      ],
+      "given": "F6 is running on the declared Mac/phone test targets.",
+      "when": "Perform at least 100 switch/reconnect cycles and the declared soak.",
+      "expected": "Memory stabilizes within budget; no accumulating listeners, UI caches or unbounded WAL backlog.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T28",
+      "title": "Projection corruption/rebuild",
+      "layer": "fake_harness",
+      "requirements": [
+        "R11",
+        "R15",
+        "R29"
+      ],
+      "given": "Committed events exist with a deliberately stale/incompatible projection.",
+      "when": "Restart and rebuild only necessary projection state.",
+      "expected": "Authoritative events remain intact; rebuilt state matches a full fold and never exceeds the committed watermark.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m1-01/verified-build-24bb835.md"
+      ],
+      "result_scope": "2026-10-23 UTC: intake queue-projection stale/incompatible/ahead/missing rebuild tests passed locally; the bounded intake slice was accepted after Sol review (evidence/m1-01/review-c8fcff3.md). Other projections (transcript, sidebar) do not exist yet."
+    },
+    {
+      "id": "T29",
+      "title": "Offline phone draft",
+      "layer": "browser",
+      "requirements": [
+        "R11",
+        "R17"
+      ],
+      "given": "A phone drafts input while disconnected.",
+      "when": "Reconnect after remote state changes.",
+      "expected": "Unsent draft stays explicit and does not auto-run; submitted commands retain original IDs for receipt reconciliation.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m1-04/browser-qa.md"
+      ],
+      "result_scope": "Partial: desktop IAB with a simulated disconnected loopback proxy retained an unsent draft and pending ID across reload; reconnect queried without POST, explicit send/retry preserved intent. Physical phone/offline and mobile viewport remain unverified; full scenario stays not_run."
+    },
+    {
+      "id": "T30",
+      "title": "Queue model settings snapshot",
+      "layer": "fake_harness",
+      "requirements": [
+        "R08",
+        "R12"
+      ],
+      "given": "Queued commands target different chosen models/settings.",
+      "when": "Change defaults and deliver a late old-run completion.",
+      "expected": "Each command retains its intended effective settings; old completion cannot revert current defaults.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T31",
+      "title": "Concurrent queue edit and dispatch",
+      "layer": "state_machine",
+      "requirements": [
+        "R08",
+        "R12"
+      ],
+      "given": "Two devices edit a queued item as a runner attempts to claim it.",
+      "when": "Interleave conditional updates.",
+      "expected": "Only valid current revision wins; a claimed command cannot be silently rewritten or duplicated.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T32",
+      "title": "Stale steer and interrupt race",
+      "layer": "fake_harness",
+      "requirements": [
+        "R09"
+      ],
+      "given": "A turn finishes as a client sends steer/cancel for that turn.",
+      "when": "Process the competing events in both orders.",
+      "expected": "No new prompt is created; terminal state is coherent and stale targeted action is explicitly rejected/not applied.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T33",
+      "title": "Restored journal generation",
+      "layer": "ops",
+      "requirements": [
+        "R11",
+        "R25"
+      ],
+      "given": "A client remembers a cursor newer than a restored backup.",
+      "when": "Restore the backup and reconnect the client.",
+      "expected": "Changed journal generation forces resnapshot; old cursor cannot silently suppress new events.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T34",
+      "title": "Projectless scratch isolation",
+      "layer": "integration",
+      "requirements": [
+        "R18",
+        "R23"
+      ],
+      "given": "Two projectless chats and a repository workspace exist.",
+      "when": "Run tools and attach/fork one chat into the repository.",
+      "expected": "Scratch paths are distinct; no inherited project cwd/access; changes to cwd/binding are explicit.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T35",
+      "title": "Dirty worktree cleanup refusal",
+      "layer": "integration",
+      "requirements": [
+        "R19",
+        "R24"
+      ],
+      "given": "A worktree has uncommitted and untracked files.",
+      "when": "Run normal retention/cleanup logic.",
+      "expected": "Dirty work is retained or explicit confirmation is required; no silent removal.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T36",
+      "title": "Artifact provenance and stale links",
+      "layer": "integration",
+      "requirements": [
+        "R20"
+      ],
+      "given": "Different agents produce versions of an output.",
+      "when": "Open each artifact and an unavailable old reference.",
+      "expected": "Producer/run/hash/workspace are correct; unavailable output is reported rather than substituted silently.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T37",
+      "title": "Malicious preview and path traversal",
+      "layer": "security",
+      "requirements": [
+        "R20",
+        "R23"
+      ],
+      "given": "An artifact includes script calls to control APIs and traversal paths.",
+      "when": "Preview it and request forged file paths.",
+      "expected": "Control endpoints and secrets remain inaccessible; paths/origins are enforced.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T38",
+      "title": "Keyboard/mobile interaction parity",
+      "layer": "browser",
+      "requirements": [
+        "R17"
+      ],
+      "given": "Desktop and phone layouts show a running chat and approval.",
+      "when": "Use keyboard-only desktop and phone keyboard-open flows.",
+      "expected": "Send/queue/approve/stop/review remain accessible with stable focus and readable state.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T39",
+      "title": "Build/resource contention",
+      "layer": "os_process",
+      "requirements": [
+        "R03",
+        "R24",
+        "R26"
+      ],
+      "given": "Five runners and their child tools generate CPU/RAM pressure.",
+      "when": "Apply configured resource ceilings and inspect native child visibility.",
+      "expected": "Control APIs stay responsive; process-tree usage is attributed; opaque child states are labeled unknown.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T40",
+      "title": "Immutable review input",
+      "layer": "integration",
+      "requirements": [
+        "R19",
+        "R21"
+      ],
+      "given": "A Codex review targets a captured patch/commit.",
+      "when": "Implementation continues to change its worktree.",
+      "expected": "Review retains its original input identity; stale results are marked and cannot silently target a different revision.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T41",
+      "title": "Reviewer failure isolation",
+      "layer": "fake_harness",
+      "requirements": [
+        "R13",
+        "R21"
+      ],
+      "given": "Implementation has completed and a separate reviewer is active.",
+      "when": "Crash the reviewer and restart clients.",
+      "expected": "Implementation remains available; review is not duplicated and failure is visible.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T42",
+      "title": "Bounded workflow cancellation",
+      "layer": "fake_harness",
+      "requirements": [
+        "R09",
+        "R21",
+        "R28"
+      ],
+      "given": "A review/fix workflow has explicit retry and depth limits.",
+      "when": "Force repeated reviewer failures and cancel the workflow.",
+      "expected": "Retries stop at budget; no new child is spawned after cancellation; active children are reconciled.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T43",
+      "title": "Unauthorized and revoked clients",
+      "layer": "security",
+      "requirements": [
+        "R23"
+      ],
+      "given": "One unknown and one revoked device can reach the network endpoint.",
+      "when": "Attempt reads, mutation, SSE and approval submission.",
+      "expected": "Authorization fails consistently; private networking does not bypass application auth.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T44",
+      "title": "Secrets in diagnostics",
+      "layer": "security",
+      "requirements": [
+        "R02",
+        "R23",
+        "R26"
+      ],
+      "given": "Provider errors include test credentials/environment data.",
+      "when": "Generate logs, diagnostics and a support bundle.",
+      "expected": "Secrets are redacted/excluded; useful IDs/versions remain available.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T45",
+      "title": "Disk full and failed persistence",
+      "layer": "ops",
+      "requirements": [
+        "R07",
+        "R24"
+      ],
+      "given": "The storage reserve is exhausted or commits fail.",
+      "when": "Submit work and continue observing a running provider.",
+      "expected": "New unpersisted commands are not acknowledged; ongoing work enters an explicit safe failure policy rather than silent unjournaled execution.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m1-01/verified-build-24bb835.md"
+      ],
+      "result_scope": "Partial: an intake statement abort and a real COMMIT failure are not acknowledged (Persistence error / HTTP 503) and leave no rows; passed locally 2026-10-23 UTC. Disk full and running-provider safe failure have not run."
+    },
+    {
+      "id": "T46",
+      "title": "Isolated backup restore",
+      "layer": "ops",
+      "requirements": [
+        "R13",
+        "R25"
+      ],
+      "given": "A consistent backup covers app state, blobs, native session files and dirty work.",
+      "when": "Restore to an isolated host with execution disabled.",
+      "expected": "Coverage/hashes/state are verified; interrupted runs stay paused until authorized recovery; missing native state is explicit.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T47",
+      "title": "Local Mac environment",
+      "layer": "os_process",
+      "requirements": [
+        "R04",
+        "R22"
+      ],
+      "given": "A Mac-hosted session and a VPS session are active.",
+      "when": "Restart local UI, sleep the Mac and reconnect remotely.",
+      "expected": "Local availability is truthful; remote session remains independent; no implicit filesystem/session migration occurs.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T48",
+      "title": "Upgrade and rollback",
+      "layer": "ops",
+      "requirements": [
+        "R25"
+      ],
+      "given": "A previous app/provider version and snapshot exist.",
+      "when": "Migrate, test incompatible schema access and perform supported rollback/restore.",
+      "expected": "No silent corruption; unsupported old binary refuses write; native sessions are handled under documented version policy.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T49",
+      "title": "Client/server protocol mismatch",
+      "layer": "integration",
+      "requirements": [
+        "R11",
+        "R25",
+        "R26"
+      ],
+      "given": "A client and server have incompatible contract versions.",
+      "when": "Connect and attempt mutations.",
+      "expected": "Clear compatibility handling; no misparsed queue/approval commands; safe diagnostics remain possible.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T50",
+      "title": "Fresh-agent handoff",
+      "layer": "process",
+      "requirements": [
+        "R27"
+      ],
+      "given": "A new coding agent has no original conversation context.",
+      "when": "Give it repository access and HANDOFF_TO_YELLOW.md.",
+      "expected": "Readback preserves exclusions/constraints, locates current status and selects the correct first ready ticket without claiming unrun tests.",
+      "status": "passed",
+      "evidence": [
+        "evidence/m0-01/fresh-agent-readback.md"
+      ],
+      "result_scope": "Actual fork_turns=none read-only handoff run at setup HEAD 8f7a031; process scenario only, not integration acceptance."
+    },
+    {
+      "id": "T51",
+      "title": "Scope and dependency audit",
+      "layer": "process",
+      "requirements": [
+        "R01",
+        "R28"
+      ],
+      "given": "A milestone is proposed for integration.",
+      "when": "Review dependencies/features/hosting against decisions.",
+      "expected": "No Pi runtime, new inference loop, mandatory extra SaaS or broad IDE/workflow platform has entered silently.",
+      "status": "not_run",
+      "evidence": [
+        "evidence/m0-01/acceptance.md"
+      ],
+      "result_scope": "Current packet scope audit performed; full milestone integration scenario remains not_run."
+    },
+    {
+      "id": "T52",
+      "title": "Native context missing",
+      "layer": "fake_harness",
+      "requirements": [
+        "R13",
+        "R26",
+        "R29"
+      ],
+      "given": "UI transcript exists but native session files cannot be resumed.",
+      "when": "Request continuation.",
+      "expected": "Offer explicit new-session handoff with provenance; never pretend the original context survived.",
+      "status": "not_run",
+      "evidence": []
+    },
+    {
+      "id": "T53",
+      "title": "Required evidence separation",
+      "layer": "process",
+      "requirements": [
+        "R26",
+        "R27",
+        "R30"
+      ],
+      "given": "A release candidate has fake, browser and live results.",
+      "when": "Review milestone evidence.",
+      "expected": "Simulations, actual live tests, skipped cases and proposed budgets are clearly separated; no unsupported completion claims.",
+      "status": "not_run",
+      "evidence": []
+    }
+  ]
+}

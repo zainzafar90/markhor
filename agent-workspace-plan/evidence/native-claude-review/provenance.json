@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-23",
+  "native_version": "Claude Code 2.1.309",
+  "native_session": "191ee531-3ddd-4bfd-ac07-e0ee159f74cf",
+  "reviewed_commit": "9519c976f8662afdb214dad5477cc40b8bf9652f",
+  "scope": "Native tools-disabled static review. No build/test/lifecycle/acceptance pass. No resume run. Archived supplied redacted reports unchanged; omitted raw/session/auth files.",
+  "sha256": {
+    "claude-review.md": "5ea5598fa54559e71811cdb878aeb819ce49c57ab86f588d57c477eebe8e843a",
+    "source-readme.md": "137d202d9ebe1da5dcb8165f4fbb6a4393635b95e5b5161cfab1582549f873b5",
+    "coordinator-triage.md": "868acaeee0523526a04e452a0664b82671c25cfda6982f99a71948def90fa52f",
+    "resume-instructions.md": "b9e57b581836c78f0b670879b1b05309535ef6422e3afaabd844f509f02c3bf8"
+  }
+}

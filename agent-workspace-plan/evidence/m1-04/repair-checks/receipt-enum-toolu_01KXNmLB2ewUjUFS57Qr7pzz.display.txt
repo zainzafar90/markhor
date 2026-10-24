@@ -1,0 +1,322 @@
+Exit code 1
+TAP version 13
+# Subtest: A's lost reply survives B's later refusal when A started first
+ok 1 - A's lost reply survives B's later refusal when A started first
+  ---
+  duration_ms: 12.796667
+  type: 'test'
+  ...
+# Subtest: a stale tab's early refusal cannot settle an attempt another tab started
+ok 2 - a stale tab's early refusal cannot settle an attempt another tab started
+  ---
+  duration_ms: 0.840625
+  type: 'test'
+  ...
+# Subtest: a lost overlapping write never makes the command discardable
+ok 3 - a lost overlapping write never makes the command discardable
+  ---
+  duration_ms: 0.9955
+  type: 'test'
+  ...
+# Subtest: Hide judges the stored record, not the caller's stale copy
+ok 4 - Hide judges the stored record, not the caller's stale copy
+  ---
+  duration_ms: 0.485708
+  type: 'test'
+  ...
+# Subtest: the frozen body carries the expected environment as a precondition
+ok 5 - the frozen body carries the expected environment as a precondition
+  ---
+  duration_ms: 3.222125
+  type: 'test'
+  ...
+# Subtest: after a backend swap the old intent is refused locally once the new environment is known
+ok 6 - after a backend swap the old intent is refused locally once the new environment is known
+  ---
+  duration_ms: 1.111125
+  type: 'test'
+  ...
+# Subtest: if the swap races the retry, the server refuses before storing anything
+ok 7 - if the swap races the retry, the server refuses before storing anything
+  ---
+  duration_ms: 9.206791
+  type: 'test'
+  ...
+# Subtest: a receipt from another environment never confirms the intent
+ok 8 - a receipt from another environment never confirms the intent
+  ---
+  duration_ms: 1.209125
+  type: 'test'
+  ...
+# Subtest: matches the fingerprint the Rust server computes for the published vector
+ok 9 - matches the fingerprint the Rust server computes for the published vector
+  ---
+  duration_ms: 5.40225
+  type: 'test'
+  ...
+# Subtest: frozen intents carry the fingerprint of exactly their text and conversation
+ok 10 - frozen intents carry the fingerprint of exactly their text and conversation
+  ---
+  duration_ms: 1.414
+  type: 'test'
+  ...
+# Subtest: an accepted record without a complete receipt for its own intent is unreadable
+    # Subtest: empty receipt
+    ok 1 - empty receipt
+      ---
+      duration_ms: 12.901708
+      type: 'test'
+      ...
+    # Subtest: missing receipt
+    ok 2 - missing receipt
+      ---
+      duration_ms: 0.873209
+      type: 'test'
+      ...
+    # Subtest: null receipt
+    ok 3 - null receipt
+      ---
+      duration_ms: 1.108917
+      type: 'test'
+      ...
+    # Subtest: receipt without snapshot
+    ok 4 - receipt without snapshot
+      ---
+      duration_ms: 0.625792
+      type: 'test'
+      ...
+    # Subtest: non-string snapshot model
+    ok 5 - non-string snapshot model
+      ---
+      duration_ms: 1.275375
+      type: 'test'
+      ...
+    # Subtest: non-numeric queue position
+    ok 6 - non-numeric queue position
+      ---
+      duration_ms: 0.613
+      type: 'test'
+      ...
+    # Subtest: another command's receipt
+    ok 7 - another command's receipt
+      ---
+      duration_ms: 0.481042
+      type: 'test'
+      ...
+    # Subtest: another conversation's receipt
+    ok 8 - another conversation's receipt
+      ---
+      duration_ms: 0.600834
+      type: 'test'
+      ...
+    # Subtest: another kind's receipt
+    ok 9 - another kind's receipt
+      ---
+      duration_ms: 1.311625
+      type: 'test'
+      ...
+    # Subtest: another intent's receipt
+    ok 10 - another intent's receipt
+      ---
+      duration_ms: 0.548084
+      type: 'test'
+      ...
+    # Subtest: non-string problem
+    ok 11 - non-string problem
+      ---
+      duration_ms: 0.979167
+      type: 'test'
+      ...
+    # Subtest: missing problem
+    ok 12 - missing problem
+      ---
+      duration_ms: 0.5075
+      type: 'test'
+      ...
+    # Subtest: non-string status
+    ok 13 - non-string status
+      ---
+      duration_ms: 0.371916
+      type: 'test'
+      ...
+    # Subtest: unknown state with a matching receipt
+    not ok 14 - unknown state with a matching receipt
+      ---
+      duration_ms: 1.504917
+      type: 'test'
+      location: '/Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:77:13'
+      failureType: 'testCodeFailure'
+      error: |-
+        unknown state with a matching receipt
+        + actual - expected
+        
+          {
+            connectionId: 1,
+        +   list: [
+        +     {
+        +       attempts: [
+        +         '33c5bf2b-fc85-4a3f-97c9-7d1c0675f00a'
+        +       ],
+        +       body: '{"command_id":"web-f4283b72-d3d4-48f1-a2d4-6518a16c2671","kind":"queue_next","text":"stored for real","expected_environment_id":"env-a"}',
+        +       commandId: 'web-f4283b72-d3d4-48f1-a2d4-6518a16c2671',
+        +       conversationId: 'conv-1',
+        +       createdAt: 1792798831485,
+        +       definiteAttempts: [
+        +         '33c5bf2b-fc85-4a3f-97c9-7d1c0675f00a'
+        +       ],
+        +       environmentId
+
+... [11283 characters truncated] ...
+
+ed commands with their original ID, body and binding
+  ---
+  duration_ms: 3.786875
+  type: 'test'
+  ...
+# Subtest: two tabs sending at once keep distinct identities and never overwrite each other
+ok 17 - two tabs sending at once keep distinct identities and never overwrite each other
+  ---
+  duration_ms: 6.390375
+  type: 'test'
+  ...
+# Subtest: a stale tab cannot downgrade an accepted command back to unconfirmed
+ok 18 - a stale tab cannot downgrade an accepted command back to unconfirmed
+  ---
+  duration_ms: 9.299667
+  type: 'test'
+  ...
+# Subtest: records are scoped to their target and cannot be sent to another
+ok 19 - records are scoped to their target and cannot be sent to another
+  ---
+  duration_ms: 0.771083
+  type: 'test'
+  ...
+# Subtest: unreadable or older-version records are reported, kept, and never shown as nothing
+ok 20 - unreadable or older-version records are reported, kept, and never shown as nothing
+  ---
+  duration_ms: 0.537541
+  type: 'test'
+  ...
+# Subtest: retention drops only old accepted records, never unresolved ones
+ok 21 - retention drops only old accepted records, never unresolved ones
+  ---
+  duration_ms: 7.169167
+  type: 'test'
+  ...
+# Subtest: unconfirmed records cannot be dismissed
+ok 22 - unconfirmed records cannot be dismissed
+  ---
+  duration_ms: 0.361416
+  type: 'test'
+  ...
+# Subtest: work finishing after a connection switch never shows the old target's records
+ok 23 - work finishing after a connection switch never shows the old target's records
+  ---
+  duration_ms: 0.295667
+  type: 'test'
+  ...
+# Subtest: drafts are tab-local and loading anything sends nothing
+ok 24 - drafts are tab-local and loading anything sends nothing
+  ---
+  duration_ms: 0.454708
+  type: 'test'
+  ...
+# Subtest: a reply lost after commit, then retry, replays the frozen body under the same ID
+ok 25 - a reply lost after commit, then retry, replays the frozen body under the same ID
+  ---
+  duration_ms: 13.990583
+  type: 'test'
+  ...
+# Subtest: a timeout after commit is unknown; checking then confirms the stored receipt
+ok 26 - a timeout after commit is unknown; checking then confirms the stored receipt
+  ---
+  duration_ms: 22.364709
+  type: 'test'
+  ...
+# Subtest: nothing is sent unless the intention and the attempt are durably recorded
+ok 27 - nothing is sent unless the intention and the attempt are durably recorded
+  ---
+  duration_ms: 0.763041
+  type: 'test'
+  ...
+# Subtest: a GET 404 is not proof: the command stays unconfirmed and retry can still store it
+ok 28 - a GET 404 is not proof: the command stays unconfirmed and retry can still store it
+  ---
+  duration_ms: 1.016416
+  type: 'test'
+  ...
+# Subtest: a 502 after commit stays uncertain, and a later 400 keeps it unconfirmed
+ok 29 - a 502 after commit stays uncertain, and a later 400 keeps it unconfirmed
+  ---
+  duration_ms: 1.648333
+  type: 'test'
+  ...
+# Subtest: a refusal never makes the command discardable, even on its first attempt
+ok 30 - a refusal never makes the command discardable, even on its first attempt
+  ---
+  duration_ms: 0.539916
+  type: 'test'
+  ...
+# Subtest: same-ID conflict keeps the original text and never resends under a new ID
+ok 31 - same-ID conflict keeps the original text and never resends under a new ID
+  ---
+  duration_ms: 0.439458
+  type: 'test'
+  ...
+# Subtest: a GET receipt for a different intent under our ID never marks our text accepted
+ok 32 - a GET receipt for a different intent under our ID never marks our text accepted
+  ---
+  duration_ms: 0.588916
+  type: 'test'
+  ...
+# Subtest: a send interrupted by a reload counts as uncertain
+ok 33 - a send interrupted by a reload counts as uncertain
+  ---
+  duration_ms: 0.632541
+  type: 'test'
+  ...
+# Subtest: loopback http roots are accepted and bound to origin plus conversation
+ok 34 - loopback http roots are accepted and bound to origin plus conversation
+  ---
+  duration_ms: 0.46425
+  type: 'test'
+  ...
+# Subtest: unsafe targets are refused before a token could be sent
+ok 35 - unsafe targets are refused before a token could be sent
+  ---
+  duration_ms: 0.091
+  type: 'test'
+  ...
+# Subtest: only the address and conversation are remembered, never a token
+ok 36 - only the address and conversation are remembered, never a token
+  ---
+  duration_ms: 0.429209
+  type: 'test'
+  ...
+# Subtest: queue rows follow server positions, not local send times
+ok 37 - queue rows follow server positions, not local send times
+  ---
+  duration_ms: 3.5425
+  type: 'test'
+  ...
+# Subtest: local text is never attached to rows a verified receipt does not prove
+ok 38 - local text is never attached to rows a verified receipt does not prove
+  ---
+  duration_ms: 0.441291
+  type: 'test'
+  ...
+# Subtest: malformed server data is rejected rather than shown as an empty queue
+ok 39 - malformed server data is rejected rather than shown as an empty queue
+  ---
+  duration_ms: 0.136042
+  type: 'test'
+  ...
+1..39
+# tests 62
+# suites 0
+# pass 59
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 328.914042

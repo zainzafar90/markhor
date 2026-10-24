@@ -1,0 +1,1004 @@
+{
+  "source_base": "5e85beee4694d1b34ba7fda37546ac0dd357559d",
+  "source_manifest": "repair-source-files.sha256",
+  "provenance": "Captured native tool records; no application checks replayed by coordinator. Successful tools serialize is_error:false and interrupted:false, not numeric exit codes. Failed regression displays are tool-truncated.",
+  "records": [
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01JPF96ne4xmrCTBToxrL2Vq",
+      "source_use_line": 160,
+      "source_result_line": 161,
+      "use_timestamp": "2026-10-23T23:32:03.951Z",
+      "result_timestamp": "2026-10-23T23:32:04.622Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01JPF96ne4xmrCTBToxrL2Vq",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node --test apps/web/tests/*.test.mjs",
+          "description": "Run web Node tests before the fix to capture failures",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": true,
+      "numeric_exit_code": 1,
+      "display_content": {
+        "path": "repair-checks/receipt-repair-toolu_01JPF96ne4xmrCTBToxrL2Vq.display.txt",
+        "sha256": "81bbd34e0ffee7c81bf239c75ad4fc6c6d0baf9b1928dd6b896b6ad32ffb467b",
+        "bytes": 10040,
+        "kind": "exact native error/denial display; failure output may be truncated"
+      },
+      "native_result_metadata": "Error: Exit code 1\nTAP version 13\n# Subtest: A's lost reply survives B's later refusal when A started first\nok 1 - A's lost reply survives B's later refusal when A started first\n  ---\n  duration_ms: 11.3775\n  type: 'test'\n  ...\n# Subtest: a stale tab's early refusal cannot settle an attempt another tab started\nok 2 - a stale tab's early refusal cannot settle an attempt another tab started\n  ---\n  duration_ms: 0.831084\n  type: 'test'\n  ...\n# Subtest: a lost overlapping write never makes the command discardable\nok 3 - a lost overlapping write never makes the command discardable\n  ---\n  duration_ms: 0.691375\n  type: 'test'\n  ...\n# Subtest: Hide judges the stored record, not the caller's stale copy\nok 4 - Hide judges the stored record, not the caller's stale copy\n  ---\n  duration_ms: 0.333291\n  type: 'test'\n  ...\n# Subtest: the frozen body carries the expected environment as a precondition\nok 5 - the frozen body carries the expected environment as a precondition\n  ---\n  duration_ms: 2.89875\n  type: 'test'\n  ...\n# Subtest: after a backend swap the old intent is refused locally once the new environment is known\nok 6 - after a backend swap the old intent is refused locally once the new environment is known\n  ---\n  duration_ms: 0.939833\n  type: 'test'\n  ...\n# Subtest: if the swap races the retry, the server refuses before storing anything\nok 7 - if the swap races the retry, the server refuses before storing anything\n  ---\n  duration_ms: 8.480291\n  type: 'test'\n  ...\n# Subtest: a receipt from another environment never confirms the intent\nok 8 - a receipt from another environment never confirms the intent\n  ---\n  duration_ms: 0.874708\n  type: 'test'\n  ...\n# Subtest: matches the fingerprint the Rust server computes for the published vector\nok 9 - matches the fingerprint the Rust server computes for the published vector\n  ---\n  duration_ms: 2.228875\n  type: 'test'\n  ...\n# Subtest: frozen intents carry the fingerprint of exactly their text and conversation\nok 10 - frozen intents carry the fingerprint of exactly their text and conversation\n  ---\n  duration_ms: 1.181875\n  type: 'test'\n  ...\n# Subtest: an accepted record without a complete receipt for its own intent is unreadable\n    # Subtest: empty receipt\n    not ok 1 - empty receipt\n      ---\n      duration_ms: 12.88125\n      type: 'test'\n      location: '/Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:74:13'\n      failureType: 'testCodeFailure'\n      error: |-\n        empty receipt\n        + actual - expected\n        \n          {\n            connectionId: 1,\n        +   list: [\n        +     {\n        +       attempts: [\n        +         '2c074832-1b78-41a6-9867-e4899c110613'\n        +       ],\n        +       body: '{\"command_id\":\"web-f5f36986-bf71-413e-b6ec-a72025b296e6\",\"kind\":\"queue_next\",\"text\":\"stored for real\",\"expected_environment_id\":\"env-a\"}',\n        +       commandId: 'web-f5f36986-bf71-413e-b6ec-a72025b296e6',\n        +       conversationId: 'conv-1',\n        +       createdAt: 1792798324361,\n        +       definiteAttempts: [\n        +         '2c074832-1b78-41a6-9867-e4899c110613'\n        +       ],\n        +       environmentId: 'env-a',\n        +       fingerprint: 'e9816e7d20dfd15fb559359fb99f883d4134a6993b009509352b9804cb94e959',\n        +       problem: null,\n        +       receipt: {},\n        +       state: 'accepted',\n        +       status: 'queued',\n        +       targetKey: 'http://127.0.0.1:7411|conv-1',\n        +       text: 'stored for real',\n        +       v: 3\n        +     }\n        -   list: [],\n        -   unreadable: [\n        -     'web-f5f36986-bf71-413e-b6ec-a72025b296e6'\n            ],\n        +   unreadable: []\n          }\n        \n      code: 'ERR_ASSERTION'\n      name: 'AssertionError'\n      expected:\n        connectionId: 1\n        list:\n        unreadable:\n          0: 'web-f5f36986-bf71-413e-b6ec-a72025b296e6'\n      actual:\n        connectionId: 1\n        list:\n          0:\n            v: 3\n            targetKey: 'http://127.0.0.1:7411|conv-1'\n            conversationId: 'conv-1'\n            environmentId: 'env-a'\n            commandId: 'web-f5f36986-bf71-413e-b6ec-a72025b296e6'\n            body: '{\"command_id\":\"web-f5f36986-bf71-413e-b6ec-a72025b296e6\",\"kind\":\"queue_next\",\"text\":\"stored for real\",\"expected_environment_id\":\"env-a\"}'\n            text: 'stored for real'\n            fingerprint: 'e9816e7d20dfd15fb559359fb99f883d4134a6993b009509352b9804cb94e959'\n            createdAt: 1792798324361\n            state: 'accepted'\n            attempts:\n              0: '2c074832-1b78-41a6-9867-e4899c110613'\n            definiteAttempts:\n              0: '2c074832-1b78-41a6-9867-e4899c110613'\n            problem: ~\n            receipt:\n            status: 'queued'\n        unreadable:\n      operator: 'deepStrictEqual'\n      stack: |-\n        assertQuarantined (file:///Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:43:10)\n        TestContext.<anonymous> (file:///Users/zainzafar/\n\n... [20012 characters truncated] ...\n\nfixture-model'\n                permission_policy_ref: 'policy:fixture'\n                workspace: '/fixture/scratch'\n                settings_revision: 1\n            status: 'queued'\n        unreadable:\n      operator: 'deepStrictEqual'\n      stack: |-\n        assertQuarantined (file:///Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:43:10)\n        TestContext.<anonymous> (file:///Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:76:13)\n        async Test.run (node:internal/test_runner/test:1054:7)\n        async TestContext.<anonymous> (file:///Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:74:5)\n        async Test.run (node:internal/test_runner/test:1054:7)\n        async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n      ...\n    # Subtest: another command's receipt\n    not ok 7 - another command's receipt\n      ---\n      duration_ms: 0.5955\n      type: 'test'\n      location: '/Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:74:13'\n      failureType: 'testCodeFailure'\n      error: |-\n        another command's receipt\n        + actual - expected\n        \n          {\n            connectionId: 1,\n        +   list: [\n        +     {\n        +       attempts: [\n        +         '3a6f9498-ab5d-4fc4-804e-1f79a4dc7677'\n        +       ],\n        +       body: '{\"command_id\":\"web-f98d1769-fbd6-4da6-b9c8-974639da3087\",\"kind\":\"queue_next\",\"text\":\"stored for real\",\"expected_environment_id\":\"env-a\"}',\n        +       commandId: 'web-f98d1769-fbd6-4da6-b9c8-974639da3087',\n        +       conversationId: 'conv-1',\n        +       createdAt: 1792798324379,\n        +       definiteAttempts: [\n        +         '3a6f9498-ab5d-4fc4-804e-1f79a4dc7677'\n        +       ],\n        +       environmentId: 'env-a',\n        +       fingerprint: 'e9816e7d20dfd15fb559359fb99f883d4134a6993b009509352b9804cb94e959',\n        +       problem: null,\n        +       receipt: {\n        +         acceptance_state: 'accepted',\n        +         accepted_at: '2026-10-23T20:00:00.000Z',\n        +         command_id: 'web-someone-else',\n        +         conversation_id: 'conv-1',\n        +         event_seq: 1,\n        +         fingerprint: 'e9816e7d20dfd15fb559359fb99f883d4134a6993b009509352b9804cb94e959',\n        +         journal_generation: 1,\n        +         kind: 'queue_next',\n        +         origin_device: 'mac',\n        +         queue_position: 1,\n        +         resulting_revision: 1,\n        +         snapshot: {\n        +           harness: 'none (fixture)',\n        +           model: 'synthetic-fixture-model',\n        +           permission_policy_ref: 'policy:fixture',\n        +           settings_revision: 1,\n        +           workspace: '/fixture/scratch'\n        +         }\n        +       },\n        +       state: 'accepted',\n        +       status: 'queued',\n        +       targetKey: 'http://127.0.0.1:7411|conv-1',\n        +       text: 'stored for real',\n        +       v: 3\n        +     }\n        -   list: [],\n        -   unreadable: [\n        -     'web-f98d1769-fbd6-4da6-b9c8-974639da3087'\n            ],\n        +   unreadable: []\n          }\n        \n      code: 'ERR_ASSERTION'\n      name: 'AssertionError'\n      expected:\n        connectionId: 1\n        list:\n        unreadable:\n          0: 'web-f98d1769-fbd6-4da6-b9c8-974639da3087'\n      actual:\n        connectionId: 1\n        list:\n          0:\n            v: 3\n            targetKey: 'http://127.0.0.1:7411|conv-1'\n            conversationId: 'conv-1'\n            environmentId: 'env-a'\n            commandId: 'web-f98d1769-fbd6-4da6-b9c8-974639da3087'\n            body: '{\"command_id\":\"web-f98d1769-fbd6-4da6-b9c8-974639da3087\",\"kind\":\"queue_next\",\"text\":\"stored for real\",\"expected_environment_id\":\"env-a\"}'\n            text: 'stored for real'\n            fingerprint: 'e9816e7d20dfd15fb559359fb99f883d4134a6993b009509352b9804cb94e959'\n            createdAt: 1792798324379\n            state: 'accepted'\n            attempts:\n              0: '3a6f9498-ab5d-4fc4-804e-1f79a4dc7677'\n            definiteAttempts:\n              0: '3a6f9498-ab5d-4fc4-804e-1f79a4dc7677'\n            problem: ~\n            receipt:\n              command_id: 'web-someone-else'\n              conversation_id: 'conv-1'\n              kind: 'queue_next'\n              fingerprint: 'e9816e7d20dfd15fb559359fb99f883d4134a6993b009509352b9804cb94e959'\n              origin_device: 'mac'\n              acceptance_state: 'accepted'\n              queue_position: 1\n              journal_generation: 1\n              event_seq: 1\n              resulting_revision: 1\n              accepted_at: '2026-10-23T20:00:00.000Z'\n              snapshot:\n                harness: 'none (fixture)'\n                model: 'synthetic-fixture-model'\n                permission_policy_ref: 'policy:fixture'\n                workspace: '/fixture/scratch'\n                settings_revision: 1\n            s"
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01WfuuhLYQ9JDT1VcybcndnH",
+      "source_use_line": 187,
+      "source_result_line": 189,
+      "use_timestamp": "2026-10-23T23:32:15.136Z",
+      "result_timestamp": "2026-10-23T23:32:15.147Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01WfuuhLYQ9JDT1VcybcndnH",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node --test --test-reporter=dot apps/web/tests/*.test.mjs",
+          "description": "Rerun pre-fix tests with compact reporter for counts",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": true,
+      "numeric_exit_code": null,
+      "display_content": {
+        "path": "repair-checks/receipt-repair-toolu_01WfuuhLYQ9JDT1VcybcndnH.display.txt",
+        "sha256": "76f09a02c468a20505d47b2f73ee83770bc27a838993a5ce0884e2590fed15ce",
+        "bytes": 557,
+        "kind": "exact native error/denial display; failure output may be truncated"
+      },
+      "native_result_metadata": "Error: Permission for this tool use was denied. It requires approval, and this session has no approval surface \u2014 nobody can answer a permission prompt here \u2014 so it was denied automatically. The action was NOT performed; do not claim it succeeded, and do not retry it: this action, and anything else that requires approval, will be denied the same way for the rest of this session. Tell the user what was blocked and why you needed it, then continue with the parts of the task that do not require approval. What required approval: This command requires approval"
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01GwPVcZLwgjtnYoQqFShNSK",
+      "source_use_line": 277,
+      "source_result_line": 278,
+      "use_timestamp": "2026-10-23T23:33:54.724Z",
+      "result_timestamp": "2026-10-23T23:33:54.914Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01GwPVcZLwgjtnYoQqFShNSK",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxfmt/bin/oxfmt --config apps/web/.oxfmtrc.json --write apps/web/src apps/web/tests",
+          "description": "Format web sources and tests",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false,
+        "staleReadFileStateHint": "[This command modified 1 file you've previously read: apps/web/src/intake/pending-store.ts. Call Read before editing.]"
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01GwPVcZLwgjtnYoQqFShNSK.stdout.txt",
+        "sha256": "2decf06f491c5b10627ae62671dda9ebf5270da6f4ee6642be6407166f2508f5",
+        "bytes": 45,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01GwPVcZLwgjtnYoQqFShNSK.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_018zejeFvAV9cSXV9Fdr7cQ4",
+      "source_use_line": 279,
+      "source_result_line": 280,
+      "use_timestamp": "2026-10-23T23:33:58.397Z",
+      "result_timestamp": "2026-10-23T23:33:58.855Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_018zejeFvAV9cSXV9Fdr7cQ4",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node --test apps/web/tests/*.test.mjs",
+          "description": "Run web Node tests after the fix",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_018zejeFvAV9cSXV9Fdr7cQ4.stdout.txt",
+        "sha256": "2d6cfbda4a08f5642b121b108099afd82f12119fae876aae9b2749bca50e0164",
+        "bytes": 11314,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_018zejeFvAV9cSXV9Fdr7cQ4.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_013zu4biWJGgR4PuqzroBwYg",
+      "source_use_line": 377,
+      "source_result_line": 378,
+      "use_timestamp": "2026-10-23T23:35:33.955Z",
+      "result_timestamp": "2026-10-23T23:35:34.149Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_013zu4biWJGgR4PuqzroBwYg",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxfmt/bin/oxfmt --config apps/web/.oxfmtrc.json --write apps/web/src apps/web/tests",
+          "description": "Format web sources and tests",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_013zu4biWJGgR4PuqzroBwYg.stdout.txt",
+        "sha256": "4d848670795219dfb6cbafa865782b704d74db09c684046d729e8158f819f3e0",
+        "bytes": 45,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_013zu4biWJGgR4PuqzroBwYg.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01CH2BAw5EyN68Wu1iDdBcec",
+      "source_use_line": 392,
+      "source_result_line": 393,
+      "use_timestamp": "2026-10-23T23:35:52.789Z",
+      "result_timestamp": "2026-10-23T23:35:52.982Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01CH2BAw5EyN68Wu1iDdBcec",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxfmt/bin/oxfmt --config apps/web/.oxfmtrc.json --write apps/web/src apps/web/tests",
+          "description": "Format web sources and tests",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01CH2BAw5EyN68Wu1iDdBcec.stdout.txt",
+        "sha256": "2decf06f491c5b10627ae62671dda9ebf5270da6f4ee6642be6407166f2508f5",
+        "bytes": 45,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01CH2BAw5EyN68Wu1iDdBcec.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_016p6RwfqHRPuBne3M4KMNxT",
+      "source_use_line": 408,
+      "source_result_line": 409,
+      "use_timestamp": "2026-10-23T23:36:10.215Z",
+      "result_timestamp": "2026-10-23T23:36:10.393Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_016p6RwfqHRPuBne3M4KMNxT",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxfmt/bin/oxfmt --config apps/web/.oxfmtrc.json --write apps/web/src apps/web/tests",
+          "description": "Format web sources and tests",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_016p6RwfqHRPuBne3M4KMNxT.stdout.txt",
+        "sha256": "89d592a82cae72e2cd2c2f7303929966ee0f23ff5109236921a56bd025f68fe8",
+        "bytes": 45,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_016p6RwfqHRPuBne3M4KMNxT.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01739FoFW8gtqmaQyrQCJVKG",
+      "source_use_line": 410,
+      "source_result_line": 411,
+      "use_timestamp": "2026-10-23T23:36:11.365Z",
+      "result_timestamp": "2026-10-23T23:36:11.596Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01739FoFW8gtqmaQyrQCJVKG",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/typescript/bin/tsc --noEmit --project apps/web/tsconfig.json",
+          "description": "Typecheck web app",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01739FoFW8gtqmaQyrQCJVKG.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01739FoFW8gtqmaQyrQCJVKG.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01SAh49L4VtCW3aH9YHWujTH",
+      "source_use_line": 412,
+      "source_result_line": 413,
+      "use_timestamp": "2026-10-23T23:36:12.615Z",
+      "result_timestamp": "2026-10-23T23:36:12.765Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01SAh49L4VtCW3aH9YHWujTH",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxlint/bin/oxlint --config apps/web/.oxlintrc.json apps/web/src apps/web/tests",
+          "description": "Lint web sources and tests",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01SAh49L4VtCW3aH9YHWujTH.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01SAh49L4VtCW3aH9YHWujTH.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01KSJMGSWXubwnfQCAZcBsYG",
+      "source_use_line": 414,
+      "source_result_line": 415,
+      "use_timestamp": "2026-10-23T23:36:13.793Z",
+      "result_timestamp": "2026-10-23T23:36:13.961Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01KSJMGSWXubwnfQCAZcBsYG",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxfmt/bin/oxfmt --config apps/web/.oxfmtrc.json --check apps/web/src apps/web/tests",
+          "description": "Check web formatting",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01KSJMGSWXubwnfQCAZcBsYG.stdout.txt",
+        "sha256": "1a756c2aa6b3aad0add9a37d2b95ad6b6d160b0aae0cf37f6e8a37e2c89fdb96",
+        "bytes": 111,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01KSJMGSWXubwnfQCAZcBsYG.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01AsRDk2dVR6Zwevz4Cc9YBv",
+      "source_use_line": 416,
+      "source_result_line": 417,
+      "use_timestamp": "2026-10-23T23:36:17.920Z",
+      "result_timestamp": "2026-10-23T23:36:18.363Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01AsRDk2dVR6Zwevz4Cc9YBv",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node --test apps/web/tests/*.test.mjs",
+          "description": "Run web Node tests on final source",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01AsRDk2dVR6Zwevz4Cc9YBv.stdout.txt",
+        "sha256": "d515cc90a7a5117616762d991c88fc30733c342c7a9a25d444e8a2b8d961d49b",
+        "bytes": 11315,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01AsRDk2dVR6Zwevz4Cc9YBv.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_019aCh294y9MBkTuMeFGR5Zc",
+      "source_use_line": 418,
+      "source_result_line": 419,
+      "use_timestamp": "2026-10-23T23:36:18.929Z",
+      "result_timestamp": "2026-10-23T23:36:19.280Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_019aCh294y9MBkTuMeFGR5Zc",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/vite/bin/vite.js build apps/web",
+          "description": "Build web app",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_019aCh294y9MBkTuMeFGR5Zc.stdout.txt",
+        "sha256": "0569c0a1e4346ee9b50ebc1ecba680c4d6668c5a3391fc2d40ae23063c310909",
+        "bytes": 14282,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_019aCh294y9MBkTuMeFGR5Zc.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_014oc8Tbqr3EkbxABJdXmNVC",
+      "source_use_line": 420,
+      "source_result_line": 421,
+      "use_timestamp": "2026-10-23T23:36:19.684Z",
+      "result_timestamp": "2026-10-23T23:36:20.035Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_014oc8Tbqr3EkbxABJdXmNVC",
+        "name": "Bash",
+        "input": {
+          "command": "cargo fmt --manifest-path crates/intake/Cargo.toml --check",
+          "description": "Check Rust formatting",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_014oc8Tbqr3EkbxABJdXmNVC.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_014oc8Tbqr3EkbxABJdXmNVC.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01DRW7aerXrFED82z4qYmHvz",
+      "source_use_line": 422,
+      "source_result_line": 424,
+      "use_timestamp": "2026-10-23T23:36:23.655Z",
+      "result_timestamp": "2026-10-23T23:36:25.374Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01DRW7aerXrFED82z4qYmHvz",
+        "name": "Bash",
+        "input": {
+          "command": "CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo test --manifest-path crates/intake/Cargo.toml",
+          "description": "Run Rust intake tests",
+          "timeout": 600000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false,
+        "persistedOutputPath": "/Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-zenro/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b9yuo49dl.txt",
+        "persistedOutputSize": 31559
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01DRW7aerXrFED82z4qYmHvz.stdout.txt",
+        "sha256": "4399160820fb5b3006961b9e310a0a2866f8c6021cebc67fb295af94f0516715",
+        "bytes": 30000,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01DRW7aerXrFED82z4qYmHvz.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      },
+      "native_display_content": "<persisted-output>\nOutput too large (30.8KB). Full output saved to: /Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-zenro/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b9yuo49dl.txt\n\nPreview (first 2KB):\nwarning: output of `xcrun` while finding MacOSX.sdk\n  |\n  = note: xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-aw0tyc0L' (errno=Operation not permitted)\n          2026-10-24 01:48:18.508 xcodebuild[29208:13760100]  DVTFilePathFSEvents: Failed to start fs event stream.\n          2026-10-24 01:48:19.004 xcodebuild[29247:13760808]  DVTFilePathFSEvents: Failed to start fs event stream.\n          xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-6EFOBfMP' (errno=Operation not permitted)\n          2026-10-24 01:48:19.564 xcodebuild[29268:13761701]  DVTFilePathFSEvents: Failed to start fs event stream.\n\nwarning: linker stderr: cc: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-3kjoiWW2' (errno=Operation not permitted)\n         2026-10-24 01:48:20.216 xcodebuild[29311:13762282]  DVTFilePathFSEvents: Failed to start fs event stream.\n         cc: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-Oh1W8r1B' (errno=Operation not permitted)\n         2026-10-24 01:48:20.871 xcodebuild[29364:13762459]  DVTFilePathFSEvents: Failed to start fs event stream.\n  |\n  = note: `#[warn(linker_messages)]` on by default\n\nwarning: `zenro-intake` (lib test) generated 2 warnings\nwarning: output of `xcrun` while finding MacOSX.sdk\n  |\n  = note: xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-rrgnVvW3' (errno=Operation not permitted)\n          2026-10-24 01:48:22.889 xcodebuild[29472:13763592]  DVTFilePathFSEvents: Failed to start fs event stream.\n          2026-10-24 01:48:23.293 xcodebuild[29496:13763685]  DVTFilePathFSEvents: Failed to start fs event stream.\n          xcrun: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-raz5rqFf' (errno=Operation not permitted)\n...\n</persisted-output>",
+      "full_captured_output": {
+        "path": "repair-checks/rust-tests-full.txt",
+        "sha256": "c7726dd63d51b3f9191bfc2d3240f8ee0d865759f34dfd0f3d19935a5411f5c9",
+        "bytes": 31559,
+        "kind": "byte-for-byte original spooled Zenro test output; combined display stream, not reconstructed stderr"
+      },
+      "full_output_original": "/Users/zainzafar/.claude/projects/-Users-zainzafar-projects-fun-zenro/eb931c41-fef0-4d5c-b5cb-e4b30fc2fb37/tool-results/b9yuo49dl.txt",
+      "verified_summary": {
+        "passed": 49,
+        "failed": 0,
+        "summaries": 17,
+        "nonempty": 14
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01VB661nqj6i3z4TwsyANroC",
+      "source_use_line": 423,
+      "source_result_line": 425,
+      "use_timestamp": "2026-10-23T23:36:24.494Z",
+      "result_timestamp": "2026-10-23T23:36:25.576Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01VB661nqj6i3z4TwsyANroC",
+        "name": "Bash",
+        "input": {
+          "command": "CARGO_HOME=/tmp/zenro-m1-builder/cargo-home cargo clippy --manifest-path crates/intake/Cargo.toml --all-targets -- -D warnings",
+          "description": "Run Clippy with warnings as errors",
+          "timeout": 600000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01VB661nqj6i3z4TwsyANroC.stdout.txt",
+        "sha256": "6c3d359377f15d28cb98c3f24d30de21b3c8bb8fee7241fa5d48b2bbd482a761",
+        "bytes": 71,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01VB661nqj6i3z4TwsyANroC.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01CemikzBE3Nn1LhJCKupyDA",
+      "source_use_line": 472,
+      "source_result_line": 473,
+      "use_timestamp": "2026-10-23T23:37:42.854Z",
+      "result_timestamp": "2026-10-23T23:37:42.976Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01CemikzBE3Nn1LhJCKupyDA",
+        "name": "Bash",
+        "input": {
+          "command": "python3 agent-workspace-plan/tools/check_plan.py",
+          "description": "Run plan consistency checker",
+          "timeout": 120000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-repair-toolu_01CemikzBE3Nn1LhJCKupyDA.stdout.txt",
+        "sha256": "c890e0c1e25762394f6a8a486e038bb7ac7f98e824aa446e64f69344cca91687",
+        "bytes": 248,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-repair-toolu_01CemikzBE3Nn1LhJCKupyDA.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-repair",
+      "tool_id": "toolu_01J3VWPyhNpvtQqzWP9DTNuS",
+      "source_use_line": 476,
+      "source_result_line": 477,
+      "use_timestamp": "2026-10-23T23:37:47.121Z",
+      "result_timestamp": "2026-10-23T23:37:48.449Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01J3VWPyhNpvtQqzWP9DTNuS",
+        "name": "Bash",
+        "input": {
+          "command": "git status --short",
+          "description": "Show changed files"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": true,
+      "numeric_exit_code": 128,
+      "display_content": {
+        "path": "repair-checks/receipt-repair-toolu_01J3VWPyhNpvtQqzWP9DTNuS.display.txt",
+        "sha256": "25c2ea8a65fdb421c447293cdfb7401f5331e89ec63202c2ab76524590ab091e",
+        "bytes": 372,
+        "kind": "exact native error/denial display; failure output may be truncated"
+      },
+      "native_result_metadata": "Error: Exit code 128\ngit: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-FN4at3yu' (errno=Operation not permitted)\ngit: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-Hx2lLpHv' (errno=Operation not permitted)\nfatal: unable to access '/Users/zainzafar/.gitconfig': Operation not permitted"
+    },
+    {
+      "run": "receipt-enum",
+      "tool_id": "toolu_01KXNmLB2ewUjUFS57Qr7pzz",
+      "source_use_line": 8,
+      "source_result_line": 10,
+      "use_timestamp": "2026-10-23T23:40:31.017Z",
+      "result_timestamp": "2026-10-23T23:40:31.736Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01KXNmLB2ewUjUFS57Qr7pzz",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node --test apps/web/tests/*.test.mjs",
+          "description": "Run web Node tests before the guard fix",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": true,
+      "numeric_exit_code": 1,
+      "display_content": {
+        "path": "repair-checks/receipt-enum-toolu_01KXNmLB2ewUjUFS57Qr7pzz.display.txt",
+        "sha256": "ef612a4fc255f7dc356662f31c7edef5cca590737360773092ea55e9639e990c",
+        "bytes": 10040,
+        "kind": "exact native error/denial display; failure output may be truncated"
+      },
+      "native_result_metadata": "Error: Exit code 1\nTAP version 13\n# Subtest: A's lost reply survives B's later refusal when A started first\nok 1 - A's lost reply survives B's later refusal when A started first\n  ---\n  duration_ms: 12.796667\n  type: 'test'\n  ...\n# Subtest: a stale tab's early refusal cannot settle an attempt another tab started\nok 2 - a stale tab's early refusal cannot settle an attempt another tab started\n  ---\n  duration_ms: 0.840625\n  type: 'test'\n  ...\n# Subtest: a lost overlapping write never makes the command discardable\nok 3 - a lost overlapping write never makes the command discardable\n  ---\n  duration_ms: 0.9955\n  type: 'test'\n  ...\n# Subtest: Hide judges the stored record, not the caller's stale copy\nok 4 - Hide judges the stored record, not the caller's stale copy\n  ---\n  duration_ms: 0.485708\n  type: 'test'\n  ...\n# Subtest: the frozen body carries the expected environment as a precondition\nok 5 - the frozen body carries the expected environment as a precondition\n  ---\n  duration_ms: 3.222125\n  type: 'test'\n  ...\n# Subtest: after a backend swap the old intent is refused locally once the new environment is known\nok 6 - after a backend swap the old intent is refused locally once the new environment is known\n  ---\n  duration_ms: 1.111125\n  type: 'test'\n  ...\n# Subtest: if the swap races the retry, the server refuses before storing anything\nok 7 - if the swap races the retry, the server refuses before storing anything\n  ---\n  duration_ms: 9.206791\n  type: 'test'\n  ...\n# Subtest: a receipt from another environment never confirms the intent\nok 8 - a receipt from another environment never confirms the intent\n  ---\n  duration_ms: 1.209125\n  type: 'test'\n  ...\n# Subtest: matches the fingerprint the Rust server computes for the published vector\nok 9 - matches the fingerprint the Rust server computes for the published vector\n  ---\n  duration_ms: 5.40225\n  type: 'test'\n  ...\n# Subtest: frozen intents carry the fingerprint of exactly their text and conversation\nok 10 - frozen intents carry the fingerprint of exactly their text and conversation\n  ---\n  duration_ms: 1.414\n  type: 'test'\n  ...\n# Subtest: an accepted record without a complete receipt for its own intent is unreadable\n    # Subtest: empty receipt\n    ok 1 - empty receipt\n      ---\n      duration_ms: 12.901708\n      type: 'test'\n      ...\n    # Subtest: missing receipt\n    ok 2 - missing receipt\n      ---\n      duration_ms: 0.873209\n      type: 'test'\n      ...\n    # Subtest: null receipt\n    ok 3 - null receipt\n      ---\n      duration_ms: 1.108917\n      type: 'test'\n      ...\n    # Subtest: receipt without snapshot\n    ok 4 - receipt without snapshot\n      ---\n      duration_ms: 0.625792\n      type: 'test'\n      ...\n    # Subtest: non-string snapshot model\n    ok 5 - non-string snapshot model\n      ---\n      duration_ms: 1.275375\n      type: 'test'\n      ...\n    # Subtest: non-numeric queue position\n    ok 6 - non-numeric queue position\n      ---\n      duration_ms: 0.613\n      type: 'test'\n      ...\n    # Subtest: another command's receipt\n    ok 7 - another command's receipt\n      ---\n      duration_ms: 0.481042\n      type: 'test'\n      ...\n    # Subtest: another conversation's receipt\n    ok 8 - another conversation's receipt\n      ---\n      duration_ms: 0.600834\n      type: 'test'\n      ...\n    # Subtest: another kind's receipt\n    ok 9 - another kind's receipt\n      ---\n      duration_ms: 1.311625\n      type: 'test'\n      ...\n    # Subtest: another intent's receipt\n    ok 10 - another intent's receipt\n      ---\n      duration_ms: 0.548084\n      type: 'test'\n      ...\n    # Subtest: non-string problem\n    ok 11 - non-string problem\n      ---\n      duration_ms: 0.979167\n      type: 'test'\n      ...\n    # Subtest: missing problem\n    ok 12 - missing problem\n      ---\n      duration_ms: 0.5075\n      type: 'test'\n      ...\n    # Subtest: non-string status\n    ok 13 - non-string status\n      ---\n      duration_ms: 0.371916\n      type: 'test'\n      ...\n    # Subtest: unknown state with a matching receipt\n    not ok 14 - unknown state with a matching receipt\n      ---\n      duration_ms: 1.504917\n      type: 'test'\n      location: '/Users/zainzafar/projects/fun/zenro/apps/web/tests/intake-persisted.test.mjs:77:13'\n      failureType: 'testCodeFailure'\n      error: |-\n        unknown state with a matching receipt\n        + actual - expected\n        \n          {\n            connectionId: 1,\n        +   list: [\n        +     {\n        +       attempts: [\n        +         '33c5bf2b-fc85-4a3f-97c9-7d1c0675f00a'\n        +       ],\n        +       body: '{\"command_id\":\"web-f4283b72-d3d4-48f1-a2d4-6518a16c2671\",\"kind\":\"queue_next\",\"text\":\"stored for real\",\"expected_environment_id\":\"env-a\"}',\n        +       commandId: 'web-f4283b72-d3d4-48f1-a2d4-6518a16c2671',\n        +       conversationId: 'conv-1',\n        +       createdAt: 1792798831485,\n        +       definiteAttempts: [\n        +         '33c5bf2b-fc85-4a3f-97c9-7d1c0675f00a'\n        +       ],\n        +       environmentId\n\n... [11283 characters truncated] ...\n\ned commands with their original ID, body and binding\n  ---\n  duration_ms: 3.786875\n  type: 'test'\n  ...\n# Subtest: two tabs sending at once keep distinct identities and never overwrite each other\nok 17 - two tabs sending at once keep distinct identities and never overwrite each other\n  ---\n  duration_ms: 6.390375\n  type: 'test'\n  ...\n# Subtest: a stale tab cannot downgrade an accepted command back to unconfirmed\nok 18 - a stale tab cannot downgrade an accepted command back to unconfirmed\n  ---\n  duration_ms: 9.299667\n  type: 'test'\n  ...\n# Subtest: records are scoped to their target and cannot be sent to another\nok 19 - records are scoped to their target and cannot be sent to another\n  ---\n  duration_ms: 0.771083\n  type: 'test'\n  ...\n# Subtest: unreadable or older-version records are reported, kept, and never shown as nothing\nok 20 - unreadable or older-version records are reported, kept, and never shown as nothing\n  ---\n  duration_ms: 0.537541\n  type: 'test'\n  ...\n# Subtest: retention drops only old accepted records, never unresolved ones\nok 21 - retention drops only old accepted records, never unresolved ones\n  ---\n  duration_ms: 7.169167\n  type: 'test'\n  ...\n# Subtest: unconfirmed records cannot be dismissed\nok 22 - unconfirmed records cannot be dismissed\n  ---\n  duration_ms: 0.361416\n  type: 'test'\n  ...\n# Subtest: work finishing after a connection switch never shows the old target's records\nok 23 - work finishing after a connection switch never shows the old target's records\n  ---\n  duration_ms: 0.295667\n  type: 'test'\n  ...\n# Subtest: drafts are tab-local and loading anything sends nothing\nok 24 - drafts are tab-local and loading anything sends nothing\n  ---\n  duration_ms: 0.454708\n  type: 'test'\n  ...\n# Subtest: a reply lost after commit, then retry, replays the frozen body under the same ID\nok 25 - a reply lost after commit, then retry, replays the frozen body under the same ID\n  ---\n  duration_ms: 13.990583\n  type: 'test'\n  ...\n# Subtest: a timeout after commit is unknown; checking then confirms the stored receipt\nok 26 - a timeout after commit is unknown; checking then confirms the stored receipt\n  ---\n  duration_ms: 22.364709\n  type: 'test'\n  ...\n# Subtest: nothing is sent unless the intention and the attempt are durably recorded\nok 27 - nothing is sent unless the intention and the attempt are durably recorded\n  ---\n  duration_ms: 0.763041\n  type: 'test'\n  ...\n# Subtest: a GET 404 is not proof: the command stays unconfirmed and retry can still store it\nok 28 - a GET 404 is not proof: the command stays unconfirmed and retry can still store it\n  ---\n  duration_ms: 1.016416\n  type: 'test'\n  ...\n# Subtest: a 502 after commit stays uncertain, and a later 400 keeps it unconfirmed\nok 29 - a 502 after commit stays uncertain, and a later 400 keeps it unconfirmed\n  ---\n  duration_ms: 1.648333\n  type: 'test'\n  ...\n# Subtest: a refusal never makes the command discardable, even on its first attempt\nok 30 - a refusal never makes the command discardable, even on its first attempt\n  ---\n  duration_ms: 0.539916\n  type: 'test'\n  ...\n# Subtest: same-ID conflict keeps the original text and never resends under a new ID\nok 31 - same-ID conflict keeps the original text and never resends under a new ID\n  ---\n  duration_ms: 0.439458\n  type: 'test'\n  ...\n# Subtest: a GET receipt for a different intent under our ID never marks our text accepted\nok 32 - a GET receipt for a different intent under our ID never marks our text accepted\n  ---\n  duration_ms: 0.588916\n  type: 'test'\n  ...\n# Subtest: a send interrupted by a reload counts as uncertain\nok 33 - a send interrupted by a reload counts as uncertain\n  ---\n  duration_ms: 0.632541\n  type: 'test'\n  ...\n# Subtest: loopback http roots are accepted and bound to origin plus conversation\nok 34 - loopback http roots are accepted and bound to origin plus conversation\n  ---\n  duration_ms: 0.46425\n  type: 'test'\n  ...\n# Subtest: unsafe targets are refused before a token could be sent\nok 35 - unsafe targets are refused before a token could be sent\n  ---\n  duration_ms: 0.091\n  type: 'test'\n  ...\n# Subtest: only the address and conversation are remembered, never a token\nok 36 - only the address and conversation are remembered, never a token\n  ---\n  duration_ms: 0.429209\n  type: 'test'\n  ...\n# Subtest: queue rows follow server positions, not local send times\nok 37 - queue rows follow server positions, not local send times\n  ---\n  duration_ms: 3.5425\n  type: 'test'\n  ...\n# Subtest: local text is never attached to rows a verified receipt does not prove\nok 38 - local text is never attached to rows a verified receipt does not prove\n  ---\n  duration_ms: 0.441291\n  type: 'test'\n  ...\n# Subtest: malformed server data is rejected rather than shown as an empty queue\nok 39 - malformed server data is rejected rather than shown as an empty queue\n  ---\n  duration_ms: 0.136042\n  type: 'test'\n  ...\n1..39\n# tests 62\n# suites 0\n# pass 59\n# fail 3\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 328.914042"
+    },
+    {
+      "run": "receipt-enum",
+      "tool_id": "toolu_01JznU3c58YaTxvBXTm4qgUj",
+      "source_use_line": 32,
+      "source_result_line": 33,
+      "use_timestamp": "2026-10-23T23:40:37.024Z",
+      "result_timestamp": "2026-10-23T23:40:37.204Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01JznU3c58YaTxvBXTm4qgUj",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxfmt/bin/oxfmt --config apps/web/.oxfmtrc.json --write apps/web/src apps/web/tests",
+          "description": "Format web sources and tests",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-enum-toolu_01JznU3c58YaTxvBXTm4qgUj.stdout.txt",
+        "sha256": "0c9d596463ce6bd9e0ad2080826d92c60d86d00c2961e7c7badd28d3f60630bb",
+        "bytes": 45,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-enum-toolu_01JznU3c58YaTxvBXTm4qgUj.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-enum",
+      "tool_id": "toolu_01BiNou7sZoNVbGArGwJbcKx",
+      "source_use_line": 34,
+      "source_result_line": 35,
+      "use_timestamp": "2026-10-23T23:40:39.795Z",
+      "result_timestamp": "2026-10-23T23:40:40.239Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01BiNou7sZoNVbGArGwJbcKx",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node --test apps/web/tests/*.test.mjs",
+          "description": "Run web Node tests after the guard fix",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-enum-toolu_01BiNou7sZoNVbGArGwJbcKx.stdout.txt",
+        "sha256": "c8bdc5ebbed81f1e06c553538376b11c5eafeec97c00450c941b7567c6331355",
+        "bytes": 11649,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-enum-toolu_01BiNou7sZoNVbGArGwJbcKx.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-enum",
+      "tool_id": "toolu_01AXoEoGLRKaCYJ1bFGyogN4",
+      "source_use_line": 36,
+      "source_result_line": 37,
+      "use_timestamp": "2026-10-23T23:40:40.876Z",
+      "result_timestamp": "2026-10-23T23:40:41.079Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01AXoEoGLRKaCYJ1bFGyogN4",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/typescript/bin/tsc --noEmit --project apps/web/tsconfig.json",
+          "description": "Typecheck web app",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-enum-toolu_01AXoEoGLRKaCYJ1bFGyogN4.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-enum-toolu_01AXoEoGLRKaCYJ1bFGyogN4.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-enum",
+      "tool_id": "toolu_01EQr3hZUmETFktUs1dFuuxx",
+      "source_use_line": 38,
+      "source_result_line": 39,
+      "use_timestamp": "2026-10-23T23:40:41.990Z",
+      "result_timestamp": "2026-10-23T23:40:42.134Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01EQr3hZUmETFktUs1dFuuxx",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxlint/bin/oxlint --config apps/web/.oxlintrc.json apps/web/src apps/web/tests",
+          "description": "Lint web sources and tests",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-enum-toolu_01EQr3hZUmETFktUs1dFuuxx.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-enum-toolu_01EQr3hZUmETFktUs1dFuuxx.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-enum",
+      "tool_id": "toolu_014zZTasRxB3VA9HWeKqsioq",
+      "source_use_line": 40,
+      "source_result_line": 41,
+      "use_timestamp": "2026-10-23T23:40:43.624Z",
+      "result_timestamp": "2026-10-23T23:40:43.790Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_014zZTasRxB3VA9HWeKqsioq",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/oxfmt/bin/oxfmt --config apps/web/.oxfmtrc.json --check apps/web/src apps/web/tests",
+          "description": "Check web formatting",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-enum-toolu_014zZTasRxB3VA9HWeKqsioq.stdout.txt",
+        "sha256": "7a5873d69909f4a6ae4b8972abc5cfe7dfb2ab3a98ce811a91e7777072e0d484",
+        "bytes": 111,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-enum-toolu_014zZTasRxB3VA9HWeKqsioq.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-enum",
+      "tool_id": "toolu_01577W5e3TiUQ8LeFkhqFqzY",
+      "source_use_line": 42,
+      "source_result_line": 43,
+      "use_timestamp": "2026-10-23T23:40:44.222Z",
+      "result_timestamp": "2026-10-23T23:40:44.536Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_01577W5e3TiUQ8LeFkhqFqzY",
+        "name": "Bash",
+        "input": {
+          "command": "NODE_DISABLE_COMPILE_CACHE=1 /Users/zainzafar/.hermes/node/bin/node apps/web/node_modules/vite/bin/vite.js build apps/web",
+          "description": "Build web app",
+          "timeout": 300000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-enum-toolu_01577W5e3TiUQ8LeFkhqFqzY.stdout.txt",
+        "sha256": "4db5ae68108b27bba92e8ca9700da070f3c2fc36daf6695488ebc3feb5e71b2b",
+        "bytes": 14282,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-enum-toolu_01577W5e3TiUQ8LeFkhqFqzY.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    },
+    {
+      "run": "receipt-enum",
+      "tool_id": "toolu_0173BeqY7yAQoVzfr2T2bgtn",
+      "source_use_line": 59,
+      "source_result_line": 60,
+      "use_timestamp": "2026-10-23T23:41:09.600Z",
+      "result_timestamp": "2026-10-23T23:41:09.726Z",
+      "tool_use": {
+        "type": "tool_use",
+        "id": "toolu_0173BeqY7yAQoVzfr2T2bgtn",
+        "name": "Bash",
+        "input": {
+          "command": "python3 agent-workspace-plan/tools/check_plan.py",
+          "description": "Run plan consistency checker",
+          "timeout": 120000
+        },
+        "caller": {
+          "type": "direct"
+        }
+      },
+      "is_error": false,
+      "numeric_exit_code": null,
+      "native_metadata_other": {
+        "interrupted": false,
+        "isImage": false,
+        "noOutputExpected": false
+      },
+      "interrupted": false,
+      "stdout": {
+        "path": "repair-checks/receipt-enum-toolu_0173BeqY7yAQoVzfr2T2bgtn.stdout.txt",
+        "sha256": "c890e0c1e25762394f6a8a486e038bb7ac7f98e824aa446e64f69344cca91687",
+        "bytes": 248,
+        "kind": "exact serialized native stdout"
+      },
+      "stderr": {
+        "path": "repair-checks/receipt-enum-toolu_0173BeqY7yAQoVzfr2T2bgtn.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "kind": "exact serialized native stderr"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Exit code 128
+git: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-FN4at3yu' (errno=Operation not permitted)
+git: error: couldn't create cache file '/var/folders/ww/lsng5qb94gz9sddyq9blnwj80000gn/T/xcrun_db-Hx2lLpHv' (errno=Operation not permitted)
+fatal: unable to access '/Users/zainzafar/.gitconfig': Operation not permitted

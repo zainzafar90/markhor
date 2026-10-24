@@ -1,0 +1,48 @@
+{
+  "uid": 501,
+  "user": "zainzafar",
+  "logname": "zainzafar",
+  "home": "/Users/zainzafar",
+  "cwd": "/Users/zainzafar/projects/fun/zenro",
+  "path_resolved_claude": "/Users/zainzafar/.local/bin/claude",
+  "explicit_claude": "/Users/zainzafar/.local/bin/claude",
+  "resolved_explicit_claude": "/Users/zainzafar/.local/share/claude/versions/2.1.309",
+  "configuration_location_overrides": {},
+  "explicit_builder_environment_keys": [
+    "HOME",
+    "USER",
+    "LOGNAME",
+    "PATH",
+    "SHELL",
+    "TMPDIR",
+    "LANG",
+    "LC_ALL",
+    "TERM",
+    "__CF_USER_TEXT_ENCODING",
+    "NODE_DISABLE_COMPILE_CACHE",
+    "CARGO_HOME",
+    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB",
+    "DISABLE_AUTOUPDATER"
+  ],
+  "overrides_in_explicit_builder_environment": {},
+  "shell_alias_definitions_read": false,
+  "credential_values_read_or_output": false,
+  "process_inventory": {
+    "exit_code": 0,
+    "stderr_present": false,
+    "claude_processes": [
+      {
+        "pid": "18121",
+        "executable": "claude"
+      },
+      {
+        "pid": "21757",
+        "executable": "claude"
+      },
+      {
+        "pid": "53558",
+        "executable": "/Users/zainzafar/Library/Application Support/Claude/claude-code/2.1.308/a93ded4b1b47/claude.app/Contents/MacOS/claude"
+      }
+    ]
+  }
+}
