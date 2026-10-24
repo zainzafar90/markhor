@@ -10,6 +10,8 @@ use zenro_contract::harness::Harness;
 use crate::dispatch::pump::pump_events;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
+use crate::process::own::{owned_process, remember_process};
+use crate::process::record::OwnedProcess;
 use crate::queue::claim::Claim;
 use crate::run::record::{RunOutcome, RunScope, record_end};
 
@@ -67,10 +69,12 @@ async fn drive(
         resume: claim.resume,
     };
 
-    let handle = match start_turn(ctx, claim.harness, request).await {
-        Ok(handle) => handle,
+    let (handle, owned) = match start_turn(ctx, claim.harness, request).await {
+        Ok(started) => started,
         Err(outcome) => return finish(ctx, scope, outcome).await,
     };
+
+    remember_process(&ctx.store, owned).await;
 
     ctx.active_runs
         .attach_decisions(scope.run_id, handle.decisions.clone());
@@ -84,7 +88,7 @@ async fn start_turn(
     ctx: &Arc<Dispatcher>,
     harness: Harness,
     request: TurnRequest,
-) -> Result<TurnHandle, RunOutcome> {
+) -> Result<(TurnHandle, Option<OwnedProcess>), RunOutcome> {
     let Some(adapter) = ctx.adapters.get(harness).cloned() else {
         return Err(RunOutcome::Ended {
             status: RunEndStatus::Failed,
@@ -94,14 +98,21 @@ async fn start_turn(
             )),
         });
     };
+    let run_id = request.run_id;
     let started = tokio::time::timeout(
         START_TIMEOUT,
-        tokio::task::spawn_blocking(move || adapter.start_turn(request)),
+        tokio::task::spawn_blocking(move || {
+            adapter.start_turn(request).map(|handle| {
+                let owned = owned_process(run_id, handle.process_group);
+
+                (handle, owned)
+            })
+        }),
     )
     .await;
 
     match started {
-        Ok(Ok(Ok(handle))) => Ok(handle),
+        Ok(Ok(Ok(started))) => Ok(started),
         Ok(Ok(Err(error))) => Err(RunOutcome::Ended {
             status: RunEndStatus::Failed,
             error: Some(error.to_string()),

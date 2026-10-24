@@ -1,0 +1,72 @@
+/* pid plus start time names one process */
+#[cfg(target_os = "linux")]
+pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
+    match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
+        Ok(stat) => stat_start_time(&stat).map(Some),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(format!("cannot read /proc/{pid}/stat: {error}")),
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
+    let output = std::process::Command::new("ps")
+        .args(["-o", "lstart=", "-p", &pid.to_string()])
+        .env("LC_ALL", "C")
+        .output()
+        .map_err(|error| format!("cannot run ps for pid {pid}: {error}"))?;
+    let marker = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+
+    if !output.status.success() || marker.is_empty() {
+        return Ok(None);
+    }
+
+    Ok(Some(marker))
+}
+
+/* field 22; the name may hold spaces */
+#[cfg(any(target_os = "linux", test))]
+pub fn stat_start_time(stat: &str) -> Result<String, String> {
+    let fields = stat
+        .rfind(')')
+        .map(|end| &stat[end + 1..])
+        .ok_or_else(|| "stat line has no process name".to_owned())?;
+
+    fields
+        .split_whitespace()
+        .nth(19)
+        .map(str::to_owned)
+        .ok_or_else(|| "stat line is too short".to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_live_process_has_a_stable_marker() {
+        let first = read_start_marker(std::process::id()).unwrap();
+
+        assert!(first.is_some());
+        assert_eq!(read_start_marker(std::process::id()).unwrap(), first);
+    }
+
+    #[test]
+    fn an_exited_process_has_no_marker() {
+        let mut child = std::process::Command::new("true").spawn().unwrap();
+        let pid = child.id();
+
+        child.wait().unwrap();
+
+        assert_eq!(read_start_marker(pid).unwrap(), None);
+    }
+
+    #[test]
+    fn the_linux_start_time_is_field_22_even_with_spaces_in_the_name() {
+        let stat = "4242 (my odd) name) S 1 4242 4242 0 -1 4194560 100 0 0 0 1 2 0 0 20 0 1 0 \
+                    987654 1000 50";
+
+        assert_eq!(stat_start_time(stat).unwrap(), "987654");
+        assert!(stat_start_time("4242 (short) S 1").is_err());
+    }
+}

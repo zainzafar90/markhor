@@ -9,7 +9,7 @@ use axum::http::HeaderValue;
 use zenro_adapter_fake::FakeAdapter;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, ServerConfig, start_server};
+use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, start_server};
 
 use crate::support::client::Client;
 
@@ -41,7 +41,25 @@ impl TestServer {
         let barriers = adapter.barriers();
         let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
 
-        Self::start_config(data_dir, adapters, barriers, dev_origins, web_dir)
+        Self::start_config(
+            data_dir,
+            adapters,
+            barriers,
+            dev_origins,
+            web_dir,
+            RECONCILE_TIMEOUT,
+        )
+    }
+
+    pub fn start_reconcile_timeout(
+        data_dir: &Path,
+        adapter: Arc<FakeAdapter>,
+        timeout: Duration,
+    ) -> Self {
+        let barriers = adapter.barriers();
+        let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
+
+        Self::start_config(data_dir, adapters, barriers, Vec::new(), None, timeout)
     }
 
     /* each fake stands in for one harness */
@@ -58,6 +76,7 @@ impl TestServer {
             barriers,
             Vec::new(),
             None,
+            RECONCILE_TIMEOUT,
         )
     }
 
@@ -67,6 +86,7 @@ impl TestServer {
         barriers: Arc<zenro_adapter_fake::Barriers>,
         dev_origins: Vec<&'static str>,
         web_dir: Option<&Path>,
+        reconcile_timeout: Duration,
     ) -> Self {
         let _ = tracing_subscriber::fmt()
             .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -84,6 +104,7 @@ impl TestServer {
                 .collect(),
             barriers,
             adapters,
+            reconcile_timeout,
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()
