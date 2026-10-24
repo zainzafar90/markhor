@@ -13,7 +13,6 @@ use crate::support::recovery::{
     RECOVERED_PAUSE, database, paused_reason, recorded_group, starts_in_journal, wait_reconciled,
 };
 
-/* a real adapter driven by its fake CLI */
 pub struct AgentRun<'a> {
     pub data: &'a Path,
     pub harness: &'a str,
@@ -142,7 +141,6 @@ pub async fn crash_agent(run: &AgentRun<'_>, rescript: impl FnOnce()) -> AgentCr
     crash
 }
 
-/* returns the reconciled evidence */
 pub async fn assert_settled(
     crash: &AgentCrash,
     status: CommandStatus,
