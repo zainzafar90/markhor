@@ -9,11 +9,19 @@ import { submitMockCommand } from "./mock-command-submit.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
 import { createJournal, emit, readPage, type MockConversation } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
+import { RECOVERED_PAUSE_REASON } from "./mock-recovery.ts";
 import { startMockRun } from "./mock-run.ts";
 import { searchMock } from "./mock-search.ts";
 import { summarize } from "./mock-summary.ts";
 
 export type MockServer = ReturnType<typeof createMockServer>;
+
+const PAUSE_REASONS = {
+  failed: "run failed",
+  interrupted: "run interrupted",
+  unknown: "dispatch unknown",
+  recovered: RECOVERED_PAUSE_REASON,
+} as const;
 
 export type MockServerOptions = { stepDelayMs: number; harnesses?: readonly Harness[] };
 
@@ -37,7 +45,7 @@ export function createMockServer(options: MockServerOptions) {
         return;
       }
 
-      conversation.pausedReason = end === "unknown" ? "dispatch unknown" : `run ${end}`;
+      conversation.pausedReason = PAUSE_REASONS[end];
       emit(
         journal,
         conversation,
