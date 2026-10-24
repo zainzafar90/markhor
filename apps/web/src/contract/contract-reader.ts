@@ -69,7 +69,7 @@ function asBool(value: unknown, path: string): boolean {
   return value;
 }
 
-/* optional keys may be absent; absent reads as null */
+/* optional keys may be absent, read as null */
 export function readExact(
   value: unknown,
   path: string,

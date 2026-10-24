@@ -48,18 +48,21 @@ export function chosenHarness(picker: HarnessPicker): Harness | null {
   }
 }
 
-/* the choice is a convenience; storage failures are ignored */
-export function readRememberedHarness(storage: Pick<Storage, "getItem">): string | null {
+/* a getter, since reaching localStorage itself can throw */
+type StorageGetter<K extends keyof Storage> = () => Pick<Storage, K>;
+
+/* a convenience; storage failures are ignored */
+export function readRememberedHarness(storage: StorageGetter<"getItem">): string | null {
   try {
-    return storage.getItem(STORAGE_KEY);
+    return storage().getItem(STORAGE_KEY);
   } catch {
     return null;
   }
 }
 
-export function rememberHarness(storage: Pick<Storage, "setItem">, harness: Harness): void {
+export function rememberHarness(storage: StorageGetter<"setItem">, harness: Harness): void {
   try {
-    storage.setItem(STORAGE_KEY, harness);
+    storage().setItem(STORAGE_KEY, harness);
   } catch {
     return;
   }

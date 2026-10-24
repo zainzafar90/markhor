@@ -33,7 +33,7 @@ function searchable(conversation: MockConversation, block: Block): Searchable | 
 /* plain text around the first matching word */
 export function mockSnippet(text: string, firstMatch: number): string {
   const chars = [...text];
-  const start = Math.max(0, Math.min(firstMatch - CONTEXT_BEFORE, chars.length - SNIPPET_CHARS));
+  const start = Math.max(0, firstMatch - CONTEXT_BEFORE);
 
   return chars.slice(start, start + SNIPPET_CHARS).join("");
 }

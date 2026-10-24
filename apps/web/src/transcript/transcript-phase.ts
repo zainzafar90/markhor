@@ -13,5 +13,5 @@ export type TranscriptPhase =
 
 export type JumpTarget = { blockId: string; ordinal: number };
 
-/* the jump page ends 50 blocks after the hit */
+/* the jump page ends 50 past the hit */
 export const JUMP_AFTER = 50;

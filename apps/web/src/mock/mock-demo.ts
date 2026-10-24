@@ -5,7 +5,11 @@ import { fillerTurns, seedConversation } from "./mock-seed.ts";
 export const PERF_MESSAGE_COUNT = 50_000;
 
 export function createDemoMockApi(perf: boolean): MockApi {
-  const api = createMockApi({ stepDelayMs: 50, latencyMs: 40 });
+  const api = createMockApi({
+    stepDelayMs: 50,
+    latencyMs: 40,
+    harnesses: ["claude", "codex", "opencode"],
+  });
 
   if (perf) {
     seedConversation(api, "50,000 messages", fillerTurns(PERF_MESSAGE_COUNT / 2));
@@ -13,6 +17,18 @@ export function createDemoMockApi(perf: boolean): MockApi {
   }
 
   seedConversation(api, "Paging long transcripts", fillerTurns(60));
+  seedConversation(
+    api,
+    "Flaky queue test",
+    [
+      {
+        prompt: "Why is the queue test flaky?",
+        tool: true,
+        reply: "The flaky test was a race in the queue drain: two runs could start at once.",
+      },
+    ],
+    "codex",
+  );
   seedConversation(api, "Queue drain rules", [
     {
       prompt: "When does the queue pause?",
