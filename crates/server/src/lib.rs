@@ -29,18 +29,8 @@ mod command {
     pub mod target;
 }
 
-mod conversation {
-    #[path = "conversation-create.rs"]
-    pub mod create;
-    #[path = "conversation-input.rs"]
-    pub mod input;
-    #[path = "conversation-list.rs"]
-    pub mod list;
-    #[path = "conversation-rename.rs"]
-    pub mod rename;
-    #[path = "conversation-title.rs"]
-    pub mod title;
-}
+#[path = "conversation/conversation-module.rs"]
+mod conversation;
 
 mod dispatch {
     #[path = "active-runs.rs"]
@@ -66,22 +56,8 @@ mod history {
     pub mod block_write;
 }
 
-mod http {
-    #[path = "http-error.rs"]
-    pub mod error;
-    #[path = "event-stream.rs"]
-    pub mod event_stream;
-    #[path = "query-number.rs"]
-    pub mod query_number;
-    #[path = "question-routes.rs"]
-    pub mod question_routes;
-    #[path = "read-routes.rs"]
-    pub mod read_routes;
-    #[path = "http-router.rs"]
-    pub mod router;
-    #[path = "write-routes.rs"]
-    pub mod write_routes;
-}
+#[path = "http/http-module.rs"]
+mod http;
 
 mod journal {
     #[path = "journal-append.rs"]
@@ -112,40 +88,14 @@ mod queue {
     pub mod state;
 }
 
-mod rebuild {
-    #[path = "rebuild-blocks.rs"]
-    pub mod blocks;
-    #[path = "rebuild-event.rs"]
-    pub mod event;
-    #[path = "rebuild-projections.rs"]
-    pub mod projections;
-    #[path = "rebuild-questions.rs"]
-    pub mod questions;
-    #[path = "rebuild-state.rs"]
-    pub mod state;
-}
+#[path = "rebuild/rebuild-module.rs"]
+mod rebuild;
 
 #[path = "question/question-module.rs"]
 mod question;
 
-mod run {
-    #[path = "run-boot.rs"]
-    pub mod boot;
-    #[path = "run-coalesce.rs"]
-    pub mod coalesce;
-    #[path = "run-reconcile.rs"]
-    pub mod reconcile;
-    #[path = "run-reconcile-apply.rs"]
-    pub mod reconcile_apply;
-    #[path = "run-reconcile-pending.rs"]
-    pub mod reconcile_pending;
-    #[path = "run-record.rs"]
-    pub mod record;
-    #[path = "run-recovery.rs"]
-    pub mod recovery;
-    #[path = "run-tools.rs"]
-    pub mod tools;
-}
+#[path = "run/run-module.rs"]
+mod run;
 
 mod search {
     #[path = "search-query.rs"]
