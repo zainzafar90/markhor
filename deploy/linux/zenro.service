@@ -14,6 +14,8 @@ RestartSec=3
 KillMode=control-group
 TimeoutStopSec=20
 NoNewPrivileges=yes
+# stdout carries the token; keep it out of journald
+StandardOutput=null
 
 [Install]
 WantedBy=default.target
