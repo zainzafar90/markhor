@@ -5,6 +5,11 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | Reference folders: agents' shell commands (Bash) can still write into them; only edit tools are blocked. | open |
+| 2026-10-25 | Codex: a reference folder inside the project stays writable by Codex's own workspace sandbox; user `writable_roots` or full access still apply. | open |
+| 2026-10-25 | OpenCode: a symlink inside the project pointing into a reference gets past the rules (OpenCode doesn't resolve symlinks). | open |
+| 2026-10-25 | Reference folder rules for Claude (`--settings` deny) and OpenCode (session permissions) verified against the binaries only, not live. | open |
+| 2026-10-25 | A rare test failure (1 run in ~10) in the workspace suite, test name not captured. | open |
 | 2026-10-25 | VPS service wrote the pairing link with its token to journald (stdout). | **closed** 2026-10-25: `StandardOutput=null` in `deploy/linux/zenro.service`; needs a rerun of the installer on the box, and old journal lines rotated or vacuumed. |
 | 2026-10-25 | The Mac has no daily backup job like the VPS timer. | open |
 | 2026-10-25 | On the Mac, launchd may not stop an agent that detaches from Zenro's process group; systemd's `KillMode=control-group` covers this on the VPS. | open |
