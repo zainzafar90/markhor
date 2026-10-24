@@ -13,6 +13,7 @@ const RECONCILE_PAGE: &str = "200";
 pub struct SessionInfo {
     pub id: String,
     pub model: Option<String>,
+    pub permissions: Vec<Value>,
 }
 
 #[derive(Debug, Clone)]
@@ -27,12 +28,17 @@ pub async fn create_session(
     endpoint: &Endpoint,
     directory: &str,
     model: Option<Value>,
+    permissions: &[Value],
     limit: Duration,
 ) -> Result<SessionInfo, String> {
     let mut body = json!({ "location": { "directory": directory } });
 
     if let Some(model) = model {
         body["model"] = model;
+    }
+
+    if !permissions.is_empty() {
+        body["permissions"] = Value::from(permissions.to_vec());
     }
 
     let reply = endpoint
@@ -65,6 +71,11 @@ fn session_info(value: &Value) -> Result<SessionInfo, String> {
     Ok(SessionInfo {
         id: id.to_owned(),
         model: data.get("model").and_then(model_name),
+        permissions: data
+            .get("permissions")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default(),
     })
 }
 
@@ -102,6 +113,18 @@ impl SessionApi {
             .map_err(|error| format!("could not set the OpenCode model: {error}"))?;
 
         success_json(&reply, "model change").map(|_| ())
+    }
+
+    /* replaces the whole ruleset */
+    pub async fn set_permissions(&self, permissions: Vec<Value>) -> Result<(), String> {
+        let body = json!({ "permissions": permissions });
+
+        let reply = self
+            .call("PATCH", &self.path(&self.session, ""), Some(&body))
+            .await
+            .map_err(|error| format!("could not set OpenCode permissions: {error}"))?;
+
+        success_json(&reply, "permission update").map(|_| ())
     }
 
     /* queue, never the server's default steer */
