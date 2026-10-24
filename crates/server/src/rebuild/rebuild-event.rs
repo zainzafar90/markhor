@@ -6,7 +6,7 @@ use zenro_contract::reconcile::RecoveryNote;
 
 use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::op_error::OpError;
-use crate::project::row::touch_project;
+use crate::project::chat::touch_project;
 use crate::rebuild::blocks::{
     EventRow, approval_block, end_block, text_block, tool_call_block, tool_result_block, user_block,
 };

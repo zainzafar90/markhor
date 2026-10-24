@@ -3,7 +3,8 @@ use zenro_contract::event::{Event, EventEnvelope};
 use zenro_contract::ids::{ConversationId, ProjectId};
 
 use crate::op_error::OpError;
-use crate::project::row::{insert_project, touch_project, update_project};
+use crate::project::chat::touch_project;
+use crate::project::row::{insert_project, update_project};
 use crate::worktree::row::{insert_worktree, store_pr, store_state};
 
 /* projects, references, worktrees and archive state */

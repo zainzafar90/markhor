@@ -86,6 +86,14 @@ pub async fn worktrees(client: &Client, project: ProjectId) -> Value {
     reply.value()
 }
 
+pub fn only(list: &Value) -> &Value {
+    let rows = list["worktrees"].as_array().unwrap();
+
+    assert_eq!(rows.len(), 1, "{list}");
+
+    &rows[0]
+}
+
 pub fn error_code(reply: &HttpReply) -> String {
     reply.value()["error"].as_str().unwrap_or("").to_owned()
 }

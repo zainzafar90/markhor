@@ -11,6 +11,10 @@ pub async fn git(dir: &Path, args: &[&str]) -> Result<String, ToolError> {
 
 /* a work tree with at least one commit */
 pub async fn require_repo(dir: &Path) -> Result<(), OpError> {
+    if !dir.is_dir() {
+        return Err(not_a_repo());
+    }
+
     let inside = run(
         Tool::Git,
         dir,
@@ -75,6 +79,16 @@ pub async fn commit_of(dir: &Path, rev: &str) -> Result<String, ToolError> {
         &["rev-parse", "--verify", "-q", &format!("{rev}^{{commit}}")],
     )
     .await
+}
+
+pub async fn has_remote(dir: &Path) -> Result<bool, ToolError> {
+    Ok(!git(dir, &["remote"]).await?.is_empty())
+}
+
+pub async fn origin_url(dir: &Path) -> Result<Option<String>, ToolError> {
+    let output = run(Tool::Git, dir, &["remote", "get-url", "origin"], READ_STEP).await?;
+
+    Ok(output.success.then(|| output.stdout.trim().to_owned()))
 }
 
 pub async fn common_dir(dir: &Path) -> Result<PathBuf, ToolError> {

@@ -19,7 +19,7 @@ use crate::conversation::title::title_first_message;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::{NewEvent, append, next_revision, next_seq, now};
 use crate::op_error::OpError;
-use crate::project::row::touch_project;
+use crate::project::chat::touch_project;
 use crate::queue::state::enqueue_command;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;

@@ -12,6 +12,7 @@ use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
+use crate::http::git_routes::{get_diff, post_publish};
 use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
@@ -58,6 +59,8 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/browse", get(get_browse))
         .route("/conversations/{id}/archive", post(post_archive))
         .route("/conversations/{id}/unarchive", post(post_unarchive))
+        .route("/conversations/{id}/diff", get(get_diff))
+        .route("/conversations/{id}/publish", post(post_publish))
         .route("/worktrees", get(get_worktrees))
         .route(
             "/worktrees/{worktree_id}/remove",

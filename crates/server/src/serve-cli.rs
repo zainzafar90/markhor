@@ -9,6 +9,7 @@ use crate::access::bind_guard::check_bind;
 use crate::access::cors::parse_dev_origin;
 use crate::adapter_select::select_adapters;
 use crate::admin_cli::AdminCommand;
+use crate::project::paths::WorkspaceRoots;
 use crate::run::reconcile::RECONCILE_TIMEOUT;
 use crate::server_start::ServerConfig;
 
@@ -80,15 +81,14 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         adapters,
         barriers,
         reconcile_timeout: RECONCILE_TIMEOUT,
-        home: home_dir()?,
-        projects_root: args.projects_root,
+        roots: workspace_roots(args.projects_root)?,
     })
 }
 
-fn home_dir() -> Result<PathBuf, String> {
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .ok_or_else(|| "HOME is not set".to_owned())
+fn workspace_roots(projects_root: Option<PathBuf>) -> Result<WorkspaceRoots, String> {
+    let home = std::env::var_os("HOME").ok_or_else(|| "HOME is not set".to_owned())?;
+
+    WorkspaceRoots::resolve(&PathBuf::from(home), projects_root.as_deref())
 }
 
 pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {

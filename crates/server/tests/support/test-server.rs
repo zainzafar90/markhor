@@ -9,7 +9,7 @@ use axum::http::HeaderValue;
 use zenro_adapter_fake::FakeAdapter;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, start_server};
+use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
 
 use crate::support::client::Client;
 
@@ -109,8 +109,7 @@ impl TestServer {
             barriers,
             adapters,
             reconcile_timeout,
-            home,
-            projects_root: None,
+            roots: WorkspaceRoots::resolve(&home, None).unwrap(),
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()

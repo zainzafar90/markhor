@@ -1,5 +1,7 @@
 #[path = "folder-browse.rs"]
 pub mod browse;
+#[path = "project-chat.rs"]
+pub mod chat;
 #[path = "project-create.rs"]
 pub mod create;
 #[path = "page-cursor.rs"]

@@ -1,7 +1,7 @@
 use zenro_contract::project::ReferenceDir;
 
 use crate::op_error::OpError;
-use crate::project::row::chat_references;
+use crate::project::chat::chat_references;
 use crate::queue::claim::Claim;
 use crate::store::handle::Store;
 
@@ -11,9 +11,17 @@ pub async fn turn_input(
     claim: &Claim,
 ) -> Result<(String, Vec<ReferenceDir>), OpError> {
     let conversation_id = claim.conversation_id;
-    let references = store
+    let saved = store
         .read(move |conn| chat_references(conn, conversation_id))
         .await?;
+    let (references, gone): (Vec<_>, Vec<_>) = saved
+        .into_iter()
+        .partition(|reference| std::path::Path::new(&reference.path).is_dir());
+
+    /* adapters refuse missing paths; skip, don't fail */
+    for reference in gone {
+        tracing::warn!(%conversation_id, path = %reference.path, "reference folder is gone; skipped");
+    }
     let text = if claim.resume {
         claim.text.clone()
     } else {

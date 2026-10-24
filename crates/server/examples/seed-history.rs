@@ -10,7 +10,9 @@ use std::time::Instant;
 use clap::Parser;
 use zenro_adapter_fake::Barriers;
 use zenro_contract::harness::Harness;
-use zenro_server::{RECONCILE_TIMEOUT, ServerConfig, select_adapters, start_server};
+use zenro_server::{
+    RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, select_adapters, start_server,
+};
 
 use seed_http::post_json;
 use seed_rows::seed_conversation;
@@ -42,8 +44,7 @@ async fn create_conversations(data_dir: &Path, count: usize) -> Result<Vec<Strin
         adapters: select_adapters(&[Harness::Fake], barriers.clone())?,
         barriers,
         reconcile_timeout: RECONCILE_TIMEOUT,
-        home: data_dir.to_path_buf(),
-        projects_root: None,
+        roots: WorkspaceRoots::resolve(data_dir, None)?,
     };
     let server = start_server(config)
         .await
