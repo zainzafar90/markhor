@@ -1,12 +1,18 @@
-import { Fragment, useEffect, useRef, useState, type ReactElement } from "react";
+import { Fragment, use, useRef, useState, type ReactElement } from "react";
 import { flushSync } from "react-dom";
 
+import "../styles/code-run.css";
+import { CheckIcon, CopyIcon } from "./code-icons.tsx";
+import { CodeRunButton } from "./code-run-button.tsx";
+import { CodeRunContext, isShellLanguage, lineCountLabel } from "./code-run.ts";
 import { copyCode, copyLabel, type CopyEnvironment, type CopyResult } from "./markdown-copy.ts";
 import { codeText, type CodeLine, type MdBlock } from "./markdown-tree.ts";
+import { FLASH_MS, useFlash } from "./use-flash.ts";
 
 export const COLLAPSE_LINES = 400;
 
-const COPY_RESET_MS = 2_000;
+/* hints that need reading stay longer */
+const COPY_HINT_MS = 4_000;
 
 function CodeLines(props: { lines: readonly CodeLine[] }): ReactElement {
   return (
@@ -43,18 +49,9 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
   const { language, lines } = props.block;
   const code = useRef<HTMLElement | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const [copied, setCopied] = useState<CopyResult | null>(null);
+  const [copied, flashCopied] = useFlash<CopyResult>();
+  const run = use(CodeRunContext);
   const collapsed = !expanded && lines.length > COLLAPSE_LINES;
-
-  useEffect(() => {
-    if (copied === null) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => setCopied(null), COPY_RESET_MS);
-
-    return () => window.clearTimeout(timer);
-  }, [copied]);
 
   function selectAll(): boolean {
     flushSync(() => setExpanded(true));
@@ -71,14 +68,19 @@ export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }>
   }
 
   async function onCopy(): Promise<void> {
-    setCopied(await copyCode(codeText(lines), browserCopyEnvironment(selectAll)));
+    const result = await copyCode(codeText(lines), browserCopyEnvironment(selectAll));
+
+    flashCopied(result, result.kind === "copied" ? FLASH_MS : COPY_HINT_MS);
   }
 
   return (
     <figure className="md-code">
       <figcaption className="md-code-head">
         <span className="md-code-language">{language ?? "text"}</span>
-        <button type="button" className="md-code-copy" onClick={() => void onCopy()}>
+        <span className="md-code-lines">{lineCountLabel(lines.length)}</span>
+        {run && isShellLanguage(language) && <CodeRunButton code={codeText(lines)} run={run} />}
+        <button type="button" className="md-code-action" onClick={() => void onCopy()}>
+          {copied?.kind === "copied" ? <CheckIcon /> : <CopyIcon />}
           <span aria-live="polite">{copyLabel(copied)}</span>
         </button>
       </figcaption>
