@@ -7,6 +7,8 @@ mod fake_codex;
 mod interrupt;
 mod probe;
 mod question;
+#[path = "question-edge.rs"]
+mod question_edge;
 mod reconcile;
 mod reconcile_thread;
 mod reference;
