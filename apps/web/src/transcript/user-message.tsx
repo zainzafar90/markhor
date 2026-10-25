@@ -127,7 +127,7 @@ export function UserMessage(props: { store: TranscriptStore; block: UserBlock })
 
   return (
     <article className={`user-message status-${block.status}`} aria-label="You">
-      <div className="user-bubble">
+      <div className="user-bubble" data-find-text="">
         {block.text || <span className="muted">Message text is loading…</span>}
       </div>
       {label && (

@@ -4,6 +4,7 @@ import { useState, type ReactElement } from "react";
 import type { Block } from "../contract/block-contract.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import { useFindStepsOnto } from "../find/find-context.ts";
 
 type ToolBlockData = Extract<Block, { kind: "tool" }>;
 
@@ -53,6 +54,15 @@ export function ToolBlock(props: { block: ToolBlockData }): ReactElement {
   const { block } = props;
   const [open, setOpen] = useState(false);
   const [full, setFull] = useState(false);
+  const stepped = useFindStepsOnto(block.ordinal);
+  const [seen, setSeen] = useState(stepped);
+
+  /* find opens it like a click; it stays open */
+  if (stepped !== seen) {
+    setSeen(stepped);
+    setOpen(open || stepped !== 0);
+  }
+
   const state = toolState(block);
 
   return (
@@ -71,14 +81,18 @@ export function ToolBlock(props: { block: ToolBlockData }): ReactElement {
       {open && (
         <div className="tool-body">
           <p className="tool-label">Input</p>
-          <pre className="tool-pre">{block.input_preview}</pre>
+          <pre className="tool-pre" data-find-text="">
+            {block.input_preview}
+          </pre>
           {block.output_preview !== null && (
             <>
               <p className="tool-label">Output</p>
               {full && block.blob_id ? (
                 <FullOutput blobId={block.blob_id} />
               ) : (
-                <pre className="tool-pre">{block.output_preview}</pre>
+                <pre className="tool-pre" data-find-text="">
+                  {block.output_preview}
+                </pre>
               )}
             </>
           )}
