@@ -36,11 +36,17 @@ export function launch(engine: Engine): Promise<Browser> {
   return (engine === "chromium" ? chromium : webkit).launch({ headless: true });
 }
 
+/* at once; a failed launch closes the others */
 export async function launchLanes(engines: readonly Engine[]): Promise<EngineBrowser[]> {
-  const lanes: EngineBrowser[] = [];
+  const settled = await Promise.allSettled(
+    engines.map(async (engine) => ({ engine, browser: await launch(engine) })),
+  );
+  const lanes = settled.flatMap((lane) => (lane.status === "fulfilled" ? [lane.value] : []));
+  const failed = settled.find((lane) => lane.status === "rejected");
 
-  for (const engine of engines) {
-    lanes.push({ engine, browser: await launch(engine) });
+  if (failed !== undefined) {
+    await closeLanes(lanes);
+    throw failed.reason;
   }
 
   return lanes;

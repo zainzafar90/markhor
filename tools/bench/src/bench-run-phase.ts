@@ -12,10 +12,10 @@ import { phaseGates } from "./bench-run-phase-gates.ts";
 
 import { withClient } from "./bench-browser.ts";
 import type { Run } from "./bench-composer.ts";
-import { withDataDir } from "./bench-data-dir.ts";
 import { findScenarios } from "./bench-find-run.ts";
 import type { Sizes } from "./bench-options.ts";
-import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { seedOf, type GroupContext } from "./bench-group-context.ts";
+import { withServer, type ZenroServer } from "./bench-server.ts";
 import { runColdOpens } from "./scenario-cold-open.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
@@ -67,51 +67,38 @@ async function seededOn(
   );
 }
 
-async function seededScenarios(
-  lanes: readonly EngineBrowser[],
-  artifacts: Artifacts,
-  sizes: Sizes,
-) {
-  return withDataDir(async (dir) => {
-    console.log(`bench: seeding 2 chats x ${sizes.messages} messages`);
+function seededScenarios(context: GroupContext) {
+  const { lanes, sizes } = context;
+  const { dir, ids } = seedOf(context, "history");
+  const [first = "", second = ""] = ids;
 
-    const [first = "", second = ""] = await seedHistory(artifacts, dir, sizes.messages, 2);
-
-    return withServer(
-      artifacts,
-      async (server) => {
-        const runs = await eachEngine(lanes, (browser) =>
-          seededOn(browser, server, [first, second], sizes),
-        );
-
-        /* the 50k chat makes the snapshot win the race */
-        return { runs, checks: await webkitChecks(okLanes(lanes, runs), server, first) };
-      },
-      dir,
-    );
-  });
-}
-
-async function preloadScenario(
-  lanes: readonly EngineBrowser[],
-  artifacts: Artifacts,
-  sizes: Sizes,
-) {
-  return withDataDir(async (dir) => {
-    console.log(`bench: seeding ${sizes.preloadChats} chats x ${sizes.preloadMessages} messages`);
-
-    const ids = await seedHistory(artifacts, dir, sizes.preloadMessages, sizes.preloadChats);
-    const preload = (server: ZenroServer) =>
-      eachEngine(lanes, (browser) =>
-        withClient(browser, server, ids[0] ?? null, (client) => {
-          console.log("bench: S7 preloaded switches");
-
-          return runPreloadedSwitches(client, ids, sizes.preloadSwitches, sizes.hoverDwellMs);
-        }),
+  return withServer(
+    context.artifacts,
+    async (server) => {
+      const runs = await eachEngine(lanes, (browser) =>
+        seededOn(browser, server, [first, second], sizes),
       );
 
-    return withServer(artifacts, preload, dir);
-  });
+      /* the 50k chat makes the snapshot win the race */
+      return { runs, checks: await webkitChecks(okLanes(lanes, runs), server, first) };
+    },
+    dir,
+  );
+}
+
+function preloadScenario(context: GroupContext, lanes: readonly EngineBrowser[]) {
+  const { sizes } = context;
+  const { dir, ids } = seedOf(context, "preload");
+  const preload = (server: ZenroServer) =>
+    eachEngine(lanes, (browser) =>
+      withClient(browser, server, ids[0] ?? null, (client) => {
+        console.log("bench: S7 preloaded switches");
+
+        return runPreloadedSwitches(client, ids, sizes.preloadSwitches, sizes.hoverDwellMs);
+      }),
+    );
+
+  return withServer(context.artifacts, preload, dir);
 }
 
 async function streamingOn(browser: Browser, server: ZenroServer, sizes: Sizes) {
@@ -147,25 +134,14 @@ async function streamingOn(browser: Browser, server: ZenroServer, sizes: Sizes) 
   };
 }
 
-async function streamingScenarios(
-  lanes: readonly EngineBrowser[],
-  artifacts: Artifacts,
-  sizes: Sizes,
-) {
-  return withServer(artifacts, (server) =>
-    eachEngine(lanes, (browser) => streamingOn(browser, server, sizes)),
-  );
-}
-
 /* S1 to S8, S13, S14 and S17; each group's server serves every engine */
-export async function phaseRuns(
-  lanes: readonly EngineBrowser[],
-  artifacts: Artifacts,
-  sizes: Sizes,
-): Promise<PerEngine<Run>> {
-  const seeded = await seededScenarios(lanes, artifacts, sizes);
-  const preload = await preloadScenario(okLanes(lanes, seeded.runs), artifacts, sizes);
-  const streamed = await streamingScenarios(okLanes(lanes, preload), artifacts, sizes);
+export async function phaseRuns(context: GroupContext): Promise<PerEngine<Run>> {
+  const { lanes, live, sizes } = context;
+  const seeded = await seededScenarios(context);
+  const preload = await preloadScenario(context, okLanes(lanes, seeded.runs));
+  const streamed = await eachEngine(okLanes(lanes, preload), (browser) =>
+    streamingOn(browser, live, sizes),
+  );
   const runs: PerEngine<Run> = new Map();
 
   for (const { engine } of lanes) {

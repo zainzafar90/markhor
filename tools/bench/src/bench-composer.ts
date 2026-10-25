@@ -1,11 +1,10 @@
 import { withClient } from "./bench-browser.ts";
-import { withDataDir } from "./bench-data-dir.ts";
-import { eachEngine, firstFailure, type EngineBrowser, type PerEngine } from "./bench-engine.ts";
+import { eachEngine, firstFailure, type PerEngine } from "./bench-engine.ts";
 import type { Gate } from "./bench-gate-builders.ts";
 import { composerGates, composerNotes, type ComposerResults } from "./bench-gates-composer.ts";
+import { seedOf, type GroupContext } from "./bench-group-context.ts";
 import type { Note } from "./bench-notes.ts";
-import type { Sizes } from "./bench-options.ts";
-import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type ZenroServer } from "./bench-server.ts";
 import { runComposer, type ComposerResult } from "./scenario-composer.ts";
 import { runMention, withMentionRepo } from "./scenario-mention.ts";
 
@@ -13,31 +12,24 @@ import { runMention, withMentionRepo } from "./scenario-mention.ts";
 export type Run = { gates: Gate[]; own: Gate[]; notes: Note[]; results: object };
 
 /* S11: a seeded chat with every page loaded */
-function typingScenario(lanes: readonly EngineBrowser[], artifacts: Artifacts, sizes: Sizes) {
-  return withDataDir(async (dir): Promise<PerEngine<ComposerResult>> => {
-    console.log(`bench: S11 seeding 1 chat x ${sizes.composerMessages} messages`);
+function typingScenario(context: GroupContext): Promise<PerEngine<ComposerResult>> {
+  const { dir, ids } = seedOf(context, "typing");
+  const typing = (server: ZenroServer) =>
+    eachEngine(context.lanes, (browser) =>
+      withClient(browser, server, ids[0] ?? null, (client) => {
+        console.log("bench: S11 typing, / menu, ArrowUp recall, stash");
 
-    const [chat = ""] = await seedHistory(artifacts, dir, sizes.composerMessages, 1);
-    const typing = (server: ZenroServer) =>
-      eachEngine(lanes, (browser) =>
-        withClient(browser, server, chat, (client) => {
-          console.log("bench: S11 typing, / menu, ArrowUp recall, stash");
+        return runComposer(client, context.sizes.keystrokes);
+      }),
+    );
 
-          return runComposer(client, sizes.keystrokes);
-        }),
-      );
-
-    return withServer(artifacts, typing, dir);
-  });
+  return withServer(context.artifacts, typing, dir);
 }
 
 /* S11, then S12 on its own repo */
-export async function composerRun(
-  lanes: readonly EngineBrowser[],
-  artifacts: Artifacts,
-  sizes: Sizes,
-): Promise<PerEngine<Run>> {
-  const typed = await typingScenario(lanes, artifacts, sizes);
+export async function composerRun(context: GroupContext): Promise<PerEngine<Run>> {
+  const { lanes, artifacts, sizes } = context;
+  const typed = await typingScenario(context);
   const mentionSizes = {
     files: sizes.mentionFiles,
     queries: sizes.mentionQueries,
