@@ -1,5 +1,11 @@
 import type { ZenroEvent } from "../contract/event-contract.ts";
-import { archivedKey, chatUsageKey, conversationsKey, envRootKey } from "./env-query-keys.ts";
+import {
+  archivedKey,
+  chatUsageKey,
+  conversationsKey,
+  envRootKey,
+  warmChatsKey,
+} from "./env-query-keys.ts";
 
 /* git work runs only when something git-related moved */
 const GIT_EVENTS = new Set<ZenroEvent["type"]>([
@@ -20,6 +26,14 @@ const CHAT_USAGE_EVENTS = new Set<ZenroEvent["type"]>([
   "run.ended",
 ]);
 
+/* a turn parks or takes a warm agent */
+const WARM_EVENTS = new Set<ZenroEvent["type"]>([
+  "run.started",
+  "run.ended",
+  "conversation.archived",
+  "conversation.settings_changed",
+]);
+
 export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly unknown[])[] {
   if (event === null) {
     return [envRootKey(envKey)];
@@ -33,6 +47,10 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
 
   if (GIT_EVENTS.has(event.type)) {
     keys.push(["env", envKey, "worktrees"], ["env", envKey, "diff"], archivedKey(envKey));
+  }
+
+  if (WARM_EVENTS.has(event.type)) {
+    keys.push(warmChatsKey(envKey));
   }
 
   if (CHAT_USAGE_EVENTS.has(event.type) && event.conversation_id !== null) {
