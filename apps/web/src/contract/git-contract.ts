@@ -64,7 +64,7 @@ function readPatch(value: unknown, path: string): DiffPatch {
   }
 }
 
-function readFile(value: unknown, path: string): DiffFile {
+export function readDiffFile(value: unknown, path: string): DiffFile {
   const file = readExact(value, path, [
     "path",
     "old_path",
@@ -103,7 +103,7 @@ export function readDiffReply(value: unknown): DiffReply {
     base_branch: diff.str("base_branch"),
     base_commit: diff.str("base_commit"),
     has_remote: diff.bool("has_remote"),
-    files: diff.list("files").map((item, index) => readFile(item, `diff.files[${index}]`)),
+    files: diff.list("files").map((item, index) => readDiffFile(item, `diff.files[${index}]`)),
     truncated: diff.bool("truncated"),
   };
 }
