@@ -6,13 +6,16 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
+use zenro_adapter_opencode::prompt_message_id;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::event::RunEndStatus;
+use zenro_contract::ids::RunId;
 
 use support::agent_crash::{
     AgentRun, adapter_fixture, assert_settled, crash_agent, read_lines, recovered_text, run_end,
     unix_millis,
 };
+use support::recovery::database;
 
 const PROMPT: &str = "Say hello";
 
@@ -75,11 +78,11 @@ impl Rig {
         std::fs::write(self.path("scenario.json"), scenario.to_string()).unwrap();
     }
 
-    fn script_finished_history(&self) {
+    fn script_finished_history(&self, id: &str, said: &str) {
         let at = unix_millis();
 
         self.script(json!([
-            { "type": "user", "id": "{{user}}", "time": { "created": at }, "text": PROMPT },
+            { "type": "user", "id": id, "time": { "created": at }, "text": said },
             {
                 "type": "assistant", "id": "msg_a_{{session}}",
                 "time": { "created": at + 1, "completed": at + 2 },
@@ -137,7 +140,10 @@ impl Drop for Rig {
 #[tokio::test]
 async fn opencode_kill_9_with_a_finished_turn_recovers_it() {
     let rig = Rig::new(None);
-    let crash = crash_agent(&rig.run(true), || rig.script_finished_history()).await;
+    let crash = crash_agent(&rig.run(true), || {
+        rig.script_finished_history("{{user}}", PROMPT)
+    })
+    .await;
     let evidence = assert_settled(&crash, CommandStatus::Completed, "completed", 1).await;
 
     assert_eq!(evidence, "OpenCode finished the turn");
@@ -156,6 +162,30 @@ async fn opencode_kill_9_with_a_finished_turn_recovers_it() {
 
     assert!(!history.is_empty(), "reconcile read the message list");
     assert!(history.iter().all(|request| request["method"] == "GET"));
+}
+
+/* the id the adapter minted from the run */
+fn minted_id(data: &std::path::Path) -> String {
+    let run_id: String = database(data)
+        .query_row("SELECT run_id FROM run_dispatches", [], |row| row.get(0))
+        .unwrap();
+
+    prompt_message_id(RunId(uuid::Uuid::parse_str(&run_id).unwrap()))
+}
+
+#[tokio::test]
+async fn opencode_kill_9_finds_the_turn_by_its_minted_id_though_the_text_differs() {
+    let rig = Rig::new(None);
+    let crash = crash_agent(&rig.run(true), || {
+        let id = minted_id(rig.data.path());
+
+        rig.script_finished_history(&id, "Reference (read-only): /refs\n\nSay hello")
+    })
+    .await;
+    let evidence = assert_settled(&crash, CommandStatus::Completed, "completed", 1).await;
+
+    assert_eq!(evidence, "OpenCode finished the turn");
+    assert_eq!(run_end(&crash).await, Some((RunEndStatus::Completed, None)));
 }
 
 #[tokio::test]

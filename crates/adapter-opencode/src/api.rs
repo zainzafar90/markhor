@@ -144,8 +144,8 @@ impl SessionApi {
     }
 
     /* queue, never the server's default steer */
-    pub async fn prompt(self, text: String) -> Result<Reply, HttpError> {
-        let body = json!({ "text": text, "delivery": "queue" });
+    pub async fn prompt(self, text: String, id: String) -> Result<Reply, HttpError> {
+        let body = json!({ "id": id, "text": text, "delivery": "queue" });
 
         self.call("POST", &self.path(&self.session, "/prompt"), Some(&body))
             .await

@@ -29,6 +29,8 @@ mod normalize;
 #[cfg(test)]
 mod normalize_tests;
 mod payload;
+#[path = "prompt-id.rs"]
+mod prompt_id;
 mod ready;
 mod reconcile;
 mod recover;
@@ -49,3 +51,4 @@ mod wire;
 
 pub use adapter::{OpenCodeAdapter, Timeouts};
 pub use launch::BINARY_ENV;
+pub use prompt_id::prompt_message_id;

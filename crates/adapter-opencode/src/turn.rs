@@ -12,6 +12,7 @@ use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome, became_true};
 use crate::ending::{TurnEnd, end_without_result, native_end};
 use crate::model_list::PROBE_LIMIT;
+use crate::prompt_id::prompt_message_id;
 use crate::server::Starting;
 use crate::setup::{Prepared, prepare};
 
@@ -86,7 +87,9 @@ pub async fn run_turn(setup: TurnSetup) {
     let prompt = if request.compacts() {
         tokio::spawn(api.clone().compact())
     } else {
-        tokio::spawn(api.clone().prompt(request.text.clone()))
+        let id = prompt_message_id(request.run_id);
+
+        tokio::spawn(api.clone().prompt(request.text.clone(), id))
     };
     let mut driver = Driver::new(
         api,
