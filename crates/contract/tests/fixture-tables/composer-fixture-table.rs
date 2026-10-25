@@ -1,4 +1,7 @@
 use zenro_contract::agent_commands::AgentCommandsReply;
+use zenro_contract::attachment::{AttachmentStatus, NewAttachment};
+use zenro_contract::block::Block;
+use zenro_contract::command::SubmitCommand;
 use zenro_contract::draft_stash::{SaveStash, StashList, StashSaved, StashTaken};
 
 use super::{FixtureCheck, assert_round_trip};
@@ -12,4 +15,18 @@ pub const COMPOSER_TYPED: &[FixtureCheck] = &[
         "reply-agent-commands",
         assert_round_trip::<AgentCommandsReply>,
     ),
+    ("command-submit-steer", assert_round_trip::<SubmitCommand>),
+    (
+        "command-submit-attachments",
+        assert_round_trip::<SubmitCommand>,
+    ),
+    ("attachment-create", assert_round_trip::<NewAttachment>),
+    (
+        "reply-attachment-status",
+        assert_round_trip::<AttachmentStatus>,
+    ),
+    ("block-user-attachments", assert_round_trip::<Block>),
+    ("block-user-steering", assert_round_trip::<Block>),
+    /* checked by fixture_rules */
+    ("fingerprint-vector-attachments", |_| {}),
 ];
