@@ -150,3 +150,11 @@
 .run-interrupted {
   color: var(--tone-orange);
 }
+
+.run-notice {
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: var(--hairline) solid var(--border-strong);
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
