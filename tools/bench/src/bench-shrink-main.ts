@@ -35,7 +35,8 @@ async function main(): Promise<void> {
 
       console.log(
         `run ${run}: ${follow.shrinkFrames} shrink frames of ${follow.paintedFrames} ` +
-          `(worst ${follow.worstShrinkPx} px), ${follow.framesOffBottom} off the bottom`,
+          `(worst ${follow.worstShrinkPx} px), ${follow.framesOffBottom} off the bottom, ` +
+          `${follow.tailOverlapFrames} covering the Working line`,
       );
     }
   } finally {
