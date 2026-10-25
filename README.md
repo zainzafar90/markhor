@@ -25,6 +25,7 @@ Sends are never lost, duplicated or silently re-sent, even over a bad network.
 | `crates/adapter-pi` | pi via `pi --mode rpc` JSONL (see its `PROTOCOL.md`) |
 | `crates/adapter-fake` | Scriptable fake agent for tests and demos |
 | `apps/web` | React UI (desktop + phone layout) |
+| `apps/desktop` | Mac menu bar app (Tauri) around the same web UI; own cargo workspace, see [docs/mac.md](docs/mac.md#desktop-app) |
 
 ## Run
 
@@ -48,6 +49,10 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 
 ```bash
 cd apps/web && pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm build
+```
+
+```bash
+cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
 Performance gates (needs the release build and `apps/web/dist`): `cargo build --release -p zenro-server --bin zenro --example seed-history && cd tools/bench && pnpm install && pnpm bench --quick`; reports land in `docs/perf/`.
