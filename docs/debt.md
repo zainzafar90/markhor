@@ -8,6 +8,7 @@ Format per entry: feature, review doc, counts by priority, one line per P1, stat
 
 | Opened | Feature | Review | P1 / P2 / P3 | Status |
 |---|---|---|---|---|
+| 2026-10-25 | VPS hub | `research/2026-10-25-hub-review-codex.md` | 1 / 6 / 0 | open. **Fix before deploy:** revoking a device leaves its push subscription active (also in problems log). P2s: idle connection pool never evicts, timeouts end at headers, credential files read on every request. |
 | 2026-10-25 | Phone push | `research/2026-10-25-push-review-codex.md` | 3 / 12 / 0 | open. **Fix before deploy:** turning notifications off can be undone by a background resync; a lost subscribe reply leaves pushes on while the UI says off; lock-screen titles show the chat title (chat content). |
 | 2026-10-25 | Motion pass | `research/2026-10-25-motion-review-codex.md` | 2 / 9 / 1 | fix round in progress (started before this register) |
 | 2026-10-25 | Warm chats | `research/2026-10-25-warm-chats-review-codex.md` | 4 / 8 / 2 | fix round in progress (started before this register) |
