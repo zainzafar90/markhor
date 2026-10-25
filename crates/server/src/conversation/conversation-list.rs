@@ -62,6 +62,25 @@ pub fn attention_kind(
     Some(AttentionKind::Recovery)
 }
 
+pub fn list_sql() -> String {
+    format!(
+        "SELECT c.conversation_id, c.title, c.last_activity_at, c.queue_paused_reason, c.harness,
+        EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
+                AND s.status IN ('dispatching', 'running')),
+        EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
+                AND s.status = 'dispatch_unknown'),
+        EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
+                AND s.status = 'queued'),
+        EXISTS (SELECT 1 FROM approvals a WHERE a.conversation_id = c.conversation_id
+                AND a.status = 'pending'),
+        EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
+                AND q.status = 'pending'),
+        c.project_id, c.worktree_id, c.default_model, {SETTINGS_REVISION}
+     FROM conversations c WHERE (c.archived_at IS NOT NULL) = ?1
+     ORDER BY c.last_activity_at DESC"
+    )
+}
+
 /* archived: only archived chats; else only live ones */
 pub async fn list_conversations(
     store: &Store,
@@ -71,22 +90,7 @@ pub async fn list_conversations(
 
     store
         .read(move |conn| {
-            let mut statement = conn.prepare_cached(&format!(
-                "SELECT c.conversation_id, c.title, c.last_activity_at, c.queue_paused_reason, c.harness,
-                    EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-                            AND s.status IN ('dispatching', 'running')),
-                    EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-                            AND s.status = 'dispatch_unknown'),
-                    EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-                            AND s.status = 'queued'),
-                    EXISTS (SELECT 1 FROM approvals a WHERE a.conversation_id = c.conversation_id
-                            AND a.status = 'pending'),
-                    EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
-                            AND q.status = 'pending'),
-                    c.project_id, c.worktree_id, c.default_model, {SETTINGS_REVISION}
-                 FROM conversations c WHERE (c.archived_at IS NOT NULL) = ?1
-                 ORDER BY c.last_activity_at DESC",
-            ))?;
+            let mut statement = conn.prepare_cached(&list_sql())?;
             let rows = statement.query_map([archived], |row| {
                 Ok((
                     row.get::<_, String>(0)?,
@@ -110,8 +114,19 @@ pub async fn list_conversations(
             let mut conversations = Vec::new();
 
             for row in rows {
-                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, approval, question, (project, worktree, default_model, settings_revision)) =
-                    row?;
+                let (
+                    id,
+                    title,
+                    last_activity_at,
+                    paused_reason,
+                    harness,
+                    running,
+                    unknown,
+                    queued,
+                    approval,
+                    question,
+                    (project, worktree, default_model, settings_revision),
+                ) = row?;
                 let facts = StatusFacts {
                     awaiting_answer: approval || question,
                     running,
@@ -131,8 +146,12 @@ pub async fn list_conversations(
                     default_model,
                     settings_revision: to_u64(settings_revision)?,
                     attention: attention_kind(status, approval, question),
-                    project_id: project.map(|id| parse_uuid(&id).map(ProjectId)).transpose()?,
-                    worktree_id: worktree.map(|id| parse_uuid(&id).map(WorktreeId)).transpose()?,
+                    project_id: project
+                        .map(|id| parse_uuid(&id).map(ProjectId))
+                        .transpose()?,
+                    worktree_id: worktree
+                        .map(|id| parse_uuid(&id).map(WorktreeId))
+                        .transpose()?,
                     archived,
                 });
             }
@@ -144,3 +163,7 @@ pub async fn list_conversations(
         })
         .await
 }
+
+#[cfg(test)]
+#[path = "conversation-list-tests.rs"]
+mod tests;

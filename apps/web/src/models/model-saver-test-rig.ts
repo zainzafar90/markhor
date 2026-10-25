@@ -4,7 +4,7 @@ import type { ApiResult } from "../api/zenro-api.ts";
 import type { ChatSettingsReply } from "../contract/chat-settings-contract.ts";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
-import type { SaverDeps } from "./model-saver.ts";
+import type { SaverDeps } from "./model-saver-list.ts";
 
 export type Reply = ApiResult<ChatSettingsReply>;
 
@@ -64,8 +64,21 @@ export function rejected(status: number, error: "settings_conflict" | "invalid")
   };
 }
 
-/* a real QueryClient; reads and saves resolve on cue */
-export async function rig(initial: string, envKey: string) {
+export type Rig = {
+  server: Server;
+  reads: Read[];
+  saves: Save[];
+  client: QueryClient;
+  listKey: readonly unknown[];
+  deps: SaverDeps;
+  cached(): Server | undefined;
+  commit(model: string): Reply;
+  releaseReads(): void;
+  stop(): void;
+};
+
+/* real QueryClient; reads and saves resolve on cue */
+export async function rig(initial: string, envKey: string): Promise<Rig> {
   const server: Server = { model: initial, revision: 0 };
   const reads: Read[] = [];
   const saves: Save[] = [];

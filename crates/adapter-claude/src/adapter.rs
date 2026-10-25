@@ -9,10 +9,9 @@ use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::LimitsSource;
 
+use crate::claude_binary::{BINARY_ENV, configured_binary, resolve_binary};
 use crate::group::ProcessGroup;
-use crate::launch::{
-    BINARY_ENV, configured_binary, resolve_binary, turn_command, validate_request,
-};
+use crate::launch::{turn_command, validate_request};
 use crate::model_list::claude_models;
 use crate::reference::ReferenceGuard;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
@@ -91,7 +90,7 @@ impl Adapter for ClaudeAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let mut child = turn_command(&binary, &request, &guard)
+        let mut child = turn_command(&binary, &request, &guard, self.config_root.as_deref())
             .spawn()
             .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 

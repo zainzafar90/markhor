@@ -65,5 +65,5 @@ async fn a_v4_database_backfills_recovery_notes_from_the_journal() {
         })
         .unwrap();
 
-    assert_eq!(version, 11);
+    assert_eq!(version, 12);
 }
