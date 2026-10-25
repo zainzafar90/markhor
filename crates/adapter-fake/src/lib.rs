@@ -24,8 +24,12 @@ mod fake_reconcile;
 mod fake_rng;
 #[path = "fake-script.rs"]
 mod fake_script;
+#[path = "fake-sessions.rs"]
+mod fake_sessions;
 #[path = "fake-stream.rs"]
 mod fake_stream;
+#[path = "fake-todos.rs"]
+mod fake_todos;
 #[path = "fake-turn.rs"]
 mod fake_turn;
 #[path = "fake-turn-end.rs"]
@@ -42,4 +46,6 @@ pub use fake_probe::{FakeProbes, ProbePlan};
 pub use fake_question::{QUESTION_DIRECTIVE, echo_answer, sample_questions};
 pub use fake_reconcile::{RECONCILE_DIRECTIVE, RECONCILE_ENV};
 pub use fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script, Step};
+pub use fake_sessions::{FakeSession, FakeSessions};
 pub use fake_stream::STREAM_DIRECTIVE;
+pub use fake_todos::TODOS_DIRECTIVE;

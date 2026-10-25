@@ -53,6 +53,19 @@ const RULES: Rule[] = [
     },
   },
   {
+    matches: (gate) => gate.name.includes("heaviest tasks"),
+    classification: {
+      class: "engine-specific",
+      check: "absolute",
+      method: "Chrome: trace tasks; WebKit: rAF gaps − 1 frame",
+      allowlisted: null,
+    },
+  },
+  {
+    matches: (gate) => gate.scenario === "S15",
+    classification: shared("absolute", "server only, measured once for both"),
+  },
+  {
     matches: (gate) => gate.scenario === "S1" && gate.name.startsWith("First page"),
     classification: shared("equal", "server reply, must match Chrome"),
   },

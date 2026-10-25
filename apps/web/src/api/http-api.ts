@@ -17,6 +17,7 @@ import { createHttpAgentCommandsApi } from "../composer/slash/agent-commands-api
 import { createHttpStashApi } from "../composer/stash/stash-api.ts";
 import { createHttpFilesApi } from "../files/files-api.ts";
 import { createHttpFindApi } from "../find/find-api.ts";
+import { createHttpImportApi } from "../import/import-api.ts";
 import { createHttpFavouritesApi } from "../models/favourites-api.ts";
 import { createHttpQueueApi } from "../queue/queue-api.ts";
 import { createHttpScriptsApi } from "../scripts/scripts-api.ts";
@@ -41,6 +42,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpScriptsApi(call),
     ...createHttpFilesApi(call),
     ...createHttpFindApi(call),
+    ...createHttpImportApi(call),
     ...createHttpFavouritesApi(call),
     ...createHttpStashApi(call),
     ...createHttpAgentCommandsApi(call),

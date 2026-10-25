@@ -18,6 +18,11 @@ const FileViewerDialog = lazy(() =>
     default: module.FileViewerDialog,
   })),
 );
+const ImportSessionDialog = lazy(() =>
+  import("../import/import-session-dialog.tsx").then((module) => ({
+    default: module.ImportSessionDialog,
+  })),
+);
 const ArchiveDialog = lazy(() =>
   import("../archive/archive-dialog.tsx").then((module) => ({ default: module.ArchiveDialog })),
 );
@@ -26,6 +31,7 @@ export type ShellDialog =
   | { kind: "none" }
   | { kind: "new-project"; tab?: ProjectTab }
   | { kind: "project-settings"; envKey: string; projectId: string }
+  | { kind: "import-session"; envKey: string; projectId: string }
   | { kind: "file"; conversationId: string; path: string }
   | {
       kind: "archive";
@@ -71,6 +77,13 @@ export function AppDialogs(props: {
         />
       )}
       {dialog.kind === "archive" && <ArchiveDialog {...dialog} onClose={props.onClose} />}
+      {dialog.kind === "import-session" && (
+        <ImportSessionDialog
+          envKey={dialog.envKey}
+          project={props.index.project(dialog.envKey, dialog.projectId)}
+          onClose={props.onClose}
+        />
+      )}
     </Suspense>
   );
 }

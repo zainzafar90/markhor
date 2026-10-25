@@ -39,6 +39,16 @@ describe("classifyGate", () => {
     assert.equal(classifyGate(S8(true)).check, "absolute");
   });
 
+  it("labels the import and to-do gates", () => {
+    const list = classifyGate(gate("S15", "First page, Claude", "≤ 150 ms, every run", "40 ms"));
+    const todo = classifyGate(
+      gate("S16", "Snapshot applied (p95 of the 50 heaviest tasks)", "≤ 16 ms", "4 ms"),
+    );
+
+    assert.deepEqual([list.class, list.check], ["shared", "absolute"]);
+    assert.deepEqual([todo.class, todo.check], ["engine-specific", "absolute"]);
+  });
+
   it("shows a ratio only where the gate checks one", () => {
     assert.equal(one(S8(true), S8(true)).ratio, null);
   });
