@@ -12,6 +12,8 @@ use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
+use crate::http::favourite_routes::{get_favourites, post_favourite};
+use crate::http::file_routes::{get_file, get_files};
 use crate::http::git_routes::{get_diff, post_publish};
 use crate::http::marks_routes::post_marks;
 use crate::http::project_routes::{
@@ -22,6 +24,9 @@ use crate::http::question_routes::post_question_answer;
 use crate::http::queue_routes::{post_edit, post_move};
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
+};
+use crate::http::script_routes::{
+    get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
 use crate::http::settings_routes::post_settings;
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
@@ -79,6 +84,21 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/blobs/{blob_id}", get(get_blob))
         .route("/search", get(get_search))
         .route("/models", get(get_models))
+        .route(
+            "/models/favourites",
+            get(get_favourites).post(post_favourite),
+        )
+        .route(
+            "/projects/{project_id}/scripts",
+            get(get_project_scripts).post(post_project_scripts),
+        )
+        .route(
+            "/conversations/{id}/script-runs",
+            get(get_script_runs).post(post_script_run),
+        )
+        .route("/script-runs/{run_id}/stop", post(post_script_stop))
+        .route("/conversations/{id}/files", get(get_files))
+        .route("/conversations/{id}/file", get(get_file))
         .route("/usage/limits", get(get_usage_limits))
         .route("/usage/summary", get(get_usage_summary))
         .route(

@@ -1,0 +1,18 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "runs": [
+    {
+      "run_id": "01920000-0000-7000-8000-000000005002",
+      "conversation_id": "01920000-0000-7000-8000-000000000001",
+      "name": "setup",
+      "command": "pnpm install",
+      "trigger": "setup",
+      "status": "failed",
+      "exit_code": 1,
+      "output": "ERR_PNPM_NO_LOCKFILE\n",
+      "output_truncated": true,
+      "started_at": "2026-10-25T09:00:00.000Z",
+      "ended_at": "2026-10-25T09:00:04.250Z"
+    }
+  ]
+}

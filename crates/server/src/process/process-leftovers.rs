@@ -1,6 +1,7 @@
 use crate::op_error::OpError;
 use crate::process::record::unfinished_processes;
 use crate::process::stop::{Leftover, stop_leftover};
+use crate::scripts::run_row::leftover_groups;
 use crate::store::handle::Store;
 use crate::warm::store::{forget_all_warm, warm_processes};
 
@@ -14,6 +15,7 @@ struct Owned {
 pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
     let running = store.read(|conn| unfinished_processes(conn)).await?;
     let parked = store.read(|conn| warm_processes(conn)).await?;
+    let scripts = store.read(|conn| leftover_groups(conn)).await?;
     let had_parked = !parked.is_empty();
     let owned: Vec<Owned> = running
         .into_iter()
@@ -26,6 +28,11 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
             owner: format!("warm chat {}", parked.conversation_id),
             group: parked.process_group,
             marker: parked.start_marker,
+        }))
+        .chain(scripts.into_iter().map(|(group, marker)| Owned {
+            owner: "script run".to_owned(),
+            group,
+            marker,
         }))
         .collect();
 

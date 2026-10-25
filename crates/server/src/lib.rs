@@ -62,6 +62,9 @@ mod history {
     pub mod block_write;
 }
 
+#[path = "files/folder-files-module.rs"]
+mod files;
+
 #[path = "git/git-module.rs"]
 mod git;
 
@@ -87,6 +90,8 @@ mod rebuild;
 mod models {
     #[path = "model-catalog.rs"]
     pub mod catalog;
+    #[path = "model-favourites.rs"]
+    pub mod favourites;
 }
 
 #[path = "project/project-module.rs"]
@@ -106,6 +111,9 @@ mod search {
     #[path = "search-snippet.rs"]
     pub mod snippet;
 }
+
+#[path = "scripts/script-module.rs"]
+mod scripts;
 
 #[path = "store/store-module.rs"]
 mod store;

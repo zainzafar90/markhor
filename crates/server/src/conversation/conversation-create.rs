@@ -18,6 +18,7 @@ use crate::conversation::settings::requested_subagents;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
+use crate::scripts::runner::ScriptRunner;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
 
@@ -28,6 +29,7 @@ pub struct CreateContext<'a> {
     pub data_dir: &'a Path,
     pub adapters: &'a Adapters,
     pub barriers: &'a Arc<Barriers>,
+    pub scripts: &'a ScriptRunner,
 }
 
 pub struct Stored {
