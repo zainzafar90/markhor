@@ -8,6 +8,7 @@ mod compact;
 mod default_model;
 mod exit;
 mod fake_claude;
+mod images;
 mod interrupt;
 mod limits;
 mod question;
@@ -15,6 +16,9 @@ mod question;
 mod question_edge;
 mod reconcile;
 mod reference;
+mod steer;
+#[path = "steer-boundary.rs"]
+mod steer_boundary;
 mod subagents;
 mod turn;
 mod warm;

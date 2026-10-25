@@ -52,6 +52,7 @@ pub struct Driver {
     pub settings_requests: Vec<String>,
     /* the live mode may now differ from launch */
     pub plan_switched: bool,
+    pub steering: crate::steer_ledger::SteerLedger,
     last_output: Instant,
     interrupt_open: bool,
     decisions_open: bool,
@@ -96,6 +97,7 @@ impl Driver {
             fence: Fence::Open,
             settings_requests: Vec::new(),
             plan_switched: false,
+            steering: Default::default(),
             last_output: now,
             interrupt_open: true,
             decisions_open: true,
@@ -123,7 +125,7 @@ impl Driver {
                             return outcome;
                         }
                     }
-                    Ok(None) => return Outcome::NoResult(None),
+                    Ok(None) => return self.held_or(Outcome::NoResult(None)).await,
                     Err(error) => {
                         tracing::warn!(%error, "claude stdout read failed");
 
@@ -139,9 +141,10 @@ impl Driver {
                 }
                 decision = self.decisions.recv(), if self.decisions_open => self.on_decision(decision),
                 answer = self.answers.recv(), if self.answers_open => self.on_answer(answer),
+                steer = self.steering.inbox.next(), if self.steering.inbox.listening() => self.on_steer(steer),
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
-                    return Outcome::NoResult(Some(self.watchdog_reason()));
+                    return self.held_or(Outcome::NoResult(Some(self.watchdog_reason()))).await;
                 }
                 status = child.wait(), if !self.exited => {
                     tracing::debug!(?status, "claude leader exited");
@@ -181,7 +184,7 @@ impl Driver {
             return None;
         }
 
-        let normalized = self.normalizer.frame(frame, self.facts.interrupted);
+        let normalized = self.normalize(frame);
 
         self.plan_switched |= normalized.events.iter().any(switches_plan);
 

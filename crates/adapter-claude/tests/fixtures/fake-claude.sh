@@ -10,6 +10,10 @@
 # FAKE_CLAUDE_INIT_ONCE: later warm turns replay without init.
 # FAKE_CLAUDE_LIFECYCLE: report command_lifecycle per prompt uuid.
 # FAKE_CLAUDE_REFUSE: settings requests get an error reply.
+# FAKE_CLAUDE_MODE=steer: frames up to SPLIT, then read
+#   FAKE_CLAUDE_STEERS steers (default 1) and FAKE_CLAUDE_STEER:
+#   take | abort (aborted result first) | late (result before start)
+#   | cancel (result, then cancelled) | quiet (result, no lifecycle).
 # Tests set them in ./fake-claude.env (the turn cwd).
 
 [ -f ./fake-claude.env ] && . ./fake-claude.env
@@ -55,6 +59,14 @@ interrupted() {
   printf '%s\n' '{"type":"result","subtype":"error_during_execution","is_error":true,"errors":[],"usage":{"input_tokens":3,"output_tokens":1}}'
 }
 
+early() {
+  printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"result":"early","usage":{"input_tokens":5,"output_tokens":2}}'
+}
+aborted() {
+  printf '%s\n' '{"type":"result","subtype":"error_during_execution","is_error":true,"terminal_reason":"aborted_streaming","errors":[],"usage":{"input_tokens":3,"output_tokens":1}}'
+}
+each() { for id in $ids; do lifecycle "$id" "$1"; done; }
+
 tool_result() {
   printf '{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01","content":"%s","is_error":%s}]},"parent_tool_use_id":null}\n' "$2" "$1"
 }
@@ -78,6 +90,29 @@ case "${FAKE_CLAUDE_MODE:-replay}" in
           ;;
       esac
     done
+    ;;
+  steer)
+    lifecycle "$(uuid_of "$prompt")" started
+    replay | sed '/^SPLIT$/,$d'
+    plan="${FAKE_CLAUDE_STEER:-take}"
+    ids=""
+    n=0
+    while [ "$n" -lt "${FAKE_CLAUDE_STEERS:-1}" ] && read -r line; do
+      printf '%s\n' "$line" >> "$log/stdin"
+      case "$line" in *'"subtype":"interrupt"'*) each started; interrupted; exit 0 ;; esac
+      id=$(uuid_of "$line")
+      ids="$ids $id"
+      n=$((n + 1))
+      [ "$plan" = quiet ] || lifecycle "$id" queued
+    done
+    case "$plan" in
+      take) each started; replay | sed '1,/^SPLIT$/d' ;;
+      abort) each started; aborted; replay | sed '1,/^SPLIT$/d' ;;
+      late) early; each started; replay | sed '1,/^SPLIT$/d' ;;
+      cancel) early; each cancelled ;;
+      quiet) early ;;
+    esac
+    while read -r line; do printf '%s\n' "$line" >> "$log/stdin"; done
     ;;
   hang) exec sleep 60 ;;
   interrupt)

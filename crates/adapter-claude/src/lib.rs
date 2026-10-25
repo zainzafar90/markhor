@@ -35,11 +35,21 @@ mod question;
 mod rate_limit;
 mod reference;
 mod stdin;
+#[path = "steer-held.rs"]
+mod steer_held;
+#[path = "steer-inbox.rs"]
+mod steer_inbox;
+#[path = "steer-ledger.rs"]
+mod steer_ledger;
 mod summary;
 mod timestamp;
 mod transcript;
 mod turn;
+#[path = "turn-input.rs"]
+mod turn_input;
 mod usage;
+#[path = "usage-segments.rs"]
+mod usage_segments;
 mod verdict;
 mod wire;
 #[path = "wire-control.rs"]

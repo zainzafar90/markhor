@@ -2,9 +2,7 @@ use std::sync::Arc;
 
 use tokio::sync::{mpsc, watch};
 use tokio::time::timeout;
-use zenro_contract::adapter::{
-    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
-};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus};
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
@@ -15,10 +13,11 @@ use crate::ending::{TurnEnd, end_without_result};
 use crate::normalize::{Normalizer, Stop};
 use crate::parked_agent::ParkedClaude;
 use crate::stdin::StdinLink;
+use crate::turn_input::TurnInput;
 use crate::wire_control::user_message_line;
 
 pub struct TurnSetup {
-    pub request: TurnRequest,
+    pub input: TurnInput,
     pub agent: Agent,
     pub parking: Arc<Parking<ParkedClaude>>,
     pub events: mpsc::Sender<AdapterEvent>,
@@ -31,7 +30,11 @@ pub struct TurnSetup {
 
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
-        request,
+        input: TurnInput {
+            request,
+            content,
+            steers,
+        },
         agent,
         parking,
         events,
@@ -65,6 +68,7 @@ pub async fn run_turn(setup: TurnSetup) {
     );
 
     driver.warm = warm;
+    driver.steering.inbox.listen(steers);
     driver.carry = std::mem::take(&mut process.carry);
 
     let resumed = match warm {
@@ -78,16 +82,14 @@ pub async fn run_turn(setup: TurnSetup) {
     let outcome = match resumed {
         Some(outcome) => outcome,
         None => {
-            driver
-                .stdin
-                .prompt(user_message_line(&request.text, &prompt));
+            driver.stdin.prompt(user_message_line(content, &prompt));
             driver
                 .drive(&mut process.stdout, &mut process.child, &process.group)
                 .await
         }
     };
 
-    let parkable = request.keep_warm && !driver.plan_switched;
+    let parkable = request.keep_warm && !driver.plan_switched && driver.steering.settled();
 
     process.stdin = driver.stdin;
     process.carry = std::mem::take(&mut driver.carry);
@@ -114,7 +116,8 @@ pub async fn run_turn(setup: TurnSetup) {
 
     stdin.close();
 
-    if !matches!(outcome, Outcome::Stopped(Stop::Result(_))) {
+    /* an unread steer must not run later */
+    if !matches!(outcome, Outcome::Stopped(Stop::Result(_))) || !driver.steering.settled() {
         group.kill();
     }
 

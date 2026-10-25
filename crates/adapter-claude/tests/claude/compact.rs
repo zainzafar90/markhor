@@ -7,6 +7,7 @@ async fn compact_goes_to_claude_as_its_own_slash_command_and_reports_the_boundar
     let fake = fake("replay", "compact-turn.jsonl");
     let request = TurnRequest {
         text: COMPACT_COMMAND.to_owned(),
+        images: Vec::new(),
         ..fake.request(true, None)
     };
 

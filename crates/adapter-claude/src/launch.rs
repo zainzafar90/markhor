@@ -3,8 +3,10 @@ use std::process::Stdio;
 
 use serde_json::json;
 use tokio::process::Command;
+use tokio::sync::mpsc;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::chat_settings::Subagents;
+use zenro_contract::turn_input::SteerInput;
 
 use crate::agent_process::Agent;
 use crate::claude_binary::resolve_binary;
@@ -13,6 +15,7 @@ use crate::control_args::{control_args, validate_controls};
 use crate::group::ProcessGroup;
 use crate::model_arg::model_arg;
 use crate::reference::ReferenceGuard;
+use crate::turn_input::{TurnInput, prompt_content};
 
 /* nested Claude markers change CLI behaviour */
 pub(crate) const NESTED_MARKERS: [&str; 4] = [
@@ -25,7 +28,27 @@ pub(crate) const NESTED_MARKERS: [&str; 4] = [
 /* Agent is the 2.1.310 name; Task its alias */
 pub const SUBAGENT_TOOLS: [&str; 2] = ["Agent", "Task"];
 
-pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
+/* steers queue here until the turn reads them */
+const STEER_BUFFER: usize = 16;
+
+/* the checked request, its prompt, its steer inbox */
+pub fn turn_input(
+    request: TurnRequest,
+) -> Result<(TurnInput, mpsc::Sender<SteerInput>), AdapterError> {
+    validate_request(&request)?;
+
+    let content = prompt_content(&request)?;
+    let (sender, steers) = mpsc::channel(STEER_BUFFER);
+    let input = TurnInput {
+        request,
+        content,
+        steers,
+    };
+
+    Ok((input, sender))
+}
+
+fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     let invalid = |reason: &str| Err(AdapterError::InvalidRequest(reason.to_owned()));
 
     if uuid::Uuid::parse_str(&request.native_session_id.0).is_err() {
