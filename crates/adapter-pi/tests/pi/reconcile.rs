@@ -68,6 +68,22 @@ async fn a_finished_turn_in_pi_history_is_completed_with_its_text() {
 }
 
 #[tokio::test]
+async fn a_first_turn_with_reference_lines_is_found_by_its_receipt_text() {
+    let fake = fake("turn", "text-turn.jsonl");
+
+    write_history(
+        &fake,
+        "Reference (read-only): /refs/cards — card patterns\nReference (read-only): /refs/x\n\nSay hello",
+        "stop",
+    );
+
+    assert!(matches!(
+        verdict(&fake, request(&fake, "Say hello", false)).await,
+        Reconciled::Completed { .. }
+    ));
+}
+
+#[tokio::test]
 async fn unfinished_missing_and_unreadable_histories_never_complete() {
     let fake = fake("turn", "text-turn.jsonl");
 
@@ -86,10 +102,13 @@ async fn unfinished_missing_and_unreadable_histories_never_complete() {
         verdict(&fake, request(&fake, "Say hello", false)).await,
         Reconciled::Interrupted { .. }
     ));
-    assert!(matches!(
-        verdict(&fake, request(&fake, "Something else", false)).await,
-        Reconciled::NotStarted { .. }
-    ));
+    assert!(
+        matches!(
+            verdict(&fake, request(&fake, "Something else", false)).await,
+            Reconciled::Unknown { .. }
+        ),
+        "a newer prompt pi saved could be this one, rewritten"
+    );
     assert!(matches!(
         verdict(&fake, request(&fake, "/skill:review", false)).await,
         Reconciled::Unknown { .. }

@@ -30,7 +30,10 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   (no 1 h split there).
 - History for `reconcile`: `<agent dir>/sessions/--<cwd with / as ->--/<time>_<id>.jsonl`, or
   `PI_CODING_AGENT_SESSION_DIR`, or a `sessionDir` in project then global `settings.json`.
-  The agent dir is `PI_CODING_AGENT_DIR` or `~/.pi/agent`.
+  The agent dir is `PI_CODING_AGENT_DIR` or `~/.pi/agent`. The saved user text is the receipt
+  text, or on a first turn with references the server's `Reference (read-only): …` lines and a
+  blank line before it. Any other prompt pi saved since dispatch makes the verdict `Unknown`,
+  never `NotStarted`.
 
 ## Permissions, questions, references
 

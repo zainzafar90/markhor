@@ -17,6 +17,7 @@ mod normalize;
 #[cfg(test)]
 mod normalize_tests;
 mod outbox;
+mod prompt_match;
 mod reconcile;
 mod reference;
 mod reference_path;
