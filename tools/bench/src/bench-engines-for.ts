@@ -6,7 +6,11 @@ export function enginesFor(
   groups: readonly Group[],
   chosen: readonly Engine[] | null,
 ): readonly Engine[] {
-  if (groups.every((group) => group === "checkpoints" || group === "project-search")) {
+  if (
+    groups.every(
+      (group) => group === "checkpoints" || group === "turn-diffs" || group === "project-search",
+    )
+  ) {
     return chosen ?? ["chromium"];
   }
 

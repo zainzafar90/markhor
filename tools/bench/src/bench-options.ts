@@ -43,7 +43,7 @@ export type Sizes = {
 };
 
 /* input (S9, S10) is Chromium only */
-/* checkpoints (S19) and project-search (S26) need no browser */
+/* checkpoints (S19), turn-diffs (S22) and project-search (S26) need no browser */
 export const GROUPS = [
   "phase",
   "import",
@@ -54,6 +54,7 @@ export const GROUPS = [
   "git",
   "checkpoints",
   "project-search",
+  "turn-diffs",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];

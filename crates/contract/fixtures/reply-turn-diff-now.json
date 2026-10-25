@@ -1,0 +1,15 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "from_run_id": "01920000-0000-7000-8000-00000000a004",
+  "until": { "kind": "now" },
+  "stands_in": false,
+  "head_moved": null,
+  "files": [],
+  "total_files": 0,
+  "additions": 0,
+  "deletions": 0,
+  "truncated": false,
+  "skipped": [],
+  "skipped_total": 0
+}
