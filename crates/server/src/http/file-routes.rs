@@ -21,7 +21,7 @@ pub struct FileQuery {
     pub path: String,
 }
 
-async fn chat_root(app: &App, conversation_id: &str) -> Result<PathBuf, ApiError> {
+pub async fn chat_root(app: &App, conversation_id: &str) -> Result<PathBuf, ApiError> {
     let env = app.environment_id();
     let conversation = ConversationId(parse_id(env, conversation_id)?);
     let folder = app

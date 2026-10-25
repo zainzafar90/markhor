@@ -28,6 +28,8 @@ pub mod marks_routes;
 pub mod pair_routes;
 #[path = "project-routes.rs"]
 pub mod project_routes;
+#[path = "project-search-routes.rs"]
+pub mod project_search_routes;
 #[path = "push-routes.rs"]
 pub mod push_routes;
 #[path = "query-number.rs"]

@@ -36,6 +36,8 @@ pub mod hub;
 pub mod import;
 #[path = "test-lock-wait.rs"]
 pub mod lock_wait;
+#[path = "test-project-search.rs"]
+pub mod project_search;
 #[path = "test-question.rs"]
 pub mod question;
 #[path = "test-recovery.rs"]
