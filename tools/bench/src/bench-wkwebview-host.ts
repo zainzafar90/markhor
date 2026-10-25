@@ -1,10 +1,10 @@
 import { execFile, spawn } from "node:child_process";
-import { writeFile } from "node:fs/promises";
+import { mkdir, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 
-import { newPid } from "./bench-engine-memory.ts";
+import { newPid, pidsMatching } from "./bench-engine-memory.ts";
 import { sleep } from "./bench-stats.ts";
 
 const run = promisify(execFile);
@@ -21,26 +21,60 @@ export type WebviewHost = {
   close(): Promise<void>;
 };
 
-function isReply(value: unknown): value is Reply {
-  return typeof value === "object" && value !== null && "id" in value && "ok" in value;
+/* null: not JSON, or not a reply */
+function parseReply(line: string): Reply | null {
+  let value: unknown;
+
+  try {
+    value = JSON.parse(line);
+  } catch {
+    return null;
+  }
+
+  if (typeof value !== "object" || value === null || !("id" in value) || !("ok" in value)) {
+    return null;
+  }
+
+  const { id, ok } = value;
+  const error = "error" in value ? String(value.error) : undefined;
+
+  if (typeof id !== "number" || typeof ok !== "boolean") {
+    return null;
+  }
+
+  return { id, ok, value: "value" in value ? value.value : undefined, error };
 }
 
 /* the system's WebContent processes, not Playwright's */
-async function systemWebContentPids(): Promise<Set<number>> {
-  const { stdout } = await run("ps", ["-axo", "pid=,command="], { timeout: 10_000 });
-  const pids = stdout
-    .split("\n")
-    .filter(
-      (line) => line.includes("com.apple.WebKit.WebContent") && !line.includes("ms-playwright"),
-    )
-    .map((line) => Number.parseInt(line.trim(), 10));
-
-  return new Set(pids.filter(Number.isInteger));
+function systemWebContentPids(): Promise<Set<number>> {
+  return pidsMatching(
+    (line) => line.includes("com.apple.WebKit.WebContent") && !line.includes("ms-playwright"),
+  );
 }
 
-export async function buildHost(source: string, dir: string): Promise<string> {
-  const binary = join(dir, "wkwebview-host");
+async function modifiedMs(path: string): Promise<number | null> {
+  try {
+    return (await stat(path)).mtimeMs;
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return null;
+    }
 
+    throw error;
+  }
+}
+
+/* rebuilt only when the source is newer */
+export async function buildHost(source: string, outDir: string): Promise<string> {
+  const binary = join(outDir, "wkwebview-host");
+  const built = await modifiedMs(binary);
+
+  if (built !== null && built >= (await stat(source)).mtimeMs) {
+    return binary;
+  }
+
+  console.log("bench: compiling the WKWebView host");
+  await mkdir(outDir, { recursive: true });
   await run("swiftc", ["-O", "-o", binary, source], { timeout: 300_000 });
 
   return binary;
@@ -60,14 +94,31 @@ export async function launchHost(
   const waiting = new Map<number, (reply: Reply) => void>();
   let next = 1;
 
-  createInterface({ input: child.stdout }).on("line", (line) => {
-    const parsed: unknown = JSON.parse(line);
+  /* id -1: the host could not read a command */
+  const settle = (reply: Reply): void => {
+    const handlers = reply.id === -1 ? [...waiting.values()] : [waiting.get(reply.id)];
 
-    if (isReply(parsed)) {
-      waiting.get(parsed.id)?.(parsed);
-      waiting.delete(parsed.id);
+    handlers.forEach((handler) => handler?.(reply));
+
+    if (reply.id === -1) {
+      waiting.clear();
+    } else {
+      waiting.delete(reply.id);
     }
+  };
+
+  createInterface({ input: child.stdout }).on("line", (line) => {
+    const parsed = parseReply(line);
+
+    if (parsed === null) {
+      console.error(`bench: WKWebView host printed a non-reply: ${line.slice(0, 200)}`);
+      return;
+    }
+
+    settle(parsed);
   });
+  child.once("exit", (code) => settle({ id: -1, ok: false, error: `host exited with ${code}` }));
+  child.stdin.on("error", (error) => console.error("bench: WKWebView host stdin failed", error));
 
   const send = (command: object): Promise<unknown> => {
     const id = next;

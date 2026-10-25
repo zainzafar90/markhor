@@ -28,10 +28,17 @@ export type Sizes = {
   findStreamSeconds: number;
 };
 
-/* composerOnly: S11 and S12 alone */
+/* input (S9, S10) is Chromium only */
+export const GROUPS = ["phase", "import", "composer", "input", "layout"] as const;
+
+export type Group = (typeof GROUPS)[number];
+
+/* the merge gate; input and layout run on request */
+const DEFAULT_GROUPS: readonly Group[] = ["phase", "import", "composer"];
+
 export type BenchOptions = {
   quick: boolean;
-  composerOnly: boolean;
+  groups: readonly Group[];
   label: string;
   /* both by default: the gate needs the ratio */
   engines: readonly Engine[];
@@ -86,19 +93,43 @@ const QUICK: Sizes = {
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;
 
+function parseGroup(value: string): Group {
+  const group = GROUPS.find((name) => name === value);
+
+  if (group === undefined) {
+    throw new Error(`unknown group ${JSON.stringify(value)}; use ${GROUPS.join(", ")}`);
+  }
+
+  return group;
+}
+
+/* S9 and S10 drive Chromium only */
+function enginesFor(groups: readonly Group[], chosen: readonly Engine[] | null): readonly Engine[] {
+  if (!groups.includes("input")) {
+    return chosen ?? ENGINES;
+  }
+
+  if (chosen !== null && chosen.includes("webkit")) {
+    throw new Error("--group input runs on Chromium only");
+  }
+
+  return ["chromium"];
+}
+
 export function parseOptions(argv: readonly string[]): BenchOptions {
   let quick = false;
-  let composerOnly = false;
+  const picked: Group[] = [];
   let label: string | null = null;
-  let engines: readonly Engine[] = ENGINES;
+  let engines: readonly Engine[] | null = null;
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] ?? "";
 
     if (arg === "--quick") {
       quick = true;
-    } else if (arg === "--composer") {
-      composerOnly = true;
+    } else if (arg === "--group") {
+      picked.push(parseGroup(argv[index + 1] ?? ""));
+      index += 1;
     } else if (arg === "--label") {
       label = argv[index + 1] ?? "";
       index += 1;
@@ -109,17 +140,25 @@ export function parseOptions(argv: readonly string[]): BenchOptions {
       index += 1;
     } else if (arg !== "--") {
       throw new Error(
-        `unknown flag ${arg}; use --quick, --composer, --engine <chromium|webkit> and --label <name>`,
+        `unknown flag ${arg}; use --quick, --group <${GROUPS.join("|")}>, ` +
+          "--engine <chromium|webkit> and --label <name>",
       );
     }
   }
 
-  const kind = composerOnly ? "composer" : "full";
+  const groups = picked.length === 0 ? DEFAULT_GROUPS : [...new Set(picked)];
+  const kind = picked.length === 0 ? "full" : groups.join("-");
   const chosen = label ?? (quick ? "quick" : kind);
 
   if (!LABEL.test(chosen)) {
     throw new Error(`--label ${JSON.stringify(chosen)} must match ${LABEL}`);
   }
 
-  return { quick, composerOnly, label: chosen, engines, sizes: quick ? QUICK : FULL };
+  return {
+    quick,
+    groups,
+    label: chosen,
+    engines: enginesFor(groups, engines),
+    sizes: quick ? QUICK : FULL,
+  };
 }

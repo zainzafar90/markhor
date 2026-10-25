@@ -1,5 +1,5 @@
 import type { Engine, EngineBrowser } from "./bench-engine.ts";
-import type { Gate } from "./bench-gates.ts";
+import type { Gate } from "./bench-gate-builders.ts";
 import { engineCheckGates } from "./bench-gates-engine-checks.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { runCrashReopen } from "./scenario-engine-crash.ts";
@@ -41,6 +41,8 @@ export async function webkitChecks(
         name: "WebKit checks",
         target: "run",
         measured: `not measured: ${why}`,
+        value: Number.NaN,
+        kind: "check",
         pass: false,
       },
     ];

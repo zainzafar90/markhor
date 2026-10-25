@@ -1,4 +1,4 @@
-import type { KeyPaint } from "./page-composer.ts";
+import type { KeyPaint, PaintStamp } from "./page-probe.ts";
 
 type SteerProbe = {
   /* steer click → the row with text painted */
@@ -18,8 +18,14 @@ declare global {
 /* runs in the page; must stay self-contained */
 export function installSteerProbe(): void {
   const waitMs = 10_000;
+  const bench = window.zenroBench;
+
+  if (!bench) {
+    throw new Error("installProbe did not run");
+  }
+
   /* resolves at the paint of the frame showing it */
-  const rowIn = (text: string): Promise<{ inDom: number; frameStart: number; end: number }> => {
+  const rowIn = (text: string): Promise<PaintStamp & { inDom: number }> => {
     const shown = (): boolean =>
       [...document.querySelectorAll('[data-testid="steer-row"]')].some((row) =>
         (row.textContent ?? "").includes(text),
@@ -29,15 +35,7 @@ export function installSteerProbe(): void {
       const paint = (): void => {
         const inDom = performance.now();
 
-        requestAnimationFrame((frameStart) => {
-          const channel = new MessageChannel();
-
-          channel.port1.addEventListener("message", () =>
-            resolve({ inDom, frameStart, end: performance.now() }),
-          );
-          channel.port1.start();
-          channel.port2.postMessage(null);
-        });
+        void bench.paint().then((stamp) => resolve({ ...stamp, inDom }));
       };
 
       if (shown()) {
@@ -79,11 +77,7 @@ export function installSteerProbe(): void {
           clearTimeout(timer);
           document.removeEventListener("click", onClick, true);
           rowIn(text)
-            .then(({ inDom, frameStart, end }) => {
-              const worked = inDom - dispatched;
-
-              resolve({ rawMs: end - start, alignedMs: worked + (end - frameStart) });
-            })
+            .then((stamp) => resolve(bench.keyPaint(start, stamp.inDom - dispatched, stamp)))
             .catch(reject);
         };
 

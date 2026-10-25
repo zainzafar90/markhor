@@ -17,9 +17,10 @@ declare global {
 export function armCountInPage(expected: string): void {
   const input = document.getElementById("chat-find-input");
   const count = document.querySelector(".find-count");
+  const bench = window.zenroBench;
 
-  if (!(input instanceof HTMLInputElement) || count === null) {
-    throw new Error("find bar is not open");
+  if (!(input instanceof HTMLInputElement) || count === null || !bench) {
+    throw new Error("find bar is not open or no bench probe");
   }
 
   const probe: FindProbe = {
@@ -44,14 +45,8 @@ export function armCountInPage(expected: string): void {
     }
 
     observer.disconnect();
-    requestAnimationFrame(() => {
-      const channel = new MessageChannel();
-
-      channel.port1.addEventListener("message", () => {
-        probe.countMs = performance.now() - probe.lastInput;
-      });
-      channel.port1.start();
-      channel.port2.postMessage(null);
+    void bench.paint().then(({ end }) => {
+      probe.countMs = end - probe.lastInput;
     });
   });
 
@@ -61,9 +56,10 @@ export function armCountInPage(expected: string): void {
 /* in page: arms one step; done when a new current match paints in view */
 export function armStepInPage(): void {
   const probe = window.zenroFind;
+  const bench = window.zenroBench;
   const transcript = document.querySelector(".transcript");
 
-  if (!probe || !transcript) {
+  if (!probe || !bench || !transcript) {
     throw new Error("arm the count probe first");
   }
 
@@ -127,14 +123,10 @@ export function armStepInPage(): void {
       return;
     }
 
-    const channel = new MessageChannel();
-
-    channel.port1.addEventListener("message", () => {
-      probe.stepMs = performance.now() - probe.stepStart;
+    void bench.afterPaint().then((end) => {
+      probe.stepMs = end - probe.stepStart;
       watch.disconnect();
     });
-    channel.port1.start();
-    channel.port2.postMessage(null);
   };
 
   requestAnimationFrame(check);

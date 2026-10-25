@@ -2,11 +2,16 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::process::Command;
 
+use crate::shell::settings::home;
+
 const PLIST: &str = "Library/LaunchAgents/local.zenro.plist";
 const DEFAULT_BIND: &str = "127.0.0.1:7420";
 
 pub fn launchd_plist() -> Option<PathBuf> {
-    let path = PathBuf::from(std::env::var_os("HOME")?).join(PLIST);
+    let path = home()
+        .map_err(|error| log::warn!("no launchd agent: {error}"))
+        .ok()?
+        .join(PLIST);
 
     path.is_file().then_some(path)
 }

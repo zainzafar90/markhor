@@ -1,9 +1,9 @@
 import type { Browser } from "playwright";
 
-import { conversationStatuses, createConversation, sendText } from "./bench-api.ts";
-import { openClient } from "./bench-browser.ts";
+import { createConversation, sendText, waitIdle } from "./bench-api.ts";
+import { longTasksSince, withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
-import { sleep, waitUntil } from "./bench-stats.ts";
+import { sleep } from "./bench-stats.ts";
 import { openChatInPage } from "./page-actions.ts";
 import type { LongTask } from "./page-probe.ts";
 import { watchStripInPage } from "./page-strip.ts";
@@ -28,12 +28,8 @@ export type FindStreamResult = {
   longTasks: LongTask[];
 };
 
-async function idle(server: ZenroServer, id: string): Promise<void> {
-  await waitUntil(
-    async () => (await conversationStatuses(server)).get(id) === "idle",
-    IDLE_TIMEOUT_MS,
-    "the chat to go idle",
-  );
+function idle(server: ZenroServer, id: string): Promise<void> {
+  return waitIdle(server, [id], IDLE_TIMEOUT_MS, "the chat to go idle");
 }
 
 function total(text: string | null): number {
@@ -53,47 +49,47 @@ export async function runFindStream(
     await idle(server, id);
   }
 
-  const client = await openClient(browser, server, id, () => {}, WIDE);
-  const { page } = client;
-  const count = page.locator(".find-count [aria-hidden]");
+  return withClient(
+    browser,
+    server,
+    id,
+    async (client) => {
+      const { page } = client;
+      const count = page.locator(".find-count [aria-hidden]");
 
-  try {
-    await page.evaluate(openChatInPage, { conversationId: id, click: false });
-    await typeQuery(client, STREAMED_WORD);
+      await page.evaluate(openChatInPage, { conversationId: id, click: false });
+      await typeQuery(client, STREAMED_WORD);
 
-    const totalBefore = total(await count.textContent());
+      const totalBefore = total(await count.textContent());
 
-    await sendText(server, id, `${STREAMED_WORD} [fake:stream=${seconds}@80]`);
-    await sleep(MARK_SETTLE_MS);
-    await page.evaluate(() => window.zenroBench?.reset());
+      await sendText(server, id, `${STREAMED_WORD} [fake:stream=${seconds}@80]`);
+      await sleep(MARK_SETTLE_MS);
+      await page.evaluate(() => window.zenroBench?.reset());
 
-    await page.evaluate(watchStripInPage);
+      await page.evaluate(watchStripInPage);
 
-    const startedAt = await page.evaluate(() => performance.now());
+      const startedAt = await page.evaluate(() => performance.now());
 
-    await idle(server, id);
+      await idle(server, id);
 
-    const watch = await page.evaluate(() => window.zenroStripWatch);
-    const renders = watch?.renders ?? Number.NaN;
+      const watch = await page.evaluate(() => window.zenroStripWatch);
+      const renders = watch?.renders ?? Number.NaN;
 
-    return {
-      seconds,
-      paintMs: await page.evaluate(() => window.zenroBench?.paintMs.slice() ?? []),
-      stripRenders: renders,
-      stripIdleRenders: Math.max(0, renders - (watch?.markChanges ?? 0)),
-      totalBefore,
-      totalAfter: total(await count.textContent()),
-      leftBottom: await page.evaluate(() => {
-        const view = document.querySelector(".transcript");
+      return {
+        seconds,
+        paintMs: await page.evaluate(() => window.zenroBench?.paintMs.slice() ?? []),
+        stripRenders: renders,
+        stripIdleRenders: Math.max(0, renders - (watch?.markChanges ?? 0)),
+        totalBefore,
+        totalAfter: total(await count.textContent()),
+        leftBottom: await page.evaluate(() => {
+          const view = document.querySelector(".transcript");
 
-        return view === null || view.scrollHeight - view.scrollTop - view.clientHeight > 2;
-      }),
-      longTasks: await page.evaluate(
-        (from) => (window.zenroBench?.longTasks ?? []).filter((task) => task.start >= from),
-        startedAt,
-      ),
-    };
-  } finally {
-    await client.close();
-  }
+          return view === null || view.scrollHeight - view.scrollTop - view.clientHeight > 2;
+        }),
+        longTasks: await longTasksSince(page, startedAt),
+      };
+    },
+    { wide: WIDE },
+  );
 }

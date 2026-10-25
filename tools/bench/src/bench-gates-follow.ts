@@ -1,4 +1,4 @@
-import type { Gate } from "./bench-gates.ts";
+import type { Gate } from "./bench-gate-builders.ts";
 import type { FollowResult } from "./scenario-follow.ts";
 import type { ProbeCheckResult } from "./scenario-probe-check.ts";
 import type { ReflowFollowResult } from "./scenario-reflow-follow.ts";
@@ -23,6 +23,8 @@ export function followGates({ follow, sent, probe, reflow }: FollowResults): Gat
       name: "Probe self-check: sees a scroll set in a later observer pass",
       target: `≥ ${PROBE_CATCH_SHARE * 100}% of ≥ ${PROBE_MIN_FRAMES} frames`,
       measured: `${probe.caught} of ${probe.frames}`,
+      value: probe.caught,
+      kind: "plain",
       pass: probe.frames >= PROBE_MIN_FRAMES && probe.caught >= probe.frames * PROBE_CATCH_SHARE,
     },
     {
@@ -30,6 +32,8 @@ export function followGates({ follow, sent, probe, reflow }: FollowResults): Gat
       name: "Frames off the bottom right after send (last layout pass)",
       target: "0",
       measured: `${sent.framesOffBottom} of ${sent.paintedFrames} (worst ${sent.worstGapPx} px)`,
+      value: sent.framesOffBottom,
+      kind: "plain",
       pass: sent.paintedFrames > 0 && sent.framesOffBottom === 0,
     },
     {
@@ -37,6 +41,8 @@ export function followGates({ follow, sent, probe, reflow }: FollowResults): Gat
       name: "Frames off the bottom while following a stream (last layout pass)",
       target: "0",
       measured: `${follow.framesOffBottom} of ${follow.paintedFrames} (worst ${follow.worstGapPx} px)`,
+      value: follow.framesOffBottom,
+      kind: "plain",
       pass: follow.paintedFrames > 0 && follow.framesOffBottom === 0,
     },
     {
@@ -46,6 +52,8 @@ export function followGates({ follow, sent, probe, reflow }: FollowResults): Gat
       measured:
         `${reflow.framesOffBottom} of ${reflow.frames} off (worst ${reflow.worstGapPx} px), ` +
         `gap after ${reflow.gapAfterPx} px`,
+      value: reflow.framesOffBottom,
+      kind: "plain",
       pass: reflow.frames > 0 && reflow.framesOffBottom === 0 && reflow.gapAfterPx <= 2,
     },
     {
@@ -55,6 +63,8 @@ export function followGates({ follow, sent, probe, reflow }: FollowResults): Gat
       measured:
         `${follow.tailOverlapFrames} overlapping of ${follow.validTargetFrames} valid, ` +
         `${follow.missingTargetFrames} missing`,
+      value: follow.tailOverlapFrames,
+      kind: "plain",
       pass:
         follow.validTargetFrames > 0 &&
         follow.tailOverlapFrames === 0 &&
@@ -65,6 +75,8 @@ export function followGates({ follow, sent, probe, reflow }: FollowResults): Gat
       name: "Scrolled up during a stream: a visible row holds its screen position",
       target: `≤ ${ANCHOR_DRIFT_PX} px drift over 1 s`,
       measured: `${follow.anchorDriftPx} px`,
+      value: follow.anchorDriftPx,
+      kind: "plain",
       pass: follow.anchorDriftPx <= ANCHOR_DRIFT_PX,
     },
     {
@@ -72,6 +84,8 @@ export function followGates({ follow, sent, probe, reflow }: FollowResults): Gat
       name: "Scrolled up during a stream: stays away from the bottom",
       target: "gap ≥ 250 px after 1 s",
       measured: `${follow.gapAfterScrollUpPx} px`,
+      value: follow.gapAfterScrollUpPx,
+      kind: "plain",
       pass: Number.isFinite(follow.gapAfterScrollUpPx) && follow.gapAfterScrollUpPx >= 250,
     },
   ];

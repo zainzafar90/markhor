@@ -1,4 +1,4 @@
-use serde_json::Value;
+use zenro_contract::event::{Event, EventEnvelope};
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct SseRecord {
@@ -56,16 +56,19 @@ impl SseLines {
 }
 
 /* streamed text and tool output never change status */
-const QUIET_TYPES: [&str; 8] = [
-    "run.text",
-    "run.reasoning",
-    "run.tool_call",
-    "run.tool_result",
-    "run.usage",
-    "run.context",
-    "run.compacted",
-    "usage.limits_observed",
-];
+fn quiet(event: &Event) -> bool {
+    matches!(
+        event,
+        Event::RunText { .. }
+            | Event::RunReasoning { .. }
+            | Event::RunToolCall { .. }
+            | Event::RunToolResult { .. }
+            | Event::RunUsage(_)
+            | Event::RunContext(_)
+            | Event::RunCompacted(_)
+            | Event::UsageLimitsObserved(_)
+    )
+}
 
 pub enum Signal {
     Ignore,
@@ -80,12 +83,8 @@ pub fn signal(record: &SseRecord) -> Signal {
         _ => {}
     }
 
-    let kind = serde_json::from_str::<Value>(&record.data)
-        .ok()
-        .and_then(|value| value.get("type").and_then(Value::as_str).map(str::to_owned));
-
-    match kind {
-        Some(kind) if QUIET_TYPES.contains(&kind.as_str()) => Signal::Ignore,
+    match serde_json::from_str::<EventEnvelope>(&record.data) {
+        Ok(envelope) if quiet(&envelope.event) => Signal::Ignore,
         _ => Signal::Refresh,
     }
 }
@@ -110,7 +109,7 @@ mod tests {
     #[test]
     fn streamed_text_and_heartbeats_are_quiet() {
         let text = SseRecord {
-            data: r#"{"type":"run.text","data":{}}"#.to_owned(),
+            data: r#"{"environment_id":"01a172d9-dc64-743a-a601-c37457ba2e8d","journal_generation":1,"seq":7,"conversation_id":null,"run_id":null,"command_id":null,"at":"2026-01-01T00:00:00Z","type":"run.text","data":{"block_id":"run:x","text":"hi"}}"#.to_owned(),
             ..SseRecord::default()
         };
         let beat = SseRecord {

@@ -20,11 +20,19 @@ final class Host: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         /* a fresh store per launch: cold IndexedDB */
         config.websiteDataStore = .nonPersistent()
 
-        if CommandLine.arguments.count > 1,
-            let script = try? String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8)
-        {
-            config.userContentController.addUserScript(
-                WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if CommandLine.arguments.count > 1 {
+            let path = CommandLine.arguments[1]
+
+            do {
+                let script = try String(contentsOfFile: path, encoding: .utf8)
+
+                config.userContentController.addUserScript(
+                    WKUserScript(
+                        source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            } catch {
+                FileHandle.standardError.write(Data("init script \(path): \(error)\n".utf8))
+                exit(2)
+            }
         }
 
         let frame = NSRect(x: 80, y: 80, width: 1280, height: 800)
@@ -101,6 +109,7 @@ final class Host: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         guard let data = try? JSONSerialization.data(withJSONObject: safe),
             let text = String(data: data, encoding: .utf8)
         else {
+            FileHandle.standardError.write(Data("reply \(safe["id"] ?? -1) not sent\n".utf8))
             return
         }
 

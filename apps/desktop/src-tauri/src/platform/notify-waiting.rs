@@ -11,7 +11,7 @@ use objc2_user_notifications::{
 };
 use tauri::AppHandle;
 
-use crate::shell::deep_link::{DeepLink, parse};
+use crate::shell::deep_link::chat_id;
 use crate::tracker::counts::Waiting;
 use crate::window::actions::open_chat;
 
@@ -39,8 +39,9 @@ define_class!(
         ) {
             let id = response.notification().request().identifier().to_string();
 
-            if let Ok(DeepLink::Chat(id)) = parse(&format!("zenro://chat/{id}")) {
-                open_chat(&self.ivars().app, &id);
+            match chat_id(&id) {
+                Ok(id) => open_chat(&self.ivars().app, id),
+                Err(error) => log::warn!("notification {id}: {error}"),
             }
 
             completion.call(());
@@ -92,7 +93,7 @@ fn post(item: &Waiting) {
     )));
 
     let request = UNNotificationRequest::requestWithIdentifier_content_trigger(
-        &NSString::from_str(&item.conversation_id),
+        &NSString::from_str(&item.conversation_id.to_string()),
         &content,
         None,
     );
@@ -102,7 +103,7 @@ fn post(item: &Waiting) {
 }
 
 /* asks once; macOS remembers the answer */
-pub fn notify_waiting(_app: &AppHandle, fresh: &[Waiting]) {
+pub fn notify_waiting(fresh: &[Waiting]) {
     if READY.get() != Some(&true) {
         return;
     }

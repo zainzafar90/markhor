@@ -4,10 +4,9 @@ use tauri::ipc::CapabilityBuilder;
 use tauri::{AppHandle, Manager, Url};
 
 use crate::platform::keychain;
-use crate::server::choice::{Candidate, candidates, choose};
+use crate::server::choice::{Candidate, candidates, choose, pair_candidate};
 use crate::server::launchd::{launchd_origin, launchd_plist};
-use crate::server::origin::{chat_url, has_pair_token, origin_of};
-use crate::server::probe::{Probe, probe};
+use crate::server::origin::{chat_url, has_pair_token};
 use crate::shell::settings::{self, DesktopSettings};
 use crate::shell::state::{Phase, Shell};
 use crate::tray::menu::refresh_tray;
@@ -47,7 +46,7 @@ pub fn load_settings(app: &AppHandle) -> Result<DesktopSettings, String> {
 const PAIR_ENV: &str = "ZENRO_DESKTOP_PAIR";
 static PAIR_TAKEN: AtomicBool = AtomicBool::new(false);
 
-async fn env_pairing(app: &AppHandle) -> Option<(Candidate, String)> {
+async fn env_pairing(app: &AppHandle) -> Option<(Candidate, Option<String>)> {
     if PAIR_TAKEN.swap(true, Ordering::SeqCst) {
         return None;
     }
@@ -55,20 +54,12 @@ async fn env_pairing(app: &AppHandle) -> Option<(Candidate, String)> {
     let link = std::env::var(PAIR_ENV)
         .ok()
         .filter(|link| has_pair_token(link))?;
-    let origin = origin_of(&link).ok()?;
     let client = app.state::<Shell>().client.clone();
 
-    if probe(&client, &origin).await != Probe::Zenro {
-        log::warn!("{PAIR_ENV} points at {origin}, which is not a Zenro server");
-        return None;
-    }
-
-    let candidate = Candidate {
-        name: origin.clone(),
-        origin,
-    };
-
-    Some((candidate, link))
+    pair_candidate(&client, &link)
+        .await
+        .map_err(|error| log::warn!("{PAIR_ENV}: {error}"))
+        .ok()
 }
 
 /* B2: try saved servers; start nothing by itself */
@@ -80,7 +71,7 @@ pub async fn connect(app: AppHandle) {
         Err(message) => return fail(&app, message),
     };
     if let Some((candidate, link)) = env_pairing(&app).await {
-        return attach(&app, candidate, Some(link));
+        return attach(&app, candidate, link);
     }
 
     let launchd = loaded.use_launchd_agent.then(launchd_origin).flatten();

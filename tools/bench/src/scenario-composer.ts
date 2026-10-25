@@ -2,7 +2,9 @@ import type { Page } from "playwright";
 
 import type { BenchClient } from "./bench-browser.ts";
 import { loadOlderInPage } from "./page-actions.ts";
-import { armKeyPaint, keyPaintResult, type KeyArm, type KeyPaint } from "./page-composer.ts";
+import { repeat } from "./bench-stats.ts";
+import { armKeyPaint, keyPaintResult, type KeyArm } from "./page-composer.ts";
+import type { KeyPaint } from "./page-probe.ts";
 
 const PAGE_TIMEOUT_MS = 15_000;
 const PAGE_BLOCKS = 100;
@@ -44,16 +46,6 @@ async function loadAll(client: BenchClient): Promise<number> {
 
     loaded = next;
   }
-}
-
-async function repeat(runs: number, one: () => Promise<KeyPaint>): Promise<KeyPaint[]> {
-  const samples: KeyPaint[] = [];
-
-  for (let run = 0; run < runs; run += 1) {
-    samples.push(await one());
-  }
-
-  return samples;
 }
 
 /* S11: typing, / menu, ArrowUp recall and stash in a long chat */

@@ -58,7 +58,7 @@ pub fn tracker_publish(app: AppHandle) -> Publish {
             refresh_tray(&app);
 
             if !fresh.is_empty() && !any_window_focused(&app) {
-                notify_waiting(&app, &fresh);
+                notify_waiting(&fresh);
             }
         });
 

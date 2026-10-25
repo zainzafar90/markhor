@@ -1,9 +1,9 @@
 import type { Browser } from "playwright";
 
-import { conversationStatuses, createConversation, sendText } from "./bench-api.ts";
-import { openClient, type BenchClient } from "./bench-browser.ts";
+import { createConversation, sendText, waitIdle } from "./bench-api.ts";
+import { withClient, type BenchClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
-import { waitUntil } from "./bench-stats.ts";
+import { failureOf, waitUntil } from "./bench-stats.ts";
 
 const ORIGIN = "http://engine-check.test";
 const STREAM_TIMEOUT_MS = 60_000;
@@ -84,7 +84,8 @@ export async function runFeatureCheck(browser: Browser): Promise<FeatureCheck> {
   }
 }
 
-export type MixedPair = { chromePaints: number; webkitPaints: number; sameText: boolean };
+/* textError: null when both show the same reply */
+export type MixedPair = { chromePaints: number; webkitPaints: number; textError: string | null };
 
 function lastText(client: BenchClient): Promise<string> {
   return client.page.locator(".assistant-text").last().innerText();
@@ -101,28 +102,27 @@ export async function runMixedPair(
   server: ZenroServer,
 ): Promise<MixedPair> {
   const chat = await createConversation(server, "Mixed pair chat");
-  const a = await openClient(chrome, server, chat);
-  const b = await openClient(webkit, server, chat);
 
-  try {
-    await sendText(server, chat, `Mixed pair ${MIXED_STREAM}`);
-    await waitUntil(
-      async () => (await conversationStatuses(server)).get(chat) === "idle",
-      STREAM_TIMEOUT_MS,
-      "the mixed pair stream to finish",
-    );
-    const sameText = await waitUntil(
+  return withClient(chrome, server, chat, (a) =>
+    withClient(webkit, server, chat, (b) => mixedPair(server, chat, a, b)),
+  );
+}
+
+async function mixedPair(
+  server: ZenroServer,
+  chat: string,
+  a: BenchClient,
+  b: BenchClient,
+): Promise<MixedPair> {
+  await sendText(server, chat, `Mixed pair ${MIXED_STREAM}`);
+  await waitIdle(server, [chat], STREAM_TIMEOUT_MS, "the mixed pair stream to finish");
+  const textError = await failureOf(
+    waitUntil(
       async () => (await lastText(a)) === (await lastText(b)),
       5_000,
       "both engines to show the same reply",
-    ).then(
-      () => true,
-      () => false,
-    );
+    ),
+  );
 
-    return { chromePaints: await paints(a), webkitPaints: await paints(b), sameText };
-  } finally {
-    await a.close();
-    await b.close();
-  }
+  return { chromePaints: await paints(a), webkitPaints: await paints(b), textError };
 }

@@ -5,6 +5,8 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { promisify } from "node:util";
 
+import { withDataDir } from "./bench-data-dir.ts";
+
 const run = promisify(execFile);
 const START_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 15_000;
@@ -103,18 +105,28 @@ function readOpenUrl(
   });
 }
 
-export async function startZenro(artifacts: Artifacts, dataDir: string): Promise<ZenroServer> {
+/* logLines: info-level stderr lines, kept as they come */
+export async function startZenro(
+  artifacts: Artifacts,
+  dataDir: string,
+  logLines: string[] | null = null,
+): Promise<ZenroServer> {
   const args = ["serve", "--harness", "fake", "--bind", "127.0.0.1:0"];
+  const level = logLines === null ? "warn" : "info";
   const child = spawn(
     artifacts.zenro,
     [...args, "--data-dir", dataDir, "--web-dir", artifacts.webDir],
-    { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RUST_LOG: "warn" } },
+    { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RUST_LOG: level } },
   );
   let stderr = "";
 
   child.stderr.on("data", (chunk: Buffer) => {
     stderr = (stderr + chunk.toString()).slice(-4_000);
   });
+
+  if (logLines !== null) {
+    createInterface({ input: child.stderr }).on("line", (line) => logLines.push(line));
+  }
 
   const stop = async (): Promise<void> => {
     child.kill("SIGTERM");
@@ -128,40 +140,32 @@ export async function startZenro(artifacts: Artifacts, dataDir: string): Promise
   try {
     const [origin, token] = await readOpenUrl(child, child.stdout, () => stderr);
 
-    return { origin, token, pid: child.pid ?? -1, stop };
+    if (child.pid === undefined) {
+      throw new Error("zenro is serving but has no pid");
+    }
+
+    return { origin, token, pid: child.pid, stop };
   } catch (error) {
     await stop();
     throw error;
   }
 }
 
-/* resident set size in KiB, from ps */
-export async function sampleRssKib(pid: number): Promise<number> {
-  const { stdout } = await run("ps", ["-o", "rss=", "-p", String(pid)]);
-  const kib = Number(stdout.trim());
-
-  if (!Number.isFinite(kib) || kib <= 0) {
-    throw new Error(`ps returned no RSS for pid ${pid}: ${stdout}`);
+/* on dir, else a fresh one; stopped after use */
+export async function withServer<T>(
+  artifacts: Artifacts,
+  use: (server: ZenroServer) => Promise<T>,
+  dir: string | null = null,
+): Promise<T> {
+  if (dir === null) {
+    return withDataDir((fresh) => withServer(artifacts, use, fresh));
   }
 
-  return kib;
-}
+  const server = await startZenro(artifacts, dir);
 
-export type RssSampler = { stop(): number[] };
-
-export function sampleRssEvery(pid: number, intervalMs: number): RssSampler {
-  const samples: number[] = [];
-  const timer = setInterval(() => {
-    sampleRssKib(pid).then(
-      (kib) => samples.push(kib),
-      (error: unknown) => console.error("bench: RSS sample failed", error),
-    );
-  }, intervalMs);
-
-  return {
-    stop() {
-      clearInterval(timer);
-      return samples;
-    },
-  };
+  try {
+    return await use(server);
+  } finally {
+    await server.stop();
+  }
 }
