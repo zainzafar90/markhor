@@ -25,6 +25,7 @@ import type {
 } from "../contract/reply-contract.ts";
 import type { SearchResults } from "../contract/search-contract.ts";
 import type { FilesApi } from "../files/files-api.ts";
+import type { FindApi } from "../find/find-api.ts";
 import type { FavouritesApi } from "../models/favourites-api.ts";
 import type { QueueApi } from "../queue/queue-api.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
@@ -54,6 +55,7 @@ export type ZenroApi = WorkspaceApi &
   QueueApi &
   ScriptsApi &
   FilesApi &
+  FindApi &
   FavouritesApi & {
     getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
     listConversations(): Promise<ApiResult<ConversationList>>;

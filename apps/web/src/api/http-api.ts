@@ -14,6 +14,7 @@ import { readSearchResults } from "../contract/search-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import { createHttpCall, json, type Decode, type HttpApiOptions } from "./http-call.ts";
 import { createHttpFilesApi } from "../files/files-api.ts";
+import { createHttpFindApi } from "../find/find-api.ts";
 import { createHttpFavouritesApi } from "../models/favourites-api.ts";
 import { createHttpQueueApi } from "../queue/queue-api.ts";
 import { createHttpScriptsApi } from "../scripts/scripts-api.ts";
@@ -37,6 +38,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpQueueApi(call),
     ...createHttpScriptsApi(call),
     ...createHttpFilesApi(call),
+    ...createHttpFindApi(call),
     ...createHttpFavouritesApi(call),
     getEnvironment: () => call("GET", "/v1/environment", json(readEnvironmentInfo)),
     listConversations: () => call("GET", "/v1/conversations", json(readConversationList)),

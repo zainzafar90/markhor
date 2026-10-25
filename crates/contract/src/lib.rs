@@ -3,6 +3,8 @@ pub mod adapter;
 pub mod agent_controls;
 pub mod block;
 pub mod browse;
+#[path = "chat-find.rs"]
+pub mod chat_find;
 #[path = "chat-settings.rs"]
 pub mod chat_settings;
 pub mod command;
@@ -31,6 +33,7 @@ pub mod queue_edit;
 pub mod reconcile;
 pub mod reply;
 pub mod search;
+pub mod timeline;
 pub mod usage;
 #[path = "usage-limits.rs"]
 pub mod usage_limits;

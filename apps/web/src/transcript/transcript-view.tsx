@@ -2,7 +2,11 @@ import { useMemo, type ReactElement } from "react";
 
 import { ApprovalChip } from "../approvals/approval-chip.tsx";
 import { PendingSends } from "../send/pending-sends.tsx";
+import { FindBar } from "../find/find-bar.tsx";
+import type { FindStore } from "../find/find-types.ts";
+import { useTranscriptFind } from "../find/use-transcript-find.ts";
 import { CodeRunContext } from "../markdown/code-run.ts";
+import { TimelineStrip } from "../timeline/timeline-strip.tsx";
 import {
   useActiveRunId,
   useBlockOrder,
@@ -79,8 +83,11 @@ function TranscriptEdge(props: {
   );
 }
 
-export function TranscriptView(props: { store: TranscriptStore }): ReactElement {
-  const { store } = props;
+export function TranscriptView(props: {
+  store: TranscriptStore;
+  find: FindStore | null;
+}): ReactElement {
+  const { store, find } = props;
   const order = useBlockOrder(store);
   const phase = useTranscriptPhase(store);
   const activeRunId = useActiveRunId(store);
@@ -93,70 +100,77 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
     [order, slots, groups.open],
   );
   const scroll = useTranscriptScroll(store, rows, groups.reveal);
+
+  useTranscriptFind(find, store, rows, scroll, groups.reveal);
+
   const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, onScroll } = scroll;
 
   return (
-    <div
-      className="transcript"
-      ref={viewport}
-      onScroll={onScroll}
-      {...intent}
-      tabIndex={0}
-      role="log"
-      aria-label="Conversation transcript"
-      data-loaded-blocks={order.length}
-      data-conversation-id={store.conversationId}
-      data-phase={phase.kind}
-    >
-      <div className="transcript-column" ref={column}>
-        <TranscriptEdge
-          store={store}
-          phase={phase}
-          empty={order.length === 0}
-          onLoadOlder={loadOlder}
-        />
-        {phase.kind === "syncing" && (
-          <div className="transcript-syncing" role="status">
-            <span>Syncing…</span>
-          </div>
-        )}
-        <CodeRunContext value={runCommand}>
-          <div className="transcript-canvas" ref={canvas}>
-            {virtualizer.getVirtualItems().map((item) => {
-              const row = rows[item.index];
+    <div className="transcript-frame">
+      {find && <FindBar find={find} />}
+      <TimelineStrip store={store} find={find} viewport={viewport} />
+      <div
+        className="transcript"
+        ref={viewport}
+        onScroll={onScroll}
+        {...intent}
+        tabIndex={0}
+        role="log"
+        aria-label="Conversation transcript"
+        data-loaded-blocks={order.length}
+        data-conversation-id={store.conversationId}
+        data-phase={phase.kind}
+      >
+        <div className="transcript-column" ref={column}>
+          <TranscriptEdge
+            store={store}
+            phase={phase}
+            empty={order.length === 0}
+            onLoadOlder={loadOlder}
+          />
+          {phase.kind === "syncing" && (
+            <div className="transcript-syncing" role="status">
+              <span>Syncing…</span>
+            </div>
+          )}
+          <CodeRunContext value={runCommand}>
+            <div className="transcript-canvas" ref={canvas}>
+              {virtualizer.getVirtualItems().map((item) => {
+                const row = rows[item.index];
 
-              return (
-                <div
-                  key={item.key}
-                  className="transcript-row"
-                  data-index={item.index}
-                  data-block-id={row?.key}
-                  data-focused={isFocused(row, focus) ? "true" : undefined}
-                  ref={virtualizer.measureElement}
-                >
-                  {row && <RowBody store={store} row={row} onToggle={groups.toggle} />}
-                </div>
-              );
-            })}
-          </div>
-        </CodeRunContext>
-        <TranscriptTail
-          store={store}
-          order={order}
-          phase={phase}
-          activeRunId={activeRunId}
-          awaiting={awaiting}
-        />
-        <PendingSends store={store} />
-        <ApprovalChip store={store} rows={rows} viewport={viewport} virtualizer={virtualizer} />
-        {phase.kind === "ready" && phase.window === "history" && (
-          <div className="history-newer">
-            <span>Showing older messages.</span>{" "}
-            <button type="button" className="link-button" onClick={() => void store.load()}>
-              Jump to latest
-            </button>
-          </div>
-        )}
+                return (
+                  <div
+                    key={item.key}
+                    className="transcript-row"
+                    data-index={item.index}
+                    data-block-id={row?.key}
+                    data-focused={isFocused(row, focus) ? "true" : undefined}
+                    ref={virtualizer.measureElement}
+                  >
+                    {row && <RowBody store={store} row={row} onToggle={groups.toggle} />}
+                  </div>
+                );
+              })}
+            </div>
+          </CodeRunContext>
+          <TranscriptTail
+            store={store}
+            order={order}
+            phase={phase}
+            activeRunId={activeRunId}
+            awaiting={awaiting}
+          />
+          <PendingSends store={store} />
+          <ApprovalChip store={store} rows={rows} viewport={viewport} virtualizer={virtualizer} />
+          {phase.kind === "ready" && phase.window === "history" && (
+            <div className="history-newer">
+              <span>Showing older messages.</span>{" "}
+              <button type="button" className="link-button" onClick={() => void store.load()}>
+                Jump to latest
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

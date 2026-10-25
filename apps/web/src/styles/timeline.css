@@ -1,0 +1,119 @@
+/* sits in the gutter, right of the text column */
+.timeline-strip {
+  position: absolute;
+  top: calc(var(--space-8) * 2);
+  right: var(--space-4);
+  bottom: calc(var(--space-8) * 4);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 14px;
+  pointer-events: none;
+}
+
+.timeline-strip:not([data-shown]) {
+  visibility: hidden;
+}
+
+.timeline-mark {
+  position: relative;
+  flex: 0 1 18px;
+  min-height: 0;
+  max-height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.timeline-mark::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 8px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: var(--radius-xs);
+  background: var(--border-strong);
+  content: "";
+}
+
+.timeline-mark:hover::before,
+.timeline-mark:focus-visible::before {
+  width: 14px;
+  background: var(--text-muted);
+}
+
+.timeline-mark[aria-current="true"]::before {
+  width: 14px;
+  background: var(--accent-tint);
+}
+
+.timeline-mark[data-hit]::after {
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 50%;
+  background: var(--tone-amber);
+  content: "";
+}
+
+.timeline-mark[data-hit="current"]::after {
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  left: -6px;
+  box-shadow: 0 0 0 1px var(--bg);
+}
+
+.timeline-preview {
+  position: absolute;
+  right: calc(100% + var(--space-2));
+  width: 280px;
+  margin-top: -12px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  pointer-events: none;
+}
+
+.timeline-preview p {
+  margin: 0;
+}
+
+.timeline-preview-prompt {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.timeline-preview-reply {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+}
+
+.timeline-preview-note {
+  margin-top: var(--space-1);
+  color: var(--text-faint);
+}
+
+/* B14: would cover text, or no fine pointer */
+@container transcript-frame (max-width: 52rem) {
+  .timeline-strip {
+    display: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .timeline-strip {
+    display: none;
+  }
+}
