@@ -59,6 +59,7 @@ function summaryOf(journal: MockJournal, conversation: MockConversation): Conver
     last_activity_at: conversation.lastActivityAt,
     queue_paused_reason: conversation.pausedReason,
     harness: conversation.harness,
+    default_model: conversation.defaultModel,
     attention: attentionOf(journal, conversation, status),
     project_id: conversation.projectId,
     worktree_id: conversation.worktreeId,

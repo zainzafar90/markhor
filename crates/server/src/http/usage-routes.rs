@@ -18,10 +18,11 @@ use crate::server_app::App;
 use crate::usage::limits_read::read_limits;
 use crate::usage::summary::usage_summary;
 
-const HARNESSES: [Harness; 4] = [
+const HARNESSES: [Harness; 5] = [
     Harness::Claude,
     Harness::Codex,
     Harness::Opencode,
+    Harness::Pi,
     Harness::Fake,
 ];
 

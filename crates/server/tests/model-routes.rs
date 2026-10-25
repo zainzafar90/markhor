@@ -5,6 +5,7 @@ mod support;
 use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
 use zenro_contract::adapter::ProbeError;
+use zenro_contract::block::ConversationList;
 use zenro_contract::chat_settings::{ChatSettingsReply, Subagents};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::harness::Harness;
@@ -71,7 +72,15 @@ async fn every_agent_lists_or_says_why_not() {
 
     assert_eq!(codex.agents, all.agents[1..2]);
     assert_eq!(fakes[1].1.probes.models_asked(), 1, "served from memory");
-    assert_eq!(client.get("/v1/models?harness=pi").await.status, 400);
+    assert_eq!(client.get("/v1/models?harness=nope").await.status, 400);
+
+    let pi_off: ErrorReply = client.get("/v1/models?harness=pi").await.json();
+
+    assert_eq!(
+        pi_off.error,
+        ErrorCode::Unsupported,
+        "pi is known, just off"
+    );
 
     let fake_off: ErrorReply = client.get("/v1/models?harness=fake").await.json();
 
@@ -110,10 +119,12 @@ async fn a_chat_default_model_sticks_across_turns_and_warns_once() {
         .map(|start| start.model)
         .collect();
     let path = format!("/v1/conversations/{id}/settings");
+    let list: ConversationList = client.get("/v1/conversations").await.json();
 
     assert!(switched.uncached_reread && !switched.replayed);
     assert!(again.replayed && !again.uncached_reread);
     assert_eq!(again.subagents, Subagents::On);
+    assert_eq!(list.conversations[0].default_model, "fake-small[1m]");
     assert_eq!(
         models,
         [
