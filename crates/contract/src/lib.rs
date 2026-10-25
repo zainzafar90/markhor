@@ -1,4 +1,6 @@
 pub mod adapter;
+#[path = "adapter-event.rs"]
+mod adapter_event;
 #[path = "adapter-probe.rs"]
 mod adapter_probe;
 #[path = "agent-commands.rs"]

@@ -1,0 +1,55 @@
+use crate::adapter::TurnEndStatus;
+use crate::context_window::{Compaction, ContextFill};
+use crate::ids::{CommandId, NativeSessionId};
+use crate::question::AgentQuestion;
+use crate::run_end::{EndReason, RunNotice};
+use crate::usage::Usage;
+use crate::usage_limits::ObservedLimits;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum AdapterEvent {
+    SessionStarted {
+        native_session_id: NativeSessionId,
+        model: String,
+    },
+    TextDelta(String),
+    ReasoningDelta(String),
+    ToolCall {
+        tool_id: String,
+        name: String,
+        input: String,
+    },
+    ToolResult {
+        tool_id: String,
+        is_error: bool,
+        output: String,
+    },
+    Usage(Usage),
+    /* fill after the turn's last model call */
+    Context(ContextFill),
+    Compacted(Compaction),
+    LimitsObserved(ObservedLimits),
+    ApprovalRequested {
+        native_id: String,
+        tool_name: String,
+        summary: String,
+    },
+    QuestionAsked {
+        native_id: String,
+        questions: Vec<AgentQuestion>,
+    },
+    /* the agent took this steer into the turn */
+    SteerDelivered {
+        command_id: CommandId,
+    },
+    /* sent just before a Completed end */
+    Parked,
+    /* shown in the chat as its own line */
+    Notice(RunNotice),
+    /* sent just before its Failed or Interrupted end */
+    EndReason(EndReason),
+    Ended {
+        status: TurnEndStatus,
+        error: Option<String>,
+    },
+}
