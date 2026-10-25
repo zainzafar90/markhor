@@ -167,15 +167,9 @@ class Handler(BaseHTTPRequestHandler):
         if asks and len(tail) in (2, 3) and method != "GET":
             settle(session, tail[0], tail[1])
             return self.reply(204, None)
-        if tail == ["prompt"]:
-            user = f"msg_user_{session}"
-            self.reply(200, {"data": {"id": user, "sessionID": session, "type": "user", "delivery": "queue"}})
-            threading.Thread(target=run, args=(session,), daemon=True).start()
-            return None
-        if tail == ["compact"]:
-            # native: inbox id is the compaction message id
-            item = f"msg_compact_{session}"
-            self.reply(200, {"data": {"id": item, "sessionID": session, "delivery": "queue"}})
+        if tail in (["prompt"], ["compact"]):
+            item = {"id": f"msg_user_{session}", "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
+            self.reply(200, {"data": {**item, "sessionID": session, "delivery": "queue"}})
             threading.Thread(target=run, args=(session,), daemon=True).start()
             return None
         return self.reply(404, {"name": "NotFound"})
