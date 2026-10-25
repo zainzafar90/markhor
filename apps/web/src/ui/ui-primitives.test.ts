@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { placeNear } from "./placement.ts";
+import { isOnScreen, placeNear, scrollMovesAnchor } from "./placement.ts";
 import { rovingIndex, typeaheadIndex } from "./roving-keys.ts";
 
 const viewport = { width: 800, height: 600 };
@@ -29,6 +29,18 @@ test("clamps inside the viewport margin", () => {
   );
 
   assert.equal(placed.left, 800 - 200 - 8);
+});
+
+test("menus follow only scrolls that move their anchor", () => {
+  const anchor = { id: "anchor" };
+  const sidebar = { contains: (other: object) => other === anchor };
+  const transcript = { contains: () => false };
+
+  assert.equal(scrollMovesAnchor(transcript, anchor), false);
+  assert.equal(scrollMovesAnchor(sidebar, anchor), true);
+  assert.equal(scrollMovesAnchor(null, anchor), true);
+  assert.equal(isOnScreen({ left: 10, top: -30, width: 40, height: 20 }, viewport), false);
+  assert.equal(isOnScreen({ left: 10, top: 590, width: 40, height: 20 }, viewport), true);
 });
 
 test("roving keys wrap and skip disabled items", () => {
