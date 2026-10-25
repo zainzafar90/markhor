@@ -2,7 +2,8 @@ import type { Browser, Page } from "playwright";
 
 import { createConversation, liveRunId, sendText, steerRun, uuidV7 } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import { sampleRssKib, type ZenroServer } from "./bench-server.ts";
+import { sampleRssKib } from "./bench-server-rss.ts";
+import type { ZenroServer } from "./bench-server.ts";
 import { repeat, waitUntil } from "./bench-stats.ts";
 import type { KeyPaint } from "./page-probe.ts";
 import {

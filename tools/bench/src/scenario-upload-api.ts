@@ -1,7 +1,8 @@
 import { createConversation, sendText } from "./bench-api.ts";
 import { pngFile, randomFile, uploadFile } from "./bench-attachment-api.ts";
 import { MIB } from "./bench-gate-builders.ts";
-import { sampleRssEvery, sampleRssKib, type ZenroServer } from "./bench-server.ts";
+import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
+import type { ZenroServer } from "./bench-server.ts";
 import { repeat } from "./bench-stats.ts";
 
 const RAW_RUNS = 5;
