@@ -1,5 +1,7 @@
 # T3 Code orchestration and mid-chat switching: a code study
 
+> **Verified by Codex (gpt-6.1-sol max), 2026-10-25:** read `2026-10-25-t3-orchestration-study-verify-codex.md` first. It marks every claim confirmed, wrong (with the correct fact) or unverifiable, and lists design corrections. Where they differ, the verify doc wins.
+
 2026-10-25. T3 read at `65731f9` (main, committed 2026-10-03, read-only). GitHub issues read up to 2026-10-25, so
 issues and fixes after 10-03 (for example PR #22754, #22841) are **not** in the code read. Paths: `S/` =
 `apps/server/src/orchestration-v2/`, `W/` = `apps/web/src/`, `C/` = `packages/contracts/src/`. Sections 3 and the
