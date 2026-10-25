@@ -1,4 +1,5 @@
 {
   "subagents": "off",
-  "default_model": "opus"
+  "default_model": "opus",
+  "expected_settings_revision": 40
 }
