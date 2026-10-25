@@ -37,6 +37,11 @@ test("ime composition opens nothing even for a slash or at sign", () => {
 test("an at sign after a space starts a mention but an email does not", () => {
   assert.deepEqual(at("look at @src/ma"), { kind: "mention", query: "src/ma", start: 8, end: 15 });
   assert.equal(at("mail me@host.com"), null);
+  assert.equal(at("see (@src")?.kind, "mention");
+});
+
+test("a caret before a path's second slash still opens nothing", () => {
+  assert.equal(findTrigger("/usr/bin", 4, false), null);
 });
 
 test("a mention query keeps inner spaces but closes on an edge space or a new line", () => {

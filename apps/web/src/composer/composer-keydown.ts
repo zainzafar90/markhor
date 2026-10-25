@@ -23,7 +23,7 @@ function recall(deps: KeyDeps, direction: "back" | "forward"): boolean {
     return false;
   }
 
-  deps.draft.set(next);
+  deps.draft.restoreText(next);
   return true;
 }
 
@@ -43,6 +43,7 @@ export function composerKeyDown(
       },
       {
         menuOpen: deps.menu.open,
+        menuShown: deps.menu.visible,
         canRecall: (direction) => deps.history.canRecall(direction, box),
       },
     );
