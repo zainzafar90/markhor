@@ -3,6 +3,7 @@ import type { Browser, Page } from "playwright";
 import { withClient, type WideLayout } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { repeat } from "./bench-stats.ts";
+import { toggleBookmarkInPage } from "./page-row.ts";
 import {
   clickMarkInPage,
   installStripProbe,
@@ -23,6 +24,8 @@ export type StripResult = {
   heapWithoutBytes: number;
   loadedClickMs: number[];
   unloadedClickMs: number[];
+  /* S21: bookmark click → strip mark painted */
+  bookmarkMs: number[];
 };
 
 async function stripPaint(page: Page): Promise<number> {
@@ -78,6 +81,16 @@ export async function runStrip(
         }
       }
 
+      /* S21: the newest prompt is mounted; mark it, then clear it */
+      await click(page, -1);
+
+      const bookmarkMs: number[] = [];
+
+      for (let run = 0; run < runs; run += 1) {
+        bookmarkMs.push(await page.evaluate(toggleBookmarkInPage, true));
+        await page.evaluate(toggleBookmarkInPage, false);
+      }
+
       await page.evaluate(() => window.localStorage.setItem("zenro.timeline.hidden", "1"));
       await page.reload();
       await page.locator('.transcript[data-phase="ready"] .transcript-row').first().waitFor();
@@ -89,6 +102,7 @@ export async function runStrip(
         heapWithoutBytes: await client.memoryBytes(),
         loadedClickMs,
         unloadedClickMs,
+        bookmarkMs,
       };
     },
     { wide: WIDE },

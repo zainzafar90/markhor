@@ -28,6 +28,7 @@ export function foldAccepted(
     text: receipt.text,
     status: receipt.kind === "steer" ? "steering" : "queued",
     recovery: null,
+    sent_at: receipt.accepted_at,
     ...(receipt.attachments && { attachments: receipt.attachments }),
   };
 

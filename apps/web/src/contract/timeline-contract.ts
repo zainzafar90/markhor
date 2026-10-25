@@ -1,7 +1,8 @@
+import { readOptionalFlag } from "./attachment-contract.ts";
 import { readExact, readUuid } from "./contract-reader.ts";
 
-/* ordinal: the group's first user message */
-export type TurnGroup = { ordinal: number; turns: number };
+/* ordinal: the group's first user message; bookmarked: any turn in it */
+export type TurnGroup = { ordinal: number; turns: number; bookmarked?: boolean };
 
 export type TimelineTurns = {
   environment_id: string;
@@ -18,9 +19,13 @@ export type TurnPreview = {
 };
 
 function readGroup(value: unknown, path: string): TurnGroup {
-  const group = readExact(value, path, ["ordinal", "turns"]);
+  const group = readExact(value, path, ["ordinal", "turns"], ["bookmarked"]);
 
-  return { ordinal: group.uint("ordinal"), turns: group.uint("turns") };
+  return {
+    ordinal: group.uint("ordinal"),
+    turns: group.uint("turns"),
+    ...(readOptionalFlag(group, "bookmarked") && { bookmarked: true }),
+  };
 }
 
 export function readTimelineTurns(value: unknown): TimelineTurns {
