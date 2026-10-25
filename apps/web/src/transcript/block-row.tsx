@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useLayoutEffect, type ReactElement } from "react";
+import { lazy, memo, Suspense, useLayoutEffect, useRef, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import { isRecoveredText } from "../contract/block-ids.ts";
@@ -6,8 +6,11 @@ import { CompactionDivider } from "../context/compaction-divider.tsx";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
+import { canVeil, veilStream } from "../markdown/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
 import { ToolBlock } from "./tool-block.tsx";
+import { ToolGroup } from "./tool-group.tsx";
+import type { GroupSlot } from "./tool-groups.ts";
 import { useActiveRunId, useBlock } from "./transcript-hooks.ts";
 import { formatElapsed } from "./transcript-run-clock.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
@@ -32,12 +35,23 @@ function AssistantText(props: {
 }): ReactElement {
   const { block_id, text, run_id } = props.block;
   const streaming = useStreaming(props.store, run_id);
+  const body = useRef<HTMLDivElement>(null);
 
   /* every commit here is a streamed text change */
   useLayoutEffect(() => markCommitted(block_id));
 
+  useLayoutEffect(() => {
+    const element = body.current;
+
+    if (!streaming || !element || !canVeil()) {
+      return;
+    }
+
+    return veilStream(element);
+  }, [streaming]);
+
   return (
-    <div className="assistant-text">
+    <div className="assistant-text" ref={body}>
       {isRecoveredText(props.block) && <span className="recovered-label">Recovered</span>}
       <MarkdownText slot={block_id} text={text} streaming={streaming} />
     </div>
@@ -132,13 +146,40 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
   }
 }
 
-export const BlockRow = memo(function BlockRow(props: {
+const MemberRow = memo(function MemberRow(props: {
   store: TranscriptStore;
   blockId: string;
 }): ReactElement | null {
   const block = useBlock(props.store, props.blockId);
 
+  return block ? <BlockBody store={props.store} block={block} /> : null;
+});
+
+export const BlockRow = memo(function BlockRow(props: {
+  store: TranscriptStore;
+  blockId: string;
+  /* null: not part of a folded tool group */
+  slot: GroupSlot | null;
+}): ReactElement | null {
+  const { store, blockId, slot } = props;
+  const block = useBlock(store, blockId);
+
   countBlockRender();
 
-  return block ? <BlockBody store={props.store} block={block} /> : null;
+  if (slot?.kind === "member") {
+    return null;
+  }
+
+  if (slot?.kind === "head") {
+    return (
+      <ToolGroup
+        store={store}
+        headId={blockId}
+        slot={slot}
+        renderMember={(id) => <MemberRow store={store} blockId={id} />}
+      />
+    );
+  }
+
+  return block ? <BlockBody store={store} block={block} /> : null;
 });
