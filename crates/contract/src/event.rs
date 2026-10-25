@@ -2,9 +2,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
-use crate::command::Receipt;
 use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
+pub use crate::event_parts::{AcceptedCommand, ApprovalStatus, ResyncRequired, RunEndStatus};
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -161,36 +161,4 @@ pub enum Event {
         pr_url: Option<String>,
         pr_number: Option<u64>,
     },
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ApprovalStatus {
-    Pending,
-    Allowed,
-    Denied,
-    Expired,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct AcceptedCommand {
-    #[serde(flatten)]
-    pub receipt: Receipt,
-    pub text: String,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum RunEndStatus {
-    Completed,
-    Failed,
-    Interrupted,
-}
-
-/* sent on the stream, never journaled */
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ResyncRequired {
-    pub environment_id: EnvironmentId,
-    pub journal_generation: JournalGeneration,
-    pub reason: String,
 }

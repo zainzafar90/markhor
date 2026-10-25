@@ -18,6 +18,8 @@ pub mod device;
 #[path = "draft-stash.rs"]
 pub mod draft_stash;
 pub mod event;
+#[path = "event-parts.rs"]
+mod event_parts;
 #[path = "folder-files.rs"]
 pub mod folder_files;
 pub mod git;
