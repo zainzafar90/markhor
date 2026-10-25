@@ -1,11 +1,15 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::chat_settings::Subagents;
+use std::path::Path;
+
 use crate::ids::{NativeSessionId, RunId};
+use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 use crate::usage::Usage;
+use crate::usage_limits::ObservedLimits;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Capabilities {
@@ -54,6 +58,7 @@ pub enum AdapterEvent {
         output: String,
     },
     Usage(Usage),
+    LimitsObserved(ObservedLimits),
     ApprovalRequested {
         native_id: String,
         tool_name: String,
@@ -93,6 +98,26 @@ pub enum AdapterError {
     InvalidRequest(String),
 }
 
+/* Unavailable: nothing to ask right now */
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum ProbeError {
+    #[error("this agent has no such probe")]
+    Unsupported,
+    #[error("{0}")]
+    Unavailable(String),
+    #[error("{0}")]
+    Failed(String),
+}
+
+pub type ProbeReply<T> = oneshot::Receiver<Result<T, ProbeError>>;
+
+pub fn probe_answer<T>(answer: Result<T, ProbeError>) -> ProbeReply<T> {
+    let (sender, receiver) = oneshot::channel();
+    let _ = sender.send(answer);
+
+    receiver
+}
+
 pub struct TurnHandle {
     pub events: mpsc::Receiver<AdapterEvent>,
     pub interrupt: watch::Sender<bool>,
@@ -120,5 +145,15 @@ pub trait Adapter: Send + Sync {
         _request: ReconcileRequest,
     ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
         Ok(unsupported())
+    }
+
+    /* read-only, no prompt; cwd only for spawning */
+    fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
+        probe_answer(Err(ProbeError::Unsupported))
+    }
+
+    /* read-only, no prompt; cwd only for spawning */
+    fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {
+        probe_answer(Err(ProbeError::Unsupported))
     }
 }

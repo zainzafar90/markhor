@@ -3,5 +3,6 @@
   "replayed": false,
   "conversation_id": "01920000-0000-7000-8000-00000000c001",
   "subagents": "off",
+  "default_model": "opus",
   "uncached_reread": true
 }

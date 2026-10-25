@@ -8,11 +8,17 @@ pub mod event;
 pub mod git;
 pub mod harness;
 pub mod ids;
+#[path = "model-list.rs"]
+pub mod model_list;
 pub mod project;
 pub mod question;
 pub mod reconcile;
 pub mod reply;
 pub mod search;
 pub mod usage;
+#[path = "usage-limits.rs"]
+pub mod usage_limits;
+#[path = "usage-summary.rs"]
+pub mod usage_summary;
 pub mod worktree;
 pub mod write;
