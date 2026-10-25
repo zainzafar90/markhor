@@ -25,7 +25,9 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   (`waitid` with `WNOWAIT`, every 20 ms): the zombie leader pins the group id. Every SIGTERM or
   SIGKILL (interrupt, watchdog, crash, turn end, adapter shutdown) goes only to pi's own group,
   and only while its leader is unreaped; nothing goes to that id after the reap, or after the
-  exit watch fails. Safety beats completeness: anything not provably ours is left running.
+  exit watch fails. A failed watch is not an exit: the turn ends ("cannot watch the agent's
+  exit"), and the final reap waits at most the kill grace. A pi still unreaped then is named in
+  the turn's end error. Safety beats completeness: anything not provably ours is left running.
 - Usage: pi's `input` already excludes cache reads and writes (checked in pi-ai's providers).
   `output` includes reasoning. `cacheWrite1h` is the 1 h subset of `cacheWrite`; without it the
   5 m / 1 h split is unknown. `cost.total` is pi's own catalog-price estimate. The run is the sum
@@ -40,7 +42,8 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   text, or on a first turn with references the server's `Reference (read-only): …` lines and a
   blank line before it. Any other prompt pi saved since dispatch makes the verdict `Unknown`,
   never `NotStarted`; so does another prompt after the match, or a match saved in the 5 s
-  clock slack before dispatch (an earlier turn never answers for this one).
+  clock slack before dispatch (an earlier turn never answers for this one while the clock
+  only moves forward; see Known gaps).
 
 ## Permissions, questions, references
 
@@ -54,10 +57,9 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   symlink, dangling ones too (40 at most), and answers `allow` or a denial, which pi returns to
   the model as a blocked tool call. Spellings it cannot match exactly (`~` without `HOME`, file
   URLs with a drive-letter segment such as `c:` or an empty segment such as `//`) and paths it
-  cannot inspect are denied. No
-  answer blocks the write. The extension
-  also registers a `zenro-reference-guard` command; the adapter checks `get_commands` before
-  the prompt and fails the turn if pi did not load it.
+  cannot inspect are denied. No answer blocks the write. The extension also registers a
+  `zenro-reference-guard` command; the adapter checks `get_commands` before the prompt and
+  fails the turn if pi did not load it.
 - Sub-agents: pi has none built in, so the chat setting is a no-op.
 
 ## Known gaps
@@ -67,11 +69,23 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   Zenro, the same as Claude Code's and Codex's background shells. On the VPS, systemd's
   control-group kill covers them when the service stops.
 - Extension tools that write files without going through `write`/`edit` are not guarded.
+- The reference check runs before pi writes. A process that swaps a symlink or a missing
+  parent between the check and the write can still steer pi's `write`/`edit` into a
+  reference; only filesystem protection (permissions, a read-only mount) closes that window.
+- After a Zenro crash, restart cleanup signals pi's group only while the recorded leader
+  still has its recorded start time, read again before every signal. Members that outlive
+  the leader are left running. On macOS that start time is `ps` `lstart` (whole seconds), and
+  a short window remains between each check and its signal.
+- `reconcile` correlates by saved timestamps against the dispatch time. If the clock moves
+  back between turns, an earlier identical prompt saved at or after the new dispatch time can
+  answer for this turn (`Completed`), and a later prompt saved with an earlier time is not
+  seen as a boundary. A durable marker written before dispatch would close this; there is none.
 - Steering is native in pi, but Zenro's adapter contract has no steer channel yet.
 - A dialog pi times out on its own stays shown in Zenro until the turn ends (the contract has
   no "withdrawn" event). The adapter drops it at pi's `timeout`, so the silence watchdog resumes.
   It reads `timeout` the way pi and Node do: falsy means no timer, under 1 ms or above
-  2^31-1 ms fires at 1 ms. JSON turns pi's `Infinity` into `null`, read as no timer.
+  2^31-1 ms fires at 1 ms, and fractions are cut to whole milliseconds. JSON turns pi's
+  `Infinity` into `null`, read as no timer.
 - `reconcile` reads the file in append order; branches made later in pi's TUI are not followed.
 - pi turns a provider's missing cache counts into 0, so those zeros can't be told from unknown.
 - The pi version is not checked; pi older than 0.99.0 (no `disposition`) may hang on
