@@ -32,6 +32,8 @@ pub mod schema_inputs;
 pub mod schema_limits;
 #[path = "store-schema-marks.rs"]
 pub mod schema_marks;
+#[path = "store-schema-merge-methods.rs"]
+pub mod schema_merge_methods;
 #[path = "store-schema-push.rs"]
 pub mod schema_push;
 #[path = "store-schema-runs.rs"]

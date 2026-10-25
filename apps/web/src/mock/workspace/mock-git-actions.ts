@@ -1,9 +1,14 @@
 import type { ApiResult } from "../../api/zenro-api.ts";
-import type { GitActionReply, GitActionRequest } from "../../contract/git-action-contract.ts";
+import type {
+  GitActionReply,
+  GitActionRequest,
+  GitMergeBody,
+} from "../../contract/git-action-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
 import { rejection } from "../mock-reply.ts";
 import { gitTarget } from "./mock-git.ts";
 import { commitOrPush } from "./mock-git-commit.ts";
+import { chooseMockMethod, rememberMockMethod } from "./mock-git-merge.ts";
 import { prUrl, progress, reply, type Scene } from "./mock-git-scene.ts";
 import { branchOf, gitExtra } from "./mock-git-status.ts";
 import { setWorktreeState } from "./mock-worktrees.ts";
@@ -35,7 +40,7 @@ function openPr(scene: Scene): ApiResult<GitActionReply> {
   return reply(scene, "open_pr", existing === null, more);
 }
 
-function mergePr(scene: Scene, confirmed: boolean): ApiResult<GitActionReply> {
+function mergePr(scene: Scene, body: GitMergeBody): ApiResult<GitActionReply> {
   const { journal, extra, worktree } = scene;
   const number = worktree?.pr_number ?? extra.prNumber;
 
@@ -43,10 +48,17 @@ function mergePr(scene: Scene, confirmed: boolean): ApiResult<GitActionReply> {
     return rejection(journal, "invalid", "this branch has no pull request to merge");
   }
 
-  if (extra.checks !== "passing" && extra.checks !== "none" && !confirmed) {
+  const method = chooseMockMethod(journal, body.method);
+
+  if (typeof method !== "string") {
+    return method;
+  }
+
+  if (extra.checks !== "passing" && extra.checks !== "none" && !body.confirmed) {
     return rejection(journal, "confirm_required", `Checks are ${extra.checks}. Merge anyway?`);
   }
 
+  rememberMockMethod(journal, method);
   progress(scene, "merge", "merge");
   extra.prState = "merged";
 
@@ -122,7 +134,7 @@ export function mockGitAction(
       return openPr(scene);
     }
     case "merge": {
-      return mergePr(scene, request.body.confirmed);
+      return mergePr(scene, request.body);
     }
     case "switch":
     case "branch": {

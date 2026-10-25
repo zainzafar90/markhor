@@ -25,10 +25,10 @@ test("merge and publish only confirm; only commit and push can branch off", () =
   });
   assert.equal(canBranchOff(publish), false);
   assert.equal(canBranchOff(COMMIT), true);
-  assert.deepEqual(withAnswer({ action: "merge", body: { confirmed: false } }, "confirmed"), {
-    action: "merge",
-    body: { confirmed: true },
-  });
+  assert.deepEqual(
+    withAnswer({ action: "merge", body: { confirmed: false, method: "rebase" } }, "confirmed"),
+    { action: "merge", body: { confirmed: true, method: "rebase" } },
+  );
 });
 
 test("done labels say nothing to do when the server did nothing", () => {

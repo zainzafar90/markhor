@@ -2,7 +2,8 @@ use zenro_contract::browse::BrowsePage;
 use zenro_contract::folder_files::{FileText, FolderFiles};
 use zenro_contract::git::{DiffReply, PublishBody, PublishReply};
 use zenro_contract::git_action::{
-    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBody, GitPrBody, GitPushBody,
+    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBody, GitMergeOptions, GitPrBody,
+    GitPushBody,
 };
 use zenro_contract::git_status::{GitBranchList, GitStatusReply};
 use zenro_contract::project::{
@@ -99,7 +100,15 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("git-push-request", assert_round_trip::<GitPushBody>),
     ("git-pr-request", assert_round_trip::<GitPrBody>),
     ("git-merge-request", assert_round_trip::<GitMergeBody>),
+    (
+        "git-merge-request-squash",
+        assert_round_trip::<GitMergeBody>,
+    ),
     ("git-branch-request", assert_round_trip::<GitBranchBody>),
+    (
+        "reply-git-merge-options",
+        assert_round_trip::<GitMergeOptions>,
+    ),
     (
         "publish-request-confirmed",
         assert_round_trip::<PublishBody>,
