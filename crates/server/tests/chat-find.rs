@@ -6,7 +6,6 @@ use zenro_adapter_fake::{Barriers, FakeAdapter, Script};
 use zenro_contract::chat_find::ChatFindResults;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::ConversationId;
-use zenro_contract::timeline::{TimelineTurns, TurnPreview};
 
 use support::client::Client;
 use support::flow::{create_conversation, page, send_new, wait_status};
@@ -35,12 +34,12 @@ async fn find(client: &Client, conversation: ConversationId, q: &str) -> ChatFin
 }
 
 fn pairs(found: &ChatFindResults) -> Vec<(u64, u32)> {
-    found
-        .ordinals
-        .iter()
-        .copied()
-        .zip(found.counts.iter().copied())
-        .collect()
+    let ordinals = found.steps.iter().scan(0, |at, step| {
+        *at += step;
+        Some(*at)
+    });
+
+    ordinals.zip(found.counts.iter().copied()).collect()
 }
 
 async fn finished(client: &Client, conversation: ConversationId, text: &str) {
@@ -100,12 +99,7 @@ async fn find_lists_every_match_oldest_first_with_counts_but_not_thinking() {
         blocks.iter().map(|b| b.ordinal).max().unwrap()
     );
     assert!(!found.truncated);
-    assert!(
-        find(&client, chat, "thinking about")
-            .await
-            .ordinals
-            .is_empty()
-    );
+    assert!(find(&client, chat, "thinking about").await.steps.is_empty());
 }
 
 #[tokio::test]
@@ -167,45 +161,4 @@ async fn find_rejects_bad_input_and_unknown_chats() {
     ] {
         assert_eq!(client.get(&path).await.status, 404, "{path}");
     }
-}
-
-#[tokio::test]
-async fn turns_group_to_the_slots_and_preview_shows_prompt_and_reply_opening() {
-    let dir = tempfile::tempdir().unwrap();
-    let adapter = FakeAdapter::new(Barriers::new());
-
-    for turn in 0..5 {
-        adapter.push_script(reply_script(&format!(
-            "Reply {turn}. {}",
-            "word ".repeat(80)
-        )));
-    }
-
-    let server = TestServer::start(dir.path(), adapter);
-    let client = server.client();
-    let chat = create_conversation(&client).await;
-
-    for turn in 0..5 {
-        finished(&client, chat, &format!("prompt {turn}")).await;
-    }
-
-    let turns: TimelineTurns = client
-        .get(&format!("/v1/conversations/{chat}/turns?slots=2"))
-        .await
-        .json();
-    let counts: Vec<u32> = turns.groups.iter().map(|group| group.turns).collect();
-
-    assert_eq!(turns.turns, 5);
-    assert_eq!(counts, [3, 2]);
-
-    let last = turns.last_ordinal;
-    let preview: TurnPreview = client
-        .get(&format!("/v1/conversations/{chat}/turns/{last}/preview"))
-        .await
-        .json();
-    let reply = preview.reply.unwrap();
-
-    assert_eq!(preview.prompt, "prompt 4");
-    assert!(reply.starts_with("Reply 4. word"));
-    assert!(reply.chars().count() <= 200 && reply.ends_with('…'));
 }

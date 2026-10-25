@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use rusqlite::{Connection, params};
-use zenro_contract::chat_find::ChatFindResults;
+use zenro_contract::chat_find::{ChatFindResults, ordinal_steps};
 use zenro_contract::ids::ConversationId;
 
 use crate::find::count::count_matches;
@@ -11,8 +11,8 @@ use crate::op_error::OpError;
 use crate::search::read::ensure_conversation;
 use crate::store::handle::Store;
 
-/* keeps the first reply under 64 KiB */
-pub const MAX_LISTED_BLOCKS: usize = 5_000;
+/* bounds pathological queries; a 50k chat fits */
+pub const MAX_LISTED_BLOCKS: usize = 50_000;
 
 const CANDIDATES_SQL: &str = "SELECT rowid FROM block_search WHERE block_search MATCH ?1";
 
@@ -53,7 +53,7 @@ pub async fn find_in_chat(
             Ok(ChatFindResults {
                 environment_id: meta.environment_id,
                 query: query.text,
-                ordinals: listed.ordinals,
+                steps: ordinal_steps(&listed.ordinals),
                 counts: listed.counts,
                 newest_ordinal: to_u64(newest)?,
                 truncated: listed.truncated,
