@@ -74,6 +74,8 @@ pub mod stderr_tail;
 pub mod timeline;
 #[path = "todo-list.rs"]
 pub mod todo_list;
+#[path = "turn-diff.rs"]
+pub mod turn_diff;
 #[path = "turn-input.rs"]
 pub mod turn_input;
 pub mod usage;

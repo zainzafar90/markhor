@@ -72,6 +72,8 @@ pub mod snapshot;
 pub mod sse;
 #[path = "test-steer.rs"]
 pub mod steer;
+#[path = "test-turn-diff.rs"]
+pub mod turn_diff;
 #[path = "test-usage-flow.rs"]
 pub mod usage_flow;
 #[path = "test-workspace.rs"]

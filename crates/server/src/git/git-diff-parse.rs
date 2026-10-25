@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use zenro_contract::git::{
     DIFF_FILE_PATCH_CAP_BYTES, DIFF_TOTAL_PATCH_CAP_BYTES, DiffFileStatus, DiffPatch,
 };
@@ -39,10 +41,10 @@ pub fn parse_name_status(text: &str) -> Vec<Changed> {
     changed
 }
 
-/* `git diff --numstat -z`; None counts mean binary */
-pub fn parse_numstat(text: &str) -> Vec<Option<(u32, u32)>> {
+/* `git diff --numstat -z`, by new path; None counts mean binary */
+pub fn parse_numstat(text: &str) -> HashMap<String, Option<(u32, u32)>> {
     let mut parts = text.split('\0');
-    let mut counts = Vec::new();
+    let mut counts = HashMap::new();
 
     while let Some(record) = parts.next() {
         if record.is_empty() {
@@ -52,13 +54,16 @@ pub fn parse_numstat(text: &str) -> Vec<Option<(u32, u32)>> {
         let mut fields = record.splitn(3, '\t');
         let added = fields.next().and_then(|n| n.parse().ok());
         let deleted = fields.next().and_then(|n| n.parse().ok());
+        let path = match fields.next() {
+            Some("") => {
+                parts.next();
+                parts.next().unwrap_or_default()
+            }
+            Some(path) => path,
+            None => continue,
+        };
 
-        if fields.next() == Some("") {
-            parts.next();
-            parts.next();
-        }
-
-        counts.push(added.zip(deleted));
+        counts.insert(path.to_owned(), added.zip(deleted));
     }
 
     counts
@@ -138,7 +143,10 @@ mod tests {
     fn numstat_reads_binary_and_renamed_records() {
         let parsed = parse_numstat("1\t2\tsrc/a.rs\0-\t-\tlogo.png\x000\t0\t\0old\0new\0");
 
-        assert_eq!(parsed, vec![Some((1, 2)), None, Some((0, 0))]);
+        assert_eq!(parsed.len(), 3);
+        assert_eq!(parsed["src/a.rs"], Some((1, 2)));
+        assert_eq!(parsed["logo.png"], None);
+        assert_eq!(parsed["new"], Some((0, 0)));
     }
 
     #[test]
