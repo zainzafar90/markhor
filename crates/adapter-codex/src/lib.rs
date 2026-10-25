@@ -7,6 +7,8 @@ mod approval_reference;
 mod approval_summary;
 #[path = "codex-live.rs"]
 mod codex_live;
+#[path = "codex-parked.rs"]
+mod codex_parked;
 #[cfg(test)]
 #[path = "context-window-tests.rs"]
 mod context_window_tests;
@@ -38,6 +40,8 @@ mod session;
 mod session_tests;
 mod stdin;
 mod turn;
+#[path = "turn-fence.rs"]
+mod turn_fence;
 #[path = "turn-policy.rs"]
 mod turn_policy;
 mod usage;
