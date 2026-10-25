@@ -1,23 +1,26 @@
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 use zenro_contract::project::ReferenceDir;
 
-use crate::fake_pi::{collect, ended, fake, fast_timeouts};
+use crate::fake_pi::{FakePi, collect, ended, fake, fast_timeouts};
 
-#[tokio::test]
-async fn writes_into_a_reference_folder_are_denied_through_the_guard() {
-    let fake = fake("turn", "reference-turn.jsonl");
+fn with_reference(fake: &FakePi) -> TurnRequest {
     let refs = fake.root.path().join("refs");
-
-    std::fs::create_dir(&refs).unwrap();
-
     let mut request = fake.request(false, None);
 
+    std::fs::create_dir(&refs).unwrap();
     request.references = vec![ReferenceDir {
         path: refs.display().to_string(),
         hint: None,
     }];
 
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
+    request
+}
+
+#[tokio::test]
+async fn writes_into_a_reference_folder_are_denied_through_the_guard() {
+    let fake = fake("turn", "reference-turn.jsonl");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), with_reference(&fake));
     let events = collect(&mut handle).await;
 
     assert_eq!(
@@ -59,4 +62,31 @@ async fn writes_into_a_reference_folder_are_denied_through_the_guard() {
         )),
         "pi's blocked write is reported"
     );
+}
+
+#[tokio::test]
+async fn a_guard_pi_did_not_load_stops_the_turn_before_the_prompt() {
+    let fake = fake("noguard", "reference-turn.jsonl");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), with_reference(&fake));
+    let events = collect(&mut handle).await;
+
+    assert_eq!(
+        events,
+        [AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            error: Some(
+                "pi did not load Zenro's reference guard, so reference folders would be writable"
+                    .into()
+            ),
+        }]
+    );
+
+    let sent: Vec<_> = fake
+        .sent()
+        .iter()
+        .map(|line| line["type"].clone())
+        .collect();
+
+    assert_eq!(sent, ["get_state", "get_commands"]);
 }

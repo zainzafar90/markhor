@@ -1,0 +1,67 @@
+use serde_json::Value;
+use zenro_contract::adapter::TurnEndStatus;
+
+use crate::drive::{Driver, Outcome, Phase};
+use crate::ending::TurnEnd;
+use crate::frames::stopped;
+use crate::session_state::{check_session, guard_loaded, state_model};
+use crate::wire::{COMMANDS_ID, command_line, prompt_line};
+
+impl Driver {
+    pub fn on_state(&mut self, outcome: Result<Value, String>) -> Option<Outcome> {
+        let state = match outcome {
+            Ok(state) => state,
+            Err(error) => return stopped(TurnEnd::failed(format!("pi get_state failed: {error}"))),
+        };
+
+        if let Err(error) = check_session(&self.request, &state) {
+            return stopped(TurnEnd::failed(error));
+        }
+
+        self.model = match &self.request.model {
+            Some(model) => model.clone(),
+            None => state_model(&state),
+        };
+
+        if self.guard.roots().is_empty() {
+            return self.send_prompt();
+        }
+
+        self.stdin.send(command_line(COMMANDS_ID, "get_commands"));
+
+        None
+    }
+
+    /* an unloaded guard would leave references writable */
+    pub fn on_commands(&mut self, outcome: Result<Value, String>) -> Option<Outcome> {
+        let loaded = match outcome {
+            Ok(commands) => guard_loaded(&commands),
+            Err(error) => {
+                return stopped(TurnEnd::failed(format!("pi get_commands failed: {error}")));
+            }
+        };
+
+        if !loaded {
+            return stopped(TurnEnd::failed(
+                "pi did not load Zenro's reference guard, so reference folders would be writable",
+            ));
+        }
+
+        self.send_prompt()
+    }
+
+    fn send_prompt(&mut self) -> Option<Outcome> {
+        if self.facts.interrupted {
+            return stopped(TurnEnd::new(TurnEndStatus::Interrupted, None));
+        }
+
+        self.phase = Phase::Prompting;
+
+        if let Some(ack) = self.prompt_ack.take() {
+            self.stdin
+                .send_tracked(prompt_line(&self.request.text), ack);
+        }
+
+        None
+    }
+}

@@ -38,7 +38,9 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   (`extension/reference-guard.ts`, written to a private temp folder per turn) that sends every
   `write` and `edit` path to the adapter through an `input` dialog. The adapter resolves it the way
   pi does (`@` prefix, `~`, unicode spaces, `file://`) and answers `allow` or a denial, which
-  pi returns to the model as a blocked tool call. No answer blocks the write.
+  pi returns to the model as a blocked tool call. No answer blocks the write. The extension
+  also registers a `zenro-reference-guard` command; the adapter checks `get_commands` before
+  the prompt and fails the turn if pi did not load it.
 - Sub-agents: pi has none built in, so the chat setting is a no-op.
 
 ## Known gaps

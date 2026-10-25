@@ -1,4 +1,5 @@
 mod adapter;
+mod boot;
 mod dialog;
 #[cfg(test)]
 mod dialog_tests;

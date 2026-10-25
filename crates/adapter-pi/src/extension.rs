@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use zenro_contract::adapter::AdapterError;
 
 pub const GUARD_TITLE: &str = "zenro.reference-write";
+pub const GUARD_COMMAND: &str = "zenro-reference-guard";
 
 const GUARD_SOURCE: &str = include_str!("../extension/reference-guard.ts");
 const GUARD_FILE: &str = "reference-guard.ts";
@@ -58,6 +59,7 @@ mod tests {
 
         assert_eq!(std::fs::read_to_string(&path).unwrap(), GUARD_SOURCE);
         assert!(GUARD_SOURCE.contains(GUARD_TITLE));
+        assert!(GUARD_SOURCE.contains(GUARD_COMMAND));
         assert_eq!(mode, 0o700);
 
         drop(guard);
