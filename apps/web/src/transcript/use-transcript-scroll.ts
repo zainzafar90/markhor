@@ -22,6 +22,7 @@ type Anchor = { key: string; offset: number; firstKey: string | undefined };
 export type TranscriptScroll = {
   viewport: RefObject<HTMLDivElement | null>;
   virtualizer: Virtualizer<HTMLDivElement, Element>;
+  canvas(node: HTMLElement | null): void;
   focus: string | null;
   intent: ScrollIntent;
   loadOlder(): void;
@@ -48,6 +49,8 @@ export function useTranscriptScroll(
     overscan: 6,
     paddingStart: 56,
     paddingEnd: 8,
+    /* canvas height lands with the pin, not a render later */
+    directDomUpdates: true,
     /* pin before paint, not a render later */
     onChange: (instance) => {
       const total = instance.getTotalSize();
@@ -148,5 +151,13 @@ export function useTranscriptScroll(
     }
   });
 
-  return { viewport, virtualizer, focus, intent, loadOlder, onScroll };
+  return {
+    viewport,
+    virtualizer,
+    canvas: virtualizer.containerRef,
+    focus,
+    intent,
+    loadOlder,
+    onScroll,
+  };
 }
