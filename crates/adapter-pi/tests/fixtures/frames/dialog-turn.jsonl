@@ -1,0 +1,7 @@
+{"type":"agent_start"}
+{"type":"extension_ui_request","id":"c1","method":"confirm","title":"Allow bash?","message":"rm -rf build"}
+WAIT
+{"type":"extension_ui_request","id":"s1","method":"select","title":"Which?","options":["A","B"]}
+WAIT
+{"type":"extension_ui_request","id":"n1","method":"notify","message":"done"}
+{"type":"agent_settled","aborted":false}

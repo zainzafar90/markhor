@@ -1,0 +1,3 @@
+{"type":"agent_start"}
+{"type":"message_end","message":{"role":"assistant","provider":"anthropic","model":"claude-fake","content":[],"stopReason":"error","errorMessage":"529 overloaded","usage":{"input":3,"output":0,"cacheRead":0,"cacheWrite":0,"totalTokens":3,"cost":{"total":0}}}}
+{"type":"agent_settled","aborted":false}
