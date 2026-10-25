@@ -48,5 +48,5 @@ async fn v11_gains_the_settings_revision_index_and_keeps_every_revision() {
     assert!(before > 0);
     server.stop();
 
-    assert_eq!(version_and_index(dir.path()), (17, true));
+    assert_eq!(version_and_index(dir.path()), (19, true));
 }

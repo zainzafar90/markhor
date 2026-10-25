@@ -32,6 +32,8 @@ pub mod schema_runs;
 pub mod schema_scripts;
 #[path = "store-schema-settings.rs"]
 pub mod schema_settings;
+#[path = "store-schema-stash.rs"]
+pub mod schema_stash;
 #[path = "store-schema-usage.rs"]
 pub mod schema_usage;
 #[path = "store-schema-warm.rs"]

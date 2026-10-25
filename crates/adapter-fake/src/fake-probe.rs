@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tokio::sync::oneshot;
 use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 
@@ -55,6 +56,7 @@ impl<T> Queue<T> {
 pub struct FakeProbes {
     models: Queue<ProbedModels>,
     limits: Queue<ObservedLimits>,
+    commands: Queue<Vec<AgentCommand>>,
     limits_unsupported: AtomicBool,
 }
 
@@ -65,6 +67,18 @@ impl FakeProbes {
 
     pub fn push_limits(&self, plan: ProbePlan<ObservedLimits>) {
         lock(&self.limits.plans).push_back(plan);
+    }
+
+    pub fn push_commands(&self, plan: ProbePlan<Vec<AgentCommand>>) {
+        lock(&self.commands.plans).push_back(plan);
+    }
+
+    pub fn commands_asked(&self) -> usize {
+        *lock(&self.commands.asked)
+    }
+
+    pub fn commands(&self) -> ProbeReply<Vec<AgentCommand>> {
+        self.commands.ask()
     }
 
     pub fn models_asked(&self) -> usize {

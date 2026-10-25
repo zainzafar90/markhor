@@ -56,13 +56,19 @@ async fn drive(
     ctx.barriers.reach(Point::AfterClaim).await;
 
     if *interrupt.borrow() {
-        let outcome = ended(RunEndStatus::Interrupted, "interrupted before the turn started".to_owned());
+        let outcome = ended(
+            RunEndStatus::Interrupted,
+            "interrupted before the turn started".to_owned(),
+        );
 
         return finish(ctx, scope, outcome).await;
     }
 
     if is_compact_command(&claim.text) && !claim.resume {
-        let outcome = ended(RunEndStatus::Failed, "Nothing to compact: the agent has no session yet.".to_owned());
+        let outcome = ended(
+            RunEndStatus::Failed,
+            "Nothing to compact: the agent has no session yet.".to_owned(),
+        );
 
         return finish(ctx, scope, outcome).await;
     }
@@ -70,7 +76,10 @@ async fn drive(
     let (text, references) = match turn_input(&ctx.store, &claim).await {
         Ok(input) => input,
         Err(error) => {
-            let outcome = ended(RunEndStatus::Failed, format!("could not read project references: {error}"));
+            let outcome = ended(
+                RunEndStatus::Failed,
+                format!("could not read project references: {error}"),
+            );
 
             return finish(ctx, scope, outcome).await;
         }
@@ -144,10 +153,10 @@ async fn start_turn(
     request: TurnRequest,
 ) -> Result<(TurnHandle, ProcessIdentity), RunOutcome> {
     let Some(adapter) = ctx.adapters.get(harness).cloned() else {
-        return Err(ended(RunEndStatus::Failed, format!(
-                "harness {} is not enabled on this server",
-                harness.as_str()
-            )));
+        return Err(ended(
+            RunEndStatus::Failed,
+            format!("harness {} is not enabled on this server", harness.as_str()),
+        ));
     };
     let run_id = request.run_id;
     let started = tokio::time::timeout(

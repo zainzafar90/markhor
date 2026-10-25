@@ -35,5 +35,5 @@ async fn a_v14_server_upgrades_to_warm_chats_on_with_a_cap_of_two() {
 
     assert_eq!((reply.enabled, reply.cap), (true, WarmCap::Two));
     assert!(reply.warm.is_empty());
-    assert_eq!(version, 17);
+    assert_eq!(version, 19);
 }

@@ -1,0 +1,15 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "entry": {
+    "stash_id": "01920000-0000-7000-8000-00000000f003",
+    "preview": "Try the new cache",
+    "bytes": 17,
+    "saved_at": "2026-10-25T12:10:00Z"
+  },
+  "dropped": {
+    "stash_id": "01920000-0000-7000-8000-00000000f001",
+    "preview": "Refactor the parser\n\nKeep the tests green.",
+    "bytes": 42,
+    "saved_at": "2026-10-25T12:00:00Z"
+  }
+}

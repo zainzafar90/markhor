@@ -20,7 +20,7 @@ fn skipped(name: &str) -> bool {
     name.starts_with('.') || SKIPPED.contains(&name)
 }
 
-/* breadth first; symlinks are never followed */
+/* breadth first; symlinks listed, never followed */
 pub fn walk_files(root: &Path) -> (Vec<String>, bool) {
     let mut files = Vec::new();
     let mut queue = VecDeque::from([(PathBuf::new(), 0)]);
@@ -48,7 +48,7 @@ pub fn walk_files(root: &Path) -> (Vec<String>, bool) {
 
             if kind.is_dir() && depth + 1 < MAX_DEPTH {
                 queue.push_back((path, depth + 1));
-            } else if kind.is_file() {
+            } else if kind.is_file() || kind.is_symlink() {
                 if files.len() == MAX_FILES {
                     truncated = true;
                     break;
@@ -94,5 +94,21 @@ mod tests {
 
         assert_eq!(files, ["README.md", "src/main.rs"]);
         assert!(!truncated);
+    }
+
+    #[test]
+    fn a_symlink_is_listed_by_name_but_never_walked_into() {
+        let outside = tempfile::tempdir().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+
+        std::fs::write(outside.path().join("secret.txt"), "x").unwrap();
+        std::fs::write(root.join("a.txt"), "x").unwrap();
+        std::os::unix::fs::symlink(root.join("a.txt"), root.join("link.txt")).unwrap();
+        std::os::unix::fs::symlink(outside.path(), root.join("away")).unwrap();
+
+        let (files, _) = walk_files(root);
+
+        assert_eq!(files, ["a.txt", "away", "link.txt"]);
     }
 }

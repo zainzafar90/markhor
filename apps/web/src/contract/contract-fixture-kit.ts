@@ -1,6 +1,7 @@
 import { readBlock } from "./block-contract.ts";
 import { readBrowsePage } from "./browse-contract.ts";
 import { readChatSettings, readChatSettingsReply } from "./chat-settings-contract.ts";
+import { COMPOSER_READERS } from "./composer-fixture-kit.ts";
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
 import { readCreateConversation } from "./conversation-contract.ts";
 import { readMarkChange, readMarksReply } from "./conversation-marks-contract.ts";
@@ -67,6 +68,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...WORKSPACE_READERS,
   ...USAGE_READERS,
   ...HUB_READERS,
+  ...COMPOSER_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
