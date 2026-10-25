@@ -14,7 +14,6 @@ use zenro_contract::usage_limits::LimitsSource;
 use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 
 use crate::agent_process::Agent;
-use crate::claude_binary::{BINARY_ENV, configured_binary};
 use crate::command_list::probe_commands;
 use crate::launch::{spawn_agent, validate_request};
 use crate::model_list::claude_models;
@@ -23,8 +22,11 @@ use crate::process_owner::ProcessOwner;
 use crate::session_lost::Respawn;
 use crate::session_store::ClaudeSessions;
 pub use crate::timeouts::Timeouts;
-use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
+use crate::transcript::reconcile_session;
 use crate::turn::{TurnSetup, run_turn};
+
+#[path = "adapter-build.rs"]
+mod build;
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
@@ -42,41 +44,6 @@ pub struct ClaudeAdapter {
 }
 
 impl ClaudeAdapter {
-    pub fn new(binary: Option<PathBuf>, timeouts: Timeouts) -> Self {
-        let (shutdown, _) = watch::channel(());
-        let config_root =
-            default_config_root(std::env::var_os(CONFIG_DIR_ENV), std::env::var_os("HOME"));
-
-        Self {
-            binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
-            timeouts,
-            sessions: ClaudeSessions {
-                root: config_root.clone(),
-            },
-            config_root,
-            shutdown,
-            parking: Arc::default(),
-            process_owner: None,
-        }
-    }
-
-    pub fn with_config_root(mut self, config_root: PathBuf) -> Self {
-        self.sessions.root = Some(config_root.clone());
-        self.config_root = Some(config_root);
-
-        self
-    }
-
-    pub fn from_env() -> Self {
-        Self::new(None, Timeouts::default())
-    }
-
-    pub fn with_process_owner(mut self, owner: ProcessOwner) -> Self {
-        self.process_owner = Some(owner);
-
-        self
-    }
-
     fn warm_process(&self, conversation_id: ConversationId) -> Option<ParkedClaude> {
         let mut parked = self.parking.take(conversation_id)?;
 
