@@ -1,7 +1,11 @@
+use std::time::Duration;
+
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
-use tokio::process::{Child, ChildStderr, ChildStdout};
+use tokio::process::{Child, ChildStdout};
+use tokio::task::JoinHandle;
 use tokio::time::timeout;
 use zenro_contract::adapter::{TurnEndStatus, TurnRequest};
+use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 
 use crate::adapter::Timeouts;
 use crate::ending::TurnEnd;
@@ -55,12 +59,29 @@ pub struct ClaudeProcess {
     pub stdout: Lines<BufReader<ChildStdout>>,
     pub guard: ReferenceGuard,
     pub carry: Carry,
+    pub stderr: StderrTail,
+    pub stderr_drain: Option<JoinHandle<()>>,
 }
 
 impl ClaudeProcess {
     pub fn alive(&mut self) -> bool {
         matches!(self.child.try_wait(), Ok(None))
     }
+}
+
+/* the tail after EOF or the grace */
+pub async fn settled_stderr(
+    tail: &StderrTail,
+    drain: Option<JoinHandle<()>>,
+    grace: Duration,
+) -> StderrTail {
+    if let Some(drain) = drain
+        && timeout(grace, drain).await.is_err()
+    {
+        tracing::debug!("claude stderr still open; using what arrived");
+    }
+
+    tail.clone()
 }
 
 pub enum Agent {
@@ -97,9 +118,11 @@ impl Agent {
             } => (child, group, guard),
         };
 
-        if let Some(stderr) = child.stderr.take() {
-            tokio::spawn(log_stderr(stderr));
-        }
+        let tail = StderrTail::default();
+        let stderr_drain = child
+            .stderr
+            .take()
+            .map(|stderr| tokio::spawn(drain_stderr(stderr, tail.clone(), "claude")));
 
         let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
             group.kill();
@@ -118,6 +141,8 @@ impl Agent {
             stdout: BufReader::new(stdout).lines(),
             guard,
             carry: Carry::default(),
+            stderr: tail,
+            stderr_drain,
         })
     }
 }
@@ -139,21 +164,5 @@ pub async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Tim
     match child.wait().await {
         Ok(_) => group.release(),
         Err(error) => tracing::warn!(%error, "could not reap claude process"),
-    }
-}
-
-async fn log_stderr(stderr: ChildStderr) {
-    let mut lines = BufReader::new(stderr).lines();
-
-    loop {
-        match lines.next_line().await {
-            Ok(Some(line)) => tracing::debug!(%line, "claude stderr"),
-            Ok(None) => return,
-            Err(error) => {
-                tracing::debug!(%error, "claude stderr read failed");
-
-                return;
-            }
-        }
     }
 }

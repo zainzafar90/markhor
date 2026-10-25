@@ -10,8 +10,12 @@
 # FAKE_CLAUDE_INIT_ONCE: later warm turns replay without init.
 # FAKE_CLAUDE_LIFECYCLE: report command_lifecycle per prompt uuid.
 # FAKE_CLAUDE_REFUSE: settings requests get an error reply.
+# FAKE_CLAUDE_LOST: stderr | result; --resume says "No conversation found".
+# Modes linger (replay, then stay alive) and stderr-exit (bad stderr, exit 1).
+# Frames lines "#sleep N" pause the replay.
 # Tests set them in ./fake-claude.env (the turn cwd).
 
+[ "${1:-}" = --version ] && { echo "2.1.310 (Claude Code)"; exit 0; }
 [ -f ./fake-claude.env ] && . ./fake-claude.env
 log="${FAKE_CLAUDE_LOG_DIR:?}"
 printf '%s\n' "$@" > "$log/args"
@@ -20,19 +24,34 @@ echo $$ > "$log/pid"
 echo $$ >> "$log/spawns"
 
 session=""
+flag=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --session-id|--resume) shift; session="$1" ;;
+    --session-id|--resume) flag="$1"; shift; session="$1" ;;
   esac
   shift
 done
+
+if [ "$flag" = --resume ] && [ -n "${FAKE_CLAUDE_LOST:-}" ]; then
+  lost="No conversation found with session ID: $session"
+  echo "$lost" >&2
+  [ "$FAKE_CLAUDE_LOST" = result ] && printf '{"type":"result","subtype":"error_during_execution","is_error":true,"errors":["%s"],"usage":{"input_tokens":0,"output_tokens":0}}\n' "$lost"
+  exit 1
+fi
 
 [ "${FAKE_CLAUDE_MODE:-}" = deaf ] && exit 0
 
 read -r prompt || exit 3
 printf '%s\n' "$prompt" >> "$log/stdin"
 
-replay() { sed "s/{{session}}/$session/g" "$FAKE_CLAUDE_FRAMES"; }
+replay() {
+  sed "s/{{session}}/$session/g" "$FAKE_CLAUDE_FRAMES" | while IFS= read -r frame || [ -n "$frame" ]; do
+    case "$frame" in
+      '#sleep '*) sleep "${frame#'#sleep '}" ;;
+      *) printf '%s\n' "$frame" ;;
+    esac
+  done
+}
 later() {
   if [ -n "${FAKE_CLAUDE_INIT_ONCE:-}" ]; then replay | grep -v '"subtype":"init"'; else replay; fi
 }
@@ -61,6 +80,8 @@ tool_result() {
 
 case "${FAKE_CLAUDE_MODE:-replay}" in
   replay) replay ;;
+  linger) replay; exec sleep 60 ;;
+  stderr-exit) printf 'bad \377 byte\nerror: unknown option --effort\n' >&2; exit 1 ;;
   silent) exit 0 ;;
   warm|warm-wake)
     turn "$(uuid_of "$prompt")" replay

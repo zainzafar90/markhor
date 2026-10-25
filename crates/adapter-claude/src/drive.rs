@@ -53,6 +53,8 @@ pub struct Driver {
     /* the live mode may now differ from launch */
     pub plan_switched: bool,
     last_output: Instant,
+    /* top-level tool_use ids awaiting results */
+    open_tools: std::collections::HashSet<String>,
     interrupt_open: bool,
     decisions_open: bool,
     answers_open: bool,
@@ -97,6 +99,7 @@ impl Driver {
             settings_requests: Vec::new(),
             plan_switched: false,
             last_output: now,
+            open_tools: Default::default(),
             interrupt_open: true,
             decisions_open: true,
             answers_open: true,
@@ -184,6 +187,7 @@ impl Driver {
         let normalized = self.normalizer.frame(frame, self.facts.interrupted);
 
         self.plan_switched |= normalized.events.iter().any(switches_plan);
+        self.track_tools(&normalized.events);
 
         for event in normalized.events {
             if self.events.send(event).await.is_err() {

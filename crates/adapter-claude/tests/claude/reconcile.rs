@@ -3,6 +3,7 @@ use std::time::Duration;
 use tempfile::TempDir;
 use zenro_adapter_claude::{ClaudeAdapter, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterError};
+use zenro_contract::context_window::COMPACT_COMMAND;
 use zenro_contract::ids::{NativeSessionId, RunId};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
@@ -27,6 +28,13 @@ fn request(session: &str, resume: bool) -> ReconcileRequest {
 }
 
 async fn reconcile(history: Option<&str>, resume: bool) -> Reconciled {
+    reconcile_as(history, |session| request(session, resume)).await
+}
+
+async fn reconcile_as(
+    history: Option<&str>,
+    ask: impl FnOnce(&str) -> ReconcileRequest,
+) -> Reconciled {
     let root = TempDir::new().unwrap();
     let session = uuid::Uuid::now_v7().to_string();
 
@@ -43,7 +51,7 @@ async fn reconcile(history: Option<&str>, resume: bool) -> Reconciled {
         .unwrap();
     }
 
-    let receiver = adapter(&root).reconcile(request(&session, resume)).unwrap();
+    let receiver = adapter(&root).reconcile(ask(&session)).unwrap();
 
     tokio::time::timeout(Duration::from_secs(5), receiver)
         .await
@@ -146,4 +154,44 @@ async fn a_non_uuid_session_is_rejected() {
     let result = adapter(&root).reconcile(request("../../etc/passwd", true));
 
     assert!(matches!(result, Err(AdapterError::InvalidRequest(_))));
+}
+
+#[tokio::test]
+async fn the_turns_own_uuid_wins_over_differing_prompt_text() {
+    let run_id = RunId(uuid::Uuid::parse_str("0190f0a0-0000-7000-8000-0000000000aa").unwrap());
+    let verdict = reconcile_as(Some("uuid-match.jsonl"), |session| ReconcileRequest {
+        run_id,
+        prompt: "text the transcript never stored".to_owned(),
+        ..request(session, true)
+    })
+    .await;
+
+    assert_eq!(
+        verdict,
+        Reconciled::Completed {
+            evidence: "prompt found, Claude finished the turn".to_owned(),
+            text: Some("Hi from the uuid turn".to_owned()),
+        }
+    );
+}
+
+#[tokio::test]
+async fn a_compact_with_a_boundary_after_dispatch_is_completed_without_user_text() {
+    let compact = |session: &str| ReconcileRequest {
+        prompt: COMPACT_COMMAND.to_owned(),
+        ..request(session, true)
+    };
+
+    assert_eq!(
+        reconcile_as(Some("compacted.jsonl"), compact).await,
+        Reconciled::Completed {
+            evidence: "Claude compacted the session after dispatch".to_owned(),
+            text: None,
+        }
+    );
+    assert_eq!(
+        reconcile_as(Some("completed.jsonl"), compact).await,
+        unknown("no compaction recorded after dispatch"),
+        "a compact that left no boundary is never not_started"
+    );
 }
