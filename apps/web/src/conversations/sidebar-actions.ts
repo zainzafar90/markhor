@@ -18,6 +18,7 @@ export type SidebarActions = {
   newChat(group: ProjectGroup, mode: ConversationMode): void;
   openProjectSettings(group: ProjectGroup): void;
   openWorktrees(envKey: string, projectId: string | null): void;
+  openUsage(envKey: string): void;
   showMoreProjects(): void;
   newProject(): void;
   toggleProjectFilter(): void;
