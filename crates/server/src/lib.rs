@@ -151,6 +151,8 @@ mod store {
 }
 
 mod usage {
+    #[path = "chat-usage.rs"]
+    pub mod chat_usage;
     #[path = "limits-probe.rs"]
     pub mod limits_probe;
     #[path = "limits-read.rs"]
