@@ -4,6 +4,8 @@ mod fake_adapter;
 mod fake_barriers;
 #[path = "fake-child.rs"]
 mod fake_child;
+#[path = "fake-echo.rs"]
+mod fake_echo;
 #[path = "fake-lock.rs"]
 mod fake_lock;
 #[path = "fake-markdown.rs"]
