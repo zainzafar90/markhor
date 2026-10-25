@@ -1,0 +1,113 @@
+.usage-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usage-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+}
+
+.usage-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.usage-seen,
+.usage-reset {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.usage-seen {
+  margin-left: auto;
+}
+
+.usage-chip-unsupported,
+.usage-chip-unknown {
+  background: var(--bg-subtle);
+  color: var(--text-faint);
+}
+
+.usage-reason {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.usage-windows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usage-window {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.usage-window-value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-align: right;
+}
+
+.usage-window[data-level="warning"] .usage-window-value {
+  color: var(--tone-amber);
+}
+
+.usage-window[data-level="critical"] .usage-window-value {
+  color: var(--tone-red);
+}
+
+.usage-meter {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.usage-meter[data-unknown="true"] {
+  background: repeating-linear-gradient(-45deg, var(--bg-subtle) 0 4px, var(--border) 4px 6px);
+}
+
+.usage-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--tone-green);
+  transition: inline-size 240ms ease;
+}
+
+.usage-window[data-level="warning"] .usage-meter-fill {
+  background: var(--tone-amber);
+}
+
+.usage-window[data-level="critical"] .usage-meter-fill {
+  background: var(--tone-red);
+}
+
+.usage-window[data-stale="true"] .usage-meter-fill {
+  background: var(--tone-gray);
+}
+
+.usage-reset {
+  grid-column: 1 / -1;
+}

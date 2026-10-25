@@ -68,6 +68,10 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
         closeDrawer();
         showView({ kind: "worktrees", envKey, projectId });
       },
+      openUsage: (envKey) => {
+        closeDrawer();
+        showView({ kind: "usage", envKey });
+      },
       showMoreProjects,
       newProject: () => setDialog({ kind: "new-project" }),
       toggleProjectFilter,

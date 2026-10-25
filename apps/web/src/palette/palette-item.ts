@@ -8,6 +8,7 @@ export type ActionId =
   | "new-project"
   | "open-folder"
   | "archived"
+  | "usage"
   | "settings"
   | "toggle-panel"
   | "switch-model";

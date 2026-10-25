@@ -3,6 +3,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 export type MainView =
   | { kind: "chat" }
   | { kind: "worktrees"; envKey: string; projectId: string | null }
+  | { kind: "usage"; envKey: string }
   | { kind: "archived" };
 
 export const VIEW_PARAMS = ["view", "env", "project"] as const;
@@ -26,6 +27,10 @@ export function parseMainView(joined: string): MainView {
     return { kind: "worktrees", envKey: env, projectId: project === "" ? null : project };
   }
 
+  if (view === "usage" && env !== "") {
+    return { kind: "usage", envKey: env };
+  }
+
   return view === "archived" ? { kind: "archived" } : { kind: "chat" };
 }
 
@@ -43,12 +48,12 @@ export function useMainView(): [MainView, (view: MainView) => void] {
       params.set("view", next.kind);
     }
 
-    if (next.kind === "worktrees") {
+    if (next.kind === "worktrees" || next.kind === "usage") {
       params.set("env", next.envKey);
+    }
 
-      if (next.projectId !== null) {
-        params.set("project", next.projectId);
-      }
+    if (next.kind === "worktrees" && next.projectId !== null) {
+      params.set("project", next.projectId);
     }
 
     window.history.pushState(null, "", `${window.location.pathname}?${params}`);
