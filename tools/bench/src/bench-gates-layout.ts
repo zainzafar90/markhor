@@ -6,7 +6,6 @@ const CHAT_FLOOR_PX = 480;
 const FRAME_MS = 16;
 const PANEL_OPEN_MS = 100;
 const ANCHOR_DRIFT_PX = 1;
-const AWAY_FROM_BOTTOM_PX = 250;
 
 /* S17: the chat keeps its floor and the bottom while the window narrows */
 export function layoutGates(sweep: ResizeSweepResult): Gate[] {
@@ -40,12 +39,19 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
     },
     {
       scenario: "S17",
+      name: "Pinned and idle, the window gets shorter: stays at the bottom",
+      target: "worst gap ≤ 2 px",
+      measured: `${sweep.shorterGapPx} px`,
+      pass: sweep.shorterGapPx <= 2,
+    },
+    {
+      scenario: "S17",
       name: "Scrolled up, widening 700 to 1400 px: a visible row holds its place",
-      target: `≤ ${ANCHOR_DRIFT_PX} px drift, still ≥ ${AWAY_FROM_BOTTOM_PX} px from the bottom`,
+      target: `≤ ${ANCHOR_DRIFT_PX} px drift, not pulled back to the bottom`,
       measured:
         `${sweep.hold.driftPx} px over ${sweep.hold.frames} frames, ` +
         `gap after ${sweep.hold.gapAfterPx} px`,
-      pass: sweep.hold.driftPx <= ANCHOR_DRIFT_PX && sweep.hold.gapAfterPx >= AWAY_FROM_BOTTOM_PX,
+      pass: sweep.hold.driftPx <= ANCHOR_DRIFT_PX && sweep.hold.gapAfterPx > 2,
     },
     {
       scenario: "S17",

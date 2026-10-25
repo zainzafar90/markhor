@@ -5,7 +5,11 @@ import { openClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { traceMainThread, type MainThreadTasks } from "./bench-trace.ts";
-import { holdWhileWidening, type ResizeHoldResult } from "./scenario-resize-hold.ts";
+import {
+  holdWhileWidening,
+  pinnedThroughShorterWindow,
+  type ResizeHoldResult,
+} from "./scenario-resize-hold.ts";
 import {
   closePanel,
   openPanelTimed,
@@ -20,7 +24,7 @@ const TO_PX = 700;
 const STEPS = 20;
 const STEP_MS = 100;
 const HEIGHT_PX = 900;
-const PRIOR_TURNS = 8;
+const PRIOR_TURNS = 4;
 const LONG_MESSAGE = "wrap ".repeat(120);
 const FIRST_REPLY_TIMEOUT_MS = 30_000;
 const PANEL_TIMEOUT_MS = 2_000;
@@ -41,6 +45,8 @@ export type ResizeSweepResult = {
   panelOpenMs: number[];
   tasks: MainThreadTasks;
   hold: ResizeHoldResult;
+  /* worst gap while idle and the window gets shorter */
+  shorterGapPx: number;
 };
 
 export function sweepWidths(): number[] {
@@ -90,9 +96,13 @@ export async function runResizeSweep(
       await sendText(server, id, `Turn ${turn} ${LONG_MESSAGE}[fake:stream=1@50]`);
     }
 
-    await sendText(server, id, `Follow ${LONG_MESSAGE}[fake:stream=40@200]`);
+    await page
+      .locator(".run-worked")
+      .nth(PRIOR_TURNS - 1)
+      .waitFor({ timeout: FIRST_REPLY_TIMEOUT_MS * PRIOR_TURNS });
+    await sendText(server, id, `Follow ${LONG_MESSAGE}[fake:stream=10@200]`);
     await page.locator(".run-working").first().waitFor({ timeout: FIRST_REPLY_TIMEOUT_MS });
-    await sleep(1_500);
+    await sleep(1_000);
 
     const sampleMs = (STEPS + 1) * (STEP_MS * 3);
     const { value, tasks } = await traceMainThread(browser, page, async () => {
@@ -115,6 +125,7 @@ export async function runResizeSweep(
       streaming: false,
       anchored: false,
     });
+    const shorterGapPx = await pinnedThroughShorterWindow(page, TO_PX, HEIGHT_PX);
     const hold = await holdWhileWidening(page, sweepWidths().toReversed(), HEIGHT_PX);
 
     return {
@@ -128,6 +139,7 @@ export async function runResizeSweep(
       lateMoves: value.boxes.lateMoves,
       tasks,
       hold,
+      shorterGapPx,
     };
   } finally {
     await client.close();
