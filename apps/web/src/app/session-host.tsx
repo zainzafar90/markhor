@@ -18,6 +18,7 @@ import { forgetPushDevice } from "../push/push-device.ts";
 import { readPushRecord } from "../push/push-record.ts";
 import { usePushDevice } from "../push/use-push-device.ts";
 import { AppShell } from "../shell/app-shell.tsx";
+import { applyGitProgress } from "../git/git-progress.ts";
 import { applyTodoEvent } from "../todo/use-todo-list.ts";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
@@ -61,6 +62,10 @@ export function SessionHost(props: {
           if (event?.type === "run.todos") {
             applyTodoEvent(queryClient, key, event);
             return;
+          }
+
+          if (event?.type === "git.progress") {
+            applyGitProgress(queryClient, key, event);
           }
 
           /* phone push already covers this server */

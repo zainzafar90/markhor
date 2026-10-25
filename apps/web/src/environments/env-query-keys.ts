@@ -31,6 +31,18 @@ export function diffKey(envKey: string, conversationId: string): readonly unknow
   return ["env", envKey, "diff", conversationId];
 }
 
+export function gitStatusKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "git-status", conversationId];
+}
+
+export function gitRefreshKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "git-refresh", conversationId];
+}
+
+export function gitProgressKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "git-progress", conversationId];
+}
+
 export function todosKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "todos", conversationId];
 }

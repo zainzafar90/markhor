@@ -1,0 +1,132 @@
+import type { ApiResult } from "../../api/zenro-api.ts";
+import type { GitActionReply, GitActionRequest } from "../../contract/git-action-contract.ts";
+import type { MockJournal } from "../mock-journal.ts";
+import { rejection } from "../mock-reply.ts";
+import { gitTarget } from "./mock-git.ts";
+import { commitOrPush } from "./mock-git-commit.ts";
+import { prUrl, progress, reply, type Scene } from "./mock-git-scene.ts";
+import { branchOf, gitExtra } from "./mock-git-status.ts";
+import { setWorktreeState } from "./mock-worktrees.ts";
+import { liveWorktreeOf } from "./mock-workspace-state.ts";
+
+function openPr(scene: Scene): ApiResult<GitActionReply> {
+  const { journal, extra, worktree } = scene;
+  const existing = worktree?.pr_number ?? extra.prNumber;
+
+  if (existing === null && !extra.pushed) {
+    return rejection(journal, "invalid", "push the branch before opening a pull request");
+  }
+
+  const number = existing ?? journal.workspace.nextPr++;
+  const url = prUrl(scene, number);
+
+  if (existing === null) {
+    progress(scene, "open_pr", "pr");
+    extra.prNumber = number;
+
+    if (worktree) {
+      worktree.pr_number = number;
+      worktree.pr_url = url;
+    }
+  }
+
+  const more = { branch: scene.branch, pr_url: url, pr_number: number };
+
+  return reply(scene, "open_pr", existing === null, more);
+}
+
+function mergePr(scene: Scene, confirmed: boolean): ApiResult<GitActionReply> {
+  const { journal, extra, worktree } = scene;
+  const number = worktree?.pr_number ?? extra.prNumber;
+
+  if (number === null) {
+    return rejection(journal, "invalid", "this branch has no pull request to merge");
+  }
+
+  if (extra.checks !== "passing" && extra.checks !== "none" && !confirmed) {
+    return rejection(journal, "confirm_required", `Checks are ${extra.checks}. Merge anyway?`);
+  }
+
+  progress(scene, "merge", "merge");
+  extra.prState = "merged";
+
+  if (worktree) {
+    setWorktreeState(journal, worktree, "merged");
+  }
+
+  return reply(scene, "merge", true, { branch: scene.branch, pr_number: number });
+}
+
+function moveBranch(scene: Scene, make: boolean, raw: string): ApiResult<GitActionReply> {
+  const { journal, extra, target, worktree } = scene;
+  const name = raw.trim();
+
+  if (worktree?.kind === "folder") {
+    return rejection(journal, "unsupported", "a worktree chat keeps its own branch");
+  }
+
+  if (name === "" || name.startsWith("-")) {
+    return rejection(journal, "invalid", "that is not a usable branch name");
+  }
+
+  if (!make && name !== target.project.branch && !extra.branches.includes(name)) {
+    return rejection(journal, "invalid", `there is no local branch ${name}`);
+  }
+
+  if (make) {
+    extra.branches.push(name);
+  }
+
+  extra.current = name;
+
+  const action = make ? "new_branch" : "switch";
+
+  progress(scene, action, "branch");
+
+  return reply(scene, action, true, { branch: name });
+}
+
+export function mockGitAction(
+  journal: MockJournal,
+  id: string,
+  request: GitActionRequest,
+): ApiResult<GitActionReply> {
+  const target = gitTarget(journal, id);
+
+  if ("kind" in target) {
+    return target;
+  }
+
+  if (target.conversation.activeRun) {
+    return rejection(journal, "run_active", "wait for the run to finish");
+  }
+
+  const extra = gitExtra(journal, id);
+  const scene = {
+    journal,
+    id,
+    target,
+    extra,
+    worktree: liveWorktreeOf(journal.workspace, id),
+    branch: branchOf(journal, target, extra),
+  };
+
+  switch (request.action) {
+    case "commit":
+    case "push": {
+      const { confirmed, branch_off: branchOff } = request.body;
+
+      return commitOrPush(scene, request.action, { confirmed, branchOff });
+    }
+    case "pr": {
+      return openPr(scene);
+    }
+    case "merge": {
+      return mergePr(scene, request.body.confirmed);
+    }
+    case "switch":
+    case "branch": {
+      return moveBranch(scene, request.action === "branch", request.body.name);
+    }
+  }
+}
