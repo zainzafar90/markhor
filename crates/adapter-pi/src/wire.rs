@@ -73,9 +73,8 @@ pub fn prompt_line(text: &str, images: Vec<Value>) -> String {
     line.to_string()
 }
 
-/* id-less, as T3 sends it */
+/* id-less; must never start an idle run */
 pub fn steer_line(text: &str) -> String {
-    /* steers must never start an idle run */
     json!({ "type": "steer", "message": text }).to_string()
 }
 
