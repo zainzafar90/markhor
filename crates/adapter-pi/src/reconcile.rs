@@ -9,7 +9,6 @@ use crate::session_file::{PiDirs, find_session};
 use crate::verdict::{judge, unknown};
 
 const READ_CAP_BYTES: u64 = 50 * 1024 * 1024;
-const CLOCK_SLACK_MS: i64 = 5_000;
 
 /* read-only: never opens pi's files for writing */
 pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconciled {
@@ -17,8 +16,7 @@ pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconcile
         return unknown("pi may have expanded this command before saving it");
     }
 
-    let Some(window_start) = unix_millis(&request.dispatched_at).map(|at| at - CLOCK_SLACK_MS)
-    else {
+    let Some(dispatched) = unix_millis(&request.dispatched_at) else {
         return unknown("dispatch time is not a valid RFC 3339 time");
     };
 
@@ -42,7 +40,7 @@ pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconcile
 
     match read_entries(&path) {
         Ok(Some(entries)) if entries.is_empty() => unknown("pi's history could not be read"),
-        Ok(Some(entries)) => judge(&entries, &request.prompt, window_start),
+        Ok(Some(entries)) => judge(&entries, &request.prompt, dispatched),
         Ok(None) => unknown("pi's history is too long to check"),
         Err(error) => read_failed(&path, &error),
     }

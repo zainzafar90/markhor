@@ -14,14 +14,12 @@ pub fn pi_spelling(raw: &str, home: Option<&Path>) -> Option<String> {
         .collect();
     let bare = spaced.strip_prefix('@').unwrap_or(&spaced);
 
-    if let Some(home) = home {
-        if bare == "~" {
-            return Some(home.display().to_string());
-        }
+    if bare == "~" {
+        return home?.to_str().map(str::to_owned);
+    }
 
-        if let Some(rest) = bare.strip_prefix("~/") {
-            return Some(home.join(rest).display().to_string());
-        }
+    if let Some(rest) = bare.strip_prefix("~/") {
+        return Some(node_join(home?.to_str()?, rest));
     }
 
     match bare.starts_with("file://") {
@@ -33,12 +31,27 @@ pub fn pi_spelling(raw: &str, home: Option<&Path>) -> Option<String> {
 /* ALLOW, or the denial pi shows the model */
 pub fn verdict(guard: &ReferenceGuard, raw: &str, home: Option<&Path>) -> String {
     let Some(target) = pi_spelling(raw, home) else {
-        return format!("Denied in Zenro: {raw} is a file URL Zenro cannot check");
+        return format!("Denied in Zenro: {raw} is a path spelling Zenro cannot check");
     };
 
     match guard.guarded_root(&target) {
-        Some(root) => denial(raw, root),
-        None => ALLOW.to_owned(),
+        Ok(Some(root)) => denial(raw, root),
+        Ok(None) => ALLOW.to_owned(),
+        Err(error) => {
+            tracing::warn!(%error, "cannot inspect a pi write path; denied");
+
+            format!("Denied in Zenro: {raw} could not be checked ({error})")
+        }
+    }
+}
+
+/* Node's path.join; Path::join drops home on "/" */
+fn node_join(home: &str, rest: &str) -> String {
+    match (home.is_empty(), rest.is_empty()) {
+        (true, true) => ".".to_owned(),
+        (true, false) => rest.to_owned(),
+        (false, true) => home.to_owned(),
+        (false, false) => format!("{home}/{rest}"),
     }
 }
 
@@ -65,7 +78,8 @@ mod tests {
         assert_eq!(spelled("@~/refs/a", Some(home)), "/home/z/refs/a");
         assert_eq!(spelled("file:///r/a", Some(home)), "/r/a");
         assert_eq!(spelled("a\u{00A0}b", None), "a b");
-        assert_eq!(spelled("~/x", None), "~/x");
+        assert_eq!(pi_spelling("~/x", None), None);
+        assert_eq!(pi_spelling("~", None), None);
         assert_eq!(pi_spelling("file://host/r", None), None);
     }
 
@@ -87,6 +101,8 @@ mod tests {
         assert_eq!(verdict(&guard, "src/a.rs", None), ALLOW);
         assert!(verdict(&guard, "@../refs/a.rs", None).starts_with("Denied in Zenro"));
         assert!(verdict(&guard, "~/refs/b.rs", Some(root.path())).starts_with("Denied"));
+        assert!(verdict(&guard, "~//refs/b.rs", Some(root.path())).starts_with("Denied"));
+        assert!(verdict(&guard, "~/x", None).starts_with("Denied"));
     }
 
     #[test]

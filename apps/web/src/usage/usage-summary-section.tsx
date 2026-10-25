@@ -9,7 +9,7 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { Segmented, type SegmentOption } from "../ui/segmented.tsx";
 import { usageSummaryKey, usageSummaryQuery } from "./usage-queries.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "./usage-query-status.tsx";
-import { isLowerBound, lowerBoundNote, subAgentsMaybeMissing } from "./usage-summary-model.ts";
+import { completeness, lowerBoundNote } from "./usage-summary-model.ts";
 import { UsageSummaryTable } from "./usage-summary-table.tsx";
 
 const RANGE_OPTIONS: readonly SegmentOption<SummaryRange>[] = [
@@ -26,7 +26,7 @@ const RANGE_TEXT: Record<SummaryRange, string> = {
 
 function SummaryBody(props: { reply: UsageSummaryReply; busy: boolean }): ReactElement {
   const { reply } = props;
-  const partial = reply.agents.filter(isLowerBound);
+  const partial = reply.agents.filter((agent) => completeness(agent) !== "exact");
 
   if (reply.agents.length === 0) {
     return (
@@ -49,12 +49,7 @@ function SummaryBody(props: { reply: UsageSummaryReply; busy: boolean }): ReactE
             <strong>{HARNESS_LABEL[agent.harness]}:</strong> {lowerBoundNote(agent)}
           </li>
         ))}
-        <li>
-          Sums each run's own tokens.
-          {subAgentsMaybeMissing(reply.agents) &&
-            " Sub-agent tokens are missing when an agent doesn't report them."}{" "}
-          Costs are what the agent reported.
-        </li>
+        <li>Sums each run's own tokens. Costs are what the agent reported.</li>
       </ul>
     </>
   );

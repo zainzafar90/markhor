@@ -1,26 +1,27 @@
+use std::io;
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, ChildStdout};
+use tokio::process::ChildStdout;
+use tokio::task::{JoinError, JoinHandle};
 use tokio::time::{Instant, sleep_until};
 
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::group::ProcessGroup;
+use crate::process_table::{ProcessRow, read_process_table};
 use crate::wire::{STATE_ID, command_line};
 
 /* ponytail: polling; a tool detaching faster escapes */
 const TOOL_SCAN: Duration = Duration::from_millis(200);
 
+type Scan = JoinHandle<io::Result<Vec<ProcessRow>>>;
+
 impl Driver {
-    pub async fn drive(
-        &mut self,
-        stdout: ChildStdout,
-        child: &mut Child,
-        group: &ProcessGroup,
-    ) -> Outcome {
+    pub async fn drive(&mut self, stdout: ChildStdout, group: &ProcessGroup) -> Outcome {
         let mut lines = BufReader::new(stdout).lines();
         let sender = self.events.clone();
         let mut tool_scan_at = Instant::now();
+        let mut scan: Option<Scan> = None;
 
         self.stdin.send(command_line(STATE_ID, "get_state"));
 
@@ -33,8 +34,12 @@ impl Driver {
             let scanning = !self.exited && self.normalizer.tools_running();
 
             tokio::select! {
-                _ = sleep_until(tool_scan_at), if scanning => {
-                    group.scan_tools().await;
+                _ = sleep_until(tool_scan_at), if scanning && scan.is_none() => {
+                    scan = Some(tokio::spawn(read_process_table()));
+                }
+                listed = scanned(&mut scan), if scan.is_some() => {
+                    scan = None;
+                    note_scan(group, listed);
                     tool_scan_at = Instant::now() + TOOL_SCAN;
                 }
                 line = lines.next_line(), if reading => match line {
@@ -88,10 +93,9 @@ impl Driver {
                 _ = sleep_until(watchdog), if watching && self.phase != Phase::Settling => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
-                status = child.wait(), if !self.exited => {
-                    tracing::debug!(?status, "pi leader exited");
+                _ = group.leader_exit(), if !self.exited => {
+                    tracing::debug!("pi leader exited");
                     self.exited = true;
-                    group.leader_reaped();
                     group.kill();
                 }
                 _ = self.events.closed() => return Outcome::ConsumerGone,
@@ -106,5 +110,21 @@ impl Driver {
             Phase::Settling => self.finish(None),
             _ => Outcome::NoResult(None),
         }
+    }
+}
+
+/* noted in-loop: ordered against the leader's reap */
+async fn scanned(scan: &mut Option<Scan>) -> Result<io::Result<Vec<ProcessRow>>, JoinError> {
+    match scan {
+        Some(handle) => handle.await,
+        None => std::future::pending().await,
+    }
+}
+
+fn note_scan(group: &ProcessGroup, listed: Result<io::Result<Vec<ProcessRow>>, JoinError>) {
+    match listed {
+        Ok(Ok(table)) => group.note_tools(&table),
+        Ok(Err(error)) => tracing::warn!(%error, "cannot list processes"),
+        Err(error) => tracing::warn!(%error, "process scan task failed"),
     }
 }

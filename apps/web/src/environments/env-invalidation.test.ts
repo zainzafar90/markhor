@@ -43,3 +43,14 @@ test("a finished run refreshes only its own chat's usage", () => {
   assert.ok(ended.some((key) => key.join("/") === "env/vps/chat-usage/c1"));
   assert.ok(!ended.some((key) => key[2] === "chat-usage" && key[3] !== "c1"));
 });
+
+test("a run that never ends still refreshes its chat's usage on start and unknown outcome", () => {
+  const started = event({ type: "run.started", data: { native_session_id: "n", model: "m" } });
+  const unknown = event({ type: "run.dispatch_unknown", data: { reason: "timed out" } });
+
+  for (const body of [started, unknown]) {
+    const keys = staleKeys("vps", { ...body, conversation_id: "c1" });
+
+    assert.ok(keys.some((key) => key.join("/") === "env/vps/chat-usage/c1"));
+  }
+});
