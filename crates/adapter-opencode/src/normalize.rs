@@ -96,9 +96,9 @@ impl Normalizer {
                 self.last_fill = Some(step_fill(&tokens));
                 self.usage.insert(message, tokens);
             }
-            BusEvent::Compacted(tokens) => {
+            BusEvent::Compacted => {
                 self.last_fill = None;
-                step.events.push(compacted(tokens.as_ref()));
+                step.events.push(compacted());
             }
             BusEvent::SideUsage { id, tokens } => {
                 self.usage.insert(format!("usage:{id}"), tokens);

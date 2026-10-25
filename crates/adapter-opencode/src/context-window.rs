@@ -16,16 +16,10 @@ pub fn step_fill(tokens: &Tokens) -> u64 {
     tokens.input + read + write + tokens.output + tokens.reasoning
 }
 
-/* the summary call read the old context */
-pub fn compacted(tokens: Option<&Tokens>) -> AdapterEvent {
-    let before_tokens = tokens.map(|tokens| {
-        let (read, write) = tokens.cache.unwrap_or((0, 0));
-
-        tokens.input + read + write
-    });
-
+/* summary usage sums retries; server knows before */
+pub fn compacted() -> AdapterEvent {
     AdapterEvent::Compacted(Compaction {
-        before_tokens,
+        before_tokens: None,
         after_tokens: None,
     })
 }

@@ -6,7 +6,7 @@ use zenro_contract::ids::NativeSessionId;
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts};
 
 #[tokio::test]
-async fn compact_posts_opencode_compaction_queued_and_never_a_prompt() {
+async fn compact_posts_opencode_compaction_queued_and_never_a_prompt_nor_a_summed_before() {
     let fake = fake("compact-turn");
     let request = TurnRequest {
         text: COMPACT_COMMAND.to_owned(),
@@ -26,7 +26,7 @@ async fn compact_posts_opencode_compaction_queued_and_never_a_prompt() {
             .is_empty()
     );
     assert!(events.contains(&AdapterEvent::Compacted(Compaction {
-        before_tokens: Some(152_000),
+        before_tokens: None,
         after_tokens: None,
     })));
     assert!(
