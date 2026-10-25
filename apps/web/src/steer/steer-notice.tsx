@@ -10,7 +10,7 @@ export function SteerNotice(props: {
 }): ReactElement | null {
   const { state } = props;
 
-  if (state.kind !== "mismatch" && state.kind !== "failed") {
+  if (state.kind === "idle" || state.kind === "sending") {
     return null;
   }
 
@@ -23,7 +23,7 @@ export function SteerNotice(props: {
         </button>
       )}
       <button type="button" className="button small quiet" onClick={props.onDismiss}>
-        Dismiss
+        {state.kind === "broken" ? "Discard saved steer" : "Dismiss"}
       </button>
     </div>
   );

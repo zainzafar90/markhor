@@ -1,45 +1,50 @@
-import { uuidV7 } from "../api/uuid-v7.ts";
-import { describeFailure, type ZenroApi } from "../api/zenro-api.ts";
-import { steerCommand, submitSteer, type SteerDeps } from "./steer-submit.ts";
+import type { ApiResult, ZenroApi } from "../api/zenro-api.ts";
+import type { SteerQueued } from "../contract/queue-edit-contract.ts";
+import type { OkReply } from "../contract/reply-contract.ts";
+import { decideSendReply, type SendDecision } from "../send/send-decision.ts";
+import { retrySteer, type RetryDeps } from "./steer-submit.ts";
 
 export type QueuedSteer = {
-  conversationId: string;
   rowCommandId: string;
+  /* the row's text, or its edit box's */
   text: string;
   runId: string;
 };
 
 export type QueuedSteerOutcome =
   | { kind: "steered" }
-  | { kind: "failed"; message: string }
-  | { kind: "copy_left"; message: string };
+  | { kind: "mismatch"; message: string }
+  | { kind: "refused"; message: string }
+  | { kind: "unconfirmed"; message: string };
 
-/* steer first; the row leaves only once stored */
+const MISMATCH = "That turn ended first. Your message is still queued.";
+
+/* no receipt: the ok reply is proof */
+function decideSteerReply(result: ApiResult<OkReply>, attempt: number): SendDecision {
+  if (result.kind === "ok") {
+    return { kind: "accepted", status: "steering" };
+  }
+
+  return decideSendReply(result, attempt, "");
+}
+
+/* one atomic call: the server moves the row */
 export async function steerQueued(
-  deps: SteerDeps & { api: Pick<ZenroApi, "submitCommand" | "resolveCommand"> },
+  deps: RetryDeps & { api: Pick<ZenroApi, "steerQueued"> },
   row: QueuedSteer,
   environmentId: string,
 ): Promise<QueuedSteerOutcome> {
-  const command = steerCommand({
-    commandId: uuidV7(),
+  const body: SteerQueued = {
+    expected_run_id: row.runId,
+    expected_environment_id: environmentId,
     text: row.text,
-    model: null,
-    runId: row.runId,
-    environmentId,
-  });
-  const outcome = await submitSteer(deps, row.conversationId, command);
+  };
+  const outcome = await retrySteer(
+    deps,
+    async (attempt) =>
+      decideSteerReply(await deps.api.steerQueued(row.rowCommandId, body), attempt),
+    MISMATCH,
+  );
 
-  if (outcome.kind !== "stored") {
-    return { kind: "failed", message: outcome.message };
-  }
-
-  const cancelled = await deps.api.resolveCommand(row.rowCommandId, { action: "cancel" });
-
-  if (cancelled.kind !== "ok") {
-    const message = `Steered, but the queued copy is still here (${describeFailure(cancelled)}). Remove it.`;
-
-    return { kind: "copy_left", message };
-  }
-
-  return { kind: "steered" };
+  return outcome.kind === "stored" ? { kind: "steered" } : outcome;
 }

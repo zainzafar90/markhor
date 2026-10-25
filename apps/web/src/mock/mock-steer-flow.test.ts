@@ -45,8 +45,48 @@ async function runningChat(harness: Harness) {
       steerCommand({ commandId: uuidV7(), text, model: null, runId: run, environmentId }),
     );
 
-  return { api, conversation, steer, runId };
+  const queue = async (text: string): Promise<string> => {
+    const commandId = uuidV7();
+
+    await api.submitCommand(conversationId, {
+      command_id: commandId,
+      kind: "queue_next",
+      text,
+      settings: { model: null },
+      expected_run_id: null,
+      expected_environment_id: environmentId,
+    });
+    return commandId;
+  };
+
+  return { api, conversation, steer, queue, runId, environmentId };
 }
+
+test("Send now turns the queued row into a steer in one call, replays included", async () => {
+  const { api, conversation, queue, runId, environmentId } = await runningChat("claude");
+  const rowId = await queue("later");
+  const body = { expected_run_id: runId, expected_environment_id: environmentId, text: "now" };
+
+  assert.equal((await api.steerQueued(rowId, body)).kind, "ok");
+  assert.equal((await api.steerQueued(rowId, body)).kind, "ok");
+
+  const row = conversation?.blocks.find((block) => block.command_id === rowId);
+
+  assert.ok(row?.kind === "user_text" && row.status === "steering" && row.text === "now");
+  assert.deepEqual(conversation?.queue, []);
+  conversation?.activeRun?.stop();
+});
+
+test("Send now for an ended turn changes nothing and the row stays queued", async () => {
+  const { api, conversation, queue, environmentId } = await runningChat("claude");
+  const rowId = await queue("later");
+  const body = { expected_run_id: uuidV7(), expected_environment_id: environmentId, text: "x" };
+  const reply = await api.steerQueued(rowId, body);
+
+  assert.ok(reply.kind === "rejected" && reply.error.error === "run_mismatch");
+  assert.deepEqual(conversation?.queue, [rowId]);
+  conversation?.activeRun?.stop();
+});
 
 test("the mock takes a steer into the live run and marks it delivered", async () => {
   const { conversation, steer } = await runningChat("claude");

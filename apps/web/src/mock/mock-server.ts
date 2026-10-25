@@ -120,6 +120,7 @@ export function createMockServer(options: MockServerOptions) {
 
   return {
     journal,
+    drain,
     createConversation: (body: CreateConversation) => createMockConversation(journal, body),
     renameConversation: (conversationId: string, body: RenameConversation) =>
       renameMockConversation(journal, conversationId, body),

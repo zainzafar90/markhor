@@ -6,6 +6,7 @@ import {
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { createOutbox, type Outbox, type OutboxClock } from "../send/send-outbox.ts";
 import type { StorageLike } from "../send/send-record.ts";
+import { settleSteerRecord } from "../steer/steer-record.ts";
 import { createChatPreloader, type ChatPreloader } from "../sync/chat-preload.ts";
 import type { SnapshotCache } from "../sync/snapshot-cache.ts";
 import { createSyncSession, type SyncSession } from "../sync/sync-session.ts";
@@ -20,6 +21,8 @@ export type AppSession = {
   outbox: Outbox;
   /* staged files per chat, per device */
   staging: AttachmentStaging;
+  /* per-server browser storage: drafts and steers */
+  storage: StorageLike;
   preloader: ChatPreloader;
   reportUnauthorized(): void;
   dispose(): void;
@@ -63,7 +66,10 @@ export function createAppSession(options: AppSessionOptions): AppSession {
 
   const sync = createSyncSession({
     api: options.api,
-    onCommandAccepted: outbox.settle,
+    onCommandAccepted: (commandId) => {
+      outbox.settle(commandId);
+      settleSteerRecord(options.storage, commandId);
+    },
     onConversationsChanged: options.onConversationsChanged,
     onUnauthorized: options.onUnauthorized,
     snapshots: options.snapshots,
@@ -77,12 +83,14 @@ export function createAppSession(options: AppSessionOptions): AppSession {
     sync,
     outbox,
     staging,
+    storage: options.storage,
     preloader,
     reportUnauthorized: options.onUnauthorized,
     dispose: () => {
       preloader.dispose();
       sync.stop();
       outbox.dispose();
+      staging.dispose();
     },
   };
 }
