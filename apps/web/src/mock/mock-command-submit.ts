@@ -49,7 +49,7 @@ function receiptFor(
     accepted_at: nowIso(),
     settings_snapshot: {
       harness: conversation.harness,
-      model: body.settings.model ?? "default",
+      model: body.settings.model ?? conversation.defaultModel,
       cwd: conversation.cwd,
     },
   };

@@ -53,6 +53,7 @@ function ConversationView(props: {
         store={store}
         conversationId={props.conversationId}
         harness={summary?.harness ?? null}
+        defaultModel={summary?.default_model ?? null}
         workspace={workspace}
       />
     </>

@@ -110,6 +110,8 @@ pub struct ConversationSummary {
     pub last_activity_at: String,
     pub queue_paused_reason: Option<String>,
     pub harness: Harness,
+    /* "default": the agent's own default */
+    pub default_model: String,
     pub attention: Option<AttentionKind>,
     pub project_id: Option<crate::ids::ProjectId>,
     pub worktree_id: Option<crate::ids::WorktreeId>,

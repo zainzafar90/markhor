@@ -9,6 +9,7 @@ export type ActionState = {
 
 export function actionItems(state: ActionState): PaletteItem[] {
   const panelLabel = state.panel === "open" ? "Hide session panel" : "Show session panel";
+  const chatOpen = state.panel !== "unavailable";
 
   return [
     paletteItem(
@@ -50,6 +51,17 @@ export function actionItems(state: ActionState): PaletteItem[] {
       { kind: "submenu", menu: "theme" },
       {
         keywords: "appearance colour color dark light",
+      },
+    ),
+    paletteItem(
+      "action:switch-model",
+      "Switch model…",
+      [],
+      { kind: "action", action: "switch-model" },
+      {
+        disabled: !chatOpen,
+        keywords: "model change agent opus sonnet gpt",
+        hint: chatOpen ? "" : "Open a chat first",
       },
     ),
     paletteItem(

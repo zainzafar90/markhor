@@ -81,7 +81,7 @@ pub async fn list_conversations(
                             AND a.status = 'pending'),
                     EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
                             AND q.status = 'pending'),
-                    c.project_id, c.worktree_id
+                    c.project_id, c.worktree_id, c.default_model
                  FROM conversations c WHERE (c.archived_at IS NOT NULL) = ?1
                  ORDER BY c.last_activity_at DESC",
             )?;
@@ -97,13 +97,17 @@ pub async fn list_conversations(
                     row.get::<_, bool>(7)?,
                     row.get::<_, bool>(8)?,
                     row.get::<_, bool>(9)?,
-                    (row.get::<_, Option<String>>(10)?, row.get::<_, Option<String>>(11)?),
+                    (
+                        row.get::<_, Option<String>>(10)?,
+                        row.get::<_, Option<String>>(11)?,
+                        row.get::<_, String>(12)?,
+                    ),
                 ))
             })?;
             let mut conversations = Vec::new();
 
             for row in rows {
-                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, approval, question, (project, worktree)) =
+                let (id, title, last_activity_at, paused_reason, harness, running, unknown, queued, approval, question, (project, worktree, default_model)) =
                     row?;
                 let facts = StatusFacts {
                     awaiting_answer: approval || question,
@@ -121,6 +125,7 @@ pub async fn list_conversations(
                     last_activity_at,
                     queue_paused_reason: paused_reason,
                     harness: parse_harness(&harness)?,
+                    default_model,
                     attention: attention_kind(status, approval, question),
                     project_id: project.map(|id| parse_uuid(&id).map(ProjectId)).transpose()?,
                     worktree_id: worktree.map(|id| parse_uuid(&id).map(WorktreeId)).transpose()?,

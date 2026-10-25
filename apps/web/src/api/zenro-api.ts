@@ -1,5 +1,6 @@
 import type { ApprovalDecision, ApprovalReply } from "../contract/approval-contract.ts";
 import type { BlockPage } from "../contract/block-contract.ts";
+import type { ChatSettings, ChatSettingsReply } from "../contract/chat-settings-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type {
   ConversationCreatedReply,
@@ -9,6 +10,8 @@ import type {
   RenameConversation,
 } from "../contract/conversation-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { Harness } from "../contract/harness-contract.ts";
+import type { ModelsReply } from "../contract/model-list-contract.ts";
 import type { QuestionAnswerBody, QuestionReply } from "../contract/question-contract.ts";
 import type {
   AcceptedReply,
@@ -44,6 +47,8 @@ export type ZenroApi = WorkspaceApi & {
     conversationId: string,
     body: RenameConversation,
   ): Promise<ApiResult<ConversationRenamedReply>>;
+  changeSettings(conversationId: string, body: ChatSettings): Promise<ApiResult<ChatSettingsReply>>;
+  listModels(harness: Harness): Promise<ApiResult<ModelsReply>>;
   submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
   resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
   resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
