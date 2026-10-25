@@ -1,5 +1,6 @@
 import { parseJsonText, type Parsed } from "../contract/contract-reader.ts";
 import { readErrorReply } from "../contract/reply-contract.ts";
+import { withoutSecrets } from "../errors/error-secrets.ts";
 import type { ApiResult } from "./zenro-api.ts";
 
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -50,7 +51,7 @@ async function toResult<T>(response: Response, decode: Decode<T>): Promise<ApiRe
   return {
     kind: "rejected",
     status: response.status,
-    error: error.value,
+    error: { ...error.value, message: withoutSecrets(error.value.message) },
     retryAfterMs: retryAfterMs(response),
   };
 }
@@ -60,7 +61,9 @@ function networkReason(error: unknown): string {
     return "request timed out";
   }
 
-  return error instanceof Error ? `network error: ${error.message}` : "network error";
+  return error instanceof Error
+    ? `network error: ${withoutSecrets(error.message)}`
+    : "network error";
 }
 
 export function createHttpCall(options: HttpApiOptions, fetcher: typeof fetch): HttpCall {
