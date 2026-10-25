@@ -11,6 +11,16 @@ pub struct StdinLink {
 }
 
 impl StdinLink {
+    /* placeholder while a driver holds it */
+    pub fn closed() -> Self {
+        let (_, written) = oneshot::channel();
+
+        Self {
+            lines: None,
+            written,
+        }
+    }
+
     pub fn send(&self, line: String) {
         self.push(line, None);
     }

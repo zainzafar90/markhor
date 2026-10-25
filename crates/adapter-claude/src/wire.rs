@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use serde_json::Value;
+use zenro_contract::wire_repair::parse_lenient;
 
 use crate::context_window::CompactMetadata;
 use crate::control::ControlRequest;
@@ -17,6 +18,8 @@ pub enum Frame {
     ControlResponse(ControlResponseFrame),
     Lifecycle(LifecycleFrame),
     RateLimit(Value),
+    /* still ends the turn, as Failed */
+    UnreadableResult,
     Other(String),
 }
 
@@ -136,10 +139,18 @@ pub struct ResultFrame {
     pub model_usage_since_last_result: Option<ModelMap>,
     #[serde(default)]
     pub subagent_stats: Option<SubagentStats>,
+    #[serde(default)]
+    pub terminal_reason: Option<String>,
+    #[serde(default)]
+    pub api_error_status: Option<u64>,
 }
 
 pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
-    let value: Value = serde_json::from_str(line)?;
+    let value = match parse_lenient(line) {
+        Ok(value) => value,
+        Err(_) if line.contains(r#""type":"result""#) => return Ok(Frame::UnreadableResult),
+        Err(error) => return Err(error),
+    };
 
     let kind = value.get("type").and_then(Value::as_str).unwrap_or("");
 
@@ -148,7 +159,7 @@ pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
         "stream_event" => Frame::StreamEvent(serde_json::from_value(value)?),
         "assistant" => Frame::Assistant(serde_json::from_value(value)?),
         "user" => Frame::User(serde_json::from_value(value)?),
-        "result" => Frame::Result(serde_json::from_value(value)?),
+        "result" => serde_json::from_value(value).map_or(Frame::UnreadableResult, Frame::Result),
         "control_request" => Frame::ControlRequest(serde_json::from_value(value)?),
         "control_response" => Frame::ControlResponse(serde_json::from_value(value)?),
         "command_lifecycle" => Frame::Lifecycle(serde_json::from_value(value)?),
@@ -160,31 +171,5 @@ pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn unknown_types_and_bad_json_are_distinct() {
-        assert!(matches!(
-            parse_frame(r#"{"type":"mystery"}"#),
-            Ok(Frame::Other(kind)) if kind == "mystery"
-        ));
-
-        assert!(parse_frame("not json").is_err());
-    }
-
-    #[test]
-    fn lifecycle_and_control_responses_parse_to_their_frames() {
-        let lifecycle = r#"{"type":"command_lifecycle","command_uuid":"u1","state":"started"}"#;
-        let reply = r#"{"type":"control_response","response":{"subtype":"error","request_id":"r","error":"no"}}"#;
-
-        assert!(matches!(
-            parse_frame(lifecycle),
-            Ok(Frame::Lifecycle(frame)) if frame.command_uuid == "u1" && frame.state == "started"
-        ));
-        assert!(matches!(
-            parse_frame(reply),
-            Ok(Frame::ControlResponse(frame)) if frame.failure().as_deref() == Some("no")
-        ));
-    }
-}
+#[path = "wire-tests.rs"]
+mod tests;

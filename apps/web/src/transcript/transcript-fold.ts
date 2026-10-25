@@ -1,5 +1,5 @@
 import type { Block, BlockBody } from "../contract/block-contract.ts";
-import { runStatusBlockId, toolBlockId, userBlockId } from "../contract/block-ids.ts";
+import { toolBlockId, userBlockId } from "../contract/block-ids.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
@@ -7,6 +7,7 @@ import { foldAccepted } from "./transcript-fold-command.ts";
 import { foldCompacted } from "./transcript-fold-compaction.ts";
 import { foldQueueEdit } from "./transcript-fold-queue.ts";
 import { foldQuestionAnswered, foldQuestionAsked } from "./transcript-fold-question.ts";
+import { foldEnded, foldNotice } from "./transcript-fold-run-end.ts";
 
 export type FoldLookup = {
   get(blockId: string): Block | undefined;
@@ -112,17 +113,6 @@ function foldToolCall(
   return [created(event, lookup, blockId, body)];
 }
 
-function foldEnded(event: Extract<ZenroEvent, { type: "run.ended" }>, lookup: FoldLookup): Block[] {
-  const status = withStatus(lookup, event.command_id, event.data.status);
-  const blockId = runStatusBlockId(event.run_id ?? "");
-
-  if (lookup.get(blockId)) {
-    return status;
-  }
-
-  return [...status, created(event, lookup, blockId, { kind: "run_status", ...event.data })];
-}
-
 export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
   switch (event.type) {
     case "command.accepted": {
@@ -153,7 +143,13 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
       return foldToolResult(event, lookup);
     }
     case "run.ended": {
-      return foldEnded(event, lookup);
+      return [
+        ...withStatus(lookup, event.command_id, event.data.status),
+        ...foldEnded(event, lookup),
+      ];
+    }
+    case "run.notice": {
+      return foldNotice(event, lookup);
     }
     case "run.approval_requested": {
       return foldApprovalRequested(event, lookup);

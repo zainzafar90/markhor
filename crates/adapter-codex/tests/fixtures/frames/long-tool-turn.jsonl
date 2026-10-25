@@ -1,0 +1,6 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"inProgress"}}}
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"cmd_1","command":"cargo build","cwd":"/w","status":"inProgress"}}}
+SLEEP 2
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"cmd_1","command":"cargo build","cwd":"/w","status":"completed","exitCode":0,"aggregatedOutput":"ok"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"msg_1","delta":"Built"}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}

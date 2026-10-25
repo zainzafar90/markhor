@@ -1,14 +1,25 @@
+use std::process::ExitStatus;
+use std::time::Duration;
+
+use tokio::sync::mpsc;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::run_end::EndReason;
+use zenro_contract::stderr_tail::{StderrTail, exit_text};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnEnd {
     pub status: TurnEndStatus,
     pub error: Option<String>,
+    pub reason: Option<EndReason>,
 }
 
 impl TurnEnd {
     pub fn new(status: TurnEndStatus, error: Option<String>) -> Self {
-        Self { status, error }
+        Self {
+            status,
+            error,
+            reason: None,
+        }
     }
 
     pub fn failed(error: impl Into<String>) -> Self {
@@ -20,6 +31,13 @@ impl TurnEnd {
             status: self.status,
             error: self.error,
         }
+    }
+
+    /* the class goes just before its end */
+    pub fn into_events(self) -> Vec<AdapterEvent> {
+        let reason = self.reason.map(AdapterEvent::EndReason);
+
+        reason.into_iter().chain([self.into_event()]).collect()
     }
 }
 
@@ -63,6 +81,41 @@ pub fn end_without_result(facts: TurnFacts, timeout: Option<String>) -> TurnEnd 
     let error = timeout.unwrap_or_else(|| "agent exited without output".to_owned());
 
     TurnEnd::new(TurnEndStatus::Unknown, Some(error))
+}
+
+/* detached tools may hold stderr open */
+const STDERR_SETTLE: Duration = Duration::from_millis(500);
+
+/* a crash says how it exited and why */
+pub async fn explained(mut end: TurnEnd, exited: Option<ExitStatus>, tail: &StderrTail) -> TurnEnd {
+    let Some(error) = end.error.take() else {
+        return end;
+    };
+
+    tail.settled(STDERR_SETTLE).await;
+
+    let error = match exited.filter(|status| !status.success()) {
+        Some(status) => format!("{error} ({})", exit_text(Some(status))),
+        None => error,
+    };
+
+    end.error = Some(tail.explain(&error));
+
+    end
+}
+
+pub async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
+    let Some(end) = end else {
+        return;
+    };
+
+    for event in end.into_events() {
+        if events.send(event).await.is_err() {
+            tracing::debug!("turn ended after its receiver closed");
+
+            return;
+        }
+    }
 }
 
 #[cfg(test)]

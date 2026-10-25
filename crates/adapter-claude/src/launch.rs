@@ -8,6 +8,7 @@ use zenro_contract::chat_settings::Subagents;
 
 use crate::agent_process::Agent;
 use crate::claude_binary::resolve_binary;
+use crate::cli_version::refuse_old_cli;
 use crate::configured_model::native_configured_model;
 use crate::control_args::{control_args, validate_controls};
 use crate::group::ProcessGroup;
@@ -153,6 +154,8 @@ pub fn spawn_agent(
 ) -> Result<Agent, AdapterError> {
     let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
     let binary = resolve_binary(configured, std::env::var_os("PATH"))?;
+
+    refuse_old_cli(&binary)?;
 
     let mut child = turn_command(&binary, request, &guard, config_root)
         .spawn()

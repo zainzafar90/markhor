@@ -18,6 +18,7 @@ use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, spawn_pi, turn_args, valid_session_id,
     validate_request,
 };
+use crate::pi_version::refuse_old_pi;
 use crate::reconcile::reconcile_session;
 use crate::reference::ReferenceGuard;
 use crate::session_file::PiDirs;
@@ -79,6 +80,8 @@ impl PiAdapter {
         guard: &ReferenceGuard,
     ) -> Result<Agent, AdapterError> {
         let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
+
+        refuse_old_pi(&binary)?;
 
         let extension = match guard.roots().is_empty() {
             true => None,

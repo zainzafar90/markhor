@@ -6,9 +6,9 @@ use zenro_contract::ids::NativeSessionId;
 use crate::content::{assistant_block, tool_results};
 use crate::context_window::ContextTrack;
 use crate::ending::TurnEnd;
-use crate::failure::{assistant_error_text, result_error_text, result_failed};
 use crate::launch::SUBAGENT_TOOLS;
-use crate::rate_limit::observed_limits;
+use crate::rate_limit::{observed_limits, rejected_reset};
+use crate::result_class::{Signals, result_end};
 use crate::usage::turn_usage;
 use crate::wire::{Frame, MessageFrame, ResultFrame, StreamEventFrame};
 
@@ -39,6 +39,7 @@ pub struct Normalizer {
     model: Option<String>,
     streamed_messages: HashSet<String>,
     assistant_error: Option<String>,
+    rejected_reset: Option<String>,
     spawned: bool,
     context: ContextTrack,
 }
@@ -51,6 +52,7 @@ impl Normalizer {
             model: None,
             streamed_messages: HashSet::new(),
             assistant_error: None,
+            rejected_reset: None,
             spawned: false,
             context: ContextTrack::default(),
         }
@@ -70,12 +72,23 @@ impl Normalizer {
             Frame::ControlRequest(_) | Frame::ControlResponse(_) | Frame::Lifecycle(_) => {
                 Normalized::default()
             }
-            Frame::RateLimit(frame) => Normalized::events(
-                observed_limits(&frame)
-                    .map(AdapterEvent::LimitsObserved)
-                    .into_iter()
-                    .collect(),
-            ),
+            Frame::RateLimit(frame) => {
+                self.rejected_reset = rejected_reset(&frame).or(self.rejected_reset.take());
+
+                Normalized::events(
+                    observed_limits(&frame)
+                        .map(AdapterEvent::LimitsObserved)
+                        .into_iter()
+                        .collect(),
+                )
+            }
+            Frame::UnreadableResult => Normalized {
+                events: Vec::new(),
+                stop: Some(Stop::Result(TurnEnd::new(
+                    TurnEndStatus::Failed,
+                    Some("Claude sent an unreadable result".to_owned()),
+                ))),
+            },
             Frame::Other(kind) => {
                 tracing::debug!(%kind, "ignored unknown claude frame");
 
@@ -122,7 +135,7 @@ impl Normalizer {
         self.context.called(message.message.usage.as_ref());
 
         if let Some(code) = &message.error {
-            self.assistant_error = Some(assistant_error_text(code));
+            self.assistant_error = Some(code.clone());
         }
 
         let streamed = message
@@ -146,14 +159,14 @@ impl Normalizer {
     fn result(&mut self, result: ResultFrame, interrupted: bool) -> Normalized {
         let usage = AdapterEvent::Usage(turn_usage(&result, self.spawned));
 
-        let end = if interrupted {
-            TurnEnd::new(TurnEndStatus::Interrupted, None)
-        } else if let Some(error) = self.assistant_error.take() {
-            TurnEnd::new(TurnEndStatus::Failed, Some(error))
-        } else if result_failed(&result) {
-            TurnEnd::new(TurnEndStatus::Failed, Some(result_error_text(&result)))
-        } else {
-            TurnEnd::new(TurnEndStatus::Completed, None)
+        let code = self.assistant_error.take();
+        let signals = Signals {
+            assistant_code: code.as_deref(),
+            rejected_reset: self.rejected_reset.as_deref(),
+        };
+        let end = match interrupted {
+            true => TurnEnd::new(TurnEndStatus::Interrupted, None),
+            false => result_end(&result, &signals),
         };
 
         Normalized {

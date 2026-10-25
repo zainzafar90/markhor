@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use zenro_contract::adapter::Adapter;
 use zenro_contract::context_window::COMPACT_COMMAND;
-use zenro_contract::ids::NativeSessionId;
+use zenro_contract::ids::{NativeSessionId, RunId};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::fake_opencode::{FakeOpenCode, collect, fake, fast_timeouts};
@@ -11,6 +11,7 @@ const DISPATCHED: &str = "2026-10-24T12:00:00.000Z";
 
 fn ask(fake: &FakeOpenCode, session: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
+        run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(session.to_owned()),
         cwd: fake.cwd.display().to_string(),
         prompt: "Say hello".to_owned(),

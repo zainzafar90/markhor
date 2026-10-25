@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use serde_json::Value;
+use zenro_contract::wire_repair::parse_lenient;
 
 use crate::timestamp::unix_millis;
 use crate::wire::MessageBody;
@@ -7,6 +8,8 @@ use crate::wire::MessageBody;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
     pub at: Option<i64>,
+    /* the stream-json prompt uuid, when recorded */
+    pub uuid: Option<String>,
     pub kind: EntryKind,
 }
 
@@ -21,6 +24,7 @@ pub enum EntryKind {
         tool_uses: Vec<String>,
         stop_reason: Option<String>,
     },
+    CompactBoundary,
     Other,
 }
 
@@ -28,6 +32,10 @@ pub enum EntryKind {
 struct Line {
     #[serde(rename = "type", default)]
     kind: String,
+    #[serde(default)]
+    subtype: Option<String>,
+    #[serde(default)]
+    uuid: Option<String>,
     #[serde(default)]
     timestamp: Option<String>,
     #[serde(rename = "isSidechain", default)]
@@ -48,7 +56,7 @@ struct Message {
 
 /* None means the line is unparseable */
 pub fn parse_entry(line: &str) -> Option<Entry> {
-    let line: Line = serde_json::from_str(line).ok()?;
+    let line: Line = serde_json::from_value(parse_lenient(line).ok()?).ok()?;
     let at = line.timestamp.as_deref().and_then(unix_millis);
 
     let ours = line.sidechain != Some(true) && line.meta != Some(true);
@@ -56,10 +64,17 @@ pub fn parse_entry(line: &str) -> Option<Entry> {
     let kind = match line.kind.as_str() {
         "user" if ours => user_entry(&line.message.body),
         "assistant" if ours => assistant_entry(line.message),
+        "system" if line.subtype.as_deref() == Some("compact_boundary") => {
+            EntryKind::CompactBoundary
+        }
         _ => EntryKind::Other,
     };
 
-    Some(Entry { at, kind })
+    Some(Entry {
+        at,
+        uuid: line.uuid,
+        kind,
+    })
 }
 
 fn user_entry(body: &MessageBody) -> EntryKind {

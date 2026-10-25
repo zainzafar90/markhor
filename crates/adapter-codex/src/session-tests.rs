@@ -50,11 +50,11 @@ fn a_warm_session_skips_the_handshake_and_compacts_on_its_live_thread() {
     let line: Value = serde_json::from_str(&line).unwrap();
 
     assert_eq!(
-        *started,
-        AdapterEvent::SessionStarted {
+        started,
+        vec![AdapterEvent::SessionStarted {
             native_session_id: NativeSessionId("live".into()),
             model: "gpt-5".into(),
-        }
+        }]
     );
     assert_eq!(line["id"], TURN_ID);
     assert_eq!(line["method"], "thread/compact/start");
@@ -71,11 +71,11 @@ fn a_fresh_thread_reports_the_id_codex_picked() {
     };
 
     assert_eq!(
-        *started,
-        AdapterEvent::SessionStarted {
+        started,
+        vec![AdapterEvent::SessionStarted {
             native_session_id: NativeSessionId("codex-own".into()),
             model: "gpt-5".into(),
-        }
+        }]
     );
 }
 
@@ -85,12 +85,14 @@ fn handshake_errors_and_foreign_resumes_are_rejected() {
     let foreign = json!({ "thread": { "id": "someone-else" } });
 
     let mismatch = resumed.response(Some(THREAD_ID), Ok(foreign));
-    let refused = resumed.response(Some(THREAD_ID), Err("no rollout".into()));
+    let refused = resumed.response(Some(THREAD_ID), Err("permission denied".into()));
 
     assert!(matches!(mismatch, Advance::Reject(end) if end.error.is_some()));
     assert_eq!(
         refused,
-        Advance::Reject(TurnEnd::failed("codex thread/resume failed: no rollout"))
+        Advance::Reject(TurnEnd::failed(
+            "codex thread/resume failed: permission denied"
+        ))
     );
 }
 

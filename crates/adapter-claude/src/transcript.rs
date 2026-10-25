@@ -3,11 +3,12 @@ use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
+use zenro_contract::context_window::is_compact_command;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::history::{Entry, parse_entry};
 use crate::timestamp::unix_millis;
-use crate::verdict::{judge, unknown};
+use crate::verdict::{Turn, judge, unknown};
 
 pub const CONFIG_DIR_ENV: &str = "CLAUDE_CONFIG_DIR";
 
@@ -49,12 +50,21 @@ pub fn reconcile_session(config_root: Option<&Path>, request: &ReconcileRequest)
     };
 
     match read_tail(&path) {
-        Ok((bytes, truncated)) => judge_history(&bytes, truncated, &request.prompt, window_start),
+        Ok((bytes, truncated)) => {
+            let uuid = request.run_id.to_string();
+            let turn = Turn {
+                uuid: &uuid,
+                prompt: &request.prompt,
+                compact: is_compact_command(&request.prompt),
+            };
+
+            judge_history(&bytes, truncated, &turn, window_start)
+        }
         Err(error) => read_failed(&path, &error),
     }
 }
 
-fn judge_history(bytes: &[u8], truncated: bool, prompt: &str, window_start: i64) -> Reconciled {
+fn judge_history(bytes: &[u8], truncated: bool, turn: &Turn<'_>, window_start: i64) -> Reconciled {
     let entries: Vec<Entry> = bytes
         .split(|byte| *byte == b'\n')
         .filter_map(|line| std::str::from_utf8(line).ok())
@@ -76,7 +86,7 @@ fn judge_history(bytes: &[u8], truncated: bool, prompt: &str, window_start: i64)
         return unknown("Claude's history is too long to check");
     }
 
-    judge(&entries, prompt, window_start)
+    judge(&entries, turn, window_start)
 }
 
 fn find_session_file(root: &Path, session: &str) -> io::Result<Option<PathBuf>> {

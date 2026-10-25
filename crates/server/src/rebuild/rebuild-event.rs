@@ -11,8 +11,8 @@ use crate::project::chat::touch_project;
 use crate::queue::edit::apply_edit;
 use crate::queue::reorder::apply_moves;
 use crate::rebuild::blocks::{
-    EventRow, approval_block, compaction_block, end_block, text_block, tool_call_block,
-    tool_result_block, user_block,
+    EventRow, approval_block, compaction_block, end_block, notice_block, text_block,
+    tool_call_block, tool_result_block, user_block,
 };
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
@@ -143,10 +143,19 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             output_preview,
             blob_id,
         } => tool_result_block(conn, &row, tool_id, is_error, output_preview, blob_id),
-        Event::RunEnded { status, error } => {
+        Event::RunEnded {
+            status,
+            error,
+            reason,
+        } => {
             set_command(conn, &row, ended_status(status), None)?;
-            end_block(conn, &row, status, error)
+            end_block(conn, &row, status, error, reason)
         }
+        Event::RunNotice {
+            block_id,
+            kind,
+            text,
+        } => notice_block(conn, &row, block_id, kind, text),
         Event::RunDispatchUnknown { .. } => {
             set_command(conn, &row, CommandStatus::DispatchUnknown, None)
         }

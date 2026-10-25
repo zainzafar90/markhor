@@ -17,7 +17,7 @@ async fn silent_exit_after_the_prompt_is_unknown() {
         *ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Unknown,
-            error: Some("agent exited without output".into()),
+            error: Some("agent exited without output (exited with status 0)".into()),
         }
     );
 }
@@ -37,7 +37,7 @@ async fn unread_prompt_fails() {
         *ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
-            error: Some("prompt never reached the agent".into()),
+            error: Some("prompt never reached the agent (exited with status 0)".into()),
         }
     );
 }
@@ -54,7 +54,7 @@ async fn exit_mid_stream_fails_and_keeps_output() {
         *ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
-            error: Some("agent exited mid-turn".into()),
+            error: Some("agent exited mid-turn (exited with status 0)".into()),
         }
     );
 }

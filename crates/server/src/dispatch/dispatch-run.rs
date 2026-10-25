@@ -8,12 +8,14 @@ use zenro_contract::context_window::is_compact_command;
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::harness::Harness;
 
+use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::pump_events;
 use crate::dispatch::references::turn_input;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::process::own::{ProcessIdentity, owned_process};
 use crate::queue::claim::Claim;
+use crate::run::input::record_sent_text;
 use crate::run::record::{RunOutcome, RunScope, record_end};
 use crate::warm::policy::WarmFingerprint;
 
@@ -54,19 +56,19 @@ async fn drive(
     ctx.barriers.reach(Point::AfterClaim).await;
 
     if *interrupt.borrow() {
-        let outcome = RunOutcome::Ended {
-            status: RunEndStatus::Interrupted,
-            error: Some("interrupted before the turn started".to_owned()),
-        };
+        let outcome = ended(
+            RunEndStatus::Interrupted,
+            "interrupted before the turn started".to_owned(),
+        );
 
         return finish(ctx, scope, outcome).await;
     }
 
     if is_compact_command(&claim.text) && !claim.resume {
-        let outcome = RunOutcome::Ended {
-            status: RunEndStatus::Failed,
-            error: Some("Nothing to compact: the agent has no session yet.".to_owned()),
-        };
+        let outcome = ended(
+            RunEndStatus::Failed,
+            "Nothing to compact: the agent has no session yet.".to_owned(),
+        );
 
         return finish(ctx, scope, outcome).await;
     }
@@ -74,14 +76,20 @@ async fn drive(
     let (text, references) = match turn_input(&ctx.store, &claim).await {
         Ok(input) => input,
         Err(error) => {
-            let outcome = RunOutcome::Ended {
-                status: RunEndStatus::Failed,
-                error: Some(format!("could not read project references: {error}")),
-            };
+            let outcome = ended(
+                RunEndStatus::Failed,
+                format!("could not read project references: {error}"),
+            );
 
             return finish(ctx, scope, outcome).await;
         }
     };
+    let (run_id, sent) = (claim.run_id, text.clone());
+
+    ctx.store
+        .write(move |tx| record_sent_text(tx, run_id, &sent))
+        .await?;
+
     let conversation_id = claim.conversation_id;
     let harness = claim.harness;
     let mut request = TurnRequest {
@@ -145,13 +153,10 @@ async fn start_turn(
     request: TurnRequest,
 ) -> Result<(TurnHandle, ProcessIdentity), RunOutcome> {
     let Some(adapter) = ctx.adapters.get(harness).cloned() else {
-        return Err(RunOutcome::Ended {
-            status: RunEndStatus::Failed,
-            error: Some(format!(
-                "harness {} is not enabled on this server",
-                harness.as_str()
-            )),
-        });
+        return Err(ended(
+            RunEndStatus::Failed,
+            format!("harness {} is not enabled on this server", harness.as_str()),
+        ));
     };
     let run_id = request.run_id;
     let started = tokio::time::timeout(
@@ -168,10 +173,7 @@ async fn start_turn(
 
     match started {
         Ok(Ok(Ok(started))) => Ok(started),
-        Ok(Ok(Err(error))) => Err(RunOutcome::Ended {
-            status: RunEndStatus::Failed,
-            error: Some(error.to_string()),
-        }),
+        Ok(Ok(Err(error))) => Err(ended(RunEndStatus::Failed, error.to_string())),
         Ok(Err(join)) => Err(RunOutcome::Unknown {
             reason: format!("start_turn panicked: {join}"),
         }),

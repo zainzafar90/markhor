@@ -1,0 +1,10 @@
+{"type":"agent_start"}
+{"type":"auto_retry_start","attempt":1,"maxAttempts":5,"delayMs":10,"errorMessage":"529 overloaded"}
+{"type":"auto_retry_start","attempt":2,"maxAttempts":5,"delayMs":10,"errorMessage":"529 overloaded"}
+{"type":"auto_retry_start","attempt":3,"maxAttempts":5,"delayMs":10,"errorMessage":"529 overloaded"}
+{"type":"auto_retry_start","attempt":4,"maxAttempts":5,"delayMs":10,"errorMessage":"529 overloaded"}
+{"type":"auto_retry_end","success":true,"attempt":4}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"Hello"}],"stopReason":"stop"}}
+{"type":"agent_settled","aborted":false}
+WAIT
+{"id":"zenro-stats","type":"response","command":"get_session_stats","success":true,"data":{"tokens":{"input":1,"output":1,"cacheRead":0,"cacheWrite":0,"total":2},"cost":0}}

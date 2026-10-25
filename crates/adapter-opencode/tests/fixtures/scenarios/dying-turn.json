@@ -1,0 +1,10 @@
+{
+ "events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.text.delta", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_a_{{session}}", "ordinal": 0, "delta": "Partial"}},
+  {"stderr": "warn: bad byte next"},
+  {"stderr": "panic: database disk image is malformed"},
+  {"sleep": 0.2},
+  {"exit": 3}
+ ]
+}

@@ -2,12 +2,16 @@ use std::collections::{HashMap, HashSet};
 
 use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::run_end::EndReason;
+use zenro_contract::usage_limits::ObservedLimits;
 
 use crate::ending::{TurnEnd, turn_end};
 use crate::rate_limits::updated_limits;
 use crate::usage::UsageTrack;
 use crate::wire::text_at;
 
+#[path = "normalize-errors.rs"]
+mod error_events;
 #[path = "normalize-items.rs"]
 mod item_events;
 
@@ -35,6 +39,11 @@ pub struct Normalizer {
     file_changes: HashMap<String, Value>,
     usage: UsageTrack,
     compacting: bool,
+    /* started items not yet completed */
+    open_items: HashSet<String>,
+    retries: u32,
+    failure: Option<(Option<EndReason>, String)>,
+    limits: Option<ObservedLimits>,
 }
 
 impl Normalizer {
@@ -43,6 +52,11 @@ impl Normalizer {
             compacting,
             ..Self::default()
         }
+    }
+
+    /* an open tool may stay silent for long */
+    pub fn working(&self) -> bool {
+        !self.open_items.is_empty()
     }
 
     pub fn notification(
@@ -89,12 +103,18 @@ impl Normalizer {
 
                 Normalized::default()
             }
-            "account/rateLimits/updated" => Normalized::events(
-                updated_limits(params)
-                    .map(AdapterEvent::LimitsObserved)
-                    .into_iter()
-                    .collect(),
-            ),
+            "account/rateLimits/updated" => {
+                self.limits = updated_limits(params);
+
+                Normalized::events(
+                    self.limits
+                        .clone()
+                        .map(AdapterEvent::LimitsObserved)
+                        .into_iter()
+                        .collect(),
+                )
+            }
+            "error" => Normalized::events(self.error_notice(params)),
             "turn/started" => Normalized {
                 turn: Some(text_at(params, "/turn/id").to_owned()),
                 ..Normalized::default()
@@ -110,10 +130,13 @@ impl Normalizer {
                 .flatten()
                 .collect(),
                 turn: None,
-                end: Some(turn_end(
-                    text_at(params, "/turn/status"),
-                    text_at(params, "/turn/error/message"),
-                    interrupted,
+                end: Some(self.classified(
+                    turn_end(
+                        text_at(params, "/turn/status"),
+                        text_at(params, "/turn/error/message"),
+                        interrupted,
+                    ),
+                    params,
                 )),
             },
             other => {

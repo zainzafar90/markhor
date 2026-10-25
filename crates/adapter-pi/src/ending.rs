@@ -1,20 +1,41 @@
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::run_end::EndReason;
 
+use crate::failure_class::classify;
 use crate::group::Cleanup;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnEnd {
     pub status: TurnEndStatus,
     pub error: Option<String>,
+    pub reason: Option<EndReason>,
 }
 
 impl TurnEnd {
     pub fn new(status: TurnEndStatus, error: Option<String>) -> Self {
-        Self { status, error }
+        Self {
+            status,
+            error,
+            reason: None,
+        }
     }
 
     pub fn failed(error: impl Into<String>) -> Self {
         Self::new(TurnEndStatus::Failed, Some(error.into()))
+    }
+
+    /* pi's own error text, classified */
+    pub fn native_failure(error: impl Into<String>) -> Self {
+        let error = error.into();
+
+        Self {
+            reason: classify(&error),
+            ..Self::failed(error)
+        }
+    }
+
+    pub fn reason_event(&self) -> Option<AdapterEvent> {
+        self.reason.map(AdapterEvent::EndReason)
     }
 
     /* pi may still run: pause the queue */
@@ -55,12 +76,22 @@ pub struct RunStop {
 }
 
 pub fn settled_end(stop: &RunStop, interrupted: bool) -> TurnEnd {
-    if interrupted || stop.aborted {
+    if interrupted {
         return TurnEnd::new(TurnEndStatus::Interrupted, None);
     }
 
+    if stop.aborted {
+        return TurnEnd {
+            reason: Some(EndReason::Aborted),
+            ..TurnEnd::new(
+                TurnEndStatus::Interrupted,
+                Some("pi aborted the turn".into()),
+            )
+        };
+    }
+
     match &stop.error {
-        Some(error) => TurnEnd::failed(error.clone()),
+        Some(error) => TurnEnd::native_failure(error.clone()),
         None => TurnEnd::new(TurnEndStatus::Completed, None),
     }
 }
@@ -140,10 +171,14 @@ mod tests {
             settled_end(&RunStop::default(), false).status,
             TurnEndStatus::Completed
         );
-        assert_eq!(settled_end(&error, false), TurnEnd::failed("overloaded"));
         assert_eq!(
-            settled_end(&aborted, false).status,
-            TurnEndStatus::Interrupted
+            settled_end(&error, false).reason,
+            Some(EndReason::Overloaded)
+        );
+        assert_eq!(
+            settled_end(&aborted, false).reason,
+            Some(EndReason::Aborted),
+            "pi stopped on its own, not the user"
         );
         assert_eq!(settled_end(&error, true).status, TurnEndStatus::Interrupted);
     }

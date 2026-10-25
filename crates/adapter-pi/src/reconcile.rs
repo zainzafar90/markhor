@@ -1,18 +1,21 @@
 use std::io;
 use std::path::Path;
 
+use zenro_contract::context_window::is_compact_command;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::history::{Entry, parse_entry};
 use crate::rfc3339::unix_millis;
 use crate::session_file::{PiDirs, find_session};
-use crate::verdict::{judge, unknown};
+use crate::verdict::{judge, judge_compaction, unknown};
 
 const READ_CAP_BYTES: u64 = 50 * 1024 * 1024;
 
 /* read-only: never opens pi's files for writing */
 pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconciled {
-    if request.prompt.starts_with('/') {
+    let compacts = is_compact_command(&request.prompt);
+
+    if request.prompt.starts_with('/') && !compacts {
         return unknown("pi may have expanded this command before saving it");
     }
 
@@ -40,6 +43,7 @@ pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconcile
 
     match read_entries(&path) {
         Ok(Some(entries)) if entries.is_empty() => unknown("pi's history could not be read"),
+        Ok(Some(entries)) if compacts => judge_compaction(&entries, dispatched),
         Ok(Some(entries)) => judge(&entries, &request.prompt, dispatched),
         Ok(None) => unknown("pi's history is too long to check"),
         Err(error) => read_failed(&path, &error),
