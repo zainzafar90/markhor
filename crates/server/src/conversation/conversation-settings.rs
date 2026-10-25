@@ -68,7 +68,7 @@ struct Stored {
     revision: u64,
 }
 
-/* a matching value replays even from a stale revision */
+/* matching values replay even from stale revisions */
 fn check_revision(expected: Option<u64>, revision: u64) -> Result<(), OpError> {
     match expected {
         Some(expected) if expected != revision => Err(OpError::rejected(

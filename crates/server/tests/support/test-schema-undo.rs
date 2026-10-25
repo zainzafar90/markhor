@@ -52,8 +52,20 @@ BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
 UPDATE environment SET schema_version = 10;
 ";
 
+/* v11: no settings revision index */
+const BACK_TO_V11: &str = "
+DROP INDEX journal_settings_by_conversation;
+UPDATE environment SET schema_version = 11;
+";
+
+/* leaves the database exactly as v11 shaped it */
+pub fn undo_v12(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V11).unwrap();
+}
+
 /* leaves the database exactly as v10 shaped it */
 pub fn undo_v11(conn: &Connection) {
+    undo_v12(conn);
     conn.execute_batch(BACK_TO_V10).unwrap();
 }
 

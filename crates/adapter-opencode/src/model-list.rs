@@ -23,15 +23,14 @@ async fn read(
     success_json(&reply, "model list")
 }
 
-/* GET /api/model and /api/model/default; read-only */
+/* defaults differ per folder: the list marks none */
 pub async fn list_models(endpoint: &Endpoint, limit: Duration) -> Result<Vec<ModelInfo>, String> {
     let all = read(endpoint, "/api/model", None, limit).await?;
-    let default = read(endpoint, "/api/model/default", None, limit).await?;
 
-    parse_models(&all, &default)
+    parse_models(&all)
 }
 
-/* the chat folder's configured model, as set_model takes it */
+/* the chat folder's model, shaped for set_model */
 pub async fn default_model(
     endpoint: &Endpoint,
     directory: &str,
@@ -51,13 +50,12 @@ fn default_ref(reply: &Value) -> Option<Value> {
 }
 
 /* ids are provider/model, as turns take them */
-pub fn parse_models(all: &Value, default: &Value) -> Result<Vec<ModelInfo>, String> {
+pub fn parse_models(all: &Value) -> Result<Vec<ModelInfo>, String> {
     let items = all
         .get("data")
         .unwrap_or(all)
         .as_array()
         .ok_or("OpenCode model list is not an array")?;
-    let default = model_id(default.get("data").unwrap_or(default));
 
     Ok(items
         .iter()
@@ -71,7 +69,7 @@ pub fn parse_models(all: &Value, default: &Value) -> Result<Vec<ModelInfo>, Stri
                     .and_then(Value::as_str)
                     .unwrap_or(&id)
                     .to_owned(),
-                is_default: default.as_deref() == Some(id.as_str()),
+                is_default: false,
                 efforts: efforts(item),
                 id,
             })
@@ -104,7 +102,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn enabled_models_list_with_the_default_marked() {
+    fn enabled_models_list_with_no_default_since_it_is_per_folder() {
         let all = json!({ "data": [
             { "id": "claude-sonnet-5", "modelID": "claude-sonnet-5", "providerID": "anthropic",
               "name": "Claude Sonnet 5", "enabled": true,
@@ -112,8 +110,7 @@ mod tests {
             { "id": "gpt-5.5", "providerID": "openai", "name": "GPT-5.5", "enabled": false },
             { "id": "kimi-k3", "providerID": "openrouter", "enabled": true },
         ] });
-        let default = json!({ "data": { "id": "claude-sonnet-5", "providerID": "anthropic" } });
-        let models = parse_models(&all, &default).unwrap();
+        let models = parse_models(&all).unwrap();
         let rows: Vec<(&str, &str, bool)> = models
             .iter()
             .map(|m| (m.id.as_str(), m.label.as_str(), m.is_default))
@@ -122,18 +119,14 @@ mod tests {
         assert_eq!(
             rows,
             [
-                ("anthropic/claude-sonnet-5", "Claude Sonnet 5", true),
+                ("anthropic/claude-sonnet-5", "Claude Sonnet 5", false),
                 ("openrouter/kimi-k3", "openrouter/kimi-k3", false),
             ]
         );
         assert_eq!(models[0].efforts, Some(vec!["high".to_owned()]));
         assert_eq!(models[1].efforts, None);
-        assert!(parse_models(&json!({ "data": {} }), &json!(null)).is_err());
-        assert!(
-            parse_models(&json!([]), &json!({ "data": null }))
-                .unwrap()
-                .is_empty()
-        );
+        assert!(parse_models(&json!({ "data": {} })).is_err());
+        assert!(parse_models(&json!([])).unwrap().is_empty());
     }
 
     #[test]

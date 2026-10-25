@@ -7,7 +7,7 @@ use crate::store::schema::{
 use crate::store::schema_harness::allow_pi_harness;
 use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
-use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL};
+use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL, SETTINGS_REVISION_DDL};
 use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
 use crate::store::schema_workspace::{WORKSPACE_DDL, allow_projectless_journal};
 
@@ -98,6 +98,10 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
     if from <= 10 {
         conn.execute_batch(LIMITS_DDL)?;
         conn.execute_batch(MODEL_SETTING_JOURNAL)?;
+    }
+
+    if from <= 11 {
+        conn.execute_batch(SETTINGS_REVISION_DDL)?;
     }
 
     conn.execute(

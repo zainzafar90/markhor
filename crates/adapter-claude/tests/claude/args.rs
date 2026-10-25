@@ -16,7 +16,7 @@ const BASE_ARGS: [&str; 11] = [
     "stdio",
 ];
 
-async fn run(fake: &FakeClaude, request: TurnRequest) -> Vec<String> {
+pub async fn run(fake: &FakeClaude, request: TurnRequest) -> Vec<String> {
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
 
     collect(&mut handle).await;
@@ -24,7 +24,7 @@ async fn run(fake: &FakeClaude, request: TurnRequest) -> Vec<String> {
     fake.logged("args").lines().map(str::to_owned).collect()
 }
 
-fn expected(tail: &[&str]) -> Vec<String> {
+pub fn expected(tail: &[&str]) -> Vec<String> {
     BASE_ARGS
         .iter()
         .chain(tail)
@@ -43,14 +43,6 @@ async fn first_turn_passes_session_id() {
     assert_eq!(args, expected(&["--session-id", &session]));
 }
 
-/* ANTHROPIC_MODEL already beats Claude's transcript restore */
-fn default_resume_model() -> Vec<&'static str> {
-    match std::env::var_os("ANTHROPIC_MODEL") {
-        Some(value) if !value.is_empty() => Vec::new(),
-        _ => vec!["--model", "default"],
-    }
-}
-
 #[tokio::test]
 async fn resumed_turn_passes_resume() {
     let fake = fake("replay", "text-turn.jsonl");
@@ -60,27 +52,6 @@ async fn resumed_turn_passes_resume() {
     let args = run(&fake, request).await;
 
     assert_eq!(args, expected(&["--resume", &session, "--model", "opus"]));
-}
-
-#[tokio::test]
-async fn explicit_then_default_resumes_on_claudes_default_not_the_transcript_model() {
-    let fake = fake("replay", "text-turn.jsonl");
-    let first = fake.request(false, Some("opus"));
-    let session = first.native_session_id.0.clone();
-    let first_args = run(&fake, first).await;
-    let mut resumed = fake.request(true, None);
-
-    resumed.native_session_id.0 = session.clone();
-
-    let resumed_args = run(&fake, resumed).await;
-    let mut tail = vec!["--resume", session.as_str()];
-
-    tail.extend(default_resume_model());
-    assert_eq!(
-        first_args,
-        expected(&["--session-id", &session, "--model", "opus"])
-    );
-    assert_eq!(resumed_args, expected(&tail));
 }
 
 #[tokio::test]
