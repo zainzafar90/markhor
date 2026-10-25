@@ -1,6 +1,5 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
@@ -23,31 +22,13 @@ use crate::prompt_images::prompt_images;
 use crate::reconcile::reconcile_session;
 use crate::reference::ReferenceGuard;
 use crate::session_file::PiDirs;
+pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
 use crate::warm_pi::{Agent, LivePi, release_parked};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
 const STEER_BUFFER: usize = 16;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Timeouts {
-    pub handshake: Duration,
-    pub silence: Duration,
-    pub interrupt_grace: Duration,
-    pub kill_grace: Duration,
-}
-
-impl Default for Timeouts {
-    fn default() -> Self {
-        Self {
-            handshake: Duration::from_secs(60),
-            silence: Duration::from_secs(600),
-            interrupt_grace: Duration::from_secs(5),
-            kill_grace: Duration::from_secs(2),
-        }
-    }
-}
 
 pub struct PiAdapter {
     binary: PathBuf,

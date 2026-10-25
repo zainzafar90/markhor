@@ -63,6 +63,8 @@ mod stderr_drain;
 mod stdin;
 #[path = "steer-queue.rs"]
 mod steer_queue;
+#[path = "pi-timeouts.rs"]
+mod timeouts;
 mod turn;
 mod usage;
 mod verdict;
