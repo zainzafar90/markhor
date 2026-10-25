@@ -9,11 +9,10 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 use zenro_contract::block::{Block, BlockPage, ConversationList};
 use zenro_contract::command::{CommandKind, SubmitCommand, fingerprint};
-use zenro_contract::event::{EventEnvelope, ResyncRequired};
+use zenro_contract::event::EventEnvelope;
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
 use zenro_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorReply};
-use zenro_contract::search::SearchResults;
 use zenro_contract::write::{
     ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, ConversationRenamedReply,
     CreateConversation, OkReply, RenameConversation, ResolveCommand,
@@ -23,6 +22,8 @@ use zenro_contract::write::{
 mod chat_settings_table;
 #[path = "fixture-tables/composer-fixture-table.rs"]
 mod composer_table;
+#[path = "fixture-tables/find-fixture-table.rs"]
+mod find_table;
 #[path = "fixture-tables/hub-fixture-table.rs"]
 mod hub_table;
 #[path = "fixture-tables/usage-fixture-table.rs"]
@@ -102,11 +103,6 @@ const TYPED: &[FixtureCheck] = &[
         assert_round_trip::<ApprovalDecisionBody>,
     ),
     ("reply-approval", assert_round_trip::<ApprovalReply>),
-    ("search-results", assert_round_trip::<SearchResults>),
-    (
-        "stream-resync-required",
-        assert_round_trip::<ResyncRequired>,
-    ),
 ];
 
 const VECTORS: &[&str] = &["fingerprint-vector", "fingerprint-vector-unicode"];
@@ -119,6 +115,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(usage_table::USAGE_TYPED)
         .chain(hub_table::HUB_TYPED)
         .chain(composer_table::COMPOSER_TYPED)
+        .chain(find_table::FIND_TYPED)
 }
 
 #[test]

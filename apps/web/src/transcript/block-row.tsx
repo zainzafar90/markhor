@@ -52,8 +52,12 @@ function AssistantText(props: {
   }, [streaming, reduced]);
 
   return (
-    <div className="assistant-text" ref={body}>
-      {isRecoveredText(props.block) && <span className="recovered-label">Recovered</span>}
+    <div className="assistant-text" ref={body} data-find-text="">
+      {isRecoveredText(props.block) && (
+        <span className="recovered-label" data-find-skip="">
+          Recovered
+        </span>
+      )}
       <MarkdownText slot={block_id} text={text} streaming={streaming} />
     </div>
   );

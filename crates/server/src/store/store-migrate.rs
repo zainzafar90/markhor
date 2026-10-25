@@ -14,6 +14,7 @@ use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL, SETTINGS_REVISION_DDL};
 use crate::store::schema_stash::STASH_DDL;
+use crate::store::schema_turns::TURNS_DDL;
 use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
 use crate::store::schema_warm::WARM_DDL;
 use crate::store::schema_workspace::{WORKSPACE_DDL, allow_projectless_journal};
@@ -138,6 +139,10 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
     }
 
     if from <= 18 {
+        conn.execute_batch(TURNS_DDL)?;
+    }
+
+    if from <= 19 {
         conn.execute_batch(INPUTS_DDL)?;
     }
 

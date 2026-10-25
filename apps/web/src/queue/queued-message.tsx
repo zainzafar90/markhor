@@ -69,7 +69,9 @@ export function QueuedMessage(props: {
   return (
     <article className="user-message status-queued" aria-label="You, queued">
       {draft === null ? (
-        <div className="user-bubble">{props.block.text}</div>
+        <div className="user-bubble" data-find-text="">
+          {props.block.text}
+        </div>
       ) : (
         <form className="queued-edit" onSubmit={save}>
           <textarea
