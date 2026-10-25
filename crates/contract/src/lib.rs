@@ -28,5 +28,6 @@ pub mod usage;
 pub mod usage_limits;
 #[path = "usage-summary.rs"]
 pub mod usage_summary;
+pub mod warm;
 pub mod worktree;
 pub mod write;

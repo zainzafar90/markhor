@@ -5,6 +5,8 @@ mod approval;
 mod approval_pending;
 mod approval_reference;
 mod approval_summary;
+#[path = "codex-live.rs"]
+mod codex_live;
 #[cfg(test)]
 #[path = "context-window-tests.rs"]
 mod context_window_tests;

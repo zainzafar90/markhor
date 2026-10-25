@@ -40,7 +40,13 @@ impl Driver {
         id: Option<u64>,
         outcome: Result<Value, String>,
     ) -> Option<Outcome> {
-        match self.session.response(id, outcome) {
+        let advance = self.session.response(id, outcome);
+
+        self.advance(advance).await
+    }
+
+    pub async fn advance(&mut self, advance: Advance) -> Option<Outcome> {
+        match advance {
             Advance::Ignore => None,
             Advance::OpenThread(lines) => {
                 if !self.facts.interrupted {

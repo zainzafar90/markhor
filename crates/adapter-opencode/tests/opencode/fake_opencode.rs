@@ -1,5 +1,5 @@
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -7,7 +7,9 @@ use zenro_adapter_opencode::{OpenCodeAdapter, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
 use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 use zenro_contract::chat_settings::Subagents;
-use zenro_contract::ids::{NativeSessionId, RunId};
+use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
+
+pub use crate::process_gone::{group_gone, process_gone};
 
 pub struct FakeOpenCode {
     _root: TempDir,
@@ -67,6 +69,8 @@ impl FakeOpenCode {
     pub fn request(&self) -> TurnRequest {
         TurnRequest {
             run_id: RunId::new_v7(),
+            conversation_id: ConversationId::new_v7(),
+            keep_warm: false,
             cwd: self.cwd.display().to_string(),
             text: "Say hello".to_owned(),
             model: None,
@@ -173,27 +177,4 @@ pub fn ended(events: &[AdapterEvent]) -> &AdapterEvent {
     );
 
     last
-}
-
-/* zombies count until reaped, so poll */
-async fn gone(check: impl Fn() -> bool) -> bool {
-    let deadline = Instant::now() + Duration::from_secs(5);
-
-    while Instant::now() < deadline {
-        if check() {
-            return true;
-        }
-
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-
-    false
-}
-
-pub async fn group_gone(group: i32) -> bool {
-    gone(|| unsafe { libc::killpg(group, 0) } != 0).await
-}
-
-pub async fn process_gone(pid: i32) -> bool {
-    gone(|| unsafe { libc::kill(pid, 0) } != 0).await
 }

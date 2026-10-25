@@ -10,6 +10,8 @@ mod form;
 mod form_edges;
 mod interrupt;
 mod model;
+#[path = "process-gone.rs"]
+mod process_gone;
 mod reconcile;
 mod reference;
 mod shared;

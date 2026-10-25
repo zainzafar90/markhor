@@ -1,4 +1,6 @@
 mod adapter;
+#[path = "agent-process.rs"]
+mod agent_process;
 mod approval;
 #[path = "claude-binary.rs"]
 mod claude_binary;

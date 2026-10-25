@@ -15,6 +15,7 @@ use crate::store::schema_marks::MARKS_DDL;
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
 use crate::store::schema_usage::USAGE_DDL;
+use crate::store::schema_warm::WARM_DDL;
 use crate::store::schema_workspace::WORKSPACE_DDL;
 
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
@@ -99,6 +100,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
             tx.execute_batch(SETTINGS_REVISION_DDL)?;
             tx.execute_batch(MARKS_DDL)?;
             tx.execute_batch(CONTROLS_DDL)?;
+            tx.execute_batch(WARM_DDL)?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],

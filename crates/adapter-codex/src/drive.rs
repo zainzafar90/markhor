@@ -1,13 +1,13 @@
 use std::collections::BTreeMap;
 
-use tokio::io::{AsyncBufReadExt, BufReader, Lines};
-use tokio::process::{Child, ChildStdout};
+use tokio::process::Child;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, sleep_until};
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::adapter::Timeouts;
 use crate::approval_pending::Pending;
+use crate::codex_live::StdoutLines;
 use crate::ending::{TurnEnd, TurnFacts};
 use crate::group::ProcessGroup;
 use crate::interrupt::Escalation;
@@ -15,7 +15,6 @@ use crate::normalize::Normalizer;
 use crate::reference::ReferenceGuard;
 use crate::session::Session;
 use crate::stdin::StdinLink;
-use crate::wire::initialize_line;
 
 pub enum Stop {
     Turn(TurnEnd),
@@ -104,13 +103,15 @@ impl Driver {
 
     pub async fn drive(
         &mut self,
-        stdout: ChildStdout,
+        lines: &mut StdoutLines,
         child: &mut Child,
         group: &ProcessGroup,
     ) -> Outcome {
-        let mut lines: Lines<BufReader<ChildStdout>> = BufReader::new(stdout).lines();
+        let opening = self.session.opening();
 
-        self.stdin.send(initialize_line());
+        if let Some(outcome) = self.advance(opening).await {
+            return outcome;
+        }
 
         loop {
             let watchdog = self.watchdog_deadline();

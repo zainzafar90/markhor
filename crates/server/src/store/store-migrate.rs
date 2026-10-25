@@ -11,6 +11,7 @@ use crate::store::schema_marks::{MARKS_BACKFILL, MARKS_DDL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL, SETTINGS_REVISION_DDL};
 use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
+use crate::store::schema_warm::WARM_DDL;
 use crate::store::schema_workspace::{WORKSPACE_DDL, allow_projectless_journal};
 
 const V1_CONVERSATIONS: &str = "
@@ -114,6 +115,10 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
     if from <= 13 {
         conn.execute_batch(CONTROLS_DDL)?;
         conn.execute_batch(&controls_backfill())?;
+    }
+
+    if from <= 14 {
+        conn.execute_batch(WARM_DDL)?;
     }
 
     conn.execute(

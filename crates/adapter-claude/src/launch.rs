@@ -6,8 +6,11 @@ use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::chat_settings::Subagents;
 
+use crate::agent_process::Agent;
+use crate::claude_binary::resolve_binary;
 use crate::configured_model::native_configured_model;
 use crate::control_args::{control_args, validate_controls};
+use crate::group::ProcessGroup;
 use crate::model_arg::model_arg;
 use crate::reference::ReferenceGuard;
 
@@ -141,4 +144,34 @@ pub fn turn_command(
     }
 
     command
+}
+
+pub fn spawn_agent(
+    configured: &Path,
+    request: &TurnRequest,
+    config_root: Option<&Path>,
+) -> Result<Agent, AdapterError> {
+    let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
+    let binary = resolve_binary(configured, std::env::var_os("PATH"))?;
+
+    let mut child = turn_command(&binary, request, &guard, config_root)
+        .spawn()
+        .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
+
+    match child.id().map(ProcessGroup::from_leader) {
+        Some(Ok(group)) => Ok(Agent::Cold {
+            child,
+            group,
+            guard,
+        }),
+        _ => {
+            if let Err(error) = child.start_kill() {
+                tracing::warn!(%error, "could not kill unowned claude child");
+            }
+
+            Err(AdapterError::Spawn(
+                "agent process group unavailable".to_owned(),
+            ))
+        }
+    }
 }

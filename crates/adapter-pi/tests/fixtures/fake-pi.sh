@@ -6,6 +6,7 @@
 # FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse | compact
 #   | noguard (get_commands lacks the reference guard) | flood (2000 deltas, stubborn).
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
+# FAKE_PI_NEXT_FRAMES: frames for later turns; turn mode serves one per get_state.
 # Tests set them in ./fake-pi.env (the turn cwd).
 
 [ -f ./fake-pi.env ] && . ./fake-pi.env
@@ -13,6 +14,7 @@ log="${FAKE_PI_LOG_DIR:?}"
 printf '%s\n' "$@" > "$log/args"
 pwd > "$log/cwd"
 echo $$ > "$log/pid"
+echo $$ >> "$log/spawns"
 
 mode="${FAKE_PI_MODE:-turn}"
 session=""
@@ -38,7 +40,16 @@ if [ "$mode" = hang ]; then
   exec sleep 60
 fi
 
-take
+turns=0
+while :; do
+if [ $turns -gt 0 ]; then
+  read -r line || exit 0
+  printf '%s\n' "$line" >> "$log/stdin"
+  case "$line" in *'"type":"get_state"'*) ;; *) drain; exit 0 ;; esac
+  FAKE_PI_FRAMES="${FAKE_PI_NEXT_FRAMES:-$FAKE_PI_FRAMES}"
+else
+  take
+fi
 case "$line" in *'"type":"get_state"'*) ;; *) exit 4 ;; esac
 emit "{\"id\":\"zenro-state\",\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"sessionId\":\"$session\",\"sessionFile\":\"${FAKE_PI_SESSION_FILE:-}\",\"model\":{\"provider\":\"anthropic\",\"id\":\"claude-fake\"},\"isStreaming\":false,\"messageCount\":0}}"
 
@@ -67,8 +78,8 @@ esac
 prompt_reply '"success":true,"data":{"disposition":"started"}'
 
 case "$mode" in
-  turn) replay; drain ;;
-  crash) replay ;;
+  turn) replay; turns=$((turns + 1)) ;;
+  crash) replay; exit 0 ;;
   interrupt)
     replay
     take
@@ -79,6 +90,7 @@ case "$mode" in
     emit '{"type":"agent_settled","aborted":true}'
     emit '{"id":"zenro-abort","type":"response","command":"abort","success":true}'
     drain
+    exit 0
     ;;
   stubborn)
     trap '' TERM
@@ -98,3 +110,4 @@ case "$mode" in
     while :; do sleep 1; done
     ;;
 esac
+done

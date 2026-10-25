@@ -3,7 +3,8 @@
 # FAKE_CLAUDE_LOG_DIR: where args, cwd, stdin and pids go.
 # FAKE_CLAUDE_FRAMES: jsonl to replay; {{session}} becomes the id.
 # FAKE_CLAUDE_MODE: replay | silent | hang | interrupt | stubborn | deaf
-#   | approve (finish after one decision) | approve-wait (finish on interrupt).
+#   | approve (finish after one decision) | approve-wait (finish on interrupt)
+#   | warm (replay per stdin message until EOF).
 # Tests set them in ./fake-claude.env (the turn cwd).
 
 [ -f ./fake-claude.env ] && . ./fake-claude.env
@@ -11,6 +12,7 @@ log="${FAKE_CLAUDE_LOG_DIR:?}"
 printf '%s\n' "$@" > "$log/args"
 pwd > "$log/cwd"
 echo $$ > "$log/pid"
+echo $$ >> "$log/spawns"
 
 session=""
 while [ "$#" -gt 0 ]; do
@@ -39,6 +41,16 @@ tool_result() {
 case "${FAKE_CLAUDE_MODE:-replay}" in
   replay) replay ;;
   silent) exit 0 ;;
+  warm)
+    replay
+    while read -r line; do
+      printf '%s\n' "$line" >> "$log/stdin"
+      case "$line" in
+        *'"subtype":"interrupt"'*) interrupted ;;
+        *) replay ;;
+      esac
+    done
+    ;;
   hang) exec sleep 60 ;;
   interrupt)
     replay

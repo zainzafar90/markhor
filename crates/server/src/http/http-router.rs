@@ -25,6 +25,7 @@ use crate::http::read_routes::{
 };
 use crate::http::settings_routes::post_settings;
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
+use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
 use crate::http::worktree_routes::{
     get_worktrees, post_archive, post_unarchive, post_worktree_remove,
 };
@@ -80,6 +81,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/models", get(get_models))
         .route("/usage/limits", get(get_usage_limits))
         .route("/usage/summary", get(get_usage_summary))
+        .route(
+            "/settings/warm-chats",
+            get(get_warm_chats).post(post_warm_chats),
+        )
         .route("/events", get(get_events))
         .fallback(
             move || async move { ApiError::new(Some(env), ErrorCode::NotFound, "no such route") },

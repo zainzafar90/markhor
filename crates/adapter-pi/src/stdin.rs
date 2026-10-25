@@ -23,6 +23,13 @@ impl StdinLink {
         self.lines = None;
     }
 
+    /* moves the open link out, leaving this closed */
+    pub fn take(&mut self) -> Self {
+        Self {
+            lines: self.lines.take(),
+        }
+    }
+
     fn push(&self, line: String, written: Option<oneshot::Sender<bool>>) {
         let Some(lines) = &self.lines else {
             return;

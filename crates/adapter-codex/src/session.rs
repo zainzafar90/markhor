@@ -1,6 +1,10 @@
 use serde_json::{Value, json};
 use zenro_contract::adapter::{AdapterEvent, TurnRequest};
-use zenro_contract::ids::NativeSessionId;
+
+#[path = "session-open.rs"]
+mod open;
+
+pub use open::LiveThread;
 
 use crate::ending::TurnEnd;
 use crate::model_reset::{
@@ -32,7 +36,7 @@ pub struct Session {
     /* Default resumes resolve one: persisted settings lose */
     model: Option<String>,
     pages: usize,
-    thread_id: Option<String>,
+    opened: Option<LiveThread>,
     turn_id: Option<String>,
     accepted: bool,
 }
@@ -43,14 +47,14 @@ impl Session {
             model: request.model.clone(),
             request,
             pages: 0,
-            thread_id: None,
+            opened: None,
             turn_id: None,
             accepted: false,
         }
     }
 
     pub fn thread_id(&self) -> Option<&str> {
-        self.thread_id.as_deref()
+        self.opened.as_ref().map(|thread| thread.id.as_str())
     }
 
     pub fn accepted(&self) -> bool {
@@ -77,7 +81,7 @@ impl Session {
     }
 
     pub fn interrupt_line(&self) -> Option<String> {
-        let (Some(thread), Some(turn)) = (&self.thread_id, &self.turn_id) else {
+        let (Some(thread), Some(turn)) = (self.thread_id(), &self.turn_id) else {
             return None;
         };
 
@@ -166,20 +170,18 @@ impl Session {
             ));
         }
 
-        let model = match &self.model {
+        let reported_model = match &self.model {
             Some(model) => model.clone(),
             None => text_at(result, "/model").to_owned(),
         };
 
-        self.thread_id = Some(thread.to_owned());
+        self.opened = Some(LiveThread {
+            id: thread.to_owned(),
+            model: self.model.clone(),
+            reported_model,
+        });
 
-        Advance::StartTurn {
-            started: Box::new(AdapterEvent::SessionStarted {
-                native_session_id: NativeSessionId(thread.to_owned()),
-                model,
-            }),
-            line: self.first_line(thread),
-        }
+        self.opening()
     }
 }
 

@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use tokio::sync::watch;
 use zenro_adapter_fake::Point;
-use zenro_contract::adapter::{TurnEndStatus, TurnHandle, TurnRequest};
+use zenro_contract::adapter::{TurnHandle, TurnRequest};
 use zenro_contract::context_window::is_compact_command;
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::harness::Harness;
@@ -16,6 +16,7 @@ use crate::process::own::{owned_process, remember_process};
 use crate::process::record::OwnedProcess;
 use crate::queue::claim::Claim;
 use crate::run::record::{RunOutcome, RunScope, record_end};
+use crate::warm::policy::WarmFingerprint;
 
 const START_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -82,8 +83,11 @@ async fn drive(
             return finish(ctx, scope, outcome).await;
         }
     };
-    let request = TurnRequest {
+    let conversation_id = claim.conversation_id;
+    let harness = claim.harness;
+    let mut request = TurnRequest {
         run_id: claim.run_id,
+        conversation_id,
         cwd: claim.cwd,
         text,
         model: claim.model,
@@ -92,14 +96,26 @@ async fn drive(
         references,
         subagents: claim.subagents,
         controls: claim.controls,
+        keep_warm: false,
     };
+    let fingerprint = WarmFingerprint::of(harness, &request);
+    let warmth = ctx.warm.before_turn(conversation_id, &fingerprint).await;
 
-    let (handle, owned) = match start_turn(ctx, claim.harness, request).await {
+    request.keep_warm = warmth.keep_warm;
+
+    let started = start_turn(ctx, harness, request).await;
+    let (handle, owned) = match started {
         Ok(started) => started,
-        Err(outcome) => return finish(ctx, scope, outcome).await,
+        Err(outcome) => {
+            ctx.warm.started(conversation_id, &warmth).await;
+
+            return finish(ctx, scope, outcome).await;
+        }
     };
+    let parkable = owned.clone();
 
     remember_process(&ctx.store, owned).await;
+    ctx.warm.started(conversation_id, &warmth).await;
 
     ctx.active_runs.attach_replies(
         scope.run_id,
@@ -107,7 +123,21 @@ async fn drive(
         handle.answers.clone(),
     );
 
-    let outcome = pump_events(ctx, scope, handle, interrupt).await?;
+    let pumped = pump_events(ctx, scope, handle, interrupt).await;
+    let (outcome, parked) = match pumped {
+        Ok(pumped) => pumped,
+        Err(error) => {
+            ctx.warm.release_unrecorded(conversation_id, harness);
+
+            return Err(error);
+        }
+    };
+
+    if parked {
+        ctx.warm
+            .settle(conversation_id, fingerprint, parkable, &outcome)
+            .await;
+    }
 
     finish(ctx, scope, outcome).await
 }
@@ -166,32 +196,4 @@ pub async fn finish(
     ctx.store
         .write(move |tx| record_end(tx, &scope, outcome))
         .await
-}
-
-pub fn outcome_from_end(status: TurnEndStatus, error: Option<String>) -> RunOutcome {
-    let status = match status {
-        TurnEndStatus::Completed => RunEndStatus::Completed,
-        TurnEndStatus::Failed => RunEndStatus::Failed,
-        TurnEndStatus::Interrupted => RunEndStatus::Interrupted,
-        TurnEndStatus::Unknown => {
-            return RunOutcome::Unknown {
-                reason: error.unwrap_or("adapter reported an unknown outcome".to_owned()),
-            };
-        }
-    };
-
-    RunOutcome::Ended { status, error }
-}
-
-pub fn closed_outcome(saw_anything: bool) -> RunOutcome {
-    let reason = "adapter closed its events without Ended".to_owned();
-
-    if saw_anything {
-        return RunOutcome::Ended {
-            status: RunEndStatus::Failed,
-            error: Some(reason),
-        };
-    }
-
-    RunOutcome::Unknown { reason }
 }

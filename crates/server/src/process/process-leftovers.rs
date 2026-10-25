@@ -1,48 +1,83 @@
 use crate::op_error::OpError;
-use crate::process::record::{OwnedProcess, unfinished_processes};
+use crate::process::record::unfinished_processes;
 use crate::process::stop::{Leftover, stop_leftover};
 use crate::store::handle::Store;
+use crate::warm::store::{forget_all_warm, warm_processes};
+
+struct Owned {
+    owner: String,
+    group: u32,
+    marker: String,
+}
 
 /* boot step 1: before any run is marked */
 pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
-    let owned = store.read(|conn| unfinished_processes(conn)).await?;
+    let running = store.read(|conn| unfinished_processes(conn)).await?;
+    let parked = store.read(|conn| warm_processes(conn)).await?;
+    let had_parked = !parked.is_empty();
+    let owned: Vec<Owned> = running
+        .into_iter()
+        .map(|owned| Owned {
+            owner: format!("run {}", owned.run_id),
+            group: owned.process_group,
+            marker: owned.start_marker,
+        })
+        .chain(parked.into_iter().map(|parked| Owned {
+            owner: format!("warm chat {}", parked.conversation_id),
+            group: parked.process_group,
+            marker: parked.start_marker,
+        }))
+        .collect();
 
     if owned.is_empty() {
         return Ok(0);
     }
 
-    tokio::task::spawn_blocking(move || owned.iter().filter(|owned| stop_one(owned)).count())
-        .await
-        .map_err(|join| OpError::Persistence(format!("leftover cleanup task failed: {join}")))
+    let stopped =
+        tokio::task::spawn_blocking(move || owned.iter().filter(|owned| stop_one(owned)).count())
+            .await
+            .map_err(|join| {
+                OpError::Persistence(format!("leftover cleanup task failed: {join}"))
+            })?;
+
+    if had_parked {
+        store.write(|tx| forget_all_warm(tx)).await?;
+    }
+
+    Ok(stopped)
 }
 
-fn stop_one(owned: &OwnedProcess) -> bool {
-    let run_id = owned.run_id;
-    let group = owned.process_group;
+fn stop_one(owned: &Owned) -> bool {
+    let owner = &owned.owner;
+    let group = owned.group;
 
-    match stop_leftover(group, &owned.start_marker) {
+    match stop_leftover(group, &owned.marker) {
         Ok(Leftover::Gone) => {
-            tracing::info!(%run_id, group, "leftover agent group already gone");
+            tracing::info!(owner, group, "leftover agent group already gone");
 
             false
         }
         Ok(Leftover::Reused) => {
-            tracing::warn!(%run_id, group, "pid now belongs to another process; left alone");
+            tracing::warn!(
+                owner,
+                group,
+                "pid now belongs to another process; left alone"
+            );
 
             false
         }
         Ok(Leftover::Terminated) => {
-            tracing::warn!(%run_id, group, "leftover agent leader ended after SIGTERM");
+            tracing::warn!(owner, group, "leftover agent leader ended after SIGTERM");
 
             true
         }
         Ok(Leftover::Killed) => {
-            tracing::warn!(%run_id, group, "killed leftover agent group with SIGKILL");
+            tracing::warn!(owner, group, "killed leftover agent group with SIGKILL");
 
             true
         }
         Err(error) => {
-            tracing::error!(%run_id, group, %error, "could not stop leftover agent group");
+            tracing::error!(owner, group, %error, "could not stop leftover agent group");
 
             false
         }

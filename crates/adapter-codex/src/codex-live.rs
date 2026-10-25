@@ -1,0 +1,104 @@
+use std::path::Path;
+
+use tokio::io::{AsyncBufReadExt, BufReader, Lines};
+use tokio::process::{Child, ChildStdout};
+use zenro_contract::adapter::{AdapterError, TurnEndStatus, TurnRequest};
+use zenro_contract::warm::Parking;
+
+use crate::adapter::Timeouts;
+use crate::drive::{Driver, Outcome, Stop};
+use crate::group::ProcessGroup;
+use crate::launch::{app_server_args, resolve_binary, spawn_app_server};
+use crate::session::LiveThread;
+use crate::stdin::{StdinLink, spawn_writer};
+use crate::turn::{log_stderr, stop_process};
+
+/* one reader per process: buffered bytes survive */
+pub type StdoutLines = Lines<BufReader<ChildStdout>>;
+
+/* group stays armed: dropping ends the process */
+pub struct LiveCodex {
+    pub child: Child,
+    pub group: ProcessGroup,
+    pub stdin: StdinLink,
+    pub lines: StdoutLines,
+}
+
+pub struct ParkedCodex {
+    pub live: LiveCodex,
+    pub thread: LiveThread,
+}
+
+impl ParkedCodex {
+    pub fn alive(&mut self) -> bool {
+        matches!(self.live.child.try_wait(), Ok(None))
+    }
+}
+
+pub enum Agent {
+    Spawned(Child, ProcessGroup),
+    Parked(ParkedCodex),
+}
+
+/* a dead or other-thread agent goes cold */
+pub fn claim_agent(
+    parking: &Parking<ParkedCodex>,
+    binary: &Path,
+    request: &TurnRequest,
+) -> Result<(Agent, u32), AdapterError> {
+    if let Some(mut parked) = parking.take(request.conversation_id) {
+        let same_thread = request.resume && parked.thread.id == request.native_session_id.0;
+
+        if let (true, true, Some(leader)) = (same_thread, parked.alive(), parked.live.child.id()) {
+            return Ok((Agent::Parked(parked), leader));
+        }
+    }
+
+    let binary = resolve_binary(binary, std::env::var_os("PATH"))?;
+    let args = app_server_args(request.subagents);
+    let (child, group, leader) = spawn_app_server(&binary, &request.cwd, args)?;
+
+    Ok((Agent::Spawned(child, group), leader))
+}
+
+/* None: pipes missing, process already stopped */
+pub async fn attach(
+    mut child: Child,
+    group: ProcessGroup,
+    timeouts: &Timeouts,
+) -> Option<LiveCodex> {
+    if let Some(stderr) = child.stderr.take() {
+        tokio::spawn(log_stderr(stderr));
+    }
+
+    let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
+        group.kill();
+        stop_process(&mut child, group, timeouts).await;
+
+        return None;
+    };
+
+    Some(LiveCodex {
+        child,
+        group,
+        stdin: spawn_writer(stdin),
+        lines: BufReader::new(stdout).lines(),
+    })
+}
+
+/* only a clean, fully answered turn parks */
+pub fn parkable(outcome: &Outcome, driver: &Driver, child: &mut Child) -> Option<LiveThread> {
+    let Outcome::Stopped(Stop::Turn(end)) = outcome else {
+        return None;
+    };
+
+    let settled = end.status == TurnEndStatus::Completed
+        && driver.session.accepted()
+        && driver.pending.is_empty();
+
+    if !settled || !matches!(child.try_wait(), Ok(None)) {
+        return None;
+    }
+
+    driver.session.opened().cloned()
+}

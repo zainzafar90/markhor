@@ -7,8 +7,10 @@ use zenro_contract::adapter::{
 };
 
 use crate::fake_barriers::Barriers;
+use crate::fake_child::ChildGroup;
 use crate::fake_lock::lock;
 use crate::fake_script::{Script, Step};
+use crate::fake_warm::ParkOnEnd;
 
 const FAKE_MODEL: &str = "fake-model";
 
@@ -22,6 +24,9 @@ pub struct Turn {
     pub received_answers: Arc<Mutex<Vec<QuestionAnswer>>>,
     pub barriers: Arc<Barriers>,
     pub sent_output: bool,
+    pub child: Option<ChildGroup>,
+    /* set when the request keeps it warm */
+    pub park: Option<ParkOnEnd>,
 }
 
 pub enum Flow {
@@ -36,7 +41,14 @@ enum Waited {
 }
 
 impl Turn {
-    pub async fn play(mut self, script: Script) {
+    /* returns the child it did not park */
+    pub async fn play(mut self, script: Script) -> Option<ChildGroup> {
+        self.play_steps(script).await;
+
+        self.child.take()
+    }
+
+    async fn play_steps(&mut self, script: Script) {
         let mut steps: VecDeque<Step> = script.steps.into();
 
         while let Some(step) = steps.pop_front() {
@@ -151,6 +163,7 @@ impl Turn {
 
     pub async fn send(&mut self, event: AdapterEvent) -> Flow {
         let ended = matches!(event, AdapterEvent::Ended { .. });
+        self.park_if_completed(&event).await;
 
         if self.events.send(event).await.is_err() || ended {
             return Flow::Stop;
@@ -159,28 +172,5 @@ impl Turn {
         self.sent_output = true;
 
         Flow::Continue
-    }
-
-    /* mirrors the adapter rule for a process exit */
-    pub async fn exit_without_ended(&mut self) {
-        if self.sent_output {
-            self.end(TurnEndStatus::Failed, Some("agent exited mid-turn"))
-                .await;
-        } else {
-            self.end(
-                TurnEndStatus::Unknown,
-                Some("agent exited before any output"),
-            )
-            .await;
-        }
-    }
-
-    pub async fn end(&mut self, status: TurnEndStatus, error: Option<&str>) {
-        let event = AdapterEvent::Ended {
-            status,
-            error: error.map(str::to_owned),
-        };
-
-        let _ = self.events.send(event).await;
     }
 }

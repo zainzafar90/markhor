@@ -1,9 +1,12 @@
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::ids::ConversationId;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use zenro_contract::warm::Parking;
 
 use crate::drive_state::Channels;
 use crate::extension::GuardExtension;
@@ -15,6 +18,7 @@ use crate::reconcile::reconcile_session;
 use crate::reference::ReferenceGuard;
 use crate::session_file::PiDirs;
 use crate::turn::{TurnSetup, run_turn};
+use crate::warm_pi::{Agent, LivePi};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
@@ -44,6 +48,8 @@ pub struct PiAdapter {
     dirs: PiDirs,
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
+    /* dropping a parked pi kills it */
+    parking: Arc<Parking<LivePi>>,
 }
 
 impl PiAdapter {
@@ -55,11 +61,29 @@ impl PiAdapter {
             timeouts,
             dirs,
             shutdown,
+            parking: Arc::default(),
         }
     }
 
     pub fn from_env() -> Self {
         Self::new(None, Timeouts::default(), PiDirs::from_env())
+    }
+
+    fn spawn_cold(
+        &self,
+        request: &TurnRequest,
+        guard: &ReferenceGuard,
+    ) -> Result<Agent, AdapterError> {
+        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
+
+        let extension = match guard.roots().is_empty() {
+            true => None,
+            false => Some(GuardExtension::write()?),
+        };
+        let args = turn_args(request, extension.as_ref().map(|e| e.path()).as_deref());
+        let group = spawn_pi(&binary, &request.cwd, &args)?;
+
+        Ok(Agent::Cold { group, extension })
     }
 }
 
@@ -75,18 +99,16 @@ impl Adapter for PiAdapter {
         validate_request(&request)?;
 
         let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
-        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
 
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let extension = match guard.roots().is_empty() {
-            true => None,
-            false => Some(GuardExtension::write()?),
+        /* a dead parked pi drops here, killed */
+        let agent = match self.parking.take(request.conversation_id) {
+            Some(live) if live.group.alive() => Agent::Warm(live),
+            _ => self.spawn_cold(&request, &guard)?,
         };
-        let args = turn_args(&request, extension.as_ref().map(|e| e.path()).as_deref());
-        let group = spawn_pi(&binary, &request.cwd, &args)?;
-        let leader = group.leader();
+        let leader = agent.leader();
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
@@ -96,8 +118,8 @@ impl Adapter for PiAdapter {
         let setup = TurnSetup {
             request,
             guard,
-            extension,
-            group,
+            agent,
+            parking: Arc::clone(&self.parking),
             events: events_tx,
             channels: Channels {
                 interrupt: interrupt_rx,
@@ -117,6 +139,14 @@ impl Adapter for PiAdapter {
             answers: answers_tx,
             process_group: Some(leader),
         })
+    }
+
+    fn release_warm(&self, conversation_id: ConversationId) {
+        self.parking.release(conversation_id);
+    }
+
+    fn warm_chats(&self) -> Vec<ConversationId> {
+        self.parking.live(|live| live.group.alive())
     }
 
     fn reconcile(
