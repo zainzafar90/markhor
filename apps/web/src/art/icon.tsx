@@ -88,6 +88,15 @@ export function PaperclipIcon(props: { size?: number }): ReactElement {
   );
 }
 
+export function CaptureIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 9h18M9 14h6" />
+    </Icon>
+  );
+}
+
 export function FileIcon(props: { size?: number }): ReactElement {
   return (
     <Icon size={props.size}>

@@ -2,6 +2,7 @@ import { useSyncExternalStore, type ReactElement } from "react";
 
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import { AttachmentPicker } from "../attachments/attachment-picker.tsx";
+import { WindowCaptureButton } from "../attachments/window-capture-button.tsx";
 import { ContextIndicator } from "../context/context-indicator.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { ComposerControls } from "../controls/composer-controls.tsx";
@@ -34,6 +35,7 @@ export function ComposerBar(props: {
   submit: ComposerSubmit;
   running: boolean;
   onFiles(files: File[]): void;
+  onNotice(message: string): void;
 }): ReactElement {
   const { environment } = useSyncSnapshot();
   const { harness, stash } = props;
@@ -43,6 +45,7 @@ export function ComposerBar(props: {
   return (
     <div className="composer-bar">
       <AttachmentPicker onFiles={props.onFiles} />
+      <WindowCaptureButton onFiles={props.onFiles} onNotice={props.onNotice} />
       {harness !== null && props.defaultModel !== null ? (
         <ComposerControls
           harness={harness}
