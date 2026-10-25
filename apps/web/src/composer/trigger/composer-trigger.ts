@@ -14,8 +14,13 @@ function isSpace(char: string | undefined): boolean {
 /* inside a ``` fence or an open `span` */
 export function inCode(text: string, caret: number): boolean {
   const before = text.slice(0, caret);
+  let fences = 0;
 
-  if ((before.split("```").length - 1) % 2 === 1) {
+  for (let at = before.indexOf("```"); at !== -1; at = before.indexOf("```", at + 3)) {
+    fences += 1;
+  }
+
+  if (fences % 2 === 1) {
     return true;
   }
 

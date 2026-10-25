@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Gate, Results } from "./bench-gates.ts";
+import type { Gate } from "./bench-gates.ts";
 import type { MachineInfo } from "./bench-machine.ts";
 import type { Note } from "./bench-notes.ts";
 import type { BenchOptions } from "./bench-options.ts";
@@ -12,7 +12,7 @@ export type Report = {
   machine: MachineInfo;
   gates: Gate[];
   notes: Note[];
-  results: Results;
+  results: object;
 };
 
 const METHOD = [
@@ -41,6 +41,14 @@ const METHOD = [
     "100-block newest pages. Each switch targets the least recently used chat, so it is cold: the pointer hovers its " +
     "sidebar row (Playwright mouse), rests for the dwell time, then the frame-aligned click above. The same number of " +
     "switches without a hover gives the cold comparison.",
+  "- **Composer keys (S11):** a capture `keydown` listener notes the dispatch time, a `MessageChannel` turn " +
+    "posted there marks the end of the key's handlers and render, then `requestAnimationFrame` plus a " +
+    "`MessageChannel` turn marks the paint. Frame-aligned = (render done − dispatch) + (paint − that frame's " +
+    "start), the S3 start (when JS receives the input) without the vsync wait, as S7 does. Raw runs from " +
+    "`event.timeStamp`: headless Chromium dispatches keys about one frame after it, on `main` too. The chat has " +
+    "every seeded page loaded first.",
+  "- **`@` files (S12):** a git repo of 100k tracked files; cold = a fresh server and browser, `@` to the first " +
+    "painted rows; warm = 50 queries, last key to rows whose listbox `data-query` matches.",
 ];
 
 function line(cells: string[]): string {

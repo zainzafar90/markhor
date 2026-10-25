@@ -46,7 +46,13 @@ export function ComposerMenuPopover(props: {
       popover="manual"
       data-waiting={menu.waiting || undefined}
     >
-      <div ref={list} role="listbox" id={menu.listId} aria-label={menu.title}>
+      <div
+        ref={list}
+        role="listbox"
+        id={menu.listId}
+        aria-label={menu.title}
+        data-query={menu.query}
+      >
         {menu.options.map((option, index) => (
           <div
             key={option.key}
