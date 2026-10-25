@@ -4,7 +4,8 @@ const ALL = "zenro-find";
 const CURRENT = "zenro-find-current";
 /* chrome inside a searchable root */
 const SKIPPED = "button, [aria-hidden='true'], [data-find-skip]";
-const BLOCKS = "p, li, pre, td, th, tr, h1, h2, h3, h4, h5, h6, blockquote, div, dt, dd, table";
+export const BLOCKS =
+  "p, li, pre, td, th, tr, h1, h2, h3, h4, h5, h6, blockquote, div, dt, dd, table";
 /* centred when the match is this close */
 const CENTRED_PX = 4;
 
