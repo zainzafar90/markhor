@@ -82,7 +82,8 @@ export async function runStrip(
       }
 
       /* S21: the newest prompt is mounted; mark it, then clear it */
-      await click(page, -1);
+      await page.reload();
+      await page.locator('.transcript[data-phase="ready"] .message-row').last().waitFor();
 
       const bookmarkMs: number[] = [];
 
