@@ -35,6 +35,13 @@ export function actionItems(state: ActionState): PaletteItem[] {
     }),
     paletteItem("action:archived", "Archived chats", [], { kind: "action", action: "archived" }),
     paletteItem(
+      "action:usage",
+      "Usage and limits",
+      [],
+      { kind: "action", action: "usage" },
+      { keywords: "tokens cost rate limits quota subscription" },
+    ),
+    paletteItem(
       "action:settings",
       "Settings",
       [],

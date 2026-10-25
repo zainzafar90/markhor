@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
+import { useSidebarActions } from "../conversations/sidebar-actions.ts";
 import { ENV_STATUS_LABEL } from "./environment-status.ts";
 import { useEnvironments, useEnvironmentStatuses } from "./environments-context.tsx";
 
@@ -54,6 +55,7 @@ export function EnvironmentSettings(props: {
 }): ReactElement {
   const { sessions, pairing } = useEnvironments();
   const statuses = useEnvironmentStatuses();
+  const actions = useSidebarActions();
   const paired = new Set(pairing.pairings.map((each) => each.url));
 
   return (
@@ -82,6 +84,13 @@ export function EnvironmentSettings(props: {
                 onClick={() => props.onOpenWorktrees(key)}
               >
                 Worktrees
+              </button>
+              <button
+                type="button"
+                className="button small quiet"
+                onClick={() => actions.openUsage(key)}
+              >
+                Usage
               </button>
               {paired.has(key) && (
                 <button
