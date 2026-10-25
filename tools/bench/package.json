@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "bench": "node src/bench-main.ts",
+    "bench:shrink": "node src/bench-shrink-main.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
     "format": "oxfmt --check src package.json tsconfig.json .oxfmtrc.json .oxlintrc.json",

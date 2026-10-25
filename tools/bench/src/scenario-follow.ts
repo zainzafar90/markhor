@@ -13,10 +13,14 @@ export type FollowResult = {
   framesOffBottom: number;
   worstGapPx: number;
   gapAfterScrollUpPx: number;
+  shrinkFrames: number;
+  worstShrinkPx: number;
 };
 
+type Pinned = { frames: number; off: number; worst: number; shrinks: number; worstShrink: number };
+
 /* reads after paint; rAF alone sees unpainted layout */
-function samplePinned(sampleMs: number): Promise<{ frames: number; off: number; worst: number }> {
+function samplePinned(sampleMs: number): Promise<Pinned> {
   const view = document.querySelector(".transcript");
 
   if (!(view instanceof HTMLElement)) {
@@ -28,13 +32,24 @@ function samplePinned(sampleMs: number): Promise<{ frames: number; off: number; 
     let frames = 0;
     let off = 0;
     let worst = 0;
+    let shrinks = 0;
+    let worstShrink = 0;
+    let height = view.scrollHeight;
 
     while (performance.now() < end) {
       await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done, 0)));
 
       const gap = view.scrollHeight - view.clientHeight - view.scrollTop;
 
+      const shrink = height - view.scrollHeight;
+
       frames += 1;
+      height = view.scrollHeight;
+
+      if (shrink > 1) {
+        shrinks += 1;
+        worstShrink = Math.max(worstShrink, shrink);
+      }
 
       if (gap > 2) {
         off += 1;
@@ -42,7 +57,7 @@ function samplePinned(sampleMs: number): Promise<{ frames: number; off: number; 
       }
     }
 
-    return { frames, off, worst: Math.round(worst) };
+    return { frames, off, worst: Math.round(worst), shrinks, worstShrink: Math.round(worstShrink) };
   })();
 }
 
@@ -55,7 +70,11 @@ function gapNow(): number {
 }
 
 /* S8: the bottom stays pinned while a reply streams */
-export async function runFollow(browser: Browser, server: ZenroServer): Promise<FollowResult> {
+export async function runFollow(
+  browser: Browser,
+  server: ZenroServer,
+  sampleMs: number = SAMPLE_MS,
+): Promise<FollowResult> {
   const id = await createConversation(server, "Follow chat");
   const client = await openClient(browser, server, id);
 
@@ -63,7 +82,7 @@ export async function runFollow(browser: Browser, server: ZenroServer): Promise<
     await sendText(server, id, "Follow [fake:stream=10@300]");
     await sleep(1_000);
 
-    const pinned = await client.page.evaluate(samplePinned, SAMPLE_MS);
+    const pinned = await client.page.evaluate(samplePinned, sampleMs);
 
     await client.page.mouse.move(400, 300);
     await client.page.mouse.wheel(0, -SCROLL_UP_PX);
@@ -74,6 +93,8 @@ export async function runFollow(browser: Browser, server: ZenroServer): Promise<
       framesOffBottom: pinned.off,
       worstGapPx: pinned.worst,
       gapAfterScrollUpPx: await client.page.evaluate(gapNow),
+      shrinkFrames: pinned.shrinks,
+      worstShrinkPx: pinned.worstShrink,
     };
   } finally {
     await client.close();
