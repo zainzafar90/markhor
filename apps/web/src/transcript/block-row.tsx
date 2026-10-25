@@ -53,7 +53,7 @@ function AssistantText(props: {
   }, [streaming, reduced]);
 
   return (
-    <div className="assistant-text" ref={body} data-find-text="">
+    <div className="assistant-text" ref={body} data-find-text="" data-block-id={block_id}>
       {isRecoveredText(props.block) && (
         <span className="recovered-label" data-find-skip="">
           Recovered

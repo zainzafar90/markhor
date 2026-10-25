@@ -1,0 +1,46 @@
+.diff-line:has(.diff-comment-cell) {
+  grid-template-columns: 1.6em 3.5em 3.5em minmax(max-content, 1fr);
+}
+
+.diff-comment-cell {
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+
+.diff-comment-add {
+  width: 1.4em;
+  height: 1.4em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.diff-line:hover .diff-comment-add,
+.diff-comment-add:focus-visible,
+.diff-line-picked .diff-comment-add {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .diff-comment-add {
+    opacity: 1;
+  }
+}
+
+.diff-line-picked {
+  box-shadow: inset 2px 0 0 var(--accent-tint);
+}
+
+.diff-comment-slot {
+  position: sticky;
+  left: 0;
+  width: min(100%, 360px);
+  padding: var(--space-2);
+}
