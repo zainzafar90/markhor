@@ -20,6 +20,7 @@ export async function runSendFollow(
   server: ZenroServer,
 ): Promise<SendFollowResult> {
   const id = await createConversation(server, "Send follow chat");
+
   return withClient(browser, server, id, async (client) => {
     await sendText(server, id, "Fill [fake:stream=2@300]");
     await client.page

@@ -4,7 +4,7 @@ import { createConversation, sendText } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
-import { samplePaintedFrames } from "./page-paint-sampler.ts";
+import { bottomGapInPage, samplePaintedFrames } from "./page-paint-sampler.ts";
 
 const SAMPLE_MS = 4_000;
 const SCROLL_UP_PX = 300;
@@ -23,14 +23,6 @@ export type FollowResult = {
   missingTargetFrames: number;
   anchorDriftPx: number;
 };
-
-function gapNow(): number {
-  const view = document.querySelector(".transcript");
-
-  return view instanceof HTMLElement
-    ? Math.round(view.scrollHeight - view.clientHeight - view.scrollTop)
-    : Number.NaN;
-}
 
 /* the wheel can animate; false if still moving at the timeout */
 function waitScrollSettled(timeoutMs: number): Promise<boolean> {
@@ -70,6 +62,7 @@ export async function runFollow(
   sampleMs: number = SAMPLE_MS,
 ): Promise<FollowResult> {
   const id = await createConversation(server, "Follow chat");
+
   return withClient(browser, server, id, async (client) => {
     await sendText(server, id, "Follow [fake:stream=10@300]");
     await sleep(1_000);
@@ -97,7 +90,7 @@ export async function runFollow(
       paintedFrames: pinned.frames,
       framesOffBottom: pinned.off,
       worstGapPx: pinned.worst,
-      gapAfterScrollUpPx: await client.page.evaluate(gapNow),
+      gapAfterScrollUpPx: await client.page.evaluate(bottomGapInPage),
       shrinkFrames: pinned.shrinks,
       worstShrinkPx: pinned.worstShrink,
       tailOverlapFrames: pinned.overlaps,

@@ -1,9 +1,9 @@
 import type { Browser } from "playwright";
 
-import { conversationStatuses, createConversation, sendText } from "./bench-api.ts";
-import { withClient } from "./bench-browser.ts";
+import { createConversation, sendText, waitIdle } from "./bench-api.ts";
+import { longTasksSince, withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
-import { sleep, waitUntil } from "./bench-stats.ts";
+import { sleep } from "./bench-stats.ts";
 import { openChatInPage } from "./page-actions.ts";
 import type { LongTask } from "./page-probe.ts";
 import { watchStripInPage } from "./page-strip.ts";
@@ -28,12 +28,8 @@ export type FindStreamResult = {
   longTasks: LongTask[];
 };
 
-async function idle(server: ZenroServer, id: string): Promise<void> {
-  await waitUntil(
-    async () => (await conversationStatuses(server)).get(id) === "idle",
-    IDLE_TIMEOUT_MS,
-    "the chat to go idle",
-  );
+function idle(server: ZenroServer, id: string): Promise<void> {
+  return waitIdle(server, [id], IDLE_TIMEOUT_MS, "the chat to go idle");
 }
 
 function total(text: string | null): number {
@@ -91,10 +87,7 @@ export async function runFindStream(
 
           return view === null || view.scrollHeight - view.scrollTop - view.clientHeight > 2;
         }),
-        longTasks: await page.evaluate(
-          (from) => (window.zenroBench?.longTasks ?? []).filter((task) => task.start >= from),
-          startedAt,
-        ),
+        longTasks: await longTasksSince(page, startedAt),
       };
     },
     { wide: WIDE },

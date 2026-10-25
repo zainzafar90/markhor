@@ -1,6 +1,6 @@
 import type { Page } from "playwright";
 
-import type { BenchClient } from "./bench-browser.ts";
+import { longTasksSince, type BenchClient } from "./bench-browser.ts";
 import { openChatInPage } from "./page-actions.ts";
 import { armCountInPage, armStepInPage } from "./page-find.ts";
 import type { LongTask } from "./page-probe.ts";
@@ -127,10 +127,7 @@ export async function runFind(
     (done.loaded ? result.loadedStepMs : result.unloadedStepMs).push(done.ms);
   }
 
-  result.stepLongTasks = await page.evaluate(
-    (from) => (window.zenroBench?.longTasks ?? []).filter((task) => task.start >= from),
-    startedAt,
-  );
+  result.stepLongTasks = await longTasksSince(page, startedAt);
   for (let run = 0; run < samples; run += 1) {
     await typeQuery(client, oldTurn(run));
 

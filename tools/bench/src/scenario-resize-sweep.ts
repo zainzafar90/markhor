@@ -60,8 +60,7 @@ async function walk(page: Page): Promise<{ steps: SweepStep[]; panelOpenMs: numb
   const steps: SweepStep[] = [];
   const panelOpenMs: number[] = [];
 
-  if ((await page.evaluate(readShell)).pane !== "closed") {
-    await page.evaluate(closePanel);
+  if (await page.evaluate(closePanel)) {
     await sleep(STEP_MS);
   }
 
@@ -86,6 +85,7 @@ export async function runResizeSweep(
   server: ZenroServer,
 ): Promise<ResizeSweepResult> {
   const id = await createConversation(server, "Resize sweep chat");
+
   return withClient(browser, server, id, async (client) => {
     const { page } = client;
 

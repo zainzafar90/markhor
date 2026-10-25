@@ -127,6 +127,7 @@ async function timeOtherDevice(server: ZenroServer, page: Page, turn: LiveTurn) 
 export async function runSteer(browser: Browser, server: ZenroServer): Promise<SteerResult> {
   const accepted = await timeAccepts(server, await liveTurn(server, "Steer accept chat"));
   const turn = await liveTurn(server, "Steer paint chat");
+
   return withClient(browser, server, turn.conversation, async (sender) => {
     const clicks = await timeClicks(sender.page);
     const other = await withClient(browser, server, turn.conversation, (second) =>

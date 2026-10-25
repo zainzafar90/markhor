@@ -6,7 +6,7 @@ import { installFirstRowsProbe, type FirstRows } from "./page-first-rows.ts";
 
 const PAINT_TIMEOUT_MS = 15_000;
 /* lets the IndexedDB write commit before reloading */
-const SNAPSHOT_SETTLE_MS = 500;
+export const SNAPSHOT_SETTLE_MS = 500;
 
 export type ColdOpenResult = {
   runs: number;
@@ -15,16 +15,21 @@ export type ColdOpenResult = {
   snapshotPhases: string[];
 };
 
-async function firstRows(page: Page, url: string): Promise<FirstRows> {
+/* needs installFirstRowsProbe as an init script */
+export async function firstRows(
+  page: Page,
+  url: string,
+  timeoutMs: number = PAINT_TIMEOUT_MS,
+): Promise<FirstRows> {
   await page.goto(url);
   await page.waitForFunction(() => window.zenroFirstRows !== undefined, null, {
-    timeout: PAINT_TIMEOUT_MS,
+    timeout: timeoutMs,
   });
 
   const rows = await page.evaluate(() => window.zenroFirstRows);
 
   if (rows === undefined) {
-    throw new Error("first rows probe reported nothing");
+    throw new Error(`first rows probe reported nothing for ${url}`);
   }
 
   return rows;

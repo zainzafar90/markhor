@@ -4,15 +4,12 @@ import type { ZenroServer } from "./bench-server.ts";
 import { percentile, sleep, waitUntil } from "./bench-stats.ts";
 import { launchHost, type WebviewHost } from "./bench-wkwebview-host.ts";
 import { openChatInPage } from "./page-actions.ts";
-import { installFirstRowsProbe } from "./page-first-rows.ts";
+import { installFirstRowsProbe, type FirstRows } from "./page-first-rows.ts";
 import { switchInFrameInPage } from "./page-switch.ts";
+import { SNAPSHOT_SETTLE_MS } from "./scenario-cold-open.ts";
 
 const PAINT_TIMEOUT_MS = 15_000;
-/* lets the IndexedDB snapshot write commit */
-const SNAPSHOT_SETTLE_MS = 500;
 const FOOTPRINT_LIMIT_MIB = 700;
-
-type FirstRows = { ms: number; phase: string };
 
 function finite(value: unknown, what: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) {
@@ -22,15 +19,24 @@ function finite(value: unknown, what: string): number {
   return value;
 }
 
+function isFirstRows(value: unknown): value is FirstRows {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "ms" in value &&
+    "phase" in value &&
+    typeof value.phase === "string"
+  );
+}
+
 async function firstRows(host: WebviewHost): Promise<FirstRows> {
   let found: FirstRows | null = null;
 
   await waitUntil(
     async () => {
-      const ms = await host.evaluate(() => window.zenroFirstRows?.ms ?? null, null);
-      const phase = await host.evaluate(() => window.zenroFirstRows?.phase ?? "", null);
+      const rows = await host.evaluate(() => window.zenroFirstRows ?? null, null);
 
-      found = ms === null ? null : { ms: finite(ms, "first rows"), phase: String(phase) };
+      found = isFirstRows(rows) ? { ms: finite(rows.ms, "first rows"), phase: rows.phase } : null;
 
       return found !== null;
     },
