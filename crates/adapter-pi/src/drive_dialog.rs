@@ -75,6 +75,27 @@ impl Driver {
         self.stdin.send(pending.answer_line(&answer));
     }
 
+    pub fn next_dialog_expiry(&self) -> Option<Instant> {
+        self.pending
+            .values()
+            .filter_map(|pending| pending.expires)
+            .min()
+    }
+
+    /* pi answered these itself and moved on */
+    pub fn expire_dialogs(&mut self) {
+        let now = Instant::now();
+        let before = self.pending.len();
+
+        self.pending
+            .retain(|_, pending| pending.expires.is_none_or(|at| at > now));
+
+        if self.pending.len() < before {
+            tracing::debug!("pi timed out an extension dialog");
+            self.last_output = now;
+        }
+    }
+
     /* pi waits on each open dialog */
     pub fn cancel_pending(&mut self) {
         for pending in std::mem::take(&mut self.pending).into_values() {

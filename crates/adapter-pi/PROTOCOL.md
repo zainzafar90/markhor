@@ -48,7 +48,8 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 - `bash` can still write into a reference folder (the same gap as the other adapters).
 - Extension tools that write files without going through `write`/`edit` are not guarded.
 - Steering is native in pi, but Zenro's adapter contract has no steer channel yet.
-- A dialog pi times out on its own stays shown in Zenro until the turn ends.
+- A dialog pi times out on its own stays shown in Zenro until the turn ends (the contract has
+  no "withdrawn" event). The adapter drops it at pi's `timeout`, so the silence watchdog resumes.
 - `reconcile` reads the file in append order; branches made later in pi's TUI are not followed.
 - pi turns a provider's missing cache counts into 0, so those zeros can't be told from unknown.
 - The pi version is not checked; pi older than 0.99.0 (no `disposition`) may hang on

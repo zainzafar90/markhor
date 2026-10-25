@@ -1,4 +1,7 @@
+use std::time::Duration;
+
 use serde_json::Value;
+use tokio::time::Instant;
 use zenro_contract::adapter::{AdapterEvent, QuestionAnswer};
 use zenro_contract::question::{AgentQuestion, QuestionOption};
 
@@ -27,6 +30,8 @@ pub enum Asked {
 pub struct Pending {
     pub id: Value,
     pub asked: Asked,
+    /* pi resolves it alone after this */
+    pub expires: Option<Instant>,
 }
 
 pub fn classify(body: &Value) -> Dialog {
@@ -63,7 +68,13 @@ pub fn classify(body: &Value) -> Dialog {
     };
 
     Dialog::Ask {
-        pending: Pending { id, asked },
+        pending: Pending {
+            id,
+            asked,
+            expires: body["timeout"]
+                .as_u64()
+                .map(|ms| Instant::now() + Duration::from_millis(ms)),
+        },
         event: Box::new(event),
     }
 }

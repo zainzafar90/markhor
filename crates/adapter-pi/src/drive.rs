@@ -22,6 +22,7 @@ impl Driver {
             let watchdog = self.watchdog_deadline();
             let escalation = self.escalation_deadline();
             let watching = !self.facts.interrupted && self.pending.is_empty();
+            let dialog_expiry = self.next_dialog_expiry();
 
             tokio::select! {
                 line = lines.next_line() => match line {
@@ -53,6 +54,9 @@ impl Driver {
                     None => self.answers_open = false,
                 },
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
+                _ = sleep_until(dialog_expiry.unwrap_or(self.started)), if dialog_expiry.is_some() => {
+                    self.expire_dialogs();
+                }
                 _ = sleep_until(self.settle_by), if self.phase == Phase::Settling => {
                     return self.finish(None).await;
                 }

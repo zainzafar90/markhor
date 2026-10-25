@@ -1,7 +1,33 @@
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus};
 use zenro_contract::question::AnswerItem;
 
-use crate::fake_pi::{collect, ended, fake, fast_timeouts, wait_for};
+use std::time::Duration;
+
+use zenro_adapter_pi::Timeouts;
+
+use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone, wait_for};
+
+#[tokio::test]
+async fn a_dialog_pi_timed_out_lets_the_watchdog_run_again() {
+    let fake = fake("stubborn", "expiring-dialog.jsonl");
+    let timeouts = Timeouts {
+        silence: Duration::from_millis(1500),
+        ..fast_timeouts()
+    };
+
+    let (_adapter, mut handle) = fake.start(timeouts, fake.request(false, None));
+    let events = collect(&mut handle).await;
+
+    assert!(matches!(events[1], AdapterEvent::ApprovalRequested { .. }));
+    assert_eq!(
+        *ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            error: Some("no output for 1.5s".into()),
+        }
+    );
+    assert!(group_gone(fake.logged_pid("pid")).await);
+}
 
 #[tokio::test]
 async fn extension_confirms_and_selects_reach_zenro_and_get_answers() {
