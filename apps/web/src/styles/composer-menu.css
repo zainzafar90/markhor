@@ -99,6 +99,11 @@
   display: none;
 }
 
+/* Stop and Send stay right when the bar wraps */
+.composer-bar > .control-trigger + .button {
+  margin-left: auto;
+}
+
 .composer-stash-count {
   color: var(--text-faint);
   font-size: var(--text-2xs);
