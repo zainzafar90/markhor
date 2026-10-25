@@ -4,7 +4,8 @@ import { createConversation, journalHead, sendText, waitIdle } from "./bench-api
 import { openClient, type BenchClient } from "./bench-browser.ts";
 import type { Sizes } from "./bench-options.ts";
 import { openReferenceStream } from "./bench-reference-stream.ts";
-import { sampleRssEvery, type ZenroServer } from "./bench-server.ts";
+import { sampleRssEvery } from "./bench-server-rss.ts";
+import type { ZenroServer } from "./bench-server.ts";
 import { growthPercent, sleep } from "./bench-stats.ts";
 import { runCatchup, type CatchupResult } from "./scenario-catchup.ts";
 import { runSwitchCycles, type SwitchResult } from "./scenario-switch.ts";
