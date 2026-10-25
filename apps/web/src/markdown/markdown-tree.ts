@@ -28,10 +28,10 @@ export type MdBlock =
   | { kind: "table"; align: TableAlign[]; head: MdInline[][]; rows: MdInline[][][] }
   | { kind: "thematic_break" };
 
-/* partial: length of a half-typed closer, 0 if none */
+/* partial: half-typed closer length, 0 if none */
 export type CodeFence = { char: "`" | "~"; length: number; closed: boolean; partial: number };
 
-/* omitted: dropped by the size limit; fence: of the last block */
+/* omitted counts characters dropped by the size limit */
 export type MdDocument = { blocks: MdBlock[]; omitted: number; fence: CodeFence | null };
 
 export function codeText(lines: readonly CodeLine[]): string {

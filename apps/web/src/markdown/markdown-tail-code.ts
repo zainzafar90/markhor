@@ -27,7 +27,7 @@ function splitAtFence(
   empty: boolean,
 ): { inside: string; after: string | null } {
   const hidden = fence.char.repeat(fence.partial);
-  /* the mend hid a half-typed closer this continues */
+  /* continues a closer the mend hid */
   const lines =
     hidden === "" ? tail.split("\n") : [...(empty ? [] : [""]), ...`${hidden}${tail}`.split("\n")];
   /* line 0 extends a parsed line unless empty */
@@ -43,7 +43,7 @@ function splitAtFence(
   return { inside: (pending ? lines.slice(0, -1) : lines).join("\n"), after: null };
 }
 
-/* the parse drops an indent-only line inside a list */
+/* parse drops indent-only lines in list code */
 function endsLine(block: CodeBlock, lead: string): boolean {
   const kept = codeText(block.lines.slice(-1)).trim() !== "";
 

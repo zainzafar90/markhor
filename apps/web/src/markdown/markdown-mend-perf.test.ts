@@ -9,7 +9,7 @@ import { gfm } from "micromark-extension-gfm";
 import { closeInline } from "./markdown-mend-inline.ts";
 import { mendSource } from "./markdown-mend.ts";
 
-/* about 3 ms here; generous so CI never flakes */
+/* ~3 ms here; generous to avoid flakes */
 const MEND_BUDGET_MS = 25;
 
 const MARKS = 8_000;

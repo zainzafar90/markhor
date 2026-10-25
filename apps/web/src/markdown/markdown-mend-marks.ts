@@ -114,7 +114,7 @@ export function scanMarkRun(
   }
 }
 
-/* a destination never holds a space; budget keeps it linear */
+/* URLs hold no spaces; budget bounds rescans */
 export function urlEnd(scan: InlineScan, text: string, from: number): UrlEnd {
   let depth = 0;
 

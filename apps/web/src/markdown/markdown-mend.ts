@@ -80,7 +80,7 @@ function mendText(source: string, setext: boolean): string | null {
   return `${closeInline(above) ?? above}${source.slice(newline)}${ZERO_WIDTH_SPACE}`;
 }
 
-/* the last leaf block's source; null when nothing hangs */
+/* last leaf's source; null when nothing hangs */
 export function mendTail(source: string, kind: string): string | null {
   switch (kind) {
     case "code": {
@@ -98,7 +98,7 @@ export function mendTail(source: string, kind: string): string | null {
   }
 }
 
-/* only the deepest last block can still be typing */
+/* only the deepest last block is still typing */
 function lastLeaf(root: MdastRoot): MdastNode | undefined {
   let node = root.children.at(-1);
 
@@ -115,7 +115,7 @@ function lastLeaf(root: MdastRoot): MdastNode | undefined {
   return node;
 }
 
-/* the fence of the code block that ends the text */
+/* fence of the code block ending the text */
 export function leafFence(root: MdastRoot, source: string): CodeFence | null {
   const leaf = lastLeaf(root);
   const start = leaf?.position?.start.offset;

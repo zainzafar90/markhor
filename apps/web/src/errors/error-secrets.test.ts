@@ -79,7 +79,7 @@ test("a numeric credential is still a credential", () => {
   hides("access_token=987654321", "987654321", "access_token=[hidden]");
 });
 
-/* the rule: "tokens" counts stay; a "token" is a credential */
+/* rule: "tokens" counts stay; "token" credentials hide */
 test("token counts keep their values, even NaN; token credentials are hidden", () => {
   keeps("max_tokens: NaN is not a number");
   keeps("max_output_tokens=0, tokens_used: 12, total_tokens=99, token_count: 3");
