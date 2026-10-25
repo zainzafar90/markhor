@@ -162,3 +162,24 @@ async fn find_rejects_bad_input_and_unknown_chats() {
         assert_eq!(client.get(&path).await.status, 404, "{path}");
     }
 }
+
+#[tokio::test]
+async fn non_ascii_words_are_counted_from_text_and_ascii_ones_ignore_accents() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+
+    finished(&client, chat, "Ünïcode ünïcode café").await;
+
+    assert_eq!(
+        find(&client, chat, "ÜNÏ").await.counts,
+        [2, 2],
+        "prompt and echo"
+    );
+    assert_eq!(
+        find(&client, chat, "cafe").await.counts,
+        [1, 1],
+        "index folds accents"
+    );
+}
