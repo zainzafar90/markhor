@@ -32,6 +32,9 @@ function summary(server: Server): ConversationSummary {
     harness: "claude",
     default_model: server.model,
     settings_revision: server.revision,
+    permission_mode: "ask",
+    plan: "off",
+    effort: "default",
     attention: null,
     project_id: null,
     worktree_id: null,
@@ -49,6 +52,9 @@ function okReply(server: Server): Reply {
       conversation_id: "chat",
       subagents: "on",
       default_model: server.model,
+      permission_mode: "ask",
+      plan: "off",
+      effort: "default",
       settings_revision: server.revision,
       uncached_reread: true,
     },
@@ -104,6 +110,7 @@ export async function rig(initial: string, envKey: string): Promise<Rig> {
     client,
     listKey,
     conversationId: "chat",
+    field: "default_model",
     save: (model, expected) => {
       const reply = Promise.withResolvers<Reply>();
 

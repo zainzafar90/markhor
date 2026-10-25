@@ -53,33 +53,8 @@
   font-size: var(--text-2xs);
 }
 
-.composer-agent {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
-}
-
-.composer-model {
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-}
-
-.composer-agent > span + .composer-model::before {
-  margin-right: var(--space-2);
-  color: var(--text-faint);
-  font-family: var(--font-sans);
-  content: "·";
-}
-
 @media (max-width: 640px) {
   .composer-chip {
     max-width: 140px;
-  }
-
-  .composer-model {
-    display: none;
   }
 }

@@ -1,3 +1,4 @@
+import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
@@ -34,7 +35,7 @@ export const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
 
 export type AttentionKind = (typeof ATTENTION_KINDS)[number];
 
-export type ConversationSummary = {
+export type ConversationSummary = AgentControls & {
   conversation_id: string;
   title: string;
   status: ConversationStatus;
@@ -90,6 +91,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     "harness",
     "default_model",
     "settings_revision",
+    ...CONTROL_KEYS,
     "attention",
     "project_id",
     "worktree_id",
@@ -105,6 +107,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     harness: summary.oneOf("harness", HARNESSES),
     default_model: summary.str("default_model"),
     settings_revision: summary.uint("settings_revision"),
+    ...readControls(summary),
     attention: summary.nullableOneOf("attention", ATTENTION_KINDS),
     project_id: readNullableUuid(summary, "project_id"),
     worktree_id: readNullableUuid(summary, "worktree_id"),

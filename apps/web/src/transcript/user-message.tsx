@@ -6,6 +6,7 @@ import type { Reconciled } from "../contract/reconcile-contract.ts";
 import type { ResolveAction } from "../contract/reply-contract.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import { QueuedMessage } from "../queue/queued-message.tsx";
 import type { TranscriptStore } from "./transcript-store.ts";
 
 const RecoveryNote = lazy(() =>
@@ -67,9 +68,6 @@ function UnknownActions(props: {
 
   return (
     <div className="message-actions">
-      {props.block.status === "queued" && (
-        <p className="message-hint">Queued. Sends when the current run ends.</p>
-      )}
       {isUnknown && (
         <p className="message-hint">
           The agent may or may not have run this. Nothing is re-sent on its own.
@@ -120,7 +118,11 @@ function UnknownActions(props: {
 export function UserMessage(props: { store: TranscriptStore; block: UserBlock }): ReactElement {
   const { block } = props;
   const label = STATUS_TEXT[block.status];
-  const canResolve = block.status === "dispatch_unknown" || block.status === "queued";
+  const canResolve = block.status === "dispatch_unknown";
+
+  if (block.status === "queued" && block.command_id) {
+    return <QueuedMessage store={props.store} block={block} commandId={block.command_id} />;
+  }
   const { recovery } = block;
 
   return (

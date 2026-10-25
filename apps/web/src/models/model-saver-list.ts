@@ -6,11 +6,15 @@ import type { ConversationSummary } from "../contract/conversation-contract.ts";
 
 export type SaveFailure = Exclude<ApiResult<ChatSettingsReply>, { kind: "ok" }>;
 
+/* each field saves on its own queue */
+export type SettingField = "default_model" | "permission_mode" | "plan" | "effort";
+
 export type SaverDeps = {
   client: QueryClient;
   listKey: readonly unknown[];
   conversationId: string;
-  save(model: string, expectedRevision: number): Promise<ApiResult<ChatSettingsReply>>;
+  field: SettingField;
+  save(value: string, expectedRevision: number): Promise<ApiResult<ChatSettingsReply>>;
   onFailure(result: SaveFailure): void;
 };
 
@@ -21,9 +25,7 @@ export function observed(deps: SaverDeps): Observed | null {
     .getQueryData<ConversationSummary[]>(deps.listKey)
     ?.find((each) => each.conversation_id === deps.conversationId);
 
-  return chat === undefined
-    ? null
-    : { model: chat.default_model, revision: chat.settings_revision };
+  return chat === undefined ? null : { model: chat[deps.field], revision: chat.settings_revision };
 }
 
 /* a reply never replaces a newer observation */
@@ -35,6 +37,9 @@ export function apply(deps: SaverDeps, reply: ChatSettingsReply): void {
         ? {
             ...chat,
             default_model: reply.default_model,
+            permission_mode: reply.permission_mode,
+            plan: reply.plan,
+            effort: reply.effort,
             settings_revision: reply.settings_revision,
           }
         : chat,

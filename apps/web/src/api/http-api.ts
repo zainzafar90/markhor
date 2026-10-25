@@ -12,6 +12,7 @@ import { readQuestionReply } from "../contract/question-contract.ts";
 import { readSearchResults } from "../contract/search-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import { createHttpCall, json, type Decode, type HttpApiOptions } from "./http-call.ts";
+import { createHttpQueueApi } from "../queue/queue-api.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
 import { PAGE_LIMIT, type ZenroApi } from "./zenro-api.ts";
@@ -27,6 +28,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
   return {
     ...createHttpWorkspaceApi(call),
     ...createHttpUsageApi(call),
+    ...createHttpQueueApi(call),
     getEnvironment: () => call("GET", "/v1/environment", json(readEnvironmentInfo)),
     listConversations: () => call("GET", "/v1/conversations", json(readConversationList)),
     createConversation: (body) =>

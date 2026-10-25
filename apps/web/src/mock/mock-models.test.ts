@@ -38,6 +38,9 @@ test("mock settings take the raw id like the server: no trimming", async () => {
     const result = await api.changeSettings(id, {
       subagents: null,
       default_model: bad,
+      permission_mode: null,
+      plan: null,
+      effort: null,
       expected_settings_revision: null,
     });
 
@@ -48,6 +51,9 @@ test("mock settings take the raw id like the server: no trimming", async () => {
   const longest = await api.changeSettings(id, {
     subagents: null,
     default_model: "m".repeat(128),
+    permission_mode: null,
+    plan: null,
+    effort: null,
     expected_settings_revision: null,
   });
 
@@ -79,6 +85,9 @@ test("mock settings conflict from a stale revision and replay the same value", a
     api.changeSettings(id, {
       subagents: null,
       default_model: model,
+      permission_mode: null,
+      plan: null,
+      effort: null,
       expected_settings_revision: expected,
     });
   const first = await pick("opus", 0);
