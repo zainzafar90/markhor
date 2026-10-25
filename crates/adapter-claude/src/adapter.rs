@@ -1,19 +1,21 @@
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
 };
+use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::LimitsSource;
+use zenro_contract::warm::Parking;
 
-use crate::claude_binary::{BINARY_ENV, configured_binary, resolve_binary};
-use crate::group::ProcessGroup;
-use crate::launch::{turn_command, validate_request};
+use crate::agent_process::{Agent, ClaudeProcess};
+use crate::claude_binary::{BINARY_ENV, configured_binary};
+use crate::launch::{spawn_agent, validate_request};
 use crate::model_list::claude_models;
-use crate::reference::ReferenceGuard;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
 use crate::turn::{TurnSetup, run_turn};
 
@@ -45,6 +47,8 @@ pub struct ClaudeAdapter {
     config_root: Option<PathBuf>,
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
+    /* dropping this ends every parked process */
+    parking: Arc<Parking<ClaudeProcess>>,
 }
 
 impl ClaudeAdapter {
@@ -59,6 +63,7 @@ impl ClaudeAdapter {
                 std::env::var_os("HOME"),
             ),
             shutdown,
+            parking: Arc::default(),
         }
     }
 
@@ -70,6 +75,12 @@ impl ClaudeAdapter {
 
     pub fn from_env() -> Self {
         Self::new(None, Timeouts::default())
+    }
+
+    fn warm_process(&self, conversation_id: ConversationId) -> Option<ClaudeProcess> {
+        let mut process = self.parking.take(conversation_id)?;
+
+        process.alive().then_some(process)
     }
 }
 
@@ -84,30 +95,15 @@ impl Adapter for ClaudeAdapter {
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
         validate_request(&request)?;
 
-        let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
-        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
-
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let mut child = turn_command(&binary, &request, &guard, self.config_root.as_deref())
-            .spawn()
-            .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
-
-        let leader = child.id();
-
-        let group = match leader.map(ProcessGroup::from_leader) {
-            Some(Ok(group)) => group,
-            _ => {
-                if let Err(error) = child.start_kill() {
-                    tracing::warn!(%error, "could not kill unowned claude child");
-                }
-
-                return Err(AdapterError::Spawn(
-                    "agent process group unavailable".to_owned(),
-                ));
-            }
+        let agent = match self.warm_process(request.conversation_id) {
+            Some(process) => Agent::Warm(process),
+            None => spawn_agent(&self.binary, &request, self.config_root.as_deref())?,
         };
+
+        let leader = agent.leader();
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
@@ -116,9 +112,8 @@ impl Adapter for ClaudeAdapter {
 
         let setup = TurnSetup {
             request,
-            guard,
-            child,
-            group,
+            agent,
+            parking: Arc::clone(&self.parking),
             events: events_tx,
             interrupt: interrupt_rx,
             decisions: decisions_rx,
@@ -170,6 +165,14 @@ impl Adapter for ClaudeAdapter {
         probe_answer(Ok(claude_models(|key| {
             std::env::var(key).ok().filter(|value| !value.is_empty())
         })))
+    }
+
+    fn release_warm(&self, conversation_id: ConversationId) {
+        self.parking.release(conversation_id);
+    }
+
+    fn warm_chats(&self) -> Vec<ConversationId> {
+        self.parking.live(ClaudeProcess::alive)
     }
 
     /* rate_limit_event frames during turns */

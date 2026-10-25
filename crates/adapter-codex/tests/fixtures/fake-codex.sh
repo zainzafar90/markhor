@@ -3,7 +3,8 @@
 # FAKE_CODEX_LOG_DIR: where args, cwd, stdin and pids go.
 # FAKE_CODEX_FRAMES: jsonl replayed after turn/start; {{thread}} becomes the id,
 #   and a WAIT line logs the next stdin line before going on.
-# FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | stubborn | history | probe.
+# FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | stubborn | history | probe | warm.
+#   warm answers each later turn/start, replaying FAKE_CODEX_WARM_FRAMES.
 #   history answers the request after initialized with FAKE_CODEX_FRAMES,
 #   {{id}} becoming its id, then logs stdin.
 #   probe answers each later request with the next FAKE_CODEX_FRAMES line.
@@ -14,6 +15,7 @@ log="${FAKE_CODEX_LOG_DIR:?}"
 printf '%s\n' "$@" > "$log/args"
 pwd > "$log/cwd"
 echo $$ > "$log/pid"
+echo $$ >> "$log/spawns"
 
 mode="${FAKE_CODEX_MODE:-turn}"
 thread="019a0000-0000-7000-8000-00000000c0de"
@@ -99,6 +101,17 @@ case "$mode" in
     while read -r line; do printf '%s\n' "$line" >> "$log/stdin"; done
     ;;
   crash) replay ;;
+  warm)
+    replay
+    turn=1
+    while take; do
+      case "$line" in *'"method":"turn/start"'*) ;; *) continue ;; esac
+      turn=$((turn + 1))
+      emit "{\"id\":$(rid "$line"),\"result\":{\"turn\":{\"id\":\"turn-$turn\",\"status\":\"inProgress\"}}}"
+      FAKE_CODEX_FRAMES="${FAKE_CODEX_WARM_FRAMES:?}"
+      replay
+    done
+    ;;
   interrupt)
     replay
     take

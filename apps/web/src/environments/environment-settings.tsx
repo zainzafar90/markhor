@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
+import { WarmChatsSetting } from "../warm/warm-chats-setting.tsx";
 import { ENV_STATUS_LABEL } from "./environment-status.ts";
 import { useEnvironments, useEnvironmentStatuses } from "./environments-context.tsx";
 
@@ -101,6 +102,7 @@ export function EnvironmentSettings(props: {
                   Unpair
                 </button>
               )}
+              <WarmChatsSetting session={session} />
             </li>
           );
         })}

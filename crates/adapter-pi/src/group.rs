@@ -6,7 +6,7 @@ use tokio::process::{Child, ChildStderr, ChildStdin, ChildStdout};
 use tokio::time::timeout;
 
 use crate::adapter::Timeouts;
-use crate::leader_exit::exited_unreaped;
+use crate::leader_exit::{exited_unreaped, peek_exit};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cleanup {
@@ -53,6 +53,11 @@ impl ProcessGroup {
 
     pub fn owned(&self) -> bool {
         self.owned.load(Ordering::SeqCst)
+    }
+
+    /* false on any doubt */
+    pub fn alive(&self) -> bool {
+        self.owned() && matches!(peek_exit(self.id), Ok(false))
     }
 
     /* an error leaves ownership unknown for good */

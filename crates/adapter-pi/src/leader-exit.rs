@@ -15,7 +15,8 @@ pub async fn exited_unreaped(pid: libc::pid_t) -> io::Result<()> {
     }
 }
 
-fn peek_exit(pid: libc::pid_t) -> io::Result<bool> {
+/* never blocks, never reaps */
+pub fn peek_exit(pid: libc::pid_t) -> io::Result<bool> {
     let id = libc::id_t::try_from(pid)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "pid out of range"))?;
 

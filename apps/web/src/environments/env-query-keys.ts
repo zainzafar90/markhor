@@ -23,6 +23,10 @@ export function chatUsageKey(envKey: string, conversationId: string): readonly u
   return ["env", envKey, "chat-usage", conversationId];
 }
 
+export function warmChatsKey(envKey: string): readonly unknown[] {
+  return ["env", envKey, "warm-chats"];
+}
+
 export function diffKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "diff", conversationId];
 }

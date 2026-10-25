@@ -7,19 +7,19 @@ use zenro_contract::adapter::{
     Adapter, AdapterError, ApprovalDecision, Capabilities, ProbeReply, QuestionAnswer, TurnHandle,
     TurnRequest,
 };
+use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
-use zenro_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
+use zenro_contract::warm::Parking;
 
 use crate::fake_barriers::Barriers;
-use crate::fake_child::{CHILD_DIRECTIVE, ChildGroup};
 use crate::fake_lock::lock;
 use crate::fake_probe::FakeProbes;
-use crate::fake_reconcile::{
-    RECONCILE_ENV, ReconcilePlan, answered, plan_from_body, plan_from_prompt,
-};
+use crate::fake_reconcile::{ReconcilePlan, answer_plan, env_plan, plan_from_prompt};
 use crate::fake_script::Script;
 use crate::fake_turn::Turn;
+use crate::fake_warm::{FakeParked, ParkOnEnd, claim_child};
 
 enum Plan {
     Run(Script),
@@ -29,6 +29,9 @@ enum Plan {
 pub struct FakeAdapter {
     plans: Mutex<VecDeque<Plan>>,
     starts: Mutex<Vec<TurnRequest>>,
+    /* per start: did it reuse a parked turn */
+    warm_starts: Mutex<Vec<bool>>,
+    parking: Arc<Parking<FakeParked>>,
     decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
     answers: Arc<Mutex<Vec<QuestionAnswer>>>,
     reconciles: Mutex<Vec<ReconcileRequest>>,
@@ -45,22 +48,15 @@ impl FakeAdapter {
 
     /* the env answer beats each prompt's directive */
     pub fn from_env(barriers: Arc<Barriers>) -> Result<Arc<Self>, String> {
-        let plan = match std::env::var(RECONCILE_ENV) {
-            Ok(body) => Some(
-                plan_from_body(&body)
-                    .ok_or_else(|| format!("{RECONCILE_ENV}={body} is not a reconcile answer"))?,
-            ),
-            Err(std::env::VarError::NotPresent) => None,
-            Err(error) => return Err(format!("{RECONCILE_ENV}: {error}")),
-        };
-
-        Ok(Arc::new(Self::with_override(barriers, plan)))
+        Ok(Arc::new(Self::with_override(barriers, env_plan()?)))
     }
 
     fn with_override(barriers: Arc<Barriers>, reconcile_override: Option<ReconcilePlan>) -> Self {
         Self {
             plans: Mutex::new(VecDeque::new()),
             starts: Mutex::new(Vec::new()),
+            warm_starts: Mutex::new(Vec::new()),
+            parking: Arc::default(),
             decisions: Arc::new(Mutex::new(Vec::new())),
             answers: Arc::new(Mutex::new(Vec::new())),
             reconciles: Mutex::new(Vec::new()),
@@ -85,6 +81,10 @@ impl FakeAdapter {
 
     pub fn starts(&self) -> Vec<TurnRequest> {
         lock(&self.starts).clone()
+    }
+
+    pub fn warm_starts(&self) -> Vec<bool> {
+        lock(&self.warm_starts).clone()
     }
 
     pub fn decisions(&self) -> Vec<ApprovalDecision> {
@@ -119,14 +119,15 @@ impl Adapter for FakeAdapter {
             None => Script::echo(&request),
         };
 
-        let child = request
-            .text
-            .contains(CHILD_DIRECTIVE)
-            .then(ChildGroup::spawn)
-            .transpose()?;
-        let process_group = child.as_ref().map(ChildGroup::group);
+        let claimed = claim_child(&self.parking, &request)?;
+        let process_group = claimed.child.as_ref().map(|child| child.group());
+        let park = request.keep_warm.then(|| ParkOnEnd {
+            parking: self.parking.clone(),
+            conversation_id: request.conversation_id,
+        });
 
         lock(&self.starts).push(request.clone());
+        lock(&self.warm_starts).push(claimed.warm);
 
         let (events, receiver) = mpsc::channel(64);
         let (interrupt, interrupt_rx) = watch::channel(false);
@@ -142,12 +143,12 @@ impl Adapter for FakeAdapter {
             received_answers: self.answers.clone(),
             barriers: self.barriers.clone(),
             sent_output: false,
+            child: claimed.child,
+            park,
         };
 
         runtime.spawn(async move {
-            turn.play(script).await;
-
-            if let Some(child) = child {
+            if let Some(child) = turn.play(script).await {
                 let _ = tokio::task::spawn_blocking(move || child.stop()).await;
             }
         });
@@ -173,17 +174,15 @@ impl Adapter for FakeAdapter {
 
         lock(&self.reconciles).push(request);
 
-        match plan {
-            Some(ReconcilePlan::Answer(answer)) => Ok(answered(answer)),
-            Some(ReconcilePlan::Hang) => {
-                let (sender, receiver) = oneshot::channel();
+        Ok(answer_plan(plan, &self.hanging))
+    }
 
-                lock(&self.hanging).push(sender);
+    fn release_warm(&self, conversation_id: ConversationId) {
+        self.parking.release(conversation_id);
+    }
 
-                Ok(receiver)
-            }
-            None => Ok(unsupported()),
-        }
+    fn warm_chats(&self) -> Vec<ConversationId> {
+        self.parking.live(FakeParked::alive)
     }
 
     fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {

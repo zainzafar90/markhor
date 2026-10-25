@@ -1,14 +1,13 @@
-use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::ChildStdout;
 use tokio::time::{Instant, sleep_until};
 
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::group::ProcessGroup;
+use crate::warm_pi::StdoutLines;
 use crate::wire::{STATE_ID, command_line};
 
 impl Driver {
-    pub async fn drive(&mut self, stdout: ChildStdout, group: &ProcessGroup) -> Outcome {
-        let mut lines = BufReader::new(stdout).lines();
+    /* lines outlive the turn when pi parks */
+    pub async fn drive(&mut self, lines: &mut StdoutLines, group: &ProcessGroup) -> Outcome {
         let sender = self.events.clone();
 
         self.stdin.send(command_line(STATE_ID, "get_state"));

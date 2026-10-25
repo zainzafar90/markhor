@@ -1,0 +1,66 @@
+use std::sync::Arc;
+
+use zenro_contract::adapter::{AdapterError, TurnRequest};
+use zenro_contract::ids::ConversationId;
+use zenro_contract::warm::Parking;
+
+use crate::fake_child::{CHILD_DIRECTIVE, ChildGroup};
+
+/* dropping it stops the parked child */
+pub struct FakeParked {
+    child: Option<ChildGroup>,
+}
+
+impl FakeParked {
+    pub fn alive(&mut self) -> bool {
+        self.child.as_mut().is_none_or(ChildGroup::alive)
+    }
+}
+
+impl Drop for FakeParked {
+    fn drop(&mut self) {
+        if let Some(child) = self.child.take() {
+            child.stop();
+        }
+    }
+}
+
+pub struct ParkOnEnd {
+    pub parking: Arc<Parking<FakeParked>>,
+    pub conversation_id: ConversationId,
+}
+
+impl ParkOnEnd {
+    pub fn park(self, child: Option<ChildGroup>) {
+        self.parking
+            .park(self.conversation_id, FakeParked { child });
+    }
+}
+
+pub struct Claimed {
+    pub child: Option<ChildGroup>,
+    pub warm: bool,
+}
+
+/* a live parked turn wins over a spawn */
+pub fn claim_child(
+    parking: &Parking<FakeParked>,
+    request: &TurnRequest,
+) -> Result<Claimed, AdapterError> {
+    if let Some(mut parked) = parking.take(request.conversation_id)
+        && parked.alive()
+    {
+        return Ok(Claimed {
+            child: parked.child.take(),
+            warm: true,
+        });
+    }
+
+    let child = request
+        .text
+        .contains(CHILD_DIRECTIVE)
+        .then(ChildGroup::spawn)
+        .transpose()?;
+
+    Ok(Claimed { child, warm: false })
+}

@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, ChildStderr};
 use tokio::sync::{mpsc, watch};
@@ -5,20 +7,21 @@ use tokio::time::timeout;
 use zenro_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
 };
+use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
+use crate::codex_live::{Agent, LiveCodex, ParkedCodex, attach, parkable};
 use crate::drive::{Driver, Outcome, Stop};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::group::ProcessGroup;
 use crate::reference::ReferenceGuard;
 use crate::session::Session;
-use crate::stdin::spawn_writer;
 
 pub struct TurnSetup {
     pub request: TurnRequest,
     pub guard: ReferenceGuard,
-    pub child: Child,
-    pub group: ProcessGroup,
+    pub agent: Agent,
+    pub parking: Arc<Parking<ParkedCodex>>,
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
@@ -31,8 +34,8 @@ pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         request,
         guard,
-        mut child,
-        group,
+        agent,
+        parking,
         events,
         interrupt,
         decisions,
@@ -41,28 +44,66 @@ pub async fn run_turn(setup: TurnSetup) {
         timeouts,
     } = setup;
 
-    if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(log_stderr(stderr));
-    }
+    let (live, thread) = match agent {
+        Agent::Parked(parked) => (parked.live, Some(parked.thread)),
+        Agent::Spawned(child, group) => match attach(child, group, &timeouts).await {
+            Some(live) => (live, None),
+            None => {
+                send_end(&events, Some(TurnEnd::failed("agent pipes unavailable"))).await;
 
-    let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
-        group.kill();
-        stop_process(&mut child, group, &timeouts).await;
-        send_end(&events, Some(TurnEnd::failed("agent pipes unavailable"))).await;
+                return;
+            }
+        },
+    };
 
-        return;
+    let LiveCodex {
+        mut child,
+        group,
+        stdin,
+        mut lines,
+    } = live;
+    let (keep_warm, chat) = (request.keep_warm, request.conversation_id);
+    let session = match thread {
+        Some(thread) => Session::warm(request, thread),
+        None => Session::new(request),
     };
 
     let mut driver = Driver::new(
-        spawn_writer(stdin),
-        Session::new(request),
+        stdin,
+        session,
         events.clone(),
         (interrupt, shutdown, decisions, answers),
         timeouts,
         guard,
     );
 
-    let outcome = driver.drive(stdout, &mut child, &group).await;
+    let outcome = driver.drive(&mut lines, &mut child, &group).await;
+    let warm = keep_warm
+        .then(|| parkable(&outcome, &driver, &mut child))
+        .flatten();
+
+    if let (Some(thread), Outcome::Stopped(Stop::Turn(end))) = (warm, &outcome) {
+        let live = LiveCodex {
+            child,
+            group,
+            stdin: driver.stdin,
+            lines,
+        };
+
+        /* park first: the next turn may follow Ended */
+        parking.park(chat, ParkedCodex { live, thread });
+
+        if events.send(AdapterEvent::Parked).await.is_err() {
+            tracing::debug!("parked after the turn's receiver closed");
+            parking.release(chat);
+
+            return;
+        }
+
+        send_end(&events, Some(end.clone())).await;
+
+        return;
+    }
 
     driver.stdin.close();
 
@@ -111,7 +152,7 @@ async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
 }
 
 /* stdin EOF asks app-server to exit */
-async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
+pub async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
     if timeout(timeouts.interrupt_grace, child.wait())
         .await
         .is_err()

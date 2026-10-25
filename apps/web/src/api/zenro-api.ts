@@ -26,6 +26,7 @@ import type {
 import type { SearchResults } from "../contract/search-contract.ts";
 import type { QueueApi } from "../queue/queue-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
+import type { WarmApi } from "../warm/warm-api.ts";
 import type { WorkspaceApi } from "./workspace-api.ts";
 
 export type ApiResult<T> =
@@ -46,6 +47,7 @@ export type StopStream = () => void;
 
 export type ZenroApi = WorkspaceApi &
   UsageApi &
+  WarmApi &
   QueueApi & {
     getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
     listConversations(): Promise<ApiResult<ConversationList>>;

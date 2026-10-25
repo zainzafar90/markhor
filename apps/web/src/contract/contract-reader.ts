@@ -135,6 +135,14 @@ export function readUuid(reader: Reader, key: string): string {
   return value;
 }
 
+export function readUuidItem(value: unknown, path: string): string {
+  if (typeof value !== "string" || !UUID_PATTERN.test(value)) {
+    fail(path, "expected lowercase UUID");
+  }
+
+  return value;
+}
+
 export function readNullableUuid(reader: Reader, key: string): string | null {
   return reader.raw(key) === null ? null : readUuid(reader, key);
 }
