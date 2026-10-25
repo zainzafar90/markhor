@@ -24,6 +24,8 @@ mod fake_reconcile;
 mod fake_rng;
 #[path = "fake-script.rs"]
 mod fake_script;
+#[path = "fake-steer.rs"]
+mod fake_steer;
 #[path = "fake-stream.rs"]
 mod fake_stream;
 #[path = "fake-turn.rs"]

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::attachment::AttachmentRef;
 use crate::command::Receipt;
 use crate::ids::{EnvironmentId, JournalGeneration};
 
@@ -17,6 +18,8 @@ pub struct AcceptedCommand {
     #[serde(flatten)]
     pub receipt: Receipt,
     pub text: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachments: Vec<AttachmentRef>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -5,6 +5,7 @@ mod adapter_probe;
 pub mod agent_commands;
 #[path = "agent-controls.rs"]
 pub mod agent_controls;
+pub mod attachment;
 pub mod block;
 pub mod browse;
 #[path = "chat-settings.rs"]
@@ -39,6 +40,8 @@ pub mod queue_edit;
 pub mod reconcile;
 pub mod reply;
 pub mod search;
+#[path = "turn-input.rs"]
+pub mod turn_input;
 pub mod usage;
 #[path = "usage-limits.rs"]
 pub mod usage_limits;

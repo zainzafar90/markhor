@@ -62,6 +62,9 @@ pub enum Event {
     CommandAccepted(AcceptedCommand),
     #[serde(rename = "command.resolved")]
     CommandResolved { action: ResolveAction },
+    /* a steer that missed its run, now queued */
+    #[serde(rename = "command.requeued")]
+    CommandRequeued { queue_position: u64 },
     #[serde(rename = "command.edited")]
     CommandEdited { text: String },
     #[serde(rename = "queue.reordered")]
@@ -104,6 +107,9 @@ pub enum Event {
         status: RunEndStatus,
         error: Option<String>,
     },
+    /* command_id is the steer, run_id its run */
+    #[serde(rename = "run.steer_delivered")]
+    RunSteerDelivered {},
     #[serde(rename = "run.dispatch_unknown")]
     RunDispatchUnknown { reason: String },
     #[serde(rename = "run.approval_requested")]
