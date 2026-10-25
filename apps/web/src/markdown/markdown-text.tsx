@@ -9,7 +9,10 @@ function ParsedBody(props: { doc: MdDocument; parsedLength: number; text: string
   const { doc, parsedLength, text } = props;
   const kept = parsedLength - doc.omitted;
   const tail = doc.omitted > 0 ? "" : text.slice(parsedLength);
-  const blocks = useMemo(() => withTail(doc.blocks, tail), [doc, tail]);
+  const blocks = useMemo(
+    () => withTail(doc.blocks, tail, text.slice(0, parsedLength)),
+    [doc, tail, text, parsedLength],
+  );
 
   return (
     <>
