@@ -45,3 +45,25 @@ pub async fn repo_chat(
 
     (chat, repo)
 }
+
+/* warm until the folder's index is built; searches then run from memory */
+pub async fn warmed(client: &Client, chat: ConversationId) {
+    for _ in 0..200 {
+        let reply = client
+            .post(
+                &format!("/v1/conversations/{chat}/project-search/warm"),
+                &serde_json::json!({}),
+            )
+            .await;
+
+        assert_eq!(reply.status, 200, "{}", reply.body);
+
+        if reply.value()["state"] == "ready" {
+            return;
+        }
+
+        tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+    }
+
+    panic!("the index never became ready");
+}

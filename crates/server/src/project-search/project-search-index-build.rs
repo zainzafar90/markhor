@@ -1,0 +1,71 @@
+use std::path::Path;
+use std::sync::Arc;
+use std::time::Instant;
+
+use crate::project_search::index_entry::{Budget, INDEX_BYTES, Index, metadata_bytes};
+use crate::project_search::index_list::{ListFailed, list_paths};
+use crate::project_search::index_load::{LoadFailed, load_all};
+
+#[derive(Debug, thiserror::Error)]
+pub enum BuildFailed {
+    #[error("cannot list the folder: {0}")]
+    List(#[from] ListFailed),
+    #[error("cannot read the files: {0}")]
+    Load(#[from] LoadFailed),
+    #[error("the loading task did not finish: {0}")]
+    Task(#[from] tokio::task::JoinError),
+}
+
+/* a fresh listing; files unchanged since `old` keep their cached text */
+pub async fn build(root: &Path, old: Option<Arc<Index>>) -> Result<Index, BuildFailed> {
+    let started = Instant::now();
+    let paths = list_paths(root).await?;
+    let root = root.to_path_buf();
+    let entries = tokio::task::spawn_blocking(move || {
+        let meta: usize = paths.iter().map(|path| metadata_bytes(path)).sum();
+        let budget = Budget::new(INDEX_BYTES.saturating_sub(meta));
+
+        load_all(&root, &paths, old.as_deref(), &budget)
+    })
+    .await??;
+
+    Ok(Index::new(entries, started.elapsed()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_plain_folder_builds_an_index_of_its_text_files() {
+        let dir = tempfile::tempdir().unwrap();
+
+        std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
+        std::fs::write(dir.path().join("b.bin"), b"a\0").unwrap();
+
+        let index = build(dir.path(), None).await.unwrap();
+
+        assert_eq!(index.entries.len(), 1);
+        assert_eq!(&*index.entries[0].path, "a.txt");
+        assert_eq!(index.uncached, 0);
+    }
+
+    #[tokio::test]
+    async fn a_rebuild_reuses_the_text_of_files_that_did_not_change() {
+        let dir = tempfile::tempdir().unwrap();
+
+        std::fs::write(dir.path().join("a.txt"), "one\n").unwrap();
+
+        let first = Arc::new(build(dir.path(), None).await.unwrap());
+
+        std::fs::write(dir.path().join("new.txt"), "two\n").unwrap();
+
+        let next = build(dir.path(), Some(first.clone())).await.unwrap();
+
+        assert_eq!(next.entries.len(), 2);
+        assert!(Arc::ptr_eq(
+            next.entries[0].text.as_ref().unwrap(),
+            first.entries[0].text.as_ref().unwrap()
+        ));
+    }
+}

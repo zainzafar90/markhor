@@ -16,6 +16,7 @@ type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 /* the server's caps */
 const PER_FILE = 20;
 const MAX_SHOWN = 500;
+const MAX_COUNT = 200;
 
 function fileHits(path: string, query: ParsedQuery): { line: number; text: string }[] {
   return sample(path)
@@ -47,6 +48,8 @@ function inFolder(path: string, within: string | null): boolean {
 
 export function mockProjectSearchApi(journal: MockJournal, read: Run): ProjectSearchApi {
   return {
+    warmProjectSearch: () =>
+      read(() => ok(200, { environment_id: journal.environmentId, state: "ready" })),
     searchProject: (chatId, query) =>
       read(() => {
         const chat = journal.conversations.get(chatId);
@@ -81,7 +84,12 @@ export function mockProjectSearchApi(journal: MockJournal, read: Run): ProjectSe
 
           if (hits.length > 0) {
             shown += hits.length;
-            files.push({ path, hits, more: found.length - hits.length });
+            files.push({
+              path,
+              hits,
+              more: found.length - hits.length,
+              more_capped: found.length >= MAX_COUNT,
+            });
           }
         }
 
@@ -92,6 +100,7 @@ export function mockProjectSearchApi(journal: MockJournal, read: Run): ProjectSe
           files,
           capped,
           partial: false,
+          indexing: false,
         });
       }),
   };

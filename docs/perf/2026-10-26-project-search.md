@@ -1,6 +1,6 @@
 # Zenro benchmark: project-search
 
-Run 2026-10-25T20:13:55.507Z on commit `e09a06c+dirty` with `pnpm bench --group project-search`. 2 of 6 gates failed, 0 warned.
+Run 2026-10-25T21:19:49.087Z on commit `29e585a+dirty` with `pnpm bench --group project-search`. 0 of 8 gates failed, 0 warned.
 
 - Chromium: 156.0.8078.4 (Playwright, headless)
 - WebKit: not run
@@ -11,21 +11,26 @@ Full run: 50,000 messages per seeded chat, 100 warm switches, 2000 blocks scroll
 
 | Scenario | Gate | Class | Target | Chrome | WebKit | Ratio | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S26 | Project search, common word, 100,000-file repo | Shared | p95 ≤ 400 ms | 2258.6 ms (40 searches) ✗ | not measured (WebKit not run) | — | **FAIL**: Chrome misses the target |
-| S26 | Project search, rare word, 100,000-file repo | Shared | p95 ≤ 250 ms | 3758.2 ms (20 searches) ✗ | not measured (WebKit not run) | — | **FAIL**: Chrome misses the target |
-| S26 | First search after server start (page cache not purged) | Shared | ≤ 1500 ms | 470.3 ms | not measured (WebKit not run) | — | pass |
-| S26 | Largest reply | Shared | ≤ 256 KiB | 40.9 KiB | not measured (WebKit not run) | — | pass |
-| S26 | Server RSS growth during searches | Shared | ≤ 16 MiB | 0.9 MiB | not measured (WebKit not run) | — | pass |
-| S26 | git processes left after an aborted search (hard fail) | Shared | 0 | 0 after 5 aborts | not measured (WebKit not run) | — | pass |
+| S26 | Project search, common word, 100,000-file repo | Shared | p95 ≤ 400 ms | 28.6 ms (40 searches) | not measured (WebKit not run) | — | pass |
+| S26 | Project search, rare word, 100,000-file repo | Shared | p95 ≤ 250 ms | 20.3 ms (20 searches) | not measured (WebKit not run) | — | pass |
+| S26 | First search after server start (page cache not purged) | Shared | ≤ 1500 ms | 751.3 ms | not measured (WebKit not run) | — | pass |
+| S26 | Largest reply | Shared | ≤ 256 KiB | 41.7 KiB | not measured (WebKit not run) | — | pass |
+| S26 | Server RSS growth during searches (index built) | Shared | ≤ 16 MiB | 0.5 MiB | not measured (WebKit not run) | — | pass |
+| S26 | Server RSS added by the index (total cap) | Shared | ≤ 256 MiB | 98.6 MiB | not measured (WebKit not run) | — | pass |
+| S26 | Server CPU over a quiet window with the index live | Shared | ≤ 50 ms | 0 ms in 5 s | not measured (WebKit not run) | — | pass |
+| S26 | Child processes left after an aborted scan (hard fail) | Shared | 0 | 0 after 5 aborts | not measured (WebKit not run) | — | pass |
 
 ## Other numbers
 
 | Scenario | What | Chrome | WebKit |
 | --- | --- | --- | --- |
-| S26 | Median, common word / rare word | 362.8 ms / 3415.1 ms | — |
+| S26 | Median, common word / rare word | 2.4 ms / 19.4 ms | — |
 | S26 | Common word replies capped at 500 matches | 39 of 40 | — |
 | S26 | Replies marked partial (time or byte cap) | 0 | — |
-| S26 | Idle cost | none: no index, no watcher, no timer | — |
+| S26 | Replies marked indexing after the first (should be 0) | 0 | — |
+| S26 | Index build, first search until ready | 3204.2 ms for 100,000 files | — |
+| S26 | First search answered by the scan fallback while the index built | true | — |
+| S26 | Idle cost | no watcher; one 30 s reaper timer only while an index is live | — |
 
 ## Machine
 
@@ -54,6 +59,7 @@ Full run: 50,000 messages per seeded chat, 100 warm switches, 2000 blocks scroll
 - **S7 on WebKit:** the click is a script `click()` inside a `requestAnimationFrame` callback on both engines, so the frame-start assumption does not depend on how the engine delivers real input.
 - **B8 checks (WebKit rows):** platform features in a routed page, a `SIGKILL` of the page's WebContent process mid-stream then a reopen in the same context, and a Chrome A + WebKit B pair on one chat.
 - **WebKit build:** Playwright's WebKit (MiniBrowser), headless. Not Safari, not WKWebView; no iOS memory limits, touch momentum or on-screen keyboard.
-- **Project search group (S26):** no browser. A fresh `zenro serve --harness fake`, one committed repo under `$HOME` (12 lines per file, the common word on every line, the rare word in five files) and one project chat. Times are node's wall clock from the GET to the whole body read, so paint time is not included. The first search follows the repo write and server start; the page cache is not purged, so it is not the cold gate.
-- **Aborts:** a full-scan search is aborted after 15 ms; 400 ms later `pgrep -P <server>` must list no git process. Any survivor fails the gate.
-- **Server RSS:** `ps -o rss=` every 10 ms during the searches, against a sample taken before the first.
+- **Project search group (S26):** no browser. A fresh `zenro serve --harness fake`, one committed repo under `$HOME` (12 lines per file, the common word on every line, the rare word in five files) and one project chat. Times are node's wall clock from the GET to the whole body read, so paint time is not included. The first search follows the repo write and server start; the page cache is not purged, so it is not the cold gate. It starts the folder index, which the git scan stands in for until it is ready. The warm gates run after the warm call reports ready.
+- **Index:** build time is the first search until the warm call says ready (polled every 50 ms, while the aborts run). Index memory is server RSS after the build minus before the first search. Idle cost is the server's CPU time (`ps -o cputime=`) over 5 quiet seconds with the index live.
+- **Aborts:** during the build, a scan already running git (aborted at 350 ms, past the index wait) is stopped; 400 ms later `pgrep -P <server>` must list no git process. Any survivor fails the gate.
+- **Server RSS:** `ps -o rss=` every 10 ms during the warm searches, against a sample taken once the index is built.

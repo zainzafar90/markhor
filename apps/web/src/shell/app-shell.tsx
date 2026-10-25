@@ -9,6 +9,7 @@ import { chosenHarness } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
 import { IS_MAC, usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
 import { useProjectSearchOpener } from "../project-search/use-project-search-opener.ts";
+import { useWarmProjectIndex } from "../project-search/use-warm-project-index.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { chatWorkspace } from "./chat-workspace.ts";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
@@ -116,6 +117,11 @@ export function AppShell(props: {
     view.kind === "chat" ? selected : null,
     workspace?.envKey ?? null,
     setDialog,
+  );
+
+  useWarmProjectIndex(
+    view.kind === "chat" && workspace?.project ? selected : null,
+    workspace?.envKey ?? null,
   );
 
   return (
