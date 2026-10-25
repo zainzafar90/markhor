@@ -1,35 +1,3 @@
-.app[data-pane="panel"] {
-  grid-template-columns:
-    calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
-    var(--panel-width);
-}
-
-.app[data-pane="diff"] {
-  grid-template-columns:
-    calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
-    var(--diff-width);
-}
-
-.right-pane {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  border-left: var(--hairline) solid var(--border);
-  background: var(--bg-sidebar);
-}
-
-.sheet-backdrop {
-  display: none;
-}
-
-.session-panel,
-.diff-pane {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .session-panel-head {
   display: flex;
   flex: none;

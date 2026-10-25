@@ -1,7 +1,15 @@
-import { lazy, Suspense, type ReactElement } from "react";
+import {
+  lazy,
+  Suspense,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactElement,
+  type RefObject,
+} from "react";
 
 import type { ChatWorkspace } from "./chat-workspace.ts";
-import type { RightPane as Pane } from "./use-panel-state.ts";
+import type { RightPane as Pane } from "./panel-memory.ts";
 
 const SessionPanel = lazy(() =>
   import("../git/session-panel.tsx").then((module) => ({ default: module.SessionPanel })),
@@ -10,7 +18,40 @@ const DiffPane = lazy(() =>
   import("../git/diff-pane.tsx").then((module) => ({ default: module.DiffPane })),
 );
 
-/* a column on desktop, a sheet on phones */
+const PANEL_TOGGLE = '.pane-header [aria-label="Session panel"]';
+
+/* closing with focus inside hands it to the header toggle */
+function useFocusReturn(): RefObject<HTMLDivElement | null> {
+  const root = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const node = root.current;
+
+    return () => {
+      if (node?.contains(document.activeElement)) {
+        document.querySelector<HTMLElement>(PANEL_TOGGLE)?.focus();
+      }
+    };
+  }, []);
+
+  return root;
+}
+
+/* Escape closes a sheet, never a column */
+function closeSheetOnEscape(event: KeyboardEvent<HTMLDivElement>, close: () => void): void {
+  const backdrop = event.currentTarget.querySelector(".sheet-backdrop");
+
+  if (event.key !== "Escape" || event.defaultPrevented) {
+    return;
+  }
+
+  if (backdrop instanceof HTMLElement && backdrop.offsetWidth > 0) {
+    event.preventDefault();
+    close();
+  }
+}
+
+/* a column when the chat keeps its floor, else a sheet */
 export function RightPane(props: {
   pane: Exclude<Pane, "closed">;
   conversationId: string;
@@ -19,8 +60,15 @@ export function RightPane(props: {
   onCloseDiff(): void;
   onClose(): void;
 }): ReactElement {
+  const root = useFocusReturn();
+
   return (
-    <div className="right-pane" data-pane={props.pane}>
+    <div
+      ref={root}
+      className="right-pane"
+      data-pane={props.pane}
+      onKeyDown={(event) => closeSheetOnEscape(event, props.onClose)}
+    >
       <button
         type="button"
         className="sheet-backdrop"
