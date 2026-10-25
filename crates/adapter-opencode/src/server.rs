@@ -74,6 +74,18 @@ impl ServerSlot {
         }
     }
 
+    /* never starts one */
+    pub fn running(&self) -> Option<Live> {
+        let current = self.current.lock().ok()?;
+        let process = current.as_ref().filter(|process| process.usable())?;
+        let ready = process.ready.borrow();
+
+        match &*ready {
+            Some(Ok(live)) if !live.is_gone() => Some(live.clone()),
+            _ => None,
+        }
+    }
+
     /* sync: start_turn reports the group at once */
     pub fn ensure(&self, binary: &Path, cwd: &str) -> Result<Starting, String> {
         let mut current = self
