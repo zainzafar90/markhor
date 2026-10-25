@@ -2,24 +2,30 @@ use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use zenro_contract::adapter::TurnRequest;
-use zenro_contract::agent_controls::TurnControls;
+use zenro_contract::agent_controls::{PermissionMode, PlanMode};
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::project::ReferenceDir;
 use zenro_contract::warm::WarmChatsSettings;
 
-pub const IDLE_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+use crate::warm::store::WarmProcess;
 
-/* any difference means a fresh process */
+pub const IDLE_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+/* background work outlives the idle timeout */
+pub const BUSY_PIN: Duration = Duration::from_secs(4 * 60 * 60);
+
+/* launch settings differ: a fresh process */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WarmFingerprint {
     harness: Harness,
     cwd: String,
-    model: Option<String>,
     references: Vec<ReferenceDir>,
     subagents: Subagents,
-    controls: TurnControls,
+    permission_mode: PermissionMode,
+    plan: PlanMode,
+    model: Option<String>,
+    effort: Option<String>,
 }
 
 impl WarmFingerprint {
@@ -27,15 +33,33 @@ impl WarmFingerprint {
         Self {
             harness,
             cwd: request.cwd.clone(),
-            model: request.model.clone(),
             references: request.references.clone(),
             subagents: request.subagents,
-            controls: request.controls.clone(),
+            permission_mode: request.controls.permission_mode,
+            plan: request.controls.plan,
+            model: request.model.clone(),
+            effort: request.controls.effort.clone(),
         }
     }
 
     pub fn harness(&self) -> Harness {
         self.harness
+    }
+
+    /* a cleared model or effort cannot apply live */
+    fn changes_live_to(&self, next: &Self) -> bool {
+        let launch_same = Self {
+            model: None,
+            effort: None,
+            ..self.clone()
+        } == Self {
+            model: None,
+            effort: None,
+            ..next.clone()
+        };
+        let cleared = |old: &Option<String>, new: &Option<String>| old.is_some() && new.is_none();
+
+        launch_same && !cleared(&self.model, &next.model) && !cleared(&self.effort, &next.effort)
     }
 }
 
@@ -43,40 +67,68 @@ impl WarmFingerprint {
 pub struct WarmEntry {
     pub fingerprint: WarmFingerprint,
     pub parked_at: Instant,
+    pub generation: u64,
+    /* None: the adapter runs no process */
+    pub process: Option<WarmProcess>,
 }
 
 pub type WarmEntries = HashMap<ConversationId, WarmEntry>;
 
-/* a parked agent serves only the same settings */
-pub fn can_reuse(entry: Option<&WarmEntry>, fingerprint: &WarmFingerprint) -> bool {
-    entry.is_some_and(|entry| entry.fingerprint == *fingerprint)
+/* one parked agent, as eviction sees it */
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WarmCandidate {
+    pub conversation_id: ConversationId,
+    pub generation: u64,
+    pub busy: bool,
+    pub last_seen: Instant,
 }
 
-/* least recently used first */
-pub fn over_cap(entries: &WarmEntries, settings: WarmChatsSettings) -> Vec<ConversationId> {
+pub type Victim = (ConversationId, u64);
+
+pub fn can_reuse(
+    entry: Option<&WarmEntry>,
+    fingerprint: &WarmFingerprint,
+    model_in_place: bool,
+) -> bool {
+    entry.is_some_and(|entry| {
+        entry.fingerprint == *fingerprint
+            || (model_in_place && entry.fingerprint.changes_live_to(fingerprint))
+    })
+}
+
+/* idle before busy, then least recently seen */
+pub fn over_cap(candidates: &[WarmCandidate], settings: WarmChatsSettings) -> Vec<Victim> {
     let keep = match (settings.enabled, settings.cap.limit()) {
         (false, _) => 0,
         (true, Some(limit)) => limit,
         (true, None) => return Vec::new(),
     };
-    let mut oldest_first: Vec<(&ConversationId, &WarmEntry)> = entries.iter().collect();
+    let mut first_out = candidates.to_vec();
 
-    oldest_first.sort_by_key(|(_, entry)| entry.parked_at);
+    first_out.sort_by_key(|candidate| (candidate.busy, candidate.last_seen));
 
-    let excess = oldest_first.len().saturating_sub(keep);
+    let excess = first_out.len().saturating_sub(keep);
 
-    oldest_first
+    first_out
         .into_iter()
         .take(excess)
-        .map(|(id, _)| *id)
+        .map(|candidate| (candidate.conversation_id, candidate.generation))
         .collect()
 }
 
-pub fn idle_past(entries: &WarmEntries, now: Instant, idle: Duration) -> Vec<ConversationId> {
-    entries
+pub fn idle_past(candidates: &[WarmCandidate], now: Instant) -> Vec<Victim> {
+    candidates
         .iter()
-        .filter(|(_, entry)| now.saturating_duration_since(entry.parked_at) >= idle)
-        .map(|(id, _)| *id)
+        .filter(|candidate| {
+            let window = if candidate.busy {
+                BUSY_PIN
+            } else {
+                IDLE_TIMEOUT
+            };
+
+            now.saturating_duration_since(candidate.last_seen) >= window
+        })
+        .map(|candidate| (candidate.conversation_id, candidate.generation))
         .collect()
 }
 

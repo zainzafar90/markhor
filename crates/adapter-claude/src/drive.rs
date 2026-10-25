@@ -5,15 +5,24 @@ use tokio::time::{Instant, sleep_until};
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::adapter::Timeouts;
+use crate::agent_process::Carry;
 use crate::approval::Approvals;
 use crate::ending::TurnFacts;
 use crate::escalation::Escalation;
 use crate::group::ProcessGroup;
 use crate::normalize::{Normalizer, Stop};
+use crate::parked_agent::track;
 use crate::stdin::StdinLink;
 use crate::wire::{Frame, parse_frame};
 
+#[path = "drive/drive-fence.rs"]
+mod fence;
 mod signals;
+#[path = "drive/drive-watchdog.rs"]
+mod watchdog;
+
+pub use fence::Fence;
+use fence::switches_plan;
 
 pub enum Outcome {
     Stopped(Stop),
@@ -37,6 +46,12 @@ pub struct Driver {
     pub started: Instant,
     /* warm turns may never send init */
     pub warm: bool,
+    pub carry: Carry,
+    pub fence: Fence,
+    /* set_model and effort requests in flight */
+    pub settings_requests: Vec<String>,
+    /* the live mode may now differ from launch */
+    pub plan_switched: bool,
     last_output: Instant,
     interrupt_open: bool,
     decisions_open: bool,
@@ -77,6 +92,10 @@ impl Driver {
             interrupt_id,
             started: now,
             warm: false,
+            carry: Carry::default(),
+            fence: Fence::Open,
+            settings_requests: Vec::new(),
+            plan_switched: false,
             last_output: now,
             interrupt_open: true,
             decisions_open: true,
@@ -148,11 +167,23 @@ impl Driver {
             }
         };
 
+        track(&mut self.carry, &frame);
+
         if let Frame::ControlRequest(control) = frame {
             return self.on_control_request(control).await;
         }
 
+        if let Some(outcome) = self.refused_settings(&frame) {
+            return Some(outcome);
+        }
+
+        if !self.fence.admits(&frame) {
+            return None;
+        }
+
         let normalized = self.normalizer.frame(frame, self.facts.interrupted);
+
+        self.plan_switched |= normalized.events.iter().any(switches_plan);
 
         for event in normalized.events {
             if self.events.send(event).await.is_err() {
@@ -161,29 +192,5 @@ impl Driver {
         }
 
         normalized.stop.map(Outcome::Stopped)
-    }
-
-    fn watchdog_armed(&self) -> bool {
-        !self.facts.interrupted && !self.approvals.is_pending()
-    }
-
-    fn silence_only(&self) -> bool {
-        self.warm || self.normalizer.saw_init()
-    }
-
-    fn watchdog_deadline(&self) -> Instant {
-        if self.silence_only() {
-            return self.last_output + self.timeouts.silence;
-        }
-
-        self.started + self.timeouts.init
-    }
-
-    fn watchdog_reason(&self) -> String {
-        if self.silence_only() {
-            return format!("no output for {:?}", self.timeouts.silence);
-        }
-
-        format!("no init frame within {:?}", self.timeouts.init)
     }
 }

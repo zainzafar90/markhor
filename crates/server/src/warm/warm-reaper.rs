@@ -6,7 +6,7 @@ use tokio::sync::watch;
 use zenro_contract::ids::ConversationId;
 
 use crate::warm::chats::{WarmChats, lock};
-use crate::warm::policy::{IDLE_TIMEOUT, idle_past};
+use crate::warm::policy::{Victim, idle_past};
 
 const REAP_EVERY: Duration = Duration::from_secs(30);
 
@@ -26,11 +26,9 @@ pub async fn reap_warm_chats(warm: Arc<WarmChats>, mut shutdown: watch::Receiver
 impl WarmChats {
     /* idle timeout, then agents that died parked */
     pub async fn reap(&self, now: Instant) {
-        let expired = idle_past(&lock(&self.entries), now, IDLE_TIMEOUT);
-
-        for conversation_id in expired {
+        for (conversation_id, generation) in idle_past(&self.candidates(), now) {
             tracing::info!(%conversation_id, "warm agent idle; ending it");
-            self.release(conversation_id).await;
+            self.release(conversation_id, Some(generation)).await;
         }
 
         let checked_at = Instant::now();
@@ -41,15 +39,15 @@ impl WarmChats {
             .filter_map(|harness| self.adapters.get(harness))
             .flat_map(|adapter| adapter.warm_chats())
             .collect();
-        let dead: Vec<ConversationId> = lock(&self.entries)
+        let dead: Vec<Victim> = lock(&self.entries)
             .iter()
             .filter(|(id, entry)| entry.parked_at < checked_at && !live.contains(id))
-            .map(|(id, _)| *id)
+            .map(|(id, entry)| (*id, entry.generation))
             .collect();
 
-        for conversation_id in dead {
+        for (conversation_id, generation) in dead {
             tracing::warn!(%conversation_id, "warm agent exited while parked");
-            self.release(conversation_id).await;
+            self.release(conversation_id, Some(generation)).await;
         }
     }
 }

@@ -1,7 +1,8 @@
-/* pid plus start time names one process */
+/* pid and start time name one; zombies: gone */
 #[cfg(target_os = "linux")]
 pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
     match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
+        Ok(stat) if stat_state(&stat) == Some("Z") => Ok(None),
         Ok(stat) => stat_start_time(&stat).map(Some),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(format!("cannot read /proc/{pid}/stat: {error}")),
@@ -11,28 +12,39 @@ pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
 #[cfg(not(target_os = "linux"))]
 pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
     let output = std::process::Command::new("ps")
-        .args(["-o", "lstart=", "-p", &pid.to_string()])
+        .args(["-o", "stat=", "-o", "lstart=", "-p", &pid.to_string()])
         .env("LC_ALL", "C")
         .output()
         .map_err(|error| format!("cannot run ps for pid {pid}: {error}"))?;
-    let marker = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+    let line = String::from_utf8_lossy(&output.stdout);
+    let Some((state, marker)) = line.trim().split_once(char::is_whitespace) else {
+        return Ok(None);
+    };
 
-    if !output.status.success() || marker.is_empty() {
+    if !output.status.success() || state.starts_with('Z') {
         return Ok(None);
     }
 
-    Ok(Some(marker))
+    Ok(Some(marker.trim().to_owned()))
 }
 
-/* field 22; the name may hold spaces */
+/* fields after the name, which may hold spaces */
+#[cfg(any(target_os = "linux", test))]
+fn after_name(stat: &str) -> Result<&str, String> {
+    stat.rfind(')')
+        .map(|end| &stat[end + 1..])
+        .ok_or_else(|| "stat line has no process name".to_owned())
+}
+
+#[cfg(any(target_os = "linux", test))]
+fn stat_state(stat: &str) -> Option<&str> {
+    after_name(stat).ok()?.split_whitespace().next()
+}
+
+/* field 22 */
 #[cfg(any(target_os = "linux", test))]
 pub fn stat_start_time(stat: &str) -> Result<String, String> {
-    let fields = stat
-        .rfind(')')
-        .map(|end| &stat[end + 1..])
-        .ok_or_else(|| "stat line has no process name".to_owned())?;
-
-    fields
+    after_name(stat)?
         .split_whitespace()
         .nth(19)
         .map(str::to_owned)
@@ -59,6 +71,20 @@ mod tests {
         child.wait().unwrap();
 
         assert_eq!(read_start_marker(pid).unwrap(), None);
+    }
+
+    #[test]
+    fn an_unreaped_zombie_has_no_marker_so_cleanup_counts_it_gone() {
+        let mut child = std::process::Command::new("true").spawn().unwrap();
+        let pid = child.id();
+
+        std::thread::sleep(std::time::Duration::from_millis(300));
+
+        let marker = read_start_marker(pid).unwrap();
+
+        child.wait().unwrap();
+        assert_eq!(marker, None);
+        assert_eq!(stat_state("7 (z) Z 1"), Some("Z"));
     }
 
     #[test]

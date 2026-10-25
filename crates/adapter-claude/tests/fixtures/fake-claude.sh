@@ -4,7 +4,12 @@
 # FAKE_CLAUDE_FRAMES: jsonl to replay; {{session}} becomes the id.
 # FAKE_CLAUDE_MODE: replay | silent | hang | interrupt | stubborn | deaf
 #   | approve (finish after one decision) | approve-wait (finish on interrupt)
-#   | warm (replay per stdin message until EOF).
+#   | warm (replay per stdin message until EOF)
+#   | warm-wake (warm, plus FAKE_CLAUDE_WAKE after turn one; its part
+#     after a SPLIT line comes once the next prompt is read).
+# FAKE_CLAUDE_INIT_ONCE: later warm turns replay without init.
+# FAKE_CLAUDE_LIFECYCLE: report command_lifecycle per prompt uuid.
+# FAKE_CLAUDE_REFUSE: settings requests get an error reply.
 # Tests set them in ./fake-claude.env (the turn cwd).
 
 [ -f ./fake-claude.env ] && . ./fake-claude.env
@@ -28,6 +33,22 @@ read -r prompt || exit 3
 printf '%s\n' "$prompt" >> "$log/stdin"
 
 replay() { sed "s/{{session}}/$session/g" "$FAKE_CLAUDE_FRAMES"; }
+later() {
+  if [ -n "${FAKE_CLAUDE_INIT_ONCE:-}" ]; then replay | grep -v '"subtype":"init"'; else replay; fi
+}
+uuid_of() { printf '%s' "$1" | sed -n 's/.*"uuid":"\([^"]*\)".*/\1/p'; }
+request_of() { printf '%s' "$1" | sed -n 's/.*"request_id":"\([^"]*\)".*/\1/p'; }
+lifecycle() {
+  [ -n "${FAKE_CLAUDE_LIFECYCLE:-}" ] || return 0
+  printf '{"type":"command_lifecycle","command_uuid":"%s","state":"%s"}\n' "$1" "$2"
+}
+turn() { lifecycle "$1" started; "$2"; lifecycle "$1" completed; }
+settings() {
+  subtype=success
+  [ -n "${FAKE_CLAUDE_REFUSE:-}" ] && subtype=error
+  printf '{"type":"control_response","response":{"subtype":"%s","request_id":"%s","error":"refused"}}\n' "$subtype" "$(request_of "$1")"
+}
+wake() { sed "s/{{session}}/$session/g" "$FAKE_CLAUDE_WAKE" | sed "$1"; }
 
 interrupted() {
   printf '%s\n' '{"type":"control_response","response":{"subtype":"success","request_id":"ignored"}}'
@@ -41,13 +62,20 @@ tool_result() {
 case "${FAKE_CLAUDE_MODE:-replay}" in
   replay) replay ;;
   silent) exit 0 ;;
-  warm)
-    replay
+  warm|warm-wake)
+    turn "$(uuid_of "$prompt")" replay
+    if [ "$FAKE_CLAUDE_MODE" = warm-wake ]; then sleep 0.3; wake '/^SPLIT$/,$d'; fi
     while read -r line; do
       printf '%s\n' "$line" >> "$log/stdin"
       case "$line" in
         *'"subtype":"interrupt"'*) interrupted ;;
-        *) replay ;;
+        *'"subtype":"set_model"'*|*'"subtype":"apply_flag_settings"'*) settings "$line" ;;
+        *'"type":"user"'*)
+          id=$(uuid_of "$line")
+          lifecycle "$id" queued
+          [ "$FAKE_CLAUDE_MODE" = warm-wake ] && wake '1,/^SPLIT$/d'
+          turn "$id" later
+          ;;
       esac
     done
     ;;

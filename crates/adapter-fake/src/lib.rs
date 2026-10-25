@@ -8,6 +8,8 @@ mod fake_child;
 mod fake_context;
 #[path = "fake-echo.rs"]
 mod fake_echo;
+#[path = "fake-inspect.rs"]
+mod fake_inspect;
 #[path = "fake-lock.rs"]
 mod fake_lock;
 #[path = "fake-markdown.rs"]

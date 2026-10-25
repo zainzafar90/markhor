@@ -12,11 +12,13 @@ use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 use crate::usage::Usage;
 use crate::usage_limits::{LimitsSource, ObservedLimits};
+use crate::warm::{WarmActivity, WarmRelease, released};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Capabilities {
     pub steer: bool,
     pub interrupt: bool,
+    pub model_in_place: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -176,12 +178,19 @@ pub trait Adapter: Send + Sync {
         probe_answer(Err(ProbeError::Unsupported))
     }
 
-    /* ends a parked agent; none is fine */
-    fn release_warm(&self, _conversation_id: ConversationId) {}
+    /* takes it now, stops it gracefully; none: fine */
+    fn release_warm(&self, _conversation_id: ConversationId) -> WarmRelease {
+        released()
+    }
 
     /* chats whose parked agent is still alive */
     fn warm_chats(&self) -> Vec<ConversationId> {
         Vec::new()
+    }
+
+    /* None: unknown, so idle since parking */
+    fn warm_activity(&self, _conversation_id: ConversationId) -> Option<WarmActivity> {
+        None
     }
 
     /* reported: during turns or by probe_limits */

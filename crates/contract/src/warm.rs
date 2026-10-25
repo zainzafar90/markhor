@@ -1,9 +1,15 @@
-use std::collections::HashMap;
-use std::sync::{Mutex, MutexGuard};
+use std::future::Future;
+use std::pin::Pin;
+use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 
 use crate::ids::{ConversationId, EnvironmentId};
+
+#[path = "warm-parking.rs"]
+mod parking;
+
+pub use parking::Parking;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -65,85 +71,24 @@ pub struct WarmChatsReply {
     pub warm: Vec<ConversationId>,
 }
 
-/* dropping a parked agent must end it */
-pub struct Parking<T> {
-    slots: Mutex<HashMap<ConversationId, T>>,
+/* a release's cleanup: Err keeps its record */
+pub type WarmRelease = Pin<Box<dyn Future<Output = Result<(), String>> + Send>>;
+
+pub fn released() -> WarmRelease {
+    Box::pin(std::future::ready(Ok(())))
 }
 
-impl<T> Default for Parking<T> {
-    fn default() -> Self {
-        Self {
-            slots: Mutex::new(HashMap::new()),
-        }
-    }
-}
-
-impl<T> Parking<T> {
-    pub fn park(&self, conversation_id: ConversationId, parked: T) {
-        let replaced = self.lock().insert(conversation_id, parked);
-
-        drop(replaced);
-    }
-
-    pub fn take(&self, conversation_id: ConversationId) -> Option<T> {
-        self.lock().remove(&conversation_id)
-    }
-
-    pub fn release(&self, conversation_id: ConversationId) {
-        drop(self.take(conversation_id));
-    }
-
-    /* drops the dead, lists the live */
-    pub fn live(&self, mut alive: impl FnMut(&mut T) -> bool) -> Vec<ConversationId> {
-        let dead: Vec<T> = {
-            let mut slots = self.lock();
-            let gone: Vec<ConversationId> = slots
-                .iter_mut()
-                .filter_map(|(id, parked)| (!alive(parked)).then_some(*id))
-                .collect();
-
-            gone.iter().filter_map(|id| slots.remove(id)).collect()
-        };
-
-        drop(dead);
-
-        self.lock().keys().copied().collect()
-    }
-
-    fn lock(&self) -> MutexGuard<'_, HashMap<ConversationId, T>> {
-        match self.slots.lock() {
-            Ok(slots) => slots,
-            Err(poisoned) => poisoned.into_inner(),
-        }
-    }
+/* what a parked agent did since parking */
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WarmActivity {
+    /* background work still running */
+    pub busy: bool,
+    pub last_output: Option<Instant>,
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_taken_agent_is_no_longer_parked() {
-        let parking = Parking::default();
-        let id = ConversationId::new_v7();
-
-        parking.park(id, 1);
-
-        assert_eq!(parking.take(id), Some(1));
-        assert_eq!(parking.take(id), None);
-    }
-
-    #[test]
-    fn live_drops_dead_agents_and_keeps_the_rest() {
-        let parking = Parking::default();
-        let [alive, dead] = [ConversationId::new_v7(), ConversationId::new_v7()];
-
-        parking.park(alive, true);
-        parking.park(dead, false);
-
-        assert_eq!(parking.live(|parked| *parked), vec![alive]);
-        assert_eq!(parking.take(dead), None);
-    }
 
     #[test]
     fn caps_parse_back_and_name_their_limit() {

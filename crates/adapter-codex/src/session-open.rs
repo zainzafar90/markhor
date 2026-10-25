@@ -14,12 +14,23 @@ pub struct LiveThread {
 }
 
 impl Session {
+    /* a new model rides this turn/start */
     pub fn warm(request: TurnRequest, thread: LiveThread) -> Self {
+        let model = request.model.clone().or(thread.model);
+        let reported_model = match &request.model {
+            Some(asked) if *asked != thread.reported_model => asked.clone(),
+            _ => thread.reported_model,
+        };
+
         Self {
-            model: thread.model.clone(),
+            model: model.clone(),
             request,
             pages: 0,
-            opened: Some(thread),
+            opened: Some(LiveThread {
+                id: thread.id,
+                model,
+                reported_model,
+            }),
             turn_id: None,
             accepted: false,
         }
