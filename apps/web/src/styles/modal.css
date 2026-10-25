@@ -73,6 +73,13 @@
   gap: var(--space-2);
 }
 
+/* shares the row with "More…" on phones */
+.tabs .segmented {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
 .tab-panel,
 .project-form {
   display: flex;

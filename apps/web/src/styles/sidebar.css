@@ -52,15 +52,13 @@
   transition: background var(--motion-fast) var(--ease-out);
 }
 
-.sidebar-action .kbd,
-.search-shortcut {
+.sidebar-action .kbd {
   margin-left: auto;
   opacity: 0;
   transition: opacity var(--motion-fast) var(--ease-out);
 }
 
-.sidebar-action:is(:hover, :focus-visible) .kbd,
-.sidebar-search:hover .search-shortcut {
+.sidebar-action:is(:hover, :focus-visible) .kbd {
   opacity: 1;
 }
 

@@ -2,7 +2,7 @@ const IDLE_FALLBACK_MS = 500;
 
 function fetchDeferredChunks(): void {
   Promise.all([
-    import("../search/search-results.tsx"),
+    import("../palette/command-palette.tsx"),
     import("../approvals/approval-card.tsx"),
     import("../questions/question-card.tsx"),
     import("../transcript/recovery-note.tsx"),
