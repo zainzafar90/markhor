@@ -5,6 +5,8 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | Models and limits (`docs/contract/usage-routes.md`): Claude `rate_limit_event` with utilization and Codex `account/rateLimits/updated` are fixture-tested only, not seen live; the Zenro routes were not run against real agents; Claude's `availableModels` setting is not applied (static list plus env only). | open |
+| 2026-10-25 | A failed model-list probe has no back-off: after a failure each `GET /v1/models` spawns `codex app-server` again (up to 5 s). | open |
 | 2026-10-25 | Codex's own sandbox failed on the VPS (Ubuntu restricts unprivileged user namespaces), so Codex couldn't run shell commands without an approval to run unsandboxed; the first pilot's Codex arms changed no files. | **closed** 2026-10-25: AppArmor profile `/etc/apparmor.d/codex-bwrap` grants `userns` to Codex's bundled bwrap only; the bwrap test that failed now prints "sandbox OK". Breaks if a Codex update moves that binary. |
 | 2026-10-25 | The `gh` login on the VPS is stored in plain text (`~/.config/gh/hosts.yml`, no keyring), readable by agents running as the same user; same root cause as the Zenro token entry. | open |
 | 2026-10-25 | Security: agents run as the same OS user as Zenro, so an agent can read `~/.zenro/token` and call Zenro's API, including deciding its own approvals. Fix options: deny agents read access to Zenro's data dir in each agent's permissions (partial), or run agents under a separate OS user (real fix). Found by Codex review of the phase 5 spec. | open |
