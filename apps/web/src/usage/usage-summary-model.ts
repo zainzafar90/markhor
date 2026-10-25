@@ -28,14 +28,21 @@ const dollars = new Intl.NumberFormat("en-US", {
 
 const NO_USAGE: Cell = { text: "—", exact: "No run reported usage" };
 
-/* missing or partial runs make sums a floor */
-export function isLowerBound(line: SummaryLine): boolean {
-  return line.unknown_runs > 0 || (line.partial_runs ?? 0) > 0;
+export type Completeness = "exact" | "lower-bound" | "maybe-partial";
+
+const MAY_EXCLUDE = "may exclude sub-agent tokens";
+
+/* null partial_runs: an older server can't tell */
+export function completeness(line: SummaryLine): Completeness {
+  if (line.unknown_runs > 0 || (line.partial_runs ?? 0) > 0) {
+    return "lower-bound";
+  }
+
+  return line.partial_runs === null ? "maybe-partial" : "exact";
 }
 
 export function lowerBoundNote(line: SummaryLine): string {
   const known = line.runs - line.unknown_runs;
-  const partial = line.partial_runs ?? 0;
   const notes: string[] = [];
 
   if (line.unknown_runs > 0) {
@@ -44,16 +51,25 @@ export function lowerBoundNote(line: SummaryLine): string {
     );
   }
 
-  if (partial > 0) {
-    notes.push(`${partial} of ${line.runs} runs left out sub-agent tokens.`);
+  if (line.partial_runs === null) {
+    notes.push(
+      "This server doesn't say if runs left out sub-agent tokens; totals may exclude them.",
+    );
+  } else if (line.partial_runs > 0) {
+    notes.push(`${line.partial_runs} of ${line.runs} runs left out sub-agent tokens.`);
   }
 
   return notes.join(" ");
 }
 
-/* null partial_runs: an older server can't tell */
-export function subAgentsMaybeMissing(lines: readonly SummaryLine[]): boolean {
-  return lines.some((line) => line.partial_runs === null);
+function qualified(exact: string, line: SummaryLine, atLeast: string): string {
+  const kind = completeness(line);
+
+  if (kind === "maybe-partial") {
+    return `${exact}; ${MAY_EXCLUDE}`;
+  }
+
+  return kind === "lower-bound" ? atLeast : exact;
 }
 
 function plural(count: number, word: string): string {
@@ -74,13 +90,13 @@ export function chatUsageCell(line: SummaryLine): Cell {
   const exact = `Input: ${input.exact}. Output: ${output.exact}.`;
 
   return {
-    text: `${input.text} input · ${output.text} output · ${plural(line.runs, "run")}`,
-    exact: isLowerBound(line) ? `${exact} ${lowerBoundNote(line)}` : exact,
+    text: `${input.text} in · ${output.text} out · ${plural(line.runs, "run")}`,
+    exact: completeness(line) === "exact" ? exact : `${exact} ${lowerBoundNote(line)}`,
   };
 }
 
 function bounded(text: string, line: SummaryLine): string {
-  return isLowerBound(line) ? `≥${text}` : text;
+  return completeness(line) === "exact" ? text : `≥${text}`;
 }
 
 export function tokenCell(line: SummaryLine, key: CountKey): Cell {
@@ -98,7 +114,7 @@ export function tokenCell(line: SummaryLine, key: CountKey): Cell {
 
   return {
     text: bounded(compact.format(value), line),
-    exact: isLowerBound(line) ? `At least ${exact}` : exact,
+    exact: qualified(exact, line, `At least ${exact}`),
   };
 }
 
@@ -117,7 +133,7 @@ export function costCell(line: SummaryLine): Cell {
 
   return {
     text: bounded(text, line),
-    exact: isLowerBound(line) ? `At least ${text}, as the agent reported` : "As the agent reported",
+    exact: qualified("As the agent reported", line, `At least ${text}, as the agent reported`),
   };
 }
 

@@ -49,6 +49,7 @@ export function SessionPanel(props: {
       </header>
       <div className="session-panel-body">
         <SessionDetails
+          conversationId={conversationId}
           workspace={workspace}
           status={status}
           worktree={worktree}
