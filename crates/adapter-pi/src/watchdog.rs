@@ -1,6 +1,6 @@
 use tokio::time::Instant;
 
-use crate::drive::{Driver, Phase};
+use crate::drive_state::{Driver, Phase};
 
 impl Driver {
     pub fn watchdog_deadline(&self) -> Instant {
