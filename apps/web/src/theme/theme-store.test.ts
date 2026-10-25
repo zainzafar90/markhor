@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import { DARK_THEME } from "./theme-builtins.ts";
+import type { ThemeTarget } from "./theme-choice.ts";
+import { CUSTOM_THEMES_KEY, MAX_CUSTOM_THEMES, parseCustomThemes } from "./theme-custom.ts";
+import { createThemeStore } from "./theme-store.ts";
+
+function memory(refuseWrites = false) {
+  const items = new Map<string, string>();
+
+  return {
+    items,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (refuseWrites) {
+        throw new Error("quota");
+      }
+
+      items.set(key, value);
+    },
+  };
+}
+
+function fakeRoot(): ThemeTarget & { attrs: Map<string, string>; props: Map<string, string> } {
+  const attrs = new Map<string, string>();
+  const props = new Map<string, string>();
+
+  return {
+    attrs,
+    props,
+    setAttribute: (name, value) => void attrs.set(name, value),
+    removeAttribute: (name) => void attrs.delete(name),
+    style: {
+      setProperty: (name, value) => void props.set(name, value ?? ""),
+      removeProperty: (name) => {
+        props.delete(name);
+        return "";
+      },
+    },
+  };
+}
+
+const quiet = <T>(run: () => T): T => {
+  const warn = console.warn;
+
+  console.warn = () => {};
+
+  try {
+    return run();
+  } finally {
+    console.warn = warn;
+  }
+};
+
+const custom = (name: string) => ({ ...DARK_THEME, name, label: name });
+
+test("a refused write keeps the choice for the page and says so", () => {
+  const store = createThemeStore({ storage: memory(true), root: fakeRoot() });
+
+  quiet(() => store.choose({ kind: "dark" }));
+
+  assert.deepEqual(store.state().choice, { kind: "dark" });
+  assert.equal(store.state().unsaved, true);
+});
+
+test("preview never saves; ending it restores the choice", () => {
+  const storage = memory();
+  const root = fakeRoot();
+  const store = createThemeStore({ storage, root });
+
+  store.choose({ kind: "light" });
+  store.preview({ kind: "named", name: "dracula" });
+  assert.equal(root.attrs.get("data-theme"), "dark");
+  assert.equal(storage.items.get("zenro.theme"), "light");
+
+  store.endPreview();
+  assert.equal(root.attrs.get("data-theme"), "light");
+  assert.equal(root.props.size, 0);
+});
+
+test("custom themes are bounded; deleting the chosen one falls back to system", () => {
+  const storage = memory();
+  const store = createThemeStore({ storage, root: fakeRoot() });
+
+  for (let index = 0; index < MAX_CUSTOM_THEMES; index += 1) {
+    assert.equal(store.addCustom(custom(`custom-t${index}`)).kind, "saved");
+  }
+
+  assert.equal(store.addCustom(custom("custom-extra")).kind, "full");
+  assert.equal(store.addCustom(custom("custom-t3")).kind, "saved");
+
+  store.choose({ kind: "named", name: "custom-t3" });
+  assert.ok(store.removeCustom("custom-t3"));
+  assert.deepEqual(store.state().choice, { kind: "system" });
+  assert.equal(parseCustomThemes(storage.items.get(CUSTOM_THEMES_KEY) ?? null).length, 23);
+});
+
+test("stored custom themes are untrusted: bad roles are dropped", () => {
+  const bad = { ...custom("custom-bad"), colors: { ...DARK_THEME.colors, bg: "red;}" } };
+  const raw = JSON.stringify([custom("custom-ok"), bad, { name: "x" }]);
+
+  assert.deepEqual(
+    quiet(() => parseCustomThemes(raw)).map((theme) => theme.name),
+    ["custom-ok"],
+  );
+  assert.deepEqual(
+    quiet(() => parseCustomThemes("{")),
+    [],
+  );
+});
+
+const BOOT = /<script id="theme-boot">([\s\S]*?)<\/script>/.exec(
+  readFileSync(join(import.meta.dirname, "../../index.html"), "utf8"),
+)?.[1];
+
+function boot(storage: ReturnType<typeof memory>) {
+  const root = fakeRoot();
+
+  new Function("localStorage", "document", BOOT ?? "")(storage, { documentElement: root });
+  return root;
+}
+
+test("index.html boot script applies what the store cached", () => {
+  const storage = memory();
+  const store = createThemeStore({ storage, root: fakeRoot() });
+
+  store.choose({ kind: "named", name: "tokyo-night" });
+
+  const root = boot(storage);
+
+  assert.equal(root.attrs.get("data-theme"), "dark");
+  assert.equal(root.props.get("--bg"), "#1a1b26");
+
+  store.choose({ kind: "dark" });
+  assert.equal(boot(storage).props.size, 0);
+  assert.equal(boot(storage).attrs.get("data-theme"), "dark");
+});

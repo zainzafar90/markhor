@@ -34,6 +34,7 @@ import "./styles/publish.css";
 import "./styles/diff.css";
 import "./styles/right-pane-sheet.css";
 import "./styles/modal.css";
+import "./styles/theme.css";
 import "./styles/folder-browser.css";
 import "./styles/workspace-views.css";
 import "./styles/dev.css";
