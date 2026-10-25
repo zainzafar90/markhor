@@ -2,7 +2,9 @@ import { json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import {
   readProjectSearchResults,
+  readProjectSearchWarm,
   type ProjectSearchResults,
+  type ProjectSearchWarm,
 } from "../contract/project-search-contract.ts";
 import { searchParams, type ParsedQuery } from "./project-search-query.ts";
 
@@ -12,6 +14,8 @@ export type ProjectSearchApi = {
     query: ParsedQuery,
     signal?: AbortSignal,
   ): Promise<ApiResult<ProjectSearchResults>>;
+  /* starts the folder's search index; the reply never waits for it */
+  warmProjectSearch(conversationId: string): Promise<ApiResult<ProjectSearchWarm>>;
 };
 
 export function createHttpProjectSearchApi(call: HttpCall): ProjectSearchApi {
@@ -24,6 +28,13 @@ export function createHttpProjectSearchApi(call: HttpCall): ProjectSearchApi {
         undefined,
         undefined,
         signal,
+      ),
+    warmProjectSearch: (conversationId) =>
+      call(
+        "POST",
+        `/v1/conversations/${encodeURIComponent(conversationId)}/project-search/warm`,
+        json(readProjectSearchWarm),
+        {},
       ),
   };
 }

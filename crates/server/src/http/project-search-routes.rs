@@ -3,15 +3,16 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
-use zenro_contract::project_search::ProjectSearchResults;
+use zenro_contract::project_search::{ProjectSearchResults, ProjectSearchWarm};
 
 use crate::http::error::ApiError;
 use crate::http::file_routes::chat_root;
+use crate::project_search::index_run::warm;
 use crate::project_search::request::SearchParams;
 use crate::project_search::run::search;
 use crate::server_app::App;
 
-/* a read; the client aborting the fetch drops this future and kills git */
+/* a read; the client aborting the fetch drops this future and stops the scan */
 pub async fn get_project_search(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,
@@ -23,7 +24,7 @@ pub async fn get_project_search(
         .validate()
         .map_err(|error| ApiError::from_op(env, error))?;
     let root = chat_root(&app, &conversation_id).await?;
-    let searched = search(&root, &request)
+    let searched = search(&root, &request, &app.search_index)
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
@@ -34,5 +35,19 @@ pub async fn get_project_search(
         files: searched.files,
         capped: searched.capped,
         partial: searched.partial,
+        indexing: searched.indexing,
+    }))
+}
+
+/* a focused chat asks for its folder's index; this never waits for it */
+pub async fn post_project_search_warm(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+) -> Result<Json<ProjectSearchWarm>, ApiError> {
+    let root = chat_root(&app, &conversation_id).await?;
+
+    Ok(Json(ProjectSearchWarm {
+        environment_id: app.environment_id(),
+        state: warm(&app.search_index, &root),
     }))
 }
