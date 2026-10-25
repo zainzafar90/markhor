@@ -5,6 +5,7 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 use zenro_contract::command::SubmitCommand;
+use zenro_contract::conversation_marks::MarkChange;
 use zenro_contract::event::{Event, EventEnvelope};
 use zenro_contract::write::{CreateConversation, RenameConversation};
 
@@ -71,6 +72,18 @@ fn rename_rejects_unknown_fields_and_sources() {
     event["data"]["source"] = Value::String("agent".to_owned());
 
     assert!(serde_json::from_value::<EventEnvelope>(event).is_err());
+}
+
+#[test]
+fn mark_changes_reject_unknown_marks_and_fields() {
+    let mut body = read_fixture("conversation-mark-seen");
+
+    assert!(serde_json::from_value::<MarkChange>(body.clone()).is_ok());
+
+    body["pinned"] = Value::Bool(true);
+
+    assert!(serde_json::from_value::<MarkChange>(body).is_err());
+    assert!(serde_json::from_value::<MarkChange>(serde_json::json!({ "mark": "unread" })).is_err());
 }
 
 #[test]

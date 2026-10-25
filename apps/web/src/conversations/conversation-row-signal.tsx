@@ -1,12 +1,8 @@
 import type { ReactElement } from "react";
 
-import { exactTime, relativeTime } from "./relative-time.ts";
 import type { RowSignal } from "./sidebar-row-signal.ts";
 
-export function ConversationRowSignal(props: {
-  signal: RowSignal;
-  now: number;
-}): ReactElement | null {
+export function ConversationRowSignal(props: { signal: RowSignal }): ReactElement | null {
   const { signal } = props;
 
   switch (signal.kind) {
@@ -25,19 +21,6 @@ export function ConversationRowSignal(props: {
         <span className={signal.tone === "danger" ? "badge badge-red" : "badge"}>
           {signal.label}
         </span>
-      );
-    }
-    case "time": {
-      const label = relativeTime(signal.at, props.now);
-
-      if (label === null) {
-        return null;
-      }
-
-      return (
-        <time className="row-time tabular" dateTime={signal.at} title={exactTime(signal.at)}>
-          {label}
-        </time>
       );
     }
     case "none": {

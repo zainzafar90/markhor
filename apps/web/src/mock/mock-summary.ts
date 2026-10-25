@@ -6,6 +6,7 @@ import type {
 import { hasPendingMockApproval } from "./mock-approval.ts";
 import { hasPendingMockQuestion } from "./mock-question.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
+import { mockMarks, mockOutputSeqs } from "./mock-marks.ts";
 import { mockSettingsRevision } from "./mock-models.ts";
 
 /* a pending approval or question outranks running */
@@ -50,7 +51,11 @@ function attentionOf(
   return hasPendingMockApproval(journal, conversation.id) ? "approval" : "recovery";
 }
 
-function summaryOf(journal: MockJournal, conversation: MockConversation): ConversationSummary {
+function summaryOf(
+  journal: MockJournal,
+  conversation: MockConversation,
+  outputs: ReadonlyMap<string, number>,
+): ConversationSummary {
   const status = statusOf(journal, conversation);
 
   return {
@@ -66,12 +71,16 @@ function summaryOf(journal: MockJournal, conversation: MockConversation): Conver
     project_id: conversation.projectId,
     worktree_id: conversation.worktreeId,
     archived: conversation.archivedAt !== null,
+    output_seq: outputs.get(conversation.id) ?? 0,
+    marks: mockMarks(journal, conversation.id),
   };
 }
 
 export function summarize(journal: MockJournal, archived = false): ConversationSummary[] {
+  const outputs = mockOutputSeqs(journal);
+
   return [...journal.conversations.values()]
     .filter((conversation) => (conversation.archivedAt !== null) === archived)
-    .map((conversation) => summaryOf(journal, conversation))
+    .map((conversation) => summaryOf(journal, conversation, outputs))
     .toSorted((left, right) => right.last_activity_at.localeCompare(left.last_activity_at));
 }
