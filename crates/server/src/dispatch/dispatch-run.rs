@@ -166,5 +166,8 @@ pub async fn finish(
 
     ctx.store
         .write(move |tx| record_end(tx, &scope, outcome))
-        .await
+        .await?;
+    ctx.checkpoints.run_settled(&scope).await;
+
+    Ok(())
 }

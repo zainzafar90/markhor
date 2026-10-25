@@ -38,49 +38,130 @@ pub struct UntrackedPlan {
     pub skipped_total: u64,
 }
 
-/* which untracked files fit the budgets; size None means gone */
-pub fn plan_untracked(
-    entries: Vec<Vec<u8>>,
-    size_of: impl Fn(&str) -> Option<u64>,
-) -> UntrackedPlan {
+/* what git calls untracked: a loose file, or a wholly untracked folder */
+#[derive(Debug)]
+pub enum Unit {
+    File(Vec<u8>),
+    /* files is None when the folder held more than the budget */
+    Dir {
+        path: Vec<u8>,
+        files: Option<Vec<Vec<u8>>>,
+    },
+}
+
+struct Costed {
+    path: String,
+    files: Vec<String>,
+    bytes: u64,
+}
+
+type SizeOf<'a> = &'a dyn Fn(&str) -> Option<u64>;
+
+/* what fits the budgets; the biggest units go first, so source keeps showing */
+pub fn plan_untracked(units: Vec<Unit>, size_of: SizeOf) -> UntrackedPlan {
     let mut plan = UntrackedPlan::default();
-    let mut bytes = 0_u64;
+    let mut costed = Vec::new();
 
-    for raw in entries {
-        let Ok(path) = String::from_utf8(raw) else {
-            skip(&mut plan, "(not utf-8)".to_owned(), SkipWhy::BadName);
-            continue;
-        };
-
-        if path.starts_with(".zenro-worktrees/") {
-            continue;
-        }
-
-        let verdict = if path.ends_with('/') {
-            Some(SkipWhy::NestedRepo)
-        } else {
-            match size_of(&path) {
-                None => continue,
-                Some(size) if size > MAX_FILE_BYTES => Some(SkipWhy::TooBig),
-                Some(size) if over_budget(&plan, bytes, size) => Some(SkipWhy::OverBudget),
-                Some(size) => {
-                    bytes += size;
-                    None
-                }
-            }
-        };
-
-        match verdict {
-            None => plan.accepted.push(path),
-            Some(why) => skip(&mut plan, path, why),
-        }
+    for unit in units {
+        costed.extend(cost(unit, &mut plan, size_of));
     }
+
+    let mut files: usize = costed.iter().map(|unit| unit.files.len()).sum();
+    let mut bytes: u64 = costed.iter().map(|unit| unit.bytes).sum();
+
+    if files > MAX_FILES || bytes > MAX_TOTAL_BYTES {
+        drop_biggest(&mut costed, &mut plan, &mut files, &mut bytes);
+    }
+
+    plan.accepted = costed.into_iter().flat_map(|unit| unit.files).collect();
 
     plan
 }
 
-fn over_budget(plan: &UntrackedPlan, bytes: u64, size: u64) -> bool {
-    plan.accepted.len() >= MAX_FILES || bytes + size > MAX_TOTAL_BYTES
+fn cost(unit: Unit, plan: &mut UntrackedPlan, size_of: SizeOf) -> Option<Costed> {
+    let (raw_path, listed) = match unit {
+        Unit::File(path) => (path.clone(), Some(vec![path])),
+        Unit::Dir { path, files } => (path, files),
+    };
+    let Ok(path) = String::from_utf8(raw_path) else {
+        skip(plan, "(not utf-8)".to_owned(), SkipWhy::BadName);
+
+        return None;
+    };
+
+    if path.starts_with(".zenro-worktrees/") {
+        return None;
+    }
+
+    let Some(listed) = listed else {
+        skip(plan, path, SkipWhy::OverBudget);
+
+        return None;
+    };
+    let mut unit = Costed {
+        path,
+        files: Vec::new(),
+        bytes: 0,
+    };
+
+    for raw in listed {
+        keep_file(raw, &mut unit, plan, size_of);
+    }
+
+    (!unit.files.is_empty()).then_some(unit)
+}
+
+fn keep_file(raw: Vec<u8>, unit: &mut Costed, plan: &mut UntrackedPlan, size_of: SizeOf) {
+    let Ok(file) = String::from_utf8(raw) else {
+        return skip(plan, "(not utf-8)".to_owned(), SkipWhy::BadName);
+    };
+
+    if file.ends_with('/') {
+        return skip(plan, file, SkipWhy::NestedRepo);
+    }
+
+    match size_of(&file) {
+        None => {}
+        Some(size) if size > MAX_FILE_BYTES => skip(plan, file, SkipWhy::TooBig),
+        Some(size) => {
+            unit.bytes += size;
+            unit.files.push(file);
+        }
+    }
+}
+
+fn drop_biggest(
+    costed: &mut Vec<Costed>,
+    plan: &mut UntrackedPlan,
+    files: &mut usize,
+    bytes: &mut u64,
+) {
+    let weight = |unit: &Costed| {
+        (unit.files.len() as f64 / MAX_FILES as f64).max(unit.bytes as f64 / MAX_TOTAL_BYTES as f64)
+    };
+    let mut order: Vec<usize> = (0..costed.len()).collect();
+
+    order.sort_by(|a, b| weight(&costed[*b]).total_cmp(&weight(&costed[*a])));
+
+    let mut doomed = Vec::new();
+
+    for at in order {
+        if *files <= MAX_FILES && *bytes <= MAX_TOTAL_BYTES {
+            break;
+        }
+
+        *files -= costed[at].files.len();
+        *bytes -= costed[at].bytes;
+        doomed.push(at);
+    }
+
+    doomed.sort_unstable_by(|a, b| b.cmp(a));
+
+    for at in doomed {
+        let unit = costed.remove(at);
+
+        skip(plan, unit.path, SkipWhy::OverBudget);
+    }
 }
 
 fn skip(plan: &mut UntrackedPlan, path: String, why: SkipWhy) {
@@ -97,3 +178,7 @@ pub fn size_on_disk(root: &Path, relative: &str) -> Option<u64> {
         .ok()
         .map(|meta| meta.len())
 }
+
+#[cfg(test)]
+#[path = "checkpoint-untracked-tests.rs"]
+mod tests;

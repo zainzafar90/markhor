@@ -1,8 +1,9 @@
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::checkpoint::{CheckpointFacts, FileChange};
+use zenro_contract::checkpoint::{CheckpointFacts, CheckpointKind, FileChange};
 use zenro_contract::event::Event;
 use zenro_contract::ids::{CommandId, ConversationId, ProjectId, RunId};
 
+use crate::checkpoint::prune_rows::{KEEP_TURNS, drop_old_turns};
 use crate::checkpoint::untracked::Skipped;
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::{NewEvent, append, now};
@@ -93,6 +94,10 @@ pub fn insert_checkpoint(conn: &Connection, new: NewCheckpoint) -> Result<(), Op
 
     for skipped in &new.skips {
         skip.execute(params![run, kind, chat, skipped.path, skipped.why.as_str()])?;
+    }
+
+    if new.facts.kind == CheckpointKind::End {
+        drop_old_turns(conn, subject.conversation_id, KEEP_TURNS)?;
     }
 
     append(

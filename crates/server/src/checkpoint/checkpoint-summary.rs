@@ -111,3 +111,7 @@ fn join_counts(named: Vec<Named>, counts: HashMap<String, (u64, u64)>) -> Summar
 fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
+
+#[cfg(test)]
+#[path = "checkpoint-summary-tests.rs"]
+mod tests;

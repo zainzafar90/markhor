@@ -8,6 +8,10 @@ mod facts;
 mod git;
 #[path = "checkpoint-locate.rs"]
 mod locate;
+#[path = "checkpoint-prune.rs"]
+mod prune;
+#[path = "checkpoint-prune-rows.rs"]
+mod prune_rows;
 #[path = "checkpoint-restore.rs"]
 mod restore;
 #[path = "checkpoint-restore-files.rs"]
@@ -30,5 +34,7 @@ mod store;
 mod summary;
 #[path = "checkpoint-untracked.rs"]
 mod untracked;
+#[path = "checkpoint-untracked-list.rs"]
+mod untracked_list;
 
 pub use service::Checkpoints;

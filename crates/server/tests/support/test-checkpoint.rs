@@ -7,14 +7,13 @@ use sha2::{Digest, Sha256};
 use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
 use zenro_contract::adapter::TurnEndStatus;
 use zenro_contract::command::CommandStatus;
-use zenro_contract::ids::{CommandId, ConversationId, ProjectId, RunId};
+use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::control::reached;
 use crate::support::flow::{send_new, wait_status};
 use crate::support::recovery::database;
 use crate::support::server::TestServer;
-use crate::support::steer::started_run;
 use crate::support::workspace::{home, make_repo, new_chat, open_project};
 
 pub struct Rig {
@@ -89,13 +88,26 @@ pub async fn turn_ending(
 
     reached(&rig.barriers, Point::MidStream).await;
 
-    let run = started_run(&rig.client, rig.chat).await;
+    /* the start row exists before the agent does; the journal may lag */
+    let run = latest_start(&rig.server.data_dir);
 
     edit(&rig.repo);
     rig.barriers.release(Point::MidStream);
     wait_status(&rig.client, rig.chat, command, settled).await;
 
     run
+}
+
+pub fn latest_start(dir: &Path) -> RunId {
+    let text: String = database(dir)
+        .query_row(
+            "SELECT run_id FROM checkpoints WHERE kind = 'start' ORDER BY checkpoint_id DESC LIMIT 1",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+
+    RunId(text.parse().unwrap())
 }
 
 pub fn rows(dir: &Path) -> Vec<Row> {

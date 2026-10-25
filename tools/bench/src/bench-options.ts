@@ -26,10 +26,15 @@ export type Sizes = {
   findSamples: number;
   stripRuns: number;
   findStreamSeconds: number;
+  /* S19: the small repo, turns per repo, turns of the growth run */
+  checkpointSmallFiles: number;
+  checkpointTurns: number;
+  checkpointGrowthTurns: number;
 };
 
 /* input (S9, S10) is Chromium only */
-export const GROUPS = ["phase", "import", "composer", "input", "layout"] as const;
+/* checkpoints (S19) needs no browser */
+export const GROUPS = ["phase", "import", "composer", "input", "layout", "checkpoints"] as const;
 
 export type Group = (typeof GROUPS)[number];
 
@@ -72,6 +77,9 @@ const FULL: Sizes = {
   findSamples: 20,
   stripRuns: 10,
   findStreamSeconds: 30,
+  checkpointSmallFiles: 10_000,
+  checkpointTurns: 30,
+  checkpointGrowthTurns: 100,
 };
 
 const QUICK: Sizes = {
@@ -89,6 +97,8 @@ const QUICK: Sizes = {
   findSamples: 8,
   stripRuns: 4,
   findStreamSeconds: 10,
+  checkpointTurns: 12,
+  checkpointGrowthTurns: 40,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -103,8 +113,12 @@ function parseGroup(value: string): Group {
   return group;
 }
 
-/* S9 and S10 drive Chromium only */
+/* S9 and S10 drive Chromium only; S19 drives no browser, so one lane is enough */
 function enginesFor(groups: readonly Group[], chosen: readonly Engine[] | null): readonly Engine[] {
+  if (groups.every((group) => group === "checkpoints")) {
+    return chosen ?? ["chromium"];
+  }
+
   if (!groups.includes("input")) {
     return chosen ?? ENGINES;
   }
