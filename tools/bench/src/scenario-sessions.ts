@@ -1,8 +1,7 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { promisify } from "node:util";
+
+import { withDataDir } from "./bench-data-dir.ts";
 
 const run = promisify(execFile);
 
@@ -54,16 +53,12 @@ function readResult(text: string): SessionsResult {
 
 /* S15: fixture tree, then list and import through a server */
 export async function runSessions(binary: string, sessions: number): Promise<SessionsResult> {
-  const dir = await mkdtemp(join(tmpdir(), "zenro-sessions-"));
-
-  try {
+  return withDataDir(async (dir) => {
     const { stdout } = await run(binary, ["--dir", dir, "--sessions", String(sessions)], {
       timeout: 600_000,
       maxBuffer: 1 << 20,
     });
 
     return readResult(stdout.trim());
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
+  });
 }

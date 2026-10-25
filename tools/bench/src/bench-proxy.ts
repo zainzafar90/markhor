@@ -13,7 +13,25 @@ export type CutProxy = {
   close(): Promise<void>;
 };
 
-export async function startCutProxy(upstream: ZenroServer): Promise<CutProxy> {
+/* requests reach the server delayMs late */
+function forward(from: Socket, to: Socket, delayMs: number): void {
+  if (delayMs === 0) {
+    from.pipe(to);
+    return;
+  }
+
+  from.on("data", (chunk: Buffer) => {
+    setTimeout(() => {
+      if (!to.destroyed) {
+        to.write(chunk);
+      }
+    }, delayMs);
+  });
+  from.on("end", () => setTimeout(() => to.end(), delayMs));
+}
+
+/* delayMs: a slow network for every request */
+export async function startCutProxy(upstream: ZenroServer, delayMs = 0): Promise<CutProxy> {
   const target = new URL(upstream.origin);
   const sockets = new Set<Socket>();
   const log = createByteLog();
@@ -44,7 +62,7 @@ export async function startCutProxy(upstream: ZenroServer): Promise<CutProxy> {
       url = path === null ? url : `${origin}${path}`;
     });
     server.on("data", (chunk: Buffer) => log.note(chunk.byteLength, url));
-    client.pipe(server);
+    forward(client, server, delayMs);
     server.pipe(client);
     client.on("error", drop).on("close", drop);
     server.on("error", drop).on("close", drop);

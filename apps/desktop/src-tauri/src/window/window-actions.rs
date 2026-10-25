@@ -1,8 +1,11 @@
 use tauri::{AppHandle, Manager, WebviewUrl};
+use zenro_contract::ids::ConversationId;
 
-use crate::server::origin::{chat_url, origin_of};
+use crate::server::origin::chat_url;
 use crate::shell::state::Shell;
-use crate::window::main::{focus, focus_or_open, local_page, open_window, windows};
+use crate::window::main::{
+    focus, focus_or_open, local_page, open_window, report, shows_server, windows,
+};
 
 const ZOOM_STEP: f64 = 0.1;
 
@@ -12,23 +15,21 @@ pub enum Zoom {
     Reset,
 }
 
-/* chat id is a checked uuid before this */
-pub fn open_chat(app: &AppHandle, id: &str) {
+pub fn open_chat(app: &AppHandle, id: ConversationId) {
+    let id = id.to_string();
     let shell = app.state::<Shell>();
-    let origin = shell.server_origin();
-    let on_server = windows(app).into_iter().find(|window| {
-        let current = window
-            .url()
-            .ok()
-            .and_then(|url| origin_of(url.as_str()).ok());
-
-        current.is_some() && current == origin
+    let on_server = shell.server_origin().and_then(|origin| {
+        windows(app)
+            .into_iter()
+            .find(|window| shows_server(window, &origin))
     });
 
     match on_server {
         Some(window) => {
             focus(&window);
-            let _ = window.eval(format!("window.__zenroShell?.openChat({id:?})"));
+            let opened = window.eval(format!("window.__zenroShell?.openChat({id:?})"));
+
+            report(&window, "open chat", opened);
         }
         None => {
             shell.lock().pending_chat = Some(id.to_owned());
@@ -43,7 +44,9 @@ pub fn open_chat(app: &AppHandle, id: &str) {
 pub fn focus_composer(app: &AppHandle) {
     match focus_or_open(app) {
         Ok(window) => {
-            let _ = window.eval("window.__zenroShell?.focusComposer()");
+            let focused = window.eval("window.__zenroShell?.focusComposer()");
+
+            report(&window, "focus the composer", focused);
         }
         Err(error) => log::warn!("cannot show Zenro: {error}"),
     }
@@ -81,12 +84,12 @@ pub fn zoom(app: &AppHandle, change: Zoom) {
     };
 
     for window in windows(app) {
-        let _ = window.set_zoom(level);
+        report(&window, "zoom", window.set_zoom(level));
     }
 }
 
 pub fn wake_pages(app: &AppHandle) {
     for window in windows(app) {
-        let _ = window.eval("window.__zenroShell?.wake()");
+        report(&window, "wake", window.eval("window.__zenroShell?.wake()"));
     }
 }

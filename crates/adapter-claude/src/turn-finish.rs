@@ -33,6 +33,26 @@ pub async fn finish(
     process.stdin = std::mem::replace(&mut driver.stdin, StdinLink::closed());
     process.carry = std::mem::take(&mut driver.carry);
     process.carry.model = driver.normalizer.model().map(str::to_owned);
+
+    let replies = WakeReplies {
+        conversation_id: request.conversation_id,
+        notes,
+    };
+
+    if matches!(outcome, Outcome::ModeDrift) && process.carry.busy() {
+        let parked = ParkedClaude::park(process, timeouts, replies);
+        let ended = AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            error: Some("Claude changed plan mode while background work remains active".into()),
+        };
+
+        parking
+            .park_and_report(request.conversation_id, parked, events, ended)
+            .await;
+
+        return;
+    }
+
     process.carry.wake_open = false;
 
     /* background work outlives a cold turn */
@@ -40,10 +60,6 @@ pub async fn finish(
     let parkable = wanted && !driver.plan_switched && driver.steering.settled();
 
     if parkable && completed_by_agent(&outcome) && process.alive() {
-        let replies = WakeReplies {
-            conversation_id: request.conversation_id,
-            notes,
-        };
         let parked = ParkedClaude::park(process, timeouts, replies);
         let end = AdapterEvent::Ended {
             status: TurnEndStatus::Completed,
@@ -103,6 +119,10 @@ pub async fn finish(
             Some("adapter shut down".into()),
         )),
         Outcome::ConsumerGone => None,
+        Outcome::WakeSettled | Outcome::ModeDrift => Some(TurnEnd::new(
+            TurnEndStatus::Failed,
+            Some("Claude mode could not be validated before the prompt".into()),
+        )),
     };
 
     send_end(events, end).await;
@@ -140,6 +160,11 @@ pub async fn retire(process: ClaudeProcess, timeouts: &Timeouts) {
         mut child, group, ..
     } = process;
 
+    group.settle_refresh().await;
     group.kill();
     stop_process(&mut child, group, timeouts).await;
 }
+
+#[cfg(test)]
+#[path = "retirement-refresh-tests.rs"]
+mod retirement_refresh_tests;

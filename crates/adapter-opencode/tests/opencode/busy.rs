@@ -21,29 +21,57 @@ fn resumed(fake: &FakeOpenCode) -> TurnRequest {
     }
 }
 
-fn paths(fake: &FakeOpenCode) -> Vec<String> {
-    fake.requests()
-        .iter()
-        .map(|request| format!("{} {}", request["method"], request["path"]))
-        .collect()
-}
-
 #[tokio::test]
-async fn a_busy_session_is_stopped_before_the_prompt_and_its_old_output_is_not_shown() {
+async fn an_externally_busy_session_is_rejected_before_any_session_write() {
     let fake = busy_fake(1);
     let (_adapter, mut handle) = fake.start(fast_timeouts(), resumed(&fake));
     let events = collect(&mut handle).await;
-    let order = paths(&fake);
-    let at = |call: &str| order.iter().position(|seen| seen == call);
-    let interrupt = at(&format!("\"POST\" \"/api/session/{SESSION}/interrupt\""));
-    let prompt = at(&format!("\"POST\" \"/api/session/{SESSION}/prompt\""));
 
-    assert!(interrupt.is_some() && interrupt < prompt, "{order:?}");
-    assert_eq!(text_of(&events), "NEW");
+    let writes: Vec<_> = fake
+        .requests()
+        .into_iter()
+        .filter(|request| request["method"] != "GET")
+        .collect();
+
+    assert!(writes.is_empty(), "busy session was changed: {writes:?}");
     assert!(matches!(
         ended(&events),
         AdapterEvent::Ended {
-            status: TurnEndStatus::Completed,
+            status: TurnEndStatus::Failed,
+            ..
+        }
+    ));
+}
+
+#[tokio::test]
+async fn buffered_old_start_and_end_cannot_admit_a_new_prompt() {
+    let fake = fake_with(
+        "busy-resume-turn",
+        json!({
+            "busy": { "session": SESSION, "polls": 1 },
+            "busy_events": [
+                { "type": "session.execution.started", "data": { "sessionID": SESSION } },
+                { "type": "session.text.delta", "data": {
+                    "sessionID": SESSION, "assistantMessageID": "msg_old",
+                    "ordinal": 0, "delta": "OLD"
+                } },
+                { "type": "session.execution.succeeded", "data": { "sessionID": SESSION } }
+            ]
+        }),
+    );
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), resumed(&fake));
+    let events = collect(&mut handle).await;
+
+    assert!(
+        fake.calls("POST", &format!("/api/session/{SESSION}/prompt"))
+            .is_empty(),
+        "a prompt was queued behind the buffered execution"
+    );
+    assert_eq!(text_of(&events), "");
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
             ..
         }
     ));
@@ -59,7 +87,7 @@ async fn a_session_that_stays_busy_fails_clearly_and_is_never_prompted() {
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
             error: Some(error),
-        } => assert!(error.contains("still stopping"), "{error}"),
+        } => assert!(error.contains("busy"), "{error}"),
         other => panic!("expected a failed end: {other:?}"),
     }
 
@@ -70,13 +98,37 @@ async fn a_session_that_stays_busy_fails_clearly_and_is_never_prompted() {
 }
 
 #[tokio::test]
+async fn an_unavailable_busy_check_cannot_authorize_session_writes() {
+    let fake = fake_with("text-turn", json!({ "busy_status": 404 }));
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), resumed(&fake));
+    let events = collect(&mut handle).await;
+
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            ..
+        }
+    ));
+    assert!(
+        fake.requests()
+            .iter()
+            .all(|request| request["method"] == "GET")
+    );
+}
+
+#[tokio::test]
 async fn an_idle_resumed_session_is_prompted_without_an_interrupt() {
     let fake = busy_fake(0);
     let (_adapter, mut handle) = fake.start(fast_timeouts(), resumed(&fake));
 
     collect(&mut handle).await;
 
-    let order = paths(&fake);
+    let order: Vec<String> = fake
+        .requests()
+        .iter()
+        .map(|request| format!("{} {}", request["method"], request["path"]))
+        .collect();
     let prompt = order
         .iter()
         .position(|seen| seen == &format!("\"POST\" \"/api/session/{SESSION}/prompt\""))

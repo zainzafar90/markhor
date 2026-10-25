@@ -1,4 +1,4 @@
-import { classifyGate, classifyOwn } from "./bench-engine-classes.ts";
+import { classifyGate } from "./bench-engine-classes.ts";
 import {
   judge,
   ratioOf,
@@ -7,7 +7,7 @@ import {
   type Ran,
   type RowBase,
 } from "./bench-engine-verdict.ts";
-import type { Gate } from "./bench-gates.ts";
+import type { Gate } from "./bench-gate-builders.ts";
 
 export type Row = RowBase & Judged;
 
@@ -19,7 +19,7 @@ function cellOf(gate: Gate | undefined, missing: string): Cell {
     return { kind: "not measured", why: missing };
   }
 
-  return { kind: "measured", measured: gate.measured, pass: gate.pass };
+  return { kind: "measured", measured: gate.measured, value: gate.value, pass: gate.pass };
 }
 
 function rowOf(
@@ -54,13 +54,13 @@ function rowOf(
 }
 
 function ownRow(gate: Gate): Row {
-  const webkit: Cell = { kind: "measured", measured: gate.measured, pass: gate.pass };
+  const webkit: Cell = cellOf(gate, "");
 
   return {
     scenario: gate.scenario,
     name: gate.name,
     target: gate.target,
-    classification: classifyOwn(gate),
+    classification: classifyGate(gate),
     chrome: { kind: "n/a", why: "WebKit only" },
     webkit,
     ratio: null,

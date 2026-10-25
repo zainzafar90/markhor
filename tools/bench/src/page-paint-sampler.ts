@@ -20,6 +20,15 @@ export type PaintSample = {
 
 type Reading = { gap: number; height: number; overlap: number | null; top: number | null };
 
+/* runs in the page: px below the view, rounded */
+export function bottomGapInPage(): number {
+  const view = document.querySelector(".transcript");
+
+  return view instanceof HTMLElement
+    ? Math.round(view.scrollHeight - view.clientHeight - view.scrollTop)
+    : Number.NaN;
+}
+
 /* runs in the page; must stay self-contained */
 export function samplePaintedFrames(options: PaintSampleOptions): Promise<PaintSample> {
   const view = document.querySelector(".transcript");

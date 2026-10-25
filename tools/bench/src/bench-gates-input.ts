@@ -1,6 +1,14 @@
-import { KIB, ms, type Gate } from "./bench-gates.ts";
-import { p50And95, within } from "./bench-gates-composer.ts";
-import type { Note } from "./bench-notes.ts";
+import {
+  KIB,
+  MIB,
+  ms,
+  noLongTasks,
+  rssGate,
+  within,
+  worstWithin,
+  type Gate,
+} from "./bench-gate-builders.ts";
+import { p50And95, type Note } from "./bench-notes.ts";
 import { max, percentile } from "./bench-stats.ts";
 import type { AddRun, AttachmentsResult } from "./scenario-attachments.ts";
 import type { SteerResult } from "./scenario-steer.ts";
@@ -12,17 +20,12 @@ export type InputResults = {
   uploads: UploadApiResult;
 };
 
-const MIB = KIB * KIB;
-const RSS_LIMIT_MIB = 250;
-
 const tileMs = (runs: readonly AddRun[]): number[] =>
   runs.map((run) => run.tileAt - run.dispatchedAt);
 const thumbnailMs = (runs: readonly AddRun[]): number[] =>
   runs.map((run) => (run.thumbnailAt ?? Number.NaN) - run.dispatchedAt);
 const readyMs = (runs: readonly AddRun[]): number[] =>
   runs.map((run) => run.readyAt - run.dispatchedAt);
-const longTaskMs = (runs: readonly AddRun[]): number[] =>
-  runs.flatMap((run) => run.longTasks.map((task) => task.duration));
 
 const mb = (runs: readonly AddRun[]): string =>
   `${((runs[0]?.fileBytes ?? Number.NaN) / MIB).toFixed(2)} MiB`;
@@ -31,37 +34,20 @@ function rate(bytes: number, values: readonly number[]): string {
   return `${(bytes / MIB / (percentile(values, 0.5) / 1000)).toFixed(0)} MiB/s at p50`;
 }
 
-function rssGate(scenario: string, name: string, kib: number): Gate {
-  const mib = kib / KIB;
-
-  return {
-    scenario,
-    name,
-    target: `≤ ${RSS_LIMIT_MIB} MiB`,
-    measured: `${mib.toFixed(1)} MiB`,
-    pass: Number.isFinite(mib) && mib <= RSS_LIMIT_MIB,
-  };
-}
-
 function heicProxyGates(jpeg: readonly AddRun[]): Gate[] {
-  const worst = max(thumbnailMs(jpeg));
-  const tasks = longTaskMs(jpeg);
-
   return [
-    {
-      scenario: "S10b",
-      name: "PROXY (not HEIC): 12 MP JPEG → thumbnail painted, worst run",
-      target: "≤ 1500 ms",
-      measured: `${ms(worst)} (${jpeg.length} runs)`,
-      pass: Number.isFinite(worst) && worst <= 1500,
-    },
-    {
-      scenario: "S10b",
-      name: "PROXY (not HEIC): main-thread long tasks, add → thumbnail",
-      target: "none > 50 ms",
-      measured: tasks.length === 0 ? "none" : `${tasks.length}, longest ${ms(max(tasks))}`,
-      pass: tasks.length === 0,
-    },
+    worstWithin(
+      "S10b",
+      "PROXY (not HEIC): 12 MP JPEG → thumbnail painted, worst run",
+      thumbnailMs(jpeg),
+      1500,
+    ),
+    noLongTasks(
+      "S10b",
+      "PROXY (not HEIC): main-thread long tasks, add → thumbnail",
+      jpeg.flatMap((run) => run.longTasks),
+      "none > 50 ms",
+    ),
   ];
 }
 
@@ -93,6 +79,8 @@ export function inputGates({ steer, attachments, uploads }: InputResults): Gate[
       name: "10 MiB file through the web app → tile ready p95",
       target: "≤ 1000 ms (≥ 20 MiB/s)",
       measured: `${ms(uploadP95)}, ${rate(fileBytes, uploadMs)} (${uploadMs.length} runs)`,
+      value: uploadP95,
+      kind: "timing",
       pass: Number.isFinite(uploadP95) && uploadP95 <= 1000,
     },
     within("S10d", "Send with 3 ready images → HTTP ack p95", uploads.sendAckMs, 150),

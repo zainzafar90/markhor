@@ -1,7 +1,7 @@
 import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
-import { openClient } from "./bench-browser.ts";
+import { withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { traceMainThread, type MainThreadTasks } from "./bench-trace.ts";
@@ -60,8 +60,7 @@ async function walk(page: Page): Promise<{ steps: SweepStep[]; panelOpenMs: numb
   const steps: SweepStep[] = [];
   const panelOpenMs: number[] = [];
 
-  if ((await page.evaluate(readShell)).pane !== "closed") {
-    await page.evaluate(closePanel);
+  if (await page.evaluate(closePanel)) {
     await sleep(STEP_MS);
   }
 
@@ -86,10 +85,10 @@ export async function runResizeSweep(
   server: ZenroServer,
 ): Promise<ResizeSweepResult> {
   const id = await createConversation(server, "Resize sweep chat");
-  const client = await openClient(browser, server, id);
-  const { page } = client;
 
-  try {
+  return withClient(browser, server, id, async (client) => {
+    const { page } = client;
+
     await page.setViewportSize({ width: FROM_PX, height: HEIGHT_PX });
 
     for (let turn = 0; turn < PRIOR_TURNS; turn += 1) {
@@ -141,7 +140,5 @@ export async function runResizeSweep(
       hold,
       shorterGapPx,
     };
-  } finally {
-    await client.close();
-  }
+  });
 }

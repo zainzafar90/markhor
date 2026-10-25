@@ -7,7 +7,7 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use crate::server::origin::{has_pair_token, origin_of};
-use crate::shell::settings::LocalServer;
+use crate::shell::settings::{LocalServer, home};
 
 const START_TIMEOUT: Duration = Duration::from_secs(20);
 const SHELL_TIMEOUT: Duration = Duration::from_secs(5);
@@ -19,12 +19,8 @@ pub struct Spawned {
     pub child: Child,
 }
 
-pub fn server_log() -> PathBuf {
-    let home = std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .unwrap_or_default();
-
-    home.join("Library/Logs/zenro/desktop-server.log")
+pub fn server_log() -> Result<PathBuf, String> {
+    Ok(home()?.join("Library/Logs/zenro/desktop-server.log"))
 }
 
 /* Finder apps get launchd's PATH; agents need the user's */
@@ -152,7 +148,7 @@ fn log_tail(log: &Path) -> String {
 }
 
 pub fn start(local: &LocalServer) -> Result<Spawned, String> {
-    let log = server_log();
+    let log = server_log()?;
     let mut child = command(local, &log)?
         .spawn()
         .map_err(|error| format!("cannot start {}: {error}", local.binary.display()))?;
