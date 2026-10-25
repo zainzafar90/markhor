@@ -24,7 +24,7 @@ function stateRows(stash: DraftStash): MenuItem[] {
     return [note("loading", "Loading stashed drafts…")];
   }
 
-  return stash.list.entries.length === 0
+  return stash.list.entries.length === 0 && stash.pendingRestores.length === 0
     ? [note("empty", `No stashed drafts. ${STASH_KEYS} stashes the one you are typing.`)]
     : [];
 }
@@ -33,22 +33,25 @@ function entryRow(
   stash: DraftStash,
   entry: StashSummary,
   onRestore: (e: StashSummary) => void,
+  pending = false,
 ): MenuItem {
   return {
     id: entry.stash_id,
     label: shortPreview(entry.preview),
     hint: savedAgo(entry.saved_at, Date.now()),
     run: () => onRestore(entry),
-    toggle: {
-      label: "Delete this stashed draft",
-      pressed: false,
-      glyph: "×",
-      run: () => stash.remove(entry),
-    },
+    toggle: pending
+      ? undefined
+      : {
+          label: "Delete this stashed draft",
+          pressed: false,
+          glyph: "×",
+          run: () => stash.remove(entry),
+        },
   };
 }
 
-/* save first; a full stash names what it drops */
+/* Full stashes must name the eviction victim. */
 export function StashMenu(props: {
   stash: DraftStash;
   draft: string;
@@ -67,13 +70,22 @@ export function StashMenu(props: {
       ? `Stash, dropping "${shortPreview(dropping.preview, 24)}"`
       : "Stash this draft",
     hint: STASH_KEYS,
-    disabled: props.draft.trim() === "" || stash.saving,
+    disabled:
+      props.draft.trim() === "" ||
+      stash.saving ||
+      stash.list === undefined ||
+      stash.problem !== null,
     run: props.onSave,
   };
   const items = [
     save,
     ...stateRows(stash),
-    ...(stash.list?.entries ?? []).map((entry) => entryRow(stash, entry, props.onRestore)),
+    ...(stash.list?.entries ?? [])
+      .filter(
+        (entry) => !stash.pendingRestores.some((pending) => pending.stash_id === entry.stash_id),
+      )
+      .map((entry) => entryRow(stash, entry, props.onRestore)),
+    ...stash.pendingRestores.map((entry) => entryRow(stash, entry, props.onRestore, true)),
   ];
 
   return (

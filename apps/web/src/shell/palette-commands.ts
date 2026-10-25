@@ -1,6 +1,5 @@
 import type { AppSession } from "../app/app-session.ts";
 import { compactChat } from "../context/compact-chat.ts";
-import type { SearchHit } from "../contract/search-contract.ts";
 import type { SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ActionState } from "../palette/palette-actions.ts";
@@ -14,6 +13,7 @@ export type PaletteInputs = {
   session: AppSession;
   view: MainView;
   selected: string | null;
+  chatEnvKey: string | null;
   panelOpen: boolean;
   hasProjects: boolean;
   newChatKeys: string;
@@ -21,7 +21,6 @@ export type PaletteInputs = {
   creator: ConversationCreator;
   actions: SidebarActions;
   open(id: string): void;
-  openHit(hit: SearchHit): void;
   createChat(): void;
   showView(view: MainView): void;
   setDialog(dialog: ShellDialog): void;
@@ -30,12 +29,13 @@ export type PaletteInputs = {
   closeDrawer(): void;
 };
 
-/* derived each render so disabled rows are never stale */
+/* Disabled actions must follow the current selection. */
 export function paletteActionState(
   inputs: PaletteInputs,
   projectOf: (conversationId: string) => string | null,
 ): ActionState {
-  const chatOpen = inputs.view.kind === "chat" && inputs.selected !== null;
+  const chatOpen =
+    inputs.view.kind === "chat" && inputs.selected !== null && inputs.chatEnvKey !== null;
   let panel: ActionState["panel"] = "unavailable";
 
   if (chatOpen) {
@@ -43,8 +43,12 @@ export function paletteActionState(
   }
 
   const chat =
-    chatOpen && inputs.selected !== null
-      ? { conversationId: inputs.selected, projectId: projectOf(inputs.selected) }
+    chatOpen && inputs.selected !== null && inputs.chatEnvKey !== null
+      ? {
+          envKey: inputs.chatEnvKey,
+          conversationId: inputs.selected,
+          projectId: projectOf(inputs.selected),
+        }
       : null;
 
   return { hasProjects: inputs.hasProjects, panel, newChatKeys: inputs.newChatKeys, chat };
@@ -113,9 +117,17 @@ export function paletteCommands(
       toChat();
       inputs.open(conversationId);
     },
-    openHit(_envKey, hit) {
+    openHit(envKey, hit) {
+      if (envKey !== inputs.session.environment.key) {
+        return;
+      }
+
       toChat();
-      inputs.openHit(hit);
+      inputs.open(hit.conversation_id);
+      void inputs.session.sync.view(hit.conversation_id).jumpTo({
+        blockId: hit.block_id,
+        ordinal: hit.ordinal,
+      });
     },
     newChatIn(envKey, projectId) {
       toChat();
@@ -129,13 +141,11 @@ export function paletteCommands(
 
       inputs.showSettings();
     },
-    openFile(path) {
-      if (inputs.selected !== null) {
-        inputs.setDialog({ kind: "file", conversationId: inputs.selected, path });
-      }
+    openFile(envKey, conversationId, path) {
+      inputs.setDialog({ kind: "file", envKey, conversationId, path });
     },
-    runScript(name) {
-      if (inputs.selected === null) {
+    runScript(envKey, conversationId, name) {
+      if (envKey !== inputs.session.environment.key) {
         return;
       }
 
@@ -143,7 +153,7 @@ export function paletteCommands(
         inputs.togglePanel();
       }
 
-      startScript(inputs.selected, name);
+      startScript(conversationId, name);
     },
   };
 }

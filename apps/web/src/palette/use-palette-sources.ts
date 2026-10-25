@@ -56,7 +56,10 @@ export function usePaletteSources(
   });
   const scriptRows = scripts.data;
   const actionRows = useMemo(
-    () => [...actionItems(actions), ...scriptItems(scriptRows ?? [])],
+    () => [
+      ...actionItems(actions),
+      ...(actions.chat ? scriptItems(scriptRows ?? [], actions.chat) : []),
+    ],
     [actions, scriptRows],
   );
   const text = messageQuery(menu, query);

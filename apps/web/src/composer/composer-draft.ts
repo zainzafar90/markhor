@@ -9,14 +9,18 @@ export function readDraft(conversationId: string): string {
   }
 }
 
-/* drafts are a convenience; storage failures are ignored */
+export function persistDraft(conversationId: string, text: string): void {
+  if (text === "") {
+    localStorage.removeItem(PREFIX + conversationId);
+  } else {
+    localStorage.setItem(PREFIX + conversationId, text);
+  }
+}
+
+/* Only typing may ignore storage failures. */
 export function writeDraft(conversationId: string, text: string): void {
   try {
-    if (text === "") {
-      localStorage.removeItem(PREFIX + conversationId);
-    } else {
-      localStorage.setItem(PREFIX + conversationId, text);
-    }
+    persistDraft(conversationId, text);
   } catch {
     return;
   }
