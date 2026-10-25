@@ -43,7 +43,7 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 /* B13: unknown links do nothing but say so */
 pub fn open_link(app: &AppHandle, link: &str) {
     match parse(link) {
-        Ok(DeepLink::Chat(id)) => open_chat(app, &id),
+        Ok(DeepLink::Chat(id)) => open_chat(app, id),
         Err(reason) => {
             log::warn!("ignored a link: {reason}");
             app.dialog()
@@ -58,6 +58,8 @@ fn setup(app: &AppHandle) -> Result<(), String> {
     if std::env::var_os(PROBE_ENV).is_some() {
         println!("setup_epoch_ms={}", epoch_ms());
     }
+
+    settings::home()?;
 
     let config_dir = app
         .path()
@@ -92,8 +94,9 @@ fn setup(app: &AppHandle) -> Result<(), String> {
         }
     });
 
-    if let Ok(loaded) = settings::load(&path) {
-        register_shortcut(app, loaded.global_shortcut.as_deref());
+    match settings::load(&path) {
+        Ok(loaded) => register_shortcut(app, loaded.global_shortcut.as_deref()),
+        Err(error) => log::warn!("no global shortcut: {error}"),
     }
 
     tauri::async_runtime::spawn(connect(app.clone()));

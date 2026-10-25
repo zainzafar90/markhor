@@ -139,7 +139,7 @@ Developer ID.
   Keychain (service `local.zenro.desktop`). That is an auth change waiting for Zain's OK; it is off by default.
 - **Logs:** `~/Library/Logs/local.zenro.desktop/desktop.log`; a server the app started logs to
   `~/Library/Logs/zenro/desktop-server.log`. Tokens are never logged.
-- **Performance:** [S18](perf/2026-10-25-s18-tauri.md). `node apps/desktop/scripts/s18-measure.mjs` re-measures it
+- **Performance:** [S18](perf/2026-10-25-s18-tauri.md). `cd tools/bench && pnpm bench:desktop` re-measures it
   (needs the release app, `target/release/zenro`, `seed-history` and `apps/web/dist`).
 
 ## Troubleshooting

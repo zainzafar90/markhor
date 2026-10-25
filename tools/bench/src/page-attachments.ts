@@ -60,9 +60,10 @@ export async function addFileInPage(spec: FileSpec): Promise<AddTimes> {
   const type = spec.kind === "bytes" ? "application/octet-stream" : blob.type;
   const file = new File([blob], spec.name, { type });
   const input = document.querySelector<HTMLInputElement>('[data-testid="attachment-input"]');
+  const bench = window.zenroBench;
 
-  if (!input) {
-    throw new Error("no attachment input");
+  if (!input || !bench) {
+    throw new Error("no attachment input or bench probe");
   }
 
   if (document.querySelector(tileSelector)) {
@@ -82,17 +83,10 @@ export async function addFileInPage(spec: FileSpec): Promise<AddTimes> {
   };
   const stamps = new Map<Milestone, Promise<number>>();
   const stamp = (milestone: Milestone): void => {
-    const painted = new Promise<number>((resolve) => {
-      requestAnimationFrame(() => {
-        const channel = new MessageChannel();
-
-        channel.port1.addEventListener("message", () => resolve(performance.now()));
-        channel.port1.start();
-        channel.port2.postMessage(null);
-      });
-    });
-
-    stamps.set(milestone, painted);
+    stamps.set(
+      milestone,
+      bench.paint().then(({ end }) => end),
+    );
   };
 
   const done = new Promise<void>((resolve, reject) => {

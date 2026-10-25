@@ -1,4 +1,5 @@
 import type { ZenroServer } from "./bench-server.ts";
+import { waitUntil } from "./bench-stats.ts";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -24,17 +25,31 @@ export function uuidV7(now: number = Date.now()): string {
   return `${text.slice(0, 8)}-${text.slice(8, 12)}-${text.slice(12, 16)}-${text.slice(16, 20)}-${text.slice(20)}`;
 }
 
+type Body = Record<string, unknown> | Uint8Array<ArrayBuffer>;
+
+function jsonOrBytes(body: Body | undefined): BodyInit | undefined {
+  if (body === undefined || body instanceof Uint8Array) {
+    return body;
+  }
+
+  return JSON.stringify(body);
+}
+
+/* bytes go raw, anything else as JSON */
 export async function call(
   server: ZenroServer,
   method: string,
   path: string,
-  body?: unknown,
+  body?: Body,
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
 ): Promise<unknown> {
+  const auth = { Authorization: `Bearer ${server.token}` };
+  const raw = body instanceof Uint8Array;
   const response = await fetch(`${server.origin}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${server.token}`, "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    headers: raw ? auth : { ...auth, "Content-Type": "application/json" },
+    body: jsonOrBytes(body),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const text = await response.text();
 
@@ -139,4 +154,22 @@ export async function conversationStatuses(server: ZenroServer): Promise<Map<str
   }
 
   return statuses;
+}
+
+/* every chat in ids idle, else a timeout error */
+export async function waitIdle(
+  server: ZenroServer,
+  ids: readonly string[],
+  timeoutMs: number,
+  what: string,
+): Promise<void> {
+  await waitUntil(
+    async () => {
+      const statuses = await conversationStatuses(server);
+
+      return ids.every((id) => statuses.get(id) === "idle");
+    },
+    timeoutMs,
+    what,
+  );
 }

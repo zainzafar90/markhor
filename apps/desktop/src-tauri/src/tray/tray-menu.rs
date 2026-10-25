@@ -4,7 +4,7 @@ use tauri::tray::{TrayIcon, TrayIconBuilder};
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::shell::state::Shell;
-use crate::tray::state::{IconKind, view};
+use crate::tray::state::{IconKind, TrayView, view};
 use crate::window::main::PROBE_ENV;
 use crate::window::probe::epoch_ms;
 
@@ -22,7 +22,7 @@ pub struct TrayHandles {
     status: MenuItem<Wry>,
     runs: MenuItem<Wry>,
     server: MenuItem<Wry>,
-    shown: IconKind,
+    shown: TrayView,
 }
 
 fn icon(kind: IconKind) -> tauri::Result<Image<'static>> {
@@ -36,15 +36,10 @@ fn icon(kind: IconKind) -> tauri::Result<Image<'static>> {
 }
 
 pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let status = MenuItem::with_id(app, STATUS, "Looking for a server…", false, None::<&str>)?;
-    let runs = MenuItem::with_id(
-        app,
-        "tray-runs",
-        "Active runs: unknown",
-        false,
-        None::<&str>,
-    )?;
-    let server = MenuItem::with_id(app, "tray-server", "Server: none", false, None::<&str>)?;
+    let initial = view(&app.state::<Shell>().lock().tray);
+    let status = MenuItem::with_id(app, STATUS, &initial.status, false, None::<&str>)?;
+    let runs = MenuItem::with_id(app, "tray-runs", &initial.runs, false, None::<&str>)?;
+    let server = MenuItem::with_id(app, "tray-server", &initial.server, false, None::<&str>)?;
     let menu = Menu::with_items(
         app,
         &[
@@ -59,7 +54,7 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         ],
     )?;
     let tray = TrayIconBuilder::with_id("zenro")
-        .icon(icon(IconKind::Plain)?)
+        .icon(icon(initial.icon)?)
         .icon_as_template(true)
         .tooltip("Zenro")
         .menu(&menu)
@@ -70,7 +65,7 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         status,
         runs,
         server,
-        shown: IconKind::Plain,
+        shown: initial,
     }));
     Ok(())
 }
@@ -92,9 +87,7 @@ fn refresh_now(app: &AppHandle) {
     let mut handles = handles
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let label = |item: &MenuItem<Wry>| item.text().unwrap_or_default();
-
-    if label(&handles.status) != next.status || label(&handles.runs) != next.runs {
+    if handles.shown.status != next.status || handles.shown.runs != next.runs {
         log::info!(
             "menu bar: {} | {} | {}",
             next.status,
@@ -108,7 +101,7 @@ fn refresh_now(app: &AppHandle) {
     }
 
     let result = (|| -> tauri::Result<()> {
-        if handles.shown != next.icon {
+        if handles.shown.icon != next.icon {
             handles.tray.set_icon(Some(icon(next.icon)?))?;
             handles.tray.set_icon_as_template(true)?;
         }
@@ -124,7 +117,7 @@ fn refresh_now(app: &AppHandle) {
     })();
 
     match result {
-        Ok(()) => handles.shown = next.icon,
+        Ok(()) => handles.shown = next,
         Err(error) => log::warn!("cannot update the menu bar item: {error}"),
     }
 }

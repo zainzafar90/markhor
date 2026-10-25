@@ -1,8 +1,10 @@
 use std::time::Duration;
 
 use reqwest::{Client, StatusCode, header};
-use serde_json::Value;
+use serde::de::DeserializeOwned;
 use tokio::time::{Instant, timeout_at};
+use zenro_contract::block::ConversationList;
+use zenro_contract::reply::EnvironmentInfo;
 
 use crate::tracker::counts::counts;
 use crate::tracker::run::{Publish, TrackerUpdate};
@@ -20,9 +22,13 @@ pub enum Lost {
     After,
 }
 
-async fn get_json(client: &Client, url: String, token: &str) -> Result<Value, Lost> {
+async fn get_json<T: DeserializeOwned>(
+    client: &Client,
+    url: String,
+    token: &str,
+) -> Result<T, Lost> {
     let response = client
-        .get(url)
+        .get(&url)
         .bearer_auth(token)
         .timeout(REQUEST_TIMEOUT)
         .send()
@@ -37,7 +43,10 @@ async fn get_json(client: &Client, url: String, token: &str) -> Result<Value, Lo
         return Err(Lost::Before);
     }
 
-    response.json().await.map_err(|_| Lost::Before)
+    response.json().await.map_err(|error| {
+        log::warn!("{url}: {error}");
+        Lost::Before
+    })
 }
 
 async fn refresh(
@@ -46,27 +55,21 @@ async fn refresh(
     token: &str,
     publish: &Publish,
 ) -> Result<(), Lost> {
-    let list = get_json(client, format!("{origin}/v1/conversations"), token).await?;
-    let counts = counts(&list).map_err(|error| {
-        log::warn!("{origin}: {error}");
-        Lost::Before
-    })?;
+    let list: ConversationList =
+        get_json(client, format!("{origin}/v1/conversations"), token).await?;
 
-    publish(TrackerUpdate::Live(counts));
+    publish(TrackerUpdate::Live(counts(&list)));
     Ok(())
 }
 
 /* refresh counts only when status may change */
 pub async fn follow(client: &Client, origin: &str, token: &str, publish: &Publish) -> Lost {
-    let environment = match get_json(client, format!("{origin}/v1/environment"), token).await {
-        Ok(environment) => environment,
-        Err(lost) => return lost,
-    };
-    let head = |key: &str| environment.get(key).and_then(Value::as_u64);
-    let (Some(seq), Some(generation)) = (head("seq"), head("journal_generation")) else {
-        log::warn!("{origin}: environment has no seq or journal_generation");
-        return Lost::Before;
-    };
+    let environment: EnvironmentInfo =
+        match get_json(client, format!("{origin}/v1/environment"), token).await {
+            Ok(environment) => environment,
+            Err(lost) => return lost,
+        };
+    let (seq, generation) = (environment.seq, environment.journal_generation);
 
     if let Err(lost) = refresh(client, origin, token, publish).await {
         return lost;

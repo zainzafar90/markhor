@@ -1,7 +1,7 @@
 use reqwest::Client;
 use serde::Serialize;
 
-use crate::server::origin::origin_of;
+use crate::server::origin::{has_pair_token, origin_of};
 use crate::server::probe::{Probe, probe};
 use crate::shell::settings::SavedServer;
 
@@ -58,7 +58,7 @@ pub fn candidates(
     list
 }
 
-/* probes run together; the earliest answering Zenro wins */
+/* probes run together; first Zenro in list order wins */
 pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, Vec<Tried>> {
     let probes: Vec<_> = list
         .iter()
@@ -72,7 +72,10 @@ pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, 
     let mut tried = Vec::new();
 
     for (candidate, handle) in list.into_iter().zip(probes) {
-        let result = handle.await.unwrap_or(Probe::Unreachable);
+        let result = handle.await.unwrap_or_else(|error| {
+            log::error!("probe of {} failed: {error}", candidate.origin);
+            Probe::Unreachable
+        });
 
         if result == Probe::Zenro {
             return Ok(candidate);
@@ -86,6 +89,28 @@ pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, 
     }
 
     Err(tried)
+}
+
+/* a pasted address or pair link, checked live */
+pub async fn pair_candidate(
+    client: &Client,
+    address: &str,
+) -> Result<(Candidate, Option<String>), String> {
+    let origin = origin_of(address)?;
+
+    match probe(client, &origin).await {
+        Probe::Zenro => {}
+        Probe::OtherService => return Err(format!("{origin} answers, but it is not Zenro")),
+        Probe::Unreachable => return Err(format!("{origin} does not answer")),
+    }
+
+    let pair_url = has_pair_token(address).then(|| address.trim().to_owned());
+    let candidate = Candidate {
+        name: origin.clone(),
+        origin,
+    };
+
+    Ok((candidate, pair_url))
 }
 
 #[cfg(test)]

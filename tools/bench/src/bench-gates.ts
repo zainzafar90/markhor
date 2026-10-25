@@ -1,3 +1,13 @@
+import {
+  atMost,
+  KIB,
+  MIB,
+  noLongTasks,
+  rssGate,
+  timing,
+  within,
+  type Gate,
+} from "./bench-gate-builders.ts";
 import { max, percentile } from "./bench-stats.ts";
 import type { ColdOpenResult } from "./scenario-cold-open.ts";
 import type { FindResult } from "./scenario-find.ts";
@@ -12,14 +22,6 @@ import type { ScrollResult } from "./scenario-scroll.ts";
 import type { SendFollowResult } from "./scenario-send-follow.ts";
 import type { StreamResult } from "./scenario-stream.ts";
 import type { StripResult } from "./scenario-strip.ts";
-
-export type Gate = {
-  scenario: string;
-  name: string;
-  target: string;
-  measured: string;
-  pass: boolean;
-};
 
 export type Results = {
   open: OpenResult;
@@ -38,34 +40,19 @@ export type Results = {
   findStream: FindStreamResult;
 };
 
-export const KIB = 1024;
-const MIB = 1024 * KIB;
-
-export function ms(value: number): string {
-  return `${value.toFixed(1)} ms`;
-}
-
-function atMost(value: number, limit: number): boolean {
-  return Number.isFinite(value) && value <= limit;
-}
-
 function openGates(open: OpenResult): Gate[] {
   const p95 = percentile(open.warmSwitchMs, 0.95);
   const kib = open.firstPageBytes / KIB;
 
   return [
-    {
-      scenario: "S1",
-      name: "Warm switch p95",
-      target: "≤ 100 ms",
-      measured: ms(p95),
-      pass: atMost(p95, 100),
-    },
+    timing("S1", "Warm switch p95", p95, 100),
     {
       scenario: "S1",
       name: "First page blocks",
       target: "≤ 100",
       measured: String(open.firstPageBlocks),
+      value: open.firstPageBlocks,
+      kind: "server-equal",
       pass: atMost(open.firstPageBlocks, 100),
     },
     {
@@ -73,58 +60,40 @@ function openGates(open: OpenResult): Gate[] {
       name: "First page size",
       target: "≤ 256 KiB",
       measured: `${kib.toFixed(1)} KiB`,
+      value: kib,
+      kind: "server-equal",
       pass: atMost(kib, 256),
     },
   ];
 }
 
-function scrollGates(scroll: ScrollResult): Gate[] {
-  const longest = max(scroll.longTasks.map((task) => task.duration));
-  const count = scroll.longTasks.length;
+/* the S2 and S13 scroll floor */
+export function fpsGate(scenario: string, name: string, fps: number): Gate {
+  return {
+    scenario,
+    name,
+    target: "≥ 55",
+    measured: fps.toFixed(1),
+    value: fps,
+    kind: "plain",
+    pass: Number.isFinite(fps) && fps >= 55,
+  };
+}
 
+function scrollGates(scroll: ScrollResult): Gate[] {
   return [
-    {
-      scenario: "S2",
-      name: "Scroll FPS, average",
-      target: "≥ 55",
-      measured: scroll.fps.toFixed(1),
-      pass: Number.isFinite(scroll.fps) && scroll.fps >= 55,
-    },
-    {
-      scenario: "S2",
-      name: "Long tasks > 50 ms, steady state",
-      target: "none",
-      measured: count === 0 ? "none" : `${count}, longest ${ms(longest)}`,
-      pass: count === 0,
-    },
+    fpsGate("S2", "Scroll FPS, average", scroll.fps),
+    noLongTasks("S2", "Long tasks > 50 ms, steady state", scroll.longTasks),
   ];
 }
 
 function streamGates(stream: StreamResult): Gate[] {
   const { a, b } = stream.clients;
-  const rssMib = max(stream.rssKib) / KIB;
-  const paint = (name: string, samples: number[]): Gate => {
-    const p95 = percentile(samples, 0.95);
-
-    return {
-      scenario: "S3",
-      name: `Event → paint p95, client ${name}`,
-      target: "≤ 50 ms",
-      measured: `${ms(p95)} (${samples.length} samples)`,
-      pass: atMost(p95, 50),
-    };
-  };
 
   return [
-    paint("A", a.paintMs),
-    paint("B", b.paintMs),
-    {
-      scenario: "S3",
-      name: "Server RSS, max",
-      target: "≤ 250 MiB",
-      measured: `${rssMib.toFixed(1)} MiB`,
-      pass: atMost(rssMib, 250),
-    },
+    within("S3", "Event → paint p95, client A", a.paintMs, 50),
+    within("S3", "Event → paint p95, client B", b.paintMs, 50),
+    rssGate("S3", "Server RSS, max", max(stream.rssKib)),
     ...heapGates("S3", "Client A", a.heapAfterWarmup, a.heapAtEnd),
     ...heapGates("S3", "Client B", b.heapAfterWarmup, b.heapAtEnd),
   ];
@@ -145,6 +114,8 @@ function heapGates(scenario: string, who: string, before: number, after: number)
       name: `${who} heap growth`,
       target: `≤ +${allowanceMib.toFixed(1)} MiB (16 MiB cache cap + 15%)`,
       measured: `${beforeMib.toFixed(1)} → ${afterMib.toFixed(1)} MiB (+${(afterMib - beforeMib).toFixed(1)})`,
+      value: afterMib - beforeMib,
+      kind: "heap",
       pass: atMost(afterMib - beforeMib, allowanceMib),
     },
     {
@@ -152,6 +123,8 @@ function heapGates(scenario: string, who: string, before: number, after: number)
       name: `${who} heap`,
       target: `≤ ${CLIENT_BUDGET_MIB} MiB`,
       measured: `${afterMib.toFixed(1)} MiB`,
+      value: afterMib,
+      kind: "heap",
       pass: atMost(afterMib, CLIENT_BUDGET_MIB),
     },
   ];
@@ -166,6 +139,8 @@ function cycleGates(stream: StreamResult): Gate[] {
     name: "Switch and reconnect cycles done during S3",
     target: String(switching.cyclesPlanned),
     measured: String(switching.cyclesDone),
+    value: switching.cyclesDone,
+    kind: "plain",
     pass: switching.cyclesDone === switching.cyclesPlanned,
   };
   const bytes: Gate = {
@@ -176,6 +151,8 @@ function cycleGates(stream: StreamResult): Gate[] {
       catchup.reconnectBytes === 0
         ? "not measured: no reconnect bytes counted"
         : `${(catchup.reconnectBytes / KIB).toFixed(1)} KiB for ${(catchup.missedBytes / KIB).toFixed(1)} KiB missed (${ratio.toFixed(2)}×)`,
+    value: catchup.reconnectBytes / KIB,
+    kind: "plain",
     pass: catchup.reconnectBytes > 0 && atMost(catchup.reconnectBytes, allowance),
   };
 

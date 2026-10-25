@@ -7,7 +7,9 @@
   const invoke = (cmd, args) => {
     const ipc = window.__TAURI_INTERNALS__;
 
-    return ipc ? ipc.invoke(cmd, args).catch(() => undefined) : Promise.resolve();
+    return ipc
+      ? ipc.invoke(cmd, args).catch((error) => console.warn(`zenro shell: ${cmd} failed`, error))
+      : Promise.resolve();
   };
 
   /* event streams are cut on wake */
