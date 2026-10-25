@@ -6,8 +6,6 @@ pub mod files;
 pub mod input;
 #[path = "attachment-row.rs"]
 pub mod row;
-#[path = "attachment-serialization.rs"]
-pub mod serialization;
 #[path = "attachment-serve.rs"]
 pub mod serve;
 #[path = "attachment-sniff.rs"]
