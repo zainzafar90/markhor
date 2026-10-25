@@ -43,8 +43,8 @@ fn unreconciled_runs(conn: &Connection, meta: EnvironmentMeta) -> Result<Vec<Run
         "SELECT c.command_id, c.conversation_id, c.run_id FROM command_states c
          WHERE c.status = 'dispatch_unknown' AND NOT EXISTS (
              SELECT 1 FROM journal j WHERE j.command_id = c.command_id AND j.type = 'run.reconciled')
-         AND (c.run_id IS NOT NULL OR NOT EXISTS (
-             SELECT 1 FROM receipts r WHERE r.command_id = c.command_id AND r.kind = 'steer'))
+         AND (c.run_id IS NOT NULL OR (c.steer_run_id IS NULL AND NOT EXISTS (
+             SELECT 1 FROM receipts r WHERE r.command_id = c.command_id AND r.kind = 'steer')))
          ORDER BY c.queue_position",
     )?;
     let rows = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
@@ -101,6 +101,18 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingRec
             prompt,
             dispatched_at,
             resume,
+            shown_text: shown_text(conn, scope)?,
         },
     }))
+}
+
+/* recovery adds only what the chat lacks */
+fn shown_text(conn: &Connection, scope: &RunScope) -> Result<String, OpError> {
+    Ok(conn.query_row(
+        "SELECT COALESCE(group_concat(text, ''), '') FROM (
+             SELECT text FROM blocks WHERE run_id = ?1 AND kind = 'assistant_text'
+             ORDER BY ordinal)",
+        params![scope.run_id.to_string()],
+        |row| row.get(0),
+    )?)
 }

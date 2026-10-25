@@ -16,6 +16,7 @@ use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL, SETTINGS_REVISION_DDL};
+use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 use crate::store::schema_turns::TURNS_DDL;
 use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
@@ -168,6 +169,11 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 24 {
         conn.execute_batch(BOOKMARKS_DDL)?;
+    }
+
+    if from <= 25 {
+        conn.execute_batch(STEER_RUN_DDL)?;
+        conn.execute_batch(SHARED_PROCESSES_DDL)?;
     }
 
     conn.execute(

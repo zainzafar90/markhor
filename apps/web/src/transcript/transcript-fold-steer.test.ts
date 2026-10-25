@@ -171,3 +171,20 @@ test("a cancelled queued row after the prompt never hides the running turn", () 
   assert.equal(blocks.order().at(-1), "cmd:q");
   assert.equal(runs.activeRunId(blocks), RUN);
 });
+
+test("Send now turns the queued row into a steer at the end, then delivery applies", () => {
+  const blocks = createBlockIndex();
+
+  apply(blocks, accepted("q", "queue_next", "later"));
+  running(blocks);
+  apply(blocks, event("q", { type: "command.promoted", data: {} }));
+
+  const row = blocks.get("cmd:q");
+
+  assert.ok(row?.kind === "user_text" && row.status === "steering");
+  assert.equal(blocks.order().at(-1), "cmd:q");
+  apply(blocks, event("q", { type: "run.steer_delivered", data: {} }));
+  const delivered = blocks.get("cmd:q");
+
+  assert.ok(delivered?.kind === "user_text" && delivered.status === "delivered");
+});

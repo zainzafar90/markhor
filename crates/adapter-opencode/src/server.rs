@@ -1,12 +1,14 @@
 use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use tokio::sync::{oneshot, watch};
+use zenro_contract::adapter::{AdapterNote, AdapterNotes};
 
 use crate::http::Endpoint;
 use crate::server_diagnostics::ServerDiagnostics;
-use crate::server_lease::{BinaryStamp, Current, Lease, Usage, binary_stamp, stop_when_idle};
+use crate::server_idle::stop_when_idle;
+use crate::server_lease::{BinaryStamp, Current, Lease, Usage, binary_stamp};
 use crate::server_start::spawn_server;
 
 #[derive(Debug, Clone)]
@@ -46,7 +48,7 @@ impl ServerProcess {
     fn outdated(&self, binary: Option<&BinaryStamp>) -> bool {
         let changed = matches!((&self.binary, binary), (Some(was), Some(now)) if was != now);
 
-        changed && !self.usage.in_use()
+        changed && self.usage.quiet()
     }
 
     fn starting(&self) -> Starting {
@@ -82,6 +84,7 @@ pub struct ServerSlot {
     start_limit: Duration,
     idle_limit: Duration,
     current: Arc<Current>,
+    notes: OnceLock<AdapterNotes>,
 }
 
 impl ServerSlot {
@@ -90,6 +93,13 @@ impl ServerSlot {
             start_limit,
             idle_limit,
             current: Arc::new(Mutex::new(None)),
+            notes: OnceLock::new(),
+        }
+    }
+
+    pub fn attach(&self, notes: AdapterNotes) {
+        if self.notes.set(notes).is_err() {
+            tracing::warn!("opencode adapter notes were already attached");
         }
     }
 
@@ -117,6 +127,8 @@ impl ServerSlot {
         if let Some(process) = current.as_ref()
             && process.usable(stamp.as_ref())
         {
+            process.usage.serves(cwd);
+
             return Ok(process.starting());
         }
 
@@ -128,12 +140,28 @@ impl ServerSlot {
             Arc::downgrade(&self.current),
             process.usage.clone(),
             self.idle_limit,
+            process.exited.clone(),
         );
 
+        process.usage.serves(cwd);
         process.binary = stamp;
+        self.report(process.group);
         *current = Some(process);
         tokio::spawn(idle);
 
         Ok(starting)
+    }
+
+    /* boot stops it if Zenro crashes */
+    fn report(&self, process_group: u32) {
+        let Some(notes) = self.notes.get() else {
+            tracing::debug!(process_group, "no notes attached for the opencode server");
+
+            return;
+        };
+
+        if let Err(error) = notes.try_send(AdapterNote::SharedProcess { process_group }) {
+            tracing::warn!(process_group, %error, "could not report the shared opencode server");
+        }
     }
 }

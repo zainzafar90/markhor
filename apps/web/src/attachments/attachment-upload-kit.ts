@@ -2,6 +2,7 @@ import type { ApiResult } from "../api/zenro-api.ts";
 import type { AttachmentStatus, NewAttachment } from "../contract/attachment-contract.ts";
 import { ENVIRONMENT, rejected, UNKNOWN } from "../send/send-test-kit.ts";
 import type { AttachmentApi } from "./attachment-api.ts";
+import type { PrepareResult } from "./attachment-prepare.ts";
 
 export type Fault = "unknown" | "lost_reply" | "rewound" | "refused" | "bad_image";
 
@@ -77,4 +78,35 @@ export function fakeUploads(faults: Array<Fault | undefined> = []) {
   };
 
   return { api, log, received: () => row?.received ?? 0 };
+}
+
+export function fakeUrls() {
+  const live = new Set<string>();
+  let next = 0;
+
+  return {
+    live,
+    createObjectURL: (): string => {
+      next += 1;
+      live.add(`blob:${next}`);
+      return `blob:${next}`;
+    },
+    revokeObjectURL: (url: string): void => {
+      live.delete(url);
+    },
+  };
+}
+
+/* a preview-bearing file, held until released */
+export function heldPrepare() {
+  const gate = Promise.withResolvers<void>();
+  const prepare = async (file: File, id: string): Promise<PrepareResult> => {
+    await gate.promise;
+
+    const body = { attachment_id: id, name: file.name, mime: file.type, size: file.size };
+
+    return { ok: true, prepared: { body: { ...body, kind: "file" }, blob: file, preview: file } };
+  };
+
+  return { prepare, release: () => gate.resolve() };
 }

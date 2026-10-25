@@ -1,9 +1,10 @@
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
+    Adapter, AdapterError, AdapterNotes, Capabilities, ProbeReply, TurnHandle, TurnRequest,
+    probe_answer,
 };
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
@@ -42,6 +43,7 @@ pub struct ClaudeAdapter {
     /* dropping this ends every parked process */
     parking: Arc<Parking<ParkedClaude>>,
     process_owner: Option<ProcessOwner>,
+    notes: Arc<OnceLock<AdapterNotes>>,
 }
 
 impl ClaudeAdapter {
@@ -94,6 +96,7 @@ impl Adapter for ClaudeAdapter {
                 config_root: self.config_root.clone(),
             },
             process_owner: self.process_owner.clone(),
+            notes: self.notes.get().cloned(),
         };
 
         runtime.spawn(run_turn(setup));
@@ -166,6 +169,12 @@ impl Adapter for ClaudeAdapter {
     /* rate_limit_event frames during turns */
     fn limits_source(&self) -> LimitsSource {
         LimitsSource::Reported
+    }
+
+    fn attach_notes(&self, notes: AdapterNotes) {
+        if self.notes.set(notes).is_err() {
+            tracing::warn!("claude notes were already attached");
+        }
     }
 
     fn sessions(&self) -> Option<&dyn SessionStore> {

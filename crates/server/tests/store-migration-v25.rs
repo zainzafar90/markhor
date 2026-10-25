@@ -40,7 +40,7 @@ async fn a_v24_server_gains_bookmarks_and_keeps_its_chats() {
         })
         .unwrap();
 
-    assert_eq!(version, 25);
+    assert_eq!(version, 26);
     assert_eq!(marked.status, 200);
     assert!(turns.groups[0].bookmarked);
 

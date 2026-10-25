@@ -6,7 +6,7 @@ use tokio::sync::mpsc;
 use zenro_contract::adapter::{AdapterEvent, SteerInput};
 use zenro_contract::ids::CommandId;
 
-use crate::drive::Driver;
+use crate::drive::{Driver, Outcome};
 use crate::turn_input::text_input;
 use crate::wire::{request_line, text_at};
 
@@ -82,21 +82,34 @@ impl Steers {
 }
 
 impl Driver {
-    pub fn on_steer(&mut self, steer: Option<SteerInput>) {
+    pub async fn on_steer(&mut self, steer: Option<SteerInput>) -> Option<Outcome> {
         let Some(steer) = steer else {
             self.steers.open = false;
 
-            return;
+            return None;
         };
+
+        /* the server sent these declines before the steer */
+        while let Ok(decision) = self.decisions.try_recv() {
+            if let Some(outcome) = self.on_decision(decision).await {
+                return Some(outcome);
+            }
+        }
+
+        while let Ok(answer) = self.answers.try_recv() {
+            self.on_answer(answer);
+        }
 
         if self.session.compacts() {
             tracing::info!(command_id = %steer.command_id, "codex cannot steer a compact turn");
 
-            return;
+            return None;
         }
 
         self.steers.waiting.push_back(steer);
         self.send_steers();
+
+        None
     }
 
     pub fn turn_started(&self) -> bool {

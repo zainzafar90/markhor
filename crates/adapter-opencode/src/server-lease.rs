@@ -1,7 +1,10 @@
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime};
+
+use tokio::sync::Notify;
 
 use crate::server::ServerProcess;
 
@@ -10,7 +13,20 @@ use crate::server::ServerProcess;
 pub struct Usage {
     turns: AtomicUsize,
     hung: AtomicBool,
-    idle_since: Mutex<Instant>,
+    life: Mutex<Life>,
+    /* the last turn let go */
+    pub ended: Notify,
+    /* OpenCode scopes activity by directory */
+    directories: Mutex<BTreeSet<String>>,
+}
+
+#[derive(Debug)]
+struct Life {
+    idle_since: Instant,
+    /* bumped whenever a turn takes or drops */
+    epoch: u64,
+    /* a check since then found no native work */
+    quiet: bool,
 }
 
 /* held while a turn needs the server */
@@ -32,14 +48,28 @@ impl Default for Usage {
         Self {
             turns: AtomicUsize::new(0),
             hung: AtomicBool::new(false),
-            idle_since: Mutex::new(Instant::now()),
+            life: Mutex::new(Life {
+                idle_since: Instant::now(),
+                epoch: 0,
+                quiet: false,
+            }),
+            ended: Notify::new(),
+            directories: Mutex::new(BTreeSet::new()),
         }
+    }
+}
+
+fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    match mutex.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
     }
 }
 
 impl Usage {
     pub fn lease(self: &Arc<Self>) -> Lease {
         self.turns.fetch_add(1, Ordering::SeqCst);
+        self.unsettle();
 
         Lease(self.clone())
     }
@@ -57,60 +87,64 @@ impl Usage {
         self.hung.store(true, Ordering::SeqCst);
     }
 
-    fn idle_for(&self) -> Option<Duration> {
+    pub fn serves(&self, directory: &str) {
+        locked(&self.directories).insert(directory.to_owned());
+    }
+
+    pub fn directories(&self) -> Vec<String> {
+        locked(&self.directories).iter().cloned().collect()
+    }
+
+    pub fn idle_for(&self) -> Option<Duration> {
         if self.in_use() {
             return None;
         }
 
-        let since = match self.idle_since.lock() {
-            Ok(since) => *since,
-            Err(poisoned) => *poisoned.into_inner(),
-        };
+        Some(locked(&self.life).idle_since.elapsed())
+    }
 
-        Some(since.elapsed())
+    /* found native work: wait a full idle period */
+    pub fn touch(&self) {
+        locked(&self.life).idle_since = Instant::now();
+    }
+
+    /* no turn and no known native work */
+    pub fn quiet(&self) -> bool {
+        !self.in_use() && locked(&self.life).quiet
+    }
+
+    pub fn epoch(&self) -> u64 {
+        locked(&self.life).epoch
+    }
+
+    /* ignored when a turn came or went since */
+    pub fn learned(&self, epoch: u64, quiet: bool) {
+        let mut life = locked(&self.life);
+
+        if life.epoch == epoch {
+            life.quiet = quiet;
+        }
+    }
+
+    fn unsettle(&self) {
+        let mut life = locked(&self.life);
+
+        life.epoch += 1;
+        life.quiet = false;
     }
 }
 
 impl Drop for Lease {
     fn drop(&mut self) {
+        self.0.unsettle();
+
         if self.0.turns.fetch_sub(1, Ordering::SeqCst) != 1 {
             return;
         }
 
-        if let Ok(mut since) = self.0.idle_since.lock() {
-            *since = Instant::now();
-        }
+        locked(&self.0.life).idle_since = Instant::now();
+        self.0.ended.notify_one();
     }
 }
 
 pub type Current = Mutex<Option<ServerProcess>>;
-
-/* dropping the process stops the server */
-pub async fn stop_when_idle(slot: Weak<Current>, usage: Arc<Usage>, idle: Duration) {
-    loop {
-        let waited = usage.idle_for().unwrap_or_default();
-
-        tokio::time::sleep(idle.saturating_sub(waited)).await;
-
-        let Some(slot) = slot.upgrade() else {
-            return;
-        };
-        let Ok(mut current) = slot.lock() else {
-            return;
-        };
-        let ours = current
-            .as_ref()
-            .is_some_and(|process| Arc::ptr_eq(&process.usage, &usage));
-
-        if !ours {
-            return;
-        }
-
-        if usage.idle_for().is_some_and(|waited| waited >= idle) {
-            tracing::info!(?idle, "stopping the idle opencode server");
-            *current = None;
-
-            return;
-        }
-    }
-}

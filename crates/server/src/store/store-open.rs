@@ -20,6 +20,7 @@ use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
+use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 use crate::store::schema_turns::TURNS_DDL;
 use crate::store::schema_usage::USAGE_DDL;
@@ -118,6 +119,8 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
             tx.execute_batch(INPUTS_DDL)?;
             tx.execute_batch(IMPORT_DDL)?;
             tx.execute_batch(ATTACHMENTS_DDL)?;
+            tx.execute_batch(STEER_RUN_DDL)?;
+            tx.execute_batch(SHARED_PROCESSES_DDL)?;
             tx.execute_batch(BOOKMARKS_DDL)?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",

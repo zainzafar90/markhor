@@ -21,7 +21,7 @@ import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract
 import { readGitBranchList, readGitStatusReply } from "./git-status-contract.ts";
 import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
 import { readModelsReply } from "./model-list-contract.ts";
-import { readEditCommand, readMoveCommand } from "./queue-edit-contract.ts";
+import { readEditCommand, readMoveCommand, readSteerQueued } from "./queue-edit-contract.ts";
 import {
   readCloneProject,
   readCreateProject,
@@ -41,6 +41,7 @@ const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "chat-settings.json": readChatSettings,
   "command-edit.json": readEditCommand,
   "command-move.json": readMoveCommand,
+  "command-steer-queued.json": readSteerQueued,
   "reply-chat-settings.json": readChatSettingsReply,
   "conversation-archive.json": readArchiveConversation,
   "conversation-create-in-project.json": readCreateConversation,
@@ -115,6 +116,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "event-conversation-created.json": ["project_id"],
   "event-conversation-created-in-project.json": ["project_id"],
   "conversation-archive.json": ["remove_worktree"],
+  "command-steer-queued.json": ["expected_environment_id"],
   "block-page-active-run.json": ["active_run"],
   "chat-settings.json": [
     "subagents",

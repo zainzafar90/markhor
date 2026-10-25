@@ -13,6 +13,8 @@ pub struct ReconcileRequest {
     pub prompt: String,
     pub dispatched_at: String,
     pub resume: bool,
+    /* the run's text the chat already shows */
+    pub shown_text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
