@@ -138,3 +138,24 @@ test("backoff caps at 30 s", async () => {
     assert.equal(api.calls.length, before + 1, `after ${delay} ms`);
   }
 });
+
+test("an offline peer behind the hub keeps the send waiting on the same id", async () => {
+  const api = scriptedApi([
+    () => rejected(503, "peer_unreachable"),
+    () => rejected(504, "peer_no_reply"),
+    (body) => accepted(body, true),
+  ]);
+  const { outbox, storage, clock } = setup(api);
+
+  outbox.send(CONVERSATION, "hello", ENVIRONMENT);
+  await settle();
+  assert.equal(onlyState(outbox), "unconfirmed");
+  assert.equal(storage.items.size, 1);
+
+  await clock.advance(1_000);
+  await clock.advance(2_000);
+
+  assert.equal(api.calls.length, 3);
+  assert.equal(new Set(api.calls.map((call) => JSON.stringify(call))).size, 1);
+  assert.equal(onlyState(outbox), "accepted");
+});
