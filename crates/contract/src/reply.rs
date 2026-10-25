@@ -42,6 +42,9 @@ pub enum ErrorCode {
     GitFailed,
     GitTimeout,
     SettingsConflict,
+    PeerUnreachable,
+    PeerRejected,
+    PeerNoReply,
 }
 
 impl ErrorCode {
@@ -67,10 +70,10 @@ impl ErrorCode {
             | Self::SettingsConflict => 409,
             Self::Unsupported | Self::NotAGitRepo | Self::GhMissing | Self::GhLoggedOut => 422,
             Self::RateLimited => 429,
-            Self::GitFailed => 502,
-            Self::PersistenceFailed => 503,
+            Self::GitFailed | Self::PeerRejected => 502,
+            Self::PersistenceFailed | Self::PeerUnreachable => 503,
             /* unknown outcome; publish converges on retry */
-            Self::GitTimeout => 504,
+            Self::GitTimeout | Self::PeerNoReply => 504,
         }
     }
 }

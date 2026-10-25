@@ -39,6 +39,19 @@ export function currentOriginSpec(): EnvironmentSpec {
   };
 }
 
+/* a hub peer: same origin, the hub's token */
+export function hubPeerSpec(peerId: string): EnvironmentSpec {
+  const baseUrl = `/v1/peers/${encodeURIComponent(peerId)}`;
+  const key = `${window.location.origin}${baseUrl}`;
+
+  return {
+    ref: { key, label: peerId, current: false },
+    api: createHttpApi({ baseUrl, token: readStoredToken }),
+    storage: namespacedStorage(window.localStorage, key),
+    snapshots: browserSnapshots(key, readStoredToken),
+  };
+}
+
 export function pairedSpec(pairing: Pairing): EnvironmentSpec {
   const token = (): string => pairing.token;
 
