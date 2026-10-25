@@ -1,4 +1,5 @@
 import { APPROVAL_STATUSES, type ApprovalStatus } from "./approval-contract.ts";
+import { readOptionalRefs, type AttachmentRef } from "./attachment-contract.ts";
 import { COMMAND_STATUSES, type CommandStatus } from "./command-contract.ts";
 import {
   COMPACTION_KEYS,
@@ -20,7 +21,14 @@ import { readRunEnded, type RunEnded } from "./run-end-contract.ts";
 export { RUN_END_STATUSES, type RunEndStatus } from "./run-end-contract.ts";
 
 export type BlockBody =
-  | { kind: "user_text"; text: string; status: CommandStatus; recovery: Reconciled | null }
+  | {
+      kind: "user_text";
+      text: string;
+      status: CommandStatus;
+      recovery: Reconciled | null;
+      /* absent when the message has none */
+      attachments?: AttachmentRef[];
+    }
   | { kind: "assistant_text"; text: string }
   | { kind: "reasoning"; text: string }
   | {
@@ -82,16 +90,23 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
   compaction: COMPACTION_KEYS,
 };
 
+const OPTIONAL_KEYS: Partial<Record<BlockBody["kind"], readonly string[]>> = {
+  run_status: ["reason"],
+  user_text: ["attachments"],
+};
+
 function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
   switch (kind) {
     case "user_text": {
       const recovery = block.raw("recovery");
+      const attachments = readOptionalRefs(block, "attachments");
 
       return {
         kind,
         text: block.str("text"),
         status: block.oneOf("status", COMMAND_STATUSES),
         recovery: recovery === null ? null : readReconciled(recovery, `${block.path}.recovery`),
+        ...(attachments.length > 0 && { attachments }),
       };
     }
     case "assistant_text":
@@ -145,7 +160,7 @@ export function readBlock(value: unknown, path: string): Block {
     return fail(`${path}.kind`, `unknown block kind "${kind}"`);
   }
 
-  const optional = kind === "run_status" ? ["reason"] : [];
+  const optional = OPTIONAL_KEYS[kind] ?? [];
   const block = readExact(value, path, [...BASE_KEYS, ...BODY_KEYS[kind]], optional);
 
   return {

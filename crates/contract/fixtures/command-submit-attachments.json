@@ -1,0 +1,14 @@
+{
+  "command_id": "01920000-0000-7000-8000-00000000a004",
+  "kind": "queue_next",
+  "text": "",
+  "settings": {
+    "model": null
+  },
+  "expected_run_id": null,
+  "expected_environment_id": "01920000-0000-7000-8000-00000000e001",
+  "attachments": [
+    "01920000-0000-7000-8000-0000000a7001",
+    "01920000-0000-7000-8000-0000000a7002"
+  ]
+}

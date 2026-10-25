@@ -18,6 +18,7 @@ export type KeyIntent =
   | "recall-forward"
   | "stash"
   | "send"
+  | "send-other"
   | "none";
 
 export type KeyContext = {
@@ -77,6 +78,11 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
 
   if ((input.meta || input.ctrl) && !input.alt && !input.shift && input.key.toLowerCase() === "s") {
     return "stash";
+  }
+
+  /* Mod+Enter: steer instead of queue, or back */
+  if (input.key === "Enter" && !input.shift && !input.alt && (input.meta || input.ctrl)) {
+    return "send-other";
   }
 
   if (input.key === "Enter" && !input.shift) {

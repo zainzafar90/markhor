@@ -1,5 +1,6 @@
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
+import { seedAttachmentDemo } from "./mock-demo-attachments.ts";
 import { seedDemoMarks } from "./mock-demo-marks.ts";
 import { fillerTurns, seedConversation, type SeedTool } from "./mock-seed.ts";
 import { seedMacDemo, seedVpsProjects, seedVpsWorkspaceChats } from "./mock-demo-workspace.ts";
@@ -105,6 +106,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
     },
   ]);
   seedVpsWorkspaceChats(api, projects);
+  seedAttachmentDemo(api);
   seedDemoMarks(api);
 
   return api;

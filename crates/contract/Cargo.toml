@@ -7,6 +7,7 @@ publish.workspace = true
 description = "Shared wave 1 contract: ids, commands, events, adapter boundary"
 
 [dependencies]
+base64ct.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

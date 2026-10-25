@@ -76,6 +76,7 @@ impl FakePi {
             keep_warm: false,
             cwd: self.cwd.display().to_string(),
             text: "Say hello".to_owned(),
+            images: Vec::new(),
             model: model.map(str::to_owned),
             native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
             resume,
@@ -105,6 +106,15 @@ impl FakePi {
         self.logged("stdin")
             .lines()
             .map(|line| serde_json::from_str(line).unwrap())
+            .collect()
+    }
+
+    /* the first prompt, then each steer */
+    pub fn prompts(&self) -> Vec<Value> {
+        let sent = self.sent();
+
+        sent.into_iter()
+            .filter(|line| line["type"] == "prompt")
             .collect()
     }
 }

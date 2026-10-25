@@ -1,0 +1,46 @@
+use zenro_contract::attachment::AttachmentRef;
+use zenro_contract::command::CommandStatus;
+use zenro_contract::reconcile::RecoveryNote;
+
+use crate::command::status::parse_status;
+use crate::history::block_row::required;
+use crate::op_error::OpError;
+
+pub fn recovery_note(
+    outcome: Option<String>,
+    evidence: Option<String>,
+    block_id: &str,
+) -> Result<Option<RecoveryNote>, OpError> {
+    match (outcome, evidence) {
+        (None, None) => Ok(None),
+        (Some(outcome), Some(evidence)) => Ok(Some(RecoveryNote {
+            outcome: serde_json::from_value(serde_json::Value::String(outcome)).map_err(|_| {
+                OpError::Persistence(format!("block {block_id} has an unknown recovery outcome"))
+            })?,
+            evidence,
+        })),
+        _ => Err(OpError::Persistence(format!(
+            "block {block_id} has half a recovery note"
+        ))),
+    }
+}
+
+/* imported messages have no command; they were sent */
+pub fn user_status(
+    command: Option<&str>,
+    status: Option<String>,
+    id: &str,
+) -> Result<CommandStatus, OpError> {
+    match (command, status) {
+        (None, None) => Ok(CommandStatus::Completed),
+        (_, status) => parse_status(&required(status, id)?),
+    }
+}
+
+/* NULL: the message carries none */
+pub fn stored_attachments(json: Option<String>) -> Result<Vec<AttachmentRef>, OpError> {
+    match json {
+        Some(json) => Ok(serde_json::from_str(&json)?),
+        None => Ok(Vec::new()),
+    }
+}

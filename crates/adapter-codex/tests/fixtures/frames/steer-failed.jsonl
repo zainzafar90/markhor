@@ -1,0 +1,4 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"inProgress"}}}
+WAIT
+{"id":{{id}},"result":{"turnId":"turn-1"}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"failed","error":{"message":"model error"}}}}

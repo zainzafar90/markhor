@@ -1,0 +1,13 @@
+{
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "kind": "queue_next",
+  "text": "",
+  "model": null,
+  "expected_run_id": null,
+  "attachments": [
+    "01920000-0000-7000-8000-0000000a7001",
+    "01920000-0000-7000-8000-0000000a7002"
+  ],
+  "images_as_files": false,
+  "fingerprint": "465db7a4fcee61853371849a7494d293649596316bbfbc240aba5ce0153be179"
+}

@@ -6,6 +6,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::adapter_select::Adapters;
 use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::command::steer::validate_steer_shape;
 use crate::conversation::settings::valid_model_name;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
@@ -15,23 +16,22 @@ pub fn validate_shape(body: &SubmitCommand) -> Result<(), OpError> {
         valid_model_name(model)?;
     }
 
+    let attached = !body.attachments.is_empty();
+
     match body.kind {
-        CommandKind::Steer => Err(OpError::rejected(
-            ErrorCode::Unsupported,
-            "steer is not supported in wave 1; nothing was stored",
-        )),
-        CommandKind::QueueNext if body.text.trim().is_empty() => {
-            Err(OpError::invalid("queue_next needs non-empty text"))
-        }
+        CommandKind::Steer => validate_steer_shape(body),
+        CommandKind::QueueNext if body.text.trim().is_empty() && !attached => Err(
+            OpError::invalid("queue_next needs non-empty text or an attachment"),
+        ),
         CommandKind::QueueNext if body.expected_run_id.is_some() => Err(OpError::invalid(
             "queue_next must not carry expected_run_id",
         )),
         CommandKind::Interrupt if body.expected_run_id.is_none() => {
             Err(OpError::invalid("interrupt needs expected_run_id"))
         }
-        CommandKind::Interrupt if !body.text.is_empty() => {
-            Err(OpError::invalid("interrupt must not carry text"))
-        }
+        CommandKind::Interrupt if !body.text.is_empty() || attached => Err(OpError::invalid(
+            "interrupt must not carry text or attachments",
+        )),
         _ => Ok(()),
     }
 }
@@ -50,11 +50,19 @@ pub fn validate_harness(
             ),
         ));
     };
+    let capabilities = adapter.capabilities();
 
-    if body.kind == CommandKind::Interrupt && !adapter.capabilities().interrupt {
+    if body.kind == CommandKind::Interrupt && !capabilities.interrupt {
         return Err(OpError::rejected(
             ErrorCode::Unsupported,
             "this adapter cannot interrupt; nothing was stored",
+        ));
+    }
+
+    if body.kind == CommandKind::Steer && !capabilities.steer {
+        return Err(OpError::rejected(
+            ErrorCode::Unsupported,
+            "this agent cannot steer mid-turn; nothing was stored",
         ));
     }
 

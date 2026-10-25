@@ -3,7 +3,7 @@
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
 # error (fills an "{{error}}" field), fill ({{key}} values for messages).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
-# pending asks: fake_asks.py. History: fake_history.py.
+# pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
 import base64
 import json
 import os
@@ -19,6 +19,7 @@ sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import held, hold, settle, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
 from fake_http import JsonHandler  # noqa: E402
+from fake_inbox import inbox_step, steer_prompt  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
 
@@ -79,6 +80,8 @@ def drop():
 
 def run(session):
     for step in scenario["events"]:
+        if inbox_step(step, session, emit):
+            continue
         if "emit" in step:
             data = fill(step.get("data", {}), session)
             if data.get("error") == "{{error}}":
@@ -159,6 +162,10 @@ class Handler(JsonHandler):
             return self.reply(200, {"data": held(session, tail[0])})
         if asks and len(tail) in (2, 3) and method != "GET":
             settle(session, tail[0], tail[1])
+            return self.reply(204, None)
+        if tail == ["prompt"] and (body or {}).get("delivery") == "steer":
+            return steer_prompt(self, session, body, emit, conf)
+        if tail[:1] == ["inbox"] and method == "DELETE":
             return self.reply(204, None)
         if tail in (["prompt"], ["compact"]):
             user = (body or {}).get("id") or f"msg_user_{session}"

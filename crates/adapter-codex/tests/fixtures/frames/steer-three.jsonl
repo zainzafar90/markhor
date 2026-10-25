@@ -1,0 +1,11 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"inProgress"}}}
+WAIT
+{"id":{{id}},"result":{"turnId":"turn-1"}}
+WAIT
+{"id":{{id}},"result":{"turnId":"turn-1"}}
+WAIT
+{"id":{{id}},"result":{"turnId":"turn-1"}}
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"userMessage","id":"um_1","clientId":"{{client}}","content":[{"type":"text","text":"steer","text_elements":[]}]}}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"userMessage","id":"um_1","clientId":"{{client}}","content":[{"type":"text","text":"steer","text_elements":[]}]}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"msg_1","delta":"Steered"}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}

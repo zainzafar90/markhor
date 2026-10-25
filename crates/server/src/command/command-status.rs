@@ -14,6 +14,8 @@ pub fn status_text(status: CommandStatus) -> &'static str {
         CommandStatus::Interrupted => "interrupted",
         CommandStatus::DispatchUnknown => "dispatch_unknown",
         CommandStatus::Cancelled => "cancelled",
+        CommandStatus::Steering => "steering",
+        CommandStatus::Delivered => "delivered",
     }
 }
 

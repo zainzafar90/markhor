@@ -1,5 +1,6 @@
 use rusqlite::{Connection, params};
-use zenro_contract::block::{approval_block_id, run_status_block_id, tool_block_id, user_block_id};
+use zenro_contract::attachment::AttachmentRef;
+use zenro_contract::block::{approval_block_id, run_status_block_id, tool_block_id};
 use zenro_contract::event::{EventEnvelope, RunEndStatus};
 use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId, Seq};
 use zenro_contract::run_end::{EndReason, NoticeKind};
@@ -8,6 +9,7 @@ use crate::history::block_write::{
     BlockRow, ToolOutput, append_block_text, block_exists, insert_block, set_tool_output,
 };
 use crate::op_error::OpError;
+use crate::queue::state::insert_user_block;
 use crate::rebuild::state::one_approval;
 use crate::run::notice::forget_lost_session;
 use crate::run::record::end_status_text;
@@ -57,13 +59,9 @@ pub fn user_block(
     row: &EventRow,
     command_id: CommandId,
     text: String,
+    attachments: &[AttachmentRef],
 ) -> Result<(), OpError> {
-    let block = BlockRow {
-        text: Some(text),
-        ..row.block(user_block_id(command_id), "user_text")
-    };
-
-    insert_block(conn, row.conversation_id, block)
+    insert_user_block(conn, row.conversation_id, command_id, &text, attachments)
 }
 
 pub fn text_block(

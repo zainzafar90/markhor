@@ -7,6 +7,7 @@ async fn compact_resumes_the_thread_and_starts_codex_compaction_instead_of_a_tur
     let fake = fake("turn", "compact-turn.jsonl");
     let request = TurnRequest {
         text: COMPACT_COMMAND.to_owned(),
+        images: Vec::new(),
         native_session_id: zenro_contract::ids::NativeSessionId(FAKE_THREAD.into()),
         ..fake.request(true, Some("gpt-5.5"))
     };

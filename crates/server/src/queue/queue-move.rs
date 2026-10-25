@@ -64,7 +64,10 @@ pub fn planned_moves(places: &[Place], order: &[CommandId]) -> Vec<QueueMove> {
         .collect()
 }
 
-fn queued_places(conn: &Connection, conversation: ConversationId) -> Result<Vec<Place>, OpError> {
+pub fn queued_places(
+    conn: &Connection,
+    conversation: ConversationId,
+) -> Result<Vec<Place>, OpError> {
     let mut statement = conn.prepare_cached(
         "SELECT q.command_id, q.queue_position, b.ordinal FROM command_states q
          JOIN blocks b ON b.block_id = 'cmd:' || q.command_id

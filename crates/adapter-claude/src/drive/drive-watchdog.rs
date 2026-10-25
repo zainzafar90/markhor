@@ -28,6 +28,10 @@ impl Driver {
     }
 
     pub(super) fn watchdog_deadline(&self) -> Instant {
+        if let Some(settle) = self.steering.settle(self.carry.reports_lifecycle) {
+            return self.last_output + settle;
+        }
+
         if self.silence_only() {
             return self.last_output + self.timeouts.silence;
         }

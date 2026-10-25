@@ -1,5 +1,7 @@
 #[path = "rebuild-blocks.rs"]
 pub mod blocks;
+#[path = "rebuild-commands.rs"]
+pub mod commands;
 #[path = "rebuild-event.rs"]
 pub mod event;
 #[path = "rebuild-projections.rs"]

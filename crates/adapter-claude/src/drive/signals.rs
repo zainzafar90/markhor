@@ -1,5 +1,6 @@
 use tokio::time::Instant;
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer};
+use zenro_contract::turn_input::SteerInput;
 
 use super::{Driver, Outcome};
 use crate::approval::Reaction;
@@ -7,6 +8,9 @@ use crate::control::ControlRequest;
 use crate::escalation::Escalation;
 use crate::group::ProcessGroup;
 use crate::wire_control::interrupt_request_line;
+
+#[path = "drive-steer.rs"]
+mod steer;
 
 impl Driver {
     pub(super) fn on_interrupt_signal(&mut self, sender_alive: bool) {
@@ -21,6 +25,7 @@ impl Driver {
         }
 
         self.facts.interrupted = true;
+        self.steering.clear();
 
         for line in self.approvals.deny_all() {
             self.stdin.send(line);
@@ -70,6 +75,24 @@ impl Driver {
             self.stdin.send(line);
             self.last_output = Instant::now();
         }
+    }
+
+    pub(super) fn on_steer(&mut self, steer: Option<SteerInput>) {
+        let Some(steer) = steer else {
+            self.steering.inbox.close();
+
+            return;
+        };
+
+        if self.facts.interrupted {
+            tracing::debug!(command_id = %steer.command_id, "steer after stop not written");
+
+            return;
+        }
+
+        let line = self.steering.write(steer, self.open_tools.is_empty());
+
+        self.stdin.send(line);
     }
 
     pub(super) fn escalate(&mut self, group: &ProcessGroup) {

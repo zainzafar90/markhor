@@ -1,4 +1,5 @@
 import type { AgentControls } from "../contract/agent-controls-contract.ts";
+import type { AttachmentRef, UploadState } from "../contract/attachment-contract.ts";
 import type { Subagents } from "../contract/chat-settings-contract.ts";
 import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts";
 import type { Block, BlockPage } from "../contract/block-contract.ts";
@@ -38,13 +39,28 @@ export type MockConversation = {
   positions: Map<string, number>;
   queue: string[];
   pausedReason: string | null;
-  activeRun: { runId: string; commandId: string; stop: () => void } | null;
+  activeRun: {
+    runId: string;
+    commandId: string;
+    stop: () => void;
+    steer: (text: string) => void;
+  } | null;
   revision: number;
   lastActivityAt: string;
   projectId: string | null;
   worktreeId: string | null;
   mode: ConversationMode | null;
   archivedAt: string | null;
+};
+
+/* bytes stay in memory, like a server disk */
+export type MockUpload = {
+  conversationId: string;
+  ref: AttachmentRef;
+  parts: Blob[];
+  received: number;
+  state: UploadState;
+  thumbnail: Blob | null;
 };
 
 export type MockApproval = {
@@ -76,6 +92,7 @@ export type MockJournal = {
   conversations: Map<string, MockConversation>;
   commands: Map<string, MockCommand>;
   blobs: Map<string, string>;
+  uploads: Map<string, MockUpload>;
   approvals: Map<string, MockApproval>;
   questions: Map<string, MockQuestion>;
   listeners: Set<(event: ZenroEvent) => void>;
@@ -93,6 +110,7 @@ export function createJournal(harnesses: readonly Harness[], home = "/home/zain"
     conversations: new Map(),
     commands: new Map(),
     blobs: new Map(),
+    uploads: new Map(),
     approvals: new Map(),
     questions: new Map(),
     listeners: new Set(),

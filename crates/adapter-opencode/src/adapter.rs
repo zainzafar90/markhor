@@ -15,6 +15,7 @@ use crate::history::{Plan, answered, plan, reconcile};
 
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
 use crate::model_list::{PROBE_LIMIT, list_models};
+use crate::prompt_files::image_files;
 use crate::reference::reference_rules;
 use crate::server::{ServerSlot, Starting};
 use crate::subagents::subagent_rules;
@@ -30,6 +31,8 @@ pub struct Timeouts {
     pub request: Duration,
     pub silence: Duration,
     pub interrupt_grace: Duration,
+    /* a completed end waits for sent steers */
+    pub steer_hold: Duration,
 }
 
 impl Default for Timeouts {
@@ -39,6 +42,7 @@ impl Default for Timeouts {
             request: Duration::from_secs(30),
             silence: Duration::from_secs(600),
             interrupt_grace: Duration::from_secs(5),
+            steer_hold: Duration::from_secs(30),
         }
     }
 }
@@ -86,7 +90,7 @@ impl OpenCodeAdapter {
 impl Adapter for OpenCodeAdapter {
     fn capabilities(&self) -> Capabilities {
         Capabilities {
-            steer: false,
+            steer: true,
             interrupt: true,
             model_in_place: false,
         }
@@ -100,6 +104,8 @@ impl Adapter for OpenCodeAdapter {
         rules.extend(reference_rules(&request.cwd, &request.references)?);
         rules.extend(subagent_rules(request.subagents));
 
+        let files = image_files(&request.images)?;
+
         let (runtime, server) = self.server_for(&request.cwd)?;
         let process_group = Some(server.group);
 
@@ -107,15 +113,18 @@ impl Adapter for OpenCodeAdapter {
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
         let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
         let (answers_tx, answers_rx) = mpsc::channel(DECISION_BUFFER);
+        let (steers_tx, steers_rx) = mpsc::channel(DECISION_BUFFER);
 
         let setup = TurnSetup {
             request,
             rules,
+            files,
             server,
             events: events_tx,
             interrupt: interrupt_rx,
             decisions: decisions_rx,
             answers: answers_rx,
+            steers: steers_rx,
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
         };
@@ -123,6 +132,7 @@ impl Adapter for OpenCodeAdapter {
         runtime.spawn(run_turn(setup));
 
         Ok(TurnHandle {
+            steers: steers_tx,
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,

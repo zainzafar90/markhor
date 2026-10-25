@@ -2,10 +2,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
-use crate::command::Receipt;
 use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
-pub use crate::event_status::{ApprovalStatus, RunEndStatus};
+pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -67,6 +66,9 @@ pub enum Event {
     CommandAccepted(AcceptedCommand),
     #[serde(rename = "command.resolved")]
     CommandResolved { action: ResolveAction },
+    /* a steer that missed its run, now queued */
+    #[serde(rename = "command.requeued")]
+    CommandRequeued { queue_position: u64 },
     #[serde(rename = "command.edited")]
     CommandEdited { text: String },
     #[serde(rename = "queue.reordered")]
@@ -117,6 +119,9 @@ pub enum Event {
         kind: NoticeKind,
         text: String,
     },
+    /* command_id is the steer, run_id its run */
+    #[serde(rename = "run.steer_delivered")]
+    RunSteerDelivered {},
     #[serde(rename = "run.dispatch_unknown")]
     RunDispatchUnknown { reason: String },
     #[serde(rename = "run.approval_requested")]
@@ -180,11 +185,4 @@ pub enum Event {
         pr_url: Option<String>,
         pr_number: Option<u64>,
     },
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct AcceptedCommand {
-    #[serde(flatten)]
-    pub receipt: Receipt,
-    pub text: String,
 }

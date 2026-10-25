@@ -68,6 +68,7 @@ impl FakeClaude {
             keep_warm: false,
             cwd: self.cwd.display().to_string(),
             text: "Say hello".to_owned(),
+            images: Vec::new(),
             model: model.map(str::to_owned),
             native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
             resume,

@@ -6,21 +6,21 @@ use zenro_contract::command::{
     CommandKind, CommandStatus, Receipt, SettingsSnapshot, SubmitCommand,
 };
 use zenro_contract::event::{AcceptedCommand, Event};
-use zenro_contract::ids::{ConversationId, RunId};
+use zenro_contract::ids::ConversationId;
 use zenro_contract::reply::{AcceptedReply, ErrorCode};
 
 use crate::adapter_select::Adapters;
+use crate::attachment::claim::claim_attachments;
 use crate::command::receipt::{find_receipt, insert_receipt};
 use crate::command::status::{command_status, status_text};
-use crate::command::target::{
-    active_run_matching, load_conversation, validate_harness, validate_shape,
-};
+use crate::command::target::{load_conversation, validate_harness, validate_shape};
+use crate::command::wake::{Placement, Wake, place_command, wake};
 use crate::conversation::title::title_first_message;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::{NewEvent, append, next_revision, next_seq, now};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
-use crate::queue::state::enqueue_command;
+use crate::queue::state::{enqueue_command, insert_user_block};
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
 
@@ -33,7 +33,7 @@ pub struct SubmitContext {
 
 struct Accepted {
     reply: AcceptedReply,
-    interrupt: Option<RunId>,
+    wake: Wake,
 }
 
 pub async fn submit_command(
@@ -50,16 +50,7 @@ pub async fn submit_command(
         .store
         .write_then(
             move |tx| accept(tx, meta, &adapters, conversation_id, &body),
-            move |accepted: &Accepted| {
-                if accepted.reply.replayed {
-                    return;
-                }
-
-                match accepted.interrupt {
-                    Some(run_id) => active_runs.interrupt(run_id),
-                    None => scheduler.notify_one(),
-                }
-            },
+            move |accepted: &Accepted| wake(&accepted.wake, &scheduler, &active_runs),
         )
         .await?;
 
@@ -96,7 +87,7 @@ fn accept(
 
         return Ok(Accepted {
             reply,
-            interrupt: None,
+            wake: Wake::Nothing,
         });
     }
 
@@ -106,14 +97,12 @@ fn accept(
 
     validate_harness(adapters, conversation.harness, body)?;
 
-    let interrupt = match body.kind {
-        CommandKind::Interrupt => Some(active_run_matching(tx, conversation_id, body)?),
-        _ => None,
-    };
-    let position = match interrupt {
-        Some(_) => 0,
-        None => conversation.next_queue_position,
-    };
+    let Placement {
+        queue_position: position,
+        status,
+        wake,
+    } = place_command(tx, conversation_id, body, conversation.next_queue_position)?;
+    let attachments = claim_attachments(tx, conversation_id, body)?;
 
     let at = now(tx)?;
     let receipt = Receipt {
@@ -135,10 +124,6 @@ fn accept(
             cwd: conversation.cwd,
         },
     };
-    let status = match interrupt {
-        Some(_) => CommandStatus::Completed,
-        None => CommandStatus::Queued,
-    };
 
     let event = NewEvent {
         conversation_id,
@@ -147,6 +132,7 @@ fn accept(
         event: Event::CommandAccepted(AcceptedCommand {
             receipt: receipt.clone(),
             text: body.text.clone(),
+            attachments: attachments.clone(),
         }),
     };
     let envelope = append(tx, meta, &at, event)?;
@@ -169,8 +155,12 @@ fn accept(
         ],
     )?;
 
-    if interrupt.is_none() {
-        enqueue_command(tx, conversation_id, body)?;
+    match body.kind {
+        CommandKind::QueueNext => enqueue_command(tx, conversation_id, body, &attachments)?,
+        CommandKind::Steer => {
+            insert_user_block(tx, conversation_id, body.command_id, &body.text, &[])?
+        }
+        CommandKind::Interrupt => {}
     }
 
     title_first_message(tx, meta, &at, conversation_id, body, position)?;
@@ -178,7 +168,7 @@ fn accept(
 
     Ok(Accepted {
         reply: accepted_reply(meta, receipt, status, false),
-        interrupt,
+        wake,
     })
 }
 

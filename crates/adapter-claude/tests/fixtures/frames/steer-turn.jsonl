@@ -1,0 +1,6 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["Bash"],"model":"claude-haiku-4-5-20251001","permissionMode":"default"}
+{"type":"assistant","message":{"id":"msg_01","type":"message","role":"assistant","content":[{"type":"text","text":"Working"}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+SPLIT
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["Bash"],"model":"claude-haiku-4-5-20251001","permissionMode":"default"}
+{"type":"assistant","message":{"id":"msg_02","type":"message","role":"assistant","content":[{"type":"text","text":"Steered reply"}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"result","subtype":"success","is_error":false,"session_id":"{{session}}","usage":{"input_tokens":40,"output_tokens":20},"result":"Steered reply"}

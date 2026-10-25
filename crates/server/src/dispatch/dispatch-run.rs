@@ -73,12 +73,12 @@ async fn drive(
         return finish(ctx, scope, outcome).await;
     }
 
-    let (text, references) = match turn_input(&ctx.store, &claim).await {
+    let (text, references, images) = match turn_input(&ctx.store, &ctx.attachments, &claim).await {
         Ok(input) => input,
         Err(error) => {
             let outcome = ended(
                 RunEndStatus::Failed,
-                format!("could not read project references: {error}"),
+                format!("could not prepare the turn input: {error}"),
             );
 
             return finish(ctx, scope, outcome).await;
@@ -97,6 +97,7 @@ async fn drive(
         conversation_id,
         cwd: claim.cwd,
         text,
+        images,
         model: claim.model,
         native_session_id: claim.native_session_id,
         resume: claim.resume,
@@ -126,6 +127,7 @@ async fn drive(
         scope.run_id,
         handle.decisions.clone(),
         handle.answers.clone(),
+        handle.steers.clone(),
     );
 
     let pumped = pump_events(ctx, scope, handle, interrupt).await;

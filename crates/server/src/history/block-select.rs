@@ -5,7 +5,7 @@ macro_rules! block_columns {
     b.run_status, b.error, q.status, b.input_blob_id, a.approval_id, a.tool_name, a.summary, a.status,
     b.recovery_outcome, b.recovery_evidence, qs.question_id, qs.questions, qs.status, qs.answers,
     json_extract(cj.envelope, '$.data.before_tokens'), json_extract(cj.envelope, '$.data.after_tokens'),
-    b.end_reason"
+    b.end_reason, b.attachments"
     };
 }
 

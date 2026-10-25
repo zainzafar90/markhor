@@ -1,10 +1,11 @@
+use std::future::pending;
 use std::time::Duration;
 
 use serde_json::Value;
 use tokio::task::JoinError;
 use tokio::time::{sleep, timeout};
 
-use crate::drive::{Driver, Outcome};
+use crate::drive::{Driver, Outcome, PromptTask};
 use crate::http::{HttpError, Reply};
 use crate::normalize::Step;
 use crate::sse::EventStream;
@@ -53,6 +54,8 @@ impl Driver {
         if self.facts.interrupted {
             self.send_interrupt();
         }
+
+        self.post_next_steer();
 
         if !self.reconcile_pending {
             return None;
@@ -121,5 +124,14 @@ impl Driver {
         let messages = self.api.messages().await?;
 
         Ok(self.normalizer.reconcile(&messages, &anchor))
+    }
+}
+
+pub async fn poll_prompt(
+    prompt: &mut Option<PromptTask>,
+) -> Result<Result<Reply, HttpError>, JoinError> {
+    match prompt {
+        Some(task) => task.await,
+        None => pending().await,
     }
 }
