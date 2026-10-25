@@ -18,6 +18,8 @@ pub mod schema;
 pub mod schema_attachments;
 #[path = "store-schema-bookmarks.rs"]
 pub mod schema_bookmarks;
+#[path = "store-schema-checkpoints.rs"]
+pub mod schema_checkpoints;
 #[path = "store-schema-controls.rs"]
 pub mod schema_controls;
 #[path = "store-schema-harness.rs"]

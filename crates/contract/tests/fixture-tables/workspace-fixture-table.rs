@@ -16,6 +16,9 @@ use zenro_contract::worktree::{RemoveWorktreeReply, WorktreeList};
 use zenro_contract::write::{ArchiveConversation, ArchiveReply, CreateConversation};
 
 use super::{FixtureCheck, assert_round_trip};
+use zenro_contract::checkpoint::{
+    RestoreDone, RestorePreview, RestorePreviewRequest, RestoreRequest,
+};
 
 pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     (
@@ -53,6 +56,10 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ),
     ("reply-error-gh-logged-out", assert_round_trip::<ErrorReply>),
     (
+        "reply-error-checkpoint-unavailable",
+        assert_round_trip::<ErrorReply>,
+    ),
+    (
         "project-scripts-set",
         assert_round_trip::<SetProjectScripts>,
     ),
@@ -62,6 +69,22 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("script-run-list", assert_round_trip::<ScriptRunList>),
     ("folder-files", assert_round_trip::<FolderFiles>),
     ("file-text", assert_round_trip::<FileText>),
+    (
+        "checkpoint-restore-preview-request",
+        assert_round_trip::<RestorePreviewRequest>,
+    ),
+    (
+        "reply-checkpoint-restore-preview",
+        assert_round_trip::<RestorePreview>,
+    ),
+    (
+        "checkpoint-restore-request",
+        assert_round_trip::<RestoreRequest>,
+    ),
+    (
+        "reply-checkpoint-restore-done",
+        assert_round_trip::<RestoreDone>,
+    ),
     ("reply-git-status", assert_round_trip::<GitStatusReply>),
     (
         "reply-git-status-detached",

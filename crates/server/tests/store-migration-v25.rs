@@ -10,6 +10,7 @@ use zenro_contract::timeline::TimelineTurns;
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
 use support::schema_undo_bookmarks::undo_v25;
+use support::schema_undo_checkpoints::undo_v27;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -22,6 +23,7 @@ async fn a_v24_server_gains_bookmarks_and_keeps_its_chats() {
 
     wait_status(&client, chat, command, CommandStatus::Completed).await;
     server.stop();
+    undo_v27(&database(dir.path()));
     undo_v25(&database(dir.path()));
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
@@ -40,7 +42,7 @@ async fn a_v24_server_gains_bookmarks_and_keeps_its_chats() {
         })
         .unwrap();
 
-    assert_eq!(version, 26);
+    assert_eq!(version, 27);
     assert_eq!(marked.status, 200);
     assert!(turns.groups[0].bookmarked);
 

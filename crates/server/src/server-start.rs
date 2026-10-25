@@ -15,6 +15,7 @@ use crate::adapter_select::Adapters;
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::sweep::sweep_attachments;
 use crate::attachment::upload::Uploads;
+use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
@@ -70,6 +71,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let attachments = AttachmentDir::open(&config.data_dir)
         .map_err(|error| StartError::DataDir(format!("attachments: {error}")))?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
+    let checkpoints = Checkpoints::open(&config.data_dir, store.clone())
+        .map_err(|error| StartError::DataDir(format!("checkpoints: {error}")))?;
 
     config.adapters.attach_store(store.clone())?;
 
@@ -118,6 +121,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         files: FileCache::default(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
+        checkpoints: checkpoints.clone(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)
@@ -147,6 +151,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     };
     let reconcile_task = tokio::spawn(reconcile_all(reconciler, boot.asked));
     let worktrees_task = tokio::spawn(reconcile_at_boot(store.clone(), config.barriers.clone()));
+    let recovered = checkpoints.recover().await?;
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,
@@ -157,6 +162,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         folder_locks,
         warm: warm.clone(),
         attachments,
+        checkpoints,
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
 
@@ -165,7 +171,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let reaper = tokio::spawn(reap_warm_chats(warm.clone(), shutdown_rx));
 
     scheduler.notify_one();
-    tracing::info!(%addr, recovered = boot.recovered, "zenro serving");
+    tracing::info!(%addr, recovered = boot.recovered, restores = recovered, "zenro serving");
 
     Ok(RunningServer {
         addr,

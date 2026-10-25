@@ -1,0 +1,148 @@
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use serde_json::json;
+use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use zenro_contract::adapter::TurnEndStatus;
+use zenro_contract::checkpoint::RestorePreview;
+use zenro_contract::command::CommandStatus;
+use zenro_contract::ids::{ConversationId, ProjectId, RunId};
+
+pub use crate::support::checkpoint_read::*;
+use crate::support::client::{Client, HttpReply};
+use crate::support::control::reached;
+use crate::support::flow::{send_new, wait_status};
+use crate::support::server::TestServer;
+use crate::support::workspace::{home, make_repo, new_chat, open_project};
+
+pub struct Rig {
+    pub server: TestServer,
+    pub adapter: Arc<FakeAdapter>,
+    pub barriers: Arc<Barriers>,
+    pub client: Client,
+    pub repo: PathBuf,
+    pub project: ProjectId,
+    pub chat: ConversationId,
+}
+
+pub async fn rig(dir: &Path) -> Rig {
+    let barriers = Barriers::new();
+    let adapter = FakeAdapter::new(barriers.clone());
+    let server = TestServer::start(dir, adapter.clone());
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+    let project = open_project(&client, &repo).await;
+    let (chat, reply) = new_chat(&client, project, "in_folder").await;
+
+    assert_eq!(reply.status, 201, "{}", reply.body);
+
+    Rig {
+        server,
+        adapter,
+        barriers,
+        client,
+        repo,
+        project,
+        chat,
+    }
+}
+
+/* one turn; the edit runs while the agent is mid-stream */
+pub async fn turn(rig: &Rig, edit: impl FnOnce(&Path)) -> RunId {
+    turn_ending(
+        rig,
+        edit,
+        TurnEndStatus::Completed,
+        CommandStatus::Completed,
+    )
+    .await
+}
+
+pub async fn turn_ending(
+    rig: &Rig,
+    edit: impl FnOnce(&Path),
+    end: TurnEndStatus,
+    settled: CommandStatus,
+) -> RunId {
+    let script = Script::new()
+        .session()
+        .text("working")
+        .barrier(Point::MidStream)
+        .end(end, None);
+
+    rig.adapter.push_script(script);
+    rig.barriers.arm(Point::MidStream);
+
+    let command = send_new(&rig.client, rig.chat, "go").await;
+
+    reached(&rig.barriers, Point::MidStream).await;
+
+    /* the start row exists before the agent does; the journal may lag */
+    let run = latest_start(&rig.server.data_dir);
+
+    edit(&rig.repo);
+    rig.barriers.release(Point::MidStream);
+    wait_status(&rig.client, rig.chat, command, settled).await;
+
+    run
+}
+
+pub async fn preview(rig: &Rig, run: RunId) -> HttpReply {
+    let path = format!("/v1/conversations/{}/restore-preview", rig.chat);
+
+    rig.client.post(&path, &json!({ "run_id": run })).await
+}
+
+pub async fn restore(rig: &Rig, run: RunId, request: uuid::Uuid, paths: &[&str]) -> HttpReply {
+    let path = format!("/v1/conversations/{}/restore", rig.chat);
+    let body = json!({ "request_id": request, "run_id": run, "paths": paths });
+
+    rig.client.post(&path, &body).await
+}
+
+pub async fn undo(rig: &Rig, request: uuid::Uuid) -> HttpReply {
+    let path = format!("/v1/conversations/{}/restore/{request}/undo", rig.chat);
+
+    rig.client.post(&path, &json!({})).await
+}
+
+pub fn write(repo: &Path, path: &str, text: &str) {
+    let file = repo.join(path);
+
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(file, text).unwrap();
+}
+
+pub fn read(repo: &Path, path: &str) -> String {
+    std::fs::read_to_string(repo.join(path)).unwrap()
+}
+
+pub fn files(reply: &HttpReply) -> Vec<(String, String, String)> {
+    let preview: RestorePreview = reply.json();
+
+    preview
+        .files
+        .iter()
+        .map(|file| {
+            let state = serde_json::to_value(file).unwrap();
+
+            (
+                file.path.clone(),
+                state["action"].as_str().unwrap().to_owned(),
+                state["state"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+/* turn 1 edits README and adds new.txt; turn 2 edits README again */
+pub async fn two_turns(rig: &Rig) -> (RunId, RunId) {
+    let first = turn(rig, |repo| {
+        write(repo, "README.md", "turn one\n");
+        write(repo, "new.txt", "made by the agent\n");
+    })
+    .await;
+    let second = turn(rig, |repo| write(repo, "README.md", "turn two\n")).await;
+
+    (first, second)
+}

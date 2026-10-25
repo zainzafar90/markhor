@@ -52,6 +52,7 @@ pub enum ErrorCode {
     PeerUnreachable,
     PeerRejected,
     PeerNoReply,
+    CheckpointUnavailable,
 }
 
 impl ErrorCode {
@@ -78,7 +79,8 @@ impl ErrorCode {
             | Self::BehindUpstream
             | Self::ConfirmRequired
             | Self::GitBusy
-            | Self::SettingsConflict => 409,
+            | Self::SettingsConflict
+            | Self::CheckpointUnavailable => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing

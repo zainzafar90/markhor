@@ -18,6 +18,7 @@ use crate::http::attachment_routes::{
     post_attachment_remove, put_attachment_content,
 };
 use crate::http::bookmark_routes::{get_bookmarks, post_bookmark};
+use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
@@ -125,6 +126,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/unarchive", post(post_unarchive))
         .route("/conversations/{id}/usage", get(get_chat_usage))
         .merge(git_router())
+        .merge(checkpoint_router())
         .route("/worktrees", get(get_worktrees))
         .route(
             "/worktrees/{worktree_id}/remove",

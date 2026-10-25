@@ -1,4 +1,5 @@
-import { ENGINES, parseEngine, type Engine } from "./bench-engine.ts";
+import { parseEngine, type Engine } from "./bench-engine.ts";
+import { enginesFor } from "./bench-engines-for.ts";
 
 export type Sizes = {
   messages: number;
@@ -33,10 +34,24 @@ export type Sizes = {
   gitReads: number;
   gitRefreshes: number;
   gitActions: number;
+  /* S19: the small repo, turns per repo, turns of the growth run */
+  checkpointSmallFiles: number;
+  checkpointTurns: number;
+  checkpointGrowthTurns: number;
 };
 
 /* input (S9, S10) is Chromium only */
-export const GROUPS = ["phase", "import", "composer", "input", "layout", "activity", "git"] as const;
+/* checkpoints (S19) needs no browser */
+export const GROUPS = [
+  "phase",
+  "import",
+  "composer",
+  "input",
+  "layout",
+  "activity",
+  "git",
+  "checkpoints",
+] as const;
 
 export type Group = (typeof GROUPS)[number];
 
@@ -84,6 +99,9 @@ const FULL: Sizes = {
   gitReads: 50,
   gitRefreshes: 10,
   gitActions: 20,
+  checkpointSmallFiles: 10_000,
+  checkpointTurns: 30,
+  checkpointGrowthTurns: 100,
 };
 
 const QUICK: Sizes = {
@@ -105,6 +123,8 @@ const QUICK: Sizes = {
   gitReads: 20,
   gitRefreshes: 5,
   gitActions: 8,
+  checkpointTurns: 12,
+  checkpointGrowthTurns: 40,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -117,19 +137,6 @@ function parseGroup(value: string): Group {
   }
 
   return group;
-}
-
-/* S9 and S10 drive Chromium only */
-function enginesFor(groups: readonly Group[], chosen: readonly Engine[] | null): readonly Engine[] {
-  if (!groups.includes("input")) {
-    return chosen ?? ENGINES;
-  }
-
-  if (chosen !== null && chosen.includes("webkit")) {
-    throw new Error("--group input runs on Chromium only");
-  }
-
-  return ["chromium"];
 }
 
 export function parseOptions(argv: readonly string[]): BenchOptions {

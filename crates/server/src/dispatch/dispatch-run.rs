@@ -90,6 +90,7 @@ async fn drive(
     ctx.store
         .write(move |tx| record_sent_text(tx, run_id, &sent))
         .await?;
+    ctx.checkpoints.capture_start(scope, &claim.cwd).await;
 
     let conversation_id = claim.conversation_id;
     let harness = claim.harness;
@@ -157,11 +158,16 @@ pub async fn finish(
     scope: &RunScope,
     outcome: RunOutcome,
 ) -> Result<(), OpError> {
+    ctx.checkpoints.capture_end(scope).await;
+
     let scope = *scope;
 
     tracing::info!(run_id = %scope.run_id, ?outcome, "run ended");
 
     ctx.store
         .write(move |tx| record_end(tx, &scope, outcome))
-        .await
+        .await?;
+    ctx.checkpoints.run_settled(&scope).await;
+
+    Ok(())
 }

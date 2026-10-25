@@ -7,6 +7,8 @@ mod approval;
 #[path = "attachment/attachment-module.rs"]
 mod attachment;
 
+#[path = "checkpoint/checkpoint-module.rs"]
+mod checkpoint;
 #[path = "command/command-module.rs"]
 mod command;
 

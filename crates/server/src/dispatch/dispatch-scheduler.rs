@@ -7,6 +7,7 @@ use zenro_contract::ids::RunId;
 
 use crate::adapter_select::Adapters;
 use crate::attachment::files::AttachmentDir;
+use crate::checkpoint::Checkpoints;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
@@ -28,6 +29,7 @@ pub struct Dispatcher {
     pub folder_locks: Arc<FolderLocks>,
     pub warm: Arc<WarmChats>,
     pub attachments: AttachmentDir,
+    pub checkpoints: Checkpoints,
 }
 
 /* the claim enforces one run per conversation */
