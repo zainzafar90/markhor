@@ -108,7 +108,8 @@ export function ProjectSearchList(props: ProjectSearchListProps): ReactElement {
             })}
             {file.more > 0 && (
               <div className="project-search-more" role="presentation">
-                and {file.more} more in this file
+                and {file.more}
+                {file.more_capped ? "+" : ""} more in this file
               </div>
             )}
           </div>

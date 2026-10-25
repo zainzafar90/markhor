@@ -101,6 +101,16 @@ The `fff` index in both references: native code, 25k-entry or 16 MiB caches, a w
 - [ ] Enter opens the viewer at the line and Cmd+Enter opens the editor (B7).
 - [ ] The S26 gates pass.
 
+## Revision 2026-10-26: capped in-memory index (decision 8 of the wave-3 specs)
+`git grep` failed S26 on 100k files (common word p95 2259 ms, rare word 3758 ms) because the disk scan is the limit. The server now keeps an in-memory index per searched folder. `git grep` stays as the fallback and the way a folder is listed. The goal line above ("keeps no index") and the idle-cost row no longer hold.
+
+- **One index per folder**, built on the first search or a warm call (`POST /conversations/{id}/project-search/warm`, sent when a chat with a project is focused). It lists files with `git ls-files --cached --others --exclude-standard` (a non-git folder: `git grep --no-index --exclude-standard -I -l -e ''`), so ignores, binaries, `.git` and `.zenro-worktrees` follow the same rules. Symlinks and files over 4 MiB are left out; a path through a symlinked folder that leaves the root is never read.
+- **Memory:** 128 MiB per index (paths, bookkeeping and text), 256 MiB in total, at most 4 live, least recently used out first, a build in flight is never evicted. Text past an index's budget is not cached: that file is read from disk on each search. A folder idle for 10 min is dropped by a 30 s timer that exists only while an index does.
+- **Freshness (no watcher):** a matching file is re-checked (size and mtime) before it is shown, so a deleted or edited file never shows old text. The file list is refreshed before every search when the folder has at most 5,000 files, and behind the search (single flight) once the index is 5 s old when it has more. A new file in a large folder shows on the search after the refresh.
+- **While building:** a search waits up to 300 ms for a small folder, else `git grep` answers and the reply says `indexing: true`; the dialog shows "· indexing" beside the folder name.
+- **Same caps as the git path:** 200 matches per file, 20 listed, 500 listed in all, 240 kB reply, 2 MiB of raw output (`partial`), 5 s (`partial`). A file at the 200 count sets `more_capped`, so the dialog says "and 180+ more".
+- **Regex:** the index path uses the Rust `regex` dialect, which is close to the JavaScript one the dialog uses to mark matches; `git grep -E` (POSIX) differs for `\d`, `\w` and similar.
+
 ## Not verified
 - `git grep` speed on the 100k-file bench repo was not measured, so S26 is a target. `--max-count` and `--column` need git ≥ 2.38 and 2.19. The Mac has 2.50.1. The VPS git version was not checked.
 - `git grep --no-index` and `--exclude-standard` on very large non-git folders.

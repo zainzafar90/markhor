@@ -1,0 +1,160 @@
+use std::path::Path;
+use std::time::Duration;
+
+use tokio::io::AsyncReadExt;
+
+use crate::git::command::{Tool, ToolError, kill_group, spawn};
+use crate::project::paths::WORKTREES_DIR;
+
+pub const MAX_PATHS: usize = 300_000;
+const MAX_LIST_BYTES: usize = 48 * 1024 * 1024;
+const LIST_LIMIT: Duration = Duration::from_secs(30);
+
+/* what a search scans: tracked plus untracked, ignores applied */
+const IN_REPO: &[&str] = &[
+    "ls-files",
+    "-z",
+    "--cached",
+    "--others",
+    "--exclude-standard",
+];
+
+/* an empty pattern lists every non-binary file; no listing command works outside a repo */
+const NO_REPO: &[&str] = &[
+    "grep",
+    "--no-index",
+    "--exclude-standard",
+    "-I",
+    "-l",
+    "-z",
+    "-e",
+    "",
+];
+
+#[derive(Debug, thiserror::Error)]
+pub enum ListFailed {
+    #[error("the folder has too many files to index")]
+    TooLarge,
+    #[error("listing the folder timed out")]
+    TimedOut,
+    #[error("{0}")]
+    Tool(String),
+}
+
+impl From<ToolError> for ListFailed {
+    fn from(error: ToolError) -> Self {
+        Self::Tool(error.to_string())
+    }
+}
+
+struct Listed {
+    success: bool,
+    stdout: Vec<u8>,
+    stderr: String,
+}
+
+pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
+    let listed = run(root, IN_REPO).await?;
+
+    if listed.success {
+        return paths(&listed.stdout);
+    }
+
+    if !listed.stderr.contains("not a git repository") {
+        return Err(ListFailed::Tool(format!("git failed: {}", listed.stderr)));
+    }
+
+    let listed = run(root, NO_REPO).await?;
+
+    /* grep exits 1 when nothing matched */
+    if !listed.success && !listed.stdout.is_empty() {
+        return Err(ListFailed::Tool(format!("git failed: {}", listed.stderr)));
+    }
+
+    paths(&listed.stdout)
+}
+
+async fn run(root: &Path, args: &[&str]) -> Result<Listed, ListFailed> {
+    let mut child = spawn(Tool::Git, root, args)?;
+    let group = child.id();
+    let work = async {
+        let mut stdout = Vec::new();
+        let pipe = child
+            .stdout
+            .take()
+            .ok_or_else(|| ListFailed::Tool("git output pipe missing".to_owned()))?;
+
+        pipe.take(MAX_LIST_BYTES as u64 + 1)
+            .read_to_end(&mut stdout)
+            .await
+            .map_err(|error| ListFailed::Tool(format!("cannot read the listing: {error}")))?;
+
+        if stdout.len() > MAX_LIST_BYTES {
+            kill_group(group);
+
+            return Err(ListFailed::TooLarge);
+        }
+
+        let output = child
+            .wait_with_output()
+            .await
+            .map_err(|error| ListFailed::Tool(format!("git did not finish: {error}")))?;
+
+        Ok(Listed {
+            success: output.status.success(),
+            stdout,
+            stderr: String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+        })
+    };
+
+    match tokio::time::timeout(LIST_LIMIT, work).await {
+        Ok(listed) => listed,
+        Err(_) => {
+            kill_group(group);
+
+            Err(ListFailed::TimedOut)
+        }
+    }
+}
+
+fn paths(stdout: &[u8]) -> Result<Vec<String>, ListFailed> {
+    let mut kept = Vec::new();
+
+    for raw in stdout.split(|byte| *byte == 0) {
+        let Ok(path) = std::str::from_utf8(raw) else {
+            continue;
+        };
+
+        if !keep(path) {
+            continue;
+        }
+
+        if kept.len() == MAX_PATHS {
+            return Err(ListFailed::TooLarge);
+        }
+
+        kept.push(path.to_owned());
+    }
+
+    kept.sort_unstable();
+
+    Ok(kept)
+}
+
+/* never .git or the worktrees folder; never a path that climbs out */
+pub fn keep(path: &str) -> bool {
+    if path.is_empty() || path.starts_with('/') {
+        return false;
+    }
+
+    if path.split('/').next() == Some(WORKTREES_DIR) {
+        return false;
+    }
+
+    path.split('/')
+        .all(|part| !matches!(part, ".git" | ".." | "" | "."))
+}
+
+#[cfg(test)]
+#[path = "project-search-index-list-tests.rs"]
+mod tests;

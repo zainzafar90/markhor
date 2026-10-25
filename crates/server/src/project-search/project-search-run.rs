@@ -9,13 +9,20 @@ use crate::git::capped::{Ended, Flow, Limits, run_lines};
 use crate::git::command::Tool;
 use crate::op_error::OpError;
 use crate::project_search::args::{Mode, grep_args};
+use crate::project_search::index_run::{Answer, INDEX_WAIT, indexed};
+use crate::project_search::index_store::IndexStore;
 use crate::project_search::parse::{Collector, parse_record};
 use crate::project_search::request::SearchRequest;
 
+pub const TIMEOUT: Duration = Duration::from_secs(5);
+
+/* what git may print before it is stopped; the index path counts it too */
+pub const MAX_BYTES: usize = 2 * 1024 * 1024;
+
 const LIMITS: Limits = Limits {
-    max_bytes: 2 * 1024 * 1024,
+    max_bytes: MAX_BYTES,
     max_line: 64 * 1024,
-    timeout: Duration::from_secs(5),
+    timeout: TIMEOUT,
 };
 
 /* a stale search dies on its client drop; one box, one user */
@@ -28,6 +35,7 @@ pub struct Searched {
     pub files: Vec<ProjectSearchFile>,
     pub capped: bool,
     pub partial: bool,
+    pub indexing: bool,
 }
 
 enum Pass {
@@ -36,13 +44,30 @@ enum Pass {
 }
 
 /* dropping this future kills git; that is how a superseded search stops */
-pub async fn search(root: &Path, request: &SearchRequest) -> Result<Searched, OpError> {
+pub async fn search(
+    root: &Path,
+    request: &SearchRequest,
+    store: &IndexStore,
+) -> Result<Searched, OpError> {
     let _slot = RUNNING
         .try_acquire()
         .map_err(|_| OpError::rejected(ErrorCode::RateLimited, "too many searches are running"))?;
 
     inside_root(root, request).await?;
 
+    let indexing = match indexed(store, root, request, INDEX_WAIT).await? {
+        Answer::Done(searched) => return Ok(searched),
+        Answer::Indexing => true,
+        Answer::Unavailable => false,
+    };
+    let mut searched = git_search(root, request).await?;
+
+    searched.indexing = indexing;
+
+    Ok(searched)
+}
+
+async fn git_search(root: &Path, request: &SearchRequest) -> Result<Searched, OpError> {
     match pass(root, request, Mode::Repo).await? {
         Pass::Done(searched) => Ok(searched),
         Pass::NotARepo => match pass(root, request, Mode::NoIndex).await? {
@@ -91,6 +116,7 @@ async fn pass(root: &Path, request: &SearchRequest, mode: Mode) -> Result<Pass, 
             files,
             capped,
             partial,
+            indexing: false,
         })
     };
 

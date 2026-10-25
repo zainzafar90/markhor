@@ -12,9 +12,10 @@ export function results(query: string): ProjectSearchResults {
     environment_id: "01920000-0000-7000-8000-00000000e001",
     root: "/home/zain/site",
     query,
-    files: [{ path: "a.ts", hits: [{ line: 1, text: query }], more: 0 }],
+    files: [{ path: "a.ts", hits: [{ line: 1, text: query }], more: 0, more_capped: false }],
     capped: false,
     partial: false,
+    indexing: false,
   };
 }
 
