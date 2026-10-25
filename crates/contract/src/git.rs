@@ -53,6 +53,9 @@ pub struct DiffReply {
 pub struct PublishBody {
     #[serde(default)]
     pub message: Option<String>,
+    /* answers a confirm_required */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub confirmed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
