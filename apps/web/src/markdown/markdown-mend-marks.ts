@@ -1,17 +1,47 @@
-/* at: index just past the run */
-export type OpenMark = { char: string; length: number; at: number };
+export type MarkChar = "*" | "_" | "~";
 
+/* at: index just past the run */
+export type OpenMark = { char: MarkChar; length: number; at: number };
+
+/* one stack per delimiter keeps closing O(1) */
 export type InlineScan = {
-  marks: OpenMark[];
+  marks: Record<MarkChar, OpenMark[]>;
   brackets: number[];
   code: { ticks: number; at: number } | null;
   lastContent: number;
   pendingUrl: number;
+  urlBudget: number;
 };
+
+export type UrlEnd = { kind: "closed"; at: number } | { kind: "typing" } | { kind: "not_url" };
 
 const WORD = /[\p{L}\p{N}]/u;
 
 const SPACE = /\s/;
+
+export function newScan(text: string): InlineScan {
+  return {
+    marks: { "*": [], _: [], "~": [] },
+    brackets: [],
+    code: null,
+    lastContent: -1,
+    pendingUrl: -1,
+    urlBudget: 2 * text.length + 4_096,
+  };
+}
+
+export function openMarks(scan: InlineScan): OpenMark[] {
+  return [...scan.marks["*"], ...scan.marks._, ...scan.marks["~"]];
+}
+
+/* marks opened at or after from stay literal */
+export function dropMarksFrom(scan: InlineScan, from: number): void {
+  for (const stack of Object.values(scan.marks)) {
+    while ((stack.at(-1)?.at ?? -1) >= from) {
+      stack.pop();
+    }
+  }
+}
 
 export function runLength(text: string, at: number): number {
   let end = at;
@@ -23,9 +53,9 @@ export function runLength(text: string, at: number): number {
   return end - at;
 }
 
-function closeInnermost(scan: InlineScan, char: string, run: number): number {
-  const index = scan.marks.findLastIndex((mark) => mark.char === char);
-  const mark = scan.marks[index];
+function closeInnermost(scan: InlineScan, char: MarkChar, run: number): number {
+  const stack = scan.marks[char];
+  const mark = stack.pop();
 
   if (mark === undefined) {
     return run;
@@ -34,18 +64,22 @@ function closeInnermost(scan: InlineScan, char: string, run: number): number {
   const taken = Math.min(run, mark.length);
   const left = mark.length - taken;
 
-  /* marks opened inside the closed span stay literal */
-  scan.marks = scan.marks.slice(0, index);
+  dropMarksFrom(scan, mark.at + 1);
 
   if (left > 0) {
-    scan.marks.push({ ...mark, length: left });
+    stack.push({ ...mark, length: left });
   }
 
   return run - taken;
 }
 
-export function scanMarkRun(scan: InlineScan, text: string, at: number, run: number): void {
-  const char = text.charAt(at);
+export function scanMarkRun(
+  scan: InlineScan,
+  char: MarkChar,
+  text: string,
+  at: number,
+  run: number,
+): void {
   const end = at + run;
   const before = text.charAt(at - 1);
   const after = text.charAt(end);
@@ -74,22 +108,22 @@ export function scanMarkRun(scan: InlineScan, text: string, at: number, run: num
 
   /* a lone ~ only finishes a half-streamed closer */
   if (canOpen && (char !== "~" || rest === 2)) {
-    scan.marks.push({ char, length: rest, at: end });
+    scan.marks[char].push({ char, length: rest, at: end });
   } else {
     scan.lastContent = end - 1;
   }
 }
 
-export type UrlEnd = { kind: "closed"; at: number } | { kind: "typing" } | { kind: "not_url" };
-
-/* a destination never holds a space */
-export function urlEnd(text: string, from: number): UrlEnd {
+/* a destination never holds a space; budget keeps it linear */
+export function urlEnd(scan: InlineScan, text: string, from: number): UrlEnd {
   let depth = 0;
 
   for (let at = from; at < text.length; at += 1) {
     const char = text.charAt(at);
 
-    if (SPACE.test(char)) {
+    scan.urlBudget -= 1;
+
+    if (SPACE.test(char) || scan.urlBudget < 0) {
       return { kind: "not_url" };
     }
 
