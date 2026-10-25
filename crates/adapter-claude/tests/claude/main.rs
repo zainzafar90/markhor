@@ -39,6 +39,8 @@ mod wake_approval;
 #[path = "wake-cancellation.rs"]
 mod wake_cancellation;
 mod warm;
+#[path = "warm-exited.rs"]
+mod warm_exited;
 #[path = "warm-mode.rs"]
 mod warm_mode;
 #[path = "warm-reuse.rs"]
