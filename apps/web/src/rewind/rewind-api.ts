@@ -2,19 +2,21 @@ import { json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { readRestoreDone, type RestoreDone } from "../contract/checkpoint-contract.ts";
 import {
-  readForkReply,
   readRewindPreview,
+  type RewindPreview,
+  type RewindRequest,
+} from "../contract/rewind-contract.ts";
+import {
+  readForkReply,
   readRewindReply,
   readRewindStateReply,
   readRewindUndone,
   type ForkReply,
   type ForkRequest,
-  type RewindPreview,
   type RewindReply,
-  type RewindRequest,
   type RewindStateReply,
   type RewindUndone,
-} from "../contract/rewind-contract.ts";
+} from "../contract/rewind-reply-contract.ts";
 
 export type RewindApi = {
   previewRewind(conversationId: string, blockId: string): Promise<ApiResult<RewindPreview>>;

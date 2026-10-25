@@ -1,11 +1,14 @@
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use zenro_contract::adapter::ProbeError;
+use tokio::runtime::Handle;
+use tokio::sync::oneshot;
+use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
 use zenro_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 
 use crate::api::success_json;
 use crate::http::Endpoint;
+use crate::server::ServerSlot;
 
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
 
@@ -101,6 +104,33 @@ pub(crate) fn model_id(item: &Value) -> Option<String> {
     let id = item.get("id").and_then(Value::as_str)?;
 
     Some(format!("{provider}/{id}"))
+}
+
+/* asks only a server that already runs; never starts one */
+pub fn probe_running_models(
+    server: &ServerSlot,
+    request_limit: Duration,
+) -> ProbeReply<ProbedModels> {
+    let Some(live) = server.running() else {
+        let idle = "no OpenCode server is running".to_owned();
+
+        return probe_answer(Err(ProbeError::Unavailable(idle)));
+    };
+    let Ok(runtime) = Handle::try_current() else {
+        return probe_answer(Err(ProbeError::Failed("no tokio runtime".to_owned())));
+    };
+    let (reply, receiver) = oneshot::channel();
+    let limit = request_limit.min(PROBE_LIMIT);
+
+    runtime.spawn(async move {
+        let answer = list_models(&live.endpoint, limit).await;
+
+        if reply.send(answer).is_err() {
+            tracing::debug!("opencode model list answered after its caller left");
+        }
+    });
+
+    receiver
 }
 
 #[cfg(test)]

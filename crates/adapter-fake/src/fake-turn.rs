@@ -170,25 +170,8 @@ impl Turn {
     pub async fn send(&mut self, event: AdapterEvent) -> Flow {
         let ended = matches!(event, AdapterEvent::Ended { .. });
 
-        if self.native_turns
-            && matches!(
-                event,
-                AdapterEvent::Ended {
-                    status: TurnEndStatus::Completed,
-                    ..
-                }
-            )
-        {
-            let turn_ref = format!("fake-turn:{}", self.request.run_id);
-
-            if self
-                .events
-                .send(AdapterEvent::NativeTurn { turn_ref })
-                .await
-                .is_err()
-            {
-                return Flow::Stop;
-            }
+        if !self.report_native_turn(&event).await {
+            return Flow::Stop;
         }
 
         self.park_if_completed(&event).await;

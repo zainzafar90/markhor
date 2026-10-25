@@ -28,8 +28,6 @@ mod find_table;
 mod hub_table;
 #[path = "fixture-tables/import-fixture-table.rs"]
 mod import_table;
-#[path = "fixture-tables/rewind-fixture-table.rs"]
-mod rewind_table;
 #[path = "fixture-tables/usage-fixture-table.rs"]
 mod usage_table;
 #[path = "fixture-tables/workspace-fixture-table.rs"]
@@ -120,7 +118,6 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(hub_table::HUB_TYPED)
         .chain(composer_table::COMPOSER_TYPED)
         .chain(find_table::FIND_TYPED)
-        .chain(rewind_table::REWIND_TYPED)
         .chain(import_table::IMPORT_TYPED)
 }
 

@@ -1,12 +1,6 @@
 import { readActiveRun, type ActiveRun } from "./active-run-contract.ts";
-import { APPROVAL_STATUSES, type ApprovalStatus } from "./approval-contract.ts";
-import { readOptionalFlag, readOptionalRefs, type AttachmentRef } from "./attachment-contract.ts";
-import { COMMAND_STATUSES, type CommandStatus } from "./command-contract.ts";
-import {
-  COMPACTION_KEYS,
-  readCompactionBlockBody,
-  type CompactionBlockBody,
-} from "./context-contract.ts";
+import { readBody, type BlockBody } from "./block-body-contract.ts";
+import { COMPACTION_KEYS } from "./context-contract.ts";
 import {
   fail,
   readExact,
@@ -16,50 +10,9 @@ import {
   readUuid,
   type Reader,
 } from "./contract-reader.ts";
-import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";
-import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
-import { readRunEnded, type RunEnded } from "./run-end-contract.ts";
 
 export { RUN_END_STATUSES, type RunEndStatus } from "./run-end-contract.ts";
-
-export type BlockBody =
-  | {
-      kind: "user_text";
-      text: string;
-      status: CommandStatus;
-      recovery: Reconciled | null;
-      /* absent when the message has none */
-      attachments?: AttachmentRef[];
-      /* absent for imported messages */
-      sent_at?: string;
-      /* absent unless bookmarked */
-      bookmarked?: boolean;
-    }
-  | { kind: "assistant_text"; text: string }
-  | { kind: "reasoning"; text: string }
-  | {
-      kind: "tool";
-      tool_id: string;
-      name: string;
-      input_preview: string;
-      input_blob_id: string | null;
-      is_error: boolean | null;
-      output_preview: string | null;
-      blob_id: string | null;
-    }
-  | ({ kind: "run_status" } & RunEnded)
-  | { kind: "notice"; text: string }
-  | {
-      kind: "approval";
-      approval_id: string;
-      tool_name: string;
-      summary: string;
-      status: ApprovalStatus;
-    }
-  | QuestionBlockBody
-  | CompactionBlockBody
-  /* a fork's copied history ends here */
-  | { kind: "fork_seam"; source_conversation_id: string; source_title: string };
+export type { BlockBody } from "./block-body-contract.ts";
 
 export type Block = {
   block_id: string;
@@ -108,81 +61,10 @@ const OPTIONAL_KEYS: Partial<Record<BlockBody["kind"], readonly string[]>> = {
   user_text: ["attachments", "sent_at", "bookmarked"],
 };
 
-function readUserMarks(block: Reader): { sent_at?: string; bookmarked?: boolean } {
-  const sentAt = block.raw("sent_at") === undefined ? undefined : block.str("sent_at");
-
-  return {
-    ...(sentAt !== undefined && { sent_at: sentAt }),
-    ...(readOptionalFlag(block, "bookmarked") && { bookmarked: true }),
-  };
-}
-
 function readRewound(block: Reader): { rewound?: string } {
   const rewind = readOptionalUuid(block, "rewound");
 
   return rewind === null ? {} : { rewound: rewind };
-}
-
-function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
-  switch (kind) {
-    case "user_text": {
-      const recovery = block.raw("recovery");
-      const attachments = readOptionalRefs(block, "attachments");
-
-      return {
-        kind,
-        text: block.str("text"),
-        status: block.oneOf("status", COMMAND_STATUSES),
-        recovery: recovery === null ? null : readReconciled(recovery, `${block.path}.recovery`),
-        ...(attachments.length > 0 && { attachments }),
-        ...readUserMarks(block),
-      };
-    }
-    case "assistant_text":
-    case "reasoning": {
-      return { kind, text: block.str("text") };
-    }
-    case "tool": {
-      return {
-        kind,
-        tool_id: block.str("tool_id"),
-        name: block.str("name"),
-        input_preview: block.str("input_preview"),
-        input_blob_id: block.nullableStr("input_blob_id"),
-        is_error: block.nullableBool("is_error"),
-        output_preview: block.nullableStr("output_preview"),
-        blob_id: block.nullableStr("blob_id"),
-      };
-    }
-    case "run_status": {
-      return { kind, ...readRunEnded(block) };
-    }
-    case "notice": {
-      return { kind, text: block.str("text") };
-    }
-    case "approval": {
-      return {
-        kind,
-        approval_id: readUuid(block, "approval_id"),
-        tool_name: block.str("tool_name"),
-        summary: block.str("summary"),
-        status: block.oneOf("status", APPROVAL_STATUSES),
-      };
-    }
-    case "question": {
-      return readQuestionBlockBody(block);
-    }
-    case "compaction": {
-      return readCompactionBlockBody(block);
-    }
-    case "fork_seam": {
-      return {
-        kind,
-        source_conversation_id: readUuid(block, "source_conversation_id"),
-        source_title: block.str("source_title"),
-      };
-    }
-  }
 }
 
 function isBlockKind(value: string): value is BlockBody["kind"] {

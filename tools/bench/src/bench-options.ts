@@ -1,5 +1,6 @@
 import { parseEngine, type Engine } from "./bench-engine.ts";
 import { enginesFor } from "./bench-engines-for.ts";
+import { REWIND_FULL, REWIND_QUICK, type RewindSizes } from "./bench-sizes-rewind.ts";
 
 export type Sizes = {
   messages: number;
@@ -38,10 +39,11 @@ export type Sizes = {
   checkpointSmallFiles: number;
   checkpointTurns: number;
   checkpointGrowthTurns: number;
+  rewind: RewindSizes;
 };
 
 /* input (S9, S10) is Chromium only */
-/* checkpoints (S19) needs no browser */
+/* checkpoints (S19) and rewind (S20) need no browser */
 export const GROUPS = [
   "phase",
   "import",
@@ -51,6 +53,7 @@ export const GROUPS = [
   "activity",
   "git",
   "checkpoints",
+  "rewind",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
@@ -102,6 +105,7 @@ const FULL: Sizes = {
   checkpointSmallFiles: 10_000,
   checkpointTurns: 30,
   checkpointGrowthTurns: 100,
+  rewind: { ...REWIND_FULL },
 };
 
 const QUICK: Sizes = {
@@ -125,6 +129,7 @@ const QUICK: Sizes = {
   gitActions: 8,
   checkpointTurns: 12,
   checkpointGrowthTurns: 40,
+  rewind: REWIND_QUICK,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

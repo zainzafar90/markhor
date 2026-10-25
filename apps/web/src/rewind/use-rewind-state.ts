@@ -4,7 +4,7 @@ import { useState } from "react";
 import { apiValue } from "../api/api-value.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
-import type { RewindState } from "../contract/rewind-contract.ts";
+import type { RewindState } from "../contract/rewind-reply-contract.ts";
 import { rewindStateKey } from "../environments/env-query-keys.ts";
 
 /* the newest rewind that can still be undone; events refresh it */

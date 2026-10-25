@@ -1,9 +1,10 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use zenro_contract::adapter::{CutError, CutPoint, CutQuery};
+use zenro_contract::adapter::{AdapterEvent, CutError, CutPoint, CutQuery, TurnEndStatus};
 
 use crate::fake_lock::lock;
+use crate::fake_turn::Turn;
 
 /* cut questions asked, a scripted refusal, turn-id reports */
 #[derive(Default)]
@@ -40,5 +41,29 @@ impl FakeCuts {
         lock(&self.queries).push(query);
 
         Ok(Some(point))
+    }
+}
+
+impl Turn {
+    /* a completed end is preceded by its own turn id; false: nobody listens */
+    pub(crate) async fn report_native_turn(&self, event: &AdapterEvent) -> bool {
+        let completed = matches!(
+            event,
+            AdapterEvent::Ended {
+                status: TurnEndStatus::Completed,
+                ..
+            }
+        );
+
+        if !self.native_turns || !completed {
+            return true;
+        }
+
+        let turn_ref = format!("fake-turn:{}", self.request.run_id);
+
+        self.events
+            .send(AdapterEvent::NativeTurn { turn_ref })
+            .await
+            .is_ok()
     }
 }
