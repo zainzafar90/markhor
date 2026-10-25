@@ -15,6 +15,7 @@ use crate::run::coalesce::{BlockCursor, Coalescer};
 use crate::run::record::{DeltaKind, RunOutcome, RunScope, record_started};
 use crate::run::tools::{record_tool_call, record_tool_result};
 use crate::run::usage::record_usage;
+use crate::usage::limits_record::record_run_limits;
 
 #[path = "dispatch-pump-write.rs"]
 mod write;
@@ -149,6 +150,10 @@ impl Pump<'_> {
             AdapterEvent::Usage(usage) => {
                 self.flush().await?;
                 self.write(move |tx| record_usage(tx, &scope, usage))
+                    .await?;
+            }
+            AdapterEvent::LimitsObserved(seen) => {
+                self.write(move |tx| record_run_limits(tx, &scope, seen))
                     .await?;
             }
             AdapterEvent::Ended { status, error } => {

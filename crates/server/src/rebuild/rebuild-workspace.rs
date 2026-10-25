@@ -5,6 +5,7 @@ use zenro_contract::ids::{ConversationId, ProjectId};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
 use crate::project::row::{insert_project, update_project};
+use crate::usage::limits_record::store_limits;
 use crate::worktree::row::{insert_worktree, store_pr, store_state};
 
 /* projects, references, worktrees and archive state */
@@ -15,7 +16,7 @@ DELETE FROM project_references;
 DELETE FROM projects;
 ";
 
-/* journaled with a null conversation_id */
+/* project.* and limits: null conversation_id */
 pub fn replay_project(conn: &Connection, envelope: EventEnvelope) -> Result<(), OpError> {
     let at = envelope.at;
 
@@ -30,6 +31,7 @@ pub fn replay_project(conn: &Connection, envelope: EventEnvelope) -> Result<(), 
 
             Ok(())
         }
+        Event::UsageLimitsObserved(limits) => store_limits(conn, &limits),
         _ => Err(OpError::Persistence(format!(
             "event {} names no conversation",
             envelope.seq

@@ -4,6 +4,7 @@ use crate::op_error::OpError;
 use crate::store::schema::{
     APPROVALS_DDL, SCHEMA_VERSION, TITLES_DDL, search_backfill, search_ddl,
 };
+use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL};
 use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
@@ -87,6 +88,11 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
         conn.execute_batch(SETTINGS_JOURNAL)?;
         conn.execute_batch(USAGE_DDL)?;
         conn.execute_batch(USAGE_JOURNAL)?;
+    }
+
+    if from <= 9 {
+        conn.execute_batch(LIMITS_DDL)?;
+        conn.execute_batch(MODEL_SETTING_JOURNAL)?;
     }
 
     conn.execute(

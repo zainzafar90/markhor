@@ -8,8 +8,10 @@ use zenro_contract::ids::EnvironmentId;
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::AccessToken;
 use crate::command::submit::SubmitContext;
+use crate::models::catalog::ModelCatalog;
 use crate::project::paths::WorkspaceRoots;
 use crate::store::handle::Store;
+use crate::usage::limits_probe::LimitsProbe;
 
 pub struct App {
     pub store: Store,
@@ -21,6 +23,8 @@ pub struct App {
     pub shutdown: watch::Receiver<bool>,
     pub roots: WorkspaceRoots,
     pub barriers: Arc<Barriers>,
+    pub models: ModelCatalog,
+    pub limits_probe: LimitsProbe,
 }
 
 impl App {

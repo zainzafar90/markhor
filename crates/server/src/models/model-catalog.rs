@@ -1,0 +1,148 @@
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::Arc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use futures::future::join_all;
+use tokio::sync::Mutex;
+use tokio::time::Instant;
+use zenro_contract::adapter::{Adapter, ProbeError};
+use zenro_contract::harness::Harness;
+use zenro_contract::model_list::{AgentModels, ModelInfo, ModelSource, ProbedModels};
+use zenro_contract::usage_limits::rfc3339_from_unix;
+
+use crate::probe_deadline::answer_within;
+
+pub const MODELS_TTL: Duration = Duration::from_secs(600);
+
+#[derive(Debug, Clone)]
+struct Cached {
+    source: ModelSource,
+    models: Vec<ModelInfo>,
+    fetched: Instant,
+    /* null for a static list: nothing was fetched */
+    fetched_at: Option<String>,
+}
+
+type Slot = Arc<Mutex<Option<Cached>>>;
+
+pub type AgentEntry = (Harness, Arc<dyn Adapter>);
+
+/* last good list per agent, in memory only */
+pub struct ModelCatalog {
+    ttl: Duration,
+    slots: std::sync::Mutex<HashMap<Harness, Slot>>,
+}
+
+impl Default for ModelCatalog {
+    fn default() -> Self {
+        Self::new(MODELS_TTL)
+    }
+}
+
+impl ModelCatalog {
+    pub fn new(ttl: Duration) -> Self {
+        Self {
+            ttl,
+            slots: std::sync::Mutex::new(HashMap::new()),
+        }
+    }
+
+    /* never fails: falls back or reads unknown */
+    pub async fn list(&self, agents: Vec<AgentEntry>, cwd: &Path) -> Vec<AgentModels> {
+        join_all(
+            agents
+                .into_iter()
+                .map(|(harness, adapter)| self.one(harness, adapter, cwd)),
+        )
+        .await
+    }
+
+    /* slot lock held while probing: single flight */
+    async fn one(&self, harness: Harness, adapter: Arc<dyn Adapter>, cwd: &Path) -> AgentModels {
+        let slot = self.slot(harness);
+        let mut cached = slot.lock().await;
+        let now = Instant::now();
+
+        if let Some(fresh) = cached
+            .as_ref()
+            .filter(|c| now.saturating_duration_since(c.fetched) < self.ttl)
+        {
+            return served(harness, fresh, fresh.source, None);
+        }
+
+        match answer_within(adapter.probe_models(cwd), "model list").await {
+            Ok(probed) => {
+                let entry = entry(probed, now);
+                let reply = served(harness, &entry, entry.source, None);
+
+                *cached = Some(entry);
+                reply
+            }
+            Err(error) => fallback(harness, cached.as_ref(), &error),
+        }
+    }
+
+    fn slot(&self, harness: Harness) -> Slot {
+        let mut slots = match self.slots.lock() {
+            Ok(slots) => slots,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+
+        slots.entry(harness).or_default().clone()
+    }
+}
+
+fn entry(probed: ProbedModels, now: Instant) -> Cached {
+    let fetched_at = match probed.source {
+        ModelSource::Static => None,
+        ModelSource::Agent | ModelSource::Cache => wall_clock_now(),
+    };
+
+    Cached {
+        source: probed.source,
+        models: probed.models,
+        fetched: now,
+        fetched_at,
+    }
+}
+
+fn fallback(harness: Harness, cached: Option<&Cached>, error: &ProbeError) -> AgentModels {
+    tracing::info!(harness = harness.as_str(), %error, "model list probe gave nothing");
+
+    match cached {
+        Some(last) => served(harness, last, ModelSource::Cache, Some(error.to_string())),
+        None => AgentModels {
+            harness,
+            source: None,
+            fetched_at: None,
+            models: None,
+            problem: Some(error.to_string()),
+        },
+    }
+}
+
+fn served(
+    harness: Harness,
+    cached: &Cached,
+    source: ModelSource,
+    problem: Option<String>,
+) -> AgentModels {
+    AgentModels {
+        harness,
+        source: Some(source),
+        fetched_at: cached.fetched_at.clone(),
+        models: Some(cached.models.clone()),
+        problem,
+    }
+}
+
+fn wall_clock_now() -> Option<String> {
+    let seconds = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
+
+    rfc3339_from_unix(i64::try_from(seconds).ok()?)
+}
+
+#[cfg(test)]
+#[path = "model-catalog-tests.rs"]
+mod tests;
