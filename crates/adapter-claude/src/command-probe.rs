@@ -3,7 +3,7 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use tokio::process::{Child, Command};
+use tokio::process::{ChildStdin, ChildStdout, Command};
 use tokio::time::timeout;
 use zenro_contract::adapter::ProbeError;
 use zenro_contract::agent_commands::AgentCommand;
@@ -50,13 +50,18 @@ pub(super) async fn ask(
         .map_err(|error| failed("cannot start claude", error))?;
     /* dropping it kills the whole group */
     let group = child.id().map(ProcessGroup::from_leader).transpose();
-    let answer = match &group {
-        Ok(Some(_)) => match timeout(PROBE_LIMIT, exchange(&mut child)).await {
-            Ok(answer) => answer,
-            Err(_) => Err(ProbeError::Failed(
-                "claude did not answer the handshake".into(),
-            )),
-        },
+    let mut stdin = child.stdin.take();
+    let mut stdout = child.stdout.take();
+    let answer = match (&group, stdin.as_mut(), stdout.as_mut()) {
+        (Ok(Some(_)), Some(stdin), Some(stdout)) => {
+            match timeout(PROBE_LIMIT, exchange(stdin, stdout)).await {
+                Ok(answer) => answer,
+                Err(_) => Err(ProbeError::Failed(
+                    "claude did not answer the handshake".into(),
+                )),
+            }
+        }
+        (Ok(Some(_)), _, _) => Err(ProbeError::Failed("claude has no pipes".into())),
         _ => Err(ProbeError::Failed(
             "claude probe has no process group".into(),
         )),
@@ -83,11 +88,10 @@ pub(super) async fn ask(
     answer
 }
 
-async fn exchange(child: &mut Child) -> Result<Vec<AgentCommand>, ProbeError> {
-    let (Some(mut stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
-        return Err(ProbeError::Failed("claude has no pipes".into()));
-    };
-
+async fn exchange(
+    stdin: &mut ChildStdin,
+    stdout: &mut ChildStdout,
+) -> Result<Vec<AgentCommand>, ProbeError> {
     stdin
         .write_all(format!("{}\n", initialize_line()).as_bytes())
         .await
@@ -111,3 +115,7 @@ async fn exchange(child: &mut Child) -> Result<Vec<AgentCommand>, ProbeError> {
 fn failed(what: &str, error: std::io::Error) -> ProbeError {
     ProbeError::Failed(format!("{what}: {error}"))
 }
+
+#[cfg(test)]
+#[path = "command-probe-refresh-tests.rs"]
+mod tests;

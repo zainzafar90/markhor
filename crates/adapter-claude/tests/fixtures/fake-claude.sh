@@ -6,7 +6,7 @@
 #   | approve (finish after one decision) | approve-wait (finish on interrupt)
 #   | warm (replay per stdin message until EOF)
 #   | warm-wake (warm, plus FAKE_CLAUDE_WAKE after turn one; its part
-#     after a SPLIT line comes once the next prompt is read).
+#     after a SPLIT line comes a second later).
 # FAKE_CLAUDE_INIT_ONCE: later warm turns replay without init.
 # FAKE_CLAUDE_LIFECYCLE: report command_lifecycle per prompt uuid.
 # FAKE_CLAUDE_REFUSE: settings requests get an error reply.
@@ -22,6 +22,8 @@
 [ "${1:-}" = --version ] && { echo "2.1.310 (Claude Code)"; exit 0; }
 [ -f ./fake-claude.env ] && . ./fake-claude.env
 log="${FAKE_CLAUDE_LOG_DIR:?}"
+. "$(dirname "$0")/../../../server/tests/support/fake-agent-lifetime.sh"
+
 printf '%s\n' "$@" > "$log/args"
 pwd > "$log/cwd"
 echo $$ > "$log/pid"
@@ -110,12 +112,16 @@ tool_result() {
 
 case "${FAKE_CLAUDE_MODE:-replay}" in
   replay) replay ;;
-  linger) replay; exec sleep 60 ;;
+  linger) replay; fake_wait ;;
   stderr-exit) printf 'bad \377 byte\nerror: unknown option --effort\n' >&2; exit 1 ;;
   silent) exit 0 ;;
   warm|warm-wake)
     turn "$(uuid_of "$prompt")" replay
-    if [ "$FAKE_CLAUDE_MODE" = warm-wake ]; then sleep 0.3; wake '/^SPLIT$/,$d'; fi
+    if [ "$FAKE_CLAUDE_MODE" = warm-wake ]; then
+      sleep 0.3
+      wake '/^SPLIT$/,$d'
+      (sleep 1; wake '1,/^SPLIT$/d') &
+    fi
     while read -r line; do
       printf '%s\n' "$line" >> "$log/stdin"
       case "$line" in
@@ -124,7 +130,6 @@ case "${FAKE_CLAUDE_MODE:-replay}" in
         *'"type":"user"'*)
           id=$(uuid_of "$line")
           lifecycle "$id" queued
-          [ "$FAKE_CLAUDE_MODE" = warm-wake ] && wake '1,/^SPLIT$/d'
           turn "$id" later
           ;;
       esac
@@ -153,7 +158,7 @@ case "${FAKE_CLAUDE_MODE:-replay}" in
     esac
     while read -r line; do printf '%s\n' "$line" >> "$log/stdin"; done
     ;;
-  hang) exec sleep 60 ;;
+  hang) fake_wait ;;
   interrupt)
     replay
     read -r control || exit 4
