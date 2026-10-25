@@ -180,6 +180,8 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     support::usage_flow::usage_flow(&client, &adapter).await;
     support::controls_flow::controls_flow(&client, &adapter).await;
     support::steer::steer_flow(&client, &adapter).await;
+    adapter.track_native_turns();
+    support::rewind::rewind_flow(&client).await;
     support::import::import_flow(&client, &adapter, &support::workspace::home(&server)).await;
 
     let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;

@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 use zenro_contract::block::BlockKind;
 use zenro_contract::ids::{CommandId, ConversationId};
 
-use crate::support::bookmark::turns;
+use crate::support::bookmark::{block_id, chat_with_turns, turns};
 use crate::support::client::{Client, HttpReply};
 use crate::support::flow::page;
 
@@ -87,4 +87,25 @@ pub async fn user_rows(client: &Client, chat: ConversationId) -> Vec<(String, bo
     rows.into_iter()
         .map(|(_, text, hidden)| (text, hidden))
         .collect()
+}
+
+/* one rewind, its undo and a fork, for the event goldens */
+pub async fn rewind_flow(client: &Client) {
+    let (chat, commands) = chat_with_turns(client, 2).await;
+    let block = block_id(commands[1]);
+    let expected = shown(client, chat).await;
+    let reply = rewind(client, chat, CommandId::new_v7(), &block, expected, None).await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+
+    let rewind_id = reply.value()["state"]["rewind_id"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+
+    assert_eq!(undo(client, chat, &rewind_id).await.status, 200);
+
+    let copy = ConversationId::new_v7();
+
+    assert_eq!(fork(client, chat, copy, &block).await.status, 201);
 }
