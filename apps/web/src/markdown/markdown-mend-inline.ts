@@ -1,4 +1,7 @@
 import {
+  dropMarksFrom,
+  newScan,
+  openMarks,
   runLength,
   scanMarkRun,
   urlEnd,
@@ -37,7 +40,7 @@ function scanBracketClose(scan: InlineScan, text: string, at: number): number {
   }
 
   /* open marks inside finished link text stay literal */
-  scan.marks = scan.marks.filter((mark) => mark.at < open);
+  dropMarksFrom(scan, open);
 
   /* trailing [text] may still get a URL */
   const ending = at + 1 === text.length && !TASK_BOX.test(text.slice(open + 1, at));
@@ -46,7 +49,7 @@ function scanBracketClose(scan: InlineScan, text: string, at: number): number {
     return at + 1;
   }
 
-  const url: UrlEnd = ending ? { kind: "typing" } : urlEnd(text, at + 2);
+  const url: UrlEnd = ending ? { kind: "typing" } : urlEnd(scan, text, at + 2);
 
   if (url.kind === "typing") {
     scan.pendingUrl = at;
@@ -85,7 +88,7 @@ function scanAt(scan: InlineScan, text: string, at: number): number {
   if (char === "*" || char === "_" || char === "~") {
     const run = runLength(text, at);
 
-    scanMarkRun(scan, text, at, run);
+    scanMarkRun(scan, char, text, at, run);
 
     return at + run;
   }
@@ -102,7 +105,7 @@ function scanAt(scan: InlineScan, text: string, at: number): number {
 }
 
 function scanInline(text: string): InlineScan {
-  const scan: InlineScan = { marks: [], brackets: [], code: null, lastContent: -1, pendingUrl: -1 };
+  const scan = newScan(text);
   let at = 0;
 
   while (at < text.length) {
@@ -122,7 +125,7 @@ function closersOf(scan: InlineScan, text: string): string {
     pending.push({ at: scan.code.at, text: "`".repeat(scan.code.ticks) });
   }
 
-  for (const mark of scan.marks) {
+  for (const mark of openMarks(scan)) {
     if (followed(mark.at)) {
       pending.push({ at: mark.at, text: mark.char.repeat(mark.length) });
     }
