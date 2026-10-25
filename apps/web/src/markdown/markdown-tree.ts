@@ -28,8 +28,17 @@ export type MdBlock =
   | { kind: "table"; align: TableAlign[]; head: MdInline[][]; rows: MdInline[][][] }
   | { kind: "thematic_break" };
 
+/* what each line repeats before its content */
+export type ContainerMark = { kind: "quote" } | { kind: "indent"; width: number };
+
 /* partial: half-typed closer length, 0 if none */
-export type CodeFence = { char: "`" | "~"; length: number; closed: boolean; partial: number };
+export type CodeFence = {
+  char: "`" | "~";
+  length: number;
+  closed: boolean;
+  partial: number;
+  container: ContainerMark[];
+};
 
 /* omitted counts characters dropped by the size limit */
 export type MdDocument = { blocks: MdBlock[]; omitted: number; fence: CodeFence | null };

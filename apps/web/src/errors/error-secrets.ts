@@ -4,17 +4,43 @@ const URL = /\b([a-z][a-z0-9+.-]*:\/\/)([^\s"'<>`]+)/gi;
 
 const URL_TRAILER = /[).,;:!\]]+$/;
 
-/* every cookie and credential in the header */
-const WHOLE_HEADER =
-  /\b((?:proxy-)?authorization|(?:set-)?cookie)(["']?\s*[:=]\s*["']?)([^\r\n"']+)/gi;
+/* unquoted name: raw header, value runs to line end */
+const RAW_HEADER =
+  /(?<![\w"'-])((?:proxy-)?authorization|(?:set-)?cookie)(\s*[:=][ \t]*)[^\r\n]+/gi;
 
 const BEARER = /\b(bearer\s+)[A-Za-z0-9._~+/=-]{6,}/gi;
 
 const SECRET_KEY =
-  /token|secret|passw(?:or)?d|pwd|api[_-]?key|apikey|access[_-]?key|private[_-]?key|credentials?|cookie/;
+  /token|secret|passw(?:or)?d|pwd|api[_-]?key|apikey|access[_-]?key|private[_-]?key|credentials?|cookie|authorization/;
 
-/* "tokens" counts usage; "token" is a credential */
-const COUNT_KEY = /tokens|token_?(?:count|limit|budget|usage)/;
+const TALLY_WORDS: ReadonlySet<string> = new Set([
+  "count",
+  "limit",
+  "budget",
+  "usage",
+  "used",
+  "remaining",
+]);
+
+/* closed vocabulary: any other word may mark a credential */
+const COUNT_WORDS: ReadonlySet<string> = new Set([
+  ...TALLY_WORDS,
+  "tokens",
+  "token",
+  "max",
+  "min",
+  "input",
+  "output",
+  "prompt",
+  "completion",
+  "total",
+  "cached",
+  "cache",
+  "read",
+  "creation",
+  "reasoning",
+  "context",
+]);
 
 const QUOTED = /([\w.-]+)(["']?\s*[:=]\s*)(["'])((?:\\.|[^\\\r\n])*?)(\3|$)/gm;
 
@@ -48,10 +74,20 @@ function maskUrl(scheme: string, address: string): string {
   return `${scheme}${host}${kept}${trailer}`;
 }
 
-function isCredential(key: string): boolean {
-  const name = key.toLowerCase();
+/* "max_tokens" counts usage; "read_token" is a credential */
+function isTokenCount(key: string): boolean {
+  const words = key
+    .replace(/([a-z\d])([A-Z])/g, "$1_$2")
+    .toLowerCase()
+    .split(/[^a-z\d]+/)
+    .filter((word) => word !== "");
+  const counted = words.includes("tokens") || words.some((word) => TALLY_WORDS.has(word));
 
-  return SECRET_KEY.test(name) && !COUNT_KEY.test(name);
+  return counted && words.every((word) => COUNT_WORDS.has(word));
+}
+
+function isCredential(key: string): boolean {
+  return SECRET_KEY.test(key.toLowerCase()) && !isTokenCount(key);
 }
 
 function maskQuoted(
@@ -87,7 +123,7 @@ function maskPrefixed(text: string): string {
 export function withoutSecrets(raw: string): string {
   const steps = [
     (text: string) => text.replace(URL, (_, scheme: string, rest: string) => maskUrl(scheme, rest)),
-    (text: string) => text.replace(WHOLE_HEADER, `$1$2${HIDDEN}`),
+    (text: string) => text.replace(RAW_HEADER, `$1$2${HIDDEN}`),
     (text: string) => text.replace(BEARER, `$1${HIDDEN}`),
     (text: string) => text.replace(QUOTED, maskQuoted),
     (text: string) => text.replace(KEYED, maskKeyed),
