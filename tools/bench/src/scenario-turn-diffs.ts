@@ -71,7 +71,10 @@ function patchPath(chat: string, run: string, list: Listed, file: string): strin
 
 /* real edits: a block of lines per file, so patches are multi-line like an agent's */
 function editBlock(path: string): string {
-  return Array.from({ length: EDIT_LINES }, (_, at) => `// edit ${at} made to ${path} in one turn\n`).join("");
+  return Array.from(
+    { length: EDIT_LINES },
+    (_, at) => `// edit ${at} made to ${path} in one turn\n`,
+  ).join("");
 }
 
 /* every patch once; proves the list's files all have a multi-line patch behind them */
