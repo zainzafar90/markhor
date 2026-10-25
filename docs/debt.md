@@ -1,0 +1,12 @@
+# Debt register
+
+Review findings we chose to carry so the feature waves keep moving. Details live in each review doc; this file is
+the index. Newest first. P1 items are marked **fix before deploy**: they must be fixed before that feature reaches
+the VPS or the Mac, but they don't block the next wave.
+
+Format per entry: feature, review doc, counts by priority, one line per P1, status.
+
+| Opened | Feature | Review | P1 / P2 / P3 | Status |
+|---|---|---|---|---|
+| 2026-10-25 | Motion pass | `research/2026-10-25-motion-review-codex.md` | 2 / 9 / 1 | fix round in progress (started before this register) |
+| 2026-10-25 | Warm chats | `research/2026-10-25-warm-chats-review-codex.md` | 4 / 8 / 2 | fix round in progress (started before this register) |
