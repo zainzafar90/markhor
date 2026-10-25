@@ -40,18 +40,22 @@ pub struct DesktopSettings {
     pub keychain_tokens: bool,
 }
 
-fn home() -> PathBuf {
+pub fn home() -> Result<PathBuf, String> {
     std::env::var_os("HOME")
+        .filter(|home| !home.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_default()
+        .ok_or_else(|| "HOME is not set".to_owned())
 }
 
 impl Default for LocalServer {
     fn default() -> Self {
+        /* setup refuses to start without HOME */
+        let home = home().unwrap_or_default();
+
         Self {
             allowed: false,
-            binary: home().join(".local/bin/zenro"),
-            web_dir: home().join(".local/share/zenro/web"),
+            binary: home.join(".local/bin/zenro"),
+            web_dir: home.join(".local/share/zenro/web"),
             bind: "127.0.0.1:7420".to_owned(),
             data_dir: None,
             harnesses: vec!["claude".to_owned()],
