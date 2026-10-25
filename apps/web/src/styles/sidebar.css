@@ -49,13 +49,12 @@
   font-size: var(--text-md);
   text-align: left;
   cursor: pointer;
-  transition: background var(--motion-fast) var(--ease-out);
 }
 
 .sidebar-action .kbd {
   margin-left: auto;
   opacity: 0;
-  transition: opacity var(--motion-fast) var(--ease-out);
+  transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
 .sidebar-action:is(:hover, :focus-visible) .kbd {
@@ -114,9 +113,6 @@
   font-size: var(--text-md);
   text-align: left;
   cursor: pointer;
-  transition:
-    background var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
 }
 
 .conversation-row[aria-current="page"] {
@@ -161,8 +157,8 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
 }
 
 .row-time {
@@ -181,7 +177,7 @@
   border-radius: 50%;
   background: var(--accent-tint);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-tint) 20%, transparent);
-  animation: breathe 2.4s ease-in-out infinite;
+  animation: breathe var(--motion-pulse) ease-in-out infinite;
 }
 
 @keyframes breathe {

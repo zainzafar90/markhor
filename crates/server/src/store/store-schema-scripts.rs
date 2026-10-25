@@ -1,4 +1,4 @@
-/* v16; not journaled, so a rebuild keeps them */
+/* v17; not journaled, so a rebuild keeps them */
 pub const SCRIPTS_DDL: &str = "
 CREATE TABLE project_scripts (
     project_id TEXT NOT NULL,

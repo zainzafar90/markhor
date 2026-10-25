@@ -1,0 +1,78 @@
+.tool-group {
+  margin: var(--space-1) 0;
+  font-size: var(--text-sm);
+}
+
+/* the header's colour snaps, as in Zeron */
+.tool-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  height: 26px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: none;
+}
+
+.tool-group-head:hover {
+  color: var(--text);
+}
+
+.tool-group-head[aria-expanded="true"] .tool-chevron {
+  transform: rotate(45deg);
+}
+
+.tool-group-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-group[data-live] .tool-group-summary {
+  background: linear-gradient(90deg, var(--text-muted) 32%, var(--text) 50%, var(--text-muted) 68%)
+    0 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: tool-shimmer var(--motion-shimmer) linear infinite;
+}
+
+@keyframes tool-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+.tool-group-rows {
+  margin: var(--space-1) 0 0 calc(var(--space-3) + 2px);
+  padding-left: var(--space-3);
+  border-left: var(--hairline) solid var(--border-strong);
+}
+
+.tool-group-rows[data-entering] .tool-group-row {
+  animation: tool-row-in var(--motion-enter) var(--ease-enter) both;
+  animation-delay: calc(var(--motion-stagger-start) + var(--row) * var(--motion-stagger));
+}
+
+@media (max-width: 640px) {
+  .tool-group-head {
+    height: var(--control-height);
+  }
+}
+
+@keyframes tool-row-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
