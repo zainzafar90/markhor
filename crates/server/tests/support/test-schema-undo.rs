@@ -83,8 +83,21 @@ ALTER TABLE conversations DROP COLUMN seen_seq;
 UPDATE environment SET schema_version = 12;
 ";
 
+/* v14: no server settings, no parked agents */
+const BACK_TO_V14: &str = "
+DROP TABLE warm_processes;
+DROP TABLE server_settings;
+UPDATE environment SET schema_version = 14;
+";
+
+/* leaves the database exactly as v14 shaped it */
+pub fn undo_v15(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V14).unwrap();
+}
+
 /* leaves the database exactly as v13 shaped it */
 pub fn undo_v14(conn: &Connection) {
+    undo_v15(conn);
     conn.execute_batch(BACK_TO_V13).unwrap();
 }
 

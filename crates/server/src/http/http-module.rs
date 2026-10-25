@@ -22,6 +22,8 @@ pub mod router;
 pub mod settings_routes;
 #[path = "usage-routes.rs"]
 pub mod usage_routes;
+#[path = "warm-routes.rs"]
+pub mod warm_routes;
 #[path = "worktree-routes.rs"]
 pub mod worktree_routes;
 #[path = "write-routes.rs"]

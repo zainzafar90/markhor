@@ -25,6 +25,8 @@ mod tests {
     fn request(resume: bool, model: Option<&str>) -> TurnRequest {
         TurnRequest {
             run_id: zenro_contract::ids::RunId::new_v7(),
+            conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+            keep_warm: false,
             cwd: "/tmp".to_owned(),
             text: "hi".to_owned(),
             model: model.map(str::to_owned),

@@ -54,6 +54,8 @@ mod verdict;
 #[cfg(test)]
 #[path = "verdict-tests.rs"]
 mod verdict_tests;
+#[path = "warm-pi.rs"]
+mod warm_pi;
 mod watchdog;
 mod wire;
 

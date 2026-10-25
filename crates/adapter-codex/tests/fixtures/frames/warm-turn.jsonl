@@ -1,0 +1,4 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-2","status":"inProgress"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-2","itemId":"msg_2","delta":"Again"}}
+{"method":"thread/tokenUsage/updated","params":{"threadId":"{{thread}}","turnId":"turn-2","tokenUsage":{"total":{"totalTokens":27887,"inputTokens":27747,"cachedInputTokens":24008,"outputTokens":140},"last":{"totalTokens":14050,"inputTokens":14000,"cachedInputTokens":13000,"outputTokens":50},"modelContextWindow":258400}}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-2","status":"completed","error":null}}}

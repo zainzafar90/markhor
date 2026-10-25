@@ -1,26 +1,25 @@
-use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, ChildStderr};
+use std::sync::Arc;
+
 use tokio::sync::{mpsc, watch};
 use tokio::time::timeout;
 use zenro_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
 };
+use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
+use crate::agent_process::{Agent, ClaudeProcess, stop_process};
 use crate::approval::Approvals;
 use crate::drive::{Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
-use crate::group::ProcessGroup;
 use crate::normalize::{Normalizer, Stop};
-use crate::reference::ReferenceGuard;
-use crate::stdin::spawn_writer;
+use crate::stdin::StdinLink;
 use crate::wire::user_message_line;
 
 pub struct TurnSetup {
     pub request: TurnRequest,
-    pub guard: ReferenceGuard,
-    pub child: Child,
-    pub group: ProcessGroup,
+    pub agent: Agent,
+    pub parking: Arc<Parking<ClaudeProcess>>,
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
@@ -32,9 +31,8 @@ pub struct TurnSetup {
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         request,
-        guard,
-        mut child,
-        group,
+        agent,
+        parking,
         events,
         interrupt,
         decisions,
@@ -43,41 +41,57 @@ pub async fn run_turn(setup: TurnSetup) {
         timeouts,
     } = setup;
 
-    if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(log_stderr(stderr));
-    }
+    let warm = matches!(agent, Agent::Warm(_));
 
-    let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
-        group.kill();
-        stop_process(&mut child, group, &timeouts).await;
+    let mut process = match agent.open(&timeouts).await {
+        Ok(process) => process,
+        Err(end) => {
+            send_end(&events, Some(end)).await;
 
-        let end = TurnEnd::new(
-            TurnEndStatus::Failed,
-            Some("agent pipes unavailable".into()),
-        );
-
-        send_end(&events, Some(end)).await;
-
-        return;
+            return;
+        }
     };
 
-    let link = spawn_writer(stdin, user_message_line(&request.text));
-    let normalizer = Normalizer::new(&request.native_session_id);
-    let interrupt_id = format!("zenro-interrupt-{}", request.run_id);
+    process.stdin.prompt(user_message_line(&request.text));
 
     let mut driver = Driver::new(
-        link,
-        normalizer,
+        process.stdin,
+        Normalizer::new(&request.native_session_id),
         events.clone(),
         (interrupt, decisions, answers, shutdown),
         timeouts,
-        interrupt_id,
-        Approvals::new(guard),
+        format!("zenro-interrupt-{}", request.run_id),
+        Approvals::new(process.guard.clone()),
     );
 
-    let outcome = driver.drive(stdout, &mut child, &group).await;
+    driver.warm = warm;
 
-    driver.stdin.close();
+    let outcome = driver
+        .drive(&mut process.stdout, &mut process.child, &process.group)
+        .await;
+
+    process.stdin = driver.stdin;
+
+    if request.keep_warm && completed_by_agent(&outcome) && process.alive() {
+        parking.park(request.conversation_id, process);
+
+        if events.send(AdapterEvent::Parked).await.is_err() {
+            tracing::debug!("parked after the turn receiver closed");
+        }
+
+        send_end(&events, Some(TurnEnd::new(TurnEndStatus::Completed, None))).await;
+
+        return;
+    }
+
+    let ClaudeProcess {
+        mut child,
+        group,
+        mut stdin,
+        ..
+    } = process;
+
+    stdin.close();
 
     if !matches!(outcome, Outcome::Stopped(Stop::Result(_))) {
         group.kill();
@@ -88,7 +102,9 @@ pub async fn run_turn(setup: TurnSetup) {
     let end = match outcome {
         Outcome::Stopped(Stop::Result(end) | Stop::Reject(end)) => Some(end),
         Outcome::NoResult(reason) => {
-            resolve_written(&mut driver, &timeouts).await;
+            if !driver.written_known {
+                driver.facts.prompt_written = written_in_time(&mut stdin, &timeouts).await;
+            }
 
             Some(end_without_result(driver.facts, reason))
         }
@@ -102,6 +118,13 @@ pub async fn run_turn(setup: TurnSetup) {
     send_end(&events, end).await;
 }
 
+fn completed_by_agent(outcome: &Outcome) -> bool {
+    matches!(
+        outcome,
+        Outcome::Stopped(Stop::Result(end)) if end.status == TurnEndStatus::Completed
+    )
+}
+
 async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
     let Some(end) = end else {
         return;
@@ -112,49 +135,8 @@ async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
     }
 }
 
-async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
-    if driver.written_known {
-        return;
-    }
+async fn written_in_time(stdin: &mut StdinLink, timeouts: &Timeouts) -> bool {
+    let written = timeout(timeouts.kill_grace, &mut stdin.written).await;
 
-    let written = timeout(timeouts.kill_grace, &mut driver.stdin.written).await;
-
-    driver.facts.prompt_written = matches!(written, Ok(Ok(true)));
-    driver.written_known = true;
-}
-
-async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
-    if timeout(timeouts.interrupt_grace, child.wait())
-        .await
-        .is_err()
-    {
-        group.terminate();
-
-        if timeout(timeouts.kill_grace, child.wait()).await.is_err() {
-            tracing::warn!("claude ignored SIGTERM; killing its group");
-        }
-    }
-
-    group.kill();
-
-    match child.wait().await {
-        Ok(_) => group.release(),
-        Err(error) => tracing::warn!(%error, "could not reap claude process"),
-    }
-}
-
-async fn log_stderr(stderr: ChildStderr) {
-    let mut lines = BufReader::new(stderr).lines();
-
-    loop {
-        match lines.next_line().await {
-            Ok(Some(line)) => tracing::debug!(%line, "claude stderr"),
-            Ok(None) => return,
-            Err(error) => {
-                tracing::debug!(%error, "claude stderr read failed");
-
-                return;
-            }
-        }
-    }
+    matches!(written, Ok(Ok(true)))
 }

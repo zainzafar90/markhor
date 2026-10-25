@@ -35,6 +35,8 @@ mod conversation;
 mod dispatch {
     #[path = "active-runs.rs"]
     pub mod active_runs;
+    #[path = "dispatch-outcome.rs"]
+    pub mod outcome;
     #[path = "dispatch-pump.rs"]
     pub mod pump;
     #[path = "recovering-conversations.rs"]
@@ -73,18 +75,8 @@ mod journal {
     pub mod read;
 }
 
-mod process {
-    #[path = "process-leftovers.rs"]
-    pub mod leftovers;
-    #[path = "process-marker.rs"]
-    pub mod marker;
-    #[path = "process-own.rs"]
-    pub mod own;
-    #[path = "process-record.rs"]
-    pub mod record;
-    #[path = "process-stop.rs"]
-    pub mod stop;
-}
+#[path = "process/process-module.rs"]
+mod process;
 
 #[path = "queue/queue-module.rs"]
 mod queue;
@@ -146,6 +138,8 @@ mod store {
     pub mod schema_settings;
     #[path = "store-schema-usage.rs"]
     pub mod schema_usage;
+    #[path = "store-schema-warm.rs"]
+    pub mod schema_warm;
     #[path = "store-schema-workspace.rs"]
     pub mod schema_workspace;
 }
@@ -167,6 +161,9 @@ mod usage {
     pub mod summary_fold;
 }
 
+#[path = "warm/warm-module.rs"]
+mod warm;
+
 #[path = "worktree/worktree-module.rs"]
 mod worktree;
 
@@ -182,6 +179,8 @@ mod probe_deadline;
 mod serve_cli;
 #[path = "server-app.rs"]
 mod server_app;
+#[path = "server-running.rs"]
+mod server_running;
 #[path = "server-start.rs"]
 mod server_start;
 

@@ -1,4 +1,4 @@
-use tokio::io::{AsyncBufReadExt, BufReader, Lines};
+use tokio::io::{BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
@@ -35,6 +35,8 @@ pub struct Driver {
     pub timeouts: Timeouts,
     pub interrupt_id: String,
     pub started: Instant,
+    /* warm turns may never send init */
+    pub warm: bool,
     last_output: Instant,
     interrupt_open: bool,
     decisions_open: bool,
@@ -74,6 +76,7 @@ impl Driver {
             timeouts,
             interrupt_id,
             started: now,
+            warm: false,
             last_output: now,
             interrupt_open: true,
             decisions_open: true,
@@ -86,12 +89,10 @@ impl Driver {
 
     pub async fn drive(
         &mut self,
-        stdout: ChildStdout,
+        lines: &mut Lines<BufReader<ChildStdout>>,
         child: &mut Child,
         group: &ProcessGroup,
     ) -> Outcome {
-        let mut lines: Lines<BufReader<ChildStdout>> = BufReader::new(stdout).lines();
-
         loop {
             let watchdog = self.watchdog_deadline();
             let escalation = self.escalation_deadline();
@@ -166,8 +167,12 @@ impl Driver {
         !self.facts.interrupted && !self.approvals.is_pending()
     }
 
+    fn silence_only(&self) -> bool {
+        self.warm || self.normalizer.saw_init()
+    }
+
     fn watchdog_deadline(&self) -> Instant {
-        if self.normalizer.saw_init() {
+        if self.silence_only() {
             return self.last_output + self.timeouts.silence;
         }
 
@@ -175,7 +180,7 @@ impl Driver {
     }
 
     fn watchdog_reason(&self) -> String {
-        if self.normalizer.saw_init() {
+        if self.silence_only() {
             return format!("no output for {:?}", self.timeouts.silence);
         }
 

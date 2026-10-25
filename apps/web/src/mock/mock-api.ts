@@ -2,6 +2,7 @@ import type { ApiResult, StreamHandlers, ZenroApi } from "../api/zenro-api.ts";
 import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
 import { mockQueueApi } from "./mock-queue-edit.ts";
 import { mockUsageApi } from "./mock-usage.ts";
+import { mockWarmApi } from "./mock-warm.ts";
 import { mockWorkspaceApi } from "./workspace/mock-workspace-api.ts";
 
 export type MockNetworkMode = "online" | "offline" | "drop_before_commit" | "drop_after_commit";
@@ -104,6 +105,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
   return {
     ...mockWorkspaceApi(server.journal, read, write),
     ...mockUsageApi(server.journal, read),
+    ...mockWarmApi(server.journal, read, write),
     ...mockQueueApi(server.journal, write),
     server,
     network: () => network,

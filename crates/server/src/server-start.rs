@@ -24,10 +24,9 @@ use crate::server_app::App;
 use crate::store::handle::Store;
 use crate::store::lock::{DataDirLock, lock_data_dir};
 use crate::store::open::DATABASE_FILE;
+use crate::warm::chats::WarmChats;
+use crate::warm::reaper::reap_warm_chats;
 use crate::worktree::reconcile::reconcile_at_boot;
-
-const RUN_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
-const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub struct ServerConfig {
     pub bind: SocketAddr,
@@ -59,14 +58,14 @@ pub enum StartError {
 
 pub struct RunningServer {
     pub addr: SocketAddr,
-    token: String,
-    shutdown: watch::Sender<bool>,
-    active_runs: Arc<ActiveRuns>,
-    serve: JoinHandle<std::io::Result<()>>,
-    scheduler: JoinHandle<()>,
-    reconcile: JoinHandle<()>,
-    worktrees: JoinHandle<()>,
-    _lock: DataDirLock,
+    pub(crate) token: String,
+    pub(crate) shutdown: watch::Sender<bool>,
+    pub(crate) active_runs: Arc<ActiveRuns>,
+    pub(crate) serve: JoinHandle<std::io::Result<()>>,
+    pub(crate) scheduler: JoinHandle<()>,
+    pub(crate) reconcile: JoinHandle<()>,
+    pub(crate) worktrees: JoinHandle<()>,
+    pub(crate) _lock: DataDirLock,
 }
 
 pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, StartError> {
@@ -79,6 +78,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
     let adapters = Arc::new(config.adapters);
     let boot = recover_at_boot(&store, &adapters).await?;
+    let warm = WarmChats::load(store.clone(), adapters.clone()).await?;
     let scheduler = Arc::new(Notify::new());
     let active_runs = Arc::new(ActiveRuns::default());
     let (shutdown, shutdown_rx) = watch::channel(false);
@@ -100,6 +100,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         barriers: config.barriers.clone(),
         models: Default::default(),
         limits_probe: Default::default(),
+        warm: warm.clone(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)
@@ -136,8 +137,11 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         scheduler: scheduler.clone(),
         barriers: config.barriers,
         recovering: boot.recovering,
+        warm: warm.clone(),
     });
-    let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx));
+    let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
+
+    tokio::spawn(reap_warm_chats(warm, shutdown_rx));
 
     scheduler.notify_one();
     tracing::info!(%addr, recovered = boot.recovered, "zenro serving");
@@ -153,47 +157,4 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         worktrees: worktrees_task,
         _lock: lock,
     })
-}
-
-impl RunningServer {
-    pub fn token(&self) -> &str {
-        &self.token
-    }
-
-    pub fn open_url(&self) -> String {
-        format!("http://{}/#token={}", self.addr, self.token)
-    }
-
-    pub async fn shutdown(self) {
-        self.shutdown.send_replace(true);
-
-        let interrupted = self.active_runs.interrupt_all();
-
-        tracing::info!(interrupted, "shutting down");
-
-        let drained = tokio::time::timeout(RUN_DRAIN_TIMEOUT, async {
-            while self.active_runs.count() > 0 {
-                tokio::time::sleep(Duration::from_millis(20)).await;
-            }
-        })
-        .await;
-
-        if drained.is_err() {
-            tracing::warn!(
-                left = self.active_runs.count(),
-                "runs still active at shutdown; boot recovery will mark them"
-            );
-        }
-
-        if tokio::time::timeout(HTTP_DRAIN_TIMEOUT, self.serve)
-            .await
-            .is_err()
-        {
-            tracing::warn!("http connections did not drain in time");
-        }
-
-        self.scheduler.abort();
-        self.reconcile.abort();
-        self.worktrees.abort();
-    }
 }

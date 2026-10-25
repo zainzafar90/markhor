@@ -1,18 +1,21 @@
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
 };
+use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
+use zenro_contract::warm::Parking;
 
 use crate::app_server_probe::{read_limits, spawn_probe};
+use crate::codex_live::{ParkedCodex, claim_agent};
 use crate::launch::{
-    APP_SERVER, BINARY_ENV, app_server_args, configured_binary, resolve_binary, spawn_app_server,
-    validate_request,
+    APP_SERVER, BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
 };
 use crate::model_list::list_models;
 use crate::reconcile::reconcile_thread;
@@ -48,6 +51,7 @@ pub struct CodexAdapter {
     timeouts: Timeouts,
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
+    parking: Arc<Parking<ParkedCodex>>,
 }
 
 impl CodexAdapter {
@@ -58,6 +62,7 @@ impl CodexAdapter {
             binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
             timeouts,
             shutdown,
+            parking: Arc::default(),
         }
     }
 
@@ -78,13 +83,11 @@ impl Adapter for CodexAdapter {
         validate_request(&request)?;
 
         let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
-        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
 
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let args = app_server_args(request.subagents);
-        let (child, group, leader) = spawn_app_server(&binary, &request.cwd, args)?;
+        let (agent, leader) = claim_agent(&self.parking, &self.binary, &request)?;
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
@@ -94,8 +97,8 @@ impl Adapter for CodexAdapter {
         let setup = TurnSetup {
             request,
             guard,
-            child,
-            group,
+            agent,
+            parking: Arc::clone(&self.parking),
             events: events_tx,
             interrupt: interrupt_rx,
             decisions: decisions_rx,
@@ -170,6 +173,14 @@ impl Adapter for CodexAdapter {
     /* account/read and account/rateLimits/read */
     fn probe_limits(&self, cwd: &Path) -> ProbeReply<ObservedLimits> {
         spawn_probe(&self.binary, cwd, read_limits)
+    }
+
+    fn release_warm(&self, conversation_id: ConversationId) {
+        self.parking.release(conversation_id);
+    }
+
+    fn warm_chats(&self) -> Vec<ConversationId> {
+        self.parking.live(ParkedCodex::alive)
     }
 
     fn limits_source(&self) -> LimitsSource {
