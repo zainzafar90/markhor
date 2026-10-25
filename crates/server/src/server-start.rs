@@ -29,9 +29,7 @@ use crate::push::{hub::PushHub, watch::watch_events};
 use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
-use crate::store::handle::Store;
-use crate::store::lock::{DataDirLock, lock_data_dir};
-use crate::store::open::DATABASE_FILE;
+use crate::store::{handle::Store, lock::DataDirLock, lock::lock_data_dir, open::DATABASE_FILE};
 use crate::warm::{chats::WarmChats, reaper::reap_warm_chats};
 use crate::worktree::reconcile::reconcile_at_boot;
 
