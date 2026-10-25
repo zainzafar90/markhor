@@ -112,6 +112,8 @@ pub struct ConversationSummary {
     pub harness: Harness,
     /* "default": the agent's own default */
     pub default_model: String,
+    /* seq of the last settings change; 0: never */
+    pub settings_revision: u64,
     pub attention: Option<AttentionKind>,
     pub project_id: Option<crate::ids::ProjectId>,
     pub worktree_id: Option<crate::ids::WorktreeId>,

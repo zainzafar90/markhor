@@ -3,14 +3,19 @@ use zenro_contract::chat_settings::{ChatSettings, ChatSettingsReply, Subagents};
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::ConversationId;
+use zenro_contract::reply::ErrorCode;
 use zenro_contract::write::CreateConversation;
 
 use crate::conversation::create::chat_event;
-use crate::journal::append::{append, now};
+use crate::journal::append::{append, now, to_u64};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
 const MAX_MODEL_LEN: usize = 128;
+
+/* the journal is the revision's source of truth */
+pub const SETTINGS_REVISION: &str = "(SELECT COALESCE(MAX(j.seq), 0) FROM journal j
+    WHERE j.type = 'conversation.settings_changed' AND j.conversation_id = c.conversation_id)";
 
 /* Codex off until measured; pi has none */
 pub fn default_subagents(harness: Harness) -> Subagents {
@@ -57,6 +62,23 @@ struct Current {
     default_model: String,
 }
 
+struct Stored {
+    current: Current,
+    started: bool,
+    revision: u64,
+}
+
+/* a matching value replays even from a stale revision */
+fn check_revision(expected: Option<u64>, revision: u64) -> Result<(), OpError> {
+    match expected {
+        Some(expected) if expected != revision => Err(OpError::rejected(
+            ErrorCode::SettingsConflict,
+            format!("settings changed since revision {expected}; now at {revision}"),
+        )),
+        _ => Ok(()),
+    }
+}
+
 /* the same values again journal nothing */
 pub async fn change_settings(
     store: &Store,
@@ -76,14 +98,16 @@ pub async fn change_settings(
 
     store
         .write(move |tx| {
-            let (current, started) = current_settings(tx, conversation_id)?;
+            let stored = stored_settings(tx, conversation_id)?;
             let next = Current {
-                subagents: body.subagents.unwrap_or(current.subagents),
-                default_model: model.unwrap_or_else(|| current.default_model.clone()),
+                subagents: body.subagents.unwrap_or(stored.current.subagents),
+                default_model: model.unwrap_or_else(|| stored.current.default_model.clone()),
             };
-            let replayed = current == next;
+            let replayed = stored.current == next;
+            let mut revision = stored.revision;
 
             if !replayed {
+                check_revision(body.expected_settings_revision, revision)?;
                 tx.execute(
                     "UPDATE conversations SET subagents = ?2, default_model = ?3
                      WHERE conversation_id = ?1",
@@ -99,7 +123,7 @@ pub async fn change_settings(
                     default_model: next.default_model.clone(),
                 };
 
-                append(tx, meta, &now(tx)?, chat_event(conversation_id, event))?;
+                revision = append(tx, meta, &now(tx)?, chat_event(conversation_id, event))?.seq;
             }
 
             Ok(ChatSettingsReply {
@@ -108,30 +132,36 @@ pub async fn change_settings(
                 conversation_id,
                 subagents: next.subagents,
                 default_model: next.default_model,
-                uncached_reread: !replayed && started,
+                settings_revision: revision,
+                uncached_reread: !replayed && stored.started,
             })
         })
         .await
 }
 
 /* started: the agent already holds a cached session */
-fn current_settings(conn: &Connection, id: ConversationId) -> Result<(Current, bool), OpError> {
-    let row: Option<(String, String, bool)> = conn
+fn stored_settings(conn: &Connection, id: ConversationId) -> Result<Stored, OpError> {
+    let row: Option<(String, String, bool, i64)> = conn
         .query_row(
-            "SELECT subagents, default_model, resume_session_id IS NOT NULL FROM conversations
-             WHERE conversation_id = ?1",
+            &format!(
+                "SELECT subagents, default_model, resume_session_id IS NOT NULL, {SETTINGS_REVISION}
+                 FROM conversations c WHERE conversation_id = ?1"
+            ),
             params![id.to_string()],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
         )
         .optional()?;
 
-    let Some((subagents, default_model, started)) = row else {
+    let Some((subagents, default_model, started, revision)) = row else {
         return Err(OpError::not_found("conversation not found"));
     };
-    let current = Current {
-        subagents: parse_subagents(&subagents)?,
-        default_model,
-    };
 
-    Ok((current, started))
+    Ok(Stored {
+        current: Current {
+            subagents: parse_subagents(&subagents)?,
+            default_model,
+        },
+        started,
+        revision: to_u64(revision)?,
+    })
 }
