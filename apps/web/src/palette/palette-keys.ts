@@ -20,7 +20,7 @@ function enabledFrom(start: number, step: 1 | -1, disabled: readonly boolean[]):
   return -1;
 }
 
-/* a page jump clamps, then settles on the nearest enabled row */
+/* page jumps clamp to the nearest enabled row */
 function pageIndex(key: "PageDown" | "PageUp", active: number, disabled: readonly boolean[]) {
   const forward = key === "PageDown";
   const target = forward

@@ -8,7 +8,7 @@ export type SegmentOption<T extends string> = {
   disabled?: boolean;
 };
 
-/* a radiogroup: one tab stop, arrows move and pick */
+/* radiogroup: one tab stop; arrows move and pick */
 export function Segmented<T extends string>(props: {
   label: string;
   options: readonly SegmentOption<T>[];

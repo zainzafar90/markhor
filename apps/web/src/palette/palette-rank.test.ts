@@ -103,7 +103,7 @@ test("moving the selection reuses ranked sections; only a new query reranks", ()
   const first = sectionsFor("root", "queue", sources, NONE);
   const ranked = reads;
 
-  /* the palette calls this again on every arrow key */
+  /* the palette reruns this per arrow key */
   for (let move = 0; move < 5; move += 1) {
     assert.equal(sectionsFor("root", "queue", sources, NONE), first);
   }

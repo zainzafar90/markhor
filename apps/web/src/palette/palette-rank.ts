@@ -21,7 +21,7 @@ function isWordStart(field: string, at: number): boolean {
   return at === 0 || !/[\p{L}\p{N}]/u.test(field[at - 1] ?? "");
 }
 
-/* 3 prefix, 2 word boundary, 1 substring, 0 none */
+/* 3 prefix, 2 word, 1 substring, 0 none */
 export function fieldMatch(field: string, token: string): number {
   let at = field.indexOf(token);
 
@@ -44,7 +44,7 @@ export function fieldMatch(field: string, token: string): number {
   return SUBSTRING;
 }
 
-/* every token must match some field; 0 means excluded */
+/* each token must match a field; 0 excludes */
 export function matchScore(search: readonly string[], tokens: readonly string[]): number {
   let total = 0;
 

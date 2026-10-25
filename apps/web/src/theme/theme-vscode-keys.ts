@@ -38,7 +38,7 @@ export const VSCODE_KEYS: Partial<Record<ThemeRole, readonly string[]>> = {
   "syntax-deletion-bg": ["diffEditor.removedLineBackground", "diffEditor.removedTextBackground"],
 };
 
-/* these keep their alpha; every other role is flattened */
+/* these keep alpha; other roles are flattened */
 export const ALPHA_ROLES: ReadonlySet<ThemeRole> = new Set([
   "selection",
   "scrollbar-thumb",

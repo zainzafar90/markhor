@@ -26,7 +26,7 @@ function leftFor(anchor: Rect, size: Size, align: Align): number {
   return anchor.left + (anchor.width - size.width) / 2;
 }
 
-/* flips to the side that fits, clamps inside the viewport */
+/* flips to the side that fits; clamps inside */
 export function placeNear(
   anchor: Rect,
   size: Size,
@@ -54,7 +54,7 @@ export function rectOf(element: Element): Rect {
   return { left, top, width, height };
 }
 
-/* null is the window: a resize or page scroll */
+/* null is the window: resize or page scroll */
 export function scrollMovesAnchor<T>(
   scrolled: { contains(other: T): boolean } | null,
   anchor: T,

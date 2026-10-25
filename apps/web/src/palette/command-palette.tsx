@@ -28,7 +28,7 @@ export type CommandPaletteProps = {
   onClose(): void;
 };
 
-/* a modal dialog sits in the top layer, above menus */
+/* modal dialog: top layer, above menus */
 export function CommandPalette(props: CommandPaletteProps): ReactElement {
   const dialog = useRef<HTMLDialogElement>(null);
   const [nav, setNav] = useState(START_NAV);

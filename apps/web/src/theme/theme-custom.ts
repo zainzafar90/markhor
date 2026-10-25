@@ -39,7 +39,7 @@ function readColors(value: unknown): ThemeColors | null {
   return colors;
 }
 
-/* stored data is untrusted: every role must be hex */
+/* stored data is untrusted; roles must be hex */
 export function readCustomTheme(value: unknown): Theme | null {
   if (!isJson(value)) {
     return null;
@@ -97,7 +97,7 @@ function writeAll(storage: ThemeStorage | null, themes: readonly Theme[]): boole
   }
 }
 
-/* the slug is lossy: a new label never takes a used id */
+/* lossy slug; new labels never reuse ids */
 function storedName(current: readonly Theme[], theme: Theme): string {
   const same = current.find((each) => each.label === theme.label);
 

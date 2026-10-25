@@ -106,7 +106,7 @@ export type SectionsFor = (
   context: RankContext,
 ) => PaletteSection[];
 
-/* selection is not an input: moving it never reranks */
+/* selection is not an input; never reranks */
 export function rememberSections(): SectionsFor {
   let last: { args: Parameters<SectionsFor>; sections: PaletteSection[] } | null = null;
 
