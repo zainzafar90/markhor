@@ -5,6 +5,7 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | Pilot round 3: the bench's auto-approval rule read code comments (`/*`, `//`), API routes (`/v1/events`) and sed patterns as paths outside the worktree and denied 184 commands, so Codex added tests but could not apply its fixes (single-codex 2/10). Round 3 Codex and handoff numbers are not valid. | **closed** 2026-10-25: `tools/agent-bench/src/auto-answer.ts` counts a token as a path only if its first segment is a real top-level folder, denies root wipes explicitly, allows `/tmp` scratch; replaying round 3's 184 denials leaves 1 (a read of `~/.claude/settings.json`, correctly denied). Round 4 rerun started. |
 | 2026-10-25 | Zenro starts Codex in its read-only sandbox, so every file write by Codex asks for approval (pilot rounds 1–2: Codex changed no files once denied). Product choice for Zain: default Codex chats to `workspace-write` (writes inside the chat's folder sandboxed, like Codex's own default) or keep asking. | open |
 | 2026-10-25 | S8 bench gate failed once on the redesign (1 of 241 painted frames 8 px off the bottom) while three builders compiled on the same Mac; rerun when quiet. | open |
 | 2026-10-25 | pi adapter not yet run against a real pi: the guard extension loading (`--extension`, `import type`), `get_commands` listing it, `--session-id` resume, `agent_settled`/`abort` order and real usage numbers are only proven against the fake. Gaps in `crates/adapter-pi/PROTOCOL.md`. | open |
