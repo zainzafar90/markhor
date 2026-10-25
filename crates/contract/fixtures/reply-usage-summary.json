@@ -1,0 +1,51 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "range": "week",
+  "since": "2026-10-18T09:00:00.000Z",
+  "agents": [
+    {
+      "harness": "claude",
+      "runs": 3,
+      "unknown_runs": 1,
+      "counts": {
+        "uncached_input_tokens": 400,
+        "cache_read_tokens": 9000,
+        "cache_write_tokens": 2000,
+        "cache_write_5m_tokens": 0,
+        "cache_write_1h_tokens": 2000,
+        "output_tokens": 120,
+        "reported_cost_usd": null
+      },
+      "models": [
+        {
+          "model": "claude-opus-5-5",
+          "runs": 3,
+          "unknown_runs": 1,
+          "counts": {
+            "uncached_input_tokens": 400,
+            "cache_read_tokens": 9000,
+            "cache_write_tokens": 2000,
+            "cache_write_5m_tokens": 0,
+            "cache_write_1h_tokens": 2000,
+            "output_tokens": 120,
+            "reported_cost_usd": null
+          }
+        }
+      ]
+    },
+    {
+      "harness": "codex",
+      "runs": 1,
+      "unknown_runs": 1,
+      "counts": null,
+      "models": [
+        {
+          "model": "gpt-5.5-codex",
+          "runs": 1,
+          "unknown_runs": 1,
+          "counts": null
+        }
+      ]
+    }
+  ]
+}

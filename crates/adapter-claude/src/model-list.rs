@@ -1,0 +1,94 @@
+use zenro_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
+
+/* --effort values in Claude Code 2.1.310 --help */
+const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
+
+/* Claude Code 2.1.310 aliases: id, label, env family */
+const ALIASES: [[&str; 3]; 8] = [
+    ["fable", "Fable", "FABLE"],
+    ["opus", "Opus", "OPUS"],
+    ["sonnet", "Sonnet", "SONNET"],
+    ["haiku", "Haiku", "HAIKU"],
+    ["fable[1m]", "Fable, 1M context", "FABLE"],
+    ["opus[1m]", "Opus, 1M context", "OPUS"],
+    ["sonnet[1m]", "Sonnet, 1M context", "SONNET"],
+    ["opusplan", "Opus plan, Sonnet build", "OPUS"],
+];
+
+/* env as Claude Code reads it: ANTHROPIC_DEFAULT_* */
+pub fn claude_models(env: impl Fn(&str) -> Option<String>) -> ProbedModels {
+    let default_label = match env("ANTHROPIC_MODEL") {
+        Some(model) => format!("Default ({model})"),
+        None => "Default".to_owned(),
+    };
+    let mut models = vec![ModelInfo {
+        id: "default".to_owned(),
+        label: default_label,
+        is_default: true,
+        efforts: Some(efforts()),
+    }];
+
+    for [id, label, family] in ALIASES {
+        let named = env(&format!("ANTHROPIC_DEFAULT_{family}_MODEL_NAME"));
+        let pinned = env(&format!("ANTHROPIC_DEFAULT_{family}_MODEL"));
+        let variant = id.contains('[') || id == "opusplan";
+        let label = match (named, pinned) {
+            (Some(name), _) if !variant => name,
+            (None, Some(model)) if !variant => format!("{label} ({model})"),
+            _ => label.to_owned(),
+        };
+
+        models.push(ModelInfo {
+            id: id.to_owned(),
+            label,
+            is_default: false,
+            efforts: (family != "HAIKU").then(efforts),
+        });
+    }
+
+    ProbedModels {
+        source: ModelSource::Static,
+        models,
+    }
+}
+
+fn efforts() -> Vec<String> {
+    EFFORTS.map(str::to_owned).to_vec()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn labels(models: &ProbedModels) -> Vec<&str> {
+        models.models.iter().map(|m| m.label.as_str()).collect()
+    }
+
+    #[test]
+    fn plain_list_is_static_with_one_default() {
+        let models = claude_models(|_| None);
+        let defaults = models.models.iter().filter(|m| m.is_default).count();
+
+        assert_eq!(models.source, ModelSource::Static);
+        assert_eq!(defaults, 1);
+        assert_eq!(&labels(&models)[..3], ["Default", "Fable", "Opus"]);
+        assert_eq!(models.models[4].efforts, None);
+    }
+
+    #[test]
+    fn env_names_and_pins_relabel_their_alias_only() {
+        let env = |key: &str| match key {
+            "ANTHROPIC_MODEL" => Some("claude-opus-5-5".to_owned()),
+            "ANTHROPIC_DEFAULT_OPUS_MODEL_NAME" => Some("Team Opus".to_owned()),
+            "ANTHROPIC_DEFAULT_SONNET_MODEL" => Some("claude-sonnet-5".to_owned()),
+            _ => None,
+        };
+        let models = claude_models(env);
+        let all = labels(&models);
+
+        assert_eq!(all[0], "Default (claude-opus-5-5)");
+        assert_eq!(all[2], "Team Opus");
+        assert_eq!(all[3], "Sonnet (claude-sonnet-5)");
+        assert_eq!(all[6], "Opus, 1M context");
+    }
+}

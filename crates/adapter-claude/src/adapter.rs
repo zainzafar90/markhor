@@ -1,14 +1,18 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::adapter::{
+    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
+};
+use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::group::ProcessGroup;
 use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, turn_command, validate_request,
 };
+use crate::model_list::claude_models;
 use crate::reference::ReferenceGuard;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
 use crate::turn::{TurnSetup, run_turn};
@@ -159,5 +163,12 @@ impl Adapter for ClaudeAdapter {
         });
 
         Ok(receiver)
+    }
+
+    /* static: Claude Code has no list call */
+    fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
+        probe_answer(Ok(claude_models(|key| {
+            std::env::var(key).ok().filter(|value| !value.is_empty())
+        })))
     }
 }

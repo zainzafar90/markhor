@@ -4,8 +4,12 @@ mod fake_adapter;
 mod fake_barriers;
 #[path = "fake-child.rs"]
 mod fake_child;
+#[path = "fake-lock.rs"]
+mod fake_lock;
 #[path = "fake-markdown.rs"]
 mod fake_markdown;
+#[path = "fake-probe.rs"]
+mod fake_probe;
 #[path = "fake-question.rs"]
 mod fake_question;
 #[path = "fake-reconcile.rs"]
@@ -23,6 +27,7 @@ pub use fake_adapter::FakeAdapter;
 pub use fake_barriers::{Barriers, Point};
 pub use fake_child::CHILD_DIRECTIVE;
 pub use fake_markdown::markdown_document;
+pub use fake_probe::{FakeProbes, ProbePlan};
 pub use fake_question::{QUESTION_DIRECTIVE, echo_answer, sample_questions};
 pub use fake_reconcile::{RECONCILE_DIRECTIVE, RECONCILE_ENV};
 pub use fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script, Step};

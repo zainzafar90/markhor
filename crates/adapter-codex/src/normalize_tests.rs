@@ -129,3 +129,14 @@ fn a_declined_item_reports_one_result() {
     assert_eq!(declined.len(), 2, "call then declined result");
     assert!(later.is_empty(), "no second result: {later:?}");
 }
+
+#[test]
+fn account_rate_limit_updates_become_limit_events() {
+    let mut normalizer = Normalizer::default();
+    let params = json!({ "rateLimits": { "limitId": "codex",
+        "primary": { "usedPercent": 12, "windowDurationMins": 300, "resetsAt": null } } });
+    let seen = events(&mut normalizer, "account/rateLimits/updated", params);
+
+    assert!(matches!(&seen[..], [AdapterEvent::LimitsObserved(limits)]
+        if limits.windows[0].id == "codex:primary" && limits.windows[0].used_fraction == Some(0.12)));
+}

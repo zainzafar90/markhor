@@ -75,7 +75,7 @@ pub fn text_at<'a>(value: &'a Value, pointer: &str) -> &'a str {
     value.pointer(pointer).and_then(Value::as_str).unwrap_or("")
 }
 
-fn request_line(id: u64, method: &str, params: Value) -> String {
+pub fn request_line(id: u64, method: &str, params: Value) -> String {
     json!({ "id": id, "method": method, "params": params }).to_string()
 }
 

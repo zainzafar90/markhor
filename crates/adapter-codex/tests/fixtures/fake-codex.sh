@@ -3,9 +3,10 @@
 # FAKE_CODEX_LOG_DIR: where args, cwd, stdin and pids go.
 # FAKE_CODEX_FRAMES: jsonl replayed after turn/start; {{thread}} becomes the id,
 #   and a WAIT line logs the next stdin line before going on.
-# FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | stubborn | history.
+# FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | stubborn | history | probe.
 #   history answers the request after initialized with FAKE_CODEX_FRAMES,
 #   {{id}} becoming its id, then logs stdin.
+#   probe answers each later request with the next FAKE_CODEX_FRAMES line.
 # Tests set them in ./fake-codex.env (the turn cwd).
 
 [ -f ./fake-codex.env ] && . ./fake-codex.env
@@ -31,6 +32,17 @@ replay() {
 take
 case "$line" in *'"method":"initialize"'*) ;; *) exit 4 ;; esac
 emit "{\"id\":$(rid "$line"),\"result\":{\"userAgent\":\"fake-codex/0.164.0\"}}"
+
+if [ "$mode" = probe ]; then
+  exec 3< "$FAKE_CODEX_FRAMES"
+  while read -r line; do
+    printf '%s\n' "$line" >> "$log/stdin"
+    case "$line" in
+      '{"id":'*) IFS= read -r reply <&3 || exit 6; printf '%s\n' "$reply" | sed "s/{{id}}/$(rid "$line")/g" ;;
+    esac
+  done
+  exit 0
+fi
 
 if [ "$mode" = history ]; then
   take

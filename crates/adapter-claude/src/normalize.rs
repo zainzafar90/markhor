@@ -7,6 +7,7 @@ use crate::content::{assistant_block, tool_results};
 use crate::ending::TurnEnd;
 use crate::failure::{assistant_error_text, result_error_text, result_failed};
 use crate::launch::SUBAGENT_TOOLS;
+use crate::rate_limit::observed_limits;
 use crate::usage::turn_usage;
 use crate::wire::{Frame, MessageFrame, ResultFrame, StreamEventFrame, SystemFrame};
 
@@ -59,6 +60,12 @@ impl Normalizer {
             Frame::User(message) => Normalized::events(tool_results(message)),
             Frame::Result(result) => self.result(result, interrupted),
             Frame::ControlRequest(_) => Normalized::default(),
+            Frame::RateLimit(frame) => Normalized::events(
+                observed_limits(&frame)
+                    .map(AdapterEvent::LimitsObserved)
+                    .into_iter()
+                    .collect(),
+            ),
             Frame::Other(kind) => {
                 tracing::debug!(%kind, "ignored unknown claude frame");
 

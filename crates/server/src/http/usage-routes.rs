@@ -1,0 +1,107 @@
+use std::sync::Arc;
+
+use axum::Json;
+use axum::extract::rejection::QueryRejection;
+use axum::extract::{Query, State};
+use serde::Deserialize;
+use zenro_contract::harness::Harness;
+use zenro_contract::model_list::ModelsReply;
+use zenro_contract::reply::ErrorCode;
+use zenro_contract::usage_limits::LimitsReply;
+use zenro_contract::usage_summary::{SummaryRange, UsageSummaryReply};
+
+use crate::adapter_select::Adapters;
+use crate::http::error::ApiError;
+use crate::models::catalog::AgentEntry;
+use crate::op_error::OpError;
+use crate::server_app::App;
+use crate::usage::limits_read::read_limits;
+use crate::usage::summary::usage_summary;
+
+const HARNESSES: [Harness; 4] = [
+    Harness::Claude,
+    Harness::Codex,
+    Harness::Opencode,
+    Harness::Fake,
+];
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelsQuery {
+    #[serde(default)]
+    pub harness: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SummaryQuery {
+    pub range: SummaryRange,
+}
+
+/* empty harness means every enabled agent */
+fn chosen_agents(adapters: &Adapters, harness: Option<&str>) -> Result<Vec<AgentEntry>, OpError> {
+    let enabled = |harness: Harness| adapters.get(harness).map(|a| (harness, a.clone()));
+
+    let Some(text) = harness.filter(|text| !text.is_empty()) else {
+        return Ok(adapters
+            .harnesses()
+            .into_iter()
+            .filter_map(enabled)
+            .collect());
+    };
+    let Some(harness) = HARNESSES.into_iter().find(|h| h.as_str() == text) else {
+        return Err(OpError::invalid(format!("unknown harness {text:.40}")));
+    };
+
+    match enabled(harness) {
+        Some(agent) => Ok(vec![agent]),
+        None => Err(OpError::rejected(
+            ErrorCode::Unsupported,
+            format!("harness {text} is not enabled on this server"),
+        )),
+    }
+}
+
+pub async fn get_models(
+    State(app): State<Arc<App>>,
+    query: Result<Query<ModelsQuery>, QueryRejection>,
+) -> Result<Json<ModelsReply>, ApiError> {
+    let env = app.environment_id();
+    let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let agents = chosen_agents(&app.submit.adapters, query.harness.as_deref())
+        .map_err(|error| ApiError::from_op(env, error))?;
+    let agents = app.models.list(agents, &app.roots.home).await;
+
+    Ok(Json(ModelsReply {
+        environment_id: env,
+        agents,
+    }))
+}
+
+/* throttled probe first; replies with stored limits */
+pub async fn get_usage_limits(State(app): State<Arc<App>>) -> Result<Json<LimitsReply>, ApiError> {
+    let env = app.environment_id();
+    let adapters = &app.submit.adapters;
+
+    app.limits_probe
+        .refresh(&app.store, adapters, &app.roots.home)
+        .await;
+
+    read_limits(&app.store, adapters.harnesses())
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
+}
+
+pub async fn get_usage_summary(
+    State(app): State<Arc<App>>,
+    query: Result<Query<SummaryQuery>, QueryRejection>,
+) -> Result<Json<UsageSummaryReply>, ApiError> {
+    let env = app.environment_id();
+    let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+
+    usage_summary(&app.store, query.range)
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
+}

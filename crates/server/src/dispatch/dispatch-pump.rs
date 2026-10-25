@@ -11,10 +11,14 @@ use crate::dispatch::run::{closed_outcome, outcome_from_end};
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::question::request::record_question;
-use crate::run::coalesce::{BlockCursor, Chunk, Coalescer};
-use crate::run::record::{DeltaKind, RunOutcome, RunScope, record_delta, record_started};
+use crate::run::coalesce::{BlockCursor, Coalescer};
+use crate::run::record::{DeltaKind, RunOutcome, RunScope, record_started};
 use crate::run::tools::{record_tool_call, record_tool_result};
 use crate::run::usage::record_usage;
+use crate::usage::limits_record::record_run_limits;
+
+#[path = "dispatch-pump-write.rs"]
+mod write;
 
 const INTERRUPT_GRACE: Duration = Duration::from_secs(30);
 
@@ -148,51 +152,15 @@ impl Pump<'_> {
                 self.write(move |tx| record_usage(tx, &scope, usage))
                     .await?;
             }
+            AdapterEvent::LimitsObserved(seen) => {
+                self.write(move |tx| record_run_limits(tx, &scope, seen))
+                    .await?;
+            }
             AdapterEvent::Ended { status, error } => {
                 return Ok(Some(outcome_from_end(status, error)));
             }
         }
 
         Ok(None)
-    }
-
-    async fn delta(&mut self, kind: DeltaKind, text: &str) -> Result<(), OpError> {
-        self.saw_output = true;
-
-        let block_id = self.cursor.delta_block(kind);
-
-        for chunk in self.coalescer.push(kind, block_id, text, Instant::now()) {
-            self.write_chunk(chunk).await?;
-        }
-
-        Ok(())
-    }
-
-    async fn break_text(&mut self) -> Result<(), OpError> {
-        self.saw_output = true;
-        self.cursor.close();
-
-        self.flush().await
-    }
-
-    async fn flush(&mut self) -> Result<(), OpError> {
-        match self.coalescer.take() {
-            Some(chunk) => self.write_chunk(chunk).await,
-            None => Ok(()),
-        }
-    }
-
-    async fn write_chunk(&self, chunk: Chunk) -> Result<(), OpError> {
-        let scope = self.scope;
-
-        self.write(move |tx| record_delta(tx, &scope, chunk.kind, chunk.block_id, chunk.text))
-            .await
-    }
-
-    async fn write<F>(&self, op: F) -> Result<(), OpError>
-    where
-        F: FnOnce(&rusqlite::Transaction<'_>) -> Result<(), OpError> + Send + 'static,
-    {
-        self.ctx.store.write(op).await
     }
 }

@@ -18,10 +18,14 @@ impl Subagents {
     }
 }
 
+/* null fields stay unchanged; all null is invalid */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ChatSettings {
-    pub subagents: Subagents,
+    #[serde(default)]
+    pub subagents: Option<Subagents>,
+    #[serde(default)]
+    pub default_model: Option<String>,
 }
 
 /* uncached_reread: the next turn misses the cache once */
@@ -31,5 +35,6 @@ pub struct ChatSettingsReply {
     pub replayed: bool,
     pub conversation_id: ConversationId,
     pub subagents: Subagents,
+    pub default_model: String,
     pub uncached_reread: bool,
 }
