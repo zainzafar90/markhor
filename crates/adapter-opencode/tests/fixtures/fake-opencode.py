@@ -127,6 +127,8 @@ class Handler(BaseHTTPRequestHandler):
         parts = self.path.split("?")[0].strip("/").split("/")
         if parts == ["api", "info"]:
             return self.reply(200, {"version": "2.0.32", "pid": os.getpid(), "urls": [], "paths": {"tmp": "/tmp"}})
+        if parts == ["api", "model", "default"]:
+            return self.reply(200, {"data": {"providerID": "opencode", "id": "base"}})
         if parts == ["api", "event"]:
             return self.stream()
         if parts == ["api", "session"] and method == "POST":
@@ -145,9 +147,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(204, None)
         if not tail:
             rules = (sessions.get(session) or {}).get("permissions", conf.get("permissions", []))
-            model = {"providerID": "opencode", "id": "muse"}
+            model = (sessions.get(session) or {}).get("model") or {"providerID": "opencode", "id": "muse"}
             return self.reply(200, {"data": {"id": session, "model": model, "permissions": rules}})
         if tail == ["model"]:
+            sessions[session] = {**(sessions.get(session) or {}), "model": body["model"]}
             return self.reply(200, {"data": {"id": session}})
         if tail == ["message"]:
             listed = page(fill(scenario.get("messages", []), session), self.path)

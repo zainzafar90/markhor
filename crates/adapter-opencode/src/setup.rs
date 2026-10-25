@@ -2,8 +2,10 @@ use serde_json::Value;
 use zenro_contract::adapter::TurnRequest;
 
 use crate::adapter::Timeouts;
-use crate::api::{SessionApi, create_session};
+use crate::api::{SessionApi, SessionInfo, create_session};
 use crate::launch::model_ref;
+use crate::model_list::default_model;
+use crate::payload::model_name;
 use crate::reference::with_rules;
 use crate::server::{Live, Starting};
 use crate::sse::EventStream;
@@ -34,9 +36,13 @@ pub async fn prepare(
         let lookup = session_api(&live, &request.native_session_id.0, request, timeouts);
         let info = lookup.info().await?;
 
-        if let Some(model) = model {
-            lookup.set_model(model).await?;
-        }
+        /* sessions keep a set model; Default must reset */
+        let model = match model {
+            Some(model) => model,
+            None => default_model(&live.endpoint, timeouts.request).await?,
+        };
+
+        lookup.set_model(model.clone()).await?;
 
         let retired = retired_rules(request.subagents);
 
@@ -44,7 +50,10 @@ pub async fn prepare(
             lookup.set_permissions(permissions).await?;
         }
 
-        info
+        SessionInfo {
+            model: model_name(&model),
+            ..info
+        }
     } else {
         create_session(&live.endpoint, &request.cwd, model, rules, timeouts.request).await?
     };
