@@ -43,6 +43,14 @@ test("menus follow only scrolls that move their anchor", () => {
   assert.equal(isOnScreen({ left: 10, top: 590, width: 40, height: 20 }, viewport), true);
 });
 
+test("an anchor scrolled out of its list is hidden though still in the viewport", () => {
+  const list = { left: 0, top: 80, width: 260, height: 400 };
+
+  assert.equal(isOnScreen({ left: 10, top: 50, width: 200, height: 28 }, viewport, list), false);
+  assert.equal(isOnScreen({ left: 10, top: 70, width: 200, height: 28 }, viewport, list), true);
+  assert.equal(isOnScreen({ left: 10, top: 490, width: 200, height: 28 }, viewport, list), false);
+});
+
 test("roving keys wrap and skip disabled items", () => {
   const off = [false, true, false, false];
 

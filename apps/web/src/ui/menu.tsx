@@ -42,7 +42,9 @@ function useFollowAnchor(
         return;
       }
 
-      if (isOnScreen(rectOf(target), viewportSize())) {
+      const clip = scrolled instanceof Element ? rectOf(scrolled) : null;
+
+      if (isOnScreen(rectOf(target), viewportSize(), clip)) {
         placeElement(element, target, { align });
       } else {
         onClose(false);

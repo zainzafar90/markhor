@@ -62,13 +62,20 @@ export function scrollMovesAnchor<T>(
   return scrolled === null || scrolled.contains(anchor);
 }
 
-export function isOnScreen(anchor: Rect, viewport: Size): boolean {
+function overlaps(anchor: Rect, bounds: Rect): boolean {
   return (
-    anchor.top + anchor.height > 0 &&
-    anchor.top < viewport.height &&
-    anchor.left + anchor.width > 0 &&
-    anchor.left < viewport.width
+    anchor.top + anchor.height > bounds.top &&
+    anchor.top < bounds.top + bounds.height &&
+    anchor.left + anchor.width > bounds.left &&
+    anchor.left < bounds.left + bounds.width
   );
+}
+
+/* clip: the scroll container the anchor sits in */
+export function isOnScreen(anchor: Rect, viewport: Size, clip: Rect | null = null): boolean {
+  const inViewport = overlaps(anchor, { left: 0, top: 0, ...viewport });
+
+  return inViewport && (clip === null || overlaps(anchor, clip));
 }
 
 export function viewportSize(): Size {
