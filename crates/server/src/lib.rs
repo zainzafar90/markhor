@@ -77,6 +77,9 @@ mod models {
     pub mod catalog;
 }
 
+#[path = "peer/peer-module.rs"]
+mod peer;
+
 #[path = "project/project-module.rs"]
 mod project;
 
