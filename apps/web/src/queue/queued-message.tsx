@@ -2,7 +2,9 @@ import { useState, type FormEvent, type KeyboardEvent, type ReactElement } from 
 
 import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import { MessageAttachments } from "../attachments/message-attachments.tsx";
 import type { Block } from "../contract/block-contract.ts";
+import { useQueuedSteer } from "../steer/use-queued-steer.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import "../styles/queued-message.css";
 import { moveTarget, useQueueOrder } from "./queue-order.ts";
@@ -24,6 +26,8 @@ export function QueuedMessage(props: {
   const busy = action.kind === "working";
   const up = moveTarget(order, props.commandId, -1);
   const down = moveTarget(order, props.commandId, 1);
+  const queuedSteer = useQueuedSteer(props.store, props.block);
+  const { gate } = queuedSteer;
 
   async function run(call: () => Promise<ApiResult<unknown>>, onDone?: () => void) {
     setAction({ kind: "working" });
@@ -37,6 +41,15 @@ export function QueuedMessage(props: {
 
     setAction({ kind: "idle" });
     onDone?.();
+  }
+
+  /* the row leaves only once the steer is stored */
+  async function steer(): Promise<void> {
+    setAction({ kind: "working" });
+
+    const outcome = await queuedSteer.steer();
+
+    setAction(outcome.ok ? { kind: "idle" } : { kind: "failed", message: outcome.message });
   }
 
   function save(event?: FormEvent): void {
@@ -68,6 +81,7 @@ export function QueuedMessage(props: {
 
   return (
     <article className="user-message status-queued" aria-label="You, queued">
+      {props.block.attachments && <MessageAttachments refs={props.block.attachments} />}
       {draft === null ? (
         <div className="user-bubble" data-find-text="">
           {props.block.text}
@@ -98,6 +112,18 @@ export function QueuedMessage(props: {
       </div>
       {draft === null && (
         <div className="message-actions">
+          {gate.kind !== "hidden" && (
+            <button
+              type="button"
+              className="button small"
+              data-testid="queued-steer"
+              disabled={busy || gate.kind !== "ready"}
+              title={gate.kind === "off" ? gate.reason : "Move this into the running turn"}
+              onClick={() => void steer()}
+            >
+              Steer
+            </button>
+          )}
           <button
             type="button"
             className="button small"

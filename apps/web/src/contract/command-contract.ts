@@ -1,3 +1,9 @@
+import {
+  readOptionalFlag,
+  readOptionalIds,
+  readOptionalRefs,
+  type AttachmentRef,
+} from "./attachment-contract.ts";
 import { readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 
@@ -14,6 +20,8 @@ export const COMMAND_STATUSES = [
   "interrupted",
   "dispatch_unknown",
   "cancelled",
+  "steering",
+  "delivered",
 ] as const;
 
 export type CommandStatus = (typeof COMMAND_STATUSES)[number];
@@ -25,6 +33,9 @@ export type SubmitCommand = {
   settings: { model: string | null };
   expected_run_id: string | null;
   expected_environment_id: string | null;
+  /* omitted when empty or false */
+  attachments?: string[];
+  images_as_files?: boolean;
 };
 
 export type SettingsSnapshot = { harness: Harness; model: string; cwd: string };
@@ -58,14 +69,14 @@ function readSettings(value: unknown, path: string): { model: string | null } {
 }
 
 export function readSubmitCommand(value: unknown): SubmitCommand {
-  const body = readExact(value, "command", [
-    "command_id",
-    "kind",
-    "text",
-    "settings",
-    "expected_run_id",
-    "expected_environment_id",
-  ]);
+  const body = readExact(
+    value,
+    "command",
+    ["command_id", "kind", "text", "settings", "expected_run_id", "expected_environment_id"],
+    ["attachments", "images_as_files"],
+  );
+  const attachments = readOptionalIds(body, "attachments");
+  const imagesAsFiles = readOptionalFlag(body, "images_as_files");
 
   return {
     command_id: readUuid(body, "command_id"),
@@ -74,6 +85,8 @@ export function readSubmitCommand(value: unknown): SubmitCommand {
     settings: readSettings(body.raw("settings"), "command.settings"),
     expected_run_id: readNullableUuid(body, "expected_run_id"),
     expected_environment_id: readNullableUuid(body, "expected_environment_id"),
+    ...(attachments.length > 0 && { attachments }),
+    ...(imagesAsFiles && { images_as_files: true }),
   };
 }
 
@@ -103,11 +116,17 @@ export function readReceipt(value: unknown, path: string): Receipt {
   };
 }
 
-export type AcceptedCommand = Receipt & { text: string };
+export type AcceptedCommand = Receipt & { text: string; attachments?: AttachmentRef[] };
 
 export function readAcceptedCommand(value: unknown, path: string): AcceptedCommand {
-  const accepted = readExact(value, path, [...RECEIPT_KEYS, "text"]);
+  const accepted = readExact(value, path, [...RECEIPT_KEYS, "text"], ["attachments"]);
   const receiptOnly = Object.fromEntries(RECEIPT_KEYS.map((key) => [key, accepted.raw(key)]));
 
-  return { ...readReceipt(receiptOnly, path), text: accepted.str("text") };
+  const attachments = readOptionalRefs(accepted, "attachments");
+
+  return {
+    ...readReceipt(receiptOnly, path),
+    text: accepted.str("text"),
+    ...(attachments.length > 0 && { attachments }),
+  };
 }

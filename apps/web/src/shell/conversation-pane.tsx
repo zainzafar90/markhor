@@ -11,6 +11,7 @@ import { openFind } from "../find/use-find-hotkey.ts";
 import { useChatFind } from "../find/use-chat-find.ts";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
+import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
@@ -59,7 +60,9 @@ function ConversationView(props: {
       {summary && <QueueBanner summary={summary} />}
       {summary?.worktree_id && <SetupRunBlock conversationId={props.conversationId} />}
       <FindContext value={find}>
-        <TranscriptView store={store} find={find} />
+        <ChatHarnessContext value={summary?.harness ?? null}>
+          <TranscriptView store={store} find={find} />
+        </ChatHarnessContext>
       </FindContext>
       <Composer
         store={store}
