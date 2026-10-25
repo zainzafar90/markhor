@@ -172,3 +172,14 @@ Effort: **S** = a day or two, **M** = about a week, **L** = several weeks or nee
 - Counts come from one user's history, deduplicated across forked chats; regex classification is approximate.
 - Device (phone vs desktop) could not be told apart from the transcripts.
 - Time-left estimates (6) need real run histories to be honest; show "unknown" rather than a guess.
+
+## From the Claude desktop app (Zain's screenshot, 2026-10-25)
+
+- **Send now on a queued message.** The queued bubble sits in the thread under the running turn with a quiet
+  "Send now ⌘↵" that steers it into the turn. Passed to the wave 2 steer build (B2 label and key).
+- **Live activity line.** The running turn shows what the agent is doing right now ("Writing out full SVG path
+  commands for ea…"), elapsed seconds, and a ▸ to expand. Zenro shows only "Working" and the time
+  (`apps/web/src/transcript/transcript-tail.tsx`). Source it from the latest thinking summary or tool title.
+- **Action row on sent messages.** Time ("just now"), retry, edit, copy, bookmark. Zenro's sent bubble has only
+  Cancel and dispatch-unknown recovery (`apps/web/src/transcript/user-message.tsx`). Retry and edit belong with
+  wave 3 checkpoints and rewind; copy is small; bookmark can feed the find and minimap marks.
