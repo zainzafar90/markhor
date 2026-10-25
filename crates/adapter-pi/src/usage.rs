@@ -23,8 +23,8 @@ impl UsageTrack {
         }
     }
 
-    /* summary calls bill too; no model named */
-    pub fn compaction(&mut self, usage: Option<&Value>) {
+    /* summaries and tool work bill; no model */
+    pub fn unattributed(&mut self, usage: Option<&Value>) {
         let counts = usage.and_then(counts);
 
         self.add(counts);

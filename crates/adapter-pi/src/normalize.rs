@@ -30,11 +30,24 @@ impl Normalizer {
             }
             "message_update" => self.update(&body["assistantMessageEvent"]),
             "message_end" if assistant => self.finished(&body["message"]),
+            /* nested model work; turn_end repeats it */
+            "message_end" if text_at(body, "/message/role") == "toolResult" => {
+                if let Some(usage) = body.pointer("/message/usage") {
+                    self.usage.unattributed(Some(usage));
+                }
+
+                Vec::new()
+            }
+            "entry_appended" if text_at(body, "/entry/type") == "usage" => {
+                self.usage.message(&body["entry"]);
+
+                Vec::new()
+            }
             "tool_execution_start" => self.tool_started(body),
             "tool_execution_end" => self.tool_ended(body),
             "compaction_end" => {
                 if let Some(result) = body.get("result").filter(|result| result.is_object()) {
-                    self.usage.compaction(result.get("usage"));
+                    self.usage.unattributed(result.get("usage"));
                 }
 
                 Vec::new()
