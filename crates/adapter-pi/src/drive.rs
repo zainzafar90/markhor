@@ -72,14 +72,27 @@ impl Driver {
                 _ = sleep_until(watchdog), if watching && self.phase != Phase::Settling => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
-                _ = group.leader_exit(), if !self.exited => {
-                    tracing::debug!("pi leader exited");
-                    self.exited = true;
-                    group.kill();
-                }
+                exit = group.leader_exit(), if !self.exited && group.owned() => match exit {
+                    Ok(()) => {
+                        tracing::debug!("pi leader exited");
+                        self.exited = true;
+                        group.kill();
+                    }
+                    Err(error) => return self.exit_unwatchable(&error),
+                },
                 _ = self.events.closed() => return Outcome::ConsumerGone,
                 Err(_) = self.channels.shutdown.changed() => return Outcome::AdapterGone,
             }
+        }
+    }
+
+    /* never an exit: pi may still run */
+    fn exit_unwatchable(&mut self, error: &std::io::Error) -> Outcome {
+        tracing::error!(%error, "cannot watch pi's exit; its group is left alone");
+
+        match self.phase {
+            Phase::Settling => self.finish(None),
+            _ => Outcome::NoResult(Some("cannot watch the agent's exit".to_owned())),
         }
     }
 

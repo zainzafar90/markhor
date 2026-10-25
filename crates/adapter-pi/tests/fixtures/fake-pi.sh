@@ -32,7 +32,11 @@ replay() {
   done 3< "$FAKE_PI_FRAMES"
 }
 
-[ "$mode" = hang ] && exec sleep 60
+if [ "$mode" = hang ]; then
+  sleep 60 &
+  echo $! > "$log/grandchild"
+  exec sleep 60
+fi
 
 take
 case "$line" in *'"type":"get_state"'*) ;; *) exit 4 ;; esac

@@ -1,5 +1,7 @@
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
+use crate::group::Cleanup;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnEnd {
     pub status: TurnEndStatus,
@@ -13,6 +15,20 @@ impl TurnEnd {
 
     pub fn failed(error: impl Into<String>) -> Self {
         Self::new(TurnEndStatus::Failed, Some(error.into()))
+    }
+
+    /* a pi that may still run is reported */
+    pub fn after(mut self, cleanup: Cleanup) -> Self {
+        let Cleanup::Unknown(reason) = cleanup else {
+            return self;
+        };
+
+        self.error = Some(match self.error {
+            Some(error) => format!("{error}; {reason}"),
+            None => reason,
+        });
+
+        self
     }
 
     pub fn into_event(self) -> AdapterEvent {

@@ -2,59 +2,46 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, Command};
+use tokio::process::Command;
 
-use super::ProcessGroup;
+use super::{Cleanup, ProcessGroup};
+use crate::adapter::Timeouts;
 
 fn alive(pid: i32) -> bool {
     /* SAFETY: signal 0 only checks existence */
     unsafe { libc::kill(pid, 0) == 0 }
 }
 
+fn fast() -> Timeouts {
+    Timeouts {
+        handshake: Duration::from_secs(5),
+        silence: Duration::from_secs(5),
+        interrupt_grace: Duration::from_millis(300),
+        kill_grace: Duration::from_millis(300),
+    }
+}
+
 /* leader exits, a member stays in its group */
-async fn orphaned_member() -> (Child, ProcessGroup, i32) {
-    let mut leader = Command::new("sh")
+async fn orphaned_member() -> (ProcessGroup, i32) {
+    let leader = Command::new("sh")
         .args(["-c", "sleep 30 & echo $!"])
         .process_group(0)
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    let group = ProcessGroup::from_leader(leader.id().unwrap()).unwrap();
-    let stdout = leader.stdout.take().unwrap();
+    let mut group = ProcessGroup::new(leader).unwrap();
+    let (_, stdout, _) = group.pipes();
     let mut line = String::new();
 
-    BufReader::new(stdout).read_line(&mut line).await.unwrap();
+    BufReader::new(stdout.unwrap())
+        .read_line(&mut line)
+        .await
+        .unwrap();
 
-    (leader, group, line.trim().parse().unwrap())
+    (group, line.trim().parse().unwrap())
 }
 
-#[tokio::test]
-async fn an_exited_unreaped_leader_still_pins_and_kills_its_group() {
-    let (mut leader, group, member) = orphaned_member().await;
-
-    group.leader_exit().await;
-    group.kill();
-    tokio::time::sleep(Duration::from_millis(200)).await;
-
-    let survived = alive(member);
-
-    leader.wait().await.unwrap();
-    group.leader_reaped();
-    group.release();
-
-    assert!(!survived, "the zombie-pinned group was not killed");
-}
-
-#[tokio::test]
-async fn a_reaped_leaders_group_id_is_never_signalled() {
-    let (mut leader, group, member) = orphaned_member().await;
-
-    leader.wait().await.unwrap();
-    group.leader_reaped();
-
-    group.terminate();
-    group.kill();
-    drop(group);
+async fn survives(member: i32) -> bool {
     tokio::time::sleep(Duration::from_millis(200)).await;
 
     let survived = alive(member);
@@ -62,5 +49,72 @@ async fn a_reaped_leaders_group_id_is_never_signalled() {
     /* SAFETY: the member this test started */
     unsafe { libc::kill(member, libc::SIGKILL) };
 
-    assert!(survived, "a reaped leader's group id was signalled");
+    survived
+}
+
+#[tokio::test]
+async fn an_exited_unreaped_leader_still_pins_and_kills_its_group() {
+    let (group, member) = orphaned_member().await;
+
+    group.leader_exit().await.unwrap();
+    group.kill();
+
+    assert!(
+        !survives(member).await,
+        "the zombie-pinned group was not killed"
+    );
+}
+
+#[tokio::test]
+async fn a_reaped_leaders_group_id_is_never_signalled() {
+    let (mut group, member) = orphaned_member().await;
+
+    group.leader_exit().await.unwrap();
+
+    assert_eq!(group.reap(Duration::from_secs(5)).await, Cleanup::Reaped);
+
+    group.terminate();
+    group.kill();
+    drop(group);
+
+    assert!(
+        survives(member).await,
+        "a reaped leader's group id was signalled"
+    );
+}
+
+#[tokio::test]
+async fn dropping_the_owner_kills_the_group_before_the_leader_is_reaped() {
+    let (group, member) = orphaned_member().await;
+
+    group.leader_exit().await.unwrap();
+    drop(group);
+
+    assert!(
+        !survives(member).await,
+        "drop reaped before killing the group"
+    );
+}
+
+#[tokio::test]
+async fn a_failed_exit_watch_is_an_error_and_never_signals_the_group() {
+    let (mut group, member) = orphaned_member().await;
+    let leader = group.leader() as i32;
+
+    /* SAFETY: our own child, reaped behind tokio */
+    unsafe { libc::waitpid(leader, std::ptr::null_mut(), 0) };
+
+    assert!(group.leader_exit().await.is_err(), "an error read as exit");
+
+    let cleanup = tokio::time::timeout(Duration::from_secs(5), group.stop(&fast())).await;
+
+    assert!(matches!(cleanup, Ok(Cleanup::Unknown(_))), "{cleanup:?}");
+
+    group.kill();
+    drop(group);
+
+    assert!(
+        survives(member).await,
+        "signalled after ownership became unknown"
+    );
 }
