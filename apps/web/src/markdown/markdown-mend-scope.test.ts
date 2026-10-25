@@ -27,6 +27,25 @@ test("a link destination with a space is not a pending link", () => {
   assert.equal(closeInline("a [doc](broken and **b"), "a [doc](broken and **b**");
 });
 
+test("a link title belongs to the finished link and is never mended", () => {
+  for (const source of [
+    '[docs](https://x "title [literal")',
+    '[docs](https://x "title *literal")',
+    "see [a](b 'c [d') and [e](f (g *h)) done",
+  ]) {
+    assert.equal(closeInline(source), null, source);
+    assert.equal(shown(source), finished(source), source);
+  }
+
+  assert.equal(closeInline('see [docs](https://x "tit'), "see [docs]()");
+  assert.equal(closeInline('x [a](b "t") *c'), 'x [a](b "t") *c*');
+});
+
+test("a mark just before a link stays open past it", () => {
+  assert.equal(closeInline("**[a](b) c"), "**[a](b) c**");
+  assert.equal(closeInline('**[a](b "t") *c'), '**[a](b "t") *c***');
+});
+
 test("finished Markdown parses as written; only streaming text is mended", () => {
   assert.ok(finished("Log [INFO]").includes('"Log [INFO]"'));
   assert.equal(parseMarkdown("Title\n=", false).blocks[0]?.kind, "heading");
