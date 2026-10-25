@@ -1,6 +1,7 @@
 import { lazy, memo, Suspense, useLayoutEffect, type ReactElement } from "react";
 
 import { isRecoveredText, type Block } from "../contract/block-contract.ts";
+import { withoutSecrets } from "../errors/error-secrets.ts";
 import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
@@ -71,7 +72,7 @@ function RunStatus(props: {
   return (
     <p className={`run-status run-${status}`} role={status === "failed" ? "alert" : undefined}>
       {status === "failed" ? "Run failed" : "Run interrupted"}
-      {error && <span className="run-error">: {error}</span>}
+      {error && <span className="run-error">: {withoutSecrets(error)}</span>}
     </p>
   );
 }
