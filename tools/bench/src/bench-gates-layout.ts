@@ -1,4 +1,5 @@
 import type { Gate } from "./bench-gate-builders.ts";
+import type { Note } from "./bench-notes.ts";
 import { max } from "./bench-stats.ts";
 import type { ResizeSweepResult } from "./scenario-resize-sweep.ts";
 
@@ -90,5 +91,20 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
       kind: "timing",
       pass: sweep.panelOpenMs.length > 0 && slowestOpen <= PANEL_OPEN_MS,
     },
+  ];
+}
+
+/* what the old bench:layout printed */
+export function layoutNotes(sweep: ResizeSweepResult): Note[] {
+  const steps = sweep.steps.map((step) => `${step.width}:${step.pane}:${step.chatPx}`);
+
+  return [
+    {
+      scenario: "S17",
+      name: "Boxes still moving late in a resize",
+      value: sweep.lateMoves.join("; "),
+    },
+    { scenario: "S17", name: "Parts of the worst task", value: sweep.tasks.worstParts.join(", ") },
+    { scenario: "S17", name: "Steps, width:pane:chat px", value: steps.join(" ") },
   ];
 }

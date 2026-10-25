@@ -10,11 +10,27 @@ import {
 } from "./bench-engine.ts";
 import { REPO_ROOT, runMain } from "./bench-entry.ts";
 import { importRun } from "./bench-import.ts";
+import { inputRun } from "./bench-input.ts";
+import { layoutRun } from "./bench-layout.ts";
 import { machineInfo } from "./bench-machine.ts";
-import { parseOptions } from "./bench-options.ts";
+import { parseOptions, type Group, type Sizes } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
-import { findArtifacts } from "./bench-server.ts";
+import { findArtifacts, type Artifacts } from "./bench-server.ts";
+
+type GroupRun = (
+  lanes: readonly EngineBrowser[],
+  artifacts: Artifacts,
+  sizes: Sizes,
+) => Promise<PerEngine<Run>>;
+
+const GROUP_RUNS: Record<Group, GroupRun> = {
+  phase: phaseRuns,
+  import: (lanes, artifacts) => importRun(lanes, artifacts),
+  composer: composerRun,
+  input: (lanes, artifacts) => inputRun(lanes, artifacts),
+  layout: (lanes, artifacts) => layoutRun(lanes, artifacts),
+};
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {
   const lane = lanes.find((candidate) => candidate.engine === engine);
@@ -39,20 +55,20 @@ async function main(): Promise<number> {
       { chromium: versionOf(lanes, "chromium"), webkit: versionOf(lanes, "webkit") },
       REPO_ROOT,
     );
-    const groups: PerEngine<Run>[] = options.composerOnly
-      ? []
-      : [await phaseRuns(lanes, artifacts, options.sizes), await importRun(lanes, artifacts)];
+    const groups: PerEngine<Run>[] = [];
 
-    groups.push(await composerRun(lanes, artifacts, options.sizes));
+    for (const group of options.groups) {
+      groups.push(await GROUP_RUNS[group](lanes, artifacts, options.sizes));
+    }
 
     const compared = compareGroups(options.engines, groups);
     const rows = compared.rows;
     const report = { startedAt, options, machine, ...compared };
-    const [jsonPath, markdownPath] = await writeReport(REPO_ROOT, report);
+    const written = await writeReport(REPO_ROOT, report);
 
     logRows(rows);
 
-    console.log(`bench: wrote ${jsonPath} and ${markdownPath}`);
+    console.log(`bench: wrote ${written.join(" and ")}`);
 
     return rows.some((row) => row.verdict === "fail") ? 1 : 0;
   } finally {
