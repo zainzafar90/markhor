@@ -10,6 +10,8 @@ mod fake_opencode;
 mod form;
 mod form_edges;
 mod interrupt;
+#[path = "lost-session.rs"]
+mod lost_session;
 mod model;
 #[path = "process-gone.rs"]
 mod process_gone;

@@ -17,6 +17,8 @@ pub struct Prepared {
     pub stream: EventStream,
     pub api: SessionApi,
     pub model: String,
+    /* the resumed session was gone; this one is fresh */
+    pub lost: bool,
 }
 
 pub async fn prepare(
@@ -33,13 +35,24 @@ pub async fn prepare(
 
     let model = session_model(&live, request, timeouts).await?;
 
-    let info = if request.resume {
-        resume_session(&live, request, rules, model, timeouts).await?
-    } else {
-        create_session(&live.endpoint, &request.cwd, model, rules, timeouts.request).await?
+    let resumed = match request.resume {
+        true => resume_session(&live, request, rules, model.clone(), timeouts).await?,
+        false => None,
+    };
+    let lost = request.resume && resumed.is_none();
+
+    if lost && request.compacts() {
+        return Err("Nothing to compact: OpenCode no longer has this chat's session.".to_owned());
+    }
+
+    let info = match resumed {
+        Some(info) => info,
+        None => {
+            create_session(&live.endpoint, &request.cwd, model, rules, timeouts.request).await?
+        }
     };
 
-    if request.resume && info.id != request.native_session_id.0 {
+    if request.resume && !lost && info.id != request.native_session_id.0 {
         return Err(format!(
             "session id mismatch: expected {}, got {}",
             request.native_session_id.0, info.id
@@ -63,6 +76,7 @@ pub async fn prepare(
         live,
         stream,
         model,
+        lost,
     })
 }
 
@@ -91,9 +105,13 @@ async fn resume_session(
     rules: &[Value],
     model: Option<Value>,
     timeouts: &Timeouts,
-) -> Result<SessionInfo, String> {
+) -> Result<Option<SessionInfo>, String> {
     let lookup = session_api(live, &request.native_session_id.0, request, timeouts);
-    let info = lookup.info().await?;
+    let Some(info) = lookup.info().await? else {
+        tracing::warn!(session = %lookup.session, "opencode lost the session; starting fresh");
+
+        return Ok(None);
+    };
 
     if let Some(model) = &model {
         lookup.set_model(model.clone()).await?;
@@ -107,10 +125,10 @@ async fn resume_session(
         lookup.set_permissions(permissions).await?;
     }
 
-    Ok(SessionInfo {
+    Ok(Some(SessionInfo {
         model: model.as_ref().and_then(model_name).or(info.model),
         ..info
-    })
+    }))
 }
 
 fn session_api(
