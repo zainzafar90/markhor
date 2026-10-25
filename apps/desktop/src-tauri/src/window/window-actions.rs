@@ -1,0 +1,92 @@
+use tauri::{AppHandle, Manager, WebviewUrl};
+
+use crate::server::origin::{chat_url, origin_of};
+use crate::shell::state::Shell;
+use crate::window::main::{focus, focus_or_open, local_page, open_window, windows};
+
+const ZOOM_STEP: f64 = 0.1;
+
+pub enum Zoom {
+    In,
+    Out,
+    Reset,
+}
+
+/* chat id is a checked uuid before this */
+pub fn open_chat(app: &AppHandle, id: &str) {
+    let shell = app.state::<Shell>();
+    let origin = shell.server_origin();
+    let on_server = windows(app).into_iter().find(|window| {
+        let current = window
+            .url()
+            .ok()
+            .and_then(|url| origin_of(url.as_str()).ok());
+
+        current.is_some() && current == origin
+    });
+
+    match on_server {
+        Some(window) => {
+            focus(&window);
+            let _ = window.eval(format!("window.__zenroShell?.openChat({id:?})"));
+        }
+        None => {
+            shell.lock().pending_chat = Some(id.to_owned());
+
+            if let Err(error) = focus_or_open(app) {
+                log::warn!("cannot open chat {id}: {error}");
+            }
+        }
+    }
+}
+
+pub fn focus_composer(app: &AppHandle) {
+    match focus_or_open(app) {
+        Ok(window) => {
+            let _ = window.eval("window.__zenroShell?.focusComposer()");
+        }
+        Err(error) => log::warn!("cannot show Zenro: {error}"),
+    }
+}
+
+/* same server, same token; sync keeps both live */
+pub fn new_window(app: &AppHandle) {
+    let origin = app.state::<Shell>().server_origin();
+    let url = match origin.map(|origin| chat_url(&origin, None)) {
+        Some(Ok(url)) => WebviewUrl::External(url),
+        Some(Err(error)) => {
+            log::warn!("{error}");
+            return;
+        }
+        None => local_page(),
+    };
+
+    match open_window(app, url) {
+        Ok(window) => focus(&window),
+        Err(error) => log::warn!("{error}"),
+    }
+}
+
+pub fn zoom(app: &AppHandle, change: Zoom) {
+    let level = {
+        let shell = app.state::<Shell>();
+        let mut inner = shell.lock();
+
+        inner.zoom = match change {
+            Zoom::In => (inner.zoom + ZOOM_STEP).min(3.0),
+            Zoom::Out => (inner.zoom - ZOOM_STEP).max(0.5),
+            Zoom::Reset => 1.0,
+        };
+        inner.zoom
+    };
+
+    for window in windows(app) {
+        let _ = window.set_zoom(level);
+    }
+}
+
+pub fn wake_pages(app: &AppHandle) {
+    for window in windows(app) {
+        let _ = window.eval("window.__zenroShell?.wake()");
+    }
+}
