@@ -20,6 +20,11 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   is missing is refused: `--session-id` would silently start an empty session.
 - Interrupt is native: `clear_queue`, then `abort` (it answers once idle). No answer within the
   grace period: SIGTERM, then SIGKILL to the process group, as with the other adapters.
+- pi starts shell tools in their own process groups (`detached: true` in `core/tools/bash.js`).
+  While a tool runs, the adapter lists processes every 200 ms and records the groups of pi's
+  descendants with their leaders' start times. Every SIGTERM or SIGKILL to pi's group (interrupt,
+  watchdog, crash, turn end, adapter shutdown) also goes to those groups; one whose leader id now
+  belongs to a process with another start time is left alone.
 - Usage: pi's `input` already excludes cache reads and writes (checked in pi-ai's providers).
   `output` includes reasoning. `cacheWrite1h` is the 1 h subset of `cacheWrite`; without it the
   5 m / 1 h split is unknown. `cost.total` is pi's own catalog-price estimate. The run is the sum
@@ -52,6 +57,8 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 ## Known gaps
 
 - `bash` can still write into a reference folder (the same gap as the other adapters).
+- A tool that detaches a process and exits within one 200 ms scan escapes cleanup. Tool groups
+  are not persisted, so after a Zenro crash the server's leftover cleanup stops only pi's group.
 - Extension tools that write files without going through `write`/`edit` are not guarded.
 - Steering is native in pi, but Zenro's adapter contract has no steer channel yet.
 - A dialog pi times out on its own stays shown in Zenro until the turn ends (the contract has

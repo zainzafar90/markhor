@@ -112,15 +112,18 @@ async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
 
 /* stdin EOF asks pi to shut down */
 async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
-    if timeout(timeouts.interrupt_grace, child.wait())
+    let mut exited = timeout(timeouts.interrupt_grace, child.wait())
         .await
-        .is_err()
-    {
-        group.terminate();
+        .is_ok();
 
-        if timeout(timeouts.kill_grace, child.wait()).await.is_err() {
-            tracing::warn!("pi ignored SIGTERM; killing its group");
-        }
+    if !exited {
+        group.terminate();
+        exited = timeout(timeouts.kill_grace, child.wait()).await.is_ok();
+    }
+
+    match exited {
+        true => group.leader_reaped(),
+        false => tracing::warn!("pi ignored SIGTERM; killing its group"),
     }
 
     group.kill();
