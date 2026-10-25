@@ -1,0 +1,71 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use zenro_contract::ids::NativeSessionId;
+use zenro_contract::session_import::ImportedRole;
+use zenro_contract::session_store::{SessionError, SessionStore};
+
+use crate::session_test_home::{CURRENT, IDS, ITEMS_ONLY, home, store, write_rollout};
+
+#[test]
+fn import_uses_event_messages_and_skips_tools_and_preambles() {
+    let home = home();
+
+    write_rollout(&home, &home.project, IDS[0], CURRENT, 1);
+
+    let id = NativeSessionId(IDS[0].to_owned());
+    let tail = store(&home)
+        .read(&id, std::slice::from_ref(&home.project))
+        .unwrap();
+    let texts: Vec<_> = tail
+        .messages
+        .iter()
+        .map(|m| (m.role, m.text.as_str()))
+        .collect();
+
+    assert_eq!(tail.total, 4);
+    assert_eq!(
+        texts,
+        [
+            (ImportedRole::User, "Rename the config loader"),
+            (ImportedRole::Assistant, "Renamed it to load_settings."),
+            (ImportedRole::User, "Also update the docs"),
+            (ImportedRole::Assistant, "Docs updated."),
+        ]
+    );
+}
+
+#[test]
+fn an_older_rollout_without_event_messages_imports_its_items() {
+    let home = home();
+
+    write_rollout(&home, &home.project, IDS[0], ITEMS_ONLY, 1);
+
+    let id = NativeSessionId(IDS[0].to_owned());
+    let tail = store(&home)
+        .read(&id, std::slice::from_ref(&home.project))
+        .unwrap();
+
+    assert_eq!(tail.total, 2);
+    assert_eq!(tail.title, "Why is the build slow?");
+}
+
+#[test]
+fn import_refuses_another_folder_a_bad_id_and_a_missing_rollout() {
+    let home = home();
+
+    write_rollout(
+        &home,
+        &home.project.with_file_name("other"),
+        IDS[0],
+        CURRENT,
+        1,
+    );
+
+    let store = store(&home);
+    let folders = [home.project.clone()];
+    let read = |id: &str| store.read(&NativeSessionId(id.to_owned()), &folders);
+
+    assert!(matches!(read(IDS[0]), Err(SessionError::OtherFolder(_))));
+    assert_eq!(read("x/../y"), Err(SessionError::InvalidId));
+    assert_eq!(read(IDS[1]), Err(SessionError::NotFound));
+}

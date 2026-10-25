@@ -43,6 +43,7 @@ DELETE FROM usage_limits;
 DELETE FROM worktrees;
 DELETE FROM project_references;
 DELETE FROM projects;
+DELETE FROM imported_sessions; DELETE FROM todo_lists;
 ";
 
 async fn send_and_wait(client: &Client, id: ConversationId, prompt: &str, until: CommandStatus) {
@@ -167,6 +168,7 @@ async fn rebuild_recreates_every_page_summary_and_search() {
     workspace_flow(&client, &support::workspace::home(&server)).await;
     usage_flow(&client, &adapter).await;
     support::controls_flow::controls_flow(&client, &adapter).await;
+    support::import::import_flow(&client, &adapter, &support::workspace::home(&server)).await;
 
     let recovered = create_conversation(&client).await;
     let outcome = "completed:Recovered answer";
