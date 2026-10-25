@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 import { importRun } from "./bench-import.ts";
+import { logGates } from "./bench-report.ts";
 import { findArtifacts } from "./bench-server.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -13,11 +14,7 @@ async function main(): Promise<number> {
   try {
     const run = await importRun(browser, findArtifacts(ROOT));
 
-    for (const gate of run.gates) {
-      console.log(
-        `${gate.pass ? "pass" : "FAIL"} ${gate.scenario} ${gate.name}: ${gate.measured} (${gate.target})`,
-      );
-    }
+    logGates(run.gates);
 
     for (const note of run.notes) {
       console.log(`note ${note.scenario} ${note.name}: ${note.value}`);
