@@ -14,10 +14,15 @@ pub const MAX_SUBSCRIPTIONS: i64 = 50;
 pub struct StoredSubscription {
     pub subscription_id: Uuid,
     pub target: PushTarget,
+    pub device_id: Option<String>,
 }
 
 /* same endpoint keeps its id; keys may rotate */
-pub fn save_subscription(conn: &Connection, target: &PushTarget) -> Result<Uuid, OpError> {
+pub fn save_subscription(
+    conn: &Connection,
+    target: &PushTarget,
+    device_id: Option<&str>,
+) -> Result<Uuid, OpError> {
     let existing: Option<String> = conn
         .query_row(
             "SELECT subscription_id FROM push_subscriptions WHERE endpoint = ?1",
@@ -31,6 +36,8 @@ pub fn save_subscription(conn: &Connection, target: &PushTarget) -> Result<Uuid,
             "UPDATE push_subscriptions SET p256dh = ?1, auth = ?2 WHERE subscription_id = ?3",
             params![target.p256dh, target.auth, id],
         )?;
+
+        save_owner(conn, &id, device_id)?;
 
         return parse_id(&id);
     }
@@ -58,7 +65,19 @@ pub fn save_subscription(conn: &Connection, target: &PushTarget) -> Result<Uuid,
         ],
     )?;
 
+    save_owner(conn, &id.to_string(), device_id)?;
+
     Ok(id)
+}
+
+fn save_owner(conn: &Connection, id: &str, device_id: Option<&str>) -> Result<(), OpError> {
+    conn.execute(
+        "INSERT INTO push_subscription_owners VALUES (?1, ?2)
+         ON CONFLICT (subscription_id) DO UPDATE SET device_id = excluded.device_id",
+        params![id, device_id],
+    )?;
+
+    Ok(())
 }
 
 pub fn remove_subscription(conn: &Connection, id: Uuid) -> Result<bool, OpError> {
@@ -91,8 +110,9 @@ pub fn clear_subscriptions(conn: &Connection) -> Result<usize, OpError> {
 
 pub fn list_subscriptions(conn: &Connection) -> Result<Vec<StoredSubscription>, OpError> {
     let mut statement = conn.prepare_cached(
-        "SELECT subscription_id, endpoint, p256dh, auth FROM push_subscriptions
-         ORDER BY subscription_id",
+        "SELECT s.subscription_id, endpoint, p256dh, auth, device_id FROM push_subscriptions s
+         JOIN push_subscription_owners o ON o.subscription_id = s.subscription_id
+         ORDER BY s.subscription_id",
     )?;
     let rows = statement.query_map([], |row| {
         Ok((
@@ -102,16 +122,18 @@ pub fn list_subscriptions(conn: &Connection) -> Result<Vec<StoredSubscription>, 
                 p256dh: row.get(2)?,
                 auth: row.get(3)?,
             },
+            row.get::<_, Option<String>>(4)?,
         ))
     })?;
     let mut subscriptions = Vec::new();
 
     for row in rows {
-        let (id, target) = row?;
+        let (id, target, device_id) = row?;
 
         subscriptions.push(StoredSubscription {
             subscription_id: parse_id(&id)?,
             target,
+            device_id,
         });
     }
 

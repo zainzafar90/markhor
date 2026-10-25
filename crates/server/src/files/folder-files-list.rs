@@ -2,8 +2,10 @@ use std::path::Path;
 
 use zenro_contract::folder_files::FileSource;
 
-use crate::files::walk::{MAX_FILES, walk_files};
-use crate::git::command::{READ_STEP, Tool, run};
+use crate::files::budget::{MAX_BYTES, MAX_ENTRIES, MAX_FILES, SCAN_LIMIT, WalkCancellation};
+use crate::files::git::git_files;
+use crate::files::walk::walk_cancellable;
+use crate::git::command::{Tool, ToolError};
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_not_found};
 
@@ -14,28 +16,26 @@ pub struct Listing {
     pub truncated: bool,
 }
 
-/* tracked plus untracked, .gitignore respected */
-const LS_FILES: &[&str] = &[
-    "ls-files",
-    "-z",
-    "--cached",
-    "--others",
-    "--exclude-standard",
-];
-
 pub fn git_listing(stdout: &str) -> Listing {
-    let mut files: Vec<String> = stdout
-        .split('\0')
-        .filter(|path| !path.is_empty() && !path.starts_with(WORKTREES_DIR))
-        .map(str::to_owned)
-        .collect();
+    let mut files = Vec::new();
+    let mut bytes = 0;
+    let mut truncated = false;
+
+    for (at, path) in stdout.split_terminator('\0').enumerate() {
+        bytes += path.len() + 1;
+
+        if at == MAX_ENTRIES || bytes > MAX_BYTES || files.len() == MAX_FILES {
+            truncated = true;
+            break;
+        }
+
+        if !path.is_empty() && !path.starts_with(WORKTREES_DIR) {
+            files.push(path.to_owned());
+        }
+    }
 
     files.sort();
     files.dedup();
-
-    let truncated = files.len() > MAX_FILES;
-
-    files.truncate(MAX_FILES);
 
     Listing {
         source: FileSource::Git,
@@ -44,21 +44,24 @@ pub fn git_listing(stdout: &str) -> Listing {
     }
 }
 
-/* git when it is a repo, else a bounded walk */
 pub async fn list_folder(root: &Path) -> Result<Listing, OpError> {
     if !root.is_dir() {
         return Err(path_not_found());
     }
 
-    match run(Tool::Git, root, LS_FILES, READ_STEP).await {
-        Ok(output) if output.success => return Ok(git_listing(&output.stdout)),
-        Ok(_) => {}
-        Err(error) => tracing::info!(%error, "git ls-files unavailable; walking"),
+    match git_files(root).await {
+        Ok(Some(listing)) => return Ok(listing),
+        Ok(None) | Err(ToolError::Missing(Tool::Git)) => {}
+        Err(error) => return Err(error.into()),
     }
 
     let root = root.to_path_buf();
-    let (files, truncated) = tokio::task::spawn_blocking(move || walk_files(&root))
+    let cancellation = WalkCancellation::default();
+    let cancelled = cancellation.0.clone();
+    let walking = tokio::task::spawn_blocking(move || walk_cancellable(&root, cancelled));
+    let (files, truncated) = tokio::time::timeout(SCAN_LIMIT, walking)
         .await
+        .map_err(|_| OpError::Persistence("file walk timed out".to_owned()))?
         .map_err(|join| OpError::Persistence(format!("file walk failed: {join}")))?;
 
     Ok(Listing {
@@ -86,6 +89,21 @@ mod tests {
         let listing = git_listing(&many);
 
         assert_eq!(listing.files.len(), MAX_FILES);
+        assert!(listing.truncated);
+    }
+
+    #[test]
+    fn path_bytes_are_capped_before_allocating_the_entire_git_listing() {
+        let listing = git_listing(&format!("{}\0last\0", "x".repeat(4 * 1024 * 1024 + 1)));
+
+        assert!(listing.truncated);
+        assert!(listing.files.iter().map(String::len).sum::<usize>() <= 4 * 1024 * 1024);
+    }
+
+    #[test]
+    fn duplicate_entries_cannot_make_git_enumeration_unbounded() {
+        let listing = git_listing(&"same\0".repeat(100_001));
+
         assert!(listing.truncated);
     }
 }
