@@ -6,7 +6,9 @@
 #   after a WAIT get its id as {{id}} and its clientUserMessageId as {{client}}.
 # FAKE_CODEX_USER_AGENT, FAKE_CODEX_STDERR, FAKE_CODEX_EXIT (crash mode),
 #   FAKE_CODEX_RESUME_ERROR: the first thread/resume fails with it.
-# FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | stubborn | history | probe | warm.
+# FAKE_CODEX_PERSISTED_EFFORT, FAKE_CODEX_CONFIG_EFFORT: effort kept on resume, in config.
+# FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | early | refuse | stubborn |
+#   history | probe | warm. early refuses interrupts until turn/started; refuse always.
 #   warm answers each later turn/start, replaying FAKE_CODEX_WARM_FRAMES.
 #   history answers the request after initialized with FAKE_CODEX_FRAMES,
 #   {{id}} becoming its id, then logs stdin.
@@ -67,23 +69,27 @@ if [ "$mode" = history ]; then
 fi
 
 listed="${FAKE_CODEX_LISTED_DEFAULT:-gpt-5.5-codex}"
+lookups() {
+  while :; do
+    case "$line" in
+      *'"method":"config/read"'*)
+        configured=null; effort=null
+        [ -n "${FAKE_CODEX_CONFIG_MODEL:-}" ] && configured="\"$FAKE_CODEX_CONFIG_MODEL\""
+        [ -n "${FAKE_CODEX_CONFIG_EFFORT:-}" ] && effort="\"$FAKE_CODEX_CONFIG_EFFORT\""
+        emit "{\"id\":$(rid "$line"),\"result\":{\"config\":{\"model\":$configured,\"model_reasoning_effort\":$effort},\"origins\":{}}}"
+        take
+        ;;
+      *'"method":"model/list"'*)
+        emit "{\"id\":$(rid "$line"),\"result\":{\"data\":[{\"id\":\"gpt-5.5\",\"model\":\"gpt-5.5\",\"displayName\":\"GPT-5.5\",\"isDefault\":false,\"defaultReasoningEffort\":\"low\"},{\"id\":\"$listed\",\"model\":\"$listed\",\"displayName\":\"Listed default\",\"isDefault\":true,\"defaultReasoningEffort\":\"medium\"}],\"nextCursor\":null}}"
+        take
+        ;;
+      *) break ;;
+    esac
+  done
+}
 take
 take
-while :; do
-  case "$line" in
-    *'"method":"config/read"'*)
-      configured=null
-      [ -n "${FAKE_CODEX_CONFIG_MODEL:-}" ] && configured="\"$FAKE_CODEX_CONFIG_MODEL\""
-      emit "{\"id\":$(rid "$line"),\"result\":{\"config\":{\"model\":$configured},\"origins\":{}}}"
-      take
-      ;;
-    *'"method":"model/list"'*)
-      emit "{\"id\":$(rid "$line"),\"result\":{\"data\":[{\"id\":\"gpt-5.5\",\"model\":\"gpt-5.5\",\"displayName\":\"GPT-5.5\",\"isDefault\":false},{\"id\":\"$listed\",\"model\":\"$listed\",\"displayName\":\"Listed default\",\"isDefault\":true}],\"nextCursor\":null}}"
-      take
-      ;;
-    *) break ;;
-  esac
-done
+lookups
 
 case "${FAKE_CODEX_RESUME_ERROR:+x}$line" in x*'"method":"thread/resume"'*)
   emit "{\"id\":$(rid "$line"),\"error\":{\"code\":-32600,\"message\":\"$FAKE_CODEX_RESUME_ERROR\"}}"
@@ -104,18 +110,21 @@ case "$line" in
     thread=$(printf '%s' "$line" | sed 's/.*"threadId":"\([^"]*\)".*/\1/')
     model="${FAKE_CODEX_PERSISTED_MODEL:-$model}"
     settings="${FAKE_CODEX_PERSISTED_SETTINGS:-persisted}"
+    effort="${FAKE_CODEX_PERSISTED_EFFORT:+\"$FAKE_CODEX_PERSISTED_EFFORT\"}"
     # resume overrides drop persisted provider and effort
     case "$line" in *'"model":"'*)
       model=$(printf '%s' "$line" | sed 's/.*"model":"\([^"]*\)".*/\1/')
       settings="${FAKE_CODEX_CONFIG_SETTINGS:-config}"
+      effort=
       ;;
     esac
     printf '%s\n' "$settings" > "$log/resumed-settings"
     ;;
 esac
-emit "{\"id\":$(rid "$line"),\"result\":{\"thread\":{\"id\":\"$thread\"},\"model\":\"$model\"}}"
+emit "{\"id\":$(rid "$line"),\"result\":{\"thread\":{\"id\":\"$thread\"},\"model\":\"$model\",\"reasoningEffort\":${effort:-null}}}"
 
 take
+lookups
 [ "$mode" = silent ] && exit 0
 emit "{\"id\":$(rid "$line"),\"result\":{\"turn\":{\"id\":\"turn-1\",\"status\":\"inProgress\"}}}"
 
@@ -142,6 +151,28 @@ case "$mode" in
     case "$line" in *'"method":"turn/interrupt"'*'"turnId":"turn-1"'*) ;; *) exit 5 ;; esac
     emit "{\"id\":$(rid "$line"),\"result\":{}}"
     emit "{\"method\":\"turn/completed\",\"params\":{\"threadId\":\"$thread\",\"turn\":{\"id\":\"turn-1\",\"status\":\"interrupted\"}}}"
+    ;;
+  early)
+    # like Codex 0.159: no interrupt before turn/started
+    exec 4<&0
+    while read -r line; do printf '%s\n' "$line" >> "$log/stdin"; done <&4 &
+    sleep 1
+    if grep -q '"turn/interrupt"' "$log/stdin"; then
+      emit '{"id":4,"error":{"code":-32600,"message":"no active turn to interrupt"}}'
+      wait; exit 0
+    fi
+    replay
+    until grep -q '"turn/interrupt"' "$log/stdin"; do sleep 0.1; done
+    echo yes > "$log/interrupted"
+    emit '{"id":4,"result":{}}'
+    emit "{\"method\":\"turn/completed\",\"params\":{\"threadId\":\"$thread\",\"turn\":{\"id\":\"turn-1\",\"status\":\"interrupted\"}}}"
+    wait
+    ;;
+  refuse)
+    replay
+    take
+    emit "{\"id\":$(rid "$line"),\"error\":{\"code\":-32600,\"message\":\"no active turn to interrupt\"}}"
+    while :; do sleep 1; done
     ;;
   stubborn)
     trap '' TERM

@@ -1,0 +1,4 @@
+{"type":"agent_start"}
+{"type":"message_update","assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"Wake"}}
+{"type":"extension_ui_request","id":"wake-ask","method":"confirm","title":"Run the job?","message":"now"}
+{"type":"agent_settled","aborted":false}

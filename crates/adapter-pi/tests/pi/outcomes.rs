@@ -60,6 +60,22 @@ async fn a_missing_api_key_refusal_reads_as_signed_out() {
 }
 
 #[tokio::test]
+async fn a_prompt_refused_without_an_id_fails_at_once_instead_of_waiting_out_the_watchdog() {
+    let fake = fake("idless", "text-turn.jsonl");
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+    let events = collect(&mut handle).await;
+
+    assert!(
+        matches!(
+            ended(&events),
+            AdapterEvent::Ended { status: TurnEndStatus::Failed, error: Some(error) }
+                if error.contains("Agent is busy")
+        ),
+        "{events:?}"
+    );
+}
+
+#[tokio::test]
 async fn a_final_message_with_nulls_and_a_lone_surrogate_still_ends_the_turn() {
     let fake = fake("turn", "lenient-turn.jsonl");
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));

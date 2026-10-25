@@ -1,11 +1,12 @@
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use tokio::sync::{oneshot, watch};
 
 use crate::http::Endpoint;
 use crate::server_diagnostics::ServerDiagnostics;
+use crate::server_lease::{BinaryStamp, Current, Lease, Usage, binary_stamp, stop_when_idle};
 use crate::server_start::spawn_server;
 
 #[derive(Debug, Clone)]
@@ -13,6 +14,7 @@ pub struct Live {
     pub endpoint: Endpoint,
     pub exited: watch::Receiver<bool>,
     pub diagnostics: ServerDiagnostics,
+    pub usage: Arc<Usage>,
 }
 
 impl Live {
@@ -27,34 +29,47 @@ pub struct ServerProcess {
     pub group: u32,
     pub ready: Readiness,
     pub exited: watch::Receiver<bool>,
+    pub usage: Arc<Usage>,
+    pub binary: Option<BinaryStamp>,
     /* dropping this kills the server's group */
     pub _stop: oneshot::Sender<()>,
 }
 
 impl ServerProcess {
-    fn usable(&self) -> bool {
+    fn usable(&self, binary: Option<&BinaryStamp>) -> bool {
         let failed = matches!(&*self.ready.borrow(), Some(Err(_)));
 
-        !failed && !*self.exited.borrow()
+        !failed && !*self.exited.borrow() && !self.usage.hung() && !self.outdated(binary)
+    }
+
+    /* a busy server keeps its old binary */
+    fn outdated(&self, binary: Option<&BinaryStamp>) -> bool {
+        let changed = matches!((&self.binary, binary), (Some(was), Some(now)) if was != now);
+
+        changed && !self.usage.in_use()
     }
 
     fn starting(&self) -> Starting {
         Starting {
             group: self.group,
             ready: self.ready.clone(),
+            lease: self.usage.lease(),
         }
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Starting {
     pub group: u32,
     ready: Readiness,
+    pub lease: Lease,
 }
 
 impl Starting {
-    pub async fn live(mut self) -> Result<Live, String> {
-        match self.ready.wait_for(Option::is_some).await {
+    pub async fn live(&self) -> Result<Live, String> {
+        let mut ready = self.ready.clone();
+
+        match ready.wait_for(Option::is_some).await {
             Ok(ready) => ready
                 .clone()
                 .unwrap_or_else(|| Err("opencode readiness unset".to_owned())),
@@ -65,21 +80,23 @@ impl Starting {
 
 pub struct ServerSlot {
     start_limit: Duration,
-    current: Mutex<Option<ServerProcess>>,
+    idle_limit: Duration,
+    current: Arc<Current>,
 }
 
 impl ServerSlot {
-    pub fn new(start_limit: Duration) -> Self {
+    pub fn new(start_limit: Duration, idle_limit: Duration) -> Self {
         Self {
             start_limit,
-            current: Mutex::new(None),
+            idle_limit,
+            current: Arc::new(Mutex::new(None)),
         }
     }
 
     /* never starts one */
     pub fn running(&self) -> Option<Live> {
         let current = self.current.lock().ok()?;
-        let process = current.as_ref().filter(|process| process.usable())?;
+        let process = current.as_ref().filter(|process| process.usable(None))?;
         let ready = process.ready.borrow();
 
         match &*ready {
@@ -95,18 +112,27 @@ impl ServerSlot {
             .lock()
             .map_err(|_| "opencode server slot is poisoned".to_owned())?;
 
+        let stamp = binary_stamp(binary);
+
         if let Some(process) = current.as_ref()
-            && process.usable()
+            && process.usable(stamp.as_ref())
         {
             return Ok(process.starting());
         }
 
         *current = None;
 
-        let process = spawn_server(binary, cwd, self.start_limit)?;
+        let mut process = spawn_server(binary, cwd, self.start_limit)?;
         let starting = process.starting();
+        let idle = stop_when_idle(
+            Arc::downgrade(&self.current),
+            process.usage.clone(),
+            self.idle_limit,
+        );
 
+        process.binary = stamp;
         *current = Some(process);
+        tokio::spawn(idle);
 
         Ok(starting)
     }

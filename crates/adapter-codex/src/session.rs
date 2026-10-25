@@ -1,11 +1,14 @@
 use serde_json::Value;
 use zenro_contract::adapter::{AdapterEvent, TurnRequest};
 
+#[path = "session-effort.rs"]
+mod effort;
 #[path = "session-open.rs"]
 mod open;
 #[path = "resume-lost.rs"]
 mod recover;
 
+use effort::EffortReset;
 pub use open::LiveThread;
 use recover::UNARCHIVE_ID;
 pub use recover::thread_missing;
@@ -46,6 +49,7 @@ pub struct Session {
     unarchived: bool,
     /* resume lost the thread; a new one replaced it */
     fresh: bool,
+    effort: EffortReset,
 }
 
 impl Session {
@@ -59,6 +63,7 @@ impl Session {
             accepted: false,
             unarchived: false,
             fresh: false,
+            effort: EffortReset::Unneeded,
         }
     }
 
@@ -84,7 +89,9 @@ impl Session {
             return Ok(compact_line(thread));
         }
 
-        turn_line(thread, &self.request, self.model.as_deref())
+        let effort = self.effort.effort();
+
+        turn_line(thread, &self.request, self.model.as_deref(), effort)
     }
 
     pub fn note_turn(&mut self, turn_id: &str) {
@@ -140,6 +147,8 @@ impl Session {
             Some(INITIALIZE_ID) => {
                 Advance::OpenThread(vec![initialized_line(), thread_line(&self.request, None)])
             }
+            Some(CONFIG_READ_ID) if self.effort.asking() => self.effort_configured(&result),
+            Some(MODEL_LIST_ID) if self.effort.asking() => self.effort_listed(&result),
             Some(CONFIG_READ_ID) => match configured_model(&result) {
                 Some(model) => self.open_on(model),
                 None => Advance::OpenThread(vec![model_list_line(None)]),

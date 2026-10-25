@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
-# error (fills an "{{error}}" field), fill ({{key}} values for messages).
-# Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
+# error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500).
+# busy ({session, polls} for /api/session/active).
+# Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
 import base64
 import json
 import os
-import queue
+import signal as sig
 import subprocess
 import sys
 import threading
@@ -71,6 +72,14 @@ def emit(kind, data):
             subscriber.put(f"data: {frame}\n\n")
 
 
+def busy(spec):
+    # {session, polls}: listed as busy for the first `polls` checks
+    if not spec or spec["polls"] <= 0:
+        return {}
+    spec["polls"] -= 1
+    return {spec["session"]: {"type": "busy"}}
+
+
 def drop():
     with lock:
         for subscriber in subscribers:
@@ -102,6 +111,8 @@ def run(session):
         elif "stderr" in step:
             sys.stderr.buffer.write(step["stderr"].encode("utf-8", "surrogateescape") + b"\xff\n")
             sys.stderr.flush()
+        elif "stop" in step:
+            os.kill(os.getpid(), sig.SIGSTOP)
         elif "exit" in step:
             time.sleep(0.1)
             os._exit(step["exit"])
@@ -125,12 +136,14 @@ class Handler(JsonHandler):
             folder = unquote(self.headers.get("x-opencode-directory") or os.getcwd())
             return self.reply(200, {"data": {"providerID": "opencode", "id": conf.get("defaults", {}).get(folder, "base")}})
         if parts == ["api", "event"]:
-            return self.stream()
+            return self.stream(subscribers, lock)
         if parts == ["api", "session"] and method == "POST":
             with lock:
                 session = f"{conf.get('prefix', 'ses_fake')}{len(sessions) + 1}"
                 sessions[session] = body
             return self.reply(200, {"data": {"id": session, "model": (body or {}).get("model")}})
+        if parts == ["api", "session", "active"]:
+            return self.reply(200, {"data": busy(conf.get("busy"))})
         if len(parts) < 3 or parts[:2] != ["api", "session"]:
             return self.reply(404, {"name": "NotFound"})
         session, tail = parts[2], parts[3:]
@@ -167,25 +180,12 @@ class Handler(JsonHandler):
         if tail[:1] == ["inbox"] and method == "DELETE":
             return self.reply(204, None)
         if tail in (["prompt"], ["compact"]):
-            user = (body or {}).get("id") or f"msg_user_{session}"
+            user, failure = (body or {}).get("id") or f"msg_user_{session}", conf.get("prompt_failure")
+            if failure == "lost":
+                return self.reply(500, {"name": "UnknownError"})
             prompted[session] = user
             return prompt_reply(self, conf, session, user, tail, run)
         return self.reply(404, {"name": "NotFound"})
-
-    def stream(self):
-        mine = queue.Queue()
-        # Subscribe before the head: the adapter treats the head as subscribed.
-        with lock:
-            subscribers.append(mine)
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Transfer-Encoding", "chunked")
-        self.end_headers()
-        self.chunk(b'data: {"id":"evt_0","type":"server.connected","data":{}}\n\n')
-        while (frame := mine.get()) is not None:
-            self.chunk(frame.encode())
-        self.wfile.write(b"0\r\n\r\n")
-        self.close_connection = True
 
 
 ThreadingHTTPServer.daemon_threads = True

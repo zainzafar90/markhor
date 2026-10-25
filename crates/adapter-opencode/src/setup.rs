@@ -8,17 +8,23 @@ use crate::model_list::default_model;
 use crate::payload::model_name;
 use crate::reference::with_rules;
 use crate::server::{Live, Starting};
+use crate::server_lease::Lease;
+use crate::session_busy::settle_busy;
 use crate::sse::EventStream;
 use crate::subagents::retired_rules;
 use crate::turn_controls::{agent_switch, retired_mode_rules, with_variant};
 
 pub struct Prepared {
     pub live: Live,
+    /* the server stays up while held */
+    pub lease: Lease,
     pub stream: EventStream,
     pub api: SessionApi,
     pub model: String,
     /* resumed session was gone; this one is fresh */
     pub lost: bool,
+    /* its earlier run's frames may still arrive */
+    pub stopped_run: bool,
 }
 
 pub async fn prepare(
@@ -60,6 +66,10 @@ pub async fn prepare(
     }
 
     let api = session_api(&live, &info.id, request, timeouts);
+    let stopped_run = match request.resume && !lost {
+        true => settle_busy(&api).await?,
+        false => false,
+    };
 
     if let Some(agent) = agent_switch(request.controls.plan, info.agent.as_deref()) {
         api.set_agent(agent).await?;
@@ -74,9 +84,11 @@ pub async fn prepare(
     Ok(Prepared {
         api,
         live,
+        lease: server.lease,
         stream,
         model,
         lost,
+        stopped_run,
     })
 }
 

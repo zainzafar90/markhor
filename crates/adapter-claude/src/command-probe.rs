@@ -11,6 +11,7 @@ use zenro_contract::agent_commands::AgentCommand;
 use super::{initialize_line, parse_answer};
 use crate::group::ProcessGroup;
 use crate::launch::NESTED_MARKERS;
+use crate::refresh_lock::RefreshLock;
 
 const PROBE_LIMIT: Duration = Duration::from_secs(4);
 const ARGS: [&str; 8] = [
@@ -24,7 +25,11 @@ const ARGS: [&str; 8] = [
     r#"{"disableAllHooks":true}"#,
 ];
 
-pub(super) async fn ask(binary: PathBuf, cwd: PathBuf) -> Result<Vec<AgentCommand>, ProbeError> {
+pub(super) async fn ask(
+    binary: PathBuf,
+    cwd: PathBuf,
+    refresh: RefreshLock,
+) -> Result<Vec<AgentCommand>, ProbeError> {
     let mut command = Command::new(&binary);
 
     command
@@ -56,6 +61,8 @@ pub(super) async fn ask(binary: PathBuf, cwd: PathBuf) -> Result<Vec<AgentComman
             "claude probe has no process group".into(),
         )),
     };
+
+    refresh.settle().await;
 
     if let Ok(Some(group)) = &group {
         group.kill();

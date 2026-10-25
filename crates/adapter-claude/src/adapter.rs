@@ -144,7 +144,7 @@ impl Adapter for ClaudeAdapter {
 
     /* the initialize handshake's own catalog */
     fn probe_commands(&self, cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
-        probe_commands(&self.binary, cwd)
+        probe_commands(&self.binary, cwd, self.config_root.as_deref())
     }
 
     fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {

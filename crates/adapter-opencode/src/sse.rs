@@ -3,7 +3,7 @@ use std::time::Duration;
 use serde_json::Value;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
-use tokio::time::timeout;
+use tokio::time::{Instant, timeout};
 use zenro_contract::wire_repair::parse_lenient;
 
 use crate::http::{Endpoint, HttpError};
@@ -18,6 +18,8 @@ pub struct EventStream {
     stream: TcpStream,
     chunks: Option<Dechunker>,
     text: Vec<u8>,
+    /* any frame, heartbeat comments too */
+    heard: Instant,
 }
 
 impl EventStream {
@@ -51,6 +53,7 @@ impl EventStream {
             stream,
             chunks: (framing == Framing::Chunked).then(Dechunker::default),
             text: Vec::new(),
+            heard: Instant::now(),
         };
 
         events.feed(&rest)?;
@@ -64,6 +67,8 @@ impl EventStream {
 
         loop {
             while let Some(frame) = take_frame(&mut self.text) {
+                self.heard = Instant::now();
+
                 if let Some(event) = frame_event(&frame) {
                     return Ok(Some(event));
                 }
@@ -86,6 +91,10 @@ impl EventStream {
             self.feed(&buffer[..read])
                 .map_err(|error| error.to_string())?;
         }
+    }
+
+    pub fn heard(&self) -> Instant {
+        self.heard
     }
 
     fn feed(&mut self, bytes: &[u8]) -> Result<(), HttpError> {
@@ -173,22 +182,5 @@ fn frame_event(frame: &[u8]) -> Option<Value> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn frames_split_on_blank_lines_and_keep_only_json_data() {
-        let mut text =
-            b"id: 1\ndata: {\"type\":\"a\"}\n\n: ping\n\ndata: nope\n\ndata: {\"ty".to_vec();
-
-        let first = take_frame(&mut text).unwrap();
-        let comment = take_frame(&mut text).unwrap();
-        let junk = take_frame(&mut text).unwrap();
-
-        assert_eq!(frame_event(&first).unwrap()["type"], "a");
-        assert_eq!(frame_event(&comment), None);
-        assert_eq!(frame_event(&junk), None);
-        assert_eq!(take_frame(&mut text), None);
-        assert_eq!(text, b"data: {\"ty");
-    }
-}
+#[path = "sse-tests.rs"]
+mod tests;

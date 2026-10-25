@@ -45,6 +45,14 @@ impl SessionApi {
         Ok(messages)
     }
 
+    pub async fn holds_message(&self, id: &str) -> Result<bool, String> {
+        let messages = self.messages().await?;
+
+        Ok(messages
+            .iter()
+            .any(|message| message.get("id").and_then(Value::as_str) == Some(id)))
+    }
+
     /* GET only: reconcile must never change the session */
     pub async fn history_since(&self, since: f64) -> Result<Lookup, String> {
         let mut query = format!("order=desc&limit={PAGE}");

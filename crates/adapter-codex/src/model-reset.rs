@@ -36,17 +36,35 @@ pub fn configured_model(result: &Value) -> Option<String> {
     (!model.is_empty()).then(|| model.to_owned())
 }
 
+pub fn configured_effort(result: &Value) -> Option<String> {
+    let effort = text_at(result, "/config/model_reasoning_effort");
+
+    (!effort.is_empty()).then(|| effort.to_owned())
+}
+
 pub fn listed_default(page: &Value) -> ResetStep {
+    listed(
+        page,
+        |item| item.get("isDefault").and_then(Value::as_bool) == Some(true),
+        "/model",
+    )
+}
+
+pub fn listed_effort(page: &Value, model: &str) -> ResetStep {
+    listed(
+        page,
+        |item| text_at(item, "/model") == model,
+        "/defaultReasoningEffort",
+    )
+}
+
+fn listed(page: &Value, wanted: impl Fn(&Value) -> bool, field: &str) -> ResetStep {
     let found = page
         .get("data")
         .and_then(Value::as_array)
-        .and_then(|items| {
-            items
-                .iter()
-                .find(|item| item.get("isDefault").and_then(Value::as_bool) == Some(true))
-        })
-        .map(|item| text_at(item, "/model"))
-        .filter(|model| !model.is_empty());
+        .and_then(|items| items.iter().find(|item| wanted(item)))
+        .map(|item| text_at(item, field))
+        .filter(|value| !value.is_empty());
 
     if let Some(model) = found {
         return ResetStep::Use(model.to_owned());

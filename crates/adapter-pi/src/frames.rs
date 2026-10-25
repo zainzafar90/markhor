@@ -7,6 +7,7 @@ use crate::context_window::stats_fill;
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::{TurnEnd, settled_end};
 use crate::retry::endless_retry;
+use crate::session_state::switched_session;
 use crate::wire::{
     COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame, text_at,
 };
@@ -55,6 +56,10 @@ impl Driver {
             COMMANDS_ID => self.on_commands(outcome),
             PROMPT_ID if self.request.compacts() => self.on_compacted(outcome),
             PROMPT_ID => self.on_prompt(outcome),
+            /* pi refuses some prompts without their id */
+            "" if self.phase == Phase::Prompting && outcome.is_err() => {
+                self.on_response(PROMPT_ID, outcome)
+            }
             "" if self.steers.awaiting_answer() => {
                 self.on_steer_answer(outcome);
 
@@ -97,6 +102,10 @@ impl Driver {
     }
 
     fn on_event(&mut self, kind: &str, body: &Value) -> Option<Outcome> {
+        if self.wake_open {
+            return self.on_wake_event(kind);
+        }
+
         if self.phase == Phase::Prompting && RUN_EVENTS.contains(&kind) {
             self.announce();
         }
@@ -147,6 +156,15 @@ impl Driver {
 
     /* None: pi sent no session stats in time */
     pub fn finish(&mut self, stats: Option<&Value>) -> Outcome {
+        let ours = &self.request.native_session_id.0;
+
+        self.session_switched = stats.is_some_and(|stats| switched_session(stats, ours));
+
+        if self.session_switched {
+            tracing::warn!("a pi extension switched sessions; pi is not kept warm");
+        }
+
+        let stats = stats.filter(|_| !self.session_switched);
         let usage = self.normalizer.usage.finish(stats);
         let context = stats.and_then(stats_fill);
 

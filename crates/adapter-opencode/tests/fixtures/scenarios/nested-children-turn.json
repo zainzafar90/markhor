@@ -1,0 +1,9 @@
+{"events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.created", "data": {"sessionID": "{{session}}_child", "parentID": "{{session}}"}},
+  {"emit": "session.created", "data": {"sessionID": "{{session}}_grand", "parentID": "{{session}}_child"}},
+  {"emit": "session.text.delta", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_a_{{session}}", "ordinal": 0, "delta": "Delegating"}},
+  {"emit": "permission.asked", "data": {"id": "per_grand", "sessionID": "{{session}}_grand", "action": "bash", "resources": ["ls"], "metadata": {"command": "ls"}}},
+  {"wait": "interrupt"},
+  {"emit": "session.execution.interrupted", "data": {"sessionID": "{{session}}", "reason": "user"}}
+]}

@@ -99,6 +99,10 @@ impl Driver {
         self.send_steers();
     }
 
+    pub fn turn_started(&self) -> bool {
+        self.steers.started
+    }
+
     pub fn start_steering(&mut self) {
         self.steers.started = true;
         self.send_steers();

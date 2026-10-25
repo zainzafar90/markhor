@@ -34,12 +34,16 @@ mod normalize_tests;
 mod null_default;
 #[path = "parked-agent.rs"]
 mod parked_agent;
+#[path = "permission-policy.rs"]
+mod permission_policy;
 #[path = "process-owner.rs"]
 mod process_owner;
 mod question;
 #[path = "rate-limit.rs"]
 mod rate_limit;
 mod reference;
+#[path = "refresh-lock.rs"]
+mod refresh_lock;
 #[path = "result-class.rs"]
 mod result_class;
 #[path = "session-dirs.rs"]

@@ -112,6 +112,28 @@ async fn a_parked_agent_with_background_work_outlives_the_idle_timeout() {
 }
 
 #[tokio::test]
+async fn with_warm_chats_off_background_work_runs_on_until_it_goes_idle() {
+    let dir = tempfile::tempdir().unwrap();
+    let (warm, fake) = warm_chats(dir.path()).await;
+    let chat = park_one(&warm, &fake).await;
+    let off = WarmChatsSettings {
+        enabled: false,
+        cap: WarmCap::Two,
+    };
+
+    fake.mark_warm_busy(chat, true);
+    warm.apply(off).await.unwrap();
+    assert_eq!(fake.warm_chats(), vec![chat], "background work was killed");
+
+    fake.mark_warm_busy(chat, false);
+    warm.reap(Instant::now()).await;
+    assert!(
+        warm.warm_ids().is_empty(),
+        "an idle agent outlived warm off"
+    );
+}
+
+#[tokio::test]
 async fn releasing_an_older_generation_spares_the_chats_newer_agent() {
     let dir = tempfile::tempdir().unwrap();
     let (warm, fake) = warm_chats(dir.path()).await;

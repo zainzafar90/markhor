@@ -21,7 +21,7 @@ mod signals;
 #[path = "drive/drive-watchdog.rs"]
 mod watchdog;
 
-pub use fence::Fence;
+pub use fence::{Fence, is_plan_tool};
 
 pub enum Outcome {
     Stopped(Stop),

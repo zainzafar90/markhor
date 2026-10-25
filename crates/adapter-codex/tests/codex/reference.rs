@@ -48,6 +48,7 @@ async fn references_never_reach_the_sandbox_or_writable_roots() {
                 "cwd",
                 "input",
                 "sandboxPolicy",
+                "summary",
                 "threadId"
             ],
             "{names:?}"

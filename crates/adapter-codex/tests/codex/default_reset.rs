@@ -90,7 +90,7 @@ async fn a_fresh_default_thread_asks_nothing_extra() {
 }
 
 #[tokio::test]
-async fn an_explicit_resume_keeps_persisted_provider_and_effort_by_sending_no_resume_model() {
+async fn an_explicit_resume_keeps_the_persisted_provider_by_sending_no_resume_model() {
     let fake = fake("turn", "text-turn.jsonl");
 
     fake.set_env("FAKE_CODEX_PERSISTED_MODEL", "gpt-5.5");

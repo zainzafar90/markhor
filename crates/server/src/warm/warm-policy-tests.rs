@@ -94,13 +94,13 @@ fn over_the_cap_an_idle_chat_goes_before_an_older_busy_one() {
 }
 
 #[test]
-fn no_cap_keeps_every_chat_and_off_ends_them_all() {
-    let (candidates, _) = parked(&[3, 2, 1], &[]);
+fn no_cap_keeps_every_chat_and_off_ends_all_but_background_work() {
+    let (candidates, _) = parked(&[3, 2, 1], &[false, true]);
 
     assert!(over_cap(&candidates, settings(true, WarmCap::Unlimited)).is_empty());
     assert_eq!(
         over_cap(&candidates, settings(false, WarmCap::Unlimited)),
-        victims(&candidates, &[0, 1, 2])
+        victims(&candidates, &[0, 2])
     );
 }
 

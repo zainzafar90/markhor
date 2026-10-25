@@ -152,8 +152,12 @@ impl SessionApi {
     }
 
     pub async fn interrupt(&self) -> Result<bool, String> {
+        self.interrupt_session(&self.session).await
+    }
+
+    pub async fn interrupt_session(&self, session: &str) -> Result<bool, String> {
         let reply = self
-            .call("POST", &self.path(&self.session, "/interrupt"), None)
+            .call("POST", &self.path(session, "/interrupt"), None)
             .await
             .map_err(|error| error.to_string())?;
 

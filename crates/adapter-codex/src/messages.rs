@@ -41,7 +41,7 @@ impl Driver {
         id: Option<u64>,
         outcome: Result<Value, String>,
     ) -> Option<Outcome> {
-        if self.on_steer_reply(id, &outcome) {
+        if self.on_steer_reply(id, &outcome) || self.on_interrupt_reply(id, &outcome) {
             return None;
         }
 
@@ -73,11 +73,7 @@ impl Driver {
 
                 None
             }
-            Advance::TurnAccepted => {
-                self.send_interrupt();
-
-                None
-            }
+            Advance::TurnAccepted => None,
             Advance::Reject(end) => Some(Outcome::Stopped(Stop::Reject(end))),
         }
     }
@@ -153,8 +149,8 @@ impl Driver {
 
         if let Some(turn) = normalized.turn {
             self.session.note_turn(&turn);
-            self.send_interrupt();
             self.start_steering();
+            self.send_interrupt();
         }
 
         steered.extend(normalized.events);
@@ -164,17 +160,6 @@ impl Driver {
         }
 
         normalized.end.map(|end| Outcome::Stopped(Stop::Turn(end)))
-    }
-
-    pub fn send_interrupt(&mut self) {
-        if !self.facts.interrupted || self.interrupt_sent {
-            return;
-        }
-
-        if let Some(line) = self.session.interrupt_line() {
-            self.stdin.send(line);
-            self.interrupt_sent = true;
-        }
     }
 
     pub async fn emit(&self, events: Vec<AdapterEvent>) -> bool {
