@@ -8,7 +8,7 @@ use zenro_contract::block::compaction_block_id;
 use zenro_contract::event::RunEndStatus;
 
 use crate::approval::request::record_approval;
-use crate::dispatch::run::{closed_outcome, outcome_from_end};
+use crate::dispatch::outcome::{closed_outcome, outcome_from_end};
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::question::request::record_question;
@@ -32,15 +32,16 @@ struct Pump<'a> {
     saw_session: bool,
     saw_output: bool,
     compactions: u32,
+    parked: bool,
 }
 
 /* dispatch step 3: journal each event before SSE */
 pub async fn pump_events(
     ctx: &Arc<Dispatcher>,
     scope: &RunScope,
-    mut handle: TurnHandle,
-    mut interrupt: watch::Receiver<bool>,
-) -> Result<RunOutcome, OpError> {
+    handle: TurnHandle,
+    interrupt: watch::Receiver<bool>,
+) -> Result<(RunOutcome, bool), OpError> {
     let mut pump = Pump {
         ctx,
         scope: *scope,
@@ -49,52 +50,63 @@ pub async fn pump_events(
         saw_session: false,
         saw_output: false,
         compactions: 0,
+        parked: false,
     };
-    let mut watching_interrupt = true;
-    let mut give_up_at: Option<Instant> = None;
+    let outcome = pump.run(handle, interrupt).await?;
 
-    loop {
-        let flush_at = pump.coalescer.deadline();
+    Ok((outcome, pump.parked))
+}
 
-        tokio::select! {
-            biased;
-            changed = interrupt.changed(), if watching_interrupt => {
-                watching_interrupt = false;
+impl Pump<'_> {
+    async fn run(
+        &mut self,
+        mut handle: TurnHandle,
+        mut interrupt: watch::Receiver<bool>,
+    ) -> Result<RunOutcome, OpError> {
+        let mut watching_interrupt = true;
+        let mut give_up_at: Option<Instant> = None;
 
-                if changed.is_ok() && *interrupt.borrow() {
-                    handle.request_interrupt();
-                    give_up_at = Some(Instant::now() + INTERRUPT_GRACE);
+        loop {
+            let flush_at = self.coalescer.deadline();
+
+            tokio::select! {
+                biased;
+                changed = interrupt.changed(), if watching_interrupt => {
+                    watching_interrupt = false;
+
+                    if changed.is_ok() && *interrupt.borrow() {
+                        handle.request_interrupt();
+                        give_up_at = Some(Instant::now() + INTERRUPT_GRACE);
+                    }
                 }
-            }
-            () = sleep_until(give_up_at.unwrap_or_else(Instant::now)), if give_up_at.is_some() => {
-                pump.flush().await?;
+                () = sleep_until(give_up_at.unwrap_or_else(Instant::now)), if give_up_at.is_some() => {
+                    self.flush().await?;
 
-                return Ok(RunOutcome::Ended {
-                    status: RunEndStatus::Interrupted,
-                    error: Some("adapter did not confirm the interrupt".to_owned()),
-                });
-            }
-            () = sleep_until(flush_at.unwrap_or_else(Instant::now)), if flush_at.is_some() => {
-                pump.flush().await?;
-            }
-            event = handle.events.recv() => {
-                let Some(event) = event else {
-                    pump.flush().await?;
+                    return Ok(RunOutcome::Ended {
+                        status: RunEndStatus::Interrupted,
+                        error: Some("adapter did not confirm the interrupt".to_owned()),
+                    });
+                }
+                () = sleep_until(flush_at.unwrap_or_else(Instant::now)), if flush_at.is_some() => {
+                    self.flush().await?;
+                }
+                event = handle.events.recv() => {
+                    let Some(event) = event else {
+                        self.flush().await?;
 
-                    return Ok(closed_outcome(pump.saw_session || pump.saw_output));
-                };
+                        return Ok(closed_outcome(self.saw_session || self.saw_output));
+                    };
 
-                if let Some(outcome) = pump.apply(event).await? {
-                    pump.flush().await?;
+                    if let Some(outcome) = self.apply(event).await? {
+                        self.flush().await?;
 
-                    return Ok(outcome);
+                        return Ok(outcome);
+                    }
                 }
             }
         }
     }
-}
 
-impl Pump<'_> {
     async fn apply(&mut self, event: AdapterEvent) -> Result<Option<RunOutcome>, OpError> {
         let scope = self.scope;
 
@@ -173,6 +185,7 @@ impl Pump<'_> {
                 self.write(move |tx| record_run_limits(tx, &scope, seen))
                     .await?;
             }
+            AdapterEvent::Parked => self.parked = true,
             AdapterEvent::Ended { status, error } => {
                 return Ok(Some(outcome_from_end(status, error)));
             }

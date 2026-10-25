@@ -10,8 +10,14 @@ use zenro_contract::ids::NativeSessionId;
 use zenro_contract::ids::RunId;
 
 fn session(resume: bool) -> Session {
-    Session::new(TurnRequest {
+    Session::new(request(resume))
+}
+
+fn request(resume: bool) -> TurnRequest {
+    TurnRequest {
         run_id: RunId::new_v7(),
+        conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+        keep_warm: false,
         cwd: "/".into(),
         text: "hi".into(),
         model: None,
@@ -24,7 +30,35 @@ fn session(resume: bool) -> Session {
             plan: PlanMode::Off,
             effort: None,
         },
-    })
+    }
+}
+
+#[test]
+fn a_warm_session_skips_the_handshake_and_compacts_on_its_live_thread() {
+    let mut compact = request(true);
+
+    compact.text = "/compact".into();
+
+    let thread = LiveThread {
+        id: "live".into(),
+        model: None,
+        reported_model: "gpt-5".into(),
+    };
+    let Advance::StartTurn { started, line } = Session::warm(compact, thread).opening() else {
+        panic!("a warm session must start its turn at once");
+    };
+    let line: Value = serde_json::from_str(&line).unwrap();
+
+    assert_eq!(
+        *started,
+        AdapterEvent::SessionStarted {
+            native_session_id: NativeSessionId("live".into()),
+            model: "gpt-5".into(),
+        }
+    );
+    assert_eq!(line["id"], TURN_ID);
+    assert_eq!(line["method"], "thread/compact/start");
+    assert_eq!(line["params"], json!({ "threadId": "live" }));
 }
 
 #[test]

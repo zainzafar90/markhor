@@ -64,6 +64,8 @@ impl FakeClaude {
     pub fn request(&self, resume: bool, model: Option<&str>) -> TurnRequest {
         TurnRequest {
             run_id: RunId::new_v7(),
+            conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+            keep_warm: false,
             cwd: self.cwd.display().to_string(),
             text: "Say hello".to_owned(),
             model: model.map(str::to_owned),

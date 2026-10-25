@@ -61,6 +61,8 @@ mod tests {
     fn request(resume: bool) -> TurnRequest {
         TurnRequest {
             run_id: RunId::new_v7(),
+            conversation_id: zenro_contract::ids::ConversationId::new_v7(),
+            keep_warm: false,
             cwd: "/".into(),
             text: "hi".into(),
             model: None,

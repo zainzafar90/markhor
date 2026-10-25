@@ -1,0 +1,106 @@
+use tokio::io::{AsyncBufReadExt, BufReader, Lines};
+use tokio::process::{ChildStderr, ChildStdout};
+use tokio::sync::mpsc;
+use tokio::task::JoinSet;
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::ids::ConversationId;
+use zenro_contract::warm::Parking;
+
+use crate::ending::TurnEnd;
+use crate::extension::GuardExtension;
+use crate::group::ProcessGroup;
+use crate::stdin::{StdinLink, spawn_writer};
+
+pub type StdoutLines = Lines<BufReader<ChildStdout>>;
+
+/* fields drop in order: kill, then remove guard */
+pub struct LivePi {
+    pub lines: StdoutLines,
+    pub stdin: StdinLink,
+    /* dropping it aborts the pipe tasks */
+    _tasks: JoinSet<()>,
+    pub group: ProcessGroup,
+    /* kept until pi exits */
+    _extension: Option<GuardExtension>,
+}
+
+pub enum Agent {
+    Cold {
+        group: ProcessGroup,
+        extension: Option<GuardExtension>,
+    },
+    Warm(LivePi),
+}
+
+impl Agent {
+    pub fn leader(&self) -> u32 {
+        match self {
+            Self::Cold { group, .. } => group.leader(),
+            Self::Warm(live) => live.group.leader(),
+        }
+    }
+}
+
+impl LivePi {
+    /* Err: pipes missing; caller stops the group */
+    pub fn attach(
+        mut group: ProcessGroup,
+        extension: Option<GuardExtension>,
+    ) -> Result<Self, Box<(ProcessGroup, Option<GuardExtension>)>> {
+        let mut tasks = JoinSet::new();
+        let (stdin, stdout, stderr) = group.pipes();
+
+        if let Some(stderr) = stderr {
+            tasks.spawn(log_stderr(stderr));
+        }
+
+        let (Some(stdin), Some(stdout)) = (stdin, stdout) else {
+            return Err(Box::new((group, extension)));
+        };
+
+        Ok(Self {
+            lines: BufReader::new(stdout).lines(),
+            stdin: spawn_writer(stdin, &mut tasks),
+            _tasks: tasks,
+            group,
+            _extension: extension,
+        })
+    }
+}
+
+/* parked before Ended: the next turn may follow */
+pub async fn park(
+    parking: &Parking<LivePi>,
+    conversation_id: ConversationId,
+    live: LivePi,
+    events: &mpsc::Sender<AdapterEvent>,
+) {
+    parking.park(conversation_id, live);
+
+    let ended = TurnEnd::new(TurnEndStatus::Completed, None).into_event();
+
+    for event in [AdapterEvent::Parked, ended] {
+        if events.send(event).await.is_err() {
+            tracing::debug!("parked turn ended after its receiver closed");
+            parking.release(conversation_id);
+
+            return;
+        }
+    }
+}
+
+async fn log_stderr(stderr: ChildStderr) {
+    let mut lines = BufReader::new(stderr).lines();
+
+    loop {
+        match lines.next_line().await {
+            Ok(Some(line)) => tracing::debug!(%line, "pi stderr"),
+            Ok(None) => return,
+            Err(error) => {
+                tracing::debug!(%error, "pi stderr read failed");
+
+                return;
+            }
+        }
+    }
+}

@@ -1,5 +1,9 @@
+use std::sync::Mutex;
+
 use tokio::sync::oneshot;
-use zenro_contract::reconcile::Reconciled;
+use zenro_contract::reconcile::{Reconciled, unsupported};
+
+use crate::fake_lock::lock;
 
 pub const RECONCILE_DIRECTIVE: &str = "[fake:reconcile=";
 pub const RECONCILE_ENV: &str = "ZENRO_FAKE_RECONCILE";
@@ -9,6 +13,34 @@ pub const RECONCILE_ENV: &str = "ZENRO_FAKE_RECONCILE";
 pub enum ReconcilePlan {
     Answer(Reconciled),
     Hang,
+}
+
+pub fn env_plan() -> Result<Option<ReconcilePlan>, String> {
+    match std::env::var(RECONCILE_ENV) {
+        Ok(body) => plan_from_body(&body)
+            .map(Some)
+            .ok_or_else(|| format!("{RECONCILE_ENV}={body} is not a reconcile answer")),
+        Err(std::env::VarError::NotPresent) => Ok(None),
+        Err(error) => Err(format!("{RECONCILE_ENV}: {error}")),
+    }
+}
+
+/* a hang parks its sender until drop */
+pub fn answer_plan(
+    plan: Option<ReconcilePlan>,
+    hanging: &Mutex<Vec<oneshot::Sender<Reconciled>>>,
+) -> oneshot::Receiver<Reconciled> {
+    match plan {
+        Some(ReconcilePlan::Answer(answer)) => answered(answer),
+        Some(ReconcilePlan::Hang) => {
+            let (sender, receiver) = oneshot::channel();
+
+            lock(hanging).push(sender);
+
+            receiver
+        }
+        None => unsupported(),
+    }
 }
 
 /* [fake:reconcile=OUTCOME] or [fake:reconcile=completed:TEXT] */

@@ -26,6 +26,10 @@ mod fake_script;
 mod fake_stream;
 #[path = "fake-turn.rs"]
 mod fake_turn;
+#[path = "fake-turn-end.rs"]
+mod fake_turn_end;
+#[path = "fake-warm.rs"]
+mod fake_warm;
 
 pub use fake_adapter::FakeAdapter;
 pub use fake_barriers::{Barriers, Point};

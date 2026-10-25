@@ -28,6 +28,10 @@ impl ChildGroup {
         self.child.id()
     }
 
+    pub fn alive(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
+    }
+
     /* the leader is the group's only member */
     pub fn stop(mut self) {
         let _ = self.child.kill();

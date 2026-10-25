@@ -12,6 +12,7 @@ use crate::dispatch::run::run_claimed;
 use crate::op_error::OpError;
 use crate::queue::claim::{claim_next, ready_conversations};
 use crate::store::handle::Store;
+use crate::warm::chats::WarmChats;
 
 const RETRY_DELAY: Duration = Duration::from_secs(1);
 
@@ -22,6 +23,7 @@ pub struct Dispatcher {
     pub scheduler: Arc<Notify>,
     pub barriers: Arc<Barriers>,
     pub recovering: Arc<Recovering>,
+    pub warm: Arc<WarmChats>,
 }
 
 /* the claim enforces one run per conversation */

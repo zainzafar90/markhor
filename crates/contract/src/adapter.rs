@@ -5,7 +5,7 @@ use crate::chat_settings::Subagents;
 use crate::context_window::{Compaction, ContextFill, is_compact_command};
 use std::path::Path;
 
-use crate::ids::{NativeSessionId, RunId};
+use crate::ids::{ConversationId, NativeSessionId, RunId};
 use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
@@ -22,6 +22,8 @@ pub struct Capabilities {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnRequest {
     pub run_id: RunId,
+    /* parks and finds a warm agent */
+    pub conversation_id: ConversationId,
     pub cwd: String,
     pub text: String,
     pub model: Option<String>,
@@ -32,6 +34,8 @@ pub struct TurnRequest {
     /* off: the agent cannot spawn its own */
     pub subagents: Subagents,
     pub controls: TurnControls,
+    /* park the agent after a clean end */
+    pub keep_warm: bool,
 }
 
 impl TurnRequest {
@@ -81,6 +85,8 @@ pub enum AdapterEvent {
         native_id: String,
         questions: Vec<AgentQuestion>,
     },
+    /* sent just before a Completed end */
+    Parked,
     Ended {
         status: TurnEndStatus,
         error: Option<String>,
@@ -168,6 +174,14 @@ pub trait Adapter: Send + Sync {
     /* read-only, no prompt; cwd only for spawning */
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {
         probe_answer(Err(ProbeError::Unsupported))
+    }
+
+    /* ends a parked agent; none is fine */
+    fn release_warm(&self, _conversation_id: ConversationId) {}
+
+    /* chats whose parked agent is still alive */
+    fn warm_chats(&self) -> Vec<ConversationId> {
+        Vec::new()
     }
 
     /* reported: during turns or by probe_limits */
