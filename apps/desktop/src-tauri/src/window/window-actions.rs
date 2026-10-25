@@ -1,4 +1,5 @@
 use tauri::{AppHandle, Manager, WebviewUrl};
+use zenro_contract::ids::ConversationId;
 
 use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
@@ -12,8 +13,8 @@ pub enum Zoom {
     Reset,
 }
 
-/* chat id is a checked uuid before this */
-pub fn open_chat(app: &AppHandle, id: &str) {
+pub fn open_chat(app: &AppHandle, id: ConversationId) {
+    let id = id.to_string();
     let shell = app.state::<Shell>();
     let origin = shell.server_origin();
     let on_server = windows(app).into_iter().find(|window| {
