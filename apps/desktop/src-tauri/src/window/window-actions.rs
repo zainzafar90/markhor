@@ -1,9 +1,9 @@
 use tauri::{AppHandle, Manager, WebviewUrl};
 use zenro_contract::ids::ConversationId;
 
-use crate::server::origin::{chat_url, origin_of};
+use crate::server::origin::chat_url;
 use crate::shell::state::Shell;
-use crate::window::main::{focus, focus_or_open, local_page, open_window, windows};
+use crate::window::main::{focus, focus_or_open, local_page, open_window, shows_server, windows};
 
 const ZOOM_STEP: f64 = 0.1;
 
@@ -16,14 +16,10 @@ pub enum Zoom {
 pub fn open_chat(app: &AppHandle, id: ConversationId) {
     let id = id.to_string();
     let shell = app.state::<Shell>();
-    let origin = shell.server_origin();
-    let on_server = windows(app).into_iter().find(|window| {
-        let current = window
-            .url()
-            .ok()
-            .and_then(|url| origin_of(url.as_str()).ok());
-
-        current.is_some() && current == origin
+    let on_server = shell.server_origin().and_then(|origin| {
+        windows(app)
+            .into_iter()
+            .find(|window| shows_server(window, &origin))
     });
 
     match on_server {

@@ -1,7 +1,7 @@
 use reqwest::Client;
 use serde::Serialize;
 
-use crate::server::origin::origin_of;
+use crate::server::origin::{has_pair_token, origin_of};
 use crate::server::probe::{Probe, probe};
 use crate::shell::settings::SavedServer;
 
@@ -86,6 +86,28 @@ pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, 
     }
 
     Err(tried)
+}
+
+/* a pasted address or pair link, checked live */
+pub async fn pair_candidate(
+    client: &Client,
+    address: &str,
+) -> Result<(Candidate, Option<String>), String> {
+    let origin = origin_of(address)?;
+
+    match probe(client, &origin).await {
+        Probe::Zenro => {}
+        Probe::OtherService => return Err(format!("{origin} answers, but it is not Zenro")),
+        Probe::Unreachable => return Err(format!("{origin} does not answer")),
+    }
+
+    let pair_url = has_pair_token(address).then(|| address.trim().to_owned());
+    let candidate = Candidate {
+        name: origin.clone(),
+        origin,
+    };
+
+    Ok((candidate, pair_url))
 }
 
 #[cfg(test)]
