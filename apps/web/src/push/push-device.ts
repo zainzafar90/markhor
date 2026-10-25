@@ -1,5 +1,5 @@
 import { deviceStorage } from "../markdown/code-run-setting.ts";
-import { failed, type PushOutcome } from "./push-outcome.ts";
+import { DELIVERY_UNCERTAIN, failed, type PushOutcome } from "./push-outcome.ts";
 import type { PushApi } from "./push-api.ts";
 import {
   decodeKey,
@@ -48,7 +48,7 @@ async function rollback(
 
     return {
       kind: "unknown",
-      message: "Notification delivery is uncertain. Try turning it off again.",
+      message: DELIVERY_UNCERTAIN,
     };
   }
 

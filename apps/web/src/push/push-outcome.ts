@@ -7,6 +7,8 @@ export type PushOutcome =
   | { kind: "unknown"; message: string }
   | { kind: "failed"; message: string };
 
+export const DELIVERY_UNCERTAIN = "Notification delivery is uncertain. Try turning it off again.";
+
 export function failed(result: ApiResult<unknown>): PushOutcome {
   if (result.kind === "rejected") {
     return { kind: "failed", message: result.error.message };
