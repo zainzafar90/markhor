@@ -3,13 +3,25 @@ use zenro_contract::ids::RunId;
 use crate::process::marker::read_start_marker;
 use crate::process::record::{OwnedProcess, record_process};
 use crate::store::handle::Store;
+use crate::warm::store::{WarmProcess, forget_warm};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProcessIdentity {
+    /* the adapter runs no process */
+    NoProcess,
+    Known(OwnedProcess),
+    /* running, but its start marker is unreadable */
+    Unknown,
+}
 
 /* read in start_turn's thread, right after it returns */
-pub fn owned_process(run_id: RunId, process_group: Option<u32>) -> Option<OwnedProcess> {
-    let process_group = process_group?;
+pub fn owned_process(run_id: RunId, process_group: Option<u32>) -> ProcessIdentity {
+    let Some(process_group) = process_group else {
+        return ProcessIdentity::NoProcess;
+    };
 
     match read_start_marker(process_group) {
-        Ok(Some(start_marker)) => Some(OwnedProcess {
+        Ok(Some(start_marker)) => ProcessIdentity::Known(OwnedProcess {
             run_id,
             process_group,
             start_marker,
@@ -17,33 +29,47 @@ pub fn owned_process(run_id: RunId, process_group: Option<u32>) -> Option<OwnedP
         Ok(None) => {
             tracing::warn!(%run_id, process_group, "agent group exited before it was recorded");
 
-            None
+            ProcessIdentity::Unknown
         }
         Err(error) => {
             tracing::error!(%run_id, process_group, %error, "cannot read agent start marker");
 
-            None
+            ProcessIdentity::Unknown
         }
     }
 }
 
-/* a failure here only loses crash cleanup */
-pub async fn remember_process(store: &Store, owned: Option<OwnedProcess>) {
-    let Some(owned) = owned else {
+/* a reused agent's warm row goes in the same step */
+pub async fn remember_process(
+    store: &Store,
+    identity: &ProcessIdentity,
+    reused: Option<WarmProcess>,
+) {
+    let ProcessIdentity::Known(owned) = identity.clone() else {
         return;
     };
-
     let run_id = owned.run_id;
     let process_group = owned.process_group;
+    let moved = store
+        .write(move |tx| {
+            let recorded = record_process(tx, &owned)?;
 
-    match store.write(move |tx| record_process(tx, &owned)).await {
+            if let (true, Some(parked)) = (recorded, &reused) {
+                forget_warm(tx, parked)?;
+            }
+
+            Ok(recorded)
+        })
+        .await;
+
+    match moved {
         Ok(true) => tracing::info!(%run_id, process_group, "recorded agent process group"),
         Ok(false) => tracing::warn!(%run_id, "run ended before its process group was recorded"),
         Err(error) => tracing::error!(
             %run_id,
             process_group,
             %error,
-            "agent group not recorded; a crash would leave it running"
+            "agent group not recorded; any warm row still owns it"
         ),
     }
 }

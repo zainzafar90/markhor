@@ -6,7 +6,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmRelease, released};
 
 use crate::drive_state::Channels;
 use crate::extension::GuardExtension;
@@ -92,6 +92,7 @@ impl Adapter for PiAdapter {
         Capabilities {
             steer: false,
             interrupt: true,
+            model_in_place: false,
         }
     }
 
@@ -141,8 +142,10 @@ impl Adapter for PiAdapter {
         })
     }
 
-    fn release_warm(&self, conversation_id: ConversationId) {
+    fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
         self.parking.release(conversation_id);
+
+        released()
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {

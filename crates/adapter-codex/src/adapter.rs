@@ -10,7 +10,7 @@ use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmRelease, released};
 
 use crate::app_server_probe::{read_limits, spawn_probe};
 use crate::codex_live::{ParkedCodex, claim_agent};
@@ -76,6 +76,7 @@ impl Adapter for CodexAdapter {
         Capabilities {
             steer: false,
             interrupt: true,
+            model_in_place: false,
         }
     }
 
@@ -175,8 +176,10 @@ impl Adapter for CodexAdapter {
         spawn_probe(&self.binary, cwd, read_limits)
     }
 
-    fn release_warm(&self, conversation_id: ConversationId) {
+    fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
         self.parking.release(conversation_id);
+
+        released()
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {

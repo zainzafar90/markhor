@@ -52,19 +52,30 @@ pub fn record_warm(conn: &Connection, process: &WarmProcess) -> Result<(), OpErr
     Ok(())
 }
 
-pub fn forget_warm(conn: &Connection, conversation_id: ConversationId) -> Result<(), OpError> {
+/* never a replacement's row */
+pub fn forget_warm(conn: &Connection, process: &WarmProcess) -> Result<(), OpError> {
     conn.execute(
-        "DELETE FROM warm_processes WHERE conversation_id = ?1",
-        params![conversation_id.to_string()],
+        "DELETE FROM warm_processes
+         WHERE conversation_id = ?1 AND process_group = ?2 AND start_marker = ?3",
+        params![
+            process.conversation_id.to_string(),
+            process.process_group,
+            process.start_marker
+        ],
     )?;
 
     Ok(())
 }
 
-pub fn forget_all_warm(conn: &Connection) -> Result<(), OpError> {
-    conn.execute("DELETE FROM warm_processes", [])?;
+pub fn is_archived(conn: &Connection, conversation_id: ConversationId) -> Result<bool, OpError> {
+    let archived = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM conversations
+         WHERE conversation_id = ?1 AND archived_at IS NOT NULL)",
+        params![conversation_id.to_string()],
+        |row| row.get(0),
+    )?;
 
-    Ok(())
+    Ok(archived)
 }
 
 pub fn warm_processes(conn: &Connection) -> Result<Vec<WarmProcess>, OpError> {
@@ -92,4 +103,35 @@ pub fn warm_processes(conn: &Connection) -> Result<Vec<WarmProcess>, OpError> {
     }
 
     Ok(parked)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::store::schema_warm::WARM_DDL;
+
+    #[test]
+    fn forgetting_an_older_agent_never_erases_its_replacements_row() {
+        let conn = Connection::open_in_memory().unwrap();
+        let conversation_id = ConversationId::new_v7();
+        let process = |group: u32| WarmProcess {
+            conversation_id,
+            process_group: group,
+            start_marker: format!("started {group}"),
+        };
+
+        conn.execute_batch("CREATE TABLE conversations (conversation_id TEXT PRIMARY KEY);")
+            .unwrap();
+        conn.execute_batch(WARM_DDL).unwrap();
+        conn.execute(
+            "INSERT INTO conversations VALUES (?1)",
+            [conversation_id.to_string()],
+        )
+        .unwrap();
+        record_warm(&conn, &process(41)).unwrap();
+        record_warm(&conn, &process(42)).unwrap();
+        forget_warm(&conn, &process(41)).unwrap();
+
+        assert_eq!(warm_processes(&conn).unwrap(), vec![process(42)]);
+    }
 }

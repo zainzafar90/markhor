@@ -160,7 +160,7 @@ async fn release_warm_ends_the_parked_pi() {
     let fake = fake("turn", "text-turn.jsonl");
     let (adapter, request, pid) = park_one(&fake).await;
 
-    adapter.release_warm(request.conversation_id);
+    adapter.release_warm(request.conversation_id).await.unwrap();
 
     assert!(process_gone(pid).await, "released pi survived");
     assert!(adapter.warm_chats().is_empty());

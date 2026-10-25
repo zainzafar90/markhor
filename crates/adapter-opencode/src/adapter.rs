@@ -87,6 +87,7 @@ impl Adapter for OpenCodeAdapter {
         Capabilities {
             steer: false,
             interrupt: true,
+            model_in_place: false,
         }
     }
 

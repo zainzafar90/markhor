@@ -65,6 +65,8 @@ pub struct RunningServer {
     pub(crate) scheduler: JoinHandle<()>,
     pub(crate) reconcile: JoinHandle<()>,
     pub(crate) worktrees: JoinHandle<()>,
+    pub(crate) warm: Arc<WarmChats>,
+    pub(crate) reaper: JoinHandle<()>,
     pub(crate) _lock: DataDirLock,
 }
 
@@ -141,7 +143,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
 
-    tokio::spawn(reap_warm_chats(warm, shutdown_rx));
+    let reaper = tokio::spawn(reap_warm_chats(warm.clone(), shutdown_rx));
 
     scheduler.notify_one();
     tracing::info!(%addr, recovered = boot.recovered, "zenro serving");
@@ -155,6 +157,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         scheduler: scheduler_task,
         reconcile: reconcile_task,
         worktrees: worktrees_task,
+        warm,
+        reaper,
         _lock: lock,
     })
 }
