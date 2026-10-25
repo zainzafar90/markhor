@@ -138,6 +138,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         files: FileCache::default(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
+        checkpoints: checkpoints.clone(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)
@@ -167,6 +168,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     };
     let reconcile_task = tokio::spawn(reconcile_all(reconciler, boot.asked));
     let worktrees_task = tokio::spawn(reconcile_at_boot(store.clone(), config.barriers.clone()));
+    let recovered = checkpoints.recover().await?;
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,
@@ -185,7 +187,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let reaper = tokio::spawn(reap_warm_chats(warm.clone(), shutdown_rx));
 
     scheduler.notify_one();
-    tracing::info!(%addr, recovered = boot.recovered, "zenro serving");
+    tracing::info!(%addr, recovered = boot.recovered, restores = recovered, "zenro serving");
 
     Ok(RunningServer {
         addr,

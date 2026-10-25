@@ -12,6 +12,7 @@ pub enum Point {
     AfterWorktreeAdd,
     AfterWorktreeRemove,
     AfterSessionRead,
+    MidRestore,
 }
 
 struct Gate {
