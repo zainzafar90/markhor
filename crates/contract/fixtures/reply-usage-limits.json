@@ -1,0 +1,25 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "agents": [
+    {
+      "harness": "claude",
+      "latest": {
+        "harness": "claude",
+        "windows": [
+          {
+            "id": "five_hour",
+            "label": "5-hour",
+            "used_fraction": 0.8,
+            "resets_at": "2026-10-25T11:00:00Z"
+          }
+        ],
+        "plan": null,
+        "observed_at": "2026-10-25T08:59:00Z"
+      }
+    },
+    {
+      "harness": "codex",
+      "latest": null
+    }
+  ]
+}

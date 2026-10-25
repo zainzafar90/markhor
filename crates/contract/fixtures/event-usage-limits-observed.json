@@ -1,0 +1,29 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 40,
+  "conversation_id": null,
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-25T09:00:00Z",
+  "type": "usage.limits_observed",
+  "data": {
+    "harness": "codex",
+    "windows": [
+      {
+        "id": "codex:primary",
+        "label": "5-hour",
+        "used_fraction": 0.42,
+        "resets_at": "2026-10-25T12:00:00Z"
+      },
+      {
+        "id": "codex:secondary",
+        "label": "Weekly",
+        "used_fraction": null,
+        "resets_at": null
+      }
+    ],
+    "plan": "pro",
+    "observed_at": "2026-10-25T09:00:00Z"
+  }
+}
