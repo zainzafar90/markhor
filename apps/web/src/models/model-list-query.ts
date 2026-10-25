@@ -26,7 +26,8 @@ export function refreshModelList(client: QueryClient, key: readonly unknown[]): 
 
   const retry = query.state.status === "error" || probeFailed(query.state.data);
 
+  /* disabled: refetches once the query is enabled */
   if (retry || query.isStaleByTime(LIST_FRESH_MS)) {
-    void client.refetchQueries({ queryKey: key, exact: true });
+    void client.invalidateQueries({ queryKey: key, exact: true });
   }
 }
