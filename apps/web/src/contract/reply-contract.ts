@@ -62,6 +62,8 @@ export type EnvironmentInfo = {
   journal_generation: number;
   seq: number;
   harnesses: Harness[];
+  /* harnesses whose agent can steer a live turn */
+  steer_harnesses: Harness[];
 };
 
 export const RESOLVE_ACTIONS = ["cancel", "mark_done"] as const;
@@ -105,18 +107,22 @@ function readHarnesses(items: unknown[]): Harness[] {
 }
 
 export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
-  const info = readExact(value, "environment", [
-    "environment_id",
-    "journal_generation",
-    "seq",
-    "harnesses",
-  ]);
+  const info = readExact(
+    value,
+    "environment",
+    ["environment_id", "journal_generation", "seq", "harnesses"],
+    ["steer_harnesses"],
+  );
+  const steer = info.raw("steer_harnesses") === undefined ? [] : info.list("steer_harnesses");
 
   return {
     environment_id: readUuid(info, "environment_id"),
     journal_generation: info.uint("journal_generation"),
     seq: info.uint("seq"),
     harnesses: readHarnesses(info.list("harnesses")),
+    steer_harnesses: steer.map((item, index) =>
+      readHarness(item, `environment.steer_harnesses[${index}]`),
+    ),
   };
 }
 

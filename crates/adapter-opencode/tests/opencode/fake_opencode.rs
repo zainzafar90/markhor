@@ -73,6 +73,7 @@ impl FakeOpenCode {
             keep_warm: false,
             cwd: self.cwd.display().to_string(),
             text: "Say hello".to_owned(),
+            images: Vec::new(),
             model: None,
             native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
             resume: false,
@@ -115,6 +116,7 @@ pub fn fast_timeouts() -> Timeouts {
         request: Duration::from_secs(5),
         silence: Duration::from_secs(5),
         interrupt_grace: Duration::from_millis(500),
+        steer_hold: Duration::from_secs(3),
     }
 }
 

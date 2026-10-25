@@ -1,0 +1,58 @@
+.steer-marker {
+  display: inline-flex;
+  align-items: center;
+  height: var(--badge-line);
+  padding: 0 6px;
+  border: var(--hairline) solid var(--accent-tint);
+  border-radius: var(--radius-sm);
+  color: var(--accent-tint);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.status-chip.chip-steering {
+  background: var(--tone-blue-bg);
+  color: var(--tone-blue);
+}
+
+.status-chip.chip-delivered {
+  background: var(--tone-green-bg);
+  color: var(--tone-green);
+}
+
+.steer-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3) 0;
+  color: var(--tone-red);
+  font-size: var(--text-xs);
+}
+
+.composer-attach {
+  padding: 0 4px;
+}
+
+.composer-steer-mode {
+  display: contents;
+}
+
+/* phones show both buttons; no Mod+Enter there */
+@container (max-width: 520px) {
+  .composer-steer-mode {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .composer-bar .button,
+  .composer-attach {
+    min-width: var(--tap-height);
+    min-height: var(--tap-height);
+  }
+}

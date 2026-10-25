@@ -17,6 +17,7 @@ async fn a_stream_directive_holds_its_token_rate() {
         keep_warm: false,
         cwd: "/tmp".to_owned(),
         text: "bench [fake:stream=1@50]".to_owned(),
+        images: Vec::new(),
         model: None,
         native_session_id: NativeSessionId("fake".to_owned()),
         resume: false,

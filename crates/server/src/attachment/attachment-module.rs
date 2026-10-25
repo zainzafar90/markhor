@@ -1,0 +1,16 @@
+#[path = "attachment-claim.rs"]
+pub mod claim;
+#[path = "attachment-files.rs"]
+pub mod files;
+#[path = "attachment-input.rs"]
+pub mod input;
+#[path = "attachment-row.rs"]
+pub mod row;
+#[path = "attachment-serve.rs"]
+pub mod serve;
+#[path = "attachment-sniff.rs"]
+pub mod sniff;
+#[path = "attachment-sweep.rs"]
+pub mod sweep;
+#[path = "attachment-upload.rs"]
+pub mod upload;

@@ -29,6 +29,7 @@ mod tests {
             keep_warm: false,
             cwd: "/tmp".to_owned(),
             text: "hi".to_owned(),
+            images: Vec::new(),
             model: model.map(str::to_owned),
             native_session_id: zenro_contract::ids::NativeSessionId("s".to_owned()),
             resume,

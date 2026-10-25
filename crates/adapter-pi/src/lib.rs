@@ -17,6 +17,8 @@ mod drive;
 mod drive_dialog;
 #[path = "drive-state.rs"]
 mod drive_state;
+#[path = "drive-steer.rs"]
+mod drive_steer;
 mod ending;
 mod extension;
 #[path = "failure-class.rs"]
@@ -35,6 +37,8 @@ mod normalize_tests;
 mod outbox;
 #[path = "pi-version.rs"]
 mod pi_version;
+#[path = "prompt-images.rs"]
+mod prompt_images;
 #[path = "prompt-match.rs"]
 mod prompt_match;
 mod reconcile;
@@ -57,6 +61,8 @@ mod session_state;
 #[path = "stderr-drain.rs"]
 mod stderr_drain;
 mod stdin;
+#[path = "steer-queue.rs"]
+mod steer_queue;
 mod turn;
 mod usage;
 mod verdict;

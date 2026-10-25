@@ -77,6 +77,10 @@ impl Session {
             return Advance::OpenThread(vec![initialize_line()]);
         };
 
+        let line = match self.first_line(&thread.id) {
+            Ok(line) => line,
+            Err(error) => return reject(error),
+        };
         let notice = self
             .fresh
             .then(|| AdapterEvent::Notice(RunNotice::context_lost()));
@@ -87,7 +91,7 @@ impl Session {
 
         Advance::StartTurn {
             started: notice.into_iter().chain([started]).collect(),
-            line: self.first_line(&thread.id),
+            line,
         }
     }
 }

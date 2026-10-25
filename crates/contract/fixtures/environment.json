@@ -2,5 +2,14 @@
   "environment_id": "01920000-0000-7000-8000-00000000e001",
   "journal_generation": 1,
   "seq": 9,
-  "harnesses": ["claude", "codex", "pi"]
+  "harnesses": [
+    "claude",
+    "codex",
+    "pi"
+  ],
+  "steer_harnesses": [
+    "claude",
+    "codex",
+    "pi"
+  ]
 }

@@ -17,6 +17,7 @@ import { markMockConversation } from "./mock-marks.ts";
 import { ok, rejection } from "./mock-reply.ts";
 import { RECOVERED_PAUSE_REASON } from "./mock-recovery.ts";
 import { startMockRun } from "./mock-run.ts";
+import { mockSteerHarnesses } from "./mock-steer.ts";
 import { searchMock } from "./mock-search.ts";
 import { summarize } from "./mock-summary.ts";
 import { renameMockConversation } from "./mock-title.ts";
@@ -139,6 +140,7 @@ export function createMockServer(options: MockServerOptions) {
       journal_generation: journal.generation,
       seq: journal.seq,
       harnesses: [...journal.harnesses],
+      steer_harnesses: mockSteerHarnesses(journal.harnesses),
     }),
     search: (q: string, conversationId: string | null, limit: number | null) =>
       searchMock(journal, q, conversationId, limit),

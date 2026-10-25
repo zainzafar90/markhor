@@ -7,6 +7,7 @@ use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::chat_settings::Subagents;
 
 use crate::group::ProcessGroup;
+use crate::turn_input::check_images;
 use crate::turn_policy::validate_controls;
 
 pub const BINARY_ENV: &str = "ZENRO_CODEX_BIN";
@@ -92,6 +93,8 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
         return invalid("model name is empty");
     }
 
+    check_images(&request.images)?;
+
     validate_controls(&request.controls)
 }
 
@@ -144,6 +147,7 @@ mod tests {
             keep_warm: false,
             cwd: "/".into(),
             text: "hi".into(),
+            images: Vec::new(),
             model: None,
             native_session_id: NativeSessionId(session.into()),
             resume,

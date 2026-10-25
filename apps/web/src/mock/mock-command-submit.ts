@@ -3,6 +3,7 @@ import { commandFingerprint } from "../contract/fingerprint-contract.ts";
 import type { AcceptedReply, ErrorCode } from "../contract/reply-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { modelIdProblem } from "../models/model-choices.ts";
+import { claimMockAttachments } from "./mock-attachments.ts";
 import {
   emit,
   nowIso,
@@ -11,24 +12,31 @@ import {
   type MockJournal,
 } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
+import { rejectSteer, scheduleMockSteer } from "./mock-steer.ts";
 import { titleFirstMessage } from "./mock-title.ts";
 import { touchMockProject } from "./workspace/mock-chat-placement.ts";
 
+/* what the agent reads for a files-only send */
+const IMAGE_ONLY_TEXT = "See the attached image(s).";
+
 function rejectNew(
+  journal: MockJournal,
   conversation: MockConversation,
   body: SubmitCommand,
 ): { code: ErrorCode; message: string } | null {
-  if (body.kind === "steer") {
-    return { code: "unsupported", message: "steer is not supported in wave 1" };
-  }
-
   const modelProblem = body.settings.model === null ? null : modelIdProblem(body.settings.model);
 
   if (modelProblem !== null) {
     return { code: "invalid", message: modelProblem };
   }
 
-  if (body.kind === "queue_next" && body.text.trim() === "") {
+  if (body.kind === "steer") {
+    return rejectSteer(journal, conversation, body);
+  }
+
+  const files = body.attachments ?? [];
+
+  if (body.kind === "queue_next" && body.text.trim() === "" && files.length === 0) {
     return { code: "invalid", message: "text must not be empty" };
   }
 
@@ -88,6 +96,8 @@ export async function submitMockCommand(
     text: body.text,
     model: body.settings.model,
     expected_run_id: body.expected_run_id,
+    attachments: body.attachments,
+    images_as_files: body.images_as_files,
   });
   const existing = journal.commands.get(body.command_id);
 
@@ -108,23 +118,31 @@ export async function submitMockCommand(
     });
   }
 
-  const rejected = rejectNew(conversation, body);
+  const rejected = rejectNew(journal, conversation, body);
 
   if (rejected) {
     return rejection(journal, rejected.code, rejected.message);
   }
 
+  const claimed = claimMockAttachments(journal, conversationId, body.attachments ?? []);
+
+  if (!claimed.ok) {
+    return rejection(journal, "invalid", claimed.message);
+  }
+
   conversation.revision += 1;
 
   const receipt = receiptFor(journal, conversation, body, fingerprint);
-  const command: MockCommand = { receipt, text: body.text, status: "queued", runId: null };
+  const agentText = body.text.trim() === "" ? IMAGE_ONLY_TEXT : body.text;
+  const command: MockCommand = { receipt, text: agentText, status: "queued", runId: null };
+  const refs = claimed.refs.length > 0 ? { attachments: claimed.refs } : {};
 
   journal.commands.set(body.command_id, command);
   emit(
     journal,
     conversation,
     { runId: null, commandId: body.command_id },
-    { type: "command.accepted", data: { ...receipt, text: body.text } },
+    { type: "command.accepted", data: { ...receipt, text: body.text, ...refs } },
   );
   titleFirstMessage(journal, conversation, body);
   touchMockProject(journal, conversation.projectId);
@@ -132,6 +150,9 @@ export async function submitMockCommand(
   if (body.kind === "interrupt") {
     command.status = "completed";
     conversation.activeRun?.stop();
+  } else if (body.kind === "steer") {
+    command.status = "steering";
+    scheduleMockSteer(journal, conversation, command, drain);
   } else {
     conversation.queue.push(body.command_id);
     drain(conversation);

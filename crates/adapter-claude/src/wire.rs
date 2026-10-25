@@ -71,6 +71,8 @@ pub struct MessageFrame {
     #[serde(default)]
     pub parent_tool_use_id: Option<String>,
     #[serde(default)]
+    pub uuid: Option<String>,
+    #[serde(default)]
     pub message: MessageBody,
     #[serde(default)]
     pub error: Option<String>,

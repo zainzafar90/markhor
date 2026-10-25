@@ -11,7 +11,7 @@ const raw = (samples: readonly KeyPaint[]): number[] => samples.map((sample) => 
 const aligned = (samples: readonly KeyPaint[]): number[] =>
   samples.map((sample) => sample.alignedMs);
 
-function within(scenario: string, name: string, values: number[], limit: number): Gate {
+export function within(scenario: string, name: string, values: number[], limit: number): Gate {
   const p95 = percentile(values, 0.95);
 
   return {
@@ -70,7 +70,7 @@ export function composerGates({ composer, mention }: ComposerResults): Gate[] {
   ];
 }
 
-function p(values: number[]): string {
+export function p50And95(values: number[]): string {
   return `${ms(percentile(values, 0.5))} / ${ms(percentile(values, 0.95))}`;
 }
 
@@ -84,15 +84,19 @@ export function composerNotes({ composer, mention }: ComposerResults): Note[] {
     {
       scenario: "S11",
       name: "Keystroke → paint raw p50 / p95 (vsync wait included)",
-      value: p(raw(composer.keys)),
+      value: p50And95(raw(composer.keys)),
     },
-    { scenario: "S11", name: "ArrowUp recall raw p50 / p95", value: p(raw(composer.recall)) },
+    {
+      scenario: "S11",
+      name: "ArrowUp recall raw p50 / p95",
+      value: p50And95(raw(composer.recall)),
+    },
     {
       scenario: "S12",
       name: "Repo files / listing bytes",
       value: `${mention.files} / ${(mention.listingBytes / KIB).toFixed(0)} KiB`,
     },
-    { scenario: "S12", name: "`@` warm p50 / p95", value: p(raw(mention.warm)) },
+    { scenario: "S12", name: "`@` warm p50 / p95", value: p50And95(raw(mention.warm)) },
     { scenario: "S12", name: "`@` cold runs", value: raw(mention.cold).map(ms).join(", ") },
   ];
 }

@@ -9,7 +9,8 @@ export type KeyDeps = {
   draft: ComposerText;
   menu: ComposerMenu;
   history: PromptHistory;
-  send(): void;
+  /* other: Mod+Enter flips queue and steer */
+  send(other: boolean): void;
   stash(): void;
 };
 
@@ -83,9 +84,10 @@ export function composerKeyDown(
         deps.stash();
         return;
       }
-      case "send": {
+      case "send":
+      case "send-other": {
         handled();
-        deps.send();
+        deps.send(intent === "send-other");
       }
     }
   };
