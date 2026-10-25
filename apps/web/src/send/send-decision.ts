@@ -77,6 +77,7 @@ export function decideSendReply(
     case "run_active":
     case "no_changes":
     case "push_rejected":
+    case "settings_conflict":
     case "gh_missing":
     case "gh_logged_out":
     case "git_failed":

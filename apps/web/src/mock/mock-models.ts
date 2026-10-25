@@ -52,6 +52,16 @@ export function listMockModels(journal: MockJournal, harness: Harness): ApiResul
   return ok(200, { environment_id: journal.environmentId, agents: [agentModels(harness)] });
 }
 
+/* as the server: the last settings event's seq */
+export function mockSettingsRevision(journal: MockJournal, conversationId: string): number {
+  const last = journal.events.findLast(
+    (event) =>
+      event.conversation_id === conversationId && event.type === "conversation.settings_changed",
+  );
+
+  return last?.seq ?? 0;
+}
+
 export function changeMockSettings(
   journal: MockJournal,
   conversationId: string,
@@ -75,6 +85,14 @@ export function changeMockSettings(
   const started = [...journal.commands.values()].some(
     (command) => command.receipt.conversation_id === conversationId,
   );
+  const revision = mockSettingsRevision(journal, conversationId);
+  const expected = body.expected_settings_revision;
+
+  if (!replayed && expected !== null && expected !== revision) {
+    const message = `settings changed since revision ${expected}; now at ${revision}`;
+
+    return rejection(journal, "settings_conflict", message);
+  }
 
   if (!replayed) {
     conversation.subagents = subagents;
@@ -96,6 +114,7 @@ export function changeMockSettings(
     conversation_id: conversationId,
     subagents,
     default_model: defaultModel,
+    settings_revision: mockSettingsRevision(journal, conversationId),
     uncached_reread: !replayed && started,
   });
 }
