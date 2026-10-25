@@ -17,6 +17,8 @@ mod drive;
 mod drive_dialog;
 #[path = "drive-state.rs"]
 mod drive_state;
+#[path = "drive-steer.rs"]
+mod drive_steer;
 mod ending;
 mod extension;
 mod frames;
@@ -31,6 +33,8 @@ mod normalize;
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
 mod outbox;
+#[path = "prompt-images.rs"]
+mod prompt_images;
 #[path = "prompt-match.rs"]
 mod prompt_match;
 mod reconcile;
@@ -50,6 +54,8 @@ mod session_file;
 #[path = "session-state.rs"]
 mod session_state;
 mod stdin;
+#[path = "steer-queue.rs"]
+mod steer_queue;
 mod turn;
 mod usage;
 mod verdict;

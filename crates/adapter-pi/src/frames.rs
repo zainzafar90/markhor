@@ -6,7 +6,9 @@ use zenro_contract::ids::NativeSessionId;
 use crate::context_window::stats_fill;
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::{TurnEnd, settled_end};
-use crate::wire::{COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame};
+use crate::wire::{
+    COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame, text_at,
+};
 
 /* events that prove the run is under way */
 const RUN_EVENTS: [&str; 6] = [
@@ -48,6 +50,11 @@ impl Driver {
             COMMANDS_ID => self.on_commands(outcome),
             PROMPT_ID if self.request.compacts() => self.on_compacted(outcome),
             PROMPT_ID => self.on_prompt(outcome),
+            "" if self.steers.awaiting_answer() => {
+                self.on_steer_answer(outcome);
+
+                None
+            }
             STATS_ID if self.phase == Phase::Settling => Some(self.finish(outcome.ok().as_ref())),
             other => {
                 tracing::debug!(id = other, ?outcome, "ignored pi response");
@@ -77,6 +84,7 @@ impl Driver {
         self.phase = Phase::Running;
         self.announce();
         self.send_abort();
+        self.write_steer();
 
         None
     }
@@ -84,6 +92,10 @@ impl Driver {
     fn on_event(&mut self, kind: &str, body: &Value) -> Option<Outcome> {
         if self.phase == Phase::Prompting && RUN_EVENTS.contains(&kind) {
             self.announce();
+        }
+
+        if kind == "message_start" && text_at(body, "/message/role") == "user" {
+            self.on_user_message();
         }
 
         let events = self.normalizer.event(kind, body);
@@ -96,6 +108,7 @@ impl Driver {
                 self.settled = Some(settled_end(&self.normalizer.stop, self.facts.interrupted));
                 self.phase = Phase::Settling;
                 self.settle_by = Instant::now() + self.timeouts.kill_grace;
+                self.clear_held_steers();
                 self.stdin.send(command_line(STATS_ID, "get_session_stats"));
             }
             "extension_error" => tracing::warn!(

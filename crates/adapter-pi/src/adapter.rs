@@ -18,6 +18,7 @@ use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, spawn_pi, turn_args, valid_session_id,
     validate_request,
 };
+use crate::prompt_images::prompt_images;
 use crate::reconcile::reconcile_session;
 use crate::reference::ReferenceGuard;
 use crate::session_file::PiDirs;
@@ -26,6 +27,7 @@ use crate::warm_pi::{Agent, LivePi, release_parked};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
+const STEER_BUFFER: usize = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Timeouts {
@@ -94,7 +96,7 @@ impl PiAdapter {
 impl Adapter for PiAdapter {
     fn capabilities(&self) -> Capabilities {
         Capabilities {
-            steer: false,
+            steer: true,
             interrupt: true,
             model_in_place: false,
         }
@@ -104,6 +106,7 @@ impl Adapter for PiAdapter {
         validate_request(&request)?;
 
         let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
+        let images = prompt_images(&request.images)?;
 
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
@@ -119,9 +122,11 @@ impl Adapter for PiAdapter {
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
         let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
         let (answers_tx, answers_rx) = mpsc::channel(DECISION_BUFFER);
+        let (steers_tx, steers_rx) = mpsc::channel(STEER_BUFFER);
 
         let setup = TurnSetup {
             request,
+            images,
             guard,
             agent,
             parking: Arc::clone(&self.parking),
@@ -131,6 +136,7 @@ impl Adapter for PiAdapter {
                 shutdown: self.shutdown.subscribe(),
                 decisions: decisions_rx,
                 answers: answers_rx,
+                steers: steers_rx,
             },
             timeouts: self.timeouts,
         };
@@ -138,6 +144,7 @@ impl Adapter for PiAdapter {
         runtime.spawn(run_turn(setup));
 
         Ok(TurnHandle {
+            steers: steers_tx,
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,

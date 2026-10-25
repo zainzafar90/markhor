@@ -1,9 +1,12 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 
+use serde_json::Value;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::Instant;
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, TurnRequest};
+use zenro_contract::adapter::{
+    AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnRequest,
+};
 
 use crate::adapter::Timeouts;
 use crate::dialog::Pending;
@@ -12,6 +15,7 @@ use crate::interrupt::Escalation;
 use crate::normalize::Normalizer;
 use crate::reference::ReferenceGuard;
 use crate::stdin::StdinLink;
+use crate::steer_queue::SteerQueue;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Phase {
@@ -33,12 +37,16 @@ pub struct Channels {
     pub shutdown: watch::Receiver<()>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
     pub answers: mpsc::Receiver<QuestionAnswer>,
+    pub steers: mpsc::Receiver<SteerInput>,
 }
 
 pub struct Driver {
     pub facts: TurnFacts,
     pub stdin: StdinLink,
     pub request: TurnRequest,
+    /* taken by the first prompt line */
+    pub images: Vec<Value>,
+    pub steers: SteerQueue,
     pub normalizer: Normalizer,
     pub events: mpsc::Sender<AdapterEvent>,
     pub outbox: VecDeque<AdapterEvent>,
@@ -58,6 +66,7 @@ pub struct Driver {
     pub interrupt_open: bool,
     pub decisions_open: bool,
     pub answers_open: bool,
+    pub steers_open: bool,
     pub timeouts: Timeouts,
     pub started: Instant,
     pub last_output: Instant,
@@ -69,6 +78,7 @@ impl Driver {
     pub fn new(
         stdin: StdinLink,
         request: TurnRequest,
+        images: Vec<Value>,
         events: mpsc::Sender<AdapterEvent>,
         channels: Channels,
         timeouts: Timeouts,
@@ -81,6 +91,8 @@ impl Driver {
             facts: TurnFacts::default(),
             stdin,
             request,
+            images,
+            steers: SteerQueue::default(),
             normalizer: Normalizer::default(),
             events,
             outbox: VecDeque::new(),
@@ -100,6 +112,7 @@ impl Driver {
             interrupt_open: true,
             decisions_open: true,
             answers_open: true,
+            steers_open: true,
             timeouts,
             started: now,
             last_output: now,

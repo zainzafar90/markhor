@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use serde_json::Value;
 use tokio::sync::mpsc;
 use tokio::time::timeout;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
@@ -14,6 +15,7 @@ use crate::warm_pi::{Agent, LivePi, park};
 
 pub struct TurnSetup {
     pub request: TurnRequest,
+    pub images: Vec<Value>,
     pub guard: ReferenceGuard,
     pub agent: Agent,
     pub parking: Arc<Parking<LivePi>>,
@@ -25,6 +27,7 @@ pub struct TurnSetup {
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         request,
+        images,
         guard,
         agent,
         parking,
@@ -55,6 +58,7 @@ pub async fn run_turn(setup: TurnSetup) {
     let mut driver = Driver::new(
         live.stdin.take(),
         request,
+        images,
         events.clone(),
         channels,
         timeouts,
@@ -111,6 +115,7 @@ fn parkable(outcome: &Outcome, driver: &Driver, group: &ProcessGroup) -> bool {
         && completed
         && !driver.exited
         && driver.pending.is_empty()
+        && !driver.steers.awaiting_answer()
         && group.alive()
 }
 
