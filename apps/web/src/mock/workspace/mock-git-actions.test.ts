@@ -98,16 +98,51 @@ test("merge asks on failing checks, then marks the worktree merged", async () =>
   gitExtra(api.server.journal, id).checks = "failing";
 
   assert.equal(
-    code(await api.gitAction(id, { action: "merge", body: { confirmed: false } })),
+    code(await api.gitAction(id, { action: "merge", body: { confirmed: false, method: null } })),
     "confirm_required",
   );
-  value(await api.gitAction(id, { action: "merge", body: { confirmed: true } }));
+  value(await api.gitAction(id, { action: "merge", body: { confirmed: true, method: null } }));
 
   const worktree = [...api.server.journal.workspace.worktrees.values()].find(
     (w) => w.conversation_id === id,
   );
 
   assert.equal(worktree?.state, "merged");
+});
+
+async function openPr(api: MockApi): Promise<string> {
+  const id = await chat(api, "worktree");
+
+  await api.gitAction(id, {
+    action: "commit",
+    body: { message: null, files: null, confirmed: false, branch_off: false },
+  });
+  await api.gitAction(id, { action: "push", body: { confirmed: false, branch_off: false } });
+  await api.gitAction(id, { action: "pr", body: { title: null, body: null } });
+
+  return id;
+}
+
+test("the merge menu lists the allowed methods and defaults to the last one used", async () => {
+  const api = createMockApi({ stepDelayMs: 1 });
+  const id = await openPr(api);
+
+  assert.deepEqual(value(await api.gitMergeOptions(id)), {
+    allowed: ["squash", "rebase"],
+    default: "squash",
+  });
+  value(await api.gitAction(id, { action: "merge", body: { confirmed: false, method: "rebase" } }));
+  assert.equal(value(await api.gitMergeOptions(id)).default, "rebase");
+});
+
+test("a merge method the repo does not allow is refused", async () => {
+  const api = createMockApi({ stepDelayMs: 1 });
+  const id = await openPr(api);
+
+  assert.equal(
+    code(await api.gitAction(id, { action: "merge", body: { confirmed: false, method: "merge" } })),
+    "invalid",
+  );
 });
 
 test("a worktree chat cannot switch branches; a project chat can", async () => {

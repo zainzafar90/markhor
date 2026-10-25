@@ -18,7 +18,7 @@ export function withAnswer(request: ShipRequest, way: ConfirmWay): ShipRequest {
       return { action: "push", body: { ...request.body, ...answer } };
     }
     case "merge": {
-      return { action: "merge", body: { confirmed: true } };
+      return { action: "merge", body: { ...request.body, confirmed: true } };
     }
     case "publish": {
       return { action: "publish", body: { ...request.body, confirmed: true } };

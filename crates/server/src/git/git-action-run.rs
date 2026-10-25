@@ -1,10 +1,9 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use zenro_contract::reply::ErrorCode;
-
 use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, ToolOutput, run};
 use crate::git::failure::{Failure, classify, refusal, tail};
+use crate::git::gh::gh_signed_out;
 use crate::op_error::OpError;
 
 const COMMIT_HOOKS: &[&str] = &["pre-commit", "commit-msg", "prepare-commit-msg"];
@@ -51,10 +50,7 @@ fn gh_refusal(verb: &str, text: &str, detail: String) -> OpError {
     let lower = text.to_lowercase();
 
     if GH_LOGGED_OUT.iter().any(|needle| lower.contains(needle)) {
-        return OpError::rejected(
-            ErrorCode::GhLoggedOut,
-            "gh is not logged in on this server; run gh auth login there",
-        );
+        return gh_signed_out();
     }
 
     refusal("gh", verb, Failure::Other, detail)

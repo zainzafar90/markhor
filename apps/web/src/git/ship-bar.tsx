@@ -3,7 +3,9 @@ import { useState, type ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { GitStatusReply } from "../contract/git-status-contract.ts";
 import { BranchMenu } from "./branch-menu.tsx";
+import type { MergeMethod } from "../contract/git-action-contract.ts";
 import { CommitBox } from "./commit-box.tsx";
+import { MergeSplitButton } from "./merge-split-button.tsx";
 import { progressLabel } from "./git-progress.ts";
 import { ShipResult } from "./ship-result.tsx";
 import { ageLabel, barFacts, prChip, shipActions, type ShipActionId } from "./ship-actions.ts";
@@ -66,16 +68,17 @@ export function ShipBar(props: {
   }
 
   const context = { envLabel: props.envLabel, online: props.online };
+  const merge = (method: MergeMethod): void => {
+    run({ action: "merge", body: { confirmed: false, method } });
+  };
   const press = (id: ShipActionId): void => {
     if (id === "commit") {
       setCommitting(true);
     } else if (id === "publish") {
       run({ action: "publish", body: { message: null, confirmed: false } });
-    } else if (id === "merge") {
-      run({ action: "merge", body: { confirmed: false } });
     } else if (id === "pr") {
       run({ action: "pr", body: { title: null, body: null } });
-    } else {
+    } else if (id === "push") {
       run({ action: "push", body: { confirmed: false, branch_off: false } });
     }
   };
@@ -93,25 +96,35 @@ export function ShipBar(props: {
       </div>
       <ShipFacts status={status} />
       <div className="ship-actions">
-        {shipActions(status, context).map((each) => (
-          <button
-            key={each.id}
-            type="button"
-            className={`button${each.id === "publish" ? " primary" : ""}`}
-            disabled={each.reason !== null || busy}
-            title={each.reason ?? undefined}
-            aria-describedby={each.reason ? `ship-why-${each.id}` : undefined}
-            onClick={() => press(each.id)}
-          >
-            {each.label}
-            {each.reason && (
-              <span id={`ship-why-${each.id}`} className="visually-hidden">
-                {" "}
-                unavailable: {each.reason}
-              </span>
-            )}
-          </button>
-        ))}
+        {shipActions(status, context).map((each) =>
+          each.id === "merge" ? (
+            <MergeSplitButton
+              key={each.id}
+              conversationId={props.conversationId}
+              reason={each.reason}
+              busy={busy}
+              onMerge={merge}
+            />
+          ) : (
+            <button
+              key={each.id}
+              type="button"
+              className={`button${each.id === "publish" ? " primary" : ""}`}
+              disabled={each.reason !== null || busy}
+              title={each.reason ?? undefined}
+              aria-describedby={each.reason ? `ship-why-${each.id}` : undefined}
+              onClick={() => press(each.id)}
+            >
+              {each.label}
+              {each.reason && (
+                <span id={`ship-why-${each.id}`} className="visually-hidden">
+                  {" "}
+                  unavailable: {each.reason}
+                </span>
+              )}
+            </button>
+          ),
+        )}
         {props.canSwitch && (
           <BranchMenu
             conversationId={props.conversationId}

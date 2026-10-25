@@ -1,20 +1,33 @@
-use zenro_contract::git_action::{GitActionKind, GitActionReply, GitMergeBody, GitPhase};
+use zenro_contract::git_action::{
+    GitActionKind, GitActionReply, GitMergeBody, GitMergeOptions, GitPhase, MergeMethod,
+};
 use zenro_contract::git_status::{ChecksSummary, PrState, PrSummary};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::worktree::{Worktree, WorktreeState};
 
 use crate::git::action_run::step;
 use crate::git::branch_guard::require_confirmed;
-use crate::git::chat::{Chat, GitCtx};
+use crate::git::chat::{Chat, GitCtx, load_chat};
 use crate::git::command::Tool;
-use crate::git::gh::{repo_merge_flag, require_gh};
+use crate::git::gh::require_gh;
+use crate::git::merge_method::{choose, flag, last_used, options_for, read_repo, remember};
 use crate::git::pr_read::find_pr;
 use crate::git::progress::phase;
 use crate::git::repo::current_branch;
 use crate::op_error::OpError;
+use crate::store::handle::Store;
 use crate::worktree::row::change_state;
 
-/* the host merges, with the method the repo allows */
+/* read-only: the menu's methods and default, no folder lock */
+pub async fn merge_options(store: &Store, id: ConversationId) -> Result<GitMergeOptions, OpError> {
+    let dir = load_chat(store, id).await?.folder();
+
+    require_gh(&dir).await?;
+
+    options_for(store, &dir).await
+}
+
+/* the host merges, with a method the repo allows right now */
 pub async fn merge_action(
     ctx: GitCtx<'_>,
     id: ConversationId,
@@ -49,18 +62,29 @@ pub async fn merge_action(
         _ => {}
     }
 
+    let repo = read_repo(&dir).await?;
+    let last = last_used(ctx.store, &repo.repo).await?;
+    let method = choose(&repo.allowed, body.method, last)?;
+
     if let Some(question) = checks_question(pr.checks) {
         require_confirmed(body.confirmed, question)?;
     }
 
     let number = pr.number.to_string();
-    let flag = repo_merge_flag(&dir).await?;
-    let merge = async { step(Tool::Gh, &dir, &["pr", "merge", &number, flag]).await };
+    let merge = async { step(Tool::Gh, &dir, &["pr", "merge", &number, flag(method)]).await };
 
     phase(ctx.store, id, GitActionKind::Merge, GitPhase::Merge, merge).await?;
+    remember_method(ctx, &repo.repo, method).await;
     mark_merged(ctx, &chat).await?;
 
     Ok(reply(ctx, &chat, &branch, true, &pr))
+}
+
+/* the merge happened; a lost preference must not undo that */
+async fn remember_method(ctx: GitCtx<'_>, repo: &str, method: MergeMethod) {
+    if let Err(error) = remember(ctx.store, repo, method).await {
+        tracing::warn!(%repo, %error, "could not remember the merge method");
+    }
 }
 
 fn checks_question(checks: Option<ChecksSummary>) -> Option<String> {
