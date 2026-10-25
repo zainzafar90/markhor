@@ -1,66 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import type { Project } from "../contract/project-contract.ts";
-import { nativeControls } from "../controls/agent-controls.ts";
-import type { EnvSnapshot } from "./sidebar-chat-rows.ts";
+import { ago, chat, env, NONE, NOW, OLD, OPEN, project } from "./sidebar-groups-fixture.ts";
 import { sidebarGroups } from "./sidebar-groups.ts";
 import { itemChatIds, sidebarItems } from "./sidebar-items.ts";
-import { SETTLED_AFTER_MS } from "./sidebar-rows.ts";
-import type { CreationState } from "./use-conversation-creator.ts";
-
-const NOW = Date.parse("2026-10-24T12:00:00Z");
-const ago = (ms: number): string => new Date(NOW - ms).toISOString();
-const OLD = ago(SETTLED_AFTER_MS + 1);
-
-function project(id: string, lastActive: string): Project {
-  return {
-    project_id: `00000000-0000-7000-8000-00000000000${id}`,
-    name: `p${id}`,
-    path: `/home/z/p${id}`,
-    default_harness: "claude",
-    references: [],
-    created_at: lastActive,
-    last_active_at: lastActive,
-  };
-}
-
-function chat(id: string, projectId: string | null, at: string): ConversationSummary {
-  return {
-    conversation_id: id,
-    title: id,
-    status: "idle",
-    last_activity_at: at,
-    queue_paused_reason: null,
-    harness: "claude",
-    default_model: "default",
-    settings_revision: 0,
-    ...nativeControls("claude"),
-    attention: null,
-    project_id: projectId,
-    worktree_id: null,
-    archived: false,
-    output_seq: 0,
-    marks: { seen_seq: 0, pinned: false, snooze: null },
-  };
-}
-
-function env(partial: Partial<EnvSnapshot>): EnvSnapshot {
-  return {
-    key: "vps",
-    label: "vps",
-    status: "online",
-    projects: [],
-    moreProjects: false,
-    chats: [],
-    worktrees: new Map(),
-    ...partial,
-  };
-}
-
-const NONE = new Map<string, CreationState>();
-const OPEN = { collapsed: new Set<string>(), settledOpen: new Set<string>() };
 
 test("projects from every environment merge by recent activity, labelled", () => {
   const a = project("1", ago(5_000));
