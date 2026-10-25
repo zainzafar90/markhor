@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-local-retry"
+description = "Enables the local_retry command without any pre-configured scope."
+commands.allow = ["local_retry"]
+
+[[permission]]
+identifier = "deny-local-retry"
+description = "Denies the local_retry command without any pre-configured scope."
+commands.deny = ["local_retry"]
