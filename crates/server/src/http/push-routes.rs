@@ -1,15 +1,16 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use axum::Json;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
+use axum::{Extension, Json};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use zenro_contract::ids::{ConversationId, EnvironmentId};
 use zenro_contract::write::OkReply;
 
+use crate::access::auth::DeviceOwner;
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, parse_id};
 use crate::push::input::{SubscribeBody, validate_subscription};
@@ -47,6 +48,7 @@ pub async fn get_push_key(State(app): State<Arc<App>>) -> Reply<PushKeyReply> {
 
 pub async fn post_push_subscription(
     State(app): State<Arc<App>>,
+    Extension(DeviceOwner(device_id)): Extension<DeviceOwner>,
     body: Result<Json<SubscribeBody>, JsonRejection>,
 ) -> Reply<SubscribedReply> {
     let env = app.environment_id();
@@ -54,7 +56,7 @@ pub async fn post_push_subscription(
     let target = validate_subscription(body).map_err(|error| ApiError::from_op(env, error))?;
     let result = app
         .store
-        .write(move |tx| save_subscription(tx, &target))
+        .write(move |tx| save_subscription(tx, &target, device_id.as_deref()))
         .await;
 
     match &result {

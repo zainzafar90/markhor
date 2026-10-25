@@ -86,51 +86,54 @@ pub async fn start_run(
     conversation: ConversationId,
     body: StartScriptRun,
 ) -> Result<Started, OpError> {
-    let (started, job) = store
-        .write(move |tx| {
-            if let Some(run) = find_run(tx, body.run_id)? {
-                if run.conversation_id != conversation || run.name != body.name {
-                    return Err(OpError::rejected(
-                        ErrorCode::CommandIdConflict,
-                        "run_id was already used for another run",
+    let runner = runner.clone();
+    let (started, _) = store
+        .write_then(
+            move |tx| {
+                if let Some(run) = find_run(tx, body.run_id)? {
+                    if run.conversation_id != conversation || run.name != body.name {
+                        return Err(OpError::rejected(
+                            ErrorCode::CommandIdConflict,
+                            "run_id was already used for another run",
+                        ));
+                    }
+
+                    return Ok((
+                        Started {
+                            replayed: true,
+                            run,
+                        },
+                        None,
                     ));
                 }
 
-                return Ok((
+                let (run, job) = begin(
+                    tx,
+                    body.run_id,
+                    conversation,
+                    &body.name,
+                    ScriptTrigger::Manual,
+                )?;
+
+                Ok((
                     Started {
-                        replayed: true,
+                        replayed: false,
                         run,
                     },
-                    None,
-                ));
-            }
-
-            let (run, job) = begin(
-                tx,
-                body.run_id,
-                conversation,
-                &body.name,
-                ScriptTrigger::Manual,
-            )?;
-
-            Ok((
-                Started {
-                    replayed: false,
-                    run,
-                },
-                Some(job),
-            ))
-        })
+                    Some(job),
+                ))
+            },
+            move |(_, job)| {
+                if let Some(job) = job {
+                    runner.launch(job.clone());
+                }
+            },
+        )
         .await?;
-
-    if let Some(job) = job {
-        runner.launch(job);
-    }
 
     Ok(started)
 }
 
-/* inside chat create: a project setup script, if any */
 pub fn begin_setup(
     conn: &Connection,
     conversation: ConversationId,

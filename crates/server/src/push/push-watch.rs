@@ -120,12 +120,11 @@ fn away_devices(
 fn chat_facts(conn: &Connection, id: ConversationId) -> Result<Option<ChatFacts>, OpError> {
     let facts = conn
         .query_row(
-            "SELECT title, archived_at IS NOT NULL FROM conversations WHERE conversation_id = ?1",
+            "SELECT archived_at IS NOT NULL FROM conversations WHERE conversation_id = ?1",
             [id.to_string()],
             |row| {
                 Ok(ChatFacts {
-                    title: row.get(0)?,
-                    archived: row.get(1)?,
+                    archived: row.get(0)?,
                 })
             },
         )
@@ -133,6 +132,10 @@ fn chat_facts(conn: &Connection, id: ConversationId) -> Result<Option<ChatFacts>
 
     Ok(facts)
 }
+
+#[cfg(test)]
+#[path = "push-notice-privacy-tests.rs"]
+mod privacy_tests;
 
 #[cfg(test)]
 mod tests {
