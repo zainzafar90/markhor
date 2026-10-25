@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { countMatches, findWords, matchSpans, phrasePattern } from "./find-match.ts";
+import { countMatches, findWords, matchSpans, phrasePattern, settleMs } from "./find-match.ts";
+
+test("a one-letter query waits longer before asking the server", () => {
+  assert.equal(settleMs(" s ", 60), 240);
+  assert.equal(settleMs("se", 60), 60);
+});
 
 function count(text: string, query: string): number {
   return countMatches(text, phrasePattern(findWords(query)));
