@@ -1,8 +1,13 @@
 #!/bin/sh
+# Fake Claude whose first process runs a wake turn after its prompt.
+# The wake waits for wake-continue in the log dir, then enters plan mode;
+# FAKE_CLAUDE_WAKE_BUSY adds background work, FAKE_CLAUDE_WAKE_APPROVAL_RESULT
+# asks an approval first, and either _RESULT variable waits for one stdin line.
 
 [ "${1:-}" = --version ] && { echo '2.1.310 (Claude Code)'; exit 0; }
 . ./fake-claude.env
-log="$FAKE_CLAUDE_LOG_DIR"
+log="${FAKE_CLAUDE_LOG_DIR:?}"
+. "$(dirname "$0")/../../../server/tests/support/fake-agent-lifetime.sh"
 session=''
 
 while [ "$#" -gt 0 ]; do

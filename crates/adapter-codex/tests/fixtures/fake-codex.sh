@@ -13,6 +13,7 @@
 #   history answers the request after initialized with FAKE_CODEX_FRAMES,
 #   {{id}} becoming its id, then logs stdin.
 #   probe answers each later request with the next FAKE_CODEX_FRAMES line.
+# FAKE_CODEX_PENDING_FRAMES: replayed before the turn/start reply.
 # Tests set them in ./fake-codex.env (the turn cwd).
 
 [ -f ./fake-codex.env ] && . ./fake-codex.env

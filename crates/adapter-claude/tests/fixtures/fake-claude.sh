@@ -5,6 +5,8 @@
 # FAKE_CLAUDE_MODE: replay | silent | hang | interrupt | stubborn | deaf
 #   | approve (finish after one decision) | approve-wait (finish on interrupt)
 #   | warm (replay per stdin message until EOF)
+#   | warm-wake (warm, plus FAKE_CLAUDE_WAKE after turn one; its part
+#     after a SPLIT line comes a second later).
 # FAKE_CLAUDE_INIT_ONCE: later warm turns replay without init.
 # FAKE_CLAUDE_LIFECYCLE: report command_lifecycle per prompt uuid.
 # FAKE_CLAUDE_REFUSE: settings requests get an error reply.
