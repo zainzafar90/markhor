@@ -1,12 +1,12 @@
 # Overnight report, 2026-10-25
 
-Everything is merged locally on `main`. **Nothing is pushed**: 182 commits since the last push (`9423f88`).
+Everything is merged locally on `main`. **Nothing is pushed**: 191 commits since the last push (`9423f88`).
 Checks on `main`: Rust 636 tests pass, web 608 tests pass, lint/format/build clean, no file over 200 lines.
-Speed bench: 23 of 23 gates pass.
+Speed bench: 27 of 27 gates pass.
 
 ## Decisions waiting on you
 
-1. **Push `main` to GitHub?** It's 182 commits, including database versions 11 and 12 (both migrate on start).
+1. **Push `main` to GitHub?** It's 191 commits, including database versions 11 and 12 (both migrate on start).
    - Update the Mac and the VPS together. The web app rejects any reply field it doesn't know (decision 3).
 2. **Codex default sandbox.** Zenro starts Codex read-only, so every Codex write asks for approval.
    - The alternative is `workspace-write`: writes inside the chat's folder are allowed, the way Codex itself defaults.
@@ -49,10 +49,13 @@ Speed bench: 23 of 23 gates pass.
 - **Error masking:** cookies, auth headers and quoted secrets are hidden. Token counts stay visible.
 - **Scroll while streaming:**
   - New text no longer covers the "Working" line for a frame.
-  - The bench now reads the layout at paint time.
+  - No 90 px jump right after Send.
+  - A full rewrap no longer stops following.
+  - Checked by hand: 0 of 481 frames off from Send; scrolling up holds still (0 px drift).
+  - New bench probes read the layout at paint time.
 
 Every merge got a Codex `gpt-6.1-sol` max review, run in parallel. Every finding was either fixed or logged in
-`docs/problems-log.md`, which has 24 open rows.
+`docs/problems-log.md`, which has 26 open rows.
 
 ## Orchestration pilot (round 4, the first valid round)
 
@@ -72,4 +75,6 @@ Every merge got a Codex `gpt-6.1-sol` max review, run in parallel. Every finding
 
 - No live Claude, Codex, OpenCode or pi turns were run for the new model picker, the Default reset, usage limits or pi.
 - Browser checks used mock mode only.
+- Touch and iOS momentum scrolling were not tested.
+- Logged, not fixed: the view may not stay pinned when the composer grows.
 - pi has not run on Linux, and real process-ID reuse was never exercised.
