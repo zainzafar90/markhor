@@ -12,6 +12,7 @@ export type ModelSaver = {
   change(): ModelChange;
   subscribe(listener: () => void): () => void;
   choose(model: string): void;
+  settled(): boolean;
 };
 
 type Attempt = { failure: SaveFailure; model: string; base: number };
@@ -126,6 +127,7 @@ export function modelSaver(read: () => SaverDeps): ModelSaver {
 
   return {
     change: () => change,
+    settled: () => !busy && unresolved === null,
     subscribe(listener) {
       listeners.add(listener);
 
