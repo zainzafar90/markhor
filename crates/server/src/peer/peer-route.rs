@@ -10,6 +10,7 @@ const FORWARDED: &[&str] = &[
     "projects",
     "worktrees",
     "blobs",
+    "attachments",
     "search",
     "models",
     "usage",

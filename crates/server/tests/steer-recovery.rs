@@ -55,7 +55,7 @@ async fn a_steer_before_the_turn_has_started_is_refused_with_run_mismatch() {
 }
 
 #[tokio::test]
-async fn a_steer_stored_before_a_crash_is_requeued_once_and_never_lost() {
+async fn a_steer_stored_before_a_crash_stays_unknown_and_is_never_requeued() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
 
@@ -77,14 +77,15 @@ async fn a_steer_stored_before_a_crash_is_requeued_once_and_never_lost() {
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
 
-    wait_status(&client, chat, id, CommandStatus::Queued).await;
+    wait_status(&client, chat, id, CommandStatus::DispatchUnknown).await;
 
     let events = journal(&client).await;
 
-    assert_eq!(for_command(&events, "command.requeued", id), 1);
+    assert_eq!(for_command(&events, "command.requeued", id), 0);
+    assert_eq!(for_command(&events, "run.dispatch_unknown", id), 1);
     assert_eq!(
         command_status(&client, chat, id).await,
-        CommandStatus::Queued
+        CommandStatus::DispatchUnknown
     );
 }
 

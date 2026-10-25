@@ -21,6 +21,8 @@ mod ending;
 mod escalation;
 mod failure;
 mod group;
+#[path = "group-exit.rs"]
+mod group_exit;
 mod history;
 mod launch;
 #[path = "model-arg.rs"]
@@ -48,6 +50,8 @@ mod refresh_lock;
 mod result_class;
 #[path = "session-dirs.rs"]
 mod session_dirs;
+#[path = "session-folder.rs"]
+mod session_folder;
 #[path = "session-list.rs"]
 mod session_list;
 #[path = "session-lost.rs"]

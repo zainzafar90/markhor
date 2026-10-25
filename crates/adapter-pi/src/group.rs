@@ -147,10 +147,20 @@ impl ProcessGroup {
 
         let error = io::Error::last_os_error();
 
-        if error.raw_os_error() != Some(libc::ESRCH) {
+        let exited =
+            error.raw_os_error() == Some(libc::EPERM) && matches!(peek_exit(self.id), Ok(true));
+
+        if signal_warning(&error, exited) {
             tracing::warn!(group = self.id, signal, %error, "signal to pi group failed");
+        } else if exited {
+            tracing::debug!(group = self.id, signal, %error, "pi group leader already ended");
         }
     }
+}
+
+fn signal_warning(error: &io::Error, exited: bool) -> bool {
+    error.raw_os_error() != Some(libc::ESRCH)
+        && !(exited && error.raw_os_error() == Some(libc::EPERM))
 }
 
 /* runs before the child field can be reaped */
