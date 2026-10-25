@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
-import { PanelIcon } from "../art/icon.tsx";
+import { FolderSearchIcon, PanelIcon } from "../art/icon.tsx";
 import { SearchIcon } from "../conversations/sidebar-rail.tsx";
 import { FIND_BUTTON_ID } from "../find/find-bar.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
 import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { PROJECT_SEARCH_KEYS } from "../project-search/use-project-search-hotkey.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 
 /* double-click or F2 renames in place */
@@ -74,6 +75,7 @@ export function PaneHeader(props: {
   panel?: PanelToggle;
   onOpenDrawer: (() => void) | null;
   onFind?: () => void;
+  onSearchProject?: () => void;
   onRename?: (title: string) => Promise<string | null>;
 }): ReactElement {
   return (
@@ -109,6 +111,19 @@ export function PaneHeader(props: {
             onClick={props.onFind}
           >
             <SearchIcon />
+          </button>
+        </Tooltip>
+      )}
+      {props.onSearchProject && (
+        <Tooltip label={`Search the project (${PROJECT_SEARCH_KEYS})`}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Search the project"
+            aria-keyshortcuts={IS_MAC ? "Meta+Shift+F" : "Control+Shift+F"}
+            onClick={props.onSearchProject}
+          >
+            <FolderSearchIcon />
           </button>
         </Tooltip>
       )}

@@ -9,6 +9,7 @@ import { envRootKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { copyText } from "../file-links/copy-text.ts";
 import { openFileInEditor } from "../file-links/editor-open.ts";
+import { refLabel } from "../file-links/file-link-scan.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { deviceStorage } from "../markdown/code-run-setting.ts";
 import { copyLabel, type CopyResult } from "../markdown/markdown-copy.ts";
@@ -79,7 +80,10 @@ function ScopedFileViewer(props: FileViewerProps): ReactElement {
   }
 
   function insert(): void {
-    insertIntoComposer(props.conversationId, `\`${props.path}\``);
+    insertIntoComposer(
+      props.conversationId,
+      `\`${refLabel({ path: props.path, line, endLine: null, column: null })}\``,
+    );
     props.onClose();
   }
 

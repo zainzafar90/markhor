@@ -22,6 +22,7 @@ import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract
 import { readGitBranchList, readGitStatusReply } from "./git-status-contract.ts";
 import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
 import { readModelsReply } from "./model-list-contract.ts";
+import { PROJECT_SEARCH_READERS } from "./project-search-fixture-kit.ts";
 import { readEditCommand, readMoveCommand, readSteerQueued } from "./queue-edit-contract.ts";
 import {
   readCloneProject,
@@ -106,6 +107,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...IMPORT_READERS,
   ...BOOKMARK_READERS,
   ...CHECKPOINT_READERS,
+  ...PROJECT_SEARCH_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];

@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { runOpen, type OpenContext } from "./project-search-open.ts";
+
+const HIT = { key: "src/a.ts:12", path: "src/a.ts", line: 12, text: "x" };
+
+function context() {
+  const seen: string[] = [];
+  const ctx: OpenContext = {
+    openFile: (path, line) => seen.push(`viewer ${path}:${line}`),
+    insert: (snippet) => seen.push(`insert ${snippet}`),
+    openInEditor: async (ref) => {
+      seen.push(`editor ${ref.path}:${ref.line}`);
+
+      return "Copied the path.";
+    },
+  };
+
+  return { seen, ctx };
+}
+
+test("Enter opens the viewer at the matching line", async () => {
+  const { seen, ctx } = context();
+
+  assert.equal(await runOpen("viewer", HIT, ctx), null);
+  assert.deepEqual(seen, ["viewer src/a.ts:12"]);
+});
+
+test("insert adds path:line in code ticks and opens nothing", async () => {
+  const { seen, ctx } = context();
+
+  assert.equal(await runOpen("insert", HIT, ctx), null);
+  assert.deepEqual(seen, ["insert `src/a.ts:12`"]);
+});
+
+test("the editor path hands the line to the editor and returns its message", async () => {
+  const { seen, ctx } = context();
+
+  assert.equal(await runOpen("editor", HIT, ctx), "Copied the path.");
+  assert.deepEqual(seen, ["editor src/a.ts:12"]);
+});

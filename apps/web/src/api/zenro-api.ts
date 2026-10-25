@@ -29,6 +29,7 @@ import type { AgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
 import type { StashApi } from "../composer/stash/stash-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { FindApi } from "../find/find-api.ts";
+import type { ProjectSearchApi } from "../project-search/project-search-api.ts";
 import type { BookmarkApi } from "../timeline/bookmark-api.ts";
 import type { ImportApi } from "../import/import-api.ts";
 import type { FavouritesApi } from "../models/favourites-api.ts";
@@ -61,6 +62,7 @@ export type ZenroApi = WorkspaceApi &
   ScriptsApi &
   FilesApi &
   FindApi &
+  ProjectSearchApi &
   BookmarkApi &
   ImportApi &
   FavouritesApi &

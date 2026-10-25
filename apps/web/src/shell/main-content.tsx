@@ -33,6 +33,7 @@ export type MainContentProps = {
   onCreate(): void;
   onOpen(id: string): void;
   onOpenDrawer: (() => void) | null;
+  onSearchProject: (() => void) | null;
 };
 
 function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "chat" }> }) {
@@ -86,6 +87,7 @@ export function MainContent(props: MainContentProps): ReactElement {
           onRetryCreate={props.creator.retry}
           onCreate={props.onCreate}
           onOpenDrawer={props.onOpenDrawer}
+          onSearchProject={props.onSearchProject}
         />
       </main>
       {selected !== null && workspace && props.panel.pane !== "closed" && (

@@ -28,6 +28,16 @@ export function FolderIcon(props: { size?: number }): ReactElement {
   );
 }
 
+export function FolderSearchIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M12 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v3" />
+      <circle cx="17" cy="16" r="3" />
+      <path d="M21 20l-2-2" />
+    </Icon>
+  );
+}
+
 export function BranchIcon(props: { size?: number }): ReactElement {
   return (
     <Icon size={props.size}>
