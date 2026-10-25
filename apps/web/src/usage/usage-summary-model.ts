@@ -52,7 +52,9 @@ export function lowerBoundNote(line: SummaryLine): string {
   }
 
   if (line.partial_runs === null) {
-    notes.push("This server doesn't say if runs left out sub-agent tokens; totals may exclude them.");
+    notes.push(
+      "This server doesn't say if runs left out sub-agent tokens; totals may exclude them.",
+    );
   } else if (line.partial_runs > 0) {
     notes.push(`${line.partial_runs} of ${line.runs} runs left out sub-agent tokens.`);
   }
@@ -88,7 +90,7 @@ export function chatUsageCell(line: SummaryLine): Cell {
   const exact = `Input: ${input.exact}. Output: ${output.exact}.`;
 
   return {
-    text: `${input.text} input · ${output.text} output · ${plural(line.runs, "run")}`,
+    text: `${input.text} in · ${output.text} out · ${plural(line.runs, "run")}`,
     exact: completeness(line) === "exact" ? exact : `${exact} ${lowerBoundNote(line)}`,
   };
 }

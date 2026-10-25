@@ -18,6 +18,7 @@ function DetailRow(props: { label: string; children: ReactNode }): ReactElement 
 
 /* label/value rows: environment, folder, branch, worktree */
 export function SessionDetails(props: {
+  conversationId: string;
   workspace: ChatWorkspace;
   status: EnvStatus;
   worktree: WorktreeStatus | null;
@@ -51,7 +52,11 @@ export function SessionDetails(props: {
             </span>
           </DetailRow>
         )}
-        {workspace.summary && <ChatUsageRow conversationId={workspace.summary.conversation_id} />}
+        <ChatUsageRow
+          key={props.conversationId}
+          conversationId={props.conversationId}
+          listed={workspace.summary !== null}
+        />
         {worktree && (
           <DetailRow label="Worktree">
             <span className={`state-pill state-${worktree.state}`}>

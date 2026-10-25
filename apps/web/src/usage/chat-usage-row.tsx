@@ -24,8 +24,12 @@ function StaleLine(props: { line: RefreshLine; retry: ReactElement }): ReactElem
   );
 }
 
-function UsageValue(props: { conversationId: string }): ReactElement {
-  const query = useQuery(chatUsageQuery(useAppSession(), props.conversationId));
+/* unlisted chats 404 on the server */
+function UsageValue(props: { conversationId: string; listed: boolean }): ReactElement {
+  const query = useQuery({
+    ...chatUsageQuery(useAppSession(), props.conversationId),
+    enabled: props.listed,
+  });
   const view = chatUsageView(query);
   const retry = <RetryButton query={query} />;
 
@@ -58,12 +62,12 @@ function UsageValue(props: { conversationId: string }): ReactElement {
   );
 }
 
-export function ChatUsageRow(props: { conversationId: string }): ReactElement {
+export function ChatUsageRow(props: { conversationId: string; listed: boolean }): ReactElement {
   return (
     <div className="detail-row">
       <dt className="label">Tokens</dt>
       <dd>
-        <UsageValue conversationId={props.conversationId} />
+        <UsageValue conversationId={props.conversationId} listed={props.listed} />
       </dd>
     </div>
   );
