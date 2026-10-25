@@ -12,7 +12,11 @@ fn rule(action: &str, effect: &str) -> Value {
 }
 
 pub fn ask_rules() -> Vec<Value> {
-    vec![rule("edit", "ask"), rule("bash", "ask")]
+    vec![
+        rule("edit", "ask"),
+        rule("shell", "ask"),
+        rule("bash", "ask"),
+    ]
 }
 
 fn resumed(fake: &FakeOpenCode) -> TurnRequest {
@@ -69,7 +73,12 @@ async fn a_resumed_session_swaps_the_old_modes_rules_for_the_new() {
 
     assert_eq!(
         fake.calls("PATCH", RESUMED)[0]["body"]["permissions"],
-        json!([user, rule("edit", "allow"), rule("bash", "ask")])
+        json!([
+            user,
+            rule("edit", "allow"),
+            rule("shell", "ask"),
+            rule("bash", "ask")
+        ])
     );
 }
 
