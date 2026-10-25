@@ -4,6 +4,8 @@ import type { FindStore } from "./find-types.ts";
 
 export const FIND_INPUT_ID = "chat-find-input";
 
+const IME_KEY_CODE = 229;
+
 export function focusComposer(): void {
   document.querySelector<HTMLTextAreaElement>(".composer-input")?.focus();
 }
@@ -21,7 +23,8 @@ export const FindInput = memo(function FindInput(props: {
   }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    if (event.nativeEvent.isComposing) {
+    /* Safari ends IME composition with keyCode 229 */
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === IME_KEY_CODE) {
       return;
     }
 

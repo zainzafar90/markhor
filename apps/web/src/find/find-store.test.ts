@@ -55,12 +55,17 @@ function setup(answers: ApiResult<ChatFindResults>[]) {
   return { blocks, find, asked };
 }
 
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 5));
+/* enough task turns for debounce, fetch, retry and recount */
+async function settle(): Promise<void> {
+  for (let turn = 0; turn < 20; turn += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+}
 
 test("the count covers the whole chat, and next starts from the viewport", async () => {
   const { find, asked } = setup([found([10, 50, 100], [1, 2, 2], 100)]);
 
-  find.setViewportOrdinal(() => 40);
+  find.setViewportStart(() => ({ ordinal: 40, skip: 0 }));
   find.setQuery("  Queue ");
   assert.equal(find.view().status.kind, "searching");
   await settle();

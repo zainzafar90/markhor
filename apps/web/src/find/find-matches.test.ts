@@ -31,11 +31,16 @@ test("a ref finds its position, and a vanished one clamps forward", () => {
 });
 
 test("next from the viewport starts at the first match at or after it, wrapping", () => {
-  assert.equal(firstFrom(LIST, 20), 1);
-  assert.equal(firstFrom(LIST, 21), 4);
-  assert.equal(firstFrom(LIST, 31), 0);
+  assert.equal(firstFrom(LIST, { ordinal: 20, skip: 0 }), 1);
+  assert.equal(firstFrom(LIST, { ordinal: 21, skip: 0 }), 4);
+  assert.equal(firstFrom(LIST, { ordinal: 31, skip: 0 }), 0);
   assert.equal(firstFrom(LIST, null), 0);
-  assert.equal(firstFrom(NO_MATCHES, 5), null);
+  assert.equal(firstFrom(NO_MATCHES, { ordinal: 5, skip: 0 }), null);
+});
+
+test("matches of the top block above the viewport are skipped", () => {
+  assert.equal(firstFrom(LIST, { ordinal: 20, skip: 2 }), 3);
+  assert.equal(firstFrom(LIST, { ordinal: 30, skip: 2 }), 0, "past the last wraps");
 });
 
 test("stepping wraps both ways", () => {

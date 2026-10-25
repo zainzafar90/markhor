@@ -3,7 +3,7 @@ import { useEffect, type RefObject } from "react";
 
 import { blockAtOrdinal } from "../transcript/transcript-ordinal.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import { centreOffset, clearMatches, paintMatches } from "./find-paint.ts";
+import { centreOffset, clearMatches, paintMatches, type RowCache } from "./find-paint.ts";
 import type { FindStore } from "./find-types.ts";
 
 /* rows can still grow while measured */
@@ -25,7 +25,28 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
   let centring: number | null = null;
   let tries = 0;
   let watching = false;
-  const observer = new MutationObserver(() => schedule());
+  const cache: RowCache = new WeakMap();
+  const observer = new MutationObserver((records) => {
+    let relevant = false;
+
+    for (const record of records) {
+      const node = record.target instanceof Element ? record.target : record.target.parentElement;
+      const row = node?.closest(".transcript-row");
+
+      /* clocks and labels change outside searchable text */
+      if (record.type === "childList" || node?.closest("[data-find-text]")) {
+        relevant = true;
+
+        if (row) {
+          cache.delete(row);
+        }
+      }
+    }
+
+    if (relevant) {
+      schedule();
+    }
+  });
 
   function paint(): void {
     frame = 0;
@@ -38,6 +59,7 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
       canvas,
       view.open ? find.pattern() : null,
       blockId === null || current === null ? null : { blockId, k: current.k },
+      cache,
     );
 
     if (range === null || target === null || centring !== target.token) {

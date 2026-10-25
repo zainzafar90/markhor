@@ -21,9 +21,19 @@ const REPLY_SQL: &str = "SELECT substr(text, 1, 1000) FROM blocks
     WHERE conversation_id = ?1 AND kind = 'assistant_text' AND ordinal > ?2 AND ordinal < ?3
     ORDER BY ordinal LIMIT 1";
 
-/* one line, cut at a char limit */
+/* a preview reads as text, not markdown */
+fn plain_words(text: &str) -> Vec<&str> {
+    text.lines()
+        .filter(|line| !line.trim_start().starts_with("```"))
+        .flat_map(str::split_whitespace)
+        .map(|word| word.trim_matches(|c| matches!(c, '#' | '*' | '_' | '`' | '>' | '|')))
+        .filter(|word| !word.is_empty() && *word != "-" && !word.chars().all(|c| c == '-'))
+        .collect()
+}
+
+/* one plain line, cut at a char limit */
 pub fn preview_line(text: &str, limit: usize) -> String {
-    let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let line = plain_words(text).join(" ");
 
     if line.chars().count() <= limit {
         return line;
@@ -80,6 +90,16 @@ mod tests {
     #[test]
     fn short_text_is_one_line_without_an_ellipsis() {
         assert_eq!(preview_line("  fix\n\nthe   queue ", 160), "fix the queue");
+    }
+
+    #[test]
+    fn markdown_marks_and_code_fences_are_dropped() {
+        let reply = "## Edge cases\n\n- **Stale** `cursor` | ok |\n|---|\n```ts\nconst x = 1;\n```";
+
+        assert_eq!(
+            preview_line(reply, 160),
+            "Edge cases Stale cursor ok const x = 1;"
+        );
     }
 
     #[test]
