@@ -12,6 +12,8 @@ pub enum Leftover {
     Reused,
     Terminated,
     Killed,
+    /* leader gone, members live: unverifiable, left */
+    Orphaned,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +48,7 @@ fn stop_owned(
     mut leader: impl FnMut() -> Result<Leader, String>,
 ) -> Result<Leftover, String> {
     match leader()? {
+        Leader::Gone if group_alive(pgid)? => return Ok(Leftover::Orphaned),
         Leader::Gone => return Ok(Leftover::Gone),
         Leader::Other => return Ok(Leftover::Reused),
         Leader::Ours => {}
@@ -72,6 +75,21 @@ fn stop_owned(
     match signal_group(pgid, libc::SIGKILL)? {
         true => Ok(Leftover::Killed),
         false => Ok(Leftover::Terminated),
+    }
+}
+
+/* EPERM: only zombies on macOS */
+fn group_alive(pgid: libc::pid_t) -> Result<bool, String> {
+    /* SAFETY: signal 0 only checks existence */
+    if unsafe { libc::killpg(pgid, 0) } == 0 {
+        return Ok(true);
+    }
+
+    let error = io::Error::last_os_error();
+
+    match error.raw_os_error() {
+        Some(libc::ESRCH | libc::EPERM) => Ok(false),
+        _ => Err(format!("probe of group {pgid} failed: {error}")),
     }
 }
 
@@ -134,6 +152,27 @@ mod tests {
 
         assert_eq!(stopped, Ok(Leftover::Terminated));
         assert!(survived, "a replacement group got SIGKILL");
+    }
+
+    #[test]
+    fn a_group_whose_leader_is_gone_is_left_alone_as_unverified() {
+        let mut leader = std::process::Command::new("sh")
+            .args(["-c", "sleep 30 & exit 0"])
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        let pgid = leader.id() as libc::pid_t;
+
+        leader.wait().unwrap();
+
+        let stopped = stop_owned(pgid, Duration::from_millis(100), || Ok(Leader::Gone));
+        let member_alive = group_alive(pgid);
+
+        /* SAFETY: our own test group */
+        unsafe { libc::killpg(pgid, libc::SIGKILL) };
+
+        assert_eq!(stopped, Ok(Leftover::Orphaned));
+        assert_eq!(member_alive, Ok(true), "an unverified group was signalled");
     }
 
     #[test]

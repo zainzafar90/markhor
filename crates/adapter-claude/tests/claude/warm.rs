@@ -143,7 +143,7 @@ async fn releasing_a_warm_chat_ends_its_parked_process() {
 
     assert!(parked_then_completed(&events), "{events:?}");
 
-    adapter.release_warm(conversation);
+    adapter.release_warm(conversation).await.unwrap();
 
     assert!(adapter.warm_chats().is_empty());
     assert!(group_gone(fake.logged_pid("pid")).await, "process survived");

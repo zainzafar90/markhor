@@ -10,7 +10,7 @@ use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::LimitsSource;
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmRelease, released};
 
 use crate::agent_process::{Agent, ClaudeProcess};
 use crate::claude_binary::{BINARY_ENV, configured_binary};
@@ -89,6 +89,7 @@ impl Adapter for ClaudeAdapter {
         Capabilities {
             steer: false,
             interrupt: true,
+            model_in_place: false,
         }
     }
 
@@ -167,8 +168,10 @@ impl Adapter for ClaudeAdapter {
         })))
     }
 
-    fn release_warm(&self, conversation_id: ConversationId) {
+    fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
         self.parking.release(conversation_id);
+
+        released()
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {
