@@ -12,6 +12,7 @@ pub struct FakeClaude {
     pub binary: PathBuf,
     pub log: PathBuf,
     pub cwd: PathBuf,
+    pub config: PathBuf,
 }
 
 pub fn fixtures() -> PathBuf {
@@ -22,9 +23,11 @@ pub fn fake(mode: &str, frames: &str) -> FakeClaude {
     let root = TempDir::new().unwrap();
     let log = root.path().join("log");
     let cwd = root.path().join("work");
+    let config = root.path().join("claude-config");
 
     std::fs::create_dir(&log).unwrap();
     std::fs::create_dir(&cwd).unwrap();
+    std::fs::create_dir(&config).unwrap();
 
     /* fresh executables start slowly on macOS */
     let env = format!(
@@ -40,12 +43,14 @@ pub fn fake(mode: &str, frames: &str) -> FakeClaude {
         binary: fixtures().join("fake-claude.sh"),
         log,
         cwd,
+        config,
     }
 }
 
 impl FakeClaude {
     pub fn adapter(&self, timeouts: Timeouts) -> ClaudeAdapter {
         ClaudeAdapter::new(Some(self.binary.clone()), timeouts)
+            .with_config_root(self.config.clone())
     }
 
     pub fn start(&self, timeouts: Timeouts, request: TurnRequest) -> (ClaudeAdapter, TurnHandle) {

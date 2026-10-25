@@ -3,18 +3,14 @@ use zenro_contract::adapter::TurnRequest;
 /* Claude Code 2.1.310 resolves this to its default */
 const DEFAULT_ALIAS: &str = "default";
 
-/* set: Claude skips the transcript model restore */
-const STARTUP_MODEL_ENV: &str = "ANTHROPIC_MODEL";
-
-pub fn startup_model_set() -> bool {
-    std::env::var_os(STARTUP_MODEL_ENV).is_some_and(|value| !value.is_empty())
-}
-
 /* resume restores the transcript's model unless overridden */
-pub fn model_arg(request: &TurnRequest, startup_model: bool) -> Option<&str> {
+pub fn model_arg(
+    request: &TurnRequest,
+    configured: impl FnOnce() -> Option<String>,
+) -> Option<String> {
     match &request.model {
-        Some(model) => Some(model),
-        None if request.resume && !startup_model => Some(DEFAULT_ALIAS),
+        Some(model) => Some(model.clone()),
+        None if request.resume => Some(configured().unwrap_or_else(|| DEFAULT_ALIAS.to_owned())),
         None => None,
     }
 }
@@ -38,15 +34,24 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_default_resume_asks_for_claudes_own_default_not_the_transcripts() {
-        assert_eq!(model_arg(&request(true, None), false), Some("default"));
-        assert_eq!(model_arg(&request(false, None), false), None);
-        assert_eq!(model_arg(&request(true, Some("opus")), false), Some("opus"));
+    fn arg(resume: bool, model: Option<&str>, configured: Option<&str>) -> Option<String> {
+        model_arg(&request(resume, model), || configured.map(str::to_owned))
     }
 
     #[test]
-    fn anthropic_model_already_beats_the_restore_so_nothing_is_added() {
-        assert_eq!(model_arg(&request(true, None), true), None);
+    fn a_default_resume_without_configured_model_asks_for_claudes_default() {
+        assert_eq!(arg(true, None, None).as_deref(), Some("default"));
+        assert_eq!(arg(false, None, None), None);
+        assert_eq!(arg(true, Some("opus"), None).as_deref(), Some("opus"));
+    }
+
+    #[test]
+    fn a_default_resume_passes_the_configured_model_over_the_transcripts() {
+        assert_eq!(arg(true, None, Some("haiku")).as_deref(), Some("haiku"));
+        assert_eq!(arg(false, None, Some("haiku")), None);
+        assert_eq!(
+            arg(true, Some("opus"), Some("haiku")).as_deref(),
+            Some("opus")
+        );
     }
 }

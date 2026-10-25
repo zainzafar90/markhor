@@ -2,6 +2,8 @@
 
 mod approval;
 mod args;
+#[path = "default-model.rs"]
+mod default_model;
 mod exit;
 mod fake_claude;
 mod interrupt;

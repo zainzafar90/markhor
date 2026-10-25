@@ -2,6 +2,8 @@ mod adapter;
 mod approval;
 #[path = "claude-binary.rs"]
 mod claude_binary;
+#[path = "configured-model.rs"]
+mod configured_model;
 mod content;
 mod control;
 mod drive;

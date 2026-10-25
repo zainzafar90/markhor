@@ -6,7 +6,8 @@ use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::chat_settings::Subagents;
 
-use crate::model_arg::{model_arg, startup_model_set};
+use crate::configured_model::native_configured_model;
+use crate::model_arg::model_arg;
 use crate::reference::ReferenceGuard;
 
 /* nested Claude markers change CLI behaviour */
@@ -47,7 +48,11 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     Ok(())
 }
 
-pub fn turn_args(request: &TurnRequest, roots: &[PathBuf]) -> Vec<String> {
+pub fn turn_args(
+    request: &TurnRequest,
+    roots: &[PathBuf],
+    config_root: Option<&Path>,
+) -> Vec<String> {
     let mut args: Vec<String> = [
         "-p",
         "--input-format",
@@ -74,9 +79,11 @@ pub fn turn_args(request: &TurnRequest, roots: &[PathBuf]) -> Vec<String> {
     args.push(session_flag.to_owned());
     args.push(request.native_session_id.0.clone());
 
-    if let Some(model) = model_arg(request, startup_model_set()) {
+    let configured = || native_configured_model(Path::new(&request.cwd), config_root);
+
+    if let Some(model) = model_arg(request, configured) {
         args.push("--model".to_owned());
-        args.push(model.to_owned());
+        args.push(model);
     }
 
     args.extend(permission_args(roots, request.subagents));
@@ -111,11 +118,16 @@ fn permission_args(roots: &[PathBuf], subagents: Subagents) -> Vec<String> {
     args
 }
 
-pub fn turn_command(binary: &Path, request: &TurnRequest, guard: &ReferenceGuard) -> Command {
+pub fn turn_command(
+    binary: &Path,
+    request: &TurnRequest,
+    guard: &ReferenceGuard,
+    config_root: Option<&Path>,
+) -> Command {
     let mut command = Command::new(binary);
 
     command
-        .args(turn_args(request, guard.roots()))
+        .args(turn_args(request, guard.roots(), config_root))
         .current_dir(&request.cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
