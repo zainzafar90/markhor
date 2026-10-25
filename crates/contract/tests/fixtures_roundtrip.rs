@@ -21,6 +21,8 @@ use zenro_contract::write::{
 
 #[path = "fixture-tables/chat-settings-fixture-table.rs"]
 mod chat_settings_table;
+#[path = "fixture-tables/find-fixture-table.rs"]
+mod find_table;
 #[path = "fixture-tables/hub-fixture-table.rs"]
 mod hub_table;
 #[path = "fixture-tables/usage-fixture-table.rs"]
@@ -116,6 +118,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(chat_settings_table::CHAT_SETTINGS_TYPED)
         .chain(usage_table::USAGE_TYPED)
         .chain(hub_table::HUB_TYPED)
+        .chain(find_table::FIND_TYPED)
 }
 
 #[test]

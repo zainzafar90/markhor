@@ -1,5 +1,6 @@
 import { readBlock } from "./block-contract.ts";
 import { readBrowsePage } from "./browse-contract.ts";
+import { readChatFindResults } from "./chat-find-contract.ts";
 import { readChatSettings, readChatSettingsReply } from "./chat-settings-contract.ts";
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
 import { readCreateConversation } from "./conversation-contract.ts";
@@ -16,6 +17,7 @@ import {
   readProjectReply,
   readUpdateProject,
 } from "./project-contract.ts";
+import { readTimelineTurns, readTurnPreview } from "./timeline-contract.ts";
 import { TOOL_READERS } from "./tool-fixture-kit.ts";
 import { readLimitsReply } from "./usage-limits-contract.ts";
 import { readChatUsageReply, readUsageSummaryReply } from "./usage-summary-contract.ts";
@@ -63,10 +65,17 @@ const HUB_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-paired-device.json": readPairedDevice,
 };
 
+const FIND_READERS: Record<string, (value: unknown) => unknown> = {
+  "chat-find-results.json": readChatFindResults,
+  "timeline-turns.json": readTimelineTurns,
+  "turn-preview.json": readTurnPreview,
+};
+
 export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...WORKSPACE_READERS,
   ...USAGE_READERS,
   ...HUB_READERS,
+  ...FIND_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];

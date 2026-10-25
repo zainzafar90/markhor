@@ -6,6 +6,8 @@ pub mod event_stream;
 pub mod favourite_routes;
 #[path = "file-routes.rs"]
 pub mod file_routes;
+#[path = "find-routes.rs"]
+pub mod find_routes;
 #[path = "git-routes.rs"]
 pub mod git_routes;
 #[path = "marks-routes.rs"]

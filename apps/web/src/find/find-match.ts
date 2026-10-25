@@ -1,0 +1,58 @@
+export const MAX_FIND_CHARS = 200;
+
+const MAX_WORDS = 32;
+
+/* Rust's char::is_alphanumeric, like the server */
+const WORD_CHAR = "[\\p{Alphabetic}\\p{N}]";
+
+const SEPARATORS = /[^\p{Alphabetic}\p{N}]+/u;
+
+export type MatchSpan = { start: number; end: number };
+
+/* a longer paste is cut, and the bar says so */
+export function clipQuery(raw: string): { query: string; cut: boolean } {
+  const chars = [...raw];
+
+  return { query: chars.slice(0, MAX_FIND_CHARS).join(""), cut: chars.length > MAX_FIND_CHARS };
+}
+
+/* lowercased letter and digit runs, in order */
+export function findWords(query: string): string[] {
+  return query
+    .split(SEPARATORS)
+    .filter((word) => word !== "")
+    .slice(0, MAX_WORDS)
+    .map((word) => word.toLowerCase());
+}
+
+/* words hold only letters and digits, never syntax */
+export function phrasePattern(words: readonly string[]): RegExp | null {
+  if (words.length === 0) {
+    return null;
+  }
+
+  const whole = words
+    .slice(0, -1)
+    .map((word) => `${word}(?!${WORD_CHAR})[^\\p{Alphabetic}\\p{N}]+`);
+
+  return new RegExp(`(?<!${WORD_CHAR})${whole.join("")}${words.at(-1) ?? ""}`, "giu");
+}
+
+/* non-overlapping, in text order */
+export function matchSpans(text: string, pattern: RegExp | null): MatchSpan[] {
+  if (pattern === null) {
+    return [];
+  }
+
+  const spans: MatchSpan[] = [];
+
+  for (const found of text.matchAll(pattern)) {
+    spans.push({ start: found.index, end: found.index + found[0].length });
+  }
+
+  return spans;
+}
+
+export function countMatches(text: string, pattern: RegExp | null): number {
+  return matchSpans(text, pattern).length;
+}

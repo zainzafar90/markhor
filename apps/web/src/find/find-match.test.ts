@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { countMatches, findWords, matchSpans, phrasePattern } from "./find-match.ts";
+
+function count(text: string, query: string): number {
+  return countMatches(text, phrasePattern(findWords(query)));
+}
+
+test("words split on symbols and lowercase like the server", () => {
+  assert.deepEqual(findWords('Queue.filter("Item") — ok'), ["queue", "filter", "item", "ok"]);
+  assert.deepEqual(findWords("**"), []);
+});
+
+test("a single word matches word starts, ignoring case", () => {
+  assert.equal(count("Queue the queued QUEUE; requeue", "queue"), 3);
+});
+
+test("a phrase needs whole adjacent words, the last a prefix", () => {
+  assert.equal(count("turn 2, turn 20, turn-2 and turns 2", "turn 2"), 3);
+  assert.equal(count("filter queue", "queue filter"), 0);
+  assert.equal(count("queue.filter(x)", "queue.filter"), 1);
+});
+
+test("regex syntax in the query stays plain text", () => {
+  assert.equal(count("say a or b", '"a" OR *'), 1);
+  assert.equal(count("anything", ".*"), 0);
+});
+
+test("spans point into the original text and never overlap", () => {
+  assert.deepEqual(matchSpans("a a a a", phrasePattern(findWords("a a"))), [
+    { start: 0, end: 3 },
+    { start: 4, end: 7 },
+  ]);
+  assert.deepEqual(matchSpans("ÜNÏ ünïcode", phrasePattern(findWords("ünï"))), [
+    { start: 0, end: 3 },
+    { start: 4, end: 7 },
+  ]);
+});

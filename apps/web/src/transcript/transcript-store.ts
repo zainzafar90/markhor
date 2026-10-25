@@ -185,6 +185,7 @@ export function createTranscriptStore(
       }
     },
     load: () => loadPage(null, null),
+    loadAround: (ordinal) => loadPage(ordinal + JUMP_AFTER, null),
     loadOlder,
     jumpTo,
     listenerCount: () => phaseListeners.size + blocks.listenerCount(),

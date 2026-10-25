@@ -1,0 +1,8 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "query": "flaky test",
+  "ordinals": [12, 40, 42],
+  "counts": [1, 2, 1],
+  "newest_ordinal": 57,
+  "truncated": false
+}

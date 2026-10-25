@@ -1,0 +1,128 @@
+import { matchSpans } from "./find-match.ts";
+
+const ALL = "zenro-find";
+const CURRENT = "zenro-find-current";
+/* chrome inside a searchable root */
+const SKIPPED = "button, [aria-hidden='true'], [data-find-skip]";
+/* centred when the match is this close */
+const CENTRED_PX = 4;
+
+export type PaintTarget = { blockId: string; k: number };
+
+type Placed = { nodes: Text[]; starts: number[]; text: string };
+
+function registry(): HighlightRegistry | null {
+  return typeof CSS !== "undefined" && "highlights" in CSS ? CSS.highlights : null;
+}
+
+/* one separator per node keeps blocks apart */
+function place(root: Element): Placed {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) =>
+      node.parentElement?.closest(SKIPPED) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  const placed: Placed = { nodes: [], starts: [], text: "" };
+
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if (node instanceof Text) {
+      placed.nodes.push(node);
+      placed.starts.push(placed.text.length);
+      placed.text += `${node.data}\n`;
+    }
+  }
+
+  return placed;
+}
+
+function locate(placed: Placed, offset: number): [Text, number] | null {
+  let low = 0;
+  let high = placed.nodes.length - 1;
+
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+
+    if ((placed.starts[middle] ?? 0) <= offset) {
+      low = middle;
+    } else {
+      high = middle - 1;
+    }
+  }
+
+  const node = placed.nodes[low];
+  const start = placed.starts[low];
+
+  return node === undefined || start === undefined
+    ? null
+    : [node, Math.min(offset - start, node.length)];
+}
+
+function rowRanges(row: Element, pattern: RegExp): Range[] {
+  const ranges: Range[] = [];
+
+  for (const root of row.querySelectorAll("[data-find-text]")) {
+    const placed = place(root);
+
+    for (const span of matchSpans(placed.text, pattern)) {
+      const start = locate(placed, span.start);
+      const end = locate(placed, span.end);
+
+      if (start !== null && end !== null) {
+        const range = document.createRange();
+
+        range.setStart(...start);
+        range.setEnd(...end);
+        ranges.push(range);
+      }
+    }
+  }
+
+  return ranges;
+}
+
+export function clearMatches(): void {
+  registry()?.delete(ALL);
+  registry()?.delete(CURRENT);
+}
+
+/* paints mounted rows only; returns the current range */
+export function paintMatches(
+  canvas: Element,
+  pattern: RegExp | null,
+  target: PaintTarget | null,
+): Range | null {
+  if (pattern === null) {
+    clearMatches();
+    return null;
+  }
+
+  const all: Range[] = [];
+  let current: Range | null = null;
+
+  for (const row of canvas.querySelectorAll<HTMLElement>(".transcript-row")) {
+    const ranges = rowRanges(row, pattern);
+
+    if (target !== null && row.dataset["blockId"] === target.blockId && ranges.length > 0) {
+      current = ranges.splice(Math.min(target.k, ranges.length - 1), 1)[0] ?? null;
+    }
+
+    all.push(...ranges);
+  }
+
+  const highlights = registry();
+
+  if (highlights !== null && typeof Highlight === "function") {
+    highlights.set(ALL, new Highlight(...all));
+    highlights.set(CURRENT, current ? new Highlight(current) : new Highlight());
+  }
+
+  return current ?? null;
+}
+
+/* null once the range sits mid-viewport */
+export function centreOffset(range: Range, viewport: Element): number | null {
+  const match = range.getBoundingClientRect();
+  const view = viewport.getBoundingClientRect();
+  const delta = (match.top + match.bottom) / 2 - (view.top + view.bottom) / 2;
+
+  return Math.abs(delta) <= CENTRED_PX ? null : delta;
+}

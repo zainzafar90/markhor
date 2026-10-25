@@ -53,6 +53,15 @@ mod history {
 #[path = "files/folder-files-module.rs"]
 mod files;
 
+mod find {
+    #[path = "find-count.rs"]
+    pub mod count;
+    #[path = "find-query.rs"]
+    pub mod query;
+    #[path = "find-read.rs"]
+    pub mod read;
+}
+
 #[path = "git/git-module.rs"]
 mod git;
 
@@ -111,6 +120,13 @@ mod scripts;
 
 #[path = "store/store-module.rs"]
 mod store;
+
+mod timeline {
+    #[path = "timeline-preview.rs"]
+    pub mod preview;
+    #[path = "timeline-turns.rs"]
+    pub mod turns;
+}
 
 mod usage {
     #[path = "chat-context.rs"]

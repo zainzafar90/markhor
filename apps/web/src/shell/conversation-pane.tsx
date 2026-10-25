@@ -6,6 +6,9 @@ import { Composer } from "../composer/composer.tsx";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
+import { FindContext } from "../find/find-context.ts";
+import { openFind } from "../find/use-find-hotkey.ts";
+import { useChatFind } from "../find/use-chat-find.ts";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
@@ -36,6 +39,7 @@ function ConversationView(props: {
   const { sync } = useAppSession();
   const store = useMemo(() => sync.view(props.conversationId), [sync, props.conversationId]);
   const rename = useConversationRename();
+  const find = useChatFind(store);
   const { summary, workspace } = props;
 
   useMarkSeen(workspace.envKey, props.conversationId, summary, store);
@@ -47,13 +51,16 @@ function ConversationView(props: {
         title={summary?.title ?? "Conversation"}
         panel={props.panel}
         onOpenDrawer={props.onOpenDrawer}
+        onFind={() => openFind(find)}
         onRename={
           summary ? (title) => rename(workspace.envKey, props.conversationId, title) : undefined
         }
       />
       {summary && <QueueBanner summary={summary} />}
       {summary?.worktree_id && <SetupRunBlock conversationId={props.conversationId} />}
-      <TranscriptView store={store} />
+      <FindContext value={find}>
+        <TranscriptView store={store} find={find} />
+      </FindContext>
       <Composer
         store={store}
         conversationId={props.conversationId}

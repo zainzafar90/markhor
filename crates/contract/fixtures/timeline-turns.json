@@ -1,0 +1,10 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "turns": 5,
+  "last_ordinal": 40,
+  "groups": [
+    { "ordinal": 1, "turns": 2 },
+    { "ordinal": 21, "turns": 2 },
+    { "ordinal": 40, "turns": 1 }
+  ]
+}
