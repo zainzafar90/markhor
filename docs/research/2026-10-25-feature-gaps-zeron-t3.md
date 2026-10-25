@@ -119,12 +119,18 @@ Who: Z = Zeron, T = T3, Z+T = both.
 Neither product has a UI to attach or manage your own MCP servers. T3 offers only "Restart agent session" after
 an MCP config change. Zenro's phase 6 "attached connectors" item would be first.
 
-## What Zenro has that they lack
+## Corrections (checked in source, 2026-10-25)
 
-- **Real approvals.** Zenro has approve and deny cards on every device. Zeron auto-approves every tool call and has no permission mode. T3 has approvals too.
-- **Token use per chat and a usage page.** Zeron leaves token use out on purpose and keeps only rate-limit meters. T3 has a usage page.
-- **Read-only reference folders per project.** Not seen in either.
-- **A sub-agent off switch per chat that is enforced.** Neither has one.
-- **No account and no cloud.** Zenro syncs devices over your own tailnet. Zeron needs a WorkOS sign-in and its Cloudflare edge to sync. T3 has LAN pairing too.
-- **Any browser is a client, phone included, with no install.** Zeron has no web client.
-- **Recovery from each agent's own history after a crash.** Plus encrypted off-site backups, and speed gates measured end to end.
+The first draft claimed Zenro leads on approvals and on several other points. Checked against the code, that was wrong:
+
+- **Permission modes:** both have them, and Zenro doesn't. T3 has four per chat: `approval-required`, `auto-accept-edits`,
+  `auto` and `full-access` (its default), plus a separate plan mode (`packages/contracts/src/providerPolicy.ts`). Zeron
+  sets a sandbox level per chat (`read-only`, `workspace-write` (its default) or `danger-full-access`) plus an
+  `auto_approve` switch (`crates/proto/src/agent.rs`).
+- **Compaction:** Zenro does nothing with it. Each agent compacts inside its own process; Zenro doesn't show when it
+  happens, doesn't measure context fill and has no Compact button. Zeron passes the agent's own `/compact` command
+  through.
+- **Usage:** T3 has a usage page. Zeron shows rate-limit meters.
+- **Browser client:** T3 is a web app too. Only Zeron lacks a browser client.
+- **Not re-checked, so not claimed:** read-only reference folders, the enforced sub-agent switch, crash recovery from
+  agent history. Treat them as unverified differences, not leads.
