@@ -10,6 +10,7 @@ use zenro_contract::ids::{ConversationId, NativeSessionId, ProjectId, WorktreeId
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::adapter_select::Adapters;
+use crate::conversation::controls::agent_controls;
 use crate::conversation::existing::{replay, require_enabled};
 use crate::conversation::input::{resolve_cwd, validate_title};
 use crate::conversation::project::create_project_chat;
@@ -98,8 +99,9 @@ pub fn insert(
 
     conn.execute(
         "INSERT INTO conversations (conversation_id, title, cwd, default_model, request_title,
-             request_cwd, native_session_id, last_activity_at, harness, project_id, subagents)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+             request_cwd, native_session_id, last_activity_at, harness, project_id, subagents,
+             permission_mode)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
         params![
             body.conversation_id.to_string(),
             stored.title,
@@ -112,6 +114,7 @@ pub fn insert(
             stored.harness.as_str(),
             stored.project_id.map(|id| id.to_string()),
             stored.subagents.as_str(),
+            agent_controls(stored.harness).native_mode.as_str(),
         ],
     )?;
 

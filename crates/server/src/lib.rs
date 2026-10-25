@@ -86,14 +86,8 @@ mod process {
     pub mod stop;
 }
 
-mod queue {
-    #[path = "queue-claim.rs"]
-    pub mod claim;
-    #[path = "queue-resume.rs"]
-    pub mod resume;
-    #[path = "queue-state.rs"]
-    pub mod state;
-}
+#[path = "queue/queue-module.rs"]
+mod queue;
 
 #[path = "rebuild/rebuild-module.rs"]
 mod rebuild;
@@ -138,6 +132,8 @@ mod store {
     pub mod restore_stage;
     #[path = "store-schema.rs"]
     pub mod schema;
+    #[path = "store-schema-controls.rs"]
+    pub mod schema_controls;
     #[path = "store-schema-harness.rs"]
     pub mod schema_harness;
     #[path = "store-schema-limits.rs"]

@@ -4,6 +4,7 @@ use crate::op_error::OpError;
 use crate::store::schema::{
     APPROVALS_DDL, SCHEMA_VERSION, TITLES_DDL, search_backfill, search_ddl,
 };
+use crate::store::schema_controls::{CONTROLS_DDL, controls_backfill};
 use crate::store::schema_harness::allow_pi_harness;
 use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
 use crate::store::schema_marks::{MARKS_BACKFILL, MARKS_DDL};
@@ -108,6 +109,11 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
     if from <= 12 {
         conn.execute_batch(MARKS_DDL)?;
         conn.execute_batch(MARKS_BACKFILL)?;
+    }
+
+    if from <= 13 {
+        conn.execute_batch(CONTROLS_DDL)?;
+        conn.execute_batch(&controls_backfill())?;
     }
 
     conn.execute(

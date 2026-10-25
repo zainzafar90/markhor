@@ -1,5 +1,7 @@
 #[path = "conversation-archive.rs"]
 pub mod archive;
+#[path = "agent-controls.rs"]
+pub mod controls;
 #[path = "conversation-create.rs"]
 pub mod create;
 #[path = "conversation-existing.rs"]
@@ -20,5 +22,9 @@ pub mod project;
 pub mod rename;
 #[path = "conversation-settings.rs"]
 pub mod settings;
+#[path = "settings-stored.rs"]
+pub mod settings_stored;
+#[path = "settings-values.rs"]
+pub mod settings_values;
 #[path = "conversation-title.rs"]
 pub mod title;

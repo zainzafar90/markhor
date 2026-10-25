@@ -4,6 +4,7 @@ use crate::wire::{THREAD_ID, TURN_ID};
 use serde_json::Value;
 use serde_json::json;
 use zenro_contract::adapter::{AdapterEvent, TurnRequest};
+use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::ids::RunId;
@@ -18,6 +19,11 @@ fn session(resume: bool) -> Session {
         resume,
         references: Vec::new(),
         subagents: Subagents::On,
+        controls: TurnControls {
+            permission_mode: PermissionMode::Ask,
+            plan: PlanMode::Off,
+            effort: None,
+        },
     })
 }
 

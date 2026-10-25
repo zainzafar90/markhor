@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Project } from "../contract/project-contract.ts";
+import { nativeControls } from "../controls/agent-controls.ts";
 import type { EnvSnapshot } from "./sidebar-chat-rows.ts";
 import { sidebarGroups } from "./sidebar-groups.ts";
 import { itemChatIds, sidebarItems } from "./sidebar-items.ts";
@@ -35,6 +36,7 @@ function chat(id: string, projectId: string | null, at: string): ConversationSum
     harness: "claude",
     default_model: "default",
     settings_revision: 0,
+    ...nativeControls("claude"),
     attention: null,
     project_id: projectId,
     worktree_id: null,

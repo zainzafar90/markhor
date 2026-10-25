@@ -1,3 +1,4 @@
+import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
 import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
@@ -22,20 +23,11 @@ export const CONVERSATION_MODES = ["in_folder", "worktree"] as const;
 
 export type ConversationMode = (typeof CONVERSATION_MODES)[number];
 
-export type RenameConversation = { title: string };
-
-export type ConversationRenamedReply = {
-  environment_id: string;
-  replayed: boolean;
-  conversation_id: string;
-  title: string;
-};
-
 export const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
 
 export type AttentionKind = (typeof ATTENTION_KINDS)[number];
 
-export type ConversationSummary = {
+export type ConversationSummary = AgentControls & {
   conversation_id: string;
   title: string;
   status: ConversationStatus;
@@ -94,6 +86,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     "harness",
     "default_model",
     "settings_revision",
+    ...CONTROL_KEYS,
     "attention",
     "project_id",
     "worktree_id",
@@ -111,6 +104,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     harness: summary.oneOf("harness", HARNESSES),
     default_model: summary.str("default_model"),
     settings_revision: summary.uint("settings_revision"),
+    ...readControls(summary),
     attention: summary.nullableOneOf("attention", ATTENTION_KINDS),
     project_id: readNullableUuid(summary, "project_id"),
     worktree_id: readNullableUuid(summary, "worktree_id"),
@@ -147,26 +141,6 @@ export function readCreateConversation(value: unknown): CreateConversation {
     project_id: readOptionalUuid(body, "project_id"),
     mode: body.nullableOneOf("mode", CONVERSATION_MODES),
     subagents: body.nullableOneOf("subagents", SUBAGENTS),
-  };
-}
-
-export function readRenameConversation(value: unknown): RenameConversation {
-  return { title: readExact(value, "rename", ["title"]).str("title") };
-}
-
-export function readConversationRenamedReply(value: unknown): ConversationRenamedReply {
-  const reply = readExact(value, "renamed", [
-    "environment_id",
-    "replayed",
-    "conversation_id",
-    "title",
-  ]);
-
-  return {
-    environment_id: readUuid(reply, "environment_id"),
-    replayed: reply.bool("replayed"),
-    conversation_id: readUuid(reply, "conversation_id"),
-    title: reply.str("title"),
   };
 }
 

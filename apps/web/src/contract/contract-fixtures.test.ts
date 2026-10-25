@@ -10,10 +10,12 @@ import { parseWith } from "./contract-reader.ts";
 import {
   readConversationCreatedReply,
   readConversationList,
-  readConversationRenamedReply,
   readCreateConversation,
-  readRenameConversation,
 } from "./conversation-contract.ts";
+import {
+  readConversationRenamedReply,
+  readRenameConversation,
+} from "./conversation-rename-contract.ts";
 import { readEvent } from "./event-contract.ts";
 import { readResyncRequired } from "./resync-contract.ts";
 import { readFingerprintVector } from "./fingerprint-contract.ts";

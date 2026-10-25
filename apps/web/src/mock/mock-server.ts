@@ -1,7 +1,8 @@
 import type { ApprovalDecision } from "../contract/approval-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type { ChatSettings } from "../contract/chat-settings-contract.ts";
-import type { CreateConversation, RenameConversation } from "../contract/conversation-contract.ts";
+import type { CreateConversation } from "../contract/conversation-contract.ts";
+import type { RenameConversation } from "../contract/conversation-rename-contract.ts";
 import type { MarkChange } from "../contract/conversation-marks-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { QuestionAnswerBody } from "../contract/question-contract.ts";
@@ -19,7 +20,8 @@ import { startMockRun } from "./mock-run.ts";
 import { searchMock } from "./mock-search.ts";
 import { summarize } from "./mock-summary.ts";
 import { renameMockConversation } from "./mock-title.ts";
-import { changeMockSettings, listMockModels } from "./mock-models.ts";
+import { listMockModels } from "./mock-models.ts";
+import { changeMockSettings } from "./mock-settings.ts";
 
 export type MockServer = ReturnType<typeof createMockServer>;
 

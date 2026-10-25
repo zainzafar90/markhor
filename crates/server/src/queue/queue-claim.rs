@@ -1,9 +1,11 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::agent_controls::TurnControls;
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::conversation::controls::{effort_arg, parse_mode, parse_plan};
 use crate::conversation::create::DEFAULT_MODEL;
 use crate::conversation::settings::parse_subagents;
 use crate::journal::append::now;
@@ -21,6 +23,7 @@ pub struct Claim {
     pub native_session_id: NativeSessionId,
     pub resume: bool,
     pub subagents: Subagents,
+    pub controls: TurnControls,
 }
 
 const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
@@ -50,8 +53,9 @@ pub fn claim_next(
     run_id: RunId,
 ) -> Result<Option<Claim>, OpError> {
     let sql = format!(
-        "SELECT q.command_id, r.text, r.snapshot_model, r.cwd, c.native_session_id,
-                c.resume_session_id, c.harness, c.subagents
+        "SELECT q.command_id, COALESCE(q.edited_text, r.text), r.snapshot_model, r.cwd,
+                c.native_session_id, c.resume_session_id, c.harness, c.subagents,
+                c.permission_mode, c.plan, c.effort
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -69,11 +73,14 @@ pub fn claim_next(
                 row.get::<_, Option<String>>(5)?,
                 row.get::<_, String>(6)?,
                 row.get::<_, String>(7)?,
+                [row.get::<_, String>(8)?, row.get(9)?, row.get(10)?],
             ))
         })
         .optional()?;
 
-    let Some((command_id, text, model, cwd, generated, reported, harness, subagents)) = next else {
+    let Some((command_id, text, model, cwd, generated, reported, harness, subagents, controls)) =
+        next
+    else {
         return Ok(None);
     };
 
@@ -113,5 +120,14 @@ pub fn claim_next(
         native_session_id: NativeSessionId(native_session_id),
         resume,
         subagents: parse_subagents(&subagents)?,
+        controls: parse_controls(controls)?,
     }))
+}
+
+fn parse_controls([mode, plan, effort]: [String; 3]) -> Result<TurnControls, OpError> {
+    Ok(TurnControls {
+        permission_mode: parse_mode(&mode)?,
+        plan: parse_plan(&plan)?,
+        effort: effort_arg(effort),
+    })
 }

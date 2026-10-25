@@ -1,6 +1,8 @@
 use serde_json::{Value, json};
 use zenro_contract::adapter::TurnRequest;
 
+use crate::turn_policy::apply_controls;
+
 pub const INITIALIZE_ID: u64 = 1;
 pub const THREAD_ID: u64 = 2;
 pub const TURN_ID: u64 = 3;
@@ -133,6 +135,8 @@ pub fn turn_line(thread_id: &str, request: &TurnRequest, model: Option<&str>) ->
     if let Some(model) = model {
         params["model"] = Value::String(model.to_owned());
     }
+
+    apply_controls(&mut params, &request.controls);
 
     request_line(TURN_ID, "turn/start", params)
 }

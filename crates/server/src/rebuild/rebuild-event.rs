@@ -8,14 +8,16 @@ use crate::conversation::marks_row::save_marks;
 use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
+use crate::queue::edit::apply_edit;
+use crate::queue::reorder::apply_moves;
 use crate::rebuild::blocks::{
     EventRow, approval_block, compaction_block, end_block, text_block, tool_call_block,
     tool_result_block, user_block,
 };
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
-    insert_command, resolve_approval, set_command, set_conversation, set_settings, set_title,
-    touch_conversation,
+    insert_command, resolve_approval, set_command, set_controls, set_conversation,
+    set_native_controls, set_settings, set_title, touch_conversation,
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
 use crate::run::usage::save_checkpoint;
@@ -57,12 +59,21 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         } => {
             set_title(conn, conversation, &title, None)?;
             set_settings(conn, conversation, subagents, &default_model)?;
+            set_native_controls(conn, conversation)?;
             join_project(conn, conversation, project_id, &envelope.at)
         }
         Event::ConversationSettingsChanged {
             subagents,
             default_model,
-        } => set_settings(conn, conversation, subagents, &default_model),
+            permission_mode,
+            plan,
+            effort,
+        } => {
+            set_settings(conn, conversation, subagents, &default_model)?;
+            set_controls(conn, conversation, permission_mode, plan, &effort)
+        }
+        Event::CommandEdited { text } => apply_edit(conn, row.command()?, &text),
+        Event::QueueReordered { moves } => apply_moves(conn, &moves),
         Event::ConversationTitled { title, source } => {
             set_title(conn, conversation, &title, Some(source))
         }

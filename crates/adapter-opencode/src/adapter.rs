@@ -18,6 +18,7 @@ use crate::reference::reference_rules;
 use crate::server::{ServerSlot, Starting};
 use crate::subagents::subagent_rules;
 use crate::turn::{TurnSetup, run_turn};
+use crate::turn_controls::mode_rules;
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
@@ -92,9 +93,11 @@ impl Adapter for OpenCodeAdapter {
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
         validate_request(&request)?;
 
-        let mut rules = reference_rules(&request.cwd, &request.references)?;
+        let mut rules = mode_rules(&request.controls);
 
+        rules.extend(reference_rules(&request.cwd, &request.references)?);
         rules.extend(subagent_rules(request.subagents));
+
         let (runtime, server) = self.server_for(&request.cwd)?;
         let process_group = Some(server.group);
 

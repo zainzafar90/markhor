@@ -5,10 +5,12 @@ import type { SubmitCommand } from "../contract/command-contract.ts";
 import type {
   ConversationCreatedReply,
   ConversationList,
-  ConversationRenamedReply,
   CreateConversation,
-  RenameConversation,
 } from "../contract/conversation-contract.ts";
+import type {
+  ConversationRenamedReply,
+  RenameConversation,
+} from "../contract/conversation-rename-contract.ts";
 import type { MarkChange, MarksReply } from "../contract/conversation-marks-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
@@ -22,6 +24,7 @@ import type {
   ResolveCommand,
 } from "../contract/reply-contract.ts";
 import type { SearchResults } from "../contract/search-contract.ts";
+import type { QueueApi } from "../queue/queue-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { WorkspaceApi } from "./workspace-api.ts";
 
@@ -42,7 +45,8 @@ export type StreamHandlers = {
 export type StopStream = () => void;
 
 export type ZenroApi = WorkspaceApi &
-  UsageApi & {
+  UsageApi &
+  QueueApi & {
     getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
     listConversations(): Promise<ApiResult<ConversationList>>;
     createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;

@@ -13,6 +13,7 @@ import {
   type ConversationEventBody,
 } from "./conversation-event-contract.ts";
 import { readQuestionEvent, type QuestionEventBody } from "./question-contract.ts";
+import { readQueueEvent, type QueueEventBody } from "./queue-edit-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 import { readUsage, type Usage } from "./usage-contract.ts";
@@ -47,6 +48,7 @@ export type EventBody =
   | { type: "run.approval_requested"; data: ApprovalRequested }
   | { type: "run.approval_resolved"; data: ApprovalResolved }
   | QuestionEventBody
+  | QueueEventBody
   | WorkspaceEventBody;
 
 export type ZenroEvent = {
@@ -159,6 +161,10 @@ function readBody(type: string, value: unknown): EventBody {
     case "run.question_asked":
     case "run.question_answered": {
       return readQuestionEvent(type, value, path);
+    }
+    case "command.edited":
+    case "queue.reordered": {
+      return readQueueEvent(type, value, path);
     }
     default: {
       const workspace = workspaceEventType(type);

@@ -2,6 +2,7 @@
 
 mod approval;
 mod compact;
+mod controls;
 mod default_reset;
 mod exit;
 mod fake_codex;

@@ -19,7 +19,7 @@ type Attempt = { failure: SaveFailure; model: string; base: number };
 
 const NOT_LOADED: ModelChange = {
   kind: "failed",
-  message: "Model not changed: the chat list has not loaded.",
+  message: "Not changed: the chat list has not loaded.",
 };
 
 /* persistence_failed: the write may have committed */
@@ -59,20 +59,20 @@ export function modelSaver(read: () => SaverDeps): ModelSaver {
 
     if (isUnknown(result)) {
       unresolved = { failure: result, model, base };
-      return replay ? changeFailure(result) : null;
+      return replay ? changeFailure(result, deps.field) : null;
     }
 
     next = null;
     await reread(deps);
 
     /* a pick made after the rejection still counts */
-    return next === null ? changeFailure(result) : null;
+    return next === null ? changeFailure(result, deps.field) : null;
   }
 
   /* same model and base: server dedupes replays */
   async function resolve(deps: SaverDeps, attempt: Attempt): Promise<ModelChange | null> {
     if (!(await reread(deps))) {
-      return changeFailure(attempt.failure);
+      return changeFailure(attempt.failure, deps.field);
     }
 
     if (settledBy(observed(deps), attempt)) {

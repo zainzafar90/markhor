@@ -91,6 +91,7 @@ async fn drive(
         resume: claim.resume,
         references,
         subagents: claim.subagents,
+        controls: claim.controls,
     };
 
     let (handle, owned) = match start_turn(ctx, claim.harness, request).await {

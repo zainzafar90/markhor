@@ -49,7 +49,7 @@ pub fn with_rules(existing: &[Value], ours: &[Value], retired: &[Value]) -> Opti
     Some(merged)
 }
 
-fn rule(action: &str, resource: &str, effect: &str) -> Value {
+pub fn rule(action: &str, resource: &str, effect: &str) -> Value {
     json!({ "action": action, "resource": resource, "effect": effect })
 }
 

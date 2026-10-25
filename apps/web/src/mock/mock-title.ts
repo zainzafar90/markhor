@@ -2,7 +2,7 @@ import type { SubmitCommand } from "../contract/command-contract.ts";
 import type {
   ConversationRenamedReply,
   RenameConversation,
-} from "../contract/conversation-contract.ts";
+} from "../contract/conversation-rename-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { titleProblem } from "../conversations/conversation-title.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
