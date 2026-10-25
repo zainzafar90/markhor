@@ -10,7 +10,7 @@ use zenro_contract::ids::{ConversationId, ScriptRunId};
 use zenro_contract::project_script::{ScriptRunReply, ScriptRunStatus, ScriptTrigger};
 
 use support::client::Client;
-use support::script_flow::{ended, script, set_scripts, start};
+use support::script_flow::{ended, printed, script, set_scripts, start};
 use support::server::TestServer;
 use support::workspace::{error_code, home, make_repo, new_chat, open_project};
 
@@ -95,6 +95,9 @@ async fn a_running_script_stops_on_request_and_cannot_run_twice_at_once() {
     start(&client, chat, run_id, "dev").await;
 
     let twice = start(&client, chat, ScriptRunId::new_v7(), "dev").await;
+
+    printed(&client, chat, "dev", "up").await;
+
     let stop = client
         .post(&format!("/v1/script-runs/{run_id}/stop"), &json!({}))
         .await;
