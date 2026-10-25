@@ -13,6 +13,7 @@ use crate::store::schema_import::IMPORT_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
 use crate::store::schema_marks::{MARKS_BACKFILL, MARKS_DDL};
+use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_scripts::SCRIPTS_DDL;
@@ -179,6 +180,10 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 26 {
         conn.execute_batch(CHECKPOINTS_DDL)?;
+    }
+
+    if from <= 27 {
+        conn.execute_batch(MERGE_METHODS_DDL)?;
     }
 
     conn.execute(

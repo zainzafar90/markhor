@@ -82,7 +82,7 @@ function prBranch(journal: MockJournal, target: GitTarget): MockWorktree {
 
 const GH_MESSAGES = {
   gh_missing: "gh is not installed on this machine",
-  gh_logged_out: "gh is not logged in; run gh auth login on this machine",
+  gh_logged_out: "gh is not signed in on this machine; run gh auth login there",
 } as const;
 
 /* converges: each step skipped once done */

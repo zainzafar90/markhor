@@ -65,6 +65,6 @@ async fn a_v5_database_gains_title_sources_and_keeps_titles() {
         )
         .unwrap();
 
-    assert_eq!(version, 27);
+    assert_eq!(version, 28);
     assert_eq!(sources, "auto,none");
 }

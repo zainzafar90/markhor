@@ -32,6 +32,8 @@ pub mod failure;
 pub mod gh;
 #[path = "git-merge.rs"]
 pub mod merge;
+#[path = "git-merge-method.rs"]
+pub mod merge_method;
 #[path = "git-message.rs"]
 pub mod message;
 #[path = "git-pr.rs"]

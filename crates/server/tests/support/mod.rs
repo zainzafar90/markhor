@@ -54,6 +54,8 @@ pub mod schema_undo_checkpoints;
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]
 pub mod schema_undo_inputs;
+#[path = "test-schema-undo-merge-methods.rs"]
+pub mod schema_undo_merge_methods;
 #[path = "test-schema-undo-push-owners.rs"]
 pub mod schema_undo_push_owners;
 #[path = "test-schema-undo-recent.rs"]
