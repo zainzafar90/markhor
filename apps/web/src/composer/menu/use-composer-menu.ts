@@ -27,6 +27,8 @@ export type ComposerMenu = {
   /* only a loading note: show it late */
   waiting: boolean;
   title: string;
+  /* the typed query the rows answer */
+  query: string;
   listId: string;
   options: readonly MenuOption[];
   note: string | null;
@@ -115,6 +117,7 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
     visible: trigger !== null && (options.length > 0 || note !== null),
     waiting: trigger?.kind === "mention" && mention.waiting && options.length === 0,
     title: trigger?.kind === "mention" ? "Files and folders" : "Commands",
+    query: trigger?.query ?? "",
     listId,
     options,
     note,
