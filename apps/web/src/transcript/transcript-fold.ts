@@ -1,10 +1,5 @@
-import {
-  runStatusBlockId,
-  toolBlockId,
-  userBlockId,
-  type Block,
-  type BlockBody,
-} from "../contract/block-contract.ts";
+import type { Block, BlockBody } from "../contract/block-contract.ts";
+import { runStatusBlockId, toolBlockId, userBlockId } from "../contract/block-ids.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
