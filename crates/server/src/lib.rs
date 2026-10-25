@@ -48,6 +48,8 @@ mod dispatch {
 }
 
 mod history {
+    #[path = "active-run.rs"]
+    pub mod active_run;
     #[path = "blob-read.rs"]
     pub mod blob_read;
     #[path = "block-page.rs"]

@@ -36,6 +36,7 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "approval-decision.json": readApprovalDecision,
   "block-approval.json": (value) => readBlock(value, "block"),
   "block-page.json": readBlockPage,
+  "block-page-active-run.json": readBlockPage,
   "block-question.json": (value) => readBlock(value, "block"),
   "question-answer.json": readQuestionAnswerBody,
   "reply-question.json": readQuestionReply,

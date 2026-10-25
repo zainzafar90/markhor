@@ -2,7 +2,7 @@ import type { AgentControls } from "../contract/agent-controls-contract.ts";
 import type { AttachmentRef, UploadState } from "../contract/attachment-contract.ts";
 import type { Subagents } from "../contract/chat-settings-contract.ts";
 import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts";
-import type { Block, BlockPage } from "../contract/block-contract.ts";
+import type { Block } from "../contract/block-contract.ts";
 import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
 import type { ConversationMode, TitleSource } from "../contract/conversation-contract.ts";
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
@@ -41,6 +41,7 @@ export type MockConversation = {
   pausedReason: string | null;
   activeRun: {
     runId: string;
+    startedAt: string;
     commandId: string;
     stop: () => void;
     steer: (text: string) => void;
@@ -159,41 +160,4 @@ export function emit(
   journal.listeners.forEach((listener) => listener(event));
 
   return event;
-}
-
-function firstAtOrAfter(blocks: readonly Block[], ordinal: number): number {
-  let low = 0;
-  let high = blocks.length;
-
-  while (low < high) {
-    const middle = (low + high) >> 1;
-
-    if ((blocks[middle]?.ordinal ?? 0) < ordinal) {
-      low = middle + 1;
-    } else {
-      high = middle;
-    }
-  }
-
-  return low;
-}
-
-export function readPage(
-  journal: MockJournal,
-  conversation: MockConversation,
-  before: number | null,
-  limit: number,
-): BlockPage {
-  const end =
-    before === null ? conversation.blocks.length : firstAtOrAfter(conversation.blocks, before);
-  const start = Math.max(0, end - limit);
-  const blocks = conversation.blocks.slice(start, end).toReversed();
-
-  return {
-    environment_id: journal.environmentId,
-    journal_generation: journal.generation,
-    seq: journal.seq,
-    blocks,
-    next_before: start > 0 ? (blocks.at(-1)?.ordinal ?? null) : null,
-  };
 }

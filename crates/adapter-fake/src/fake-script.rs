@@ -20,6 +20,10 @@ pub enum Step {
         deltas: Vec<String>,
         every: Duration,
     },
+    Think {
+        deltas: Vec<String>,
+        every: Duration,
+    },
     AwaitDecision {
         native_id: String,
         allow: Vec<Step>,
@@ -64,6 +68,10 @@ impl Script {
 
     pub fn stream(self, deltas: Vec<String>, every: Duration) -> Self {
         self.step(Step::Stream { deltas, every })
+    }
+
+    pub fn think(self, deltas: Vec<String>, every: Duration) -> Self {
+        self.step(Step::Think { deltas, every })
     }
 
     pub fn reasoning(self, text: &str) -> Self {

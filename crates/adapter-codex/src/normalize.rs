@@ -47,6 +47,8 @@ pub struct Normalizer {
     failure: Option<(Option<EndReason>, String)>,
     limits: Option<ObservedLimits>,
     plans: u32,
+    /* newest summary part seen, per reasoning item */
+    summary_part: Option<(String, u64)>,
 }
 
 impl Normalizer {
@@ -55,6 +57,20 @@ impl Normalizer {
             compacting,
             ..Self::default()
         }
+    }
+
+    /* summary parts arrive with no break between them */
+    fn summary_break(&mut self, params: &Value) -> &'static str {
+        let item = text_at(params, "/itemId").to_owned();
+        let part = params["summaryIndex"].as_u64().unwrap_or(0);
+        let later = self
+            .summary_part
+            .as_ref()
+            .is_some_and(|(seen, index)| *seen == item && part > *index);
+
+        self.summary_part = Some((item, part));
+
+        if later { "\n\n" } else { "" }
     }
 
     /* an open tool may stay silent for long */
@@ -93,8 +109,15 @@ impl Normalizer {
                         .collect(),
                 )
             }
-            "item/reasoning/textDelta" | "item/reasoning/summaryTextDelta" => Normalized::events(
+            "item/reasoning/textDelta" => Normalized::events(
                 delta(params)
+                    .map(AdapterEvent::ReasoningDelta)
+                    .into_iter()
+                    .collect(),
+            ),
+            "item/reasoning/summaryTextDelta" => Normalized::events(
+                delta(params)
+                    .map(|text| format!("{}{text}", self.summary_break(params)))
                     .map(AdapterEvent::ReasoningDelta)
                     .into_iter()
                     .collect(),
