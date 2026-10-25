@@ -37,8 +37,13 @@
 
 .sidebar-settings {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-3);
+  min-height: 0;
+  padding-bottom: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sidebar-section-title {
