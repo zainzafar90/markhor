@@ -64,6 +64,37 @@ export function stripShapeInPage(): StripShape {
   };
 }
 
+export type StripWatch = { renders: number; markChanges: number };
+
+declare global {
+  interface Window {
+    zenroStripWatch?: StripWatch;
+  }
+}
+
+/* in page: renders, and renders that changed a mark */
+export function watchStripInPage(): void {
+  const strip = document.querySelector(".timeline-strip");
+  const watch: StripWatch = { renders: 0, markChanges: 0 };
+
+  if (!strip) {
+    throw new Error("no timeline strip");
+  }
+
+  window.zenroStripWatch = watch;
+  new MutationObserver((records) => {
+    const names = records.map((record) => record.attributeName);
+
+    watch.renders += names.filter((name) => name === "data-renders").length;
+    watch.markChanges += names.some((name) => name !== "data-renders") ? 1 : 0;
+  }).observe(strip, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["data-renders", "aria-current", "data-hit", "aria-label"],
+  });
+}
+
 export type MarkClick = { ms: number; loaded: boolean };
 
 /* in page: frame-aligned click; ms until the focused turn paints */

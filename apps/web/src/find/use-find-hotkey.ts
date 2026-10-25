@@ -2,15 +2,8 @@ import { useEffect } from "react";
 
 import { IS_MAC } from "../palette/use-palette-hotkey.ts";
 import { FIND_INPUT_ID } from "./find-input.tsx";
+import { isFindKey } from "./find-keys.ts";
 import type { FindStore } from "./find-types.ts";
-
-type FindKey = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
-
-export function isFindKey(event: FindKey, mac: boolean): boolean {
-  const command = mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-
-  return command && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "f";
-}
 
 /* other fields keep their own ⌘F */
 export function findKeyAllowed(target: EventTarget | null): boolean {
