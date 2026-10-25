@@ -1,9 +1,8 @@
 use tauri::{AppHandle, Manager, State, Webview};
 
 use crate::platform::keychain;
-use crate::server::choice::Candidate;
-use crate::server::origin::{has_pair_token, origin_of};
-use crate::server::probe::{Probe, probe};
+use crate::server::choice::pair_candidate;
+use crate::server::origin::origin_of;
 use crate::shell::connect::{attach, connect};
 use crate::shell::own::start_own;
 use crate::shell::state::{Phase, Shell};
@@ -70,20 +69,8 @@ pub fn local_start(app: AppHandle, port: Option<u16>) {
 /* a pasted server address or pairing link */
 #[tauri::command]
 pub async fn local_connect(app: AppHandle, address: String) -> Result<(), String> {
-    let origin = origin_of(&address)?;
     let client = app.state::<Shell>().client.clone();
-
-    match probe(&client, &origin).await {
-        Probe::Zenro => {}
-        Probe::OtherService => return Err(format!("{origin} answers, but it is not Zenro")),
-        Probe::Unreachable => return Err(format!("{origin} does not answer")),
-    }
-
-    let pair_url = has_pair_token(&address).then(|| address.trim().to_owned());
-    let candidate = Candidate {
-        name: origin.clone(),
-        origin,
-    };
+    let (candidate, pair_url) = pair_candidate(&client, &address).await?;
 
     attach(&app, candidate, pair_url);
     Ok(())

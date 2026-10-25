@@ -7,6 +7,8 @@ use crate::shell::state::Shell;
 const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
 const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
 pub const PROBE_ENV: &str = "ZENRO_DESKTOP_PROBE";
+const LOCAL_PAGE: &str = "index.html";
+const LOCAL_URL: &str = "tauri://localhost/index.html";
 
 fn is_local(url: &Url) -> bool {
     url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost")
@@ -38,7 +40,7 @@ fn open_outside(url: &Url) {
 }
 
 pub fn local_page() -> WebviewUrl {
-    WebviewUrl::App("index.html".into())
+    WebviewUrl::App(LOCAL_PAGE.into())
 }
 
 pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, String> {
@@ -95,7 +97,7 @@ pub fn focus(window: &WebviewWindow) {
     let _ = window.set_focus();
 }
 
-fn shows_server(window: &WebviewWindow, origin: &str) -> bool {
+pub fn shows_server(window: &WebviewWindow, origin: &str) -> bool {
     window
         .url()
         .ok()
@@ -138,12 +140,8 @@ pub fn show_local(app: &AppHandle) -> Result<(), String> {
 
         if local {
             let _ = window.eval("window.zenroLocal?.refresh()");
-        } else if let WebviewUrl::App(path) = local_page() {
-            let url = format!("tauri://localhost/{}", path.display());
-
-            if let Ok(url) = Url::parse(&url) {
-                let _ = window.navigate(url);
-            }
+        } else if let Ok(url) = Url::parse(LOCAL_URL) {
+            let _ = window.navigate(url);
         }
     }
 

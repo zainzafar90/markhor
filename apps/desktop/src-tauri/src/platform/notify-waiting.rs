@@ -103,7 +103,7 @@ fn post(item: &Waiting) {
 }
 
 /* asks once; macOS remembers the answer */
-pub fn notify_waiting(_app: &AppHandle, fresh: &[Waiting]) {
+pub fn notify_waiting(fresh: &[Waiting]) {
     if READY.get() != Some(&true) {
         return;
     }

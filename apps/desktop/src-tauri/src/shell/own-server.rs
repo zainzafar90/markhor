@@ -60,17 +60,21 @@ pub async fn start_own(app: AppHandle, port: Option<u16>) {
 
     match spawn_server(&app).await {
         Ok(spawned) => {
-            let candidate = Candidate {
-                name: "Started by Zenro app".to_owned(),
-                origin: spawned.origin.clone(),
-            };
-
-            watch(&app, spawned.child, spawned.origin);
             app.state::<Shell>().lock().own_failures = 0;
-            attach(&app, candidate, Some(spawned.pair_url));
+            adopt(&app, spawned);
         }
         Err(message) => fail(&app, message),
     }
+}
+
+fn adopt(app: &AppHandle, spawned: Spawned) {
+    let candidate = Candidate {
+        name: "Started by Zenro app".to_owned(),
+        origin: spawned.origin.clone(),
+    };
+
+    watch(app, spawned.child, spawned.origin);
+    attach(app, candidate, Some(spawned.pair_url));
 }
 
 fn watch(app: &AppHandle, mut child: Child, origin: String) {
@@ -128,15 +132,7 @@ async fn restart(app: AppHandle, origin: String, mut failures: u32) {
 
         match spawn_server(&app).await {
             Ok(spawned) if spawned.origin == origin => return watch(&app, spawned.child, origin),
-            Ok(spawned) => {
-                let candidate = Candidate {
-                    name: "Started by Zenro app".to_owned(),
-                    origin: spawned.origin.clone(),
-                };
-
-                watch(&app, spawned.child, spawned.origin);
-                return attach(&app, candidate, Some(spawned.pair_url));
-            }
+            Ok(spawned) => return adopt(&app, spawned),
             Err(message) => {
                 log::warn!("restart of own server failed: {message}");
                 failures += 1;
