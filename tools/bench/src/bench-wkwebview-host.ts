@@ -1,5 +1,5 @@
 import { execFile, spawn } from "node:child_process";
-import { writeFile } from "node:fs/promises";
+import { mkdir, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
@@ -32,9 +32,29 @@ function systemWebContentPids(): Promise<Set<number>> {
   );
 }
 
-export async function buildHost(source: string, dir: string): Promise<string> {
-  const binary = join(dir, "wkwebview-host");
+async function modifiedMs(path: string): Promise<number | null> {
+  try {
+    return (await stat(path)).mtimeMs;
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return null;
+    }
 
+    throw error;
+  }
+}
+
+/* rebuilt only when the source is newer */
+export async function buildHost(source: string, outDir: string): Promise<string> {
+  const binary = join(outDir, "wkwebview-host");
+  const built = await modifiedMs(binary);
+
+  if (built !== null && built >= (await stat(source)).mtimeMs) {
+    return binary;
+  }
+
+  console.log("bench: compiling the WKWebView host");
+  await mkdir(outDir, { recursive: true });
   await run("swiftc", ["-O", "-o", binary, source], { timeout: 300_000 });
 
   return binary;

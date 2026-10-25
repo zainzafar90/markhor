@@ -1,4 +1,5 @@
 import { composerRun, type Run } from "./bench-composer.ts";
+import { withDataDir } from "./bench-data-dir.ts";
 import { compareGroups } from "./bench-engine-runs.ts";
 import {
   closeLanes,
@@ -9,27 +10,22 @@ import {
   type PerEngine,
 } from "./bench-engine.ts";
 import { REPO_ROOT, runMain } from "./bench-entry.ts";
+import { seedGroups, type GroupContext } from "./bench-group-context.ts";
 import { importRun } from "./bench-import.ts";
 import { inputRun } from "./bench-input.ts";
 import { layoutRun } from "./bench-layout.ts";
 import { machineInfo } from "./bench-machine.ts";
-import { parseOptions, type Group, type Sizes } from "./bench-options.ts";
+import { parseOptions, type Group } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
-import { findArtifacts, type Artifacts } from "./bench-server.ts";
+import { findArtifacts, withServer } from "./bench-server.ts";
 
-type GroupRun = (
-  lanes: readonly EngineBrowser[],
-  artifacts: Artifacts,
-  sizes: Sizes,
-) => Promise<PerEngine<Run>>;
-
-const GROUP_RUNS: Record<Group, GroupRun> = {
+const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run>>> = {
   phase: phaseRuns,
-  import: (lanes, artifacts) => importRun(lanes, artifacts),
+  import: importRun,
   composer: composerRun,
-  input: (lanes, artifacts) => inputRun(lanes, artifacts),
-  layout: (lanes, artifacts) => layoutRun(lanes, artifacts),
+  input: inputRun,
+  layout: layoutRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {
@@ -44,10 +40,24 @@ function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | nu
   return engine === "webkit" ? `${version} (${webkitBuild()})` : version;
 }
 
-async function main(): Promise<number> {
+async function runGroups(
+  groups: readonly Group[],
+  context: GroupContext,
+): Promise<PerEngine<Run>[]> {
+  const runs: PerEngine<Run>[] = [];
+
+  for (const group of groups) {
+    runs.push(await GROUP_RUNS[group](context));
+  }
+
+  return runs;
+}
+
+async function main(root: string): Promise<number> {
   const options = parseOptions(process.argv.slice(2));
   const artifacts = findArtifacts(REPO_ROOT);
   const startedAt = new Date();
+  const seeds = await seedGroups(artifacts, root, options.groups, options.sizes);
   const lanes = await launchLanes(options.engines);
 
   try {
@@ -55,13 +65,10 @@ async function main(): Promise<number> {
       { chromium: versionOf(lanes, "chromium"), webkit: versionOf(lanes, "webkit") },
       REPO_ROOT,
     );
-    const groups: PerEngine<Run>[] = [];
-
-    for (const group of options.groups) {
-      groups.push(await GROUP_RUNS[group](lanes, artifacts, options.sizes));
-    }
-
-    const compared = compareGroups(options.engines, groups);
+    const runs = await withServer(artifacts, (live) =>
+      runGroups(options.groups, { lanes, artifacts, sizes: options.sizes, seeds, live }),
+    );
+    const compared = compareGroups(options.engines, runs);
     const rows = compared.rows;
     const report = { startedAt, options, machine, ...compared };
     const written = await writeReport(REPO_ROOT, report);
@@ -76,4 +83,4 @@ async function main(): Promise<number> {
   }
 }
 
-runMain("bench", main);
+runMain("bench", () => withDataDir(main));

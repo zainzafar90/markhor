@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 
 import { withDataDir } from "./bench-data-dir.ts";
 import { REPO_ROOT, runMain } from "./bench-entry.ts";
@@ -20,9 +20,7 @@ async function main(): Promise<number> {
   const startedAt = new Date();
 
   return withDataDir(async (dir) => {
-    console.log("bench: compiling the WKWebView host");
-
-    const binary = await buildHost(SOURCE, dir);
+    const binary = await buildHost(SOURCE, join(REPO_ROOT, "target/bench"));
     const rows = await withDataDir(async (data) => {
       console.log(`bench: seeding 2 chats x ${sizes.messages} messages`);
 
