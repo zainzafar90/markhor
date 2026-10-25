@@ -5,18 +5,20 @@ use zenro_contract::ids::NativeSessionId;
 use zenro_contract::session_import::{ImportedRole, SessionReadiness, SessionRow};
 use zenro_contract::session_lines::{HEAD_BYTES, first_line, head_bytes};
 use zenro_contract::session_store::{
-    OPEN_WINDOW_MS, SessionCursor, SessionPage, SessionQuery, same_folder,
+    FolderMatch, OPEN_WINDOW_MS, SessionCursor, SessionPage, SessionQuery,
 };
 
 use crate::session_rollout::{Meta, Said, parse_meta, parse_said, string_field};
 use crate::session_walk::{Rollout, rollouts, stat_all};
 
 pub const UNTITLED: &str = "Imported session";
+const CWD_PROBE_BYTES: u64 = 4 * 1024;
 
 /* reads first lines until the page is full */
 pub fn list_page(root: &Path, query: &SessionQuery) -> io::Result<SessionPage> {
     let (paths, truncated) = rollouts(root)?;
     let mut rows = Vec::new();
+    let mut matcher = FolderMatch::default();
     let mut remaining = stat_all(paths)
         .into_iter()
         .filter(|rollout| {
@@ -32,7 +34,7 @@ pub fn list_page(root: &Path, query: &SessionQuery) -> io::Result<SessionPage> {
             break;
         };
 
-        if let Some(row) = session_row(&rollout, query) {
+        if let Some(row) = session_row(&rollout, query, &mut matcher) {
             rows.push(row);
         }
     }
@@ -70,11 +72,32 @@ pub fn read_meta(bytes: &[u8], complete: bool) -> Option<Meta> {
     })
 }
 
-fn session_row(rollout: &Rollout, query: &SessionQuery) -> Option<SessionRow> {
+/* most rollouts are other folders; 4 KiB tells */
+fn other_folder(rollout: &Rollout, query: &SessionQuery, matcher: &mut FolderMatch) -> bool {
+    let Ok((bytes, _)) = head_bytes(&rollout.path, CWD_PROBE_BYTES) else {
+        return false;
+    };
+    let first = bytes
+        .split(|byte| *byte == b'\n')
+        .next()
+        .unwrap_or_default();
+
+    string_field(first, "cwd").is_some_and(|cwd| !matcher.ours(&cwd, &query.folders))
+}
+
+fn session_row(
+    rollout: &Rollout,
+    query: &SessionQuery,
+    matcher: &mut FolderMatch,
+) -> Option<SessionRow> {
+    if other_folder(rollout, query, matcher) {
+        return None;
+    }
+
     let (bytes, complete) = head_bytes(&rollout.path, HEAD_BYTES)
         .inspect_err(|error| tracing::debug!(%error, "skipped an unreadable rollout"))
         .ok()?;
-    let ours = |cwd: Option<&str>| cwd.is_some_and(|cwd| same_folder(cwd, &query.folders));
+    let mut ours = |cwd: Option<&str>| cwd.is_some_and(|cwd| matcher.ours(cwd, &query.folders));
     let Some(meta) = read_meta(&bytes, complete) else {
         let first = bytes
             .split(|byte| *byte == b'\n')

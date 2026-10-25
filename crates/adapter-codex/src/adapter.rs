@@ -54,6 +54,12 @@ impl CodexAdapter {
     pub fn from_env() -> Self {
         Self::new(None, Timeouts::default())
     }
+
+    pub fn with_codex_home(mut self, home: PathBuf) -> Self {
+        self.sessions.root = Some(home);
+
+        self
+    }
 }
 
 impl Adapter for CodexAdapter {
