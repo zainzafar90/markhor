@@ -1227,6 +1227,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "zenro-adapter-pi"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+ "zenro-contract",
+]
+
+[[package]]
 name = "zenro-contract"
 version = "0.1.0"
 dependencies = [

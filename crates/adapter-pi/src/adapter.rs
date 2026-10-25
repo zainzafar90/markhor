@@ -1,0 +1,148 @@
+use std::path::PathBuf;
+use std::time::Duration;
+
+use tokio::sync::{mpsc, oneshot, watch};
+use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+
+use crate::drive::Channels;
+use crate::extension::GuardExtension;
+use crate::launch::{
+    BINARY_ENV, configured_binary, resolve_binary, spawn_pi, turn_args, valid_session_id,
+    validate_request,
+};
+use crate::reconcile::reconcile_session;
+use crate::reference::ReferenceGuard;
+use crate::session_file::PiDirs;
+use crate::turn::{TurnSetup, run_turn};
+
+const EVENT_BUFFER: usize = 256;
+const DECISION_BUFFER: usize = 16;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Timeouts {
+    pub handshake: Duration,
+    pub silence: Duration,
+    pub interrupt_grace: Duration,
+    pub kill_grace: Duration,
+}
+
+impl Default for Timeouts {
+    fn default() -> Self {
+        Self {
+            handshake: Duration::from_secs(60),
+            silence: Duration::from_secs(600),
+            interrupt_grace: Duration::from_secs(5),
+            kill_grace: Duration::from_secs(2),
+        }
+    }
+}
+
+pub struct PiAdapter {
+    binary: PathBuf,
+    timeouts: Timeouts,
+    dirs: PiDirs,
+    /* dropping this stops every live turn */
+    shutdown: watch::Sender<()>,
+}
+
+impl PiAdapter {
+    pub fn new(binary: Option<PathBuf>, timeouts: Timeouts, dirs: PiDirs) -> Self {
+        let (shutdown, _) = watch::channel(());
+
+        Self {
+            binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
+            timeouts,
+            dirs,
+            shutdown,
+        }
+    }
+
+    pub fn from_env() -> Self {
+        Self::new(None, Timeouts::default(), PiDirs::from_env())
+    }
+}
+
+impl Adapter for PiAdapter {
+    fn capabilities(&self) -> Capabilities {
+        Capabilities {
+            steer: false,
+            interrupt: true,
+        }
+    }
+
+    fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
+        validate_request(&request)?;
+
+        let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
+        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
+
+        let runtime = tokio::runtime::Handle::try_current()
+            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
+
+        let extension = match guard.roots().is_empty() {
+            true => None,
+            false => Some(GuardExtension::write()?),
+        };
+        let args = turn_args(&request, extension.as_ref().map(|e| e.path()).as_deref());
+        let (child, group, leader) = spawn_pi(&binary, &request.cwd, &args)?;
+
+        let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
+        let (interrupt_tx, interrupt_rx) = watch::channel(false);
+        let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
+        let (answers_tx, answers_rx) = mpsc::channel(DECISION_BUFFER);
+
+        let setup = TurnSetup {
+            request,
+            guard,
+            extension,
+            child,
+            group,
+            events: events_tx,
+            channels: Channels {
+                interrupt: interrupt_rx,
+                shutdown: self.shutdown.subscribe(),
+                decisions: decisions_rx,
+                answers: answers_rx,
+            },
+            timeouts: self.timeouts,
+        };
+
+        runtime.spawn(run_turn(setup));
+
+        Ok(TurnHandle {
+            events: events_rx,
+            interrupt: interrupt_tx,
+            decisions: decisions_tx,
+            answers: answers_tx,
+            process_group: Some(leader),
+        })
+    }
+
+    fn reconcile(
+        &self,
+        request: ReconcileRequest,
+    ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
+        if !valid_session_id(&request.native_session_id.0) {
+            return Err(AdapterError::InvalidRequest(
+                "native session id is not a valid pi session id".to_owned(),
+            ));
+        }
+
+        let runtime = tokio::runtime::Handle::try_current()
+            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
+
+        let dirs = self.dirs.clone();
+        let (sender, receiver) = oneshot::channel();
+
+        runtime.spawn_blocking(move || {
+            let verdict = reconcile_session(&dirs, &request);
+
+            if sender.send(verdict).is_err() {
+                tracing::debug!("reconcile answered after its receiver closed");
+            }
+        });
+
+        Ok(receiver)
+    }
+}
