@@ -1,0 +1,23 @@
+{
+  "name": "pilot-r3",
+  "seed": 20261025,
+  "repeats": 1,
+  "concurrency": 3,
+  "capMinutes": 45,
+  "maxInfraReruns": 2,
+  "bootstrapSamples": 10000,
+  "arms": ["single-claude", "single-codex", "handoff", "review"],
+  "tasks": [
+    "zenro-empty-query-number",
+    "zenro-open-chat-worktree",
+    "zenro-markdown-cache-prefix",
+    "zenro-scroll-follow",
+    "zenro-reconcile-every-boot",
+    "zenro-reconcile-session-id",
+    "zenro-queued-placement",
+    "semver-less-prerelease",
+    "packaging-unbounded-bounds",
+    "remeda-zip-data-last-empty"
+  ],
+  "pins": {}
+}
