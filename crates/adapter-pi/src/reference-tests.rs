@@ -55,7 +55,10 @@ fn tricks_resolve_back_into_the_reference() {
     ];
 
     for trick in tricks {
-        assert!(layout.guard.guarded_root(&trick).is_some(), "{trick}");
+        assert!(
+            layout.guard.guarded_root(&trick).unwrap().is_some(),
+            "{trick}"
+        );
     }
 }
 
@@ -75,8 +78,8 @@ fn dot_dot_is_lexical_before_symlinks_like_pi() {
     )
     .unwrap();
 
-    assert!(guard.guarded_root("away/../refs/a.ts").is_some());
-    assert!(guard.guarded_root("away/../a.ts").is_none());
+    assert!(guard.guarded_root("away/../refs/a.ts").unwrap().is_some());
+    assert!(guard.guarded_root("away/../a.ts").unwrap().is_none());
 }
 
 #[test]
@@ -84,12 +87,19 @@ fn project_files_and_lookalikes_stay_writable() {
     let layout = layout();
     let lookalike = layout.work.join("../refs-other/x.ts");
 
-    assert!(layout.guard.guarded_root("sub/x.ts").is_none());
-    assert!(layout.guard.guarded_root("link/../sub/x.ts").is_none());
+    assert!(layout.guard.guarded_root("sub/x.ts").unwrap().is_none());
+    assert!(
+        layout
+            .guard
+            .guarded_root("link/../sub/x.ts")
+            .unwrap()
+            .is_none()
+    );
     assert!(
         layout
             .guard
             .guarded_root(&lookalike.display().to_string())
+            .unwrap()
             .is_none()
     );
 }
@@ -108,4 +118,34 @@ fn bad_reference_folders_are_rejected() {
     }
 
     assert!(ReferenceGuard::new(&cwd, &[]).unwrap().roots().is_empty());
+}
+
+#[test]
+fn dangling_symlinks_into_a_reference_are_followed_and_loops_fail_closed() {
+    let layout = layout();
+    let link = |target: &str, name: &str| {
+        std::os::unix::fs::symlink(target, layout.work.join(name)).unwrap();
+    };
+    let refs = layout.work.join("../refs");
+
+    link(
+        &refs.join("cards/new.ts").display().to_string(),
+        "dangling.ts",
+    );
+    link("../refs/new-dir/b.ts", "relative.ts");
+    link("hop.ts", "chain.ts");
+    link("dangling.ts", "hop.ts");
+    link("loop-b", "loop-a");
+    link("loop-a", "loop-b");
+    link("nowhere/x.ts", "outside.ts");
+
+    for inside in ["dangling.ts", "relative.ts", "chain.ts"] {
+        assert!(
+            layout.guard.guarded_root(inside).unwrap().is_some(),
+            "{inside}"
+        );
+    }
+
+    assert!(layout.guard.guarded_root("outside.ts").unwrap().is_none());
+    assert!(layout.guard.guarded_root("loop-a").is_err());
 }

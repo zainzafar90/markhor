@@ -99,3 +99,14 @@ fn text_dialogs_take_free_text() {
         Dialog::Ignore
     ));
 }
+
+#[test]
+fn a_zero_timeout_never_expires_and_fractions_still_do() {
+    let dialog = |timeout: Value| {
+        asked(json!({ "id": "d", "method": "confirm", "title": "Go?", "timeout": timeout })).0
+    };
+
+    assert!(dialog(json!(0)).expires.is_none());
+    assert!(dialog(json!(1.5)).expires.is_some());
+    assert!(dialog(json!(-1)).expires.is_some());
+}

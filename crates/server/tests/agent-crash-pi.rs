@@ -10,9 +10,10 @@ use zenro_contract::command::CommandStatus;
 use zenro_contract::event::RunEndStatus;
 
 use support::agent_crash::{
-    AgentCrash, AgentRun, adapter_fixture, assert_settled, crash_agent, dispatched_at, read_lines,
-    recovered_text, run_end,
+    AgentCrash, AgentRun, adapter_fixture, assert_settled, crash_agent, read_lines, recovered_text,
+    run_end,
 };
+use support::recovery::database;
 
 const PROMPT: &str = "Say hello";
 
@@ -68,23 +69,27 @@ impl Rig {
         lines.next().unwrap().to_owned()
     }
 
-    /* synthetic pi history, timed at dispatch */
-    fn write_history(&self, data: &Path, said: Option<&str>) {
-        let at = dispatched_at(data);
+    /* synthetic pi history; each turn offset from dispatch */
+    fn write_history(&self, data: &Path, turns: &[Turn]) {
         let session = self.session();
-        let entry = |message: Value| {
-            json!({ "type": "message", "timestamp": at, "message": message }).to_string()
-        };
         let mut lines = vec![json!({ "type": "session", "version": 3, "id": session }).to_string()];
 
-        if let Some(said) = said {
+        for turn in turns {
+            let at = shifted(data, turn.offset);
+            let entry = |message: Value| {
+                json!({ "type": "message", "timestamp": at, "message": message }).to_string()
+            };
+
             lines.push(entry(
-                json!({ "role": "user", "content": [{ "type": "text", "text": said }] }),
+                json!({ "role": "user", "content": [{ "type": "text", "text": turn.said }] }),
             ));
-            lines.push(entry(json!({
-                "role": "assistant", "stopReason": "stop",
-                "content": [{ "type": "text", "text": "Recovered answer" }],
-            })));
+
+            if turn.answered {
+                lines.push(entry(json!({
+                    "role": "assistant", "stopReason": "stop",
+                    "content": [{ "type": "text", "text": "Recovered answer" }],
+                })));
+            }
         }
         let file = self.path(&format!(
             "sessions/2026-10-25T10-00-00-000Z_{session}.jsonl"
@@ -101,14 +106,39 @@ impl Rig {
     }
 }
 
-async fn crash_with_history(rig: &Rig, said: Option<&str>) -> AgentCrash {
-    crash_agent(&rig.run(), || rig.write_history(rig.data.path(), said)).await
+struct Turn<'a> {
+    /* SQLite time modifier from dispatch */
+    offset: &'a str,
+    said: &'a str,
+    answered: bool,
+}
+
+const fn turn<'a>(offset: &'a str, said: &'a str, answered: bool) -> Turn<'a> {
+    Turn {
+        offset,
+        said,
+        answered,
+    }
+}
+
+fn shifted(data: &Path, offset: &str) -> String {
+    database(data)
+        .query_row(
+            "SELECT strftime('%Y-%m-%dT%H:%M:%fZ', dispatched_at, ?1) FROM run_dispatches",
+            [offset],
+            |row| row.get(0),
+        )
+        .unwrap()
+}
+
+async fn crash_with_history(rig: &Rig, turns: &[Turn<'_>]) -> AgentCrash {
+    crash_agent(&rig.run(), || rig.write_history(rig.data.path(), turns)).await
 }
 
 #[tokio::test]
 async fn pi_kill_9_with_a_finished_turn_recovers_it() {
     let rig = Rig::new();
-    let crash = crash_with_history(&rig, Some(PROMPT)).await;
+    let crash = crash_with_history(&rig, &[turn("+0 seconds", PROMPT, true)]).await;
     let evidence = assert_settled(&crash, CommandStatus::Completed, "completed", 1).await;
 
     assert_eq!(evidence, "prompt found, pi finished the turn");
@@ -123,7 +153,7 @@ async fn pi_kill_9_with_a_finished_turn_recovers_it() {
 #[tokio::test]
 async fn pi_kill_9_with_no_prompt_saved_is_not_started() {
     let rig = Rig::new();
-    let crash = crash_with_history(&rig, None).await;
+    let crash = crash_with_history(&rig, &[]).await;
     let evidence = assert_settled(&crash, CommandStatus::Failed, "not_started", 1).await;
 
     assert_eq!(evidence, "prompt not found in pi's history");
@@ -141,10 +171,22 @@ async fn pi_kill_9_with_no_prompt_saved_is_not_started() {
 #[tokio::test]
 async fn pi_kill_9_after_an_extension_rewords_the_prompt_stays_unknown() {
     let rig = Rig::new();
-    let crash = crash_with_history(&rig, Some("Something else")).await;
+    let crash = crash_with_history(&rig, &[turn("+0 seconds", "Something else", true)]).await;
     let evidence = assert_settled(&crash, CommandStatus::DispatchUnknown, "unknown", 1).await;
 
     assert_eq!(evidence, "pi saved a different prompt since dispatch");
     assert_eq!(recovered_text(&crash).await, None);
     assert_eq!(rig.prompts_received(), 1, "the fake got one prompt");
+}
+
+#[tokio::test]
+async fn pi_kill_9_never_credits_an_earlier_same_text_turn() {
+    let rig = Rig::new();
+    let earlier = turn("-1 seconds", PROMPT, true);
+    let reworded = turn("+0 seconds", "continue Say hello", false);
+    let crash = crash_with_history(&rig, &[earlier, reworded]).await;
+    let evidence = assert_settled(&crash, CommandStatus::DispatchUnknown, "unknown", 1).await;
+
+    assert_eq!(evidence, "pi saved a different prompt since dispatch");
+    assert_eq!(recovered_text(&crash).await, None);
 }

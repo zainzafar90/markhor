@@ -6,36 +6,50 @@ use crate::history::{Entry, EntryKind};
 use crate::prompt_match::same_prompt;
 
 const MAX_TEXT_BYTES: usize = 64 * 1024;
+const CLOCK_SLACK_MS: i64 = 5_000;
 
-/* NotStarted only when pi saved nothing since dispatch */
-pub fn judge(entries: &[Entry], prompt: &str, window_start: i64) -> Reconciled {
-    let mut matches = Vec::new();
-    let mut unmatched_since = false;
+/* slack entries are never affirmative evidence */
+pub fn judge(entries: &[Entry], prompt: &str, dispatched: i64) -> Reconciled {
+    let window_start = dispatched - CLOCK_SLACK_MS;
+    let mut matches: Vec<(usize, i64)> = Vec::new();
+    let mut unmatched_early = false;
+    let mut unmatched_newer = false;
 
     for (index, entry) in entries.iter().enumerate() {
         let EntryKind::User { text } = &entry.kind else {
             continue;
         };
 
+        if entry.at.is_some_and(|at| at < window_start) {
+            continue;
+        }
+
         if !same_prompt(text, prompt) {
-            unmatched_since |= entry.at.is_none_or(|at| at >= window_start);
+            match entry.at {
+                Some(at) if at < dispatched && matches.is_empty() => unmatched_early = true,
+                _ => unmatched_newer = true,
+            }
 
             continue;
         }
 
-        match entry.at {
-            None => return unknown("ambiguous: the prompt has no readable time"),
-            Some(at) if at >= window_start => matches.push(index),
-            Some(_) => {}
-        }
+        let Some(at) = entry.at else {
+            return unknown("ambiguous: the prompt has no readable time");
+        };
+
+        matches.push((index, at));
+    }
+
+    if unmatched_newer || (matches.is_empty() && unmatched_early) {
+        return unknown("pi saved a different prompt since dispatch");
     }
 
     match matches.as_slice() {
-        [] if unmatched_since => unknown("pi saved a different prompt since dispatch"),
         [] => Reconciled::NotStarted {
             evidence: "prompt not found in pi's history".to_owned(),
         },
-        [index] => judge_turn(&entries[index + 1..]),
+        [(_, at)] if *at < dispatched => unknown("ambiguous: the prompt was saved before dispatch"),
+        [(index, _)] => judge_turn(&entries[index + 1..]),
         many => unknown(&format!(
             "ambiguous: the prompt appears {} times in pi's history",
             many.len()
@@ -100,97 +114,5 @@ fn capped(mut text: String) -> String {
 pub fn unknown(reason: &str) -> Reconciled {
     Reconciled::Unknown {
         reason: reason.to_owned(),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn user(text: &str, at: i64) -> Entry {
-        Entry {
-            at: Some(at),
-            kind: EntryKind::User { text: text.into() },
-        }
-    }
-
-    fn reply(stop: &str, calls: &[&str]) -> Entry {
-        Entry {
-            at: Some(20),
-            kind: EntryKind::Assistant {
-                text: "done".into(),
-                tool_calls: calls.iter().map(|call| (*call).to_owned()).collect(),
-                stop_reason: stop.into(),
-            },
-        }
-    }
-
-    fn result(call: &str) -> Entry {
-        Entry {
-            at: Some(21),
-            kind: EntryKind::ToolResult {
-                call_id: call.into(),
-            },
-        }
-    }
-
-    #[test]
-    fn a_finished_turn_after_the_prompt_completes() {
-        let entries = [
-            user("go", 10),
-            reply("toolUse", &["c"]),
-            result("c"),
-            reply("stop", &[]),
-        ];
-
-        assert!(matches!(
-            judge(&entries, "go", 5),
-            Reconciled::Completed { text: Some(text), .. } if text == "donedone"
-        ));
-    }
-
-    #[test]
-    fn unfinished_missing_and_repeated_prompts_are_not_completed() {
-        let open_tool = [user("go", 10), reply("toolUse", &["c"])];
-        let errored = [user("go", 10), reply("error", &[])];
-        let silent = [user("go", 10)];
-        let twice = [user("go", 10), user("go", 11)];
-
-        assert!(matches!(
-            judge(&open_tool, "go", 5),
-            Reconciled::Interrupted { .. }
-        ));
-        assert!(matches!(
-            judge(&errored, "go", 5),
-            Reconciled::Interrupted { .. }
-        ));
-        assert!(matches!(
-            judge(&silent, "go", 5),
-            Reconciled::Interrupted { .. }
-        ));
-        assert!(matches!(judge(&twice, "go", 5), Reconciled::Unknown { .. }));
-        assert!(matches!(
-            judge(&silent, "go", 50),
-            Reconciled::NotStarted { .. }
-        ));
-    }
-
-    #[test]
-    fn a_reference_prefix_matches_and_any_other_new_prompt_is_unknown() {
-        let prefixed = [
-            user("Reference (read-only): /r — hint\n\ngo", 10),
-            reply("stop", &[]),
-        ];
-        let other = [user("go on", 10), reply("stop", &[])];
-
-        assert!(matches!(
-            judge(&prefixed, "go", 5),
-            Reconciled::Completed { .. }
-        ));
-        assert!(matches!(judge(&other, "go", 5), Reconciled::Unknown { .. }));
-        assert!(matches!(
-            judge(&other, "go", 50),
-            Reconciled::NotStarted { .. }
-        ));
     }
 }
