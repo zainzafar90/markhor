@@ -5,11 +5,12 @@ use crate::bus::{Kind, Native};
 use crate::failure::Failure;
 use crate::normalize::{Normalizer, Step};
 use crate::payload::{content_text, error_text, tokens};
+use crate::steer_inbox::Steering;
 use crate::wire::tool_id;
 
 impl Normalizer {
     /* oldest first; anchor: our prompt or compaction */
-    pub fn reconcile(&mut self, messages: &[Value], anchor: &str) -> Step {
+    pub fn reconcile(&mut self, messages: &[Value], anchor: &str, steering: &mut Steering) -> Step {
         let mine = |message: &&Value| {
             matches!(
                 message.get("type").and_then(Value::as_str),
@@ -31,7 +32,7 @@ impl Normalizer {
             step.events.extend(self.compaction_seen());
         }
 
-        for message in &messages[start + 1..] {
+        for (index, message) in messages.iter().enumerate().skip(start + 1) {
             match message.get("type").and_then(Value::as_str) {
                 Some("assistant") => {
                     self.started = true;
@@ -40,7 +41,21 @@ impl Normalizer {
                 Some("idle") => {
                     step.end = Some(idle_outcome(message));
 
-                    break;
+                    let next_user = messages[index + 1..].iter().find(|message| {
+                        message.get("type").and_then(Value::as_str) == Some("user")
+                    });
+
+                    if !next_user.is_some_and(|user| steering.is_known(message_id(user))) {
+                        break;
+                    }
+                }
+                Some("user") if steering.is_known(message_id(message)) => {
+                    if let Some(command_id) = steering.delivered(message_id(message)) {
+                        step.events
+                            .push(AdapterEvent::SteerDelivered { command_id });
+                    }
+
+                    step.end = None;
                 }
                 Some("user") => break,
                 _ => {}
@@ -132,6 +147,13 @@ impl Normalizer {
 
         events
     }
+}
+
+fn message_id(message: &Value) -> &str {
+    message
+        .get("id")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
 }
 
 fn idle_outcome(message: &Value) -> Native {

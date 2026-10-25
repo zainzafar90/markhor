@@ -75,7 +75,8 @@ pub fn prompt_line(text: &str, images: Vec<Value>) -> String {
 
 /* id-less, as T3 sends it */
 pub fn steer_line(text: &str) -> String {
-    json!({ "type": "prompt", "message": text, "streamingBehavior": "steer" }).to_string()
+    /* steers must never start an idle run */
+    json!({ "type": "steer", "message": text }).to_string()
 }
 
 pub fn dialog_value_line(id: &Value, value: &str) -> String {

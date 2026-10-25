@@ -15,6 +15,8 @@ mod dialog_timeout;
 mod drive;
 #[path = "drive-dialog.rs"]
 mod drive_dialog;
+#[path = "drive-settle.rs"]
+mod drive_settle;
 #[path = "drive-state.rs"]
 mod drive_state;
 #[path = "drive-steer.rs"]

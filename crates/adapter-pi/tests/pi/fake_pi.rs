@@ -114,7 +114,7 @@ impl FakePi {
         let sent = self.sent();
 
         sent.into_iter()
-            .filter(|line| line["type"] == "prompt")
+            .filter(|line| line["type"] == "prompt" || line["type"] == "steer")
             .collect()
     }
 }

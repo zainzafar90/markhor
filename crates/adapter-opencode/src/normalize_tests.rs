@@ -101,8 +101,9 @@ fn reconcile_emits_only_what_the_stream_missed() {
         json!({"type": "idle", "id": "msg_i", "time": {"created": 3}, "outcome": "succeeded"}),
     ];
 
-    let step = normalizer.reconcile(&messages, "msg_u");
-    let again = normalizer.reconcile(&messages, "msg_u");
+    let mut steering = crate::steer_inbox::Steering::default();
+    let step = normalizer.reconcile(&messages, "msg_u", &mut steering);
+    let again = normalizer.reconcile(&messages, "msg_u", &mut steering);
 
     assert_eq!(
         step.events,
@@ -133,7 +134,7 @@ fn reconcile_emits_only_what_the_stream_missed() {
     );
     assert!(
         normalizer
-            .reconcile(&messages, "msg_missing")
+            .reconcile(&messages, "msg_missing", &mut steering)
             .events
             .is_empty()
     );
