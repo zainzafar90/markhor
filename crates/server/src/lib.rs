@@ -92,6 +92,9 @@ mod models {
 #[path = "project/project-module.rs"]
 mod project;
 
+#[path = "push/push-module.rs"]
+mod push;
+
 #[path = "question/question-module.rs"]
 mod question;
 
@@ -132,6 +135,8 @@ mod store {
     pub mod schema_limits;
     #[path = "store-schema-marks.rs"]
     pub mod schema_marks;
+    #[path = "store-schema-push.rs"]
+    pub mod schema_push;
     #[path = "store-schema-runs.rs"]
     pub mod schema_runs;
     #[path = "store-schema-settings.rs"]
