@@ -1,4 +1,5 @@
 use rusqlite::{Connection, params};
+use zenro_contract::agent_controls::{PermissionMode, PlanMode};
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::command::{CommandStatus, Receipt};
 use zenro_contract::event::{ApprovalStatus, TitleSource};
@@ -10,6 +11,7 @@ use crate::conversation::title::title_source_text;
 use crate::journal::append::to_i64;
 use crate::op_error::OpError;
 use crate::rebuild::blocks::EventRow;
+use crate::store::schema_controls::NATIVE_MODE;
 
 /* as append does for every event */
 pub fn touch_conversation(conn: &Connection, id: ConversationId, at: &str) -> Result<(), OpError> {
@@ -67,6 +69,25 @@ pub fn set_settings(
 ) -> Result<(), OpError> {
     set_conversation(conn, id, "subagents = ?2", Some(subagents.as_str()))?;
     set_conversation(conn, id, "default_model = ?2", Some(default_model))
+}
+
+/* created chats start in their agent's native mode */
+pub fn set_native_controls(conn: &Connection, id: ConversationId) -> Result<(), OpError> {
+    let defaults = format!("permission_mode = {NATIVE_MODE}, plan = 'off', effort = 'default'");
+
+    set_conversation(conn, id, &defaults, None)
+}
+
+pub fn set_controls(
+    conn: &Connection,
+    id: ConversationId,
+    mode: PermissionMode,
+    plan: PlanMode,
+    effort: &str,
+) -> Result<(), OpError> {
+    set_conversation(conn, id, "permission_mode = ?2", Some(mode.as_str()))?;
+    set_conversation(conn, id, "plan = ?2", Some(plan.as_str()))?;
+    set_conversation(conn, id, "effort = ?2", Some(effort))
 }
 
 pub fn insert_command(

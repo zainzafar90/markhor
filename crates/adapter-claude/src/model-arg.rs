@@ -17,6 +17,7 @@ pub fn model_arg(
 
 #[cfg(test)]
 mod tests {
+    use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
     use zenro_contract::chat_settings::Subagents;
 
     use super::*;
@@ -31,6 +32,11 @@ mod tests {
             resume,
             references: Vec::new(),
             subagents: Subagents::On,
+            controls: TurnControls {
+                permission_mode: PermissionMode::Ask,
+                plan: PlanMode::Off,
+                effort: None,
+            },
         }
     }
 

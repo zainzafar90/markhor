@@ -31,13 +31,13 @@ const QUERIES: [&str; 5] = ["Echo", "Recovered", "readme", "allowed", "denied"];
 const TAMPER: &str = "
 DELETE FROM block_search;
 DELETE FROM blocks;
-UPDATE command_states SET status = 'queued', run_id = NULL, resolution = NULL;
+UPDATE command_states SET status = 'queued', run_id = NULL, resolution = NULL, edited_text = NULL;
 UPDATE approvals SET status = 'pending', resolved_at = NULL;
 UPDATE questions SET status = 'pending', answers = '[]', answered_at = NULL;
 UPDATE conversations SET revision = 0, next_ordinal = 1, queue_paused_reason = 'tampered',
     resume_session_id = NULL, last_activity_at = 'x', title = 'tampered', title_source = NULL,
     project_id = NULL, worktree_id = NULL, archived_at = NULL, subagents = 'off',
-    default_model = 'tampered';
+    default_model = 'tampered', permission_mode = 'auto', plan = 'on', effort = 'x';
 DELETE FROM usage_checkpoints;
 DELETE FROM usage_limits;
 DELETE FROM worktrees;
@@ -166,6 +166,7 @@ async fn rebuild_recreates_every_page_summary_and_search() {
     interrupt_and_cancel(&client, &adapter).await;
     workspace_flow(&client, &support::workspace::home(&server)).await;
     usage_flow(&client, &adapter).await;
+    support::controls_flow::controls_flow(&client, &adapter).await;
 
     let recovered = create_conversation(&client).await;
     let outcome = "completed:Recovered answer";

@@ -1,5 +1,6 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
+use crate::agent_controls::TurnControls;
 use crate::chat_settings::Subagents;
 use crate::context_window::{Compaction, ContextFill, is_compact_command};
 use std::path::Path;
@@ -30,6 +31,7 @@ pub struct TurnRequest {
     pub references: Vec<ReferenceDir>,
     /* off: the agent cannot spawn its own */
     pub subagents: Subagents,
+    pub controls: TurnControls,
 }
 
 impl TurnRequest {

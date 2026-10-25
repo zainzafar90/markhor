@@ -7,6 +7,7 @@ use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::chat_settings::Subagents;
 
 use crate::configured_model::native_configured_model;
+use crate::control_args::{control_args, validate_controls};
 use crate::model_arg::model_arg;
 use crate::reference::ReferenceGuard;
 
@@ -45,7 +46,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
         return invalid("model name is not valid");
     }
 
-    Ok(())
+    validate_controls(&request.controls)
 }
 
 pub fn turn_args(
@@ -61,14 +62,14 @@ pub fn turn_args(
         "stream-json",
         "--verbose",
         "--include-partial-messages",
-        "--permission-mode",
-        "default",
-        "--permission-prompt-tool",
-        "stdio",
     ]
     .into_iter()
     .map(str::to_owned)
     .collect();
+
+    args.extend(control_args(&request.controls));
+    args.push("--permission-prompt-tool".to_owned());
+    args.push("stdio".to_owned());
 
     let session_flag = if request.resume {
         "--resume"

@@ -54,6 +54,7 @@ pub fn state_model(state: &Value) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+    use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
     use zenro_contract::chat_settings::Subagents;
     use zenro_contract::ids::{NativeSessionId, RunId};
 
@@ -67,6 +68,11 @@ mod tests {
             resume,
             references: Vec::new(),
             subagents: Subagents::Off,
+            controls: TurnControls {
+                permission_mode: PermissionMode::FullAccess,
+                plan: PlanMode::Off,
+                effort: None,
+            },
         }
     }
 

@@ -1,0 +1,31 @@
+import type { Block } from "../contract/block-contract.ts";
+import { userBlockId } from "../contract/block-ids.ts";
+import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { BlockIndex } from "./transcript-blocks.ts";
+
+type FoldLookup = Pick<BlockIndex, "get">;
+
+type QueueEvent = Extract<ZenroEvent, { type: "command.edited" | "queue.reordered" }>;
+
+type UserBlock = Extract<Block, { kind: "user_text" }>;
+
+function queuedBlock(lookup: FoldLookup, commandId: string | null): UserBlock | null {
+  const block = commandId === null ? undefined : lookup.get(userBlockId(commandId));
+
+  return block?.kind === "user_text" ? block : null;
+}
+
+/* the server swaps ordinals among queued messages */
+export function foldQueueEdit(event: QueueEvent, lookup: FoldLookup): Block[] {
+  if (event.type === "command.edited") {
+    const block = queuedBlock(lookup, event.command_id);
+
+    return block === null ? [] : [{ ...block, text: event.data.text }];
+  }
+
+  return event.data.moves.flatMap((move) => {
+    const block = queuedBlock(lookup, move.command_id);
+
+    return block === null ? [] : [{ ...block, ordinal: move.ordinal }];
+  });
+}

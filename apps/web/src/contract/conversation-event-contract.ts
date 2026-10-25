@@ -1,3 +1,4 @@
+import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 import { readExact, readOptionalUuid } from "./contract-reader.ts";
 import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
@@ -18,7 +19,7 @@ export type ConversationEventBody =
   | { type: "conversation.titled"; data: { title: string; source: TitleSource } }
   | {
       type: "conversation.settings_changed";
-      data: { subagents: Subagents; default_model: string };
+      data: AgentControls & { subagents: Subagents; default_model: string };
     }
   | { type: "conversation.marked"; data: ConversationMarks };
 
@@ -41,13 +42,14 @@ export function readConversationEvent(
   }
 
   if (type === "conversation.settings_changed") {
-    const data = readExact(value, path, ["subagents", "default_model"]);
+    const data = readExact(value, path, ["subagents", "default_model", ...CONTROL_KEYS]);
 
     return {
       type,
       data: {
         subagents: data.oneOf("subagents", SUBAGENTS),
         default_model: data.str("default_model"),
+        ...readControls(data),
       },
     };
   }

@@ -42,6 +42,7 @@ async fn v10_settings_events_gain_the_unchanged_default_model() {
         Event::ConversationSettingsChanged {
             subagents,
             default_model,
+            ..
         } => Some((subagents.as_str(), default_model.clone())),
         _ => None,
     });
@@ -59,5 +60,5 @@ async fn v10_settings_events_gain_the_unchanged_default_model() {
         )
         .unwrap();
 
-    assert_eq!((version, indexed), (13, true));
+    assert_eq!((version, indexed), (14, true));
 }

@@ -62,7 +62,11 @@ async fn a_turn_streams_text_and_reasoning_then_completes() {
 async fn usage_maps_pi_counts_and_keeps_unknown_unknown() {
     let fake = fake("turn", "text-turn.jsonl");
 
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, Some("opus")));
+    let mut request = fake.request(false, Some("opus"));
+
+    request.controls.effort = Some("high".to_owned());
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
     let events = collect(&mut handle).await;
 
     let Some(AdapterEvent::Usage(usage)) =
@@ -104,6 +108,11 @@ async fn usage_maps_pi_counts_and_keeps_unknown_unknown() {
         fake.args()
             .windows(2)
             .any(|pair| pair == ["--model", "opus"])
+    );
+    assert!(
+        fake.args()
+            .windows(2)
+            .any(|pair| pair == ["--thinking", "high"])
     );
 }
 

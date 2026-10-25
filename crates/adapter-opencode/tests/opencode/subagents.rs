@@ -3,12 +3,17 @@ use zenro_contract::adapter::TurnRequest;
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::ids::NativeSessionId;
 
+use crate::controls::ask_rules;
 use crate::fake_opencode::{FakeOpenCode, collect, fake, fake_with, fast_timeouts};
 
 const RESUMED: &str = "/api/session/ses_existing7";
 
 fn denial() -> Value {
     json!({"action": "subagent", "resource": "*", "effect": "deny"})
+}
+
+fn with_ask(rules: &[Value]) -> Vec<Value> {
+    [ask_rules().as_slice(), rules].concat()
 }
 
 fn request(fake: &FakeOpenCode, resume: bool, subagents: Subagents) -> TurnRequest {
@@ -34,8 +39,8 @@ async fn run(fake: &FakeOpenCode, request: TurnRequest) {
 #[tokio::test]
 async fn a_new_session_denies_subagents_only_when_off() {
     for (subagents, permissions) in [
-        (Subagents::Off, Some(json!([denial()]))),
-        (Subagents::On, None),
+        (Subagents::Off, with_ask(&[denial()])),
+        (Subagents::On, ask_rules()),
     ] {
         let fake = fake("text-turn");
 
@@ -43,30 +48,24 @@ async fn a_new_session_denies_subagents_only_when_off() {
 
         let body = &fake.calls("POST", "/api/session")[0]["body"];
 
-        assert_eq!(
-            body.get("permissions").cloned(),
-            permissions,
-            "{subagents:?}"
-        );
+        assert_eq!(body["permissions"], json!(permissions), "{subagents:?}");
     }
 }
 
 #[tokio::test]
 async fn a_resumed_session_gains_or_drops_only_our_denial() {
-    let user = json!({"action": "bash", "resource": "*", "effect": "ask"});
+    let user = json!({"action": "webfetch", "resource": "*", "effect": "ask"});
+    let ours = with_ask(&[denial()]);
+    let users_then = |rules: &[Value]| [std::slice::from_ref(&user), rules].concat();
     let cases = [
+        (vec![user.clone()], Subagents::Off, Some(users_then(&ours))),
+        (users_then(&ours), Subagents::Off, None),
         (
-            vec![user.clone()],
-            Subagents::Off,
-            Some(vec![user.clone(), denial()]),
-        ),
-        (vec![user.clone(), denial()], Subagents::Off, None),
-        (
-            vec![user.clone(), denial()],
+            users_then(&ours),
             Subagents::On,
-            Some(vec![user.clone()]),
+            Some(users_then(&ask_rules())),
         ),
-        (vec![user.clone()], Subagents::On, None),
+        (users_then(&ask_rules()), Subagents::On, None),
     ];
 
     for (existing, subagents, patched) in cases {

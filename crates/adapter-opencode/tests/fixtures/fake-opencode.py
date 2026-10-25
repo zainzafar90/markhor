@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
-# {events, messages}, start "hang", grandchild, prefix (new session ids),
-# permissions (rules an existing session already has).
+# {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent.
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py.
 import base64
@@ -149,12 +148,13 @@ class Handler(BaseHTTPRequestHandler):
             sessions[session] = {**(sessions.get(session) or {}), **body}
             return self.reply(204, None)
         if not tail:
-            rules = (sessions.get(session) or {}).get("permissions", conf.get("permissions", []))
-            model = (sessions.get(session) or {}).get("model") or {"providerID": "opencode", "id": "muse"}
-            return self.reply(200, {"data": {"id": session, "model": model, "permissions": rules}})
-        if tail == ["model"]:
-            sessions[session] = {**(sessions.get(session) or {}), "model": body["model"]}
-            return self.reply(200, {"data": {"id": session}})
+            saved = sessions.get(session) or {}
+            rules = saved.get("permissions", conf.get("permissions", []))
+            model = saved.get("model") or {"providerID": "opencode", "id": "muse"}
+            return self.reply(200, {"data": {"id": session, "model": model, "permissions": rules, "agent": saved.get("agent", conf.get("agent"))}})
+        if tail in (["model"], ["agent"]):
+            sessions[session] = {**(sessions.get(session) or {}), tail[0]: body[tail[0]]}
+            return self.reply(204 if tail == ["agent"] else 200, {"data": {"id": session}})
         if tail == ["message"]:
             listed = page(fill(scenario.get("messages", []), session), self.path)
             return self.reply(200, listed) if listed else self.reply(400, {"_tag": "InvalidCursorError"})

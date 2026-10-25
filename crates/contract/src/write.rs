@@ -108,3 +108,10 @@ pub struct ArchiveReply {
     pub archived: bool,
     pub worktree: Option<WorktreeRemoval>,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TitleSource {
+    Auto,
+    User,
+}

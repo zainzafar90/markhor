@@ -5,6 +5,7 @@ import type { ZenroEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
 import { foldAccepted } from "./transcript-fold-command.ts";
 import { foldCompacted } from "./transcript-fold-compaction.ts";
+import { foldQueueEdit } from "./transcript-fold-queue.ts";
 import { foldQuestionAnswered, foldQuestionAsked } from "./transcript-fold-question.ts";
 
 export type FoldLookup = {
@@ -126,6 +127,10 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
   switch (event.type) {
     case "command.accepted": {
       return foldAccepted(event, lookup);
+    }
+    case "command.edited":
+    case "queue.reordered": {
+      return foldQueueEdit(event, lookup);
     }
     case "command.resolved": {
       const status = event.data.action === "cancel" ? "cancelled" : "completed";

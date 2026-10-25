@@ -1,3 +1,4 @@
+import { nativeControls } from "../controls/agent-controls.ts";
 import type {
   ConversationCreatedReply,
   CreateConversation,
@@ -36,6 +37,7 @@ function newMockConversation(body: CreateConversation, placement: Placement): Mo
     harness: placement.harness,
     subagents: body.subagents ?? (placement.harness === "codex" ? "off" : "on"),
     defaultModel: "default",
+    controls: nativeControls(placement.harness),
     blocks: [],
     positions: new Map(),
     queue: [],

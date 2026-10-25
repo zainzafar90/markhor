@@ -14,6 +14,7 @@ pub struct SessionInfo {
     pub id: String,
     pub model: Option<String>,
     pub permissions: Vec<Value>,
+    pub agent: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -76,6 +77,7 @@ fn session_info(value: &Value) -> Result<SessionInfo, String> {
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default(),
+        agent: data.get("agent").and_then(Value::as_str).map(str::to_owned),
     })
 }
 
@@ -113,6 +115,17 @@ impl SessionApi {
             .map_err(|error| format!("could not set the OpenCode model: {error}"))?;
 
         success_json(&reply, "model change").map(|_| ())
+    }
+
+    pub async fn set_agent(&self, agent: &str) -> Result<(), String> {
+        let body = json!({ "agent": agent });
+
+        let reply = self
+            .call("POST", &self.path(&self.session, "/agent"), Some(&body))
+            .await
+            .map_err(|error| format!("could not switch the OpenCode agent: {error}"))?;
+
+        success_json(&reply, "agent switch").map(|_| ())
     }
 
     /* replaces the whole ruleset */
