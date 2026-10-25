@@ -5,6 +5,7 @@ use zenro_contract::adapter::AdapterEvent;
 
 use crate::ending::{TurnEnd, turn_end};
 use crate::items::{ToolItem, tool_item};
+use crate::rate_limits::updated_limits;
 use crate::usage::UsageTrack;
 use crate::wire::text_at;
 
@@ -78,6 +79,12 @@ impl Normalizer {
 
                 Normalized::default()
             }
+            "account/rateLimits/updated" => Normalized::events(
+                updated_limits(params)
+                    .map(AdapterEvent::LimitsObserved)
+                    .into_iter()
+                    .collect(),
+            ),
             "turn/started" => Normalized {
                 turn: Some(text_at(params, "/turn/id").to_owned()),
                 ..Normalized::default()
