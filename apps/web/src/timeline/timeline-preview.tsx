@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import type { CSSProperties, ReactElement } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import { turnPreviewKey } from "../environments/env-query-keys.ts";
 
 export type PreviewSpot = { ordinal: number; top: number; turns: number };
 
@@ -14,17 +15,9 @@ export function TimelinePreview(props: {
   const session = useAppSession();
   const { conversationId, spot } = props;
   const preview = useQuery({
-    queryKey: ["turn-preview", conversationId, spot.ordinal],
+    queryKey: turnPreviewKey(session.environment.key, conversationId, spot.ordinal),
     staleTime: Infinity,
-    queryFn: async () => {
-      const result = await session.api.turnPreview(conversationId, spot.ordinal);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryFn: () => apiValue(session, session.api.turnPreview(conversationId, spot.ordinal)),
   });
   const style: CSSProperties = { top: spot.top };
 

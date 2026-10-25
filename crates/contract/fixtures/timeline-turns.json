@@ -4,7 +4,7 @@
   "last_ordinal": 40,
   "groups": [
     { "ordinal": 1, "turns": 2 },
-    { "ordinal": 21, "turns": 2 },
+    { "ordinal": 21, "turns": 2, "bookmarked": true },
     { "ordinal": 40, "turns": 1 }
   ]
 }

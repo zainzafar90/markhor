@@ -157,6 +157,8 @@ pub enum Event {
     ConversationUnarchived {},
     #[serde(rename = "conversation.marked")]
     ConversationMarked(ConversationMarks),
+    #[serde(rename = "message.bookmarked")]
+    MessageBookmarked { block_id: BlockId, bookmarked: bool },
     #[serde(rename = "conversation.imported")]
     ConversationImported(SessionImported),
     #[serde(rename = "conversation.message_imported")]

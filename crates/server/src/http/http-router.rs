@@ -17,6 +17,7 @@ use crate::http::attachment_routes::{
     get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
     post_attachment_remove, put_attachment_content,
 };
+use crate::http::bookmark_routes::{get_bookmarks, post_bookmark};
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
@@ -74,6 +75,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/title", post(post_title))
         .route("/conversations/{id}/settings", post(post_settings))
         .route("/conversations/{id}/marks", post(post_marks))
+        .route(
+            "/conversations/{id}/bookmarks",
+            get(get_bookmarks).post(post_bookmark),
+        )
         .route("/conversations/{id}/blocks", get(get_blocks))
         .route("/conversations/{id}/find", get(get_find))
         .route("/conversations/{id}/turns", get(get_turns))

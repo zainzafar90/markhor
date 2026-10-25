@@ -24,6 +24,7 @@ function sources(files: readonly string[]): PaletteSources {
     themes: [],
     hits: [],
     files: fileItems("e", "c", files),
+    bookmarks: [],
   };
 }
 

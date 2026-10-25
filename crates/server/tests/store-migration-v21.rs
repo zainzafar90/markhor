@@ -40,7 +40,7 @@ async fn a_v20_server_gains_session_import_and_to_do_lists_and_keeps_its_chats()
         })
         .unwrap();
 
-    assert_eq!(version, 24);
+    assert_eq!(version, 25);
     assert_eq!(imported.status, 201, "{}", imported.body);
     assert_eq!(todos.value()["items"], serde_json::json!([]));
 }
