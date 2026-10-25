@@ -5,29 +5,14 @@ use zenro_contract::ids::StashId;
 use super::gone;
 use crate::op_error::OpError;
 
-/* Feature-local migration runs inside the writer transaction. */
-fn ensure_receipts(conn: &Connection) -> Result<(), OpError> {
-    conn.execute_batch(
-        "CREATE TABLE IF NOT EXISTS draft_stash_restores (
-            stash_id TEXT PRIMARY KEY,
-            request_id TEXT NOT NULL UNIQUE,
-            text TEXT
-        );",
-    )?;
-
-    Ok(())
-}
-
 pub fn take_stash(
     conn: &Connection,
     stash_id: StashId,
     request_id: Uuid,
 ) -> Result<String, OpError> {
-    ensure_receipts(conn)?;
-
     let stash_id = stash_id.to_string();
     let request_id = request_id.to_string();
-    let receipt: Option<(String, Option<String>)> = conn
+    let receipt: Option<(String, String)> = conn
         .query_row(
             "SELECT stash_id, text FROM draft_stash_restores WHERE request_id = ?1",
             [&request_id],
@@ -42,7 +27,7 @@ pub fn take_stash(
             ));
         }
 
-        return text.ok_or_else(gone);
+        return Ok(text);
     }
 
     let text: String = conn
@@ -67,16 +52,25 @@ pub fn acknowledge_stash(
     stash_id: StashId,
     request_id: Uuid,
 ) -> Result<(), OpError> {
-    ensure_receipts(conn)?;
-
+    let stash_id = stash_id.to_string();
     let acknowledged = conn.execute(
-        "UPDATE draft_stash_restores SET text = NULL WHERE stash_id = ?1 AND request_id = ?2",
-        params![stash_id.to_string(), request_id.to_string()],
+        "DELETE FROM draft_stash_restores WHERE stash_id = ?1 AND request_id = ?2",
+        params![stash_id, request_id.to_string()],
     )?;
 
-    if acknowledged == 0 {
+    if acknowledged == 0 && still_held(conn, &stash_id)? {
         return Err(gone());
     }
 
     Ok(())
+}
+
+/* no row left means an earlier ack won */
+fn still_held(conn: &Connection, stash_id: &str) -> Result<bool, OpError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM draft_stash_restores WHERE stash_id = ?1)
+             OR EXISTS (SELECT 1 FROM draft_stash WHERE stash_id = ?1)",
+        [stash_id],
+        |row| row.get(0),
+    )?)
 }

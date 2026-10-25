@@ -3,12 +3,13 @@ use zenro_contract::draft_stash::SaveStash;
 use zenro_contract::ids::StashId;
 
 use super::*;
-use crate::store::schema_stash::STASH_DDL;
+use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 
 fn stash() -> Connection {
     let conn = Connection::open_in_memory().unwrap();
 
     conn.execute_batch(STASH_DDL).unwrap();
+    conn.execute_batch(STASH_RESTORES_DDL).unwrap();
     conn
 }
 
@@ -81,6 +82,28 @@ fn take_returns_the_text_once_so_a_second_device_hears_already_restored() {
         zenro_contract::reply::ErrorCode::NotFound
     );
     assert!(remove_stash(&conn, id).is_err());
+}
+
+#[test]
+fn an_acknowledged_restore_deletes_its_receipt_so_no_restored_text_lingers() {
+    let conn = stash();
+    let id = save_stash(&conn, &body("park this"), None)
+        .unwrap()
+        .entry
+        .stash_id;
+    let request = Uuid::now_v7();
+
+    take_stash(&conn, id, request).unwrap();
+    acknowledge_stash(&conn, id, request).unwrap();
+    acknowledge_stash(&conn, id, request).unwrap();
+
+    let receipts: i64 = conn
+        .query_row("SELECT COUNT(*) FROM draft_stash_restores", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+
+    assert_eq!(receipts, 0);
 }
 
 #[test]
