@@ -131,6 +131,8 @@ mod store {
     pub mod restore_stage;
     #[path = "store-schema.rs"]
     pub mod schema;
+    #[path = "store-schema-harness.rs"]
+    pub mod schema_harness;
     #[path = "store-schema-runs.rs"]
     pub mod schema_runs;
     #[path = "store-schema-settings.rs"]

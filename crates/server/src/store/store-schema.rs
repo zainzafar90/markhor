@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 9;
+pub const SCHEMA_VERSION: i64 = 10;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (
@@ -40,7 +40,7 @@ CREATE TABLE conversations (
     next_ordinal INTEGER NOT NULL DEFAULT 1,
     queue_paused_reason TEXT,
     last_activity_at TEXT NOT NULL,
-    harness TEXT NOT NULL CHECK (harness IN ('claude', 'codex', 'opencode', 'fake')),
+    harness TEXT NOT NULL CHECK (harness IN ('claude', 'codex', 'opencode', 'pi', 'fake')),
     resume_session_id TEXT
 );
 
