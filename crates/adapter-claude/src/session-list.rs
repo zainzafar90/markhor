@@ -52,7 +52,7 @@ pub fn list_page(root: &Path, query: &SessionQuery) -> io::Result<SessionPage> {
     })
 }
 
-/* None: another folder, or nothing to import */
+/* None: unverified folder, or nothing to import */
 fn session_row(candidate: &Candidate, query: &SessionQuery) -> Option<SessionRow> {
     let row = |title: String, preview: Option<String>, readiness| SessionRow {
         native_session_id: NativeSessionId(candidate.id.clone()),
@@ -67,7 +67,7 @@ fn session_row(candidate: &Candidate, query: &SessionQuery) -> Option<SessionRow
     let head = match head_lines(&candidate.path, HEAD_BYTES) {
         Ok(head) => head,
         Err(error) => {
-            tracing::warn!(%error, "cannot verify claude session folder");
+            tracing::warn!(%error, id = %candidate.id, "cannot read claude session head");
 
             return None;
         }
@@ -75,7 +75,11 @@ fn session_row(candidate: &Candidate, query: &SessionQuery) -> Option<SessionRow
     let records: Vec<_> = head.iter().filter_map(|line| parse_record(line)).collect();
     let cwd = records.iter().find_map(|record| record.cwd.as_deref());
 
-    verify_folder(cwd, &query.folders).ok()?;
+    if let Err(error) = verify_folder(cwd, &query.folders) {
+        tracing::debug!(%error, id = %candidate.id, "claude session left out");
+
+        return None;
+    }
 
     let mut titles = Titles::default();
 

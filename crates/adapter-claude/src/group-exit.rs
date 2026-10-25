@@ -6,6 +6,7 @@ pub fn leader_exited(pid: libc::pid_t) -> bool {
     };
 
     /* observe exits without reaping the leader */
+    /* SAFETY: zeroed siginfo is valid; WNOWAIT never reaps */
     let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
     let status = unsafe {
         libc::waitid(
@@ -24,6 +25,7 @@ pub fn leader_exited(pid: libc::pid_t) -> bool {
         return false;
     }
 
+    /* SAFETY: signal 0 only checks existence */
     let exists = unsafe { libc::kill(pid, 0) };
 
     exists == -1 && io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
