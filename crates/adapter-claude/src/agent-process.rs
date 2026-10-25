@@ -13,6 +13,7 @@ use crate::group::ProcessGroup;
 use crate::parked_agent::ParkedClaude;
 use crate::reference::ReferenceGuard;
 use crate::stdin::{StdinLink, spawn_writer};
+use crate::wire_control::interrupt_request_line;
 
 /* what one process remembers across its turns */
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -168,4 +169,23 @@ pub async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Tim
         Ok(_) => group.release(),
         Err(error) => tracing::warn!(%error, "could not reap claude process"),
     }
+}
+
+/* cancel running work, then EOF, TERM, KILL */
+pub async fn end_parked(process: ClaudeProcess, timeouts: &Timeouts) {
+    let ClaudeProcess {
+        mut child,
+        group,
+        mut stdin,
+        carry,
+        ..
+    } = process;
+
+    if carry.busy() {
+        stdin.send(interrupt_request_line("zenro-release"));
+    }
+
+    group.settle_refresh().await;
+    stdin.close();
+    stop_process(&mut child, group, timeouts).await;
 }

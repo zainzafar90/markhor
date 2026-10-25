@@ -1,0 +1,21 @@
+{
+  "events": [
+    {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+    {"emit": "session.text.delta", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_before", "delta": "before"}},
+    {"steers": 1},
+    {"drop": true},
+    {"wait": "subscriber"},
+    {"sleep": 0.2},
+    {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}"}}
+  ],
+  "messages": [
+    {"type": "user", "id": "{{user}}", "text": "Say hello"},
+    {"type": "assistant", "id": "msg_before", "content": [{"type": "text", "text": "before"}]},
+    {"type": "idle", "outcome": "succeeded"},
+    {"type": "user", "id": "{{steer}}", "text": "also say after"},
+    {"type": "assistant", "id": "msg_after", "content": [{"type": "text", "text": "after"}]},
+    {"type": "idle", "outcome": "succeeded"},
+    {"type": "user", "id": "msg_foreign", "text": "other prompt"},
+    {"type": "assistant", "id": "msg_foreign_reply", "content": [{"type": "text", "text": "must not leak"}]}
+  ]
+}

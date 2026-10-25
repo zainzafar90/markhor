@@ -84,9 +84,8 @@ async fn three_steers_are_sent_as_pi_steer_prompts_and_delivered_in_order() {
     assert_eq!(
         prompts[1..],
         ["one", "two", "three"].map(|text| json!({
-            "type": "prompt",
+            "type": "steer",
             "message": text,
-            "streamingBehavior": "steer",
         }))
     );
 }
@@ -141,7 +140,13 @@ async fn an_unanswered_steer_holds_the_next_and_keeps_pi_from_parking() {
 
     assert!(delivered(&events).is_empty());
     assert!(!events.contains(&AdapterEvent::Parked), "{events:?}");
-    assert_eq!(*ended(&events), COMPLETED);
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Unknown,
+            error: Some(_),
+        }
+    ));
 
     let prompts = fake.prompts();
 

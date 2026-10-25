@@ -2,7 +2,7 @@ use serde_json::Value;
 use zenro_contract::adapter::{AdapterEvent, SteerInput};
 
 use crate::drive_state::{Driver, Phase};
-use crate::wire::{CLEAR_ID, command_line, steer_line};
+use crate::wire::steer_line;
 
 impl Driver {
     pub fn on_steer(&mut self, steer: SteerInput) {
@@ -31,18 +31,15 @@ impl Driver {
         }
 
         self.write_steer();
+
+        if self.phase == Phase::Settling {
+            self.settle_steers();
+        }
     }
 
     pub fn on_user_message(&mut self) {
         if let Some(command_id) = self.steers.on_user_message() {
             self.emit(vec![AdapterEvent::SteerDelivered { command_id }]);
-        }
-    }
-
-    /* a later warm turn must not run them */
-    pub fn clear_held_steers(&mut self) {
-        if self.steers.held_by_pi() {
-            self.stdin.send(command_line(CLEAR_ID, "clear_queue"));
         }
     }
 }

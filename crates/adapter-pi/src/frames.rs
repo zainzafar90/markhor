@@ -9,7 +9,7 @@ use crate::ending::{TurnEnd, settled_end};
 use crate::retry::endless_retry;
 use crate::session_state::switched_session;
 use crate::wire::{
-    COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame, text_at,
+    CLEAR_ID, COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, parse_frame, text_at,
 };
 
 /* events that prove the run is under way */
@@ -65,7 +65,14 @@ impl Driver {
 
                 None
             }
-            STATS_ID if self.phase == Phase::Settling => Some(self.finish(outcome.ok().as_ref())),
+            CLEAR_ID => self.on_clear_answer(outcome),
+            STATS_ID
+                if self.phase == Phase::Settling
+                    && !self.clear_pending
+                    && !self.steers.awaiting_answer() =>
+            {
+                Some(self.finish(outcome.ok().as_ref()))
+            }
             other => {
                 tracing::debug!(id = other, ?outcome, "ignored pi response");
 
@@ -124,8 +131,7 @@ impl Driver {
                 self.settled = Some(settled_end(&self.normalizer.stop, self.facts.interrupted));
                 self.phase = Phase::Settling;
                 self.settle_by = Instant::now() + self.timeouts.kill_grace;
-                self.clear_held_steers();
-                self.stdin.send(command_line(STATS_ID, "get_session_stats"));
+                self.settle_steers();
             }
             "extension_error" => tracing::warn!(
                 extension = %body["extensionPath"],

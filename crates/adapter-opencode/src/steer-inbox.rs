@@ -66,10 +66,23 @@ impl Steering {
     }
 
     pub fn delivered(&mut self, inbox: &str) -> Option<CommandId> {
+        if self.settled.contains(inbox) {
+            return None;
+        }
+
         let posting = self.posting.as_ref().filter(|post| post.inbox == inbox);
         let command_id = match posting {
             Some(post) => Some(post.command_id),
-            None => self.sent.remove(inbox),
+            None => self.sent.remove(inbox).or_else(|| {
+                let index = self
+                    .waiting
+                    .iter()
+                    .position(|(queued, _)| queued == inbox)?;
+
+                self.waiting
+                    .remove(index)
+                    .map(|(_, steer)| steer.command_id)
+            }),
         }?;
 
         self.settled.insert(inbox.to_owned());
