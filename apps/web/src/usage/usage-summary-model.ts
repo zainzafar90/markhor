@@ -28,15 +28,55 @@ const dollars = new Intl.NumberFormat("en-US", {
 
 const NO_USAGE: Cell = { text: "—", exact: "No run reported usage" };
 
-/* runs without usage make every sum a floor */
+/* missing or partial runs make sums a floor */
 export function isLowerBound(line: SummaryLine): boolean {
-  return line.unknown_runs > 0;
+  return line.unknown_runs > 0 || (line.partial_runs ?? 0) > 0;
 }
 
 export function lowerBoundNote(line: SummaryLine): string {
   const known = line.runs - line.unknown_runs;
+  const partial = line.partial_runs ?? 0;
+  const notes: string[] = [];
 
-  return `${line.unknown_runs} of ${line.runs} runs reported no usage; totals count the other ${known}.`;
+  if (line.unknown_runs > 0) {
+    notes.push(
+      `${line.unknown_runs} of ${line.runs} runs reported no usage; totals count the other ${known}.`,
+    );
+  }
+
+  if (partial > 0) {
+    notes.push(`${partial} of ${line.runs} runs left out sub-agent tokens.`);
+  }
+
+  return notes.join(" ");
+}
+
+/* null partial_runs: an older server can't tell */
+export function subAgentsMaybeMissing(lines: readonly SummaryLine[]): boolean {
+  return lines.some((line) => line.partial_runs === null);
+}
+
+function plural(count: number, word: string): string {
+  return `${whole.format(count)} ${word}${count === 1 ? "" : "s"}`;
+}
+
+export function chatUsageCell(line: SummaryLine): Cell {
+  if (line.runs === 0) {
+    return { text: "No runs yet", exact: "No run has started in this chat" };
+  }
+
+  if (line.counts === null) {
+    return { text: `${plural(line.runs, "run")} · usage unknown`, exact: NO_USAGE.exact };
+  }
+
+  const input = tokenCell(line, "uncached_input_tokens");
+  const output = tokenCell(line, "output_tokens");
+  const exact = `Input: ${input.exact}. Output: ${output.exact}.`;
+
+  return {
+    text: `${input.text} input · ${output.text} output · ${plural(line.runs, "run")}`,
+    exact: isLowerBound(line) ? `${exact} ${lowerBoundNote(line)}` : exact,
+  };
 }
 
 function bounded(text: string, line: SummaryLine): string {

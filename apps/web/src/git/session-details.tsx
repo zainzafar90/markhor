@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import type { WorktreeStatus } from "../contract/worktree-contract.ts";
 import { ENV_STATUS_LABEL, type EnvStatus } from "../environments/environment-status.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
+import { ChatUsageRow } from "../usage/chat-usage-row.tsx";
 import { WORKTREE_STATE_LABEL, worktreeCounts } from "../worktrees/worktree-labels.ts";
 import { PanelCard } from "./panel-card.tsx";
 
@@ -50,6 +51,7 @@ export function SessionDetails(props: {
             </span>
           </DetailRow>
         )}
+        {workspace.summary && <ChatUsageRow conversationId={workspace.summary.conversation_id} />}
         {worktree && (
           <DetailRow label="Worktree">
             <span className={`state-pill state-${worktree.state}`}>

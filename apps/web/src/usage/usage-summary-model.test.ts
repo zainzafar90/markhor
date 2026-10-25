@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { TokenCounts } from "../contract/usage-contract.ts";
-import { costCell, isLowerBound, lowerBoundNote, tokenCell } from "./usage-summary-model.ts";
+import {
+  chatUsageCell,
+  costCell,
+  isLowerBound,
+  lowerBoundNote,
+  subAgentsMaybeMissing,
+  tokenCell,
+} from "./usage-summary-model.ts";
 
 const COUNTS: TokenCounts = {
   uncached_input_tokens: 41_234,
@@ -15,7 +22,7 @@ const COUNTS: TokenCounts = {
 };
 
 test("complete sums show as exact compact numbers", () => {
-  const line = { runs: 3, unknown_runs: 0, counts: COUNTS };
+  const line = { runs: 3, unknown_runs: 0, partial_runs: 0, counts: COUNTS };
 
   assert.deepEqual(tokenCell(line, "uncached_input_tokens"), {
     text: "41.2K",
@@ -27,7 +34,7 @@ test("complete sums show as exact compact numbers", () => {
 });
 
 test("runs without usage turn every sum into a labelled lower bound", () => {
-  const line = { runs: 3, unknown_runs: 1, counts: COUNTS };
+  const line = { runs: 3, unknown_runs: 1, partial_runs: 0, counts: COUNTS };
 
   assert.equal(tokenCell(line, "uncached_input_tokens").text, "≥41.2K");
   assert.equal(tokenCell(line, "uncached_input_tokens").exact, "At least 41,234 tokens");
@@ -36,14 +43,52 @@ test("runs without usage turn every sum into a labelled lower bound", () => {
 });
 
 test("unknown fields and unknown sums show a dash, never zero", () => {
-  const known = { runs: 1, unknown_runs: 0, counts: COUNTS };
-  const none = { runs: 2, unknown_runs: 2, counts: null };
+  const known = { runs: 1, unknown_runs: 0, partial_runs: 0, counts: COUNTS };
+  const none = { runs: 2, unknown_runs: 2, partial_runs: 0, counts: null };
 
   assert.equal(tokenCell(known, "cache_read_tokens").text, "—");
   assert.equal(tokenCell(none, "output_tokens").exact, "No run reported usage");
   assert.equal(costCell(none).text, "—");
   assert.equal(
-    costCell({ runs: 1, unknown_runs: 0, counts: { ...COUNTS, reported_cost_usd: null } }).exact,
+    costCell({
+      runs: 1,
+      unknown_runs: 0,
+      partial_runs: 0,
+      counts: { ...COUNTS, reported_cost_usd: null },
+    }).exact,
     "The agent didn't report a cost",
+  );
+});
+
+test("runs missing sub-agent tokens make exact-looking sums lower bounds", () => {
+  const line = { runs: 3, unknown_runs: 0, partial_runs: 2, counts: COUNTS };
+
+  assert.equal(isLowerBound(line), true);
+  assert.equal(tokenCell(line, "output_tokens").text, "≥1.86M");
+  assert.equal(lowerBoundNote(line), "2 of 3 runs left out sub-agent tokens.");
+  assert.equal(
+    lowerBoundNote({ ...line, unknown_runs: 1 }),
+    "1 of 3 runs reported no usage; totals count the other 2. 2 of 3 runs left out sub-agent tokens.",
+  );
+});
+
+test("the sub-agent caveat shows only when an older server can't say", () => {
+  const exact = { runs: 1, unknown_runs: 0, partial_runs: 0, counts: COUNTS };
+  const older = { ...exact, partial_runs: null };
+
+  assert.equal(subAgentsMaybeMissing([exact]), false);
+  assert.equal(subAgentsMaybeMissing([exact, older]), true);
+  assert.equal(isLowerBound(older), false);
+});
+
+test("a chat's line names runs and marks partial totals", () => {
+  const line = { runs: 1, unknown_runs: 0, partial_runs: 1, counts: COUNTS };
+
+  assert.equal(chatUsageCell(line).text, "≥41.2K input · ≥1.86M output · 1 run");
+  assert.match(chatUsageCell(line).exact, /left out sub-agent tokens/);
+  assert.equal(chatUsageCell({ ...line, runs: 0, counts: null }).text, "No runs yet");
+  assert.equal(
+    chatUsageCell({ runs: 2, unknown_runs: 2, partial_runs: 0, counts: null }).text,
+    "2 runs · usage unknown",
   );
 });
