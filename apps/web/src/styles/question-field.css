@@ -28,9 +28,12 @@ legend.question-band + * {
 
 .question-header,
 .question-hint {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
   font-weight: 500;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
 }
 
 .question-text {
@@ -42,7 +45,7 @@ legend.question-band + * {
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
+  border-top: var(--hairline) solid var(--border);
 }
 
 .question-option {
@@ -50,9 +53,13 @@ legend.question-band + * {
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
-.question-option:hover,
+.question-option:hover {
+  background: var(--bg-hover);
+}
+
 .question-option:has(input:checked) {
   background: var(--bg-hover);
+  box-shadow: inset 2px 0 0 var(--accent-tint);
 }
 
 .question-option input {
@@ -60,7 +67,7 @@ legend.question-band + * {
   width: 16px;
   height: 16px;
   margin: 2px 0 0;
-  accent-color: var(--tone-blue);
+  accent-color: var(--accent-tint);
 }
 
 .question-option-body {
@@ -84,7 +91,7 @@ legend.question-band + * {
   flex: none;
   min-width: var(--badge-line);
   padding: 0 var(--space-1);
-  border: 1px solid var(--border-strong);
+  border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-xs);
   color: var(--text-muted);
   font-family: var(--font-mono);
@@ -118,7 +125,7 @@ legend.question-band + * {
 }
 
 .question-mark[data-on] {
-  border: 5px solid var(--tone-blue);
+  border: 5px solid var(--accent-tint);
 }
 
 .question-other-input {
@@ -126,7 +133,7 @@ legend.question-band + * {
   min-width: 0;
   height: var(--control-height);
   padding: 0 var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);

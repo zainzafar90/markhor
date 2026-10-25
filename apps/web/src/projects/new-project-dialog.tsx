@@ -4,6 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
+import { Segmented } from "../ui/segmented.tsx";
 import { FolderBrowser } from "./folder-browser.tsx";
 import { CloneProjectForm, CreateProjectForm } from "./project-forms.tsx";
 import { useProjectSubmit } from "./use-project-submit.ts";
@@ -33,26 +34,21 @@ function ProjectTabs(props: { session: AppSession; onClose(): void }): ReactElem
 
   return (
     <>
-      <div className="tabs" role="tablist" aria-label="How to add the project">
-        {tabs.map((each) => (
-          <button
-            key={each}
-            type="button"
-            role="tab"
-            className="tab"
-            aria-selected={tab === each}
-            onClick={() => setTab(each)}
-          >
-            {TAB_LABEL[each]}
-          </button>
-        ))}
+      <div className="tabs">
+        <Segmented<Tab>
+          label="How to add the project"
+          options={tabs.map((each) => ({ value: each, label: TAB_LABEL[each] }))}
+          value={tab}
+          stretch
+          onChange={setTab}
+        />
         {!more && (
-          <button type="button" className="tab tab-more" onClick={() => setMore(true)}>
+          <button type="button" className="button quiet" onClick={() => setMore(true)}>
             More…
           </button>
         )}
       </div>
-      <div role="tabpanel" className="tab-panel">
+      <div className="tab-panel">
         {tab === "create" && <CreateProjectForm {...forms} />}
         {tab === "clone" && <CloneProjectForm {...forms} />}
         {tab === "open" && (

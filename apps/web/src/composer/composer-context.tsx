@@ -7,7 +7,7 @@ import type { Harness } from "../contract/harness-contract.ts";
 import { diffQuery } from "../git/use-diff.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
-import "../styles/composer-footer.css";
+import "../styles/composer-context.css";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 
 /* branch shows once known; the diff fills it in */
@@ -27,7 +27,7 @@ function WorkspaceChips(props: {
 
   return (
     <span className="composer-chips">
-      {multiEnv && <span className="composer-chip">{envLabel}</span>}
+      {multiEnv && <span className="composer-chip composer-chip-env">{envLabel}</span>}
       {project && (
         <span className="composer-chip" title={project.path}>
           <FolderIcon size={13} />
@@ -40,15 +40,13 @@ function WorkspaceChips(props: {
           {branch}
         </span>
       )}
-      {worktree?.kind === "folder" && (
-        <span className="composer-chip composer-chip-tag">Worktree</span>
-      )}
+      {worktree?.kind === "folder" && <span className="badge badge-blue">Worktree</span>}
     </span>
   );
 }
 
 /* model shows once a run starts here */
-export function ComposerFooter(props: {
+export function ComposerContext(props: {
   store: TranscriptStore;
   conversationId: string;
   harness: Harness | null;
@@ -58,7 +56,7 @@ export function ComposerFooter(props: {
   const model = useSyncExternalStore(store.blocks.subscribeAny, store.runClock.model);
 
   return (
-    <div className="composer-footer">
+    <div className="composer-context">
       <WorkspaceChips conversationId={props.conversationId} workspace={props.workspace} />
       {(harness !== null || model !== null) && (
         <span className="composer-agent">

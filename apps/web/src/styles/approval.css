@@ -1,15 +1,10 @@
 .approval {
   margin: var(--space-2) 0;
   padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--bg-raised);
   font-size: var(--text-sm);
-}
-
-.approval-pending {
-  border-color: var(--tone-amber);
-  background: var(--tone-amber-bg);
 }
 
 .approval-head {
@@ -21,24 +16,36 @@
 }
 
 .approval-tool {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
 .approval-state {
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-active);
   color: var(--text-muted);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: var(--badge-line);
+  text-transform: uppercase;
 }
 
 .approval-state-pending {
+  background: var(--tone-amber-bg);
   color: var(--tone-amber);
 }
 
 .approval-state-allowed {
+  background: var(--tone-green-bg);
   color: var(--tone-green);
 }
 
 .approval-state-denied {
+  background: var(--tone-red-bg);
   color: var(--tone-red);
 }
 
@@ -46,8 +53,9 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   overflow-x: auto;
+  border: var(--hairline) solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
+  background: var(--code-bg);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: var(--leading-tight);
@@ -97,13 +105,16 @@
   display: block;
   margin: 0 auto;
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--tone-amber);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid color-mix(in srgb, var(--tone-amber) 50%, transparent);
+  border-radius: var(--radius-sm);
   background: var(--tone-amber-bg);
   box-shadow: var(--shadow-raised);
-  color: var(--text);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  color: var(--tone-amber);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 

@@ -12,10 +12,16 @@
   margin: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: var(--bg-raised);
   font-size: var(--text-sm);
+}
+
+/* waiting on you: an amber rule on the left */
+.agent-card.agent-card:is(.question-pending, .approval-pending) {
+  border-color: color-mix(in srgb, var(--tone-amber) 45%, var(--border-strong));
+  border-left: 2px solid var(--tone-amber);
 }
 
 .agent-card-enter {
@@ -31,7 +37,8 @@
 
 .agent-card-band {
   padding: var(--space-3) var(--space-4);
-  background: var(--card-band-bg);
+  border-bottom: var(--hairline) solid var(--border);
+  background: var(--bg-subtle);
   font-size: var(--text-md);
   font-weight: 500;
 }
@@ -41,12 +48,13 @@
   justify-content: flex-end;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
+  border-top: var(--hairline) solid var(--border);
 }
 
 .agent-card-note {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
+  border-top: var(--hairline) solid var(--border);
   color: var(--text-muted);
   font-size: var(--text-xs);
 }
@@ -65,23 +73,23 @@
 
 .agent-card .approval-actions {
   margin: 0;
-  padding-top: 0;
 }
 
 .agent-card .kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: 16px;
+  height: 16px;
   margin-left: 2px;
   padding: 0 3px;
-  border: 1px solid currentColor;
+  border: var(--hairline) solid currentColor;
   border-radius: var(--radius-xs);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
   line-height: 1;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .button .kbd:first-of-type {
@@ -92,17 +100,21 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 2px var(--space-3) 2px var(--space-2);
-  border: 1px solid var(--attention-border);
-  border-radius: 999px;
-  color: var(--attention-text);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  height: 20px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--tone-amber-bg);
+  color: var(--tone-amber);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .attention-pill::before {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--tone-amber);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone-amber) 25%, transparent);

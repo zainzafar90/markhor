@@ -1,0 +1,75 @@
+.detail-rows {
+  display: flex;
+  flex-direction: column;
+  margin: calc(-1 * var(--space-1)) 0;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 7px 0;
+}
+
+.detail-row + .detail-row {
+  border-top: var(--hairline) solid var(--border);
+}
+
+.detail-row dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.env-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone-gray);
+}
+
+.env-dot-online {
+  background: var(--tone-green);
+}
+
+.env-dot-connecting {
+  background: var(--tone-amber);
+}
+
+.env-dot-unauthorized {
+  background: var(--tone-red);
+}
+
+.state-pill {
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: var(--badge-line);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.state-active {
+  background: var(--tone-blue-bg);
+  color: var(--tone-blue);
+}
+
+.state-merged {
+  background: var(--tone-green-bg);
+  color: var(--tone-green);
+}
+
+.state-abandoned {
+  background: var(--tone-amber-bg);
+  color: var(--tone-amber);
+}

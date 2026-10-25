@@ -10,7 +10,7 @@ export const ELSEWHERE_SECTION = "elsewhere";
 
 /* one entry per line the sidebar draws */
 export type SidebarItem =
-  | { kind: "heading"; section: "projects" | "chats"; key: string }
+  | { kind: "heading"; section: "projects" | "chats"; key: string; count: number }
   | { kind: "project"; key: string; group: ProjectGroup; collapsed: boolean }
   | { kind: "row"; key: string; row: ChatRow; nested: boolean }
   | { kind: "settled"; key: string; section: string; count: number; open: boolean }
@@ -86,10 +86,20 @@ function tailItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
 
 export function sidebarItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
   return [
-    { kind: "heading", section: "projects", key: "heading:projects" },
+    {
+      kind: "heading",
+      section: "projects",
+      key: "heading:projects",
+      count: groups.projects.length,
+    },
     ...projectItems(groups, folds),
     ...tailItems(groups, folds),
-    { kind: "heading", section: "chats", key: "heading:chats" },
+    {
+      kind: "heading",
+      section: "chats",
+      key: "heading:chats",
+      count: groups.chats.active.length + groups.chats.settled.length,
+    },
     ...sectionRows(CHATS_SECTION, groups.chats, folds, false),
   ];
 }

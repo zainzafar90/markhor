@@ -1,6 +1,7 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { ArchiveIcon, Icon } from "../art/icon.tsx";
+import { Tooltip } from "../ui/tooltip.tsx";
 
 export type SidebarMode = "chats" | "settings";
 
@@ -48,50 +49,52 @@ function SettingsIcon(): ReactElement {
   );
 }
 
+const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
+
+function RailButton(props: {
+  label: string;
+  pressed?: boolean;
+  keys?: { aria: string; cap: string };
+  onClick(): void;
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <Tooltip label={props.label} keycap={props.keys?.cap}>
+      <button
+        type="button"
+        className="rail-button"
+        aria-label={props.label}
+        aria-pressed={props.pressed}
+        aria-keyshortcuts={props.keys?.aria}
+        onClick={props.onClick}
+      >
+        {props.children}
+      </button>
+    </Tooltip>
+  );
+}
+
 /* the rail on desktop; the drawer header on phones */
 export function SidebarRail(props: RailProps & { className: string }): ReactElement {
   return (
     <div className={props.className} role="toolbar" aria-label="Sidebar modes">
-      <button
-        type="button"
-        className="rail-button"
-        aria-label="Chats"
-        title="Chats"
-        aria-pressed={props.mode === "chats"}
-        onClick={props.onChats}
-      >
+      <RailButton label="Chats" pressed={props.mode === "chats"} onClick={props.onChats}>
         <ChatIcon />
-      </button>
-      <button
-        type="button"
-        className="rail-button"
-        aria-label="Search"
-        title="Search"
+      </RailButton>
+      <RailButton
+        label="Search"
+        keys={IS_MAC ? { aria: "Meta+K", cap: "⌘K" } : { aria: "Control+K", cap: "Ctrl K" }}
         onClick={props.onSearch}
       >
         <SearchIcon />
-      </button>
+      </RailButton>
       <span className="rail-spacer" />
-      <button
-        type="button"
-        className="rail-button"
-        aria-label="Archived chats"
-        title="Archived chats"
-        aria-pressed={props.archivedOpen}
-        onClick={props.onArchived}
-      >
+      <RailButton label="Archived chats" pressed={props.archivedOpen} onClick={props.onArchived}>
         <ArchiveIcon />
-      </button>
-      <button
-        type="button"
-        className="rail-button"
-        aria-label="Settings"
-        title="Settings"
-        aria-pressed={props.mode === "settings"}
-        onClick={props.onSettings}
-      >
+      </RailButton>
+      <RailButton label="Settings" pressed={props.mode === "settings"} onClick={props.onSettings}>
         <SettingsIcon />
-      </button>
+      </RailButton>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { readDraft, writeDraft } from "./composer-draft.ts";
-import { ComposerFooter } from "./composer-footer.tsx";
+import { ComposerContext } from "./composer-context.tsx";
 import { sendChatMessage } from "./composer-send.ts";
 
 type SendError = { kind: "none" } | { kind: "failed"; message: string };
@@ -63,50 +63,51 @@ export function Composer(props: {
   }
 
   return (
-    <>
-      <form className="composer" onSubmit={send}>
-        <label htmlFor={inputId} className="visually-hidden">
-          Message
-        </label>
-        <textarea
-          id={inputId}
-          className="composer-input"
-          rows={1}
-          placeholder={
-            activeRunId
-              ? "Queue a follow-up…"
-              : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
-          }
-          value={text}
-          onChange={(event) => update(event.target.value)}
-          onKeyDown={onKeyDown}
-        />
-        <div className="composer-bar">
-          <span className="composer-hint">
-            {error.kind === "failed" ? (
-              <span role="alert" className="message-error">
-                {error.message}
-              </span>
-            ) : (
-              "Enter to send · Shift+Enter for a new line"
-            )}
-          </span>
-          {activeRunId && (
-            <button type="button" className="button" onClick={stop}>
-              Stop
-            </button>
-          )}
-          <button type="submit" className="button primary" disabled={!canSend}>
-            Send
-          </button>
-        </div>
-      </form>
-      <ComposerFooter
+    <form className="composer" onSubmit={send}>
+      <ComposerContext
         store={props.store}
         conversationId={props.conversationId}
         harness={props.harness}
         workspace={props.workspace}
       />
-    </>
+      <label htmlFor={inputId} className="visually-hidden">
+        Message
+      </label>
+      <textarea
+        id={inputId}
+        className="composer-input"
+        rows={1}
+        placeholder={
+          activeRunId
+            ? "Queue a follow-up…"
+            : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
+        }
+        value={text}
+        onChange={(event) => update(event.target.value)}
+        onKeyDown={onKeyDown}
+      />
+      <div className="composer-bar">
+        <span className="composer-hint">
+          {error.kind === "failed" ? (
+            <span role="alert" className="message-error">
+              {error.message}
+            </span>
+          ) : (
+            "Enter to send · Shift+Enter for a new line"
+          )}
+        </span>
+        {activeRunId && (
+          <button type="button" className="button" onClick={stop}>
+            Stop
+          </button>
+        )}
+        <button type="submit" className="button primary" disabled={!canSend}>
+          Send
+          <kbd className="kbd" aria-hidden="true">
+            ↵
+          </kbd>
+        </button>
+      </div>
+    </form>
   );
 }
