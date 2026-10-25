@@ -1,13 +1,50 @@
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStderr, ChildStdout};
 use tokio::time::timeout;
-use zenro_contract::adapter::TurnEndStatus;
+use zenro_contract::adapter::{TurnEndStatus, TurnRequest};
 
 use crate::adapter::Timeouts;
 use crate::ending::TurnEnd;
 use crate::group::ProcessGroup;
+use crate::parked_agent::ParkedClaude;
 use crate::reference::ReferenceGuard;
 use crate::stdin::{StdinLink, spawn_writer};
+
+/* what one process remembers across its turns */
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Carry {
+    /* from the first init; re-reported on reuse */
+    pub model: Option<String>,
+    pub reports_lifecycle: bool,
+    /* a turn nobody asked for is running */
+    pub wake_open: bool,
+    pub background_tasks: usize,
+    /* control requests read while parked */
+    pub held: Vec<String>,
+    pub applied: Applied,
+}
+
+/* the model and effort the process runs with */
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Applied {
+    pub model: Option<String>,
+    pub effort: Option<String>,
+}
+
+impl Applied {
+    pub fn of(request: &TurnRequest) -> Self {
+        Self {
+            model: request.model.clone(),
+            effort: request.controls.effort.clone(),
+        }
+    }
+}
+
+impl Carry {
+    pub fn busy(&self) -> bool {
+        self.wake_open || self.background_tasks > 0 || !self.held.is_empty()
+    }
+}
 
 /* dropping it kills the group */
 pub struct ClaudeProcess {
@@ -17,6 +54,7 @@ pub struct ClaudeProcess {
     /* never rebuild: holds buffered frames */
     pub stdout: Lines<BufReader<ChildStdout>>,
     pub guard: ReferenceGuard,
+    pub carry: Carry,
 }
 
 impl ClaudeProcess {
@@ -31,20 +69,27 @@ pub enum Agent {
         group: ProcessGroup,
         guard: ReferenceGuard,
     },
-    Warm(ClaudeProcess),
+    Warm(ParkedClaude),
 }
 
 impl Agent {
     pub fn leader(&self) -> Option<u32> {
         match self {
             Self::Cold { child, .. } => child.id(),
-            Self::Warm(process) => process.child.id(),
+            Self::Warm(parked) => parked.leader(),
         }
     }
 
     pub async fn open(self, timeouts: &Timeouts) -> Result<ClaudeProcess, TurnEnd> {
         let (mut child, group, guard) = match self {
-            Self::Warm(process) => return Ok(process),
+            Self::Warm(parked) => {
+                return parked.resume().await.ok_or_else(|| {
+                    TurnEnd::new(
+                        TurnEndStatus::Failed,
+                        Some("the warm agent was lost".into()),
+                    )
+                });
+            }
             Self::Cold {
                 child,
                 group,
@@ -72,6 +117,7 @@ impl Agent {
             stdin: spawn_writer(stdin),
             stdout: BufReader::new(stdout).lines(),
             guard,
+            carry: Carry::default(),
         })
     }
 }

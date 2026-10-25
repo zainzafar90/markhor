@@ -52,6 +52,10 @@ pub struct Driver {
     pub interrupt_open: bool,
     pub escalation: Option<Escalation>,
     pub guard: ReferenceGuard,
+    /* notifications waiting for this turn's id */
+    pub held: Vec<(String, serde_json::Value)>,
+    /* server requests read while parked */
+    pub parked_lines: Vec<String>,
     exited: bool,
 }
 
@@ -97,6 +101,8 @@ impl Driver {
             interrupt_open: true,
             escalation: None,
             guard,
+            held: Vec::new(),
+            parked_lines: Vec::new(),
             exited: false,
         }
     }
@@ -111,6 +117,12 @@ impl Driver {
 
         if let Some(outcome) = self.advance(opening).await {
             return outcome;
+        }
+
+        for line in std::mem::take(&mut self.parked_lines) {
+            if let Some(outcome) = self.on_line(&line).await {
+                return outcome;
+            }
         }
 
         loop {

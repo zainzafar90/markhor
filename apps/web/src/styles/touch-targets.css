@@ -1,0 +1,30 @@
+/* phones: every shell action is a 44 px target */
+@media (max-width: 640px) {
+  .pane-header .icon-button,
+  .session-panel-head .icon-button,
+  .sidebar .icon-button {
+    width: var(--tap-height);
+    height: var(--tap-height);
+  }
+
+  .right-pane .button,
+  .right-pane summary,
+  .diff-files-link,
+  .diff-file-head,
+  .script-run-head,
+  .project-toggle,
+  .settled-toggle,
+  .panel-card-head,
+  .changed-files {
+    min-height: var(--tap-height);
+  }
+
+  .row-more {
+    width: var(--tap-height);
+    height: var(--tap-height);
+  }
+
+  .conversation-item .conversation-row {
+    padding-right: var(--tap-height);
+  }
+}

@@ -13,6 +13,7 @@ use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
 use crate::adapter_select::Adapters;
 use crate::command::submit::SubmitContext;
+use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
@@ -72,6 +73,8 @@ pub struct RunningServer {
     pub(crate) scheduler: JoinHandle<()>,
     pub(crate) reconcile: JoinHandle<()>,
     pub(crate) worktrees: JoinHandle<()>,
+    pub(crate) warm: Arc<WarmChats>,
+    pub(crate) reaper: JoinHandle<()>,
     pub(crate) _lock: DataDirLock,
 }
 
@@ -116,6 +119,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         push: push.clone(),
         scripts: ScriptRunner::new(store.clone(), shutdown_rx.clone()),
         files: FileCache::default(),
+        commands: CommandCatalog::default(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)
@@ -157,7 +161,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
 
     tokio::spawn(watch_events(push, shutdown_rx.clone()));
-    tokio::spawn(reap_warm_chats(warm, shutdown_rx));
+    let reaper = tokio::spawn(reap_warm_chats(warm.clone(), shutdown_rx));
 
     scheduler.notify_one();
     tracing::info!(%addr, recovered = boot.recovered, "zenro serving");
@@ -171,6 +175,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         scheduler: scheduler_task,
         reconcile: reconcile_task,
         worktrees: worktrees_task,
+        warm,
+        reaper,
         _lock: lock,
     })
 }

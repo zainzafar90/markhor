@@ -15,12 +15,19 @@ export type Sizes = {
   preloadMessages: number;
   preloadSwitches: number;
   hoverDwellMs: number;
+  /* S11 typing chat; S12 repo */
+  composerMessages: number;
+  keystrokes: number;
+  mentionFiles: number;
+  mentionQueries: number;
+  coldMentions: number;
   findSamples: number;
   stripRuns: number;
   findStreamSeconds: number;
 };
 
-export type BenchOptions = { quick: boolean; label: string; sizes: Sizes };
+/* composerOnly: S11 and S12 alone */
+export type BenchOptions = { quick: boolean; composerOnly: boolean; label: string; sizes: Sizes };
 
 /* the spec's run; quick only shortens it */
 const FULL: Sizes = {
@@ -41,6 +48,11 @@ const FULL: Sizes = {
   preloadMessages: 2_000,
   preloadSwitches: 50,
   hoverDwellMs: 300,
+  composerMessages: 2_100,
+  keystrokes: 100,
+  mentionFiles: 100_000,
+  mentionQueries: 50,
+  coldMentions: 3,
   findSamples: 20,
   stripRuns: 10,
   findStreamSeconds: 30,
@@ -67,6 +79,7 @@ const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;
 
 export function parseOptions(argv: readonly string[]): BenchOptions {
   let quick = false;
+  let composerOnly = false;
   let label: string | null = null;
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -74,21 +87,24 @@ export function parseOptions(argv: readonly string[]): BenchOptions {
 
     if (arg === "--quick") {
       quick = true;
+    } else if (arg === "--composer") {
+      composerOnly = true;
     } else if (arg === "--label") {
       label = argv[index + 1] ?? "";
       index += 1;
     } else if (arg.startsWith("--label=")) {
       label = arg.slice("--label=".length);
     } else if (arg !== "--") {
-      throw new Error(`unknown flag ${arg}; use --quick and --label <name>`);
+      throw new Error(`unknown flag ${arg}; use --quick, --composer and --label <name>`);
     }
   }
 
-  const chosen = label ?? (quick ? "quick" : "full");
+  const kind = composerOnly ? "composer" : "full";
+  const chosen = label ?? (quick ? "quick" : kind);
 
   if (!LABEL.test(chosen)) {
     throw new Error(`--label ${JSON.stringify(chosen)} must match ${LABEL}`);
   }
 
-  return { quick, label: chosen, sizes: quick ? QUICK : FULL };
+  return { quick, composerOnly, label: chosen, sizes: quick ? QUICK : FULL };
 }

@@ -1,11 +1,9 @@
 import {
-  useEffect,
   useId,
   useRef,
   useState,
   useSyncExternalStore,
   type FormEvent,
-  type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
 } from "react";
@@ -17,14 +15,22 @@ import type { Harness } from "../contract/harness-contract.ts";
 import { ComposerControls } from "../controls/composer-controls.tsx";
 import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import { readDraft, writeDraft } from "./composer-draft.ts";
-import { registerInserter, withSnippet } from "./composer-insert.ts";
+import { composerKeyDown } from "./composer-keydown.ts";
 import { ComposerContext } from "./composer-context.tsx";
 import { sendChatMessage } from "./composer-send.ts";
+import { RecallButton } from "./history/recall-button.tsx";
+import { usePromptHistory } from "./history/use-prompt-history.ts";
+import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
+import { useComposerMenu } from "./menu/use-composer-menu.ts";
+import { StashMenu } from "./stash/stash-menu.tsx";
+import { useComposerStash } from "./stash/use-composer-stash.ts";
+import { useComposerText } from "./use-composer-text.ts";
+import "../styles/composer-menu.css";
 
 type SendError = { kind: "none" } | { kind: "failed"; message: string };
 
@@ -38,38 +44,28 @@ export function Composer(props: {
   workspace: ChatWorkspace;
 }): ReactElement {
   const session = useAppSession();
-  const { environment } = useSyncSnapshot();
+  const { environment, connection } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
   const inputId = useId();
-  const input = useRef<HTMLTextAreaElement>(null);
-  const [text, setText] = useState(() => readDraft(props.conversationId));
+  const form = useRef<HTMLFormElement>(null);
+  const draft = useComposerText(props.conversationId);
+  const { text, input, handlers } = draft;
   const [error, setError] = useState<SendError>({ kind: "none" });
   const chat = useChatModel(props.conversationId, props.defaultModel);
   const controls = useChatControls(props.conversationId, props.controls);
   const lastRun = useSyncExternalStore(props.store.blocks.subscribeAny, props.store.runClock.model);
+  const history = usePromptHistory(props.store, text);
+  const stash = useComposerStash(draft);
+  const menu = useComposerMenu({
+    draft,
+    conversationId: props.conversationId,
+    folder: `${props.workspace.summary?.project_id}:${props.workspace.summary?.worktree_id}`,
+    offline: connection === "offline",
+    runZenro: (id) => (id === "model" ? openModelPicker() : stash.show()),
+  });
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
   const shownError = error.kind === "failed" ? error.message : settingError;
   const canSend = text.trim() !== "" && environment !== null;
-
-  function update(next: string): void {
-    setText(next);
-    writeDraft(props.conversationId, next);
-  }
-
-  useEffect(
-    () =>
-      registerInserter(props.conversationId, (snippet) => {
-        setText((current) => {
-          const next = withSnippet(current, snippet);
-
-          writeDraft(props.conversationId, next);
-          return next;
-        });
-        /* after a closing dialog restores focus */
-        requestAnimationFrame(() => input.current?.focus());
-      }),
-    [props.conversationId],
-  );
 
   function send(event?: FormEvent): void {
     event?.preventDefault();
@@ -85,15 +81,8 @@ export function Composer(props: {
       return;
     }
 
-    update("");
+    draft.set("");
     setError({ kind: "none" });
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      send();
-    }
   }
 
   /* a click on the box's chrome focuses the text */
@@ -116,7 +105,7 @@ export function Composer(props: {
   }
 
   return (
-    <form className="composer" onSubmit={send} onMouseDown={focusInput}>
+    <form ref={form} className="composer" onSubmit={send} onMouseDown={focusInput}>
       <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
       <label htmlFor={inputId} className="visually-hidden">
         Message
@@ -132,14 +121,28 @@ export function Composer(props: {
             : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
         }
         value={text}
-        onChange={(event) => update(event.target.value)}
-        onKeyDown={onKeyDown}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={menu.open}
+        aria-controls={menu.open ? menu.listId : undefined}
+        aria-activedescendant={menu.open ? menu.optionId(menu.active) : undefined}
+        onChange={handlers.onChange}
+        onSelect={handlers.onSelect}
+        onFocus={handlers.onFocus}
+        onBlur={handlers.onBlur}
+        onCompositionStart={handlers.onCompositionStart}
+        onCompositionEnd={handlers.onCompositionEnd}
+        onKeyDown={composerKeyDown({ draft, menu, history, send, stash: stash.stashDraft })}
       />
+      {menu.visible && <ComposerMenuPopover menu={menu} anchor={form} />}
       {shownError !== null && (
         <p role="alert" className="message-error composer-error">
           {shownError}
         </p>
       )}
+      <p role="status" className="composer-notice">
+        {stash.stash.notice}
+      </p>
       <div className="composer-bar">
         {props.harness !== null && props.defaultModel !== null ? (
           <ComposerControls
@@ -151,6 +154,15 @@ export function Composer(props: {
         ) : (
           <span className="composer-controls">{props.harness && HARNESS_LABEL[props.harness]}</span>
         )}
+        <StashMenu
+          stash={stash.stash}
+          draft={text}
+          open={stash.open}
+          onOpen={stash.setOpen}
+          onSave={stash.save}
+          onRestore={stash.restore}
+        />
+        <RecallButton draft={draft} history={history} />
         <ContextIndicator
           conversationId={props.conversationId}
           listed={props.workspace.summary !== null}

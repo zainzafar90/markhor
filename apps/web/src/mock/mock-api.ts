@@ -1,9 +1,11 @@
 import type { ApiResult, StreamHandlers, ZenroApi } from "../api/zenro-api.ts";
 import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
+import { mockAgentCommandsApi } from "./mock-agent-commands.ts";
 import { mockFavouritesApi } from "./mock-favourites.ts";
 import { mockFilesApi } from "./mock-files.ts";
 import { mockFindApi } from "./mock-find.ts";
 import { mockScriptsApi } from "./mock-scripts.ts";
+import { mockStashApi } from "./mock-stash.ts";
 import { mockQueueApi } from "./mock-queue-edit.ts";
 import { mockUsageApi } from "./mock-usage.ts";
 import { mockWarmApi } from "./mock-warm.ts";
@@ -115,6 +117,8 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     ...mockFilesApi(server.journal, read),
     ...mockFindApi(server.journal, read),
     ...mockFavouritesApi(server.journal, read, write),
+    ...mockStashApi(server.journal, read, write),
+    ...mockAgentCommandsApi(server.journal, read),
     server,
     network: () => network,
     setNetwork(patch) {

@@ -4,6 +4,8 @@ mod agent_process;
 mod approval;
 #[path = "claude-binary.rs"]
 mod claude_binary;
+#[path = "command-list.rs"]
+mod command_list;
 #[path = "configured-model.rs"]
 mod configured_model;
 mod content;
@@ -26,6 +28,8 @@ mod model_list;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
+#[path = "parked-agent.rs"]
+mod parked_agent;
 mod question;
 #[path = "rate-limit.rs"]
 mod rate_limit;
@@ -38,6 +42,8 @@ mod turn;
 mod usage;
 mod verdict;
 mod wire;
+#[path = "wire-control.rs"]
+mod wire_control;
 
 pub use adapter::{ClaudeAdapter, Timeouts};
 pub use claude_binary::BINARY_ENV;

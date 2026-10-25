@@ -10,7 +10,8 @@ use zenro_contract::adapter::{
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
-use crate::codex_live::{Agent, LiveCodex, ParkedCodex, attach, parkable};
+use crate::codex_live::{Agent, LiveCodex, attach, parkable};
+use crate::codex_parked::ParkedCodex;
 use crate::drive::{Driver, Outcome, Stop};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::group::ProcessGroup;
@@ -44,10 +45,21 @@ pub async fn run_turn(setup: TurnSetup) {
         timeouts,
     } = setup;
 
-    let (live, thread) = match agent {
-        Agent::Parked(parked) => (parked.live, Some(parked.thread)),
+    let (live, thread, held) = match agent {
+        Agent::Parked(parked) => {
+            let thread = parked.thread.clone();
+
+            match parked.resume().await {
+                Some(resumed) => (resumed.live, Some(thread), resumed.held),
+                None => {
+                    send_end(&events, Some(TurnEnd::failed("the warm agent was lost"))).await;
+
+                    return;
+                }
+            }
+        }
         Agent::Spawned(child, group) => match attach(child, group, &timeouts).await {
-            Some(live) => (live, None),
+            Some(live) => (live, None, Vec::new()),
             None => {
                 send_end(&events, Some(TurnEnd::failed("agent pipes unavailable"))).await;
 
@@ -77,6 +89,8 @@ pub async fn run_turn(setup: TurnSetup) {
         guard,
     );
 
+    driver.parked_lines = held;
+
     let outcome = driver.drive(&mut lines, &mut child, &group).await;
     let warm = keep_warm
         .then(|| parkable(&outcome, &driver, &mut child))
@@ -90,17 +104,11 @@ pub async fn run_turn(setup: TurnSetup) {
             lines,
         };
 
-        /* park first: the next turn may follow Ended */
-        parking.park(chat, ParkedCodex { live, thread });
+        let parked = ParkedCodex::park(live, thread, timeouts);
 
-        if events.send(AdapterEvent::Parked).await.is_err() {
-            tracing::debug!("parked after the turn's receiver closed");
-            parking.release(chat);
-
-            return;
-        }
-
-        send_end(&events, Some(end.clone())).await;
+        parking
+            .park_and_report(chat, parked, &events, end.clone().into_event())
+            .await;
 
         return;
     }

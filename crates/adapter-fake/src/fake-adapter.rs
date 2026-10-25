@@ -7,11 +7,12 @@ use zenro_contract::adapter::{
     Adapter, AdapterError, ApprovalDecision, Capabilities, ProbeReply, QuestionAnswer, TurnHandle,
     TurnRequest,
 };
+use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
 
 use crate::fake_barriers::Barriers;
 use crate::fake_lock::lock;
@@ -19,7 +20,7 @@ use crate::fake_probe::FakeProbes;
 use crate::fake_reconcile::{ReconcilePlan, answer_plan, env_plan, plan_from_prompt};
 use crate::fake_script::Script;
 use crate::fake_turn::Turn;
-use crate::fake_warm::{FakeParked, ParkOnEnd, claim_child};
+use crate::fake_warm::{FakeParked, ParkOnEnd, claim_child, parked_activity, release_parked};
 
 enum Plan {
     Run(Script),
@@ -28,13 +29,13 @@ enum Plan {
 
 pub struct FakeAdapter {
     plans: Mutex<VecDeque<Plan>>,
-    starts: Mutex<Vec<TurnRequest>>,
+    pub(crate) starts: Mutex<Vec<TurnRequest>>,
     /* per start: did it reuse a parked turn */
-    warm_starts: Mutex<Vec<bool>>,
-    parking: Arc<Parking<FakeParked>>,
-    decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
-    answers: Arc<Mutex<Vec<QuestionAnswer>>>,
-    reconciles: Mutex<Vec<ReconcileRequest>>,
+    pub(crate) warm_starts: Mutex<Vec<bool>>,
+    pub(crate) parking: Arc<Parking<FakeParked>>,
+    pub(crate) decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
+    pub(crate) answers: Arc<Mutex<Vec<QuestionAnswer>>>,
+    pub(crate) reconciles: Mutex<Vec<ReconcileRequest>>,
     hanging: Mutex<Vec<oneshot::Sender<Reconciled>>>,
     reconcile_override: Option<ReconcilePlan>,
     barriers: Arc<Barriers>,
@@ -78,26 +79,6 @@ impl FakeAdapter {
     pub fn fail_next_start(&self, message: &str) {
         lock(&self.plans).push_back(Plan::FailStart(message.to_owned()));
     }
-
-    pub fn starts(&self) -> Vec<TurnRequest> {
-        lock(&self.starts).clone()
-    }
-
-    pub fn warm_starts(&self) -> Vec<bool> {
-        lock(&self.warm_starts).clone()
-    }
-
-    pub fn decisions(&self) -> Vec<ApprovalDecision> {
-        lock(&self.decisions).clone()
-    }
-
-    pub fn answers(&self) -> Vec<QuestionAnswer> {
-        lock(&self.answers).clone()
-    }
-
-    pub fn reconciles(&self) -> Vec<ReconcileRequest> {
-        lock(&self.reconciles).clone()
-    }
 }
 
 impl Adapter for FakeAdapter {
@@ -105,6 +86,7 @@ impl Adapter for FakeAdapter {
         Capabilities {
             steer: false,
             interrupt: true,
+            model_in_place: false,
         }
     }
 
@@ -177,16 +159,24 @@ impl Adapter for FakeAdapter {
         Ok(answer_plan(plan, &self.hanging))
     }
 
-    fn release_warm(&self, conversation_id: ConversationId) {
-        self.parking.release(conversation_id);
+    fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
+        release_parked(&self.parking, conversation_id)
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {
         self.parking.live(FakeParked::alive)
     }
 
+    fn warm_activity(&self, conversation_id: ConversationId) -> Option<WarmActivity> {
+        parked_activity(&self.parking, conversation_id)
+    }
+
     fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
         self.probes.models()
+    }
+
+    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        self.probes.commands()
     }
 
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {

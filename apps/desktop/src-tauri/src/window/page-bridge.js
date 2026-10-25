@@ -1,0 +1,97 @@
+/* shell bridge; the web app stays unchanged */
+(() => {
+  if (window.top !== window || window.__zenroShell || location.protocol === "tauri:") {
+    return;
+  }
+
+  const invoke = (cmd, args) => {
+    const ipc = window.__TAURI_INTERNALS__;
+
+    return ipc ? ipc.invoke(cmd, args).catch(() => undefined) : Promise.resolve();
+  };
+
+  /* event streams are cut on wake */
+  const streams = new Set();
+  const plainFetch = window.fetch.bind(window);
+
+  window.fetch = (input, init = {}) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+
+    if (!url.includes("/v1/events?")) {
+      return plainFetch(input, init);
+    }
+
+    const controller = new AbortController();
+    const forget = () => streams.delete(controller);
+
+    init.signal?.addEventListener("abort", () => controller.abort(), { once: true });
+    controller.signal.addEventListener("abort", forget, { once: true });
+    streams.add(controller);
+
+    const request = () => plainFetch(input, { ...init, signal: controller.signal });
+
+    /* dead pooled socket after wake; GET is safe */
+    return request().catch((error) => {
+      if (controller.signal.aborted) {
+        throw error;
+      }
+
+      return request();
+    });
+  };
+
+  const shell = {
+    wake() {
+      for (const controller of [...streams]) {
+        controller.abort();
+      }
+    },
+    focusComposer() {
+      document.querySelector(".composer-input")?.focus();
+    },
+    openChat(id) {
+      history.pushState(null, "", `/?c=${encodeURIComponent(id)}`);
+      dispatchEvent(new PopStateEvent("popstate"));
+    },
+  };
+
+  Object.defineProperty(window, "__zenroShell", { value: shell });
+
+  /* the menu bar item follows this token */
+  const TOKEN_KEY = "zenro.token";
+  let sent;
+  const report = () => {
+    let token = null;
+
+    try {
+      token = localStorage.getItem(TOKEN_KEY);
+    } catch {
+      token = null;
+    }
+
+    if (token !== sent) {
+      sent = token;
+      void invoke("shell_page_token", { token });
+    }
+  };
+  const plainSet = Storage.prototype.setItem;
+  const plainRemove = Storage.prototype.removeItem;
+
+  Storage.prototype.setItem = function (key, value) {
+    plainSet.call(this, key, value);
+
+    if (key === TOKEN_KEY) {
+      queueMicrotask(report);
+    }
+  };
+  Storage.prototype.removeItem = function (key) {
+    plainRemove.call(this, key);
+
+    if (key === TOKEN_KEY) {
+      queueMicrotask(report);
+    }
+  };
+
+  addEventListener("DOMContentLoaded", report, { once: true });
+  addEventListener("storage", report);
+})();

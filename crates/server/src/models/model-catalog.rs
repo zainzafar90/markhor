@@ -137,7 +137,7 @@ fn served(
     }
 }
 
-fn wall_clock_now() -> Option<String> {
+pub fn wall_clock_now() -> Option<String> {
     let seconds = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
 
     rfc3339_from_unix(i64::try_from(seconds).ok()?)

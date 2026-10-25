@@ -1,10 +1,18 @@
 use zenro_contract::chat_find::ChatFindResults;
+use zenro_contract::event::ResyncRequired;
+use zenro_contract::search::SearchResults;
 use zenro_contract::timeline::{TimelineTurns, TurnPreview};
 
 use super::{FixtureCheck, assert_round_trip};
 
+/* search, find, timeline and stream read replies */
 pub const FIND_TYPED: &[FixtureCheck] = &[
+    ("search-results", assert_round_trip::<SearchResults>),
     ("chat-find-results", assert_round_trip::<ChatFindResults>),
     ("timeline-turns", assert_round_trip::<TimelineTurns>),
     ("turn-preview", assert_round_trip::<TurnPreview>),
+    (
+        "stream-resync-required",
+        assert_round_trip::<ResyncRequired>,
+    ),
 ];

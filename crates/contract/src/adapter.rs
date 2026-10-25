@@ -1,5 +1,7 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
+pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
+use crate::agent_commands::AgentCommand;
 use crate::agent_controls::TurnControls;
 use crate::chat_settings::Subagents;
 use crate::context_window::{Compaction, ContextFill, is_compact_command};
@@ -12,11 +14,13 @@ use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 use crate::usage::Usage;
 use crate::usage_limits::{LimitsSource, ObservedLimits};
+use crate::warm::{WarmActivity, WarmRelease, released};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Capabilities {
     pub steer: bool,
     pub interrupt: bool,
+    pub model_in_place: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -117,26 +121,6 @@ pub enum AdapterError {
     InvalidRequest(String),
 }
 
-/* Unavailable: nothing to ask right now */
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum ProbeError {
-    #[error("this agent has no such probe")]
-    Unsupported,
-    #[error("{0}")]
-    Unavailable(String),
-    #[error("{0}")]
-    Failed(String),
-}
-
-pub type ProbeReply<T> = oneshot::Receiver<Result<T, ProbeError>>;
-
-pub fn probe_answer<T>(answer: Result<T, ProbeError>) -> ProbeReply<T> {
-    let (sender, receiver) = oneshot::channel();
-    let _ = sender.send(answer);
-
-    receiver
-}
-
 pub struct TurnHandle {
     pub events: mpsc::Receiver<AdapterEvent>,
     pub interrupt: watch::Sender<bool>,
@@ -176,12 +160,24 @@ pub trait Adapter: Send + Sync {
         probe_answer(Err(ProbeError::Unsupported))
     }
 
-    /* ends a parked agent; none is fine */
-    fn release_warm(&self, _conversation_id: ConversationId) {}
+    /* read-only, no prompt; user-invocable only */
+    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_answer(Err(ProbeError::Unsupported))
+    }
+
+    /* takes it now, stops it gracefully; none: fine */
+    fn release_warm(&self, _conversation_id: ConversationId) -> WarmRelease {
+        released()
+    }
 
     /* chats whose parked agent is still alive */
     fn warm_chats(&self) -> Vec<ConversationId> {
         Vec::new()
+    }
+
+    /* None: unknown, so idle since parking */
+    fn warm_activity(&self, _conversation_id: ConversationId) -> Option<WarmActivity> {
+        None
     }
 
     /* reported: during turns or by probe_limits */

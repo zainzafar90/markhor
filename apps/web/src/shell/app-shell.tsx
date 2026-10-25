@@ -2,8 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useState, type ReactElement } f
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { SearchHit } from "../contract/search-contract.ts";
-import { ConversationSidebar } from "../conversations/conversation-sidebar.tsx";
-import { SidebarActionsContext } from "../conversations/sidebar-actions.ts";
 import { useChatShortcuts } from "../conversations/use-chat-shortcuts.ts";
 import { useConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { useSelectedConversation } from "../conversations/use-selected-conversation.ts";
@@ -17,11 +15,13 @@ import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
 import { useChatAttention } from "./use-chat-attention.ts";
-import { useDrawer, useIsPhone } from "./use-drawer.ts";
+import { ShellSidebar } from "./shell-sidebar.tsx";
+import { useDrawer } from "./use-drawer.ts";
 import { useMainView } from "./use-main-view.ts";
 import { useNewChatHotkey } from "./use-new-chat-hotkey.ts";
 import { usePanelState } from "./use-panel-state.ts";
 import { useShellActions } from "./use-shell-actions.ts";
+import { useDrawerScope, usePanelWidth } from "./use-shell-width.ts";
 import { useSidebarModel } from "./use-sidebar-model.ts";
 
 /* dev builds only; production drops these chunks */
@@ -44,15 +44,24 @@ export function AppShell(props: {
   const [view, showView] = useMainView();
   const creator = useConversationCreator();
   const sidebar = useSidebarModel(creator.creations);
-  const isPhone = useIsPhone();
-  const drawer = useDrawer();
-  const panel = usePanelState(isPhone);
+  const drawerScope = useDrawerScope();
+  const drawer = useDrawer(drawerScope);
+  const panel = usePanelState(usePanelWidth());
   const [dialog, setDialog] = useState<ShellDialog>({ kind: "none" });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const harnessChoice = useHarnessPicker();
   const firstChat = sidebar.chatIds[0];
   const { setMode } = sidebar;
   const { close: closeDrawer } = drawer;
+
+  /* at medium the rail opens and closes the list */
+  function chooseMode(mode: typeof sidebar.mode): void {
+    setMode(mode);
+
+    if (drawerScope === "medium") {
+      drawer.setOpen(!(drawer.open && sidebar.mode === mode));
+    }
+  }
 
   useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
@@ -116,34 +125,27 @@ export function AppShell(props: {
       data-drawer={drawer.open ? "open" : "closed"}
       data-pane={view.kind === "chat" && selected ? panel.pane : "closed"}
     >
-      <div className="sidebar-wrap" inert={isPhone && !drawer.open}>
-        <SidebarActionsContext.Provider value={actions}>
-          <ConversationSidebar
-            items={sidebar.items}
-            load={sidebar.index.currentChats}
-            harness={harnessChoice}
-            mode={sidebar.mode}
-            archivedOpen={view.kind === "archived"}
-            filter={sidebar.filter}
-            onMode={setMode}
-            onSearch={openPalette}
-            onArchived={() => {
-              closeDrawer();
-              showView({ kind: "archived" });
-            }}
-            onCreate={createChat}
-            onOpenWorktrees={(envKey) => actions.openWorktrees(envKey, null)}
-          />
-        </SidebarActionsContext.Provider>
-      </div>
-      {isPhone && drawer.open && (
-        <button
-          type="button"
-          className="drawer-backdrop"
-          aria-label="Close conversations"
-          onClick={closeDrawer}
-        />
-      )}
+      <ShellSidebar
+        scope={drawerScope}
+        drawer={drawer}
+        actions={actions}
+        sidebar={{
+          items: sidebar.items,
+          load: sidebar.index.currentChats,
+          harness: harnessChoice,
+          mode: sidebar.mode,
+          archivedOpen: view.kind === "archived",
+          filter: sidebar.filter,
+          onMode: chooseMode,
+          onSearch: openPalette,
+          onArchived: () => {
+            closeDrawer();
+            showView({ kind: "archived" });
+          },
+          onCreate: createChat,
+          onOpenWorktrees: (envKey) => actions.openWorktrees(envKey, null),
+        }}
+      />
       <MainContent
         view={view}
         selected={selected}
@@ -151,10 +153,10 @@ export function AppShell(props: {
         creator={creator}
         allChatsSettled={sidebar.index.allChatsSettled}
         panel={panel}
-        inert={isPhone && drawer.open}
+        inert={drawer.open}
         onCreate={createChat}
         onOpen={open}
-        onOpenDrawer={isPhone ? () => drawer.setOpen(true) : null}
+        onOpenDrawer={drawerScope === "phone" ? () => drawer.setOpen(true) : null}
       />
       <PaletteHost
         open={paletteOpen}
@@ -176,7 +178,7 @@ export function AppShell(props: {
           setDialog,
           showSettings: () => {
             setMode("settings");
-            drawer.setOpen(isPhone);
+            drawer.setOpen(drawerScope !== null);
           },
           togglePanel: panel.togglePanel,
           closeDrawer,

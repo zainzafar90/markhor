@@ -4,16 +4,18 @@ use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
+    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
 };
+use zenro_contract::agent_commands::{AgentCommand, compact_command};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 
 use crate::app_server_probe::{read_limits, spawn_probe};
-use crate::codex_live::{ParkedCodex, claim_agent};
+use crate::codex_live::claim_agent;
+use crate::codex_parked::ParkedCodex;
 use crate::launch::{
     APP_SERVER, BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
 };
@@ -76,6 +78,7 @@ impl Adapter for CodexAdapter {
         Capabilities {
             steer: false,
             interrupt: true,
+            model_in_place: true,
         }
     }
 
@@ -170,13 +173,25 @@ impl Adapter for CodexAdapter {
         })
     }
 
+    /* app-server lists none; Zenro routes /compact */
+    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_answer(Ok(vec![compact_command()]))
+    }
+
     /* account/read and account/rateLimits/read */
     fn probe_limits(&self, cwd: &Path) -> ProbeReply<ObservedLimits> {
         spawn_probe(&self.binary, cwd, read_limits)
     }
 
-    fn release_warm(&self, conversation_id: ConversationId) {
-        self.parking.release(conversation_id);
+    fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
+        match self.parking.take(conversation_id) {
+            Some(parked) => parked.release(),
+            None => released(),
+        }
+    }
+
+    fn warm_activity(&self, conversation_id: ConversationId) -> Option<WarmActivity> {
+        self.parking.inspect(conversation_id, ParkedCodex::activity)
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {

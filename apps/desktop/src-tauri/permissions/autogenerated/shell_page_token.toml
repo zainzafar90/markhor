@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shell-page-token"
+description = "Enables the shell_page_token command without any pre-configured scope."
+commands.allow = ["shell_page_token"]
+
+[[permission]]
+identifier = "deny-shell-page-token"
+description = "Denies the shell_page_token command without any pre-configured scope."
+commands.deny = ["shell_page_token"]

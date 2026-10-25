@@ -18,7 +18,7 @@ for ((t = 0; t < samples; t++)); do
   pids="$host $mine"
   args=$(for p in $pids; do printf ' -p %s' "$p"; done)
   fp=$(footprint --noCategories -f bytes $args 2>/dev/null | awk '
-    /Footprint:/ { for (i = 1; i <= NF; i++) if ($i == "Footprint:") { s += $(i + 1); break } }
+    /Footprint:/ && !/^Summary/ { for (i = 1; i <= NF; i++) if ($i == "Footprint:") { s += $(i + 1); break } }
     END { printf "%.1f", s / 1048576 }')
   cpu=$(ps -o %cpu= -p "$(echo $pids | tr ' ' ',')" 2>/dev/null | awk '{ s += $1 } END { printf "%.1f", s }')
   n=$(echo $pids | wc -w | tr -d ' ')

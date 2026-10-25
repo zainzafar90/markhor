@@ -4,7 +4,8 @@
 # FAKE_PI_FRAMES: jsonl replayed once the prompt is accepted; a WAIT line
 #   logs the next stdin line before going on.
 # FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse | compact
-#   | noguard (get_commands lacks the reference guard) | flood (2000 deltas, stubborn).
+#   | noguard (get_commands lacks the reference guard) | flood (2000 deltas, stubborn)
+#   | commands (answers one get_commands, then exits on EOF).
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
 # FAKE_PI_NEXT_FRAMES: frames for later turns; turn mode serves one per get_state.
 # Tests set them in ./fake-pi.env (the turn cwd).
@@ -38,6 +39,13 @@ if [ "$mode" = hang ]; then
   sleep 60 &
   echo $! > "$log/grandchild"
   exec sleep 60
+fi
+
+if [ "$mode" = commands ]; then
+  take
+  emit '{"id":"zenro-commands","type":"response","command":"get_commands","success":true,"data":{"commands":[{"name":"fix-tests","description":"Fix failing tests","source":"prompt"},{"name":"skill:pdf","source":"skill"}]}}'
+  drain
+  exit 0
 fi
 
 turns=0

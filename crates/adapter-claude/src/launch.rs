@@ -15,7 +15,7 @@ use crate::model_arg::model_arg;
 use crate::reference::ReferenceGuard;
 
 /* nested Claude markers change CLI behaviour */
-const NESTED_MARKERS: [&str; 4] = [
+pub(crate) const NESTED_MARKERS: [&str; 4] = [
     "CLAUDECODE",
     "CLAUDE_CODE_ENTRYPOINT",
     "CLAUDE_CODE_SSE_PORT",

@@ -31,7 +31,7 @@ for ((t = 0; t < samples; t++)); do
   else
     args=$(printf '%s\n' "$tree" | awk '{ printf " -p %s", $1 }')
     fp=$(footprint --noCategories -f bytes $args 2>/dev/null | awk '
-      /Footprint:/ { for (i = 1; i <= NF; i++) if ($i == "Footprint:") { s += $(i + 1); break } }
+      /Footprint:/ && !/^Summary/ { for (i = 1; i <= NF; i++) if ($i == "Footprint:") { s += $(i + 1); break } }
       END { printf "%.1f", s / 1048576 }')
     printf '%s\n' "$tree" | awk -v label="$label" -v t="$((t * every))" -v fp="$fp" '
       { c++; m += $2; u += $3 }
