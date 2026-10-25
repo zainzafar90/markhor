@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use tokio::process::Child;
 use tokio::sync::{mpsc, watch};
@@ -12,10 +13,12 @@ use crate::adapter::Timeouts;
 use crate::codex_live::{Agent, LiveCodex, attach, parkable};
 use crate::codex_parked::ParkedCodex;
 use crate::drive::{Driver, Outcome, Stop};
-use crate::ending::{TurnEnd, end_without_result, explained};
+use crate::ending::{TurnEnd, end_without_result, explained, send_end};
 use crate::group::ProcessGroup;
 use crate::reference::ReferenceGuard;
 use crate::session::Session;
+
+const EXIT_SETTLE: Duration = Duration::from_millis(300);
 
 pub struct TurnSetup {
     pub request: TurnRequest,
@@ -116,6 +119,11 @@ pub async fn run_turn(setup: TurnSetup) {
 
     driver.stdin.close();
 
+    /* EOF can beat the leader's exit */
+    if matches!(outcome, Outcome::NoResult(_)) && !driver.exited {
+        driver.exited = timeout(EXIT_SETTLE, child.wait()).await.is_ok();
+    }
+
     if !matches!(outcome, Outcome::Stopped(Stop::Turn(_))) {
         group.kill();
     }
@@ -144,20 +152,6 @@ pub async fn run_turn(setup: TurnSetup) {
     };
 
     send_end(&events, end).await;
-}
-
-async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
-    let Some(end) = end else {
-        return;
-    };
-
-    for event in end.into_events() {
-        if events.send(event).await.is_err() {
-            tracing::debug!("turn ended after its receiver closed");
-
-            return;
-        }
-    }
 }
 
 async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
