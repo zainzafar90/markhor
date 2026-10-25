@@ -9,6 +9,8 @@ mod approval_summary;
 mod codex_live;
 #[path = "codex-parked.rs"]
 mod codex_parked;
+#[path = "codex-steer.rs"]
+mod codex_steer;
 #[cfg(test)]
 #[path = "context-window-tests.rs"]
 mod context_window_tests;
@@ -42,6 +44,8 @@ mod stdin;
 mod turn;
 #[path = "turn-fence.rs"]
 mod turn_fence;
+#[path = "turn-input.rs"]
+mod turn_input;
 #[path = "turn-policy.rs"]
 mod turn_policy;
 mod usage;

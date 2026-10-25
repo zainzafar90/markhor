@@ -5,7 +5,7 @@ use tokio::process::{Child, ChildStderr};
 use tokio::sync::{mpsc, watch};
 use tokio::time::timeout;
 use zenro_contract::adapter::{
-    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
+    AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnEndStatus, TurnRequest,
 };
 use zenro_contract::warm::Parking;
 
@@ -27,6 +27,7 @@ pub struct TurnSetup {
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
     pub answers: mpsc::Receiver<QuestionAnswer>,
+    pub steers: mpsc::Receiver<SteerInput>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
 }
@@ -41,6 +42,7 @@ pub async fn run_turn(setup: TurnSetup) {
         interrupt,
         decisions,
         answers,
+        steers,
         shutdown,
         timeouts,
     } = setup;
@@ -85,6 +87,7 @@ pub async fn run_turn(setup: TurnSetup) {
         session,
         events.clone(),
         (interrupt, shutdown, decisions, answers),
+        steers,
         timeouts,
         guard,
     );

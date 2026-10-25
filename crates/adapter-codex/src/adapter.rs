@@ -76,7 +76,7 @@ impl CodexAdapter {
 impl Adapter for CodexAdapter {
     fn capabilities(&self) -> Capabilities {
         Capabilities {
-            steer: false,
+            steer: true,
             interrupt: true,
             model_in_place: true,
         }
@@ -96,6 +96,7 @@ impl Adapter for CodexAdapter {
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
         let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
         let (answers_tx, answers_rx) = mpsc::channel(DECISION_BUFFER);
+        let (steers_tx, steers_rx) = mpsc::channel(DECISION_BUFFER);
 
         let setup = TurnSetup {
             request,
@@ -106,6 +107,7 @@ impl Adapter for CodexAdapter {
             interrupt: interrupt_rx,
             decisions: decisions_rx,
             answers: answers_rx,
+            steers: steers_rx,
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
         };
@@ -113,6 +115,7 @@ impl Adapter for CodexAdapter {
         runtime.spawn(run_turn(setup));
 
         Ok(TurnHandle {
+            steers: steers_tx,
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,

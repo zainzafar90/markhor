@@ -14,6 +14,9 @@ mod question_edge;
 mod reconcile;
 mod reconcile_thread;
 mod reference;
+mod steer;
+#[path = "steer-input.rs"]
+mod steer_input;
 mod subagents;
 mod turn;
 mod warm;
