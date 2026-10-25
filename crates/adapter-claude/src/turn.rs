@@ -9,7 +9,7 @@ use zenro_contract::run_end::RunNotice;
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
-use crate::agent_process::{Agent, Applied, ClaudeProcess, stop_process};
+use crate::agent_process::{Agent, Applied, ClaudeProcess};
 use crate::approval::Approvals;
 use crate::drive::{Driver, Outcome};
 use crate::ending::TurnEnd;
@@ -25,7 +25,7 @@ use crate::wire_control::user_message_line;
 #[path = "turn-finish.rs"]
 mod finish;
 
-use finish::{finish, send_end};
+use finish::{finish, retire, send_end};
 
 pub struct TurnSetup {
     pub input: TurnInput,
@@ -195,13 +195,4 @@ fn cancelled(channels: &Channels) -> Option<TurnEnd> {
     let error = shutdown.then(|| "adapter shut down".to_owned());
 
     Some(TurnEnd::new(TurnEndStatus::Interrupted, error))
-}
-
-async fn retire(process: ClaudeProcess, timeouts: &Timeouts) {
-    let ClaudeProcess {
-        mut child, group, ..
-    } = process;
-
-    group.kill();
-    stop_process(&mut child, group, timeouts).await;
 }
