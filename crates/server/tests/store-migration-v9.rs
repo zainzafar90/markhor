@@ -49,7 +49,7 @@ async fn v9_harness_checks_learn_pi_and_keep_their_rows() {
         })
         .unwrap();
 
-    assert_eq!(version, 25);
+    assert_eq!(version, 26);
     assert_eq!(pi_checks(&migrated), 2);
     assert_eq!(migrated.execute(TO_PI, []).unwrap(), 1);
     assert!(

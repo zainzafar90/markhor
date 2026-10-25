@@ -18,17 +18,18 @@ use crate::attachment::upload::Uploads;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
 use crate::http::router::build_router;
 use crate::notes::listen::listen_notes;
-use crate::op_error::OpError;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
 use crate::push::{hub::PushHub, watch::watch_events};
 use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
+pub use crate::server_start_error::StartError;
 use crate::store::{handle::Store, lock::DataDirLock, lock::lock_data_dir, open::DATABASE_FILE};
 use crate::warm::{chats::WarmChats, reaper::reap_warm_chats};
 use crate::worktree::reconcile::reconcile_at_boot;
@@ -42,25 +43,6 @@ pub struct ServerConfig {
     pub barriers: Arc<Barriers>,
     pub reconcile_timeout: Duration,
     pub roots: WorkspaceRoots,
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum StartError {
-    #[error("data dir: {0}")]
-    DataDir(String),
-    #[error("{0}")]
-    Locked(String),
-    #[error("token: {0}")]
-    Token(String),
-    #[error("push: {0}")]
-    Push(String),
-    #[error("store: {0}")]
-    Store(#[from] OpError),
-    #[error("bind {addr}: {error}")]
-    Bind {
-        addr: SocketAddr,
-        error: std::io::Error,
-    },
 }
 
 pub struct RunningServer {
@@ -102,6 +84,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         .map_err(StartError::Push)?;
     let scheduler = Arc::new(Notify::new());
     let active_runs = Arc::new(ActiveRuns::default());
+    let folder_locks = FolderLocks::new(scheduler.clone());
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
@@ -119,6 +102,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             active_runs: active_runs.clone(),
         },
         scheduler: scheduler.clone(),
+        folder_locks: folder_locks.clone(),
         token,
         limiter: RateLimiter::new(),
         pair_limiter: RateLimiter::new(),
@@ -170,6 +154,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         scheduler: scheduler.clone(),
         barriers: config.barriers,
         recovering: boot.recovering,
+        folder_locks,
         warm: warm.clone(),
         attachments,
     });

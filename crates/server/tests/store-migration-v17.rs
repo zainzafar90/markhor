@@ -41,7 +41,7 @@ async fn a_v16_server_gains_empty_scripts_and_favourites_and_keeps_its_projects(
 
     assert!(scripts.scripts.is_empty());
     assert_eq!(favourites["favourites"], json!([]));
-    assert_eq!(version, 25);
+    assert_eq!(version, 26);
     assert_eq!(
         set_scripts(&client, project, json!([script("dev", "true", 5)]))
             .await

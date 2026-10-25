@@ -1,0 +1,12 @@
+{
+  "block_id": "cmd:01920000-0000-7000-8000-00000000a001",
+  "ordinal": 2,
+  "command_id": "01920000-0000-7000-8000-00000000a001",
+  "run_id": null,
+  "kind": "user_text",
+  "text": "Say hi in one word.",
+  "status": "completed",
+  "recovery": null,
+  "sent_at": "2026-10-24T03:00:00.000Z",
+  "bookmarked": true
+}

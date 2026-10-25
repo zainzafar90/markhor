@@ -20,6 +20,7 @@ const PLACEHOLDER = {
   "new-chat-in": "New chat in which project?",
   theme: "Pick a theme",
   files: "Go to a file in this chat's folder",
+  bookmarks: "Jump to a bookmarked message",
 } as const;
 
 export type CommandPaletteProps = {
@@ -174,6 +175,7 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
           messages: data.messages,
           projects: data.projects,
           files: data.files,
+          bookmarks: data.bookmarks,
         }}
         onRetry={data.retry}
       />

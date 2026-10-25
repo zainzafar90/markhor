@@ -70,6 +70,16 @@ function stripGates({ strip, findStream }: FindResults): Gate[] {
       kind: "plain",
       pass: findStream.stripIdleRenders === 0,
     },
+    within("S21", "Bookmark click → strip mark painted", strip.bookmarkMs, 100),
+    {
+      scenario: "S21",
+      name: `Message-row renders per streamed token (${findStream.seconds} s stream)`,
+      target: "0 renders that change no time label",
+      measured: `${findStream.rowIdleRenders} idle of ${findStream.rowRenders} renders`,
+      value: findStream.rowIdleRenders,
+      kind: "plain",
+      pass: findStream.rowIdleRenders === 0,
+    },
     within("S13", "Event → paint p95 with find open on a matching stream", findStream.paintMs, 50),
     {
       scenario: "S13",

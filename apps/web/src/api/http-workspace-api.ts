@@ -1,7 +1,9 @@
 import { readArchiveReply } from "../contract/conversation-archive-contract.ts";
 import { readConversationList } from "../contract/conversation-contract.ts";
 import { readBrowsePage } from "../contract/browse-contract.ts";
+import { readGitActionReply } from "../contract/git-action-contract.ts";
 import { readDiffReply, readPublishReply } from "../contract/git-contract.ts";
+import { readGitBranchList, readGitStatusReply } from "../contract/git-status-contract.ts";
 import { readProjectList, readProjectReply } from "../contract/project-contract.ts";
 import { readOkReply } from "../contract/reply-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "../contract/worktree-contract.ts";
@@ -82,5 +84,25 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
       call("GET", chat(conversationId, "diff"), json(readDiffReply), undefined, GIT_MS),
     publish: (conversationId, body) =>
       call("POST", chat(conversationId, "publish"), json(readPublishReply), body, PUBLISH_MS),
+    gitStatus: (conversationId) =>
+      call("GET", chat(conversationId, "git/status"), json(readGitStatusReply), undefined, GIT_MS),
+    gitRefresh: (conversationId) =>
+      call("POST", chat(conversationId, "git/refresh"), json(readGitStatusReply), {}, GIT_MS),
+    gitBranches: (conversationId, q) =>
+      call(
+        "GET",
+        `${chat(conversationId, "git/branches")}?${new URLSearchParams({ q })}`,
+        json(readGitBranchList),
+        undefined,
+        GIT_MS,
+      ),
+    gitAction: (conversationId, request) =>
+      call(
+        "POST",
+        chat(conversationId, `git/${request.action}`),
+        json(readGitActionReply),
+        request.body,
+        PUBLISH_MS,
+      ),
   };
 }

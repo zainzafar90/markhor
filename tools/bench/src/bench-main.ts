@@ -12,6 +12,7 @@ import {
 } from "./bench-engine.ts";
 import { REPO_ROOT, runMain } from "./bench-entry.ts";
 import { seedGroups, type GroupContext } from "./bench-group-context.ts";
+import { gitRun } from "./bench-git.ts";
 import { importRun } from "./bench-import.ts";
 import { inputRun } from "./bench-input.ts";
 import { layoutRun } from "./bench-layout.ts";
@@ -28,6 +29,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   input: inputRun,
   layout: layoutRun,
   activity: activityRun,
+  git: gitRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {

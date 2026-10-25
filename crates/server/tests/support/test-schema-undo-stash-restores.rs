@@ -7,6 +7,6 @@ UPDATE environment SET schema_version = 23;
 ";
 
 pub fn undo_v24(conn: &Connection) {
-    crate::support::schema_undo_shared::undo_v25(conn);
+    crate::support::schema_undo_bookmarks::undo_v25(conn);
     conn.execute_batch(BACK_TO_V23).unwrap();
 }

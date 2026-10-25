@@ -33,6 +33,15 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
     `The GitHub CLI isn't logged in on ${envLabel}. Run gh auth login there, then try again.`,
   git_failed: (message) => `Git failed: ${message}`,
   git_timeout: () => "Git took too long, so the outcome is unknown. Trying again is safe.",
+  git_auth_failed: (_, { envLabel }) =>
+    `Git was refused for credentials on ${envLabel}. Sign in there (a credential helper, SSH key or gh auth login), then try again.`,
+  hook_failed: () => "A git hook stopped this. Its output is below; fix that, then try again.",
+  git_identity_missing: (_, { envLabel }) =>
+    `Git has no user name or email on ${envLabel}. Set user.name and user.email there, then try again.`,
+  detached_head: () => "HEAD is detached. Switch to a branch first.",
+  behind_upstream: () => "The remote has commits this branch lacks. Pull or rebase first.",
+  confirm_required: (message) => message,
+  git_busy: () => "Another git action is still running in this folder. Try again in a moment.",
   peer_unreachable: (_, { envLabel }) => `${envLabel} is offline or asleep. Nothing was sent.`,
   peer_rejected: (_, { envLabel }) =>
     `${envLabel} refused the hub's token. Mint a new one there with zenro device add.`,

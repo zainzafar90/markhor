@@ -9,6 +9,7 @@ use crate::git::redact::redact;
 use crate::op_error::OpError;
 
 pub const READ_STEP: Duration = Duration::from_secs(10);
+pub const FETCH_STEP: Duration = Duration::from_secs(10);
 pub const PUBLISH_STEP: Duration = Duration::from_secs(120);
 pub const CLONE_STEP: Duration = Duration::from_secs(600);
 

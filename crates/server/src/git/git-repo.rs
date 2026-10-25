@@ -85,12 +85,6 @@ pub async fn has_remote(dir: &Path) -> Result<bool, ToolError> {
     Ok(!git(dir, &["remote"]).await?.is_empty())
 }
 
-pub async fn origin_url(dir: &Path) -> Result<Option<String>, ToolError> {
-    let output = run(Tool::Git, dir, &["remote", "get-url", "origin"], READ_STEP).await?;
-
-    Ok(output.success.then(|| output.stdout.trim().to_owned()))
-}
-
 pub async fn common_dir(dir: &Path) -> Result<PathBuf, ToolError> {
     let text = git(
         dir,

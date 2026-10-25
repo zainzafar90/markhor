@@ -1,12 +1,12 @@
 use rusqlite::Connection;
 
-/* v24: no promoted steer run, no shared servers */
-const BACK_TO_V24: &str = "
+/* v25: no promoted steer run, no shared servers */
+const BACK_TO_V25: &str = "
 ALTER TABLE command_states DROP COLUMN steer_run_id;
 DROP TABLE shared_processes;
-UPDATE environment SET schema_version = 24;
+UPDATE environment SET schema_version = 25;
 ";
 
-pub fn undo_v25(conn: &Connection) {
-    conn.execute_batch(BACK_TO_V24).unwrap();
+pub fn undo_v26(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V25).unwrap();
 }

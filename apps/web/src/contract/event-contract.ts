@@ -4,6 +4,7 @@ import {
   type ApprovalRequested,
   type ApprovalResolved,
 } from "./approval-contract.ts";
+import { readBookmarkedEvent, type BookmarkChange } from "./bookmark-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { readContextEvent, type ContextEventBody } from "./context-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
@@ -29,6 +30,7 @@ import {
 
 export type EventBody =
   | ConversationEventBody
+  | { type: "message.bookmarked"; data: BookmarkChange }
   | { type: "command.accepted"; data: AcceptedCommand }
   | { type: "command.resolved"; data: { action: ResolveAction } }
   | SteerEventBody
@@ -83,6 +85,9 @@ function readBody(type: string, value: unknown): EventBody {
     case "conversation.settings_changed":
     case "conversation.parked_reply": {
       return readConversationEvent(type, value, path);
+    }
+    case "message.bookmarked": {
+      return { type, data: readBookmarkedEvent(value, path) };
     }
     case "command.accepted": {
       return { type, data: readAcceptedCommand(value, path) };

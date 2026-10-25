@@ -11,6 +11,7 @@ const base: NoteInput = {
   messages: { kind: "results", query: "queue", hits: [] },
   projects: { kind: "complete" },
   files: { kind: "idle" },
+  bookmarks: { kind: "idle" },
 };
 
 const text = (change: Partial<NoteInput>): string | undefined =>

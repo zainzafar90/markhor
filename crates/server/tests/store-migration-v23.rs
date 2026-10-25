@@ -20,7 +20,8 @@ async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_
     undo_v23(&conn);
     conn.execute_batch(
         "INSERT INTO push_subscriptions VALUES ('old', 'https://push.test/old', 'key', 'auth', 'now');",
-    ).unwrap();
+    )
+    .unwrap();
     drop(conn);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
@@ -37,7 +38,7 @@ async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_
         .unwrap();
 
     assert_eq!(count, 0);
-    assert_eq!(version, 25);
+    assert_eq!(version, 26);
 
     server.stop();
 }

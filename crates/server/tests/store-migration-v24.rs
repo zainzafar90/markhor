@@ -37,7 +37,7 @@ async fn a_v23_server_gains_restore_receipts_and_keeps_its_stashed_drafts() {
         })
         .unwrap();
 
-    assert_eq!(version, 25);
+    assert_eq!(version, 26);
     assert_eq!(taken.json::<StashTaken>().text, "before");
     assert_eq!(acked.status, 200);
 

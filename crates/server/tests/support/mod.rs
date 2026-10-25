@@ -8,6 +8,8 @@ pub mod approval;
 pub mod attachment;
 #[path = "test-binary.rs"]
 pub mod binary;
+#[path = "test-bookmark.rs"]
+pub mod bookmark;
 #[path = "test-client.rs"]
 pub mod client;
 #[path = "test-control.rs"]
@@ -20,6 +22,10 @@ pub mod fake_groups;
 pub mod fixture;
 #[path = "test-flow.rs"]
 pub mod flow;
+#[path = "test-git-actions.rs"]
+pub mod git_actions;
+#[path = "test-git-world.rs"]
+pub mod git_world;
 #[path = "test-hub.rs"]
 pub mod hub;
 #[path = "test-import.rs"]
@@ -34,6 +40,8 @@ pub mod recovery;
 pub mod schema_undo;
 #[path = "test-schema-undo-attachments.rs"]
 pub mod schema_undo_attachments;
+#[path = "test-schema-undo-bookmarks.rs"]
+pub mod schema_undo_bookmarks;
 #[path = "test-schema-undo-import.rs"]
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]

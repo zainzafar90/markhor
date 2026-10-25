@@ -1,4 +1,5 @@
 import { readExact, readUuid } from "./contract-reader.ts";
+import { readGitProgress, type GitProgress } from "./git-action-contract.ts";
 import { readProjectFacts, type ProjectFacts } from "./project-contract.ts";
 import {
   WORKTREE_STATES,
@@ -21,7 +22,8 @@ export type WorkspaceEventBody =
   | { type: "project.removed"; data: { project_id: string } }
   | { type: "worktree.created"; data: WorktreeFacts }
   | { type: "worktree.state_changed"; data: { worktree_id: string; state: WorktreeState } }
-  | { type: "worktree.published"; data: WorktreePublished };
+  | { type: "worktree.published"; data: WorktreePublished }
+  | { type: "git.progress"; data: GitProgress };
 
 const WORKSPACE_EVENT_TYPES = [
   "conversation.archived",
@@ -32,6 +34,7 @@ const WORKSPACE_EVENT_TYPES = [
   "worktree.created",
   "worktree.state_changed",
   "worktree.published",
+  "git.progress",
 ] as const satisfies readonly WorkspaceEventBody["type"][];
 
 export function workspaceEventType(type: string): WorkspaceEventBody["type"] | undefined {
@@ -85,6 +88,9 @@ export function readWorkspaceEvent(
     }
     case "worktree.published": {
       return { type, data: readPublished(value, path) };
+    }
+    case "git.progress": {
+      return { type, data: readGitProgress(value, path) };
     }
   }
 }
