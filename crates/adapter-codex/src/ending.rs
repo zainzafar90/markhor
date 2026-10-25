@@ -1,6 +1,7 @@
 use std::process::ExitStatus;
 use std::time::Duration;
 
+use tokio::sync::mpsc;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::run_end::EndReason;
 use zenro_contract::stderr_tail::{StderrTail, exit_text};
@@ -101,6 +102,20 @@ pub async fn explained(mut end: TurnEnd, exited: Option<ExitStatus>, tail: &Stde
     end.error = Some(tail.explain(&error));
 
     end
+}
+
+pub async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
+    let Some(end) = end else {
+        return;
+    };
+
+    for event in end.into_events() {
+        if events.send(event).await.is_err() {
+            tracing::debug!("turn ended after its receiver closed");
+
+            return;
+        }
+    }
 }
 
 #[cfg(test)]
