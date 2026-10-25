@@ -26,14 +26,16 @@ export type Sizes = {
   findSamples: number;
   stripRuns: number;
   findStreamSeconds: number;
+  /* S28 streamed run length */
+  activitySeconds: number;
 };
 
 /* input (S9, S10) is Chromium only */
-export const GROUPS = ["phase", "import", "composer", "input", "layout"] as const;
+export const GROUPS = ["phase", "import", "composer", "input", "layout", "activity"] as const;
 
 export type Group = (typeof GROUPS)[number];
 
-/* the merge gate; input and layout run on request */
+/* the merge gate; input, layout and activity run on request */
 const DEFAULT_GROUPS: readonly Group[] = ["phase", "import", "composer"];
 
 export type BenchOptions = {
@@ -72,6 +74,7 @@ const FULL: Sizes = {
   findSamples: 20,
   stripRuns: 10,
   findStreamSeconds: 30,
+  activitySeconds: 30,
 };
 
 const QUICK: Sizes = {
@@ -89,6 +92,7 @@ const QUICK: Sizes = {
   findSamples: 8,
   stripRuns: 4,
   findStreamSeconds: 10,
+  activitySeconds: 12,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

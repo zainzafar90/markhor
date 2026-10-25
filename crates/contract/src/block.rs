@@ -20,6 +20,15 @@ pub struct BlockPage {
     pub seq: Seq,
     pub blocks: Vec<Block>,
     pub next_before: Option<u64>,
+    /* newest page only; absent when nothing is running */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_run: Option<ActiveRun>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActiveRun {
+    pub run_id: RunId,
+    pub started_at: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -38,6 +38,8 @@ mod fake_turn;
 mod fake_turn_end;
 #[path = "fake-warm.rs"]
 mod fake_warm;
+#[path = "fake-work.rs"]
+mod fake_work;
 
 pub use fake_adapter::FakeAdapter;
 pub use fake_barriers::{Barriers, Point};
@@ -51,3 +53,4 @@ pub use fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script, Step};
 pub use fake_sessions::{FakeSession, FakeSessions};
 pub use fake_stream::STREAM_DIRECTIVE;
 pub use fake_todos::TODOS_DIRECTIVE;
+pub use fake_work::WORK_DIRECTIVE;

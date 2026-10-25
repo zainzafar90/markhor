@@ -1,3 +1,4 @@
+use zenro_contract::block::BlockPage;
 use zenro_contract::chat_find::ChatFindResults;
 use zenro_contract::event::ResyncRequired;
 use zenro_contract::search::SearchResults;
@@ -5,8 +6,9 @@ use zenro_contract::timeline::{TimelineTurns, TurnPreview};
 
 use super::{FixtureCheck, assert_round_trip};
 
-/* search, find, timeline and stream read replies */
+/* search, find, timeline, stream and active-run page replies */
 pub const FIND_TYPED: &[FixtureCheck] = &[
+    ("block-page-active-run", assert_round_trip::<BlockPage>),
     ("search-results", assert_round_trip::<SearchResults>),
     ("chat-find-results", assert_round_trip::<ChatFindResults>),
     ("timeline-turns", assert_round_trip::<TimelineTurns>),

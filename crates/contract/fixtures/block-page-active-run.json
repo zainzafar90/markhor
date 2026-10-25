@@ -1,0 +1,44 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 9,
+  "next_before": null,
+  "active_run": {
+    "run_id": "01920000-0000-7000-8000-00000000b002",
+    "started_at": "2026-10-25T09:00:00.000Z"
+  },
+  "blocks": [
+    {
+      "block_id": "tool:01920000-0000-7000-8000-00000000b002:t1",
+      "ordinal": 4,
+      "command_id": "01920000-0000-7000-8000-00000000a002",
+      "run_id": "01920000-0000-7000-8000-00000000b002",
+      "kind": "tool",
+      "tool_id": "t1",
+      "name": "Bash",
+      "input_preview": "{\"command\":\"pnpm test\"}",
+      "input_blob_id": null,
+      "is_error": null,
+      "output_preview": null,
+      "blob_id": null
+    },
+    {
+      "block_id": "rsn:01920000-0000-7000-8000-00000000b002:0",
+      "ordinal": 3,
+      "command_id": "01920000-0000-7000-8000-00000000a002",
+      "run_id": "01920000-0000-7000-8000-00000000b002",
+      "kind": "reasoning",
+      "text": "Checking the tests."
+    },
+    {
+      "block_id": "cmd:01920000-0000-7000-8000-00000000a002",
+      "ordinal": 2,
+      "command_id": "01920000-0000-7000-8000-00000000a002",
+      "run_id": null,
+      "kind": "user_text",
+      "text": "Run the tests.",
+      "status": "running",
+      "recovery": null
+    }
+  ]
+}

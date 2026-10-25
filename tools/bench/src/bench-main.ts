@@ -1,3 +1,4 @@
+import { activityRun } from "./bench-activity.ts";
 import { composerRun, type Run } from "./bench-composer.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { compareGroups } from "./bench-engine-runs.ts";
@@ -26,6 +27,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   composer: composerRun,
   input: inputRun,
   layout: layoutRun,
+  activity: activityRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {
