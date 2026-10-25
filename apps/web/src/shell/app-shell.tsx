@@ -11,11 +11,12 @@ import { useSelectedConversation } from "../conversations/use-selected-conversat
 import type { MockApi } from "../mock/mock-api.ts";
 import { chosenHarness } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
-import { useSearchHotkey } from "../search/use-search-hotkey.ts";
+import { IS_MAC, usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { chatWorkspace } from "./chat-workspace.ts";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { MainContent } from "./main-content.tsx";
+import { PaletteHost } from "./palette-host.tsx";
 import { useAttentionFavicon } from "./use-attention-favicon.ts";
 import { useDrawer, useIsPhone } from "./use-drawer.ts";
 import { useMainView } from "./use-main-view.ts";
@@ -48,7 +49,7 @@ export function AppShell(props: {
   const drawer = useDrawer();
   const panel = usePanelState(isPhone);
   const [dialog, setDialog] = useState<ShellDialog>({ kind: "none" });
-  const [searchFocusRequest, setSearchFocusRequest] = useState(0);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const harnessChoice = useHarnessPicker();
   const firstChat = sidebar.chatIds[0];
   const { setMode } = sidebar;
@@ -64,13 +65,9 @@ export function AppShell(props: {
     }
   }, [firstChat, select, selected]);
 
-  const focusSearch = useCallback(() => {
-    setMode("chats");
-    drawer.setOpen(isPhone);
-    setSearchFocusRequest((count) => count + 1);
-  }, [drawer, isPhone, setMode]);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
 
-  useSearchHotkey(focusSearch);
+  usePaletteHotkey(openPalette);
 
   const open = useCallback(
     (id: string) => {
@@ -129,16 +126,14 @@ export function AppShell(props: {
             harness={harnessChoice}
             mode={sidebar.mode}
             archivedOpen={view.kind === "archived"}
-            searchFocusRequest={searchFocusRequest}
             filter={sidebar.filter}
             onMode={setMode}
-            onSearch={focusSearch}
+            onSearch={openPalette}
             onArchived={() => {
               closeDrawer();
               showView({ kind: "archived" });
             }}
             onCreate={createChat}
-            onOpenHit={openHit}
             onOpenWorktrees={(envKey) => actions.openWorktrees(envKey, null)}
           />
         </SidebarActionsContext.Provider>
@@ -162,6 +157,32 @@ export function AppShell(props: {
         onCreate={createChat}
         onOpen={open}
         onOpenDrawer={isPhone ? () => drawer.setOpen(true) : null}
+      />
+      <PaletteHost
+        open={paletteOpen}
+        index={sidebar.index}
+        inputs={{
+          view,
+          selected,
+          panelOpen: panel.pane !== "closed",
+          hasProjects: sidebar.index.envs.some((env) => (env.projects?.length ?? 0) > 0),
+          newChatKeys: IS_MAC ? "⌘N" : "Ctrl N",
+          currentEnv: current.environment.key,
+          creator,
+          actions,
+          open,
+          openHit,
+          createChat,
+          showView,
+          setDialog,
+          showSettings: () => {
+            setMode("settings");
+            drawer.setOpen(isPhone);
+          },
+          togglePanel: panel.togglePanel,
+          closeDrawer,
+        }}
+        onClose={() => setPaletteOpen(false)}
       />
       <AppDialogs
         dialog={dialog}

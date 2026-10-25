@@ -1,0 +1,98 @@
+import type { SearchHit } from "../contract/search-contract.ts";
+import type { SidebarActions } from "../conversations/sidebar-actions.ts";
+import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
+import type { ActionState } from "../palette/palette-actions.ts";
+import type { PaletteCommands } from "../palette/palette-item.ts";
+import type { ShellDialog } from "./app-dialogs.tsx";
+import type { MainView } from "./use-main-view.ts";
+
+export type PaletteInputs = {
+  view: MainView;
+  selected: string | null;
+  panelOpen: boolean;
+  hasProjects: boolean;
+  newChatKeys: string;
+  currentEnv: string;
+  creator: ConversationCreator;
+  actions: SidebarActions;
+  open(id: string): void;
+  openHit(hit: SearchHit): void;
+  createChat(): void;
+  showView(view: MainView): void;
+  setDialog(dialog: ShellDialog): void;
+  showSettings(): void;
+  togglePanel(): void;
+  closeDrawer(): void;
+};
+
+/* derived each render so disabled rows are never stale */
+export function paletteActionState(inputs: PaletteInputs): ActionState {
+  const chatOpen = inputs.view.kind === "chat" && inputs.selected !== null;
+  let panel: ActionState["panel"] = "unavailable";
+
+  if (chatOpen) {
+    panel = inputs.panelOpen ? "open" : "closed";
+  }
+
+  return { hasProjects: inputs.hasProjects, panel, newChatKeys: inputs.newChatKeys };
+}
+
+export function paletteCommands(inputs: PaletteInputs): PaletteCommands {
+  const toChat = (): void => {
+    if (inputs.view.kind !== "chat") {
+      inputs.showView({ kind: "chat" });
+    }
+  };
+
+  return {
+    run(action) {
+      switch (action) {
+        case "new-chat": {
+          toChat();
+          inputs.createChat();
+          return;
+        }
+        case "new-project":
+        case "open-folder": {
+          inputs.setDialog({
+            kind: "new-project",
+            tab: action === "open-folder" ? "open" : "create",
+          });
+          return;
+        }
+        case "archived": {
+          inputs.closeDrawer();
+          inputs.showView({ kind: "archived" });
+          return;
+        }
+        case "settings": {
+          inputs.showSettings();
+          return;
+        }
+        case "toggle-panel": {
+          inputs.togglePanel();
+        }
+      }
+    },
+    openChat(_envKey, conversationId) {
+      toChat();
+      inputs.open(conversationId);
+    },
+    openHit(_envKey, hit) {
+      toChat();
+      inputs.openHit(hit);
+    },
+    newChatIn(envKey, projectId) {
+      toChat();
+      inputs.open(inputs.creator.create({ envKey, harness: null, projectId, mode: null }));
+    },
+    openSetting(setting) {
+      if (setting === "worktrees") {
+        inputs.actions.openWorktrees(inputs.currentEnv, null);
+        return;
+      }
+
+      inputs.showSettings();
+    },
+  };
+}

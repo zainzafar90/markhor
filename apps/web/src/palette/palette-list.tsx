@@ -1,0 +1,95 @@
+import { useEffect, type ReactElement } from "react";
+
+import { HighlightedText } from "../search/highlighted-text.ts";
+import type { PaletteItem, PaletteSection } from "./palette-item.ts";
+
+export type PaletteListProps = {
+  listId: string;
+  sections: readonly PaletteSection[];
+  active: number;
+  query: string;
+  optionId(index: number): string;
+  onActive(index: number): void;
+  onPick(item: PaletteItem): void;
+};
+
+function Row(props: {
+  item: PaletteItem;
+  id: string;
+  selected: boolean;
+  query: string;
+  onActive(): void;
+  onPick(): void;
+}): ReactElement {
+  const { item } = props;
+  const opens = item.target.kind === "submenu";
+
+  return (
+    <div
+      id={props.id}
+      role="option"
+      aria-selected={props.selected}
+      aria-disabled={item.disabled || undefined}
+      aria-haspopup={opens ? "listbox" : undefined}
+      className={item.target.kind === "hit" ? "palette-row palette-hit" : "palette-row"}
+      onMouseDown={(event) => event.preventDefault()}
+      onMouseMove={props.onActive}
+      onClick={props.onPick}
+    >
+      <span className="palette-label">
+        <HighlightedText text={item.label} query={props.query} />
+      </span>
+      {item.detail !== "" && <span className="palette-detail">{item.detail}</span>}
+      {opens && (
+        <span className="palette-more" aria-hidden="true">
+          ›
+        </span>
+      )}
+    </div>
+  );
+}
+
+/* options are indexed flat across sections */
+export function PaletteList(props: PaletteListProps): ReactElement {
+  const activeId = props.active >= 0 ? props.optionId(props.active) : null;
+  const starts = props.sections.map((_, at) =>
+    props.sections.slice(0, at).reduce((sum, each) => sum + each.items.length, 0),
+  );
+
+  useEffect(() => {
+    if (activeId) {
+      document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeId]);
+
+  return (
+    <div className="palette-list" role="listbox" id={props.listId} aria-label="Results">
+      {props.sections.map((section, sectionAt) => {
+        const titleId = `${props.listId}-${section.id}`;
+
+        return (
+          <div key={section.id} role="group" aria-labelledby={titleId}>
+            <div className="palette-section" id={titleId} role="presentation">
+              {section.title}
+            </div>
+            {section.items.map((item, itemAt) => {
+              const at = (starts[sectionAt] ?? 0) + itemAt;
+
+              return (
+                <Row
+                  key={item.key}
+                  item={item}
+                  id={props.optionId(at)}
+                  selected={at === props.active}
+                  query={props.query}
+                  onActive={() => props.onActive(at)}
+                  onPick={() => props.onPick(item)}
+                />
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

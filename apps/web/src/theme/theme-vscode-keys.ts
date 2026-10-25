@@ -11,7 +11,7 @@ export const VSCODE_KEYS: Partial<Record<ThemeRole, readonly string[]>> = {
   "bg-active": ["list.activeSelectionBackground", "list.inactiveSelectionBackground"],
   "bg-user": ["input.background"],
   border: ["panel.border", "widget.border", "contrastBorder"],
-  "border-strong": ["input.border", "widget.border", "focusBorder"],
+  "border-strong": ["input.border", "widget.border"],
   text: ["foreground", "editor.foreground"],
   "text-muted": ["descriptionForeground", "tab.inactiveForeground"],
   "text-faint": ["disabledForeground", "input.placeholderForeground"],
