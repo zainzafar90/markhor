@@ -119,16 +119,22 @@ export function createOutbox(options: OutboxOptions) {
   }
 
   /* saves the record before the first POST */
-  function send(conversationId: string, text: string, environmentId: string): PendingSend {
+  /* model null: the chat's own model */
+  function send(
+    conversationId: string,
+    text: string,
+    environmentId: string,
+    model: string | null = null,
+  ): PendingSend {
     const commandId = uuidV7();
     const storageKey = saveSendRecord(storage, environmentId, {
       command_id: commandId,
       conversation_id: conversationId,
       kind: "queue_next",
       text,
-      model: null,
+      model,
     });
-    const command = queueNextCommand(commandId, text, null, environmentId);
+    const command = queueNextCommand(commandId, text, model, environmentId);
 
     return enqueue(pendingSend(conversationId, environmentId, storageKey, command));
   }
@@ -153,7 +159,7 @@ export function createOutbox(options: OutboxOptions) {
 
       if (entry?.kind === "pending") {
         discard(key);
-        send(entry.conversationId, entry.command.text, environmentId);
+        send(entry.conversationId, entry.command.text, environmentId, entry.command.settings.model);
       }
     },
     resumeUnauthorized(): void {

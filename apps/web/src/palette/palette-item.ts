@@ -9,7 +9,8 @@ export type ActionId =
   | "open-folder"
   | "archived"
   | "settings"
-  | "toggle-panel";
+  | "toggle-panel"
+  | "switch-model";
 
 export type SettingId = "theme" | "agent" | "environments" | "worktrees";
 

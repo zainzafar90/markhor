@@ -47,6 +47,8 @@ fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `r
   value); `default` means the agent's own default. It is not checked against the models list (lists go stale).
 - The value sticks across turns: each accepted command snapshots it unless `settings.model` overrides that command;
   commands already queued keep their snapshot.
+- `GET /conversations` carries each chat's current `default_model` on `ConversationSummary`, so a client knows it on
+  load; the `conversation.settings_changed` event refreshes that list on other open clients.
 - Same values again: `replayed: true`, no event. A change after the chat's first run sets `uncached_reread: true`
   (the next turn misses the agent's prompt cache once). The reply carries both current values.
 

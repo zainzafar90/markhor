@@ -1,5 +1,7 @@
 import { readApprovalReply } from "../contract/approval-contract.ts";
 import { readBlockPage } from "../contract/block-contract.ts";
+import { readChatSettingsReply } from "../contract/chat-settings-contract.ts";
+import { readModelsReply } from "../contract/model-list-contract.ts";
 import {
   readConversationCreatedReply,
   readConversationList,
@@ -34,6 +36,15 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
         json(readConversationRenamedReply),
         body,
       ),
+    changeSettings: (conversationId, body) =>
+      call(
+        "POST",
+        `/v1/conversations/${id(conversationId)}/settings`,
+        json(readChatSettingsReply),
+        body,
+      ),
+    listModels: (harness) =>
+      call("GET", `/v1/models?${new URLSearchParams({ harness })}`, json(readModelsReply)),
     submitCommand: (conversationId, body) =>
       call(
         "POST",
