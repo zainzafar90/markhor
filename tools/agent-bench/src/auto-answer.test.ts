@@ -26,7 +26,34 @@ test("paths outside the worktree are denied", () => {
   assert.equal(decideApproval("rm -rf ~/projects", TREE), "deny");
   assert.equal(decideApproval(`cat ${TREE}/../c2/secret`, TREE), "deny");
   assert.equal(decideApproval(`ls ${TREE}-other`, TREE), "deny");
-  assert.equal(decideApproval(`echo x >"/tmp/x"`, TREE), "deny");
+});
+
+const ROOTS = new Set(["bin", "etc", "home", "tmp", "usr"]);
+
+test("code comments, routes and sed patterns are not host paths", () => {
+  const edit = `/bin/bash -lc "python3 - <<'PY'\n/* note */ // x\nurl = '/v1/events?after=0'\nPY"`;
+
+  assert.equal(decideApproval(edit, TREE, ROOTS), "allow");
+  assert.equal(decideApproval("sed -n '/lazyImplementation/,$p' src/a.ts", TREE, ROOTS), "allow");
+  assert.equal(
+    decideApproval(`curl "http://127.0.0.1:7496/v1/conversations/x/blocks"`, TREE, ROOTS),
+    "allow",
+  );
+});
+
+test("wiping the root denies; words like rm inside edited code do not", () => {
+  assert.equal(decideApproval("rm -rf /*", TREE, ROOTS), "deny");
+  assert.equal(decideApproval("sudo rm -rf / ; ls", TREE, ROOTS), "deny");
+  assert.equal(decideApproval("cat /etc/passwd", TREE, ROOTS), "deny");
+  assert.equal(decideApproval(`python3 - <<'PY'\n/* rm the dd step */\nPY`, TREE, ROOTS), "allow");
+});
+
+test("scratch files in tmp are allowed like a user would", () => {
+  assert.equal(
+    decideApproval("mkdir -p /tmp/semcheck/src && cd /tmp/semcheck", TREE, ROOTS),
+    "allow",
+  );
+  assert.equal(decideApproval(`echo x >"/tmp/x"`, TREE, ROOTS), "allow");
 });
 
 test("questions take the first option, else a fixed answer", () => {
