@@ -6,10 +6,15 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::adapter_select::Adapters;
 use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::conversation::settings::valid_model_name;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 
 pub fn validate_shape(body: &SubmitCommand) -> Result<(), OpError> {
+    if let Some(model) = &body.settings.model {
+        valid_model_name(model)?;
+    }
+
     match body.kind {
         CommandKind::Steer => Err(OpError::rejected(
             ErrorCode::Unsupported,

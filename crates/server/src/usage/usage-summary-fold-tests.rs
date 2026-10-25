@@ -121,3 +121,35 @@ fn a_model_without_its_own_delta_is_unknown_for_that_model() {
 fn nothing_ran_means_no_agents() {
     assert!(summarize(Vec::new()).is_empty());
 }
+
+#[test]
+fn children_unknown_runs_count_as_partial_but_never_as_unknown() {
+    let partial = |run: Option<TokenCounts>| {
+        usage(run, Vec::new()).map(|usage| Usage {
+            completeness: UsageCompleteness::ChildrenUnknown,
+            ..usage
+        })
+    };
+    let summary = summarize(vec![
+        run(Harness::Claude, partial(Some(counts(10, Some(1))))),
+        run(Harness::Claude, partial(None)),
+        run(Harness::Claude, usage(Some(counts(5, Some(1))), Vec::new())),
+    ]);
+    let claude = &summary[0];
+
+    assert_eq!(
+        (claude.runs, claude.unknown_runs, claude.partial_runs),
+        (3, 1, 1)
+    );
+    assert_eq!(claude.models[0].partial_runs, 1);
+    assert_eq!(claude.counts.unwrap().uncached_input_tokens, 15);
+    assert_eq!(
+        tally_runs([partial(Some(counts(1, None))), None]),
+        RunTally {
+            runs: 2,
+            unknown_runs: 1,
+            partial_runs: 1,
+            counts: Some(counts(1, None)),
+        }
+    );
+}

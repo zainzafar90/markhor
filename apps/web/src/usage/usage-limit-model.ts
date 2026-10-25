@@ -1,5 +1,5 @@
 import type { Harness } from "../contract/harness-contract.ts";
-import type { AgentLimits, LimitWindow } from "../contract/usage-limits-contract.ts";
+import type { AgentLimits, LimitWindow, LimitsSource } from "../contract/usage-limits-contract.ts";
 
 export type LimitLevel = "ok" | "warning" | "critical";
 
@@ -30,17 +30,17 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/* only Claude and Codex have a limits source */
-const NO_READING: Record<Harness, { kind: "unknown" | "unsupported"; reason: string }> = {
-  claude: {
-    kind: "unknown",
-    reason: "Claude Code reports limits only during a turn. None seen yet.",
-  },
-  codex: { kind: "unknown", reason: "Codex hasn't answered a limits check yet." },
-  opencode: { kind: "unsupported", reason: "OpenCode doesn't report subscription limits." },
-  pi: { kind: "unsupported", reason: "Pi doesn't report subscription limits." },
-  fake: { kind: "unknown", reason: "The fake agent hasn't reported limits yet." },
-};
+/* an older server sends no source: unknown */
+function noReading(source: LimitsSource | null): {
+  kind: "unknown" | "unsupported";
+  reason: string;
+} {
+  if (source === "unsupported") {
+    return { kind: "unsupported", reason: "This agent doesn't report subscription limits." };
+  }
+
+  return { kind: "unknown", reason: "No reading yet. Limits arrive during a turn or check." };
+}
 
 export function limitLevel(fraction: number | null): LimitLevel {
   if (fraction === null || fraction < 0.75) {
@@ -95,7 +95,7 @@ function windowView(window: LimitWindow, now: number): WindowView {
 
 export function agentLimitsView(agent: AgentLimits, now: number): AgentLimitsView {
   if (agent.latest === null) {
-    return { ...NO_READING[agent.harness], harness: agent.harness };
+    return { ...noReading(agent.source), harness: agent.harness };
   }
 
   return {

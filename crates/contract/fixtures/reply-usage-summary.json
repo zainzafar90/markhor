@@ -7,6 +7,7 @@
       "harness": "claude",
       "runs": 3,
       "unknown_runs": 1,
+      "partial_runs": 1,
       "counts": {
         "uncached_input_tokens": 400,
         "cache_read_tokens": 9000,
@@ -21,6 +22,7 @@
           "model": "claude-opus-5-5",
           "runs": 3,
           "unknown_runs": 1,
+          "partial_runs": 1,
           "counts": {
             "uncached_input_tokens": 400,
             "cache_read_tokens": 9000,
@@ -37,12 +39,14 @@
       "harness": "codex",
       "runs": 1,
       "unknown_runs": 1,
+      "partial_runs": 0,
       "counts": null,
       "models": [
         {
           "model": "gpt-5.5-codex",
           "runs": 1,
           "unknown_runs": 1,
+          "partial_runs": 0,
           "counts": null
         }
       ]

@@ -9,7 +9,7 @@ use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 use crate::usage::Usage;
-use crate::usage_limits::ObservedLimits;
+use crate::usage_limits::{LimitsSource, ObservedLimits};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Capabilities {
@@ -155,5 +155,10 @@ pub trait Adapter: Send + Sync {
     /* read-only, no prompt; cwd only for spawning */
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {
         probe_answer(Err(ProbeError::Unsupported))
+    }
+
+    /* reported: during turns or by probe_limits */
+    fn limits_source(&self) -> LimitsSource {
+        LimitsSource::Unsupported
     }
 }

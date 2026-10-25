@@ -22,7 +22,7 @@ use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
 use crate::http::settings_routes::post_settings;
-use crate::http::usage_routes::{get_models, get_usage_limits, get_usage_summary};
+use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
 use crate::http::worktree_routes::{
     get_worktrees, post_archive, post_unarchive, post_worktree_remove,
 };
@@ -63,6 +63,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/archive", post(post_archive))
         .route("/conversations/{id}/unarchive", post(post_unarchive))
         .route("/conversations/{id}/diff", get(get_diff))
+        .route("/conversations/{id}/usage", get(get_chat_usage))
         .route("/conversations/{id}/publish", post(post_publish))
         .route("/worktrees", get(get_worktrees))
         .route(
