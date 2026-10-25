@@ -3,18 +3,23 @@ use std::collections::HashSet;
 use zenro_contract::reconcile::Reconciled;
 
 use crate::history::{Entry, EntryKind};
+use crate::prompt_match::same_prompt;
 
 const MAX_TEXT_BYTES: usize = 64 * 1024;
 
+/* NotStarted only when pi saved nothing since dispatch */
 pub fn judge(entries: &[Entry], prompt: &str, window_start: i64) -> Reconciled {
     let mut matches = Vec::new();
+    let mut unmatched_since = false;
 
     for (index, entry) in entries.iter().enumerate() {
         let EntryKind::User { text } = &entry.kind else {
             continue;
         };
 
-        if text != prompt {
+        if !same_prompt(text, prompt) {
+            unmatched_since |= entry.at.is_none_or(|at| at >= window_start);
+
             continue;
         }
 
@@ -26,6 +31,7 @@ pub fn judge(entries: &[Entry], prompt: &str, window_start: i64) -> Reconciled {
     }
 
     match matches.as_slice() {
+        [] if unmatched_since => unknown("pi saved a different prompt since dispatch"),
         [] => Reconciled::NotStarted {
             evidence: "prompt not found in pi's history".to_owned(),
         },
@@ -165,6 +171,25 @@ mod tests {
         assert!(matches!(judge(&twice, "go", 5), Reconciled::Unknown { .. }));
         assert!(matches!(
             judge(&silent, "go", 50),
+            Reconciled::NotStarted { .. }
+        ));
+    }
+
+    #[test]
+    fn a_reference_prefix_matches_and_any_other_new_prompt_is_unknown() {
+        let prefixed = [
+            user("Reference (read-only): /r — hint\n\ngo", 10),
+            reply("stop", &[]),
+        ];
+        let other = [user("go on", 10), reply("stop", &[])];
+
+        assert!(matches!(
+            judge(&prefixed, "go", 5),
+            Reconciled::Completed { .. }
+        ));
+        assert!(matches!(judge(&other, "go", 5), Reconciled::Unknown { .. }));
+        assert!(matches!(
+            judge(&other, "go", 50),
             Reconciled::NotStarted { .. }
         ));
     }

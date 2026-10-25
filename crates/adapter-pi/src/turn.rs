@@ -5,7 +5,7 @@ use tokio::time::timeout;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 
 use crate::adapter::Timeouts;
-use crate::drive::{Channels, Driver, Outcome};
+use crate::drive_state::{Channels, Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::extension::GuardExtension;
 use crate::group::ProcessGroup;
@@ -68,6 +68,10 @@ pub async fn run_turn(setup: TurnSetup) {
     stop_process(&mut child, group, &timeouts).await;
     drop(extension);
 
+    if !matches!(outcome, Outcome::ConsumerGone) && !driver.flush().await {
+        return;
+    }
+
     let end = match outcome {
         Outcome::Stopped(end) => Some(end),
         Outcome::NoResult(reason) => {
@@ -108,15 +112,18 @@ async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
 
 /* stdin EOF asks pi to shut down */
 async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
-    if timeout(timeouts.interrupt_grace, child.wait())
+    let mut exited = timeout(timeouts.interrupt_grace, child.wait())
         .await
-        .is_err()
-    {
-        group.terminate();
+        .is_ok();
 
-        if timeout(timeouts.kill_grace, child.wait()).await.is_err() {
-            tracing::warn!("pi ignored SIGTERM; killing its group");
-        }
+    if !exited {
+        group.terminate();
+        exited = timeout(timeouts.kill_grace, child.wait()).await.is_ok();
+    }
+
+    match exited {
+        true => group.leader_reaped(),
+        false => tracing::warn!("pi ignored SIGTERM; killing its group"),
     }
 
     group.kill();

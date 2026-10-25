@@ -5,7 +5,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
-use crate::drive::Channels;
+use crate::drive_state::Channels;
 use crate::extension::GuardExtension;
 use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, spawn_pi, turn_args, valid_session_id,
