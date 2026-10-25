@@ -5,6 +5,8 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | Zenro starts Codex in its read-only sandbox, so every file write by Codex asks for approval (pilot rounds 1–2: Codex changed no files once denied). Product choice for Zain: default Codex chats to `workspace-write` (writes inside the chat's folder sandboxed, like Codex's own default) or keep asking. | open |
+| 2026-10-25 | S8 bench gate failed once on the redesign (1 of 241 painted frames 8 px off the bottom) while three builders compiled on the same Mac; rerun when quiet. | open |
 | 2026-10-25 | Codex's own sandbox failed on the VPS (Ubuntu restricts unprivileged user namespaces), so Codex couldn't run shell commands without an approval to run unsandboxed; the first pilot's Codex arms changed no files. | **closed** 2026-10-25: AppArmor profile `/etc/apparmor.d/codex-bwrap` grants `userns` to Codex's bundled bwrap only; the bwrap test that failed now prints "sandbox OK". Breaks if a Codex update moves that binary. |
 | 2026-10-25 | The `gh` login on the VPS is stored in plain text (`~/.config/gh/hosts.yml`, no keyring), readable by agents running as the same user; same root cause as the Zenro token entry. | open |
 | 2026-10-25 | Security: agents run as the same OS user as Zenro, so an agent can read `~/.zenro/token` and call Zenro's API, including deciding its own approvals. Fix options: deny agents read access to Zenro's data dir in each agent's permissions (partial), or run agents under a separate OS user (real fix). Found by Codex review of the phase 5 spec. | open |
