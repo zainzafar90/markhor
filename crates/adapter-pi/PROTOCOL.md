@@ -53,7 +53,8 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   pi does (`@` prefix, `~` via Node's `path.join`, unicode spaces, `file://`), then follows every
   symlink, dangling ones too (40 at most), and answers `allow` or a denial, which pi returns to
   the model as a blocked tool call. Spellings it cannot match exactly (`~` without `HOME`, file
-  URLs with a drive-letter segment such as `c:`) and paths it cannot inspect are denied. No
+  URLs with a drive-letter segment such as `c:` or an empty segment such as `//`) and paths it
+  cannot inspect are denied. No
   answer blocks the write. The extension
   also registers a `zenro-reference-guard` command; the adapter checks `get_commands` before
   the prompt and fails the turn if pi did not load it.
