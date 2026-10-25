@@ -150,10 +150,11 @@ async fn rejected_commands_store_nothing() {
     });
 
     steer["kind"] = json!("steer");
+    steer["expected_run_id"] = json!(RunId::new_v7());
     foreign["expected_environment_id"] = json!(uuid::Uuid::now_v7());
 
     let cases = [
-        (client.post(&path, &steer).await, 422, "unsupported"),
+        (client.post(&path, &steer).await, 409, "run_mismatch"),
         (
             client.post(&path, &foreign).await,
             409,
