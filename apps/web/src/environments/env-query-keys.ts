@@ -31,6 +31,20 @@ export function diffKey(envKey: string, conversationId: string): readonly unknow
   return ["env", envKey, "diff", conversationId];
 }
 
+/* one chat's turn rows; its turn diffs sit under the same prefix */
+export function turnDiffsKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "turn-diffs", conversationId];
+}
+
+export function turnDiffKey(
+  envKey: string,
+  conversationId: string,
+  runId: string,
+  until: string,
+): readonly unknown[] {
+  return [...turnDiffsKey(envKey, conversationId), "diff", runId, until];
+}
+
 export function gitStatusKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "git-status", conversationId];
 }

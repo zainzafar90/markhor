@@ -1,66 +1,17 @@
 use std::path::Path;
 
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
-use zenro_contract::git::DIFF_FILE_PATCH_CAP_BYTES;
+use tokio::process::Child;
 
 use crate::git::command::{READ_STEP, Tool, ToolError, kill_group, spawn};
+use crate::git::diff_header::header_path;
+use crate::git::diff_section::{Accumulator, add};
+
+pub use crate::git::diff_section::Section;
 
 pub const EXCLUDE_WORKTREES: &str = ":(exclude).zenro-worktrees";
 
-/* one file's hunks; text dropped past cap */
-#[derive(Debug, Default)]
-pub struct Section {
-    pub text: Option<String>,
-    pub bytes: u64,
-    pub binary: bool,
-}
-
-#[derive(Default)]
-struct Accumulator {
-    in_hunks: bool,
-    overflow: bool,
-    buffer: Vec<u8>,
-    section: Section,
-}
-
-impl Accumulator {
-    fn push(&mut self, line: &[u8]) {
-        if !self.in_hunks {
-            if line.starts_with(b"Binary files") || line.starts_with(b"GIT binary patch") {
-                self.section.binary = true;
-            }
-
-            if !line.starts_with(b"@@") {
-                return;
-            }
-
-            self.in_hunks = true;
-        }
-
-        self.section.bytes += line.len() as u64;
-
-        if self.overflow {
-            return;
-        }
-
-        if self.section.bytes > DIFF_FILE_PATCH_CAP_BYTES {
-            self.overflow = true;
-            self.buffer = Vec::new();
-        } else {
-            self.buffer.extend_from_slice(line);
-        }
-    }
-
-    fn finish(mut self) -> Section {
-        if !self.overflow {
-            self.section.text = Some(String::from_utf8_lossy(&self.buffer).into_owned());
-        }
-
-        self.section
-    }
-}
-
-/* streams `git diff`; memory bounded by file cap */
+/* streams the work tree's diff; memory bounded by file cap */
 pub async fn stream_patches(
     dir: &Path,
     base: &str,
@@ -76,7 +27,15 @@ pub async fn stream_patches(
         ".",
         EXCLUDE_WORKTREES,
     ];
-    let mut child = spawn(Tool::Git, dir, &args)?;
+
+    collect_patches(spawn(Tool::Git, dir, &args)?, max_files).await
+}
+
+/* reads a spawned diff; stops it once max_files are in */
+pub async fn collect_patches(
+    mut child: Child,
+    max_files: usize,
+) -> Result<Vec<Section>, ToolError> {
     let group = child.id();
     let stdout = child
         .stdout
@@ -135,44 +94,32 @@ async fn read_sections<R: AsyncBufReadExt + Unpin>(
             break;
         }
 
-        if line.starts_with(b"diff --git ") {
+        if let Some(rest) = line.strip_prefix(b"diff --git ") {
             if let Some(done) = current.take() {
-                sections.push(done.finish());
+                add(&mut sections, done.finish()?);
             }
 
-            if sections.len() == max_files {
+            let next = Accumulator::new(rest);
+            let same_file = sections.last().map(|last| last.path.as_str())
+                == header_path(&next.header, None).as_deref();
+
+            if sections.len() == max_files && !same_file {
                 return Ok((sections, false));
             }
 
-            current = Some(Accumulator::default());
+            current = Some(next);
         } else if let Some(accumulator) = current.as_mut() {
             accumulator.push(&line);
         }
     }
 
-    sections.extend(current.map(Accumulator::finish));
+    if let Some(done) = current {
+        add(&mut sections, done.finish()?);
+    }
 
     Ok((sections, true))
 }
 
 #[cfg(test)]
-mod tests {
-    use super::read_sections;
-
-    #[tokio::test]
-    async fn sections_split_at_each_file_and_drop_headers() {
-        let text = "diff --git a/x b/x\nindex 1..2 100644\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\n\
-                    diff --git a/p.png b/p.png\nBinary files a/p.png and b/p.png differ\n";
-        let (sections, complete) = read_sections(text.as_bytes(), 10).await.unwrap();
-
-        assert!(complete);
-        assert_eq!(sections.len(), 2);
-        assert_eq!(sections[0].text.as_deref(), Some("@@ -1 +1 @@\n-a\n+b\n"));
-        assert!(sections[1].binary);
-
-        let (first, complete) = read_sections(text.as_bytes(), 1).await.unwrap();
-
-        assert!(!complete);
-        assert_eq!(first.len(), 1);
-    }
-}
+#[path = "git-diff-stream-tests.rs"]
+mod tests;

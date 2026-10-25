@@ -38,6 +38,14 @@ mod snapshot;
 mod store;
 #[path = "checkpoint-summary.rs"]
 mod summary;
+#[path = "checkpoint-turn-diff.rs"]
+mod turn_diff;
+#[path = "checkpoint-turn-list.rs"]
+mod turn_list;
+#[path = "checkpoint-turn-span.rs"]
+mod turn_span;
+#[path = "checkpoint-turn-state.rs"]
+mod turn_state;
 #[path = "checkpoint-untracked.rs"]
 mod untracked;
 #[path = "checkpoint-untracked-list.rs"]
