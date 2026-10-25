@@ -5,6 +5,8 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | pi adapter not yet run against a real pi: the guard extension loading (`--extension`, `import type`), `get_commands` listing it, `--session-id` resume, `agent_settled`/`abort` order and real usage numbers are only proven against the fake. Gaps in `crates/adapter-pi/PROTOCOL.md`. | open |
+| 2026-10-25 | The same lock flake hit `approval-restart::an_in_process_crash_expires_the_pending_approval_at_boot` once (start_server failed on restart); it passed 3 times alone and in the next full run. | open |
 | 2026-10-25 | Codex's own sandbox failed on the VPS (Ubuntu restricts unprivileged user namespaces), so Codex couldn't run shell commands without an approval to run unsandboxed; the first pilot's Codex arms changed no files. | **closed** 2026-10-25: AppArmor profile `/etc/apparmor.d/codex-bwrap` grants `userns` to Codex's bundled bwrap only; the bwrap test that failed now prints "sandbox OK". Breaks if a Codex update moves that binary. |
 | 2026-10-25 | The `gh` login on the VPS is stored in plain text (`~/.config/gh/hosts.yml`, no keyring), readable by agents running as the same user; same root cause as the Zenro token entry. | open |
 | 2026-10-25 | Security: agents run as the same OS user as Zenro, so an agent can read `~/.zenro/token` and call Zenro's API, including deciding its own approvals. Fix options: deny agents read access to Zenro's data dir in each agent's permissions (partial), or run agents under a separate OS user (real fix). Found by Codex review of the phase 5 spec. | open |
