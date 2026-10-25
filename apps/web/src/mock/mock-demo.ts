@@ -15,7 +15,8 @@ const SOURCE_TOOLS: readonly SeedTool[] = [
   {
     name: "Bash",
     input: '{"command":"wc -l src/*.ts"}',
-    output: "  12 src/app.ts\n  48 src/queue.ts",
+    output:
+      "  12 src/app.ts\n  48 src/queue.ts\nsrc/queue.ts:12:5 warning: unused import (see src/app.ts#L7-L9)",
   },
 ];
 
@@ -96,7 +97,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
         "Three files:",
         "",
         "1. `src/app.ts`, the shell",
-        "2. `src/queue.ts`, the drain rules",
+        "2. `src/queue.ts:12`, the drain rules",
         "3. `src/transcript.ts`, the view",
         "",
         "```ts",

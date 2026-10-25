@@ -30,7 +30,16 @@ const FILES = [
   "scripts/release.sh",
   "server/src/main.rs",
   "server/Cargo.toml",
+  "src/app.ts",
+  "src/queue.ts",
+  "src/transcript.ts",
+  "src/components/hero.tsx",
+  "src/pages/index.tsx",
+  "src/data/testimonials.json",
+  "public/hero.png",
 ];
+
+const SCRATCH_FILES = ["notes.md", "src/app.ts", "src/queue.ts", "src/transcript.ts"];
 
 const SAMPLES: Record<string, string> = {
   ts: "export function formatPrice(cents: number): string {\n  return `$${(cents / 100).toFixed(2)}`;\n}\n",
@@ -41,10 +50,13 @@ const SAMPLES: Record<string, string> = {
   json: '{\n  "name": "zenro-site",\n  "private": true\n}\n',
 };
 
+/* long enough that a link can land mid-file */
 function sample(path: string): string {
   const extension = path.split(".").pop() ?? "";
+  const body = SAMPLES[extension] ?? `# ${path}\n`;
+  const filler = Array.from({ length: 40 }, (_, n) => `// step ${n + 1}\n`).join("");
 
-  return SAMPLES[extension] ?? `# ${path}\n`;
+  return extension === "ts" || extension === "tsx" ? `${filler}${body}` : body;
 }
 
 export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
@@ -59,7 +71,7 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
           return rejection(journal, "not_found", "conversation not found");
         }
 
-        const files = chat.projectId ? FILES : ["notes.md"];
+        const files = chat.projectId ? FILES : SCRATCH_FILES;
 
         return ok(200, {
           environment_id: env,
@@ -72,7 +84,7 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
     readFile: (chatId, path) =>
       read(() => {
         const chat = journal.conversations.get(chatId);
-        const listed = chat?.projectId ? FILES : ["notes.md"];
+        const listed = chat?.projectId ? FILES : SCRATCH_FILES;
 
         if (!chat || !listed.includes(path)) {
           return rejection(journal, "path_not_found", "no file at that path");
