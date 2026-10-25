@@ -1,23 +1,21 @@
-use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::path::Path;
 
 use zenro_contract::ids::ProjectId;
 
 use crate::checkpoint::busy::active_run_sharing_folder;
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::prune_pin::{
+    SWEEP_BUDGET, due, index_trees, pin_refs, touch_marker, unreachable,
+};
 use crate::checkpoint::prune_rows::{drop_oldest, project_chats, project_path, trees_to_keep};
 use crate::checkpoint::rows::chat_project;
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
-use crate::git::command::ToolError;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 
 /* proposal: 1 GiB of store per project */
 pub const STORE_CAP_BYTES: u64 = 1024 * 1024 * 1024;
-const PRUNE_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
-const SWEEP_BUDGET: Duration = Duration::from_secs(600);
-const MARKER: &str = "pruned-at";
 const MAX_ROUNDS: usize = 4;
 
 impl Checkpoints {
@@ -139,85 +137,5 @@ impl Checkpoints {
             .await
             .map_err(unreachable)?;
         swept.map(|_| ()).map_err(unreachable)
-    }
-}
-
-/* each chat index, as a tree; one that cannot be read is dropped and reseeded */
-async fn index_trees(store: &ProjectStore) -> Vec<String> {
-    let Ok(entries) = std::fs::read_dir(store.dir().join("index")) else {
-        return Vec::new();
-    };
-    let mut trees = Vec::new();
-
-    for entry in entries.flatten() {
-        let env = GitEnv::new(store.dir(), store.dir(), &entry.path());
-
-        match env
-            .ok(&["write-tree"], None, Deadline::after(SWEEP_BUDGET))
-            .await
-        {
-            Ok(out) => trees.push(String::from_utf8_lossy(&out).trim().to_owned()),
-            Err(error) => {
-                tracing::warn!(%error, "checkpoint index unreadable; it will be rebuilt");
-
-                let _ = std::fs::remove_file(entry.path());
-            }
-        }
-    }
-
-    trees
-}
-
-async fn pin_refs(
-    env: &GitEnv,
-    trees: &[String],
-    verb: &str,
-    deadline: Deadline,
-) -> Result<(), ToolError> {
-    let lines: String = trees
-        .iter()
-        .enumerate()
-        .map(|(at, tree)| match verb {
-            "update" => format!("update refs/keep/{at} {tree}\n"),
-            _ => format!("delete refs/keep/{at}\n"),
-        })
-        .collect();
-
-    env.ok(
-        &["update-ref", "--stdin"],
-        Some(lines.into_bytes()),
-        deadline,
-    )
-    .await
-    .map(|_| ())
-}
-
-fn unreachable(error: ToolError) -> OpError {
-    OpError::Persistence(format!("checkpoint sweep: {error}"))
-}
-
-/* a store with no marker is new; start its day now */
-fn due(store: &ProjectStore) -> bool {
-    let marker = marker(store);
-
-    match std::fs::metadata(&marker).and_then(|meta| meta.modified()) {
-        Ok(at) => SystemTime::now()
-            .duration_since(at)
-            .is_ok_and(|age| age >= PRUNE_EVERY),
-        Err(_) => {
-            touch_marker(store);
-
-            false
-        }
-    }
-}
-
-fn marker(store: &ProjectStore) -> PathBuf {
-    store.dir().join(MARKER)
-}
-
-fn touch_marker(store: &ProjectStore) {
-    if let Err(error) = std::fs::write(marker(store), b"") {
-        tracing::warn!(%error, "checkpoint prune marker not written");
     }
 }

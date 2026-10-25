@@ -1,18 +1,17 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use rusqlite::Connection;
 use serde_json::json;
-use sha2::{Digest, Sha256};
 use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
 use zenro_contract::adapter::TurnEndStatus;
+use zenro_contract::checkpoint::RestorePreview;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 
+pub use crate::support::checkpoint_read::*;
 use crate::support::client::{Client, HttpReply};
 use crate::support::control::reached;
 use crate::support::flow::{send_new, wait_status};
-use crate::support::recovery::database;
 use crate::support::server::TestServer;
 use crate::support::workspace::{home, make_repo, new_chat, open_project};
 
@@ -26,16 +25,6 @@ pub struct Rig {
     pub chat: ConversationId,
 }
 
-pub struct Row {
-    pub run_id: String,
-    pub kind: String,
-    pub status: String,
-    pub reason: Option<String>,
-    pub skipped: i64,
-    pub files: i64,
-}
-
-/* a git project with one chat in its folder */
 pub async fn rig(dir: &Path) -> Rig {
     let barriers = Barriers::new();
     let adapter = FakeAdapter::new(barriers.clone());
@@ -98,101 +87,6 @@ pub async fn turn_ending(
     run
 }
 
-pub fn latest_start(dir: &Path) -> RunId {
-    let text: String = database(dir)
-        .query_row(
-            "SELECT run_id FROM checkpoints WHERE kind = 'start' ORDER BY checkpoint_id DESC LIMIT 1",
-            [],
-            |row| row.get(0),
-        )
-        .unwrap();
-
-    RunId(text.parse().unwrap())
-}
-
-pub fn rows(dir: &Path) -> Vec<Row> {
-    let conn = database(dir);
-    let mut statement = conn
-        .prepare(
-            "SELECT run_id, kind, status, reason, skipped, files FROM checkpoints
-             ORDER BY checkpoint_id",
-        )
-        .unwrap();
-
-    statement
-        .query_map([], |row| {
-            Ok(Row {
-                run_id: row.get(0)?,
-                kind: row.get(1)?,
-                status: row.get(2)?,
-                reason: row.get(3)?,
-                skipped: row.get(4)?,
-                files: row.get(5)?,
-            })
-        })
-        .unwrap()
-        .map(Result::unwrap)
-        .collect()
-}
-
-pub fn row_of(dir: &Path, run: RunId, kind: &str) -> Row {
-    rows(dir)
-        .into_iter()
-        .find(|row| row.run_id == run.to_string() && row.kind == kind)
-        .unwrap_or_else(|| panic!("no {kind} checkpoint for {run}"))
-}
-
-pub fn summary_of(dir: &Path, run: RunId) -> Vec<(String, String, i64, i64)> {
-    let conn: Connection = database(dir);
-    let mut statement = conn
-        .prepare(
-            "SELECT path, kind, added, deleted FROM checkpoint_files WHERE run_id = ?1
-             ORDER BY path",
-        )
-        .unwrap();
-
-    statement
-        .query_map([run.to_string()], |row| {
-            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
-        })
-        .unwrap()
-        .map(Result::unwrap)
-        .collect()
-}
-
-/* every byte under a folder, so any write shows */
-pub fn digest(dir: &Path) -> String {
-    let mut hasher = Sha256::new();
-
-    feed(dir, dir, &mut hasher);
-
-    format!("{:x}", hasher.finalize())
-}
-
-fn feed(root: &Path, dir: &Path, hasher: &mut Sha256) {
-    let mut entries: Vec<_> = std::fs::read_dir(dir)
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .collect();
-
-    entries.sort();
-
-    for path in entries {
-        hasher.update(
-            path.strip_prefix(root)
-                .unwrap()
-                .to_string_lossy()
-                .as_bytes(),
-        );
-
-        if path.is_dir() {
-            feed(root, &path, hasher);
-        } else {
-            hasher.update(std::fs::read(&path).unwrap());
-        }
-    }
-}
-
 pub async fn preview(rig: &Rig, run: RunId) -> HttpReply {
     let path = format!("/v1/conversations/{}/restore-preview", rig.chat);
 
@@ -221,4 +115,34 @@ pub fn write(repo: &Path, path: &str, text: &str) {
 
 pub fn read(repo: &Path, path: &str) -> String {
     std::fs::read_to_string(repo.join(path)).unwrap()
+}
+
+pub fn files(reply: &HttpReply) -> Vec<(String, String, String)> {
+    let preview: RestorePreview = reply.json();
+
+    preview
+        .files
+        .iter()
+        .map(|file| {
+            let state = serde_json::to_value(file).unwrap();
+
+            (
+                file.path.clone(),
+                state["action"].as_str().unwrap().to_owned(),
+                state["state"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect()
+}
+
+/* turn 1 edits README and adds new.txt; turn 2 edits README again */
+pub async fn two_turns(rig: &Rig) -> (RunId, RunId) {
+    let first = turn(rig, |repo| {
+        write(repo, "README.md", "turn one\n");
+        write(repo, "new.txt", "made by the agent\n");
+    })
+    .await;
+    let second = turn(rig, |repo| write(repo, "README.md", "turn two\n")).await;
+
+    (first, second)
 }

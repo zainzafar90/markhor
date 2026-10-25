@@ -10,16 +10,24 @@ mod git;
 mod locate;
 #[path = "checkpoint-prune.rs"]
 mod prune;
+#[path = "checkpoint-prune-pin.rs"]
+mod prune_pin;
 #[path = "checkpoint-prune-rows.rs"]
 mod prune_rows;
 #[path = "checkpoint-restore.rs"]
 mod restore;
 #[path = "checkpoint-restore-files.rs"]
 mod restore_files;
+#[path = "checkpoint-restore-guard.rs"]
+mod restore_guard;
+#[path = "checkpoint-restore-log.rs"]
+mod restore_log;
 #[path = "checkpoint-restore-plan.rs"]
 mod restore_plan;
 #[path = "checkpoint-restore-rows.rs"]
 mod restore_rows;
+#[path = "checkpoint-restore-steps.rs"]
+mod restore_steps;
 #[path = "checkpoint-restore-tree.rs"]
 mod restore_tree;
 #[path = "checkpoint-rows.rs"]
