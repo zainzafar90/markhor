@@ -1,12 +1,10 @@
 use std::time::Duration;
 
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::question::AgentQuestion;
 use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::fake_barriers::Point;
-use crate::fake_question::{QUESTION_DIRECTIVE, sample_questions};
-use crate::fake_stream::stream_script;
 
 pub const HANG_DIRECTIVE: &str = "[fake:hang]";
 pub const APPROVAL_DIRECTIVE: &str = "[fake:approval]";
@@ -162,34 +160,5 @@ impl Script {
 
     pub fn completed(self) -> Self {
         self.end(TurnEndStatus::Completed, None)
-    }
-
-    /* default when no script is queued */
-    pub fn echo(request: &TurnRequest) -> Self {
-        let started = Self::new().session().delay_ms(5);
-
-        if request.text.contains(HANG_DIRECTIVE) {
-            return started.text("working").hang();
-        }
-
-        if let Some(streamed) = stream_script(started.clone(), &request.text) {
-            return streamed;
-        }
-
-        if request.text.contains(APPROVAL_DIRECTIVE) {
-            let allow = Self::new().text("allowed").completed();
-            let deny = Self::new().text("denied").completed();
-
-            return started.approval(["ask-1", "Bash", "touch zenro-approval-test"], allow, deny);
-        }
-
-        if request.text.contains(QUESTION_DIRECTIVE) {
-            return started.question("ask-1", sample_questions()).completed();
-        }
-
-        started
-            .text(&format!("Echo: {}", request.text))
-            .usage(1, 1)
-            .completed()
     }
 }

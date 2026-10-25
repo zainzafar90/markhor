@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { createAppSession, type AppSession } from "../app/app-session.ts";
-import { isRecoveredText } from "../contract/block-contract.ts";
+import { isRecoveredText } from "../contract/block-ids.ts";
 import type { Reconciled, ReconcileOutcome } from "../contract/reconcile-contract.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";

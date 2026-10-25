@@ -5,6 +5,8 @@ mod claude_binary;
 #[path = "configured-model.rs"]
 mod configured_model;
 mod content;
+#[path = "context-window.rs"]
+mod context_window;
 mod control;
 #[path = "control-args.rs"]
 mod control_args;

@@ -69,6 +69,10 @@ pub enum BlockKind {
         summary: String,
         status: ApprovalStatus,
     },
+    Compaction {
+        before_tokens: Option<u64>,
+        after_tokens: Option<u64>,
+    },
 }
 
 pub fn user_block_id(command_id: CommandId) -> BlockId {
@@ -97,6 +101,10 @@ pub fn question_block_id(question_id: QuestionId) -> BlockId {
 
 pub fn approval_block_id(approval_id: ApprovalId) -> BlockId {
     BlockId(format!("apr:{approval_id}"))
+}
+
+pub fn compaction_block_id(run_id: RunId, index: u32) -> BlockId {
+    BlockId(format!("cmp:{run_id}:{index}"))
 }
 
 pub fn run_status_block_id(run_id: RunId) -> BlockId {

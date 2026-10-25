@@ -1,6 +1,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::context_window::CompactMetadata;
 use crate::control::ControlRequest;
 use crate::usage::{ModelMap, SubagentStats, UsageBody};
 
@@ -24,6 +25,8 @@ pub struct SystemFrame {
     pub model: String,
     #[serde(default)]
     pub session_id: String,
+    #[serde(default)]
+    pub compact_metadata: Option<CompactMetadata>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -70,6 +73,8 @@ pub struct MessageBody {
     pub id: Option<String>,
     #[serde(default)]
     pub content: Value,
+    #[serde(default)]
+    pub usage: Option<UsageBody>,
 }
 
 #[derive(Debug, Default, Deserialize)]

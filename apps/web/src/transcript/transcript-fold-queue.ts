@@ -1,4 +1,5 @@
-import { userBlockId, type Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/block-contract.ts";
+import { userBlockId } from "../contract/block-ids.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 

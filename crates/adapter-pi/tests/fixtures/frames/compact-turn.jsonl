@@ -1,0 +1,5 @@
+{"type":"compaction_start","reason":"manual"}
+{"type":"compaction_end","reason":"manual","result":{"summary":"Summary of the work so far.","firstKeptEntryId":"abc123","tokensBefore":150000,"estimatedTokensAfter":32000,"usage":{"input":32000,"output":1200,"cacheRead":0,"cacheWrite":0,"totalTokens":33200,"cost":{"total":0.03}},"details":{}},"aborted":false,"willRetry":false}
+{"id":"zenro-prompt","type":"response","command":"compact","success":true,"data":{"summary":"Summary of the work so far.","firstKeptEntryId":"abc123","tokensBefore":150000,"estimatedTokensAfter":32000}}
+WAIT
+{"id":"zenro-stats","type":"response","command":"get_session_stats","success":true,"data":{"tokens":{"input":32040,"output":1209,"cacheRead":300,"cacheWrite":50,"total":33599},"cost":0.06,"contextUsage":{"tokens":null,"contextWindow":200000,"percent":null}}}

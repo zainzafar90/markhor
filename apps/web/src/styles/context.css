@@ -1,0 +1,71 @@
+.context-bar {
+  display: inline-block;
+  flex: none;
+  width: 32px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--bg-active);
+}
+
+.context-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone-blue);
+}
+
+.context-bar[data-level="high"] .context-bar-fill {
+  background: var(--tone-amber);
+}
+
+.context-bar[data-level="full"] .context-bar-fill {
+  background: var(--tone-red);
+}
+
+.context-card-aside {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.context-card-value[data-unknown="true"] {
+  color: var(--text-muted);
+}
+
+.context-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.context-indicator {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.compaction-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) 0;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.compaction-divider::before,
+.compaction-divider::after {
+  flex: 1;
+  height: var(--hairline);
+  background: var(--border);
+  content: "";
+}

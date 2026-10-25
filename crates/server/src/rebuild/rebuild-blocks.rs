@@ -136,6 +136,14 @@ pub fn end_block(
     insert_block(conn, row.conversation_id, block)
 }
 
+pub fn compaction_block(
+    conn: &Connection,
+    row: &EventRow,
+    block_id: BlockId,
+) -> Result<(), OpError> {
+    insert_block(conn, row.conversation_id, row.block(block_id, "compaction"))
+}
+
 /* native_id is not journaled; the row keeps it */
 pub fn approval_block(
     conn: &Connection,

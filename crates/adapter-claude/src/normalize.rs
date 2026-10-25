@@ -4,6 +4,7 @@ use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::ids::NativeSessionId;
 
 use crate::content::{assistant_block, tool_results};
+use crate::context_window::ContextTrack;
 use crate::ending::TurnEnd;
 use crate::failure::{assistant_error_text, result_error_text, result_failed};
 use crate::launch::SUBAGENT_TOOLS;
@@ -35,6 +36,7 @@ pub struct Normalizer {
     streamed_messages: HashSet<String>,
     assistant_error: Option<String>,
     spawned: bool,
+    context: ContextTrack,
 }
 
 impl Normalizer {
@@ -45,6 +47,7 @@ impl Normalizer {
             streamed_messages: HashSet::new(),
             assistant_error: None,
             spawned: false,
+            context: ContextTrack::default(),
         }
     }
 
@@ -75,11 +78,16 @@ impl Normalizer {
     }
 
     fn system(&mut self, system: SystemFrame) -> Normalized {
+        if system.subtype == "compact_boundary" {
+            return Normalized::events(self.context.compacted(&system));
+        }
+
         if system.subtype != "init" || self.saw_init {
             return Normalized::default();
         }
 
         self.saw_init = true;
+        self.context.started(&system.model);
 
         if system.session_id != self.expected_session {
             let error = format!(
@@ -137,6 +145,8 @@ impl Normalizer {
             return Vec::new();
         }
 
+        self.context.called(message.message.usage.as_ref());
+
         if let Some(code) = &message.error {
             self.assistant_error = Some(assistant_error_text(code));
         }
@@ -173,7 +183,10 @@ impl Normalizer {
         };
 
         Normalized {
-            events: vec![usage],
+            events: [Some(usage), self.context.finish(&result)]
+                .into_iter()
+                .flatten()
+                .collect(),
             stop: Some(Stop::Result(end)),
         }
     }

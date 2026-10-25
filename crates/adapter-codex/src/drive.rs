@@ -72,12 +72,13 @@ impl Driver {
     ) -> Self {
         let now = Instant::now();
         let (turn_ack, turn_written) = oneshot::channel();
+        let compacting = session.compacts();
 
         Self {
             facts: TurnFacts::default(),
             stdin,
             session,
-            normalizer: Normalizer::default(),
+            normalizer: Normalizer::new(compacting),
             events,
             turn_queued: false,
             turn_ack: Some(turn_ack),

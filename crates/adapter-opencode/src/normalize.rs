@@ -4,6 +4,7 @@ use zenro_contract::adapter::AdapterEvent;
 
 use crate::approval::Ask;
 use crate::bus::{BusEvent, Frame, Kind, Native};
+use crate::context_window::{compacted, step_fill};
 use crate::payload::Tokens;
 
 const MAX_CHILDREN: usize = 1024;
@@ -29,6 +30,8 @@ pub struct Normalizer {
     pub(crate) results: HashSet<String>,
     pub(crate) usage: BTreeMap<String, Tokens>,
     pub(crate) session_total: Option<Tokens>,
+    /* the last own step; a compaction clears it */
+    pub(crate) last_fill: Option<u64>,
 }
 
 impl Normalizer {
@@ -45,6 +48,7 @@ impl Normalizer {
             results: HashSet::new(),
             usage: BTreeMap::new(),
             session_total: None,
+            last_fill: None,
         }
     }
 
@@ -89,7 +93,12 @@ impl Normalizer {
             BusEvent::ExecutionEnded(_) => tracing::debug!("ignored terminal frame before start"),
             BusEvent::StepEnded { message, tokens } => {
                 self.started = true;
+                self.last_fill = Some(step_fill(&tokens));
                 self.usage.insert(message, tokens);
+            }
+            BusEvent::Compacted(tokens) => {
+                self.last_fill = None;
+                step.events.push(compacted(tokens.as_ref()));
             }
             BusEvent::SideUsage { id, tokens } => {
                 self.usage.insert(format!("usage:{id}"), tokens);

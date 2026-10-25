@@ -1,0 +1,52 @@
+use rusqlite::Connection;
+use zenro_contract::context_window::{Compacted, Compaction, ContextFill};
+use zenro_contract::event::Event;
+use zenro_contract::ids::BlockId;
+
+use crate::history::block_write::{BlockRow, insert_block};
+use crate::journal::append::now;
+use crate::op_error::OpError;
+use crate::run::record::RunScope;
+use crate::usage::chat_context::chat_context;
+
+pub fn record_context(
+    conn: &Connection,
+    scope: &RunScope,
+    fill: ContextFill,
+) -> Result<(), OpError> {
+    scope.journal(conn, &now(conn)?, Event::RunContext(fill))
+}
+
+/* an unreported before is the last known fill */
+pub fn record_compacted(
+    conn: &Connection,
+    scope: &RunScope,
+    block_id: BlockId,
+    compaction: Compaction,
+) -> Result<(), OpError> {
+    let before_tokens = match compaction.before_tokens {
+        Some(before) => Some(before),
+        None => chat_context(conn, scope.conversation_id)?.map(|fill| fill.used_tokens),
+    };
+    let compacted = Compacted {
+        block_id: block_id.clone(),
+        compaction: Compaction {
+            before_tokens,
+            ..compaction
+        },
+    };
+
+    insert_block(conn, scope.conversation_id, compaction_row(block_id, scope))?;
+    scope.journal(conn, &now(conn)?, Event::RunCompacted(compacted))
+}
+
+/* counts live in the journal; reads join it */
+fn compaction_row(block_id: BlockId, scope: &RunScope) -> BlockRow {
+    BlockRow {
+        block_id: block_id.0,
+        command_id: Some(scope.command_id),
+        run_id: Some(scope.run_id),
+        kind: "compaction",
+        ..BlockRow::default()
+    }
+}

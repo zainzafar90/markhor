@@ -1,4 +1,4 @@
-import { recoveredTextBlockId } from "../contract/block-contract.ts";
+import { recoveredTextBlockId } from "../contract/block-ids.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { EventBody } from "../contract/event-contract.ts";
 import type { ReconcileOutcome } from "../contract/reconcile-contract.ts";

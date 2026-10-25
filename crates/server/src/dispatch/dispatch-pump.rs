@@ -4,6 +4,7 @@ use std::time::Duration;
 use tokio::sync::watch;
 use tokio::time::{Instant, sleep_until};
 use zenro_contract::adapter::{AdapterEvent, TurnHandle};
+use zenro_contract::block::compaction_block_id;
 use zenro_contract::event::RunEndStatus;
 
 use crate::approval::request::record_approval;
@@ -12,6 +13,7 @@ use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
 use crate::question::request::record_question;
 use crate::run::coalesce::{BlockCursor, Coalescer};
+use crate::run::context::{record_compacted, record_context};
 use crate::run::record::{DeltaKind, RunOutcome, RunScope, record_started};
 use crate::run::tools::{record_tool_call, record_tool_result};
 use crate::run::usage::record_usage;
@@ -29,6 +31,7 @@ struct Pump<'a> {
     coalescer: Coalescer,
     saw_session: bool,
     saw_output: bool,
+    compactions: u32,
 }
 
 /* dispatch step 3: journal each event before SSE */
@@ -45,6 +48,7 @@ pub async fn pump_events(
         coalescer: Coalescer::default(),
         saw_session: false,
         saw_output: false,
+        compactions: 0,
     };
     let mut watching_interrupt = true;
     let mut give_up_at: Option<Instant> = None;
@@ -150,6 +154,19 @@ impl Pump<'_> {
             AdapterEvent::Usage(usage) => {
                 self.flush().await?;
                 self.write(move |tx| record_usage(tx, &scope, usage))
+                    .await?;
+            }
+            AdapterEvent::Context(fill) => {
+                self.write(move |tx| record_context(tx, &scope, fill))
+                    .await?;
+            }
+            AdapterEvent::Compacted(compaction) => {
+                self.break_text().await?;
+
+                let block_id = compaction_block_id(scope.run_id, self.compactions);
+
+                self.compactions += 1;
+                self.write(move |tx| record_compacted(tx, &scope, block_id, compaction))
                     .await?;
             }
             AdapterEvent::LimitsObserved(seen) => {

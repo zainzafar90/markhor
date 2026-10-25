@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
+import { ContextCard } from "../context/context-card.tsx";
 import { useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { worktreesQuery } from "../worktrees/use-worktrees.ts";
@@ -55,6 +56,11 @@ export function SessionPanel(props: {
           worktree={worktree}
           branch={branch}
           base={base}
+        />
+        <ContextCard
+          key={conversationId}
+          conversationId={conversationId}
+          listed={workspace.summary !== null}
         />
         <ChangesCard
           load={projectId === null ? undefined : diff.data}

@@ -4,6 +4,10 @@ mod fake_adapter;
 mod fake_barriers;
 #[path = "fake-child.rs"]
 mod fake_child;
+#[path = "fake-context.rs"]
+mod fake_context;
+#[path = "fake-echo.rs"]
+mod fake_echo;
 #[path = "fake-lock.rs"]
 mod fake_lock;
 #[path = "fake-markdown.rs"]
@@ -26,6 +30,7 @@ mod fake_turn;
 pub use fake_adapter::FakeAdapter;
 pub use fake_barriers::{Barriers, Point};
 pub use fake_child::CHILD_DIRECTIVE;
+pub use fake_context::{FAKE_AFTER_COMPACT, FAKE_WINDOW, echo_fill};
 pub use fake_markdown::markdown_document;
 pub use fake_probe::{FakeProbes, ProbePlan};
 pub use fake_question::{QUESTION_DIRECTIVE, echo_answer, sample_questions};

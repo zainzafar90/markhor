@@ -2,6 +2,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::agent_controls::TurnControls;
 use crate::chat_settings::Subagents;
+use crate::context_window::{Compaction, ContextFill, is_compact_command};
 use std::path::Path;
 
 use crate::ids::{NativeSessionId, RunId};
@@ -33,6 +34,13 @@ pub struct TurnRequest {
     pub controls: TurnControls,
 }
 
+impl TurnRequest {
+    /* the agent's own compaction, not a prompt */
+    pub fn compacts(&self) -> bool {
+        is_compact_command(&self.text)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TurnEndStatus {
     Completed,
@@ -60,6 +68,9 @@ pub enum AdapterEvent {
         output: String,
     },
     Usage(Usage),
+    /* fill after the turn's last model call */
+    Context(ContextFill),
+    Compacted(Compaction),
     LimitsObserved(ObservedLimits),
     ApprovalRequested {
         native_id: String,

@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use zenro_adapter_fake::{FakeAdapter, ProbePlan, Script, Step};
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::command::CommandStatus;
+use zenro_contract::context_window::COMPACT_COMMAND;
 use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 use zenro_contract::usage_limits::{LimitWindow, ObservedLimits};
 
@@ -33,6 +34,7 @@ pub fn limits_turn(seen: ObservedLimits) -> Script {
         .step(Step::Emit(AdapterEvent::LimitsObserved(seen)))
         .text("counted")
         .usage(7, 3)
+        .context(5_000, Some(200_000))
         .completed()
 }
 
@@ -56,6 +58,10 @@ pub async fn usage_flow(client: &Client, adapter: &Arc<FakeAdapter>) {
     let command = send_new(client, id, "count my limits").await;
 
     wait_status(client, id, command, CommandStatus::Completed).await;
+
+    let compact = send_new(client, id, COMPACT_COMMAND).await;
+
+    wait_status(client, id, compact, CommandStatus::Completed).await;
     adapter.probes.push_limits(ProbePlan::Answer(Ok(limits(
         vec![window("weekly", 0.6)],
         Some("max"),

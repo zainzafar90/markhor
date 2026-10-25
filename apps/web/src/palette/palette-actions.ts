@@ -72,6 +72,17 @@ export function actionItems(state: ActionState): PaletteItem[] {
       },
     ),
     paletteItem(
+      "action:compact-context",
+      "Compact context",
+      [],
+      { kind: "action", action: "compact-context" },
+      {
+        disabled: !chatOpen,
+        keywords: "compact summarize context window tokens",
+        hint: chatOpen ? "" : "Open a chat first",
+      },
+    ),
+    paletteItem(
       "action:toggle-panel",
       state.panel === "unavailable" ? "Toggle session panel" : panelLabel,
       [],
