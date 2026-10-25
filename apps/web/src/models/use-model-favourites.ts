@@ -12,6 +12,7 @@ export type ModelFavouritesState = {
   list: readonly ModelFavourite[];
   problem: string | null;
   set(harness: Harness, model: string, favourite: boolean): void;
+  refresh(): void;
 };
 
 const FRESH_MS = 60_000;
@@ -58,5 +59,7 @@ export function useModelFavourites(wanted: boolean): ModelFavouritesState {
     list: query.data ?? [],
     problem: problem ?? (query.error ? `Favourites unavailable: ${query.error.message}` : null),
     set: (harness, model, favourite) => void set(harness, model, favourite),
+    /* another device may have starred since */
+    refresh: () => void client.invalidateQueries({ queryKey, exact: true }),
   };
 }
