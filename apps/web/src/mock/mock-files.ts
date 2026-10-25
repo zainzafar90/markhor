@@ -50,8 +50,12 @@ const SAMPLES: Record<string, string> = {
   json: '{\n  "name": "zenro-site",\n  "private": true\n}\n',
 };
 
+export function mockFolderFiles(hasProject: boolean): readonly string[] {
+  return hasProject ? FILES : SCRATCH_FILES;
+}
+
 /* long enough that a link can land mid-file */
-function sample(path: string): string {
+export function sample(path: string): string {
   const extension = path.split(".").pop() ?? "";
   const body = SAMPLES[extension] ?? `# ${path}\n`;
   const filler = Array.from({ length: 40 }, (_, n) => `// step ${n + 1}\n`).join("");

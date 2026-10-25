@@ -108,6 +108,17 @@ export function paletteCommands(
           clickFindButton();
           return;
         }
+        case "project-search": {
+          if (inputs.selected !== null && inputs.chatEnvKey !== null) {
+            inputs.setDialog({
+              kind: "project-search",
+              envKey: inputs.chatEnvKey,
+              conversationId: inputs.selected,
+            });
+          }
+
+          return;
+        }
         case "compact-context": {
           if (inputs.selected !== null) {
             compactChat(inputs.session, inputs.session.sync.view(inputs.selected));

@@ -50,6 +50,8 @@ pub mod peer;
 pub mod project;
 #[path = "project-script.rs"]
 pub mod project_script;
+#[path = "project-search.rs"]
+pub mod project_search;
 pub mod question;
 #[path = "queue-edit.rs"]
 pub mod queue_edit;

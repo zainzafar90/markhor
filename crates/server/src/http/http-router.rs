@@ -32,6 +32,7 @@ use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
 };
+use crate::http::project_search_routes::get_project_search;
 use crate::http::push_routes::{
     get_push_key, post_push_presence, post_push_subscription, post_push_unsubscribe,
 };
@@ -152,6 +153,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/script-runs/{run_id}/stop", post(post_script_stop))
         .route("/conversations/{id}/files", get(get_files))
         .route("/conversations/{id}/file", get(get_file))
+        .route(
+            "/conversations/{id}/project-search",
+            get(get_project_search),
+        )
         .route(
             "/conversations/{id}/agent-commands",
             get(get_agent_commands),

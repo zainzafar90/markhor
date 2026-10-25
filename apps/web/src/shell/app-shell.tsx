@@ -8,6 +8,7 @@ import type { MockApi } from "../mock/mock-api.ts";
 import { chosenHarness } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
 import { IS_MAC, usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
+import { useProjectSearchOpener } from "../project-search/use-project-search-opener.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { chatWorkspace } from "./chat-workspace.ts";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
@@ -111,6 +112,12 @@ export function AppShell(props: {
       ? null
       : chatWorkspace(sidebar.index, creator.creations, selected, current.environment.key);
 
+  const searchProject = useProjectSearchOpener(
+    view.kind === "chat" ? selected : null,
+    workspace?.envKey ?? null,
+    setDialog,
+  );
+
   return (
     <div
       className="app"
@@ -149,6 +156,7 @@ export function AppShell(props: {
         onCreate={createChat}
         onOpen={open}
         onOpenDrawer={drawerScope === "phone" ? () => drawer.setOpen(true) : null}
+        onSearchProject={searchProject}
       />
       <PaletteHost
         open={paletteOpen}
@@ -180,6 +188,7 @@ export function AppShell(props: {
       <AppDialogs
         dialog={dialog}
         index={sidebar.index}
+        onShow={setDialog}
         onClose={() => setDialog({ kind: "none" })}
       />
       <Suspense fallback={null}>

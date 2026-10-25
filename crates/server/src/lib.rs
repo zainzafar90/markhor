@@ -76,6 +76,9 @@ mod notes;
 #[path = "process/process-module.rs"]
 mod process;
 
+#[path = "project-search/project-search-module.rs"]
+mod project_search;
+
 #[path = "queue/queue-module.rs"]
 mod queue;
 
