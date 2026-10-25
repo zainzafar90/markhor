@@ -13,7 +13,9 @@
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
 # FAKE_PI_NEXT_FRAMES: frames for later turns; turn mode serves one per get_state.
 # FAKE_PI_PARKED_FRAMES: replayed once after the first turn, while parked; a STATE
-#   line answers the next turn's get_state there.
+#   line answers the next turn's get_state there. BUSY_STATE answers it with
+#   FAKE_PI_BUSY_STATE, START_STATE and DIALOG_STATE after an agent_start or a
+#   dialog; FOREIGN_STATE answers for another session.
 # Tests set them in ./fake-pi.env (the turn cwd).
 
 [ -f ./fake-pi.env ] && . ./fake-pi.env
