@@ -1,11 +1,15 @@
+import { readOptionalFlag, readOptionalIds } from "../contract/attachment-contract.ts";
 import { parseJsonText, readExact, readUuid } from "../contract/contract-reader.ts";
 
+/* ids only: the bytes are already on the server */
 export type SendRecord = {
   command_id: string;
   conversation_id: string;
   kind: "queue_next";
   text: string;
   model: string | null;
+  attachments: string[];
+  images_as_files: boolean;
 };
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
@@ -20,14 +24,14 @@ export function sendStorageKey(environmentId: string, commandId: string): string
   return `${PREFIX}${environmentId}:${commandId}`;
 }
 
+/* records saved before attachments lack the two fields */
 function readRecord(value: unknown): SendRecord {
-  const record = readExact(value, "send", [
-    "command_id",
-    "conversation_id",
-    "kind",
-    "text",
-    "model",
-  ]);
+  const record = readExact(
+    value,
+    "send",
+    ["command_id", "conversation_id", "kind", "text", "model"],
+    ["attachments", "images_as_files"],
+  );
 
   return {
     command_id: readUuid(record, "command_id"),
@@ -35,6 +39,8 @@ function readRecord(value: unknown): SendRecord {
     kind: record.oneOf("kind", ["queue_next"] as const),
     text: record.str("text"),
     model: record.nullableStr("model"),
+    attachments: readOptionalIds(record, "attachments"),
+    images_as_files: readOptionalFlag(record, "images_as_files"),
   };
 }
 

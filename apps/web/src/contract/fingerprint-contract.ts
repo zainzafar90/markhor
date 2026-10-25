@@ -1,4 +1,5 @@
 import { COMMAND_KINDS, type CommandKind } from "./command-contract.ts";
+import { readOptionalFlag, readOptionalIds } from "./attachment-contract.ts";
 import { readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
 
 export type FingerprintInput = {
@@ -7,6 +8,8 @@ export type FingerprintInput = {
   text: string;
   model: string | null;
   expected_run_id: string | null;
+  attachments?: readonly string[];
+  images_as_files?: boolean;
 };
 
 export type FingerprintVector = FingerprintInput & { fingerprint: string };
@@ -17,14 +20,23 @@ function toHex(bytes: ArrayBuffer): string {
 
 /* JSON.stringify matches serde_json compact output */
 export async function commandFingerprint(input: FingerprintInput): Promise<string> {
-  const canonical = JSON.stringify([
+  const attachments = input.attachments ?? [];
+  const imagesAsFiles = input.images_as_files ?? false;
+  const parts: unknown[] = [
     "zenro.cmd.v1",
     input.conversation_id,
     input.kind,
     input.text,
     input.model,
     input.expected_run_id,
-  ]);
+  ];
+
+  /* text-only commands keep their v1 fingerprint */
+  if (attachments.length > 0 || imagesAsFiles) {
+    parts.push(attachments, imagesAsFiles);
+  }
+
+  const canonical = JSON.stringify(parts);
 
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical));
 
@@ -32,16 +44,16 @@ export async function commandFingerprint(input: FingerprintInput): Promise<strin
 }
 
 export function readFingerprintVector(value: unknown): FingerprintVector {
-  const vector = readExact(value, "vector", [
-    "conversation_id",
-    "kind",
-    "text",
-    "model",
-    "expected_run_id",
-    "fingerprint",
-  ]);
+  const vector = readExact(
+    value,
+    "vector",
+    ["conversation_id", "kind", "text", "model", "expected_run_id", "fingerprint"],
+    ["attachments", "images_as_files"],
+  );
 
   return {
+    attachments: readOptionalIds(vector, "attachments"),
+    images_as_files: readOptionalFlag(vector, "images_as_files"),
     conversation_id: readUuid(vector, "conversation_id"),
     kind: vector.oneOf("kind", COMMAND_KINDS),
     text: vector.str("text"),

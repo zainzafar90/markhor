@@ -6,8 +6,11 @@ import type { Reconciled } from "../contract/reconcile-contract.ts";
 import type { ResolveAction } from "../contract/reply-contract.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
+import { MessageAttachments } from "../attachments/message-attachments.tsx";
 import { QueuedMessage } from "../queue/queued-message.tsx";
+import { isSteerStatus } from "../steer/steer-status.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
+import "../styles/steer.css";
 
 const RecoveryNote = lazy(() =>
   import("./recovery-note.tsx").then((module) => ({ default: module.RecoveryNote })),
@@ -29,6 +32,8 @@ export const STATUS_TEXT: Record<CommandStatus, string | null> = {
   interrupted: "Stopped",
   dispatch_unknown: "Outcome unknown",
   cancelled: "Cancelled",
+  steering: "Sent · waiting for the agent",
+  delivered: "Delivered",
 };
 
 export function StatusChip(props: { tone: string; label: string }): ReactElement {
@@ -124,15 +129,26 @@ export function UserMessage(props: { store: TranscriptStore; block: UserBlock })
     return <QueuedMessage store={props.store} block={block} commandId={block.command_id} />;
   }
   const { recovery } = block;
+  const steer = isSteerStatus(block.status);
+  const files = block.attachments ?? [];
 
   return (
-    <article className={`user-message status-${block.status}`} aria-label="You">
-      <div className="user-bubble" data-find-text="">
-        {block.text || <span className="muted">Message text is loading…</span>}
-      </div>
-      {label && (
+    <article
+      className={`user-message status-${block.status}`}
+      aria-label={steer ? "You, steering the running turn" : "You"}
+      data-testid={steer ? "steer-row" : undefined}
+      data-status={block.status}
+    >
+      {files.length > 0 && <MessageAttachments refs={files} />}
+      {(block.text !== "" || files.length === 0) && (
+        <div className="user-bubble" data-find-text="">
+          {block.text || <span className="muted">Message text is loading…</span>}
+        </div>
+      )}
+      {(label || steer) && (
         <div className="message-meta">
-          <StatusChip tone={block.status} label={label} />
+          {steer && <span className="steer-marker">Steer</span>}
+          {label && <StatusChip tone={block.status} label={label} />}
         </div>
       )}
       {recovery && (
