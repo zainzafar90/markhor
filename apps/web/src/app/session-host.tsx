@@ -1,21 +1,25 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 
-import { adoptFragmentToken, clearToken, storeToken } from "../auth/auth-token.ts";
+import { clearToken, storeToken } from "../auth/auth-token.ts";
 import { TokenScreen } from "../auth/token-screen.tsx";
+import { useTokenState } from "../auth/use-token-state.ts";
 import { staleKeys } from "../environments/env-invalidation.ts";
 import type { EnvironmentSpec } from "../environments/environment-spec.ts";
 import { EnvironmentsContext } from "../environments/environments-context.tsx";
 import { useEnvironmentSessions } from "../environments/use-environment-sessions.ts";
+import { useHubPeers } from "../environments/use-hub-peers.ts";
 import { usePairings } from "../environments/use-pairings.ts";
 import type { MockApi } from "../mock/mock-api.ts";
 import { chatTitle } from "../conversations/use-conversations.ts";
 import { notifyRun } from "../notifications/run-notifier.ts";
+import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { forgetPushDevice } from "../push/push-device.ts";
+import { readPushRecord } from "../push/push-record.ts";
+import { usePushDevice } from "../push/use-push-device.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
-
-type TokenState = { kind: "present" } | { kind: "missing"; reason: string | null };
 
 const browserClock = {
   now: () => Date.now(),
@@ -32,17 +36,14 @@ export function SessionHost(props: {
   perf: boolean;
 }): ReactElement {
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<TokenState>(() =>
-    props.mock || adoptFragmentToken(window.location, window.history)
-      ? { kind: "present" }
-      : { kind: "missing", reason: null },
-  );
+  const [token, setToken] = useTokenState(props.mock !== null);
   const [refused, setRefused] = useState<ReadonlySet<EnvironmentSpec>>(new Set());
   const pairing = usePairings(props.mock === null);
+  const peers = useHubPeers(props.mock === null && token.kind === "present");
   const { current, extras } = props;
   const specs = useMemo(
-    () => [current, ...extras, ...pairing.specs],
-    [current, extras, pairing.specs],
+    () => [current, ...extras, ...peers, ...pairing.specs],
+    [current, extras, peers, pairing.specs],
   );
 
   const make = useCallback(
@@ -56,7 +57,10 @@ export function SessionHost(props: {
         storage: spec.storage,
         clock: browserClock,
         onConversationsChanged: (event) => {
-          if (event !== null) {
+          /* phone push already covers this server */
+          const pushed = spec.ref.current && readPushRecord(deviceStorage()) !== null;
+
+          if (event !== null && !pushed) {
             notifyRun(event, (id) => chatTitle(queryClient, key, id));
           }
 
@@ -73,6 +77,7 @@ export function SessionHost(props: {
           }
 
           clearToken();
+          void forgetPushDevice();
           setToken({
             kind: "missing",
             reason: "The server did not accept the token. Paste a new one.",
@@ -80,10 +85,12 @@ export function SessionHost(props: {
         },
       });
     },
-    [queryClient],
+    [queryClient, setToken],
   );
 
   const sessions = useEnvironmentSessions(specs, make, token.kind === "present");
+
+  usePushDevice(props.mock === null && token.kind === "present");
   const environments = useMemo(() => {
     const unauthorized = new Set(
       specs.filter((spec) => refused.has(spec)).map((spec) => spec.ref.key),
@@ -92,6 +99,14 @@ export function SessionHost(props: {
     return { sessions, unauthorized, pairing: pairing.controls };
   }, [sessions, specs, refused, pairing.controls]);
   const [currentSession] = sessions;
+
+  if (token.kind === "claiming") {
+    return (
+      <main className="token-screen">
+        <p role="status">Pairing this browser…</p>
+      </main>
+    );
+  }
 
   if (token.kind === "missing" || !currentSession) {
     return (

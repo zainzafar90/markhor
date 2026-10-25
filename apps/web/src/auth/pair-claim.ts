@@ -1,0 +1,38 @@
+import { createHttpCall, json } from "../api/http-call.ts";
+import { readPairedDevice } from "../contract/hub-contract.ts";
+
+export type ClaimResult = { kind: "paired"; token: string } | { kind: "refused"; reason: string };
+
+/* moves #pair= out of the address bar */
+export function takePairCode(location: Location, history: History): string | null {
+  const code = new URLSearchParams(location.hash.slice(1)).get("pair")?.trim();
+
+  if (!code) {
+    return null;
+  }
+
+  history.replaceState(history.state, "", `${location.pathname}${location.search}`);
+  return code;
+}
+
+/* trades a one-use code for this device's own token */
+export async function claimPairing(
+  baseUrl: string,
+  code: string,
+  fetcher: typeof fetch = fetch,
+): Promise<ClaimResult> {
+  const call = createHttpCall({ baseUrl, token: () => null }, fetcher);
+  const result = await call("POST", "/v1/pair", json(readPairedDevice), { code });
+
+  switch (result.kind) {
+    case "ok": {
+      return { kind: "paired", token: result.value.token };
+    }
+    case "rejected": {
+      return { kind: "refused", reason: result.error.message };
+    }
+    case "unknown": {
+      return { kind: "refused", reason: `No reply (${result.reason}). Open the link again.` };
+    }
+  }
+}

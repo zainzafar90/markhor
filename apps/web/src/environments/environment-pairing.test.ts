@@ -24,6 +24,11 @@ test("a pairing link gives the origin and token", () => {
     kind: "ok",
     pairing: { url: "https://mac.tail.ts.net:7420", token: "abc" },
   });
+  assert.deepEqual(parsePairingLink("http://mac:7420/#pair=c0de", HERE), {
+    kind: "claim",
+    url: "http://mac:7420",
+    code: "c0de",
+  });
   assert.equal(parsePairingLink("mac.tail.ts.net", HERE).kind, "invalid");
   assert.equal(parsePairingLink("https://mac.tail.ts.net/", HERE).kind, "invalid");
   assert.equal(parsePairingLink(`${HERE}/#token=x`, HERE).kind, "invalid");

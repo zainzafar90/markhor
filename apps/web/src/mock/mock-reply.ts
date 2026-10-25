@@ -30,6 +30,9 @@ const STATUS: Record<ErrorCode, number> = {
   git_failed: 502,
   git_timeout: 504,
   settings_conflict: 409,
+  peer_unreachable: 503,
+  peer_rejected: 502,
+  peer_no_reply: 504,
 };
 
 export function rejection(
