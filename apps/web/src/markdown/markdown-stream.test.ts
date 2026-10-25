@@ -124,15 +124,15 @@ test("mending never changes complete Markdown", () => {
 
   for (const source of complete) {
     /* a trailing comment block is never mended */
-    const unmended = parseMarkdown(`${source}\n\n<!-- end -->`).blocks.slice(0, -1);
+    const unmended = parseMarkdown(`${source}\n\n<!-- end -->`, true).blocks.slice(0, -1);
 
-    assert.deepEqual(parseMarkdown(source).blocks, unmended, source.slice(-40));
+    assert.deepEqual(parseMarkdown(source, true).blocks, unmended, source.slice(-40));
   }
 });
 
 test("parsing every prefix never shrinks the reply", () => {
   const frames = prefixes().map((at) => {
-    const { blocks } = parseMarkdown(REPLY.slice(0, at));
+    const { blocks } = parseMarkdown(REPLY.slice(0, at), true);
 
     return { rows: rows(blocks), shown: shown(blocks), at };
   });
@@ -143,12 +143,12 @@ test("parsing every prefix never shrinks the reply", () => {
 test("the unparsed tail between parses never shrinks the reply", () => {
   for (const every of [2, 3, 5, 7, 11, 16, 23, 41, 64]) {
     let parsed = 0;
-    let blocks = parseMarkdown("").blocks;
+    let blocks = parseMarkdown("", true).blocks;
 
     const frames = prefixes().map((at) => {
       if (at - parsed >= every) {
         parsed = at;
-        blocks = parseMarkdown(REPLY.slice(0, at)).blocks;
+        blocks = parseMarkdown(REPLY.slice(0, at), true).blocks;
       }
 
       const text = REPLY.slice(0, at);

@@ -28,9 +28,13 @@ function ParsedBody(props: { doc: MdDocument; parsedLength: number; text: string
 }
 
 /* plain text first; the parsed tree swaps in */
-export function MarkdownText(props: { slot: string; text: string }): ReactElement {
-  const { slot, text } = props;
-  const parsed = useParsedMarkdown(slot, text);
+export function MarkdownText(props: {
+  slot: string;
+  text: string;
+  streaming: boolean;
+}): ReactElement {
+  const { slot, text, streaming } = props;
+  const parsed = useParsedMarkdown(slot, text, streaming);
 
   if (parsed === null || !text.startsWith(parsed.text)) {
     return <div className="markdown-plain">{text}</div>;

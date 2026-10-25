@@ -48,16 +48,21 @@ function markdownClient(): MarkdownClient {
 }
 
 /* null until a tree for a prefix arrives */
-export function useParsedMarkdown(slot: string, text: string): ParsedMarkdown | null {
+export function useParsedMarkdown(
+  slot: string,
+  text: string,
+  streaming: boolean,
+): ParsedMarkdown | null {
   const client = markdownClient();
   const [parsed, setParsed] = useState<ParsedMarkdown | null>(null);
-  const hit = parsed?.text === text ? undefined : client.peek(text);
+  const current = parsed?.text === text && parsed.streaming === streaming;
+  const hit = current ? undefined : client.peek({ text, streaming });
 
   useEffect(() => {
-    client.render(slot, text, setParsed);
-  }, [client, slot, text]);
+    client.render(slot, { text, streaming }, setParsed);
+  }, [client, slot, text, streaming]);
 
   useEffect(() => () => client.release(slot), [client, slot]);
 
-  return hit ? { doc: hit, text } : parsed;
+  return hit ? { doc: hit, text, streaming } : parsed;
 }

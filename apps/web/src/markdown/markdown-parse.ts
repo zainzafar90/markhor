@@ -182,9 +182,11 @@ function mendedBlocks(root: MdastRoot, source: string): MdBlock[] {
   return [...kept, ...blocks(parseRoot(mended.text).children, 0)];
 }
 
-/* pure: runs in the worker and in node tests */
-export function parseMarkdown(source: string): MdDocument {
+/* pure; mends only while the block streams */
+export function parseMarkdown(source: string, streaming: boolean): MdDocument {
   const kept = source.slice(0, MAX_SOURCE_CHARS);
+  const root = parseRoot(kept);
+  const parsed = streaming ? mendedBlocks(root, kept) : blocks(root.children, 0);
 
-  return { blocks: mendedBlocks(parseRoot(kept), kept), omitted: source.length - kept.length };
+  return { blocks: parsed, omitted: source.length - kept.length };
 }
