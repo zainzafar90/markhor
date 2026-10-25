@@ -13,6 +13,7 @@ use crate::op_error::OpError;
 use crate::process::record::clear_process;
 use crate::question::expire::expire_run_questions;
 use crate::queue::state::pause_queue;
+use crate::rewind::cut::settle_on_start;
 use crate::run::steer::settle_missed_steers;
 use crate::store::open::EnvironmentMeta;
 
@@ -83,6 +84,7 @@ pub fn record_started(
         "UPDATE conversations SET resume_session_id = ?2 WHERE conversation_id = ?1",
         params![scope.conversation_id.to_string(), native_session_id.0],
     )?;
+    settle_on_start(conn, scope.conversation_id)?;
 
     scope.journal(
         conn,

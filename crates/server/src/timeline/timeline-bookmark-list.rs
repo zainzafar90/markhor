@@ -14,7 +14,7 @@ const PROMPT_CHARS: usize = 160;
 
 const LIST_SQL: &str = "SELECT b.block_id, b.ordinal, substr(b.text, 1, 1000), m.bookmarked_at
     FROM message_bookmarks m JOIN blocks b ON b.block_id = m.block_id
-    WHERE m.conversation_id = ?1
+    WHERE m.conversation_id = ?1 AND b.rewind_id IS NULL
     ORDER BY m.bookmarked_at DESC, b.ordinal DESC LIMIT ?2";
 
 pub async fn list_bookmarks(

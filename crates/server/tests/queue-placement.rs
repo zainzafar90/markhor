@@ -21,6 +21,7 @@ fn label(block: &Block) -> String {
         BlockKind::Question { .. } => "question".to_owned(),
         BlockKind::Compaction { .. } => "compaction".to_owned(),
         BlockKind::Notice { text } => format!("notice:{text}"),
+        BlockKind::ForkSeam { .. } => "seam".to_owned(),
     }
 }
 

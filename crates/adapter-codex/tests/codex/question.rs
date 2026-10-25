@@ -127,11 +127,11 @@ async fn off_schema_questions_are_declined_as_a_failed_tool_result() {
         json!({ "id": 102, "error": { "code": -32000, "message": "Zenro can't answer questions yet" } })
     );
     assert!(matches!(
-        &events[1],
+        &events[2],
         AdapterEvent::ToolCall { tool_id, name, .. } if tool_id == "ask-1" && name == "requestUserInput"
     ));
     assert_eq!(
-        events[2],
+        events[3],
         AdapterEvent::ToolResult {
             tool_id: "ask-1".into(),
             is_error: true,

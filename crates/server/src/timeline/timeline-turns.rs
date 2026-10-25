@@ -12,7 +12,8 @@ pub const MAX_SLOTS: u32 = 400;
 
 const TURNS_SQL: &str = "SELECT b.ordinal, EXISTS (SELECT 1 FROM message_bookmarks m
         WHERE m.conversation_id = b.conversation_id AND m.block_id = b.block_id)
-    FROM blocks b WHERE b.conversation_id = ?1 AND b.kind = 'user_text' ORDER BY b.ordinal";
+    FROM blocks b WHERE b.conversation_id = ?1 AND b.kind = 'user_text' AND b.rewind_id IS NULL
+    ORDER BY b.ordinal";
 
 /* a user message's ordinal and whether it is bookmarked */
 pub type Turn = (u64, bool);

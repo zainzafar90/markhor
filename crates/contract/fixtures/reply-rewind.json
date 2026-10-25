@@ -1,0 +1,12 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "replayed": false,
+  "state": {
+    "rewind_id": "01920000-0000-7000-8000-00000000f101",
+    "from_ordinal": 7,
+    "turns": 3,
+    "files_restored": 1,
+    "undoable": true
+  },
+  "text": "Add a retry to the fetch helper"
+}

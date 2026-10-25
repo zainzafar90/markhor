@@ -1,0 +1,156 @@
+use rusqlite::{Connection, params};
+use zenro_contract::event::Event;
+use zenro_contract::ids::ConversationId;
+use zenro_contract::rewind::{ForkReply, ForkRequest, Forked};
+use zenro_contract::session_cut::StoredCut;
+use zenro_contract::write::CreateConversation;
+
+use crate::conversation::create::{Stored, chat_event, insert, reply};
+use crate::conversation::existing::find_existing;
+use crate::journal::append::{append, now};
+use crate::op_error::OpError;
+use crate::rewind::cut::write_cut;
+use crate::rewind::fork_copy::{Copied, copy_blocks};
+use crate::rewind::fork_cut::{Source, fork_cut, read_source};
+use crate::rewind::fork_replay::earlier_fork;
+use crate::rewind::service::Rewinds;
+use crate::rewind::turns::refuse_if_running;
+use crate::store::open::EnvironmentMeta;
+
+/* the one write for the copy; live fork and rebuild both end here */
+pub fn apply_forked(
+    conn: &Connection,
+    new_chat: ConversationId,
+    forked: &Forked,
+    at: &str,
+) -> Result<Copied, OpError> {
+    let copied = copy_blocks(
+        conn,
+        forked.source_conversation_id,
+        new_chat,
+        forked.up_to_ordinal,
+        &forked.source_title,
+    )?;
+
+    write_cut(conn, new_chat, forked.cut.as_ref())?;
+    conn.execute(
+        "INSERT INTO forks (conversation_id, source_conversation_id, source_run_id, forked_at)
+         VALUES (?1, ?2, ?3, ?4)",
+        params![
+            new_chat.to_string(),
+            forked.source_conversation_id.to_string(),
+            forked.source_run_id.to_string(),
+            at
+        ],
+    )?;
+
+    Ok(copied)
+}
+
+pub async fn fork(
+    rewinds: &Rewinds,
+    chat: ConversationId,
+    request: ForkRequest,
+) -> Result<ForkReply, OpError> {
+    let meta = rewinds.store.meta();
+    let new_chat = request.conversation_id;
+
+    if let Some(done) = earlier_fork(rewinds, chat, new_chat).await? {
+        return Ok(done);
+    }
+
+    let probe = request.clone();
+    let source = rewinds
+        .store
+        .read(move |conn| read_source(conn, chat, &probe))
+        .await?;
+    let cut = fork_cut(rewinds, &source).await?;
+
+    rewinds
+        .store
+        .write(move |tx| create_fork(tx, meta, chat, new_chat, &source, cut))
+        .await
+}
+
+fn create_fork(
+    tx: &rusqlite::Transaction<'_>,
+    meta: EnvironmentMeta,
+    chat: ConversationId,
+    new_chat: ConversationId,
+    source: &Source,
+    cut: StoredCut,
+) -> Result<ForkReply, OpError> {
+    refuse_if_running(tx, chat)?;
+
+    let at = now(tx)?;
+    let stored = fork_stored(tx, chat)?;
+    let create = CreateConversation {
+        conversation_id: new_chat,
+        title: None,
+        cwd: None,
+        harness: Some(stored.harness),
+        project_id: stored.project_id,
+        mode: None,
+        subagents: Some(stored.subagents),
+    };
+
+    insert(tx, meta, &create, &stored, &at)?;
+    copy_controls(tx, chat, new_chat)?;
+
+    let mut forked = Forked {
+        source_conversation_id: chat,
+        source_title: source.title.clone(),
+        source_run_id: source.facts.turn.run_id,
+        up_to_ordinal: source.up_to,
+        copied: 0,
+        truncated: false,
+        cut: Some(cut),
+    };
+    let copied = apply_forked(tx, new_chat, &forked, &at)?;
+
+    forked.copied = copied.copied;
+    forked.truncated = copied.truncated;
+
+    append(
+        tx,
+        meta,
+        &at,
+        chat_event(new_chat, Event::ConversationForked(forked.clone())),
+    )?;
+
+    Ok(ForkReply {
+        environment_id: meta.environment_id,
+        replayed: false,
+        created: reply(meta, new_chat, false, stored),
+        source_conversation_id: chat,
+        copied: forked.copied,
+        truncated: forked.truncated,
+    })
+}
+
+/* same folder, project, agent and model; a title of its own */
+fn fork_stored(conn: &Connection, chat: ConversationId) -> Result<Stored, OpError> {
+    let existing =
+        find_existing(conn, chat)?.ok_or_else(|| OpError::not_found("conversation not found"))?;
+    let mut stored = existing.stored;
+
+    stored.title = format!("{} (fork)", stored.title);
+    stored.worktree_id = None;
+
+    Ok(stored)
+}
+
+fn copy_controls(
+    conn: &Connection,
+    chat: ConversationId,
+    new_chat: ConversationId,
+) -> Result<(), OpError> {
+    conn.execute(
+        "UPDATE conversations SET (permission_mode, plan, effort) =
+             (SELECT permission_mode, plan, effort FROM conversations WHERE conversation_id = ?1)
+         WHERE conversation_id = ?2",
+        params![chat.to_string(), new_chat.to_string()],
+    )?;
+
+    Ok(())
+}

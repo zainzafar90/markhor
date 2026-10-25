@@ -27,6 +27,7 @@ use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
 use crate::push::{hub::PushHub, watch::watch_events};
+use crate::rewind::Rewinds;
 use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
@@ -122,6 +123,15 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),
+        rewinds: Rewinds {
+            store: store.clone(),
+            adapters: adapters.clone(),
+            checkpoints: checkpoints.clone(),
+            warm: warm.clone(),
+            recovering: boot.recovering.clone(),
+            scheduler: scheduler.clone(),
+            barriers: config.barriers.clone(),
+        },
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)

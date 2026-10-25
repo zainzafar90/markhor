@@ -42,7 +42,7 @@ async fn a_v21_server_gains_attachments_and_steer_statuses_and_keeps_its_chats()
 
     upload(&client, chat, "after.png", "image", "image/png", PNG).await;
     wait_status(&client, chat, command, CommandStatus::Completed).await;
-    assert_eq!(version, 27);
+    assert_eq!(version, 28);
     assert!(
         database(dir.path())
             .execute(

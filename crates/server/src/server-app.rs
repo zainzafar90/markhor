@@ -17,6 +17,7 @@ use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
 use crate::push::hub::PushHub;
+use crate::rewind::Rewinds;
 use crate::scripts::runner::ScriptRunner;
 use crate::store::handle::Store;
 use crate::usage::limits_probe::LimitsProbe;
@@ -44,6 +45,7 @@ pub struct App {
     pub commands: CommandCatalog,
     pub uploads: Uploads,
     pub checkpoints: Checkpoints,
+    pub rewinds: Rewinds,
 }
 
 impl App {

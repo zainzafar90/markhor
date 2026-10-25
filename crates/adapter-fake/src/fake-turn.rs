@@ -27,6 +27,7 @@ pub struct Turn {
     pub child: Option<ChildGroup>,
     /* set when the request keeps it warm */
     pub park: Option<ParkOnEnd>,
+    pub native_turns: bool,
 }
 
 pub enum Flow {
@@ -78,8 +79,12 @@ impl Turn {
             Step::Stream { deltas, every } => self.stream(deltas, every).await,
             Step::Think { deltas, every } => self.think(deltas, every).await,
             Step::SessionStarted => {
+                let forked = self.request.cut.as_ref();
                 let event = AdapterEvent::SessionStarted {
-                    native_session_id: self.request.native_session_id.clone(),
+                    native_session_id: forked.map_or_else(
+                        || self.request.native_session_id.clone(),
+                        |cut| cut.new_session_id.clone(),
+                    ),
                     model: self.request.model.clone().unwrap_or(FAKE_MODEL.to_owned()),
                 };
 
@@ -164,6 +169,28 @@ impl Turn {
 
     pub async fn send(&mut self, event: AdapterEvent) -> Flow {
         let ended = matches!(event, AdapterEvent::Ended { .. });
+
+        if self.native_turns
+            && matches!(
+                event,
+                AdapterEvent::Ended {
+                    status: TurnEndStatus::Completed,
+                    ..
+                }
+            )
+        {
+            let turn_ref = format!("fake-turn:{}", self.request.run_id);
+
+            if self
+                .events
+                .send(AdapterEvent::NativeTurn { turn_ref })
+                .await
+                .is_err()
+            {
+                return Flow::Stop;
+            }
+        }
+
         self.park_if_completed(&event).await;
 
         if self.events.send(event).await.is_err() || ended {

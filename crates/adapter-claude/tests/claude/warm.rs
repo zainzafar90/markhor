@@ -12,6 +12,7 @@ use crate::fake_claude::{
 pub fn warm_request(fake: &FakeClaude) -> TurnRequest {
     TurnRequest {
         keep_warm: true,
+        cut: None,
         ..fake.request(false, None)
     }
 }

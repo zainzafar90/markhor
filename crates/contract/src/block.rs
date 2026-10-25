@@ -37,6 +37,9 @@ pub struct Block {
     pub ordinal: u64,
     pub command_id: Option<CommandId>,
     pub run_id: Option<RunId>,
+    /* folded away by a rewind; Show reads it */
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub rewound: bool,
     #[serde(flatten)]
     pub kind: BlockKind,
 }
@@ -95,6 +98,11 @@ pub enum BlockKind {
     Compaction {
         before_tokens: Option<u64>,
         after_tokens: Option<u64>,
+    },
+    /* a fork's copied history ends here */
+    ForkSeam {
+        source_conversation_id: ConversationId,
+        source_title: String,
     },
 }
 

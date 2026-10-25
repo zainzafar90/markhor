@@ -49,7 +49,13 @@ impl Session {
             return reject(format!("codex {method} returned no thread id"));
         }
 
-        if self.request.resume && !self.fresh && thread != asked {
+        if self.request.cut.is_some() && thread == asked {
+            return reject("codex thread/fork returned the thread it forked".to_owned());
+        }
+
+        let forked = self.request.cut.is_some();
+
+        if self.request.resume && !self.fresh && !forked && thread != asked {
             return reject(format!(
                 "thread id mismatch: expected {asked}, got {thread}"
             ));

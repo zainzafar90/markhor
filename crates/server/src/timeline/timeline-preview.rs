@@ -15,7 +15,7 @@ const PROMPT_SQL: &str = "SELECT substr(text, 1, 1000) FROM blocks
     WHERE conversation_id = ?1 AND ordinal = ?2 AND kind = 'user_text'";
 
 const NEXT_TURN_SQL: &str = "SELECT MIN(ordinal) FROM blocks
-    WHERE conversation_id = ?1 AND kind = 'user_text' AND ordinal > ?2";
+    WHERE conversation_id = ?1 AND kind = 'user_text' AND rewind_id IS NULL AND ordinal > ?2";
 
 const REPLY_SQL: &str = "SELECT substr(text, 1, 1000) FROM blocks
     WHERE conversation_id = ?1 AND kind = 'assistant_text' AND ordinal > ?2 AND ordinal < ?3

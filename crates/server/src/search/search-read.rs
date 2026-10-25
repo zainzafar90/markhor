@@ -14,6 +14,7 @@ const SEARCH_SQL: &str = "SELECT b.conversation_id, b.block_id, b.ordinal, b.kin
         highlight(block_search, 0, ?4, ?5)
     FROM block_search JOIN blocks b ON b.rowid = block_search.rowid
     WHERE block_search MATCH ?1 AND (?2 IS NULL OR b.conversation_id = ?2)
+      AND b.rewind_id IS NULL
     ORDER BY block_search.rowid DESC LIMIT ?3";
 
 pub async fn search_blocks(store: &Store, query: SearchQuery) -> Result<SearchResults, OpError> {

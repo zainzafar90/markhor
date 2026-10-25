@@ -84,6 +84,8 @@ impl Adapter for PiAdapter {
             steer: true,
             interrupt: true,
             model_in_place: false,
+            /* ponytail: pi forks by entry id once its adapter captures them */
+            fork: false,
         }
     }
 

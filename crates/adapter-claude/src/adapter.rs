@@ -3,8 +3,8 @@ use std::sync::{Arc, OnceLock};
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, AdapterNotes, Capabilities, ProbeReply, TurnHandle, TurnRequest,
-    probe_answer,
+    Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
+    TurnHandle, TurnRequest, probe_answer,
 };
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
@@ -16,6 +16,7 @@ use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 
 use crate::agent_process::Agent;
 use crate::command_list::probe_commands;
+use crate::cut::resolve_cut;
 use crate::launch::spawn_agent;
 use crate::model_list::claude_models;
 use crate::parked_agent::ParkedClaude;
@@ -60,6 +61,7 @@ impl Adapter for ClaudeAdapter {
             steer: true,
             interrupt: true,
             model_in_place: true,
+            fork: true,
         }
     }
 
@@ -69,7 +71,12 @@ impl Adapter for ClaudeAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let agent = match self.warm_process(input.request.conversation_id) {
+        /* a parked agent remembers the dropped turns */
+        let parked = match input.request.cut {
+            Some(_) => None,
+            None => self.warm_process(input.request.conversation_id),
+        };
+        let agent = match parked {
             Some(process) => Agent::Warm(process),
             None => spawn_agent(&self.binary, &input.request, self.config_root.as_deref())?,
         };
@@ -109,6 +116,10 @@ impl Adapter for ClaudeAdapter {
             process_group: leader,
             answers: answers_tx,
         })
+    }
+
+    fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
+        resolve_cut(self.config_root.as_deref(), &query)
     }
 
     fn reconcile(

@@ -164,6 +164,11 @@ class Handler(JsonHandler):
             rules = saved.get("permissions", conf.get("permissions", []))
             model = saved.get("model") or {"providerID": "opencode", "id": "muse"}
             return self.reply(200, {"data": {"id": session, "model": model, "permissions": rules, "agent": saved.get("agent", conf.get("agent"))}})
+        if tail == ["fork"] and method == "POST":
+            with lock:
+                forked = f"{conf.get('fork_prefix', 'ses_fork')}{len(sessions) + 1}"
+                sessions[forked] = {**(sessions.get(session) or {}), "forked_from": session, "before": (body or {}).get("before")}
+            return self.reply(200, {"data": {"id": forked, "model": (sessions.get(session) or {}).get("model"), "permissions": conf.get("permissions", [])}})
         if tail in (["model"], ["agent"]):
             sessions[session] = {**(sessions.get(session) or {}), tail[0]: body[tail[0]]}
             return self.reply(204 if tail == ["agent"] else 200, {"data": {"id": session}})

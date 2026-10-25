@@ -1,0 +1,11 @@
+{
+  "block_id": "cmd:01920000-0000-7000-8000-00000000d001",
+  "ordinal": 7,
+  "command_id": "01920000-0000-7000-8000-00000000d001",
+  "run_id": null,
+  "rewound": true,
+  "kind": "user_text",
+  "text": "Add a retry to the fetch helper",
+  "status": "completed",
+  "recovery": null
+}

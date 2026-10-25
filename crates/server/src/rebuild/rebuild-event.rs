@@ -24,6 +24,9 @@ use crate::rebuild::state::{
     set_settings, set_title, touch_conversation,
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
+use crate::rewind::cut::settle_on_start;
+use crate::rewind::native::store_native_turn;
+use crate::rewind::replay::{replay_forked, replay_rewound, replay_undone};
 use crate::run::usage::save_checkpoint;
 use crate::timeline::bookmark::store_bookmark;
 use crate::todo::record::store_items;
@@ -49,6 +52,16 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             bookmarked,
         } => store_bookmark(conn, conversation, &block_id.0, bookmarked, &envelope.at),
         Event::ConversationMarked(marks) => save_marks(conn, conversation, &marks),
+        Event::ConversationRewound(rewound) => {
+            replay_rewound(conn, conversation, &rewound, &envelope.at)
+        }
+        Event::ConversationRewindUndone { rewind_id } => replay_undone(conn, rewind_id),
+        Event::ConversationForked(forked) => {
+            replay_forked(conn, conversation, &forked, &envelope.at)
+        }
+        Event::RunNativeTurn { turn_ref } => {
+            store_native_turn(conn, conversation, row.run()?, &turn_ref)
+        }
         Event::GitProgress(_) => Ok(()),
         Event::ConversationImported(imported) => {
             adopt_native_id(conn, conversation, &imported.native_session_id)?;
@@ -134,6 +147,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         } => {
             set_command(conn, &row, CommandStatus::Running, None)?;
             move_block_to_end(conn, conversation, &user_block_id(row.command()?))?;
+            settle_on_start(conn, conversation)?;
             set_conversation(
                 conn,
                 conversation,
