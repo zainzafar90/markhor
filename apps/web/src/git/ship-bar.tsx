@@ -1,0 +1,141 @@
+import { useState, type ReactElement } from "react";
+
+import { useAppSession } from "../app/app-context.tsx";
+import type { GitStatusReply } from "../contract/git-status-contract.ts";
+import { BranchMenu } from "./branch-menu.tsx";
+import { CommitBox } from "./commit-box.tsx";
+import { progressLabel } from "./git-progress.ts";
+import { ShipResult } from "./ship-result.tsx";
+import { ageLabel, barFacts, prChip, shipActions, type ShipActionId } from "./ship-actions.ts";
+import { useGitProgress } from "./use-git-progress.ts";
+import { useClock } from "./use-clock.ts";
+import type { GitBar } from "./use-git-status.ts";
+import { useGitAction } from "./use-git-action.ts";
+
+function ShipFacts(props: { status: GitStatusReply }): ReactElement {
+  const chip = prChip(props.status);
+
+  return (
+    <div className="ship-facts">
+      {barFacts(props.status).map((fact) => (
+        <span key={fact.key} className={`ship-chip ship-${fact.tone} tabular`}>
+          {fact.text}
+        </span>
+      ))}
+      {chip && props.status.pr && (
+        <a
+          className={`ship-chip ship-${chip.tone} pr-link`}
+          href={props.status.pr.url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {chip.text} ↗
+        </a>
+      )}
+    </div>
+  );
+}
+
+/* branch → base, counts, PR and one button per action that applies */
+export function ShipBar(props: {
+  conversationId: string;
+  title: string;
+  envLabel: string;
+  online: boolean;
+  bar: GitBar;
+  canSwitch: boolean;
+}): ReactElement {
+  const session = useAppSession();
+  const { status } = props.bar;
+  const [committing, setCommitting] = useState(false);
+  const { state, run, answer, reset } = useGitAction(session, props.conversationId, {
+    envLabel: props.envLabel,
+    baseBranch: status?.base_branch,
+  });
+  const note = useGitProgress(props.conversationId);
+  const now = useClock(15_000);
+  const progress = progressLabel(note, now);
+  const busy = state.kind === "running" || progress !== null;
+
+  if (status === null) {
+    return (
+      <p className="panel-muted" role="status">
+        {props.bar.error ?? "Reading git…"}
+      </p>
+    );
+  }
+
+  const context = { envLabel: props.envLabel, online: props.online };
+  const press = (id: ShipActionId): void => {
+    if (id === "commit") {
+      setCommitting(true);
+    } else if (id === "publish") {
+      run({ action: "publish", body: { message: null, confirmed: false } });
+    } else if (id === "merge") {
+      run({ action: "merge", body: { confirmed: false } });
+    } else if (id === "pr") {
+      run({ action: "pr", body: { title: null, body: null } });
+    } else {
+      run({ action: "push", body: { confirmed: false, branch_off: false } });
+    }
+  };
+
+  return (
+    <div className="ship-bar">
+      <div className="ship-branch panel-mono">
+        <span>{status.branch ?? "detached HEAD"}</span>
+        {status.base_branch !== status.branch && (
+          <span className="panel-muted"> → {status.base_branch}</span>
+        )}
+        {!props.online && (
+          <span className="panel-muted"> · as of {ageLabel(props.bar.updatedAt, now)}</span>
+        )}
+      </div>
+      <ShipFacts status={status} />
+      <div className="ship-actions">
+        {shipActions(status, context).map((each) => (
+          <button
+            key={each.id}
+            type="button"
+            className={`button${each.id === "publish" ? " primary" : ""}`}
+            disabled={each.reason !== null || busy}
+            title={each.reason ?? undefined}
+            aria-describedby={each.reason ? `ship-why-${each.id}` : undefined}
+            onClick={() => press(each.id)}
+          >
+            {each.label}
+            {each.reason && (
+              <span id={`ship-why-${each.id}`} className="visually-hidden">
+                {" "}
+                unavailable: {each.reason}
+              </span>
+            )}
+          </button>
+        ))}
+        {props.canSwitch && (
+          <BranchMenu
+            conversationId={props.conversationId}
+            current={status.branch}
+            disabled={busy || !props.online}
+            onSwitch={(name) => run({ action: "switch", body: { name } })}
+            onCreate={(name) => run({ action: "branch", body: { name } })}
+          />
+        )}
+      </div>
+      {committing && (
+        <CommitBox
+          title={props.title}
+          files={status.files}
+          truncated={status.files_truncated}
+          busy={busy}
+          onCancel={() => setCommitting(false)}
+          onCommit={(body) => {
+            setCommitting(false);
+            run({ action: "commit", body });
+          }}
+        />
+      )}
+      <ShipResult state={state} progress={progress} onAnswer={answer} onDismiss={reset} />
+    </div>
+  );
+}

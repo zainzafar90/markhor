@@ -13,6 +13,7 @@ import type { TurnGroup } from "../contract/timeline-contract.ts";
 import type { FindStore } from "../find/find-types.ts";
 import { jumpToOrdinal } from "../transcript/transcript-ordinal.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { markLabels } from "./timeline-groups.ts";
 import { TimelinePreview, type PreviewSpot } from "./timeline-preview.tsx";
 import { useTimelineShown } from "./timeline-setting.ts";
 import { forwardWheel, moveMarkFocus } from "./timeline-strip-input.ts";
@@ -30,18 +31,6 @@ type StripProps = {
   find: FindStore | null;
   viewport: RefObject<HTMLDivElement | null>;
 };
-
-function markLabels(groups: readonly TurnGroup[]): string[] {
-  let first = 1;
-
-  return groups.map((group) => {
-    const label =
-      group.turns > 1 ? `Prompts ${first} to ${first + group.turns - 1}` : `Prompt ${first}`;
-
-    first += group.turns;
-    return label;
-  });
-}
 
 function hitState(index: number, hits: FindHits): string | undefined {
   if (hits.current === index) {
@@ -107,6 +96,7 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
           aria-current={index === active ? "true" : undefined}
           tabIndex={index === (active ?? groups.length - 1) ? 0 : -1}
           data-hit={hitState(index, hits)}
+          data-bookmark={group.bookmarked || undefined}
           onClick={() => {
             hide();
             void jumpToOrdinal(store, group.ordinal);

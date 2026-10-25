@@ -1,0 +1,80 @@
+use std::path::Path;
+
+use crate::git::command::{READ_STEP, Tool, run};
+use crate::git::repo::git;
+use crate::op_error::OpError;
+
+const LISTED_FILES: usize = 50;
+
+/* the tip commit's body, else the changed files, else the title */
+pub async fn pr_body(dir: &Path, base: &str, branch: &str, title: &str) -> Result<String, OpError> {
+    let commit_body = git(dir, &["log", "-1", "--format=%b", branch]).await?;
+    let range = format!("{base}...{branch}");
+    let listed = run(Tool::Git, dir, &["diff", "--name-only", &range], READ_STEP).await?;
+    let files: Vec<String> = if listed.success {
+        listed.stdout.lines().map(str::to_owned).collect()
+    } else {
+        Vec::new()
+    };
+
+    Ok(body_text(&commit_body, &files, title))
+}
+
+/* never empty */
+pub fn body_text(commit_body: &str, files: &[String], title: &str) -> String {
+    let body = commit_body.trim();
+
+    if !body.is_empty() {
+        return body.to_owned();
+    }
+
+    if files.is_empty() {
+        return title.to_owned();
+    }
+
+    let mut lines: Vec<String> = files
+        .iter()
+        .take(LISTED_FILES)
+        .map(|path| format!("- {path}"))
+        .collect();
+
+    if files.len() > LISTED_FILES {
+        lines.push(format!("- and {} more", files.len() - LISTED_FILES));
+    }
+
+    lines.join("\n")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_commit_body_wins() {
+        assert_eq!(
+            body_text("\n- a.ts\n- b.ts\n", &["z".to_owned()], "T"),
+            "- a.ts\n- b.ts"
+        );
+    }
+
+    #[test]
+    fn without_a_body_the_files_are_listed() {
+        let files = vec!["a.ts".to_owned(), "b.ts".to_owned()];
+
+        assert_eq!(body_text("  ", &files, "T"), "- a.ts\n- b.ts");
+    }
+
+    #[test]
+    fn a_long_file_list_is_cut_with_a_count() {
+        let files: Vec<String> = (0..LISTED_FILES + 3).map(|n| format!("f{n}")).collect();
+        let text = body_text("", &files, "T");
+
+        assert_eq!(text.lines().count(), LISTED_FILES + 1);
+        assert!(text.ends_with("- and 3 more"));
+    }
+
+    #[test]
+    fn nothing_to_list_falls_back_to_the_title() {
+        assert_eq!(body_text("", &[], "Fix the header"), "Fix the header");
+    }
+}

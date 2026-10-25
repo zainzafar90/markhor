@@ -2,52 +2,47 @@
 
 mod support;
 
+use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
+use zenro_contract::timeline::TimelineTurns;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
-use support::schema_undo_shared::undo_v25;
+use support::schema_undo_bookmarks::undo_v25;
 use support::server::TestServer;
 
 #[tokio::test]
-async fn a_v24_server_gains_steer_runs_and_shared_servers_and_keeps_its_commands() {
+async fn a_v24_server_gains_bookmarks_and_keeps_its_chats() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
     let chat = create_conversation(&client).await;
-    let first = send_new(&client, chat, "before").await;
+    let command = send_new(&client, chat, "before the upgrade").await;
 
-    wait_status(&client, chat, first, CommandStatus::Completed).await;
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
     server.stop();
     undo_v25(&database(dir.path()));
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
-    let second = send_new(&client, chat, "after").await;
-
-    wait_status(&client, chat, second, CommandStatus::Completed).await;
-
-    let conn = database(dir.path());
-    let version: i64 = conn
+    let body = json!({ "block_id": format!("cmd:{command}"), "bookmarked": true });
+    let marked = client
+        .post(&format!("/v1/conversations/{chat}/bookmarks"), &body)
+        .await;
+    let turns: TimelineTurns = client
+        .get(&format!("/v1/conversations/{chat}/turns?slots=5"))
+        .await
+        .json();
+    let version: i64 = database(dir.path())
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)
         })
         .unwrap();
-    let promoted: i64 = conn
-        .query_row(
-            "SELECT COUNT(*) FROM command_states WHERE steer_run_id IS NOT NULL",
-            [],
-            |row| row.get(0),
-        )
-        .unwrap();
-    let shared: i64 = conn
-        .query_row("SELECT COUNT(*) FROM shared_processes", [], |row| {
-            row.get(0)
-        })
-        .unwrap();
 
-    assert_eq!((version, promoted, shared), (25, 0, 0));
+    assert_eq!(version, 26);
+    assert_eq!(marked.status, 200);
+    assert!(turns.groups[0].bookmarked);
 
     server.stop();
 }

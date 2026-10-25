@@ -1,15 +1,22 @@
 use std::sync::Arc;
 
 use axum::Json;
+use axum::Router;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
+use axum::routing::{get, post};
 use zenro_contract::git::{DiffReply, PublishBody, PublishReply};
 use zenro_contract::ids::ConversationId;
 
+use crate::git::chat::GitCtx;
 use crate::git::diff::chat_diff;
 use crate::git::publish::publish_chat;
 use crate::http::error::ApiError;
+use crate::http::git_action_routes::{
+    get_git_branches, get_git_status, post_git_branch, post_git_commit, post_git_merge,
+    post_git_pr, post_git_push, post_git_refresh, post_git_switch,
+};
 use crate::http::write_routes::{Reply, parse_id};
 use crate::server_app::App;
 
@@ -34,7 +41,11 @@ pub async fn post_publish(
     let env = app.environment_id();
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let result = publish_chat(&app.store, conversation_id, body).await;
+    let ctx = GitCtx {
+        store: &app.store,
+        locks: &app.folder_locks,
+    };
+    let result = publish_chat(ctx, conversation_id, body).await;
 
     match &result {
         Ok(reply) => {
@@ -48,4 +59,20 @@ pub async fn post_publish(
     let reply = result.map_err(|error| ApiError::from_op(env, error))?;
 
     Ok((StatusCode::OK, Json(reply)))
+}
+
+/* every /conversations/{id}/git route plus publish */
+pub fn git_router() -> Router<Arc<App>> {
+    Router::new()
+        .route("/conversations/{id}/diff", get(get_diff))
+        .route("/conversations/{id}/publish", post(post_publish))
+        .route("/conversations/{id}/git/status", get(get_git_status))
+        .route("/conversations/{id}/git/refresh", post(post_git_refresh))
+        .route("/conversations/{id}/git/branches", get(get_git_branches))
+        .route("/conversations/{id}/git/commit", post(post_git_commit))
+        .route("/conversations/{id}/git/push", post(post_git_push))
+        .route("/conversations/{id}/git/pr", post(post_git_pr))
+        .route("/conversations/{id}/git/merge", post(post_git_merge))
+        .route("/conversations/{id}/git/switch", post(post_git_switch))
+        .route("/conversations/{id}/git/branch", post(post_git_branch))
 }

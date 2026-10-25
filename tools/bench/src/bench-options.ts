@@ -28,10 +28,15 @@ export type Sizes = {
   findStreamSeconds: number;
   /* S28 streamed run length */
   activitySeconds: number;
+  /* S23 */
+  gitFiles: number;
+  gitReads: number;
+  gitRefreshes: number;
+  gitActions: number;
 };
 
 /* input (S9, S10) is Chromium only */
-export const GROUPS = ["phase", "import", "composer", "input", "layout", "activity"] as const;
+export const GROUPS = ["phase", "import", "composer", "input", "layout", "activity", "git"] as const;
 
 export type Group = (typeof GROUPS)[number];
 
@@ -75,6 +80,10 @@ const FULL: Sizes = {
   stripRuns: 10,
   findStreamSeconds: 30,
   activitySeconds: 30,
+  gitFiles: 10_000,
+  gitReads: 50,
+  gitRefreshes: 10,
+  gitActions: 20,
 };
 
 const QUICK: Sizes = {
@@ -93,6 +102,9 @@ const QUICK: Sizes = {
   stripRuns: 4,
   findStreamSeconds: 10,
   activitySeconds: 12,
+  gitReads: 20,
+  gitRefreshes: 5,
+  gitActions: 8,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

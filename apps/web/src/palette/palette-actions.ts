@@ -26,6 +26,17 @@ export function actionItems(state: ActionState): PaletteItem[] {
       },
     ),
     paletteItem(
+      "action:bookmarks",
+      "Bookmarks in this chat…",
+      [],
+      { kind: "submenu", menu: "bookmarks" },
+      {
+        disabled: state.chat === null,
+        keywords: "bookmark saved marked messages jump",
+        hint: state.chat === null ? "Open a chat first" : "",
+      },
+    ),
+    paletteItem(
       "action:new-chat",
       "New chat",
       [],

@@ -14,6 +14,7 @@ use crate::attachment::files::AttachmentDir;
 use crate::command::submit::{SubmitContext, submit_command};
 use crate::conversation::create::{Stored, insert};
 use crate::dispatch::active_runs::ActiveRuns;
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::process::record::OwnedProcess;
@@ -131,6 +132,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         warm,
         barriers: Barriers::new(),
         recovering: Arc::new(Recovering::default()),
+        folder_locks: FolderLocks::new(Arc::new(tokio::sync::Notify::new())),
         attachments: AttachmentDir::open(root.path()).unwrap(),
     });
 

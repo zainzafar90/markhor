@@ -10,8 +10,12 @@ use crate::store::handle::Store;
 /* 6 px per slot on a very tall screen */
 pub const MAX_SLOTS: u32 = 400;
 
-const TURNS_SQL: &str = "SELECT ordinal FROM blocks
-    WHERE conversation_id = ?1 AND kind = 'user_text' ORDER BY ordinal";
+const TURNS_SQL: &str = "SELECT b.ordinal, EXISTS (SELECT 1 FROM message_bookmarks m
+        WHERE m.conversation_id = b.conversation_id AND m.block_id = b.block_id)
+    FROM blocks b WHERE b.conversation_id = ?1 AND b.kind = 'user_text' ORDER BY b.ordinal";
+
+/* a user message's ordinal and whether it is bookmarked */
+pub type Turn = (u64, bool);
 
 pub fn parse_slots(slots: Option<u32>) -> Result<usize, OpError> {
     match slots {
@@ -21,15 +25,16 @@ pub fn parse_slots(slots: Option<u32>) -> Result<usize, OpError> {
 }
 
 /* consecutive turns share a slot once they outnumber slots */
-pub fn group_turns(ordinals: &[u64], slots: usize) -> Vec<TurnGroup> {
-    let size = ordinals.len().div_ceil(slots.max(1)).max(1);
+pub fn group_turns(turns: &[Turn], slots: usize) -> Vec<TurnGroup> {
+    let size = turns.len().div_ceil(slots.max(1)).max(1);
 
-    ordinals
+    turns
         .chunks(size)
         .filter_map(|chunk| {
-            chunk.first().map(|&ordinal| TurnGroup {
+            chunk.first().map(|&(ordinal, _)| TurnGroup {
                 ordinal,
                 turns: chunk.len() as u32,
+                bookmarked: chunk.iter().any(|&(_, bookmarked)| bookmarked),
             })
         })
         .collect()
@@ -48,19 +53,21 @@ pub async fn read_turns(
 
             let mut statement = conn.prepare_cached(TURNS_SQL)?;
             let rows = statement.query_map(params![conversation_id.to_string()], |row| {
-                row.get::<_, i64>(0)
+                Ok((row.get::<_, i64>(0)?, row.get::<_, bool>(1)?))
             })?;
-            let mut ordinals = Vec::new();
+            let mut turns = Vec::new();
 
             for row in rows {
-                ordinals.push(to_u64(row?)?);
+                let (ordinal, bookmarked) = row?;
+
+                turns.push((to_u64(ordinal)?, bookmarked));
             }
 
             Ok(TimelineTurns {
                 environment_id: meta.environment_id,
-                turns: ordinals.len() as u64,
-                last_ordinal: ordinals.last().copied().unwrap_or(0),
-                groups: group_turns(&ordinals, slots),
+                turns: turns.len() as u64,
+                last_ordinal: turns.last().map_or(0, |&(ordinal, _)| ordinal),
+                groups: group_turns(&turns, slots),
             })
         })
         .await
@@ -69,6 +76,10 @@ pub async fn read_turns(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn plain(ordinals: &[u64]) -> Vec<Turn> {
+        ordinals.iter().map(|&ordinal| (ordinal, false)).collect()
+    }
 
     fn starts(groups: &[TurnGroup]) -> Vec<(u64, u32)> {
         groups
@@ -80,7 +91,7 @@ mod tests {
     #[test]
     fn few_turns_keep_one_slot_each() {
         assert_eq!(
-            starts(&group_turns(&[1, 5, 9], 10)),
+            starts(&group_turns(&plain(&[1, 5, 9]), 10)),
             [(1, 1), (5, 1), (9, 1)]
         );
     }
@@ -88,13 +99,24 @@ mod tests {
     #[test]
     fn many_turns_never_exceed_the_slot_count() {
         let ordinals: Vec<u64> = (0..25_000).map(|turn| turn * 2 + 1).collect();
-        let groups = group_turns(&ordinals, 133);
+        let groups = group_turns(&plain(&ordinals), 133);
         let total: u32 = groups.iter().map(|group| group.turns).sum();
 
         assert!(groups.len() <= 133);
         assert_eq!(total, 25_000);
         assert_eq!(groups[0].ordinal, 1);
         assert_eq!(groups[1].ordinal, ordinals[188]);
+    }
+
+    #[test]
+    fn a_group_is_bookmarked_when_any_of_its_turns_is() {
+        let turns = [(1, false), (3, true), (5, false), (7, false)];
+        let flags: Vec<bool> = group_turns(&turns, 2)
+            .iter()
+            .map(|group| group.bookmarked)
+            .collect();
+
+        assert_eq!(flags, [true, false]);
     }
 
     #[test]

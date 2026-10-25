@@ -110,13 +110,14 @@ export async function startZenro(
   artifacts: Artifacts,
   dataDir: string,
   logLines: string[] | null = null,
+  env: Readonly<Record<string, string>> = {},
 ): Promise<ZenroServer> {
   const args = ["serve", "--harness", "fake", "--bind", "127.0.0.1:0"];
   const level = logLines === null ? "warn" : "info";
   const child = spawn(
     artifacts.zenro,
     [...args, "--data-dir", dataDir, "--web-dir", artifacts.webDir],
-    { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RUST_LOG: level } },
+    { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RUST_LOG: level, ...env } },
   );
   let stderr = "";
 
@@ -156,12 +157,13 @@ export async function withServer<T>(
   artifacts: Artifacts,
   use: (server: ZenroServer) => Promise<T>,
   dir: string | null = null,
+  env: Readonly<Record<string, string>> = {},
 ): Promise<T> {
   if (dir === null) {
-    return withDataDir((fresh) => withServer(artifacts, use, fresh));
+    return withDataDir((fresh) => withServer(artifacts, use, fresh, env));
   }
 
-  const server = await startZenro(artifacts, dir);
+  const server = await startZenro(artifacts, dir, null, env);
 
   try {
     return await use(server);

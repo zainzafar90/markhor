@@ -1,6 +1,6 @@
 import { readActiveRun, type ActiveRun } from "./active-run-contract.ts";
 import { APPROVAL_STATUSES, type ApprovalStatus } from "./approval-contract.ts";
-import { readOptionalRefs, type AttachmentRef } from "./attachment-contract.ts";
+import { readOptionalFlag, readOptionalRefs, type AttachmentRef } from "./attachment-contract.ts";
 import { COMMAND_STATUSES, type CommandStatus } from "./command-contract.ts";
 import {
   COMPACTION_KEYS,
@@ -29,6 +29,10 @@ export type BlockBody =
       recovery: Reconciled | null;
       /* absent when the message has none */
       attachments?: AttachmentRef[];
+      /* absent for imported messages */
+      sent_at?: string;
+      /* absent unless bookmarked */
+      bookmarked?: boolean;
     }
   | { kind: "assistant_text"; text: string }
   | { kind: "reasoning"; text: string }
@@ -95,8 +99,17 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
 
 const OPTIONAL_KEYS: Partial<Record<BlockBody["kind"], readonly string[]>> = {
   run_status: ["reason"],
-  user_text: ["attachments"],
+  user_text: ["attachments", "sent_at", "bookmarked"],
 };
+
+function readUserMarks(block: Reader): { sent_at?: string; bookmarked?: boolean } {
+  const sentAt = block.raw("sent_at") === undefined ? undefined : block.str("sent_at");
+
+  return {
+    ...(sentAt !== undefined && { sent_at: sentAt }),
+    ...(readOptionalFlag(block, "bookmarked") && { bookmarked: true }),
+  };
+}
 
 function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
   switch (kind) {
@@ -110,6 +123,7 @@ function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
         status: block.oneOf("status", COMMAND_STATUSES),
         recovery: recovery === null ? null : readReconciled(recovery, `${block.path}.recovery`),
         ...(attachments.length > 0 && { attachments }),
+        ...readUserMarks(block),
       };
     }
     case "assistant_text":
