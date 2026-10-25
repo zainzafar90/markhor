@@ -13,6 +13,8 @@ export type CatchupResult = {
   missedBytes: number;
   reconnectBytes: number;
   reconnectUrls: string[];
+  /* Chromium only, cross-checks the proxy count */
+  cdpReconnectBytes: number | null;
   catchUpMs: number;
 };
 
@@ -51,6 +53,7 @@ export async function runCatchup(
     missedBytes: reference.bytesBetween(offlineAt, onlineAt),
     reconnectBytes: client.meter.bytesBetween(onlineAt, caughtUpAt),
     reconnectUrls: client.meter.urlsBetween(onlineAt, caughtUpAt),
+    cdpReconnectBytes: client.cdpMeter?.bytesBetween(onlineAt, caughtUpAt) ?? null,
     catchUpMs: caughtUpAt - onlineAt,
   };
 }

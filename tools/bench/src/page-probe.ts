@@ -1,6 +1,8 @@
 export type LongTask = { start: number; duration: number };
 
 export type BenchProbe = {
+  /* WebKit has no Long Tasks API */
+  longTaskMethod: "longtask" | "raf-gap";
   longTasks: LongTask[];
   paintMs: number[];
   maxSeq: number;
@@ -15,7 +17,9 @@ declare global {
 
 /* runs in the page; must stay self-contained */
 export function installProbe(): void {
+  const native = PerformanceObserver.supportedEntryTypes.includes("longtask");
   const probe: BenchProbe = {
+    longTaskMethod: native ? "longtask" : "raf-gap",
     longTasks: [],
     paintMs: [],
     maxSeq: 0,
@@ -28,11 +32,26 @@ export function installProbe(): void {
 
   window.zenroBench = probe;
 
-  new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) {
-      probe.longTasks.push({ start: entry.startTime, duration: entry.duration });
+  let lastFrame = 0;
+
+  const frameGap = (now: number): void => {
+    if (lastFrame > 0 && now - lastFrame > 50) {
+      probe.longTasks.push({ start: lastFrame, duration: now - lastFrame });
     }
-  }).observe({ type: "longtask", buffered: true });
+
+    lastFrame = now;
+    requestAnimationFrame(frameGap);
+  };
+
+  if (native) {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        probe.longTasks.push({ start: entry.startTime, duration: entry.duration });
+      }
+    }).observe({ type: "longtask", buffered: true });
+  } else {
+    requestAnimationFrame(frameGap);
+  }
 
   function noteRecord(record: string, at: number): void {
     const data = record

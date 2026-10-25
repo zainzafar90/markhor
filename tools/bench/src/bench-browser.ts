@@ -1,5 +1,14 @@
-import type { Browser, BrowserContext, CDPSession, Page } from "playwright";
+import type { Browser, BrowserContext, Page } from "playwright";
 
+import type { ByteMeter } from "./bench-byte-meter.ts";
+import { engineOf, type Engine } from "./bench-engine.ts";
+import {
+  chromeProbes,
+  newPid,
+  webContentPids,
+  webkitMemory,
+  type MemoryProbe,
+} from "./bench-engine-memory.ts";
 import { startCutProxy } from "./bench-proxy.ts";
 import { installProbe } from "./page-probe.ts";
 import type { ZenroServer } from "./bench-server.ts";
@@ -16,63 +25,36 @@ function closeSessionPanel(): void {
   window.localStorage.setItem("zenro.session-panel", "closed");
 }
 
-type Received = { at: number; bytes: number; url: string };
-
-export type ByteMeter = {
-  /* response body bytes received in [from, to] */
-  bytesBetween(from: number, to: number): number;
-  urlsBetween(from: number, to: number): string[];
-  /* body bytes of responses whose URL has part */
-  bytesFor(part: string, from: number, to: number): number;
-};
-
 export type BenchClient = {
+  engine: Engine;
   context: BrowserContext;
   page: Page;
-  cdp: CDPSession;
+  /* proxy wire bytes, same on every engine */
   meter: ByteMeter;
-  heapUsedBytes(): Promise<number>;
+  /* Chromium only: CDP body bytes, a cross-check */
+  cdpMeter: ByteMeter | null;
+  memoryKind: MemoryProbe["kind"];
+  memoryBytes(): Promise<number>;
   goOffline(): Promise<void>;
   goOnline(): Promise<void>;
   waitConnected(): Promise<void>;
   close(): Promise<void>;
 };
 
-function metric(metrics: { name: string; value: number }[], name: string): number {
-  const found = metrics.find((entry) => entry.name === name);
+type Probes = { page: Page; memory: MemoryProbe; cdpMeter: ByteMeter | null };
 
-  if (!found) {
-    throw new Error(`CDP Performance.getMetrics has no ${name}`);
+async function openPage(context: BrowserContext, engine: Engine): Promise<Probes> {
+  if (engine === "chromium") {
+    const page = await context.newPage();
+    const { memory, cdpMeter } = await chromeProbes(context, page);
+
+    return { page, memory, cdpMeter };
   }
 
-  return found.value;
-}
+  const before = await webContentPids();
+  const page = await context.newPage();
 
-async function watchBytes(cdp: CDPSession): Promise<ByteMeter> {
-  const urls = new Map<string, string>();
-  const received: Received[] = [];
-
-  cdp.on("Network.requestWillBeSent", (event) => urls.set(event.requestId, event.request.url));
-  cdp.on("Network.dataReceived", (event) => {
-    received.push({
-      at: Date.now(),
-      bytes: event.dataLength,
-      url: urls.get(event.requestId) ?? "",
-    });
-  });
-  await cdp.send("Network.enable");
-
-  const within = (from: number, to: number): Received[] =>
-    received.filter((entry) => entry.at >= from && entry.at <= to);
-
-  return {
-    bytesBetween: (from, to) => within(from, to).reduce((sum, entry) => sum + entry.bytes, 0),
-    urlsBetween: (from, to) => [...new Set(within(from, to).map((entry) => entry.url))],
-    bytesFor: (part, from, to) =>
-      within(from, to)
-        .filter((entry) => entry.url.includes(part))
-        .reduce((sum, entry) => sum + entry.bytes, 0),
-  };
+  return { page, memory: webkitMemory(newPid(before, await webContentPids())), cdpMeter: null };
 }
 
 export async function openClient(
@@ -91,9 +73,8 @@ export async function openClient(
     await context.addInitScript(closeSessionPanel);
   }
 
-  const page = await context.newPage();
-  const cdp = await context.newCDPSession(page);
-  const meter = await watchBytes(cdp);
+  const engine = engineOf(browser);
+  const { page, memory, cdpMeter } = await openPage(context, engine);
   const search = conversation === null ? "" : `?c=${conversation}`;
 
   page.on("console", (message) => {
@@ -102,22 +83,17 @@ export async function openClient(
       console.error(`bench page error: ${message.text().slice(0, 300)}`);
     }
   });
-  await cdp.send("Performance.enable");
   beforeGoto(page);
   await page.goto(`${proxy.server.origin}/${search}#token=${server.token}`);
 
   const client: BenchClient = {
+    engine,
     context,
     page,
-    cdp,
-    meter,
-    async heapUsedBytes() {
-      await cdp.send("HeapProfiler.collectGarbage");
-
-      const { metrics } = await cdp.send("Performance.getMetrics");
-
-      return metric(metrics, "JSHeapUsedSize");
-    },
+    meter: proxy.meter,
+    cdpMeter,
+    memoryKind: memory.kind,
+    memoryBytes: () => memory.bytes(),
     async goOffline() {
       await context.setOffline(true);
       proxy.cut();
