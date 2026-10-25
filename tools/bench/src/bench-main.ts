@@ -15,6 +15,8 @@ import { findArtifacts, seedHistory, startZenro, type Artifacts } from "./bench-
 import { runColdOpens } from "./scenario-cold-open.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
+import { runProbeCheck } from "./scenario-probe-check.ts";
+import { runReflowFollow } from "./scenario-reflow-follow.ts";
 import { runFollow } from "./scenario-follow.ts";
 import { runScroll } from "./scenario-scroll.ts";
 import { runSendFollow } from "./scenario-send-follow.ts";
@@ -99,6 +101,10 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
     const server = await startZenro(artifacts, dir);
 
     try {
+      console.log("bench: S8 probe self-check");
+
+      const probeCheck = await runProbeCheck(browser);
+
       console.log("bench: S8 follow while streaming");
 
       const follow = await runFollow(browser, server);
@@ -107,9 +113,19 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
 
       const sendFollow = await runSendFollow(browser, server);
 
+      console.log("bench: S8 follow while every row rewraps");
+
+      const reflowFollow = await runReflowFollow(browser, server);
+
       console.log(`bench: S3-S5 streaming for ${sizes.streamSeconds} s`);
 
-      return { follow, sendFollow, stream: await runStreaming(browser, server, sizes) };
+      return {
+        follow,
+        sendFollow,
+        probeCheck,
+        reflowFollow,
+        stream: await runStreaming(browser, server, sizes),
+      };
     } finally {
       await server.stop();
     }
@@ -131,7 +147,12 @@ async function main(): Promise<number> {
     const gates = [
       ...evaluateGates(results),
       ...switchingGates(results),
-      ...followGates(results.follow, results.sendFollow),
+      ...followGates({
+        follow: results.follow,
+        sent: results.sendFollow,
+        probe: results.probeCheck,
+        reflow: results.reflowFollow,
+      }),
     ];
     const report = { startedAt, options, machine, gates, notes: describeRun(results), results };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
