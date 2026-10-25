@@ -23,7 +23,7 @@ export type SidebarGroups = {
   hiddenProjects: number;
   moreProjects: boolean;
   chats: SectionRows;
-  elsewhere: ChatRow[];
+  elsewhere: Pick<SectionRows, "active" | "snoozed">;
   unreachable: Unreachable[];
 };
 
@@ -95,6 +95,10 @@ export function sidebarGroups(
   });
   const shown = groups.filter(({ index, group }) => index < limit || group.active.length > 0);
   const loadedKeys = new Set(groups.map(({ group }) => group.key));
+  const elsewhere = [...byProject]
+    .filter(([key]) => !loadedKeys.has(key))
+    .flatMap(([, list]) => list)
+    .toSorted(byActivity);
 
   return {
     pinned: split(
@@ -108,10 +112,10 @@ export function sidebarGroups(
       unpinned.filter((row) => row.projectId === null),
       now,
     ),
-    elsewhere: [...byProject]
-      .filter(([key]) => !loadedKeys.has(key))
-      .flatMap(([, list]) => list)
-      .toSorted(byActivity),
+    elsewhere: {
+      active: elsewhere.filter((row) => !row.snoozed),
+      snoozed: elsewhere.filter((row) => row.snoozed),
+    },
     unreachable: envs
       .filter(
         (env) =>

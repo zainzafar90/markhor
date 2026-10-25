@@ -114,6 +114,15 @@ test("a snoozed chat folds away until newer output wakes it", () => {
   );
 });
 
+test("a snoozed chat in an unloaded project stays folded, not in Elsewhere", () => {
+  const snooze = { after_seq: 5, until: null };
+  const asleep = chat("asleep", { output_seq: 5, marks: { ...UNMARKED, seen_seq: 5, snooze } });
+  const woken = chat("woken", { output_seq: 6, marks: { ...UNMARKED, seen_seq: 5, snooze } });
+  const groups = sidebarGroups([{ ...env([asleep, woken]), projects: [] }], new Map(), NOW, 10);
+
+  assert.deepEqual(itemChatIds(sidebarItems(groups, NO_FOLDS)), ["woken"]);
+});
+
 test("an unread chat stays out of Settled however old it is", () => {
   const unread = chat("unread", { last_activity_at: OLD, output_seq: 3 });
   const read = chat("read", {
