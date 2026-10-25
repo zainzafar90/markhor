@@ -39,7 +39,7 @@ pub fn classify(info: &Value) -> Option<EndReason> {
 impl Normalizer {
     /* willRetry is progress, never an outcome */
     pub(super) fn error_notice(&mut self, params: &Value) -> Vec<AdapterEvent> {
-        let message = text_at(params, "/error/message");
+        let message = readable_message(text_at(params, "/error/message"));
 
         if params.get("willRetry").and_then(Value::as_bool) == Some(true) {
             self.retries += 1;
@@ -55,7 +55,7 @@ impl Normalizer {
 
         let reason = params.pointer("/error/codexErrorInfo").and_then(classify);
 
-        self.failure = Some((reason, message.to_owned()));
+        self.failure = Some((reason, message));
 
         Vec::new()
     }
@@ -75,6 +75,8 @@ impl Normalizer {
         if end.error.as_deref() == Some(GENERIC_FAILURE) && !seen_message.is_empty() {
             end.error = Some(seen_message);
         }
+
+        end.error = end.error.map(|message| readable_message(&message));
 
         if let (Some(EndReason::UsageLimit), Some(at)) = (reason, self.full_window_reset()) {
             end.error = end
@@ -97,11 +99,47 @@ impl Normalizer {
     }
 }
 
+fn readable_message(raw: &str) -> String {
+    serde_json::from_str::<Value>(raw)
+        .ok()
+        .and_then(|value| {
+            value
+                .pointer("/error/message")
+                .or_else(|| value.get("message"))
+                .and_then(Value::as_str)
+                .filter(|message| !message.trim().is_empty())
+                .map(str::to_owned)
+        })
+        .unwrap_or_else(|| raw.to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn upstream_json_errors_show_the_message_on_both_failure_paths() {
+        let body = json!({"type": "error", "status": 400, "error": {
+            "type": "invalid_request_error", "message": "This model is not supported.",
+            "code": "model_not_found"
+        }})
+        .to_string();
+
+        for via_notice in [false, true] {
+            let mut normalizer = Normalizer::default();
+
+            if via_notice {
+                normalizer.error_notice(&json!({"error": {"message": body}}));
+            }
+
+            let message = if via_notice { GENERIC_FAILURE } else { &body };
+            let end = normalizer.classified(TurnEnd::failed(message), &Value::Null);
+
+            assert_eq!(end.error.as_deref(), Some("This model is not supported."));
+        }
+    }
 
     #[test]
     fn codex_error_info_maps_to_end_reasons() {

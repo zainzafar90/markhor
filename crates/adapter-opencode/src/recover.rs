@@ -162,7 +162,9 @@ impl Driver {
 
         let messages = self.api.messages().await?;
 
-        Ok(self.normalizer.reconcile(&messages, &anchor))
+        Ok(self
+            .normalizer
+            .reconcile(&messages, &anchor, &mut self.steering))
     }
 }
 

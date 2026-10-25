@@ -2,8 +2,9 @@
 
 use std::fs;
 
+use zenro_contract::ids::NativeSessionId;
 use zenro_contract::session_import::SessionReadiness;
-use zenro_contract::session_store::SessionStore;
+use zenro_contract::session_store::{SessionError, SessionStore};
 
 use crate::session_test_home::{FIXTURE, IDS, home, query, store, write_session};
 
@@ -55,7 +56,7 @@ fn the_row_takes_the_agents_title_and_the_first_typed_prompt() {
 }
 
 #[test]
-fn a_corrupt_file_is_greyed_and_an_empty_one_is_left_out() {
+fn files_without_a_recorded_folder_cannot_be_listed() {
     let home = home();
 
     write_session(&home, &home.project, IDS[0], "garbage\nmore garbage\n", 1);
@@ -64,10 +65,64 @@ fn a_corrupt_file_is_greyed_and_an_empty_one_is_left_out() {
 
     let rows = store(&home).list(&query(&home, 50)).unwrap().sessions;
 
-    assert_eq!(rows.len(), 1);
+    assert!(rows.is_empty());
+}
+
+#[test]
+fn import_refuses_history_without_a_recorded_folder() {
+    let home = home();
+    let body = FIXTURE.replace("\"cwd\":\"__CWD__\",", "");
+
+    write_session(&home, &home.project, IDS[0], &body, 1);
+
+    let read = store(&home).read(&NativeSessionId(IDS[0].into()), &[home.project]);
+
+    assert!(matches!(read, Err(SessionError::Unreadable(_))));
+}
+
+#[test]
+fn a_colliding_folder_with_ownership_outside_the_head_cannot_leak_history() {
+    let home = home();
+    let first = home.project.join("a-b");
+    let other = home.project.join("a/b");
+
+    fs::create_dir_all(&first).unwrap();
+    fs::create_dir_all(&other).unwrap();
+
+    let body = format!(
+        "{{\"type\":\"summary\",\"summary\":\"{}\"}}\n{FIXTURE}",
+        "x".repeat(40_000)
+    );
+
+    write_session(&home, &other, IDS[0], &body, 1);
+
+    let store = store(&home);
+    let mut query = query(&home, 50);
+
+    query.folders = vec![first.clone()];
+
+    assert!(store.list(&query).unwrap().sessions.is_empty());
     assert!(matches!(
-        rows[0].readiness,
-        SessionReadiness::Unreadable { .. }
+        store.read(&NativeSessionId(IDS[0].into()), &[first]),
+        Err(SessionError::Unreadable(_))
+    ));
+}
+
+#[test]
+fn a_recorded_folder_that_cannot_be_verified_cannot_authorize_import() {
+    let home = home();
+    let missing = home.project.join("missing");
+
+    write_session(&home, &missing, IDS[0], FIXTURE, 1);
+
+    let mut query = query(&home, 50);
+
+    query.folders = vec![missing.clone()];
+
+    assert!(store(&home).list(&query).unwrap().sessions.is_empty());
+    assert!(matches!(
+        store(&home).read(&NativeSessionId(IDS[0].into()), &[missing]),
+        Err(SessionError::Unreadable(_))
     ));
 }
 

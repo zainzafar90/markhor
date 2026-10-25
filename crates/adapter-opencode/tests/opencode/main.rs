@@ -31,6 +31,8 @@ mod retry_stop;
 mod server_life;
 mod shared;
 mod steer;
+#[path = "steer-reconnect.rs"]
+mod steer_reconnect;
 mod subagents;
 mod tolerance;
 mod turn;

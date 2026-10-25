@@ -76,8 +76,8 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 
 ## Steering
 
-- A steer is `{type: "prompt", message, streamingBehavior: "steer"}` with no `id` (as T3
-  sends it). pi answers id-less (`command: "prompt"`): `queued` after a `queue_update`, or
+- A steer is `{type: "steer", message}` with no `id`. This queue-only RPC cannot start
+  an idle run. pi answers id-less (`command: "steer"`): `queued` after a `queue_update`, or
   `success: false` when it will not take it. Only one submission is in flight: steers wait
   until the prompt's own response, then each waits for the previous steer's answer.
 - Delivered (`SteerDelivered`, once, in order) at a user `message_start` after the turn's
@@ -85,9 +85,9 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   (logged, never delivered); the turn and later steers go on.
 - No steer is written once the run settled, after an interrupt, or in a `/compact` turn; it
   stays undelivered and the server requeues it. If pi still holds a steer at
-  `agent_settled`, the adapter sends `clear_queue` before parking, so a warm pi never runs
-  it later. A steer still unanswered at the end keeps pi from parking (an idle pi would
-  start a run with it); that pi is stopped.
+  `agent_settled`, the adapter waits for pending steer answers, then confirms `clear_queue`
+  before parking. Missing or failed confirmation leaves the outcome unknown and prevents
+  parking; that pi is stopped.
 
 ## Permissions, questions, references
 
@@ -124,9 +124,6 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   back between turns, an earlier identical prompt saved at or after the new dispatch time can
   answer for this turn (`Completed`), and a later prompt saved with an earlier time is not
   seen as a boundary. A durable marker written before dispatch would close this; there is none.
-- A steer pi takes in the instant its run goes idle (between `agent_end` and
-  `agent_settled`) may start a new pi run; pi's session file can then hold that text as
-  well as the server's requeued turn. Not checked against a live pi.
 - A dialog pi times out on its own stays shown in Zenro until the turn ends (the contract has
   no "withdrawn" event). The adapter drops it at pi's `timeout`, so the silence watchdog resumes.
   It reads `timeout` the way pi and Node do: falsy means no timer, under 1 ms or above

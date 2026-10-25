@@ -15,6 +15,8 @@ mod reference;
 mod session_lost;
 mod startup;
 mod steer;
+#[path = "steer-gap.rs"]
+mod steer_gap;
 mod turn;
 mod warm;
 #[path = "warm-parked.rs"]

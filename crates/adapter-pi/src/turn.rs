@@ -138,6 +138,8 @@ fn parkable(outcome: &Outcome, driver: &Driver, group: &ProcessGroup) -> bool {
         && !driver.session_switched
         && driver.pending.is_empty()
         && !driver.steers.awaiting_answer()
+        && !driver.clear_pending
+        && !driver.steers.held_by_pi()
         && group.alive()
 }
 

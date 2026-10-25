@@ -3,8 +3,9 @@ use std::path::{Path, PathBuf};
 use zenro_contract::session_lines::{
     HEAD_BYTES, TITLE_TAIL_BYTES, TailWindow, each_line, first_line, head_lines, tail_lines,
 };
-use zenro_contract::session_store::{SessionError, SessionTail, same_folder};
+use zenro_contract::session_store::{SessionError, SessionTail};
 
+use crate::session_folder::verify_folder;
 use crate::session_list::UNTITLED;
 use crate::session_record::{Titles, parse_record};
 
@@ -17,11 +18,7 @@ pub fn read_tail(path: &Path, folders: &[PathBuf]) -> Result<SessionTail, Sessio
         .filter_map(|line| parse_record(line))
         .find_map(|record| record.cwd);
 
-    if let Some(cwd) = cwd
-        && !same_folder(&cwd, folders)
-    {
-        return Err(SessionError::OtherFolder(cwd));
-    }
+    verify_folder(cwd.as_deref(), folders)?;
 
     let mut window = TailWindow::default();
     let mut titles = Titles::default();

@@ -7,10 +7,10 @@ use tokio::task::JoinHandle;
 use zenro_contract::warm::{WarmActivity, WarmRelease};
 
 use crate::adapter::Timeouts;
-use crate::agent_process::{Carry, ClaudeProcess, stop_process};
+use crate::agent_process::{Carry, ClaudeProcess, end_parked};
+use crate::content::{assistant_block, tool_results};
 use crate::drive::is_plan_tool;
 use crate::wire::{Frame, parse_frame};
-use crate::wire_control::interrupt_request_line;
 
 /* a reader keeps draining while parked */
 pub struct ParkedClaude {
@@ -110,7 +110,8 @@ async fn watch_parked(
             }
             line = process.stdout.next_line(), if reading => match line {
                 Ok(Some(line)) => {
-                    observe_parked(&mut process.carry, &line);
+                    tracing::info_span!("parked_claude", process_group = ?process.child.id())
+                        .in_scope(|| observe_parked(&mut process.carry, &line));
                     watch.saw(&process.carry);
                 }
                 Ok(None) | Err(_) => {
@@ -162,6 +163,16 @@ fn observe_parked(carry: &mut Carry, line: &str) {
         Frame::Result(_) => carry.wake_open = false,
         Frame::System(system) if system.subtype == "init" => carry.wake_open = true,
         Frame::Assistant(message) => {
+            for event in message
+                .message
+                .blocks()
+                .into_iter()
+                .filter_map(|block| assistant_block(block, false))
+            {
+                tracing::info!(uuid = ?message.uuid, message_id = ?message.message.id,
+                    ?event, "claude output while parked");
+            }
+
             carry.wake_open = true;
             carry.plan_drifted |= message
                 .message
@@ -169,26 +180,18 @@ fn observe_parked(carry: &mut Carry, line: &str) {
                 .iter()
                 .any(|block| block.kind == "tool_use" && is_plan_tool(&block.name));
         }
-        Frame::StreamEvent(_) | Frame::User(_) => carry.wake_open = true,
+        Frame::User(message) => {
+            for event in tool_results(message) {
+                tracing::info!(?event, "claude tool result while parked");
+            }
+
+            carry.wake_open = true;
+        }
+        Frame::StreamEvent(_) => carry.wake_open = true,
         _ => {}
     }
 }
 
-/* cancel running work, then EOF, TERM, KILL */
-async fn end_parked(process: ClaudeProcess, timeouts: &Timeouts) {
-    let ClaudeProcess {
-        mut child,
-        group,
-        mut stdin,
-        carry,
-        ..
-    } = process;
-
-    if carry.busy() {
-        stdin.send(interrupt_request_line("zenro-release"));
-    }
-
-    group.settle_refresh().await;
-    stdin.close();
-    stop_process(&mut child, group, timeouts).await;
-}
+#[cfg(test)]
+#[path = "parked-output-tests.rs"]
+mod tests;
