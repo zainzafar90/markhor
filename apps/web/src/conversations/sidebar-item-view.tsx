@@ -71,16 +71,23 @@ function SettledLine(props: { section: string; count: number; open: boolean }): 
   );
 }
 
-function Heading(props: { section: "projects" | "chats" }): ReactElement {
+function Heading(props: { section: "projects" | "chats"; count: number }): ReactElement {
   const actions = useSidebarActions();
+  const count = <span className="sidebar-count tabular">{props.count}</span>;
 
   if (props.section === "chats") {
-    return <h2 className="sidebar-heading">Chats</h2>;
+    return (
+      <div className="sidebar-heading">
+        <h2>Chats</h2>
+        {count}
+      </div>
+    );
   }
 
   return (
     <div className="sidebar-heading">
       <h2>Projects</h2>
+      {count}
       <button
         type="button"
         className="icon-button small"
@@ -119,7 +126,7 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
 
   switch (item.kind) {
     case "heading": {
-      return <Heading section={item.section} />;
+      return <Heading section={item.section} count={item.count} />;
     }
     case "project": {
       return <ProjectHeading group={item.group} collapsed={item.collapsed} />;

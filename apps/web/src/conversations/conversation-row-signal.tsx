@@ -18,10 +18,14 @@ export function ConversationRowSignal(props: {
       );
     }
     case "attention": {
-      return <span className="row-pill">{signal.label}</span>;
+      return <span className="badge badge-amber">{signal.label}</span>;
     }
     case "note": {
-      return <span className={`row-note row-note-${signal.tone}`}>{signal.label}</span>;
+      return (
+        <span className={signal.tone === "danger" ? "badge badge-red" : "badge"}>
+          {signal.label}
+        </span>
+      );
     }
     case "time": {
       const label = relativeTime(signal.at, props.now);

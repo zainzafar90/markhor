@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { DotsIcon } from "../art/icon.tsx";
-import { SidebarMenu, type MenuItem } from "./sidebar-menu.tsx";
+import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { TitleEditor } from "./title-editor.tsx";
 
 type RowMode = "view" | "menu" | "edit";
@@ -105,7 +105,7 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
         </button>
       )}
       {mode === "menu" && (
-        <SidebarMenu label={`Actions for ${props.title}`} items={items} onClose={close} />
+        <Menu label={`Actions for ${props.title}`} items={items} anchor={button} onClose={close} />
       )}
     </>
   );

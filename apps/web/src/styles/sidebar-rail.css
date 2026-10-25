@@ -3,10 +3,10 @@
   flex: none;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   width: var(--rail-width);
-  padding: var(--space-3) 0;
-  border-right: 1px solid var(--border);
+  padding: var(--space-2) 0;
+  border-right: var(--hairline) solid var(--border);
   background: var(--bg-rail);
 }
 
@@ -17,10 +17,10 @@
 .rail-button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -29,9 +29,14 @@
     color var(--motion-fast) var(--ease-out);
 }
 
-.rail-button:hover,
+.rail-button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
 .rail-button[aria-pressed="true"] {
   background: var(--bg-active);
+  box-shadow: inset 2px 0 0 var(--accent-tint);
   color: var(--text);
 }
 
