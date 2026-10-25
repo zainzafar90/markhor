@@ -1,0 +1,112 @@
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use crate::files::list::{Listing, list_folder};
+use crate::op_error::OpError;
+
+pub const FRESH_FOR: Duration = Duration::from_secs(20);
+const MAX_FOLDERS: usize = 32;
+
+type Entry = (Instant, Arc<Listing>);
+
+/* ponytail: concurrent misses both list; harmless */
+#[derive(Default)]
+pub struct FileCache {
+    entries: Mutex<HashMap<PathBuf, Entry>>,
+}
+
+impl FileCache {
+    pub async fn listing(&self, root: &Path) -> Result<Arc<Listing>, OpError> {
+        if let Some(hit) = self.fresh(root, Instant::now()) {
+            return Ok(hit);
+        }
+
+        let listing = Arc::new(list_folder(root).await?);
+
+        self.keep(root, listing.clone(), Instant::now());
+
+        Ok(listing)
+    }
+
+    fn fresh(&self, root: &Path, now: Instant) -> Option<Arc<Listing>> {
+        let entries = self.entries.lock().ok()?;
+        let (at, listing) = entries.get(root)?;
+
+        (now.duration_since(*at) < FRESH_FOR).then(|| listing.clone())
+    }
+
+    fn keep(&self, root: &Path, listing: Arc<Listing>, now: Instant) {
+        let Ok(mut entries) = self.entries.lock() else {
+            return;
+        };
+
+        entries.retain(|_, (at, _)| now.duration_since(*at) < FRESH_FOR);
+
+        if entries.len() >= MAX_FOLDERS {
+            let oldest = entries
+                .iter()
+                .min_by_key(|(_, (at, _))| *at)
+                .map(|(path, _)| path.clone());
+
+            if let Some(oldest) = oldest {
+                entries.remove(&oldest);
+            }
+        }
+
+        entries.insert(root.to_path_buf(), (now, listing));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use zenro_contract::folder_files::FileSource;
+
+    use super::*;
+
+    fn listing(file: &str) -> Arc<Listing> {
+        Arc::new(Listing {
+            source: FileSource::Walk,
+            files: vec![file.to_owned()],
+            truncated: false,
+        })
+    }
+
+    #[test]
+    fn a_listing_is_reused_until_it_goes_stale() {
+        let cache = FileCache::default();
+        let start = Instant::now();
+        let root = Path::new("/a");
+
+        cache.keep(root, listing("x"), start);
+
+        assert!(cache.fresh(root, start + FRESH_FOR / 2).is_some());
+        assert!(cache.fresh(root, start + FRESH_FOR).is_none());
+    }
+
+    #[test]
+    fn the_cache_never_holds_more_than_its_cap() {
+        let cache = FileCache::default();
+        let start = Instant::now();
+
+        for at in 0..=MAX_FOLDERS {
+            let root = PathBuf::from(format!("/{at}"));
+
+            cache.keep(
+                &root,
+                listing("x"),
+                start + Duration::from_millis(at as u64),
+            );
+        }
+
+        let kept = cache
+            .entries
+            .lock()
+            .map(|entries| entries.len())
+            .unwrap_or(0);
+
+        assert_eq!(kept, MAX_FOLDERS);
+        assert!(cache.fresh(Path::new("/0"), start).is_none());
+    }
+}

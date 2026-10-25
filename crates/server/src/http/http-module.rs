@@ -2,6 +2,10 @@
 pub mod error;
 #[path = "event-stream.rs"]
 pub mod event_stream;
+#[path = "favourite-routes.rs"]
+pub mod favourite_routes;
+#[path = "file-routes.rs"]
+pub mod file_routes;
 #[path = "git-routes.rs"]
 pub mod git_routes;
 #[path = "marks-routes.rs"]
@@ -18,6 +22,8 @@ pub mod queue_routes;
 pub mod read_routes;
 #[path = "http-router.rs"]
 pub mod router;
+#[path = "script-routes.rs"]
+pub mod script_routes;
 #[path = "settings-routes.rs"]
 pub mod settings_routes;
 #[path = "usage-routes.rs"]

@@ -24,6 +24,8 @@ pub mod schema_limits;
 pub mod schema_marks;
 #[path = "store-schema-runs.rs"]
 pub mod schema_runs;
+#[path = "store-schema-scripts.rs"]
+pub mod schema_scripts;
 #[path = "store-schema-settings.rs"]
 pub mod schema_settings;
 #[path = "store-schema-usage.rs"]
