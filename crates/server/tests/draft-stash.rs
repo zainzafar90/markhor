@@ -3,6 +3,7 @@
 mod support;
 
 use serde_json::{Value, json};
+use uuid::Uuid;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::draft_stash::{StashList, StashSaved, StashTaken};
 use zenro_contract::ids::StashId;
@@ -41,8 +42,13 @@ async fn a_stashed_draft_survives_a_restart_and_is_taken_once_across_devices() {
     assert_eq!(listed.limit, 20);
     assert_eq!(listed.entries[0].preview, "Refactor the parser");
 
-    let taken: StashTaken = phone.post(&path, &json!({})).await.json();
-    let late = laptop.post(&path, &json!({})).await;
+    let taken: StashTaken = phone
+        .post(&path, &json!({ "request_id": Uuid::now_v7() }))
+        .await
+        .json();
+    let late = laptop
+        .post(&path, &json!({ "request_id": Uuid::now_v7() }))
+        .await;
 
     assert_eq!(taken.text, "Refactor the parser");
     assert_eq!(
@@ -67,7 +73,9 @@ async fn the_twenty_first_draft_pushes_out_the_oldest_and_the_reply_names_it() {
         assert_eq!(saved.dropped, None);
     }
 
-    let saved: StashSaved = client.post("/v1/stash", &save("d20")).await.json();
+    let oldest = list(&client).await.entries.last().unwrap().stash_id;
+    let path = format!("/v1/stash?expected_drop={oldest}");
+    let saved: StashSaved = client.post(&path, &save("d20")).await.json();
     let listed = list(&client).await;
 
     assert_eq!(saved.dropped.map(|old| old.preview).as_deref(), Some("d0"));

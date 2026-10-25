@@ -23,12 +23,13 @@ function summary(entry: Stored): StashSummary {
 /* per server, like the real table; newest first */
 export function mockStashApi(journal: MockJournal, read: Run, write: Run): StashApi {
   let entries: Stored[] = [];
+  const restores = new Map<string, { requestId: string; text: string | null }>();
   const env = journal.environmentId;
   const list = () => ok(200, { environment_id: env, entries: entries.map(summary), limit: LIMIT });
 
   return {
     listStash: () => read(list),
-    saveStash: (body) =>
+    saveStash: (body, expectedDrop = null) =>
       write(() => {
         const bytes = new TextEncoder().encode(body.text).length;
         const known = entries.find((entry) => entry.stash_id === body.stash_id);
@@ -39,6 +40,16 @@ export function mockStashApi(journal: MockJournal, read: Run, write: Run): Stash
 
         if (known) {
           return ok(200, { environment_id: env, entry: summary(known), dropped: null });
+        }
+
+        const dropping = entries.length >= LIMIT ? (entries.at(-1)?.stash_id ?? null) : null;
+
+        if (dropping !== expectedDrop) {
+          return rejection(
+            journal,
+            "settings_conflict",
+            "the stash changed; review the draft to drop",
+          );
         }
 
         const entry: Stored = {
@@ -61,8 +72,18 @@ export function mockStashApi(journal: MockJournal, read: Run, write: Run): Stash
           dropped: dropped && summary(dropped),
         });
       }),
-    takeStash: (stashId) =>
+    takeStash: (stashId, requestId) =>
       write(() => {
+        const receipt = restores.get(stashId);
+
+        if (receipt?.requestId === requestId && receipt.text !== null) {
+          return ok(200, { environment_id: env, stash_id: stashId, text: receipt.text });
+        }
+
+        if (receipt) {
+          return rejection(journal, "not_found", "that draft was already restored or removed");
+        }
+
         const found = entries.find((entry) => entry.stash_id === stashId);
 
         if (!found) {
@@ -70,8 +91,20 @@ export function mockStashApi(journal: MockJournal, read: Run, write: Run): Stash
         }
 
         entries = entries.filter((entry) => entry !== found);
+        restores.set(stashId, { requestId, text: found.text });
 
         return ok(200, { environment_id: env, stash_id: stashId, text: found.text });
+      }),
+    acknowledgeStash: (stashId, requestId) =>
+      write(() => {
+        const receipt = restores.get(stashId);
+
+        if (!receipt || receipt.requestId !== requestId) {
+          return rejection(journal, "not_found", "unknown restore request");
+        }
+
+        receipt.text = null;
+        return list();
       }),
     removeStash: (stashId) =>
       write(() => {

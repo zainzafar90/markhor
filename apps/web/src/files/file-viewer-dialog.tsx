@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, type ReactElement } from "react";
 
 import { failureMessage } from "../api/zenro-api.ts";
-import { useAppSession } from "../app/app-context.tsx";
+import { AppSessionContext, useAppSession } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
 import type { FileText } from "../contract/folder-files-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
+import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { CodeLines } from "../markdown/markdown-code-view.tsx";
 import { copyCode, copyLabel, type CopyResult } from "../markdown/markdown-copy.ts";
 import { highlightLines } from "../markdown/markdown-highlight.ts";
@@ -40,12 +41,35 @@ function FileBody(props: { file: FileText }): ReactElement {
   );
 }
 
-/* read-only; picks from go-to-file land here */
-export function FileViewerDialog(props: {
+type FileViewerProps = {
+  envKey: string;
   conversationId: string;
   path: string;
   onClose(): void;
-}): ReactElement {
+};
+
+/* read-only; picks from go-to-file land here */
+export function FileViewerDialog(props: FileViewerProps): ReactElement {
+  const session = sessionFor(useEnvironments(), props.envKey);
+
+  if (session === null) {
+    return (
+      <ModalDialog title={props.path} onClose={props.onClose}>
+        <p className="form-error" role="alert">
+          This server is no longer connected.
+        </p>
+      </ModalDialog>
+    );
+  }
+
+  return (
+    <AppSessionContext.Provider value={session}>
+      <ScopedFileViewer key={`${props.envKey}:${props.conversationId}:${props.path}`} {...props} />
+    </AppSessionContext.Provider>
+  );
+}
+
+function ScopedFileViewer(props: FileViewerProps): ReactElement {
   const session = useAppSession();
   const [copied, flashCopied] = useFlash<CopyResult>();
   const file = useQuery({
