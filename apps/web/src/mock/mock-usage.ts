@@ -9,6 +9,7 @@ import type {
   UsageSummaryReply,
 } from "../contract/usage-summary-contract.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
+import { mockChatContext, mockStartedRuns } from "./mock-context.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok } from "./mock-reply.ts";
 
@@ -140,10 +141,11 @@ export function mockUsageApi(journal: MockJournal, read: Run): UsageApi {
         const reply: ChatUsageReply = {
           environment_id: journal.environmentId,
           conversation_id: conversationId,
-          runs: 3,
+          runs: 3 + mockStartedRuns(journal, conversationId),
           unknown_runs: 0,
           partial_runs: 1,
           counts: counts(0.05, true),
+          context: mockChatContext(journal, conversationId),
         };
 
         return ok(200, reply);

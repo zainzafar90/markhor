@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
+import { ContextIndicator } from "../context/context-indicator.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { useChatModel } from "../models/use-chat-model.ts";
@@ -102,6 +103,10 @@ export function Composer(props: {
             "Enter to send · Shift+Enter for a new line"
           )}
         </span>
+        <ContextIndicator
+          conversationId={props.conversationId}
+          listed={props.workspace.summary !== null}
+        />
         {activeRunId && (
           <button type="button" className="button" onClick={stop}>
             Stop

@@ -3,6 +3,7 @@ use tokio::time::Instant;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::ids::NativeSessionId;
 
+use crate::context_window::stats_fill;
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::{TurnEnd, settled_end};
 use crate::wire::{COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame};
@@ -45,6 +46,7 @@ impl Driver {
         match id {
             STATE_ID => self.on_state(outcome),
             COMMANDS_ID => self.on_commands(outcome),
+            PROMPT_ID if self.request.compacts() => self.on_compacted(outcome),
             PROMPT_ID => self.on_prompt(outcome),
             STATS_ID if self.phase == Phase::Settling => Some(self.finish(outcome.ok().as_ref())),
             other => {
@@ -108,7 +110,7 @@ impl Driver {
         None
     }
 
-    fn announce(&mut self) {
+    pub fn announce(&mut self) {
         if self.announced {
             return;
         }
@@ -126,8 +128,10 @@ impl Driver {
     /* None: pi sent no session stats in time */
     pub fn finish(&mut self, stats: Option<&Value>) -> Outcome {
         let usage = self.normalizer.usage.finish(stats);
+        let context = stats.and_then(stats_fill);
 
         self.emit(usage.map(AdapterEvent::Usage).into_iter().collect());
+        self.emit(context.map(AdapterEvent::Context).into_iter().collect());
 
         let end = self.settled.take().unwrap_or_else(|| {
             TurnEnd::new(

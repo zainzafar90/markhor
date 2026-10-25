@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::chat_settings::Subagents;
 use crate::command::Receipt;
+use crate::context_window::{Compacted, ContextFill};
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -82,6 +83,10 @@ pub enum Event {
     },
     #[serde(rename = "run.usage")]
     RunUsage(Usage),
+    #[serde(rename = "run.context")]
+    RunContext(ContextFill),
+    #[serde(rename = "run.compacted")]
+    RunCompacted(Compacted),
     #[serde(rename = "run.ended")]
     RunEnded {
         status: RunEndStatus,

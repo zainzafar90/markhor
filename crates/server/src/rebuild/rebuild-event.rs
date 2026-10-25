@@ -8,7 +8,8 @@ use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
 use crate::rebuild::blocks::{
-    EventRow, approval_block, end_block, text_block, tool_call_block, tool_result_block, user_block,
+    EventRow, approval_block, compaction_block, end_block, text_block, tool_call_block,
+    tool_result_block, user_block,
 };
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
@@ -30,6 +31,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     match envelope.event {
         Event::RunUsage(usage) => save_checkpoint(conn, conversation, &usage),
+        Event::RunContext(_) => Ok(()),
+        Event::RunCompacted(compacted) => compaction_block(conn, &row, compacted.block_id),
         event @ (Event::ConversationArchived {}
         | Event::ConversationUnarchived {}
         | Event::ProjectCreated(_)

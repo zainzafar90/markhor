@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet};
 use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
 
+use crate::context_window::compaction;
 use crate::ending::RunStop;
 use crate::usage::UsageTrack;
 use crate::wire::text_at;
@@ -15,6 +16,8 @@ pub struct Normalizer {
     called: HashSet<String>,
     pub stop: RunStop,
     pub usage: UsageTrack,
+    /* a compact reply repeats compaction_end */
+    pub compacted: bool,
 }
 
 impl Normalizer {
@@ -46,11 +49,14 @@ impl Normalizer {
             "tool_execution_start" => self.tool_started(body),
             "tool_execution_end" => self.tool_ended(body),
             "compaction_end" => {
-                if let Some(result) = body.get("result").filter(|result| result.is_object()) {
-                    self.usage.unattributed(result.get("usage"));
-                }
+                let Some(result) = body.get("result").filter(|result| result.is_object()) else {
+                    return Vec::new();
+                };
 
-                Vec::new()
+                self.usage.unattributed(result.get("usage"));
+                self.compacted = true;
+
+                vec![compaction(result)]
             }
             "auto_retry_end" if body["success"] == false => {
                 self.stop.error = Some(text_at(body, "/finalError").to_owned())

@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useLayoutEffect, type ReactElement } from "react"
 
 import type { Block } from "../contract/block-contract.ts";
 import { isRecoveredText } from "../contract/block-ids.ts";
+import { CompactionDivider } from "../context/compaction-divider.tsx";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
@@ -124,6 +125,9 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
           <QuestionCard store={props.store} block={block} />
         </Suspense>
       );
+    }
+    case "compaction": {
+      return <CompactionDivider counts={block} />;
     }
   }
 }

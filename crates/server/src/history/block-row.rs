@@ -38,6 +38,8 @@ pub struct RawBlock {
     questions: Option<String>,
     question_status: Option<String>,
     answers: Option<String>,
+    before_tokens: Option<i64>,
+    after_tokens: Option<i64>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -68,6 +70,8 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         questions: row.get(23)?,
         question_status: row.get(24)?,
         answers: row.get(25)?,
+        before_tokens: row.get(26)?,
+        after_tokens: row.get(27)?,
     })
 }
 
@@ -109,6 +113,10 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             raw.question_status,
             raw.answers,
         )?,
+        "compaction" => BlockKind::Compaction {
+            before_tokens: raw.before_tokens.map(to_u64).transpose()?,
+            after_tokens: raw.after_tokens.map(to_u64).transpose()?,
+        },
         other => {
             return Err(OpError::Persistence(format!(
                 "unknown stored block kind {other}"

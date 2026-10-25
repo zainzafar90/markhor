@@ -1,4 +1,5 @@
 use serde_json::Value;
+use zenro_contract::context_window::ContextFill;
 use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 /* total is the thread's running sum; last one request */
@@ -7,6 +8,7 @@ pub struct UsageTrack {
     before_turn: Option<TokenCounts>,
     total: Option<TokenCounts>,
     children: bool,
+    context: Option<ContextFill>,
 }
 
 impl UsageTrack {
@@ -23,6 +25,17 @@ impl UsageTrack {
         }
 
         self.total = Some(total);
+        self.context = last_fill(params);
+    }
+
+    /* the request before a compaction is stale */
+    pub fn compacted(&mut self) {
+        self.context = None;
+    }
+
+    /* a compact turn's own request is the old context */
+    pub fn context(&mut self, compacting: bool) -> Option<ContextFill> {
+        self.context.take().filter(|_| !compacting)
     }
 
     /* a child thread's usage never reaches us */
@@ -49,6 +62,24 @@ impl UsageTrack {
             models: Vec::new(),
         })
     }
+}
+
+/* last is one request: its whole prompt and reply */
+fn last_fill(params: &Value) -> Option<ContextFill> {
+    let last = params.pointer("/tokenUsage/last")?;
+    let count = |key: &str| last.get(key).and_then(Value::as_u64);
+    let used_tokens = count("totalTokens")
+        .filter(|total| *total > 0)
+        .or_else(|| Some(count("inputTokens")? + count("outputTokens")?))?;
+    let window_tokens = params
+        .pointer("/tokenUsage/modelContextWindow")
+        .and_then(Value::as_u64)
+        .filter(|window| *window > 0);
+
+    Some(ContextFill {
+        used_tokens,
+        window_tokens,
+    })
 }
 
 /* Codex inputTokens includes cache reads and writes */

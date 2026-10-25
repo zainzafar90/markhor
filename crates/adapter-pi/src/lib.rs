@@ -1,5 +1,7 @@
 mod adapter;
 mod boot;
+#[path = "context-window.rs"]
+mod context_window;
 mod dialog;
 #[cfg(test)]
 #[path = "dialog-tests.rs"]

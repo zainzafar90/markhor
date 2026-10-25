@@ -1,3 +1,5 @@
+import type { AppSession } from "../app/app-session.ts";
+import { compactChat } from "../context/compact-chat.ts";
 import type { SearchHit } from "../contract/search-contract.ts";
 import type { SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
@@ -8,6 +10,7 @@ import type { ShellDialog } from "./app-dialogs.tsx";
 import type { MainView } from "./use-main-view.ts";
 
 export type PaletteInputs = {
+  session: AppSession;
   view: MainView;
   selected: string | null;
   panelOpen: boolean;
@@ -80,6 +83,12 @@ export function paletteCommands(inputs: PaletteInputs): PaletteCommands {
         }
         case "switch-model": {
           openModelPicker();
+          return;
+        }
+        case "compact-context": {
+          if (inputs.selected !== null) {
+            compactChat(inputs.session, inputs.session.sync.view(inputs.selected));
+          }
         }
       }
     },

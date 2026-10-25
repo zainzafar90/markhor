@@ -65,6 +65,7 @@ const ended = events.filter(
   (event) =>
     event.type !== "run.dispatch_unknown" &&
     event.type !== "run.reconciled" &&
+    event.type !== "run.compacted" &&
     event.conversation_id !== null,
 );
 const lastSeq = Math.max(...ended.map((event) => event.seq));

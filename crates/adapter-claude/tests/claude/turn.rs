@@ -1,5 +1,6 @@
 use crate::fake_claude::{collect, ended, fake, fast_timeouts};
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::context_window::ContextFill;
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness, UsageScope};
 
@@ -34,6 +35,10 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
             AdapterEvent::TextDelta(" there".into()),
             AdapterEvent::TextDelta("!".into()),
             AdapterEvent::Usage(golden_usage()),
+            AdapterEvent::Context(ContextFill {
+                used_tokens: 18 + 3_719 + 49_648 + 12,
+                window_tokens: Some(200_000),
+            }),
             AdapterEvent::Ended {
                 status: TurnEndStatus::Completed,
                 error: None,
