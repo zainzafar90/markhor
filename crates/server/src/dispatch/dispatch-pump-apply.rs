@@ -11,6 +11,7 @@ use crate::run::context::{record_compacted, record_context};
 use crate::run::notice::record_notice;
 use crate::run::record::{DeltaKind, RunOutcome, record_started};
 use crate::run::steer::record_steer_delivered;
+use crate::run::steer_unknown::record_steer_unknown;
 use crate::run::tools::{record_tool_call, record_tool_result};
 use crate::run::usage::record_usage;
 use crate::usage::limits_record::record_run_limits;
@@ -101,6 +102,12 @@ impl Pump<'_> {
                 self.break_text().await?;
                 self.write(move |tx| record_steer_delivered(tx, &scope, command_id, &now(tx)?))
                     .await?;
+            }
+            AdapterEvent::SteerUnknown { command_id, reason } => {
+                self.write(move |tx| {
+                    record_steer_unknown(tx, &scope, command_id, &reason, &now(tx)?)
+                })
+                .await?;
             }
             AdapterEvent::Parked => self.parked = true,
             AdapterEvent::Notice(notice) => {

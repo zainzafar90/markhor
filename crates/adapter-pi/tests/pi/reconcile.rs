@@ -19,6 +19,7 @@ fn request(fake: &FakePi, prompt: &str, resume: bool) -> ReconcileRequest {
         prompt: prompt.into(),
         dispatched_at: DISPATCHED_AT.into(),
         resume,
+        shown_text: String::new(),
     }
 }
 

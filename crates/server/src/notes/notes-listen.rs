@@ -1,0 +1,85 @@
+use tokio::sync::mpsc;
+use zenro_contract::adapter::AdapterNote;
+use zenro_contract::harness::Harness;
+
+use crate::adapter_select::Adapters;
+use crate::notes::parked_reply::record_parked_reply;
+use crate::process::marker::read_start_marker;
+use crate::process::shared::record_shared;
+use crate::store::handle::Store;
+
+const NOTE_BUFFER: usize = 64;
+
+/* after boot cleanup; ends when the adapter drops */
+pub fn listen_notes(store: &Store, adapters: &Adapters) {
+    for harness in adapters.harnesses() {
+        let Some(adapter) = adapters.get(harness) else {
+            continue;
+        };
+        let (notes, receiver) = mpsc::channel(NOTE_BUFFER);
+
+        adapter.attach_notes(notes);
+        tokio::spawn(drain_notes(store.clone(), harness, receiver));
+    }
+}
+
+async fn drain_notes(store: Store, harness: Harness, mut notes: mpsc::Receiver<AdapterNote>) {
+    while let Some(note) = notes.recv().await {
+        apply_note(&store, harness, note).await;
+    }
+}
+
+async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
+    match note {
+        AdapterNote::SharedProcess { process_group } => {
+            record_shared_process(store, harness, process_group).await
+        }
+        AdapterNote::ParkedReply {
+            conversation_id,
+            text,
+        } => {
+            let meta = store.meta();
+            let written = store
+                .write(move |tx| record_parked_reply(tx, meta, conversation_id, text))
+                .await;
+
+            /* never the text: it may hold secrets */
+            if let Err(error) = written {
+                tracing::error!(%conversation_id, %error, "parked agent reply not recorded");
+            }
+        }
+    }
+}
+
+async fn record_shared_process(store: &Store, harness: Harness, process_group: u32) {
+    let marker = tokio::task::spawn_blocking(move || read_start_marker(process_group)).await;
+    let marker = match marker {
+        Ok(Ok(Some(marker))) => marker,
+        Ok(Ok(None)) => {
+            tracing::warn!(
+                process_group,
+                "shared agent server ended before it was recorded"
+            );
+
+            return;
+        }
+        Ok(Err(error)) => {
+            tracing::error!(process_group, %error, "cannot read shared server start marker");
+
+            return;
+        }
+        Err(join) => {
+            tracing::error!(process_group, %join, "start marker read failed");
+
+            return;
+        }
+    };
+    let recorded = store
+        .write(move |tx| record_shared(tx, harness, process_group, &marker))
+        .await;
+
+    match recorded {
+        Ok(()) => tracing::info!(process_group, "recorded shared agent server"),
+        Err(error) => tracing::error!(process_group, %error, "shared agent server not recorded"),
+    }
+}

@@ -16,7 +16,7 @@ fn adapter(root: &TempDir) -> ClaudeAdapter {
         .with_config_root(root.path().to_path_buf())
 }
 
-fn request(session: &str, resume: bool) -> ReconcileRequest {
+pub fn request(session: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(session.to_owned()),
@@ -24,6 +24,7 @@ fn request(session: &str, resume: bool) -> ReconcileRequest {
         prompt: "Say hello".to_owned(),
         dispatched_at: DISPATCHED_AT.to_owned(),
         resume,
+        shown_text: String::new(),
     }
 }
 
@@ -106,7 +107,7 @@ async fn a_finished_turn_is_completed_with_its_text() {
         verdict,
         Reconciled::Completed {
             evidence: "prompt found, Claude finished the turn".to_owned(),
-            text: Some("Let me look. Hello there!".to_owned()),
+            text: Some("Let me look.\n\nHello there!".to_owned()),
         }
     );
 }

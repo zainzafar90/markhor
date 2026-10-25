@@ -9,22 +9,8 @@ mod attachment;
 
 #[path = "checkpoint/checkpoint-module.rs"]
 mod checkpoint;
-mod command {
-    #[path = "command-receipt.rs"]
-    pub mod receipt;
-    #[path = "command-resolve.rs"]
-    pub mod resolve;
-    #[path = "command-status.rs"]
-    pub mod status;
-    #[path = "command-steer.rs"]
-    pub mod steer;
-    #[path = "command-submit.rs"]
-    pub mod submit;
-    #[path = "command-target.rs"]
-    pub mod target;
-    #[path = "command-wake.rs"]
-    pub mod wake;
-}
+#[path = "command/command-module.rs"]
+mod command;
 
 #[path = "composer/composer-module.rs"]
 mod composer;
@@ -83,6 +69,9 @@ mod journal {
     #[path = "journal-read.rs"]
     pub mod read;
 }
+
+#[path = "notes/notes-module.rs"]
+mod notes;
 
 #[path = "process/process-module.rs"]
 mod process;

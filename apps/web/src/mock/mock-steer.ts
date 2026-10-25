@@ -17,7 +17,7 @@ const DELIVER_AFTER_MS = 700;
 export function rejectSteer(
   journal: MockJournal,
   conversation: MockConversation,
-  body: SubmitCommand,
+  body: Pick<SubmitCommand, "text" | "expected_run_id"> & { attachments?: readonly unknown[] },
 ): { code: ErrorCode; message: string } | null {
   const run = conversation.activeRun;
   const running = run ? journal.commands.get(run.commandId) : undefined;

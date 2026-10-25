@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex};
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, ApprovalDecision, Capabilities, ProbeReply, QuestionAnswer, TurnHandle,
-    TurnRequest,
+    Adapter, AdapterError, AdapterNotes, ApprovalDecision, Capabilities, ProbeReply,
+    QuestionAnswer, TurnHandle, TurnRequest,
 };
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
@@ -17,8 +17,9 @@ use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
 
 use crate::fake_barriers::Barriers;
 use crate::fake_lock::lock;
+use crate::fake_notes::FakeNotes;
 use crate::fake_probe::FakeProbes;
-use crate::fake_reconcile::{ReconcilePlan, answer_plan, env_plan, plan_from_prompt};
+use crate::fake_reconcile::{ReconcilePlan, env_plan};
 use crate::fake_script::Script;
 use crate::fake_sessions::FakeSessions;
 use crate::fake_steer::FakeSteers;
@@ -39,12 +40,13 @@ pub struct FakeAdapter {
     pub(crate) decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
     pub(crate) answers: Arc<Mutex<Vec<QuestionAnswer>>>,
     pub(crate) reconciles: Mutex<Vec<ReconcileRequest>>,
-    hanging: Mutex<Vec<oneshot::Sender<Reconciled>>>,
-    reconcile_override: Option<ReconcilePlan>,
+    pub(crate) hanging: Mutex<Vec<oneshot::Sender<Reconciled>>>,
+    pub(crate) reconcile_override: Option<ReconcilePlan>,
     pub(crate) barriers: Arc<Barriers>,
     pub probes: FakeProbes,
     pub(crate) steering: FakeSteers,
     pub sessions: FakeSessions,
+    pub notes: FakeNotes,
 }
 
 impl FakeAdapter {
@@ -72,6 +74,7 @@ impl FakeAdapter {
             probes: FakeProbes::default(),
             steering: FakeSteers::default(),
             sessions: FakeSessions::default(),
+            notes: FakeNotes::default(),
         }
     }
 
@@ -154,14 +157,11 @@ impl Adapter for FakeAdapter {
         &self,
         request: ReconcileRequest,
     ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
-        let plan = self
-            .reconcile_override
-            .clone()
-            .or_else(|| plan_from_prompt(&request.prompt));
+        Ok(self.answer_reconcile(request))
+    }
 
-        lock(&self.reconciles).push(request);
-
-        Ok(answer_plan(plan, &self.hanging))
+    fn attach_notes(&self, notes: AdapterNotes) {
+        self.notes.attach(notes);
     }
 
     fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {

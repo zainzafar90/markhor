@@ -115,7 +115,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     ...mockWorkspaceApi(server.journal, read, write),
     ...mockUsageApi(server.journal, read),
     ...mockWarmApi(server.journal, read, write),
-    ...mockQueueApi(server.journal, write),
+    ...mockQueueApi(server.journal, write, server.drain),
     ...mockScriptsApi(server.journal, read, write),
     ...mockFilesApi(server.journal, read),
     ...mockFindApi(server.journal, read),

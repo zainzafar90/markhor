@@ -79,6 +79,7 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
       return foldQueueEdit(event, lookup);
     }
     case "command.requeued":
+    case "command.promoted":
     case "run.steer_delivered": {
       return foldSteer(event, lookup);
     }
@@ -134,6 +135,13 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     }
     case "conversation.message_imported": {
       return foldImported(event, lookup);
+    }
+    case "conversation.parked_reply": {
+      const { block_id: blockId, text } = event.data;
+
+      return lookup.get(blockId)
+        ? []
+        : [created(event, lookup, blockId, { kind: "assistant_text", text })];
     }
     case "conversation.created":
     case "conversation.imported":

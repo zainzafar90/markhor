@@ -8,5 +8,7 @@ pub mod own;
 pub mod record;
 #[path = "process-replacement.rs"]
 pub mod replacement;
+#[path = "process-shared.rs"]
+pub mod shared;
 #[path = "process-stop.rs"]
 pub mod stop;

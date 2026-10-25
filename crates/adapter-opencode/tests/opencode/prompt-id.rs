@@ -46,6 +46,7 @@ async fn reconcile_finds_the_turn_by_its_minted_id_when_the_text_differs() {
         prompt: "Say hello".to_owned(),
         dispatched_at: "2026-10-24T12:00:00.000Z".to_owned(),
         resume: true,
+        shown_text: String::new(),
     };
     let adapter = fake.adapter(fast_timeouts());
     let receiver = adapter.reconcile(request).unwrap();
