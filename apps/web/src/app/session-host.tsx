@@ -13,6 +13,10 @@ import { usePairings } from "../environments/use-pairings.ts";
 import type { MockApi } from "../mock/mock-api.ts";
 import { chatTitle } from "../conversations/use-conversations.ts";
 import { notifyRun } from "../notifications/run-notifier.ts";
+import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { forgetPushDevice } from "../push/push-device.ts";
+import { readPushRecord } from "../push/push-record.ts";
+import { usePushDevice } from "../push/use-push-device.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
@@ -53,7 +57,10 @@ export function SessionHost(props: {
         storage: spec.storage,
         clock: browserClock,
         onConversationsChanged: (event) => {
-          if (event !== null) {
+          /* phone push already covers this server */
+          const pushed = spec.ref.current && readPushRecord(deviceStorage()) !== null;
+
+          if (event !== null && !pushed) {
             notifyRun(event, (id) => chatTitle(queryClient, key, id));
           }
 
@@ -70,6 +77,7 @@ export function SessionHost(props: {
           }
 
           clearToken();
+          void forgetPushDevice();
           setToken({
             kind: "missing",
             reason: "The server did not accept the token. Paste a new one.",
@@ -81,6 +89,8 @@ export function SessionHost(props: {
   );
 
   const sessions = useEnvironmentSessions(specs, make, token.kind === "present");
+
+  usePushDevice(props.mock === null && token.kind === "present");
   const environments = useMemo(() => {
     const unauthorized = new Set(
       specs.filter((spec) => refused.has(spec)).map((spec) => spec.ref.key),
