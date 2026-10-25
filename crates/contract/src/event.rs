@@ -69,6 +69,9 @@ pub enum Event {
     /* a steer that missed its run, now queued */
     #[serde(rename = "command.requeued")]
     CommandRequeued { queue_position: u64 },
+    /* run_id is the run it now steers */
+    #[serde(rename = "command.promoted")]
+    CommandPromoted {},
     #[serde(rename = "command.edited")]
     CommandEdited { text: String },
     #[serde(rename = "queue.reordered")]
@@ -159,6 +162,9 @@ pub enum Event {
     ConversationMarked(ConversationMarks),
     #[serde(rename = "conversation.imported")]
     ConversationImported(SessionImported),
+    /* a parked agent's own turn, its own block */
+    #[serde(rename = "conversation.parked_reply")]
+    ConversationParkedReply { block_id: BlockId, text: String },
     #[serde(rename = "conversation.message_imported")]
     ConversationMessageImported(ImportedBlock),
     #[serde(rename = "run.todos")]

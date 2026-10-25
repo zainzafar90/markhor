@@ -4,6 +4,7 @@ use zenro_contract::adapter::SteerInput;
 use zenro_contract::command::{CommandKind, CommandStatus, SubmitCommand};
 use zenro_contract::ids::{ConversationId, RunId};
 
+use crate::command::decline::Declined;
 use crate::command::steer::steerable_run;
 use crate::command::target::active_run_matching;
 use crate::dispatch::active_runs::ActiveRuns;
@@ -14,7 +15,8 @@ pub enum Wake {
     Nothing,
     Schedule,
     Interrupt(RunId),
-    Steer(RunId, SteerInput),
+    /* declines reach the agent first */
+    Steer(RunId, Declined, SteerInput),
 }
 
 pub struct Placement {
@@ -37,7 +39,7 @@ pub fn place_command(
             wake: Wake::Interrupt(active_run_matching(tx, conversation_id, body)?),
         },
         CommandKind::Steer => {
-            let run_id = steerable_run(tx, conversation_id, body)?;
+            let run_id = steerable_run(tx, conversation_id, body.expected_run_id)?;
             let steer = SteerInput {
                 command_id: body.command_id,
                 text: body.text.clone(),
@@ -46,7 +48,7 @@ pub fn place_command(
             Placement {
                 queue_position: 0,
                 status: CommandStatus::Steering,
-                wake: Wake::Steer(run_id, steer),
+                wake: Wake::Steer(run_id, Declined::default(), steer),
             }
         }
         CommandKind::QueueNext => Placement {
@@ -65,6 +67,8 @@ pub fn wake(wake: &Wake, scheduler: &Notify, active_runs: &ActiveRuns) {
         Wake::Nothing => {}
         Wake::Schedule => scheduler.notify_one(),
         Wake::Interrupt(run_id) => active_runs.interrupt(*run_id),
-        Wake::Steer(run_id, steer) => active_runs.steer(*run_id, steer.clone()),
+        Wake::Steer(run_id, declined, steer) => {
+            active_runs.steer(*run_id, declined.clone(), steer.clone())
+        }
     }
 }

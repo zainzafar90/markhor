@@ -8,8 +8,7 @@ use zenro_contract::warm::{WarmActivity, WarmRelease};
 
 use crate::adapter::Timeouts;
 use crate::agent_process::{Carry, ClaudeProcess, end_parked};
-use crate::drive::is_plan_tool;
-use crate::wire::{Frame, parse_frame};
+use crate::parked_observe::{WakeReplies, observe_parked};
 
 /* a reader keeps draining while parked */
 pub struct ParkedClaude {
@@ -29,14 +28,19 @@ struct Watch {
 }
 
 impl ParkedClaude {
-    pub fn park(process: ClaudeProcess, timeouts: Timeouts) -> Self {
+    pub fn park(process: ClaudeProcess, timeouts: Timeouts, replies: WakeReplies) -> Self {
         let watch = Arc::new(Watch::default());
         let leader = process.child.id();
         let (resume, asked) = oneshot::channel();
 
         watch.busy.store(process.carry.busy(), Ordering::SeqCst);
 
-        let task = tokio::spawn(watch_parked(process, asked, watch.clone(), timeouts));
+        let task = tokio::spawn(watch_parked(
+            process,
+            asked,
+            (watch.clone(), replies),
+            timeouts,
+        ));
 
         Self {
             resume,
@@ -91,7 +95,7 @@ impl ParkedClaude {
 async fn watch_parked(
     mut process: ClaudeProcess,
     mut asked: oneshot::Receiver<()>,
-    watch: Arc<Watch>,
+    (watch, replies): (Arc<Watch>, WakeReplies),
     timeouts: Timeouts,
 ) -> Option<ClaudeProcess> {
     let (mut reading, mut running) = (true, true);
@@ -109,9 +113,11 @@ async fn watch_parked(
             }
             line = process.stdout.next_line(), if reading => match line {
                 Ok(Some(line)) => {
-                    tracing::info_span!("parked_claude", pid = ?process.child.id())
+                    let reply = tracing::info_span!("parked_claude", pid = ?process.child.id())
                         .in_scope(|| observe_parked(&mut process.carry, &line));
+
                     watch.saw(&process.carry);
+                    replies.send(reply).await;
                 }
                 Ok(None) | Err(_) => {
                     reading = false;
@@ -137,62 +143,3 @@ impl Watch {
         }
     }
 }
-
-/* lifecycle and background tasks, any time */
-pub fn track(carry: &mut Carry, frame: &Frame) {
-    match frame {
-        Frame::Lifecycle(_) => carry.reports_lifecycle = true,
-        Frame::System(system) if system.subtype == "background_tasks_changed" => {
-            carry.background_tasks = system.tasks.as_ref().map_or(0, Vec::len);
-        }
-        _ => {}
-    }
-}
-
-/* nobody listens: remember turns and asks */
-fn observe_parked(carry: &mut Carry, line: &str) {
-    let Ok(frame) = parse_frame(line) else {
-        return;
-    };
-
-    track(carry, &frame);
-
-    match frame {
-        Frame::ControlRequest(_) => carry.held.push(line.to_owned()),
-        Frame::Result(_) => carry.wake_open = false,
-        Frame::System(system) if system.subtype == "init" => carry.wake_open = true,
-        Frame::Assistant(message) => {
-            let blocks = message.message.blocks();
-            let kinds: Vec<&str> = blocks.iter().map(|block| block.kind.as_str()).collect();
-            let tools: Vec<&str> = blocks
-                .iter()
-                .filter(|block| block.kind == "tool_use")
-                .map(|block| block.name.as_str())
-                .collect();
-
-            /* ids only; content may hold secrets */
-            tracing::info!(uuid = ?message.uuid, message_id = ?message.message.id, ?kinds,
-                ?tools, "claude output while parked is not shown");
-            carry.wake_open = true;
-            carry.plan_drifted |= tools.iter().any(|name| is_plan_tool(name));
-        }
-        Frame::User(message) => {
-            let results: Vec<String> = message
-                .message
-                .blocks()
-                .into_iter()
-                .filter(|block| block.kind == "tool_result")
-                .map(|block| block.tool_use_id)
-                .collect();
-
-            tracing::info!(?results, "claude user frame while parked is not shown");
-            carry.wake_open = true;
-        }
-        Frame::StreamEvent(_) => carry.wake_open = true,
-        _ => {}
-    }
-}
-
-#[cfg(test)]
-#[path = "parked-output-tests.rs"]
-mod tests;

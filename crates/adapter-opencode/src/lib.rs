@@ -52,6 +52,8 @@ mod rfc3339;
 mod server;
 #[path = "server-diagnostics.rs"]
 mod server_diagnostics;
+#[path = "server-idle.rs"]
+mod server_idle;
 #[path = "server-lease.rs"]
 mod server_lease;
 mod server_start;
@@ -63,6 +65,8 @@ mod sse;
 mod steer_drive;
 #[path = "steer-inbox.rs"]
 mod steer_inbox;
+#[path = "steer-retract.rs"]
+mod steer_retract;
 mod subagents;
 mod turn;
 #[path = "turn-controls.rs"]

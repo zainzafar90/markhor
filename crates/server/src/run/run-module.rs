@@ -20,6 +20,8 @@ pub mod record;
 pub mod recovery;
 #[path = "run-steer.rs"]
 pub mod steer;
+#[path = "run-steer-unknown.rs"]
+pub mod steer_unknown;
 #[path = "run-tools.rs"]
 pub mod tools;
 #[path = "run-usage.rs"]

@@ -8,3 +8,5 @@ pub mod reorder;
 pub mod resume;
 #[path = "queue-state.rs"]
 pub mod state;
+#[path = "queue-steer.rs"]
+pub mod steer;

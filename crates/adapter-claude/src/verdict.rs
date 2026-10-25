@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use zenro_contract::reconcile::Reconciled;
 
 use crate::history::{Entry, EntryKind};
+use crate::verdict_unseen::unseen;
 
 const MAX_TEXT_BYTES: usize = 64 * 1024;
 
@@ -17,7 +18,7 @@ pub fn judge(entries: &[Entry], turn: &Turn<'_>, window_start: i64) -> Reconcile
         .position(|entry| entry.uuid.as_deref() == Some(turn.uuid) && is_user(entry));
 
     if let Some(index) = by_uuid {
-        return judge_turn(&entries[index + 1..]);
+        return judge_turn(&entries[index + 1..], turn.shown);
     }
 
     let prompt = turn.prompt;
@@ -46,7 +47,7 @@ pub fn judge(entries: &[Entry], turn: &Turn<'_>, window_start: i64) -> Reconcile
         [] => Reconciled::NotStarted {
             evidence: "prompt not found in Claude's history".to_owned(),
         },
-        [index] => judge_turn(&entries[index + 1..]),
+        [index] => judge_turn(&entries[index + 1..], turn.shown),
         many => unknown(&format!(
             "ambiguous: the prompt appears {} times in Claude's history",
             many.len()
@@ -58,6 +59,8 @@ pub struct Turn<'a> {
     pub uuid: &'a str,
     pub prompt: &'a str,
     pub compact: bool,
+    /* recovery returns only text after this */
+    pub shown: &'a str,
 }
 
 fn is_user(entry: &Entry) -> bool {
@@ -101,8 +104,8 @@ fn judge_compact(entries: &[Entry], uuid: &str, window_start: i64) -> Reconciled
     }
 }
 
-fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
-    let mut text = String::new();
+fn judge_turn(after_prompt: &[Entry], shown: &str) -> Reconciled {
+    let mut parts = Vec::new();
     let mut pending = HashSet::new();
     let mut last_stop: Option<&str> = None;
 
@@ -119,7 +122,7 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
                 tool_uses,
                 stop_reason,
             } => {
-                text.push_str(part);
+                parts.push(part.as_str());
                 pending.extend(tool_uses.iter().map(String::as_str));
                 last_stop = Some(stop_reason.as_deref().unwrap_or(""));
             }
@@ -131,10 +134,14 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
         None => Reconciled::Interrupted {
             evidence: "prompt found, Claude never answered".to_owned(),
         },
-        Some("end_turn") if pending.is_empty() => Reconciled::Completed {
-            evidence: "prompt found, Claude finished the turn".to_owned(),
-            text: (!text.is_empty()).then(|| capped(text)),
-        },
+        Some("end_turn") if pending.is_empty() => {
+            let text = unseen(&parts, shown);
+
+            Reconciled::Completed {
+                evidence: "prompt found, Claude finished the turn".to_owned(),
+                text: (!text.is_empty()).then(|| capped(text)),
+            }
+        }
         Some(_) => Reconciled::Interrupted {
             evidence: "prompt found, Claude did not finish the turn".to_owned(),
         },

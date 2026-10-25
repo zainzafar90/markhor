@@ -3,6 +3,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
+use zenro_contract::adapter::AdapterNote;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
@@ -114,9 +115,36 @@ pub async fn steer_flow(client: &Client, adapter: &FakeAdapter) {
 
     assert_eq!(steer(client, chat, taken, run, "taken").await.status, 201);
     wait_status(client, chat, taken, CommandStatus::Delivered).await;
+
+    let row = send_new(client, chat, "sent now").await;
+    let body = json!({ "expected_run_id": run, "text": "sent now" });
+    let promoted = client
+        .post(&format!("/v1/commands/{row}/steer"), &body)
+        .await;
+
+    assert_eq!(promoted.status, 200, "{}", promoted.body);
+    wait_status(client, chat, row, CommandStatus::Delivered).await;
     adapter.hold_steers(true);
     assert_eq!(steer(client, chat, missed, run, "missed").await.status, 201);
     adapter.barriers().release(Point::MidStream);
     wait_status(client, chat, missed, CommandStatus::Completed).await;
     adapter.hold_steers(false);
+    parked_reply(client, adapter, chat).await;
+}
+
+/* a parked agent's own turn, its own block */
+pub async fn parked_reply(client: &Client, adapter: &FakeAdapter, chat: ConversationId) {
+    let note = AdapterNote::ParkedReply {
+        conversation_id: chat,
+        text: "background work finished".to_owned(),
+    };
+
+    assert!(adapter.notes.send(note).await);
+
+    let deadline = Instant::now() + WAIT;
+
+    while of_type(&journal(client).await, "conversation.parked_reply").is_empty() {
+        assert!(Instant::now() < deadline, "no parked reply recorded");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
 }

@@ -8,6 +8,8 @@ mod approval;
 mod attachment;
 
 mod command {
+    #[path = "command-decline.rs"]
+    pub mod decline;
     #[path = "command-receipt.rs"]
     pub mod receipt;
     #[path = "command-resolve.rs"]
@@ -93,6 +95,9 @@ mod journal {
     #[path = "journal-read.rs"]
     pub mod read;
 }
+
+#[path = "notes/notes-module.rs"]
+mod notes;
 
 #[path = "process/process-module.rs"]
 mod process;

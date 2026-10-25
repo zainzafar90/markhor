@@ -34,7 +34,7 @@ use crate::http::push_routes::{
     get_push_key, post_push_presence, post_push_subscription, post_push_unsubscribe,
 };
 use crate::http::question_routes::post_question_answer;
-use crate::http::queue_routes::{post_edit, post_move};
+use crate::http::queue_routes::{post_edit, post_move, post_steer};
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
@@ -96,6 +96,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/commands/{command_id}/resolve", post(post_resolve))
         .route("/commands/{command_id}/edit", post(post_edit))
         .route("/commands/{command_id}/move", post(post_move))
+        .route("/commands/{command_id}/steer", post(post_steer))
         .route(
             "/approvals/{approval_id}/decision",
             post(post_approval_decision),

@@ -19,6 +19,13 @@ pub struct Posting {
     pub task: JoinHandle<Result<Reply, HttpError>>,
 }
 
+/* OpenCode may hold it until settled */
+pub struct Sent {
+    pub command_id: CommandId,
+    /* a DELETE cannot prove it gone */
+    pub unknown: Option<String>,
+}
+
 pub enum SteerWake {
     Received(Option<SteerInput>),
     Posted(String, CommandId, Posted),
@@ -32,7 +39,7 @@ pub struct Steering {
     pub(crate) waiting: VecDeque<(String, SteerInput)>,
     pub(crate) posting: Option<Posting>,
     /* posted or unknown, not yet settled */
-    pub(crate) sent: HashMap<String, CommandId>,
+    pub(crate) sent: HashMap<String, Sent>,
     settled: HashSet<String>,
     pub(crate) held: Option<(Native, Instant)>,
 }
@@ -73,16 +80,20 @@ impl Steering {
         let posting = self.posting.as_ref().filter(|post| post.inbox == inbox);
         let command_id = match posting {
             Some(post) => Some(post.command_id),
-            None => self.sent.remove(inbox).or_else(|| {
-                let index = self
-                    .waiting
-                    .iter()
-                    .position(|(queued, _)| queued == inbox)?;
+            None => self
+                .sent
+                .remove(inbox)
+                .map(|sent| sent.command_id)
+                .or_else(|| {
+                    let index = self
+                        .waiting
+                        .iter()
+                        .position(|(queued, _)| queued == inbox)?;
 
-                self.waiting
-                    .remove(index)
-                    .map(|(_, steer)| steer.command_id)
-            }),
+                    self.waiting
+                        .remove(index)
+                        .map(|(_, steer)| steer.command_id)
+                }),
         }?;
 
         self.settled.insert(inbox.to_owned());
@@ -105,9 +116,11 @@ impl Steering {
     }
 
     /* the POST answered; settled frames may have won */
-    pub fn posted(&mut self, inbox: String, command_id: CommandId, maybe_taken: bool) {
-        if maybe_taken && !self.settled.contains(&inbox) {
-            self.sent.insert(inbox, command_id);
+    pub fn posted(&mut self, inbox: String, sent: Option<Sent>) {
+        if let Some(sent) = sent
+            && !self.settled.contains(&inbox)
+        {
+            self.sent.insert(inbox, sent);
         }
     }
 
@@ -126,14 +139,13 @@ impl Steering {
     }
 
     /* items a later turn must not see */
-    pub fn stranded(&mut self) -> Vec<String> {
-        let posting = self.posting.take().map(|post| post.inbox);
+    pub fn stranded(&mut self) -> (Option<Posting>, Vec<(String, Sent)>) {
+        let posting = self
+            .posting
+            .take()
+            .filter(|post| !self.settled.contains(&post.inbox));
 
-        self.sent
-            .drain()
-            .map(|(inbox, _)| inbox)
-            .chain(posting)
-            .collect()
+        (posting, self.sent.drain().collect())
     }
 
     pub async fn wake(&mut self) -> SteerWake {

@@ -37,6 +37,7 @@ pub fn request(fake: &FakeCodex, thread: &str, resume: bool) -> ReconcileRequest
         prompt: PROMPT.to_owned(),
         dispatched_at: DISPATCHED.to_owned(),
         resume,
+        shown_text: String::new(),
     }
 }
 

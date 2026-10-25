@@ -13,6 +13,7 @@ async fn a_compaction_before_dispatch_cannot_prove_the_new_command_ran() {
         prompt: COMPACT_COMMAND.to_owned(),
         dispatched_at: "2026-10-24T10:00:08.000Z".to_owned(),
         resume: true,
+        shown_text: String::new(),
     })
     .await;
 
@@ -29,6 +30,7 @@ async fn an_automatic_boundary_cannot_complete_an_unsent_compact_command() {
             prompt: COMPACT_COMMAND.to_owned(),
             dispatched_at: "2026-10-24T10:00:00.000Z".to_owned(),
             resume: true,
+            shown_text: String::new(),
         }
     })
     .await;

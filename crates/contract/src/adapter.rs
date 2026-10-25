@@ -1,6 +1,7 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
 pub use crate::adapter_event::AdapterEvent;
+pub use crate::adapter_notes::{AdapterNote, AdapterNotes};
 pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
 use crate::agent_commands::AgentCommand;
 use crate::agent_controls::TurnControls;
@@ -135,6 +136,9 @@ pub trait Adapter: Send + Sync {
     fn limits_source(&self) -> LimitsSource {
         LimitsSource::Unsupported
     }
+
+    /* once at start; notes from outside turns */
+    fn attach_notes(&self, _notes: AdapterNotes) {}
 
     /* the agent's own session files; None: cannot list */
     fn sessions(&self) -> Option<&dyn SessionStore> {

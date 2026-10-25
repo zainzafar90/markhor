@@ -27,12 +27,16 @@ mod reconcile;
 mod reference;
 #[path = "retry-stop.rs"]
 mod retry_stop;
+#[path = "server-idle.rs"]
+mod server_idle;
 #[path = "server-life.rs"]
 mod server_life;
 mod shared;
 mod steer;
 #[path = "steer-reconnect.rs"]
 mod steer_reconnect;
+#[path = "steer-retract.rs"]
+mod steer_retract;
 mod subagents;
 mod tolerance;
 mod turn;
