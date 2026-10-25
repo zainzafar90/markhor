@@ -28,12 +28,14 @@ pub async fn finish(
     outcome: Outcome,
     (parking, events, timeouts): Parked<'_>,
 ) {
-    let parkable = request.keep_warm && !driver.plan_switched && driver.steering.settled();
-
     process.stdin = std::mem::replace(&mut driver.stdin, StdinLink::closed());
     process.carry = std::mem::take(&mut driver.carry);
     process.carry.model = driver.normalizer.model().map(str::to_owned);
     process.carry.wake_open = false;
+
+    /* background work outlives a cold turn */
+    let wanted = request.keep_warm || process.carry.background_tasks > 0;
+    let parkable = wanted && !driver.plan_switched && driver.steering.settled();
 
     if parkable && completed_by_agent(&outcome) && process.alive() {
         let parked = ParkedClaude::park(process, timeouts);
@@ -58,6 +60,7 @@ pub async fn finish(
         ..
     } = process;
 
+    group.settle_refresh().await;
     stdin.close();
 
     /* an unread steer must not run later */

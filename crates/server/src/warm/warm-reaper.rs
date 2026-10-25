@@ -24,8 +24,8 @@ pub async fn reap_warm_chats(warm: Arc<WarmChats>, mut shutdown: watch::Receiver
 }
 
 impl WarmChats {
-    /* idle timeout, then agents that died parked */
-    pub async fn reap(&self, now: Instant) {
+    /* idle timeout, dead agents, then the cap */
+    pub async fn reap(self: &Arc<Self>, now: Instant) {
         for (conversation_id, generation) in idle_past(&self.candidates(), now) {
             tracing::info!(%conversation_id, "warm agent idle; ending it");
             self.release(conversation_id, Some(generation)).await;
@@ -49,6 +49,8 @@ impl WarmChats {
             tracing::warn!(%conversation_id, "warm agent exited while parked");
             self.release(conversation_id, Some(generation)).await;
         }
+
+        self.evict();
     }
 }
 

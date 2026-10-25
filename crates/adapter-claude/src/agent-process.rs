@@ -23,6 +23,8 @@ pub struct Carry {
     /* a turn nobody asked for is running */
     pub wake_open: bool,
     pub background_tasks: usize,
+    /* a wake turn switched plan mode */
+    pub plan_drifted: bool,
     /* control requests read while parked */
     pub held: Vec<String>,
     pub applied: Applied,
@@ -152,6 +154,7 @@ pub async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Tim
         .await
         .is_err()
     {
+        group.settle_refresh().await;
         group.terminate();
 
         if timeout(timeouts.kill_grace, child.wait()).await.is_err() {
