@@ -25,6 +25,7 @@ pub enum EntryKind {
         stop_reason: Option<String>,
     },
     CompactBoundary,
+    CompactCommand,
     Other,
 }
 
@@ -44,6 +45,8 @@ struct Line {
     meta: Option<bool>,
     #[serde(default)]
     message: Message,
+    #[serde(rename = "compactMetadata", default)]
+    compact_metadata: Option<Value>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -62,11 +65,12 @@ pub fn parse_entry(line: &str) -> Option<Entry> {
     let ours = line.sidechain != Some(true) && line.meta != Some(true);
 
     let kind = match line.kind.as_str() {
+        "user" if line.sidechain != Some(true) && compact_command(&line.message.body) => {
+            EntryKind::CompactCommand
+        }
         "user" if ours => user_entry(&line.message.body),
         "assistant" if ours => assistant_entry(line.message),
-        "system" if line.subtype.as_deref() == Some("compact_boundary") => {
-            EntryKind::CompactBoundary
-        }
+        "system" if manual_compact_boundary(&line) => EntryKind::CompactBoundary,
         _ => EntryKind::Other,
     };
 
@@ -74,6 +78,23 @@ pub fn parse_entry(line: &str) -> Option<Entry> {
         at,
         uuid: line.uuid,
         kind,
+    })
+}
+
+fn manual_compact_boundary(line: &Line) -> bool {
+    line.sidechain != Some(true)
+        && line.subtype.as_deref() == Some("compact_boundary")
+        && line
+            .compact_metadata
+            .as_ref()
+            .and_then(|value| value.get("trigger"))
+            .and_then(Value::as_str)
+            == Some("manual")
+}
+
+fn compact_command(body: &MessageBody) -> bool {
+    body.content.as_str().is_some_and(|text| {
+        text == "/compact" || text.contains("<command-name>/compact</command-name>")
     })
 }
 

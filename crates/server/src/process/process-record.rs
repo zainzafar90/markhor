@@ -1,4 +1,4 @@
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::ids::RunId;
 
 use crate::command::receipt::parse_uuid;
@@ -16,7 +16,8 @@ pub fn record_process(conn: &Connection, owned: &OwnedProcess) -> Result<bool, O
     let recorded = conn.execute(
         "INSERT INTO run_processes (run_id, process_group, start_marker)
          SELECT ?1, ?2, ?3 FROM command_states
-         WHERE run_id = ?1 AND status IN ('dispatching', 'running')",
+         WHERE run_id = ?1 AND status IN ('dispatching', 'running')
+         ON CONFLICT(run_id) DO NOTHING",
         params![
             owned.run_id.to_string(),
             owned.process_group,
@@ -25,6 +26,39 @@ pub fn record_process(conn: &Connection, owned: &OwnedProcess) -> Result<bool, O
     )?;
 
     Ok(recorded == 1)
+}
+
+pub fn replace_process(conn: &Connection, owned: &OwnedProcess) -> Result<bool, OpError> {
+    let recorded = conn.execute(
+        "INSERT INTO run_processes (run_id, process_group, start_marker)
+         SELECT ?1, ?2, ?3 FROM command_states
+         WHERE run_id = ?1 AND status IN ('dispatching', 'running')
+         ON CONFLICT(run_id) DO UPDATE SET process_group = excluded.process_group,
+             start_marker = excluded.start_marker",
+        params![
+            owned.run_id.to_string(),
+            owned.process_group,
+            owned.start_marker
+        ],
+    )?;
+
+    Ok(recorded == 1)
+}
+
+pub fn current_process(conn: &Connection, run_id: RunId) -> Result<Option<OwnedProcess>, OpError> {
+    Ok(conn
+        .query_row(
+            "SELECT process_group, start_marker FROM run_processes WHERE run_id = ?1",
+            [run_id.to_string()],
+            |row| {
+                Ok(OwnedProcess {
+                    run_id,
+                    process_group: row.get(0)?,
+                    start_marker: row.get(1)?,
+                })
+            },
+        )
+        .optional()?)
 }
 
 pub fn clear_process(conn: &Connection, run_id: RunId) -> Result<(), OpError> {

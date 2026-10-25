@@ -125,3 +125,12 @@ async fn written_in_time(stdin: &mut StdinLink, timeouts: &Timeouts) -> bool {
 
     matches!(written, Ok(Ok(true)))
 }
+
+pub async fn retire(process: ClaudeProcess, timeouts: &Timeouts) {
+    let ClaudeProcess {
+        mut child, group, ..
+    } = process;
+
+    group.kill();
+    stop_process(&mut child, group, timeouts).await;
+}

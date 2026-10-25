@@ -18,7 +18,7 @@ from urllib.parse import unquote
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import held, hold, settle, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
-from fake_http import JsonHandler  # noqa: E402
+from fake_http import JsonHandler, interrupt_reply, prompt_reply  # noqa: E402
 from fake_inbox import inbox_step, steer_prompt  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
@@ -155,8 +155,7 @@ class Handler(JsonHandler):
             listed = page(fill(scenario.get("messages", []), session, extra), self.path)
             return self.reply(200, listed) if listed else self.reply(400, {"_tag": "InvalidCursorError"})
         if tail == ["interrupt"]:
-            signal(session, "interrupt").set()
-            return self.reply(200, {"interrupted": True})
+            return interrupt_reply(self, conf, session, signal)
         asks = tail and tail[0] in ("permission", "form")
         if asks and len(tail) == 1 and method == "GET":
             return self.reply(200, {"data": held(session, tail[0])})
@@ -170,10 +169,7 @@ class Handler(JsonHandler):
         if tail in (["prompt"], ["compact"]):
             user = (body or {}).get("id") or f"msg_user_{session}"
             prompted[session] = user
-            item = {"id": user, "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
-            self.reply(200, {"data": {**item, "sessionID": session, "delivery": "queue"}})
-            threading.Thread(target=run, args=(session,), daemon=True).start()
-            return None
+            return prompt_reply(self, conf, session, user, tail, run)
         return self.reply(404, {"name": "NotFound"})
 
     def stream(self):

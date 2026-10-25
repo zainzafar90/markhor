@@ -6,7 +6,7 @@ export type ActionState = {
   panel: "open" | "closed" | "unavailable";
   newChatKeys: string;
   /* the open chat, for files and scripts */
-  chat: { conversationId: string; projectId: string | null } | null;
+  chat: { envKey: string; conversationId: string; projectId: string | null } | null;
 };
 
 export function actionItems(state: ActionState): PaletteItem[] {

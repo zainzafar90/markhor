@@ -36,8 +36,12 @@ pub mod schema_undo_attachments;
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]
 pub mod schema_undo_inputs;
+#[path = "test-schema-undo-push-owners.rs"]
+pub mod schema_undo_push_owners;
 #[path = "test-schema-undo-recent.rs"]
 pub mod schema_undo_recent;
+#[path = "test-schema-undo-stash-restores.rs"]
+pub mod schema_undo_stash_restores;
 #[path = "test-script-flow.rs"]
 pub mod script_flow;
 #[path = "test-seed.rs"]

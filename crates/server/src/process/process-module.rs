@@ -6,5 +6,7 @@ pub mod marker;
 pub mod own;
 #[path = "process-record.rs"]
 pub mod record;
+#[path = "process-replacement.rs"]
+pub mod replacement;
 #[path = "process-stop.rs"]
 pub mod stop;

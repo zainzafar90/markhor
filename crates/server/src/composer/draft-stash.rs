@@ -2,9 +2,15 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
 use zenro_contract::draft_stash::{SaveStash, StashSummary};
 use zenro_contract::ids::StashId;
+use zenro_contract::reply::ErrorCode;
 
 use crate::journal::append::now;
 use crate::op_error::OpError;
+
+#[path = "draft-stash-restore.rs"]
+mod restore;
+
+pub use restore::{acknowledge_stash, take_stash};
 
 pub const STASH_LIMIT: u32 = 20;
 pub const MAX_STASH_BYTES: usize = 1024 * 1024;
@@ -84,7 +90,11 @@ fn one(conn: &Connection, stash_id: &str) -> Result<StashSummary, OpError> {
 }
 
 /* a retry with the same id and text is a no-op */
-pub fn save_stash(conn: &Connection, body: &SaveStash) -> Result<Saved, OpError> {
+pub fn save_stash(
+    conn: &Connection,
+    body: &SaveStash,
+    expected_drop: Option<StashId>,
+) -> Result<Saved, OpError> {
     valid_stash_text(&body.text)?;
 
     let stash_id = body.stash_id.to_string();
@@ -107,6 +117,22 @@ pub fn save_stash(conn: &Connection, body: &SaveStash) -> Result<Saved, OpError>
             entry: one(conn, &stash_id)?,
             dropped: None,
         });
+    }
+
+    let entries = list_stash(conn)?;
+    let dropping = if entries.len()
+        >= usize::try_from(STASH_LIMIT).map_err(|error| OpError::Persistence(error.to_string()))?
+    {
+        entries.last().map(|entry| entry.stash_id)
+    } else {
+        None
+    };
+
+    if dropping != expected_drop {
+        return Err(OpError::rejected(
+            ErrorCode::SettingsConflict,
+            "the stash changed; review the draft to drop before saving again",
+        ));
     }
 
     conn.execute(
@@ -135,17 +161,6 @@ pub fn save_stash(conn: &Connection, body: &SaveStash) -> Result<Saved, OpError>
 
 fn gone() -> OpError {
     OpError::not_found("that draft was already restored or removed")
-}
-
-/* delete and return: one device wins */
-pub fn take_stash(conn: &Connection, stash_id: StashId) -> Result<String, OpError> {
-    conn.query_row(
-        "DELETE FROM draft_stash WHERE stash_id = ?1 RETURNING text",
-        [stash_id.to_string()],
-        |row| row.get(0),
-    )
-    .optional()?
-    .ok_or_else(gone)
 }
 
 pub fn remove_stash(conn: &Connection, stash_id: StashId) -> Result<(), OpError> {

@@ -1,3 +1,5 @@
+#[path = "script-leftover.rs"]
+pub mod leftover;
 #[path = "script-output.rs"]
 pub mod output;
 #[path = "script-process.rs"]
@@ -14,3 +16,18 @@ pub mod runner;
 pub mod start;
 #[path = "script-store.rs"]
 pub mod store;
+#[path = "script-watch.rs"]
+mod watch;
+
+#[cfg(test)]
+#[path = "script-recovery-tests.rs"]
+mod recovery_tests;
+#[cfg(test)]
+#[path = "script-setup-tests.rs"]
+mod setup_tests;
+#[cfg(test)]
+#[path = "script-start-tests.rs"]
+mod start_tests;
+#[cfg(test)]
+#[path = "script-test-store.rs"]
+mod test_store;

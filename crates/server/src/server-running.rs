@@ -5,6 +5,7 @@ use crate::server_start::RunningServer;
 const RUN_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 const WARM_DRAIN_TIMEOUT: Duration = Duration::from_secs(15);
+const SCRIPT_DRAIN_TIMEOUT: Duration = Duration::from_secs(30);
 
 impl RunningServer {
     pub fn token(&self) -> &str {
@@ -47,6 +48,13 @@ impl RunningServer {
         self.scheduler.abort();
         self.reconcile.abort();
         self.worktrees.abort();
+
+        if tokio::time::timeout(SCRIPT_DRAIN_TIMEOUT, self.scripts.drain())
+            .await
+            .is_err()
+        {
+            tracing::warn!("scripts did not stop in time; parent-death cleanup remains armed");
+        }
 
         if self.reaper.await.is_err() {
             tracing::warn!("warm reaper ended abnormally");

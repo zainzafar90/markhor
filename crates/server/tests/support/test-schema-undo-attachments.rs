@@ -15,6 +15,8 @@ WHERE type = 'table' AND name = 'command_states';
 
 /* leaves the database exactly as v21 shaped it */
 pub fn undo_v22(conn: &Connection) {
+    crate::support::schema_undo_push_owners::undo_v23(conn);
+
     let version: i64 = conn
         .query_row("PRAGMA schema_version", [], |row| row.get(0))
         .unwrap();

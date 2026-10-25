@@ -43,7 +43,9 @@ export async function jumpToOrdinal(store: TranscriptStore, ordinal: number): Pr
     return;
   }
 
-  await store.loadAround(ordinal);
+  if ((await store.loadAround(ordinal)) !== "applied") {
+    return;
+  }
 
   const blockId = blockAtOrdinal(store.blocks, ordinal);
 

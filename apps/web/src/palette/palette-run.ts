@@ -33,11 +33,11 @@ export function runTarget(
       return;
     }
     case "file": {
-      commands.openFile(target.path);
+      commands.openFile(target.envKey, target.conversationId, target.path);
       return;
     }
     case "script": {
-      commands.runScript(target.name);
+      commands.runScript(target.envKey, target.conversationId, target.name);
     }
   }
 }

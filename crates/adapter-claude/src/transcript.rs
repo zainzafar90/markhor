@@ -27,8 +27,12 @@ pub fn default_config_root(
 }
 
 pub fn reconcile_session(config_root: Option<&Path>, request: &ReconcileRequest) -> Reconciled {
-    let Some(window_start) = unix_millis(&request.dispatched_at).map(|at| at - CLOCK_SLACK_MS)
-    else {
+    let compact = is_compact_command(&request.prompt);
+    let slack = match compact {
+        true => 0,
+        false => CLOCK_SLACK_MS,
+    };
+    let Some(window_start) = unix_millis(&request.dispatched_at).map(|at| at - slack) else {
         return unknown("dispatch time is not a valid RFC 3339 time");
     };
 
@@ -55,7 +59,7 @@ pub fn reconcile_session(config_root: Option<&Path>, request: &ReconcileRequest)
             let turn = Turn {
                 uuid: &uuid,
                 prompt: &request.prompt,
-                compact: is_compact_command(&request.prompt),
+                compact,
             };
 
             judge_history(&bytes, truncated, &turn, window_start)

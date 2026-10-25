@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","session_id":"{{session}}","model":"claude-sonnet-4-6"}
+{"type":"control_request","request_id":"req-1","request":{"subtype":"can_use_tool","tool_name":"PatchProfile","input":{"nickname":null,"nested":{"clear":null},"items":[null,{"clear":null}],"text":"cut \uD83D"}}}
