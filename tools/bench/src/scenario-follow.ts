@@ -18,7 +18,7 @@ export type FollowResult = {
   tailOverlapFrames: number;
 };
 
-type Pinned = {
+export type Pinned = {
   frames: number;
   off: number;
   worst: number;
@@ -28,7 +28,7 @@ type Pinned = {
 };
 
 /* reads each frame's last layout, the one that paints */
-function samplePinned(sampleMs: number): Promise<Pinned> {
+export function samplePinned(sampleMs: number): Promise<Pinned> {
   const view = document.querySelector(".transcript");
 
   if (!(view instanceof HTMLElement)) {

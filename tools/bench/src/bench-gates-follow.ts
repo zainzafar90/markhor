@@ -1,9 +1,17 @@
 import type { Gate } from "./bench-gates.ts";
 import type { FollowResult } from "./scenario-follow.ts";
+import type { SendFollowResult } from "./scenario-send-follow.ts";
 
 /* S8 from the wave A jitter fix */
-export function followGates(follow: FollowResult): Gate[] {
+export function followGates(follow: FollowResult, sent: SendFollowResult): Gate[] {
   return [
+    {
+      scenario: "S8",
+      name: "Painted frames off the bottom right after send",
+      target: "0",
+      measured: `${sent.framesOffBottom} of ${sent.paintedFrames} (worst ${sent.worstGapPx} px)`,
+      pass: sent.paintedFrames > 0 && sent.framesOffBottom === 0,
+    },
     {
       scenario: "S8",
       name: "Painted frames off the bottom while following a stream",

@@ -17,6 +17,7 @@ import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
 import { runFollow } from "./scenario-follow.ts";
 import { runScroll } from "./scenario-scroll.ts";
+import { runSendFollow } from "./scenario-send-follow.ts";
 import { runStreaming } from "./scenario-stream.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -102,9 +103,13 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
 
       const follow = await runFollow(browser, server);
 
+      console.log("bench: S8 follow right after send");
+
+      const sendFollow = await runSendFollow(browser, server);
+
       console.log(`bench: S3-S5 streaming for ${sizes.streamSeconds} s`);
 
-      return { follow, stream: await runStreaming(browser, server, sizes) };
+      return { follow, sendFollow, stream: await runStreaming(browser, server, sizes) };
     } finally {
       await server.stop();
     }
@@ -126,7 +131,7 @@ async function main(): Promise<number> {
     const gates = [
       ...evaluateGates(results),
       ...switchingGates(results),
-      ...followGates(results.follow),
+      ...followGates(results.follow, results.sendFollow),
     ];
     const report = { startedAt, options, machine, gates, notes: describeRun(results), results };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);

@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 
 import { findArtifacts, startZenro } from "./bench-server.ts";
 import { runFollow } from "./scenario-follow.ts";
+import { runSendFollow } from "./scenario-send-follow.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 
@@ -37,6 +38,13 @@ async function main(): Promise<void> {
         `run ${run}: ${follow.shrinkFrames} shrink frames of ${follow.paintedFrames} ` +
           `(worst ${follow.worstShrinkPx} px), ${follow.framesOffBottom} off the bottom, ` +
           `${follow.tailOverlapFrames} covering the Working line`,
+      );
+
+      const sent = await runSendFollow(browser, server);
+
+      console.log(
+        `  after send: ${sent.framesOffBottom} of ${sent.paintedFrames} off the bottom ` +
+          `(worst ${sent.worstGapPx} px)`,
       );
     }
   } finally {
