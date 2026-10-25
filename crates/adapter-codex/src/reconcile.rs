@@ -65,7 +65,7 @@ async fn read_history(child: &mut Child, thread: &str) -> Result<RpcOutcome, Str
     response(&mut lines, THREAD_ID).await
 }
 
-async fn send(stdin: &mut ChildStdin, line: &str) -> Result<(), String> {
+pub async fn send(stdin: &mut ChildStdin, line: &str) -> Result<(), String> {
     let written = async {
         stdin.write_all(line.as_bytes()).await?;
         stdin.write_all(b"\n").await?;
@@ -77,7 +77,7 @@ async fn send(stdin: &mut ChildStdin, line: &str) -> Result<(), String> {
         .map_err(|error| format!("codex stdin write failed: {error}"))
 }
 
-async fn response(
+pub async fn response(
     lines: &mut Lines<BufReader<ChildStdout>>,
     id: u64,
 ) -> Result<RpcOutcome, String> {

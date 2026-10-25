@@ -1,7 +1,7 @@
 use zenro_contract::adapter::{AdapterEvent, QuestionAnswer, TurnEndStatus};
 use zenro_contract::question::{AgentQuestion, QuestionOption};
 
-use crate::fake_adapter::lock;
+use crate::fake_lock::lock;
 use crate::fake_turn::{Flow, Turn};
 
 pub const QUESTION_DIRECTIVE: &str = "[fake:question]";

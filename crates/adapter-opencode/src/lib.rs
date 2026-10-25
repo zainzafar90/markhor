@@ -20,6 +20,8 @@ mod http;
 mod interrupt;
 mod launch;
 mod listen;
+#[path = "model-list.rs"]
+mod model_list;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;

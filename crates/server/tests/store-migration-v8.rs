@@ -117,5 +117,5 @@ async fn v8_usage_events_gain_explicit_fields_per_agent() {
         })
         .unwrap();
 
-    assert_eq!(version, 10);
+    assert_eq!(version, 11);
 }

@@ -22,6 +22,7 @@ use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
 use crate::http::settings_routes::post_settings;
+use crate::http::usage_routes::{get_models, get_usage_limits, get_usage_summary};
 use crate::http::worktree_routes::{
     get_worktrees, post_archive, post_unarchive, post_worktree_remove,
 };
@@ -70,6 +71,9 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         )
         .route("/blobs/{blob_id}", get(get_blob))
         .route("/search", get(get_search))
+        .route("/models", get(get_models))
+        .route("/usage/limits", get(get_usage_limits))
+        .route("/usage/summary", get(get_usage_summary))
         .route("/events", get(get_events))
         .fallback(
             move || async move { ApiError::new(Some(env), ErrorCode::NotFound, "no such route") },

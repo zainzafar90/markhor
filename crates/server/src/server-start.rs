@@ -98,6 +98,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         shutdown: shutdown_rx.clone(),
         roots: config.roots.clone(),
         barriers: config.barriers.clone(),
+        models: Default::default(),
+        limits_probe: Default::default(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)

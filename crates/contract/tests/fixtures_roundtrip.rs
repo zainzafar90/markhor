@@ -21,11 +21,10 @@ use zenro_contract::write::{
 
 #[path = "fixture-tables/chat-settings-fixture-table.rs"]
 mod chat_settings_table;
+#[path = "fixture-tables/usage-fixture-table.rs"]
+mod usage_table;
 #[path = "fixture-tables/workspace-fixture-table.rs"]
 mod workspace_table;
-
-use chat_settings_table::CHAT_SETTINGS_TYPED;
-use workspace_table::WORKSPACE_TYPED;
 
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures")
@@ -123,13 +122,17 @@ const TYPED: &[FixtureCheck] = &[
 
 const VECTORS: &[&str] = &["fingerprint-vector", "fingerprint-vector-unicode"];
 
+fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
+    TYPED
+        .iter()
+        .chain(workspace_table::WORKSPACE_TYPED)
+        .chain(chat_settings_table::CHAT_SETTINGS_TYPED)
+        .chain(usage_table::USAGE_TYPED)
+}
+
 #[test]
 fn every_typed_fixture_round_trips() {
-    for (name, check) in TYPED
-        .iter()
-        .chain(WORKSPACE_TYPED)
-        .chain(CHAT_SETTINGS_TYPED)
-    {
+    for (name, check) in typed() {
         check(name);
     }
 }
@@ -146,10 +149,7 @@ fn every_event_fixture_round_trips() {
 
 #[test]
 fn every_fixture_file_is_checked() {
-    let checked: BTreeSet<String> = TYPED
-        .iter()
-        .chain(WORKSPACE_TYPED)
-        .chain(CHAT_SETTINGS_TYPED)
+    let checked: BTreeSet<String> = typed()
         .map(|(name, _)| name.to_string())
         .chain(VECTORS.iter().map(|name| name.to_string()))
         .collect();
