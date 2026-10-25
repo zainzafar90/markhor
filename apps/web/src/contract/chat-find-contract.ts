@@ -20,16 +20,31 @@ function readUints(items: unknown[], path: string): number[] {
   });
 }
 
+/* first ordinal, then gaps of at least 1 */
+function fromSteps(steps: readonly number[]): number[] {
+  let at = 0;
+
+  return steps.map((step, index) => {
+    if (index > 0 && step === 0) {
+      return fail(`find.steps[${index}]`, "ordinals must ascend");
+    }
+
+    at += step;
+    return at;
+  });
+}
+
+/* the wire sends steps; callers get ordinals */
 export function readChatFindResults(value: unknown): ChatFindResults {
   const results = readExact(value, "find", [
     "environment_id",
     "query",
-    "ordinals",
+    "steps",
     "counts",
     "newest_ordinal",
     "truncated",
   ]);
-  const ordinals = readUints(results.list("ordinals"), "find.ordinals");
+  const ordinals = fromSteps(readUints(results.list("steps"), "find.steps"));
   const counts = readUints(results.list("counts"), "find.counts");
 
   if (ordinals.length !== counts.length) {
