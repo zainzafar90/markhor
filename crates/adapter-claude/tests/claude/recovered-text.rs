@@ -1,0 +1,20 @@
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+
+use crate::reconcile::{reconcile_as, request};
+
+#[tokio::test]
+async fn recovery_returns_only_the_text_the_chat_lacks() {
+    let verdict = reconcile_as(Some("completed.jsonl"), |session| ReconcileRequest {
+        shown_text: "Let me look. ".to_owned(),
+        ..request(session, true)
+    })
+    .await;
+
+    assert_eq!(
+        verdict,
+        Reconciled::Completed {
+            evidence: "prompt found, Claude finished the turn".to_owned(),
+            text: Some("Hello there!".to_owned()),
+        }
+    );
+}

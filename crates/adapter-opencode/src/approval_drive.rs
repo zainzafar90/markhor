@@ -33,7 +33,8 @@ impl Driver {
         }
     }
 
-    pub(crate) fn on_decision(&mut self, decision: Option<ApprovalDecision>) {
+    /* answered inline: a later steer must follow */
+    pub(crate) async fn on_decision(&mut self, decision: Option<ApprovalDecision>) {
         let Some(decision) = decision else {
             self.decisions = None;
 
@@ -52,11 +53,26 @@ impl Driver {
         /* the watchdog restarts after an answer */
         self.last_activity = Instant::now();
 
-        let api = self.api.clone();
+        reply(&self.api, &session, &decision.native_id, decision.allow).await;
+    }
 
-        tokio::spawn(async move {
-            reply(&api, &session, &decision.native_id, decision.allow).await;
-        });
+    /* a queued deny or skip precedes the steer */
+    pub(crate) async fn settle_queued_asks(&mut self) {
+        while let Some(decision) = self
+            .decisions
+            .as_mut()
+            .and_then(|queued| queued.try_recv().ok())
+        {
+            self.on_decision(Some(decision)).await;
+        }
+
+        while let Some(answer) = self
+            .answers
+            .as_mut()
+            .and_then(|queued| queued.try_recv().ok())
+        {
+            self.on_answer(Some(answer)).await;
+        }
     }
 }
 

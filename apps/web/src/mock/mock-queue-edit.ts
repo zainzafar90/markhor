@@ -5,6 +5,7 @@ import type { OkReply } from "../contract/reply-contract.ts";
 import type { QueueApi } from "../queue/queue-api.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
+import { steerMockQueued } from "./mock-steer-queued.ts";
 
 type Write = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
@@ -97,8 +98,13 @@ function move(journal: MockJournal, commandId: string, body: MoveCommand): ApiRe
   return done(journal);
 }
 
-export function mockQueueApi(journal: MockJournal, write: Write): QueueApi {
+export function mockQueueApi(
+  journal: MockJournal,
+  write: Write,
+  drain: (conversation: MockConversation) => void,
+): QueueApi {
   return {
+    steerQueued: (commandId, body) => write(() => steerMockQueued(journal, commandId, body, drain)),
     editCommand: (commandId, body) => write(() => edit(journal, commandId, body)),
     moveCommand: (commandId, body) => write(() => move(journal, commandId, body)),
   };

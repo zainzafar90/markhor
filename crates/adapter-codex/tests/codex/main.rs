@@ -26,6 +26,8 @@ mod reference;
 #[path = "resume-lost.rs"]
 mod resume_lost;
 mod steer;
+#[path = "steer-decline.rs"]
+mod steer_decline;
 #[path = "steer-input.rs"]
 mod steer_input;
 mod subagents;

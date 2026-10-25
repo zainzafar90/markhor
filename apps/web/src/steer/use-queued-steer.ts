@@ -49,7 +49,6 @@ export function useQueuedSteer(
       const outcome = await steerQueued(
         { api: session.api, clock: steerClock, onUnauthorized: session.reportUnauthorized },
         {
-          conversationId: store.conversationId,
           rowCommandId: block.command_id,
           text,
           runId: state.runId,

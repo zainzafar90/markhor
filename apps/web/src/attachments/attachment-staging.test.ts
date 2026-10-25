@@ -11,11 +11,17 @@ import {
   settle,
 } from "../send/send-test-kit.ts";
 import type { AttachmentApi } from "./attachment-api.ts";
+import type { StagingOptions } from "./attachment-staging-life.ts";
 import { createAttachmentStaging } from "./attachment-staging.ts";
-import { fakeUploads } from "./attachment-upload-kit.ts";
+import { fakeUploads, fakeUrls, heldPrepare, type Fault } from "./attachment-upload-kit.ts";
 
-function setup(storage = memoryStorage()) {
-  const server = fakeUploads();
+function setup(
+  storage = memoryStorage(),
+  extra: Partial<StagingOptions> = {},
+  faults: Fault[] = [],
+) {
+  const server = fakeUploads(faults);
+  const clock = manualClock();
   const removed: string[] = [];
   const api: AttachmentApi = {
     ...server.api,
@@ -29,13 +35,14 @@ function setup(storage = memoryStorage()) {
   };
   const staging = createAttachmentStaging({
     api,
-    clock: manualClock(),
+    clock,
     storage,
     scope: "vps",
     now: () => 1,
+    ...extra,
   });
 
-  return { staging, removed, storage, server };
+  return { staging, removed, storage, server, clock };
 }
 
 async function flush(): Promise<void> {
@@ -110,4 +117,55 @@ test("the outbox waits for a taken upload and learns when it is ready", async ()
   assert.equal(staging.tiles(CONVERSATION).length, 0);
   await flush();
   assert.deepEqual(await waited, { kind: "ready" });
+});
+
+test("a tile removed while it prepares never leaves a preview URL behind", async () => {
+  const urls = fakeUrls();
+  const held = heldPrepare();
+  const { staging } = setup(memoryStorage(), { urls, prepare: held.prepare });
+
+  staging.add(CONVERSATION, [text("notes.txt")]);
+  await flush();
+  staging.remove(CONVERSATION, staging.tiles(CONVERSATION)[0]?.id ?? "");
+  held.release();
+  await flush();
+
+  assert.equal(urls.live.size, 0);
+});
+
+test("a shown preview is revoked on removal", async () => {
+  const urls = fakeUrls();
+  const held = heldPrepare();
+  const { staging } = setup(memoryStorage(), { urls, prepare: held.prepare });
+
+  staging.add(CONVERSATION, [text("notes.txt")]);
+  held.release();
+  await flush();
+  assert.equal(urls.live.size, 1);
+  staging.remove(CONVERSATION, staging.tiles(CONVERSATION)[0]?.id ?? "");
+
+  assert.equal(urls.live.size, 0);
+});
+
+test("dispose revokes previews and stops uploads and their retry timers", async () => {
+  const urls = fakeUrls();
+  const held = heldPrepare();
+  const { staging, server, clock } = setup(memoryStorage(), { urls, prepare: held.prepare }, [
+    "unknown",
+    "unknown",
+  ]);
+
+  staging.add(CONVERSATION, [text("notes.txt")]);
+  held.release();
+  await flush();
+  assert.equal(staging.tiles(CONVERSATION)[0]?.state.kind, "waiting");
+
+  const calls = server.log.length;
+
+  staging.dispose();
+  await clock.advance(60_000);
+  await flush();
+
+  assert.equal(server.log.length, calls);
+  assert.equal(urls.live.size, 0);
 });

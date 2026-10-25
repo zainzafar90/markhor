@@ -1,7 +1,7 @@
 use rusqlite::Connection;
 use zenro_contract::block::user_block_id;
 use zenro_contract::command::CommandStatus;
-use zenro_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
+use zenro_contract::event::{Event, EventEnvelope, ResolveAction};
 use zenro_contract::reconcile::RecoveryNote;
 
 use crate::conversation::marks_row::save_marks;
@@ -15,7 +15,9 @@ use crate::rebuild::blocks::{
     EventRow, approval_block, compaction_block, end_block, notice_block, text_block,
     tool_call_block, tool_result_block,
 };
-use crate::rebuild::commands::{replay_accepted, replay_delivered, replay_requeued};
+use crate::rebuild::commands::{
+    ended_status, replay_accepted, replay_delivered, replay_promoted, replay_requeued,
+};
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
     resolve_approval, set_command, set_controls, set_conversation, set_native_controls,
@@ -106,6 +108,10 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         }
         Event::CommandRequeued { queue_position } => replay_requeued(conn, &row, queue_position),
         Event::RunSteerDelivered {} => replay_delivered(conn, &row),
+        Event::CommandPromoted {} => replay_promoted(conn, &row),
+        Event::ConversationParkedReply { block_id, text } => {
+            text_block(conn, &row, block_id, "assistant_text", &text)
+        }
         Event::CommandResolved { action } => {
             let (status, resolution) = match action {
                 ResolveAction::Cancel => (CommandStatus::Cancelled, "cancel"),
@@ -187,13 +193,5 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             status,
             answers,
         } => answer_question(conn, &row, question_id, status, answers),
-    }
-}
-
-fn ended_status(status: RunEndStatus) -> CommandStatus {
-    match status {
-        RunEndStatus::Completed => CommandStatus::Completed,
-        RunEndStatus::Failed => CommandStatus::Failed,
-        RunEndStatus::Interrupted => CommandStatus::Interrupted,
     }
 }

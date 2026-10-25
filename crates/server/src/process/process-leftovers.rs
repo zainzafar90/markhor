@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::op_error::OpError;
 use crate::process::record::unfinished_processes;
+use crate::process::shared::{forget_shared, shared_groups};
 use crate::process::stop::{Leftover, stop_leftover};
 use crate::scripts::leftover::stop_script_group;
 use crate::scripts::run_row::{forget_group, leftover_groups};
@@ -27,6 +28,7 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
     let running = store.read(|conn| unfinished_processes(conn)).await?;
     let parked = store.read(|conn| warm_processes(conn)).await?;
     let scripts = store.read(|conn| leftover_groups(conn)).await?;
+    let shared = store.read(|conn| shared_groups(conn)).await?;
     let script_groups = scripts.clone();
     let owned: Vec<Owned> = running
         .into_iter()
@@ -42,6 +44,11 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
         }))
         .chain(scripts.into_iter().map(|(group, marker)| Owned {
             owner: "script run".to_owned(),
+            identity: (group, marker),
+            warm: None,
+        }))
+        .chain(shared.into_iter().map(|(harness, group, marker)| Owned {
+            owner: format!("shared {harness} server"),
             identity: (group, marker),
             warm: None,
         }))
@@ -71,9 +78,10 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
                 confirmed
                     .iter()
                     .try_for_each(|process| forget_warm(tx, process))?;
-                cleared
-                    .iter()
-                    .try_for_each(|(group, marker)| forget_group(tx, *group, marker))
+                cleared.iter().try_for_each(|(group, marker)| {
+                    forget_group(tx, *group, marker)?;
+                    forget_shared(tx, *group, marker)
+                })
             })
             .await?;
     }

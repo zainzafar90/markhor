@@ -18,10 +18,14 @@ mod images;
 mod interrupt;
 mod limits;
 mod outcomes;
+#[path = "parked-reply.rs"]
+mod parked_reply;
 mod question;
 #[path = "question-edge.rs"]
 mod question_edge;
 mod reconcile;
+#[path = "recovered-text.rs"]
+mod recovered_text;
 mod reference;
 #[path = "retirement-cancellation.rs"]
 mod retirement_cancellation;
@@ -32,6 +36,8 @@ mod startup;
 mod steer;
 #[path = "steer-boundary.rs"]
 mod steer_boundary;
+#[path = "steer-decline.rs"]
+mod steer_decline;
 mod subagents;
 mod turn;
 #[path = "wake-approval.rs"]

@@ -48,9 +48,9 @@ pub struct Driver {
     pub interrupt: watch::Receiver<bool>,
     pub steers: Steers,
     shutdown: watch::Receiver<()>,
-    decisions: mpsc::Receiver<ApprovalDecision>,
+    pub(crate) decisions: mpsc::Receiver<ApprovalDecision>,
     decisions_open: bool,
-    answers: mpsc::Receiver<QuestionAnswer>,
+    pub(crate) answers: mpsc::Receiver<QuestionAnswer>,
     answers_open: bool,
     pub timeouts: Timeouts,
     pub started: Instant,
@@ -170,7 +170,11 @@ impl Driver {
                     Some(answer) => self.on_answer(answer),
                     None => self.answers_open = false,
                 },
-                steer = self.steers.inbox.recv(), if self.steers.open => self.on_steer(steer),
+                steer = self.steers.inbox.recv(), if self.steers.open => {
+                    if let Some(outcome) = self.on_steer(steer).await {
+                        return outcome;
+                    }
+                }
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));

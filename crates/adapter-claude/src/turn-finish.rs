@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use tokio::sync::mpsc;
 use tokio::time::timeout;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use zenro_contract::adapter::{AdapterEvent, AdapterNotes, TurnEndStatus, TurnRequest};
 use zenro_contract::stderr_tail::exit_text;
 use zenro_contract::warm::Parking;
 
@@ -12,12 +12,14 @@ use crate::drive::{Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::normalize::Stop;
 use crate::parked_agent::ParkedClaude;
+use crate::parked_observe::WakeReplies;
 use crate::stdin::StdinLink;
 
 pub type Parked<'a> = (
     &'a Arc<Parking<ParkedClaude>>,
     &'a mpsc::Sender<AdapterEvent>,
     Timeouts,
+    Option<AdapterNotes>,
 );
 
 /* park clean ends; otherwise stop and report */
@@ -26,14 +28,19 @@ pub async fn finish(
     mut process: ClaudeProcess,
     mut driver: Driver,
     outcome: Outcome,
-    (parking, events, timeouts): Parked<'_>,
+    (parking, events, timeouts, notes): Parked<'_>,
 ) {
     process.stdin = std::mem::replace(&mut driver.stdin, StdinLink::closed());
     process.carry = std::mem::take(&mut driver.carry);
     process.carry.model = driver.normalizer.model().map(str::to_owned);
 
+    let replies = WakeReplies {
+        conversation_id: request.conversation_id,
+        notes,
+    };
+
     if matches!(outcome, Outcome::ModeDrift) && process.carry.busy() {
-        let parked = ParkedClaude::park(process, timeouts);
+        let parked = ParkedClaude::park(process, timeouts, replies);
         let ended = AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
             error: Some("Claude changed plan mode while background work remains active".into()),
@@ -53,7 +60,7 @@ pub async fn finish(
     let parkable = wanted && !driver.plan_switched && driver.steering.settled();
 
     if parkable && completed_by_agent(&outcome) && process.alive() {
-        let parked = ParkedClaude::park(process, timeouts);
+        let parked = ParkedClaude::park(process, timeouts, replies);
         let end = AdapterEvent::Ended {
             status: TurnEndStatus::Completed,
             error: None,

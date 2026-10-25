@@ -5,6 +5,8 @@ use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::RunId;
 
+use crate::command::decline::Declined;
+
 struct ActiveRun {
     interrupt: watch::Sender<bool>,
     decisions: Option<mpsc::Sender<ApprovalDecision>>,
@@ -61,9 +63,35 @@ impl ActiveRuns {
     }
 
     /* never blocks; an unsent steer is requeued at end */
-    pub fn steer(&self, run_id: RunId, steer: SteerInput) {
+    pub fn steer(&self, run_id: RunId, declined: Declined, steer: SteerInput) {
         let command_id = steer.command_id;
-        let sent = match self.lock().get(&run_id).and_then(|run| run.steers.as_ref()) {
+        let runs = self.lock();
+        let Some(run) = runs.get(&run_id) else {
+            tracing::warn!(%run_id, %command_id, "steer for a run this process does not own");
+
+            return;
+        };
+
+        for decision in declined.decisions {
+            let sent = run
+                .decisions
+                .as_ref()
+                .map(|decisions| decisions.try_send(decision));
+
+            if !matches!(sent, Some(Ok(()))) {
+                tracing::warn!(%run_id, %command_id, "declined approval not handed to the agent");
+            }
+        }
+
+        for answer in declined.answers {
+            let sent = run.answers.as_ref().map(|answers| answers.try_send(answer));
+
+            if !matches!(sent, Some(Ok(()))) {
+                tracing::warn!(%run_id, %command_id, "skipped question not handed to the agent");
+            }
+        }
+
+        let sent = match run.steers.as_ref() {
             Some(steers) => steers.try_send(steer).map_err(|error| error.to_string()),
             None => Err("no live turn in this process".to_owned()),
         };

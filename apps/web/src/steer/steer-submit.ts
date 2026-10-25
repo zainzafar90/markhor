@@ -1,6 +1,6 @@
 import type { ZenroApi } from "../api/zenro-api.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
-import { decideSendReply } from "../send/send-decision.ts";
+import { decideSendReply, type SendDecision } from "../send/send-decision.ts";
 import type { OutboxClock } from "../send/send-outbox.ts";
 
 export type SteerOutcome =
@@ -15,7 +15,7 @@ export type SteerDeps = {
   onUnauthorized(): void;
 };
 
-/* a steer is time-bound: few retries, never stored */
+/* a steer is time-bound: few retries */
 const MAX_ATTEMPTS = 4;
 
 export function steerCommand(input: {
@@ -47,17 +47,18 @@ const REFUSED_TEXT: Record<string, string> = {
   unauthorized: "The server did not accept the token.",
 };
 
-/* same command id on every attempt: replays are safe */
-export async function submitSteer(
-  deps: SteerDeps,
-  conversationId: string,
-  command: SubmitCommand,
+export type RetryDeps = Omit<SteerDeps, "api">;
+
+/* same body on every attempt: replays are safe */
+export async function retrySteer(
+  deps: RetryDeps,
+  send: (attempt: number) => Promise<SendDecision>,
+  mismatch: string,
 ): Promise<SteerOutcome> {
   let reason = "no reply";
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-    const result = await deps.api.submitCommand(conversationId, command);
-    const decision = decideSendReply(result, attempt, command.command_id);
+    const decision = await send(attempt);
 
     switch (decision.kind) {
       case "accepted": {
@@ -73,15 +74,19 @@ export async function submitSteer(
         break;
       }
       case "blocked": {
-        if (decision.code === "unauthorized") {
-          deps.onUnauthorized();
+        const message = REFUSED_TEXT[decision.code] ?? decision.message;
+
+        if (decision.code !== "unauthorized") {
+          return { kind: "refused", message };
         }
 
-        return { kind: "refused", message: REFUSED_TEXT[decision.code] ?? decision.message };
+        /* a 401 says nothing about earlier attempts */
+        deps.onUnauthorized();
+        return { kind: "unconfirmed", message };
       }
       case "rejected": {
         if (decision.code === "run_mismatch") {
-          return { kind: "mismatch", message: "That turn ended before the steer arrived." };
+          return { kind: "mismatch", message: mismatch };
         }
 
         const message = REFUSED_TEXT[decision.code] ?? `Not steered: ${decision.message}`;
@@ -92,4 +97,21 @@ export async function submitSteer(
   }
 
   return { kind: "unconfirmed", message: `Steer not confirmed (${reason}).` };
+}
+
+export function submitSteer(
+  deps: SteerDeps,
+  conversationId: string,
+  command: SubmitCommand,
+): Promise<SteerOutcome> {
+  return retrySteer(
+    deps,
+    async (attempt) =>
+      decideSendReply(
+        await deps.api.submitCommand(conversationId, command),
+        attempt,
+        command.command_id,
+      ),
+    "That turn ended before the steer arrived.",
+  );
 }

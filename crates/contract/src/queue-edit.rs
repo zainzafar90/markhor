@@ -1,11 +1,22 @@
 use serde::{Deserialize, Serialize};
 
-use crate::ids::CommandId;
+use crate::ids::{CommandId, EnvironmentId, RunId};
 
 /* only a queued command can change */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EditCommand {
+    pub text: String,
+}
+
+/* Send now: the queued row becomes a steer */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SteerQueued {
+    pub expected_run_id: RunId,
+    #[serde(default)]
+    pub expected_environment_id: Option<EnvironmentId>,
+    /* the row's text, or its edit box's */
     pub text: String,
 }
 

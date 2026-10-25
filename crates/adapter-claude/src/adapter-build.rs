@@ -26,6 +26,7 @@ impl ClaudeAdapter {
             shutdown,
             parking: Arc::default(),
             process_owner: None,
+            notes: Arc::default(),
         }
     }
 
