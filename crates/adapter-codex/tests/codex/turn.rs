@@ -95,6 +95,28 @@ async fn resume_sends_thread_resume_with_the_given_id() {
 }
 
 #[tokio::test]
+async fn a_cold_resume_skips_the_thread_history_zenro_never_reads() {
+    let fake = fake("turn", "text-turn.jsonl");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(true, Some("gpt-5.5")));
+
+    collect(&mut handle).await;
+
+    assert_eq!(fake.sent()[2]["params"]["excludeTurns"], true);
+}
+
+#[tokio::test]
+async fn every_turn_asks_for_reasoning_summaries_so_thinking_streams() {
+    let fake = fake("turn", "text-turn.jsonl");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+
+    collect(&mut handle).await;
+
+    assert_eq!(fake.sent()[3]["params"]["summary"], "auto");
+}
+
+#[tokio::test]
 async fn tool_items_report_calls_and_results() {
     let fake = fake("turn", "tool-turn.jsonl");
 

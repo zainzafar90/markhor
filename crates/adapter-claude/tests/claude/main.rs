@@ -4,6 +4,8 @@ mod approval;
 #[path = "approval-null.rs"]
 mod approval_null;
 mod args;
+#[path = "background-work.rs"]
+mod background_work;
 mod commands;
 mod compact;
 #[path = "compact-recovery.rs"]

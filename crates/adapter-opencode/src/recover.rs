@@ -4,10 +4,12 @@ use std::time::Duration;
 use serde_json::Value;
 use tokio::task::JoinError;
 use tokio::time::{sleep, timeout};
+use zenro_contract::adapter::TurnRequest;
 
 use crate::drive::{Driver, Outcome, PromptTask};
 use crate::http::{HttpError, Reply};
 use crate::normalize::Step;
+use crate::prompt_id::prompt_message_id;
 use crate::sse::EventStream;
 
 const RECONNECT_ATTEMPTS: u32 = 5;
@@ -31,10 +33,19 @@ impl Driver {
                 });
             }
             Ok(Ok(reply)) => {
-                return Some(Outcome::Rejected(format!(
-                    "OpenCode rejected the prompt: {}",
-                    reply.excerpt()
-                )));
+                if reply.status < 500 || !self.prompt_stored().await {
+                    return Some(Outcome::Rejected(format!(
+                        "OpenCode rejected the prompt: {}",
+                        reply.excerpt()
+                    )));
+                }
+
+                tracing::warn!(
+                    status = reply.status,
+                    "opencode stored the prompt it errored on"
+                );
+                self.facts.prompt_accepted = true;
+                self.anchor = self.prompt_id.clone();
             }
             Ok(Err(HttpError::Unreachable(reason))) => {
                 return Some(Outcome::Rejected(format!(
@@ -66,6 +77,28 @@ impl Driver {
         match self.reconcile().await {
             Ok(step) => self.apply(step).await,
             Err(reason) => Some(Outcome::NoResult(Some(reason))),
+        }
+    }
+
+    /* how this turn's own run shows up */
+    pub fn expect(&mut self, request: &TurnRequest, stopped_run: bool) {
+        self.normalizer.await_start = stopped_run;
+        self.prompt_id = (!request.compacts()).then(|| prompt_message_id(request.run_id));
+    }
+
+    /* a 5xx may follow a stored prompt */
+    async fn prompt_stored(&self) -> bool {
+        let Some(id) = &self.prompt_id else {
+            return false;
+        };
+
+        match self.api.holds_message(id).await {
+            Ok(stored) => stored,
+            Err(error) => {
+                tracing::warn!(%error, "could not look for the opencode prompt");
+
+                true
+            }
         }
     }
 

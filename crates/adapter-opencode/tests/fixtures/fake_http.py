@@ -1,6 +1,7 @@
-# HTTP plumbing for fake-opencode.py: JSON replies, chunked frames, verbs.
+# HTTP plumbing for fake-opencode.py: JSON replies, the event stream, verbs.
 import json
 import os
+import queue
 import threading
 import time
 from http.server import BaseHTTPRequestHandler
@@ -24,6 +25,29 @@ class JsonHandler(BaseHTTPRequestHandler):
         self.wfile.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
         self.wfile.flush()
 
+    def stream(self, subscribers, lock):
+        mine = queue.Queue()
+        # Subscribe before the head: the adapter treats the head as subscribed.
+        with lock:
+            subscribers.append(mine)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Transfer-Encoding", "chunked")
+        self.end_headers()
+        self.chunk(b'data: {"id":"evt_0","type":"server.connected","data":{}}\n\n')
+        while True:
+            try:
+                frame = mine.get(timeout=0.2)
+            except queue.Empty:
+                # OpenCode 2.x keeps idle streams alive with comments
+                self.chunk(b": heartbeat\n\n")
+                continue
+            if frame is None:
+                break
+            self.chunk(frame.encode())
+        self.wfile.write(b"0\r\n\r\n")
+        self.close_connection = True
+
     def do_GET(self):
         self.route("GET")
 
@@ -43,7 +67,8 @@ def prompt_reply(handler, conf, session, user, tail, run):
         threading.Thread(target=run, args=(session,), daemon=True).start()
         time.sleep(delay)
     item = {"id": user, "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
-    handler.reply(200, {"data": {**item, "sessionID": session, "delivery": "queue"}})
+    status = 500 if conf.get("prompt_failure") else 200
+    handler.reply(status, {"data": {**item, "sessionID": session, "delivery": "queue"}})
     if not delay:
         threading.Thread(target=run, args=(session,), daemon=True).start()
 

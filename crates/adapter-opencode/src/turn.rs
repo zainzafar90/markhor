@@ -63,10 +63,12 @@ pub async fn run_turn(setup: TurnSetup) {
 
     let Prepared {
         live,
+        lease: _lease,
         stream,
         api,
         model,
         lost,
+        stopped_run,
     } = match prepared {
         Ok(prepared) => prepared,
         Err(reason) => {
@@ -99,6 +101,9 @@ pub async fn run_turn(setup: TurnSetup) {
         prompt,
         steering,
     );
+
+    driver.expect(&request, stopped_run);
+
     let outcome = driver.drive(stream).await;
 
     finish(driver, outcome, &model).await;

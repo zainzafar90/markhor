@@ -24,13 +24,20 @@ struct SettingsRoots<'a> {
 }
 
 pub fn native_configured_model(cwd: &Path, config_root: Option<&Path>) -> Option<String> {
-    let roots = SettingsRoots {
+    configured_model(std::env::var_os(MODEL_ENV), &native_roots(cwd, config_root))
+}
+
+/* managed first, user last */
+pub fn native_settings_files(cwd: &Path, config_root: Option<&Path>) -> Vec<PathBuf> {
+    settings_files(&native_roots(cwd, config_root))
+}
+
+fn native_roots<'a>(cwd: &'a Path, config_root: Option<&'a Path>) -> SettingsRoots<'a> {
+    SettingsRoots {
         managed: Path::new(MANAGED_DIR),
         user: config_root,
         cwd,
-    };
-
-    configured_model(std::env::var_os(MODEL_ENV), &roots)
+    }
 }
 
 /* Claude 2.1.310 order: env, managed, local, project, user */

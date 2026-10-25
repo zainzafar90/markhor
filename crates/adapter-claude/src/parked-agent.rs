@@ -8,6 +8,7 @@ use zenro_contract::warm::{WarmActivity, WarmRelease};
 
 use crate::adapter::Timeouts;
 use crate::agent_process::{Carry, ClaudeProcess, stop_process};
+use crate::drive::is_plan_tool;
 use crate::wire::{Frame, parse_frame};
 use crate::wire_control::interrupt_request_line;
 
@@ -22,6 +23,8 @@ pub struct ParkedClaude {
 #[derive(Default)]
 struct Watch {
     exited: AtomicBool,
+    /* its live mode no longer matches launch */
+    drifted: AtomicBool,
     busy: AtomicBool,
     last_output: Mutex<Option<Instant>>,
 }
@@ -48,8 +51,9 @@ impl ParkedClaude {
         self.leader
     }
 
+    /* a drifted process is never reused */
     pub fn alive(&mut self) -> bool {
-        !self.watch.exited.load(Ordering::SeqCst)
+        !self.watch.exited.load(Ordering::SeqCst) && !self.watch.drifted.load(Ordering::SeqCst)
     }
 
     pub fn activity(&mut self) -> WarmActivity {
@@ -126,6 +130,7 @@ async fn watch_parked(
 impl Watch {
     fn saw(&self, carry: &Carry) {
         self.busy.store(carry.busy(), Ordering::SeqCst);
+        self.drifted.store(carry.plan_drifted, Ordering::SeqCst);
 
         if let Ok(mut at) = self.last_output.lock() {
             *at = Some(Instant::now());
@@ -156,7 +161,15 @@ fn observe_parked(carry: &mut Carry, line: &str) {
         Frame::ControlRequest(_) => carry.held.push(line.to_owned()),
         Frame::Result(_) => carry.wake_open = false,
         Frame::System(system) if system.subtype == "init" => carry.wake_open = true,
-        Frame::Assistant(_) | Frame::StreamEvent(_) | Frame::User(_) => carry.wake_open = true,
+        Frame::Assistant(message) => {
+            carry.wake_open = true;
+            carry.plan_drifted |= message
+                .message
+                .blocks()
+                .iter()
+                .any(|block| block.kind == "tool_use" && is_plan_tool(&block.name));
+        }
+        Frame::StreamEvent(_) | Frame::User(_) => carry.wake_open = true,
         _ => {}
     }
 }
@@ -175,6 +188,7 @@ async fn end_parked(process: ClaudeProcess, timeouts: &Timeouts) {
         stdin.send(interrupt_request_line("zenro-release"));
     }
 
+    group.settle_refresh().await;
     stdin.close();
     stop_process(&mut child, group, timeouts).await;
 }

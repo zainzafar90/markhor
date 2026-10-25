@@ -1,6 +1,5 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
@@ -9,7 +8,7 @@ use zenro_contract::adapter::{
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::warm::{Parking, WarmRelease};
+use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
 
 use crate::command_list::probe_commands;
 use crate::drive_state::Channels;
@@ -18,36 +17,19 @@ use crate::launch::{
     BINARY_ENV, configured_binary, resolve_binary, spawn_pi, turn_args, valid_session_id,
     validate_request,
 };
+use crate::parked_pi::ParkedPi;
 use crate::pi_version::refuse_old_pi;
 use crate::prompt_images::prompt_images;
 use crate::reconcile::reconcile_session;
 use crate::reference::ReferenceGuard;
 use crate::session_file::PiDirs;
+pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
-use crate::warm_pi::{Agent, LivePi, release_parked};
+use crate::warm_pi::{Agent, release_parked};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
 const STEER_BUFFER: usize = 16;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Timeouts {
-    pub handshake: Duration,
-    pub silence: Duration,
-    pub interrupt_grace: Duration,
-    pub kill_grace: Duration,
-}
-
-impl Default for Timeouts {
-    fn default() -> Self {
-        Self {
-            handshake: Duration::from_secs(60),
-            silence: Duration::from_secs(600),
-            interrupt_grace: Duration::from_secs(5),
-            kill_grace: Duration::from_secs(2),
-        }
-    }
-}
 
 pub struct PiAdapter {
     binary: PathBuf,
@@ -55,8 +37,8 @@ pub struct PiAdapter {
     dirs: PiDirs,
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
-    /* dropping a parked pi kills it */
-    parking: Arc<Parking<LivePi>>,
+    /* dropping a parked pi ends it */
+    parking: Arc<Parking<ParkedPi>>,
 }
 
 impl PiAdapter {
@@ -116,7 +98,7 @@ impl Adapter for PiAdapter {
 
         /* a dead parked pi drops here, killed */
         let agent = match self.parking.take(request.conversation_id) {
-            Some(live) if live.group.alive() => Agent::Warm(live),
+            Some(parked) if parked.alive() => Agent::Warm(parked),
             _ => self.spawn_cold(&request, &guard)?,
         };
         let leader = agent.leader();
@@ -162,11 +144,15 @@ impl Adapter for PiAdapter {
     }
 
     fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
-        release_parked(&self.parking, conversation_id, self.timeouts)
+        release_parked(&self.parking, conversation_id)
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {
-        self.parking.live(|live| live.group.alive())
+        self.parking.live(|parked| parked.alive())
+    }
+
+    fn warm_activity(&self, conversation_id: ConversationId) -> Option<WarmActivity> {
+        self.parking.inspect(conversation_id, ParkedPi::activity)
     }
 
     fn reconcile(

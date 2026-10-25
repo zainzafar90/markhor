@@ -12,7 +12,7 @@ use crate::bus::Native;
 use crate::ending::TurnFacts;
 use crate::form::PendingForm;
 use crate::http::{HttpError, Reply};
-use crate::normalize::{Normalizer, Step};
+use crate::normalize::Normalizer;
 use crate::recover::poll_prompt;
 use crate::server::Live;
 use crate::sse::EventStream;
@@ -54,12 +54,14 @@ pub struct Driver {
     pub prompt: Option<PromptTask>,
     pub(crate) steering: Steering,
     pub anchor: Option<String>,
+    pub(crate) prompt_id: Option<String>,
     pub reconcile_pending: bool,
     pub(crate) interrupt_open: bool,
     pub(crate) interrupt_sent: bool,
     pub(crate) interrupt_task: Option<JoinHandle<Result<bool, String>>>,
     pub(crate) interrupt_deadline: Option<Instant>,
     pub(crate) last_activity: Instant,
+    pub(crate) quiet_checked: Instant,
 }
 
 impl Driver {
@@ -93,12 +95,14 @@ impl Driver {
             prompt: Some(prompt),
             steering,
             anchor: None,
+            prompt_id: None,
             reconcile_pending: false,
             interrupt_open: true,
             interrupt_sent: false,
             interrupt_task: None,
             interrupt_deadline: None,
             last_activity: Instant::now(),
+            quiet_checked: Instant::now(),
         }
     }
 
@@ -106,6 +110,7 @@ impl Driver {
         loop {
             let watchdog = self.last_activity + self.timeouts.silence;
             let grace = self.interrupt_deadline.unwrap_or(watchdog);
+            let quiet = self.quiet_deadline(&stream);
 
             tokio::select! {
                 next = stream.next() => {
@@ -156,6 +161,11 @@ impl Driver {
                 _ = sleep_until(grace), if self.interrupt_deadline.is_some() => {
                     return Outcome::InterruptTimedOut;
                 }
+                _ = sleep_until(quiet) => {
+                    if let Some(outcome) = self.on_quiet(&stream).await {
+                        return outcome;
+                    }
+                }
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return Outcome::NoResult(Some(format!("no output for {:?}", self.timeouts.silence)));
                 }
@@ -164,32 +174,6 @@ impl Driver {
                 Err(_) = self.shutdown.changed() => return Outcome::AdapterGone,
             }
         }
-    }
-
-    pub async fn apply(&mut self, mut step: Step) -> Option<Outcome> {
-        if step.relevant {
-            self.last_activity = Instant::now();
-            self.facts.saw_output = true;
-        }
-
-        if step.end.is_some() && self.normalizer.degraded {
-            match self.reconcile().await {
-                Ok(last) => step.events.extend(last.events),
-                Err(reason) => return Some(Outcome::NoResult(Some(reason))),
-            }
-        }
-
-        if let Some(ask) = step.ask.take() {
-            self.on_ask(ask);
-        }
-
-        for event in step.events {
-            if self.events.send(event).await.is_err() {
-                return Some(Outcome::ConsumerGone);
-            }
-        }
-
-        self.settle_step(step.steer, step.end).await
     }
 }
 

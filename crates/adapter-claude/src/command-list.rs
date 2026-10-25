@@ -7,6 +7,7 @@ use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
 use zenro_contract::agent_commands::{AgentCommand, AgentCommandKind};
 
 use crate::claude_binary::resolve_binary;
+use crate::refresh_lock::RefreshLock;
 
 const REQUEST_ID: &str = "zenro-commands";
 #[path = "command-probe.rs"]
@@ -66,7 +67,11 @@ pub fn parse_answer(line: &str) -> Option<Result<Vec<AgentCommand>, String>> {
     Some(Ok(items.iter().filter_map(command).collect()))
 }
 
-pub fn probe_commands(configured: &Path, cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+pub fn probe_commands(
+    configured: &Path,
+    cwd: &Path,
+    config_root: Option<&Path>,
+) -> ProbeReply<Vec<AgentCommand>> {
     let binary = match resolve_binary(configured, std::env::var_os("PATH")) {
         Ok(binary) => binary,
         Err(error) => return probe_answer(Err(ProbeError::Unavailable(error.to_string()))),
@@ -76,9 +81,10 @@ pub fn probe_commands(configured: &Path, cwd: &Path) -> ProbeReply<Vec<AgentComm
     };
     let (reply, receiver) = oneshot::channel();
     let cwd = cwd.to_path_buf();
+    let refresh = RefreshLock::in_config(config_root);
 
     runtime.spawn(async move {
-        if reply.send(ask(binary, cwd).await).is_err() {
+        if reply.send(ask(binary, cwd, refresh).await).is_err() {
             tracing::debug!("claude command list answered after its caller left");
         }
     });

@@ -49,8 +49,12 @@ impl Fence {
 /* the CLI may switch plan mode itself */
 const PLAN_TOOLS: [&str; 2] = ["ExitPlanMode", "EnterPlanMode"];
 
+pub fn is_plan_tool(name: &str) -> bool {
+    PLAN_TOOLS.contains(&name)
+}
+
 pub(super) fn switches_plan(event: &AdapterEvent) -> bool {
-    matches!(event, AdapterEvent::ToolCall { name, .. } if PLAN_TOOLS.contains(&name.as_str()))
+    matches!(event, AdapterEvent::ToolCall { name, .. } if is_plan_tool(name))
 }
 
 impl Driver {

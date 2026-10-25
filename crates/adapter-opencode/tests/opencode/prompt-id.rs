@@ -2,11 +2,11 @@ use std::time::Duration;
 
 use serde_json::json;
 use zenro_adapter_opencode::prompt_message_id;
-use zenro_contract::adapter::Adapter;
+use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 use zenro_contract::ids::{NativeSessionId, RunId};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
-use crate::fake_opencode::{collect, fake, fake_with, fast_timeouts};
+use crate::fake_opencode::{collect, ended, fake, fake_with, fast_timeouts, text_of};
 
 #[tokio::test]
 async fn the_prompt_carries_an_ascending_id_derived_from_its_run() {
@@ -61,4 +61,35 @@ async fn reconcile_finds_the_turn_by_its_minted_id_when_the_text_differs() {
             text: Some("Hello".to_owned()),
         }
     );
+}
+
+#[tokio::test]
+async fn a_server_error_after_opencode_stored_the_prompt_keeps_the_turn() {
+    let fake = fake_with("stored-prompt-turn", json!({ "prompt_failure": "taken" }));
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+    let events = collect(&mut handle).await;
+
+    assert_eq!(text_of(&events), "Hello there!");
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Completed,
+            ..
+        }
+    ));
+}
+
+#[tokio::test]
+async fn a_server_error_for_a_prompt_opencode_never_stored_fails_the_turn() {
+    let fake = fake_with("stored-prompt-turn", json!({ "prompt_failure": "lost" }));
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+    let events = collect(&mut handle).await;
+
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            ..
+        }
+    ));
 }

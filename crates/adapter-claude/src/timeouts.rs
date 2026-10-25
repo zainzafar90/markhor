@@ -11,7 +11,8 @@ pub struct Timeouts {
 impl Default for Timeouts {
     fn default() -> Self {
         Self {
-            init: Duration::from_secs(30),
+            /* slow MCP servers take 30s each */
+            init: Duration::from_secs(120),
             silence: Duration::from_secs(600),
             interrupt_grace: Duration::from_secs(5),
             kill_grace: Duration::from_secs(2),

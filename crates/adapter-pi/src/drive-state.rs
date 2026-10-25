@@ -72,6 +72,10 @@ pub struct Driver {
     pub last_output: Instant,
     pub escalation: Option<Escalation>,
     pub exited: bool,
+    /* pi's own run, begun while parked */
+    pub wake_open: bool,
+    pub prompt_due: bool,
+    pub session_switched: bool,
 }
 
 impl Driver {
@@ -118,6 +122,9 @@ impl Driver {
             last_output: now,
             escalation: None,
             exited: false,
+            wake_open: false,
+            prompt_due: false,
+            session_switched: false,
         }
     }
 }

@@ -112,7 +112,11 @@ pub fn thread_method(request: &TurnRequest) -> &'static str {
 /* resume model drops persisted provider and effort */
 pub fn thread_line(request: &TurnRequest, reset_model: Option<&str>) -> String {
     let mut params = if request.resume {
-        json!({ "threadId": request.native_session_id.0, "cwd": request.cwd })
+        json!({
+            "threadId": request.native_session_id.0,
+            "cwd": request.cwd,
+            "excludeTurns": true,
+        })
     } else {
         json!({ "cwd": request.cwd })
     };

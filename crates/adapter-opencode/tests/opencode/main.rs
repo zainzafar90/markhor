@@ -2,6 +2,7 @@
 
 mod approval;
 mod approval_edges;
+mod busy;
 mod compact;
 mod controls;
 mod diagnostics;
@@ -14,6 +15,8 @@ mod interrupt;
 #[path = "lost-session.rs"]
 mod lost_session;
 mod model;
+#[path = "nested-children.rs"]
+mod nested_children;
 #[path = "process-gone.rs"]
 mod process_gone;
 #[path = "prompt-id.rs"]
@@ -24,6 +27,8 @@ mod reconcile;
 mod reference;
 #[path = "retry-stop.rs"]
 mod retry_stop;
+#[path = "server-life.rs"]
+mod server_life;
 mod shared;
 mod steer;
 mod subagents;

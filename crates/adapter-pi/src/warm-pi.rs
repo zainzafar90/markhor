@@ -9,7 +9,8 @@ use zenro_contract::warm::{Parking, WarmRelease, released};
 use crate::adapter::Timeouts;
 use crate::ending::TurnEnd;
 use crate::extension::GuardExtension;
-use crate::group::{Cleanup, ProcessGroup};
+use crate::group::ProcessGroup;
+use crate::parked_pi::ParkedPi;
 use crate::stderr_drain::StderrDrain;
 use crate::stdin::{StdinLink, spawn_writer};
 
@@ -32,14 +33,14 @@ pub enum Agent {
         group: ProcessGroup,
         extension: Option<GuardExtension>,
     },
-    Warm(LivePi),
+    Warm(ParkedPi),
 }
 
 impl Agent {
     pub fn leader(&self) -> u32 {
         match self {
             Self::Cold { group, .. } => group.leader(),
-            Self::Warm(live) => live.group.leader(),
+            Self::Warm(parked) => parked.leader(),
         }
     }
 }
@@ -71,34 +72,24 @@ impl LivePi {
 
 /* parked before Ended: the next turn may follow */
 pub async fn park(
-    parking: &Parking<LivePi>,
+    parking: &Parking<ParkedPi>,
     conversation_id: ConversationId,
     live: LivePi,
     events: &mpsc::Sender<AdapterEvent>,
+    timeouts: Timeouts,
 ) {
     let ended = TurnEnd::new(TurnEndStatus::Completed, None).into_event();
+    let parked = ParkedPi::park(live, timeouts);
 
     parking
-        .park_and_report(conversation_id, live, events, ended)
+        .park_and_report(conversation_id, parked, events, ended)
         .await;
 }
 
 /* EOF, then TERM, KILL; Unknown keeps the record */
-pub fn release_parked(
-    parking: &Parking<LivePi>,
-    conversation_id: ConversationId,
-    timeouts: Timeouts,
-) -> WarmRelease {
-    let Some(mut live) = parking.take(conversation_id) else {
-        return released();
-    };
-
-    Box::pin(async move {
-        live.stdin.close();
-
-        match live.group.stop(&timeouts).await {
-            Cleanup::Reaped => Ok(()),
-            Cleanup::Unknown(error) => Err(error),
-        }
-    })
+pub fn release_parked(parking: &Parking<ParkedPi>, conversation_id: ConversationId) -> WarmRelease {
+    match parking.take(conversation_id) {
+        Some(parked) => parked.release(),
+        None => released(),
+    }
 }

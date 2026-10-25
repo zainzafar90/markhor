@@ -1,8 +1,11 @@
 use std::io;
 
+use crate::refresh_lock::RefreshLock;
+
 pub struct ProcessGroup {
     id: libc::pid_t,
     armed: bool,
+    refresh: RefreshLock,
 }
 
 impl ProcessGroup {
@@ -10,7 +13,22 @@ impl ProcessGroup {
         let id = libc::pid_t::try_from(pid)
             .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "pid out of range"))?;
 
-        Ok(Self { id, armed: true })
+        Ok(Self {
+            id,
+            armed: true,
+            refresh: RefreshLock::default(),
+        })
+    }
+
+    pub fn with_refresh(mut self, refresh: RefreshLock) -> Self {
+        self.refresh = refresh;
+
+        self
+    }
+
+    /* before EOF or a signal */
+    pub async fn settle_refresh(&self) {
+        self.refresh.settle().await;
     }
 
     /* only after the leader is reaped */
