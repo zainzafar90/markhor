@@ -85,7 +85,8 @@ impl Adapter for PiAdapter {
             false => Some(GuardExtension::write()?),
         };
         let args = turn_args(&request, extension.as_ref().map(|e| e.path()).as_deref());
-        let (child, group, leader) = spawn_pi(&binary, &request.cwd, &args)?;
+        let group = spawn_pi(&binary, &request.cwd, &args)?;
+        let leader = group.leader();
 
         let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
         let (interrupt_tx, interrupt_rx) = watch::channel(false);
@@ -96,7 +97,6 @@ impl Adapter for PiAdapter {
             request,
             guard,
             extension,
-            child,
             group,
             events: events_tx,
             channels: Channels {

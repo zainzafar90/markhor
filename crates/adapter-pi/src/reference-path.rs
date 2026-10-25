@@ -133,6 +133,9 @@ mod tests {
             format!("file://{base}/work\\..\\refs\\a.ts"),
             format!("file://{base}/refs%zz"),
             format!("file://{base}/work/a.ts?x"),
+            format!("file://{base}/refs//../a.ts"),
+            format!("file://{base}/refs//%2e%2e/a.ts"),
+            format!("file://{base}/refs//.%2E/a.ts"),
         ];
 
         for trick in tricks {
