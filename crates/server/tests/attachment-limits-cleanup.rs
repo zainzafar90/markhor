@@ -6,6 +6,7 @@ use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::ids::{AttachmentId, CommandId};
 
+use support::attachment::PNG;
 use support::attachment::{create, new_body, upload};
 use support::flow::{create_conversation, head, queue_next};
 use support::recovery::database;
@@ -135,5 +136,45 @@ async fn abandoned_and_unsent_uploads_are_swept_when_the_server_starts() {
             .join("attachments")
             .join(finished.to_string())
             .exists()
+    );
+}
+
+#[tokio::test]
+async fn removing_an_unsent_upload_deletes_it_but_a_sent_one_stays() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+    let tile = upload(&client, chat, "a.png", "image", "image/png", PNG).await;
+    let sent = upload(&client, chat, "b.png", "image", "image/png", PNG).await;
+    let mut body = queue_next(CommandId::new_v7(), "with b");
+
+    body["attachments"] = json!([sent]);
+    client
+        .post(&format!("/v1/conversations/{chat}/commands"), &body)
+        .await;
+
+    let removed = client
+        .post(&format!("/v1/attachments/{tile}/remove"), &json!({}))
+        .await;
+    let kept = client
+        .post(&format!("/v1/attachments/{sent}/remove"), &json!({}))
+        .await;
+
+    assert_eq!(removed.status, 200);
+    assert_eq!(
+        client.get(&format!("/v1/attachments/{tile}")).await.status,
+        404
+    );
+    assert!(
+        !dir.path()
+            .join("attachments")
+            .join(tile.to_string())
+            .exists()
+    );
+    assert_eq!(kept.status, 400, "{}", kept.body);
+    assert_eq!(
+        client.get(&format!("/v1/attachments/{sent}")).await.status,
+        200
     );
 }
