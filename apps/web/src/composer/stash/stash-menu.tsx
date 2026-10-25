@@ -24,7 +24,9 @@ function stateRows(stash: DraftStash): MenuItem[] {
     return [note("loading", "Loading stashed drafts…")];
   }
 
-  return stash.list.entries.length === 0 ? [note("empty", "No stashed drafts")] : [];
+  return stash.list.entries.length === 0
+    ? [note("empty", `No stashed drafts. ${STASH_KEYS} stashes the one you are typing.`)]
+    : [];
 }
 
 function entryRow(

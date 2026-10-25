@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 
+import { fileDir, fileName } from "../../files/file-items.ts";
 import { mentionInsert, type MentionEntry } from "../mention/mention-index.ts";
 import { useMentionRows } from "../mention/use-mention-rows.ts";
 import {
@@ -78,10 +79,13 @@ function mentionOption(
   trigger: ComposerTrigger,
   draft: ComposerText,
 ): MenuOption {
+  const path = entry.folder ? entry.path.slice(0, -1) : entry.path;
+
+  /* name first, its folder dimmed after */
   return {
     key: `path:${entry.path}`,
-    label: entry.path,
-    detail: null,
+    label: entry.folder ? `${fileName(path)}/` : fileName(path),
+    detail: fileDir(path) || null,
     tag: entry.folder ? "Folder" : null,
     pick: () => draft.replace(trigger.start, trigger.end, mentionInsert(entry), entry.folder),
   };
@@ -95,7 +99,8 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   const agent = useAgentCommands(inputs.conversationId, inputs.folder);
   const mentionQuery = trigger?.kind === "mention" ? trigger.query : null;
   const mention = useMentionRows(inputs.conversationId, mentionQuery, inputs.offline);
-  const [highlight, setHighlight] = useState({ key: "", index: 0 });
+  /* by row key: rows that arrive late keep it */
+  const [highlight, setHighlight] = useState({ key: "", option: "" });
   let options: MenuOption[] = [];
   let note: string | null = null;
 
@@ -110,7 +115,8 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
   }
 
   const key = trigger ? `${trigger.kind}:${trigger.start}:${trigger.query}` : "";
-  const active = highlight.key === key ? Math.min(highlight.index, options.length - 1) : 0;
+  const kept = highlight.key === key ? options.findIndex((o) => o.key === highlight.option) : -1;
+  const active = Math.max(kept, 0);
 
   return {
     open: options.length > 0,
@@ -125,8 +131,9 @@ export function useComposerMenu(inputs: MenuInputs): ComposerMenu {
     optionId: (index) => `${listId}-${index}`,
     move(delta) {
       const count = options.length;
+      const next = options[(active + delta + count) % Math.max(count, 1)];
 
-      setHighlight({ key, index: count === 0 ? 0 : (active + delta + count) % count });
+      setHighlight({ key, option: next?.key ?? "" });
     },
     pick(index = active) {
       options[index]?.pick();

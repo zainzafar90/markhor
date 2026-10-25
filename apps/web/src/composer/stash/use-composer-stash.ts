@@ -10,7 +10,7 @@ export type ComposerStash = {
   open: boolean;
   setOpen(open: boolean): void;
   show(): void;
-  /* Mod+S: a full stash asks first */
+  /* Mod+S: empty or full opens the list */
   stashDraft(): void;
   save(): void;
   restore(entry: StashSummary): void;
@@ -41,11 +41,8 @@ export function useComposerStash(draft: ComposerText): ComposerStash {
     setOpen,
     show,
     stashDraft() {
-      if (draft.read().trim() === "") {
-        return;
-      }
-
-      if (oldestIfFull(stash.list) !== null) {
+      /* nothing to save: show what is saved */
+      if (draft.read().trim() === "" || oldestIfFull(stash.list) !== null) {
         show();
         return;
       }
@@ -55,7 +52,7 @@ export function useComposerStash(draft: ComposerText): ComposerStash {
     save,
     restore(entry) {
       stash.restore(entry, (text) => {
-        draft.set(restoredText(draft.read(), text));
+        draft.restoreText(restoredText(draft.read(), text));
         draft.input.current?.focus();
       });
     },

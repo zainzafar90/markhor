@@ -24,7 +24,7 @@ export function RecallButton(props: {
         const next = history.step("back");
 
         if (next !== null) {
-          draft.set(next);
+          draft.restoreText(next);
         }
       }}
     >

@@ -48,6 +48,11 @@ function slashAt(text: string, caret: number): ComposerTrigger | null {
 
   const rest = /^\S*/.exec(text.slice(caret))?.[0] ?? "";
 
+  /* "/usr|/bin": a later slash makes it a path */
+  if (rest.includes("/")) {
+    return null;
+  }
+
   return {
     kind: "slash",
     query,
@@ -72,7 +77,8 @@ function mentionAt(text: string, caret: number): ComposerTrigger | null {
       continue;
     }
 
-    if (at > 0 && !isSpace(text[at - 1])) {
+    /* "(@src" counts; "me@host" does not */
+    if (at > 0 && !isSpace(text[at - 1]) && !"([{>".includes(text[at - 1] ?? "")) {
       return null;
     }
 

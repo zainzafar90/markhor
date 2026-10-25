@@ -13,8 +13,12 @@ const press = (key: string, patch: Partial<KeyInput> = {}): KeyInput => ({
   ...patch,
 });
 
-const closed = (recall = true): KeyContext => ({ menuOpen: false, canRecall: () => recall });
-const open: KeyContext = { menuOpen: true, canRecall: () => true };
+const closed = (recall = true): KeyContext => ({
+  menuOpen: false,
+  menuShown: false,
+  canRecall: () => recall,
+});
+const open: KeyContext = { menuOpen: true, menuShown: true, canRecall: () => true };
 
 test("while an ime composes, enter, arrows, tab and escape all go to the ime", () => {
   for (const key of ["Enter", "ArrowUp", "ArrowDown", "Tab", "Escape", "s"]) {
@@ -27,6 +31,13 @@ test("enter with the menu open picks and never sends; escape closes", () => {
   assert.equal(keyIntent(press("Tab"), open), "menu-pick");
   assert.equal(keyIntent(press("Escape"), open), "menu-close");
   assert.equal(keyIntent(press("ArrowUp"), open), "menu-prev");
+});
+
+test("a menu showing only a note closes on escape but lets enter send", () => {
+  const noted: KeyContext = { menuOpen: false, menuShown: true, canRecall: () => false };
+
+  assert.equal(keyIntent(press("Escape"), noted), "menu-close");
+  assert.equal(keyIntent(press("Enter"), noted), "send");
 });
 
 test("with the menu closed enter sends and shift enter is a new line", () => {

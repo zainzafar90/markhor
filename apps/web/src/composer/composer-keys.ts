@@ -21,7 +21,10 @@ export type KeyIntent =
   | "none";
 
 export type KeyContext = {
+  /* rows to pick from */
   menuOpen: boolean;
+  /* rows or only a note: Escape closes it */
+  menuShown: boolean;
   /* asked lazily: it measures the caret */
   canRecall(direction: "back" | "forward"): boolean;
 };
@@ -59,6 +62,10 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
   }
 
   const plain = !input.shift && !input.alt && !input.ctrl && !input.meta;
+
+  if (context.menuShown && input.key === "Escape") {
+    return "menu-close";
+  }
 
   if (context.menuOpen) {
     const intent = menuIntent(input, plain);

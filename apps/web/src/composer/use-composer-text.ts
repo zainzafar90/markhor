@@ -21,6 +21,8 @@ export type ComposerText = {
   /* null when closed or dismissed with Escape */
   trigger: ComposerTrigger | null;
   set(next: string, caret?: number): void;
+  /* recalled or restored text opens no menu */
+  restoreText(next: string): void;
   replace(start: number, end: number, insert: string, keepOpen: boolean): void;
   dismiss(): void;
   handlers: {
@@ -96,6 +98,12 @@ export function useComposerText(conversationId: string): ComposerText {
     read: () => current.current,
     trigger: found && found.start !== dismissed?.start ? found : null,
     set,
+    restoreText(next) {
+      const opened = findTrigger(next, next.length, false);
+
+      set(next);
+      setDismissed(opened && { start: opened.start, char: next[opened.start] ?? "" });
+    },
     replace(start, end, insert, keepOpen) {
       set(`${text.slice(0, start)}${insert}${text.slice(end)}`, start + insert.length);
       setDismissed(keepOpen ? null : { start, char: text[start] ?? "" });
