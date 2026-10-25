@@ -5,13 +5,11 @@ use crate::chat_settings::Subagents;
 use crate::checkpoint::CheckpointFacts;
 use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
+pub use crate::event_envelope::EventEnvelope;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::git_action::GitProgress;
 use crate::harness::Harness;
-use crate::ids::{
-    ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
-    NativeSessionId, ProjectId, QuestionId, RunId, Seq, WorktreeId,
-};
+use crate::ids::{ApprovalId, BlobId, BlockId, NativeSessionId, ProjectId, QuestionId, WorktreeId};
 use crate::project::ProjectFacts;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::queue_edit::QueueMove;
@@ -25,20 +23,6 @@ use crate::usage::Usage;
 use crate::usage_limits::UsageLimits;
 use crate::worktree::{WorktreeFacts, WorktreeState};
 pub use crate::write::TitleSource;
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct EventEnvelope {
-    pub environment_id: EnvironmentId,
-    pub journal_generation: JournalGeneration,
-    pub seq: Seq,
-    /* null for project.* and usage.limits_observed */
-    pub conversation_id: Option<ConversationId>,
-    pub run_id: Option<RunId>,
-    pub command_id: Option<CommandId>,
-    pub at: String,
-    #[serde(flatten)]
-    pub event: Event,
-}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", content = "data")]
