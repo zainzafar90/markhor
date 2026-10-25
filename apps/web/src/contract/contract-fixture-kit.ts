@@ -2,6 +2,7 @@ import { readBrowsePage } from "./browse-contract.ts";
 import { readChatSettings, readChatSettingsReply } from "./chat-settings-contract.ts";
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
 import { readCreateConversation } from "./conversation-contract.ts";
+import { readMarkChange, readMarksReply } from "./conversation-marks-contract.ts";
 import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
 import { readModelsReply } from "./model-list-contract.ts";
 import {
@@ -39,6 +40,9 @@ export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
 };
 
 export const USAGE_READERS: Record<string, (value: unknown) => unknown> = {
+  "conversation-mark-seen.json": readMarkChange,
+  "conversation-mark-snooze.json": readMarkChange,
+  "reply-marks.json": readMarksReply,
   "reply-chat-usage.json": readChatUsageReply,
   "reply-models.json": readModelsReply,
   "reply-usage-limits.json": readLimitsReply,

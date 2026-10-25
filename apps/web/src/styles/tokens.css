@@ -104,6 +104,7 @@
   --diff-width: min(52vw, 780px);
   --nest-indent: 22px;
   --row-height: 34px;
+  --chat-row-height: 46px;
   --column-width: 760px;
   --header-height: 48px;
   --control-height: 30px;

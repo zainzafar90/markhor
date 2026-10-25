@@ -77,6 +77,7 @@ function readBody(type: string, value: unknown): EventBody {
   switch (type) {
     case "conversation.created":
     case "conversation.titled":
+    case "conversation.marked":
     case "conversation.settings_changed": {
       return readConversationEvent(type, value, path);
     }

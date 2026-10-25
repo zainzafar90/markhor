@@ -1,4 +1,5 @@
 import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
+import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 
@@ -49,6 +50,9 @@ export type ConversationSummary = {
   project_id: string | null;
   worktree_id: string | null;
   archived: boolean;
+  /* seq of the last finished or needs-you output; 0: none */
+  output_seq: number;
+  marks: ConversationMarks;
 };
 
 export type ConversationList = {
@@ -94,6 +98,8 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     "project_id",
     "worktree_id",
     "archived",
+    "output_seq",
+    "marks",
   ]);
 
   return {
@@ -109,6 +115,8 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     project_id: readNullableUuid(summary, "project_id"),
     worktree_id: readNullableUuid(summary, "worktree_id"),
     archived: summary.bool("archived"),
+    output_seq: summary.uint("output_seq"),
+    marks: readConversationMarks(summary.raw("marks"), `${path}.marks`),
   };
 }
 

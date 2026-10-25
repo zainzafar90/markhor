@@ -1,6 +1,7 @@
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 import { readExact, readOptionalUuid } from "./contract-reader.ts";
 import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
+import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 
 export type ConversationCreated = {
@@ -18,7 +19,8 @@ export type ConversationEventBody =
   | {
       type: "conversation.settings_changed";
       data: { subagents: Subagents; default_model: string };
-    };
+    }
+  | { type: "conversation.marked"; data: ConversationMarks };
 
 export function readConversationEvent(
   type: ConversationEventBody["type"],
@@ -32,6 +34,10 @@ export function readConversationEvent(
       type,
       data: { title: data.str("title"), source: data.oneOf("source", TITLE_SOURCES) },
     };
+  }
+
+  if (type === "conversation.marked") {
+    return { type, data: readConversationMarks(value, path) };
   }
 
   if (type === "conversation.settings_changed") {
