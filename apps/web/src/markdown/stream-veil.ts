@@ -14,6 +14,7 @@ import {
   type LitChunk,
 } from "./stream-veil-paint.ts";
 import { indexText, rangeOf, reindexText } from "./stream-veil-text.ts";
+import { prefersReducedMotion } from "../ui/use-reduced-motion.ts";
 
 type Tracker = {
   index: TextIndex<Text>;
@@ -137,7 +138,7 @@ export function veilStream(root: Element): () => void {
     observer.disconnect();
     tracker.observing = false;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       clearLit(tracker.lit, veilSteps());
       tracker.lit = [];
     }
