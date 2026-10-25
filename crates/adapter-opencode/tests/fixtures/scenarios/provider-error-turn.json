@@ -1,0 +1,6 @@
+{
+ "events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.execution.failed", "data": {"sessionID": "{{session}}", "error": "{{error}}"}}
+ ]
+}

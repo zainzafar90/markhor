@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
-# {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent.
+# {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
+# error (fills an "{{error}}" field).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py.
 import base64
@@ -72,7 +73,10 @@ def drop():
 def run(session):
     for step in scenario["events"]:
         if "emit" in step:
-            emit(step["emit"], fill(step.get("data", {}), session))
+            data = fill(step.get("data", {}), session)
+            if data.get("error") == "{{error}}":
+                data["error"] = conf["error"]
+            emit(step["emit"], data)
         elif "pending" in step:
             hold(step.get("kind", "permission"), fill(step["pending"], session))
         elif "sleep" in step:

@@ -1,5 +1,8 @@
 use super::*;
 use serde_json::json;
+use zenro_contract::run_end::EndReason;
+
+use crate::failure::Failure;
 
 fn frame(kind: &str, data: Value) -> Option<Frame> {
     parse_frame(&json!({"id": "evt_1", "type": kind, "data": data}))
@@ -89,6 +92,9 @@ fn failed_execution_carries_the_error() {
 
     assert_eq!(
         failed.unwrap().event,
-        BusEvent::ExecutionEnded(Native::Failed(Some("provider.auth".into())))
+        BusEvent::ExecutionEnded(Native::Failed(Failure {
+            text: Some("provider.auth".into()),
+            reason: Some(EndReason::SignedOut),
+        }))
     );
 }

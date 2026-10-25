@@ -41,13 +41,13 @@ pub async fn run_turn(setup: TurnSetup) {
     let prepared = tokio::select! {
         prepared = prepare(server, &request, &rules, &timeouts) => prepared,
         true = became_true(&mut interrupt) => {
-            send(&events, TurnEnd::new(TurnEndStatus::Interrupted, None).into_event()).await;
+            send_end(&events, TurnEnd::new(TurnEndStatus::Interrupted, None)).await;
 
             return;
         }
         _ = events.closed() => return,
         Err(_) = shutdown.changed() => {
-            send(&events, adapter_gone().into_event()).await;
+            send_end(&events, adapter_gone()).await;
 
             return;
         }
@@ -61,11 +61,7 @@ pub async fn run_turn(setup: TurnSetup) {
     } = match prepared {
         Ok(prepared) => prepared,
         Err(reason) => {
-            send(
-                &events,
-                TurnEnd::new(TurnEndStatus::Failed, Some(reason)).into_event(),
-            )
-            .await;
+            send_end(&events, TurnEnd::new(TurnEndStatus::Failed, Some(reason))).await;
 
             return;
         }
@@ -142,7 +138,15 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
         }
     }
 
-    send(&driver.events, end.into_event()).await;
+    send_end(&driver.events, end).await;
+}
+
+async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: TurnEnd) {
+    for event in end.into_events() {
+        if !send(events, event).await {
+            return;
+        }
+    }
 }
 
 fn adapter_gone() -> TurnEnd {

@@ -2,6 +2,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::bus::{Asked, BusEvent, Frame, Kind, Native};
+use crate::failure::Failure;
 use crate::payload::{content_text, error_text, tokens};
 
 #[derive(Debug, Default, Deserialize)]
@@ -87,7 +88,7 @@ fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
         "session.execution.started" => BusEvent::ExecutionStarted,
         "session.execution.succeeded" => BusEvent::ExecutionEnded(Native::Succeeded),
         "session.execution.failed" => {
-            BusEvent::ExecutionEnded(Native::Failed(error_text(&data.error)))
+            BusEvent::ExecutionEnded(Native::Failed(Failure::of(&data.error)))
         }
         "session.execution.interrupted" => BusEvent::ExecutionEnded(Native::Interrupted),
         "session.step.ended" | "session.step.failed" => match counted() {
