@@ -31,6 +31,8 @@ import "./styles/question-field.css";
 import "./styles/composer.css";
 import "./styles/harness.css";
 import "./styles/search.css";
+import "./styles/find.css";
+import "./styles/timeline.css";
 import "./styles/title.css";
 import "./styles/right-pane-layout.css";
 import "./styles/session-panel.css";

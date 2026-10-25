@@ -8,6 +8,8 @@ pub mod agent_controls;
 pub mod attachment;
 pub mod block;
 pub mod browse;
+#[path = "chat-find.rs"]
+pub mod chat_find;
 #[path = "chat-settings.rs"]
 pub mod chat_settings;
 pub mod command;
@@ -40,6 +42,7 @@ pub mod queue_edit;
 pub mod reconcile;
 pub mod reply;
 pub mod search;
+pub mod timeline;
 #[path = "turn-input.rs"]
 pub mod turn_input;
 pub mod usage;

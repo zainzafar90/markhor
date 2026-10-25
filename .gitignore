@@ -5,3 +5,4 @@ dist/
 tools/bench/results/
 .playwright-mcp/
 tools/agent-bench/results/
+apps/desktop/src-tauri/gen/

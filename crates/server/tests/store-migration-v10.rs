@@ -60,5 +60,5 @@ async fn v10_settings_events_gain_the_unchanged_default_model() {
         )
         .unwrap();
 
-    assert_eq!((version, indexed), (18, true));
+    assert_eq!((version, indexed), (19, true));
 }
