@@ -13,6 +13,8 @@ export const FIXED_OTHER_ANSWER =
 
 const ABSOLUTE_PATH = /(?:^|[\s'"=:(,])((?:\/|~\/)[^\s'"`;|&<>)]*)/g;
 const ALWAYS_SAFE = ["/dev/null", "/dev/stdout", "/dev/stderr"];
+const SYSTEM_ROOTS = ["/bin", "/usr", "/lib", "/lib64", "/opt"];
+const TOOLCHAIN_DIRS = [".cargo", ".rustup", ".local", ".cache", ".npm", ".pnpm-store"];
 
 function insideFolder(path: string, folder: string): boolean {
   const clean = folder.replace(/\/+$/, "");
@@ -20,7 +22,28 @@ function insideFolder(path: string, folder: string): boolean {
   return path === clean || path.startsWith(`${clean}/`);
 }
 
-/* any absolute path outside the worktree is denied */
+function homeOf(worktree: string): string | null {
+  const match = /^(\/home\/[^/]+|\/Users\/[^/]+)\//.exec(worktree);
+
+  return match?.[1] ?? null;
+}
+
+/* system programs and toolchains are not task writes */
+function isSafePath(path: string, worktree: string): boolean {
+  if (ALWAYS_SAFE.includes(path) || insideFolder(path, worktree)) {
+    return true;
+  }
+
+  if (SYSTEM_ROOTS.some((root) => insideFolder(path, root))) {
+    return true;
+  }
+
+  const home = homeOf(worktree);
+
+  return home !== null && TOOLCHAIN_DIRS.some((dir) => insideFolder(path, `${home}/${dir}`));
+}
+
+/* other absolute paths outside the worktree are denied */
 export function decideApproval(summary: string, worktree: string): Decision {
   for (const match of summary.matchAll(ABSOLUTE_PATH)) {
     const path = match[1] ?? "";
@@ -29,7 +52,7 @@ export function decideApproval(summary: string, worktree: string): Decision {
       return "deny";
     }
 
-    if (!ALWAYS_SAFE.includes(path) && !insideFolder(path, worktree)) {
+    if (!isSafePath(path, worktree)) {
       return "deny";
     }
   }

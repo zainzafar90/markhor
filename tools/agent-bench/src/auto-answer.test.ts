@@ -13,6 +13,14 @@ test("commands inside the worktree are allowed", () => {
   assert.equal(decideApproval("cat file > /dev/null", TREE), "allow");
 });
 
+test("system programs and toolchains are not task writes", () => {
+  assert.equal(decideApproval(`/bin/bash -lc 'cargo test' `, TREE), "allow");
+  assert.equal(decideApproval("/usr/bin/env python3 -m pytest", TREE), "allow");
+  assert.equal(decideApproval("/home/zain/.cargo/bin/cargo build", TREE), "allow");
+  assert.equal(decideApproval("ls /home/zain/.cargo-evil", TREE), "deny");
+  assert.equal(decideApproval("cat /home/zain/.ssh/id_ed25519", TREE), "deny");
+});
+
 test("paths outside the worktree are denied", () => {
   assert.equal(decideApproval("cat /etc/passwd", TREE), "deny");
   assert.equal(decideApproval("rm -rf ~/projects", TREE), "deny");
