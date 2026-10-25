@@ -2,6 +2,7 @@ use crate::fake_claude::{collect, ended, fake, fast_timeouts};
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::context_window::ContextFill;
 use zenro_contract::ids::NativeSessionId;
+use zenro_contract::run_end::EndReason;
 use zenro_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 #[tokio::test]
@@ -102,7 +103,7 @@ async fn tool_turn_reports_calls_and_results() {
 }
 
 #[tokio::test]
-async fn error_result_fails_with_the_mapped_message() {
+async fn a_usage_limit_error_result_fails_with_its_reason_and_old_style_reset() {
     let fake = fake("replay", "error-result.jsonl");
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
@@ -112,9 +113,10 @@ async fn error_result_fails_with_the_mapped_message() {
         *ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
-            error: Some("Claude usage limit reached. Try again after the limit resets.".into()),
+            error: Some("Claude usage limit reached. It resets at 2025-10-09T08:53:20Z.".into()),
         }
     );
+    assert!(events.contains(&AdapterEvent::EndReason(EndReason::UsageLimit)));
 }
 
 #[tokio::test]

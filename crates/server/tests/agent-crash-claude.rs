@@ -13,6 +13,7 @@ use support::agent_crash::{
     AgentCrash, AgentRun, adapter_fixture, assert_settled, crash_agent, dispatched_at, read_lines,
     recovered_text, run_end,
 };
+use support::recovery::database;
 
 const PROMPT: &str = "Say hello";
 
@@ -72,11 +73,12 @@ impl Rig {
     }
 
     /* synthetic native history, timed at dispatch */
-    fn write_history(&self, data: &Path, said: &str) {
+    fn write_history(&self, data: &Path, said: &str, uuid: Option<String>) {
         let at = dispatched_at(data);
         let entry = |kind: &str, message: Value| {
-            json!({ "type": kind, "message": message, "isSidechain": false, "timestamp": at })
-                .to_string()
+            json!({ "type": kind, "message": message, "isSidechain": false, "timestamp": at,
+                "uuid": uuid })
+            .to_string()
         };
         let user = entry("user", json!({ "role": "user", "content": said }));
         let reply = entry(
@@ -101,7 +103,16 @@ impl Rig {
 }
 
 async fn crash_with_history(rig: &Rig, said: &str) -> AgentCrash {
-    crash_agent(&rig.run(), || rig.write_history(rig.data.path(), said)).await
+    crash_agent(&rig.run(), || {
+        rig.write_history(rig.data.path(), said, None)
+    })
+    .await
+}
+
+fn dispatched_run(data: &Path) -> String {
+    database(data)
+        .query_row("SELECT run_id FROM run_dispatches", [], |row| row.get(0))
+        .unwrap()
 }
 
 #[tokio::test]
@@ -135,4 +146,22 @@ async fn claude_kill_9_without_the_prompt_is_not_started() {
     );
     assert_eq!(recovered_text(&crash).await, None);
     assert_eq!(rig.prompts_received(), 1, "the fake got one prompt");
+}
+
+#[tokio::test]
+async fn claude_kill_9_finds_the_turn_by_its_uuid_when_the_stored_text_differs() {
+    let rig = Rig::new();
+    let data = rig.data.path();
+    let crash = crash_agent(&rig.run(), || {
+        rig.write_history(
+            data,
+            "Reference lines\n\nSay hello",
+            Some(dispatched_run(data)),
+        );
+    })
+    .await;
+    let evidence = assert_settled(&crash, CommandStatus::Completed, "completed", 1).await;
+
+    assert_eq!(evidence, "prompt found, Claude finished the turn");
+    assert_eq!(rig.prompts_received(), 1, "nothing re-sent");
 }

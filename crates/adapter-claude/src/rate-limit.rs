@@ -38,6 +38,17 @@ pub fn observed_limits(frame: &Value) -> Option<ObservedLimits> {
     })
 }
 
+/* a rejected window names when it resets */
+pub fn rejected_reset(frame: &Value) -> Option<String> {
+    let info = frame.get("rate_limit_info")?;
+
+    if info.get("status").and_then(Value::as_str) != Some("rejected") {
+        return None;
+    }
+
+    rfc3339_from_unix(info.get("resetsAt").and_then(Value::as_i64)?)
+}
+
 fn window(id: &str, reading: &Value) -> Option<LimitWindow> {
     let fraction = reading
         .get("utilization")
