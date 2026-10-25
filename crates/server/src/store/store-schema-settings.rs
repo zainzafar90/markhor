@@ -14,3 +14,9 @@ WHERE type = 'conversation.created' AND json_type(envelope, '$.data.subagents') 
 CREATE TRIGGER journal_no_update BEFORE UPDATE ON journal
 BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
 ";
+
+/* v12; revision lookup skips other chats' events */
+pub const SETTINGS_REVISION_DDL: &str = "
+CREATE INDEX journal_settings_by_conversation ON journal (conversation_id, seq)
+    WHERE type = 'conversation.settings_changed';
+";

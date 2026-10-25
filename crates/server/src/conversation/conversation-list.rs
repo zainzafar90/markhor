@@ -163,3 +163,7 @@ pub async fn list_conversations(
         })
         .await
 }
+
+#[cfg(test)]
+#[path = "conversation-list-tests.rs"]
+mod tests;
