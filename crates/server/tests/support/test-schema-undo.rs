@@ -34,8 +34,26 @@ ALTER TABLE conversations DROP COLUMN subagents;
 UPDATE environment SET schema_version = 8;
 ";
 
+/* v9: no limits table, settings events lack default_model */
+const BACK_TO_V9: &str = "
+DROP INDEX journal_by_type;
+DROP TABLE usage_limits;
+DROP TRIGGER journal_no_update;
+UPDATE journal SET envelope = json_remove(envelope, '$.data.default_model')
+WHERE type = 'conversation.settings_changed';
+CREATE TRIGGER journal_no_update BEFORE UPDATE ON journal
+BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
+UPDATE environment SET schema_version = 9;
+";
+
+/* leaves the database exactly as v9 shaped it */
+pub fn undo_v10(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V9).unwrap();
+}
+
 /* leaves the database exactly as v8 shaped it */
 pub fn undo_v9(conn: &Connection) {
+    undo_v10(conn);
     conn.execute_batch(BACK_TO_V8).unwrap();
 }
 

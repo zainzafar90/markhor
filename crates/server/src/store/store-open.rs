@@ -9,6 +9,7 @@ use zenro_contract::ids::EnvironmentId;
 use crate::op_error::OpError;
 use crate::store::migrate::migrate;
 use crate::store::schema::{APPROVALS_DDL, DDL, SCHEMA_VERSION, TITLES_DDL, search_ddl};
+use crate::store::schema_limits::LIMITS_DDL;
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_settings::SETTINGS_DDL;
 use crate::store::schema_usage::USAGE_DDL;
@@ -92,6 +93,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
             tx.execute_batch(WORKSPACE_DDL)?;
             tx.execute_batch(SETTINGS_DDL)?;
             tx.execute_batch(USAGE_DDL)?;
+            tx.execute_batch(LIMITS_DDL)?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],

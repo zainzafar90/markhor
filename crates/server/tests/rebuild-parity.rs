@@ -22,6 +22,7 @@ use support::question::{answer, wait_question};
 use support::recovery::{crash_and_reconcile, database};
 use support::server::TestServer;
 use support::snapshot::snapshot;
+use support::usage_flow::usage_flow;
 use support::workspace_flow::workspace_flow;
 
 const QUERIES: [&str; 5] = ["Echo", "Recovered", "readme", "allowed", "denied"];
@@ -35,8 +36,10 @@ UPDATE approvals SET status = 'pending', resolved_at = NULL;
 UPDATE questions SET status = 'pending', answers = '[]', answered_at = NULL;
 UPDATE conversations SET revision = 0, next_ordinal = 1, queue_paused_reason = 'tampered',
     resume_session_id = NULL, last_activity_at = 'x', title = 'tampered', title_source = NULL,
-    project_id = NULL, worktree_id = NULL, archived_at = NULL, subagents = 'off';
+    project_id = NULL, worktree_id = NULL, archived_at = NULL, subagents = 'off',
+    default_model = 'tampered';
 DELETE FROM usage_checkpoints;
+DELETE FROM usage_limits;
 DELETE FROM worktrees;
 DELETE FROM project_references;
 DELETE FROM projects;
@@ -162,6 +165,7 @@ async fn rebuild_recreates_every_page_summary_and_search() {
     ask(&client).await;
     interrupt_and_cancel(&client, &adapter).await;
     workspace_flow(&client, &support::workspace::home(&server)).await;
+    usage_flow(&client, &adapter).await;
 
     let recovered = create_conversation(&client).await;
     let outcome = "completed:Recovered answer";
