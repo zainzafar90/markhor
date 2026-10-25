@@ -10,7 +10,7 @@ use zenro_contract::command::CommandStatus;
 use support::checkpoint::{digest, latest_start, rig, turn, two_turns, write};
 use support::control::reached;
 use support::flow::{send_new, wait_status};
-use support::turn_diff::{diff_ok, file, paths, turn_diff, turns, update};
+use support::turn_diff::{diff_ok, patch_of, paths, turn_diff, turns, update};
 use support::workspace::error_code;
 
 #[tokio::test]
@@ -22,7 +22,7 @@ async fn a_range_runs_from_the_first_start_to_the_last_end() {
 
     assert_eq!(paths(&range), ["README.md", "new.txt"]);
     assert_eq!(
-        file(&range, "README.md")["patch"]["text"],
+        patch_of(&rig, first, &second.to_string(), "README.md").await["text"],
         "@@ -1 +1 @@\n-hello\n+turn two\n"
     );
     assert_eq!(

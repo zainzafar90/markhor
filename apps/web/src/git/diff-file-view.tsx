@@ -1,4 +1,4 @@
-import { use, useEffect, useMemo, type ReactElement } from "react";
+import { use, useEffect, useMemo, type ReactElement, type ReactNode } from "react";
 
 import type { DiffFile } from "../contract/git-contract.ts";
 import { CaretIcon } from "../art/icon.tsx";
@@ -60,6 +60,8 @@ export function DiffFileView(props: {
   file: DiffFile;
   open: boolean;
   onToggle(open: boolean): void;
+  /* shown under the bar in place of a patch still on its way */
+  status?: ReactNode;
 }): ReactElement {
   const { file } = props;
   const note = patchNote(file.patch);
@@ -98,6 +100,7 @@ export function DiffFileView(props: {
         )}
       </div>
       {props.open && note !== null && <p className="diff-note">{note}</p>}
+      {props.open && props.status}
       {props.open && file.patch.kind === "text" && <PatchView text={file.patch.text} file={ref} />}
     </section>
   );

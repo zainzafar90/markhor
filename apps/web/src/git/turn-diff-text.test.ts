@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { TurnSummary } from "../contract/turn-diff-contract.ts";
-import { changedText, headMovedText, turnRowText } from "./turn-diff-text.ts";
+import { changedText, chatLabel, headMovedText, turnRowText } from "./turn-diff-text.ts";
 
 function turn(over: Partial<TurnSummary>): TurnSummary {
   return {
@@ -44,6 +44,13 @@ test("a turn that saved no start says why, except in a folder with no repository
     "Changes not saved for this turn: saving took too long",
   );
   assert.equal(turnRowText(turn({ state: "not_saved", reason: "not_git" })), null);
+});
+
+test("this chat says whether it reads to now or stops at a turn's end, and why", () => {
+  assert.match(chatLabel({ endsAt: null }), /up to now/);
+  assert.match(chatLabel({ endsAt: null }), /running/);
+  assert.match(chatLabel({ endsAt: 4 }), /end of turn 4/);
+  assert.match(chatLabel({ endsAt: 4 }), /edits made since are in All changes/);
 });
 
 test("head moves show short hashes", () => {
