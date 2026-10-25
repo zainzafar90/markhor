@@ -21,10 +21,14 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 - Interrupt is native: `clear_queue`, then `abort` (it answers once idle). No answer within the
   grace period: SIGTERM, then SIGKILL to the process group, as with the other adapters.
 - pi starts shell tools in their own process groups (`detached: true` in `core/tools/bash.js`).
-  While a tool runs, the adapter lists processes every 200 ms and records the groups of pi's
-  descendants with their leaders' start times. Every SIGTERM or SIGKILL to pi's group (interrupt,
-  watchdog, crash, turn end, adapter shutdown) also goes to those groups; one whose leader id now
-  belongs to a process with another start time is left alone.
+  While a tool runs, the adapter lists processes every 200 ms (a task off the turn loop, 2 s
+  deadline) and, while pi's leader is unreaped, records each group a descendant created with
+  the members seen in it (pid plus start time). Every SIGTERM or SIGKILL to pi (interrupt,
+  watchdog, crash, turn end, adapter shutdown) also goes, from a background task with a fresh
+  listing, to each recorded group that still holds a member we saw. A group none of them is
+  in any more is forgotten; an absent leader proves nothing. pi's own group is signalled only
+  until its leader is reaped, since the id can be reused after that. Safety beats
+  completeness: anything not provably ours is left running.
 - Usage: pi's `input` already excludes cache reads and writes (checked in pi-ai's providers).
   `output` includes reasoning. `cacheWrite1h` is the 1 h subset of `cacheWrite`; without it the
   5 m / 1 h split is unknown. `cost.total` is pi's own catalog-price estimate. The run is the sum
@@ -38,7 +42,8 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   The agent dir is `PI_CODING_AGENT_DIR` or `~/.pi/agent`. The saved user text is the receipt
   text, or on a first turn with references the server's `Reference (read-only): …` lines and a
   blank line before it. Any other prompt pi saved since dispatch makes the verdict `Unknown`,
-  never `NotStarted`.
+  never `NotStarted`; so does another prompt after the match, or a match saved in the 5 s
+  clock slack before dispatch (an earlier turn never answers for this one).
 
 ## Permissions, questions, references
 
@@ -48,8 +53,11 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 - Reference folders: when a turn has references, Zenro loads a tiny extension
   (`extension/reference-guard.ts`, written to a private temp folder per turn) that sends every
   `write` and `edit` path to the adapter through an `input` dialog. The adapter resolves it the way
-  pi does (`@` prefix, `~`, unicode spaces, `file://`) and answers `allow` or a denial, which
-  pi returns to the model as a blocked tool call. No answer blocks the write. The extension
+  pi does (`@` prefix, `~` via Node's `path.join`, unicode spaces, `file://`), then follows every
+  symlink, dangling ones too (40 at most), and answers `allow` or a denial, which pi returns to
+  the model as a blocked tool call. Spellings it cannot match exactly (`~` without `HOME`, file
+  URLs with a drive-letter segment such as `c:`) and paths it cannot inspect are denied. No
+  answer blocks the write. The extension
   also registers a `zenro-reference-guard` command; the adapter checks `get_commands` before
   the prompt and fails the turn if pi did not load it.
 - Sub-agents: pi has none built in, so the chat setting is a no-op.
@@ -57,12 +65,22 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 ## Known gaps
 
 - `bash` can still write into a reference folder (the same gap as the other adapters).
-- A tool that detaches a process and exits within one 200 ms scan escapes cleanup. Tool groups
-  are not persisted, so after a Zenro crash the server's leftover cleanup stops only pi's group.
+- Detached processes can leak; none is ever signalled without proof it is ours:
+  - a tool that detaches a process and exits within one 200 ms scan, or groups created in
+    the last scan interval before a signal;
+  - members left in pi's own group once pi has exited and been reaped;
+  - a group whose seen members all exited while unseen ones remain;
+  - groups whose listing failed or passed its 2 s deadline;
+  - after a Zenro crash: tool groups live only in the adapter's memory, and reporting them
+    to the server needs a contract change, so leftover cleanup stops only pi's group.
+- Between the listing and the signal a group could, in theory, end and its id be reused;
+  a listing cannot close that window.
 - Extension tools that write files without going through `write`/`edit` are not guarded.
 - Steering is native in pi, but Zenro's adapter contract has no steer channel yet.
 - A dialog pi times out on its own stays shown in Zenro until the turn ends (the contract has
   no "withdrawn" event). The adapter drops it at pi's `timeout`, so the silence watchdog resumes.
+  It reads `timeout` the way pi and Node do: falsy means no timer, under 1 ms or above
+  2^31-1 ms fires at 1 ms. JSON turns pi's `Infinity` into `null`, read as no timer.
 - `reconcile` reads the file in append order; branches made later in pi's TUI are not followed.
 - pi turns a provider's missing cache counts into 0, so those zeros can't be told from unknown.
 - The pi version is not checked; pi older than 0.99.0 (no `disposition`) may hang on

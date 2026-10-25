@@ -16,7 +16,18 @@ pub fn file_url_path(url: &str) -> Option<String> {
         return None;
     }
 
+    if path.split('/').any(drive_like) {
+        return None;
+    }
+
     decoded(path)
+}
+
+/* WHATWG never pops a leading drive letter */
+fn drive_like(segment: &str) -> bool {
+    let bytes = segment.as_bytes();
+
+    bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':'
 }
 
 /* decodeURIComponent; pi rejects encoded slashes */
@@ -78,6 +89,9 @@ mod tests {
             "file:///a?q",
             "file:///a#f",
             "file:///c|/a",
+            "file:///c:/../refs/a.ts",
+            "file:///a/../C:/../x",
+            "file:///c:x/../y",
             "file://",
         ] {
             assert_eq!(file_url_path(url), None, "{url}");
