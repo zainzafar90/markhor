@@ -47,6 +47,9 @@ mod tool_groups;
 mod turn;
 mod usage;
 mod verdict;
+#[cfg(test)]
+#[path = "verdict-tests.rs"]
+mod verdict_tests;
 mod watchdog;
 mod wire;
 
