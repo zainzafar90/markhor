@@ -1,4 +1,10 @@
-import { runLength, scanMarkRun, urlEnd, type InlineScan } from "./markdown-mend-marks.ts";
+import {
+  runLength,
+  scanMarkRun,
+  urlEnd,
+  type InlineScan,
+  type UrlEnd,
+} from "./markdown-mend-marks.ts";
 
 /* renders as the link text: safeLinkHref rejects it */
 const PENDING_LINK = "]()";
@@ -40,16 +46,20 @@ function scanBracketClose(scan: InlineScan, text: string, at: number): number {
     return at + 1;
   }
 
-  const close = ending ? -1 : urlEnd(text, at + 2);
+  const url: UrlEnd = ending ? { kind: "typing" } : urlEnd(text, at + 2);
 
-  if (close === -1) {
+  if (url.kind === "typing") {
     scan.pendingUrl = at;
     return text.length;
   }
 
-  scan.lastContent = close;
+  if (url.kind === "not_url") {
+    return at + 1;
+  }
 
-  return close + 1;
+  scan.lastContent = url.at;
+
+  return url.at + 1;
 }
 
 function scanAt(scan: InlineScan, text: string, at: number): number {

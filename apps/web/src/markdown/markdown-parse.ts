@@ -4,7 +4,7 @@ import { gfm } from "micromark-extension-gfm";
 
 import { highlightLines } from "./markdown-highlight.ts";
 import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
-import { mendTail } from "./markdown-mend.ts";
+import { mendSource } from "./markdown-mend.ts";
 import type { MdBlock, MdDocument, MdInline, MdListItem, TableAlign } from "./markdown-tree.ts";
 
 type MdastRoot = ReturnType<typeof fromMarkdown>;
@@ -165,11 +165,8 @@ function parseRoot(source: string): MdastRoot {
   return fromMarkdown(source, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
 }
 
-/* only the last block may be half-written */
 function mendedBlocks(root: MdastRoot, source: string): MdBlock[] {
-  const last = root.children.at(-1);
-  const start = last?.position?.start.offset ?? -1;
-  const mended = last && start >= 0 ? mendTail(source.slice(start), last.type) : null;
+  const mended = mendSource(root, source);
 
   if (mended === null) {
     return blocks(root.children, 0);
@@ -177,10 +174,12 @@ function mendedBlocks(root: MdastRoot, source: string): MdBlock[] {
 
   /* references resolve against the whole text */
   if (root.children.some((node) => node.type === "definition")) {
-    return blocks(parseRoot(source.slice(0, start) + mended).children, 0);
+    return blocks(parseRoot(source.slice(0, mended.start) + mended.text).children, 0);
   }
 
-  return [...blocks(root.children.slice(0, -1), 0), ...blocks(parseRoot(mended).children, 0)];
+  const kept = blocks(root.children.slice(0, -1), 0);
+
+  return [...kept, ...blocks(parseRoot(mended.text).children, 0)];
 }
 
 /* pure: runs in the worker and in node tests */

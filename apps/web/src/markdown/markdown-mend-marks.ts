@@ -80,20 +80,27 @@ export function scanMarkRun(scan: InlineScan, text: string, at: number, run: num
   }
 }
 
-export function urlEnd(text: string, from: number): number {
+export type UrlEnd = { kind: "closed"; at: number } | { kind: "typing" } | { kind: "not_url" };
+
+/* a destination never holds a space */
+export function urlEnd(text: string, from: number): UrlEnd {
   let depth = 0;
 
   for (let at = from; at < text.length; at += 1) {
     const char = text.charAt(at);
 
+    if (SPACE.test(char)) {
+      return { kind: "not_url" };
+    }
+
     if (char === "(") {
       depth += 1;
     } else if (char === ")" && depth === 0) {
-      return at;
+      return { kind: "closed", at };
     } else if (char === ")") {
       depth -= 1;
     }
   }
 
-  return -1;
+  return { kind: "typing" };
 }
