@@ -1,10 +1,14 @@
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use tokio::time::{sleep, timeout};
 
+use crate::transcript::default_config_root;
+
 const LOCK_NAME: &str = ".oauth_refresh.lock";
+const SECURE_STORAGE_ENV: &str = "CLAUDE_SECURESTORAGE_CONFIG_DIR";
 /* a holder touches its lock every 5s */
 const LIVE_WINDOW: Duration = Duration::from_secs(20);
 /* the refresh request times out at 30s */
@@ -26,14 +30,8 @@ struct RefreshDirectory {
 
 impl RefreshLock {
     pub fn in_config(config_root: Option<&Path>) -> Self {
-        let home = std::env::var_os("HOME");
-        let root = match std::env::var_os("CLAUDE_SECURESTORAGE_CONFIG_DIR") {
-            Some(dir) if !dir.is_empty() => Some(PathBuf::from(dir)),
-            Some(_) => home
-                .filter(|home| !home.is_empty())
-                .map(|home| PathBuf::from(home).join(".claude")),
-            None => config_root.map(Path::to_path_buf),
-        };
+        let secure = std::env::var_os(SECURE_STORAGE_ENV);
+        let root = refresh_root(secure, std::env::var_os("HOME"), config_root);
 
         Self {
             root: root.map(|path| {
@@ -100,6 +98,18 @@ impl RefreshLock {
 
             sleep(POLL).await;
         }
+    }
+}
+
+/* the lock sits beside claude's credentials */
+fn refresh_root(
+    secure_storage: Option<OsString>,
+    home: Option<OsString>,
+    config_root: Option<&Path>,
+) -> Option<PathBuf> {
+    match secure_storage {
+        Some(dir) => default_config_root(Some(dir), home),
+        None => config_root.map(Path::to_path_buf),
     }
 }
 

@@ -1,47 +1,25 @@
 use std::os::unix::fs::symlink;
-use std::path::PathBuf;
-use std::process::Command;
+use std::path::{Path, PathBuf};
 
-use super::RefreshLock;
+use super::{RefreshLock, refresh_root};
 
 #[test]
 fn secure_storage_directory_precedes_config_and_empty_uses_home() {
-    if let Some(root) = std::env::var_os("ZENRO_REFRESH_PATH_TEST") {
-        let root = PathBuf::from(root);
-        let lock = RefreshLock::in_config(Some(&root.join("config")));
+    let home = Some("/home".into());
+    let config = Path::new("/config");
 
-        assert!(lock.held(), "credential directory refresh was missed");
-
-        return;
-    }
-
-    let root = tempfile::tempdir().unwrap();
-
-    for dir in ["config", "secure", "home/.claude"] {
-        std::fs::create_dir_all(root.path().join(dir)).unwrap();
-    }
-
-    for storage in [root.path().join("secure").into_os_string(), "".into()] {
-        let held_root = if storage.is_empty() {
-            root.path().join("home/.claude")
-        } else {
-            PathBuf::from(&storage)
-        };
-
-        std::fs::create_dir(held_root.join(".oauth_refresh.lock")).unwrap();
-
-        let status = Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "refresh_lock::path_tests::secure_storage_directory_precedes_config_and_empty_uses_home", "--nocapture"])
-            .env("ZENRO_REFRESH_PATH_TEST", root.path())
-            .env("HOME", root.path().join("home"))
-            .env("CLAUDE_SECURESTORAGE_CONFIG_DIR", storage)
-            .status()
-            .unwrap();
-
-        std::fs::remove_dir(held_root.join(".oauth_refresh.lock")).unwrap();
-
-        assert!(status.success(), "secure storage precedence was ignored");
-    }
+    assert_eq!(
+        refresh_root(Some("/secure".into()), home.clone(), Some(config)),
+        Some(PathBuf::from("/secure"))
+    );
+    assert_eq!(
+        refresh_root(Some("".into()), home.clone(), Some(config)),
+        Some(PathBuf::from("/home/.claude"))
+    );
+    assert_eq!(
+        refresh_root(None, home, Some(config)),
+        Some(config.to_path_buf())
+    );
 }
 
 #[test]

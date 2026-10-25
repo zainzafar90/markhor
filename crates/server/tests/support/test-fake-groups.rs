@@ -9,6 +9,7 @@ pub struct FakeGroups {
 
 impl FakeGroups {
     pub fn new() -> Self {
+        /* unix socket paths cap at 104 bytes */
         let directory = tempfile::Builder::new()
             .prefix("zenro-fakes-")
             .tempdir_in("/tmp")
