@@ -24,7 +24,7 @@
 }
 
 .transcript-row {
-  transition: background 600ms ease;
+  transition: background-color var(--motion-flash) var(--ease-float);
 }
 
 .transcript-row[data-focused] {

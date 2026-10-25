@@ -10,6 +10,7 @@ import { useFollowAnchor } from "./menu-follow-anchor.ts";
 import { MenuRow, type MenuRowItem } from "./menu-row.tsx";
 import { placeElement, type Align } from "./placement.ts";
 import { isRovingKey, rovingIndex, typeaheadIndex } from "./roving-keys.ts";
+import { useMenuExit } from "./use-menu-exit.ts";
 
 /* id: stable across label changes; checked set: a radio row */
 export type MenuItem = MenuRowItem;
@@ -29,9 +30,10 @@ export function Menu(props: {
   const menu = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const toggles = useRef<(HTMLButtonElement | null)[]>([]);
-  const { items, anchor, align = "end" } = props;
+  const { items, anchor, align = "end", onClose } = props;
+  const { close, closing } = useMenuExit(menu, onClose);
 
-  useFollowAnchor(menu, anchor, align, props.onClose);
+  useFollowAnchor(menu, anchor, align, close);
 
   /* once per open: re-renders must not steal focus */
   const opened = useRef(false);
@@ -82,17 +84,22 @@ export function Menu(props: {
     const current = onToggle >= 0 ? onToggle : buttons.current.findIndex(focused);
     const side = event.key === "ArrowRight" ? toggles.current[current] : null;
 
-    /* left and right move between a row and its toggle */
-    if (side || (onToggle >= 0 && event.key === "ArrowLeft")) {
+    if (closing.current) {
       event.preventDefault();
-      (side ?? buttons.current[current])?.focus();
       return;
     }
 
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      props.onClose(true);
+      close(true);
+      return;
+    }
+
+    /* left and right move between a row and its toggle */
+    if (side || (onToggle >= 0 && event.key === "ArrowLeft")) {
+      event.preventDefault();
+      (side ?? buttons.current[current])?.focus();
       return;
     }
 
@@ -124,7 +131,7 @@ export function Menu(props: {
       onKeyDown={onKeyDown}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
-          props.onClose(false);
+          close(false);
         }
       }}
     >
@@ -142,11 +149,11 @@ export function Menu(props: {
             focusedId.current = item.id;
           }}
           onPick={() => {
-            if (item.disabled) {
+            if (item.disabled || closing.current) {
               return;
             }
 
-            props.onClose(false);
+            close(false);
             item.run();
           }}
         />

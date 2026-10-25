@@ -90,17 +90,29 @@ DROP TABLE server_settings;
 UPDATE environment SET schema_version = 14;
 ";
 
-/* v15: no scripts, script runs or favourites */
-const BACK_TO_V15: &str = "
+/* v16: no scripts, script runs or favourites */
+const BACK_TO_V16: &str = "
 DROP TABLE model_favourites;
 DROP TABLE script_runs;
 DROP TABLE project_scripts;
+UPDATE environment SET schema_version = 16;
+";
+
+/* v15: no push subscriptions */
+const BACK_TO_V15: &str = "
+DROP TABLE push_subscriptions;
 UPDATE environment SET schema_version = 15;
 ";
 
 /* leaves the database exactly as v15 shaped it */
 pub fn undo_v16(conn: &Connection) {
+    undo_v17(conn);
     conn.execute_batch(BACK_TO_V15).unwrap();
+}
+
+/* leaves the database exactly as v16 shaped it */
+pub fn undo_v17(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V16).unwrap();
 }
 
 /* leaves the database exactly as v14 shaped it */

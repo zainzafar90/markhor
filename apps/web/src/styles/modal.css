@@ -14,11 +14,28 @@
 }
 
 .modal[open] {
-  animation: notice-in var(--motion) var(--ease-out);
+  animation: dialog-in var(--motion-dialog) var(--ease-float);
 }
 
 .modal::backdrop {
   background: var(--backdrop);
+}
+
+dialog::backdrop {
+  animation: fade-in var(--motion-dialog) var(--ease-float);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .modal-inner {

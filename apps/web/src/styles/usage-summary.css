@@ -42,7 +42,7 @@
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-raised);
-  transition: opacity 120ms ease;
+  transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
 .usage-table-wrap[data-busy="true"] {

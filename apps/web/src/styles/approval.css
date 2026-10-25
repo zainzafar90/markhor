@@ -85,7 +85,7 @@
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
-  animation: approval-spin 0.7s linear infinite;
+  animation: approval-spin var(--motion-spin) linear infinite;
 }
 
 @keyframes approval-spin {
