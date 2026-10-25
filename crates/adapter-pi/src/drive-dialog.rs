@@ -20,7 +20,7 @@ impl Driver {
                 self.stdin.send(dialog_value_line(&id, &answer));
             }
             Dialog::Ask { pending, event } => {
-                if self.facts.interrupted {
+                if self.facts.interrupted || self.wake_open {
                     self.stdin.send(pending.refusal_line());
 
                     return;

@@ -35,6 +35,8 @@ mod normalize;
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
 mod outbox;
+#[path = "parked-pi.rs"]
+mod parked_pi;
 #[path = "pi-version.rs"]
 mod pi_version;
 #[path = "prompt-images.rs"]

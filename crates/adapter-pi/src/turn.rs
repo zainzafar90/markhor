@@ -10,6 +10,7 @@ use crate::adapter::Timeouts;
 use crate::drive_state::{Channels, Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::group::ProcessGroup;
+use crate::parked_pi::{ParkedPi, Resumed};
 use crate::reference::ReferenceGuard;
 use crate::stderr_drain::StderrDrain;
 use crate::warm_pi::{Agent, LivePi, park};
@@ -19,7 +20,7 @@ pub struct TurnSetup {
     pub images: Vec<Value>,
     pub guard: ReferenceGuard,
     pub agent: Agent,
-    pub parking: Arc<Parking<LivePi>>,
+    pub parking: Arc<Parking<ParkedPi>>,
     pub events: mpsc::Sender<AdapterEvent>,
     pub channels: Channels,
     pub timeouts: Timeouts,
@@ -37,10 +38,17 @@ pub async fn run_turn(setup: TurnSetup) {
         timeouts,
     } = setup;
 
-    let mut live = match agent {
-        Agent::Warm(live) => live,
+    let (mut live, wake_open) = match agent {
+        Agent::Warm(parked) => match parked.resume().await {
+            Some(Resumed { live, wake_open }) => (live, wake_open),
+            None => {
+                send_end(&events, Some(TurnEnd::failed("the warm agent was lost"))).await;
+
+                return;
+            }
+        },
         Agent::Cold { group, extension } => match LivePi::attach(group, extension) {
-            Ok(live) => live,
+            Ok(live) => (live, false),
             Err(failed) => {
                 let (mut group, _extension) = *failed;
 
@@ -66,12 +74,16 @@ pub async fn run_turn(setup: TurnSetup) {
         guard,
     );
 
+    driver.wake_open = wake_open;
+
     let outcome = driver.drive(&mut live.lines, &live.group).await;
 
     if parkable(&outcome, &driver, &live.group) && driver.flush().await {
         live.stdin = driver.stdin.take();
 
-        return park(&parking, driver.request.conversation_id, live, &events).await;
+        let chat = driver.request.conversation_id;
+
+        return park(&parking, chat, live, &events, timeouts).await;
     }
 
     driver.stdin.close();
@@ -123,6 +135,7 @@ fn parkable(outcome: &Outcome, driver: &Driver, group: &ProcessGroup) -> bool {
     driver.request.keep_warm
         && completed
         && !driver.exited
+        && !driver.session_switched
         && driver.pending.is_empty()
         && !driver.steers.awaiting_answer()
         && group.alive()

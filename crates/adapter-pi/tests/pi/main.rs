@@ -17,3 +17,5 @@ mod startup;
 mod steer;
 mod turn;
 mod warm;
+#[path = "warm-parked.rs"]
+mod warm_parked;
