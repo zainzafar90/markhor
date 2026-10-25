@@ -1,0 +1,74 @@
+use serde_json::Value;
+use zenro_contract::adapter::AdapterEvent;
+
+use super::Normalizer;
+use crate::items::{ToolItem, tool_item};
+use crate::wire::text_at;
+
+impl Normalizer {
+    pub fn file_changes(&self, item_id: &str) -> Option<&Value> {
+        self.file_changes.get(item_id)
+    }
+
+    pub fn declined(&mut self, tool: &ToolItem, output: &str) -> Vec<AdapterEvent> {
+        self.declined.insert(tool.id.clone());
+
+        let mut events = self.open(tool);
+
+        events.push(AdapterEvent::ToolResult {
+            tool_id: tool.id.clone(),
+            is_error: true,
+            output: output.to_owned(),
+        });
+
+        events
+    }
+
+    fn open(&mut self, tool: &ToolItem) -> Vec<AdapterEvent> {
+        if !self.called.insert(tool.id.clone()) {
+            return Vec::new();
+        }
+
+        vec![tool.call()]
+    }
+
+    pub(super) fn item_started(&mut self, item: &Value) -> Vec<AdapterEvent> {
+        let Some(tool) = tool_item(item) else {
+            return Vec::new();
+        };
+
+        if let Some(changes) = item.get("changes").filter(|_| tool.name == "fileChange") {
+            self.file_changes.insert(tool.id.clone(), changes.clone());
+        }
+
+        self.open(&tool)
+    }
+
+    pub(super) fn item_completed(&mut self, item: &Value) -> Vec<AdapterEvent> {
+        if text_at(item, "/type") == "agentMessage" {
+            return self.unstreamed_text(item);
+        }
+
+        let Some(tool) = tool_item(item) else {
+            return Vec::new();
+        };
+
+        let mut events = self.open(&tool);
+
+        if !self.declined.contains(&tool.id) {
+            events.push(tool.result());
+        }
+
+        events
+    }
+
+    fn unstreamed_text(&self, item: &Value) -> Vec<AdapterEvent> {
+        let text = text_at(item, "/text");
+
+        if text.is_empty() || self.streamed.contains(text_at(item, "/id")) {
+            return Vec::new();
+        }
+
+        vec![AdapterEvent::TextDelta(text.to_owned())]
+    }
+}
