@@ -8,7 +8,7 @@ import { rejected, rig, settle, tick } from "./model-saver-test-rig.ts";
 
 test("a remount reuses the chat's saver so an old queue cannot revive", async () => {
   const r = await rig("haiku", "remount");
-  const mount = () => chatModelSaver("remount", r.deps);
+  const mount = () => chatModelSaver("remount", r.deps, 1);
 
   mount().choose("opus");
   await tick();

@@ -1,12 +1,60 @@
 import { modelSaver, type ModelSaver } from "./model-saver.ts";
 import type { SaverDeps } from "./model-saver-list.ts";
 
-type Owned = { saver: ModelSaver; deps: SaverDeps };
+export const SAVER_GRACE_MS = 30_000;
+
+type Owned = { saver: ModelSaver; deps: SaverDeps; observers: number };
 
 const owned = new Map<string, Owned>();
 
+/* never drop a write in flight or unresolved */
+function releaseLater(key: string, entry: Owned, graceMs: number): void {
+  setTimeout(() => {
+    const unwatched = owned.get(key) === entry && entry.observers === 0;
+
+    if (unwatched && entry.saver.settled()) {
+      owned.delete(key);
+    }
+  }, graceMs);
+}
+
+function own(key: string, deps: SaverDeps, graceMs: number): Owned {
+  const inner = modelSaver(() => entry.deps);
+  const entry: Owned = {
+    deps,
+    observers: 0,
+    saver: {
+      ...inner,
+      subscribe(listener) {
+        const stop = inner.subscribe(listener);
+
+        entry.observers += 1;
+
+        return () => {
+          stop();
+          entry.observers -= 1;
+          releaseLater(key, entry, graceMs);
+        };
+      },
+    },
+  };
+
+  inner.subscribe(() => {
+    if (entry.observers === 0) {
+      releaseLater(key, entry, graceMs);
+    }
+  });
+  releaseLater(key, entry, graceMs);
+
+  return entry;
+}
+
 /* outlives composer remounts: one queue per chat */
-export function chatModelSaver(envKey: string, deps: SaverDeps): ModelSaver {
+export function chatModelSaver(
+  envKey: string,
+  deps: SaverDeps,
+  graceMs = SAVER_GRACE_MS,
+): ModelSaver {
   const key = JSON.stringify([envKey, deps.conversationId]);
   const found = owned.get(key);
 
@@ -15,7 +63,7 @@ export function chatModelSaver(envKey: string, deps: SaverDeps): ModelSaver {
     return found.saver;
   }
 
-  const entry: Owned = { saver: modelSaver(() => entry.deps), deps };
+  const entry = own(key, deps, graceMs);
 
   owned.set(key, entry);
   return entry.saver;
