@@ -8,7 +8,12 @@ import { conversationsKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { applyMark } from "./chat-marks.ts";
 
-export type ChatMarker = (envKey: string, conversationId: string, change: MarkChange) => void;
+/* resolves true once the server saved it */
+export type ChatMarker = (
+  envKey: string,
+  conversationId: string,
+  change: MarkChange,
+) => Promise<boolean>;
 
 function patchMarks(
   queryClient: QueryClient,
@@ -37,14 +42,14 @@ export function useChatMarks(): ChatMarker {
 
       if (!session) {
         console.warn("zenro: chat mark skipped; server no longer paired", { envKey });
-        return;
+        return Promise.resolve(false);
       }
 
       void queryClient.cancelQueries({ queryKey });
       patchMarks(queryClient, envKey, conversationId, change);
-      void session.api.markConversation(conversationId, change).then((result) => {
+      return session.api.markConversation(conversationId, change).then((result) => {
         if (result.kind === "ok") {
-          return;
+          return true;
         }
 
         console.warn("zenro: chat mark not saved", {
@@ -52,6 +57,7 @@ export function useChatMarks(): ChatMarker {
           reason: failureMessage(result, session.reportUnauthorized),
         });
         void queryClient.invalidateQueries({ queryKey });
+        return false;
       });
     },
     [environments, queryClient],

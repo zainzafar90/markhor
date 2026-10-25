@@ -54,7 +54,7 @@ export function AppShell(props: {
   const { setMode } = sidebar;
   const { close: closeDrawer } = drawer;
 
-  useChatAttention(sidebar, view.kind === "chat" ? selected : null);
+  useChatAttention(sidebar);
   useEffect(prefetchDeferredChunks, []);
 
   useEffect(() => {

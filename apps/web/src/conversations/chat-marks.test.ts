@@ -14,9 +14,15 @@ test("a chat is unread only when its output is newer than the shared seen point"
 });
 
 test("an open chat marks its newest output seen only while the page is visible", () => {
-  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true), 12);
-  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, false), null);
-  assert.equal(seenTarget({ output_seq: 10, marks: SEEN }, true), null);
+  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, 12), 12);
+  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, false, 12), null);
+  assert.equal(seenTarget({ output_seq: 10, marks: SEEN }, true, 12), null);
+});
+
+test("output the transcript hasn't loaded or shown yet isn't marked seen", () => {
+  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, null), null);
+  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, 11), null);
+  assert.equal(seenTarget({ output_seq: 12, marks: SEEN }, true, 15), 12);
 });
 
 test("a snooze hides until newer output or its wake time, whichever comes first", () => {
