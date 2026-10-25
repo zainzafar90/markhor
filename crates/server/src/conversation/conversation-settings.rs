@@ -10,10 +10,10 @@ use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
-/* Codex stays off until measured */
+/* Codex off until measured; pi has none */
 pub fn default_subagents(harness: Harness) -> Subagents {
     match harness {
-        Harness::Codex => Subagents::Off,
+        Harness::Codex | Harness::Pi => Subagents::Off,
         Harness::Claude | Harness::Opencode | Harness::Fake => Subagents::On,
     }
 }

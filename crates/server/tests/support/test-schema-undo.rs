@@ -34,8 +34,30 @@ ALTER TABLE conversations DROP COLUMN subagents;
 UPDATE environment SET schema_version = 8;
 ";
 
+const NARROW_HARNESS_CHECKS: &str = "
+UPDATE sqlite_schema
+SET sql = replace(sql, '''opencode'', ''pi'', ''fake''', '''opencode'', ''fake''')
+WHERE type = 'table' AND name IN ('conversations', 'projects');
+";
+
+/* leaves the database exactly as v9 shaped it */
+pub fn undo_v10(conn: &Connection) {
+    let version: i64 = conn
+        .query_row("PRAGMA schema_version", [], |row| row.get(0))
+        .unwrap();
+
+    conn.execute_batch("PRAGMA writable_schema = ON").unwrap();
+    conn.execute_batch(NARROW_HARNESS_CHECKS).unwrap();
+    conn.execute_batch(&format!("PRAGMA schema_version = {}", version + 10))
+        .unwrap();
+    conn.execute_batch("PRAGMA writable_schema = OFF").unwrap();
+    conn.execute("UPDATE environment SET schema_version = 9", [])
+        .unwrap();
+}
+
 /* leaves the database exactly as v8 shaped it */
 pub fn undo_v9(conn: &Connection) {
+    undo_v10(conn);
     conn.execute_batch(BACK_TO_V8).unwrap();
 }
 

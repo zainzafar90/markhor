@@ -53,6 +53,10 @@ fn unknown_harness_is_rejected() {
     let mut body = read_fixture("conversation-create-with-harness");
     body["harness"] = Value::String("pi".to_owned());
 
+    assert!(serde_json::from_value::<CreateConversation>(body.clone()).is_ok());
+
+    body["harness"] = Value::String("gpt".to_owned());
+
     assert!(serde_json::from_value::<CreateConversation>(body).is_err());
 }
 

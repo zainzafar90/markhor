@@ -9,7 +9,7 @@ CREATE TABLE projects (
     name TEXT NOT NULL CHECK (name <> ''),
     path TEXT NOT NULL CHECK (path <> ''),
     default_harness TEXT NOT NULL
-        CHECK (default_harness IN ('claude', 'codex', 'opencode', 'fake')),
+        CHECK (default_harness IN ('claude', 'codex', 'opencode', 'pi', 'fake')),
     created_at TEXT NOT NULL,
     last_active_at TEXT NOT NULL,
     removed_at TEXT

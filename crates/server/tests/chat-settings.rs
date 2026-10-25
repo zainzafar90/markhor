@@ -25,8 +25,13 @@ async fn create(client: &Client, body: serde_json::Value) -> ConversationCreated
 #[tokio::test]
 async fn codex_starts_off_others_on_and_a_choice_wins() {
     let dir = tempfile::tempdir().unwrap();
-    let fakes = [Harness::Claude, Harness::Codex, Harness::Opencode]
-        .map(|harness| (harness, FakeAdapter::new(Barriers::new())));
+    let fakes = [
+        Harness::Claude,
+        Harness::Codex,
+        Harness::Opencode,
+        Harness::Pi,
+    ]
+    .map(|harness| (harness, FakeAdapter::new(Barriers::new())));
     let server = TestServer::start_harnesses(dir.path(), fakes.to_vec());
     let client = server.client();
 
@@ -34,6 +39,7 @@ async fn codex_starts_off_others_on_and_a_choice_wins() {
         ("claude", Subagents::On),
         ("codex", Subagents::Off),
         ("opencode", Subagents::On),
+        ("pi", Subagents::Off),
     ] {
         let id = ConversationId::new_v7();
         let body = json!({ "conversation_id": id, "harness": harness });

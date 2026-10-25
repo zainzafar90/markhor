@@ -166,7 +166,7 @@ test("environment needs at least one known harness", () => {
   const fixture = loadFixture("environment.json");
   assert.ok(isObject(fixture));
 
-  assert.deepEqual(readEnvironmentInfo(fixture).harnesses, ["claude", "codex"]);
+  assert.deepEqual(readEnvironmentInfo(fixture).harnesses, ["claude", "codex", "pi"]);
   assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: [] }).ok, false);
   assert.equal(parseWith(readEnvironmentInfo, { ...fixture, harnesses: ["gpt"] }).ok, false);
 });

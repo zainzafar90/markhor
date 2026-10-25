@@ -4,6 +4,7 @@ use zenro_adapter_claude::ClaudeAdapter;
 use zenro_adapter_codex::CodexAdapter;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_adapter_opencode::OpenCodeAdapter;
+use zenro_adapter_pi::PiAdapter;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
 
@@ -60,5 +61,6 @@ fn build_adapter(harness: Harness, barriers: Arc<Barriers>) -> Result<Arc<dyn Ad
         Harness::Codex => Arc::new(CodexAdapter::from_env()),
         Harness::Fake => FakeAdapter::from_env(barriers)?,
         Harness::Opencode => Arc::new(OpenCodeAdapter::from_env()),
+        Harness::Pi => Arc::new(PiAdapter::from_env()),
     })
 }
