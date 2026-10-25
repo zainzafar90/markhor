@@ -49,8 +49,11 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 - Reference folders: when a turn has references, Zenro loads a tiny extension
   (`extension/reference-guard.ts`, written to a private temp folder per turn) that sends every
   `write` and `edit` path to the adapter through an `input` dialog. The adapter resolves it the way
-  pi does (`@` prefix, `~`, unicode spaces, `file://`) and answers `allow` or a denial, which
-  pi returns to the model as a blocked tool call. No answer blocks the write. The extension
+  pi does (`@` prefix, `~` via Node's `path.join`, unicode spaces, `file://`), then follows every
+  symlink, dangling ones too (40 at most), and answers `allow` or a denial, which pi returns to
+  the model as a blocked tool call. Spellings it cannot match exactly (`~` without `HOME`, file
+  URLs with a drive-letter segment such as `c:`) and paths it cannot inspect are denied. No
+  answer blocks the write. The extension
   also registers a `zenro-reference-guard` command; the adapter checks `get_commands` before
   the prompt and fails the turn if pi did not load it.
 - Sub-agents: pi has none built in, so the chat setting is a no-op.

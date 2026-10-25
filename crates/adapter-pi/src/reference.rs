@@ -1,7 +1,10 @@
-use std::path::{Component, Path, PathBuf};
+use std::io;
+use std::path::{Path, PathBuf};
 
 use zenro_contract::adapter::AdapterError;
 use zenro_contract::project::ReferenceDir;
+
+use crate::reference_resolve::resolved;
 
 /* roots are canonical; compare canonical targets only */
 #[derive(Debug, Default, Clone)]
@@ -27,17 +30,19 @@ impl ReferenceGuard {
         &self.roots
     }
 
-    pub fn guarded_root(&self, raw: &str) -> Option<&Path> {
+    /* Err: inspection failed; callers must deny */
+    pub fn guarded_root(&self, raw: &str) -> io::Result<Option<&Path>> {
         if self.roots.is_empty() || raw.is_empty() {
-            return None;
+            return Ok(None);
         }
 
-        let target = resolved(&self.cwd.join(raw));
+        let target = resolved(&self.cwd.join(raw))?;
 
-        self.roots
+        Ok(self
+            .roots
             .iter()
             .find(|root| target.starts_with(root))
-            .map(PathBuf::as_path)
+            .map(PathBuf::as_path))
     }
 }
 
@@ -72,38 +77,4 @@ fn canonical_root(path: &str) -> Result<PathBuf, AdapterError> {
     }
 
     Ok(root)
-}
-
-/* lexical first, like pi's path.resolve */
-fn resolved(path: &Path) -> PathBuf {
-    let lexical = lexical(path);
-
-    for existing in lexical.ancestors() {
-        let Ok(real) = existing.canonicalize() else {
-            continue;
-        };
-
-        let Ok(rest) = lexical.strip_prefix(existing) else {
-            continue;
-        };
-
-        return real.join(rest);
-    }
-
-    lexical
-}
-
-fn lexical(path: &Path) -> PathBuf {
-    path.components()
-        .fold(PathBuf::new(), |mut out, component| {
-            match component {
-                Component::ParentDir => {
-                    out.pop();
-                }
-                Component::CurDir => {}
-                other => out.push(other),
-            }
-
-            out
-        })
 }

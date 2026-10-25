@@ -31,6 +31,8 @@ mod reconcile;
 mod reference;
 #[path = "reference-path.rs"]
 mod reference_path;
+#[path = "reference-resolve.rs"]
+mod reference_resolve;
 #[cfg(test)]
 #[path = "reference-tests.rs"]
 mod reference_tests;
