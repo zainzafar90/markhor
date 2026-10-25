@@ -1,8 +1,10 @@
 use std::collections::VecDeque;
 use std::process::ExitStatus;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+use tokio::sync::watch;
 
 use crate::stderr_redact::redact_line;
 
@@ -10,10 +12,35 @@ const KEEP_LINES: usize = 12;
 const KEEP_LINE_CHARS: usize = 300;
 
 /* the agent's last stderr lines, secrets redacted */
-#[derive(Debug, Clone, Default)]
-pub struct StderrTail(Arc<Mutex<VecDeque<String>>>);
+#[derive(Debug, Clone)]
+pub struct StderrTail {
+    lines: Arc<Mutex<VecDeque<String>>>,
+    /* true once the drain reached EOF */
+    drained: Arc<watch::Sender<bool>>,
+}
+
+impl Default for StderrTail {
+    fn default() -> Self {
+        Self {
+            lines: Arc::default(),
+            drained: Arc::new(watch::channel(false).0),
+        }
+    }
+}
 
 impl StderrTail {
+    /* bounded: detached tools may hold stderr open */
+    pub async fn settled(&self, within: Duration) {
+        let mut drained = self.drained.subscribe();
+
+        if tokio::time::timeout(within, drained.wait_for(|done| *done))
+            .await
+            .is_err()
+        {
+            tracing::debug!("agent stderr still open after its exit");
+        }
+    }
+
     pub fn push(&self, line: &str) {
         let line = line.trim_end();
 
@@ -22,7 +49,7 @@ impl StderrTail {
         }
 
         let kept: String = redact_line(line).chars().take(KEEP_LINE_CHARS).collect();
-        let mut lines = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut lines = self.lines.lock().unwrap_or_else(PoisonError::into_inner);
 
         if lines.len() == KEEP_LINES {
             lines.pop_front();
@@ -33,7 +60,7 @@ impl StderrTail {
 
     /* None: the agent wrote no stderr */
     pub fn text(&self) -> Option<String> {
-        let lines = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let lines = self.lines.lock().unwrap_or_else(PoisonError::into_inner);
 
         if lines.is_empty() {
             return None;
@@ -53,6 +80,11 @@ impl StderrTail {
 
 /* lossy lines: a bad byte never stops the drain */
 pub async fn drain_stderr<R: AsyncRead + Unpin>(stderr: R, tail: StderrTail, agent: &'static str) {
+    read_lines(stderr, &tail, agent).await;
+    tail.drained.send_replace(true);
+}
+
+async fn read_lines<R: AsyncRead + Unpin>(stderr: R, tail: &StderrTail, agent: &'static str) {
     let mut reader = BufReader::new(stderr);
     let mut line = Vec::new();
 

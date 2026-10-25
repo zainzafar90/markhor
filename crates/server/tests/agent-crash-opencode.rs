@@ -9,13 +9,11 @@ use tempfile::TempDir;
 use zenro_adapter_opencode::prompt_message_id;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::RunId;
 
 use support::agent_crash::{
-    AgentRun, adapter_fixture, assert_settled, crash_agent, read_lines, recovered_text, run_end,
-    unix_millis,
+    AgentRun, adapter_fixture, assert_settled, crash_agent, dispatched_run_id, read_lines,
+    recovered_text, run_end, unix_millis,
 };
-use support::recovery::database;
 
 const PROMPT: &str = "Say hello";
 
@@ -164,20 +162,11 @@ async fn opencode_kill_9_with_a_finished_turn_recovers_it() {
     assert!(history.iter().all(|request| request["method"] == "GET"));
 }
 
-/* the id the adapter minted from the run */
-fn minted_id(data: &std::path::Path) -> String {
-    let run_id: String = database(data)
-        .query_row("SELECT run_id FROM run_dispatches", [], |row| row.get(0))
-        .unwrap();
-
-    prompt_message_id(RunId(uuid::Uuid::parse_str(&run_id).unwrap()))
-}
-
 #[tokio::test]
 async fn opencode_kill_9_finds_the_turn_by_its_minted_id_though_the_text_differs() {
     let rig = Rig::new(None);
     let crash = crash_agent(&rig.run(true), || {
-        let id = minted_id(rig.data.path());
+        let id = prompt_message_id(dispatched_run_id(rig.data.path()));
 
         rig.script_finished_history(&id, "Reference (read-only): /refs\n\nSay hello")
     })
