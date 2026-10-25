@@ -42,6 +42,8 @@ struct Data {
     #[serde(default)]
     title: String,
     #[serde(default)]
+    attempt: u64,
+    #[serde(default)]
     fields: Value,
     /* form.created nests its id and session */
     #[serde(default)]
@@ -99,6 +101,10 @@ fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
             None => BusEvent::Ignored,
         },
         "session.compaction.ended" => BusEvent::Compacted,
+        "session.retry.scheduled" => BusEvent::Retry {
+            attempt: data.attempt,
+            failure: Failure::of(&data.error),
+        },
         "session.usage.updated" => counted().map_or(BusEvent::Ignored, BusEvent::SessionTotal),
         "session.usage.recorded" if !frame_id.is_empty() => match counted() {
             Some(tokens) => BusEvent::SideUsage {

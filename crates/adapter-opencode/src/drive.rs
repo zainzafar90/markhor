@@ -145,7 +145,7 @@ impl Driver {
                 _ = sleep_until(grace), if self.interrupt_deadline.is_some() => {
                     return Outcome::InterruptTimedOut;
                 }
-                _ = sleep_until(watchdog), if !self.facts.interrupted && !self.waiting() => {
+                _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return Outcome::NoResult(Some(format!("no output for {:?}", self.timeouts.silence)));
                 }
                 _ = became_true(&mut self.live.exited) => return Outcome::NoResult(None),
