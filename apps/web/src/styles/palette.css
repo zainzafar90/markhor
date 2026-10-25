@@ -14,7 +14,7 @@
 .palette[open] {
   display: flex;
   flex-direction: column;
-  animation: notice-in var(--motion) var(--ease-out);
+  animation: dialog-in var(--motion-dialog) var(--ease-float);
 }
 
 .palette::backdrop {

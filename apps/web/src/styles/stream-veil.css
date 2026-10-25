@@ -1,0 +1,32 @@
+/* opacity only; --veil-ink keeps a span's own colour */
+::highlight(stream-veil-0) {
+  color: color-mix(in srgb, var(--veil-ink, var(--text)) 6%, transparent);
+}
+
+::highlight(stream-veil-1) {
+  color: color-mix(in srgb, var(--veil-ink, var(--text)) 19%, transparent);
+}
+
+::highlight(stream-veil-2) {
+  color: color-mix(in srgb, var(--veil-ink, var(--text)) 31%, transparent);
+}
+
+::highlight(stream-veil-3) {
+  color: color-mix(in srgb, var(--veil-ink, var(--text)) 44%, transparent);
+}
+
+::highlight(stream-veil-4) {
+  color: color-mix(in srgb, var(--veil-ink, var(--text)) 56%, transparent);
+}
+
+::highlight(stream-veil-5) {
+  color: color-mix(in srgb, var(--veil-ink, var(--text)) 69%, transparent);
+}
+
+::highlight(stream-veil-6) {
+  color: color-mix(in srgb, var(--veil-ink, var(--text)) 81%, transparent);
+}
+
+::highlight(stream-veil-7) {
+  color: color-mix(in srgb, var(--veil-ink, var(--text)) 94%, transparent);
+}

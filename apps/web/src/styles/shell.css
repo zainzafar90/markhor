@@ -85,7 +85,7 @@
 .connection-connecting .connection-dot,
 .connection-reconnecting .connection-dot {
   background: var(--tone-amber);
-  animation: pulse 1.2s ease-in-out infinite;
+  animation: pulse var(--motion-pulse) ease-in-out infinite;
 }
 
 .connection-offline .connection-dot {
@@ -116,7 +116,7 @@
   box-shadow: var(--shadow-raised);
   color: var(--text-muted);
   font-size: var(--text-sm);
-  animation: notice-in var(--motion) var(--ease-out);
+  animation: notice-in var(--motion-in) var(--ease-float);
 }
 
 @keyframes notice-in {
@@ -139,6 +139,21 @@
   z-index: 20;
   border: 0;
   background: var(--backdrop);
+  animation: fade-in var(--motion-pane) var(--ease-pane);
+}
+
+/* paint only: the grid column lands at once */
+@media (min-width: 641px) {
+  .right-pane {
+    animation: pane-in var(--motion-pane) var(--ease-pane);
+  }
+}
+
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    translate: 8px 0;
+  }
 }
 
 @media (max-width: 640px) {
@@ -153,7 +168,7 @@
     width: min(86vw, 320px);
     box-shadow: var(--shadow-raised);
     transform: translateX(-105%);
-    transition: transform var(--motion) var(--ease-out);
+    transition: transform var(--motion-pane) var(--ease-pane);
   }
 
   .app[data-drawer="open"] .sidebar-wrap {

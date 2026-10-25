@@ -93,7 +93,7 @@
   display: block;
   height: 100%;
   background: var(--tone-green);
-  transition: inline-size 240ms ease;
+  transition: inline-size var(--motion-pane) var(--ease-pane);
 }
 
 .usage-window[data-level="warning"] .usage-meter-fill {
