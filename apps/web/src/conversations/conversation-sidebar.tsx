@@ -1,13 +1,12 @@
 import type { ReactElement } from "react";
 
 import { ConnectionDot } from "../connection/connection-status.tsx";
-import type { SearchHit } from "../contract/search-contract.ts";
 import type { HarnessChoice } from "../harness/use-harness-picker.ts";
-import { SidebarSearch } from "../search/sidebar-search.tsx";
+import { PALETTE_KEYS } from "../palette/use-palette-hotkey.ts";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { ConversationList } from "./conversation-list.tsx";
 import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
-import { PlusIcon, SidebarRail, type SidebarMode } from "./sidebar-rail.tsx";
+import { PlusIcon, SearchIcon, SidebarRail, type SidebarMode } from "./sidebar-rail.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
 import { SidebarSettings } from "./sidebar-settings.tsx";
 
@@ -19,13 +18,11 @@ export type SidebarProps = {
   harness: HarnessChoice;
   mode: SidebarMode;
   archivedOpen: boolean;
-  searchFocusRequest: number;
   filter: ProjectFilterState;
   onMode(mode: SidebarMode): void;
   onSearch(): void;
   onArchived(): void;
   onCreate(): void;
-  onOpenHit(hit: SearchHit): void;
   onOpenWorktrees(envKey: string): void;
 };
 
@@ -61,10 +58,21 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
               {IS_MAC ? "⌘N" : "Ctrl N"}
             </kbd>
           </button>
-          <SidebarSearch focusRequest={props.searchFocusRequest} onOpenHit={props.onOpenHit}>
-            {props.filter.open && <ProjectFilter filter={props.filter} />}
-            <ConversationList items={props.items} load={props.load} />
-          </SidebarSearch>
+          <button
+            type="button"
+            className="sidebar-action"
+            aria-haspopup="dialog"
+            aria-keyshortcuts={PALETTE_KEYS.aria}
+            onClick={props.onSearch}
+          >
+            <SearchIcon />
+            <span>Search</span>
+            <kbd className="kbd" aria-hidden="true">
+              {PALETTE_KEYS.cap}
+            </kbd>
+          </button>
+          {props.filter.open && <ProjectFilter filter={props.filter} />}
+          <ConversationList items={props.items} load={props.load} />
         </div>
         {props.mode === "settings" && (
           <SidebarSettings

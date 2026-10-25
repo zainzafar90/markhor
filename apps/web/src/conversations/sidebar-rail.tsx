@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { ArchiveIcon, Icon } from "../art/icon.tsx";
+import { PALETTE_KEYS } from "../palette/use-palette-hotkey.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 
 export type SidebarMode = "chats" | "settings";
@@ -49,8 +50,6 @@ function SettingsIcon(): ReactElement {
   );
 }
 
-const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
-
 function RailButton(props: {
   label: string;
   pressed?: boolean;
@@ -81,11 +80,7 @@ export function SidebarRail(props: RailProps & { className: string }): ReactElem
       <RailButton label="Chats" pressed={props.mode === "chats"} onClick={props.onChats}>
         <ChatIcon />
       </RailButton>
-      <RailButton
-        label="Search"
-        keys={IS_MAC ? { aria: "Meta+K", cap: "⌘K" } : { aria: "Control+K", cap: "Ctrl K" }}
-        onClick={props.onSearch}
-      >
+      <RailButton label="Search and commands" keys={PALETTE_KEYS} onClick={props.onSearch}>
         <SearchIcon />
       </RailButton>
       <span className="rail-spacer" />

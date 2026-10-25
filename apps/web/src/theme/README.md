@@ -6,25 +6,49 @@ comes from one of the role variables below (a test, `theme-tokens.test.ts`, fail
 
 ## Files
 
-| File                  | What it holds                                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `theme-roles.ts`      | `THEME_ROLES`, the role list, and the `Theme` type (`name`, `label`, `scheme`, `colors`).                                                        |
-| `theme-builtins.ts`   | `LIGHT_THEME` and `DARK_THEME`. Mirrored in `styles/tokens.css` as `light-dark(light, dark)`.                                                    |
-| `theme-choice.ts`     | The per-device choice (`system`, `light`, `dark`, `named`), stored under `localStorage["zenro.theme"]` behind try/catch, and `applyThemeChoice`. |
-| `theme-contrast.ts`   | WCAG contrast ratio and the foreground/background pairs the UI paints. Every built-in pair is ≥ 4.5:1.                                           |
-| `use-theme-choice.ts` | `applySavedTheme()` (runs before first render) and the `useThemeChoice` hook.                                                                    |
-| `theme-picker.tsx`    | System / Light / Dark segmented control in Settings.                                                                                             |
+| File                                                            | What it holds                                                                                                |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `theme-roles.ts`                                                | `THEME_ROLES`, the role list, and the `Theme` type (`name`, `label`, `scheme`, `colors`).                    |
+| `theme-builtins.ts`                                             | `LIGHT_THEME` and `DARK_THEME`. Mirrored in `styles/tokens.css` as `light-dark(light, dark)`.                |
+| `theme-named.ts`                                                | Twelve named palettes (Zeron, Catppuccin, Tokyo Night, Dracula, GitHub, Ayu), derived on first use.          |
+| `theme-derive.ts`                                               | Seed (ground, ink, accent, tones, syntax) to all 42 roles; raises any failing foreground.                    |
+| `theme-mix.ts`                                                  | Hex normalising, mixing, alpha flattening and `raiseContrast`.                                               |
+| `theme-choice.ts`                                               | The choice (`system`, `light`, `dark`, `named`) under `localStorage["zenro.theme"]`, and `applyThemeChoice`. |
+| `theme-store.ts`                                                | The app-lifetime owner of the choice and custom themes; storage only persists it.                            |
+| `theme-contrast.ts`                                             | WCAG ratios; text pairs ≥ 4.5:1, focus and selection indicators ≥ 3:1.                                       |
+| `theme-custom.ts`                                               | Imported themes under `localStorage["zenro.custom-themes"]`, at most 24, validated on read.                  |
+| `theme-jsonc.ts`, `theme-vscode*.ts`                            | VS Code theme import: JSONC, key map, nearest built-in fallback, warnings.                                   |
+| `theme-picker.tsx`, `theme-list.tsx`, `theme-import-dialog.tsx` | Settings: mode, named list, import.                                                                          |
 
 ## How a theme is applied
 
+- **Boot:** an inline script in `index.html` applies the saved choice before first paint. For a named theme it
+  reads the roles the store cached under `zenro.theme-vars`. `applySavedTheme()` then applies it again.
 - **System:** no `data-theme` on `<html>`; `color-scheme: light dark` lets each `light-dark()` follow the OS.
 - **Light / Dark:** `data-theme="light"` or `"dark"` pins `color-scheme`; the same `light-dark()` values resolve.
-- **Named (imported):** `data-theme` is set to the theme's `scheme`, and every role is set as an inline custom
-  property on `<html>` (`--bg: #…`). Inline values beat `tokens.css`. A named choice whose theme is not installed
-  falls back to System and logs a warning.
+- **Named:** `data-theme` is set to the theme's `scheme`, and every role is set as an inline custom property on
+  `<html>` (`--bg: #…`). Inline values beat `tokens.css`. A named choice whose theme is not installed falls back
+  to System and logs a warning. Previews (palette, import) apply without saving; ending one re-applies the choice.
 
 Values are hex: `#rrggbb`, or `#rrggbbaa` where a role needs alpha (`selection`, `scrollbar-thumb`, `backdrop`,
 `shadow`). Contrast checks ignore alpha.
+
+## Named themes and contrast
+
+Palettes are ported from deesign's theme crate (see `NOTICE.md`). `deriveTheme` keeps the backgrounds as seeded and
+mixes any failing foreground toward the text colour, black or white until it passes. Adjusted from the source
+palettes: faint text in all twelve; muted text in Tokyo Night Light, both GitHub and all three Ayu; tones in every
+light palette (so badges pass on their tints); syntax colours in Catppuccin Latte, Tokyo Night Light and Ayu Light;
+Ayu Light's accent tint and focus ring; comments in Catppuccin Mocha, Tokyo Night, Dracula, Ayu Dark and Mirage;
+red in Dracula, GitHub Dark and the dark Ayus; the accent tint in Dracula and GitHub Dark.
+
+## VS Code import
+
+Paste JSON or pick a `.json` file (≤ 1 MB; nothing else is read: `include` and external `tokenColors` are reported,
+not followed). `colors` keys map by the table below (first key present wins), `tokenColors` scopes and
+`semanticTokenColors` fill the syntax roles, translucent surfaces are flattened over `bg`, and every other role comes
+from the built-in of the same scheme whose `bg` is nearest. Failing contrast pairs are listed as warnings; they never
+block the import.
 
 ## Roles
 

@@ -9,12 +9,14 @@ import { FolderBrowser } from "./folder-browser.tsx";
 import { CloneProjectForm, CreateProjectForm } from "./project-forms.tsx";
 import { useProjectSubmit } from "./use-project-submit.ts";
 
-type Tab = "create" | "open" | "clone";
+export type ProjectTab = "create" | "open" | "clone";
+
+type Tab = ProjectTab;
 
 const TAB_LABEL: Record<Tab, string> = { create: "Create", open: "Open folder", clone: "Clone" };
 
-function ProjectTabs(props: { session: AppSession; onClose(): void }): ReactElement {
-  const [tab, setTab] = useState<Tab>("create");
+function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }): ReactElement {
+  const [tab, setTab] = useState<Tab>(props.tab);
   const [more, setMore] = useState(false);
   const { session } = props;
   const { state, submit } = useProjectSubmit(session, props.onClose);
@@ -79,7 +81,7 @@ function ProjectTabs(props: { session: AppSession; onClose(): void }): ReactElem
   );
 }
 
-export function NewProjectDialog(props: { onClose(): void }): ReactElement {
+export function NewProjectDialog(props: { tab?: ProjectTab; onClose(): void }): ReactElement {
   const { sessions } = useEnvironments();
   const statuses = useEnvironmentStatuses();
   const envId = useId();
@@ -106,7 +108,12 @@ export function NewProjectDialog(props: { onClose(): void }): ReactElement {
         </div>
       )}
       {session && (
-        <ProjectTabs key={session.environment.key} session={session} onClose={props.onClose} />
+        <ProjectTabs
+          key={session.environment.key}
+          session={session}
+          tab={props.tab ?? "create"}
+          onClose={props.onClose}
+        />
       )}
     </ModalDialog>
   );

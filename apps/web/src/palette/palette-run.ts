@@ -1,0 +1,35 @@
+import { chatKey } from "./palette-sources.ts";
+import type { PaletteCommands, PaletteTarget } from "./palette-item.ts";
+
+/* the frecency key a pick counts toward */
+export function frecencyKey(itemKey: string, target: PaletteTarget): string {
+  return target.kind === "hit" ? chatKey(target.envKey, target.hit.conversation_id) : itemKey;
+}
+
+/* submenus and themes stay with the palette */
+export function runTarget(
+  target: Exclude<PaletteTarget, { kind: "submenu" } | { kind: "theme" }>,
+  commands: PaletteCommands,
+): void {
+  switch (target.kind) {
+    case "action": {
+      commands.run(target.action);
+      return;
+    }
+    case "chat": {
+      commands.openChat(target.envKey, target.conversationId);
+      return;
+    }
+    case "project": {
+      commands.newChatIn(target.envKey, target.projectId);
+      return;
+    }
+    case "setting": {
+      commands.openSetting(target.setting);
+      return;
+    }
+    case "hit": {
+      commands.openHit(target.envKey, target.hit);
+    }
+  }
+}

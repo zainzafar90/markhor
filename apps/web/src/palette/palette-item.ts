@@ -1,0 +1,70 @@
+import type { SearchHit } from "../contract/search-contract.ts";
+import type { ThemeChoice } from "../theme/theme-choice.ts";
+
+export type PaletteMenu = "root" | "new-chat-in" | "theme";
+
+export type ActionId =
+  | "new-chat"
+  | "new-project"
+  | "open-folder"
+  | "archived"
+  | "settings"
+  | "toggle-panel";
+
+export type SettingId = "theme" | "agent" | "environments" | "worktrees";
+
+export type PaletteTarget =
+  | { kind: "action"; action: ActionId }
+  | { kind: "submenu"; menu: Exclude<PaletteMenu, "root"> }
+  | { kind: "chat"; envKey: string; conversationId: string }
+  | { kind: "project"; envKey: string; projectId: string }
+  | { kind: "setting"; setting: SettingId }
+  | { kind: "theme"; choice: ThemeChoice }
+  | { kind: "hit"; envKey: string; hit: SearchHit };
+
+/* what the shell does when a row is picked */
+export type PaletteCommands = {
+  run(action: ActionId): void;
+  openChat(envKey: string, conversationId: string): void;
+  openHit(envKey: string, hit: SearchHit): void;
+  newChatIn(envKey: string, projectId: string): void;
+  openSetting(setting: SettingId): void;
+};
+
+/* search fields are lowercased once, title first; hints are not searched */
+export type PaletteItem = {
+  readonly key: string;
+  readonly label: string;
+  readonly detail: string;
+  readonly search: readonly string[];
+  readonly disabled: boolean;
+  readonly target: PaletteTarget;
+  /* newest first when nothing else decides */
+  readonly recency?: number;
+};
+
+export type PaletteSection = {
+  readonly id: string;
+  readonly title: string;
+  readonly items: readonly PaletteItem[];
+};
+
+export function paletteItem(
+  key: string,
+  label: string,
+  detail: readonly (string | null)[],
+  target: PaletteTarget,
+  extra: { disabled?: boolean; keywords?: string; recency?: number; hint?: string } = {},
+): PaletteItem {
+  const details = detail.filter((each): each is string => each !== null && each !== "");
+
+  return {
+    key,
+    label,
+    detail: [...details, extra.hint ?? ""].filter((each) => each !== "").join(" · "),
+    search: [label, ...details, extra.keywords ?? ""].map((each) => each.toLowerCase()),
+    disabled: extra.disabled ?? false,
+    target,
+    recency: extra.recency,
+  };
+}
