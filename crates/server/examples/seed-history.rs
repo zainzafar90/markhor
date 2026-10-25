@@ -29,6 +29,9 @@ struct SeedArgs {
     messages: usize,
     #[arg(long, default_value_t = 1)]
     conversations: usize,
+    /// Give each turn a run and the chat an agent session, so it can be rewound or forked
+    #[arg(long)]
+    rewindable: bool,
 }
 
 /* the server's own write path creates each chat */
@@ -106,7 +109,7 @@ async fn seed(args: SeedArgs) -> Result<(), String> {
     let ids = create_conversations(&args.data_dir, args.conversations).await?;
 
     for id in &ids {
-        seed_conversation(&db, id, args.messages)?;
+        seed_conversation(&db, id, args.messages, args.rewindable)?;
     }
 
     println!(

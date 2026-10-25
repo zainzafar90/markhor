@@ -6,6 +6,7 @@ use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::block::BlockKind;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::reconcile::{ReconcileOutcome, RecoveryNote};
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, page};
 use support::recovery::{crash_and_reconcile, database};
@@ -65,5 +66,5 @@ async fn a_v4_database_backfills_recovery_notes_from_the_journal() {
         })
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
 }

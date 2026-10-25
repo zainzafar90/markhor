@@ -15,6 +15,7 @@ async fn a_stream_directive_holds_its_token_rate() {
         run_id: RunId::new_v7(),
         conversation_id: zenro_contract::ids::ConversationId::new_v7(),
         keep_warm: false,
+        cut: None,
         cwd: "/tmp".to_owned(),
         text: "bench [fake:stream=1@50]".to_owned(),
         images: Vec::new(),

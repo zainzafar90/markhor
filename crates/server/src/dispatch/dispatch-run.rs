@@ -107,6 +107,7 @@ async fn drive(
         subagents: claim.subagents,
         controls: claim.controls,
         keep_warm: false,
+        cut: claim.cut,
     };
     let fingerprint = WarmFingerprint::of(harness, &request);
     let warmth = ctx.warm.before_turn(conversation_id, &fingerprint).await;

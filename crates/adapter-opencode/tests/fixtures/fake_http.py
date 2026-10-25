@@ -81,3 +81,12 @@ def interrupt_reply(handler, conf, session, signal):
     with open(os.path.join(conf["log"], "interrupt-result"), "w") as out:
         out.write(json.dumps(interrupted))
     handler.reply(200, {"interrupted": interrupted})
+
+
+def fork_session(sessions, lock, session, body, conf):
+    # a new session that remembers where it came from and the cut
+    with lock:
+        forked = f"{conf.get('fork_prefix', 'ses_fork')}{len(sessions) + 1}"
+        source = sessions.get(session) or {}
+        sessions[forked] = {**source, "forked_from": session, "before": (body or {}).get("before")}
+    return {"data": {"id": forked, "model": source.get("model"), "permissions": conf.get("permissions", [])}}

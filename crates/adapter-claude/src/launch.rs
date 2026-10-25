@@ -11,6 +11,7 @@ use crate::claude_binary::resolve_binary;
 use crate::cli_version::refuse_old_cli;
 use crate::configured_model::native_configured_model;
 use crate::control_args::{control_args, validate_controls};
+use crate::fork_args::fork_args;
 use crate::group::ProcessGroup;
 use crate::model_arg::model_arg;
 use crate::permission_policy::refuse_gated_mode;
@@ -85,6 +86,7 @@ pub fn turn_args(
 
     args.push(session_flag.to_owned());
     args.push(request.native_session_id.0.clone());
+    args.extend(fork_args(request));
 
     let configured = || native_configured_model(Path::new(&request.cwd), config_root);
 

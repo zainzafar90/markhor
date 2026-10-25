@@ -4,7 +4,8 @@ use std::time::Instant;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use axum::{Extension, Json};
+use axum::routing::{get, post};
+use axum::{Extension, Json, Router};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use zenro_contract::ids::{ConversationId, EnvironmentId};
@@ -114,4 +115,15 @@ pub async fn post_push_presence(
             environment_id: env,
         }),
     ))
+}
+
+pub fn push_router() -> Router<Arc<App>> {
+    Router::new()
+        .route("/push/key", get(get_push_key))
+        .route("/push/subscriptions", post(post_push_subscription))
+        .route(
+            "/push/subscriptions/{subscription_id}/remove",
+            post(post_push_unsubscribe),
+        )
+        .route("/push/presence", post(post_push_presence))
 }

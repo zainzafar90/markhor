@@ -2,8 +2,10 @@ import { useLayoutEffect, useRef, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import { exactTime } from "../conversations/relative-time.ts";
+import { RewindForkButtons } from "../rewind/rewind-buttons.tsx";
 import { BookmarkButton } from "../timeline/bookmark-button.tsx";
 import { MessageCopyButton } from "./message-copy-button.tsx";
+import type { TranscriptStore } from "./transcript-store.ts";
 import { useMessageTime } from "./use-message-time.ts";
 import "../styles/message-row.css";
 
@@ -12,6 +14,7 @@ type UserBlock = Extract<Block, { kind: "user_text" }>;
 /* the quiet row under a sent message; its space is always reserved */
 export function MessageActionRow(props: {
   conversationId: string;
+  store: TranscriptStore;
   block: UserBlock;
   /* the newest prompt, or tapped open on a phone */
   shown: boolean;
@@ -44,6 +47,7 @@ export function MessageActionRow(props: {
         blockId={block.block_id}
         bookmarked={block.bookmarked === true}
       />
+      <RewindForkButtons store={props.store} block={block} />
     </div>
   );
 }

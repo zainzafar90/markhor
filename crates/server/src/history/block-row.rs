@@ -1,7 +1,7 @@
 use rusqlite::Row;
 use zenro_contract::block::{Block, BlockKind};
 use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, RunId};
+use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId};
 use zenro_contract::run_end::EndReason;
 
 use crate::approval::status::parse_approval_status;
@@ -44,6 +44,7 @@ pub struct RawBlock {
     attachments: Option<String>,
     sent_at: Option<String>,
     bookmarked: bool,
+    rewound: Option<String>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -80,6 +81,7 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         attachments: row.get(29)?,
         sent_at: row.get(30)?,
         bookmarked: row.get(31)?,
+        rewound: row.get(32)?,
     })
 }
 
@@ -136,6 +138,13 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             before_tokens: raw.before_tokens.map(to_u64).transpose()?,
             after_tokens: raw.after_tokens.map(to_u64).transpose()?,
         },
+        "fork_seam" => BlockKind::ForkSeam {
+            source_conversation_id: ConversationId(parse_uuid(&required(
+                raw.text,
+                &raw.block_id,
+            )?)?),
+            source_title: required(raw.name, &raw.block_id)?,
+        },
         other => {
             return Err(OpError::Persistence(format!(
                 "unknown stored block kind {other}"
@@ -158,6 +167,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             .map(parse_uuid)
             .transpose()?
             .map(RunId),
+        rewound: raw.rewound.as_deref().map(parse_uuid).transpose()?,
         kind,
     })
 }

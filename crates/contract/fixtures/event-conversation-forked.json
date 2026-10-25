@@ -1,0 +1,27 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 72,
+  "conversation_id": "01920000-0000-7000-8000-00000000c002",
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-26T03:00:00Z",
+  "type": "conversation.forked",
+  "data": {
+    "source_conversation_id": "01920000-0000-7000-8000-00000000c001",
+    "source_title": "Fetch helper",
+    "source_run_id": "01920000-0000-7000-8000-00000000b001",
+    "up_to_ordinal": 12,
+    "copied": 42,
+    "truncated": false,
+    "cut": {
+      "kind": "fork",
+      "source_session_id": "6f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f",
+      "cut": {
+        "drops_run": "01920000-0000-7000-8000-00000000b001",
+        "keep_until": "5b2c8f0e-1d3a-4e6b-9c7d-8a9b0c1d2e3f",
+        "new_session_id": "7a2d3e4f-5b6c-4d7e-9f80-1b2c3d4e5f60"
+      }
+    }
+  }
+}

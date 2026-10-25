@@ -6,6 +6,8 @@ mod fake_barriers;
 mod fake_child;
 #[path = "fake-context.rs"]
 mod fake_context;
+#[path = "fake-cuts.rs"]
+mod fake_cuts;
 #[path = "fake-echo.rs"]
 mod fake_echo;
 #[path = "fake-inspect.rs"]
@@ -16,6 +18,8 @@ mod fake_lock;
 mod fake_markdown;
 #[path = "fake-notes.rs"]
 mod fake_notes;
+#[path = "fake-plans.rs"]
+mod fake_plans;
 #[path = "fake-probe.rs"]
 mod fake_probe;
 #[path = "fake-question.rs"]

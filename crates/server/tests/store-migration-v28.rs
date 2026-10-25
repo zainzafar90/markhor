@@ -4,6 +4,7 @@ mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
@@ -37,7 +38,7 @@ async fn a_v27_server_gains_the_merge_method_table_and_keeps_its_chats() {
         )
         .unwrap();
 
-    assert_eq!((version, tables), (28, 1));
+    assert_eq!((version, tables), (SCHEMA_VERSION, 1));
     wait_status(&server.client(), chat, command, CommandStatus::Completed).await;
     server.stop();
 }

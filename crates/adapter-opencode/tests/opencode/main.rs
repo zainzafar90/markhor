@@ -9,6 +9,7 @@ mod diagnostics;
 mod exit;
 mod failures;
 mod fake_opencode;
+mod fork;
 mod form;
 mod form_edges;
 mod interrupt;

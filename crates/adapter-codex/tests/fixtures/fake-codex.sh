@@ -109,6 +109,9 @@ case "${FAKE_CODEX_RESUME_ERROR:+x}$line" in x*'"method":"thread/resume"'*)
   ;;
 esac
 
+[ -n "${FAKE_CODEX_FORK_ERROR:-}" ] && case "$line" in *'"method":"thread/fork"'*)
+  emit "{\"id\":$(rid "$line"),\"error\":{\"code\":-32600,\"message\":\"$FAKE_CODEX_FORK_ERROR\"}}"; exit 0 ;; esac
+
 # like Codex: a resume without a model keeps the persisted one
 model="${FAKE_CODEX_CONFIG_MODEL:-$listed}"
 case "$line" in

@@ -4,6 +4,10 @@ import { countMatches } from "./find-match.ts";
 
 /* what the server indexes; thinking is left out */
 export function searchableText(block: Block): string | null {
+  if (block.rewound !== undefined) {
+    return null;
+  }
+
   switch (block.kind) {
     case "user_text":
     case "assistant_text": {

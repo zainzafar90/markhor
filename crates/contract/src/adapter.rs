@@ -13,6 +13,7 @@ use crate::ids::{ConversationId, NativeSessionId, RunId};
 use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
+pub use crate::session_cut::{CutError, CutPoint, CutQuery, SessionCut};
 use crate::session_store::SessionStore;
 pub use crate::turn_input::{ApprovalDecision, QuestionAnswer, SteerInput, TurnImage};
 use crate::usage_limits::{LimitsSource, ObservedLimits};
@@ -23,6 +24,8 @@ pub struct Capabilities {
     pub steer: bool,
     pub interrupt: bool,
     pub model_in_place: bool,
+    /* forks its session at a cut: rewind and fork */
+    pub fork: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,6 +47,8 @@ pub struct TurnRequest {
     pub controls: TurnControls,
     /* park the agent after a clean end */
     pub keep_warm: bool,
+    /* fork the resumed session here; the old one is untouched */
+    pub cut: Option<SessionCut>,
 }
 
 impl TurnRequest {
@@ -139,6 +144,11 @@ pub trait Adapter: Send + Sync {
 
     /* once at start; notes from outside turns */
     fn attach_notes(&self, _notes: AdapterNotes) {}
+
+    /* read-only: where a fork would cut; checked at rewind time */
+    fn resolve_cut(&self, _query: CutQuery) -> Result<CutPoint, CutError> {
+        Err(CutError::Unsupported)
+    }
 
     /* the agent's own session files; None: cannot list */
     fn sessions(&self) -> Option<&dyn SessionStore> {

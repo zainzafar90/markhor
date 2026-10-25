@@ -66,6 +66,7 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
       )}
       <MessageActionRow
         conversationId={store.conversationId}
+        store={store}
         block={block}
         shown={newest || reveal.open}
       />

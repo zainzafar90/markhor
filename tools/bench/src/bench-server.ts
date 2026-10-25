@@ -46,8 +46,9 @@ export async function seedHistory(
   dataDir: string,
   messages: number,
   conversations: number,
+  extraArgs: readonly string[] = [],
 ): Promise<string[]> {
-  const args = ["--data-dir", dataDir, "--messages", String(messages)];
+  const args = ["--data-dir", dataDir, "--messages", String(messages), ...extraArgs];
   const { stdout } = await run(
     artifacts.seed,
     [...args, "--conversations", String(conversations)],

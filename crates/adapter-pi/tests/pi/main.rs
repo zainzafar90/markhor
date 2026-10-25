@@ -5,6 +5,7 @@ mod compact;
 mod dialogs;
 mod exit;
 mod fake_pi;
+mod fork;
 mod images;
 mod interrupt;
 mod liveness;

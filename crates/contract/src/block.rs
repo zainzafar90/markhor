@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::attachment::AttachmentRef;
@@ -12,6 +13,8 @@ use crate::ids::{
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::RecoveryNote;
 use crate::run_end::EndReason;
+
+pub use crate::block_ids::*;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BlockPage {
@@ -37,6 +40,9 @@ pub struct Block {
     pub ordinal: u64,
     pub command_id: Option<CommandId>,
     pub run_id: Option<RunId>,
+    /* the rewind that folded it away; Show reads it */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rewound: Option<Uuid>,
     #[serde(flatten)]
     pub kind: BlockKind,
 }
@@ -96,55 +102,15 @@ pub enum BlockKind {
         before_tokens: Option<u64>,
         after_tokens: Option<u64>,
     },
+    /* a fork's copied history ends here */
+    ForkSeam {
+        source_conversation_id: ConversationId,
+        source_title: String,
+    },
 }
 
 fn is_false(value: &bool) -> bool {
     !*value
-}
-
-pub fn user_block_id(command_id: CommandId) -> BlockId {
-    BlockId(format!("cmd:{command_id}"))
-}
-
-pub fn text_block_id(run_id: RunId, index: u32) -> BlockId {
-    BlockId(format!("txt:{run_id}:{index}"))
-}
-
-pub fn recovered_text_block_id(run_id: RunId) -> BlockId {
-    BlockId(format!("txt:{run_id}:recovered"))
-}
-
-pub fn reasoning_block_id(run_id: RunId, index: u32) -> BlockId {
-    BlockId(format!("rsn:{run_id}:{index}"))
-}
-
-pub fn tool_block_id(run_id: RunId, tool_id: &str) -> BlockId {
-    BlockId(format!("tool:{run_id}:{tool_id}"))
-}
-
-pub fn question_block_id(question_id: QuestionId) -> BlockId {
-    BlockId(format!("qst:{question_id}"))
-}
-
-pub fn approval_block_id(approval_id: ApprovalId) -> BlockId {
-    BlockId(format!("apr:{approval_id}"))
-}
-
-pub fn compaction_block_id(run_id: RunId, index: u32) -> BlockId {
-    BlockId(format!("cmp:{run_id}:{index}"))
-}
-
-pub fn run_status_block_id(run_id: RunId) -> BlockId {
-    BlockId(format!("run:{run_id}"))
-}
-
-pub fn notice_block_id(run_id: RunId, index: u32) -> BlockId {
-    BlockId(format!("ntc:{run_id}:{index}"))
-}
-
-/* seq of the event that wrote it */
-pub fn parked_reply_block_id(conversation_id: ConversationId, seq: Seq) -> BlockId {
-    BlockId(format!("wake:{conversation_id}:{seq}"))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

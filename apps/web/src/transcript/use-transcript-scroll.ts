@@ -2,7 +2,7 @@ import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
 import { keepsFollowing, type FollowState } from "./transcript-follow.ts";
-import { rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
+import { firstBlockId, rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
 import { useTranscriptFocus } from "./use-transcript-focus.ts";
@@ -35,16 +35,14 @@ export type TranscriptScroll = {
 const GROUP_HEAD_ESTIMATE = 30;
 
 function estimateFor(row: TranscriptRow | undefined): number {
-  if (row?.kind === "group") {
+  if (row?.kind === "group" || row?.kind === "rewound") {
     return GROUP_HEAD_ESTIMATE;
   }
 
-  return ESTIMATES[row?.blockId.split(":")[0] ?? ""] ?? 80;
+  return ESTIMATES[row === undefined ? "" : (firstBlockId(row).split(":")[0] ?? "")] ?? 80;
 }
 
-function anchorId(row: TranscriptRow): string {
-  return row.kind === "group" ? row.headId : row.blockId;
-}
+const anchorId = firstBlockId;
 
 export function useTranscriptScroll(
   store: TranscriptStore,

@@ -9,6 +9,7 @@ use zenro_contract::command::CommandStatus;
 use zenro_contract::event::{Event, EventEnvelope};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, journal, send_new, wait_status};
 use support::recovery::database;
@@ -117,5 +118,5 @@ async fn v8_usage_events_gain_explicit_fields_per_agent() {
         })
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
 }

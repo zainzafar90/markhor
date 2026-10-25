@@ -5,6 +5,7 @@ mod support;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::timeline::TimelineTurns;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
@@ -44,7 +45,7 @@ async fn a_v18_server_gains_the_user_turn_index_and_keeps_its_turns() {
         .unwrap();
     let plan: String = conn.query_row(PLAN, [], |row| row.get(3)).unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(turns.turns, 2);
     assert!(plan.contains("blocks_user_turns"), "{plan}");
 }

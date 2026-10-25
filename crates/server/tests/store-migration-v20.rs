@@ -4,6 +4,7 @@ mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::{database, hanging_prompt, wait_reconciled};
@@ -46,7 +47,7 @@ async fn a_v19_server_gains_run_inputs_and_reconciles_older_runs_by_receipt_text
         )
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!((inputs, reasons), (0, 0));
     assert_eq!(adapter.reconciles()[0].prompt, prompt);
 }

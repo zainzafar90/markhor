@@ -6,6 +6,7 @@ use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::draft_stash::StashList;
 use zenro_contract::ids::StashId;
+use zenro_server::SCHEMA_VERSION;
 
 use support::recovery::database;
 use support::schema_undo::undo_v18;
@@ -31,6 +32,6 @@ async fn a_v17_server_gains_an_empty_stash_that_accepts_drafts() {
     let body = json!({ "stash_id": StashId::new_v7(), "text": "after migration" });
 
     assert!(empty.entries.is_empty());
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(client.post("/v1/stash", &body).await.status, 200);
 }

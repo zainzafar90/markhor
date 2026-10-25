@@ -5,6 +5,7 @@ mod support;
 use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::warm::{WarmCap, WarmChatsReply};
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::create_conversation;
 use support::recovery::database;
@@ -35,5 +36,5 @@ async fn a_v14_server_upgrades_to_warm_chats_on_with_a_cap_of_two() {
 
     assert_eq!((reply.enabled, reply.cap), (true, WarmCap::Two));
     assert!(reply.warm.is_empty());
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
 }

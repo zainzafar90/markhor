@@ -108,6 +108,7 @@ async fn a_steer_pi_still_holds_at_the_end_is_cleared_before_parking() {
     let fake = fake("turn", "steer-held.jsonl");
     let warm = TurnRequest {
         keep_warm: true,
+        cut: None,
         ..fake.request(false, None)
     };
     let (_adapter, mut handle) = fake.start(fast_timeouts(), warm);
@@ -130,6 +131,7 @@ async fn an_unanswered_steer_holds_the_next_and_keeps_pi_from_parking() {
     let fake = fake("turn", "steer-unanswered.jsonl");
     let warm = TurnRequest {
         keep_warm: true,
+        cut: None,
         ..fake.request(false, None)
     };
     let (_adapter, mut handle) = fake.start(fast_timeouts(), warm);

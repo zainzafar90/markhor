@@ -1,5 +1,7 @@
 import { parseEngine, type Engine } from "./bench-engine.ts";
 import { enginesFor } from "./bench-engines-for.ts";
+import { GROUPS, type Group } from "./bench-groups.ts";
+import { REWIND_FULL, REWIND_QUICK, type RewindSizes } from "./bench-sizes-rewind.ts";
 
 export type Sizes = {
   messages: number;
@@ -38,29 +40,13 @@ export type Sizes = {
   checkpointSmallFiles: number;
   checkpointTurns: number;
   checkpointGrowthTurns: number;
+  rewind: RewindSizes;
   /* S24 */
   selectionSamples: number;
   /* S26: rounds of three searches on the S12 repo */
   searchQueries: number;
 };
 
-/* input (S9, S10) is Chromium only */
-/* checkpoints (S19), turn-diffs (S22) and project-search (S26) need no browser */
-export const GROUPS = [
-  "phase",
-  "import",
-  "composer",
-  "input",
-  "layout",
-  "activity",
-  "git",
-  "checkpoints",
-  "project-search",
-  "turn-diffs",
-  "reply-comments",
-] as const;
-
-export type Group = (typeof GROUPS)[number];
 
 /* the merge gate; input, layout and activity run on request */
 const DEFAULT_GROUPS: readonly Group[] = ["phase", "import", "composer"];
@@ -109,6 +95,7 @@ const FULL: Sizes = {
   checkpointSmallFiles: 10_000,
   checkpointTurns: 30,
   checkpointGrowthTurns: 100,
+  rewind: REWIND_FULL,
   selectionSamples: 30,
   searchQueries: 20,
 };
@@ -134,6 +121,7 @@ const QUICK: Sizes = {
   gitActions: 8,
   checkpointTurns: 12,
   checkpointGrowthTurns: 40,
+  rewind: REWIND_QUICK,
   selectionSamples: 12,
   searchQueries: 8,
 };

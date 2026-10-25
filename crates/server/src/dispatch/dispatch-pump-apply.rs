@@ -7,6 +7,7 @@ use crate::dispatch::outcome::outcome_from_end;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::question::request::record_question;
+use crate::rewind::native::record_native_turn;
 use crate::run::context::{record_compacted, record_context};
 use crate::run::notice::record_notice;
 use crate::run::record::{DeltaKind, RunOutcome, record_started};
@@ -108,6 +109,10 @@ impl Pump<'_> {
                     record_steer_unknown(tx, &scope, command_id, &reason, &now(tx)?)
                 })
                 .await?;
+            }
+            AdapterEvent::NativeTurn { turn_ref } => {
+                self.write(move |tx| record_native_turn(tx, &scope, turn_ref))
+                    .await?;
             }
             AdapterEvent::Parked => self.parked = true,
             AdapterEvent::Notice(notice) => {

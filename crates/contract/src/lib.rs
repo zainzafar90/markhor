@@ -13,6 +13,8 @@ pub mod agent_controls;
 pub mod agent_version;
 pub mod attachment;
 pub mod block;
+#[path = "block-ids.rs"]
+mod block_ids;
 pub mod bookmark;
 pub mod browse;
 #[path = "chat-find.rs"]
@@ -58,9 +60,12 @@ pub mod queue_edit;
 pub mod reconcile;
 pub mod reply;
 pub mod resync;
+pub mod rewind;
 #[path = "run-end.rs"]
 pub mod run_end;
 pub mod search;
+#[path = "session-cut.rs"]
+pub mod session_cut;
 #[path = "session-import.rs"]
 pub mod session_import;
 #[path = "session-lines.rs"]

@@ -40,6 +40,8 @@ pub mod question_routes;
 pub mod queue_routes;
 #[path = "read-routes.rs"]
 pub mod read_routes;
+#[path = "rewind-routes.rs"]
+pub mod rewind_routes;
 #[path = "http-router.rs"]
 pub mod router;
 #[path = "script-routes.rs"]

@@ -5,6 +5,7 @@ mod support;
 use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::project_script::ProjectScripts;
+use zenro_server::SCHEMA_VERSION;
 
 use support::recovery::database;
 use support::schema_undo::undo_v17;
@@ -41,7 +42,7 @@ async fn a_v16_server_gains_empty_scripts_and_favourites_and_keeps_its_projects(
 
     assert!(scripts.scripts.is_empty());
     assert_eq!(favourites["favourites"], json!([]));
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(
         set_scripts(&client, project, json!([script("dev", "true", 5)]))
             .await

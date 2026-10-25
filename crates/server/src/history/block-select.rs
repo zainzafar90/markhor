@@ -7,7 +7,8 @@ macro_rules! block_columns {
     json_extract(cj.envelope, '$.data.before_tokens'), json_extract(cj.envelope, '$.data.after_tokens'),
     b.end_reason, b.attachments, r.accepted_at,
     (b.kind = 'user_text' AND EXISTS (SELECT 1 FROM message_bookmarks m
-        WHERE m.conversation_id = b.conversation_id AND m.block_id = b.block_id))"
+        WHERE m.conversation_id = b.conversation_id AND m.block_id = b.block_id)),
+    b.rewind_id"
     };
 }
 

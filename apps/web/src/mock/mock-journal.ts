@@ -153,6 +153,8 @@ export function emit(
       return position === undefined ? undefined : conversation.blocks[position];
     },
     nextOrdinal: () => lastOrdinal(conversation) + 1,
+    from: (ordinal) => conversation.blocks.filter((block) => block.ordinal >= ordinal),
+    rewoundBy: (rewindId) => conversation.blocks.filter((block) => block.rewound === rewindId),
   });
 
   upsertBlocks(conversation, folded);

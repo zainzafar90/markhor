@@ -39,7 +39,10 @@ pub fn claim_agent(
     request: &TurnRequest,
 ) -> Result<(Agent, u32), AdapterError> {
     if let Some(mut parked) = parking.take(request.conversation_id) {
-        let same_thread = request.resume && parked.thread.id == request.native_session_id.0;
+        /* a cut forks a new thread, never the parked one */
+        let same_thread = request.resume
+            && request.cut.is_none()
+            && parked.thread.id == request.native_session_id.0;
 
         if let (true, true, Some(leader)) = (same_thread, parked.alive(), parked.leader()) {
             return Ok((Agent::Parked(parked), leader));

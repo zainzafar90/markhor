@@ -4,6 +4,7 @@ mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::recovery::database;
@@ -57,7 +58,7 @@ async fn a_v7_database_gains_workspaces_and_keeps_history() {
         )
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert!(!not_null, "project events need a nullable journal column");
 
     conn.execute_batch(LINK_PROJECT).unwrap();

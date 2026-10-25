@@ -2,7 +2,8 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { EngineBrowser } from "./bench-engine.ts";
-import type { Group, Sizes } from "./bench-options.ts";
+import type { Group } from "./bench-groups.ts";
+import type { Sizes } from "./bench-options.ts";
 import { seedHistory, type Artifacts, type ZenroServer } from "./bench-server.ts";
 
 /* history: S1–S6, S13, S14; preload: S7; typing: S11 */
@@ -26,6 +27,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   input: [],
   layout: [],
   checkpoints: [],
+  rewind: [],
   "project-search": [],
   "turn-diffs": [],
   "reply-comments": ["history", "typing"],
