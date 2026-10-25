@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
+import type { ProjectTab } from "../projects/new-project-dialog.tsx";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
 const NewProjectDialog = lazy(() =>
@@ -18,7 +19,7 @@ const ArchiveDialog = lazy(() =>
 
 export type ShellDialog =
   | { kind: "none" }
-  | { kind: "new-project" }
+  | { kind: "new-project"; tab?: ProjectTab }
   | { kind: "project-settings"; envKey: string; projectId: string }
   | {
       kind: "archive";
@@ -41,7 +42,9 @@ export function AppDialogs(props: {
 
   return (
     <Suspense fallback={null}>
-      {dialog.kind === "new-project" && <NewProjectDialog onClose={props.onClose} />}
+      {dialog.kind === "new-project" && (
+        <NewProjectDialog tab={dialog.tab} onClose={props.onClose} />
+      )}
       {dialog.kind === "project-settings" && (
         <ProjectSettingsDialog
           envKey={dialog.envKey}
