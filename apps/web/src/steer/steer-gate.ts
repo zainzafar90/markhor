@@ -34,8 +34,12 @@ export const CANNOT_STEER = "This agent cannot steer mid-turn, so Send queues th
 export function steerGate(input: SteerGateInput): SteerGate {
   const { turn } = input;
 
-  if (turn === null || turn.status !== "running" || input.stopping) {
+  if (turn === null || turn.status !== "running") {
     return { kind: "hidden", reason: null };
+  }
+
+  if (input.stopping) {
+    return { kind: "hidden", reason: "Stopping: this turn takes no more input." };
   }
 
   if (input.harness === null || !input.steerHarnesses.includes(input.harness)) {
@@ -63,6 +67,11 @@ export function steerGate(input: SteerGateInput): SteerGate {
   }
 
   return { kind: "ready", runId: turn.runId };
+}
+
+/* B10: a pending approval or question makes Send steer */
+export function defaultMode(setting: SteerMode, awaitingUser: boolean): SteerMode {
+  return awaitingUser ? "steer" : setting;
 }
 
 /* other: the modifier key flips the default */

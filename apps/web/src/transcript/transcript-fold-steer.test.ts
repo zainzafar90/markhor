@@ -155,3 +155,19 @@ test("a queued send carries its attachment refs into the user row", () => {
   assert.ok(row?.kind === "user_text");
   assert.deepEqual(row.attachments, [image]);
 });
+
+test("a cancelled queued row after the prompt never hides the running turn", () => {
+  const blocks = createBlockIndex();
+  const runs = createRunTracker();
+
+  running(blocks);
+  runs.trackBlocks([...blocks.order()].flatMap((id) => blocks.get(id) ?? []));
+  apply(blocks, accepted("q", "queue_next", "later"));
+  apply(blocks, event("q", { type: "command.resolved", data: { action: "cancel" } }, null));
+
+  const row = blocks.get("cmd:q");
+
+  assert.ok(row?.kind === "user_text" && row.status === "cancelled");
+  assert.equal(blocks.order().at(-1), "cmd:q");
+  assert.equal(runs.activeRunId(blocks), RUN);
+});

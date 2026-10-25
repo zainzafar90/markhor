@@ -5,6 +5,7 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { steerGate, type SteerGate } from "./steer-gate.ts";
+import { markStopping, useStopping } from "./steer-stop.ts";
 import { steerCommand, submitSteer } from "./steer-submit.ts";
 import { useSteerTurn } from "./use-steer-turn.ts";
 
@@ -37,13 +38,13 @@ export function useComposerSteer(input: {
   const session = useAppSession();
   const { environment, connection } = useSyncSnapshot();
   const turn = useSteerTurn(input.store);
-  const [stoppedRun, setStoppedRun] = useState<string | null>(null);
+  const stopping = useStopping(turn?.runId ?? null);
   const [state, setState] = useState<SteerState>({ kind: "idle" });
   const gate = steerGate({
     turn,
     harness: input.harness,
     steerHarnesses: environment?.steer_harnesses ?? [],
-    stopping: turn !== null && turn.runId === stoppedRun,
+    stopping,
     offline: connection === "offline",
     staged: input.staged,
     text: input.text,
@@ -90,7 +91,7 @@ export function useComposerSteer(input: {
     gate,
     state,
     steer,
-    stopped: setStoppedRun,
+    stopped: markStopping,
     clear: () => setState({ kind: "idle" }),
   };
 }

@@ -1,6 +1,6 @@
 import type { Block } from "../contract/block-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
-import { isSteerStatus } from "../steer/steer-status.ts";
+import { isTurnPrompt } from "../steer/steer-status.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import { createRunClock, type RunClock } from "./transcript-run-clock.ts";
 
@@ -13,14 +13,14 @@ export type RunTracker = {
   clear(): void;
 };
 
-/* newest prompt decides; steers ride inside it */
+/* newest prompt decides; steers and cancels do not */
 function findActiveRunId(blocks: BlockIndex, runs: ReadonlyMap<string, string>): string | null {
   const order = blocks.order();
 
   for (let index = order.length - 1; index >= 0; index -= 1) {
     const block = blocks.get(order[index] ?? "");
 
-    if (block?.kind !== "user_text" || block.status === "queued" || isSteerStatus(block.status)) {
+    if (!isTurnPrompt(block)) {
       continue;
     }
 

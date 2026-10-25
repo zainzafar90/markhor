@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { CommandStatus } from "../contract/command-contract.ts";
-import { chooseSend, steerGate, type SteerGateInput } from "./steer-gate.ts";
+import { chooseSend, defaultMode, steerGate, type SteerGateInput } from "./steer-gate.ts";
 
 function input(patch: Partial<SteerGateInput> = {}): SteerGateInput {
   return {
@@ -81,4 +81,16 @@ test("without a steerable run the steer setting sends a normal message", () => {
   assert.deepEqual(chooseSend(steerGate(input({ turn: null })), "steer", false), {
     kind: "queue",
   });
+});
+
+test("a pending approval or question makes Send steer, whatever the setting", () => {
+  const ready = steerGate(input());
+
+  assert.equal(defaultMode("queue", true), "steer");
+  assert.equal(defaultMode("queue", false), "queue");
+  assert.deepEqual(chooseSend(ready, defaultMode("queue", true), false), {
+    kind: "steer",
+    runId: "r1",
+  });
+  assert.deepEqual(chooseSend(ready, defaultMode("queue", true), true), { kind: "queue" });
 });
