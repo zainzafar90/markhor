@@ -43,6 +43,8 @@ export type ConversationSummary = {
   harness: Harness;
   /* "default": the agent's own default */
   default_model: string;
+  /* seq of the last settings change; 0: never */
+  settings_revision: number;
   attention: AttentionKind | null;
   project_id: string | null;
   worktree_id: string | null;
@@ -87,6 +89,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     "queue_paused_reason",
     "harness",
     "default_model",
+    "settings_revision",
     "attention",
     "project_id",
     "worktree_id",
@@ -101,6 +104,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     queue_paused_reason: summary.nullableStr("queue_paused_reason"),
     harness: summary.oneOf("harness", HARNESSES),
     default_model: summary.str("default_model"),
+    settings_revision: summary.uint("settings_revision"),
     attention: summary.nullableOneOf("attention", ATTENTION_KINDS),
     project_id: readNullableUuid(summary, "project_id"),
     worktree_id: readNullableUuid(summary, "worktree_id"),

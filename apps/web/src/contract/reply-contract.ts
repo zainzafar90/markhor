@@ -34,6 +34,7 @@ export const ERROR_CODES = [
   "gh_logged_out",
   "git_failed",
   "git_timeout",
+  "settings_conflict",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

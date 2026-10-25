@@ -29,6 +29,7 @@ const STATUS: Record<ErrorCode, number> = {
   gh_logged_out: 422,
   git_failed: 502,
   git_timeout: 504,
+  settings_conflict: 409,
 };
 
 export function rejection(

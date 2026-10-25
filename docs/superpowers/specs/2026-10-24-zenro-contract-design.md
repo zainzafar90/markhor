@@ -54,7 +54,7 @@ so drift fails a test on either side. TypeScript types are written by hand next 
 | Endpoint | Body | Notes |
 |---|---|---|
 | `POST /v1/conversations` | `conversation_id, title?, cwd?, subagents?` | Idempotent by ID; a different body → 409 `conversation_id_conflict`; `subagents` defaults to `off` for Codex, `on` otherwise |
-| `POST /v1/conversations/{id}/settings` | `subagents: on \| off` | Same value replays; a change journals `conversation.settings_changed` and answers `uncached_reread: true` once the chat has a session |
+| `POST /v1/conversations/{id}/settings` | `subagents?: on \| off, default_model?, expected_settings_revision?` | Same value replays; a change journals `conversation.settings_changed`, answers `settings_revision` (that event's seq) and `uncached_reread: true` once the chat has a session; a change whose `expected_settings_revision` is not the current one → 409 `settings_conflict`. Chat summaries carry `settings_revision` (0: never changed) |
 | `POST /v1/conversations/{id}/commands` | below | Send or interrupt |
 | `POST /v1/conversations/{id}/queue/resume` | `{}` | Resumes a paused queue; no-op if active |
 | `POST /v1/commands/{command_id}/resolve` | `action: cancel \| mark_done` | `cancel` for `queued` or `dispatch_unknown`; `mark_done` for `dispatch_unknown` only |

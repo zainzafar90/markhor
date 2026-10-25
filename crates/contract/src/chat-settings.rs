@@ -26,6 +26,9 @@ pub struct ChatSettings {
     pub subagents: Option<Subagents>,
     #[serde(default)]
     pub default_model: Option<String>,
+    /* a change from an older revision conflicts */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_settings_revision: Option<u64>,
 }
 
 /* uncached_reread: the next turn misses the cache once */
@@ -36,5 +39,6 @@ pub struct ChatSettingsReply {
     pub conversation_id: ConversationId,
     pub subagents: Subagents,
     pub default_model: String,
+    pub settings_revision: u64,
     pub uncached_reread: bool,
 }

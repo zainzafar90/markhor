@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { Harness } from "../contract/harness-contract.ts";
+import type { AgentModels } from "../contract/model-list-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 
 /* the server holds lists for 10 minutes */
@@ -10,15 +11,22 @@ export function modelListKey(envKey: string, harness: Harness): readonly unknown
   return [...envRootKey(envKey), "models", harness];
 }
 
+/* a 200 can still carry a failed probe */
+function probeFailed(agent: AgentModels | undefined): boolean {
+  return agent !== undefined && (agent.problem !== null || agent.models === null);
+}
+
 /* never asked: enabling the query asks */
 export function refreshModelList(client: QueryClient, key: readonly unknown[]): void {
-  const query = client.getQueryCache().find({ queryKey: key, exact: true });
+  const query = client.getQueryCache().find<AgentModels>({ queryKey: key, exact: true });
 
   if (!query) {
     return;
   }
 
-  if (query.state.status === "error" || query.isStaleByTime(LIST_FRESH_MS)) {
+  const retry = query.state.status === "error" || probeFailed(query.state.data);
+
+  if (retry || query.isStaleByTime(LIST_FRESH_MS)) {
     void client.refetchQueries({ queryKey: key, exact: true });
   }
 }

@@ -45,3 +45,46 @@ async fn default_after_an_explicit_model_resets_the_resumed_session() {
         }
     );
 }
+
+#[tokio::test]
+async fn a_default_reset_reads_the_default_of_the_chats_own_folder_on_a_shared_server() {
+    let fake = fake("text-turn");
+    let first = fake.cwd.canonicalize().unwrap();
+    let second = first.parent().unwrap().join("project-b");
+
+    std::fs::create_dir(&second).unwrap();
+
+    let second = second.canonicalize().unwrap();
+    let config_path = fake.cwd.join("fake-opencode.json");
+    let mut config: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
+
+    config["defaults"] = json!({
+        first.display().to_string(): "alpha",
+        second.display().to_string(): "beta",
+    });
+    std::fs::write(&config_path, config.to_string()).unwrap();
+
+    let adapter = fake.adapter(fast_timeouts());
+
+    for folder in [&first, &second] {
+        let mut request = fake.request();
+
+        request.cwd = folder.display().to_string();
+        request.resume = true;
+        request.native_session_id = NativeSessionId("ses_existing7".into());
+
+        let mut handle = adapter.start_turn(request).unwrap();
+
+        collect(&mut handle).await;
+    }
+
+    let applied: Vec<_> = fake
+        .calls("POST", SET_MODEL)
+        .into_iter()
+        .map(|call| call["body"]["model"]["id"].clone())
+        .collect();
+
+    assert_eq!(applied, [json!("alpha"), json!("beta")]);
+    assert_eq!(fake.calls("GET", "/api/info").len(), 1, "one shared server");
+}

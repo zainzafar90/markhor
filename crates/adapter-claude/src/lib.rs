@@ -9,6 +9,8 @@ mod failure;
 mod group;
 mod history;
 mod launch;
+#[path = "model-arg.rs"]
+mod model_arg;
 #[path = "model-list.rs"]
 mod model_list;
 mod normalize;

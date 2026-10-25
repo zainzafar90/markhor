@@ -33,6 +33,7 @@ function chat(id: string, projectId: string | null, at: string): ConversationSum
     queue_paused_reason: null,
     harness: "claude",
     default_model: "default",
+    settings_revision: 0,
     attention: null,
     project_id: projectId,
     worktree_id: null,

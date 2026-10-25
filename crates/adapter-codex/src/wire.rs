@@ -108,25 +108,30 @@ pub fn thread_method(request: &TurnRequest) -> &'static str {
     }
 }
 
-pub fn thread_line(request: &TurnRequest) -> String {
-    let params = if request.resume {
+/* a resume model beats the thread's persisted one */
+pub fn thread_line(request: &TurnRequest, model: Option<&str>) -> String {
+    let mut params = if request.resume {
         json!({ "threadId": request.native_session_id.0, "cwd": request.cwd })
     } else {
         json!({ "cwd": request.cwd })
     };
 
+    if let (true, Some(model)) = (request.resume, model) {
+        params["model"] = Value::String(model.to_owned());
+    }
+
     request_line(THREAD_ID, thread_method(request), params)
 }
 
-pub fn turn_line(thread_id: &str, request: &TurnRequest) -> String {
+pub fn turn_line(thread_id: &str, request: &TurnRequest, model: Option<&str>) -> String {
     let mut params = json!({
         "threadId": thread_id,
         "input": [{ "type": "text", "text": request.text, "text_elements": [] }],
         "cwd": request.cwd,
     });
 
-    if let Some(model) = &request.model {
-        params["model"] = Value::String(model.clone());
+    if let Some(model) = model {
+        params["model"] = Value::String(model.to_owned());
     }
 
     request_line(TURN_ID, "turn/start", params)
