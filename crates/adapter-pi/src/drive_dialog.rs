@@ -3,7 +3,7 @@ use tokio::time::Instant;
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer};
 
 use crate::dialog::{Asked, Dialog, classify};
-use crate::drive::{Driver, Outcome};
+use crate::drive_state::{Driver, Outcome};
 use crate::reference_path::{ALLOW, verdict};
 use crate::wire::{dialog_value_line, text_at};
 

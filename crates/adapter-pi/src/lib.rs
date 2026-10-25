@@ -5,6 +5,7 @@ mod dialog;
 mod dialog_tests;
 mod drive;
 mod drive_dialog;
+mod drive_state;
 mod ending;
 mod extension;
 mod frames;

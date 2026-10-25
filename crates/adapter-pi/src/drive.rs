@@ -1,115 +1,13 @@
-use std::collections::BTreeMap;
-use std::path::PathBuf;
-
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, ChildStdout};
-use tokio::sync::{mpsc, oneshot, watch};
-use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, TurnRequest};
+use tokio::time::sleep_until;
+use zenro_contract::adapter::AdapterEvent;
 
-use crate::adapter::Timeouts;
-use crate::dialog::Pending;
-use crate::ending::{TurnEnd, TurnFacts};
+use crate::drive_state::{Driver, Outcome, Phase};
 use crate::group::ProcessGroup;
-use crate::interrupt::Escalation;
-use crate::normalize::Normalizer;
-use crate::reference::ReferenceGuard;
-use crate::stdin::StdinLink;
 use crate::wire::{STATE_ID, command_line};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Phase {
-    Booting,
-    Prompting,
-    Running,
-    Settling,
-}
-
-pub enum Outcome {
-    Stopped(TurnEnd),
-    NoResult(Option<String>),
-    AdapterGone,
-    ConsumerGone,
-}
-
-pub struct Channels {
-    pub interrupt: watch::Receiver<bool>,
-    pub shutdown: watch::Receiver<()>,
-    pub decisions: mpsc::Receiver<ApprovalDecision>,
-    pub answers: mpsc::Receiver<QuestionAnswer>,
-}
-
-pub struct Driver {
-    pub facts: TurnFacts,
-    pub stdin: StdinLink,
-    pub request: TurnRequest,
-    pub normalizer: Normalizer,
-    pub events: mpsc::Sender<AdapterEvent>,
-    pub guard: ReferenceGuard,
-    pub home: Option<PathBuf>,
-    pub phase: Phase,
-    pub model: String,
-    pub announced: bool,
-    pub abort_sent: bool,
-    pub settled: Option<TurnEnd>,
-    pub settle_by: Instant,
-    pub pending: BTreeMap<String, Pending>,
-    pub prompt_ack: Option<oneshot::Sender<bool>>,
-    pub prompt_written: oneshot::Receiver<bool>,
-    pub written_known: bool,
-    pub channels: Channels,
-    pub interrupt_open: bool,
-    decisions_open: bool,
-    answers_open: bool,
-    pub timeouts: Timeouts,
-    pub started: Instant,
-    pub last_output: Instant,
-    pub escalation: Option<Escalation>,
-    exited: bool,
-}
-
 impl Driver {
-    pub fn new(
-        stdin: StdinLink,
-        request: TurnRequest,
-        events: mpsc::Sender<AdapterEvent>,
-        channels: Channels,
-        timeouts: Timeouts,
-        guard: ReferenceGuard,
-    ) -> Self {
-        let now = Instant::now();
-        let (prompt_ack, prompt_written) = oneshot::channel();
-
-        Self {
-            facts: TurnFacts::default(),
-            stdin,
-            request,
-            normalizer: Normalizer::default(),
-            events,
-            guard,
-            home: std::env::var_os("HOME").map(PathBuf::from),
-            phase: Phase::Booting,
-            model: String::new(),
-            announced: false,
-            abort_sent: false,
-            settled: None,
-            settle_by: now,
-            pending: BTreeMap::new(),
-            prompt_ack: Some(prompt_ack),
-            prompt_written,
-            written_known: false,
-            channels,
-            interrupt_open: true,
-            decisions_open: true,
-            answers_open: true,
-            timeouts,
-            started: now,
-            last_output: now,
-            escalation: None,
-            exited: false,
-        }
-    }
-
     pub async fn drive(
         &mut self,
         stdout: ChildStdout,

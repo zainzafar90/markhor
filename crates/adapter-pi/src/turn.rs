@@ -5,7 +5,7 @@ use tokio::time::timeout;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 
 use crate::adapter::Timeouts;
-use crate::drive::{Channels, Driver, Outcome};
+use crate::drive_state::{Channels, Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::extension::GuardExtension;
 use crate::group::ProcessGroup;

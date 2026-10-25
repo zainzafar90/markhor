@@ -3,7 +3,7 @@ use tokio::time::Instant;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::ids::NativeSessionId;
 
-use crate::drive::{Driver, Outcome, Phase};
+use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::{TurnEnd, settled_end};
 use crate::wire::{COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame};
 
