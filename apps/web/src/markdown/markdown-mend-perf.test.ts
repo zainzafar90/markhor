@@ -53,3 +53,10 @@ test("links packed into one word stay linear", () => {
 
   assert.ok(ms < MEND_BUDGET_MS, `mend took ${ms.toFixed(1)} ms`);
 });
+
+test("unclosed link titles share the rescan budget", () => {
+  const titles = `${'[a](b "c '.repeat(MARKS)} end`;
+  const ms = slowest(() => closeInline(titles));
+
+  assert.ok(ms < MEND_BUDGET_MS, `mend took ${ms.toFixed(1)} ms`);
+});
