@@ -1,4 +1,5 @@
 use serde_json::Value;
+use zenro_contract::wire_repair::parse_lenient;
 
 use crate::rfc3339::unix_millis;
 use crate::wire::text_at;
@@ -22,12 +23,13 @@ pub enum EntryKind {
     ToolResult {
         call_id: String,
     },
+    Compaction,
     Other,
 }
 
 /* None means the line is unparseable */
 pub fn parse_entry(line: &str) -> Option<Entry> {
-    let entry: Value = serde_json::from_str(line).ok()?;
+    let entry = parse_lenient(line).ok()?;
     let message = &entry["message"];
 
     let at = message["timestamp"]
@@ -46,6 +48,7 @@ pub fn parse_entry(line: &str) -> Option<Entry> {
         ("message", "toolResult") => EntryKind::ToolResult {
             call_id: text_at(message, "/toolCallId").to_owned(),
         },
+        ("compaction", _) => EntryKind::Compaction,
         _ => EntryKind::Other,
     };
 

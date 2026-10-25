@@ -6,6 +6,7 @@ use zenro_contract::ids::NativeSessionId;
 use crate::context_window::stats_fill;
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::{TurnEnd, settled_end};
+use crate::retry::endless_retry;
 use crate::wire::{COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame};
 
 /* events that prove the run is under way */
@@ -20,13 +21,17 @@ const RUN_EVENTS: [&str; 6] = [
 
 impl Driver {
     pub fn on_line(&mut self, line: &str) -> Option<Outcome> {
-        self.last_output = Instant::now();
+        let frame = parse_frame(line);
+
+        if !matches!(&frame, Ok(Frame::Event { kind, body }) if endless_retry(kind, body)) {
+            self.last_output = Instant::now();
+        }
 
         if self.phase != Phase::Booting {
             self.facts.saw_turn_output = true;
         }
 
-        match parse_frame(line) {
+        match frame {
             Ok(Frame::Response { id, outcome }) => self.on_response(&id, outcome),
             Ok(Frame::Dialog(body)) => {
                 self.on_dialog(&body);
@@ -61,7 +66,9 @@ impl Driver {
         let accepted = match outcome {
             Ok(accepted) => accepted,
             Err(error) => {
-                return stopped(TurnEnd::failed(format!("pi refused the prompt: {error}")));
+                return stopped(TurnEnd::native_failure(format!(
+                    "pi refused the prompt: {error}"
+                )));
             }
         };
 

@@ -1,11 +1,12 @@
 use serde_json::Value;
-use zenro_contract::adapter::TurnEndStatus;
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::run_end::RunNotice;
 
 use crate::context_window::compact_line;
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::TurnEnd;
 use crate::frames::stopped;
-use crate::session_state::{check_session, guard_loaded, state_model};
+use crate::session_state::{Opened, check_session, guard_loaded, state_model};
 use crate::wire::{COMMANDS_ID, command_line, prompt_line};
 
 impl Driver {
@@ -15,8 +16,10 @@ impl Driver {
             Err(error) => return stopped(TurnEnd::failed(format!("pi get_state failed: {error}"))),
         };
 
-        if let Err(error) = check_session(&self.request, &state) {
-            return stopped(TurnEnd::failed(error));
+        match check_session(&self.request, &state) {
+            Ok(Opened::Fresh) => self.emit(vec![AdapterEvent::Notice(RunNotice::context_lost())]),
+            Ok(Opened::AsAsked) => {}
+            Err(error) => return stopped(TurnEnd::failed(error)),
         }
 
         self.model = match &self.request.model {

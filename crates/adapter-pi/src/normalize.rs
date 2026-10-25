@@ -5,6 +5,7 @@ use zenro_contract::adapter::AdapterEvent;
 
 use crate::context_window::compaction;
 use crate::ending::RunStop;
+use crate::retry::retry_notice;
 use crate::usage::UsageTrack;
 use crate::wire::text_at;
 
@@ -14,6 +15,9 @@ pub struct Normalizer {
     text: HashMap<u64, String>,
     thinking: HashMap<u64, String>,
     called: HashSet<String>,
+    /* started tools still without an end */
+    pub open_tools: HashSet<String>,
+    retry_noticed: bool,
     pub stop: RunStop,
     pub usage: UsageTrack,
     /* a compact reply repeats compaction_end */
@@ -58,6 +62,9 @@ impl Normalizer {
 
                 vec![compaction(result)]
             }
+            "auto_retry_start" => retry_notice(body, &mut self.retry_noticed)
+                .into_iter()
+                .collect(),
             "auto_retry_end" if body["success"] == false => {
                 self.stop.error = Some(text_at(body, "/finalError").to_owned())
                     .filter(|error| !error.is_empty())
@@ -145,6 +152,8 @@ impl Normalizer {
             return Vec::new();
         }
 
+        self.open_tools.insert(id.to_owned());
+
         vec![AdapterEvent::ToolCall {
             tool_id: id.to_owned(),
             name: text_at(body, "/toolName").to_owned(),
@@ -158,6 +167,8 @@ impl Normalizer {
         }
 
         let mut events = self.tool_started(body);
+
+        self.open_tools.remove(text_at(body, "/toolCallId"));
         let output: Vec<&str> = body
             .pointer("/result/content")
             .and_then(Value::as_array)

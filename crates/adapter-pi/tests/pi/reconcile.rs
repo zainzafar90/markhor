@@ -128,3 +128,52 @@ async fn reconcile_rejects_ids_pi_would_not_accept() {
         Err(AdapterError::InvalidRequest(_))
     ));
 }
+
+#[tokio::test]
+async fn the_exact_sent_text_with_reference_lines_is_found() {
+    let fake = fake("turn", "text-turn.jsonl");
+    let sent = "Reference (read-only): /refs/cards\n\nSay hello";
+
+    write_history(&fake, sent, "stop");
+
+    assert!(matches!(
+        verdict(&fake, request(&fake, sent, false)).await,
+        Reconciled::Completed { .. }
+    ));
+}
+
+fn write_compaction(fake: &FakePi, at: &str) {
+    let lines = [
+        json!({ "type": "session", "version": 3, "id": SESSION }).to_string(),
+        json!({ "type": "compaction", "timestamp": at, "summary": "s", "tokensBefore": 9 })
+            .to_string(),
+    ];
+
+    std::fs::write(session_file(fake), lines.join("\n") + "\n").unwrap();
+}
+
+#[tokio::test]
+async fn a_compact_is_completed_by_a_compaction_saved_after_dispatch() {
+    let fake = fake("turn", "text-turn.jsonl");
+    let compact = zenro_contract::context_window::COMPACT_COMMAND;
+
+    write_compaction(&fake, "2026-10-25T10:00:00.500Z");
+
+    assert_eq!(
+        verdict(&fake, request(&fake, compact, true)).await,
+        Reconciled::Completed {
+            evidence: "pi saved a compaction after dispatch".into(),
+            text: None,
+        }
+    );
+
+    write_compaction(&fake, "2026-10-25T09:00:00.000Z");
+
+    assert!(
+        matches!(
+            verdict(&fake, request(&fake, compact, true)).await,
+            Reconciled::Unknown { .. }
+        ),
+        "an older compaction is not this one"
+    );
+}
