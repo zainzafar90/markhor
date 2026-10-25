@@ -12,7 +12,7 @@ function runs(samples: readonly number[]): string {
 }
 
 export function describeRun(results: Results): Note[] {
-  const { open, scroll, stream, cold, preload } = results;
+  const { open, scroll, stream, cold, preload, follow } = results;
   const { a, b } = stream.clients;
   const fromSnapshot = cold.snapshotPhases.filter((phase) => phase === "syncing").length;
 
@@ -88,6 +88,11 @@ export function describeRun(results: Results): Note[] {
       scenario: "S7",
       name: "Cold switch without hover, p50 / p95 (for comparison)",
       value: `${ms(percentile(preload.coldMs, 0.5))} / ${ms(percentile(preload.coldMs, 0.95))} (${preload.coldMs.length} switches)`,
+    },
+    {
+      scenario: "S8",
+      name: "Painted frames where the transcript shrank",
+      value: `${follow.shrinkFrames} of ${follow.paintedFrames} (worst ${follow.worstShrinkPx} px)`,
     },
   ];
 }
