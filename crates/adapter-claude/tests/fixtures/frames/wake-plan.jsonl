@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["EnterPlanMode"],"model":"wake-model","permissionMode":"default"}
+{"type":"assistant","message":{"id":"msg_wplan","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_wplan","name":"EnterPlanMode","input":{}}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"result","subtype":"success","is_error":false,"session_id":"{{session}}","usage":{"input_tokens":9,"output_tokens":1},"result":"planning"}

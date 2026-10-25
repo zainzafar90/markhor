@@ -13,7 +13,9 @@ use crate::configured_model::native_configured_model;
 use crate::control_args::{control_args, validate_controls};
 use crate::group::ProcessGroup;
 use crate::model_arg::model_arg;
+use crate::permission_policy::refuse_gated_mode;
 use crate::reference::ReferenceGuard;
+use crate::refresh_lock::RefreshLock;
 
 /* nested Claude markers change CLI behaviour */
 pub(crate) const NESTED_MARKERS: [&str; 4] = [
@@ -153,6 +155,9 @@ pub fn spawn_agent(
     config_root: Option<&Path>,
 ) -> Result<Agent, AdapterError> {
     let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
+
+    refuse_gated_mode(&request.controls, Path::new(&request.cwd), config_root)?;
+
     let binary = resolve_binary(configured, std::env::var_os("PATH"))?;
 
     refuse_old_cli(&binary)?;
@@ -164,7 +169,7 @@ pub fn spawn_agent(
     match child.id().map(ProcessGroup::from_leader) {
         Some(Ok(group)) => Ok(Agent::Cold {
             child,
-            group,
+            group: group.with_refresh(RefreshLock::in_config(config_root)),
             guard,
         }),
         _ => {

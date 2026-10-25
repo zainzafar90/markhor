@@ -1,0 +1,95 @@
+use std::time::Duration;
+
+use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+
+use crate::fake_claude::{collect, fake, fast_timeouts, fixtures, group_gone};
+use crate::warm::{next_turn, parked_then_completed, run, spawns, warm_request};
+
+fn running(pid: i32) -> bool {
+    unsafe { libc::kill(pid, 0) == 0 }
+}
+
+#[tokio::test]
+async fn a_cold_turn_with_background_work_parks_so_the_work_keeps_running() {
+    let fake = fake("warm", "background-turn.jsonl");
+    let adapter = fake.adapter(fast_timeouts());
+    let request = fake.request(false, None);
+    let chat = request.conversation_id;
+
+    let (_, events) = run(&adapter, request).await;
+
+    assert!(parked_then_completed(&events), "{events:?}");
+    assert_eq!(adapter.warm_chats(), vec![chat]);
+    assert!(
+        adapter
+            .warm_activity(chat)
+            .is_some_and(|activity| activity.busy)
+    );
+
+    tokio::time::sleep(Duration::from_millis(300)).await;
+
+    let pid = fake.logged_pid("pid");
+
+    assert!(running(pid), "background work was killed at turn end");
+
+    adapter.release_warm(chat).await.unwrap();
+
+    assert!(group_gone(pid).await, "release left the process running");
+}
+
+#[tokio::test]
+async fn a_turn_end_waits_out_a_login_refresh_before_closing_the_cli() {
+    let fake = fake("warm", "text-turn.jsonl");
+    let lock = fake.config.join(".oauth_refresh.lock");
+
+    std::fs::create_dir(&lock).unwrap();
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+    let ended_early = tokio::time::timeout(Duration::from_millis(800), async {
+        while let Some(event) = handle.events.recv().await {
+            if matches!(event, AdapterEvent::Ended { .. }) {
+                return;
+            }
+        }
+    })
+    .await;
+
+    assert!(ended_early.is_err(), "the CLI was closed mid-refresh");
+    assert!(running(fake.logged_pid("pid")));
+
+    std::fs::remove_dir(&lock).unwrap();
+
+    let rest = collect(&mut handle).await;
+
+    assert_eq!(
+        rest.last(),
+        Some(&AdapterEvent::Ended {
+            status: TurnEndStatus::Completed,
+            error: None,
+        })
+    );
+}
+
+#[tokio::test]
+async fn a_wake_turn_that_switches_plan_mode_while_parked_is_never_reused() {
+    let fake = fake("warm-wake", "text-turn.jsonl");
+    let wake = fixtures().join("frames").join("wake-plan.jsonl");
+
+    fake.env("FAKE_CLAUDE_WAKE", &wake.display().to_string());
+
+    let adapter = fake.adapter(fast_timeouts());
+    let first = warm_request(&fake);
+
+    run(&adapter, first.clone()).await;
+    tokio::time::sleep(Duration::from_millis(600)).await;
+
+    assert!(
+        adapter.warm_chats().is_empty(),
+        "a drifted process stays warm"
+    );
+
+    let (_, events) = run(&adapter, next_turn(&first, "Second prompt")).await;
+
+    assert!(parked_then_completed(&events), "{events:?}");
+    assert_eq!(spawns(&fake), 2, "the drifted process was reused");
+}

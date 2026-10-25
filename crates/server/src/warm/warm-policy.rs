@@ -99,7 +99,14 @@ pub fn can_reuse(
 /* idle before busy, then least recently seen */
 pub fn over_cap(candidates: &[WarmCandidate], settings: WarmChatsSettings) -> Vec<Victim> {
     let keep = match (settings.enabled, settings.cap.limit()) {
-        (false, _) => 0,
+        /* off still spares running background work */
+        (false, _) => {
+            return candidates
+                .iter()
+                .filter(|candidate| !candidate.busy)
+                .map(|candidate| (candidate.conversation_id, candidate.generation))
+                .collect();
+        }
         (true, Some(limit)) => limit,
         (true, None) => return Vec::new(),
     };
