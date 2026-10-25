@@ -37,7 +37,7 @@ async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_
         .unwrap();
 
     assert_eq!(count, 0);
-    assert_eq!(version, 22);
+    assert_eq!(version, 23);
 
     server.stop();
 }
