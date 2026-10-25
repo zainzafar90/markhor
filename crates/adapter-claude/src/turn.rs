@@ -10,7 +10,7 @@ use crate::agent_process::Agent;
 use crate::drive::Outcome;
 use crate::ending::TurnEnd;
 use crate::parked_agent::ParkedClaude;
-use crate::process_owner::{ProcessOwner, owned_restart};
+use crate::process_owner::{ProcessOwner, Replacement, owned_restart};
 use crate::session_lost::{Respawn, lost_session};
 use crate::steer_inbox::SteerInbox;
 use crate::turn_input::TurnInput;
@@ -98,15 +98,17 @@ pub async fn run_turn(setup: TurnSetup) {
         )
         .await;
 
-        let drifted = matches!(outcome, Outcome::ModeDrift);
-        let mode_restart = drifted && !driver.carry.busy();
+        let idle_drift = matches!(outcome, Outcome::ModeDrift) && !driver.carry.busy();
         let lost = may_restart && !warm && lost_session(&outcome, &driver, &mut process).await;
+        let replacement = match (idle_drift, lost) {
+            (true, _) => Replacement::ModeDrift,
+            (false, true) => Replacement::LostSession,
+            (false, false) => {
+                let parked = (&parking, &events, timeouts);
 
-        if !mode_restart && !lost {
-            let parked = (&parking, &events, timeouts);
-
-            return finish(&request, process, driver, outcome, parked).await;
-        }
+                return finish(&request, process, driver, outcome, parked).await;
+            }
+        };
 
         may_restart = false;
         inbox = driver.steering.inbox;
@@ -122,11 +124,11 @@ pub async fn run_turn(setup: TurnSetup) {
             return send_end(&events, Some(end)).await;
         }
 
-        match owned_restart(process_owner.as_ref(), &respawn, &request, mode_restart).await {
+        match owned_restart(process_owner.as_ref(), &respawn, &request, replacement).await {
             Ok((fresh, spawned)) => {
                 let notice = AdapterEvent::Notice(RunNotice::context_lost());
 
-                if lost && events.send(notice).await.is_err() {
+                if replacement == Replacement::LostSession && events.send(notice).await.is_err() {
                     return;
                 }
 

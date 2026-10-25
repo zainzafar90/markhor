@@ -34,14 +34,9 @@ pub async fn finish(
 
     if matches!(outcome, Outcome::ModeDrift) && process.carry.busy() {
         let parked = ParkedClaude::park(process, timeouts);
-        let end = TurnEnd::new(
-            TurnEndStatus::Failed,
-            Some("Claude changed plan mode while background work remains active".into()),
-        );
-
         let ended = AdapterEvent::Ended {
-            status: end.status,
-            error: end.error,
+            status: TurnEndStatus::Failed,
+            error: Some("Claude changed plan mode while background work remains active".into()),
         };
 
         parking
