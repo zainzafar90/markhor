@@ -8,6 +8,7 @@ use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::block::ConversationList;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::ConversationId;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{send_new, wait_status};
 use support::server::TestServer;
@@ -70,7 +71,10 @@ async fn a_v3_database_gains_run_ownership_and_keeps_its_data() {
 
     let conn = Connection::open(dir.path().join("zenro.sqlite3")).unwrap();
 
-    assert_eq!(count(&conn, "SELECT schema_version FROM environment"), 28);
+    assert_eq!(
+        count(&conn, "SELECT schema_version FROM environment"),
+        SCHEMA_VERSION
+    );
     assert_eq!(count(&conn, "SELECT COUNT(*) FROM run_dispatches"), 1);
     assert_eq!(
         count(&conn, "SELECT COUNT(*) FROM run_processes"),

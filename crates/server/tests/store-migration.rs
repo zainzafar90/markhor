@@ -11,6 +11,7 @@ use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{ConversationId, NativeSessionId};
 use zenro_contract::search::SearchResults;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{journal, send_new, wait_status};
 use support::server::TestServer;
@@ -170,7 +171,7 @@ async fn a_v1_database_migrates_harness_session_journal_and_search() {
         )
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert!(!old_column);
     assert!(
         conn.execute("UPDATE journal SET type = 'x'", []).is_err(),

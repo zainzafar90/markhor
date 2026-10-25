@@ -30,12 +30,16 @@ pub mod flow;
 pub mod git_actions;
 #[path = "test-git-world.rs"]
 pub mod git_world;
+#[path = "test-golden-turn.rs"]
+pub mod golden_turn;
 #[path = "test-hub.rs"]
 pub mod hub;
 #[path = "test-import.rs"]
 pub mod import;
 #[path = "test-lock-wait.rs"]
 pub mod lock_wait;
+#[path = "test-project-search.rs"]
+pub mod project_search;
 #[path = "test-question.rs"]
 pub mod question;
 #[path = "test-recovery.rs"]
@@ -54,6 +58,8 @@ pub mod schema_undo_checkpoints;
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]
 pub mod schema_undo_inputs;
+#[path = "test-schema-undo-merge-methods.rs"]
+pub mod schema_undo_merge_methods;
 #[path = "test-schema-undo-push-owners.rs"]
 pub mod schema_undo_push_owners;
 #[path = "test-schema-undo-recent.rs"]
@@ -76,6 +82,8 @@ pub mod snapshot;
 pub mod sse;
 #[path = "test-steer.rs"]
 pub mod steer;
+#[path = "test-turn-diff.rs"]
+pub mod turn_diff;
 #[path = "test-usage-flow.rs"]
 pub mod usage_flow;
 #[path = "test-workspace.rs"]

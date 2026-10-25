@@ -6,6 +6,8 @@ pub mod handle;
 pub mod lock;
 #[path = "store-migrate.rs"]
 pub mod migrate;
+#[path = "store-migrate-v22-on.rs"]
+pub mod migrate_v22_on;
 #[path = "store-open.rs"]
 pub mod open;
 #[path = "store-restore.rs"]
@@ -32,6 +34,8 @@ pub mod schema_inputs;
 pub mod schema_limits;
 #[path = "store-schema-marks.rs"]
 pub mod schema_marks;
+#[path = "store-schema-merge-methods.rs"]
+pub mod schema_merge_methods;
 #[path = "store-schema-push.rs"]
 pub mod schema_push;
 #[path = "store-schema-rewinds.rs"]

@@ -110,7 +110,7 @@ test("offline disables everything and names the machine", () => {
 test("gh problems name the machine on the PR button", () => {
   assert.equal(
     reasons({ upstream: "o/x", pr_unavailable: "gh_logged_out" })["pr"],
-    "gh is not logged in on vps.",
+    "gh is not signed in on vps.",
   );
 });
 

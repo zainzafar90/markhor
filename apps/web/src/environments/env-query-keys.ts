@@ -31,6 +31,34 @@ export function diffKey(envKey: string, conversationId: string): readonly unknow
   return ["env", envKey, "diff", conversationId];
 }
 
+/* one chat's turn rows; its turn diffs sit under the same prefix */
+export function turnDiffsKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "turn-diffs", conversationId];
+}
+
+export function turnDiffKey(
+  envKey: string,
+  conversationId: string,
+  runId: string,
+  until: string,
+): readonly unknown[] {
+  return [...turnDiffsKey(envKey, conversationId), "diff", runId, until];
+}
+
+/* kept apart from the lists: a patch never changes for its tree, so lists refreshing leave it be */
+export function turnPatchesKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "turn-patches", conversationId];
+}
+
+export function turnPatchKey(
+  envKey: string,
+  conversationId: string,
+  span: { runId: string; until: string; tree: string },
+  path: string,
+): readonly unknown[] {
+  return [...turnPatchesKey(envKey, conversationId), span.runId, span.until, span.tree, path];
+}
+
 export function gitStatusKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "git-status", conversationId];
 }

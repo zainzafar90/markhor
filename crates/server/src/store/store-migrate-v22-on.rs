@@ -1,0 +1,44 @@
+use rusqlite::Connection;
+
+use crate::op_error::OpError;
+use crate::store::schema_bookmarks::BOOKMARKS_DDL;
+use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
+use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
+use crate::store::schema_push::PUSH_OWNERS_DDL;
+use crate::store::schema_rewinds::REWINDS_DDL;
+use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
+use crate::store::schema_stash::STASH_RESTORES_DDL;
+
+/* runs inside the caller's open transaction */
+pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
+    if from <= 22 {
+        conn.execute_batch(PUSH_OWNERS_DDL)?;
+    }
+
+    if from <= 23 {
+        conn.execute_batch(STASH_RESTORES_DDL)?;
+    }
+
+    if from <= 24 {
+        conn.execute_batch(BOOKMARKS_DDL)?;
+    }
+
+    if from <= 25 {
+        conn.execute_batch(STEER_RUN_DDL)?;
+        conn.execute_batch(SHARED_PROCESSES_DDL)?;
+    }
+
+    if from <= 26 {
+        conn.execute_batch(CHECKPOINTS_DDL)?;
+    }
+
+    if from <= 27 {
+        conn.execute_batch(MERGE_METHODS_DDL)?;
+    }
+
+    if from <= 28 {
+        conn.execute_batch(REWINDS_DDL)?;
+    }
+
+    Ok(())
+}

@@ -4,6 +4,7 @@ mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
@@ -39,7 +40,7 @@ async fn a_v26_server_gains_the_checkpoint_tables_and_keeps_its_chats() {
         )
         .unwrap();
 
-    assert_eq!((version, tables), (28, 5));
+    assert_eq!((version, tables), (SCHEMA_VERSION, 5));
     wait_status(&server.client(), chat, command, CommandStatus::Completed).await;
     server.stop();
 }

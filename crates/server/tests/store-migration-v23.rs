@@ -3,6 +3,7 @@
 mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_server::SCHEMA_VERSION;
 
 use support::recovery::database;
 use support::schema_undo_push_owners::undo_v23;
@@ -38,7 +39,7 @@ async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_
         .unwrap();
 
     assert_eq!(count, 0);
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
 
     server.stop();
 }

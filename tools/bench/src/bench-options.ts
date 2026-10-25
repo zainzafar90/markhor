@@ -1,5 +1,6 @@
 import { parseEngine, type Engine } from "./bench-engine.ts";
 import { enginesFor } from "./bench-engines-for.ts";
+import { GROUPS, type Group } from "./bench-groups.ts";
 import { REWIND_FULL, REWIND_QUICK, type RewindSizes } from "./bench-sizes-rewind.ts";
 
 export type Sizes = {
@@ -40,23 +41,12 @@ export type Sizes = {
   checkpointTurns: number;
   checkpointGrowthTurns: number;
   rewind: RewindSizes;
+  /* S24 */
+  selectionSamples: number;
+  /* S26: rounds of three searches on the S12 repo */
+  searchQueries: number;
 };
 
-/* input (S9, S10) is Chromium only */
-/* checkpoints (S19) and rewind (S20) need no browser */
-export const GROUPS = [
-  "phase",
-  "import",
-  "composer",
-  "input",
-  "layout",
-  "activity",
-  "git",
-  "checkpoints",
-  "rewind",
-] as const;
-
-export type Group = (typeof GROUPS)[number];
 
 /* the merge gate; input, layout and activity run on request */
 const DEFAULT_GROUPS: readonly Group[] = ["phase", "import", "composer"];
@@ -105,7 +95,9 @@ const FULL: Sizes = {
   checkpointSmallFiles: 10_000,
   checkpointTurns: 30,
   checkpointGrowthTurns: 100,
-  rewind: { ...REWIND_FULL },
+  rewind: REWIND_FULL,
+  selectionSamples: 30,
+  searchQueries: 20,
 };
 
 const QUICK: Sizes = {
@@ -130,6 +122,8 @@ const QUICK: Sizes = {
   checkpointTurns: 12,
   checkpointGrowthTurns: 40,
   rewind: REWIND_QUICK,
+  selectionSamples: 12,
+  searchQueries: 8,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

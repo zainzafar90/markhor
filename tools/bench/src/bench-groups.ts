@@ -1,0 +1,25 @@
+/* input (S9, S10) is Chromium only */
+/* checkpoints (S19), rewind (S20), turn-diffs (S22) and project-search (S26) need no browser */
+export const GROUPS = [
+  "phase",
+  "import",
+  "composer",
+  "input",
+  "layout",
+  "activity",
+  "git",
+  "checkpoints",
+  "rewind",
+  "project-search",
+  "turn-diffs",
+  "reply-comments",
+] as const;
+
+export type Group = (typeof GROUPS)[number];
+
+export const NO_BROWSER_GROUPS: readonly Group[] = [
+  "checkpoints",
+  "rewind",
+  "turn-diffs",
+  "project-search",
+];

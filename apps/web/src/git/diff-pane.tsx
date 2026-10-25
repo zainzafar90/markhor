@@ -1,19 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactElement } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
 import { EMPTY_FRAME, StateArt } from "../art/state-art.tsx";
 import type { DiffReply } from "../contract/git-contract.ts";
+import { diffKey, turnDiffsKey, turnPatchesKey } from "../environments/env-query-keys.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { DiffCounts } from "./changes-card.tsx";
-import { DiffFileView } from "./diff-file-view.tsx";
-import { diffNotices, openAtFirst } from "./diff-summary.ts";
+import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
+import { DiffFiles } from "./diff-files.tsx";
+import { DiffScopePicker } from "./diff-scope-picker.tsx";
+import { useDiffScope, setDiffScope } from "./diff-scope-store.ts";
+import { resolveScope, shownTurns } from "./diff-scope.ts";
+import { diffNotices } from "./diff-summary.ts";
+import { TurnScopeBody } from "./turn-scope-body.tsx";
 import { diffQuery } from "./use-diff.ts";
+import { turnListQuery } from "./use-turn-diffs.ts";
 
 function DiffBody(props: { diff: DiffReply }): ReactElement {
   const { diff } = props;
-  const [open, setOpen] = useState(() => openAtFirst(diff.files));
   const notices = diffNotices(diff);
 
   if (diff.files.length === 0) {
@@ -22,20 +28,6 @@ function DiffBody(props: { diff: DiffReply }): ReactElement {
         <p>Nothing differs from {diff.base_branch} yet.</p>
       </StateArt>
     );
-  }
-
-  function toggle(path: string, next: boolean): void {
-    setOpen((current) => {
-      const copy = new Set(current);
-
-      if (next) {
-        copy.add(path);
-      } else {
-        copy.delete(path);
-      }
-
-      return copy;
-    });
   }
 
   return (
@@ -51,26 +43,25 @@ function DiffBody(props: { diff: DiffReply }): ReactElement {
           {notice}
         </p>
       ))}
-      <nav className="diff-files" aria-label="Changed files">
-        {diff.files.map((file) => (
-          <a
-            key={file.path}
-            href={`#diff-${file.path}`}
-            className="diff-files-link"
-            onClick={() => toggle(file.path, true)}
-          >
-            {file.path}
-          </a>
-        ))}
-      </nav>
-      {diff.files.map((file) => (
-        <DiffFileView
-          key={file.path}
-          file={file}
-          open={open.has(file.path)}
-          onToggle={(next) => toggle(file.path, next)}
-        />
-      ))}
+      <DiffFiles files={diff.files} />
+    </>
+  );
+}
+
+function AllChanges(props: { conversationId: string; envLabel: string }): ReactElement {
+  const session = useAppSession();
+  const query = useQuery(diffQuery(session, props.conversationId));
+  const load = query.data;
+
+  return (
+    <>
+      {query.isPending && <p className="panel-muted">Reading git…</p>}
+      {load?.kind === "failed" && (
+        <p className="panel-muted" role="alert">
+          {workspaceErrorCopy(load.result, { envLabel: props.envLabel })}
+        </p>
+      )}
+      {load?.kind === "ok" && <DiffBody key={load.diff.base_commit} diff={load.diff} />}
     </>
   );
 }
@@ -82,8 +73,24 @@ export function DiffPane(props: {
   onClose(): void;
 }): ReactElement {
   const session = useAppSession();
-  const query = useQuery(diffQuery(session, props.conversationId));
-  const load = query.data;
+  const client = useQueryClient();
+  const scope = useDiffScope(props.conversationId);
+  const turnRows = useQuery(turnListQuery(session, props.conversationId));
+  const turns = shownTurns(turnRows.data?.kind === "ok" ? turnRows.data.turns : []);
+  const resolved = resolveScope(scope, turns);
+  const envKey = session.environment.key;
+
+  /* patches are cached for this pane's life only */
+  useEffect(() => {
+    const key = turnPatchesKey(envKey, props.conversationId);
+
+    return () => client.removeQueries({ queryKey: key });
+  }, [client, envKey, props.conversationId]);
+
+  function refresh(): void {
+    void client.invalidateQueries({ queryKey: diffKey(envKey, props.conversationId) });
+    void client.invalidateQueries({ queryKey: turnDiffsKey(envKey, props.conversationId) });
+  }
 
   return (
     <aside className="diff-pane" aria-label="Diff">
@@ -97,7 +104,7 @@ export function DiffPane(props: {
           className="icon-button"
           aria-label="Refresh diff"
           title="Refresh"
-          onClick={() => void query.refetch()}
+          onClick={refresh}
         >
           ↻
         </button>
@@ -110,15 +117,43 @@ export function DiffPane(props: {
           <CloseIcon size={16} />
         </button>
       </header>
-      <div className="diff-pane-body">
-        {query.isPending && <p className="panel-muted">Reading git…</p>}
-        {load?.kind === "failed" && (
-          <p className="panel-muted" role="alert">
-            {workspaceErrorCopy(load.result, { envLabel: props.envLabel })}
-          </p>
-        )}
-        {load?.kind === "ok" && <DiffBody key={load.diff.base_commit} diff={load.diff} />}
-      </div>
+      <CommentTargetContext value={props.conversationId}>
+        <div className="diff-pane-body">
+          {turns.length > 0 && (
+            <DiffScopePicker
+              scope={scope}
+              turns={turns}
+              onChange={(next) => setDiffScope(props.conversationId, next)}
+            />
+          )}
+          {resolved.kind === "all" && (
+            <AllChanges conversationId={props.conversationId} envLabel={props.envLabel} />
+          )}
+          {resolved.kind === "turn" && (
+            <TurnScopeBody
+              key={resolved.turn.run_id}
+              conversationId={props.conversationId}
+              envLabel={props.envLabel}
+              turn={resolved.turn}
+              until={resolved.until}
+              chat={resolved.chat}
+            />
+          )}
+          {resolved.kind === "none" && turnRows.isPending && (
+            <p className="panel-muted">Reading the turns…</p>
+          )}
+          {resolved.kind === "none" && turnRows.data?.kind === "failed" && (
+            <p className="panel-muted" role="alert">
+              {workspaceErrorCopy(turnRows.data.result, { envLabel: props.envLabel })}
+            </p>
+          )}
+          {resolved.kind === "none" && turnRows.data?.kind === "ok" && (
+            <p className="panel-muted" role="note">
+              That turn is not in this chat's list. Pick another scope.
+            </p>
+          )}
+        </div>
+      </CommentTargetContext>
     </aside>
   );
 }

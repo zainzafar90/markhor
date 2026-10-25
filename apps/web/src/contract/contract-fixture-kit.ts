@@ -15,6 +15,7 @@ import {
   readGitBranchBody,
   readGitCommitBody,
   readGitMergeBody,
+  readGitMergeOptions,
   readGitPrBody,
   readGitPushBody,
 } from "./git-action-contract.ts";
@@ -22,6 +23,7 @@ import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract
 import { readGitBranchList, readGitStatusReply } from "./git-status-contract.ts";
 import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
 import { readModelsReply } from "./model-list-contract.ts";
+import { PROJECT_SEARCH_READERS } from "./project-search-fixture-kit.ts";
 import { readEditCommand, readMoveCommand, readSteerQueued } from "./queue-edit-contract.ts";
 import {
   readCloneProject,
@@ -58,6 +60,8 @@ const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "git-push-request.json": readGitPushBody,
   "git-pr-request.json": readGitPrBody,
   "git-merge-request.json": readGitMergeBody,
+  "git-merge-request-squash.json": readGitMergeBody,
+  "reply-git-merge-options.json": readGitMergeOptions,
   "git-branch-request.json": readGitBranchBody,
   "reply-git-action.json": readGitActionReply,
   "reply-git-branches.json": readGitBranchList,
@@ -108,6 +112,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...BOOKMARK_READERS,
   ...CHECKPOINT_READERS,
   ...REWIND_READERS,
+  ...PROJECT_SEARCH_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
@@ -142,7 +147,8 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "git-commit-request.json": ["message", "files", "confirmed", "branch_off"],
   "git-push-request.json": ["confirmed", "branch_off"],
   "git-pr-request.json": ["title", "body"],
-  "git-merge-request.json": ["confirmed"],
+  "git-merge-request.json": ["confirmed", "method"],
+  "git-merge-request-squash.json": ["confirmed", "method"],
   "reply-error-hook-failed.json": ["detail"],
   ...ATTACHMENT_OPTIONAL,
   ...BOOKMARK_OPTIONAL,

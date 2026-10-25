@@ -28,6 +28,8 @@ pub mod marks_routes;
 pub mod pair_routes;
 #[path = "project-routes.rs"]
 pub mod project_routes;
+#[path = "project-search-routes.rs"]
+pub mod project_search_routes;
 #[path = "push-routes.rs"]
 pub mod push_routes;
 #[path = "query-number.rs"]
@@ -48,6 +50,8 @@ pub mod script_routes;
 pub mod settings_routes;
 #[path = "stash-routes.rs"]
 pub mod stash_routes;
+#[path = "turn-diff-routes.rs"]
+pub mod turn_diff_routes;
 #[path = "usage-routes.rs"]
 pub mod usage_routes;
 #[path = "warm-routes.rs"]

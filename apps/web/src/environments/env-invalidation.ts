@@ -7,6 +7,7 @@ import {
   envRootKey,
   rewindStateKey,
   timelineTurnsKey,
+  turnDiffsKey,
   warmChatsKey,
 } from "./env-query-keys.ts";
 
@@ -86,6 +87,10 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
   /* a started turn seals the undo */
   if (event.type === "run.started" && event.conversation_id !== null) {
     keys.push(rewindStateKey(envKey, event.conversation_id));
+  }
+
+  if (event.type === "checkpoint.captured" && event.conversation_id !== null) {
+    keys.push(turnDiffsKey(envKey, event.conversation_id));
   }
 
   if (CHAT_USAGE_EVENTS.has(event.type) && event.conversation_id !== null) {

@@ -1,4 +1,6 @@
 import { checkpointsRun } from "./bench-checkpoints.ts";
+import { replyCommentsRun } from "./bench-reply-comments.ts";
+import { turnDiffsRun } from "./bench-turn-diffs.ts";
 import { activityRun } from "./bench-activity.ts";
 import { composerRun, type Run } from "./bench-composer.ts";
 import { withDataDir } from "./bench-data-dir.ts";
@@ -18,8 +20,10 @@ import { importRun } from "./bench-import.ts";
 import { inputRun } from "./bench-input.ts";
 import { layoutRun } from "./bench-layout.ts";
 import { machineInfo } from "./bench-machine.ts";
-import { parseOptions, type Group } from "./bench-options.ts";
+import type { Group } from "./bench-groups.ts";
+import { parseOptions } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
+import { projectSearchRun } from "./bench-project-search.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { rewindRun } from "./bench-rewind.ts";
 import { findArtifacts, withServer } from "./bench-server.ts";
@@ -32,6 +36,9 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   layout: layoutRun,
   checkpoints: checkpointsRun,
   rewind: rewindRun,
+  "project-search": projectSearchRun,
+  "turn-diffs": turnDiffsRun,
+  "reply-comments": replyCommentsRun,
   activity: activityRun,
   git: gitRun,
 };

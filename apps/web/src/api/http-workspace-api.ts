@@ -1,14 +1,21 @@
 import { readArchiveReply } from "../contract/conversation-archive-contract.ts";
 import { readConversationList } from "../contract/conversation-contract.ts";
 import { readBrowsePage } from "../contract/browse-contract.ts";
-import { readGitActionReply } from "../contract/git-action-contract.ts";
+import { readGitActionReply, readGitMergeOptions } from "../contract/git-action-contract.ts";
 import { readDiffReply, readPublishReply } from "../contract/git-contract.ts";
 import { readGitBranchList, readGitStatusReply } from "../contract/git-status-contract.ts";
 import { readProjectList, readProjectReply } from "../contract/project-contract.ts";
 import { readOkReply } from "../contract/reply-contract.ts";
+import { readTurnDiffReply, readTurnList, type TurnUntil } from "../contract/turn-diff-contract.ts";
+import { readTurnPatchReply } from "../contract/turn-patch-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "../contract/worktree-contract.ts";
 import { json, type HttpCall } from "./http-call.ts";
-import { BROWSE_PAGE_LIMIT, PROJECT_PAGE_LIMIT, type WorkspaceApi } from "./workspace-api.ts";
+import {
+  BROWSE_PAGE_LIMIT,
+  PROJECT_PAGE_LIMIT,
+  type TurnPatchRequest,
+  type WorkspaceApi,
+} from "./workspace-api.ts";
 
 /* client waits past the server's git timeouts */
 const GIT_MS = 60_000;
@@ -24,6 +31,24 @@ function pageQuery(q: string, cursor: string | null, limit: number): URLSearchPa
 
   if (cursor !== null) {
     query.set("cursor", cursor);
+  }
+
+  return query;
+}
+
+function untilParam(until: TurnUntil): string {
+  return until.kind === "run" ? encodeURIComponent(until.run_id) : until.kind;
+}
+
+function patchQuery(until: TurnUntil, file: TurnPatchRequest): URLSearchParams {
+  const query = new URLSearchParams({ to: untilParam(until), path: file.path });
+
+  if (file.oldPath !== null) {
+    query.set("old_path", file.oldPath);
+  }
+
+  if (file.tree !== null) {
+    query.set("tree", file.tree);
   }
 
   return query;
@@ -82,6 +107,25 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
       ),
     getDiff: (conversationId) =>
       call("GET", chat(conversationId, "diff"), json(readDiffReply), undefined, GIT_MS),
+    getTurnDiffs: (conversationId) =>
+      call("GET", chat(conversationId, "turn-diffs"), json(readTurnList)),
+    getTurnDiff: (conversationId, runId, until) =>
+      call(
+        "GET",
+        `${chat(conversationId, `turn-diffs/${id(runId)}`)}?to=${untilParam(until)}`,
+        json(readTurnDiffReply),
+        undefined,
+        GIT_MS,
+      ),
+    getTurnPatch: (conversationId, runId, until, file, signal) =>
+      call(
+        "GET",
+        `${chat(conversationId, `turn-diffs/${id(runId)}/patch`)}?${patchQuery(until, file)}`,
+        json(readTurnPatchReply),
+        undefined,
+        GIT_MS,
+        signal,
+      ),
     publish: (conversationId, body) =>
       call("POST", chat(conversationId, "publish"), json(readPublishReply), body, PUBLISH_MS),
     gitStatus: (conversationId) =>
@@ -93,6 +137,14 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
         "GET",
         `${chat(conversationId, "git/branches")}?${new URLSearchParams({ q })}`,
         json(readGitBranchList),
+        undefined,
+        GIT_MS,
+      ),
+    gitMergeOptions: (conversationId) =>
+      call(
+        "GET",
+        chat(conversationId, "git/merge-options"),
+        json(readGitMergeOptions),
         undefined,
         GIT_MS,
       ),
