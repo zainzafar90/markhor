@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
 
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import { failureMessage } from "../api/zenro-api.ts";
@@ -34,6 +34,12 @@ export function archivedQuery(session: AppSession) {
       return result.value.conversations;
     },
   };
+}
+
+export function chatTitle(queryClient: QueryClient, envKey: string, id: string): string | null {
+  const chats = queryClient.getQueryData<ConversationSummary[]>(conversationsKey(envKey));
+
+  return chats?.find((chat) => chat.conversation_id === id)?.title ?? null;
 }
 
 /* the chats of the session in context */

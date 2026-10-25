@@ -1,4 +1,4 @@
-/* v13; each agent starts in its native mode */
+/* v14; each agent starts in its native mode */
 pub const CONTROLS_DDL: &str = "
 ALTER TABLE conversations ADD COLUMN permission_mode TEXT NOT NULL DEFAULT 'ask'
     CHECK (permission_mode IN ('ask', 'auto_accept_edits', 'auto', 'full_access'));

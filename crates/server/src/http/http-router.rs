@@ -13,6 +13,7 @@ use crate::access::cors::cors_layer;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::git_routes::{get_diff, post_publish};
+use crate::http::marks_routes::post_marks;
 use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
@@ -45,6 +46,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/queue/resume", post(post_queue_resume))
         .route("/conversations/{id}/title", post(post_title))
         .route("/conversations/{id}/settings", post(post_settings))
+        .route("/conversations/{id}/marks", post(post_marks))
         .route("/conversations/{id}/blocks", get(get_blocks))
         .route("/commands/{command_id}/resolve", post(post_resolve))
         .route("/commands/{command_id}/edit", post(post_edit))

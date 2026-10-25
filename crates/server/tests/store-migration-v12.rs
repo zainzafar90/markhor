@@ -2,70 +2,85 @@
 
 mod support;
 
+use std::ffi::OsStr;
+
 use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::agent_controls::{PermissionMode, PlanMode};
-use zenro_contract::block::ConversationList;
-use zenro_contract::event::Event;
-use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
+use zenro_contract::block::{ConversationList, ConversationSummary};
+use zenro_contract::command::CommandStatus;
 
-use support::flow::{journal, set_subagents};
+use support::binary::zenro_cli;
+use support::client::Client;
+use support::flow::{create_conversation, head, send_new, wait_status};
 use support::recovery::database;
 use support::schema_undo::undo_v13;
 use support::server::TestServer;
 
-fn start(dir: &std::path::Path) -> TestServer {
-    let fakes = [Harness::Claude, Harness::Codex]
-        .map(|harness| (harness, FakeAdapter::new(Barriers::new())));
+const TAMPER_MARKS: &str = "
+UPDATE conversations SET seen_seq = 0, pinned = 0, snooze_after_seq = NULL, snooze_until = NULL;
+";
 
-    TestServer::start_harnesses(dir, fakes.to_vec())
+async fn listed(client: &Client) -> Vec<ConversationSummary> {
+    let list: ConversationList = client.get("/v1/conversations").await.json();
+
+    list.conversations
 }
 
 #[tokio::test]
-async fn v12_chats_gain_their_agents_native_mode_and_old_events_still_parse() {
+async fn v12_chats_start_out_seen_so_an_upgrade_lights_no_dots() {
     let dir = tempfile::tempdir().unwrap();
-    let server = start(dir.path());
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();
-    let [claude, codex] = [ConversationId::new_v7(), ConversationId::new_v7()];
+    let chat = create_conversation(&client).await;
+    let command = send_new(&client, chat, "before the upgrade").await;
 
-    for (id, harness) in [(claude, "claude"), (codex, "codex")] {
-        let body = json!({ "conversation_id": id, "harness": harness });
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
 
-        assert_eq!(client.post("/v1/conversations", &body).await.status, 201);
-    }
+    let at_upgrade = head(&client).await;
 
-    assert_eq!(set_subagents(&client, codex, "on").await.status, 200);
     server.stop();
     undo_v13(&database(dir.path()));
 
-    let server = start(dir.path());
+    let server = TestServer::start(dir.path(), adapter);
+    let chats = listed(&server.client()).await;
+
+    assert_eq!(chats[0].marks.seen_seq, at_upgrade);
+    assert!(chats[0].output_seq <= chats[0].marks.seen_seq);
+}
+
+#[tokio::test]
+async fn rebuild_restores_journaled_marks() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();
-    let list: ConversationList = client.get("/v1/conversations").await.json();
-    let mode = |id: ConversationId| {
-        let chat = list
-            .conversations
-            .iter()
-            .find(|chat| chat.conversation_id == id)
-            .unwrap();
+    let chat = create_conversation(&client).await;
+    let path = format!("/v1/conversations/{chat}/marks");
 
-        (chat.permission_mode, chat.plan, chat.effort.clone())
-    };
-    let changed = journal(&client)
-        .await
-        .into_iter()
-        .find_map(|event| match event.event {
-            Event::ConversationSettingsChanged {
-                permission_mode, ..
-            } => Some(permission_mode),
-            _ => None,
-        });
+    for body in [
+        json!({ "mark": "pin", "pinned": true }),
+        json!({ "mark": "snooze", "until": null }),
+        json!({ "mark": "seen", "seq": head(&client).await }),
+    ] {
+        assert_eq!(client.post(&path, &body).await.status, 200, "{body}");
+    }
 
-    assert_eq!(
-        mode(claude),
-        (PermissionMode::Ask, PlanMode::Off, "default".to_owned())
-    );
-    assert_eq!(mode(codex).0, PermissionMode::AutoAcceptEdits);
-    assert_eq!(changed, Some(PermissionMode::AutoAcceptEdits));
+    let before = listed(&client).await;
+
     server.stop();
+    database(dir.path()).execute_batch(TAMPER_MARKS).unwrap();
+
+    let args: [&OsStr; 3] = [
+        "rebuild".as_ref(),
+        "--data-dir".as_ref(),
+        dir.path().as_ref(),
+    ];
+
+    assert!(zenro_cli(&args).await.status.success());
+
+    let server = TestServer::start(dir.path(), adapter);
+
+    assert_eq!(listed(&server.client()).await, before);
+    assert!(before[0].marks.pinned && before[0].marks.snooze.is_some());
 }

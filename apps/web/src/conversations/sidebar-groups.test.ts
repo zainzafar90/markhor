@@ -3,7 +3,8 @@ import { test } from "node:test";
 
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Project } from "../contract/project-contract.ts";
-import { sidebarGroups, type EnvSnapshot } from "./sidebar-groups.ts";
+import type { EnvSnapshot } from "./sidebar-chat-rows.ts";
+import { sidebarGroups } from "./sidebar-groups.ts";
 import { itemChatIds, sidebarItems } from "./sidebar-items.ts";
 import { SETTLED_AFTER_MS } from "./sidebar-rows.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
@@ -41,6 +42,8 @@ function chat(id: string, projectId: string | null, at: string): ConversationSum
     project_id: projectId,
     worktree_id: null,
     archived: false,
+    output_seq: 0,
+    marks: { seen_seq: 0, pinned: false, snooze: null },
   };
 }
 

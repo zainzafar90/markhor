@@ -23,3 +23,10 @@ pub struct QueueMove {
     pub queue_position: u64,
     pub ordinal: u64,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ResolveAction {
+    Cancel,
+    MarkDone,
+}
