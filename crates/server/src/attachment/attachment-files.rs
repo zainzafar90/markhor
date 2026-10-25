@@ -1,19 +1,24 @@
 use std::fs::{File, OpenOptions};
+use std::future::Future;
 use std::io::{ErrorKind, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use tokio::sync::{Mutex, MutexGuard};
+use tokio::sync::Mutex;
 
 use zenro_contract::ids::AttachmentId;
 
 use crate::op_error::OpError;
 
 const HEAD_BYTES: usize = 16;
+const LOCK_STRIPES: usize = 64;
 
 /* named by id only; user names never touch paths */
 #[derive(Debug, Clone)]
-pub struct AttachmentDir(PathBuf, Arc<[Mutex<()>; 64]>);
+pub struct AttachmentDir {
+    root: PathBuf,
+    locks: Arc<[Mutex<()>; LOCK_STRIPES]>,
+}
 
 impl AttachmentDir {
     pub fn open(data_dir: &Path) -> std::io::Result<Self> {
@@ -21,21 +26,36 @@ impl AttachmentDir {
 
         std::fs::create_dir_all(&dir)?;
 
-        Ok(Self(dir, Arc::new(std::array::from_fn(|_| Mutex::new(())))))
+        Ok(Self {
+            root: dir,
+            locks: Arc::new(std::array::from_fn(|_| Mutex::new(()))),
+        })
     }
 
-    pub async fn lock(&self, id: AttachmentId) -> MutexGuard<'_, ()> {
-        self.1[usize::from(id.0.as_bytes()[15]) % self.1.len()]
-            .lock()
-            .await
+    /* cancellation cannot release ownership during filesystem writes */
+    pub async fn serialized<T, F>(&self, id: AttachmentId, work: F) -> Result<T, OpError>
+    where
+        T: Send + 'static,
+        F: Future<Output = Result<T, OpError>> + Send + 'static,
+    {
+        let locks = self.locks.clone();
+        let stripe = usize::from(id.0.as_bytes()[15]) % LOCK_STRIPES;
+
+        tokio::spawn(async move {
+            let _guard = locks[stripe].lock().await;
+
+            work.await
+        })
+        .await
+        .map_err(|error| OpError::Persistence(format!("attachment operation failed: {error}")))?
     }
 
     pub fn stored(&self, id: AttachmentId) -> PathBuf {
-        self.0.join(id.to_string())
+        self.root.join(id.to_string())
     }
 
     fn partial(&self, id: AttachmentId) -> PathBuf {
-        self.0.join(format!("{id}.part"))
+        self.root.join(format!("{id}.part"))
     }
 
     /* positional, so a resent chunk overwrites itself */

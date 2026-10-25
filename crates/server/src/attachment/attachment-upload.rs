@@ -4,7 +4,6 @@ use zenro_contract::ids::{AttachmentId, ConversationId};
 use crate::attachment::files::{AttachmentDir, blocking};
 use crate::attachment::input::{same_file, validate_new};
 use crate::attachment::row::{AttachmentRow, advance, insert_new, load, mark_ready};
-use crate::attachment::serialization::serialized;
 use crate::attachment::sniff::sniff_image;
 use crate::command::target::load_conversation;
 use crate::op_error::OpError;
@@ -45,10 +44,9 @@ impl Uploads {
     pub async fn status(&self, id: AttachmentId) -> Result<AttachmentStatus, OpError> {
         let uploads = self.clone();
 
-        serialized(self.dir.clone(), id, async move {
-            uploads.status_locked(id).await
-        })
-        .await
+        self.dir
+            .serialized(id, async move { uploads.status_locked(id).await })
+            .await
     }
 
     async fn status_locked(&self, id: AttachmentId) -> Result<AttachmentStatus, OpError> {
@@ -67,10 +65,11 @@ impl Uploads {
     ) -> Result<AttachmentStatus, OpError> {
         let uploads = self.clone();
 
-        serialized(self.dir.clone(), id, async move {
-            uploads.put_chunk_locked(id, offset, bytes).await
-        })
-        .await
+        self.dir
+            .serialized(id, async move {
+                uploads.put_chunk_locked(id, offset, bytes).await
+            })
+            .await
     }
 
     async fn put_chunk_locked(
@@ -159,10 +158,9 @@ impl Uploads {
     pub async fn discard(&self, id: AttachmentId) -> Result<bool, OpError> {
         let uploads = self.clone();
 
-        serialized(self.dir.clone(), id, async move {
-            uploads.discard_locked(id).await
-        })
-        .await
+        self.dir
+            .serialized(id, async move { uploads.discard_locked(id).await })
+            .await
     }
 
     async fn discard_locked(&self, id: AttachmentId) -> Result<bool, OpError> {
