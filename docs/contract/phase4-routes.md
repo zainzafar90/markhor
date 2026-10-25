@@ -149,7 +149,8 @@ Spec: `docs/superpowers/specs/2026-10-24-zenro-phase4-workspaces-design.md`.
 | `conversation.archived`, `conversation.unarchived` | the chat | `{}` |
 | `conversation.created` | the chat | gains `project_id` (absent in pre-v8 events, read as null) |
 
-- `EventEnvelope.conversation_id` is now nullable: null exactly for `project.*`. Those are journaled with a NULL
+- `EventEnvelope.conversation_id` is now nullable: null exactly for `project.*` (and, since v10,
+  `usage.limits_observed`; see [usage-routes.md](usage-routes.md)). Those are journaled with a NULL
   `journal.conversation_id` and must not touch `conversations.revision`; `journal::append` needs a project variant.
 - `zenro rebuild` must replay all of them. Placeholders today: `rebuild-event.rs` returns `Ok(())` for each;
   `NOT_EMITTED_YET` in `crates/server/tests/support/test-fixture.rs` exempts them from the emitted-shape test.
