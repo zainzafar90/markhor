@@ -1,4 +1,5 @@
-import type { ChatRow, ProjectGroup, SidebarGroups, Unreachable } from "./sidebar-groups.ts";
+import type { ChatRow } from "./sidebar-chat-rows.ts";
+import type { ProjectGroup, SectionRows, SidebarGroups, Unreachable } from "./sidebar-groups.ts";
 
 export type SidebarFolds = {
   collapsed: ReadonlySet<string>;
@@ -6,42 +7,58 @@ export type SidebarFolds = {
 };
 
 export const CHATS_SECTION = "chats";
+export const PINNED_SECTION = "pinned";
 export const ELSEWHERE_SECTION = "elsewhere";
+
+export type FoldKind = "settled" | "snoozed";
 
 /* one entry per line the sidebar draws */
 export type SidebarItem =
-  | { kind: "heading"; section: "projects" | "chats"; key: string; count: number }
+  | { kind: "heading"; section: "pinned" | "projects" | "chats"; key: string; count: number }
   | { kind: "project"; key: string; group: ProjectGroup; collapsed: boolean }
   | { kind: "row"; key: string; row: ChatRow; nested: boolean }
-  | { kind: "settled"; key: string; section: string; count: number; open: boolean }
+  | { kind: FoldKind; key: string; section: string; count: number; open: boolean }
   | { kind: "more-projects"; key: string; hidden: number; canLoad: boolean }
   | { kind: "unreachable"; key: string; env: Unreachable }
   | { kind: "elsewhere"; key: string; count: number; collapsed: boolean };
+
+/* snoozed folds share the settled fold store */
+export function foldKey(kind: FoldKind, section: string): string {
+  return kind === "settled" ? section : `snoozed:${section}`;
+}
 
 function rowItems(rows: readonly ChatRow[], nested: boolean): SidebarItem[] {
   return rows.map((row) => ({ kind: "row", key: `row:${row.id}`, row, nested }));
 }
 
-function sectionRows(
+function foldItems(
+  kind: FoldKind,
   section: string,
-  parts: { active: readonly ChatRow[]; settled: readonly ChatRow[] },
+  rows: readonly ChatRow[],
   folds: SidebarFolds,
   nested: boolean,
 ): SidebarItem[] {
-  const open = folds.settledOpen.has(section);
-  const items = rowItems(parts.active, nested);
-
-  if (parts.settled.length > 0) {
-    items.push({
-      kind: "settled",
-      key: `settled:${section}`,
-      section,
-      count: parts.settled.length,
-      open,
-    });
+  if (rows.length === 0) {
+    return [];
   }
 
-  return open ? [...items, ...rowItems(parts.settled, nested)] : items;
+  const open = folds.settledOpen.has(foldKey(kind, section));
+  const head: SidebarItem = { kind, key: `${kind}:${section}`, section, count: rows.length, open };
+
+  return open ? [head, ...rowItems(rows, nested)] : [head];
+}
+
+function sectionRows(
+  section: string,
+  parts: SectionRows,
+  folds: SidebarFolds,
+  nested: boolean,
+): SidebarItem[] {
+  return [
+    ...rowItems(parts.active, nested),
+    ...foldItems("settled", section, parts.settled, folds, nested),
+    ...foldItems("snoozed", section, parts.snoozed, folds, nested),
+  ];
 }
 
 function projectItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
@@ -51,6 +68,19 @@ function projectItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[]
 
     return collapsed ? [head] : [head, ...sectionRows(group.key, group, folds, true)];
   });
+}
+
+function pinnedItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
+  const count = groups.pinned.active.length + groups.pinned.snoozed.length;
+
+  if (count === 0) {
+    return [];
+  }
+
+  return [
+    { kind: "heading", section: "pinned", key: "heading:pinned", count },
+    ...sectionRows(PINNED_SECTION, groups.pinned, folds, false),
+  ];
 }
 
 function tailItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
@@ -84,8 +114,13 @@ function tailItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
   return items;
 }
 
+function sectionCount(parts: SectionRows): number {
+  return parts.active.length + parts.settled.length + parts.snoozed.length;
+}
+
 export function sidebarItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
   return [
+    ...pinnedItems(groups, folds),
     {
       kind: "heading",
       section: "projects",
@@ -98,7 +133,7 @@ export function sidebarItems(groups: SidebarGroups, folds: SidebarFolds): Sideba
       kind: "heading",
       section: "chats",
       key: "heading:chats",
-      count: groups.chats.active.length + groups.chats.settled.length,
+      count: sectionCount(groups.chats),
     },
     ...sectionRows(CHATS_SECTION, groups.chats, folds, false),
   ];

@@ -9,6 +9,8 @@ import { EnvironmentsContext } from "../environments/environments-context.tsx";
 import { useEnvironmentSessions } from "../environments/use-environment-sessions.ts";
 import { usePairings } from "../environments/use-pairings.ts";
 import type { MockApi } from "../mock/mock-api.ts";
+import { chatTitle } from "../conversations/use-conversations.ts";
+import { notifyRun } from "../notifications/run-notifier.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
@@ -53,10 +55,15 @@ export function SessionHost(props: {
         snapshots: spec.snapshots,
         storage: spec.storage,
         clock: browserClock,
-        onConversationsChanged: (event) =>
+        onConversationsChanged: (event) => {
+          if (event !== null) {
+            notifyRun(event, (id) => chatTitle(queryClient, key, id));
+          }
+
           staleKeys(key, event).forEach(
             (queryKey) => void queryClient.invalidateQueries({ queryKey }),
-          ),
+          );
+        },
         onUnauthorized: () => {
           void spec.snapshots?.clear();
 

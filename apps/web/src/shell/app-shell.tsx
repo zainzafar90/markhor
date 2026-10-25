@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { useAttentionTitle } from "../approvals/approval-attention.ts";
 import type { SearchHit } from "../contract/search-contract.ts";
 import { ConversationSidebar } from "../conversations/conversation-sidebar.tsx";
 import { SidebarActionsContext } from "../conversations/sidebar-actions.ts";
@@ -17,7 +16,7 @@ import { chatWorkspace } from "./chat-workspace.ts";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
-import { useAttentionFavicon } from "./use-attention-favicon.ts";
+import { useChatAttention } from "./use-chat-attention.ts";
 import { useDrawer, useIsPhone } from "./use-drawer.ts";
 import { useMainView } from "./use-main-view.ts";
 import { useNewChatHotkey } from "./use-new-chat-hotkey.ts";
@@ -55,8 +54,7 @@ export function AppShell(props: {
   const { setMode } = sidebar;
   const { close: closeDrawer } = drawer;
 
-  useAttentionTitle(sidebar.allChats);
-  useAttentionFavicon(sidebar.needsYou);
+  useChatAttention(sidebar, view.kind === "chat" ? selected : null);
   useEffect(prefetchDeferredChunks, []);
 
   useEffect(() => {

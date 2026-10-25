@@ -10,7 +10,7 @@ import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Project } from "../contract/project-contract.ts";
 import type { WorktreeList, WorktreeStatus } from "../contract/worktree-contract.ts";
 import { conversationsQuery } from "../conversations/use-conversations.ts";
-import type { EnvSnapshot } from "../conversations/sidebar-groups.ts";
+import type { EnvSnapshot } from "../conversations/sidebar-chat-rows.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { projectsQuery, type ProjectPages } from "../projects/use-projects.ts";
 import { worktreesQuery } from "../worktrees/use-worktrees.ts";
@@ -70,7 +70,7 @@ function snapshots(
     moreProjects: projects[index]?.more ?? false,
     chats: chats[index] ?? null,
     worktrees: new Map(
-      (worktrees[index]?.worktrees ?? []).map((worktree) => [worktree.worktree_id, worktree.state]),
+      (worktrees[index]?.worktrees ?? []).map((worktree) => [worktree.worktree_id, worktree]),
     ),
   }));
 }
