@@ -16,6 +16,7 @@ use crate::files::cache::FileCache;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
+use crate::project_search::index_store::IndexStore;
 use crate::push::hub::PushHub;
 use crate::scripts::runner::ScriptRunner;
 use crate::store::handle::Store;
@@ -41,6 +42,7 @@ pub struct App {
     pub push: Arc<PushHub>,
     pub scripts: ScriptRunner,
     pub files: FileCache,
+    pub search_index: IndexStore,
     pub commands: CommandCatalog,
     pub uploads: Uploads,
     pub checkpoints: Checkpoints,

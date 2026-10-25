@@ -31,8 +31,22 @@ export function folderLabel(root: string, machine: string): string {
   return `${name} on ${machine}`;
 }
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
+/* atLeast: a file hit its per-file count, so the total is a floor */
+/* a quiet hint while the folder is still being indexed */
+export function whereLabel(results: ProjectSearchResults | null, machine: string): string {
+  if (results === null) {
+    return machine;
+  }
+
+  const where = folderLabel(results.root, machine);
+
+  return results.indexing ? `${where} · indexing` : where;
+}
+
+function plural(count: number, word: string, atLeast = false): string {
+  const marked = atLeast ? `${count}+` : String(count);
+
+  return `${marked} ${word}${count === 1 && !atLeast ? "" : "s"}`;
 }
 
 export function resultsNote(results: ProjectSearchResults): string {
@@ -50,7 +64,9 @@ export function resultsNote(results: ProjectSearchResults): string {
     return `${listed}+ results, refine the search${early}`;
   }
 
-  return `${plural(total, "result")} in ${plural(files, "file")}${early}`;
+  const atLeast = results.files.some((file) => file.more_capped);
+
+  return `${plural(total, "result", atLeast)} in ${plural(files, "file")}${early}`;
 }
 
 /* one polite line under the list */

@@ -2326,6 +2326,8 @@ dependencies = [
  "libc",
  "p256",
  "rand_core 0.6.4",
+ "regex-automata",
+ "regex-syntax",
  "reqwest",
  "rusqlite",
  "serde",
