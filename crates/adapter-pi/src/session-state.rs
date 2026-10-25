@@ -65,6 +65,7 @@ mod tests {
             keep_warm: false,
             cwd: "/".into(),
             text: "hi".into(),
+            images: Vec::new(),
             model: None,
             native_session_id: NativeSessionId("s1".into()),
             resume,

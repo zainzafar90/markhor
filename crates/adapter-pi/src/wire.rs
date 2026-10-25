@@ -56,8 +56,25 @@ pub fn command_line(id: &str, kind: &str) -> String {
     json!({ "id": id, "type": kind }).to_string()
 }
 
-pub fn prompt_line(text: &str) -> String {
-    json!({ "id": PROMPT_ID, "type": "prompt", "message": text }).to_string()
+/* followUp: a busy pi queues instead of refusing */
+pub fn prompt_line(text: &str, images: Vec<Value>) -> String {
+    let mut line = json!({
+        "id": PROMPT_ID,
+        "type": "prompt",
+        "message": text,
+        "streamingBehavior": "followUp",
+    });
+
+    if !images.is_empty() {
+        line["images"] = Value::Array(images);
+    }
+
+    line.to_string()
+}
+
+/* id-less, as T3 sends it */
+pub fn steer_line(text: &str) -> String {
+    json!({ "type": "prompt", "message": text, "streamingBehavior": "steer" }).to_string()
 }
 
 pub fn dialog_value_line(id: &Value, value: &str) -> String {

@@ -61,6 +61,10 @@ impl Driver {
                     Some(answer) => self.on_answer(answer),
                     None => self.answers_open = false,
                 },
+                steer = self.channels.steers.recv(), if self.steers_open => match steer {
+                    Some(steer) => self.on_steer(steer),
+                    None => self.steers_open = false,
+                },
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(dialog_expiry.unwrap_or(self.started)), if dialog_expiry.is_some() => {
                     self.expire_dialogs();

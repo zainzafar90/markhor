@@ -37,6 +37,7 @@ fn follow_up(first: &TurnRequest) -> TurnRequest {
     TurnRequest {
         run_id: RunId::new_v7(),
         text: "Again".to_owned(),
+        images: Vec::new(),
         ..first.clone()
     }
 }

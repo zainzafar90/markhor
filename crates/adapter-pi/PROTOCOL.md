@@ -13,6 +13,11 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   id or creates it. Zenro picks the id (a UUID), as with Claude.
 - Order: `get_state` (session id, file, model), then `prompt`. The prompt response's
   `data.disposition` (pi >= 0.99.0) is `started`, `queued` or `handled`; `handled` means no run.
+  The prompt carries `streamingBehavior: "followUp"` so a busy pi queues it instead of
+  refusing, and the turn's images as `images: [{type: "image", data: <base64>, mimeType}]`
+  (key omitted when there are none). Images are read before pi starts; an unreadable file
+  or a type outside png/jpeg/gif/webp fails the start (`InvalidRequest`, naming the file).
+  The server caps each image at 10 MiB; the adapter adds no cap of its own.
 - A run is over at `agent_settled` (not `agent_end`; retries and compaction can follow
   `agent_end`). `agent_settled.aborted` exists since 1.1.0. The final assistant `message_end` is
   authoritative: `stopReason` `error` fails the turn, `aborted` interrupts it.
@@ -45,6 +50,21 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   never `NotStarted`; so does another prompt after the match, or a match saved in the 5 s
   clock slack before dispatch (an earlier turn never answers for this one while the clock
   only moves forward; see Known gaps).
+
+## Steering
+
+- A steer is `{type: "prompt", message, streamingBehavior: "steer"}` with no `id` (as T3
+  sends it). pi answers id-less (`command: "prompt"`): `queued` after a `queue_update`, or
+  `success: false` when it will not take it. Only one submission is in flight: steers wait
+  until the prompt's own response, then each waits for the previous steer's answer.
+- Delivered (`SteerDelivered`, once, in order) at a user `message_start` after the turn's
+  own prompt: pi took the oldest held steer into the run. A refusal only drops that steer
+  (logged, never delivered); the turn and later steers go on.
+- No steer is written once the run settled, after an interrupt, or in a `/compact` turn; it
+  stays undelivered and the server requeues it. If pi still holds a steer at
+  `agent_settled`, the adapter sends `clear_queue` before parking, so a warm pi never runs
+  it later. A steer still unanswered at the end keeps pi from parking (an idle pi would
+  start a run with it); that pi is stopped.
 
 ## Permissions, questions, references
 
@@ -81,7 +101,9 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   back between turns, an earlier identical prompt saved at or after the new dispatch time can
   answer for this turn (`Completed`), and a later prompt saved with an earlier time is not
   seen as a boundary. A durable marker written before dispatch would close this; there is none.
-- Steering is native in pi, but Zenro's adapter contract has no steer channel yet.
+- A steer pi takes in the instant its run goes idle (between `agent_end` and
+  `agent_settled`) may start a new pi run; pi's session file can then hold that text as
+  well as the server's requeued turn. Not checked against a live pi.
 - A dialog pi times out on its own stays shown in Zenro until the turn ends (the contract has
   no "withdrawn" event). The adapter drops it at pi's `timeout`, so the silence watchdog resumes.
   It reads `timeout` the way pi and Node do: falsy means no timer, under 1 ms or above
