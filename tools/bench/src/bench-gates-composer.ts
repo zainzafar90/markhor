@@ -1,6 +1,6 @@
 import { KIB, ms, rssGate, within, worstWithin, type Gate } from "./bench-gate-builders.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
-import type { KeyPaint } from "./page-composer.ts";
+import type { KeyPaint } from "./page-probe.ts";
 import type { ComposerResult } from "./scenario-composer.ts";
 import type { MentionResult } from "./scenario-mention.ts";
 

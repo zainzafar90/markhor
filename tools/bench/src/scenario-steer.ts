@@ -4,7 +4,7 @@ import { createConversation, liveRunId, sendText, steerRun, uuidV7 } from "./ben
 import { withClient } from "./bench-browser.ts";
 import { sampleRssKib, type ZenroServer } from "./bench-server.ts";
 import { repeat, waitUntil } from "./bench-stats.ts";
-import type { KeyPaint } from "./page-composer.ts";
+import type { KeyPaint } from "./page-probe.ts";
 import {
   armSteerClick,
   armSteerRow,
