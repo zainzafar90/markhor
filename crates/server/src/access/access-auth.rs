@@ -7,6 +7,7 @@ use axum::response::{IntoResponse, Response};
 use zenro_contract::reply::ErrorCode;
 
 use crate::access::device_store::device_is_active;
+use crate::access::device_token::device_id_of;
 use crate::access::rate_limit::Admission;
 use crate::access::revoke_cut::end_stream_on_revoke;
 use crate::http::error::ApiError;
@@ -15,11 +16,14 @@ use crate::server_app::App;
 /* master: the token file; device: a revocable token */
 enum Caller {
     Master,
-    Device(String),
+    Device { token: String, device_id: String },
 }
 
+#[derive(Clone)]
+pub struct DeviceOwner(pub Option<String>);
+
 /* auth first, then the mutation rate limit */
-pub async fn guard_api(State(app): State<Arc<App>>, request: Request, next: Next) -> Response {
+pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: Next) -> Response {
     let presented = request
         .headers()
         .get(header::AUTHORIZATION)
@@ -66,11 +70,18 @@ pub async fn guard_api(State(app): State<Arc<App>>, request: Request, next: Next
         return error.into_response();
     }
 
+    let owner = match &caller {
+        Caller::Master => None,
+        Caller::Device { device_id, .. } => Some(device_id.clone()),
+    };
+
+    request.extensions_mut().insert(DeviceOwner(owner));
+
     let response = next.run(request).await;
 
     match caller {
         Caller::Master => response,
-        Caller::Device(token) => end_stream_on_revoke(response, app.data_dir.clone(), token),
+        Caller::Device { token, .. } => end_stream_on_revoke(response, app.data_dir.clone(), token),
     }
 }
 
@@ -83,5 +94,13 @@ fn identify(app: &App, presented: Option<String>) -> Result<Option<Caller>, Stri
         return Ok(Some(Caller::Master));
     }
 
-    Ok(device_is_active(&app.data_dir, &token)?.then_some(Caller::Device(token)))
+    if !device_is_active(&app.data_dir, &token)? {
+        return Ok(None);
+    }
+
+    let device_id = device_id_of(&token)
+        .ok_or_else(|| "an authenticated device has no identity".to_owned())?
+        .to_owned();
+
+    Ok(Some(Caller::Device { token, device_id }))
 }

@@ -34,7 +34,7 @@ fn a_failed_cleanup_keeps_its_warm_row_and_a_confirmed_one_is_forgotten() {
         10 => Err("EPERM".to_owned()),
         _ => Ok(Leftover::Killed),
     });
-    let (stopped, confirmed) = settle(&owned, &outcomes);
+    let (stopped, confirmed, _) = settle(&owned, &outcomes);
 
     assert_eq!(stopped, 1);
     assert_eq!(confirmed, vec![owned[1].warm.clone().unwrap()]);
@@ -49,7 +49,7 @@ fn a_process_owned_by_a_run_and_a_warm_row_is_stopped_once() {
 
         Ok(Leftover::Terminated)
     });
-    let (stopped, confirmed) = settle(&owned, &outcomes);
+    let (stopped, confirmed, _) = settle(&owned, &outcomes);
 
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     assert_eq!((stopped, confirmed.len()), (1, 1));
@@ -73,4 +73,17 @@ fn slow_cleanups_run_side_by_side_but_never_more_than_the_bound() {
 
     assert!(started.elapsed() < Duration::from_millis(8 * 150));
     assert_eq!(most.load(Ordering::SeqCst), 4);
+}
+
+#[test]
+fn script_cleanup_errors_and_orphaned_groups_keep_their_ownership_records() {
+    let owned = [run(50), run(51), run(52)];
+    let outcomes = stop_each_once(&owned, 2, |(group, _)| match group {
+        50 => Ok(Leftover::Orphaned),
+        51 => Err("cleanup denied".to_owned()),
+        _ => Ok(Leftover::Reused),
+    });
+    let (_, _, cleared) = settle(&owned, &outcomes);
+
+    assert_eq!(cleared, [owned[2].identity.clone()]);
 }

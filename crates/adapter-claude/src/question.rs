@@ -2,6 +2,8 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 use zenro_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 
+use crate::null_default::null_default;
+
 #[derive(Deserialize)]
 struct AskInput {
     questions: Vec<AskQuestion>,
@@ -12,14 +14,14 @@ struct AskQuestion {
     question: String,
     header: String,
     options: Vec<AskOption>,
-    #[serde(default, rename = "multiSelect")]
+    #[serde(default, rename = "multiSelect", deserialize_with = "null_default")]
     multi_select: bool,
 }
 
 #[derive(Deserialize)]
 struct AskOption {
     label: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     description: String,
 }
 

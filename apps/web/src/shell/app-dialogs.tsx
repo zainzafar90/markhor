@@ -32,7 +32,7 @@ export type ShellDialog =
   | { kind: "new-project"; tab?: ProjectTab }
   | { kind: "project-settings"; envKey: string; projectId: string }
   | { kind: "import-session"; envKey: string; projectId: string }
-  | { kind: "file"; conversationId: string; path: string }
+  | { kind: "file"; envKey: string; conversationId: string; path: string }
   | {
       kind: "archive";
       envKey: string;
@@ -71,6 +71,7 @@ export function AppDialogs(props: {
       )}
       {dialog.kind === "file" && (
         <FileViewerDialog
+          envKey={dialog.envKey}
           conversationId={dialog.conversationId}
           path={dialog.path}
           onClose={props.onClose}

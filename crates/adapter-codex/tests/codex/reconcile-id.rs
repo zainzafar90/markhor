@@ -73,6 +73,54 @@ async fn a_compaction_since_dispatch_completes_a_compact_run() {
 }
 
 #[tokio::test]
+async fn another_runs_client_id_cannot_complete_an_identical_prompt() {
+    for started in [AT - 3, AT + 1] {
+        let other = turn(
+            "other",
+            started,
+            json!([user("Say hello", Some("another-run"))]),
+        );
+        let fake = fake_history(&history(vec![other]));
+
+        assert!(matches!(
+            answer(&fake, request(&fake, FAKE_THREAD, true)).await,
+            Reconciled::NotStarted { .. }
+        ));
+    }
+}
+
+#[tokio::test]
+async fn a_compaction_before_dispatch_cannot_prove_the_new_command_ran() {
+    let compaction = json!([{ "type": "contextCompaction", "id": "old" }]);
+    let fake = fake_history(&history(vec![turn("old", AT - 3, compaction)]));
+    let asked = ReconcileRequest {
+        prompt: COMPACT_COMMAND.to_owned(),
+        ..request(&fake, FAKE_THREAD, true)
+    };
+
+    assert!(matches!(
+        answer(&fake, asked).await,
+        Reconciled::Unknown { .. }
+    ));
+}
+
+#[tokio::test]
+async fn second_precision_history_cannot_prove_a_compaction_after_fractional_dispatch() {
+    let compaction = json!([{ "type": "contextCompaction", "id": "old" }]);
+    let fake = fake_history(&history(vec![turn("old", AT, compaction)]));
+    let asked = ReconcileRequest {
+        prompt: COMPACT_COMMAND.to_owned(),
+        dispatched_at: "2026-10-24T12:00:00.900Z".into(),
+        ..request(&fake, FAKE_THREAD, true)
+    };
+
+    assert!(matches!(
+        answer(&fake, asked).await,
+        Reconciled::Unknown { .. }
+    ));
+}
+
+#[tokio::test]
 async fn a_bare_not_found_read_error_is_not_proof_the_turn_never_ran() {
     let reply = json!({ "id": "{{id}}",
         "error": { "code": -32603, "message": "failed to open state db: entity not found" } });

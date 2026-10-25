@@ -5,9 +5,7 @@ import { blockAtOrdinal } from "../transcript/transcript-ordinal.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { centreOffset, clearMatches, paintMatches, type RowCache } from "./find-paint.ts";
 import type { FindStore } from "./find-types.ts";
-
-/* rows can still grow while measured */
-const CENTRE_TRIES = 12;
+import { createFindCentering } from "./find-centering.ts";
 
 const WATCHED: MutationObserverInit = { childList: true, subtree: true, characterData: true };
 
@@ -22,8 +20,7 @@ type Painted = {
 /* one paint per frame, after the DOM settles */
 function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () => void {
   let frame = 0;
-  let centring: number | null = null;
-  let tries = 0;
+  const centring = createFindCentering();
   let watching = false;
   const cache: RowCache = new WeakMap();
   const observer = new MutationObserver((records) => {
@@ -62,18 +59,16 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
       cache,
     );
 
-    if (range === null || target === null || centring !== target.token) {
+    if (range === null || target === null) {
       return;
     }
 
-    const delta = centreOffset(range, viewport);
+    const delta = centring.offset(target.token, centreOffset(range, viewport));
 
-    if (delta === null || tries >= CENTRE_TRIES) {
-      centring = null;
+    if (delta === null) {
       return;
     }
 
-    tries += 1;
     virtualizer.scrollToOffset(viewport.scrollTop + delta);
     schedule();
   }
@@ -88,10 +83,7 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
     const target = find.target();
     const { open } = find.view();
 
-    if (open && target !== null && target.token !== centring) {
-      centring = target.token;
-      tries = 0;
-    }
+    centring.sync(open ? (target?.token ?? null) : null);
 
     if (open !== watching) {
       watching = open;

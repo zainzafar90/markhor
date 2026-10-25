@@ -5,6 +5,7 @@ import type { Block } from "../contract/block-contract.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { useFindStepsOnto } from "../find/find-context.ts";
+import { useToolFindExpansion } from "./use-tool-find-expansion.ts";
 
 type ToolBlockData = Extract<Block, { kind: "tool" }>;
 
@@ -52,27 +53,15 @@ function FullOutput(props: { blobId: string }): ReactElement {
 
 export function ToolBlock(props: { block: ToolBlockData }): ReactElement {
   const { block } = props;
-  const [open, setOpen] = useState(false);
-  const [full, setFull] = useState(false);
   const stepped = useFindStepsOnto(block.ordinal);
-  const [seen, setSeen] = useState(stepped);
-
-  /* find opens it like a click; it stays open */
-  if (stepped !== seen) {
-    setSeen(stepped);
-    setOpen(open || stepped !== 0);
-  }
+  const [open, toggleOpen] = useToolFindExpansion(stepped);
+  const [full, setFull] = useState(false);
 
   const state = toolState(block);
 
   return (
     <div className={`tool tool-${state.tone}`}>
-      <button
-        type="button"
-        className="tool-head"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
+      <button type="button" className="tool-head" aria-expanded={open} onClick={toggleOpen}>
         <span className="tool-chevron" aria-hidden="true" />
         <span className="tool-name">{block.name || "Tool"}</span>
         <span className="tool-preview">{block.input_preview}</span>

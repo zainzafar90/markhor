@@ -9,13 +9,14 @@ use zenro_contract::run_end::RunNotice;
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
-use crate::agent_process::{Agent, Applied, ClaudeProcess, stop_process};
+use crate::agent_process::{Agent, Applied, ClaudeProcess};
 use crate::approval::Approvals;
 use crate::drive::{Driver, Outcome};
 use crate::ending::TurnEnd;
 use crate::normalize::Normalizer;
 use crate::parked_agent::ParkedClaude;
-use crate::session_lost::{Respawn, fresh_start, lost_session};
+use crate::process_owner::{ProcessOwner, owned_restart};
+use crate::session_lost::{Respawn, lost_session};
 use crate::stdin::StdinLink;
 use crate::steer_inbox::SteerInbox;
 use crate::turn_input::TurnInput;
@@ -24,7 +25,7 @@ use crate::wire_control::user_message_line;
 #[path = "turn-finish.rs"]
 mod finish;
 
-use finish::{finish, send_end};
+use finish::{finish, retire, send_end};
 
 pub struct TurnSetup {
     pub input: TurnInput,
@@ -37,6 +38,7 @@ pub struct TurnSetup {
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
     pub respawn: Respawn,
+    pub process_owner: Option<ProcessOwner>,
 }
 
 type Channels = (
@@ -63,6 +65,7 @@ pub async fn run_turn(setup: TurnSetup) {
         shutdown,
         timeouts,
         respawn,
+        process_owner,
     } = setup;
     let mut channels: Channels = (interrupt, decisions, answers, shutdown);
     /* one fresh start after a lost session */
@@ -72,6 +75,16 @@ pub async fn run_turn(setup: TurnSetup) {
     inbox.listen(steers);
 
     loop {
+        if events.is_closed() {
+            return;
+        }
+
+        if let Some(end) = cancelled(&channels) {
+            drop(agent);
+
+            return send_end(&events, Some(end)).await;
+        }
+
         let warm = matches!(agent, Agent::Warm(_));
         let mut process = match agent.open(&timeouts).await {
             Ok(process) => process,
@@ -104,7 +117,7 @@ pub async fn run_turn(setup: TurnSetup) {
         );
         retire(process, &timeouts).await;
 
-        match fresh_start(&respawn, &request) {
+        match owned_restart(process_owner.as_ref(), &respawn, &request).await {
             Ok((fresh, spawned)) => {
                 let notice = AdapterEvent::Notice(RunNotice::context_lost());
 
@@ -172,11 +185,14 @@ async fn drive_prompt(
     (driver, outcome)
 }
 
-async fn retire(process: ClaudeProcess, timeouts: &Timeouts) {
-    let ClaudeProcess {
-        mut child, group, ..
-    } = process;
+fn cancelled(channels: &Channels) -> Option<TurnEnd> {
+    let shutdown = channels.3.has_changed().is_err();
 
-    group.kill();
-    stop_process(&mut child, group, timeouts).await;
+    if !shutdown && !*channels.0.borrow() {
+        return None;
+    }
+
+    let error = shutdown.then(|| "adapter shut down".to_owned());
+
+    Some(TurnEnd::new(TurnEndStatus::Interrupted, error))
 }

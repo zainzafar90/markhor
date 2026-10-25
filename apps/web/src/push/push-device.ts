@@ -1,154 +1,199 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import { deviceStorage } from "../markdown/code-run-setting.ts";
-import type { PushApi, PushSubscribeBody } from "./push-api.ts";
-import { readPushRecord, savePushRecord } from "./push-record.ts";
+import { DELIVERY_UNCERTAIN, failed, type PushOutcome } from "./push-outcome.ts";
+import type { PushApi } from "./push-api.ts";
+import {
+  decodeKey,
+  deviceSubscription,
+  subscribeBody,
+  unsubscribeLocally,
+} from "./push-browser.ts";
+import {
+  readPushConsent,
+  savePushConsent,
+  savePushRecord,
+  savePushUncertain,
+} from "./push-record.ts";
 
-export type PushOutcome =
-  | { kind: "on"; subscriptionId: string }
-  | { kind: "off" }
-  | { kind: "blocked" }
-  | { kind: "failed"; message: string };
+let revision = 0;
+let pending = Promise.resolve();
 
-const WORKER_URL = "/push-worker.js";
+function own(operation: () => Promise<PushOutcome>): Promise<PushOutcome> {
+  const result = pending.then(operation);
 
-function failed(result: ApiResult<unknown>): PushOutcome {
-  if (result.kind === "rejected") {
-    return { kind: "failed", message: result.error.message };
-  }
+  pending = result.then(
+    () => {},
+    () => {},
+  );
 
-  return {
-    kind: "failed",
-    message: result.kind === "unknown" ? result.reason : "unexpected reply",
-  };
+  return result;
 }
 
-function decodeKey(base64url: string): Uint8Array<ArrayBuffer> {
-  const base64 = base64url.replaceAll("-", "+").replaceAll("_", "/");
-  const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
-  const bytes = new Uint8Array(binary.length);
-
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-
-  return bytes;
+function current(at: number): boolean {
+  return at === revision && readPushConsent(deviceStorage());
 }
 
-function sameKey(current: ArrayBuffer | null, wanted: Uint8Array): boolean {
-  if (current === null || current.byteLength !== wanted.length) {
-    return false;
+async function rollback(
+  api: PushApi,
+  id: string | null,
+  result: PushOutcome,
+): Promise<PushOutcome> {
+  const stopped = await unsubscribeLocally();
+
+  if (id !== null) {
+    await api.unsubscribe(id);
   }
 
-  const bytes = new Uint8Array(current);
+  if (!stopped) {
+    savePushUncertain(deviceStorage(), true);
 
-  return wanted.every((byte, index) => bytes[index] === byte);
-}
-
-function subscribeBody(subscription: PushSubscription): PushSubscribeBody | null {
-  const { endpoint, keys } = subscription.toJSON();
-  const p256dh = keys?.["p256dh"];
-  const auth = keys?.["auth"];
-
-  if (!endpoint || !p256dh || !auth) {
-    return null;
+    return {
+      kind: "unknown",
+      message: DELIVERY_UNCERTAIN,
+    };
   }
 
-  return { endpoint, keys: { p256dh, auth } };
+  savePushRecord(deviceStorage(), null);
+  savePushUncertain(deviceStorage(), false);
+
+  return result;
 }
 
-/* a subscription for an old key is dead */
-async function deviceSubscription(
-  registration: ServiceWorkerRegistration,
-  key: Uint8Array<ArrayBuffer>,
-): Promise<PushSubscription> {
-  const current = await registration.pushManager.getSubscription();
-
-  if (current !== null && sameKey(current.options.applicationServerKey, key)) {
-    return current;
+async function subscribeDevice(
+  api: PushApi,
+  at: number,
+  firstEnable: boolean,
+): Promise<PushOutcome> {
+  if (!current(at)) {
+    return { kind: "off" };
   }
 
-  await current?.unsubscribe();
-
-  return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-}
-
-async function subscribeDevice(api: PushApi): Promise<PushOutcome> {
-  await navigator.serviceWorker.register(WORKER_URL);
+  await navigator.serviceWorker.register("/push-worker.js");
 
   const registration = await navigator.serviceWorker.ready;
   const key = await api.publicKey();
 
+  if (!current(at)) {
+    return { kind: "off" };
+  }
+
   if (key.kind !== "ok") {
-    return failed(key);
+    const result = failed(key);
+
+    return firstEnable ? rollback(api, null, result) : result;
   }
 
   const body = subscribeBody(await deviceSubscription(registration, decodeKey(key.value)));
 
+  if (!current(at)) {
+    return rollback(api, null, { kind: "off" });
+  }
+
   if (body === null) {
-    return { kind: "failed", message: "The browser gave an incomplete subscription." };
+    return rollback(api, null, {
+      kind: "failed",
+      message: "The browser gave an incomplete subscription.",
+    });
   }
 
   const saved = await api.subscribe(body);
 
-  return saved.kind === "ok" ? { kind: "on", subscriptionId: saved.value } : failed(saved);
+  if (saved.kind !== "ok") {
+    return rollback(api, null, failed(saved));
+  }
+
+  if (!current(at)) {
+    return rollback(api, saved.value, { kind: "off" });
+  }
+
+  if (!savePushRecord(deviceStorage(), saved.value)) {
+    return rollback(api, saved.value, {
+      kind: "failed",
+      message: "This device could not save its notification setting.",
+    });
+  }
+
+  savePushUncertain(deviceStorage(), false);
+
+  return { kind: "on", subscriptionId: saved.value };
 }
 
 /* prompt only from a tap; iOS requires it */
-export async function turnPushOn(api: PushApi, prompt: boolean): Promise<PushOutcome> {
+export function turnPushOn(api: PushApi, prompt: boolean): Promise<PushOutcome> {
   if (typeof Notification === "undefined") {
-    return { kind: "failed", message: "This browser can't show notifications." };
+    return Promise.resolve({ kind: "failed", message: "This browser can't show notifications." });
   }
 
-  const permission = prompt ? await Notification.requestPermission() : Notification.permission;
-
-  if (permission !== "granted") {
-    return permission === "denied" ? { kind: "blocked" } : { kind: "off" };
+  if (!prompt && !readPushConsent(deviceStorage())) {
+    return Promise.resolve({ kind: "off" });
   }
 
-  try {
-    return await subscribeDevice(api);
-  } catch (error) {
-    console.warn("zenro: push subscription failed", error);
-    return { kind: "failed", message: "This browser could not subscribe to notifications." };
-  }
-}
+  const at = prompt ? ++revision : revision;
+  const permission = prompt
+    ? Notification.requestPermission()
+    : Promise.resolve(Notification.permission);
 
-/* the server prunes it on the next send */
-async function unsubscribeLocally(): Promise<boolean> {
-  try {
-    const registration = await navigator.serviceWorker?.getRegistration();
-    const subscription = await registration?.pushManager.getSubscription();
+  const consentSaved = !prompt || savePushConsent(deviceStorage(), true);
 
-    await subscription?.unsubscribe();
-    return true;
-  } catch (error) {
-    console.warn("zenro: push unsubscribe failed", error);
-    return false;
-  }
+  return own(async () => {
+    if (!consentSaved) {
+      return rollback(api, null, {
+        kind: "failed",
+        message: "This device could not save its notification setting.",
+      });
+    }
+
+    const granted = await permission;
+
+    if (granted !== "granted") {
+      if (prompt && at === revision) {
+        savePushConsent(deviceStorage(), false);
+      }
+
+      return granted === "denied" ? { kind: "blocked" } : { kind: "off" };
+    }
+
+    try {
+      const result = await subscribeDevice(api, at, prompt);
+
+      if (prompt && at === revision && result.kind !== "on") {
+        savePushConsent(deviceStorage(), false);
+      }
+
+      return result;
+    } catch (error) {
+      console.warn("zenro: push subscription failed", error);
+
+      return rollback(api, null, {
+        kind: "failed",
+        message: "This browser could not subscribe to notifications.",
+      });
+    }
+  });
 }
 
 /* the local unsubscribe is what stops pushes */
-export async function turnPushOff(api: PushApi, subscriptionId: string): Promise<PushOutcome> {
-  const removed = await api.unsubscribe(subscriptionId);
+export function turnPushOff(api: PushApi, subscriptionId: string | null): Promise<PushOutcome> {
+  revision += 1;
+  savePushConsent(deviceStorage(), false);
 
-  if (removed.kind !== "ok") {
-    console.warn("zenro: server kept the push subscription; it expires on next send", removed);
-  }
-
-  if (!(await unsubscribeLocally())) {
-    return { kind: "failed", message: "This browser could not turn notifications off." };
-  }
-
-  return { kind: "off" };
+  return own(() => rollback(api, subscriptionId, { kind: "off" }));
 }
 
-/* a refused token must stop lock-screen pushes too */
+/* refused tokens stop delivery without a saved id */
 export async function forgetPushDevice(): Promise<void> {
-  if (readPushRecord(deviceStorage()) === null) {
-    return;
-  }
+  revision += 1;
+  savePushConsent(deviceStorage(), false);
 
-  if (await unsubscribeLocally()) {
+  await own(async () => {
+    if (!(await unsubscribeLocally())) {
+      savePushUncertain(deviceStorage(), true);
+
+      return { kind: "unknown", message: "This browser could not stop notifications." };
+    }
+
     savePushRecord(deviceStorage(), null);
-  }
+    savePushUncertain(deviceStorage(), false);
+
+    return { kind: "off" };
+  });
 }

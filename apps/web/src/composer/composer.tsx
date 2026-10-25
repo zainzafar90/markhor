@@ -44,7 +44,7 @@ export function Composer(props: {
   const chat = useChatModel(props.conversationId, props.defaultModel);
   const controls = useChatControls(props.conversationId, props.controls);
   const history = usePromptHistory(props.store, text);
-  const stash = useComposerStash(draft);
+  const stash = useComposerStash(draft, props.conversationId);
   const tiles = useStagedTiles(props.conversationId);
   const intake = useAttachmentIntake(props.conversationId, input);
   const [imagesAsFiles, setImagesAsFiles] = useState(false);
