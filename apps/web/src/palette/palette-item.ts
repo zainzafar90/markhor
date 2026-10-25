@@ -25,8 +25,8 @@ export type PaletteTarget =
   | { kind: "setting"; setting: SettingId }
   | { kind: "theme"; choice: ThemeChoice }
   | { kind: "hit"; envKey: string; hit: SearchHit }
-  | { kind: "file"; path: string }
-  | { kind: "script"; name: string };
+  | { kind: "file"; envKey: string; conversationId: string; path: string }
+  | { kind: "script"; envKey: string; conversationId: string; name: string };
 
 /* what the shell does on pick */
 export type PaletteCommands = {
@@ -35,8 +35,8 @@ export type PaletteCommands = {
   openHit(envKey: string, hit: SearchHit): void;
   newChatIn(envKey: string, projectId: string): void;
   openSetting(setting: SettingId): void;
-  openFile(path: string): void;
-  runScript(name: string): void;
+  openFile(envKey: string, conversationId: string, path: string): void;
+  runScript(envKey: string, conversationId: string, name: string): void;
 };
 
 /* fields lowercased once, title first; hints unsearched */

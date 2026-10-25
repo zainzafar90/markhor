@@ -6,13 +6,15 @@ import { failureMessage, type ApiResult } from "../../api/zenro-api.ts";
 import { useAppSession } from "../../app/app-context.tsx";
 import type { StashList, StashSummary } from "../../contract/draft-stash-contract.ts";
 import { envRootKey } from "../../environments/env-query-keys.ts";
-import { shortPreview, stashRefusal } from "./stash-rules.ts";
+import { oldestIfFull, shortPreview, stashRefusal } from "./stash-rules.ts";
+import { useStashRestore } from "./use-stash-restore.ts";
 
 export type DraftStash = {
   list: StashList | undefined;
   problem: string | null;
   notice: string | null;
   saving: boolean;
+  pendingRestores: StashSummary[];
   refresh(): void;
   /* clear runs only once the save is durable */
   save(text: string, clear: (saved: string) => void): void;
@@ -30,7 +32,7 @@ function gone(result: Failed): boolean {
 }
 
 /* server-owned and shared; every open refetches */
-export function useDraftStash(wanted: boolean): DraftStash {
+export function useDraftStash(wanted: boolean, conversationId: string): DraftStash {
   const session = useAppSession();
   const client = useQueryClient();
   const queryKey = [...envRootKey(session.environment.key), "stash"];
@@ -45,8 +47,11 @@ export function useDraftStash(wanted: boolean): DraftStash {
     setNoticeNow(next);
     timer.current = setTimeout(() => setNoticeNow(null), NOTICE_MS);
   }
-  /* an unknown outcome retries with the same id */
-  const pending = useRef<{ text: string; stashId: string } | null>(null);
+
+  /* Unknown outcomes retain the approved eviction victim. */
+  const pending = useRef<{ text: string; stashId: string; expectedDrop: string | null } | null>(
+    null,
+  );
   const query = useQuery({
     queryKey,
     queryFn: async (): Promise<StashList> => {
@@ -64,6 +69,7 @@ export function useDraftStash(wanted: boolean): DraftStash {
   });
   const refresh = (): void => void client.invalidateQueries({ queryKey, exact: true });
   const why = (result: Failed): string => failureMessage(result, session.reportUnauthorized);
+  const restores = useStashRestore(conversationId, refresh, setNotice);
 
   async function save(text: string, clear: (saved: string) => void): Promise<void> {
     const refusal = stashRefusal(text);
@@ -73,16 +79,37 @@ export function useDraftStash(wanted: boolean): DraftStash {
       return;
     }
 
-    const stashId = pending.current?.text === text ? pending.current.stashId : uuidV7();
+    if (query.data === undefined || query.error !== null) {
+      setNotice("Open the stash and review it before saving.");
+      refresh();
+      return;
+    }
 
-    pending.current = { text, stashId };
+    const request =
+      pending.current?.text === text
+        ? pending.current
+        : {
+            text,
+            stashId: uuidV7(),
+            expectedDrop: oldestIfFull(query.data)?.stash_id ?? null,
+          };
+
+    pending.current = request;
     setSaving(true);
 
-    const result = await session.api.saveStash({ stash_id: stashId, text });
+    const result = await session.api.saveStash(
+      { stash_id: request.stashId, text },
+      request.expectedDrop,
+    );
 
     setSaving(false);
 
     if (result.kind !== "ok") {
+      if (result.kind === "rejected" && result.status === 409) {
+        pending.current = null;
+        refresh();
+      }
+
       setNotice(`Not stashed: ${why(result)}. Your draft is still here.`);
       return;
     }
@@ -100,21 +127,6 @@ export function useDraftStash(wanted: boolean): DraftStash {
     );
   }
 
-  async function restore(entry: StashSummary, apply: (text: string) => void): Promise<void> {
-    const result = await session.api.takeStash(entry.stash_id);
-
-    refresh();
-
-    if (result.kind === "ok") {
-      apply(result.value.text);
-      setNotice(null);
-    } else {
-      setNotice(
-        gone(result) ? "Already restored on another device" : `Not restored: ${why(result)}`,
-      );
-    }
-  }
-
   async function remove(entry: StashSummary): Promise<void> {
     const result = await session.api.removeStash(entry.stash_id);
 
@@ -130,11 +142,12 @@ export function useDraftStash(wanted: boolean): DraftStash {
   return {
     list: query.data,
     problem: query.error ? query.error.message : null,
-    notice,
+    notice: notice ?? restores.recovery.problem,
     saving,
+    pendingRestores: restores.recovery.entries,
     refresh,
     save: (text, clear) => void save(text, clear),
-    restore: (entry, apply) => void restore(entry, apply),
+    restore: restores.restore,
     remove: (entry) => void remove(entry),
   };
 }

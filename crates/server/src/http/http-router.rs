@@ -35,7 +35,9 @@ use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
 use crate::http::settings_routes::post_settings;
-use crate::http::stash_routes::{get_stash, post_stash, post_stash_remove, post_stash_take};
+use crate::http::stash_routes::{
+    get_stash, post_stash, post_stash_ack, post_stash_remove, post_stash_take,
+};
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
 use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
 use crate::http::worktree_routes::{
@@ -123,6 +125,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         )
         .route("/stash", get(get_stash).post(post_stash))
         .route("/stash/{stash_id}/take", post(post_stash_take))
+        .route("/stash/{stash_id}/ack", post(post_stash_ack))
         .route("/stash/{stash_id}/remove", post(post_stash_remove))
         .route("/usage/limits", get(get_usage_limits))
         .route("/usage/summary", get(get_usage_summary))
