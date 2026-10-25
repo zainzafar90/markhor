@@ -1,12 +1,14 @@
+import type { ActiveRun } from "../contract/active-run-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 
 export type RunTiming = { startedAt: number; endedAt: number | null };
 
-/* only runs seen live have times */
+/* live runs and the snapshot's active run have times */
 export type RunClock = {
   timing(runId: string): RunTiming | null;
   model(): string | null;
   track(event: ZenroEvent): void;
+  seed(run: ActiveRun): void;
 };
 
 export function createRunClock(): RunClock {
@@ -16,6 +18,13 @@ export function createRunClock(): RunClock {
   return {
     timing: (runId) => timings.get(runId) ?? null,
     model: () => model,
+    seed(run) {
+      const at = Date.parse(run.started_at);
+
+      if (!Number.isNaN(at) && !timings.has(run.run_id)) {
+        timings.set(run.run_id, { startedAt: at, endedAt: null });
+      }
+    },
     track(event) {
       const at = Date.parse(event.at);
 

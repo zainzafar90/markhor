@@ -1,0 +1,36 @@
+use rusqlite::{OptionalExtension, Transaction, params};
+use zenro_contract::block::ActiveRun;
+use zenro_contract::ids::{ConversationId, RunId};
+
+use crate::command::receipt::parse_uuid;
+use crate::op_error::OpError;
+
+/* the journal holds the start time; no run row exists */
+const ACTIVE_RUN_SQL: &str = "
+SELECT s.run_id, json_extract(j.envelope, '$.at')
+FROM command_states s
+JOIN journal j ON j.command_id = s.command_id AND j.type = 'run.started'
+WHERE s.conversation_id = ?1 AND s.status IN ('dispatching', 'running')
+  AND s.run_id IS NOT NULL
+ORDER BY j.seq DESC LIMIT 1";
+
+pub fn read_active_run(
+    tx: &Transaction<'_>,
+    conversation_id: ConversationId,
+) -> Result<Option<ActiveRun>, OpError> {
+    let row = tx
+        .query_row(
+            ACTIVE_RUN_SQL,
+            params![conversation_id.to_string()],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+        )
+        .optional()?;
+
+    row.map(|(run_id, started_at)| {
+        Ok(ActiveRun {
+            run_id: RunId(parse_uuid(&run_id)?),
+            started_at,
+        })
+    })
+    .transpose()
+}
