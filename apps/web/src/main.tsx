@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { AppRoot } from "./app/app-root.tsx";
+import { followVisualViewport } from "./shell/visual-viewport-height.ts";
 import { applySavedTheme } from "./theme/use-theme-choice.ts";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -10,6 +11,7 @@ import "./styles/ui-menu.css";
 import "./styles/shell.css";
 import "./styles/sidebar.css";
 import "./styles/sidebar-rail.css";
+import "./styles/sidebar-drawer.css";
 import "./styles/sidebar-sections.css";
 import "./styles/sidebar-projects.css";
 import "./styles/sidebar-row-actions.css";
@@ -30,6 +32,7 @@ import "./styles/composer.css";
 import "./styles/harness.css";
 import "./styles/search.css";
 import "./styles/title.css";
+import "./styles/right-pane-layout.css";
 import "./styles/session-panel.css";
 import "./styles/session-details.css";
 import "./styles/publish.css";
@@ -40,9 +43,11 @@ import "./styles/theme.css";
 import "./styles/palette.css";
 import "./styles/folder-browser.css";
 import "./styles/workspace-views.css";
+import "./styles/touch-targets.css";
 import "./styles/dev.css";
 
 applySavedTheme();
+followVisualViewport();
 
 const root = document.getElementById("root");
 

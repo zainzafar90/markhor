@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
 import type { ChatWorkspace } from "./chat-workspace.ts";
-import type { RightPane as Pane } from "./use-panel-state.ts";
+import type { RightPane as Pane } from "./panel-memory.ts";
 
 const SessionPanel = lazy(() =>
   import("../git/session-panel.tsx").then((module) => ({ default: module.SessionPanel })),

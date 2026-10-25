@@ -1,71 +1,76 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
-const STORAGE_KEY = "zenro.session-panel";
+import {
+  DEFAULT_MEMORY,
+  nextPanelState,
+  paneAt,
+  seenAt,
+  type PanelAction,
+  type PanelMemory,
+  type PanelState,
+  type RightPane,
+} from "./panel-memory.ts";
+import type { PanelWidth } from "./use-shell-width.ts";
 
-export type RightPane = "panel" | "diff" | "closed";
+const STORAGE_KEYS: Record<keyof PanelMemory, string> = {
+  wide: "zenro.session-panel",
+  medium: "zenro.session-panel.medium",
+};
 
 /* storage can throw in private windows; it's a convenience */
-function readDesktopOpen(): boolean {
+function readOpen(width: keyof PanelMemory): boolean {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) !== "closed";
+    const saved = window.localStorage.getItem(STORAGE_KEYS[width]);
+
+    return saved === null ? DEFAULT_MEMORY[width] : saved === "open";
   } catch {
-    return true;
+    return DEFAULT_MEMORY[width];
   }
 }
 
-function writeDesktopOpen(open: boolean): void {
+function writeOpen(width: keyof PanelMemory, open: boolean): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, open ? "open" : "closed");
+    window.localStorage.setItem(STORAGE_KEYS[width], open ? "open" : "closed");
   } catch (error) {
     console.warn("zenro: session panel state not saved", error);
   }
 }
 
-/* phones start closed and never remember */
-export function usePanelState(isPhone: boolean): {
+function readState(): PanelState {
+  return { memory: { wide: readOpen("wide"), medium: readOpen("medium") }, moment: null };
+}
+
+export type PanelControls = {
   pane: RightPane;
   togglePanel(): void;
   openDiff(): void;
   closeDiff(): void;
   close(): void;
-} {
-  const [desktopOpen, setDesktopOpen] = useState(readDesktopOpen);
-  const [phoneOpen, setPhoneOpen] = useState(false);
-  const [diff, setDiff] = useState(false);
-  const panelOpen = isPhone ? phoneOpen : desktopOpen;
+};
 
-  const setOpen = useCallback(
-    (open: boolean) => {
-      if (isPhone) {
-        setPhoneOpen(open);
-        return;
-      }
+export function usePanelState(width: PanelWidth): PanelControls {
+  const [state, setState] = useState(readState);
+  const seen = seenAt(state, width);
 
-      setDesktopOpen(open);
-      writeDesktopOpen(open);
-    },
-    [isPhone],
-  );
-
-  let pane: RightPane = "closed";
-
-  if (diff) {
-    pane = "diff";
-  } else if (panelOpen) {
-    pane = "panel";
+  if (seen !== state) {
+    setState(seen);
   }
 
+  const apply = (action: PanelAction): void => {
+    const next = nextPanelState(seen, width, action);
+
+    if (width !== "phone" && next.memory[width] !== seen.memory[width]) {
+      writeOpen(width, next.memory[width]);
+    }
+
+    setState(next);
+  };
+
   return {
-    pane,
-    togglePanel: () => {
-      setDiff(false);
-      setOpen(!panelOpen || diff);
-    },
-    openDiff: () => setDiff(true),
-    closeDiff: () => setDiff(false),
-    close: () => {
-      setDiff(false);
-      setOpen(false);
-    },
+    pane: paneAt(seen, width),
+    togglePanel: () => apply("toggle"),
+    openDiff: () => apply("open-diff"),
+    closeDiff: () => apply("close-diff"),
+    close: () => apply("close"),
   };
 }

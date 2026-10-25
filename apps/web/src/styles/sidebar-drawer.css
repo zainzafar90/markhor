@@ -1,0 +1,40 @@
+/* medium: the rail stays; the list slides over the chat */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .app {
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  }
+
+  .sidebar-wrap {
+    position: relative;
+    z-index: 30;
+    border-right: 0;
+  }
+
+  .sidebar-rail {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* hidden, so the closed list takes no focus */
+  .sidebar-wrap > .sidebar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: var(--sidebar-width);
+    height: auto;
+    border-right: var(--hairline) solid var(--border);
+    background: var(--bg-sidebar);
+    box-shadow: var(--shadow-raised);
+    visibility: hidden;
+    transform: translateX(calc(-100% - var(--rail-width)));
+    transition:
+      transform var(--motion-pane) var(--ease-pane),
+      visibility var(--motion-pane) var(--ease-pane);
+  }
+
+  .app[data-drawer="open"] .sidebar-wrap > .sidebar {
+    visibility: visible;
+    transform: none;
+  }
+}
