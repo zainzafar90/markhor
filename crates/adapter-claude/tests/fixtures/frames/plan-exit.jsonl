@@ -1,0 +1,4 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["ExitPlanMode"],"model":"claude-haiku-4-5-20251001","permissionMode":"plan"}
+{"type":"assistant","message":{"id":"msg_plan","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_plan","name":"ExitPlanMode","input":{"plan":"1. do it"}}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_plan","content":"approved"}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"result","subtype":"success","is_error":false,"session_id":"{{session}}","usage":{"input_tokens":5,"output_tokens":2},"result":"done"}

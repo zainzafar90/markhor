@@ -68,6 +68,16 @@ async fn with_lifecycle_reports_only_output_after_the_prompt_starts_is_the_turns
 }
 
 #[tokio::test]
+async fn a_turn_that_left_plan_mode_is_not_parked_so_reuse_cannot_drift() {
+    let fake = fake("warm", "plan-exit.jsonl");
+    let adapter = fake.adapter(fast_timeouts());
+    let (_, events) = run(&adapter, warm_request(&fake)).await;
+
+    assert!(!events.contains(&AdapterEvent::Parked), "{events:?}");
+    assert!(adapter.warm_chats().is_empty());
+}
+
+#[tokio::test]
 async fn a_wake_turn_running_while_parked_reports_the_agent_busy() {
     let fake = waking("wake-open.jsonl", false);
     let adapter = fake.adapter(fast_timeouts());

@@ -87,12 +87,14 @@ pub async fn run_turn(setup: TurnSetup) {
         }
     };
 
+    let parkable = request.keep_warm && !driver.plan_switched;
+
     process.stdin = driver.stdin;
     process.carry = std::mem::take(&mut driver.carry);
     process.carry.model = driver.normalizer.model().map(str::to_owned);
     process.carry.wake_open = false;
 
-    if request.keep_warm && completed_by_agent(&outcome) && process.alive() {
+    if parkable && completed_by_agent(&outcome) && process.alive() {
         let parked = ParkedClaude::park(process, timeouts);
         let end = TurnEnd::new(TurnEndStatus::Completed, None).into_event();
 

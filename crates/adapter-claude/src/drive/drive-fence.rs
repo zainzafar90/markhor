@@ -46,6 +46,13 @@ impl Fence {
     }
 }
 
+/* the CLI may switch plan mode itself */
+const PLAN_TOOLS: [&str; 2] = ["ExitPlanMode", "EnterPlanMode"];
+
+pub(super) fn switches_plan(event: &AdapterEvent) -> bool {
+    matches!(event, AdapterEvent::ToolCall { name, .. } if PLAN_TOOLS.contains(&name.as_str()))
+}
+
 impl Driver {
     /* settings, the start event, then held asks */
     pub async fn resume(&mut self, request: &TurnRequest, prompt: &str) -> Option<Outcome> {
