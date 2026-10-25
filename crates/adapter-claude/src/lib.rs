@@ -9,10 +9,14 @@ mod failure;
 mod group;
 mod history;
 mod launch;
+#[path = "model-list.rs"]
+mod model_list;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
 mod question;
+#[path = "rate-limit.rs"]
+mod rate_limit;
 mod reference;
 mod stdin;
 mod summary;

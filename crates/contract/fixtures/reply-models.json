@@ -1,0 +1,56 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "agents": [
+    {
+      "harness": "claude",
+      "source": "static",
+      "fetched_at": null,
+      "models": [
+        {
+          "id": "default",
+          "label": "Default",
+          "is_default": true,
+          "efforts": null
+        },
+        {
+          "id": "opus",
+          "label": "Opus",
+          "is_default": false,
+          "efforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "problem": null
+    },
+    {
+      "harness": "codex",
+      "source": "cache",
+      "fetched_at": "2026-10-25T08:50:00Z",
+      "models": [
+        {
+          "id": "gpt-5.5-codex",
+          "label": "GPT-5.5 Codex",
+          "is_default": true,
+          "efforts": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      ],
+      "problem": "codex model/list timed out after 5s"
+    },
+    {
+      "harness": "opencode",
+      "source": null,
+      "fetched_at": null,
+      "models": null,
+      "problem": "no OpenCode server is running"
+    }
+  ]
+}

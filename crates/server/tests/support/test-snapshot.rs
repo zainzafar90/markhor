@@ -7,7 +7,7 @@ use zenro_contract::ids::ConversationId;
 use crate::support::client::Client;
 use crate::support::recovery::database;
 
-const TABLES: [&str; 9] = [
+const TABLES: [&str; 10] = [
     "SELECT * FROM command_states ORDER BY command_id",
     "SELECT * FROM approvals ORDER BY approval_id",
     "SELECT * FROM questions ORDER BY question_id",
@@ -17,6 +17,7 @@ const TABLES: [&str; 9] = [
     "SELECT * FROM project_references ORDER BY project_id, position",
     "SELECT * FROM worktrees ORDER BY worktree_id",
     "SELECT * FROM usage_checkpoints ORDER BY conversation_id, native_session_id",
+    "SELECT * FROM usage_limits ORDER BY harness",
 ];
 
 /* everything a reader can see, plus raw projections */
@@ -41,6 +42,7 @@ pub async fn snapshot(client: &Client, dir: &Path, queries: &[&str]) -> Value {
         "list": list,
         "archived": client.get("/v1/conversations?archived=true").await.value(),
         "projects": client.get("/v1/projects").await.value(),
+        "limits": client.get("/v1/usage/limits").await.value(),
         "pages": pages,
         "searches": searches,
         "tables": TABLES.iter().map(|sql| table(dir, sql)).collect::<Vec<_>>(),

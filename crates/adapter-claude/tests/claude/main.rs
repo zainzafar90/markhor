@@ -5,6 +5,7 @@ mod args;
 mod exit;
 mod fake_claude;
 mod interrupt;
+mod limits;
 mod question;
 mod reconcile;
 mod reference;

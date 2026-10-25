@@ -12,6 +12,7 @@ pub enum Frame {
     User(MessageFrame),
     Result(ResultFrame),
     ControlRequest(ControlRequest),
+    RateLimit(Value),
     Other(String),
 }
 
@@ -138,6 +139,7 @@ pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
         "user" => Frame::User(serde_json::from_value(value)?),
         "result" => Frame::Result(serde_json::from_value(value)?),
         "control_request" => Frame::ControlRequest(serde_json::from_value(value)?),
+        "rate_limit_event" => Frame::RateLimit(value),
         other => Frame::Other(other.to_owned()),
     };
 

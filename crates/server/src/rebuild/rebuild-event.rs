@@ -12,7 +12,7 @@ use crate::rebuild::blocks::{
 };
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
-    insert_command, resolve_approval, set_command, set_conversation, set_subagents, set_title,
+    insert_command, resolve_approval, set_command, set_conversation, set_settings, set_title,
     touch_conversation,
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
@@ -37,22 +37,25 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::ProjectRemoved { .. }
         | Event::WorktreeCreated(_)
         | Event::WorktreeStateChanged { .. }
-        | Event::WorktreePublished { .. }) => {
+        | Event::WorktreePublished { .. }
+        | Event::UsageLimitsObserved(_)) => {
             replay_chat_workspace(conn, conversation, &envelope.at, event)
         }
         Event::ConversationCreated {
             title,
             project_id,
             subagents,
+            default_model,
             ..
         } => {
             set_title(conn, conversation, &title, None)?;
-            set_subagents(conn, conversation, subagents)?;
+            set_settings(conn, conversation, subagents, &default_model)?;
             join_project(conn, conversation, project_id, &envelope.at)
         }
-        Event::ConversationSettingsChanged { subagents } => {
-            set_subagents(conn, conversation, subagents)
-        }
+        Event::ConversationSettingsChanged {
+            subagents,
+            default_model,
+        } => set_settings(conn, conversation, subagents, &default_model),
         Event::ConversationTitled { title, source } => {
             set_title(conn, conversation, &title, Some(source))
         }

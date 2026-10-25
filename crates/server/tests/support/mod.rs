@@ -28,6 +28,8 @@ pub mod server;
 pub mod snapshot;
 #[path = "test-sse.rs"]
 pub mod sse;
+#[path = "test-usage-flow.rs"]
+pub mod usage_flow;
 #[path = "test-workspace.rs"]
 pub mod workspace;
 #[path = "test-workspace-flow.rs"]

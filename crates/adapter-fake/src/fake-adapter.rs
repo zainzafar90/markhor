@@ -1,14 +1,20 @@
 use std::collections::VecDeque;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::path::Path;
+use std::sync::{Arc, Mutex};
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, ApprovalDecision, Capabilities, QuestionAnswer, TurnHandle, TurnRequest,
+    Adapter, AdapterError, ApprovalDecision, Capabilities, ProbeReply, QuestionAnswer, TurnHandle,
+    TurnRequest,
 };
+use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
+use zenro_contract::usage_limits::ObservedLimits;
 
 use crate::fake_barriers::Barriers;
 use crate::fake_child::{CHILD_DIRECTIVE, ChildGroup};
+use crate::fake_lock::lock;
+use crate::fake_probe::FakeProbes;
 use crate::fake_reconcile::{
     RECONCILE_ENV, ReconcilePlan, answered, plan_from_body, plan_from_prompt,
 };
@@ -29,6 +35,7 @@ pub struct FakeAdapter {
     hanging: Mutex<Vec<oneshot::Sender<Reconciled>>>,
     reconcile_override: Option<ReconcilePlan>,
     barriers: Arc<Barriers>,
+    pub probes: FakeProbes,
 }
 
 impl FakeAdapter {
@@ -60,6 +67,7 @@ impl FakeAdapter {
             hanging: Mutex::new(Vec::new()),
             reconcile_override,
             barriers,
+            probes: FakeProbes::default(),
         }
     }
 
@@ -179,11 +187,12 @@ impl Adapter for FakeAdapter {
             None => Ok(unsupported()),
         }
     }
-}
 
-pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    match mutex.lock() {
-        Ok(guard) => guard,
-        Err(poisoned) => poisoned.into_inner(),
+    fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
+        self.probes.models()
+    }
+
+    fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {
+        self.probes.limits()
     }
 }

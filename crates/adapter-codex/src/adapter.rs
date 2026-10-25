@@ -1,14 +1,20 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::adapter::{
+    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
+};
+use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use zenro_contract::usage_limits::ObservedLimits;
 
+use crate::app_server_probe::{read_limits, spawn_probe};
 use crate::launch::{
     APP_SERVER, BINARY_ENV, app_server_args, configured_binary, resolve_binary, spawn_app_server,
     validate_request,
 };
+use crate::model_list::list_models;
 use crate::reconcile::reconcile_thread;
 use crate::reference::ReferenceGuard;
 use crate::turn::{TurnSetup, run_turn};
@@ -147,5 +153,22 @@ impl Adapter for CodexAdapter {
         });
 
         Ok(receiver)
+    }
+
+    /* model/list, paged; never starts a thread */
+    fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
+        spawn_probe(&self.binary, cwd, |rpc| async move {
+            let models = list_models(rpc).await?;
+
+            Ok(ProbedModels {
+                source: ModelSource::Agent,
+                models,
+            })
+        })
+    }
+
+    /* account/read and account/rateLimits/read */
+    fn probe_limits(&self, cwd: &Path) -> ProbeReply<ObservedLimits> {
+        spawn_probe(&self.binary, cwd, read_limits)
     }
 }
