@@ -21,8 +21,28 @@ export type WebviewHost = {
   close(): Promise<void>;
 };
 
-function isReply(value: unknown): value is Reply {
-  return typeof value === "object" && value !== null && "id" in value && "ok" in value;
+/* null: not JSON, or not a reply */
+function parseReply(line: string): Reply | null {
+  let value: unknown;
+
+  try {
+    value = JSON.parse(line);
+  } catch {
+    return null;
+  }
+
+  if (typeof value !== "object" || value === null || !("id" in value) || !("ok" in value)) {
+    return null;
+  }
+
+  const { id, ok } = value;
+  const error = "error" in value ? String(value.error) : undefined;
+
+  if (typeof id !== "number" || typeof ok !== "boolean") {
+    return null;
+  }
+
+  return { id, ok, value: "value" in value ? value.value : undefined, error };
 }
 
 /* the system's WebContent processes, not Playwright's */
@@ -74,14 +94,31 @@ export async function launchHost(
   const waiting = new Map<number, (reply: Reply) => void>();
   let next = 1;
 
-  createInterface({ input: child.stdout }).on("line", (line) => {
-    const parsed: unknown = JSON.parse(line);
+  /* id -1: the host could not read a command */
+  const settle = (reply: Reply): void => {
+    const handlers = reply.id === -1 ? [...waiting.values()] : [waiting.get(reply.id)];
 
-    if (isReply(parsed)) {
-      waiting.get(parsed.id)?.(parsed);
-      waiting.delete(parsed.id);
+    handlers.forEach((handler) => handler?.(reply));
+
+    if (reply.id === -1) {
+      waiting.clear();
+    } else {
+      waiting.delete(reply.id);
     }
+  };
+
+  createInterface({ input: child.stdout }).on("line", (line) => {
+    const parsed = parseReply(line);
+
+    if (parsed === null) {
+      console.error(`bench: WKWebView host printed a non-reply: ${line.slice(0, 200)}`);
+      return;
+    }
+
+    settle(parsed);
   });
+  child.once("exit", (code) => settle({ id: -1, ok: false, error: `host exited with ${code}` }));
+  child.stdin.on("error", (error) => console.error("bench: WKWebView host stdin failed", error));
 
   const send = (command: object): Promise<unknown> => {
     const id = next;

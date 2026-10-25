@@ -140,7 +140,11 @@ export async function startZenro(
   try {
     const [origin, token] = await readOpenUrl(child, child.stdout, () => stderr);
 
-    return { origin, token, pid: child.pid ?? -1, stop };
+    if (child.pid === undefined) {
+      throw new Error("zenro is serving but has no pid");
+    }
+
+    return { origin, token, pid: child.pid, stop };
   } catch (error) {
     await stop();
     throw error;

@@ -3,7 +3,7 @@ import type { Browser } from "playwright";
 import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { withClient, type BenchClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
-import { waitUntil } from "./bench-stats.ts";
+import { failureOf, waitUntil } from "./bench-stats.ts";
 
 const ORIGIN = "http://engine-check.test";
 const STREAM_TIMEOUT_MS = 60_000;
@@ -84,7 +84,8 @@ export async function runFeatureCheck(browser: Browser): Promise<FeatureCheck> {
   }
 }
 
-export type MixedPair = { chromePaints: number; webkitPaints: number; sameText: boolean };
+/* textError: null when both show the same reply */
+export type MixedPair = { chromePaints: number; webkitPaints: number; textError: string | null };
 
 function lastText(client: BenchClient): Promise<string> {
   return client.page.locator(".assistant-text").last().innerText();
@@ -115,14 +116,13 @@ async function mixedPair(
 ): Promise<MixedPair> {
   await sendText(server, chat, `Mixed pair ${MIXED_STREAM}`);
   await waitIdle(server, [chat], STREAM_TIMEOUT_MS, "the mixed pair stream to finish");
-  const sameText = await waitUntil(
-    async () => (await lastText(a)) === (await lastText(b)),
-    5_000,
-    "both engines to show the same reply",
-  ).then(
-    () => true,
-    () => false,
+  const textError = await failureOf(
+    waitUntil(
+      async () => (await lastText(a)) === (await lastText(b)),
+      5_000,
+      "both engines to show the same reply",
+    ),
   );
 
-  return { chromePaints: await paints(a), webkitPaints: await paints(b), sameText };
+  return { chromePaints: await paints(a), webkitPaints: await paints(b), textError };
 }

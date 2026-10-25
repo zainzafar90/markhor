@@ -55,3 +55,14 @@ export async function waitUntil(
     await sleep(100);
   }
 }
+
+/* null when work succeeds, else why it failed */
+export async function failureOf(work: Promise<unknown>): Promise<string | null> {
+  try {
+    await work;
+
+    return null;
+  } catch (error) {
+    return error instanceof Error ? (error.message.split("\n")[0] ?? error.message) : String(error);
+  }
+}
