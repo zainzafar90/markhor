@@ -31,6 +31,8 @@ export type TranscriptStore = {
   load(): Promise<void>;
   loadOlder(): Promise<void>;
   jumpTo(target: JumpTarget): Promise<void>;
+  /* loads the page around ordinal; no focus */
+  loadAround(ordinal: number): Promise<void>;
   listenerCount(): number;
   dispose(): void;
 };

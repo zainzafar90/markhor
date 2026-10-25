@@ -57,7 +57,7 @@ async fn a_v7_database_gains_workspaces_and_keeps_history() {
         )
         .unwrap();
 
-    assert_eq!(version, 18);
+    assert_eq!(version, 19);
     assert!(!not_null, "project events need a nullable journal column");
 
     conn.execute_batch(LINK_PROJECT).unwrap();

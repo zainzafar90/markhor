@@ -15,6 +15,7 @@ use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
 use crate::http::file_routes::{get_file, get_files};
+use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
 use crate::http::git_routes::{get_diff, post_publish};
 use crate::http::marks_routes::post_marks;
 use crate::http::pair_routes::post_pair;
@@ -65,6 +66,12 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/settings", post(post_settings))
         .route("/conversations/{id}/marks", post(post_marks))
         .route("/conversations/{id}/blocks", get(get_blocks))
+        .route("/conversations/{id}/find", get(get_find))
+        .route("/conversations/{id}/turns", get(get_turns))
+        .route(
+            "/conversations/{id}/turns/{ordinal}/preview",
+            get(get_turn_preview),
+        )
         .route("/commands/{command_id}/resolve", post(post_resolve))
         .route("/commands/{command_id}/edit", post(post_edit))
         .route("/commands/{command_id}/move", post(post_move))

@@ -5,6 +5,8 @@ import { openClient } from "./bench-browser.ts";
 import { composerRun, type Run } from "./bench-composer.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
+import { findScenarios } from "./bench-find-run.ts";
+import { findAndStripGates, findNotes } from "./bench-gates-find.ts";
 import { followGates } from "./bench-gates-follow.ts";
 import { layoutGates } from "./bench-gates-layout.ts";
 import { switchingGates } from "./bench-gates-switching.ts";
@@ -55,7 +57,9 @@ async function seededScenarios(browser: Browser, artifacts: Artifacts, sizes: Si
         console.log("bench: S6 cold open");
         const cold = await runColdOpens(browser, server, first, sizes.coldOpens);
 
-        return { open, scroll, cold };
+        const found = await findScenarios(browser, server, client, first, sizes);
+
+        return { open, scroll, cold, ...found };
       } finally {
         await client.close();
       }
@@ -129,7 +133,7 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
   });
 }
 
-/* S1 to S8 and S17 */
+/* S1 to S8, S13, S14 and S17 */
 async function phaseRuns(browser: Browser, artifacts: Artifacts, sizes: Sizes): Promise<Run> {
   const seeded = await seededScenarios(browser, artifacts, sizes);
   const preload = await preloadScenario(browser, artifacts, sizes);
@@ -145,9 +149,10 @@ async function phaseRuns(browser: Browser, artifacts: Artifacts, sizes: Sizes): 
       reflow: results.reflowFollow,
     }),
     ...layoutGates(results.resizeSweep),
+    ...findAndStripGates(results),
   ];
 
-  return { gates, notes: describeRun(results), results };
+  return { gates, notes: [...describeRun(results), ...findNotes(results)], results };
 }
 
 async function main(): Promise<number> {
