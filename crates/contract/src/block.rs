@@ -126,6 +126,9 @@ pub struct ConversationSummary {
     pub project_id: Option<crate::ids::ProjectId>,
     pub worktree_id: Option<crate::ids::WorktreeId>,
     pub archived: bool,
+    /* seq of the last finished or needs-you output; 0: none */
+    pub output_seq: u64,
+    pub marks: crate::conversation_marks::ConversationMarks,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

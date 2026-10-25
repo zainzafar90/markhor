@@ -2,6 +2,7 @@ import type { ApprovalDecision } from "../contract/approval-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
 import type { ChatSettings } from "../contract/chat-settings-contract.ts";
 import type { CreateConversation, RenameConversation } from "../contract/conversation-contract.ts";
+import type { MarkChange } from "../contract/conversation-marks-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { QuestionAnswerBody } from "../contract/question-contract.ts";
 import type { OkReply, ResolveCommand } from "../contract/reply-contract.ts";
@@ -11,6 +12,7 @@ import { answerMockQuestion } from "./mock-question.ts";
 import { submitMockCommand } from "./mock-command-submit.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
 import { createJournal, emit, readPage, type MockConversation } from "./mock-journal.ts";
+import { markMockConversation } from "./mock-marks.ts";
 import { ok, rejection } from "./mock-reply.ts";
 import { RECOVERED_PAUSE_REASON } from "./mock-recovery.ts";
 import { startMockRun } from "./mock-run.ts";
@@ -120,6 +122,8 @@ export function createMockServer(options: MockServerOptions) {
       renameMockConversation(journal, conversationId, body),
     changeSettings: (conversationId: string, body: ChatSettings) =>
       changeMockSettings(journal, conversationId, body),
+    markConversation: (conversationId: string, change: MarkChange) =>
+      markMockConversation(journal, conversationId, change),
     listModels: (harness: Harness) => listMockModels(journal, harness),
     submitCommand: (conversationId: string, body: SubmitCommand) =>
       submitMockCommand(journal, conversationId, body, drain),

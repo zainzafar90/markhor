@@ -1,0 +1,105 @@
+import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import type { Harness } from "../contract/harness-contract.ts";
+import type { Project } from "../contract/project-contract.ts";
+import type { WorktreeState, WorktreeStatus } from "../contract/worktree-contract.ts";
+import type { EnvStatus } from "../environments/environment-status.ts";
+import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { isSnoozed, isUnread } from "./chat-marks.ts";
+import type { SidebarRow } from "./sidebar-rows.ts";
+import type { CreationState } from "./use-conversation-creator.ts";
+
+/* projects and chats are null until first loaded */
+export type EnvSnapshot = {
+  key: string;
+  label: string;
+  status: EnvStatus;
+  projects: readonly Project[] | null;
+  moreProjects: boolean;
+  chats: readonly ConversationSummary[] | null;
+  worktrees: ReadonlyMap<string, WorktreeStatus>;
+};
+
+/* null: not a worktree chat; unknown: state not loaded */
+export type WorktreeMark = WorktreeState | "unknown" | null;
+
+export type ChatRow = SidebarRow & {
+  envKey: string;
+  projectId: string | null;
+  projectName: string | null;
+  worktree: WorktreeMark;
+  branch: string | null;
+  pr: number | null;
+  /* null while the chat is being created */
+  harness: Harness | null;
+  pinned: boolean;
+  snoozed: boolean;
+};
+
+export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
+  const names = new Map((env.projects ?? []).map((item) => [item.project_id, item.name]));
+
+  return (env.chats ?? []).map((item): ChatRow => {
+    const worktree = item.worktree_id === null ? null : env.worktrees.get(item.worktree_id);
+
+    return {
+      id: item.conversation_id,
+      title: item.title,
+      status: item.status,
+      attention: item.attention,
+      lastActivityAt: item.last_activity_at,
+      known: true,
+      unread: isUnread(item),
+      envKey: env.key,
+      projectId: item.project_id,
+      projectName: item.project_id === null ? null : (names.get(item.project_id) ?? null),
+      worktree: worktree === undefined ? "unknown" : (worktree?.state ?? null),
+      branch: worktree?.branch ?? null,
+      pr: worktree?.pr_number ?? null,
+      harness: item.harness,
+      pinned: item.marks.pinned,
+      snoozed: isSnoozed(item.marks, item.output_seq, now),
+    };
+  });
+}
+
+export function pendingRows(
+  envs: readonly EnvSnapshot[],
+  pending: ReadonlyMap<string, CreationState>,
+): ChatRow[] {
+  const known = new Set(
+    envs.flatMap((env) => (env.chats ?? []).map((chat) => chat.conversation_id)),
+  );
+
+  return [...pending]
+    .filter(([id]) => !known.has(id))
+    .map(([id, state]) => ({
+      id,
+      title: "New chat",
+      status: state.kind,
+      attention: null,
+      lastActivityAt: null,
+      known: false,
+      unread: false,
+      envKey: state.envKey,
+      projectId: state.projectId,
+      projectName: null,
+      worktree: null,
+      branch: null,
+      pr: null,
+      harness: null,
+      pinned: false,
+      snoozed: false,
+    }));
+}
+
+/* project only outside its group; long branches last */
+export function rowMeta(row: ChatRow, showProject: boolean): string[] {
+  const place = row.pr === null ? row.branch : `#${row.pr}`;
+  const parts = [
+    showProject ? row.projectName : null,
+    row.harness === null ? null : HARNESS_LABEL[row.harness],
+    place,
+  ];
+
+  return parts.filter((part) => part !== null);
+}

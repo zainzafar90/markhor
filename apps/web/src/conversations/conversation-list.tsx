@@ -12,8 +12,9 @@ export const VIRTUALIZE_AFTER = 150;
 const ESTIMATE: Record<SidebarItem["kind"], number> = {
   heading: 30,
   project: 34,
-  row: 34,
+  row: 46,
   settled: 30,
+  snoozed: 30,
   "more-projects": 30,
   unreachable: 40,
   elsewhere: 30,

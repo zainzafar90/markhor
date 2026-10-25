@@ -1,56 +1,21 @@
 import type { ReactElement } from "react";
 
-import { BranchIcon, CaretIcon } from "../art/icon.tsx";
+import { CaretIcon } from "../art/icon.tsx";
 import { ENV_STATUS_LABEL } from "../environments/environment-status.ts";
-import { ConversationRow } from "./conversation-row.tsx";
-import { ConversationRowSignal } from "./conversation-row-signal.tsx";
+import { ChatRowLine } from "./chat-row-line.tsx";
 import { ProjectHeading } from "./project-heading.tsx";
 import { useSidebarActions } from "./sidebar-actions.ts";
-import type { ChatRow, WorktreeMark } from "./sidebar-groups.ts";
-import type { SidebarItem } from "./sidebar-items.ts";
-import { rowSignal } from "./sidebar-row-signal.ts";
+import { foldKey, type FoldKind, type SidebarItem } from "./sidebar-items.ts";
 import { PlusIcon } from "./sidebar-rail.tsx";
 
-const WORKTREE_TITLE: Record<Exclude<WorktreeMark, null>, string> = {
-  active: "Worktree",
-  merged: "Worktree, merged",
-  abandoned: "Worktree, kept",
-  removed: "Worktree removed",
-  unknown: "Worktree",
-};
+const FOLD_LABEL: Record<FoldKind, string> = { settled: "Settled", snoozed: "Snoozed" };
 
-function RowLine(props: { row: ChatRow; nested: boolean }): ReactElement {
-  const actions = useSidebarActions();
-  const { row } = props;
-
-  return (
-    <ConversationRow
-      id={row.id}
-      title={row.title}
-      current={row.id === actions.selected}
-      onRename={row.known ? (title) => actions.rename(row.envKey, row.id, title) : null}
-      onArchive={row.known ? () => actions.archive(row) : null}
-      onSelect={() => actions.select(row.id)}
-      onPreload={() => actions.preload(row)}
-      onLeave={() => actions.leave(row)}
-    >
-      {row.worktree !== null && (
-        <span
-          className="row-worktree"
-          data-state={row.worktree}
-          title={WORKTREE_TITLE[row.worktree]}
-        >
-          <BranchIcon size={13} />
-          <span className="visually-hidden">{WORKTREE_TITLE[row.worktree]}, </span>
-        </span>
-      )}
-      <span className="conversation-title">{row.title}</span>
-      <ConversationRowSignal signal={rowSignal(row)} now={actions.now} />
-    </ConversationRow>
-  );
-}
-
-function SettledLine(props: { section: string; count: number; open: boolean }): ReactElement {
+function FoldLine(props: {
+  kind: FoldKind;
+  section: string;
+  count: number;
+  open: boolean;
+}): ReactElement {
   const actions = useSidebarActions();
 
   return (
@@ -58,10 +23,10 @@ function SettledLine(props: { section: string; count: number; open: boolean }): 
       type="button"
       className="settled-toggle"
       aria-expanded={props.open}
-      onClick={() => actions.setSettledOpen(props.section, !props.open)}
+      onClick={() => actions.setSettledOpen(foldKey(props.kind, props.section), !props.open)}
     >
       <span>
-        Settled <span className="tabular">({props.count})</span>
+        {FOLD_LABEL[props.kind]} <span className="tabular">({props.count})</span>
       </span>
       <span className="settled-rule" aria-hidden="true" />
       <span className="settled-caret">
@@ -71,14 +36,14 @@ function SettledLine(props: { section: string; count: number; open: boolean }): 
   );
 }
 
-function Heading(props: { section: "projects" | "chats"; count: number }): ReactElement {
+function Heading(props: { section: "pinned" | "projects" | "chats"; count: number }): ReactElement {
   const actions = useSidebarActions();
   const count = <span className="sidebar-count tabular">{props.count}</span>;
 
-  if (props.section === "chats") {
+  if (props.section !== "projects") {
     return (
       <div className="sidebar-heading">
-        <h2>Chats</h2>
+        <h2>{props.section === "chats" ? "Chats" : "Pinned"}</h2>
         {count}
       </div>
     );
@@ -132,10 +97,13 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
       return <ProjectHeading group={item.group} collapsed={item.collapsed} />;
     }
     case "row": {
-      return <RowLine row={item.row} nested={item.nested} />;
+      return <ChatRowLine row={item.row} nested={item.nested} />;
     }
-    case "settled": {
-      return <SettledLine section={item.section} count={item.count} open={item.open} />;
+    case "settled":
+    case "snoozed": {
+      return (
+        <FoldLine kind={item.kind} section={item.section} count={item.count} open={item.open} />
+      );
     }
     case "more-projects": {
       return (

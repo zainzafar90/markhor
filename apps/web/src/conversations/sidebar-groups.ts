@@ -1,90 +1,34 @@
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { Project } from "../contract/project-contract.ts";
-import type { WorktreeState } from "../contract/worktree-contract.ts";
 import type { EnvStatus } from "../environments/environment-status.ts";
-import { isSettled, type SidebarRow } from "./sidebar-rows.ts";
+import { pendingRows, summaryRows, type ChatRow, type EnvSnapshot } from "./sidebar-chat-rows.ts";
+import { isSettled } from "./sidebar-rows.ts";
 import type { CreationState } from "./use-conversation-creator.ts";
 
-/* projects and chats are null until first loaded */
-export type EnvSnapshot = {
-  key: string;
-  label: string;
-  status: EnvStatus;
-  projects: readonly Project[] | null;
-  moreProjects: boolean;
-  chats: readonly ConversationSummary[] | null;
-  worktrees: ReadonlyMap<string, WorktreeState>;
-};
+/* snoozed rows hide in their own fold */
+export type SectionRows = { active: ChatRow[]; settled: ChatRow[]; snoozed: ChatRow[] };
 
-/* null: not a worktree chat; unknown: state not loaded */
-export type WorktreeMark = WorktreeState | "unknown" | null;
-
-export type ChatRow = SidebarRow & {
-  envKey: string;
-  projectId: string | null;
-  worktree: WorktreeMark;
-};
-
-export type ProjectGroup = {
+export type ProjectGroup = SectionRows & {
   key: string;
   envKey: string;
   envLabel: string | null;
   offline: boolean;
   project: Project;
-  active: ChatRow[];
-  settled: ChatRow[];
 };
 
 export type Unreachable = { key: string; label: string; status: EnvStatus };
 
 export type SidebarGroups = {
+  pinned: SectionRows;
   projects: ProjectGroup[];
   hiddenProjects: number;
   moreProjects: boolean;
-  chats: { active: ChatRow[]; settled: ChatRow[] };
+  chats: SectionRows;
   elsewhere: ChatRow[];
   unreachable: Unreachable[];
 };
 
 export function groupKey(envKey: string, projectId: string): string {
   return `${envKey}:${projectId}`;
-}
-
-function summaryRow(envKey: string, worktrees: EnvSnapshot["worktrees"]) {
-  return (item: ConversationSummary): ChatRow => ({
-    id: item.conversation_id,
-    title: item.title,
-    status: item.status,
-    attention: item.attention,
-    lastActivityAt: item.last_activity_at,
-    known: true,
-    envKey,
-    projectId: item.project_id,
-    worktree: item.worktree_id === null ? null : (worktrees.get(item.worktree_id) ?? "unknown"),
-  });
-}
-
-function pendingRows(
-  envs: readonly EnvSnapshot[],
-  pending: ReadonlyMap<string, CreationState>,
-): ChatRow[] {
-  const known = new Set(
-    envs.flatMap((env) => (env.chats ?? []).map((chat) => chat.conversation_id)),
-  );
-
-  return [...pending]
-    .filter(([id]) => !known.has(id))
-    .map(([id, state]) => ({
-      id,
-      title: "New chat",
-      status: state.kind,
-      attention: null,
-      lastActivityAt: null,
-      known: false,
-      envKey: state.envKey,
-      projectId: state.projectId,
-      worktree: null,
-    }));
 }
 
 function timeOf(at: string | null): number {
@@ -103,12 +47,16 @@ function byProjectActivity(left: Project, right: Project): number {
   );
 }
 
-function split(rows: readonly ChatRow[], now: number): { active: ChatRow[]; settled: ChatRow[] } {
+/* pinned rows never settle */
+function split(rows: readonly ChatRow[], now: number): SectionRows {
   const sorted = rows.toSorted(byActivity);
+  const awake = sorted.filter((row) => !row.snoozed);
+  const settles = (row: ChatRow): boolean => !row.pinned && isSettled(row, now);
 
   return {
-    active: sorted.filter((row) => !isSettled(row, now)),
-    settled: sorted.filter((row) => isSettled(row, now)),
+    active: awake.filter((row) => !settles(row)),
+    settled: awake.filter(settles),
+    snoozed: sorted.filter((row) => row.snoozed),
   };
 }
 
@@ -120,12 +68,10 @@ export function sidebarGroups(
   limit: number,
 ): SidebarGroups {
   const multi = envs.length > 1;
-  const rows = [
-    ...pendingRows(envs, pending),
-    ...envs.flatMap((env) => (env.chats ?? []).map(summaryRow(env.key, env.worktrees))),
-  ];
+  const rows = [...pendingRows(envs, pending), ...envs.flatMap((env) => summaryRows(env, now))];
+  const unpinned = rows.filter((row) => !row.pinned);
   const byProject = Map.groupBy(
-    rows.filter((row) => row.projectId !== null),
+    unpinned.filter((row) => row.projectId !== null),
     (row) => groupKey(row.envKey, row.projectId ?? ""),
   );
   const loaded = envs
@@ -151,11 +97,15 @@ export function sidebarGroups(
   const loadedKeys = new Set(groups.map(({ group }) => group.key));
 
   return {
+    pinned: split(
+      rows.filter((row) => row.pinned),
+      now,
+    ),
     projects: shown.map(({ group }) => group),
     hiddenProjects: groups.length - shown.length,
     moreProjects: envs.some((env) => env.moreProjects),
     chats: split(
-      rows.filter((row) => row.projectId === null),
+      unpinned.filter((row) => row.projectId === null),
       now,
     ),
     elsewhere: [...byProject]

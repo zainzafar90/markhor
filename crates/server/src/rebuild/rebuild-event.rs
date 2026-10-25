@@ -4,6 +4,7 @@ use zenro_contract::command::{CommandKind, CommandStatus};
 use zenro_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
 use zenro_contract::reconcile::RecoveryNote;
 
+use crate::conversation::marks_row::save_marks;
 use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
@@ -27,9 +28,12 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     let row = EventRow::from(&envelope, conversation);
 
-    touch_conversation(conn, conversation, &envelope.at)?;
+    if !matches!(envelope.event, Event::ConversationMarked(_)) {
+        touch_conversation(conn, conversation, &envelope.at)?;
+    }
 
     match envelope.event {
+        Event::ConversationMarked(marks) => save_marks(conn, conversation, &marks),
         Event::RunUsage(usage) => save_checkpoint(conn, conversation, &usage),
         Event::RunContext(_) => Ok(()),
         Event::RunCompacted(compacted) => compaction_block(conn, &row, compacted.block_id),

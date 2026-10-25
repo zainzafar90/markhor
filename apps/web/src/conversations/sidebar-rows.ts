@@ -10,13 +10,15 @@ export type SidebarRow = {
   attention: AttentionKind | null;
   lastActivityAt: string | null;
   known: boolean;
+  /* output newer than the shared seen point */
+  unread: boolean;
 };
 
 export const SETTLED_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
-/* idle, needs nothing, quiet for three days */
+/* idle, read, needs nothing, quiet for three days */
 export function isSettled(row: SidebarRow, now: number): boolean {
-  if (!row.known || row.status !== "idle" || row.attention !== null) {
+  if (!row.known || row.unread || row.status !== "idle" || row.attention !== null) {
     return false;
   }
 
