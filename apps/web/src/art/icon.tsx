@@ -63,6 +63,14 @@ export function CloseIcon(props: { size?: number }): ReactElement {
   );
 }
 
+export function BackIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M15 6l-6 6 6 6" />
+    </Icon>
+  );
+}
+
 export function PanelIcon(props: { size?: number }): ReactElement {
   return (
     <Icon size={props.size}>

@@ -8,7 +8,7 @@ export const CUSTOM_THEMES_KEY = "zenro.custom-themes";
 export const MAX_CUSTOM_THEMES = 24;
 
 export type CustomSave =
-  | { kind: "saved"; themes: readonly Theme[] }
+  | { kind: "saved"; themes: readonly Theme[]; theme: Theme }
   | { kind: "full" }
   | { kind: "not-saved" };
 
@@ -97,12 +97,31 @@ function writeAll(storage: ThemeStorage | null, themes: readonly Theme[]): boole
   }
 }
 
-/* same name replaces; a full list refuses */
+/* the slug is lossy: a new label never takes a used id */
+function storedName(current: readonly Theme[], theme: Theme): string {
+  const same = current.find((each) => each.label === theme.label);
+
+  if (same) {
+    return same.name;
+  }
+
+  const names = new Set(current.map((each) => each.name));
+  let name = theme.name;
+
+  for (let suffix = 2; names.has(name); suffix += 1) {
+    name = `${theme.name}-${suffix}`;
+  }
+
+  return name;
+}
+
+/* same label replaces; a full list refuses */
 export function saveCustomTheme(
   storage: ThemeStorage | null,
   current: readonly Theme[],
-  theme: Theme,
+  imported: Theme,
 ): CustomSave {
+  const theme = { ...imported, name: storedName(current, imported) };
   const others = current.filter((each) => each.name !== theme.name);
 
   if (others.length >= MAX_CUSTOM_THEMES) {
@@ -111,7 +130,7 @@ export function saveCustomTheme(
 
   const themes = [...others, theme];
 
-  return writeAll(storage, themes) ? { kind: "saved", themes } : { kind: "not-saved" };
+  return writeAll(storage, themes) ? { kind: "saved", themes, theme } : { kind: "not-saved" };
 }
 
 export function removeCustomTheme(

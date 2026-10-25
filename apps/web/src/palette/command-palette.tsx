@@ -6,9 +6,10 @@ import { themeStore } from "../theme/theme-store.ts";
 import type { ActionState } from "./palette-actions.ts";
 import { frecencyStorage, readFrecency, recordUse, writeFrecency } from "./palette-frecency.ts";
 import type { PaletteCommands, PaletteItem } from "./palette-item.ts";
-import { isListKey, nextActive, settleActive } from "./palette-keys.ts";
+import { nextActive, paletteKey, settleActive } from "./palette-keys.ts";
+import { PaletteHead } from "./palette-head.tsx";
 import { PaletteList } from "./palette-list.tsx";
-import { flatItems, highlightQuery, paletteSections } from "./palette-model.ts";
+import { flatItems, highlightQuery, rememberSections } from "./palette-model.ts";
 import { escapeFrom, goBack, moveActive, openMenu, START_NAV, typeQuery } from "./palette-nav.ts";
 import { frecencyKey, runTarget } from "./palette-run.ts";
 import { PaletteStatus } from "./palette-status.tsx";
@@ -31,11 +32,14 @@ export type CommandPaletteProps = {
 export function CommandPalette(props: CommandPaletteProps): ReactElement {
   const dialog = useRef<HTMLDialogElement>(null);
   const [nav, setNav] = useState(START_NAV);
-  const [frecency] = useState(() => readFrecency(frecencyStorage(), Date.now()));
-  const [now] = useState(Date.now);
+  const [context] = useState(() => ({
+    frecency: readFrecency(frecencyStorage(), Date.now()),
+    now: Date.now(),
+  }));
+  const [sectionsFor] = useState(rememberSections);
   const listId = useId();
   const data = usePaletteSources(props.index, props.actions, nav.menu, nav.query);
-  const sections = paletteSections(nav.menu, nav.query, data.sources, { frecency, now });
+  const sections = sectionsFor(nav.menu, nav.query, data.sources, context);
   const items = flatItems(sections);
   const disabled = items.map((item) => item.disabled);
   const active = settleActive(nav.active, disabled);
@@ -77,7 +81,9 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
       return;
     }
 
-    writeFrecency(frecencyStorage(), recordUse(frecency, frecencyKey(item.key, target), now));
+    const used = recordUse(context.frecency, frecencyKey(item.key, target), context.now);
+
+    writeFrecency(frecencyStorage(), used);
 
     if (target.kind === "theme") {
       themeStore.choose(target.choice);
@@ -90,20 +96,20 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    if (isListKey(event.key)) {
-      event.preventDefault();
-      setNav(moveActive(nav, nextActive(event.key, active, disabled)));
+    const canGoBack = nav.query === "" && nav.menu !== "root";
+    const action = paletteKey(event.key, event.nativeEvent.isComposing, canGoBack);
+
+    if (action.kind === "none") {
       return;
     }
 
-    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-      event.preventDefault();
+    event.preventDefault();
+
+    if (action.kind === "move") {
+      setNav(moveActive(nav, nextActive(action.key, active, disabled)));
+    } else if (action.kind === "pick") {
       pick(current);
-      return;
-    }
-
-    if (event.key === "Backspace" && nav.query === "" && nav.menu !== "root") {
-      event.preventDefault();
+    } else {
       setNav(goBack(nav));
     }
   }
@@ -139,22 +145,16 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
         }
       }}
     >
-      <input
-        className="palette-input"
-        type="text"
-        role="combobox"
-        aria-label={PLACEHOLDER[nav.menu]}
-        aria-expanded="true"
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={current ? optionId(active) : undefined}
-        placeholder={PLACEHOLDER[nav.menu]}
-        autoComplete="off"
-        spellCheck={false}
-        autoFocus
-        value={nav.query}
-        onChange={(event) => setNav(typeQuery(nav, event.target.value))}
+      <PaletteHead
+        label={PLACEHOLDER[nav.menu]}
+        listId={listId}
+        activeId={current ? optionId(active) : undefined}
+        query={nav.query}
+        inSubmenu={nav.menu !== "root"}
+        onQuery={(query) => setNav(typeQuery(nav, query))}
         onKeyDown={onKeyDown}
+        onBack={() => setNav(goBack(nav))}
+        onClose={props.onClose}
       />
       <PaletteList
         listId={listId}
@@ -166,10 +166,13 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
         onPick={pick}
       />
       <PaletteStatus
-        menu={nav.menu}
-        query={nav.query}
-        empty={items.length === 0}
-        messages={data.messages}
+        input={{
+          menu: nav.menu,
+          query: nav.query,
+          empty: items.length === 0,
+          messages: data.messages,
+          projects: data.projects,
+        }}
         onRetry={data.retry}
       />
     </dialog>

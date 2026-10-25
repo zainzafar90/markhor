@@ -7,16 +7,21 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Zenro</title>
     <script id="theme-boot">
-      /* before first paint; theme-store.ts writes these keys */
+      /* before first paint; theme-choice.ts writes this record */
       try {
-        var choice = localStorage.getItem("zenro.theme") || "";
+        var raw = localStorage.getItem("zenro.theme") || "";
+        /* a bare string predates the record */
+        var saved =
+          raw.charAt(0) === "{"
+            ? JSON.parse(raw)
+            : { choice: raw, vars: JSON.parse(localStorage.getItem("zenro.theme-vars") || "null") };
+        var choice = saved && typeof saved.choice === "string" ? saved.choice : "";
+        var vars = saved && saved.vars;
         var root = document.documentElement;
 
         if (choice === "light" || choice === "dark") {
           root.setAttribute("data-theme", choice);
         } else if (choice.indexOf("named:") === 0) {
-          var vars = JSON.parse(localStorage.getItem("zenro.theme-vars") || "null");
-
           if (vars && vars.name === choice.slice(6) && /^(light|dark)$/.test(vars.scheme)) {
             root.setAttribute("data-theme", vars.scheme);
 
