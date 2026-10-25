@@ -160,6 +160,7 @@ export function AppShell(props: {
         open={paletteOpen}
         index={sidebar.index}
         inputs={{
+          session: current,
           view,
           selected,
           panelOpen: panel.pane !== "closed",

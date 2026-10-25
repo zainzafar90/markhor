@@ -1,0 +1,44 @@
+use serde_json::json;
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use zenro_contract::context_window::{COMPACT_COMMAND, Compaction};
+use zenro_contract::ids::NativeSessionId;
+
+use crate::fake_opencode::{collect, ended, fake, fast_timeouts};
+
+#[tokio::test]
+async fn compact_posts_opencode_compaction_queued_and_never_a_prompt() {
+    let fake = fake("compact-turn");
+    let request = TurnRequest {
+        text: COMPACT_COMMAND.to_owned(),
+        native_session_id: NativeSessionId("ses_existing1".into()),
+        resume: true,
+        ..fake.request()
+    };
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
+    let events = collect(&mut handle).await;
+    let compacts = fake.calls("POST", "/api/session/ses_existing1/compact");
+
+    assert_eq!(compacts.len(), 1);
+    assert_eq!(compacts[0]["body"], json!({ "delivery": "queue" }));
+    assert!(
+        fake.calls("POST", "/api/session/ses_existing1/prompt")
+            .is_empty()
+    );
+    assert!(events.contains(&AdapterEvent::Compacted(Compaction {
+        before_tokens: Some(152_000),
+        after_tokens: None,
+    })));
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, AdapterEvent::Context(_)))
+    );
+    assert_eq!(
+        ended(&events),
+        &AdapterEvent::Ended {
+            status: TurnEndStatus::Completed,
+            error: None,
+        }
+    );
+}

@@ -2,6 +2,8 @@
 pub mod boot;
 #[path = "run-coalesce.rs"]
 pub mod coalesce;
+#[path = "run-context.rs"]
+pub mod context;
 #[path = "run-reconcile.rs"]
 pub mod reconcile;
 #[path = "run-reconcile-apply.rs"]

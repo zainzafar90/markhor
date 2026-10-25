@@ -2,6 +2,7 @@ use serde_json::json;
 
 use crate::fake_codex::{FAKE_THREAD, collect, ended, fake, fast_timeouts};
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::context_window::ContextFill;
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
@@ -32,6 +33,10 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
                 run: Some(golden_counts()),
                 session: Some(golden_counts()),
                 models: Vec::new(),
+            }),
+            AdapterEvent::Context(ContextFill {
+                used_tokens: 13_837,
+                window_tokens: Some(258_400),
             }),
             AdapterEvent::Ended {
                 status: TurnEndStatus::Completed,

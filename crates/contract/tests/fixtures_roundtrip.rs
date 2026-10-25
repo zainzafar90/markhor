@@ -97,6 +97,7 @@ const TYPED: &[FixtureCheck] = &[
     ("block-page", assert_round_trip::<BlockPage>),
     ("block-approval", assert_round_trip::<Block>),
     ("block-question", assert_round_trip::<Block>),
+    ("block-compaction", assert_round_trip::<Block>),
     ("question-answer", assert_round_trip::<QuestionAnswerBody>),
     ("reply-question", assert_round_trip::<QuestionReply>),
     (

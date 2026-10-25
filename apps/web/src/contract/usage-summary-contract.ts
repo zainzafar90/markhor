@@ -1,3 +1,4 @@
+import { readContextFill, type ContextFill } from "./context-contract.ts";
 import { readExact, readUuid, type Reader } from "./contract-reader.ts";
 import { readHarness, type Harness } from "./harness-contract.ts";
 import { readCounts, type TokenCounts } from "./usage-contract.ts";
@@ -29,6 +30,8 @@ export type ChatUsageReply = {
   unknown_runs: number;
   partial_runs: number;
   counts: TokenCounts | null;
+  /* null: unknown, or a server that predates it */
+  context: ContextFill | null;
 };
 
 /* sums run deltas, never session totals; no prices */
@@ -79,16 +82,15 @@ function readAgentSummary(value: unknown, path: string): AgentUsageSummary {
 }
 
 export function readChatUsageReply(value: unknown): ChatUsageReply {
-  const reply = readExact(value, "chat_usage", [
-    "environment_id",
-    "conversation_id",
-    "runs",
-    "unknown_runs",
-    "partial_runs",
-    "counts",
-  ]);
+  const keys = ["environment_id", "conversation_id", "runs", "unknown_runs", "partial_runs"];
+  const reply = readExact(value, "chat_usage", [...keys, "counts"], ["context"]);
+  const context = reply.raw("context");
 
   return {
+    context:
+      context === undefined || context === null
+        ? null
+        : readContextFill(context, "chat_usage.context"),
     environment_id: readUuid(reply, "environment_id"),
     conversation_id: readUuid(reply, "conversation_id"),
     runs: reply.uint("runs"),

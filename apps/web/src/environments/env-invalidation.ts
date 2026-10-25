@@ -15,6 +15,8 @@ const GIT_EVENTS = new Set<ZenroEvent["type"]>([
 const CHAT_USAGE_EVENTS = new Set<ZenroEvent["type"]>([
   "run.started",
   "run.dispatch_unknown",
+  "run.context",
+  "run.compacted",
   "run.ended",
 ]);
 

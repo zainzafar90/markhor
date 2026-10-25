@@ -1,6 +1,11 @@
 import { APPROVAL_STATUSES, type ApprovalStatus } from "./approval-contract.ts";
 import { COMMAND_STATUSES, type CommandStatus } from "./command-contract.ts";
 import {
+  COMPACTION_KEYS,
+  readCompactionBlockBody,
+  type CompactionBlockBody,
+} from "./context-contract.ts";
+import {
   fail,
   readExact,
   readNullableUuid,
@@ -37,7 +42,8 @@ export type BlockBody =
       summary: string;
       status: ApprovalStatus;
     }
-  | QuestionBlockBody;
+  | QuestionBlockBody
+  | CompactionBlockBody;
 
 export type Block = {
   block_id: string;
@@ -72,6 +78,7 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
   run_status: ["status", "error"],
   approval: ["approval_id", "tool_name", "summary", "status"],
   question: ["question_id", "questions", "status", "answers"],
+  compaction: COMPACTION_KEYS,
 };
 
 function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
@@ -121,6 +128,9 @@ function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
     case "question": {
       return readQuestionBlockBody(block);
     }
+    case "compaction": {
+      return readCompactionBlockBody(block);
+    }
   }
 }
 
@@ -162,36 +172,4 @@ export function readBlockPage(value: unknown): BlockPage {
     blocks: page.list("blocks").map((block, index) => readBlock(block, `page.blocks[${index}]`)),
     next_before: page.nullableUint("next_before"),
   };
-}
-
-export function userBlockId(commandId: string): string {
-  return `cmd:${commandId}`;
-}
-
-export function textBlockId(runId: string, index: number): string {
-  return `txt:${runId}:${index}`;
-}
-
-export function recoveredTextBlockId(runId: string): string {
-  return `txt:${runId}:recovered`;
-}
-
-export function isRecoveredText(block: Block): boolean {
-  return (
-    block.kind === "assistant_text" &&
-    block.run_id !== null &&
-    block.block_id === recoveredTextBlockId(block.run_id)
-  );
-}
-
-export function reasoningBlockId(runId: string, index: number): string {
-  return `rsn:${runId}:${index}`;
-}
-
-export function toolBlockId(runId: string, toolId: string): string {
-  return `tool:${runId}:${toolId}`;
-}
-
-export function runStatusBlockId(runId: string): string {
-  return `run:${runId}`;
 }

@@ -6,8 +6,10 @@ use zenro_contract::adapter::{
 use zenro_contract::ids::NativeSessionId;
 
 use crate::adapter::Timeouts;
+use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome, became_true};
 use crate::ending::{TurnEnd, end_without_result, native_end};
+use crate::model_list::PROBE_LIMIT;
 use crate::server::Starting;
 use crate::setup::{Prepared, prepare};
 
@@ -71,14 +73,18 @@ pub async fn run_turn(setup: TurnSetup) {
 
     let started = AdapterEvent::SessionStarted {
         native_session_id: NativeSessionId(api.session.clone()),
-        model,
+        model: model.clone(),
     };
 
     if !send(&events, started).await {
         return;
     }
 
-    let prompt = tokio::spawn(api.clone().prompt(request.text.clone()));
+    let prompt = if request.compacts() {
+        tokio::spawn(api.clone().compact())
+    } else {
+        tokio::spawn(api.clone().prompt(request.text.clone()))
+    };
     let mut driver = Driver::new(
         api,
         live,
@@ -89,10 +95,10 @@ pub async fn run_turn(setup: TurnSetup) {
     );
     let outcome = driver.drive(stream).await;
 
-    finish(driver, outcome).await;
+    finish(driver, outcome, &model).await;
 }
 
-async fn finish(mut driver: Driver, outcome: Outcome) {
+async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
     let adapter_dropped = driver.shutdown.has_changed().is_err();
 
     let outcome = match outcome {
@@ -126,6 +132,14 @@ async fn finish(mut driver: Driver, outcome: Outcome) {
         && !send(&driver.events, AdapterEvent::Usage(usage)).await
     {
         return;
+    }
+
+    if let Some(used) = driver.normalizer.last_fill {
+        let window = context_window(&driver.api.endpoint, model, PROBE_LIMIT).await;
+
+        if !send(&driver.events, fill_event(used, window)).await {
+            return;
+        }
     }
 
     send(&driver.events, end.into_event()).await;
