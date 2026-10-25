@@ -1,0 +1,93 @@
+import type { Browser, Page } from "playwright";
+
+import { openClient, type WideLayout } from "./bench-browser.ts";
+import type { ZenroServer } from "./bench-server.ts";
+import {
+  clickMarkInPage,
+  installStripProbe,
+  stripShapeInPage,
+  type StripShape,
+} from "./page-strip.ts";
+
+const PAINT_TIMEOUT_MS = 15_000;
+/* the transcript's focus highlight lasts 2.4 s */
+const FOCUS_CLEAR_MS = 5_000;
+
+export const WIDE: WideLayout = { viewport: { width: 1440, height: 900 } };
+
+export type StripResult = {
+  firstPaintMs: number[];
+  shape: StripShape;
+  heapWithBytes: number;
+  heapWithoutBytes: number;
+  loadedClickMs: number[];
+  unloadedClickMs: number[];
+};
+
+async function stripPaint(page: Page): Promise<number> {
+  await page.waitForFunction(() => window.zenroStrip?.stripAt !== undefined, null, {
+    timeout: PAINT_TIMEOUT_MS,
+  });
+
+  const seen = await page.evaluate(() => window.zenroStrip);
+
+  return (seen?.stripAt ?? Number.NaN) - (seen?.readyAt ?? Number.NaN);
+}
+
+async function click(page: Page, index: number): Promise<{ ms: number; loaded: boolean }> {
+  await page.waitForFunction(() => !document.querySelector(".transcript-row[data-focused]"), null, {
+    timeout: FOCUS_CLEAR_MS,
+  });
+
+  return page.evaluate(clickMarkInPage, index);
+}
+
+/* S14: first paint, shape, heap, click to turn */
+export async function runStrip(
+  browser: Browser,
+  server: ZenroServer,
+  conversationId: string,
+  runs: number,
+): Promise<StripResult> {
+  const client = await openClient(browser, server, conversationId, () => {}, WIDE);
+  const { page } = client;
+
+  try {
+    await page.context().addInitScript(installStripProbe);
+
+    const firstPaintMs: number[] = [];
+
+    for (let run = 0; run < runs; run += 1) {
+      await page.reload();
+      firstPaintMs.push(await stripPaint(page));
+    }
+
+    const shape = await page.evaluate(stripShapeInPage);
+    const heapWithBytes = await client.heapUsedBytes();
+    const loadedClickMs: number[] = [];
+    const unloadedClickMs: number[] = [];
+
+    for (let run = 0; run < runs; run += 1) {
+      const index = Math.floor((shape.marks * run) / runs);
+
+      for (const sample of [await click(page, index), await click(page, index)]) {
+        (sample.loaded ? loadedClickMs : unloadedClickMs).push(sample.ms);
+      }
+    }
+
+    await page.evaluate(() => window.localStorage.setItem("zenro.timeline.hidden", "1"));
+    await page.reload();
+    await page.locator('.transcript[data-phase="ready"] .transcript-row').first().waitFor();
+
+    return {
+      firstPaintMs,
+      shape,
+      heapWithBytes,
+      heapWithoutBytes: await client.heapUsedBytes(),
+      loadedClickMs,
+      unloadedClickMs,
+    };
+  } finally {
+    await client.close();
+  }
+}

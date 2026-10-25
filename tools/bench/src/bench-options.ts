@@ -15,6 +15,9 @@ export type Sizes = {
   preloadMessages: number;
   preloadSwitches: number;
   hoverDwellMs: number;
+  findSamples: number;
+  stripRuns: number;
+  findStreamSeconds: number;
 };
 
 export type BenchOptions = { quick: boolean; label: string; sizes: Sizes };
@@ -38,6 +41,9 @@ const FULL: Sizes = {
   preloadMessages: 2_000,
   preloadSwitches: 50,
   hoverDwellMs: 300,
+  findSamples: 20,
+  stripRuns: 10,
+  findStreamSeconds: 30,
 };
 
 const QUICK: Sizes = {
@@ -52,6 +58,9 @@ const QUICK: Sizes = {
   offlineSeconds: 15,
   coldOpens: 3,
   preloadSwitches: 14,
+  findSamples: 8,
+  stripRuns: 4,
+  findStreamSeconds: 10,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;
