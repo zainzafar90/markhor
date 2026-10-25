@@ -1,13 +1,17 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::adapter::{
+    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
+};
+use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmRelease};
 
+use crate::command_list::probe_commands;
 use crate::drive_state::Channels;
 use crate::extension::GuardExtension;
 use crate::launch::{
@@ -18,7 +22,7 @@ use crate::reconcile::reconcile_session;
 use crate::reference::ReferenceGuard;
 use crate::session_file::PiDirs;
 use crate::turn::{TurnSetup, run_turn};
-use crate::warm_pi::{Agent, LivePi};
+use crate::warm_pi::{Agent, LivePi, release_parked};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
@@ -92,6 +96,7 @@ impl Adapter for PiAdapter {
         Capabilities {
             steer: false,
             interrupt: true,
+            model_in_place: false,
         }
     }
 
@@ -141,8 +146,13 @@ impl Adapter for PiAdapter {
         })
     }
 
-    fn release_warm(&self, conversation_id: ConversationId) {
-        self.parking.release(conversation_id);
+    /* get_commands from a promptless rpc pi */
+    fn probe_commands(&self, cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_commands(&self.binary, cwd, self.timeouts)
+    }
+
+    fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
+        release_parked(&self.parking, conversation_id, self.timeouts)
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {

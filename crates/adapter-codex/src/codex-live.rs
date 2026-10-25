@@ -6,6 +6,7 @@ use zenro_contract::adapter::{AdapterError, TurnEndStatus, TurnRequest};
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
+use crate::codex_parked::ParkedCodex;
 use crate::drive::{Driver, Outcome, Stop};
 use crate::group::ProcessGroup;
 use crate::launch::{app_server_args, resolve_binary, spawn_app_server};
@@ -24,17 +25,6 @@ pub struct LiveCodex {
     pub lines: StdoutLines,
 }
 
-pub struct ParkedCodex {
-    pub live: LiveCodex,
-    pub thread: LiveThread,
-}
-
-impl ParkedCodex {
-    pub fn alive(&mut self) -> bool {
-        matches!(self.live.child.try_wait(), Ok(None))
-    }
-}
-
 pub enum Agent {
     Spawned(Child, ProcessGroup),
     Parked(ParkedCodex),
@@ -49,7 +39,7 @@ pub fn claim_agent(
     if let Some(mut parked) = parking.take(request.conversation_id) {
         let same_thread = request.resume && parked.thread.id == request.native_session_id.0;
 
-        if let (true, true, Some(leader)) = (same_thread, parked.alive(), parked.live.child.id()) {
+        if let (true, true, Some(leader)) = (same_thread, parked.alive(), parked.leader()) {
             return Ok((Agent::Parked(parked), leader));
         }
     }

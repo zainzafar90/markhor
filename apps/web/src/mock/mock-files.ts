@@ -26,6 +26,7 @@ const FILES = [
   "src/lib/format-price.test.ts",
   "src/styles/tokens.css",
   "docs/deploy.md",
+  "docs/release notes/october plan.md",
   "scripts/release.sh",
   "server/src/main.rs",
   "server/Cargo.toml",

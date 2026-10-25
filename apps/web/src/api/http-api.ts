@@ -13,6 +13,8 @@ import { readQuestionReply } from "../contract/question-contract.ts";
 import { readSearchResults } from "../contract/search-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import { createHttpCall, json, type Decode, type HttpApiOptions } from "./http-call.ts";
+import { createHttpAgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
+import { createHttpStashApi } from "../composer/stash/stash-api.ts";
 import { createHttpFilesApi } from "../files/files-api.ts";
 import { createHttpFindApi } from "../find/find-api.ts";
 import { createHttpFavouritesApi } from "../models/favourites-api.ts";
@@ -40,6 +42,8 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpFilesApi(call),
     ...createHttpFindApi(call),
     ...createHttpFavouritesApi(call),
+    ...createHttpStashApi(call),
+    ...createHttpAgentCommandsApi(call),
     getEnvironment: () => call("GET", "/v1/environment", json(readEnvironmentInfo)),
     listConversations: () => call("GET", "/v1/conversations", json(readConversationList)),
     createConversation: (body) =>

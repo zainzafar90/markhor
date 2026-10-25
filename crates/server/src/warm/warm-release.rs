@@ -1,0 +1,117 @@
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+
+use zenro_contract::harness::Harness;
+use zenro_contract::ids::ConversationId;
+use zenro_contract::warm::{WarmRelease, released};
+
+use crate::store::handle::Store;
+use crate::warm::chats::{WarmChats, lock};
+use crate::warm::policy::WarmEntry;
+use crate::warm::store::{WarmProcess, forget_warm};
+
+impl WarmChats {
+    /* Some: only that parked generation */
+    pub async fn release(&self, conversation_id: ConversationId, generation: Option<u64>) {
+        if let Some(entry) = self.take_entry(conversation_id, generation) {
+            self.stop_agent(conversation_id, entry).await;
+        }
+    }
+
+    fn take_entry(
+        &self,
+        conversation_id: ConversationId,
+        generation: Option<u64>,
+    ) -> Option<WarmEntry> {
+        let mut entries = lock(&self.entries);
+        let ours = entries.get(&conversation_id).is_some_and(|entry| {
+            generation.is_none_or(|generation| generation == entry.generation)
+        });
+
+        match ours {
+            true => entries.remove(&conversation_id),
+            false => None,
+        }
+    }
+
+    pub(super) async fn stop_agent(&self, conversation_id: ConversationId, entry: WarmEntry) {
+        let stopping = self.adapter_release(conversation_id, entry.fingerprint.harness());
+
+        settle_stop(self.store.clone(), conversation_id, entry.process, stopping).await;
+    }
+
+    /* the adapter's slot empties before this returns */
+    pub(super) fn release_behind(
+        self: &Arc<Self>,
+        conversation_id: ConversationId,
+        generation: u64,
+    ) {
+        let Some(entry) = self.take_entry(conversation_id, Some(generation)) else {
+            return;
+        };
+        let stopping = self.adapter_release(conversation_id, entry.fingerprint.harness());
+        let stop = settle_stop(self.store.clone(), conversation_id, entry.process, stopping);
+        let mut releasing = lock(&self.releasing);
+
+        while releasing.try_join_next().is_some() {}
+
+        releasing.spawn(stop);
+    }
+
+    /* parked by the adapter, never recorded here */
+    pub async fn release_unrecorded(&self, conversation_id: ConversationId, harness: Harness) {
+        if let Err(error) = self.adapter_release(conversation_id, harness).await {
+            tracing::error!(%conversation_id, %error, "unrecorded warm agent may still run");
+        }
+    }
+
+    fn adapter_release(&self, conversation_id: ConversationId, harness: Harness) -> WarmRelease {
+        match self.adapters.get(harness) {
+            Some(adapter) => adapter.release_warm(conversation_id),
+            None => released(),
+        }
+    }
+
+    /* shutdown step 1: nothing parks after this */
+    pub fn close(&self) {
+        self.closed.store(true, Ordering::SeqCst);
+    }
+
+    /* shutdown step 2: every parked agent, every stop */
+    pub async fn drain(&self) {
+        self.close();
+
+        let parked: Vec<(ConversationId, WarmEntry)> = lock(&self.entries).drain().collect();
+        let stops = parked
+            .into_iter()
+            .map(|(conversation_id, entry)| self.stop_agent(conversation_id, entry));
+
+        futures::future::join_all(stops).await;
+
+        let mut releasing = std::mem::take(&mut *lock(&self.releasing));
+
+        while releasing.join_next().await.is_some() {}
+    }
+}
+
+/* a failed stop keeps the row for boot */
+async fn settle_stop(
+    store: Store,
+    conversation_id: ConversationId,
+    process: Option<WarmProcess>,
+    stopping: WarmRelease,
+) {
+    if let Err(error) = stopping.await {
+        tracing::error!(%conversation_id, %error, "warm agent may live; boot will stop it");
+
+        return;
+    }
+
+    let Some(process) = process else {
+        return;
+    };
+
+    if let Err(error) = store.write(move |tx| forget_warm(tx, &process)).await {
+        tracing::error!(%conversation_id, %error, "stale warm row left for boot cleanup");
+    }
+}

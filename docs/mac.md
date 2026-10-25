@@ -108,6 +108,40 @@ This stops the agent and removes its plist. It never deletes `~/.zenro` or your 
 `--tailscale-https`, also run `tailscale serve reset`. To remove everything, delete `~/.local/bin/zenro`,
 `~/.local/share/zenro`, `~/.config/zenro` and, only if you want your history gone, `~/.zenro`.
 
+## Desktop app
+
+`apps/desktop` is a small menu bar app around the same web UI (no second UI). It does not run agents or a second
+copy of the transcript; it opens a window on a Zenro server.
+
+```bash
+cd apps/desktop && pnpm install && pnpm build   # src-tauri/target/release/bundle/macos/Zenro.app
+```
+
+It is unsigned: macOS asks before the first open (right-click, Open). Signing and notarising need Zain's Apple
+Developer ID.
+
+- **Which server:** the last one used, then the launchd agent's `--bind` (read from `local.zenro.plist`), then the
+  saved list. The first that answers as Zenro wins. If none does, a local page lists what was tried, retries with
+  backoff while it is open, and lets you paste a server address or pairing link.
+- **Never stops what it didn't start.** Quit, crash or ⌘W never touch the launchd agent, the VPS or a running turn.
+  "Start Zenro here" (off unless `local_server.allowed`) starts a detached server that keeps running after quit;
+  only that one is restarted if it crashes. It is not offered while the launchd agent is installed.
+- **Menu bar item:** ring = connected, ring with dot and a count = chats need you, crossed = offline. ⌘W closes the
+  window and frees its memory; the menu bar item stays. ⌘Q asks first while runs are active (they keep running).
+- **Shortcuts:** the web app's own ⌘K, ⌘N, ⌘1–9 work unchanged. New window is ⇧⌘N. Zoom ⌘= ⌘- ⌘0.
+- **Links:** `zenro://chat/<id>` opens that chat. Other links open in your browser.
+- **Settings** (⌘, opens the file): `~/Library/Application Support/local.zenro.desktop/desktop-settings.json`.
+  Keys: `servers` (`name`, `url`), `use_launchd_agent`, `local_server` (`allowed`, `binary`, `web_dir`, `bind`,
+  `data_dir`, `harnesses`), `global_shortcut` (for example `"Alt+Shift+Z"`; off when null) and `keychain_tokens`
+  (off; see below). Changes apply on the next search (Retry) or launch.
+- **Tokens:** by default the page keeps its token where the browser does (WebView storage), and the app holds a
+  copy in memory only to follow the server for the menu bar. `keychain_tokens: true` also stores it in the macOS
+  Keychain (service `local.zenro.desktop`). That is an auth change waiting for Zain's OK; it is off by default.
+- **Logs:** `~/Library/Logs/local.zenro.desktop/desktop.log`; a server the app started logs to
+  `~/Library/Logs/zenro/desktop-server.log`. Tokens are never logged.
+- **Performance:** [S18](perf/2026-10-25-s18-tauri.md). `node apps/desktop/scripts/s18-measure.mjs` re-measures it
+  (needs the release app, `target/release/zenro`, `seed-history` and `apps/web/dist`).
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |

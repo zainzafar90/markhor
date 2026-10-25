@@ -9,7 +9,7 @@ import type { ChatWorkspace } from "./chat-workspace.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
 import { RightPane } from "./right-pane.tsx";
 import type { MainView } from "./use-main-view.ts";
-import type { usePanelState } from "./use-panel-state.ts";
+import type { PanelControls } from "./use-panel-state.ts";
 
 const WorktreesView = lazy(() =>
   import("../worktrees/worktrees-view.tsx").then((module) => ({ default: module.WorktreesView })),
@@ -27,7 +27,7 @@ export type MainContentProps = {
   workspace: ChatWorkspace | null;
   creator: ConversationCreator;
   allChatsSettled: boolean;
-  panel: ReturnType<typeof usePanelState>;
+  panel: PanelControls;
   inert: boolean;
   onCreate(): void;
   onOpen(id: string): void;

@@ -1,12 +1,22 @@
 .app {
   display: grid;
   grid-template-columns: calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr);
-  height: 100dvh;
+  grid-template-areas: "side chat";
+  height: var(--app-height, 100dvh);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   overflow: hidden;
+}
+
+/* phone landscape: short screens keep room to read */
+@media (max-height: 500px) {
+  :root {
+    --header-height: 40px;
+  }
 }
 
 .sidebar-wrap {
   display: flex;
+  grid-area: side;
   min-width: 0;
   min-height: 0;
   border-right: var(--hairline) solid var(--border);
@@ -27,6 +37,7 @@
 .main {
   position: relative;
   display: flex;
+  grid-area: chat;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
@@ -142,13 +153,6 @@
   animation: fade-in var(--motion-pane) var(--ease-pane);
 }
 
-/* paint only: the grid column lands at once */
-@media (min-width: 641px) {
-  .right-pane {
-    animation: pane-in var(--motion-pane) var(--ease-pane);
-  }
-}
-
 @keyframes pane-in {
   from {
     opacity: 0;
@@ -159,6 +163,7 @@
 @media (max-width: 640px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "chat";
   }
 
   .sidebar-wrap {
@@ -166,6 +171,7 @@
     inset: 0 auto 0 0;
     z-index: 30;
     width: min(86vw, 320px);
+    padding-left: env(safe-area-inset-left);
     box-shadow: var(--shadow-raised);
     transform: translateX(-105%);
     transition: transform var(--motion-pane) var(--ease-pane);

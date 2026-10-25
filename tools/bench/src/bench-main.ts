@@ -1,13 +1,14 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { chromium, type Browser } from "playwright";
 
 import { openClient } from "./bench-browser.ts";
+import { composerRun, type Run } from "./bench-composer.ts";
+import { withDataDir } from "./bench-data-dir.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
 import { findScenarios } from "./bench-find-run.ts";
 import { findAndStripGates, findNotes } from "./bench-gates-find.ts";
 import { followGates } from "./bench-gates-follow.ts";
+import { layoutGates } from "./bench-gates-layout.ts";
 import { switchingGates } from "./bench-gates-switching.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { describeRun } from "./bench-notes.ts";
@@ -15,27 +16,17 @@ import { parseOptions, type Sizes } from "./bench-options.ts";
 import { writeReport } from "./bench-report.ts";
 import { findArtifacts, seedHistory, startZenro, type Artifacts } from "./bench-server.ts";
 import { runColdOpens } from "./scenario-cold-open.ts";
-import { runFindStream } from "./scenario-find-stream.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
 import { runProbeCheck } from "./scenario-probe-check.ts";
 import { runReflowFollow } from "./scenario-reflow-follow.ts";
+import { runResizeSweep } from "./scenario-resize-sweep.ts";
 import { runFollow } from "./scenario-follow.ts";
 import { runScroll } from "./scenario-scroll.ts";
 import { runSendFollow } from "./scenario-send-follow.ts";
 import { runStreaming } from "./scenario-stream.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-
-async function withDataDir<T>(use: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), "zenro-bench-"));
-
-  try {
-    return await use(dir);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}
 
 async function seededScenarios(browser: Browser, artifacts: Artifacts, sizes: Sizes) {
   return withDataDir(async (dir) => {
@@ -122,24 +113,46 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
 
       const reflowFollow = await runReflowFollow(browser, server);
 
-      console.log("bench: S13/S14 streaming with find open and the strip shown");
+      console.log("bench: S17 resize sweep while streaming");
 
-      const findStream = await runFindStream(browser, server, sizes.findStreamSeconds);
+      const resizeSweep = await runResizeSweep(browser, server);
 
       console.log(`bench: S3-S5 streaming for ${sizes.streamSeconds} s`);
 
       return {
-        findStream,
         follow,
         sendFollow,
         probeCheck,
         reflowFollow,
+        resizeSweep,
         stream: await runStreaming(browser, server, sizes),
       };
     } finally {
       await server.stop();
     }
   });
+}
+
+/* S1 to S8, S13, S14 and S17 */
+async function phaseRuns(browser: Browser, artifacts: Artifacts, sizes: Sizes): Promise<Run> {
+  const seeded = await seededScenarios(browser, artifacts, sizes);
+  const preload = await preloadScenario(browser, artifacts, sizes);
+  const streaming = await streamingScenarios(browser, artifacts, sizes);
+  const results: Results = { ...seeded, preload, ...streaming };
+  const gates = [
+    ...evaluateGates(results),
+    ...switchingGates(results),
+    ...followGates({
+      follow: results.follow,
+      sent: results.sendFollow,
+      probe: results.probeCheck,
+      reflow: results.reflowFollow,
+    }),
+    ...layoutGates(results.resizeSweep),
+    ...findAndStripGates(results),
+  ];
+
+  return { gates, notes: [...describeRun(results), ...findNotes(results)], results };
 }
 
 async function main(): Promise<number> {
@@ -150,22 +163,13 @@ async function main(): Promise<number> {
 
   try {
     const machine = await machineInfo(browser.version(), ROOT);
-    const seeded = await seededScenarios(browser, artifacts, options.sizes);
-    const preload = await preloadScenario(browser, artifacts, options.sizes);
-    const streaming = await streamingScenarios(browser, artifacts, options.sizes);
-    const results: Results = { ...seeded, preload, ...streaming };
-    const gates = [
-      ...evaluateGates(results),
-      ...switchingGates(results),
-      ...followGates({
-        follow: results.follow,
-        sent: results.sendFollow,
-        probe: results.probeCheck,
-        reflow: results.reflowFollow,
-      }),
-      ...findAndStripGates(results),
-    ];
-    const notes = [...describeRun(results), ...findNotes(results)];
+    const runs = options.composerOnly ? [] : [await phaseRuns(browser, artifacts, options.sizes)];
+
+    runs.push(await composerRun(browser, artifacts, options.sizes));
+
+    const gates = runs.flatMap((run) => run.gates);
+    const notes = runs.flatMap((run) => run.notes);
+    const results = Object.assign({}, ...runs.map((run) => run.results));
     const report = { startedAt, options, machine, gates, notes, results };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
     const failed = gates.filter((gate) => !gate.pass);

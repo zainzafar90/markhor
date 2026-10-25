@@ -19,3 +19,5 @@ mod turn;
 mod warm;
 #[path = "warm-end.rs"]
 mod warm_end;
+#[path = "warm-stale.rs"]
+mod warm_stale;

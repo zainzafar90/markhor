@@ -2,13 +2,14 @@ use std::sync::Arc;
 
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::ids::ConversationId;
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
 
 use crate::fake_child::{CHILD_DIRECTIVE, ChildGroup};
 
 /* dropping it stops the parked child */
 pub struct FakeParked {
     child: Option<ChildGroup>,
+    busy: bool,
 }
 
 impl FakeParked {
@@ -33,7 +34,7 @@ pub struct ParkOnEnd {
 impl ParkOnEnd {
     pub fn park(self, child: Option<ChildGroup>) {
         self.parking
-            .park(self.conversation_id, FakeParked { child });
+            .park(self.conversation_id, FakeParked { child, busy: false });
     }
 }
 
@@ -63,4 +64,32 @@ pub fn claim_child(
         .transpose()?;
 
     Ok(Claimed { child, warm: false })
+}
+
+/* taken now; the child stops off the runtime */
+pub fn release_parked(
+    parking: &Parking<FakeParked>,
+    conversation_id: ConversationId,
+) -> WarmRelease {
+    let parked = parking.take(conversation_id);
+
+    Box::pin(async move {
+        tokio::task::spawn_blocking(move || drop(parked))
+            .await
+            .map_err(|join| format!("fake release failed: {join}"))
+    })
+}
+
+pub fn parked_activity(
+    parking: &Parking<FakeParked>,
+    conversation_id: ConversationId,
+) -> Option<WarmActivity> {
+    parking.inspect(conversation_id, |parked| WarmActivity {
+        busy: parked.busy,
+        last_output: None,
+    })
+}
+
+pub fn mark_busy(parking: &Parking<FakeParked>, conversation_id: ConversationId, busy: bool) {
+    parking.inspect(conversation_id, |parked| parked.busy = busy);
 }

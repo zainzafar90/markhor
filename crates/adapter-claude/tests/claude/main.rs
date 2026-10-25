@@ -2,6 +2,7 @@
 
 mod approval;
 mod args;
+mod commands;
 mod compact;
 #[path = "default-model.rs"]
 mod default_model;
@@ -17,3 +18,5 @@ mod reference;
 mod subagents;
 mod turn;
 mod warm;
+#[path = "warm-reuse.rs"]
+mod warm_reuse;

@@ -4,6 +4,7 @@ use crate::server_start::RunningServer;
 
 const RUN_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
+const WARM_DRAIN_TIMEOUT: Duration = Duration::from_secs(15);
 
 impl RunningServer {
     pub fn token(&self) -> &str {
@@ -16,6 +17,7 @@ impl RunningServer {
 
     pub async fn shutdown(self) {
         self.shutdown.send_replace(true);
+        self.warm.close();
 
         let interrupted = self.active_runs.interrupt_all();
 
@@ -45,5 +47,16 @@ impl RunningServer {
         self.scheduler.abort();
         self.reconcile.abort();
         self.worktrees.abort();
+
+        if self.reaper.await.is_err() {
+            tracing::warn!("warm reaper ended abnormally");
+        }
+
+        if tokio::time::timeout(WARM_DRAIN_TIMEOUT, self.warm.drain())
+            .await
+            .is_err()
+        {
+            tracing::warn!("warm agents did not stop in time; boot will stop them");
+        }
     }
 }

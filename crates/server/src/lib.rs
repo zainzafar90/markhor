@@ -17,6 +17,9 @@ mod command {
     pub mod target;
 }
 
+#[path = "composer/composer-module.rs"]
+mod composer;
+
 #[path = "conversation/conversation-module.rs"]
 mod conversation;
 

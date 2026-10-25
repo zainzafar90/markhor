@@ -24,6 +24,8 @@ import type {
   ResolveCommand,
 } from "../contract/reply-contract.ts";
 import type { SearchResults } from "../contract/search-contract.ts";
+import type { AgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
+import type { StashApi } from "../composer/stash/stash-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { FindApi } from "../find/find-api.ts";
 import type { FavouritesApi } from "../models/favourites-api.ts";
@@ -56,7 +58,9 @@ export type ZenroApi = WorkspaceApi &
   ScriptsApi &
   FilesApi &
   FindApi &
-  FavouritesApi & {
+  FavouritesApi &
+  StashApi &
+  AgentCommandsApi & {
     getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
     listConversations(): Promise<ApiResult<ConversationList>>;
     createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;

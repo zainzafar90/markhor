@@ -1,22 +1,21 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-const PHONE_QUERY = "(max-width: 640px)";
+import type { DrawerScope } from "./use-shell-width.ts";
 
-export function useIsPhone(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      const query = window.matchMedia(PHONE_QUERY);
-      query.addEventListener("change", listener);
-      return () => query.removeEventListener("change", listener);
-    },
-    () => window.matchMedia(PHONE_QUERY).matches,
-  );
-}
+/* the list drawer; Escape or a new width class closes it */
+export function useDrawer(scope: DrawerScope | null): {
+  open: boolean;
+  setOpen(open: boolean): void;
+  close(): void;
+} {
+  const [state, setState] = useState({ open: false, scope });
+  const open = state.open && state.scope === scope && scope !== null;
+  const setOpen = useCallback((next: boolean) => setState({ open: next, scope }), [scope]);
+  const close = useCallback(() => setState((current) => ({ ...current, open: false })), []);
 
-/* the phone drawer; Escape closes it */
-export function useDrawer(): { open: boolean; setOpen(open: boolean): void; close(): void } {
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  if (state.scope !== scope) {
+    setState({ open: false, scope });
+  }
 
   useEffect(() => {
     if (!open) {
@@ -25,13 +24,13 @@ export function useDrawer(): { open: boolean; setOpen(open: boolean): void; clos
 
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === "Escape") {
-        setOpen(false);
+        close();
       }
     };
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, close]);
 
-  return useMemo(() => ({ open, setOpen, close }), [open, close]);
+  return useMemo(() => ({ open, setOpen, close }), [open, setOpen, close]);
 }

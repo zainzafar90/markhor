@@ -2,49 +2,35 @@
 
 mod support;
 
+use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::command::CommandStatus;
-use zenro_contract::timeline::TimelineTurns;
+use zenro_contract::draft_stash::StashList;
+use zenro_contract::ids::StashId;
 
-use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
 use support::schema_undo::undo_v18;
 use support::server::TestServer;
 
-const PLAN: &str = "EXPLAIN QUERY PLAN SELECT ordinal FROM blocks
-    WHERE conversation_id = 'x' AND kind = 'user_text' ORDER BY ordinal";
-
 #[tokio::test]
-async fn a_v17_server_gains_the_user_turn_index_and_keeps_its_turns() {
+async fn a_v17_server_gains_an_empty_stash_that_accepts_drafts() {
     let dir = tempfile::tempdir().unwrap();
-    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let client = server.client();
-    let chat = create_conversation(&client).await;
-
-    for text in ["one", "two"] {
-        let command = send_new(&client, chat, text).await;
-
-        wait_status(&client, chat, command, CommandStatus::Completed).await;
-    }
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
 
     server.stop();
     undo_v18(&database(dir.path()));
 
-    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let turns: TimelineTurns = server
-        .client()
-        .get(&format!("/v1/conversations/{chat}/turns?slots=10"))
-        .await
-        .json();
-    let conn = database(dir.path());
-    let version: i64 = conn
+    let server = TestServer::start(dir.path(), adapter);
+    let client = server.client();
+    let empty: StashList = client.get("/v1/stash").await.json();
+    let version: i64 = database(dir.path())
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)
         })
         .unwrap();
-    let plan: String = conn.query_row(PLAN, [], |row| row.get(3)).unwrap();
+    let body = json!({ "stash_id": StashId::new_v7(), "text": "after migration" });
 
-    assert_eq!(version, 18);
-    assert_eq!(turns.turns, 2);
-    assert!(plan.contains("blocks_user_turns"), "{plan}");
+    assert!(empty.entries.is_empty());
+    assert_eq!(version, 19);
+    assert_eq!(client.post("/v1/stash", &body).await.status, 200);
 }

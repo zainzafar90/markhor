@@ -34,6 +34,7 @@ uuid_id!(QuestionId);
 uuid_id!(ProjectId);
 uuid_id!(WorktreeId);
 uuid_id!(ScriptRunId);
+uuid_id!(StashId);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]

@@ -42,7 +42,7 @@ async fn releasing_a_warm_chat_ends_its_parked_process() {
 
     assert!(parked_then_completed(&collect(&mut handle).await));
 
-    adapter.release_warm(chat);
+    adapter.release_warm(chat).await.unwrap();
 
     assert!(adapter.warm_chats().is_empty());
     assert!(

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-shell-first-rows"
+description = "Enables the shell_first_rows command without any pre-configured scope."
+commands.allow = ["shell_first_rows"]
+
+[[permission]]
+identifier = "deny-shell-first-rows"
+description = "Denies the shell_first_rows command without any pre-configured scope."
+commands.deny = ["shell_first_rows"]

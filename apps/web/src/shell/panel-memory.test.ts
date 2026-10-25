@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  DEFAULT_MEMORY,
+  nextPanelState,
+  paneAt,
+  seenAt,
+  type PanelAction,
+  type PanelState,
+} from "./panel-memory.ts";
+import type { PanelWidth } from "./use-shell-width.ts";
+
+const FRESH: PanelState = { memory: DEFAULT_MEMORY, moment: null };
+
+function run(state: PanelState, steps: [PanelWidth, PanelAction][]): PanelState {
+  return steps.reduce((next, [width, action]) => nextPanelState(next, width, action), state);
+}
+
+test("a fresh browser opens the column at wide but never a sheet at medium or phone", () => {
+  assert.equal(paneAt(FRESH, "wide"), "panel");
+  assert.equal(paneAt(FRESH, "medium"), "closed");
+  assert.equal(paneAt(FRESH, "phone"), "closed");
+});
+
+test("each width class restores what it last had, so a resize never surprises", () => {
+  const state = run(FRESH, [
+    ["medium", "toggle"],
+    ["wide", "toggle"],
+  ]);
+
+  assert.equal(paneAt(state, "medium"), "panel");
+  assert.equal(paneAt(state, "wide"), "closed");
+});
+
+test("open at wide, close at medium: both survive a reload because both are saved", () => {
+  const state = run(FRESH, [
+    ["medium", "toggle"],
+    ["medium", "close"],
+  ]);
+
+  assert.deepEqual(state.memory, { wide: true, medium: false });
+});
+
+test("a phone sheet closes on rotate to wide and stays closed on rotate back", () => {
+  const opened = run(FRESH, [["phone", "toggle"]]);
+
+  assert.equal(paneAt(opened, "phone"), "panel");
+  assert.equal(paneAt(opened, "wide"), "panel");
+
+  const rotated = run(opened, [["wide", "toggle"]]);
+
+  assert.equal(paneAt(rotated, "phone"), "closed");
+  assert.deepEqual(rotated.memory, { wide: false, medium: false });
+});
+
+test("the phone never writes memory, so desktop state is not changed by a phone tap", () => {
+  const state = run(FRESH, [
+    ["phone", "toggle"],
+    ["phone", "close"],
+  ]);
+
+  assert.deepEqual(state.memory, DEFAULT_MEMORY);
+});
+
+test("the diff belongs to the width it opened in, so crossing a line drops it", () => {
+  const diff = run(FRESH, [["wide", "open-diff"]]);
+
+  assert.equal(paneAt(diff, "wide"), "diff");
+  assert.equal(paneAt(diff, "medium"), "closed");
+});
+
+test("toggle from the diff shows the panel, as the header button promises", () => {
+  const state = run(FRESH, [
+    ["wide", "open-diff"],
+    ["wide", "toggle"],
+  ]);
+
+  assert.equal(paneAt(state, "wide"), "panel");
+});
+
+test("closing the diff goes back to the panel it came from", () => {
+  const state = run(FRESH, [
+    ["medium", "toggle"],
+    ["medium", "open-diff"],
+    ["medium", "close-diff"],
+  ]);
+
+  assert.equal(paneAt(state, "medium"), "panel");
+});
+
+test("a phone sheet stays closed after a rotate round trip, as the moment ended at wide", () => {
+  const opened = run(FRESH, [["phone", "toggle"]]);
+  const back = seenAt(seenAt(opened, "wide"), "phone");
+
+  assert.equal(paneAt(back, "phone"), "closed");
+});

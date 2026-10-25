@@ -10,7 +10,7 @@ use crate::failure::{assistant_error_text, result_error_text, result_failed};
 use crate::launch::SUBAGENT_TOOLS;
 use crate::rate_limit::observed_limits;
 use crate::usage::turn_usage;
-use crate::wire::{Frame, MessageFrame, ResultFrame, StreamEventFrame, SystemFrame};
+use crate::wire::{Frame, MessageFrame, ResultFrame, StreamEventFrame};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Stop {
@@ -30,9 +30,13 @@ impl Normalized {
     }
 }
 
+#[path = "normalize-system.rs"]
+mod system;
+
 pub struct Normalizer {
     expected_session: String,
     saw_init: bool,
+    model: Option<String>,
     streamed_messages: HashSet<String>,
     assistant_error: Option<String>,
     spawned: bool,
@@ -44,6 +48,7 @@ impl Normalizer {
         Self {
             expected_session: expected_session.0.clone(),
             saw_init: false,
+            model: None,
             streamed_messages: HashSet::new(),
             assistant_error: None,
             spawned: false,
@@ -62,7 +67,9 @@ impl Normalizer {
             Frame::Assistant(message) => Normalized::events(self.assistant(message)),
             Frame::User(message) => Normalized::events(tool_results(message)),
             Frame::Result(result) => self.result(result, interrupted),
-            Frame::ControlRequest(_) => Normalized::default(),
+            Frame::ControlRequest(_) | Frame::ControlResponse(_) | Frame::Lifecycle(_) => {
+                Normalized::default()
+            }
             Frame::RateLimit(frame) => Normalized::events(
                 observed_limits(&frame)
                     .map(AdapterEvent::LimitsObserved)
@@ -75,39 +82,6 @@ impl Normalizer {
                 Normalized::default()
             }
         }
-    }
-
-    fn system(&mut self, system: SystemFrame) -> Normalized {
-        if system.subtype == "compact_boundary" {
-            return Normalized::events(self.context.compacted(&system));
-        }
-
-        if system.subtype != "init" || self.saw_init {
-            return Normalized::default();
-        }
-
-        self.saw_init = true;
-        self.context.started(&system.model);
-
-        if system.session_id != self.expected_session {
-            let error = format!(
-                "session id mismatch: expected {}, got {}",
-                self.expected_session, system.session_id
-            );
-
-            return Normalized {
-                events: Vec::new(),
-                stop: Some(Stop::Reject(TurnEnd::new(
-                    TurnEndStatus::Failed,
-                    Some(error),
-                ))),
-            };
-        }
-
-        Normalized::events(vec![AdapterEvent::SessionStarted {
-            native_session_id: NativeSessionId(system.session_id),
-            model: system.model,
-        }])
     }
 
     fn stream_event(&mut self, stream: StreamEventFrame) -> Vec<AdapterEvent> {

@@ -8,6 +8,7 @@ use zenro_contract::ids::EnvironmentId;
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::AccessToken;
 use crate::command::submit::SubmitContext;
+use crate::composer::catalog::CommandCatalog;
 use crate::files::cache::FileCache;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
@@ -36,6 +37,7 @@ pub struct App {
     pub push: Arc<PushHub>,
     pub scripts: ScriptRunner,
     pub files: FileCache,
+    pub commands: CommandCatalog,
 }
 
 impl App {

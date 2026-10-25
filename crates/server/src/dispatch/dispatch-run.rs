@@ -12,8 +12,7 @@ use crate::dispatch::pump::pump_events;
 use crate::dispatch::references::turn_input;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::op_error::OpError;
-use crate::process::own::{owned_process, remember_process};
-use crate::process::record::OwnedProcess;
+use crate::process::own::{ProcessIdentity, owned_process};
 use crate::queue::claim::Claim;
 use crate::run::record::{RunOutcome, RunScope, record_end};
 use crate::warm::policy::WarmFingerprint;
@@ -104,18 +103,16 @@ async fn drive(
     request.keep_warm = warmth.keep_warm;
 
     let started = start_turn(ctx, harness, request).await;
-    let (handle, owned) = match started {
+    let (handle, identity) = match started {
         Ok(started) => started,
         Err(outcome) => {
-            ctx.warm.started(conversation_id, &warmth).await;
+            ctx.warm.start_failed(conversation_id, warmth).await;
 
             return finish(ctx, scope, outcome).await;
         }
     };
-    let parkable = owned.clone();
 
-    remember_process(&ctx.store, owned).await;
-    ctx.warm.started(conversation_id, &warmth).await;
+    ctx.warm.started(&warmth, &identity).await;
 
     ctx.active_runs.attach_replies(
         scope.run_id,
@@ -127,7 +124,7 @@ async fn drive(
     let (outcome, parked) = match pumped {
         Ok(pumped) => pumped,
         Err(error) => {
-            ctx.warm.release_unrecorded(conversation_id, harness);
+            ctx.warm.release_unrecorded(conversation_id, harness).await;
 
             return Err(error);
         }
@@ -135,7 +132,7 @@ async fn drive(
 
     if parked {
         ctx.warm
-            .settle(conversation_id, fingerprint, parkable, &outcome)
+            .settle(conversation_id, fingerprint, identity, &outcome)
             .await;
     }
 
@@ -146,7 +143,7 @@ async fn start_turn(
     ctx: &Arc<Dispatcher>,
     harness: Harness,
     request: TurnRequest,
-) -> Result<(TurnHandle, Option<OwnedProcess>), RunOutcome> {
+) -> Result<(TurnHandle, ProcessIdentity), RunOutcome> {
     let Some(adapter) = ctx.adapters.get(harness).cloned() else {
         return Err(RunOutcome::Ended {
             status: RunEndStatus::Failed,
