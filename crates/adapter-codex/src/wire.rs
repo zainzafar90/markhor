@@ -108,15 +108,15 @@ pub fn thread_method(request: &TurnRequest) -> &'static str {
     }
 }
 
-/* a resume model beats the thread's persisted one */
-pub fn thread_line(request: &TurnRequest, model: Option<&str>) -> String {
+/* resume model drops persisted provider and effort */
+pub fn thread_line(request: &TurnRequest, reset_model: Option<&str>) -> String {
     let mut params = if request.resume {
         json!({ "threadId": request.native_session_id.0, "cwd": request.cwd })
     } else {
         json!({ "cwd": request.cwd })
     };
 
-    if let (true, Some(model)) = (request.resume, model) {
+    if let (true, Some(model)) = (request.resume, reset_model) {
         params["model"] = Value::String(model.to_owned());
     }
 
