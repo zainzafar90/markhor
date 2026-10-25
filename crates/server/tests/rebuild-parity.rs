@@ -23,7 +23,6 @@ use support::recovery::{crash_and_reconcile, database};
 use support::server::TestServer;
 use support::snapshot::snapshot;
 use support::usage_flow::usage_flow;
-use support::workspace_flow::workspace_flow;
 
 const QUERIES: [&str; 5] = ["Echo", "Recovered", "readme", "allowed", "denied"];
 
@@ -41,8 +40,8 @@ UPDATE conversations SET revision = 0, next_ordinal = 1, queue_paused_reason = '
 DELETE FROM usage_checkpoints;
 DELETE FROM usage_limits;
 DELETE FROM worktrees;
-DELETE FROM project_references;
-DELETE FROM projects;
+DELETE FROM project_references; DELETE FROM projects;
+DELETE FROM imported_sessions; DELETE FROM todo_lists;
 ";
 
 async fn send_and_wait(client: &Client, id: ConversationId, prompt: &str, until: CommandStatus) {
@@ -164,9 +163,10 @@ async fn rebuild_recreates_every_page_summary_and_search() {
     approve(&client, "deny me", "deny").await;
     ask(&client).await;
     interrupt_and_cancel(&client, &adapter).await;
-    workspace_flow(&client, &support::workspace::home(&server)).await;
+    support::workspace_flow::workspace_flow(&client, &support::workspace::home(&server)).await;
     usage_flow(&client, &adapter).await;
     support::controls_flow::controls_flow(&client, &adapter).await;
+    support::import::import_flow(&client, &adapter, &support::workspace::home(&server)).await;
 
     let recovered = create_conversation(&client).await;
     let outcome = "completed:Recovered answer";

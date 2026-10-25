@@ -6,6 +6,7 @@ use zenro_contract::reconcile::RecoveryNote;
 
 use crate::conversation::marks_row::save_marks;
 use crate::history::block_write::{move_block_to_end, set_recovery};
+use crate::import::write::{adopt_native_id, insert_imported_block, record_import};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
 use crate::queue::edit::apply_edit;
@@ -22,6 +23,7 @@ use crate::rebuild::state::{
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
 use crate::run::usage::save_checkpoint;
+use crate::todo::record::store_items;
 
 /* mirrors each write path, in journal order */
 pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), OpError> {
@@ -37,6 +39,14 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     match envelope.event {
         Event::ConversationMarked(marks) => save_marks(conn, conversation, &marks),
+        Event::ConversationImported(imported) => {
+            adopt_native_id(conn, conversation, &imported.native_session_id)?;
+            record_import(conn, conversation, &imported, &envelope.at)
+        }
+        Event::ConversationMessageImported(block) => {
+            insert_imported_block(conn, conversation, &block)
+        }
+        Event::RunTodos(todos) => store_items(conn, conversation, &todos.items, envelope.seq),
         Event::RunUsage(usage) => save_checkpoint(conn, conversation, &usage),
         Event::RunContext(_) => Ok(()),
         Event::RunCompacted(compacted) => compaction_block(conn, &row, compacted.block_id),

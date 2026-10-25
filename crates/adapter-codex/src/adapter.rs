@@ -9,19 +9,21 @@ use zenro_contract::agent_commands::{AgentCommand, compact_command};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use zenro_contract::session_store::SessionStore;
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 
 use crate::app_server_probe::{read_limits, spawn_probe};
 use crate::codex_live::claim_agent;
 use crate::codex_parked::ParkedCodex;
-pub use crate::codex_timeouts::Timeouts;
 use crate::launch::{
     APP_SERVER, BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
 };
 use crate::model_list::list_models;
 use crate::reconcile::reconcile_thread;
 use crate::reference::ReferenceGuard;
+use crate::session_store::CodexSessions;
+pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
@@ -33,6 +35,7 @@ pub struct CodexAdapter {
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
     parking: Arc<Parking<ParkedCodex>>,
+    sessions: CodexSessions,
 }
 
 impl CodexAdapter {
@@ -44,11 +47,18 @@ impl CodexAdapter {
             timeouts,
             shutdown,
             parking: Arc::default(),
+            sessions: CodexSessions::from_env(),
         }
     }
 
     pub fn from_env() -> Self {
         Self::new(None, Timeouts::default())
+    }
+
+    pub fn with_codex_home(mut self, home: PathBuf) -> Self {
+        self.sessions.root = Some(home);
+
+        self
     }
 }
 
@@ -182,5 +192,9 @@ impl Adapter for CodexAdapter {
 
     fn limits_source(&self) -> LimitsSource {
         LimitsSource::Reported
+    }
+
+    fn sessions(&self) -> Option<&dyn SessionStore> {
+        Some(&self.sessions)
     }
 }

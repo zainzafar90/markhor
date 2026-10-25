@@ -172,8 +172,11 @@ function cycleGates(stream: StreamResult): Gate[] {
     scenario: "S5",
     name: `Bytes on reconnect after ${catchup.offlineSeconds} s offline`,
     target: "≤ 2 × missed event bytes + 16 KiB",
-    measured: `${(catchup.reconnectBytes / KIB).toFixed(1)} KiB for ${(catchup.missedBytes / KIB).toFixed(1)} KiB missed (${ratio.toFixed(2)}×)`,
-    pass: atMost(catchup.reconnectBytes, allowance),
+    measured:
+      catchup.reconnectBytes === 0
+        ? "not measured: no reconnect bytes counted"
+        : `${(catchup.reconnectBytes / KIB).toFixed(1)} KiB for ${(catchup.missedBytes / KIB).toFixed(1)} KiB missed (${ratio.toFixed(2)}×)`,
+    pass: catchup.reconnectBytes > 0 && atMost(catchup.reconnectBytes, allowance),
   };
 
   const growth = heapGates(

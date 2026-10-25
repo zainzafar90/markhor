@@ -11,11 +11,13 @@ import {
   readConversationEvent,
   type ConversationEventBody,
 } from "./conversation-event-contract.ts";
+import { importEventType, readImportEvent, type ImportEventBody } from "./import-event-contract.ts";
 import { readQuestionEvent, type QuestionEventBody } from "./question-contract.ts";
 import { readQueueEvent, type QueueEventBody } from "./queue-edit-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 import { readRunEndEvent, type RunEndEventBody } from "./run-end-contract.ts";
+import { readToolEvent, type ToolEventBody } from "./tool-event-contract.ts";
 import { readUsage, type Usage } from "./usage-contract.ts";
 import { readUsageLimits, type UsageLimits } from "./usage-limits-contract.ts";
 import {
@@ -33,14 +35,8 @@ export type EventBody =
   | { type: "queue.paused" | "queue.resumed"; data: { reason: string } }
   | { type: "run.started"; data: { native_session_id: string; model: string } }
   | { type: "run.text" | "run.reasoning"; data: { block_id: string; text: string } }
-  | {
-      type: "run.tool_call";
-      data: { tool_id: string; name: string; input_preview: string; input_blob_id: string | null };
-    }
-  | {
-      type: "run.tool_result";
-      data: { tool_id: string; is_error: boolean; output_preview: string; blob_id: string | null };
-    }
+  | ToolEventBody
+  | ImportEventBody
   | { type: "run.usage"; data: Usage }
   | ContextEventBody
   | { type: "usage.limits_observed"; data: UsageLimits }
@@ -117,29 +113,9 @@ function readBody(type: string, value: unknown): EventBody {
       const data = exact(["block_id", "text"]);
       return { type, data: { block_id: data.str("block_id"), text: data.str("text") } };
     }
-    case "run.tool_call": {
-      const data = exact(["tool_id", "name", "input_preview", "input_blob_id"]);
-      return {
-        type,
-        data: {
-          tool_id: data.str("tool_id"),
-          name: data.str("name"),
-          input_preview: data.str("input_preview"),
-          input_blob_id: data.nullableStr("input_blob_id"),
-        },
-      };
-    }
+    case "run.tool_call":
     case "run.tool_result": {
-      const data = exact(["tool_id", "is_error", "output_preview", "blob_id"]);
-      return {
-        type,
-        data: {
-          tool_id: data.str("tool_id"),
-          is_error: data.bool("is_error"),
-          output_preview: data.str("output_preview"),
-          blob_id: data.nullableStr("blob_id"),
-        },
-      };
+      return readToolEvent(type, value, path);
     }
     case "run.usage": {
       return { type, data: readUsage(value, path) };
@@ -173,6 +149,12 @@ function readBody(type: string, value: unknown): EventBody {
       return readQueueEvent(type, value, path);
     }
     default: {
+      const imported = importEventType(type);
+
+      if (imported !== undefined) {
+        return readImportEvent(imported, value, path);
+      }
+
       const workspace = workspaceEventType(type);
 
       if (workspace === undefined) {

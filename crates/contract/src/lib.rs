@@ -23,8 +23,8 @@ pub mod device;
 #[path = "draft-stash.rs"]
 pub mod draft_stash;
 pub mod event;
-#[path = "event-parts.rs"]
-mod event_parts;
+#[path = "event-status.rs"]
+mod event_status;
 #[path = "folder-files.rs"]
 pub mod folder_files;
 pub mod git;
@@ -47,11 +47,21 @@ pub mod resync;
 #[path = "run-end.rs"]
 pub mod run_end;
 pub mod search;
+#[path = "session-import.rs"]
+pub mod session_import;
+#[path = "session-lines.rs"]
+pub mod session_lines;
+#[path = "session-store.rs"]
+pub mod session_store;
+#[path = "session-window.rs"]
+mod session_window;
 #[path = "stderr-redact.rs"]
 mod stderr_redact;
 #[path = "stderr-tail.rs"]
 pub mod stderr_tail;
 pub mod timeline;
+#[path = "todo-list.rs"]
+pub mod todo_list;
 #[path = "turn-input.rs"]
 pub mod turn_input;
 pub mod usage;

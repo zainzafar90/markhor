@@ -4,15 +4,17 @@ mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
+use zenro_contract::ids::ConversationId;
 
-use support::attachment::{PNG, upload};
 use support::flow::{create_conversation, send_new, wait_status};
+use support::import::{SESSION, fake_session, import, project_at};
 use support::recovery::database;
-use support::schema_undo_attachments::undo_v21;
+use support::schema_undo_import::undo_v21;
 use support::server::TestServer;
+use support::workspace::home;
 
 #[tokio::test]
-async fn a_v20_server_gains_attachments_and_steer_statuses_and_keeps_its_chats() {
+async fn a_v20_server_gains_session_import_and_to_do_lists_and_keeps_its_chats() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
@@ -23,33 +25,22 @@ async fn a_v20_server_gains_attachments_and_steer_statuses_and_keeps_its_chats()
     server.stop();
     undo_v21(&database(dir.path()));
 
-    let narrowed = database(dir.path())
-        .execute(
-            "UPDATE command_states SET status = 'steering' WHERE command_id = ?1",
-            [command.to_string()],
-        )
-        .is_err();
-
-    assert!(narrowed, "v20 refuses the steer statuses");
-
-    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();
+    let (project, repo) = project_at(&client, &home(&server), "app").await;
+
+    adapter.sessions.add(fake_session(&repo, SESSION, 1_000, 2));
+
+    let imported = import(&client, project, "fake", SESSION, ConversationId::new_v7()).await;
+    let todos = client.get(&format!("/v1/conversations/{chat}/todos")).await;
     let version: i64 = database(dir.path())
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)
         })
         .unwrap();
 
-    upload(&client, chat, "after.png", "image", "image/png", PNG).await;
-    wait_status(&client, chat, command, CommandStatus::Completed).await;
-    assert_eq!(version, 21);
-    assert!(
-        database(dir.path())
-            .execute(
-                "UPDATE command_states SET status = 'delivered' WHERE command_id = ?1",
-                [command.to_string()],
-            )
-            .is_ok(),
-        "v21 accepts the steer statuses"
-    );
+    assert_eq!(version, 22);
+    assert_eq!(imported.status, 201, "{}", imported.body);
+    assert_eq!(todos.value()["items"], serde_json::json!([]));
 }

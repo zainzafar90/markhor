@@ -133,11 +133,9 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     )
     .await;
 
+    let resolve = json!({ "action": "mark_done" });
     let resolve = client
-        .post(
-            &format!("/v1/commands/{second}/resolve"),
-            &json!({ "action": "mark_done" }),
-        )
+        .post(&format!("/v1/commands/{second}/resolve"), &resolve)
         .await;
 
     assert_eq!(resolve.status, 200, "{}", resolve.body);
@@ -158,6 +156,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     support::usage_flow::usage_flow(&client, &adapter).await;
     support::controls_flow::controls_flow(&client, &adapter).await;
     support::steer::steer_flow(&client, &adapter).await;
+    support::import::import_flow(&client, &adapter, &support::workspace::home(&server)).await;
 
     let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;
     let client = server.client();

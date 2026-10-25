@@ -29,7 +29,7 @@ export type StreamResult = {
 
 async function clientStream(client: BenchClient, heapAfterWarmup: number): Promise<ClientStream> {
   const paintMs = await client.page.evaluate(() => window.zenroBench?.paintMs.slice() ?? []);
-  const heapAtEnd = await client.heapUsedBytes();
+  const heapAtEnd = await client.memoryBytes();
 
   return {
     paintMs,
@@ -40,7 +40,7 @@ async function clientStream(client: BenchClient, heapAfterWarmup: number): Promi
 }
 
 async function warmedUp(client: BenchClient): Promise<number> {
-  const heap = await client.heapUsedBytes();
+  const heap = await client.memoryBytes();
 
   await client.page.evaluate(() => window.zenroBench?.reset());
 

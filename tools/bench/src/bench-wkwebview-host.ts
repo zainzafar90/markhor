@@ -1,0 +1,114 @@
+import { execFile, spawn } from "node:child_process";
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { createInterface } from "node:readline";
+import { promisify } from "node:util";
+
+import { newPid } from "./bench-engine-memory.ts";
+import { sleep } from "./bench-stats.ts";
+
+const run = promisify(execFile);
+const REPLY_TIMEOUT_MS = 60_000;
+const SPAWN_SETTLE_MS = 3_000;
+
+type Reply = { id: number; ok: boolean; value?: unknown; error?: string };
+
+export type WebviewHost = {
+  /* call after loading the app: navigation may swap processes */
+  webContentPid(): Promise<number>;
+  load(url: string): Promise<void>;
+  evaluate<A>(fn: (arg: A) => unknown, arg: A): Promise<unknown>;
+  close(): Promise<void>;
+};
+
+function isReply(value: unknown): value is Reply {
+  return typeof value === "object" && value !== null && "id" in value && "ok" in value;
+}
+
+/* the system's WebContent processes, not Playwright's */
+async function systemWebContentPids(): Promise<Set<number>> {
+  const { stdout } = await run("ps", ["-axo", "pid=,command="], { timeout: 10_000 });
+  const pids = stdout
+    .split("\n")
+    .filter(
+      (line) => line.includes("com.apple.WebKit.WebContent") && !line.includes("ms-playwright"),
+    )
+    .map((line) => Number.parseInt(line.trim(), 10));
+
+  return new Set(pids.filter(Number.isInteger));
+}
+
+export async function buildHost(source: string, dir: string): Promise<string> {
+  const binary = join(dir, "wkwebview-host");
+
+  await run("swiftc", ["-O", "-o", binary, source], { timeout: 300_000 });
+
+  return binary;
+}
+
+export async function launchHost(
+  binary: string,
+  initScript: string,
+  dir: string,
+): Promise<WebviewHost> {
+  const scriptPath = join(dir, "init-script.js");
+
+  await writeFile(scriptPath, initScript);
+
+  const before = await systemWebContentPids();
+  const child = spawn(binary, [scriptPath], { stdio: ["pipe", "pipe", "inherit"] });
+  const waiting = new Map<number, (reply: Reply) => void>();
+  let next = 1;
+
+  createInterface({ input: child.stdout }).on("line", (line) => {
+    const parsed: unknown = JSON.parse(line);
+
+    if (isReply(parsed)) {
+      waiting.get(parsed.id)?.(parsed);
+      waiting.delete(parsed.id);
+    }
+  });
+
+  const send = (command: object): Promise<unknown> => {
+    const id = next;
+
+    next += 1;
+
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error(`host reply ${id} timed out`)),
+        REPLY_TIMEOUT_MS,
+      );
+
+      waiting.set(id, (reply) => {
+        clearTimeout(timer);
+
+        if (reply.ok) {
+          resolve(reply.value);
+        } else {
+          reject(new Error(`WKWebView: ${reply.error ?? "unknown error"}`));
+        }
+      });
+      child.stdin.write(`${JSON.stringify({ id, ...command })}\n`);
+    });
+  };
+
+  await send({ op: "load", url: "about:blank" });
+
+  return {
+    async webContentPid() {
+      await sleep(SPAWN_SETTLE_MS);
+
+      return newPid(before, await systemWebContentPids());
+    },
+    async load(url) {
+      await send({ op: "load", url });
+    },
+    evaluate: (fn, arg) =>
+      send({ op: "eval", body: `return await (${fn.toString()})(${JSON.stringify(arg)});` }),
+    async close() {
+      child.stdin.end();
+      child.kill("SIGTERM");
+    },
+  };
+}

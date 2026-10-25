@@ -20,6 +20,7 @@ export type SidebarActions = {
   setSettledOpen(section: string, open: boolean): void;
   newChat(group: ProjectGroup, mode: ConversationMode): void;
   openProjectSettings(group: ProjectGroup): void;
+  importSession(group: ProjectGroup): void;
   openWorktrees(envKey: string, projectId: string | null): void;
   openUsage(envKey: string): void;
   showMoreProjects(): void;

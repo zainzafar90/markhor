@@ -23,6 +23,7 @@ use crate::http::favourite_routes::{get_favourites, post_favourite};
 use crate::http::file_routes::{get_file, get_files};
 use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
 use crate::http::git_routes::{get_diff, post_publish};
+use crate::http::import_routes::{get_import, get_sessions, get_todos, post_session_import};
 use crate::http::marks_routes::post_marks;
 use crate::http::pair_routes::post_pair;
 use crate::http::project_routes::{
@@ -74,6 +75,8 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/blocks", get(get_blocks))
         .route("/conversations/{id}/find", get(get_find))
         .route("/conversations/{id}/turns", get(get_turns))
+        .route("/conversations/{id}/import", get(get_import))
+        .route("/conversations/{id}/todos", get(get_todos))
         .route(
             "/conversations/{id}/turns/{ordinal}/preview",
             get(get_turn_preview),
@@ -104,6 +107,11 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/projects/clone", post(post_project_clone))
         .route("/projects/{project_id}/update", post(post_project_update))
         .route("/projects/{project_id}/remove", post(post_project_remove))
+        .route("/projects/{project_id}/sessions", get(get_sessions))
+        .route(
+            "/projects/{project_id}/sessions/import",
+            post(post_session_import),
+        )
         .route("/browse", get(get_browse))
         .route("/conversations/{id}/archive", post(post_archive))
         .route("/conversations/{id}/unarchive", post(post_unarchive))

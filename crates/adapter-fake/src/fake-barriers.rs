@@ -11,6 +11,7 @@ pub enum Point {
     AfterEnded,
     AfterWorktreeAdd,
     AfterWorktreeRemove,
+    AfterSessionRead,
 }
 
 struct Gate {

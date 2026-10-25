@@ -8,7 +8,9 @@ export type MachineInfo = {
   chip: string;
   ramGiB: number;
   os: string;
-  chromium: string;
+  /* null when that engine was not run */
+  chromium: string | null;
+  webkit: string | null;
   node: string;
   commit: string;
 };
@@ -25,7 +27,12 @@ async function read(command: string, args: string[], fallback: string): Promise<
   }
 }
 
-export async function machineInfo(chromium: string, root: string): Promise<MachineInfo> {
+export type EngineVersions = { chromium: string | null; webkit: string | null };
+
+export async function machineInfo(
+  { chromium, webkit }: EngineVersions,
+  root: string,
+): Promise<MachineInfo> {
   const os =
     platform() === "darwin"
       ? `macOS ${await read("sw_vers", ["-productVersion"], "unknown")} (Darwin ${release()})`
@@ -42,6 +49,7 @@ export async function machineInfo(chromium: string, root: string): Promise<Machi
     ramGiB: Math.round(totalmem() / 1024 ** 3),
     os,
     chromium,
+    webkit,
     node: process.version,
     commit: `${await read("git", ["-C", root, "rev-parse", "--short", "HEAD"], "unknown")}${dirty ? "+dirty" : ""}`,
   };
