@@ -32,6 +32,8 @@ pub struct Normalizer {
     pub(crate) session_total: Option<Tokens>,
     /* the last own step; a compaction clears it */
     pub(crate) last_fill: Option<u64>,
+    /* stream and recovery may both report it */
+    pub(crate) compacted: bool,
 }
 
 impl Normalizer {
@@ -49,7 +51,19 @@ impl Normalizer {
             usage: BTreeMap::new(),
             session_total: None,
             last_fill: None,
+            compacted: false,
         }
+    }
+
+    pub(crate) fn compaction_seen(&mut self) -> Option<AdapterEvent> {
+        if self.compacted {
+            return None;
+        }
+
+        self.compacted = true;
+        self.last_fill = None;
+
+        Some(compacted())
     }
 
     pub(crate) fn watched_sessions(&self) -> Vec<String> {
@@ -96,10 +110,7 @@ impl Normalizer {
                 self.last_fill = Some(step_fill(&tokens));
                 self.usage.insert(message, tokens);
             }
-            BusEvent::Compacted => {
-                self.last_fill = None;
-                step.events.push(compacted());
-            }
+            BusEvent::Compacted => step.events.extend(self.compaction_seen()),
             BusEvent::SideUsage { id, tokens } => {
                 self.usage.insert(format!("usage:{id}"), tokens);
             }
