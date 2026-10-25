@@ -13,16 +13,11 @@ pub struct Normalizer {
     text: HashMap<u64, String>,
     thinking: HashMap<u64, String>,
     called: HashSet<String>,
-    running: HashSet<String>,
     pub stop: RunStop,
     pub usage: UsageTrack,
 }
 
 impl Normalizer {
-    pub fn tools_running(&self) -> bool {
-        !self.running.is_empty()
-    }
-
     pub fn event(&mut self, kind: &str, body: &Value) -> Vec<AdapterEvent> {
         let assistant = text_at(body, "/message/role") == "assistant";
 
@@ -48,14 +43,8 @@ impl Normalizer {
 
                 Vec::new()
             }
-            "tool_execution_start" => {
-                self.running.insert(text_at(body, "/toolCallId").to_owned());
-                self.tool_started(body)
-            }
-            "tool_execution_end" => {
-                self.running.remove(text_at(body, "/toolCallId"));
-                self.tool_ended(body)
-            }
+            "tool_execution_start" => self.tool_started(body),
+            "tool_execution_end" => self.tool_ended(body),
             "compaction_end" => {
                 if let Some(result) = body.get("result").filter(|result| result.is_object()) {
                     self.usage.unattributed(result.get("usage"));
@@ -97,7 +86,7 @@ impl Normalizer {
         }
     }
 
-    /* the final message is authoritative; send what streaming missed */
+    /* final message wins; send what streaming missed */
     fn finished(&mut self, message: &Value) -> Vec<AdapterEvent> {
         self.stop = match text_at(message, "/stopReason") {
             "error" => RunStop {

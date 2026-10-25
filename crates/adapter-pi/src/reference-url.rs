@@ -20,6 +20,11 @@ pub fn file_url_path(url: &str) -> Option<String> {
         return None;
     }
 
+    /* WHATWG ".." pops empty segments; Rust collapses them */
+    if path.contains("//") {
+        return None;
+    }
+
     decoded(path)
 }
 
@@ -93,6 +98,11 @@ mod tests {
             "file:///a/../C:/../x",
             "file:///c:x/../y",
             "file://",
+            "file:///refs//../a.ts",
+            "file:///refs//%2e%2e/a.ts",
+            "file:///refs//%2E%2E/a.ts",
+            "file:////refs/a.ts",
+            "file:///a//b",
         ] {
             assert_eq!(file_url_path(url), None, "{url}");
         }

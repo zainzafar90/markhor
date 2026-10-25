@@ -21,7 +21,7 @@ pub fn dialog_timeout(value: &Value) -> Option<Duration> {
     }
 
     match (1.0..=NODE_TIMEOUT_MAX_MS).contains(&delay) {
-        true => Some(Duration::from_secs_f64(delay / 1000.0)),
+        true => Some(Duration::from_secs_f64(delay.trunc() / 1000.0)),
         false => Some(Duration::from_millis(1)),
     }
 }
@@ -78,9 +78,11 @@ mod tests {
     }
 
     #[test]
-    fn truthy_timeouts_follow_node_set_timeout() {
+    fn truthy_timeouts_truncate_and_clamp_like_node_set_timeout() {
         assert_eq!(dialog_timeout(&json!(1500)), ms(1500.0));
-        assert_eq!(dialog_timeout(&json!(1.5)), ms(1.5));
+        assert_eq!(dialog_timeout(&json!(1.5)), ms(1.0));
+        assert_eq!(dialog_timeout(&json!(1500.9)), ms(1500.0));
+        assert_eq!(dialog_timeout(&json!("2.99")), ms(2.0));
         assert_eq!(dialog_timeout(&json!(" 250 ")), ms(250.0));
         assert_eq!(dialog_timeout(&json!("0x10")), ms(16.0));
         assert_eq!(
