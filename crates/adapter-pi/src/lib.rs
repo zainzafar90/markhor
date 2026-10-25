@@ -20,6 +20,8 @@ mod outbox;
 mod reconcile;
 mod reference;
 mod reference_path;
+#[cfg(test)]
+mod reference_tests;
 mod reference_url;
 mod rfc3339;
 mod session_file;
