@@ -10,11 +10,11 @@ use std::path::Path;
 use crate::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
-use crate::question::{AgentQuestion, AnswerItem};
+use crate::question::AgentQuestion;
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 use crate::run_end::{EndReason, RunNotice};
 use crate::session_store::SessionStore;
-pub use crate::turn_input::{SteerInput, TurnImage};
+pub use crate::turn_input::{ApprovalDecision, QuestionAnswer, SteerInput, TurnImage};
 use crate::usage::Usage;
 use crate::usage_limits::{LimitsSource, ObservedLimits};
 use crate::warm::{WarmActivity, WarmRelease, released};
@@ -108,20 +108,6 @@ pub enum AdapterEvent {
         status: TurnEndStatus,
         error: Option<String>,
     },
-}
-
-/* skipped: decline it the agent's own way */
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct QuestionAnswer {
-    pub native_id: String,
-    pub answers: Vec<AnswerItem>,
-    pub skipped: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ApprovalDecision {
-    pub native_id: String,
-    pub allow: bool,
 }
 
 #[derive(Debug, thiserror::Error)]

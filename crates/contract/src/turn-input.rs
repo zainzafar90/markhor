@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use base64ct::{Base64, Encoding};
 
 use crate::ids::CommandId;
+use crate::question::AnswerItem;
 
 /* text into the running turn; answered by SteerDelivered */
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,6 +18,20 @@ pub struct TurnImage {
     pub path: PathBuf,
     pub mime: String,
     pub name: String,
+}
+
+/* skipped: decline it the agent's own way */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QuestionAnswer {
+    pub native_id: String,
+    pub answers: Vec<AnswerItem>,
+    pub skipped: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApprovalDecision {
+    pub native_id: String,
+    pub allow: bool,
 }
 
 pub const IMAGE_MIMES: [&str; 4] = ["image/png", "image/jpeg", "image/gif", "image/webp"];
