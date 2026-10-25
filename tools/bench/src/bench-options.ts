@@ -38,6 +38,8 @@ export type Sizes = {
   checkpointSmallFiles: number;
   checkpointTurns: number;
   checkpointGrowthTurns: number;
+  /* S24 */
+  selectionSamples: number;
 };
 
 /* input (S9, S10) is Chromium only */
@@ -52,6 +54,7 @@ export const GROUPS = [
   "git",
   "checkpoints",
   "turn-diffs",
+  "reply-comments",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
@@ -103,6 +106,7 @@ const FULL: Sizes = {
   checkpointSmallFiles: 10_000,
   checkpointTurns: 30,
   checkpointGrowthTurns: 100,
+  selectionSamples: 30,
 };
 
 const QUICK: Sizes = {
@@ -126,6 +130,7 @@ const QUICK: Sizes = {
   gitActions: 8,
   checkpointTurns: 12,
   checkpointGrowthTurns: 40,
+  selectionSamples: 12,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

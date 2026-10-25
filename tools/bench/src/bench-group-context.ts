@@ -27,6 +27,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   layout: [],
   checkpoints: [],
   "turn-diffs": [],
+  "reply-comments": ["history", "typing"],
   activity: [],
   git: [],
 };
