@@ -108,6 +108,31 @@ test("reopening a list older than the server's cache refreshes it", async () => 
   stop();
 });
 
+test("a palette open after remount refetches a failed list while still disabled", async () => {
+  const { client, calls, stop } = rig([UNKNOWN, LISTED]);
+
+  await tick();
+  stop();
+
+  const remounted = new QueryObserver<AgentModels>(client, {
+    queryKey: KEY,
+    queryFn: async () => {
+      calls.count += 1;
+      return LISTED;
+    },
+    staleTime: LIST_FRESH_MS,
+    enabled: false,
+  });
+  const unsubscribe = remounted.subscribe(() => undefined);
+
+  refreshModelList(client, KEY);
+  remounted.setOptions({ ...remounted.options, enabled: true });
+  await tick();
+  assert.equal(calls.count, 2);
+  assert.deepEqual(client.getQueryData(KEY), LISTED);
+  unsubscribe();
+});
+
 test("a list never asked for stays unasked", () => {
   const client = new QueryClient();
 
