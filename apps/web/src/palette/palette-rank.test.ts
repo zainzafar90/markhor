@@ -98,6 +98,7 @@ test("moving the selection reuses ranked sections; only a new query reranks", ()
     settings: [],
     themes: [],
     hits: [],
+    files: [],
   };
   const sectionsFor = rememberSections();
   const first = sectionsFor("root", "queue", sources, NONE);

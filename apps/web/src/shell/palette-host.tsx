@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
+import { useScriptLauncher } from "../scripts/use-script-launcher.ts";
 import { paletteActionState, paletteCommands, type PaletteInputs } from "./palette-commands.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
@@ -14,6 +15,8 @@ export function PaletteHost(props: {
   inputs: PaletteInputs;
   onClose(): void;
 }): ReactElement | null {
+  const launch = useScriptLauncher();
+
   if (!props.open) {
     return null;
   }
@@ -22,8 +25,11 @@ export function PaletteHost(props: {
     <Suspense fallback={null}>
       <CommandPalette
         index={props.index}
-        actions={paletteActionState(props.inputs)}
-        commands={paletteCommands(props.inputs)}
+        actions={paletteActionState(
+          props.inputs,
+          (id) => props.index.chat(id)?.summary.project_id ?? null,
+        )}
+        commands={paletteCommands(props.inputs, launch)}
         onClose={props.onClose}
       />
     </Suspense>

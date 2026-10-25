@@ -1,5 +1,6 @@
 import { frecencyScore } from "./palette-frecency.ts";
 import type { PaletteItem, PaletteMenu, PaletteSection } from "./palette-item.ts";
+import { FILE_LIMIT, recentFiles } from "../files/file-items.ts";
 import { rankItems, type RankContext } from "./palette-rank.ts";
 
 export type PaletteSources = {
@@ -10,6 +11,8 @@ export type PaletteSources = {
   readonly themes: readonly PaletteItem[];
   /* already for the current query, server order */
   readonly hits: readonly PaletteItem[];
+  /* the open chat's folder; empty until asked */
+  readonly files: readonly PaletteItem[];
 };
 
 export const RECENT_CHATS = 8;
@@ -75,6 +78,15 @@ export function paletteSections(
   sources: PaletteSources,
   context: RankContext,
 ): PaletteSection[] {
+  if (menu === "files") {
+    const files =
+      query.trim() === ""
+        ? recentFiles(sources.files, context.frecency, context.now)
+        : rankItems(sources.files, query, context, FILE_LIMIT);
+
+    return section("files", "Files", files);
+  }
+
   if (menu === "theme") {
     return section("themes", "Themes", rankItems(sources.themes, query, context));
   }

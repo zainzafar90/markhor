@@ -24,7 +24,10 @@ import type {
   ResolveCommand,
 } from "../contract/reply-contract.ts";
 import type { SearchResults } from "../contract/search-contract.ts";
+import type { FilesApi } from "../files/files-api.ts";
+import type { FavouritesApi } from "../models/favourites-api.ts";
 import type { QueueApi } from "../queue/queue-api.ts";
+import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
 import type { WorkspaceApi } from "./workspace-api.ts";
@@ -48,7 +51,10 @@ export type StopStream = () => void;
 export type ZenroApi = WorkspaceApi &
   UsageApi &
   WarmApi &
-  QueueApi & {
+  QueueApi &
+  ScriptsApi &
+  FilesApi &
+  FavouritesApi & {
     getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
     listConversations(): Promise<ApiResult<ConversationList>>;
     createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;

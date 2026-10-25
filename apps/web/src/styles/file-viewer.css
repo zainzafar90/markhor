@@ -1,0 +1,33 @@
+.modal-wide:has(.file-viewer-code) {
+  width: min(100% - 2 * var(--space-4), 920px);
+}
+
+.modal-wide:has(.file-viewer-code) .modal-head h2 {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-viewer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.file-viewer-note {
+  margin: 0;
+}
+
+.file-viewer-code {
+  max-height: min(70dvh, 720px);
+  margin: 0;
+  overflow: auto;
+}
+
+@media (max-width: 640px) {
+  .modal-wide:has(.file-viewer-code) {
+    width: 100%;
+  }
+}

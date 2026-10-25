@@ -1,3 +1,5 @@
+import { filesNote } from "../files/file-note.ts";
+import type { FilesLoad } from "../files/use-folder-files.ts";
 import type { ProjectPages } from "../projects/use-projects.ts";
 import type { SearchState } from "../search/search-client.ts";
 import type { PaletteMenu } from "./palette-item.ts";
@@ -35,7 +37,9 @@ export function projectsLoad(results: readonly ProjectsResult[]): ProjectsLoad {
   return { kind: "complete" };
 }
 
-export type PaletteNote = { text: string; retry: "messages" | "projects" | null };
+export type NoteRetry = "messages" | "projects" | "files";
+
+export type PaletteNote = { text: string; retry: NoteRetry | null };
 
 export type NoteInput = {
   menu: PaletteMenu;
@@ -43,6 +47,7 @@ export type NoteInput = {
   empty: boolean;
   messages: SearchState;
   projects: ProjectsLoad;
+  files: FilesLoad;
 };
 
 /* another query's state never answers this one */
@@ -64,6 +69,12 @@ const note = (text: string, retry: PaletteNote["retry"] = null): PaletteNote => 
 
 /* failures first; empty only once every search answered */
 export function paletteNote(input: NoteInput): PaletteNote | null {
+  if (input.menu === "files") {
+    const files = filesNote(input.files, input.empty, input.query);
+
+    return files && note(files.text, files.retry ? "files" : null);
+  }
+
   const search = searchFor(input.messages, messageQuery(input.menu, input.query));
   const projects = showsProjects(input.menu, input.query) ? input.projects : null;
 

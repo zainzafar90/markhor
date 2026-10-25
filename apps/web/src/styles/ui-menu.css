@@ -68,9 +68,47 @@
   content: "✓";
 }
 
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.menu-row > .menu-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-toggle {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.menu-toggle[aria-checked="true"] {
+  color: var(--tone-amber);
+}
+
+.menu-toggle:is(:hover, :focus-visible) {
+  outline: none;
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
 @media (max-width: 640px) {
   .menu-item {
     height: var(--tap-height);
     font-size: var(--text-md);
+  }
+
+  .menu-toggle {
+    width: var(--tap-height);
+    height: var(--tap-height);
   }
 }
