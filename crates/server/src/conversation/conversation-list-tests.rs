@@ -4,7 +4,7 @@ use super::list_sql;
 use crate::store::open::open_writer;
 
 #[test]
-fn listing_reads_each_chats_settings_revision_through_its_own_index() {
+fn listing_reads_settings_revision_and_output_seq_through_their_own_indexes() {
     let dir = tempfile::tempdir().unwrap();
     let (conn, _) = open_writer(&dir.path().join("zenro.sqlite3")).unwrap();
     let mut statement = conn
@@ -18,5 +18,6 @@ fn listing_reads_each_chats_settings_revision_through_its_own_index() {
         .join("\n");
 
     assert!(plan.contains("journal_settings_by_conversation"), "{plan}");
+    assert!(plan.contains("journal_output_by_conversation"), "{plan}");
     assert!(!plan.contains("journal_by_type"), "{plan}");
 }

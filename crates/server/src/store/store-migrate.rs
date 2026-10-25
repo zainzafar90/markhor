@@ -6,6 +6,7 @@ use crate::store::schema::{
 };
 use crate::store::schema_harness::allow_pi_harness;
 use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
+use crate::store::schema_marks::{MARKS_BACKFILL, MARKS_DDL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL, SETTINGS_REVISION_DDL};
 use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
@@ -102,6 +103,11 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 11 {
         conn.execute_batch(SETTINGS_REVISION_DDL)?;
+    }
+
+    if from <= 12 {
+        conn.execute_batch(MARKS_DDL)?;
+        conn.execute_batch(MARKS_BACKFILL)?;
     }
 
     conn.execute(

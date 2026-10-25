@@ -4,6 +4,8 @@ pub mod browse;
 #[path = "chat-settings.rs"]
 pub mod chat_settings;
 pub mod command;
+#[path = "conversation-marks.rs"]
+pub mod conversation_marks;
 pub mod event;
 pub mod git;
 pub mod harness;
