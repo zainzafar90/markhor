@@ -25,9 +25,10 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   (`waitid` with `WNOWAIT`, every 20 ms): the zombie leader pins the group id. Every SIGTERM or
   SIGKILL (interrupt, watchdog, crash, turn end, adapter shutdown) goes only to pi's own group,
   and only while its leader is unreaped; nothing goes to that id after the reap, or after the
-  exit watch fails. A failed watch is not an exit: the turn ends ("cannot watch the agent's
-  exit"), and the final reap waits at most the kill grace. A pi still unreaped then is named in
-  the turn's end error. Safety beats completeness: anything not provably ours is left running.
+  exit watch fails. A failed watch is not an exit: an unsettled turn ends ("cannot watch the
+  agent's exit"); a settled or interrupted one keeps its result. The final reap waits at most
+  the kill grace; a pi still unreaped then turns the end into `unknown` (the queue pauses), with
+  the reason in its error. Safety beats completeness: anything not provably ours is left running.
 - Usage: pi's `input` already excludes cache reads and writes (checked in pi-ai's providers).
   `output` includes reasoning. `cacheWrite1h` is the 1 h subset of `cacheWrite`; without it the
   5 m / 1 h split is unknown. `cost.total` is pi's own catalog-price estimate. The run is the sum
