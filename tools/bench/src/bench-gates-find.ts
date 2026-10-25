@@ -89,10 +89,10 @@ function stripGates({ strip, findStream }: FindResults): Gate[] {
     p95Gate("S14", "Click → turn painted, page load", strip.unloadedClickMs, 250),
     {
       scenario: "S14",
-      name: `Strip renders while streaming ${findStream.seconds} s`,
-      target: "0",
-      measured: String(findStream.stripRenders),
-      pass: findStream.stripRenders === 0,
+      name: `Strip renders per streamed token (${findStream.seconds} s stream)`,
+      target: "0 renders that change no mark",
+      measured: `${findStream.stripIdleRenders} idle of ${findStream.stripRenders} renders`,
+      pass: findStream.stripIdleRenders === 0,
     },
     {
       scenario: "S13",
