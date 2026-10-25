@@ -88,3 +88,23 @@ async fn a_fresh_default_thread_asks_nothing_extra() {
     assert!(sent[3]["params"].get("model").is_none());
     assert_eq!(model, "gpt-5.5-codex");
 }
+
+#[tokio::test]
+async fn an_explicit_resume_keeps_persisted_provider_and_effort_by_sending_no_resume_model() {
+    let fake = fake("turn", "text-turn.jsonl");
+
+    fake.set_env("FAKE_CODEX_PERSISTED_MODEL", "gpt-5.5");
+    fake.set_env("FAKE_CODEX_PERSISTED_SETTINGS", "provider-a/high");
+    fake.set_env("FAKE_CODEX_CONFIG_SETTINGS", "provider-b/medium");
+
+    let (resumed, model) = turn(&fake, true, Some("gpt-5.5")).await;
+
+    assert_eq!(
+        methods(&resumed),
+        ["initialize", "initialized", "thread/resume", "turn/start"]
+    );
+    assert!(resumed[2]["params"].get("model").is_none());
+    assert_eq!(resumed[3]["params"]["model"], "gpt-5.5");
+    assert_eq!(fake.logged("resumed-settings").trim(), "provider-a/high");
+    assert_eq!(model, "gpt-5.5");
+}

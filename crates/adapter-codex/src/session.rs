@@ -96,7 +96,7 @@ impl Session {
                 ])
             }
             Some(INITIALIZE_ID) => {
-                Advance::OpenThread(vec![initialized_line(), self.thread_line()])
+                Advance::OpenThread(vec![initialized_line(), thread_line(&self.request, None)])
             }
             Some(CONFIG_READ_ID) => match configured_model(&result) {
                 Some(model) => self.open_on(model),
@@ -113,14 +113,13 @@ impl Session {
         }
     }
 
-    fn thread_line(&self) -> String {
-        thread_line(&self.request, self.model.as_deref())
-    }
-
+    /* only a Default reset overrides the resume */
     fn open_on(&mut self, model: String) -> Advance {
+        let line = thread_line(&self.request, Some(&model));
+
         self.model = Some(model);
 
-        Advance::OpenThread(vec![self.thread_line()])
+        Advance::OpenThread(vec![line])
     }
 
     fn listed(&mut self, page: &Value) -> Advance {
