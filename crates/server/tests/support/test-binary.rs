@@ -7,10 +7,18 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, Command};
 
 use crate::support::client::Client;
+use crate::support::fake_groups::FakeGroups;
 
 pub struct Binary {
     pub child: Child,
     pub client: Client,
+    pub fake_groups: FakeGroups,
+}
+
+impl Drop for Binary {
+    fn drop(&mut self) {
+        self.child.start_kill().expect("test server can be stopped");
+    }
 }
 
 fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
@@ -36,7 +44,9 @@ pub async fn spawn_zenro(data_dir: &Path) -> Binary {
 
 /* parses addr and token from the open url */
 pub async fn spawn_zenro_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Binary {
+    let fake_groups = FakeGroups::new();
     let mut child = zenro(data_dir, args, envs)
+        .env("ZENRO_TEST_FAKE_GROUPS", fake_groups.path())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
@@ -57,6 +67,7 @@ pub async fn spawn_zenro_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Pa
 
     Binary {
         child,
+        fake_groups,
         client: Client {
             addr: addr.parse().unwrap(),
             token: Some(token.to_owned()),

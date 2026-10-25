@@ -1,31 +1,28 @@
 use std::sync::Arc;
 
-use serde_json::Value;
 use tokio::sync::{mpsc, watch};
-use zenro_contract::adapter::{
-    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
-};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus};
 use zenro_contract::run_end::RunNotice;
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
-use crate::agent_process::{Agent, Applied, ClaudeProcess};
-use crate::approval::Approvals;
-use crate::drive::{Driver, Outcome};
+use crate::agent_process::Agent;
+use crate::drive::Outcome;
 use crate::ending::TurnEnd;
-use crate::normalize::Normalizer;
 use crate::parked_agent::ParkedClaude;
 use crate::process_owner::{ProcessOwner, owned_restart};
 use crate::session_lost::{Respawn, lost_session};
-use crate::stdin::StdinLink;
 use crate::steer_inbox::SteerInbox;
 use crate::turn_input::TurnInput;
-use crate::wire_control::user_message_line;
+
+#[path = "turn-drive.rs"]
+mod prompt;
 
 #[path = "turn-finish.rs"]
 mod finish;
 
 use finish::{finish, retire, send_end};
+use prompt::drive_prompt;
 
 pub struct TurnSetup {
     pub input: TurnInput,
@@ -101,7 +98,11 @@ pub async fn run_turn(setup: TurnSetup) {
         )
         .await;
 
-        if !(may_restart && !warm && lost_session(&outcome, &driver, &mut process).await) {
+        let drifted = matches!(outcome, Outcome::ModeDrift);
+        let mode_restart = drifted && !driver.carry.busy();
+        let lost = may_restart && !warm && lost_session(&outcome, &driver, &mut process).await;
+
+        if !mode_restart && !lost {
             let parked = (&parking, &events, timeouts);
 
             return finish(&request, process, driver, outcome, parked).await;
@@ -117,11 +118,15 @@ pub async fn run_turn(setup: TurnSetup) {
         );
         retire(process, &timeouts).await;
 
-        match owned_restart(process_owner.as_ref(), &respawn, &request).await {
+        if let Some(end) = cancelled(&channels) {
+            return send_end(&events, Some(end)).await;
+        }
+
+        match owned_restart(process_owner.as_ref(), &respawn, &request, mode_restart).await {
             Ok((fresh, spawned)) => {
                 let notice = AdapterEvent::Notice(RunNotice::context_lost());
 
-                if events.send(notice).await.is_err() {
+                if lost && events.send(notice).await.is_err() {
                     return;
                 }
 
@@ -135,54 +140,6 @@ pub async fn run_turn(setup: TurnSetup) {
             }
         }
     }
-}
-
-/* the prompt uuid is the run id */
-async fn drive_prompt(
-    request: &TurnRequest,
-    (content, inbox): (&Value, SteerInbox),
-    process: &mut ClaudeProcess,
-    events: &mpsc::Sender<AdapterEvent>,
-    (channels, timeouts): (Channels, Timeouts),
-    warm: bool,
-) -> (Driver, Outcome) {
-    let prompt = request.run_id.to_string();
-    let stdin = std::mem::replace(&mut process.stdin, StdinLink::closed());
-    let mut driver = Driver::new(
-        stdin,
-        Normalizer::new(&request.native_session_id),
-        events.clone(),
-        channels,
-        timeouts,
-        format!("zenro-interrupt-{}", request.run_id),
-        Approvals::new(process.guard.clone()),
-    );
-
-    driver.warm = warm;
-    driver.steering.inbox = inbox;
-    driver.carry = std::mem::take(&mut process.carry);
-
-    let resumed = match warm {
-        true => driver.resume(request, &prompt).await,
-        false => {
-            driver.carry.applied = Applied::of(request);
-
-            None
-        }
-    };
-    let outcome = match resumed {
-        Some(outcome) => outcome,
-        None => {
-            driver
-                .stdin
-                .prompt(user_message_line(content.clone(), &prompt));
-            driver
-                .drive(&mut process.stdout, &mut process.child, &process.group)
-                .await
-        }
-    };
-
-    (driver, outcome)
 }
 
 fn cancelled(channels: &Channels) -> Option<TurnEnd> {

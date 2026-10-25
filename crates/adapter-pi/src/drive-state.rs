@@ -75,7 +75,7 @@ pub struct Driver {
     pub exited: bool,
     /* pi's own run, begun while parked */
     pub wake_open: bool,
-    pub prompt_due: bool,
+    pub state_pending: bool,
     pub session_switched: bool,
 }
 
@@ -125,7 +125,7 @@ impl Driver {
             escalation: None,
             exited: false,
             wake_open: false,
-            prompt_due: false,
+            state_pending: true,
             session_switched: false,
         }
     }
