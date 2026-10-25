@@ -97,6 +97,26 @@ fn a_file_lists_twenty_matches_then_counts_the_rest() {
 }
 
 #[test]
+fn a_file_that_reaches_git_s_per_file_count_says_its_rest_is_at_least_that() {
+    let mut capped_file = Collector::default();
+    let mut exact_file = Collector::default();
+
+    for line in 1..=MAX_COUNT as u32 {
+        capped_file.accept(record("a.rs", line));
+    }
+
+    for line in 1..MAX_COUNT as u32 {
+        exact_file.accept(record("b.rs", line));
+    }
+
+    let (files, _) = capped_file.finish();
+
+    assert_eq!(files[0].more as usize, MAX_COUNT - PER_FILE);
+    assert!(files[0].more_capped);
+    assert!(!exact_file.finish().0[0].more_capped);
+}
+
+#[test]
 fn the_five_hundred_first_listed_match_stops_the_search() {
     let mut collector = Collector::default();
 

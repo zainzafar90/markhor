@@ -8,7 +8,8 @@
       "hits": [
         { "line": 1, "text": "export function formatPrice(cents: number): string {" }
       ],
-      "more": 0
+      "more": 0,
+      "more_capped": false
     },
     {
       "path": "src/components/cards/pricing-card.tsx",
@@ -16,9 +17,11 @@
         { "line": 3, "text": "import { formatPrice } from \"../../lib/format-price\";" },
         { "line": 18, "text": "<span>{formatPrice(plan.cents)}</span>" }
       ],
-      "more": 12
+      "more": 198,
+      "more_capped": true
     }
   ],
   "capped": false,
-  "partial": false
+  "partial": false,
+  "indexing": false
 }

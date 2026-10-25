@@ -4,6 +4,7 @@ use crate::git::capped::Flow;
 
 pub const MAX_SHOWN: usize = 500;
 pub const PER_FILE: usize = 20;
+pub const MAX_COUNT: usize = 200;
 pub const LINE_CHARS: usize = 300;
 pub const MAX_REPLY_BYTES: usize = 240_000;
 
@@ -97,6 +98,7 @@ impl Collector {
         {
             if last.hits.len() >= PER_FILE {
                 last.more += 1;
+                last.more_capped = last.hits.len() + last.more as usize >= MAX_COUNT;
 
                 return Flow::Continue;
             }
@@ -126,6 +128,7 @@ impl Collector {
                 path,
                 hits: Vec::new(),
                 more: 0,
+                more_capped: false,
             });
         }
 

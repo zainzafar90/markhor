@@ -26,6 +26,7 @@ use crate::http::router::build_router;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
+use crate::project_search::index_store::IndexStore;
 use crate::push::{hub::PushHub, watch::watch_events};
 use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
 use crate::scripts::runner::ScriptRunner;
@@ -119,6 +120,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         push: push.clone(),
         scripts: scripts.clone(),
         files: FileCache::default(),
+        search_index: IndexStore::default(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),
