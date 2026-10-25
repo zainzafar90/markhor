@@ -6,7 +6,7 @@ import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { BlockIndex } from "../transcript/transcript-blocks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { SteerTurn } from "./steer-gate.ts";
-import { isSteerStatus } from "./steer-status.ts";
+import { isTurnPrompt } from "./steer-status.ts";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
@@ -17,14 +17,14 @@ export function useChatHarness(): Harness | null {
   return useContext(ChatHarnessContext);
 }
 
-/* queued and steer rows sit after the prompt */
+/* queued, cancelled and steer rows sit after it */
 function newestPrompt(blocks: BlockIndex): UserBlock | null {
   const order = blocks.order();
 
   for (let index = order.length - 1; index >= 0; index -= 1) {
     const block = blocks.get(order[index] ?? "");
 
-    if (block?.kind === "user_text" && block.status !== "queued" && !isSteerStatus(block.status)) {
+    if (isTurnPrompt(block)) {
       return block;
     }
   }

@@ -55,7 +55,7 @@ export function ComposerBar(props: {
       )}
       {canSteer && (
         <span className="composer-steer-mode">
-          <SteerModeControl mode={props.submit.mode} />
+          <SteerModeControl mode={props.submit.setting} />
         </span>
       )}
       <StashMenu

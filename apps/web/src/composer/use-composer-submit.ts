@@ -4,10 +4,10 @@ import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { isSendable, isUploading } from "../attachments/attachment-tile.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { Harness } from "../contract/harness-contract.ts";
-import { chooseSend, type SteerMode } from "../steer/steer-gate.ts";
+import { chooseSend, defaultMode, type SteerMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
 import { useComposerSteer, type ComposerSteer } from "../steer/use-composer-steer.ts";
-import { useActiveRunId } from "../transcript/transcript-hooks.ts";
+import { useActiveRunId, useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { sendChatMessage } from "./composer-send.ts";
 import type { ComposerText } from "./use-composer-text.ts";
@@ -17,7 +17,9 @@ export type ComposerSubmit = {
   /* why Send waits, when it does */
   waiting: string | null;
   error: string | null;
+  /* the default now; setting: the saved choice */
   mode: SteerMode;
+  setting: SteerMode;
   steer: ComposerSteer;
   submit(other: boolean): void;
   steerNow(): void;
@@ -39,7 +41,8 @@ export function useComposerSubmit(input: {
   const conversationId = store.conversationId;
   const activeRunId = useActiveRunId(store);
   const tiles = useStagedTiles(conversationId);
-  const mode = useSteerMode();
+  const setting = useSteerMode();
+  const mode = defaultMode(setting, useNewestAwaiting(store) !== null);
   const [error, setError] = useState<string | null>(null);
   const sendable = tiles.filter(isSendable);
   const uploading = tiles.some(isUploading);
@@ -92,6 +95,7 @@ export function useComposerSubmit(input: {
     waiting: uploading && !offline ? "Send waits for the uploads to finish." : null,
     error,
     mode,
+    setting,
     steer,
     submit(other) {
       const choice = chooseSend(steer.gate, mode, other);
