@@ -9,7 +9,11 @@ const CONFIG: &str = "[core]
 \tbare = true
 \tautocrlf = false
 \tfsmonitor = false
+\tsplitIndex = false
 \tlogAllRefUpdates = false
+[index]
+\tversion = 4
+\tskipHash = true
 [gc]
 \tauto = 0
 ";
@@ -36,10 +40,6 @@ impl ProjectStore {
 
     pub fn index_of(&self, chat: ConversationId) -> PathBuf {
         self.dir.join("index").join(chat.to_string())
-    }
-
-    pub fn scratch(&self) -> PathBuf {
-        self.dir.join("tmp")
     }
 
     /* no process: a bare repo is a few files */

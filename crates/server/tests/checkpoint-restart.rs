@@ -8,11 +8,12 @@ use uuid::Uuid;
 use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
 use zenro_contract::command::CommandStatus;
 
-use support::checkpoint::{Rig, read, restore, rig, turn, write};
+use support::checkpoint::{Rig, latest_start, read, restore, rig, turn, write};
 use support::control::reached;
 use support::flow::{send_new, wait_status};
 use support::recovery::database;
 use support::server::TestServer;
+
 use support::workspace::{error_code, new_chat};
 
 #[tokio::test]
@@ -104,4 +105,58 @@ async fn a_run_active_in_another_chat_of_the_same_folder_refuses_the_restore() {
     let after = restore(&rig, first, Uuid::now_v7(), &["new.txt"]).await;
 
     assert_eq!(after.status, 200, "{}", after.body);
+}
+
+#[tokio::test]
+async fn a_turn_killed_mid_run_gets_its_end_from_the_next_turns_start() {
+    let dir = tempfile::tempdir().unwrap();
+    let rig = rig(dir.path()).await;
+
+    rig.adapter.push_script(
+        Script::new()
+            .session()
+            .text("half")
+            .barrier(Point::MidStream)
+            .completed(),
+    );
+    rig.barriers.arm(Point::MidStream);
+    send_new(&rig.client, rig.chat, "first").await;
+    reached(&rig.barriers, Point::MidStream).await;
+
+    let killed = latest_start(&rig.server.data_dir);
+    let chat = rig.chat;
+
+    write(&rig.repo, "left-behind.txt", "written before the kill\n");
+    rig.server.crash();
+
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+
+    adapter.push_script(Script::new().session().text("ok").completed());
+    client
+        .post(
+            &format!("/v1/conversations/{chat}/queue/resume"),
+            &serde_json::json!({}),
+        )
+        .await;
+
+    let next = send_new(&client, chat, "second").await;
+
+    wait_status(&client, chat, next, CommandStatus::Completed).await;
+
+    let (standin, files): (i64, i64) = database(dir.path())
+        .query_row(
+            "SELECT standin, files FROM checkpoints WHERE run_id = ?1 AND kind = 'end'",
+            [killed.to_string()],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+
+    assert_eq!(
+        (standin, files),
+        (1, 1),
+        "the file it left behind is in its summary"
+    );
+    server.stop();
 }

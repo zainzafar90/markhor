@@ -2,10 +2,11 @@ use std::path::{Path, PathBuf};
 
 use zenro_contract::ids::ConversationId;
 
-use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::git::{Deadline, GitEnv, GitOut};
 use crate::checkpoint::locate::{Located, locate};
 use crate::checkpoint::store::ProjectStore;
-use crate::checkpoint::untracked::{Skipped, UntrackedPlan, plan_untracked, size_on_disk};
+use crate::checkpoint::untracked::{Skipped, Unit, UntrackedPlan, plan_untracked, size_on_disk};
+use crate::checkpoint::untracked_list::gather;
 use crate::git::command::ToolError;
 
 /* why a capture saved nothing */
@@ -33,6 +34,11 @@ pub struct Taken {
     pub skipped_total: u64,
 }
 
+struct Refreshed {
+    units: Result<Vec<Unit>, ToolError>,
+    updated: Result<GitOut, ToolError>,
+}
+
 /* tracked files by stat, plus untracked ones inside the budgets */
 pub async fn capture(
     store: &ProjectStore,
@@ -41,17 +47,17 @@ pub async fn capture(
     deadline: Deadline,
 ) -> Result<Taken, CaptureFail> {
     let at = locate(cwd, deadline).await?;
-    let index = prepare(store, chat, &at).await?;
+    let (index, borrowed) = prepare(store, chat, &at).await?;
     let env = GitEnv::new(store.dir(), &at.toplevel, &index);
-    let (listing, updated) = tokio::join!(
-        env.ok(
-            &["ls-files", "-o", "--exclude-standard", "-z"],
-            None,
-            deadline
-        ),
-        env.run(&["add", "-u", "--ignore-errors"], None, deadline),
-    );
-    let updated = updated?;
+    let mut round = refresh(&env, deadline).await;
+
+    /* a split index points at files only the checkout has */
+    if borrowed && broke(&round.updated) {
+        reseed(&env, &index, &at, deadline).await?;
+        round = refresh(&env, deadline).await;
+    }
+
+    let updated = round.updated?;
     let mut unreadable = 0;
 
     if !updated.success {
@@ -66,20 +72,17 @@ pub async fn capture(
             .count();
     }
 
-    let plan = untracked_plan(&at.toplevel, listing?).await?;
+    let plan = untracked_plan(&at.toplevel, round.units?).await?;
 
     if !plan.accepted.is_empty() {
         let input = plan.accepted.join("\0").into_bytes();
+        let args = ["update-index", "--add", "--remove", "-z", "--stdin"];
 
-        env.ok(
-            &["update-index", "--add", "--remove", "-z", "--stdin"],
-            Some(input),
-            deadline,
-        )
-        .await?;
+        env.ok(&args, Some(input), deadline).await?;
     }
 
     let tree = env.ok(&["write-tree"], None, deadline).await?;
+
     Ok(Taken {
         tree: tree_id(&tree)?,
         head: at.head,
@@ -88,52 +91,83 @@ pub async fn capture(
     })
 }
 
-async fn untracked_plan(root: &Path, listing: Vec<u8>) -> Result<UntrackedPlan, CaptureFail> {
-    let root = root.to_path_buf();
+/* both walk the folder, so they run side by side */
+async fn refresh(env: &GitEnv, deadline: Deadline) -> Refreshed {
+    let (units, updated) = tokio::join!(
+        gather(env, deadline),
+        env.run(&["add", "-u", "--ignore-errors"], None, deadline),
+    );
 
-    tokio::task::spawn_blocking(move || {
-        let entries = listing
-            .split(|byte| *byte == 0)
-            .filter(|path| !path.is_empty())
-            .map(<[u8]>::to_vec)
-            .collect();
-
-        plan_untracked(entries, |path| size_on_disk(&root, path))
-    })
-    .await
-    .map_err(|error| CaptureFail::Failed(format!("untracked scan failed: {error}")))
+    Refreshed { units, updated }
 }
 
-/* store files, and the chat's index seeded from the checkout's */
+fn broke(updated: &Result<GitOut, ToolError>) -> bool {
+    updated
+        .as_ref()
+        .is_ok_and(|out| !out.success && out.stderr.starts_with("fatal:"))
+}
+
+/* the checkout's own index could not be borrowed; start from HEAD */
+async fn reseed(
+    env: &GitEnv,
+    index: &Path,
+    at: &Located,
+    deadline: Deadline,
+) -> Result<(), CaptureFail> {
+    std::fs::remove_file(index)
+        .map_err(|error| CaptureFail::Failed(format!("index reset: {error}")))?;
+
+    let args: &[&str] = if at.head.is_some() {
+        &["read-tree", "HEAD"]
+    } else {
+        &["read-tree", "--empty"]
+    };
+
+    env.ok(args, None, deadline).await?;
+
+    Ok(())
+}
+
+async fn untracked_plan(root: &Path, units: Vec<Unit>) -> Result<UntrackedPlan, CaptureFail> {
+    let root = root.to_path_buf();
+
+    tokio::task::spawn_blocking(move || plan_untracked(units, &|path| size_on_disk(&root, path)))
+        .await
+        .map_err(|error| CaptureFail::Failed(format!("untracked scan failed: {error}")))
+}
+
+/* store files, and the chat's index; true when it was just borrowed */
 async fn prepare(
     store: &ProjectStore,
     chat: ConversationId,
     at: &Located,
-) -> Result<PathBuf, CaptureFail> {
+) -> Result<(PathBuf, bool), CaptureFail> {
     let (store, at) = (store.clone(), at.clone());
     let index = store.index_of(chat);
     let seeded = index.clone();
 
-    tokio::task::spawn_blocking(move || {
+    let borrowed = tokio::task::spawn_blocking(move || {
         store.prepare(
             &at.common_dir.join("objects"),
             &at.common_dir.join("info/exclude"),
         )?;
 
-        if !seeded.exists() && at.user_index.is_file() {
-            let part = seeded.with_extension("part");
-
-            std::fs::copy(&at.user_index, &part)?;
-            std::fs::rename(&part, &seeded)?;
+        if seeded.exists() || !at.user_index.is_file() {
+            return Ok::<bool, std::io::Error>(false);
         }
 
-        Ok::<(), std::io::Error>(())
+        let part = seeded.with_extension("part");
+
+        std::fs::copy(&at.user_index, &part)?;
+        std::fs::rename(&part, &seeded)?;
+
+        Ok(true)
     })
     .await
     .map_err(|error| CaptureFail::Failed(format!("store setup failed: {error}")))?
     .map_err(|error| CaptureFail::Failed(format!("store setup failed: {error}")))?;
 
-    Ok(index)
+    Ok((index, borrowed))
 }
 
 fn tree_id(out: &[u8]) -> Result<String, CaptureFail> {

@@ -55,3 +55,7 @@ pub async fn active_run_sharing_folder(
 pub fn shares_folder(left: &Path, right: &Path) -> bool {
     left.starts_with(right) || right.starts_with(left)
 }
+
+#[cfg(test)]
+#[path = "checkpoint-busy-tests.rs"]
+mod tests;

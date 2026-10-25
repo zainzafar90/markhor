@@ -3,6 +3,7 @@ use std::process::Stdio;
 use std::time::{Duration, Instant};
 
 use tokio::io::AsyncWriteExt;
+use tokio::process::Child;
 
 use crate::git::command::{Tool, ToolError, command, kill_group};
 
@@ -55,6 +56,23 @@ impl GitEnv {
         Self::new(store, store, &store.join("index/none"))
     }
 
+    /* aimed at the store and the user's files; stdout is a pipe */
+    pub fn spawn(&self, args: &[&str], piped_stdin: bool) -> Result<Child, ToolError> {
+        let step = args.first().copied().unwrap_or("git");
+        let mut git = command(Tool::Git, &self.work_tree, args);
+
+        git.env("GIT_DIR", &self.git_dir)
+            .env("GIT_WORK_TREE", &self.work_tree)
+            .env("GIT_INDEX_FILE", &self.index);
+
+        if piped_stdin {
+            git.stdin(Stdio::piped());
+        }
+
+        git.spawn()
+            .map_err(|error| ToolError::Failed(format!("cannot start git {step}: {error}")))
+    }
+
     /* output even on a nonzero exit; the caller decides */
     pub async fn run(
         &self,
@@ -64,19 +82,7 @@ impl GitEnv {
     ) -> Result<GitOut, ToolError> {
         let step = args.first().copied().unwrap_or("git");
         let left = deadline.left(step)?;
-        let mut git = command(Tool::Git, &self.work_tree, args);
-
-        git.env("GIT_DIR", &self.git_dir)
-            .env("GIT_WORK_TREE", &self.work_tree)
-            .env("GIT_INDEX_FILE", &self.index);
-
-        if input.is_some() {
-            git.stdin(Stdio::piped());
-        }
-
-        let mut child = git
-            .spawn()
-            .map_err(|error| ToolError::Failed(format!("cannot start git {step}: {error}")))?;
+        let mut child = self.spawn(args, input.is_some())?;
         let group = child.id();
 
         if let (Some(bytes), Some(mut stdin)) = (input, child.stdin.take()) {

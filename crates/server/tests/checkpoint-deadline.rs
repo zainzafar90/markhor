@@ -7,10 +7,10 @@ use std::time::{Duration, Instant};
 use zenro_adapter_fake::{Point, Script};
 use zenro_contract::command::CommandStatus;
 
-use support::checkpoint::{rig, row_of, write};
+use support::checkpoint::{latest_start, rig, row_of, write};
 use support::control::reached;
 use support::flow::{send_new, wait_status};
-use support::steer::started_run;
+
 use support::workspace::git;
 
 /* the clean filter makes one file take three seconds to save */
@@ -53,7 +53,7 @@ async fn a_three_second_snapshot_never_holds_the_turn_past_two_seconds_and_reads
     reached(&rig.barriers, Point::MidStream).await;
 
     let waited = started.elapsed();
-    let run = started_run(&rig.client, rig.chat).await;
+    let run = latest_start(&rig.server.data_dir);
 
     rig.barriers.release(Point::MidStream);
     wait_status(&rig.client, rig.chat, command, CommandStatus::Completed).await;

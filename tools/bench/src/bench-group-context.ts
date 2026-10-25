@@ -25,6 +25,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   composer: ["typing"],
   input: [],
   layout: [],
+  checkpoints: [],
 };
 
 function sizeOf(name: SeedName, sizes: Sizes): { messages: number; chats: number } {
