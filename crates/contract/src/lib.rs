@@ -10,6 +10,7 @@ pub mod command;
 pub mod context_window;
 #[path = "conversation-marks.rs"]
 pub mod conversation_marks;
+pub mod device;
 pub mod event;
 #[path = "folder-files.rs"]
 pub mod folder_files;
@@ -20,6 +21,7 @@ pub mod ids;
 pub mod model_favourites;
 #[path = "model-list.rs"]
 pub mod model_list;
+pub mod peer;
 pub mod project;
 #[path = "project-script.rs"]
 pub mod project_script;

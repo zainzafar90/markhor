@@ -37,29 +37,30 @@ async fn serve_refused(dir: &Path, bind: &str) -> String {
 }
 
 #[tokio::test]
-async fn pair_prints_the_url_for_the_stored_token() {
+async fn pair_prints_a_fresh_one_use_link_without_the_master_token() {
     let dir = tempfile::tempdir().unwrap();
     let server = spawn_zenro(dir.path()).await;
     let token = server.client.token.clone().unwrap();
     let default = pair(dir.path(), None).await;
-
-    assert!(default.status.success(), "{}", text(&default.stderr));
-    assert_eq!(
-        text(&default.stdout),
-        format!("http://127.0.0.1:7420/#token={token}")
-    );
-
     let tailnet = pair(dir.path(), Some("box.tail1234.ts.net:7420")).await;
+    let default = text(&default.stdout);
+    let tailnet = text(&tailnet.stdout);
 
-    assert_eq!(
-        text(&tailnet.stdout),
-        format!("http://box.tail1234.ts.net:7420/#token={token}")
+    assert!(
+        default.starts_with("http://127.0.0.1:7420/#pair="),
+        "{default}"
     );
+    assert!(
+        tailnet.starts_with("http://box.tail1234.ts.net:7420/#pair="),
+        "{tailnet}"
+    );
+    assert_ne!(default, tailnet.replace("box.tail1234.ts.net", "127.0.0.1"));
+    assert!(!default.contains(&token) && !tailnet.contains(&token));
 
     let bad_host = pair(dir.path(), Some("evil.com/#x")).await;
 
     assert!(!bad_host.status.success());
-    assert!(text(&bad_host.stdout).is_empty(), "no token on bad input");
+    assert!(text(&bad_host.stdout).is_empty(), "no code on bad input");
 }
 
 #[tokio::test]

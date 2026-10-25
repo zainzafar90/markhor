@@ -35,6 +35,9 @@ export const ERROR_CODES = [
   "git_failed",
   "git_timeout",
   "settings_conflict",
+  "peer_unreachable",
+  "peer_rejected",
+  "peer_no_reply",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
