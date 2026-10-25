@@ -90,7 +90,7 @@ impl Adapter for ClaudeAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let mut child = turn_command(&binary, &request, &guard)
+        let mut child = turn_command(&binary, &request, &guard, self.config_root.as_deref())
             .spawn()
             .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
