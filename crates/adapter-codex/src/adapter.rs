@@ -7,7 +7,7 @@ use zenro_contract::adapter::{
 };
 use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
-use zenro_contract::usage_limits::ObservedLimits;
+use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 
 use crate::app_server_probe::{read_limits, spawn_probe};
 use crate::launch::{
@@ -170,5 +170,9 @@ impl Adapter for CodexAdapter {
     /* account/read and account/rateLimits/read */
     fn probe_limits(&self, cwd: &Path) -> ProbeReply<ObservedLimits> {
         spawn_probe(&self.binary, cwd, read_limits)
+    }
+
+    fn limits_source(&self) -> LimitsSource {
+        LimitsSource::Reported
     }
 }

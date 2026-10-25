@@ -2,19 +2,22 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::rejection::QueryRejection;
-use axum::extract::{Query, State};
+use axum::extract::{Path, Query, State};
 use serde::Deserialize;
 use zenro_contract::harness::Harness;
+use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ModelsReply;
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::usage_limits::LimitsReply;
-use zenro_contract::usage_summary::{SummaryRange, UsageSummaryReply};
+use zenro_contract::usage_summary::{ChatUsageReply, SummaryRange, UsageSummaryReply};
 
 use crate::adapter_select::Adapters;
 use crate::http::error::ApiError;
+use crate::http::write_routes::parse_id;
 use crate::models::catalog::AgentEntry;
 use crate::op_error::OpError;
 use crate::server_app::App;
+use crate::usage::chat_usage::chat_usage;
 use crate::usage::limits_read::read_limits;
 use crate::usage::summary::usage_summary;
 
@@ -88,7 +91,13 @@ pub async fn get_usage_limits(State(app): State<Arc<App>>) -> Result<Json<Limits
         .refresh(&app.store, adapters, &app.roots.home)
         .await;
 
-    read_limits(&app.store, adapters.harnesses())
+    let sources = adapters
+        .harnesses()
+        .into_iter()
+        .filter_map(|harness| Some((harness, adapters.get(harness)?.limits_source())))
+        .collect();
+
+    read_limits(&app.store, sources)
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))
@@ -102,6 +111,19 @@ pub async fn get_usage_summary(
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
 
     usage_summary(&app.store, query.range)
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
+}
+
+pub async fn get_chat_usage(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+) -> Result<Json<ChatUsageReply>, ApiError> {
+    let env = app.environment_id();
+    let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
+
+    chat_usage(&app.store, conversation_id)
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))

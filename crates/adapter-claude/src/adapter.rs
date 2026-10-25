@@ -7,6 +7,7 @@ use zenro_contract::adapter::{
 };
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use zenro_contract::usage_limits::LimitsSource;
 
 use crate::group::ProcessGroup;
 use crate::launch::{
@@ -170,5 +171,10 @@ impl Adapter for ClaudeAdapter {
         probe_answer(Ok(claude_models(|key| {
             std::env::var(key).ok().filter(|value| !value.is_empty())
         })))
+    }
+
+    /* rate_limit_event frames during turns */
+    fn limits_source(&self) -> LimitsSource {
+        LimitsSource::Reported
     }
 }

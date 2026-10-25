@@ -3,7 +3,7 @@
 The contract for the model picker and the usage/limits views. Types live in
 `crates/contract/src/{model-list,usage-limits,usage-summary,chat-settings}.rs` and
 `apps/web/src/contract/{model-list,usage-limits,usage-summary,chat-settings}-contract.ts`; every shape has a golden
-fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `reply-usage-summary`,
+fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `reply-usage-summary`, `reply-chat-usage`,
 `event-usage-limits-observed`, `chat-settings`, `reply-chat-settings`). Route rules are the ones in
 [phase4-routes.md](phase4-routes.md): `/v1`, auth, `ErrorReply`, `deny_unknown_fields`.
 
@@ -15,6 +15,7 @@ fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `r
 | `POST /conversations/{id}/settings` | `ChatSettings` | `ChatSettingsReply` (200) | `invalid`, `not_found` |
 | `GET /usage/limits` | none | `LimitsReply` (200) | `persistence_failed` |
 | `GET /usage/summary?range=` | none | `UsageSummaryReply` (200) | `invalid` (missing or unknown range) |
+| `GET /conversations/{id}/usage` | none | `ChatUsageReply` (200) | `invalid` (bad id), `not_found` |
 
 ## Models
 
@@ -54,7 +55,10 @@ fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `r
 
 ## Limits
 
-- `LimitsReply.agents` has one entry per enabled agent; `latest` null means never observed. Unknown numbers stay
+- `LimitsReply.agents` has one entry per enabled agent; `latest` null means never observed. `source` (added
+  after v11, always sent) says why: `reported` (the agent reports limits; none seen yet) or `unsupported` (it never
+  will). It comes from the adapter's `limits_source()`: Claude and Codex `reported`; OpenCode and Pi `unsupported`
+  (the trait default). A client must read a missing `source` as unknown, not unsupported. Unknown numbers stay
   null, never 0. `used_fraction` is 0..1 (an agent reading above 1 is stored as 1); `resets_at` is RFC 3339 UTC.
 - Readings merge per agent: a window an update omits keeps its last value, and `plan` null keeps the last plan.
   The merged state is journaled as `usage.limits_observed` and kept in `usage_limits` (one row per agent). An update
@@ -81,6 +85,19 @@ fixture in `crates/contract/fixtures/` (`reply-models`, `reply-usage-limits`, `r
   counts for the `run.started` model.
 - `counts` sums known runs with `TokenCounts.plus`: a field unknown in any run is null in the sum. `counts` is null
   when no run was known. No prices: the client prices with its own dated table.
+- `partial_runs` (added after v11, always sent, on agents and models) counts runs that were summed but whose usage
+  says `completeness: children_unknown`: sub-agent tokens are missing, so `counts` is a lower bound whenever
+  `partial_runs` or `unknown_runs` is above 0. A run in `unknown_runs` is never also in `partial_runs`. A client must
+  read a missing `partial_runs` as unknown, not 0.
+
+## Chat usage
+
+- `ChatUsageReply` is `{ environment_id, conversation_id, runs, unknown_runs, partial_runs, counts }`, summed exactly
+  like one summary row, over every run of that chat that has a `run.started` event (no time range).
+- One query per request, all indexed: the chat's `user_text` blocks (primary key prefix), their `command_states`
+  row, then `journal_by_type` lookups for `run.started` and the last `run.usage`. No journal scan; a query-plan test
+  in `crates/server/src/usage/chat-usage-tests.rs` keeps it so. No new index, no schema change.
+- No polling: the web refetches it when a `run.ended` event arrives for that chat, and only while it is shown.
 
 ## Events
 

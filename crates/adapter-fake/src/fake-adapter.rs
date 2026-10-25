@@ -9,7 +9,7 @@ use zenro_contract::adapter::{
 };
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
-use zenro_contract::usage_limits::ObservedLimits;
+use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 
 use crate::fake_barriers::Barriers;
 use crate::fake_child::{CHILD_DIRECTIVE, ChildGroup};
@@ -87,12 +87,10 @@ impl FakeAdapter {
         lock(&self.starts).clone()
     }
 
-    /* every decision a turn received, in order */
     pub fn decisions(&self) -> Vec<ApprovalDecision> {
         lock(&self.decisions).clone()
     }
 
-    /* every answer a turn received, in order */
     pub fn answers(&self) -> Vec<QuestionAnswer> {
         lock(&self.answers).clone()
     }
@@ -194,5 +192,9 @@ impl Adapter for FakeAdapter {
 
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {
         self.probes.limits()
+    }
+
+    fn limits_source(&self) -> LimitsSource {
+        self.probes.limits_source()
     }
 }
