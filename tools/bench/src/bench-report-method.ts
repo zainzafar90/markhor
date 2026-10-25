@@ -15,7 +15,9 @@ export const METHOD = [
     "script's `MutationObserver` waits for the first `.transcript-row`, then one `requestAnimationFrame` plus a " +
     "`MessageChannel` turn; the time is `performance.now()` from navigation start. The same context then waits for " +
     '`data-phase="ready"`, 500 ms for the IndexedDB snapshot write, and reloads: that reload is the run with a ' +
-    "snapshot. The gate takes the median run.",
+    "snapshot. The gate takes the median run. Whether the reopen painted from the snapshot is checked in " +
+    "separate runs through the loopback proxy with 80 ms added to each request, a phone's round trip: on " +
+    "bare localhost the network answers before WebKit's IndexedDB read and always paints first.",
   "- **Frame-aligned switch (S7):** the click runs inside a `requestAnimationFrame` callback (Chrome delivers input " +
     "at a frame's start), then a `MessageChannel` turn waits for that frame's paint; if the chat is not painted yet " +
     '(`data-phase="ready"` with rows), it waits for the next frames. This leaves out the 0–16.7 ms wait for the ' +
@@ -53,4 +55,34 @@ export const ENGINE_METHOD = [
     "process mid-stream then a reopen in the same context, and a Chrome A + WebKit B pair on one chat.",
   "- **WebKit build:** Playwright's WebKit (MiniBrowser), headless. Not Safari, not WKWebView; no iOS " +
     "memory limits, touch momentum or on-screen keyboard.",
+];
+
+/* --group input: S9 steer, S10 attachments */
+export const INPUT_METHOD = [
+  "- **Input group (S9, S10):** Chromium only, a fresh `zenro serve --harness fake` per scenario (the " +
+    "server allows 120 POSTs a minute). Live turns are fake turns sent with `[fake:hang]`; the fake " +
+    "agent takes steers at once.",
+  "- **Steer accept (S9):** `performance.now()` in node around one steer POST (fresh `command_id`, " +
+    "`expected_run_id` from the blocks page) until its 201 body is read; 30 steers on one live turn.",
+  "- **Steer click → row (S9):** a capture `click` listener on the steer button notes the dispatch time; a " +
+    "`MutationObserver` waits for a `[data-testid=steer-row]` with that sample's unique text, then " +
+    "`requestAnimationFrame` plus a `MessageChannel` turn marks the paint. Frame-aligned = (row in DOM − " +
+    "dispatch) + (paint − that frame's start), as S11. Raw runs from `event.timeStamp`. The sender row comes " +
+    "from the server's `command.accepted` event, so this includes the POST and the SSE hop.",
+  "- **Second page (S9):** a second client on the same chat arms the same row watcher; node sends the steer " +
+    "POST; time = row painted (`performance.timeOrigin + now()` in the page) − POST acknowledged (the same " +
+    "clock in node). It includes the SSE hop, so it is stricter than the spec's “after server event”.",
+  "- **Server RSS:** `ps -o rss=` on the `zenro` process: once after the 20th steer; during two 25 MiB uploads " +
+    "sent at once from node, every 10 ms and after each 4 MiB chunk (the other upload is mid-chunk then).",
+  "- **Tile (S10a), proxy thumbnail (S10b), web upload (S10c):** the file is built in the page (random " +
+    "pixels drawn up to size, or random bytes), set on `[data-testid=attachment-input]` with a " +
+    "`DataTransfer`, then a bubbling `change` event is dispatched; the time starts just before that " +
+    "dispatch. A `MutationObserver` stamps the paint (`requestAnimationFrame` + `MessageChannel`) of the " +
+    "first tile, of its `<img>` thumbnail and of `data-state=ready`. Long tasks come from the page's " +
+    "`PerformanceObserver('longtask')`, counted from the dispatch to the thumbnail paint. The tile is " +
+    "removed before the next run. The web client reaches the server through the bench's loopback proxy.",
+  "- **S10b is a proxy:** Chromium cannot decode HEIC, so a 12 MP JPEG goes through the same image " +
+    "worker instead. The real gate (12 MP HEIC → JPEG on iPhone Safari) is not measured.",
+  "- **Send ack (S10d):** three 1 MiB PNG-signed images uploaded from node until each is `ready`, then " +
+    "`performance.now()` around the `queue_next` POST with their ids until the 201 body is read.",
 ];

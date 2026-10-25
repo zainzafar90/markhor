@@ -1,6 +1,7 @@
 import type { Browser, Page } from "playwright";
 
 import { engineOf } from "./bench-engine.ts";
+import { sleep } from "./bench-stats.ts";
 import { frameGapsDuring } from "./page-frame-gaps.ts";
 
 const CATEGORIES = [
@@ -116,7 +117,7 @@ export async function traceMainThread<T>(
   let value: T;
 
   try {
-    await new Promise((resolve) => setTimeout(resolve, WARMUP_MS));
+    await sleep(WARMUP_MS);
     await page.evaluate((name) => performance.mark(name), START_MARK);
     value = await work();
   } catch (error) {

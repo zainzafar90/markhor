@@ -24,6 +24,8 @@ mod watchdog;
 pub use fence::{Fence, is_plan_tool};
 
 pub enum Outcome {
+    WakeSettled,
+    ModeDrift,
     Stopped(Stop),
     NoResult(Option<String>),
     AdapterGone,
@@ -45,6 +47,7 @@ pub struct Driver {
     pub started: Instant,
     /* warm turns may never send init */
     pub warm: bool,
+    pub waiting_wake: bool,
     pub carry: Carry,
     pub fence: Fence,
     /* set_model and effort requests in flight */
@@ -94,6 +97,7 @@ impl Driver {
             interrupt_id,
             started: now,
             warm: false,
+            waiting_wake: false,
             carry: Carry::default(),
             fence: Fence::Open,
             settings_requests: Vec::new(),
@@ -134,7 +138,7 @@ impl Driver {
                         return Outcome::NoResult(None);
                     }
                 },
-                written = &mut self.stdin.written, if !self.written_known => {
+                written = &mut self.stdin.written, if !self.written_known && !self.waiting_wake => {
                     self.facts.prompt_written = written.unwrap_or(false);
                     self.written_known = true;
                 }
@@ -143,8 +147,8 @@ impl Driver {
                 }
                 decision = self.decisions.recv(), if self.decisions_open => self.on_decision(decision),
                 answer = self.answers.recv(), if self.answers_open => self.on_answer(answer),
-                steer = self.steering.inbox.next(), if self.steering.inbox.listening() => self.on_steer(steer),
-                _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
+                steer = self.steering.inbox.next(), if !self.waiting_wake && self.steering.inbox.listening() => self.on_steer(steer),
+                _ = Escalation::ready(escalation, group), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return self.held_or(Outcome::NoResult(Some(self.watchdog_reason()))).await;
                 }

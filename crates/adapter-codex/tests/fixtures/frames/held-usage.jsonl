@@ -1,0 +1,1 @@
+{"method":"thread/tokenUsage/updated","params":{"threadId":"{{thread}}","turnId":"turn-old","tokenUsage":{"total":{"totalTokens":1000,"inputTokens":1000,"cachedInputTokens":0,"outputTokens":0},"last":{"totalTokens":100,"inputTokens":100,"cachedInputTokens":0,"outputTokens":0},"modelContextWindow":258400}}}

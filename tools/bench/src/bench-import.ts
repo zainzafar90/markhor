@@ -1,8 +1,7 @@
 import type { Run } from "./bench-composer.ts";
-import { withDataDir } from "./bench-data-dir.ts";
-import { eachEngine, type EngineBrowser, type PerEngine } from "./bench-engine.ts";
+import { eachEngine, type PerEngine } from "./bench-engine.ts";
 import { importGates, importNotes, type ImportResults } from "./bench-gates-import.ts";
-import { startZenro, type Artifacts } from "./bench-server.ts";
+import type { GroupContext } from "./bench-group-context.ts";
 import { runSessions } from "./scenario-sessions.ts";
 import { runTodos } from "./scenario-todos.ts";
 
@@ -10,25 +9,14 @@ import { runTodos } from "./scenario-todos.ts";
 const SESSIONS_ON_DISK = 5_000;
 
 /* S15 against real adapters once, S16 on each engine */
-export async function importRun(
-  lanes: readonly EngineBrowser[],
-  artifacts: Artifacts,
-): Promise<PerEngine<Run>> {
+export async function importRun({ lanes, artifacts, live }: GroupContext): Promise<PerEngine<Run>> {
   console.log(`bench: S15 list and import with ${SESSIONS_ON_DISK} sessions on disk`);
 
   const sessions = await runSessions(artifacts.sessions, SESSIONS_ON_DISK);
-  const todos = await withDataDir(async (dir) => {
-    const server = await startZenro(artifacts, dir);
+  const todos = await eachEngine(lanes, (browser) => {
+    console.log("bench: S16 50 snapshots of 100 items");
 
-    try {
-      return await eachEngine(lanes, (browser) => {
-        console.log("bench: S16 50 snapshots of 100 items");
-
-        return runTodos(browser, server);
-      });
-    } finally {
-      await server.stop();
-    }
+    return runTodos(browser, live);
   });
   const runs: PerEngine<Run> = new Map();
 

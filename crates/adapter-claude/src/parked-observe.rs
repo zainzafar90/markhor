@@ -30,6 +30,13 @@ impl WakeReplies {
 /* lifecycle and background tasks, any time */
 pub fn track(carry: &mut Carry, frame: &Frame) {
     match frame {
+        Frame::Assistant(message) => {
+            let blocks = message.message.blocks();
+
+            carry.plan_drifted |= blocks
+                .iter()
+                .any(|block| block.kind == "tool_use" && is_plan_tool(&block.name));
+        }
         Frame::Lifecycle(_) => carry.reports_lifecycle = true,
         Frame::System(system) if system.subtype == "background_tasks_changed" => {
             carry.background_tasks = system.tasks.as_ref().map_or(0, Vec::len);
@@ -69,7 +76,6 @@ pub fn observe_parked(carry: &mut Carry, line: &str) -> Option<String> {
             tracing::info!(uuid = ?message.uuid, message_id = ?message.message.id, ?kinds,
                 ?tools, "claude output while parked");
             carry.wake_open = true;
-            carry.plan_drifted |= tools.iter().any(|name| is_plan_tool(name));
 
             return (!text.trim().is_empty()).then_some(text);
         }

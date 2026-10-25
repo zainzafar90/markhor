@@ -3,10 +3,13 @@ use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBui
 
 use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
+use crate::window::external::may_open_outside;
 
 const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
 const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
 pub const PROBE_ENV: &str = "ZENRO_DESKTOP_PROBE";
+const LOCAL_PAGE: &str = "index.html";
+const LOCAL_URL: &str = "tauri://localhost/index.html";
 
 fn is_local(url: &Url) -> bool {
     url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost")
@@ -24,7 +27,7 @@ fn allowed(app: &AppHandle, url: &Url) -> bool {
 }
 
 fn open_outside(url: &Url) {
-    if !matches!(url.scheme(), "http" | "https" | "mailto") {
+    if !may_open_outside(url) {
         log::warn!("refused to open a {} link", url.scheme());
         return;
     }
@@ -38,7 +41,7 @@ fn open_outside(url: &Url) {
 }
 
 pub fn local_page() -> WebviewUrl {
-    WebviewUrl::App("index.html".into())
+    WebviewUrl::App(LOCAL_PAGE.into())
 }
 
 pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, String> {
@@ -79,7 +82,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
     let zoom = app.state::<Shell>().lock().zoom;
 
     if zoom != 1.0 {
-        let _ = window.set_zoom(zoom);
+        report(&window, "zoom", window.set_zoom(zoom));
     }
 
     Ok(window)
@@ -89,13 +92,19 @@ pub fn windows(app: &AppHandle) -> Vec<WebviewWindow> {
     app.webview_windows().into_values().collect()
 }
 
-pub fn focus(window: &WebviewWindow) {
-    let _ = window.unminimize();
-    let _ = window.show();
-    let _ = window.set_focus();
+pub fn report(window: &WebviewWindow, action: &str, result: tauri::Result<()>) {
+    if let Err(error) = result {
+        log::warn!("window {}: cannot {action}: {error}", window.label());
+    }
 }
 
-fn shows_server(window: &WebviewWindow, origin: &str) -> bool {
+pub fn focus(window: &WebviewWindow) {
+    report(window, "unminimize", window.unminimize());
+    report(window, "show", window.show());
+    report(window, "focus", window.set_focus());
+}
+
+pub fn shows_server(window: &WebviewWindow, origin: &str) -> bool {
     window
         .url()
         .ok()
@@ -125,6 +134,8 @@ pub fn show_server(app: &AppHandle, target: Url) -> Result<(), String> {
 
 pub fn show_local(app: &AppHandle) -> Result<(), String> {
     let list = windows(app);
+    let local_url =
+        Url::parse(LOCAL_URL).map_err(|error| format!("bad local page {LOCAL_URL}: {error}"))?;
 
     if list.is_empty() {
         let window = open_window(app, local_page())?;
@@ -137,13 +148,13 @@ pub fn show_local(app: &AppHandle) -> Result<(), String> {
         let local = window.url().ok().is_some_and(|url| is_local(&url));
 
         if local {
-            let _ = window.eval("window.zenroLocal?.refresh()");
-        } else if let WebviewUrl::App(path) = local_page() {
-            let url = format!("tauri://localhost/{}", path.display());
-
-            if let Ok(url) = Url::parse(&url) {
-                let _ = window.navigate(url);
-            }
+            report(
+                window,
+                "refresh",
+                window.eval("window.zenroLocal?.refresh()"),
+            );
+        } else {
+            report(window, "load", window.navigate(local_url.clone()));
         }
     }
 

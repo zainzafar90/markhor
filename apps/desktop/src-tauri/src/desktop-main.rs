@@ -63,6 +63,8 @@ mod window {
     pub mod actions;
     #[path = "page-commands.rs"]
     pub mod commands;
+    #[path = "external-links.rs"]
+    pub mod external;
     #[path = "main-window.rs"]
     pub mod main;
     #[path = "app-menu.rs"]

@@ -21,8 +21,6 @@ pub struct ParkedClaude {
 #[derive(Default)]
 struct Watch {
     exited: AtomicBool,
-    /* its live mode no longer matches launch */
-    drifted: AtomicBool,
     busy: AtomicBool,
     last_output: Mutex<Option<Instant>>,
 }
@@ -54,9 +52,9 @@ impl ParkedClaude {
         self.leader
     }
 
-    /* a drifted process is never reused */
+    /* mode drift does not end background ownership */
     pub fn alive(&mut self) -> bool {
-        !self.watch.exited.load(Ordering::SeqCst) && !self.watch.drifted.load(Ordering::SeqCst)
+        !self.watch.exited.load(Ordering::SeqCst)
     }
 
     pub fn activity(&mut self) -> WarmActivity {
@@ -136,7 +134,6 @@ async fn watch_parked(
 impl Watch {
     fn saw(&self, carry: &Carry) {
         self.busy.store(carry.busy(), Ordering::SeqCst);
-        self.drifted.store(carry.plan_drifted, Ordering::SeqCst);
 
         if let Ok(mut at) = self.last_output.lock() {
             *at = Some(Instant::now());

@@ -1,7 +1,8 @@
 import type { Browser, Page } from "playwright";
 
-import { openClient, type WideLayout } from "./bench-browser.ts";
+import { withClient, type WideLayout } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
+import { repeat } from "./bench-stats.ts";
 import {
   clickMarkInPage,
   installStripProbe,
@@ -49,45 +50,47 @@ export async function runStrip(
   conversationId: string,
   runs: number,
 ): Promise<StripResult> {
-  const client = await openClient(browser, server, conversationId, () => {}, WIDE);
-  const { page } = client;
+  return withClient(
+    browser,
+    server,
+    conversationId,
+    async (client) => {
+      const { page } = client;
 
-  try {
-    await page.context().addInitScript(installStripProbe);
+      await page.context().addInitScript(installStripProbe);
 
-    const firstPaintMs: number[] = [];
+      const firstPaintMs = await repeat(runs, async () => {
+        await page.reload();
 
-    for (let run = 0; run < runs; run += 1) {
-      await page.reload();
-      firstPaintMs.push(await stripPaint(page));
-    }
+        return stripPaint(page);
+      });
 
-    const shape = await page.evaluate(stripShapeInPage);
-    const heapWithBytes = await client.memoryBytes();
-    const loadedClickMs: number[] = [];
-    const unloadedClickMs: number[] = [];
+      const shape = await page.evaluate(stripShapeInPage);
+      const heapWithBytes = await client.memoryBytes();
+      const loadedClickMs: number[] = [];
+      const unloadedClickMs: number[] = [];
 
-    for (let run = 0; run < runs; run += 1) {
-      const index = Math.floor((shape.marks * run) / runs);
+      for (let run = 0; run < runs; run += 1) {
+        const index = Math.floor((shape.marks * run) / runs);
 
-      for (const sample of [await click(page, index), await click(page, index)]) {
-        (sample.loaded ? loadedClickMs : unloadedClickMs).push(sample.ms);
+        for (const sample of [await click(page, index), await click(page, index)]) {
+          (sample.loaded ? loadedClickMs : unloadedClickMs).push(sample.ms);
+        }
       }
-    }
 
-    await page.evaluate(() => window.localStorage.setItem("zenro.timeline.hidden", "1"));
-    await page.reload();
-    await page.locator('.transcript[data-phase="ready"] .transcript-row').first().waitFor();
+      await page.evaluate(() => window.localStorage.setItem("zenro.timeline.hidden", "1"));
+      await page.reload();
+      await page.locator('.transcript[data-phase="ready"] .transcript-row').first().waitFor();
 
-    return {
-      firstPaintMs,
-      shape,
-      heapWithBytes,
-      heapWithoutBytes: await client.memoryBytes(),
-      loadedClickMs,
-      unloadedClickMs,
-    };
-  } finally {
-    await client.close();
-  }
+      return {
+        firstPaintMs,
+        shape,
+        heapWithBytes,
+        heapWithoutBytes: await client.memoryBytes(),
+        loadedClickMs,
+        unloadedClickMs,
+      };
+    },
+    { wide: WIDE },
+  );
 }

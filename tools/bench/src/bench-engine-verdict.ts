@@ -6,7 +6,7 @@ export const RATIO_FAIL = 2.5;
 export type Verdict = "pass" | "warn" | "fail";
 
 export type Cell =
-  | { kind: "measured"; measured: string; pass: boolean }
+  | { kind: "measured"; measured: string; value: number; pass: boolean }
   | { kind: "n/a"; why: string }
   | { kind: "not measured"; why: string };
 
@@ -22,20 +22,13 @@ export type RowBase = {
 
 export type Judged = { verdict: Verdict; why: string };
 
-/* the gate's value is its first number */
-export function firstNumber(measured: string): number {
-  const found = /[+-]?\d+(\.\d+)?/.exec(measured);
-
-  return found === null ? Number.NaN : Number(found[0]);
-}
-
 export function ratioOf(chrome: Cell, webkit: Cell): number | null {
   if (chrome.kind !== "measured" || webkit.kind !== "measured") {
     return null;
   }
 
-  const base = firstNumber(chrome.measured);
-  const value = firstNumber(webkit.measured);
+  const base = chrome.value;
+  const value = webkit.value;
 
   if (base === 0 && value === 0) {
     return 1;

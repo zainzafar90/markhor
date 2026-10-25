@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use reqwest::Client;
 use serde::Serialize;
-use serde_json::Value;
+use zenro_contract::reply::{EnvironmentInfo, ErrorCode, ErrorReply};
 
 const PROBE_TIMEOUT: Duration = Duration::from_millis(1500);
 
@@ -42,13 +42,10 @@ pub async fn probe(client: &Client, origin: &str) -> Probe {
 }
 
 pub fn classify(status: u16, body: &str) -> Probe {
-    let Ok(value) = serde_json::from_str::<Value>(body) else {
-        return Probe::OtherService;
-    };
-    let has_env = value.get("environment_id").is_some();
     let zenro = match status {
-        200 => has_env && value.get("journal_generation").is_some(),
-        401 => has_env && value.get("error").and_then(Value::as_str) == Some("unauthorized"),
+        200 => serde_json::from_str::<EnvironmentInfo>(body).is_ok(),
+        401 => serde_json::from_str::<ErrorReply>(body)
+            .is_ok_and(|reply| reply.error == ErrorCode::Unauthorized),
         _ => false,
     };
 
@@ -68,6 +65,17 @@ mod tests {
         let body = r#"{"environment_id":null,"error":"unauthorized","message":"x"}"#;
 
         assert_eq!(classify(401, body), Probe::Zenro);
+    }
+
+    #[test]
+    fn knows_zenro_by_its_environment() {
+        let body = r#"{"environment_id":"01a172d9-dc64-743a-a601-c37457ba2e8d","journal_generation":1,"seq":0,"harnesses":["claude"]}"#;
+
+        assert_eq!(classify(200, body), Probe::Zenro);
+        assert_eq!(
+            classify(200, r#"{"environment_id":1}"#),
+            Probe::OtherService
+        );
     }
 
     #[test]

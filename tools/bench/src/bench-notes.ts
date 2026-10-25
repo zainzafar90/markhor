@@ -1,14 +1,15 @@
-import { KIB, ms, type Results } from "./bench-gates.ts";
+import { KIB, mib, ms } from "./bench-gate-builders.ts";
+import type { Results } from "./bench-gates.ts";
 import { max, mean, percentile } from "./bench-stats.ts";
 
 export type Note = { scenario: string; name: string; value: string };
 
-function mib(bytes: number): string {
-  return `${(bytes / KIB / KIB).toFixed(1)} MiB`;
+export function runs(samples: readonly number[]): string {
+  return samples.map((value) => value.toFixed(0)).join(", ");
 }
 
-function runs(samples: readonly number[]): string {
-  return samples.map((value) => value.toFixed(0)).join(", ");
+export function p50And95(values: readonly number[]): string {
+  return `${ms(percentile(values, 0.5))} / ${ms(percentile(values, 0.95))}`;
 }
 
 export function describeRun(results: Results): Note[] {

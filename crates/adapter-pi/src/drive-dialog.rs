@@ -3,7 +3,7 @@ use tokio::time::Instant;
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer};
 
 use crate::dialog::{Asked, Dialog, classify};
-use crate::drive_state::Driver;
+use crate::drive_state::{Driver, Phase};
 use crate::reference_path::{ALLOW, verdict};
 use crate::wire::{dialog_value_line, text_at};
 
@@ -20,7 +20,7 @@ impl Driver {
                 self.stdin.send(dialog_value_line(&id, &answer));
             }
             Dialog::Ask { pending, event } => {
-                if self.facts.interrupted || self.wake_open {
+                if self.facts.interrupted || self.wake_open || self.phase == Phase::Booting {
                     self.stdin.send(pending.refusal_line());
 
                     return;

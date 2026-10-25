@@ -11,6 +11,12 @@ declare global {
 /* init script: chat ready, then the first painted mark */
 export function installStripProbe(): void {
   const seen: Partial<StripPaint> = {};
+  const bench = window.zenroBench;
+
+  if (!bench) {
+    throw new Error("installProbe must run first");
+  }
+
   const observer = new MutationObserver(() => {
     const now = performance.now();
 
@@ -28,14 +34,8 @@ export function installStripProbe(): void {
     }
 
     observer.disconnect();
-    requestAnimationFrame(() => {
-      const channel = new MessageChannel();
-
-      channel.port1.addEventListener("message", () => {
-        seen.stripAt = performance.now();
-      });
-      channel.port1.start();
-      channel.port2.postMessage(null);
+    void bench.paint().then(({ end }) => {
+      seen.stripAt = end;
     });
   });
 
@@ -102,9 +102,10 @@ export async function clickMarkInPage(index: number): Promise<MarkClick> {
   const marks = document.querySelectorAll<HTMLButtonElement>(".timeline-mark");
   const mark = marks[index < 0 ? marks.length + index : index];
   const transcript = document.querySelector(".transcript");
+  const bench = window.zenroBench;
 
-  if (!mark || !transcript) {
-    throw new Error(`no timeline mark ${index}`);
+  if (!mark || !transcript || !bench) {
+    throw new Error(`no timeline mark ${index} or bench probe`);
   }
 
   let loaded = true;
@@ -130,14 +131,9 @@ export async function clickMarkInPage(index: number): Promise<MarkClick> {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
-  await new Promise<void>((resolve) => {
-    const channel = new MessageChannel();
+  const end = await bench.afterPaint();
 
-    channel.port1.addEventListener("message", () => resolve(), { once: true });
-    channel.port1.start();
-    channel.port2.postMessage(null);
-  });
   watch.disconnect();
 
-  return { ms: performance.now() - started, loaded };
+  return { ms: end - started, loaded };
 }
