@@ -55,6 +55,39 @@ test("values of secret-named keys are hidden", () => {
   keeps("max_tokens: 4096 exceeded; input_tokens=120");
 });
 
+test("a cookie header is hidden whole, every cookie in it", () => {
+  hides("Cookie: theme=dark; session=9f8e7d6c5b4a3f2e", "9f8e7d6c5b4a3f2e", "Cookie: [hidden]");
+  hides(
+    '{"cookie":"theme=dark; session=9f8e7d6c5b4a", "user": "zain"}',
+    "9f8e7d6c5b4a",
+    '{"cookie":"[hidden]", "user": "zain"}',
+  );
+});
+
+test("a quoted secret is hidden whole, spaces and all", () => {
+  hides('password="correct horse battery"', "horse", 'password="[hidden]"');
+  hides("failed: password='two words' for zain", "words", "failed: password='[hidden]' for zain");
+  hides(
+    '{"client_secret": "a b c", "user": "zain"}',
+    " b ",
+    '{"client_secret": "[hidden]", "user": "zain"}',
+  );
+});
+
+test("a numeric credential is still a credential", () => {
+  hides("password=123456 rejected", "123456", "password=[hidden] rejected");
+  hides("access_token=987654321", "987654321", "access_token=[hidden]");
+});
+
+/* rule: "tokens" counts stay; "token" credentials hide */
+test("token counts keep their values, even NaN; token credentials are hidden", () => {
+  keeps("max_tokens: NaN is not a number");
+  keeps("max_output_tokens=0, tokens_used: 12, total_tokens=99, token_count: 3");
+  keeps('{"input_tokens": 120, "cached_tokens": NaN}');
+  hides("token: abc-def-ghi", "abc-def-ghi", "token: [hidden]");
+  hides("refresh_token=12345", "12345", "refresh_token=[hidden]");
+});
+
 test("API keys of common shapes are hidden without a label", () => {
   const keys = [
     "sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWx",

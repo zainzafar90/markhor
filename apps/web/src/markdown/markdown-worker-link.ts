@@ -1,4 +1,4 @@
-import type { ParseRequest, ParseResponse } from "./markdown-protocol.ts";
+import type { ParseInput, ParseRequest, ParseResponse } from "./markdown-protocol.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 
 export type WorkerPort = { post(request: ParseRequest): void; terminate(): void };
@@ -15,7 +15,7 @@ export type ParseOutcome =
   | { kind: "failed"; message: string };
 
 export type WorkerLink = {
-  parse(text: string, done: (outcome: ParseOutcome) => void): void;
+  parse(input: ParseInput, done: (outcome: ParseOutcome) => void): void;
   restarts(): number;
 };
 
@@ -26,7 +26,7 @@ export type WorkerLinkOptions = {
   onIssue(message: string): void;
 };
 
-type Pending = { text: string; attempts: number; done(outcome: ParseOutcome): void };
+type Pending = { input: ParseInput; attempts: number; done(outcome: ParseOutcome): void };
 
 /* one worker; a crash or hang restarts it */
 export function createWorkerLink(options: WorkerLinkOptions): WorkerLink {
@@ -77,7 +77,9 @@ export function createWorkerLink(options: WorkerLinkOptions): WorkerLink {
       return;
     }
 
-    options.onIssue(`markdown parse failed (${request.text.length} chars): ${response.message}`);
+    options.onIssue(
+      `markdown parse failed (${request.input.text.length} chars): ${response.message}`,
+    );
     request.done({ kind: "failed", message: response.message });
   }
 
@@ -107,19 +109,19 @@ export function createWorkerLink(options: WorkerLinkOptions): WorkerLink {
     if (retry.length > 0) {
       const fresh = connect();
 
-      retry.forEach(([id, request]) => fresh.post({ id, text: request.text }));
+      retry.forEach(([id, request]) => fresh.post({ id, ...request.input }));
     }
 
     armWatchdog();
   }
 
   return {
-    parse(text, done) {
+    parse(input, done) {
       const id = nextId;
 
       nextId += 1;
-      pending.set(id, { text, attempts: 1, done });
-      (port ?? connect()).post({ id, text });
+      pending.set(id, { input, attempts: 1, done });
+      (port ?? connect()).post({ id, ...input });
 
       if (pending.size === 1) {
         armWatchdog();

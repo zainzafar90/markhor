@@ -4,7 +4,8 @@ import { gfm } from "micromark-extension-gfm";
 
 import { highlightLines } from "./markdown-highlight.ts";
 import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
-import { mendTail } from "./markdown-mend.ts";
+import { leafFence, mendSource } from "./markdown-mend.ts";
+import { plainText } from "./markdown-plain-text.ts";
 import type { MdBlock, MdDocument, MdInline, MdListItem, TableAlign } from "./markdown-tree.ts";
 
 type MdastRoot = ReturnType<typeof fromMarkdown>;
@@ -17,36 +18,6 @@ export const MAX_SOURCE_CHARS = 200_000;
 
 /* deeper nesting flattens to plain text */
 export const MAX_DEPTH = 16;
-
-/* iterative so hostile nesting cannot overflow */
-function plainText(root: MdastNode): string {
-  const parts: string[] = [];
-  const stack: MdastNode[] = [root];
-
-  while (stack.length > 0) {
-    const node = stack.pop();
-
-    if (!node) {
-      break;
-    }
-
-    if ("value" in node) {
-      parts.push(node.value);
-    } else if (node.type === "image") {
-      parts.push(node.alt ?? "");
-    } else if ("children" in node) {
-      for (let index = node.children.length - 1; index >= 0; index -= 1) {
-        const child = node.children[index];
-
-        if (child) {
-          stack.push(child);
-        }
-      }
-    }
-  }
-
-  return parts.join("");
-}
 
 function inlines(nodes: readonly MdastNode[], depth: number): MdInline[] {
   return nodes.flatMap((node) => inline(node, depth + 1));
@@ -165,27 +136,40 @@ function parseRoot(source: string): MdastRoot {
   return fromMarkdown(source, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
 }
 
-/* only the last block may be half-written */
-function mendedBlocks(root: MdastRoot, source: string): MdBlock[] {
-  const last = root.children.at(-1);
-  const start = last?.position?.start.offset ?? -1;
-  const mended = last && start >= 0 ? mendTail(source.slice(start), last.type) : null;
+type Shown = Pick<MdDocument, "blocks" | "fence">;
+
+function mendedDocument(root: MdastRoot, source: string): Shown {
+  const fence = leafFence(root, source);
+  const mended = mendSource(root, source);
 
   if (mended === null) {
-    return blocks(root.children, 0);
+    return { blocks: blocks(root.children, 0), fence };
   }
 
   /* references resolve against the whole text */
-  if (root.children.some((node) => node.type === "definition")) {
-    return blocks(parseRoot(source.slice(0, start) + mended).children, 0);
-  }
+  const whole = root.children.some((node) => node.type === "definition");
+  const text = whole ? source.slice(0, mended.start) + mended.text : mended.text;
+  const before = whole ? [] : root.children.slice(0, -1);
+  const reparsed = parseRoot(text);
+  const last =
+    reparsed.children.length > 0
+      ? leafFence(reparsed, text)
+      : leafFence({ ...root, children: before }, source.slice(0, mended.start));
+  /* only the unmended text shows a hidden closer */
+  const shown = fence !== null && fence.partial > 0 ? fence : last;
 
-  return [...blocks(root.children.slice(0, -1), 0), ...blocks(parseRoot(mended).children, 0)];
+  return { blocks: [...blocks(before, 0), ...blocks(reparsed.children, 0)], fence: shown };
 }
 
-/* pure: runs in the worker and in node tests */
-export function parseMarkdown(source: string): MdDocument {
+/* pure; mends only while the block streams */
+export function parseMarkdown(source: string, streaming: boolean): MdDocument {
   const kept = source.slice(0, MAX_SOURCE_CHARS);
+  const root = parseRoot(kept);
+  const omitted = source.length - kept.length;
 
-  return { blocks: mendedBlocks(parseRoot(kept), kept), omitted: source.length - kept.length };
+  if (!streaming) {
+    return { blocks: blocks(root.children, 0), omitted, fence: leafFence(root, kept) };
+  }
+
+  return { ...mendedDocument(root, kept), omitted };
 }

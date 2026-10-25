@@ -1,13 +1,14 @@
+import type { ParseInput } from "./markdown-protocol.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 
 export const CACHE_BUDGET_BYTES = 16 * 1024 * 1024;
 
-type Entry = { text: string; doc: MdDocument; bytes: number; owner: string };
+type Entry = { input: ParseInput; doc: MdDocument; bytes: number; owner: string };
 
 export type MarkdownCache = {
-  get(text: string): MdDocument | undefined;
-  put(text: string, doc: MdDocument, bytes: number, owner: string): void;
-  delete(text: string): void;
+  get(input: ParseInput): MdDocument | undefined;
+  put(input: ParseInput, doc: MdDocument, bytes: number, owner: string): void;
+  delete(input: ParseInput): void;
   usedBytes(): number;
   size(): number;
 };
@@ -30,6 +31,15 @@ export function contentHash(text: string): string {
   return `${text.length}:${(4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)}`;
 }
 
+/* mended and unmended trees differ */
+function keyOf(input: ParseInput): string {
+  return `${input.streaming ? "s" : "f"}${contentHash(input.text)}`;
+}
+
+export function sameInput(left: ParseInput, right: ParseInput): boolean {
+  return left.text === right.text && left.streaming === right.streaming;
+}
+
 /* Map order is recency order */
 export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): MarkdownCache {
   const entries = new Map<string, Entry>();
@@ -50,18 +60,18 @@ export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): M
     const key = newestByOwner.get(owner);
     const entry = key === undefined ? undefined : entries.get(key);
 
-    if (key !== undefined && entry && text.startsWith(entry.text)) {
+    if (key !== undefined && entry && text.startsWith(entry.input.text)) {
       drop(key, entry);
     }
   }
 
   return {
-    get(text) {
-      const key = contentHash(text);
+    get(input) {
+      const key = keyOf(input);
       const entry = entries.get(key);
 
       /* a hash collision must never show other text */
-      if (!entry || entry.text !== text) {
+      if (!entry || !sameInput(entry.input, input)) {
         return undefined;
       }
 
@@ -70,21 +80,21 @@ export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): M
 
       return entry.doc;
     },
-    put(text, doc, bytes, owner) {
-      const key = contentHash(text);
+    put(input, doc, bytes, owner) {
+      const key = keyOf(input);
       const previous = entries.get(key);
 
       if (previous) {
         drop(key, previous);
       }
 
-      dropOlderPrefix(owner, text);
+      dropOlderPrefix(owner, input.text);
 
       if (bytes > budgetBytes) {
         return;
       }
 
-      entries.set(key, { text, doc, bytes, owner });
+      entries.set(key, { input, doc, bytes, owner });
       newestByOwner.set(owner, key);
       used += bytes;
 
@@ -96,11 +106,11 @@ export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): M
         drop(oldest, entry);
       }
     },
-    delete(text) {
-      const key = contentHash(text);
+    delete(input) {
+      const key = keyOf(input);
       const entry = entries.get(key);
 
-      if (entry?.text === text) {
+      if (entry && sameInput(entry.input, input)) {
         drop(key, entry);
       }
     },

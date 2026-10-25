@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { answerParseRequest, type ParseRequest } from "./markdown-protocol.ts";
+import { answerParseRequest, type ParseInput, type ParseRequest } from "./markdown-protocol.ts";
 import {
   createWorkerLink,
   type ParseOutcome,
@@ -59,13 +59,17 @@ function link(
   });
 }
 
+function streamed(text: string): ParseInput {
+  return { text, streaming: true };
+}
+
 test("ids match responses to requests", () => {
   const { spawn, workers } = fakeSpawn();
   const outcomes: string[] = [];
   const client = link(spawn);
 
-  client.parse("# one", (outcome) => outcomes.push(`one:${outcome.kind}`));
-  client.parse("two", (outcome) => outcomes.push(`two:${outcome.kind}`));
+  client.parse(streamed("# one"), (outcome) => outcomes.push(`one:${outcome.kind}`));
+  client.parse(streamed("two"), (outcome) => outcomes.push(`two:${outcome.kind}`));
   workers[0]?.reply();
   workers[0]?.reply();
 
@@ -79,7 +83,7 @@ test("a crashed worker restarts and the request is sent again", () => {
   const outcomes: ParseOutcome[] = [];
   const client = link(spawn, issues);
 
-  client.parse("hello", (outcome) => outcomes.push(outcome));
+  client.parse(streamed("hello"), (outcome) => outcomes.push(outcome));
   workers[0]?.handlers.onCrash("out of memory");
 
   assert.equal(workers[0]?.terminated, true);
@@ -100,12 +104,12 @@ test("late messages from a dead worker are ignored", () => {
   const outcomes: ParseOutcome[] = [];
   const client = link(spawn);
 
-  client.parse("hello", (outcome) => outcomes.push(outcome));
+  client.parse(streamed("hello"), (outcome) => outcomes.push(outcome));
 
   const dead = workers[0];
 
   dead?.handlers.onCrash("gone");
-  dead?.handlers.onResponse(answerParseRequest({ id: 1, text: "stale" }));
+  dead?.handlers.onResponse(answerParseRequest({ id: 1, text: "stale", streaming: true }));
   dead?.handlers.onCrash("gone again");
 
   assert.equal(outcomes.length, 0);
@@ -117,14 +121,14 @@ test("a request that keeps crashing the worker fails instead of looping", () => 
   const outcomes: ParseOutcome[] = [];
   const client = link(spawn);
 
-  client.parse("poison", (outcome) => outcomes.push(outcome));
+  client.parse(streamed("poison"), (outcome) => outcomes.push(outcome));
   workers[0]?.handlers.onCrash("crash 1");
   workers[1]?.handlers.onCrash("crash 2");
 
   assert.equal(outcomes[0]?.kind, "failed");
   assert.equal(workers.length, 2, "no worker is spawned for nothing");
 
-  client.parse("fine", (outcome) => outcomes.push(outcome));
+  client.parse(streamed("fine"), (outcome) => outcomes.push(outcome));
   workers[2]?.reply();
   assert.equal(outcomes[1]?.kind, "parsed");
 });
@@ -136,7 +140,7 @@ test("a hung worker is restarted after the timeout", (context) => {
   const outcomes: ParseOutcome[] = [];
   const client = link(spawn);
 
-  client.parse("slow", (outcome) => outcomes.push(outcome));
+  client.parse(streamed("slow"), (outcome) => outcomes.push(outcome));
   context.mock.timers.tick(1_000);
 
   assert.equal(workers[0]?.terminated, true);

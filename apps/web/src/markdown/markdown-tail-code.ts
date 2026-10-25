@@ -1,14 +1,12 @@
-import { codeText, type CodeLine, type MdBlock } from "./markdown-tree.ts";
+import { closesFence, fencePartial } from "./markdown-fence.ts";
+import { codeText, type CodeFence, type CodeLine, type MdBlock } from "./markdown-tree.ts";
 
 type CodeBlock = Extract<MdBlock, { kind: "code" }>;
 
-export type CodeEnd = { lead: string; fenceClosed: boolean };
+export type CodeEnd = { lead: string; fence: CodeFence | null };
 
-const FENCE_LINE = /^\s*(?:`{3,}|~{3,})[ \t]*$/;
-
-const FENCE_PARTIAL = /^\s*(?:`+|~+)$/;
-
-const FENCE_RESUMED = /^[`~]+$/;
+/* a blank or indent-only last line */
+const OPEN_LINE = /\n[ \t]*$/;
 
 function linesWithTail(lines: readonly CodeLine[], tail: string): CodeLine[] {
   const [first = "", ...rest] = tail.split("\n");
@@ -23,26 +21,33 @@ function linesWithTail(lines: readonly CodeLine[], tail: string): CodeLine[] {
 }
 
 /* text past a closing fence leaves the code */
-function splitAtFence(tail: string): { inside: string; after: string | null } {
-  const lines = tail.split("\n");
-  /* the mend hid a half-typed fence this continues */
-  const resumed = FENCE_RESUMED.test(lines[0] ?? "");
-  const close = resumed ? 0 : lines.findIndex((line, index) => index > 0 && FENCE_LINE.test(line));
+function splitAtFence(
+  tail: string,
+  fence: CodeFence,
+  empty: boolean,
+): { inside: string; after: string | null } {
+  const hidden = fence.char.repeat(fence.partial);
+  /* continues a closer the mend hid */
+  const lines =
+    hidden === "" ? tail.split("\n") : [...(empty ? [] : [""]), ...`${hidden}${tail}`.split("\n")];
+  /* line 0 extends a parsed line unless empty */
+  const from = empty ? 0 : 1;
+  const close = lines.findIndex((line, index) => index >= from && closesFence(line, fence));
 
   if (close !== -1) {
     return { inside: lines.slice(0, close).join("\n"), after: lines.slice(close + 1).join("\n") };
   }
 
-  const pending = lines.length > 1 && FENCE_PARTIAL.test(lines.at(-1) ?? "");
+  const pending = lines.length > from && fencePartial(lines.at(-1) ?? "", fence);
 
-  return { inside: pending ? lines.slice(0, -1).join("\n") : tail, after: null };
+  return { inside: (pending ? lines.slice(0, -1) : lines).join("\n"), after: null };
 }
 
-/* a fence-only last line closes a non-empty block */
-export function fenceClosedAt(parsed: string): boolean {
-  const trimmed = parsed.trimEnd();
+/* parse drops indent-only lines in list code */
+function endsLine(block: CodeBlock, lead: string): boolean {
+  const kept = codeText(block.lines.slice(-1)).trim() !== "";
 
-  return FENCE_LINE.test(trimmed.slice(trimmed.lastIndexOf("\n") + 1));
+  return lead.endsWith("\n") || (lead.includes("\n") && kept);
 }
 
 /* after: null while still inside the fence */
@@ -51,20 +56,24 @@ export function codeWithTail(
   tail: string,
   context: CodeEnd,
 ): { block: CodeBlock; after: string | null } {
+  const { fence } = context;
   const empty = codeText(block.lines) === "";
 
-  if (context.fenceClosed && !empty) {
+  if (fence?.closed === true && !empty) {
     return { block, after: tail };
   }
 
-  const lineEnded = context.lead.endsWith("\n");
+  const lineEnded = endsLine(block, context.lead);
   /* the fence line is still typing its language */
-  const body = empty && !lineEnded ? tail.slice(tail.indexOf("\n") + 1 || tail.length) : tail;
+  const onOpener = empty && !lineEnded && (fence?.partial ?? 0) === 0;
+  const body = onOpener ? tail.slice(tail.indexOf("\n") + 1 || tail.length) : tail;
   /* the parse dropped the final newline */
-  const { inside, after } = splitAtFence(lineEnded && !empty ? `\n${body}` : body);
-
-  /* a final newline adds no line yet */
-  const kept = inside.endsWith("\n") ? inside.slice(0, -1) : inside;
+  const joined = lineEnded && !empty ? `\n${body}` : body;
+  /* indented code ends without a fence */
+  const { inside, after } =
+    fence === null ? { inside: joined, after: null } : splitAtFence(joined, fence, empty);
+  /* a final blank line adds no row yet */
+  const kept = inside.replace(OPEN_LINE, "");
 
   return { block: { ...block, lines: linesWithTail(block.lines, kept) }, after };
 }

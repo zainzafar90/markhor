@@ -4,16 +4,21 @@ const URL = /\b([a-z][a-z0-9+.-]*:\/\/)([^\s"'<>`]+)/gi;
 
 const URL_TRAILER = /[).,;:!\]]+$/;
 
-const AUTHORIZATION = /\b(authorization["']?\s*[:=]\s*["']?)([^\r\n"']+)/gi;
+/* every cookie and credential in the header */
+const WHOLE_HEADER =
+  /\b((?:proxy-)?authorization|(?:set-)?cookie)(["']?\s*[:=]\s*["']?)([^\r\n"']+)/gi;
 
 const BEARER = /\b(bearer\s+)[A-Za-z0-9._~+/=-]{6,}/gi;
 
 const SECRET_KEY =
   /token|secret|passw(?:or)?d|pwd|api[_-]?key|apikey|access[_-]?key|private[_-]?key|credentials?|cookie/;
 
-const KEYED = /([\w.-]+)(["']?\s*[:=]\s*)(["']?)([^\s"',;&}]+)/g;
+/* "tokens" counts usage; "token" is a credential */
+const COUNT_KEY = /tokens|token_?(?:count|limit|budget|usage)/;
 
-const COUNT = /^\d{1,12}$/;
+const QUOTED = /([\w.-]+)(["']?\s*[:=]\s*)(["'])((?:\\.|[^\\\r\n])*?)(\3|$)/gm;
+
+const KEYED = /([\w.-]+)(["']?\s*[:=]\s*)(["']?)([^\s"',;&}]+)/g;
 
 const PREFIXED = [
   /sk-(?:ant-)?[A-Za-z0-9_-]{16,}/g,
@@ -43,6 +48,23 @@ function maskUrl(scheme: string, address: string): string {
   return `${scheme}${host}${kept}${trailer}`;
 }
 
+function isCredential(key: string): boolean {
+  const name = key.toLowerCase();
+
+  return SECRET_KEY.test(name) && !COUNT_KEY.test(name);
+}
+
+function maskQuoted(
+  match: string,
+  key: string,
+  separator: string,
+  quote: string,
+  _value: string,
+  end: string,
+): string {
+  return isCredential(key) ? `${key}${separator}${quote}${HIDDEN}${end}` : match;
+}
+
 function maskKeyed(
   match: string,
   key: string,
@@ -50,7 +72,7 @@ function maskKeyed(
   quote: string,
   value: string,
 ): string {
-  if (!SECRET_KEY.test(key.toLowerCase()) || COUNT.test(value) || value === HIDDEN) {
+  if (!isCredential(key) || value === HIDDEN) {
     return match;
   }
 
@@ -65,8 +87,9 @@ function maskPrefixed(text: string): string {
 export function withoutSecrets(raw: string): string {
   const steps = [
     (text: string) => text.replace(URL, (_, scheme: string, rest: string) => maskUrl(scheme, rest)),
-    (text: string) => text.replace(AUTHORIZATION, `$1${HIDDEN}`),
+    (text: string) => text.replace(WHOLE_HEADER, `$1$2${HIDDEN}`),
     (text: string) => text.replace(BEARER, `$1${HIDDEN}`),
+    (text: string) => text.replace(QUOTED, maskQuoted),
     (text: string) => text.replace(KEYED, maskKeyed),
     maskPrefixed,
     withoutSecretRuns,
