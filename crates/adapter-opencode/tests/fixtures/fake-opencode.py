@@ -37,6 +37,12 @@ note("env", json.dumps({
     "client": os.environ.get("OPENCODE_CLIENT"),
 }), "w")
 
+if conf.get("start") == "fail":
+    sys.stderr.buffer.write(b"Error: \xffopencode.json is invalid\n")
+    sys.stderr.flush()
+    time.sleep(0.2)
+    sys.exit(2)
+
 if conf.get("start") == "hang":
     time.sleep(120)
     sys.exit(0)
@@ -90,6 +96,9 @@ def run(session):
                 time.sleep(0.02)
         elif "wait" in step:
             signal(session, step["wait"]).wait(10)
+        elif "stderr" in step:
+            sys.stderr.buffer.write(step["stderr"].encode("utf-8", "surrogateescape") + b"\xff\n")
+            sys.stderr.flush()
         elif "exit" in step:
             time.sleep(0.1)
             os._exit(step["exit"])
@@ -107,7 +116,7 @@ class Handler(JsonHandler):
             return self.reply(401, {"name": "UnauthorizedError"})
         parts = self.path.split("?")[0].strip("/").split("/")
         if parts == ["api", "info"]:
-            return self.reply(200, {"version": "2.0.32", "pid": os.getpid(), "urls": [], "paths": {"tmp": "/tmp"}})
+            return self.reply(200, {"version": conf.get("version", "2.0.32"), "pid": os.getpid(), "urls": [], "paths": {"tmp": "/tmp"}})
         if parts == ["api", "model", "default"]:
             # like OpenCode: no directory means the server's own folder
             folder = unquote(self.headers.get("x-opencode-directory") or os.getcwd())

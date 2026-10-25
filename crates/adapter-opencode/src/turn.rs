@@ -125,7 +125,15 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
             driver.resolve_prompt().await;
             driver.interrupt_native();
 
-            Some(end_without_result(driver.facts, reason))
+            let mut end = end_without_result(driver.facts, reason);
+
+            if driver.live.is_gone() {
+                end.error = end
+                    .error
+                    .map(|error| driver.live.diagnostics.explain(&error));
+            }
+
+            Some(end)
         }
         Outcome::InterruptTimedOut => Some(TurnEnd::new(TurnEndStatus::Interrupted, None)),
         Outcome::AdapterGone => Some(adapter_gone()),

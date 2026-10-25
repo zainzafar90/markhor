@@ -4,6 +4,7 @@ mod approval;
 mod approval_edges;
 mod compact;
 mod controls;
+mod diagnostics;
 mod exit;
 mod failures;
 mod fake_opencode;

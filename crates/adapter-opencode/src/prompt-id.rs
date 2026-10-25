@@ -2,7 +2,7 @@ use zenro_contract::ids::RunId;
 
 const BASE62: &[u8; 62] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
-/* OpenCode orders messages by id; mint its ascending form */
+/* OpenCode orders by id; mint its ascending form */
 pub fn prompt_message_id(run_id: RunId) -> String {
     let bytes = run_id.0.as_bytes();
     let millis = bytes[..6]
