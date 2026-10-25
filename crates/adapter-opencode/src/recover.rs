@@ -68,13 +68,19 @@ impl Driver {
 
     /* a server that died may still have answered */
     pub async fn resolve_prompt(&mut self) {
-        let Some(task) = self.prompt.take() else {
+        let Some(mut task) = self.prompt.take() else {
             return;
         };
 
-        match timeout(PROMPT_SETTLE, task).await {
+        match timeout(PROMPT_SETTLE, &mut task).await {
             Ok(Ok(Ok(reply))) => self.facts.prompt_accepted = reply.is_success(),
             Ok(Ok(Err(HttpError::Unreachable(_)))) => self.facts.prompt_accepted = false,
+            Err(_) => {
+                task.abort();
+                let _ = task.await;
+
+                self.facts.prompt_accepted = true;
+            }
             _ => self.facts.prompt_accepted = true,
         }
     }

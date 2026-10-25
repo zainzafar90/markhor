@@ -5,6 +5,32 @@ use zenro_contract::adapter::{Adapter, ProbeError};
 use crate::fake_claude::{fake, fast_timeouts};
 
 #[tokio::test]
+async fn command_discovery_cannot_run_startup_hooks_without_a_user_prompt() {
+    let claude = fake("replay", "commands-initialize.jsonl");
+
+    claude.env("FAKE_CLAUDE_HOOK", "configured");
+
+    let adapter = claude.adapter(fast_timeouts());
+    let answer = adapter.probe_commands(&claude.cwd).await.unwrap().unwrap();
+
+    assert_eq!(answer.len(), 2);
+    assert!(!claude.log.join("startup-hook").exists());
+}
+
+#[tokio::test]
+async fn user_requested_turns_preserve_the_users_startup_hooks() {
+    let claude = fake("replay", "text-turn.jsonl");
+
+    claude.env("FAKE_CLAUDE_HOOK", "configured");
+
+    let (_adapter, mut handle) = claude.start(fast_timeouts(), claude.request(false, None));
+
+    crate::fake_claude::collect(&mut handle).await;
+
+    assert_eq!(claude.logged("startup-hook"), "ran\n");
+}
+
+#[tokio::test]
 async fn the_command_list_comes_from_the_initialize_handshake_without_a_prompt() {
     let claude = fake("replay", "commands-initialize.jsonl");
     let adapter = claude.adapter(fast_timeouts());

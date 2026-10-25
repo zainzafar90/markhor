@@ -58,6 +58,13 @@ async fn a_529_success_envelope_is_overloaded_not_completed() {
 }
 
 #[tokio::test]
+async fn an_image_error_in_a_success_envelope_fails_instead_of_advancing_the_queue() {
+    let events = run("replay", "image-error-result.jsonl").await;
+
+    assert_eq!(end(&events).0, TurnEndStatus::Failed);
+}
+
+#[tokio::test]
 async fn prompt_too_long_is_a_full_context() {
     let events = run("replay", "context-full-result.jsonl").await;
 

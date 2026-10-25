@@ -1,7 +1,7 @@
 use zenro_contract::ids::RunId;
 
 use crate::process::marker::read_start_marker;
-use crate::process::record::{OwnedProcess, record_process};
+use crate::process::record::{OwnedProcess, current_process, record_process};
 use crate::store::handle::Store;
 use crate::warm::store::{WarmProcess, forget_warm};
 
@@ -71,5 +71,21 @@ pub async fn remember_process(
             %error,
             "agent group not recorded; any warm row still owns it"
         ),
+    }
+}
+
+pub async fn current_identity(
+    store: &Store,
+    run_id: RunId,
+    original: ProcessIdentity,
+) -> ProcessIdentity {
+    match store.read(move |conn| current_process(conn, run_id)).await {
+        Ok(Some(owned)) => ProcessIdentity::Known(owned),
+        Ok(None) => original,
+        Err(error) => {
+            tracing::error!(%run_id, %error, "cannot read current process ownership");
+
+            ProcessIdentity::Unknown
+        }
     }
 }

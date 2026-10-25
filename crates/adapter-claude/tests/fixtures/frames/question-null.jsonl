@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","session_id":"{{session}}","model":"claude-sonnet-4-6"}
+{"type":"control_request","request_id":"req-q","request":{"subtype":"can_use_tool","tool_name":"AskUserQuestion","input":{"questions":[{"question":"Pick?","header":"Choice","options":[{"label":"A","description":null}],"multiSelect":null}],"extra":null}}}

@@ -1,9 +1,13 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 mod approval;
+#[path = "approval-null.rs"]
+mod approval_null;
 mod args;
 mod commands;
 mod compact;
+#[path = "compact-recovery.rs"]
+mod compact_recovery;
 #[path = "default-model.rs"]
 mod default_model;
 mod exit;
@@ -17,6 +21,8 @@ mod question_edge;
 mod reconcile;
 mod reference;
 mod session;
+#[path = "session-ownership.rs"]
+mod session_ownership;
 mod startup;
 mod subagents;
 mod turn;

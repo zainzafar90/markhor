@@ -41,7 +41,7 @@ impl Driver {
             .collect();
 
         /* pending asks are settled first */
-        tokio::spawn(async move {
+        self.interrupt_task = Some(tokio::spawn(async move {
             for (form, session) in forms {
                 cancel(&api, &session, &form, SKIPPED).await;
             }
@@ -50,11 +50,15 @@ impl Driver {
                 reply(&api, &session, &permission, false).await;
             }
 
-            match api.interrupt().await {
+            let result = api.interrupt().await;
+
+            match &result {
                 Ok(interrupted) => tracing::debug!(interrupted, "opencode interrupt answered"),
                 Err(error) => tracing::warn!(%error, "opencode interrupt failed"),
             }
-        });
+
+            result
+        }));
     }
 
     pub fn interrupt_native(&mut self) {
