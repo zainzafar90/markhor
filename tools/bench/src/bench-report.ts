@@ -11,12 +11,7 @@ import {
   verdictCounts,
 } from "./bench-report-engines.ts";
 import { writeRunFiles } from "./bench-report-files.ts";
-import {
-  CHECKPOINTS_METHOD,
-  ENGINE_METHOD,
-  INPUT_METHOD,
-  METHOD,
-} from "./bench-report-method.ts";
+import { CHECKPOINTS_METHOD, ENGINE_METHOD, INPUT_METHOD, METHOD } from "./bench-report-method.ts";
 
 export type Report = {
   startedAt: Date;

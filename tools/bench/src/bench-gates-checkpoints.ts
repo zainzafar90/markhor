@@ -94,12 +94,21 @@ function rssGate({ small, large }: CheckpointsResult): Gate {
   };
 }
 
+/* skip the cold first one; the warm turns are the claim */
+function warm(run: SnapshotRun): number[] {
+  return times(run.starts.slice(1));
+}
+
+function allReady(run: SnapshotRun): boolean {
+  return run.starts.slice(1).every((capture) => capture.status !== "Missing");
+}
+
+function medians(run: SnapshotRun): string {
+  return `${ms(percentile(times(run.starts), 0.5))} start, ${ms(percentile(times(run.ends), 0.5))} end`;
+}
+
 export function checkpointGates(results: CheckpointsResult): Gate[] {
   const { small, large } = results;
-  /* skip the cold first one; the warm turns are the claim */
-  const warm = (run: SnapshotRun) => times(run.starts.slice(1));
-  const allReady = (run: SnapshotRun) => run.starts.slice(1).every((c) => c.status !== "Missing");
-
   return [
     p95Gate(`Start snapshot, ${label(small)}`, warm(small), SMALL_START_MS, allReady(small)),
     p95Gate(`Start snapshot, ${label(large)}`, warm(large), LARGE_START_MS, allReady(large)),
@@ -112,9 +121,6 @@ export function checkpointGates(results: CheckpointsResult): Gate[] {
 }
 
 export function checkpointNotes({ small, large }: CheckpointsResult): Note[] {
-  const medians = (run: SnapshotRun) =>
-    `${ms(percentile(times(run.starts), 0.5))} start, ${ms(percentile(times(run.ends), 0.5))} end`;
-
   return [
     { scenario: "S19", name: `Median, ${label(small)}`, value: medians(small) },
     { scenario: "S19", name: `Median, ${label(large)}`, value: medians(large) },

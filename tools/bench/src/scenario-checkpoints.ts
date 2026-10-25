@@ -19,7 +19,7 @@ const FILES_PER_TURN = 5;
 const GROWTH_FILE_BYTES = 15 * 1024;
 const BLOCK_BYTES = 512;
 /* tracing colours its fields when piped */
-const ANSI = /\u001b\[[0-9;]*m/g;
+const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
 const CAPTURED = /checkpoint captured .*kind=(Start|End) status=(\w+) .*elapsed_ms=(\d+)/;
 
 export type Capture = { kind: "Start" | "End"; status: string; ms: number };
