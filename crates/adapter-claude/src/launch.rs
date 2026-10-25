@@ -7,6 +7,7 @@ use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::chat_settings::Subagents;
 
+use crate::model_arg::{model_arg, startup_model_set};
 use crate::reference::ReferenceGuard;
 
 pub const BINARY_ENV: &str = "ZENRO_CLAUDE_BIN";
@@ -113,9 +114,9 @@ pub fn turn_args(request: &TurnRequest, roots: &[PathBuf]) -> Vec<String> {
     args.push(session_flag.to_owned());
     args.push(request.native_session_id.0.clone());
 
-    if let Some(model) = &request.model {
+    if let Some(model) = model_arg(request, startup_model_set()) {
         args.push("--model".to_owned());
-        args.push(model.clone());
+        args.push(model.to_owned());
     }
 
     args.extend(permission_args(roots, request.subagents));
