@@ -1,4 +1,4 @@
-use rusqlite::Connection;
+use rusqlite::{Connection, params};
 use zenro_contract::block::user_block_id;
 use zenro_contract::command::{CommandKind, CommandStatus};
 use zenro_contract::event::AcceptedCommand;
@@ -48,5 +48,15 @@ pub fn replay_delivered(conn: &Connection, row: &EventRow) -> Result<(), OpError
     let command_id = row.command()?;
 
     mark_delivered(conn, command_id)?;
+    move_block_to_end(conn, row.conversation_id, &user_block_id(command_id))
+}
+
+pub fn replay_promoted(conn: &Connection, row: &EventRow) -> Result<(), OpError> {
+    let command_id = row.command()?;
+
+    conn.execute(
+        "UPDATE command_states SET status = 'steering', steer_run_id = ?2 WHERE command_id = ?1",
+        params![command_id.to_string(), row.run()?.to_string()],
+    )?;
     move_block_to_end(conn, row.conversation_id, &user_block_id(command_id))
 }

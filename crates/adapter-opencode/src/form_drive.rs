@@ -18,7 +18,7 @@ impl Driver {
         !self.facts.interrupted && !self.waiting() && !self.normalizer.tool_running()
     }
 
-    pub(crate) fn on_answer(&mut self, answer: Option<QuestionAnswer>) {
+    pub(crate) async fn on_answer(&mut self, answer: Option<QuestionAnswer>) {
         let Some(answer) = answer else {
             self.answers = None;
 
@@ -37,11 +37,7 @@ impl Driver {
         /* the watchdog restarts after an answer */
         self.last_activity = Instant::now();
 
-        let api = self.api.clone();
-
-        tokio::spawn(async move {
-            submit(&api, &answer, &form).await;
-        });
+        submit(&self.api, &answer, &form).await;
     }
 }
 

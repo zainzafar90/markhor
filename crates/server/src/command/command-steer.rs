@@ -11,7 +11,7 @@ use crate::op_error::OpError;
 pub fn steerable_run(
     conn: &Connection,
     conversation_id: ConversationId,
-    body: &SubmitCommand,
+    expected_run_id: Option<RunId>,
 ) -> Result<RunId, OpError> {
     let active: Option<(Option<String>, String, String)> = conn
         .query_row(
@@ -29,7 +29,7 @@ pub fn steerable_run(
     };
     let run_id = RunId(parse_uuid(&run_id)?);
 
-    if Some(run_id) != body.expected_run_id {
+    if Some(run_id) != expected_run_id {
         return mismatch("expected_run_id is not the active run; nothing was stored");
     }
 

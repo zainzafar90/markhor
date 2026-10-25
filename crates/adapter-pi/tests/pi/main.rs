@@ -15,6 +15,8 @@ mod reference;
 mod session_lost;
 mod startup;
 mod steer;
+#[path = "steer-decline.rs"]
+mod steer_decline;
 #[path = "steer-gap.rs"]
 mod steer_gap;
 mod turn;

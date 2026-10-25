@@ -36,6 +36,8 @@ mod normalize_tests;
 mod null_default;
 #[path = "parked-agent.rs"]
 mod parked_agent;
+#[path = "parked-observe.rs"]
+mod parked_observe;
 #[path = "permission-policy.rs"]
 mod permission_policy;
 #[path = "process-owner.rs"]
@@ -94,6 +96,8 @@ mod usage;
 #[path = "usage-segments.rs"]
 mod usage_segments;
 mod verdict;
+#[path = "verdict-unseen.rs"]
+mod verdict_unseen;
 mod wire;
 #[path = "wire-control.rs"]
 mod wire_control;

@@ -14,6 +14,8 @@ mod fake_inspect;
 mod fake_lock;
 #[path = "fake-markdown.rs"]
 mod fake_markdown;
+#[path = "fake-notes.rs"]
+mod fake_notes;
 #[path = "fake-probe.rs"]
 mod fake_probe;
 #[path = "fake-question.rs"]
@@ -44,6 +46,7 @@ pub use fake_barriers::{Barriers, Point};
 pub use fake_child::CHILD_DIRECTIVE;
 pub use fake_context::{FAKE_AFTER_COMPACT, FAKE_WINDOW, echo_fill};
 pub use fake_markdown::markdown_document;
+pub use fake_notes::FakeNotes;
 pub use fake_probe::{FakeProbes, ProbePlan};
 pub use fake_question::{QUESTION_DIRECTIVE, echo_answer, sample_questions};
 pub use fake_reconcile::{RECONCILE_DIRECTIVE, RECONCILE_ENV};

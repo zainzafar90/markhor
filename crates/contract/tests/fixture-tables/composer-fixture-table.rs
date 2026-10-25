@@ -4,6 +4,7 @@ use zenro_contract::block::Block;
 use zenro_contract::command::SubmitCommand;
 use zenro_contract::draft_stash::{SaveStash, StashList, StashSaved, StashTaken};
 use zenro_contract::event::EventEnvelope;
+use zenro_contract::queue_edit::SteerQueued;
 
 use super::{FixtureCheck, assert_round_trip};
 
@@ -17,6 +18,7 @@ pub const COMPOSER_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<AgentCommandsReply>,
     ),
     ("command-submit-steer", assert_round_trip::<SubmitCommand>),
+    ("command-steer-queued", assert_round_trip::<SteerQueued>),
     (
         "command-submit-attachments",
         assert_round_trip::<SubmitCommand>,

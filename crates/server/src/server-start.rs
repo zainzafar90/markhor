@@ -21,20 +21,18 @@ use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
 use crate::http::router::build_router;
+use crate::notes::listen::listen_notes;
 use crate::op_error::OpError;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
-use crate::push::hub::PushHub;
-use crate::push::watch::watch_events;
-use crate::run::boot::recover_at_boot;
-use crate::run::reconcile::{Reconciler, reconcile_all};
+use crate::push::{hub::PushHub, watch::watch_events};
+use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
 use crate::store::handle::Store;
 use crate::store::lock::{DataDirLock, lock_data_dir};
 use crate::store::open::DATABASE_FILE;
-use crate::warm::chats::WarmChats;
-use crate::warm::reaper::reap_warm_chats;
+use crate::warm::{chats::WarmChats, reaper::reap_warm_chats};
 use crate::worktree::reconcile::reconcile_at_boot;
 
 pub struct ServerConfig {
@@ -97,6 +95,9 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
 
     let adapters = Arc::new(config.adapters);
     let boot = recover_at_boot(&store, &adapters).await?;
+
+    listen_notes(&store, &adapters);
+
     let warm = WarmChats::load(store.clone(), adapters.clone()).await?;
     let push = PushHub::open(&config.data_dir, store.clone())
         .await

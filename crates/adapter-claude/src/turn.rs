@@ -3,7 +3,7 @@ use std::sync::Arc;
 use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{
-    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
+    AdapterEvent, AdapterNotes, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
 };
 use zenro_contract::run_end::RunNotice;
 use zenro_contract::warm::Parking;
@@ -39,6 +39,7 @@ pub struct TurnSetup {
     pub timeouts: Timeouts,
     pub respawn: Respawn,
     pub process_owner: Option<ProcessOwner>,
+    pub notes: Option<AdapterNotes>,
 }
 
 type Channels = (
@@ -66,6 +67,7 @@ pub async fn run_turn(setup: TurnSetup) {
         timeouts,
         respawn,
         process_owner,
+        notes,
     } = setup;
     let mut channels: Channels = (interrupt, decisions, answers, shutdown);
     /* one fresh start after a lost session */
@@ -102,7 +104,7 @@ pub async fn run_turn(setup: TurnSetup) {
         .await;
 
         if !(may_restart && !warm && lost_session(&outcome, &driver, &mut process).await) {
-            let parked = (&parking, &events, timeouts);
+            let parked = (&parking, &events, timeouts, notes);
 
             return finish(&request, process, driver, outcome, parked).await;
         }

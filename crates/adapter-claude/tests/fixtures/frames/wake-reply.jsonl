@@ -1,0 +1,5 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["Read"],"model":"wake-model","permissionMode":"default"}
+{"type":"assistant","message":{"id":"msg_wread","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_wread","name":"Read","input":{"file_path":"output"}}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_wread","content":"finished"}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"assistant","message":{"id":"msg_wdone","type":"message","role":"assistant","content":[{"type":"text","text":"The task is done."}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"result","subtype":"success","is_error":false,"session_id":"{{session}}","usage":{"input_tokens":9,"output_tokens":4},"result":"The task is done."}

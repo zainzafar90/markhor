@@ -17,6 +17,7 @@ fn ask(fake: &FakeOpenCode, session: &str, resume: bool) -> ReconcileRequest {
         prompt: "Say hello".to_owned(),
         dispatched_at: DISPATCHED.to_owned(),
         resume,
+        shown_text: String::new(),
     }
 }
 

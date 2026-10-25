@@ -1,11 +1,12 @@
 use std::time::Duration;
 
 use serde_json::json;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus};
 
 use crate::approval::{REPLY, assert_completed, calls_eventually, decide, wait_for_approval};
-use crate::fake_opencode::{collect, ended, fake, fast_timeouts};
+use crate::fake_opencode::{collect, ended, fake, fake_with, fast_timeouts};
 use crate::form::questions;
+use crate::steer::{hold, steer};
 
 const CANCEL: &str = "?message=Zenro%20can%27t%20answer%20questions%20yet";
 
@@ -124,4 +125,26 @@ async fn an_ask_sent_while_the_stream_was_down_is_recovered() {
         fake.calls("POST", REPLY)[0]["body"],
         json!({"decision": "once"})
     );
+}
+
+#[tokio::test]
+async fn a_queued_deny_reaches_opencode_before_the_steer() {
+    let fake = fake_with("permission-turn", json!({"reply_delay": 0.3}));
+    let (_adapter, mut handle) = fake.start(hold(Duration::from_millis(300)), fake.request());
+
+    wait_for_approval(&mut handle).await;
+    handle.decisions.try_send(deny()).unwrap();
+    handle.steers.try_send(steer("do this instead")).unwrap();
+
+    let events = collect(&mut handle).await;
+
+    assert_completed(&events);
+    assert_eq!(fake.logged("order"), "permission\nsteer\n");
+}
+
+fn deny() -> ApprovalDecision {
+    ApprovalDecision {
+        native_id: "per_1".into(),
+        allow: false,
+    }
 }

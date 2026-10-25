@@ -6,8 +6,8 @@ use crate::command::CommandStatus;
 use crate::event::{ApprovalStatus, RunEndStatus};
 use crate::harness::Harness;
 use crate::ids::{
-    ApprovalId, BlobId, BlockId, CommandId, EnvironmentId, JournalGeneration, QuestionId, RunId,
-    Seq,
+    ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
+    QuestionId, RunId, Seq,
 };
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::RecoveryNote;
@@ -122,6 +122,11 @@ pub fn run_status_block_id(run_id: RunId) -> BlockId {
 
 pub fn notice_block_id(run_id: RunId, index: u32) -> BlockId {
     BlockId(format!("ntc:{run_id}:{index}"))
+}
+
+/* seq of the event that wrote it */
+pub fn parked_reply_block_id(conversation_id: ConversationId, seq: Seq) -> BlockId {
+    BlockId(format!("wake:{conversation_id}:{seq}"))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

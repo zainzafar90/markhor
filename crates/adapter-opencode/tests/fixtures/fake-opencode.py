@@ -2,7 +2,7 @@
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
 # error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500).
-# busy ({session, polls} for /api/session/active).
+# busy ({session, polls} for /api/session/active; active "fail": 500), reply_delay (ask replies).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
 import base64
@@ -20,7 +20,7 @@ sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import held, hold, settle, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
 from fake_http import JsonHandler, interrupt_reply, prompt_reply  # noqa: E402
-from fake_inbox import inbox_step, steer_prompt  # noqa: E402
+from fake_inbox import cancel_steer, inbox_step, steer_prompt  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
 
@@ -143,7 +143,8 @@ class Handler(JsonHandler):
                 sessions[session] = body
             return self.reply(200, {"data": {"id": session, "model": (body or {}).get("model")}})
         if parts == ["api", "session", "active"]:
-            return self.reply(200, {"data": busy(conf.get("busy"))})
+            failed = conf.get("active") == "fail"
+            return self.reply(500, {"name": "UnknownError"}) if failed else self.reply(200, {"data": busy(conf.get("busy"))})
         if len(parts) < 3 or parts[:2] != ["api", "session"]:
             return self.reply(404, {"name": "NotFound"})
         session, tail = parts[2], parts[3:]
@@ -173,12 +174,14 @@ class Handler(JsonHandler):
         if asks and len(tail) == 1 and method == "GET":
             return self.reply(200, {"data": held(session, tail[0])})
         if asks and len(tail) in (2, 3) and method != "GET":
+            time.sleep(conf.get("reply_delay", 0))
             settle(session, tail[0], tail[1])
+            note("order", f"{tail[0]}\n")
             return self.reply(204, None)
         if tail == ["prompt"] and (body or {}).get("delivery") == "steer":
             return steer_prompt(self, session, body, emit, conf)
         if tail[:1] == ["inbox"] and method == "DELETE":
-            return self.reply(204, None)
+            return cancel_steer(self, session, unquote(tail[1]), conf)
         if tail in (["prompt"], ["compact"]):
             user, failure = (body or {}).get("id") or f"msg_user_{session}", conf.get("prompt_failure")
             if failure == "lost":

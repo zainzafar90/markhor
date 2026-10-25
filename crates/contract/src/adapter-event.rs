@@ -42,6 +42,11 @@ pub enum AdapterEvent {
     SteerDelivered {
         command_id: CommandId,
     },
+    /* the agent may hold it: never requeued */
+    SteerUnknown {
+        command_id: CommandId,
+        reason: String,
+    },
     /* sent just before a Completed end */
     Parked,
     /* shown in the chat as its own line */
