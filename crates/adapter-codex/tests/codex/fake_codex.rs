@@ -88,6 +88,15 @@ impl FakeCodex {
         std::fs::read_to_string(self.log.join(name)).unwrap()
     }
 
+    /* one NAME='value' line for the fake to source */
+    pub fn set_env(&self, name: &str, value: &str) {
+        let path = self.cwd.join("fake-codex.env");
+        let mut env = std::fs::read_to_string(&path).unwrap();
+
+        env.push_str(&format!("{name}='{value}'\n"));
+        std::fs::write(path, env).unwrap();
+    }
+
     pub fn logged_pid(&self, name: &str) -> i32 {
         self.logged(name).trim().parse().unwrap()
     }

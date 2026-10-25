@@ -72,7 +72,7 @@ async fn first_turn_starts_a_thread_then_the_turn_in_order() {
 #[tokio::test]
 async fn resume_sends_thread_resume_with_the_given_id() {
     let fake = fake("turn", "text-turn.jsonl");
-    let request = fake.request(true, None);
+    let request = fake.request(true, Some("gpt-5.5"));
     let session = request.native_session_id.clone();
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), request);

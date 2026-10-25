@@ -14,6 +14,8 @@ mod launch;
 mod messages;
 #[path = "model-list.rs"]
 mod model_list;
+#[path = "model-reset.rs"]
+mod model_reset;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
@@ -26,6 +28,9 @@ mod reconcile_history;
 mod reference;
 mod rfc3339;
 mod session;
+#[cfg(test)]
+#[path = "session-tests.rs"]
+mod session_tests;
 mod stdin;
 mod turn;
 mod usage;
