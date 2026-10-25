@@ -1,0 +1,2 @@
+{"type":"agent_start"}
+{"type":"extension_ui_request","id":"c1","method":"confirm","title":"Allow bash?","timeout":200}
