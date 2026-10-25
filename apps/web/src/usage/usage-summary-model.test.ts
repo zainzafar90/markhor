@@ -88,10 +88,10 @@ test("an older server's missing partial_runs is unknown completeness, not exact"
   );
 });
 
-test("a chat's line names runs and marks partial totals", () => {
+test("a chat's line is short enough for one panel line and marks partial totals", () => {
   const line = { runs: 1, unknown_runs: 0, partial_runs: 1, counts: COUNTS };
 
-  assert.equal(chatUsageCell(line).text, "≥41.2K input · ≥1.86M output · 1 run");
+  assert.equal(chatUsageCell(line).text, "≥41.2K in · ≥1.86M out · 1 run");
   assert.match(chatUsageCell(line).exact, /left out sub-agent tokens/);
   assert.equal(chatUsageCell({ ...line, runs: 0, counts: null }).text, "No runs yet");
   assert.equal(
