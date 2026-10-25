@@ -60,7 +60,6 @@ function RunWorking(props: { store: TranscriptStore; runId: string }): ReactElem
   );
 }
 
-/* parent re-renders on change, so follow stays stuck */
 export function TranscriptTail(props: {
   store: TranscriptStore;
   order: readonly string[];

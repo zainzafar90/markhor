@@ -5,6 +5,8 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | S8 reads each frame's last layout pass (a ResizeObserver tick 400 levels deep, self-checked against a second-pass adversary), not painted pixels; no per-frame screenshot or CDP frame-stepping check backs it yet. | open |
+| 2026-10-25 | Suspected, not reproduced: while following, a shrinking transcript viewport (composer growing to several lines) doesn't pin, since the virtualizer only reports total-size changes and the column observer watches the content, not the viewport. Fix if real: also observe the viewport in `use-transcript-scroll.ts`, with an S8 step first. | open |
 | 2026-10-25 | All harnesses: restart cleanup after a Zenro crash checks the recorded leader before each signal, but a group id can still be reused between the last check and `killpg` (macOS start times are whole seconds). Real fix needs kernel containment: one cgroup per run on Linux (`cgroup.kill`), something equivalent or none on the Mac. Design step for Zain. | open |
 | 2026-10-25 | pi recovery correlates by prompt text and timestamps; a clock rollback between turns can match an earlier turn's answer. Fix: record a durable transcript boundary (e.g. session file length) before dispatch and correlate after it. Documented in `crates/adapter-pi/PROTOCOL.md`. | open |
 | 2026-10-25 | Session panel: the Branch row appears ~60 ms after a chat opens (when the diff arrives) and pushes the rows below it down; the Tokens row of a chat id the server doesn't know shows "Counting…" forever instead of hiding. | open |
