@@ -1,14 +1,12 @@
 use rusqlite::Row;
 use zenro_contract::block::{Block, BlockKind};
-use zenro_contract::command::CommandStatus;
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, RunId};
-use zenro_contract::reconcile::RecoveryNote;
 use zenro_contract::run_end::EndReason;
 
 use crate::approval::status::parse_approval_status;
 use crate::command::receipt::parse_uuid;
-use crate::command::status::parse_status;
+use crate::history::block_user::{recovery_note, stored_attachments, user_status};
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::question::row::question_kind;
@@ -43,6 +41,7 @@ pub struct RawBlock {
     before_tokens: Option<i64>,
     after_tokens: Option<i64>,
     end_reason: Option<String>,
+    attachments: Option<String>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -76,6 +75,7 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         before_tokens: row.get(26)?,
         after_tokens: row.get(27)?,
         end_reason: row.get(28)?,
+        attachments: row.get(29)?,
     })
 }
 
@@ -85,6 +85,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             text: required(raw.text, &raw.block_id)?,
             status: user_status(raw.command_id.as_deref(), raw.command_status, &raw.block_id)?,
             recovery: recovery_note(raw.recovery_outcome, raw.recovery_evidence, &raw.block_id)?,
+            attachments: stored_attachments(raw.attachments)?,
         },
         "assistant_text" => BlockKind::AssistantText {
             text: required(raw.text, &raw.block_id)?,
@@ -155,7 +156,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
     })
 }
 
-fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {
+pub(crate) fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {
     value.ok_or_else(|| OpError::Persistence(format!("block {block_id} is missing a field")))
 }
 
@@ -163,35 +164,4 @@ fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {
 fn parse_stored<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, OpError> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
         .map_err(|_| OpError::Persistence(format!("unknown stored run value {text}")))
-}
-
-fn recovery_note(
-    outcome: Option<String>,
-    evidence: Option<String>,
-    block_id: &str,
-) -> Result<Option<RecoveryNote>, OpError> {
-    match (outcome, evidence) {
-        (None, None) => Ok(None),
-        (Some(outcome), Some(evidence)) => Ok(Some(RecoveryNote {
-            outcome: serde_json::from_value(serde_json::Value::String(outcome)).map_err(|_| {
-                OpError::Persistence(format!("block {block_id} has an unknown recovery outcome"))
-            })?,
-            evidence,
-        })),
-        _ => Err(OpError::Persistence(format!(
-            "block {block_id} has half a recovery note"
-        ))),
-    }
-}
-
-/* imported messages have no command; they were sent */
-fn user_status(
-    command: Option<&str>,
-    status: Option<String>,
-    id: &str,
-) -> Result<CommandStatus, OpError> {
-    match (command, status) {
-        (None, None) => Ok(CommandStatus::Completed),
-        (_, status) => parse_status(&required(status, id)?),
-    }
 }

@@ -71,6 +71,8 @@ pub struct Delta {
 pub struct MessageFrame {
     #[serde(default)]
     pub parent_tool_use_id: Option<String>,
+    #[serde(default)]
+    pub uuid: Option<String>,
     #[serde(default, deserialize_with = "null_default")]
     pub message: MessageBody,
     #[serde(default)]

@@ -64,6 +64,12 @@ mod session_test_home;
 #[path = "session-tests.rs"]
 mod session_tests;
 mod stdin;
+#[path = "steer-held.rs"]
+mod steer_held;
+#[path = "steer-inbox.rs"]
+mod steer_inbox;
+#[path = "steer-ledger.rs"]
+mod steer_ledger;
 #[path = "subagent-tasks.rs"]
 mod subagent_tasks;
 #[cfg(test)]
@@ -74,7 +80,11 @@ mod timeouts;
 mod timestamp;
 mod transcript;
 mod turn;
+#[path = "turn-input.rs"]
+mod turn_input;
 mod usage;
+#[path = "usage-segments.rs"]
+mod usage_segments;
 mod verdict;
 mod wire;
 #[path = "wire-control.rs"]

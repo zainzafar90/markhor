@@ -1,3 +1,4 @@
+import { ATTACHMENT_OPTIONAL, ATTACHMENT_READERS } from "./attachment-fixture-kit.ts";
 import { readBlock } from "./block-contract.ts";
 import { readBrowsePage } from "./browse-contract.ts";
 import { readChatFindResults } from "./chat-find-contract.ts";
@@ -79,6 +80,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...HUB_READERS,
   ...COMPOSER_READERS,
   ...FIND_READERS,
+  ...ATTACHMENT_READERS,
   ...IMPORT_READERS,
 };
 
@@ -108,4 +110,5 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "project-clone.json": ["name", "default_harness"],
   "project-update.json": ["name", "default_harness", "references"],
   "publish-request.json": ["message"],
+  ...ATTACHMENT_OPTIONAL,
 };

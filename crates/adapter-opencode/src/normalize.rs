@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use zenro_contract::adapter::AdapterEvent;
 
 use crate::approval::Ask;
-use crate::bus::{BusEvent, Frame, Kind, Native};
+use crate::bus::{BusEvent, Frame, Kind, Native, SteerNote};
 use crate::context_window::{compacted, step_fill};
 use crate::payload::Tokens;
 
@@ -17,6 +17,7 @@ pub struct Step {
     pub relevant: bool,
     pub events: Vec<AdapterEvent>,
     pub ask: Option<Ask>,
+    pub steer: Option<SteerNote>,
     pub end: Option<Native>,
 }
 
@@ -108,7 +109,12 @@ impl Normalizer {
         let mut step = Step::relevant(Vec::new());
 
         match event {
-            BusEvent::ExecutionStarted => self.started = true,
+            BusEvent::ExecutionStarted => {
+                self.started = true;
+                step.steer = Some(SteerNote::Resumed);
+            }
+            BusEvent::InboxDelivered(id) => step.steer = Some(SteerNote::Delivered(id)),
+            BusEvent::InboxCancelled(id) => step.steer = Some(SteerNote::Cancelled(id)),
             BusEvent::ExecutionEnded(native) if self.started => step.end = Some(native),
             BusEvent::ExecutionEnded(_) => tracing::debug!("ignored terminal frame before start"),
             BusEvent::StepEnded { message, tokens } => {
@@ -156,6 +162,7 @@ impl Step {
             relevant: true,
             events,
             ask: None,
+            steer: None,
             end: None,
         }
     }

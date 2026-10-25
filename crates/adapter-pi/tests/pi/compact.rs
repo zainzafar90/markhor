@@ -8,6 +8,7 @@ async fn compact_sends_pi_compact_reports_it_once_and_ends_on_the_stats() {
     let fake = fake("compact", "compact-turn.jsonl");
     let request = TurnRequest {
         text: COMPACT_COMMAND.to_owned(),
+        images: Vec::new(),
         ..fake.request(false, None)
     };
 

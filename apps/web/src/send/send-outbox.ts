@@ -1,34 +1,24 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ZenroApi } from "../api/zenro-api.ts";
-import { decideSendReply, type RefreshTarget } from "./send-decision.ts";
+import { attemptSend, type OutboxOptions } from "./send-attempt.ts";
 import {
+  commandExtras,
   interruptCommand,
+  NO_EXTRAS,
   pendingSend,
   queueNextCommand,
-  stateAfter,
+  recordCommand,
   type OutboxEntry,
   type PendingSend,
+  type SendExtras,
 } from "./send-entry.ts";
-import { listStoredSends, saveSendRecord, type StorageLike } from "./send-record.ts";
+import { listStoredSends, saveSendRecord } from "./send-record.ts";
 
-export type OutboxClock = {
-  now(): number;
-  setTimeout(run: () => void, ms: number): unknown;
-  clearTimeout(handle: unknown): void;
-};
-
-export type OutboxOptions = {
-  api: Pick<ZenroApi, "submitCommand">;
-  storage: StorageLike;
-  clock: OutboxClock;
-  onUnauthorized(): void;
-  onRefresh(target: RefreshTarget, conversationId: string): void;
-};
+export type { OutboxClock, OutboxOptions } from "./send-attempt.ts";
 
 export type Outbox = ReturnType<typeof createOutbox>;
 
 export function createOutbox(options: OutboxOptions) {
-  const { api, storage, clock } = options;
+  const { storage, clock } = options;
   const entries = new Map<string, OutboxEntry>();
   const timers = new Map<string, unknown>();
   const listeners = new Set<() => void>();
@@ -68,48 +58,8 @@ export function createOutbox(options: OutboxOptions) {
     publish();
   }
 
-  async function attempt(commandId: string, attemptIndex: number): Promise<void> {
-    const entry = entries.get(commandId);
-
-    if (entry?.kind !== "pending") {
-      return;
-    }
-
-    put({ ...entry, state: { kind: "sending", attempt: attemptIndex } }, commandId);
-
-    const result = await api.submitCommand(entry.conversationId, entry.command);
-    const current = entries.get(commandId);
-
-    /* settled by its event or discarded meanwhile */
-    if (current?.kind !== "pending" || current.state.kind !== "sending") {
-      return;
-    }
-
-    const decision = decideSendReply(result, attemptIndex, commandId);
-    const finished = decision.kind === "accepted" || decision.kind === "rejected";
-
-    if (finished && current.storageKey !== null) {
-      storage.removeItem(current.storageKey);
-    }
-
-    put({ ...current, state: stateAfter(decision, attemptIndex, clock.now()) }, commandId);
-
-    if (decision.kind === "retry") {
-      const retry = (): void => {
-        timers.delete(commandId);
-        void attempt(commandId, attemptIndex + 1);
-      };
-
-      timers.set(commandId, clock.setTimeout(retry, decision.delayMs));
-    }
-
-    if (decision.kind === "rejected") {
-      options.onRefresh(decision.refresh, current.conversationId);
-    }
-
-    if (decision.kind === "blocked" && decision.code === "unauthorized") {
-      options.onUnauthorized();
-    }
+  function attempt(commandId: string, attemptIndex: number): Promise<void> {
+    return attemptSend({ ...options, entries, timers, put }, commandId, attemptIndex);
   }
 
   function enqueue(entry: PendingSend): PendingSend {
@@ -125,6 +75,7 @@ export function createOutbox(options: OutboxOptions) {
     text: string,
     environmentId: string,
     model: string | null = null,
+    extras: SendExtras = NO_EXTRAS,
   ): PendingSend {
     const commandId = uuidV7();
     const storageKey = saveSendRecord(storage, environmentId, {
@@ -133,8 +84,9 @@ export function createOutbox(options: OutboxOptions) {
       kind: "queue_next",
       text,
       model,
+      ...extras,
     });
-    const command = queueNextCommand(commandId, text, model, environmentId);
+    const command = queueNextCommand(commandId, text, model, environmentId, extras);
 
     return enqueue(pendingSend(conversationId, environmentId, storageKey, command));
   }
@@ -158,8 +110,12 @@ export function createOutbox(options: OutboxOptions) {
       const entry = entries.get(key);
 
       if (entry?.kind === "pending") {
+        const { command } = entry;
+
         discard(key);
-        send(entry.conversationId, entry.command.text, environmentId, entry.command.settings.model);
+        send(entry.conversationId, command.text, environmentId, command.settings.model, {
+          ...commandExtras(command),
+        });
       }
     },
     resumeUnauthorized(): void {
@@ -179,14 +135,15 @@ export function createOutbox(options: OutboxOptions) {
           put(stored, stored.storageKey);
         } else if (!entries.has(stored.record.command_id)) {
           const { record, environmentId, storageKey } = stored;
-          const command = queueNextCommand(
-            record.command_id,
-            record.text,
-            record.model,
-            environmentId,
-          );
 
-          enqueue(pendingSend(record.conversation_id, environmentId, storageKey, command));
+          enqueue(
+            pendingSend(
+              record.conversation_id,
+              environmentId,
+              storageKey,
+              recordCommand(record, environmentId),
+            ),
+          );
         }
       }
     },

@@ -7,6 +7,7 @@ pub mod agent_commands;
 pub mod agent_controls;
 #[path = "agent-version.rs"]
 pub mod agent_version;
+pub mod attachment;
 pub mod block;
 pub mod browse;
 #[path = "chat-find.rs"]
@@ -61,6 +62,8 @@ pub mod stderr_tail;
 pub mod timeline;
 #[path = "todo-list.rs"]
 pub mod todo_list;
+#[path = "turn-input.rs"]
+pub mod turn_input;
 pub mod usage;
 #[path = "usage-limits.rs"]
 pub mod usage_limits;

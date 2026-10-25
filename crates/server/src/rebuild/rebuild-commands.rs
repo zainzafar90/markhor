@@ -1,0 +1,52 @@
+use rusqlite::Connection;
+use zenro_contract::block::user_block_id;
+use zenro_contract::command::{CommandKind, CommandStatus};
+use zenro_contract::event::AcceptedCommand;
+
+use crate::history::block_write::move_block_to_end;
+use crate::op_error::OpError;
+use crate::rebuild::blocks::{EventRow, user_block};
+use crate::rebuild::state::{insert_command, set_conversation};
+use crate::run::steer::{mark_delivered, mark_requeued};
+
+const NEXT_POSITION: &str = "next_queue_position = next_queue_position + 1";
+
+/* mirrors accept: interrupt, steer, queue */
+pub fn replay_accepted(
+    conn: &Connection,
+    row: &EventRow,
+    accepted: AcceptedCommand,
+) -> Result<(), OpError> {
+    let receipt = &accepted.receipt;
+
+    match receipt.kind {
+        CommandKind::Interrupt => insert_command(conn, receipt, CommandStatus::Completed),
+        CommandKind::Steer => {
+            insert_command(conn, receipt, CommandStatus::Steering)?;
+            user_block(conn, row, receipt.command_id, accepted.text, &[])
+        }
+        CommandKind::QueueNext => {
+            insert_command(conn, receipt, CommandStatus::Queued)?;
+            set_conversation(conn, row.conversation_id, NEXT_POSITION, None)?;
+            user_block(
+                conn,
+                row,
+                receipt.command_id,
+                accepted.text,
+                &accepted.attachments,
+            )
+        }
+    }
+}
+
+pub fn replay_requeued(conn: &Connection, row: &EventRow, position: u64) -> Result<(), OpError> {
+    mark_requeued(conn, row.command()?, position)?;
+    set_conversation(conn, row.conversation_id, NEXT_POSITION, None)
+}
+
+pub fn replay_delivered(conn: &Connection, row: &EventRow) -> Result<(), OpError> {
+    let command_id = row.command()?;
+
+    mark_delivered(conn, command_id)?;
+    move_block_to_end(conn, row.conversation_id, &user_block_id(command_id))
+}

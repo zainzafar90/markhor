@@ -29,6 +29,10 @@ mod normalize;
 #[cfg(test)]
 mod normalize_tests;
 mod payload;
+#[path = "prompt-api.rs"]
+mod prompt_api;
+#[path = "prompt-files.rs"]
+mod prompt_files;
 #[path = "prompt-id.rs"]
 mod prompt_id;
 mod ready;
@@ -47,6 +51,10 @@ mod server_diagnostics;
 mod server_start;
 mod setup;
 mod sse;
+#[path = "steer-drive.rs"]
+mod steer_drive;
+#[path = "steer-inbox.rs"]
+mod steer_inbox;
 mod subagents;
 mod turn;
 #[path = "turn-controls.rs"]

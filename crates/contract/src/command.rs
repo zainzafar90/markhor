@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::harness::Harness;
-use crate::ids::{CommandId, ConversationId, EnvironmentId, Revision, RunId, Seq};
+use crate::ids::{AttachmentId, CommandId, ConversationId, EnvironmentId, Revision, RunId, Seq};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -40,17 +40,35 @@ pub struct SubmitCommand {
     pub expected_run_id: Option<RunId>,
     #[serde(default)]
     pub expected_environment_id: Option<EnvironmentId>,
+    /* uploaded first; the send carries ids only */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachments: Vec<AttachmentId>,
+    /* the model cannot see images: send paths */
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub images_as_files: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 impl SubmitCommand {
+    /* text-only commands keep their v1 fingerprint */
     pub fn fingerprint(&self, conversation_id: ConversationId) -> String {
-        fingerprint(
+        let mut canonical = canonical(
             conversation_id,
             self.kind,
             &self.text,
             self.settings.model.as_deref(),
             self.expected_run_id,
-        )
+        );
+
+        if !self.attachments.is_empty() || self.images_as_files {
+            canonical.push(serde_json::json!(self.attachments));
+            canonical.push(serde_json::json!(self.images_as_files));
+        }
+
+        digest(&canonical)
     }
 }
 
@@ -61,16 +79,34 @@ pub fn fingerprint(
     model: Option<&str>,
     expected_run_id: Option<RunId>,
 ) -> String {
-    let canonical = serde_json::json!([
-        "zenro.cmd.v1",
+    digest(&canonical(
         conversation_id,
-        kind.as_str(),
+        kind,
         text,
         model,
         expected_run_id,
-    ]);
+    ))
+}
 
-    let digest = Sha256::digest(canonical.to_string().as_bytes());
+fn canonical(
+    conversation_id: ConversationId,
+    kind: CommandKind,
+    text: &str,
+    model: Option<&str>,
+    expected_run_id: Option<RunId>,
+) -> Vec<serde_json::Value> {
+    vec![
+        serde_json::json!("zenro.cmd.v1"),
+        serde_json::json!(conversation_id),
+        serde_json::json!(kind.as_str()),
+        serde_json::json!(text),
+        serde_json::json!(model),
+        serde_json::json!(expected_run_id),
+    ]
+}
+
+fn digest(canonical: &[serde_json::Value]) -> String {
+    let digest = Sha256::digest(serde_json::Value::from(canonical).to_string().as_bytes());
 
     digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }
@@ -86,13 +122,17 @@ pub enum CommandStatus {
     Interrupted,
     DispatchUnknown,
     Cancelled,
+    /* a stored steer the agent has not taken */
+    Steering,
+    /* the agent took the steer into its turn */
+    Delivered,
 }
 
 impl CommandStatus {
     pub fn is_terminal(self) -> bool {
         matches!(
             self,
-            Self::Completed | Self::Failed | Self::Interrupted | Self::Cancelled
+            Self::Completed | Self::Failed | Self::Interrupted | Self::Cancelled | Self::Delivered
         )
     }
 }

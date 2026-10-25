@@ -4,11 +4,13 @@ use zenro_contract::block::{compaction_block_id, notice_block_id};
 use super::Pump;
 use crate::approval::request::record_approval;
 use crate::dispatch::outcome::outcome_from_end;
+use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::question::request::record_question;
 use crate::run::context::{record_compacted, record_context};
 use crate::run::notice::record_notice;
 use crate::run::record::{DeltaKind, RunOutcome, record_started};
+use crate::run::steer::record_steer_delivered;
 use crate::run::tools::{record_tool_call, record_tool_result};
 use crate::run::usage::record_usage;
 use crate::usage::limits_record::record_run_limits;
@@ -93,6 +95,11 @@ impl Pump<'_> {
             }
             AdapterEvent::LimitsObserved(seen) => {
                 self.write(move |tx| record_run_limits(tx, &scope, seen))
+                    .await?;
+            }
+            AdapterEvent::SteerDelivered { command_id } => {
+                self.break_text().await?;
+                self.write(move |tx| record_steer_delivered(tx, &scope, command_id, &now(tx)?))
                     .await?;
             }
             AdapterEvent::Parked => self.parked = true,

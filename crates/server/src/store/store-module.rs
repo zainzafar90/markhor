@@ -14,6 +14,8 @@ pub mod restore;
 pub mod restore_stage;
 #[path = "store-schema.rs"]
 pub mod schema;
+#[path = "store-schema-attachments.rs"]
+pub mod schema_attachments;
 #[path = "store-schema-controls.rs"]
 pub mod schema_controls;
 #[path = "store-schema-harness.rs"]

@@ -7,13 +7,14 @@ use crate::chat_settings::Subagents;
 use crate::context_window::{Compaction, ContextFill, is_compact_command};
 use std::path::Path;
 
-use crate::ids::{ConversationId, NativeSessionId, RunId};
+use crate::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
-use crate::question::{AgentQuestion, AnswerItem};
+use crate::question::AgentQuestion;
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 use crate::run_end::{EndReason, RunNotice};
 use crate::session_store::SessionStore;
+pub use crate::turn_input::{ApprovalDecision, QuestionAnswer, SteerInput, TurnImage};
 use crate::usage::Usage;
 use crate::usage_limits::{LimitsSource, ObservedLimits};
 use crate::warm::{WarmActivity, WarmRelease, released};
@@ -32,6 +33,8 @@ pub struct TurnRequest {
     pub conversation_id: ConversationId,
     pub cwd: String,
     pub text: String,
+    /* native image input; files ride in text */
+    pub images: Vec<TurnImage>,
     pub model: Option<String>,
     pub native_session_id: NativeSessionId,
     pub resume: bool,
@@ -91,6 +94,10 @@ pub enum AdapterEvent {
         native_id: String,
         questions: Vec<AgentQuestion>,
     },
+    /* the agent took this steer into the turn */
+    SteerDelivered {
+        command_id: CommandId,
+    },
     /* sent just before a Completed end */
     Parked,
     /* shown in the chat as its own line */
@@ -101,20 +108,6 @@ pub enum AdapterEvent {
         status: TurnEndStatus,
         error: Option<String>,
     },
-}
-
-/* skipped: decline it the agent's own way */
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct QuestionAnswer {
-    pub native_id: String,
-    pub answers: Vec<AnswerItem>,
-    pub skipped: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ApprovalDecision {
-    pub native_id: String,
-    pub allow: bool,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -132,6 +125,8 @@ pub struct TurnHandle {
     pub interrupt: watch::Sender<bool>,
     pub decisions: mpsc::Sender<ApprovalDecision>,
     pub answers: mpsc::Sender<QuestionAnswer>,
+    /* undelivered at end: the server requeues them */
+    pub steers: mpsc::Sender<SteerInput>,
     /* the agent's process group, for crash cleanup */
     pub process_group: Option<u32>,
 }

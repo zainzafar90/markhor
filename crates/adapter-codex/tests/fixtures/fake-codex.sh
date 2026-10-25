@@ -2,7 +2,8 @@
 # Fake Codex app-server. Never the real one.
 # FAKE_CODEX_LOG_DIR: where args, cwd, stdin and pids go.
 # FAKE_CODEX_FRAMES: jsonl replayed after turn/start; {{thread}} becomes the id,
-#   a WAIT line logs the next stdin line before going on, SLEEP n pauses.
+#   a WAIT line logs the next stdin line before going on, SLEEP n pauses; frames
+#   after a WAIT get its id as {{id}} and its clientUserMessageId as {{client}}.
 # FAKE_CODEX_USER_AGENT, FAKE_CODEX_STDERR, FAKE_CODEX_EXIT (crash mode),
 #   FAKE_CODEX_RESUME_ERROR: the first thread/resume fails with it.
 # FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | stubborn | history | probe | warm.
@@ -25,11 +26,17 @@ thread="019a0000-0000-7000-8000-00000000c0de"
 emit() { printf '%s\n' "$1"; }
 rid() { printf '%s' "$1" | sed 's/^{"id":\([0-9]*\).*/\1/'; }
 take() { read -r line || exit 3; printf '%s\n' "$line" >> "$log/stdin"; }
+nid() { printf '%s' "$1" | sed -n 's/^{"id":\([0-9]*\),.*/\1/p'; }
+cid() { printf '%s' "$1" | sed -n 's/.*"clientUserMessageId":"\([0-9a-f-]*\)".*/\1/p'; }
 replay() {
+  id=; client=
   while IFS= read -r frame <&3; do
-    if [ "$frame" = WAIT ]; then take
+    if [ "$frame" = WAIT ]; then
+      take; id=$(nid "$line"); client=$(cid "$line")
     elif [ "${frame#SLEEP }" != "$frame" ]; then sleep "${frame#SLEEP }"
-    else printf '%s\n' "$frame" | sed "s/{{thread}}/$thread/g"; fi
+    else
+      printf '%s\n' "$frame" | sed -e "s/{{thread}}/$thread/g" -e "s/{{id}}/$id/g" -e "s/{{client}}/$client/g"
+    fi
   done 3< "$FAKE_CODEX_FRAMES"
 }
 

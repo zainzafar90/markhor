@@ -30,6 +30,8 @@ export type EventBody =
   | ConversationEventBody
   | { type: "command.accepted"; data: AcceptedCommand }
   | { type: "command.resolved"; data: { action: ResolveAction } }
+  | { type: "command.requeued"; data: { queue_position: number } }
+  | { type: "run.steer_delivered"; data: Record<string, never> }
   | { type: "queue.paused" | "queue.resumed"; data: { reason: string } }
   | { type: "run.started"; data: { native_session_id: string; model: string } }
   | { type: "run.text" | "run.reasoning"; data: { block_id: string; text: string } }
@@ -86,6 +88,13 @@ function readBody(type: string, value: unknown): EventBody {
     }
     case "command.resolved": {
       return { type, data: { action: exact(["action"]).oneOf("action", RESOLVE_ACTIONS) } };
+    }
+    case "command.requeued": {
+      return { type, data: { queue_position: exact(["queue_position"]).uint("queue_position") } };
+    }
+    case "run.steer_delivered": {
+      exact([]);
+      return { type, data: {} };
     }
     case "queue.paused":
     case "queue.resumed":

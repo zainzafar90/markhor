@@ -12,6 +12,7 @@ import { useChatFind } from "../find/use-chat-find.ts";
 import { ImportBanner, TerminalWarning } from "../import/import-banner.tsx";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
+import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { TodoPanel } from "../todo/todo-panel.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
@@ -62,7 +63,9 @@ function ConversationView(props: {
       <ImportBanner conversationId={props.conversationId} />
       {summary?.worktree_id && <SetupRunBlock conversationId={props.conversationId} />}
       <FindContext value={find}>
-        <TranscriptView store={store} find={find} />
+        <ChatHarnessContext value={summary?.harness ?? null}>
+          <TranscriptView store={store} find={find} />
+        </ChatHarnessContext>
       </FindContext>
       <TerminalWarning conversationId={props.conversationId} />
       <TodoPanel conversationId={props.conversationId} store={store} />

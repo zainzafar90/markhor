@@ -1,38 +1,30 @@
-import {
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type FormEvent,
-  type MouseEvent,
-  type ReactElement,
-} from "react";
+import { useId, useRef, useState, type FormEvent, type MouseEvent, type ReactElement } from "react";
 
-import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
-import { ContextIndicator } from "../context/context-indicator.tsx";
+import { useSyncSnapshot } from "../app/app-context.tsx";
+import { AttachmentStrip } from "../attachments/attachment-strip.tsx";
+import { ImagesNote } from "../attachments/images-note.tsx";
+import { useAttachmentIntake } from "../attachments/use-attachment-intake.ts";
+import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { AgentControls } from "../contract/agent-controls-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
-import { ComposerControls } from "../controls/composer-controls.tsx";
 import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
+import { SteerNotice } from "../steer/steer-notice.tsx";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import { composerKeyDown } from "./composer-keydown.ts";
+import { ComposerBar } from "./composer-bar.tsx";
 import { ComposerContext } from "./composer-context.tsx";
-import { sendChatMessage } from "./composer-send.ts";
-import { RecallButton } from "./history/recall-button.tsx";
+import { composerKeyDown } from "./composer-keydown.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
 import { useComposerMenu } from "./menu/use-composer-menu.ts";
-import { StashMenu } from "./stash/stash-menu.tsx";
 import { useComposerStash } from "./stash/use-composer-stash.ts";
+import { useComposerSubmit } from "./use-composer-submit.ts";
 import { useComposerText } from "./use-composer-text.ts";
 import "../styles/composer-menu.css";
-
-type SendError = { kind: "none" } | { kind: "failed"; message: string };
 
 export function Composer(props: {
   store: TranscriptStore;
@@ -43,19 +35,26 @@ export function Composer(props: {
   controls: AgentControls | null;
   workspace: ChatWorkspace;
 }): ReactElement {
-  const session = useAppSession();
-  const { environment, connection } = useSyncSnapshot();
+  const { connection } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
   const inputId = useId();
   const form = useRef<HTMLFormElement>(null);
   const draft = useComposerText(props.conversationId);
   const { text, input, handlers } = draft;
-  const [error, setError] = useState<SendError>({ kind: "none" });
   const chat = useChatModel(props.conversationId, props.defaultModel);
   const controls = useChatControls(props.conversationId, props.controls);
-  const lastRun = useSyncExternalStore(props.store.blocks.subscribeAny, props.store.runClock.model);
   const history = usePromptHistory(props.store, text);
   const stash = useComposerStash(draft, props.conversationId);
+  const tiles = useStagedTiles(props.conversationId);
+  const intake = useAttachmentIntake(props.conversationId, input);
+  const [imagesAsFiles, setImagesAsFiles] = useState(false);
+  const submit = useComposerSubmit({
+    store: props.store,
+    harness: props.harness,
+    draft,
+    model: chat.send,
+    imagesAsFiles,
+  });
   const menu = useComposerMenu({
     draft,
     conversationId: props.conversationId,
@@ -64,25 +63,18 @@ export function Composer(props: {
     runZenro: (id) => (id === "model" ? openModelPicker() : stash.show()),
   });
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
-  const shownError = error.kind === "failed" ? error.message : settingError;
-  const canSend = text.trim() !== "" && environment !== null;
+  const shownError = submit.error ?? settingError;
+  const onKeyDown = composerKeyDown({
+    draft,
+    menu,
+    history,
+    send: submit.submit,
+    stash: stash.stashDraft,
+  });
 
-  function send(event?: FormEvent): void {
-    event?.preventDefault();
-
-    if (!canSend) {
-      return;
-    }
-
-    const result = sendChatMessage(session, props.store, text, chat.send);
-
-    if (result.kind === "failed") {
-      setError(result);
-      return;
-    }
-
-    draft.set("");
-    setError({ kind: "none" });
+  function send(event: FormEvent): void {
+    event.preventDefault();
+    submit.submit(false);
   }
 
   /* a click on the box's chrome focuses the text */
@@ -98,15 +90,17 @@ export function Composer(props: {
     }
   }
 
-  function stop(): void {
-    if (activeRunId && environment) {
-      session.outbox.interrupt(props.conversationId, activeRunId, environment.environment_id);
-    }
-  }
-
   return (
-    <form ref={form} className="composer" onSubmit={send} onMouseDown={focusInput}>
+    <form
+      ref={form}
+      className={intake.dragging ? "composer composer-dropping" : "composer"}
+      data-testid="composer"
+      onSubmit={send}
+      onMouseDown={focusInput}
+      {...intake.drop}
+    >
       <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
+      <AttachmentStrip conversationId={props.conversationId} tiles={tiles} />
       <label htmlFor={inputId} className="visually-hidden">
         Message
       </label>
@@ -132,53 +126,43 @@ export function Composer(props: {
         onBlur={handlers.onBlur}
         onCompositionStart={handlers.onCompositionStart}
         onCompositionEnd={handlers.onCompositionEnd}
-        onKeyDown={composerKeyDown({ draft, menu, history, send, stash: stash.stashDraft })}
+        onPaste={intake.onPaste}
+        onKeyDown={(event) => {
+          intake.onKeyDown(event);
+          onKeyDown(event);
+        }}
       />
       {menu.visible && <ComposerMenuPopover menu={menu} anchor={form} />}
+      <ImagesNote tiles={tiles} asFiles={imagesAsFiles} onAsFiles={setImagesAsFiles} />
+      <SteerNotice
+        state={submit.steer.state}
+        onSendAsNew={submit.sendAsNew}
+        onDismiss={submit.steer.clear}
+      />
       {shownError !== null && (
         <p role="alert" className="message-error composer-error">
           {shownError}
         </p>
       )}
       <p role="status" className="composer-notice">
-        {stash.stash.notice}
+        {stash.stash.notice ?? intake.notice ?? submit.waiting}
       </p>
-      <div className="composer-bar">
-        {props.harness !== null && props.defaultModel !== null ? (
-          <ComposerControls
-            harness={props.harness}
-            chat={chat}
-            controls={controls}
-            lastRun={lastRun}
-          />
-        ) : (
-          <span className="composer-controls">{props.harness && HARNESS_LABEL[props.harness]}</span>
-        )}
-        <StashMenu
-          stash={stash.stash}
-          draft={text}
-          open={stash.open}
-          onOpen={stash.setOpen}
-          onSave={stash.save}
-          onRestore={stash.restore}
-        />
-        <RecallButton draft={draft} history={history} />
-        <ContextIndicator
-          conversationId={props.conversationId}
-          listed={props.workspace.summary !== null}
-        />
-        {activeRunId && (
-          <button type="button" className="button" onClick={stop}>
-            Stop
-          </button>
-        )}
-        <button type="submit" className="button primary" disabled={!canSend}>
-          Send
-          <kbd className="kbd" aria-hidden="true">
-            ↵
-          </kbd>
-        </button>
-      </div>
+      <ComposerBar
+        store={props.store}
+        conversationId={props.conversationId}
+        harness={props.harness}
+        defaultModel={props.defaultModel}
+        workspace={props.workspace}
+        chat={chat}
+        controls={controls}
+        draft={draft}
+        history={history}
+        stash={stash}
+        submit={submit}
+        running={activeRunId !== null}
+        onFiles={intake.add}
+        onNotice={intake.notify}
+      />
     </form>
   );
 }

@@ -9,6 +9,7 @@ import { mockAgentDefault } from "./mock-models.ts";
 import { askMockQuestion, expireMockQuestions } from "./mock-question.ts";
 import { answeredText, questionsFor } from "./mock-question-script.ts";
 import { crashSteps, recoverMockRun, recoveryFor } from "./mock-recovery.ts";
+import { steerSteps } from "./mock-steer.ts";
 import {
   AWAIT_APPROVAL,
   AWAIT_QUESTION,
@@ -53,6 +54,7 @@ export function startMockRun(
   let timer: ReturnType<typeof setTimeout> | null = null;
   let awaiting = false;
   let index = -1;
+  let parts = 0;
 
   function finish(end: RunEnd, error: string | null): void {
     conversation.activeRun = null;
@@ -178,6 +180,7 @@ export function startMockRun(
   conversation.activeRun = {
     runId,
     commandId: ids.commandId,
+    steer: (text) => steerSteps(steps, index + 1, runId, text, (parts += 1)),
     stop: () => {
       if (timer !== null || awaiting) {
         clearTimeout(timer ?? undefined);

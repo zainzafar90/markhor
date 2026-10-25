@@ -49,11 +49,11 @@ export async function runSwitchCycles(
     cyclesDone += 1;
 
     if (cyclesDone === warmupCycles) {
-      heapAfterWarmup = await client.heapUsedBytes();
+      heapAfterWarmup = await client.memoryBytes();
     }
   }
 
-  const heapAtEnd = await client.heapUsedBytes();
+  const heapAtEnd = await client.memoryBytes();
 
   return {
     cyclesPlanned: cycles,

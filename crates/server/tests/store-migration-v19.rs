@@ -44,7 +44,7 @@ async fn a_v18_server_gains_the_user_turn_index_and_keeps_its_turns() {
         .unwrap();
     let plan: String = conn.query_row(PLAN, [], |row| row.get(3)).unwrap();
 
-    assert_eq!(version, 23);
+    assert_eq!(version, 24);
     assert_eq!(turns.turns, 2);
     assert!(plan.contains("blocks_user_turns"), "{plan}");
 }

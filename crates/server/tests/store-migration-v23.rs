@@ -2,44 +2,42 @@
 
 mod support;
 
-use serde_json::json;
-use uuid::Uuid;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::draft_stash::StashTaken;
-use zenro_contract::ids::StashId;
 
 use support::recovery::database;
-use support::schema_undo_stash_restores::undo_v23;
 use support::server::TestServer;
 
 #[tokio::test]
-async fn a_v22_server_gains_restore_receipts_and_keeps_its_stashed_drafts() {
+async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_unknown() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let client = server.client();
-    let id = StashId::new_v7();
-    let saved = client
-        .post("/v1/stash", &json!({ "stash_id": id, "text": "before" }))
-        .await;
 
-    assert_eq!(saved.status, 200);
     server.stop();
-    undo_v23(&database(dir.path()));
+
+    let conn = database(dir.path());
+
+    conn.execute_batch(
+        "DROP TABLE push_subscription_owners;
+         UPDATE environment SET schema_version = 22;
+         INSERT INTO push_subscriptions VALUES ('old', 'https://push.test/old', 'key', 'auth', 'now');",
+    ).unwrap();
+    drop(conn);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let client = server.client();
-    let request = json!({ "request_id": Uuid::now_v7() });
-    let taken = client.post(&format!("/v1/stash/{id}/take"), &request).await;
-    let acked = client.post(&format!("/v1/stash/{id}/ack"), &request).await;
-    let version: i64 = database(dir.path())
+    let conn = database(dir.path());
+    let count: i64 = conn
+        .query_row("SELECT COUNT(*) FROM push_subscriptions", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    let version: i64 = conn
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)
         })
         .unwrap();
 
-    assert_eq!(version, 23);
-    assert_eq!(taken.json::<StashTaken>().text, "before");
-    assert_eq!(acked.status, 200);
+    assert_eq!(count, 0);
+    assert_eq!(version, 24);
 
     server.stop();
 }

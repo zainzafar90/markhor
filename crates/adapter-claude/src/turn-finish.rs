@@ -28,7 +28,7 @@ pub async fn finish(
     outcome: Outcome,
     (parking, events, timeouts): Parked<'_>,
 ) {
-    let parkable = request.keep_warm && !driver.plan_switched;
+    let parkable = request.keep_warm && !driver.plan_switched && driver.steering.settled();
 
     process.stdin = std::mem::replace(&mut driver.stdin, StdinLink::closed());
     process.carry = std::mem::take(&mut driver.carry);
@@ -60,7 +60,8 @@ pub async fn finish(
 
     stdin.close();
 
-    if !matches!(outcome, Outcome::Stopped(Stop::Result(_))) {
+    /* an unread steer must not run later */
+    if !matches!(outcome, Outcome::Stopped(Stop::Result(_))) || !driver.steering.settled() {
         group.kill();
     }
 

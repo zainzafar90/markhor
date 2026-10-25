@@ -91,4 +91,7 @@ pub struct EnvironmentInfo {
     pub journal_generation: JournalGeneration,
     pub seq: Seq,
     pub harnesses: Vec<Harness>,
+    /* harnesses whose agent can steer a live turn */
+    #[serde(default)]
+    pub steer_harnesses: Vec<Harness>,
 }

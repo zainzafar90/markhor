@@ -1,4 +1,8 @@
 import type { ZenroApi } from "../api/zenro-api.ts";
+import {
+  createAttachmentStaging,
+  type AttachmentStaging,
+} from "../attachments/attachment-staging.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { createOutbox, type Outbox, type OutboxClock } from "../send/send-outbox.ts";
 import type { StorageLike } from "../send/send-record.ts";
@@ -14,6 +18,8 @@ export type AppSession = {
   api: ZenroApi;
   sync: SyncSession;
   outbox: Outbox;
+  /* staged files per chat, per device */
+  staging: AttachmentStaging;
   preloader: ChatPreloader;
   reportUnauthorized(): void;
   dispose(): void;
@@ -31,7 +37,15 @@ export type AppSessionOptions = {
 
 /* wires sends, transcripts and the event stream */
 export function createAppSession(options: AppSessionOptions): AppSession {
+  const staging = createAttachmentStaging({
+    api: options.api,
+    clock: options.clock,
+    storage: options.storage,
+    scope: options.environment.key,
+    now: () => options.clock.now(),
+  });
   const outbox = createOutbox({
+    uploads: staging,
     api: options.api,
     storage: options.storage,
     clock: options.clock,
@@ -62,6 +76,7 @@ export function createAppSession(options: AppSessionOptions): AppSession {
     api: options.api,
     sync,
     outbox,
+    staging,
     preloader,
     reportUnauthorized: options.onUnauthorized,
     dispose: () => {

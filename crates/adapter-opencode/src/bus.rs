@@ -71,7 +71,17 @@ pub enum BusEvent {
     ChildCreated {
         parent: String,
     },
+    InboxDelivered(String),
+    InboxCancelled(String),
     Ignored,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SteerNote {
+    Delivered(String),
+    Cancelled(String),
+    /* a new execution owns the held end */
+    Resumed,
 }
 
 /* Permission.Request has no tool input */

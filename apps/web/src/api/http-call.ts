@@ -14,13 +14,16 @@ export type HttpApiOptions = {
 export type Decode<T> = (text: string) => Parsed<T>;
 
 export type HttpCall = <T>(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PUT",
   path: string,
   decode: Decode<T>,
   body?: unknown,
   timeoutMs?: number,
   signal?: AbortSignal,
 ) => Promise<ApiResult<T>>;
+
+/* binary GET: attachment bytes */
+export type BlobCall = (path: string) => Promise<ApiResult<Blob>>;
 
 export function json<T>(read: (value: unknown) => T): Decode<T> {
   return (text) => parseJsonText(read, text);
@@ -43,6 +46,10 @@ async function toResult<T>(response: Response, decode: Decode<T>): Promise<ApiRe
       : { kind: "unknown", reason: `HTTP ${response.status} with invalid body (${parsed.error})` };
   }
 
+  return toRejection(response, text);
+}
+
+function toRejection(response: Response, text: string): ApiResult<never> {
   const error = parseJsonText(readErrorReply, text);
 
   if (!error.ok) {
@@ -67,30 +74,62 @@ function networkReason(error: unknown): string {
     : "network error";
 }
 
-export function createHttpCall(options: HttpApiOptions, fetcher: typeof fetch): HttpCall {
-  function headers(hasBody: boolean): Headers {
-    const result = new Headers({ Accept: "application/json" });
-    const token = options.token();
-
-    if (token) {
-      result.set("Authorization", `Bearer ${token}`);
-    }
-
-    if (hasBody) {
-      result.set("Content-Type", "application/json");
-    }
-
-    return result;
+/* a Blob goes raw: attachment chunks */
+function requestBody(body: unknown): BodyInit | undefined {
+  if (body === undefined || body instanceof Blob) {
+    return body;
   }
 
+  return JSON.stringify(body);
+}
+
+function contentType(body: unknown): boolean | string {
+  return body instanceof Blob ? "application/octet-stream" : body !== undefined;
+}
+
+function authHeaders(options: HttpApiOptions, body: boolean | string): Headers {
+  const result = new Headers({ Accept: "application/json" });
+  const token = options.token();
+
+  if (token) {
+    result.set("Authorization", `Bearer ${token}`);
+  }
+
+  if (body !== false) {
+    result.set("Content-Type", body === true ? "application/json" : body);
+  }
+
+  return result;
+}
+
+export function createBlobCall(options: HttpApiOptions, fetcher: typeof fetch): BlobCall {
+  return async (path) => {
+    try {
+      const response = await fetcher(`${options.baseUrl}${path}`, {
+        headers: authHeaders(options, false),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+
+      if (!response.ok) {
+        return toRejection(response, await response.text());
+      }
+
+      return { kind: "ok", status: response.status, value: await response.blob() };
+    } catch (error) {
+      return { kind: "unknown", reason: networkReason(error) };
+    }
+  };
+}
+
+export function createHttpCall(options: HttpApiOptions, fetcher: typeof fetch): HttpCall {
   return async (method, path, decode, body, timeoutMs = REQUEST_TIMEOUT_MS, signal) => {
     let response: Response;
 
     try {
       response = await fetcher(`${options.baseUrl}${path}`, {
         method,
-        headers: headers(body !== undefined),
-        body: body === undefined ? undefined : JSON.stringify(body),
+        headers: authHeaders(options, contentType(body)),
+        body: requestBody(body),
         signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(signal ? [signal] : [])]),
       });
     } catch (error) {

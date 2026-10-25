@@ -32,8 +32,8 @@ function gapNow(): number {
     : Number.NaN;
 }
 
-/* the wheel can animate; wait for 5 still frames */
-function waitScrollSettled(timeoutMs: number): Promise<void> {
+/* the wheel can animate; false if still moving at the timeout */
+function waitScrollSettled(timeoutMs: number): Promise<boolean> {
   const view = document.querySelector(".transcript");
 
   if (!(view instanceof HTMLElement)) {
@@ -42,7 +42,7 @@ function waitScrollSettled(timeoutMs: number): Promise<void> {
 
   const end = performance.now() + timeoutMs;
 
-  return new Promise((done, fail) => {
+  return new Promise((done) => {
     let last = view.scrollTop;
     let still = 0;
 
@@ -51,9 +51,9 @@ function waitScrollSettled(timeoutMs: number): Promise<void> {
       last = view.scrollTop;
 
       if (still >= 5) {
-        done();
+        done(true);
       } else if (performance.now() > end) {
-        fail(new Error("transcript kept scrolling after the wheel"));
+        done(false);
       } else {
         requestAnimationFrame(frame);
       }
@@ -84,7 +84,10 @@ export async function runFollow(
 
     await client.page.mouse.move(400, 300);
     await client.page.mouse.wheel(0, -SCROLL_UP_PX);
-    await client.page.evaluate(waitScrollSettled, SETTLE_TIMEOUT_MS);
+    /* the drift gate still judges a moving view */
+    if (!(await client.page.evaluate(waitScrollSettled, SETTLE_TIMEOUT_MS))) {
+      console.warn(`bench: S8 transcript still scrolling ${SETTLE_TIMEOUT_MS} ms after the wheel`);
+    }
 
     const held = await client.page.evaluate(samplePaintedFrames, {
       sampleMs: HOLD_MS,

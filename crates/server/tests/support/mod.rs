@@ -4,6 +4,8 @@
 pub mod agent_crash;
 #[path = "test-approval.rs"]
 pub mod approval;
+#[path = "test-attachment.rs"]
+pub mod attachment;
 #[path = "test-binary.rs"]
 pub mod binary;
 #[path = "test-client.rs"]
@@ -28,6 +30,8 @@ pub mod question;
 pub mod recovery;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
+#[path = "test-schema-undo-attachments.rs"]
+pub mod schema_undo_attachments;
 #[path = "test-schema-undo-import.rs"]
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]
@@ -48,6 +52,8 @@ pub mod server;
 pub mod snapshot;
 #[path = "test-sse.rs"]
 pub mod sse;
+#[path = "test-steer.rs"]
+pub mod steer;
 #[path = "test-usage-flow.rs"]
 pub mod usage_flow;
 #[path = "test-workspace.rs"]

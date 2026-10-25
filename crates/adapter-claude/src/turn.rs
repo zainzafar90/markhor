@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
@@ -17,6 +18,8 @@ use crate::parked_agent::ParkedClaude;
 use crate::process_owner::{ProcessOwner, owned_restart};
 use crate::session_lost::{Respawn, lost_session};
 use crate::stdin::StdinLink;
+use crate::steer_inbox::SteerInbox;
+use crate::turn_input::TurnInput;
 use crate::wire_control::user_message_line;
 
 #[path = "turn-finish.rs"]
@@ -25,7 +28,7 @@ mod finish;
 use finish::{finish, send_end};
 
 pub struct TurnSetup {
-    pub request: TurnRequest,
+    pub input: TurnInput,
     pub agent: Agent,
     pub parking: Arc<Parking<ParkedClaude>>,
     pub events: mpsc::Sender<AdapterEvent>,
@@ -47,7 +50,12 @@ type Channels = (
 
 pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
-        mut request,
+        input:
+            TurnInput {
+                mut request,
+                content,
+                steers,
+            },
         mut agent,
         parking,
         events,
@@ -62,6 +70,9 @@ pub async fn run_turn(setup: TurnSetup) {
     let mut channels: Channels = (interrupt, decisions, answers, shutdown);
     /* one fresh start after a lost session */
     let mut may_restart = request.resume;
+    let mut inbox = SteerInbox::default();
+
+    inbox.listen(steers);
 
     loop {
         if events.is_closed() {
@@ -79,8 +90,16 @@ pub async fn run_turn(setup: TurnSetup) {
             Ok(process) => process,
             Err(end) => return send_end(&events, Some(end)).await,
         };
-        let (driver, outcome) =
-            drive_prompt(&request, &mut process, &events, (channels, timeouts), warm).await;
+        let prompt = (&content, inbox);
+        let (driver, outcome) = drive_prompt(
+            &request,
+            prompt,
+            &mut process,
+            &events,
+            (channels, timeouts),
+            warm,
+        )
+        .await;
 
         if !(may_restart && !warm && lost_session(&outcome, &driver, &mut process).await) {
             let parked = (&parking, &events, timeouts);
@@ -89,6 +108,7 @@ pub async fn run_turn(setup: TurnSetup) {
         }
 
         may_restart = false;
+        inbox = driver.steering.inbox;
         channels = (
             driver.interrupt,
             driver.decisions,
@@ -120,6 +140,7 @@ pub async fn run_turn(setup: TurnSetup) {
 /* the prompt uuid is the run id */
 async fn drive_prompt(
     request: &TurnRequest,
+    (content, inbox): (&Value, SteerInbox),
     process: &mut ClaudeProcess,
     events: &mpsc::Sender<AdapterEvent>,
     (channels, timeouts): (Channels, Timeouts),
@@ -138,6 +159,7 @@ async fn drive_prompt(
     );
 
     driver.warm = warm;
+    driver.steering.inbox = inbox;
     driver.carry = std::mem::take(&mut process.carry);
 
     let resumed = match warm {
@@ -153,7 +175,7 @@ async fn drive_prompt(
         None => {
             driver
                 .stdin
-                .prompt(user_message_line(&request.text, &prompt));
+                .prompt(user_message_line(content.clone(), &prompt));
             driver
                 .drive(&mut process.stdout, &mut process.child, &process.group)
                 .await

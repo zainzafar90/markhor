@@ -1,28 +1,29 @@
 import { resolve } from "node:path";
-import { chromium } from "playwright";
-
+import { compareGroups } from "./bench-engine-runs.ts";
+import { closeLanes, engineFlag, launchLanes } from "./bench-engine.ts";
 import { importRun } from "./bench-import.ts";
-import { logGates } from "./bench-report.ts";
+import { logRows } from "./bench-report.ts";
 import { findArtifacts } from "./bench-server.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 
 /* S15 and S16 only, for quick import and to-do work */
 async function main(): Promise<number> {
-  const browser = await chromium.launch({ headless: true });
+  const engines = [engineFlag(process.argv.slice(2))];
+  const lanes = await launchLanes(engines);
 
   try {
-    const run = await importRun(browser, findArtifacts(ROOT));
+    const { rows, notes } = compareGroups(engines, [await importRun(lanes, findArtifacts(ROOT))]);
 
-    logGates(run.gates);
+    logRows(rows);
 
-    for (const note of run.notes) {
-      console.log(`note ${note.scenario} ${note.name}: ${note.value}`);
+    for (const note of notes) {
+      console.log(`note ${note.scenario} ${note.name}: ${note.chrome} / ${note.webkit}`);
     }
 
-    return run.gates.every((gate) => gate.pass) ? 0 : 1;
+    return rows.every((row) => row.verdict !== "fail") ? 0 : 1;
   } finally {
-    await browser.close();
+    await closeLanes(lanes);
   }
 }
 

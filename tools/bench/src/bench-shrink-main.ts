@@ -1,8 +1,8 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { chromium } from "playwright";
 
+import { engineFlag, launch } from "./bench-engine.ts";
 import { findArtifacts, startZenro } from "./bench-server.ts";
 import { runFollow } from "./scenario-follow.ts";
 import { runProbeCheck } from "./scenario-probe-check.ts";
@@ -15,7 +15,10 @@ const ROOT = resolve(import.meta.dirname, "../../..");
 const SAMPLE_MS = 8_000;
 
 function parseRuns(argv: readonly string[]): number {
-  const runs = Number(argv.find((arg) => arg !== "--") ?? "5");
+  const at = argv.indexOf("--engine");
+  const flag = at === -1 ? [] : [at, at + 1];
+  const rest = argv.filter((arg, index) => arg !== "--" && !flag.includes(index));
+  const runs = Number(rest[0] ?? "5");
 
   if (!Number.isInteger(runs) || runs < 1 || runs > 50) {
     throw new Error("runs must be a whole number from 1 to 50");
@@ -29,7 +32,7 @@ async function main(): Promise<void> {
   const runs = parseRuns(process.argv.slice(2));
   const artifacts = findArtifacts(ROOT);
   const dir = await mkdtemp(join(tmpdir(), "zenro-shrink-"));
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launch(engineFlag(process.argv.slice(2)));
   const server = await startZenro(artifacts, dir);
 
   try {

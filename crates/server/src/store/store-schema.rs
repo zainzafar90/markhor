@@ -1,4 +1,4 @@
-pub const SCHEMA_VERSION: i64 = 23;
+pub const SCHEMA_VERSION: i64 = 24;
 
 pub const DDL: &str = r#"
 CREATE TABLE environment (
@@ -73,7 +73,7 @@ CREATE TABLE command_states (
     conversation_id TEXT NOT NULL,
     queue_position INTEGER NOT NULL,
     status TEXT NOT NULL CHECK (status IN ('queued', 'dispatching', 'running', 'completed',
-        'failed', 'interrupted', 'dispatch_unknown', 'cancelled')),
+        'failed', 'interrupted', 'dispatch_unknown', 'cancelled', 'steering', 'delivered')),
     run_id TEXT UNIQUE,
     resolution TEXT CHECK (resolution IN ('cancel', 'mark_done'))
 );
