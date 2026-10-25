@@ -26,6 +26,9 @@ function noticeBody(event: ZenroEvent): string | null {
     case "run.question_asked": {
       return "Needs an answer";
     }
+    case "run.dispatch_unknown": {
+      return "Needs attention";
+    }
     default: {
       return null;
     }
