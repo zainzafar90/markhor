@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   type KeyboardEvent,
@@ -7,17 +6,13 @@ import {
   type RefObject,
 } from "react";
 
-import {
-  isOnScreen,
-  placeElement,
-  rectOf,
-  scrollMovesAnchor,
-  viewportSize,
-  type Align,
-} from "./placement.ts";
+import { useFollowAnchor } from "./menu-follow-anchor.ts";
+import { placeElement, type Align } from "./placement.ts";
 import { isRovingKey, rovingIndex, typeaheadIndex } from "./roving-keys.ts";
 
 export type MenuItem = {
+  /* stable across label changes: the row's key */
+  id: string;
   label: string;
   run(): void;
   hint?: string;
@@ -26,42 +21,6 @@ export type MenuItem = {
   /* set: a radio row, checked or not */
   checked?: boolean;
 };
-
-/* unrelated scrolling (a streaming transcript) is ignored */
-function useFollowAnchor(
-  menu: RefObject<HTMLElement | null>,
-  anchor: RefObject<HTMLElement | null>,
-  align: Align,
-  onClose: (refocus: boolean) => void,
-): void {
-  useEffect(() => {
-    function follow(event: Event): void {
-      const element = menu.current;
-      const target = anchor.current;
-      const scrolled = event.target instanceof Node ? event.target : null;
-
-      if (!element || !target || !scrollMovesAnchor(scrolled, target)) {
-        return;
-      }
-
-      const clip = scrolled instanceof Element ? rectOf(scrolled) : null;
-
-      if (isOnScreen(rectOf(target), viewportSize(), clip)) {
-        placeElement(element, target, { align });
-      } else {
-        onClose(false);
-      }
-    }
-
-    window.addEventListener("scroll", follow, true);
-    window.addEventListener("resize", follow);
-
-    return () => {
-      window.removeEventListener("scroll", follow, true);
-      window.removeEventListener("resize", follow);
-    };
-  }, [menu, anchor, align, onClose]);
-}
 
 /* top layer via popover; roving focus, typeahead, Escape */
 export function Menu(props: {
@@ -79,6 +38,7 @@ export function Menu(props: {
 
   /* once per open: re-renders must not steal focus */
   const opened = useRef(false);
+  const focusedId = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     const element = menu.current;
@@ -99,12 +59,26 @@ export function Menu(props: {
       ?.focus({ preventScroll: true });
   }, [anchor, align]);
 
-  /* rows arriving late can push it off-screen */
+  /* late rows: re-place, and refocus a replaced row */
   useLayoutEffect(() => {
-    if (menu.current && anchor.current) {
-      placeElement(menu.current, anchor.current, { align });
+    const element = menu.current;
+    const active = document.activeElement;
+
+    if (!opened.current || !element || !anchor.current) {
+      return;
     }
-  }, [anchor, align, items.length]);
+
+    placeElement(element, anchor.current, { align });
+
+    if (element.contains(active) || (active !== null && active !== document.body)) {
+      return;
+    }
+
+    const kept = items.findIndex((item) => item.id === focusedId.current);
+    const first = items.findIndex((item) => item.disabled !== true);
+
+    buttons.current[kept >= 0 ? kept : first]?.focus({ preventScroll: true });
+  }, [anchor, align, items]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     const current = buttons.current.findIndex((button) => button === document.activeElement);
@@ -150,9 +124,12 @@ export function Menu(props: {
     >
       {items.map((item, index) => (
         <button
-          key={item.label}
+          key={item.id}
           ref={(node) => {
             buttons.current[index] = node;
+          }}
+          onFocus={() => {
+            focusedId.current = item.id;
           }}
           type="button"
           role={item.checked === undefined ? "menuitem" : "menuitemradio"}

@@ -5,7 +5,7 @@ export const DEFAULT_MODEL = "default";
 
 export const MAX_MODEL_LENGTH = 128;
 
-/* mirrors the server rule; it becomes an argv value */
+/* mirrors the server rule: an argv value */
 const MODEL_ID = /^[A-Za-z0-9._:/@[\]-]+$/;
 
 export type ModelChoice = { id: string; label: string; hint: string | null };
@@ -53,7 +53,7 @@ export function modelLabel(choices: readonly ModelChoice[], current: string): st
   return choices.find((choice) => choice.id === current)?.label ?? current;
 }
 
-/* why the list is short, or null when it is complete */
+/* why the list is short; null: complete */
 export function listNote(list: ModelList): string | null {
   switch (list.kind) {
     case "loading": {
@@ -68,9 +68,8 @@ export function listNote(list: ModelList): string | null {
   }
 }
 
-export function modelIdProblem(text: string): string | null {
-  const id = text.trim();
-
+/* raw value: callers trim typed input first */
+export function modelIdProblem(id: string): string | null {
   if (id === "") {
     return "Type a model id.";
   }

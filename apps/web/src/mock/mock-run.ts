@@ -1,6 +1,9 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
+import type { Harness } from "../contract/harness-contract.ts";
+import { DEFAULT_MODEL } from "../models/model-choices.ts";
 import { expireMockApprovals, requestMockApproval } from "./mock-approval.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
+import { mockAgentDefault } from "./mock-models.ts";
 import { askMockQuestion, expireMockQuestions } from "./mock-question.ts";
 import { answeredText, questionsFor } from "./mock-question-script.ts";
 import { crashSteps, recoverMockRun, recoveryFor } from "./mock-recovery.ts";
@@ -14,8 +17,8 @@ import {
   type RunEnd,
 } from "./mock-run-script.ts";
 
-function runModel(snapshot: string): string {
-  return snapshot === "default" ? "mock-sonnet" : snapshot;
+function runModel(harness: Harness, snapshot: string): string {
+  return snapshot === DEFAULT_MODEL ? mockAgentDefault(harness) : snapshot;
 }
 
 function stepsFor(journal: MockJournal, text: string, runId: string): MockStep[] {
@@ -131,7 +134,7 @@ export function startMockRun(
         type: "run.started",
         data: {
           native_session_id: uuidV7(),
-          model: runModel(command.receipt.settings_snapshot.model),
+          model: runModel(conversation.harness, command.receipt.settings_snapshot.model),
         },
       });
     }

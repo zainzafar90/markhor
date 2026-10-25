@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use zenro_contract::model_list::ModelInfo;
 
 use crate::api::success_json;
@@ -8,20 +8,36 @@ use crate::http::Endpoint;
 
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
 
+async fn read(endpoint: &Endpoint, path: &str, limit: Duration) -> Result<Value, String> {
+    let reply = endpoint
+        .call("GET", path, None, None, limit)
+        .await
+        .map_err(|error| format!("could not list OpenCode models: {error}"))?;
+
+    success_json(&reply, "model list")
+}
+
 /* GET /api/model and /api/model/default; read-only */
 pub async fn list_models(endpoint: &Endpoint, limit: Duration) -> Result<Vec<ModelInfo>, String> {
-    let read = async |path: &str| {
-        let reply = endpoint
-            .call("GET", path, None, None, limit)
-            .await
-            .map_err(|error| format!("could not list OpenCode models: {error}"))?;
-
-        success_json(&reply, "model list")
-    };
-    let all = read("/api/model").await?;
-    let default = read("/api/model/default").await?;
+    let all = read(endpoint, "/api/model", limit).await?;
+    let default = read(endpoint, "/api/model/default", limit).await?;
 
     parse_models(&all, &default)
+}
+
+/* the agent's configured model, as set_model takes it */
+pub async fn default_model(endpoint: &Endpoint, limit: Duration) -> Result<Value, String> {
+    let reply = read(endpoint, "/api/model/default", limit).await?;
+
+    default_ref(&reply).ok_or_else(|| "OpenCode reports no default model".to_owned())
+}
+
+fn default_ref(reply: &Value) -> Option<Value> {
+    let data = reply.get("data").unwrap_or(reply);
+
+    model_id(data)?;
+
+    Some(json!({ "providerID": data.get("providerID")?, "id": data.get("id")? }))
 }
 
 /* ids are provider/model, as turns take them */
@@ -75,8 +91,6 @@ fn model_id(item: &Value) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
-
     use super::*;
 
     #[test]
@@ -110,5 +124,16 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn the_default_keeps_only_what_set_model_takes() {
+        let reply = json!({ "data": { "id": "big", "providerID": "opencode", "name": "Big" } });
+
+        assert_eq!(
+            default_ref(&reply),
+            Some(json!({ "providerID": "opencode", "id": "big" }))
+        );
+        assert_eq!(default_ref(&json!({ "data": null })), None);
     }
 }
