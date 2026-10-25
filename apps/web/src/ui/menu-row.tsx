@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-/* a pressable side control, e.g. a favourite star */
-export type MenuToggle = { label: string; pressed: boolean; run(): void };
+/* a side control: a star, or a glyph action */
+export type MenuToggle = { label: string; pressed: boolean; run(): void; glyph?: string };
 
 export type MenuRowItem = {
   id: string;
@@ -51,15 +51,15 @@ export function MenuRow(props: {
       <button
         ref={bindToggle}
         type="button"
-        role="menuitemcheckbox"
-        aria-checked={toggle.pressed}
+        role={toggle.glyph === undefined ? "menuitemcheckbox" : "menuitem"}
+        aria-checked={toggle.glyph === undefined ? toggle.pressed : undefined}
         aria-label={toggle.label}
         title={toggle.label}
         tabIndex={-1}
         className="menu-toggle"
         onClick={toggle.run}
       >
-        {toggle.pressed ? "★" : "☆"}
+        {toggle.glyph ?? (toggle.pressed ? "★" : "☆")}
       </button>
     </div>
   );
