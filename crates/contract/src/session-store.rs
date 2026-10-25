@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use crate::ids::NativeSessionId;
@@ -97,4 +98,23 @@ pub fn same_folder(recorded: &str, folders: &[PathBuf]) -> bool {
     }
 
     std::fs::canonicalize(recorded).is_ok_and(|real| folders.contains(&real))
+}
+
+/* one real-path check per distinct recorded folder */
+#[derive(Debug, Default)]
+pub struct FolderMatch {
+    seen: HashMap<String, bool>,
+}
+
+impl FolderMatch {
+    pub fn ours(&mut self, recorded: &str, folders: &[PathBuf]) -> bool {
+        if let Some(known) = self.seen.get(recorded) {
+            return *known;
+        }
+
+        let verdict = same_folder(recorded, folders);
+
+        self.seen.insert(recorded.to_owned(), verdict);
+        verdict
+    }
 }
