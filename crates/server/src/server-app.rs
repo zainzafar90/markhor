@@ -8,6 +8,7 @@ use zenro_contract::ids::EnvironmentId;
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::AccessToken;
 use crate::attachment::upload::Uploads;
+use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
 use crate::files::cache::FileCache;
@@ -40,6 +41,7 @@ pub struct App {
     pub files: FileCache,
     pub commands: CommandCatalog,
     pub uploads: Uploads,
+    pub checkpoints: Checkpoints,
 }
 
 impl App {
