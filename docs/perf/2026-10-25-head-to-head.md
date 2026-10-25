@@ -46,3 +46,19 @@ every chat for 30 minutes. Measure the follow-up first-reply time before and aft
 - Zeron counts its per-chat `Zeron Engine mcp` helper with the app during the run.
 - Per-chat agent memory depends on the user's MCP configuration; this Mac has six servers configured.
 - One run each; no repeats.
+
+## Follow-up: Zenro in a WebKit window (what a Tauri build would use)
+
+A minimal WKWebView window (`head-to-head/webview-host.swift`, the engine Tauri uses on macOS) loading the same Zenro
+build. Memory is the window's process plus the WebKit helpers it started (GPU, Networking, WebContent), median of the
+last 20 s; Zenro's server adds 3–10 MiB on top.
+
+| | Idle | During five streaming chats | After |
+|---|---|---|---|
+| Empty WebKit window | 140 MiB | — | — |
+| **Zenro in a WebKit window** | **303 MiB** | peak 660 MiB | 345 MiB |
+| Zenro in its own Chrome window | 667 MiB | peak 1,281 MiB | — |
+| Zeron (native, app only) | 361 MiB | peak 966 MiB | 392 MiB |
+
+So a Tauri-style build would roughly halve Zenro's desktop footprint compared with a dedicated Chrome window and sit a
+little under Zeron at idle. Smoothness and input latency were not measured; that is the next benchmark. One run each.
