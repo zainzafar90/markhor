@@ -20,6 +20,10 @@ pub mod fake_groups;
 pub mod fixture;
 #[path = "test-flow.rs"]
 pub mod flow;
+#[path = "test-git-actions.rs"]
+pub mod git_actions;
+#[path = "test-git-world.rs"]
+pub mod git_world;
 #[path = "test-hub.rs"]
 pub mod hub;
 #[path = "test-import.rs"]

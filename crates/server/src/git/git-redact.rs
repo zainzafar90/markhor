@@ -1,5 +1,11 @@
-/* drops user:token@ from any URL in the text */
+const TOKEN_PREFIXES: &[&str] = &["github_pat_", "ghp_", "gho_", "ghu_", "ghs_", "ghr_"];
+
+/* drops user:token@ from any URL and bare host tokens */
 pub fn redact(text: &str) -> String {
+    redact_tokens(&redact_urls(text))
+}
+
+fn redact_urls(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
 
@@ -21,6 +27,27 @@ pub fn redact(text: &str) -> String {
     out
 }
 
+fn redact_tokens(text: &str) -> String {
+    let mut out = text.to_owned();
+
+    for prefix in TOKEN_PREFIXES {
+        let mut from = 0;
+
+        while let Some(found) = out[from..].find(prefix) {
+            let start = from + found;
+            let body = start + prefix.len();
+            let end = out[body..]
+                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .map_or(out.len(), |offset| body + offset);
+
+            out.replace_range(start..end, "***");
+            from = start + 3;
+        }
+    }
+
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::redact;
@@ -36,5 +63,13 @@ mod tests {
             "ssh://host/x and no url"
         );
         assert_eq!(redact("plain"), "plain");
+    }
+
+    #[test]
+    fn redact_masks_a_bare_token_in_text() {
+        assert_eq!(
+            redact("token ghp_abcDEF123456 was refused; github_pat_11AB_cd too."),
+            "token *** was refused; *** too."
+        );
     }
 }

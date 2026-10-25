@@ -58,11 +58,24 @@ pub fn forward_rule(rest: &str) -> Option<Forward> {
         return Some(Forward::Stream(STREAM_HEADERS));
     }
 
-    if segments.last() == Some(&"publish") {
+    if segments.last() == Some(&"publish") || is_git_action(&segments) {
         return Some(Forward::Call(PUBLISH_DEADLINE));
     }
 
     Some(Forward::Call(CALL_DEADLINE))
+}
+
+/* conversations/{id}/git/{commit,push,...}; reads keep the short budget */
+fn is_git_action(segments: &[&str]) -> bool {
+    matches!(
+        segments,
+        [
+            "conversations",
+            _,
+            "git",
+            "commit" | "push" | "pr" | "merge" | "switch" | "branch"
+        ]
+    )
 }
 
 fn is_plain_segment(segment: &str) -> bool {
@@ -92,6 +105,19 @@ mod tests {
             Some(Forward::Call(PUBLISH_DEADLINE))
         );
         assert!(forward_rule("projects").is_some());
+
+        for action in ["commit", "push", "pr", "merge"] {
+            assert_eq!(
+                forward_rule(&format!("conversations/{id}/git/{action}")),
+                Some(Forward::Call(PUBLISH_DEADLINE)),
+                "{action}"
+            );
+        }
+
+        assert_eq!(
+            forward_rule(&format!("conversations/{id}/git/status")),
+            Some(Forward::Call(CALL_DEADLINE))
+        );
     }
 
     #[test]
