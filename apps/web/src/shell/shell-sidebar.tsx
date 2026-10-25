@@ -1,9 +1,39 @@
-import type { ReactElement } from "react";
+import { useLayoutEffect, useRef, type ReactElement, type RefObject } from "react";
 
 import { ConversationSidebar, type SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { SidebarActionsContext, type SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { useDrawer } from "./use-drawer.ts";
 import type { DrawerScope } from "./use-shell-width.ts";
+
+function firstVisibleButton(list: Element): HTMLElement | undefined {
+  return [...list.querySelectorAll<HTMLElement>("button")].find((button) => button.offsetWidth > 0);
+}
+
+/* focus goes in on open and back to the opener on close */
+function useDrawerFocus(wrap: RefObject<HTMLDivElement | null>, open: boolean): void {
+  const opener = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const list = wrap.current?.querySelector(".sidebar");
+    const focused = document.activeElement;
+
+    if (open) {
+      opener.current = focused instanceof HTMLElement ? focused : null;
+
+      if (list && !list.contains(focused)) {
+        firstVisibleButton(list)?.focus();
+      }
+
+      return;
+    }
+
+    if (opener.current?.isConnected && list?.contains(focused)) {
+      opener.current.focus();
+    }
+
+    opener.current = null;
+  }, [wrap, open]);
+}
 
 /* medium keeps the rail live; CSS hides the closed list */
 export function ShellSidebar(props: {
@@ -13,10 +43,13 @@ export function ShellSidebar(props: {
   sidebar: SidebarProps;
 }): ReactElement {
   const { drawer, scope } = props;
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useDrawerFocus(wrap, drawer.open);
 
   return (
     <>
-      <div className="sidebar-wrap" inert={scope === "phone" && !drawer.open}>
+      <div ref={wrap} className="sidebar-wrap" inert={scope === "phone" && !drawer.open}>
         <SidebarActionsContext.Provider value={props.actions}>
           <ConversationSidebar {...props.sidebar} />
         </SidebarActionsContext.Provider>

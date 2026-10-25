@@ -30,11 +30,15 @@
     transform: translateX(calc(-100% - var(--rail-width)));
     transition:
       transform var(--motion-pane) var(--ease-pane),
-      visibility var(--motion-pane) var(--ease-pane);
+      visibility var(--motion-pane) step-end;
   }
 
+  /* visible at once, so focus can land */
   .app[data-drawer="open"] .sidebar-wrap > .sidebar {
     visibility: visible;
     transform: none;
+    transition:
+      transform var(--motion-pane) var(--ease-pane),
+      visibility var(--motion-pane) step-start;
   }
 }
