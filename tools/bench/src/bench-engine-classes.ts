@@ -1,4 +1,4 @@
-import type { Gate } from "./bench-gates.ts";
+import type { Gate, GateKind } from "./bench-gate-builders.ts";
 
 export type GateClass = "shared" | "engine-specific" | "chrome-only";
 
@@ -18,88 +18,33 @@ export type Classification = {
   allowlisted: Allowlisted | null;
 };
 
-type Rule = { matches: (gate: Gate) => boolean; classification: Classification };
-
 function shared(check: WebkitCheck, method: string): Classification {
   return { class: "shared", check, method, allowlisted: null };
 }
 
-const RULES: Rule[] = [
-  {
-    matches: (gate) => /\bheap\b/i.test(gate.name),
-    classification: {
-      class: "chrome-only",
-      check: "absolute",
-      method: "CDP JS heap; WebKit has WebContent footprint rows",
-      allowlisted: "JS heap",
-    },
-  },
-  {
-    matches: (gate) => gate.name.startsWith("Long tasks"),
-    classification: {
-      class: "engine-specific",
-      check: "absolute",
-      method: "Chrome: longtask observer; WebKit: rAF gap > 50 ms",
-      allowlisted: null,
-    },
-  },
-  {
-    matches: (gate) => gate.name.includes("Chromium trace"),
-    classification: {
-      class: "engine-specific",
-      check: "absolute",
-      method: "Chrome: trace tasks; WebKit: worst rAF gap − 1 frame",
-      allowlisted: null,
-    },
-  },
-  {
-    matches: (gate) => gate.name.includes("heaviest tasks"),
-    classification: {
-      class: "engine-specific",
-      check: "absolute",
-      method: "Chrome: trace tasks; WebKit: rAF gaps − 1 frame",
-      allowlisted: null,
-    },
-  },
-  {
-    matches: (gate) => gate.scenario === "S15",
-    classification: shared("absolute", "server only, measured once for both"),
-  },
-  {
-    matches: (gate) => gate.scenario === "S1" && gate.name.startsWith("First page"),
-    classification: shared("equal", "server reply, must match Chrome"),
-  },
-  {
-    matches: (gate) => gate.name.includes("Server RSS"),
-    classification: shared("absolute", "server process, engine-free"),
-  },
-  {
-    matches: (gate) => /\bms$/.test(gate.target),
-    classification: shared("ratio", "same in-page code; ratio to Chrome"),
-  },
-];
-
-export function classifyGate(gate: Gate): Classification {
-  const rule = RULES.find((candidate) => candidate.matches(gate));
-
-  return rule?.classification ?? shared("absolute", "same code, same target");
+function engineSpecific(method: string): Classification {
+  return { class: "engine-specific", check: "absolute", method, allowlisted: null };
 }
 
-const FOOTPRINT_CLASS: Classification = {
-  class: "engine-specific",
-  check: "absolute",
-  method: "WebContent process footprint, stands in for JS heap",
-  allowlisted: null,
+const CLASSES: Record<GateKind, Classification> = {
+  plain: shared("absolute", "same code, same target"),
+  timing: shared("ratio", "same in-page code; ratio to Chrome"),
+  heap: {
+    class: "chrome-only",
+    check: "absolute",
+    method: "CDP JS heap; WebKit has WebContent footprint rows",
+    allowlisted: "JS heap",
+  },
+  "long-tasks": engineSpecific("Chrome: longtask observer; WebKit: rAF gap > 50 ms"),
+  trace: engineSpecific("Chrome: trace tasks; WebKit: worst rAF gap − 1 frame"),
+  "trace-gaps": engineSpecific("Chrome: trace tasks; WebKit: rAF gaps − 1 frame"),
+  server: shared("absolute", "server process, engine-free"),
+  "server-once": shared("absolute", "server only, measured once for both"),
+  "server-equal": shared("equal", "server reply, must match Chrome"),
+  footprint: engineSpecific("WebContent process footprint, stands in for JS heap"),
+  check: engineSpecific("one-time WebKit check"),
 };
 
-const CHECK_CLASS: Classification = {
-  class: "engine-specific",
-  check: "absolute",
-  method: "one-time WebKit check",
-  allowlisted: null,
-};
-
-/* rows only WebKit has */
-export function classifyOwn(gate: Gate): Classification {
-  return gate.name.includes("footprint") ? FOOTPRINT_CLASS : CHECK_CLASS;
+export function classifyGate(gate: Gate): Classification {
+  return CLASSES[gate.kind];
 }

@@ -52,8 +52,14 @@ async function main(): Promise<void> {
       "iOS Simulator Safari: not run (no way to drive its page without Web Inspector automation).",
       "",
       table(
-        ["What", "Target", "WKWebView", "Within target"],
-        rows.map((one) => [one.what, one.target, one.value, one.pass ? "yes" : "no"]),
+        ["Scenario", "What", "Target", "WKWebView", "Within target"],
+        rows.map((one) => [
+          one.scenario,
+          one.name,
+          one.target,
+          one.measured,
+          one.pass ? "yes" : "no",
+        ]),
       ),
       "",
     ].join("\n");

@@ -1,7 +1,7 @@
 import { openClient } from "./bench-browser.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { eachEngine, firstFailure, type EngineBrowser, type PerEngine } from "./bench-engine.ts";
-import type { Gate } from "./bench-gates.ts";
+import type { Gate } from "./bench-gate-builders.ts";
 import { composerGates, composerNotes, type ComposerResults } from "./bench-gates-composer.ts";
 import type { Note } from "./bench-notes.ts";
 import type { Sizes } from "./bench-options.ts";

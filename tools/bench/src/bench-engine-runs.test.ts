@@ -6,10 +6,11 @@ import type { Run } from "./bench-composer.ts";
 import { newPid } from "./bench-engine-memory.ts";
 import { compareGroups, pairNotes, sideOf } from "./bench-engine-runs.ts";
 import type { Engine, Outcome, PerEngine } from "./bench-engine.ts";
+import { timing } from "./bench-gate-builders.ts";
 import { gapTasks } from "./bench-trace.ts";
 
 const RUN: Run = {
-  gates: [{ scenario: "S7", name: "Warm switch", target: "≤ 16 ms", measured: "8 ms", pass: true }],
+  gates: [timing("S7", "Warm switch", 8, 16)],
   own: [],
   notes: [{ scenario: "S3", name: "JS heap A", value: "9 MiB" }],
   results: { open: 1 },

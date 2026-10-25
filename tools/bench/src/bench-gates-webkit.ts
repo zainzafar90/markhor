@@ -1,17 +1,13 @@
 import type { Engine } from "./bench-engine.ts";
-import { KIB, ms, type Gate, type Results } from "./bench-gates.ts";
+import { KIB, mib, MIB, timing, type Gate } from "./bench-gate-builders.ts";
+import type { Results } from "./bench-gates.ts";
 import { percentile } from "./bench-stats.ts";
 import type { Note } from "./bench-notes.ts";
 
-const MIB = KIB * KIB;
 /* 660 MiB measured in the WKWebView window */
 const FOOTPRINT_BUDGET_MIB = 700;
 /* 17 MiB Chrome growth, twice for slack */
 const GROWTH_BUDGET_MIB = 35;
-
-function mib(bytes: number): string {
-  return `${(bytes / MIB).toFixed(1)} MiB`;
-}
 
 function peakGate(who: string, before: number, after: number): Gate {
   const peak = Math.max(before, after);
@@ -21,6 +17,8 @@ function peakGate(who: string, before: number, after: number): Gate {
     name: `Client ${who} WebContent footprint, warm-up and end of 5 streams`,
     target: `≤ ${FOOTPRINT_BUDGET_MIB} MiB`,
     measured: `${mib(peak)} (${mib(before)} → ${mib(after)})`,
+    value: peak / MIB,
+    kind: "footprint",
     pass: Number.isFinite(peak) && peak > 0 && peak <= FOOTPRINT_BUDGET_MIB * MIB,
   };
 }
@@ -34,6 +32,8 @@ function snapshotGate(phases: readonly string[]): Gate {
     name: "Reopens whose first paint was the IndexedDB snapshot",
     target: "≥ 1 of the runs",
     measured: `${used} of ${phases.length} (phases: ${phases.join(", ")})`,
+    value: used,
+    kind: "check",
     pass: used > 0,
   };
 }
@@ -52,6 +52,8 @@ export function webkitGates(results: Pick<Results, "stream" | "cold">): Gate[] {
       name: `WebContent footprint growth after ${switching.cyclesDone} cycles`,
       target: `≤ +${GROWTH_BUDGET_MIB} MiB`,
       measured: `${mib(switching.heapAfterWarmup)} → ${mib(switching.heapAtEnd)} (${growth >= 0 ? "+" : ""}${mib(growth)})`,
+      value: growth / MIB,
+      kind: "footprint",
       pass: switching.heapAfterWarmup > 0 && growth <= GROWTH_BUDGET_MIB * MIB,
     },
   ];
@@ -62,15 +64,15 @@ const CONNECT_TIMEOUT_MS = 30_000;
 
 /* offline edge case: the ratio to Chrome is the real check */
 export function reconnectGate(results: Pick<Results, "stream">): Gate {
-  const p95 = percentile(results.stream.switching.reconnectMs, 0.95);
+  const { reconnectMs } = results.stream.switching;
 
-  return {
-    scenario: "S4",
-    name: "Proxy cut → connected again p95, under load",
-    target: `≤ ${CONNECT_TIMEOUT_MS} ms`,
-    measured: `${ms(p95)} (${results.stream.switching.reconnectMs.length} cycles)`,
-    pass: Number.isFinite(p95) && p95 <= CONNECT_TIMEOUT_MS,
-  };
+  return timing(
+    "S4",
+    "Proxy cut → connected again p95, under load",
+    percentile(reconnectMs, 0.95),
+    CONNECT_TIMEOUT_MS,
+    `(${reconnectMs.length} cycles)`,
+  );
 }
 
 /* how this engine measured what differs */

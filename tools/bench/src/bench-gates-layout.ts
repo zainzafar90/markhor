@@ -1,4 +1,4 @@
-import type { Gate } from "./bench-gates.ts";
+import type { Gate } from "./bench-gate-builders.ts";
 import { max } from "./bench-stats.ts";
 import type { ResizeSweepResult } from "./scenario-resize-sweep.ts";
 
@@ -26,6 +26,8 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
       measured:
         `${squeezed.length} of ${sweep.steps.length} squeezed, ${missing.length} without a panel, ` +
         `narrowest beside a column ${narrowest} px`,
+      value: squeezed.length,
+      kind: "plain",
       pass: sweep.steps.length > 0 && squeezed.length === 0 && missing.length === 0,
     },
     {
@@ -35,6 +37,8 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
       measured:
         `${sweep.framesOffBottom} of ${sweep.frames} (worst ${sweep.worstGapPx} px), ` +
         `gap after ${sweep.gapAfterPx} px`,
+      value: sweep.framesOffBottom,
+      kind: "plain",
       pass: sweep.frames > 0 && sweep.framesOffBottom === 0 && sweep.gapAfterPx <= 2,
     },
     {
@@ -42,6 +46,8 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
       name: "Pinned and idle, the window gets shorter: stays at the bottom",
       target: "worst gap ≤ 2 px",
       measured: `${sweep.shorterGapPx} px`,
+      value: sweep.shorterGapPx,
+      kind: "plain",
       pass: sweep.shorterGapPx <= 2,
     },
     {
@@ -51,6 +57,8 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
       measured:
         `${sweep.hold.driftPx} px over ${sweep.hold.frames} frames, ` +
         `gap after ${sweep.hold.gapAfterPx} px`,
+      value: sweep.hold.driftPx,
+      kind: "plain",
       pass: sweep.hold.driftPx <= ANCHOR_DRIFT_PX && sweep.hold.gapAfterPx > 2,
     },
     {
@@ -58,6 +66,8 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
       name: "Shell boxes settle in the frame of each resize",
       target: "longest run of moving frames ≤ 1",
       measured: `${sweep.worstSettleRun} (${sweep.boxFrames} frames)`,
+      value: sweep.worstSettleRun,
+      kind: "plain",
       pass: sweep.boxFrames > 0 && sweep.worstSettleRun <= 1,
     },
     {
@@ -67,6 +77,8 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
       measured:
         `worst ${sweep.tasks.worstMs.toFixed(1)} ms, ${sweep.tasks.overFrame} over ` +
         `of ${sweep.tasks.count}`,
+      value: sweep.tasks.worstMs,
+      kind: "trace",
       pass: sweep.tasks.count > 0 && sweep.tasks.worstMs <= FRAME_MS,
     },
     {
@@ -74,6 +86,8 @@ export function layoutGates(sweep: ResizeSweepResult): Gate[] {
       name: "Panel open to first paint",
       target: `≤ ${PANEL_OPEN_MS} ms`,
       measured: `worst ${slowestOpen.toFixed(1)} ms of ${sweep.panelOpenMs.length}`,
+      value: slowestOpen,
+      kind: "timing",
       pass: sweep.panelOpenMs.length > 0 && slowestOpen <= PANEL_OPEN_MS,
     },
   ];
