@@ -44,7 +44,7 @@ impl Subscriber for Capture {
 }
 
 #[test]
-fn parked_follow_up_replies_and_tool_results_are_recorded_in_the_log() {
+fn parked_output_is_logged_by_id_without_its_content() {
     let log = Arc::new(Mutex::new(String::new()));
     let mut carry = Carry::default();
 
@@ -62,14 +62,17 @@ fn parked_follow_up_replies_and_tool_results_are_recorded_in_the_log() {
     let logged = log.lock().unwrap();
 
     for expected in [
+        "wake-uuid",
         "wake-message",
         "Read",
         "read-1",
-        "finished",
         "reply-message",
-        "done",
     ] {
         assert!(logged.contains(expected), "lost {expected}: {logged}");
+    }
+
+    for secret in ["file_path", "finished", "done"] {
+        assert!(!logged.contains(secret), "logged {secret}: {logged}");
     }
 
     assert!(!carry.wake_open);

@@ -8,7 +8,6 @@ use zenro_contract::warm::{WarmActivity, WarmRelease};
 
 use crate::adapter::Timeouts;
 use crate::agent_process::{Carry, ClaudeProcess, end_parked};
-use crate::content::{assistant_block, tool_results};
 use crate::drive::is_plan_tool;
 use crate::wire::{Frame, parse_frame};
 
@@ -110,7 +109,7 @@ async fn watch_parked(
             }
             line = process.stdout.next_line(), if reading => match line {
                 Ok(Some(line)) => {
-                    tracing::info_span!("parked_claude", process_group = ?process.child.id())
+                    tracing::info_span!("parked_claude", pid = ?process.child.id())
                         .in_scope(|| observe_parked(&mut process.carry, &line));
                     watch.saw(&process.carry);
                 }
@@ -163,26 +162,31 @@ fn observe_parked(carry: &mut Carry, line: &str) {
         Frame::Result(_) => carry.wake_open = false,
         Frame::System(system) if system.subtype == "init" => carry.wake_open = true,
         Frame::Assistant(message) => {
-            for event in message
+            let blocks = message.message.blocks();
+            let kinds: Vec<&str> = blocks.iter().map(|block| block.kind.as_str()).collect();
+            let tools: Vec<&str> = blocks
+                .iter()
+                .filter(|block| block.kind == "tool_use")
+                .map(|block| block.name.as_str())
+                .collect();
+
+            /* ids only; content may hold secrets */
+            tracing::info!(uuid = ?message.uuid, message_id = ?message.message.id, ?kinds,
+                ?tools, "claude output while parked is not shown");
+            carry.wake_open = true;
+            carry.plan_drifted |= tools.iter().any(|name| is_plan_tool(name));
+        }
+        Frame::User(message) => {
+            let results: Vec<String> = message
                 .message
                 .blocks()
                 .into_iter()
-                .filter_map(|block| assistant_block(block, false))
-            {
-                tracing::info!(uuid = ?message.uuid, message_id = ?message.message.id,
-                    ?event, "claude output while parked");
-            }
+                .filter(|block| block.kind == "tool_result")
+                .map(|block| block.tool_use_id)
+                .collect();
 
-            carry.wake_open = true;
-            carry.plan_drifted |= message
-                .message
-                .blocks()
-                .iter()
-                .any(|block| block.kind == "tool_use" && is_plan_tool(&block.name));
-        }
-        Frame::User(message) => {
-            for event in tool_results(message) {
-                tracing::info!(?event, "claude tool result while parked");
+            if !results.is_empty() {
+                tracing::info!(?results, "claude tool results while parked are not shown");
             }
 
             carry.wake_open = true;
