@@ -5,7 +5,8 @@ const URL = /\b([a-z][a-z0-9+.-]*:\/\/)([^\s"'<>`]+)/gi;
 const URL_TRAILER = /[).,;:!\]]+$/;
 
 /* unquoted name: raw header, value runs to line end */
-const RAW_HEADER = /(?<![\w"'-])((?:proxy-)?authorization|(?:set-)?cookie)(\s*[:=][ \t]*)[^\r\n]+/gi;
+const RAW_HEADER =
+  /(?<![\w"'-])((?:proxy-)?authorization|(?:set-)?cookie)(\s*[:=][ \t]*)[^\r\n]+/gi;
 
 const BEARER = /\b(bearer\s+)[A-Za-z0-9._~+/=-]{6,}/gi;
 
@@ -122,7 +123,7 @@ function maskPrefixed(text: string): string {
 export function withoutSecrets(raw: string): string {
   const steps = [
     (text: string) => text.replace(URL, (_, scheme: string, rest: string) => maskUrl(scheme, rest)),
-    (text: string) => text.replace(RAW_HEADER,`$1$2${HIDDEN}`),
+    (text: string) => text.replace(RAW_HEADER, `$1$2${HIDDEN}`),
     (text: string) => text.replace(BEARER, `$1${HIDDEN}`),
     (text: string) => text.replace(QUOTED, maskQuoted),
     (text: string) => text.replace(KEYED, maskKeyed),
