@@ -29,17 +29,27 @@ async function settle(
 }
 
 /* one run id per click; a retry would reuse it */
-export function useScriptLauncher(): (conversationId: string, name: string) => void {
-  const session = useAppSession();
+export function useOwnedScriptLauncher(): (
+  session: AppSession,
+  conversationId: string,
+  name: string,
+) => void {
   const client = useQueryClient();
 
-  return (conversationId, name) => {
+  return (session, conversationId, name) => {
     const body = { run_id: uuidV7(), name };
 
     void session.api
       .startScriptRun(conversationId, body)
       .then((result) => settle(session, client, conversationId, result));
   };
+}
+
+export function useScriptLauncher(): (conversationId: string, name: string) => void {
+  const session = useAppSession();
+  const launch = useOwnedScriptLauncher();
+
+  return (conversationId, name) => launch(session, conversationId, name);
 }
 
 export function useScriptStopper(): (conversationId: string, runId: string) => void {

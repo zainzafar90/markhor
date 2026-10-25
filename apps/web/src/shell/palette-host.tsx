@@ -2,7 +2,7 @@ import { lazy, Suspense, type ReactElement } from "react";
 
 import { AppSessionContext } from "../app/app-context.tsx";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
-import { useScriptLauncher } from "../scripts/use-script-launcher.ts";
+import { useOwnedScriptLauncher } from "../scripts/use-script-launcher.ts";
 import { paletteActionState, paletteCommands, type PaletteInputs } from "./palette-commands.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
@@ -39,7 +39,9 @@ export function PaletteHost(props: PaletteHostProps): ReactElement | null {
 }
 
 function ScopedPalette(props: PaletteHostProps): ReactElement {
-  const launch = useScriptLauncher();
+  const environments = useEnvironments();
+  const startScript = useOwnedScriptLauncher();
+  const owners = { sessionFor: (key: string) => sessionFor(environments, key), startScript };
 
   return (
     <Suspense fallback={null}>
@@ -49,7 +51,7 @@ function ScopedPalette(props: PaletteHostProps): ReactElement {
           props.inputs,
           (id) => props.index.chat(id)?.summary.project_id ?? null,
         )}
-        commands={paletteCommands(props.inputs, launch)}
+        commands={paletteCommands(props.inputs, owners)}
         onClose={props.onClose}
       />
     </Suspense>
