@@ -91,7 +91,7 @@ function stripTrailingCommas(source: string): string {
   return parts.join("");
 }
 
-/* VS Code theme files: comments and trailing commas allowed */
+/* VS Code themes allow comments and trailing commas */
 export function parseJsonc(source: string): JsoncResult {
   try {
     return { kind: "ok", value: JSON.parse(stripTrailingCommas(stripComments(source))) };

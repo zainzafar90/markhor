@@ -172,3 +172,11 @@ test("choices saved before the single record still boot and read", () => {
     { kind: "system" },
   );
 });
+
+test("an old light or dark choice boots even when the stale colour cache is broken", () => {
+  const storage = memory();
+
+  storage.items.set("zenro.theme", "dark");
+  storage.items.set("zenro.theme-vars", "{broken");
+  assert.equal(quiet(() => boot(storage)).attrs.get("data-theme"), "dark");
+});

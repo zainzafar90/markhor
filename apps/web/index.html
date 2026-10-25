@@ -14,7 +14,13 @@
         var saved =
           raw.charAt(0) === "{"
             ? JSON.parse(raw)
-            : { choice: raw, vars: JSON.parse(localStorage.getItem("zenro.theme-vars") || "null") };
+            : {
+                choice: raw,
+                vars:
+                  raw.indexOf("named:") === 0
+                    ? JSON.parse(localStorage.getItem("zenro.theme-vars") || "null")
+                    : null,
+              };
         var choice = saved && typeof saved.choice === "string" ? saved.choice : "";
         var vars = saved && saved.vars;
         var root = document.documentElement;

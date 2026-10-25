@@ -45,7 +45,7 @@ export type NoteInput = {
   projects: ProjectsLoad;
 };
 
-/* a state for another query has not answered this one */
+/* another query's state never answers this one */
 function searchFor(state: SearchState, query: string): SearchState | null {
   if (query === "") {
     return null;

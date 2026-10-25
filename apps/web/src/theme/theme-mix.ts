@@ -60,7 +60,7 @@ export function minContrast(color: string, backgrounds: readonly string[]): numb
   return Math.min(...backgrounds.map((background) => contrastRatio(color, background) ?? 0));
 }
 
-/* keeps the hue, mixing toward each target in turn */
+/* keeps hue; mixes toward each target in turn */
 export function raiseContrast(
   color: string,
   backgrounds: readonly string[],

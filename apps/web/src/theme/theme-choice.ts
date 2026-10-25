@@ -9,7 +9,7 @@ export type ThemeChoice =
 
 export type ThemeStorage = Pick<Storage, "getItem" | "setItem">;
 
-/* one record, read by the boot script in index.html */
+/* one record; index.html boot script reads it */
 export const THEME_STORAGE_KEY = "zenro.theme";
 
 const SYSTEM: ThemeChoice = { kind: "system" };
@@ -34,7 +34,7 @@ export function serializeThemeChoice(choice: ThemeChoice): string {
   return choice.kind === "named" ? `named:${choice.name}` : choice.kind;
 }
 
-/* a bare string is a choice saved before the record */
+/* bare string predates the record */
 export function parseSavedChoice(raw: string | null): ThemeChoice {
   if (raw === null || !raw.startsWith("{")) {
     return parseThemeChoice(raw);
@@ -60,7 +60,7 @@ export function readThemeChoice(storage: ThemeStorage | null): ThemeChoice {
   }
 }
 
-/* the boot colours ride with the choice, so both land or neither */
+/* one write: choice and colours land together */
 export function writeThemeChoice(
   storage: ThemeStorage | null,
   choice: ThemeChoice,

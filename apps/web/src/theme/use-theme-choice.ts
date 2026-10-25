@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { themeStore, type ThemeState } from "./theme-store.ts";
 
-/* before first render, so a saved theme never flashes */
+/* before first render; saved themes never flash */
 export function applySavedTheme(): void {
   themeStore.applySaved();
 }

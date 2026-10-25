@@ -1,4 +1,4 @@
-/* every colour the UI paints comes from one of these */
+/* every UI colour comes from one of these */
 export const THEME_ROLES = [
   "bg",
   "bg-sidebar",

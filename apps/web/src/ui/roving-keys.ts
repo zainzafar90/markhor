@@ -44,7 +44,7 @@ export function rovingIndex(key: RovingKey, current: number, disabled: readonly 
   return current;
 }
 
-/* first item after current whose label starts with the key */
+/* next item whose label starts with the key */
 export function typeaheadIndex(key: string, current: number, labels: readonly string[]): number {
   if (key.length !== 1 || key.trim() === "") {
     return -1;

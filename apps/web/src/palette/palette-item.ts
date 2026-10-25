@@ -24,7 +24,7 @@ export type PaletteTarget =
   | { kind: "theme"; choice: ThemeChoice }
   | { kind: "hit"; envKey: string; hit: SearchHit };
 
-/* what the shell does when a row is picked */
+/* what the shell does on pick */
 export type PaletteCommands = {
   run(action: ActionId): void;
   openChat(envKey: string, conversationId: string): void;
@@ -33,7 +33,7 @@ export type PaletteCommands = {
   openSetting(setting: SettingId): void;
 };
 
-/* search fields are lowercased once, title first; hints are not searched */
+/* fields lowercased once, title first; hints unsearched */
 export type PaletteItem = {
   readonly key: string;
   readonly label: string;
