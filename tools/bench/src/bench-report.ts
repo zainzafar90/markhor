@@ -15,6 +15,9 @@ export type Report = {
   results: object;
 };
 
+/* what the markdown says about the run */
+export type ReportPage = { command: string; summary: string; method: readonly string[] };
+
 const METHOD = [
   "- **Long tasks:** `PerformanceObserver('longtask')` in the page, counted inside the S2 scroll window.",
   "- **FPS:** `requestAnimationFrame` frames during a scripted upward scroll (`scrollTop` per frame) that " +
@@ -72,7 +75,18 @@ function sizesLine(options: BenchOptions): string {
   );
 }
 
-export function renderMarkdown(report: Report): string {
+function mainPage(options: BenchOptions): ReportPage {
+  return {
+    command: `pnpm bench${options.quick ? " --quick" : ""}`,
+    summary: sizesLine(options),
+    method: METHOD,
+  };
+}
+
+export function renderMarkdown(
+  report: Report,
+  page: ReportPage = mainPage(report.options),
+): string {
   const { machine, gates } = report;
   const failed = gates.filter((gate) => !gate.pass).length;
   const gateRows = gates.map((gate) => [
@@ -87,10 +101,10 @@ export function renderMarkdown(report: Report): string {
   return [
     `# Zenro benchmark: ${report.options.label}`,
     "",
-    `Run ${report.startedAt.toISOString()} on commit \`${machine.commit}\` with \`pnpm bench\`` +
-      `${report.options.quick ? " --quick" : ""}. ${failed} of ${gates.length} gates failed.`,
+    `Run ${report.startedAt.toISOString()} on commit \`${machine.commit}\` with \`${page.command}\`. ` +
+      `${failed} of ${gates.length} gates failed.`,
     "",
-    sizesLine(report.options),
+    page.summary,
     "",
     "## Gates",
     "",
@@ -110,7 +124,7 @@ export function renderMarkdown(report: Report): string {
     "",
     "## Method",
     "",
-    ...METHOD,
+    ...page.method,
     "",
   ].join("\n");
 }
@@ -131,7 +145,11 @@ function localDate(date: Date): string {
 }
 
 /* returns [json path, markdown path] */
-export async function writeReport(root: string, report: Report): Promise<[string, string]> {
+export async function writeReport(
+  root: string,
+  report: Report,
+  page: ReportPage = mainPage(report.options),
+): Promise<[string, string]> {
   const resultsDir = join(root, "tools/bench/results");
   const perfDir = join(root, "docs/perf");
   const jsonPath = join(resultsDir, `${stamp(report.startedAt)}.json`);
@@ -140,7 +158,7 @@ export async function writeReport(root: string, report: Report): Promise<[string
   await mkdir(resultsDir, { recursive: true });
   await mkdir(perfDir, { recursive: true });
   await writeFile(jsonPath, `${JSON.stringify(report, null, 2)}\n`);
-  await writeFile(markdownPath, renderMarkdown(report));
+  await writeFile(markdownPath, renderMarkdown(report, page));
 
   return [jsonPath, markdownPath];
 }
