@@ -1,5 +1,7 @@
 import {
+  useEffect,
   useId,
+  useRef,
   useState,
   useSyncExternalStore,
   type FormEvent,
@@ -19,6 +21,7 @@ import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { readDraft, writeDraft } from "./composer-draft.ts";
+import { registerInserter, withSnippet } from "./composer-insert.ts";
 import { ComposerContext } from "./composer-context.tsx";
 import { sendChatMessage } from "./composer-send.ts";
 
@@ -38,6 +41,7 @@ export function Composer(props: {
   const activeRunId = useActiveRunId(props.store);
   const inputId = useId();
   const [text, setText] = useState(() => readDraft(props.conversationId));
+  const input = useRef<HTMLTextAreaElement>(null);
   const [error, setError] = useState<SendError>({ kind: "none" });
   const chat = useChatModel(props.conversationId, props.defaultModel);
   const controls = useChatControls(props.conversationId, props.controls);
@@ -50,6 +54,20 @@ export function Composer(props: {
     setText(next);
     writeDraft(props.conversationId, next);
   }
+
+  useEffect(
+    () =>
+      registerInserter(props.conversationId, (snippet) => {
+        setText((current) => {
+          const next = withSnippet(current, snippet);
+
+          writeDraft(props.conversationId, next);
+          return next;
+        });
+        input.current?.focus();
+      }),
+    [props.conversationId],
+  );
 
   function send(event?: FormEvent): void {
     event?.preventDefault();
@@ -89,6 +107,7 @@ export function Composer(props: {
         Message
       </label>
       <textarea
+        ref={input}
         id={inputId}
         className="composer-input"
         rows={1}

@@ -7,20 +7,16 @@ import {
 } from "react";
 
 import { useFollowAnchor } from "./menu-follow-anchor.ts";
+import { MenuRow, type MenuRowItem } from "./menu-row.tsx";
 import { placeElement, type Align } from "./placement.ts";
 import { isRovingKey, rovingIndex, typeaheadIndex } from "./roving-keys.ts";
 
-export type MenuItem = {
-  /* stable across label changes: the row's key */
-  id: string;
-  label: string;
-  run(): void;
-  hint?: string;
-  danger?: boolean;
-  disabled?: boolean;
-  /* set: a radio row, checked or not */
-  checked?: boolean;
-};
+/* id: stable across label changes; checked set: a radio row */
+export type MenuItem = MenuRowItem;
+
+function focused(each: HTMLButtonElement | null): boolean {
+  return each === document.activeElement;
+}
 
 /* top layer via popover; roving focus, typeahead, Escape */
 export function Menu(props: {
@@ -32,6 +28,7 @@ export function Menu(props: {
 }): ReactElement {
   const menu = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const toggles = useRef<(HTMLButtonElement | null)[]>([]);
   const { items, anchor, align = "end" } = props;
 
   useFollowAnchor(menu, anchor, align, props.onClose);
@@ -81,7 +78,16 @@ export function Menu(props: {
   }, [anchor, align, items]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-    const current = buttons.current.findIndex((button) => button === document.activeElement);
+    const onToggle = toggles.current.findIndex(focused);
+    const current = onToggle >= 0 ? onToggle : buttons.current.findIndex(focused);
+    const side = event.key === "ArrowRight" ? toggles.current[current] : null;
+
+    /* left and right move between a row and its toggle */
+    if (side || (onToggle >= 0 && event.key === "ArrowLeft")) {
+      event.preventDefault();
+      (side ?? buttons.current[current])?.focus();
+      return;
+    }
 
     if (event.key === "Escape") {
       event.preventDefault();
@@ -123,21 +129,19 @@ export function Menu(props: {
       }}
     >
       {items.map((item, index) => (
-        <button
+        <MenuRow
           key={item.id}
-          ref={(node) => {
+          item={item}
+          bindButton={(node) => {
             buttons.current[index] = node;
+          }}
+          bindToggle={(node) => {
+            toggles.current[index] = node;
           }}
           onFocus={() => {
             focusedId.current = item.id;
           }}
-          type="button"
-          role={item.checked === undefined ? "menuitem" : "menuitemradio"}
-          aria-checked={item.checked}
-          tabIndex={-1}
-          className={item.danger ? "menu-item menu-item-danger" : "menu-item"}
-          aria-disabled={item.disabled || undefined}
-          onClick={() => {
+          onPick={() => {
             if (item.disabled) {
               return;
             }
@@ -145,10 +149,7 @@ export function Menu(props: {
             props.onClose(false);
             item.run();
           }}
-        >
-          <span>{item.label}</span>
-          {item.hint && <span className="menu-hint">{item.hint}</span>}
-        </button>
+        />
       ))}
     </div>
   );

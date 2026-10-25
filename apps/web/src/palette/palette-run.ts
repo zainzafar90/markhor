@@ -30,6 +30,14 @@ export function runTarget(
     }
     case "hit": {
       commands.openHit(target.envKey, target.hit);
+      return;
+    }
+    case "file": {
+      commands.openFile(target.path);
+      return;
+    }
+    case "script": {
+      commands.runScript(target.name);
     }
   }
 }

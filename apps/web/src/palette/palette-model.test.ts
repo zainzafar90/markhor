@@ -33,7 +33,12 @@ const hit = {
 
 function sources(hits = hitItems([hit], "e", () => "Queue chat")): PaletteSources {
   return {
-    actions: actionItems({ hasProjects: true, panel: "unavailable", newChatKeys: "⌘N" }),
+    actions: actionItems({
+      hasProjects: true,
+      panel: "unavailable",
+      newChatKeys: "⌘N",
+      chat: null,
+    }),
     chats: Array.from({ length: 12 }, (_, index) => chat(`chat ${index} queue`, index)),
     projects: [
       paletteItem("project:e:p", "Queue service", ["New chat"], {
@@ -45,11 +50,12 @@ function sources(hits = hitItems([hit], "e", () => "Queue chat")): PaletteSource
     settings: SETTING_ITEMS,
     themes: themeItems(namedThemes()),
     hits,
+    files: [],
   };
 }
 
 function toggle(panel: "open" | "unavailable"): PaletteItem | undefined {
-  return actionItems({ hasProjects: false, panel, newChatKeys: "" }).find(
+  return actionItems({ hasProjects: false, panel, newChatKeys: "", chat: null }).find(
     (item) => item.key === "action:toggle-panel",
   );
 }

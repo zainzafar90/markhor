@@ -7,6 +7,7 @@ import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
 import { QueueBanner } from "../queue/queue-banner.tsx";
+import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
@@ -51,6 +52,7 @@ function ConversationView(props: {
         }
       />
       {summary && <QueueBanner summary={summary} />}
+      {summary?.worktree_id && <SetupRunBlock conversationId={props.conversationId} />}
       <TranscriptView store={store} />
       <Composer
         store={store}

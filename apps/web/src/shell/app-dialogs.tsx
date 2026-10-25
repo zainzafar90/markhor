@@ -13,6 +13,11 @@ const ProjectSettingsDialog = lazy(() =>
     default: module.ProjectSettingsDialog,
   })),
 );
+const FileViewerDialog = lazy(() =>
+  import("../files/file-viewer-dialog.tsx").then((module) => ({
+    default: module.FileViewerDialog,
+  })),
+);
 const ArchiveDialog = lazy(() =>
   import("../archive/archive-dialog.tsx").then((module) => ({ default: module.ArchiveDialog })),
 );
@@ -21,6 +26,7 @@ export type ShellDialog =
   | { kind: "none" }
   | { kind: "new-project"; tab?: ProjectTab }
   | { kind: "project-settings"; envKey: string; projectId: string }
+  | { kind: "file"; conversationId: string; path: string }
   | {
       kind: "archive";
       envKey: string;
@@ -54,6 +60,13 @@ export function AppDialogs(props: {
               .find((env) => env.key === dialog.envKey)
               ?.chats?.filter((chat) => chat.project_id === dialog.projectId).length ?? 0
           }
+          onClose={props.onClose}
+        />
+      )}
+      {dialog.kind === "file" && (
+        <FileViewerDialog
+          conversationId={dialog.conversationId}
+          path={dialog.path}
           onClose={props.onClose}
         />
       )}
