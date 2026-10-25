@@ -83,10 +83,8 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
   const activeRunId = useActiveRunId(store);
   const awaiting = useNewestAwaiting(store) !== null;
   const runCommand = useRunCommand(store);
-  const { viewport, virtualizer, canvas, focus, intent, loadOlder, onScroll } = useTranscriptScroll(
-    store,
-    order,
-  );
+  const scroll = useTranscriptScroll(store, order);
+  const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, onScroll } = scroll;
 
   return (
     <div
@@ -101,7 +99,7 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
       data-conversation-id={store.conversationId}
       data-phase={phase.kind}
     >
-      <div className="transcript-column">
+      <div className="transcript-column" ref={column}>
         <TranscriptEdge
           store={store}
           phase={phase}

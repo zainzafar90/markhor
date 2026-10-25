@@ -21,6 +21,7 @@ type Anchor = { key: string; offset: number; firstKey: string | undefined };
 
 export type TranscriptScroll = {
   viewport: RefObject<HTMLDivElement | null>;
+  column: RefObject<HTMLDivElement | null>;
   virtualizer: Virtualizer<HTMLDivElement, Element>;
   canvas(node: HTMLElement | null): void;
   focus: string | null;
@@ -40,7 +41,16 @@ export function useTranscriptScroll(
   const viewport = useRef<HTMLDivElement | null>(null);
   const follow = useRef<FollowState>({ stuck: true, lastTop: null });
   const anchor = useRef<Anchor | null>(null);
+  const column = useRef<HTMLDivElement | null>(null);
   const totalSize = useRef(0);
+  const pin = useCallback(() => {
+    const element = viewport.current;
+
+    if (element && follow.current.stuck) {
+      element.scrollTop = element.scrollHeight;
+      follow.current.lastTop = element.scrollTop;
+    }
+  }, []);
   const virtualizer = useVirtualizer({
     count: order.length,
     getScrollElement: () => viewport.current,
@@ -54,18 +64,13 @@ export function useTranscriptScroll(
     /* pin before paint, not a render later */
     onChange: (instance) => {
       const total = instance.getTotalSize();
-      const element = viewport.current;
 
       if (total === totalSize.current) {
         return;
       }
 
       totalSize.current = total;
-
-      if (element && follow.current.stuck) {
-        element.scrollTop = element.scrollHeight;
-        follow.current.lastTop = element.scrollTop;
-      }
+      pin();
     },
   });
 
@@ -141,18 +146,24 @@ export function useTranscriptScroll(
   const focus = useTranscriptFocus(store, order, virtualizer, unstick);
   const intent = useScrollIntent(unstick);
 
-  /* follow the stream while at the bottom */
+  /* parts outside the canvas render on their own */
   useLayoutEffect(() => {
-    const element = viewport.current;
+    const content = column.current;
 
-    if (element && follow.current.stuck) {
-      element.scrollTop = element.scrollHeight;
-      follow.current.lastTop = element.scrollTop;
+    if (!content) {
+      return;
     }
-  });
+
+    const observer = new ResizeObserver(pin);
+
+    observer.observe(content);
+
+    return () => observer.disconnect();
+  }, [pin]);
 
   return {
     viewport,
+    column,
     virtualizer,
     canvas: virtualizer.containerRef,
     focus,
