@@ -14,6 +14,8 @@ struct Data {
     parent: Option<String>,
     #[serde(rename = "requestID", default)]
     request: String,
+    #[serde(rename = "inboxID", default)]
+    inbox: String,
     #[serde(default)]
     id: String,
     #[serde(default)]
@@ -144,6 +146,12 @@ fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
             title: data.title.clone(),
             fields: data.fields.clone(),
         },
+        "session.inbox.delivered" if !data.inbox.is_empty() => {
+            BusEvent::InboxDelivered(data.inbox.clone())
+        }
+        "session.inbox.cancelled" if !data.inbox.is_empty() => {
+            BusEvent::InboxCancelled(data.inbox.clone())
+        }
         "session.created" => match &data.parent {
             Some(parent) => BusEvent::ChildCreated {
                 parent: parent.clone(),

@@ -12,8 +12,11 @@ mod interrupt;
 mod model;
 #[path = "process-gone.rs"]
 mod process_gone;
+#[path = "prompt-images.rs"]
+mod prompt_images;
 mod reconcile;
 mod reference;
 mod shared;
+mod steer;
 mod subagents;
 mod turn;

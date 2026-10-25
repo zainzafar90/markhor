@@ -140,14 +140,6 @@ impl SessionApi {
         success_json(&reply, "permission update").map(|_| ())
     }
 
-    /* queue, never the server's default steer */
-    pub async fn prompt(self, text: String) -> Result<Reply, HttpError> {
-        let body = json!({ "text": text, "delivery": "queue" });
-
-        self.call("POST", &self.path(&self.session, "/prompt"), Some(&body))
-            .await
-    }
-
     /* queued too: OpenCode would steer by default */
     pub async fn compact(self) -> Result<Reply, HttpError> {
         let body = json!({ "delivery": "queue" });
