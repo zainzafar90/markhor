@@ -1,173 +1,158 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { QueryClient, QueryObserver } from "@tanstack/react-query";
-
-import type { ApiResult } from "../api/zenro-api.ts";
-import type { ChatSettingsReply } from "../contract/chat-settings-contract.ts";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
-import { conversationsKey } from "../environments/env-query-keys.ts";
 import { sendModel, shownModel } from "./model-change.ts";
 import { modelSaver } from "./model-saver.ts";
+import { chatModelSaver } from "./model-saver-owner.ts";
+import { rejected, rig, settle, tick } from "./model-saver-test-rig.ts";
 
-const LIST_KEY = conversationsKey("test");
+test("a remount reuses the chat's saver so an old queue cannot revive", async () => {
+  const r = await rig("haiku", "remount");
+  const mount = () => chatModelSaver("remount", r.deps);
 
-type Reply = ApiResult<ChatSettingsReply>;
-
-function summary(model: string): ConversationSummary {
-  return {
-    conversation_id: "chat",
-    title: "t",
-    status: "idle",
-    last_activity_at: "2026-10-25T00:00:00Z",
-    queue_paused_reason: null,
-    harness: "claude",
-    default_model: model,
-    attention: null,
-    project_id: null,
-    worktree_id: null,
-    archived: false,
-  };
-}
-
-function ok(model: string): Reply {
-  return {
-    kind: "ok",
-    status: 200,
-    value: {
-      environment_id: "env",
-      replayed: false,
-      conversation_id: "chat",
-      subagents: "on",
-      default_model: model,
-      uncached_reread: true,
-    },
-  };
-}
-
-const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
-
-/* list reads return the server as it was */
-async function rig(initial: string) {
-  const state = { server: initial };
-  const reads: { snapshot: string; release(): void }[] = [];
-  const saves: { model: string; reply(value: Reply): void }[] = [];
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const observer = new QueryObserver<ConversationSummary[]>(client, {
-    queryKey: LIST_KEY,
-    queryFn: () => {
-      const snapshot = state.server;
-      const read = Promise.withResolvers<ConversationSummary[]>();
-
-      reads.push({ snapshot, release: () => read.resolve([summary(snapshot)]) });
-
-      return read.promise;
-    },
-  });
-  const stop = observer.subscribe(() => undefined);
-  const saver = modelSaver({
-    client,
-    listKey: LIST_KEY,
-    conversationId: "chat",
-    save: (model) => {
-      const reply = Promise.withResolvers<Reply>();
-
-      saves.push({ model, reply: reply.resolve });
-
-      return reply.promise;
-    },
-    onFailure: () => undefined,
-  });
-
+  mount().choose("opus");
   await tick();
-  reads.shift()?.release();
-  await tick();
-
-  const cached = (): string | undefined =>
-    client.getQueryData<ConversationSummary[]>(LIST_KEY)?.[0]?.default_model;
-
-  return { state, reads, saves, client, saver, cached, stop };
-}
-
-test("a late own reply cannot hide another client's newer save", async () => {
-  const { state, reads, saves, client, saver, cached, stop } = await rig("haiku");
-
-  saver.choose("opus", "haiku");
-  await tick();
-  state.server = "opus";
-  state.server = "sonnet";
-  void client.invalidateQueries({ queryKey: LIST_KEY });
-  await tick();
-  reads.shift()?.release();
-  await tick();
-  saves[0]?.reply(ok("opus"));
-  await tick();
-
-  const saved = cached() ?? "";
-
-  assert.equal(sendModel(saved, saver.change()), shownModel(saved, saver.change()));
-  reads.forEach((read) => read.release());
-  await tick();
-  assert.equal(cached(), "sonnet", "reconciled with the server");
-  assert.equal(sendModel(cached() ?? null, saver.change()), "sonnet");
-  stop();
-});
-
-test("an older list read cannot overwrite a saved pick", async () => {
-  const { state, reads, saves, client, saver, cached, stop } = await rig("haiku");
-
-  void client.invalidateQueries({ queryKey: LIST_KEY });
-  await tick();
-  saver.choose("opus", "haiku");
-  await tick();
-  void client.invalidateQueries({ queryKey: LIST_KEY });
-  await tick();
-  state.server = "opus";
-  saves[0]?.reply(ok("opus"));
-  await tick();
-  reads.forEach((read) => read.release());
-  await tick();
-  assert.equal(cached(), "opus");
+  mount().choose("fable");
+  mount().choose("sonnet");
+  r.saves[0]?.reply(r.commit("opus"));
+  await settle();
+  r.releaseReads();
+  await settle();
+  r.saves[1]?.reply(r.commit("sonnet"));
+  await settle();
+  r.releaseReads();
+  await settle();
   assert.deepEqual(
-    reads.map((read) => read.snapshot),
-    ["haiku", "haiku", "opus"],
-    "stale reads were cancelled, not applied",
-  );
-  stop();
-});
-
-test("a second pick while saving is sent next and the latest wins", async () => {
-  const { state, saves, saver, cached, stop } = await rig("haiku");
-
-  saver.choose("opus", "haiku");
-  await tick();
-  saver.choose("fable", "haiku");
-  saver.choose("sonnet", "haiku");
-  assert.deepEqual(saver.change(), { kind: "saving", model: "sonnet" }, "shows the latest");
-  state.server = "opus";
-  saves[0]?.reply(ok("opus"));
-  await tick();
-  state.server = "sonnet";
-  saves[1]?.reply(ok("sonnet"));
-  await tick();
-  assert.deepEqual(
-    saves.map((save) => save.model),
+    r.saves.map((save) => save.model),
     ["opus", "sonnet"],
   );
-  assert.equal(cached(), "sonnet");
-  assert.deepEqual(saver.change(), { kind: "idle" });
-  stop();
+  assert.equal(r.saves[1]?.expected, 10, "sent from the saved revision");
+  assert.deepEqual(r.cached(), { model: "sonnet", revision: 20 });
+  assert.deepEqual(mount().change(), { kind: "idle" });
+  r.stop();
 });
 
-test("re-picking the model in flight queues nothing", async () => {
-  const { saves, saver, stop } = await rig("haiku");
+test("a late own reply cannot hide a newer save when the reconcile read fails", async () => {
+  const r = await rig("haiku", "late");
+  const saver = modelSaver(() => r.deps);
 
-  saver.choose("opus", "haiku");
+  saver.choose("opus");
   await tick();
-  saver.choose("fable", "haiku");
-  saver.choose("opus", "haiku");
-  saves[0]?.reply(ok("opus"));
+
+  const late = r.commit("opus");
+
+  r.commit("sonnet");
+  void r.client.invalidateQueries({ queryKey: r.listKey });
   await tick();
-  assert.equal(saves.length, 1);
-  stop();
+  r.releaseReads();
+  await tick();
+  r.saves[0]?.reply(late);
+  await settle();
+  r.reads.splice(0).forEach((read) => read.fail());
+  await settle();
+
+  const saved = r.cached()?.model ?? null;
+
+  assert.deepEqual(r.cached(), { model: "sonnet", revision: 20 });
+  assert.equal(r.client.getQueryState(r.listKey)?.status, "error");
+  assert.deepEqual(saver.change(), { kind: "idle" });
+  assert.equal(sendModel(saved, saver.change()), "sonnet");
+  r.stop();
+});
+
+test("a timeout pauses the queued pick until a re-read resolves it", async () => {
+  const r = await rig("haiku", "timeout");
+  const saver = modelSaver(() => r.deps);
+
+  saver.choose("opus");
+  await tick();
+  saver.choose("sonnet");
+  r.commit("opus");
+  r.saves[0]?.reply({ kind: "unknown", reason: "timeout" });
+  await settle();
+  assert.equal(r.saves.length, 1, "nothing sent past an unknown outcome");
+  assert.deepEqual(saver.change(), { kind: "saving", model: "sonnet" });
+  r.releaseReads();
+  await settle();
+  assert.equal(r.saves[1]?.model, "sonnet");
+  assert.equal(r.saves[1]?.expected, 10, "sent from the re-read revision");
+  r.saves[1]?.reply(r.commit("sonnet"));
+  await settle();
+  r.releaseReads();
+  await settle();
+  assert.deepEqual(r.cached(), { model: "sonnet", revision: 20 });
+  r.stop();
+});
+
+test("a failed re-read keeps writes paused until the next pick re-reads", async () => {
+  const r = await rig("haiku", "paused");
+  const saver = modelSaver(() => r.deps);
+
+  saver.choose("opus");
+  await tick();
+  r.saves[0]?.reply({ kind: "unknown", reason: "timeout" });
+  await settle();
+  r.reads.splice(0).forEach((read) => read.fail());
+  await settle();
+  assert.equal(saver.change().kind, "failed");
+  assert.equal(shownModel(r.cached()?.model ?? "", saver.change()), "haiku");
+  saver.choose("sonnet");
+  await settle();
+  assert.equal(r.saves.length, 1, "re-reads before writing again");
+  r.releaseReads();
+  await settle();
+  assert.equal(r.saves[1]?.model, "sonnet");
+  r.stop();
+});
+
+test("a conflict drops the queued pick and shows the server's model", async () => {
+  const r = await rig("haiku", "conflict");
+  const saver = modelSaver(() => r.deps);
+
+  saver.choose("opus");
+  await tick();
+  saver.choose("fable");
+  r.commit("sonnet");
+  r.saves[0]?.reply(rejected(409, "settings_conflict"));
+  await settle();
+  r.releaseReads();
+  await settle();
+  assert.equal(r.saves.length, 1);
+  assert.deepEqual(r.cached(), { model: "sonnet", revision: 10 });
+  assert.deepEqual(saver.change(), {
+    kind: "failed",
+    message: "Model not changed: it was changed elsewhere first.",
+  });
+  r.stop();
+});
+
+test("a list read older than the write cannot overwrite the saved pick", async () => {
+  const r = await rig("haiku", "older");
+  const saver = modelSaver(() => r.deps);
+
+  void r.client.invalidateQueries({ queryKey: r.listKey });
+  await tick();
+  saver.choose("opus");
+  await tick();
+  r.saves[0]?.reply(r.commit("opus"));
+  await settle();
+  r.releaseReads();
+  await settle();
+  assert.deepEqual(r.cached(), { model: "opus", revision: 10 });
+  r.stop();
+});
+
+test("re-picking the model in flight sends nothing more", async () => {
+  const r = await rig("haiku", "repick");
+  const saver = modelSaver(() => r.deps);
+
+  saver.choose("opus");
+  await tick();
+  saver.choose("fable");
+  saver.choose("opus");
+  r.saves[0]?.reply(r.commit("opus"));
+  await settle();
+  assert.equal(r.saves.length, 1);
+  assert.deepEqual(saver.change(), { kind: "idle" });
+  r.stop();
 });
