@@ -9,6 +9,7 @@ pub mod agent_controls;
 pub mod agent_version;
 pub mod attachment;
 pub mod block;
+pub mod bookmark;
 pub mod browse;
 #[path = "chat-find.rs"]
 pub mod chat_find;

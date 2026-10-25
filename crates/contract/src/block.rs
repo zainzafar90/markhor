@@ -41,6 +41,11 @@ pub enum BlockKind {
         recovery: Option<RecoveryNote>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         attachments: Vec<AttachmentRef>,
+        /* absent for imported messages, which have no receipt */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sent_at: Option<String>,
+        #[serde(default, skip_serializing_if = "is_false")]
+        bookmarked: bool,
     },
     AssistantText {
         text: String,
@@ -82,6 +87,10 @@ pub enum BlockKind {
         before_tokens: Option<u64>,
         after_tokens: Option<u64>,
     },
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 pub fn user_block_id(command_id: CommandId) -> BlockId {
