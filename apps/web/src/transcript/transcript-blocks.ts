@@ -10,6 +10,13 @@ export type BlockIndex = {
   get(blockId: string): Block | undefined;
   order(): readonly string[];
   nextOrdinal(): number;
+  from(ordinal: number): readonly Block[];
+  /* the newest shown user message; what a rewind checks against */
+  newestUserOrdinal(): number;
+  rewoundBy(rewindId: string): readonly Block[];
+  /* a new set whenever a block is folded or shown again */
+  rewoundIds(): ReadonlySet<string>;
+  subscribeRewound(listener: Listener): () => void;
   newestAwaiting(): string | null;
   newestPrompt(): Extract<Block, { kind: "user_text" }> | null;
   activity(runId: string | null): ActivityView;
@@ -33,6 +40,10 @@ export function createBlockIndex(): BlockIndex {
   const orderListeners = new Set<Listener>();
   const anyListeners = new Set<Listener>();
   const awaiting = new Map<string, number>();
+  const rewinds = new Map<string, Set<string>>();
+  const rewoundListeners = new Set<Listener>();
+  let rewound = 0;
+  let folded: ReadonlySet<string> | null = null;
   const turns = createTurnIndex();
   const activity = createActivityIndex();
   let order: string[] = [];
@@ -56,7 +67,37 @@ export function createBlockIndex(): BlockIndex {
     }
   }
 
+  function trackRewind(before: Block | undefined, block: Block): void {
+    if (before?.rewound === block.rewound) {
+      return;
+    }
+
+    rewound += 1;
+    folded = null;
+
+    if (before?.rewound !== undefined) {
+      rewinds.get(before.rewound)?.delete(block.block_id);
+    }
+
+    if (block.rewound !== undefined) {
+      const ids = rewinds.get(block.rewound) ?? new Set<string>();
+
+      rewinds.set(block.rewound, ids.add(block.block_id));
+    }
+  }
+
+  function notifyRewound(since: number): void {
+    if (rewound === since) {
+      return;
+    }
+
+    for (const listener of rewoundListeners) {
+      listener();
+    }
+  }
+
   function remember(block: Block): void {
+    trackRewind(blocks.get(block.block_id), block);
     blocks.set(block.block_id, block);
     turns.remember(block);
     activity.remember(block);
@@ -85,10 +126,35 @@ export function createBlockIndex(): BlockIndex {
     get: (blockId) => blocks.get(blockId),
     order: () => order,
     nextOrdinal: () => maxOrdinal + 1,
+    from: (ordinal) => [...blocks.values()].filter((block) => block.ordinal >= ordinal),
+    rewoundBy: (rewindId) =>
+      [...(rewinds.get(rewindId) ?? [])].flatMap((id) => blocks.get(id) ?? []),
+    newestUserOrdinal() {
+      let newest = 0;
+
+      for (const block of blocks.values()) {
+        if (block.kind === "user_text" && block.rewound === undefined) {
+          newest = Math.max(newest, block.ordinal);
+        }
+      }
+
+      return newest;
+    },
+    rewoundIds() {
+      folded ??= new Set([...rewinds.values()].flatMap((ids) => [...ids]));
+
+      return folded;
+    },
+    subscribeRewound(listener) {
+      rewoundListeners.add(listener);
+
+      return () => rewoundListeners.delete(listener);
+    },
     newestAwaiting,
     newestPrompt: turns.newest,
     activity: activity.read,
     upsert(changed) {
+      const since = rewound;
       let reorder = false;
 
       for (const block of changed) {
@@ -108,9 +174,11 @@ export function createBlockIndex(): BlockIndex {
         notifyOrder();
       }
 
+      notifyRewound(since);
       notifyAny();
     },
     prepend(older) {
+      const since = rewound;
       const fresh = older.filter((block) => !blocks.has(block.block_id)).toSorted(byOrdinal);
 
       if (fresh.length === 0) {
@@ -120,12 +188,17 @@ export function createBlockIndex(): BlockIndex {
       fresh.forEach(remember);
       order = [...fresh.map((block) => block.block_id), ...order];
       notifyOrder();
+      notifyRewound(since);
       notifyAny();
     },
     replaceAll(next) {
       const previous = [...blocks.keys()];
+      const since = rewound;
 
       blocks.clear();
+      rewinds.clear();
+      rewound += 1;
+      folded = null;
       awaiting.clear();
       turns.clear();
       activity.clear();
@@ -134,6 +207,7 @@ export function createBlockIndex(): BlockIndex {
       order = next.toSorted(byPlacement).map((block) => block.block_id);
       previous.forEach(notifyBlock);
       notifyOrder();
+      notifyRewound(since);
       notifyAny();
     },
     subscribeBlock(blockId, listener) {
@@ -161,7 +235,7 @@ export function createBlockIndex(): BlockIndex {
       return () => anyListeners.delete(listener);
     },
     listenerCount() {
-      let count = orderListeners.size + anyListeners.size;
+      let count = orderListeners.size + anyListeners.size + rewoundListeners.size;
 
       for (const listeners of blockListeners.values()) {
         count += listeners.size;
@@ -174,6 +248,8 @@ export function createBlockIndex(): BlockIndex {
       blockListeners.clear();
       orderListeners.clear();
       anyListeners.clear();
+      rewoundListeners.clear();
+      rewinds.clear();
       awaiting.clear();
       turns.clear();
       activity.clear();

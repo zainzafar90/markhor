@@ -11,6 +11,7 @@ import {
   fail,
   readExact,
   readNullableUuid,
+  readOptionalUuid,
   readTag,
   readUuid,
   type Reader,
@@ -56,13 +57,17 @@ export type BlockBody =
       status: ApprovalStatus;
     }
   | QuestionBlockBody
-  | CompactionBlockBody;
+  | CompactionBlockBody
+  /* a fork's copied history ends here */
+  | { kind: "fork_seam"; source_conversation_id: string; source_title: string };
 
 export type Block = {
   block_id: string;
   ordinal: number;
   command_id: string | null;
   run_id: string | null;
+  /* the rewind that folded it away; absent unless so */
+  rewound?: string;
 } & BlockBody;
 
 export type BlockPage = {
@@ -95,6 +100,7 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
   approval: ["approval_id", "tool_name", "summary", "status"],
   question: ["question_id", "questions", "status", "answers"],
   compaction: COMPACTION_KEYS,
+  fork_seam: ["source_conversation_id", "source_title"],
 };
 
 const OPTIONAL_KEYS: Partial<Record<BlockBody["kind"], readonly string[]>> = {
@@ -109,6 +115,12 @@ function readUserMarks(block: Reader): { sent_at?: string; bookmarked?: boolean 
     ...(sentAt !== undefined && { sent_at: sentAt }),
     ...(readOptionalFlag(block, "bookmarked") && { bookmarked: true }),
   };
+}
+
+function readRewound(block: Reader): { rewound?: string } {
+  const rewind = readOptionalUuid(block, "rewound");
+
+  return rewind === null ? {} : { rewound: rewind };
 }
 
 function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
@@ -163,6 +175,13 @@ function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
     case "compaction": {
       return readCompactionBlockBody(block);
     }
+    case "fork_seam": {
+      return {
+        kind,
+        source_conversation_id: readUuid(block, "source_conversation_id"),
+        source_title: block.str("source_title"),
+      };
+    }
   }
 }
 
@@ -177,7 +196,7 @@ export function readBlock(value: unknown, path: string): Block {
     return fail(`${path}.kind`, `unknown block kind "${kind}"`);
   }
 
-  const optional = OPTIONAL_KEYS[kind] ?? [];
+  const optional = [...(OPTIONAL_KEYS[kind] ?? []), "rewound"];
   const block = readExact(value, path, [...BASE_KEYS, ...BODY_KEYS[kind]], optional);
 
   return {
@@ -185,6 +204,7 @@ export function readBlock(value: unknown, path: string): Block {
     ordinal: block.uint("ordinal"),
     command_id: readNullableUuid(block, "command_id"),
     run_id: readNullableUuid(block, "run_id"),
+    ...readRewound(block),
     ...readBody(kind, block),
   };
 }

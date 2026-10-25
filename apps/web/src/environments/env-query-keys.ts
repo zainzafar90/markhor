@@ -80,3 +80,7 @@ export function sessionsKey(
 ): readonly unknown[] {
   return ["env", envKey, "sessions", projectId, harness];
 }
+
+export function rewindStateKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "rewind", conversationId];
+}

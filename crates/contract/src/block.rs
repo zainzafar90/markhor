@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::attachment::AttachmentRef;
@@ -37,9 +38,9 @@ pub struct Block {
     pub ordinal: u64,
     pub command_id: Option<CommandId>,
     pub run_id: Option<RunId>,
-    /* folded away by a rewind; Show reads it */
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub rewound: bool,
+    /* the rewind that folded it away; Show reads it */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rewound: Option<Uuid>,
     #[serde(flatten)]
     pub kind: BlockKind,
 }

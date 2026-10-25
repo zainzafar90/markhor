@@ -44,7 +44,7 @@ pub struct RawBlock {
     attachments: Option<String>,
     sent_at: Option<String>,
     bookmarked: bool,
-    rewound: bool,
+    rewound: Option<String>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -167,7 +167,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             .map(parse_uuid)
             .transpose()?
             .map(RunId),
-        rewound: raw.rewound,
+        rewound: raw.rewound.as_deref().map(parse_uuid).transpose()?,
         kind,
     })
 }

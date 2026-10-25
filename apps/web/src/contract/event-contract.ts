@@ -15,6 +15,7 @@ import {
 } from "./conversation-event-contract.ts";
 import { importEventType, readImportEvent, type ImportEventBody } from "./import-event-contract.ts";
 import { readQuestionEvent, type QuestionEventBody } from "./question-contract.ts";
+import { readRewindEvent, rewindEventType, type RewindEventBody } from "./rewind-event-contract.ts";
 import { readQueueEvent, type QueueEventBody } from "./queue-edit-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
@@ -51,6 +52,7 @@ export type EventBody =
   | { type: "run.approval_resolved"; data: ApprovalResolved }
   | QuestionEventBody
   | QueueEventBody
+  | RewindEventBody
   | WorkspaceEventBody;
 
 export type ZenroEvent = {
@@ -162,6 +164,12 @@ function readBody(type: string, value: unknown): EventBody {
 
       if (imported !== undefined) {
         return readImportEvent(imported, value, path);
+      }
+
+      const rewind = rewindEventType(type);
+
+      if (rewind !== undefined) {
+        return readRewindEvent(rewind, value, path);
       }
 
       const workspace = workspaceEventType(type);

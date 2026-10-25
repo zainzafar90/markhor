@@ -1,14 +1,16 @@
 import type { ReactElement } from "react";
 
+import { RewoundRow } from "../rewind/rewound-row.tsx";
 import { BlockRow } from "./block-row.tsx";
 import { ToolGroup, ToolGroupMember } from "./tool-group.tsx";
-import type { TranscriptRow } from "./transcript-rows.ts";
+import { ownBlockId, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 
 export function RowBody(props: {
   store: TranscriptStore;
   row: TranscriptRow;
   onToggle(headId: string): void;
+  onShow(spanKey: string): void;
 }): ReactElement {
   const { store, row } = props;
 
@@ -37,9 +39,19 @@ export function RowBody(props: {
         />
       );
     }
+    case "rewound": {
+      return <RewoundRow store={store} span={row.span} open={row.open} onToggle={props.onShow} />;
+    }
+    case "folded": {
+      return (
+        <div className="rewound-block">
+          <BlockRow store={store} blockId={row.blockId} />
+        </div>
+      );
+    }
   }
 }
 
 export function isFocused(row: TranscriptRow | undefined, focus: string | null): boolean {
-  return row !== undefined && row.kind !== "group" && row.blockId === focus;
+  return row !== undefined && ownBlockId(row) === focus;
 }
