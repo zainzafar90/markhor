@@ -5,6 +5,7 @@ import { gfm } from "micromark-extension-gfm";
 import { highlightLines } from "./markdown-highlight.ts";
 import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
 import { mendSource } from "./markdown-mend.ts";
+import { plainText } from "./markdown-plain-text.ts";
 import type { MdBlock, MdDocument, MdInline, MdListItem, TableAlign } from "./markdown-tree.ts";
 
 type MdastRoot = ReturnType<typeof fromMarkdown>;
@@ -17,36 +18,6 @@ export const MAX_SOURCE_CHARS = 200_000;
 
 /* deeper nesting flattens to plain text */
 export const MAX_DEPTH = 16;
-
-/* iterative so hostile nesting cannot overflow */
-function plainText(root: MdastNode): string {
-  const parts: string[] = [];
-  const stack: MdastNode[] = [root];
-
-  while (stack.length > 0) {
-    const node = stack.pop();
-
-    if (!node) {
-      break;
-    }
-
-    if ("value" in node) {
-      parts.push(node.value);
-    } else if (node.type === "image") {
-      parts.push(node.alt ?? "");
-    } else if ("children" in node) {
-      for (let index = node.children.length - 1; index >= 0; index -= 1) {
-        const child = node.children[index];
-
-        if (child) {
-          stack.push(child);
-        }
-      }
-    }
-  }
-
-  return parts.join("");
-}
 
 function inlines(nodes: readonly MdastNode[], depth: number): MdInline[] {
   return nodes.flatMap((node) => inline(node, depth + 1));
