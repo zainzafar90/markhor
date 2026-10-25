@@ -99,16 +99,20 @@ function tailItems(groups: SidebarGroups, folds: SidebarFolds): SidebarItem[] {
     });
   }
 
-  if (groups.elsewhere.length > 0) {
+  const { active, snoozed } = groups.elsewhere;
+  const count = active.length + snoozed.length;
+
+  if (count > 0) {
     const collapsed = folds.collapsed.has(ELSEWHERE_SECTION);
 
-    items.push({
-      kind: "elsewhere",
-      key: "elsewhere",
-      count: groups.elsewhere.length,
-      collapsed,
-    });
-    items.push(...(collapsed ? [] : rowItems(groups.elsewhere, true)));
+    items.push({ kind: "elsewhere", key: "elsewhere", count, collapsed });
+
+    if (!collapsed) {
+      items.push(
+        ...rowItems(active, true),
+        ...foldItems("snoozed", ELSEWHERE_SECTION, snoozed, folds, true),
+      );
+    }
   }
 
   return items;
