@@ -18,6 +18,8 @@ use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::http::router::build_router;
 use crate::op_error::OpError;
 use crate::project::paths::WorkspaceRoots;
+use crate::push::hub::PushHub;
+use crate::push::watch::watch_events;
 use crate::run::boot::recover_at_boot;
 use crate::run::reconcile::{Reconciler, reconcile_all};
 use crate::server_app::App;
@@ -47,6 +49,8 @@ pub enum StartError {
     Locked(String),
     #[error("token: {0}")]
     Token(String),
+    #[error("push: {0}")]
+    Push(String),
     #[error("store: {0}")]
     Store(#[from] OpError),
     #[error("bind {addr}: {error}")]
@@ -79,6 +83,9 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let adapters = Arc::new(config.adapters);
     let boot = recover_at_boot(&store, &adapters).await?;
     let warm = WarmChats::load(store.clone(), adapters.clone()).await?;
+    let push = PushHub::open(&config.data_dir, store.clone())
+        .await
+        .map_err(StartError::Push)?;
     let scheduler = Arc::new(Notify::new());
     let active_runs = Arc::new(ActiveRuns::default());
     let (shutdown, shutdown_rx) = watch::channel(false);
@@ -101,6 +108,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         models: Default::default(),
         limits_probe: Default::default(),
         warm: warm.clone(),
+        push: push.clone(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)
@@ -141,6 +149,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
 
+    tokio::spawn(watch_events(push, shutdown_rx.clone()));
     tokio::spawn(reap_warm_chats(warm, shutdown_rx));
 
     scheduler.notify_one();

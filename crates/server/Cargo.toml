@@ -18,9 +18,13 @@ zenro-adapter-codex = { path = "../adapter-codex" }
 zenro-adapter-opencode = { path = "../adapter-opencode" }
 zenro-adapter-pi = { path = "../adapter-pi" }
 axum = { workspace = true }
+base64ct = { workspace = true }
 clap = { workspace = true }
 futures = { workspace = true }
 libc = { workspace = true }
+p256 = { workspace = true }
+rand_core = { workspace = true }
+reqwest = { workspace = true }
 rusqlite = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -30,6 +34,7 @@ tower-http = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 uuid = { workspace = true }
+web-push-native = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
