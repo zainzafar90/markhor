@@ -5,23 +5,19 @@ import { deviceStorage } from "../markdown/code-run-setting.ts";
 import { createPushApi, type PushApi } from "./push-api.ts";
 import { turnPushOn } from "./push-device.ts";
 import { BEAT_MS, beatDue, openChatRequest, type LastBeat } from "./push-presence.ts";
-import { readPushRecord, savePushRecord } from "./push-record.ts";
+import { readPushConsent, readPushRecord } from "./push-record.ts";
 import { browserPushSupport } from "./push-support.ts";
 
 /* heals a lost or re-keyed subscription without prompting */
 async function resync(api: PushApi): Promise<void> {
-  if (readPushRecord(deviceStorage()) === null) {
+  if (!readPushConsent(deviceStorage())) {
     return;
   }
 
   const outcome = await turnPushOn(api, false);
 
-  if (outcome.kind === "on") {
-    savePushRecord(deviceStorage(), outcome.subscriptionId);
-  } else if (outcome.kind === "failed") {
+  if (outcome.kind === "failed" || outcome.kind === "unknown") {
     console.warn("zenro: phone notifications not refreshed", outcome.message);
-  } else {
-    savePushRecord(deviceStorage(), null);
   }
 }
 

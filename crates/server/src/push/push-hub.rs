@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -7,6 +7,7 @@ use axum::http::Uri;
 use crate::push::delivery::{Delivery, SEND_TIMEOUT, deliver};
 use crate::push::encrypt::push_request;
 use crate::push::notice::PushNotice;
+use crate::push::ownership::authorized;
 use crate::push::presence::Presence;
 use crate::push::store::{StoredSubscription, clear_subscriptions, prune_gone};
 use crate::push::vapid_key::{VapidKey, load_or_create_vapid_key};
@@ -17,6 +18,7 @@ pub struct PushHub {
     pub presence: Presence,
     pub store: Store,
     client: reqwest::Client,
+    data_dir: PathBuf,
 }
 
 impl PushHub {
@@ -42,6 +44,7 @@ impl PushHub {
             presence: Presence::default(),
             client,
             store,
+            data_dir: data_dir.to_path_buf(),
         }))
     }
 
@@ -56,13 +59,18 @@ impl PushHub {
                     .and_then(|now| push_request(&hub.key, &subscription.target, &notice, now))
             };
 
-            match deliver(&hub.client, build).await {
+            let allowed = || authorized(&hub.store, &hub.data_dir, &subscription);
+
+            match deliver(&hub.client, build, allowed).await {
                 Delivery::Delivered => {
                     tracing::debug!(%host, "push delivered");
                 }
                 Delivery::Gone => hub.prune(subscription, &host).await,
                 Delivery::GaveUp(reason) => {
                     tracing::warn!(%host, %reason, "push not delivered");
+                }
+                Delivery::Cancelled => {
+                    tracing::debug!(%host, "push subscription no longer authorized")
                 }
             }
         });

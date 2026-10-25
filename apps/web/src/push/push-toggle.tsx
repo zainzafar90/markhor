@@ -2,8 +2,9 @@ import { useId, useState, type ReactElement } from "react";
 
 import { deviceStorage } from "../markdown/code-run-setting.ts";
 import { createPushApi } from "./push-api.ts";
-import { turnPushOff, turnPushOn, type PushOutcome } from "./push-device.ts";
-import { readPushRecord, savePushRecord } from "./push-record.ts";
+import { turnPushOff, turnPushOn } from "./push-device.ts";
+import { DELIVERY_UNCERTAIN, type PushOutcome } from "./push-outcome.ts";
+import { readPushState, readPushRecord } from "./push-record.ts";
 import { browserPushSupport, type PushSupport } from "./push-support.ts";
 
 type ToggleState = { on: boolean; busy: boolean; problem: string | null };
@@ -23,17 +24,21 @@ function problemOf(outcome: PushOutcome): string | null {
     return "Blocked in this browser's notification settings.";
   }
 
-  return outcome.kind === "failed" ? outcome.message : null;
+  return outcome.kind === "failed" || outcome.kind === "unknown" ? outcome.message : null;
 }
 
 export function PushToggle(): ReactElement {
   const id = useId();
   const [support] = useState(browserPushSupport);
-  const [state, setState] = useState<ToggleState>(() => ({
-    on: readPushRecord(deviceStorage()) !== null,
-    busy: false,
-    problem: null,
-  }));
+  const [state, setState] = useState<ToggleState>(() => {
+    const stored = readPushState(deviceStorage());
+
+    return {
+      on: stored !== "off",
+      busy: false,
+      problem: stored === "unknown" ? DELIVERY_UNCERTAIN : null,
+    };
+  });
 
   async function change(on: boolean): Promise<void> {
     const api = createPushApi();
@@ -41,14 +46,9 @@ export function PushToggle(): ReactElement {
 
     setState({ ...state, busy: true, problem: null });
 
-    const outcome =
-      on || record === null ? await turnPushOn(api, true) : await turnPushOff(api, record);
+    const outcome = on ? await turnPushOn(api, true) : await turnPushOff(api, record);
     const subscriptionId = outcome.kind === "on" ? outcome.subscriptionId : null;
-    const stillOn = outcome.kind === "failed" && !on;
-
-    if (!stillOn && !savePushRecord(deviceStorage(), subscriptionId)) {
-      console.warn("zenro: phone notification setting not saved");
-    }
+    const stillOn = outcome.kind === "unknown" || (outcome.kind === "failed" && !on);
 
     setState({ on: subscriptionId !== null || stillOn, busy: false, problem: problemOf(outcome) });
   }

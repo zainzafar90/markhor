@@ -3,14 +3,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Deserialize;
 use zenro_contract::usage::{ModelUsage, TokenCounts, Usage, UsageCompleteness, UsageScope};
 
+use crate::null_default::null_default;
 use crate::wire::ResultFrame;
 
 /* main loop only; input excludes cache */
 #[derive(Debug, Default, Deserialize)]
 pub struct UsageBody {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub input_tokens: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub output_tokens: u64,
     #[serde(default)]
     pub cache_read_input_tokens: Option<u64>,
@@ -32,9 +33,9 @@ pub struct CacheCreation {
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelEntry {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub input_tokens: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub output_tokens: u64,
     #[serde(default)]
     pub cache_read_input_tokens: Option<u64>,
@@ -50,13 +51,13 @@ pub struct ModelEntry {
 
 #[derive(Debug, Default, Deserialize)]
 pub struct SubagentStats {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub spawned: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub completed: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub failed: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub killed: BTreeMap<String, u64>,
 }
 

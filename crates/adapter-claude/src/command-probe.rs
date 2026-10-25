@@ -1,0 +1,106 @@
+use std::path::PathBuf;
+use std::process::Stdio;
+use std::time::Duration;
+
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::process::{Child, Command};
+use tokio::time::timeout;
+use zenro_contract::adapter::ProbeError;
+use zenro_contract::agent_commands::AgentCommand;
+
+use super::{initialize_line, parse_answer};
+use crate::group::ProcessGroup;
+use crate::launch::NESTED_MARKERS;
+
+const PROBE_LIMIT: Duration = Duration::from_secs(4);
+const ARGS: [&str; 8] = [
+    "-p",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--settings",
+    r#"{"disableAllHooks":true}"#,
+];
+
+pub(super) async fn ask(binary: PathBuf, cwd: PathBuf) -> Result<Vec<AgentCommand>, ProbeError> {
+    let mut command = Command::new(&binary);
+
+    command
+        .args(ARGS)
+        .current_dir(&cwd)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .kill_on_drop(true);
+
+    for marker in NESTED_MARKERS {
+        command.env_remove(marker);
+    }
+
+    let mut child = command
+        .spawn()
+        .map_err(|error| failed("cannot start claude", error))?;
+    /* dropping it kills the whole group */
+    let group = child.id().map(ProcessGroup::from_leader).transpose();
+    let answer = match &group {
+        Ok(Some(_)) => match timeout(PROBE_LIMIT, exchange(&mut child)).await {
+            Ok(answer) => answer,
+            Err(_) => Err(ProbeError::Failed(
+                "claude did not answer the handshake".into(),
+            )),
+        },
+        _ => Err(ProbeError::Failed(
+            "claude probe has no process group".into(),
+        )),
+    };
+
+    if let Ok(Some(group)) = &group {
+        group.kill();
+    } else if let Err(error) = child.start_kill() {
+        tracing::warn!(%error, "could not stop unowned claude probe");
+    }
+
+    /* reply releases admission only after native cleanup */
+    child
+        .wait()
+        .await
+        .map_err(|error| failed("cannot reap claude probe", error))?;
+
+    if let Ok(Some(group)) = group {
+        group.release();
+    }
+
+    answer
+}
+
+async fn exchange(child: &mut Child) -> Result<Vec<AgentCommand>, ProbeError> {
+    let (Some(mut stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
+        return Err(ProbeError::Failed("claude has no pipes".into()));
+    };
+
+    stdin
+        .write_all(format!("{}\n", initialize_line()).as_bytes())
+        .await
+        .map_err(|error| failed("cannot write to claude", error))?;
+
+    let mut lines = BufReader::new(stdout).lines();
+
+    while let Some(line) = lines
+        .next_line()
+        .await
+        .map_err(|error| failed("cannot read claude", error))?
+    {
+        if let Some(answer) = parse_answer(&line) {
+            return answer.map_err(ProbeError::Failed);
+        }
+    }
+
+    Err(ProbeError::Failed("claude exited before answering".into()))
+}
+
+fn failed(what: &str, error: std::io::Error) -> ProbeError {
+    ProbeError::Failed(format!("{what}: {error}"))
+}

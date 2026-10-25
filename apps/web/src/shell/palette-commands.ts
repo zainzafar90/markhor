@@ -1,6 +1,5 @@
 import type { AppSession } from "../app/app-session.ts";
 import { compactChat } from "../context/compact-chat.ts";
-import type { SearchHit } from "../contract/search-contract.ts";
 import type { SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ActionState } from "../palette/palette-actions.ts";
@@ -8,12 +7,14 @@ import type { PaletteCommands } from "../palette/palette-item.ts";
 import { clickFindButton } from "../find/find-bar.tsx";
 import { openModelPicker } from "../models/model-picker.tsx";
 import type { ShellDialog } from "./app-dialogs.tsx";
+import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
 import type { MainView } from "./use-main-view.ts";
 
 export type PaletteInputs = {
   session: AppSession;
   view: MainView;
   selected: string | null;
+  chatEnvKey: string | null;
   panelOpen: boolean;
   hasProjects: boolean;
   newChatKeys: string;
@@ -21,7 +22,6 @@ export type PaletteInputs = {
   creator: ConversationCreator;
   actions: SidebarActions;
   open(id: string): void;
-  openHit(hit: SearchHit): void;
   createChat(): void;
   showView(view: MainView): void;
   setDialog(dialog: ShellDialog): void;
@@ -35,7 +35,8 @@ export function paletteActionState(
   inputs: PaletteInputs,
   projectOf: (conversationId: string) => string | null,
 ): ActionState {
-  const chatOpen = inputs.view.kind === "chat" && inputs.selected !== null;
+  const chatOpen =
+    inputs.view.kind === "chat" && inputs.selected !== null && inputs.chatEnvKey !== null;
   let panel: ActionState["panel"] = "unavailable";
 
   if (chatOpen) {
@@ -43,8 +44,12 @@ export function paletteActionState(
   }
 
   const chat =
-    chatOpen && inputs.selected !== null
-      ? { conversationId: inputs.selected, projectId: projectOf(inputs.selected) }
+    chatOpen && inputs.selected !== null && inputs.chatEnvKey !== null
+      ? {
+          envKey: inputs.chatEnvKey,
+          conversationId: inputs.selected,
+          projectId: projectOf(inputs.selected),
+        }
       : null;
 
   return { hasProjects: inputs.hasProjects, panel, newChatKeys: inputs.newChatKeys, chat };
@@ -53,13 +58,14 @@ export function paletteActionState(
 /* scripts start through the panel's launcher */
 export function paletteCommands(
   inputs: PaletteInputs,
-  startScript: (conversationId: string, name: string) => void,
+  owners: PaletteOwners<AppSession>,
 ): PaletteCommands {
   const toChat = (): void => {
     if (inputs.view.kind !== "chat") {
       inputs.showView({ kind: "chat" });
     }
   };
+  const shell = { ...inputs, toChat };
 
   return {
     run(action) {
@@ -113,9 +119,8 @@ export function paletteCommands(
       toChat();
       inputs.open(conversationId);
     },
-    openHit(_envKey, hit) {
-      toChat();
-      inputs.openHit(hit);
+    openHit(envKey, hit) {
+      openOwnedHit(owners, shell, envKey, hit);
     },
     newChatIn(envKey, projectId) {
       toChat();
@@ -129,21 +134,11 @@ export function paletteCommands(
 
       inputs.showSettings();
     },
-    openFile(path) {
-      if (inputs.selected !== null) {
-        inputs.setDialog({ kind: "file", conversationId: inputs.selected, path });
-      }
+    openFile(envKey, conversationId, path) {
+      inputs.setDialog({ kind: "file", envKey, conversationId, path });
     },
-    runScript(name) {
-      if (inputs.selected === null) {
-        return;
-      }
-
-      if (!inputs.panelOpen) {
-        inputs.togglePanel();
-      }
-
-      startScript(inputs.selected, name);
+    runScript(envKey, conversationId, name) {
+      runOwnedScript(owners, shell, { envKey, conversationId, name });
     },
   };
 }

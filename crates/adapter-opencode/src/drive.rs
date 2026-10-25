@@ -57,6 +57,7 @@ pub struct Driver {
     pub reconcile_pending: bool,
     pub(crate) interrupt_open: bool,
     pub(crate) interrupt_sent: bool,
+    pub(crate) interrupt_task: Option<JoinHandle<Result<bool, String>>>,
     pub(crate) interrupt_deadline: Option<Instant>,
     pub(crate) last_activity: Instant,
 }
@@ -95,6 +96,7 @@ impl Driver {
             reconcile_pending: false,
             interrupt_open: true,
             interrupt_sent: false,
+            interrupt_task: None,
             interrupt_deadline: None,
             last_activity: Instant::now(),
         }

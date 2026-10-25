@@ -1,7 +1,6 @@
 import type { BlockIndex } from "../transcript/transcript-blocks.ts";
 import {
   countsLocally,
-  fetchMatches,
   NO_SERVER,
   serverOf,
   statusOf,
@@ -9,6 +8,8 @@ import {
   type ServerMatches,
 } from "./find-fetch.ts";
 import { localCounts, sameCounts } from "./find-local.ts";
+import { recountSelection } from "./find-selection.ts";
+import { createFindRequest } from "./find-request.ts";
 import { clipQuery, findWords, phrasePattern, settleMs } from "./find-match.ts";
 import {
   firstFrom,
@@ -30,8 +31,6 @@ import {
 
 export type FindOptions = FindSource & { debounceMs: number };
 
-type Server = ServerMatches;
-
 const NO_VIEWPORT = (): ViewportStart | null => null;
 
 export function createFindStore(
@@ -41,16 +40,17 @@ export function createFindStore(
 ): FindStore {
   const listeners = new Set<() => void>();
   let view: FindView = CLOSED;
-  let server: Server = NO_SERVER;
+  let server: ServerMatches = NO_SERVER;
   let local = new Map<number, number>();
   let pattern: RegExp | null = null;
   let target: FindTarget | null = null;
   let token = 0;
-  let request = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let recountQueued = false;
   let stopBlocks: (() => void) | null = null;
   let viewportStart = NO_VIEWPORT;
+  const requests = createFindRequest(options, conversationId, (outcome) => {
+    settle(serverOf(outcome), statusOf(outcome));
+  });
 
   function publish(next: Partial<FindView>): void {
     const list = next.list ?? view.list;
@@ -75,12 +75,16 @@ export function createFindStore(
 
     if (!sameCounts(counts, local)) {
       local = counts;
-      publish({ list: merged() });
+
+      const next = recountSelection(view, merged(), viewportStart());
+
+      target = next.shown ? target : null;
+      publish(next);
     }
   }
 
   /* a fresh result starts at the viewport, unshown */
-  function settle(next: Server, status: FindStatus): void {
+  function settle(next: ServerMatches, status: FindStatus): void {
     server = next;
     local = countsLocally(status) ? localCounts(blocks, pattern, next.floor) : new Map();
 
@@ -90,22 +94,11 @@ export function createFindStore(
     publish({ list, status, truncated: next.truncated, current, shown: false });
   }
 
-  async function search(text: string): Promise<void> {
-    request += 1;
-
-    const mine = request;
-    const outcome = await fetchMatches(options, conversationId, text);
-
-    if (mine === request && view.open) {
-      settle(serverOf(outcome), statusOf(outcome));
-    }
-  }
-
   function setQuery(raw: string): void {
     const { query, cut } = clipQuery(raw);
 
-    clearTimeout(timer);
-    request += 1;
+    requests.cancel();
+    target = null;
     pattern = phrasePattern(findWords(query));
     server = NO_SERVER;
     local = new Map();
@@ -116,7 +109,7 @@ export function createFindStore(
     }
 
     publish({ query, cut, status: { kind: "searching" } });
-    timer = setTimeout(() => void search(query.trim()), settleMs(query, options.debounceMs));
+    requests.start(query.trim(), settleMs(query, options.debounceMs));
   }
 
   function reveal(index: number): void {
@@ -153,10 +146,9 @@ export function createFindStore(
       publish({ ...CLOSED, open: true });
     },
     close() {
-      clearTimeout(timer);
+      requests.cancel();
       stopBlocks?.();
       stopBlocks = null;
-      request += 1;
       pattern = null;
       target = null;
       server = NO_SERVER;
@@ -174,6 +166,7 @@ export function createFindStore(
       reveal(shown || delta === -1 ? stepIndex(index, list.total, delta) : index);
     },
     drop(ordinal) {
+      target = null;
       server = { ...server, list: withoutBlock(server.list, ordinal) };
       local.delete(ordinal);
 
@@ -187,10 +180,10 @@ export function createFindStore(
       viewportStart = read;
     },
     dispose() {
-      clearTimeout(timer);
+      requests.cancel();
+      target = null;
       stopBlocks?.();
       stopBlocks = null;
-      request += 1;
       view = CLOSED;
       listeners.clear();
     },

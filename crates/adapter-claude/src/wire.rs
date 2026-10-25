@@ -1,9 +1,10 @@
 use serde::Deserialize;
 use serde_json::Value;
-use zenro_contract::wire_repair::parse_lenient;
+use zenro_contract::wire_repair::repair_surrogates;
 
 use crate::context_window::CompactMetadata;
 use crate::control::ControlRequest;
+use crate::null_default::null_default;
 use crate::usage::{ModelMap, SubagentStats, UsageBody};
 pub use crate::wire_control::{ControlResponseFrame, LifecycleFrame};
 
@@ -25,11 +26,11 @@ pub enum Frame {
 
 #[derive(Debug, Default, Deserialize)]
 pub struct SystemFrame {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub subtype: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub model: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub session_id: String,
     #[serde(default)]
     pub compact_metadata: Option<CompactMetadata>,
@@ -42,27 +43,27 @@ pub struct SystemFrame {
 pub struct StreamEventFrame {
     #[serde(default)]
     pub parent_tool_use_id: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub event: StreamEvent,
 }
 
 #[derive(Debug, Default, Deserialize)]
 pub struct StreamEvent {
-    #[serde(rename = "type", default)]
+    #[serde(rename = "type", default, deserialize_with = "null_default")]
     pub kind: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub delta: Delta,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub message: MessageBody,
 }
 
 #[derive(Debug, Default, Deserialize)]
 pub struct Delta {
-    #[serde(rename = "type", default)]
+    #[serde(rename = "type", default, deserialize_with = "null_default")]
     pub kind: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub text: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub thinking: String,
 }
 
@@ -72,7 +73,7 @@ pub struct MessageFrame {
     pub parent_tool_use_id: Option<String>,
     #[serde(default)]
     pub uuid: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub message: MessageBody,
     #[serde(default)]
     pub error: Option<String>,
@@ -90,19 +91,19 @@ pub struct MessageBody {
 
 #[derive(Debug, Default, Deserialize)]
 pub struct ContentBlock {
-    #[serde(rename = "type", default)]
+    #[serde(rename = "type", default, deserialize_with = "null_default")]
     pub kind: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub text: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub thinking: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub id: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub name: String,
     #[serde(default)]
     pub input: Value,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub tool_use_id: String,
     #[serde(default)]
     pub is_error: Option<bool>,
@@ -125,15 +126,15 @@ impl MessageBody {
 
 #[derive(Debug, Default, Deserialize)]
 pub struct ResultFrame {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub subtype: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub is_error: bool,
     #[serde(default)]
     pub result: Option<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub errors: Vec<Value>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub usage: UsageBody,
     #[serde(rename = "modelUsage", default)]
     pub model_usage: Option<ModelMap>,
@@ -148,7 +149,9 @@ pub struct ResultFrame {
 }
 
 pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
-    let value = match parse_lenient(line) {
+    let value: Value = match serde_json::from_str(line)
+        .or_else(|_| serde_json::from_str(&repair_surrogates(line)))
+    {
         Ok(value) => value,
         Err(_) if line.contains(r#""type":"result""#) => return Ok(Frame::UnreadableResult),
         Err(error) => return Err(error),

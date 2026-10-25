@@ -155,19 +155,14 @@ async fn running_or_repeated_prompts_are_unknown() {
 }
 
 #[tokio::test]
-async fn without_start_times_the_latest_match_is_judged() {
+async fn untimed_legacy_history_cannot_prove_which_run_completed() {
     let fake = fake_history(&history(vec![
         turn("a", PROMPT, None, "interrupted", &[]),
         turn("b", PROMPT, None, "completed", &["Done"]),
     ]));
 
-    let Reconciled::Completed { evidence, text } = reconcile(&fake, true).await else {
-        panic!("latest untimed match not used");
-    };
-
-    assert_eq!(
-        evidence,
-        "codex turn b completed; no start time, latest match used"
-    );
-    assert_eq!(text.as_deref(), Some("Done"));
+    assert!(matches!(
+        reconcile(&fake, true).await,
+        Reconciled::Unknown { .. }
+    ));
 }

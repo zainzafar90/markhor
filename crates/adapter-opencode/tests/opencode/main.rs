@@ -22,6 +22,8 @@ mod prompt_id;
 mod prompt_images;
 mod reconcile;
 mod reference;
+#[path = "retry-stop.rs"]
+mod retry_stop;
 mod shared;
 mod steer;
 mod subagents;

@@ -2,7 +2,7 @@ import type { BlockPage } from "../contract/block-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
-import type { JumpTarget, TranscriptPhase } from "./transcript-phase.ts";
+import type { JumpTarget, LoadAroundResult, TranscriptPhase } from "./transcript-phase.ts";
 import type { RunClock } from "./transcript-run-clock.ts";
 
 /* last newest pages, kept across reloads */
@@ -32,7 +32,7 @@ export type TranscriptStore = {
   loadOlder(): Promise<void>;
   jumpTo(target: JumpTarget): Promise<void>;
   /* loads the page around ordinal; no focus */
-  loadAround(ordinal: number): Promise<void>;
+  loadAround(ordinal: number): Promise<LoadAroundResult>;
   listenerCount(): number;
   dispose(): void;
 };

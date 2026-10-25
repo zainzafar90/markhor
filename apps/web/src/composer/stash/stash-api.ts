@@ -12,8 +12,9 @@ import {
 
 export type StashApi = {
   listStash(): Promise<ApiResult<StashList>>;
-  saveStash(body: SaveStash): Promise<ApiResult<StashSaved>>;
-  takeStash(stashId: string): Promise<ApiResult<StashTaken>>;
+  saveStash(body: SaveStash, expectedDrop?: string | null): Promise<ApiResult<StashSaved>>;
+  takeStash(stashId: string, requestId: string): Promise<ApiResult<StashTaken>>;
+  acknowledgeStash(stashId: string, requestId: string): Promise<ApiResult<StashList>>;
   removeStash(stashId: string): Promise<ApiResult<StashList>>;
 };
 
@@ -24,8 +25,18 @@ function entry(stashId: string, action: string): string {
 export function createHttpStashApi(call: HttpCall): StashApi {
   return {
     listStash: () => call("GET", "/v1/stash", json(readStashList)),
-    saveStash: (body) => call("POST", "/v1/stash", json(readStashSaved), body),
-    takeStash: (stashId) => call("POST", entry(stashId, "take"), json(readStashTaken), {}),
+    saveStash: (body, expectedDrop = null) => {
+      const path =
+        expectedDrop === null
+          ? "/v1/stash"
+          : `/v1/stash?expected_drop=${encodeURIComponent(expectedDrop)}`;
+
+      return call("POST", path, json(readStashSaved), body);
+    },
+    takeStash: (stashId, requestId) =>
+      call("POST", entry(stashId, "take"), json(readStashTaken), { request_id: requestId }),
+    acknowledgeStash: (stashId, requestId) =>
+      call("POST", entry(stashId, "ack"), json(readStashList), { request_id: requestId }),
     removeStash: (stashId) => call("POST", entry(stashId, "remove"), json(readStashList), {}),
   };
 }
