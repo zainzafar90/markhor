@@ -98,6 +98,12 @@ DROP TABLE project_scripts;
 UPDATE environment SET schema_version = 16;
 ";
 
+/* v17: no draft stash */
+const BACK_TO_V17: &str = "
+DROP TABLE draft_stash;
+UPDATE environment SET schema_version = 17;
+";
+
 /* v15: no push subscriptions */
 const BACK_TO_V15: &str = "
 DROP TABLE push_subscriptions;
@@ -112,7 +118,13 @@ pub fn undo_v16(conn: &Connection) {
 
 /* leaves the database exactly as v16 shaped it */
 pub fn undo_v17(conn: &Connection) {
+    undo_v18(conn);
     conn.execute_batch(BACK_TO_V16).unwrap();
+}
+
+/* leaves the database exactly as v17 shaped it */
+pub fn undo_v18(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V17).unwrap();
 }
 
 /* leaves the database exactly as v14 shaped it */

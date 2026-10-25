@@ -1,0 +1,92 @@
+import type { KeyboardEvent } from "react";
+
+import { keyIntent } from "./composer-keys.ts";
+import type { PromptHistory } from "./history/use-prompt-history.ts";
+import type { ComposerMenu } from "./menu/use-composer-menu.ts";
+import type { ComposerText } from "./use-composer-text.ts";
+
+export type KeyDeps = {
+  draft: ComposerText;
+  menu: ComposerMenu;
+  history: PromptHistory;
+  send(): void;
+  stash(): void;
+};
+
+/* 229: Safari's keyCode while an IME composes */
+const IME_KEY_CODE = 229;
+
+function recall(deps: KeyDeps, direction: "back" | "forward"): boolean {
+  const next = deps.history.step(direction);
+
+  if (next === null) {
+    return false;
+  }
+
+  deps.draft.restoreText(next);
+  return true;
+}
+
+export function composerKeyDown(
+  deps: KeyDeps,
+): (event: KeyboardEvent<HTMLTextAreaElement>) => void {
+  return (event) => {
+    const box = event.currentTarget;
+    const intent = keyIntent(
+      {
+        key: event.key,
+        shift: event.shiftKey,
+        alt: event.altKey,
+        ctrl: event.ctrlKey,
+        meta: event.metaKey,
+        composing: event.nativeEvent.isComposing || event.keyCode === IME_KEY_CODE,
+      },
+      {
+        menuOpen: deps.menu.open,
+        menuShown: deps.menu.visible,
+        canRecall: (direction) => deps.history.canRecall(direction, box),
+      },
+    );
+    const handled = (): void => event.preventDefault();
+
+    switch (intent) {
+      case "ime":
+      case "none": {
+        return;
+      }
+      case "menu-next":
+      case "menu-prev": {
+        handled();
+        deps.menu.move(intent === "menu-next" ? 1 : -1);
+        return;
+      }
+      case "menu-pick": {
+        handled();
+        deps.menu.pick();
+        return;
+      }
+      case "menu-close": {
+        handled();
+        event.stopPropagation();
+        deps.menu.close();
+        return;
+      }
+      case "recall-back":
+      case "recall-forward": {
+        if (recall(deps, intent === "recall-back" ? "back" : "forward")) {
+          handled();
+        }
+        return;
+      }
+      case "stash": {
+        handled();
+        deps.stash();
+        return;
+      }
+      case "send": {
+        handled();
+        deps.send();
+      }
+    }
+  };
+}

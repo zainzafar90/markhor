@@ -7,6 +7,7 @@ use zenro_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeError, ProbeReply, TurnHandle, TurnRequest,
     probe_answer,
 };
+use zenro_contract::agent_commands::{AgentCommand, compact_command};
 use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
@@ -145,6 +146,11 @@ impl Adapter for OpenCodeAdapter {
         runtime.spawn(reconcile(check, server, self.timeouts.request, reply));
 
         Ok(receiver)
+    }
+
+    /* prompts never expand /name; only /compact routes */
+    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_answer(Ok(vec![compact_command()]))
     }
 
     /* only asks a server that already runs */
