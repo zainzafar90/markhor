@@ -1,5 +1,5 @@
 import type { Block, BlockBody } from "../contract/block-contract.ts";
-import { toolBlockId, userBlockId } from "../contract/block-ids.ts";
+import { userBlockId } from "../contract/block-ids.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
@@ -7,7 +7,9 @@ import { foldAccepted } from "./transcript-fold-command.ts";
 import { foldCompacted } from "./transcript-fold-compaction.ts";
 import { foldQueueEdit } from "./transcript-fold-queue.ts";
 import { foldQuestionAnswered, foldQuestionAsked } from "./transcript-fold-question.ts";
+import { foldImported } from "./transcript-fold-import.ts";
 import { foldEnded, foldNotice } from "./transcript-fold-run-end.ts";
+import { foldToolCall, foldToolResult } from "./transcript-fold-tool.ts";
 
 export type FoldLookup = {
   get(blockId: string): Block | undefined;
@@ -61,56 +63,6 @@ function foldDelta(
   const kind = event.type === "run.text" ? "assistant_text" : "reasoning";
 
   return [created(event, lookup, event.data.block_id, { kind, text: event.data.text })];
-}
-
-function foldToolResult(
-  event: Extract<ZenroEvent, { type: "run.tool_result" }>,
-  lookup: FoldLookup,
-): Block[] {
-  const blockId = toolBlockId(event.run_id ?? "", event.data.tool_id);
-  const existing = lookup.get(blockId);
-  const result = {
-    is_error: event.data.is_error,
-    output_preview: event.data.output_preview,
-    blob_id: event.data.blob_id,
-  };
-
-  if (existing?.kind === "tool") {
-    return [{ ...existing, ...result }];
-  }
-
-  const body: BlockBody = {
-    kind: "tool",
-    tool_id: event.data.tool_id,
-    name: "",
-    input_preview: "",
-    input_blob_id: null,
-    ...result,
-  };
-
-  return [created(event, lookup, blockId, body)];
-}
-
-function foldToolCall(
-  event: Extract<ZenroEvent, { type: "run.tool_call" }>,
-  lookup: FoldLookup,
-): Block[] {
-  const blockId = toolBlockId(event.run_id ?? "", event.data.tool_id);
-  const existing = lookup.get(blockId);
-
-  if (existing?.kind === "tool") {
-    return [{ ...existing, name: event.data.name, input_preview: event.data.input_preview }];
-  }
-
-  const body: BlockBody = {
-    kind: "tool",
-    ...event.data,
-    is_error: null,
-    output_preview: null,
-    blob_id: null,
-  };
-
-  return [created(event, lookup, blockId, body)];
 }
 
 export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
@@ -172,7 +124,12 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
         recovery: event.data,
       }));
     }
+    case "conversation.message_imported": {
+      return foldImported(event, lookup);
+    }
     case "conversation.created":
+    case "conversation.imported":
+    case "run.todos":
     case "conversation.titled":
     case "conversation.settings_changed":
     case "conversation.marked":

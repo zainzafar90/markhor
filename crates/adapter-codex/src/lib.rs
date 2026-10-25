@@ -27,6 +27,9 @@ mod model_list;
 mod model_reset;
 mod normalize;
 #[cfg(test)]
+#[path = "normalize-plan-tests.rs"]
+mod normalize_plan_tests;
+#[cfg(test)]
 mod normalize_tests;
 mod question;
 mod question_pending;
@@ -38,9 +41,30 @@ mod reference;
 mod rfc3339;
 mod session;
 #[cfg(test)]
+#[path = "session-files-tests.rs"]
+mod session_files_tests;
+#[path = "session-list.rs"]
+mod session_list;
+#[path = "session-read.rs"]
+mod session_read;
+#[cfg(test)]
+#[path = "session-read-tests.rs"]
+mod session_read_tests;
+#[path = "session-rollout.rs"]
+mod session_rollout;
+#[path = "session-store.rs"]
+mod session_store;
+#[cfg(test)]
+#[path = "session-test-home.rs"]
+mod session_test_home;
+#[cfg(test)]
 #[path = "session-tests.rs"]
 mod session_tests;
+#[path = "session-walk.rs"]
+mod session_walk;
 mod stdin;
+#[path = "codex-timeouts.rs"]
+mod timeouts;
 mod turn;
 #[path = "turn-fence.rs"]
 mod turn_fence;

@@ -18,7 +18,7 @@ async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_
 
     conn.execute_batch(
         "DROP TABLE push_subscription_owners;
-         UPDATE environment SET schema_version = 20;
+         UPDATE environment SET schema_version = 21;
          INSERT INTO push_subscriptions VALUES ('old', 'https://push.test/old', 'key', 'auth', 'now');",
     ).unwrap();
     drop(conn);
@@ -37,7 +37,7 @@ async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_
         .unwrap();
 
     assert_eq!(count, 0);
-    assert_eq!(version, 21);
+    assert_eq!(version, 22);
 
     server.stop();
 }

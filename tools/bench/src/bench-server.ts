@@ -17,12 +17,13 @@ export type ZenroServer = {
   stop(): Promise<void>;
 };
 
-export type Artifacts = { zenro: string; seed: string; webDir: string };
+export type Artifacts = { zenro: string; seed: string; sessions: string; webDir: string };
 
 export function findArtifacts(root: string): Artifacts {
   const artifacts = {
     zenro: join(root, "target/release/zenro"),
     seed: join(root, "target/release/examples/seed-history"),
+    sessions: join(root, "target/release/examples/bench-sessions"),
     webDir: join(root, "apps/web/dist"),
   };
   const missing = Object.values(artifacts).filter((path) => !existsSync(path));
@@ -30,7 +31,7 @@ export function findArtifacts(root: string): Artifacts {
   if (missing.length > 0) {
     throw new Error(
       `missing ${missing.join(", ")}; run: cargo build --release -p zenro-server --bin zenro ` +
-        "--example seed-history && (cd apps/web && pnpm install && pnpm build)",
+        "--example seed-history --example bench-sessions && (cd apps/web && pnpm install && pnpm build)",
     );
   }
 

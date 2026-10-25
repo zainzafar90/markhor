@@ -6,6 +6,7 @@ use crate::store::schema::{
 };
 use crate::store::schema_controls::{CONTROLS_DDL, controls_backfill};
 use crate::store::schema_harness::allow_pi_harness;
+use crate::store::schema_import::IMPORT_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
 use crate::store::schema_marks::{MARKS_BACKFILL, MARKS_DDL};
@@ -147,6 +148,10 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
     }
 
     if from <= 20 {
+        conn.execute_batch(IMPORT_DDL)?;
+    }
+
+    if from <= 21 {
         conn.execute_batch(PUSH_OWNERS_DDL)?;
     }
 
