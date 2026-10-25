@@ -1,0 +1,74 @@
+import type { Gate } from "./bench-gates.ts";
+import { max } from "./bench-stats.ts";
+import type { ResizeSweepResult } from "./scenario-resize-sweep.ts";
+
+const CHAT_FLOOR_PX = 480;
+const FRAME_MS = 16;
+const PANEL_OPEN_MS = 100;
+const ANCHOR_DRIFT_PX = 1;
+const AWAY_FROM_BOTTOM_PX = 250;
+
+/* S17: the chat keeps its floor and the bottom while the window narrows */
+export function layoutGates(sweep: ResizeSweepResult): Gate[] {
+  const squeezed = sweep.steps.filter(
+    (step) => step.pane === "column" && step.chatPx < CHAT_FLOOR_PX,
+  );
+  const narrowest = Math.min(
+    ...sweep.steps.filter((step) => step.pane === "column").map((step) => step.chatPx),
+  );
+  const missing = sweep.steps.filter((step) => step.pane === "closed");
+  const slowestOpen = max(sweep.panelOpenMs);
+
+  return [
+    {
+      scenario: "S17",
+      name: "Chat column with the panel open, 1400 to 700 px",
+      target: `≥ ${CHAT_FLOOR_PX} px beside a column, else a sheet`,
+      measured:
+        `${squeezed.length} of ${sweep.steps.length} squeezed, ${missing.length} without a panel, ` +
+        `narrowest beside a column ${narrowest} px`,
+      pass: sweep.steps.length > 0 && squeezed.length === 0 && missing.length === 0,
+    },
+    {
+      scenario: "S17",
+      name: "Frames off the bottom while following a stream through the sweep",
+      target: "0, gap ≤ 2 px after",
+      measured:
+        `${sweep.framesOffBottom} of ${sweep.frames} (worst ${sweep.worstGapPx} px), ` +
+        `gap after ${sweep.gapAfterPx} px`,
+      pass: sweep.frames > 0 && sweep.framesOffBottom === 0 && sweep.gapAfterPx <= 2,
+    },
+    {
+      scenario: "S17",
+      name: "Scrolled up, widening 700 to 1400 px: a visible row holds its place",
+      target: `≤ ${ANCHOR_DRIFT_PX} px drift, still ≥ ${AWAY_FROM_BOTTOM_PX} px from the bottom`,
+      measured:
+        `${sweep.hold.driftPx} px over ${sweep.hold.frames} frames, ` +
+        `gap after ${sweep.hold.gapAfterPx} px`,
+      pass: sweep.hold.driftPx <= ANCHOR_DRIFT_PX && sweep.hold.gapAfterPx >= AWAY_FROM_BOTTOM_PX,
+    },
+    {
+      scenario: "S17",
+      name: "Shell boxes settle in the frame of each resize",
+      target: "longest run of moving frames ≤ 1",
+      measured: `${sweep.worstSettleRun} (${sweep.boxFrames} frames)`,
+      pass: sweep.boxFrames > 0 && sweep.worstSettleRun <= 1,
+    },
+    {
+      scenario: "S17",
+      name: "Main-thread task through the sweep (Chromium trace)",
+      target: `≤ ${FRAME_MS} ms`,
+      measured:
+        `worst ${sweep.tasks.worstMs.toFixed(1)} ms, ${sweep.tasks.overFrame} over ` +
+        `of ${sweep.tasks.count}`,
+      pass: sweep.tasks.count > 0 && sweep.tasks.worstMs <= FRAME_MS,
+    },
+    {
+      scenario: "S17",
+      name: "Panel open to first paint",
+      target: `≤ ${PANEL_OPEN_MS} ms`,
+      measured: `worst ${slowestOpen.toFixed(1)} ms of ${sweep.panelOpenMs.length}`,
+      pass: sweep.panelOpenMs.length > 0 && slowestOpen <= PANEL_OPEN_MS,
+    },
+  ];
+}
