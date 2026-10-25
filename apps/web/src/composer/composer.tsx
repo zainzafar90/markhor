@@ -1,9 +1,11 @@
 import {
   useId,
+  useRef,
   useState,
   useSyncExternalStore,
   type FormEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactElement,
 } from "react";
 
@@ -37,6 +39,7 @@ export function Composer(props: {
   const { environment } = useSyncSnapshot();
   const activeRunId = useActiveRunId(props.store);
   const inputId = useId();
+  const input = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(() => readDraft(props.conversationId));
   const [error, setError] = useState<SendError>({ kind: "none" });
   const chat = useChatModel(props.conversationId, props.defaultModel);
@@ -76,6 +79,19 @@ export function Composer(props: {
     }
   }
 
+  /* a click on the box's chrome focuses the text */
+  function focusInput(event: MouseEvent<HTMLFormElement>): void {
+    const target = event.target instanceof Element ? event.target : null;
+
+    if (
+      target &&
+      !target.closest("button, a, input, textarea, select, label, [role], [tabindex]")
+    ) {
+      event.preventDefault();
+      input.current?.focus();
+    }
+  }
+
   function stop(): void {
     if (activeRunId && environment) {
       session.outbox.interrupt(props.conversationId, activeRunId, environment.environment_id);
@@ -83,12 +99,13 @@ export function Composer(props: {
   }
 
   return (
-    <form className="composer" onSubmit={send}>
+    <form className="composer" onSubmit={send} onMouseDown={focusInput}>
       <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
       <label htmlFor={inputId} className="visually-hidden">
         Message
       </label>
       <textarea
+        ref={input}
         id={inputId}
         className="composer-input"
         rows={1}

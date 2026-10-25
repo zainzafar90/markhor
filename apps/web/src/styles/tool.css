@@ -31,7 +31,7 @@
   border-right: 1.5px solid var(--text-faint);
   border-bottom: 1.5px solid var(--text-faint);
   transform: rotate(-45deg);
-  transition: transform var(--motion-fast) var(--ease-out);
+  transition: transform var(--motion-pane) var(--ease-float);
 }
 
 .tool-head[aria-expanded="true"] .tool-chevron {

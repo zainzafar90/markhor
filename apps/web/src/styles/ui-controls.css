@@ -87,9 +87,6 @@
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
 }
 
 .segment:hover:not(:disabled) {
@@ -134,7 +131,7 @@
   font-size: var(--text-xs);
   white-space: nowrap;
   pointer-events: none;
-  animation: tip-in var(--motion-fast) var(--ease-out);
+  animation: tip-in var(--motion-in) var(--ease-float);
 }
 
 .tip-key {

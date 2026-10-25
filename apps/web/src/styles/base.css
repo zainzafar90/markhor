@@ -54,6 +54,13 @@ pre {
   outline-offset: 1px;
 }
 
+/* hover and state washes fade; focus rings snap */
+:where(button, a, summary, [role="option"], .button) {
+  transition-duration: var(--motion-quick);
+  transition-property: color, background-color, border-color, opacity, box-shadow;
+  transition-timing-function: var(--ease-standard);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -82,9 +89,6 @@ pre {
   letter-spacing: -0.003em;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background var(--motion-fast) var(--ease-out),
-    opacity var(--motion-fast) var(--ease-out);
 }
 
 .button:hover:not(:disabled) {
@@ -151,9 +155,10 @@ pre {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition:
-    background var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
+}
+
+.icon-button:active:not(:disabled) {
+  opacity: 0.8;
 }
 
 .icon-button:hover,
