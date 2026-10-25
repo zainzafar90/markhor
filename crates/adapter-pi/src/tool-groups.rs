@@ -1,59 +1,82 @@
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use crate::process_table::ProcessRow;
+
+/* pid plus start time names one process */
+type Member = (i32, String);
 
 /* pi runs shell tools in their own groups */
 #[derive(Debug, Default)]
 pub struct ToolGroups {
-    /* group id to its leader's start time */
-    seen: BTreeMap<i32, Option<String>>,
+    /* group id to the members seen in it */
+    seen: BTreeMap<i32, BTreeSet<Member>>,
 }
 
 impl ToolGroups {
-    /* only while pi's leader is unreaped */
+    pub fn is_empty(&self) -> bool {
+        self.seen.is_empty()
+    }
+
+    /* only tables listed while pi's leader is unreaped */
     pub fn note(&mut self, table: &[ProcessRow], leader: i32) {
-        let mut family = HashSet::from([leader]);
-        let mut grew = true;
+        self.retain_present(table);
 
-        while grew {
-            grew = false;
-
-            for row in table {
-                if family.contains(&row.ppid) && family.insert(row.pid) {
-                    grew = true;
-                }
-            }
+        if !table
+            .iter()
+            .any(|row| row.pid == leader && row.pgid == leader)
+        {
+            return;
         }
 
+        let family = descendants(table, leader);
+
+        /* only groups a descendant created */
         for row in table.iter().filter(|row| family.contains(&row.pid)) {
-            if row.pgid > 1 && row.pgid != leader {
+            if row.pgid > 1 && row.pgid != leader && family.contains(&row.pgid) {
                 self.seen
                     .entry(row.pgid)
-                    .or_insert_with(|| start_of(table, row.pgid));
+                    .or_default()
+                    .insert((row.pid, row.start.clone()));
             }
         }
     }
 
-    /* a live leader with another start time is a reused id */
-    pub fn ours(&self, table: &[ProcessRow]) -> Vec<i32> {
-        self.seen
+    /* groups still holding a member we saw */
+    pub fn ours(&mut self, table: &[ProcessRow]) -> Vec<i32> {
+        self.retain_present(table);
+
+        self.seen.keys().copied().collect()
+    }
+
+    fn retain_present(&mut self, table: &[ProcessRow]) {
+        let live: HashSet<(i32, i32, &str)> = table
             .iter()
-            .filter(
-                |(group, start)| match table.iter().find(|row| row.pid == **group) {
-                    Some(row) => start.as_deref() == Some(row.start.as_str()),
-                    None => true,
-                },
-            )
-            .map(|(group, _)| *group)
-            .collect()
+            .map(|row| (row.pgid, row.pid, row.start.as_str()))
+            .collect();
+
+        for (group, members) in &mut self.seen {
+            members.retain(|(pid, start)| live.contains(&(*group, *pid, start.as_str())));
+        }
+
+        self.seen.retain(|_, members| !members.is_empty());
     }
 }
 
-fn start_of(table: &[ProcessRow], pid: i32) -> Option<String> {
-    table
-        .iter()
-        .find(|row| row.pid == pid)
-        .map(|row| row.start.clone())
+fn descendants(table: &[ProcessRow], leader: i32) -> HashSet<i32> {
+    let mut family = HashSet::from([leader]);
+    let mut grew = true;
+
+    while grew {
+        grew = false;
+
+        for row in table {
+            if family.contains(&row.ppid) && family.insert(row.pid) {
+                grew = true;
+            }
+        }
+    }
+
+    family
 }
 
 #[cfg(test)]
@@ -69,15 +92,22 @@ mod tests {
         }
     }
 
+    fn pi() -> ProcessRow {
+        row(10, 1, 10, "pi")
+    }
+
+    const NONE: [i32; 0] = [];
+
     #[test]
-    fn descendants_in_other_groups_are_recorded() {
+    fn descendants_in_groups_they_created_are_recorded() {
         let table = [
-            row(10, 1, 10, "pi"),
+            pi(),
             row(11, 10, 10, "pi child"),
             row(20, 10, 20, "shell"),
             row(21, 20, 20, "tool"),
             row(30, 21, 30, "nested"),
             row(40, 1, 40, "stranger"),
+            row(41, 10, 40, "joined a stranger"),
         ];
         let mut groups = ToolGroups::default();
 
@@ -87,17 +117,46 @@ mod tests {
     }
 
     #[test]
-    fn a_group_survives_its_leader_but_not_pid_reuse() {
+    fn an_absent_leader_is_no_proof_of_ownership() {
         let mut groups = ToolGroups::default();
 
-        groups.note(&[row(10, 1, 10, "pi"), row(20, 10, 20, "shell")], 10);
-        groups.note(&[row(10, 1, 10, "pi"), row(31, 10, 30, "orphan")], 10);
+        groups.note(&[pi(), row(20, 10, 20, "shell")], 10);
 
-        assert_eq!(groups.ours(&[row(21, 1, 20, "left")]), [20, 30]);
-        assert_eq!(
-            groups.ours(&[row(20, 1, 20, "new"), row(30, 1, 30, "new")]),
-            [] as [i32; 0]
+        assert_eq!(groups.ours(&[row(21, 1, 20, "unseen member")]), NONE);
+        assert!(groups.is_empty(), "record dropped with the group");
+    }
+
+    #[test]
+    fn a_seen_member_keeps_its_group_ours_after_the_leader_exits() {
+        let mut groups = ToolGroups::default();
+
+        groups.note(
+            &[pi(), row(20, 10, 20, "shell"), row(21, 20, 20, "tool")],
+            10,
         );
-        assert_eq!(groups.ours(&[row(20, 1, 20, "shell")]), [20, 30]);
+
+        assert_eq!(groups.ours(&[row(21, 1, 20, "tool")]), [20]);
+        assert_eq!(groups.ours(&[row(21, 1, 20, "reused pid")]), NONE);
+        assert_eq!(groups.ours(&[row(21, 1, 20, "tool")]), NONE);
+    }
+
+    #[test]
+    fn a_new_owned_generation_replaces_a_gone_one() {
+        let mut groups = ToolGroups::default();
+
+        groups.note(&[pi(), row(20, 10, 20, "old")], 10);
+        groups.note(&[pi(), row(20, 10, 20, "new")], 10);
+
+        assert_eq!(groups.ours(&[row(20, 10, 20, "new")]), [20]);
+    }
+
+    #[test]
+    fn a_table_without_pi_records_nothing() {
+        let mut groups = ToolGroups::default();
+        let table = [row(10, 1, 99, "reused pi pid"), row(20, 10, 20, "child")];
+
+        groups.note(&table, 10);
+
+        assert!(groups.is_empty());
     }
 }

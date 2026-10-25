@@ -1,4 +1,9 @@
+use std::future::Future;
 use std::io;
+use std::time::Duration;
+
+/* a stuck ps must not stall cleanup */
+const TABLE_DEADLINE: Duration = Duration::from_secs(2);
 
 /* start time tells a reused pid apart */
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -9,8 +14,29 @@ pub struct ProcessRow {
     pub start: String,
 }
 
+pub async fn read_process_table() -> io::Result<Vec<ProcessRow>> {
+    within(TABLE_DEADLINE, table()).await
+}
+
+async fn within<T>(deadline: Duration, work: impl Future<Output = io::Result<T>>) -> io::Result<T> {
+    match tokio::time::timeout(deadline, work).await {
+        Ok(result) => result,
+        Err(_) => Err(io::Error::new(
+            io::ErrorKind::TimedOut,
+            "process listing timed out",
+        )),
+    }
+}
+
 #[cfg(target_os = "linux")]
-pub fn read_process_table() -> io::Result<Vec<ProcessRow>> {
+async fn table() -> io::Result<Vec<ProcessRow>> {
+    tokio::task::spawn_blocking(proc_table)
+        .await
+        .map_err(|error| io::Error::other(format!("process scan task failed: {error}")))?
+}
+
+#[cfg(target_os = "linux")]
+fn proc_table() -> io::Result<Vec<ProcessRow>> {
     let mut rows = Vec::new();
 
     for entry in std::fs::read_dir("/proc")? {
@@ -30,11 +56,13 @@ pub fn read_process_table() -> io::Result<Vec<ProcessRow>> {
 }
 
 #[cfg(not(target_os = "linux"))]
-pub fn read_process_table() -> io::Result<Vec<ProcessRow>> {
-    let output = std::process::Command::new("ps")
+async fn table() -> io::Result<Vec<ProcessRow>> {
+    let output = tokio::process::Command::new("ps")
         .args(["-A", "-o", "pid=,ppid=,pgid=,lstart="])
         .env("LC_ALL", "C")
-        .output()?;
+        .kill_on_drop(true)
+        .output()
+        .await?;
 
     if !output.status.success() {
         return Err(io::Error::other(format!("ps failed: {}", output.status)));
@@ -95,9 +123,9 @@ mod tests {
         assert_eq!(ps_row("42 7"), None);
     }
 
-    #[test]
-    fn the_live_table_holds_this_process() {
-        let table = read_process_table().unwrap();
+    #[tokio::test]
+    async fn the_live_table_holds_this_process() {
+        let table = read_process_table().await.unwrap();
         let me = i32::try_from(std::process::id()).unwrap();
 
         assert!(
@@ -105,5 +133,13 @@ mod tests {
                 .iter()
                 .any(|row| row.pid == me && !row.start.is_empty())
         );
+    }
+
+    #[tokio::test]
+    async fn a_hung_listing_gives_up_at_its_deadline() {
+        let hung = std::future::pending::<io::Result<()>>();
+        let result = within(Duration::from_millis(50), hung).await;
+
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::TimedOut);
     }
 }
