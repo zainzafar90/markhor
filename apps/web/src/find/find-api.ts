@@ -9,7 +9,11 @@ import {
 } from "../contract/timeline-contract.ts";
 
 export type FindApi = {
-  findInChat(conversationId: string, q: string): Promise<ApiResult<ChatFindResults>>;
+  findInChat(
+    conversationId: string,
+    q: string,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<ChatFindResults>>;
   listTurns(conversationId: string, slots: number): Promise<ApiResult<TimelineTurns>>;
   turnPreview(conversationId: string, ordinal: number): Promise<ApiResult<TurnPreview>>;
 };
@@ -20,11 +24,14 @@ function chat(conversationId: string, action: string): string {
 
 export function createHttpFindApi(call: HttpCall): FindApi {
   return {
-    findInChat: (conversationId, q) =>
+    findInChat: (conversationId, q, signal) =>
       call(
         "GET",
         `${chat(conversationId, "find")}?${new URLSearchParams({ q })}`,
         json(readChatFindResults),
+        undefined,
+        undefined,
+        signal,
       ),
     listTurns: (conversationId, slots) =>
       call("GET", `${chat(conversationId, "turns")}?slots=${slots}`, json(readTimelineTurns)),

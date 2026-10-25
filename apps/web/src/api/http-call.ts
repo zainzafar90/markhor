@@ -19,6 +19,7 @@ export type HttpCall = <T>(
   decode: Decode<T>,
   body?: unknown,
   timeoutMs?: number,
+  signal?: AbortSignal,
 ) => Promise<ApiResult<T>>;
 
 export function json<T>(read: (value: unknown) => T): Decode<T> {
@@ -82,7 +83,7 @@ export function createHttpCall(options: HttpApiOptions, fetcher: typeof fetch): 
     return result;
   }
 
-  return async (method, path, decode, body, timeoutMs = REQUEST_TIMEOUT_MS) => {
+  return async (method, path, decode, body, timeoutMs = REQUEST_TIMEOUT_MS, signal) => {
     let response: Response;
 
     try {
@@ -90,7 +91,7 @@ export function createHttpCall(options: HttpApiOptions, fetcher: typeof fetch): 
         method,
         headers: headers(body !== undefined),
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(signal ? [signal] : [])]),
       });
     } catch (error) {
       return { kind: "unknown", reason: networkReason(error) };
