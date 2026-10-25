@@ -7,11 +7,13 @@ use crate::payload::{content_text, error_text, tokens};
 use crate::wire::tool_id;
 
 impl Normalizer {
-    /* messages are oldest first; anchor is our prompt */
+    /* oldest first; anchor: our prompt or compaction */
     pub fn reconcile(&mut self, messages: &[Value], anchor: &str) -> Step {
         let mine = |message: &&Value| {
-            message.get("type").and_then(Value::as_str) == Some("user")
-                && message.get("id").and_then(Value::as_str) == Some(anchor)
+            matches!(
+                message.get("type").and_then(Value::as_str),
+                Some("user" | "compaction")
+            ) && message.get("id").and_then(Value::as_str) == Some(anchor)
         };
 
         let Some(start) = messages.iter().position(|message| mine(&message)) else {
@@ -19,6 +21,14 @@ impl Normalizer {
         };
 
         let mut step = Step::relevant(Vec::new());
+
+        let anchored = &messages[start];
+
+        if anchored.get("type").and_then(Value::as_str) == Some("compaction")
+            && anchored.get("status").and_then(Value::as_str) == Some("completed")
+        {
+            step.events.extend(self.compaction_seen());
+        }
 
         for message in &messages[start + 1..] {
             match message.get("type").and_then(Value::as_str) {

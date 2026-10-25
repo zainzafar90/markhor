@@ -126,7 +126,7 @@ test("chats land in their project; projectless ones under Chats; quiet ones sett
     ["loose"],
   );
   assert.deepEqual(
-    groups.elsewhere.map((row) => row.id),
+    groups.elsewhere.active.map((row) => row.id),
     ["lost"],
   );
 });

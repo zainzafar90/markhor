@@ -49,6 +49,12 @@ test("a finished, failed or waiting run notifies with the chat title", () => {
   assert.equal(runNotice(question, AWAY)?.body, "Needs an answer");
 });
 
+test("an unknown outcome pauses the queue so it notifies", () => {
+  const unknown = event({ type: "run.dispatch_unknown", data: { reason: "timeout" } });
+
+  assert.equal(runNotice(unknown, AWAY)?.body, "Needs attention");
+});
+
 test("nothing notifies while you are looking at that chat", () => {
   assert.equal(runNotice(ENDED, { ...AWAY, hidden: false }), null);
   assert.equal(runNotice(ENDED, { ...AWAY, hidden: false, openChat: "other" })?.body, "Finished");

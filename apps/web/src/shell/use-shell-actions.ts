@@ -41,7 +41,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
       },
       leave: (row) => sessionFor(environments, row.envKey)?.preloader.leave(row.id),
       rename,
-      mark: (row, change) => marker(row.envKey, row.id, change),
+      mark: (row, change) => void marker(row.envKey, row.id, change),
       archive: (row) =>
         setDialog({
           kind: "archive",

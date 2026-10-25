@@ -2,7 +2,7 @@ use serde_json::json;
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::context_window::Compaction;
 
-use super::{compacted, step_fill, window_of};
+use super::{step_fill, window_of};
 use crate::normalize::Normalizer;
 use crate::payload::Tokens;
 use crate::wire::parse_frame;
@@ -44,18 +44,7 @@ fn the_window_is_the_input_limit_else_the_context_limit() {
 }
 
 #[test]
-fn a_compaction_counts_what_the_summary_call_read() {
-    assert_eq!(
-        compacted(Some(&tokens())),
-        AdapterEvent::Compacted(Compaction {
-            before_tokens: Some(44_000),
-            after_tokens: None,
-        })
-    );
-}
-
-#[test]
-fn compaction_ended_is_reported_and_clears_the_step_fill() {
+fn compaction_ended_leaves_before_unset_since_summary_retries_sum_usage() {
     let mut normalizer = Normalizer::new("ses_1");
     let step = json!({ "id": "e1", "type": "session.step.ended", "data": {
         "sessionID": "ses_1", "assistantMessageID": "msg_a",
@@ -73,7 +62,7 @@ fn compaction_ended_is_reported_and_clears_the_step_fill() {
     assert_eq!(
         events,
         vec![AdapterEvent::Compacted(Compaction {
-            before_tokens: Some(110),
+            before_tokens: None,
             after_tokens: None,
         })]
     );

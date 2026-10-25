@@ -1,0 +1,51 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "drop": true
+  }
+ ],
+ "messages": [
+  {
+   "type": "user",
+   "id": "msg_earlier",
+   "time": {
+    "created": 1
+   },
+   "text": "earlier turn"
+  },
+  {
+   "type": "compaction",
+   "id": "{{compaction}}",
+   "time": {
+    "created": 2
+   },
+   "status": "completed",
+   "reason": "manual",
+   "summary": "Summary of the work so far.",
+   "cost": 0.04,
+   "tokens": {
+    "input": 2000,
+    "output": 900,
+    "reasoning": 0,
+    "cache": {
+     "read": 150000,
+     "write": 0
+    }
+   }
+  },
+  {
+   "type": "idle",
+   "id": "msg_idle",
+   "time": {
+    "created": 3
+   },
+   "outcome": "succeeded"
+  }
+ ]
+}

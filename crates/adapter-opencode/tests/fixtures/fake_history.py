@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 def fill(value, session):
     text = json.dumps(value).replace("{{session}}", session)
+    text = text.replace("{{compaction}}", f"msg_compact_{session}")
     return json.loads(text.replace("{{user}}", f"msg_user_{session}"))
 
 

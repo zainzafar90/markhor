@@ -1,0 +1,49 @@
+{
+ "events": [],
+ "messages": [
+  {
+   "type": "user",
+   "id": "msg_u0",
+   "time": {
+    "created": 1792843100000
+   },
+   "text": "Say hello"
+  },
+  {
+   "type": "compaction",
+   "id": "msg_auto",
+   "time": {
+    "created": 1792843196000
+   },
+   "status": "completed",
+   "reason": "auto",
+   "summary": "Earlier summary."
+  },
+  {
+   "type": "idle",
+   "id": "msg_i0",
+   "time": {
+    "created": 1792843197000
+   },
+   "outcome": "succeeded"
+  },
+  {
+   "type": "compaction",
+   "id": "msg_compact",
+   "time": {
+    "created": 1792843201000
+   },
+   "status": "completed",
+   "reason": "manual",
+   "summary": "Summary of the work so far."
+  },
+  {
+   "type": "idle",
+   "id": "msg_i1",
+   "time": {
+    "created": 1792843202000
+   },
+   "outcome": "succeeded"
+  }
+ ]
+}
