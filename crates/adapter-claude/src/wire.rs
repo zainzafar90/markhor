@@ -1,9 +1,10 @@
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use crate::context_window::CompactMetadata;
 use crate::control::ControlRequest;
 use crate::usage::{ModelMap, SubagentStats, UsageBody};
+pub use crate::wire_control::{ControlResponseFrame, LifecycleFrame};
 
 #[derive(Debug)]
 pub enum Frame {
@@ -13,6 +14,8 @@ pub enum Frame {
     User(MessageFrame),
     Result(ResultFrame),
     ControlRequest(ControlRequest),
+    ControlResponse(ControlResponseFrame),
+    Lifecycle(LifecycleFrame),
     RateLimit(Value),
     Other(String),
 }
@@ -27,6 +30,9 @@ pub struct SystemFrame {
     pub session_id: String,
     #[serde(default)]
     pub compact_metadata: Option<CompactMetadata>,
+    /* background_tasks_changed: the live tasks */
+    #[serde(default)]
+    pub tasks: Option<Vec<Value>>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -144,29 +150,13 @@ pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
         "user" => Frame::User(serde_json::from_value(value)?),
         "result" => Frame::Result(serde_json::from_value(value)?),
         "control_request" => Frame::ControlRequest(serde_json::from_value(value)?),
+        "control_response" => Frame::ControlResponse(serde_json::from_value(value)?),
+        "command_lifecycle" => Frame::Lifecycle(serde_json::from_value(value)?),
         "rate_limit_event" => Frame::RateLimit(value),
         other => Frame::Other(other.to_owned()),
     };
 
     Ok(frame)
-}
-
-pub fn user_message_line(text: &str) -> String {
-    json!({
-        "type": "user",
-        "message": { "role": "user", "content": text },
-        "parent_tool_use_id": null,
-    })
-    .to_string()
-}
-
-pub fn interrupt_request_line(request_id: &str) -> String {
-    json!({
-        "type": "control_request",
-        "request_id": request_id,
-        "request": { "subtype": "interrupt" },
-    })
-    .to_string()
 }
 
 #[cfg(test)]
@@ -184,12 +174,17 @@ mod tests {
     }
 
     #[test]
-    fn user_line_matches_stream_json_shape() {
-        let line: Value = serde_json::from_str(&user_message_line("hi")).unwrap();
+    fn lifecycle_and_control_responses_parse_to_their_frames() {
+        let lifecycle = r#"{"type":"command_lifecycle","command_uuid":"u1","state":"started"}"#;
+        let reply = r#"{"type":"control_response","response":{"subtype":"error","request_id":"r","error":"no"}}"#;
 
-        assert_eq!(line["type"], "user");
-        assert_eq!(line["message"]["role"], "user");
-        assert_eq!(line["message"]["content"], "hi");
-        assert!(line["parent_tool_use_id"].is_null());
+        assert!(matches!(
+            parse_frame(lifecycle),
+            Ok(Frame::Lifecycle(frame)) if frame.command_uuid == "u1" && frame.state == "started"
+        ));
+        assert!(matches!(
+            parse_frame(reply),
+            Ok(Frame::ControlResponse(frame)) if frame.failure().as_deref() == Some("no")
+        ));
     }
 }

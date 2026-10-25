@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":[],"model":"wake-model","permissionMode":"default"}
+{"type":"assistant","message":{"id":"msg_wake","type":"message","role":"assistant","content":[{"type":"text","text":"WAKE"}]},"parent_tool_use_id":null,"session_id":"{{session}}"}
+{"type":"result","subtype":"success","is_error":false,"session_id":"{{session}}","usage":{"input_tokens":900,"output_tokens":90},"result":"WAKE"}

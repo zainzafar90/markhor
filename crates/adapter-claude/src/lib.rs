@@ -26,6 +26,8 @@ mod model_list;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
+#[path = "parked-agent.rs"]
+mod parked_agent;
 mod question;
 #[path = "rate-limit.rs"]
 mod rate_limit;
@@ -38,6 +40,8 @@ mod turn;
 mod usage;
 mod verdict;
 mod wire;
+#[path = "wire-control.rs"]
+mod wire_control;
 
 pub use adapter::{ClaudeAdapter, Timeouts};
 pub use claude_binary::BINARY_ENV;

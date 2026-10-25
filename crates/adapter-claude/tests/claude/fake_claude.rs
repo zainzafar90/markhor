@@ -81,6 +81,18 @@ impl FakeClaude {
         }
     }
 
+    /* one more KEY='value' line for the script */
+    pub fn env(&self, key: &str, value: &str) {
+        use std::io::Write;
+
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(self.cwd.join("fake-claude.env"))
+            .unwrap();
+
+        writeln!(file, "{key}='{value}'").unwrap();
+    }
+
     pub fn logged(&self, name: &str) -> String {
         std::fs::read_to_string(self.log.join(name)).unwrap()
     }

@@ -9,14 +9,14 @@ use crate::fake_claude::{
     FakeClaude, collect, ended, fake, fast_timeouts, group_gone, wait_for_session,
 };
 
-fn warm_request(fake: &FakeClaude) -> TurnRequest {
+pub fn warm_request(fake: &FakeClaude) -> TurnRequest {
     TurnRequest {
         keep_warm: true,
         ..fake.request(false, None)
     }
 }
 
-fn next_turn(first: &TurnRequest, text: &str) -> TurnRequest {
+pub fn next_turn(first: &TurnRequest, text: &str) -> TurnRequest {
     TurnRequest {
         run_id: RunId::new_v7(),
         text: text.to_owned(),
@@ -25,7 +25,7 @@ fn next_turn(first: &TurnRequest, text: &str) -> TurnRequest {
     }
 }
 
-fn parked_then_completed(events: &[AdapterEvent]) -> bool {
+pub fn parked_then_completed(events: &[AdapterEvent]) -> bool {
     let completed = AdapterEvent::Ended {
         status: TurnEndStatus::Completed,
         error: None,
@@ -34,11 +34,14 @@ fn parked_then_completed(events: &[AdapterEvent]) -> bool {
     *ended(events) == completed && events.iter().rev().nth(1) == Some(&AdapterEvent::Parked)
 }
 
-fn spawns(fake: &FakeClaude) -> usize {
+pub fn spawns(fake: &FakeClaude) -> usize {
     fake.logged("spawns").lines().count()
 }
 
-async fn run(adapter: &ClaudeAdapter, request: TurnRequest) -> (Option<u32>, Vec<AdapterEvent>) {
+pub async fn run(
+    adapter: &ClaudeAdapter,
+    request: TurnRequest,
+) -> (Option<u32>, Vec<AdapterEvent>) {
     let mut handle = adapter.start_turn(request).unwrap();
     let events = collect(&mut handle).await;
 

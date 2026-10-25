@@ -17,3 +17,5 @@ mod reference;
 mod subagents;
 mod turn;
 mod warm;
+#[path = "warm-reuse.rs"]
+mod warm_reuse;

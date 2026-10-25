@@ -8,18 +8,19 @@ use zenro_contract::adapter::{
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
-use crate::agent_process::{Agent, ClaudeProcess, stop_process};
+use crate::agent_process::{Agent, Applied, ClaudeProcess, stop_process};
 use crate::approval::Approvals;
 use crate::drive::{Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::normalize::{Normalizer, Stop};
+use crate::parked_agent::ParkedClaude;
 use crate::stdin::StdinLink;
-use crate::wire::user_message_line;
+use crate::wire_control::user_message_line;
 
 pub struct TurnSetup {
     pub request: TurnRequest,
     pub agent: Agent,
-    pub parking: Arc<Parking<ClaudeProcess>>,
+    pub parking: Arc<Parking<ParkedClaude>>,
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
@@ -52,8 +53,7 @@ pub async fn run_turn(setup: TurnSetup) {
         }
     };
 
-    process.stdin.prompt(user_message_line(&request.text));
-
+    let prompt = uuid::Uuid::now_v7().to_string();
     let mut driver = Driver::new(
         process.stdin,
         Normalizer::new(&request.native_session_id),
@@ -65,21 +65,40 @@ pub async fn run_turn(setup: TurnSetup) {
     );
 
     driver.warm = warm;
+    driver.carry = std::mem::take(&mut process.carry);
 
-    let outcome = driver
-        .drive(&mut process.stdout, &mut process.child, &process.group)
-        .await;
+    let resumed = match warm {
+        true => driver.resume(&request, &prompt).await,
+        false => {
+            driver.carry.applied = Applied::of(&request);
+
+            None
+        }
+    };
+    let outcome = match resumed {
+        Some(outcome) => outcome,
+        None => {
+            driver
+                .stdin
+                .prompt(user_message_line(&request.text, &prompt));
+            driver
+                .drive(&mut process.stdout, &mut process.child, &process.group)
+                .await
+        }
+    };
 
     process.stdin = driver.stdin;
+    process.carry = std::mem::take(&mut driver.carry);
+    process.carry.model = driver.normalizer.model().map(str::to_owned);
+    process.carry.wake_open = false;
 
     if request.keep_warm && completed_by_agent(&outcome) && process.alive() {
-        parking.park(request.conversation_id, process);
+        let parked = ParkedClaude::park(process, timeouts);
+        let end = TurnEnd::new(TurnEndStatus::Completed, None).into_event();
 
-        if events.send(AdapterEvent::Parked).await.is_err() {
-            tracing::debug!("parked after the turn receiver closed");
-        }
-
-        send_end(&events, Some(TurnEnd::new(TurnEndStatus::Completed, None))).await;
+        parking
+            .park_and_report(request.conversation_id, parked, &events, end)
+            .await;
 
         return;
     }
