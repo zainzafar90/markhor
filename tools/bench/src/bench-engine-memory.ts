@@ -1,0 +1,90 @@
+import { execFile } from "node:child_process";
+import { dirname } from "node:path";
+import { promisify } from "node:util";
+import { webkit, type BrowserContext, type Page } from "playwright";
+
+import { createByteLog, type ByteMeter } from "./bench-byte-meter.ts";
+
+const run = promisify(execFile);
+const TOOL_TIMEOUT_MS = 10_000;
+const FOOTPRINT = /Footprint:\s+(\d+) B/;
+
+/* JS heap on Chromium, WebContent footprint on WebKit */
+export type MemoryProbe = { kind: "js-heap" | "footprint"; bytes(): Promise<number> };
+
+export type ChromeProbes = { memory: MemoryProbe; cdpMeter: ByteMeter };
+
+function metric(metrics: { name: string; value: number }[], name: string): number {
+  const found = metrics.find((entry) => entry.name === name);
+
+  if (!found) {
+    throw new Error(`CDP Performance.getMetrics has no ${name}`);
+  }
+
+  return found.value;
+}
+
+/* CDP heap, plus CDP body bytes to cross-check the proxy */
+export async function chromeProbes(context: BrowserContext, page: Page): Promise<ChromeProbes> {
+  const cdp = await context.newCDPSession(page);
+  const urls = new Map<string, string>();
+  const cdpMeter = createByteLog();
+
+  cdp.on("Network.requestWillBeSent", (event) => urls.set(event.requestId, event.request.url));
+  cdp.on("Network.dataReceived", (event) => {
+    cdpMeter.note(event.dataLength, urls.get(event.requestId) ?? "");
+  });
+  await cdp.send("Network.enable");
+  await cdp.send("Performance.enable");
+
+  const bytes = async (): Promise<number> => {
+    await cdp.send("HeapProfiler.collectGarbage");
+
+    const { metrics } = await cdp.send("Performance.getMetrics");
+
+    return metric(metrics, "JSHeapUsedSize");
+  };
+
+  return { memory: { kind: "js-heap", bytes }, cdpMeter };
+}
+
+/* Playwright's own WebKit, not Safari's */
+export async function webContentPids(): Promise<Set<number>> {
+  const home = dirname(webkit.executablePath());
+  const { stdout } = await run("ps", ["-axo", "pid=,command="], { timeout: TOOL_TIMEOUT_MS });
+  const pids = stdout
+    .split("\n")
+    .filter((line) => line.includes(`${home}/com.apple.WebKit.WebContent.xpc/`))
+    .map((line) => Number.parseInt(line.trim(), 10));
+
+  return new Set(pids.filter(Number.isInteger));
+}
+
+/* the one WebContent process that appeared for a new page */
+export function newPid(before: ReadonlySet<number>, after: ReadonlySet<number>): number {
+  const fresh = [...after].filter((pid) => !before.has(pid));
+  const [pid] = fresh;
+
+  if (fresh.length !== 1 || pid === undefined) {
+    throw new Error(`expected 1 new WebContent process, found ${fresh.length}`);
+  }
+
+  return pid;
+}
+
+export async function footprintBytes(pid: number): Promise<number> {
+  const { stdout } = await run("footprint", ["-p", String(pid), "--noCategories", "-f", "bytes"], {
+    timeout: TOOL_TIMEOUT_MS,
+  });
+  const found = FOOTPRINT.exec(stdout)?.[1];
+
+  if (found === undefined) {
+    throw new Error(`footprint printed no Footprint line for pid ${pid}`);
+  }
+
+  return Number(found);
+}
+
+export function webkitMemory(pid: number): MemoryProbe {
+  return { kind: "footprint", bytes: () => footprintBytes(pid) };
+}

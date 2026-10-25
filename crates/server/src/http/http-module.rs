@@ -14,6 +14,8 @@ pub mod file_routes;
 pub mod find_routes;
 #[path = "git-routes.rs"]
 pub mod git_routes;
+#[path = "import-routes.rs"]
+pub mod import_routes;
 #[path = "marks-routes.rs"]
 pub mod marks_routes;
 #[path = "pair-routes.rs"]

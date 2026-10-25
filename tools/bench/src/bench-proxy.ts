@@ -1,10 +1,13 @@
 import { connect, createServer, type Socket } from "node:net";
 
+import { createByteLog, requestPath, type ByteMeter } from "./bench-byte-meter.ts";
 import type { ZenroServer } from "./bench-server.ts";
 
 /* Chromium offline mode keeps open streams; this cuts them */
 export type CutProxy = {
   server: ZenroServer;
+  /* wire bytes server to browser, any engine */
+  meter: ByteMeter;
   cut(): void;
   restore(): void;
   close(): Promise<void>;
@@ -13,6 +16,8 @@ export type CutProxy = {
 export async function startCutProxy(upstream: ZenroServer): Promise<CutProxy> {
   const target = new URL(upstream.origin);
   const sockets = new Set<Socket>();
+  const log = createByteLog();
+  let origin = "";
   let open = true;
 
   const proxy = createServer((client) => {
@@ -29,8 +34,16 @@ export async function startCutProxy(upstream: ZenroServer): Promise<CutProxy> {
       sockets.delete(server);
     };
 
+    let url = "";
+
     sockets.add(client);
     sockets.add(server);
+    client.on("data", (chunk: Buffer) => {
+      const path = requestPath(chunk);
+
+      url = path === null ? url : `${origin}${path}`;
+    });
+    server.on("data", (chunk: Buffer) => log.note(chunk.byteLength, url));
     client.pipe(server);
     server.pipe(client);
     client.on("error", drop).on("close", drop);
@@ -48,8 +61,11 @@ export async function startCutProxy(upstream: ZenroServer): Promise<CutProxy> {
     throw new Error("cut proxy has no TCP address");
   }
 
+  origin = `http://127.0.0.1:${address.port}`;
+
   return {
-    server: { ...upstream, origin: `http://127.0.0.1:${address.port}` },
+    server: { ...upstream, origin },
+    meter: log,
     cut() {
       open = false;
       sockets.forEach((socket) => socket.destroy());

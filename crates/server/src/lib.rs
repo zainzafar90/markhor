@@ -82,6 +82,9 @@ mod git;
 #[path = "http/http-module.rs"]
 mod http;
 
+#[path = "import/import-module.rs"]
+mod import;
+
 mod journal {
     #[path = "journal-append.rs"]
     pub mod append;
@@ -134,6 +137,9 @@ mod scripts;
 
 #[path = "store/store-module.rs"]
 mod store;
+
+#[path = "todo/todo-module.rs"]
+mod todo;
 
 mod timeline {
     #[path = "timeline-preview.rs"]

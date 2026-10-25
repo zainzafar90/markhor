@@ -11,6 +11,7 @@ use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use zenro_contract::session_store::SessionStore;
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
 
@@ -19,6 +20,7 @@ use crate::fake_lock::lock;
 use crate::fake_probe::FakeProbes;
 use crate::fake_reconcile::{ReconcilePlan, answer_plan, env_plan, plan_from_prompt};
 use crate::fake_script::Script;
+use crate::fake_sessions::FakeSessions;
 use crate::fake_steer::FakeSteers;
 use crate::fake_turn::Turn;
 use crate::fake_warm::{FakeParked, ParkOnEnd, claim_child, parked_activity, release_parked};
@@ -39,9 +41,10 @@ pub struct FakeAdapter {
     pub(crate) reconciles: Mutex<Vec<ReconcileRequest>>,
     hanging: Mutex<Vec<oneshot::Sender<Reconciled>>>,
     reconcile_override: Option<ReconcilePlan>,
-    barriers: Arc<Barriers>,
+    pub(crate) barriers: Arc<Barriers>,
     pub probes: FakeProbes,
     pub(crate) steering: FakeSteers,
+    pub sessions: FakeSessions,
 }
 
 impl FakeAdapter {
@@ -68,11 +71,8 @@ impl FakeAdapter {
             barriers,
             probes: FakeProbes::default(),
             steering: FakeSteers::default(),
+            sessions: FakeSessions::default(),
         }
-    }
-
-    pub fn barriers(&self) -> Arc<Barriers> {
-        self.barriers.clone()
     }
 
     pub fn push_script(&self, script: Script) {
@@ -190,5 +190,9 @@ impl Adapter for FakeAdapter {
 
     fn limits_source(&self) -> LimitsSource {
         self.probes.limits_source()
+    }
+
+    fn sessions(&self) -> Option<&dyn SessionStore> {
+        Some(&self.sessions)
     }
 }

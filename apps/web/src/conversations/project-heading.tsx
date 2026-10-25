@@ -36,6 +36,13 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
       run: () => actions.openProjectSettings(group),
     },
     {
+      id: "import-session",
+      label: "Import session",
+      hint: "From a terminal",
+      disabled: group.offline,
+      run: () => actions.importSession(group),
+    },
+    {
       id: "worktrees",
       label: "Worktrees",
       run: () => actions.openWorktrees(group.envKey, group.project.project_id),

@@ -38,8 +38,27 @@ mod rate_limit;
 mod reference;
 #[path = "result-class.rs"]
 mod result_class;
+#[path = "session-dirs.rs"]
+mod session_dirs;
+#[path = "session-list.rs"]
+mod session_list;
 #[path = "session-lost.rs"]
 mod session_lost;
+#[path = "session-read.rs"]
+mod session_read;
+#[cfg(test)]
+#[path = "session-read-tests.rs"]
+mod session_read_tests;
+#[path = "session-record.rs"]
+mod session_record;
+#[path = "session-store.rs"]
+mod session_store;
+#[cfg(test)]
+#[path = "session-test-home.rs"]
+mod session_test_home;
+#[cfg(test)]
+#[path = "session-tests.rs"]
+mod session_tests;
 mod stdin;
 #[path = "steer-held.rs"]
 mod steer_held;
@@ -47,6 +66,11 @@ mod steer_held;
 mod steer_inbox;
 #[path = "steer-ledger.rs"]
 mod steer_ledger;
+#[path = "subagent-tasks.rs"]
+mod subagent_tasks;
+#[cfg(test)]
+#[path = "subagent-tasks-tests.rs"]
+mod subagent_tasks_tests;
 mod summary;
 mod timeouts;
 mod timestamp;

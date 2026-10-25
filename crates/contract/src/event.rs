@@ -4,7 +4,7 @@ use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
 use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
-pub use crate::event_parts::{AcceptedCommand, ApprovalStatus, RunEndStatus};
+pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -17,6 +17,8 @@ pub use crate::queue_edit::ResolveAction;
 use crate::reconcile::ReconcileOutcome;
 pub use crate::resync::ResyncRequired;
 use crate::run_end::{EndReason, NoticeKind};
+use crate::session_import::{ImportedBlock, SessionImported};
+use crate::todo_list::TodoSnapshot;
 use crate::usage::Usage;
 use crate::usage_limits::UsageLimits;
 use crate::worktree::{WorktreeFacts, WorktreeState};
@@ -155,6 +157,12 @@ pub enum Event {
     ConversationUnarchived {},
     #[serde(rename = "conversation.marked")]
     ConversationMarked(ConversationMarks),
+    #[serde(rename = "conversation.imported")]
+    ConversationImported(SessionImported),
+    #[serde(rename = "conversation.message_imported")]
+    ConversationMessageImported(ImportedBlock),
+    #[serde(rename = "run.todos")]
+    RunTodos(TodoSnapshot),
     #[serde(rename = "project.created")]
     ProjectCreated(ProjectFacts),
     #[serde(rename = "project.updated")]

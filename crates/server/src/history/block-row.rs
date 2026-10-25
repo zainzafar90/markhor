@@ -1,5 +1,6 @@
 use rusqlite::Row;
 use zenro_contract::block::{Block, BlockKind};
+use zenro_contract::command::CommandStatus;
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, RunId};
 use zenro_contract::reconcile::RecoveryNote;
@@ -84,7 +85,7 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
     let kind = match raw.kind.as_str() {
         "user_text" => BlockKind::UserText {
             text: required(raw.text, &raw.block_id)?,
-            status: parse_status(&required(raw.command_status, &raw.block_id)?)?,
+            status: user_status(raw.command_id.as_deref(), raw.command_status, &raw.block_id)?,
             recovery: recovery_note(raw.recovery_outcome, raw.recovery_evidence, &raw.block_id)?,
             attachments: match raw.attachments {
                 Some(json) => serde_json::from_str(&json)?,
@@ -107,12 +108,12 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             blob_id: raw.blob_id.map(BlobId),
         },
         "run_status" => BlockKind::RunStatus {
-            status: parse_end_status(&required(raw.run_status, &raw.block_id)?)?,
+            status: parse_stored::<RunEndStatus>(&required(raw.run_status, &raw.block_id)?)?,
             error: raw.error,
             reason: raw
                 .end_reason
                 .as_deref()
-                .map(parse_end_reason)
+                .map(parse_stored::<EndReason>)
                 .transpose()?,
         },
         "notice" => BlockKind::Notice {
@@ -164,14 +165,10 @@ fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {
     value.ok_or_else(|| OpError::Persistence(format!("block {block_id} is missing a field")))
 }
 
-fn parse_end_status(text: &str) -> Result<RunEndStatus, OpError> {
+/* a stored snake_case enum: run status or end reason */
+fn parse_stored<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, OpError> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
-        .map_err(|_| OpError::Persistence(format!("unknown stored run status {text}")))
-}
-
-fn parse_end_reason(text: &str) -> Result<EndReason, OpError> {
-    serde_json::from_value(serde_json::Value::String(text.to_owned()))
-        .map_err(|_| OpError::Persistence(format!("unknown stored end reason {text}")))
+        .map_err(|_| OpError::Persistence(format!("unknown stored run value {text}")))
 }
 
 fn recovery_note(
@@ -190,5 +187,17 @@ fn recovery_note(
         _ => Err(OpError::Persistence(format!(
             "block {block_id} has half a recovery note"
         ))),
+    }
+}
+
+/* imported messages have no command; they were sent */
+fn user_status(
+    command: Option<&str>,
+    status: Option<String>,
+    id: &str,
+) -> Result<CommandStatus, OpError> {
+    match (command, status) {
+        (None, None) => Ok(CommandStatus::Completed),
+        (_, status) => parse_status(&required(status, id)?),
     }
 }
