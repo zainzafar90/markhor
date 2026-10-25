@@ -14,6 +14,35 @@
   color: var(--text);
 }
 
+/* opens toward its anchor's far side; no scale */
+:is(.menu, .model-custom):popover-open {
+  transition:
+    opacity var(--motion-in) var(--ease-float),
+    translate var(--motion-in) var(--ease-float);
+}
+
+@starting-style {
+  :is(.menu, .model-custom):popover-open {
+    opacity: 0.3;
+    translate: 0 -2px;
+  }
+
+  :is(.menu, .model-custom)[data-side="above"]:popover-open {
+    translate: 0 2px;
+  }
+}
+
+.menu[data-closing] {
+  opacity: 0;
+  translate: 0 -2px;
+  pointer-events: none;
+  transition-duration: var(--motion-out);
+}
+
+.menu[data-closing][data-side="above"] {
+  translate: 0 2px;
+}
+
 .menu-item {
   display: flex;
   align-items: center;

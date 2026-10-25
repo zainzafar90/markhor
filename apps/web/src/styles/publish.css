@@ -28,7 +28,6 @@
   font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
-  transition: background var(--motion-fast) var(--ease-out);
 }
 
 .changed-files:hover {

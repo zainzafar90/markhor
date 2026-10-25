@@ -6,7 +6,7 @@
   border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--bg-raised);
-  transition: border-color var(--motion-fast) var(--ease-out);
+  transition: border-color var(--motion-quick) var(--ease-standard);
 }
 
 .composer:focus-within {
