@@ -83,7 +83,7 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
   const activeRunId = useActiveRunId(store);
   const awaiting = useNewestAwaiting(store) !== null;
   const runCommand = useRunCommand(store);
-  const { viewport, virtualizer, focus, intent, loadOlder, onScroll } = useTranscriptScroll(
+  const { viewport, virtualizer, canvas, focus, intent, loadOlder, onScroll } = useTranscriptScroll(
     store,
     order,
   );
@@ -114,7 +114,7 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
           </div>
         )}
         <CodeRunContext value={runCommand}>
-          <div className="transcript-canvas" style={{ height: virtualizer.getTotalSize() }}>
+          <div className="transcript-canvas" ref={canvas}>
             {virtualizer.getVirtualItems().map((item) => (
               <div
                 key={item.key}
@@ -123,7 +123,6 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
                 data-block-id={order[item.index]}
                 data-focused={order[item.index] === focus ? "true" : undefined}
                 ref={virtualizer.measureElement}
-                style={{ transform: `translateY(${item.start}px)` }}
               >
                 <BlockRow store={store} blockId={order[item.index] ?? ""} />
               </div>
