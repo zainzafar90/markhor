@@ -4,7 +4,7 @@ import type { ApiResult } from "../api/zenro-api.ts";
 import type { ChatSettingsReply } from "../contract/chat-settings-contract.ts";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
-import type { SaverDeps } from "./model-saver.ts";
+import type { SaverDeps } from "./model-saver-list.ts";
 
 export type Reply = ApiResult<ChatSettingsReply>;
 

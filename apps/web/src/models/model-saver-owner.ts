@@ -1,4 +1,5 @@
-import { modelSaver, type ModelSaver, type SaverDeps } from "./model-saver.ts";
+import { modelSaver, type ModelSaver } from "./model-saver.ts";
+import type { SaverDeps } from "./model-saver-list.ts";
 
 type Owned = { saver: ModelSaver; deps: SaverDeps };
 
