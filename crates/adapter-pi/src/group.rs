@@ -78,7 +78,7 @@ impl ProcessGroup {
         self.signal(libc::SIGKILL);
     }
 
-    /* stdin EOF asks pi to shut down; reap last */
+    /* stdin EOF asks pi to exit; reap last */
     pub async fn stop(&mut self, timeouts: &Timeouts) -> Cleanup {
         if timeout(timeouts.interrupt_grace, self.leader_exit())
             .await

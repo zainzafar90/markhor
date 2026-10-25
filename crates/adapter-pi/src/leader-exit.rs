@@ -4,7 +4,7 @@ use std::time::Duration;
 /* ponytail: polled; a SIGCHLD stream if latency matters */
 const EXIT_POLL: Duration = Duration::from_millis(20);
 
-/* exit seen; unreaped, the zombie still pins its pgid */
+/* unreaped, the zombie still pins its pgid */
 pub async fn exited_unreaped(pid: libc::pid_t) -> io::Result<()> {
     loop {
         if peek_exit(pid)? {
