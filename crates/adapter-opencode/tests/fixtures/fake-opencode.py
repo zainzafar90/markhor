@@ -11,12 +11,13 @@ import subprocess
 import sys
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from urllib.parse import unquote
 
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import held, hold, settle, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
+from fake_http import JsonHandler  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
 
@@ -88,32 +89,7 @@ def run(session):
             time.sleep(0.1)
             os._exit(step["exit"])
 
-class Handler(BaseHTTPRequestHandler):
-    protocol_version = "HTTP/1.1"
-
-    def log_message(self, *args):
-        pass
-
-    def reply(self, status, body):
-        data = b"" if status == 204 else json.dumps(body).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
-
-    def do_GET(self):
-        self.route("GET")
-
-    def do_POST(self):
-        self.route("POST")
-
-    def do_DELETE(self):
-        self.route("DELETE")
-
-    def do_PATCH(self):
-        self.route("PATCH")
-
+class Handler(JsonHandler):
     def route(self, method):
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
@@ -188,10 +164,6 @@ class Handler(BaseHTTPRequestHandler):
             self.chunk(frame.encode())
         self.wfile.write(b"0\r\n\r\n")
         self.close_connection = True
-
-    def chunk(self, data):
-        self.wfile.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
-        self.wfile.flush()
 
 
 ThreadingHTTPServer.daemon_threads = True

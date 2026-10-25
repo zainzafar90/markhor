@@ -1,0 +1,7 @@
+{
+ "events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.text.delta", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_a_{{session}}", "ordinal": 0, "delta": "Hi \ud83d", "title": null}},
+  {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}", "title": null, "name": "cut \ud83d", "resources": null}}
+ ]
+}

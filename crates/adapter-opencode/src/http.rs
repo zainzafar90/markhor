@@ -6,6 +6,7 @@ use serde_json::Value;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
+use zenro_contract::wire_repair::parse_lenient;
 
 use crate::reply::{Dechunker, Framing, parse_head};
 
@@ -49,7 +50,7 @@ impl Reply {
             return Ok(Value::Null);
         }
 
-        serde_json::from_str(&self.body).map_err(|error| format!("reply is not JSON: {error}"))
+        parse_lenient(&self.body).map_err(|error| format!("reply is not JSON: {error}"))
     }
 
     pub fn excerpt(&self) -> String {
