@@ -103,5 +103,5 @@ pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {
 
 fn parse_harness(text: &str) -> Result<Harness, String> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
-        .map_err(|_| format!("{text} is not one of claude, codex, opencode, fake"))
+        .map_err(|_| format!("{text} is not one of claude, codex, opencode, pi, fake"))
 }

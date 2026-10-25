@@ -1,6 +1,6 @@
 import { fail } from "./contract-reader.ts";
 
-export const HARNESSES = ["claude", "codex", "opencode", "fake"] as const;
+export const HARNESSES = ["claude", "codex", "opencode", "pi", "fake"] as const;
 
 export type Harness = (typeof HARNESSES)[number];
 
