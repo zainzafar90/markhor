@@ -6,8 +6,8 @@ use zenro_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
 };
 
-use crate::fake_adapter::lock;
 use crate::fake_barriers::Barriers;
+use crate::fake_lock::lock;
 use crate::fake_script::{Script, Step};
 
 const FAKE_MODEL: &str = "fake-model";
