@@ -5,6 +5,8 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | Run notifications use `new Notification`, which phone browsers refuse (they need a service worker), so phones get none; that is gap #7 (Web Push). Two visible tabs or devices can each show a banner for the same run; the per-chat tag only merges banners within one browser. Not checked with a real permission prompt, only with a stubbed `Notification` in mock mode. | open |
+| 2026-10-25 | Seen marks of chats from before v13 come from the migration, not the journal, so `zenro rebuild` keeps their stored value instead of re-deriving it. Fine unless the columns are damaged; then those chats show unread. | open |
 | 2026-10-25 | S8 reads each frame's last layout pass (a ResizeObserver tick 400 levels deep, self-checked against a second-pass adversary), not painted pixels; no per-frame screenshot or CDP frame-stepping check backs it yet. | open |
 | 2026-10-25 | Suspected, not reproduced: while following, a shrinking transcript viewport (composer growing to several lines) doesn't pin, since the virtualizer only reports total-size changes and the column observer watches the content, not the viewport. Fix if real: also observe the viewport in `use-transcript-scroll.ts`, with an S8 step first. | open |
 | 2026-10-25 | All harnesses: restart cleanup after a Zenro crash checks the recorded leader before each signal, but a group id can still be reused between the last check and `killpg` (macOS start times are whole seconds). Real fix needs kernel containment: one cgroup per run on Linux (`cgroup.kill`), something equivalent or none on the Mac. Design step for Zain. | open |
@@ -35,7 +37,7 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 | 2026-10-25 | On the Mac, launchd may not stop an agent that detaches from Zenro's process group; systemd's `KillMode=control-group` covers this on the VPS. | open |
 | 2026-10-25 | Mac launchd: start at login and wake after sleep untested (installed and running for real since 2026-10-25). | open |
 | 2026-10-24 | Reconnecting notice has no retry countdown; the client doesn't know the retry time. | open |
-| 2026-10-24 | No unread state, so the sidebar has no unread dot. | open |
+| 2026-10-24 | No unread state, so the sidebar has no unread dot. | closed 2026-10-25: server seen marks (schema v13, `conversation.marked`) drive an unread dot; `tests/conversation-marks.rs`, `chat-marks.test.ts`, checked in mock mode |
 | 2026-10-24 | Composer footer shows the model only after a run starts in that tab; no environment name. | open |
 | 2026-10-24 | No "Worked for" timer after a reload: stored blocks carry no timestamps. | open |
 | 2026-10-24 | Half-written Markdown can still shift the stream by up to 26 px once or twice per reply. | **closed** 2026-10-25: Markdown mend in the worker plus tail fixes (`markdown-mend*.ts`, `markdown-tail*.ts`); `pnpm bench:shrink` went from 3–8 shrink frames per run (worst 26 px) to 0 in all 13 runs. |

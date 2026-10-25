@@ -140,6 +140,8 @@ mod store {
     pub mod schema_harness;
     #[path = "store-schema-limits.rs"]
     pub mod schema_limits;
+    #[path = "store-schema-marks.rs"]
+    pub mod schema_marks;
     #[path = "store-schema-runs.rs"]
     pub mod schema_runs;
     #[path = "store-schema-settings.rs"]

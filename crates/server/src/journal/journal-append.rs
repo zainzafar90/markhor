@@ -70,6 +70,17 @@ pub fn append(
     Ok(envelope)
 }
 
+/* chat marks; activity and revision stay put */
+pub fn append_quiet(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    at: &str,
+    conversation_id: ConversationId,
+    event: Event,
+) -> Result<EventEnvelope, OpError> {
+    insert_envelope(conn, meta, at, Some(conversation_id), None, None, event)
+}
+
 /* project.* events; no conversation revision moves */
 pub fn append_project(
     conn: &Connection,

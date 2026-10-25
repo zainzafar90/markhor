@@ -16,11 +16,12 @@ function row(partial: Partial<SidebarRow>): SidebarRow {
     attention: null,
     lastActivityAt: OLD,
     known: true,
+    unread: false,
     ...partial,
   };
 }
 
-test("a chat settles when idle, needing nothing and quiet for three days", () => {
+test("a chat settles when idle, read, needing nothing and quiet for three days", () => {
   assert.equal(isSettled(row({}), NOW), true);
   assert.equal(isSettled(row({ lastActivityAt: RECENT }), NOW), false);
   assert.equal(isSettled(row({ status: "queued" }), NOW), false);
@@ -29,13 +30,14 @@ test("a chat settles when idle, needing nothing and quiet for three days", () =>
   assert.equal(isSettled(row({ known: false, status: "creating" }), NOW), false);
   assert.equal(isSettled(row({ lastActivityAt: "not a date" }), NOW), false);
   assert.equal(isSettled(row({ lastActivityAt: null }), NOW), false);
+  assert.equal(isSettled(row({ unread: true }), NOW), false);
 });
 
 function signal(partial: Partial<SidebarRow>): ReturnType<typeof rowSignal> {
   return rowSignal(row(partial));
 }
 
-test("each row shows one signal, and attention says what it waits on", () => {
+test("each row shows one signal, attention says what it waits on, idle shows none", () => {
   assert.deepEqual(signal({ status: "needs_attention", attention: "question" }), {
     kind: "attention",
     label: "Needs answer",
@@ -54,6 +56,5 @@ test("each row shows one signal, and attention says what it waits on", () => {
     label: "Not created",
     tone: "danger",
   });
-  assert.deepEqual(signal({}), { kind: "time", at: OLD });
-  assert.deepEqual(signal({ lastActivityAt: null }), { kind: "none" });
+  assert.deepEqual(signal({}), { kind: "none" });
 });
