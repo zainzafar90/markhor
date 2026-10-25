@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+
 import { isObject } from "./spec-read.ts";
 
 export type Decision = "allow" | "deny";
@@ -13,8 +15,38 @@ export const FIXED_OTHER_ANSWER =
 
 const ABSOLUTE_PATH = /(?:^|[\s'"=:(,])((?:\/|~\/)[^\s'"`;|&<>)]*)/g;
 const ALWAYS_SAFE = ["/dev/null", "/dev/stdout", "/dev/stderr"];
-const SYSTEM_ROOTS = ["/bin", "/usr", "/lib", "/lib64", "/opt"];
+const SYSTEM_ROOTS = ["/bin", "/usr", "/lib", "/lib64", "/opt", "/tmp"];
 const TOOLCHAIN_DIRS = [".cargo", ".rustup", ".local", ".cache", ".npm", ".pnpm-store"];
+const FALLBACK_ROOTS = [
+  "bin",
+  "boot",
+  "dev",
+  "etc",
+  "home",
+  "lib",
+  "opt",
+  "proc",
+  "root",
+  "srv",
+  "sys",
+  "tmp",
+  "usr",
+  "var",
+  "Users",
+];
+const ROOT_LIKE = /^[/*]+$/;
+const ROOT_WIPE =
+  /(?:^|[\s;&|(])(?:sudo\s+)?(?:rm|mv|chmod|chown|dd|mkfs|truncate|shred)\b[^\n;&|]*\s\/+\*?(?=\s|$|[;&|)])/m;
+
+function hostRoots(): ReadonlySet<string> {
+  try {
+    return new Set([...readdirSync("/"), ...FALLBACK_ROOTS]);
+  } catch {
+    return new Set(FALLBACK_ROOTS);
+  }
+}
+
+const HOST_ROOTS = hostRoots();
 
 function insideFolder(path: string, folder: string): boolean {
   const clean = folder.replace(/\/+$/, "");
@@ -28,7 +60,7 @@ function homeOf(worktree: string): string | null {
   return match?.[1] ?? null;
 }
 
-/* system programs and toolchains are not task writes */
+/* system programs, toolchains and scratch are not task writes */
 function isSafePath(path: string, worktree: string): boolean {
   if (ALWAYS_SAFE.includes(path) || insideFolder(path, worktree)) {
     return true;
@@ -43,13 +75,36 @@ function isSafePath(path: string, worktree: string): boolean {
   return home !== null && TOOLCHAIN_DIRS.some((dir) => insideFolder(path, `${home}/${dir}`));
 }
 
+/* code comments, routes and regexes look like paths */
+function isHostPath(path: string, roots: ReadonlySet<string>): boolean {
+  const first = path.split("/")[1] ?? "";
+
+  return roots.has(first);
+}
+
 /* other absolute paths outside the worktree are denied */
-export function decideApproval(summary: string, worktree: string): Decision {
+export function decideApproval(
+  summary: string,
+  worktree: string,
+  roots: ReadonlySet<string> = HOST_ROOTS,
+): Decision {
+  if (ROOT_WIPE.test(summary)) {
+    return "deny";
+  }
+
   for (const match of summary.matchAll(ABSOLUTE_PATH)) {
     const path = match[1] ?? "";
 
     if (path.includes("..") || path.startsWith("~")) {
       return "deny";
+    }
+
+    if (ROOT_LIKE.test(path)) {
+      continue;
+    }
+
+    if (!isHostPath(path, roots)) {
+      continue;
     }
 
     if (!isSafePath(path, worktree)) {
