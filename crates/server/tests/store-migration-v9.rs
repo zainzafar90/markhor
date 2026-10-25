@@ -4,6 +4,7 @@ mod support;
 
 use rusqlite::Connection;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::create_conversation;
 use support::recovery::database;
@@ -49,7 +50,7 @@ async fn v9_harness_checks_learn_pi_and_keep_their_rows() {
         })
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(pi_checks(&migrated), 2);
     assert_eq!(migrated.execute(TO_PI, []).unwrap(), 1);
     assert!(

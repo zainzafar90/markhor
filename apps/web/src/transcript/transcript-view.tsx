@@ -20,6 +20,7 @@ import { isFocused, RowBody } from "./transcript-row-body.tsx";
 import { transcriptRows } from "./transcript-rows.ts";
 import { TranscriptTail } from "./transcript-tail.tsx";
 import { useOpenGroups } from "./use-open-groups.ts";
+import { useRewoundFold } from "./use-rewound-fold.ts";
 import { useRunCommand } from "./use-run-command.ts";
 import { useTranscriptScroll } from "./use-transcript-scroll.ts";
 
@@ -95,9 +96,10 @@ export function TranscriptView(props: {
   const runCommand = useRunCommand(store);
   const slots = useMemo(() => groupSlots(order), [order]);
   const groups = useOpenGroups(store, slots);
+  const rewound = useRewoundFold(store, order);
   const rows = useMemo(
-    () => transcriptRows(order, slots, groups.open),
-    [order, slots, groups.open],
+    () => transcriptRows(order, slots, groups.open, rewound.fold),
+    [order, slots, groups.open, rewound.fold],
   );
   const scroll = useTranscriptScroll(store, rows, groups.reveal);
 
@@ -147,7 +149,14 @@ export function TranscriptView(props: {
                     data-focused={isFocused(row, focus) ? "true" : undefined}
                     ref={virtualizer.measureElement}
                   >
-                    {row && <RowBody store={store} row={row} onToggle={groups.toggle} />}
+                    {row && (
+                      <RowBody
+                        store={store}
+                        row={row}
+                        onToggle={groups.toggle}
+                        onShow={rewound.toggle}
+                      />
+                    )}
                   </div>
                 );
               })}

@@ -4,8 +4,8 @@ use std::time::Duration;
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, AdapterNotes, Capabilities, ProbeError, ProbeReply, TurnHandle,
-    TurnRequest, probe_answer,
+    Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
+    TurnHandle, TurnRequest, probe_answer,
 };
 use zenro_contract::agent_commands::{AgentCommand, compact_command};
 use zenro_contract::model_list::ProbedModels;
@@ -13,8 +13,9 @@ use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::history::{Plan, answered, plan, reconcile};
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
-use crate::model_list::{PROBE_LIMIT, list_models};
+use crate::model_list::probe_running_models;
 use crate::prompt_files::image_files;
+use crate::prompt_id::prompt_message_id;
 use crate::reference::reference_rules;
 use crate::server::{ServerSlot, Starting};
 use crate::subagents::subagent_rules;
@@ -97,7 +98,13 @@ impl Adapter for OpenCodeAdapter {
             steer: true,
             interrupt: true,
             model_in_place: false,
+            fork: true,
         }
+    }
+
+    /* the cut is exclusive: before the dropped turn's own message */
+    fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
+        Ok(Some(prompt_message_id(query.drops_run)))
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
@@ -173,25 +180,6 @@ impl Adapter for OpenCodeAdapter {
 
     /* only asks a server that already runs */
     fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
-        let Some(live) = self.server.running() else {
-            let idle = "no OpenCode server is running".to_owned();
-
-            return probe_answer(Err(ProbeError::Unavailable(idle)));
-        };
-        let Ok(runtime) = Handle::try_current() else {
-            return probe_answer(Err(ProbeError::Failed("no tokio runtime".to_owned())));
-        };
-        let (reply, receiver) = oneshot::channel();
-        let limit = self.timeouts.request.min(PROBE_LIMIT);
-
-        runtime.spawn(async move {
-            let answer = list_models(&live.endpoint, limit).await;
-
-            if reply.send(answer).is_err() {
-                tracing::debug!("opencode model list answered after its caller left");
-            }
-        });
-
-        receiver
+        probe_running_models(&self.server, self.timeouts.request)
     }
 }

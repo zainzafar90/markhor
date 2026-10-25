@@ -22,6 +22,9 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
                 native_session_id: NativeSessionId(FAKE_THREAD.into()),
                 model: "gpt-5.5-codex".into(),
             },
+            AdapterEvent::NativeTurn {
+                turn_ref: "turn-1".into(),
+            },
             AdapterEvent::ReasoningDelta("The user wants".into()),
             AdapterEvent::ReasoningDelta(" a greeting.".into()),
             AdapterEvent::TextDelta("Hello".into()),
@@ -135,7 +138,7 @@ async fn tool_items_report_calls_and_results() {
     };
 
     assert_eq!(
-        events[1..7],
+        events[2..8],
         [
             call(
                 "call_1",
@@ -157,7 +160,7 @@ async fn tool_items_report_calls_and_results() {
             result("call_3", false, "2 issues"),
         ]
     );
-    assert_eq!(events[7], AdapterEvent::TextDelta("Two files.".into()));
+    assert_eq!(events[8], AdapterEvent::TextDelta("Two files.".into()));
     assert!(matches!(
         ended(&events),
         AdapterEvent::Ended {

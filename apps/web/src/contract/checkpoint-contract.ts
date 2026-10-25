@@ -82,20 +82,24 @@ export function readRestoreRequest(value: unknown): {
   };
 }
 
+export function readRestoreFiles(items: unknown[], path: string): RestoreFile[] {
+  return items.map((item, index) => {
+    const file = readExact(item, `${path}[${index}]`, ["path", "action", "state"]);
+
+    return {
+      path: file.str("path"),
+      action: file.oneOf("action", ACTIONS),
+      state: file.oneOf("state", STATES),
+    };
+  });
+}
+
 export function readRestorePreview(value: unknown): RestorePreview {
   const reply = readExact(value, "restore_preview", ["environment_id", "files", "skipped"]);
 
   return {
     environment_id: readUuid(reply, "environment_id"),
-    files: reply.list("files").map((item, index) => {
-      const file = readExact(item, `restore_preview.files[${index}]`, ["path", "action", "state"]);
-
-      return {
-        path: file.str("path"),
-        action: file.oneOf("action", ACTIONS),
-        state: file.oneOf("state", STATES),
-      };
-    }),
+    files: readRestoreFiles(reply.list("files"), "restore_preview.files"),
     skipped: readPaths(reply.list("skipped"), "restore_preview.skipped"),
   };
 }
@@ -110,7 +114,7 @@ export function readRestoreDone(value: unknown): RestoreDone {
   };
 }
 
-function readPaths(items: unknown[], path: string): string[] {
+export function readPaths(items: unknown[], path: string): string[] {
   return items.map((item, index) => {
     if (typeof item !== "string") {
       return fail(`${path}[${index}]`, "expected string");

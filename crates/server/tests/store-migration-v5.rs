@@ -6,6 +6,7 @@ use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::block::ConversationList;
 use zenro_contract::ids::ConversationId;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new};
 use support::recovery::database;
@@ -65,6 +66,6 @@ async fn a_v5_database_gains_title_sources_and_keeps_titles() {
         )
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(sources, "auto,none");
 }

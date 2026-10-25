@@ -14,6 +14,7 @@ mod compact_recovery;
 mod default_model;
 mod exit;
 mod fake_claude;
+mod fork;
 mod images;
 mod interrupt;
 mod limits;

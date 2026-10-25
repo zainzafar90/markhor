@@ -30,6 +30,8 @@ pub mod flow;
 pub mod git_actions;
 #[path = "test-git-world.rs"]
 pub mod git_world;
+#[path = "test-golden-turn.rs"]
+pub mod golden_turn;
 #[path = "test-hub.rs"]
 pub mod hub;
 #[path = "test-import.rs"]
@@ -42,6 +44,8 @@ pub mod project_search;
 pub mod question;
 #[path = "test-recovery.rs"]
 pub mod recovery;
+#[path = "test-rewind.rs"]
+pub mod rewind;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
 #[path = "test-schema-undo-attachments.rs"]
@@ -60,6 +64,8 @@ pub mod schema_undo_merge_methods;
 pub mod schema_undo_push_owners;
 #[path = "test-schema-undo-recent.rs"]
 pub mod schema_undo_recent;
+#[path = "test-schema-undo-rewinds.rs"]
+pub mod schema_undo_rewinds;
 #[path = "test-schema-undo-shared.rs"]
 pub mod schema_undo_shared;
 #[path = "test-schema-undo-stash-restores.rs"]

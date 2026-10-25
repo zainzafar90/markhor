@@ -7,6 +7,7 @@ use uuid::Uuid;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::draft_stash::StashTaken;
 use zenro_contract::ids::StashId;
+use zenro_server::SCHEMA_VERSION;
 
 use support::recovery::database;
 use support::schema_undo_stash_restores::undo_v24;
@@ -37,7 +38,7 @@ async fn a_v23_server_gains_restore_receipts_and_keeps_its_stashed_drafts() {
         })
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(taken.json::<StashTaken>().text, "before");
     assert_eq!(acked.status, 200);
 

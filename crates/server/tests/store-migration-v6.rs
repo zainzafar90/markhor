@@ -5,6 +5,7 @@ mod support;
 use zenro_adapter_fake::{Barriers, FakeAdapter, QUESTION_DIRECTIVE};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::question::QuestionStatus;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, page, send_new, wait_status};
 use support::question::{answer, pick, question_status, wait_question};
@@ -64,6 +65,6 @@ async fn a_v6_database_gains_questions_and_keeps_history() {
         )
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(questions, 1);
 }

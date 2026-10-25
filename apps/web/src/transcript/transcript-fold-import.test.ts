@@ -16,6 +16,8 @@ function lookup(blocks: Block[]) {
   return {
     get: (blockId: string) => blocks.find((block) => block.block_id === blockId),
     nextOrdinal: () => blocks.length + 1,
+    from: () => [],
+    rewoundBy: () => [],
   };
 }
 

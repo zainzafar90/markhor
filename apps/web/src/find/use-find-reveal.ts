@@ -2,7 +2,7 @@ import type { Virtualizer } from "@tanstack/react-virtual";
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 
 import { blockAtOrdinal } from "../transcript/transcript-ordinal.ts";
-import type { TranscriptRow } from "../transcript/transcript-rows.ts";
+import { ownBlockId, type TranscriptRow } from "../transcript/transcript-rows.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { FindStore, FindTarget } from "./find-types.ts";
 import { loadFindTarget } from "./find-reveal-load.ts";
@@ -51,7 +51,7 @@ export function useFindReveal(
     reveal(blockId);
 
     /* a folded member waits for its group to open */
-    const index = rows.findIndex((row) => row.kind !== "group" && row.blockId === blockId);
+    const index = rows.findIndex((row) => ownBlockId(row) === blockId);
 
     if (index < 0 || scrolled.current === target.token) {
       return;

@@ -5,6 +5,7 @@ import {
   chatUsageKey,
   conversationsKey,
   envRootKey,
+  rewindStateKey,
   timelineTurnsKey,
   turnDiffsKey,
   warmChatsKey,
@@ -28,6 +29,12 @@ const CHAT_USAGE_EVENTS = new Set<ZenroEvent["type"]>([
   "run.context",
   "run.compacted",
   "run.ended",
+]);
+
+/* folded turns leave the minimap and its bookmarks */
+const REWIND_EVENTS = new Set<ZenroEvent["type"]>([
+  "conversation.rewound",
+  "conversation.rewind_undone",
 ]);
 
 /* a turn parks or takes a warm agent */
@@ -67,6 +74,19 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
       timelineTurnsKey(envKey, event.conversation_id),
       bookmarksKey(envKey, event.conversation_id),
     );
+  }
+
+  if (REWIND_EVENTS.has(event.type) && event.conversation_id !== null) {
+    keys.push(
+      timelineTurnsKey(envKey, event.conversation_id),
+      bookmarksKey(envKey, event.conversation_id),
+      rewindStateKey(envKey, event.conversation_id),
+    );
+  }
+
+  /* a started turn seals the undo */
+  if (event.type === "run.started" && event.conversation_id !== null) {
+    keys.push(rewindStateKey(envKey, event.conversation_id));
   }
 
   if (event.type === "checkpoint.captured" && event.conversation_id !== null) {

@@ -1,25 +1,22 @@
 use rusqlite::Connection;
 
 use crate::op_error::OpError;
+use crate::store::migrate_v22_on::migrate_from_v22;
 use crate::store::schema::{
     APPROVALS_DDL, SCHEMA_VERSION, TITLES_DDL, search_backfill, search_ddl,
 };
 use crate::store::schema_attachments::{ATTACHMENTS_DDL, allow_steer_statuses};
-use crate::store::schema_bookmarks::BOOKMARKS_DDL;
-use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_controls::{CONTROLS_DDL, controls_backfill};
 use crate::store::schema_harness::allow_pi_harness;
 use crate::store::schema_import::IMPORT_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
 use crate::store::schema_marks::{MARKS_BACKFILL, MARKS_DDL};
-use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
-use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
+use crate::store::schema_push::PUSH_DDL;
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL, SETTINGS_REVISION_DDL};
-use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
-use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
+use crate::store::schema_stash::STASH_DDL;
 use crate::store::schema_turns::TURNS_DDL;
 use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
 use crate::store::schema_warm::WARM_DDL;
@@ -161,30 +158,7 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
         conn.execute_batch(ATTACHMENTS_DDL)?;
     }
 
-    if from <= 22 {
-        conn.execute_batch(PUSH_OWNERS_DDL)?;
-    }
-
-    if from <= 23 {
-        conn.execute_batch(STASH_RESTORES_DDL)?;
-    }
-
-    if from <= 24 {
-        conn.execute_batch(BOOKMARKS_DDL)?;
-    }
-
-    if from <= 25 {
-        conn.execute_batch(STEER_RUN_DDL)?;
-        conn.execute_batch(SHARED_PROCESSES_DDL)?;
-    }
-
-    if from <= 26 {
-        conn.execute_batch(CHECKPOINTS_DDL)?;
-    }
-
-    if from <= 27 {
-        conn.execute_batch(MERGE_METHODS_DDL)?;
-    }
+    migrate_from_v22(conn, from)?;
 
     conn.execute(
         "UPDATE environment SET schema_version = ?1",

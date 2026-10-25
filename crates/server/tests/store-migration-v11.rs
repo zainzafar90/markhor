@@ -4,6 +4,7 @@ mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::block::ConversationList;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, set_subagents};
 use support::recovery::database;
@@ -48,5 +49,5 @@ async fn v11_gains_the_settings_revision_index_and_keeps_every_revision() {
     assert!(before > 0);
     server.stop();
 
-    assert_eq!(version_and_index(dir.path()), (28, true));
+    assert_eq!(version_and_index(dir.path()), (SCHEMA_VERSION, true));
 }

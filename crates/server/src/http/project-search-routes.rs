@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
-use axum::Json;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use zenro_contract::project_search::{ProjectSearchResults, ProjectSearchWarm};
 
 use crate::http::error::ApiError;
@@ -50,4 +51,16 @@ pub async fn post_project_search_warm(
         environment_id: app.environment_id(),
         state: warm(&app.search_index, &root),
     }))
+}
+
+pub fn project_search_router() -> Router<Arc<App>> {
+    Router::new()
+        .route(
+            "/conversations/{id}/project-search",
+            get(get_project_search),
+        )
+        .route(
+            "/conversations/{id}/project-search/warm",
+            post(post_project_search_warm),
+        )
 }

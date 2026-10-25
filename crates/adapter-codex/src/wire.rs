@@ -102,21 +102,33 @@ pub fn initialize_line() -> String {
 }
 
 pub fn thread_method(request: &TurnRequest) -> &'static str {
-    if request.resume {
-        "thread/resume"
-    } else {
-        "thread/start"
+    match (request.resume, &request.cut) {
+        (true, Some(_)) => "thread/fork",
+        (true, None) => "thread/resume",
+        (false, _) => "thread/start",
     }
+}
+
+/* a cut forks through its last kept turn; the old thread stays */
+fn resume_params(request: &TurnRequest) -> Value {
+    let mut params = json!({
+        "threadId": request.native_session_id.0,
+        "cwd": request.cwd,
+        "excludeTurns": true,
+    });
+    let kept = request.cut.as_ref().and_then(|cut| cut.keep_until.as_ref());
+
+    if let Some(turn) = kept {
+        params["lastTurnId"] = Value::String(turn.clone());
+    }
+
+    params
 }
 
 /* resume model drops persisted provider and effort */
 pub fn thread_line(request: &TurnRequest, reset_model: Option<&str>) -> String {
     let mut params = if request.resume {
-        json!({
-            "threadId": request.native_session_id.0,
-            "cwd": request.cwd,
-            "excludeTurns": true,
-        })
+        resume_params(request)
     } else {
         json!({ "cwd": request.cwd })
     };

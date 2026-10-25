@@ -16,6 +16,7 @@ use crate::queue_edit::QueueMove;
 pub use crate::queue_edit::ResolveAction;
 use crate::reconcile::ReconcileOutcome;
 pub use crate::resync::ResyncRequired;
+use crate::rewind::{Forked, Rewound};
 use crate::run_end::{EndReason, NoticeKind};
 use crate::session_import::{ImportedBlock, SessionImported};
 use crate::todo_list::TodoSnapshot;
@@ -148,6 +149,15 @@ pub enum Event {
     ConversationMarked(ConversationMarks),
     #[serde(rename = "message.bookmarked")]
     MessageBookmarked { block_id: BlockId, bookmarked: bool },
+    #[serde(rename = "conversation.rewound")]
+    ConversationRewound(Rewound),
+    #[serde(rename = "conversation.rewind_undone")]
+    ConversationRewindUndone { rewind_id: uuid::Uuid },
+    #[serde(rename = "conversation.forked")]
+    ConversationForked(Forked),
+    /* the agent's id for the run's turn, for a later cut */
+    #[serde(rename = "run.native_turn")]
+    RunNativeTurn { turn_ref: String },
     #[serde(rename = "conversation.imported")]
     ConversationImported(SessionImported),
     /* a parked agent's own turn, its own block */

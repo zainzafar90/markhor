@@ -1,0 +1,125 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { apiValue } from "../api/api-value.ts";
+import { uuidV7 } from "../api/uuid-v7.ts";
+import { describeFailure } from "../api/zenro-api.ts";
+import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
+import { insertIntoComposer } from "../composer/composer-insert.ts";
+import type { RewindPreview } from "../contract/rewind-contract.ts";
+import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { rewindChoices, type RewindChoices } from "./rewind-choices.ts";
+
+export type RewindMode = "chat_and_files" | "chat_only" | "files_only";
+
+export type RewindSubmit =
+  | { kind: "idle" }
+  | { kind: "working"; mode: RewindMode }
+  | { kind: "failed"; message: string };
+
+export type RewindDialogState = {
+  preview: RewindPreview | null;
+  loading: boolean;
+  error: string | null;
+  choices: RewindChoices | null;
+  unticked: ReadonlySet<string>;
+  submit: RewindSubmit;
+  /* why nothing can be sent right now, or null */
+  blocked: string | null;
+  toggle(path: string): void;
+  retry(): void;
+  run(mode: RewindMode): void;
+};
+
+/* the preview decides what is offered; the server decides what happens */
+export function useRewindDialog(
+  store: TranscriptStore,
+  blockId: string,
+  onDone: () => void,
+): RewindDialogState {
+  const session = useAppSession();
+  const { connection } = useSyncSnapshot();
+  const chat = store.conversationId;
+  const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
+  const [submit, setSubmit] = useState<RewindSubmit>({ kind: "idle" });
+  const query = useQuery({
+    queryKey: ["env", session.environment.key, "rewind-preview", chat, blockId],
+    queryFn: () => apiValue(session, session.api.previewRewind(chat, blockId)),
+    gcTime: 0,
+    staleTime: 0,
+    retry: false,
+  });
+  const preview = query.data ?? null;
+  const choices = preview && rewindChoices(preview, unticked);
+
+  async function run(mode: RewindMode): Promise<void> {
+    if (!preview || !choices) {
+      return;
+    }
+
+    setSubmit({ kind: "working", mode });
+
+    const paths = mode === "chat_only" ? undefined : choices.ticked;
+    const failed = await send(mode, paths);
+
+    if (failed === null) {
+      onDone();
+    } else {
+      setSubmit({ kind: "failed", message: failed });
+    }
+  }
+
+  /* null: it worked */
+  async function send(mode: RewindMode, paths: string[] | undefined): Promise<string | null> {
+    if (!preview) {
+      return "The preview is not loaded";
+    }
+
+    if (mode === "files_only") {
+      const restored = await session.api.restoreFiles(chat, {
+        request_id: uuidV7(),
+        run_id: preview.run_id,
+        paths: paths ?? [],
+      });
+
+      return restored.kind === "ok" ? null : describeFailure(restored);
+    }
+
+    const result = await session.api.rewind(chat, {
+      command_id: uuidV7(),
+      block_id: blockId,
+      expected: store.blocks.newestUserOrdinal(),
+      ...(paths !== undefined && { files: paths }),
+    });
+
+    if (result.kind !== "ok") {
+      return describeFailure(result);
+    }
+
+    insertIntoComposer(chat, result.value.text);
+
+    return null;
+  }
+
+  return {
+    preview,
+    loading: query.isPending,
+    error: query.error?.message ?? null,
+    choices,
+    unticked,
+    submit,
+    blocked: connection === "connected" ? null : "Not connected",
+    toggle: (path) =>
+      setUnticked((now) => {
+        const next = new Set(now);
+
+        if (!next.delete(path)) {
+          next.add(path);
+        }
+
+        return next;
+      }),
+    retry: () => void query.refetch(),
+    run: (mode) => void run(mode),
+  };
+}

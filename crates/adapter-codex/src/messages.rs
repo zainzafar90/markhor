@@ -73,9 +73,21 @@ impl Driver {
 
                 None
             }
-            Advance::TurnAccepted => None,
+            Advance::TurnAccepted => self.native_turn().await,
             Advance::Reject(end) => Some(Outcome::Stopped(Stop::Reject(end))),
         }
+    }
+
+    /* kept so a later cut can name this turn as its last kept one */
+    async fn native_turn(&mut self) -> Option<Outcome> {
+        let turn = self.session.turn_id().map(str::to_owned);
+        let turn_ref = turn.filter(|_| !self.session.compacts())?;
+
+        if self.emit(vec![AdapterEvent::NativeTurn { turn_ref }]).await {
+            return None;
+        }
+
+        Some(Outcome::ConsumerGone)
     }
 
     fn start_turn(&mut self, line: String) {

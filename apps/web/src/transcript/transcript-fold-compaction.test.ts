@@ -16,6 +16,8 @@ function lookup(existing: Block[]): Parameters<typeof foldEvent>[1] {
   return {
     get: (blockId) => existing.find((block) => block.block_id === blockId),
     nextOrdinal: () => 9,
+    from: () => [],
+    rewoundBy: () => [],
   };
 }
 

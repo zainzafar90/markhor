@@ -59,6 +59,8 @@ mod server_lease;
 mod server_start;
 #[path = "session-busy.rs"]
 mod session_busy;
+#[path = "session-fork.rs"]
+mod session_fork;
 mod setup;
 mod sse;
 #[path = "steer-drive.rs"]

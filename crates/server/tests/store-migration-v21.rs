@@ -5,6 +5,7 @@ mod support;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::ConversationId;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::import::{SESSION, fake_session, import, project_at};
@@ -40,7 +41,7 @@ async fn a_v20_server_gains_session_import_and_to_do_lists_and_keeps_its_chats()
         })
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(imported.status, 201, "{}", imported.body);
     assert_eq!(todos.value()["items"], serde_json::json!([]));
 }

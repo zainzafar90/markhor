@@ -9,6 +9,7 @@ import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { canVeil, veilStream } from "../markdown/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
+import { ForkSeam } from "../rewind/fork-seam.tsx";
 import { useReducedMotion } from "../ui/use-reduced-motion.ts";
 import { runEndLabel } from "./run-end-label.ts";
 import { ToolBlock } from "./tool-block.tsx";
@@ -160,6 +161,9 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
           {block.text}
         </p>
       );
+    }
+    case "fork_seam": {
+      return <ForkSeam block={block} />;
     }
   }
 }

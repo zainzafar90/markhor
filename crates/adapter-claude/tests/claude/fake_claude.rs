@@ -66,6 +66,7 @@ impl FakeClaude {
             run_id: RunId::new_v7(),
             conversation_id: zenro_contract::ids::ConversationId::new_v7(),
             keep_warm: false,
+            cut: None,
             cwd: self.cwd.display().to_string(),
             text: "Say hello".to_owned(),
             images: Vec::new(),
