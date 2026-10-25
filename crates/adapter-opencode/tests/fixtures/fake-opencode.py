@@ -121,6 +121,8 @@ class Handler(JsonHandler):
         if len(parts) < 3 or parts[:2] != ["api", "session"]:
             return self.reply(404, {"name": "NotFound"})
         session, tail = parts[2], parts[3:]
+        if session.startswith("ses_broken"):
+            return self.reply(500, {"name": "UnknownError", "message": "database is locked"})
         known = session in sessions or session.startswith("ses_existing")
         if not known:
             return self.reply(404, {"_tag": "SessionNotFoundError", "sessionID": session, "message": "no session"})

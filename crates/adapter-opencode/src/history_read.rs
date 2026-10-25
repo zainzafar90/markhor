@@ -4,6 +4,8 @@ use crate::api::{SessionApi, success_json};
 use crate::http::encode_directory;
 
 const PAGE: &str = "200";
+/* ponytail: one page; longer turns reconcile partially */
+const RECONCILE_PAGE: &str = "200";
 const MAX_PAGES: usize = 5;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -18,6 +20,31 @@ pub fn created(message: &Value) -> Option<f64> {
 }
 
 impl SessionApi {
+    /* oldest first, newest page only */
+    pub async fn messages(&self) -> Result<Vec<Value>, String> {
+        let path = self.path(
+            &self.session,
+            &format!("/message?order=desc&limit={RECONCILE_PAGE}"),
+        );
+
+        let reply = self
+            .call("GET", &path, None)
+            .await
+            .map_err(|error| format!("could not read OpenCode messages: {error}"))?;
+
+        let value = success_json(&reply, "message list")?;
+
+        let mut messages = value
+            .get("data")
+            .and_then(Value::as_array)
+            .cloned()
+            .ok_or("OpenCode message list has no data")?;
+
+        messages.reverse();
+
+        Ok(messages)
+    }
+
     /* GET only: reconcile must never change the session */
     pub async fn history_since(&self, since: f64) -> Result<Lookup, String> {
         let mut query = format!("order=desc&limit={PAGE}");
@@ -66,7 +93,7 @@ impl SessionApi {
 }
 
 /* a bare 404 may be a wrong route */
-fn session_missing(status: u16, body: &Result<Value, String>) -> bool {
+pub(crate) fn session_missing(status: u16, body: &Result<Value, String>) -> bool {
     let tagged = body
         .as_ref()
         .ok()

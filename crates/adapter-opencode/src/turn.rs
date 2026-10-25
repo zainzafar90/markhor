@@ -4,6 +4,7 @@ use zenro_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
 };
 use zenro_contract::ids::NativeSessionId;
+use zenro_contract::run_end::RunNotice;
 
 use crate::adapter::Timeouts;
 use crate::bus::Native;
@@ -59,6 +60,7 @@ pub async fn run_turn(setup: TurnSetup) {
         stream,
         api,
         model,
+        lost,
     } = match prepared {
         Ok(prepared) => prepared,
         Err(reason) => {
@@ -67,6 +69,10 @@ pub async fn run_turn(setup: TurnSetup) {
             return;
         }
     };
+
+    if lost && !send(&events, AdapterEvent::Notice(RunNotice::context_lost())).await {
+        return;
+    }
 
     let started = AdapterEvent::SessionStarted {
         native_session_id: NativeSessionId(api.session.clone()),
