@@ -6,6 +6,7 @@ import { chromium, type Browser } from "playwright";
 import { openClient } from "./bench-browser.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
 import { followGates } from "./bench-gates-follow.ts";
+import { layoutGates } from "./bench-gates-layout.ts";
 import { switchingGates } from "./bench-gates-switching.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { describeRun } from "./bench-notes.ts";
@@ -17,6 +18,7 @@ import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
 import { runProbeCheck } from "./scenario-probe-check.ts";
 import { runReflowFollow } from "./scenario-reflow-follow.ts";
+import { runResizeSweep } from "./scenario-resize-sweep.ts";
 import { runFollow } from "./scenario-follow.ts";
 import { runScroll } from "./scenario-scroll.ts";
 import { runSendFollow } from "./scenario-send-follow.ts";
@@ -117,6 +119,10 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
 
       const reflowFollow = await runReflowFollow(browser, server);
 
+      console.log("bench: S17 resize sweep while streaming");
+
+      const resizeSweep = await runResizeSweep(browser, server);
+
       console.log(`bench: S3-S5 streaming for ${sizes.streamSeconds} s`);
 
       return {
@@ -124,6 +130,7 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
         sendFollow,
         probeCheck,
         reflowFollow,
+        resizeSweep,
         stream: await runStreaming(browser, server, sizes),
       };
     } finally {
@@ -153,6 +160,7 @@ async function main(): Promise<number> {
         probe: results.probeCheck,
         reflow: results.reflowFollow,
       }),
+      ...layoutGates(results.resizeSweep),
     ];
     const report = { startedAt, options, machine, gates, notes: describeRun(results), results };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
