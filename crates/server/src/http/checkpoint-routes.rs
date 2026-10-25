@@ -1,9 +1,11 @@
 use std::sync::Arc;
 
 use axum::Json;
+use axum::Router;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
+use axum::routing::post;
 use serde::Deserialize;
 use zenro_contract::checkpoint::{
     RestoreDone, RestorePreview, RestorePreviewRequest, RestoreRequest,
@@ -104,4 +106,17 @@ pub async fn post_restore_undo(
             restored,
         }),
     ))
+}
+
+pub fn checkpoint_router() -> Router<Arc<App>> {
+    Router::new()
+        .route(
+            "/conversations/{id}/restore-preview",
+            post(post_restore_preview),
+        )
+        .route("/conversations/{id}/restore", post(post_restore))
+        .route(
+            "/conversations/{id}/restore/{restore_id}/undo",
+            post(post_restore_undo),
+        )
 }

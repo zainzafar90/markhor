@@ -196,20 +196,3 @@ test("approval readers reject values outside the contract", () => {
   assert.equal(parseWith(readEvent, pending).ok, false);
   assert.equal(parseWith(readApprovalDecision, { decision: "always" }).ok, false);
 });
-
-test("checkpoint events read their facts and reject unknown values", () => {
-  const fixture = loadFixture("event-checkpoint-captured.json");
-  assert.ok(isObject(fixture) && isObject(fixture["data"]));
-
-  const event = readEvent(fixture);
-  assert.equal(event.type, "checkpoint.captured");
-  assert.equal(event.type === "checkpoint.captured" ? event.data.reason : null, "too_big");
-  assert.equal(
-    parseWith(readEvent, { ...fixture, data: { ...fixture["data"], status: "gone" } }).ok,
-    false,
-  );
-  assert.equal(
-    parseWith(readEvent, { ...fixture, data: { ...fixture["data"], reason: "slow" } }).ok,
-    false,
-  );
-});

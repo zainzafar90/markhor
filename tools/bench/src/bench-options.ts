@@ -1,4 +1,5 @@
-import { ENGINES, parseEngine, type Engine } from "./bench-engine.ts";
+import { parseEngine, type Engine } from "./bench-engine.ts";
+import { enginesFor } from "./bench-engines-for.ts";
 
 export type Sizes = {
   messages: number;
@@ -136,23 +137,6 @@ function parseGroup(value: string): Group {
   }
 
   return group;
-}
-
-/* S9 and S10 drive Chromium only; S19 drives no browser, so one lane is enough */
-function enginesFor(groups: readonly Group[], chosen: readonly Engine[] | null): readonly Engine[] {
-  if (groups.every((group) => group === "checkpoints")) {
-    return chosen ?? ["chromium"];
-  }
-
-  if (!groups.includes("input")) {
-    return chosen ?? ENGINES;
-  }
-
-  if (chosen !== null && chosen.includes("webkit")) {
-    throw new Error("--group input runs on Chromium only");
-  }
-
-  return ["chromium"];
 }
 
 export function parseOptions(argv: readonly string[]): BenchOptions {

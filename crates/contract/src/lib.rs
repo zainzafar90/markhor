@@ -29,6 +29,8 @@ pub mod device;
 #[path = "draft-stash.rs"]
 pub mod draft_stash;
 pub mod event;
+#[path = "event-envelope.rs"]
+mod event_envelope;
 #[path = "event-status.rs"]
 mod event_status;
 #[path = "folder-files.rs"]
