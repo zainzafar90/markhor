@@ -10,12 +10,13 @@ use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::usage_limits::LimitsSource;
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 
-use crate::agent_process::{Agent, ClaudeProcess};
+use crate::agent_process::Agent;
 use crate::claude_binary::{BINARY_ENV, configured_binary};
 use crate::launch::{spawn_agent, validate_request};
 use crate::model_list::claude_models;
+use crate::parked_agent::ParkedClaude;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
 use crate::turn::{TurnSetup, run_turn};
 
@@ -48,7 +49,7 @@ pub struct ClaudeAdapter {
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
     /* dropping this ends every parked process */
-    parking: Arc<Parking<ClaudeProcess>>,
+    parking: Arc<Parking<ParkedClaude>>,
 }
 
 impl ClaudeAdapter {
@@ -77,10 +78,10 @@ impl ClaudeAdapter {
         Self::new(None, Timeouts::default())
     }
 
-    fn warm_process(&self, conversation_id: ConversationId) -> Option<ClaudeProcess> {
-        let mut process = self.parking.take(conversation_id)?;
+    fn warm_process(&self, conversation_id: ConversationId) -> Option<ParkedClaude> {
+        let mut parked = self.parking.take(conversation_id)?;
 
-        process.alive().then_some(process)
+        parked.alive().then_some(parked)
     }
 }
 
@@ -89,6 +90,7 @@ impl Adapter for ClaudeAdapter {
         Capabilities {
             steer: false,
             interrupt: true,
+            model_in_place: true,
         }
     }
 
@@ -167,12 +169,20 @@ impl Adapter for ClaudeAdapter {
         })))
     }
 
-    fn release_warm(&self, conversation_id: ConversationId) {
-        self.parking.release(conversation_id);
+    fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
+        match self.parking.take(conversation_id) {
+            Some(parked) => parked.release(),
+            None => released(),
+        }
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {
-        self.parking.live(ClaudeProcess::alive)
+        self.parking.live(ParkedClaude::alive)
+    }
+
+    fn warm_activity(&self, conversation_id: ConversationId) -> Option<WarmActivity> {
+        self.parking
+            .inspect(conversation_id, ParkedClaude::activity)
     }
 
     /* rate_limit_event frames during turns */

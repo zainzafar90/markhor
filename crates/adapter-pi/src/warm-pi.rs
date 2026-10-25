@@ -4,11 +4,12 @@ use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::ids::ConversationId;
-use zenro_contract::warm::Parking;
+use zenro_contract::warm::{Parking, WarmRelease, released};
 
+use crate::adapter::Timeouts;
 use crate::ending::TurnEnd;
 use crate::extension::GuardExtension;
-use crate::group::ProcessGroup;
+use crate::group::{Cleanup, ProcessGroup};
 use crate::stdin::{StdinLink, spawn_writer};
 
 pub type StdoutLines = Lines<BufReader<ChildStdout>>;
@@ -75,18 +76,31 @@ pub async fn park(
     live: LivePi,
     events: &mpsc::Sender<AdapterEvent>,
 ) {
-    parking.park(conversation_id, live);
-
     let ended = TurnEnd::new(TurnEndStatus::Completed, None).into_event();
 
-    for event in [AdapterEvent::Parked, ended] {
-        if events.send(event).await.is_err() {
-            tracing::debug!("parked turn ended after its receiver closed");
-            parking.release(conversation_id);
+    parking
+        .park_and_report(conversation_id, live, events, ended)
+        .await;
+}
 
-            return;
+/* EOF, then TERM, KILL; Unknown keeps the record */
+pub fn release_parked(
+    parking: &Parking<LivePi>,
+    conversation_id: ConversationId,
+    timeouts: Timeouts,
+) -> WarmRelease {
+    let Some(mut live) = parking.take(conversation_id) else {
+        return released();
+    };
+
+    Box::pin(async move {
+        live.stdin.close();
+
+        match live.group.stop(&timeouts).await {
+            Cleanup::Reaped => Ok(()),
+            Cleanup::Unknown(error) => Err(error),
         }
-    }
+    })
 }
 
 async fn log_stderr(stderr: ChildStderr) {

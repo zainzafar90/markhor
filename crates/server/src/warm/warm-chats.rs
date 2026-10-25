@@ -1,30 +1,35 @@
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::Instant;
 
+use tokio::task::JoinSet;
 use zenro_contract::event::RunEndStatus;
-use zenro_contract::harness::Harness;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::warm::WarmChatsSettings;
 
 use crate::adapter_select::Adapters;
 use crate::op_error::OpError;
-use crate::process::record::OwnedProcess;
+use crate::process::own::{ProcessIdentity, remember_process};
 use crate::run::record::RunOutcome;
 use crate::store::handle::Store;
-use crate::warm::policy::{WarmEntries, WarmEntry, WarmFingerprint, can_reuse, over_cap};
-use crate::warm::store::{WarmProcess, forget_warm, read_settings, record_warm, write_settings};
+use crate::warm::policy::{WarmEntries, WarmEntry, WarmFingerprint, can_reuse};
+use crate::warm::store::{read_settings, write_settings};
 
 pub struct TurnWarmth {
     pub keep_warm: bool,
-    reusing: bool,
+    /* the parked agent this turn reuses */
+    reused: Option<WarmEntry>,
 }
 
 /* the server's side of every parked agent */
 pub struct WarmChats {
-    store: Store,
+    pub(super) store: Store,
     pub(super) adapters: Arc<Adapters>,
     pub(super) entries: Mutex<WarmEntries>,
-    settings: Mutex<WarmChatsSettings>,
+    settings: Arc<Mutex<WarmChatsSettings>>,
+    generations: AtomicU64,
+    /* shutdown: nothing parks any more */
+    pub(super) closed: AtomicBool,
+    pub(super) releasing: Mutex<JoinSet<()>>,
 }
 
 impl WarmChats {
@@ -35,7 +40,10 @@ impl WarmChats {
             store,
             adapters,
             entries: Mutex::default(),
-            settings: Mutex::new(settings),
+            settings: Arc::new(Mutex::new(settings)),
+            generations: AtomicU64::new(1),
+            closed: AtomicBool::new(false),
+            releasing: Mutex::new(JoinSet::new()),
         }))
     }
 
@@ -51,43 +59,80 @@ impl WarmChats {
         ids
     }
 
-    /* other settings end the parked agent first */
+    pub(super) fn next_generation(&self) -> u64 {
+        self.generations.fetch_add(1, Ordering::SeqCst)
+    }
+
+    /* memory follows commit order */
+    pub async fn apply(self: &Arc<Self>, settings: WarmChatsSettings) -> Result<(), OpError> {
+        let cached = self.settings.clone();
+
+        self.store
+            .write_then(
+                move |tx| write_settings(tx, settings),
+                move |_| *lock(&cached) = settings,
+            )
+            .await?;
+        self.evict();
+
+        Ok(())
+    }
+
+    /* other launch settings end the parked agent first */
     pub async fn before_turn(
         &self,
         conversation_id: ConversationId,
         fingerprint: &WarmFingerprint,
     ) -> TurnWarmth {
+        let harness = fingerprint.harness();
         let taken = lock(&self.entries).remove(&conversation_id);
-        let reusing = can_reuse(taken.as_ref(), fingerprint);
-
-        match taken {
-            _ if reusing => {}
+        let in_place = self
+            .adapters
+            .get(harness)
+            .is_some_and(|adapter| adapter.capabilities().model_in_place);
+        let reused = match taken {
+            Some(entry) if can_reuse(Some(&entry), fingerprint, in_place) => Some(entry),
             Some(entry) => {
-                self.end_agent(conversation_id, entry.fingerprint.harness())
-                    .await
+                self.stop_agent(conversation_id, entry).await;
+
+                None
             }
-            None => self.release_unrecorded(conversation_id, fingerprint.harness()),
-        }
+            None => {
+                self.release_unrecorded(conversation_id, harness).await;
+
+                None
+            }
+        };
 
         TurnWarmth {
-            keep_warm: self.settings().enabled,
-            reusing,
+            keep_warm: self.settings().enabled && !self.closed.load(Ordering::SeqCst),
+            reused,
         }
     }
 
-    /* after the run recorded the reused process */
-    pub async fn started(&self, conversation_id: ConversationId, warmth: &TurnWarmth) {
-        if warmth.reusing {
-            self.forget(conversation_id).await;
+    /* the run's record takes over the warm row */
+    pub async fn started(&self, warmth: &TurnWarmth, identity: &ProcessIdentity) {
+        let reused = warmth
+            .reused
+            .as_ref()
+            .and_then(|entry| entry.process.clone());
+
+        remember_process(&self.store, identity, reused).await;
+    }
+
+    /* the adapter may still hold the agent */
+    pub async fn start_failed(&self, conversation_id: ConversationId, warmth: TurnWarmth) {
+        if let Some(entry) = warmth.reused {
+            self.stop_agent(conversation_id, entry).await;
         }
     }
 
     /* only a completed turn stays parked */
     pub async fn settle(
-        &self,
+        self: &Arc<Self>,
         conversation_id: ConversationId,
         fingerprint: WarmFingerprint,
-        owned: Option<OwnedProcess>,
+        identity: ProcessIdentity,
         outcome: &RunOutcome,
     ) {
         let completed = matches!(
@@ -99,87 +144,11 @@ impl WarmChats {
         );
 
         match completed {
-            true => self.park(conversation_id, fingerprint, owned).await,
-            false => self.release_unrecorded(conversation_id, fingerprint.harness()),
-        }
-    }
-
-    async fn park(
-        &self,
-        conversation_id: ConversationId,
-        fingerprint: WarmFingerprint,
-        owned: Option<OwnedProcess>,
-    ) {
-        if let Some(owned) = owned {
-            let process = WarmProcess {
-                conversation_id,
-                process_group: owned.process_group,
-                start_marker: owned.start_marker,
-            };
-
-            if let Err(error) = self.store.write(move |tx| record_warm(tx, &process)).await {
-                tracing::error!(%conversation_id, %error, "parked agent unrecorded; a crash leaks it");
+            true => self.park(conversation_id, fingerprint, identity).await,
+            false => {
+                self.release_unrecorded(conversation_id, fingerprint.harness())
+                    .await
             }
-        }
-
-        let entry = WarmEntry {
-            fingerprint,
-            parked_at: Instant::now(),
-        };
-
-        lock(&self.entries).insert(conversation_id, entry);
-        tracing::info!(%conversation_id, "agent parked warm");
-        self.evict().await;
-    }
-
-    pub async fn release(&self, conversation_id: ConversationId) {
-        let taken = lock(&self.entries).remove(&conversation_id);
-
-        if let Some(entry) = taken {
-            self.end_agent(conversation_id, entry.fingerprint.harness())
-                .await;
-        }
-    }
-
-    pub async fn apply(&self, settings: WarmChatsSettings) -> Result<(), OpError> {
-        self.store
-            .write(move |tx| write_settings(tx, settings))
-            .await?;
-        *lock(&self.settings) = settings;
-        self.evict().await;
-
-        Ok(())
-    }
-
-    async fn evict(&self) {
-        let over = over_cap(&lock(&self.entries), self.settings());
-
-        for conversation_id in over {
-            tracing::info!(%conversation_id, "warm cap reached; ending the oldest");
-            self.release(conversation_id).await;
-        }
-    }
-
-    /* parked by the adapter, never recorded here */
-    pub fn release_unrecorded(&self, conversation_id: ConversationId, harness: Harness) {
-        if let Some(adapter) = self.adapters.get(harness) {
-            adapter.release_warm(conversation_id);
-        }
-    }
-
-    async fn end_agent(&self, conversation_id: ConversationId, harness: Harness) {
-        self.release_unrecorded(conversation_id, harness);
-        self.forget(conversation_id).await;
-    }
-
-    async fn forget(&self, conversation_id: ConversationId) {
-        let forgotten = self
-            .store
-            .write(move |tx| forget_warm(tx, conversation_id))
-            .await;
-
-        if let Err(error) = forgotten {
-            tracing::error!(%conversation_id, %error, "stale warm row left for boot cleanup");
         }
     }
 }

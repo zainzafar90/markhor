@@ -4,6 +4,7 @@ use zenro_contract::adapter::AdapterEvent;
 
 use crate::drive::{Driver, Outcome, Stop};
 use crate::session::Advance;
+use crate::turn_fence::{Gate, gate};
 use crate::wire::{Message, parse_message};
 
 impl Driver {
@@ -42,7 +43,11 @@ impl Driver {
     ) -> Option<Outcome> {
         let advance = self.session.response(id, outcome);
 
-        self.advance(advance).await
+        if let Some(outcome) = self.advance(advance).await {
+            return Some(outcome);
+        }
+
+        self.replay_held().await
     }
 
     pub async fn advance(&mut self, advance: Advance) -> Option<Outcome> {
@@ -91,6 +96,49 @@ impl Driver {
             self.on_request_resolved(params);
         }
 
+        match gate(
+            self.session.thread_id(),
+            self.session.turn_id(),
+            method,
+            params,
+        ) {
+            Gate::Pass => {}
+            Gate::Hold => {
+                self.held.push((method.to_owned(), params.clone()));
+
+                return None;
+            }
+            Gate::Drop => {
+                tracing::debug!(method, "dropped an earlier turn's codex notification");
+
+                return None;
+            }
+        }
+
+        if let Some(outcome) = self.normalized(method, params).await {
+            return Some(outcome);
+        }
+
+        self.replay_held().await
+    }
+
+    /* held ones run once our id is known */
+    async fn replay_held(&mut self) -> Option<Outcome> {
+        self.session.turn_id()?;
+
+        for (method, params) in std::mem::take(&mut self.held) {
+            let thread = self.session.thread_id();
+            let ours = gate(thread, self.session.turn_id(), &method, &params) == Gate::Pass;
+
+            if let (true, Some(outcome)) = (ours, self.normalized(&method, &params).await) {
+                return Some(outcome);
+            }
+        }
+
+        None
+    }
+
+    async fn normalized(&mut self, method: &str, params: &Value) -> Option<Outcome> {
         let normalized = self.normalizer.notification(
             method,
             params,

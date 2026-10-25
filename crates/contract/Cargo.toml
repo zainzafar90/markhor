@@ -14,5 +14,8 @@ thiserror.workspace = true
 tokio = { workspace = true, features = ["sync"] }
 uuid.workspace = true
 
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros"] }
+
 [lints]
 workspace = true
