@@ -6,6 +6,7 @@ use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
     Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
 };
+use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
@@ -14,6 +15,7 @@ use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 
 use crate::agent_process::Agent;
 use crate::claude_binary::{BINARY_ENV, configured_binary};
+use crate::command_list::probe_commands;
 use crate::launch::{spawn_agent, validate_request};
 use crate::model_list::claude_models;
 use crate::parked_agent::ParkedClaude;
@@ -167,6 +169,11 @@ impl Adapter for ClaudeAdapter {
         probe_answer(Ok(claude_models(|key| {
             std::env::var(key).ok().filter(|value| !value.is_empty())
         })))
+    }
+
+    /* the initialize handshake's own catalog */
+    fn probe_commands(&self, cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_commands(&self.binary, cwd)
     }
 
     fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {

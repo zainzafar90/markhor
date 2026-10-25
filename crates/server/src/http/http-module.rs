@@ -1,3 +1,5 @@
+#[path = "agent-command-routes.rs"]
+pub mod agent_command_routes;
 #[path = "http-error.rs"]
 pub mod error;
 #[path = "event-stream.rs"]
@@ -30,6 +32,8 @@ pub mod router;
 pub mod script_routes;
 #[path = "settings-routes.rs"]
 pub mod settings_routes;
+#[path = "stash-routes.rs"]
+pub mod stash_routes;
 #[path = "usage-routes.rs"]
 pub mod usage_routes;
 #[path = "warm-routes.rs"]

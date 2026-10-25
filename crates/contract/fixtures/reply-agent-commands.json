@@ -1,0 +1,18 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "harness": "pi",
+  "commands": [
+    {
+      "name": "fix-tests",
+      "description": "Fix failing tests",
+      "kind": "command"
+    },
+    {
+      "name": "skill:pdf",
+      "description": null,
+      "kind": "skill"
+    }
+  ],
+  "fetched_at": "2026-10-25T12:00:00Z",
+  "problem": null
+}

@@ -1,0 +1,95 @@
+use rusqlite::Connection;
+use zenro_contract::draft_stash::SaveStash;
+use zenro_contract::ids::StashId;
+
+use super::*;
+use crate::store::schema_stash::STASH_DDL;
+
+fn stash() -> Connection {
+    let conn = Connection::open_in_memory().unwrap();
+
+    conn.execute_batch(STASH_DDL).unwrap();
+    conn
+}
+
+fn body(text: &str) -> SaveStash {
+    SaveStash {
+        stash_id: StashId::new_v7(),
+        text: text.to_owned(),
+    }
+}
+
+#[test]
+fn the_list_is_newest_first_with_a_short_preview_and_byte_size() {
+    let conn = stash();
+    let long = "é".repeat(300);
+
+    save_stash(&conn, &body("first")).unwrap();
+    save_stash(&conn, &body(&long)).unwrap();
+
+    let list = list_stash(&conn).unwrap();
+
+    assert_eq!(list[0].preview.chars().count(), 200);
+    assert_eq!(list[0].bytes, 600);
+    assert_eq!(list[1].preview, "first");
+}
+
+#[test]
+fn the_twenty_first_save_drops_the_oldest_and_names_it() {
+    let conn = stash();
+
+    for at in 0..STASH_LIMIT {
+        save_stash(&conn, &body(&format!("draft {at}"))).unwrap();
+    }
+
+    let saved = save_stash(&conn, &body("newest")).unwrap();
+    let list = list_stash(&conn).unwrap();
+
+    assert_eq!(saved.dropped.map(|d| d.preview), Some("draft 0".to_owned()));
+    assert_eq!(list.len(), STASH_LIMIT as usize);
+    assert_eq!(list[0].preview, "newest");
+}
+
+#[test]
+fn a_retried_save_is_a_no_op_but_other_text_under_the_same_id_is_refused() {
+    let conn = stash();
+    let first = body("same");
+
+    save_stash(&conn, &first).unwrap();
+
+    let again = save_stash(&conn, &first).unwrap();
+    let clash = SaveStash {
+        text: "other".to_owned(),
+        ..first
+    };
+
+    assert_eq!(again.dropped, None);
+    assert_eq!(list_stash(&conn).unwrap().len(), 1);
+    assert!(save_stash(&conn, &clash).is_err());
+}
+
+#[test]
+fn take_returns_the_text_once_so_a_second_device_hears_already_restored() {
+    let conn = stash();
+    let saved = save_stash(&conn, &body("park this")).unwrap();
+    let id = saved.entry.stash_id;
+
+    assert_eq!(take_stash(&conn, id).unwrap(), "park this");
+    assert_eq!(
+        take_stash(&conn, id).unwrap_err().code(),
+        zenro_contract::reply::ErrorCode::NotFound
+    );
+    assert!(remove_stash(&conn, id).is_err());
+}
+
+#[test]
+fn empty_nul_and_oversized_drafts_are_refused_whole_never_cut() {
+    let conn = stash();
+    let big = "a".repeat(MAX_STASH_BYTES + 1);
+
+    for text in ["", "  \n ", "a\0b", big.as_str()] {
+        assert!(save_stash(&conn, &body(text)).is_err());
+    }
+
+    assert!(save_stash(&conn, &body(&"a".repeat(MAX_STASH_BYTES))).is_ok());
+}

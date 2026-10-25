@@ -13,6 +13,7 @@ use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
 use crate::adapter_select::Adapters;
 use crate::command::submit::SubmitContext;
+use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
@@ -118,6 +119,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         push: push.clone(),
         scripts: ScriptRunner::new(store.clone(), shutdown_rx.clone()),
         files: FileCache::default(),
+        commands: CommandCatalog::default(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)

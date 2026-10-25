@@ -1,9 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { chromium, type Browser } from "playwright";
 
 import { openClient } from "./bench-browser.ts";
+import { composerRun, type Run } from "./bench-composer.ts";
+import { withDataDir } from "./bench-data-dir.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
 import { followGates } from "./bench-gates-follow.ts";
 import { layoutGates } from "./bench-gates-layout.ts";
@@ -25,16 +25,6 @@ import { runSendFollow } from "./scenario-send-follow.ts";
 import { runStreaming } from "./scenario-stream.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-
-async function withDataDir<T>(use: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), "zenro-bench-"));
-
-  try {
-    return await use(dir);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}
 
 async function seededScenarios(browser: Browser, artifacts: Artifacts, sizes: Sizes) {
   return withDataDir(async (dir) => {
@@ -139,6 +129,27 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
   });
 }
 
+/* S1 to S8 and S17 */
+async function phaseRuns(browser: Browser, artifacts: Artifacts, sizes: Sizes): Promise<Run> {
+  const seeded = await seededScenarios(browser, artifacts, sizes);
+  const preload = await preloadScenario(browser, artifacts, sizes);
+  const streaming = await streamingScenarios(browser, artifacts, sizes);
+  const results: Results = { ...seeded, preload, ...streaming };
+  const gates = [
+    ...evaluateGates(results),
+    ...switchingGates(results),
+    ...followGates({
+      follow: results.follow,
+      sent: results.sendFollow,
+      probe: results.probeCheck,
+      reflow: results.reflowFollow,
+    }),
+    ...layoutGates(results.resizeSweep),
+  ];
+
+  return { gates, notes: describeRun(results), results };
+}
+
 async function main(): Promise<number> {
   const options = parseOptions(process.argv.slice(2));
   const artifacts = findArtifacts(ROOT);
@@ -147,22 +158,14 @@ async function main(): Promise<number> {
 
   try {
     const machine = await machineInfo(browser.version(), ROOT);
-    const seeded = await seededScenarios(browser, artifacts, options.sizes);
-    const preload = await preloadScenario(browser, artifacts, options.sizes);
-    const streaming = await streamingScenarios(browser, artifacts, options.sizes);
-    const results: Results = { ...seeded, preload, ...streaming };
-    const gates = [
-      ...evaluateGates(results),
-      ...switchingGates(results),
-      ...followGates({
-        follow: results.follow,
-        sent: results.sendFollow,
-        probe: results.probeCheck,
-        reflow: results.reflowFollow,
-      }),
-      ...layoutGates(results.resizeSweep),
-    ];
-    const report = { startedAt, options, machine, gates, notes: describeRun(results), results };
+    const runs = options.composerOnly ? [] : [await phaseRuns(browser, artifacts, options.sizes)];
+
+    runs.push(await composerRun(browser, artifacts, options.sizes));
+
+    const gates = runs.flatMap((run) => run.gates);
+    const notes = runs.flatMap((run) => run.notes);
+    const results = Object.assign({}, ...runs.map((run) => run.results));
+    const report = { startedAt, options, machine, gates, notes, results };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
     const failed = gates.filter((gate) => !gate.pass);
 

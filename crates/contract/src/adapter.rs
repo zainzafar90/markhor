@@ -1,5 +1,7 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
+pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
+use crate::agent_commands::AgentCommand;
 use crate::agent_controls::TurnControls;
 use crate::chat_settings::Subagents;
 use crate::context_window::{Compaction, ContextFill, is_compact_command};
@@ -119,26 +121,6 @@ pub enum AdapterError {
     InvalidRequest(String),
 }
 
-/* Unavailable: nothing to ask right now */
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum ProbeError {
-    #[error("this agent has no such probe")]
-    Unsupported,
-    #[error("{0}")]
-    Unavailable(String),
-    #[error("{0}")]
-    Failed(String),
-}
-
-pub type ProbeReply<T> = oneshot::Receiver<Result<T, ProbeError>>;
-
-pub fn probe_answer<T>(answer: Result<T, ProbeError>) -> ProbeReply<T> {
-    let (sender, receiver) = oneshot::channel();
-    let _ = sender.send(answer);
-
-    receiver
-}
-
 pub struct TurnHandle {
     pub events: mpsc::Receiver<AdapterEvent>,
     pub interrupt: watch::Sender<bool>,
@@ -175,6 +157,11 @@ pub trait Adapter: Send + Sync {
 
     /* read-only, no prompt; cwd only for spawning */
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {
+        probe_answer(Err(ProbeError::Unsupported))
+    }
+
+    /* read-only, no prompt; user-invocable only */
+    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
         probe_answer(Err(ProbeError::Unsupported))
     }
 

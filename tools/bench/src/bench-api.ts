@@ -42,13 +42,19 @@ async function call(server: ZenroServer, method: string, path: string, body?: un
   return parsed;
 }
 
-export async function createConversation(server: ZenroServer, title: string): Promise<string> {
+/* cwd: the chat's folder; none makes a scratch one */
+export async function createConversation(
+  server: ZenroServer,
+  title: string,
+  cwd: string | null = null,
+): Promise<string> {
   const id = uuidV7();
 
   await call(server, "POST", "/v1/conversations", {
     conversation_id: id,
     title,
     harness: "fake",
+    cwd,
   });
 
   return id;
