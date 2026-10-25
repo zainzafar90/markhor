@@ -1,4 +1,5 @@
 import type { Block } from "../contract/block-contract.ts";
+import { createTurnIndex } from "./transcript-turn-index.ts";
 
 type Listener = () => void;
 
@@ -8,6 +9,7 @@ export type BlockIndex = {
   order(): readonly string[];
   nextOrdinal(): number;
   newestAwaiting(): string | null;
+  newestPrompt(): Extract<Block, { kind: "user_text" }> | null;
   upsert(blocks: readonly Block[]): void;
   prepend(blocks: readonly Block[]): void;
   replaceAll(blocks: readonly Block[]): void;
@@ -51,6 +53,7 @@ export function createBlockIndex(): BlockIndex {
   const orderListeners = new Set<Listener>();
   const anyListeners = new Set<Listener>();
   const awaiting = new Map<string, number>();
+  const turns = createTurnIndex();
   let order: string[] = [];
   let maxOrdinal = 0;
 
@@ -74,6 +77,7 @@ export function createBlockIndex(): BlockIndex {
 
   function remember(block: Block): void {
     blocks.set(block.block_id, block);
+    turns.remember(block);
     maxOrdinal = Math.max(maxOrdinal, block.ordinal);
 
     if (isAwaitingUser(block)) {
@@ -100,6 +104,7 @@ export function createBlockIndex(): BlockIndex {
     order: () => order,
     nextOrdinal: () => maxOrdinal + 1,
     newestAwaiting,
+    newestPrompt: turns.newest,
     upsert(changed) {
       let reorder = false;
 
@@ -139,6 +144,7 @@ export function createBlockIndex(): BlockIndex {
 
       blocks.clear();
       awaiting.clear();
+      turns.clear();
       maxOrdinal = 0;
       next.forEach(remember);
       order = next.toSorted(byPlacement).map((block) => block.block_id);
@@ -185,6 +191,7 @@ export function createBlockIndex(): BlockIndex {
       orderListeners.clear();
       anyListeners.clear();
       awaiting.clear();
+      turns.clear();
       order = [];
     },
   };

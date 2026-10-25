@@ -168,7 +168,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/peers", get(get_peers))
         .route(
             "/peers/{peer_id}/v1/{*rest}",
-            get(proxy_peer).post(proxy_peer),
+            get(proxy_peer).post(proxy_peer).put(proxy_peer),
         )
         .fallback(
             move || async move { ApiError::new(Some(env), ErrorCode::NotFound, "no such route") },

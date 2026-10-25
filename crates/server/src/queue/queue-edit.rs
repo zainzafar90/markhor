@@ -23,7 +23,7 @@ pub fn load_queued(conn: &Connection, command_id: CommandId) -> Result<QueuedCom
         .query_row(
             "SELECT s.conversation_id, s.status, COALESCE(s.edited_text, r.text)
              FROM command_states s JOIN receipts r ON r.command_id = s.command_id
-             WHERE s.command_id = ?1 AND r.kind = 'queue_next'",
+             WHERE s.command_id = ?1 AND r.kind IN ('queue_next', 'steer')",
             params![command_id.to_string()],
             |row| {
                 Ok((
@@ -36,7 +36,7 @@ pub fn load_queued(conn: &Connection, command_id: CommandId) -> Result<QueuedCom
         .optional()?;
 
     let Some((conversation_id, status, text)) = row else {
-        return Err(OpError::not_found("no queue_next command with that id"));
+        return Err(OpError::not_found("no queued execution with that id"));
     };
 
     Ok(QueuedCommand {

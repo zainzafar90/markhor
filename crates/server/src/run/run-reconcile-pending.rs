@@ -38,10 +38,13 @@ pub fn pending_reconciles(
 
 /* a crash may have cut a reconcile short */
 fn unreconciled_runs(conn: &Connection, meta: EnvironmentMeta) -> Result<Vec<RunScope>, OpError> {
+    /* unresolved steers have no separate native run */
     let mut statement = conn.prepare(
         "SELECT c.command_id, c.conversation_id, c.run_id FROM command_states c
          WHERE c.status = 'dispatch_unknown' AND NOT EXISTS (
              SELECT 1 FROM journal j WHERE j.command_id = c.command_id AND j.type = 'run.reconciled')
+         AND (c.run_id IS NOT NULL OR NOT EXISTS (
+             SELECT 1 FROM receipts r WHERE r.command_id = c.command_id AND r.kind = 'steer'))
          ORDER BY c.queue_position",
     )?;
     let rows = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;

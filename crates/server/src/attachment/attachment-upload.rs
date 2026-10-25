@@ -1,9 +1,10 @@
 use zenro_contract::attachment::{AttachmentKind, AttachmentStatus, NewAttachment, UploadState};
 use zenro_contract::ids::{AttachmentId, ConversationId};
 
-use crate::attachment::files::AttachmentDir;
-use crate::attachment::input::validate_new;
+use crate::attachment::files::{AttachmentDir, blocking};
+use crate::attachment::input::{same_file, validate_new};
 use crate::attachment::row::{AttachmentRow, advance, insert_new, load, mark_ready};
+use crate::attachment::serialization::serialized;
 use crate::attachment::sniff::sniff_image;
 use crate::command::target::load_conversation;
 use crate::op_error::OpError;
@@ -42,6 +43,15 @@ impl Uploads {
     }
 
     pub async fn status(&self, id: AttachmentId) -> Result<AttachmentStatus, OpError> {
+        let uploads = self.clone();
+
+        serialized(self.dir.clone(), id, async move {
+            uploads.status_locked(id).await
+        })
+        .await
+    }
+
+    async fn status_locked(&self, id: AttachmentId) -> Result<AttachmentStatus, OpError> {
         let row = self.row(id).await?;
         let row = self.settle(row).await?;
 
@@ -50,6 +60,20 @@ impl Uploads {
 
     /* offset must be where the server stopped */
     pub async fn put_chunk(
+        &self,
+        id: AttachmentId,
+        offset: u64,
+        bytes: Vec<u8>,
+    ) -> Result<AttachmentStatus, OpError> {
+        let uploads = self.clone();
+
+        serialized(self.dir.clone(), id, async move {
+            uploads.put_chunk_locked(id, offset, bytes).await
+        })
+        .await
+    }
+
+    async fn put_chunk_locked(
         &self,
         id: AttachmentId,
         offset: u64,
@@ -66,7 +90,7 @@ impl Uploads {
         }
 
         if row.state != UploadState::Uploading || end <= row.received {
-            return self.status(id).await;
+            return self.status_locked(id).await;
         }
 
         if offset != row.received {
@@ -79,11 +103,18 @@ impl Uploads {
         let dir = self.dir.clone();
 
         blocking(move || dir.write_at(id, offset, &bytes)).await?;
-        self.store
+        let advanced = self
+            .store
             .write(move |tx| advance(tx, id, offset, end))
             .await?;
 
-        self.status(id).await
+        if !advanced {
+            return Err(OpError::Persistence(
+                "upload offset changed while writing".to_owned(),
+            ));
+        }
+
+        self.status_locked(id).await
     }
 
     async fn row(&self, id: AttachmentId) -> Result<AttachmentRow, OpError> {
@@ -107,7 +138,7 @@ impl Uploads {
             (AttachmentKind::File, _) => row.reference.mime.clone(),
             (AttachmentKind::Image, Some(mime)) => mime.to_owned(),
             (AttachmentKind::Image, None) => {
-                self.discard(id).await?;
+                self.discard_locked(id).await?;
 
                 return Err(OpError::invalid(format!(
                     "{} is not a PNG, JPEG, GIF or WebP image; the upload was removed",
@@ -117,7 +148,7 @@ impl Uploads {
         };
         let dir = self.dir.clone();
 
-        blocking(move || dir.finish(id)).await?;
+        blocking(move || dir.finish(id, row.reference.size)).await?;
         self.store
             .write(move |tx| mark_ready(tx, id, &mime))
             .await?;
@@ -126,6 +157,15 @@ impl Uploads {
     }
 
     pub async fn discard(&self, id: AttachmentId) -> Result<bool, OpError> {
+        let uploads = self.clone();
+
+        serialized(self.dir.clone(), id, async move {
+            uploads.discard_locked(id).await
+        })
+        .await
+    }
+
+    async fn discard_locked(&self, id: AttachmentId) -> Result<bool, OpError> {
         let removed = self
             .store
             .write(move |tx| crate::attachment::row::delete_unclaimed(tx, id))
@@ -149,40 +189,6 @@ impl Uploads {
     }
 }
 
-fn same_file(
-    row: AttachmentRow,
-    conversation_id: ConversationId,
-    body: &NewAttachment,
-) -> Result<AttachmentRow, OpError> {
-    let reference = &row.reference;
-    let same = row.conversation_id == conversation_id
-        && reference.name == body.name
-        && reference.size == body.size
-        && reference.kind == body.kind;
-
-    if !same {
-        return Err(OpError::invalid(
-            "attachment_id already names a different file; nothing was stored",
-        ));
-    }
-
-    Ok(row)
-}
-
 fn required(row: Option<AttachmentRow>) -> Result<AttachmentRow, OpError> {
     row.ok_or_else(|| OpError::not_found("attachment not found"))
-}
-
-pub async fn blocking<T, F>(work: F) -> Result<T, OpError>
-where
-    T: Send + 'static,
-    F: FnOnce() -> std::io::Result<T> + Send + 'static,
-{
-    match tokio::task::spawn_blocking(work).await {
-        Ok(Ok(value)) => Ok(value),
-        Ok(Err(error)) => Err(OpError::Persistence(format!("attachment file: {error}"))),
-        Err(join) => Err(OpError::Persistence(format!(
-            "attachment task failed: {join}"
-        ))),
-    }
 }
