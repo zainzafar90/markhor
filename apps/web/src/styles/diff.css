@@ -70,7 +70,7 @@
 .diff-caret {
   display: inline-grid;
   color: var(--text-faint);
-  transition: transform var(--motion-fast) var(--ease-out);
+  transition: transform var(--motion-pane) var(--ease-float);
 }
 
 .diff-file-head[aria-expanded="true"] .diff-caret {

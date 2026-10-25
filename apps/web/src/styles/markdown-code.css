@@ -35,9 +35,6 @@
   color: var(--text-muted);
   font-size: var(--text-xs);
   cursor: pointer;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out);
 }
 
 .md-code-action {
@@ -86,25 +83,29 @@
 .md-code .hljs-literal,
 .md-code .hljs-selector-tag,
 .md-code .hljs-doctag {
-  color: var(--syntax-keyword);
+  --veil-ink: var(--syntax-keyword);
+  color: var(--veil-ink);
 }
 
 .md-code .hljs-string,
 .md-code .hljs-regexp,
 .md-code .hljs-template-tag,
 .md-code .hljs-char {
-  color: var(--syntax-string);
+  --veil-ink: var(--syntax-string);
+  color: var(--veil-ink);
 }
 
 .md-code .hljs-number,
 .md-code .hljs-symbol,
 .md-code .hljs-bullet {
-  color: var(--syntax-number);
+  --veil-ink: var(--syntax-number);
+  color: var(--veil-ink);
 }
 
 .md-code .hljs-comment,
 .md-code .hljs-quote {
-  color: var(--syntax-comment);
+  --veil-ink: var(--syntax-comment);
+  color: var(--veil-ink);
   font-style: italic;
 }
 
@@ -113,13 +114,15 @@
 .md-code .hljs-name,
 .md-code .hljs-selector-id,
 .md-code .hljs-selector-class {
-  color: var(--syntax-title);
+  --veil-ink: var(--syntax-title);
+  color: var(--veil-ink);
 }
 
 .md-code .hljs-type,
 .md-code .hljs-built_in,
 .md-code .hljs-class {
-  color: var(--syntax-type);
+  --veil-ink: var(--syntax-type);
+  color: var(--veil-ink);
 }
 
 .md-code .hljs-attr,
@@ -128,7 +131,8 @@
 .md-code .hljs-variable,
 .md-code .hljs-template-variable,
 .md-code .hljs-meta {
-  color: var(--syntax-attr);
+  --veil-ink: var(--syntax-attr);
+  color: var(--veil-ink);
 }
 
 .md-code .hljs-addition {

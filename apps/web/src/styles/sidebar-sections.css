@@ -28,7 +28,7 @@
 
 .settled-caret {
   flex: none;
-  transition: transform var(--motion-fast) var(--ease-out);
+  transition: transform var(--motion-pane) var(--ease-float);
 }
 
 .settled-toggle[aria-expanded="true"] .settled-caret {
