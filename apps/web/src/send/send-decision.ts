@@ -43,7 +43,10 @@ export function decideSendReply(
   const { error, message } = result.error;
 
   switch (error) {
-    case "persistence_failed": {
+    case "persistence_failed":
+    case "peer_unreachable":
+    case "peer_rejected":
+    case "peer_no_reply": {
       return {
         kind: "retry",
         reason: message,

@@ -9,6 +9,7 @@ use crate::access::rate_limit::RateLimiter;
 use crate::access::token::AccessToken;
 use crate::command::submit::SubmitContext;
 use crate::models::catalog::ModelCatalog;
+use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
 use crate::push::hub::PushHub;
 use crate::store::handle::Store;
@@ -22,6 +23,8 @@ pub struct App {
     pub scheduler: Arc<Notify>,
     pub token: AccessToken,
     pub limiter: RateLimiter,
+    pub pair_limiter: RateLimiter,
+    pub peer_client: PeerClient,
     pub shutdown: watch::Receiver<bool>,
     pub roots: WorkspaceRoots,
     pub barriers: Arc<Barriers>,

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { readApprovalDecision, readApprovalReply } from "./approval-contract.ts";
 import { readBlock, readBlockPage } from "./block-contract.ts";
 import { readSubmitCommand } from "./command-contract.ts";
-import { OPTIONAL_FIELDS, USAGE_READERS, WORKSPACE_READERS } from "./contract-fixture-kit.ts";
+import { KIT_READERS, OPTIONAL_FIELDS } from "./contract-fixture-kit.ts";
 import { parseWith } from "./contract-reader.ts";
 import {
   readConversationCreatedReply,
@@ -32,8 +32,7 @@ import { readSearchResults } from "./search-contract.ts";
 const FIXTURE_DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 
 const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
-  ...WORKSPACE_READERS,
-  ...USAGE_READERS,
+  ...KIT_READERS,
   "approval-decision.json": readApprovalDecision,
   "block-approval.json": (value) => readBlock(value, "block"),
   "block-page.json": readBlockPage,
