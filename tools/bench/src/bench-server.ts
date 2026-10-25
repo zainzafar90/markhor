@@ -5,6 +5,8 @@ import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import { promisify } from "node:util";
 
+import { withDataDir } from "./bench-data-dir.ts";
+
 const run = promisify(execFile);
 const START_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 15_000;
@@ -132,6 +134,25 @@ export async function startZenro(artifacts: Artifacts, dataDir: string): Promise
   } catch (error) {
     await stop();
     throw error;
+  }
+}
+
+/* on dir, else a fresh one; stopped after use */
+export async function withServer<T>(
+  artifacts: Artifacts,
+  use: (server: ZenroServer) => Promise<T>,
+  dir: string | null = null,
+): Promise<T> {
+  if (dir === null) {
+    return withDataDir((fresh) => withServer(artifacts, use, fresh));
+  }
+
+  const server = await startZenro(artifacts, dir);
+
+  try {
+    return await use(server);
+  } finally {
+    await server.stop();
   }
 }
 

@@ -1,26 +1,24 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 import { withDataDir } from "./bench-data-dir.ts";
+import { REPO_ROOT, runMain } from "./bench-entry.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { parseOptions } from "./bench-options.ts";
 import { table } from "./bench-report-engines.ts";
-import { findArtifacts, seedHistory, startZenro } from "./bench-server.ts";
+import { findArtifacts, seedHistory, withServer, type ZenroServer } from "./bench-server.ts";
 import { buildHost } from "./bench-wkwebview-host.ts";
 import { measureWebview } from "./bench-wkwebview-measure.ts";
 
-const ROOT = resolve(import.meta.dirname, "../../..");
 const SOURCE = resolve(import.meta.dirname, "../wkwebview/wkwebview-host.swift");
 
 /* B7: manual, never blocks a merge */
-async function main(): Promise<void> {
+async function main(): Promise<number> {
   const options = parseOptions(process.argv.slice(2).filter((arg) => arg !== "--wkwebview"));
   const sizes = options.sizes;
-  const artifacts = findArtifacts(ROOT);
-  const dir = await mkdtemp(join(tmpdir(), "zenro-wkwebview-"));
+  const artifacts = findArtifacts(REPO_ROOT);
 
-  try {
+  return withDataDir(async (dir) => {
     console.log("bench: compiling the WKWebView host");
 
     const binary = await buildHost(SOURCE, dir);
@@ -28,22 +26,12 @@ async function main(): Promise<void> {
       console.log(`bench: seeding 2 chats x ${sizes.messages} messages`);
 
       const [first = "", second = ""] = await seedHistory(artifacts, data, sizes.messages, 2);
-      const server = await startZenro(artifacts, data);
+      const measure = (server: ZenroServer) =>
+        measureWebview(binary, dir, server, [first, second], sizes.coldOpens, sizes.switches);
 
-      try {
-        return await measureWebview(
-          binary,
-          dir,
-          server,
-          [first, second],
-          sizes.coldOpens,
-          sizes.switches,
-        );
-      } finally {
-        await server.stop();
-      }
+      return withServer(artifacts, measure, data);
     });
-    const machine = await machineInfo({ chromium: null, webkit: null }, ROOT);
+    const machine = await machineInfo({ chromium: null, webkit: null }, REPO_ROOT);
     const markdown = [
       `# Zenro WKWebView run: ${options.label}`,
       "",
@@ -64,21 +52,18 @@ async function main(): Promise<void> {
       "",
     ].join("\n");
     const path = join(
-      ROOT,
+      REPO_ROOT,
       "docs/perf",
       `${new Date().toISOString().slice(0, 10)}-${options.label}-wkwebview.md`,
     );
 
-    await mkdir(join(ROOT, "docs/perf"), { recursive: true });
+    await mkdir(join(REPO_ROOT, "docs/perf"), { recursive: true });
     await writeFile(path, markdown);
     console.log(markdown);
     console.log(`bench: wrote ${path}`);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
+
+    return 0;
+  });
 }
 
-main().catch((error: unknown) => {
-  console.error("bench-wkwebview failed:", error);
-  process.exitCode = 2;
-});
+runMain("bench-wkwebview", main);

@@ -1,7 +1,7 @@
 import type { Browser, Page } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
-import { openClient } from "./bench-browser.ts";
+import { withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { traceMainThread, type MainThreadTasks } from "./bench-trace.ts";
 import type { LongTask } from "./page-probe.ts";
@@ -72,10 +72,9 @@ async function openEveryRow(page: Page): Promise<number> {
 /* S16: 50 snapshots of 100 items into an open panel */
 export async function runTodos(browser: Browser, server: ZenroServer): Promise<TodoResult> {
   const chat = await createConversation(server, "Long plan");
-  const client = await openClient(browser, server, chat);
-  const { page } = client;
+  return withClient(browser, server, chat, async (client) => {
+    const { page } = client;
 
-  try {
     await sendText(server, chat, `warm up ${DIRECTIVE}`);
     await finishedRun(page);
 
@@ -106,7 +105,5 @@ export async function runTodos(browser: Browser, server: ZenroServer): Promise<T
     const longTasks = await page.evaluate(() => window.zenroBench?.longTasks ?? []);
 
     return { snapshots: SNAPSHOTS, painted: painted.changes, tasks: traced.tasks, longTasks, rows };
-  } finally {
-    await client.close();
-  }
+  });
 }

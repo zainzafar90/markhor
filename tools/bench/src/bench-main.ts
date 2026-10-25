@@ -1,5 +1,3 @@
-import { resolve } from "node:path";
-
 import { composerRun, type Run } from "./bench-composer.ts";
 import { compareGroups } from "./bench-engine-runs.ts";
 import {
@@ -10,14 +8,13 @@ import {
   type EngineBrowser,
   type PerEngine,
 } from "./bench-engine.ts";
+import { REPO_ROOT, runMain } from "./bench-entry.ts";
 import { importRun } from "./bench-import.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { parseOptions } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { findArtifacts } from "./bench-server.ts";
-
-const ROOT = resolve(import.meta.dirname, "../../..");
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {
   const lane = lanes.find((candidate) => candidate.engine === engine);
@@ -33,14 +30,14 @@ function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | nu
 
 async function main(): Promise<number> {
   const options = parseOptions(process.argv.slice(2));
-  const artifacts = findArtifacts(ROOT);
+  const artifacts = findArtifacts(REPO_ROOT);
   const startedAt = new Date();
   const lanes = await launchLanes(options.engines);
 
   try {
     const machine = await machineInfo(
       { chromium: versionOf(lanes, "chromium"), webkit: versionOf(lanes, "webkit") },
-      ROOT,
+      REPO_ROOT,
     );
     const groups: PerEngine<Run>[] = options.composerOnly
       ? []
@@ -51,7 +48,7 @@ async function main(): Promise<number> {
     const compared = compareGroups(options.engines, groups);
     const rows = compared.rows;
     const report = { startedAt, options, machine, ...compared };
-    const [jsonPath, markdownPath] = await writeReport(ROOT, report);
+    const [jsonPath, markdownPath] = await writeReport(REPO_ROOT, report);
 
     logRows(rows);
 
@@ -63,12 +60,4 @@ async function main(): Promise<number> {
   }
 }
 
-main().then(
-  (code) => {
-    process.exitCode = code;
-  },
-  (error: unknown) => {
-    console.error("bench failed:", error);
-    process.exitCode = 2;
-  },
-);
+runMain("bench", main);

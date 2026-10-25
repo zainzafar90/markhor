@@ -1,16 +1,16 @@
 import type { Browser, Page } from "playwright";
 
 import { createConversation } from "./bench-api.ts";
-import { openClient } from "./bench-browser.ts";
+import { withClient } from "./bench-browser.ts";
+import { MIB } from "./bench-gate-builders.ts";
 import type { ZenroServer } from "./bench-server.ts";
-import { sleep } from "./bench-stats.ts";
+import { repeat, sleep } from "./bench-stats.ts";
 import { addFileInPage, type AddTimes, type FileSpec } from "./page-attachments.ts";
 import type { LongTask } from "./page-probe.ts";
 
 const PNG_RUNS = 10;
 const JPEG_RUNS = 3;
 const UPLOAD_RUNS = 5;
-const MIB = 1024 * 1024;
 /* about 3 MB of random pixels */
 const PNG: FileSpec = {
   kind: "png",
@@ -56,35 +56,21 @@ async function addOnce(page: Page, spec: FileSpec): Promise<AddRun> {
   return { ...times, longTasks };
 }
 
-async function repeat(page: Page, spec: FileSpec, runs: number): Promise<AddRun[]> {
-  const samples: AddRun[] = [];
-
-  for (let run = 0; run < runs; run += 1) {
-    samples.push(await addOnce(page, spec));
-  }
-
-  return samples;
-}
-
 /* S10a–c in the web app, files built in the page */
 export async function runAttachments(
   browser: Browser,
   server: ZenroServer,
 ): Promise<AttachmentsResult> {
   const conversation = await createConversation(server, "Attachments chat");
-  const client = await openClient(browser, server, conversation);
-
-  try {
+  return withClient(browser, server, conversation, async (client) => {
     const { page } = client;
 
     await page.locator('[data-testid="attachment-input"]').waitFor({ state: "attached" });
 
-    const png = await repeat(page, PNG, PNG_RUNS);
-    const jpeg = await repeat(page, JPEG, JPEG_RUNS);
-    const upload = await repeat(page, UPLOAD, UPLOAD_RUNS);
+    const png = await repeat(PNG_RUNS, () => addOnce(page, PNG));
+    const jpeg = await repeat(JPEG_RUNS, () => addOnce(page, JPEG));
+    const upload = await repeat(UPLOAD_RUNS, () => addOnce(page, UPLOAD));
 
     return { png, jpeg, upload };
-  } finally {
-    await client.close();
-  }
+  });
 }

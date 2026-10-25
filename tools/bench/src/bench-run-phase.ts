@@ -1,4 +1,4 @@
-import type { Browser } from "playwright";
+import type { Browser, Page } from "playwright";
 
 import {
   eachEngine,
@@ -10,12 +10,12 @@ import {
 import { webkitChecks } from "./bench-run-checks.ts";
 import { phaseGates } from "./bench-run-phase-gates.ts";
 
-import { openClient } from "./bench-browser.ts";
+import { withClient } from "./bench-browser.ts";
 import type { Run } from "./bench-composer.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { findScenarios } from "./bench-find-run.ts";
 import type { Sizes } from "./bench-options.ts";
-import { seedHistory, startZenro, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import { runColdOpens } from "./scenario-cold-open.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
@@ -35,32 +35,36 @@ async function seededOn(
 ) {
   const [first, second] = ids;
   const armed: { firstPage?: ReturnType<typeof captureFirstPage> } = {};
-  const client = await openClient(browser, server, first, (page) => {
+  const beforeGoto = (page: Page): void => {
     armed.firstPage = captureFirstPage(page, first);
-  });
+  };
 
-  try {
-    const firstPage = armed.firstPage;
+  return withClient(
+    browser,
+    server,
+    first,
+    async (client) => {
+      const firstPage = armed.firstPage;
 
-    if (firstPage === undefined) {
-      throw new Error("first page capture was not armed");
-    }
+      if (firstPage === undefined) {
+        throw new Error("first page capture was not armed");
+      }
 
-    console.log("bench: S1 open and switch");
-    const open = await runOpen(client, firstPage, [first, second], sizes.switches);
+      console.log("bench: S1 open and switch");
+      const open = await runOpen(client, firstPage, [first, second], sizes.switches);
 
-    console.log("bench: S2 scroll");
-    const scroll = await runScroll(client, first, sizes.scrollBlocks, sizes.scrollSeconds);
+      console.log("bench: S2 scroll");
+      const scroll = await runScroll(client, first, sizes.scrollBlocks, sizes.scrollSeconds);
 
-    console.log("bench: S6 cold open");
-    const cold = await runColdOpens(browser, server, first, sizes.coldOpens);
+      console.log("bench: S6 cold open");
+      const cold = await runColdOpens(browser, server, first, sizes.coldOpens);
 
-    const found = await findScenarios(browser, server, client, first, sizes);
+      const found = await findScenarios(browser, server, client, first, sizes);
 
-    return { open, scroll, cold, ...found };
-  } finally {
-    await client.close();
-  }
+      return { open, scroll, cold, ...found };
+    },
+    { beforeGoto },
+  );
 }
 
 async function seededScenarios(
@@ -72,18 +76,19 @@ async function seededScenarios(
     console.log(`bench: seeding 2 chats x ${sizes.messages} messages`);
 
     const [first = "", second = ""] = await seedHistory(artifacts, dir, sizes.messages, 2);
-    const server = await startZenro(artifacts, dir);
 
-    try {
-      const runs = await eachEngine(lanes, (browser) =>
-        seededOn(browser, server, [first, second], sizes),
-      );
+    return withServer(
+      artifacts,
+      async (server) => {
+        const runs = await eachEngine(lanes, (browser) =>
+          seededOn(browser, server, [first, second], sizes),
+        );
 
-      /* the 50k chat makes the snapshot win the race */
-      return { runs, checks: await webkitChecks(okLanes(lanes, runs), server, first) };
-    } finally {
-      await server.stop();
-    }
+        /* the 50k chat makes the snapshot win the race */
+        return { runs, checks: await webkitChecks(okLanes(lanes, runs), server, first) };
+      },
+      dir,
+    );
   });
 }
 
@@ -96,23 +101,16 @@ async function preloadScenario(
     console.log(`bench: seeding ${sizes.preloadChats} chats x ${sizes.preloadMessages} messages`);
 
     const ids = await seedHistory(artifacts, dir, sizes.preloadMessages, sizes.preloadChats);
-    const server = await startZenro(artifacts, dir);
-
-    try {
-      return await eachEngine(lanes, async (browser) => {
-        const client = await openClient(browser, server, ids[0] ?? null);
-
-        try {
+    const preload = (server: ZenroServer) =>
+      eachEngine(lanes, (browser) =>
+        withClient(browser, server, ids[0] ?? null, (client) => {
           console.log("bench: S7 preloaded switches");
 
-          return await runPreloadedSwitches(client, ids, sizes.preloadSwitches, sizes.hoverDwellMs);
-        } finally {
-          await client.close();
-        }
-      });
-    } finally {
-      await server.stop();
-    }
+          return runPreloadedSwitches(client, ids, sizes.preloadSwitches, sizes.hoverDwellMs);
+        }),
+      );
+
+    return withServer(artifacts, preload, dir);
   });
 }
 
@@ -154,15 +152,9 @@ async function streamingScenarios(
   artifacts: Artifacts,
   sizes: Sizes,
 ) {
-  return withDataDir(async (dir) => {
-    const server = await startZenro(artifacts, dir);
-
-    try {
-      return await eachEngine(lanes, (browser) => streamingOn(browser, server, sizes));
-    } finally {
-      await server.stop();
-    }
-  });
+  return withServer(artifacts, (server) =>
+    eachEngine(lanes, (browser) => streamingOn(browser, server, sizes)),
+  );
 }
 
 /* S1 to S8, S13, S14 and S17; each group's server serves every engine */
