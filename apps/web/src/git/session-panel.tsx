@@ -11,6 +11,7 @@ import { worktreesQuery } from "../worktrees/use-worktrees.ts";
 import { ChangesCard } from "./changes-card.tsx";
 import { SessionDetails } from "./session-details.tsx";
 import { diffQuery } from "./use-diff.ts";
+import { useGitStatus } from "./use-git-status.ts";
 
 export function SessionPanel(props: {
   conversationId: string;
@@ -32,6 +33,8 @@ export function SessionPanel(props: {
     worktrees.data?.worktrees.find((each) => each.conversation_id === conversationId) ??
     workspace.worktree;
   const status = statuses.get(workspace.envKey) ?? "connecting";
+  /* the panel mounts only while open, so a closed one makes no git calls */
+  const bar = useGitStatus(conversationId, projectId !== null && diff.data?.kind === "ok");
   const loaded = diff.data?.kind === "ok" ? diff.data.diff : null;
   const branch = loaded?.branch ?? worktree?.branch ?? null;
   const base = loaded?.base_branch ?? worktree?.base_branch ?? null;
@@ -65,11 +68,14 @@ export function SessionPanel(props: {
           listed={workspace.summary !== null}
         />
         <ChangesCard
+          conversationId={conversationId}
           load={projectId === null ? undefined : diff.data}
           loading={diff.isPending && projectId !== null}
           title={workspace.summary?.title ?? "Changes"}
-          prUrl={worktree?.pr_url ?? null}
           envLabel={workspace.envLabel}
+          online={status === "online"}
+          bar={bar}
+          canSwitch={worktree?.kind !== "folder"}
           onOpenDiff={props.onOpenDiff}
         />
       </div>
