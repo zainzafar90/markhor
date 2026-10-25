@@ -1,11 +1,22 @@
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { seedDemoMarks } from "./mock-demo-marks.ts";
-import { fillerTurns, seedConversation } from "./mock-seed.ts";
+import { fillerTurns, seedConversation, type SeedTool } from "./mock-seed.ts";
 import { seedMacDemo, seedVpsProjects, seedVpsWorkspaceChats } from "./mock-demo-workspace.ts";
 import { backdateChat } from "./workspace/mock-workspace-seed.ts";
 
 export const PERF_MESSAGE_COUNT = 50_000;
+
+const SOURCE_TOOLS: readonly SeedTool[] = [
+  { name: "Glob", input: '{"pattern":"src/*.ts"}', output: "src/app.ts\nsrc/queue.ts" },
+  { name: "Read", input: '{"file_path":"src/app.ts"}', output: "export function app() {}" },
+  { name: "Read", input: '{"file_path":"src/queue.ts"}', output: "export function drain() {}" },
+  {
+    name: "Bash",
+    input: '{"command":"wc -l src/*.ts"}',
+    output: "  12 src/app.ts\n  48 src/queue.ts",
+  },
+];
 
 export type DemoOptions = { perf: boolean; empty: boolean; projects: number };
 
@@ -78,7 +89,8 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
     },
     {
       prompt: "List the source files",
-      tool: true,
+      reasoning: "Find the sources, then read the two that matter.",
+      tools: SOURCE_TOOLS,
       reply: [
         "Three files:",
         "",

@@ -1,6 +1,7 @@
 import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
+import type { GroupSlot } from "./tool-groups.ts";
 import { keepsFollowing, type FollowState } from "./transcript-follow.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
@@ -30,13 +31,24 @@ export type TranscriptScroll = {
   onScroll(): void;
 };
 
-function estimateFor(blockId: string | undefined): number {
+const GROUP_HEAD_ESTIMATE = 30;
+
+function estimateFor(blockId: string | undefined, slot: GroupSlot | undefined): number {
+  if (slot?.kind === "member") {
+    return 0;
+  }
+
+  if (slot?.kind === "head") {
+    return GROUP_HEAD_ESTIMATE;
+  }
+
   return ESTIMATES[blockId?.split(":")[0] ?? ""] ?? 80;
 }
 
 export function useTranscriptScroll(
   store: TranscriptStore,
   order: readonly string[],
+  slots: ReadonlyMap<string, GroupSlot>,
 ): TranscriptScroll {
   const viewport = useRef<HTMLDivElement | null>(null);
   const follow = useRef<FollowState>({ stuck: true, lastTop: null });
@@ -55,7 +67,7 @@ export function useTranscriptScroll(
   const virtualizer = useVirtualizer({
     count: order.length,
     getScrollElement: () => viewport.current,
-    estimateSize: (index) => estimateFor(order[index]),
+    estimateSize: (index) => estimateFor(order[index], slots.get(order[index] ?? "")),
     getItemKey: (index) => order[index] ?? index,
     overscan: 6,
     paddingStart: 56,
