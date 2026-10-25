@@ -54,6 +54,8 @@ mod history {
     pub mod block_page;
     #[path = "block-row.rs"]
     pub mod block_row;
+    #[path = "block-select.rs"]
+    pub mod block_select;
     #[path = "block-write.rs"]
     pub mod block_write;
 }
@@ -153,6 +155,8 @@ mod store {
 }
 
 mod usage {
+    #[path = "chat-context.rs"]
+    pub mod chat_context;
     #[path = "chat-usage.rs"]
     pub mod chat_usage;
     #[path = "limits-probe.rs"]

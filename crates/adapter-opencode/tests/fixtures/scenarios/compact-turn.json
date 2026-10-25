@@ -1,0 +1,60 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "session.compaction.started",
+   "data": {
+    "sessionID": "{{session}}",
+    "reason": "manual",
+    "recent": ""
+   }
+  },
+  {
+   "emit": "session.compaction.ended",
+   "data": {
+    "sessionID": "{{session}}",
+    "reason": "manual",
+    "text": "Summary of the work so far.",
+    "recent": "",
+    "cost": 0.04,
+    "tokens": {
+     "input": 2000,
+     "output": 900,
+     "reasoning": 0,
+     "cache": {
+      "read": 150000,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.usage.recorded",
+   "data": {
+    "sessionID": "{{session}}",
+    "source": "compaction",
+    "cost": 0.04,
+    "tokens": {
+     "input": 2000,
+     "output": 900,
+     "reasoning": 0,
+     "cache": {
+      "read": 150000,
+      "write": 0
+     }
+    }
+   }
+  },
+  {
+   "emit": "session.execution.succeeded",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  }
+ ]
+}

@@ -42,6 +42,10 @@ pub struct ModelEntry {
     pub cache_creation_input_tokens: Option<u64>,
     #[serde(rename = "costUSD", default)]
     pub cost_usd: Option<f64>,
+    #[serde(default)]
+    pub context_window: Option<u64>,
+    #[serde(default)]
+    pub canonical_model: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]

@@ -12,5 +12,9 @@
     "cache_write_1h_tokens": 2000,
     "output_tokens": 120,
     "reported_cost_usd": null
+  },
+  "context": {
+    "used_tokens": 31000,
+    "window_tokens": null
   }
 }

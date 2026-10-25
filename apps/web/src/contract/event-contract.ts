@@ -6,6 +6,7 @@ import {
 } from "./approval-contract.ts";
 import { RUN_END_STATUSES, type RunEndStatus } from "./block-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
+import { readContextEvent, type ContextEventBody } from "./context-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
 import {
   readConversationEvent,
@@ -38,6 +39,7 @@ export type EventBody =
       data: { tool_id: string; is_error: boolean; output_preview: string; blob_id: string | null };
     }
   | { type: "run.usage"; data: Usage }
+  | ContextEventBody
   | { type: "usage.limits_observed"; data: UsageLimits }
   | { type: "run.ended"; data: { status: RunEndStatus; error: string | null } }
   | { type: "run.dispatch_unknown"; data: { reason: string } }
@@ -130,6 +132,10 @@ function readBody(type: string, value: unknown): EventBody {
     }
     case "run.usage": {
       return { type, data: readUsage(value, path) };
+    }
+    case "run.context":
+    case "run.compacted": {
+      return readContextEvent(type, value, path);
     }
     case "usage.limits_observed": {
       return { type, data: readUsageLimits(value, path) };

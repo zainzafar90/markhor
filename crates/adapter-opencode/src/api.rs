@@ -135,6 +135,14 @@ impl SessionApi {
             .await
     }
 
+    /* queued too: OpenCode would steer by default */
+    pub async fn compact(self) -> Result<Reply, HttpError> {
+        let body = json!({ "delivery": "queue" });
+
+        self.call("POST", &self.path(&self.session, "/compact"), Some(&body))
+            .await
+    }
+
     pub async fn interrupt(&self) -> Result<bool, String> {
         let reply = self
             .call("POST", &self.path(&self.session, "/interrupt"), None)
