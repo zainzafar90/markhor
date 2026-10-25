@@ -2,7 +2,7 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::Command;
+use tokio::process::{Child, Command};
 
 use super::ProcessGroup;
 
@@ -12,7 +12,7 @@ fn alive(pid: i32) -> bool {
 }
 
 /* leader exits, a member stays in its group */
-async fn orphaned_member() -> (ProcessGroup, i32) {
+async fn orphaned_member() -> (Child, ProcessGroup, i32) {
     let mut leader = Command::new("sh")
         .args(["-c", "sleep 30 & echo $!"])
         .process_group(0)
@@ -24,15 +24,33 @@ async fn orphaned_member() -> (ProcessGroup, i32) {
     let mut line = String::new();
 
     BufReader::new(stdout).read_line(&mut line).await.unwrap();
+
+    (leader, group, line.trim().parse().unwrap())
+}
+
+#[tokio::test]
+async fn an_exited_unreaped_leader_still_pins_and_kills_its_group() {
+    let (mut leader, group, member) = orphaned_member().await;
+
+    group.leader_exit().await;
+    group.kill();
+    tokio::time::sleep(Duration::from_millis(200)).await;
+
+    let survived = alive(member);
+
     leader.wait().await.unwrap();
     group.leader_reaped();
+    group.release();
 
-    (group, line.trim().parse().unwrap())
+    assert!(!survived, "the zombie-pinned group was not killed");
 }
 
 #[tokio::test]
 async fn a_reaped_leaders_group_id_is_never_signalled() {
-    let (group, member) = orphaned_member().await;
+    let (mut leader, group, member) = orphaned_member().await;
+
+    leader.wait().await.unwrap();
+    group.leader_reaped();
 
     group.terminate();
     group.kill();

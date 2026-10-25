@@ -26,9 +26,10 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   the members seen in it (pid plus start time). Every SIGTERM or SIGKILL to pi (interrupt,
   watchdog, crash, turn end, adapter shutdown) also goes, from a background task with a fresh
   listing, to each recorded group that still holds a member we saw. A group none of them is
-  in any more is forgotten; an absent leader proves nothing. pi's own group is signalled only
-  until its leader is reaped, since the id can be reused after that. Safety beats
-  completeness: anything not provably ours is left running.
+  in any more is forgotten; an absent leader proves nothing. pi's exit is watched without
+  reaping (`waitid` with `WNOWAIT`, every 20 ms): the zombie leader pins the group id, so the
+  final SIGKILL goes to pi's group before the reap, and nothing is sent to that id after it.
+  Safety beats completeness: anything not provably ours is left running.
 - Usage: pi's `input` already excludes cache reads and writes (checked in pi-ai's providers).
   `output` includes reasoning. `cacheWrite1h` is the 1 h subset of `cacheWrite`; without it the
   5 m / 1 h split is unknown. `cost.total` is pi's own catalog-price estimate. The run is the sum
@@ -68,7 +69,7 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 - Detached processes can leak; none is ever signalled without proof it is ours:
   - a tool that detaches a process and exits within one 200 ms scan, or groups created in
     the last scan interval before a signal;
-  - members left in pi's own group once pi has exited and been reaped;
+  - pi's group if its exit cannot be watched (`waitid` fails): it then counts as reaped;
   - a group whose seen members all exited while unseen ones remain;
   - groups whose listing failed or passed its 2 s deadline;
   - after a Zenro crash: tool groups live only in the adapter's memory, and reporting them

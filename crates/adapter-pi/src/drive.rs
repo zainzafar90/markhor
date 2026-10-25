@@ -2,7 +2,7 @@ use std::io;
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, ChildStdout};
+use tokio::process::ChildStdout;
 use tokio::task::{JoinError, JoinHandle};
 use tokio::time::{Instant, sleep_until};
 
@@ -17,12 +17,7 @@ const TOOL_SCAN: Duration = Duration::from_millis(200);
 type Scan = JoinHandle<io::Result<Vec<ProcessRow>>>;
 
 impl Driver {
-    pub async fn drive(
-        &mut self,
-        stdout: ChildStdout,
-        child: &mut Child,
-        group: &ProcessGroup,
-    ) -> Outcome {
+    pub async fn drive(&mut self, stdout: ChildStdout, group: &ProcessGroup) -> Outcome {
         let mut lines = BufReader::new(stdout).lines();
         let sender = self.events.clone();
         let mut tool_scan_at = Instant::now();
@@ -98,10 +93,9 @@ impl Driver {
                 _ = sleep_until(watchdog), if watching && self.phase != Phase::Settling => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
-                status = child.wait(), if !self.exited => {
-                    tracing::debug!(?status, "pi leader exited");
+                _ = group.leader_exit(), if !self.exited => {
+                    tracing::debug!("pi leader exited");
                     self.exited = true;
-                    group.leader_reaped();
                     group.kill();
                 }
                 _ = self.events.closed() => return Outcome::ConsumerGone,
