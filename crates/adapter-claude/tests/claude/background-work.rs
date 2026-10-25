@@ -77,15 +77,23 @@ async fn a_wake_turn_that_switches_plan_mode_while_parked_is_never_reused() {
 
     fake.env("FAKE_CLAUDE_WAKE", &wake.display().to_string());
 
-    let adapter = fake.adapter(fast_timeouts());
+    let adapter = fake
+        .adapter(fast_timeouts())
+        .with_process_owner(std::sync::Arc::new(|_, _| {
+            let (sender, receiver) = tokio::sync::oneshot::channel();
+
+            sender.send(Ok(())).unwrap();
+
+            receiver
+        }));
     let first = warm_request(&fake);
 
     run(&adapter, first.clone()).await;
     tokio::time::sleep(Duration::from_millis(600)).await;
 
     assert!(
-        adapter.warm_chats().is_empty(),
-        "a drifted process stays warm"
+        adapter.warm_chats() == vec![first.conversation_id],
+        "a drifted process loses retirement ownership"
     );
 
     let (_, events) = run(&adapter, next_turn(&first, "Second prompt")).await;

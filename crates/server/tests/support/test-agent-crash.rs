@@ -138,7 +138,9 @@ pub async fn crash_agent(run: &AgentRun<'_>, rescript: impl FnOnce()) -> AgentCr
 
     rescript();
 
-    crash.server = start(run).await;
+    /* its teardown would reap the group itself */
+    let _crashed = std::mem::replace(&mut crash.server, start(run).await);
+
     wait_group_gone(crash.group).await;
     assert_eq!(
         recorded_group(run.data),
