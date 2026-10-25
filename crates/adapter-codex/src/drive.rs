@@ -16,6 +16,9 @@ use crate::reference::ReferenceGuard;
 use crate::session::Session;
 use crate::stdin::StdinLink;
 
+#[path = "drive-watchdog.rs"]
+mod watchdog;
+
 pub enum Stop {
     Turn(TurnEnd),
     Reject(TurnEnd),
@@ -56,7 +59,8 @@ pub struct Driver {
     pub held: Vec<(String, serde_json::Value)>,
     /* server requests read while parked */
     pub parked_lines: Vec<String>,
-    exited: bool,
+    /* the leader exited before we stopped it */
+    pub exited: bool,
 }
 
 impl Driver {
@@ -163,7 +167,7 @@ impl Driver {
                     None => self.answers_open = false,
                 },
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
-                _ = sleep_until(watchdog), if !self.facts.interrupted && self.pending.is_empty() => {
+                _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
                 }
                 status = child.wait(), if !self.exited => {
@@ -175,21 +179,5 @@ impl Driver {
                 Err(_) = self.shutdown.changed() => return Outcome::AdapterGone,
             }
         }
-    }
-
-    fn watchdog_deadline(&self) -> Instant {
-        if self.session.accepted() {
-            return self.last_output + self.timeouts.silence;
-        }
-
-        self.started + self.timeouts.handshake
-    }
-
-    fn watchdog_reason(&self) -> String {
-        if self.session.accepted() {
-            return format!("no output for {:?}", self.timeouts.silence);
-        }
-
-        format!("no handshake within {:?}", self.timeouts.handshake)
     }
 }

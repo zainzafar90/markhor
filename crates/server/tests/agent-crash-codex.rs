@@ -12,6 +12,7 @@ use zenro_contract::event::RunEndStatus;
 use support::agent_crash::{
     AgentRun, adapter_fixture, assert_settled, crash_agent, read_lines, run_end, unix_millis,
 };
+use support::recovery::database;
 
 const PROMPT: &str = "Say hello";
 const FAKE_THREAD: &str = "019a0000-0000-7000-8000-00000000c0de";
@@ -57,13 +58,18 @@ impl Rig {
 
     /* history mode answers thread/read; {{id}} is its id */
     fn script_interrupted_history(&self) {
+        let user = json!({
+            "type": "userMessage", "id": "ours-u",
+            "content": [{ "type": "text", "text": PROMPT, "text_elements": [] }],
+        });
+
+        self.script_history("interrupted", json!([user]));
+    }
+
+    fn script_history(&self, status: &str, items: Value) {
         let started = i64::try_from(unix_millis() / 1000).unwrap();
         let turn = json!({
-            "id": "ours", "status": "interrupted", "startedAt": started, "error": null,
-            "items": [{
-                "type": "userMessage", "id": "ours-u",
-                "content": [{ "type": "text", "text": PROMPT, "text_elements": [] }],
-            }],
+            "id": "ours", "status": status, "startedAt": started, "error": null, "items": items,
         });
         let reply = json!({
             "id": "{{id}}",
@@ -120,4 +126,29 @@ async fn codex_kill_9_with_an_interrupted_turn_marks_it_interrupted() {
         "reconcile reads the thread codex reported"
     );
     assert!(rig.sent("thread/resume").is_empty(), "never resumed");
+}
+
+#[tokio::test]
+async fn codex_kill_9_finds_the_turn_by_its_client_id_when_the_text_differs() {
+    let rig = Rig::new();
+    let crash = crash_agent(&rig.run(), || {
+        let run_id: String = database(rig.data.path())
+            .query_row("SELECT run_id FROM run_dispatches", [], |row| row.get(0))
+            .unwrap();
+        let items = json!([
+            {
+                "type": "userMessage", "id": "ours-u", "clientId": run_id,
+                "content": [{ "type": "text", "text": "Edited by Codex", "text_elements": [] }],
+            },
+            { "type": "agentMessage", "id": "ours-a", "text": "Recovered answer" },
+        ]);
+
+        rig.script_history("completed", items);
+    })
+    .await;
+    let evidence = assert_settled(&crash, CommandStatus::Completed, "completed", 1).await;
+
+    assert_eq!(evidence, "codex turn ours completed");
+    assert_eq!(run_end(&crash).await, Some((RunEndStatus::Completed, None)));
+    assert_eq!(rig.sent("turn/start").len(), 1, "the fake got one prompt");
 }
