@@ -4,6 +4,7 @@ import type { DiffFile } from "../../contract/git-contract.ts";
 import type { Project } from "../../contract/project-contract.ts";
 import type { UntrackedWorktree, Worktree } from "../../contract/worktree-contract.ts";
 import type { MockJournal } from "../mock-journal.ts";
+import type { MockTurnDiff } from "./mock-turn-diff.ts";
 
 export type MockProject = Project & {
   removedAt: string | null;
@@ -39,6 +40,7 @@ export type MockWorkspace = {
   untracked: UntrackedWorktree[];
   dirs: Map<string, BrowseEntry[]>;
   diffs: Map<string, DiffFile[]>;
+  turnDiffs: Map<string, MockTurnDiff[]>;
   publishFault: PublishFault;
   nextPr: number;
 };
@@ -55,6 +57,7 @@ export function createWorkspace(home: string): MockWorkspace {
       ["projects", []],
     ]),
     diffs: new Map(),
+    turnDiffs: new Map(),
     publishFault: "none",
     nextPr: 1,
   };

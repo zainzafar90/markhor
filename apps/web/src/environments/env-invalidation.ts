@@ -6,6 +6,7 @@ import {
   conversationsKey,
   envRootKey,
   timelineTurnsKey,
+  turnDiffsKey,
   warmChatsKey,
 } from "./env-query-keys.ts";
 
@@ -66,6 +67,10 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
       timelineTurnsKey(envKey, event.conversation_id),
       bookmarksKey(envKey, event.conversation_id),
     );
+  }
+
+  if (event.type === "checkpoint.captured" && event.conversation_id !== null) {
+    keys.push(turnDiffsKey(envKey, event.conversation_id));
   }
 
   if (CHAT_USAGE_EVENTS.has(event.type) && event.conversation_id !== null) {

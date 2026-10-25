@@ -4,6 +4,7 @@ import { uuidV7 } from "../../api/uuid-v7.ts";
 import type { MockApi } from "../mock-api.ts";
 import type { MockConversation } from "../mock-journal.ts";
 import { insertMockProject } from "./mock-projects.ts";
+import type { MockTurnDiff } from "./mock-turn-diff.ts";
 import { addMockDir, type MockWorktree } from "./mock-workspace-state.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -68,6 +69,11 @@ export function worktreeOf(api: MockApi, conversationId: string): MockWorktree {
 
 export function seedDiff(api: MockApi, conversationId: string, files: DiffFile[]): void {
   api.server.journal.workspace.diffs.set(conversationId, files);
+}
+
+/* one entry per seeded turn, in order */
+export function seedTurnDiffs(api: MockApi, conversationId: string, turns: MockTurnDiff[]): void {
+  api.server.journal.workspace.turnDiffs.set(conversationId, turns);
 }
 
 export function textFile(path: string, lines: { add: string[]; remove: string[] }): DiffFile {

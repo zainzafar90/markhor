@@ -12,6 +12,7 @@ use zenro_contract::project_script::{
     ProjectScripts, ScriptRunList, ScriptRunReply, SetProjectScripts, StartScriptRun,
 };
 use zenro_contract::reply::ErrorReply;
+use zenro_contract::turn_diff::{TurnDiffReply, TurnList};
 use zenro_contract::worktree::{RemoveWorktreeReply, WorktreeList};
 use zenro_contract::write::{ArchiveConversation, ArchiveReply, CreateConversation};
 
@@ -85,6 +86,10 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
         "reply-checkpoint-restore-done",
         assert_round_trip::<RestoreDone>,
     ),
+    ("reply-turn-list", assert_round_trip::<TurnList>),
+    ("reply-turn-diff", assert_round_trip::<TurnDiffReply>),
+    ("reply-turn-diff-now", assert_round_trip::<TurnDiffReply>),
+    ("reply-turn-diff-range", assert_round_trip::<TurnDiffReply>),
     ("reply-git-status", assert_round_trip::<GitStatusReply>),
     (
         "reply-git-status-detached",

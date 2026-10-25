@@ -7,7 +7,8 @@ use zenro_contract::git::{
 use zenro_contract::ids::ConversationId;
 
 use crate::git::command::{READ_STEP, Tool, ToolError, failure, run};
-use crate::git::diff_parse::{Changed, PatchBudget, added_patch, parse_name_status, parse_numstat};
+use crate::git::diff_join::tracked_files;
+use crate::git::diff_parse::{PatchBudget, added_patch, parse_name_status, parse_numstat};
 use crate::git::diff_stream::{EXCLUDE_WORKTREES, stream_patches};
 use crate::git::repo::{current_branch, git, has_remote, require_repo};
 use crate::op_error::OpError;
@@ -70,43 +71,21 @@ async fn diff_files(dir: &Path, base: &str) -> Result<(Vec<DiffFile>, bool), OpE
     let truncated = changed.len() + untracked.len() > DIFF_FILE_CAP;
     let sections = stream_patches(dir, base, DIFF_FILE_CAP).await?;
     let mut budget = PatchBudget::default();
-    let mut files = Vec::new();
+    let changes = changed
+        .into_iter()
+        .map(|change| {
+            let counted = counts.get(&change.path).copied().flatten();
 
-    for (index, change) in changed.into_iter().take(DIFF_FILE_CAP).enumerate() {
-        let counts = counts.get(index).copied().flatten();
-        let section = sections.get(index);
-        let binary = counts.is_none() || section.is_some_and(|section| section.binary);
-        let patch = match section {
-            Some(section) => budget.settle(section.text.clone(), section.bytes, binary),
-            None => budget.settle(None, 0, binary),
-        };
-
-        files.push(tracked_file(change, counts, binary, patch));
-    }
+            (change, counted)
+        })
+        .collect();
+    let mut files = tracked_files(changes, sections, &mut budget);
 
     for path in untracked.into_iter().take(DIFF_FILE_CAP - files.len()) {
         files.push(untracked_file(dir, path, &mut budget));
     }
 
     Ok((files, truncated))
-}
-
-fn tracked_file(
-    change: Changed,
-    counts: Option<(u32, u32)>,
-    binary: bool,
-    patch: DiffPatch,
-) -> DiffFile {
-    let counts = if binary { None } else { counts };
-
-    DiffFile {
-        path: change.path,
-        old_path: change.old_path,
-        status: change.status,
-        additions: counts.map(|(added, _)| added),
-        deletions: counts.map(|(_, deleted)| deleted),
-        patch,
-    }
 }
 
 /* untracked files count as added */

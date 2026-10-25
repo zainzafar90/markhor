@@ -137,3 +137,30 @@ async fn diff_caps_files_and_skips_worktree_folders() {
 
     assert_eq!(error_code(&missing), "not_found");
 }
+
+#[tokio::test]
+async fn a_typechange_does_not_shift_the_patches_of_later_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+
+    std::fs::write(repo.join("0-file"), "plain\n").unwrap();
+    git(&repo, &["add", "-A"]);
+    git(&repo, &["commit", "-q", "-m", "plain file"]);
+
+    let project = open_project(&client, &repo).await;
+    let (chat, _) = new_chat(&client, project, "in_folder").await;
+
+    std::fs::remove_file(repo.join("0-file")).unwrap();
+    std::os::unix::fs::symlink("elsewhere", repo.join("0-file")).unwrap();
+    std::fs::write(repo.join("README.md"), "hello there\n").unwrap();
+
+    let value = diff(&client, chat).await;
+
+    assert_eq!(
+        file(&value, "README.md")["patch"]["text"],
+        "@@ -1 +1 @@\n-hello\n+hello there\n",
+        "git prints a typechange as two sections for one listed path"
+    );
+}

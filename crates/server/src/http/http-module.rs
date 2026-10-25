@@ -48,6 +48,8 @@ pub mod script_routes;
 pub mod settings_routes;
 #[path = "stash-routes.rs"]
 pub mod stash_routes;
+#[path = "turn-diff-routes.rs"]
+pub mod turn_diff_routes;
 #[path = "usage-routes.rs"]
 pub mod usage_routes;
 #[path = "warm-routes.rs"]
