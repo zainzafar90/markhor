@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 
 import { ApprovalChip } from "../approvals/approval-chip.tsx";
 import { PendingSends } from "../send/pending-sends.tsx";
@@ -12,6 +12,7 @@ import {
 } from "./transcript-hooks.ts";
 import type { TranscriptPhase } from "./transcript-phase.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
+import { groupSlots } from "./tool-groups.ts";
 import { TranscriptTail } from "./transcript-tail.tsx";
 import { useRunCommand } from "./use-run-command.ts";
 import { useTranscriptScroll } from "./use-transcript-scroll.ts";
@@ -83,7 +84,8 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
   const activeRunId = useActiveRunId(store);
   const awaiting = useNewestAwaiting(store) !== null;
   const runCommand = useRunCommand(store);
-  const scroll = useTranscriptScroll(store, order);
+  const slots = useMemo(() => groupSlots(order), [order]);
+  const scroll = useTranscriptScroll(store, order, slots);
   const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, onScroll } = scroll;
 
   return (
@@ -122,7 +124,11 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
                 data-focused={order[item.index] === focus ? "true" : undefined}
                 ref={virtualizer.measureElement}
               >
-                <BlockRow store={store} blockId={order[item.index] ?? ""} />
+                <BlockRow
+                  store={store}
+                  blockId={order[item.index] ?? ""}
+                  slot={slots.get(order[item.index] ?? "") ?? null}
+                />
               </div>
             ))}
           </div>

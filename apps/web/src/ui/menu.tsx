@@ -9,6 +9,7 @@ import {
 import { useFollowAnchor } from "./menu-follow-anchor.ts";
 import { placeElement, type Align } from "./placement.ts";
 import { isRovingKey, rovingIndex, typeaheadIndex } from "./roving-keys.ts";
+import { useMenuExit } from "./use-menu-exit.ts";
 
 export type MenuItem = {
   /* stable across label changes: the row's key */
@@ -32,9 +33,10 @@ export function Menu(props: {
 }): ReactElement {
   const menu = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const { items, anchor, align = "end" } = props;
+  const { items, anchor, align = "end", onClose } = props;
+  const { close, closing } = useMenuExit(menu, onClose);
 
-  useFollowAnchor(menu, anchor, align, props.onClose);
+  useFollowAnchor(menu, anchor, align, close);
 
   /* once per open: re-renders must not steal focus */
   const opened = useRef(false);
@@ -83,10 +85,15 @@ export function Menu(props: {
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     const current = buttons.current.findIndex((button) => button === document.activeElement);
 
+    if (closing.current) {
+      event.preventDefault();
+      return;
+    }
+
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      props.onClose(true);
+      close(true);
       return;
     }
 
@@ -118,7 +125,7 @@ export function Menu(props: {
       onKeyDown={onKeyDown}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
-          props.onClose(false);
+          close(false);
         }
       }}
     >
@@ -138,11 +145,11 @@ export function Menu(props: {
           className={item.danger ? "menu-item menu-item-danger" : "menu-item"}
           aria-disabled={item.disabled || undefined}
           onClick={() => {
-            if (item.disabled) {
+            if (item.disabled || closing.current) {
               return;
             }
 
-            props.onClose(false);
+            close(false);
             item.run();
           }}
         >

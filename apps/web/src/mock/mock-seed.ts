@@ -13,7 +13,21 @@ import type { MockApi } from "./mock-api.ts";
 
 export type SeedPlacement = { projectId: string; mode: ConversationMode };
 
-export type SeedTurn = { prompt: string; reply: string; reasoning?: string; tool?: boolean };
+export type SeedTool = { name: string; input: string; output: string };
+
+export type SeedTurn = {
+  prompt: string;
+  reply: string;
+  reasoning?: string;
+  tool?: boolean;
+  tools?: readonly SeedTool[];
+};
+
+const GLOB: SeedTool = {
+  name: "Glob",
+  input: '{"pattern":"src/*.ts"}',
+  output: "src/app.ts\nsrc/queue.ts\nsrc/transcript.ts",
+};
 
 const SENTENCES = [
   "The queue drains only after a completed run, so a failure pauses it until you resume.",
@@ -56,20 +70,23 @@ function turnBlocks(turn: SeedTurn, firstOrdinal: number): Block[] {
     bodies.push([reasoningBlockId(runId, 0), runId, { kind: "reasoning", text: turn.reasoning }]);
   }
 
-  if (turn.tool) {
-    const output = "src/app.ts\nsrc/queue.ts\nsrc/transcript.ts";
+  const tools = turn.tools ?? (turn.tool ? [GLOB] : []);
+
+  tools.forEach((spec, index) => {
+    const toolId = `t${index + 1}`;
     const tool: BlockBody = {
       kind: "tool",
-      tool_id: "t1",
-      name: "Glob",
-      input_preview: '{"pattern":"src/*.ts"}',
+      tool_id: toolId,
+      name: spec.name,
+      input_preview: spec.input,
       input_blob_id: null,
       is_error: false,
-      output_preview: output,
+      output_preview: spec.output,
       blob_id: null,
     };
-    bodies.push([toolBlockId(runId, "t1"), runId, tool]);
-  }
+
+    bodies.push([toolBlockId(runId, toolId), runId, tool]);
+  });
 
   bodies.push([textBlockId(runId, 0), runId, { kind: "assistant_text", text: turn.reply }]);
   bodies.push([

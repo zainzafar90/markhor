@@ -43,7 +43,8 @@
 
 .md-h5,
 .md-h6 {
-  color: var(--text-muted);
+  --veil-ink: var(--text-muted);
+  color: var(--veil-ink);
 }
 
 .md-list {
@@ -79,7 +80,8 @@
   margin: var(--md-gap) 0;
   padding: 0 0 0 var(--space-3);
   border-left: var(--md-quote-bar) solid var(--border-strong);
-  color: var(--text-muted);
+  --veil-ink: var(--text-muted);
+  color: var(--veil-ink);
 }
 
 .md-rule {
@@ -89,7 +91,8 @@
 }
 
 .md-link {
-  color: var(--tone-blue);
+  --veil-ink: var(--tone-blue);
+  color: var(--veil-ink);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 3px;

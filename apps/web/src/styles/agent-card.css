@@ -25,7 +25,7 @@
 }
 
 .agent-card-enter {
-  animation: agent-card-enter var(--motion) var(--ease-out) both;
+  animation: agent-card-enter var(--motion-enter) var(--ease-enter) both;
 }
 
 @keyframes agent-card-enter {
