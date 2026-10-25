@@ -117,6 +117,8 @@ pub fn fast_timeouts() -> Timeouts {
         silence: Duration::from_secs(5),
         interrupt_grace: Duration::from_millis(500),
         steer_hold: Duration::from_secs(3),
+        quiet: Duration::from_secs(1),
+        server_idle: Duration::from_secs(30),
     }
 }
 

@@ -1,5 +1,6 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::process::{Child, ChildStdout};
@@ -14,6 +15,7 @@ use crate::listen::listening_port;
 use crate::ready::wait_ready;
 use crate::server::{Live, ServerProcess};
 use crate::server_diagnostics::ServerDiagnostics;
+use crate::server_lease::Usage;
 
 const EXIT_SETTLE: Duration = Duration::from_millis(500);
 
@@ -59,12 +61,14 @@ pub fn spawn_server(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerP
 
     tokio::spawn(reap(child, group, reaper));
 
+    let usage = Arc::new(Usage::default());
     let startup = Startup {
         stdout,
         password,
         limit,
         exited: exited_rx.clone(),
         diagnostics,
+        usage: usage.clone(),
     };
 
     tokio::spawn(report_ready(startup, ready_tx, abort_tx));
@@ -73,6 +77,8 @@ pub fn spawn_server(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerP
         group: leader,
         ready: ready_rx,
         exited: exited_rx,
+        usage,
+        binary: None,
         _stop: stop_tx,
     })
 }
@@ -83,6 +89,7 @@ struct Startup {
     limit: Duration,
     exited: watch::Receiver<bool>,
     diagnostics: ServerDiagnostics,
+    usage: Arc<Usage>,
 }
 
 struct Reaper {
@@ -125,6 +132,7 @@ async fn connect(startup: Startup) -> Result<Live, String> {
         },
         exited: startup.exited,
         diagnostics: startup.diagnostics,
+        usage: startup.usage,
     };
 
     wait_ready(&live, deadline.saturating_duration_since(Instant::now())).await?;

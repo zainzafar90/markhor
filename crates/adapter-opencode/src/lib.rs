@@ -10,6 +10,10 @@ mod bus;
 mod context_window;
 mod dedupe;
 mod drive;
+#[path = "drive-quiet.rs"]
+mod drive_quiet;
+#[path = "drive-step.rs"]
+mod drive_step;
 mod ending;
 mod failure;
 mod form;
@@ -46,7 +50,11 @@ mod rfc3339;
 mod server;
 #[path = "server-diagnostics.rs"]
 mod server_diagnostics;
+#[path = "server-lease.rs"]
+mod server_lease;
 mod server_start;
+#[path = "session-busy.rs"]
+mod session_busy;
 mod setup;
 mod sse;
 #[path = "steer-drive.rs"]
