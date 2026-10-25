@@ -6,6 +6,7 @@ import { CloseIcon } from "../art/icon.tsx";
 import { ContextCard } from "../context/context-card.tsx";
 import { useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
+import { ScriptsCard } from "../scripts/scripts-card.tsx";
 import { worktreesQuery } from "../worktrees/use-worktrees.ts";
 import { ChangesCard } from "./changes-card.tsx";
 import { SessionDetails } from "./session-details.tsx";
@@ -57,6 +58,7 @@ export function SessionPanel(props: {
           branch={branch}
           base={base}
         />
+        {projectId && <ScriptsCard conversationId={conversationId} projectId={projectId} />}
         <ContextCard
           key={conversationId}
           conversationId={conversationId}

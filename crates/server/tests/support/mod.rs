@@ -26,6 +26,8 @@ pub mod question;
 pub mod recovery;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
+#[path = "test-script-flow.rs"]
+pub mod script_flow;
 #[path = "test-seed.rs"]
 pub mod seed;
 #[path = "test-server.rs"]

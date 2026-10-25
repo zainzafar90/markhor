@@ -64,6 +64,6 @@ async fn a_v6_database_gains_questions_and_keeps_history() {
         )
         .unwrap();
 
-    assert_eq!(version, 16);
+    assert_eq!(version, 17);
     assert_eq!(questions, 1);
 }

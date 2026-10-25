@@ -30,7 +30,10 @@ export type PaletteInputs = {
 };
 
 /* derived each render so disabled rows are never stale */
-export function paletteActionState(inputs: PaletteInputs): ActionState {
+export function paletteActionState(
+  inputs: PaletteInputs,
+  projectOf: (conversationId: string) => string | null,
+): ActionState {
   const chatOpen = inputs.view.kind === "chat" && inputs.selected !== null;
   let panel: ActionState["panel"] = "unavailable";
 
@@ -38,10 +41,19 @@ export function paletteActionState(inputs: PaletteInputs): ActionState {
     panel = inputs.panelOpen ? "open" : "closed";
   }
 
-  return { hasProjects: inputs.hasProjects, panel, newChatKeys: inputs.newChatKeys };
+  const chat =
+    chatOpen && inputs.selected !== null
+      ? { conversationId: inputs.selected, projectId: projectOf(inputs.selected) }
+      : null;
+
+  return { hasProjects: inputs.hasProjects, panel, newChatKeys: inputs.newChatKeys, chat };
 }
 
-export function paletteCommands(inputs: PaletteInputs): PaletteCommands {
+/* scripts start through the panel's launcher */
+export function paletteCommands(
+  inputs: PaletteInputs,
+  startScript: (conversationId: string, name: string) => void,
+): PaletteCommands {
   const toChat = (): void => {
     if (inputs.view.kind !== "chat") {
       inputs.showView({ kind: "chat" });
@@ -111,6 +123,22 @@ export function paletteCommands(inputs: PaletteInputs): PaletteCommands {
       }
 
       inputs.showSettings();
+    },
+    openFile(path) {
+      if (inputs.selected !== null) {
+        inputs.setDialog({ kind: "file", conversationId: inputs.selected, path });
+      }
+    },
+    runScript(name) {
+      if (inputs.selected === null) {
+        return;
+      }
+
+      if (!inputs.panelOpen) {
+        inputs.togglePanel();
+      }
+
+      startScript(inputs.selected, name);
     },
   };
 }

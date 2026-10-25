@@ -1,0 +1,14 @@
+{
+  "scripts": [
+    {
+      "name": "setup",
+      "command": "pnpm install",
+      "timeout_secs": 600
+    },
+    {
+      "name": "test",
+      "command": "cargo test --workspace",
+      "timeout_secs": 1800
+    }
+  ]
+}

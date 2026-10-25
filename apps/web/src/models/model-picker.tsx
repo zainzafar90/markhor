@@ -6,6 +6,8 @@ import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { DEFAULT_MODEL, listNote, modelChoices, modelLabel } from "./model-choices.ts";
 import { ModelCustomInput } from "./model-custom-input.tsx";
+import { modelMenuItems } from "./model-menu-items.ts";
+import { useModelFavourites } from "./use-model-favourites.ts";
 import type { ChatModel } from "./use-chat-model.ts";
 import { useModelList } from "./use-model-list.ts";
 import "../styles/model-picker.css";
@@ -36,20 +38,27 @@ export function ModelPicker(props: {
   const label = modelLabel(choices, chat.shown);
   const note = listNote(list);
   const saving = chat.change.kind === "saving";
+  const favourites = useModelFavourites(wanted);
 
-  const items: MenuItem[] = choices.map((choice) => ({
-    id: `model:${choice.id}`,
-    label: choice.label,
-    hint: choice.hint ?? undefined,
-    checked: choice.id === chat.shown,
+  const items: MenuItem[] = modelMenuItems({
+    harness: props.harness,
+    choices,
+    shown: chat.shown,
+    favourites: favourites.list,
+    choose: chat.choose,
+    star: (model, favourite) => favourites.set(props.harness, model, favourite),
+  }).map((item) => ({
+    ...item,
     run: () => {
-      chat.choose(choice.id);
+      item.run();
       trigger.current?.focus();
     },
   }));
 
-  if (note !== null) {
-    items.push({ id: "note", label: note, disabled: true, run: () => undefined });
+  for (const problem of [note, favourites.problem]) {
+    if (problem !== null) {
+      items.push({ id: `note:${problem}`, label: problem, disabled: true, run: () => undefined });
+    }
   }
 
   items.push({ id: "custom", label: "Custom model id…", run: () => setCustom(true) });
@@ -76,6 +85,7 @@ export function ModelPicker(props: {
         onClick={() => {
           setWanted(true);
           refresh();
+          favourites.refresh();
           setCustom(false);
           setOpen(true);
         }}

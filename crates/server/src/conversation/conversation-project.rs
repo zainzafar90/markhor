@@ -14,6 +14,7 @@ use crate::conversation::settings::requested_subagents;
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::project::row::{find_project, live_project};
+use crate::scripts::start::begin_setup;
 use crate::worktree::add::add_worktree;
 use crate::worktree::row::insert_worktree;
 
@@ -69,10 +70,11 @@ pub async fn create_project_chat(
         }
     };
 
-    ctx.store
+    let (reply, setup) = ctx
+        .store
         .write(move |tx| {
             if let Some(reply) = replay(tx, meta, &body, harness)? {
-                return Ok(reply);
+                return Ok((reply, None));
             }
 
             live_project(tx, project_id)?;
@@ -101,6 +103,8 @@ pub async fn create_project_chat(
 
             insert(tx, meta, &body, &stored, &at)?;
 
+            let mut setup = None;
+
             if let Some(facts) = facts {
                 insert_worktree(tx, body.conversation_id, &facts, &at)?;
                 append(
@@ -109,9 +113,17 @@ pub async fn create_project_chat(
                     &at,
                     chat_event(body.conversation_id, Event::WorktreeCreated(facts)),
                 )?;
+                setup = begin_setup(tx, body.conversation_id)?;
             }
 
-            Ok(reply(meta, body.conversation_id, false, stored))
+            Ok((reply(meta, body.conversation_id, false, stored), setup))
         })
-        .await
+        .await?;
+
+    /* after commit; failure never blocks the chat */
+    if let Some(job) = setup {
+        ctx.scripts.launch(job);
+    }
+
+    Ok(reply)
 }

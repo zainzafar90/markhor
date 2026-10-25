@@ -35,7 +35,7 @@ async fn a_v15_server_upgrades_with_an_empty_push_table_and_keeps_its_chats() {
         )
         .unwrap();
 
-    assert_eq!((version, chats), (16, 1));
+    assert_eq!((version, chats), (17, 1));
     assert_eq!(
         server
             .client()

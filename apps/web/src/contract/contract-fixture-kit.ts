@@ -16,6 +16,7 @@ import {
   readProjectReply,
   readUpdateProject,
 } from "./project-contract.ts";
+import { TOOL_READERS } from "./tool-fixture-kit.ts";
 import { readLimitsReply } from "./usage-limits-contract.ts";
 import { readChatUsageReply, readUsageSummaryReply } from "./usage-summary-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
@@ -45,6 +46,7 @@ const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
 };
 
 const USAGE_READERS: Record<string, (value: unknown) => unknown> = {
+  ...TOOL_READERS,
   "block-compaction.json": (value) => readBlock(value, "block"),
   "conversation-mark-seen.json": readMarkChange,
   "conversation-mark-snooze.json": readMarkChange,

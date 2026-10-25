@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -21,6 +22,7 @@ import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { readDraft, writeDraft } from "./composer-draft.ts";
+import { registerInserter, withSnippet } from "./composer-insert.ts";
 import { ComposerContext } from "./composer-context.tsx";
 import { sendChatMessage } from "./composer-send.ts";
 
@@ -53,6 +55,21 @@ export function Composer(props: {
     setText(next);
     writeDraft(props.conversationId, next);
   }
+
+  useEffect(
+    () =>
+      registerInserter(props.conversationId, (snippet) => {
+        setText((current) => {
+          const next = withSnippet(current, snippet);
+
+          writeDraft(props.conversationId, next);
+          return next;
+        });
+        /* after a closing dialog restores focus */
+        requestAnimationFrame(() => input.current?.focus());
+      }),
+    [props.conversationId],
+  );
 
   function send(event?: FormEvent): void {
     event?.preventDefault();

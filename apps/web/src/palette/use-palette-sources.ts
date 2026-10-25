@@ -1,6 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { useFolderFiles, type FilesLoad } from "../files/use-folder-files.ts";
+import { projectScriptsQuery } from "../scripts/script-queries.ts";
+import { scriptItems } from "../scripts/script-palette-items.ts";
 import type { SearchState } from "../search/search-client.ts";
 import { useSearch } from "../search/use-search.ts";
 import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
@@ -9,7 +13,7 @@ import { useThemeState } from "../theme/use-theme-choice.ts";
 import { actionItems, SETTING_ITEMS, type ActionState } from "./palette-actions.ts";
 import type { PaletteMenu } from "./palette-item.ts";
 import { messageQuery, type PaletteSources } from "./palette-model.ts";
-import type { ProjectsLoad } from "./palette-note.ts";
+import type { NoteRetry, ProjectsLoad } from "./palette-note.ts";
 import { chatItems, hitItems, projectItems, themeItems } from "./palette-sources.ts";
 import { usePaletteProjects } from "./use-palette-projects.ts";
 
@@ -17,7 +21,8 @@ export type PaletteData = {
   sources: PaletteSources;
   messages: SearchState;
   projects: ProjectsLoad;
-  retry(what: "messages" | "projects"): void;
+  files: FilesLoad;
+  retry(what: NoteRetry): void;
 };
 
 /* local items need no network; messages are debounced */
@@ -42,7 +47,18 @@ export function usePaletteSources(
   );
   const projects = useMemo(() => projectItems(envs), [envs]);
   const themes = useMemo(() => themeItems([...namedThemes(), ...theme.custom]), [theme.custom]);
-  const actionRows = useMemo(() => actionItems(actions), [actions]);
+  const chatId = actions.chat?.conversationId ?? null;
+  const projectId = actions.chat?.projectId ?? null;
+  const folder = useFolderFiles(chatId, menu === "files");
+  const scripts = useQuery({
+    ...projectScriptsQuery(session, projectId),
+    enabled: projectId !== null,
+  });
+  const scriptRows = scripts.data;
+  const actionRows = useMemo(
+    () => [...actionItems(actions), ...scriptItems(scriptRows ?? [])],
+    [actions, scriptRows],
+  );
   const text = messageQuery(menu, query);
   const { update } = search;
 
@@ -60,14 +76,31 @@ export function usePaletteSources(
     [search.state, text, session.environment.key, index],
   );
   const sources = useMemo(
-    () => ({ actions: actionRows, chats, projects, settings: SETTING_ITEMS, themes, hits }),
-    [actionRows, chats, projects, themes, hits],
+    () => ({
+      actions: actionRows,
+      chats,
+      projects,
+      settings: SETTING_ITEMS,
+      themes,
+      hits,
+      files: folder.items,
+    }),
+    [actionRows, chats, projects, themes, hits, folder.items],
   );
 
   return {
     sources,
     messages: search.state,
     projects: palette.load,
-    retry: (what) => (what === "messages" ? search.retry() : palette.retry()),
+    files: folder.load,
+    retry: (what) => {
+      if (what === "files") {
+        folder.retry();
+      } else if (what === "messages") {
+        search.retry();
+      } else {
+        palette.retry();
+      }
+    },
   };
 }

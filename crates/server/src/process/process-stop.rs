@@ -76,7 +76,7 @@ fn stop_owned(
 }
 
 /* false: no process is left in the group */
-fn signal_group(pgid: libc::pid_t, signal: libc::c_int) -> Result<bool, String> {
+pub fn signal_group(pgid: libc::pid_t, signal: libc::c_int) -> Result<bool, String> {
     /* SAFETY: pgid is checked above 1 */
     let sent = unsafe { libc::killpg(pgid, signal) };
 

@@ -15,6 +15,7 @@ use crate::adapter_select::Adapters;
 use crate::command::submit::SubmitContext;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
+use crate::files::cache::FileCache;
 use crate::http::router::build_router;
 use crate::op_error::OpError;
 use crate::peer::client::PeerClient;
@@ -23,6 +24,7 @@ use crate::push::hub::PushHub;
 use crate::push::watch::watch_events;
 use crate::run::boot::recover_at_boot;
 use crate::run::reconcile::{Reconciler, reconcile_all};
+use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
 use crate::store::handle::Store;
 use crate::store::lock::{DataDirLock, lock_data_dir};
@@ -112,6 +114,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         limits_probe: Default::default(),
         warm: warm.clone(),
         push: push.clone(),
+        scripts: ScriptRunner::new(store.clone(), shutdown_rx.clone()),
+        files: FileCache::default(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)

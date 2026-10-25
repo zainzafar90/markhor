@@ -1,0 +1,16 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "project_id": "01920000-0000-7000-8000-000000001001",
+  "scripts": [
+    {
+      "name": "setup",
+      "command": "pnpm install",
+      "timeout_secs": 600
+    },
+    {
+      "name": "test",
+      "command": "cargo test --workspace",
+      "timeout_secs": 1800
+    }
+  ]
+}
