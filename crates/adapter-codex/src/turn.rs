@@ -128,13 +128,13 @@ pub async fn run_turn(setup: TurnSetup) {
         .flatten();
     let end = match outcome {
         Outcome::Stopped(Stop::Turn(end)) => Some(end),
-        Outcome::Stopped(Stop::Reject(end)) => Some(explained(end, None, &stderr)),
+        Outcome::Stopped(Stop::Reject(end)) => Some(explained(end, None, &stderr).await),
         Outcome::NoResult(reason) => {
             resolve_written(&mut driver, &timeouts).await;
 
             let end = end_without_result(driver.facts, reason);
 
-            Some(explained(end, exited, &stderr))
+            Some(explained(end, exited, &stderr).await)
         }
         Outcome::AdapterGone => Some(TurnEnd::new(
             TurnEndStatus::Interrupted,

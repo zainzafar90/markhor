@@ -1,6 +1,7 @@
 use std::process::ExitStatus;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use std::time::Duration;
 
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::run_end::EndReason;
 use zenro_contract::stderr_tail::{StderrTail, exit_text};
 
@@ -81,11 +82,17 @@ pub fn end_without_result(facts: TurnFacts, timeout: Option<String>) -> TurnEnd 
     TurnEnd::new(TurnEndStatus::Unknown, Some(error))
 }
 
+/* detached tools may hold stderr open */
+const STDERR_SETTLE: Duration = Duration::from_millis(500);
+
 /* a crash says how it exited and why */
-pub fn explained(mut end: TurnEnd, exited: Option<ExitStatus>, tail: &StderrTail) -> TurnEnd {
+pub async fn explained(mut end: TurnEnd, exited: Option<ExitStatus>, tail: &StderrTail) -> TurnEnd {
     let Some(error) = end.error.take() else {
         return end;
     };
+
+    tail.settled(STDERR_SETTLE).await;
+
     let error = match exited.filter(|status| !status.success()) {
         Some(status) => format!("{error} ({})", exit_text(Some(status))),
         None => error,
