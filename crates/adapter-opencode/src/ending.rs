@@ -79,6 +79,10 @@ pub fn native_end(native: Native, interrupted: bool) -> TurnEnd {
             reason: failure.reason,
             ..TurnEnd::new(TurnEndStatus::Failed, Some(failure.message()))
         },
+        Native::GaveUp(failure) => TurnEnd {
+            reason: failure.reason,
+            ..TurnEnd::new(TurnEndStatus::Failed, failure.text)
+        },
     }
 }
 

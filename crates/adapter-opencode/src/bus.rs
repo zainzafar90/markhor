@@ -14,6 +14,8 @@ pub enum Native {
     Succeeded,
     Failed(Failure),
     Interrupted,
+    /* Zenro stopped a provider retry storm */
+    GaveUp(Failure),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -32,6 +34,10 @@ pub enum BusEvent {
     /* the session's running total */
     SessionTotal(Tokens),
     Compacted,
+    Retry {
+        attempt: u64,
+        failure: Failure,
+    },
     Delta {
         message: String,
         kind: Kind,

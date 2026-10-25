@@ -6,6 +6,7 @@ use zenro_contract::adapter::{
 use zenro_contract::ids::NativeSessionId;
 
 use crate::adapter::Timeouts;
+use crate::bus::Native;
 use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome, became_true};
 use crate::ending::{TurnEnd, end_without_result, native_end};
@@ -103,7 +104,13 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
     };
 
     let end = match outcome {
-        Outcome::Native(native) => Some(native_end(native, driver.facts.interrupted)),
+        Outcome::Native(native) => {
+            if matches!(native, Native::GaveUp(_)) {
+                driver.interrupt_native();
+            }
+
+            Some(native_end(native, driver.facts.interrupted))
+        }
         Outcome::Rejected(reason) => Some(TurnEnd::new(TurnEndStatus::Failed, Some(reason))),
         Outcome::NoResult(reason) => {
             driver.resolve_prompt().await;
