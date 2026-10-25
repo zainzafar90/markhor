@@ -105,18 +105,28 @@ function readOpenUrl(
   });
 }
 
-export async function startZenro(artifacts: Artifacts, dataDir: string): Promise<ZenroServer> {
+/* logLines: info-level stderr lines, kept as they come */
+export async function startZenro(
+  artifacts: Artifacts,
+  dataDir: string,
+  logLines: string[] | null = null,
+): Promise<ZenroServer> {
   const args = ["serve", "--harness", "fake", "--bind", "127.0.0.1:0"];
+  const level = logLines === null ? "warn" : "info";
   const child = spawn(
     artifacts.zenro,
     [...args, "--data-dir", dataDir, "--web-dir", artifacts.webDir],
-    { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RUST_LOG: "warn" } },
+    { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, RUST_LOG: level } },
   );
   let stderr = "";
 
   child.stderr.on("data", (chunk: Buffer) => {
     stderr = (stderr + chunk.toString()).slice(-4_000);
   });
+
+  if (logLines !== null) {
+    createInterface({ input: child.stderr }).on("line", (line) => logLines.push(line));
+  }
 
   const stop = async (): Promise<void> => {
     child.kill("SIGTERM");
