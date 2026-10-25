@@ -4,15 +4,17 @@ use zenro_contract::adapter::{
     AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnEndStatus, TurnRequest,
 };
 use zenro_contract::ids::NativeSessionId;
+use zenro_contract::run_end::RunNotice;
 
 use crate::adapter::Timeouts;
+use crate::bus::Native;
 use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome, became_true};
 use crate::ending::{TurnEnd, end_without_result, native_end};
 use crate::model_list::PROBE_LIMIT;
+use crate::prompt_api::first_input;
 use crate::server::Starting;
 use crate::setup::{Prepared, prepare};
-use crate::steer_inbox::Steering;
 
 pub struct TurnSetup {
     pub request: TurnRequest,
@@ -47,13 +49,13 @@ pub async fn run_turn(setup: TurnSetup) {
     let prepared = tokio::select! {
         prepared = prepare(server, &request, &rules, &timeouts) => prepared,
         true = became_true(&mut interrupt) => {
-            send(&events, TurnEnd::new(TurnEndStatus::Interrupted, None).into_event()).await;
+            send_end(&events, TurnEnd::new(TurnEndStatus::Interrupted, None)).await;
 
             return;
         }
         _ = events.closed() => return,
         Err(_) = shutdown.changed() => {
-            send(&events, adapter_gone().into_event()).await;
+            send_end(&events, adapter_gone()).await;
 
             return;
         }
@@ -64,18 +66,19 @@ pub async fn run_turn(setup: TurnSetup) {
         stream,
         api,
         model,
+        lost,
     } = match prepared {
         Ok(prepared) => prepared,
         Err(reason) => {
-            send(
-                &events,
-                TurnEnd::new(TurnEndStatus::Failed, Some(reason)).into_event(),
-            )
-            .await;
+            send_end(&events, TurnEnd::new(TurnEndStatus::Failed, Some(reason))).await;
 
             return;
         }
     };
+
+    if lost && !send(&events, AdapterEvent::Notice(RunNotice::context_lost())).await {
+        return;
+    }
 
     let started = AdapterEvent::SessionStarted {
         native_session_id: NativeSessionId(api.session.clone()),
@@ -86,14 +89,7 @@ pub async fn run_turn(setup: TurnSetup) {
         return;
     }
 
-    /* compaction never takes steers */
-    let (prompt, steering) = if request.compacts() {
-        (tokio::spawn(api.clone().compact()), Steering::new(None))
-    } else {
-        let prompt = api.clone().prompt(request.text.clone(), files);
-
-        (tokio::spawn(prompt), Steering::new(Some(steers)))
-    };
+    let (prompt, steering) = first_input(&api, &request, files, steers);
     let mut driver = Driver::new(
         api,
         live,
@@ -119,13 +115,27 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
     };
 
     let end = match outcome {
-        Outcome::Native(native) => Some(native_end(native, driver.facts.interrupted)),
+        Outcome::Native(native) => {
+            if matches!(native, Native::GaveUp(_)) {
+                driver.interrupt_native();
+            }
+
+            Some(native_end(native, driver.facts.interrupted))
+        }
         Outcome::Rejected(reason) => Some(TurnEnd::new(TurnEndStatus::Failed, Some(reason))),
         Outcome::NoResult(reason) => {
             driver.resolve_prompt().await;
             driver.interrupt_native();
 
-            Some(end_without_result(driver.facts, reason))
+            let mut end = end_without_result(driver.facts, reason);
+
+            if driver.live.is_gone() {
+                end.error = end
+                    .error
+                    .map(|error| driver.live.diagnostics.explain(&error));
+            }
+
+            Some(end)
         }
         Outcome::InterruptTimedOut => Some(TurnEnd::new(TurnEndStatus::Interrupted, None)),
         Outcome::AdapterGone => Some(adapter_gone()),
@@ -154,7 +164,15 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
         }
     }
 
-    send(&driver.events, end.into_event()).await;
+    send_end(&driver.events, end).await;
+}
+
+async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: TurnEnd) {
+    for event in end.into_events() {
+        if !send(events, event).await {
+            return;
+        }
+    }
 }
 
 fn adapter_gone() -> TurnEnd {

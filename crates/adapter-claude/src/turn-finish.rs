@@ -1,0 +1,127 @@
+use std::sync::Arc;
+
+use tokio::sync::mpsc;
+use tokio::time::timeout;
+use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
+use zenro_contract::stderr_tail::exit_text;
+use zenro_contract::warm::Parking;
+
+use crate::adapter::Timeouts;
+use crate::agent_process::{ClaudeProcess, settled_stderr, stop_process};
+use crate::drive::{Driver, Outcome};
+use crate::ending::{TurnEnd, end_without_result};
+use crate::normalize::Stop;
+use crate::parked_agent::ParkedClaude;
+use crate::stdin::StdinLink;
+
+pub type Parked<'a> = (
+    &'a Arc<Parking<ParkedClaude>>,
+    &'a mpsc::Sender<AdapterEvent>,
+    Timeouts,
+);
+
+/* park clean ends; otherwise stop and report */
+pub async fn finish(
+    request: &TurnRequest,
+    mut process: ClaudeProcess,
+    mut driver: Driver,
+    outcome: Outcome,
+    (parking, events, timeouts): Parked<'_>,
+) {
+    let parkable = request.keep_warm && !driver.plan_switched && driver.steering.settled();
+
+    process.stdin = std::mem::replace(&mut driver.stdin, StdinLink::closed());
+    process.carry = std::mem::take(&mut driver.carry);
+    process.carry.model = driver.normalizer.model().map(str::to_owned);
+    process.carry.wake_open = false;
+
+    if parkable && completed_by_agent(&outcome) && process.alive() {
+        let parked = ParkedClaude::park(process, timeouts);
+        let end = AdapterEvent::Ended {
+            status: TurnEndStatus::Completed,
+            error: None,
+        };
+
+        parking
+            .park_and_report(request.conversation_id, parked, events, end)
+            .await;
+
+        return;
+    }
+
+    let ClaudeProcess {
+        mut child,
+        group,
+        mut stdin,
+        stderr,
+        stderr_drain,
+        ..
+    } = process;
+
+    stdin.close();
+
+    /* an unread steer must not run later */
+    if !matches!(outcome, Outcome::Stopped(Stop::Result(_))) || !driver.steering.settled() {
+        group.kill();
+    }
+
+    stop_process(&mut child, group, &timeouts).await;
+
+    let end = match outcome {
+        Outcome::Stopped(Stop::Result(end) | Stop::Reject(end)) => Some(end),
+        Outcome::NoResult(reason) => {
+            if !driver.written_known {
+                driver.facts.prompt_written = written_in_time(&mut stdin, &timeouts).await;
+            }
+
+            let exited = reason
+                .is_none()
+                .then(|| exit_text(child.try_wait().ok().flatten()));
+            let tail = settled_stderr(&stderr, stderr_drain, timeouts.kill_grace).await;
+            let mut end = end_without_result(driver.facts, reason);
+
+            if end.status != TurnEndStatus::Interrupted {
+                end.error = end.error.map(|error| match &exited {
+                    Some(exited) => tail.explain(&format!("{error} ({exited})")),
+                    None => tail.explain(&error),
+                });
+            }
+
+            Some(end)
+        }
+        Outcome::AdapterGone => Some(TurnEnd::new(
+            TurnEndStatus::Interrupted,
+            Some("adapter shut down".into()),
+        )),
+        Outcome::ConsumerGone => None,
+    };
+
+    send_end(events, end).await;
+}
+
+fn completed_by_agent(outcome: &Outcome) -> bool {
+    matches!(
+        outcome,
+        Outcome::Stopped(Stop::Result(end)) if end.status == TurnEndStatus::Completed
+    )
+}
+
+pub async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
+    let Some(end) = end else {
+        return;
+    };
+
+    for event in end.into_events() {
+        if events.send(event).await.is_err() {
+            tracing::debug!("turn ended after its receiver closed");
+
+            return;
+        }
+    }
+}
+
+async fn written_in_time(stdin: &mut StdinLink, timeouts: &Timeouts) -> bool {
+    let written = timeout(timeouts.kill_grace, &mut stdin.written).await;
+
+    matches!(written, Ok(Ok(true)))
+}

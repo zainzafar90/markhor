@@ -28,6 +28,10 @@ pub mod question;
 pub mod recovery;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
+#[path = "test-schema-undo-attachments.rs"]
+pub mod schema_undo_attachments;
+#[path = "test-schema-undo-inputs.rs"]
+pub mod schema_undo_inputs;
 #[path = "test-schema-undo-recent.rs"]
 pub mod schema_undo_recent;
 #[path = "test-script-flow.rs"]

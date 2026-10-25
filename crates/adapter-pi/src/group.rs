@@ -1,4 +1,5 @@
 use std::io;
+use std::process::ExitStatus;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -20,6 +21,7 @@ pub struct ProcessGroup {
     id: libc::pid_t,
     /* false once reaped or its exit unwatchable */
     owned: AtomicBool,
+    exit: Option<ExitStatus>,
 }
 
 impl ProcessGroup {
@@ -36,6 +38,7 @@ impl ProcessGroup {
             child,
             id,
             owned: AtomicBool::new(true),
+            exit: None,
         })
     }
 
@@ -49,6 +52,11 @@ impl ProcessGroup {
             self.child.stdout.take(),
             self.child.stderr.take(),
         )
+    }
+
+    /* known only after the reap */
+    pub fn exit_status(&self) -> Option<ExitStatus> {
+        self.exit
     }
 
     pub fn owned(&self) -> bool {
@@ -106,8 +114,9 @@ impl ProcessGroup {
 
     pub async fn reap(&mut self, bound: Duration) -> Cleanup {
         let cleanup = match timeout(bound, self.child.wait()).await {
-            Ok(Ok(_)) => {
+            Ok(Ok(status)) => {
                 self.owned.store(false, Ordering::SeqCst);
+                self.exit = Some(status);
 
                 return Cleanup::Reaped;
             }

@@ -66,5 +66,6 @@ fn ended(status: RunEndStatus, error: Option<&str>) -> RunOutcome {
     RunOutcome::Ended {
         status,
         error: error.map(str::to_owned),
+        reason: None,
     }
 }

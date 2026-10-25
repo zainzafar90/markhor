@@ -3,6 +3,7 @@ use zenro_contract::attachment::AttachmentRef;
 use zenro_contract::block::{approval_block_id, run_status_block_id, tool_block_id};
 use zenro_contract::event::{EventEnvelope, RunEndStatus};
 use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, ConversationId, RunId, Seq};
+use zenro_contract::run_end::{EndReason, NoticeKind};
 
 use crate::history::block_write::{
     BlockRow, ToolOutput, append_block_text, block_exists, insert_block, set_tool_output,
@@ -10,6 +11,7 @@ use crate::history::block_write::{
 use crate::op_error::OpError;
 use crate::queue::state::insert_user_block;
 use crate::rebuild::state::one_approval;
+use crate::run::notice::forget_lost_session;
 use crate::run::record::end_status_text;
 
 pub struct EventRow {
@@ -124,14 +126,33 @@ pub fn end_block(
     row: &EventRow,
     status: RunEndStatus,
     error: Option<String>,
+    reason: Option<EndReason>,
 ) -> Result<(), OpError> {
     let block = BlockRow {
         run_status: Some(end_status_text(status)),
         error,
+        end_reason: reason.map(EndReason::as_str),
         ..row.block(run_status_block_id(row.run()?), "run_status")
     };
 
     insert_block(conn, row.conversation_id, block)
+}
+
+/* mirrors record_notice, lost session included */
+pub fn notice_block(
+    conn: &Connection,
+    row: &EventRow,
+    block_id: BlockId,
+    kind: NoticeKind,
+    text: String,
+) -> Result<(), OpError> {
+    let block = BlockRow {
+        text: Some(text),
+        ..row.block(block_id, "notice")
+    };
+
+    insert_block(conn, row.conversation_id, block)?;
+    forget_lost_session(conn, row.conversation_id, row.command()?, kind)
 }
 
 pub fn compaction_block(

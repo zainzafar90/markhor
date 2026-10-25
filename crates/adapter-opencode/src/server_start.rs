@@ -2,10 +2,9 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::time::Duration;
 
-use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, ChildStderr, ChildStdout};
+use tokio::process::{Child, ChildStdout};
 use tokio::sync::{oneshot, watch};
-use tokio::time::Instant;
+use tokio::time::{Instant, timeout};
 
 use crate::auth::{basic_authorization, new_password};
 use crate::group::ProcessGroup;
@@ -14,6 +13,9 @@ use crate::launch::serve_command;
 use crate::listen::listening_port;
 use crate::ready::wait_ready;
 use crate::server::{Live, ServerProcess};
+use crate::server_diagnostics::ServerDiagnostics;
+
+const EXIT_SETTLE: Duration = Duration::from_millis(500);
 
 pub fn spawn_server(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerProcess, String> {
     let password = new_password();
@@ -35,8 +37,10 @@ pub fn spawn_server(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerP
         }
     };
 
+    let diagnostics = ServerDiagnostics::default();
+
     if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(log_stderr(stderr, password.clone()));
+        tokio::spawn(diagnostics.clone().drain(stderr, password.clone()));
     }
 
     let stdout = child.stdout.take();
@@ -46,13 +50,21 @@ pub fn spawn_server(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerP
     let (abort_tx, abort_rx) = oneshot::channel();
     let (ready_tx, ready_rx) = watch::channel(None);
 
-    tokio::spawn(reap(child, group, stop_rx, abort_rx, exited_tx));
+    let reaper = Reaper {
+        stop: stop_rx,
+        abort: abort_rx,
+        exited: exited_tx,
+        diagnostics: diagnostics.clone(),
+    };
+
+    tokio::spawn(reap(child, group, reaper));
 
     let startup = Startup {
         stdout,
         password,
         limit,
         exited: exited_rx.clone(),
+        diagnostics,
     };
 
     tokio::spawn(report_ready(startup, ready_tx, abort_tx));
@@ -70,6 +82,14 @@ struct Startup {
     password: String,
     limit: Duration,
     exited: watch::Receiver<bool>,
+    diagnostics: ServerDiagnostics,
+}
+
+struct Reaper {
+    stop: oneshot::Receiver<()>,
+    abort: oneshot::Receiver<()>,
+    exited: watch::Sender<bool>,
+    diagnostics: ServerDiagnostics,
 }
 
 async fn report_ready(
@@ -77,13 +97,17 @@ async fn report_ready(
     ready: watch::Sender<Option<Result<Live, String>>>,
     abort: oneshot::Sender<()>,
 ) {
+    let diagnostics = startup.diagnostics.clone();
+    let mut exited = startup.exited.clone();
     let result = connect(startup).await;
 
     if result.is_err() {
+        /* a dying server's status explains the failure */
+        let _ = timeout(EXIT_SETTLE, exited.wait_for(|gone| *gone)).await;
         let _ = abort.send(());
     }
 
-    ready.send_replace(Some(result));
+    ready.send_replace(Some(result.map_err(|error| diagnostics.explain(&error))));
 }
 
 async fn connect(startup: Startup) -> Result<Live, String> {
@@ -100,6 +124,7 @@ async fn connect(startup: Startup) -> Result<Live, String> {
             authorization: basic_authorization(&startup.password),
         },
         exited: startup.exited,
+        diagnostics: startup.diagnostics,
     };
 
     wait_ready(&live, deadline.saturating_duration_since(Instant::now())).await?;
@@ -107,44 +132,21 @@ async fn connect(startup: Startup) -> Result<Live, String> {
     Ok(live)
 }
 
-async fn reap(
-    mut child: Child,
-    group: ProcessGroup,
-    mut stop: oneshot::Receiver<()>,
-    mut abort: oneshot::Receiver<()>,
-    exited: watch::Sender<bool>,
-) {
+async fn reap(mut child: Child, group: ProcessGroup, mut reaper: Reaper) {
     tokio::select! {
-        status = child.wait() => tracing::warn!(?status, "opencode server exited"),
-        _ = &mut stop => tracing::debug!("stopping opencode server"),
-        Ok(()) = &mut abort => tracing::debug!("opencode server failed to start"),
+        status = child.wait() => {
+            tracing::warn!(?status, "opencode server exited");
+            reaper.diagnostics.exited(status.ok());
+        }
+        _ = &mut reaper.stop => tracing::debug!("stopping opencode server"),
+        Ok(()) = &mut reaper.abort => tracing::debug!("opencode server failed to start"),
     }
 
-    exited.send_replace(true);
+    reaper.exited.send_replace(true);
     group.kill();
 
     match child.wait().await {
         Ok(_) => group.release(),
         Err(error) => tracing::warn!(%error, "could not reap opencode server"),
-    }
-}
-
-async fn log_stderr(stderr: ChildStderr, password: String) {
-    let mut lines = BufReader::new(stderr).lines();
-
-    loop {
-        match lines.next_line().await {
-            Ok(Some(line)) => {
-                let line = line.replace(&password, "[redacted]");
-
-                tracing::debug!(%line, "opencode stderr");
-            }
-            Ok(None) => return,
-            Err(error) => {
-                tracing::debug!(%error, "opencode stderr read failed");
-
-                return;
-            }
-        }
     }
 }

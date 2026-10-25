@@ -4,6 +4,10 @@ pub mod boot;
 pub mod coalesce;
 #[path = "run-context.rs"]
 pub mod context;
+#[path = "run-input.rs"]
+pub mod input;
+#[path = "run-notice.rs"]
+pub mod notice;
 #[path = "run-reconcile.rs"]
 pub mod reconcile;
 #[path = "run-reconcile-apply.rs"]

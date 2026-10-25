@@ -53,6 +53,7 @@ pub fn turn_line(
         "threadId": thread_id,
         "input": turn_input(request)?,
         "cwd": request.cwd,
+        "clientUserMessageId": request.run_id.to_string(),
     });
 
     if let Some(model) = model {

@@ -12,6 +12,7 @@ use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
+use crate::run_end::{EndReason, RunNotice};
 pub use crate::turn_input::{SteerInput, TurnImage};
 use crate::usage::Usage;
 use crate::usage_limits::{LimitsSource, ObservedLimits};
@@ -98,6 +99,10 @@ pub enum AdapterEvent {
     },
     /* sent just before a Completed end */
     Parked,
+    /* shown in the chat as its own line */
+    Notice(RunNotice),
+    /* sent just before its Failed or Interrupted end */
+    EndReason(EndReason),
     Ended {
         status: TurnEndStatus,
         error: Option<String>,

@@ -1,8 +1,10 @@
+use serde_json::Value;
 use zenro_contract::adapter::{AdapterEvent, TurnRequest};
 use zenro_contract::ids::NativeSessionId;
+use zenro_contract::run_end::RunNotice;
 
-use super::{Advance, Session};
-use crate::wire::initialize_line;
+use super::{Advance, Session, reject};
+use crate::wire::{initialize_line, text_at};
 
 /* what a parked process's next turn needs */
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,7 +35,37 @@ impl Session {
             }),
             turn_id: None,
             accepted: false,
+            unarchived: false,
+            fresh: false,
         }
+    }
+
+    pub(super) fn thread_opened(&mut self, method: &str, result: &Value) -> Advance {
+        let thread = text_at(result, "/thread/id");
+        let asked = &self.request.native_session_id.0;
+
+        if thread.is_empty() {
+            return reject(format!("codex {method} returned no thread id"));
+        }
+
+        if self.request.resume && !self.fresh && thread != asked {
+            return reject(format!(
+                "thread id mismatch: expected {asked}, got {thread}"
+            ));
+        }
+
+        let reported_model = match &self.model {
+            Some(model) => model.clone(),
+            None => text_at(result, "/model").to_owned(),
+        };
+
+        self.opened = Some(LiveThread {
+            id: thread.to_owned(),
+            model: self.model.clone(),
+            reported_model,
+        });
+
+        self.opening()
     }
 
     pub fn opened(&self) -> Option<&LiveThread> {
@@ -47,14 +79,18 @@ impl Session {
 
         let line = match self.first_line(&thread.id) {
             Ok(line) => line,
-            Err(error) => return super::reject(error),
+            Err(error) => return reject(error),
+        };
+        let notice = self
+            .fresh
+            .then(|| AdapterEvent::Notice(RunNotice::context_lost()));
+        let started = AdapterEvent::SessionStarted {
+            native_session_id: NativeSessionId(thread.id.clone()),
+            model: thread.reported_model.clone(),
         };
 
         Advance::StartTurn {
-            started: Box::new(AdapterEvent::SessionStarted {
-                native_session_id: NativeSessionId(thread.id.clone()),
-                model: thread.reported_model.clone(),
-            }),
+            started: notice.into_iter().chain([started]).collect(),
             line,
         }
     }

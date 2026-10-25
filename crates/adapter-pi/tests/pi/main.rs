@@ -7,8 +7,13 @@ mod exit;
 mod fake_pi;
 mod images;
 mod interrupt;
+mod liveness;
+mod outcomes;
 mod reconcile;
 mod reference;
+#[path = "session-lost.rs"]
+mod session_lost;
+mod startup;
 mod steer;
 mod turn;
 mod warm;

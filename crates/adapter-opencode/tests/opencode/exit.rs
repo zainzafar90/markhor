@@ -20,7 +20,7 @@ async fn server_dying_silently_after_the_prompt_is_unknown() {
         *ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Unknown,
-            error: Some("agent exited without output".into()),
+            error: Some("agent exited without output (opencode serve exited with status 0)".into()),
         }
     );
 }
@@ -37,7 +37,7 @@ async fn server_dying_mid_turn_fails_and_keeps_output() {
         *ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
-            error: Some("agent exited mid-turn".into()),
+            error: Some("agent exited mid-turn (opencode serve exited with status 0)".into()),
         }
     );
 }

@@ -7,13 +7,18 @@ mod default_reset;
 mod exit;
 mod fake_codex;
 mod interrupt;
+mod outcomes;
 mod probe;
 mod question;
 #[path = "question-edge.rs"]
 mod question_edge;
 mod reconcile;
+#[path = "reconcile-id.rs"]
+mod reconcile_id;
 mod reconcile_thread;
 mod reference;
+#[path = "resume-lost.rs"]
+mod resume_lost;
 mod steer;
 #[path = "steer-input.rs"]
 mod steer_input;

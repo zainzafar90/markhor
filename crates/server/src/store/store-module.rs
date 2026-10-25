@@ -20,6 +20,8 @@ pub mod schema_attachments;
 pub mod schema_controls;
 #[path = "store-schema-harness.rs"]
 pub mod schema_harness;
+#[path = "store-schema-inputs.rs"]
+pub mod schema_inputs;
 #[path = "store-schema-limits.rs"]
 pub mod schema_limits;
 #[path = "store-schema-marks.rs"]

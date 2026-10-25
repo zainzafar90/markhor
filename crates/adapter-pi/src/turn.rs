@@ -11,6 +11,7 @@ use crate::drive_state::{Channels, Driver, Outcome};
 use crate::ending::{TurnEnd, end_without_result};
 use crate::group::ProcessGroup;
 use crate::reference::ReferenceGuard;
+use crate::stderr_drain::StderrDrain;
 use crate::warm_pi::{Agent, LivePi, park};
 
 pub struct TurnSetup {
@@ -80,6 +81,8 @@ pub async fn run_turn(setup: TurnSetup) {
     }
 
     let cleanup = live.group.stop(&timeouts).await;
+    let exit = live.group.exit_status();
+    let mut stderr = std::mem::replace(&mut live.stderr, StderrDrain::start(None));
 
     drop(live);
 
@@ -92,7 +95,13 @@ pub async fn run_turn(setup: TurnSetup) {
         Outcome::NoResult(reason) => {
             resolve_written(&mut driver, &timeouts).await;
 
-            Some(end_without_result(driver.facts, reason))
+            let exited = reason.is_none();
+            let end = end_without_result(driver.facts, reason);
+
+            match exited {
+                true => Some(stderr.explain(end, exit).await),
+                false => Some(end),
+            }
         }
         Outcome::AdapterGone => Some(TurnEnd::new(
             TurnEndStatus::Interrupted,
@@ -123,6 +132,12 @@ async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
     let Some(end) = end else {
         return;
     };
+
+    if let Some(reason) = end.reason_event()
+        && events.send(reason).await.is_err()
+    {
+        return;
+    }
 
     if events.send(end.into_event()).await.is_err() {
         tracing::debug!("turn ended after its receiver closed");

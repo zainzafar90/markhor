@@ -6,8 +6,15 @@ use zenro_contract::adapter::TurnRequest;
 use crate::extension::GUARD_COMMAND;
 use crate::wire::text_at;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Opened {
+    AsAsked,
+    /* resume target never saved; pi opened it empty */
+    Fresh,
+}
+
 /* --session-id silently creates a missing session */
-pub fn check_session(request: &TurnRequest, state: &Value) -> Result<(), String> {
+pub fn check_session(request: &TurnRequest, state: &Value) -> Result<Opened, String> {
     let asked = &request.native_session_id.0;
     let opened = text_at(state, "/sessionId");
 
@@ -18,13 +25,16 @@ pub fn check_session(request: &TurnRequest, state: &Value) -> Result<(), String>
     let file = text_at(state, "/sessionFile");
     let saved = !file.is_empty() && Path::new(file).is_file();
 
-    if request.resume && !saved {
-        return Err(format!(
-            "pi has no saved session {asked}; resuming would lose the earlier context"
-        ));
+    if !request.resume || saved {
+        return Ok(Opened::AsAsked);
     }
 
-    Ok(())
+    match state.get("messageCount").and_then(Value::as_u64) {
+        Some(0) => Ok(Opened::Fresh),
+        _ => Err(format!(
+            "pi has no saved session {asked} but reports earlier messages"
+        )),
+    }
 }
 
 /* the guard extension registers this command */
@@ -80,12 +90,19 @@ mod tests {
     }
 
     #[test]
-    fn a_foreign_session_or_a_lost_resume_is_refused() {
+    fn a_lost_resume_starts_fresh_but_a_foreign_or_odd_session_is_refused() {
         let fresh = json!({ "sessionId": "s1", "sessionFile": "/nonexistent/s1.jsonl" });
+        let empty = json!({ "sessionId": "s1", "sessionFile": "", "messageCount": 0 });
+        let odd = json!({ "sessionId": "s1", "sessionFile": "", "messageCount": 4 });
         let foreign = json!({ "sessionId": "s2" });
 
-        assert!(check_session(&request(false), &fresh).is_ok());
-        assert!(check_session(&request(true), &fresh).is_err());
+        assert_eq!(check_session(&request(false), &fresh), Ok(Opened::AsAsked));
+        assert_eq!(check_session(&request(true), &empty), Ok(Opened::Fresh));
+        assert!(
+            check_session(&request(true), &fresh).is_err(),
+            "count unknown"
+        );
+        assert!(check_session(&request(true), &odd).is_err());
         assert!(check_session(&request(false), &foreign).is_err());
     }
 

@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","cwd":"/tmp/probe","session_id":"{{session}}","tools":["Bash"],"model":"claude-haiku-4-5-20251001","permissionMode":"default","claude_code_version":"2.1.310"}
+{"type":"result","subtype":"success","is_error":true,"terminal_reason":"prompt_too_long","num_turns":1,"session_id":"{{session}}","usage":{"input_tokens":0,"output_tokens":0},"result":"Prompt is too long"}

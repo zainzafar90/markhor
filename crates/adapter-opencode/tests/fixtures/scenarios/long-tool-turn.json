@@ -1,0 +1,11 @@
+{
+ "events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.tool.input.started", "data": {"sessionID": "{{session}}", "name": "bash", "assistantMessageID": "msg_a_{{session}}", "id": "call_1"}},
+  {"emit": "session.tool.called", "data": {"sessionID": "{{session}}", "input": {"command": "sleep 900"}, "assistantMessageID": "msg_a_{{session}}", "id": "call_1"}},
+  {"sleep": 2.5},
+  {"emit": "session.tool.success", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_a_{{session}}", "id": "call_1", "content": [{"type": "text", "text": "slept"}]}},
+  {"emit": "session.text.delta", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_a_{{session}}", "ordinal": 0, "delta": "Done."}},
+  {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}"}}
+ ]
+}

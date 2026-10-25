@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use crate::failure::Failure;
 use crate::payload::Tokens;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -11,8 +12,10 @@ pub enum Kind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Native {
     Succeeded,
-    Failed(Option<String>),
+    Failed(Failure),
     Interrupted,
+    /* Zenro stopped a provider retry storm */
+    GaveUp(Failure),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -31,6 +34,10 @@ pub enum BusEvent {
     /* the session's running total */
     SessionTotal(Tokens),
     Compacted,
+    Retry {
+        attempt: u64,
+        failure: Failure,
+    },
     Delta {
         message: String,
         kind: Kind,

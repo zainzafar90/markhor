@@ -3,6 +3,8 @@ use tokio::sync::mpsc;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::turn_input::{IMAGE_MIMES, SteerInput, TurnImage};
 
+use crate::launch::validate_request;
+
 /* Claude's API refuses larger inline images */
 const INLINE_IMAGE_CAP: u64 = 5 * 1024 * 1024;
 
@@ -11,6 +13,26 @@ pub struct TurnInput {
     /* the first prompt's message content */
     pub content: Value,
     pub steers: mpsc::Receiver<SteerInput>,
+}
+
+/* steers queue here until the turn reads them */
+const STEER_BUFFER: usize = 16;
+
+/* the checked request, its prompt, its steer inbox */
+pub fn turn_input(
+    request: TurnRequest,
+) -> Result<(TurnInput, mpsc::Sender<SteerInput>), AdapterError> {
+    validate_request(&request)?;
+
+    let content = prompt_content(&request)?;
+    let (sender, steers) = mpsc::channel(STEER_BUFFER);
+    let input = TurnInput {
+        request,
+        content,
+        steers,
+    };
+
+    Ok((input, sender))
 }
 
 /* image blocks first, then one text block */

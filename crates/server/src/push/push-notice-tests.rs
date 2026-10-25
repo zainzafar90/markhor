@@ -13,6 +13,7 @@ fn ended(status: RunEndStatus) -> Event {
     Event::RunEnded {
         status,
         error: Some("secret path /home/zain/.ssh".to_owned()),
+        reason: None,
     }
 }
 

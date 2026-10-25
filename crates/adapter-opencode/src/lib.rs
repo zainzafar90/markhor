@@ -11,6 +11,7 @@ mod context_window;
 mod dedupe;
 mod drive;
 mod ending;
+mod failure;
 mod form;
 mod form_answer;
 mod form_drive;
@@ -32,6 +33,8 @@ mod payload;
 mod prompt_api;
 #[path = "prompt-files.rs"]
 mod prompt_files;
+#[path = "prompt-id.rs"]
+mod prompt_id;
 mod ready;
 mod reconcile;
 mod recover;
@@ -41,6 +44,8 @@ mod reference_tests;
 mod reply;
 mod rfc3339;
 mod server;
+#[path = "server-diagnostics.rs"]
+mod server_diagnostics;
 mod server_start;
 mod setup;
 mod sse;
@@ -56,3 +61,4 @@ mod wire;
 
 pub use adapter::{OpenCodeAdapter, Timeouts};
 pub use launch::BINARY_ENV;
+pub use prompt_id::prompt_message_id;

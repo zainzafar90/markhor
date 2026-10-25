@@ -14,6 +14,10 @@ impl Driver {
         !self.pending.is_empty() || !self.forms.is_empty()
     }
 
+    pub(crate) fn watchdog_armed(&self) -> bool {
+        !self.facts.interrupted && !self.waiting() && !self.normalizer.tool_running()
+    }
+
     pub(crate) fn on_answer(&mut self, answer: Option<QuestionAnswer>) {
         let Some(answer) = answer else {
             self.answers = None;

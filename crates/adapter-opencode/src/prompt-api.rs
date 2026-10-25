@@ -1,12 +1,42 @@
 use serde_json::{Value, json};
+use tokio::sync::mpsc;
+use zenro_contract::adapter::{SteerInput, TurnRequest};
+use zenro_contract::ids::RunId;
 
 use crate::api::{SessionApi, success_json};
+use crate::drive::PromptTask;
 use crate::http::{HttpError, Reply, encode_directory};
+use crate::prompt_id::prompt_message_id;
+use crate::steer_inbox::Steering;
+
+/* compaction never takes steers */
+pub fn first_input(
+    api: &SessionApi,
+    request: &TurnRequest,
+    files: Vec<Value>,
+    steers: mpsc::Receiver<SteerInput>,
+) -> (PromptTask, Steering) {
+    if request.compacts() {
+        return (tokio::spawn(api.clone().compact()), Steering::new(None));
+    }
+
+    let prompt = api
+        .clone()
+        .prompt(request.text.clone(), request.run_id, files);
+
+    (tokio::spawn(prompt), Steering::new(Some(steers)))
+}
 
 impl SessionApi {
     /* queue, never the server's default steer */
-    pub async fn prompt(self, text: String, files: Vec<Value>) -> Result<Reply, HttpError> {
-        let mut body = json!({ "text": text, "delivery": "queue" });
+    pub async fn prompt(
+        self,
+        text: String,
+        run_id: RunId,
+        files: Vec<Value>,
+    ) -> Result<Reply, HttpError> {
+        let id = prompt_message_id(run_id);
+        let mut body = json!({ "id": id, "text": text, "delivery": "queue" });
 
         if !files.is_empty() {
             body["files"] = Value::from(files);

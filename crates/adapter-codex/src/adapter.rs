@@ -1,6 +1,5 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
@@ -16,6 +15,7 @@ use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 use crate::app_server_probe::{read_limits, spawn_probe};
 use crate::codex_live::claim_agent;
 use crate::codex_parked::ParkedCodex;
+pub use crate::codex_timeouts::Timeouts;
 use crate::launch::{
     APP_SERVER, BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
 };
@@ -26,27 +26,6 @@ use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Timeouts {
-    pub handshake: Duration,
-    pub silence: Duration,
-    pub interrupt_grace: Duration,
-    pub kill_grace: Duration,
-    pub reconcile: Duration,
-}
-
-impl Default for Timeouts {
-    fn default() -> Self {
-        Self {
-            handshake: Duration::from_secs(30),
-            silence: Duration::from_secs(600),
-            interrupt_grace: Duration::from_secs(5),
-            kill_grace: Duration::from_secs(2),
-            reconcile: Duration::from_secs(30),
-        }
-    }
-}
 
 pub struct CodexAdapter {
     binary: PathBuf,

@@ -1,10 +1,26 @@
 use tokio::time::Instant;
+use zenro_contract::adapter::AdapterEvent;
 
 use super::Driver;
 
 impl Driver {
     pub(super) fn watchdog_armed(&self) -> bool {
-        !self.facts.interrupted && !self.approvals.is_pending()
+        !self.facts.interrupted && !self.approvals.is_pending() && self.open_tools.is_empty()
+    }
+
+    /* a running tool may be silent for long */
+    pub(super) fn track_tools(&mut self, events: &[AdapterEvent]) {
+        for event in events {
+            match event {
+                AdapterEvent::ToolCall { tool_id, .. } => {
+                    self.open_tools.insert(tool_id.clone());
+                }
+                AdapterEvent::ToolResult { tool_id, .. } => {
+                    self.open_tools.remove(tool_id);
+                }
+                _ => {}
+            }
+        }
     }
 
     fn silence_only(&self) -> bool {

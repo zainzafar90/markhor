@@ -1,0 +1,8 @@
+{
+ "events": [],
+ "messages": [
+  {"type": "user", "id": "{{minted}}", "time": {"created": 1792843196000}, "text": "Reference (read-only): /refs\n\nSay hello"},
+  {"type": "assistant", "id": "msg_a1", "time": {"created": 1792843201000, "completed": 1792843201050}, "content": [{"type": "text", "text": "Hello"}], "finish": "stop"},
+  {"type": "idle", "id": "msg_i1", "time": {"created": 1792843203000}, "outcome": "succeeded"}
+ ]
+}

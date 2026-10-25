@@ -5,12 +5,14 @@ use std::time::Duration;
 use tokio::sync::{oneshot, watch};
 
 use crate::http::Endpoint;
+use crate::server_diagnostics::ServerDiagnostics;
 use crate::server_start::spawn_server;
 
 #[derive(Debug, Clone)]
 pub struct Live {
     pub endpoint: Endpoint,
     pub exited: watch::Receiver<bool>,
+    pub diagnostics: ServerDiagnostics,
 }
 
 impl Live {

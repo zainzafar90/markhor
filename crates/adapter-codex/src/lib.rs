@@ -11,6 +11,10 @@ mod codex_live;
 mod codex_parked;
 #[path = "codex-steer.rs"]
 mod codex_steer;
+#[path = "codex-timeouts.rs"]
+mod codex_timeouts;
+#[path = "codex-version.rs"]
+mod codex_version;
 #[cfg(test)]
 #[path = "context-window-tests.rs"]
 mod context_window_tests;
@@ -50,6 +54,9 @@ mod turn_input;
 mod turn_policy;
 mod usage;
 mod wire;
+#[cfg(test)]
+#[path = "wire-tests.rs"]
+mod wire_tests;
 
 pub use adapter::{CodexAdapter, Timeouts};
 pub use launch::BINARY_ENV;

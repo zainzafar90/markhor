@@ -77,7 +77,7 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
                 pending.extend(tool_calls.iter().map(String::as_str));
                 last_stop = Some(stop_reason);
             }
-            EntryKind::Other => {}
+            EntryKind::Compaction | EntryKind::Other => {}
         }
     }
 
@@ -109,6 +109,21 @@ fn capped(mut text: String) -> String {
     text.truncate(end);
 
     text
+}
+
+/* a compact sends no user text to find */
+pub fn judge_compaction(entries: &[Entry], dispatched: i64) -> Reconciled {
+    let saved = entries.iter().any(|entry| {
+        entry.kind == EntryKind::Compaction && entry.at.is_some_and(|at| at >= dispatched)
+    });
+
+    match saved {
+        true => Reconciled::Completed {
+            evidence: "pi saved a compaction after dispatch".to_owned(),
+            text: None,
+        },
+        false => unknown("no compaction saved since dispatch"),
+    }
 }
 
 pub fn unknown(reason: &str) -> Reconciled {

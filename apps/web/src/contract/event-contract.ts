@@ -4,7 +4,6 @@ import {
   type ApprovalRequested,
   type ApprovalResolved,
 } from "./approval-contract.ts";
-import { RUN_END_STATUSES, type RunEndStatus } from "./block-contract.ts";
 import { readAcceptedCommand, type AcceptedCommand } from "./command-contract.ts";
 import { readContextEvent, type ContextEventBody } from "./context-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
@@ -16,6 +15,7 @@ import { readQuestionEvent, type QuestionEventBody } from "./question-contract.t
 import { readQueueEvent, type QueueEventBody } from "./queue-edit-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
+import { readRunEndEvent, type RunEndEventBody } from "./run-end-contract.ts";
 import { readUsage, type Usage } from "./usage-contract.ts";
 import { readUsageLimits, type UsageLimits } from "./usage-limits-contract.ts";
 import {
@@ -42,7 +42,7 @@ export type EventBody =
   | { type: "run.usage"; data: Usage }
   | ContextEventBody
   | { type: "usage.limits_observed"; data: UsageLimits }
-  | { type: "run.ended"; data: { status: RunEndStatus; error: string | null } }
+  | RunEndEventBody
   | { type: "run.dispatch_unknown"; data: { reason: string } }
   | { type: "run.reconciled"; data: Reconciled }
   | { type: "run.approval_requested"; data: ApprovalRequested }
@@ -142,12 +142,9 @@ function readBody(type: string, value: unknown): EventBody {
     case "usage.limits_observed": {
       return { type, data: readUsageLimits(value, path) };
     }
-    case "run.ended": {
-      const data = exact(["status", "error"]);
-      return {
-        type,
-        data: { status: data.oneOf("status", RUN_END_STATUSES), error: data.nullableStr("error") },
-      };
+    case "run.ended":
+    case "run.notice": {
+      return readRunEndEvent(type, value, path);
     }
     case "run.reconciled": {
       return { type, data: readReconciled(value, path) };

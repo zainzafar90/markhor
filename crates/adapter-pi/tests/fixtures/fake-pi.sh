@@ -1,11 +1,14 @@
 #!/bin/sh
 # Fake pi in RPC mode. Never the real one.
+[ "$1" = --version ] && { echo 1.4.0; exit 0; }
 # FAKE_PI_LOG_DIR: where args, cwd, stdin, pids and the guard extension go.
 # FAKE_PI_FRAMES: jsonl replayed once the prompt is accepted; a WAIT line
 #   logs the next stdin line before going on.
 # FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse | compact
 #   | noguard (get_commands lacks the reference guard) | flood (2000 deltas, stubborn)
-#   | commands (answers one get_commands, then exits on EOF).
+#   | commands (answers one get_commands, then exits on EOF)
+#   | broken (bad bytes on stderr, exit 2) | stall (takes the prompt, replays, never answers).
+# A SLEEP <seconds> frame line pauses the replay.
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
 # FAKE_PI_NEXT_FRAMES: frames for later turns; turn mode serves one per get_state.
 # Tests set them in ./fake-pi.env (the turn cwd).
@@ -31,9 +34,18 @@ take() { read -r line || exit 3; printf '%s\n' "$line" >> "$log/stdin"; }
 drain() { while read -r line; do printf '%s\n' "$line" >> "$log/stdin"; done; }
 replay() {
   while IFS= read -r frame <&3; do
-    if [ "$frame" = WAIT ]; then take; else printf '%s\n' "$frame"; fi
+    case "$frame" in
+      WAIT) take ;;
+      SLEEP*) sleep "${frame#SLEEP }" ;;
+      *) printf '%s\n' "$frame" ;;
+    esac
   done 3< "$FAKE_PI_FRAMES"
 }
+
+if [ "$mode" = broken ]; then
+  printf 'Error: \377 bad model "x"\nstartup failed\n' >&2
+  exit 2
+fi
 
 if [ "$mode" = hang ]; then
   sleep 60 &
@@ -72,6 +84,7 @@ case "$line" in *'"type":"get_commands"'*)
 esac
 case "$line" in *'"type":"prompt"'*|*'"type":"compact"'*) ;; *) exit 5 ;; esac
 [ "$mode" = silent ] && exit 0
+[ "$mode" = stall ] && { trap '' TERM; replay; while :; do sleep 1; done; }
 
 prompt_reply() {
   emit "{\"id\":\"zenro-prompt\",\"type\":\"response\",\"command\":\"prompt\",$1}"
