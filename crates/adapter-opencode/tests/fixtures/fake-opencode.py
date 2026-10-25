@@ -131,8 +131,7 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["api", "model", "default"]:
             # like OpenCode: no directory means the server's own folder
             folder = unquote(self.headers.get("x-opencode-directory") or os.getcwd())
-            model = conf.get("defaults", {}).get(folder, "base")
-            return self.reply(200, {"data": {"providerID": "opencode", "id": model}})
+            return self.reply(200, {"data": {"providerID": "opencode", "id": conf.get("defaults", {}).get(folder, "base")}})
         if parts == ["api", "event"]:
             return self.stream()
         if parts == ["api", "session"] and method == "POST":
