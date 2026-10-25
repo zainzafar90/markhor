@@ -37,7 +37,7 @@ pub fn tool_results(message: MessageFrame) -> Vec<AdapterEvent> {
         .collect()
 }
 
-fn tool_output(content: &Value) -> String {
+pub fn tool_output(content: &Value) -> String {
     match content {
         Value::Null => String::new(),
         Value::String(text) => text.clone(),

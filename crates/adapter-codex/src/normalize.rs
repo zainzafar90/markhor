@@ -14,6 +14,8 @@ use crate::wire::text_at;
 mod error_events;
 #[path = "normalize-items.rs"]
 mod item_events;
+#[path = "normalize-plan.rs"]
+mod plan;
 
 #[derive(Debug, Default)]
 pub struct Normalized {
@@ -44,6 +46,7 @@ pub struct Normalizer {
     retries: u32,
     failure: Option<(Option<EndReason>, String)>,
     limits: Option<ObservedLimits>,
+    plans: u32,
 }
 
 impl Normalizer {
@@ -115,6 +118,11 @@ impl Normalizer {
                 )
             }
             "error" => Normalized::events(self.error_notice(params)),
+            "turn/plan/updated" => {
+                self.plans += 1;
+
+                Normalized::events(plan::plan_events(params, self.plans))
+            }
             "turn/started" => Normalized {
                 turn: Some(text_at(params, "/turn/id").to_owned()),
                 ..Normalized::default()

@@ -7,13 +7,14 @@ import { withDataDir } from "./bench-data-dir.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
 import { findScenarios } from "./bench-find-run.ts";
 import { findAndStripGates, findNotes } from "./bench-gates-find.ts";
+import { importRun } from "./bench-import.ts";
 import { followGates } from "./bench-gates-follow.ts";
 import { layoutGates } from "./bench-gates-layout.ts";
 import { switchingGates } from "./bench-gates-switching.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { describeRun } from "./bench-notes.ts";
 import { parseOptions, type Sizes } from "./bench-options.ts";
-import { writeReport } from "./bench-report.ts";
+import { logGates, writeReport } from "./bench-report.ts";
 import { findArtifacts, seedHistory, startZenro, type Artifacts } from "./bench-server.ts";
 import { runColdOpens } from "./scenario-cold-open.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
@@ -163,7 +164,9 @@ async function main(): Promise<number> {
 
   try {
     const machine = await machineInfo(browser.version(), ROOT);
-    const runs = options.composerOnly ? [] : [await phaseRuns(browser, artifacts, options.sizes)];
+    const runs = options.composerOnly
+      ? []
+      : [await phaseRuns(browser, artifacts, options.sizes), await importRun(browser, artifacts)];
 
     runs.push(await composerRun(browser, artifacts, options.sizes));
 
@@ -174,11 +177,7 @@ async function main(): Promise<number> {
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
     const failed = gates.filter((gate) => !gate.pass);
 
-    for (const gate of gates) {
-      console.log(
-        `${gate.pass ? "pass" : "FAIL"} ${gate.scenario} ${gate.name}: ${gate.measured} (${gate.target})`,
-      );
-    }
+    logGates(gates);
 
     console.log(`bench: wrote ${jsonPath} and ${markdownPath}`);
 

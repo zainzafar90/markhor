@@ -1,6 +1,7 @@
 import { reasoningBlockId, textBlockId } from "../contract/block-ids.ts";
 import type { EventBody } from "../contract/event-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
+import { todoSteps } from "./mock-todo-script.ts";
 
 export type RunEnd = "completed" | "failed" | "interrupted" | "unknown";
 
@@ -113,8 +114,18 @@ export function scriptFor(journal: MockJournal, text: string, runId: string): Mo
   const reply = `You said: “${text.trim()}”.\n\n${body}`;
   const textSteps = chunks(reply, 24).map((chunk) => textStep(runId, chunk));
   const tools = text.includes("/tool") ? toolSteps(journal, runId) : [];
+  const [first, middle, last] = todoSteps(text);
+  const half = Math.floor(textSteps.length / 2);
 
-  return [reasoning, ...tools, ...textSteps];
+  return [
+    reasoning,
+    ...first,
+    ...tools,
+    ...textSteps.slice(0, half),
+    ...middle,
+    ...textSteps.slice(half),
+    ...last,
+  ];
 }
 
 export function endingFor(text: string): RunEnd {

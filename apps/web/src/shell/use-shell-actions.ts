@@ -67,6 +67,12 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
           envKey: group.envKey,
           projectId: group.project.project_id,
         }),
+      importSession: (group) =>
+        setDialog({
+          kind: "import-session",
+          envKey: group.envKey,
+          projectId: group.project.project_id,
+        }),
       openWorktrees: (envKey, projectId) => {
         closeDrawer();
         showView({ kind: "worktrees", envKey, projectId });

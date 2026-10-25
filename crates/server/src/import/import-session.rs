@@ -1,0 +1,69 @@
+use zenro_adapter_fake::Point;
+use zenro_contract::ids::ProjectId;
+use zenro_contract::session_import::{ImportSession, SessionImportedReply};
+use zenro_contract::session_store::is_uuid;
+
+use crate::import::source::{project_folders, session_adapter, with_sessions};
+use crate::import::write::{earlier_import, write_import};
+use crate::op_error::OpError;
+use crate::project::row::live_project;
+use crate::server_app::App;
+
+/* read the files, then one transaction */
+pub async fn import_session(
+    app: &App,
+    project_id: ProjectId,
+    body: ImportSession,
+) -> Result<SessionImportedReply, OpError> {
+    if !is_uuid(&body.native_session_id.0) {
+        return Err(OpError::invalid("session ids are UUIDs"));
+    }
+
+    let meta = app.store.meta();
+    let lookup = body.clone();
+    let (project, earlier) = app
+        .store
+        .read(move |conn| {
+            let project = live_project(conn, project_id)?;
+
+            Ok((project, earlier_import(conn, meta, &lookup)?))
+        })
+        .await?;
+
+    if let Some(reply) = earlier {
+        return Ok(reply);
+    }
+
+    let adapter = session_adapter(&app.submit.adapters, body.harness)?;
+    let folders = project_folders(&project.path);
+    let id = body.native_session_id.clone();
+    let tail = with_sessions(adapter, move |store| store.read(&id, &folders)).await?;
+
+    app.barriers.reach(Point::AfterSessionRead).await;
+
+    let reply = app
+        .store
+        .write(move |tx| {
+            if let Some(reply) = earlier_import(tx, meta, &body)? {
+                return Ok(reply);
+            }
+
+            write_import(tx, meta, project_id, &body, tail)?;
+
+            Ok(SessionImportedReply {
+                environment_id: meta.environment_id,
+                conversation_id: body.conversation_id,
+                already_imported: false,
+                replayed: false,
+            })
+        })
+        .await?;
+
+    tracing::info!(
+        conversation = %reply.conversation_id,
+        already = reply.already_imported,
+        "agent session imported"
+    );
+
+    Ok(reply)
+}
