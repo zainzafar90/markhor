@@ -4,7 +4,8 @@
 # FAKE_PI_FRAMES: jsonl replayed once the prompt is accepted; a WAIT line
 #   logs the next stdin line before going on.
 # FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse
-#   | noguard (get_commands lacks the reference guard).
+#   | noguard (get_commands lacks the reference guard) | flood (2000 deltas, stubborn)
+#   | detached | detached-crash (a tool in its own process group, like pi's bash).
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
 # Tests set them in ./fake-pi.env (the turn cwd).
 
@@ -80,6 +81,26 @@ case "$mode" in
     replay
     sleep 60 &
     echo $! > "$log/grandchild"
+    while :; do sleep 1; done
+    ;;
+  flood)
+    trap '' TERM
+    replay
+    i=0
+    while [ $i -lt 2000 ]; do
+      emit '{"type":"message_update","assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"x"}}'
+      i=$((i + 1))
+    done
+    while :; do sleep 1; done
+    ;;
+  detached|detached-crash)
+    replay
+    emit '{"type":"tool_execution_start","toolCallId":"t1","toolName":"bash","args":{"command":"sleep 60"}}'
+    perl -e 'setpgrp(0, 0); exec @ARGV' sleep 60 < /dev/null > /dev/null 2>&1 &
+    echo $! > "$log/detached"
+    sleep 1
+    [ "$mode" = detached-crash ] && exit 1
+    trap '' TERM
     while :; do sleep 1; done
     ;;
 esac

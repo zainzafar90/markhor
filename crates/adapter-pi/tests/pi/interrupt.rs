@@ -64,6 +64,26 @@ async fn ignored_abort_escalates_and_kills_the_grandchild() {
 }
 
 #[tokio::test]
+async fn interrupt_escalates_while_the_consumer_is_not_reading() {
+    let fake = fake("flood", "mid-turn.jsonl");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
+
+    while !fake.log.join("stdin").exists() || !fake.logged("stdin").contains("\"prompt\"") {
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+
+    tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+    handle.request_interrupt();
+
+    assert!(
+        group_gone(fake.logged_pid("pid")).await,
+        "a full event buffer blocked the interrupt"
+    );
+    assert_eq!(*ended(&collect(&mut handle).await), INTERRUPTED);
+}
+
+#[tokio::test]
 async fn dropping_the_handle_kills_the_group() {
     let fake = fake("stubborn", "mid-turn.jsonl");
 

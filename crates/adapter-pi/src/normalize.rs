@@ -13,11 +13,16 @@ pub struct Normalizer {
     text: HashMap<u64, String>,
     thinking: HashMap<u64, String>,
     called: HashSet<String>,
+    running: HashSet<String>,
     pub stop: RunStop,
     pub usage: UsageTrack,
 }
 
 impl Normalizer {
+    pub fn tools_running(&self) -> bool {
+        !self.running.is_empty()
+    }
+
     pub fn event(&mut self, kind: &str, body: &Value) -> Vec<AdapterEvent> {
         let assistant = text_at(body, "/message/role") == "assistant";
 
@@ -30,11 +35,30 @@ impl Normalizer {
             }
             "message_update" => self.update(&body["assistantMessageEvent"]),
             "message_end" if assistant => self.finished(&body["message"]),
-            "tool_execution_start" => self.tool_started(body),
-            "tool_execution_end" => self.tool_ended(body),
+            /* nested model work; turn_end repeats it */
+            "message_end" if text_at(body, "/message/role") == "toolResult" => {
+                if let Some(usage) = body.pointer("/message/usage") {
+                    self.usage.unattributed(Some(usage));
+                }
+
+                Vec::new()
+            }
+            "entry_appended" if text_at(body, "/entry/type") == "usage" => {
+                self.usage.message(&body["entry"]);
+
+                Vec::new()
+            }
+            "tool_execution_start" => {
+                self.running.insert(text_at(body, "/toolCallId").to_owned());
+                self.tool_started(body)
+            }
+            "tool_execution_end" => {
+                self.running.remove(text_at(body, "/toolCallId"));
+                self.tool_ended(body)
+            }
             "compaction_end" => {
                 if let Some(result) = body.get("result").filter(|result| result.is_object()) {
-                    self.usage.compaction(result.get("usage"));
+                    self.usage.unattributed(result.get("usage"));
                 }
 
                 Vec::new()

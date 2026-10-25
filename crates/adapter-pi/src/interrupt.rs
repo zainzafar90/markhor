@@ -1,6 +1,6 @@
 use tokio::time::Instant;
 
-use crate::drive::{Driver, Phase};
+use crate::drive_state::{Driver, Phase};
 use crate::group::ProcessGroup;
 use crate::wire::{ABORT_ID, CLEAR_ID, command_line};
 

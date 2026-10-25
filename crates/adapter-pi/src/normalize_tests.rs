@@ -102,3 +102,38 @@ fn a_final_retry_failure_fails_the_run() {
 
     assert_eq!(normalizer.stop.error.as_deref(), Some("529"));
 }
+
+fn usage(input: u64) -> Value {
+    json!({ "input": input, "output": 1, "cacheRead": 0, "cacheWrite": 0, "cost": { "total": 0.5 } })
+}
+
+#[test]
+fn tool_results_and_usage_entries_bill_the_run_once() {
+    let mut normalizer = Normalizer::default();
+    let reply = json!({ "type": "message_end", "message": {
+        "role": "assistant", "stopReason": "toolUse", "content": [],
+        "provider": "p", "model": "m", "usage": usage(10),
+    } });
+    let tool = json!({ "type": "message_end", "message": {
+        "role": "toolResult", "toolCallId": "c", "content": [], "usage": usage(7),
+    } });
+    let quiet_tool = json!({ "type": "message_end", "message": {
+        "role": "toolResult", "toolCallId": "d", "content": [],
+    } });
+    let turn_end = json!({ "type": "turn_end", "toolResults": [tool["message"].clone()] });
+    let warmed = json!({ "type": "entry_appended", "entry": {
+        "type": "usage", "kind": "cache_warm", "provider": "p", "model": "m", "usage": usage(3),
+    } });
+
+    for frame in [&reply, &tool, &quiet_tool, &turn_end, &warmed] {
+        feed(&mut normalizer, frame);
+    }
+
+    let usage = normalizer.usage.finish(None).unwrap();
+    let run = usage.run.unwrap();
+
+    assert_eq!(run.uncached_input_tokens, 20);
+    assert_eq!(run.output_tokens, 3);
+    assert_eq!(run.reported_cost_usd, Some(1.5));
+    assert_eq!(usage.models[0].run.unwrap().uncached_input_tokens, 13);
+}
