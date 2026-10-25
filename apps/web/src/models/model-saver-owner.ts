@@ -72,7 +72,7 @@ export function chatModelSaver(
   deps: SaverDeps,
   graceMs = SAVER_GRACE_MS,
 ): ModelSaver {
-  const key = JSON.stringify([envKey, deps.conversationId]);
+  const key = JSON.stringify([envKey, deps.conversationId, deps.field]);
   const found = owned.get(key);
 
   if (found !== undefined) {

@@ -1,3 +1,4 @@
+import type { AgentControls } from "../contract/agent-controls-contract.ts";
 import type { Subagents } from "../contract/chat-settings-contract.ts";
 import type { ApprovalStatus, Decision } from "../contract/approval-contract.ts";
 import type { Block, BlockPage } from "../contract/block-contract.ts";
@@ -12,6 +13,7 @@ import type {
 } from "../contract/question-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { foldEvent } from "../transcript/transcript-fold.ts";
+import { upsertBlocks } from "./mock-block-order.ts";
 import { createWorkspace, type MockWorkspace } from "./workspace/mock-workspace-state.ts";
 
 export type MockCommand = {
@@ -31,6 +33,7 @@ export type MockConversation = {
   harness: Harness;
   subagents: Subagents;
   defaultModel: string;
+  controls: AgentControls;
   blocks: Block[];
   positions: Map<string, number>;
   queue: string[];
@@ -99,28 +102,6 @@ export function createJournal(harnesses: readonly Harness[], home = "/home/zain"
 
 export function nowIso(): string {
   return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
-}
-
-function upsertBlocks(conversation: MockConversation, changed: readonly Block[]): void {
-  for (const block of changed) {
-    const position = conversation.positions.get(block.block_id);
-
-    if (position === undefined) {
-      conversation.positions.set(block.block_id, conversation.blocks.length);
-      conversation.blocks.push(block);
-    } else if (conversation.blocks[position]?.ordinal === block.ordinal) {
-      conversation.blocks[position] = block;
-    } else {
-      moveToEnd(conversation, position, block);
-    }
-  }
-}
-
-function moveToEnd(conversation: MockConversation, position: number, block: Block): void {
-  conversation.blocks.splice(position, 1);
-  conversation.blocks.push(block);
-  conversation.positions.clear();
-  conversation.blocks.forEach((each, index) => conversation.positions.set(each.block_id, index));
 }
 
 export function lastOrdinal(conversation: MockConversation): number {

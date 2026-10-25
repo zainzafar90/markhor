@@ -1,7 +1,17 @@
-import { useId, useState, type FormEvent, type KeyboardEvent, type ReactElement } from "react";
+import {
+  useId,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactElement,
+} from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
+import type { AgentControls } from "../contract/agent-controls-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
+import { ComposerControls } from "../controls/composer-controls.tsx";
+import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
@@ -19,6 +29,7 @@ export function Composer(props: {
   harness: Harness | null;
   /* null: the chat list has not loaded */
   defaultModel: string | null;
+  controls: AgentControls | null;
   workspace: ChatWorkspace;
 }): ReactElement {
   const session = useAppSession();
@@ -28,7 +39,10 @@ export function Composer(props: {
   const [text, setText] = useState(() => readDraft(props.conversationId));
   const [error, setError] = useState<SendError>({ kind: "none" });
   const chat = useChatModel(props.conversationId, props.defaultModel);
-  const modelError = chat.change.kind === "failed" ? chat.change.message : null;
+  const controls = useChatControls(props.conversationId, props.controls);
+  const lastRun = useSyncExternalStore(props.store.blocks.subscribeAny, props.store.runClock.model);
+  const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
+  const shownError = error.kind === "failed" ? error.message : settingError;
   const canSend = text.trim() !== "" && environment !== null;
 
   function update(next: string): void {
@@ -69,13 +83,7 @@ export function Composer(props: {
 
   return (
     <form className="composer" onSubmit={send}>
-      <ComposerContext
-        store={props.store}
-        conversationId={props.conversationId}
-        harness={props.harness}
-        workspace={props.workspace}
-        chat={props.defaultModel === null ? null : chat}
-      />
+      <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
       <label htmlFor={inputId} className="visually-hidden">
         Message
       </label>
@@ -92,16 +100,22 @@ export function Composer(props: {
         onChange={(event) => update(event.target.value)}
         onKeyDown={onKeyDown}
       />
+      {shownError !== null && (
+        <p role="alert" className="message-error composer-error">
+          {shownError}
+        </p>
+      )}
       <div className="composer-bar">
-        <span className="composer-hint">
-          {error.kind === "failed" || modelError !== null ? (
-            <span role="alert" className="message-error">
-              {error.kind === "failed" ? error.message : modelError}
-            </span>
-          ) : (
-            "Enter to send · Shift+Enter for a new line"
-          )}
-        </span>
+        {props.harness !== null && props.defaultModel !== null ? (
+          <ComposerControls
+            harness={props.harness}
+            chat={chat}
+            controls={controls}
+            lastRun={lastRun}
+          />
+        ) : (
+          <span className="composer-controls">{props.harness && HARNESS_LABEL[props.harness]}</span>
+        )}
         {activeRunId && (
           <button type="button" className="button" onClick={stop}>
             Stop

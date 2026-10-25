@@ -1,4 +1,5 @@
 import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
+import type { SettingField } from "./model-saver-list.ts";
 
 export type ModelChange =
   | { kind: "idle" }
@@ -16,18 +17,28 @@ export function sendModel(saved: string | null, change: ModelChange): string | n
   return saved === null ? null : shownModel(saved, change);
 }
 
-function failureCopy(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
+const SUBJECT: Record<SettingField, string> = {
+  default_model: "Model",
+  permission_mode: "Mode",
+  plan: "Plan mode",
+  effort: "Effort",
+};
+
+function failureCopy(result: Exclude<ApiResult<unknown>, { kind: "ok" }>, subject: string): string {
   if (result.kind === "unknown" || result.error.error === "persistence_failed") {
-    return `Model may not have changed (${describeFailure(result)}). Try again.`;
+    return `${subject} may not have changed (${describeFailure(result)}). Try again.`;
   }
 
   if (result.error.error === "settings_conflict") {
-    return "Model not changed: it was changed elsewhere first.";
+    return `${subject} not changed: it was changed elsewhere first.`;
   }
 
-  return `Model not changed: ${describeFailure(result)}`;
+  return `${subject} not changed: ${describeFailure(result)}`;
 }
 
-export function changeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): ModelChange {
-  return { kind: "failed", message: failureCopy(result) };
+export function changeFailure(
+  result: Exclude<ApiResult<unknown>, { kind: "ok" }>,
+  field: SettingField = "default_model",
+): ModelChange {
+  return { kind: "failed", message: failureCopy(result, SUBJECT[field]) };
 }
