@@ -8,6 +8,7 @@
     "from": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
     "to": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
   },
+  "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
   "files": [
     {
       "path": "src/app.ts",
@@ -15,10 +16,8 @@
       "status": "modified",
       "additions": 1,
       "deletions": 1,
-      "patch": {
-        "kind": "text",
-        "text": "@@ -1 +1 @@\n-export const title = \"old\";\n+export const title = \"new\";\n"
-      }
+      "binary": false,
+      "too_large": false
     },
     {
       "path": "public/logo.png",
@@ -26,11 +25,21 @@
       "status": "added",
       "additions": null,
       "deletions": null,
-      "patch": { "kind": "binary" }
+      "binary": true,
+      "too_large": false
+    },
+    {
+      "path": "data/dump.json",
+      "old_path": "data/old.json",
+      "status": "renamed",
+      "additions": 9000,
+      "deletions": 0,
+      "binary": false,
+      "too_large": true
     }
   ],
   "total_files": 3,
-  "additions": 1,
+  "additions": 9001,
   "deletions": 1,
   "truncated": true,
   "skipped": ["huge.bin"],

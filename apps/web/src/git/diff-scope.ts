@@ -1,17 +1,21 @@
-import type { TurnSummary, TurnUntil } from "../contract/turn-diff-contract.ts";
+import type { TurnState, TurnSummary, TurnUntil } from "../contract/turn-diff-contract.ts";
 
 /* where a turn diff stops; "same" follows the turn: its end, or now while it runs */
 export type Through = { kind: "same" } | { kind: "run"; runId: string } | { kind: "now" };
 
 export type DiffScope =
   | { kind: "all" }
+  | { kind: "chat" }
   | { kind: "latest" }
   | { kind: "turn"; runId: string; through: Through };
+
+/* endsAt is the turn number a chat span stops after; null while it reads to now */
+export type ChatSpan = { endsAt: number | null };
 
 export type ResolvedScope =
   | { kind: "all" }
   | { kind: "none" }
-  | { kind: "turn"; turn: TurnSummary; until: TurnUntil };
+  | { kind: "turn"; turn: TurnSummary; until: TurnUntil; chat?: ChatSpan };
 
 export const ALL_SCOPE: DiffScope = { kind: "all" };
 
@@ -29,10 +33,46 @@ function untilOf(turn: TurnSummary, through: Through): TurnUntil {
   }
 }
 
+/* rewind lane's hidden-turn flag filters here */
+export function shownTurns(turns: readonly TurnSummary[]): readonly TurnSummary[] {
+  return turns;
+}
+
+const NO_START: readonly TurnState[] = ["not_saved", "dropped"];
+const HAS_END: readonly TurnState[] = ["ready", "stand_in"];
+
+/*
+ * The chat's first turn start to its newest end. A running turn has no end yet, so the span
+ * reads to now; an idle chat stops at a stored end tree, which needs no folder read.
+ */
+export function chatSpan(
+  turns: readonly TurnSummary[],
+): { kind: "turn"; turn: TurnSummary; until: TurnUntil; chat: ChatSpan } | null {
+  const first = turns.find((turn) => !NO_START.includes(turn.state));
+  const newest = turns.at(-1);
+
+  if (first === undefined || newest === undefined) {
+    return null;
+  }
+
+  if (!HAS_END.includes(newest.state)) {
+    return { kind: "turn", turn: first, until: { kind: "now" }, chat: { endsAt: null } };
+  }
+
+  const until: TurnUntil =
+    newest.run_id === first.run_id ? { kind: "end" } : { kind: "run", run_id: newest.run_id };
+
+  return { kind: "turn", turn: first, until, chat: { endsAt: newest.number } };
+}
+
 /* the turn a scope names right now, if the chat has it */
 export function resolveScope(scope: DiffScope, turns: readonly TurnSummary[]): ResolvedScope {
   if (scope.kind === "all") {
     return scope;
+  }
+
+  if (scope.kind === "chat") {
+    return chatSpan(turns) ?? { kind: "none" };
   }
 
   const turn =
@@ -86,7 +126,11 @@ export function parseScope(value: string): DiffScope {
     return { kind: "turn", runId: value.slice(TURN_PREFIX.length), through: { kind: "same" } };
   }
 
-  return value === "latest" ? { kind: "latest" } : ALL_SCOPE;
+  if (value === "latest" || value === "chat") {
+    return { kind: value };
+  }
+
+  return ALL_SCOPE;
 }
 
 export function parseThrough(value: string): Through {

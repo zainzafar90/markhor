@@ -1,8 +1,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use zenro_contract::checkpoint::{ChangeKind, FileChange};
-use zenro_contract::git::{DIFF_FILE_CAP, DiffFileStatus};
+use zenro_contract::git::DIFF_FILE_CAP;
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::turn_diff::{TurnDiffReply, TurnSummary, TurnUntil};
@@ -12,13 +11,10 @@ use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::snapshot::{CaptureFail, Taken, capture};
 use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::summary::summarize;
+use crate::checkpoint::turn_files::turn_files;
 use crate::checkpoint::turn_list::{head_moved, list_turns};
 use crate::checkpoint::turn_span::{Span, SpanEnd, load_span};
 use crate::checkpoint::untracked::SKIP_PATHS_KEPT;
-use crate::git::command::ToolError;
-use crate::git::diff_join::{Counted, tracked_files};
-use crate::git::diff_parse::{Changed, PatchBudget};
-use crate::git::diff_stream::{Section, collect_patches};
 use crate::op_error::OpError;
 
 const TURN_DIFF_BUDGET: Duration = Duration::from_secs(15);
@@ -59,14 +55,10 @@ impl Checkpoints {
         let deadline = Deadline::after(TURN_DIFF_BUDGET);
         let stop = self.stop_of(chat, &span, &store, deadline).await?;
         let env = GitEnv::bare(store.dir());
-        let (summary, sections) = tokio::try_join!(
-            summarize(&env, &span.from_tree, &stop.tree, deadline),
-            tree_patches(&env, &span.from_tree, &stop.tree),
-        )?;
+        let summary = summarize(&env, &span.from_tree, &stop.tree, deadline).await?;
+        let files = turn_files(&env, &span.from_tree, &stop.tree, &summary, deadline).await?;
         let additions = summary.changes.iter().map(|change| change.added).sum();
         let deletions = summary.changes.iter().map(|change| change.deleted).sum();
-        let counted = summary.changes.iter().map(counted).collect();
-        let files = tracked_files(counted, sections, &mut PatchBudget::default());
 
         Ok(TurnDiffReply {
             environment_id: self.inner.store.meta().environment_id,
@@ -75,6 +67,7 @@ impl Checkpoints {
             until,
             stands_in: stop.stands_in,
             head_moved: head_moved(span.from_head, stop.head),
+            tree: stop.tree,
             files,
             total_files: summary.total,
             additions,
@@ -151,29 +144,6 @@ fn now_stop(span: &Span, taken: Taken) -> Stop {
         skipped,
         skipped_total: span.skipped_total.max(taken.skipped_total),
     }
-}
-
-async fn tree_patches(env: &GitEnv, from: &str, to: &str) -> Result<Vec<Section>, ToolError> {
-    let args = ["diff", "-M", "--no-color", "--no-ext-diff", from, to, "--"];
-
-    collect_patches(env.spawn(&args, false)?, DIFF_FILE_CAP).await
-}
-
-fn counted(change: &FileChange) -> Counted {
-    let status = match change.kind {
-        ChangeKind::Added => DiffFileStatus::Added,
-        ChangeKind::Modified => DiffFileStatus::Modified,
-        ChangeKind::Deleted => DiffFileStatus::Deleted,
-        ChangeKind::Renamed => DiffFileStatus::Renamed,
-    };
-    let lines = |count: u64| u32::try_from(count).unwrap_or(u32::MAX);
-    let changed = Changed {
-        status,
-        path: change.path.clone(),
-        old_path: change.from.clone(),
-    };
-
-    (changed, Some((lines(change.added), lines(change.deleted))))
 }
 
 fn capture_error(fail: CaptureFail) -> OpError {

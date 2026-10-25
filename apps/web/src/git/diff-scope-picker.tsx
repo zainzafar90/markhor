@@ -2,6 +2,7 @@ import type { ChangeEvent, ReactElement } from "react";
 
 import type { TurnSummary } from "../contract/turn-diff-contract.ts";
 import {
+  chatSpan,
   laterTurns,
   latestLabel,
   newestFirst,
@@ -69,7 +70,10 @@ export function DiffScopePicker(props: {
           value={scopeValue(scope)}
           onChange={(event) => props.onChange(parseScope(event.target.value))}
         >
-          <option value="all">All changes</option>
+          <option value="all">All changes (whole folder vs base)</option>
+          {chatSpan(turns) !== null && (
+            <option value="chat">This chat (from its first turn)</option>
+          )}
           {turns.length > 0 && <option value="latest">{latestLabel(turns)}</option>}
           {newestFirst(turns).map((turn) => (
             <option key={turn.run_id} value={`${TURN_PREFIX}${turn.run_id}`}>

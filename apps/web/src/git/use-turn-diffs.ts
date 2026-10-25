@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type {
@@ -11,23 +10,13 @@ import type {
 } from "../contract/turn-diff-contract.ts";
 import { turnDiffKey, turnDiffsKey } from "../environments/env-query-keys.ts";
 import { untilKey } from "./diff-scope.ts";
+import { refused, type Failed } from "./turn-load.ts";
 
 /* rows change on checkpoint events, which invalidate this key */
 const ROWS_STALE_MS = 60_000;
 
-type Failed<T> = { kind: "failed"; result: Exclude<ApiResult<T>, { kind: "ok" }> };
-
-/* a typed refusal stays data, not a thrown error */
 export type TurnListLoad = { kind: "ok"; turns: TurnSummary[] } | Failed<TurnList>;
 export type TurnDiffLoad = { kind: "ok"; diff: TurnDiffReply } | Failed<TurnDiffReply>;
-
-function refused<T>(session: AppSession, result: Exclude<ApiResult<T>, { kind: "ok" }>): Failed<T> {
-  if (result.kind === "rejected" && result.status === 401) {
-    session.reportUnauthorized();
-  }
-
-  return { kind: "failed", result };
-}
 
 export function turnListQuery(session: AppSession, conversationId: string) {
   return {

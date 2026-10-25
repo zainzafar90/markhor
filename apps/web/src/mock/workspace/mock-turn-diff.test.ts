@@ -83,6 +83,45 @@ test("a range joins the turns, later edits winning, and cannot run backwards", a
   assert.equal(errorOf(backwards), "invalid");
 });
 
+test("the mock list carries no patches and its patch route returns one file at a time", async () => {
+  const { api, chat } = setup();
+  const [first] = value(await api.getTurnDiffs(chat)).turns;
+  const run = first?.run_id ?? "";
+  const list = value(await api.getTurnDiff(chat, run, { kind: "end" }));
+  const patch = value(
+    await api.getTurnPatch(chat, run, { kind: "end" }, { path: "a.ts", oldPath: null, tree: null }),
+  );
+
+  assert.equal("patch" in (list.files[0] ?? {}), false);
+  assert.equal(patch.path, "a.ts");
+  assert.equal(patch.patch.kind, "text");
+});
+
+test("a now patch refuses a tree its list did not name, like the server", async () => {
+  const { api, chat } = setup();
+  const [, , third] = value(await api.getTurnDiffs(chat)).turns;
+  const run = third?.run_id ?? "";
+  const now = { kind: "now" } as const;
+  const list = value(await api.getTurnDiff(chat, run, now));
+  const stale = await api.getTurnPatch(chat, run, now, { path: "a.ts", oldPath: null, tree: "0" });
+
+  assert.equal(errorOf(stale), "not_found");
+  assert.match(list.tree, /^[0-9a-f]{40}$/);
+});
+
+test("a patch for a file outside the span is not found", async () => {
+  const { api, chat } = setup();
+  const [first] = value(await api.getTurnDiffs(chat)).turns;
+  const missing = await api.getTurnPatch(
+    chat,
+    first?.run_id ?? "",
+    { kind: "end" },
+    { path: "nope.ts", oldPath: null, tree: null },
+  );
+
+  assert.equal(errorOf(missing), "not_found");
+});
+
 test("an unknown turn is not found", async () => {
   const { api, chat } = setup();
 

@@ -44,7 +44,7 @@ export type PublishReply = {
   published_repo_url: string | null;
 };
 
-function readPatch(value: unknown, path: string): DiffPatch {
+export function readPatch(value: unknown, path: string): DiffPatch {
   const kind = readTag(value, path, "kind");
 
   switch (kind) {

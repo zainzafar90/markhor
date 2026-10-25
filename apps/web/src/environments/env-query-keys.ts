@@ -45,6 +45,20 @@ export function turnDiffKey(
   return [...turnDiffsKey(envKey, conversationId), "diff", runId, until];
 }
 
+/* kept apart from the lists: a patch never changes for its tree, so lists refreshing leave it be */
+export function turnPatchesKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "turn-patches", conversationId];
+}
+
+export function turnPatchKey(
+  envKey: string,
+  conversationId: string,
+  span: { runId: string; until: string; tree: string },
+  path: string,
+): readonly unknown[] {
+  return [...turnPatchesKey(envKey, conversationId), span.runId, span.until, span.tree, path];
+}
+
 export function gitStatusKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "git-status", conversationId];
 }
