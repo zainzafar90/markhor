@@ -1,6 +1,3 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-
 import type { Row } from "./bench-engine-compare.ts";
 import type { NoteRow } from "./bench-engine-runs.ts";
 import type { Engine } from "./bench-engine.ts";
@@ -13,7 +10,8 @@ import {
   noteTable,
   verdictCounts,
 } from "./bench-report-engines.ts";
-import { ENGINE_METHOD, METHOD } from "./bench-report-method.ts";
+import { writeRunFiles } from "./bench-report-files.ts";
+import { ENGINE_METHOD, INPUT_METHOD, METHOD } from "./bench-report-method.ts";
 
 export type Report = {
   startedAt: Date;
@@ -39,15 +37,22 @@ function sizesLine(options: BenchOptions): string {
   );
 }
 
+function commandLine(options: BenchOptions): string {
+  const groups = options.groups.map((group) => ` --group ${group}`).join("");
+
+  return `pnpm bench${options.quick ? " --quick" : ""}${groups}`;
+}
+
 export function renderMarkdown(report: Report): string {
-  const { machine } = report;
+  const { machine, options } = report;
   const failures = report.failures.map((why) => `- Not measured, a run group failed: ${why}`);
+  const input = options.groups.includes("input") ? INPUT_METHOD : [];
 
   return [
-    `# Zenro benchmark: ${report.options.label}`,
+    `# Zenro benchmark: ${options.label}`,
     "",
-    `Run ${report.startedAt.toISOString()} on commit \`${machine.commit}\` with \`pnpm bench\`` +
-      `${report.options.quick ? " --quick" : ""}. ${verdictCounts(report.rows)}.`,
+    `Run ${report.startedAt.toISOString()} on commit \`${machine.commit}\` with ` +
+      `\`${commandLine(options)}\`. ${verdictCounts(report.rows)}.`,
     "",
     ...engineLines(machine),
     ...failures,
@@ -67,45 +72,26 @@ export function renderMarkdown(report: Report): string {
     `- Chip: ${machine.chip}`,
     `- RAM: ${machine.ramGiB} GiB`,
     `- OS: ${machine.os}`,
-    ...engineLines(machine),
     `- Node: ${machine.node}`,
     "",
     "## Method",
     "",
     ...METHOD,
     ...ENGINE_METHOD,
+    ...input,
     "",
   ].join("\n");
 }
 
-function stamp(date: Date): string {
-  return date
-    .toISOString()
-    .replaceAll(":", "-")
-    .replace(/\.\d+Z$/, "Z");
-}
-
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-function localDate(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/* returns [json path, markdown path] */
-export async function writeReport(root: string, report: Report): Promise<[string, string]> {
-  const resultsDir = join(root, "tools/bench/results");
-  const perfDir = join(root, "docs/perf");
-  const jsonPath = join(resultsDir, `${stamp(report.startedAt)}.json`);
-  const markdownPath = join(perfDir, `${localDate(report.startedAt)}-${report.options.label}.md`);
-
-  await mkdir(resultsDir, { recursive: true });
-  await mkdir(perfDir, { recursive: true });
-  await writeFile(jsonPath, `${JSON.stringify(report, null, 2)}\n`);
-  await writeFile(markdownPath, renderMarkdown(report));
-
-  return [jsonPath, markdownPath];
+/* json path first when written */
+export function writeReport(root: string, report: Report): Promise<string[]> {
+  return writeRunFiles(
+    root,
+    report.startedAt,
+    report.options.label,
+    renderMarkdown(report),
+    report,
+  );
 }
 
 /* one console line per row */

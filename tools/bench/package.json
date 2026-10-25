@@ -6,9 +6,6 @@
   "scripts": {
     "bench": "node src/bench-main.ts",
     "bench:shrink": "node src/bench-shrink-main.ts",
-    "bench:layout": "node src/bench-layout-main.ts",
-    "bench:input": "node src/bench-input-main.ts",
-    "bench:import": "node src/bench-import-main.ts",
     "bench:wkwebview": "node src/bench-wkwebview-main.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",

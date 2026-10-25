@@ -1,11 +1,11 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 
 import { withDataDir } from "./bench-data-dir.ts";
 import { REPO_ROOT, runMain } from "./bench-entry.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { parseOptions } from "./bench-options.ts";
 import { table } from "./bench-report-engines.ts";
+import { writeRunFiles } from "./bench-report-files.ts";
 import { findArtifacts, seedHistory, withServer, type ZenroServer } from "./bench-server.ts";
 import { buildHost } from "./bench-wkwebview-host.ts";
 import { measureWebview } from "./bench-wkwebview-measure.ts";
@@ -17,6 +17,7 @@ async function main(): Promise<number> {
   const options = parseOptions(process.argv.slice(2).filter((arg) => arg !== "--wkwebview"));
   const sizes = options.sizes;
   const artifacts = findArtifacts(REPO_ROOT);
+  const startedAt = new Date();
 
   return withDataDir(async (dir) => {
     console.log("bench: compiling the WKWebView host");
@@ -35,7 +36,7 @@ async function main(): Promise<number> {
     const markdown = [
       `# Zenro WKWebView run: ${options.label}`,
       "",
-      `Run ${new Date().toISOString()} on commit \`${machine.commit}\`, ${machine.os}, ${machine.chip}. ` +
+      `Run ${startedAt.toISOString()} on commit \`${machine.commit}\`, ${machine.os}, ${machine.chip}. ` +
         "System WKWebView (the engine Tauri uses), a real window. **Non-blocking:** manual, never gates a merge.",
       "iOS Simulator Safari: not run (no way to drive its page without Web Inspector automation).",
       "",
@@ -51,16 +52,16 @@ async function main(): Promise<number> {
       ),
       "",
     ].join("\n");
-    const path = join(
+    const written = await writeRunFiles(
       REPO_ROOT,
-      "docs/perf",
-      `${new Date().toISOString().slice(0, 10)}-${options.label}-wkwebview.md`,
+      startedAt,
+      `${options.label}-wkwebview`,
+      markdown,
+      null,
     );
 
-    await mkdir(join(REPO_ROOT, "docs/perf"), { recursive: true });
-    await writeFile(path, markdown);
     console.log(markdown);
-    console.log(`bench: wrote ${path}`);
+    console.log(`bench: wrote ${written.join(" and ")}`);
 
     return 0;
   });
