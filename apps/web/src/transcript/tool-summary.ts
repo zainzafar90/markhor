@@ -31,7 +31,10 @@ const ACTIVITY: Record<string, Activity> = {
   todowrite: "todo",
 };
 
-const PATH = /"(?:file_path|filePath|path)"\s*:\s*"([^"]+)"/;
+const EDIT_PATH =
+  /"(?:file_path|filePath|path)"\s*:\s*"([^"]+)"|\*\*\* (?:Add|Update|Delete) File: ([^\\"\n]+)/g;
+
+type Tally = Record<Activity, number> & { thoughts: number; failed: number; blind: number };
 
 function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
@@ -41,10 +44,27 @@ function activityOf(tool: ToolData): Activity {
   return ACTIVITY[tool.name.toLowerCase()] ?? "other";
 }
 
-function editedFiles(tools: readonly ToolData[]): number {
-  const paths = tools.map((tool) => PATH.exec(tool.input_preview)?.[1] ?? tool.block_id);
+/* all paths a call edits */
+function editPaths(tool: ToolData): string[] {
+  return [...tool.input_preview.matchAll(EDIT_PATH)]
+    .map((match) => (match[1] ?? match[2] ?? "").trim())
+    .filter((path) => path.length > 0);
+}
 
-  return new Set(paths).size;
+function countTool(tally: Tally, files: Set<string>, tool: ToolData): void {
+  const activity = activityOf(tool);
+
+  tally[activity] += 1;
+  tally.failed += tool.is_error === true ? 1 : 0;
+
+  if (activity !== "edit") {
+    return;
+  }
+
+  const paths = editPaths(tool);
+
+  paths.forEach((path) => files.add(path));
+  tally.blind += paths.length === 0 ? 1 : 0;
 }
 
 function thoughtPhrase(count: number): string | null {
@@ -55,26 +75,51 @@ function thoughtPhrase(count: number): string | null {
   return count === 1 ? "thought process" : `thought ${count} times`;
 }
 
+function phrase(count: number, text: string): string | null {
+  return count > 0 ? text : null;
+}
+
+function emptyTally(): Tally {
+  return {
+    command: 0,
+    edit: 0,
+    read: 0,
+    search: 0,
+    fetch: 0,
+    todo: 0,
+    other: 0,
+    thoughts: 0,
+    failed: 0,
+    blind: 0,
+  };
+}
+
 /* Zeron's wording: "Ran 3 commands · edited 2 files" */
 export function summarizeTools(blocks: readonly (Block | undefined)[]): string {
-  const tools = blocks.filter((block): block is ToolData => block?.kind === "tool");
-  const thoughts = blocks.filter((block) => block?.kind === "reasoning").length;
-  const count = (activity: Activity): number =>
-    tools.filter((tool) => activityOf(tool) === activity).length;
-  const edits = tools.filter((tool) => activityOf(tool) === "edit");
-  const failed = tools.filter((tool) => tool.is_error === true).length;
+  const tally = emptyTally();
+  const files = new Set<string>();
+
+  for (const block of blocks) {
+    if (block?.kind === "tool") {
+      countTool(tally, files, block);
+    } else if (block?.kind === "reasoning") {
+      tally.thoughts += 1;
+    }
+  }
+
   const phrases = [
-    thoughtPhrase(thoughts),
-    count("command") > 0 ? `ran ${plural(count("command"), "command", "commands")}` : null,
-    edits.length > 0 ? `edited ${plural(editedFiles(edits), "file", "files")}` : null,
-    count("read") > 0 ? `read ${plural(count("read"), "file", "files")}` : null,
-    count("search") > 0 ? `searched ${plural(count("search"), "time", "times")}` : null,
-    count("fetch") > 0 ? `fetched ${plural(count("fetch"), "page", "pages")}` : null,
-    count("todo") > 0 ? "updated todos" : null,
-    count("other") > 0 ? `called ${plural(count("other"), "tool", "tools")}` : null,
-    failed > 0 ? `${failed} failed` : null,
+    thoughtPhrase(tally.thoughts),
+    phrase(tally.command, `ran ${plural(tally.command, "command", "commands")}`),
+    phrase(files.size, `edited ${plural(files.size, "file", "files")}`),
+    phrase(tally.blind, `made ${plural(tally.blind, "edit", "edits")}`),
+    phrase(tally.read, `read ${plural(tally.read, "file", "files")}`),
+    phrase(tally.search, `searched ${plural(tally.search, "time", "times")}`),
+    phrase(tally.fetch, `fetched ${plural(tally.fetch, "page", "pages")}`),
+    phrase(tally.todo, "updated todos"),
+    phrase(tally.other, `called ${plural(tally.other, "tool", "tools")}`),
+    phrase(tally.failed, `${tally.failed} failed`),
   ];
-  const text = phrases.filter((phrase) => phrase !== null).join(" · ");
+  const text = phrases.filter((part) => part !== null).join(" · ");
 
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
