@@ -9,6 +9,7 @@ import {
   insertSnippet,
   resultsNote,
   statusNote,
+  whereLabel,
 } from "./project-search-model.ts";
 import type { SearchView } from "./project-search-store.ts";
 
@@ -25,11 +26,13 @@ function results(over: Partial<ProjectSearchResults> = {}): ProjectSearchResults
           { line: 9, text: "go go" },
         ],
         more: 12,
+        more_capped: false,
       },
-      { path: "b/c.ts", hits: [{ line: 1, text: "go" }], more: 0 },
+      { path: "b/c.ts", hits: [{ line: 1, text: "go" }], more: 0, more_capped: false },
     ],
     capped: false,
     partial: false,
+    indexing: false,
     ...over,
   };
 }
@@ -59,6 +62,24 @@ test("the count includes matches a file does not list", () => {
   assert.equal(resultsNote(results({ files: [] })), "");
 });
 
+test("a file at the per-file count makes the total a floor and the extra line says so", () => {
+  const floor = results({
+    files: [{ path: "a.ts", hits: [{ line: 1, text: "go" }], more: 199, more_capped: true }],
+  });
+
+  assert.equal(resultsNote(floor), "200+ results in 1 file");
+  assert.equal(resultsNote(results()), "15 results in 2 files");
+});
+
+test("a file at the per-file count makes the total a floor and the extra line says so", () => {
+  const floor = results({
+    files: [{ path: "a.ts", hits: [{ line: 1, text: "go" }], more: 199, more_capped: true }],
+  });
+
+  assert.equal(resultsNote(floor), "200+ results in 1 file");
+  assert.equal(resultsNote(results()), "15 results in 2 files");
+});
+
 test("a capped answer says refine the search and a partial one says it stopped early", () => {
   assert.equal(
     resultsNote(
@@ -69,6 +90,7 @@ test("a capped answer says refine the search and a partial one says it stopped e
             path: "a",
             hits: Array.from({ length: 500 }, (_, n) => ({ line: n + 1, text: "x" })),
             more: 0,
+            more_capped: false,
           },
         ],
       }),
@@ -82,6 +104,12 @@ test("the folder label names the folder and the machine", () => {
   assert.equal(folderLabel("/home/zain/projects/zenro", "vps"), "zenro on vps");
   assert.equal(folderLabel("/home/zain/projects/zenro/", "Mac"), "zenro on Mac");
   assert.equal(folderLabel("/", "vps"), "/ on vps");
+});
+
+test("the where label quietly adds indexing only while the folder is being indexed", () => {
+  assert.equal(whereLabel(null, "vps"), "vps");
+  assert.equal(whereLabel(results(), "vps"), "zenro on vps");
+  assert.equal(whereLabel(results({ indexing: true }), "vps"), "zenro on vps · indexing");
 });
 
 test("the insert snippet is path:line in code ticks", () => {

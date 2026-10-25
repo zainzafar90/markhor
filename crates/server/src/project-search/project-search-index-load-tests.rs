@@ -1,0 +1,95 @@
+use std::os::unix::fs::symlink;
+
+use super::*;
+
+fn load(root: &Path, paths: &[&str], cap: usize) -> Vec<Entry> {
+    let paths: Vec<String> = paths.iter().map(|path| (*path).to_owned()).collect();
+
+    load_all(root, &paths, None, &Budget::new(cap)).unwrap()
+}
+
+fn names(entries: &[Entry]) -> Vec<&str> {
+    entries.iter().map(|entry| &*entry.path).collect()
+}
+
+#[test]
+fn binary_oversized_missing_and_linked_files_are_left_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let root = dir.path();
+
+    std::fs::write(root.join("ok.txt"), "text\n").unwrap();
+    std::fs::write(root.join("blob.bin"), b"a\0b").unwrap();
+    std::fs::write(root.join("big.txt"), vec![b'x'; 4 * 1024 * 1024 + 1]).unwrap();
+    std::fs::write(outside.path().join("secret.txt"), "secret\n").unwrap();
+    symlink(outside.path().join("secret.txt"), root.join("link.txt")).unwrap();
+
+    let entries = load(
+        root,
+        &["ok.txt", "blob.bin", "big.txt", "gone.txt", "link.txt"],
+        1 << 20,
+    );
+
+    assert_eq!(names(&entries), ["ok.txt"]);
+}
+
+#[test]
+fn a_file_under_a_symlinked_folder_that_leaves_the_root_is_not_read() {
+    let dir = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let root = dir.path();
+
+    std::fs::write(outside.path().join("secret.txt"), "secret\n").unwrap();
+    symlink(outside.path(), root.join("swapped")).unwrap();
+    std::fs::create_dir(root.join("real")).unwrap();
+    std::fs::write(root.join("real/in.txt"), "in\n").unwrap();
+
+    let entries = load(root, &["swapped/secret.txt", "real/in.txt"], 1 << 20);
+
+    assert_eq!(names(&entries), ["real/in.txt"]);
+}
+
+#[test]
+fn text_over_the_budget_stays_on_disk_but_the_file_is_still_listed() {
+    let dir = tempfile::tempdir().unwrap();
+
+    std::fs::write(dir.path().join("a.txt"), "12345").unwrap();
+    std::fs::write(dir.path().join("b.txt"), "67890").unwrap();
+
+    let entries = load(dir.path(), &["a.txt", "b.txt"], 7);
+
+    assert_eq!(names(&entries), ["a.txt", "b.txt"]);
+    assert_eq!(entries.iter().filter(|e| e.text.is_some()).count(), 1);
+}
+
+#[test]
+fn an_unchanged_file_is_reused_and_a_changed_one_is_read_again() {
+    let dir = tempfile::tempdir().unwrap();
+
+    std::fs::write(dir.path().join("same.txt"), "one\n").unwrap();
+    std::fs::write(dir.path().join("edit.txt"), "one\n").unwrap();
+
+    let first = load(dir.path(), &["same.txt", "edit.txt"], 1 << 20);
+    let index = Index::new(first, std::time::Duration::ZERO);
+
+    std::fs::write(dir.path().join("edit.txt"), "two!\n").unwrap();
+
+    let paths = vec!["same.txt".to_owned(), "edit.txt".to_owned()];
+    let next = load_all(dir.path(), &paths, Some(&index), &Budget::new(1 << 20)).unwrap();
+
+    let same = |entry: &Entry| entry.text.clone().unwrap();
+
+    assert!(Arc::ptr_eq(&same(&next[0]), &same(&index.entries[0])));
+    assert_eq!(&*same(&next[1]), b"two!\n");
+}
+
+#[test]
+fn a_missing_folder_is_an_error_not_an_empty_index() {
+    let dir = tempfile::tempdir().unwrap();
+    let gone = dir.path().join("gone");
+
+    assert!(matches!(
+        load_all(&gone, &["a".to_owned()], None, &Budget::new(10)),
+        Err(LoadFailed::RootGone)
+    ));
+}

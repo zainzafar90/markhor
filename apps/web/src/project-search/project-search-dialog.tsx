@@ -12,7 +12,7 @@ import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ProjectSearchHead } from "./project-search-head.tsx";
 import { hasCommand, moveTarget, resultKey, type OpenHow } from "./project-search-keys.ts";
 import { ProjectSearchList } from "./project-search-list.tsx";
-import { flatHits, folderLabel, statusNote } from "./project-search-model.ts";
+import { flatHits, statusNote, whereLabel } from "./project-search-model.ts";
 import { runOpen } from "./project-search-open.ts";
 import { parseInput } from "./project-search-query.ts";
 import { useProjectSearch } from "./use-project-search.ts";
@@ -147,11 +147,7 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
         listId={listId}
         activeId={current ? optionId(active) : undefined}
         input={view.input}
-        where={
-          results === null
-            ? session.environment.label
-            : folderLabel(results.root, session.environment.label)
-        }
+        where={whereLabel(results, session.environment.label)}
         onInput={(input) => {
           setOpenNote(null);
           setInput(input);

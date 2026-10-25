@@ -15,6 +15,9 @@ pub struct ProjectSearchFile {
     pub path: String,
     pub hits: Vec<ProjectSearchHit>,
     pub more: u32,
+    /* true: the per-file cap stopped the count, so more is "N+" */
+    #[serde(default)]
+    pub more_capped: bool,
 }
 
 /* paths are relative to root; files keep git's order */
@@ -28,4 +31,23 @@ pub struct ProjectSearchResults {
     pub capped: bool,
     /* true: the time or byte cap cut the search short */
     pub partial: bool,
+    /* true: the folder's index was still building and a scan answered */
+    #[serde(default)]
+    pub indexing: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SearchIndexState {
+    Ready,
+    Indexing,
+    /* too large or unreadable: searches scan instead */
+    Unavailable,
+}
+
+/* reply to a warm call for the focused chat's folder */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProjectSearchWarm {
+    pub environment_id: EnvironmentId,
+    pub state: SearchIndexState,
 }
