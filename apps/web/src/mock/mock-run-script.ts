@@ -1,4 +1,4 @@
-import { reasoningBlockId, textBlockId } from "../contract/block-contract.ts";
+import { reasoningBlockId, textBlockId } from "../contract/block-ids.ts";
 import type { EventBody } from "../contract/event-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 

@@ -2,15 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { readBlock, readBlockPage, type Block } from "../contract/block-contract.ts";
 import {
   isRecoveredText,
-  readBlock,
-  readBlockPage,
   recoveredTextBlockId,
   runStatusBlockId,
   textBlockId,
-  type Block,
-} from "../contract/block-contract.ts";
+} from "../contract/block-ids.ts";
 import { readEvent, type EventBody, type ZenroEvent } from "../contract/event-contract.ts";
 import type { Reconciled, ReconcileOutcome } from "../contract/reconcile-contract.ts";
 import { createTranscriptStore, type TranscriptStore } from "./transcript-store.ts";

@@ -1,6 +1,7 @@
 import { lazy, memo, Suspense, useLayoutEffect, type ReactElement } from "react";
 
-import { isRecoveredText, type Block } from "../contract/block-contract.ts";
+import type { Block } from "../contract/block-contract.ts";
+import { isRecoveredText } from "../contract/block-ids.ts";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";

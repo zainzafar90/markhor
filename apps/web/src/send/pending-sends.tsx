@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 
 import { useAppSession, useOutboxEntries, useSyncSnapshot } from "../app/app-context.tsx";
-import { userBlockId } from "../contract/block-contract.ts";
+import { userBlockId } from "../contract/block-ids.ts";
 import { useHasBlock } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { StatusChip } from "../transcript/user-message.tsx";
