@@ -6,7 +6,7 @@ use crate::approval::Reaction;
 use crate::control::ControlRequest;
 use crate::escalation::Escalation;
 use crate::group::ProcessGroup;
-use crate::wire::interrupt_request_line;
+use crate::wire_control::interrupt_request_line;
 
 impl Driver {
     pub(super) fn on_interrupt_signal(&mut self, sender_alive: bool) {
