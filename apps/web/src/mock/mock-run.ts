@@ -14,6 +14,10 @@ import {
   type RunEnd,
 } from "./mock-run-script.ts";
 
+function runModel(snapshot: string): string {
+  return snapshot === "default" ? "mock-sonnet" : snapshot;
+}
+
 function stepsFor(journal: MockJournal, text: string, runId: string): MockStep[] {
   const recovery = recoveryFor(text);
 
@@ -125,7 +129,10 @@ export function startMockRun(
       command.status = "running";
       emit(journal, conversation, ids, {
         type: "run.started",
-        data: { native_session_id: uuidV7(), model: "mock-sonnet" },
+        data: {
+          native_session_id: uuidV7(),
+          model: runModel(command.receipt.settings_snapshot.model),
+        },
       });
     }
 

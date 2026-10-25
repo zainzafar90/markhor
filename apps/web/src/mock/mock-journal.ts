@@ -30,6 +30,7 @@ export type MockConversation = {
   requestedCwd: string | null;
   harness: Harness;
   subagents: Subagents;
+  defaultModel: string;
   blocks: Block[];
   positions: Map<string, number>;
   queue: string[];
