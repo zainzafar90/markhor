@@ -62,6 +62,7 @@ export async function runAttachments(
   server: ZenroServer,
 ): Promise<AttachmentsResult> {
   const conversation = await createConversation(server, "Attachments chat");
+
   return withClient(browser, server, conversation, async (client) => {
     const { page } = client;
 

@@ -1,6 +1,6 @@
 import type { Browser } from "playwright";
 
-import { conversationStatuses, createConversation, sendText } from "./bench-api.ts";
+import { createConversation, sendText, waitIdle } from "./bench-api.ts";
 import { withClient, type BenchClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { waitUntil } from "./bench-stats.ts";
@@ -114,11 +114,7 @@ async function mixedPair(
   b: BenchClient,
 ): Promise<MixedPair> {
   await sendText(server, chat, `Mixed pair ${MIXED_STREAM}`);
-  await waitUntil(
-    async () => (await conversationStatuses(server)).get(chat) === "idle",
-    STREAM_TIMEOUT_MS,
-    "the mixed pair stream to finish",
-  );
+  await waitIdle(server, [chat], STREAM_TIMEOUT_MS, "the mixed pair stream to finish");
   const sameText = await waitUntil(
     async () => (await lastText(a)) === (await lastText(b)),
     5_000,

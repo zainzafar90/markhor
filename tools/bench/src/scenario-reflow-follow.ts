@@ -4,7 +4,7 @@ import { createConversation, sendText } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
-import { samplePaintedFrames } from "./page-paint-sampler.ts";
+import { bottomGapInPage, samplePaintedFrames } from "./page-paint-sampler.ts";
 
 /* like a web font swap: every row rewraps at once */
 const SPACINGS = ["1px", "0px", "2px", "0px", "1px"];
@@ -19,14 +19,6 @@ export type ReflowFollowResult = {
   worstGapPx: number;
   gapAfterPx: number;
 };
-
-function gapNow(): number {
-  const view = document.querySelector(".transcript");
-
-  return view instanceof HTMLElement
-    ? Math.round(view.scrollHeight - view.clientHeight - view.scrollTop)
-    : Number.NaN;
-}
 
 function setLetterSpacing(value: string): void {
   const canvas = document.querySelector(".transcript-canvas");
@@ -44,6 +36,7 @@ export async function runReflowFollow(
   server: ZenroServer,
 ): Promise<ReflowFollowResult> {
   const id = await createConversation(server, "Reflow follow chat");
+
   return withClient(browser, server, id, async (client) => {
     await sendText(server, id, `First ${LONG_MESSAGE}[fake:stream=1@300]`);
     await client.page
@@ -72,7 +65,7 @@ export async function runReflowFollow(
       frames: sample.frames,
       framesOffBottom: sample.off,
       worstGapPx: sample.worst,
-      gapAfterPx: await client.page.evaluate(gapNow),
+      gapAfterPx: await client.page.evaluate(bottomGapInPage),
     };
   });
 }

@@ -80,8 +80,12 @@ export function sampleShellBoxes(sampleMs: number): Promise<ShellBoxSample> {
   });
 }
 
-/* runs in the page; a DOM click, so no mouse input */
-export function closePanel(): void {
+/* runs in the page; a DOM click; false if already closed */
+export function closePanel(): boolean {
+  if (!document.querySelector(".right-pane .sheet-backdrop")) {
+    return false;
+  }
+
   const close = document.querySelector('.right-pane [aria-label="Close session panel"]');
 
   if (!(close instanceof HTMLButtonElement)) {
@@ -89,6 +93,8 @@ export function closePanel(): void {
   }
 
   close.click();
+
+  return true;
 }
 
 /* runs in the page: header toggle to the first frame showing it */

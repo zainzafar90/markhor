@@ -1,8 +1,8 @@
 import type { Page } from "playwright";
 
 import { sleep } from "./bench-stats.ts";
-import { closePanel, readShell } from "./page-layout-probe.ts";
-import { samplePaintedFrames } from "./page-paint-sampler.ts";
+import { closePanel } from "./page-layout-probe.ts";
+import { bottomGapInPage, samplePaintedFrames } from "./page-paint-sampler.ts";
 
 const SCROLL_UP_PX = 400;
 const WHEEL_SETTLE_MS = 800;
@@ -12,24 +12,13 @@ const RUN_END_TIMEOUT_MS = 30_000;
 
 export type ResizeHoldResult = { frames: number; driftPx: number; gapAfterPx: number };
 
-function gapNow(): number {
-  const view = document.querySelector(".transcript");
-
-  return view instanceof HTMLElement
-    ? Math.round(view.scrollHeight - view.clientHeight - view.scrollTop)
-    : Number.NaN;
-}
-
 /* S17: scrolled up, widening keeps the visible row in place */
 export async function holdWhileWidening(
   page: Page,
   widths: readonly number[],
   height: number,
 ): Promise<ResizeHoldResult> {
-  if ((await page.evaluate(readShell)).pane !== "closed") {
-    await page.evaluate(closePanel);
-  }
-
+  await page.evaluate(closePanel);
   await page.mouse.move(360, height / 2);
   await page.mouse.wheel(0, -SCROLL_UP_PX);
   await sleep(WHEEL_SETTLE_MS);
@@ -50,7 +39,7 @@ export async function holdWhileWidening(
   return {
     frames: held.frames,
     driftPx: held.frames > 0 ? held.driftPx : Infinity,
-    gapAfterPx: await page.evaluate(gapNow),
+    gapAfterPx: await page.evaluate(bottomGapInPage),
   };
 }
 
@@ -60,10 +49,7 @@ export async function pinnedThroughShorterWindow(
   width: number,
   height: number,
 ): Promise<number> {
-  if ((await page.evaluate(readShell)).pane !== "closed") {
-    await page.evaluate(closePanel);
-  }
-
+  await page.evaluate(closePanel);
   await page.locator(".run-working").waitFor({ state: "detached", timeout: RUN_END_TIMEOUT_MS });
   await sleep(STEP_MS);
 

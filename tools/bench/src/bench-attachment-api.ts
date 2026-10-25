@@ -47,21 +47,9 @@ async function putChunk(
   offset: number,
   chunk: Uint8Array<ArrayBuffer>,
 ) {
-  const response = await fetch(`${server.origin}/v1/attachments/${id}/content?offset=${offset}`, {
-    method: "PUT",
-    headers: { Authorization: `Bearer ${server.token}` },
-    body: chunk,
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-  const text = await response.text();
+  const path = `/v1/attachments/${id}/content?offset=${offset}`;
 
-  if (!response.ok) {
-    throw new Error(`PUT chunk at ${offset}: HTTP ${response.status}: ${text.slice(0, 300)}`);
-  }
-
-  const parsed: unknown = JSON.parse(text);
-
-  return readState(parsed);
+  return readState(await call(server, "PUT", path, chunk, REQUEST_TIMEOUT_MS));
 }
 
 /* create, then 4 MiB chunks; returns the id once ready */

@@ -1,11 +1,11 @@
 import type { Browser } from "playwright";
 
-import { conversationStatuses, createConversation, journalHead, sendText } from "./bench-api.ts";
+import { createConversation, journalHead, sendText, waitIdle } from "./bench-api.ts";
 import { openClient, type BenchClient } from "./bench-browser.ts";
 import type { Sizes } from "./bench-options.ts";
 import { openReferenceStream } from "./bench-reference-stream.ts";
 import { sampleRssEvery, type ZenroServer } from "./bench-server.ts";
-import { growthPercent, sleep, waitUntil } from "./bench-stats.ts";
+import { growthPercent, sleep } from "./bench-stats.ts";
 import { runCatchup, type CatchupResult } from "./scenario-catchup.ts";
 import { runSwitchCycles, type SwitchResult } from "./scenario-switch.ts";
 
@@ -45,12 +45,6 @@ async function warmedUp(client: BenchClient): Promise<number> {
   await client.page.evaluate(() => window.zenroBench?.reset());
 
   return heap;
-}
-
-async function allIdle(server: ZenroServer, ids: readonly string[]): Promise<boolean> {
-  const statuses = await conversationStatuses(server);
-
-  return ids.every((id) => statuses.get(id) === "idle");
 }
 
 /* S3 with S4 on client A and S5 on client B */
@@ -93,7 +87,7 @@ export async function runStreaming(
     ]);
 
     await sleep(endsAt - Date.now());
-    await waitUntil(() => allIdle(server, ids), END_TIMEOUT_MS, "every stream to finish");
+    await waitIdle(server, ids, END_TIMEOUT_MS, "every stream to finish");
 
     return {
       sessions: sizes.sessions,

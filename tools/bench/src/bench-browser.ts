@@ -10,7 +10,7 @@ import {
   type MemoryProbe,
 } from "./bench-engine-memory.ts";
 import { startCutProxy } from "./bench-proxy.ts";
-import { installProbe } from "./page-probe.ts";
+import { installProbe, type LongTask } from "./page-probe.ts";
 import type { ZenroServer } from "./bench-server.ts";
 
 const CONNECT_TIMEOUT_MS = 30_000;
@@ -132,4 +132,12 @@ export async function withClient<T>(
   } finally {
     await client.close();
   }
+}
+
+/* the probe's long tasks that started at or after from */
+export function longTasksSince(page: Page, from: number): Promise<LongTask[]> {
+  return page.evaluate(
+    (start) => (window.zenroBench?.longTasks ?? []).filter((task) => task.start >= start),
+    from,
+  );
 }
