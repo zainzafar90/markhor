@@ -13,7 +13,7 @@ use crate::store::schema_controls::CONTROLS_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::LIMITS_DDL;
 use crate::store::schema_marks::MARKS_DDL;
-use crate::store::schema_push::PUSH_DDL;
+use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
@@ -107,6 +107,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
             tx.execute_batch(CONTROLS_DDL)?;
             tx.execute_batch(WARM_DDL)?;
             tx.execute_batch(PUSH_DDL)?;
+            tx.execute_batch(PUSH_OWNERS_DDL)?;
             tx.execute_batch(SCRIPTS_DDL)?;
             tx.execute_batch(STASH_DDL)?;
             tx.execute_batch(TURNS_DDL)?;

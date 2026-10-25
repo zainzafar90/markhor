@@ -9,7 +9,7 @@ use crate::store::schema_harness::allow_pi_harness;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
 use crate::store::schema_marks::{MARKS_BACKFILL, MARKS_DDL};
-use crate::store::schema_push::PUSH_DDL;
+use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL, SETTINGS_REVISION_DDL};
@@ -144,6 +144,10 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 19 {
         conn.execute_batch(INPUTS_DDL)?;
+    }
+
+    if from <= 20 {
+        conn.execute_batch(PUSH_OWNERS_DDL)?;
     }
 
     conn.execute(

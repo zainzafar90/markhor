@@ -8,3 +8,13 @@ CREATE TABLE push_subscriptions (
     created_at TEXT NOT NULL
 );
 ";
+
+/* legacy subscriptions cannot prove device consent */
+pub const PUSH_OWNERS_DDL: &str = "
+CREATE TABLE IF NOT EXISTS push_subscription_owners (
+    subscription_id TEXT PRIMARY KEY REFERENCES push_subscriptions (subscription_id) ON DELETE CASCADE,
+    device_id TEXT
+);
+DELETE FROM push_subscriptions
+WHERE subscription_id NOT IN (SELECT subscription_id FROM push_subscription_owners);
+";
