@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use crate::failure::Failure;
 use crate::payload::Tokens;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -11,7 +12,7 @@ pub enum Kind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Native {
     Succeeded,
-    Failed(Option<String>),
+    Failed(Failure),
     Interrupted,
 }
 

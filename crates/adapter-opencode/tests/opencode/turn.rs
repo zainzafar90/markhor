@@ -150,20 +150,20 @@ async fn tool_parts_become_calls_and_results() {
 }
 
 #[tokio::test]
-async fn error_event_fails_the_turn_with_its_message() {
+async fn error_event_fails_the_turn_and_keeps_the_provider_message() {
     let fake = fake("error-turn");
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
     let events = collect(&mut handle).await;
 
     assert_eq!(session_of(&events), "ses_fake1");
-    assert_eq!(
-        *ended(&events),
+    assert!(matches!(
+        ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
-            error: Some("Invalid API key".into()),
-        }
-    );
+            error: Some(error),
+        } if error.ends_with("(Invalid API key)")
+    ));
 }
 
 fn counts(input: u64, output: u64, cost: f64) -> TokenCounts {

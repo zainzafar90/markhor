@@ -11,6 +11,7 @@ mod context_window;
 mod dedupe;
 mod drive;
 mod ending;
+mod failure;
 mod form;
 mod form_answer;
 mod form_drive;
