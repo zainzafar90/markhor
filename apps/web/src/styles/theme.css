@@ -1,0 +1,110 @@
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  margin: var(--space-1) 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.theme-row {
+  display: flex;
+  align-items: center;
+}
+
+.theme-option {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 30px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-option:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.theme-option[aria-pressed="true"] {
+  background: var(--bg-active);
+  box-shadow: inset 2px 0 0 var(--accent-tint);
+  color: var(--text);
+}
+
+.theme-option:focus-visible {
+  outline-offset: -2px;
+}
+
+.theme-option-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-option-scheme {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.theme-swatch {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+  padding: 3px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  vertical-align: middle;
+}
+
+.theme-swatch > span {
+  width: 6px;
+  height: 10px;
+}
+
+.theme-import-paste {
+  min-height: 120px;
+  padding: var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  resize: vertical;
+}
+
+.theme-import-file input {
+  max-width: 100%;
+  font-size: var(--text-xs);
+}
+
+.theme-import-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.theme-import-warnings {
+  max-height: 140px;
+  margin: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  overflow-y: auto;
+  border-left: 2px solid var(--tone-amber);
+  background: var(--tone-amber-bg);
+  color: var(--text);
+  font-size: var(--text-xs);
+}

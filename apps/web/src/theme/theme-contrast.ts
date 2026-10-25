@@ -2,9 +2,12 @@ import type { ThemeColors, ThemeRole } from "./theme-roles.ts";
 
 export const MIN_TEXT_CONTRAST = 4.5;
 
+/* WCAG 1.4.11: focus rings and selection marks */
+export const MIN_INDICATOR_CONTRAST = 3;
+
 export type ContrastPair = { readonly fg: ThemeRole; readonly bg: ThemeRole };
 
-export type ContrastResult = ContrastPair & { readonly ratio: number };
+export type ContrastResult = ContrastPair & { readonly ratio: number; readonly minimum: number };
 
 const SURFACES: readonly ThemeRole[] = [
   "bg",
@@ -44,6 +47,9 @@ export const TEXT_PAIRS: readonly ContrastPair[] = [
   ...pairs([...SYNTAX, "text"], ["code-bg"]),
   ...pairs(["text", "text-muted"], ["code-inline-bg", "syntax-addition-bg", "syntax-deletion-bg"]),
 ];
+
+/* focus ring and the selected-segment rule */
+export const INDICATOR_PAIRS: readonly ContrastPair[] = pairs(["focus", "accent-tint"], SURFACES);
 
 /* #rgb, #rrggbb or #rrggbbaa; alpha is ignored */
 export function parseHex(color: string): [number, number, number] | null {
@@ -87,9 +93,23 @@ export function contrastRatio(fg: string, bg: string): number | null {
   return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
 }
 
+function failing(
+  colors: ThemeColors,
+  list: readonly ContrastPair[],
+  minimum: number,
+): ContrastResult[] {
+  return list
+    .map((pair) => ({
+      ...pair,
+      minimum,
+      ratio: contrastRatio(colors[pair.fg], colors[pair.bg]) ?? 0,
+    }))
+    .filter((result) => result.ratio < minimum);
+}
+
 export function contrastFailures(colors: ThemeColors): ContrastResult[] {
-  return TEXT_PAIRS.map((pair) => ({
-    ...pair,
-    ratio: contrastRatio(colors[pair.fg], colors[pair.bg]) ?? 0,
-  })).filter((result) => result.ratio < MIN_TEXT_CONTRAST);
+  return [
+    ...failing(colors, TEXT_PAIRS, MIN_TEXT_CONTRAST),
+    ...failing(colors, INDICATOR_PAIRS, MIN_INDICATOR_CONTRAST),
+  ];
 }
