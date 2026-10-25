@@ -1,18 +1,15 @@
-use std::time::Duration;
-
 use serde_json::json;
-use zenro_adapter_codex::Timeouts;
 use zenro_contract::adapter::{AdapterEvent, QuestionAnswer, TurnEndStatus, TurnHandle};
 use zenro_contract::question::{AgentQuestion, AnswerItem, QuestionOption};
 
 use crate::fake_codex::{collect, ended, fake, fast_timeouts, next_event};
 
-const COMPLETED: AdapterEvent = AdapterEvent::Ended {
+pub(crate) const COMPLETED: AdapterEvent = AdapterEvent::Ended {
     status: TurnEndStatus::Completed,
     error: None,
 };
 
-async fn wait_for_question(handle: &mut TurnHandle) -> AdapterEvent {
+pub(crate) async fn wait_for_question(handle: &mut TurnHandle) -> AdapterEvent {
     loop {
         match next_event(handle).await {
             Some(event @ AdapterEvent::QuestionAsked { .. }) => return event,
@@ -22,7 +19,7 @@ async fn wait_for_question(handle: &mut TurnHandle) -> AdapterEvent {
     }
 }
 
-async fn reply(handle: &TurnHandle, answers: Vec<AnswerItem>, skipped: bool) {
+pub(crate) async fn reply(handle: &TurnHandle, answers: Vec<AnswerItem>, skipped: bool) {
     let answer = QuestionAnswer {
         native_id: "102".into(),
         answers,
@@ -32,7 +29,7 @@ async fn reply(handle: &TurnHandle, answers: Vec<AnswerItem>, skipped: bool) {
     handle.answers.send(answer).await.unwrap();
 }
 
-fn picked() -> Vec<AnswerItem> {
+pub(crate) fn picked() -> Vec<AnswerItem> {
     vec![
         AnswerItem {
             question_id: "q1".into(),
@@ -142,68 +139,4 @@ async fn off_schema_questions_are_declined_as_a_failed_tool_result() {
         }
     );
     assert_eq!(*ended(&events), COMPLETED);
-}
-
-#[tokio::test]
-async fn the_watchdog_waits_while_a_question_is_pending() {
-    let fake = fake("turn", "question.jsonl");
-    let timeouts = Timeouts {
-        silence: Duration::from_millis(800),
-        ..fast_timeouts()
-    };
-
-    let (_adapter, mut handle) = fake.start(timeouts, fake.request(false, None));
-
-    wait_for_question(&mut handle).await;
-    tokio::time::sleep(Duration::from_millis(2000)).await;
-    reply(&handle, picked(), false).await;
-
-    assert_eq!(*ended(&collect(&mut handle).await), COMPLETED);
-}
-
-#[tokio::test]
-async fn a_resolved_question_lets_the_watchdog_run_again() {
-    let fake = fake("turn", "question-resolved.jsonl");
-    let timeouts = Timeouts {
-        silence: Duration::from_millis(800),
-        ..fast_timeouts()
-    };
-
-    let (_adapter, mut handle) = fake.start(timeouts, fake.request(false, None));
-
-    wait_for_question(&mut handle).await;
-
-    assert_eq!(
-        *ended(&collect(&mut handle).await),
-        AdapterEvent::Ended {
-            status: TurnEndStatus::Failed,
-            error: Some("no output for 800ms".into()),
-        }
-    );
-}
-
-#[tokio::test]
-async fn interrupt_skips_a_pending_question_then_interrupts() {
-    let fake = fake("turn", "question-interrupt.jsonl");
-
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
-
-    wait_for_question(&mut handle).await;
-    handle.request_interrupt();
-
-    let events = collect(&mut handle).await;
-    let sent = fake.sent();
-
-    assert_eq!(
-        sent[4],
-        json!({ "id": 102, "error": { "code": -32000, "message": "Skipped in Zenro" } })
-    );
-    assert_eq!(sent[5]["method"], "turn/interrupt");
-    assert_eq!(
-        *ended(&events),
-        AdapterEvent::Ended {
-            status: TurnEndStatus::Interrupted,
-            error: None,
-        }
-    );
 }

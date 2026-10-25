@@ -9,6 +9,8 @@ mod fake_claude;
 mod interrupt;
 mod limits;
 mod question;
+#[path = "question-edge.rs"]
+mod question_edge;
 mod reconcile;
 mod reference;
 mod subagents;
