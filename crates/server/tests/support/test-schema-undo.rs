@@ -90,8 +90,20 @@ DROP TABLE server_settings;
 UPDATE environment SET schema_version = 14;
 ";
 
+/* v15: no push subscriptions */
+const BACK_TO_V15: &str = "
+DROP TABLE push_subscriptions;
+UPDATE environment SET schema_version = 15;
+";
+
+/* leaves the database exactly as v15 shaped it */
+pub fn undo_v16(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V15).unwrap();
+}
+
 /* leaves the database exactly as v14 shaped it */
 pub fn undo_v15(conn: &Connection) {
+    undo_v16(conn);
     conn.execute_batch(BACK_TO_V14).unwrap();
 }
 

@@ -10,6 +10,7 @@ use crate::access::token::AccessToken;
 use crate::command::submit::SubmitContext;
 use crate::models::catalog::ModelCatalog;
 use crate::project::paths::WorkspaceRoots;
+use crate::push::hub::PushHub;
 use crate::store::handle::Store;
 use crate::usage::limits_probe::LimitsProbe;
 use crate::warm::chats::WarmChats;
@@ -27,6 +28,7 @@ pub struct App {
     pub models: ModelCatalog,
     pub limits_probe: LimitsProbe,
     pub warm: Arc<WarmChats>,
+    pub push: Arc<PushHub>,
 }
 
 impl App {
