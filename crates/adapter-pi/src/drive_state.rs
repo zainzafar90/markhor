@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 
 use tokio::sync::{mpsc, oneshot, watch};
@@ -41,6 +41,7 @@ pub struct Driver {
     pub request: TurnRequest,
     pub normalizer: Normalizer,
     pub events: mpsc::Sender<AdapterEvent>,
+    pub outbox: VecDeque<AdapterEvent>,
     pub guard: ReferenceGuard,
     pub home: Option<PathBuf>,
     pub phase: Phase,
@@ -82,6 +83,7 @@ impl Driver {
             request,
             normalizer: Normalizer::default(),
             events,
+            outbox: VecDeque::new(),
             guard,
             home: std::env::var_os("HOME").map(PathBuf::from),
             phase: Phase::Booting,

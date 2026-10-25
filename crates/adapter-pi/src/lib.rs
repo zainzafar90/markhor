@@ -16,6 +16,7 @@ mod launch;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
+mod outbox;
 mod reconcile;
 mod reference;
 mod reference_path;

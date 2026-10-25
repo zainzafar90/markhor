@@ -3,12 +3,12 @@ use tokio::time::Instant;
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer};
 
 use crate::dialog::{Asked, Dialog, classify};
-use crate::drive_state::{Driver, Outcome};
+use crate::drive_state::Driver;
 use crate::reference_path::{ALLOW, verdict};
 use crate::wire::{dialog_value_line, text_at};
 
 impl Driver {
-    pub async fn on_dialog(&mut self, body: &Value) -> Option<Outcome> {
+    pub fn on_dialog(&mut self, body: &Value) {
         match classify(body) {
             Dialog::Guard { id, path } => {
                 let answer = verdict(&self.guard, &path, self.home.as_deref());
@@ -18,22 +18,19 @@ impl Driver {
                 }
 
                 self.stdin.send(dialog_value_line(&id, &answer));
-
-                None
             }
             Dialog::Ask { pending, event } => {
                 if self.facts.interrupted {
                     self.stdin.send(pending.refusal_line());
 
-                    return None;
+                    return;
                 }
 
                 self.pending
                     .insert(text_at(body, "/id").to_owned(), pending);
-
-                (!self.emit(vec![*event]).await).then_some(Outcome::ConsumerGone)
+                self.emit(vec![*event]);
             }
-            Dialog::Ignore => None,
+            Dialog::Ignore => {}
         }
     }
 

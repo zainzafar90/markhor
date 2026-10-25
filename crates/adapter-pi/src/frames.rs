@@ -18,7 +18,7 @@ const RUN_EVENTS: [&str; 6] = [
 ];
 
 impl Driver {
-    pub async fn on_line(&mut self, line: &str) -> Option<Outcome> {
+    pub fn on_line(&mut self, line: &str) -> Option<Outcome> {
         self.last_output = Instant::now();
 
         if self.phase != Phase::Booting {
@@ -26,9 +26,13 @@ impl Driver {
         }
 
         match parse_frame(line) {
-            Ok(Frame::Response { id, outcome }) => self.on_response(&id, outcome).await,
-            Ok(Frame::Dialog(body)) => self.on_dialog(&body).await,
-            Ok(Frame::Event { kind, body }) => self.on_event(&kind, &body).await,
+            Ok(Frame::Response { id, outcome }) => self.on_response(&id, outcome),
+            Ok(Frame::Dialog(body)) => {
+                self.on_dialog(&body);
+
+                None
+            }
+            Ok(Frame::Event { kind, body }) => self.on_event(&kind, &body),
             Err(error) => {
                 tracing::debug!(%error, "ignored unparsable pi stdout line");
 
@@ -37,14 +41,12 @@ impl Driver {
         }
     }
 
-    async fn on_response(&mut self, id: &str, outcome: Result<Value, String>) -> Option<Outcome> {
+    fn on_response(&mut self, id: &str, outcome: Result<Value, String>) -> Option<Outcome> {
         match id {
             STATE_ID => self.on_state(outcome),
             COMMANDS_ID => self.on_commands(outcome),
-            PROMPT_ID => self.on_prompt(outcome).await,
-            STATS_ID if self.phase == Phase::Settling => {
-                Some(self.finish(outcome.ok().as_ref()).await)
-            }
+            PROMPT_ID => self.on_prompt(outcome),
+            STATS_ID if self.phase == Phase::Settling => Some(self.finish(outcome.ok().as_ref())),
             other => {
                 tracing::debug!(id = other, ?outcome, "ignored pi response");
 
@@ -53,7 +55,7 @@ impl Driver {
         }
     }
 
-    async fn on_prompt(&mut self, outcome: Result<Value, String>) -> Option<Outcome> {
+    fn on_prompt(&mut self, outcome: Result<Value, String>) -> Option<Outcome> {
         let accepted = match outcome {
             Ok(accepted) => accepted,
             Err(error) => {
@@ -71,26 +73,20 @@ impl Driver {
         }
 
         self.phase = Phase::Running;
-
-        if !self.announce().await {
-            return Some(Outcome::ConsumerGone);
-        }
-
+        self.announce();
         self.send_abort();
 
         None
     }
 
-    async fn on_event(&mut self, kind: &str, body: &Value) -> Option<Outcome> {
-        if self.phase == Phase::Prompting && RUN_EVENTS.contains(&kind) && !self.announce().await {
-            return Some(Outcome::ConsumerGone);
+    fn on_event(&mut self, kind: &str, body: &Value) -> Option<Outcome> {
+        if self.phase == Phase::Prompting && RUN_EVENTS.contains(&kind) {
+            self.announce();
         }
 
         let events = self.normalizer.event(kind, body);
 
-        if !self.emit(events).await {
-            return Some(Outcome::ConsumerGone);
-        }
+        self.emit(events);
 
         match kind {
             "agent_settled" if matches!(self.phase, Phase::Prompting | Phase::Running) => {
@@ -112,9 +108,9 @@ impl Driver {
         None
     }
 
-    async fn announce(&mut self) -> bool {
+    fn announce(&mut self) {
         if self.announced {
-            return true;
+            return;
         }
 
         self.announced = true;
@@ -124,19 +120,14 @@ impl Driver {
             model: self.model.clone(),
         };
 
-        self.emit(vec![started]).await
+        self.emit(vec![started]);
     }
 
     /* None: pi sent no session stats in time */
-    pub async fn finish(&mut self, stats: Option<&Value>) -> Outcome {
+    pub fn finish(&mut self, stats: Option<&Value>) -> Outcome {
         let usage = self.normalizer.usage.finish(stats);
 
-        if !self
-            .emit(usage.map(AdapterEvent::Usage).into_iter().collect())
-            .await
-        {
-            return Outcome::ConsumerGone;
-        }
+        self.emit(usage.map(AdapterEvent::Usage).into_iter().collect());
 
         let end = self.settled.take().unwrap_or_else(|| {
             TurnEnd::new(
