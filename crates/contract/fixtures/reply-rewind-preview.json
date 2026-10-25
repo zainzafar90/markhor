@@ -1,0 +1,27 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "run_id": "01920000-0000-7000-8000-00000000b001",
+  "ordinal": 7,
+  "turns": 3,
+  "chat": {
+    "state": "available"
+  },
+  "files": {
+    "state": "available",
+    "files": [
+      {
+        "path": "README.md",
+        "action": "write",
+        "state": "clean"
+      },
+      {
+        "path": "src/new.rs",
+        "action": "delete",
+        "state": "changed_since"
+      }
+    ],
+    "skipped": [
+      "huge.bin"
+    ]
+  }
+}

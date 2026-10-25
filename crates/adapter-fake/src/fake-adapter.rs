@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex};
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, AdapterNotes, ApprovalDecision, Capabilities, ProbeReply,
-    QuestionAnswer, TurnHandle, TurnRequest,
+    Adapter, AdapterError, AdapterNotes, ApprovalDecision, Capabilities, CutError, CutPoint,
+    CutQuery, ProbeReply, QuestionAnswer, TurnHandle, TurnRequest,
 };
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
@@ -16,8 +16,10 @@ use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
 
 use crate::fake_barriers::Barriers;
+use crate::fake_cuts::FakeCuts;
 use crate::fake_lock::lock;
 use crate::fake_notes::FakeNotes;
+use crate::fake_plans::Plan;
 use crate::fake_probe::FakeProbes;
 use crate::fake_reconcile::{ReconcilePlan, env_plan};
 use crate::fake_script::Script;
@@ -26,13 +28,8 @@ use crate::fake_steer::FakeSteers;
 use crate::fake_turn::Turn;
 use crate::fake_warm::{FakeParked, ParkOnEnd, claim_child, parked_activity, release_parked};
 
-enum Plan {
-    Run(Script),
-    FailStart(String),
-}
-
 pub struct FakeAdapter {
-    plans: Mutex<VecDeque<Plan>>,
+    pub(crate) plans: Mutex<VecDeque<Plan>>,
     pub(crate) starts: Mutex<Vec<TurnRequest>>,
     /* per start: did it reuse a parked turn */
     pub(crate) warm_starts: Mutex<Vec<bool>>,
@@ -47,6 +44,7 @@ pub struct FakeAdapter {
     pub(crate) steering: FakeSteers,
     pub sessions: FakeSessions,
     pub notes: FakeNotes,
+    pub cuts: FakeCuts,
 }
 
 impl FakeAdapter {
@@ -75,15 +73,8 @@ impl FakeAdapter {
             steering: FakeSteers::default(),
             sessions: FakeSessions::default(),
             notes: FakeNotes::default(),
+            cuts: FakeCuts::default(),
         }
-    }
-
-    pub fn push_script(&self, script: Script) {
-        lock(&self.plans).push_back(Plan::Run(script));
-    }
-
-    pub fn fail_next_start(&self, message: &str) {
-        lock(&self.plans).push_back(Plan::FailStart(message.to_owned()));
     }
 }
 
@@ -93,6 +84,7 @@ impl Adapter for FakeAdapter {
             steer: true,
             interrupt: true,
             model_in_place: false,
+            fork: true,
         }
     }
 
@@ -134,6 +126,7 @@ impl Adapter for FakeAdapter {
             sent_output: false,
             child: claimed.child,
             park,
+            native_turns: self.cuts.tracking(),
         };
 
         runtime.spawn(async move {
@@ -158,6 +151,10 @@ impl Adapter for FakeAdapter {
         request: ReconcileRequest,
     ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
         Ok(self.answer_reconcile(request))
+    }
+
+    fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
+        self.cuts.answer(query)
     }
 
     fn attach_notes(&self, notes: AdapterNotes) {

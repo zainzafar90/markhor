@@ -1,0 +1,136 @@
+use rusqlite::{Connection, params};
+use zenro_contract::adapter::{CutError, CutQuery, SessionCut};
+use zenro_contract::harness::Harness;
+use zenro_contract::ids::{BlockId, ConversationId, NativeSessionId};
+use zenro_contract::reply::ErrorCode;
+use zenro_contract::session_cut::StoredCut;
+
+use crate::command::receipt::parse_harness;
+use crate::op_error::OpError;
+use crate::rewind::cut::read_cut;
+use crate::rewind::service::Rewinds;
+use crate::rewind::turns::{
+    Turn, carries_history, last_shown_ordinal, native_turn_ref, previous_turn, turn_at, turns_from,
+};
+
+/* everything a rewind decides from, read in one go */
+pub struct Facts {
+    pub turn: Turn,
+    pub turns: u64,
+    pub previous_ref: Option<String>,
+    pub first_turn: bool,
+    pub harness: Harness,
+    pub cwd: String,
+    pub session: Option<NativeSessionId>,
+    pub pending: Option<StoredCut>,
+    pub last_shown: u64,
+}
+
+pub enum CutPlan {
+    Ready(StoredCut),
+    Unavailable(String),
+}
+
+pub fn read_facts(
+    conn: &Connection,
+    chat: ConversationId,
+    block: &BlockId,
+) -> Result<Facts, OpError> {
+    let turn = turn_at(conn, chat, block)?;
+    let previous = previous_turn(conn, chat, turn.ordinal)?;
+    let previous_ref = previous
+        .as_ref()
+        .map(|turn| native_turn_ref(conn, turn.run_id))
+        .transpose()?
+        .flatten();
+    let first_turn = previous.is_none() && !carries_history(conn, chat)?;
+    let (harness, cwd, resume): (String, String, Option<String>) = conn.query_row(
+        "SELECT harness, cwd, resume_session_id FROM conversations WHERE conversation_id = ?1",
+        params![chat.to_string()],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+    )?;
+
+    Ok(Facts {
+        turns: turns_from(conn, chat, turn.ordinal)?,
+        turn,
+        previous_ref,
+        first_turn,
+        harness: parse_harness(&harness)?,
+        cwd,
+        session: resume.map(NativeSessionId),
+        pending: read_cut(conn, chat)?,
+        last_shown: last_shown_ordinal(conn, chat)?,
+    })
+}
+
+pub fn stale(facts: &Facts, expected: u64) -> Result<(), OpError> {
+    if facts.last_shown == expected {
+        return Ok(());
+    }
+
+    Err(OpError::rejected(
+        ErrorCode::RewindStale,
+        "This chat changed. Select a message to rewind again.",
+    ))
+}
+
+/* the session the shown turns live in now */
+fn source_session(facts: &Facts) -> Option<NativeSessionId> {
+    match &facts.pending {
+        Some(StoredCut::Fork {
+            source_session_id, ..
+        }) => Some(source_session_id.clone()),
+        _ => facts.session.clone(),
+    }
+}
+
+fn fresh_session() -> NativeSessionId {
+    NativeSessionId(uuid::Uuid::now_v7().to_string())
+}
+
+pub async fn plan_cut(rewinds: &Rewinds, facts: &Facts) -> CutPlan {
+    if facts.first_turn {
+        return CutPlan::Ready(StoredCut::Fresh {
+            new_session_id: fresh_session(),
+        });
+    }
+
+    let Some(adapter) = rewinds.adapters.get(facts.harness).cloned() else {
+        return CutPlan::Unavailable("this agent is not enabled on the server".to_owned());
+    };
+
+    if !adapter.capabilities().fork {
+        let name = facts.harness.as_str();
+
+        return CutPlan::Unavailable(format!("{name} cannot rewind a chat yet"));
+    }
+
+    let Some(source) = source_session(facts) else {
+        return CutPlan::Unavailable("this chat has no agent session yet".to_owned());
+    };
+    let query = CutQuery {
+        cwd: facts.cwd.clone(),
+        native_session_id: source.clone(),
+        drops_run: facts.turn.run_id,
+        kept_ref: facts.previous_ref.clone(),
+    };
+    let resolved = tokio::task::spawn_blocking(move || adapter.resolve_cut(query)).await;
+
+    match resolved {
+        Ok(Ok(keep_until)) => CutPlan::Ready(StoredCut::Fork {
+            source_session_id: source,
+            cut: SessionCut {
+                drops_run: Some(facts.turn.run_id),
+                keep_until,
+                new_session_id: fresh_session(),
+                single: facts.turns == 1,
+            },
+        }),
+        Ok(Err(error)) => CutPlan::Unavailable(cut_reason(&error)),
+        Err(join) => CutPlan::Unavailable(format!("the cut check failed: {join}")),
+    }
+}
+
+fn cut_reason(error: &CutError) -> String {
+    error.to_string()
+}

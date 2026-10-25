@@ -1,8 +1,10 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::adapter::SessionCut;
 use zenro_contract::agent_controls::TurnControls;
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
+use zenro_contract::session_cut::StoredCut;
 
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::controls::{effort_arg, parse_mode, parse_plan};
@@ -24,6 +26,7 @@ pub struct Claim {
     pub resume: bool,
     pub subagents: Subagents,
     pub controls: TurnControls,
+    pub cut: Option<SessionCut>,
 }
 
 const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
@@ -58,7 +61,7 @@ pub fn claim_next(
     let sql = format!(
         "SELECT q.command_id, COALESCE(q.edited_text, r.text), r.snapshot_model, r.cwd,
                 c.native_session_id, c.resume_session_id, c.harness, c.subagents,
-                c.permission_mode, c.plan, c.effort
+                c.permission_mode, c.plan, c.effort, c.cut
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -77,18 +80,28 @@ pub fn claim_next(
                 row.get::<_, String>(6)?,
                 row.get::<_, String>(7)?,
                 [row.get::<_, String>(8)?, row.get(9)?, row.get(10)?],
+                row.get::<_, Option<String>>(11)?,
             ))
         })
         .optional()?;
 
-    let Some((command_id, text, model, cwd, generated, reported, harness, subagents, controls)) =
-        next
+    let Some((
+        command_id,
+        text,
+        model,
+        cwd,
+        generated,
+        reported,
+        harness,
+        subagents,
+        controls,
+        stored_cut,
+    )) = next
     else {
         return Ok(None);
     };
 
-    let resume = reported.is_some();
-    let native_session_id = reported.unwrap_or(generated);
+    let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut)?;
 
     let claimed = conn.execute(
         "UPDATE command_states SET status = 'dispatching', run_id = ?2
@@ -124,6 +137,7 @@ pub fn claim_next(
         resume,
         subagents: parse_subagents(&subagents)?,
         controls: parse_controls(controls)?,
+        cut,
     }))
 }
 
@@ -132,5 +146,30 @@ fn parse_controls([mode, plan, effort]: [String; 3]) -> Result<TurnControls, OpE
         permission_mode: parse_mode(&mode)?,
         plan: parse_plan(&plan)?,
         effort: effort_arg(effort),
+    })
+}
+
+/* a stored cut decides the session: a fresh start, or a fork of the old one */
+fn session_for(
+    generated: String,
+    reported: Option<String>,
+    stored_cut: Option<String>,
+) -> Result<(String, bool, Option<SessionCut>), OpError> {
+    let cut: Option<StoredCut> = stored_cut
+        .as_deref()
+        .map(serde_json::from_str)
+        .transpose()?;
+
+    Ok(match cut {
+        Some(StoredCut::Fresh { new_session_id }) => (new_session_id.0, false, None),
+        Some(StoredCut::Fork {
+            source_session_id,
+            cut,
+        }) => (source_session_id.0, true, Some(cut)),
+        None => (
+            reported.clone().unwrap_or(generated),
+            reported.is_some(),
+            None,
+        ),
     })
 }

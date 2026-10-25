@@ -58,7 +58,7 @@ pub fn success_json(reply: &Reply, what: &str) -> Result<Value, String> {
         .map_err(|error| format!("OpenCode {what}: {error}"))
 }
 
-fn session_info(value: &Value) -> Result<SessionInfo, String> {
+pub(crate) fn session_info(value: &Value) -> Result<SessionInfo, String> {
     let data = value.get("data").unwrap_or(value);
 
     let id = data

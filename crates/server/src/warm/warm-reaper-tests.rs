@@ -49,6 +49,7 @@ async fn park(warm: &Arc<WarmChats>, fake: &FakeAdapter, chat: ConversationId) {
             effort: None,
         },
         keep_warm: true,
+        cut: None,
     };
     let mut handle = fake.start_turn(request.clone()).unwrap();
 

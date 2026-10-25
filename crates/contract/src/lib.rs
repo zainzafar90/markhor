@@ -56,9 +56,12 @@ pub mod queue_edit;
 pub mod reconcile;
 pub mod reply;
 pub mod resync;
+pub mod rewind;
 #[path = "run-end.rs"]
 pub mod run_end;
 pub mod search;
+#[path = "session-cut.rs"]
+pub mod session_cut;
 #[path = "session-import.rs"]
 pub mod session_import;
 #[path = "session-lines.rs"]

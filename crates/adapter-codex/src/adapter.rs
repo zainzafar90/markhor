@@ -3,7 +3,8 @@ use std::sync::Arc;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
+    Adapter, AdapterError, Capabilities, CutError, CutPoint, CutQuery, ProbeReply, TurnHandle,
+    TurnRequest, probe_answer,
 };
 use zenro_contract::agent_commands::{AgentCommand, compact_command};
 use zenro_contract::ids::ConversationId;
@@ -16,6 +17,7 @@ use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 use crate::app_server_probe::{read_limits, spawn_probe};
 use crate::codex_live::claim_agent;
 use crate::codex_parked::ParkedCodex;
+use crate::cut::resolve_cut;
 use crate::launch::{
     APP_SERVER, BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
 };
@@ -68,7 +70,12 @@ impl Adapter for CodexAdapter {
             steer: true,
             interrupt: true,
             model_in_place: true,
+            fork: true,
         }
+    }
+
+    fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
+        resolve_cut(&self.binary, &query)
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {

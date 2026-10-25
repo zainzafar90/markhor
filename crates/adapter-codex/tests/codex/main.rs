@@ -8,6 +8,7 @@ mod default_reset;
 mod effort_reset;
 mod exit;
 mod fake_codex;
+mod fork;
 #[path = "held-frames.rs"]
 mod held_frames;
 mod interrupt;

@@ -1,0 +1,19 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "replayed": false,
+  "created": {
+    "environment_id": "01920000-0000-7000-8000-00000000e001",
+    "replayed": false,
+    "conversation_id": "01920000-0000-7000-8000-00000000c002",
+    "title": "Fetch helper (fork)",
+    "cwd": "/Users/zain/work/app",
+    "default_model": "default",
+    "harness": "claude",
+    "project_id": null,
+    "worktree_id": null,
+    "subagents": "on"
+  },
+  "source_conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "copied": 42,
+  "truncated": false
+}

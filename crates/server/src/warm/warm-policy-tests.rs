@@ -26,6 +26,7 @@ fn request() -> TurnRequest {
             effort: Some("medium".into()),
         },
         keep_warm: true,
+        cut: None,
     }
 }
 

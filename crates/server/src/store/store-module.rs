@@ -34,6 +34,8 @@ pub mod schema_limits;
 pub mod schema_marks;
 #[path = "store-schema-push.rs"]
 pub mod schema_push;
+#[path = "store-schema-rewinds.rs"]
+pub mod schema_rewinds;
 #[path = "store-schema-runs.rs"]
 pub mod schema_runs;
 #[path = "store-schema-scripts.rs"]

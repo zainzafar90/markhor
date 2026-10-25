@@ -105,6 +105,7 @@ async fn a_quiet_agent_releases_the_held_end_and_leaves_the_steer_undelivered() 
     let request = fake.request(false, None);
     let request = zenro_contract::adapter::TurnRequest {
         keep_warm: true,
+        cut: None,
         ..request
     };
     let (_adapter, mut handle) = fake.start(patient(), request);

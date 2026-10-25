@@ -16,7 +16,11 @@ use crate::store::handle::Store;
 pub const MAX_LISTED_BLOCKS: usize = 50_000;
 
 /* the primary key index covers this */
-const CHAT_ROWS_SQL: &str = "SELECT rowid, ordinal FROM blocks WHERE conversation_id = ?1";
+const CHAT_ROWS_SQL: &str =
+    "SELECT rowid, ordinal FROM blocks WHERE conversation_id = ?1 AND rewind_id IS NULL";
+
+/* hidden blocks still count: the client holds them too */
+const NEWEST_SQL: &str = "SELECT COALESCE(MAX(ordinal), 0) FROM blocks WHERE conversation_id = ?1";
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Listed {
@@ -39,7 +43,11 @@ pub async fn find_in_chat(
             ensure_conversation(&tx, conversation_id)?;
 
             let chat = chat_rows(&tx, &conversation_id.to_string())?;
-            let newest = chat.values().copied().max().unwrap_or(0);
+            let newest = to_u64(tx.query_row(
+                NEWEST_SQL,
+                params![conversation_id.to_string()],
+                |row| row.get(0),
+            )?)?;
             let listed = list_matches(&tx, &chat, &query.words)?;
 
             Ok(ChatFindResults {

@@ -82,6 +82,9 @@ mod queue;
 #[path = "rebuild/rebuild-module.rs"]
 mod rebuild;
 
+#[path = "rewind/rewind-module.rs"]
+mod rewind;
+
 mod models {
     #[path = "model-catalog.rs"]
     pub mod catalog;

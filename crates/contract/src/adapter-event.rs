@@ -47,6 +47,10 @@ pub enum AdapterEvent {
         command_id: CommandId,
         reason: String,
     },
+    /* the agent's own id for this turn, kept for a later cut */
+    NativeTurn {
+        turn_ref: String,
+    },
     /* sent just before a Completed end */
     Parked,
     /* shown in the chat as its own line */

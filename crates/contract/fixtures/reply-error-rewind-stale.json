@@ -1,0 +1,5 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "error": "rewind_stale",
+  "message": "This chat changed. Select a message to rewind again."
+}

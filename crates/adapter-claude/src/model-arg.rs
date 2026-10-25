@@ -27,6 +27,7 @@ mod tests {
             run_id: zenro_contract::ids::RunId::new_v7(),
             conversation_id: zenro_contract::ids::ConversationId::new_v7(),
             keep_warm: false,
+            cut: None,
             cwd: "/tmp".to_owned(),
             text: "hi".to_owned(),
             images: Vec::new(),

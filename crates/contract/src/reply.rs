@@ -53,6 +53,8 @@ pub enum ErrorCode {
     PeerRejected,
     PeerNoReply,
     CheckpointUnavailable,
+    /* the chat changed since the client looked */
+    RewindStale,
 }
 
 impl ErrorCode {
@@ -80,7 +82,8 @@ impl ErrorCode {
             | Self::ConfirmRequired
             | Self::GitBusy
             | Self::SettingsConflict
-            | Self::CheckpointUnavailable => 409,
+            | Self::CheckpointUnavailable
+            | Self::RewindStale => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing

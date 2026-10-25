@@ -40,6 +40,7 @@ use crate::http::queue_routes::{post_edit, post_move, post_steer};
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
+use crate::http::rewind_routes::rewind_router;
 use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
@@ -127,6 +128,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/usage", get(get_chat_usage))
         .merge(git_router())
         .merge(checkpoint_router())
+        .merge(rewind_router())
         .route("/worktrees", get(get_worktrees))
         .route(
             "/worktrees/{worktree_id}/remove",

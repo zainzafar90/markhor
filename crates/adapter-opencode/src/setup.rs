@@ -39,11 +39,13 @@ pub async fn prepare(
 
     let model = session_model(&live, request, timeouts).await?;
 
-    let resumed = match request.resume {
-        true => resume_session(&live, request, rules, model.clone(), timeouts).await?,
-        false => None,
+    let forking = request.resume && request.cut.is_some();
+    let resumed = match (request.resume, forking) {
+        (true, true) => Some(forked_session(&live, request, rules, model.clone(), timeouts).await?),
+        (true, false) => resume_session(&live, request, rules, model.clone(), timeouts).await?,
+        (false, _) => None,
     };
-    let lost = request.resume && resumed.is_none();
+    let lost = request.resume && !forking && resumed.is_none();
 
     if lost && request.compacts() {
         return Err("Nothing to compact: OpenCode no longer has this chat's session.".to_owned());
@@ -56,7 +58,7 @@ pub async fn prepare(
         }
     };
 
-    if request.resume && !lost && info.id != request.native_session_id.0 {
+    if request.resume && !lost && !forking && info.id != request.native_session_id.0 {
         return Err(format!(
             "session id mismatch: expected {}, got {}",
             request.native_session_id.0, info.id
@@ -119,8 +121,47 @@ async fn resume_session(
 
     require_idle(&lookup).await?;
 
+    configured(&lookup, info, request, rules, model)
+        .await
+        .map(Some)
+}
+
+/* a cut never falls back to a fresh session */
+async fn forked_session(
+    live: &Live,
+    request: &TurnRequest,
+    rules: &[Value],
+    model: Option<Value>,
+    timeouts: &Timeouts,
+) -> Result<SessionInfo, String> {
+    let source = session_api(live, &request.native_session_id.0, request, timeouts);
+
+    if source.info().await?.is_none() {
+        return Err("OpenCode no longer has the session to fork from".to_owned());
+    }
+
+    require_idle(&source).await?;
+
+    let before = request
+        .cut
+        .as_ref()
+        .and_then(|cut| cut.keep_until.as_deref());
+    let forked = source.fork(before).await?;
+    let target = session_api(live, &forked.id, request, timeouts);
+
+    configured(&target, forked, request, rules, model).await
+}
+
+/* sessions keep their model and rules; this turn's replace them */
+async fn configured(
+    api: &SessionApi,
+    info: SessionInfo,
+    request: &TurnRequest,
+    rules: &[Value],
+    model: Option<Value>,
+) -> Result<SessionInfo, String> {
     if let Some(model) = &model {
-        lookup.set_model(model.clone()).await?;
+        api.set_model(model.clone()).await?;
     }
 
     let mut retired = retired_rules(request.subagents);
@@ -128,13 +169,13 @@ async fn resume_session(
     retired.extend(retired_mode_rules(&request.controls));
 
     if let Some(permissions) = with_rules(&info.permissions, rules, &retired) {
-        lookup.set_permissions(permissions).await?;
+        api.set_permissions(permissions).await?;
     }
 
-    Ok(Some(SessionInfo {
+    Ok(SessionInfo {
         model: model.as_ref().and_then(model_name).or(info.model),
         ..info
-    }))
+    })
 }
 
 fn session_api(
