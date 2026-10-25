@@ -1,6 +1,7 @@
 use tokio::io::AsyncWriteExt;
 use tokio::process::ChildStdin;
 use tokio::sync::{mpsc, oneshot};
+use tokio::task::JoinSet;
 
 type Line = (String, Option<oneshot::Sender<bool>>);
 
@@ -34,10 +35,10 @@ impl StdinLink {
 }
 
 /* stdin stays open until the link closes */
-pub fn spawn_writer(mut stdin: ChildStdin) -> StdinLink {
+pub fn spawn_writer(mut stdin: ChildStdin, tasks: &mut JoinSet<()>) -> StdinLink {
     let (lines_tx, mut lines_rx) = mpsc::unbounded_channel::<Line>();
 
-    tokio::spawn(async move {
+    tasks.spawn(async move {
         while let Some((line, written)) = lines_rx.recv().await {
             let result = write_line(&mut stdin, &line).await;
 

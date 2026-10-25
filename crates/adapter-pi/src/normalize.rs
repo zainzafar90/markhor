@@ -43,12 +43,8 @@ impl Normalizer {
 
                 Vec::new()
             }
-            "tool_execution_start" => {
-                self.tool_started(body)
-            }
-            "tool_execution_end" => {
-                self.tool_ended(body)
-            }
+            "tool_execution_start" => self.tool_started(body),
+            "tool_execution_end" => self.tool_ended(body),
             "compaction_end" => {
                 if let Some(result) = body.get("result").filter(|result| result.is_object()) {
                     self.usage.unattributed(result.get("usage"));

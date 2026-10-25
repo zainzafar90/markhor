@@ -2,7 +2,7 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
-use tokio::process::{Child, Command};
+use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 
 use crate::group::ProcessGroup;
@@ -105,38 +105,19 @@ pub fn turn_args(request: &TurnRequest, guard: Option<&Path>) -> Vec<String> {
 }
 
 /* own group, so the whole tree dies */
-pub fn spawn_pi(
-    binary: &Path,
-    cwd: &str,
-    args: &[String],
-) -> Result<(Child, ProcessGroup, u32), AdapterError> {
-    let mut child = Command::new(binary)
+pub fn spawn_pi(binary: &Path, cwd: &str, args: &[String]) -> Result<ProcessGroup, AdapterError> {
+    let child = Command::new(binary)
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .process_group(0)
-        .kill_on_drop(true)
         .spawn()
         .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
-    let Some(pid) = child.id() else {
-        return Err(AdapterError::Spawn("agent exited at spawn".to_owned()));
-    };
-
-    match ProcessGroup::from_leader(pid) {
-        Ok(group) => Ok((child, group, pid)),
-        Err(error) => {
-            if let Err(kill_error) = child.start_kill() {
-                tracing::warn!(%kill_error, "could not kill unowned pi child");
-            }
-
-            Err(AdapterError::Spawn(format!(
-                "agent process group unavailable: {error}"
-            )))
-        }
-    }
+    ProcessGroup::new(child)
+        .map_err(|error| AdapterError::Spawn(format!("agent process group unavailable: {error}")))
 }
 
 #[cfg(test)]
