@@ -3,7 +3,10 @@ import type { ColdOpenResult } from "./scenario-cold-open.ts";
 import type { FollowResult } from "./scenario-follow.ts";
 import type { OpenResult } from "./scenario-open.ts";
 import type { PreloadResult } from "./scenario-preload.ts";
+import type { ProbeCheckResult } from "./scenario-probe-check.ts";
+import type { ReflowFollowResult } from "./scenario-reflow-follow.ts";
 import type { ScrollResult } from "./scenario-scroll.ts";
+import type { SendFollowResult } from "./scenario-send-follow.ts";
 import type { StreamResult } from "./scenario-stream.ts";
 
 export type Gate = {
@@ -21,6 +24,9 @@ export type Results = {
   cold: ColdOpenResult;
   preload: PreloadResult;
   follow: FollowResult;
+  sendFollow: SendFollowResult;
+  probeCheck: ProbeCheckResult;
+  reflowFollow: ReflowFollowResult;
 };
 
 export const KIB = 1024;

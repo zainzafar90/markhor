@@ -4,9 +4,12 @@ import { createConversation, sendText } from "./bench-api.ts";
 import { openClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
+import { samplePaintedFrames } from "./page-paint-sampler.ts";
 
 const SAMPLE_MS = 4_000;
 const SCROLL_UP_PX = 300;
+const HOLD_MS = 1_000;
+const SETTLE_TIMEOUT_MS = 2_000;
 
 export type FollowResult = {
   paintedFrames: number;
@@ -16,79 +19,10 @@ export type FollowResult = {
   shrinkFrames: number;
   worstShrinkPx: number;
   tailOverlapFrames: number;
+  validTargetFrames: number;
+  missingTargetFrames: number;
+  anchorDriftPx: number;
 };
-
-type Pinned = {
-  frames: number;
-  off: number;
-  worst: number;
-  shrinks: number;
-  worstShrink: number;
-  overlaps: number;
-};
-
-/* reads each frame's last layout, the one that paints */
-function samplePinned(sampleMs: number): Promise<Pinned> {
-  const view = document.querySelector(".transcript");
-
-  if (!(view instanceof HTMLElement)) {
-    throw new Error("transcript viewport missing");
-  }
-
-  const pinned: Pinned = { frames: 0, off: 0, worst: 0, shrinks: 0, worstShrink: 0, overlaps: 0 };
-  const end = performance.now() + sampleMs;
-  const tick = document.createElement("div");
-  let height = view.scrollHeight;
-
-  tick.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;pointer-events:none";
-  document.body.append(tick);
-
-  const read = (): void => {
-    const gap = view.scrollHeight - view.clientHeight - view.scrollTop;
-    const shrink = height - view.scrollHeight;
-    const lastRow = view.querySelector(".transcript-canvas")?.lastElementChild;
-    const tail = view.querySelector(".transcript-tail");
-
-    pinned.frames += 1;
-    height = view.scrollHeight;
-
-    if (shrink > 1) {
-      pinned.shrinks += 1;
-      pinned.worstShrink = Math.max(pinned.worstShrink, Math.round(shrink));
-    }
-
-    if (gap > 2) {
-      pinned.off += 1;
-      pinned.worst = Math.max(pinned.worst, Math.round(gap));
-    }
-
-    if (lastRow && tail) {
-      const overlap = lastRow.getBoundingClientRect().bottom - tail.getBoundingClientRect().top;
-
-      pinned.overlaps += overlap > 1 ? 1 : 0;
-    }
-  };
-
-  return new Promise((done) => {
-    /* made after the app's observers, so it runs last */
-    const observer = new ResizeObserver(() => {
-      read();
-
-      if (performance.now() >= end) {
-        observer.disconnect();
-        tick.remove();
-        done(pinned);
-        return;
-      }
-
-      requestAnimationFrame(() => {
-        tick.style.width = tick.style.width === "1px" ? "2px" : "1px";
-      });
-    });
-
-    observer.observe(tick);
-  });
-}
 
 function gapNow(): number {
   const view = document.querySelector(".transcript");
@@ -96,6 +30,37 @@ function gapNow(): number {
   return view instanceof HTMLElement
     ? Math.round(view.scrollHeight - view.clientHeight - view.scrollTop)
     : Number.NaN;
+}
+
+/* the wheel can animate; wait for 5 still frames */
+function waitScrollSettled(timeoutMs: number): Promise<void> {
+  const view = document.querySelector(".transcript");
+
+  if (!(view instanceof HTMLElement)) {
+    throw new Error("transcript viewport missing");
+  }
+
+  const end = performance.now() + timeoutMs;
+
+  return new Promise((done, fail) => {
+    let last = view.scrollTop;
+    let still = 0;
+
+    const frame = (): void => {
+      still = view.scrollTop === last ? still + 1 : 0;
+      last = view.scrollTop;
+
+      if (still >= 5) {
+        done();
+      } else if (performance.now() > end) {
+        fail(new Error("transcript kept scrolling after the wheel"));
+      } else {
+        requestAnimationFrame(frame);
+      }
+    };
+
+    requestAnimationFrame(frame);
+  });
 }
 
 /* S8: the bottom stays pinned while a reply streams */
@@ -111,11 +76,21 @@ export async function runFollow(
     await sendText(server, id, "Follow [fake:stream=10@300]");
     await sleep(1_000);
 
-    const pinned = await client.page.evaluate(samplePinned, sampleMs);
+    const pinned = await client.page.evaluate(samplePaintedFrames, {
+      sampleMs,
+      streaming: true,
+      anchored: false,
+    });
 
     await client.page.mouse.move(400, 300);
     await client.page.mouse.wheel(0, -SCROLL_UP_PX);
-    await sleep(1_000);
+    await client.page.evaluate(waitScrollSettled, SETTLE_TIMEOUT_MS);
+
+    const held = await client.page.evaluate(samplePaintedFrames, {
+      sampleMs: HOLD_MS,
+      streaming: false,
+      anchored: true,
+    });
 
     return {
       paintedFrames: pinned.frames,
@@ -125,6 +100,9 @@ export async function runFollow(
       shrinkFrames: pinned.shrinks,
       worstShrinkPx: pinned.worstShrink,
       tailOverlapFrames: pinned.overlaps,
+      validTargetFrames: pinned.validFrames,
+      missingTargetFrames: pinned.missingFrames,
+      anchorDriftPx: held.frames > 0 ? held.driftPx : Infinity,
     };
   } finally {
     await client.close();
