@@ -94,9 +94,22 @@
   --radius-lg: 2px;
   --hairline: 1px;
 
-  --motion-fast: 120ms;
-  --motion: 160ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-quick: 150ms;
+  --motion-in: 140ms;
+  --motion-out: 100ms;
+  --motion-dialog: 180ms;
+  --motion-pane: 200ms;
+  --motion-enter: 360ms;
+  --motion-stagger: 65ms;
+  --motion-stagger-start: 90ms;
+  --motion-flash: 600ms;
+  --motion-spin: 750ms;
+  --motion-pulse: 2.4s;
+  --motion-shimmer: 3.4s;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-float: ease;
+  --ease-pane: ease-out;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
 
   --rail-width: 48px;
   --sidebar-width: 268px;
