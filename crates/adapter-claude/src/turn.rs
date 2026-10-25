@@ -68,12 +68,7 @@ pub async fn run_turn(setup: TurnSetup) {
             return;
         }
 
-        let shutdown = channels.3.has_changed().is_err();
-
-        if shutdown || *channels.0.borrow() {
-            let error = shutdown.then(|| "adapter shut down".to_owned());
-            let end = TurnEnd::new(TurnEndStatus::Interrupted, error);
-
+        if let Some(end) = cancelled(&channels) {
             drop(agent);
 
             return send_end(&events, Some(end)).await;
@@ -102,7 +97,7 @@ pub async fn run_turn(setup: TurnSetup) {
         );
         retire(process, &timeouts).await;
 
-        match owned_restart(&process_owner, &respawn, &request).await {
+        match owned_restart(process_owner.as_ref(), &respawn, &request).await {
             Ok((fresh, spawned)) => {
                 let notice = AdapterEvent::Notice(RunNotice::context_lost());
 
@@ -166,6 +161,18 @@ async fn drive_prompt(
     };
 
     (driver, outcome)
+}
+
+fn cancelled(channels: &Channels) -> Option<TurnEnd> {
+    let shutdown = channels.3.has_changed().is_err();
+
+    if !shutdown && !*channels.0.borrow() {
+        return None;
+    }
+
+    let error = shutdown.then(|| "adapter shut down".to_owned());
+
+    Some(TurnEnd::new(TurnEndStatus::Interrupted, error))
 }
 
 async fn retire(process: ClaudeProcess, timeouts: &Timeouts) {

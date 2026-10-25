@@ -70,18 +70,7 @@ pub fn parse_entry(line: &str) -> Option<Entry> {
         }
         "user" if ours => user_entry(&line.message.body),
         "assistant" if ours => assistant_entry(line.message),
-        "system"
-            if line.sidechain != Some(true)
-                && line.subtype.as_deref() == Some("compact_boundary")
-                && line
-                    .compact_metadata
-                    .as_ref()
-                    .and_then(|value| value.get("trigger"))
-                    .and_then(Value::as_str)
-                    == Some("manual") =>
-        {
-            EntryKind::CompactBoundary
-        }
+        "system" if manual_compact_boundary(&line) => EntryKind::CompactBoundary,
         _ => EntryKind::Other,
     };
 
@@ -90,6 +79,17 @@ pub fn parse_entry(line: &str) -> Option<Entry> {
         uuid: line.uuid,
         kind,
     })
+}
+
+fn manual_compact_boundary(line: &Line) -> bool {
+    line.sidechain != Some(true)
+        && line.subtype.as_deref() == Some("compact_boundary")
+        && line
+            .compact_metadata
+            .as_ref()
+            .and_then(|value| value.get("trigger"))
+            .and_then(Value::as_str)
+            == Some("manual")
 }
 
 fn compact_command(body: &MessageBody) -> bool {

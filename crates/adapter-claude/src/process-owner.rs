@@ -15,7 +15,7 @@ pub type ProcessOwner =
 const OWNERSHIP_DEADLINE: Duration = Duration::from_secs(10);
 
 pub async fn owned_restart(
-    owner: &Option<ProcessOwner>,
+    owner: Option<&ProcessOwner>,
     respawn: &Respawn,
     request: &TurnRequest,
 ) -> Result<(TurnRequest, Agent), AdapterError> {

@@ -3,7 +3,7 @@ import { useId, useState, type ReactElement } from "react";
 import { deviceStorage } from "../markdown/code-run-setting.ts";
 import { createPushApi } from "./push-api.ts";
 import { turnPushOff, turnPushOn } from "./push-device.ts";
-import type { PushOutcome } from "./push-outcome.ts";
+import { DELIVERY_UNCERTAIN, type PushOutcome } from "./push-outcome.ts";
 import { readPushState, readPushRecord } from "./push-record.ts";
 import { browserPushSupport, type PushSupport } from "./push-support.ts";
 
@@ -36,10 +36,7 @@ export function PushToggle(): ReactElement {
     return {
       on: stored !== "off",
       busy: false,
-      problem:
-        stored === "unknown"
-          ? "Notification delivery is uncertain. Try turning it off again."
-          : null,
+      problem: stored === "unknown" ? DELIVERY_UNCERTAIN : null,
     };
   });
 
