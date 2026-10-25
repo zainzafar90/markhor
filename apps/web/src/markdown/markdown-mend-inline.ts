@@ -39,7 +39,7 @@ function scanBracketClose(scan: InlineScan, text: string, at: number): number {
   }
 
   /* open marks inside finished link text stay literal */
-  dropMarksFrom(scan, open);
+  dropMarksFrom(scan, open + 1);
 
   /* trailing [text] may still get a URL */
   const ending = at + 1 === text.length && !TASK_BOX.test(text.slice(open + 1, at));

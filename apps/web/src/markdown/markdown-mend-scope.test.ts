@@ -41,6 +41,11 @@ test("a link title belongs to the finished link and is never mended", () => {
   assert.equal(closeInline('x [a](b "t") *c'), 'x [a](b "t") *c*');
 });
 
+test("a mark just before a link stays open past it", () => {
+  assert.equal(closeInline("**[a](b) c"), "**[a](b) c**");
+  assert.equal(closeInline('**[a](b "t") *c'), '**[a](b "t") *c***');
+});
+
 test("finished Markdown parses as written; only streaming text is mended", () => {
   assert.ok(finished("Log [INFO]").includes('"Log [INFO]"'));
   assert.equal(parseMarkdown("Title\n=", false).blocks[0]?.kind, "heading");
