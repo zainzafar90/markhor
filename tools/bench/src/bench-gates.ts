@@ -1,5 +1,7 @@
 import { max, percentile } from "./bench-stats.ts";
 import type { ColdOpenResult } from "./scenario-cold-open.ts";
+import type { FindResult } from "./scenario-find.ts";
+import type { FindStreamResult } from "./scenario-find-stream.ts";
 import type { FollowResult } from "./scenario-follow.ts";
 import type { OpenResult } from "./scenario-open.ts";
 import type { PreloadResult } from "./scenario-preload.ts";
@@ -8,6 +10,7 @@ import type { ReflowFollowResult } from "./scenario-reflow-follow.ts";
 import type { ScrollResult } from "./scenario-scroll.ts";
 import type { SendFollowResult } from "./scenario-send-follow.ts";
 import type { StreamResult } from "./scenario-stream.ts";
+import type { StripResult } from "./scenario-strip.ts";
 
 export type Gate = {
   scenario: string;
@@ -27,6 +30,10 @@ export type Results = {
   sendFollow: SendFollowResult;
   probeCheck: ProbeCheckResult;
   reflowFollow: ReflowFollowResult;
+  find: FindResult;
+  findScroll: ScrollResult;
+  strip: StripResult;
+  findStream: FindStreamResult;
 };
 
 export const KIB = 1024;

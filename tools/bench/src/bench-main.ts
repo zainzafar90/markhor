@@ -5,6 +5,8 @@ import { chromium, type Browser } from "playwright";
 
 import { openClient } from "./bench-browser.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
+import { findScenarios } from "./bench-find-run.ts";
+import { findAndStripGates, findNotes } from "./bench-gates-find.ts";
 import { followGates } from "./bench-gates-follow.ts";
 import { switchingGates } from "./bench-gates-switching.ts";
 import { machineInfo } from "./bench-machine.ts";
@@ -13,6 +15,7 @@ import { parseOptions, type Sizes } from "./bench-options.ts";
 import { writeReport } from "./bench-report.ts";
 import { findArtifacts, seedHistory, startZenro, type Artifacts } from "./bench-server.ts";
 import { runColdOpens } from "./scenario-cold-open.ts";
+import { runFindStream } from "./scenario-find-stream.ts";
 import { captureFirstPage, runOpen } from "./scenario-open.ts";
 import { runPreloadedSwitches } from "./scenario-preload.ts";
 import { runProbeCheck } from "./scenario-probe-check.ts";
@@ -63,7 +66,9 @@ async function seededScenarios(browser: Browser, artifacts: Artifacts, sizes: Si
         console.log("bench: S6 cold open");
         const cold = await runColdOpens(browser, server, first, sizes.coldOpens);
 
-        return { open, scroll, cold };
+        const found = await findScenarios(browser, server, client, first, sizes);
+
+        return { open, scroll, cold, ...found };
       } finally {
         await client.close();
       }
@@ -117,9 +122,14 @@ async function streamingScenarios(browser: Browser, artifacts: Artifacts, sizes:
 
       const reflowFollow = await runReflowFollow(browser, server);
 
+      console.log("bench: S13/S14 streaming with find open and the strip shown");
+
+      const findStream = await runFindStream(browser, server, sizes.findStreamSeconds);
+
       console.log(`bench: S3-S5 streaming for ${sizes.streamSeconds} s`);
 
       return {
+        findStream,
         follow,
         sendFollow,
         probeCheck,
@@ -153,8 +163,10 @@ async function main(): Promise<number> {
         probe: results.probeCheck,
         reflow: results.reflowFollow,
       }),
+      ...findAndStripGates(results),
     ];
-    const report = { startedAt, options, machine, gates, notes: describeRun(results), results };
+    const notes = [...describeRun(results), ...findNotes(results)];
+    const report = { startedAt, options, machine, gates, notes, results };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
     const failed = gates.filter((gate) => !gate.pass);
 
