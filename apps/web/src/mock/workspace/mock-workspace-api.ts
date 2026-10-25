@@ -7,6 +7,7 @@ import { archiveMock, unarchiveMock } from "./mock-archive.ts";
 import { browseMock } from "./mock-browse.ts";
 import { mockDiff, mockPublish } from "./mock-git.ts";
 import { mockGitAction } from "./mock-git-actions.ts";
+import { mockMergeOptions } from "./mock-git-merge.ts";
 import { mockGitBranches, mockGitStatus } from "./mock-git-status.ts";
 import { cloneMockProject, removeMockProject, updateMockProject } from "./mock-project-changes.ts";
 import { createMockProject, listMockProjects, openMockProject } from "./mock-projects.ts";
@@ -44,6 +45,7 @@ export function mockWorkspaceApi(journal: MockJournal, read: Run, write: Run): W
     gitStatus: (conversationId) => read(() => mockGitStatus(journal, conversationId, false)),
     gitRefresh: (conversationId) => write(() => mockGitStatus(journal, conversationId, true)),
     gitBranches: (conversationId, q) => read(() => mockGitBranches(journal, conversationId, q)),
+    gitMergeOptions: (conversationId) => read(() => mockMergeOptions(journal, conversationId)),
     gitAction: (conversationId, request) =>
       write(() => mockGitAction(journal, conversationId, request)),
   };

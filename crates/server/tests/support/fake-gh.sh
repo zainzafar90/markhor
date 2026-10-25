@@ -40,7 +40,11 @@ case "$1 $2" in
     exit 0
     ;;
   "repo view")
-    echo '{"mergeCommitAllowed":false,"squashMergeAllowed":true,"rebaseMergeAllowed":true}'
+    if [ -f "$dir/repo.json" ]; then
+      cat "$dir/repo.json"
+      exit 0
+    fi
+    echo '{"nameWithOwner":"zain/site","mergeCommitAllowed":false,"squashMergeAllowed":true,"rebaseMergeAllowed":true}'
     exit 0
     ;;
 esac

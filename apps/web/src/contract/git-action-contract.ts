@@ -35,7 +35,15 @@ export type GitPushBody = { confirmed: boolean; branch_off: boolean };
 
 export type GitPrBody = { title: string | null; body: string | null };
 
-export type GitMergeBody = { confirmed: boolean };
+export const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
+
+export type MergeMethod = (typeof MERGE_METHODS)[number];
+
+/* null method means the remembered or default one */
+export type GitMergeBody = { confirmed: boolean; method: MergeMethod | null };
+
+/* what the repo allows now, and the method a plain press uses */
+export type GitMergeOptions = { allowed: MergeMethod[]; default: MergeMethod };
 
 export type GitBranchBody = { name: string };
 
@@ -110,7 +118,25 @@ export function readGitPrBody(value: unknown): GitPrBody {
 }
 
 export function readGitMergeBody(value: unknown): GitMergeBody {
-  return { confirmed: flag(readExact(value, "git_merge", [], ["confirmed"]), "confirmed") };
+  const body = readExact(value, "git_merge", [], ["confirmed", "method"]);
+
+  return {
+    confirmed: flag(body, "confirmed"),
+    method: body.nullableOneOf("method", MERGE_METHODS),
+  };
+}
+
+export function readGitMergeOptions(value: unknown): GitMergeOptions {
+  const options = readExact(value, "git_merge_options", ["allowed", "default"]);
+
+  return {
+    allowed: options.list("allowed").map((item, index) => {
+      const found = MERGE_METHODS.find((method) => method === item);
+
+      return found ?? fail(`git_merge_options.allowed[${index}]`, "expected a merge method");
+    }),
+    default: options.oneOf("default", MERGE_METHODS),
+  };
 }
 
 export function readGitBranchBody(value: unknown): GitBranchBody {

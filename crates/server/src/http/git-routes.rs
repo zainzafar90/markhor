@@ -7,10 +7,12 @@ use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
 use zenro_contract::git::{DiffReply, PublishBody, PublishReply};
+use zenro_contract::git_action::GitMergeOptions;
 use zenro_contract::ids::ConversationId;
 
 use crate::git::chat::GitCtx;
 use crate::git::diff::chat_diff;
+use crate::git::merge::merge_options;
 use crate::git::publish::publish_chat;
 use crate::http::error::ApiError;
 use crate::http::git_action_routes::{
@@ -19,6 +21,19 @@ use crate::http::git_action_routes::{
 };
 use crate::http::write_routes::{Reply, parse_id};
 use crate::server_app::App;
+
+pub async fn get_git_merge_options(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+) -> Result<Json<GitMergeOptions>, ApiError> {
+    let env = app.environment_id();
+    let id = ConversationId(parse_id(env, &conversation_id)?);
+
+    merge_options(&app.store, id)
+        .await
+        .map(Json)
+        .map_err(|error| ApiError::from_op(env, error))
+}
 
 pub async fn get_diff(
     State(app): State<Arc<App>>,
@@ -73,6 +88,10 @@ pub fn git_router() -> Router<Arc<App>> {
         .route("/conversations/{id}/git/push", post(post_git_push))
         .route("/conversations/{id}/git/pr", post(post_git_pr))
         .route("/conversations/{id}/git/merge", post(post_git_merge))
+        .route(
+            "/conversations/{id}/git/merge-options",
+            get(get_git_merge_options),
+        )
         .route("/conversations/{id}/git/switch", post(post_git_switch))
         .route("/conversations/{id}/git/branch", post(post_git_branch))
 }

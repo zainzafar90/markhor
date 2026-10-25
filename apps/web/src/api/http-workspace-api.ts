@@ -1,7 +1,7 @@
 import { readArchiveReply } from "../contract/conversation-archive-contract.ts";
 import { readConversationList } from "../contract/conversation-contract.ts";
 import { readBrowsePage } from "../contract/browse-contract.ts";
-import { readGitActionReply } from "../contract/git-action-contract.ts";
+import { readGitActionReply, readGitMergeOptions } from "../contract/git-action-contract.ts";
 import { readDiffReply, readPublishReply } from "../contract/git-contract.ts";
 import { readGitBranchList, readGitStatusReply } from "../contract/git-status-contract.ts";
 import { readProjectList, readProjectReply } from "../contract/project-contract.ts";
@@ -108,6 +108,14 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
         "GET",
         `${chat(conversationId, "git/branches")}?${new URLSearchParams({ q })}`,
         json(readGitBranchList),
+        undefined,
+        GIT_MS,
+      ),
+    gitMergeOptions: (conversationId) =>
+      call(
+        "GET",
+        chat(conversationId, "git/merge-options"),
+        json(readGitMergeOptions),
         undefined,
         GIT_MS,
       ),

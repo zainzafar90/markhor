@@ -4,7 +4,11 @@ import type {
 } from "../contract/conversation-archive-contract.ts";
 import type { ConversationList } from "../contract/conversation-contract.ts";
 import type { BrowsePage } from "../contract/browse-contract.ts";
-import type { GitActionReply, GitActionRequest } from "../contract/git-action-contract.ts";
+import type {
+  GitActionReply,
+  GitActionRequest,
+  GitMergeOptions,
+} from "../contract/git-action-contract.ts";
 import type { DiffReply, PublishBody, PublishReply } from "../contract/git-contract.ts";
 import type { GitBranchList, GitStatusReply } from "../contract/git-status-contract.ts";
 import type {
@@ -55,6 +59,7 @@ export type WorkspaceApi = {
   /* fetch and PR lookup, then the same read */
   gitRefresh(conversationId: string): Promise<ApiResult<GitStatusReply>>;
   gitBranches(conversationId: string, q: string): Promise<ApiResult<GitBranchList>>;
+  gitMergeOptions(conversationId: string): Promise<ApiResult<GitMergeOptions>>;
   gitAction(conversationId: string, request: GitActionRequest): Promise<ApiResult<GitActionReply>>;
 };
 
