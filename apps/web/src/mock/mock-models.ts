@@ -2,7 +2,7 @@ import type { ApiResult } from "../api/zenro-api.ts";
 import type { ChatSettings, ChatSettingsReply } from "../contract/chat-settings-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { AgentModels, ModelInfo, ModelsReply } from "../contract/model-list-contract.ts";
-import { modelIdProblem } from "../models/model-choices.ts";
+import { DEFAULT_MODEL, modelIdProblem } from "../models/model-choices.ts";
 import { emit, type MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
 
@@ -24,6 +24,13 @@ const LISTED: Partial<Record<Harness, ModelInfo[]>> = {
   ],
   codex: [model("gpt-5.5-codex", "GPT-5.5 Codex", true), model("gpt-5.5", "GPT-5.5")],
 };
+
+/* what the agent itself runs for Default */
+export function mockAgentDefault(harness: Harness): string {
+  const own = LISTED[harness]?.find((each) => each.is_default && each.id !== DEFAULT_MODEL);
+
+  return own?.id ?? `${harness}-default`;
+}
 
 function agentModels(harness: Harness): AgentModels {
   const models = LISTED[harness] ?? null;

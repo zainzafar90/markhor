@@ -35,3 +35,11 @@ test("git lists refresh only on git-related events", () => {
   assert.ok(removed.some((key) => key[2] === "projects"));
   assert.ok(!removed.some((key) => key[2] === "diff"));
 });
+
+test("a finished run refreshes only its own chat's usage", () => {
+  const body = event({ type: "run.ended", data: { status: "completed", error: null } });
+  const ended = staleKeys("vps", { ...body, conversation_id: "c1" });
+
+  assert.ok(ended.some((key) => key.join("/") === "env/vps/chat-usage/c1"));
+  assert.ok(!ended.some((key) => key[2] === "chat-usage" && key[3] !== "c1"));
+});

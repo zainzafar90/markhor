@@ -82,7 +82,7 @@ fn hit_kind(kind: &str) -> Result<SearchHitKind, OpError> {
     }
 }
 
-fn ensure_conversation(conn: &Connection, id: ConversationId) -> Result<(), OpError> {
+pub fn ensure_conversation(conn: &Connection, id: ConversationId) -> Result<(), OpError> {
     let exists: bool = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM conversations WHERE conversation_id = ?1)",
         params![id.to_string()],

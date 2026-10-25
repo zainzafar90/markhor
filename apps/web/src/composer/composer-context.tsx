@@ -47,7 +47,7 @@ function WorkspaceChips(props: {
   );
 }
 
-/* chat null: the chat's model is not known yet */
+/* chat null: the model is not known yet */
 export function ComposerContext(props: {
   store: TranscriptStore;
   conversationId: string;

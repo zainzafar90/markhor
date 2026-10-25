@@ -19,6 +19,10 @@ export function worktreesKey(envKey: string, projectId: string | null): readonly
   return ["env", envKey, "worktrees", projectId ?? "all"];
 }
 
+export function chatUsageKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "chat-usage", conversationId];
+}
+
 export function diffKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "diff", conversationId];
 }

@@ -2,6 +2,7 @@ import type { Receipt, SubmitCommand } from "../contract/command-contract.ts";
 import { commandFingerprint } from "../contract/fingerprint-contract.ts";
 import type { AcceptedReply, ErrorCode } from "../contract/reply-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
+import { modelIdProblem } from "../models/model-choices.ts";
 import {
   emit,
   nowIso,
@@ -19,6 +20,12 @@ function rejectNew(
 ): { code: ErrorCode; message: string } | null {
   if (body.kind === "steer") {
     return { code: "unsupported", message: "steer is not supported in wave 1" };
+  }
+
+  const modelProblem = body.settings.model === null ? null : modelIdProblem(body.settings.model);
+
+  if (modelProblem !== null) {
+    return { code: "invalid", message: modelProblem };
   }
 
   if (body.kind === "queue_next" && body.text.trim() === "") {

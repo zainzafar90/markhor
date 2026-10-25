@@ -54,8 +54,10 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
   }
 
   const items: MenuItem[] = [
-    ...(onRename ? [{ label: "Rename", hint: "F2", run: () => setMode("edit") }] : []),
-    ...(onArchive ? [{ label: "Archive", run: onArchive }] : []),
+    ...(onRename
+      ? [{ id: "rename", label: "Rename", hint: "F2", run: () => setMode("edit") }]
+      : []),
+    ...(onArchive ? [{ id: "archive", label: "Archive", run: onArchive }] : []),
   ];
 
   return (
