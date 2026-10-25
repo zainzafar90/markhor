@@ -76,7 +76,7 @@ pub async fn user_rows(client: &Client, chat: ConversationId) -> Vec<(String, bo
         .blocks
         .iter()
         .filter_map(|block| match &block.kind {
-            BlockKind::UserText { text, .. } => Some((block.ordinal, text.clone(), block.rewound)),
+            BlockKind::UserText { text, .. } => Some((block.ordinal, text.clone(), block.rewound.is_some())),
             _ => None,
         })
         .collect();

@@ -1,0 +1,130 @@
+import type { ReactElement } from "react";
+
+import { ModalDialog } from "../shell/modal-dialog.tsx";
+import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { turnCount, type Choice } from "./rewind-choices.ts";
+import { RewindFilesList } from "./rewind-files-list.tsx";
+import { useRewindDialog, type RewindMode } from "./use-rewind-dialog.ts";
+import "../styles/rewind.css";
+
+function ChoiceButton(props: {
+  label: string;
+  choice: Choice;
+  primary?: boolean;
+  busy: boolean;
+  onPick(): void;
+}): ReactElement {
+  const off = !props.choice.enabled;
+
+  return (
+    <button
+      type="button"
+      className={props.primary ? "button primary" : "button"}
+      aria-disabled={off || props.busy || undefined}
+      title={props.choice.enabled ? undefined : props.choice.reason}
+      onClick={() => {
+        if (!off && !props.busy) {
+          props.onPick();
+        }
+      }}
+    >
+      {props.label}
+    </button>
+  );
+}
+
+/* why a choice is off, said where the reader looks */
+function Reasons(props: { reasons: readonly string[] }): ReactElement | null {
+  const unique = [...new Set(props.reasons)];
+
+  return unique.length === 0 ? null : (
+    <ul className="rewind-reasons">
+      {unique.map((reason) => (
+        <li key={reason}>{reason}</li>
+      ))}
+    </ul>
+  );
+}
+
+function reasonOf(choice: Choice | null): string[] {
+  return choice !== null && !choice.enabled ? [choice.reason] : [];
+}
+
+export function RewindDialog(props: {
+  store: TranscriptStore;
+  blockId: string;
+  onClose(): void;
+}): ReactElement {
+  const state = useRewindDialog(props.store, props.blockId, props.onClose);
+  const { preview, choices } = state;
+  const working = state.submit.kind === "working";
+  const pick = (mode: RewindMode) => () => state.run(mode);
+
+  return (
+    <ModalDialog title="Rewind to here" onClose={props.onClose}>
+      <div className="rewind-dialog">
+        {state.loading && <p role="status">Checking what can go back…</p>}
+        {state.error !== null && (
+          <p role="alert">
+            {state.error}{" "}
+            <button type="button" className="link-button" onClick={state.retry}>
+              Try again
+            </button>
+          </p>
+        )}
+        {preview && choices && (
+          <>
+            <p className="rewind-summary">
+              {turnCount(preview.turns)} will fold away. The agent goes on from the chat as it was
+              before this message, and the message comes back in the composer.
+            </p>
+            {preview.files.state === "available" && preview.files.files.length > 0 && (
+              <RewindFilesList
+                files={preview.files.files}
+                skipped={preview.files.skipped}
+                unticked={state.unticked}
+                disabled={working}
+                onToggle={state.toggle}
+              />
+            )}
+            <Reasons
+              reasons={[
+                ...reasonOf(choices.chatOnly),
+                ...(preview.chat.state === "available" ? reasonOf(choices.chatAndFiles) : []),
+                ...(state.blocked === null ? [] : [state.blocked]),
+              ]}
+            />
+            <div className="rewind-actions">
+              <button type="button" className="button" onClick={props.onClose}>
+                Cancel
+              </button>
+              {choices.filesOnly !== null && (
+                <ChoiceButton
+                  label="Rewind files only"
+                  choice={choices.filesOnly}
+                  busy={working || state.blocked !== null}
+                  onPick={pick("files_only")}
+                />
+              )}
+              <ChoiceButton
+                label="Rewind chat only"
+                choice={choices.chatOnly}
+                busy={working || state.blocked !== null}
+                onPick={pick("chat_only")}
+              />
+              <ChoiceButton
+                label="Rewind chat and files"
+                choice={choices.chatAndFiles}
+                primary
+                busy={working || state.blocked !== null}
+                onPick={pick("chat_and_files")}
+              />
+            </div>
+            {working && <p role="status">Rewinding…</p>}
+            {state.submit.kind === "failed" && <p role="alert">{state.submit.message}</p>}
+          </>
+        )}
+      </div>
+    </ModalDialog>
+  );
+}

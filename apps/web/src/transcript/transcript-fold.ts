@@ -7,6 +7,7 @@ import { foldBookmarked } from "./transcript-fold-bookmark.ts";
 import { foldAccepted, foldSteer } from "./transcript-fold-command.ts";
 import { foldCompacted } from "./transcript-fold-compaction.ts";
 import { foldQueueEdit } from "./transcript-fold-queue.ts";
+import { foldRewindUndone, foldRewound } from "./transcript-fold-rewind.ts";
 import { foldQuestionAnswered, foldQuestionAsked } from "./transcript-fold-question.ts";
 import { foldImported } from "./transcript-fold-import.ts";
 import { foldEnded, foldNotice } from "./transcript-fold-run-end.ts";
@@ -15,6 +16,10 @@ import { foldToolCall, foldToolResult } from "./transcript-fold-tool.ts";
 export type FoldLookup = {
   get(blockId: string): Block | undefined;
   nextOrdinal(): number;
+  /* loaded blocks at or after the ordinal */
+  from(ordinal: number): readonly Block[];
+  /* loaded blocks one rewind folded */
+  rewoundBy(rewindId: string): readonly Block[];
 };
 
 function userBlock(
@@ -136,6 +141,12 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "conversation.message_imported": {
       return foldImported(event, lookup);
     }
+    case "conversation.rewound": {
+      return foldRewound(event, lookup);
+    }
+    case "conversation.rewind_undone": {
+      return foldRewindUndone(event, lookup);
+    }
     case "conversation.parked_reply": {
       const { block_id: blockId, text } = event.data;
 
@@ -163,6 +174,8 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "worktree.state_changed":
     case "worktree.published":
     case "git.progress":
+    case "conversation.forked":
+    case "run.native_turn":
     case "checkpoint.captured": {
       return [];
     }

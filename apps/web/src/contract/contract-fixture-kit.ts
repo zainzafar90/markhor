@@ -31,6 +31,7 @@ import {
   readProjectReply,
   readUpdateProject,
 } from "./project-contract.ts";
+import { REWIND_OPTIONAL, REWIND_READERS } from "./rewind-fixture-kit.ts";
 import { readTimelineTurns, readTurnPreview } from "./timeline-contract.ts";
 import { TOOL_READERS } from "./tool-fixture-kit.ts";
 import { readLimitsReply } from "./usage-limits-contract.ts";
@@ -106,6 +107,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...IMPORT_READERS,
   ...BOOKMARK_READERS,
   ...CHECKPOINT_READERS,
+  ...REWIND_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
@@ -144,4 +146,5 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "reply-error-hook-failed.json": ["detail"],
   ...ATTACHMENT_OPTIONAL,
   ...BOOKMARK_OPTIONAL,
+  ...REWIND_OPTIONAL,
 };

@@ -28,6 +28,7 @@ import { createHttpBookmarkApi } from "../timeline/bookmark-api.ts";
 import { createHttpImportApi } from "../import/import-api.ts";
 import { createHttpFavouritesApi } from "../models/favourites-api.ts";
 import { createHttpQueueApi } from "../queue/queue-api.ts";
+import { createHttpRewindApi } from "../rewind/rewind-api.ts";
 import { createHttpScriptsApi } from "../scripts/scripts-api.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
@@ -51,6 +52,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpFilesApi(call),
     ...createHttpFindApi(call),
     ...createHttpBookmarkApi(call),
+    ...createHttpRewindApi(call),
     ...createHttpImportApi(call),
     ...createHttpFavouritesApi(call),
     ...createHttpStashApi(call),

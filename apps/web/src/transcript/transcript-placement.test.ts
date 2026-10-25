@@ -59,7 +59,7 @@ test("a started message moves after the previous reply", () => {
 
   index.replaceAll([user("a", 1, "completed"), user("b", 2, "queued"), reply("a", 3)]);
 
-  const moved = foldEvent(started("b"), { get: index.get, nextOrdinal: index.nextOrdinal });
+  const moved = foldEvent(started("b"), index);
 
   index.upsert(moved);
 

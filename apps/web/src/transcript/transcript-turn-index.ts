@@ -13,7 +13,7 @@ export function createTurnIndex(): {
 
   return {
     remember(block) {
-      if (isTurnPrompt(block)) {
+      if (isTurnPrompt(block) && block.rewound === undefined) {
         prompts.set(block.block_id, block);
         newest = undefined;
       } else if (prompts.delete(block.block_id)) {

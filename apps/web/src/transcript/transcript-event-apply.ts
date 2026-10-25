@@ -8,7 +8,7 @@ export function applyTranscriptEvent(
   blocks: BlockIndex,
   runs: RunTracker,
 ): void {
-  const changed = foldEvent(event, { get: blocks.get, nextOrdinal: blocks.nextOrdinal });
+  const changed = foldEvent(event, blocks);
 
   runs.trackEvent(event, changed);
   blocks.upsert(changed);
