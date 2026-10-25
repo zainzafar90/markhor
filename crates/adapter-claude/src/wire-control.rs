@@ -11,7 +11,7 @@ pub struct LifecycleFrame {
 }
 
 impl LifecycleFrame {
-    /* a turn took it up, or it already ended */
+    /* a turn took it up or it ended */
     pub fn taken_up(&self) -> bool {
         matches!(
             self.state.as_str(),

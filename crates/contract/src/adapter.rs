@@ -178,7 +178,7 @@ pub trait Adapter: Send + Sync {
         probe_answer(Err(ProbeError::Unsupported))
     }
 
-    /* takes it now, ends it gracefully; none is fine */
+    /* takes it now, stops it gracefully; none: fine */
     fn release_warm(&self, _conversation_id: ConversationId) -> WarmRelease {
         released()
     }

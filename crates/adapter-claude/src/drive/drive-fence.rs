@@ -8,7 +8,7 @@ use crate::normalize::Stop;
 use crate::wire::Frame;
 use crate::wire_control::{effort_line, set_model_line};
 
-/* output before this turn's start is not its own */
+/* earlier output is not this turn's */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Fence {
     Open,

@@ -122,7 +122,7 @@ impl Driver {
         self.replay_held().await
     }
 
-    /* held ones run once this turn's id is known */
+    /* held ones run once our id is known */
     async fn replay_held(&mut self) -> Option<Outcome> {
         self.session.turn_id()?;
 

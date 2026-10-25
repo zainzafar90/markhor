@@ -39,7 +39,7 @@ pub fn owned_process(run_id: RunId, process_group: Option<u32>) -> ProcessIdenti
     }
 }
 
-/* a reused agent's warm row goes in the same step */
+/* a reused agent's warm row moves in one write */
 pub async fn remember_process(
     store: &Store,
     identity: &ProcessIdentity,
