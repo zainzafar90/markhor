@@ -6,8 +6,8 @@ use crate::context_window::compact_line;
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::TurnEnd;
 use crate::frames::stopped;
-use crate::session_state::{Opened, check_session, guard_loaded, state_model};
-use crate::wire::{COMMANDS_ID, command_line, prompt_line};
+use crate::session_state::{Opened, check_session, guard_loaded, native_busy, state_model};
+use crate::wire::{COMMANDS_ID, STATE_ID, command_line, prompt_line};
 
 impl Driver {
     pub fn on_state(&mut self, outcome: Result<Value, String>) -> Option<Outcome> {
@@ -26,6 +26,16 @@ impl Driver {
             Some(model) => model.clone(),
             None => state_model(&state),
         };
+
+        self.state_pending = false;
+        self.wake_open |= match native_busy(&state) {
+            Ok(busy) => busy,
+            Err(error) => return stopped(TurnEnd::failed(error)),
+        };
+
+        if self.wake_open {
+            return None;
+        }
 
         if self.guard.roots().is_empty() {
             return self.send_prompt();
@@ -60,9 +70,7 @@ impl Driver {
         }
 
         /* the run would take our prompt as follow-up */
-        if self.wake_open {
-            self.prompt_due = true;
-
+        if self.wake_open || self.state_pending {
             return None;
         }
 
@@ -82,15 +90,21 @@ impl Driver {
 
     /* its frames are not this turn's */
     pub fn on_wake_event(&mut self, kind: &str) -> Option<Outcome> {
+        if kind == "agent_start" {
+            self.wake_open = true;
+        }
+
         if kind != "agent_settled" {
             return None;
         }
 
         self.wake_open = false;
 
-        match std::mem::take(&mut self.prompt_due) {
-            true => self.send_prompt(),
-            false => None,
+        if !self.state_pending {
+            self.state_pending = true;
+            self.stdin.send(command_line(STATE_ID, "get_state"));
         }
+
+        None
     }
 }

@@ -134,7 +134,6 @@ pub async fn crash_agent(run: &AgentRun<'_>, rescript: impl FnOnce()) -> AgentCr
 
     crash.group = wait_group(run, &crash).await;
     crash.server.child.kill().await.unwrap();
-    assert!(group_alive(crash.group), "kill -9 leaves the agent group");
 
     rescript();
 

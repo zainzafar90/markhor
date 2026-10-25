@@ -5,7 +5,10 @@ use super::Driver;
 
 impl Driver {
     pub(super) fn watchdog_armed(&self) -> bool {
-        !self.facts.interrupted && !self.approvals.is_pending() && self.open_tools.is_empty()
+        !self.waiting_wake
+            && !self.facts.interrupted
+            && !self.approvals.is_pending()
+            && self.open_tools.is_empty()
     }
 
     /* a running tool may be silent for long */

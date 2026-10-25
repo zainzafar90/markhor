@@ -17,6 +17,8 @@
 
 [ -f ./fake-codex.env ] && . ./fake-codex.env
 log="${FAKE_CODEX_LOG_DIR:?}"
+. "$(dirname "$0")/../../../server/tests/support/fake-agent-lifetime.sh"
+
 printf '%s\n' "$@" > "$log/args"
 pwd > "$log/cwd"
 echo $$ > "$log/pid"
@@ -43,7 +45,10 @@ replay() {
 }
 
 [ -n "${FAKE_CODEX_STDERR:-}" ] && printf '%s\n\377\376 bad bytes\nlast line\n' "$FAKE_CODEX_STDERR" >&2
-[ "$mode" = hang ] && exec sleep 60
+if [ "$mode" = hang ]; then
+  fake_wait
+  exit 0
+fi
 
 take
 case "$line" in *'"method":"initialize"'*) ;; *) exit 4 ;; esac
@@ -126,6 +131,13 @@ emit "{\"id\":$(rid "$line"),\"result\":{\"thread\":{\"id\":\"$thread\"},\"model
 take
 lookups
 [ "$mode" = silent ] && exit 0
+if [ -n "${FAKE_CODEX_PENDING_FRAMES:-}" ]; then
+  frames="$FAKE_CODEX_FRAMES"
+  FAKE_CODEX_FRAMES="$FAKE_CODEX_PENDING_FRAMES"
+  replay
+  FAKE_CODEX_FRAMES="$frames"
+fi
+
 emit "{\"id\":$(rid "$line"),\"result\":{\"turn\":{\"id\":\"turn-1\",\"status\":\"inProgress\"}}}"
 
 case "$mode" in
@@ -179,6 +191,6 @@ case "$mode" in
     replay
     sleep 60 &
     echo $! > "$log/grandchild"
-    while :; do sleep 1; done
+    fake_wait
     ;;
 esac

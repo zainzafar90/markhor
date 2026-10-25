@@ -23,6 +23,8 @@ mod question;
 mod question_edge;
 mod reconcile;
 mod reference;
+#[path = "retirement-cancellation.rs"]
+mod retirement_cancellation;
 mod session;
 #[path = "session-ownership.rs"]
 mod session_ownership;
@@ -32,6 +34,12 @@ mod steer;
 mod steer_boundary;
 mod subagents;
 mod turn;
+#[path = "wake-approval.rs"]
+mod wake_approval;
+#[path = "wake-cancellation.rs"]
+mod wake_cancellation;
 mod warm;
+#[path = "warm-mode.rs"]
+mod warm_mode;
 #[path = "warm-reuse.rs"]
 mod warm_reuse;

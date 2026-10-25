@@ -26,7 +26,6 @@ pub struct Normalizer {
     pub(crate) children: HashSet<String>,
     pub(crate) asked: HashSet<String>,
     pub(crate) started: bool,
-    pub(crate) await_start: bool,
     /* after a reconnect text comes from snapshots */
     pub(crate) degraded: bool,
     pub(crate) names: HashMap<String, String>,
@@ -49,7 +48,6 @@ impl Normalizer {
             children: HashSet::new(),
             asked: HashSet::new(),
             started: false,
-            await_start: false,
             degraded: false,
             names: HashMap::new(),
             sent_text: HashMap::new(),
@@ -77,11 +75,6 @@ impl Normalizer {
     /* nested sub-agents ask and spend too */
     fn watches(&self, session: &str) -> bool {
         session == self.session || self.children.contains(session)
-    }
-
-    /* after a stopped run, ours starts explicitly */
-    fn held_back(&self, event: &BusEvent) -> bool {
-        self.await_start && !self.started && !matches!(event, BusEvent::ExecutionStarted)
     }
 
     pub(crate) fn watched_sessions(&self) -> Vec<String> {
@@ -112,11 +105,6 @@ impl Normalizer {
             }
             _ if child => Step::relevant(Vec::new()),
             _ if !own => Step::default(),
-            event if self.held_back(&event) => {
-                tracing::debug!("dropped an earlier opencode run's frame");
-
-                Step::default()
-            }
             BusEvent::Retry { attempt, failure } => self.retry(attempt, failure),
             event => self.own(event),
         }

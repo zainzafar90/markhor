@@ -8,7 +8,6 @@ use zenro_contract::warm::{WarmActivity, WarmRelease};
 
 use crate::adapter::Timeouts;
 use crate::agent_process::{Carry, ClaudeProcess, end_parked};
-use crate::drive::is_plan_tool;
 use crate::wire::{Frame, parse_frame};
 
 /* a reader keeps draining while parked */
@@ -22,8 +21,6 @@ pub struct ParkedClaude {
 #[derive(Default)]
 struct Watch {
     exited: AtomicBool,
-    /* its live mode no longer matches launch */
-    drifted: AtomicBool,
     busy: AtomicBool,
     last_output: Mutex<Option<Instant>>,
 }
@@ -50,9 +47,9 @@ impl ParkedClaude {
         self.leader
     }
 
-    /* a drifted process is never reused */
+    /* mode drift does not end background ownership */
     pub fn alive(&mut self) -> bool {
-        !self.watch.exited.load(Ordering::SeqCst) && !self.watch.drifted.load(Ordering::SeqCst)
+        !self.watch.exited.load(Ordering::SeqCst)
     }
 
     pub fn activity(&mut self) -> WarmActivity {
@@ -130,7 +127,6 @@ async fn watch_parked(
 impl Watch {
     fn saw(&self, carry: &Carry) {
         self.busy.store(carry.busy(), Ordering::SeqCst);
-        self.drifted.store(carry.plan_drifted, Ordering::SeqCst);
 
         if let Ok(mut at) = self.last_output.lock() {
             *at = Some(Instant::now());
@@ -141,6 +137,13 @@ impl Watch {
 /* lifecycle and background tasks, any time */
 pub fn track(carry: &mut Carry, frame: &Frame) {
     match frame {
+        Frame::Assistant(message) => {
+            let blocks = message.message.blocks();
+
+            carry.plan_drifted |= blocks
+                .iter()
+                .any(|block| block.kind == "tool_use" && crate::drive::is_plan_tool(&block.name));
+        }
         Frame::Lifecycle(_) => carry.reports_lifecycle = true,
         Frame::System(system) if system.subtype == "background_tasks_changed" => {
             carry.background_tasks = system.tasks.as_ref().map_or(0, Vec::len);
@@ -174,7 +177,6 @@ fn observe_parked(carry: &mut Carry, line: &str) {
             tracing::info!(uuid = ?message.uuid, message_id = ?message.message.id, ?kinds,
                 ?tools, "claude output while parked is not shown");
             carry.wake_open = true;
-            carry.plan_drifted |= tools.iter().any(|name| is_plan_tool(name));
         }
         Frame::User(message) => {
             let results: Vec<String> = message

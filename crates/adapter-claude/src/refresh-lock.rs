@@ -2,33 +2,77 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, timeout};
 
 const LOCK_NAME: &str = ".oauth_refresh.lock";
 /* a holder touches its lock every 5s */
 const LIVE_WINDOW: Duration = Duration::from_secs(20);
 /* the refresh request times out at 30s */
-const SETTLE_MAX: Duration = Duration::from_secs(40);
+pub(crate) const SETTLE_MAX: Duration = Duration::from_secs(40);
 const POLL: Duration = Duration::from_millis(150);
 
 /* claude's single-use login refresh, in flight */
 #[derive(Debug, Clone, Default)]
 pub struct RefreshLock {
-    path: Option<Arc<PathBuf>>,
+    root: Option<Arc<RefreshDirectory>>,
+}
+
+#[derive(Debug)]
+struct RefreshDirectory {
+    path: PathBuf,
+    #[cfg(test)]
+    metadata_delay: Option<Duration>,
 }
 
 impl RefreshLock {
     pub fn in_config(config_root: Option<&Path>) -> Self {
+        let home = std::env::var_os("HOME");
+        let root = match std::env::var_os("CLAUDE_SECURESTORAGE_CONFIG_DIR") {
+            Some(dir) if !dir.is_empty() => Some(PathBuf::from(dir)),
+            Some(_) => home
+                .filter(|home| !home.is_empty())
+                .map(|home| PathBuf::from(home).join(".claude")),
+            None => config_root.map(Path::to_path_buf),
+        };
+
         Self {
-            path: config_root.map(|root| Arc::new(root.join(LOCK_NAME))),
+            root: root.map(|path| {
+                Arc::new(RefreshDirectory {
+                    path,
+                    #[cfg(test)]
+                    metadata_delay: None,
+                })
+            }),
         }
     }
 
     fn held(&self) -> bool {
-        self.path
-            .as_deref()
-            .and_then(|path| lock_age(path))
-            .is_some_and(|age| age < LIVE_WINDOW)
+        let Some(directory) = self.root.as_deref() else {
+            return false;
+        };
+        let root = &directory.path;
+
+        #[cfg(test)]
+        if let Some(delay) = directory.metadata_delay {
+            std::thread::sleep(delay);
+        }
+
+        let real = match std::fs::canonicalize(root) {
+            Ok(real) => real,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => root.to_path_buf(),
+            Err(error) => {
+                tracing::warn!(%error, "cannot resolve claude refresh directory");
+
+                return true;
+            }
+        };
+        let mut legacy = real.into_os_string();
+
+        legacy.push(".lock");
+
+        [root.join(LOCK_NAME), PathBuf::from(legacy)]
+            .iter()
+            .any(|path| lock_age(path).is_some_and(|age| age < LIVE_WINDOW))
     }
 
     /* a signal or EOF mid-refresh signs out */
@@ -37,13 +81,21 @@ impl RefreshLock {
     }
 
     async fn settle_within(&self, max: Duration) {
-        let deadline = Instant::now() + max;
+        if timeout(max, self.wait_for_refresh()).await.is_err() {
+            tracing::warn!("claude login refresh still running; stopping anyway");
+        }
+    }
 
-        while self.held() {
-            if Instant::now() >= deadline {
-                tracing::warn!("claude login refresh still running; stopping anyway");
+    async fn wait_for_refresh(&self) {
+        loop {
+            let refresh = self.clone();
 
-                return;
+            match tokio::task::spawn_blocking(move || refresh.held()).await {
+                Ok(false) => return,
+                Ok(true) => {}
+                Err(error) => {
+                    tracing::warn!(%error, "cannot inspect claude refresh lock");
+                }
             }
 
             sleep(POLL).await;
@@ -52,7 +104,15 @@ impl RefreshLock {
 }
 
 fn lock_age(path: &Path) -> Option<Duration> {
-    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    let modified = match std::fs::metadata(path).and_then(|metadata| metadata.modified()) {
+        Ok(modified) => modified,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
+        Err(error) => {
+            tracing::warn!(%error, "cannot read claude refresh lock age");
+
+            return Some(Duration::ZERO);
+        }
+    };
 
     Some(
         SystemTime::now()
@@ -64,6 +124,7 @@ fn lock_age(path: &Path) -> Option<Duration> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tokio::time::Instant;
 
     #[tokio::test]
     async fn a_held_lock_delays_the_stop_until_the_refresh_saves() {
@@ -116,3 +177,11 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(2));
     }
 }
+
+#[cfg(test)]
+#[path = "refresh-lock-path-tests.rs"]
+mod path_tests;
+
+#[cfg(test)]
+#[path = "refresh-lock-deadline-tests.rs"]
+mod deadline_tests;

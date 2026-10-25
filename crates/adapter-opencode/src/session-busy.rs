@@ -1,16 +1,8 @@
-use std::time::Duration;
-
 use serde_json::Value;
-use tokio::time::{Instant, sleep};
 
 use crate::api::{SessionApi, success_json};
 
-const SETTLE_LIMIT: Duration = Duration::from_secs(3);
-const SETTLE_POLL: Duration = Duration::from_millis(250);
 const ACTIVE_PATH: &str = "/api/session/active";
-
-pub const STILL_STOPPING: &str =
-    "OpenCode is still stopping this chat's previous run. Send the message again in a moment.";
 
 impl SessionApi {
     /* listed and not idle means running */
@@ -19,12 +11,6 @@ impl SessionApi {
             .call("GET", ACTIVE_PATH, None)
             .await
             .map_err(|error| format!("could not check whether OpenCode is busy: {error}"))?;
-
-        if reply.status == 404 {
-            tracing::warn!("opencode has no {ACTIVE_PATH}; assuming the session is idle");
-
-            return Ok(false);
-        }
 
         let value = success_json(&reply, "busy check")?;
         let active = value.get("data").unwrap_or(&value);
@@ -35,27 +21,13 @@ impl SessionApi {
     }
 }
 
-/* Ok(true): an earlier run was stopped */
-pub async fn settle_busy(api: &SessionApi) -> Result<bool, String> {
-    if !api.running().await? {
-        return Ok(false);
+pub async fn require_idle(api: &SessionApi) -> Result<(), String> {
+    if api.running().await? {
+        return Err(
+            "OpenCode is busy in this session. Wait for its current run to finish before sending again."
+                .to_owned(),
+        );
     }
 
-    tracing::warn!(session = %api.session, "opencode session busy at turn start; stopping it");
-
-    if let Err(error) = api.interrupt().await {
-        tracing::warn!(%error, "could not interrupt the busy opencode session");
-    }
-
-    let deadline = Instant::now() + SETTLE_LIMIT;
-
-    while Instant::now() < deadline {
-        sleep(SETTLE_POLL).await;
-
-        if !api.running().await? {
-            return Ok(true);
-        }
-    }
-
-    Err(STILL_STOPPING.to_owned())
+    Ok(())
 }
