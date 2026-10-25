@@ -94,6 +94,7 @@ impl TestServer {
             .try_init();
         let home = data_dir.join("home");
 
+        crate::support::lock_wait::wait_for_free_lock(data_dir);
         std::fs::create_dir_all(&home).unwrap();
 
         let (ready_tx, ready_rx) = mpsc::channel();
