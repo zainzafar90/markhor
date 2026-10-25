@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   type KeyboardEvent,
@@ -7,14 +6,8 @@ import {
   type RefObject,
 } from "react";
 
-import {
-  isOnScreen,
-  placeElement,
-  rectOf,
-  scrollMovesAnchor,
-  viewportSize,
-  type Align,
-} from "./placement.ts";
+import { useFollowAnchor } from "./menu-follow-anchor.ts";
+import { placeElement, type Align } from "./placement.ts";
 import { isRovingKey, rovingIndex, typeaheadIndex } from "./roving-keys.ts";
 
 export type MenuItem = {
@@ -26,42 +19,6 @@ export type MenuItem = {
   /* set: a radio row, checked or not */
   checked?: boolean;
 };
-
-/* unrelated scrolling (a streaming transcript) is ignored */
-function useFollowAnchor(
-  menu: RefObject<HTMLElement | null>,
-  anchor: RefObject<HTMLElement | null>,
-  align: Align,
-  onClose: (refocus: boolean) => void,
-): void {
-  useEffect(() => {
-    function follow(event: Event): void {
-      const element = menu.current;
-      const target = anchor.current;
-      const scrolled = event.target instanceof Node ? event.target : null;
-
-      if (!element || !target || !scrollMovesAnchor(scrolled, target)) {
-        return;
-      }
-
-      const clip = scrolled instanceof Element ? rectOf(scrolled) : null;
-
-      if (isOnScreen(rectOf(target), viewportSize(), clip)) {
-        placeElement(element, target, { align });
-      } else {
-        onClose(false);
-      }
-    }
-
-    window.addEventListener("scroll", follow, true);
-    window.addEventListener("resize", follow);
-
-    return () => {
-      window.removeEventListener("scroll", follow, true);
-      window.removeEventListener("resize", follow);
-    };
-  }, [menu, anchor, align, onClose]);
-}
 
 /* top layer via popover; roving focus, typeahead, Escape */
 export function Menu(props: {
