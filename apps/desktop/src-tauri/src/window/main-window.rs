@@ -81,7 +81,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
     let zoom = app.state::<Shell>().lock().zoom;
 
     if zoom != 1.0 {
-        let _ = window.set_zoom(zoom);
+        report(&window, "zoom", window.set_zoom(zoom));
     }
 
     Ok(window)
@@ -91,10 +91,16 @@ pub fn windows(app: &AppHandle) -> Vec<WebviewWindow> {
     app.webview_windows().into_values().collect()
 }
 
+pub fn report(window: &WebviewWindow, action: &str, result: tauri::Result<()>) {
+    if let Err(error) = result {
+        log::warn!("window {}: cannot {action}: {error}", window.label());
+    }
+}
+
 pub fn focus(window: &WebviewWindow) {
-    let _ = window.unminimize();
-    let _ = window.show();
-    let _ = window.set_focus();
+    report(window, "unminimize", window.unminimize());
+    report(window, "show", window.show());
+    report(window, "focus", window.set_focus());
 }
 
 pub fn shows_server(window: &WebviewWindow, origin: &str) -> bool {
@@ -127,6 +133,8 @@ pub fn show_server(app: &AppHandle, target: Url) -> Result<(), String> {
 
 pub fn show_local(app: &AppHandle) -> Result<(), String> {
     let list = windows(app);
+    let local_url =
+        Url::parse(LOCAL_URL).map_err(|error| format!("bad local page {LOCAL_URL}: {error}"))?;
 
     if list.is_empty() {
         let window = open_window(app, local_page())?;
@@ -139,9 +147,13 @@ pub fn show_local(app: &AppHandle) -> Result<(), String> {
         let local = window.url().ok().is_some_and(|url| is_local(&url));
 
         if local {
-            let _ = window.eval("window.zenroLocal?.refresh()");
-        } else if let Ok(url) = Url::parse(LOCAL_URL) {
-            let _ = window.navigate(url);
+            report(
+                window,
+                "refresh",
+                window.eval("window.zenroLocal?.refresh()"),
+            );
+        } else {
+            report(window, "load", window.navigate(local_url.clone()));
         }
     }
 

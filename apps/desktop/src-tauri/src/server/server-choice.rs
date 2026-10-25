@@ -58,7 +58,7 @@ pub fn candidates(
     list
 }
 
-/* probes run together; the earliest answering Zenro wins */
+/* probes run together; first Zenro in list order wins */
 pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, Vec<Tried>> {
     let probes: Vec<_> = list
         .iter()
@@ -72,7 +72,10 @@ pub async fn choose(client: &Client, list: Vec<Candidate>) -> Result<Candidate, 
     let mut tried = Vec::new();
 
     for (candidate, handle) in list.into_iter().zip(probes) {
-        let result = handle.await.unwrap_or(Probe::Unreachable);
+        let result = handle.await.unwrap_or_else(|error| {
+            log::error!("probe of {} failed: {error}", candidate.origin);
+            Probe::Unreachable
+        });
 
         if result == Probe::Zenro {
             return Ok(candidate);

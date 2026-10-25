@@ -117,14 +117,12 @@ fn on_exit(app: AppHandle, origin: String, uptime: Duration, status: std::io::Re
 async fn restart(app: AppHandle, origin: String, mut failures: u32) {
     loop {
         if failures > MAX_QUICK_EXITS {
-            let log = server_log();
+            let see =
+                server_log().map_or_else(|error| error, |log| format!("see {}", log.display()));
 
             return fail(
                 &app,
-                format!(
-                    "Zenro stopped {failures} times in a row; see {}",
-                    log.display()
-                ),
+                format!("Zenro stopped {failures} times in a row; {see}"),
             );
         }
 

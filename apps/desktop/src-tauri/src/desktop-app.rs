@@ -59,6 +59,8 @@ fn setup(app: &AppHandle) -> Result<(), String> {
         println!("setup_epoch_ms={}", epoch_ms());
     }
 
+    settings::home()?;
+
     let config_dir = app
         .path()
         .app_config_dir()
@@ -92,8 +94,9 @@ fn setup(app: &AppHandle) -> Result<(), String> {
         }
     });
 
-    if let Ok(loaded) = settings::load(&path) {
-        register_shortcut(app, loaded.global_shortcut.as_deref());
+    match settings::load(&path) {
+        Ok(loaded) => register_shortcut(app, loaded.global_shortcut.as_deref()),
+        Err(error) => log::warn!("no global shortcut: {error}"),
     }
 
     tauri::async_runtime::spawn(connect(app.clone()));
