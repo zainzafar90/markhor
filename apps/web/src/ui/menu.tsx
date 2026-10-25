@@ -23,6 +23,8 @@ export type MenuItem = {
   hint?: string;
   danger?: boolean;
   disabled?: boolean;
+  /* set: a radio row, checked or not */
+  checked?: boolean;
 };
 
 /* unrelated scrolling (a streaming transcript) is ignored */
@@ -95,6 +97,13 @@ export function Menu(props: {
       ?.focus({ preventScroll: true });
   }, [anchor, align]);
 
+  /* rows arriving late can push it off-screen */
+  useLayoutEffect(() => {
+    if (menu.current && anchor.current) {
+      placeElement(menu.current, anchor.current, { align });
+    }
+  }, [anchor, align, items.length]);
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     const current = buttons.current.findIndex((button) => button === document.activeElement);
 
@@ -144,7 +153,8 @@ export function Menu(props: {
             buttons.current[index] = node;
           }}
           type="button"
-          role="menuitem"
+          role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+          aria-checked={item.checked}
           tabIndex={-1}
           className={item.danger ? "menu-item menu-item-danger" : "menu-item"}
           aria-disabled={item.disabled || undefined}
