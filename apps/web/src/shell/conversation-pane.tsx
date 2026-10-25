@@ -10,6 +10,7 @@ import { QueueBanner } from "../queue/queue-banner.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
+import { useMarkSeen } from "./use-mark-seen.ts";
 
 export type PaneProps = {
   conversationId: string | null;
@@ -35,6 +36,8 @@ function ConversationView(props: {
   const store = useMemo(() => sync.view(props.conversationId), [sync, props.conversationId]);
   const rename = useConversationRename();
   const { summary, workspace } = props;
+
+  useMarkSeen(workspace.envKey, props.conversationId, summary, store);
 
   return (
     <>

@@ -33,3 +33,25 @@ export function useHasBlock(store: TranscriptStore, blockId: string): boolean {
 export function useNewestAwaiting(store: TranscriptStore): string | null {
   return useSyncExternalStore(store.blocks.subscribeAny, store.blocks.newestAwaiting);
 }
+
+function subscribeShown(store: TranscriptStore, listener: () => void): () => void {
+  const stopPhase = store.subscribePhase(listener);
+  const stopBlocks = store.blocks.subscribeAny(listener);
+
+  return () => {
+    stopPhase();
+    stopBlocks();
+  };
+}
+
+/* the journal point on screen; null while loading or failed */
+export function useShownSeq(store: TranscriptStore): number | null {
+  return useSyncExternalStore(
+    (listener) => subscribeShown(store, listener),
+    () => {
+      const phase = store.phase();
+
+      return phase.kind === "ready" && phase.window === "latest" ? store.appliedSeq() : null;
+    },
+  );
+}
