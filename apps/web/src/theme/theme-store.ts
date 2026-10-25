@@ -18,9 +18,6 @@ import {
 import { namedThemes } from "./theme-named.ts";
 import type { Theme } from "./theme-roles.ts";
 
-/* read by the inline boot script in index.html */
-export const THEME_VARS_KEY = "zenro.theme-vars";
-
 export type ThemeState = {
   readonly choice: ThemeChoice;
   readonly custom: readonly Theme[];
@@ -43,17 +40,6 @@ export type ThemeStore = {
   addCustom(theme: Theme): CustomSave;
   removeCustom(name: string): boolean;
 };
-
-function cacheVars(storage: ThemeStorage | null, applied: AppliedTheme): void {
-  const theme = applied.kind === "named" ? applied.theme : null;
-  const vars = theme ? { name: theme.name, scheme: theme.scheme, colors: theme.colors } : null;
-
-  try {
-    storage?.setItem(THEME_VARS_KEY, vars ? JSON.stringify(vars) : "");
-  } catch (error) {
-    console.warn("theme: could not cache the theme for boot", error);
-  }
-}
 
 export function createThemeStore(host: ThemeHost): ThemeStore {
   const listeners = new Set<() => void>();
@@ -86,11 +72,8 @@ export function createThemeStore(host: ThemeHost): ThemeStore {
 
   function choose(choice: ThemeChoice): void {
     const applied = apply(choice);
-    const saved = writeThemeChoice(host.storage, choice);
-
-    if (applied) {
-      cacheVars(host.storage, applied);
-    }
+    const theme = applied?.kind === "named" ? applied.theme : null;
+    const saved = writeThemeChoice(host.storage, choice, theme);
 
     set({ ...current(), choice, unsaved: !saved });
   }
