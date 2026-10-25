@@ -36,3 +36,5 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 | 2026-10-24 | No "Worked for" timer after a reload: stored blocks carry no timestamps. | open |
 | 2026-10-24 | Half-written Markdown can still shift the stream by up to 26 px once or twice per reply. | **closed** 2026-10-25: Markdown mend in the worker plus tail fixes (`markdown-mend*.ts`, `markdown-tail*.ts`); `pnpm bench:shrink` went from 3–8 shrink frames per run (worst 26 px) to 0 in all 13 runs. |
 | 2026-10-24 | ⌘N is usually taken by Chrome and Safari for a new window. | open |
+| 2026-10-25 | Claude: a chat reset to Default resumes with `--model default`, which skips a `model` set in Claude settings.json (ANTHROPIC_MODEL is honoured). | open |
+| 2026-10-25 | OpenCode: the picker list and its Default label come from the shared server's own folder, not the chat's project (turns now reset per folder). | open |
