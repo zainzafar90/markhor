@@ -8,6 +8,7 @@ import {
   withPairing,
   type Pairing,
 } from "./environment-pairing.ts";
+import { claimPairing } from "../auth/pair-claim.ts";
 import { pairedSpec, type EnvironmentSpec } from "./environment-spec.ts";
 import type { PairingControls } from "./environments-context.tsx";
 
@@ -56,12 +57,22 @@ export function usePairings(enabled: boolean): {
   }, []);
 
   const pair = useCallback(
-    (link: string): string | null => {
+    async (link: string): Promise<string | null> => {
       const parsed = parsePairingLink(link, window.location.origin);
 
-      return parsed.kind === "ok"
-        ? change(withPairing(state.pairings, parsed.pairing))
-        : parsed.reason;
+      if (parsed.kind === "invalid") {
+        return parsed.reason;
+      }
+
+      if (parsed.kind === "ok") {
+        return change(withPairing(state.pairings, parsed.pairing));
+      }
+
+      const claimed = await claimPairing(parsed.url, parsed.code);
+
+      return claimed.kind === "paired"
+        ? change(withPairing(state.pairings, { url: parsed.url, token: claimed.token }))
+        : claimed.reason;
     },
     [change, state.pairings],
   );

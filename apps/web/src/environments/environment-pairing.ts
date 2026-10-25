@@ -3,7 +3,11 @@ import { fail, parseJsonText, readExact } from "../contract/contract-reader.ts";
 /* another server this browser has paired with */
 export type Pairing = { url: string; token: string };
 
-export type PairingParse = { kind: "ok"; pairing: Pairing } | { kind: "invalid"; reason: string };
+/* claim: a one-use code still to trade for a token */
+export type PairingParse =
+  | { kind: "ok"; pairing: Pairing }
+  | { kind: "claim"; url: string; code: string }
+  | { kind: "invalid"; reason: string };
 
 const STORAGE_KEY = "zenro.environments.v1";
 
@@ -69,21 +73,25 @@ export function parsePairingLink(text: string, currentOrigin: string): PairingPa
     return { kind: "invalid", reason: "Paste the whole link, starting with https://." };
   }
 
-  const token = new URLSearchParams(url.hash.slice(1)).get("token")?.trim() ?? "";
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  const token = fragment.get("token")?.trim() ?? "";
+  const code = fragment.get("pair")?.trim() ?? "";
 
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     return { kind: "invalid", reason: "The link must start with https:// or http://." };
   }
 
-  if (token === "") {
-    return { kind: "invalid", reason: "The link has no #token= part." };
+  if (token === "" && code === "") {
+    return { kind: "invalid", reason: "The link has no #pair= or #token= part." };
   }
 
   if (url.origin === currentOrigin) {
     return { kind: "invalid", reason: "That link is for this server, which is already here." };
   }
 
-  return { kind: "ok", pairing: { url: url.origin, token } };
+  return code === ""
+    ? { kind: "ok", pairing: { url: url.origin, token } }
+    : { kind: "claim", url: url.origin, code };
 }
 
 /* same origin replaces the old token */
