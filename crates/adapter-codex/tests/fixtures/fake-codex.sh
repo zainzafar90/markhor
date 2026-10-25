@@ -52,12 +52,35 @@ if [ "$mode" = history ]; then
   exit 0
 fi
 
+listed="${FAKE_CODEX_LISTED_DEFAULT:-gpt-5.5-codex}"
 take
 take
+while :; do
+  case "$line" in
+    *'"method":"config/read"'*)
+      configured=null
+      [ -n "${FAKE_CODEX_CONFIG_MODEL:-}" ] && configured="\"$FAKE_CODEX_CONFIG_MODEL\""
+      emit "{\"id\":$(rid "$line"),\"result\":{\"config\":{\"model\":$configured},\"origins\":{}}}"
+      take
+      ;;
+    *'"method":"model/list"'*)
+      emit "{\"id\":$(rid "$line"),\"result\":{\"data\":[{\"id\":\"gpt-5.5\",\"model\":\"gpt-5.5\",\"displayName\":\"GPT-5.5\",\"isDefault\":false},{\"id\":\"$listed\",\"model\":\"$listed\",\"displayName\":\"Listed default\",\"isDefault\":true}],\"nextCursor\":null}}"
+      take
+      ;;
+    *) break ;;
+  esac
+done
+
+# like Codex: a resume without a model keeps the persisted one
+model="${FAKE_CODEX_CONFIG_MODEL:-$listed}"
 case "$line" in
-  *'"method":"thread/resume"'*) thread=$(printf '%s' "$line" | sed 's/.*"threadId":"\([^"]*\)".*/\1/') ;;
+  *'"method":"thread/resume"'*)
+    thread=$(printf '%s' "$line" | sed 's/.*"threadId":"\([^"]*\)".*/\1/')
+    model="${FAKE_CODEX_PERSISTED_MODEL:-$model}"
+    case "$line" in *'"model":"'*) model=$(printf '%s' "$line" | sed 's/.*"model":"\([^"]*\)".*/\1/') ;; esac
+    ;;
 esac
-emit "{\"id\":$(rid "$line"),\"result\":{\"thread\":{\"id\":\"$thread\"},\"model\":\"gpt-5.5-codex\"}}"
+emit "{\"id\":$(rid "$line"),\"result\":{\"thread\":{\"id\":\"$thread\"},\"model\":\"$model\"}}"
 
 take
 [ "$mode" = silent ] && exit 0
