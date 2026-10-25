@@ -1,13 +1,17 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::adapter::{
+    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
+};
+use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::warm::{Parking, WarmRelease};
 
+use crate::command_list::probe_commands;
 use crate::drive_state::Channels;
 use crate::extension::GuardExtension;
 use crate::launch::{
@@ -140,6 +144,11 @@ impl Adapter for PiAdapter {
             answers: answers_tx,
             process_group: Some(leader),
         })
+    }
+
+    /* get_commands from a promptless rpc pi */
+    fn probe_commands(&self, cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_commands(&self.binary, cwd, self.timeouts)
     }
 
     fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {

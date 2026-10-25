@@ -4,6 +4,8 @@ mod agent_process;
 mod approval;
 #[path = "claude-binary.rs"]
 mod claude_binary;
+#[path = "command-list.rs"]
+mod command_list;
 #[path = "configured-model.rs"]
 mod configured_model;
 mod content;
