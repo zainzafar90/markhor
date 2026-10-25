@@ -3,8 +3,6 @@ import { useId, useState, type FormEvent, type KeyboardEvent, type ReactElement 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
-import { DEFAULT_MODEL } from "../models/model-choices.ts";
-import { sendModel } from "../models/model-change.ts";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
@@ -29,7 +27,7 @@ export function Composer(props: {
   const inputId = useId();
   const [text, setText] = useState(() => readDraft(props.conversationId));
   const [error, setError] = useState<SendError>({ kind: "none" });
-  const chat = useChatModel(props.conversationId, props.defaultModel ?? DEFAULT_MODEL);
+  const chat = useChatModel(props.conversationId, props.defaultModel);
   const modelError = chat.change.kind === "failed" ? chat.change.message : null;
   const canSend = text.trim() !== "" && environment !== null;
 
@@ -45,7 +43,7 @@ export function Composer(props: {
       return;
     }
 
-    const result = sendChatMessage(session, props.store, text, sendModel(chat.change));
+    const result = sendChatMessage(session, props.store, text, chat.send);
 
     if (result.kind === "failed") {
       setError(result);

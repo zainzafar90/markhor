@@ -1,72 +1,49 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import { conversationsKey } from "../environments/env-query-keys.ts";
-import { changeFailure, NO_CHANGE, shownModel, type ModelChange } from "./model-change.ts";
+import { DEFAULT_MODEL } from "./model-choices.ts";
+import { sendModel, shownModel, type ModelChange } from "./model-change.ts";
+import { modelSaver } from "./model-saver.ts";
 
 export type ChatModel = {
   shown: string;
   change: ModelChange;
+  send: string | null;
   choose(model: string): void;
 };
 
-function withModel(
-  chats: ConversationSummary[] | undefined,
-  conversationId: string,
-  model: string,
-): ConversationSummary[] | undefined {
-  return chats?.map((chat) =>
-    chat.conversation_id === conversationId ? { ...chat, default_model: model } : chat,
-  );
-}
-
-/* saved comes from the list; picks show at once */
-export function useChatModel(conversationId: string, saved: string): ChatModel {
+/* saved: the list's value, null until loaded */
+export function useChatModel(conversationId: string, saved: string | null): ChatModel {
   const session = useAppSession();
-  const queryClient = useQueryClient();
-  const [change, setChange] = useState<ModelChange>(NO_CHANGE);
-  const listKey = conversationsKey(session.environment.key);
+  const client = useQueryClient();
+  const envKey = session.environment.key;
+  const saver = useMemo(
+    () =>
+      modelSaver({
+        client,
+        listKey: conversationsKey(envKey),
+        conversationId,
+        save: (model) =>
+          session.api.changeSettings(conversationId, { subagents: null, default_model: model }),
+        onFailure(result) {
+          if (result.kind === "rejected" && result.status === 401) {
+            session.reportUnauthorized();
+          }
 
-  async function save(model: string): Promise<void> {
-    const result = await session.api.changeSettings(conversationId, {
-      subagents: null,
-      default_model: model,
-    });
-
-    if (result.kind === "ok") {
-      queryClient.setQueryData<ConversationSummary[]>(listKey, (chats) =>
-        withModel(chats, conversationId, result.value.default_model),
-      );
-      setChange(NO_CHANGE);
-      return;
-    }
-
-    if (result.kind === "rejected" && result.status === 401) {
-      session.reportUnauthorized();
-    }
-
-    console.error("zenro: chat model change failed", { conversationId, kind: result.kind });
-    setChange(changeFailure(result));
-    void queryClient.invalidateQueries({ queryKey: listKey });
-  }
+          console.error("zenro: chat model change failed", { conversationId, kind: result.kind });
+        },
+      }),
+    [client, session, envKey, conversationId],
+  );
+  const change = useSyncExternalStore(saver.subscribe, saver.change);
+  const known = saved ?? DEFAULT_MODEL;
 
   return {
-    shown: shownModel(saved, change),
+    shown: shownModel(known, change),
     change,
-    choose(model) {
-      if (change.kind === "saving") {
-        return;
-      }
-
-      if (model === saved) {
-        setChange(NO_CHANGE);
-        return;
-      }
-
-      setChange({ kind: "saving", model });
-      void save(model);
-    },
+    send: sendModel(saved, change),
+    choose: (model) => saver.choose(model, known),
   };
 }

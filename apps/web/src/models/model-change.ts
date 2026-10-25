@@ -7,14 +7,13 @@ export type ModelChange =
 
 export const NO_CHANGE: ModelChange = { kind: "idle" };
 
-/* optimistic: the pick shows before the server answers */
 export function shownModel(saved: string, change: ModelChange): string {
   return change.kind === "saving" ? change.model : saved;
 }
 
-/* a send racing the save still uses the pick */
-export function sendModel(change: ModelChange): string | null {
-  return change.kind === "saving" ? change.model : null;
+/* sends carry what is shown; null: not loaded */
+export function sendModel(saved: string | null, change: ModelChange): string | null {
+  return saved === null ? null : shownModel(saved, change);
 }
 
 export function changeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): ModelChange {
