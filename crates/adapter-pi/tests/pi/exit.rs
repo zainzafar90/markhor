@@ -4,7 +4,7 @@ use std::time::Duration;
 use zenro_adapter_pi::{PiAdapter, PiDirs, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
 
-use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone};
+use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone, process_gone};
 
 #[tokio::test]
 async fn silent_exit_after_the_prompt_is_unknown() {
@@ -132,4 +132,30 @@ async fn missing_binary_and_bad_requests_are_rejected_before_spawn() {
     }
 
     assert!(!fake.log.join("args").exists(), "fake must not be spawned");
+}
+
+#[test]
+fn a_turn_cancelled_before_its_first_poll_still_kills_the_group() {
+    let fake = fake("hang", "text-turn.jsonl");
+    let adapter = fake.adapter(fast_timeouts());
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let handle = runtime.block_on(async { adapter.start_turn(fake.request(false, None)) });
+
+    while !fake.log.join("grandchild").exists() {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+
+    drop(runtime);
+    drop(handle);
+
+    let grandchild = fake.logged_pid("grandchild");
+    let checker = tokio::runtime::Runtime::new().unwrap();
+
+    assert!(
+        checker.block_on(process_gone(grandchild)),
+        "the unpolled turn left pi's group running"
+    );
 }

@@ -1,5 +1,7 @@
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
+use crate::group::Cleanup;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnEnd {
     pub status: TurnEndStatus,
@@ -13,6 +15,21 @@ impl TurnEnd {
 
     pub fn failed(error: impl Into<String>) -> Self {
         Self::new(TurnEndStatus::Failed, Some(error.into()))
+    }
+
+    /* pi may still run: pause the queue */
+    pub fn after(mut self, cleanup: Cleanup) -> Self {
+        let Cleanup::Unknown(reason) = cleanup else {
+            return self;
+        };
+
+        self.status = TurnEndStatus::Unknown;
+        self.error = Some(match self.error {
+            Some(error) => format!("{error}; {reason}"),
+            None => reason,
+        });
+
+        self
     }
 
     pub fn into_event(self) -> AdapterEvent {
@@ -92,6 +109,20 @@ mod tests {
             end_without_result(facts(true, true, true), None).status,
             TurnEndStatus::Interrupted
         );
+    }
+
+    #[test]
+    fn an_unconfirmed_cleanup_is_unknown_so_the_queue_pauses() {
+        let done = TurnEnd::new(TurnEndStatus::Completed, None);
+        let stopped = TurnEnd::new(TurnEndStatus::Interrupted, None);
+        let unsure = || Cleanup::Unknown("pi did not exit".into());
+
+        assert_eq!(
+            done.clone().after(unsure()),
+            TurnEnd::new(TurnEndStatus::Unknown, Some("pi did not exit".into()))
+        );
+        assert_eq!(stopped.after(unsure()).status, TurnEndStatus::Unknown);
+        assert_eq!(done.after(Cleanup::Reaped).status, TurnEndStatus::Completed);
     }
 
     #[test]

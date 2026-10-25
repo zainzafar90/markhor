@@ -1,137 +1,148 @@
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
+use tokio::process::{Child, ChildStderr, ChildStdin, ChildStdout};
+use tokio::time::timeout;
+
+use crate::adapter::Timeouts;
 use crate::leader_exit::exited_unreaped;
-use crate::process_table::{ProcessRow, read_process_table};
-use crate::tool_groups::ToolGroups;
 
-/* pi's group plus the tool groups it spawned */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Cleanup {
+    Reaped,
+    Unknown(String),
+}
+
+/* pi's leader and the group it pins */
 pub struct ProcessGroup {
+    child: Child,
     id: libc::pid_t,
-    armed: bool,
-    reaped: AtomicBool,
-    tools: Arc<Mutex<ToolGroups>>,
+    /* false once reaped or its exit unwatchable */
+    owned: AtomicBool,
 }
 
 impl ProcessGroup {
-    pub fn from_leader(pid: u32) -> io::Result<Self> {
-        let id = libc::pid_t::try_from(pid)
-            .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "pid out of range"))?;
+    pub fn new(mut child: Child) -> io::Result<Self> {
+        let Some(id) = child.id().and_then(|pid| libc::pid_t::try_from(pid).ok()) else {
+            if let Err(error) = child.start_kill() {
+                tracing::warn!(%error, "could not kill unowned pi child");
+            }
+
+            return Err(io::Error::other("pi has no usable pid"));
+        };
 
         Ok(Self {
+            child,
             id,
-            armed: true,
-            reaped: AtomicBool::new(false),
-            tools: Arc::new(Mutex::new(ToolGroups::default())),
+            owned: AtomicBool::new(true),
         })
     }
 
-    /* only after the leader is reaped */
-    pub fn release(mut self) {
-        self.armed = false;
+    pub fn leader(&self) -> u32 {
+        self.id.unsigned_abs()
     }
 
-    /* its id may be reused; never signal it */
-    pub fn leader_reaped(&self) {
-        self.reaped.store(true, Ordering::SeqCst);
+    pub fn pipes(&mut self) -> (Option<ChildStdin>, Option<ChildStdout>, Option<ChildStderr>) {
+        (
+            self.child.stdin.take(),
+            self.child.stdout.take(),
+            self.child.stderr.take(),
+        )
     }
 
-    /* returns unreaped; unknown state counts as reaped */
-    pub async fn leader_exit(&self) {
-        if let Err(error) = exited_unreaped(self.id).await {
-            tracing::warn!(group = self.id, %error, "cannot watch pi's exit; group left alone");
-            self.leader_reaped();
-        }
+    pub fn owned(&self) -> bool {
+        self.owned.load(Ordering::SeqCst)
     }
 
-    /* ignored once the leader is reaped */
-    pub fn note_tools(&self, table: &[ProcessRow]) {
-        if self.reaped.load(Ordering::SeqCst) {
-            return;
+    /* an error leaves ownership unknown for good */
+    pub async fn leader_exit(&self) -> io::Result<()> {
+        if !self.owned() {
+            return Err(io::Error::other("pi's group is no longer ours"));
         }
 
-        match self.tools.lock() {
-            Ok(mut tools) => tools.note(table, self.id),
-            Err(_) => tracing::error!(group = self.id, "pi tool group record poisoned"),
+        let watched = exited_unreaped(self.id).await;
+
+        if watched.is_err() {
+            self.owned.store(false, Ordering::SeqCst);
         }
+
+        watched
     }
 
     pub fn terminate(&self) {
-        self.signal_all(libc::SIGTERM);
+        self.signal(libc::SIGTERM);
     }
 
     pub fn kill(&self) {
-        self.signal_all(libc::SIGKILL);
+        self.signal(libc::SIGKILL);
     }
 
-    /* never waits on a process listing */
-    fn signal_all(&self, signal: libc::c_int) {
-        if !self.reaped.load(Ordering::SeqCst) {
-            signal_group(self.id, signal);
-        }
+    /* stdin EOF asks pi to exit; reap last */
+    pub async fn stop(&mut self, timeouts: &Timeouts) -> Cleanup {
+        if timeout(timeouts.interrupt_grace, self.leader_exit())
+            .await
+            .is_err()
+        {
+            self.terminate();
 
-        if self.tools.lock().is_ok_and(|tools| tools.is_empty()) {
-            return;
-        }
-
-        let tools = Arc::clone(&self.tools);
-        let group = self.id;
-
-        match tokio::runtime::Handle::try_current() {
-            Ok(runtime) => {
-                runtime.spawn(signal_tools(tools, group, signal));
+            if timeout(timeouts.kill_grace, self.leader_exit())
+                .await
+                .is_err()
+            {
+                tracing::warn!(group = self.id, "pi ignored SIGTERM; killing its group");
             }
-            Err(_) => tracing::warn!(group, "no runtime; pi tool groups left alone"),
         }
+
+        /* the unreaped leader still pins the group id */
+        self.kill();
+        self.reap(timeouts.kill_grace).await
     }
-}
 
-/* a fresh listing proves each group still ours */
-async fn signal_tools(tools: Arc<Mutex<ToolGroups>>, group: libc::pid_t, signal: libc::c_int) {
-    let table = match read_process_table().await {
-        Ok(table) => table,
-        Err(error) => {
-            tracing::warn!(group, %error, "cannot list processes; pi tool groups left alone");
+    pub async fn reap(&mut self, bound: Duration) -> Cleanup {
+        let cleanup = match timeout(bound, self.child.wait()).await {
+            Ok(Ok(_)) => {
+                self.owned.store(false, Ordering::SeqCst);
 
+                return Cleanup::Reaped;
+            }
+            Ok(Err(error)) => {
+                self.owned.store(false, Ordering::SeqCst);
+
+                Cleanup::Unknown(format!("cannot reap pi: {error}"))
+            }
+            Err(_) => Cleanup::Unknown(format!("pi did not exit within {bound:?}")),
+        };
+
+        tracing::error!(group = self.id, ?cleanup, "pi may still be running");
+
+        cleanup
+    }
+
+    fn signal(&self, signal: libc::c_int) {
+        if !self.owned() {
             return;
         }
-    };
 
-    let owned = match tools.lock() {
-        Ok(mut tools) => tools.ours(&table),
-        Err(_) => {
-            tracing::error!(group, "pi tool group record poisoned");
+        /* SAFETY: only while the unreaped leader pins it */
+        let sent = unsafe { libc::killpg(self.id, signal) };
 
+        if sent == 0 {
             return;
         }
-    };
 
-    for tool in owned {
-        signal_group(tool, signal);
+        let error = io::Error::last_os_error();
+
+        if error.raw_os_error() != Some(libc::ESRCH) {
+            tracing::warn!(group = self.id, signal, %error, "signal to pi group failed");
+        }
     }
 }
 
-fn signal_group(group: libc::pid_t, signal: libc::c_int) {
-    /* SAFETY: only groups proven ours */
-    let sent = unsafe { libc::killpg(group, signal) };
-
-    if sent == 0 {
-        return;
-    }
-
-    let error = io::Error::last_os_error();
-
-    if error.raw_os_error() != Some(libc::ESRCH) {
-        tracing::warn!(group, signal, %error, "signal to pi group failed");
-    }
-}
-
+/* runs before the child field can be reaped */
 impl Drop for ProcessGroup {
     fn drop(&mut self) {
-        if self.armed {
-            self.kill();
-        }
+        self.kill();
     }
 }
 
