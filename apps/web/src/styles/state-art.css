@@ -23,8 +23,9 @@
 .state-art-title {
   margin: 0;
   color: var(--text);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .sidebar-state {

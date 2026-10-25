@@ -1,0 +1,49 @@
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  height: var(--badge-line);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.chip-running,
+.chip-dispatching,
+.chip-sending {
+  background: var(--tone-blue-bg);
+  color: var(--tone-blue);
+}
+
+.chip-queued,
+.chip-unconfirmed {
+  background: var(--tone-amber-bg);
+  color: var(--tone-amber);
+}
+
+.chip-failed,
+.chip-dispatch_unknown {
+  background: var(--tone-red-bg);
+  color: var(--tone-red);
+}
+
+.recovered-label {
+  display: block;
+  width: fit-content;
+  margin-bottom: var(--space-1);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--tone-green-bg);
+  color: var(--tone-green);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: var(--badge-line);
+  text-transform: uppercase;
+}

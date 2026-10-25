@@ -91,7 +91,7 @@ export function DiffPane(props: {
         <button type="button" className="button small quiet" onClick={props.onBack}>
           ← Session
         </button>
-        <h2>Diff</h2>
+        <h2 className="label">Diff</h2>
         <button
           type="button"
           className="icon-button"

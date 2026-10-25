@@ -2,8 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { AppRoot } from "./app/app-root.tsx";
+import { applySavedTheme } from "./theme/use-theme-choice.ts";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/ui-controls.css";
+import "./styles/ui-menu.css";
 import "./styles/shell.css";
 import "./styles/sidebar.css";
 import "./styles/sidebar-rail.css";
@@ -13,6 +16,7 @@ import "./styles/sidebar-row-actions.css";
 import "./styles/state-art.css";
 import "./styles/panels.css";
 import "./styles/transcript.css";
+import "./styles/status-badges.css";
 import "./styles/transcript-sync.css";
 import "./styles/markdown.css";
 import "./styles/markdown-code.css";
@@ -25,6 +29,7 @@ import "./styles/harness.css";
 import "./styles/search.css";
 import "./styles/title.css";
 import "./styles/session-panel.css";
+import "./styles/session-details.css";
 import "./styles/publish.css";
 import "./styles/diff.css";
 import "./styles/right-pane-sheet.css";
@@ -32,6 +37,8 @@ import "./styles/modal.css";
 import "./styles/folder-browser.css";
 import "./styles/workspace-views.css";
 import "./styles/dev.css";
+
+applySavedTheme();
 
 const root = document.getElementById("root");
 

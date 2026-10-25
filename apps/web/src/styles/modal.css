@@ -2,7 +2,7 @@
   width: min(100% - 2 * var(--space-4), 460px);
   max-height: min(86dvh, 720px);
   padding: 0;
-  border: 1px solid var(--border);
+  border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--bg-raised);
   box-shadow: var(--shadow-raised);
@@ -39,6 +39,7 @@
   flex: 1;
   margin: 0;
   font-size: var(--text-lg);
+  letter-spacing: -0.01em;
 }
 
 .modal-text {
@@ -69,33 +70,7 @@
 
 .tabs {
   display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
-}
-
-.tab {
-  flex: 1;
-  height: 28px;
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.tab[aria-selected="true"] {
-  background: var(--bg-raised);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  color: var(--text);
-}
-
-.tab-more {
-  flex: none;
-  padding: 0 var(--space-3);
+  gap: var(--space-2);
 }
 
 .tab-panel,
@@ -115,7 +90,12 @@
 .form-field label,
 .pair-form label,
 .reference-editor legend {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
   font-weight: 500;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
 }
 
 .form-inline {
@@ -130,7 +110,7 @@
 .reference-item input {
   height: var(--control-height);
   padding: 0 var(--space-2);
-  border: 1px solid var(--border-strong);
+  border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--bg);
   font-size: var(--text-sm);

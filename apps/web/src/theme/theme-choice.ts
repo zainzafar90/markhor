@@ -1,0 +1,110 @@
+import { BUILT_IN_THEMES } from "./theme-builtins.ts";
+import { THEME_ROLES, type Theme } from "./theme-roles.ts";
+
+export type ThemeChoice =
+  | { kind: "system" }
+  | { kind: "light" }
+  | { kind: "dark" }
+  | { kind: "named"; name: string };
+
+export type ThemeStorage = Pick<Storage, "getItem" | "setItem">;
+
+export const THEME_STORAGE_KEY = "zenro.theme";
+
+const SYSTEM: ThemeChoice = { kind: "system" };
+
+export function parseThemeChoice(raw: string | null): ThemeChoice {
+  if (raw === null || raw === "system") {
+    return SYSTEM;
+  }
+
+  if (raw === "light" || raw === "dark") {
+    return { kind: raw };
+  }
+
+  if (raw.startsWith("named:") && raw.length > "named:".length) {
+    return { kind: "named", name: raw.slice("named:".length) };
+  }
+
+  return SYSTEM;
+}
+
+export function serializeThemeChoice(choice: ThemeChoice): string {
+  return choice.kind === "named" ? `named:${choice.name}` : choice.kind;
+}
+
+/* storage can throw in private windows */
+export function readThemeChoice(storage: ThemeStorage | null): ThemeChoice {
+  try {
+    return parseThemeChoice(storage?.getItem(THEME_STORAGE_KEY) ?? null);
+  } catch (error) {
+    console.warn("theme: could not read the saved choice", error);
+    return SYSTEM;
+  }
+}
+
+export function writeThemeChoice(storage: ThemeStorage | null, choice: ThemeChoice): boolean {
+  try {
+    storage?.setItem(THEME_STORAGE_KEY, serializeThemeChoice(choice));
+    return storage !== null;
+  } catch (error) {
+    console.warn("theme: could not save the choice", error);
+    return false;
+  }
+}
+
+export function deviceStorage(): ThemeStorage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export type ThemeTarget = {
+  setAttribute(name: string, value: string): void;
+  removeAttribute(name: string): void;
+  style: Pick<CSSStyleDeclaration, "setProperty" | "removeProperty">;
+};
+
+export type AppliedTheme =
+  | { kind: "system" }
+  | { kind: "built-in"; scheme: "light" | "dark" }
+  | { kind: "named"; theme: Theme }
+  | { kind: "missing"; name: string };
+
+function clearRoles(target: ThemeTarget): void {
+  for (const role of THEME_ROLES) {
+    target.style.removeProperty(`--${role}`);
+  }
+}
+
+/* swaps root variables only; nothing re-renders */
+export function applyThemeChoice(
+  target: ThemeTarget,
+  choice: ThemeChoice,
+  installed: readonly Theme[] = BUILT_IN_THEMES,
+): AppliedTheme {
+  clearRoles(target);
+
+  if (choice.kind === "light" || choice.kind === "dark") {
+    target.setAttribute("data-theme", choice.kind);
+    return { kind: "built-in", scheme: choice.kind };
+  }
+
+  const theme =
+    choice.kind === "named" ? installed.find((each) => each.name === choice.name) : null;
+
+  if (!theme) {
+    target.removeAttribute("data-theme");
+    return choice.kind === "named" ? { kind: "missing", name: choice.name } : { kind: "system" };
+  }
+
+  target.setAttribute("data-theme", theme.scheme);
+
+  for (const role of THEME_ROLES) {
+    target.style.setProperty(`--${role}`, theme.colors[role]);
+  }
+
+  return { kind: "named", theme };
+}

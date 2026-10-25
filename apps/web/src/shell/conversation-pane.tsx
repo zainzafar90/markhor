@@ -39,6 +39,7 @@ function ConversationView(props: {
   return (
     <>
       <PaneHeader
+        crumb={workspace.project?.name ?? null}
         title={summary?.title ?? "Conversation"}
         panel={props.panel}
         onOpenDrawer={props.onOpenDrawer}

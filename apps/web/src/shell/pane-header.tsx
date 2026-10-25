@@ -4,6 +4,7 @@ import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { PanelIcon } from "../art/icon.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
+import { Tooltip } from "../ui/tooltip.tsx";
 
 /* double-click or F2 renames in place */
 function HeaderTitle(props: {
@@ -64,6 +65,7 @@ function HeaderTitle(props: {
 export type PanelToggle = { open: boolean; toggle(): void };
 
 export function PaneHeader(props: {
+  crumb?: string | null;
   title: string;
   harness?: Harness | null;
   panel?: PanelToggle;
@@ -89,19 +91,21 @@ export function PaneHeader(props: {
           </svg>
         </button>
       )}
+      {props.crumb && <span className="pane-crumb label">{props.crumb}</span>}
       <HeaderTitle title={props.title} onRename={props.onRename} />
       <HarnessBadge harness={props.harness ?? null} />
       {props.panel && (
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Session panel"
-          title="Session panel"
-          aria-pressed={props.panel.open}
-          onClick={props.panel.toggle}
-        >
-          <PanelIcon />
-        </button>
+        <Tooltip label="Session panel">
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Session panel"
+            aria-pressed={props.panel.open}
+            onClick={props.panel.toggle}
+          >
+            <PanelIcon />
+          </button>
+        </Tooltip>
       )}
     </header>
   );
