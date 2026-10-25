@@ -97,7 +97,7 @@ fn bus_event(kind: &str, frame_id: &str, data: &Data) -> BusEvent {
             },
             None => BusEvent::Ignored,
         },
-        "session.compaction.ended" => BusEvent::Compacted(counted()),
+        "session.compaction.ended" => BusEvent::Compacted,
         "session.usage.updated" => counted().map_or(BusEvent::Ignored, BusEvent::SessionTotal),
         "session.usage.recorded" if !frame_id.is_empty() => match counted() {
             Some(tokens) => BusEvent::SideUsage {
