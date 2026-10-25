@@ -2,9 +2,12 @@ mod adapter;
 mod boot;
 mod dialog;
 #[cfg(test)]
+#[path = "dialog-tests.rs"]
 mod dialog_tests;
 mod drive;
+#[path = "drive-dialog.rs"]
 mod drive_dialog;
+#[path = "drive-state.rs"]
 mod drive_state;
 mod ending;
 mod extension;
@@ -15,20 +18,29 @@ mod interrupt;
 mod launch;
 mod normalize;
 #[cfg(test)]
+#[path = "normalize-tests.rs"]
 mod normalize_tests;
 mod outbox;
+#[path = "process-table.rs"]
 mod process_table;
+#[path = "prompt-match.rs"]
 mod prompt_match;
 mod reconcile;
 mod reference;
+#[path = "reference-path.rs"]
 mod reference_path;
 #[cfg(test)]
+#[path = "reference-tests.rs"]
 mod reference_tests;
+#[path = "reference-url.rs"]
 mod reference_url;
 mod rfc3339;
+#[path = "session-file.rs"]
 mod session_file;
+#[path = "session-state.rs"]
 mod session_state;
 mod stdin;
+#[path = "tool-groups.rs"]
 mod tool_groups;
 mod turn;
 mod usage;
