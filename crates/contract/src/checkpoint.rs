@@ -96,8 +96,16 @@ pub enum RestoreState {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RestoreFile {
     pub path: String,
+    pub identity: String,
     pub action: RestoreAction,
     pub state: RestoreState,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RestoreSelection {
+    pub path: String,
+    pub identity: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -114,7 +122,7 @@ pub struct RestoreRequest {
     /* the restore id; a resend returns the first result */
     pub request_id: Uuid,
     pub run_id: RunId,
-    pub paths: Vec<String>,
+    pub paths: Vec<RestoreSelection>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

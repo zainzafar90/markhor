@@ -2,6 +2,7 @@
 
 mod support;
 
+use std::os::unix::fs::PermissionsExt;
 use std::time::{Duration, Instant};
 
 use zenro_adapter_fake::{Point, Script};
@@ -11,17 +12,34 @@ use support::checkpoint::{latest_start, rig, row_of, write};
 use support::control::reached;
 use support::flow::{send_new, wait_status};
 
-use support::workspace::git;
+fn slow_snapshot(dir: &std::path::Path) {
+    let found = std::process::Command::new("sh")
+        .args(["-c", "command -v git"])
+        .output()
+        .unwrap();
 
-/* the clean filter makes one file take three seconds to save */
-fn slow_filter(dir: &std::path::Path) {
-    let config = dir.join("slow.gitconfig");
+    assert!(found.status.success());
 
-    std::fs::write(&config, "[filter \"slow\"]\n\tclean = sleep 3 && cat\n").unwrap();
+    let real = String::from_utf8(found.stdout).unwrap();
+    let real = real.trim().replace('\'', "'\\''");
+    let bin = dir.join("slow-git");
+
+    std::fs::create_dir(&bin).unwrap();
+    std::fs::write(
+        bin.join("git"),
+        format!("#!/bin/sh\nif [ \"$1\" = write-tree ]; then sleep 3; fi\nexec '{real}' \"$@\"\n"),
+    )
+    .unwrap();
+    std::fs::set_permissions(bin.join("git"), std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    let previous = std::env::var_os("PATH").unwrap();
+    let mut paths = vec![bin];
+
+    paths.extend(std::env::split_paths(&previous));
 
     /* SAFETY: the only test in this process, set before any thread reads it */
     unsafe {
-        std::env::set_var("GIT_CONFIG_GLOBAL", config);
+        std::env::set_var("PATH", std::env::join_paths(paths).unwrap());
     }
 }
 
@@ -29,13 +47,10 @@ fn slow_filter(dir: &std::path::Path) {
 async fn a_three_second_snapshot_never_holds_the_turn_past_two_seconds_and_reads_missing() {
     let dir = tempfile::tempdir().unwrap();
 
-    slow_filter(dir.path());
+    slow_snapshot(dir.path());
 
     let rig = rig(dir.path()).await;
 
-    write(&rig.repo, ".gitattributes", "slow.txt filter=slow\n");
-    git(&rig.repo, &["add", ".gitattributes"]);
-    git(&rig.repo, &["commit", "-q", "-m", "attrs"]);
     write(&rig.repo, "slow.txt", "takes a while to hash\n");
 
     rig.adapter.push_script(

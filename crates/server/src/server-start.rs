@@ -73,8 +73,11 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let attachments = AttachmentDir::open(&config.data_dir)
         .map_err(|error| StartError::DataDir(format!("attachments: {error}")))?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
-    let checkpoints = Checkpoints::open(&config.data_dir, store.clone())
+    let scheduler = Arc::new(Notify::new());
+    let folder_locks = FolderLocks::new(scheduler.clone());
+    let checkpoints = Checkpoints::open(&config.data_dir, store.clone(), folder_locks.clone())
         .map_err(|error| StartError::DataDir(format!("checkpoints: {error}")))?;
+    let recovered = checkpoints.recover(&config.barriers).await?;
 
     config.adapters.attach_store(store.clone())?;
 
@@ -87,9 +90,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let push = PushHub::open(&config.data_dir, store.clone())
         .await
         .map_err(StartError::Push)?;
-    let scheduler = Arc::new(Notify::new());
     let active_runs = Arc::new(ActiveRuns::default());
-    let folder_locks = FolderLocks::new(scheduler.clone());
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
@@ -154,7 +155,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     };
     let reconcile_task = tokio::spawn(reconcile_all(reconciler, boot.asked));
     let worktrees_task = tokio::spawn(reconcile_at_boot(store.clone(), config.barriers.clone()));
-    let recovered = checkpoints.recover().await?;
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,

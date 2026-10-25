@@ -52,6 +52,10 @@ pub mod schema_undo;
 pub mod schema_undo_attachments;
 #[path = "test-schema-undo-bookmarks.rs"]
 pub mod schema_undo_bookmarks;
+#[path = "test-schema-undo-checkpoint-recovery.rs"]
+pub mod schema_undo_checkpoint_recovery;
+#[path = "test-schema-undo-checkpoint-safety.rs"]
+pub mod schema_undo_checkpoint_safety;
 #[path = "test-schema-undo-checkpoints.rs"]
 pub mod schema_undo_checkpoints;
 #[path = "test-schema-undo-import.rs"]

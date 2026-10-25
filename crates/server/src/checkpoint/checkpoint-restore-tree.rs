@@ -10,6 +10,7 @@ pub const NOT_PLAIN: &str = "not-a-plain-file";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
+    pub access_mode: Option<u32>,
     pub mode: String,
     pub oid: String,
 }
@@ -24,7 +25,7 @@ pub async fn entries(
     let mut found = HashMap::new();
 
     for chunk in paths.chunks(CHUNK) {
-        let mut args = vec!["ls-tree", "-r", "-z", tree, "--"];
+        let mut args = vec!["--literal-pathspecs", "ls-tree", "-r", "-z", tree, "--"];
 
         args.extend(chunk.iter().map(String::as_str));
 
@@ -34,7 +35,8 @@ pub async fn entries(
             .split(|byte| *byte == 0)
             .filter(|record| !record.is_empty())
         {
-            let text = String::from_utf8_lossy(record);
+            let text = std::str::from_utf8(record)
+                .map_err(|_| ToolError::Failed("saved file names are not utf-8".to_owned()))?;
 
             if let Some((meta, path)) = text.split_once('\t') {
                 let mut parts = meta.split(' ');
@@ -47,6 +49,7 @@ pub async fn entries(
                 found.insert(
                     path.to_owned(),
                     Entry {
+                        access_mode: None,
                         mode: mode.to_owned(),
                         oid: oid.to_owned(),
                     },

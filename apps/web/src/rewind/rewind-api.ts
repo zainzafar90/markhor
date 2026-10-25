@@ -1,6 +1,10 @@
 import { json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
-import { readRestoreDone, type RestoreDone } from "../contract/checkpoint-contract.ts";
+import {
+  readRestoreDone,
+  type RestoreDone,
+  type RestoreSelection,
+} from "../contract/checkpoint-contract.ts";
 import {
   readRewindPreview,
   type RewindPreview,
@@ -27,7 +31,7 @@ export type RewindApi = {
   /* files only: the chat stays as it is */
   restoreFiles(
     conversationId: string,
-    body: { request_id: string; run_id: string; paths: string[] },
+    body: { request_id: string; run_id: string; paths: RestoreSelection[] },
   ): Promise<ApiResult<RestoreDone>>;
 };
 

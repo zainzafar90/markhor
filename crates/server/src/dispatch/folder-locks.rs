@@ -1,9 +1,12 @@
 use std::collections::HashSet;
 use std::future::Future;
+use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use tokio::sync::{Mutex as AsyncMutex, Notify};
+
+use crate::dispatch::folder_run_active::shares_folder;
 
 /* folders where a git action runs; the queue skips them */
 pub struct FolderLocks {
@@ -42,7 +45,14 @@ impl FolderLocks {
             {
                 let _turn = self.gate.lock().await;
 
-                if self.lock().insert(folder.to_owned()) {
+                let mut held = self.lock();
+
+                if !held
+                    .iter()
+                    .any(|path| shares_folder(Path::new(path), Path::new(folder)))
+                {
+                    held.insert(folder.to_owned());
+
                     return Some(FolderGuard {
                         locks: self.clone(),
                         folder: folder.to_owned(),
@@ -64,7 +74,11 @@ impl FolderLocks {
     ) -> Option<T> {
         let _turn = self.gate.lock().await;
 
-        if self.lock().contains(folder) {
+        if self
+            .lock()
+            .iter()
+            .any(|path| shares_folder(Path::new(path), Path::new(folder)))
+        {
             return None;
         }
 
@@ -140,5 +154,28 @@ mod tests {
         tokio::time::timeout(Duration::from_millis(200), scheduler.notified())
             .await
             .unwrap();
+    }
+
+    #[tokio::test]
+    async fn parent_and_child_folders_exclude_actions_and_claims() {
+        let locks = locks();
+        let guard = locks.acquire("/a/pkg", Duration::from_secs(1)).await;
+
+        assert!(guard.is_some());
+
+        for folder in ["/a", "/a/pkg", "/a/pkg/src"] {
+            assert!(locks.claim_unless_held(folder, async { 1 }).await.is_none());
+            assert!(
+                locks
+                    .acquire(folder, Duration::from_millis(10))
+                    .await
+                    .is_none()
+            );
+        }
+
+        assert_eq!(
+            locks.claim_unless_held("/a/pkg-two", async { 1 }).await,
+            Some(1)
+        );
     }
 }

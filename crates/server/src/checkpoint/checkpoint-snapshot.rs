@@ -28,6 +28,7 @@ impl From<ToolError> for CaptureFail {
 
 #[derive(Debug)]
 pub struct Taken {
+    pub cwd: String,
     pub tree: String,
     pub head: Option<String>,
     pub skipped: Vec<Skipped>,
@@ -83,12 +84,18 @@ pub async fn capture(
 
     let tree = env.ok(&["write-tree"], None, deadline).await?;
 
-    Ok(Taken {
+    let taken = Taken {
+        cwd: cwd
+            .to_str()
+            .ok_or_else(|| CaptureFail::Failed("checkpoint folder is not utf-8".to_owned()))?
+            .to_owned(),
         tree: tree_id(&tree)?,
         head: at.head,
         skipped: plan.skipped,
         skipped_total: plan.skipped_total + unreadable as u64,
-    })
+    };
+
+    crate::checkpoint::snapshot_scope::scope(&env, &at.toplevel, cwd, taken, deadline).await
 }
 
 /* both walk the folder, so they run side by side */

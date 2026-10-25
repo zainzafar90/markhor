@@ -8,6 +8,7 @@ use crate::checkpoint::untracked::Skipped;
 
 /* what a capture becomes in the database and the journal */
 pub struct Built {
+    pub scope_cwd: Option<String>,
     pub facts: CheckpointFacts,
     pub files: Vec<FileChange>,
     pub skips: Vec<Skipped>,
@@ -20,9 +21,11 @@ pub fn build(
 ) -> Built {
     let mut facts = empty(kind);
     let mut skips = Vec::new();
+    let mut scope_cwd = None;
 
     match taken {
         Ok(taken) => {
+            scope_cwd = Some(taken.cwd);
             facts.status = CheckpointStatus::Ready;
             facts.tree_id = Some(taken.tree);
             facts.head = taken.head;
@@ -55,6 +58,7 @@ pub fn build(
     }
 
     Built {
+        scope_cwd,
         files: fold_summary(&mut facts, summary),
         facts,
         skips,

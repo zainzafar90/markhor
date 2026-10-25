@@ -1,4 +1,10 @@
-import { readPaths, readRestoreFiles, type RestoreFile } from "./checkpoint-contract.ts";
+import {
+  readPaths,
+  readRestoreFiles,
+  readRestoreSelections,
+  type RestoreFile,
+  type RestoreSelection,
+} from "./checkpoint-contract.ts";
 import { fail, readExact, readTag, readUuid } from "./contract-reader.ts";
 
 export type ChatChoice = { state: "available" } | { state: "unavailable"; reason: string };
@@ -23,7 +29,7 @@ export type RewindRequest = {
   /* ordinal of the newest user message the client shows */
   expected: number;
   /* ticked paths to put back; absent: chat only */
-  files?: string[];
+  files?: RestoreSelection[];
 };
 
 export function readRewindPreviewRequest(value: unknown): { block_id: string } {
@@ -105,6 +111,6 @@ export function readRewindRequest(value: unknown): RewindRequest {
     command_id: readUuid(request, "command_id"),
     block_id: request.str("block_id"),
     expected: request.uint("expected"),
-    ...(files !== undefined && { files: readPaths(files, "rewind_request.files") }),
+    ...(files !== undefined && { files: readRestoreSelections(files, "rewind_request.files") }),
   };
 }
