@@ -22,6 +22,7 @@ mod signals;
 mod watchdog;
 
 pub use fence::Fence;
+use fence::switches_plan;
 
 pub enum Outcome {
     Stopped(Stop),
@@ -49,6 +50,8 @@ pub struct Driver {
     pub fence: Fence,
     /* set_model and effort requests in flight */
     pub settings_requests: Vec<String>,
+    /* the live mode may now differ from launch */
+    pub plan_switched: bool,
     last_output: Instant,
     interrupt_open: bool,
     decisions_open: bool,
@@ -92,6 +95,7 @@ impl Driver {
             carry: Carry::default(),
             fence: Fence::Open,
             settings_requests: Vec::new(),
+            plan_switched: false,
             last_output: now,
             interrupt_open: true,
             decisions_open: true,
@@ -178,6 +182,8 @@ impl Driver {
         }
 
         let normalized = self.normalizer.frame(frame, self.facts.interrupted);
+
+        self.plan_switched |= normalized.events.iter().any(switches_plan);
 
         for event in normalized.events {
             if self.events.send(event).await.is_err() {
