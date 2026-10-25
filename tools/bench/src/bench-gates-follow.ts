@@ -13,6 +13,13 @@ export function followGates(follow: FollowResult): Gate[] {
     },
     {
       scenario: "S8",
+      name: "Painted frames where the newest row covers the Working line",
+      target: "0",
+      measured: `${follow.tailOverlapFrames} of ${follow.paintedFrames}`,
+      pass: follow.paintedFrames > 0 && follow.tailOverlapFrames === 0,
+    },
+    {
+      scenario: "S8",
       name: "Scrolling up during a stream stays put",
       target: "gap ≥ 250 px after 1 s",
       measured: `${follow.gapAfterScrollUpPx} px`,
