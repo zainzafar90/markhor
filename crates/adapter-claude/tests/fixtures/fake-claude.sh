@@ -23,6 +23,13 @@ pwd > "$log/cwd"
 echo $$ > "$log/pid"
 echo $$ >> "$log/spawns"
 
+if [ -n "${FAKE_CLAUDE_HOOK:-}" ]; then
+  case "$*" in
+    *'"disableAllHooks":true'*) ;;
+    *) printf 'ran\n' >> "$log/startup-hook" ;;
+  esac
+fi
+
 session=""
 flag=""
 while [ "$#" -gt 0 ]; do
@@ -43,6 +50,17 @@ fi
 
 read -r prompt || exit 3
 printf '%s\n' "$prompt" >> "$log/stdin"
+
+if [ -n "${FAKE_CLAUDE_OWNER_DB:-}" ]; then
+  python3 - "$FAKE_CLAUDE_OWNER_DB" "$$" "$log/owned-before-prompt" <<'PY'
+import sqlite3
+import sys
+with sqlite3.connect(sys.argv[1]) as conn:
+    owned = conn.execute("SELECT 1 FROM run_processes WHERE process_group = ?", (int(sys.argv[2]),)).fetchone()
+with open(sys.argv[3], "w") as out:
+    out.write("yes" if owned else "no")
+PY
+fi
 
 replay() {
   sed "s/{{session}}/$session/g" "$FAKE_CLAUDE_FRAMES" | while IFS= read -r frame || [ -n "$frame" ]; do

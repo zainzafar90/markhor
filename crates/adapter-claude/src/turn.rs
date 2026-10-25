@@ -14,7 +14,8 @@ use crate::drive::{Driver, Outcome};
 use crate::ending::TurnEnd;
 use crate::normalize::Normalizer;
 use crate::parked_agent::ParkedClaude;
-use crate::session_lost::{Respawn, fresh_start, lost_session};
+use crate::process_owner::{ProcessOwner, owned_restart};
+use crate::session_lost::{Respawn, lost_session};
 use crate::stdin::StdinLink;
 use crate::wire_control::user_message_line;
 
@@ -34,6 +35,7 @@ pub struct TurnSetup {
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
     pub respawn: Respawn,
+    pub process_owner: Option<ProcessOwner>,
 }
 
 type Channels = (
@@ -55,12 +57,28 @@ pub async fn run_turn(setup: TurnSetup) {
         shutdown,
         timeouts,
         respawn,
+        process_owner,
     } = setup;
     let mut channels: Channels = (interrupt, decisions, answers, shutdown);
     /* one fresh start after a lost session */
     let mut may_restart = request.resume;
 
     loop {
+        if events.is_closed() {
+            return;
+        }
+
+        let shutdown = channels.3.has_changed().is_err();
+
+        if shutdown || *channels.0.borrow() {
+            let error = shutdown.then(|| "adapter shut down".to_owned());
+            let end = TurnEnd::new(TurnEndStatus::Interrupted, error);
+
+            drop(agent);
+
+            return send_end(&events, Some(end)).await;
+        }
+
         let warm = matches!(agent, Agent::Warm(_));
         let mut process = match agent.open(&timeouts).await {
             Ok(process) => process,
@@ -84,7 +102,7 @@ pub async fn run_turn(setup: TurnSetup) {
         );
         retire(process, &timeouts).await;
 
-        match fresh_start(&respawn, &request) {
+        match owned_restart(&process_owner, &respawn, &request).await {
             Ok((fresh, spawned)) => {
                 let notice = AdapterEvent::Notice(RunNotice::context_lost());
 

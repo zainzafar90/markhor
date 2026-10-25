@@ -38,6 +38,8 @@ mod reference;
 #[cfg(test)]
 mod reference_tests;
 mod reply;
+#[path = "retry-stop.rs"]
+mod retry_stop;
 mod rfc3339;
 mod server;
 #[path = "server-diagnostics.rs"]

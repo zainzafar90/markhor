@@ -18,6 +18,7 @@ use crate::command_list::probe_commands;
 use crate::launch::{spawn_agent, validate_request};
 use crate::model_list::claude_models;
 use crate::parked_agent::ParkedClaude;
+use crate::process_owner::ProcessOwner;
 use crate::session_lost::Respawn;
 pub use crate::timeouts::Timeouts;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
@@ -34,6 +35,7 @@ pub struct ClaudeAdapter {
     shutdown: watch::Sender<()>,
     /* dropping this ends every parked process */
     parking: Arc<Parking<ParkedClaude>>,
+    process_owner: Option<ProcessOwner>,
 }
 
 impl ClaudeAdapter {
@@ -49,6 +51,7 @@ impl ClaudeAdapter {
             ),
             shutdown,
             parking: Arc::default(),
+            process_owner: None,
         }
     }
 
@@ -60,6 +63,12 @@ impl ClaudeAdapter {
 
     pub fn from_env() -> Self {
         Self::new(None, Timeouts::default())
+    }
+
+    pub fn with_process_owner(mut self, owner: ProcessOwner) -> Self {
+        self.process_owner = Some(owner);
+
+        self
     }
 
     fn warm_process(&self, conversation_id: ConversationId) -> Option<ParkedClaude> {
@@ -110,6 +119,7 @@ impl Adapter for ClaudeAdapter {
                 binary: self.binary.clone(),
                 config_root: self.config_root.clone(),
             },
+            process_owner: self.process_owner.clone(),
         };
 
         runtime.spawn(run_turn(setup));

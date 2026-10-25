@@ -9,6 +9,9 @@ use crate::wire::text_at;
 const CLOCK_SLACK_SECS: i64 = 5;
 const TEXT_LIMIT: usize = 64 * 1024;
 
+#[path = "reconcile-compaction.rs"]
+mod compaction;
+
 pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reconciled {
     let result = match outcome {
         Ok(result) => result,
@@ -31,12 +34,12 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
     }
 
     if is_compact_command(&request.prompt) {
-        return compaction_since(turns, cutoff);
+        return compaction::since(turns, dispatched, &request.dispatched_at);
     }
 
     let ours: Vec<&Value> = turns
         .iter()
-        .filter(|turn| asked(turn, &request.prompt))
+        .filter(|turn| legacy(turn) && asked(turn, &request.prompt))
         .collect();
 
     let in_window: Vec<&&Value> = ours
@@ -48,17 +51,16 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
         .filter(|turn| started_at(turn).is_none())
         .count();
 
-    match (in_window.as_slice(), untimed) {
-        ([turn], 0) => return verdict(turn, ""),
-        ([], _) => {}
-        _ => return unknown("prompt appears more than once since dispatch"),
+    if untimed > 0 {
+        return unknown("matching prompt has no readable start time");
     }
 
-    match ours.iter().rev().find(|turn| started_at(turn).is_none()) {
-        Some(turn) => verdict(turn, "; no start time, latest match used"),
-        None => Reconciled::NotStarted {
+    match in_window.as_slice() {
+        [turn] => verdict(turn, ""),
+        [] => Reconciled::NotStarted {
             evidence: "prompt not in codex history since dispatch".to_owned(),
         },
+        _ => unknown("prompt appears more than once since dispatch"),
     }
 }
 
@@ -98,19 +100,10 @@ fn verdict(turn: &Value, note: &str) -> Reconciled {
     }
 }
 
-/* compaction sends no user message to match */
-fn compaction_since(turns: &[Value], cutoff: i64) -> Reconciled {
-    let compacted = turns.iter().rev().find(|turn| {
-        started_at(turn).is_some_and(|at| at >= cutoff)
-            && items(turn).any(|item| text_at(item, "/type") == "contextCompaction")
-    });
-
-    match compacted {
-        Some(turn) => verdict(turn, ""),
-        None => Reconciled::NotStarted {
-            evidence: "no compaction in codex history since dispatch".to_owned(),
-        },
-    }
+fn legacy(turn: &Value) -> bool {
+    items(turn)
+        .filter(|item| text_at(item, "/type") == "userMessage")
+        .all(|item| item.get("clientId").is_none_or(Value::is_null))
 }
 
 fn sent_with_id(turn: &Value, run_id: &str) -> bool {

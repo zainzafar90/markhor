@@ -86,6 +86,9 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
+
+    config.adapters.attach_store(store.clone())?;
+
     let adapters = Arc::new(config.adapters);
     let boot = recover_at_boot(&store, &adapters).await?;
     let warm = WarmChats::load(store.clone(), adapters.clone()).await?;

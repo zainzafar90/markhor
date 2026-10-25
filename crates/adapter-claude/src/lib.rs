@@ -30,8 +30,12 @@ mod model_list;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
+#[path = "null-default.rs"]
+mod null_default;
 #[path = "parked-agent.rs"]
 mod parked_agent;
+#[path = "process-owner.rs"]
+mod process_owner;
 mod question;
 #[path = "rate-limit.rs"]
 mod rate_limit;
@@ -54,3 +58,4 @@ mod wire_control;
 
 pub use adapter::{ClaudeAdapter, Timeouts};
 pub use claude_binary::BINARY_ENV;
+pub use process_owner::ProcessOwner;

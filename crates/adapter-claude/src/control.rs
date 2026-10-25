@@ -1,18 +1,20 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::null_default::null_default;
+
 #[derive(Debug, Deserialize)]
 pub struct ControlRequest {
     pub request_id: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub request: ControlRequestBody,
 }
 
 #[derive(Debug, Default, Deserialize)]
 pub struct ControlRequestBody {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub subtype: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub tool_name: String,
     #[serde(default)]
     pub input: Value,

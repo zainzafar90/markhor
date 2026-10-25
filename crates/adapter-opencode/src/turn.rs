@@ -115,10 +115,10 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
     let end = match outcome {
         Outcome::Native(native) => {
             if matches!(native, Native::GaveUp(_)) {
-                driver.interrupt_native();
+                Some(driver.stop_retrying(native).await)
+            } else {
+                Some(native_end(native, driver.facts.interrupted))
             }
-
-            Some(native_end(native, driver.facts.interrupted))
         }
         Outcome::Rejected(reason) => Some(TurnEnd::new(TurnEndStatus::Failed, Some(reason))),
         Outcome::NoResult(reason) => {

@@ -1,12 +1,14 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::null_default::null_default;
+
 /* one stdin message's progress: queued, started, completed */
 #[derive(Debug, Default, Deserialize)]
 pub struct LifecycleFrame {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub command_uuid: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub state: String,
 }
 
@@ -22,15 +24,15 @@ impl LifecycleFrame {
 
 #[derive(Debug, Default, Deserialize)]
 pub struct ControlResponseFrame {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub response: ControlResponseBody,
 }
 
 #[derive(Debug, Default, Deserialize)]
 pub struct ControlResponseBody {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub subtype: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_default")]
     pub request_id: String,
     #[serde(default)]
     pub error: Option<String>,

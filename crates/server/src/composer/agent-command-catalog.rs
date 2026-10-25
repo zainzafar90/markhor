@@ -3,29 +3,26 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use tokio::sync::Mutex;
-use tokio::time::Instant;
-use zenro_contract::adapter::{Adapter, ProbeError};
+use tokio::sync::{Mutex, OwnedMutexGuard, OwnedSemaphorePermit, Semaphore, oneshot};
+use tokio::time::{Instant, timeout};
+use zenro_contract::adapter::{Adapter, ProbeReply};
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::harness::Harness;
 
-use crate::models::catalog::wall_clock_now;
-use crate::probe_deadline::answer_within;
+use crate::probe_deadline::PROBE_DEADLINE;
+
+#[path = "agent-command-state.rs"]
+mod state;
+
+use state::State;
 
 pub const COMMANDS_TTL: Duration = Duration::from_secs(300);
 const MAX_SLOTS: usize = 32;
+const MAX_PROBES: usize = 4;
 
-#[derive(Debug, Clone)]
-struct Cached {
-    commands: Vec<AgentCommand>,
-    fetched: Instant,
-    fetched_at: Option<String>,
-}
-
-type Slot = Arc<Mutex<Option<Cached>>>;
+type Slot = Arc<Mutex<State>>;
 type Key = (Harness, PathBuf);
 
-/* commands null: unknown, never an empty guess */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Listed {
     pub commands: Option<Vec<AgentCommand>>,
@@ -33,10 +30,10 @@ pub struct Listed {
     pub problem: Option<String>,
 }
 
-/* per agent and folder, in memory only */
 pub struct CommandCatalog {
     ttl: Duration,
     slots: std::sync::Mutex<HashMap<Key, (Instant, Slot)>>,
+    admission: Arc<Semaphore>,
 }
 
 impl Default for CommandCatalog {
@@ -50,41 +47,36 @@ impl CommandCatalog {
         Self {
             ttl,
             slots: std::sync::Mutex::new(HashMap::new()),
+            admission: Arc::new(Semaphore::new(MAX_PROBES)),
         }
     }
 
-    /* slot lock held while probing: single flight */
     pub async fn list(&self, harness: Harness, adapter: Arc<dyn Adapter>, cwd: &Path) -> Listed {
-        let slot = self.slot((harness, cwd.to_path_buf()));
-        let mut cached = slot.lock().await;
-        let now = Instant::now();
+        let Some(slot) = self.slot((harness, cwd.to_path_buf())) else {
+            return State::default().failed("command catalog is busy".into());
+        };
+        let Ok(mut state) = timeout(PROBE_DEADLINE, slot.lock_owned()).await else {
+            return State::default().failed("command list probe is still running".into());
+        };
 
-        if let Some(fresh) = cached
-            .as_ref()
-            .filter(|c| now.saturating_duration_since(c.fetched) < self.ttl)
-        {
-            return served(fresh, None);
+        if let Some(fresh) = state.fresh(self.ttl) {
+            return fresh;
         }
 
-        match answer_within(adapter.probe_commands(cwd), "command list").await {
-            Ok(commands) => keep(&mut cached, commands, now),
-            Err(ProbeError::Unsupported) => keep(&mut cached, Vec::new(), now),
-            Err(error) => {
-                tracing::info!(harness = harness.as_str(), %error, "command list probe gave nothing");
+        let Ok(permit) = self.admission.clone().try_acquire_owned() else {
+            return state.failed("command probe capacity reached; try again shortly".into());
+        };
+        let probe = adapter.probe_commands(cwd);
+        let (sender, receiver) = oneshot::channel();
 
-                match cached.as_ref() {
-                    Some(last) => served(last, Some(error.to_string())),
-                    None => Listed {
-                        commands: None,
-                        fetched_at: None,
-                        problem: Some(error.to_string()),
-                    },
-                }
-            }
-        }
+        tokio::spawn(probe_owned(state, permit, probe, sender, adapter));
+
+        receiver.await.unwrap_or_else(|_| {
+            State::default().failed("command list worker dropped its reply".into())
+        })
     }
 
-    fn slot(&self, key: Key) -> Slot {
+    fn slot(&self, key: Key) -> Option<Slot> {
         let mut slots = match self.slots.lock() {
             Ok(slots) => slots,
             Err(poisoned) => poisoned.into_inner(),
@@ -94,41 +86,51 @@ impl CommandCatalog {
         if !slots.contains_key(&key) && slots.len() >= MAX_SLOTS {
             let oldest = slots
                 .iter()
+                .filter(|(_, (_, slot))| Arc::strong_count(slot) == 1)
                 .min_by_key(|(_, (used, _))| *used)
-                .map(|(key, _)| key.clone());
+                .map(|(key, _)| key.clone())?;
 
-            if let Some(oldest) = oldest {
-                slots.remove(&oldest);
-            }
+            slots.remove(&oldest);
         }
 
         let entry = slots.entry(key).or_insert_with(|| (now, Slot::default()));
 
         entry.0 = now;
-        entry.1.clone()
+        Some(entry.1.clone())
     }
 }
 
-fn keep(cached: &mut Option<Cached>, commands: Vec<AgentCommand>, now: Instant) -> Listed {
-    let entry = Cached {
-        commands,
-        fetched: now,
-        fetched_at: wall_clock_now(),
+async fn probe_owned(
+    mut state: OwnedMutexGuard<State>,
+    _permit: OwnedSemaphorePermit,
+    mut probe: ProbeReply<Vec<AgentCommand>>,
+    sender: oneshot::Sender<Listed>,
+    _adapter: Arc<dyn Adapter>,
+) {
+    let answer = match timeout(PROBE_DEADLINE, &mut probe).await {
+        Ok(answer) => state.answer(answer),
+        Err(_) => {
+            let failed = state.failed(format!(
+                "command list timed out after {}s",
+                PROBE_DEADLINE.as_secs()
+            ));
+
+            let _ = sender.send(failed);
+
+            /* retain admission until native cleanup settles */
+            state.answer(probe.await);
+
+            return;
+        }
     };
-    let listed = served(&entry, None);
 
-    *cached = Some(entry);
-    listed
-}
-
-fn served(cached: &Cached, problem: Option<String>) -> Listed {
-    Listed {
-        commands: Some(cached.commands.clone()),
-        fetched_at: cached.fetched_at.clone(),
-        problem,
-    }
+    let _ = sender.send(answer);
 }
 
 #[cfg(test)]
 #[path = "agent-command-catalog-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "agent-command-admission-tests.rs"]
+mod admission_tests;
