@@ -70,6 +70,13 @@ test("a closer needs its container prefix and at most three spaces", () => {
   assert.equal(codeOf(streamed("```\nfoo\n", "    ```\nbar")), "foo\n    ```\nbar");
 });
 
+test("an empty closed fence ends the code before the tail", () => {
+  const blocks = streamed("```\n```", "\nafter");
+
+  assert.equal(codeOf(blocks), "");
+  assert.equal(blocks[1]?.kind, "paragraph");
+});
+
 test("an indent-only line in list code adds no row yet", () => {
   const list = streamed("- a\n  ~~~\n  code", "\n  ")[0];
 

@@ -63,7 +63,7 @@ export function codeWithTail(
   const { fence } = context;
   const empty = codeText(block.lines) === "";
 
-  if (fence?.closed === true && !empty) {
+  if (fence?.closed === true) {
     return { block, after: tail };
   }
 
