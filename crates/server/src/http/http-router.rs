@@ -14,9 +14,13 @@ use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::git_routes::{get_diff, post_publish};
 use crate::http::marks_routes::post_marks;
+use crate::http::pair_routes::post_pair;
 use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
+};
+use crate::http::push_routes::{
+    get_push_key, post_push_presence, post_push_subscription, post_push_unsubscribe,
 };
 use crate::http::question_routes::post_question_answer;
 use crate::http::queue_routes::{post_edit, post_move};
@@ -33,10 +37,15 @@ use crate::http::write_routes::{
     post_approval_decision, post_command, post_conversation, post_queue_resume, post_resolve,
     post_title,
 };
+use crate::peer::proxy::proxy_peer;
+use crate::peer::status::get_peers;
 use crate::server_app::App;
 
 pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[HeaderValue]) -> Router {
     let env = app.environment_id();
+    let open = Router::new()
+        .route("/pair", post(post_pair))
+        .with_state(app.clone());
     let api = Router::new()
         .route("/environment", get(get_environment))
         .route(
@@ -85,14 +94,26 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             "/settings/warm-chats",
             get(get_warm_chats).post(post_warm_chats),
         )
+        .route("/push/key", get(get_push_key))
+        .route("/push/subscriptions", post(post_push_subscription))
+        .route(
+            "/push/subscriptions/{subscription_id}/remove",
+            post(post_push_unsubscribe),
+        )
+        .route("/push/presence", post(post_push_presence))
         .route("/events", get(get_events))
+        .route("/peers", get(get_peers))
+        .route(
+            "/peers/{peer_id}/v1/{*rest}",
+            get(proxy_peer).post(proxy_peer),
+        )
         .fallback(
             move || async move { ApiError::new(Some(env), ErrorCode::NotFound, "no such route") },
         )
         .layer(from_fn_with_state(app.clone(), guard_api))
         .with_state(app);
 
-    let router = Router::new().nest("/v1", api);
+    let router = Router::new().nest("/v1", open.merge(api));
     let router = match web_dir {
         Some(dir) => {
             let index = ServeFile::new(dir.join("index.html"));

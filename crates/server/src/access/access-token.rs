@@ -16,25 +16,29 @@ impl fmt::Debug for AccessToken {
 }
 
 impl AccessToken {
-    /* constant time; never short-circuits on content */
     pub fn matches(&self, presented: &str) -> bool {
-        let expected = self.0.as_bytes();
-        let presented = presented.as_bytes();
-
-        if expected.len() != presented.len() {
-            return false;
-        }
-
-        expected
-            .iter()
-            .zip(presented)
-            .fold(0u8, |diff, (a, b)| diff | (a ^ b))
-            == 0
+        same_secret(&self.0, presented)
     }
 
     pub fn reveal(&self) -> &str {
         &self.0
     }
+}
+
+/* constant time; never short-circuits on content */
+pub fn same_secret(expected: &str, presented: &str) -> bool {
+    let expected = expected.as_bytes();
+    let presented = presented.as_bytes();
+
+    if expected.len() != presented.len() {
+        return false;
+    }
+
+    expected
+        .iter()
+        .zip(presented)
+        .fold(0u8, |diff, (a, b)| diff | (a ^ b))
+        == 0
 }
 
 pub fn load_or_create_token(data_dir: &Path) -> Result<AccessToken, String> {
@@ -44,7 +48,7 @@ pub fn load_or_create_token(data_dir: &Path) -> Result<AccessToken, String> {
         return load_token(&path);
     }
 
-    let token = random_hex()?;
+    let token = random_hex(TOKEN_BYTES)?;
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -98,8 +102,8 @@ fn load_token(path: &Path) -> Result<AccessToken, String> {
     Ok(AccessToken(token))
 }
 
-fn random_hex() -> Result<String, String> {
-    let mut bytes = [0u8; TOKEN_BYTES];
+pub fn random_hex(count: usize) -> Result<String, String> {
+    let mut bytes = vec![0u8; count];
 
     fs::File::open("/dev/urandom")
         .and_then(|mut source| source.read_exact(&mut bytes))

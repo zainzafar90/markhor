@@ -39,7 +39,7 @@ test("consecutive tool and thinking rows fold under the first, so one line stand
     members: ["rsn:r:0", "tool:r:1", "tool:r:2"],
     atEnd: false,
   });
-  assert.deepEqual(slots.get("tool:r:2"), { kind: "member" });
+  assert.deepEqual(slots.get("tool:r:2"), { kind: "member", head: "rsn:r:0" });
   assert.equal(slots.get("txt:r:0"), undefined);
 });
 
@@ -69,7 +69,10 @@ test("the summary uses Zeron's wording and counts each kind of work across harne
     tool("apply_patch", "{}"),
   ];
 
-  assert.equal(summarizeTools(blocks), "Thought process · ran 2 commands · edited 2 files");
+  assert.equal(
+    summarizeTools(blocks),
+    "Thought process · ran 2 commands · edited 1 file · made 1 edit",
+  );
 });
 
 test("unknown tools and failures still show, so the summary never hides work", () => {

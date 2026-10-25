@@ -8,7 +8,7 @@ export type PairingControls = {
   pairings: readonly Pairing[];
   problem: string | null;
   /* resolves to a problem, or null when paired */
-  pair(link: string): string | null;
+  pair(link: string): Promise<string | null>;
   unpair(url: string): void;
 };
 

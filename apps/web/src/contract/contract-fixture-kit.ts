@@ -5,6 +5,7 @@ import { readArchiveConversation, readArchiveReply } from "./conversation-archiv
 import { readCreateConversation } from "./conversation-contract.ts";
 import { readMarkChange, readMarksReply } from "./conversation-marks-contract.ts";
 import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
+import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
 import { readModelsReply } from "./model-list-contract.ts";
 import { readEditCommand, readMoveCommand } from "./queue-edit-contract.ts";
 import {
@@ -19,7 +20,7 @@ import { readLimitsReply } from "./usage-limits-contract.ts";
 import { readChatUsageReply, readUsageSummaryReply } from "./usage-summary-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
 
-export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
+const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "browse-page.json": readBrowsePage,
   "chat-settings.json": readChatSettings,
   "command-edit.json": readEditCommand,
@@ -43,7 +44,7 @@ export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "worktree-list.json": readWorktreeList,
 };
 
-export const USAGE_READERS: Record<string, (value: unknown) => unknown> = {
+const USAGE_READERS: Record<string, (value: unknown) => unknown> = {
   "block-compaction.json": (value) => readBlock(value, "block"),
   "conversation-mark-seen.json": readMarkChange,
   "conversation-mark-snooze.json": readMarkChange,
@@ -52,6 +53,18 @@ export const USAGE_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-models.json": readModelsReply,
   "reply-usage-limits.json": readLimitsReply,
   "reply-usage-summary.json": readUsageSummaryReply,
+};
+
+const HUB_READERS: Record<string, (value: unknown) => unknown> = {
+  "peer-list.json": readPeerList,
+  "pair-claim.json": readPairClaim,
+  "reply-paired-device.json": readPairedDevice,
+};
+
+export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
+  ...WORKSPACE_READERS,
+  ...USAGE_READERS,
+  ...HUB_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];

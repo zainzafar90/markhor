@@ -34,9 +34,11 @@ impl HttpReply {
 }
 
 #[derive(Debug, Clone)]
+/* prefix routes every path, e.g. through a hub */
 pub struct Client {
     pub addr: SocketAddr,
     pub token: Option<String>,
+    pub prefix: String,
 }
 
 impl Client {
@@ -70,8 +72,8 @@ impl Client {
         body: Option<&str>,
     ) -> String {
         let mut raw = format!(
-            "{method} {path} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n",
-            self.addr
+            "{method} {}{path} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n",
+            self.prefix, self.addr
         );
 
         if let Some(token) = &self.token {

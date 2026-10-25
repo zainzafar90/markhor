@@ -21,6 +21,8 @@ use zenro_contract::write::{
 
 #[path = "fixture-tables/chat-settings-fixture-table.rs"]
 mod chat_settings_table;
+#[path = "fixture-tables/hub-fixture-table.rs"]
+mod hub_table;
 #[path = "fixture-tables/usage-fixture-table.rs"]
 mod usage_table;
 #[path = "fixture-tables/workspace-fixture-table.rs"]
@@ -84,14 +86,6 @@ const TYPED: &[FixtureCheck] = &[
     ("reply-ok", assert_round_trip::<OkReply>),
     ("reply-accepted", assert_round_trip::<AcceptedReply>),
     ("reply-replayed", assert_round_trip::<AcceptedReply>),
-    (
-        "reply-error-command-id-conflict",
-        assert_round_trip::<ErrorReply>,
-    ),
-    (
-        "reply-error-persistence-failed",
-        assert_round_trip::<ErrorReply>,
-    ),
     ("environment", assert_round_trip::<EnvironmentInfo>),
     ("conversation-list", assert_round_trip::<ConversationList>),
     ("block-page", assert_round_trip::<BlockPage>),
@@ -100,20 +94,12 @@ const TYPED: &[FixtureCheck] = &[
     ("block-compaction", assert_round_trip::<Block>),
     ("question-answer", assert_round_trip::<QuestionAnswerBody>),
     ("reply-question", assert_round_trip::<QuestionReply>),
-    (
-        "reply-error-question-answered",
-        assert_round_trip::<ErrorReply>,
-    ),
     ("block-user-recovered", assert_round_trip::<Block>),
     (
         "approval-decision",
         assert_round_trip::<ApprovalDecisionBody>,
     ),
     ("reply-approval", assert_round_trip::<ApprovalReply>),
-    (
-        "reply-error-approval-resolved",
-        assert_round_trip::<ErrorReply>,
-    ),
     ("search-results", assert_round_trip::<SearchResults>),
     (
         "stream-resync-required",
@@ -129,6 +115,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(workspace_table::WORKSPACE_TYPED)
         .chain(chat_settings_table::CHAT_SETTINGS_TYPED)
         .chain(usage_table::USAGE_TYPED)
+        .chain(hub_table::HUB_TYPED)
 }
 
 #[test]
@@ -149,6 +136,16 @@ fn every_event_fixture_round_trips() {
 }
 
 #[test]
+fn every_error_fixture_round_trips() {
+    for name in fixture_names()
+        .iter()
+        .filter(|name| name.starts_with("reply-error-"))
+    {
+        assert_round_trip::<ErrorReply>(name);
+    }
+}
+
+#[test]
 fn every_fixture_file_is_checked() {
     let checked: BTreeSet<String> = typed()
         .map(|(name, _)| name.to_string())
@@ -156,7 +153,8 @@ fn every_fixture_file_is_checked() {
         .collect();
     let unchecked: Vec<String> = fixture_names()
         .into_iter()
-        .filter(|name| !name.starts_with("event-") && !checked.contains(name))
+        .filter(|name| !name.starts_with("event-") && !name.starts_with("reply-error-"))
+        .filter(|name| !checked.contains(name))
         .collect();
 
     assert!(

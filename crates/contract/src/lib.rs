@@ -10,12 +10,14 @@ pub mod command;
 pub mod context_window;
 #[path = "conversation-marks.rs"]
 pub mod conversation_marks;
+pub mod device;
 pub mod event;
 pub mod git;
 pub mod harness;
 pub mod ids;
 #[path = "model-list.rs"]
 pub mod model_list;
+pub mod peer;
 pub mod project;
 pub mod question;
 #[path = "queue-edit.rs"]

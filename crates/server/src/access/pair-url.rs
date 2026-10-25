@@ -1,15 +1,28 @@
 use std::net::Ipv6Addr;
 use std::path::Path;
 
+use crate::access::device_store::{now_unix, start_pairing};
 use crate::access::token::load_existing_token;
 
 pub const DEFAULT_PAIR_HOST: &str = "127.0.0.1:7420";
 
-pub fn pair_url(data_dir: &Path, host: &str) -> Result<String, String> {
+/* the link holds a one-use code, never a token */
+pub fn pair_url(data_dir: &Path, host: &str, name: &str) -> Result<String, String> {
     let host = parse_pair_host(host)?;
-    let token = load_existing_token(data_dir)?;
 
-    Ok(format!("http://{host}/#token={}", token.reveal()))
+    load_existing_token(data_dir)?;
+
+    let code = start_pairing(data_dir, name, now_unix()?)?;
+
+    Ok(format!("{}/#pair={code}", link_origin(host)))
+}
+
+/* :443 means tailscale serve's HTTPS */
+pub fn link_origin(host: &str) -> String {
+    match host.strip_suffix(":443") {
+        Some(name) => format!("https://{name}"),
+        None => format!("http://{host}"),
+    }
 }
 
 /* lands in a URL; allow only host characters */
@@ -41,6 +54,15 @@ fn is_host_name(host: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn port_443_links_use_https_for_tailscale_serve() {
+        assert_eq!(
+            link_origin("vps.tail1.ts.net:443"),
+            "https://vps.tail1.ts.net"
+        );
+        assert_eq!(link_origin("100.64.0.1:7420"), "http://100.64.0.1:7420");
+    }
 
     #[test]
     fn host_and_port_forms_are_checked() {

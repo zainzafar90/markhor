@@ -10,12 +10,15 @@ function PairForm(): ReactElement {
   const id = useId();
   const [link, setLink] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  function submit(event: FormEvent): void {
+  async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
+    setPending(true);
 
-    const result = pairing.pair(link);
+    const result = await pairing.pair(link);
 
+    setPending(false);
     setProblem(result);
 
     if (result === null) {
@@ -24,7 +27,7 @@ function PairForm(): ReactElement {
   }
 
   return (
-    <form className="pair-form" onSubmit={submit}>
+    <form className="pair-form" onSubmit={(event) => void submit(event)}>
       <label htmlFor={id}>Pair another server</label>
       <input
         id={id}
@@ -32,19 +35,19 @@ function PairForm(): ReactElement {
         inputMode="url"
         autoComplete="off"
         spellCheck={false}
-        placeholder="https://mac.tailnet.ts.net/#token=…"
+        placeholder="http://mac.tailnet.ts.net:7420/#pair=…"
         value={link}
         onChange={(event) => setLink(event.target.value)}
       />
       <p className="sidebar-hint">
-        Paste the link its zenro serve printed. The token stays in this browser.
+        Paste the link zenro pair printed there. It works once; this browser keeps its own token.
       </p>
       {problem && (
         <p className="form-error" role="alert">
           {problem}
         </p>
       )}
-      <button type="submit" className="button small" disabled={link.trim() === ""}>
+      <button type="submit" className="button small" disabled={pending || link.trim() === ""}>
         Pair
       </button>
     </form>

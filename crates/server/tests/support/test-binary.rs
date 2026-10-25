@@ -60,6 +60,7 @@ pub async fn spawn_zenro_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Pa
         client: Client {
             addr: addr.parse().unwrap(),
             token: Some(token.to_owned()),
+            prefix: String::new(),
         },
     }
 }
