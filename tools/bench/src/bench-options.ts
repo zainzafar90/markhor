@@ -38,6 +38,8 @@ export type Sizes = {
   checkpointSmallFiles: number;
   checkpointTurns: number;
   checkpointGrowthTurns: number;
+  /* S24 */
+  selectionSamples: number;
   /* S26: rounds of three searches on the S12 repo */
   searchQueries: number;
 };
@@ -55,6 +57,7 @@ export const GROUPS = [
   "checkpoints",
   "project-search",
   "turn-diffs",
+  "reply-comments",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
@@ -106,6 +109,7 @@ const FULL: Sizes = {
   checkpointSmallFiles: 10_000,
   checkpointTurns: 30,
   checkpointGrowthTurns: 100,
+  selectionSamples: 30,
   searchQueries: 20,
 };
 
@@ -130,6 +134,7 @@ const QUICK: Sizes = {
   gitActions: 8,
   checkpointTurns: 12,
   checkpointGrowthTurns: 40,
+  selectionSamples: 12,
   searchQueries: 8,
 };
 

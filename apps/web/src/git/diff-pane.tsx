@@ -8,6 +8,7 @@ import type { DiffReply } from "../contract/git-contract.ts";
 import { diffKey, turnDiffsKey } from "../environments/env-query-keys.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { DiffCounts } from "./changes-card.tsx";
+import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
 import { DiffFiles } from "./diff-files.tsx";
 import { DiffScopePicker } from "./diff-scope-picker.tsx";
 import { useDiffScope, setDiffScope } from "./diff-scope-store.ts";
@@ -109,40 +110,42 @@ export function DiffPane(props: {
           <CloseIcon size={16} />
         </button>
       </header>
-      <div className="diff-pane-body">
-        {turns.length > 0 && (
-          <DiffScopePicker
-            scope={scope}
-            turns={turns}
-            onChange={(next) => setDiffScope(props.conversationId, next)}
-          />
-        )}
-        {resolved.kind === "all" && (
-          <AllChanges conversationId={props.conversationId} envLabel={props.envLabel} />
-        )}
-        {resolved.kind === "turn" && (
-          <TurnScopeBody
-            key={resolved.turn.run_id}
-            conversationId={props.conversationId}
-            envLabel={props.envLabel}
-            turn={resolved.turn}
-            until={resolved.until}
-          />
-        )}
-        {resolved.kind === "none" && turnRows.isPending && (
-          <p className="panel-muted">Reading the turns…</p>
-        )}
-        {resolved.kind === "none" && turnRows.data?.kind === "failed" && (
-          <p className="panel-muted" role="alert">
-            {workspaceErrorCopy(turnRows.data.result, { envLabel: props.envLabel })}
-          </p>
-        )}
-        {resolved.kind === "none" && turnRows.data?.kind === "ok" && (
-          <p className="panel-muted" role="note">
-            That turn is not in this chat's list. Pick another scope.
-          </p>
-        )}
-      </div>
+      <CommentTargetContext value={props.conversationId}>
+        <div className="diff-pane-body">
+          {turns.length > 0 && (
+            <DiffScopePicker
+              scope={scope}
+              turns={turns}
+              onChange={(next) => setDiffScope(props.conversationId, next)}
+            />
+          )}
+          {resolved.kind === "all" && (
+            <AllChanges conversationId={props.conversationId} envLabel={props.envLabel} />
+          )}
+          {resolved.kind === "turn" && (
+            <TurnScopeBody
+              key={resolved.turn.run_id}
+              conversationId={props.conversationId}
+              envLabel={props.envLabel}
+              turn={resolved.turn}
+              until={resolved.until}
+            />
+          )}
+          {resolved.kind === "none" && turnRows.isPending && (
+            <p className="panel-muted">Reading the turns…</p>
+          )}
+          {resolved.kind === "none" && turnRows.data?.kind === "failed" && (
+            <p className="panel-muted" role="alert">
+              {workspaceErrorCopy(turnRows.data.result, { envLabel: props.envLabel })}
+            </p>
+          )}
+          {resolved.kind === "none" && turnRows.data?.kind === "ok" && (
+            <p className="panel-muted" role="note">
+              That turn is not in this chat's list. Pick another scope.
+            </p>
+          )}
+        </div>
+      </CommentTargetContext>
     </aside>
   );
 }
