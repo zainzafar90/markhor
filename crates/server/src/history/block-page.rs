@@ -2,6 +2,7 @@ use rusqlite::params;
 use zenro_contract::block::{Block, BlockPage};
 use zenro_contract::ids::ConversationId;
 
+use crate::history::active_run::read_active_run;
 use crate::history::block_row::{into_block, read_raw};
 use crate::history::block_select::{BLOCK_SELECT, QUEUED_BLOCKS_SQL};
 use crate::journal::append::to_i64;
@@ -95,12 +96,19 @@ pub async fn read_block_page(
                 blocks.extend(queued_below(&tx, conversation_id, oldest)?);
             }
 
+            let active_run = if newest {
+                read_active_run(&tx, conversation_id)?
+            } else {
+                None
+            };
+
             Ok(BlockPage {
                 environment_id: meta.environment_id,
                 journal_generation: meta.journal_generation,
                 seq,
                 blocks,
                 next_before,
+                active_run,
             })
         })
         .await
