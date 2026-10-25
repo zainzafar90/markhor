@@ -1,4 +1,6 @@
 pub mod adapter;
+#[path = "agent-controls.rs"]
+pub mod agent_controls;
 pub mod block;
 pub mod browse;
 #[path = "chat-settings.rs"]
@@ -12,6 +14,8 @@ pub mod ids;
 pub mod model_list;
 pub mod project;
 pub mod question;
+#[path = "queue-edit.rs"]
+pub mod queue_edit;
 pub mod reconcile;
 pub mod reply;
 pub mod search;

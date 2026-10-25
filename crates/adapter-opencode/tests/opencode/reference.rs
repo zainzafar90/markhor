@@ -3,6 +3,7 @@ use zenro_contract::adapter::{Adapter, AdapterError, TurnRequest};
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::project::ReferenceDir;
 
+use crate::controls::ask_rules;
 use crate::fake_opencode::{FakeOpenCode, collect, fake, fake_with, fast_timeouts};
 
 fn with_references(fake: &FakeOpenCode, names: &[&str]) -> TurnRequest {
@@ -60,11 +61,11 @@ async fn a_new_session_carries_rules_for_each_reference() {
         let fake = fake("text-turn");
         let request = with_references(&fake, names);
         let cwd = fake.cwd.display().to_string();
-        let mut body = json!({"location": {"directory": cwd}});
+        let mut rules = ask_rules();
 
-        if !names.is_empty() {
-            body["permissions"] = expected_rules(&fake, names).into();
-        }
+        rules.extend(expected_rules(&fake, names));
+
+        let body = json!({"location": {"directory": cwd}, "permissions": rules});
 
         assert_eq!(created_body(&fake, request).await, body, "{names:?}");
     }
@@ -81,7 +82,7 @@ fn resumed(fake: &FakeOpenCode, names: &[&str]) -> TurnRequest {
 
 #[tokio::test]
 async fn a_resumed_session_gets_the_rules_appended_after_its_own() {
-    let user = json!({"action": "bash", "resource": "*", "effect": "ask"});
+    let user = json!({"action": "webfetch", "resource": "*", "effect": "ask"});
     let fake = fake_with("text-turn", json!({"permissions": [user]}));
     let request = resumed(&fake, &["refs"]);
 
@@ -91,6 +92,7 @@ async fn a_resumed_session_gets_the_rules_appended_after_its_own() {
 
     let mut rules = vec![user];
 
+    rules.extend(ask_rules());
     rules.extend(expected_rules(&fake, &["refs"]));
 
     assert_eq!(
@@ -100,14 +102,16 @@ async fn a_resumed_session_gets_the_rules_appended_after_its_own() {
 }
 
 #[tokio::test]
-async fn resumes_without_references_or_with_rules_in_place_send_no_update() {
-    let fake = fake("text-turn");
+async fn resumes_whose_rules_are_already_in_place_send_no_update() {
+    let fake = fake_with("text-turn", json!({"permissions": ask_rules()}));
     let settled = crate::fake_opencode::fake("text-turn");
     let config = settled.cwd.join("fake-opencode.json");
     let mut script: Value =
         serde_json::from_str(&std::fs::read_to_string(&config).unwrap()).unwrap();
+    let mut rules = ask_rules();
 
-    script["permissions"] = expected_rules(&settled, &["refs"]).into();
+    rules.extend(expected_rules(&settled, &["refs"]));
+    script["permissions"] = rules.into();
     std::fs::write(&config, script.to_string()).unwrap();
 
     for (fake, names) in [(&fake, &[][..]), (&settled, &["refs"][..])] {

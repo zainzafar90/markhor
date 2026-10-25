@@ -40,6 +40,8 @@ mod setup;
 mod sse;
 mod subagents;
 mod turn;
+#[path = "turn-controls.rs"]
+mod turn_controls;
 mod wire;
 
 pub use adapter::{OpenCodeAdapter, Timeouts};

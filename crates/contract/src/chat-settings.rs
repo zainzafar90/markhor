@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::ids::{ConversationId, EnvironmentId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,6 +27,13 @@ pub struct ChatSettings {
     pub subagents: Option<Subagents>,
     #[serde(default)]
     pub default_model: Option<String>,
+    #[serde(default)]
+    pub permission_mode: Option<PermissionMode>,
+    #[serde(default)]
+    pub plan: Option<PlanMode>,
+    /* "default": the agent's own default */
+    #[serde(default)]
+    pub effort: Option<String>,
     /* a change from an older revision conflicts */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_settings_revision: Option<u64>,
@@ -39,6 +47,9 @@ pub struct ChatSettingsReply {
     pub conversation_id: ConversationId,
     pub subagents: Subagents,
     pub default_model: String,
+    pub permission_mode: PermissionMode,
+    pub plan: PlanMode,
+    pub effort: String,
     pub settings_revision: u64,
     pub uncached_reread: bool,
 }

@@ -27,6 +27,9 @@ pub async fn post_settings(
             %conversation_id,
             subagents = reply.subagents.as_str(),
             default_model = %reply.default_model,
+            permission_mode = reply.permission_mode.as_str(),
+            plan = reply.plan.as_str(),
+            effort = %reply.effort,
             replayed = reply.replayed,
             uncached_reread = reply.uncached_reread,
             "chat settings applied"

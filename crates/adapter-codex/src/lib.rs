@@ -33,6 +33,8 @@ mod session;
 mod session_tests;
 mod stdin;
 mod turn;
+#[path = "turn-policy.rs"]
+mod turn_policy;
 mod usage;
 mod wire;
 

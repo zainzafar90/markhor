@@ -7,6 +7,7 @@ use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::chat_settings::Subagents;
 
 use crate::group::ProcessGroup;
+use crate::turn_policy::validate_controls;
 
 pub const BINARY_ENV: &str = "ZENRO_CODEX_BIN";
 
@@ -91,7 +92,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
         return invalid("model name is empty");
     }
 
-    Ok(())
+    validate_controls(&request.controls)
 }
 
 /* own group, so the whole tree dies */
@@ -132,6 +133,7 @@ pub fn spawn_app_server(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
     use zenro_contract::chat_settings::Subagents;
     use zenro_contract::ids::{NativeSessionId, RunId};
 
@@ -145,6 +147,11 @@ mod tests {
             resume,
             references: Vec::new(),
             subagents: Subagents::On,
+            controls: TurnControls {
+                permission_mode: PermissionMode::Ask,
+                plan: PlanMode::Off,
+                effort: None,
+            },
         }
     }
 

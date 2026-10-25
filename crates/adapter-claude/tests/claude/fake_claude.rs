@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 use tempfile::TempDir;
 use zenro_adapter_claude::{ClaudeAdapter, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterEvent, TurnHandle, TurnRequest};
+use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::ids::{NativeSessionId, RunId};
 
@@ -70,6 +71,11 @@ impl FakeClaude {
             resume,
             references: Vec::new(),
             subagents: Subagents::On,
+            controls: TurnControls {
+                permission_mode: PermissionMode::Ask,
+                plan: PlanMode::Off,
+                effort: None,
+            },
         }
     }
 

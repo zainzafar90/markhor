@@ -77,13 +77,13 @@ pub fn parse_models(all: &Value) -> Result<Vec<ModelInfo>, String> {
         .collect())
 }
 
-/* variants that set reasoningEffort; none: unknown */
+/* turns send the variant id back */
 fn efforts(item: &Value) -> Option<Vec<String>> {
     let levels: Vec<String> = item
         .get("variants")?
         .as_array()?
         .iter()
-        .filter_map(|variant| variant.pointer("/settings/reasoningEffort")?.as_str())
+        .filter_map(|variant| variant.get("id")?.as_str())
         .map(str::to_owned)
         .collect();
 
@@ -123,7 +123,10 @@ mod tests {
                 ("openrouter/kimi-k3", "openrouter/kimi-k3", false),
             ]
         );
-        assert_eq!(models[0].efforts, Some(vec!["high".to_owned()]));
+        assert_eq!(
+            models[0].efforts,
+            Some(vec!["high".to_owned(), "x".to_owned()])
+        );
         assert_eq!(models[1].efforts, None);
         assert!(parse_models(&json!({ "data": {} })).is_err());
         assert!(parse_models(&json!([])).unwrap().is_empty());

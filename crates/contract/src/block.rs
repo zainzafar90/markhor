@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::command::CommandStatus;
 use crate::event::{ApprovalStatus, RunEndStatus};
 use crate::harness::Harness;
@@ -114,6 +115,10 @@ pub struct ConversationSummary {
     pub default_model: String,
     /* seq of the last settings change; 0: never */
     pub settings_revision: u64,
+    pub permission_mode: PermissionMode,
+    pub plan: PlanMode,
+    /* "default": the agent's own default */
+    pub effort: String,
     pub attention: Option<AttentionKind>,
     pub project_id: Option<crate::ids::ProjectId>,
     pub worktree_id: Option<crate::ids::WorktreeId>,

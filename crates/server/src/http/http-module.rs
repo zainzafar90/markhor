@@ -10,6 +10,8 @@ pub mod project_routes;
 pub mod query_number;
 #[path = "question-routes.rs"]
 pub mod question_routes;
+#[path = "queue-routes.rs"]
+pub mod queue_routes;
 #[path = "read-routes.rs"]
 pub mod read_routes;
 #[path = "http-router.rs"]
