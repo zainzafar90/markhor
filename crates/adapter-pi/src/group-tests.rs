@@ -7,6 +7,22 @@ use tokio::process::Command;
 use super::{Cleanup, ProcessGroup};
 use crate::adapter::Timeouts;
 
+#[test]
+fn zombie_permission_noise_is_debug_but_live_signal_failures_still_warn() {
+    let permission = std::io::Error::from_raw_os_error(libc::EPERM);
+
+    assert!(super::signal_warning(&permission, false));
+    assert!(!super::signal_warning(&permission, true));
+    assert!(super::signal_warning(
+        &std::io::Error::from_raw_os_error(libc::EIO),
+        true
+    ));
+    assert!(!super::signal_warning(
+        &std::io::Error::from_raw_os_error(libc::ESRCH),
+        false
+    ));
+}
+
 fn alive(pid: i32) -> bool {
     /* SAFETY: signal 0 only checks existence */
     unsafe { libc::kill(pid, 0) == 0 }

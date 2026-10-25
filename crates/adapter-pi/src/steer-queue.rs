@@ -65,6 +65,10 @@ impl SteerQueue {
     pub fn held_by_pi(&self) -> bool {
         !self.held_by_pi.is_empty()
     }
+
+    pub fn cleared(&mut self) {
+        self.held_by_pi.clear();
+    }
 }
 
 #[cfg(test)]

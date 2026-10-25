@@ -70,7 +70,7 @@ impl Driver {
                     self.expire_dialogs();
                 }
                 _ = sleep_until(self.settle_by), if self.phase == Phase::Settling => {
-                    return self.finish(None);
+                    return self.settlement_expired();
                 }
                 _ = sleep_until(watchdog), if watching && self.phase != Phase::Settling => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));
@@ -94,7 +94,7 @@ impl Driver {
         tracing::error!(%error, "cannot watch pi's exit; its group is left alone");
 
         match self.phase {
-            Phase::Settling => self.finish(None),
+            Phase::Settling => self.settlement_expired(),
             _ => Outcome::NoResult(Some("cannot watch the agent's exit".to_owned())),
         }
     }
@@ -102,7 +102,7 @@ impl Driver {
     /* a settled run already has its result */
     fn stdout_closed(&mut self) -> Outcome {
         match self.phase {
-            Phase::Settling => self.finish(None),
+            Phase::Settling => self.settlement_expired(),
             _ => Outcome::NoResult(None),
         }
     }

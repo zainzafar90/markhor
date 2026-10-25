@@ -6,11 +6,10 @@ use zenro_contract::session_import::{ImportedRole, SessionReadiness, SessionRow}
 use zenro_contract::session_lines::{
     HEAD_BYTES, TITLE_TAIL_BYTES, first_line, head_lines, tail_lines,
 };
-use zenro_contract::session_store::{
-    OPEN_WINDOW_MS, SessionCursor, SessionPage, SessionQuery, same_folder,
-};
+use zenro_contract::session_store::{OPEN_WINDOW_MS, SessionCursor, SessionPage, SessionQuery};
 
 use crate::session_dirs::{Candidate, candidates};
+use crate::session_folder::verify_folder;
 use crate::session_record::{Titles, parse_record};
 
 pub const UNTITLED: &str = "Imported session";
@@ -65,26 +64,18 @@ fn session_row(candidate: &Candidate, query: &SessionQuery) -> Option<SessionRow
         readiness,
         conversation_id: None,
     };
-    let unreadable = |reason: String| {
-        let readiness = SessionReadiness::Unreadable { reason };
-
-        Some(row(UNTITLED.to_owned(), None, readiness))
-    };
     let head = match head_lines(&candidate.path, HEAD_BYTES) {
         Ok(head) => head,
-        Err(error) => return unreadable(format!("cannot read: {}", error.kind())),
+        Err(error) => {
+            tracing::warn!(%error, "cannot verify claude session folder");
+
+            return None;
+        }
     };
     let records: Vec<_> = head.iter().filter_map(|line| parse_record(line)).collect();
-
-    if records.is_empty() {
-        return unreadable("unknown format".to_owned());
-    }
-
     let cwd = records.iter().find_map(|record| record.cwd.as_deref());
 
-    if cwd.is_some_and(|cwd| !same_folder(cwd, &query.folders)) {
-        return None;
-    }
+    verify_folder(cwd, &query.folders).ok()?;
 
     let mut titles = Titles::default();
 

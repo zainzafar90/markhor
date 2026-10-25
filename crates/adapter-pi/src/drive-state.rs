@@ -47,6 +47,7 @@ pub struct Driver {
     /* taken by the first prompt line */
     pub images: Vec<Value>,
     pub steers: SteerQueue,
+    pub clear_pending: bool,
     pub normalizer: Normalizer,
     pub events: mpsc::Sender<AdapterEvent>,
     pub outbox: VecDeque<AdapterEvent>,
@@ -97,6 +98,7 @@ impl Driver {
             request,
             images,
             steers: SteerQueue::default(),
+            clear_pending: false,
             normalizer: Normalizer::default(),
             events,
             outbox: VecDeque::new(),
