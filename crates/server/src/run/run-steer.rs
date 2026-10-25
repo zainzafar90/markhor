@@ -10,7 +10,7 @@ use crate::history::block_write::move_block_to_end;
 use crate::journal::append::{NewEvent, append, to_i64, to_u64};
 use crate::op_error::OpError;
 use crate::queue::reorder::{apply_moves, planned_moves, queued_places};
-use crate::run::record::RunScope;
+use crate::run::record::{RunOutcome, RunScope};
 
 /* conditional: only a waiting steer for this run */
 pub fn mark_delivered(conn: &Connection, command_id: CommandId) -> Result<bool, OpError> {
@@ -62,11 +62,11 @@ pub fn record_steer_delivered(
 }
 
 /* B8: never lost; next turn, in order sent */
-pub fn requeue_missed_steers(
+pub fn settle_missed_steers(
     conn: &Connection,
     scope: &RunScope,
     at: &str,
-    unknown: bool,
+    outcome: &RunOutcome,
 ) -> Result<(), OpError> {
     let missed = waiting_steers(conn, scope.run_id)?;
 
@@ -74,11 +74,19 @@ pub fn requeue_missed_steers(
         return Ok(());
     }
 
-    if unknown {
-        return mark_unknown_steers(conn, scope, &missed, at);
+    match outcome {
+        RunOutcome::Unknown { .. } => mark_unknown_steers(conn, scope, &missed, at),
+        RunOutcome::Ended { .. } => requeue_steers(conn, scope, &missed, at),
     }
+}
 
-    for command_id in &missed {
+fn requeue_steers(
+    conn: &Connection,
+    scope: &RunScope,
+    missed: &[CommandId],
+    at: &str,
+) -> Result<(), OpError> {
+    for command_id in missed {
         let position = take_position(conn, scope.conversation_id)?;
 
         mark_requeued(conn, *command_id, position)?;
@@ -118,6 +126,7 @@ fn mark_unknown_steers(
     for command_id in missed {
         set_status(conn, *command_id, CommandStatus::DispatchUnknown)?;
 
+        /* no run_id; a steer owns no run */
         let event = NewEvent {
             conversation_id: scope.conversation_id,
             run_id: None,
