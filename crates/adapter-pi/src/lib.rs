@@ -26,6 +26,7 @@ mod stdin;
 mod turn;
 mod usage;
 mod verdict;
+mod watchdog;
 mod wire;
 
 pub use adapter::{PiAdapter, Timeouts};
