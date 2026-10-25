@@ -61,7 +61,7 @@ impl Driver {
                 None
             }
             Advance::StartTurn { started, line } => {
-                if !self.emit(vec![*started]).await {
+                if !self.emit(started).await {
                     return Some(Outcome::ConsumerGone);
                 }
 

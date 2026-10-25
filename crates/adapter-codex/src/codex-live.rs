@@ -3,6 +3,7 @@ use std::path::Path;
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdout};
 use zenro_contract::adapter::{AdapterError, TurnEndStatus, TurnRequest};
+use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
@@ -12,7 +13,7 @@ use crate::group::ProcessGroup;
 use crate::launch::{app_server_args, resolve_binary, spawn_app_server};
 use crate::session::LiveThread;
 use crate::stdin::{StdinLink, spawn_writer};
-use crate::turn::{log_stderr, stop_process};
+use crate::turn::stop_process;
 
 /* one reader per process: buffered bytes survive */
 pub type StdoutLines = Lines<BufReader<ChildStdout>>;
@@ -23,6 +24,7 @@ pub struct LiveCodex {
     pub group: ProcessGroup,
     pub stdin: StdinLink,
     pub lines: StdoutLines,
+    pub stderr: StderrTail,
 }
 
 pub enum Agent {
@@ -57,8 +59,10 @@ pub async fn attach(
     group: ProcessGroup,
     timeouts: &Timeouts,
 ) -> Option<LiveCodex> {
+    let tail = StderrTail::default();
+
     if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(log_stderr(stderr));
+        tokio::spawn(drain_stderr(stderr, tail.clone(), "codex"));
     }
 
     let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
@@ -73,6 +77,7 @@ pub async fn attach(
         group,
         stdin: spawn_writer(stdin),
         lines: BufReader::new(stdout).lines(),
+        stderr: tail,
     })
 }
 

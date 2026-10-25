@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
-use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, ChildStderr};
+use tokio::process::Child;
 use tokio::sync::{mpsc, watch};
 use tokio::time::timeout;
 use zenro_contract::adapter::{
@@ -13,7 +12,7 @@ use crate::adapter::Timeouts;
 use crate::codex_live::{Agent, LiveCodex, attach, parkable};
 use crate::codex_parked::ParkedCodex;
 use crate::drive::{Driver, Outcome, Stop};
-use crate::ending::{TurnEnd, end_without_result};
+use crate::ending::{TurnEnd, end_without_result, explained};
 use crate::group::ProcessGroup;
 use crate::reference::ReferenceGuard;
 use crate::session::Session;
@@ -73,6 +72,7 @@ pub async fn run_turn(setup: TurnSetup) {
         group,
         stdin,
         mut lines,
+        stderr,
     } = live;
     let (keep_warm, chat) = (request.keep_warm, request.conversation_id);
     let session = match thread {
@@ -102,6 +102,7 @@ pub async fn run_turn(setup: TurnSetup) {
             group,
             stdin: driver.stdin,
             lines,
+            stderr,
         };
 
         let parked = ParkedCodex::park(live, thread, timeouts);
@@ -121,12 +122,19 @@ pub async fn run_turn(setup: TurnSetup) {
 
     stop_process(&mut child, group, &timeouts).await;
 
+    let exited = driver
+        .exited
+        .then(|| child.try_wait().ok().flatten())
+        .flatten();
     let end = match outcome {
-        Outcome::Stopped(Stop::Turn(end) | Stop::Reject(end)) => Some(end),
+        Outcome::Stopped(Stop::Turn(end)) => Some(end),
+        Outcome::Stopped(Stop::Reject(end)) => Some(explained(end, None, &stderr)),
         Outcome::NoResult(reason) => {
             resolve_written(&mut driver, &timeouts).await;
 
-            Some(end_without_result(driver.facts, reason))
+            let end = end_without_result(driver.facts, reason);
+
+            Some(explained(end, exited, &stderr))
         }
         Outcome::AdapterGone => Some(TurnEnd::new(
             TurnEndStatus::Interrupted,
@@ -143,8 +151,12 @@ async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
         return;
     };
 
-    if events.send(end.into_event()).await.is_err() {
-        tracing::debug!("turn ended after its receiver closed");
+    for event in end.into_events() {
+        if events.send(event).await.is_err() {
+            tracing::debug!("turn ended after its receiver closed");
+
+            return;
+        }
     }
 }
 
@@ -177,21 +189,5 @@ pub async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Tim
     match child.wait().await {
         Ok(_) => group.release(),
         Err(error) => tracing::warn!(%error, "could not reap codex process"),
-    }
-}
-
-pub async fn log_stderr(stderr: ChildStderr) {
-    let mut lines = BufReader::new(stderr).lines();
-
-    loop {
-        match lines.next_line().await {
-            Ok(Some(line)) => tracing::debug!(%line, "codex stderr"),
-            Ok(None) => return,
-            Err(error) => {
-                tracing::debug!(%error, "codex stderr read failed");
-
-                return;
-            }
-        }
     }
 }

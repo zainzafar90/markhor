@@ -8,13 +8,13 @@ use tokio::process::{Child, ChildStdin, ChildStdout};
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 use zenro_contract::usage_limits::ObservedLimits;
 
 use crate::group::ProcessGroup;
 use crate::launch::{APP_SERVER, resolve_binary, spawn_app_server};
 use crate::rate_limits::probed_limits;
 use crate::reconcile::{response, send};
-use crate::turn::log_stderr;
 use crate::wire::{INITIALIZE_ID, initialize_line, initialized_line, request_line};
 
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
@@ -96,7 +96,7 @@ async fn run_probe<T, F, Fut>(
     Fut: Future<Output = Result<T, String>>,
 {
     if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(log_stderr(stderr));
+        tokio::spawn(drain_stderr(stderr, StderrTail::default(), "codex"));
     }
 
     let exchange = async {
