@@ -1,4 +1,5 @@
 import { footprintBytes } from "./bench-engine-memory.ts";
+import { atMost, MIB, timing, type Gate } from "./bench-gate-builders.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { percentile, sleep, waitUntil } from "./bench-stats.ts";
 import { launchHost, type WebviewHost } from "./bench-wkwebview-host.ts";
@@ -9,18 +10,7 @@ import { switchInFrameInPage } from "./page-switch.ts";
 const PAINT_TIMEOUT_MS = 15_000;
 /* lets the IndexedDB snapshot write commit */
 const SNAPSHOT_SETTLE_MS = 500;
-const MIB = 1024 * 1024;
-
-function row(what: string, limit: number, value: number, unit = "ms"): WebviewRow {
-  return {
-    what,
-    target: `≤ ${limit} ${unit}`,
-    value: `${value.toFixed(1)} ${unit}`,
-    pass: Number.isFinite(value) && value <= limit,
-  };
-}
-
-export type WebviewRow = { what: string; target: string; value: string; pass: boolean };
+const FOOTPRINT_LIMIT_MIB = 700;
 
 type FirstRows = { ms: number; phase: string };
 
@@ -85,7 +75,7 @@ export async function measureWebview(
   ids: [string, string],
   runs: number,
   switches: number,
-): Promise<WebviewRow[]> {
+): Promise<Gate[]> {
   const probe = `(${installFirstRowsProbe.toString()})();`;
   const cold: FirstRows[][] = [];
   const warm: number[] = [];
@@ -127,16 +117,27 @@ export async function measureWebview(
   const fromSnapshot = cold.filter((pair) => pair[1]?.phase === "syncing").length;
 
   return [
-    row("S1 warm switch p95", 100, percentile(warm, 0.95)),
-    row(`S6 cold open, without snapshot (median of ${runs})`, 800, median(0)),
-    row(`S6 cold open, with snapshot (median of ${runs})`, 400, median(1)),
+    timing("S1", "warm switch p95", percentile(warm, 0.95), 100),
+    timing("S6", `cold open, without snapshot (median of ${runs})`, median(0), 800),
+    timing("S6", `cold open, with snapshot (median of ${runs})`, median(1), 400),
     {
-      what: "S6 reopens painted from the IndexedDB snapshot",
+      scenario: "S6",
+      name: "reopens painted from the IndexedDB snapshot",
       target: "≥ 1",
-      value: `${fromSnapshot} of ${runs}`,
+      measured: `${fromSnapshot} of ${runs}`,
+      value: fromSnapshot,
+      kind: "check",
       pass: fromSnapshot > 0,
     },
-    row("S7 warm switch p95, click at frame start", 16, percentile(frame, 0.95)),
-    row("WebContent footprint, idle on the 50k chat", 700, footprint, "MiB"),
+    timing("S7", "warm switch p95, click at frame start", percentile(frame, 0.95), 16),
+    {
+      scenario: "B7",
+      name: "WebContent footprint, idle on the 50k chat",
+      target: `≤ ${FOOTPRINT_LIMIT_MIB} MiB`,
+      measured: `${footprint.toFixed(1)} MiB`,
+      value: footprint,
+      kind: "footprint",
+      pass: atMost(footprint, FOOTPRINT_LIMIT_MIB),
+    },
   ];
 }

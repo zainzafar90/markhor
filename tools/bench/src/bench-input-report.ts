@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Gate } from "./bench-gates.ts";
+import type { Gate } from "./bench-gate-builders.ts";
 import type { MachineInfo } from "./bench-machine.ts";
 import type { Note } from "./bench-notes.ts";
 import { engineLines, table } from "./bench-report-engines.ts";

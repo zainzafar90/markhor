@@ -1,4 +1,4 @@
-import { ms, type Gate } from "./bench-gates.ts";
+import { ms, type Gate } from "./bench-gate-builders.ts";
 import type { CrashReopen } from "./scenario-engine-crash.ts";
 import type { FeatureCheck, MixedPair } from "./scenario-engine-checks.ts";
 
@@ -18,6 +18,8 @@ export function engineCheckGates({ features, crash, mixed }: EngineChecks): Gate
         features.missing.length === 0
           ? `${features.checked} of ${features.checked}`
           : `missing ${features.missing.join(", ")}`,
+      value: features.missing.length,
+      kind: "check",
       pass: features.missing.length === 0,
     },
     {
@@ -25,6 +27,8 @@ export function engineCheckGates({ features, crash, mixed }: EngineChecks): Gate
       name: "WebContent killed mid-stream: the reopen paints and reconnects",
       target: `≤ ${REOPEN_MS} ms, connected`,
       measured: `${ms(crash.ms)} (${crash.phase}), ${crash.reconnected ? "connected" : "not connected"}`,
+      value: crash.ms,
+      kind: "check",
       pass: crash.ms <= REOPEN_MS && crash.reconnected,
     },
   ];
@@ -40,6 +44,8 @@ export function engineCheckGates({ features, crash, mixed }: EngineChecks): Gate
       name: "Chrome A and WebKit B on one chat: both paint the stream, same text",
       target: "both paint, same text",
       measured: `${mixed.chromePaints} / ${mixed.webkitPaints} paints, ${mixed.sameText ? "same" : "different"} text`,
+      value: mixed.webkitPaints,
+      kind: "check",
       pass: mixed.chromePaints > 0 && mixed.webkitPaints > 0 && mixed.sameText,
     },
   ];

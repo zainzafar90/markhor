@@ -1,4 +1,4 @@
-import { KIB, ms, type Gate } from "./bench-gates.ts";
+import { atMost, KIB, ms, noLongTasks, type Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
 import { max, percentile } from "./bench-stats.ts";
 import type { SessionsResult } from "./scenario-sessions.ts";
@@ -19,6 +19,8 @@ function listGate(agent: string, samples: number[], rows: number): Gate {
     name: `First page, ${agent} (${rows} rows)`,
     target: `≤ ${LIST_MS} ms, every run`,
     measured: `${ms(worst)} worst of ${samples.length}`,
+    value: worst,
+    kind: "server-once",
     pass: Number.isFinite(worst) && worst <= LIST_MS && rows > 0,
   };
 }
@@ -38,6 +40,8 @@ function sessionGates({ sessions }: ImportResults): Gate[] {
       name: `Import the ${sessions.big_mb} MB session`,
       target: `≤ ${IMPORT_MS} ms`,
       measured: ms(sessions.import_ms),
+      value: sessions.import_ms,
+      kind: "server-once",
       pass: sessions.import_ms <= IMPORT_MS,
     },
     {
@@ -45,7 +49,9 @@ function sessionGates({ sessions }: ImportResults): Gate[] {
       name: "Server RSS growth during that import",
       target: `≤ ${IMPORT_RSS_MIB} MiB`,
       measured: `${growthMib.toFixed(1)} MiB`,
-      pass: Number.isFinite(growthMib) && growthMib <= IMPORT_RSS_MIB,
+      value: growthMib,
+      kind: "server-once",
+      pass: atMost(growthMib, IMPORT_RSS_MIB),
     },
   ];
 }
@@ -61,15 +67,11 @@ function todoGates({ todos }: ImportResults): Gate[] {
       name: `Snapshot applied, ${todos.rows} rows open (p95 of the ${heaviest.length} heaviest tasks)`,
       target: `≤ ${SNAPSHOT_MS} ms`,
       measured: `${ms(p95)}, worst ${ms(max(heaviest))}`,
-      pass: Number.isFinite(p95) && p95 <= SNAPSHOT_MS,
+      value: p95,
+      kind: "trace-gaps",
+      pass: atMost(p95, SNAPSHOT_MS),
     },
-    {
-      scenario: "S16",
-      name: "Long tasks > 50 ms while 50 snapshots land",
-      target: "none",
-      measured: todos.longTasks.length === 0 ? "none" : `${todos.longTasks.length}`,
-      pass: todos.longTasks.length === 0,
-    },
+    noLongTasks("S16", "Long tasks > 50 ms while 50 snapshots land", todos.longTasks),
   ];
 }
 

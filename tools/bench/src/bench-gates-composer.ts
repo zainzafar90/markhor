@@ -1,6 +1,5 @@
-import { KIB, ms, type Gate } from "./bench-gates.ts";
-import type { Note } from "./bench-notes.ts";
-import { max, percentile } from "./bench-stats.ts";
+import { KIB, ms, rssGate, within, worstWithin, type Gate } from "./bench-gate-builders.ts";
+import { p50And95, type Note } from "./bench-notes.ts";
 import type { KeyPaint } from "./page-composer.ts";
 import type { ComposerResult } from "./scenario-composer.ts";
 import type { MentionResult } from "./scenario-mention.ts";
@@ -11,23 +10,8 @@ const raw = (samples: readonly KeyPaint[]): number[] => samples.map((sample) => 
 const aligned = (samples: readonly KeyPaint[]): number[] =>
   samples.map((sample) => sample.alignedMs);
 
-export function within(scenario: string, name: string, values: number[], limit: number): Gate {
-  const p95 = percentile(values, 0.95);
-
-  return {
-    scenario,
-    name,
-    target: `≤ ${limit} ms`,
-    measured: `${ms(p95)} (${values.length} samples)`,
-    pass: Number.isFinite(p95) && p95 <= limit,
-  };
-}
-
 /* S11 and S12 from the wave 2 composer spec */
 export function composerGates({ composer, mention }: ComposerResults): Gate[] {
-  const rssMib = mention.rssKib / KIB;
-  const coldWorst = max(raw(mention.cold));
-
   return [
     within("S11", "Keystroke → paint p95, menu closed, frame-aligned", aligned(composer.keys), 16),
     within("S11", "`/` → menu rows painted p95, cached list", raw(composer.slash), 50),
@@ -39,18 +23,14 @@ export function composerGates({ composer, mention }: ComposerResults): Gate[] {
     ),
     within("S11", "Stash save → box cleared p95, local server", raw(composer.stash), 300),
     within("S12", "`@` query → rows p95, 100k-file repo, warm", raw(mention.warm), 100),
-    {
-      scenario: "S12",
-      name: "`@` first query → rows, cold index, worst run",
-      target: "≤ 500 ms",
-      measured: `${ms(coldWorst)} (${mention.cold.length} runs)`,
-      pass: Number.isFinite(coldWorst) && coldWorst <= 500,
-    },
+    worstWithin("S12", "`@` first query → rows, cold index, worst run", raw(mention.cold), 500),
     {
       scenario: "S12",
       name: "File-list requests during warm queries",
       target: "0",
       measured: String(mention.warmRequests),
+      value: mention.warmRequests,
+      kind: "plain",
       pass: mention.warmRequests === 0,
     },
     {
@@ -58,20 +38,12 @@ export function composerGates({ composer, mention }: ComposerResults): Gate[] {
       name: "Cut results say so",
       target: "a note",
       measured: mention.cutNote ?? "none",
+      value: mention.cutNote === null ? 0 : 1,
+      kind: "plain",
       pass: mention.cutNote !== null && mention.cutNote.trim() !== "",
     },
-    {
-      scenario: "S12",
-      name: "Server RSS with an `@` listing",
-      target: "≤ 250 MiB",
-      measured: `${rssMib.toFixed(1)} MiB`,
-      pass: Number.isFinite(rssMib) && rssMib <= 250,
-    },
+    rssGate("S12", "Server RSS with an `@` listing", mention.rssKib),
   ];
-}
-
-export function p50And95(values: number[]): string {
-  return `${ms(percentile(values, 0.5))} / ${ms(percentile(values, 0.95))}`;
 }
 
 export function composerNotes({ composer, mention }: ComposerResults): Note[] {
