@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::harness::Harness;
-use crate::ids::EnvironmentId;
+use crate::ids::{ConversationId, EnvironmentId};
 use crate::usage::TokenCounts;
 
 /* rolling windows ending now: 1, 7, 30 days */
@@ -29,6 +29,8 @@ pub struct ModelUsageSummary {
     pub model: String,
     pub runs: u64,
     pub unknown_runs: u64,
+    /* counted runs missing sub-agent tokens */
+    pub partial_runs: u64,
     pub counts: Option<TokenCounts>,
 }
 
@@ -37,6 +39,7 @@ pub struct AgentUsageSummary {
     pub harness: Harness,
     pub runs: u64,
     pub unknown_runs: u64,
+    pub partial_runs: u64,
     pub counts: Option<TokenCounts>,
     pub models: Vec<ModelUsageSummary>,
 }
@@ -48,4 +51,15 @@ pub struct UsageSummaryReply {
     pub range: SummaryRange,
     pub since: String,
     pub agents: Vec<AgentUsageSummary>,
+}
+
+/* one chat's runs, summed like the summary */
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ChatUsageReply {
+    pub environment_id: EnvironmentId,
+    pub conversation_id: ConversationId,
+    pub runs: u64,
+    pub unknown_runs: u64,
+    pub partial_runs: u64,
+    pub counts: Option<TokenCounts>,
 }

@@ -6,7 +6,7 @@ import { useNow } from "../conversations/use-now.ts";
 import { UsageLimitCard } from "./usage-limit-card.tsx";
 import { agentLimitsView } from "./usage-limit-model.ts";
 import { usageLimitsQuery } from "./usage-queries.ts";
-import { UsageLoadFailed, UsageRefreshLine } from "./usage-query-status.tsx";
+import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "./usage-query-status.tsx";
 
 export function UsageLimitsSection(props: { session: AppSession }): ReactElement {
   const query = useQuery(usageLimitsQuery(props.session));
@@ -21,7 +21,7 @@ export function UsageLimitsSection(props: { session: AppSession }): ReactElement
       <h2 id="usage-limits-title" className="view-subtitle">
         Subscription limits
       </h2>
-      {query.isPending && <p className="view-note usage-loading">Asking the agents…</p>}
+      <UsageLoading query={query} text="Asking the agents…" />
       {query.isError && query.data === undefined && <UsageLoadFailed what="Limits" query={query} />}
       {query.data !== undefined && (
         <>
@@ -34,7 +34,7 @@ export function UsageLimitsSection(props: { session: AppSession }): ReactElement
               ))}
             </ul>
           )}
-          <UsageRefreshLine query={query} />
+          <UsageRefreshLine query={query} shown="these limits" />
         </>
       )}
     </section>

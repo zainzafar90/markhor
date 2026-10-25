@@ -17,8 +17,16 @@ export type UsageLimits = {
   observed_at: string;
 };
 
-/* latest null: never observed */
-export type AgentLimits = { harness: Harness; latest: UsageLimits | null };
+export const LIMITS_SOURCES = ["reported", "unsupported"] as const;
+
+export type LimitsSource = (typeof LIMITS_SOURCES)[number];
+
+/* source null: server predates it */
+export type AgentLimits = {
+  harness: Harness;
+  latest: UsageLimits | null;
+  source: LimitsSource | null;
+};
 
 export type LimitsReply = { environment_id: string; agents: AgentLimits[] };
 
@@ -57,12 +65,13 @@ export function readUsageLimits(value: unknown, path: string): UsageLimits {
 }
 
 function readAgentLimits(value: unknown, path: string): AgentLimits {
-  const agent = readExact(value, path, ["harness", "latest"]);
+  const agent = readExact(value, path, ["harness", "latest"], ["source"]);
   const latest = agent.raw("latest");
 
   return {
     harness: readHarness(agent.raw("harness"), `${path}.harness`),
     latest: latest === null ? null : readUsageLimits(latest, `${path}.latest`),
+    source: agent.nullableOneOf("source", LIMITS_SOURCES),
   };
 }
 

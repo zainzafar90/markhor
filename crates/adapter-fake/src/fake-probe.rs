@@ -1,10 +1,11 @@
 use std::collections::VecDeque;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use tokio::sync::oneshot;
 use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
 use zenro_contract::model_list::ProbedModels;
-use zenro_contract::usage_limits::ObservedLimits;
+use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 
 use crate::fake_lock::lock;
 
@@ -54,6 +55,7 @@ impl<T> Queue<T> {
 pub struct FakeProbes {
     models: Queue<ProbedModels>,
     limits: Queue<ObservedLimits>,
+    limits_unsupported: AtomicBool,
 }
 
 impl FakeProbes {
@@ -79,5 +81,17 @@ impl FakeProbes {
 
     pub fn limits(&self) -> ProbeReply<ObservedLimits> {
         self.limits.ask()
+    }
+
+    pub fn stop_reporting_limits(&self) {
+        self.limits_unsupported.store(true, Ordering::Relaxed);
+    }
+
+    pub fn limits_source(&self) -> LimitsSource {
+        if self.limits_unsupported.load(Ordering::Relaxed) {
+            return LimitsSource::Unsupported;
+        }
+
+        LimitsSource::Reported
     }
 }

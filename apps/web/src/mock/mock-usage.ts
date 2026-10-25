@@ -4,6 +4,7 @@ import type { TokenCounts } from "../contract/usage-contract.ts";
 import type { AgentLimits, LimitsReply } from "../contract/usage-limits-contract.ts";
 import type {
   AgentUsageSummary,
+  ChatUsageReply,
   SummaryRange,
   UsageSummaryReply,
 } from "../contract/usage-summary-contract.ts";
@@ -26,7 +27,11 @@ function mockLimits(harness: Harness): AgentLimits {
       { id: "seven_day_opus", label: "Weekly Opus", used_fraction: null, resets_at: null },
     ];
 
-    return { harness, latest: { harness, windows, plan: "max", observed_at: at(-0.4 * HOUR) } };
+    return {
+      harness,
+      latest: { harness, windows, plan: "max", observed_at: at(-0.4 * HOUR) },
+      source: "reported",
+    };
   }
 
   if (harness === "codex") {
@@ -34,10 +39,14 @@ function mockLimits(harness: Harness): AgentLimits {
       { id: "codex:primary", label: "5-hour", used_fraction: 0.94, resets_at: at(0.6 * HOUR) },
     ];
 
-    return { harness, latest: { harness, windows, plan: "plus", observed_at: at(-0.1 * HOUR) } };
+    return {
+      harness,
+      latest: { harness, windows, plan: "plus", observed_at: at(-0.1 * HOUR) },
+      source: "reported",
+    };
   }
 
-  return { harness, latest: null };
+  return { harness, latest: null, source: harness === "fake" ? "reported" : "unsupported" };
 }
 
 function counts(scale: number, costKnown: boolean): TokenCounts {
@@ -60,15 +69,23 @@ function mockSummary(harness: Harness, days: number): AgentUsageSummary | null {
       harness,
       runs,
       unknown_runs: 0,
+      partial_runs: days,
       counts: counts(days, true),
       models: [
         {
           model: "claude-opus-5-5",
           runs: runs - days,
           unknown_runs: 0,
+          partial_runs: days,
           counts: counts(days * 0.8, true),
         },
-        { model: "claude-sonnet-5", runs: days, unknown_runs: 0, counts: counts(days * 0.2, true) },
+        {
+          model: "claude-sonnet-5",
+          runs: days,
+          unknown_runs: 0,
+          partial_runs: 0,
+          counts: counts(days * 0.2, true),
+        },
       ],
     };
   }
@@ -78,12 +95,14 @@ function mockSummary(harness: Harness, days: number): AgentUsageSummary | null {
       harness,
       runs: 2 * days,
       unknown_runs: days,
+      partial_runs: 0,
       counts: counts(days / 3, false),
       models: [
         {
           model: "gpt-5.5-codex",
           runs: 2 * days,
           unknown_runs: days,
+          partial_runs: 0,
           counts: counts(days / 3, false),
         },
       ],
@@ -112,6 +131,19 @@ export function mockUsageApi(journal: MockJournal, read: Run): UsageApi {
           range,
           since: at(-days * 24 * HOUR),
           agents: journal.harnesses.flatMap((harness) => mockSummary(harness, days) ?? []),
+        };
+
+        return ok(200, reply);
+      }),
+    getChatUsage: (conversationId) =>
+      read(() => {
+        const reply: ChatUsageReply = {
+          environment_id: journal.environmentId,
+          conversation_id: conversationId,
+          runs: 3,
+          unknown_runs: 0,
+          partial_runs: 1,
+          counts: counts(0.05, true),
         };
 
         return ok(200, reply);
