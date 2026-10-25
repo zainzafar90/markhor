@@ -125,7 +125,8 @@ pub async fn fixture(mode: &str) -> Fixture {
     let warm = WarmChats::load(store.clone(), adapters.clone())
         .await
         .unwrap();
-    let checkpoints = Checkpoints::open(root.path(), store.clone()).unwrap();
+    let folder_locks = FolderLocks::new(scheduler.clone());
+    let checkpoints = Checkpoints::open(root.path(), store.clone(), folder_locks.clone()).unwrap();
     let context = Arc::new(Dispatcher {
         store,
         adapters,
@@ -134,7 +135,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         warm,
         barriers: Barriers::new(),
         recovering: Arc::new(Recovering::default()),
-        folder_locks: FolderLocks::new(Arc::new(tokio::sync::Notify::new())),
+        folder_locks,
         attachments: AttachmentDir::open(root.path()).unwrap(),
         checkpoints,
     });

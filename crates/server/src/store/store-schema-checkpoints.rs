@@ -9,6 +9,7 @@ CREATE TABLE checkpoints (
     reason TEXT CHECK (reason IN ('not_git', 'no_project', 'timed_out', 'too_big', 'failed')),
     tree_id TEXT,
     head TEXT,
+    scope_cwd TEXT,
     skipped INTEGER NOT NULL DEFAULT 0 CHECK (skipped >= 0),
     files INTEGER NOT NULL DEFAULT 0 CHECK (files >= 0),
     added INTEGER NOT NULL DEFAULT 0 CHECK (added >= 0),
@@ -44,13 +45,16 @@ CREATE TABLE checkpoint_restores (
     conversation_id TEXT NOT NULL REFERENCES conversations (conversation_id) ON DELETE CASCADE,
     target_run_id TEXT NOT NULL,
     safety_tree TEXT NOT NULL,
-    state TEXT NOT NULL CHECK (state IN ('started', 'done', 'undone', 'recovered')),
+    root_cwd TEXT,
+    state TEXT NOT NULL CHECK (state IN ('started', 'undoing', 'done', 'undone', 'recovered')),
     after_checkpoint INTEGER NOT NULL,
     started_at TEXT NOT NULL,
-    finished_at TEXT
+    finished_at TEXT,
+    safety_modes TEXT NOT NULL DEFAULT '{}'
+        CHECK (json_valid(safety_modes) AND json_type(safety_modes) = 'object')
 );
 CREATE INDEX checkpoint_restores_open ON checkpoint_restores (state)
-WHERE state = 'started';
+WHERE state IN ('started', 'undoing');
 
 CREATE TABLE checkpoint_restore_paths (
     restore_id TEXT NOT NULL REFERENCES checkpoint_restores (restore_id) ON DELETE CASCADE,

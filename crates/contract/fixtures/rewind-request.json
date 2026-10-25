@@ -3,6 +3,6 @@
   "block_id": "cmd:01920000-0000-7000-8000-00000000d001",
   "expected": 19,
   "files": [
-    "README.md"
+    { "path": "README.md", "identity": "readme-preview-identity" }
   ]
 }

@@ -1,4 +1,5 @@
 use uuid::Uuid;
+use zenro_contract::checkpoint::RestoreSelection;
 use zenro_contract::ids::ConversationId;
 
 use crate::op_error::OpError;
@@ -10,7 +11,7 @@ pub async fn restore_files(
     chat: ConversationId,
     facts: &Facts,
     id: Uuid,
-    files: Option<Vec<String>>,
+    files: Option<Vec<RestoreSelection>>,
 ) -> Result<Option<u64>, OpError> {
     let Some(paths) = files.filter(|paths| !paths.is_empty()) else {
         return Ok(None);
@@ -33,7 +34,7 @@ pub async fn put_files_back(
         return;
     }
 
-    if let Err(error) = rewinds.checkpoints.undo(chat, id).await {
+    if let Err(error) = rewinds.checkpoints.undo(chat, id, &rewinds.barriers).await {
         tracing::error!(%chat, %error, "files restored but the rewind failed; undo them by hand");
     }
 }

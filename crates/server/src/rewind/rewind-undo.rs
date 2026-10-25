@@ -54,7 +54,10 @@ pub async fn undo(
     require_latest(rewinds, chat, &row).await?;
 
     if row.restore_id.is_some() {
-        rewinds.checkpoints.undo(chat, rewind_id).await?;
+        rewinds
+            .checkpoints
+            .undo(chat, rewind_id, &rewinds.barriers)
+            .await?;
     }
 
     let stored = row.clone();

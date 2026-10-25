@@ -6,7 +6,7 @@ use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::prune_pin::{
     SWEEP_BUDGET, due, index_trees, pin_refs, touch_marker, unreachable,
 };
-use crate::checkpoint::prune_rows::{drop_oldest, project_chats, project_path, trees_to_keep};
+use crate::checkpoint::prune_rows::{drop_oldest, project_path, trees_to_keep};
 use crate::checkpoint::rows::chat_project;
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
@@ -65,6 +65,7 @@ impl Checkpoints {
             .await?;
 
         let folder = PathBuf::from(&path);
+        let _folder = self.hold_folder(&folder).await?;
         let busy = self
             .inner
             .store
@@ -75,17 +76,7 @@ impl Checkpoints {
             return Ok(());
         }
 
-        let chats = self
-            .inner
-            .store
-            .read(move |conn| project_chats(conn, project))
-            .await?;
-        let locks: Vec<_> = chats.iter().map(|chat| self.chat_lock(*chat)).collect();
-        let mut _held = Vec::new();
-
-        for lock in locks {
-            _held.push(lock.lock_owned().await);
-        }
+        let _store = self.store_lock(store).write_owned().await;
 
         let mut round = 0;
 

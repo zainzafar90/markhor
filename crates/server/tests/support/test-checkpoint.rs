@@ -95,9 +95,28 @@ pub async fn preview(rig: &Rig, run: RunId) -> HttpReply {
 
 pub async fn restore(rig: &Rig, run: RunId, request: uuid::Uuid, paths: &[&str]) -> HttpReply {
     let path = format!("/v1/conversations/{}/restore", rig.chat);
-    let body = json!({ "request_id": request, "run_id": run, "paths": paths });
+    let dry = preview(rig, run).await;
+    let choices = selected_paths(&dry, paths);
+    let body = json!({ "request_id": request, "run_id": run, "paths": choices });
 
     rig.client.post(&path, &body).await
+}
+
+pub fn selected_paths(reply: &HttpReply, paths: &[&str]) -> Vec<serde_json::Value> {
+    let value = reply.value();
+
+    paths
+        .iter()
+        .map(|path| {
+            let identity = value["files"]
+                .as_array()
+                .and_then(|files| files.iter().find(|file| file["path"] == *path))
+                .map(|file| file["identity"].clone())
+                .unwrap_or_else(|| json!("unavailable"));
+
+            json!({ "path": path, "identity": identity })
+        })
+        .collect()
 }
 
 pub async fn undo(rig: &Rig, request: uuid::Uuid) -> HttpReply {

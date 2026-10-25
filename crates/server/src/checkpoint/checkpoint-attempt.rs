@@ -49,9 +49,11 @@ impl Checkpoints {
     /* the capture is its own task, so a timeout never kills the index fill */
     pub(super) async fn attempt(&self, job: Job, wait: Duration) -> Result<Done, CaptureFail> {
         let lock = self.chat_lock(job.chat);
+        let store_lock = self.store_lock(&job.store);
         let chat = job.chat;
         let task = tokio::spawn(async move {
             let _held = lock.lock_owned().await;
+            let _store = store_lock.read_owned().await;
 
             run_job(job).await
         });
@@ -92,13 +94,28 @@ impl Checkpoints {
             let started = Instant::now();
             let env = GitEnv::bare(live.store.dir());
             let summary = summarize(&env, &base, &tree, Deadline::after(BACKGROUND_BUDGET)).await;
+            let Some(cwd) = live.cwd.to_str() else {
+                tracing::error!("checkpoint folder is not utf-8");
+
+                return;
+            };
             let taken = Taken {
+                cwd: cwd.to_owned(),
                 tree,
                 head: None,
                 skipped: Vec::new(),
                 skipped_total: 0,
             };
-            let mut built = build(CheckpointKind::End, Ok(taken), summary.ok());
+            /* an unread summary is an error, never empty */
+            let (taken, summary) = match summary {
+                Ok(summary) => (Ok(taken), Some(summary)),
+                Err(error) => {
+                    tracing::error!(conversation_id = %chat, %error, "stand-in summary failed");
+
+                    (Err(CaptureFail::from(error)), None)
+                }
+            };
+            let mut built = build(CheckpointKind::End, taken, summary);
 
             built.facts.standin = true;
 

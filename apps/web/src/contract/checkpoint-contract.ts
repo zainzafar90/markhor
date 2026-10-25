@@ -50,9 +50,12 @@ const STATES = ["clean", "changed_since", "unavailable"] as const;
 
 export type RestoreFile = {
   path: string;
+  identity: string;
   action: (typeof ACTIONS)[number];
   state: (typeof STATES)[number];
 };
+
+export type RestoreSelection = Pick<RestoreFile, "path" | "identity">;
 
 export type RestorePreview = {
   environment_id: string;
@@ -71,26 +74,35 @@ export function readRestorePreviewRequest(value: unknown): { run_id: string } {
 export function readRestoreRequest(value: unknown): {
   request_id: string;
   run_id: string;
-  paths: string[];
+  paths: RestoreSelection[];
 } {
   const request = readExact(value, "restore_request", ["request_id", "run_id", "paths"]);
 
   return {
     request_id: readUuid(request, "request_id"),
     run_id: readUuid(request, "run_id"),
-    paths: readPaths(request.list("paths"), "restore_request.paths"),
+    paths: readRestoreSelections(request.list("paths"), "restore_request.paths"),
   };
 }
 
 export function readRestoreFiles(items: unknown[], path: string): RestoreFile[] {
   return items.map((item, index) => {
-    const file = readExact(item, `${path}[${index}]`, ["path", "action", "state"]);
+    const file = readExact(item, `${path}[${index}]`, ["path", "identity", "action", "state"]);
 
     return {
       path: file.str("path"),
+      identity: file.str("identity"),
       action: file.oneOf("action", ACTIONS),
       state: file.oneOf("state", STATES),
     };
+  });
+}
+
+export function readRestoreSelections(items: unknown[], path: string): RestoreSelection[] {
+  return items.map((item, index) => {
+    const file = readExact(item, `${path}[${index}]`, ["path", "identity"]);
+
+    return { path: file.str("path"), identity: file.str("identity") };
   });
 }
 

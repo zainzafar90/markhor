@@ -11,11 +11,13 @@
     "files": [
       {
         "path": "README.md",
+        "identity": "readme-preview-identity",
         "action": "write",
         "state": "clean"
       },
       {
         "path": "src/new.rs",
+        "identity": "new-preview-identity",
         "action": "delete",
         "state": "changed_since"
       }

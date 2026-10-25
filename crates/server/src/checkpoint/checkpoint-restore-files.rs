@@ -1,19 +1,15 @@
 use std::io;
-use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Component, Path, PathBuf};
-use std::process::Stdio;
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 
 use crate::checkpoint::git::GitEnv;
+use crate::checkpoint::restore_place::place;
 use crate::checkpoint::restore_tree::Entry;
-use crate::git::command::{Tool, command, kill_group};
+use crate::git::command::kill_group;
 
-const FILE_MODE: u32 = 0o644;
-const EXEC_MODE: u32 = 0o755;
 const WRITE_BUDGET: Duration = Duration::from_secs(60);
-const SYMLINK_MODE: &str = "120000";
 /* a lying header cannot make us allocate more */
 const FIRST_ALLOCATION: usize = 1024 * 1024;
 
@@ -77,11 +73,9 @@ pub async fn write_blobs(store: &GitEnv, root: &Path, items: &[(String, Entry)])
         return Ok(());
     }
 
-    let mut git = command(Tool::Git, &store.work_tree, &["cat-file", "--batch"]);
-
-    git.env("GIT_DIR", &store.git_dir).stdin(Stdio::piped());
-
-    let mut child = git.spawn()?;
+    let mut child = store
+        .spawn(&["cat-file", "--batch"], true)
+        .map_err(|error| io::Error::other(error.to_string()))?;
     let group = child.id();
     let wanted: String = items
         .iter()
@@ -105,7 +99,7 @@ pub async fn write_blobs(store: &GitEnv, root: &Path, items: &[(String, Entry)])
 
     kill_group(group);
 
-    let _ = child.wait().await;
+    child.wait().await?;
 
     copied.map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "writing saved files timed out"))?
 }
@@ -141,32 +135,5 @@ async fn copy_one(
         std::fs::create_dir_all(parent)?;
     }
 
-    place(&target, &content, &entry.mode)
-}
-
-fn place(target: &Path, content: &[u8], mode: &str) -> io::Result<()> {
-    let mut name = target.file_name().unwrap_or_default().to_os_string();
-
-    name.push(".zenro-restore");
-
-    let temp = target.with_file_name(name);
-
-    if mode == SYMLINK_MODE {
-        let link = String::from_utf8_lossy(content).into_owned();
-
-        let _ = std::fs::remove_file(&temp);
-        symlink(link, &temp)?;
-    } else {
-        std::fs::write(&temp, content)?;
-        std::fs::set_permissions(
-            &temp,
-            std::fs::Permissions::from_mode(if mode == "100755" {
-                EXEC_MODE
-            } else {
-                FILE_MODE
-            }),
-        )?;
-    }
-
-    std::fs::rename(&temp, target)
+    place(&target, &content, entry)
 }

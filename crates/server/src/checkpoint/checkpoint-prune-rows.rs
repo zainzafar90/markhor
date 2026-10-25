@@ -43,28 +43,12 @@ pub fn trees_to_keep(conn: &Connection, project: ProjectId) -> Result<Vec<String
          UNION
          SELECT r.safety_tree FROM checkpoint_restores r
          JOIN conversations c ON c.conversation_id = r.conversation_id
-         WHERE c.project_id = ?1 AND r.state IN ('started', 'done')",
+         WHERE c.project_id = ?1 AND r.state IN ('started', 'undoing', 'done')",
     )?;
 
     Ok(statement
         .query_map([project.to_string()], |row| row.get(0))?
         .collect::<Result<_, _>>()?)
-}
-
-pub fn project_chats(
-    conn: &Connection,
-    project: ProjectId,
-) -> Result<Vec<ConversationId>, OpError> {
-    let mut statement = conn.prepare_cached(
-        "SELECT conversation_id FROM conversations WHERE project_id = ?1 ORDER BY conversation_id",
-    )?;
-    let ids: Vec<String> = statement
-        .query_map([project.to_string()], |row| row.get(0))?
-        .collect::<Result<_, _>>()?;
-
-    ids.iter()
-        .map(|id| Ok(ConversationId(crate::command::receipt::parse_uuid(id)?)))
-        .collect()
 }
 
 pub fn project_path(conn: &Connection, project: ProjectId) -> Result<String, OpError> {
