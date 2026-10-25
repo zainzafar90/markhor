@@ -1,6 +1,6 @@
 # Zenro benchmark: webkit-gate
 
-Run 2026-10-25T14:46:57.704Z on commit `793b65a+dirty` with `pnpm bench` --quick. 6 of 69 gates failed, 4 warned.
+Run 2026-10-25T15:04:01.694Z on commit `acf42ae` with `pnpm bench` --quick. 2 of 75 gates failed, 4 warned.
 
 - Chromium: 156.0.8078.4 (Playwright, headless)
 - WebKit: Playwright WebKit 27.2 (build v2370), headless, on macOS 26.5.1 (Darwin 25.5.0); not Safari, not WKWebView
@@ -11,110 +11,119 @@ Quick run: 50,000 messages per seeded chat, 20 warm switches, 500 blocks scrolle
 
 | Scenario | Gate | Class | Target | Chrome | WebKit | Ratio | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1 | Warm switch p95 | Shared | ≤ 100 ms | 28.0 ms | 66.0 ms | 2.36× | **WARN**: ratio above 1.5× |
+| S1 | Warm switch p95 | Shared | ≤ 100 ms | 27.2 ms | 44.0 ms | 1.62× | **WARN**: ratio above 1.5× |
 | S1 | First page blocks | Shared | ≤ 100 | 100 | 100 | 1.00× | pass |
-| S1 | First page size | Shared | ≤ 256 KiB | 195.7 KiB | 195.7 KiB | 1.00× | pass |
-| S2 | Scroll FPS, average | Shared | ≥ 55 | 60.1 | 59.6 | — | pass |
+| S1 | First page size | Shared | ≤ 256 KiB | 194.5 KiB | 194.5 KiB | 1.00× | pass |
+| S2 | Scroll FPS, average | Shared | ≥ 55 | 60.1 | 60.0 | — | pass |
 | S2 | Long tasks > 50 ms, steady state | Engine-specific (Chrome: longtask observer; WebKit: rAF gap > 50 ms) | none | none | none | — | pass |
-| S3 | Event → paint p95, client A | Shared | ≤ 50 ms | 17.2 ms (851 samples) | 20.0 ms (848 samples) | 1.16× | pass |
-| S3 | Event → paint p95, client B | Shared | ≤ 50 ms | 24.0 ms (852 samples) | 32.0 ms (850 samples) | 1.33× | pass |
-| S3 | Server RSS, max | Shared | ≤ 250 MiB | 21.0 MiB | 21.8 MiB | — | pass |
-| S3 | Client A heap growth | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ +16.9 MiB (16 MiB cache cap + 15%) | 5.8 → 9.5 MiB (+3.7) | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
-| S3 | Client A heap | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ 250 MiB | 9.5 MiB | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
-| S3 | Client B heap growth | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ +16.9 MiB (16 MiB cache cap + 15%) | 5.7 → 8.5 MiB (+2.8) | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
+| S3 | Event → paint p95, client A | Shared | ≤ 50 ms | 17.0 ms (829 samples) | 19.0 ms (831 samples) | 1.12× | pass |
+| S3 | Event → paint p95, client B | Shared | ≤ 50 ms | 30.1 ms (836 samples) | 19.0 ms (826 samples) | 0.63× | pass |
+| S3 | Server RSS, max | Shared | ≤ 250 MiB | 22.0 MiB | 21.6 MiB | — | pass |
+| S3 | Client A heap growth | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ +16.9 MiB (16 MiB cache cap + 15%) | 5.8 → 9.6 MiB (+3.8) | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
+| S3 | Client A heap | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ 250 MiB | 9.6 MiB | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
+| S3 | Client B heap growth | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ +16.9 MiB (16 MiB cache cap + 15%) | 5.8 → 8.5 MiB (+2.8) | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
 | S3 | Client B heap | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ 250 MiB | 8.5 MiB | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
 | S4 | After 1 warm-up cycles heap growth | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ +16.9 MiB (16 MiB cache cap + 15%) | 6.3 → 7.5 MiB (+1.2) | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
 | S4 | After 1 warm-up cycles heap | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ 250 MiB | 7.5 MiB | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
 | S4 | Switch and reconnect cycles done during S3 | Shared | 10 | 10 | 10 | — | pass |
-| S5 | Bytes on reconnect after 15 s offline | Shared | ≤ 2 × missed event bytes + 16 KiB | 539.8 KiB for 521.7 KiB missed (1.03×) | 545.6 KiB for 523.7 KiB missed (1.04×) | — | pass |
-| S6 | Cold open → first painted rows, with snapshot | Shared | ≤ 400 ms | 50.9 ms (median of 3) | 88.0 ms (median of 3) | 1.73× | **WARN**: ratio above 1.5× |
-| S6 | Cold open → first painted rows, without snapshot | Shared | ≤ 800 ms | 96.1 ms (median of 3) | 134.0 ms (median of 3) | 1.39× | pass |
-| S7 | Warm switch p95, click at frame start → painted | Shared | ≤ 16 ms | 16.0 ms (20 switches) | 61.0 ms (20 switches) ✗ | 3.81× | **FAIL**: WebKit misses the absolute target |
-| S7 | Preloaded switch p95 (hover 300 ms, then click) | Shared | ≤ 50 ms | 14.0 ms (14 switches) | 29.0 ms (14 switches) | 2.07× | **WARN**: ratio above 1.5× |
-| S8 | Probe self-check: sees a scroll set in a later observer pass | Shared | ≥ 90% of ≥ 30 frames | 60 of 60 | 52 of 52 | — | pass |
+| S5 | Bytes on reconnect after 15 s offline | Shared | ≤ 2 × missed event bytes + 16 KiB | 531.6 KiB for 513.3 KiB missed (1.04×) | 535.1 KiB for 513.0 KiB missed (1.04×) | — | pass |
+| S6 | Cold open → first painted rows, with snapshot | Shared | ≤ 400 ms | 39.6 ms (median of 3) | 70.0 ms (median of 3) | 1.77× | **WARN**: ratio above 1.5× |
+| S6 | Cold open → first painted rows, without snapshot | Shared | ≤ 800 ms | 87.0 ms (median of 3) | 114.0 ms (median of 3) | 1.31× | pass |
+| S7 | Warm switch p95, click at frame start → painted | Shared | ≤ 16 ms | 13.3 ms (20 switches) | 42.0 ms (20 switches) ✗ | 3.16× | **FAIL**: WebKit misses the absolute target |
+| S7 | Preloaded switch p95 (hover 300 ms, then click) | Shared | ≤ 50 ms | 14.6 ms (14 switches) | 27.0 ms (14 switches) | 1.85× | **WARN**: ratio above 1.5× |
+| S8 | Probe self-check: sees a scroll set in a later observer pass | Shared | ≥ 90% of ≥ 30 frames | 60 of 60 | 50 of 50 | — | pass |
 | S8 | Frames off the bottom right after send (last layout pass) | Shared | 0 | 0 of 90 (worst 0 px) | 0 of 90 (worst 0 px) | — | pass |
-| S8 | Frames off the bottom while following a stream (last layout pass) | Shared | 0 | 0 of 241 (worst 0 px) | 0 of 240 (worst 0 px) | — | pass |
+| S8 | Frames off the bottom while following a stream (last layout pass) | Shared | 0 | 0 of 240 (worst 0 px) | 0 of 240 (worst 0 px) | — | pass |
 | S8 | Every row rewraps at once while following: stays at the bottom | Shared | 0 frames off, gap ≤ 2 px after | 0 of 90 off (worst 0 px), gap after 0 px | 0 of 90 off (worst 0 px), gap after 0 px | — | pass |
-| S8 | Newest row and Working line on screen, not overlapping, while streaming | Shared | 0 overlapping, 0 missing | 0 overlapping of 241 valid, 0 missing | 0 overlapping of 240 valid, 0 missing | — | pass |
+| S8 | Newest row and Working line on screen, not overlapping, while streaming | Shared | 0 overlapping, 0 missing | 0 overlapping of 240 valid, 0 missing | 0 overlapping of 240 valid, 0 missing | — | pass |
 | S8 | Scrolled up during a stream: a visible row holds its screen position | Shared | ≤ 1 px drift over 1 s | 0 px | 0 px | — | pass |
 | S8 | Scrolled up during a stream: stays away from the bottom | Shared | gap ≥ 250 px after 1 s | 1502 px | 1502 px | — | pass |
 | S17 | Chat column with the panel open, 1400 to 700 px | Shared | ≥ 480 px beside a column, else a sheet | 0 of 21 squeezed, 0 without a panel, narrowest beside a column 484 px | 0 of 21 squeezed, 0 without a panel, narrowest beside a column 484 px | — | pass |
-| S17 | Frames off the bottom while following a stream through the sweep | Shared | 0, gap ≤ 2 px after | 0 of 377 (worst 0 px), gap after 0 px | 0 of 378 (worst 0 px), gap after 0 px | — | pass |
+| S17 | Frames off the bottom while following a stream through the sweep | Shared | 0, gap ≤ 2 px after | 0 of 376 (worst 0 px), gap after 0 px | 0 of 378 (worst 0 px), gap after 0 px | — | pass |
 | S17 | Pinned and idle, the window gets shorter: stays at the bottom | Shared | worst gap ≤ 2 px | 0 px | 0 px | — | pass |
-| S17 | Scrolled up, widening 700 to 1400 px: a visible row holds its place | Shared | ≤ 1 px drift, not pulled back to the bottom | 0 px over 276 frames, gap after 131 px | 0 px over 269 frames, gap after 131 px | — | pass |
-| S17 | Shell boxes settle in the frame of each resize | Shared | longest run of moving frames ≤ 1 | 1 (378 frames) | 1 (379 frames) | — | pass |
-| S17 | Main-thread task through the sweep (Chromium trace) | Engine-specific (Chrome: trace tasks; WebKit: worst rAF gap − 1 frame) | ≤ 16 ms | worst 6.3 ms, 0 over of 5968 | worst 9.3 ms, 0 over of 378 | — | pass |
-| S17 | Panel open to first paint | Shared | ≤ 100 ms | worst 16.0 ms of 2 | worst 15.0 ms of 2 | 0.94× | pass |
-| S13 | Typing stops → count painted ("turn 2", 5817/6111) | Shared | < 150 ms | 146.3 ms (8 samples) | 141.0 ms (8 samples) | 0.96× | pass |
-| S13 | Same, 3-letter word ("seq", 22182/22445) | Shared | < 150 ms | 88.4 ms (8 samples) | 133.0 ms (8 samples) | 1.50× | **WARN**: ratio above 1.5× |
+| S17 | Scrolled up, widening 700 to 1400 px: a visible row holds its place | Shared | ≤ 1 px drift, not pulled back to the bottom | 0 px over 275 frames, gap after 131 px | 0 px over 267 frames, gap after 131 px | — | pass |
+| S17 | Shell boxes settle in the frame of each resize | Shared | longest run of moving frames ≤ 1 | 1 (377 frames) | 1 (379 frames) | — | pass |
+| S17 | Main-thread task through the sweep (Chromium trace) | Engine-specific (Chrome: trace tasks; WebKit: worst rAF gap − 1 frame) | ≤ 16 ms | worst 5.0 ms, 0 over of 5893 | worst 13.3 ms, 0 over of 379 | — | pass |
+| S17 | Panel open to first paint | Shared | ≤ 100 ms | worst 18.0 ms of 2 | worst 17.0 ms of 2 | 0.94× | pass |
+| S13 | Typing stops → count painted ("turn 2", 5817/6111) | Shared | < 150 ms | 111.7 ms (8 samples) | 107.0 ms (8 samples) | 0.96× | pass |
+| S13 | Same, 3-letter word ("seq", 22167/22434) | Shared | < 150 ms | 77.2 ms (8 samples) | 90.0 ms (8 samples) | 1.17× | pass |
 | S13 | First find reply on the wire | Shared | < 64 KiB | 24.2 KiB | 24.2 KiB | — | pass |
-| S13 | Enter → match painted, loaded | Shared | < 100 ms | 32.4 ms (20 samples) | 35.0 ms (20 samples) | 1.08× | pass |
-| S13 | Enter → match painted, page load | Shared | < 250 ms | 57.3 ms (8 samples) | 74.0 ms (8 samples) | 1.29× | pass |
-| S13 | DOM nodes touched per step (not row mounting) | Shared | ≤ 40 | 2 | 3 | — | pass |
+| S13 | Enter → match painted, loaded | Shared | < 100 ms | 32.5 ms (20 samples) | 39.0 ms (20 samples) | 1.20× | pass |
+| S13 | Enter → match painted, page load | Shared | < 250 ms | 62.0 ms (8 samples) | 88.0 ms (8 samples) | 1.42× | pass |
+| S13 | DOM nodes touched per step (not row mounting) | Shared | ≤ 40 | 2 | 2 | — | pass |
 | S13 | Long tasks > 50 ms over the Enter run | Engine-specific (Chrome: longtask observer; WebKit: rAF gap > 50 ms) | none | none | none | — | pass |
-| S13 | Scroll FPS with highlights on | Shared | ≥ 55 | 60.1 | 59.5 | — | pass |
-| S13 | Long tasks while scrolling with highlights | Engine-specific (Chrome: longtask observer; WebKit: rAF gap > 50 ms) | none | none | 1, longest 51.0 ms ✗ | — | **FAIL**: WebKit misses the absolute target |
-| S14 | Chat ready → strip painted | Shared | < 50 ms | 30.0 ms (4 samples) | 105.0 ms (4 samples) ✗ | 3.50× | **FAIL**: WebKit misses the absolute target |
+| S13 | Scroll FPS with highlights on | Shared | ≥ 55 | 60.1 | 59.9 | — | pass |
+| S13 | Long tasks while scrolling with highlights | Engine-specific (Chrome: longtask observer; WebKit: rAF gap > 50 ms) | none | none | none | — | pass |
+| S14 | Chat ready → strip painted | Shared | < 50 ms | 29.4 ms (4 samples) | 35.0 ms (4 samples) | 1.19× | pass |
 | S14 | Strip DOM nodes (89 marks, pitch ≥ 6.0 px) | Shared | ≤ 400, pitch ≥ 6 px | 90 | 90 | — | pass |
-| S14 | Heap with strip vs without | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ +1 MiB | -0.01 MiB | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
-| S14 | Click → turn painted, loaded | Shared | < 100 ms | 16.9 ms (4 samples) | 19.0 ms (4 samples) | 1.12× | pass |
-| S14 | Click → turn painted, page load | Shared | < 250 ms | 44.3 ms (4 samples) | 131.0 ms (4 samples) | 2.96× | **FAIL**: ratio above 2.5× |
-| S14 | Strip renders per streamed token (10 s stream) | Shared | 0 renders that change no mark | 0 idle of 1 renders | 0 idle of 0 renders | — | pass |
-| S13 | Event → paint p95 with find open on a matching stream | Shared | ≤ 50 ms | 17.2 ms (136 samples) | 19.0 ms (137 samples) | 1.10× | pass |
-| S13 | Streamed matches counted; view kept following | Shared | total grows, at bottom | 4 → 15, at bottom | 4 → 15, left bottom ✗ | — | **FAIL**: WebKit misses the absolute target |
+| S14 | Heap with strip vs without | Chrome-only, n/a on WebKit (CDP JS heap; WebKit has WebContent footprint rows) | ≤ +1 MiB | +0.32 MiB | n/a on WebKit | — | pass: n/a on WebKit (allowlisted: JS heap) |
+| S14 | Click → turn painted, loaded | Shared | < 100 ms | 17.3 ms (4 samples) | 19.0 ms (4 samples) | 1.10× | pass |
+| S14 | Click → turn painted, page load | Shared | < 250 ms | 44.1 ms (4 samples) | 68.0 ms (4 samples) | 1.54× | **WARN**: ratio above 1.5× |
+| S14 | Strip renders per streamed token (10 s stream) | Shared | 0 renders that change no mark | 0 idle of 0 renders | 0 idle of 0 renders | — | pass |
+| S13 | Event → paint p95 with find open on a matching stream | Shared | ≤ 50 ms | 16.9 ms (135 samples) | 18.0 ms (135 samples) | 1.07× | pass |
+| S13 | Streamed matches counted; view kept following | Shared | total grows, at bottom | 4 → 15, at bottom | 4 → 15, at bottom | — | pass |
 | S14 | Long tasks while streaming with find and strip | Engine-specific (Chrome: longtask observer; WebKit: rAF gap > 50 ms) | none | none | none | — | pass |
-| S4 | Proxy cut → connected again p95, under load | Shared | ≤ 30000 ms | 1309.0 ms (10 cycles) | 1327.0 ms (10 cycles) | 1.01× | pass |
+| S4 | Proxy cut → connected again p95, under load | Shared | ≤ 30000 ms | 1292.0 ms (10 cycles) | 1398.0 ms (10 cycles) | 1.08× | pass |
 | S6 | Reopens whose first paint was the IndexedDB snapshot | Engine-specific (one-time WebKit check) | ≥ 1 of the runs | WebKit only | 0 of 3 (phases: ready, ready, ready) ✗ | — | **FAIL**: WebKit misses the absolute target |
-| S3 | Client A WebContent footprint, warm-up and end of 5 streams | Engine-specific (WebContent process footprint, stands in for JS heap) | ≤ 700 MiB | WebKit only | 238.7 MiB (116.0 MiB → 238.7 MiB) | — | pass |
-| S3 | Client B WebContent footprint, warm-up and end of 5 streams | Engine-specific (WebContent process footprint, stands in for JS heap) | ≤ 700 MiB | WebKit only | 234.4 MiB (116.1 MiB → 234.4 MiB) | — | pass |
-| S4 | WebContent footprint growth after 10 cycles | Engine-specific (WebContent process footprint, stands in for JS heap) | ≤ +35 MiB | WebKit only | 119.3 MiB → 131.3 MiB (+12.0 MiB) | — | pass |
+| S3 | Client A WebContent footprint, warm-up and end of 5 streams | Engine-specific (WebContent process footprint, stands in for JS heap) | ≤ 700 MiB | WebKit only | 269.0 MiB (114.4 MiB → 269.0 MiB) | — | pass |
+| S3 | Client B WebContent footprint, warm-up and end of 5 streams | Engine-specific (WebContent process footprint, stands in for JS heap) | ≤ 700 MiB | WebKit only | 239.5 MiB (116.8 MiB → 239.5 MiB) | — | pass |
+| S4 | WebContent footprint growth after 10 cycles | Engine-specific (WebContent process footprint, stands in for JS heap) | ≤ +35 MiB | WebKit only | 125.4 MiB → 133.3 MiB (+7.9 MiB) | — | pass |
 | B8 | Platform features: color-mix, :has(), dvh, module worker, IndexedDB, ResizeObserver | Engine-specific (one-time WebKit check) | all present | WebKit only | 6 of 6 | — | pass |
-| B8 | WebContent killed mid-stream: the reopen paints and reconnects | Engine-specific (one-time WebKit check) | ≤ 400 ms, connected | WebKit only | 108.0 ms (ready), connected | — | pass |
+| B8 | WebContent killed mid-stream: the reopen paints and reconnects | Engine-specific (one-time WebKit check) | ≤ 400 ms, connected | WebKit only | 103.0 ms (ready), connected | — | pass |
 | B8 | Chrome A and WebKit B on one chat: both paint the stream, same text | Engine-specific (one-time WebKit check) | both paint, same text | WebKit only | 51 / 51 paints, same text | — | pass |
-| S11 | Keystroke → paint p95, menu closed, frame-aligned | Shared | ≤ 16 ms | 3.1 ms (100 samples) | 3.0 ms (100 samples) | 0.97× | pass |
-| S11 | `/` → menu rows painted p95, cached list | Shared | ≤ 50 ms | 12.8 ms (20 samples) | 14.0 ms (20 samples) | 1.09× | pass |
-| S11 | ArrowUp → recalled prompt painted p95, frame-aligned | Shared | ≤ 16 ms | 3.1 ms (50 samples) | 2.0 ms (50 samples) | 0.65× | pass |
-| S11 | Stash save → box cleared p95, local server | Shared | ≤ 300 ms | 30.4 ms (10 samples) | 14.0 ms (10 samples) | 0.46× | pass |
-| S12 | `@` query → rows p95, 100k-file repo, warm | Shared | ≤ 100 ms | 12.0 ms (50 samples) | 13.0 ms (50 samples) | 1.08× | pass |
-| S12 | `@` first query → rows, cold index, worst run | Shared | ≤ 500 ms | 360.1 ms (3 runs) | 382.0 ms (3 runs) | 1.06× | pass |
+| S15 | First page, Claude, 5000 + one 100 MB (50 rows) | Shared | ≤ 300 ms, every run | 15.0 ms worst of 5 | 15.0 ms worst of 5 | — | pass |
+| S15 | First page, Codex, 5000 rollouts (50 rows) | Shared | ≤ 300 ms, every run | 37.2 ms worst of 5 | 37.2 ms worst of 5 | — | pass |
+| S15 | Import the 100 MB session | Shared | ≤ 1500 ms | 76.2 ms | 76.2 ms | — | pass |
+| S15 | Server RSS growth during that import | Shared | ≤ 64 MiB | 0.5 MiB | 0.5 MiB | — | pass |
+| S16 | Snapshot applied, 100 rows open (p95 of the 50 heaviest tasks) | Engine-specific (Chrome: trace tasks; WebKit: rAF gaps − 1 frame) | ≤ 8 ms | 2.2 ms, worst 3.3 ms | 3.3 ms, worst 10.3 ms | — | pass |
+| S16 | Long tasks > 50 ms while 50 snapshots land | Engine-specific (Chrome: longtask observer; WebKit: rAF gap > 50 ms) | none | none | none | — | pass |
+| S11 | Keystroke → paint p95, menu closed, frame-aligned | Shared | ≤ 16 ms | 3.3 ms (100 samples) | 3.0 ms (100 samples) | 0.91× | pass |
+| S11 | `/` → menu rows painted p95, cached list | Shared | ≤ 50 ms | 14.1 ms (20 samples) | 12.0 ms (20 samples) | 0.85× | pass |
+| S11 | ArrowUp → recalled prompt painted p95, frame-aligned | Shared | ≤ 16 ms | 3.5 ms (50 samples) | 3.0 ms (50 samples) | 0.86× | pass |
+| S11 | Stash save → box cleared p95, local server | Shared | ≤ 300 ms | 31.4 ms (10 samples) | 13.0 ms (10 samples) | 0.41× | pass |
+| S12 | `@` query → rows p95, 100k-file repo, warm | Shared | ≤ 100 ms | 13.1 ms (50 samples) | 14.0 ms (50 samples) | 1.07× | pass |
+| S12 | `@` first query → rows, cold index, worst run | Shared | ≤ 500 ms | 326.3 ms (3 runs) | 306.0 ms (3 runs) | 0.94× | pass |
 | S12 | File-list requests during warm queries | Shared | 0 | 0 | 0 | — | pass |
 | S12 | Cut results say so | Shared | a note | Searching the first 25,000 files only | Searching the first 25,000 files only | — | pass |
-| S12 | Server RSS with an `@` listing | Shared | ≤ 250 MiB | 23.9 MiB | 23.0 MiB | — | pass |
+| S12 | Server RSS with an `@` listing | Shared | ≤ 250 MiB | 22.9 MiB | 23.0 MiB | — | pass |
 
 ## Other numbers
 
 | Scenario | What | Chrome | WebKit |
 | --- | --- | --- | --- |
-| S1 | Cold open (navigation → painted) | 537.0 ms | 360.0 ms |
-| S1 | Cold switch to the second chat | 35.4 ms | 50.0 ms |
-| S1 | Warm switch p50 / max | 23.4 ms / 29.8 ms (20 switches) | 57.0 ms / 70.0 ms (20 switches) |
-| S2 | Scroll run | 596 blocks of 600 loaded, 10.0 s, 16273 px/s, 602 frames | 596 blocks of 600 loaded, 10.0 s, 16471 px/s, 598 frames |
-| S3 | Event → paint p50 / max, A and B | 10.0 ms / 45.1 ms; 13.2 ms / 26.8 ms | 12.0 ms / 57.0 ms; 14.0 ms / 32.0 ms |
-| S3 | Server RSS mean / samples | 19.7 MiB / 60 | 20.8 MiB / 60 |
-| S3 | JS heap A, B (after warm-up → end) | 5.8 MiB → 9.5 MiB; 5.7 MiB → 8.5 MiB | 116.0 MiB → 238.7 MiB; 116.1 MiB → 234.4 MiB (WebContent footprint) |
-| S4 | Switch p95 / reconnect p95 under load | 28.0 ms / 1309.0 ms | 21.0 ms / 1327.0 ms |
-| S4 | JS heap A (after warm-up → end) | 6.3 MiB → 7.5 MiB | 119.3 MiB → 131.3 MiB (WebContent footprint) |
-| S5 | Missed events / catch-up time / requests | 1265 / 105.0 ms / /v1/peers, /v1/conversations, /v1/projects, /v1/worktrees, /v1/settings/warm-chats, /v1/conversations/01a1738b-6b36-7266-9487-b749a3973ba6/usage, /v1/events | 1270 / 112.0 ms / /v1/peers, /v1/conversations, /v1/projects, /v1/worktrees, /v1/conversations/01a1738c-ed21-727d-b1e9-bba45aea10c9/usage, /v1/events, /v1/settings/warm-chats |
-| S6 | Cold open runs, ms (without / with snapshot) | 109, 96, 96 / 51, 42, 53 | 141, 134, 133 / 93, 87, 88 |
+| S1 | Cold open (navigation → painted) | 108.0 ms | 221.0 ms |
+| S1 | Cold switch to the second chat | 19.0 ms | 26.0 ms |
+| S1 | Warm switch p50 / max | 22.6 ms / 29.4 ms (20 switches) | 42.0 ms / 51.0 ms (20 switches) |
+| S2 | Scroll run | 596 blocks of 600 loaded, 10.0 s, 16573 px/s, 602 frames | 529 blocks of 600 loaded, 10.0 s, 15165 px/s, 601 frames |
+| S3 | Event → paint p50 / max, A and B | 8.9 ms / 34.0 ms; 13.5 ms / 30.1 ms | 11.0 ms / 39.0 ms; 15.0 ms / 31.0 ms |
+| S3 | Server RSS mean / samples | 19.6 MiB / 60 | 19.9 MiB / 60 |
+| S3 | JS heap A, B (after warm-up → end) | 5.8 MiB → 9.6 MiB; 5.8 MiB → 8.5 MiB | 114.4 MiB → 269.0 MiB; 116.8 MiB → 239.5 MiB (WebContent footprint) |
+| S4 | Switch p95 / reconnect p95 under load | 20.2 ms / 1292.0 ms | 48.0 ms / 1398.0 ms |
+| S4 | JS heap A (after warm-up → end) | 6.3 MiB → 7.5 MiB | 125.4 MiB → 133.3 MiB (WebContent footprint) |
+| S5 | Missed events / catch-up time / requests | 1243 / 106.0 ms / /v1/peers, /v1/conversations, /v1/projects, /v1/settings/warm-chats, /v1/worktrees, /v1/conversations/01a1739a-708d-7d0d-b40b-e504f94b95ec/import, /v1/conversations/01a1739a-708d-7d0d-b40b-e504f94b95ec/usage, /v1/events | 1242 / 104.0 ms / /v1/peers, /v1/conversations, /v1/settings/warm-chats, /v1/conversations/01a1739b-f460-7fc5-9ca0-65b204495008/import, /v1/projects, /v1/conversations/01a1739b-f460-7fc5-9ca0-65b204495008/usage, /v1/worktrees, /v1/events |
+| S6 | Cold open runs, ms (without / with snapshot) | 87, 87, 87 / 35, 40, 51 | 106, 116, 114 / 66, 76, 70 |
 | S6 | Reopens whose first paint was the snapshot | 3 of 3 (phases: syncing, syncing, syncing) | 0 of 3 (phases: ready, ready, ready) |
-| S7 | Warm switch, frame start → painted, p50 / max | 13.2 ms / 18.7 ms | 55.0 ms / 66.0 ms |
-| S7 | Preloaded switch p50 / max | 12.4 ms / 14.0 ms | 20.0 ms / 29.0 ms |
+| S7 | Warm switch, frame start → painted, p50 / max | 12.7 ms / 13.4 ms | 23.0 ms / 44.0 ms |
+| S7 | Preloaded switch p50 / max | 13.2 ms / 14.6 ms | 24.0 ms / 27.0 ms |
 | S7 | Hovers that started the target's page load | 14 of 14 | 14 of 14 |
-| S7 | Cold switch without hover, p50 / p95 (for comparison) | 25.9 ms / 28.2 ms (14 switches) | 23.0 ms / 42.0 ms (14 switches) |
-| S8 | Painted frames where the transcript shrank | 0 of 241 (worst 0 px) | 0 of 240 (worst 0 px) |
-| S13 | Count runs (ms) | 146, 111, 107, 115, 110, 96, 115, 114 | 130, 141, 134, 111, 120, 114, 126, 135 |
+| S7 | Cold switch without hover, p50 / p95 (for comparison) | 27.1 ms / 27.6 ms (14 switches) | 44.0 ms / 47.0 ms (14 switches) |
+| S8 | Painted frames where the transcript shrank | 0 of 240 (worst 0 px) | 0 of 240 (worst 0 px) |
+| S13 | Count runs (ms) | 112, 91, 109, 102, 106, 95, 90, 88 | 101, 91, 96, 105, 104, 100, 107, 101 |
 | S13 | Enter samples loaded / page load; old-match steps without a load | 20 / 8; 0 | 20 / 8; 0 |
-| S14 | Strip first paint runs (ms) | 30, 24, 6, 25 | 105, 31, 35, 31 |
+| S14 | Strip first paint runs (ms) | 29, 17, 17, 12 | 35, 29, 28, 35 |
 | S14 | Click samples loaded / page load | 4 / 4 | 4 / 4 |
-| S14 | Heap with / without strip | 5.3 / 5.3 MiB | 167.1 / 121.3 MiB (WebContent footprint) |
+| S14 | Heap with / without strip | 4.9 / 4.6 MiB | 162.1 / 125.7 MiB (WebContent footprint) |
 | S13 | Find while streaming: matches before → after | 4 → 15 | 4 → 15 |
-| S5 | Reconnect bytes, CDP body count (cross-check of the proxy) | 529.5 KiB | n/a on webkit |
+| S5 | Reconnect bytes, CDP body count (cross-check of the proxy) | 521.2 KiB | n/a on webkit |
+| S15 | Codex, a project with none of 5000 rollouts (reads every head) | 136.0 ms worst | 136.0 ms worst |
+| S15 | Fixture: Claude in the project folder, 1 in 10 Codex rollouts | seeded in 1207 ms; files sit in the page cache | seeded in 1207 ms; files sit in the page cache |
+| S16 | Counter changes painted for 50 snapshots | 50 | 50 |
 | S11 | Blocks loaded in the typing chat | 2100 | 2100 |
-| S11 | Keystroke → paint raw p50 / p95 (vsync wait included) | 15.7 ms / 16.4 ms | 15.0 ms / 17.0 ms |
-| S11 | ArrowUp recall raw p50 / p95 | 13.1 ms / 13.5 ms | 12.0 ms / 14.0 ms |
+| S11 | Keystroke → paint raw p50 / p95 (vsync wait included) | 15.5 ms / 17.5 ms | 15.0 ms / 17.0 ms |
+| S11 | ArrowUp recall raw p50 / p95 | 12.6 ms / 14.4 ms | 10.0 ms / 12.0 ms |
 | S12 | Repo files / listing bytes | 100000 / 684 KiB | 100000 / 650 KiB |
-| S12 | `@` warm p50 / p95 | 9.2 ms / 12.0 ms | 10.0 ms / 13.0 ms |
-| S12 | `@` cold runs | 327.2 ms, 324.8 ms, 360.1 ms | 382.0 ms, 303.0 ms, 321.0 ms |
+| S12 | `@` warm p50 / p95 | 12.5 ms / 13.1 ms | 11.0 ms / 14.0 ms |
+| S12 | `@` cold runs | 326.3 ms, 265.1 ms, 264.2 ms | 306.0 ms, 258.0 ms, 304.0 ms |
 
 ## Machine
 
@@ -142,4 +151,6 @@ Quick run: 50,000 messages per seeded chat, 20 warm switches, 500 blocks scrolle
 - **Reconnect and wire bytes:** counted in the loopback proxy (server → browser wire bytes, headers and chunk framing included) on both engines; Chromium's CDP body count is kept as a note.
 - **WebKit memory:** `footprint` of the page's WebContent process (no CDP, no `performance.memory`, no forced GC); the JS heap gates are n/a on WebKit (allowlisted) and footprint gates stand in.
 - **WebKit long tasks:** no Long Tasks API, so a `requestAnimationFrame` gap over 50 ms counts as one; S17's trace becomes the worst rAF gap minus one frame. WebKit's clock is coarsened to 1 ms.
+- **S7 on WebKit:** the click is a script `click()` inside a `requestAnimationFrame` callback on both engines, so the frame-start assumption does not depend on how the engine delivers real input.
+- **B8 checks (WebKit rows):** platform features in a routed page, a `SIGKILL` of the page's WebContent process mid-stream then a reopen in the same context, and a Chrome A + WebKit B pair on one chat.
 - **WebKit build:** Playwright's WebKit (MiniBrowser), headless. Not Safari, not WKWebView; no iOS memory limits, touch momentum or on-screen keyboard.
