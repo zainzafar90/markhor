@@ -3,21 +3,25 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use rusqlite::{Connection, Transaction, TransactionBehavior};
-use tokio::sync::watch;
+use tokio::sync::{Semaphore, watch};
 use zenro_contract::ids::Seq;
 
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;
-use crate::store::open::{EnvironmentMeta, open_reader, open_writer, validate_existing};
+use crate::store::open::{EnvironmentMeta, open_writer, validate_existing};
 
 const OP_TIMEOUT: Duration = Duration::from_secs(10);
 const READER_POOL_SIZE: usize = 4;
+
+#[path = "../find/find-reader.rs"]
+mod find_reader;
 
 /* one writer; acknowledged only after COMMIT */
 #[derive(Clone)]
 pub struct Store {
     writer: Arc<Mutex<Connection>>,
     readers: Arc<Mutex<Vec<Connection>>>,
+    read_slots: Arc<Semaphore>,
     head: Arc<watch::Sender<Seq>>,
     path: PathBuf,
     meta: EnvironmentMeta,
@@ -36,6 +40,7 @@ impl Store {
             Ok(Self {
                 writer: Arc::new(Mutex::new(writer)),
                 readers: Arc::new(Mutex::new(Vec::new())),
+                read_slots: Arc::new(Semaphore::new(READER_POOL_SIZE)),
                 head: Arc::new(watch::channel(head).0),
                 path,
                 meta,
@@ -91,26 +96,7 @@ impl Store {
         T: Send + 'static,
         F: FnOnce(&mut Connection) -> Result<T, OpError> + Send + 'static,
     {
-        let readers = self.readers.clone();
-        let path = self.path.clone();
-
-        run_blocking(move || {
-            let pooled = lock_store(&readers)?.pop();
-            let mut conn = match pooled {
-                Some(conn) => conn,
-                None => open_reader(&path)?,
-            };
-
-            let result = op(&mut conn);
-            let mut pool = lock_store(&readers)?;
-
-            if pool.len() < READER_POOL_SIZE {
-                pool.push(conn);
-            }
-
-            result
-        })
-        .await
+        find_reader::read(self, op).await
     }
 }
 
@@ -144,3 +130,11 @@ where
         Ok(Ok(result)) => result,
     }
 }
+
+#[cfg(test)]
+#[path = "../find/find-reader-tests.rs"]
+mod find_reader_tests;
+
+#[cfg(test)]
+#[path = "../find/find-reader-http-tests.rs"]
+mod find_reader_http_tests;
