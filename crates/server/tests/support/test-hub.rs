@@ -1,0 +1,71 @@
+use std::path::Path;
+use std::sync::Arc;
+
+use clap::Parser;
+use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_server::{Cli, CliCommand, run_admin};
+
+use crate::support::client::Client;
+use crate::support::server::TestServer;
+
+/* a hub server forwarding to one peer, the mac */
+pub struct Hub {
+    pub hub: TestServer,
+    pub mac: TestServer,
+}
+
+impl Hub {
+    pub fn start(root: &Path, mac_adapter: Arc<FakeAdapter>) -> Self {
+        let mac = TestServer::start(&root.join("mac"), mac_adapter);
+        let hub = TestServer::start(&root.join("hub"), FakeAdapter::new(Barriers::new()));
+        let token = zenro(&["device", "add", "hub", "--data-dir", dir(&mac.data_dir)]).unwrap();
+
+        add_peer(root, &hub, "mac", &format!("http://{}", mac.addr), &token);
+
+        Self { hub, mac }
+    }
+
+    /* every path goes to the mac through the hub */
+    pub fn through(&self, peer: &str) -> Client {
+        Client {
+            prefix: format!("/v1/peers/{peer}"),
+            ..self.hub.client()
+        }
+    }
+}
+
+pub fn add_peer(root: &Path, hub: &TestServer, name: &str, url: &str, token: &str) {
+    let token_file = root.join(format!("{name}.token"));
+
+    std::fs::write(&token_file, token).unwrap();
+
+    let data_dir = dir(&hub.data_dir);
+    let token_file = dir(&token_file);
+    let args = [
+        "peer",
+        "add",
+        name,
+        url,
+        "--token-file",
+        token_file,
+        "--data-dir",
+        data_dir,
+    ];
+
+    zenro(&args).unwrap();
+}
+
+/* runs one admin command in process */
+pub fn zenro(args: &[&str]) -> Result<String, String> {
+    let cli = Cli::try_parse_from(std::iter::once("zenro").chain(args.iter().copied()))
+        .map_err(|error| error.to_string())?;
+
+    match cli.command {
+        CliCommand::Admin(command) => run_admin(command),
+        CliCommand::Serve(_) => Err("not an admin command".to_owned()),
+    }
+}
+
+pub fn dir(path: &Path) -> &str {
+    path.to_str().unwrap()
+}

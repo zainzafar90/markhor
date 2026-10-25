@@ -21,6 +21,7 @@ async fn every_api_route_needs_the_bearer_token() {
     let wrong = Client {
         addr: server.addr,
         token: Some("0".repeat(64)),
+        prefix: String::new(),
     };
     let body = json!({ "conversation_id": ConversationId::new_v7() });
 

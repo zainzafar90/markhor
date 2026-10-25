@@ -147,6 +147,7 @@ impl TestServer {
         Client {
             addr: self.addr,
             token: Some(self.token.clone()),
+            prefix: String::new(),
         }
     }
 
@@ -154,6 +155,7 @@ impl TestServer {
         Client {
             addr: self.addr,
             token: None,
+            prefix: String::new(),
         }
     }
 
