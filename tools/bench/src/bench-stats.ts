@@ -25,6 +25,17 @@ export function growthPercent(before: number, after: number): number {
   return ((after - before) / before) * 100;
 }
 
+/* one run after another, never at once */
+export async function repeat<T>(runs: number, one: (run: number) => Promise<T>): Promise<T[]> {
+  const samples: T[] = [];
+
+  for (let run = 0; run < runs; run += 1) {
+    samples.push(await one(run));
+  }
+
+  return samples;
+}
+
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

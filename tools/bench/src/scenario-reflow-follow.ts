@@ -1,7 +1,7 @@
 import type { Browser } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
-import { openClient } from "./bench-browser.ts";
+import { withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { samplePaintedFrames } from "./page-paint-sampler.ts";
@@ -44,9 +44,7 @@ export async function runReflowFollow(
   server: ZenroServer,
 ): Promise<ReflowFollowResult> {
   const id = await createConversation(server, "Reflow follow chat");
-  const client = await openClient(browser, server, id);
-
-  try {
+  return withClient(browser, server, id, async (client) => {
     await sendText(server, id, `First ${LONG_MESSAGE}[fake:stream=1@300]`);
     await client.page
       .locator(".run-worked, .transcript-end")
@@ -76,7 +74,5 @@ export async function runReflowFollow(
       worstGapPx: sample.worst,
       gapAfterPx: await client.page.evaluate(gapNow),
     };
-  } finally {
-    await client.close();
-  }
+  });
 }

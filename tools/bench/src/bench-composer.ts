@@ -1,11 +1,11 @@
-import { openClient } from "./bench-browser.ts";
+import { withClient } from "./bench-browser.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { eachEngine, firstFailure, type EngineBrowser, type PerEngine } from "./bench-engine.ts";
 import type { Gate } from "./bench-gate-builders.ts";
 import { composerGates, composerNotes, type ComposerResults } from "./bench-gates-composer.ts";
 import type { Note } from "./bench-notes.ts";
 import type { Sizes } from "./bench-options.ts";
-import { seedHistory, startZenro, type Artifacts } from "./bench-server.ts";
+import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import { runComposer, type ComposerResult } from "./scenario-composer.ts";
 import { runMention, withMentionRepo } from "./scenario-mention.ts";
 
@@ -18,23 +18,16 @@ function typingScenario(lanes: readonly EngineBrowser[], artifacts: Artifacts, s
     console.log(`bench: S11 seeding 1 chat x ${sizes.composerMessages} messages`);
 
     const [chat = ""] = await seedHistory(artifacts, dir, sizes.composerMessages, 1);
-    const server = await startZenro(artifacts, dir);
-
-    try {
-      return await eachEngine(lanes, async (browser) => {
-        const client = await openClient(browser, server, chat);
-
-        try {
+    const typing = (server: ZenroServer) =>
+      eachEngine(lanes, (browser) =>
+        withClient(browser, server, chat, (client) => {
           console.log("bench: S11 typing, / menu, ArrowUp recall, stash");
 
-          return await runComposer(client, sizes.keystrokes);
-        } finally {
-          await client.close();
-        }
-      });
-    } finally {
-      await server.stop();
-    }
+          return runComposer(client, sizes.keystrokes);
+        }),
+      );
+
+    return withServer(artifacts, typing, dir);
   });
 }
 

@@ -1,7 +1,7 @@
 import type { Browser } from "playwright";
 
 import { createConversation, sendText } from "./bench-api.ts";
-import { openClient } from "./bench-browser.ts";
+import { withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { samplePaintedFrames } from "./page-paint-sampler.ts";
@@ -70,9 +70,7 @@ export async function runFollow(
   sampleMs: number = SAMPLE_MS,
 ): Promise<FollowResult> {
   const id = await createConversation(server, "Follow chat");
-  const client = await openClient(browser, server, id);
-
-  try {
+  return withClient(browser, server, id, async (client) => {
     await sendText(server, id, "Follow [fake:stream=10@300]");
     await sleep(1_000);
 
@@ -107,7 +105,5 @@ export async function runFollow(
       missingTargetFrames: pinned.missingFrames,
       anchorDriftPx: held.frames > 0 ? held.driftPx : Infinity,
     };
-  } finally {
-    await client.close();
-  }
+  });
 }
