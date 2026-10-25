@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
-# error (fills an "{{error}}" field).
+# error (fills an "{{error}}" field), fill ({{key}} values for messages).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py.
 import base64
@@ -50,6 +50,7 @@ port = int(sys.argv[sys.argv.index("--port") + 1])
 lock = threading.Lock()
 subscribers = []
 sessions = {}
+prompted = {}
 
 
 def emit(kind, data):
@@ -138,7 +139,8 @@ class Handler(JsonHandler):
             sessions[session] = {**(sessions.get(session) or {}), tail[0]: body[tail[0]]}
             return self.reply(204 if tail == ["agent"] else 200, {"data": {"id": session}})
         if tail == ["message"]:
-            listed = page(fill(scenario.get("messages", []), session), self.path)
+            extra = {**conf.get("fill", {}), **({"user": prompted[session]} if session in prompted else {})}
+            listed = page(fill(scenario.get("messages", []), session, extra), self.path)
             return self.reply(200, listed) if listed else self.reply(400, {"_tag": "InvalidCursorError"})
         if tail == ["interrupt"]:
             signal(session, "interrupt").set()
@@ -150,7 +152,9 @@ class Handler(JsonHandler):
             settle(session, tail[0], tail[1])
             return self.reply(204, None)
         if tail in (["prompt"], ["compact"]):
-            item = {"id": f"msg_user_{session}", "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
+            user = (body or {}).get("id") or f"msg_user_{session}"
+            prompted[session] = user
+            item = {"id": user, "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
             self.reply(200, {"data": {**item, "sessionID": session, "delivery": "queue"}})
             threading.Thread(target=run, args=(session,), daemon=True).start()
             return None

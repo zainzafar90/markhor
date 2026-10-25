@@ -15,6 +15,8 @@ mod lost_session;
 mod model;
 #[path = "process-gone.rs"]
 mod process_gone;
+#[path = "prompt-id.rs"]
+mod prompt_id;
 mod reconcile;
 mod reference;
 mod shared;

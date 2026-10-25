@@ -37,6 +37,15 @@ pub fn judge(messages: &[Value], prompt: &str, since: f64) -> Reconciled {
     }
 }
 
+/* None: no user message carries that id */
+pub fn judge_by_id(messages: &[Value], id: &str) -> Option<Reconciled> {
+    let index = messages.iter().position(|message| {
+        kind(message) == Some("user") && message.get("id").and_then(Value::as_str) == Some(id)
+    })?;
+
+    Some(after_prompt(&messages[index + 1..]))
+}
+
 fn after_prompt(rest: &[Value]) -> Reconciled {
     for (index, message) in rest.iter().enumerate() {
         match kind(message) {
