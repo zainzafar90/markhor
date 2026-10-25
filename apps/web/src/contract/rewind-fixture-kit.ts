@@ -1,15 +1,17 @@
 import { readBlock } from "./block-contract.ts";
 import {
-  readForkReply,
-  readForkRequest,
   readRewindPreview,
   readRewindPreviewRequest,
-  readRewindReply,
   readRewindRequest,
+} from "./rewind-contract.ts";
+import {
+  readForkReply,
+  readForkRequest,
+  readRewindReply,
   readRewindStateReply,
   readRewindUndone,
   readUndoRewindRequest,
-} from "./rewind-contract.ts";
+} from "./rewind-reply-contract.ts";
 
 export const REWIND_READERS: Record<string, (value: unknown) => unknown> = {
   "rewind-preview-request.json": readRewindPreviewRequest,

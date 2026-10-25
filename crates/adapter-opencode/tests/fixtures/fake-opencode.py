@@ -19,7 +19,7 @@ from urllib.parse import unquote
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import held, hold, settle, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
-from fake_http import JsonHandler, interrupt_reply, prompt_reply  # noqa: E402
+from fake_http import JsonHandler, fork_session, interrupt_reply, prompt_reply  # noqa: E402
 from fake_inbox import cancel_steer, inbox_step, steer_prompt  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
@@ -164,11 +164,7 @@ class Handler(JsonHandler):
             rules = saved.get("permissions", conf.get("permissions", []))
             model = saved.get("model") or {"providerID": "opencode", "id": "muse"}
             return self.reply(200, {"data": {"id": session, "model": model, "permissions": rules, "agent": saved.get("agent", conf.get("agent"))}})
-        if tail == ["fork"] and method == "POST":
-            with lock:
-                forked = f"{conf.get('fork_prefix', 'ses_fork')}{len(sessions) + 1}"
-                sessions[forked] = {**(sessions.get(session) or {}), "forked_from": session, "before": (body or {}).get("before")}
-            return self.reply(200, {"data": {"id": forked, "model": (sessions.get(session) or {}).get("model"), "permissions": conf.get("permissions", [])}})
+        if tail == ["fork"] and method == "POST": return self.reply(200, fork_session(sessions, lock, session, body, conf))
         if tail in (["model"], ["agent"]):
             sessions[session] = {**(sessions.get(session) or {}), tail[0]: body[tail[0]]}
             return self.reply(204 if tail == ["agent"] else 200, {"data": {"id": session}})
@@ -197,7 +193,6 @@ class Handler(JsonHandler):
             prompted[session] = user
             return prompt_reply(self, conf, session, user, tail, run)
         return self.reply(404, {"name": "NotFound"})
-
 
 ThreadingHTTPServer.daemon_threads = True
 server = ThreadingHTTPServer(("127.0.0.1", port), Handler)

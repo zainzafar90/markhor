@@ -18,11 +18,9 @@ use crate::app_server_probe::{read_limits, spawn_probe};
 use crate::codex_live::claim_agent;
 use crate::codex_parked::ParkedCodex;
 use crate::cut::resolve_cut;
-use crate::launch::{
-    APP_SERVER, BINARY_ENV, configured_binary, resolve_binary, spawn_app_server, validate_request,
-};
+use crate::launch::{BINARY_ENV, configured_binary, validate_request};
 use crate::model_list::list_models;
-use crate::reconcile::reconcile_thread;
+use crate::reconcile::start_reconcile;
 use crate::reference::ReferenceGuard;
 use crate::session_store::CodexSessions;
 pub use crate::timeouts::Timeouts;
@@ -124,40 +122,7 @@ impl Adapter for CodexAdapter {
         &self,
         request: ReconcileRequest,
     ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
-        let (sender, receiver) = oneshot::channel();
-
-        /* Codex never picks a non-UUID id */
-        if !request.resume && uuid::Uuid::parse_str(&request.native_session_id.0).is_err() {
-            let _ = sender.send(Reconciled::NotStarted {
-                evidence: "codex never assigned this thread".to_owned(),
-            });
-
-            return Ok(receiver);
-        }
-
-        if !std::path::Path::new(&request.cwd).is_dir() {
-            return Err(AdapterError::InvalidRequest(
-                "cwd is not an existing directory".to_owned(),
-            ));
-        }
-
-        let binary = resolve_binary(&self.binary, std::env::var_os("PATH"))?;
-
-        let runtime = tokio::runtime::Handle::try_current()
-            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
-
-        let (child, group, _) = spawn_app_server(&binary, &request.cwd, &APP_SERVER)?;
-        let limit = self.timeouts.reconcile;
-
-        runtime.spawn(async move {
-            let answer = reconcile_thread(child, group, &request, limit).await;
-
-            if sender.send(answer).is_err() {
-                tracing::debug!("reconcile answer had no listener");
-            }
-        });
-
-        Ok(receiver)
+        start_reconcile(&self.binary, self.timeouts.reconcile, request)
     }
 
     /* model/list, paged; never starts a thread */

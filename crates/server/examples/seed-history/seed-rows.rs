@@ -40,7 +40,12 @@ fn insert_block(
 }
 
 /* mirrors tests/support/test-seed.rs: one accepted, completed turn */
-fn insert_turn(tx: &Transaction<'_>, turn: &Turn<'_>, reply: bool) -> rusqlite::Result<()> {
+fn insert_turn(
+    tx: &Transaction<'_>,
+    turn: &Turn<'_>,
+    reply: bool,
+    rewindable: bool,
+) -> rusqlite::Result<()> {
     let command = uuid::Uuid::now_v7().to_string();
     let position = turn.index as i64 + 1;
     let ordinal = turn.index as i64 * 2 + 1;
@@ -57,9 +62,14 @@ fn insert_turn(tx: &Transaction<'_>, turn: &Turn<'_>, reply: bool) -> rusqlite::
         params![command, turn.conversation, text, position, turn.seq],
     )?;
     tx.execute(
-        "INSERT INTO command_states (command_id, conversation_id, queue_position, status)
-         VALUES (?1, ?2, ?3, 'completed')",
-        params![command, turn.conversation, position],
+        "INSERT INTO command_states (command_id, conversation_id, queue_position, status, run_id)
+         VALUES (?1, ?2, ?3, 'completed', ?4)",
+        params![
+            command,
+            turn.conversation,
+            position,
+            rewindable.then(|| uuid::Uuid::now_v7().to_string())
+        ],
     )?;
     insert_block(
         tx,
@@ -86,7 +96,12 @@ fn insert_turn(tx: &Transaction<'_>, turn: &Turn<'_>, reply: bool) -> rusqlite::
 }
 
 /* appends `messages` blocks after the journal head */
-pub fn seed_conversation(db: &Path, conversation: &str, messages: usize) -> Result<(), String> {
+pub fn seed_conversation(
+    db: &Path,
+    conversation: &str,
+    messages: usize,
+    rewindable: bool,
+) -> Result<(), String> {
     let context = |error: rusqlite::Error| format!("seeding {conversation}: {error}");
     let mut conn = Connection::open(db).map_err(context)?;
     let tx = conn.transaction().map_err(context)?;
@@ -102,13 +117,19 @@ pub fn seed_conversation(db: &Path, conversation: &str, messages: usize) -> Resu
             seq: head + 1 + index as i64,
         };
 
-        insert_turn(&tx, &turn, index * 2 + 1 < messages).map_err(context)?;
+        insert_turn(&tx, &turn, index * 2 + 1 < messages, rewindable).map_err(context)?;
     }
 
     tx.execute(
-        "UPDATE conversations SET next_ordinal = ?2, next_queue_position = ?3
+        "UPDATE conversations SET next_ordinal = ?2, next_queue_position = ?3,
+             resume_session_id = ?4
          WHERE conversation_id = ?1",
-        params![conversation, messages as i64 + 1, turns as i64 + 1],
+        params![
+            conversation,
+            messages as i64 + 1,
+            turns as i64 + 1,
+            rewindable.then(|| uuid::Uuid::now_v7().to_string())
+        ],
     )
     .map_err(context)?;
     tx.commit().map_err(context)

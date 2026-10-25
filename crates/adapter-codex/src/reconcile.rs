@@ -3,11 +3,14 @@ use std::time::Duration;
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdin, ChildStdout};
+use tokio::sync::oneshot;
 use tokio::time::timeout;
+use zenro_contract::adapter::AdapterError;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 
 use crate::group::ProcessGroup;
+use crate::launch::{APP_SERVER, resolve_binary, spawn_app_server};
 use crate::reconcile_history::judge;
 use crate::wire::{
     INITIALIZE_ID, Message, THREAD_ID, initialize_line, initialized_line, parse_message,
@@ -97,4 +100,45 @@ pub async fn response(
             Err(error) => tracing::debug!(%error, "ignored non-JSON codex line"),
         }
     }
+}
+
+/* spawns app-server to read the thread; the answer comes on the receiver */
+pub fn start_reconcile(
+    binary: &std::path::Path,
+    limit: Duration,
+    request: ReconcileRequest,
+) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
+    let (sender, receiver) = oneshot::channel();
+
+    /* Codex never picks a non-UUID id */
+    if !request.resume && uuid::Uuid::parse_str(&request.native_session_id.0).is_err() {
+        let _ = sender.send(Reconciled::NotStarted {
+            evidence: "codex never assigned this thread".to_owned(),
+        });
+
+        return Ok(receiver);
+    }
+
+    if !std::path::Path::new(&request.cwd).is_dir() {
+        return Err(AdapterError::InvalidRequest(
+            "cwd is not an existing directory".to_owned(),
+        ));
+    }
+
+    let binary = resolve_binary(binary, std::env::var_os("PATH"))?;
+
+    let runtime = tokio::runtime::Handle::try_current()
+        .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
+
+    let (child, group, _) = spawn_app_server(&binary, &request.cwd, &APP_SERVER)?;
+
+    runtime.spawn(async move {
+        let answer = reconcile_thread(child, group, &request, limit).await;
+
+        if sender.send(answer).is_err() {
+            tracing::debug!("reconcile answer had no listener");
+        }
+    });
+
+    Ok(receiver)
 }

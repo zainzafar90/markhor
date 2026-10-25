@@ -6,7 +6,6 @@
 #   after a WAIT get its id as {{id}} and its clientUserMessageId as {{client}}.
 # FAKE_CODEX_USER_AGENT, FAKE_CODEX_STDERR, FAKE_CODEX_EXIT (crash mode),
 #   FAKE_CODEX_RESUME_ERROR: the first thread/resume fails with it.
-#   FAKE_CODEX_FORK_ERROR: thread/fork fails with it, then it exits.
 # FAKE_CODEX_PERSISTED_EFFORT, FAKE_CODEX_CONFIG_EFFORT: effort kept on resume, in config.
 # FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | early | refuse | stubborn |
 #   history | probe | warm. early refuses interrupts until turn/started; refuse always.
@@ -110,11 +109,8 @@ case "${FAKE_CODEX_RESUME_ERROR:+x}$line" in x*'"method":"thread/resume"'*)
   ;;
 esac
 
-case "${FAKE_CODEX_FORK_ERROR:+x}$line" in x*'"method":"thread/fork"'*)
-  emit "{\"id\":$(rid "$line"),\"error\":{\"code\":-32600,\"message\":\"$FAKE_CODEX_FORK_ERROR\"}}"
-  exit 0
-  ;;
-esac
+[ -n "${FAKE_CODEX_FORK_ERROR:-}" ] && case "$line" in *'"method":"thread/fork"'*)
+  emit "{\"id\":$(rid "$line"),\"error\":{\"code\":-32600,\"message\":\"$FAKE_CODEX_FORK_ERROR\"}}"; exit 0 ;; esac
 
 # like Codex: a resume without a model keeps the persisted one
 model="${FAKE_CODEX_CONFIG_MODEL:-$listed}"

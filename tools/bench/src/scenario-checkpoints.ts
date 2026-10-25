@@ -48,7 +48,7 @@ export type CheckpointSizes = {
 };
 
 /* the server only opens folders under HOME */
-async function withHomeRepo<T>(
+export async function withHomeRepo<T>(
   files: number,
   use: (repo: string, paths: string[]) => Promise<T>,
 ): Promise<T> {
@@ -70,7 +70,7 @@ async function withHomeRepo<T>(
   }
 }
 
-async function openChat(server: ZenroServer, repo: string): Promise<string> {
+export async function openChat(server: ZenroServer, repo: string): Promise<string> {
   const project = uuidV7();
   const chat = uuidV7();
 

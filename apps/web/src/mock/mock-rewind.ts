@@ -1,25 +1,14 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
-import type { RewindState } from "../contract/rewind-contract.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { mockFork } from "./mock-fork.ts";
 import { mockRewindPreview } from "./mock-rewind-preview.ts";
+import { replyOf, rewoundEvent, sealed, stateOf, type MockRewind } from "./mock-rewind-reply.ts";
 import { newestUserOrdinal, shownTurn, turnsFrom } from "./mock-rewind-turns.ts";
 import { ok, rejection } from "./mock-reply.ts";
 
 type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
-
-export type MockRewind = {
-  id: string;
-  chat: string;
-  fromOrdinal: number;
-  turns: number;
-  filesRestored: number;
-  text: string;
-  atSeq: number;
-  undone: boolean;
-};
 
 const REWINDS = new WeakMap<MockJournal, MockRewind[]>();
 
@@ -29,26 +18,6 @@ function rewindsOf(journal: MockJournal): MockRewind[] {
   REWINDS.set(journal, known);
 
   return known;
-}
-
-/* a started turn since seals the undo, like the server */
-function sealed(journal: MockJournal, rewind: MockRewind): boolean {
-  return journal.events.some(
-    (event) =>
-      event.seq > rewind.atSeq &&
-      event.type === "run.started" &&
-      event.conversation_id === rewind.chat,
-  );
-}
-
-function stateOf(rewind: MockRewind, undoable: boolean): RewindState {
-  return {
-    rewind_id: rewind.id,
-    from_ordinal: rewind.fromOrdinal,
-    turns: rewind.turns,
-    files_restored: rewind.filesRestored,
-    undoable,
-  };
 }
 
 export function mockRewindApi(journal: MockJournal, read: Run, write: Run): RewindApi {
@@ -173,29 +142,5 @@ export function mockRewindApi(journal: MockJournal, read: Run, write: Run): Rewi
           restored: body.paths.length,
         }),
       ),
-  };
-}
-
-function replyOf(journal: MockJournal, made: MockRewind, replayed: boolean) {
-  return {
-    environment_id: journal.environmentId,
-    replayed,
-    state: stateOf(made, !sealed(journal, made) && !made.undone),
-    text: made.text,
-  };
-}
-
-function rewoundEvent(made: MockRewind, runId: string) {
-  return {
-    type: "conversation.rewound" as const,
-    data: {
-      rewind_id: made.id,
-      drops_run: runId,
-      from_ordinal: made.fromOrdinal,
-      turns: made.turns,
-      restore_id: made.filesRestored > 0 ? made.id : null,
-      files_restored: made.filesRestored,
-      cut: null,
-    },
   };
 }

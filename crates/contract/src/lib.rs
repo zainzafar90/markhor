@@ -13,6 +13,8 @@ pub mod agent_controls;
 pub mod agent_version;
 pub mod attachment;
 pub mod block;
+#[path = "block-ids.rs"]
+mod block_ids;
 pub mod bookmark;
 pub mod browse;
 #[path = "chat-find.rs"]

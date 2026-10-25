@@ -8,6 +8,8 @@ pub mod event;
 pub mod projections;
 #[path = "rebuild-questions.rs"]
 pub mod questions;
+#[path = "rebuild-quiet.rs"]
+pub mod quiet;
 #[path = "rebuild-state.rs"]
 pub mod state;
 #[path = "rebuild-workspace.rs"]
