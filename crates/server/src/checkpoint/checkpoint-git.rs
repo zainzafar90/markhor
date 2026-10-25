@@ -1,0 +1,124 @@
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::time::{Duration, Instant};
+
+use tokio::io::AsyncWriteExt;
+use tokio::process::Child;
+
+use crate::git::command::{Tool, ToolError, command, kill_group};
+
+/* the private store, aimed at the user's files */
+#[derive(Debug, Clone)]
+pub struct GitEnv {
+    pub git_dir: PathBuf,
+    pub work_tree: PathBuf,
+    pub index: PathBuf,
+}
+
+/* one budget shared by every step of a capture */
+#[derive(Debug, Clone, Copy)]
+pub struct Deadline(Instant);
+
+impl Deadline {
+    pub fn after(budget: Duration) -> Self {
+        Self(Instant::now() + budget)
+    }
+
+    pub fn left(self, step: &str) -> Result<Duration, ToolError> {
+        let left = self.0.saturating_duration_since(Instant::now());
+
+        if left.is_zero() {
+            return Err(ToolError::Timeout(step.to_owned()));
+        }
+
+        Ok(left)
+    }
+}
+
+#[derive(Debug)]
+pub struct GitOut {
+    pub success: bool,
+    pub stdout: Vec<u8>,
+    pub stderr: String,
+}
+
+impl GitEnv {
+    pub fn new(git_dir: &Path, work_tree: &Path, index: &Path) -> Self {
+        Self {
+            git_dir: git_dir.to_path_buf(),
+            work_tree: work_tree.to_path_buf(),
+            index: index.to_path_buf(),
+        }
+    }
+
+    /* reads only the store; no work tree involved */
+    pub fn bare(store: &Path) -> Self {
+        Self::new(store, store, &store.join("index/none"))
+    }
+
+    /* aimed at the store and the user's files; stdout is a pipe */
+    pub fn spawn(&self, args: &[&str], piped_stdin: bool) -> Result<Child, ToolError> {
+        let step = args.first().copied().unwrap_or("git");
+        let mut git = command(Tool::Git, &self.work_tree, args);
+
+        git.env("GIT_DIR", &self.git_dir)
+            .env("GIT_WORK_TREE", &self.work_tree)
+            .env("GIT_INDEX_FILE", &self.index);
+
+        if piped_stdin {
+            git.stdin(Stdio::piped());
+        }
+
+        git.spawn()
+            .map_err(|error| ToolError::Failed(format!("cannot start git {step}: {error}")))
+    }
+
+    /* output even on a nonzero exit; the caller decides */
+    pub async fn run(
+        &self,
+        args: &[&str],
+        input: Option<Vec<u8>>,
+        deadline: Deadline,
+    ) -> Result<GitOut, ToolError> {
+        let step = args.first().copied().unwrap_or("git");
+        let left = deadline.left(step)?;
+        let mut child = self.spawn(args, input.is_some())?;
+        let group = child.id();
+
+        if let (Some(bytes), Some(mut stdin)) = (input, child.stdin.take()) {
+            tokio::spawn(async move { stdin.write_all(&bytes).await });
+        }
+
+        match tokio::time::timeout(left, child.wait_with_output()).await {
+            Err(_) => {
+                kill_group(group);
+
+                Err(ToolError::Timeout(format!("git {step}")))
+            }
+            Ok(Err(error)) => Err(ToolError::Failed(format!("git {step}: {error}"))),
+            Ok(Ok(output)) => Ok(GitOut {
+                success: output.status.success(),
+                stdout: output.stdout,
+                stderr: String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+            }),
+        }
+    }
+
+    /* stdout, or Failed with git's own words */
+    pub async fn ok(
+        &self,
+        args: &[&str],
+        input: Option<Vec<u8>>,
+        deadline: Deadline,
+    ) -> Result<Vec<u8>, ToolError> {
+        let out = self.run(args, input, deadline).await?;
+
+        if !out.success {
+            let step = args.first().copied().unwrap_or("git");
+
+            return Err(ToolError::Failed(format!("git {step}: {}", out.stderr)));
+        }
+
+        Ok(out.stdout)
+    }
+}

@@ -42,6 +42,7 @@ export const ERROR_CODES = [
   "confirm_required",
   "git_busy",
   "settings_conflict",
+  "checkpoint_unavailable",
   "peer_unreachable",
   "peer_rejected",
   "peer_no_reply",

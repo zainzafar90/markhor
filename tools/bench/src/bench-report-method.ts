@@ -57,6 +57,20 @@ export const ENGINE_METHOD = [
     "memory limits, touch momentum or on-screen keyboard.",
 ];
 
+/* --group checkpoints: S19 */
+export const CHECKPOINTS_METHOD = [
+  "- **Checkpoints group (S19):** no browser. A fresh `zenro serve --harness fake` per repo, with the repo " +
+    "under `$HOME` (the server opens only folders there) and one committed project chat. Each turn first " +
+    "changes five files, then sends a message; the times are the server's own `checkpoint captured` log " +
+    "lines (`elapsed_ms`: from the hook to the row being written). The first start snapshot is the cold " +
+    "one; the p95 is over the warm turns after it.",
+  "- **Store growth:** 100 turns, each rewriting five files with 20 KiB of fresh bytes; the sum of file " +
+    "sizes under `<data>/checkpoints`, with the disk blocks (`st_blocks`, what `du` shows) as a note.",
+  "- **Checkout `.git`:** total bytes and entry count of the checkout's `.git` before the first and " +
+    "after the last turn. Any difference fails the gate.",
+  "- **Server RSS:** `ps -o rss=` every 10 ms during the turns, against a sample taken before the first.",
+];
+
 /* --group input: S9 steer, S10 attachments */
 export const INPUT_METHOD = [
   "- **Input group (S9, S10):** Chromium only, a fresh `zenro serve --harness fake` per scenario (the " +

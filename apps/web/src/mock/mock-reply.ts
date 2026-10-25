@@ -37,6 +37,7 @@ const STATUS: Record<ErrorCode, number> = {
   confirm_required: 409,
   git_busy: 409,
   settings_conflict: 409,
+  checkpoint_unavailable: 409,
   peer_unreachable: 503,
   peer_rejected: 502,
   peer_no_reply: 504,

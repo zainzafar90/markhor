@@ -7,6 +7,7 @@ use zenro_contract::command::CommandStatus;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
+use support::schema_undo_checkpoints::undo_v27;
 use support::schema_undo_shared::undo_v26;
 use support::server::TestServer;
 
@@ -20,6 +21,7 @@ async fn a_v25_server_gains_steer_runs_and_shared_servers_and_keeps_its_commands
 
     wait_status(&client, chat, first, CommandStatus::Completed).await;
     server.stop();
+    undo_v27(&database(dir.path()));
     undo_v26(&database(dir.path()));
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
@@ -47,7 +49,7 @@ async fn a_v25_server_gains_steer_runs_and_shared_servers_and_keeps_its_commands
         })
         .unwrap();
 
-    assert_eq!((version, promoted, shared), (26, 0, 0));
+    assert_eq!((version, promoted, shared), (27, 0, 0));
 
     server.stop();
 }

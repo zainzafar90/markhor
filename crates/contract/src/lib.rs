@@ -19,6 +19,7 @@ pub mod browse;
 pub mod chat_find;
 #[path = "chat-settings.rs"]
 pub mod chat_settings;
+pub mod checkpoint;
 pub mod command;
 #[path = "context-window.rs"]
 pub mod context_window;
@@ -28,6 +29,8 @@ pub mod device;
 #[path = "draft-stash.rs"]
 pub mod draft_stash;
 pub mod event;
+#[path = "event-envelope.rs"]
+mod event_envelope;
 #[path = "event-status.rs"]
 mod event_status;
 #[path = "folder-files.rs"]

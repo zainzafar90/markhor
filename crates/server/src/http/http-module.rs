@@ -4,6 +4,8 @@ pub mod agent_command_routes;
 pub mod attachment_routes;
 #[path = "bookmark-routes.rs"]
 pub mod bookmark_routes;
+#[path = "checkpoint-routes.rs"]
+pub mod checkpoint_routes;
 #[path = "http-error.rs"]
 pub mod error;
 #[path = "event-stream.rs"]

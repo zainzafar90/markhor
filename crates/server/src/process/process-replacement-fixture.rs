@@ -11,6 +11,7 @@ use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use crate::adapter_select::Adapters;
 use crate::attachment::files::AttachmentDir;
+use crate::checkpoint::Checkpoints;
 use crate::command::submit::{SubmitContext, submit_command};
 use crate::conversation::create::{Stored, insert};
 use crate::dispatch::active_runs::ActiveRuns;
@@ -124,6 +125,7 @@ pub async fn fixture(mode: &str) -> Fixture {
     let warm = WarmChats::load(store.clone(), adapters.clone())
         .await
         .unwrap();
+    let checkpoints = Checkpoints::open(root.path(), store.clone()).unwrap();
     let context = Arc::new(Dispatcher {
         store,
         adapters,
@@ -134,6 +136,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         recovering: Arc::new(Recovering::default()),
         folder_locks: FolderLocks::new(Arc::new(tokio::sync::Notify::new())),
         attachments: AttachmentDir::open(root.path()).unwrap(),
+        checkpoints,
     });
 
     Fixture {

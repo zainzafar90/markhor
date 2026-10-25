@@ -1,0 +1,117 @@
+use std::collections::HashMap;
+
+use zenro_contract::checkpoint::{ChangeKind, FileChange};
+
+use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::git::command::ToolError;
+
+/* restore needs every path, so past this the turn reads partial */
+pub const MAX_SUMMARY_FILES: usize = 10_000;
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Summary {
+    pub changes: Vec<FileChange>,
+    /* every changed path, kept or not */
+    pub total: u64,
+}
+
+/* start tree to end tree; renames are detected, binaries count 0/0 */
+pub async fn summarize(
+    store: &GitEnv,
+    from: &str,
+    to: &str,
+    deadline: Deadline,
+) -> Result<Summary, ToolError> {
+    let names = ["diff-tree", "-r", "-M", "-z", "--name-status", from, to];
+    let counts = ["diff-tree", "-r", "-M", "-z", "--numstat", from, to];
+    let status = store.ok(&names, None, deadline);
+    let numstat = store.ok(&counts, None, deadline);
+    let (status, numstat) = tokio::try_join!(status, numstat)?;
+
+    Ok(join_counts(parse_status(&status), parse_numstat(&numstat)))
+}
+
+type Named = (ChangeKind, Option<String>, String);
+
+pub fn parse_status(out: &[u8]) -> Vec<Named> {
+    let mut parts = out.split(|byte| *byte == 0).map(text);
+    let mut named = Vec::new();
+
+    while let Some(code) = parts.next() {
+        let Some(first) = parts.next() else {
+            break;
+        };
+
+        match code.chars().next() {
+            Some('R' | 'C') => {
+                let Some(second) = parts.next() else {
+                    break;
+                };
+
+                named.push((ChangeKind::Renamed, Some(first), second));
+            }
+            Some('A') => named.push((ChangeKind::Added, None, first)),
+            Some('D') => named.push((ChangeKind::Deleted, None, first)),
+            _ => named.push((ChangeKind::Modified, None, first)),
+        }
+    }
+
+    named
+}
+
+/* keyed by the new path */
+pub fn parse_numstat(out: &[u8]) -> HashMap<String, (u64, u64)> {
+    let mut parts = out.split(|byte| *byte == 0).map(text);
+    let mut counts = HashMap::new();
+
+    while let Some(head) = parts.next() {
+        let mut fields = head.splitn(3, '\t');
+        let (Some(added), Some(deleted), Some(path)) =
+            (fields.next(), fields.next(), fields.next())
+        else {
+            continue;
+        };
+        let key = if path.is_empty() {
+            parts.next();
+            parts.next().unwrap_or_default()
+        } else {
+            path.to_owned()
+        };
+
+        counts.insert(
+            key,
+            (added.parse().unwrap_or(0), deleted.parse().unwrap_or(0)),
+        );
+    }
+
+    counts
+}
+
+fn join_counts(named: Vec<Named>, counts: HashMap<String, (u64, u64)>) -> Summary {
+    let total = named.len() as u64;
+    let changes = named
+        .into_iter()
+        .take(MAX_SUMMARY_FILES)
+        .map(|(kind, from, path)| {
+            let (added, deleted) = counts.get(&path).copied().unwrap_or((0, 0));
+
+            FileChange {
+                path,
+                kind,
+                from,
+                added,
+                deleted,
+            }
+        })
+        .collect();
+
+    Summary { changes, total }
+}
+
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+#[cfg(test)]
+#[path = "checkpoint-summary-tests.rs"]
+mod tests;

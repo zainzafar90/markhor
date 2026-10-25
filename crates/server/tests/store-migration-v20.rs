@@ -46,7 +46,7 @@ async fn a_v19_server_gains_run_inputs_and_reconciles_older_runs_by_receipt_text
         )
         .unwrap();
 
-    assert_eq!(version, 26);
+    assert_eq!(version, 27);
     assert_eq!((inputs, reasons), (0, 0));
     assert_eq!(adapter.reconciles()[0].prompt, prompt);
 }
