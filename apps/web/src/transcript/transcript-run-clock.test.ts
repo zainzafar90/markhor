@@ -64,3 +64,28 @@ test("knows nothing about runs it did not see start", () => {
   assert.equal(clock.timing("r3"), null);
   assert.equal(clock.model(), null);
 });
+
+test("a start time from the snapshot gives elapsed after a reload", () => {
+  const clock = createRunClock();
+
+  clock.seed({ run_id: "r4", started_at: "2026-10-24T10:00:00.000Z" });
+  assert.deepEqual(clock.timing("r4"), {
+    startedAt: Date.parse("2026-10-24T10:00:00.000Z"),
+    endedAt: null,
+  });
+});
+
+test("a seed never replaces a time already seen live", () => {
+  const clock = createRunClock();
+
+  clock.track(event("r5", "2026-10-24T10:00:00.000Z", started));
+  clock.seed({ run_id: "r5", started_at: "2026-10-24T11:00:00.000Z" });
+  assert.equal(clock.timing("r5")?.startedAt, Date.parse("2026-10-24T10:00:00.000Z"));
+});
+
+test("a seed with an unreadable time is ignored", () => {
+  const clock = createRunClock();
+
+  clock.seed({ run_id: "r6", started_at: "soon" });
+  assert.equal(clock.timing("r6"), null);
+});

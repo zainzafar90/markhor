@@ -19,6 +19,12 @@ describe("parseOptions groups", () => {
     assert.equal(options.label, "layout-import");
   });
 
+  it("runs the activity line gate only when asked for", () => {
+    assert.deepEqual(parseOptions(["--group", "activity"]).groups, ["activity"]);
+    assert.equal(parseOptions(["--group", "activity"]).sizes.activitySeconds, 30);
+    assert.ok(!parseOptions([]).groups.includes("activity"));
+  });
+
   it("keeps input on Chromium and refuses WebKit for it", () => {
     assert.deepEqual(parseOptions(["--group", "input"]).engines, ["chromium"]);
     assert.throws(() => parseOptions(["--group", "input", "--engine", "webkit"]), /Chromium only/);

@@ -1,0 +1,1 @@
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-old","status":"completed","error":null}}}

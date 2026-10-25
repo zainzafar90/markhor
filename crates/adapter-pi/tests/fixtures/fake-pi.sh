@@ -13,11 +13,15 @@
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
 # FAKE_PI_NEXT_FRAMES: frames for later turns; turn mode serves one per get_state.
 # FAKE_PI_PARKED_FRAMES: replayed once after the first turn, while parked; a STATE
-#   line answers the next turn's get_state there.
+#   line answers the next turn's get_state there. BUSY_STATE answers it with
+#   FAKE_PI_BUSY_STATE, START_STATE and DIALOG_STATE after an agent_start or a
+#   dialog; FOREIGN_STATE answers for another session.
 # Tests set them in ./fake-pi.env (the turn cwd).
 
 [ -f ./fake-pi.env ] && . ./fake-pi.env
 log="${FAKE_PI_LOG_DIR:?}"
+. "$(dirname "$0")/../../../server/tests/support/fake-agent-lifetime.sh"
+
 printf '%s\n' "$@" > "$log/args"
 pwd > "$log/cwd"
 echo $$ > "$log/pid"
@@ -34,7 +38,7 @@ done
 
 emit() { printf '%s\n' "$1"; }
 state_reply() {
-  emit "{\"id\":\"zenro-state\",\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"sessionId\":\"$session\",\"sessionFile\":\"${FAKE_PI_SESSION_FILE:-}\",\"model\":{\"provider\":\"anthropic\",\"id\":\"claude-fake\"},\"isStreaming\":false,\"messageCount\":0}}"
+  emit "{\"id\":\"zenro-state\",\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"sessionId\":\"$session\",\"sessionFile\":\"${FAKE_PI_SESSION_FILE:-}\",\"model\":{\"provider\":\"anthropic\",\"id\":\"claude-fake\"},\"isStreaming\":false,\"isCompacting\":false,\"pendingMessageCount\":0,\"messageCount\":0${state_extra:-}}}"
 }
 # dialog replies between turns are logged and skipped
 read_state() {
@@ -52,6 +56,15 @@ parked_replay() {
   while IFS= read -r frame <&3; do
     case "$frame" in
       STATE) read_state; state_reply; answered=1 ;;
+      BUSY_STATE|START_STATE|DIALOG_STATE)
+        read_state
+        [ "$frame" = START_STATE ] && emit '{"type":"agent_start"}'
+        [ "$frame" = DIALOG_STATE ] && emit '{"type":"extension_ui_request","id":"wake-ask","method":"confirm","title":"Wake approval"}'
+        state_extra=",${FAKE_PI_BUSY_STATE:?}"
+        state_reply
+        state_extra=""
+        ;;
+      FOREIGN_STATE) session=foreign; read_state; state_reply; answered=1 ;;
       SLEEP*) sleep "${frame#SLEEP }" ;;
       *) printf '%s\n' "$frame" ;;
     esac
@@ -78,7 +91,8 @@ fi
 if [ "$mode" = hang ]; then
   sleep 60 &
   echo $! > "$log/grandchild"
-  exec sleep 60
+  fake_wait
+  exit 0
 fi
 
 if [ "$mode" = commands ]; then
@@ -104,6 +118,7 @@ fi
 [ $turns -gt 0 ] && FAKE_PI_FRAMES="${FAKE_PI_NEXT_FRAMES:-$FAKE_PI_FRAMES}"
 
 take
+case "$line" in *'"type":"get_state"'*) state_reply; take ;; esac
 case "$line" in *'"type":"get_commands"'*)
   guard='{"name":"zenro-reference-guard","source":"extension"}'
   [ "$mode" = noguard ] && guard='{"name":"other","source":"extension"}'

@@ -76,6 +76,7 @@ impl Turn {
             }
             Step::Hang => self.wait_or_interrupt(std::future::pending()).await,
             Step::Stream { deltas, every } => self.stream(deltas, every).await,
+            Step::Think { deltas, every } => self.think(deltas, every).await,
             Step::SessionStarted => {
                 let event = AdapterEvent::SessionStarted {
                     native_session_id: self.request.native_session_id.clone(),

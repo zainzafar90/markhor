@@ -4,6 +4,7 @@ import { AppSessionContext, useAppSession } from "../app/app-context.tsx";
 import { ConnectionNotice } from "../connection/connection-status.tsx";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { FileLinksProvider } from "../file-links/file-links-provider.tsx";
 import { BrokenSends } from "../send/broken-sends.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
@@ -70,9 +71,8 @@ export function MainContent(props: MainContentProps): ReactElement {
   }
 
   const session = (workspace && sessionFor(environments, workspace.envKey)) ?? current;
-
-  return (
-    <AppSessionContext.Provider value={session}>
+  const body = (
+    <>
       <main className="main" inert={props.inert}>
         <ConnectionNotice />
         <BrokenSends />
@@ -97,6 +97,18 @@ export function MainContent(props: MainContentProps): ReactElement {
           onCloseDiff={props.panel.closeDiff}
           onClose={props.panel.close}
         />
+      )}
+    </>
+  );
+
+  return (
+    <AppSessionContext.Provider value={session}>
+      {selected !== null && workspace ? (
+        <FileLinksProvider envKey={workspace.envKey} conversationId={selected}>
+          {body}
+        </FileLinksProvider>
+      ) : (
+        body
       )}
     </AppSessionContext.Provider>
   );

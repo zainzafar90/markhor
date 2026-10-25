@@ -5,6 +5,7 @@ use crate::fake_question::{QUESTION_DIRECTIVE, sample_questions};
 use crate::fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script};
 use crate::fake_stream::stream_script;
 use crate::fake_todos::{TODOS_DIRECTIVE, todos_script};
+use crate::fake_work::work_script;
 
 impl Script {
     /* default when no script is queued */
@@ -17,6 +18,10 @@ impl Script {
 
         if let Some(streamed) = stream_script(started.clone(), &request.text) {
             return streamed;
+        }
+
+        if let Some(worked) = work_script(started.clone(), &request.text) {
+            return worked;
         }
 
         if request.text.contains(TODOS_DIRECTIVE) {

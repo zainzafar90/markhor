@@ -96,6 +96,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "event-conversation-created.json": ["project_id"],
   "event-conversation-created-in-project.json": ["project_id"],
   "conversation-archive.json": ["remove_worktree"],
+  "block-page-active-run.json": ["active_run"],
   "chat-settings.json": [
     "subagents",
     "default_model",

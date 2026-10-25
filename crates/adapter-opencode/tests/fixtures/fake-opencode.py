@@ -77,6 +77,8 @@ def busy(spec):
     if not spec or spec["polls"] <= 0:
         return {}
     spec["polls"] -= 1
+    for event in conf.get("busy_events", []):
+        emit(event["type"], event["data"])
     return {spec["session"]: {"type": "busy"}}
 
 
@@ -143,7 +145,7 @@ class Handler(JsonHandler):
                 sessions[session] = body
             return self.reply(200, {"data": {"id": session, "model": (body or {}).get("model")}})
         if parts == ["api", "session", "active"]:
-            return self.reply(200, {"data": busy(conf.get("busy"))})
+            return self.reply(conf.get("busy_status", 200), {"data": busy(conf.get("busy"))})
         if len(parts) < 3 or parts[:2] != ["api", "session"]:
             return self.reply(404, {"name": "NotFound"})
         session, tail = parts[2], parts[3:]

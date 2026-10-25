@@ -1,4 +1,4 @@
-import type { Block } from "../contract/block-contract.ts";
+import type { Block, BlockPage } from "../contract/block-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import { createRunClock, type RunClock } from "./transcript-run-clock.ts";
@@ -7,6 +7,7 @@ import { createRunClock, type RunClock } from "./transcript-run-clock.ts";
 export type RunTracker = {
   clock: RunClock;
   trackBlocks(changed: readonly Block[]): void;
+  trackPage(page: BlockPage): void;
   trackEvent(event: ZenroEvent, changed: readonly Block[]): void;
   activeRunId(blocks: BlockIndex): string | null;
   clear(): void;
@@ -40,6 +41,13 @@ export function createRunTracker(): RunTracker {
   return {
     clock,
     trackBlocks,
+    trackPage(page) {
+      trackBlocks(page.blocks);
+
+      if (page.active_run) {
+        clock.seed(page.active_run);
+      }
+    },
     trackEvent(event, changed) {
       if (event.type === "run.started" && event.command_id && event.run_id) {
         runs.set(event.command_id, event.run_id);
