@@ -2,7 +2,7 @@
 
 mod support;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 
@@ -10,58 +10,49 @@ use tempfile::TempDir;
 use tokio::io::AsyncWriteExt;
 use tokio::process::{Child, ChildStdin, Command};
 
-use support::agent_crash::adapter_fixture;
+use support::agent_crash::{adapter_fixture, wait_group_gone};
 use support::binary::spawn_zenro_with;
 
 struct FakeGroup(u32);
 
 impl Drop for FakeGroup {
     fn drop(&mut self) {
-        if self.0 == 0 {
-            return;
-        }
-
         let group = i32::try_from(self.0).unwrap();
         let sent = unsafe { libc::killpg(group, libc::SIGKILL) };
 
+        /* a just-emptied group can answer EPERM */
+        let gone = [Some(libc::ESRCH), Some(libc::EPERM)];
+
         if sent != 0 {
-            assert_eq!(
-                std::io::Error::last_os_error().raw_os_error(),
-                Some(libc::ESRCH)
-            );
+            assert!(gone.contains(&std::io::Error::last_os_error().raw_os_error()));
         }
     }
 }
 
-async fn hanging_fake(
-    harness: &str,
-    root: &Path,
-    registry: Option<&Path>,
-) -> (Child, ChildStdin, FakeGroup) {
+fn fake_binary(harness: &str) -> PathBuf {
+    adapter_fixture(&format!("adapter-{harness}"), &format!("fake-{harness}.sh"))
+}
+
+fn spawn_fake(mut command: Command, harness: &str, mode: &str, root: &Path) -> Child {
     let prefix = format!("FAKE_{}", harness.to_uppercase());
-    let binary = adapter_fixture(&format!("adapter-{harness}"), &format!("fake-{harness}.sh"));
-    let mut command = Command::new(binary);
 
-    if let Some(registry) = registry {
-        command.env("ZENRO_TEST_FAKE_GROUPS", registry);
-    }
-
-    let mut child = command
+    command
         .current_dir(root)
         .env(format!("{prefix}_LOG_DIR"), root)
-        .env(format!("{prefix}_MODE"), "hang")
+        .env(format!("{prefix}_MODE"), mode)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
-        .process_group(0)
         .kill_on_drop(true)
         .spawn()
-        .unwrap();
-    let group = FakeGroup(child.id().unwrap());
+        .unwrap()
+}
+
+/* the pid is logged once the watchdog runs */
+async fn prompted(child: &mut Child, root: &Path) -> (ChildStdin, FakeGroup) {
     let mut stdin = child.stdin.take().unwrap();
 
     stdin.write_all(b"{}\n").await.unwrap();
-
     tokio::time::timeout(Duration::from_secs(5), async {
         while !root.join("pid").exists() {
             tokio::time::sleep(Duration::from_millis(10)).await;
@@ -70,12 +61,31 @@ async fn hanging_fake(
     .await
     .unwrap();
 
+    let pid = std::fs::read_to_string(root.join("pid")).unwrap();
+
+    (stdin, FakeGroup(pid.trim().parse().unwrap()))
+}
+
+async fn hanging_fake(
+    harness: &str,
+    root: &Path,
+    registry: Option<&Path>,
+) -> (Child, ChildStdin, FakeGroup) {
+    let mut command = Command::new(fake_binary(harness));
+
+    command
+        .process_group(0)
+        .envs(registry.map(|path| ("ZENRO_TEST_FAKE_GROUPS", path)));
+
+    let mut child = spawn_fake(command, harness, "hang", root);
+    let (stdin, group) = prompted(&mut child, root).await;
+
     (child, stdin, group)
 }
 
 async fn exits_on_eof(harness: &str) {
     let root = TempDir::new().unwrap();
-    let (mut child, stdin, mut group) = hanging_fake(harness, root.path(), None).await;
+    let (mut child, stdin, group) = hanging_fake(harness, root.path(), None).await;
 
     drop(stdin);
 
@@ -83,15 +93,14 @@ async fn exits_on_eof(harness: &str) {
         .await
         .expect("fake kept running after stdin closed")
         .unwrap();
-
-    group.0 = 0;
+    wait_group_gone(group.0).await;
 }
 
 async fn teardown_kills_group(harness: &str) {
     let data = TempDir::new().unwrap();
     let root = TempDir::new().unwrap();
     let mut server = spawn_zenro_with(data.path(), &["--harness", "fake"], &[]).await;
-    let (mut child, _stdin, mut group) =
+    let (mut child, _stdin, group) =
         hanging_fake(harness, root.path(), Some(server.fake_groups.path())).await;
 
     server.child.kill().await.unwrap();
@@ -101,52 +110,48 @@ async fn teardown_kills_group(harness: &str) {
         .await
         .expect("server teardown left a fake process group behind")
         .unwrap();
-
-    group.0 = 0;
+    wait_group_gone(group.0).await;
 }
 
 async fn exits_with_parent(harness: &str) {
     let root = TempDir::new().unwrap();
-    let prefix = format!("FAKE_{}", harness.to_uppercase());
-    let binary = adapter_fixture(&format!("adapter-{harness}"), &format!("fake-{harness}.sh"));
-    let mut parent = Command::new("python3")
+    let mut command = Command::new("python3");
+
+    command
         .args(["-c", "import subprocess,sys; subprocess.Popen(sys.argv[1:], stdin=sys.stdin, start_new_session=True).wait()"])
-        .arg(binary)
-        .current_dir(root.path())
-        .env(format!("{prefix}_LOG_DIR"), root.path())
-        .env(format!("{prefix}_MODE"), "hang")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .kill_on_drop(true)
-        .spawn()
-        .unwrap();
+        .arg(fake_binary(harness));
 
-    parent
-        .stdin
-        .as_mut()
-        .unwrap()
-        .write_all(b"{}\n")
-        .await
-        .unwrap();
-    tokio::time::timeout(Duration::from_secs(5), async {
-        while !root.path().join("pid").exists() {
-            tokio::time::sleep(Duration::from_millis(10)).await;
-        }
-    })
-    .await
-    .unwrap();
-
-    let pid = std::fs::read_to_string(root.path().join("pid"))
-        .unwrap()
-        .trim()
-        .parse()
-        .unwrap();
-    let mut group = FakeGroup(pid);
+    let mut parent = spawn_fake(command, harness, "hang", root.path());
+    let (_stdin, group) = prompted(&mut parent, root.path()).await;
 
     parent.kill().await.unwrap();
-    support::recovery::wait_gone(pid).await;
-    group.0 = 0;
+    wait_group_gone(group.0).await;
+}
+
+#[tokio::test]
+async fn a_prompt_written_just_before_eof_is_still_read() {
+    let root = TempDir::new().unwrap();
+    let frames = adapter_fixture("adapter-claude", "frames/text-turn.jsonl");
+    let mut command = Command::new(fake_binary("claude"));
+
+    command.process_group(0).env("FAKE_CLAUDE_FRAMES", frames);
+
+    let mut child = spawn_fake(command, "claude", "replay", root.path());
+    let mut stdin = child.stdin.take().unwrap();
+
+    stdin.write_all(b"{}\n").await.unwrap();
+    drop(stdin);
+
+    let status = tokio::time::timeout(Duration::from_secs(3), child.wait())
+        .await
+        .expect("fake hung after its prompt")
+        .unwrap();
+
+    assert!(status.success(), "{status}");
+    assert_eq!(
+        std::fs::read_to_string(root.path().join("stdin")).unwrap(),
+        "{}\n"
+    );
 }
 
 #[tokio::test]
