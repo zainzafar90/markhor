@@ -19,6 +19,9 @@ use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
 };
+use crate::http::push_routes::{
+    get_push_key, post_push_presence, post_push_subscription, post_push_unsubscribe,
+};
 use crate::http::question_routes::post_question_answer;
 use crate::http::queue_routes::{post_edit, post_move};
 use crate::http::read_routes::{
@@ -91,6 +94,13 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             "/settings/warm-chats",
             get(get_warm_chats).post(post_warm_chats),
         )
+        .route("/push/key", get(get_push_key))
+        .route("/push/subscriptions", post(post_push_subscription))
+        .route(
+            "/push/subscriptions/{subscription_id}/remove",
+            post(post_push_unsubscribe),
+        )
+        .route("/push/presence", post(post_push_presence))
         .route("/events", get(get_events))
         .route("/peers", get(get_peers))
         .route(
