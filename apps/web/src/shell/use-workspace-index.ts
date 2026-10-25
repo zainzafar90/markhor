@@ -14,6 +14,7 @@ import type { EnvSnapshot } from "../conversations/sidebar-groups.ts";
 import { useEnvironments, useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { projectsQuery, type ProjectPages } from "../projects/use-projects.ts";
 import { worktreesQuery } from "../worktrees/use-worktrees.ts";
+import { worktreeLookup } from "./workspace-worktrees.ts";
 
 export type ChatsLoad =
   | { kind: "pending" }
@@ -117,6 +118,10 @@ export function useWorkspaceIndex(q: string, pages: number): WorkspaceIndex {
     }));
     const envs = snapshots(keys, chats.data, projects, worktrees);
     const at = (envKey: string): number => keys.findIndex((env) => env.key === envKey);
+    const worktree = worktreeLookup(
+      keys.map((env) => env.key),
+      worktrees,
+    );
 
     return {
       envs,
@@ -136,8 +141,7 @@ export function useWorkspaceIndex(q: string, pages: number): WorkspaceIndex {
       project: (envKey, projectId) =>
         projects[at(envKey)]?.projects.find((item) => item.project_id === projectId) ??
         cachedProject(queryClient, envKey, projectId),
-      worktree: (envKey, worktreeId) =>
-        worktrees[at(envKey)]?.worktrees.find((item) => item.worktree_id === worktreeId) ?? null,
+      worktree,
     };
   }, [sessions, statuses, chats, projects, worktrees, queryClient]);
 }
