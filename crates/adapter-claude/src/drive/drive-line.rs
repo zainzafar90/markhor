@@ -21,6 +21,19 @@ impl Driver {
 
         track(&mut self.carry, &frame);
 
+        if self.waiting_wake && matches!(frame, Frame::Result(_) | Frame::UnreadableResult) {
+            self.carry.wake_open = false;
+            self.waiting_wake = false;
+
+            if self.facts.interrupted || *self.interrupt.borrow() {
+                self.facts.interrupted = true;
+
+                return Some(Outcome::NoResult(None));
+            }
+
+            return Some(Outcome::WakeSettled);
+        }
+
         if let Frame::ControlRequest(control) = frame {
             return self.on_control_request(control).await;
         }
