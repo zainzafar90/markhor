@@ -4,6 +4,8 @@ mod dialog;
 #[cfg(test)]
 #[path = "dialog-tests.rs"]
 mod dialog_tests;
+#[path = "dialog-timeout.rs"]
+mod dialog_timeout;
 mod drive;
 #[path = "drive-dialog.rs"]
 mod drive_dialog;
