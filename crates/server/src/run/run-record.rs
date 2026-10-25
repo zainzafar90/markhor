@@ -3,6 +3,7 @@ use zenro_contract::block::{run_status_block_id, user_block_id};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::event::{Event, RunEndStatus};
 use zenro_contract::ids::{BlockId, CommandId, ConversationId, NativeSessionId, RunId};
+use zenro_contract::run_end::EndReason;
 
 use crate::approval::expire::expire_run_approvals;
 use crate::command::status::set_status;
@@ -33,6 +34,7 @@ pub enum RunOutcome {
     Ended {
         status: RunEndStatus,
         error: Option<String>,
+        reason: Option<EndReason>,
     },
     Unknown {
         reason: String,
@@ -51,7 +53,7 @@ impl RunScope {
         append(conn, self.meta, at, new).map(|_| ())
     }
 
-    fn block(&self, block_id: String, kind: &'static str) -> BlockRow {
+    pub(crate) fn block(&self, block_id: String, kind: &'static str) -> BlockRow {
         BlockRow {
             block_id,
             command_id: Some(self.command_id),
@@ -135,7 +137,11 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
     clear_process(conn, scope.run_id)?;
 
     match outcome {
-        RunOutcome::Ended { status, error } => {
+        RunOutcome::Ended {
+            status,
+            error,
+            reason,
+        } => {
             let (command_status, pause_reason) = match status {
                 RunEndStatus::Completed => (CommandStatus::Completed, None),
                 RunEndStatus::Failed => (CommandStatus::Failed, Some("run failed")),
@@ -144,12 +150,21 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
             let row = BlockRow {
                 run_status: Some(end_status_text(status)),
                 error: error.clone(),
+                end_reason: reason.map(EndReason::as_str),
                 ..scope.block(run_status_block_id(scope.run_id).0, "run_status")
             };
 
             set_status(conn, scope.command_id, command_status)?;
             insert_block(conn, scope.conversation_id, row)?;
-            scope.journal(conn, &at, Event::RunEnded { status, error })?;
+            scope.journal(
+                conn,
+                &at,
+                Event::RunEnded {
+                    status,
+                    error,
+                    reason,
+                },
+            )?;
 
             if let Some(reason) = pause_reason {
                 pause_queue(conn, scope.meta, &at, scope.conversation_id, reason)?;

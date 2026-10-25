@@ -10,6 +10,7 @@ use crate::ids::{
 };
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::RecoveryNote;
+use crate::run_end::EndReason;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BlockPage {
@@ -56,6 +57,11 @@ pub enum BlockKind {
     RunStatus {
         status: RunEndStatus,
         error: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reason: Option<EndReason>,
+    },
+    Notice {
+        text: String,
     },
     Question {
         question_id: QuestionId,
@@ -109,6 +115,10 @@ pub fn compaction_block_id(run_id: RunId, index: u32) -> BlockId {
 
 pub fn run_status_block_id(run_id: RunId) -> BlockId {
     BlockId(format!("run:{run_id}"))
+}
+
+pub fn notice_block_id(run_id: RunId, index: u32) -> BlockId {
+    BlockId(format!("ntc:{run_id}:{index}"))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

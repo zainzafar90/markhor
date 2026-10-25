@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 use zenro_contract::adapter::{Adapter, AdapterError};
-use zenro_contract::ids::NativeSessionId;
+use zenro_contract::ids::{NativeSessionId, RunId};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::fake_pi::{FakePi, fake, fast_timeouts};
@@ -13,6 +13,7 @@ const SESSION: &str = "0190f0a0-0000-7000-8000-0000000000aa";
 
 fn request(fake: &FakePi, prompt: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
+        run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(SESSION.into()),
         cwd: fake.cwd.display().to_string(),
         prompt: prompt.into(),

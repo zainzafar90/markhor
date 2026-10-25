@@ -20,6 +20,7 @@ fn label(block: &Block) -> String {
         BlockKind::Approval { tool_name, .. } => format!("approval:{tool_name}"),
         BlockKind::Question { .. } => "question".to_owned(),
         BlockKind::Compaction { .. } => "compaction".to_owned(),
+        BlockKind::Notice { text } => format!("notice:{text}"),
     }
 }
 

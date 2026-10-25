@@ -112,6 +112,7 @@ pub fn undo_v16(conn: &Connection) {
 
 /* leaves the database exactly as v16 shaped it */
 pub fn undo_v17(conn: &Connection) {
+    crate::support::schema_undo_inputs::undo_v18(conn);
     conn.execute_batch(BACK_TO_V16).unwrap();
 }
 

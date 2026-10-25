@@ -1,0 +1,80 @@
+use serde::{Deserialize, Serialize};
+
+/* why a run failed or stopped, from native signals */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EndReason {
+    RateLimit,
+    UsageLimit,
+    Overloaded,
+    SignedOut,
+    ContextFull,
+    Aborted,
+}
+
+impl EndReason {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::RateLimit => "rate_limit",
+            Self::UsageLimit => "usage_limit",
+            Self::Overloaded => "overloaded",
+            Self::SignedOut => "signed_out",
+            Self::ContextFull => "context_full",
+            Self::Aborted => "aborted",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NoticeKind {
+    /* a fresh native session replaced a lost one */
+    ContextLost,
+    Retrying,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunNotice {
+    pub kind: NoticeKind,
+    pub text: String,
+}
+
+pub const CONTEXT_LOST_TEXT: &str =
+    "The agent's earlier session could not be restored, so this turn started fresh without the earlier context.";
+
+impl RunNotice {
+    pub fn context_lost() -> Self {
+        Self {
+            kind: NoticeKind::ContextLost,
+            text: CONTEXT_LOST_TEXT.to_owned(),
+        }
+    }
+
+    pub fn retrying(text: impl Into<String>) -> Self {
+        Self {
+            kind: NoticeKind::Retrying,
+            text: text.into(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reasons_serialize_as_their_wire_names() {
+        for reason in [
+            EndReason::RateLimit,
+            EndReason::UsageLimit,
+            EndReason::Overloaded,
+            EndReason::SignedOut,
+            EndReason::ContextFull,
+            EndReason::Aborted,
+        ] {
+            let wire = serde_json::to_value(reason).unwrap_or_default();
+
+            assert_eq!(wire, reason.as_str());
+        }
+    }
+}

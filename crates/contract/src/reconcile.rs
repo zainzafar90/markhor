@@ -1,12 +1,15 @@
 use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
 
-use crate::ids::NativeSessionId;
+use crate::ids::{NativeSessionId, RunId};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReconcileRequest {
+    /* the per-turn id adapters derive and send */
+    pub run_id: RunId,
     pub native_session_id: NativeSessionId,
     pub cwd: String,
+    /* exactly what the agent was sent */
     pub prompt: String,
     pub dispatched_at: String,
     pub resume: bool,
