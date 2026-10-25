@@ -96,6 +96,11 @@ mod queue {
 #[path = "rebuild/rebuild-module.rs"]
 mod rebuild;
 
+mod models {
+    #[path = "model-catalog.rs"]
+    pub mod catalog;
+}
+
 #[path = "project/project-module.rs"]
 mod project;
 
@@ -133,6 +138,8 @@ mod store {
     pub mod schema;
     #[path = "store-schema-harness.rs"]
     pub mod schema_harness;
+    #[path = "store-schema-limits.rs"]
+    pub mod schema_limits;
     #[path = "store-schema-runs.rs"]
     pub mod schema_runs;
     #[path = "store-schema-settings.rs"]
@@ -141,6 +148,19 @@ mod store {
     pub mod schema_usage;
     #[path = "store-schema-workspace.rs"]
     pub mod schema_workspace;
+}
+
+mod usage {
+    #[path = "limits-probe.rs"]
+    pub mod limits_probe;
+    #[path = "limits-read.rs"]
+    pub mod limits_read;
+    #[path = "limits-record.rs"]
+    pub mod limits_record;
+    #[path = "usage-summary.rs"]
+    pub mod summary;
+    #[path = "usage-summary-fold.rs"]
+    pub mod summary_fold;
 }
 
 #[path = "worktree/worktree-module.rs"]
@@ -152,6 +172,8 @@ mod adapter_select;
 mod admin_cli;
 #[path = "op-error.rs"]
 mod op_error;
+#[path = "probe-deadline.rs"]
+mod probe_deadline;
 #[path = "serve-cli.rs"]
 mod serve_cli;
 #[path = "server-app.rs"]

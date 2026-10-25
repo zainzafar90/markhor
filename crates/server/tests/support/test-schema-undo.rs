@@ -40,8 +40,27 @@ SET sql = replace(sql, '''opencode'', ''pi'', ''fake''', '''opencode'', ''fake''
 WHERE type = 'table' AND name IN ('conversations', 'projects');
 ";
 
+/* v10: no limits table, settings events lack default_model */
+const BACK_TO_V10: &str = "
+DROP INDEX journal_by_type;
+DROP TABLE usage_limits;
+DROP TRIGGER journal_no_update;
+UPDATE journal SET envelope = json_remove(envelope, '$.data.default_model')
+WHERE type = 'conversation.settings_changed';
+CREATE TRIGGER journal_no_update BEFORE UPDATE ON journal
+BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
+UPDATE environment SET schema_version = 10;
+";
+
+/* leaves the database exactly as v10 shaped it */
+pub fn undo_v11(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V10).unwrap();
+}
+
 /* leaves the database exactly as v9 shaped it */
 pub fn undo_v10(conn: &Connection) {
+    undo_v11(conn);
+
     let version: i64 = conn
         .query_row("PRAGMA schema_version", [], |row| row.get(0))
         .unwrap();

@@ -15,6 +15,7 @@ import { readQuestionEvent, type QuestionEventBody } from "./question-contract.t
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 import { readUsage, type Usage } from "./usage-contract.ts";
+import { readUsageLimits, type UsageLimits } from "./usage-limits-contract.ts";
 import {
   readWorkspaceEvent,
   workspaceEventType,
@@ -37,6 +38,7 @@ export type EventBody =
       data: { tool_id: string; is_error: boolean; output_preview: string; blob_id: string | null };
     }
   | { type: "run.usage"; data: Usage }
+  | { type: "usage.limits_observed"; data: UsageLimits }
   | { type: "run.ended"; data: { status: RunEndStatus; error: string | null } }
   | { type: "run.dispatch_unknown"; data: { reason: string } }
   | { type: "run.reconciled"; data: Reconciled }
@@ -49,7 +51,7 @@ export type ZenroEvent = {
   environment_id: string;
   journal_generation: number;
   seq: number;
-  /* null exactly for project.* events */
+  /* null for project.* and usage.limits_observed */
   conversation_id: string | null;
   run_id: string | null;
   command_id: string | null;
@@ -127,6 +129,9 @@ function readBody(type: string, value: unknown): EventBody {
     }
     case "run.usage": {
       return { type, data: readUsage(value, path) };
+    }
+    case "usage.limits_observed": {
+      return { type, data: readUsageLimits(value, path) };
     }
     case "run.ended": {
       const data = exact(["status", "error"]);

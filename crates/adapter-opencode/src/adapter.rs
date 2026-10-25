@@ -1,14 +1,19 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};
-use zenro_contract::adapter::{Adapter, AdapterError, Capabilities, TurnHandle, TurnRequest};
+use zenro_contract::adapter::{
+    Adapter, AdapterError, Capabilities, ProbeError, ProbeReply, TurnHandle, TurnRequest,
+    probe_answer,
+};
+use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::history::{Plan, answered, plan, reconcile};
 
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
+use crate::model_list::{PROBE_LIMIT, list_models};
 use crate::reference::reference_rules;
 use crate::server::{ServerSlot, Starting};
 use crate::subagents::subagent_rules;
@@ -136,5 +141,35 @@ impl Adapter for OpenCodeAdapter {
         runtime.spawn(reconcile(check, server, self.timeouts.request, reply));
 
         Ok(receiver)
+    }
+
+    /* only asks a server that already runs */
+    fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
+        let Some(live) = self.server.running() else {
+            let idle = "no OpenCode server is running".to_owned();
+
+            return probe_answer(Err(ProbeError::Unavailable(idle)));
+        };
+        let Ok(runtime) = Handle::try_current() else {
+            return probe_answer(Err(ProbeError::Failed("no tokio runtime".to_owned())));
+        };
+        let (reply, receiver) = oneshot::channel();
+        let limit = self.timeouts.request.min(PROBE_LIMIT);
+
+        runtime.spawn(async move {
+            let answer = list_models(&live.endpoint, limit)
+                .await
+                .map(|models| ProbedModels {
+                    source: ModelSource::Agent,
+                    models,
+                })
+                .map_err(ProbeError::Failed);
+
+            if reply.send(answer).is_err() {
+                tracing::debug!("opencode model list answered after its caller left");
+            }
+        });
+
+        receiver
     }
 }

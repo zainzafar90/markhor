@@ -11,6 +11,7 @@ use crate::project::ProjectFacts;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::reconcile::ReconcileOutcome;
 use crate::usage::Usage;
+use crate::usage_limits::UsageLimits;
 use crate::worktree::{WorktreeFacts, WorktreeState};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -18,7 +19,7 @@ pub struct EventEnvelope {
     pub environment_id: EnvironmentId,
     pub journal_generation: JournalGeneration,
     pub seq: Seq,
-    /* null exactly for project.* events */
+    /* null for project.* and usage.limits_observed */
     pub conversation_id: Option<ConversationId>,
     pub run_id: Option<RunId>,
     pub command_id: Option<CommandId>,
@@ -44,7 +45,10 @@ pub enum Event {
     #[serde(rename = "conversation.titled")]
     ConversationTitled { title: String, source: TitleSource },
     #[serde(rename = "conversation.settings_changed")]
-    ConversationSettingsChanged { subagents: Subagents },
+    ConversationSettingsChanged {
+        subagents: Subagents,
+        default_model: String,
+    },
     #[serde(rename = "command.accepted")]
     CommandAccepted(AcceptedCommand),
     #[serde(rename = "command.resolved")]
@@ -129,6 +133,8 @@ pub enum Event {
         worktree_id: WorktreeId,
         state: WorktreeState,
     },
+    #[serde(rename = "usage.limits_observed")]
+    UsageLimitsObserved(UsageLimits),
     #[serde(rename = "worktree.published")]
     WorktreePublished {
         worktree_id: WorktreeId,

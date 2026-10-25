@@ -59,12 +59,14 @@ pub fn set_title(
     Ok(())
 }
 
-pub fn set_subagents(
+pub fn set_settings(
     conn: &Connection,
     id: ConversationId,
     subagents: Subagents,
+    default_model: &str,
 ) -> Result<(), OpError> {
-    set_conversation(conn, id, "subagents = ?2", Some(subagents.as_str()))
+    set_conversation(conn, id, "subagents = ?2", Some(subagents.as_str()))?;
+    set_conversation(conn, id, "default_model = ?2", Some(default_model))
 }
 
 pub fn insert_command(

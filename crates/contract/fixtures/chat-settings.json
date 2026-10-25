@@ -1,3 +1,4 @@
 {
-  "subagents": "off"
+  "subagents": "off",
+  "default_model": "opus"
 }

@@ -26,7 +26,7 @@ export type Usage = {
   models: ModelUsage[];
 };
 
-function readCounts(value: unknown, path: string): TokenCounts {
+export function readCounts(value: unknown, path: string): TokenCounts {
   const counts = readExact(value, path, [
     "uncached_input_tokens",
     "cache_read_tokens",

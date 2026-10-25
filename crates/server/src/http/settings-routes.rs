@@ -26,6 +26,7 @@ pub async fn post_settings(
         Ok(reply) => tracing::info!(
             %conversation_id,
             subagents = reply.subagents.as_str(),
+            default_model = %reply.default_model,
             replayed = reply.replayed,
             uncached_reread = reply.uncached_reread,
             "chat settings applied"
