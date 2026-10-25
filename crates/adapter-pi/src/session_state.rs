@@ -3,6 +3,7 @@ use std::path::Path;
 use serde_json::Value;
 use zenro_contract::adapter::TurnRequest;
 
+use crate::extension::GUARD_COMMAND;
 use crate::wire::text_at;
 
 /* --session-id silently creates a missing session */
@@ -24,6 +25,18 @@ pub fn check_session(request: &TurnRequest, state: &Value) -> Result<(), String>
     }
 
     Ok(())
+}
+
+/* the guard extension registers this command */
+pub fn guard_loaded(commands: &Value) -> bool {
+    commands
+        .get("commands")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .any(|command| {
+            text_at(command, "/name") == GUARD_COMMAND && text_at(command, "/source") == "extension"
+        })
 }
 
 pub fn state_model(state: &Value) -> String {
@@ -75,5 +88,15 @@ mod tests {
         assert_eq!(state_model(&full), "openai/gpt-5");
         assert_eq!(state_model(&bare), "local");
         assert_eq!(state_model(&json!({})), "");
+    }
+
+    #[test]
+    fn only_our_extension_command_proves_the_guard() {
+        let ours = json!({ "commands": [{ "name": GUARD_COMMAND, "source": "extension" }] });
+        let prompt = json!({ "commands": [{ "name": GUARD_COMMAND, "source": "prompt" }] });
+
+        assert!(guard_loaded(&ours));
+        assert!(!guard_loaded(&prompt));
+        assert!(!guard_loaded(&json!({ "commands": [] })));
     }
 }

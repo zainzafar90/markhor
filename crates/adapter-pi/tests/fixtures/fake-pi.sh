@@ -3,7 +3,8 @@
 # FAKE_PI_LOG_DIR: where args, cwd, stdin, pids and the guard extension go.
 # FAKE_PI_FRAMES: jsonl replayed once the prompt is accepted; a WAIT line
 #   logs the next stdin line before going on.
-# FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse.
+# FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse
+#   | noguard (get_commands lacks the reference guard).
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
 # Tests set them in ./fake-pi.env (the turn cwd).
 
@@ -38,6 +39,14 @@ case "$line" in *'"type":"get_state"'*) ;; *) exit 4 ;; esac
 emit "{\"id\":\"zenro-state\",\"type\":\"response\",\"command\":\"get_state\",\"success\":true,\"data\":{\"sessionId\":\"$session\",\"sessionFile\":\"${FAKE_PI_SESSION_FILE:-}\",\"model\":{\"provider\":\"anthropic\",\"id\":\"claude-fake\"},\"isStreaming\":false,\"messageCount\":0}}"
 
 take
+case "$line" in *'"type":"get_commands"'*)
+  guard='{"name":"zenro-reference-guard","source":"extension"}'
+  [ "$mode" = noguard ] && guard='{"name":"other","source":"extension"}'
+  emit "{\"id\":\"zenro-commands\",\"type\":\"response\",\"command\":\"get_commands\",\"success\":true,\"data\":{\"commands\":[$guard]}}"
+  [ "$mode" = noguard ] && { drain; exit 0; }
+  take
+  ;;
+esac
 case "$line" in *'"type":"prompt"'*) ;; *) exit 5 ;; esac
 [ "$mode" = silent ] && exit 0
 

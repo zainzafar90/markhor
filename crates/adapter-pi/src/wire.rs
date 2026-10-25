@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 
 pub const STATE_ID: &str = "zenro-state";
+pub const COMMANDS_ID: &str = "zenro-commands";
 pub const PROMPT_ID: &str = "zenro-prompt";
 pub const STATS_ID: &str = "zenro-stats";
 pub const CLEAR_ID: &str = "zenro-clear";

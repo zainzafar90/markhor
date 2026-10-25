@@ -5,8 +5,7 @@ use zenro_contract::ids::NativeSessionId;
 
 use crate::drive::{Driver, Outcome, Phase};
 use crate::ending::{TurnEnd, settled_end};
-use crate::session_state::{check_session, state_model};
-use crate::wire::{Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame, prompt_line};
+use crate::wire::{COMMANDS_ID, Frame, PROMPT_ID, STATE_ID, STATS_ID, command_line, parse_frame};
 
 /* events that prove the run is under way */
 const RUN_EVENTS: [&str; 6] = [
@@ -41,6 +40,7 @@ impl Driver {
     async fn on_response(&mut self, id: &str, outcome: Result<Value, String>) -> Option<Outcome> {
         match id {
             STATE_ID => self.on_state(outcome),
+            COMMANDS_ID => self.on_commands(outcome),
             PROMPT_ID => self.on_prompt(outcome).await,
             STATS_ID if self.phase == Phase::Settling => {
                 Some(self.finish(outcome.ok().as_ref()).await)
@@ -51,34 +51,6 @@ impl Driver {
                 None
             }
         }
-    }
-
-    fn on_state(&mut self, outcome: Result<Value, String>) -> Option<Outcome> {
-        let state = match outcome {
-            Ok(state) => state,
-            Err(error) => return stopped(TurnEnd::failed(format!("pi get_state failed: {error}"))),
-        };
-
-        if let Err(error) = check_session(&self.request, &state) {
-            return stopped(TurnEnd::failed(error));
-        }
-
-        if self.facts.interrupted {
-            return stopped(TurnEnd::new(TurnEndStatus::Interrupted, None));
-        }
-
-        self.model = match &self.request.model {
-            Some(model) => model.clone(),
-            None => state_model(&state),
-        };
-        self.phase = Phase::Prompting;
-
-        if let Some(ack) = self.prompt_ack.take() {
-            self.stdin
-                .send_tracked(prompt_line(&self.request.text), ack);
-        }
-
-        None
     }
 
     async fn on_prompt(&mut self, outcome: Result<Value, String>) -> Option<Outcome> {
@@ -177,6 +149,6 @@ impl Driver {
     }
 }
 
-fn stopped(end: TurnEnd) -> Option<Outcome> {
+pub fn stopped(end: TurnEnd) -> Option<Outcome> {
     Some(Outcome::Stopped(end))
 }
