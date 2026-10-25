@@ -65,6 +65,10 @@ export function paletteCommands(inputs: PaletteInputs): PaletteCommands {
           inputs.showView({ kind: "archived" });
           return;
         }
+        case "usage": {
+          inputs.actions.openUsage(inputs.currentEnv);
+          return;
+        }
         case "settings": {
           inputs.showSettings();
           return;

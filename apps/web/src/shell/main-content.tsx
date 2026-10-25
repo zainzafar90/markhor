@@ -14,6 +14,9 @@ import type { usePanelState } from "./use-panel-state.ts";
 const WorktreesView = lazy(() =>
   import("../worktrees/worktrees-view.tsx").then((module) => ({ default: module.WorktreesView })),
 );
+const UsageView = lazy(() =>
+  import("../usage/usage-view.tsx").then((module) => ({ default: module.UsageView })),
+);
 const ArchivedView = lazy(() =>
   import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
 );
@@ -37,14 +40,18 @@ function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "
   return (
     <main className="main" inert={props.inert}>
       <Suspense fallback={<p className="boot-status">Loading…</p>}>
-        {view.kind === "worktrees" ? (
+        {view.kind === "worktrees" && (
           <WorktreesView
             envKey={view.envKey}
             projectId={view.projectId}
             onOpenDrawer={props.onOpenDrawer}
             onOpenChat={props.onOpen}
           />
-        ) : (
+        )}
+        {view.kind === "usage" && (
+          <UsageView envKey={view.envKey} onOpenDrawer={props.onOpenDrawer} />
+        )}
+        {view.kind === "archived" && (
           <ArchivedView onOpenDrawer={props.onOpenDrawer} onOpen={props.onOpen} />
         )}
       </Suspense>

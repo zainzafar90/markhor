@@ -18,6 +18,7 @@ import type {
   ResolveCommand,
 } from "../contract/reply-contract.ts";
 import type { SearchResults } from "../contract/search-contract.ts";
+import type { UsageApi } from "../usage/usage-api.ts";
 import type { WorkspaceApi } from "./workspace-api.ts";
 
 export type ApiResult<T> =
@@ -36,24 +37,25 @@ export type StreamHandlers = {
 
 export type StopStream = () => void;
 
-export type ZenroApi = WorkspaceApi & {
-  getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
-  listConversations(): Promise<ApiResult<ConversationList>>;
-  createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;
-  renameConversation(
-    conversationId: string,
-    body: RenameConversation,
-  ): Promise<ApiResult<ConversationRenamedReply>>;
-  submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
-  resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
-  resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
-  decideApproval(approvalId: string, body: ApprovalDecision): Promise<ApiResult<ApprovalReply>>;
-  answerQuestion(questionId: string, body: QuestionAnswerBody): Promise<ApiResult<QuestionReply>>;
-  getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
-  getBlob(blobId: string): Promise<ApiResult<string>>;
-  search(q: string, conversationId?: string, limit?: number): Promise<ApiResult<SearchResults>>;
-  streamEvents(after: number, handlers: StreamHandlers): StopStream;
-};
+export type ZenroApi = WorkspaceApi &
+  UsageApi & {
+    getEnvironment(): Promise<ApiResult<EnvironmentInfo>>;
+    listConversations(): Promise<ApiResult<ConversationList>>;
+    createConversation(body: CreateConversation): Promise<ApiResult<ConversationCreatedReply>>;
+    renameConversation(
+      conversationId: string,
+      body: RenameConversation,
+    ): Promise<ApiResult<ConversationRenamedReply>>;
+    submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
+    resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;
+    resolveCommand(commandId: string, body: ResolveCommand): Promise<ApiResult<OkReply>>;
+    decideApproval(approvalId: string, body: ApprovalDecision): Promise<ApiResult<ApprovalReply>>;
+    answerQuestion(questionId: string, body: QuestionAnswerBody): Promise<ApiResult<QuestionReply>>;
+    getBlocks(conversationId: string, before: number | null): Promise<ApiResult<BlockPage>>;
+    getBlob(blobId: string): Promise<ApiResult<string>>;
+    search(q: string, conversationId?: string, limit?: number): Promise<ApiResult<SearchResults>>;
+    streamEvents(after: number, handlers: StreamHandlers): StopStream;
+  };
 
 export const PAGE_LIMIT = 100;
 
