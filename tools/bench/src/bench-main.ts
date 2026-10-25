@@ -10,9 +10,10 @@ import {
   type EngineBrowser,
   type PerEngine,
 } from "./bench-engine.ts";
+import { importRun } from "./bench-import.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { parseOptions } from "./bench-options.ts";
-import { writeReport } from "./bench-report.ts";
+import { logRows, writeReport } from "./bench-report.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { findArtifacts } from "./bench-server.ts";
 
@@ -43,7 +44,7 @@ async function main(): Promise<number> {
     );
     const groups: PerEngine<Run>[] = options.composerOnly
       ? []
-      : [await phaseRuns(lanes, artifacts, options.sizes)];
+      : [await phaseRuns(lanes, artifacts, options.sizes), await importRun(lanes, artifacts)];
 
     groups.push(await composerRun(lanes, artifacts, options.sizes));
 
@@ -52,9 +53,7 @@ async function main(): Promise<number> {
     const report = { startedAt, options, machine, ...compared };
     const [jsonPath, markdownPath] = await writeReport(ROOT, report);
 
-    for (const row of rows) {
-      console.log(`${row.verdict} ${row.scenario} ${row.name} (${row.why || row.target})`);
-    }
+    logRows(rows);
 
     console.log(`bench: wrote ${jsonPath} and ${markdownPath}`);
 

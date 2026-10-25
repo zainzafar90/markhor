@@ -10,6 +10,7 @@ use crate::op_error::OpError;
 use crate::store::migrate::migrate;
 use crate::store::schema::{APPROVALS_DDL, DDL, SCHEMA_VERSION, TITLES_DDL, search_ddl};
 use crate::store::schema_controls::CONTROLS_DDL;
+use crate::store::schema_import::IMPORT_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::LIMITS_DDL;
 use crate::store::schema_marks::MARKS_DDL;
@@ -111,6 +112,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
             tx.execute_batch(STASH_DDL)?;
             tx.execute_batch(TURNS_DDL)?;
             tx.execute_batch(INPUTS_DDL)?;
+            tx.execute_batch(IMPORT_DDL)?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],

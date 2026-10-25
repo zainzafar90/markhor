@@ -31,6 +31,8 @@ export type MainThreadTasks = {
   overFrame: number;
   /* the longest steps inside the worst task */
   worstParts: string[];
+  /* the 60 longest tasks, longest first */
+  heaviestMs: number[];
 };
 
 function isTraceEvent(value: unknown): value is TraceEvent {
@@ -79,6 +81,7 @@ export function mainThreadTasks(trace: Buffer): MainThreadTasks {
     worstMs: lengths.length === 0 ? Number.NaN : Math.max(...lengths),
     overFrame: lengths.filter((length) => length > FRAME_MS).length,
     worstParts: worst === undefined ? [] : partsOf(worst, onMain),
+    heaviestMs: lengths.toSorted((left, right) => right - left).slice(0, 60),
   };
 }
 
@@ -92,6 +95,7 @@ export function gapTasks(gaps: readonly number[]): MainThreadTasks {
     worstMs: worst,
     overFrame: busy.filter((ms) => ms > FRAME_MS).length,
     worstParts: busy.length === 0 ? [] : [`rAF gap ${(worst + VSYNC_MS).toFixed(1)} ms`],
+    heaviestMs: busy.toSorted((left, right) => right - left).slice(0, 60),
   };
 }
 

@@ -6,7 +6,13 @@ import type { NoteRow } from "./bench-engine-runs.ts";
 import type { Engine } from "./bench-engine.ts";
 import type { MachineInfo } from "./bench-machine.ts";
 import type { BenchOptions } from "./bench-options.ts";
-import { engineLines, gateTable, noteTable, verdictCounts } from "./bench-report-engines.ts";
+import {
+  cellText,
+  engineLines,
+  gateTable,
+  noteTable,
+  verdictCounts,
+} from "./bench-report-engines.ts";
 import { ENGINE_METHOD, METHOD } from "./bench-report-method.ts";
 
 export type Report = {
@@ -100,4 +106,14 @@ export async function writeReport(root: string, report: Report): Promise<[string
   await writeFile(markdownPath, renderMarkdown(report));
 
   return [jsonPath, markdownPath];
+}
+
+/* one console line per row */
+export function logRows(rows: readonly Row[]): void {
+  for (const row of rows) {
+    console.log(
+      `${row.verdict} ${row.scenario} ${row.name}: ${cellText(row.chrome)} | ${cellText(row.webkit)} ` +
+        `(${row.why || row.target})`,
+    );
+  }
 }

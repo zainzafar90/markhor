@@ -5,6 +5,7 @@ import { readChatSettings, readChatSettingsReply } from "./chat-settings-contrac
 import { COMPOSER_READERS } from "./composer-fixture-kit.ts";
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
 import { readCreateConversation } from "./conversation-contract.ts";
+import { IMPORT_READERS } from "./import-fixture-kit.ts";
 import { readMarkChange, readMarksReply } from "./conversation-marks-contract.ts";
 import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
 import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
@@ -78,6 +79,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...HUB_READERS,
   ...COMPOSER_READERS,
   ...FIND_READERS,
+  ...IMPORT_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];

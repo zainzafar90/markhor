@@ -1,6 +1,5 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
@@ -10,6 +9,7 @@ use zenro_contract::agent_commands::{AgentCommand, compact_command};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use zenro_contract::session_store::SessionStore;
 use zenro_contract::usage_limits::{LimitsSource, ObservedLimits};
 use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 
@@ -22,31 +22,12 @@ use crate::launch::{
 use crate::model_list::list_models;
 use crate::reconcile::reconcile_thread;
 use crate::reference::ReferenceGuard;
+use crate::session_store::CodexSessions;
+pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Timeouts {
-    pub handshake: Duration,
-    pub silence: Duration,
-    pub interrupt_grace: Duration,
-    pub kill_grace: Duration,
-    pub reconcile: Duration,
-}
-
-impl Default for Timeouts {
-    fn default() -> Self {
-        Self {
-            handshake: Duration::from_secs(30),
-            silence: Duration::from_secs(600),
-            interrupt_grace: Duration::from_secs(5),
-            kill_grace: Duration::from_secs(2),
-            reconcile: Duration::from_secs(30),
-        }
-    }
-}
 
 pub struct CodexAdapter {
     binary: PathBuf,
@@ -54,6 +35,7 @@ pub struct CodexAdapter {
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
     parking: Arc<Parking<ParkedCodex>>,
+    sessions: CodexSessions,
 }
 
 impl CodexAdapter {
@@ -65,11 +47,18 @@ impl CodexAdapter {
             timeouts,
             shutdown,
             parking: Arc::default(),
+            sessions: CodexSessions::from_env(),
         }
     }
 
     pub fn from_env() -> Self {
         Self::new(None, Timeouts::default())
+    }
+
+    pub fn with_codex_home(mut self, home: PathBuf) -> Self {
+        self.sessions.root = Some(home);
+
+        self
     }
 }
 
@@ -200,5 +189,9 @@ impl Adapter for CodexAdapter {
 
     fn limits_source(&self) -> LimitsSource {
         LimitsSource::Reported
+    }
+
+    fn sessions(&self) -> Option<&dyn SessionStore> {
+        Some(&self.sessions)
     }
 }

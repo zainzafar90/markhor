@@ -1,0 +1,4 @@
+{"timestamp":"2025-06-01T09:00:00.000Z","type":"session_meta","payload":{"id":"__ID__","timestamp":"2025-06-01T09:00:00.000Z","cwd":"__CWD__","originator":"codex_cli_rs","cli_version":"0.20.0","instructions":"# AGENTS.md instructions for x"}}
+{"timestamp":"2025-06-01T09:00:01.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>\n  <cwd>/x</cwd>\n</environment_context>"}]}}
+{"timestamp":"2025-06-01T09:00:02.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Why is the build slow?"}]}}
+{"timestamp":"2025-06-01T09:00:03.000Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"The cache is cold."}]}}

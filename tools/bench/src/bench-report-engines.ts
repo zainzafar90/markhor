@@ -26,7 +26,7 @@ function classLabel(classification: Classification): string {
   return `Engine-specific (${classification.method})`;
 }
 
-function cellText(cell: Cell): string {
+export function cellText(cell: Cell): string {
   if (cell.kind === "measured") {
     return cell.pass ? cell.measured : `${cell.measured} ✗`;
   }

@@ -9,6 +9,7 @@ use crate::history::block_write::{
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
+use crate::todo::record::{todo_on_call, todo_on_result};
 
 pub const PREVIEW_LIMIT: usize = 4 * 1024;
 
@@ -58,6 +59,8 @@ pub fn record_tool_call(
         insert_block(conn, scope.conversation_id, row)?;
     }
 
+    todo_on_call(conn, scope, &name, &input)?;
+
     let event = Event::RunToolCall {
         tool_id,
         name,
@@ -96,6 +99,8 @@ pub fn record_tool_result(
     };
 
     set_tool_output(conn, scope.conversation_id, row, tool_output)?;
+
+    todo_on_result(conn, scope, &tool_id, is_error, &output)?;
 
     let event = Event::RunToolResult {
         tool_id,

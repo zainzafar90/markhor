@@ -9,6 +9,7 @@ use crate::ending::TurnEnd;
 use crate::launch::SUBAGENT_TOOLS;
 use crate::rate_limit::{observed_limits, rejected_reset};
 use crate::result_class::{Signals, result_end};
+use crate::subagent_tasks::SubagentTasks;
 use crate::usage::turn_usage;
 use crate::wire::{Frame, MessageFrame, ResultFrame, StreamEventFrame};
 
@@ -42,6 +43,7 @@ pub struct Normalizer {
     rejected_reset: Option<String>,
     spawned: bool,
     context: ContextTrack,
+    subagent_tasks: SubagentTasks,
 }
 
 impl Normalizer {
@@ -55,6 +57,7 @@ impl Normalizer {
             rejected_reset: None,
             spawned: false,
             context: ContextTrack::default(),
+            subagent_tasks: SubagentTasks::default(),
         }
     }
 
@@ -67,6 +70,9 @@ impl Normalizer {
             Frame::System(system) => self.system(system),
             Frame::StreamEvent(stream) => Normalized::events(self.stream_event(stream)),
             Frame::Assistant(message) => Normalized::events(self.assistant(message)),
+            Frame::User(message) if message.parent_tool_use_id.is_some() => {
+                Normalized::events(self.subagent_tasks.results(&message))
+            }
             Frame::User(message) => Normalized::events(tool_results(message)),
             Frame::Result(result) => self.result(result, interrupted),
             Frame::ControlRequest(_) | Frame::ControlResponse(_) | Frame::Lifecycle(_) => {
@@ -129,7 +135,7 @@ impl Normalizer {
 
     fn assistant(&mut self, message: MessageFrame) -> Vec<AdapterEvent> {
         if message.parent_tool_use_id.is_some() {
-            return Vec::new();
+            return self.subagent_tasks.calls(&message);
         }
 
         self.context.called(message.message.usage.as_ref());
