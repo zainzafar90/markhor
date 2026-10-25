@@ -9,7 +9,14 @@ const GAP_CLAMP_MS = 1_000;
 
 const CURVE_POW = 1.6;
 
-export type VeilChunk = { start: number; end: number; durationMs: number; progress: number };
+export type VeilChunk = {
+  start: number;
+  end: number;
+  durationMs: number;
+  progress: number;
+  /* when progress was last advanced */
+  at: number;
+};
 
 export function veilDurationMs(emaMs: number): number {
   return Math.min(MAX_FADE_MS, Math.max(MIN_FADE_MS, emaMs * 3));
@@ -48,32 +55,27 @@ export function commonPrefix(before: string, after: string): number {
 /* rewrites keep fades on the shared prefix; the new tail fades */
 export function chunksAfterChange(
   chunks: readonly VeilChunk[],
-  before: string,
-  after: string,
+  kept: number,
+  length: number,
   durationMs: number,
+  now: number,
 ): VeilChunk[] {
-  const kept = commonPrefix(before, after);
   const clipped = chunks
-    .map((chunk) => ({ ...chunk, end: Math.min(chunk.end, kept) }))
+    .map((chunk) => (chunk.end <= kept ? chunk : { ...chunk, end: kept }))
     .filter((chunk) => chunk.start < chunk.end);
 
-  if (after.length <= kept) {
+  if (length <= kept) {
     return clipped;
   }
 
-  return [...clipped, { start: kept, end: after.length, durationMs, progress: 0 }];
+  return [...clipped, { start: kept, end: length, durationMs, progress: 0, at: now }];
 }
 
-/* advances every chunk; drops the finished */
-export function stepChunks(chunks: readonly VeilChunk[], elapsedMs: number): VeilChunk[] {
-  const boost = veilBoost(chunks.length);
+/* each chunk counts from its own last step */
+export function advanceChunk(chunk: VeilChunk, now: number, boost: number): VeilChunk {
+  const elapsed = Math.max(0, now - chunk.at);
 
-  return chunks
-    .map((chunk) => ({
-      ...chunk,
-      progress: chunk.progress + (elapsedMs * boost) / chunk.durationMs,
-    }))
-    .filter((chunk) => chunk.progress < 1);
+  return { ...chunk, progress: chunk.progress + (elapsed * boost) / chunk.durationMs, at: now };
 }
 
 /* which of `steps` alpha buckets a chunk paints in */

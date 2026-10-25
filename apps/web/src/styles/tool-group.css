@@ -53,13 +53,15 @@
   }
 }
 
-.tool-group-rows {
-  margin: var(--space-1) 0 0 calc(var(--space-3) + 2px);
+/* each member is its own virtual row */
+.tool-group-row {
+  display: flow-root;
+  margin-left: calc(var(--space-3) + 2px);
   padding-left: var(--space-3);
   border-left: var(--hairline) solid var(--border-strong);
 }
 
-.tool-group-rows[data-entering] .tool-group-row {
+.tool-group-row[data-entering] {
   animation: tool-row-in var(--motion-enter) var(--ease-enter) both;
   animation-delay: calc(var(--motion-stagger-start) + var(--row) * var(--motion-stagger));
 }
