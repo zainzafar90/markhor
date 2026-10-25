@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 
@@ -13,11 +15,14 @@ pub fn chat_place(conn: &Connection, chat: ConversationId) -> Result<(String, Pr
     Ok((chat_cwd(conn, &chat.to_string())?, project))
 }
 
+#[derive(Clone)]
 pub struct RestoreRow {
     pub restore_id: String,
     pub conversation_id: ConversationId,
     pub state: String,
     pub safety_tree: String,
+    pub root_cwd: Option<String>,
+    pub safety_modes: HashMap<String, u32>,
     pub after_checkpoint: i64,
     pub paths: Vec<String>,
 }
@@ -33,15 +38,17 @@ pub fn latest_checkpoint(conn: &Connection, chat: ConversationId) -> Result<i64,
 pub fn insert_restore(conn: &Connection, row: &RestoreRow, run: RunId) -> Result<(), OpError> {
     conn.execute(
         "INSERT INTO checkpoint_restores
-            (restore_id, conversation_id, target_run_id, safety_tree, state, after_checkpoint, started_at)
-         VALUES (?1, ?2, ?3, ?4, 'started', ?5, ?6)",
+            (restore_id, conversation_id, target_run_id, safety_tree, state, after_checkpoint, started_at, safety_modes, root_cwd)
+         VALUES (?1, ?2, ?3, ?4, 'started', ?5, ?6, ?7, ?8)",
         params![
             row.restore_id,
             row.conversation_id.to_string(),
             run.to_string(),
             row.safety_tree,
             row.after_checkpoint,
-            now(conn)?
+            now(conn)?,
+            serde_json::to_string(&row.safety_modes)?,
+            row.root_cwd
         ],
     )?;
 
@@ -97,6 +104,16 @@ pub fn restores_in(
 
     for (restore_id, chat, state, safety_tree, after_checkpoint) in heads {
         rows.push(RestoreRow {
+            root_cwd: conn.query_row(
+                "SELECT root_cwd FROM checkpoint_restores WHERE restore_id = ?1",
+                [&restore_id],
+                |row| row.get(0),
+            )?,
+            safety_modes: serde_json::from_str(&conn.query_row(
+                "SELECT safety_modes FROM checkpoint_restores WHERE restore_id = ?1",
+                [&restore_id],
+                |row| row.get::<_, String>(0),
+            )?)?,
             paths: restore_paths(conn, &restore_id)?,
             conversation_id: ConversationId(crate::command::receipt::parse_uuid(&chat)?),
             restore_id,

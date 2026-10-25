@@ -92,7 +92,7 @@ pub async fn post_restore_undo(
     let Json(UndoBody {}) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
     let restored = app
         .checkpoints
-        .undo(chat, restore_id)
+        .undo(chat, restore_id, &app.barriers)
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 

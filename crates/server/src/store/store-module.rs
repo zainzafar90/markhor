@@ -20,6 +20,10 @@ pub mod schema;
 pub mod schema_attachments;
 #[path = "store-schema-bookmarks.rs"]
 pub mod schema_bookmarks;
+#[path = "store-schema-checkpoint-recovery.rs"]
+pub mod schema_checkpoint_recovery;
+#[path = "store-schema-checkpoint-safety.rs"]
+pub mod schema_checkpoint_safety;
 #[path = "store-schema-checkpoints.rs"]
 pub mod schema_checkpoints;
 #[path = "store-schema-controls.rs"]

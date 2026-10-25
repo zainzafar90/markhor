@@ -75,11 +75,18 @@ export function useRewindDialog(
       return "The preview is not loaded";
     }
 
+    const files =
+      preview.files.state === "available"
+        ? preview.files.files
+            .filter((file) => paths?.includes(file.path))
+            .map(({ path, identity }) => ({ path, identity }))
+        : [];
+
     if (mode === "files_only") {
       const restored = await session.api.restoreFiles(chat, {
         request_id: uuidV7(),
         run_id: preview.run_id,
-        paths: paths ?? [],
+        paths: files,
       });
 
       return restored.kind === "ok" ? null : describeFailure(restored);
@@ -89,7 +96,7 @@ export function useRewindDialog(
       command_id: uuidV7(),
       block_id: blockId,
       expected: store.blocks.newestUserOrdinal(),
-      ...(paths !== undefined && { files: paths }),
+      ...(paths !== undefined && { files }),
     });
 
     if (result.kind !== "ok") {

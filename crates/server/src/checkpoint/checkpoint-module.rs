@@ -4,8 +4,19 @@ mod attempt;
 mod facts;
 #[path = "checkpoint-git.rs"]
 mod git;
+#[path = "checkpoint-git-command.rs"]
+mod git_command;
+#[cfg(test)]
+#[path = "checkpoint-git-config-tests.rs"]
+mod git_config_tests;
+#[cfg(test)]
+#[path = "checkpoint-git-env-tests.rs"]
+mod git_env_tests;
 #[path = "checkpoint-locate.rs"]
 mod locate;
+#[cfg(test)]
+#[path = "checkpoint-path-bytes-tests.rs"]
+mod path_bytes_tests;
 #[path = "checkpoint-prune.rs"]
 mod prune;
 #[path = "checkpoint-prune-pin.rs"]
@@ -18,12 +29,25 @@ mod restore;
 mod restore_files;
 #[path = "checkpoint-restore-guard.rs"]
 mod restore_guard;
+#[path = "checkpoint-restore-identity.rs"]
+mod restore_identity;
 #[path = "checkpoint-restore-log.rs"]
 mod restore_log;
+#[path = "checkpoint-restore-place.rs"]
+mod restore_place;
 #[path = "checkpoint-restore-plan.rs"]
 mod restore_plan;
+#[path = "checkpoint-restore-recovery.rs"]
+mod restore_recovery;
+#[cfg(test)]
+#[path = "checkpoint-restore-recovery-tests.rs"]
+mod restore_recovery_tests;
 #[path = "checkpoint-restore-rows.rs"]
 mod restore_rows;
+#[path = "checkpoint-restore-safety.rs"]
+mod restore_safety;
+#[path = "checkpoint-restore-scope.rs"]
+mod restore_scope;
 #[path = "checkpoint-restore-steps.rs"]
 mod restore_steps;
 #[path = "checkpoint-restore-tree.rs"]
@@ -34,8 +58,15 @@ mod rows;
 mod service;
 #[path = "checkpoint-snapshot.rs"]
 mod snapshot;
+#[path = "checkpoint-snapshot-scope.rs"]
+mod snapshot_scope;
 #[path = "checkpoint-store.rs"]
 mod store;
+#[path = "checkpoint-store-lock.rs"]
+mod store_lock;
+#[cfg(test)]
+#[path = "checkpoint-store-lock-tests.rs"]
+mod store_lock_tests;
 #[path = "checkpoint-summary.rs"]
 mod summary;
 #[path = "checkpoint-turn-diff.rs"]

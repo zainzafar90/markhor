@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -7,7 +7,9 @@ use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorCode;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::restore_identity::identify;
 use crate::checkpoint::restore_rows::{TurnRange, load_range};
+use crate::checkpoint::restore_scope::validate_scope;
 use crate::checkpoint::restore_tree::{Entry, current_oids, entries, missing_objects};
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
@@ -49,6 +51,12 @@ impl Checkpoints {
 
         let store = ProjectStore::new(&self.inner.root, range.project);
         let deadline = Deadline::after(PLAN_BUDGET);
+
+        /* legacy paths are relative to git's top level */
+        if range.legacy {
+            validate_scope(&root, None, deadline).await?;
+        }
+
         let items = self
             .compare(&store, &root, &range, deadline)
             .await
@@ -87,6 +95,16 @@ impl Checkpoints {
             let source = start.get(&path).cloned();
             let current = now.get(&path).cloned().flatten();
 
+            if range
+                .skipped
+                .iter()
+                .any(|skip| Path::new(&path).starts_with(skip.trim_end_matches('/')))
+            {
+                items.push(item(path, source, RestoreState::Unavailable));
+
+                continue;
+            }
+
             if source.as_ref().map(|entry| &entry.oid) == current.as_ref() {
                 continue;
             }
@@ -101,6 +119,10 @@ impl Checkpoints {
                 .map(|path| item(path, None, RestoreState::Unavailable)),
         );
         items.sort_by(|a, b| a.file.path.cmp(&b.file.path));
+
+        items
+            .iter_mut()
+            .for_each(|item| identify(root, item, range));
 
         Ok(items)
     }
@@ -135,6 +157,7 @@ fn item(path: String, source: Option<Entry>, state: RestoreState) -> PlanItem {
 
     PlanItem {
         file: RestoreFile {
+            identity: String::new(),
             path,
             action,
             state,
@@ -164,12 +187,4 @@ impl Checkpoints {
             plan.range.skipped,
         ))
     }
-}
-
-/* paths by name, for picking the ticked ones */
-pub fn by_path(items: &[PlanItem]) -> HashMap<&str, &PlanItem> {
-    items
-        .iter()
-        .map(|item| (item.file.path.as_str(), item))
-        .collect()
 }

@@ -15,9 +15,9 @@ function preview(patch: Partial<RewindPreview> = {}): RewindPreview {
     files: {
       state: "available",
       files: [
-        { path: "a.txt", action: "write", state: "clean" },
-        { path: "b.txt", action: "delete", state: "changed_since" },
-        { path: "gone.txt", action: "write", state: "unavailable" },
+        { path: "a.txt", identity: "a", action: "write", state: "clean" },
+        { path: "b.txt", identity: "b", action: "delete", state: "changed_since" },
+        { path: "gone.txt", identity: "gone", action: "write", state: "unavailable" },
       ],
       skipped: [],
     },

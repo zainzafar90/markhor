@@ -12,5 +12,6 @@ UPDATE environment SET schema_version = 28;
 ";
 
 pub fn undo_v29(conn: &Connection) {
+    crate::support::schema_undo_checkpoint_safety::undo_v30(conn);
     conn.execute_batch(BACK_TO_V28).unwrap();
 }

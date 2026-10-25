@@ -1,13 +1,16 @@
 use uuid::Uuid;
 use zenro_adapter_fake::Barriers;
+use zenro_contract::checkpoint::RestoreSelection;
 use zenro_contract::ids::{ConversationId, RunId};
 
 use crate::checkpoint::git::Deadline;
-use crate::checkpoint::restore_guard::{log_put_back, pick, refuse_if_busy, replayed, unavailable};
-use crate::checkpoint::restore_log::{RestoreRow, find_restore, insert_restore, latest_checkpoint};
+use crate::checkpoint::restore_guard::{pick, refuse_if_busy, replayed, unavailable};
+use crate::checkpoint::restore_log::{
+    RestoreRow, chat_place, find_restore, insert_restore, latest_checkpoint,
+};
+use crate::checkpoint::restore_safety::save_selected;
 use crate::checkpoint::restore_steps::apply;
 use crate::checkpoint::service::Checkpoints;
-use crate::checkpoint::snapshot::capture;
 use crate::op_error::OpError;
 
 const SAFETY_BUDGET: std::time::Duration = std::time::Duration::from_secs(30);
@@ -19,7 +22,7 @@ impl Checkpoints {
         chat: ConversationId,
         run: RunId,
         request_id: Uuid,
-        paths: Vec<String>,
+        selected: Vec<RestoreSelection>,
         barriers: &Barriers,
     ) -> Result<u64, OpError> {
         let id = request_id.to_string();
@@ -34,55 +37,82 @@ impl Checkpoints {
             return replayed(&done);
         }
 
+        let (cwd, _) = self
+            .inner
+            .store
+            .read(move |conn| chat_place(conn, chat))
+            .await?;
+        let folder = self.hold_folder(std::path::Path::new(&cwd)).await?;
         let plan = self.plan(chat, run).await?;
-        let wanted = pick(&plan, &paths)?;
+        let wanted = pick(&plan, &selected)?;
+        let paths: Vec<String> = selected.iter().map(|file| file.path.clone()).collect();
 
         refuse_if_busy(self, &plan.root).await?;
 
         let _held = self.chat_lock(chat).lock_owned().await;
-        let safety = capture(
+        let _store = self.store_lock(&plan.store).read_owned().await;
+        let safety = save_selected(
             &plan.store,
-            chat,
             &plan.root,
+            &paths,
             Deadline::after(SAFETY_BUDGET),
         )
         .await
         .map_err(|_| unavailable("a safety snapshot could not be taken; nothing was changed"))?;
+
+        pick(&self.plan(chat, run).await?, &selected)?;
         let row = RestoreRow {
             restore_id: id.clone(),
             conversation_id: chat,
             state: "started".to_owned(),
-            safety_tree: safety.tree.clone(),
+            safety_tree: safety.tree,
+            root_cwd: Some(cwd),
+            safety_modes: safety.modes,
             after_checkpoint: 0,
             paths: paths.clone(),
         };
 
+        let saving = row.clone();
+
         self.inner
             .store
-            .write(move |tx| insert_restore(tx, &row, run))
+            .write(move |tx| insert_restore(tx, &saving, run))
             .await?;
-        refuse_if_busy(self, &plan.root).await?;
+        let applied = async {
+            apply(&plan.store, &plan.root, wanted, Some(barriers))
+                .await
+                .map_err(|error| unavailable(&format!("restore failed: {error}")))?;
 
-        if let Err(error) = apply(&plan.store, &plan.root, wanted, Some(barriers)).await {
+            let latest = self
+                .inner
+                .store
+                .read(move |conn| latest_checkpoint(conn, chat))
+                .await?;
+
+            self.settle(&id, "done", Some(latest)).await
+        }
+        .await;
+
+        if let Err(error) = applied {
             tracing::error!(conversation_id = %chat, %error, "restore failed; putting files back");
-            log_put_back(
-                self.put_back(&plan.store, &plan.root, &safety.tree, &paths)
-                    .await,
-            );
-            self.settle(&id, "recovered", None).await?;
+
+            let repaired = match self.put_back(&plan.store, &plan.root, &row, None).await {
+                Ok(()) => self.settle(&id, "recovered", None).await,
+                Err(error) => Err(error),
+            };
+
+            if let Err(repair) = repaired {
+                self.retain_repair_guard(folder);
+
+                return Err(unavailable(&format!(
+                    "restore incomplete; folder blocked until recovery: {repair}"
+                )));
+            }
 
             return Err(unavailable(
                 "the restore failed; files were put back as they were",
             ));
         }
-
-        let latest = self
-            .inner
-            .store
-            .read(move |conn| latest_checkpoint(conn, chat))
-            .await?;
-
-        self.settle(&id, "done", Some(latest)).await?;
 
         Ok(paths.len() as u64)
     }

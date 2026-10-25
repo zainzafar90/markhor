@@ -14,6 +14,7 @@ pub struct TurnRange {
     pub last_end_tree: String,
     pub paths: Vec<String>,
     pub skipped: Vec<String>,
+    pub legacy: bool,
 }
 
 pub fn gone(message: &str) -> OpError {
@@ -68,8 +69,23 @@ pub fn load_range(
     skipped.sort();
     skipped.dedup();
 
+    let cwd = chat_cwd(conn, &chat_text)?;
+    let (moved, legacy): (bool, bool) = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM checkpoints WHERE conversation_id = ?1 AND checkpoint_id >= ?2
+             AND scope_cwd IS NOT NULL AND scope_cwd <> ?3),
+            EXISTS (SELECT 1 FROM checkpoints WHERE conversation_id = ?1 AND checkpoint_id >= ?2
+             AND tree_id IS NOT NULL AND scope_cwd IS NULL)",
+        params![chat_text, first, cwd],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+
+    if moved {
+        return Err(gone("the saved files belong to another folder"));
+    }
+
     Ok(TurnRange {
-        cwd: chat_cwd(conn, &chat_text)?,
+        cwd,
+        legacy,
         project: chat_project(conn, chat)?.ok_or_else(|| gone("this chat has no project"))?,
         target_tree,
         last_end_tree,
@@ -110,6 +126,21 @@ fn turn_files(
     if kept != end.3 {
         return Err(gone(
             "a later turn changed too many files to restore safely",
+        ));
+    }
+
+    let uncertain: bool = conn.query_row(
+        "SELECT (SELECT COALESCE(SUM(skipped), 0) FROM checkpoints WHERE run_id = ?1)
+                   > (SELECT COUNT(*) FROM checkpoint_skips WHERE run_id = ?1)
+             OR EXISTS (SELECT 1 FROM checkpoint_skips WHERE run_id = ?1
+                 AND (why = 'bad_name' OR path = '(all untracked files)/'))",
+        [run],
+        |row| row.get(0),
+    )?;
+
+    if uncertain {
+        return Err(gone(
+            "some skipped paths are unknown, so this cannot be restored safely",
         ));
     }
 

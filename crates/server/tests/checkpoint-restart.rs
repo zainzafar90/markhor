@@ -8,7 +8,9 @@ use uuid::Uuid;
 use zenro_adapter_fake::{Barriers, FakeAdapter, Point, Script};
 use zenro_contract::command::CommandStatus;
 
-use support::checkpoint::{Rig, latest_start, read, restore, rig, turn, write};
+use support::checkpoint::{
+    Rig, latest_start, preview, read, restore, rig, selected_paths, turn, write,
+};
 use support::control::reached;
 use support::flow::{send_new, wait_status};
 use support::recovery::database;
@@ -26,6 +28,8 @@ async fn kill_nine_during_a_restore_puts_every_file_back_at_boot() {
     })
     .await;
     let request = Uuid::now_v7();
+    let dry = preview(&rig, first).await;
+    let choices = selected_paths(&dry, &["README.md", "new.txt"]);
     let Rig {
         server,
         barriers,
@@ -39,7 +43,7 @@ async fn kill_nine_during_a_restore_puts_every_file_back_at_boot() {
 
     let pending = tokio::spawn({
         let client = client.clone();
-        let body = serde_json::json!({ "request_id": request, "run_id": first, "paths": ["README.md", "new.txt"] });
+        let body = serde_json::json!({ "request_id": request, "run_id": first, "paths": choices });
 
         async move {
             let path = format!("/v1/conversations/{chat}/restore");

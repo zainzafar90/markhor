@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use crate::checkpoint::git::Deadline;
+use crate::checkpoint::git_command::discover;
 use crate::checkpoint::snapshot::CaptureFail;
-use crate::git::command::{Tool, run};
 
 /* where the checkout keeps its work tree, objects and index */
 #[derive(Debug, Clone)]
@@ -18,9 +18,7 @@ pub async fn locate(cwd: &Path, deadline: Deadline) -> Result<Located, CaptureFa
         return Err(CaptureFail::Failed(format!("{} is gone", cwd.display())));
     }
 
-    let left = deadline.left("rev-parse")?;
-    let layout = run(
-        Tool::Git,
+    let layout = discover(
         cwd,
         &[
             "rev-parse",
@@ -29,14 +27,9 @@ pub async fn locate(cwd: &Path, deadline: Deadline) -> Result<Located, CaptureFa
             "--git-path",
             "index",
         ],
-        left,
+        deadline,
     );
-    let head = run(
-        Tool::Git,
-        cwd,
-        &["rev-parse", "-q", "--verify", "HEAD"],
-        left,
-    );
+    let head = discover(cwd, &["rev-parse", "-q", "--verify", "HEAD"], deadline);
     let (layout, head) = tokio::join!(layout, head);
     let layout = layout?;
 
@@ -44,7 +37,9 @@ pub async fn locate(cwd: &Path, deadline: Deadline) -> Result<Located, CaptureFa
         return Err(CaptureFail::NotGit);
     }
 
-    let lines: Vec<&str> = layout.stdout.lines().collect();
+    let layout_text = std::str::from_utf8(&layout.stdout)
+        .map_err(|error| CaptureFail::Failed(format!("git folder is not utf-8: {error}")))?;
+    let lines: Vec<&str> = layout_text.lines().collect();
     let [toplevel, common, index] = lines.as_slice() else {
         return Err(CaptureFail::Failed(format!(
             "rev-parse printed {} lines, expected 3",
@@ -57,7 +52,9 @@ pub async fn locate(cwd: &Path, deadline: Deadline) -> Result<Located, CaptureFa
         toplevel: PathBuf::from(toplevel),
         common_dir: absolute(cwd, common),
         user_index: absolute(cwd, index),
-        head: head.success.then(|| head.stdout.trim().to_owned()),
+        head: head
+            .success
+            .then(|| String::from_utf8_lossy(&head.stdout).trim().to_owned()),
     })
 }
 

@@ -32,6 +32,7 @@ impl From<&RunScope> for Subject {
 }
 
 pub struct NewCheckpoint {
+    pub scope_cwd: Option<String>,
     pub subject: Subject,
     pub facts: CheckpointFacts,
     pub files: Vec<FileChange>,
@@ -51,8 +52,8 @@ pub fn insert_checkpoint(conn: &Connection, new: NewCheckpoint) -> Result<(), Op
 
     conn.execute(
         "INSERT INTO checkpoints (conversation_id, run_id, kind, status, reason, tree_id, head,
-            skipped, files, added, deleted, standin, captured_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+            skipped, files, added, deleted, standin, captured_at, scope_cwd)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
         params![
             chat,
             run,
@@ -66,7 +67,8 @@ pub fn insert_checkpoint(conn: &Connection, new: NewCheckpoint) -> Result<(), Op
             facts.added,
             facts.deleted,
             facts.standin,
-            at
+            at,
+            new.scope_cwd
         ],
     )?;
 
