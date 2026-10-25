@@ -132,11 +132,11 @@ impl Driver {
                             return outcome;
                         }
                     }
-                    Ok(None) => return Outcome::NoResult(None),
+                    Ok(None) => return self.stdout_closed().await,
                     Err(error) => {
                         tracing::warn!(%error, "pi stdout read failed");
 
-                        return Outcome::NoResult(None);
+                        return self.stdout_closed().await;
                     }
                 },
                 written = &mut self.prompt_written, if self.prompt_ack.is_none() && !self.written_known => {
@@ -180,5 +180,13 @@ impl Driver {
         }
 
         true
+    }
+
+    /* a settled run already has its result */
+    async fn stdout_closed(&mut self) -> Outcome {
+        match self.phase {
+            Phase::Settling => self.finish(None).await,
+            _ => Outcome::NoResult(None),
+        }
     }
 }
