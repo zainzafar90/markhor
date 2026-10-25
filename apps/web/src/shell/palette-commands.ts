@@ -29,7 +29,7 @@ export type PaletteInputs = {
   closeDrawer(): void;
 };
 
-/* Disabled actions must follow the current selection. */
+/* derived each render so disabled rows are never stale */
 export function paletteActionState(
   inputs: PaletteInputs,
   projectOf: (conversationId: string) => string | null,

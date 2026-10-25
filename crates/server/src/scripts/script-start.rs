@@ -134,6 +134,7 @@ pub async fn start_run(
     Ok(started)
 }
 
+/* inside chat create: a project setup script, if any */
 pub fn begin_setup(
     conn: &Connection,
     conversation: ConversationId,

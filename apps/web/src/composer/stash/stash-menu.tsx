@@ -51,7 +51,7 @@ function entryRow(
   };
 }
 
-/* Full stashes must name the eviction victim. */
+/* save first; a full stash names what it drops */
 export function StashMenu(props: {
   stash: DraftStash;
   draft: string;

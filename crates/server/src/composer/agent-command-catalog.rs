@@ -23,6 +23,7 @@ const MAX_PROBES: usize = 4;
 type Slot = Arc<Mutex<State>>;
 type Key = (Harness, PathBuf);
 
+/* commands null: unknown, never an empty guess */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Listed {
     pub commands: Option<Vec<AgentCommand>>,
@@ -30,6 +31,7 @@ pub struct Listed {
     pub problem: Option<String>,
 }
 
+/* per agent and folder, in memory only */
 pub struct CommandCatalog {
     ttl: Duration,
     slots: std::sync::Mutex<HashMap<Key, (Instant, Slot)>>,
@@ -51,6 +53,7 @@ impl CommandCatalog {
         }
     }
 
+    /* slot lock held while probing: single flight */
     pub async fn list(&self, harness: Harness, adapter: Arc<dyn Adapter>, cwd: &Path) -> Listed {
         let Some(slot) = self.slot((harness, cwd.to_path_buf())) else {
             return State::default().failed("command catalog is busy".into());
@@ -105,6 +108,7 @@ async fn probe_owned(
     _permit: OwnedSemaphorePermit,
     mut probe: ProbeReply<Vec<AgentCommand>>,
     sender: oneshot::Sender<Listed>,
+    /* held: dropping the adapter cuts probe cleanup */
     _adapter: Arc<dyn Adapter>,
 ) {
     let answer = match timeout(PROBE_DEADLINE, &mut probe).await {

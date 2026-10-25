@@ -1,3 +1,4 @@
+/* rows can still grow while measured */
 const CENTRE_TRIES = 12;
 
 export function createFindCentering(): {

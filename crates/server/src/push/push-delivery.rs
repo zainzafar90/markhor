@@ -52,6 +52,7 @@ pub fn retry_delay(failed_attempts: usize, retry_after: Option<Duration>) -> Opt
     Some(retry_after.map_or(backoff, |asked| asked.clamp(backoff, MAX_RETRY_AFTER)))
 }
 
+/* retry is safe: Topic and tag collapse duplicates */
 pub async fn deliver<B, A, F>(client: &reqwest::Client, build: B, allowed: A) -> Delivery
 where
     B: Fn() -> Result<Request<Vec<u8>>, String>,

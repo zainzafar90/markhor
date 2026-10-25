@@ -30,6 +30,7 @@ pub fn take_stash(
         return Ok(text);
     }
 
+    /* delete and return: one device wins */
     let text: String = conn
         .query_row(
             "DELETE FROM draft_stash WHERE stash_id = ?1 RETURNING text",

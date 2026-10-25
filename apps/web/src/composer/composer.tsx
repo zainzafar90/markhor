@@ -85,6 +85,7 @@ export function Composer(props: {
     setError({ kind: "none" });
   }
 
+  /* a click on the box's chrome focuses the text */
   function focusInput(event: MouseEvent<HTMLFormElement>): void {
     const target = event.target instanceof Element ? event.target : null;
 

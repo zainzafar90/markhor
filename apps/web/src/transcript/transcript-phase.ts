@@ -6,7 +6,7 @@ export type OlderState =
 /* history: an older window; live events wait */
 export type TranscriptWindow = "latest" | "history";
 
-/* Cached snapshots stay syncing until server confirmation. */
+/* syncing: a cached snapshot shows while the server page loads */
 export type TranscriptPhase =
   | { kind: "loading" }
   | { kind: "syncing" }

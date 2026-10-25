@@ -43,6 +43,7 @@ pub(super) async fn ask(binary: PathBuf, cwd: PathBuf) -> Result<Vec<AgentComman
     let mut child = command
         .spawn()
         .map_err(|error| failed("cannot start claude", error))?;
+    /* dropping it kills the whole group */
     let group = child.id().map(ProcessGroup::from_leader).transpose();
     let answer = match &group {
         Ok(Some(_)) => match timeout(PROBE_LIMIT, exchange(&mut child)).await {

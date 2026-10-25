@@ -17,7 +17,7 @@ export function persistDraft(conversationId: string, text: string): void {
   }
 }
 
-/* Only typing may ignore storage failures. */
+/* only typing may ignore storage failures */
 export function writeDraft(conversationId: string, text: string): void {
   try {
     persistDraft(conversationId, text);

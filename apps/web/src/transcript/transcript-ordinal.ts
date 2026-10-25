@@ -8,13 +8,14 @@ export function blockAtOrdinal(blocks: BlockIndex, ordinal: number): string | nu
   return blocks.order().find((id) => blocks.get(id)?.ordinal === ordinal) ?? null;
 }
 
-/* Folded row keys identify their group heads. */
+/* a row key is a block id, or a folded group's head */
 export function rowOrdinal(blocks: BlockIndex, rowKey: string): number | null {
   const id = rowKey.startsWith(FOLD_PREFIX) ? rowKey.slice(FOLD_PREFIX.length) : rowKey;
 
   return blocks.get(id)?.ordinal ?? null;
 }
 
+/* the first row reaching below the viewport's top edge */
 export function topRow(viewport: HTMLElement): HTMLElement | null {
   const top = viewport.getBoundingClientRect().top;
 
@@ -33,7 +34,7 @@ export function topRowOrdinal(viewport: HTMLElement, blocks: BlockIndex): number
   return key === undefined ? null : rowOrdinal(blocks, key);
 }
 
-/* Load unloaded ordinals before focusing their blocks. */
+/* jumpTo by ordinal; loads the page around it first */
 export async function jumpToOrdinal(store: TranscriptStore, ordinal: number): Promise<void> {
   const loaded = blockAtOrdinal(store.blocks, ordinal);
 
