@@ -78,7 +78,7 @@ case "$line" in
     thread=$(printf '%s' "$line" | sed 's/.*"threadId":"\([^"]*\)".*/\1/')
     model="${FAKE_CODEX_PERSISTED_MODEL:-$model}"
     settings="${FAKE_CODEX_PERSISTED_SETTINGS:-persisted}"
-    # like Codex: a model override drops persisted provider and effort
+    # resume overrides drop persisted provider and effort
     case "$line" in *'"model":"'*)
       model=$(printf '%s' "$line" | sed 's/.*"model":"\([^"]*\)".*/\1/')
       settings="${FAKE_CODEX_CONFIG_SETTINGS:-config}"

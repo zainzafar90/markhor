@@ -71,3 +71,17 @@ test("an unresolved saver is kept so its unknown write still pauses picks", asyn
   assert.equal(mount(), first);
   r.stop();
 });
+
+test("the grace period counts from the last unsubscribe, not from creation", async () => {
+  const r = await rig("haiku", "regrace");
+  const grace = 40;
+  const mount = () => chatModelSaver("regrace", r.deps, grace);
+  const first = mount();
+  const stop = first.subscribe(() => undefined);
+
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  stop();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(mount(), first, "only 20 ms unwatched, inside the grace");
+  r.stop();
+});
