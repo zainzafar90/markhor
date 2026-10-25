@@ -1,8 +1,6 @@
 export type GroupSlot =
   | { kind: "head"; members: readonly string[]; atEnd: boolean }
-  | { kind: "member" };
-
-const MEMBER: GroupSlot = { kind: "member" };
+  | { kind: "member"; head: string };
 
 /* tool calls and thinking fold together */
 export function isFoldable(blockId: string): boolean {
@@ -26,7 +24,7 @@ export function groupSlots(order: readonly string[]): ReadonlyMap<string, GroupS
 
     if (head !== undefined && rest.length > 0) {
       slots.set(head, { kind: "head", members, atEnd: end === order.length });
-      rest.forEach((id) => slots.set(id, MEMBER));
+      rest.forEach((id) => slots.set(id, { kind: "member", head }));
     }
 
     start = Math.max(end, start + 1);

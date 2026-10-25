@@ -1,76 +1,73 @@
 import {
+  memo,
+  useMemo,
   useState,
   useSyncExternalStore,
   type CSSProperties,
   type ReactElement,
-  type ReactNode,
 } from "react";
 
+import { BlockRow } from "./block-row.tsx";
 import { useActiveRunId, useBlock } from "./transcript-hooks.ts";
+import { staggers, type HeadSlot } from "./transcript-rows.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
-import type { GroupSlot } from "./tool-groups.ts";
-import { summarizeTools } from "./tool-summary.ts";
-
-type HeadSlot = Extract<GroupSlot, { kind: "head" }>;
-
-/* open groups stay open when rows scroll out */
-const openGroups = new Set<string>();
+import { summarySource } from "./tool-summary-source.ts";
 
 function useSummary(store: TranscriptStore, members: readonly string[]): string {
-  return useSyncExternalStore(store.blocks.subscribeAny, () =>
-    summarizeTools(members.map((id) => store.blocks.get(id))),
-  );
+  const source = useMemo(() => summarySource(store.blocks, members), [store, members]);
+
+  return useSyncExternalStore(source.subscribe, source.snapshot);
 }
 
 function rowStyle(index: number): CSSProperties & { "--row": number } {
   return { "--row": index };
 }
 
-export function ToolGroup(props: {
+export const ToolGroup = memo(function ToolGroup(props: {
   store: TranscriptStore;
   headId: string;
   slot: HeadSlot;
-  renderMember(blockId: string): ReactNode;
+  open: boolean;
+  onToggle(headId: string): void;
 }): ReactElement {
   const { store, headId, slot } = props;
   const head = useBlock(store, headId);
   const activeRunId = useActiveRunId(store);
   const summary = useSummary(store, slot.members);
-  const [open, setOpen] = useState(() => openGroups.has(headId));
-  /* rows shown at open stagger; later ones reveal quickly */
-  const [staggered, setStaggered] = useState(0);
   const live = slot.atEnd && activeRunId !== null && head?.run_id === activeRunId;
-
-  function toggle(): void {
-    if (open) {
-      openGroups.delete(headId);
-    } else {
-      openGroups.add(headId);
-      setStaggered(slot.members.length);
-    }
-
-    setOpen(!open);
-  }
 
   return (
     <div className="tool-group" data-live={live || undefined}>
-      <button type="button" className="tool-group-head" aria-expanded={open} onClick={toggle}>
+      <button
+        type="button"
+        className="tool-group-head"
+        aria-expanded={props.open}
+        onClick={() => props.onToggle(headId)}
+      >
         <span className="tool-chevron" aria-hidden="true" />
         <span className="tool-group-summary">{summary}</span>
       </button>
-      {open && (
-        <div className="tool-group-rows" data-entering={staggered > 0 || undefined}>
-          {slot.members.map((id, index) => (
-            <div
-              key={id}
-              className="tool-group-row"
-              style={rowStyle(index < staggered ? index : 0)}
-            >
-              {props.renderMember(id)}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
-}
+});
+
+export const ToolGroupMember = memo(function ToolGroupMember(props: {
+  store: TranscriptStore;
+  blockId: string;
+  index: number;
+  openedAt: number;
+}): ReactElement {
+  const { index, openedAt } = props;
+  /* decided at mount: rows scrolled in later never animate */
+  const [entering] = useState(() => staggers(index, openedAt, performance.now()));
+
+  return (
+    <div
+      className="tool-group-row"
+      data-entering={entering || undefined}
+      style={entering ? rowStyle(index) : undefined}
+    >
+      <BlockRow store={props.store} blockId={props.blockId} />
+    </div>
+  );
+});

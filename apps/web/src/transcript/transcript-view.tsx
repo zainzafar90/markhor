@@ -3,7 +3,6 @@ import { useMemo, type ReactElement } from "react";
 import { ApprovalChip } from "../approvals/approval-chip.tsx";
 import { PendingSends } from "../send/pending-sends.tsx";
 import { CodeRunContext } from "../markdown/code-run.ts";
-import { BlockRow } from "./block-row.tsx";
 import {
   useActiveRunId,
   useBlockOrder,
@@ -13,7 +12,10 @@ import {
 import type { TranscriptPhase } from "./transcript-phase.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { groupSlots } from "./tool-groups.ts";
+import { isFocused, RowBody } from "./transcript-row-body.tsx";
+import { transcriptRows } from "./transcript-rows.ts";
 import { TranscriptTail } from "./transcript-tail.tsx";
+import { useOpenGroups } from "./use-open-groups.ts";
 import { useRunCommand } from "./use-run-command.ts";
 import { useTranscriptScroll } from "./use-transcript-scroll.ts";
 
@@ -85,7 +87,12 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
   const awaiting = useNewestAwaiting(store) !== null;
   const runCommand = useRunCommand(store);
   const slots = useMemo(() => groupSlots(order), [order]);
-  const scroll = useTranscriptScroll(store, order, slots);
+  const groups = useOpenGroups(store, slots);
+  const rows = useMemo(
+    () => transcriptRows(order, slots, groups.open),
+    [order, slots, groups.open],
+  );
+  const scroll = useTranscriptScroll(store, rows, groups.reveal);
   const { viewport, column, virtualizer, canvas, focus, intent, loadOlder, onScroll } = scroll;
 
   return (
@@ -115,22 +122,22 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
         )}
         <CodeRunContext value={runCommand}>
           <div className="transcript-canvas" ref={canvas}>
-            {virtualizer.getVirtualItems().map((item) => (
-              <div
-                key={item.key}
-                className="transcript-row"
-                data-index={item.index}
-                data-block-id={order[item.index]}
-                data-focused={order[item.index] === focus ? "true" : undefined}
-                ref={virtualizer.measureElement}
-              >
-                <BlockRow
-                  store={store}
-                  blockId={order[item.index] ?? ""}
-                  slot={slots.get(order[item.index] ?? "") ?? null}
-                />
-              </div>
-            ))}
+            {virtualizer.getVirtualItems().map((item) => {
+              const row = rows[item.index];
+
+              return (
+                <div
+                  key={item.key}
+                  className="transcript-row"
+                  data-index={item.index}
+                  data-block-id={row?.key}
+                  data-focused={isFocused(row, focus) ? "true" : undefined}
+                  ref={virtualizer.measureElement}
+                >
+                  {row && <RowBody store={store} row={row} onToggle={groups.toggle} />}
+                </div>
+              );
+            })}
           </div>
         </CodeRunContext>
         <TranscriptTail
@@ -141,7 +148,7 @@ export function TranscriptView(props: { store: TranscriptStore }): ReactElement 
           awaiting={awaiting}
         />
         <PendingSends store={store} />
-        <ApprovalChip store={store} order={order} viewport={viewport} virtualizer={virtualizer} />
+        <ApprovalChip store={store} rows={rows} viewport={viewport} virtualizer={virtualizer} />
         {phase.kind === "ready" && phase.window === "history" && (
           <div className="history-newer">
             <span>Showing older messages.</span>{" "}
