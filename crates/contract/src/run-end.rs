@@ -41,6 +41,8 @@ pub struct RunNotice {
 
 pub const CONTEXT_LOST_TEXT: &str = "The agent's earlier session could not be restored, so this turn started fresh without the earlier context.";
 
+pub const IMPORTED_CONTEXT_LOST_TEXT: &str = "The imported session could not be restored, so this turn started fresh. The agent no longer remembers the imported history.";
+
 impl RunNotice {
     pub fn context_lost() -> Self {
         Self {
