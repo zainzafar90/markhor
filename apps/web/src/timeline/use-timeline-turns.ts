@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TimelineTurns } from "../contract/timeline-contract.ts";
+import { timelineTurnsKey } from "../environments/env-query-keys.ts";
 import type { BlockIndex } from "../transcript/transcript-blocks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 
@@ -33,19 +34,11 @@ export function useTimelineTurns(store: TranscriptStore, slots: number): TurnsSt
   const session = useAppSession();
   const conversationId = store.conversationId;
   const query = useQuery({
-    queryKey: ["timeline-turns", conversationId, slots],
+    queryKey: timelineTurnsKey(session.environment.key, conversationId, slots),
     enabled: slots > 0,
     staleTime: Infinity,
     placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const result = await session.api.listTurns(conversationId, slots);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryFn: () => apiValue(session, session.api.listTurns(conversationId, slots)),
   });
   const last = query.data?.last_ordinal;
   const { refetch } = query;

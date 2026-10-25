@@ -1,5 +1,6 @@
 import { ATTACHMENT_OPTIONAL, ATTACHMENT_READERS } from "./attachment-fixture-kit.ts";
 import { readBlock } from "./block-contract.ts";
+import { BOOKMARK_OPTIONAL, BOOKMARK_READERS } from "./bookmark-fixture-kit.ts";
 import { readBrowsePage } from "./browse-contract.ts";
 import { readChatFindResults } from "./chat-find-contract.ts";
 import { readChatSettings, readChatSettingsReply } from "./chat-settings-contract.ts";
@@ -82,6 +83,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...FIND_READERS,
   ...ATTACHMENT_READERS,
   ...IMPORT_READERS,
+  ...BOOKMARK_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
@@ -112,4 +114,5 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "project-update.json": ["name", "default_harness", "references"],
   "publish-request.json": ["message"],
   ...ATTACHMENT_OPTIONAL,
+  ...BOOKMARK_OPTIONAL,
 };

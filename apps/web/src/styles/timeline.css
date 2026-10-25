@@ -51,6 +51,20 @@
   background: var(--accent-tint);
 }
 
+/* after hover and current, so the blue stays; find dots sit apart */
+.timeline-mark[data-bookmark]::before {
+  width: 12px;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--tone-blue);
+}
+
+.timeline-mark[data-bookmark]:hover::before,
+.timeline-mark[data-bookmark]:focus-visible::before,
+.timeline-mark[data-bookmark][aria-current="true"]::before {
+  width: 14px;
+}
+
 .timeline-mark[data-hit]::after {
   position: absolute;
   top: 50%;

@@ -146,6 +146,10 @@ mod store;
 mod todo;
 
 mod timeline {
+    #[path = "timeline-bookmark.rs"]
+    pub mod bookmark;
+    #[path = "timeline-bookmark-list.rs"]
+    pub mod bookmark_list;
     #[path = "timeline-preview.rs"]
     pub mod preview;
     #[path = "timeline-turns.rs"]

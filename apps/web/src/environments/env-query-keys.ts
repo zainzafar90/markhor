@@ -39,6 +39,28 @@ export function importStatusKey(envKey: string, conversationId: string): readonl
   return ["env", envKey, "import-status", conversationId];
 }
 
+export function timelineTurnsKey(
+  envKey: string,
+  conversationId: string,
+  slots?: number,
+): readonly unknown[] {
+  const prefix = ["env", envKey, "timeline", conversationId, "turns"];
+
+  return slots === undefined ? prefix : [...prefix, slots];
+}
+
+export function turnPreviewKey(
+  envKey: string,
+  conversationId: string,
+  ordinal: number,
+): readonly unknown[] {
+  return ["env", envKey, "timeline", conversationId, "preview", ordinal];
+}
+
+export function bookmarksKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "bookmarks", conversationId];
+}
+
 export function sessionsKey(
   envKey: string,
   projectId: string,
