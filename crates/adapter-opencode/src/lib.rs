@@ -40,6 +40,8 @@ mod reference_tests;
 mod reply;
 mod rfc3339;
 mod server;
+#[path = "server-diagnostics.rs"]
+mod server_diagnostics;
 mod server_start;
 mod setup;
 mod sse;

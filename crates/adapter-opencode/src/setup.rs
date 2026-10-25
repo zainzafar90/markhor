@@ -17,7 +17,7 @@ pub struct Prepared {
     pub stream: EventStream,
     pub api: SessionApi,
     pub model: String,
-    /* the resumed session was gone; this one is fresh */
+    /* resumed session was gone; this one is fresh */
     pub lost: bool,
 }
 
