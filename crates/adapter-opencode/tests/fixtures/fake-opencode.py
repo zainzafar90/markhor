@@ -2,7 +2,7 @@
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent.
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
-# pending asks: fake_asks.py. History: fake_history.py.
+# pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
 import base64
 import json
 import os
@@ -17,6 +17,7 @@ from urllib.parse import unquote
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import held, hold, settle, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
+from fake_inbox import inbox_step, steer_prompt  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
 
@@ -70,6 +71,8 @@ def drop():
 
 def run(session):
     for step in scenario["events"]:
+        if inbox_step(step, session, emit):
+            continue
         if "emit" in step:
             emit(step["emit"], fill(step.get("data", {}), session))
         elif "pending" in step:
@@ -101,18 +104,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
-
-    def do_GET(self):
-        self.route("GET")
-
-    def do_POST(self):
-        self.route("POST")
-
-    def do_DELETE(self):
-        self.route("DELETE")
-
-    def do_PATCH(self):
-        self.route("PATCH")
 
     def route(self, method):
         length = int(self.headers.get("Content-Length") or 0)
@@ -167,6 +158,10 @@ class Handler(BaseHTTPRequestHandler):
         if asks and len(tail) in (2, 3) and method != "GET":
             settle(session, tail[0], tail[1])
             return self.reply(204, None)
+        if tail == ["prompt"] and (body or {}).get("delivery") == "steer":
+            return steer_prompt(self, session, body, emit, conf)
+        if tail[:1] == ["inbox"] and method == "DELETE":
+            return self.reply(204, None)
         if tail in (["prompt"], ["compact"]):
             item = {"id": f"msg_user_{session}", "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
             self.reply(200, {"data": {**item, "sessionID": session, "delivery": "queue"}})
@@ -194,6 +189,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.flush()
 
 
+for verb in ("GET", "POST", "DELETE", "PATCH"):
+    setattr(Handler, f"do_{verb}", lambda self, verb=verb: self.route(verb))
 ThreadingHTTPServer.daemon_threads = True
 server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
 print(f"server listening on http://127.0.0.1:{server.server_address[1]}", flush=True)
