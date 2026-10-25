@@ -78,10 +78,12 @@ test("the note says why a list is short, and nothing when complete", () => {
   assert.equal(listNote(listed([model("opus", "Opus")])), null);
 });
 
-test("custom ids follow the server's argv-safe rule", () => {
-  assert.equal(modelIdProblem("  opus[1m] "), null, "surrounding spaces are trimmed");
+test("custom ids follow the server's argv-safe rule on the raw value", () => {
+  assert.equal(modelIdProblem("opus[1m]"), null);
+  assert.match(modelIdProblem(" opus[1m] ") ?? "", /Use only/, "spaces are not trimmed here");
   assert.equal(modelIdProblem("openrouter/anthropic/claude-sonnet:beta@2"), null);
-  assert.equal(modelIdProblem("   "), "Type a model id.");
+  assert.equal(modelIdProblem(""), "Type a model id.");
+  assert.match(modelIdProblem("a\u0000b") ?? "", /Use only/);
   assert.equal(modelIdProblem("--dangerously-skip"), "A model id can't start with -.");
   assert.match(modelIdProblem("a b") ?? "", /Use only/);
   assert.match(modelIdProblem("x;rm -rf") ?? "", /Use only/);
@@ -89,15 +91,16 @@ test("custom ids follow the server's argv-safe rule", () => {
   assert.equal(modelIdProblem("m".repeat(128)), null);
 });
 
-test("a pick shows and rides on sends only while saving", () => {
+test("every send carries the shown model once the saved one is known", () => {
   const saving = { kind: "saving", model: "opus" } as const;
   const failed = { kind: "failed", message: "no" } as const;
 
   assert.equal(shownModel("default", saving), "opus");
-  assert.equal(sendModel(saving), "opus");
+  assert.equal(sendModel("default", saving), "opus");
   assert.equal(shownModel("default", failed), "default", "a failed pick reverts");
-  assert.equal(sendModel(failed), null);
-  assert.equal(sendModel({ kind: "idle" }), null, "settled: the server's chat model");
+  assert.equal(sendModel("default", failed), "default");
+  assert.equal(sendModel("sonnet", { kind: "idle" }), "sonnet");
+  assert.equal(sendModel(null, { kind: "idle" }), null, "not loaded: the server decides");
 });
 
 test("an unknown outcome says the change may have landed", () => {

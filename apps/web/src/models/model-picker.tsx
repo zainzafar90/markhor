@@ -31,13 +31,14 @@ export function ModelPicker(props: {
   const [open, setOpen] = useState(false);
   const [wanted, setWanted] = useState(false);
   const [custom, setCustom] = useState(false);
-  const list = useModelList(props.harness, wanted);
+  const { list, refresh } = useModelList(props.harness, wanted);
   const choices = modelChoices(list, chat.shown);
   const label = modelLabel(choices, chat.shown);
   const note = listNote(list);
   const saving = chat.change.kind === "saving";
 
   const items: MenuItem[] = choices.map((choice) => ({
+    id: `model:${choice.id}`,
     label: choice.label,
     hint: choice.hint ?? undefined,
     checked: choice.id === chat.shown,
@@ -48,27 +49,14 @@ export function ModelPicker(props: {
   }));
 
   if (note !== null) {
-    items.push({ label: note, disabled: true, run: () => undefined });
+    items.push({ id: "note", label: note, disabled: true, run: () => undefined });
   }
 
-  items.push({ label: "Custom model id…", run: () => setCustom(true) });
+  items.push({ id: "custom", label: "Custom model id…", run: () => setCustom(true) });
 
   function closeCustom(): void {
     setCustom(false);
     requestAnimationFrame(() => trigger.current?.focus());
-  }
-
-  if (custom) {
-    return (
-      <ModelCustomInput
-        initial={chat.shown === DEFAULT_MODEL ? "" : chat.shown}
-        onSave={(model) => {
-          chat.choose(model);
-          closeCustom();
-        }}
-        onCancel={closeCustom}
-      />
-    );
   }
 
   return (
@@ -87,6 +75,8 @@ export function ModelPicker(props: {
         onFocus={() => setWanted(true)}
         onClick={() => {
           setWanted(true);
+          refresh();
+          setCustom(false);
           setOpen(true);
         }}
       >
@@ -106,6 +96,17 @@ export function ModelPicker(props: {
               trigger.current?.focus();
             }
           }}
+        />
+      )}
+      {custom && (
+        <ModelCustomInput
+          initial={chat.shown === DEFAULT_MODEL ? "" : chat.shown}
+          anchor={trigger}
+          onSave={(model) => {
+            chat.choose(model);
+            closeCustom();
+          }}
+          onCancel={closeCustom}
         />
       )}
     </>
