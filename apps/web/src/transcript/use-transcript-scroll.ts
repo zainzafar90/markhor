@@ -43,11 +43,12 @@ export function useTranscriptScroll(
   const anchor = useRef<Anchor | null>(null);
   const column = useRef<HTMLDivElement | null>(null);
   const totalSize = useRef(0);
-  const pin = useCallback(() => {
+  /* a command: drops the library's pending clamp retry */
+  const pin = useCallback((instance: Virtualizer<HTMLDivElement, Element>) => {
     const element = viewport.current;
 
     if (element && follow.current.stuck) {
-      element.scrollTop = element.scrollHeight;
+      instance.scrollToEnd();
       follow.current.lastTop = element.scrollTop;
     }
   }, []);
@@ -70,7 +71,7 @@ export function useTranscriptScroll(
       }
 
       totalSize.current = total;
-      pin();
+      pin(instance);
     },
   });
 
@@ -154,12 +155,12 @@ export function useTranscriptScroll(
       return;
     }
 
-    const observer = new ResizeObserver(pin);
+    const observer = new ResizeObserver(() => pin(virtualizer));
 
     observer.observe(content);
 
     return () => observer.disconnect();
-  }, [pin]);
+  }, [pin, virtualizer]);
 
   return {
     viewport,
