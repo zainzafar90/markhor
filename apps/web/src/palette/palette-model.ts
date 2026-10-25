@@ -13,6 +13,8 @@ export type PaletteSources = {
   readonly hits: readonly PaletteItem[];
   /* the open chat's folder; empty until asked */
   readonly files: readonly PaletteItem[];
+  /* the open chat's bookmarks, newest first; empty until asked */
+  readonly bookmarks: readonly PaletteItem[];
 };
 
 export const RECENT_CHATS = 8;
@@ -85,6 +87,13 @@ export function paletteSections(
         : rankItems(sources.files, query, context, FILE_LIMIT);
 
     return section("files", "Files", files);
+  }
+
+  if (menu === "bookmarks") {
+    const marks =
+      query.trim() === "" ? sources.bookmarks : rankItems(sources.bookmarks, query, context);
+
+    return section("bookmarks", "Bookmarks", marks);
   }
 
   if (menu === "theme") {

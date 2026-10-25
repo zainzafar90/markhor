@@ -23,6 +23,9 @@ export type SeedTurn = {
   tools?: readonly SeedTool[];
 };
 
+/* seeded history is spread back from now, so the row shows real times */
+const SEED_TURN_GAP_MS = 7 * 60_000;
+
 const GLOB: SeedTool = {
   name: "Glob",
   input: '{"pattern":"src/*.ts"}',
@@ -55,14 +58,20 @@ export function fillerTurns(count: number): SeedTurn[] {
   }));
 }
 
-function turnBlocks(turn: SeedTurn, firstOrdinal: number): Block[] {
+function turnBlocks(turn: SeedTurn, firstOrdinal: number, sentAt: string): Block[] {
   const commandId = uuidV7();
   const runId = uuidV7();
   const bodies: Array<[string, string | null, BlockBody]> = [
     [
       userBlockId(commandId),
       null,
-      { kind: "user_text", text: turn.prompt, status: "completed", recovery: null },
+      {
+        kind: "user_text",
+        text: turn.prompt,
+        status: "completed",
+        recovery: null,
+        sent_at: sentAt,
+      },
     ],
   ];
 
@@ -129,8 +138,12 @@ export function seedConversation(
     throw new Error("mock seed: conversation was not created");
   }
 
-  for (const turn of turns) {
-    for (const block of turnBlocks(turn, (conversation.blocks.at(-1)?.ordinal ?? 0) + 1)) {
+  const seededAt = Date.now();
+
+  for (const [index, turn] of turns.entries()) {
+    const sentAt = new Date(seededAt - (turns.length - index) * SEED_TURN_GAP_MS).toISOString();
+
+    for (const block of turnBlocks(turn, (conversation.blocks.at(-1)?.ordinal ?? 0) + 1, sentAt)) {
       conversation.positions.set(block.block_id, conversation.blocks.length);
       conversation.blocks.push(block);
     }

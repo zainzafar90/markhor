@@ -1,5 +1,6 @@
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { Block } from "../contract/block-contract.ts";
+import type { TurnGroup } from "../contract/timeline-contract.ts";
 import { searchableText } from "../find/find-local.ts";
 import type { FindApi } from "../find/find-api.ts";
 import { countMatches, findWords, MAX_FIND_CHARS, phrasePattern } from "../find/find-match.ts";
@@ -25,14 +26,19 @@ function sorted(conversation: MockConversation): Block[] {
   return conversation.blocks.toSorted((left, right) => left.ordinal - right.ordinal);
 }
 
-function groups(ordinals: readonly number[], slots: number): { ordinal: number; turns: number }[] {
-  const size = Math.max(1, Math.ceil(ordinals.length / slots));
-  const result: { ordinal: number; turns: number }[] = [];
+type Turn = { ordinal: number; bookmarked: boolean };
 
-  for (let start = 0; start < ordinals.length; start += size) {
+function groups(turns: readonly Turn[], slots: number): TurnGroup[] {
+  const size = Math.max(1, Math.ceil(turns.length / slots));
+  const result: TurnGroup[] = [];
+
+  for (let start = 0; start < turns.length; start += size) {
+    const chunk = turns.slice(start, start + size);
+
     result.push({
-      ordinal: ordinals[start] ?? 0,
-      turns: ordinals.slice(start, start + size).length,
+      ordinal: chunk[0]?.ordinal ?? 0,
+      turns: chunk.length,
+      ...(chunk.some((turn) => turn.bookmarked) && { bookmarked: true }),
     });
   }
 
@@ -86,14 +92,16 @@ export function mockFindApi(journal: MockJournal, read: Run): FindApi {
           return rejection(journal, "not_found", "conversation not found");
         }
 
-        const users = sorted(conversation)
-          .filter((block) => block.kind === "user_text")
-          .map((block) => block.ordinal);
+        const users = sorted(conversation).flatMap((block) =>
+          block.kind === "user_text"
+            ? [{ ordinal: block.ordinal, bookmarked: block.bookmarked === true }]
+            : [],
+        );
 
         return ok(200, {
           environment_id: journal.environmentId,
           turns: users.length,
-          last_ordinal: users.at(-1) ?? 0,
+          last_ordinal: users.at(-1)?.ordinal ?? 0,
           groups: groups(users, slots),
         });
       }),

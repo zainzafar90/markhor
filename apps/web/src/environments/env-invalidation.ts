@@ -1,9 +1,11 @@
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import {
   archivedKey,
+  bookmarksKey,
   chatUsageKey,
   conversationsKey,
   envRootKey,
+  timelineTurnsKey,
   warmChatsKey,
 } from "./env-query-keys.ts";
 
@@ -51,6 +53,13 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
 
   if (WARM_EVENTS.has(event.type)) {
     keys.push(warmChatsKey(envKey));
+  }
+
+  if (event.type === "message.bookmarked" && event.conversation_id !== null) {
+    keys.push(
+      timelineTurnsKey(envKey, event.conversation_id),
+      bookmarksKey(envKey, event.conversation_id),
+    );
   }
 
   if (CHAT_USAGE_EVENTS.has(event.type) && event.conversation_id !== null) {

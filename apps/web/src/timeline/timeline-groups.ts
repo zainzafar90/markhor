@@ -29,6 +29,19 @@ export function groupAt(groups: readonly TurnGroup[], ordinal: number): number {
   return Math.max(0, low);
 }
 
+/* "Prompt 3", "Prompts 4 to 9", ", bookmarked" when any is marked */
+export function markLabels(groups: readonly TurnGroup[]): string[] {
+  let first = 1;
+
+  return groups.map((group) => {
+    const range =
+      group.turns > 1 ? `Prompts ${first} to ${first + group.turns - 1}` : `Prompt ${first}`;
+
+    first += group.turns;
+    return group.bookmarked ? `${range}, bookmarked` : range;
+  });
+}
+
 /* groups with at least one find match */
 export function hitGroups(groups: readonly TurnGroup[], list: MatchList): ReadonlySet<number> {
   const hits = new Set<number>();

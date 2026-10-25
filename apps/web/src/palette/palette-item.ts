@@ -1,7 +1,7 @@
 import type { SearchHit } from "../contract/search-contract.ts";
 import type { ThemeChoice } from "../theme/theme-choice.ts";
 
-export type PaletteMenu = "root" | "new-chat-in" | "theme" | "files";
+export type PaletteMenu = "root" | "new-chat-in" | "theme" | "files" | "bookmarks";
 
 export type ActionId =
   | "new-chat"
