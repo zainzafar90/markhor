@@ -1,0 +1,121 @@
+.composer-menu {
+  position: fixed;
+  inset: auto;
+  z-index: 50;
+  max-height: min(320px, 50dvh);
+  margin: 0;
+  padding: 3px;
+  overflow-y: auto;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--text);
+}
+
+/* a spinner row only when the wait is noticeable */
+.composer-menu[data-waiting] {
+  animation-name: composer-menu-late;
+  animation-delay: var(--motion-quick);
+  animation-fill-mode: both;
+}
+
+@keyframes composer-menu-late {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+.composer-menu-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 4px var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.composer-menu-row[aria-selected="true"] {
+  background: var(--bg-active);
+}
+
+.composer-menu-row:hover {
+  background: var(--bg-hover);
+}
+
+.composer-menu-label {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-menu-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-menu-tag {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: var(--text-2xs);
+}
+
+.composer-menu-note {
+  margin: 0;
+  padding: 6px var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.composer-menu-row + .composer-menu-note,
+[role="listbox"]:not(:empty) + .composer-menu-note {
+  border-top: var(--hairline) solid var(--border);
+}
+
+.composer-notice {
+  margin: 0;
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.composer-notice:empty {
+  display: none;
+}
+
+.composer-stash-count {
+  color: var(--text-faint);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* phones: rows big enough to tap */
+@media (pointer: coarse) {
+  .composer-menu-row {
+    align-items: center;
+    min-height: var(--tap-height);
+  }
+}
+
+/* recall replaces ArrowUp where there is none */
+@media (hover: hover) and (pointer: fine) {
+  .composer-recall {
+    display: none;
+  }
+}
