@@ -94,9 +94,10 @@ export function closePanel(): void {
 /* runs in the page: header toggle to the first frame showing it */
 export function openPanelTimed(timeoutMs: number): Promise<number> {
   const toggle = document.querySelector('.pane-header [aria-label="Session panel"]');
+  const bench = window.zenroBench;
 
-  if (!(toggle instanceof HTMLButtonElement)) {
-    throw new Error("session panel toggle missing");
+  if (!(toggle instanceof HTMLButtonElement) || !bench) {
+    throw new Error("session panel toggle or bench probe missing");
   }
 
   const started = performance.now();
@@ -104,20 +105,10 @@ export function openPanelTimed(timeoutMs: number): Promise<number> {
   toggle.click();
 
   return new Promise((done, fail) => {
-    /* a task queued in that frame runs after its paint */
-    const afterPaint = (): void => {
-      const channel = new MessageChannel();
-
-      channel.port1.addEventListener("message", () => done(performance.now() - started), {
-        once: true,
-      });
-      channel.port1.start();
-      channel.port2.postMessage(0);
-    };
-
     const frame = (): void => {
       if (document.querySelector(".right-pane .session-panel")) {
-        afterPaint();
+        /* a task queued in that frame runs after its paint */
+        void bench.afterPaint().then((end) => done(end - started));
       } else if (performance.now() - started > timeoutMs) {
         fail(new Error("session panel never painted"));
       } else {

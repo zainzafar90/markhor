@@ -1,3 +1,5 @@
+import type { KeyPaint } from "./page-probe.ts";
+
 /* what the next key must lead to */
 export type KeyWait =
   | { kind: "render" }
@@ -10,9 +12,6 @@ export type KeyWait =
 /* typed characters end their work at input */
 export type KeyArm = { wait: KeyWait; endsOn: "input" | "keydown" };
 
-/* raw: event stamp to paint; aligned: dispatch, no vsync wait */
-export type KeyPaint = { rawMs: number; alignedMs: number };
-
 declare global {
   interface Window {
     zenroKeyPaint?: Promise<KeyPaint>;
@@ -22,9 +21,10 @@ declare global {
 /* runs in the page; must stay self-contained */
 export function armKeyPaint({ wait, endsOn }: KeyArm): void {
   const box = document.querySelector<HTMLTextAreaElement>(".composer-input");
+  const bench = window.zenroBench;
 
-  if (!box) {
-    throw new Error("no .composer-input");
+  if (!box || !bench) {
+    throw new Error("no .composer-input or bench probe");
   }
 
   const before = box.value;
@@ -57,22 +57,14 @@ export function armKeyPaint({ wait, endsOn }: KeyArm): void {
       const start = event.timeStamp;
       const dispatched = performance.now();
       const frame = (worked: number): void => {
-        requestAnimationFrame((frameStart) => {
-          const painted = new MessageChannel();
+        void bench.paint().then((stamp) => {
+          if (!ready()) {
+            frame(worked);
+            return;
+          }
 
-          painted.port1.addEventListener("message", () => {
-            if (!ready()) {
-              frame(worked);
-              return;
-            }
-
-            const end = performance.now();
-
-            clearTimeout(timer);
-            resolve({ rawMs: end - start, alignedMs: worked + (end - frameStart) });
-          });
-          painted.port1.start();
-          painted.port2.postMessage(null);
+          clearTimeout(timer);
+          resolve(bench.keyPaint(start, worked, stamp));
         });
       };
 

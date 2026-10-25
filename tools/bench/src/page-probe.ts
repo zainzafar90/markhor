@@ -1,5 +1,11 @@
 export type LongTask = { start: number; duration: number };
 
+/* a frame's rAF start and the task after its paint */
+export type PaintStamp = { frameStart: number; end: number };
+
+/* raw: event stamp to paint; aligned: dispatch, no vsync wait */
+export type KeyPaint = { rawMs: number; alignedMs: number };
+
 export type BenchProbe = {
   /* WebKit has no Long Tasks API */
   longTaskMethod: "longtask" | "raf-gap";
@@ -7,6 +13,10 @@ export type BenchProbe = {
   paintMs: number[];
   maxSeq: number;
   reset(): void;
+  paint(): Promise<PaintStamp>;
+  /* inside a rAF callback: that frame's paint */
+  afterPaint(): Promise<number>;
+  keyPaint(start: number, worked: number, stamp: PaintStamp): KeyPaint;
 };
 
 declare global {
@@ -26,6 +36,32 @@ export function installProbe(): void {
     reset() {
       probe.longTasks.length = 0;
       probe.paintMs.length = 0;
+    },
+    paint() {
+      return new Promise((resolve) => {
+        requestAnimationFrame((frameStart) => {
+          void probe.afterPaint().then((end) => resolve({ frameStart, end }));
+        });
+      });
+    },
+    afterPaint() {
+      return new Promise((resolve) => {
+        const channel = new MessageChannel();
+
+        channel.port1.addEventListener(
+          "message",
+          () => {
+            resolve(performance.now());
+            channel.port1.close();
+          },
+          { once: true },
+        );
+        channel.port1.start();
+        channel.port2.postMessage(null);
+      });
+    },
+    keyPaint(start, worked, { frameStart, end }) {
+      return { rawMs: end - start, alignedMs: worked + (end - frameStart) };
     },
   };
   let received: number[] = [];
@@ -131,21 +167,8 @@ export function installProbe(): void {
   };
 
   function painted(starts: number[]): void {
-    requestAnimationFrame(() => {
-      const channel = new MessageChannel();
-
-      channel.port1.addEventListener(
-        "message",
-        () => {
-          const now = performance.now();
-
-          starts.forEach((start) => probe.paintMs.push(now - start));
-          channel.port1.close();
-        },
-        { once: true },
-      );
-      channel.port1.start();
-      channel.port2.postMessage(null);
+    void probe.paint().then(({ end }) => {
+      starts.forEach((start) => probe.paintMs.push(end - start));
     });
   }
 

@@ -6,7 +6,7 @@ import { withDataDir } from "./bench-data-dir.ts";
 import { makeRepo, mentionQueries } from "./bench-repo.ts";
 import { sampleRssKib, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import { repeat } from "./bench-stats.ts";
-import type { KeyPaint } from "./page-composer.ts";
+import type { KeyPaint } from "./page-probe.ts";
 import { timeKey } from "./scenario-composer.ts";
 
 export type MentionSizes = { files: number; queries: number; coldRuns: number };
