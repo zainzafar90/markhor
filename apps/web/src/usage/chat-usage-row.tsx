@@ -2,36 +2,62 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { chatUsageView } from "./chat-usage-row-model.ts";
 import { chatUsageQuery } from "./usage-queries.ts";
-import { chatUsageCell } from "./usage-summary-model.ts";
+import { RetryButton } from "./usage-query-status.tsx";
+import type { RefreshLine } from "./usage-refresh-model.ts";
 
-function UsageValue(props: { conversationId: string }): ReactElement {
-  const query = useQuery(chatUsageQuery(useAppSession(), props.conversationId));
-
-  if (query.data !== undefined) {
-    const cell = chatUsageCell(query.data);
-
+function StaleLine(props: { line: RefreshLine; retry: ReactElement }): ReactElement {
+  if (!props.line.failed) {
     return (
-      <span className="tabular" title={cell.exact}>
-        {cell.text}
-      </span>
-    );
-  }
-
-  if (query.isError) {
-    return (
-      <span className="panel-muted" title={query.error.message}>
-        Couldn't load token use
-      </span>
+      <p className="usage-status chat-usage-status" aria-live="polite">
+        {props.line.text}
+      </p>
     );
   }
 
   return (
-    <span className="panel-muted">{query.isPaused ? "Waits for the connection" : "Counting…"}</span>
+    <p className="usage-status usage-status-failed chat-usage-status" role="alert">
+      <span>{props.line.text}</span>
+      {props.retry}
+    </p>
   );
 }
 
-/* a fixed row: loading never shifts layout */
+function UsageValue(props: { conversationId: string }): ReactElement {
+  const query = useQuery(chatUsageQuery(useAppSession(), props.conversationId));
+  const view = chatUsageView(query);
+  const retry = <RetryButton query={query} />;
+
+  if (view.kind === "waiting") {
+    return <span className="panel-muted chat-usage-value">{view.text}</span>;
+  }
+
+  if (view.kind === "failed") {
+    return (
+      <>
+        <span className="panel-muted chat-usage-value" title={view.message} role="alert">
+          Couldn't load token use
+        </span>
+        {retry}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <span
+        className="tabular chat-usage-value"
+        data-stale={view.stale !== null}
+        title={view.cell.exact}
+      >
+        {view.cell.text}
+      </span>
+      {view.stale !== null && <StaleLine line={view.stale} retry={retry} />}
+    </>
+  );
+}
+
 export function ChatUsageRow(props: { conversationId: string }): ReactElement {
   return (
     <div className="detail-row">
