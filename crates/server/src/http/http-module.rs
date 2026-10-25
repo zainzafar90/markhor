@@ -1,5 +1,7 @@
 #[path = "agent-command-routes.rs"]
 pub mod agent_command_routes;
+#[path = "attachment-routes.rs"]
+pub mod attachment_routes;
 #[path = "http-error.rs"]
 pub mod error;
 #[path = "event-stream.rs"]

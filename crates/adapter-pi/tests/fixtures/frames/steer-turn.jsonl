@@ -1,0 +1,33 @@
+{"type":"agent_start"}
+{"type":"turn_start"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"Say hello"}],"timestamp":1}}
+{"type":"message_end","message":{"role":"user","content":[{"type":"text","text":"Say hello"}],"timestamp":1}}
+{"type":"message_start","message":{"role":"assistant","content":[],"stopReason":"pending"}}
+{"type":"message_update","assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"Hel"}}
+WAIT
+{"type":"queue_update","steering":["one"],"followUp":[]}
+{"type":"response","command":"prompt","success":true,"data":{"disposition":"queued"}}
+WAIT
+{"type":"queue_update","steering":["one","two"],"followUp":[]}
+{"type":"response","command":"prompt","success":true,"data":{"disposition":"queued"}}
+WAIT
+{"type":"queue_update","steering":["one","two","three"],"followUp":[]}
+{"type":"response","command":"prompt","success":true,"data":{"disposition":"queued"}}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"Hello"}],"stopReason":"stop"}}
+{"type":"turn_end"}
+{"type":"turn_start"}
+{"type":"queue_update","steering":[],"followUp":[]}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"one"}],"timestamp":2}}
+{"type":"message_end","message":{"role":"user","content":[{"type":"text","text":"one"}],"timestamp":2}}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"two"}],"timestamp":3}}
+{"type":"message_end","message":{"role":"user","content":[{"type":"text","text":"two"}],"timestamp":3}}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"three"}],"timestamp":4}}
+{"type":"message_end","message":{"role":"user","content":[{"type":"text","text":"three"}],"timestamp":4}}
+{"type":"message_start","message":{"role":"assistant","content":[],"stopReason":"pending"}}
+{"type":"message_update","assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"Steered"}}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"Steered"}],"stopReason":"stop"}}
+{"type":"turn_end"}
+{"type":"agent_end","willRetry":false}
+{"type":"agent_settled","aborted":false}
+WAIT
+{"id":"zenro-stats","type":"response","command":"get_session_stats","success":true,"data":{"tokens":{"input":1,"output":1,"cacheRead":0,"cacheWrite":0,"total":2},"cost":0}}

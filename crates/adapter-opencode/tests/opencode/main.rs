@@ -18,11 +18,14 @@ mod model;
 mod process_gone;
 #[path = "prompt-id.rs"]
 mod prompt_id;
+#[path = "prompt-images.rs"]
+mod prompt_images;
 mod reconcile;
 mod reference;
 #[path = "retry-stop.rs"]
 mod retry_stop;
 mod shared;
+mod steer;
 mod subagents;
 mod tolerance;
 mod turn;

@@ -1,0 +1,32 @@
+{
+  "block_id": "cmd:01920000-0000-7000-8000-00000000a004",
+  "ordinal": 4,
+  "command_id": "01920000-0000-7000-8000-00000000a004",
+  "run_id": null,
+  "kind": "user_text",
+  "text": "",
+  "status": "queued",
+  "recovery": null,
+  "attachments": [
+    {
+      "attachment_id": "01920000-0000-7000-8000-0000000a7001",
+      "name": "screenshot.png",
+      "mime": "image/png",
+      "kind": "image",
+      "size": 183204,
+      "width": 1440,
+      "height": 900,
+      "thumbnail": true
+    },
+    {
+      "attachment_id": "01920000-0000-7000-8000-0000000a7002",
+      "name": "notes.txt",
+      "mime": "text/plain",
+      "kind": "file",
+      "size": 2048,
+      "width": null,
+      "height": null,
+      "thumbnail": false
+    }
+  ]
+}

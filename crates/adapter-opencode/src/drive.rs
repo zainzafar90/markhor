@@ -1,8 +1,7 @@
 use std::collections::HashMap;
-use std::future::pending;
 
 use tokio::sync::{mpsc, watch};
-use tokio::task::{JoinError, JoinHandle};
+use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
@@ -14,8 +13,10 @@ use crate::ending::TurnFacts;
 use crate::form::PendingForm;
 use crate::http::{HttpError, Reply};
 use crate::normalize::{Normalizer, Step};
+use crate::recover::poll_prompt;
 use crate::server::Live;
 use crate::sse::EventStream;
+use crate::steer_inbox::Steering;
 use crate::wire::parse_frame;
 
 pub type PromptTask = JoinHandle<Result<Reply, HttpError>>;
@@ -51,6 +52,7 @@ pub struct Driver {
     pub(crate) forms: HashMap<String, PendingForm>,
     pub timeouts: Timeouts,
     pub prompt: Option<PromptTask>,
+    pub(crate) steering: Steering,
     pub anchor: Option<String>,
     pub reconcile_pending: bool,
     pub(crate) interrupt_open: bool,
@@ -68,6 +70,7 @@ impl Driver {
         channels: Channels,
         timeouts: Timeouts,
         prompt: PromptTask,
+        steering: Steering,
     ) -> Self {
         let (mut interrupt, shutdown, decisions, answers) = channels;
 
@@ -88,6 +91,7 @@ impl Driver {
             forms: HashMap::new(),
             timeouts,
             prompt: Some(prompt),
+            steering,
             anchor: None,
             reconcile_pending: false,
             interrupt_open: true,
@@ -132,6 +136,11 @@ impl Driver {
                     self.prompt = None;
 
                     if let Some(outcome) = self.on_prompt(joined).await {
+                        return outcome;
+                    }
+                }
+                wake = self.steering.wake() => {
+                    if let Some(outcome) = self.on_steer_wake(wake).await {
                         return outcome;
                     }
                 }
@@ -180,20 +189,11 @@ impl Driver {
             }
         }
 
-        step.end.map(Outcome::Native)
+        self.settle_step(step.steer, step.end).await
     }
 }
 
 /* false when the sender is gone */
 pub async fn became_true(flag: &mut watch::Receiver<bool>) -> bool {
     flag.wait_for(|value| *value).await.is_ok()
-}
-
-async fn poll_prompt(
-    prompt: &mut Option<PromptTask>,
-) -> Result<Result<Reply, HttpError>, JoinError> {
-    match prompt {
-        Some(task) => task.await,
-        None => pending().await,
-    }
 }

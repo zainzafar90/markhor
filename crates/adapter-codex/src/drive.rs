@@ -3,11 +3,12 @@ use std::collections::BTreeMap;
 use tokio::process::Child;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
+use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput};
 
 use crate::adapter::Timeouts;
 use crate::approval_pending::Pending;
 use crate::codex_live::StdoutLines;
+use crate::codex_steer::Steers;
 use crate::ending::{TurnEnd, TurnFacts};
 use crate::group::ProcessGroup;
 use crate::interrupt::Escalation;
@@ -45,6 +46,7 @@ pub struct Driver {
     pub last_output: Instant,
     pub pending: BTreeMap<String, Pending>,
     pub interrupt: watch::Receiver<bool>,
+    pub steers: Steers,
     shutdown: watch::Receiver<()>,
     decisions: mpsc::Receiver<ApprovalDecision>,
     decisions_open: bool,
@@ -74,6 +76,7 @@ impl Driver {
             mpsc::Receiver<ApprovalDecision>,
             mpsc::Receiver<QuestionAnswer>,
         ),
+        steers: mpsc::Receiver<SteerInput>,
         timeouts: Timeouts,
         guard: ReferenceGuard,
     ) -> Self {
@@ -95,6 +98,7 @@ impl Driver {
             last_output: now,
             pending: BTreeMap::new(),
             interrupt: channels.0,
+            steers: Steers::new(steers),
             shutdown: channels.1,
             decisions: channels.2,
             decisions_open: true,
@@ -166,6 +170,7 @@ impl Driver {
                     Some(answer) => self.on_answer(answer),
                     None => self.answers_open = false,
                 },
+                steer = self.steers.inbox.recv(), if self.steers.open => self.on_steer(steer),
                 _ = sleep_until(escalation), if self.escalation.is_some() => self.escalate(group),
                 _ = sleep_until(watchdog), if self.watchdog_armed() => {
                     return Outcome::NoResult(Some(self.watchdog_reason()));

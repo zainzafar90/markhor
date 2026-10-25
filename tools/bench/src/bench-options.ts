@@ -1,3 +1,5 @@
+import { ENGINES, parseEngine, type Engine } from "./bench-engine.ts";
+
 export type Sizes = {
   messages: number;
   switches: number;
@@ -27,7 +29,14 @@ export type Sizes = {
 };
 
 /* composerOnly: S11 and S12 alone */
-export type BenchOptions = { quick: boolean; composerOnly: boolean; label: string; sizes: Sizes };
+export type BenchOptions = {
+  quick: boolean;
+  composerOnly: boolean;
+  label: string;
+  /* both by default: the gate needs the ratio */
+  engines: readonly Engine[];
+  sizes: Sizes;
+};
 
 /* the spec's run; quick only shortens it */
 const FULL: Sizes = {
@@ -81,6 +90,7 @@ export function parseOptions(argv: readonly string[]): BenchOptions {
   let quick = false;
   let composerOnly = false;
   let label: string | null = null;
+  let engines: readonly Engine[] = ENGINES;
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] ?? "";
@@ -94,8 +104,13 @@ export function parseOptions(argv: readonly string[]): BenchOptions {
       index += 1;
     } else if (arg.startsWith("--label=")) {
       label = arg.slice("--label=".length);
+    } else if (arg === "--engine") {
+      engines = [parseEngine(argv[index + 1] ?? "")];
+      index += 1;
     } else if (arg !== "--") {
-      throw new Error(`unknown flag ${arg}; use --quick, --composer and --label <name>`);
+      throw new Error(
+        `unknown flag ${arg}; use --quick, --composer, --engine <chromium|webkit> and --label <name>`,
+      );
     }
   }
 
@@ -106,5 +121,5 @@ export function parseOptions(argv: readonly string[]): BenchOptions {
     throw new Error(`--label ${JSON.stringify(chosen)} must match ${LABEL}`);
   }
 
-  return { quick, composerOnly, label: chosen, sizes: quick ? QUICK : FULL };
+  return { quick, composerOnly, label: chosen, engines, sizes: quick ? QUICK : FULL };
 }

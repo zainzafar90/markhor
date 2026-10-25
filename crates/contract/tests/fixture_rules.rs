@@ -101,3 +101,22 @@ fn created_events_journaled_before_projects_still_parse() {
         }
     ));
 }
+
+#[test]
+fn attachment_ids_join_the_fingerprint_and_text_only_keeps_v1() {
+    let vector = read_fixture("fingerprint-vector-attachments");
+    let mut body: SubmitCommand =
+        serde_json::from_value(read_fixture("command-submit-attachments")).unwrap();
+    let conversation = serde_json::from_value(vector["conversation_id"].clone()).unwrap();
+
+    assert_eq!(
+        body.fingerprint(conversation),
+        vector["fingerprint"].as_str().unwrap()
+    );
+
+    body.attachments.clear();
+
+    let v1 = zenro_contract::command::fingerprint(conversation, body.kind, "", None, None);
+
+    assert_eq!(body.fingerprint(conversation), v1);
+}

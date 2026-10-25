@@ -63,7 +63,7 @@ impl Driver {
 
         let line = match self.request.compacts() {
             true => compact_line(),
-            false => prompt_line(&self.request.text),
+            false => prompt_line(&self.request.text, std::mem::take(&mut self.images)),
         };
 
         if let Some(ack) = self.prompt_ack.take() {

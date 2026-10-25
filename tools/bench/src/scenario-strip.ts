@@ -63,7 +63,7 @@ export async function runStrip(
     }
 
     const shape = await page.evaluate(stripShapeInPage);
-    const heapWithBytes = await client.heapUsedBytes();
+    const heapWithBytes = await client.memoryBytes();
     const loadedClickMs: number[] = [];
     const unloadedClickMs: number[] = [];
 
@@ -83,7 +83,7 @@ export async function runStrip(
       firstPaintMs,
       shape,
       heapWithBytes,
-      heapWithoutBytes: await client.heapUsedBytes(),
+      heapWithoutBytes: await client.memoryBytes(),
       loadedClickMs,
       unloadedClickMs,
     };

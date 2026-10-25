@@ -8,7 +8,7 @@ CREATE TABLE draft_stash (
 );
 ";
 
-/* v23; branch builds created it at runtime */
+/* v24; branch builds created it at runtime */
 pub const STASH_RESTORES_DDL: &str = "
 CREATE TABLE IF NOT EXISTS draft_stash_restores (
     stash_id TEXT PRIMARY KEY,

@@ -2,7 +2,7 @@ use rusqlite::{Connection, params};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::event::Event;
 use zenro_contract::ids::{BlockId, CommandId, ConversationId};
-use zenro_contract::run_end::{NoticeKind, RunNotice};
+use zenro_contract::run_end::{IMPORTED_CONTEXT_LOST_TEXT, NoticeKind, RunNotice};
 
 use crate::command::status::command_status;
 use crate::history::block_write::{BlockRow, insert_block};
@@ -17,6 +17,7 @@ pub fn record_notice(
     notice: RunNotice,
 ) -> Result<(), OpError> {
     let at = now(conn)?;
+    let notice = for_imported_chat(conn, scope.conversation_id, notice)?;
     let row = BlockRow {
         text: Some(notice.text.clone()),
         ..scope.block(block_id.0.clone(), "notice")
@@ -34,6 +35,31 @@ pub fn record_notice(
             text: notice.text,
         },
     )
+}
+
+fn for_imported_chat(
+    conn: &Connection,
+    conversation_id: ConversationId,
+    notice: RunNotice,
+) -> Result<RunNotice, OpError> {
+    if notice.kind != NoticeKind::ContextLost {
+        return Ok(notice);
+    }
+
+    let imported: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM imported_sessions WHERE conversation_id = ?1)",
+        params![conversation_id.to_string()],
+        |row| row.get(0),
+    )?;
+
+    if !imported {
+        return Ok(notice);
+    }
+
+    Ok(RunNotice {
+        text: IMPORTED_CONTEXT_LOST_TEXT.to_owned(),
+        ..notice
+    })
 }
 
 /* rebuild shares it; a started run keeps its new id */

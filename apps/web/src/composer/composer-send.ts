@@ -1,4 +1,5 @@
 import type { AppSession } from "../app/app-session.ts";
+import { NO_EXTRAS, type SendExtras } from "../send/send-entry.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 
 export type ChatSendResult = { kind: "sent" } | { kind: "failed"; message: string };
@@ -17,6 +18,7 @@ export function sendChatMessage(
   store: TranscriptStore,
   text: string,
   model: string | null = null,
+  extras: SendExtras = NO_EXTRAS,
 ): ChatSendResult {
   const environment = session.sync.snapshot().environment;
 
@@ -25,7 +27,7 @@ export function sendChatMessage(
   }
 
   try {
-    session.outbox.send(store.conversationId, text, environment.environment_id, model);
+    session.outbox.send(store.conversationId, text, environment.environment_id, model, extras);
   } catch (failure) {
     console.error("zenro: could not save the send before posting", failure);
     return { kind: "failed", message: "Not sent: this browser could not save the message first." };

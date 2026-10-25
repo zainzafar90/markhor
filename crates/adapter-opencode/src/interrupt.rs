@@ -17,6 +17,7 @@ impl Driver {
         }
 
         self.facts.interrupted = true;
+        self.steering.expire_hold();
         self.interrupt_deadline = Some(Instant::now() + self.timeouts.interrupt_grace);
 
         if self.prompt.is_none() {

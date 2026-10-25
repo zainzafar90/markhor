@@ -10,6 +10,7 @@ async fn compact_posts_opencode_compaction_queued_and_never_a_prompt_nor_a_summe
     let fake = fake("compact-turn");
     let request = TurnRequest {
         text: COMPACT_COMMAND.to_owned(),
+        images: Vec::new(),
         native_session_id: NativeSessionId("ses_existing1".into()),
         resume: true,
         ..fake.request()
@@ -48,6 +49,7 @@ async fn a_compaction_that_ends_while_the_stream_is_down_recovers_by_its_native_
     let fake = fake("compact-drop-turn");
     let request = TurnRequest {
         text: COMPACT_COMMAND.to_owned(),
+        images: Vec::new(),
         native_session_id: NativeSessionId("ses_existing1".into()),
         resume: true,
         ..fake.request()

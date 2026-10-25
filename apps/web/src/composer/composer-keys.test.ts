@@ -45,6 +45,13 @@ test("with the menu closed enter sends and shift enter is a new line", () => {
   assert.equal(keyIntent(press("Enter", { shift: true }), closed()), "none");
 });
 
+test("mod enter does the other of queue and steer, on mac and elsewhere", () => {
+  assert.equal(keyIntent(press("Enter", { meta: true }), closed()), "send-other");
+  assert.equal(keyIntent(press("Enter", { ctrl: true }), closed()), "send-other");
+  assert.equal(keyIntent(press("Enter", { meta: true, shift: true }), closed()), "none");
+  assert.equal(keyIntent(press("Enter", { meta: true }), open), "send-other");
+});
+
 test("arrows recall only when allowed and never with a modifier", () => {
   assert.equal(keyIntent(press("ArrowUp"), closed()), "recall-back");
   assert.equal(keyIntent(press("ArrowDown"), closed()), "recall-forward");

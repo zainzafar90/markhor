@@ -3,41 +3,53 @@
 mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_contract::command::CommandStatus;
 
+use support::attachment::{PNG, upload};
+use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
+use support::schema_undo_attachments::undo_v22;
 use support::server::TestServer;
 
 #[tokio::test]
-async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_unknown() {
+async fn a_v21_server_gains_attachments_and_steer_statuses_and_keeps_its_chats() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let chat = create_conversation(&client).await;
+    let command = send_new(&client, chat, "before the upgrade").await;
 
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
     server.stop();
+    undo_v22(&database(dir.path()));
 
-    let conn = database(dir.path());
+    let narrowed = database(dir.path())
+        .execute(
+            "UPDATE command_states SET status = 'steering' WHERE command_id = ?1",
+            [command.to_string()],
+        )
+        .is_err();
 
-    conn.execute_batch(
-        "DROP TABLE push_subscription_owners;
-         UPDATE environment SET schema_version = 21;
-         INSERT INTO push_subscriptions VALUES ('old', 'https://push.test/old', 'key', 'auth', 'now');",
-    ).unwrap();
-    drop(conn);
+    assert!(narrowed, "v21 refuses the steer statuses");
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let conn = database(dir.path());
-    let count: i64 = conn
-        .query_row("SELECT COUNT(*) FROM push_subscriptions", [], |row| {
-            row.get(0)
-        })
-        .unwrap();
-    let version: i64 = conn
+    let client = server.client();
+    let version: i64 = database(dir.path())
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)
         })
         .unwrap();
 
-    assert_eq!(count, 0);
-    assert_eq!(version, 23);
-
-    server.stop();
+    upload(&client, chat, "after.png", "image", "image/png", PNG).await;
+    wait_status(&client, chat, command, CommandStatus::Completed).await;
+    assert_eq!(version, 24);
+    assert!(
+        database(dir.path())
+            .execute(
+                "UPDATE command_states SET status = 'delivered' WHERE command_id = ?1",
+                [command.to_string()],
+            )
+            .is_ok(),
+        "v22 accepts the steer statuses"
+    );
 }

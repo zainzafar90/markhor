@@ -1,0 +1,10 @@
+{
+  "block_id": "cmd:01920000-0000-7000-8000-00000000a003",
+  "ordinal": 5,
+  "command_id": "01920000-0000-7000-8000-00000000a003",
+  "run_id": null,
+  "kind": "user_text",
+  "text": "Use the staging config instead.",
+  "status": "steering",
+  "recovery": null
+}

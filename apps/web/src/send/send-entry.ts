@@ -1,8 +1,11 @@
 import type { CommandStatus, SubmitCommand } from "../contract/command-contract.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 import type { SendDecision } from "./send-decision.ts";
+import type { SendRecord } from "./send-record.ts";
 
 export type SendState =
+  | { kind: "uploading" }
+  | { kind: "upload_lost"; ids: string[] }
   | { kind: "sending"; attempt: number }
   | { kind: "unconfirmed"; attempt: number; retryAt: number; reason: string; rateLimited: boolean }
   | { kind: "accepted"; status: CommandStatus }
@@ -30,11 +33,17 @@ export function isVisibleSend(entry: OutboxEntry): entry is PendingSend {
   return entry.kind === "pending" && entry.command.kind === "queue_next";
 }
 
+export type SendExtras = { attachments: string[]; images_as_files: boolean };
+
+export const NO_EXTRAS: SendExtras = { attachments: [], images_as_files: false };
+
+/* the fields are omitted when empty, as on the server */
 export function queueNextCommand(
   commandId: string,
   text: string,
   model: string | null,
   environmentId: string,
+  extras: SendExtras = NO_EXTRAS,
 ): SubmitCommand {
   return {
     command_id: commandId,
@@ -43,6 +52,19 @@ export function queueNextCommand(
     settings: { model },
     expected_run_id: null,
     expected_environment_id: environmentId,
+    ...(extras.attachments.length > 0 && { attachments: extras.attachments }),
+    ...(extras.images_as_files && { images_as_files: true }),
+  };
+}
+
+export function recordCommand(record: SendRecord, environmentId: string): SubmitCommand {
+  return queueNextCommand(record.command_id, record.text, record.model, environmentId, record);
+}
+
+export function commandExtras(command: SubmitCommand): SendExtras {
+  return {
+    attachments: command.attachments ?? [],
+    images_as_files: command.images_as_files ?? false,
   };
 }
 

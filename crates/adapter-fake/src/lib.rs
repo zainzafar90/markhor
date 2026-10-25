@@ -26,6 +26,8 @@ mod fake_rng;
 mod fake_script;
 #[path = "fake-sessions.rs"]
 mod fake_sessions;
+#[path = "fake-steer.rs"]
+mod fake_steer;
 #[path = "fake-stream.rs"]
 mod fake_stream;
 #[path = "fake-todos.rs"]

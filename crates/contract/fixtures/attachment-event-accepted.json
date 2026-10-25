@@ -1,0 +1,48 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 14,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": null,
+  "command_id": "01920000-0000-7000-8000-00000000a004",
+  "at": "2026-10-24T03:00:00Z",
+  "type": "command.accepted",
+  "data": {
+    "command_id": "01920000-0000-7000-8000-00000000a004",
+    "conversation_id": "01920000-0000-7000-8000-00000000c001",
+    "kind": "queue_next",
+    "fingerprint": "465db7a4fcee61853371849a7494d293649596316bbfbc240aba5ce0153be179",
+    "queue_position": 1,
+    "seq": 14,
+    "revision": 2,
+    "accepted_at": "2026-10-24T03:00:00Z",
+    "settings_snapshot": {
+      "harness": "claude",
+      "model": "default",
+      "cwd": "/srv/zenro/scratch/01920000-0000-7000-8000-00000000c001"
+    },
+    "text": "",
+    "attachments": [
+      {
+        "attachment_id": "01920000-0000-7000-8000-0000000a7001",
+        "name": "screenshot.png",
+        "mime": "image/png",
+        "kind": "image",
+        "size": 183204,
+        "width": 1440,
+        "height": 900,
+        "thumbnail": true
+      },
+      {
+        "attachment_id": "01920000-0000-7000-8000-0000000a7002",
+        "name": "notes.txt",
+        "mime": "text/plain",
+        "kind": "file",
+        "size": 2048,
+        "width": null,
+        "height": null,
+        "thumbnail": false
+      }
+    ]
+  }
+}

@@ -1,5 +1,8 @@
 import type { Browser, Page } from "playwright";
 
+import { engineOf } from "./bench-engine.ts";
+import { frameGapsDuring } from "./page-frame-gaps.ts";
+
 const CATEGORIES = [
   "toplevel",
   "blink.user_timing",
@@ -11,6 +14,7 @@ const TASK = "ThreadControllerImpl::RunTask";
 const START_MARK = "zenro-trace-start";
 const WARMUP_MS = 300;
 const FRAME_MS = 16;
+const VSYNC_MS = 1000 / 60;
 
 type TraceEvent = {
   name?: string;
@@ -81,12 +85,32 @@ export function mainThreadTasks(trace: Buffer): MainThreadTasks {
   };
 }
 
-/* Chromium only; WebKit has no trace */
+/* a gap beyond one frame is main-thread time */
+export function gapTasks(gaps: readonly number[]): MainThreadTasks {
+  const busy = gaps.map((gap) => Math.max(0, gap - VSYNC_MS));
+  const worst = busy.length === 0 ? Number.NaN : Math.max(...busy);
+
+  return {
+    count: gaps.length,
+    worstMs: worst,
+    overFrame: busy.filter((ms) => ms > FRAME_MS).length,
+    worstParts: busy.length === 0 ? [] : [`rAF gap ${(worst + VSYNC_MS).toFixed(1)} ms`],
+    heaviestMs: busy.toSorted((left, right) => right - left).slice(0, 60),
+  };
+}
+
+/* WebKit has no trace; it reads rAF gaps */
 export async function traceMainThread<T>(
   browser: Browser,
   page: Page,
   work: () => Promise<T>,
 ): Promise<{ value: T; tasks: MainThreadTasks }> {
+  if (engineOf(browser) !== "chromium") {
+    const { value, gaps } = await frameGapsDuring(page, work);
+
+    return { value, tasks: gapTasks(gaps) };
+  }
+
   await browser.startTracing(page, { categories: CATEGORIES });
 
   let value: T;

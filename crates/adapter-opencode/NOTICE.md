@@ -22,6 +22,11 @@ Auto-resume and the fence/relay sandboxing were not carried over.
 - `tests/fixtures/fake-opencode.py` and `tests/fixtures/scenarios/*.json`: the idea of a scripted
   fake server with the frame shapes above (from `tests/opencode.rs` and `src/opencode/tests.rs`).
 
+Steer and image input follow T3 Code's OpenCode v2 adapter (`packages/provider-opencode/src/server/v2/adapter.ts`):
+a `delivery: "steer"` prompt with a caller-chosen `msg_` id, `session.inbox.delivered` / `cancelled`,
+`DELETE /api/session/{id}/inbox/{inboxID}` for stranded steers, a completed end held while steers are
+enqueued, and `files: [{uri: "file:///…", name}]` on the first prompt.
+
 Request and message schemas (`delivery`, `SessionInterruptResponse`, `Session.Message.*`,
 `Permission.Source`, `TokenUsage.Info`) follow OpenCode's own `packages/protocol/openapi.json` at
 `843a6c514e606b436a7fe713422ace0a93ad3d61` (anomalyco/opencode, MIT License), the version pinned

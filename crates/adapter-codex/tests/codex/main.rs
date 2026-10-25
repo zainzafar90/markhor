@@ -19,6 +19,9 @@ mod reconcile_thread;
 mod reference;
 #[path = "resume-lost.rs"]
 mod resume_lost;
+mod steer;
+#[path = "steer-input.rs"]
+mod steer_input;
 mod subagents;
 mod turn;
 mod warm;

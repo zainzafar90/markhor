@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 
 import { useAppSession, useOutboxEntries, useSyncSnapshot } from "../app/app-context.tsx";
+import { insertIntoComposer } from "../composer/composer-insert.ts";
 import { userBlockId } from "../contract/block-ids.ts";
 import { useHasBlock } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
@@ -27,6 +28,12 @@ function RetryChip(props: { state: Extract<SendState, { kind: "unconfirmed" }> }
 
 function stateChip(state: SendState): ReactElement {
   switch (state.kind) {
+    case "uploading": {
+      return <StatusChip tone="sending" label="Waiting to upload" />;
+    }
+    case "upload_lost": {
+      return <StatusChip tone="failed" label="Upload lost, re-add the files" />;
+    }
     case "sending": {
       return <StatusChip tone="sending" label={state.attempt === 0 ? "Sending…" : "Retrying…"} />;
     }
@@ -49,6 +56,34 @@ function stateChip(state: SendState): ReactElement {
   }
 }
 
+/* the text goes back to the composer */
+function LostUploadActions(props: { entry: PendingSend }): ReactElement {
+  const { outbox } = useAppSession();
+  const { entry } = props;
+
+  return (
+    <div className="message-actions">
+      <button
+        type="button"
+        className="button small"
+        onClick={() => {
+          insertIntoComposer(entry.conversationId, entry.command.text);
+          outbox.discard(entry.command.command_id);
+        }}
+      >
+        Edit in composer
+      </button>
+      <button
+        type="button"
+        className="button small quiet"
+        onClick={() => outbox.discard(entry.command.command_id)}
+      >
+        Dismiss
+      </button>
+    </div>
+  );
+}
+
 function PendingSendRow(props: {
   store: TranscriptStore;
   entry: PendingSend;
@@ -60,6 +95,8 @@ function PendingSendRow(props: {
   const stopped =
     entry.state.kind === "rejected" ||
     (entry.state.kind === "blocked" && entry.state.code === "environment_mismatch");
+  const lost = entry.state.kind === "upload_lost";
+  const files = entry.command.attachments?.length ?? 0;
 
   if (landed) {
     return null;
@@ -67,8 +104,12 @@ function PendingSendRow(props: {
 
   return (
     <article className="user-message pending-send" aria-label="You, not yet confirmed">
-      <div className="user-bubble">{entry.command.text}</div>
-      <div className="message-meta">{stateChip(entry.state)}</div>
+      {entry.command.text !== "" && <div className="user-bubble">{entry.command.text}</div>}
+      <div className="message-meta">
+        {stateChip(entry.state)}
+        {files > 0 && <span className="muted">{files === 1 ? "1 file" : `${files} files`}</span>}
+      </div>
+      {lost && <LostUploadActions entry={entry} />}
       {stopped && (
         <div className="message-actions">
           {environment && (

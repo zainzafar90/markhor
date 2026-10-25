@@ -80,6 +80,32 @@ export function PanelIcon(props: { size?: number }): ReactElement {
   );
 }
 
+export function PaperclipIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7" />
+    </Icon>
+  );
+}
+
+export function CaptureIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 9h18M9 14h6" />
+    </Icon>
+  );
+}
+
+export function FileIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5" />
+    </Icon>
+  );
+}
+
 export function ArchiveIcon(props: { size?: number }): ReactElement {
   return (
     <Icon size={props.size}>

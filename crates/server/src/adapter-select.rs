@@ -55,6 +55,14 @@ impl Adapters {
         self.entries.iter().map(|(harness, _)| *harness).collect()
     }
 
+    pub fn steer_harnesses(&self) -> Vec<Harness> {
+        self.entries
+            .iter()
+            .filter(|(_, adapter)| adapter.capabilities().steer)
+            .map(|(harness, _)| *harness)
+            .collect()
+    }
+
     pub fn get(&self, harness: Harness) -> Option<&Arc<dyn Adapter>> {
         self.entries
             .iter()

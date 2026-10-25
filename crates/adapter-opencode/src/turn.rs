@@ -1,7 +1,7 @@
 use serde_json::Value;
 use tokio::sync::{mpsc, watch};
 use zenro_contract::adapter::{
-    AdapterEvent, ApprovalDecision, QuestionAnswer, TurnEndStatus, TurnRequest,
+    AdapterEvent, ApprovalDecision, QuestionAnswer, SteerInput, TurnEndStatus, TurnRequest,
 };
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::run_end::RunNotice;
@@ -12,18 +12,21 @@ use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome, became_true};
 use crate::ending::{TurnEnd, end_without_result, native_end};
 use crate::model_list::PROBE_LIMIT;
-use crate::prompt_id::prompt_message_id;
+use crate::prompt_api::first_input;
 use crate::server::Starting;
 use crate::setup::{Prepared, prepare};
 
 pub struct TurnSetup {
     pub request: TurnRequest,
     pub rules: Vec<Value>,
+    /* checked before the turn starts */
+    pub files: Vec<Value>,
     pub server: Starting,
     pub events: mpsc::Sender<AdapterEvent>,
     pub interrupt: watch::Receiver<bool>,
     pub decisions: mpsc::Receiver<ApprovalDecision>,
     pub answers: mpsc::Receiver<QuestionAnswer>,
+    pub steers: mpsc::Receiver<SteerInput>,
     pub shutdown: watch::Receiver<()>,
     pub timeouts: Timeouts,
 }
@@ -32,11 +35,13 @@ pub async fn run_turn(setup: TurnSetup) {
     let TurnSetup {
         request,
         rules,
+        files,
         server,
         events,
         mut interrupt,
         decisions,
         answers,
+        steers,
         mut shutdown,
         timeouts,
     } = setup;
@@ -84,13 +89,7 @@ pub async fn run_turn(setup: TurnSetup) {
         return;
     }
 
-    let prompt = if request.compacts() {
-        tokio::spawn(api.clone().compact())
-    } else {
-        let id = prompt_message_id(request.run_id);
-
-        tokio::spawn(api.clone().prompt(request.text.clone(), id))
-    };
+    let (prompt, steering) = first_input(&api, &request, files, steers);
     let mut driver = Driver::new(
         api,
         live,
@@ -98,6 +97,7 @@ pub async fn run_turn(setup: TurnSetup) {
         (interrupt, shutdown, decisions, answers),
         timeouts,
         prompt,
+        steering,
     );
     let outcome = driver.drive(stream).await;
 
@@ -105,6 +105,8 @@ pub async fn run_turn(setup: TurnSetup) {
 }
 
 async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
+    driver.cancel_stranded_steers().await;
+
     let adapter_dropped = driver.shutdown.has_changed().is_err();
 
     let outcome = match outcome {

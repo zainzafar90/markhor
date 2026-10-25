@@ -1,0 +1,10 @@
+{
+  "command_id": "01920000-0000-7000-8000-00000000a003",
+  "kind": "steer",
+  "text": "Use the staging config instead.",
+  "settings": {
+    "model": null
+  },
+  "expected_run_id": "01920000-0000-7000-8000-00000000f001",
+  "expected_environment_id": "01920000-0000-7000-8000-00000000e001"
+}

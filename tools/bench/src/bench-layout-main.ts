@@ -1,9 +1,9 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { chromium } from "playwright";
 
 import { layoutGates } from "./bench-gates-layout.ts";
+import { engineFlag, launch } from "./bench-engine.ts";
 import { findArtifacts, startZenro } from "./bench-server.ts";
 import { runResizeSweep } from "./scenario-resize-sweep.ts";
 
@@ -13,7 +13,7 @@ const ROOT = resolve(import.meta.dirname, "../../..");
 async function main(): Promise<number> {
   const artifacts = findArtifacts(ROOT);
   const dir = await mkdtemp(join(tmpdir(), "zenro-layout-"));
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launch(engineFlag(process.argv.slice(2)));
   const server = await startZenro(artifacts, dir);
 
   try {

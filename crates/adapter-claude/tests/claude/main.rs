@@ -12,6 +12,7 @@ mod compact_recovery;
 mod default_model;
 mod exit;
 mod fake_claude;
+mod images;
 mod interrupt;
 mod limits;
 mod outcomes;
@@ -24,6 +25,9 @@ mod session;
 #[path = "session-ownership.rs"]
 mod session_ownership;
 mod startup;
+mod steer;
+#[path = "steer-boundary.rs"]
+mod steer_boundary;
 mod subagents;
 mod turn;
 mod warm;

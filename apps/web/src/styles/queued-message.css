@@ -27,3 +27,27 @@
   justify-content: flex-end;
   gap: var(--space-2);
 }
+
+.queued-send-now {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.queued-send-now .kbd {
+  margin-left: var(--space-1);
+}
+
+.status-queued:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .queued-send-now .button {
+    min-height: var(--tap-height);
+  }
+
+  .queued-send-now .kbd {
+    display: none;
+  }
+}

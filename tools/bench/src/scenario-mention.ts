@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser } from "playwright";
@@ -50,21 +50,35 @@ async function warmQueries(client: BenchClient, queries: readonly string[]): Pro
   return samples;
 }
 
+export type MentionRepo = { repo: string; paths: string[] };
+
+/* written once, shared by every engine */
+export async function withMentionRepo<T>(
+  files: number,
+  use: (repo: MentionRepo) => Promise<T>,
+): Promise<T> {
+  const dir = await mkdtemp(join(tmpdir(), "zenro-bench-repo-"));
+
+  try {
+    console.log(`bench: S12 writing a ${files.toLocaleString("en")}-file repo`);
+
+    return await use({ repo: dir, paths: await makeRepo(dir, files) });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 /* S12: @ on a 100k-file repo, cold then warm */
 export async function runMention(
   browser: Browser,
   artifacts: Artifacts,
   sizes: MentionSizes,
+  { repo, paths }: MentionRepo,
 ): Promise<MentionResult> {
   const dir = await mkdtemp(join(tmpdir(), "zenro-bench-mention-"));
-  const repo = join(dir, "repo");
   const data = join(dir, "data");
 
   try {
-    await mkdir(repo);
-    console.log(`bench: S12 writing a ${sizes.files.toLocaleString("en")}-file repo`);
-
-    const paths = await makeRepo(repo, sizes.files);
     const cold: KeyPaint[] = [];
     let chat = "";
 

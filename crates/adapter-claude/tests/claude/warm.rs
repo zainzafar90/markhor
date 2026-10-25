@@ -20,6 +20,7 @@ pub fn next_turn(first: &TurnRequest, text: &str) -> TurnRequest {
     TurnRequest {
         run_id: RunId::new_v7(),
         text: text.to_owned(),
+        images: Vec::new(),
         resume: true,
         ..first.clone()
     }

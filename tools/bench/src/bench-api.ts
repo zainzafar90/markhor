@@ -24,7 +24,12 @@ export function uuidV7(now: number = Date.now()): string {
   return `${text.slice(0, 8)}-${text.slice(8, 12)}-${text.slice(12, 16)}-${text.slice(16, 20)}-${text.slice(20)}`;
 }
 
-async function call(server: ZenroServer, method: string, path: string, body?: unknown) {
+export async function call(
+  server: ZenroServer,
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<unknown> {
   const response = await fetch(`${server.origin}${path}`, {
     method,
     headers: { Authorization: `Bearer ${server.token}`, "Content-Type": "application/json" },
@@ -60,13 +65,51 @@ export async function createConversation(
   return id;
 }
 
-export async function sendText(server: ZenroServer, conversation: string, text: string) {
+export async function sendText(
+  server: ZenroServer,
+  conversation: string,
+  text: string,
+  attachments: readonly string[] = [],
+) {
   await call(server, "POST", `/v1/conversations/${conversation}/commands`, {
     command_id: uuidV7(),
     kind: "queue_next",
     text,
     settings: { model: null },
+    ...(attachments.length > 0 && { attachments }),
   });
+}
+
+export async function steerRun(
+  server: ZenroServer,
+  conversation: string,
+  runId: string,
+  text: string,
+) {
+  await call(server, "POST", `/v1/conversations/${conversation}/commands`, {
+    command_id: uuidV7(),
+    kind: "steer",
+    text,
+    settings: { model: null },
+    expected_run_id: runId,
+  });
+}
+
+/* user rows carry no run id; agent rows do */
+export async function liveRunId(server: ZenroServer, conversation: string): Promise<string | null> {
+  const reply = await call(server, "GET", `/v1/conversations/${conversation}/blocks`);
+  const blocks = typeof reply === "object" && reply !== null && "blocks" in reply;
+  const list: unknown[] = blocks && Array.isArray(reply.blocks) ? reply.blocks : [];
+
+  for (const block of list) {
+    if (typeof block === "object" && block !== null && "run_id" in block) {
+      if (typeof block.run_id === "string") {
+        return block.run_id;
+      }
+    }
+  }
+
+  return null;
 }
 
 export async function journalHead(server: ZenroServer): Promise<number> {

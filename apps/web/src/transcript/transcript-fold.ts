@@ -3,7 +3,7 @@ import { userBlockId } from "../contract/block-ids.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
-import { foldAccepted } from "./transcript-fold-command.ts";
+import { foldAccepted, foldSteer } from "./transcript-fold-command.ts";
 import { foldCompacted } from "./transcript-fold-compaction.ts";
 import { foldQueueEdit } from "./transcript-fold-queue.ts";
 import { foldQuestionAnswered, foldQuestionAsked } from "./transcript-fold-question.ts";
@@ -73,6 +73,10 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "command.edited":
     case "queue.reordered": {
       return foldQueueEdit(event, lookup);
+    }
+    case "command.requeued":
+    case "run.steer_delivered": {
+      return foldSteer(event, lookup);
     }
     case "command.resolved": {
       const status = event.data.action === "cancel" ? "cancelled" : "completed";

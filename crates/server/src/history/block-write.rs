@@ -22,6 +22,8 @@ pub struct BlockRow {
     pub run_status: Option<&'static str>,
     pub error: Option<String>,
     pub end_reason: Option<&'static str>,
+    /* AttachmentRef list as JSON */
+    pub attachments: Option<String>,
 }
 
 pub struct ToolOutput {
@@ -41,8 +43,8 @@ pub fn insert_block(
     conn.execute(
         "INSERT INTO blocks (conversation_id, ordinal, block_id, command_id, run_id, kind, text,
              tool_id, name, input_preview, input_blob_id, is_error, output_preview, blob_id,
-             run_status, error, end_reason)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
+             run_status, error, end_reason, attachments)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)",
         params![
             conversation,
             ordinal,
@@ -61,6 +63,7 @@ pub fn insert_block(
             row.run_status,
             row.error,
             row.end_reason,
+            row.attachments,
         ],
     )?;
 

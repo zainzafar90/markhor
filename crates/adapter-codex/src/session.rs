@@ -1,4 +1,4 @@
-use serde_json::{Value, json};
+use serde_json::Value;
 use zenro_contract::adapter::{AdapterEvent, TurnRequest};
 
 #[path = "session-open.rs"]
@@ -16,12 +16,11 @@ use crate::model_reset::{
     CONFIG_READ_ID, MAX_LIST_PAGES, MODEL_LIST_ID, ResetStep, config_read_line, configured_model,
     listed_default, model_list_line,
 };
+use crate::turn_input::{COMPACT_METHOD, compact_line, turn_line};
 use crate::wire::{
-    INITIALIZE_ID, THREAD_ID, TURN_ID, initialized_line, interrupt_line, request_line, text_at,
-    thread_line, thread_method, turn_line,
+    INITIALIZE_ID, THREAD_ID, TURN_ID, initialized_line, interrupt_line, text_at, thread_line,
+    thread_method,
 };
-
-const COMPACT_METHOD: &str = "thread/compact/start";
 
 #[derive(Debug, PartialEq)]
 pub enum Advance {
@@ -80,9 +79,9 @@ impl Session {
     }
 
     /* compaction runs as a turn of its own */
-    fn first_line(&self, thread: &str) -> String {
+    fn first_line(&self, thread: &str) -> Result<String, String> {
         if self.compacts() {
-            return request_line(TURN_ID, COMPACT_METHOD, json!({ "threadId": thread }));
+            return Ok(compact_line(thread));
         }
 
         turn_line(thread, &self.request, self.model.as_deref())

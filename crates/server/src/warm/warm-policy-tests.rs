@@ -14,6 +14,7 @@ fn request() -> TurnRequest {
         conversation_id: ConversationId::new_v7(),
         cwd: "/work".into(),
         text: "hi".into(),
+        images: Vec::new(),
         model: Some("opus".into()),
         native_session_id: NativeSessionId("s".into()),
         resume: true,

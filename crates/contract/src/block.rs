@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::agent_controls::{PermissionMode, PlanMode};
+use crate::attachment::AttachmentRef;
 use crate::command::CommandStatus;
 use crate::event::{ApprovalStatus, RunEndStatus};
 use crate::harness::Harness;
@@ -38,6 +39,8 @@ pub enum BlockKind {
         text: String,
         status: CommandStatus,
         recovery: Option<RecoveryNote>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        attachments: Vec<AttachmentRef>,
     },
     AssistantText {
         text: String,

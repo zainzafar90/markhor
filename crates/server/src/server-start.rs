@@ -12,6 +12,9 @@ use zenro_adapter_fake::Barriers;
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
 use crate::adapter_select::Adapters;
+use crate::attachment::files::AttachmentDir;
+use crate::attachment::sweep::sweep_attachments;
+use crate::attachment::upload::Uploads;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
@@ -86,6 +89,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
 
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
+    let attachments = AttachmentDir::open(&config.data_dir)
+        .map_err(|error| StartError::DataDir(format!("attachments: {error}")))?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
 
     config.adapters.attach_store(store.clone())?;
@@ -101,6 +106,10 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
+    let uploads = Uploads {
+        store: store.clone(),
+        dir: attachments.clone(),
+    };
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
@@ -125,6 +134,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         scripts: scripts.clone(),
         files: FileCache::default(),
         commands: CommandCatalog::default(),
+        uploads: uploads.clone(),
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let listener = TcpListener::bind(config.bind)
@@ -162,10 +172,12 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         barriers: config.barriers,
         recovering: boot.recovering,
         warm: warm.clone(),
+        attachments,
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
 
     tokio::spawn(watch_events(push, shutdown_rx.clone()));
+    tokio::spawn(sweep_attachments(uploads, shutdown_rx.clone()));
     let reaper = tokio::spawn(reap_warm_chats(warm.clone(), shutdown_rx));
 
     scheduler.notify_one();

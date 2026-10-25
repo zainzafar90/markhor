@@ -10,6 +10,7 @@ use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use crate::adapter_select::Adapters;
+use crate::attachment::files::AttachmentDir;
 use crate::command::submit::{SubmitContext, submit_command};
 use crate::conversation::create::{Stored, insert};
 use crate::dispatch::active_runs::ActiveRuns;
@@ -130,6 +131,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         warm,
         barriers: Barriers::new(),
         recovering: Arc::new(Recovering::default()),
+        attachments: AttachmentDir::open(root.path()).unwrap(),
     });
 
     Fixture {

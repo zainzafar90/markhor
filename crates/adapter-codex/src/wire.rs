@@ -2,8 +2,6 @@ use serde_json::{Value, json};
 use zenro_contract::adapter::TurnRequest;
 use zenro_contract::wire_repair::parse_lenient;
 
-use crate::turn_policy::apply_controls;
-
 pub const INITIALIZE_ID: u64 = 1;
 pub const THREAD_ID: u64 = 2;
 pub const TURN_ID: u64 = 3;
@@ -124,23 +122,6 @@ pub fn thread_line(request: &TurnRequest, reset_model: Option<&str>) -> String {
     }
 
     request_line(THREAD_ID, thread_method(request), params)
-}
-
-pub fn turn_line(thread_id: &str, request: &TurnRequest, model: Option<&str>) -> String {
-    let mut params = json!({
-        "threadId": thread_id,
-        "input": [{ "type": "text", "text": request.text, "text_elements": [] }],
-        "cwd": request.cwd,
-        "clientUserMessageId": request.run_id.to_string(),
-    });
-
-    if let Some(model) = model {
-        params["model"] = Value::String(model.to_owned());
-    }
-
-    apply_controls(&mut params, &request.controls);
-
-    request_line(TURN_ID, "turn/start", params)
 }
 
 /* read-only: history with every item */
