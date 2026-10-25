@@ -130,7 +130,11 @@ impl Driver {
             let thread = self.session.thread_id();
             let ours = gate(thread, self.session.turn_id(), &method, &params) == Gate::Pass;
 
-            if let (true, Some(outcome)) = (ours, self.normalized(&method, &params).await) {
+            if !ours {
+                continue;
+            }
+
+            if let Some(outcome) = self.normalized(&method, &params).await {
                 return Some(outcome);
             }
         }
