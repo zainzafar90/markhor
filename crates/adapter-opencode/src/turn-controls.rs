@@ -17,11 +17,16 @@ pub fn validate_controls(controls: &TurnControls) -> Result<(), AdapterError> {
     }
 }
 
+/* 2.x checks shell, 1.x checks bash */
+fn ask_shell() -> [Value; 2] {
+    [rule("shell", "*", "ask"), rule("bash", "*", "ask")]
+}
+
 fn rules_for(mode: PermissionMode) -> Vec<Value> {
     match mode {
-        PermissionMode::Ask => vec![rule("edit", "*", "ask"), rule("bash", "*", "ask")],
+        PermissionMode::Ask => [vec![rule("edit", "*", "ask")], ask_shell().to_vec()].concat(),
         PermissionMode::AutoAcceptEdits => {
-            vec![rule("edit", "*", "allow"), rule("bash", "*", "ask")]
+            [vec![rule("edit", "*", "allow")], ask_shell().to_vec()].concat()
         }
         PermissionMode::FullAccess => vec![rule("*", "*", "allow")],
         PermissionMode::Auto => Vec::new(),
@@ -95,10 +100,21 @@ mod tests {
             (PermissionMode::FullAccess, PlanMode::On, Vec::new()),
         ];
 
-        assert_eq!(ask, [rule("edit", "*", "ask"), rule("bash", "*", "ask")]);
+        assert_eq!(
+            ask,
+            [
+                rule("edit", "*", "ask"),
+                rule("shell", "*", "ask"),
+                rule("bash", "*", "ask")
+            ]
+        );
         assert_eq!(
             edits,
-            [rule("edit", "*", "allow"), rule("bash", "*", "ask")]
+            [
+                rule("edit", "*", "allow"),
+                rule("shell", "*", "ask"),
+                rule("bash", "*", "ask")
+            ]
         );
 
         for (mode, plan, rules) in cases {
