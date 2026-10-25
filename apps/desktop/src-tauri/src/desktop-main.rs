@@ -1,0 +1,83 @@
+#[path = "desktop-app.rs"]
+mod desktop_app;
+
+mod platform {
+    #[path = "keychain-token.rs"]
+    pub mod keychain;
+    #[path = "notify-waiting.rs"]
+    pub mod notify;
+    #[path = "global-shortcut.rs"]
+    pub mod shortcut;
+    #[path = "wake-observer.rs"]
+    pub mod wake;
+}
+
+mod server {
+    #[path = "server-choice.rs"]
+    pub mod choice;
+    #[path = "launchd-bind.rs"]
+    pub mod launchd;
+    #[path = "server-origin.rs"]
+    pub mod origin;
+    #[path = "server-probe.rs"]
+    pub mod probe;
+    #[path = "server-spawn.rs"]
+    pub mod spawn;
+}
+
+mod shell {
+    #[path = "connect-flow.rs"]
+    pub mod connect;
+    #[path = "deep-link.rs"]
+    pub mod deep_link;
+    #[path = "own-server.rs"]
+    pub mod own;
+    #[path = "desktop-settings.rs"]
+    pub mod settings;
+    #[path = "shell-state.rs"]
+    pub mod state;
+    #[path = "tracker-link.rs"]
+    pub mod tracker_link;
+}
+
+mod tracker {
+    #[path = "conversation-counts.rs"]
+    pub mod counts;
+    #[path = "event-follow.rs"]
+    pub mod follow;
+    #[path = "run-tracker.rs"]
+    pub mod run;
+    #[path = "sse-lines.rs"]
+    pub mod sse;
+}
+
+mod tray {
+    #[path = "tray-menu.rs"]
+    pub mod menu;
+    #[path = "tray-state.rs"]
+    pub mod state;
+}
+
+mod window {
+    #[path = "window-actions.rs"]
+    pub mod actions;
+    #[path = "page-commands.rs"]
+    pub mod commands;
+    #[path = "main-window.rs"]
+    pub mod main;
+    #[path = "app-menu.rs"]
+    pub mod menu;
+    #[path = "probe-actions.rs"]
+    pub mod probe;
+    #[path = "quit-guard.rs"]
+    pub mod quit;
+    #[path = "renderer-crash.rs"]
+    pub mod renderer;
+}
+
+fn main() {
+    if let Err(error) = desktop_app::run() {
+        eprintln!("zenro-desktop: {error}");
+        std::process::exit(1);
+    }
+}
