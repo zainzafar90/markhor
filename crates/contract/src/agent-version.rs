@@ -68,7 +68,11 @@ pub fn binary_version(binary: &Path, deadline: Duration) -> Result<String, Strin
         .ok();
     let key = (binary.to_path_buf(), modified);
 
-    if let Some(seen) = SEEN.lock().unwrap_or_else(PoisonError::into_inner).get(&key) {
+    if let Some(seen) = SEEN
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&key)
+    {
         return Ok(seen.clone());
     }
 
@@ -94,7 +98,9 @@ fn run_version(binary: &Path, deadline: Duration) -> Result<String, String> {
     loop {
         match child.try_wait() {
             Ok(Some(_)) => break,
-            Ok(None) if started.elapsed() < deadline => std::thread::sleep(Duration::from_millis(10)),
+            Ok(None) if started.elapsed() < deadline => {
+                std::thread::sleep(Duration::from_millis(10))
+            }
             Ok(None) => {
                 let _ = child.kill();
                 let _ = child.wait();
@@ -148,7 +154,10 @@ mod tests {
                     .to_owned()
             )
         );
-        assert_eq!(upgrade_message("Codex", "codex-cli 0.164.0", minimum, "x"), None);
+        assert_eq!(
+            upgrade_message("Codex", "codex-cli 0.164.0", minimum, "x"),
+            None
+        );
         assert_eq!(upgrade_message("Codex", "garbled", minimum, "x"), None);
     }
 }

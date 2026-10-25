@@ -14,7 +14,10 @@ use crate::run::usage::record_usage;
 use crate::usage::limits_record::record_run_limits;
 
 impl Pump<'_> {
-    pub(super) async fn apply(&mut self, event: AdapterEvent) -> Result<Option<RunOutcome>, OpError> {
+    pub(super) async fn apply(
+        &mut self,
+        event: AdapterEvent,
+    ) -> Result<Option<RunOutcome>, OpError> {
         let scope = self.scope;
 
         match event {

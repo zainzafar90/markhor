@@ -1,4 +1,4 @@
-/* v18; reconcile matches what the agent was sent */
+/* v19; reconcile matches what the agent was sent */
 pub const INPUTS_DDL: &str = "
 CREATE TABLE run_inputs (
     run_id TEXT PRIMARY KEY REFERENCES run_dispatches (run_id),

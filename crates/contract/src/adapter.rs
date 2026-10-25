@@ -1,5 +1,7 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
+pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
+use crate::agent_commands::AgentCommand;
 use crate::agent_controls::TurnControls;
 use crate::chat_settings::Subagents;
 use crate::context_window::{Compaction, ContextFill, is_compact_command};
@@ -7,7 +9,6 @@ use std::path::Path;
 
 use crate::ids::{ConversationId, NativeSessionId, RunId};
 use crate::model_list::ProbedModels;
-pub use crate::probe::{ProbeError, ProbeReply, probe_answer};
 use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
@@ -161,6 +162,11 @@ pub trait Adapter: Send + Sync {
 
     /* read-only, no prompt; cwd only for spawning */
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {
+        probe_answer(Err(ProbeError::Unsupported))
+    }
+
+    /* read-only, no prompt; user-invocable only */
+    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
         probe_answer(Err(ProbeError::Unsupported))
     }
 

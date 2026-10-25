@@ -7,6 +7,7 @@ use zenro_contract::adapter::{
     Adapter, AdapterError, ApprovalDecision, Capabilities, ProbeReply, QuestionAnswer, TurnHandle,
     TurnRequest,
 };
+use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
@@ -172,6 +173,10 @@ impl Adapter for FakeAdapter {
 
     fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
         self.probes.models()
+    }
+
+    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        self.probes.commands()
     }
 
     fn probe_limits(&self, _cwd: &Path) -> ProbeReply<ObservedLimits> {

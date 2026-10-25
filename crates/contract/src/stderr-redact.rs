@@ -1,5 +1,12 @@
 const REDACTED: &str = "[redacted]";
-const SECRET_NAMES: [&str; 6] = ["token", "key", "secret", "password", "bearer", "authorization"];
+const SECRET_NAMES: [&str; 6] = [
+    "token",
+    "key",
+    "secret",
+    "password",
+    "bearer",
+    "authorization",
+];
 const SECRET_PREFIXES: [&str; 6] = ["sk-", "eyJ", "ghp_", "gho_", "xox", "AKIA"];
 
 /* hides anything that looks like a credential */
@@ -52,7 +59,11 @@ fn names_a_secret(word: &str) -> bool {
 fn looks_secret(word: &str) -> bool {
     let core = word.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | '(' | ')'));
 
-    if SECRET_PREFIXES.iter().any(|prefix| core.starts_with(prefix)) && core.len() > 12 {
+    if SECRET_PREFIXES
+        .iter()
+        .any(|prefix| core.starts_with(prefix))
+        && core.len() > 12
+    {
         return true;
     }
 

@@ -122,7 +122,10 @@ mod tests {
 
         assert_eq!(text.lines().count(), KEEP_LINES);
         assert!(text.starts_with("line 8"));
-        assert_eq!(tail.explain("boom"), format!("boom\n\nagent stderr:\n{text}"));
+        assert_eq!(
+            tail.explain("boom"),
+            format!("boom\n\nagent stderr:\n{text}")
+        );
         assert_eq!(StderrTail::default().explain("boom"), "boom");
     }
 }

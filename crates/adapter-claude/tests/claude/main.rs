@@ -2,6 +2,7 @@
 
 mod approval;
 mod args;
+mod commands;
 mod compact;
 #[path = "default-model.rs"]
 mod default_model;

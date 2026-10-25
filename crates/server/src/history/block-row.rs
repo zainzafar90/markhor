@@ -103,7 +103,11 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
         "run_status" => BlockKind::RunStatus {
             status: parse_end_status(&required(raw.run_status, &raw.block_id)?)?,
             error: raw.error,
-            reason: raw.end_reason.as_deref().map(parse_end_reason).transpose()?,
+            reason: raw
+                .end_reason
+                .as_deref()
+                .map(parse_end_reason)
+                .transpose()?,
         },
         "notice" => BlockKind::Notice {
             text: required(raw.text, &raw.block_id)?,

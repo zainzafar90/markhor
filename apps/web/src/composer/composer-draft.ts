@@ -1,8 +1,9 @@
 const PREFIX = "zenro.draft:";
 
+/* per device: survives a tab close and restart */
 export function readDraft(conversationId: string): string {
   try {
-    return sessionStorage.getItem(PREFIX + conversationId) ?? "";
+    return localStorage.getItem(PREFIX + conversationId) ?? "";
   } catch {
     return "";
   }
@@ -12,9 +13,9 @@ export function readDraft(conversationId: string): string {
 export function writeDraft(conversationId: string, text: string): void {
   try {
     if (text === "") {
-      sessionStorage.removeItem(PREFIX + conversationId);
+      localStorage.removeItem(PREFIX + conversationId);
     } else {
-      sessionStorage.setItem(PREFIX + conversationId, text);
+      localStorage.setItem(PREFIX + conversationId, text);
     }
   } catch {
     return;

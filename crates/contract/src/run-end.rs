@@ -39,8 +39,7 @@ pub struct RunNotice {
     pub text: String,
 }
 
-pub const CONTEXT_LOST_TEXT: &str =
-    "The agent's earlier session could not be restored, so this turn started fresh without the earlier context.";
+pub const CONTEXT_LOST_TEXT: &str = "The agent's earlier session could not be restored, so this turn started fresh without the earlier context.";
 
 impl RunNotice {
     pub fn context_lost() -> Self {

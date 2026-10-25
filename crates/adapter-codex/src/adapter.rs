@@ -4,8 +4,9 @@ use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
+    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest, probe_answer,
 };
+use zenro_contract::agent_commands::{AgentCommand, compact_command};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::{ModelSource, ProbedModels};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
@@ -170,6 +171,11 @@ impl Adapter for CodexAdapter {
                 models,
             })
         })
+    }
+
+    /* app-server lists none; Zenro routes /compact */
+    fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_answer(Ok(vec![compact_command()]))
     }
 
     /* account/read and account/rateLimits/read */

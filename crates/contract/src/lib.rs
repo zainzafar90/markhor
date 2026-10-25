@@ -1,8 +1,12 @@
 pub mod adapter;
-#[path = "agent-version.rs"]
-pub mod agent_version;
+#[path = "adapter-probe.rs"]
+mod adapter_probe;
+#[path = "agent-commands.rs"]
+pub mod agent_commands;
 #[path = "agent-controls.rs"]
 pub mod agent_controls;
+#[path = "agent-version.rs"]
+pub mod agent_version;
 pub mod block;
 pub mod browse;
 #[path = "chat-settings.rs"]
@@ -13,6 +17,8 @@ pub mod context_window;
 #[path = "conversation-marks.rs"]
 pub mod conversation_marks;
 pub mod device;
+#[path = "draft-stash.rs"]
+pub mod draft_stash;
 pub mod event;
 #[path = "folder-files.rs"]
 pub mod folder_files;
@@ -24,7 +30,6 @@ pub mod model_favourites;
 #[path = "model-list.rs"]
 pub mod model_list;
 pub mod peer;
-pub mod probe;
 pub mod project;
 #[path = "project-script.rs"]
 pub mod project_script;

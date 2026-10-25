@@ -43,7 +43,8 @@ pub fn forget_lost_session(
     command_id: CommandId,
     kind: NoticeKind,
 ) -> Result<(), OpError> {
-    if kind != NoticeKind::ContextLost || command_status(conn, command_id)? == CommandStatus::Running
+    if kind != NoticeKind::ContextLost
+        || command_status(conn, command_id)? == CommandStatus::Running
     {
         return Ok(());
     }

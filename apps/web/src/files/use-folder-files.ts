@@ -15,16 +15,18 @@ export type FilesLoad =
   | { kind: "failed"; message: string }
   | { kind: "ready"; truncated: boolean; count: number };
 
+export type FolderListing = { files: readonly string[] | null; load: FilesLoad; retry(): void };
+
 export type FolderFilesState = { items: readonly PaletteItem[]; load: FilesLoad; retry(): void };
 
 /* the server keeps listings briefly; reopen reuses */
 const FRESH_MS = 20_000;
 
-export function useFolderFiles(conversationId: string | null, wanted: boolean): FolderFilesState {
+/* one cached listing per chat: palette and @ share it */
+export function useFolderListing(conversationId: string | null, wanted: boolean): FolderListing {
   const session = useAppSession();
-  const envKey = session.environment.key;
   const query = useQuery({
-    queryKey: [...envRootKey(envKey), "files", conversationId],
+    queryKey: [...envRootKey(session.environment.key), "files", conversationId],
     queryFn: async (): Promise<FolderFiles> => {
       const result = await session.api.listFiles(conversationId ?? "");
 
@@ -38,11 +40,6 @@ export function useFolderFiles(conversationId: string | null, wanted: boolean): 
     staleTime: FRESH_MS,
     retry: false,
   });
-  const files = query.data?.files;
-  const items = useMemo(
-    () => (files && conversationId ? fileItems(envKey, conversationId, files) : []),
-    [envKey, conversationId, files],
-  );
   let load: FilesLoad = { kind: "idle" };
 
   if (query.error) {
@@ -53,5 +50,17 @@ export function useFolderFiles(conversationId: string | null, wanted: boolean): 
     load = { kind: "loading" };
   }
 
-  return { items, load, retry: () => void query.refetch() };
+  return { files: query.data?.files ?? null, load, retry: () => void query.refetch() };
+}
+
+export function useFolderFiles(conversationId: string | null, wanted: boolean): FolderFilesState {
+  const envKey = useAppSession().environment.key;
+  const listing = useFolderListing(conversationId, wanted);
+  const { files } = listing;
+  const items = useMemo(
+    () => (files && conversationId ? fileItems(envKey, conversationId, files) : []),
+    [envKey, conversationId, files],
+  );
+
+  return { items, load: listing.load, retry: listing.retry };
 }
