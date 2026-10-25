@@ -1,5 +1,6 @@
 use zenro_contract::adapter::TurnRequest;
 
+use crate::fake_context::{FAKE_WINDOW, compact_script, echo_fill};
 use crate::fake_question::{QUESTION_DIRECTIVE, sample_questions};
 use crate::fake_script::{APPROVAL_DIRECTIVE, HANG_DIRECTIVE, Script};
 use crate::fake_stream::stream_script;
@@ -28,9 +29,14 @@ impl Script {
             return started.question("ask-1", sample_questions()).completed();
         }
 
+        if request.compacts() {
+            return compact_script(started);
+        }
+
         started
             .text(&format!("Echo: {}", request.text))
             .usage(1, 1)
+            .context(echo_fill(&request.text), Some(FAKE_WINDOW))
             .completed()
     }
 }

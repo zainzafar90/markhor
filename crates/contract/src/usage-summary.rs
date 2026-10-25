@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::context_window::ContextFill;
 use crate::harness::Harness;
 use crate::ids::{ConversationId, EnvironmentId};
 use crate::usage::TokenCounts;
@@ -62,4 +63,6 @@ pub struct ChatUsageReply {
     pub unknown_runs: u64,
     pub partial_runs: u64,
     pub counts: Option<TokenCounts>,
+    /* the latest reading; null: unknown */
+    pub context: Option<ContextFill>,
 }

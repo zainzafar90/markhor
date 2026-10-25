@@ -1,5 +1,6 @@
 use serde_json::json;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::context_window::ContextFill;
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
@@ -30,6 +31,10 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
                 run: Some(counts(58, 21, 0.0024)),
                 session: Some(counts(18, 15, 0.0021)),
                 models: Vec::new(),
+            }),
+            AdapterEvent::Context(ContextFill {
+                used_tokens: 453,
+                window_tokens: None,
             }),
             AdapterEvent::Ended {
                 status: TurnEndStatus::Completed,

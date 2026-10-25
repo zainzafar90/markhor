@@ -1,5 +1,6 @@
 use serde_json::{Value, json};
 use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::context_window::ContextFill;
 use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 
 use crate::ending::TurnEnd;
@@ -52,13 +53,19 @@ fn usage_is_this_turns_share_of_the_running_total() {
 
     assert_eq!(
         events(&mut normalizer, "turn/completed", done),
-        vec![AdapterEvent::Usage(Usage {
-            scope: UsageScope::SelfOnly,
-            completeness: UsageCompleteness::Complete,
-            run: Some(counts(24, 120, 6, 10)),
-            session: Some(counts(224, 920, 6, 60)),
-            models: Vec::new(),
-        })]
+        vec![
+            AdapterEvent::Usage(Usage {
+                scope: UsageScope::SelfOnly,
+                completeness: UsageCompleteness::Complete,
+                run: Some(counts(24, 120, 6, 10)),
+                session: Some(counts(224, 920, 6, 60)),
+                models: Vec::new(),
+            }),
+            AdapterEvent::Context(ContextFill {
+                used_tokens: 55,
+                window_tokens: None,
+            })
+        ]
     );
 }
 
@@ -74,7 +81,7 @@ fn a_child_thread_makes_the_usage_incomplete() {
 
     let done = json!({ "turn": { "id": "t", "status": "completed" } });
     let usage = match &events(&mut normalizer, "turn/completed", done)[..] {
-        [AdapterEvent::Usage(usage)] => usage.clone(),
+        [AdapterEvent::Usage(usage), ..] => usage.clone(),
         other => panic!("no usage: {other:?}"),
     };
 

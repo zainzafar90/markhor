@@ -1,5 +1,6 @@
 use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::context_window::Compaction;
 
 use super::Normalizer;
 use crate::items::{ToolItem, tool_item};
@@ -49,6 +50,10 @@ impl Normalizer {
             return self.unstreamed_text(item);
         }
 
+        if text_at(item, "/type") == "contextCompaction" {
+            return self.compacted();
+        }
+
         let Some(tool) = tool_item(item) else {
             return Vec::new();
         };
@@ -60,6 +65,16 @@ impl Normalizer {
         }
 
         events
+    }
+
+    /* Codex reports no token counts for it */
+    fn compacted(&mut self) -> Vec<AdapterEvent> {
+        self.usage.compacted();
+
+        vec![AdapterEvent::Compacted(Compaction {
+            before_tokens: None,
+            after_tokens: None,
+        })]
     }
 
     fn unstreamed_text(&self, item: &Value) -> Vec<AdapterEvent> {

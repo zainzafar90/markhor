@@ -4,6 +4,7 @@ use std::time::Duration;
 use tokio::sync::watch;
 use zenro_adapter_fake::Point;
 use zenro_contract::adapter::{TurnEndStatus, TurnHandle, TurnRequest};
+use zenro_contract::context_window::is_compact_command;
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::harness::Harness;
 
@@ -56,6 +57,15 @@ async fn drive(
         let outcome = RunOutcome::Ended {
             status: RunEndStatus::Interrupted,
             error: Some("interrupted before the turn started".to_owned()),
+        };
+
+        return finish(ctx, scope, outcome).await;
+    }
+
+    if is_compact_command(&claim.text) && !claim.resume {
+        let outcome = RunOutcome::Ended {
+            status: RunEndStatus::Failed,
+            error: Some("Nothing to compact: the agent has no session yet.".to_owned()),
         };
 
         return finish(ctx, scope, outcome).await;

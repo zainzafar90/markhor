@@ -34,9 +34,17 @@ pub struct Normalizer {
     declined: HashSet<String>,
     file_changes: HashMap<String, Value>,
     usage: UsageTrack,
+    compacting: bool,
 }
 
 impl Normalizer {
+    pub fn new(compacting: bool) -> Self {
+        Self {
+            compacting,
+            ..Self::default()
+        }
+    }
+
     pub fn notification(
         &mut self,
         method: &str,
@@ -92,12 +100,15 @@ impl Normalizer {
                 ..Normalized::default()
             },
             "turn/completed" => Normalized {
-                events: self
-                    .usage
-                    .finish()
-                    .map(AdapterEvent::Usage)
-                    .into_iter()
-                    .collect(),
+                events: [
+                    self.usage.finish().map(AdapterEvent::Usage),
+                    self.usage
+                        .context(self.compacting)
+                        .map(AdapterEvent::Context),
+                ]
+                .into_iter()
+                .flatten()
+                .collect(),
                 turn: None,
                 end: Some(turn_end(
                     text_at(params, "/turn/status"),

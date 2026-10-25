@@ -1,6 +1,11 @@
 import { APPROVAL_STATUSES, type ApprovalStatus } from "./approval-contract.ts";
 import { COMMAND_STATUSES, type CommandStatus } from "./command-contract.ts";
 import {
+  COMPACTION_KEYS,
+  readCompactionBlockBody,
+  type CompactionBlockBody,
+} from "./context-contract.ts";
+import {
   fail,
   readExact,
   readNullableUuid,
@@ -37,7 +42,8 @@ export type BlockBody =
       summary: string;
       status: ApprovalStatus;
     }
-  | QuestionBlockBody;
+  | QuestionBlockBody
+  | CompactionBlockBody;
 
 export type Block = {
   block_id: string;
@@ -72,6 +78,7 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
   run_status: ["status", "error"],
   approval: ["approval_id", "tool_name", "summary", "status"],
   question: ["question_id", "questions", "status", "answers"],
+  compaction: COMPACTION_KEYS,
 };
 
 function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
@@ -120,6 +127,9 @@ function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
     }
     case "question": {
       return readQuestionBlockBody(block);
+    }
+    case "compaction": {
+      return readCompactionBlockBody(block);
     }
   }
 }

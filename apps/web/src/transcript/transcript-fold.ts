@@ -4,6 +4,7 @@ import type { CommandStatus } from "../contract/command-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
 import { foldAccepted } from "./transcript-fold-command.ts";
+import { foldCompacted } from "./transcript-fold-compaction.ts";
 import { foldQuestionAnswered, foldQuestionAsked } from "./transcript-fold-question.ts";
 
 export type FoldLookup = {
@@ -161,6 +162,9 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "run.question_answered": {
       return foldQuestionAnswered(event, lookup);
     }
+    case "run.compacted": {
+      return foldCompacted(event, lookup);
+    }
     case "run.reconciled": {
       return userBlock(lookup, event.command_id).map((block) => ({
         ...block,
@@ -173,6 +177,7 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "queue.paused":
     case "queue.resumed":
     case "run.usage":
+    case "run.context":
     case "usage.limits_observed":
     case "conversation.archived":
     case "conversation.unarchived":

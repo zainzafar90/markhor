@@ -1,6 +1,7 @@
 use serde_json::Value;
 use zenro_contract::adapter::TurnEndStatus;
 
+use crate::context_window::compact_line;
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::ending::TurnEnd;
 use crate::frames::stopped;
@@ -57,9 +58,13 @@ impl Driver {
 
         self.phase = Phase::Prompting;
 
+        let line = match self.request.compacts() {
+            true => compact_line(),
+            false => prompt_line(&self.request.text),
+        };
+
         if let Some(ack) = self.prompt_ack.take() {
-            self.stdin
-                .send_tracked(prompt_line(&self.request.text), ack);
+            self.stdin.send_tracked(line, ack);
         }
 
         None
