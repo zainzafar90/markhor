@@ -6,6 +6,7 @@ import { readDiffReply, readPublishReply } from "../contract/git-contract.ts";
 import { readGitBranchList, readGitStatusReply } from "../contract/git-status-contract.ts";
 import { readProjectList, readProjectReply } from "../contract/project-contract.ts";
 import { readOkReply } from "../contract/reply-contract.ts";
+import { readTurnDiffReply, readTurnList, type TurnUntil } from "../contract/turn-diff-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "../contract/worktree-contract.ts";
 import { json, type HttpCall } from "./http-call.ts";
 import { BROWSE_PAGE_LIMIT, PROJECT_PAGE_LIMIT, type WorkspaceApi } from "./workspace-api.ts";
@@ -27,6 +28,10 @@ function pageQuery(q: string, cursor: string | null, limit: number): URLSearchPa
   }
 
   return query;
+}
+
+function untilParam(until: TurnUntil): string {
+  return until.kind === "run" ? encodeURIComponent(until.run_id) : until.kind;
 }
 
 export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
@@ -82,6 +87,16 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
       ),
     getDiff: (conversationId) =>
       call("GET", chat(conversationId, "diff"), json(readDiffReply), undefined, GIT_MS),
+    getTurnDiffs: (conversationId) =>
+      call("GET", chat(conversationId, "turn-diffs"), json(readTurnList)),
+    getTurnDiff: (conversationId, runId, until) =>
+      call(
+        "GET",
+        `${chat(conversationId, `turn-diffs/${id(runId)}`)}?to=${untilParam(until)}`,
+        json(readTurnDiffReply),
+        undefined,
+        GIT_MS,
+      ),
     publish: (conversationId, body) =>
       call("POST", chat(conversationId, "publish"), json(readPublishReply), body, PUBLISH_MS),
     gitStatus: (conversationId) =>

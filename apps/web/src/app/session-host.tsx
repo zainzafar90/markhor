@@ -19,6 +19,7 @@ import { readPushRecord } from "../push/push-record.ts";
 import { usePushDevice } from "../push/use-push-device.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { applyGitProgress } from "../git/git-progress.ts";
+import { soFarRefresher } from "../git/so-far-refresh.ts";
 import { applyTodoEvent } from "../todo/use-todo-list.ts";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
@@ -51,6 +52,7 @@ export function SessionHost(props: {
   const make = useCallback(
     (spec: EnvironmentSpec): AppSession => {
       const key = spec.ref.key;
+      const refreshSoFar = soFarRefresher(queryClient, key);
 
       return createAppSession({
         environment: spec.ref,
@@ -67,6 +69,8 @@ export function SessionHost(props: {
           if (event?.type === "git.progress") {
             applyGitProgress(queryClient, key, event);
           }
+
+          refreshSoFar(event);
 
           /* phone push already covers this server */
           const pushed = spec.ref.current && readPushRecord(deviceStorage()) !== null;

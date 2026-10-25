@@ -41,6 +41,7 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
   detached_head: () => "HEAD is detached. Switch to a branch first.",
   behind_upstream: () => "The remote has commits this branch lacks. Pull or rebase first.",
   confirm_required: (message) => message,
+  checkpoint_unavailable: (message) => message,
   git_busy: () => "Another git action is still running in this folder. Try again in a moment.",
   peer_unreachable: (_, { envLabel }) => `${envLabel} is offline or asleep. Nothing was sent.`,
   peer_rejected: (_, { envLabel }) =>

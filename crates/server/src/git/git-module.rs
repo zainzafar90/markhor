@@ -18,6 +18,8 @@ pub mod diff_header;
 pub mod diff_join;
 #[path = "git-diff-parse.rs"]
 pub mod diff_parse;
+#[path = "git-diff-section.rs"]
+pub mod diff_section;
 #[path = "git-diff-stream.rs"]
 pub mod diff_stream;
 #[path = "git-failure.rs"]

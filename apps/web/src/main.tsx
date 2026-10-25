@@ -40,6 +40,7 @@ import "./styles/session-details.css";
 import "./styles/publish.css";
 import "./styles/ship-bar.css";
 import "./styles/diff.css";
+import "./styles/turn-diff.css";
 import "./styles/right-pane-sheet.css";
 import "./styles/modal.css";
 import "./styles/theme.css";

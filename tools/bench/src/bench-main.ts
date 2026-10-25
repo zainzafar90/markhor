@@ -1,4 +1,5 @@
 import { checkpointsRun } from "./bench-checkpoints.ts";
+import { turnDiffsRun } from "./bench-turn-diffs.ts";
 import { activityRun } from "./bench-activity.ts";
 import { composerRun, type Run } from "./bench-composer.ts";
 import { withDataDir } from "./bench-data-dir.ts";
@@ -30,6 +31,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   input: inputRun,
   layout: layoutRun,
   checkpoints: checkpointsRun,
+  "turn-diffs": turnDiffsRun,
   activity: activityRun,
   git: gitRun,
 };
