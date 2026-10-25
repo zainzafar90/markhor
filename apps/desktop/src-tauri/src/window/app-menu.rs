@@ -1,5 +1,6 @@
 use tauri::menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, Runtime};
+use zenro_contract::ids::ConversationId;
 
 use crate::shell::state::Shell;
 use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS};
@@ -98,7 +99,7 @@ fn open_settings(app: &AppHandle) {
     }
 }
 
-fn first_waiting(app: &AppHandle) -> Option<String> {
+fn first_waiting(app: &AppHandle) -> Option<ConversationId> {
     let shell = app.state::<Shell>();
     let inner = shell.lock();
 
@@ -108,7 +109,7 @@ fn first_waiting(app: &AppHandle) -> Option<String> {
         .as_ref()?
         .waiting
         .first()
-        .map(|item| item.conversation_id.clone())
+        .map(|item| item.conversation_id)
 }
 
 pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
@@ -120,7 +121,7 @@ pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
         }
         STATUS => {
             if let Some(id) = first_waiting(app) {
-                open_chat(app, &id);
+                open_chat(app, id);
             }
         }
         NEW_WINDOW => new_window(app),

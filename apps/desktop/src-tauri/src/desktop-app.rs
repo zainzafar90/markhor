@@ -43,7 +43,7 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 /* B13: unknown links do nothing but say so */
 pub fn open_link(app: &AppHandle, link: &str) {
     match parse(link) {
-        Ok(DeepLink::Chat(id)) => open_chat(app, &id),
+        Ok(DeepLink::Chat(id)) => open_chat(app, id),
         Err(reason) => {
             log::warn!("ignored a link: {reason}");
             app.dialog()

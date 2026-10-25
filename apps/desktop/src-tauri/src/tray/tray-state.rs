@@ -80,10 +80,15 @@ pub fn view(state: &TrayState) -> TrayView {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use zenro_contract::ids::ConversationId;
+
     use crate::tracker::counts::Waiting;
 
     fn live(running: usize, waiting: usize) -> TrayState {
-        let item = Waiting::default();
+        let item = Waiting {
+            conversation_id: ConversationId::new_v7(),
+            title: String::new(),
+        };
 
         TrayState {
             link: Link::Live,

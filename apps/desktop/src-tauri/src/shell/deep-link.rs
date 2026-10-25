@@ -1,18 +1,17 @@
+use serde::Deserialize;
+use serde::de::IntoDeserializer;
+use serde::de::value::Error;
 use tauri::Url;
+use zenro_contract::ids::ConversationId;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum DeepLink {
-    Chat(String),
+    Chat(ConversationId),
 }
 
-fn is_uuid(text: &str) -> bool {
-    let groups: Vec<&str> = text.split('-').collect();
-    let lengths = [8, 4, 4, 4, 12];
-
-    groups.len() == lengths.len()
-        && groups.iter().zip(lengths).all(|(group, length)| {
-            group.len() == length && group.chars().all(|c| c.is_ascii_hexdigit())
-        })
+pub fn chat_id(text: &str) -> Result<ConversationId, String> {
+    ConversationId::deserialize(IntoDeserializer::<Error>::into_deserializer(text))
+        .map_err(|_| "the chat id is not valid".to_owned())
 }
 
 /* zenro://chat/<uuid>; anything else is refused */
@@ -26,8 +25,7 @@ pub fn parse(link: &str) -> Result<DeepLink, String> {
     let id = url.path().trim_matches('/');
 
     match url.host_str() {
-        Some("chat") if is_uuid(id) => Ok(DeepLink::Chat(id.to_ascii_lowercase())),
-        Some("chat") => Err("the chat id is not valid".to_owned()),
+        Some("chat") => chat_id(id).map(DeepLink::Chat),
         _ => Err("only zenro://chat/<id> links are supported".to_owned()),
     }
 }
@@ -38,11 +36,12 @@ mod tests {
 
     #[test]
     fn opens_a_chat() {
+        let opened = parse("zenro://chat/01A172D9-dc64-743a-a601-c37457ba2e8d")
+            .map(|DeepLink::Chat(id)| id.to_string());
+
         assert_eq!(
-            parse("zenro://chat/01A172D9-dc64-743a-a601-c37457ba2e8d"),
-            Ok(DeepLink::Chat(
-                "01a172d9-dc64-743a-a601-c37457ba2e8d".to_owned()
-            ))
+            opened,
+            Ok("01a172d9-dc64-743a-a601-c37457ba2e8d".to_owned())
         );
     }
 
