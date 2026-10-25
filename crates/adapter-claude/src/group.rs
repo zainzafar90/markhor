@@ -1,5 +1,6 @@
 use std::io;
 
+use crate::group_exit::leader_exited;
 use crate::refresh_lock::RefreshLock;
 
 pub struct ProcessGroup {
@@ -54,10 +55,19 @@ impl ProcessGroup {
 
         let error = io::Error::last_os_error();
 
-        if error.raw_os_error() != Some(libc::ESRCH) {
+        let exited = error.raw_os_error() == Some(libc::EPERM) && leader_exited(self.id);
+
+        if signal_warning(&error, exited) {
             tracing::warn!(group = self.id, signal, %error, "signal to claude group failed");
+        } else if exited {
+            tracing::debug!(group = self.id, signal, %error, "claude group leader already ended");
         }
     }
+}
+
+fn signal_warning(error: &io::Error, exited: bool) -> bool {
+    error.raw_os_error() != Some(libc::ESRCH)
+        && !(exited && error.raw_os_error() == Some(libc::EPERM))
 }
 
 impl Drop for ProcessGroup {
@@ -65,5 +75,27 @@ impl Drop for ProcessGroup {
         if self.armed {
             self.kill();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::signal_warning;
+    use std::io;
+
+    #[test]
+    fn zombie_permission_noise_is_debug_but_live_signal_failures_still_warn() {
+        let permission = io::Error::from_raw_os_error(libc::EPERM);
+
+        assert!(signal_warning(&permission, false));
+        assert!(!signal_warning(&permission, true));
+        assert!(signal_warning(
+            &io::Error::from_raw_os_error(libc::EIO),
+            true
+        ));
+        assert!(!signal_warning(
+            &io::Error::from_raw_os_error(libc::ESRCH),
+            false
+        ));
     }
 }

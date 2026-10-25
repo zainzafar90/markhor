@@ -1,3 +1,4 @@
+use std::fs::FileType;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -13,12 +14,26 @@ pub struct Rollout {
     pub size_bytes: u64,
 }
 
-fn sorted_dir(dir: &Path) -> io::Result<Vec<PathBuf>> {
-    let mut paths: Vec<PathBuf> = match std::fs::read_dir(dir) {
-        Ok(entries) => entries.flatten().map(|entry| entry.path()).collect(),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Vec::new(),
+fn sorted_dir(dir: &Path, keep: fn(&FileType) -> bool) -> io::Result<Vec<PathBuf>> {
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(error) => return Err(error),
     };
+    let mut paths = Vec::new();
+
+    for entry in entries {
+        let path = entry?.path();
+        let kind = match path.metadata() {
+            Ok(metadata) => metadata.file_type(),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(error),
+        };
+
+        if keep(&kind) {
+            paths.push(path);
+        }
+    }
 
     paths.sort_by(|a, b| b.cmp(a));
 
@@ -35,11 +50,11 @@ fn is_rollout(path: &Path) -> bool {
 pub fn rollouts(root: &Path) -> io::Result<(Vec<PathBuf>, bool)> {
     let mut found = Vec::new();
 
-    for year in sorted_dir(&root.join("sessions"))? {
-        for month in sorted_dir(&year)? {
-            for day in sorted_dir(&month)? {
+    for year in sorted_dir(&root.join("sessions"), FileType::is_dir)? {
+        for month in sorted_dir(&year, FileType::is_dir)? {
+            for day in sorted_dir(&month, FileType::is_dir)? {
                 found.extend(
-                    sorted_dir(&day)?
+                    sorted_dir(&day, FileType::is_file)?
                         .into_iter()
                         .filter(|path| is_rollout(path)),
                 );

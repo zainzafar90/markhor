@@ -3,8 +3,9 @@ use zenro_contract::ids::AttachmentId;
 
 use rusqlite::{Connection, OptionalExtension, params};
 
+use crate::attachment::files::blocking;
 use crate::attachment::row::load;
-use crate::attachment::upload::{Uploads, blocking};
+use crate::attachment::upload::Uploads;
 use crate::op_error::OpError;
 
 pub struct Served {
