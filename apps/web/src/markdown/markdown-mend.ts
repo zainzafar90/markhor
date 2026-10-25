@@ -1,16 +1,13 @@
 import type { fromMarkdown } from "mdast-util-from-markdown";
 
+import { containerOf, leafPath } from "./markdown-fence-container.ts";
 import { codeFence } from "./markdown-fence.ts";
 import { closeInline } from "./markdown-mend-inline.ts";
-import type { CodeFence } from "./markdown-tree.ts";
+import type { CodeFence, ContainerMark } from "./markdown-tree.ts";
 
 type MdastRoot = ReturnType<typeof fromMarkdown>;
 
-type MdastNode = MdastRoot["children"][number];
-
 export type Mended = { start: number; text: string };
-
-const CONTAINERS: ReadonlySet<string> = new Set(["list", "listItem", "blockquote"]);
 
 const BLANK_LINE = /\n[ \t]*\n/;
 
@@ -24,8 +21,8 @@ const DELIMITER_PARTIAL = /^ {0,3}\|[|:\- \t]*$/;
 const ZERO_WIDTH_SPACE = String.fromCharCode(0x200b);
 
 /* a half-typed closing fence never shows as code */
-function mendFence(source: string): string | null {
-  const partial = (codeFence(source)?.partial ?? 0) > 0;
+function mendFence(source: string, container: ContainerMark[]): string | null {
+  const partial = (codeFence(source, container)?.partial ?? 0) > 0;
 
   return partial ? source.slice(0, source.lastIndexOf("\n")) : null;
 }
@@ -81,10 +78,14 @@ function mendText(source: string, setext: boolean): string | null {
 }
 
 /* last leaf's source; null when nothing hangs */
-export function mendTail(source: string, kind: string): string | null {
+export function mendTail(
+  source: string,
+  kind: string,
+  container: ContainerMark[] = [],
+): string | null {
   switch (kind) {
     case "code": {
-      return mendFence(source);
+      return mendFence(source, container);
     }
     case "paragraph": {
       return mendFenceStart(source) ?? mendTable(source) ?? mendText(source, false);
@@ -98,35 +99,25 @@ export function mendTail(source: string, kind: string): string | null {
   }
 }
 
-/* only the deepest last block is still typing */
-function lastLeaf(root: MdastRoot): MdastNode | undefined {
-  let node = root.children.at(-1);
-
-  while (node !== undefined && CONTAINERS.has(node.type) && "children" in node) {
-    const child = node.children.at(-1);
-
-    if (child === undefined) {
-      return node;
-    }
-
-    node = child;
-  }
-
-  return node;
-}
-
 /* fence of the code block ending the text */
 export function leafFence(root: MdastRoot, source: string): CodeFence | null {
-  const leaf = lastLeaf(root);
+  const path = leafPath(root);
+  const leaf = path.at(-1);
   const start = leaf?.position?.start.offset;
 
-  return leaf?.type === "code" && start !== undefined ? codeFence(source.slice(start)) : null;
+  if (leaf?.type !== "code" || start === undefined) {
+    return null;
+  }
+
+  return codeFence(source.slice(start), containerOf(path, source));
 }
 
 /* start: where the last top-level block begins */
 export function mendSource(root: MdastRoot, source: string): Mended | null {
   const top = root.children.at(-1)?.position?.start.offset;
-  const leaf = lastLeaf(root);
+  const path = leafPath(root);
+  /* only the deepest last block is still typing */
+  const leaf = path.at(-1);
   const start = leaf?.position?.start.offset;
   const end = leaf?.position?.end.offset;
 
@@ -138,7 +129,7 @@ export function mendSource(root: MdastRoot, source: string): Mended | null {
     return null;
   }
 
-  const mended = mendTail(source.slice(start), leaf.type);
+  const mended = mendTail(source.slice(start), leaf.type, containerOf(path, source));
 
   return mended === null ? null : { start: top, text: `${source.slice(top, start)}${mended}` };
 }
