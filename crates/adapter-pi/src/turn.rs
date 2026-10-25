@@ -57,7 +57,7 @@ pub async fn run_turn(setup: TurnSetup) {
         guard,
     );
 
-    let outcome = driver.drive(stdout, &mut child, &group).await;
+    let outcome = driver.drive(stdout, &group).await;
 
     driver.stdin.close();
 
@@ -110,25 +110,31 @@ async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
     driver.written_known = true;
 }
 
-/* stdin EOF asks pi to shut down */
+/* stdin EOF asks pi to shut down; reap last */
 async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
-    let mut exited = timeout(timeouts.interrupt_grace, child.wait())
+    let mut exited = timeout(timeouts.interrupt_grace, group.leader_exit())
         .await
         .is_ok();
 
     if !exited {
         group.terminate();
-        exited = timeout(timeouts.kill_grace, child.wait()).await.is_ok();
+        exited = timeout(timeouts.kill_grace, group.leader_exit())
+            .await
+            .is_ok();
     }
 
-    match exited {
-        true => group.leader_reaped(),
-        false => tracing::warn!("pi ignored SIGTERM; killing its group"),
+    if !exited {
+        tracing::warn!("pi ignored SIGTERM; killing its group");
     }
 
+    /* the unreaped leader still pins the group id */
     group.kill();
 
-    match child.wait().await {
+    let reaped = child.wait().await;
+
+    group.leader_reaped();
+
+    match reaped {
         Ok(_) => group.release(),
         Err(error) => tracing::warn!(%error, "could not reap pi process"),
     }
