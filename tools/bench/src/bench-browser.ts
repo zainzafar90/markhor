@@ -6,12 +6,24 @@ import type { ZenroServer } from "./bench-server.ts";
 
 const CONNECT_TIMEOUT_MS = 30_000;
 
+const DEFAULT_VIEWPORT = { width: 1280, height: 800 };
+
+/* S14: room for the timeline strip beside the text */
+export type WideLayout = { viewport: { width: number; height: number } };
+
+/* init script; the panel would narrow the chat */
+function closeSessionPanel(): void {
+  window.localStorage.setItem("zenro.session-panel", "closed");
+}
+
 type Received = { at: number; bytes: number; url: string };
 
 export type ByteMeter = {
   /* response body bytes received in [from, to] */
   bytesBetween(from: number, to: number): number;
   urlsBetween(from: number, to: number): string[];
+  /* body bytes of responses whose URL has part */
+  bytesFor(part: string, from: number, to: number): number;
 };
 
 export type BenchClient = {
@@ -56,6 +68,10 @@ async function watchBytes(cdp: CDPSession): Promise<ByteMeter> {
   return {
     bytesBetween: (from, to) => within(from, to).reduce((sum, entry) => sum + entry.bytes, 0),
     urlsBetween: (from, to) => [...new Set(within(from, to).map((entry) => entry.url))],
+    bytesFor: (part, from, to) =>
+      within(from, to)
+        .filter((entry) => entry.url.includes(part))
+        .reduce((sum, entry) => sum + entry.bytes, 0),
   };
 }
 
@@ -64,11 +80,16 @@ export async function openClient(
   server: ZenroServer,
   conversation: string | null,
   beforeGoto: (page: Page) => void = () => {},
+  wide: WideLayout | null = null,
 ): Promise<BenchClient> {
   const proxy = await startCutProxy(server);
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const context = await browser.newContext({ viewport: wide?.viewport ?? DEFAULT_VIEWPORT });
 
   await context.addInitScript(installProbe);
+
+  if (wide !== null) {
+    await context.addInitScript(closeSessionPanel);
+  }
 
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);

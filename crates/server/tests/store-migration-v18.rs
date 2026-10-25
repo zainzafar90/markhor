@@ -31,6 +31,6 @@ async fn a_v17_server_gains_an_empty_stash_that_accepts_drafts() {
     let body = json!({ "stash_id": StashId::new_v7(), "text": "after migration" });
 
     assert!(empty.entries.is_empty());
-    assert_eq!(version, 18);
+    assert_eq!(version, 19);
     assert_eq!(client.post("/v1/stash", &body).await.status, 200);
 }

@@ -85,6 +85,17 @@ export function actionItems(state: ActionState): PaletteItem[] {
       },
     ),
     paletteItem(
+      "action:find-in-chat",
+      "Find in chat",
+      [],
+      { kind: "action", action: "find-in-chat" },
+      {
+        disabled: !chatOpen,
+        keywords: "search find text match in this chat",
+        hint: chatOpen ? "" : "Open a chat first",
+      },
+    ),
+    paletteItem(
       "action:compact-context",
       "Compact context",
       [],

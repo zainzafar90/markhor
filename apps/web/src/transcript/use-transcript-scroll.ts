@@ -29,6 +29,7 @@ export type TranscriptScroll = {
   intent: ScrollIntent;
   loadOlder(): void;
   onScroll(): void;
+  unstick(): void;
 };
 
 const GROUP_HEAD_ESTIMATE = 30;
@@ -186,5 +187,6 @@ export function useTranscriptScroll(
     intent,
     loadOlder,
     onScroll,
+    unstick,
   };
 }
