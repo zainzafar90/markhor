@@ -1,0 +1,32 @@
+import { useEffect, useMemo } from "react";
+
+import { useAppSession } from "../app/app-context.tsx";
+import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { createFindStore } from "./find-store.ts";
+import type { FindStore } from "./find-types.ts";
+import { useFindHotkey } from "./use-find-hotkey.ts";
+
+/* typing settles this long before a request */
+const DEBOUNCE_MS = 60;
+/* one retry, past a quick server restart */
+const RETRY_MS = 400;
+
+/* one per open chat; a switch starts fresh (B10) */
+export function useChatFind(store: TranscriptStore): FindStore {
+  const session = useAppSession();
+  const find = useMemo(
+    () =>
+      createFindStore(store.conversationId, store.blocks, {
+        api: session.api,
+        onUnauthorized: session.reportUnauthorized,
+        retryMs: RETRY_MS,
+        debounceMs: DEBOUNCE_MS,
+      }),
+    [store, session],
+  );
+
+  useEffect(() => () => find.dispose(), [find]);
+  useFindHotkey(find);
+
+  return find;
+}

@@ -21,6 +21,9 @@ export type Sizes = {
   mentionFiles: number;
   mentionQueries: number;
   coldMentions: number;
+  findSamples: number;
+  stripRuns: number;
+  findStreamSeconds: number;
 };
 
 /* composerOnly: S11 and S12 alone */
@@ -50,6 +53,9 @@ const FULL: Sizes = {
   mentionFiles: 100_000,
   mentionQueries: 50,
   coldMentions: 3,
+  findSamples: 20,
+  stripRuns: 10,
+  findStreamSeconds: 30,
 };
 
 const QUICK: Sizes = {
@@ -64,6 +70,9 @@ const QUICK: Sizes = {
   offlineSeconds: 15,
   coldOpens: 3,
   preloadSwitches: 14,
+  findSamples: 8,
+  stripRuns: 4,
+  findStreamSeconds: 10,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

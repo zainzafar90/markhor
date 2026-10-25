@@ -3,7 +3,10 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { PanelIcon } from "../art/icon.tsx";
+import { SearchIcon } from "../conversations/sidebar-rail.tsx";
+import { FIND_BUTTON_ID } from "../find/find-bar.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
+import { IS_MAC } from "../palette/use-palette-hotkey.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 
 /* double-click or F2 renames in place */
@@ -70,6 +73,7 @@ export function PaneHeader(props: {
   harness?: Harness | null;
   panel?: PanelToggle;
   onOpenDrawer: (() => void) | null;
+  onFind?: () => void;
   onRename?: (title: string) => Promise<string | null>;
 }): ReactElement {
   return (
@@ -94,6 +98,20 @@ export function PaneHeader(props: {
       {props.crumb && <span className="pane-crumb label">{props.crumb}</span>}
       <HeaderTitle title={props.title} onRename={props.onRename} />
       <HarnessBadge harness={props.harness ?? null} />
+      {props.onFind && (
+        <Tooltip label={`Find in chat (${IS_MAC ? "⌘F" : "Ctrl F"})`}>
+          <button
+            id={FIND_BUTTON_ID}
+            type="button"
+            className="icon-button"
+            aria-label="Find in chat"
+            aria-keyshortcuts={IS_MAC ? "Meta+F" : "Control+F"}
+            onClick={props.onFind}
+          >
+            <SearchIcon />
+          </button>
+        </Tooltip>
+      )}
       {props.panel && (
         <Tooltip label="Session panel">
           <button

@@ -5,6 +5,7 @@ import type { SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { ActionState } from "../palette/palette-actions.ts";
 import type { PaletteCommands } from "../palette/palette-item.ts";
+import { clickFindButton } from "../find/find-bar.tsx";
 import { openModelPicker } from "../models/model-picker.tsx";
 import type { ShellDialog } from "./app-dialogs.tsx";
 import type { MainView } from "./use-main-view.ts";
@@ -95,6 +96,10 @@ export function paletteCommands(
         }
         case "switch-model": {
           openModelPicker();
+          return;
+        }
+        case "find-in-chat": {
+          clickFindButton();
           return;
         }
         case "compact-context": {

@@ -4,49 +4,47 @@ mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
+use zenro_contract::timeline::TimelineTurns;
 
 use support::flow::{create_conversation, send_new, wait_status};
-use support::recovery::{database, hanging_prompt, wait_reconciled};
-use support::schema_undo_inputs::undo_v19;
+use support::recovery::database;
+use support::schema_undo_recent::undo_v19;
 use support::server::TestServer;
 
-/* older runs have no sent text; the receipt stands in */
+const PLAN: &str = "EXPLAIN QUERY PLAN SELECT ordinal FROM blocks
+    WHERE conversation_id = 'x' AND kind = 'user_text' ORDER BY ordinal";
+
 #[tokio::test]
-async fn a_v18_server_gains_run_inputs_and_reconciles_older_runs_by_receipt_text() {
+async fn a_v18_server_gains_the_user_turn_index_and_keeps_its_turns() {
     let dir = tempfile::tempdir().unwrap();
-    let adapter = FakeAdapter::new(Barriers::new());
-    let server = TestServer::start(dir.path(), adapter.clone());
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let client = server.client();
     let chat = create_conversation(&client).await;
-    let prompt = hanging_prompt("completed:Done", false);
-    let command = send_new(&client, chat, &prompt).await;
 
-    wait_status(&client, chat, command, CommandStatus::Running).await;
-    server.crash();
+    for text in ["one", "two"] {
+        let command = send_new(&client, chat, text).await;
+
+        wait_status(&client, chat, command, CommandStatus::Completed).await;
+    }
+
+    server.stop();
     undo_v19(&database(dir.path()));
 
-    let server = TestServer::start(dir.path(), adapter.clone());
-
-    wait_reconciled(&server.client()).await;
-
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let turns: TimelineTurns = server
+        .client()
+        .get(&format!("/v1/conversations/{chat}/turns?slots=10"))
+        .await
+        .json();
     let conn = database(dir.path());
     let version: i64 = conn
         .query_row("SELECT schema_version FROM environment", [], |row| {
             row.get(0)
         })
         .unwrap();
-    let inputs: i64 = conn
-        .query_row("SELECT COUNT(*) FROM run_inputs", [], |row| row.get(0))
-        .unwrap();
-    let reasons: i64 = conn
-        .query_row(
-            "SELECT COUNT(*) FROM blocks WHERE end_reason IS NOT NULL",
-            [],
-            |row| row.get(0),
-        )
-        .unwrap();
+    let plan: String = conn.query_row(PLAN, [], |row| row.get(3)).unwrap();
 
-    assert_eq!(version, 19);
-    assert_eq!((inputs, reasons), (0, 0));
-    assert_eq!(adapter.reconciles()[0].prompt, prompt);
+    assert_eq!(version, 20);
+    assert_eq!(turns.turns, 2);
+    assert!(plan.contains("blocks_user_turns"), "{plan}");
 }

@@ -7,6 +7,7 @@ import { HarnessPicker } from "../harness/harness-picker.tsx";
 import { NotifyToggle } from "../notifications/notify-toggle.tsx";
 import { PushToggle } from "../push/push-toggle.tsx";
 import { ThemePicker } from "../theme/theme-picker.tsx";
+import { TimelineToggle } from "../timeline/timeline-toggle.tsx";
 
 function AgentLine(props: { picker: Picker }): ReactElement | null {
   const { picker } = props;
@@ -36,6 +37,7 @@ export function SidebarSettings(props: {
       <p className="sidebar-note">Project chats use the project's agent.</p>
       <NotifyToggle />
       <PushToggle />
+      <TimelineToggle />
       <EnvironmentSettings onOpenWorktrees={props.onOpenWorktrees} />
     </section>
   );

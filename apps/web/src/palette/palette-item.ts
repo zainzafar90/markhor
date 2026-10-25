@@ -12,7 +12,8 @@ export type ActionId =
   | "settings"
   | "toggle-panel"
   | "switch-model"
-  | "compact-context";
+  | "compact-context"
+  | "find-in-chat";
 
 export type SettingId = "theme" | "agent" | "environments" | "worktrees";
 
