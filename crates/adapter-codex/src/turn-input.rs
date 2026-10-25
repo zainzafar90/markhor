@@ -44,20 +44,28 @@ fn turn_input(request: &TurnRequest) -> Result<Vec<Value>, String> {
     Ok(input)
 }
 
+/* default_effort replaces one the thread kept */
 pub fn turn_line(
     thread_id: &str,
     request: &TurnRequest,
     model: Option<&str>,
+    default_effort: Option<&str>,
 ) -> Result<String, String> {
     let mut params = json!({
         "threadId": thread_id,
         "input": turn_input(request)?,
         "cwd": request.cwd,
         "clientUserMessageId": request.run_id.to_string(),
+        /* without it many models think silently */
+        "summary": "auto",
     });
 
     if let Some(model) = model {
         params["model"] = Value::String(model.to_owned());
+    }
+
+    if let Some(effort) = default_effort {
+        params["effort"] = Value::String(effort.to_owned());
     }
 
     apply_controls(&mut params, &request.controls);

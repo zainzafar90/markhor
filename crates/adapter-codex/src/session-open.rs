@@ -3,7 +3,7 @@ use zenro_contract::adapter::{AdapterEvent, TurnRequest};
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::run_end::RunNotice;
 
-use super::{Advance, Session, reject};
+use super::{Advance, EffortReset, Session, reject};
 use crate::wire::{initialize_line, text_at};
 
 /* what a parked process's next turn needs */
@@ -37,6 +37,7 @@ impl Session {
             accepted: false,
             unarchived: false,
             fresh: false,
+            effort: EffortReset::Unneeded,
         }
     }
 
@@ -64,6 +65,10 @@ impl Session {
             model: self.model.clone(),
             reported_model,
         });
+
+        if self.keeps_effort(result) {
+            return self.ask_default_effort();
+        }
 
         self.opening()
     }

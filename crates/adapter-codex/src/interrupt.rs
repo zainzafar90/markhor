@@ -1,7 +1,9 @@
+use serde_json::Value;
 use tokio::time::Instant;
 
 use crate::drive::Driver;
 use crate::group::ProcessGroup;
+use crate::wire::INTERRUPT_ID;
 
 pub enum Escalation {
     Terminate(Instant),
@@ -31,6 +33,35 @@ impl Driver {
         self.escalation = Some(Escalation::Terminate(Instant::now() + grace));
         self.decline_pending();
         self.send_interrupt();
+    }
+
+    /* codex refuses one before turn/started */
+    pub fn send_interrupt(&mut self) {
+        if !self.facts.interrupted || self.interrupt_sent || !self.turn_started() {
+            return;
+        }
+
+        if let Some(line) = self.session.interrupt_line() {
+            self.stdin.send(line);
+            self.interrupt_sent = true;
+            self.escalation = Some(Escalation::Terminate(
+                Instant::now() + self.timeouts.interrupt_grace,
+            ));
+        }
+    }
+
+    /* true when the reply was the interrupt's */
+    pub fn on_interrupt_reply(&mut self, id: Option<u64>, outcome: &Result<Value, String>) -> bool {
+        if id != Some(INTERRUPT_ID) {
+            return false;
+        }
+
+        if let Err(error) = outcome {
+            tracing::warn!(%error, "codex refused the interrupt; stopping the process");
+            self.escalation = Some(Escalation::Terminate(Instant::now()));
+        }
+
+        true
     }
 
     pub fn escalate(&mut self, group: &ProcessGroup) {

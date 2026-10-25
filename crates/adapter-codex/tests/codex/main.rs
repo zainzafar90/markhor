@@ -4,9 +4,13 @@ mod approval;
 mod compact;
 mod controls;
 mod default_reset;
+#[path = "effort-reset.rs"]
+mod effort_reset;
 mod exit;
 mod fake_codex;
 mod interrupt;
+#[path = "interrupt-early.rs"]
+mod interrupt_early;
 mod outcomes;
 mod probe;
 mod question;
