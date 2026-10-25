@@ -15,6 +15,7 @@ export type AttachmentIntake = {
   dragging: boolean;
   notice: string | null;
   add(files: readonly File[]): void;
+  notify(message: string): void;
   /* Mod+Shift+V pastes the next text inline */
   onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void;
   onPaste(event: ClipboardEvent<HTMLTextAreaElement>): void;
@@ -67,6 +68,7 @@ export function useAttachmentIntake(
     dragging,
     notice,
     add,
+    notify: setNotice,
     onKeyDown(event) {
       const mod = event.metaKey || event.ctrlKey;
 

@@ -161,6 +161,7 @@ export function Composer(props: {
         submit={submit}
         running={activeRunId !== null}
         onFiles={intake.add}
+        onNotice={intake.notify}
       />
     </form>
   );
