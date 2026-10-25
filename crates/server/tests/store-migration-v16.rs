@@ -4,6 +4,7 @@ mod support;
 
 use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::create_conversation;
 use support::recovery::database;
@@ -35,7 +36,7 @@ async fn a_v15_server_upgrades_with_an_empty_push_table_and_keeps_its_chats() {
         )
         .unwrap();
 
-    assert_eq!((version, chats), (28, 1));
+    assert_eq!((version, chats), (SCHEMA_VERSION, 1));
     assert_eq!(
         server
             .client()

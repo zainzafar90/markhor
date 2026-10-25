@@ -1,0 +1,47 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "from_run_id": "01920000-0000-7000-8000-00000000a001",
+  "until": { "kind": "end" },
+  "stands_in": false,
+  "head_moved": {
+    "from": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+    "to": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+  },
+  "tree": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  "files": [
+    {
+      "path": "src/app.ts",
+      "old_path": null,
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "binary": false,
+      "too_large": false
+    },
+    {
+      "path": "public/logo.png",
+      "old_path": null,
+      "status": "added",
+      "additions": null,
+      "deletions": null,
+      "binary": true,
+      "too_large": false
+    },
+    {
+      "path": "data/dump.json",
+      "old_path": "data/old.json",
+      "status": "renamed",
+      "additions": 9000,
+      "deletions": 0,
+      "binary": false,
+      "too_large": true
+    }
+  ],
+  "total_files": 3,
+  "additions": 9001,
+  "deletions": 1,
+  "truncated": true,
+  "skipped": ["huge.bin"],
+  "skipped_total": 1
+}

@@ -7,9 +7,12 @@ import { archiveMock, unarchiveMock } from "./mock-archive.ts";
 import { browseMock } from "./mock-browse.ts";
 import { mockDiff, mockPublish } from "./mock-git.ts";
 import { mockGitAction } from "./mock-git-actions.ts";
+import { mockMergeOptions } from "./mock-git-merge.ts";
 import { mockGitBranches, mockGitStatus } from "./mock-git-status.ts";
 import { cloneMockProject, removeMockProject, updateMockProject } from "./mock-project-changes.ts";
 import { createMockProject, listMockProjects, openMockProject } from "./mock-projects.ts";
+import { mockTurnDiff, mockTurnList } from "./mock-turn-diff.ts";
+import { mockTurnPatch } from "./mock-turn-patch.ts";
 import { listMockWorktrees, removeMockWorktree } from "./mock-worktrees.ts";
 
 type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
@@ -36,10 +39,16 @@ export function mockWorkspaceApi(journal: MockJournal, read: Run, write: Run): W
     listWorktrees: (projectId) => read(() => listMockWorktrees(journal, projectId)),
     removeWorktree: (worktreeId) => write(() => removeMockWorktree(journal, worktreeId)),
     getDiff: (conversationId) => read(() => mockDiff(journal, conversationId)),
+    getTurnDiffs: (conversationId) => read(() => mockTurnList(journal, conversationId)),
+    getTurnDiff: (conversationId, runId, until) =>
+      read(() => mockTurnDiff(journal, conversationId, runId, until)),
+    getTurnPatch: (conversationId, runId, until, file) =>
+      read(() => mockTurnPatch(journal, conversationId, runId, until, file)),
     publish: (conversationId, body) => write(() => mockPublish(journal, conversationId, body)),
     gitStatus: (conversationId) => read(() => mockGitStatus(journal, conversationId, false)),
     gitRefresh: (conversationId) => write(() => mockGitStatus(journal, conversationId, true)),
     gitBranches: (conversationId, q) => read(() => mockGitBranches(journal, conversationId, q)),
+    gitMergeOptions: (conversationId) => read(() => mockMergeOptions(journal, conversationId)),
     gitAction: (conversationId, request) =>
       write(() => mockGitAction(journal, conversationId, request)),
   };

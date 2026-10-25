@@ -4,40 +4,16 @@ mod support;
 
 use serde_json::{Value, json};
 use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step, sample_questions};
-use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::block::BlockPage;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{CommandId, ConversationId};
-use zenro_contract::usage::Usage;
 
 use support::bookmark::bookmark;
 use support::fixture::{fixture, fixtures_dir, sorted_keys};
 use support::flow::{journal, mark, page, send, set_subagents, wait_status};
+use support::golden_turn::{FIXTURE_COMMAND, FIXTURE_CONVERSATION, golden_turn, with_fixture_run};
 use support::recovery::crash_and_reconcile;
 use support::server::TestServer;
-
-const FIXTURE_CONVERSATION: &str = "01920000-0000-7000-8000-00000000c001";
-const FIXTURE_COMMAND: &str = "01920000-0000-7000-8000-00000000a001";
-const FIXTURE_RUN: &str = "01920000-0000-7000-8000-00000000b001";
-
-fn golden_turn() -> Script {
-    Script::new()
-        .session()
-        .reasoning("Greeting.")
-        .text("Hi")
-        .tool_call("t1", "Read", "{\"file_path\":\"README.md\"}")
-        .tool_result("t1", false, "# Zenro")
-        .step(Step::Emit(AdapterEvent::Usage(golden_usage())))
-        .completed()
-}
-
-fn golden_usage() -> Usage {
-    serde_json::from_value(fixture("event-run-usage")["data"].clone()).unwrap()
-}
-
-fn with_fixture_run(value: &Value, run_id: &str) -> Value {
-    serde_json::from_str(&value.to_string().replace(run_id, FIXTURE_RUN)).unwrap()
-}
 
 #[tokio::test]
 async fn block_page_and_run_events_match_golden_fixtures() {
@@ -180,8 +156,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     support::usage_flow::usage_flow(&client, &adapter).await;
     support::controls_flow::controls_flow(&client, &adapter).await;
     support::steer::steer_flow(&client, &adapter).await;
-    adapter.track_native_turns();
-    support::rewind::rewind_flow(&client).await;
+    support::rewind::rewind_flow(&client, &adapter).await;
     support::import::import_flow(&client, &adapter, &support::workspace::home(&server)).await;
 
     let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;

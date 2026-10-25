@@ -67,6 +67,26 @@ export function diffNotices(diff: Pick<DiffReply, "files" | "truncated">): strin
   return notices;
 }
 
+/* the same budget, spent on the list's line counts so no patch is needed to choose */
+export function openAtFirstCounts(
+  files: readonly { path: string; additions: number | null; deletions: number | null }[],
+): Set<string> {
+  const open = new Set<string>();
+  let used = 0;
+
+  for (const file of files) {
+    used += (file.additions ?? 0) + (file.deletions ?? 0) + 1;
+
+    if (used > OPEN_LINE_BUDGET && open.size > 0) {
+      break;
+    }
+
+    open.add(file.path);
+  }
+
+  return open;
+}
+
 function lineCount(file: DiffFile): number {
   return file.patch.kind === "text" ? file.patch.text.split("\n").length : 1;
 }

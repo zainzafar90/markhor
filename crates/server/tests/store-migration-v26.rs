@@ -4,6 +4,7 @@ mod support;
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
@@ -49,7 +50,7 @@ async fn a_v25_server_gains_steer_runs_and_shared_servers_and_keeps_its_commands
         })
         .unwrap();
 
-    assert_eq!((version, promoted, shared), (28, 0, 0));
+    assert_eq!((version, promoted, shared), (SCHEMA_VERSION, 0, 0));
 
     server.stop();
 }

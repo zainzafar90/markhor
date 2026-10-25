@@ -48,7 +48,7 @@ const PR: Rule = (status, context) => {
   }
 
   if (status.pr_unavailable === "gh_logged_out") {
-    return `gh is not logged in on ${context.envLabel}.`;
+    return `gh is not signed in on ${context.envLabel}.`;
   }
 
   return status.upstream === null || (status.unpushed ?? 0) > 0 ? "Push the branch first." : null;

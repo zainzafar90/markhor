@@ -1,0 +1,61 @@
+import { useQuery } from "@tanstack/react-query";
+
+import type { AppSession } from "../app/app-session.ts";
+import { useAppSession } from "../app/app-context.tsx";
+import type {
+  TurnDiffReply,
+  TurnList,
+  TurnSummary,
+  TurnUntil,
+} from "../contract/turn-diff-contract.ts";
+import { turnDiffKey, turnDiffsKey } from "../environments/env-query-keys.ts";
+import { untilKey } from "./diff-scope.ts";
+import { refused, type Failed } from "./turn-load.ts";
+
+/* rows change on checkpoint events, which invalidate this key */
+const ROWS_STALE_MS = 60_000;
+
+export type TurnListLoad = { kind: "ok"; turns: TurnSummary[] } | Failed<TurnList>;
+export type TurnDiffLoad = { kind: "ok"; diff: TurnDiffReply } | Failed<TurnDiffReply>;
+
+export function turnListQuery(session: AppSession, conversationId: string) {
+  return {
+    queryKey: turnDiffsKey(session.environment.key, conversationId),
+    staleTime: ROWS_STALE_MS,
+    queryFn: async (): Promise<TurnListLoad> => {
+      const result = await session.api.getTurnDiffs(conversationId);
+
+      return result.kind === "ok"
+        ? { kind: "ok", turns: result.value.turns }
+        : refused(session, result);
+    },
+  };
+}
+
+export function turnDiffQuery(
+  session: AppSession,
+  conversationId: string,
+  runId: string,
+  until: TurnUntil,
+) {
+  return {
+    queryKey: turnDiffKey(session.environment.key, conversationId, runId, untilKey(until)),
+    queryFn: async (): Promise<TurnDiffLoad> => {
+      const result = await session.api.getTurnDiff(conversationId, runId, until);
+
+      return result.kind === "ok" ? { kind: "ok", diff: result.value } : refused(session, result);
+    },
+  };
+}
+
+/* one shared read; each row picks its own turn */
+export function useTurnSummary(conversationId: string, runId: string | null): TurnSummary | null {
+  const session = useAppSession();
+  const query = useQuery({
+    ...turnListQuery(session, conversationId),
+    select: (load) =>
+      load.kind === "ok" ? (load.turns.find((turn) => turn.run_id === runId) ?? null) : null,
+  });
+
+  return runId === null ? null : (query.data ?? null);
+}

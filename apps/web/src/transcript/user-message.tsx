@@ -4,6 +4,7 @@ import type { Block } from "../contract/block-contract.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import { MessageAttachments } from "../attachments/message-attachments.tsx";
 import { QueuedMessage } from "../queue/queued-message.tsx";
+import { UserBubbleText } from "../reply-comments/reply-comment-list.tsx";
 import { isSteerStatus } from "../steer/steer-status.ts";
 import { MessageActionRow } from "./message-action-row.tsx";
 import type { TranscriptStore } from "./transcript-store.ts";
@@ -56,7 +57,11 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
       {files.length > 0 && <MessageAttachments refs={files} />}
       {(block.text !== "" || files.length === 0) && (
         <div className="user-bubble" data-find-text="" onPointerUp={reveal.onBubblePointerUp}>
-          {block.text || <span className="muted">Message text is loading…</span>}
+          {block.text ? (
+            <UserBubbleText store={store} blockId={block.block_id} text={block.text} />
+          ) : (
+            <span className="muted">Message text is loading…</span>
+          )}
         </div>
       )}
       <MessageActionRow

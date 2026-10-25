@@ -5,6 +5,7 @@ mod support;
 use serde_json::Value;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::event::Event;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, journal, set_subagents};
 use support::recovery::database;
@@ -60,5 +61,5 @@ async fn v10_settings_events_gain_the_unchanged_default_model() {
         )
         .unwrap();
 
-    assert_eq!((version, indexed), (28, true));
+    assert_eq!((version, indexed), (SCHEMA_VERSION, true));
 }

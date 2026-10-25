@@ -18,6 +18,11 @@ const FileViewerDialog = lazy(() =>
     default: module.FileViewerDialog,
   })),
 );
+const ProjectSearchDialog = lazy(() =>
+  import("../project-search/project-search-dialog.tsx").then((module) => ({
+    default: module.ProjectSearchDialog,
+  })),
+);
 const ImportSessionDialog = lazy(() =>
   import("../import/import-session-dialog.tsx").then((module) => ({
     default: module.ImportSessionDialog,
@@ -32,7 +37,16 @@ export type ShellDialog =
   | { kind: "new-project"; tab?: ProjectTab }
   | { kind: "project-settings"; envKey: string; projectId: string }
   | { kind: "import-session"; envKey: string; projectId: string }
-  | { kind: "file"; envKey: string; conversationId: string; path: string }
+  | {
+      kind: "file";
+      envKey: string;
+      conversationId: string;
+      path: string;
+      line?: number | null;
+      /* closing the viewer returns to the search */
+      fromSearch?: boolean;
+    }
+  | { kind: "project-search"; envKey: string; conversationId: string }
   | {
       kind: "archive";
       envKey: string;
@@ -44,6 +58,7 @@ export type ShellDialog =
 export function AppDialogs(props: {
   dialog: ShellDialog;
   index: WorkspaceIndex;
+  onShow(dialog: ShellDialog): void;
   onClose(): void;
 }): ReactElement | null {
   const { dialog } = props;
@@ -74,6 +89,32 @@ export function AppDialogs(props: {
           envKey={dialog.envKey}
           conversationId={dialog.conversationId}
           path={dialog.path}
+          line={dialog.line}
+          onClose={() =>
+            dialog.fromSearch
+              ? props.onShow({
+                  kind: "project-search",
+                  envKey: dialog.envKey,
+                  conversationId: dialog.conversationId,
+                })
+              : props.onClose()
+          }
+        />
+      )}
+      {dialog.kind === "project-search" && (
+        <ProjectSearchDialog
+          envKey={dialog.envKey}
+          conversationId={dialog.conversationId}
+          onOpenFile={(path, line) =>
+            props.onShow({
+              kind: "file",
+              envKey: dialog.envKey,
+              conversationId: dialog.conversationId,
+              path,
+              line,
+              fromSearch: true,
+            })
+          }
           onClose={props.onClose}
         />
       )}

@@ -1,6 +1,6 @@
 use zenro_contract::checkpoint::ChangeKind;
 
-use super::{MAX_SUMMARY_FILES, Named, join_counts, parse_numstat, parse_status};
+use super::{MAX_SUMMARY_FILES, Named, binary_paths, join_counts, parse_numstat, parse_status};
 
 #[test]
 fn every_change_kind_reads_back_with_renames_carrying_the_old_path() {
@@ -42,4 +42,14 @@ fn a_turn_past_the_row_cap_keeps_the_true_total_so_restore_can_refuse() {
 
     assert_eq!(summary.changes.len(), MAX_SUMMARY_FILES);
     assert_eq!(summary.total, (MAX_SUMMARY_FILES + 3) as u64);
+}
+
+#[test]
+fn only_dash_counts_mark_a_file_binary_so_an_empty_edit_is_not_one() {
+    let out = b"0\t0\tempty.txt\0-\t-\timg.png\0-\t-\t\0old.bin\0new.bin\0";
+    let mut paths: Vec<String> = binary_paths(out).into_iter().collect();
+
+    paths.sort();
+
+    assert_eq!(paths, ["img.png", "new.bin"]);
 }

@@ -32,9 +32,8 @@ use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
 };
-use crate::http::push_routes::{
-    get_push_key, post_push_presence, post_push_subscription, post_push_unsubscribe,
-};
+use crate::http::project_search_routes::project_search_router;
+use crate::http::push_routes::push_router;
 use crate::http::question_routes::post_question_answer;
 use crate::http::queue_routes::{post_edit, post_move, post_steer};
 use crate::http::read_routes::{
@@ -48,6 +47,7 @@ use crate::http::settings_routes::post_settings;
 use crate::http::stash_routes::{
     get_stash, post_stash, post_stash_ack, post_stash_remove, post_stash_take,
 };
+use crate::http::turn_diff_routes::turn_diff_router;
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
 use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
 use crate::http::worktree_routes::{
@@ -129,6 +129,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .merge(git_router())
         .merge(checkpoint_router())
         .merge(rewind_router())
+        .merge(turn_diff_router())
         .route("/worktrees", get(get_worktrees))
         .route(
             "/worktrees/{worktree_id}/remove",
@@ -152,6 +153,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/script-runs/{run_id}/stop", post(post_script_stop))
         .route("/conversations/{id}/files", get(get_files))
         .route("/conversations/{id}/file", get(get_file))
+        .merge(project_search_router())
         .route(
             "/conversations/{id}/agent-commands",
             get(get_agent_commands),
@@ -166,13 +168,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             "/settings/warm-chats",
             get(get_warm_chats).post(post_warm_chats),
         )
-        .route("/push/key", get(get_push_key))
-        .route("/push/subscriptions", post(post_push_subscription))
-        .route(
-            "/push/subscriptions/{subscription_id}/remove",
-            post(post_push_unsubscribe),
-        )
-        .route("/push/presence", post(post_push_presence))
+        .merge(push_router())
         .route("/events", get(get_events))
         .route("/peers", get(get_peers))
         .route(

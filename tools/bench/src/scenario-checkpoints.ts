@@ -88,10 +88,10 @@ export async function openChat(server: ZenroServer, repo: string): Promise<strin
   return chat;
 }
 
-type Edit = (path: string, turn: number) => Promise<void>;
+export type Edit = (path: string, turn: number) => Promise<void>;
 
 /* turns one after another; edits land between turns, as a person's would */
-async function playTurns(
+export async function playTurns(
   server: ZenroServer,
   chat: string,
   log: string[],

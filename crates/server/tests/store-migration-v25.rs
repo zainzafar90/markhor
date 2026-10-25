@@ -6,6 +6,7 @@ use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::timeline::TimelineTurns;
+use zenro_server::SCHEMA_VERSION;
 
 use support::flow::{create_conversation, send_new, wait_status};
 use support::recovery::database;
@@ -42,7 +43,7 @@ async fn a_v24_server_gains_bookmarks_and_keeps_its_chats() {
         })
         .unwrap();
 
-    assert_eq!(version, 28);
+    assert_eq!(version, SCHEMA_VERSION);
     assert_eq!(marked.status, 200);
     assert!(turns.groups[0].bookmarked);
 

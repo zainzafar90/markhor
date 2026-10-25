@@ -1,4 +1,5 @@
 use serde_json::{Value, json};
+use zenro_adapter_fake::FakeAdapter;
 use zenro_contract::block::BlockKind;
 use zenro_contract::ids::{CommandId, ConversationId};
 
@@ -90,7 +91,8 @@ pub async fn user_rows(client: &Client, chat: ConversationId) -> Vec<(String, bo
 }
 
 /* one rewind, its undo and a fork, for the event goldens */
-pub async fn rewind_flow(client: &Client) {
+pub async fn rewind_flow(client: &Client, adapter: &FakeAdapter) {
+    adapter.track_native_turns();
     let (chat, commands) = chat_with_turns(client, 2).await;
     let block = block_id(commands[1]);
     let expected = shown(client, chat).await;

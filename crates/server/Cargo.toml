@@ -26,6 +26,8 @@ hyper-util = { workspace = true }
 libc = { workspace = true }
 p256 = { workspace = true }
 rand_core = { workspace = true }
+regex-automata = { workspace = true }
+regex-syntax = { workspace = true }
 reqwest = { workspace = true }
 rusqlite = { workspace = true, features = ["hooks"] }
 serde = { workspace = true }

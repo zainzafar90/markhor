@@ -4,7 +4,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::http::HeaderValue;
-use tokio::net::TcpListener;
 use tokio::sync::{Notify, watch};
 use tokio::task::JoinHandle;
 use zenro_adapter_fake::Barriers;
@@ -26,11 +25,13 @@ use crate::http::router::build_router;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
+use crate::project_search::index_store::IndexStore;
 use crate::push::{hub::PushHub, watch::watch_events};
 use crate::rewind::Rewinds;
 use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
+use crate::server_start_bind::bind_listener;
 pub use crate::server_start_error::StartError;
 use crate::store::{handle::Store, lock::DataDirLock, lock::lock_data_dir, open::DATABASE_FILE};
 use crate::warm::{chats::WarmChats, reaper::reap_warm_chats};
@@ -120,6 +121,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         push: push.clone(),
         scripts: scripts.clone(),
         files: FileCache::default(),
+        search_index: IndexStore::default(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),
@@ -134,16 +136,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         },
     });
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
-    let listener = TcpListener::bind(config.bind)
-        .await
-        .map_err(|error| StartError::Bind {
-            addr: config.bind,
-            error,
-        })?;
-    let addr = listener.local_addr().map_err(|error| StartError::Bind {
-        addr: config.bind,
-        error,
-    })?;
+    let (listener, addr) = bind_listener(config.bind).await?;
 
     let mut http_shutdown = shutdown_rx.clone();
     let serve = tokio::spawn(async move {

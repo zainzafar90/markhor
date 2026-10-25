@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -141,6 +141,11 @@ impl Checkpoints {
         {
             tracing::error!(run_id = %subject.run_id, %error, "checkpoint row not recorded");
         }
+    }
+
+    /* turns whose start is saved and whose end is not yet */
+    pub(super) fn running(&self) -> HashSet<RunId> {
+        self.runs().keys().copied().collect()
     }
 
     pub(super) fn chat_lock(&self, chat: ConversationId) -> Arc<AsyncMutex<()>> {

@@ -76,6 +76,9 @@ mod notes;
 #[path = "process/process-module.rs"]
 mod process;
 
+#[path = "project-search/project-search-module.rs"]
+mod project_search;
+
 #[path = "queue/queue-module.rs"]
 mod queue;
 
@@ -175,6 +178,8 @@ mod server_app;
 mod server_running;
 #[path = "server-start.rs"]
 mod server_start;
+#[path = "server-start-bind.rs"]
+mod server_start_bind;
 #[path = "server-start-error.rs"]
 mod server_start_error;
 
@@ -184,3 +189,4 @@ pub use project::paths::WorkspaceRoots;
 pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
 pub use server_start::{RunningServer, ServerConfig, StartError, start_server};
+pub use store::schema::SCHEMA_VERSION;

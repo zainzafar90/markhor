@@ -81,6 +81,24 @@ pub struct GitPrBody {
 pub struct GitMergeBody {
     #[serde(default, skip_serializing_if = "is_false")]
     pub confirmed: bool,
+    /* none means the remembered or default method */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub method: Option<MergeMethod>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MergeMethod {
+    Merge,
+    Squash,
+    Rebase,
+}
+
+/* what the repo allows now, and the method a plain press uses */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GitMergeOptions {
+    pub allowed: Vec<MergeMethod>,
+    pub default: MergeMethod,
 }
 
 /* switch and new branch share it */

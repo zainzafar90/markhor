@@ -1,0 +1,43 @@
+.split-buttons {
+  display: inline-flex;
+}
+
+.split-main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.split-caret {
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* its own row, so a 375px bar never clips it */
+.split-menu {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  padding: var(--space-1) 0;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+}
+
+.split-item {
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  background: none;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.split-item:hover,
+.split-item[aria-pressed="true"] {
+  background: var(--bg-hover);
+}
+
+.split-item[aria-pressed="true"]::after {
+  content: " ✓";
+}

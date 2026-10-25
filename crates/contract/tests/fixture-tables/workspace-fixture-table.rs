@@ -2,7 +2,8 @@ use zenro_contract::browse::BrowsePage;
 use zenro_contract::folder_files::{FileText, FolderFiles};
 use zenro_contract::git::{DiffReply, PublishBody, PublishReply};
 use zenro_contract::git_action::{
-    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBody, GitPrBody, GitPushBody,
+    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBody, GitMergeOptions, GitPrBody,
+    GitPushBody,
 };
 use zenro_contract::git_status::{GitBranchList, GitStatusReply};
 use zenro_contract::project::{
@@ -12,6 +13,7 @@ use zenro_contract::project_script::{
     ProjectScripts, ScriptRunList, ScriptRunReply, SetProjectScripts, StartScriptRun,
 };
 use zenro_contract::reply::ErrorReply;
+use zenro_contract::turn_diff::{TurnDiffReply, TurnList, TurnPatchReply};
 use zenro_contract::worktree::{RemoveWorktreeReply, WorktreeList};
 use zenro_contract::write::{ArchiveConversation, ArchiveReply, CreateConversation};
 
@@ -85,6 +87,15 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
         "reply-checkpoint-restore-done",
         assert_round_trip::<RestoreDone>,
     ),
+    ("reply-turn-list", assert_round_trip::<TurnList>),
+    ("reply-turn-diff", assert_round_trip::<TurnDiffReply>),
+    ("reply-turn-diff-now", assert_round_trip::<TurnDiffReply>),
+    ("reply-turn-diff-range", assert_round_trip::<TurnDiffReply>),
+    ("reply-turn-patch", assert_round_trip::<TurnPatchReply>),
+    (
+        "reply-turn-patch-too-large",
+        assert_round_trip::<TurnPatchReply>,
+    ),
     ("reply-git-status", assert_round_trip::<GitStatusReply>),
     (
         "reply-git-status-detached",
@@ -94,7 +105,15 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("git-push-request", assert_round_trip::<GitPushBody>),
     ("git-pr-request", assert_round_trip::<GitPrBody>),
     ("git-merge-request", assert_round_trip::<GitMergeBody>),
+    (
+        "git-merge-request-squash",
+        assert_round_trip::<GitMergeBody>,
+    ),
     ("git-branch-request", assert_round_trip::<GitBranchBody>),
+    (
+        "reply-git-merge-options",
+        assert_round_trip::<GitMergeOptions>,
+    ),
     (
         "publish-request-confirmed",
         assert_round_trip::<PublishBody>,

@@ -38,9 +38,22 @@ mod snapshot;
 mod store;
 #[path = "checkpoint-summary.rs"]
 mod summary;
+#[path = "checkpoint-turn-diff.rs"]
+mod turn_diff;
+#[path = "checkpoint-turn-files.rs"]
+mod turn_files;
+#[path = "checkpoint-turn-list.rs"]
+mod turn_list;
+#[path = "checkpoint-turn-patch.rs"]
+mod turn_patch;
+#[path = "checkpoint-turn-span.rs"]
+mod turn_span;
+#[path = "checkpoint-turn-state.rs"]
+mod turn_state;
 #[path = "checkpoint-untracked.rs"]
 mod untracked;
 #[path = "checkpoint-untracked-list.rs"]
 mod untracked_list;
 
 pub use service::Checkpoints;
+pub use turn_patch::PatchAsk;

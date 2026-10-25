@@ -71,6 +71,23 @@ export const CHECKPOINTS_METHOD = [
   "- **Server RSS:** `ps -o rss=` every 10 ms during the turns, against a sample taken before the first.",
 ];
 
+/* --group project-search: S26 */
+export const PROJECT_SEARCH_METHOD = [
+  "- **Project search group (S26):** no browser. A fresh `zenro serve --harness fake`, one committed repo " +
+    "under `$HOME` (12 lines per file, the common word on every line, the rare word in five files) and " +
+    "one project chat. Times are node's wall clock from the GET to the whole body read, so paint time " +
+    "is not included. The first search follows the repo write and server start; the page cache is not " +
+    "purged, so it is not the cold gate. It starts the folder index, which the git scan stands in for " +
+    "until it is ready. The warm gates run after the warm call reports ready.",
+  "- **Index:** build time is the first search until the warm call says ready (polled every 50 ms, " +
+    "while the aborts run). Index memory is server RSS after the build minus before the first search. " +
+    "Idle cost is the server's CPU time (`ps -o cputime=`) over 5 quiet seconds with the index live.",
+  "- **Aborts:** during the build, a scan already running git (aborted at 350 ms, past the index wait) " +
+    "is stopped; 400 ms later `pgrep -P <server>` must list no git process. Any survivor fails the gate.",
+  "- **Server RSS:** `ps -o rss=` every 10 ms during the warm searches, against a sample taken once " +
+    "the index is built.",
+];
+
 /* --group input: S9 steer, S10 attachments */
 export const INPUT_METHOD = [
   "- **Input group (S9, S10):** Chromium only, a fresh `zenro serve --harness fake` per scenario (the " +

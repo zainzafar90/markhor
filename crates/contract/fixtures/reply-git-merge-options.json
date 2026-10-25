@@ -1,0 +1,4 @@
+{
+  "allowed": ["squash", "rebase"],
+  "default": "squash"
+}
