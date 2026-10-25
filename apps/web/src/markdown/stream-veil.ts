@@ -1,22 +1,23 @@
 import {
   chunksAfterChange,
+  commonPrefix,
   nextEmaMs,
-  stepChunks,
   VEIL_EMA_SEED_MS,
   veilDurationMs,
-  veilStep,
-  type VeilChunk,
 } from "./stream-veil-math.ts";
-import { flatText, rangeOf } from "./stream-veil-text.ts";
-
-/* matches the ::highlight(stream-veil-N) rules */
-const STEPS = 8;
+import type { TextIndex } from "./stream-veil-index.ts";
+import {
+  advanceLit,
+  clearLit,
+  relitAfterChange,
+  VEIL_STEPS,
+  type LitChunk,
+} from "./stream-veil-paint.ts";
+import { indexText, rangeOf, reindexText } from "./stream-veil-text.ts";
 
 type Tracker = {
-  text: string;
-  chunks: VeilChunk[];
-  /* by chunk start: steps copy the chunks */
-  ranges: Map<number, Range>;
+  index: TextIndex<Text>;
+  lit: LitChunk<Range>[];
   emaMs: number;
   lastAppend: number | null;
   observing: boolean;
@@ -26,11 +27,11 @@ const trackers = new Set<Tracker>();
 
 let steps: Highlight[] | null = null;
 
-let lastFrame: number | null = null;
+let painting = false;
 
 function veilSteps(): Highlight[] {
   if (steps === null) {
-    steps = Array.from({ length: STEPS }, (_, index) => {
+    steps = Array.from({ length: VEIL_STEPS }, (_, index) => {
       const highlight = new Highlight();
 
       CSS.highlights.set(`stream-veil-${index}`, highlight);
@@ -42,104 +43,106 @@ function veilSteps(): Highlight[] {
 }
 
 function paint(now: number): void {
-  const elapsed = lastFrame === null ? 0 : now - lastFrame;
-  const shown = veilSteps();
-
-  lastFrame = now;
-  shown.forEach((highlight) => highlight.clear());
+  let fading = false;
 
   for (const tracker of trackers) {
-    tracker.chunks = stepChunks(tracker.chunks, elapsed);
+    if (tracker.lit.length > 0) {
+      tracker.lit = advanceLit<Range>(tracker.lit, now, veilSteps());
+    }
 
-    if (!tracker.observing && tracker.chunks.length === 0) {
+    if (!tracker.observing && tracker.lit.length === 0) {
       trackers.delete(tracker);
     }
 
-    for (const chunk of tracker.chunks) {
-      const range = tracker.ranges.get(chunk.start);
-
-      if (range) {
-        shown[veilStep(chunk.progress, STEPS)]?.add(range);
-      }
-    }
+    fading ||= tracker.lit.length > 0;
   }
 
-  if ([...trackers].some((tracker) => tracker.chunks.length > 0)) {
+  painting = fading;
+
+  if (fading) {
     requestAnimationFrame(paint);
-  } else {
-    lastFrame = null;
   }
 }
 
 function startPainting(): void {
-  if (lastFrame === null) {
-    lastFrame = performance.now();
+  if (!painting) {
+    painting = true;
     requestAnimationFrame(paint);
   }
 }
 
-function onChange(tracker: Tracker, root: Element): void {
-  const flat = flatText(root);
-  const now = performance.now();
+function onChange(tracker: Tracker, root: Element, records: readonly MutationRecord[]): void {
+  const previousLength = tracker.index.length;
+  const change = reindexText(tracker.index, root, records);
 
-  if (flat.text === tracker.text) {
+  if (change === null) {
     return;
   }
 
-  if (flat.text.length > tracker.text.length && tracker.lastAppend !== null) {
+  const now = performance.now();
+  const kept = change.from + commonPrefix(change.before, change.after);
+  const length = tracker.index.length;
+  const grew = length > previousLength;
+
+  if (grew && tracker.lastAppend !== null) {
     tracker.emaMs = nextEmaMs(tracker.emaMs, now - tracker.lastAppend);
   }
 
-  tracker.lastAppend = now;
-  tracker.chunks = chunksAfterChange(
-    tracker.chunks,
-    tracker.text,
-    flat.text,
-    veilDurationMs(tracker.emaMs),
-  );
-  tracker.text = flat.text;
-  tracker.ranges = new Map();
-
-  for (const chunk of tracker.chunks) {
-    const range = rangeOf(flat, chunk.start, chunk.end);
-
-    if (range) {
-      tracker.ranges.set(chunk.start, range);
-      /* veiled from its first painted frame */
-      veilSteps()[veilStep(chunk.progress, STEPS)]?.add(range);
-    }
+  if (kept < previousLength || length > kept) {
+    tracker.lastAppend = now;
   }
 
-  startPainting();
+  const chunks = chunksAfterChange(
+    tracker.lit.map((entry) => entry.chunk),
+    kept,
+    length,
+    veilDurationMs(tracker.emaMs),
+    now,
+  );
+
+  /* veiled from its first painted frame */
+  tracker.lit = relitAfterChange<Range>(
+    tracker.lit,
+    chunks,
+    change.from,
+    (chunk) => rangeOf(tracker.index, chunk.start, chunk.end),
+    veilSteps(),
+  );
+
+  if (tracker.lit.length > 0) {
+    startPainting();
+  }
 }
 
 export function canVeil(): boolean {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  return !reduced && typeof Highlight === "function" && "highlights" in CSS;
+  return typeof Highlight === "function" && "highlights" in CSS;
 }
 
 /* fades appended text in; text already shown stays */
 export function veilStream(root: Element): () => void {
   const tracker: Tracker = {
-    text: flatText(root).text,
-    chunks: [],
-    ranges: new Map(),
+    index: indexText(root),
+    lit: [],
     emaMs: VEIL_EMA_SEED_MS,
     lastAppend: null,
     observing: true,
   };
-  const observer = new MutationObserver(() => onChange(tracker, root));
+  const observer = new MutationObserver((records) => onChange(tracker, root, records));
 
   trackers.add(tracker);
   observer.observe(root, { subtree: true, childList: true, characterData: true });
 
-  /* the last chunks finish fading */
+  /* fades finish, unless motion was turned off */
   return () => {
     observer.disconnect();
     tracker.observing = false;
 
-    if (tracker.chunks.length === 0) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      clearLit(tracker.lit, veilSteps());
+      tracker.lit = [];
+    }
+
+    if (tracker.lit.length === 0) {
       trackers.delete(tracker);
     }
   };
