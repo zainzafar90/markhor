@@ -7,10 +7,12 @@ use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, Command};
 
 use crate::support::client::Client;
+use crate::support::fake_groups::FakeGroups;
 
 pub struct Binary {
     pub child: Child,
     pub client: Client,
+    pub fake_groups: FakeGroups,
 }
 
 fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
@@ -21,6 +23,8 @@ fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
         .arg(data_dir)
         .args(args)
         .env("NO_COLOR", "1")
+        /* fakes outlive a killed server, not the test */
+        .env("ZENRO_TEST_OWNER_PID", std::process::id().to_string())
         .kill_on_drop(true);
 
     for (name, value) in envs {
@@ -36,7 +40,9 @@ pub async fn spawn_zenro(data_dir: &Path) -> Binary {
 
 /* parses addr and token from the open url */
 pub async fn spawn_zenro_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Binary {
+    let fake_groups = FakeGroups::new();
     let mut child = zenro(data_dir, args, envs)
+        .env("ZENRO_TEST_FAKE_GROUPS", fake_groups.path())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
@@ -57,6 +63,7 @@ pub async fn spawn_zenro_with(data_dir: &Path, args: &[&str], envs: &[(&str, &Pa
 
     Binary {
         child,
+        fake_groups,
         client: Client {
             addr: addr.parse().unwrap(),
             token: Some(token.to_owned()),

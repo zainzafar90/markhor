@@ -19,5 +19,7 @@ mod steer;
 mod steer_gap;
 mod turn;
 mod warm;
+#[path = "warm-barrier.rs"]
+mod warm_barrier;
 #[path = "warm-parked.rs"]
 mod warm_parked;
