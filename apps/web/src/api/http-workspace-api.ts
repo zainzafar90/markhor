@@ -7,9 +7,15 @@ import { readGitBranchList, readGitStatusReply } from "../contract/git-status-co
 import { readProjectList, readProjectReply } from "../contract/project-contract.ts";
 import { readOkReply } from "../contract/reply-contract.ts";
 import { readTurnDiffReply, readTurnList, type TurnUntil } from "../contract/turn-diff-contract.ts";
+import { readTurnPatchReply } from "../contract/turn-patch-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "../contract/worktree-contract.ts";
 import { json, type HttpCall } from "./http-call.ts";
-import { BROWSE_PAGE_LIMIT, PROJECT_PAGE_LIMIT, type WorkspaceApi } from "./workspace-api.ts";
+import {
+  BROWSE_PAGE_LIMIT,
+  PROJECT_PAGE_LIMIT,
+  type TurnPatchRequest,
+  type WorkspaceApi,
+} from "./workspace-api.ts";
 
 /* client waits past the server's git timeouts */
 const GIT_MS = 60_000;
@@ -32,6 +38,20 @@ function pageQuery(q: string, cursor: string | null, limit: number): URLSearchPa
 
 function untilParam(until: TurnUntil): string {
   return until.kind === "run" ? encodeURIComponent(until.run_id) : until.kind;
+}
+
+function patchQuery(until: TurnUntil, file: TurnPatchRequest): URLSearchParams {
+  const query = new URLSearchParams({ to: untilParam(until), path: file.path });
+
+  if (file.oldPath !== null) {
+    query.set("old_path", file.oldPath);
+  }
+
+  if (file.tree !== null) {
+    query.set("tree", file.tree);
+  }
+
+  return query;
 }
 
 export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
@@ -96,6 +116,15 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
         json(readTurnDiffReply),
         undefined,
         GIT_MS,
+      ),
+    getTurnPatch: (conversationId, runId, until, file, signal) =>
+      call(
+        "GET",
+        `${chat(conversationId, `turn-diffs/${id(runId)}/patch`)}?${patchQuery(until, file)}`,
+        json(readTurnPatchReply),
+        undefined,
+        GIT_MS,
+        signal,
       ),
     publish: (conversationId, body) =>
       call("POST", chat(conversationId, "publish"), json(readPublishReply), body, PUBLISH_MS),

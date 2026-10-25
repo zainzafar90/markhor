@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { TurnSummary } from "../contract/turn-diff-contract.ts";
 import {
+  chatSpan,
   laterTurns,
   latestLabel,
   parseScope,
@@ -77,12 +78,52 @@ test("a range offers only finished turns after the first", () => {
   );
 });
 
+test("this chat starts at the first turn and reads to now while a turn runs", () => {
+  const live = resolveScope({ kind: "chat" }, [turn(1), turn(2, "running")]);
+
+  assert.equal(live.kind === "turn" && live.turn.number, 1);
+  assert.deepEqual(live.kind === "turn" && live.until, { kind: "now" });
+  assert.equal(live.kind === "turn" && live.chat?.endsAt, null);
+});
+
+test("an idle chat stops at the end of its newest finished turn, a stored tree", () => {
+  const idle = resolveScope({ kind: "chat" }, TURNS);
+
+  assert.deepEqual(idle.kind === "turn" && idle.until, { kind: "run", run_id: TURNS[2]?.run_id });
+  assert.equal(idle.kind === "turn" && idle.chat?.endsAt, 3);
+});
+
+test("a chat of one finished turn is just that turn's end", () => {
+  const single = resolveScope({ kind: "chat" }, [turn(1)]);
+
+  assert.deepEqual(single.kind === "turn" && single.until, { kind: "end" });
+});
+
+test("this chat starts at the first turn that kept a start, not at a pruned one", () => {
+  const pruned = resolveScope({ kind: "chat" }, [turn(1, "dropped"), turn(2), turn(3)]);
+
+  assert.equal(pruned.kind === "turn" && pruned.turn.number, 2);
+});
+
+test("an idle chat whose newest turn has no end reads to now instead", () => {
+  const crashed = resolveScope({ kind: "chat" }, [turn(1), turn(2, "unfinished")]);
+
+  assert.deepEqual(crashed.kind === "turn" && crashed.until, { kind: "now" });
+});
+
+test("this chat is not offered when no turn kept a start", () => {
+  assert.equal(chatSpan([turn(1, "not_saved"), turn(2, "dropped")]), null);
+  assert.equal(chatSpan([]), null);
+  assert.deepEqual(resolveScope({ kind: "chat" }, []), { kind: "none" });
+});
+
 test("picker values round trip, and anything unknown falls back to all changes", () => {
   const scope = parseScope("turn:abc");
 
   assert.deepEqual(scope, { kind: "turn", runId: "abc", through: { kind: "same" } });
   assert.equal(scopeValue(scope), "turn:abc");
   assert.deepEqual(parseScope("latest"), { kind: "latest" });
+  assert.deepEqual(parseScope(scopeValue({ kind: "chat" })), { kind: "chat" });
   assert.deepEqual(parseScope("nonsense"), { kind: "all" });
   assert.deepEqual(parseThrough(throughValue({ kind: "run", runId: "x" })), {
     kind: "run",

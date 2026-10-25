@@ -1,18 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ReactElement } from "react";
+import { useEffect, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
 import { EMPTY_FRAME, StateArt } from "../art/state-art.tsx";
 import type { DiffReply } from "../contract/git-contract.ts";
-import { diffKey, turnDiffsKey } from "../environments/env-query-keys.ts";
+import { diffKey, turnDiffsKey, turnPatchesKey } from "../environments/env-query-keys.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { DiffCounts } from "./changes-card.tsx";
 import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
 import { DiffFiles } from "./diff-files.tsx";
 import { DiffScopePicker } from "./diff-scope-picker.tsx";
 import { useDiffScope, setDiffScope } from "./diff-scope-store.ts";
-import { resolveScope } from "./diff-scope.ts";
+import { resolveScope, shownTurns } from "./diff-scope.ts";
 import { diffNotices } from "./diff-summary.ts";
 import { TurnScopeBody } from "./turn-scope-body.tsx";
 import { diffQuery } from "./use-diff.ts";
@@ -76,9 +76,16 @@ export function DiffPane(props: {
   const client = useQueryClient();
   const scope = useDiffScope(props.conversationId);
   const turnRows = useQuery(turnListQuery(session, props.conversationId));
-  const turns = turnRows.data?.kind === "ok" ? turnRows.data.turns : [];
+  const turns = shownTurns(turnRows.data?.kind === "ok" ? turnRows.data.turns : []);
   const resolved = resolveScope(scope, turns);
   const envKey = session.environment.key;
+
+  /* patches are cached for this pane's life only */
+  useEffect(() => {
+    const key = turnPatchesKey(envKey, props.conversationId);
+
+    return () => client.removeQueries({ queryKey: key });
+  }, [client, envKey, props.conversationId]);
 
   function refresh(): void {
     void client.invalidateQueries({ queryKey: diffKey(envKey, props.conversationId) });
@@ -129,6 +136,7 @@ export function DiffPane(props: {
               envLabel={props.envLabel}
               turn={resolved.turn}
               until={resolved.until}
+              chat={resolved.chat}
             />
           )}
           {resolved.kind === "none" && turnRows.isPending && (

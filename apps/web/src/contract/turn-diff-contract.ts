@@ -1,5 +1,5 @@
 import { fail, readExact, readTag, readUuid, type Reader } from "./contract-reader.ts";
-import { readDiffFile, type DiffFile } from "./git-contract.ts";
+import { readTurnFile, type TurnFile } from "./turn-patch-contract.ts";
 
 const STATES = ["ready", "running", "stand_in", "unfinished", "not_saved", "dropped"] as const;
 const REASONS = ["not_git", "no_project", "timed_out", "too_big", "failed"] as const;
@@ -36,7 +36,9 @@ export type TurnDiffReply = {
   until: TurnUntil;
   stands_in: boolean;
   head_moved: HeadMove | null;
-  files: DiffFile[];
+  /* the end tree; a now diff's patches are read against it */
+  tree: string;
+  files: TurnFile[];
   total_files: number;
   additions: number;
   deletions: number;
@@ -124,6 +126,7 @@ export function readTurnDiffReply(value: unknown): TurnDiffReply {
     "until",
     "stands_in",
     "head_moved",
+    "tree",
     "files",
     "total_files",
     "additions",
@@ -140,7 +143,8 @@ export function readTurnDiffReply(value: unknown): TurnDiffReply {
     until: readUntil(diff.raw("until"), "turn_diff.until"),
     stands_in: diff.bool("stands_in"),
     head_moved: readHeadMove(diff, "turn_diff"),
-    files: diff.list("files").map((item, index) => readDiffFile(item, `turn_diff.files[${index}]`)),
+    tree: diff.str("tree"),
+    files: diff.list("files").map((item, index) => readTurnFile(item, `turn_diff.files[${index}]`)),
     total_files: diff.uint("total_files"),
     additions: diff.uint("additions"),
     deletions: diff.uint("deletions"),

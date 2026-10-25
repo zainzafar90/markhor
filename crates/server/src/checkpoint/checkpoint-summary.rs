@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use zenro_contract::checkpoint::{ChangeKind, FileChange};
 
@@ -13,6 +13,8 @@ pub struct Summary {
     pub changes: Vec<FileChange>,
     /* every changed path, kept or not */
     pub total: u64,
+    /* new paths git read as binary; their counts stay 0/0 */
+    pub binary: HashSet<String>,
 }
 
 /* start tree to end tree; renames are detected, binaries count 0/0 */
@@ -28,7 +30,11 @@ pub async fn summarize(
     let numstat = store.ok(&counts, None, deadline);
     let (status, numstat) = tokio::try_join!(status, numstat)?;
 
-    Ok(join_counts(parse_status(&status), parse_numstat(&numstat)))
+    let mut summary = join_counts(parse_status(&status), parse_numstat(&numstat));
+
+    summary.binary = binary_paths(&numstat);
+
+    Ok(summary)
 }
 
 type Named = (ChangeKind, Option<String>, String);
@@ -59,10 +65,10 @@ pub fn parse_status(out: &[u8]) -> Vec<Named> {
     named
 }
 
-/* keyed by the new path */
-pub fn parse_numstat(out: &[u8]) -> HashMap<String, (u64, u64)> {
+/* by the new path; None counts mean binary */
+fn numstat_records(out: &[u8]) -> Vec<(String, Option<(u64, u64)>)> {
     let mut parts = out.split(|byte| *byte == 0).map(text);
-    let mut counts = HashMap::new();
+    let mut records = Vec::new();
 
     while let Some(head) = parts.next() {
         let mut fields = head.splitn(3, '\t');
@@ -78,13 +84,25 @@ pub fn parse_numstat(out: &[u8]) -> HashMap<String, (u64, u64)> {
             path.to_owned()
         };
 
-        counts.insert(
-            key,
-            (added.parse().unwrap_or(0), deleted.parse().unwrap_or(0)),
-        );
+        records.push((key, added.parse().ok().zip(deleted.parse().ok())));
     }
 
-    counts
+    records
+}
+
+/* keyed by the new path */
+pub fn parse_numstat(out: &[u8]) -> HashMap<String, (u64, u64)> {
+    numstat_records(out)
+        .into_iter()
+        .map(|(path, counts)| (path, counts.unwrap_or((0, 0))))
+        .collect()
+}
+
+fn binary_paths(out: &[u8]) -> HashSet<String> {
+    numstat_records(out)
+        .into_iter()
+        .filter_map(|(path, counts)| counts.is_none().then_some(path))
+        .collect()
 }
 
 fn join_counts(named: Vec<Named>, counts: HashMap<String, (u64, u64)>) -> Summary {
@@ -105,7 +123,11 @@ fn join_counts(named: Vec<Named>, counts: HashMap<String, (u64, u64)>) -> Summar
         })
         .collect();
 
-    Summary { changes, total }
+    Summary {
+        changes,
+        total,
+        binary: HashSet::new(),
+    }
 }
 
 fn text(bytes: &[u8]) -> String {

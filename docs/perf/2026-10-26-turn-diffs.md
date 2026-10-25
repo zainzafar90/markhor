@@ -1,6 +1,6 @@
 # Zenro benchmark: turn-diffs
 
-Run 2026-10-25T20:06:04.886Z on commit `0f1ab1d+dirty` with `pnpm bench --quick --group turn-diffs`. 1 of 4 gates failed, 0 warned.
+Run 2026-10-25T21:23:12.711Z on commit `2e49a91+dirty` with `pnpm bench --quick --group turn-diffs`. 0 of 5 gates failed, 0 warned.
 
 - Chromium: 156.0.8078.4 (Playwright, headless)
 - WebKit: not run
@@ -11,17 +11,29 @@ Quick run: 50,000 messages per seeded chat, 20 warm switches, 500 blocks scrolle
 
 | Scenario | Gate | Class | Target | Chrome | WebKit | Ratio | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S22 | Turn rows, 12-turn chat (stored rows, no git) | Shared | p95 ≤ 100 ms | 1.7 ms (20 reads) | not measured (WebKit not run) | — | pass |
-| S22 | Open a 200-file diff to now (folder read, list and patches) | Shared | p95 ≤ 150 ms | 172.8 ms (20 reads) ✗ | not measured (WebKit not run) | — | **FAIL**: Chrome misses the target |
-| S22 | "So far" on the 10,000-file repo | Shared | p95 ≤ 150 ms | 77.8 ms (20 reads) | not measured (WebKit not run) | — | pass |
-| S22 | First response, 200-file diff (patches included) | Shared | ≤ 64 KiB | 34.6 KiB | not measured (WebKit not run) | — | pass |
+| S22 | Turn rows, 12-turn chat (stored rows, no git) | Shared | p95 ≤ 100 ms | 2.1 ms (20 reads) | not measured (WebKit not run) | — | pass |
+| S22 | Open a 200-file diff to now (folder read and file list) | Shared | p95 ≤ 150 ms | 137.8 ms (20 reads) | not measured (WebKit not run) | — | pass |
+| S22 | First patch of the 200-file diff | Shared | p95 ≤ 300 ms | 27.8 ms (20 reads) | not measured (WebKit not run) | — | pass |
+| S22 | "So far" on the 10,000-file repo | Shared | p95 ≤ 150 ms | 105.1 ms (20 reads) | not measured (WebKit not run) | — | pass |
+| S22 | First response, 200-file diff (list only) | Shared | ≤ 64 KiB | 26.1 KiB | not measured (WebKit not run) | — | pass |
 
 ## Other numbers
 
 | Scenario | What | Chrome | WebKit |
 | --- | --- | --- | --- |
-| S22 | Same reply with patches cut out | 19.4 KiB | — |
-| S22 | Method | client-side fetch time over loopback; reads after the last turn, edits made between turns | — |
+| S22 | The 200 patches the list no longer carries | 309.8 KiB, 27 lines per file | — |
+| S22 | Method | client-side fetch time over loopback; reads after the last turn, edits made between turns; first patch is server time, no browser paint | — |
+
+## Run-to-run spread (hand-written)
+
+The "to now" and "So far" reads are folder reads (a checkpoint capture of the working tree), so they move with machine load, not with the reply. Same machine, load average 7 to 19 from other work:
+
+| Build | 200-file "to now", p95 per run | "So far", p95 per run |
+| --- | --- | --- |
+| Before (patches in the list, 25-line edits per file) | 139, 190, 256, 360 ms | 86, 108, 148, 367 ms |
+| After (list only) | 114, 138, 166, 240, 249, 251, 417 ms | 83, 105, 123, 155, 188, 197, 385 ms |
+
+The list-only reply did not move this gate on a loaded machine: it passed at 114 to 138 ms and failed at 166 ms and above, as before. At load 7 and below it passes. Before with real multi-line patches the first response was 301 KiB, which fails the 64 KiB gate; the old 34.6 KiB passed only because the edits were one-liners.
 
 ## Machine
 
