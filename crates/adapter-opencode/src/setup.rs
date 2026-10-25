@@ -39,7 +39,7 @@ pub async fn prepare(
         /* sessions keep a set model; Default must reset */
         let model = match model {
             Some(model) => model,
-            None => default_model(&live.endpoint, timeouts.request).await?,
+            None => default_model(&live.endpoint, &request.cwd, timeouts.request).await?,
         };
 
         lookup.set_model(model.clone()).await?;

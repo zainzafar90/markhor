@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote
 
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import held, hold, settle, signal  # noqa: E402
@@ -128,7 +129,9 @@ class Handler(BaseHTTPRequestHandler):
         if parts == ["api", "info"]:
             return self.reply(200, {"version": "2.0.32", "pid": os.getpid(), "urls": [], "paths": {"tmp": "/tmp"}})
         if parts == ["api", "model", "default"]:
-            return self.reply(200, {"data": {"providerID": "opencode", "id": "base"}})
+            # like OpenCode: no directory means the server's own folder
+            folder = unquote(self.headers.get("x-opencode-directory") or os.getcwd())
+            return self.reply(200, {"data": {"providerID": "opencode", "id": conf.get("defaults", {}).get(folder, "base")}})
         if parts == ["api", "event"]:
             return self.stream()
         if parts == ["api", "session"] and method == "POST":

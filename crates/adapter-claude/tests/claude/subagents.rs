@@ -31,7 +31,7 @@ fn without_session(args: &[String]) -> Vec<String> {
 fn request(fake: &FakeClaude, resume: bool, subagents: Subagents) -> TurnRequest {
     TurnRequest {
         subagents,
-        ..fake.request(resume, None)
+        ..fake.request(resume, Some("opus"))
     }
 }
 

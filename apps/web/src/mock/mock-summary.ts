@@ -6,6 +6,7 @@ import type {
 import { hasPendingMockApproval } from "./mock-approval.ts";
 import { hasPendingMockQuestion } from "./mock-question.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
+import { mockSettingsRevision } from "./mock-models.ts";
 
 /* a pending approval or question outranks running */
 function statusOf(journal: MockJournal, conversation: MockConversation): ConversationStatus {
@@ -60,6 +61,7 @@ function summaryOf(journal: MockJournal, conversation: MockConversation): Conver
     queue_paused_reason: conversation.pausedReason,
     harness: conversation.harness,
     default_model: conversation.defaultModel,
+    settings_revision: mockSettingsRevision(journal, conversation.id),
     attention: attentionOf(journal, conversation, status),
     project_id: conversation.projectId,
     worktree_id: conversation.worktreeId,

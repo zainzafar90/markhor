@@ -8,9 +8,15 @@ use crate::http::Endpoint;
 
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
 
-async fn read(endpoint: &Endpoint, path: &str, limit: Duration) -> Result<Value, String> {
+/* no directory: OpenCode uses its server's folder */
+async fn read(
+    endpoint: &Endpoint,
+    path: &str,
+    directory: Option<&str>,
+    limit: Duration,
+) -> Result<Value, String> {
     let reply = endpoint
-        .call("GET", path, None, None, limit)
+        .call("GET", path, directory, None, limit)
         .await
         .map_err(|error| format!("could not list OpenCode models: {error}"))?;
 
@@ -19,15 +25,19 @@ async fn read(endpoint: &Endpoint, path: &str, limit: Duration) -> Result<Value,
 
 /* GET /api/model and /api/model/default; read-only */
 pub async fn list_models(endpoint: &Endpoint, limit: Duration) -> Result<Vec<ModelInfo>, String> {
-    let all = read(endpoint, "/api/model", limit).await?;
-    let default = read(endpoint, "/api/model/default", limit).await?;
+    let all = read(endpoint, "/api/model", None, limit).await?;
+    let default = read(endpoint, "/api/model/default", None, limit).await?;
 
     parse_models(&all, &default)
 }
 
-/* the agent's configured model, as set_model takes it */
-pub async fn default_model(endpoint: &Endpoint, limit: Duration) -> Result<Value, String> {
-    let reply = read(endpoint, "/api/model/default", limit).await?;
+/* the chat folder's configured model, as set_model takes it */
+pub async fn default_model(
+    endpoint: &Endpoint,
+    directory: &str,
+    limit: Duration,
+) -> Result<Value, String> {
+    let reply = read(endpoint, "/api/model/default", Some(directory), limit).await?;
 
     default_ref(&reply).ok_or_else(|| "OpenCode reports no default model".to_owned())
 }

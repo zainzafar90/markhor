@@ -16,14 +16,18 @@ export function sendModel(saved: string | null, change: ModelChange): string | n
   return saved === null ? null : shownModel(saved, change);
 }
 
-export function changeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): ModelChange {
-  const reason = describeFailure(result);
+function failureCopy(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): string {
+  if (result.kind === "unknown" || result.error.error === "persistence_failed") {
+    return `Model may not have changed (${describeFailure(result)}). Try again.`;
+  }
 
-  return {
-    kind: "failed",
-    message:
-      result.kind === "unknown"
-        ? `Model may not have changed (${reason}). Try again.`
-        : `Model not changed: ${reason}`,
-  };
+  if (result.error.error === "settings_conflict") {
+    return "Model not changed: it was changed elsewhere first.";
+  }
+
+  return `Model not changed: ${describeFailure(result)}`;
+}
+
+export function changeFailure(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): ModelChange {
+  return { kind: "failed", message: failureCopy(result) };
 }
