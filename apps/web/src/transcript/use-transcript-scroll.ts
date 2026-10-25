@@ -1,8 +1,8 @@
 import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
-import type { GroupSlot } from "./tool-groups.ts";
 import { keepsFollowing, type FollowState } from "./transcript-follow.ts";
+import { rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
 import { useTranscriptFocus } from "./use-transcript-focus.ts";
@@ -18,7 +18,7 @@ const ESTIMATES: Record<string, number> = {
   apr: 150,
 };
 
-type Anchor = { key: string; offset: number; firstKey: string | undefined };
+type Anchor = { blockId: string; offset: number; firstKey: string | undefined };
 
 export type TranscriptScroll = {
   viewport: RefObject<HTMLDivElement | null>;
@@ -33,22 +33,22 @@ export type TranscriptScroll = {
 
 const GROUP_HEAD_ESTIMATE = 30;
 
-function estimateFor(blockId: string | undefined, slot: GroupSlot | undefined): number {
-  if (slot?.kind === "member") {
-    return 0;
-  }
-
-  if (slot?.kind === "head") {
+function estimateFor(row: TranscriptRow | undefined): number {
+  if (row?.kind === "group") {
     return GROUP_HEAD_ESTIMATE;
   }
 
-  return ESTIMATES[blockId?.split(":")[0] ?? ""] ?? 80;
+  return ESTIMATES[row?.blockId.split(":")[0] ?? ""] ?? 80;
+}
+
+function anchorId(row: TranscriptRow): string {
+  return row.kind === "group" ? row.headId : row.blockId;
 }
 
 export function useTranscriptScroll(
   store: TranscriptStore,
-  order: readonly string[],
-  slots: ReadonlyMap<string, GroupSlot>,
+  rows: readonly TranscriptRow[],
+  reveal: (blockId: string) => void,
 ): TranscriptScroll {
   const viewport = useRef<HTMLDivElement | null>(null);
   const follow = useRef<FollowState>({ stuck: true, lastTop: null });
@@ -65,10 +65,10 @@ export function useTranscriptScroll(
     }
   }, []);
   const virtualizer = useVirtualizer({
-    count: order.length,
+    count: rows.length,
     getScrollElement: () => viewport.current,
-    estimateSize: (index) => estimateFor(order[index], slots.get(order[index] ?? "")),
-    getItemKey: (index) => order[index] ?? index,
+    estimateSize: (index) => estimateFor(rows[index]),
+    getItemKey: (index) => rows[index]?.key ?? index,
     overscan: 6,
     paddingStart: 56,
     paddingEnd: 8,
@@ -92,15 +92,16 @@ export function useTranscriptScroll(
     const first = virtualizer
       .getVirtualItems()
       .find((item) => item.end > (element?.scrollTop ?? 0));
+    const row = first === undefined ? undefined : rows[first.index];
 
-    if (first) {
+    if (first && row) {
       anchor.current = {
-        key: String(first.key),
+        blockId: anchorId(row),
         offset: first.start - (element?.scrollTop ?? 0),
-        firstKey: order[0],
+        firstKey: rows[0]?.key,
       };
     }
-  }, [order, virtualizer]);
+  }, [rows, virtualizer]);
 
   const loadOlder = useCallback(() => {
     saveAnchor();
@@ -139,24 +140,24 @@ export function useTranscriptScroll(
   useLayoutEffect(() => {
     const saved = anchor.current;
 
-    if (!saved || saved.firstKey === order[0]) {
+    if (!saved || saved.firstKey === rows[0]?.key) {
       return;
     }
 
     anchor.current = null;
 
-    const index = order.indexOf(saved.key);
+    const index = rowIndexOf(rows, saved.blockId);
     const start = virtualizer.measurementsCache[index]?.start;
 
     if (start !== undefined) {
       virtualizer.scrollToOffset(start - saved.offset);
     }
-  }, [order, virtualizer]);
+  }, [rows, virtualizer]);
 
   const unstick = useCallback(() => {
     follow.current.stuck = false;
   }, []);
-  const focus = useTranscriptFocus(store, order, virtualizer, unstick);
+  const focus = useTranscriptFocus(store, rows, virtualizer, { unstick, reveal });
   const intent = useScrollIntent(unstick);
 
   /* parts outside the canvas render on their own */

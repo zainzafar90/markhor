@@ -8,9 +8,8 @@ import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { canVeil, veilStream } from "../markdown/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
+import { useReducedMotion } from "../ui/use-reduced-motion.ts";
 import { ToolBlock } from "./tool-block.tsx";
-import { ToolGroup } from "./tool-group.tsx";
-import type { GroupSlot } from "./tool-groups.ts";
 import { useActiveRunId, useBlock } from "./transcript-hooks.ts";
 import { formatElapsed } from "./transcript-run-clock.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
@@ -35,6 +34,7 @@ function AssistantText(props: {
 }): ReactElement {
   const { block_id, text, run_id } = props.block;
   const streaming = useStreaming(props.store, run_id);
+  const reduced = useReducedMotion();
   const body = useRef<HTMLDivElement>(null);
 
   /* every commit here is a streamed text change */
@@ -43,12 +43,12 @@ function AssistantText(props: {
   useLayoutEffect(() => {
     const element = body.current;
 
-    if (!streaming || !element || !canVeil()) {
+    if (!streaming || reduced || !element || !canVeil()) {
       return;
     }
 
     return veilStream(element);
-  }, [streaming]);
+  }, [streaming, reduced]);
 
   return (
     <div className="assistant-text" ref={body}>
@@ -146,40 +146,13 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
   }
 }
 
-const MemberRow = memo(function MemberRow(props: {
+export const BlockRow = memo(function BlockRow(props: {
   store: TranscriptStore;
   blockId: string;
 }): ReactElement | null {
   const block = useBlock(props.store, props.blockId);
 
-  return block ? <BlockBody store={props.store} block={block} /> : null;
-});
-
-export const BlockRow = memo(function BlockRow(props: {
-  store: TranscriptStore;
-  blockId: string;
-  /* null: not part of a folded tool group */
-  slot: GroupSlot | null;
-}): ReactElement | null {
-  const { store, blockId, slot } = props;
-  const block = useBlock(store, blockId);
-
   countBlockRender();
 
-  if (slot?.kind === "member") {
-    return null;
-  }
-
-  if (slot?.kind === "head") {
-    return (
-      <ToolGroup
-        store={store}
-        headId={blockId}
-        slot={slot}
-        renderMember={(id) => <MemberRow store={store} blockId={id} />}
-      />
-    );
-  }
-
-  return block ? <BlockBody store={store} block={block} /> : null;
+  return block ? <BlockBody store={props.store} block={block} /> : null;
 });

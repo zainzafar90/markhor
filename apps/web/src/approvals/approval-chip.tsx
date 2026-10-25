@@ -2,17 +2,18 @@ import type { Virtualizer } from "@tanstack/react-virtual";
 import { useSyncExternalStore, type ReactElement, type RefObject } from "react";
 
 import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
+import { rowIndexOf, type TranscriptRow } from "../transcript/transcript-rows.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 
 export function ApprovalChip(props: {
   store: TranscriptStore;
-  order: readonly string[];
+  rows: readonly TranscriptRow[];
   viewport: RefObject<HTMLDivElement | null>;
   virtualizer: Virtualizer<HTMLDivElement, Element>;
 }): ReactElement | null {
-  const { order, viewport, virtualizer } = props;
+  const { rows, viewport, virtualizer } = props;
   const newest = useNewestAwaiting(props.store);
-  const index = newest === null ? -1 : order.indexOf(newest);
+  const index = newest === null ? -1 : rowIndexOf(rows, newest);
 
   const subscribe = (listener: () => void): (() => void) => {
     const element = viewport.current;
