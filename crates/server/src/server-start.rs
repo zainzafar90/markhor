@@ -15,6 +15,7 @@ use crate::adapter_select::Adapters;
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::sweep::sweep_attachments;
 use crate::attachment::upload::Uploads;
+use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
@@ -92,6 +93,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let attachments = AttachmentDir::open(&config.data_dir)
         .map_err(|error| StartError::DataDir(format!("attachments: {error}")))?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
+    let checkpoints = Checkpoints::open(&config.data_dir, store.clone())
+        .map_err(|error| StartError::DataDir(format!("checkpoints: {error}")))?;
 
     config.adapters.attach_store(store.clone())?;
 
@@ -173,6 +176,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         recovering: boot.recovering,
         warm: warm.clone(),
         attachments,
+        checkpoints,
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
 

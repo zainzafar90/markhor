@@ -5,6 +5,7 @@ use crate::store::schema::{
     APPROVALS_DDL, SCHEMA_VERSION, TITLES_DDL, search_backfill, search_ddl,
 };
 use crate::store::schema_attachments::{ATTACHMENTS_DDL, allow_steer_statuses};
+use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_controls::{CONTROLS_DDL, controls_backfill};
 use crate::store::schema_harness::allow_pi_harness;
 use crate::store::schema_import::IMPORT_DDL;
@@ -163,6 +164,10 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 23 {
         conn.execute_batch(STASH_RESTORES_DDL)?;
+    }
+
+    if from <= 24 {
+        conn.execute_batch(CHECKPOINTS_DDL)?;
     }
 
     conn.execute(

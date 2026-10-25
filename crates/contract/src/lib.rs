@@ -14,6 +14,7 @@ pub mod browse;
 pub mod chat_find;
 #[path = "chat-settings.rs"]
 pub mod chat_settings;
+pub mod checkpoint;
 pub mod command;
 #[path = "context-window.rs"]
 pub mod context_window;
