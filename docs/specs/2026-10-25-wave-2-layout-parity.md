@@ -106,14 +106,39 @@ Baseline S8 is 0 of 240 frames off bottom (`docs/perf/2026-10-25-full.md:33-34,5
 - Reduced motion keeps all transitions off (`apps/web/src/styles/base.css:192`).
 
 ## Acceptance checklist
-- [ ] At 1100, 900, 800, 700 px with panel and diff open, chat column is 480 px or more or the pane is a sheet (B1, B2).
-- [ ] Sidebar becomes a drawer at the medium line (B3).
-- [ ] Resize while streaming, pinned: gap 0; scrolled up: drift 1 px or less (B4, S8 variant).
-- [ ] Open at wide, close at medium, reload, resize back: each class restored (B5).
-- [ ] Every row of the parity table works by touch at 375 px; rename and palette added (B6, B9).
-- [ ] iPad 768 and 1024, phone landscape render per B7.
-- [ ] iOS keyboard open: composer visible, no page scroll, safe-area insets present (B8).
-- [ ] S17 resize gate passes on Chrome and WebKit.
+Built 2026-10-25 on `worktree-agent-a5a7062c8690589f1`. Lines: phone ≤ 640, list drawer 641–1023 (rail stays),
+session panel a column from 1120 (48 + 268 + 480 + 320), diff a column from 1280; below those both are sheets over
+the chat. Lines live in `shell/use-shell-width.ts` and the CSS; `styles/layout-lines.test.ts` keeps them equal.
+
+- [x] At 1100, 900, 800, 700 px with panel and diff open, chat column is 480 px or more or the pane is a sheet (B1, B2).
+  Measured in mock mode: 1440 diff column 644 px beside a 480 px chat (was 375); 1100 to 800 sheets, chat 784/852/752.
+- [x] Sidebar becomes a drawer at the medium line (B3). Rail opens and closes it; Escape and the backdrop close it.
+- [x] Resize while streaming, pinned: gap 0; scrolled up: drift 1 px or less (B4, S8 variant). S17: 0 frames off,
+  0 px drift widening 700 to 1400. A shorter window used to leave an idle pinned chat 360 px off; fixed.
+- [x] Open at wide, close at medium, reload, resize back: each class restored (B5). Browser flow plus
+  `shell/panel-memory.test.ts`.
+- [x] Every row of the parity table works by touch at 375 px; rename and palette added (B6, B9). Shell targets are
+  44 px on phones. Rename already had a touch route (row menu, Rename); palette is in the drawer (Search) and the
+  rail. No header palette button was added.
+- [x] iPad 768 and 1024, phone landscape render per B7 (Chromium device emulation: 1024 keeps the list, 768 is
+  medium, phone landscape header 40 px, composer 38% of height).
+- [ ] iOS keyboard open: composer visible, no page scroll, safe-area insets present (B8). Code is in
+  (`shell/visual-viewport-height.ts`, `interactive-widget`, left/right insets); not run on a device.
+- [ ] S17 resize gate passes on Chrome and WebKit. Chrome passes; WebKit is not installed here.
+
+## Reference check after the build
+Read after Zenro's version was built and measured (T3 `AppSidebarLayout`, `RightPanelSheet`, `chatCanvasLayout`,
+`threadSidebarWidth`, `ui/sidebar`; Zeron `shell/panel_layout.rs`, `files_panel.rs`, `navigation_focus.rs`).
+- Fixed: focus left in a collapsing list or a closing pane fell to `body`. T3 moves it out before `inert`; Zeron
+  recovers it. Zenro now focuses the list on open and returns focus to the opener or the panel toggle.
+- Fixed: T3's right sheet closes on Escape. Zenro's sheet does too (only when it is a sheet).
+- Kept different: T3 re-renders the layout on every `resize` event; Zenro listens to three media queries only.
+- Kept different: Zeron evicts the oldest-opened column and squeezes the sidebar between 242 and 400 px before
+  hiding it; Zenro uses fixed lines (B3 order) and fixed widths until B10.
+- Kept different: a hidden Zeron pane comes back with its tabs when space returns; Zenro restores the per-class panel
+  flag (B5) but drops an open diff when the class changes.
+- Already fine: T3 #21789 (shortcuts dead with the sidebar closed); Zenro's chat shortcuts read the list model, not
+  the DOM.
 
 ## Not verified
 - Real iOS Safari keyboard and `visualViewport` behaviour (not run; no device).

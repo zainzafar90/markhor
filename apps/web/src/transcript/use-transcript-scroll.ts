@@ -160,17 +160,19 @@ export function useTranscriptScroll(
   const focus = useTranscriptFocus(store, rows, virtualizer, { unstick, reveal });
   const intent = useScrollIntent(unstick);
 
-  /* parts outside the canvas render on their own */
+  /* content outside the canvas, or a shorter viewport */
   useLayoutEffect(() => {
     const content = column.current;
+    const element = viewport.current;
 
-    if (!content) {
+    if (!content || !element) {
       return;
     }
 
     const observer = new ResizeObserver(() => pin(virtualizer));
 
     observer.observe(content);
+    observer.observe(element);
 
     return () => observer.disconnect();
   }, [pin, virtualizer]);

@@ -1,0 +1,99 @@
+.right-pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sheet-backdrop {
+  display: none;
+}
+
+.session-panel,
+.diff-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* above phones: a sheet over the chat; chat keeps its width */
+@media (min-width: 641px) {
+  .right-pane {
+    z-index: 25;
+    grid-area: chat;
+    justify-content: flex-end;
+  }
+
+  .sheet-backdrop {
+    display: block;
+    flex: 1;
+    min-width: var(--tap-height);
+    border: 0;
+    background: var(--backdrop);
+    animation: fade-in var(--motion-pane) var(--ease-pane);
+  }
+
+  .right-pane .session-panel,
+  .right-pane .diff-pane {
+    flex: none;
+    border-left: var(--hairline) solid var(--border);
+    background: var(--bg-sidebar);
+    box-shadow: var(--shadow-raised);
+    animation: pane-in var(--motion-pane) var(--ease-pane);
+  }
+
+  .right-pane .session-panel {
+    width: var(--panel-width);
+  }
+
+  .right-pane .diff-pane {
+    width: min(780px, 100% - var(--tap-height));
+  }
+}
+
+/* a column only where the chat keeps its floor */
+@media (min-width: 1120px) {
+  .app[data-pane="panel"] {
+    grid-template-columns:
+      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--panel-width);
+    grid-template-areas: "side chat pane";
+  }
+
+  .right-pane[data-pane="panel"] {
+    grid-area: pane;
+  }
+
+  .right-pane[data-pane="panel"] .sheet-backdrop {
+    display: none;
+  }
+
+  .right-pane[data-pane="panel"] .session-panel {
+    flex: 1;
+    width: auto;
+    box-shadow: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .app[data-pane="diff"] {
+    grid-template-columns:
+      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--diff-width);
+    grid-template-areas: "side chat pane";
+  }
+
+  .right-pane[data-pane="diff"] {
+    grid-area: pane;
+  }
+
+  .right-pane[data-pane="diff"] .sheet-backdrop {
+    display: none;
+  }
+
+  .right-pane[data-pane="diff"] .diff-pane {
+    flex: 1;
+    width: auto;
+    box-shadow: none;
+  }
+}

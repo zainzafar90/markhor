@@ -114,7 +114,12 @@
   --rail-width: 48px;
   --sidebar-width: 268px;
   --panel-width: 320px;
-  --diff-width: min(52vw, 780px);
+  --chat-floor: 480px;
+  --diff-width: min(
+    52vw,
+    780px,
+    100vw - var(--rail-width) - var(--sidebar-width) - var(--chat-floor)
+  );
   --nest-indent: 22px;
   --row-height: 34px;
   --chat-row-height: 46px;
