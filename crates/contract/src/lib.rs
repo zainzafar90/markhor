@@ -1,4 +1,8 @@
 pub mod adapter;
+#[path = "adapter-probe.rs"]
+mod adapter_probe;
+#[path = "agent-commands.rs"]
+pub mod agent_commands;
 #[path = "agent-controls.rs"]
 pub mod agent_controls;
 pub mod block;
@@ -11,6 +15,8 @@ pub mod context_window;
 #[path = "conversation-marks.rs"]
 pub mod conversation_marks;
 pub mod device;
+#[path = "draft-stash.rs"]
+pub mod draft_stash;
 pub mod event;
 #[path = "folder-files.rs"]
 pub mod folder_files;
