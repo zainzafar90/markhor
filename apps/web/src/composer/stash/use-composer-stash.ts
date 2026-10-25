@@ -17,7 +17,7 @@ export type ComposerStash = {
   restore(entry: StashSummary): void;
 };
 
-/* Async restores must preserve newer typing. */
+/* answers arrive later: read() is the draft by then */
 export function useComposerStash(draft: ComposerText, conversationId: string): ComposerStash {
   const [open, setOpen] = useState(false);
   const stash = useDraftStash(open, conversationId);

@@ -29,7 +29,7 @@ export async function readTranscriptPage(
     return result;
   }
 
-  /* Descending pages must start at the target. */
+  /* descending pages must start at the target */
   const exact = await source.getBlocks(conversationId, target + 1);
 
   return isCurrent() ? exact : { kind: "superseded" };

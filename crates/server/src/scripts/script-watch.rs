@@ -22,6 +22,7 @@ impl ScriptRunner {
         mut stopped: watch::Receiver<bool>,
     ) -> Ending {
         let group = child.id();
+        /* dropping stdin kills the script group */
         let _ownership = child.stdin.take();
         let Some(mut stdout) = child.stdout.take() else {
             tail.note("the script has no output pipe");

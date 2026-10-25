@@ -1,4 +1,4 @@
-/* Phone actions need 44 px targets. */
+/* phones: every shell action is a 44 px target */
 @media (max-width: 640px) {
   .pane-header .icon-button,
   .session-panel-head .icon-button,
@@ -29,7 +29,7 @@
   }
 }
 
-/* Small inputs trigger Safari's automatic focus zoom. */
+/* small inputs trigger Safari's automatic focus zoom */
 @media (max-width: 640px), (any-pointer: coarse) {
   .app input,
   .app textarea,

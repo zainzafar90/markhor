@@ -79,6 +79,7 @@ pub fn spawn_script(job: &ScriptJob) -> Result<Child, String> {
         .map_err(|error| format!("cannot start /bin/sh: {error}"))
 }
 
+/* what is left in the pipe, briefly */
 pub async fn drain(stdout: &mut ChildStdout, tail: &mut OutputTail) {
     let mut buffer = vec![0; 8192];
     let deadline = tokio::time::sleep(DRAIN_LIMIT);
@@ -107,7 +108,7 @@ pub async fn terminate(child: &mut Child, group: Option<u32>) -> Result<Option<i
     Ok(status.code())
 }
 
-/* leader exit never proves descendant exit */
+/* background children die with their script */
 pub async fn end_group(group: Option<u32>) -> Result<(), String> {
     let pgid = group
         .and_then(|id| libc::pid_t::try_from(id).ok())

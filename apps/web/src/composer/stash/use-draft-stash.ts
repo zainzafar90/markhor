@@ -48,7 +48,7 @@ export function useDraftStash(wanted: boolean, conversationId: string): DraftSta
     timer.current = setTimeout(() => setNoticeNow(null), NOTICE_MS);
   }
 
-  /* Unknown outcomes retain the approved eviction victim. */
+  /* unknown outcomes retry the same id and drop */
   const pending = useRef<{ text: string; stashId: string; expectedDrop: string | null } | null>(
     null,
   );

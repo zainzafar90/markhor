@@ -90,6 +90,7 @@ export function createTranscriptStore(
     runs.trackBlocks(page.blocks);
     blocks.replaceAll(page.blocks);
 
+    /* folding needs the newest window's ordinals */
     if (view === "latest") {
       pending.forEach(fold);
       void source.snapshots?.save(conversationId, page);
@@ -100,6 +101,7 @@ export function createTranscriptStore(
     return target !== null && blockAtOrdinal(blocks, target) === null ? "missing" : "applied";
   }
 
+  /* only while nothing else has filled the transcript */
   async function showSnapshot(): Promise<void> {
     const cached = await source.snapshots?.read(conversationId);
 
@@ -133,6 +135,7 @@ export function createTranscriptStore(
       return;
     }
 
+    /* stale cursor: the journal was restored meanwhile */
     if (result.value.journal_generation !== generation) {
       await loadPage(null, null);
       return;
@@ -176,13 +179,12 @@ export function createTranscriptStore(
         return;
       }
 
+      /* an errored transcript reloads before folding */
       if (phase.kind === "ready" && view === "latest") {
         fold(event);
       }
     },
-    load: async () => {
-      await loadPage(null, null);
-    },
+    load: () => loadPage(null, null).then(() => undefined),
     loadAround: (ordinal) => loadPage(ordinal + JUMP_AFTER, null, ordinal),
     loadOlder,
     jumpTo,

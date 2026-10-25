@@ -83,6 +83,7 @@ export function createFindStore(
     }
   }
 
+  /* a fresh result starts at the viewport, unshown */
   function settle(next: ServerMatches, status: FindStatus): void {
     server = next;
     local = countsLocally(status) ? localCounts(blocks, pattern, next.floor) : new Map();

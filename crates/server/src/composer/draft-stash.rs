@@ -89,6 +89,7 @@ fn one(conn: &Connection, stash_id: &str) -> Result<StashSummary, OpError> {
         .ok_or_else(|| OpError::Persistence("a saved stash entry vanished".to_owned()))
 }
 
+/* a retry with the same id and text is a no-op */
 pub fn save_stash(
     conn: &Connection,
     body: &SaveStash,

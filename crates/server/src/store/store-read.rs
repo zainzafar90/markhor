@@ -66,7 +66,7 @@ where
         let path = store.path.clone();
 
         tokio::task::spawn_blocking(move || {
-            /* Abandoned workers retain their reader permit. */
+            /* abandoned workers retain their reader permit */
             let _permit = permit;
 
             cancellation.check()?;
@@ -83,7 +83,7 @@ where
 
             let result = cancellation.check().and_then(|()| op(&mut conn));
 
-            /* Never interrupt a connection after pooling it. */
+            /* never interrupt a connection after pooling it */
             lock_store(&cancellation.interrupt)?.take();
             conn.progress_handler(0, None::<fn() -> bool>);
 

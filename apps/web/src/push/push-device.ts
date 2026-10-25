@@ -117,7 +117,7 @@ async function subscribeDevice(
   return { kind: "on", subscriptionId: saved.value };
 }
 
-/* permission prompts must start inside the tap */
+/* prompt only from a tap; iOS requires it */
 export function turnPushOn(api: PushApi, prompt: boolean): Promise<PushOutcome> {
   if (typeof Notification === "undefined") {
     return Promise.resolve({ kind: "failed", message: "This browser can't show notifications." });
@@ -171,6 +171,7 @@ export function turnPushOn(api: PushApi, prompt: boolean): Promise<PushOutcome> 
   });
 }
 
+/* the local unsubscribe is what stops pushes */
 export function turnPushOff(api: PushApi, subscriptionId: string | null): Promise<PushOutcome> {
   revision += 1;
   savePushConsent(deviceStorage(), false);

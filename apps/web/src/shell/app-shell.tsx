@@ -53,6 +53,7 @@ export function AppShell(props: {
   const { setMode } = sidebar;
   const { close: closeDrawer } = drawer;
 
+  /* at medium the rail opens and closes the list */
   function chooseMode(mode: typeof sidebar.mode): void {
     setMode(mode);
 

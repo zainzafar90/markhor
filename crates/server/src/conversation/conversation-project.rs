@@ -120,6 +120,7 @@ pub async fn create_project_chat(
 
                 Ok((reply(meta, body.conversation_id, false, stored), setup))
             },
+            /* after commit; failure never blocks the chat */
             move |(_, setup)| {
                 if let Some(job) = setup {
                     scripts.launch(job.clone());

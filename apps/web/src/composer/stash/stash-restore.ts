@@ -13,7 +13,7 @@ export type StashRestore = {
   entry: StashSummary;
   canReceive(): boolean;
   reportUnauthorized(): void;
-  /* Must persist the draft before returning. */
+  /* must persist the draft before returning */
   apply(text: string): void;
 };
 
