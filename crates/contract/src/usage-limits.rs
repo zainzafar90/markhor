@@ -28,11 +28,20 @@ pub struct UsageLimits {
     pub observed_at: String,
 }
 
-/* latest null: never observed */
+/* whether the agent ever reports limits */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LimitsSource {
+    Reported,
+    Unsupported,
+}
+
+/* latest null: never observed; source says why */
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AgentLimits {
     pub harness: Harness,
     pub latest: Option<UsageLimits>,
+    pub source: LimitsSource,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

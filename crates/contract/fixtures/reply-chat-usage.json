@@ -1,0 +1,16 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "runs": 3,
+  "unknown_runs": 1,
+  "partial_runs": 1,
+  "counts": {
+    "uncached_input_tokens": 400,
+    "cache_read_tokens": 9000,
+    "cache_write_tokens": 2000,
+    "cache_write_5m_tokens": 0,
+    "cache_write_1h_tokens": 2000,
+    "output_tokens": 120,
+    "reported_cost_usd": null
+  }
+}

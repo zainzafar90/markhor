@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use zenro_adapter_fake::{FakeAdapter, ProbePlan, Script, Step};
 use zenro_contract::adapter::AdapterEvent;
 use zenro_contract::command::CommandStatus;
+use zenro_contract::usage::{TokenCounts, Usage, UsageCompleteness, UsageScope};
 use zenro_contract::usage_limits::{LimitWindow, ObservedLimits};
 
 use crate::support::client::Client;
@@ -66,4 +67,24 @@ pub async fn usage_flow(client: &Client, adapter: &Arc<FakeAdapter>) {
     assert_eq!(reply.status, 200, "{}", reply.body);
     assert_eq!(latest["windows"].as_array().unwrap().len(), 2, "{latest}");
     assert_eq!(latest["plan"], "max");
+}
+
+/* a turn whose sub-agent tokens are missing */
+pub fn partial_turn(uncached_input_tokens: u64, output_tokens: u64) -> Script {
+    let run = TokenCounts {
+        uncached_input_tokens,
+        output_tokens,
+        ..TokenCounts::default()
+    };
+
+    Script::new()
+        .session()
+        .step(Step::Emit(AdapterEvent::Usage(Usage {
+            scope: UsageScope::SelfOnly,
+            completeness: UsageCompleteness::ChildrenUnknown,
+            run: Some(run),
+            session: None,
+            models: Vec::new(),
+        })))
+        .completed()
 }
