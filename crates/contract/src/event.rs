@@ -5,6 +5,7 @@ use crate::chat_settings::Subagents;
 use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
+use crate::git_action::GitProgress;
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -180,6 +181,8 @@ pub enum Event {
     },
     #[serde(rename = "usage.limits_observed")]
     UsageLimitsObserved(UsageLimits),
+    #[serde(rename = "git.progress")]
+    GitProgress(GitProgress),
     #[serde(rename = "worktree.published")]
     WorktreePublished {
         worktree_id: WorktreeId,

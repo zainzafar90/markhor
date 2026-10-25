@@ -153,7 +153,8 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "project.removed":
     case "worktree.created":
     case "worktree.state_changed":
-    case "worktree.published": {
+    case "worktree.published":
+    case "git.progress": {
       return [];
     }
   }

@@ -36,7 +36,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     if !matches!(
         envelope.event,
-        Event::ConversationMarked(_) | Event::MessageBookmarked { .. }
+        Event::ConversationMarked(_) | Event::MessageBookmarked { .. } | Event::GitProgress(_)
     ) {
         touch_conversation(conn, conversation, &envelope.at)?;
     }
@@ -47,6 +47,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             bookmarked,
         } => store_bookmark(conn, conversation, &block_id.0, bookmarked, &envelope.at),
         Event::ConversationMarked(marks) => save_marks(conn, conversation, &marks),
+        Event::GitProgress(_) => Ok(()),
         Event::ConversationImported(imported) => {
             adopt_native_id(conn, conversation, &imported.native_session_id)?;
             record_import(conn, conversation, &imported, &envelope.at)

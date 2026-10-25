@@ -1,6 +1,10 @@
 use zenro_contract::browse::BrowsePage;
 use zenro_contract::folder_files::{FileText, FolderFiles};
 use zenro_contract::git::{DiffReply, PublishBody, PublishReply};
+use zenro_contract::git_action::{
+    GitActionReply, GitBranchBody, GitCommitBody, GitMergeBody, GitPrBody, GitPushBody,
+};
+use zenro_contract::git_status::{GitBranchList, GitStatusReply};
 use zenro_contract::project::{
     CloneProject, CreateProject, OpenProject, ProjectList, ProjectReply, UpdateProject,
 };
@@ -58,4 +62,20 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("script-run-list", assert_round_trip::<ScriptRunList>),
     ("folder-files", assert_round_trip::<FolderFiles>),
     ("file-text", assert_round_trip::<FileText>),
+    ("reply-git-status", assert_round_trip::<GitStatusReply>),
+    (
+        "reply-git-status-detached",
+        assert_round_trip::<GitStatusReply>,
+    ),
+    ("git-commit-request", assert_round_trip::<GitCommitBody>),
+    ("git-push-request", assert_round_trip::<GitPushBody>),
+    ("git-pr-request", assert_round_trip::<GitPrBody>),
+    ("git-merge-request", assert_round_trip::<GitMergeBody>),
+    ("git-branch-request", assert_round_trip::<GitBranchBody>),
+    (
+        "publish-request-confirmed",
+        assert_round_trip::<PublishBody>,
+    ),
+    ("reply-git-action", assert_round_trip::<GitActionReply>),
+    ("reply-git-branches", assert_round_trip::<GitBranchList>),
 ];
