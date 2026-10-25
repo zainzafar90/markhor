@@ -11,6 +11,8 @@ import { placeElement, type Align } from "./placement.ts";
 import { isRovingKey, rovingIndex, typeaheadIndex } from "./roving-keys.ts";
 
 export type MenuItem = {
+  /* stable across label changes: the row's key */
+  id: string;
   label: string;
   run(): void;
   hint?: string;
@@ -36,6 +38,7 @@ export function Menu(props: {
 
   /* once per open: re-renders must not steal focus */
   const opened = useRef(false);
+  const focusedId = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     const element = menu.current;
@@ -56,12 +59,26 @@ export function Menu(props: {
       ?.focus({ preventScroll: true });
   }, [anchor, align]);
 
-  /* rows arriving late can push it off-screen */
+  /* late rows: re-place, and refocus a replaced row */
   useLayoutEffect(() => {
-    if (menu.current && anchor.current) {
-      placeElement(menu.current, anchor.current, { align });
+    const element = menu.current;
+    const active = document.activeElement;
+
+    if (!opened.current || !element || !anchor.current) {
+      return;
     }
-  }, [anchor, align, items.length]);
+
+    placeElement(element, anchor.current, { align });
+
+    if (element.contains(active) || (active !== null && active !== document.body)) {
+      return;
+    }
+
+    const kept = items.findIndex((item) => item.id === focusedId.current);
+    const first = items.findIndex((item) => item.disabled !== true);
+
+    buttons.current[kept >= 0 ? kept : first]?.focus({ preventScroll: true });
+  }, [anchor, align, items]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     const current = buttons.current.findIndex((button) => button === document.activeElement);
@@ -107,9 +124,12 @@ export function Menu(props: {
     >
       {items.map((item, index) => (
         <button
-          key={item.label}
+          key={item.id}
           ref={(node) => {
             buttons.current[index] = node;
+          }}
+          onFocus={() => {
+            focusedId.current = item.id;
           }}
           type="button"
           role={item.checked === undefined ? "menuitem" : "menuitemradio"}
