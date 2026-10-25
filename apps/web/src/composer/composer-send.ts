@@ -16,6 +16,7 @@ export function sendChatMessage(
   session: Pick<AppSession, "outbox" | "sync">,
   store: TranscriptStore,
   text: string,
+  model: string | null = null,
 ): ChatSendResult {
   const environment = session.sync.snapshot().environment;
 
@@ -24,7 +25,7 @@ export function sendChatMessage(
   }
 
   try {
-    session.outbox.send(store.conversationId, text, environment.environment_id);
+    session.outbox.send(store.conversationId, text, environment.environment_id, model);
   } catch (failure) {
     console.error("zenro: could not save the send before posting", failure);
     return { kind: "failed", message: "Not sent: this browser could not save the message first." };

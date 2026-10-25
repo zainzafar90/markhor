@@ -1,5 +1,6 @@
 import type { ApprovalDecision } from "../contract/approval-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
+import type { ChatSettings } from "../contract/chat-settings-contract.ts";
 import type { CreateConversation, RenameConversation } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { QuestionAnswerBody } from "../contract/question-contract.ts";
@@ -16,6 +17,7 @@ import { startMockRun } from "./mock-run.ts";
 import { searchMock } from "./mock-search.ts";
 import { summarize } from "./mock-summary.ts";
 import { renameMockConversation } from "./mock-title.ts";
+import { changeMockSettings, listMockModels } from "./mock-models.ts";
 
 export type MockServer = ReturnType<typeof createMockServer>;
 
@@ -116,6 +118,9 @@ export function createMockServer(options: MockServerOptions) {
     createConversation: (body: CreateConversation) => createMockConversation(journal, body),
     renameConversation: (conversationId: string, body: RenameConversation) =>
       renameMockConversation(journal, conversationId, body),
+    changeSettings: (conversationId: string, body: ChatSettings) =>
+      changeMockSettings(journal, conversationId, body),
+    listModels: (harness: Harness) => listMockModels(journal, harness),
     submitCommand: (conversationId: string, body: SubmitCommand) =>
       submitMockCommand(journal, conversationId, body, drain),
     resolveCommand,

@@ -55,6 +55,19 @@
   font-size: var(--text-2xs);
 }
 
+.menu-item[role="menuitemradio"] {
+  position: relative;
+  padding-left: var(--space-5);
+}
+
+.menu-item[aria-checked="true"]::before {
+  position: absolute;
+  left: 6px;
+  color: var(--accent-tint);
+  font-size: var(--text-xs);
+  content: "✓";
+}
+
 @media (max-width: 640px) {
   .menu-item {
     height: var(--tap-height);
