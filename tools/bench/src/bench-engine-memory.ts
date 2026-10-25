@@ -48,16 +48,22 @@ export async function chromeProbes(context: BrowserContext, page: Page): Promise
   return { memory: { kind: "js-heap", bytes }, cdpMeter };
 }
 
-/* Playwright's own WebKit, not Safari's */
-export async function webContentPids(): Promise<Set<number>> {
-  const home = dirname(webkit.executablePath());
+/* pids whose ps command line passes the test */
+export async function pidsMatching(test: (command: string) => boolean): Promise<Set<number>> {
   const { stdout } = await run("ps", ["-axo", "pid=,command="], { timeout: TOOL_TIMEOUT_MS });
   const pids = stdout
     .split("\n")
-    .filter((line) => line.includes(`${home}/com.apple.WebKit.WebContent.xpc/`))
+    .filter(test)
     .map((line) => Number.parseInt(line.trim(), 10));
 
   return new Set(pids.filter(Number.isInteger));
+}
+
+/* Playwright's own WebKit, not Safari's */
+export function webContentPids(): Promise<Set<number>> {
+  const home = dirname(webkit.executablePath());
+
+  return pidsMatching((line) => line.includes(`${home}/com.apple.WebKit.WebContent.xpc/`));
 }
 
 /* the one WebContent process that appeared for a new page */

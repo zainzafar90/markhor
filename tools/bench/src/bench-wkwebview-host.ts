@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 
-import { newPid } from "./bench-engine-memory.ts";
+import { newPid, pidsMatching } from "./bench-engine-memory.ts";
 import { sleep } from "./bench-stats.ts";
 
 const run = promisify(execFile);
@@ -26,16 +26,10 @@ function isReply(value: unknown): value is Reply {
 }
 
 /* the system's WebContent processes, not Playwright's */
-async function systemWebContentPids(): Promise<Set<number>> {
-  const { stdout } = await run("ps", ["-axo", "pid=,command="], { timeout: 10_000 });
-  const pids = stdout
-    .split("\n")
-    .filter(
-      (line) => line.includes("com.apple.WebKit.WebContent") && !line.includes("ms-playwright"),
-    )
-    .map((line) => Number.parseInt(line.trim(), 10));
-
-  return new Set(pids.filter(Number.isInteger));
+function systemWebContentPids(): Promise<Set<number>> {
+  return pidsMatching(
+    (line) => line.includes("com.apple.WebKit.WebContent") && !line.includes("ms-playwright"),
+  );
 }
 
 export async function buildHost(source: string, dir: string): Promise<string> {
