@@ -2,7 +2,8 @@ use rusqlite::params;
 use zenro_contract::block::{Block, BlockPage};
 use zenro_contract::ids::ConversationId;
 
-use crate::history::block_row::{BLOCK_SELECT, QUEUED_BLOCKS_SQL, into_block, read_raw};
+use crate::history::block_row::{into_block, read_raw};
+use crate::history::block_select::{BLOCK_SELECT, QUEUED_BLOCKS_SQL};
 use crate::journal::append::to_i64;
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;

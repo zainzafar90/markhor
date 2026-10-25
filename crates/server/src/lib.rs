@@ -54,6 +54,8 @@ mod history {
     pub mod block_page;
     #[path = "block-row.rs"]
     pub mod block_row;
+    #[path = "block-select.rs"]
+    pub mod block_select;
     #[path = "block-write.rs"]
     pub mod block_write;
 }
