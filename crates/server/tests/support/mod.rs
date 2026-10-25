@@ -8,6 +8,8 @@ pub mod approval;
 pub mod attachment;
 #[path = "test-binary.rs"]
 pub mod binary;
+#[path = "test-checkpoint.rs"]
+pub mod checkpoint;
 #[path = "test-client.rs"]
 pub mod client;
 #[path = "test-control.rs"]
@@ -32,6 +34,8 @@ pub mod recovery;
 pub mod schema_undo;
 #[path = "test-schema-undo-attachments.rs"]
 pub mod schema_undo_attachments;
+#[path = "test-schema-undo-checkpoints.rs"]
+pub mod schema_undo_checkpoints;
 #[path = "test-schema-undo-import.rs"]
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]

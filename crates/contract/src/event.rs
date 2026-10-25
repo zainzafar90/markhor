@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
+use crate::checkpoint::CheckpointFacts;
 use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
@@ -178,6 +179,8 @@ pub enum Event {
     },
     #[serde(rename = "usage.limits_observed")]
     UsageLimitsObserved(UsageLimits),
+    #[serde(rename = "checkpoint.captured")]
+    CheckpointCaptured(CheckpointFacts),
     #[serde(rename = "worktree.published")]
     WorktreePublished {
         worktree_id: WorktreeId,
