@@ -21,6 +21,7 @@ import { layoutRun } from "./bench-layout.ts";
 import { machineInfo } from "./bench-machine.ts";
 import { parseOptions, type Group } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
+import { projectSearchRun } from "./bench-project-search.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { findArtifacts, withServer } from "./bench-server.ts";
 
@@ -31,6 +32,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   input: inputRun,
   layout: layoutRun,
   checkpoints: checkpointsRun,
+  "project-search": projectSearchRun,
   "turn-diffs": turnDiffsRun,
   activity: activityRun,
   git: gitRun,

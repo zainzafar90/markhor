@@ -30,6 +30,7 @@ export type PaneProps = {
   onRetryCreate(conversationId: string): void;
   onCreate(): void;
   onOpenDrawer: (() => void) | null;
+  onSearchProject: (() => void) | null;
 };
 
 function ConversationView(props: {
@@ -38,6 +39,7 @@ function ConversationView(props: {
   workspace: ChatWorkspace;
   panel: PanelToggle;
   onOpenDrawer: (() => void) | null;
+  onSearchProject: (() => void) | null;
 }): ReactElement {
   const { sync } = useAppSession();
   const store = useMemo(() => sync.view(props.conversationId), [sync, props.conversationId]);
@@ -55,6 +57,7 @@ function ConversationView(props: {
         panel={props.panel}
         onOpenDrawer={props.onOpenDrawer}
         onFind={() => openFind(find)}
+        onSearchProject={props.onSearchProject ?? undefined}
         onRename={
           summary ? (title) => rename(workspace.envKey, props.conversationId, title) : undefined
         }
@@ -156,6 +159,7 @@ export function ConversationPane(props: PaneProps): ReactElement {
       workspace={workspace}
       panel={{ open: props.panelOpen, toggle: props.onTogglePanel }}
       onOpenDrawer={props.onOpenDrawer}
+      onSearchProject={props.onSearchProject}
     />
   );
 }
