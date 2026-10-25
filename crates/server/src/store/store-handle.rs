@@ -13,8 +13,8 @@ use crate::store::open::{EnvironmentMeta, open_writer, validate_existing};
 const OP_TIMEOUT: Duration = Duration::from_secs(10);
 const READER_POOL_SIZE: usize = 4;
 
-#[path = "../find/find-reader.rs"]
-mod find_reader;
+#[path = "store-read.rs"]
+mod read;
 
 /* one writer; acknowledged only after COMMIT */
 #[derive(Clone)]
@@ -96,7 +96,7 @@ impl Store {
         T: Send + 'static,
         F: FnOnce(&mut Connection) -> Result<T, OpError> + Send + 'static,
     {
-        find_reader::read(self, op).await
+        read::read(self, op).await
     }
 }
 
@@ -132,9 +132,9 @@ where
 }
 
 #[cfg(test)]
-#[path = "../find/find-reader-tests.rs"]
-mod find_reader_tests;
+#[path = "store-read-tests.rs"]
+mod read_tests;
 
 #[cfg(test)]
-#[path = "../find/find-reader-http-tests.rs"]
-mod find_reader_http_tests;
+#[path = "store-read-http-tests.rs"]
+mod read_http_tests;
