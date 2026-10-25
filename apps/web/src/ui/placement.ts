@@ -54,6 +54,23 @@ export function rectOf(element: Element): Rect {
   return { left, top, width, height };
 }
 
+/* null is the window: a resize or page scroll */
+export function scrollMovesAnchor<T>(
+  scrolled: { contains(other: T): boolean } | null,
+  anchor: T,
+): boolean {
+  return scrolled === null || scrolled.contains(anchor);
+}
+
+export function isOnScreen(anchor: Rect, viewport: Size): boolean {
+  return (
+    anchor.top + anchor.height > 0 &&
+    anchor.top < viewport.height &&
+    anchor.left + anchor.width > 0 &&
+    anchor.left < viewport.width
+  );
+}
+
 export function viewportSize(): Size {
   return { width: window.innerWidth, height: window.innerHeight };
 }

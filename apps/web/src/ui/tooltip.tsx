@@ -23,6 +23,7 @@ export function Tooltip(props: {
   const tip = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [open, setOpen] = useState(false);
+  const [armed, setArmed] = useState(false);
   const { prefer } = props;
 
   function clear(): void {
@@ -34,13 +35,37 @@ export function Tooltip(props: {
 
   function show(): void {
     clear();
+    setArmed(true);
     timer.current = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
   }
 
   function hide(): void {
     clear();
+    setArmed(false);
     setOpen(false);
   }
+
+  /* WCAG 1.4.13: Escape dismisses, pending or shown */
+  useEffect(() => {
+    if (!armed) {
+      return;
+    }
+
+    const onKey = (event: globalThis.KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        if (timer.current !== null) {
+          clearTimeout(timer.current);
+          timer.current = null;
+        }
+
+        setArmed(false);
+        setOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [armed]);
 
   useEffect(
     () => () => {
