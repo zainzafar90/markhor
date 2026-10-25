@@ -5,12 +5,13 @@
   gap: var(--space-2);
   height: 28px;
   color: var(--text-muted);
-  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
 }
 
 .run-spinner {
   width: 1ch;
-  color: var(--tone-blue);
+  color: var(--accent-tint);
   font-family: var(--font-mono);
 }
 
@@ -29,7 +30,8 @@
 }
 
 .run-worked {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }

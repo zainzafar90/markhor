@@ -1,9 +1,9 @@
-import { useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon, DotsIcon, FolderIcon } from "../art/icon.tsx";
+import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
-import { SidebarMenu, type MenuItem } from "./sidebar-menu.tsx";
 import { PlusIcon } from "./sidebar-rail.tsx";
 
 type OpenMenu = "none" | "new" | "more";
@@ -11,6 +11,8 @@ type OpenMenu = "none" | "new" | "more";
 export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean }): ReactElement {
   const actions = useSidebarActions();
   const [menu, setMenu] = useState<OpenMenu>("none");
+  const newButton = useRef<HTMLButtonElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   const { group } = props;
   const name = group.project.name;
   const newItems: MenuItem[] = [
@@ -39,10 +41,16 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
         </span>
         <FolderIcon size={15} />
         <span className="project-name">{name}</span>
+        {props.collapsed && group.active.length + group.settled.length > 0 && (
+          <span className="sidebar-count tabular">
+            {group.active.length + group.settled.length}
+          </span>
+        )}
         {group.envLabel && <span className="env-tag">{group.envLabel}</span>}
-        {group.offline && <span className="row-note">offline</span>}
+        {group.offline && <span className="badge">Offline</span>}
       </button>
       <button
+        ref={newButton}
         type="button"
         className="icon-button small project-action"
         aria-label={`New chat in ${name}`}
@@ -54,6 +62,7 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
         <PlusIcon />
       </button>
       <button
+        ref={moreButton}
         type="button"
         className="icon-button small project-action"
         aria-label={`More for ${name}`}
@@ -64,10 +73,18 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
         <DotsIcon size={16} />
       </button>
       {menu !== "none" && (
-        <SidebarMenu
+        <Menu
+          key={menu}
           label={menu === "new" ? `New chat in ${name}` : `Actions for ${name}`}
           items={menu === "new" ? newItems : moreItems}
-          onClose={() => setMenu("none")}
+          anchor={menu === "new" ? newButton : moreButton}
+          onClose={(refocus) => {
+            setMenu("none");
+
+            if (refocus) {
+              (menu === "new" ? newButton : moreButton).current?.focus();
+            }
+          }}
         />
       )}
     </div>
