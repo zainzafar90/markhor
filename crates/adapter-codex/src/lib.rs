@@ -1,4 +1,6 @@
 mod adapter;
+#[path = "app-server-probe.rs"]
+mod app_server_probe;
 mod approval;
 mod approval_pending;
 mod approval_reference;
@@ -10,11 +12,15 @@ mod interrupt;
 mod items;
 mod launch;
 mod messages;
+#[path = "model-list.rs"]
+mod model_list;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
 mod question;
 mod question_pending;
+#[path = "rate-limits.rs"]
+mod rate_limits;
 mod reconcile;
 mod reconcile_history;
 mod reference;
