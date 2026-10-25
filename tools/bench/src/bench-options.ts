@@ -40,10 +40,12 @@ export type Sizes = {
   checkpointGrowthTurns: number;
   /* S24 */
   selectionSamples: number;
+  /* S26: rounds of three searches on the S12 repo */
+  searchQueries: number;
 };
 
 /* input (S9, S10) is Chromium only */
-/* checkpoints (S19) and turn-diffs (S22) need no browser */
+/* checkpoints (S19), turn-diffs (S22) and project-search (S26) need no browser */
 export const GROUPS = [
   "phase",
   "import",
@@ -53,6 +55,7 @@ export const GROUPS = [
   "activity",
   "git",
   "checkpoints",
+  "project-search",
   "turn-diffs",
   "reply-comments",
 ] as const;
@@ -107,6 +110,7 @@ const FULL: Sizes = {
   checkpointTurns: 30,
   checkpointGrowthTurns: 100,
   selectionSamples: 30,
+  searchQueries: 20,
 };
 
 const QUICK: Sizes = {
@@ -131,6 +135,7 @@ const QUICK: Sizes = {
   checkpointTurns: 12,
   checkpointGrowthTurns: 40,
   selectionSamples: 12,
+  searchQueries: 8,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

@@ -11,7 +11,13 @@ import {
   verdictCounts,
 } from "./bench-report-engines.ts";
 import { writeRunFiles } from "./bench-report-files.ts";
-import { CHECKPOINTS_METHOD, ENGINE_METHOD, INPUT_METHOD, METHOD } from "./bench-report-method.ts";
+import {
+  CHECKPOINTS_METHOD,
+  ENGINE_METHOD,
+  INPUT_METHOD,
+  METHOD,
+  PROJECT_SEARCH_METHOD,
+} from "./bench-report-method.ts";
 
 export type Report = {
   startedAt: Date;
@@ -48,6 +54,7 @@ export function renderMarkdown(report: Report): string {
   const failures = report.failures.map((why) => `- Not measured, a run group failed: ${why}`);
   const input = options.groups.includes("input") ? INPUT_METHOD : [];
   const checkpoints = options.groups.includes("checkpoints") ? CHECKPOINTS_METHOD : [];
+  const projectSearch = options.groups.includes("project-search") ? PROJECT_SEARCH_METHOD : [];
 
   return [
     `# Zenro benchmark: ${options.label}`,
@@ -81,6 +88,7 @@ export function renderMarkdown(report: Report): string {
     ...ENGINE_METHOD,
     ...input,
     ...checkpoints,
+    ...projectSearch,
     "",
   ].join("\n");
 }

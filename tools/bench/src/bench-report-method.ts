@@ -71,6 +71,18 @@ export const CHECKPOINTS_METHOD = [
   "- **Server RSS:** `ps -o rss=` every 10 ms during the turns, against a sample taken before the first.",
 ];
 
+/* --group project-search: S26 */
+export const PROJECT_SEARCH_METHOD = [
+  "- **Project search group (S26):** no browser. A fresh `zenro serve --harness fake`, one committed repo " +
+    "under `$HOME` (12 lines per file, the common word on every line, the rare word in five files) and " +
+    "one project chat. Times are node's wall clock from the GET to the whole body read, so paint time " +
+    "is not included. The first search follows the repo write and server start; the page cache is not " +
+    "purged, so it is not the cold gate.",
+  "- **Aborts:** a full-scan search is aborted after 15 ms; 400 ms later `pgrep -P <server>` must list no " +
+    "git process. Any survivor fails the gate.",
+  "- **Server RSS:** `ps -o rss=` every 10 ms during the searches, against a sample taken before the first.",
+];
+
 /* --group input: S9 steer, S10 attachments */
 export const INPUT_METHOD = [
   "- **Input group (S9, S10):** Chromium only, a fresh `zenro serve --harness fake` per scenario (the " +
