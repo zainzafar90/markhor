@@ -9,9 +9,16 @@ import { useThemeState } from "../theme/use-theme-choice.ts";
 import { actionItems, SETTING_ITEMS, type ActionState } from "./palette-actions.ts";
 import type { PaletteMenu } from "./palette-item.ts";
 import { messageQuery, type PaletteSources } from "./palette-model.ts";
+import type { ProjectsLoad } from "./palette-note.ts";
 import { chatItems, hitItems, projectItems, themeItems } from "./palette-sources.ts";
+import { usePaletteProjects } from "./use-palette-projects.ts";
 
-export type PaletteData = { sources: PaletteSources; messages: SearchState; retry(): void };
+export type PaletteData = {
+  sources: PaletteSources;
+  messages: SearchState;
+  projects: ProjectsLoad;
+  retry(what: "messages" | "projects"): void;
+};
 
 /* local items need no network; messages are debounced */
 export function usePaletteSources(
@@ -23,13 +30,19 @@ export function usePaletteSources(
   const session = useAppSession();
   const search = useSearch();
   const theme = useThemeState();
-  const { envs } = index;
+  const palette = usePaletteProjects();
+  const envs = useMemo(
+    () =>
+      index.envs.map((env) => ({ ...env, projects: palette.byEnv.get(env.key) ?? env.projects })),
+    [index.envs, palette.byEnv],
+  );
   const chats = useMemo(
     () => chatItems(envs, (envKey, id) => index.worktree(envKey, id)?.branch ?? null),
     [envs, index],
   );
   const projects = useMemo(() => projectItems(envs), [envs]);
   const themes = useMemo(() => themeItems([...namedThemes(), ...theme.custom]), [theme.custom]);
+  const actionRows = useMemo(() => actionItems(actions), [actions]);
   const text = messageQuery(menu, query);
   const { update } = search;
 
@@ -46,17 +59,15 @@ export function usePaletteSources(
         : [],
     [search.state, text, session.environment.key, index],
   );
+  const sources = useMemo(
+    () => ({ actions: actionRows, chats, projects, settings: SETTING_ITEMS, themes, hits }),
+    [actionRows, chats, projects, themes, hits],
+  );
 
   return {
-    sources: {
-      actions: actionItems(actions),
-      chats,
-      projects,
-      settings: SETTING_ITEMS,
-      themes,
-      hits,
-    },
+    sources,
     messages: search.state,
-    retry: search.retry,
+    projects: palette.load,
+    retry: (what) => (what === "messages" ? search.retry() : palette.retry()),
   };
 }

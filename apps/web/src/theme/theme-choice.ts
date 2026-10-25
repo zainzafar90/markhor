@@ -9,6 +9,7 @@ export type ThemeChoice =
 
 export type ThemeStorage = Pick<Storage, "getItem" | "setItem">;
 
+/* one record, read by the boot script in index.html */
 export const THEME_STORAGE_KEY = "zenro.theme";
 
 const SYSTEM: ThemeChoice = { kind: "system" };
@@ -33,19 +34,45 @@ export function serializeThemeChoice(choice: ThemeChoice): string {
   return choice.kind === "named" ? `named:${choice.name}` : choice.kind;
 }
 
+/* a bare string is a choice saved before the record */
+export function parseSavedChoice(raw: string | null): ThemeChoice {
+  if (raw === null || !raw.startsWith("{")) {
+    return parseThemeChoice(raw);
+  }
+
+  const value: unknown = JSON.parse(raw);
+  const isRecord = typeof value === "object" && value !== null && "choice" in value;
+
+  if (!isRecord || typeof value.choice !== "string") {
+    return SYSTEM;
+  }
+
+  return parseThemeChoice(value.choice);
+}
+
 /* storage can throw in private windows */
 export function readThemeChoice(storage: ThemeStorage | null): ThemeChoice {
   try {
-    return parseThemeChoice(storage?.getItem(THEME_STORAGE_KEY) ?? null);
+    return parseSavedChoice(storage?.getItem(THEME_STORAGE_KEY) ?? null);
   } catch (error) {
     console.warn("theme: could not read the saved choice", error);
     return SYSTEM;
   }
 }
 
-export function writeThemeChoice(storage: ThemeStorage | null, choice: ThemeChoice): boolean {
+/* the boot colours ride with the choice, so both land or neither */
+export function writeThemeChoice(
+  storage: ThemeStorage | null,
+  choice: ThemeChoice,
+  theme: Theme | null = null,
+): boolean {
+  const vars = theme ? { name: theme.name, scheme: theme.scheme, colors: theme.colors } : null;
+
   try {
-    storage?.setItem(THEME_STORAGE_KEY, serializeThemeChoice(choice));
+    storage?.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ choice: serializeThemeChoice(choice), vars }),
+    );
     return storage !== null;
   } catch (error) {
     console.warn("theme: could not save the choice", error);

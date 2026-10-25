@@ -96,7 +96,7 @@ export function ThemeImportDialog(props: { onClose(): void }): ReactElement {
       return;
     }
 
-    themeStore.choose({ kind: "named", name: theme.name });
+    themeStore.choose({ kind: "named", name: saved.theme.name });
     props.onClose();
   }
 

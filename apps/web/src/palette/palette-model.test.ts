@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { actionItems, SETTING_ITEMS } from "./palette-actions.ts";
 import { paletteItem, type PaletteItem, type PaletteSection } from "./palette-item.ts";
-import { isListKey, nextActive, PAGE_SIZE, settleActive } from "./palette-keys.ts";
+import { isListKey, nextActive, PAGE_SIZE, paletteKey, settleActive } from "./palette-keys.ts";
 import { flatItems, messageQuery, paletteSections, type PaletteSources } from "./palette-model.ts";
 import { escapeFrom, goBack, moveActive, openMenu, START_NAV, typeQuery } from "./palette-nav.ts";
 import { hitItems, themeItems } from "./palette-sources.ts";
@@ -149,6 +149,17 @@ test("keys: arrows wrap, pages jump and clamp, Home/End skip disabled", () => {
   assert.equal(nextActive("End", 5, disabled), 10);
   assert.equal(nextActive("ArrowDown", 0, [true, true]), -1);
   assert.equal(nextActive("PageDown", 0, []), -1);
+});
+
+test("keys an IME sends while composing never move, pick or go back", () => {
+  for (const pressed of ["ArrowDown", "ArrowUp", "PageDown", "Enter", "Backspace"]) {
+    assert.deepEqual(paletteKey(pressed, true, true), { kind: "none" });
+  }
+
+  assert.deepEqual(paletteKey("ArrowDown", false, false), { kind: "move", key: "ArrowDown" });
+  assert.deepEqual(paletteKey("Enter", false, false), { kind: "pick" });
+  assert.deepEqual(paletteKey("Backspace", false, true), { kind: "back" });
+  assert.deepEqual(paletteKey("Backspace", false, false), { kind: "none" });
 });
 
 test("the active row settles onto an enabled row as the list changes", () => {

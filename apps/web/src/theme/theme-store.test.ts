@@ -4,18 +4,19 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { DARK_THEME } from "./theme-builtins.ts";
-import type { ThemeTarget } from "./theme-choice.ts";
+import { readThemeChoice, type ThemeTarget } from "./theme-choice.ts";
 import { CUSTOM_THEMES_KEY, MAX_CUSTOM_THEMES, parseCustomThemes } from "./theme-custom.ts";
 import { createThemeStore } from "./theme-store.ts";
 
-function memory(refuseWrites = false) {
+/* quota: the longest value it will store */
+function memory(quota = Number.POSITIVE_INFINITY) {
   const items = new Map<string, string>();
 
   return {
     items,
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => {
-      if (refuseWrites) {
+      if (value.length > quota) {
         throw new Error("quota");
       }
 
@@ -58,7 +59,7 @@ const quiet = <T>(run: () => T): T => {
 const custom = (name: string) => ({ ...DARK_THEME, name, label: name });
 
 test("a refused write keeps the choice for the page and says so", () => {
-  const store = createThemeStore({ storage: memory(true), root: fakeRoot() });
+  const store = createThemeStore({ storage: memory(0), root: fakeRoot() });
 
   quiet(() => store.choose({ kind: "dark" }));
 
@@ -74,7 +75,7 @@ test("preview never saves; ending it restores the choice", () => {
   store.choose({ kind: "light" });
   store.preview({ kind: "named", name: "dracula" });
   assert.equal(root.attrs.get("data-theme"), "dark");
-  assert.equal(storage.items.get("zenro.theme"), "light");
+  assert.deepEqual(readThemeChoice(storage), { kind: "light" });
 
   store.endPreview();
   assert.equal(root.attrs.get("data-theme"), "light");
@@ -137,4 +138,37 @@ test("index.html boot script applies what the store cached", () => {
   store.choose({ kind: "dark" });
   assert.equal(boot(storage).props.size, 0);
   assert.equal(boot(storage).attrs.get("data-theme"), "dark");
+});
+
+test("a write refused near quota keeps the old record whole and says unsaved", () => {
+  const storage = memory(200);
+  const store = createThemeStore({ storage, root: fakeRoot() });
+
+  store.choose({ kind: "dark" });
+  quiet(() => store.choose({ kind: "named", name: "tokyo-night" }));
+
+  assert.equal(store.state().unsaved, true);
+  assert.deepEqual(readThemeChoice(storage), { kind: "dark" });
+  assert.equal(boot(storage).attrs.get("data-theme"), "dark");
+  assert.equal(boot(storage).props.size, 0);
+});
+
+test("choices saved before the single record still boot and read", () => {
+  const storage = memory();
+  const vars = { name: "tokyo-night", scheme: "dark", colors: { bg: "#1a1b26" } };
+
+  storage.items.set("zenro.theme", "named:tokyo-night");
+  storage.items.set("zenro.theme-vars", JSON.stringify(vars));
+  assert.equal(boot(storage).props.get("--bg"), "#1a1b26");
+  assert.deepEqual(readThemeChoice(storage), { kind: "named", name: "tokyo-night" });
+
+  storage.items.set("zenro.theme", "light");
+  assert.equal(boot(storage).attrs.get("data-theme"), "light");
+
+  storage.items.set("zenro.theme", "{broken");
+  assert.equal(quiet(() => boot(storage)).attrs.size, 0);
+  assert.deepEqual(
+    quiet(() => readThemeChoice(storage)),
+    { kind: "system" },
+  );
 });
