@@ -7,6 +7,7 @@ mod fake_opencode;
 mod form;
 mod form_edges;
 mod interrupt;
+mod model;
 mod reconcile;
 mod reference;
 mod shared;

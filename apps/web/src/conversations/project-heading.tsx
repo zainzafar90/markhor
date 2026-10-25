@@ -16,12 +16,27 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
   const { group } = props;
   const name = group.project.name;
   const newItems: MenuItem[] = [
-    { label: "New chat", hint: "In folder", run: () => actions.newChat(group, "in_folder") },
-    { label: "New worktree chat", hint: "Worktree", run: () => actions.newChat(group, "worktree") },
+    {
+      id: "new-chat",
+      label: "New chat",
+      hint: "In folder",
+      run: () => actions.newChat(group, "in_folder"),
+    },
+    {
+      id: "new-worktree-chat",
+      label: "New worktree chat",
+      hint: "Worktree",
+      run: () => actions.newChat(group, "worktree"),
+    },
   ];
   const moreItems: MenuItem[] = [
-    { label: "Project settings", run: () => actions.openProjectSettings(group) },
     {
+      id: "project-settings",
+      label: "Project settings",
+      run: () => actions.openProjectSettings(group),
+    },
+    {
+      id: "worktrees",
       label: "Worktrees",
       run: () => actions.openWorktrees(group.envKey, group.project.project_id),
     },
