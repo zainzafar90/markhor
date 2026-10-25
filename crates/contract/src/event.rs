@@ -15,6 +15,8 @@ use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::queue_edit::QueueMove;
 pub use crate::queue_edit::ResolveAction;
 use crate::reconcile::ReconcileOutcome;
+pub use crate::resync::ResyncRequired;
+use crate::run_end::{EndReason, NoticeKind};
 use crate::usage::Usage;
 use crate::usage_limits::UsageLimits;
 use crate::worktree::{WorktreeFacts, WorktreeState};
@@ -103,6 +105,14 @@ pub enum Event {
     RunEnded {
         status: RunEndStatus,
         error: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reason: Option<EndReason>,
+    },
+    #[serde(rename = "run.notice")]
+    RunNotice {
+        block_id: BlockId,
+        kind: NoticeKind,
+        text: String,
     },
     #[serde(rename = "run.dispatch_unknown")]
     RunDispatchUnknown { reason: String },
@@ -185,12 +195,4 @@ pub enum RunEndStatus {
     Completed,
     Failed,
     Interrupted,
-}
-
-/* sent on the stream, never journaled */
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ResyncRequired {
-    pub environment_id: EnvironmentId,
-    pub journal_generation: JournalGeneration,
-    pub reason: String,
 }

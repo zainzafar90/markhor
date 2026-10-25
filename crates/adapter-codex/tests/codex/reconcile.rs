@@ -3,7 +3,7 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use zenro_adapter_codex::Timeouts;
 use zenro_contract::adapter::Adapter;
-use zenro_contract::ids::NativeSessionId;
+use zenro_contract::ids::{NativeSessionId, RunId};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::fake_codex::{FAKE_THREAD, FakeCodex, fake_history, fast_timeouts, group_gone};
@@ -31,6 +31,7 @@ pub fn history(turns: Vec<Value>) -> Value {
 
 pub fn request(fake: &FakeCodex, thread: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
+        run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(thread.to_owned()),
         cwd: fake.cwd.display().to_string(),
         prompt: PROMPT.to_owned(),

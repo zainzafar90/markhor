@@ -7,9 +7,11 @@ use std::path::Path;
 
 use crate::ids::{ConversationId, NativeSessionId, RunId};
 use crate::model_list::ProbedModels;
+pub use crate::probe::{ProbeError, ProbeReply, probe_answer};
 use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
+use crate::run_end::{EndReason, RunNotice};
 use crate::usage::Usage;
 use crate::usage_limits::{LimitsSource, ObservedLimits};
 use crate::warm::{WarmActivity, WarmRelease, released};
@@ -89,6 +91,10 @@ pub enum AdapterEvent {
     },
     /* sent just before a Completed end */
     Parked,
+    /* shown in the chat as its own line */
+    Notice(RunNotice),
+    /* sent just before its Failed or Interrupted end */
+    EndReason(EndReason),
     Ended {
         status: TurnEndStatus,
         error: Option<String>,
@@ -117,26 +123,6 @@ pub enum AdapterError {
     Spawn(String),
     #[error("invalid turn request: {0}")]
     InvalidRequest(String),
-}
-
-/* Unavailable: nothing to ask right now */
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum ProbeError {
-    #[error("this agent has no such probe")]
-    Unsupported,
-    #[error("{0}")]
-    Unavailable(String),
-    #[error("{0}")]
-    Failed(String),
-}
-
-pub type ProbeReply<T> = oneshot::Receiver<Result<T, ProbeError>>;
-
-pub fn probe_answer<T>(answer: Result<T, ProbeError>) -> ProbeReply<T> {
-    let (sender, receiver) = oneshot::channel();
-    let _ = sender.send(answer);
-
-    receiver
 }
 
 pub struct TurnHandle {

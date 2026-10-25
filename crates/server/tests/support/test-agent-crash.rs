@@ -167,7 +167,7 @@ pub async fn run_end(crash: &AgentCrash) -> Option<(RunEndStatus, Option<String>
     let blocks = page(&crash.server.client, crash.conversation).await.blocks;
 
     blocks.into_iter().find_map(|block| match block.kind {
-        BlockKind::RunStatus { status, error } => Some((status, error)),
+        BlockKind::RunStatus { status, error, .. } => Some((status, error)),
         _ => None,
     })
 }

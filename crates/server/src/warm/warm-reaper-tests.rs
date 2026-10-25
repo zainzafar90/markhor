@@ -61,6 +61,7 @@ async fn park(warm: &Arc<WarmChats>, fake: &FakeAdapter, chat: ConversationId) {
     let completed = RunOutcome::Ended {
         status: RunEndStatus::Completed,
         error: None,
+        reason: None,
     };
 
     warm.settle(chat, fingerprint, ProcessIdentity::NoProcess, &completed)

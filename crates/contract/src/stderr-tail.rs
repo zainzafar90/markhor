@@ -1,0 +1,128 @@
+use std::collections::VecDeque;
+use std::process::ExitStatus;
+use std::sync::{Arc, Mutex, PoisonError};
+
+use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
+
+use crate::stderr_redact::redact_line;
+
+const KEEP_LINES: usize = 12;
+const KEEP_LINE_CHARS: usize = 300;
+
+/* the agent's last stderr lines, secrets redacted */
+#[derive(Debug, Clone, Default)]
+pub struct StderrTail(Arc<Mutex<VecDeque<String>>>);
+
+impl StderrTail {
+    pub fn push(&self, line: &str) {
+        let line = line.trim_end();
+
+        if line.trim().is_empty() {
+            return;
+        }
+
+        let kept: String = redact_line(line).chars().take(KEEP_LINE_CHARS).collect();
+        let mut lines = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+
+        if lines.len() == KEEP_LINES {
+            lines.pop_front();
+        }
+
+        lines.push_back(kept);
+    }
+
+    /* None: the agent wrote no stderr */
+    pub fn text(&self) -> Option<String> {
+        let lines = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+
+        if lines.is_empty() {
+            return None;
+        }
+
+        Some(lines.iter().cloned().collect::<Vec<_>>().join("\n"))
+    }
+
+    /* the error, then the tail when there is one */
+    pub fn explain(&self, error: &str) -> String {
+        match self.text() {
+            Some(tail) => format!("{error}\n\nagent stderr:\n{tail}"),
+            None => error.to_owned(),
+        }
+    }
+}
+
+/* lossy lines: a bad byte never stops the drain */
+pub async fn drain_stderr<R: AsyncRead + Unpin>(stderr: R, tail: StderrTail, agent: &'static str) {
+    let mut reader = BufReader::new(stderr);
+    let mut line = Vec::new();
+
+    loop {
+        line.clear();
+
+        match reader.read_until(b'\n', &mut line).await {
+            Ok(0) => return,
+            Ok(_) => {
+                let text = String::from_utf8_lossy(&line);
+
+                tracing::debug!(agent, line = %text.trim_end(), "agent stderr");
+                tail.push(&text);
+            }
+            Err(error) => {
+                tracing::debug!(agent, %error, "agent stderr read failed");
+
+                return;
+            }
+        }
+    }
+}
+
+pub fn exit_text(status: Option<ExitStatus>) -> String {
+    use std::os::unix::process::ExitStatusExt;
+
+    let Some(status) = status else {
+        return "exit status unknown".to_owned();
+    };
+
+    if let Some(code) = status.code() {
+        return format!("exited with status {code}");
+    }
+
+    match status.signal() {
+        Some(signal) => format!("killed by signal {signal}"),
+        None => "exit status unknown".to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn invalid_utf8_never_stops_the_drain() {
+        let bytes: &[u8] = b"first \xff\xfe line\nsecond line\n";
+        let tail = StderrTail::default();
+
+        drain_stderr(bytes, tail.clone(), "test").await;
+
+        assert_eq!(
+            tail.text().as_deref(),
+            Some("first \u{fffd}\u{fffd} line\nsecond line")
+        );
+    }
+
+    #[test]
+    fn the_tail_keeps_only_the_last_lines() {
+        let tail = StderrTail::default();
+
+        for index in 0..20 {
+            tail.push(&format!("line {index}"));
+        }
+
+        let text = tail.text().unwrap_or_default();
+
+        assert_eq!(text.lines().count(), KEEP_LINES);
+        assert!(text.starts_with("line 8"));
+        assert_eq!(tail.explain("boom"), format!("boom\n\nagent stderr:\n{text}"));
+        assert_eq!(StderrTail::default().explain("boom"), "boom");
+    }
+}

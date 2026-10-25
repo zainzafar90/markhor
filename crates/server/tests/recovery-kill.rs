@@ -50,7 +50,7 @@ async fn crash_mid_turn(dir: &Path, outcome: &str) -> Crashed {
 
 fn run_end(blocks: &[Block]) -> Option<(RunEndStatus, Option<String>)> {
     blocks.iter().find_map(|block| match &block.kind {
-        BlockKind::RunStatus { status, error } => Some((*status, error.clone())),
+        BlockKind::RunStatus { status, error, .. } => Some((*status, error.clone())),
         _ => None,
     })
 }

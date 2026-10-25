@@ -1,4 +1,6 @@
 pub mod adapter;
+#[path = "agent-version.rs"]
+pub mod agent_version;
 #[path = "agent-controls.rs"]
 pub mod agent_controls;
 pub mod block;
@@ -22,6 +24,7 @@ pub mod model_favourites;
 #[path = "model-list.rs"]
 pub mod model_list;
 pub mod peer;
+pub mod probe;
 pub mod project;
 #[path = "project-script.rs"]
 pub mod project_script;
@@ -30,12 +33,21 @@ pub mod question;
 pub mod queue_edit;
 pub mod reconcile;
 pub mod reply;
+pub mod resync;
+#[path = "run-end.rs"]
+pub mod run_end;
 pub mod search;
+#[path = "stderr-redact.rs"]
+mod stderr_redact;
+#[path = "stderr-tail.rs"]
+pub mod stderr_tail;
 pub mod usage;
 #[path = "usage-limits.rs"]
 pub mod usage_limits;
 #[path = "usage-summary.rs"]
 pub mod usage_summary;
 pub mod warm;
+#[path = "wire-repair.rs"]
+pub mod wire_repair;
 pub mod worktree;
 pub mod write;

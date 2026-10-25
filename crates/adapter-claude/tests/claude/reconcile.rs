@@ -3,7 +3,7 @@ use std::time::Duration;
 use tempfile::TempDir;
 use zenro_adapter_claude::{ClaudeAdapter, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterError};
-use zenro_contract::ids::NativeSessionId;
+use zenro_contract::ids::{NativeSessionId, RunId};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::fake_claude::fixtures;
@@ -17,6 +17,7 @@ fn adapter(root: &TempDir) -> ClaudeAdapter {
 
 fn request(session: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
+        run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(session.to_owned()),
         cwd: "/tmp/work".to_owned(),
         prompt: "Say hello".to_owned(),
