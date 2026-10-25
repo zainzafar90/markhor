@@ -1,12 +1,11 @@
+import { urlEnd, type UrlEnd } from "./markdown-mend-link.ts";
 import {
   dropMarksFrom,
   newScan,
   openMarks,
   runLength,
   scanMarkRun,
-  urlEnd,
   type InlineScan,
-  type UrlEnd,
 } from "./markdown-mend-marks.ts";
 
 /* renders as the link text: safeLinkHref rejects it */
