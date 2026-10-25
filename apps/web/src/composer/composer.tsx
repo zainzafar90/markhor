@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
+import { ContextIndicator } from "../context/context-indicator.tsx";
 import type { AgentControls } from "../contract/agent-controls-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { ComposerControls } from "../controls/composer-controls.tsx";
@@ -116,6 +117,10 @@ export function Composer(props: {
         ) : (
           <span className="composer-controls">{props.harness && HARNESS_LABEL[props.harness]}</span>
         )}
+        <ContextIndicator
+          conversationId={props.conversationId}
+          listed={props.workspace.summary !== null}
+        />
         {activeRunId && (
           <button type="button" className="button" onClick={stop}>
             Stop

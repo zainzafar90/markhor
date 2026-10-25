@@ -1,7 +1,9 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
+import { COMPACT_COMMAND } from "../contract/context-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { DEFAULT_MODEL } from "../models/model-choices.ts";
 import { expireMockApprovals, requestMockApproval } from "./mock-approval.ts";
+import { mockCompactSteps, mockContextStep } from "./mock-context.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { mockAgentDefault } from "./mock-models.ts";
 import { askMockQuestion, expireMockQuestions } from "./mock-question.ts";
@@ -21,11 +23,15 @@ function runModel(harness: Harness, snapshot: string): string {
   return snapshot === DEFAULT_MODEL ? mockAgentDefault(harness) : snapshot;
 }
 
-function stepsFor(journal: MockJournal, text: string, runId: string): MockStep[] {
+function stepsFor(journal: MockJournal, chat: string, text: string, runId: string): MockStep[] {
   const recovery = recoveryFor(text);
 
   if (recovery) {
     return crashSteps(runId, recovery);
+  }
+
+  if (text.trim() === COMPACT_COMMAND) {
+    return mockCompactSteps(journal, chat, runId);
   }
 
   return endingFor(text) === "unknown" ? [] : scriptFor(journal, text, runId);
@@ -42,7 +48,7 @@ export function startMockRun(
   const ids = { runId, commandId: command.receipt.command_id };
   const ending = endingFor(command.text);
   const recovery = recoveryFor(command.text);
-  const steps = stepsFor(journal, command.text, runId);
+  const steps = stepsFor(journal, conversation.id, command.text, runId);
   const startsRun = ending !== "unknown" && recovery !== "not_started";
   let timer: ReturnType<typeof setTimeout> | null = null;
   let awaiting = false;
@@ -78,6 +84,11 @@ export function startMockRun(
           models: [],
         },
       });
+
+      if (command.text.trim() !== COMPACT_COMMAND) {
+        emit(journal, conversation, ids, mockContextStep(journal, conversation.id));
+      }
+
       emit(journal, conversation, ids, { type: "run.ended", data: { status: end, error } });
     }
 

@@ -1,12 +1,11 @@
+import type { Block, BlockBody } from "../contract/block-contract.ts";
 import {
   reasoningBlockId,
   runStatusBlockId,
   textBlockId,
   toolBlockId,
   userBlockId,
-  type Block,
-  type BlockBody,
-} from "../contract/block-contract.ts";
+} from "../contract/block-ids.ts";
 import type { ConversationMode } from "../contract/conversation-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";

@@ -1,3 +1,4 @@
+import { readBlock } from "./block-contract.ts";
 import { readBrowsePage } from "./browse-contract.ts";
 import { readChatSettings, readChatSettingsReply } from "./chat-settings-contract.ts";
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
@@ -43,6 +44,7 @@ export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
 };
 
 export const USAGE_READERS: Record<string, (value: unknown) => unknown> = {
+  "block-compaction.json": (value) => readBlock(value, "block"),
   "conversation-mark-seen.json": readMarkChange,
   "conversation-mark-snooze.json": readMarkChange,
   "reply-marks.json": readMarksReply,
@@ -72,6 +74,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ],
   "reply-usage-summary.json": ["partial_runs"],
   "reply-usage-limits.json": ["source"],
+  "reply-chat-usage.json": ["context"],
   "project-create.json": ["default_harness"],
   "project-open.json": ["name", "default_harness"],
   "project-clone.json": ["name", "default_harness"],

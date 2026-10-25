@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
 use crate::command::Receipt;
+use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
 use crate::harness::Harness;
 use crate::ids::{
@@ -17,6 +18,7 @@ use crate::reconcile::ReconcileOutcome;
 use crate::usage::Usage;
 use crate::usage_limits::UsageLimits;
 use crate::worktree::{WorktreeFacts, WorktreeState};
+pub use crate::write::TitleSource;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EventEnvelope {
@@ -93,6 +95,10 @@ pub enum Event {
     },
     #[serde(rename = "run.usage")]
     RunUsage(Usage),
+    #[serde(rename = "run.context")]
+    RunContext(ContextFill),
+    #[serde(rename = "run.compacted")]
+    RunCompacted(Compacted),
     #[serde(rename = "run.ended")]
     RunEnded {
         status: RunEndStatus,
@@ -155,13 +161,6 @@ pub enum Event {
         pr_url: Option<String>,
         pr_number: Option<u64>,
     },
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum TitleSource {
-    Auto,
-    User,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

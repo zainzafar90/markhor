@@ -90,7 +90,7 @@ fn efforts(item: &Value) -> Option<Vec<String>> {
     (!levels.is_empty()).then_some(levels)
 }
 
-fn model_id(item: &Value) -> Option<String> {
+pub(crate) fn model_id(item: &Value) -> Option<String> {
     let provider = item.get("providerID").and_then(Value::as_str)?;
     let id = item.get("id").and_then(Value::as_str)?;
 

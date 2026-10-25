@@ -1,4 +1,4 @@
-use serde_json::Value;
+use serde_json::{Value, json};
 use zenro_contract::adapter::{AdapterEvent, TurnRequest};
 use zenro_contract::ids::NativeSessionId;
 
@@ -8,9 +8,11 @@ use crate::model_reset::{
     listed_default, model_list_line,
 };
 use crate::wire::{
-    INITIALIZE_ID, THREAD_ID, TURN_ID, initialized_line, interrupt_line, text_at, thread_line,
-    thread_method, turn_line,
+    INITIALIZE_ID, THREAD_ID, TURN_ID, initialized_line, interrupt_line, request_line, text_at,
+    thread_line, thread_method, turn_line,
 };
+
+const COMPACT_METHOD: &str = "thread/compact/start";
 
 #[derive(Debug, PartialEq)]
 pub enum Advance {
@@ -55,6 +57,19 @@ impl Session {
         self.accepted
     }
 
+    pub fn compacts(&self) -> bool {
+        self.request.compacts()
+    }
+
+    /* compaction runs as a turn of its own */
+    fn first_line(&self, thread: &str) -> String {
+        if self.compacts() {
+            return request_line(TURN_ID, COMPACT_METHOD, json!({ "threadId": thread }));
+        }
+
+        turn_line(thread, &self.request, self.model.as_deref())
+    }
+
     pub fn note_turn(&mut self, turn_id: &str) {
         if self.turn_id.is_none() && !turn_id.is_empty() {
             self.turn_id = Some(turn_id.to_owned());
@@ -73,6 +88,7 @@ impl Session {
         let method = match id {
             Some(INITIALIZE_ID) => "initialize",
             Some(THREAD_ID) => thread_method(&self.request),
+            Some(TURN_ID) if self.compacts() => COMPACT_METHOD,
             Some(TURN_ID) => "turn/start",
             Some(CONFIG_READ_ID) => "config/read",
             Some(MODEL_LIST_ID) => "model/list",
@@ -162,7 +178,7 @@ impl Session {
                 native_session_id: NativeSessionId(thread.to_owned()),
                 model,
             }),
-            line: turn_line(thread, &self.request, self.model.as_deref()),
+            line: self.first_line(thread),
         }
     }
 }

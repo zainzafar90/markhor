@@ -30,6 +30,8 @@ pub enum BusEvent {
     },
     /* the session's running total */
     SessionTotal(Tokens),
+    /* the summary call's own tokens, when sent */
+    Compacted(Option<Tokens>),
     Delta {
         message: String,
         kind: Kind,

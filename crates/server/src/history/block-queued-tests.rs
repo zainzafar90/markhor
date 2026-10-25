@@ -2,7 +2,7 @@
 
 use rusqlite::params;
 
-use crate::history::block_row::QUEUED_BLOCKS_SQL;
+use crate::history::block_select::QUEUED_BLOCKS_SQL;
 use crate::store::open::open_writer;
 
 fn plan(sql: &str) -> String {

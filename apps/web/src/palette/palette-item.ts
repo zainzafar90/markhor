@@ -11,7 +11,8 @@ export type ActionId =
   | "usage"
   | "settings"
   | "toggle-panel"
-  | "switch-model";
+  | "switch-model"
+  | "compact-context";
 
 export type SettingId = "theme" | "agent" | "environments" | "worktrees";
 

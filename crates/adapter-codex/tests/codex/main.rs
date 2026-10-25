@@ -1,6 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 mod approval;
+mod compact;
 mod controls;
 mod default_reset;
 mod exit;

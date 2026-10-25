@@ -13,6 +13,7 @@ const REPLY: ChatUsageReply = {
   unknown_runs: 0,
   partial_runs: 0,
   counts: null,
+  context: null,
 };
 
 async function settled(observer: QueryObserver<ChatUsageReply>): Promise<void> {

@@ -1,5 +1,7 @@
 mod adapter;
 mod boot;
+#[path = "context-window.rs"]
+mod context_window;
 #[path = "control-args.rs"]
 mod control_args;
 mod dialog;

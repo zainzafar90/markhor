@@ -167,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
         if asks and len(tail) in (2, 3) and method != "GET":
             settle(session, tail[0], tail[1])
             return self.reply(204, None)
-        if tail == ["prompt"]:
+        if tail in (["prompt"], ["compact"]):
             user = f"msg_user_{session}"
             self.reply(200, {"data": {"id": user, "sessionID": session, "type": "user", "delivery": "queue"}})
             threading.Thread(target=run, args=(session,), daemon=True).start()

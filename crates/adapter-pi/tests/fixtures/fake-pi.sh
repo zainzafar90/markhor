@@ -3,7 +3,7 @@
 # FAKE_PI_LOG_DIR: where args, cwd, stdin, pids and the guard extension go.
 # FAKE_PI_FRAMES: jsonl replayed once the prompt is accepted; a WAIT line
 #   logs the next stdin line before going on.
-# FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse
+# FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse | compact
 #   | noguard (get_commands lacks the reference guard) | flood (2000 deltas, stubborn).
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
 # Tests set them in ./fake-pi.env (the turn cwd).
@@ -51,7 +51,7 @@ case "$line" in *'"type":"get_commands"'*)
   take
   ;;
 esac
-case "$line" in *'"type":"prompt"'*) ;; *) exit 5 ;; esac
+case "$line" in *'"type":"prompt"'*|*'"type":"compact"'*) ;; *) exit 5 ;; esac
 [ "$mode" = silent ] && exit 0
 
 prompt_reply() {
@@ -61,6 +61,7 @@ prompt_reply() {
 case "$mode" in
   refuse) prompt_reply '"success":false,"error":"No API key for anthropic"'; drain; exit 0 ;;
   handled) prompt_reply '"success":true,"data":{"disposition":"handled"}'; drain; exit 0 ;;
+  compact) replay; drain; exit 0 ;;
 esac
 
 prompt_reply '"success":true,"data":{"disposition":"started"}'

@@ -1,5 +1,5 @@
 import type { ApiResult } from "../api/zenro-api.ts";
-import { userBlockId } from "../contract/block-contract.ts";
+import { userBlockId } from "../contract/block-ids.ts";
 import type { EditCommand, MoveCommand, QueueMove } from "../contract/queue-edit-contract.ts";
 import type { OkReply } from "../contract/reply-contract.ts";
 import type { QueueApi } from "../queue/queue-api.ts";

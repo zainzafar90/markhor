@@ -54,6 +54,8 @@ mod history {
     pub mod block_page;
     #[path = "block-row.rs"]
     pub mod block_row;
+    #[path = "block-select.rs"]
+    pub mod block_select;
     #[path = "block-write.rs"]
     pub mod block_write;
 }
@@ -84,18 +86,8 @@ mod process {
     pub mod stop;
 }
 
-mod queue {
-    #[path = "queue-claim.rs"]
-    pub mod claim;
-    #[path = "queue-edit.rs"]
-    pub mod edit;
-    #[path = "queue-move.rs"]
-    pub mod reorder;
-    #[path = "queue-resume.rs"]
-    pub mod resume;
-    #[path = "queue-state.rs"]
-    pub mod state;
-}
+#[path = "queue/queue-module.rs"]
+mod queue;
 
 #[path = "rebuild/rebuild-module.rs"]
 mod rebuild;
@@ -159,6 +151,8 @@ mod store {
 }
 
 mod usage {
+    #[path = "chat-context.rs"]
+    pub mod chat_context;
     #[path = "chat-usage.rs"]
     pub mod chat_usage;
     #[path = "limits-probe.rs"]
