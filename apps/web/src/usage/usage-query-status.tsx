@@ -9,7 +9,7 @@ export type UsageQuery = RefreshState & {
   refetch(): unknown;
 };
 
-function RetryButton(props: { query: UsageQuery }): ReactElement {
+export function RetryButton(props: { query: UsageQuery }): ReactElement {
   return (
     <button
       type="button"

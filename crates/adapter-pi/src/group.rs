@@ -1,7 +1,8 @@
 use std::io;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
+use crate::leader_exit::exited_unreaped;
 use crate::process_table::{ProcessRow, read_process_table};
 use crate::tool_groups::ToolGroups;
 
@@ -10,7 +11,7 @@ pub struct ProcessGroup {
     id: libc::pid_t,
     armed: bool,
     reaped: AtomicBool,
-    tools: Mutex<ToolGroups>,
+    tools: Arc<Mutex<ToolGroups>>,
 }
 
 impl ProcessGroup {
@@ -22,7 +23,7 @@ impl ProcessGroup {
             id,
             armed: true,
             reaped: AtomicBool::new(false),
-            tools: Mutex::new(ToolGroups::default()),
+            tools: Arc::new(Mutex::new(ToolGroups::default())),
         })
     }
 
@@ -31,20 +32,21 @@ impl ProcessGroup {
         self.armed = false;
     }
 
-    /* its pid may be reused from now on */
+    /* its id may be reused; never signal it */
     pub fn leader_reaped(&self) {
         self.reaped.store(true, Ordering::SeqCst);
     }
 
-    pub async fn scan_tools(&self) {
-        match tokio::task::spawn_blocking(read_process_table).await {
-            Ok(Ok(table)) => self.note_tools(&table),
-            Ok(Err(error)) => tracing::warn!(group = self.id, %error, "cannot list processes"),
-            Err(error) => tracing::warn!(group = self.id, %error, "process scan task failed"),
+    /* returns unreaped; unknown state counts as reaped */
+    pub async fn leader_exit(&self) {
+        if let Err(error) = exited_unreaped(self.id).await {
+            tracing::warn!(group = self.id, %error, "cannot watch pi's exit; group left alone");
+            self.leader_reaped();
         }
     }
 
-    fn note_tools(&self, table: &[ProcessRow]) {
+    /* ignored once the leader is reaped */
+    pub fn note_tools(&self, table: &[ProcessRow]) {
         if self.reaped.load(Ordering::SeqCst) {
             return;
         }
@@ -63,34 +65,55 @@ impl ProcessGroup {
         self.signal_all(libc::SIGKILL);
     }
 
-    /* tools first: pi may still be their parent */
+    /* never waits on a process listing */
     fn signal_all(&self, signal: libc::c_int) {
-        match read_process_table() {
-            Ok(table) => {
-                self.note_tools(&table);
-
-                for group in self.verified_tools(&table) {
-                    signal_group(group, signal);
-                }
-            }
-            Err(error) => {
-                tracing::warn!(group = self.id, %error, "cannot list processes; pi tool groups left alone");
-            }
+        if !self.reaped.load(Ordering::SeqCst) {
+            signal_group(self.id, signal);
         }
 
-        signal_group(self.id, signal);
-    }
+        if self.tools.lock().is_ok_and(|tools| tools.is_empty()) {
+            return;
+        }
 
-    fn verified_tools(&self, table: &[ProcessRow]) -> Vec<libc::pid_t> {
-        match self.tools.lock() {
-            Ok(tools) => tools.ours(table),
-            Err(_) => Vec::new(),
+        let tools = Arc::clone(&self.tools);
+        let group = self.id;
+
+        match tokio::runtime::Handle::try_current() {
+            Ok(runtime) => {
+                runtime.spawn(signal_tools(tools, group, signal));
+            }
+            Err(_) => tracing::warn!(group, "no runtime; pi tool groups left alone"),
         }
     }
 }
 
+/* a fresh listing proves each group still ours */
+async fn signal_tools(tools: Arc<Mutex<ToolGroups>>, group: libc::pid_t, signal: libc::c_int) {
+    let table = match read_process_table().await {
+        Ok(table) => table,
+        Err(error) => {
+            tracing::warn!(group, %error, "cannot list processes; pi tool groups left alone");
+
+            return;
+        }
+    };
+
+    let owned = match tools.lock() {
+        Ok(mut tools) => tools.ours(&table),
+        Err(_) => {
+            tracing::error!(group, "pi tool group record poisoned");
+
+            return;
+        }
+    };
+
+    for tool in owned {
+        signal_group(tool, signal);
+    }
+}
+
 fn signal_group(group: libc::pid_t, signal: libc::c_int) {
-    /* SAFETY: only groups this turn owns */
+    /* SAFETY: only groups proven ours */
     let sent = unsafe { libc::killpg(group, signal) };
 
     if sent == 0 {
@@ -111,3 +134,7 @@ impl Drop for ProcessGroup {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "group-tests.rs"]
+mod tests;

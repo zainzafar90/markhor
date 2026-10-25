@@ -1,10 +1,9 @@
-use std::time::Duration;
-
 use serde_json::Value;
 use tokio::time::Instant;
 use zenro_contract::adapter::{AdapterEvent, QuestionAnswer};
 use zenro_contract::question::{AgentQuestion, QuestionOption};
 
+use crate::dialog_timeout::dialog_timeout;
 use crate::extension::GUARD_TITLE;
 use crate::wire::{dialog_cancel_line, dialog_confirm_line, dialog_value_line, text_at};
 
@@ -71,9 +70,7 @@ pub fn classify(body: &Value) -> Dialog {
         pending: Pending {
             id,
             asked,
-            expires: body["timeout"]
-                .as_u64()
-                .map(|ms| Instant::now() + Duration::from_millis(ms)),
+            expires: dialog_timeout(&body["timeout"]).map(|after| Instant::now() + after),
         },
         event: Box::new(event),
     }

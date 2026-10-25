@@ -25,6 +25,22 @@
   margin: 0;
 }
 
+.chat-usage-value {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-usage-value[data-stale="true"] {
+  color: var(--text-muted);
+}
+
+.chat-usage-status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .env-dot {
   flex: none;
   width: 6px;
