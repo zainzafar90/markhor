@@ -11,6 +11,13 @@ const GIT_EVENTS = new Set<ZenroEvent["type"]>([
   "worktree.published",
 ]);
 
+/* dispatch_unknown runs never emit run.ended */
+const CHAT_USAGE_EVENTS = new Set<ZenroEvent["type"]>([
+  "run.started",
+  "run.dispatch_unknown",
+  "run.ended",
+]);
+
 export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly unknown[])[] {
   if (event === null) {
     return [envRootKey(envKey)];
@@ -26,7 +33,7 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
     keys.push(["env", envKey, "worktrees"], ["env", envKey, "diff"], archivedKey(envKey));
   }
 
-  if (event.type === "run.ended" && event.conversation_id !== null) {
+  if (CHAT_USAGE_EVENTS.has(event.type) && event.conversation_id !== null) {
     keys.push(chatUsageKey(envKey, event.conversation_id));
   }
 
