@@ -1,4 +1,4 @@
-/* pid plus start time names one process; zombies count as gone */
+/* pid and start time name one; zombies: gone */
 #[cfg(target_os = "linux")]
 pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
     match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
