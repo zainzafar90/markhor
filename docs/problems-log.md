@@ -29,5 +29,5 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 | 2026-10-24 | No unread state, so the sidebar has no unread dot. | open |
 | 2026-10-24 | Composer footer shows the model only after a run starts in that tab; no environment name. | open |
 | 2026-10-24 | No "Worked for" timer after a reload: stored blocks carry no timestamps. | open |
-| 2026-10-24 | Half-written Markdown can still shift the stream by up to 26 px once or twice per reply. | open |
+| 2026-10-24 | Half-written Markdown can still shift the stream by up to 26 px once or twice per reply. | **closed** 2026-10-25: Markdown mend in the worker plus tail fixes (`markdown-mend*.ts`, `markdown-tail*.ts`); `pnpm bench:shrink` went from 3–8 shrink frames per run (worst 26 px) to 0 in all 13 runs. |
 | 2026-10-24 | ⌘N is usually taken by Chrome and Safari for a new window. | open |
