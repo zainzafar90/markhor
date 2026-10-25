@@ -7,6 +7,7 @@ import type { PaletteCommands } from "../palette/palette-item.ts";
 import { clickFindButton } from "../find/find-bar.tsx";
 import { openModelPicker } from "../models/model-picker.tsx";
 import type { ShellDialog } from "./app-dialogs.tsx";
+import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
 import type { MainView } from "./use-main-view.ts";
 
 export type PaletteInputs = {
@@ -57,13 +58,14 @@ export function paletteActionState(
 /* scripts start through the panel's launcher */
 export function paletteCommands(
   inputs: PaletteInputs,
-  startScript: (conversationId: string, name: string) => void,
+  owners: PaletteOwners<AppSession>,
 ): PaletteCommands {
   const toChat = (): void => {
     if (inputs.view.kind !== "chat") {
       inputs.showView({ kind: "chat" });
     }
   };
+  const shell = { ...inputs, toChat };
 
   return {
     run(action) {
@@ -118,16 +120,7 @@ export function paletteCommands(
       inputs.open(conversationId);
     },
     openHit(envKey, hit) {
-      if (envKey !== inputs.session.environment.key) {
-        return;
-      }
-
-      toChat();
-      inputs.open(hit.conversation_id);
-      void inputs.session.sync.view(hit.conversation_id).jumpTo({
-        blockId: hit.block_id,
-        ordinal: hit.ordinal,
-      });
+      openOwnedHit(owners, shell, envKey, hit);
     },
     newChatIn(envKey, projectId) {
       toChat();
@@ -145,15 +138,7 @@ export function paletteCommands(
       inputs.setDialog({ kind: "file", envKey, conversationId, path });
     },
     runScript(envKey, conversationId, name) {
-      if (envKey !== inputs.session.environment.key) {
-        return;
-      }
-
-      if (!inputs.panelOpen) {
-        inputs.togglePanel();
-      }
-
-      startScript(conversationId, name);
+      runOwnedScript(owners, shell, { envKey, conversationId, name });
     },
   };
 }
