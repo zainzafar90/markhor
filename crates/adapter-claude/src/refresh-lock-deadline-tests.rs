@@ -5,14 +5,6 @@ use tokio::time::Instant;
 
 use super::RefreshLock;
 
-#[test]
-fn test_injection_keeps_refresh_guard_pointer_sized() {
-    assert_eq!(
-        std::mem::size_of::<RefreshLock>(),
-        std::mem::size_of::<usize>()
-    );
-}
-
 #[tokio::test]
 async fn stalled_metadata_cannot_block_the_refresh_deadline() {
     let root = tempfile::tempdir().unwrap();

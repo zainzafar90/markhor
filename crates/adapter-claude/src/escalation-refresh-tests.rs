@@ -16,7 +16,15 @@ use crate::refresh_lock::{RefreshLock, SETTLE_MAX};
 use crate::stdin::spawn_writer;
 use crate::timeouts::Timeouts;
 
-async fn interrupted_driver(result: bool, disconnect: bool) {
+enum Settles {
+    BySignal,
+    ByNativeResult,
+    ByConsumerGone,
+}
+
+async fn interrupted_driver(settles: Settles) {
+    let result = matches!(settles, Settles::ByNativeResult);
+    let disconnect = matches!(settles, Settles::ByConsumerGone);
     let root = tempfile::tempdir().unwrap();
     let lock = root.path().join(".oauth_refresh.lock");
 
@@ -83,7 +91,7 @@ async fn interrupted_driver(result: bool, disconnect: bool) {
             receiver = None;
         }
 
-        sleep(Duration::from_millis(120)).await;
+        sleep(Duration::from_millis(400)).await;
 
         assert!(
             !root.path().join("signalled").exists(),
@@ -117,17 +125,17 @@ async fn interrupted_driver(result: bool, disconnect: bool) {
 
 #[tokio::test]
 async fn interrupt_escalation_waits_for_refresh_before_signalling() {
-    interrupted_driver(false, false).await;
+    interrupted_driver(Settles::BySignal).await;
 }
 
 #[tokio::test]
 async fn refresh_wait_keeps_native_result_delivery_live() {
-    interrupted_driver(true, false).await;
+    interrupted_driver(Settles::ByNativeResult).await;
 }
 
 #[tokio::test]
 async fn refresh_wait_keeps_consumer_cancellation_live() {
-    interrupted_driver(false, true).await;
+    interrupted_driver(Settles::ByConsumerGone).await;
 }
 
 #[tokio::test]

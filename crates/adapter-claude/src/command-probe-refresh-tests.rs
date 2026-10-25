@@ -4,7 +4,13 @@ use std::time::Duration;
 use super::ask;
 use crate::refresh_lock::RefreshLock;
 
-async fn probe_keeps_pipes_open(answer: bool) {
+enum Handshake {
+    Answered,
+    Silent,
+}
+
+async fn probe_keeps_pipes_open(handshake: Handshake) {
+    let answer = matches!(handshake, Handshake::Answered);
     let root = tempfile::tempdir().unwrap();
     let binary = root.path().join("refresh-probe.sh");
 
@@ -40,10 +46,10 @@ async fn probe_keeps_pipes_open(answer: bool) {
 
 #[tokio::test]
 async fn handshake_answer_keeps_pipes_open_during_refresh() {
-    probe_keeps_pipes_open(true).await;
+    probe_keeps_pipes_open(Handshake::Answered).await;
 }
 
 #[tokio::test]
 async fn handshake_timeout_keeps_pipes_open_during_refresh() {
-    probe_keeps_pipes_open(false).await;
+    probe_keeps_pipes_open(Handshake::Silent).await;
 }
