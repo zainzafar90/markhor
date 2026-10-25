@@ -1,5 +1,7 @@
 # Zeron's cross-machine system, and a lite version for Zenro
 
+> **Verified by Codex (gpt-6.1-sol max), 2026-10-25:** read `2026-10-25-zeron-relay-study-verify-codex.md` first. It marks every claim confirmed, wrong (with the correct fact) or unverifiable, and lists design corrections. Where they differ, the verify doc wins.
+
 2026-10-25. Read-only study of Zeron (`~/explore/comet` @4443e6b; paths below are relative to it) and its GitHub
 repo `zeronsh/comet` (issues and PRs read, nothing posted). Every Zeron claim cites code as `file:line` or
 `function` + file. "Doc" means a comment or markdown file, which is often stale. Limits, quirk evidence and the
