@@ -42,6 +42,8 @@ pub struct RawBlock {
     after_tokens: Option<i64>,
     end_reason: Option<String>,
     attachments: Option<String>,
+    sent_at: Option<String>,
+    bookmarked: bool,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -76,6 +78,8 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         after_tokens: row.get(27)?,
         end_reason: row.get(28)?,
         attachments: row.get(29)?,
+        sent_at: row.get(30)?,
+        bookmarked: row.get(31)?,
     })
 }
 
@@ -86,6 +90,8 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             status: user_status(raw.command_id.as_deref(), raw.command_status, &raw.block_id)?,
             recovery: recovery_note(raw.recovery_outcome, raw.recovery_evidence, &raw.block_id)?,
             attachments: stored_attachments(raw.attachments)?,
+            sent_at: raw.sent_at,
+            bookmarked: raw.bookmarked,
         },
         "assistant_text" => BlockKind::AssistantText {
             text: required(raw.text, &raw.block_id)?,

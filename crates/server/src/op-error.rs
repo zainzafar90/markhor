@@ -4,7 +4,11 @@ use zenro_contract::reply::ErrorCode;
 #[derive(Debug, thiserror::Error)]
 pub enum OpError {
     #[error("{message}")]
-    Rejected { code: ErrorCode, message: String },
+    Rejected {
+        code: ErrorCode,
+        message: String,
+        detail: Option<String>,
+    },
     #[error("persistence failed: {0}")]
     Persistence(String),
 }
@@ -14,6 +18,19 @@ impl OpError {
         Self::Rejected {
             code,
             message: message.into(),
+            detail: None,
+        }
+    }
+
+    /* redacted output the client may show under the message */
+    pub fn with_detail(self, detail: impl Into<String>) -> Self {
+        match self {
+            Self::Rejected { code, message, .. } => Self::Rejected {
+                code,
+                message,
+                detail: Some(detail.into()),
+            },
+            other => other,
         }
     }
 

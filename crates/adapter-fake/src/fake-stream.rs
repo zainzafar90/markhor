@@ -20,9 +20,12 @@ pub struct StreamPlan {
 
 /* [fake:stream=<seconds>@<tokens_per_s>] */
 pub fn parse_stream(text: &str) -> Option<Result<StreamPlan, String>> {
-    let start = text.find(STREAM_DIRECTIVE)? + STREAM_DIRECTIVE.len();
-    let rest = &text[start..];
-    let invalid = || format!("{STREAM_DIRECTIVE}<seconds>@<tokens_per_s>] is malformed");
+    parse_plan(text, STREAM_DIRECTIVE)
+}
+
+pub fn parse_plan(text: &str, directive: &str) -> Option<Result<StreamPlan, String>> {
+    let rest = &text[text.find(directive)? + directive.len()..];
+    let invalid = || format!("{directive}<seconds>@<tokens_per_s>] is malformed");
     let Some(end) = rest.find(']') else {
         return Some(Err(invalid()));
     };

@@ -31,12 +31,46 @@ export function diffKey(envKey: string, conversationId: string): readonly unknow
   return ["env", envKey, "diff", conversationId];
 }
 
+export function gitStatusKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "git-status", conversationId];
+}
+
+export function gitRefreshKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "git-refresh", conversationId];
+}
+
+export function gitProgressKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "git-progress", conversationId];
+}
+
 export function todosKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "todos", conversationId];
 }
 
 export function importStatusKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "import-status", conversationId];
+}
+
+export function timelineTurnsKey(
+  envKey: string,
+  conversationId: string,
+  slots?: number,
+): readonly unknown[] {
+  const prefix = ["env", envKey, "timeline", conversationId, "turns"];
+
+  return slots === undefined ? prefix : [...prefix, slots];
+}
+
+export function turnPreviewKey(
+  envKey: string,
+  conversationId: string,
+  ordinal: number,
+): readonly unknown[] {
+  return ["env", envKey, "timeline", conversationId, "preview", ordinal];
+}
+
+export function bookmarksKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "bookmarks", conversationId];
 }
 
 export function sessionsKey(

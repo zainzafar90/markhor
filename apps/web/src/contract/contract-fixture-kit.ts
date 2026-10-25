@@ -1,5 +1,7 @@
 import { ATTACHMENT_OPTIONAL, ATTACHMENT_READERS } from "./attachment-fixture-kit.ts";
 import { readBlock } from "./block-contract.ts";
+import { BOOKMARK_OPTIONAL, BOOKMARK_READERS } from "./bookmark-fixture-kit.ts";
+import { CHECKPOINT_READERS } from "./checkpoint-fixture-kit.ts";
 import { readBrowsePage } from "./browse-contract.ts";
 import { readChatFindResults } from "./chat-find-contract.ts";
 import { readChatSettings, readChatSettingsReply } from "./chat-settings-contract.ts";
@@ -8,7 +10,16 @@ import { readArchiveConversation, readArchiveReply } from "./conversation-archiv
 import { readCreateConversation } from "./conversation-contract.ts";
 import { IMPORT_READERS } from "./import-fixture-kit.ts";
 import { readMarkChange, readMarksReply } from "./conversation-marks-contract.ts";
+import {
+  readGitActionReply,
+  readGitBranchBody,
+  readGitCommitBody,
+  readGitMergeBody,
+  readGitPrBody,
+  readGitPushBody,
+} from "./git-action-contract.ts";
 import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
+import { readGitBranchList, readGitStatusReply } from "./git-status-contract.ts";
 import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
 import { readModelsReply } from "./model-list-contract.ts";
 import { readEditCommand, readMoveCommand } from "./queue-edit-contract.ts";
@@ -40,6 +51,16 @@ const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "project-open.json": readOpenProject,
   "project-update.json": readUpdateProject,
   "publish-request.json": readPublishBody,
+  "publish-request-confirmed.json": readPublishBody,
+  "git-commit-request.json": readGitCommitBody,
+  "git-push-request.json": readGitPushBody,
+  "git-pr-request.json": readGitPrBody,
+  "git-merge-request.json": readGitMergeBody,
+  "git-branch-request.json": readGitBranchBody,
+  "reply-git-action.json": readGitActionReply,
+  "reply-git-branches.json": readGitBranchList,
+  "reply-git-status.json": readGitStatusReply,
+  "reply-git-status-detached.json": readGitStatusReply,
   "reply-archive.json": readArchiveReply,
   "reply-diff.json": readDiffReply,
   "reply-project.json": readProjectReply,
@@ -82,6 +103,8 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...FIND_READERS,
   ...ATTACHMENT_READERS,
   ...IMPORT_READERS,
+  ...BOOKMARK_READERS,
+  ...CHECKPOINT_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
@@ -94,6 +117,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "event-conversation-created.json": ["project_id"],
   "event-conversation-created-in-project.json": ["project_id"],
   "conversation-archive.json": ["remove_worktree"],
+  "block-page-active-run.json": ["active_run"],
   "chat-settings.json": [
     "subagents",
     "default_model",
@@ -109,6 +133,13 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "project-open.json": ["name", "default_harness"],
   "project-clone.json": ["name", "default_harness"],
   "project-update.json": ["name", "default_harness", "references"],
-  "publish-request.json": ["message"],
+  "publish-request.json": ["message", "confirmed"],
+  "publish-request-confirmed.json": ["message", "confirmed"],
+  "git-commit-request.json": ["message", "files", "confirmed", "branch_off"],
+  "git-push-request.json": ["confirmed", "branch_off"],
+  "git-pr-request.json": ["title", "body"],
+  "git-merge-request.json": ["confirmed"],
+  "reply-error-hook-failed.json": ["detail"],
   ...ATTACHMENT_OPTIONAL,
+  ...BOOKMARK_OPTIONAL,
 };

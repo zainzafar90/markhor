@@ -30,7 +30,8 @@ export type DiffReply = {
   truncated: boolean;
 };
 
-export type PublishBody = { message: string | null };
+/* confirmed answers a confirm_required */
+export type PublishBody = { message: string | null; confirmed?: boolean };
 
 export type PublishReply = {
   environment_id: string;
@@ -108,7 +109,12 @@ export function readDiffReply(value: unknown): DiffReply {
 }
 
 export function readPublishBody(value: unknown): PublishBody {
-  return { message: readOptionalStr(readExact(value, "publish", [], ["message"]), "message") };
+  const body = readExact(value, "publish", [], ["message", "confirmed"]);
+
+  return {
+    message: readOptionalStr(body, "message"),
+    confirmed: body.raw("confirmed") === undefined ? false : body.bool("confirmed"),
+  };
 }
 
 export function readPublishReply(value: unknown): PublishReply {

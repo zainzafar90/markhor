@@ -16,6 +16,8 @@ pub mod restore_stage;
 pub mod schema;
 #[path = "store-schema-attachments.rs"]
 pub mod schema_attachments;
+#[path = "store-schema-bookmarks.rs"]
+pub mod schema_bookmarks;
 #[path = "store-schema-checkpoints.rs"]
 pub mod schema_checkpoints;
 #[path = "store-schema-controls.rs"]

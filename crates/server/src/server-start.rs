@@ -19,6 +19,7 @@ use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::active_runs::ActiveRuns;
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
 use crate::http::router::build_router;
@@ -30,6 +31,7 @@ use crate::run::boot::recover_at_boot;
 use crate::run::reconcile::{Reconciler, reconcile_all};
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
+pub use crate::server_start_error::StartError;
 use crate::store::handle::Store;
 use crate::store::lock::{DataDirLock, lock_data_dir};
 use crate::store::open::DATABASE_FILE;
@@ -47,11 +49,6 @@ pub struct ServerConfig {
     pub reconcile_timeout: Duration,
     pub roots: WorkspaceRoots,
 }
-
-#[path = "server-start-error.rs"]
-mod error;
-
-pub use error::StartError;
 
 pub struct RunningServer {
     pub addr: SocketAddr,
@@ -91,6 +88,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         .map_err(StartError::Push)?;
     let scheduler = Arc::new(Notify::new());
     let active_runs = Arc::new(ActiveRuns::default());
+    let folder_locks = FolderLocks::new(scheduler.clone());
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
@@ -108,6 +106,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             active_runs: active_runs.clone(),
         },
         scheduler: scheduler.clone(),
+        folder_locks: folder_locks.clone(),
         token,
         limiter: RateLimiter::new(),
         pair_limiter: RateLimiter::new(),
@@ -161,6 +160,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         scheduler: scheduler.clone(),
         barriers: config.barriers,
         recovering: boot.recovering,
+        folder_locks,
         warm: warm.clone(),
         attachments,
         checkpoints,

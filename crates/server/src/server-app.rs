@@ -11,6 +11,7 @@ use crate::attachment::upload::Uploads;
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::files::cache::FileCache;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
@@ -26,6 +27,7 @@ pub struct App {
     pub data_dir: PathBuf,
     pub submit: SubmitContext,
     pub scheduler: Arc<Notify>,
+    pub folder_locks: Arc<FolderLocks>,
     pub token: AccessToken,
     pub limiter: RateLimiter,
     pub pair_limiter: RateLimiter,

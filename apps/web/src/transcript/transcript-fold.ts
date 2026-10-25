@@ -3,6 +3,7 @@ import { userBlockId } from "../contract/block-ids.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { foldApprovalRequested, foldApprovalResolved } from "./transcript-fold-approval.ts";
+import { foldBookmarked } from "./transcript-fold-bookmark.ts";
 import { foldAccepted, foldSteer } from "./transcript-fold-command.ts";
 import { foldCompacted } from "./transcript-fold-compaction.ts";
 import { foldQueueEdit } from "./transcript-fold-queue.ts";
@@ -69,6 +70,9 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
   switch (event.type) {
     case "command.accepted": {
       return foldAccepted(event, lookup);
+    }
+    case "message.bookmarked": {
+      return foldBookmarked(event, lookup);
     }
     case "command.edited":
     case "queue.reordered": {
@@ -149,7 +153,9 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "project.removed":
     case "worktree.created":
     case "worktree.state_changed":
-    case "worktree.published": {
+    case "worktree.published":
+    case "git.progress":
+    case "checkpoint.captured": {
       return [];
     }
   }

@@ -36,6 +36,7 @@ const EXACT_READERS: Record<string, (value: unknown) => unknown> = {
   "approval-decision.json": readApprovalDecision,
   "block-approval.json": (value) => readBlock(value, "block"),
   "block-page.json": readBlockPage,
+  "block-page-active-run.json": readBlockPage,
   "block-question.json": (value) => readBlock(value, "block"),
   "question-answer.json": readQuestionAnswerBody,
   "reply-question.json": readQuestionReply,
@@ -194,4 +195,21 @@ test("approval readers reject values outside the contract", () => {
   const pending = { ...fixture, data: { ...fixture["data"], status: "pending" } };
   assert.equal(parseWith(readEvent, pending).ok, false);
   assert.equal(parseWith(readApprovalDecision, { decision: "always" }).ok, false);
+});
+
+test("checkpoint events read their facts and reject unknown values", () => {
+  const fixture = loadFixture("event-checkpoint-captured.json");
+  assert.ok(isObject(fixture) && isObject(fixture["data"]));
+
+  const event = readEvent(fixture);
+  assert.equal(event.type, "checkpoint.captured");
+  assert.equal(event.type === "checkpoint.captured" ? event.data.reason : null, "too_big");
+  assert.equal(
+    parseWith(readEvent, { ...fixture, data: { ...fixture["data"], status: "gone" } }).ok,
+    false,
+  );
+  assert.equal(
+    parseWith(readEvent, { ...fixture, data: { ...fixture["data"], reason: "slow" } }).ok,
+    false,
+  );
 });

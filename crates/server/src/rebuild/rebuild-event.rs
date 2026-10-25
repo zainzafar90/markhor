@@ -23,6 +23,7 @@ use crate::rebuild::state::{
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
 use crate::run::usage::save_checkpoint;
+use crate::timeline::bookmark::store_bookmark;
 use crate::todo::record::store_items;
 
 /* mirrors each write path, in journal order */
@@ -33,12 +34,20 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     let row = EventRow::from(&envelope, conversation);
 
-    if !matches!(envelope.event, Event::ConversationMarked(_)) {
+    if !matches!(
+        envelope.event,
+        Event::ConversationMarked(_) | Event::MessageBookmarked { .. } | Event::GitProgress(_)
+    ) {
         touch_conversation(conn, conversation, &envelope.at)?;
     }
 
     match envelope.event {
+        Event::MessageBookmarked {
+            block_id,
+            bookmarked,
+        } => store_bookmark(conn, conversation, &block_id.0, bookmarked, &envelope.at),
         Event::ConversationMarked(marks) => save_marks(conn, conversation, &marks),
+        Event::GitProgress(_) => Ok(()),
         Event::ConversationImported(imported) => {
             adopt_native_id(conn, conversation, &imported.native_session_id)?;
             record_import(conn, conversation, &imported, &envelope.at)

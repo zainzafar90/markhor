@@ -97,7 +97,12 @@ async fn an_in_folder_chat_gets_its_own_branch_record() {
     assert_eq!(created.status, 201);
     std::fs::write(repo.join("notes.md"), "notes\n").unwrap();
 
-    let reply = publish(&client, chat, json!({ "message": "Add notes" })).await;
+    let reply = publish(
+        &client,
+        chat,
+        json!({ "message": "Add notes", "confirmed": true }),
+    )
+    .await;
 
     assert_eq!(reply.status, 200, "{}", reply.body);
 

@@ -87,7 +87,7 @@ export function createTranscriptStore(
     view = wanted;
     focus = focusBlockId;
     runs.clear();
-    runs.trackBlocks(page.blocks);
+    runs.trackPage(page);
     blocks.replaceAll(page.blocks);
 
     /* folding needs the newest window's ordinals */

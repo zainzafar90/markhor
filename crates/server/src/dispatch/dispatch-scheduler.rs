@@ -9,6 +9,7 @@ use crate::adapter_select::Adapters;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
 use crate::dispatch::active_runs::ActiveRuns;
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
 use crate::dispatch::run::run_claimed;
 use crate::op_error::OpError;
@@ -25,6 +26,7 @@ pub struct Dispatcher {
     pub scheduler: Arc<Notify>,
     pub barriers: Arc<Barriers>,
     pub recovering: Arc<Recovering>,
+    pub folder_locks: Arc<FolderLocks>,
     pub warm: Arc<WarmChats>,
     pub attachments: AttachmentDir,
     pub checkpoints: Checkpoints,
@@ -62,17 +64,22 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
 
     ctx.barriers.reach(Point::BeforeClaim).await;
 
-    for conversation_id in ready {
+    for (conversation_id, folder) in ready {
         if ctx.recovering.holds(conversation_id) {
             continue;
         }
 
         let run_id = RunId::new_v7();
         let interrupt = ctx.active_runs.register(run_id);
-        let claimed = ctx
+        let claim = ctx
             .store
-            .write(move |tx| claim_next(tx, conversation_id, run_id))
-            .await;
+            .write(move |tx| claim_next(tx, conversation_id, run_id));
+        let Some(claimed) = ctx.folder_locks.claim_unless_held(&folder, claim).await else {
+            /* a git action holds the folder; its release wakes us */
+            ctx.active_runs.remove(run_id);
+
+            continue;
+        };
 
         match claimed {
             Ok(Some(claim)) => {

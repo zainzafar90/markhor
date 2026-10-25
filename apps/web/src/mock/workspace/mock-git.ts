@@ -11,9 +11,12 @@ import {
   type MockWorktree,
 } from "./mock-workspace-state.ts";
 
-type GitTarget = { conversation: MockConversation; project: MockProject };
+export type GitTarget = { conversation: MockConversation; project: MockProject };
 
-function gitTarget(journal: MockJournal, conversationId: string): GitTarget | ApiResult<never> {
+export function gitTarget(
+  journal: MockJournal,
+  conversationId: string,
+): GitTarget | ApiResult<never> {
   const conversation = journal.conversations.get(conversationId);
 
   if (!conversation) {

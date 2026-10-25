@@ -51,7 +51,9 @@
       "kind": "user_text",
       "text": "Say hi in one word.",
       "status": "completed",
-      "recovery": null
+      "recovery": null,
+      "sent_at": "2026-10-24T03:00:00Z",
+      "bookmarked": true
     }
   ]
 }

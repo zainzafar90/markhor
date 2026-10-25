@@ -4,7 +4,9 @@ import type {
 } from "../contract/conversation-archive-contract.ts";
 import type { ConversationList } from "../contract/conversation-contract.ts";
 import type { BrowsePage } from "../contract/browse-contract.ts";
+import type { GitActionReply, GitActionRequest } from "../contract/git-action-contract.ts";
 import type { DiffReply, PublishBody, PublishReply } from "../contract/git-contract.ts";
+import type { GitBranchList, GitStatusReply } from "../contract/git-status-contract.ts";
 import type {
   CloneProject,
   CreateProject,
@@ -40,6 +42,12 @@ export type WorkspaceApi = {
   removeWorktree(worktreeId: string): Promise<ApiResult<RemoveWorktreeReply>>;
   getDiff(conversationId: string): Promise<ApiResult<DiffReply>>;
   publish(conversationId: string, body: PublishBody): Promise<ApiResult<PublishReply>>;
+  /* local read; never waits on the network */
+  gitStatus(conversationId: string): Promise<ApiResult<GitStatusReply>>;
+  /* fetch and PR lookup, then the same read */
+  gitRefresh(conversationId: string): Promise<ApiResult<GitStatusReply>>;
+  gitBranches(conversationId: string, q: string): Promise<ApiResult<GitBranchList>>;
+  gitAction(conversationId: string, request: GitActionRequest): Promise<ApiResult<GitActionReply>>;
 };
 
 export const PROJECT_PAGE_LIMIT = 50;

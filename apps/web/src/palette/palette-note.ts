@@ -2,6 +2,7 @@ import { filesNote } from "../files/file-note.ts";
 import type { FilesLoad } from "../files/use-folder-files.ts";
 import type { ProjectPages } from "../projects/use-projects.ts";
 import type { SearchState } from "../search/search-client.ts";
+import type { BookmarksLoad } from "../timeline/use-chat-bookmarks.ts";
 import type { PaletteMenu } from "./palette-item.ts";
 import { isActionsQuery, messageQuery } from "./palette-model.ts";
 
@@ -37,7 +38,7 @@ export function projectsLoad(results: readonly ProjectsResult[]): ProjectsLoad {
   return { kind: "complete" };
 }
 
-export type NoteRetry = "messages" | "projects" | "files";
+export type NoteRetry = "messages" | "projects" | "files" | "bookmarks";
 
 export type PaletteNote = { text: string; retry: NoteRetry | null };
 
@@ -48,6 +49,7 @@ export type NoteInput = {
   messages: SearchState;
   projects: ProjectsLoad;
   files: FilesLoad;
+  bookmarks: BookmarksLoad;
 };
 
 /* another query's state never answers this one */
@@ -67,8 +69,24 @@ function showsProjects(menu: PaletteMenu, query: string): boolean {
 
 const note = (text: string, retry: PaletteNote["retry"] = null): PaletteNote => ({ text, retry });
 
+function bookmarksNote(load: BookmarksLoad, empty: boolean): PaletteNote | null {
+  if (load.kind === "failed") {
+    return note(`Couldn't load bookmarks: ${load.message}`, "bookmarks");
+  }
+
+  if (load.kind === "loading") {
+    return note("Loading bookmarks…");
+  }
+
+  return empty ? note("No bookmarks in this chat yet") : null;
+}
+
 /* failures first; empty only once every search answered */
 export function paletteNote(input: NoteInput): PaletteNote | null {
+  if (input.menu === "bookmarks") {
+    return bookmarksNote(input.bookmarks, input.empty);
+  }
+
   if (input.menu === "files") {
     const files = filesNote(input.files, input.empty, input.query);
 

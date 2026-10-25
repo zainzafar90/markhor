@@ -17,6 +17,9 @@ pub struct TimelineTurns {
 pub struct TurnGroup {
     pub ordinal: u64,
     pub turns: u32,
+    /* true when any turn in the group is bookmarked */
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bookmarked: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

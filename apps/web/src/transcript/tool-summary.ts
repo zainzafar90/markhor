@@ -2,7 +2,7 @@ import type { Block } from "../contract/block-contract.ts";
 
 type ToolData = Extract<Block, { kind: "tool" }>;
 
-type Activity = "command" | "edit" | "read" | "search" | "fetch" | "todo" | "other";
+export type Activity = "command" | "edit" | "read" | "search" | "fetch" | "todo" | "other";
 
 /* Claude, Codex, OpenCode and Pi tool names */
 const ACTIVITY: Record<string, Activity> = {
@@ -44,7 +44,7 @@ function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-function activityOf(tool: ToolData): Activity {
+export function activityOf(tool: Pick<ToolData, "name">): Activity {
   return ACTIVITY[tool.name.toLowerCase()] ?? "other";
 }
 

@@ -6,6 +6,7 @@ use crate::checkpoint::CheckpointFacts;
 use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
+use crate::git_action::GitProgress;
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -158,6 +159,8 @@ pub enum Event {
     ConversationUnarchived {},
     #[serde(rename = "conversation.marked")]
     ConversationMarked(ConversationMarks),
+    #[serde(rename = "message.bookmarked")]
+    MessageBookmarked { block_id: BlockId, bookmarked: bool },
     #[serde(rename = "conversation.imported")]
     ConversationImported(SessionImported),
     #[serde(rename = "conversation.message_imported")]
@@ -181,6 +184,8 @@ pub enum Event {
     UsageLimitsObserved(UsageLimits),
     #[serde(rename = "checkpoint.captured")]
     CheckpointCaptured(CheckpointFacts),
+    #[serde(rename = "git.progress")]
+    GitProgress(GitProgress),
     #[serde(rename = "worktree.published")]
     WorktreePublished {
         worktree_id: WorktreeId,
