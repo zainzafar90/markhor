@@ -4,6 +4,10 @@ pub mod action_run;
 pub mod branch;
 #[path = "git-branch-guard.rs"]
 pub mod branch_guard;
+#[path = "git-capped.rs"]
+pub mod capped;
+#[path = "git-capped-lines.rs"]
+pub mod capped_lines;
 #[path = "git-chat.rs"]
 pub mod chat;
 #[path = "git-command.rs"]

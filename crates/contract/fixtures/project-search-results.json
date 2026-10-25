@@ -1,0 +1,24 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "root": "/home/zain/projects/zenro-site",
+  "query": "formatPrice",
+  "files": [
+    {
+      "path": "src/lib/format-price.ts",
+      "hits": [
+        { "line": 1, "text": "export function formatPrice(cents: number): string {" }
+      ],
+      "more": 0
+    },
+    {
+      "path": "src/components/cards/pricing-card.tsx",
+      "hits": [
+        { "line": 3, "text": "import { formatPrice } from \"../../lib/format-price\";" },
+        { "line": 18, "text": "<span>{formatPrice(plan.cents)}</span>" }
+      ],
+      "more": 12
+    }
+  ],
+  "capped": false,
+  "partial": false
+}
