@@ -64,6 +64,11 @@ test("a cookie header is hidden whole, every cookie in it", () => {
   );
 });
 
+test("a raw cookie header hides its whole line, quoted cookies too", () => {
+  hides('Cookie: theme="dark"; session=9f8e7d6c5b4a3f2e', "9f8e7d6c5b4a3f2e", "Cookie: [hidden]");
+  hides('Set-Cookie: session="a1b2c3"; HttpOnly', "a1b2c3", "Set-Cookie: [hidden]");
+});
+
 test("a quoted secret is hidden whole, spaces and all", () => {
   hides('password="correct horse battery"', "horse", 'password="[hidden]"');
   hides("failed: password='two words' for zain", "words", "failed: password='[hidden]' for zain");
@@ -86,6 +91,13 @@ test("token counts keep their values, even NaN; token credentials are hidden", (
   keeps('{"input_tokens": 120, "cached_tokens": NaN}');
   hides("token: abc-def-ghi", "abc-def-ghi", "token: [hidden]");
   hides("refresh_token=12345", "12345", "refresh_token=[hidden]");
+});
+
+test("a count-like name never exempts a credential marker", () => {
+  hides('access_tokens="secret-value"', "secret-value", 'access_tokens="[hidden]"');
+  hides('secret_token_limit="secret-value"', "secret-value", 'secret_token_limit="[hidden]"');
+  hides('password_tokens="secret-value"', "secret-value", 'password_tokens="[hidden]"');
+  keeps("maxTokens: 10, prompt_tokens=5, cache_read_input_tokens: 0");
 });
 
 test("API keys of common shapes are hidden without a label", () => {
