@@ -44,7 +44,7 @@ function subscribeShown(store: TranscriptStore, listener: () => void): () => voi
   };
 }
 
-/* the journal point on screen; null while loading or failed */
+/* journal point on screen; null when not shown */
 export function useShownSeq(store: TranscriptStore): number | null {
   return useSyncExternalStore(
     (listener) => subscribeShown(store, listener),
