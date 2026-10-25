@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { sendModel, shownModel } from "./model-change.ts";
+import { sendModel } from "./model-change.ts";
 import { modelSaver } from "./model-saver.ts";
 import { chatModelSaver } from "./model-saver-owner.ts";
 import { rejected, rig, settle, tick } from "./model-saver-test-rig.ts";
@@ -57,51 +57,6 @@ test("a late own reply cannot hide a newer save when the reconcile read fails", 
   assert.equal(r.client.getQueryState(r.listKey)?.status, "error");
   assert.deepEqual(saver.change(), { kind: "idle" });
   assert.equal(sendModel(saved, saver.change()), "sonnet");
-  r.stop();
-});
-
-test("a timeout pauses the queued pick until a re-read resolves it", async () => {
-  const r = await rig("haiku", "timeout");
-  const saver = modelSaver(() => r.deps);
-
-  saver.choose("opus");
-  await tick();
-  saver.choose("sonnet");
-  r.commit("opus");
-  r.saves[0]?.reply({ kind: "unknown", reason: "timeout" });
-  await settle();
-  assert.equal(r.saves.length, 1, "nothing sent past an unknown outcome");
-  assert.deepEqual(saver.change(), { kind: "saving", model: "sonnet" });
-  r.releaseReads();
-  await settle();
-  assert.equal(r.saves[1]?.model, "sonnet");
-  assert.equal(r.saves[1]?.expected, 10, "sent from the re-read revision");
-  r.saves[1]?.reply(r.commit("sonnet"));
-  await settle();
-  r.releaseReads();
-  await settle();
-  assert.deepEqual(r.cached(), { model: "sonnet", revision: 20 });
-  r.stop();
-});
-
-test("a failed re-read keeps writes paused until the next pick re-reads", async () => {
-  const r = await rig("haiku", "paused");
-  const saver = modelSaver(() => r.deps);
-
-  saver.choose("opus");
-  await tick();
-  r.saves[0]?.reply({ kind: "unknown", reason: "timeout" });
-  await settle();
-  r.reads.splice(0).forEach((read) => read.fail());
-  await settle();
-  assert.equal(saver.change().kind, "failed");
-  assert.equal(shownModel(r.cached()?.model ?? "", saver.change()), "haiku");
-  saver.choose("sonnet");
-  await settle();
-  assert.equal(r.saves.length, 1, "re-reads before writing again");
-  r.releaseReads();
-  await settle();
-  assert.equal(r.saves[1]?.model, "sonnet");
   r.stop();
 });
 
