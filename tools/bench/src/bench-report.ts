@@ -1,28 +1,24 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Gate } from "./bench-gates.ts";
+import type { Row } from "./bench-engine-compare.ts";
+import type { NoteRow } from "./bench-engine-runs.ts";
+import type { Engine } from "./bench-engine.ts";
 import type { MachineInfo } from "./bench-machine.ts";
-import type { Note } from "./bench-notes.ts";
 import type { BenchOptions } from "./bench-options.ts";
-import { METHOD } from "./bench-report-method.ts";
+import { engineLines, gateTable, noteTable, verdictCounts } from "./bench-report-engines.ts";
+import { ENGINE_METHOD, METHOD } from "./bench-report-method.ts";
 
 export type Report = {
   startedAt: Date;
   options: BenchOptions;
   machine: MachineInfo;
-  gates: Gate[];
-  notes: Note[];
-  results: object;
+  rows: Row[];
+  notes: NoteRow[];
+  /* why an engine's group produced no gates */
+  failures: string[];
+  results: Record<Engine, object[]>;
 };
-
-function line(cells: string[]): string {
-  return `| ${cells.join(" | ")} |`;
-}
-
-function table(header: string[], rows: string[][]): string {
-  return [line(header), line(header.map(() => "---")), ...rows.map(line)].join("\n");
-}
 
 function sizesLine(options: BenchOptions): string {
   const s = options.sizes;
@@ -38,44 +34,40 @@ function sizesLine(options: BenchOptions): string {
 }
 
 export function renderMarkdown(report: Report): string {
-  const { machine, gates } = report;
-  const failed = gates.filter((gate) => !gate.pass).length;
-  const gateRows = gates.map((gate) => [
-    gate.scenario,
-    gate.name,
-    gate.target,
-    gate.measured,
-    gate.pass ? "pass" : "**FAIL**",
-  ]);
-  const noteRows = report.notes.map((note) => [note.scenario, note.name, note.value]);
+  const { machine } = report;
+  const failures = report.failures.map((why) => `- Not measured, a run group failed: ${why}`);
 
   return [
     `# Zenro benchmark: ${report.options.label}`,
     "",
     `Run ${report.startedAt.toISOString()} on commit \`${machine.commit}\` with \`pnpm bench\`` +
-      `${report.options.quick ? " --quick" : ""}. ${failed} of ${gates.length} gates failed.`,
+      `${report.options.quick ? " --quick" : ""}. ${verdictCounts(report.rows)}.`,
+    "",
+    ...engineLines(machine),
+    ...failures,
     "",
     sizesLine(report.options),
     "",
     "## Gates",
     "",
-    table(["Scenario", "Gate", "Target", "Measured", "Result"], gateRows),
+    gateTable(report.rows),
     "",
     "## Other numbers",
     "",
-    table(["Scenario", "What", "Value"], noteRows),
+    noteTable(report.notes),
     "",
     "## Machine",
     "",
     `- Chip: ${machine.chip}`,
     `- RAM: ${machine.ramGiB} GiB`,
     `- OS: ${machine.os}`,
-    `- Chromium: ${machine.chromium} (Playwright, headless)`,
+    ...engineLines(machine),
     `- Node: ${machine.node}`,
     "",
     "## Method",
     "",
     ...METHOD,
+    ...ENGINE_METHOD,
     "",
   ].join("\n");
 }

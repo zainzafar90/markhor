@@ -33,3 +33,24 @@ export const METHOD = [
   "- **`@` files (S12):** a git repo of 100k tracked files; cold = a fresh server and browser, `@` to the first " +
     "painted rows; warm = 50 queries, last key to rows whose listbox `data-query` matches.",
 ];
+
+/* B2 and B6 of the WebKit gate spec */
+export const ENGINE_METHOD = [
+  "- **Engines:** every group seeds and starts one server, then runs Chromium and then WebKit against " +
+    "it with identical sizes, so WebKit meets a warmer server. Gates pair by position; the ratio is " +
+    "WebKit's gate value over Chrome's (p95 or median, as the gate states). Timing gates (ms targets) " +
+    "warn above 1.5× and fail above 2.5× even when the absolute target holds; functional gates are " +
+    "absolute on both; S1 first-page numbers must be equal. A gate missing on either engine fails.",
+  "- **Reconnect and wire bytes:** counted in the loopback proxy (server → browser wire bytes, " +
+    "headers and chunk framing included) on both engines; Chromium's CDP body count is kept as a note.",
+  "- **WebKit memory:** `footprint` of the page's WebContent process (no CDP, no `performance.memory`, " +
+    "no forced GC); the JS heap gates are n/a on WebKit (allowlisted) and footprint gates stand in.",
+  "- **WebKit long tasks:** no Long Tasks API, so a `requestAnimationFrame` gap over 50 ms counts as one; " +
+    "S17's trace becomes the worst rAF gap minus one frame. WebKit's clock is coarsened to 1 ms.",
+  "- **S7 on WebKit:** the click is a script `click()` inside a `requestAnimationFrame` callback on both " +
+    "engines, so the frame-start assumption does not depend on how the engine delivers real input.",
+  "- **B8 checks (WebKit rows):** platform features in a routed page, a `SIGKILL` of the page's WebContent " +
+    "process mid-stream then a reopen in the same context, and a Chrome A + WebKit B pair on one chat.",
+  "- **WebKit build:** Playwright's WebKit (MiniBrowser), headless. Not Safari, not WKWebView; no iOS " +
+    "memory limits, touch momentum or on-screen keyboard.",
+];

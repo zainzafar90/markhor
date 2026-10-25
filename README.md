@@ -55,4 +55,4 @@ cd apps/web && pnpm typecheck && pnpm lint && pnpm format && pnpm test && pnpm b
 cd apps/desktop/src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-Performance gates (needs the release build and `apps/web/dist`): `cargo build --release -p zenro-server --bin zenro --example seed-history && cd tools/bench && pnpm install && pnpm bench --quick`; reports land in `docs/perf/`.
+Performance gates (needs the release build and `apps/web/dist`): `cargo build --release -p zenro-server --bin zenro --example seed-history && cd tools/bench && pnpm install && pnpm bench --quick`; reports land in `docs/perf/`. It runs every scenario on Chromium and on Playwright's WebKit against the same server and gates both (`--engine chromium` for one engine; needs `pnpm exec playwright install webkit` once).
