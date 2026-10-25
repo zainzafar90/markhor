@@ -1,6 +1,5 @@
 import type { Block } from "../contract/block-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
-import { isTurnPrompt } from "../steer/steer-status.ts";
 import type { BlockIndex } from "./transcript-blocks.ts";
 import { createRunClock, type RunClock } from "./transcript-run-clock.ts";
 
@@ -15,21 +14,15 @@ export type RunTracker = {
 
 /* newest prompt decides; steers and cancels do not */
 function findActiveRunId(blocks: BlockIndex, runs: ReadonlyMap<string, string>): string | null {
-  const order = blocks.order();
+  const block = blocks.newestPrompt();
 
-  for (let index = order.length - 1; index >= 0; index -= 1) {
-    const block = blocks.get(order[index] ?? "");
-
-    if (!isTurnPrompt(block)) {
-      continue;
-    }
-
-    const isActive = block.status === "running" || block.status === "dispatching";
-
-    return isActive && block.command_id ? (runs.get(block.command_id) ?? null) : null;
+  if (!block) {
+    return null;
   }
 
-  return null;
+  const isActive = block.status === "running" || block.status === "dispatching";
+
+  return isActive && block.command_id ? (runs.get(block.command_id) ?? null) : null;
 }
 
 export function createRunTracker(): RunTracker {

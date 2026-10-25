@@ -3,13 +3,35 @@ use zenro_contract::attachment::{
     AttachmentKind, MAX_FILE_BYTES, MAX_IMAGE_BYTES, MAX_NAME_CHARS, MAX_THUMBNAIL_BYTES,
     NewAttachment,
 };
+use zenro_contract::ids::ConversationId;
 use zenro_contract::turn_input::IMAGE_MIMES;
 
+use crate::attachment::row::AttachmentRow;
 use crate::attachment::sniff::sniff_thumbnail;
 use crate::op_error::OpError;
 
 const MAX_MIME_CHARS: usize = 100;
 const MAX_SIDE: u32 = 100_000;
+
+pub fn same_file(
+    row: AttachmentRow,
+    conversation_id: ConversationId,
+    body: &NewAttachment,
+) -> Result<AttachmentRow, OpError> {
+    let reference = &row.reference;
+    let same = row.conversation_id == conversation_id
+        && reference.name == body.name
+        && reference.size == body.size
+        && reference.kind == body.kind;
+
+    if !same {
+        return Err(OpError::invalid(
+            "attachment_id already names a different file; nothing was stored",
+        ));
+    }
+
+    Ok(row)
+}
 
 /* checked again here; the client may be modified */
 pub fn validate_new(body: &NewAttachment) -> Result<Option<Vec<u8>>, OpError> {

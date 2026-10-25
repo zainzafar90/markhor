@@ -136,7 +136,10 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
     expire_run_approvals(conn, scope.meta, scope.run_id)?;
     expire_run_questions(conn, scope.meta, scope.run_id)?;
     clear_process(conn, scope.run_id)?;
-    requeue_missed_steers(conn, scope, &at)?;
+
+    let unknown = matches!(outcome, RunOutcome::Unknown { .. });
+
+    requeue_missed_steers(conn, scope, &at, unknown)?;
 
     match outcome {
         RunOutcome::Ended {

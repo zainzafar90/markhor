@@ -21,6 +21,9 @@ const REPLY_HEADERS: &[&str] = &[
     "content-length",
     "cache-control",
     "retry-after",
+    "content-disposition",
+    "x-content-type-options",
+    "content-security-policy",
 ];
 
 pub async fn proxy_peer(
