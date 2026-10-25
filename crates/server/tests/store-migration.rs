@@ -170,7 +170,7 @@ async fn a_v1_database_migrates_harness_session_journal_and_search() {
         )
         .unwrap();
 
-    assert_eq!(version, 12);
+    assert_eq!(version, 13);
     assert!(!old_column);
     assert!(
         conn.execute("UPDATE journal SET type = 'x'", []).is_err(),
