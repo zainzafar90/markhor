@@ -68,6 +68,8 @@ pub struct MessageFrame {
     #[serde(default)]
     pub parent_tool_use_id: Option<String>,
     #[serde(default)]
+    pub uuid: Option<String>,
+    #[serde(default)]
     pub message: MessageBody,
     #[serde(default)]
     pub error: Option<String>,
@@ -136,6 +138,8 @@ pub struct ResultFrame {
     pub model_usage_since_last_result: Option<ModelMap>,
     #[serde(default)]
     pub subagent_stats: Option<SubagentStats>,
+    #[serde(default)]
+    pub terminal_reason: Option<String>,
 }
 
 pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {

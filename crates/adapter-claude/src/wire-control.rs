@@ -55,10 +55,27 @@ impl ControlResponseFrame {
 }
 
 /* the uuid comes back in command_lifecycle */
-pub fn user_message_line(text: &str, uuid: &str) -> String {
+pub fn user_message_line(content: Value, uuid: &str) -> String {
     json!({
         "type": "user",
         "uuid": uuid,
+        "message": { "role": "user", "content": content },
+        "parent_tool_use_id": null,
+    })
+    .to_string()
+}
+
+/* now aborts open tool calls; next waits */
+pub fn steer_line(text: &str, uuid: &str, now: bool) -> String {
+    let priority = match now {
+        true => "now",
+        false => "next",
+    };
+
+    json!({
+        "type": "user",
+        "uuid": uuid,
+        "priority": priority,
         "message": { "role": "user", "content": text },
         "parent_tool_use_id": null,
     })
@@ -105,13 +122,26 @@ mod tests {
 
     #[test]
     fn user_line_matches_stream_json_shape_and_carries_its_uuid() {
-        let line = parsed(&user_message_line("hi", "u-1"));
+        let line = parsed(&user_message_line("hi".into(), "u-1"));
 
         assert_eq!(line["type"], "user");
         assert_eq!(line["uuid"], "u-1");
         assert_eq!(line["message"]["role"], "user");
         assert_eq!(line["message"]["content"], "hi");
         assert!(line["parent_tool_use_id"].is_null());
+    }
+
+    #[test]
+    fn steer_line_is_a_user_message_with_a_priority() {
+        let now = parsed(&steer_line("tabs", "s-1", true));
+        let next = parsed(&steer_line("tabs", "s-2", false));
+
+        assert_eq!(now["type"], "user");
+        assert_eq!(now["uuid"], "s-1");
+        assert_eq!(now["priority"], "now");
+        assert_eq!(now["message"]["content"], "tabs");
+        assert!(now["parent_tool_use_id"].is_null());
+        assert_eq!(next["priority"], "next");
     }
 
     #[test]

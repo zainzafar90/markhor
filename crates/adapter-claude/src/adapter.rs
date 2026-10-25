@@ -16,7 +16,7 @@ use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 use crate::agent_process::Agent;
 use crate::claude_binary::{BINARY_ENV, configured_binary};
 use crate::command_list::probe_commands;
-use crate::launch::{spawn_agent, validate_request};
+use crate::launch::{spawn_agent, turn_input};
 use crate::model_list::claude_models;
 use crate::parked_agent::ParkedClaude;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
@@ -90,21 +90,21 @@ impl ClaudeAdapter {
 impl Adapter for ClaudeAdapter {
     fn capabilities(&self) -> Capabilities {
         Capabilities {
-            steer: false,
+            steer: true,
             interrupt: true,
             model_in_place: true,
         }
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
-        validate_request(&request)?;
+        let (input, steers) = turn_input(request)?;
 
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let agent = match self.warm_process(request.conversation_id) {
+        let agent = match self.warm_process(input.request.conversation_id) {
             Some(process) => Agent::Warm(process),
-            None => spawn_agent(&self.binary, &request, self.config_root.as_deref())?,
+            None => spawn_agent(&self.binary, &input.request, self.config_root.as_deref())?,
         };
 
         let leader = agent.leader();
@@ -115,7 +115,7 @@ impl Adapter for ClaudeAdapter {
         let (answers_tx, answers_rx) = mpsc::channel(DECISION_BUFFER);
 
         let setup = TurnSetup {
-            request,
+            input,
             agent,
             parking: Arc::clone(&self.parking),
             events: events_tx,
@@ -129,6 +129,7 @@ impl Adapter for ClaudeAdapter {
         runtime.spawn(run_turn(setup));
 
         Ok(TurnHandle {
+            steers,
             events: events_rx,
             interrupt: interrupt_tx,
             decisions: decisions_tx,
