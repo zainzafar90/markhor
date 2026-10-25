@@ -45,12 +45,17 @@ impl Session {
             return Advance::OpenThread(vec![initialize_line()]);
         };
 
+        let line = match self.first_line(&thread.id) {
+            Ok(line) => line,
+            Err(error) => return super::reject(error),
+        };
+
         Advance::StartTurn {
             started: Box::new(AdapterEvent::SessionStarted {
                 native_session_id: NativeSessionId(thread.id.clone()),
                 model: thread.reported_model.clone(),
             }),
-            line: self.first_line(&thread.id),
+            line,
         }
     }
 }

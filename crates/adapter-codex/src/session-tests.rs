@@ -20,6 +20,7 @@ fn request(resume: bool) -> TurnRequest {
         keep_warm: false,
         cwd: "/".into(),
         text: "hi".into(),
+        images: Vec::new(),
         model: None,
         native_session_id: NativeSessionId("0190f0a0-0000-7000-8000-000000000001".into()),
         resume,

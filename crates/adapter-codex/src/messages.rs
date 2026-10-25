@@ -41,6 +41,10 @@ impl Driver {
         id: Option<u64>,
         outcome: Result<Value, String>,
     ) -> Option<Outcome> {
+        if self.on_steer_reply(id, &outcome) {
+            return None;
+        }
+
         let advance = self.session.response(id, outcome);
 
         if let Some(outcome) = self.advance(advance).await {
@@ -139,6 +143,7 @@ impl Driver {
     }
 
     async fn normalized(&mut self, method: &str, params: &Value) -> Option<Outcome> {
+        let mut steered = self.steer_events(method, params);
         let normalized = self.normalizer.notification(
             method,
             params,
@@ -149,9 +154,12 @@ impl Driver {
         if let Some(turn) = normalized.turn {
             self.session.note_turn(&turn);
             self.send_interrupt();
+            self.start_steering();
         }
 
-        if !self.emit(normalized.events).await {
+        steered.extend(normalized.events);
+
+        if !self.emit(steered).await {
             return Some(Outcome::ConsumerGone);
         }
 

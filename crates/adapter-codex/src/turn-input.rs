@@ -1,0 +1,65 @@
+use serde_json::{Value, json};
+use zenro_contract::adapter::{AdapterError, TurnImage, TurnRequest};
+
+use crate::turn_policy::apply_controls;
+use crate::wire::{TURN_ID, request_line};
+
+pub const COMPACT_METHOD: &str = "thread/compact/start";
+
+pub fn compact_line(thread_id: &str) -> String {
+    request_line(TURN_ID, COMPACT_METHOD, json!({ "threadId": thread_id }))
+}
+
+pub fn text_input(text: &str) -> Value {
+    json!({ "type": "text", "text": text, "text_elements": [] })
+}
+
+/* fail the start, never drop an image */
+pub fn check_images(images: &[TurnImage]) -> Result<(), AdapterError> {
+    for image in images {
+        if let Err(error) = std::fs::File::open(&image.path) {
+            return Err(AdapterError::InvalidRequest(unreadable(image, &error)));
+        }
+    }
+
+    Ok(())
+}
+
+fn unreadable(image: &TurnImage, error: &std::io::Error) -> String {
+    format!("image \"{}\" is unreadable: {error}", image.name)
+}
+
+/* text first, then one data URL per image */
+fn turn_input(request: &TurnRequest) -> Result<Vec<Value>, String> {
+    let mut input = vec![text_input(&request.text)];
+
+    for image in &request.images {
+        let url = image
+            .data_url()
+            .map_err(|error| unreadable(image, &error))?;
+
+        input.push(json!({ "type": "image", "url": url }));
+    }
+
+    Ok(input)
+}
+
+pub fn turn_line(
+    thread_id: &str,
+    request: &TurnRequest,
+    model: Option<&str>,
+) -> Result<String, String> {
+    let mut params = json!({
+        "threadId": thread_id,
+        "input": turn_input(request)?,
+        "cwd": request.cwd,
+    });
+
+    if let Some(model) = model {
+        params["model"] = Value::String(model.to_owned());
+    }
+
+    apply_controls(&mut params, &request.controls);
+
+    Ok(request_line(TURN_ID, "turn/start", params))
+}
