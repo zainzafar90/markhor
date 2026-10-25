@@ -9,6 +9,8 @@ mod approval_summary;
 mod codex_live;
 #[path = "codex-parked.rs"]
 mod codex_parked;
+#[path = "codex-version.rs"]
+mod codex_version;
 #[cfg(test)]
 #[path = "context-window-tests.rs"]
 mod context_window_tests;
@@ -46,6 +48,9 @@ mod turn_fence;
 mod turn_policy;
 mod usage;
 mod wire;
+#[cfg(test)]
+#[path = "wire-tests.rs"]
+mod wire_tests;
 
 pub use adapter::{CodexAdapter, Timeouts};
 pub use launch::BINARY_ENV;

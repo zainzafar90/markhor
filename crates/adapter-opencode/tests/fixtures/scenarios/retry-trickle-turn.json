@@ -1,0 +1,125 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "sleep": 0.6
+  },
+  {
+   "emit": "session.retry.scheduled",
+   "data": {
+    "sessionID": "{{session}}",
+    "attempt": 1,
+    "at": 0,
+    "error": {
+     "type": "provider.internal",
+     "message": "Overloaded",
+     "status": 529
+    }
+   }
+  },
+  {
+   "sleep": 0.6
+  },
+  {
+   "emit": "session.retry.scheduled",
+   "data": {
+    "sessionID": "{{session}}",
+    "attempt": 1,
+    "at": 0,
+    "error": {
+     "type": "provider.internal",
+     "message": "Overloaded",
+     "status": 529
+    }
+   }
+  },
+  {
+   "sleep": 0.6
+  },
+  {
+   "emit": "session.retry.scheduled",
+   "data": {
+    "sessionID": "{{session}}",
+    "attempt": 2,
+    "at": 0,
+    "error": {
+     "type": "provider.internal",
+     "message": "Overloaded",
+     "status": 529
+    }
+   }
+  },
+  {
+   "sleep": 0.6
+  },
+  {
+   "emit": "session.retry.scheduled",
+   "data": {
+    "sessionID": "{{session}}",
+    "attempt": 2,
+    "at": 0,
+    "error": {
+     "type": "provider.internal",
+     "message": "Overloaded",
+     "status": 529
+    }
+   }
+  },
+  {
+   "sleep": 0.6
+  },
+  {
+   "emit": "session.retry.scheduled",
+   "data": {
+    "sessionID": "{{session}}",
+    "attempt": 2,
+    "at": 0,
+    "error": {
+     "type": "provider.internal",
+     "message": "Overloaded",
+     "status": 529
+    }
+   }
+  },
+  {
+   "sleep": 0.6
+  },
+  {
+   "emit": "session.retry.scheduled",
+   "data": {
+    "sessionID": "{{session}}",
+    "attempt": 2,
+    "at": 0,
+    "error": {
+     "type": "provider.internal",
+     "message": "Overloaded",
+     "status": 529
+    }
+   }
+  },
+  {
+   "sleep": 0.6
+  },
+  {
+   "emit": "session.retry.scheduled",
+   "data": {
+    "sessionID": "{{session}}",
+    "attempt": 2,
+    "at": 0,
+    "error": {
+     "type": "provider.internal",
+     "message": "Overloaded",
+     "status": 529
+    }
+   }
+  },
+  {
+   "wait": "interrupt"
+  }
+ ]
+}

@@ -9,6 +9,7 @@ import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { canVeil, veilStream } from "../markdown/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
 import { useReducedMotion } from "../ui/use-reduced-motion.ts";
+import { runEndLabel } from "./run-end-label.ts";
 import { ToolBlock } from "./tool-block.tsx";
 import { useActiveRunId, useBlock } from "./transcript-hooks.ts";
 import { formatElapsed } from "./transcript-run-clock.ts";
@@ -105,7 +106,7 @@ function RunStatus(props: {
 
   return (
     <p className={`run-status run-${status}`} role={status === "failed" ? "alert" : undefined}>
-      {status === "failed" ? "Run failed" : "Run interrupted"}
+      {runEndLabel(props.block)}
       {error && <span className="run-error">: {withoutSecrets(error)}</span>}
     </p>
   );
@@ -146,6 +147,13 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
     }
     case "compaction": {
       return <CompactionDivider counts={block} />;
+    }
+    case "notice": {
+      return (
+        <p className="run-notice" role="status">
+          {block.text}
+        </p>
+      );
     }
   }
 }

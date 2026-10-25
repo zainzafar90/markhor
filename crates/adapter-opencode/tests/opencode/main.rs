@@ -4,16 +4,24 @@ mod approval;
 mod approval_edges;
 mod compact;
 mod controls;
+mod diagnostics;
 mod exit;
+mod failures;
 mod fake_opencode;
 mod form;
 mod form_edges;
 mod interrupt;
+#[path = "lost-session.rs"]
+mod lost_session;
 mod model;
 #[path = "process-gone.rs"]
 mod process_gone;
+#[path = "prompt-id.rs"]
+mod prompt_id;
 mod reconcile;
 mod reference;
 mod shared;
 mod subagents;
+mod tolerance;
 mod turn;
+mod watchdog;

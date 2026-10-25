@@ -1,20 +1,40 @@
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::run_end::EndReason;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TurnEnd {
     pub status: TurnEndStatus,
     pub error: Option<String>,
+    pub reason: Option<EndReason>,
 }
 
 impl TurnEnd {
     pub fn new(status: TurnEndStatus, error: Option<String>) -> Self {
-        Self { status, error }
+        Self {
+            status,
+            error,
+            reason: None,
+        }
     }
 
-    pub fn into_event(self) -> AdapterEvent {
-        AdapterEvent::Ended {
+    pub fn classified(status: TurnEndStatus, error: String, reason: EndReason) -> Self {
+        Self {
+            status,
+            error: Some(error),
+            reason: Some(reason),
+        }
+    }
+
+    /* the reason always precedes its Ended */
+    pub fn into_events(self) -> Vec<AdapterEvent> {
+        let ended = AdapterEvent::Ended {
             status: self.status,
             error: self.error,
+        };
+
+        match self.reason {
+            Some(reason) => vec![AdapterEvent::EndReason(reason), ended],
+            None => vec![ended],
         }
     }
 }

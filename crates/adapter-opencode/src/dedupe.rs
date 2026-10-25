@@ -80,6 +80,11 @@ impl Normalizer {
         })
     }
 
+    /* pauses the silence watchdog */
+    pub fn tool_running(&self) -> bool {
+        self.calls.difference(&self.results).next().is_some()
+    }
+
     /* steps and side calls, each counted once */
     pub fn total_usage(&self) -> Option<Usage> {
         let run = self

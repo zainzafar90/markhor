@@ -58,7 +58,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingRec
     /* the agent may assign its own session id */
     let row = conn
         .query_row(
-            "SELECT r.harness, r.cwd, r.text,
+            "SELECT r.harness, r.cwd, COALESCE(i.sent_text, q.edited_text, r.text),
                     COALESCE((SELECT json_extract(j.envelope, '$.data.native_session_id')
                               FROM journal j
                               WHERE j.command_id = d.command_id AND j.type = 'run.started'
@@ -67,6 +67,8 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingRec
                              d.native_session_id),
                     d.dispatched_at, d.resume
              FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
+             LEFT JOIN run_inputs i ON i.run_id = d.run_id
+             LEFT JOIN command_states q ON q.command_id = d.command_id
              WHERE d.run_id = ?1 AND d.command_id = ?2",
             params![scope.run_id.to_string(), scope.command_id.to_string()],
             |row| {
@@ -90,6 +92,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingRec
         scope: *scope,
         harness: parse_harness(&harness)?,
         request: ReconcileRequest {
+            run_id: scope.run_id,
             native_session_id: NativeSessionId(session),
             cwd,
             prompt,

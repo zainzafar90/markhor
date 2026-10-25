@@ -2,7 +2,9 @@
 # Fake Codex app-server. Never the real one.
 # FAKE_CODEX_LOG_DIR: where args, cwd, stdin and pids go.
 # FAKE_CODEX_FRAMES: jsonl replayed after turn/start; {{thread}} becomes the id,
-#   and a WAIT line logs the next stdin line before going on.
+#   a WAIT line logs the next stdin line before going on, SLEEP n pauses.
+# FAKE_CODEX_USER_AGENT, FAKE_CODEX_STDERR, FAKE_CODEX_EXIT (crash mode),
+#   FAKE_CODEX_RESUME_ERROR: the first thread/resume fails with it.
 # FAKE_CODEX_MODE: turn | crash | silent | hang | interrupt | stubborn | history | probe | warm.
 #   warm answers each later turn/start, replaying FAKE_CODEX_WARM_FRAMES.
 #   history answers the request after initialized with FAKE_CODEX_FRAMES,
@@ -25,15 +27,18 @@ rid() { printf '%s' "$1" | sed 's/^{"id":\([0-9]*\).*/\1/'; }
 take() { read -r line || exit 3; printf '%s\n' "$line" >> "$log/stdin"; }
 replay() {
   while IFS= read -r frame <&3; do
-    if [ "$frame" = WAIT ]; then take; else printf '%s\n' "$frame" | sed "s/{{thread}}/$thread/g"; fi
+    if [ "$frame" = WAIT ]; then take
+    elif [ "${frame#SLEEP }" != "$frame" ]; then sleep "${frame#SLEEP }"
+    else printf '%s\n' "$frame" | sed "s/{{thread}}/$thread/g"; fi
   done 3< "$FAKE_CODEX_FRAMES"
 }
 
+[ -n "${FAKE_CODEX_STDERR:-}" ] && printf '%s\n\377\376 bad bytes\nlast line\n' "$FAKE_CODEX_STDERR" >&2
 [ "$mode" = hang ] && exec sleep 60
 
 take
 case "$line" in *'"method":"initialize"'*) ;; *) exit 4 ;; esac
-emit "{\"id\":$(rid "$line"),\"result\":{\"userAgent\":\"fake-codex/0.164.0\"}}"
+emit "{\"id\":$(rid "$line"),\"result\":{\"userAgent\":\"${FAKE_CODEX_USER_AGENT:-fake-codex/0.164.0}\"}}"
 
 if [ "$mode" = probe ]; then
   exec 3< "$FAKE_CODEX_FRAMES"
@@ -73,6 +78,18 @@ while :; do
   esac
 done
 
+case "${FAKE_CODEX_RESUME_ERROR:+x}$line" in x*'"method":"thread/resume"'*)
+  emit "{\"id\":$(rid "$line"),\"error\":{\"code\":-32600,\"message\":\"$FAKE_CODEX_RESUME_ERROR\"}}"
+  take
+  case "$line" in *'"method":"thread/unarchive"'*)
+    emit "{\"id\":$(rid "$line"),\"result\":{}}"
+    take
+    ;;
+  esac
+  case "$line" in *'"method":"thread/start"'*) thread="019a0000-0000-7000-8000-00000000f4e5" ;; esac
+  ;;
+esac
+
 # like Codex: a resume without a model keeps the persisted one
 model="${FAKE_CODEX_CONFIG_MODEL:-$listed}"
 case "$line" in
@@ -100,7 +117,7 @@ case "$mode" in
     replay
     while read -r line; do printf '%s\n' "$line" >> "$log/stdin"; done
     ;;
-  crash) replay ;;
+  crash) replay; exit "${FAKE_CODEX_EXIT:-0}" ;;
   warm)
     replay
     turn=1

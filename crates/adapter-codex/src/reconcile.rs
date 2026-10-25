@@ -5,10 +5,10 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdin, ChildStdout};
 use tokio::time::timeout;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 
 use crate::group::ProcessGroup;
 use crate::reconcile_history::judge;
-use crate::turn::log_stderr;
 use crate::wire::{
     INITIALIZE_ID, Message, THREAD_ID, initialize_line, initialized_line, parse_message,
     thread_read_line,
@@ -23,7 +23,7 @@ pub async fn reconcile_thread(
     limit: Duration,
 ) -> Reconciled {
     if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(log_stderr(stderr));
+        tokio::spawn(drain_stderr(stderr, StderrTail::default(), "codex"));
     }
 
     let thread = &request.native_session_id.0;

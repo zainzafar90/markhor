@@ -1,6 +1,5 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
@@ -19,30 +18,13 @@ use crate::command_list::probe_commands;
 use crate::launch::{spawn_agent, validate_request};
 use crate::model_list::claude_models;
 use crate::parked_agent::ParkedClaude;
+use crate::session_lost::Respawn;
+pub use crate::timeouts::Timeouts;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
 use crate::turn::{TurnSetup, run_turn};
 
 const EVENT_BUFFER: usize = 256;
 const DECISION_BUFFER: usize = 16;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Timeouts {
-    pub init: Duration,
-    pub silence: Duration,
-    pub interrupt_grace: Duration,
-    pub kill_grace: Duration,
-}
-
-impl Default for Timeouts {
-    fn default() -> Self {
-        Self {
-            init: Duration::from_secs(30),
-            silence: Duration::from_secs(600),
-            interrupt_grace: Duration::from_secs(5),
-            kill_grace: Duration::from_secs(2),
-        }
-    }
-}
 
 pub struct ClaudeAdapter {
     binary: PathBuf,
@@ -124,6 +106,10 @@ impl Adapter for ClaudeAdapter {
             answers: answers_rx,
             shutdown: self.shutdown.subscribe(),
             timeouts: self.timeouts,
+            respawn: Respawn {
+                binary: self.binary.clone(),
+                config_root: self.config_root.clone(),
+            },
         };
 
         runtime.spawn(run_turn(setup));

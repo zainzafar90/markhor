@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use zenro_contract::block::BlockKind;
 use zenro_contract::command::CommandStatus;
 use zenro_contract::event::RunEndStatus;
-use zenro_contract::ids::{CommandId, ConversationId};
+use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use crate::support::binary::{Binary, spawn_zenro_with};
 use crate::support::flow::{WAIT, command_status, page, send_new, wait_status};
@@ -66,6 +66,14 @@ pub fn dispatched_at(data: &Path) -> String {
             row.get(0)
         })
         .unwrap()
+}
+
+pub fn dispatched_run_id(data: &Path) -> RunId {
+    let run_id: String = database(data)
+        .query_row("SELECT run_id FROM run_dispatches", [], |row| row.get(0))
+        .unwrap();
+
+    RunId(uuid::Uuid::parse_str(&run_id).unwrap())
 }
 
 async fn start(run: &AgentRun<'_>) -> Binary {
@@ -167,7 +175,7 @@ pub async fn run_end(crash: &AgentCrash) -> Option<(RunEndStatus, Option<String>
     let blocks = page(&crash.server.client, crash.conversation).await.blocks;
 
     blocks.into_iter().find_map(|block| match block.kind {
-        BlockKind::RunStatus { status, error } => Some((status, error)),
+        BlockKind::RunStatus { status, error, .. } => Some((status, error)),
         _ => None,
     })
 }

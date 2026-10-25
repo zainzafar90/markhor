@@ -2,12 +2,10 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
+use crate::history_read::session_missing;
 use crate::http::{Endpoint, HttpError, Reply};
 use crate::launch::is_native_id;
 use crate::payload::model_name;
-
-/* ponytail: one page; longer turns reconcile partially */
-const RECONCILE_PAGE: &str = "200";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionInfo {
@@ -97,13 +95,18 @@ impl SessionApi {
             .await
     }
 
-    pub async fn info(&self) -> Result<SessionInfo, String> {
+    /* None: OpenCode no longer has the session */
+    pub async fn info(&self) -> Result<Option<SessionInfo>, String> {
         let reply = self
             .call("GET", &self.path(&self.session, ""), None)
             .await
             .map_err(|error| format!("could not read the OpenCode session: {error}"))?;
 
-        session_info(&success_json(&reply, "session lookup")?)
+        if session_missing(reply.status, &reply.json()) {
+            return Ok(None);
+        }
+
+        session_info(&success_json(&reply, "session lookup")?).map(Some)
     }
 
     pub async fn set_model(&self, model: Value) -> Result<(), String> {
@@ -141,8 +144,8 @@ impl SessionApi {
     }
 
     /* queue, never the server's default steer */
-    pub async fn prompt(self, text: String) -> Result<Reply, HttpError> {
-        let body = json!({ "text": text, "delivery": "queue" });
+    pub async fn prompt(self, text: String, id: String) -> Result<Reply, HttpError> {
+        let body = json!({ "id": id, "text": text, "delivery": "queue" });
 
         self.call("POST", &self.path(&self.session, "/prompt"), Some(&body))
             .await
@@ -169,30 +172,5 @@ impl SessionApi {
             .get("interrupted")
             .and_then(Value::as_bool)
             .unwrap_or(false))
-    }
-
-    /* oldest first, newest page only */
-    pub async fn messages(&self) -> Result<Vec<Value>, String> {
-        let path = self.path(
-            &self.session,
-            &format!("/message?order=desc&limit={RECONCILE_PAGE}"),
-        );
-
-        let reply = self
-            .call("GET", &path, None)
-            .await
-            .map_err(|error| format!("could not read OpenCode messages: {error}"))?;
-
-        let value = success_json(&reply, "message list")?;
-
-        let mut messages = value
-            .get("data")
-            .and_then(Value::as_array)
-            .cloned()
-            .ok_or("OpenCode message list has no data")?;
-
-        messages.reverse();
-
-        Ok(messages)
     }
 }

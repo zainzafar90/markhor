@@ -4,6 +4,8 @@ mod agent_process;
 mod approval;
 #[path = "claude-binary.rs"]
 mod claude_binary;
+#[path = "cli-version.rs"]
+mod cli_version;
 #[path = "command-list.rs"]
 mod command_list;
 #[path = "configured-model.rs"]
@@ -34,8 +36,13 @@ mod question;
 #[path = "rate-limit.rs"]
 mod rate_limit;
 mod reference;
+#[path = "result-class.rs"]
+mod result_class;
+#[path = "session-lost.rs"]
+mod session_lost;
 mod stdin;
 mod summary;
+mod timeouts;
 mod timestamp;
 mod transcript;
 mod turn;

@@ -3,12 +3,14 @@ use std::time::Duration;
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 use zenro_contract::adapter::AdapterError;
+use zenro_contract::context_window::is_compact_command;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::api::SessionApi;
-use crate::history_judge::judge;
+use crate::history_judge::{judge, judge_by_id};
 use crate::history_read::Lookup;
 use crate::launch::is_native_id;
+use crate::prompt_id::prompt_message_id;
 use crate::rfc3339::epoch_millis;
 use crate::server::Starting;
 
@@ -19,6 +21,8 @@ pub struct HistoryCheck {
     pub session: String,
     pub cwd: String,
     pub prompt: String,
+    /* the id the turn's prompt was sent with */
+    pub message_id: Option<String>,
     pub since: f64,
     pub resume: bool,
 }
@@ -47,6 +51,8 @@ pub fn plan(request: ReconcileRequest) -> Result<Plan, AdapterError> {
     Ok(Plan::Check(HistoryCheck {
         session: request.native_session_id.0,
         cwd: request.cwd,
+        message_id: (!is_compact_command(&request.prompt))
+            .then(|| prompt_message_id(request.run_id)),
         prompt: request.prompt,
         since: (dispatched - CLOCK_SLACK_MS) as f64,
         resume: request.resume,
@@ -100,7 +106,11 @@ impl HistoryCheck {
         };
 
         match api.history_since(self.since).await {
-            Ok(Lookup::Found(messages)) => judge(&messages, &self.prompt, self.since),
+            Ok(Lookup::Found(messages)) => self
+                .message_id
+                .as_deref()
+                .and_then(|id| judge_by_id(&messages, id))
+                .unwrap_or_else(|| judge(&messages, &self.prompt, self.since)),
             Ok(Lookup::SessionMissing) if !self.resume => Reconciled::NotStarted {
                 evidence: "OpenCode has no such session".to_owned(),
             },

@@ -1,7 +1,9 @@
 use serde_json::Value;
+use zenro_contract::context_window::is_compact_command;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::rfc3339::unix_seconds;
+use crate::session::thread_missing;
 use crate::wire::text_at;
 
 const CLOCK_SLACK_SECS: i64 = 5;
@@ -22,6 +24,16 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
     };
 
     let cutoff = dispatched - CLOCK_SLACK_SECS;
+    let run_id = request.run_id.to_string();
+
+    if let Some(turn) = turns.iter().find(|turn| sent_with_id(turn, &run_id)) {
+        return verdict(turn, "");
+    }
+
+    if is_compact_command(&request.prompt) {
+        return compaction_since(turns, cutoff);
+    }
+
     let ours: Vec<&Value> = turns
         .iter()
         .filter(|turn| asked(turn, &request.prompt))
@@ -50,11 +62,9 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
     }
 }
 
+/* a bare "not found" can be any I/O error */
 fn read_failed(error: &str, request: &ReconcileRequest) -> Reconciled {
-    let lowered = error.to_lowercase();
-    let missing = lowered.contains("not found") || lowered.contains("no rollout");
-
-    if missing && !request.resume {
+    if thread_missing(error) && !request.resume {
         return Reconciled::NotStarted {
             evidence: format!("codex has no such thread: {error}"),
         };
@@ -86,6 +96,26 @@ fn verdict(turn: &Value, note: &str) -> Reconciled {
         }
         _ => unknown(&format!("codex turn {id} is {status:?}{note}")),
     }
+}
+
+/* compaction sends no user message to match */
+fn compaction_since(turns: &[Value], cutoff: i64) -> Reconciled {
+    let compacted = turns.iter().rev().find(|turn| {
+        started_at(turn).is_some_and(|at| at >= cutoff)
+            && items(turn).any(|item| text_at(item, "/type") == "contextCompaction")
+    });
+
+    match compacted {
+        Some(turn) => verdict(turn, ""),
+        None => Reconciled::NotStarted {
+            evidence: "no compaction in codex history since dispatch".to_owned(),
+        },
+    }
+}
+
+fn sent_with_id(turn: &Value, run_id: &str) -> bool {
+    items(turn)
+        .any(|item| text_at(item, "/type") == "userMessage" && text_at(item, "/clientId") == run_id)
 }
 
 fn asked(turn: &Value, prompt: &str) -> bool {

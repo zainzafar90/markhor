@@ -15,10 +15,9 @@ import {
 } from "./contract-reader.ts";
 import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
+import { readRunEnded, type RunEnded } from "./run-end-contract.ts";
 
-export const RUN_END_STATUSES = ["completed", "failed", "interrupted"] as const;
-
-export type RunEndStatus = (typeof RUN_END_STATUSES)[number];
+export { RUN_END_STATUSES, type RunEndStatus } from "./run-end-contract.ts";
 
 export type BlockBody =
   | { kind: "user_text"; text: string; status: CommandStatus; recovery: Reconciled | null }
@@ -34,7 +33,8 @@ export type BlockBody =
       output_preview: string | null;
       blob_id: string | null;
     }
-  | { kind: "run_status"; status: RunEndStatus; error: string | null }
+  | ({ kind: "run_status" } & RunEnded)
+  | { kind: "notice"; text: string }
   | {
       kind: "approval";
       approval_id: string;
@@ -76,6 +76,7 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
     "blob_id",
   ],
   run_status: ["status", "error"],
+  notice: ["text"],
   approval: ["approval_id", "tool_name", "summary", "status"],
   question: ["question_id", "questions", "status", "answers"],
   compaction: COMPACTION_KEYS,
@@ -110,11 +111,10 @@ function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
       };
     }
     case "run_status": {
-      return {
-        kind,
-        status: block.oneOf("status", RUN_END_STATUSES),
-        error: block.nullableStr("error"),
-      };
+      return { kind, ...readRunEnded(block) };
+    }
+    case "notice": {
+      return { kind, text: block.str("text") };
     }
     case "approval": {
       return {
@@ -145,7 +145,8 @@ export function readBlock(value: unknown, path: string): Block {
     return fail(`${path}.kind`, `unknown block kind "${kind}"`);
   }
 
-  const block = readExact(value, path, [...BASE_KEYS, ...BODY_KEYS[kind]]);
+  const optional = kind === "run_status" ? ["reason"] : [];
+  const block = readExact(value, path, [...BASE_KEYS, ...BODY_KEYS[kind]], optional);
 
   return {
     block_id: block.str("block_id"),

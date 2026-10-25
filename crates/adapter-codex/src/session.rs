@@ -3,9 +3,14 @@ use zenro_contract::adapter::{AdapterEvent, TurnRequest};
 
 #[path = "session-open.rs"]
 mod open;
+#[path = "resume-lost.rs"]
+mod recover;
 
 pub use open::LiveThread;
+use recover::UNARCHIVE_ID;
+pub use recover::thread_missing;
 
+use crate::codex_version::outdated;
 use crate::ending::TurnEnd;
 use crate::model_reset::{
     CONFIG_READ_ID, MAX_LIST_PAGES, MODEL_LIST_ID, ResetStep, config_read_line, configured_model,
@@ -23,7 +28,7 @@ pub enum Advance {
     Ignore,
     OpenThread(Vec<String>),
     StartTurn {
-        started: Box<AdapterEvent>,
+        started: Vec<AdapterEvent>,
         line: String,
     },
     TurnAccepted,
@@ -39,6 +44,9 @@ pub struct Session {
     opened: Option<LiveThread>,
     turn_id: Option<String>,
     accepted: bool,
+    unarchived: bool,
+    /* resume lost the thread; a new one replaced it */
+    fresh: bool,
 }
 
 impl Session {
@@ -50,6 +58,8 @@ impl Session {
             opened: None,
             turn_id: None,
             accepted: false,
+            unarchived: false,
+            fresh: false,
         }
     }
 
@@ -95,7 +105,9 @@ impl Session {
     pub fn response(&mut self, id: Option<u64>, outcome: Result<Value, String>) -> Advance {
         let method = match id {
             Some(INITIALIZE_ID) => "initialize",
+            Some(THREAD_ID) if self.fresh => "thread/start",
             Some(THREAD_ID) => thread_method(&self.request),
+            Some(UNARCHIVE_ID) => "thread/unarchive",
             Some(TURN_ID) if self.compacts() => COMPACT_METHOD,
             Some(TURN_ID) => "turn/start",
             Some(CONFIG_READ_ID) => "config/read",
@@ -109,8 +121,15 @@ impl Session {
 
         let result = match outcome {
             Ok(result) => result,
+            Err(error) if id == Some(THREAD_ID) && self.request.resume && !self.fresh => {
+                return self.resume_failed(error);
+            }
             Err(error) => return reject(format!("codex {method} failed: {error}")),
         };
+
+        if let (Some(INITIALIZE_ID), Some(error)) = (id, outdated(&result)) {
+            return reject(error);
+        }
 
         match id {
             Some(INITIALIZE_ID) if self.request.resume && self.model.is_none() => {
@@ -127,6 +146,7 @@ impl Session {
                 None => Advance::OpenThread(vec![model_list_line(None)]),
             },
             Some(MODEL_LIST_ID) => self.listed(&result),
+            Some(UNARCHIVE_ID) => self.resume_again(),
             Some(THREAD_ID) => self.thread_opened(method, &result),
             /* compaction names its turn in turn/started */
             _ => {
@@ -163,36 +183,8 @@ impl Session {
             }
         }
     }
-
-    fn thread_opened(&mut self, method: &str, result: &Value) -> Advance {
-        let thread = text_at(result, "/thread/id");
-        let asked = &self.request.native_session_id.0;
-
-        if thread.is_empty() {
-            return reject(format!("codex {method} returned no thread id"));
-        }
-
-        if self.request.resume && thread != asked {
-            return reject(format!(
-                "thread id mismatch: expected {asked}, got {thread}"
-            ));
-        }
-
-        let reported_model = match &self.model {
-            Some(model) => model.clone(),
-            None => text_at(result, "/model").to_owned(),
-        };
-
-        self.opened = Some(LiveThread {
-            id: thread.to_owned(),
-            model: self.model.clone(),
-            reported_model,
-        });
-
-        self.opening()
-    }
 }
 
-fn reject(error: String) -> Advance {
+pub(crate) fn reject(error: String) -> Advance {
     Advance::Reject(TurnEnd::failed(error))
 }

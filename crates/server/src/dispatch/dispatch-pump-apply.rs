@@ -1,0 +1,116 @@
+use zenro_contract::adapter::AdapterEvent;
+use zenro_contract::block::{compaction_block_id, notice_block_id};
+
+use super::Pump;
+use crate::approval::request::record_approval;
+use crate::dispatch::outcome::outcome_from_end;
+use crate::op_error::OpError;
+use crate::question::request::record_question;
+use crate::run::context::{record_compacted, record_context};
+use crate::run::notice::record_notice;
+use crate::run::record::{DeltaKind, RunOutcome, record_started};
+use crate::run::tools::{record_tool_call, record_tool_result};
+use crate::run::usage::record_usage;
+use crate::usage::limits_record::record_run_limits;
+
+impl Pump<'_> {
+    pub(super) async fn apply(
+        &mut self,
+        event: AdapterEvent,
+    ) -> Result<Option<RunOutcome>, OpError> {
+        let scope = self.scope;
+
+        match event {
+            AdapterEvent::TextDelta(text) => self.delta(DeltaKind::Text, &text).await?,
+            AdapterEvent::ReasoningDelta(text) => self.delta(DeltaKind::Reasoning, &text).await?,
+            AdapterEvent::SessionStarted {
+                native_session_id,
+                model,
+            } => {
+                if self.saw_session {
+                    tracing::warn!(run_id = %scope.run_id, "duplicate SessionStarted ignored");
+
+                    return Ok(None);
+                }
+
+                self.saw_session = true;
+                self.flush().await?;
+                self.write(move |tx| record_started(tx, &scope, native_session_id, model))
+                    .await?;
+            }
+            AdapterEvent::ToolCall {
+                tool_id,
+                name,
+                input,
+            } => {
+                self.break_text().await?;
+                self.write(move |tx| record_tool_call(tx, &scope, tool_id, name, input))
+                    .await?;
+            }
+            AdapterEvent::ToolResult {
+                tool_id,
+                is_error,
+                output,
+            } => {
+                self.break_text().await?;
+                self.write(move |tx| record_tool_result(tx, &scope, tool_id, is_error, output))
+                    .await?;
+            }
+            AdapterEvent::ApprovalRequested {
+                native_id,
+                tool_name,
+                summary,
+            } => {
+                self.break_text().await?;
+                self.write(move |tx| record_approval(tx, &scope, native_id, tool_name, summary))
+                    .await?;
+            }
+            AdapterEvent::QuestionAsked {
+                native_id,
+                questions,
+            } => {
+                self.break_text().await?;
+                self.write(move |tx| record_question(tx, &scope, native_id, questions))
+                    .await?;
+            }
+            AdapterEvent::Usage(usage) => {
+                self.flush().await?;
+                self.write(move |tx| record_usage(tx, &scope, usage))
+                    .await?;
+            }
+            AdapterEvent::Context(fill) => {
+                self.write(move |tx| record_context(tx, &scope, fill))
+                    .await?;
+            }
+            AdapterEvent::Compacted(compaction) => {
+                self.break_text().await?;
+
+                let block_id = compaction_block_id(scope.run_id, self.compactions);
+
+                self.compactions += 1;
+                self.write(move |tx| record_compacted(tx, &scope, block_id, compaction))
+                    .await?;
+            }
+            AdapterEvent::LimitsObserved(seen) => {
+                self.write(move |tx| record_run_limits(tx, &scope, seen))
+                    .await?;
+            }
+            AdapterEvent::Parked => self.parked = true,
+            AdapterEvent::Notice(notice) => {
+                self.break_text().await?;
+
+                let block_id = notice_block_id(scope.run_id, self.notices);
+
+                self.notices += 1;
+                self.write(move |tx| record_notice(tx, &scope, block_id, notice))
+                    .await?;
+            }
+            AdapterEvent::EndReason(reason) => self.reason = Some(reason),
+            AdapterEvent::Ended { status, error } => {
+                return Ok(Some(outcome_from_end(status, error, self.reason)));
+            }
+        }
+
+        Ok(None)
+    }
+}
