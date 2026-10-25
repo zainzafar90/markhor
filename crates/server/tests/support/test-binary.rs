@@ -15,12 +15,6 @@ pub struct Binary {
     pub fake_groups: FakeGroups,
 }
 
-impl Drop for Binary {
-    fn drop(&mut self) {
-        self.child.start_kill().expect("test server can be stopped");
-    }
-}
-
 fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_zenro"));
 
@@ -29,6 +23,8 @@ fn zenro(data_dir: &Path, args: &[&str], envs: &[(&str, &Path)]) -> Command {
         .arg(data_dir)
         .args(args)
         .env("NO_COLOR", "1")
+        /* fakes outlive a killed server, not the test */
+        .env("ZENRO_TEST_OWNER_PID", std::process::id().to_string())
         .kill_on_drop(true);
 
     for (name, value) in envs {

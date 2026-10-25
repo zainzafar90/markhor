@@ -7,16 +7,13 @@ import uuid
 
 
 group = int(sys.argv[1])
-parent = int(sys.argv[2])
+owner = int(sys.argv[2])
 
 assert os.getpgrp() == group, "fake must own its process group"
 
 poller = select.poll()
 
-poller.register(0, select.POLLHUP | select.POLLERR)
 signal.signal(signal.SIGTERM, signal.SIG_IGN)
-signal.signal(signal.SIGUSR1, signal.SIG_IGN)
-control = None
 
 if registry := os.environ.get("ZENRO_TEST_FAKE_GROUPS"):
     control = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
@@ -33,9 +30,9 @@ with open(sys.argv[3], "x"):
     pass
 
 
-def parent_alive():
+def owner_alive():
     try:
-        os.kill(parent, 0)
+        os.kill(owner, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
@@ -44,17 +41,8 @@ def parent_alive():
     return True
 
 
-while os.getppid() == group and parent_alive():
-    stopped = False
-
-    for descriptor, event in poller.poll(100):
-        if descriptor == 0:
-            poller.unregister(0)
-            os.killpg(os.getpgrp(), signal.SIGUSR1)
-        else:
-            stopped = True
-
-    if stopped:
+while os.getppid() == group and owner_alive():
+    if poller.poll(100):
         break
 
 os.killpg(os.getpgrp(), signal.SIGKILL)
