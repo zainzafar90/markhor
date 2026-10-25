@@ -22,6 +22,7 @@ Sends are never lost, duplicated or silently re-sent, even over a bad network.
 | `crates/adapter-claude` | Claude Code via `claude -p` stream-json |
 | `crates/adapter-codex` | Codex via `codex app-server` JSON-RPC |
 | `crates/adapter-opencode` | OpenCode via one headless `opencode serve` (v2 HTTP + SSE) |
+| `crates/adapter-pi` | pi via `pi --mode rpc` JSONL (see its `PROTOCOL.md`) |
 | `crates/adapter-fake` | Scriptable fake agent for tests and demos |
 | `apps/web` | React UI (desktop + phone layout) |
 

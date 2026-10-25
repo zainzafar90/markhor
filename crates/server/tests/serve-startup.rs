@@ -31,10 +31,10 @@ async fn a_second_server_on_the_same_folder_exits_with_a_clear_error() {
 async fn unknown_and_duplicate_harnesses_are_refused_at_startup() {
     let dir = tempfile::tempdir().unwrap();
 
-    let (status, stderr) = zenro_exit(dir.path(), &["--harness", "pi"]).await;
+    let (status, stderr) = zenro_exit(dir.path(), &["--harness", "gpt"]).await;
 
     assert!(!status.success());
-    assert!(stderr.contains("pi is not one of"), "{stderr}");
+    assert!(stderr.contains("gpt is not one of"), "{stderr}");
 
     let twice = ["--harness", "fake", "--harness", "fake"];
     let (status, stderr) = zenro_exit(dir.path(), &twice).await;

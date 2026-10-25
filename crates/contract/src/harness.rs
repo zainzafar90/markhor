@@ -6,6 +6,7 @@ pub enum Harness {
     Claude,
     Codex,
     Opencode,
+    Pi,
     Fake,
 }
 
@@ -15,6 +16,7 @@ impl Harness {
             Self::Claude => "claude",
             Self::Codex => "codex",
             Self::Opencode => "opencode",
+            Self::Pi => "pi",
             Self::Fake => "fake",
         }
     }
