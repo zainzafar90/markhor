@@ -5,6 +5,8 @@ with the date, the fix and its evidence. An entry without evidence stays open.
 
 | Opened | Problem | Status |
 |---|---|---|
+| 2026-10-25 | Phone push (Web Push) is proven only by RFC 8291 vectors, unit tests and a local service worker registering in Chromium; no push went through a real push service or device. Unverified: Apple accepting the VAPID `sub` (`mailto:push@example.com`), the iOS Home Screen install and permission flow, a tap opening the chat on iOS. | open |
+| 2026-10-25 | Phone push is best effort: no durable outbox, so pushes still retrying are lost on restart and runs that end while the server is down never push. Push only covers the server that serves the page; chats on a paired Mac don't reach the phone until the hub pairing work routes them. Presence beats count against the global 120/min mutation limit. | open |
 | 2026-10-25 | Run notifications use `new Notification`, which phone browsers refuse (they need a service worker), so phones get none; that is gap #7 (Web Push). Two visible tabs or devices can each show a banner for the same run; the per-chat tag only merges banners within one browser. Not checked with a real permission prompt, only with a stubbed `Notification` in mock mode. | open |
 | 2026-10-25 | Seen marks of chats from before v13 come from the migration, not the journal, so `zenro rebuild` keeps their stored value instead of re-deriving it. Fine unless the columns are damaged; then those chats show unread. | open |
 | 2026-10-25 | S8 reads each frame's last layout pass (a ResizeObserver tick 400 levels deep, self-checked against a second-pass adversary), not painted pixels; no per-frame screenshot or CDP frame-stepping check backs it yet. | open |
