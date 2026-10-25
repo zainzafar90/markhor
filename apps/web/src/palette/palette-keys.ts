@@ -52,3 +52,26 @@ export function settleActive(active: number, disabled: readonly boolean[]): numb
 
   return enabledFrom(0, 1, disabled);
 }
+
+export type PaletteKey =
+  | { kind: "move"; key: ListKey }
+  | { kind: "pick" }
+  | { kind: "back" }
+  | { kind: "none" };
+
+/* an IME owns every key while composing */
+export function paletteKey(key: string, composing: boolean, canGoBack: boolean): PaletteKey {
+  if (composing) {
+    return { kind: "none" };
+  }
+
+  if (isListKey(key)) {
+    return { kind: "move", key };
+  }
+
+  if (key === "Enter") {
+    return { kind: "pick" };
+  }
+
+  return key === "Backspace" && canGoBack ? { kind: "back" } : { kind: "none" };
+}
