@@ -18,6 +18,7 @@ mod normalize_tests;
 mod reconcile;
 mod reference;
 mod reference_path;
+mod reference_url;
 mod rfc3339;
 mod session_file;
 mod session_state;

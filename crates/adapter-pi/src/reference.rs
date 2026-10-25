@@ -74,31 +74,38 @@ fn canonical_root(path: &str) -> Result<PathBuf, AdapterError> {
     Ok(root)
 }
 
-/* longest existing prefix via realpath, rest lexically */
+/* lexical first, like pi's path.resolve */
 fn resolved(path: &Path) -> PathBuf {
-    for existing in path.ancestors() {
+    let lexical = lexical(path);
+
+    for existing in lexical.ancestors() {
         let Ok(real) = existing.canonicalize() else {
             continue;
         };
 
-        let Ok(rest) = path.strip_prefix(existing) else {
+        let Ok(rest) = lexical.strip_prefix(existing) else {
             continue;
         };
 
-        return rest.components().fold(real, |mut out, component| {
+        return real.join(rest);
+    }
+
+    lexical
+}
+
+fn lexical(path: &Path) -> PathBuf {
+    path.components()
+        .fold(PathBuf::new(), |mut out, component| {
             match component {
                 Component::ParentDir => {
                     out.pop();
                 }
-                Component::Normal(part) => out.push(part),
-                _ => {}
+                Component::CurDir => {}
+                other => out.push(other),
             }
 
             out
-        });
-    }
-
-    path.to_path_buf()
+        })
 }
 
 #[cfg(test)]
@@ -157,6 +164,26 @@ mod tests {
         for trick in tricks {
             assert!(layout.guard.guarded_root(&trick).is_some(), "{trick}");
         }
+    }
+
+    #[test]
+    fn dot_dot_is_lexical_before_symlinks_like_pi() {
+        let root = tempfile::TempDir::new().unwrap();
+        let work = root.path().join("work");
+        let elsewhere = root.path().join("elsewhere/deep");
+
+        std::fs::create_dir_all(work.join("refs")).unwrap();
+        std::fs::create_dir_all(&elsewhere).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, work.join("away")).unwrap();
+
+        let guard = ReferenceGuard::new(
+            &work.display().to_string(),
+            &[reference(&work.join("refs"))],
+        )
+        .unwrap();
+
+        assert!(guard.guarded_root("away/../refs/a.ts").is_some());
+        assert!(guard.guarded_root("away/../a.ts").is_none());
     }
 
     #[test]
