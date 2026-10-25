@@ -9,8 +9,10 @@ import { useConversationRename } from "../conversations/use-conversation-rename.
 import { FindContext } from "../find/find-context.ts";
 import { openFind } from "../find/use-find-hotkey.ts";
 import { useChatFind } from "../find/use-chat-find.ts";
+import { ImportBanner, TerminalWarning } from "../import/import-banner.tsx";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
+import { TodoPanel } from "../todo/todo-panel.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
@@ -57,10 +59,13 @@ function ConversationView(props: {
         }
       />
       {summary && <QueueBanner summary={summary} />}
+      <ImportBanner conversationId={props.conversationId} />
       {summary?.worktree_id && <SetupRunBlock conversationId={props.conversationId} />}
       <FindContext value={find}>
         <TranscriptView store={store} find={find} />
       </FindContext>
+      <TerminalWarning conversationId={props.conversationId} />
+      <TodoPanel conversationId={props.conversationId} store={store} />
       <Composer
         store={store}
         conversationId={props.conversationId}

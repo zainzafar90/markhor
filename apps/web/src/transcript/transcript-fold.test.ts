@@ -60,14 +60,14 @@ function snapshot(store: TranscriptStore): Array<Omit<Block, "ordinal"> | undefi
     .toSorted((left, right) => (left?.block_id ?? "").localeCompare(right?.block_id ?? ""));
 }
 
-/* project events never reach a transcript */
-const ended = events.filter(
-  (event) =>
-    event.type !== "run.dispatch_unknown" &&
-    event.type !== "run.reconciled" &&
-    event.type !== "run.compacted" &&
-    event.conversation_id !== null,
-);
+/* not in the page; imports test themselves */
+const SKIPPED = new Set<string>([
+  "run.dispatch_unknown",
+  "run.reconciled",
+  "run.compacted",
+  "conversation.message_imported",
+]);
+const ended = events.filter((event) => !SKIPPED.has(event.type) && event.conversation_id !== null);
 const lastSeq = Math.max(...ended.map((event) => event.seq));
 
 test("folding every event fixture yields the server's blocks", async () => {
