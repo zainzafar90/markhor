@@ -78,6 +78,7 @@ pub struct RunningServer {
     pub(crate) worktrees: JoinHandle<()>,
     pub(crate) warm: Arc<WarmChats>,
     pub(crate) reaper: JoinHandle<()>,
+    pub(crate) scripts: ScriptRunner,
     pub(crate) _lock: DataDirLock,
 }
 
@@ -91,6 +92,9 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let attachments = AttachmentDir::open(&config.data_dir)
         .map_err(|error| StartError::DataDir(format!("attachments: {error}")))?;
     let store = Store::open(&config.data_dir.join(DATABASE_FILE)).await?;
+
+    config.adapters.attach_store(store.clone())?;
+
     let adapters = Arc::new(config.adapters);
     let boot = recover_at_boot(&store, &adapters).await?;
     let warm = WarmChats::load(store.clone(), adapters.clone()).await?;
@@ -101,6 +105,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let active_runs = Arc::new(ActiveRuns::default());
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
+    let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
     let uploads = Uploads {
         store: store.clone(),
         dir: attachments.clone(),
@@ -126,7 +131,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         limits_probe: Default::default(),
         warm: warm.clone(),
         push: push.clone(),
-        scripts: ScriptRunner::new(store.clone(), shutdown_rx.clone()),
+        scripts: scripts.clone(),
         files: FileCache::default(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
@@ -189,6 +194,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         worktrees: worktrees_task,
         warm,
         reaper,
+        scripts,
         _lock: lock,
     })
 }

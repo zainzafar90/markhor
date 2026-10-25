@@ -34,7 +34,7 @@ export function fileItems(
       `file:${envKey}:${conversationId}:${path}`,
       fileName(path),
       [fileDir(path)],
-      { kind: "file", path },
+      { kind: "file", envKey, conversationId, path },
       { keywords: path },
     ),
   );

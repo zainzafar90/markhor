@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import type { SearchHit } from "../contract/search-contract.ts";
 import { useChatShortcuts } from "../conversations/use-chat-shortcuts.ts";
 import { useConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { useSelectedConversation } from "../conversations/use-selected-conversation.ts";
@@ -112,13 +111,6 @@ export function AppShell(props: {
       ? null
       : chatWorkspace(sidebar.index, creator.creations, selected, current.environment.key);
 
-  function openHit(hit: SearchHit): void {
-    open(hit.conversation_id);
-    void current.sync
-      .view(hit.conversation_id)
-      .jumpTo({ blockId: hit.block_id, ordinal: hit.ordinal });
-  }
-
   return (
     <div
       className="app"
@@ -165,6 +157,7 @@ export function AppShell(props: {
           session: current,
           view,
           selected,
+          chatEnvKey: workspace?.envKey ?? null,
           panelOpen: panel.pane !== "closed",
           hasProjects: sidebar.index.envs.some((env) => (env.projects?.length ?? 0) > 0),
           newChatKeys: IS_MAC ? "⌘N" : "Ctrl N",
@@ -172,7 +165,6 @@ export function AppShell(props: {
           creator,
           actions,
           open,
-          openHit,
           createChat,
           showView,
           setDialog,

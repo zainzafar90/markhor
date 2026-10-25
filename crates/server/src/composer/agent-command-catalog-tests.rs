@@ -1,4 +1,5 @@
 use zenro_adapter_fake::{Barriers, FakeAdapter, ProbePlan};
+use zenro_contract::adapter::ProbeError;
 use zenro_contract::agent_commands::AgentCommandKind;
 
 use super::*;

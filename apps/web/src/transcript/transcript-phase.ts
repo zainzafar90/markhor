@@ -15,5 +15,7 @@ export type TranscriptPhase =
 
 export type JumpTarget = { blockId: string; ordinal: number };
 
+export type LoadAroundResult = "applied" | "missing" | "superseded" | "failed";
+
 /* the jump page ends 50 past the hit */
 export const JUMP_AFTER = 50;

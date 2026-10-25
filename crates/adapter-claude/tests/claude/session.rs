@@ -3,6 +3,25 @@ use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::run_end::RunNotice;
 
 #[tokio::test]
+async fn a_lost_session_cannot_send_a_fresh_prompt_without_a_durable_owner() {
+    let fake = fake("replay", "text-turn.jsonl");
+
+    fake.env("FAKE_CLAUDE_LOST", "stderr");
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(true, None));
+    let events = collect(&mut handle).await;
+
+    assert!(matches!(
+        ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            ..
+        }
+    ));
+    assert!(!fake.log.join("stdin").exists());
+}
+
+#[tokio::test]
 async fn the_prompt_line_carries_the_run_id_as_its_uuid() {
     let fake = fake("replay", "text-turn.jsonl");
     let request = fake.request(false, None);
@@ -23,7 +42,16 @@ async fn lost_session_turn(how: &str) {
 
     fake.env("FAKE_CLAUDE_LOST", how);
 
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
+    let adapter = fake
+        .adapter(fast_timeouts())
+        .with_process_owner(std::sync::Arc::new(|_, _| {
+            let (sender, receiver) = tokio::sync::oneshot::channel();
+
+            sender.send(Ok(())).unwrap();
+
+            receiver
+        }));
+    let mut handle = zenro_contract::adapter::Adapter::start_turn(&adapter, request).unwrap();
     let events = collect(&mut handle).await;
     let notice = events
         .iter()

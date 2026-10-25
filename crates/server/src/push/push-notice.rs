@@ -2,11 +2,9 @@ use serde::Serialize;
 use zenro_contract::event::{Event, RunEndStatus};
 use zenro_contract::ids::ConversationId;
 
-const TITLE_CHARS: usize = 120;
 const TOOL_CHARS: usize = 40;
 
 pub struct ChatFacts {
-    pub title: String,
     pub archived: bool,
 }
 
@@ -57,15 +55,10 @@ pub fn push_notice(
     }
 
     let body = notice_body(event)?;
-    let title = clip(chat.title.trim(), TITLE_CHARS);
 
     Some(PushNotice {
         conversation_id,
-        title: if title.is_empty() {
-            "Chat".to_owned()
-        } else {
-            title
-        },
+        title: "Zenro".to_owned(),
         body,
         tag: format!("zenro:{conversation_id}"),
     })

@@ -9,7 +9,7 @@ const MAX_TEXT_BYTES: usize = 64 * 1024;
 /* the turn's uuid first, then its exact text */
 pub fn judge(entries: &[Entry], turn: &Turn<'_>, window_start: i64) -> Reconciled {
     if turn.compact {
-        return judge_compact(entries, window_start);
+        return judge_compact(entries, turn.uuid, window_start);
     }
 
     let by_uuid = entries
@@ -65,10 +65,32 @@ fn is_user(entry: &Entry) -> bool {
 }
 
 /* a compact sends no user text to find */
-fn judge_compact(entries: &[Entry], window_start: i64) -> Reconciled {
-    let compacted = entries.iter().any(|entry| {
-        entry.kind == EntryKind::CompactBoundary && entry.at.is_some_and(|at| at >= window_start)
-    });
+fn judge_compact(entries: &[Entry], uuid: &str, window_start: i64) -> Reconciled {
+    let commands: Vec<usize> = entries
+        .iter()
+        .enumerate()
+        .filter(|(_, entry)| {
+            entry.kind == EntryKind::CompactCommand
+                && entry.at.is_some_and(|at| at >= window_start)
+                && entry.uuid.as_deref().is_none_or(|id| id == uuid)
+        })
+        .map(|(index, _)| index)
+        .collect();
+    let [index] = commands.as_slice() else {
+        return unknown("no unique compact command recorded after dispatch");
+    };
+    let compacted = entries[index + 1..]
+        .iter()
+        .take_while(|entry| {
+            !matches!(
+                entry.kind,
+                EntryKind::CompactCommand | EntryKind::User { text: Some(_), .. }
+            )
+        })
+        .any(|entry| {
+            entry.kind == EntryKind::CompactBoundary
+                && entry.at.is_some_and(|at| at >= window_start)
+        });
 
     match compacted {
         true => Reconciled::Completed {
@@ -101,7 +123,7 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
                 pending.extend(tool_uses.iter().map(String::as_str));
                 last_stop = Some(stop_reason.as_deref().unwrap_or(""));
             }
-            EntryKind::CompactBoundary | EntryKind::Other => {}
+            EntryKind::CompactBoundary | EntryKind::CompactCommand | EntryKind::Other => {}
         }
     }
 

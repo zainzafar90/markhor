@@ -1,15 +1,12 @@
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { failureMessage } from "../api/zenro-api.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
-import { foldEvent } from "./transcript-fold.ts";
+import { applyTranscriptEvent } from "./transcript-event-apply.ts";
 import { createRunTracker } from "./transcript-active-run.ts";
-import {
-  JUMP_AFTER,
-  type JumpTarget,
-  type OlderState,
-  type TranscriptPhase,
-  type TranscriptWindow,
-} from "./transcript-phase.ts";
+import { readTranscriptPage } from "./transcript-page-read.ts";
+import { blockAtOrdinal } from "./transcript-ordinal.ts";
+import { JUMP_AFTER, type JumpTarget, type LoadAroundResult } from "./transcript-phase.ts";
+import type { OlderState, TranscriptPhase, TranscriptWindow } from "./transcript-phase.ts";
 import type { TranscriptSource, TranscriptStore } from "./transcript-store-types.ts";
 
 export type { TranscriptStore } from "./transcript-store-types.ts";
@@ -46,23 +43,24 @@ export function createTranscriptStore(
     }
 
     seq = event.seq;
-
-    const changed = foldEvent(event, { get: blocks.get, nextOrdinal: blocks.nextOrdinal });
-
-    runs.trackEvent(event, changed);
-    blocks.upsert(changed);
+    applyTranscriptEvent(event, blocks, runs);
   }
 
-  async function loadPage(before: number | null, focusBlockId: string | null): Promise<void> {
+  async function loadPage(
+    before: number | null,
+    focusBlockId: string | null,
+    target: number | null = null,
+  ): Promise<LoadAroundResult> {
     epoch += 1;
 
     const started = epoch;
+    const isCurrent = (): boolean => started === epoch;
 
     buffer = [];
     wanted = before === null ? "latest" : "history";
     setPhase(phase.kind === "syncing" && wanted === "latest" ? phase : { kind: "loading" });
 
-    const request = source.getBlocks(conversationId, before);
+    const request = readTranscriptPage(source, conversationId, before, target, isCurrent);
 
     if (wanted === "latest" && blocks.order().length === 0) {
       void showSnapshot();
@@ -70,13 +68,13 @@ export function createTranscriptStore(
 
     const result = await request;
 
-    if (started !== epoch) {
-      return;
+    if (result.kind === "superseded" || started !== epoch) {
+      return "superseded";
     }
 
     if (result.kind !== "ok") {
       setPhase({ kind: "error", message: failureMessage(result, source.onUnauthorized) });
-      return;
+      return "failed";
     }
 
     const page = result.value;
@@ -99,6 +97,8 @@ export function createTranscriptStore(
     }
 
     setPhase(readyPhase({ kind: "idle" }));
+
+    return target !== null && blockAtOrdinal(blocks, target) === null ? "missing" : "applied";
   }
 
   /* only while nothing else has filled the transcript */
@@ -154,7 +154,7 @@ export function createTranscriptStore(
       return;
     }
 
-    await loadPage(target.ordinal + JUMP_AFTER, target.blockId);
+    await loadPage(target.ordinal + JUMP_AFTER, target.blockId, target.ordinal);
   }
 
   return {
@@ -184,8 +184,8 @@ export function createTranscriptStore(
         fold(event);
       }
     },
-    load: () => loadPage(null, null),
-    loadAround: (ordinal) => loadPage(ordinal + JUMP_AFTER, null),
+    load: () => loadPage(null, null).then(() => undefined),
+    loadAround: (ordinal) => loadPage(ordinal + JUMP_AFTER, null, ordinal),
     loadOlder,
     jumpTo,
     listenerCount: () => phaseListeners.size + blocks.listenerCount(),

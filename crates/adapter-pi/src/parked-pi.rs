@@ -21,7 +21,7 @@ pub struct ParkedPi {
     leader: u32,
 }
 
-/* a run pi began alone may still be open */
+/* a self-started pi run may still be open */
 pub struct Resumed {
     pub live: LivePi,
     pub wake_open: bool,

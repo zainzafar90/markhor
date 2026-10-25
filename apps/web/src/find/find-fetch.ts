@@ -70,14 +70,40 @@ export async function fetchMatches(
   source: FindSource,
   conversationId: string,
   q: string,
-): Promise<FindOutcome> {
-  const first = toOutcome(await source.api.findInChat(conversationId, q), source);
+  signal: AbortSignal,
+): Promise<FindOutcome | null> {
+  const result = await source.api.findInChat(conversationId, q, signal);
+
+  if (signal.aborted) {
+    return null;
+  }
+
+  const first = toOutcome(result, source);
 
   if (first.kind !== "unreachable") {
     return first;
   }
 
-  await new Promise((resolve) => setTimeout(resolve, source.retryMs));
+  await retryDelay(source.retryMs, signal);
 
-  return toOutcome(await source.api.findInChat(conversationId, q), source);
+  if (signal.aborted) {
+    return null;
+  }
+
+  const retried = await source.api.findInChat(conversationId, q, signal);
+
+  return signal.aborted ? null : toOutcome(retried, source);
+}
+
+function retryDelay(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const finish = (): void => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+
+    signal.addEventListener("abort", finish, { once: true });
+  });
 }

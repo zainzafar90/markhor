@@ -31,7 +31,7 @@ async fn reconcile(history: Option<&str>, resume: bool) -> Reconciled {
     reconcile_as(history, |session| request(session, resume)).await
 }
 
-async fn reconcile_as(
+pub async fn reconcile_as(
     history: Option<&str>,
     ask: impl FnOnce(&str) -> ReconcileRequest,
 ) -> Reconciled {
@@ -191,7 +191,7 @@ async fn a_compact_with_a_boundary_after_dispatch_is_completed_without_user_text
     );
     assert_eq!(
         reconcile_as(Some("completed.jsonl"), compact).await,
-        unknown("no compaction recorded after dispatch"),
+        unknown("no unique compact command recorded after dispatch"),
         "a compact that left no boundary is never not_started"
     );
 }

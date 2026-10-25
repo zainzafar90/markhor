@@ -25,6 +25,8 @@ mod prompt_id;
 mod prompt_images;
 mod reconcile;
 mod reference;
+#[path = "retry-stop.rs"]
+mod retry_stop;
 #[path = "server-life.rs"]
 mod server_life;
 mod shared;

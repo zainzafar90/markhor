@@ -19,6 +19,7 @@ export type HttpCall = <T>(
   decode: Decode<T>,
   body?: unknown,
   timeoutMs?: number,
+  signal?: AbortSignal,
 ) => Promise<ApiResult<T>>;
 
 /* binary GET: attachment bytes */
@@ -121,7 +122,7 @@ export function createBlobCall(options: HttpApiOptions, fetcher: typeof fetch): 
 }
 
 export function createHttpCall(options: HttpApiOptions, fetcher: typeof fetch): HttpCall {
-  return async (method, path, decode, body, timeoutMs = REQUEST_TIMEOUT_MS) => {
+  return async (method, path, decode, body, timeoutMs = REQUEST_TIMEOUT_MS, signal) => {
     let response: Response;
 
     try {
@@ -129,7 +130,7 @@ export function createHttpCall(options: HttpApiOptions, fetcher: typeof fetch): 
         method,
         headers: authHeaders(options, contentType(body)),
         body: requestBody(body),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(signal ? [signal] : [])]),
       });
     } catch (error) {
       return { kind: "unknown", reason: networkReason(error) };

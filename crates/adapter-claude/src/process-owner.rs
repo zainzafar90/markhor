@@ -1,0 +1,46 @@
+use std::sync::Arc;
+use std::time::Duration;
+
+use tokio::sync::oneshot;
+use tokio::time::timeout;
+use zenro_contract::adapter::{AdapterError, TurnRequest};
+use zenro_contract::ids::RunId;
+
+use crate::agent_process::Agent;
+use crate::session_lost::{Respawn, fresh_start};
+
+pub type ProcessOwner =
+    Arc<dyn Fn(RunId, u32) -> oneshot::Receiver<Result<(), String>> + Send + Sync>;
+
+const OWNERSHIP_DEADLINE: Duration = Duration::from_secs(10);
+
+pub async fn owned_restart(
+    owner: Option<&ProcessOwner>,
+    respawn: &Respawn,
+    request: &TurnRequest,
+) -> Result<(TurnRequest, Agent), AdapterError> {
+    let Some(owner) = owner else {
+        return Err(AdapterError::Spawn(
+            "replacement process has no durable owner".into(),
+        ));
+    };
+    let respawn = respawn.clone();
+    let request = request.clone();
+    let (fresh, agent) = tokio::task::spawn_blocking(move || fresh_start(&respawn, &request))
+        .await
+        .map_err(|error| AdapterError::Spawn(format!("fresh start failed: {error}")))??;
+    let Some(group) = agent.leader() else {
+        return Err(AdapterError::Spawn(
+            "replacement process has no group".into(),
+        ));
+    };
+
+    /* no replacement prompt before durable acknowledgment */
+    match timeout(OWNERSHIP_DEADLINE, owner(fresh.run_id, group)).await {
+        Ok(Ok(Ok(()))) => Ok((fresh, agent)),
+        Ok(Ok(Err(error))) => Err(AdapterError::Spawn(error)),
+        _ => Err(AdapterError::Spawn(
+            "replacement ownership was not confirmed".into(),
+        )),
+    }
+}

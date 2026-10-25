@@ -12,7 +12,7 @@ const SIGNED_OUT: &str = "Authentication failed. Sign in to Claude again.";
 const ABORTED: &str = "Claude stopped the turn early (aborted).";
 
 /* terminal reasons that mean the turn failed */
-const FAILED_TERMINALS: [&str; 10] = [
+const FAILED_TERMINALS: [&str; 11] = [
     "api_error",
     "malformed_tool_use_exhausted",
     "budget_exhausted",
@@ -23,6 +23,7 @@ const FAILED_TERMINALS: [&str; 10] = [
     "rapid_refill_breaker",
     "prompt_too_long",
     "model_error",
+    "image_error",
 ];
 
 /* what the turn's own signals say */

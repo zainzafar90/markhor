@@ -5,6 +5,7 @@ import { blockAtOrdinal } from "../transcript/transcript-ordinal.ts";
 import type { TranscriptRow } from "../transcript/transcript-rows.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { FindStore, FindTarget } from "./find-types.ts";
+import { loadFindTarget } from "./find-reveal-load.ts";
 
 type RevealActions = { reveal(blockId: string): void; unstick(): void };
 
@@ -41,13 +42,7 @@ export function useFindReveal(
     if (blockId === null) {
       if (loading.current !== target.token) {
         loading.current = target.token;
-        void store.loadAround(target.ordinal).then(() => {
-          const loaded = store.phase().kind === "ready";
-
-          if (loaded && blockAtOrdinal(store.blocks, target.ordinal) === null) {
-            find.drop(target.ordinal);
-          }
-        });
+        void loadFindTarget(find, store, target);
       }
 
       return;
