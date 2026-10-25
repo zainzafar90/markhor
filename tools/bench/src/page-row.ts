@@ -32,12 +32,12 @@ export function watchRowsInPage(): void {
   });
 }
 
-const BOOKMARK_BUTTONS =
-  ".message-row [aria-label='Bookmark'], .message-row [aria-label='Remove bookmark']";
-
 /* in page: toggle the newest row's bookmark; ms until the strip mark follows, painted */
 export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
-  const buttons = document.querySelectorAll<HTMLButtonElement>(BOOKMARK_BUTTONS);
+  /* the page function must carry its own selector */
+  const buttons = document.querySelectorAll<HTMLButtonElement>(
+    ".message-row [aria-label='Bookmark'], .message-row [aria-label='Remove bookmark']",
+  );
   const button = buttons[buttons.length - 1];
   const bench = window.zenroBench;
 
@@ -52,8 +52,23 @@ export async function toggleBookmarkInPage(marked: boolean): Promise<number> {
   button.click();
 
   while ((document.querySelector(".timeline-mark[data-bookmark]") !== null) !== marked) {
+    if (performance.now() - started > 10_000) {
+      const why = document.querySelector(".message-error, .message-row-note")?.textContent;
+
+      throw new Error(
+        `bookmark mark did not follow in 10 s: ${button.title}, ${why ?? "no message"}`,
+      );
+    }
+
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
-  return (await bench.afterPaint()) - started;
+  const ms = (await bench.afterPaint()) - started;
+
+  /* the button ignores taps until its request settles */
+  while (button.hasAttribute("aria-busy")) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  return ms;
 }

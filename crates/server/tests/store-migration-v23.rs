@@ -5,6 +5,7 @@ mod support;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 
 use support::recovery::database;
+use support::schema_undo_push_owners::undo_v23;
 use support::server::TestServer;
 
 #[tokio::test]
@@ -16,11 +17,11 @@ async fn legacy_subscriptions_require_new_consent_because_their_device_owner_is_
 
     let conn = database(dir.path());
 
+    undo_v23(&conn);
     conn.execute_batch(
-        "DROP TABLE push_subscription_owners;
-         UPDATE environment SET schema_version = 22;
-         INSERT INTO push_subscriptions VALUES ('old', 'https://push.test/old', 'key', 'auth', 'now');",
-    ).unwrap();
+        "INSERT INTO push_subscriptions VALUES ('old', 'https://push.test/old', 'key', 'auth', 'now');",
+    )
+    .unwrap();
     drop(conn);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));

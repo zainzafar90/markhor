@@ -10,6 +10,7 @@ use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{CommandId, ConversationId};
 use zenro_contract::usage::Usage;
 
+use support::bookmark::bookmark;
 use support::fixture::{fixture, fixtures_dir, sorted_keys};
 use support::flow::{journal, mark, page, send, set_subagents, wait_status};
 use support::recovery::crash_and_reconcile;
@@ -65,6 +66,10 @@ async fn block_page_and_run_events_match_golden_fixtures() {
     wait_status(&client, conversation, command, CommandStatus::Completed).await;
 
     let run_id = adapter.starts()[0].run_id.to_string();
+    let target = format!("cmd:{command}");
+
+    assert_eq!(bookmark(&client, conversation, &target, true).await.0, 200);
+
     let reply = client
         .get(&format!("/v1/conversations/{conversation}/blocks"))
         .await;
@@ -73,6 +78,21 @@ async fn block_page_and_run_events_match_golden_fixtures() {
 
     reply.json::<BlockPage>();
     page_value["environment_id"] = expected["environment_id"].clone();
+
+    /* the bookmark event is one past the run's last event */
+    assert_eq!(
+        page_value["seq"],
+        json!(expected["seq"].as_u64().unwrap() + 1)
+    );
+    page_value["seq"] = expected["seq"].clone();
+
+    /* the send time is the server's clock; the fixture pins it */
+    for block in page_value["blocks"].as_array_mut().unwrap() {
+        if block["kind"] == "user_text" {
+            block["sent_at"] = json!("2026-10-24T03:00:00Z");
+        }
+    }
+
     assert_eq!(page_value, expected);
 
     let events = journal(&client).await;
@@ -149,6 +169,10 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
         set_subagents(&client, conversation, "off").await.status,
         200
     );
+
+    let target = format!("cmd:{first}");
+
+    assert_eq!(bookmark(&client, conversation, &target, true).await.0, 200);
 
     let snooze = json!({ "mark": "snooze", "until": null });
 
