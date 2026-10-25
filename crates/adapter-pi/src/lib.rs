@@ -17,6 +17,7 @@ mod normalize;
 #[cfg(test)]
 mod normalize_tests;
 mod outbox;
+mod process_table;
 mod prompt_match;
 mod reconcile;
 mod reference;
@@ -28,6 +29,7 @@ mod rfc3339;
 mod session_file;
 mod session_state;
 mod stdin;
+mod tool_groups;
 mod turn;
 mod usage;
 mod verdict;

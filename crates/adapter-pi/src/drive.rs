@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, ChildStdout};
 use tokio::time::{Instant, sleep_until};
@@ -5,6 +7,9 @@ use tokio::time::{Instant, sleep_until};
 use crate::drive_state::{Driver, Outcome, Phase};
 use crate::group::ProcessGroup;
 use crate::wire::{STATE_ID, command_line};
+
+/* ponytail: polling; a tool detaching faster escapes */
+const TOOL_SCAN: Duration = Duration::from_millis(200);
 
 impl Driver {
     pub async fn drive(
@@ -15,6 +20,7 @@ impl Driver {
     ) -> Outcome {
         let mut lines = BufReader::new(stdout).lines();
         let sender = self.events.clone();
+        let mut tool_scan_at = Instant::now();
 
         self.stdin.send(command_line(STATE_ID, "get_state"));
 
@@ -24,8 +30,13 @@ impl Driver {
             let reading = self.exited || !self.outbox_full();
             let watching = !self.facts.interrupted && self.pending.is_empty() && reading;
             let dialog_expiry = self.next_dialog_expiry();
+            let scanning = !self.exited && self.normalizer.tools_running();
 
             tokio::select! {
+                _ = sleep_until(tool_scan_at), if scanning => {
+                    group.scan_tools().await;
+                    tool_scan_at = Instant::now() + TOOL_SCAN;
+                }
                 line = lines.next_line(), if reading => match line {
                     Ok(Some(line)) => {
                         if let Some(outcome) = self.on_line(&line) {
@@ -80,6 +91,7 @@ impl Driver {
                 status = child.wait(), if !self.exited => {
                     tracing::debug!(?status, "pi leader exited");
                     self.exited = true;
+                    group.leader_reaped();
                     group.kill();
                 }
                 _ = self.events.closed() => return Outcome::ConsumerGone,
