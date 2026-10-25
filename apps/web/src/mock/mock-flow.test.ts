@@ -90,6 +90,27 @@ test("create conversation → send → streamed reply → completed", async () =
   app.dispose();
 });
 
+test("a page read mid-run carries the run's start, and none once it ends", async () => {
+  const { api, app, conversationId, store } = await start();
+
+  app.outbox.send(conversationId, "slow /work", environmentId(app));
+  await waitFor(() => store.activeRunId() !== null, "active run");
+
+  const running = await api.getBlocks(conversationId, null);
+
+  assert.ok(running.kind === "ok");
+  assert.equal(running.value.active_run?.run_id, store.activeRunId());
+  assert.ok(Number.isFinite(Date.parse(running.value.active_run?.started_at ?? "")));
+
+  await waitFor(() => runStatuses(store).includes("completed"), "completed run");
+
+  const ended = await api.getBlocks(conversationId, null);
+
+  assert.ok(ended.kind === "ok");
+  assert.equal(ended.value.active_run, undefined);
+  app.dispose();
+});
+
 test("a failed run pauses the queue until it is resumed", async () => {
   const { api, app, conversationId, store } = await start();
   const environment = environmentId(app);

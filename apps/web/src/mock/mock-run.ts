@@ -179,6 +179,7 @@ export function startMockRun(
   command.runId = runId;
   conversation.activeRun = {
     runId,
+    startedAt: new Date().toISOString(),
     commandId: ids.commandId,
     steer: (text) => steerSteps(steps, index + 1, runId, text, (parts += 1)),
     stop: () => {

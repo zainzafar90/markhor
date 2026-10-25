@@ -1,3 +1,4 @@
+import { readActiveRun, type ActiveRun } from "./active-run-contract.ts";
 import { APPROVAL_STATUSES, type ApprovalStatus } from "./approval-contract.ts";
 import { readOptionalRefs, type AttachmentRef } from "./attachment-contract.ts";
 import { COMMAND_STATUSES, type CommandStatus } from "./command-contract.ts";
@@ -66,6 +67,8 @@ export type BlockPage = {
   seq: number;
   blocks: Block[];
   next_before: number | null;
+  /* absent unless a run is going */
+  active_run?: ActiveRun;
 };
 
 const BASE_KEYS = ["block_id", "ordinal", "command_id", "run_id", "kind"];
@@ -173,13 +176,13 @@ export function readBlock(value: unknown, path: string): Block {
 }
 
 export function readBlockPage(value: unknown): BlockPage {
-  const page = readExact(value, "page", [
-    "environment_id",
-    "journal_generation",
-    "seq",
-    "blocks",
-    "next_before",
-  ]);
+  const page = readExact(
+    value,
+    "page",
+    ["environment_id", "journal_generation", "seq", "blocks", "next_before"],
+    ["active_run"],
+  );
+  const activeRun = page.raw("active_run");
 
   return {
     environment_id: readUuid(page, "environment_id"),
@@ -187,5 +190,6 @@ export function readBlockPage(value: unknown): BlockPage {
     seq: page.uint("seq"),
     blocks: page.list("blocks").map((block, index) => readBlock(block, `page.blocks[${index}]`)),
     next_before: page.nullableUint("next_before"),
+    ...(activeRun !== undefined && { active_run: readActiveRun(activeRun, "page.active_run") }),
   };
 }

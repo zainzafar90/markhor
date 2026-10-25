@@ -1,29 +1,6 @@
-export type LongTask = { start: number; duration: number };
+import type { BenchProbe, KeyPaint, LongTask, PaintStamp, ToolEvent } from "./page-probe-types.ts";
 
-/* a frame's rAF start and the task after its paint */
-export type PaintStamp = { frameStart: number; end: number };
-
-/* raw: event stamp to paint; aligned: dispatch, no vsync wait */
-export type KeyPaint = { rawMs: number; alignedMs: number };
-
-export type BenchProbe = {
-  /* WebKit has no Long Tasks API */
-  longTaskMethod: "longtask" | "raf-gap";
-  longTasks: LongTask[];
-  paintMs: number[];
-  maxSeq: number;
-  reset(): void;
-  paint(): Promise<PaintStamp>;
-  /* inside a rAF callback: that frame's paint */
-  afterPaint(): Promise<number>;
-  keyPaint(start: number, worked: number, stamp: PaintStamp): KeyPaint;
-};
-
-declare global {
-  interface Window {
-    zenroBench?: BenchProbe;
-  }
-}
+export type { BenchProbe, KeyPaint, LongTask, PaintStamp, ToolEvent };
 
 /* runs in the page; must stay self-contained */
 export function installProbe(): void {
@@ -32,10 +9,12 @@ export function installProbe(): void {
     longTaskMethod: native ? "longtask" : "raf-gap",
     longTasks: [],
     paintMs: [],
+    toolEvents: [],
     maxSeq: 0,
     reset() {
       probe.longTasks.length = 0;
       probe.paintMs.length = 0;
+      probe.toolEvents.length = 0;
     },
     paint() {
       return new Promise((resolve) => {
@@ -116,6 +95,10 @@ export function installProbe(): void {
 
       if (type === "run.text" && conversation === viewed) {
         received.push(at);
+      }
+
+      if ((type === "run.tool_call" || type === "run.tool_result") && conversation === viewed) {
+        probe.toolEvents.push({ type, at });
       }
     } catch {
       console.error("bench probe: unparsable SSE data", data.slice(0, 120));
