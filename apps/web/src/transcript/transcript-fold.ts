@@ -174,6 +174,7 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "conversation.created":
     case "conversation.titled":
     case "conversation.settings_changed":
+    case "conversation.marked":
     case "queue.paused":
     case "queue.resumed":
     case "run.usage":

@@ -101,10 +101,11 @@
 
 .conversation-row {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
   width: 100%;
-  height: var(--row-height);
+  height: var(--chat-row-height);
   padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
@@ -122,6 +123,38 @@
   background: var(--bg-active);
   box-shadow: inset 2px 0 0 var(--accent-tint);
   color: var(--text);
+}
+
+.row-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+}
+
+.row-meta {
+  height: 16px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.row-meta-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-unread {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: var(--accent-tint);
 }
 
 .conversation-title {

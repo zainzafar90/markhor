@@ -1,7 +1,9 @@
 import { createContext, useContext } from "react";
 
 import type { ConversationMode } from "../contract/conversation-contract.ts";
-import type { ChatRow, ProjectGroup } from "./sidebar-groups.ts";
+import type { MarkChange } from "../contract/conversation-marks-contract.ts";
+import type { ChatRow } from "./sidebar-chat-rows.ts";
+import type { ProjectGroup } from "./sidebar-groups.ts";
 import type { RenameTitle } from "./use-conversation-rename.ts";
 
 /* what sidebar lines can ask the shell to do */
@@ -13,6 +15,7 @@ export type SidebarActions = {
   leave(row: ChatRow): void;
   rename: RenameTitle;
   archive(row: ChatRow): void;
+  mark(row: ChatRow, change: MarkChange): void;
   setCollapsed(key: string, collapsed: boolean): void;
   setSettledOpen(section: string, open: boolean): void;
   newChat(group: ProjectGroup, mode: ConversationMode): void;

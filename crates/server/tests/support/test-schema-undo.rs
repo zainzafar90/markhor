@@ -58,8 +58,24 @@ DROP INDEX journal_settings_by_conversation;
 UPDATE environment SET schema_version = 11;
 ";
 
+/* v12: no chat marks; assumes none were journaled */
+const BACK_TO_V12: &str = "
+DROP INDEX journal_output_by_conversation;
+ALTER TABLE conversations DROP COLUMN snooze_until;
+ALTER TABLE conversations DROP COLUMN snooze_after_seq;
+ALTER TABLE conversations DROP COLUMN pinned;
+ALTER TABLE conversations DROP COLUMN seen_seq;
+UPDATE environment SET schema_version = 12;
+";
+
+/* leaves the database exactly as v12 shaped it */
+pub fn undo_v13(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V12).unwrap();
+}
+
 /* leaves the database exactly as v11 shaped it */
 pub fn undo_v12(conn: &Connection) {
+    undo_v13(conn);
     conn.execute_batch(BACK_TO_V11).unwrap();
 }
 

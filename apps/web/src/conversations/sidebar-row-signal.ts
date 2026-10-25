@@ -6,7 +6,6 @@ export type RowSignal =
   | { kind: "running" }
   | { kind: "attention"; label: string }
   | { kind: "note"; label: string; tone: "muted" | "danger" }
-  | { kind: "time"; at: string }
   | { kind: "none" };
 
 const ATTENTION_LABEL: Record<AttentionKind, string> = {
@@ -19,9 +18,8 @@ export function attentionLabel(attention: AttentionKind | null): string {
   return attention === null ? "Needs attention" : ATTENTION_LABEL[attention];
 }
 
-export function rowSignal(
-  row: Pick<SidebarRow, "status" | "attention" | "lastActivityAt">,
-): RowSignal {
+/* age sits on the second line, so idle shows none */
+export function rowSignal(row: Pick<SidebarRow, "status" | "attention">): RowSignal {
   switch (row.status) {
     case "needs_attention": {
       return { kind: "attention", label: attentionLabel(row.attention) };
@@ -42,9 +40,7 @@ export function rowSignal(
       return { kind: "note", label: "Not created", tone: "danger" };
     }
     case "idle": {
-      return row.lastActivityAt === null
-        ? { kind: "none" }
-        : { kind: "time", at: row.lastActivityAt };
+      return { kind: "none" };
     }
   }
 }

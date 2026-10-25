@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import type { SidebarActions } from "../conversations/sidebar-actions.ts";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
+import { useChatMarks } from "../conversations/use-chat-marks.ts";
 import { useConversationRename } from "../conversations/use-conversation-rename.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import type { ShellDialog } from "./app-dialogs.tsx";
@@ -21,6 +22,7 @@ export type ShellActionInputs = {
 export function useShellActions(inputs: ShellActionInputs): SidebarActions {
   const environments = useEnvironments();
   const rename = useConversationRename();
+  const marker = useChatMarks();
   const { selected, sidebar, creator, open, showView, setDialog, closeDrawer } = inputs;
   const { showMoreProjects, now } = sidebar;
   const { setCollapsed, setSettledOpen } = sidebar.folds;
@@ -39,6 +41,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
       },
       leave: (row) => sessionFor(environments, row.envKey)?.preloader.leave(row.id),
       rename,
+      mark: (row, change) => marker(row.envKey, row.id, change),
       archive: (row) =>
         setDialog({
           kind: "archive",
@@ -82,6 +85,7 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
       open,
       environments,
       rename,
+      marker,
       setDialog,
       setCollapsed,
       setSettledOpen,

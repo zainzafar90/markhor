@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::chat_settings::Subagents;
 use crate::command::Receipt;
 use crate::context_window::{Compacted, ContextFill};
+use crate::conversation_marks::ConversationMarks;
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -125,6 +126,8 @@ pub enum Event {
     ConversationArchived {},
     #[serde(rename = "conversation.unarchived")]
     ConversationUnarchived {},
+    #[serde(rename = "conversation.marked")]
+    ConversationMarked(ConversationMarks),
     #[serde(rename = "project.created")]
     ProjectCreated(ProjectFacts),
     #[serde(rename = "project.updated")]
