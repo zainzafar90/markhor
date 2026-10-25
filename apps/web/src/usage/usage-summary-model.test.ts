@@ -4,10 +4,9 @@ import { test } from "node:test";
 import type { TokenCounts } from "../contract/usage-contract.ts";
 import {
   chatUsageCell,
+  completeness,
   costCell,
-  isLowerBound,
   lowerBoundNote,
-  subAgentsMaybeMissing,
   tokenCell,
 } from "./usage-summary-model.ts";
 
@@ -30,7 +29,7 @@ test("complete sums show as exact compact numbers", () => {
   });
   assert.equal(tokenCell(line, "output_tokens").text, "1.86M");
   assert.equal(costCell(line).text, "$4.82");
-  assert.equal(isLowerBound(line), false);
+  assert.equal(completeness(line), "exact");
 });
 
 test("runs without usage turn every sum into a labelled lower bound", () => {
@@ -63,7 +62,7 @@ test("unknown fields and unknown sums show a dash, never zero", () => {
 test("runs missing sub-agent tokens make exact-looking sums lower bounds", () => {
   const line = { runs: 3, unknown_runs: 0, partial_runs: 2, counts: COUNTS };
 
-  assert.equal(isLowerBound(line), true);
+  assert.equal(completeness(line), "lower-bound");
   assert.equal(tokenCell(line, "output_tokens").text, "≥1.86M");
   assert.equal(lowerBoundNote(line), "2 of 3 runs left out sub-agent tokens.");
   assert.equal(
@@ -72,13 +71,21 @@ test("runs missing sub-agent tokens make exact-looking sums lower bounds", () =>
   );
 });
 
-test("the sub-agent caveat shows only when an older server can't say", () => {
-  const exact = { runs: 1, unknown_runs: 0, partial_runs: 0, counts: COUNTS };
-  const older = { ...exact, partial_runs: null };
+test("an older server's missing partial_runs is unknown completeness, not exact", () => {
+  const older = { runs: 1, unknown_runs: 0, partial_runs: null, counts: COUNTS };
 
-  assert.equal(subAgentsMaybeMissing([exact]), false);
-  assert.equal(subAgentsMaybeMissing([exact, older]), true);
-  assert.equal(isLowerBound(older), false);
+  assert.equal(completeness(older), "maybe-partial");
+  assert.equal(tokenCell(older, "output_tokens").text, "≥1.86M");
+  assert.equal(
+    tokenCell(older, "output_tokens").exact,
+    "1,860,000 tokens; may exclude sub-agent tokens",
+  );
+  assert.match(costCell(older).exact, /may exclude sub-agent tokens/);
+  assert.match(chatUsageCell(older).exact, /may exclude sub-agent tokens/);
+  assert.equal(
+    lowerBoundNote(older),
+    "This server doesn't say if runs left out sub-agent tokens; totals may exclude them.",
+  );
 });
 
 test("a chat's line names runs and marks partial totals", () => {
