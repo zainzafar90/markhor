@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import type { Harness } from "../contract/harness-contract.ts";
 import { EnvironmentSettings } from "../environments/environment-settings.tsx";
+import { EditorSettings } from "../file-links/editor-settings.tsx";
 import { HARNESS_LABEL, type HarnessPicker as Picker } from "../harness/harness-choice.ts";
 import { HarnessPicker } from "../harness/harness-picker.tsx";
 import { NotifyToggle } from "../notifications/notify-toggle.tsx";
@@ -38,6 +39,7 @@ export function SidebarSettings(props: {
       <NotifyToggle />
       <PushToggle />
       <TimelineToggle />
+      <EditorSettings />
       <EnvironmentSettings onOpenWorktrees={props.onOpenWorktrees} />
     </section>
   );

@@ -1,0 +1,84 @@
+use serde_json::Value;
+use tokio::sync::mpsc;
+use zenro_contract::adapter::{AdapterEvent, TurnRequest};
+
+use super::Channels;
+use crate::adapter::Timeouts;
+use crate::agent_process::{Applied, ClaudeProcess};
+use crate::approval::Approvals;
+use crate::drive::{Driver, Fence, Outcome};
+use crate::normalize::Normalizer;
+use crate::stdin::StdinLink;
+use crate::steer_inbox::SteerInbox;
+use crate::wire_control::user_message_line;
+
+/* the prompt uuid is the run id */
+pub(super) async fn drive_prompt(
+    request: &TurnRequest,
+    (content, inbox): (&Value, SteerInbox),
+    process: &mut ClaudeProcess,
+    events: &mpsc::Sender<AdapterEvent>,
+    (channels, timeouts): (Channels, Timeouts),
+    warm: bool,
+) -> (Driver, Outcome) {
+    let prompt = request.run_id.to_string();
+    let stdin = std::mem::replace(&mut process.stdin, StdinLink::closed());
+    let mut driver = Driver::new(
+        stdin,
+        Normalizer::new(&request.native_session_id),
+        events.clone(),
+        channels,
+        timeouts,
+        format!("zenro-interrupt-{}", request.run_id),
+        Approvals::new(process.guard.clone()),
+    );
+
+    driver.warm = warm;
+    driver.steering.inbox = inbox;
+    driver.carry = std::mem::take(&mut process.carry);
+
+    if warm && driver.carry.wake_open {
+        driver.waiting_wake = true;
+        driver.written_known = true;
+        driver.fence = Fence::Boundary;
+
+        if let Some(outcome) = driver.replay_held().await {
+            return (driver, outcome);
+        }
+
+        let settled = driver
+            .drive(&mut process.stdout, &mut process.child, &process.group)
+            .await;
+
+        if !matches!(settled, Outcome::WakeSettled) {
+            return (driver, settled);
+        }
+    }
+
+    if warm && driver.carry.plan_drifted {
+        return (driver, Outcome::ModeDrift);
+    }
+
+    let resumed = match warm {
+        true => driver.resume(request, &prompt).await,
+        false => {
+            driver.carry.applied = Applied::of(request);
+
+            None
+        }
+    };
+    let outcome = match resumed {
+        Some(outcome) => outcome,
+        None => {
+            driver.written_known = false;
+            driver
+                .stdin
+                .prompt(user_message_line(content.clone(), &prompt));
+            driver
+                .drive(&mut process.stdout, &mut process.child, &process.group)
+                .await
+        }
+    };
+
+    (driver, outcome)
+}

@@ -109,7 +109,7 @@ impl Driver {
     }
 
     fn on_event(&mut self, kind: &str, body: &Value) -> Option<Outcome> {
-        if self.wake_open {
+        if self.phase == Phase::Booting || self.wake_open {
             return self.on_wake_event(kind);
         }
 

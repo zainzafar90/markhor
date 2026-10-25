@@ -82,6 +82,10 @@ impl Driver {
             }
         }
 
+        self.replay_held().await
+    }
+
+    pub async fn replay_held(&mut self) -> Option<Outcome> {
         for line in std::mem::take(&mut self.carry.held) {
             if let Some(outcome) = self.on_line(&line).await {
                 return Some(outcome);

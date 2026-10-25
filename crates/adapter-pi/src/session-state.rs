@@ -67,6 +67,19 @@ pub fn state_model(state: &Value) -> String {
     format!("{provider}/{id}")
 }
 
+pub fn native_busy(state: &Value) -> Result<bool, String> {
+    let streaming = state["isStreaming"].as_bool();
+    let compacting = state["isCompacting"].as_bool();
+    let pending = state["pendingMessageCount"].as_u64();
+
+    match (streaming, compacting, pending) {
+        (Some(streaming), Some(compacting), Some(pending)) => {
+            Ok(streaming || compacting || pending > 0)
+        }
+        _ => Err("pi get_state returned an invalid activity state".to_owned()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
