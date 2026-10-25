@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { recordUse, type FrecencyTable } from "./palette-frecency.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
+import { rememberSections, type PaletteSources } from "./palette-model.ts";
 import { fieldMatch, rankItems } from "./palette-rank.ts";
 
 const NOW = Date.parse("2026-10-25T12:00:00Z");
@@ -75,4 +76,39 @@ test("ranks ten thousand chats quickly", () => {
   rankItems(items, "branch-99 queue", NONE, 12);
 
   assert.ok(performance.now() - started < 150, "ranking took too long");
+});
+
+test("moving the selection reuses ranked sections; only a new query reranks", () => {
+  let reads = 0;
+  const chats = Array.from({ length: 10_000 }, (_, index) => {
+    const item = chat(`chat ${index} about the queue`);
+
+    return {
+      ...item,
+      get search() {
+        reads += 1;
+        return item.search;
+      },
+    };
+  });
+  const sources: PaletteSources = {
+    actions: [],
+    chats,
+    projects: [],
+    settings: [],
+    themes: [],
+    hits: [],
+  };
+  const sectionsFor = rememberSections();
+  const first = sectionsFor("root", "queue", sources, NONE);
+  const ranked = reads;
+
+  /* the palette calls this again on every arrow key */
+  for (let move = 0; move < 5; move += 1) {
+    assert.equal(sectionsFor("root", "queue", sources, NONE), first);
+  }
+
+  assert.equal(reads, ranked);
+  assert.notEqual(sectionsFor("root", "queue 9", sources, NONE), first);
+  assert.ok(reads > ranked);
 });

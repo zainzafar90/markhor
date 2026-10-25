@@ -98,3 +98,24 @@ export function messageQuery(menu: PaletteMenu, query: string): string {
 export function highlightQuery(query: string): string {
   return isActionsQuery(query) ? query.trimStart().slice(ACTIONS_PREFIX.length) : query;
 }
+
+export type SectionsFor = (
+  menu: PaletteMenu,
+  query: string,
+  sources: PaletteSources,
+  context: RankContext,
+) => PaletteSection[];
+
+/* selection is not an input: moving it never reranks */
+export function rememberSections(): SectionsFor {
+  let last: { args: Parameters<SectionsFor>; sections: PaletteSection[] } | null = null;
+
+  return (...args) => {
+    if (last && args.every((arg, at) => arg === last?.args[at])) {
+      return last.sections;
+    }
+
+    last = { args, sections: paletteSections(...args) };
+    return last.sections;
+  };
+}
