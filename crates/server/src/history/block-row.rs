@@ -40,6 +40,7 @@ pub struct RawBlock {
     answers: Option<String>,
     before_tokens: Option<i64>,
     after_tokens: Option<i64>,
+    attachments: Option<String>,
 }
 
 pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
@@ -72,6 +73,7 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         answers: row.get(25)?,
         before_tokens: row.get(26)?,
         after_tokens: row.get(27)?,
+        attachments: row.get(28)?,
     })
 }
 
@@ -81,6 +83,10 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             text: required(raw.text, &raw.block_id)?,
             status: parse_status(&required(raw.command_status, &raw.block_id)?)?,
             recovery: recovery_note(raw.recovery_outcome, raw.recovery_evidence, &raw.block_id)?,
+            attachments: match raw.attachments {
+                Some(json) => serde_json::from_str(&json)?,
+                None => Vec::new(),
+            },
         },
         "assistant_text" => BlockKind::AssistantText {
             text: required(raw.text, &raw.block_id)?,

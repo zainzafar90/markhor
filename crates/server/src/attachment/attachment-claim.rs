@@ -1,0 +1,138 @@
+use std::collections::HashSet;
+
+use rusqlite::Connection;
+use zenro_contract::attachment::{
+    AttachmentKind, AttachmentRef, FILE_ONLY_TEXT, IMAGE_ONLY_TEXT, MAX_FILES_PER_MESSAGE,
+    MAX_MESSAGE_BYTES, UploadState,
+};
+use zenro_contract::command::SubmitCommand;
+use zenro_contract::ids::{CommandId, ConversationId};
+use zenro_contract::turn_input::TurnImage;
+
+use crate::attachment::files::AttachmentDir;
+use crate::attachment::row::{claim, claimed_by, load};
+use crate::op_error::OpError;
+
+/* in the accept transaction: all resolve or none */
+pub fn claim_attachments(
+    tx: &Connection,
+    conversation_id: ConversationId,
+    body: &SubmitCommand,
+) -> Result<Vec<AttachmentRef>, OpError> {
+    let ids = &body.attachments;
+
+    if ids.len() > MAX_FILES_PER_MESSAGE {
+        return Err(OpError::invalid(format!(
+            "a message takes at most {MAX_FILES_PER_MESSAGE} files; nothing was stored"
+        )));
+    }
+
+    if ids.iter().collect::<HashSet<_>>().len() != ids.len() {
+        return Err(OpError::invalid("an attachment is listed twice"));
+    }
+
+    let mut refs = Vec::with_capacity(ids.len());
+    let mut total = 0;
+
+    for (position, id) in ids.iter().enumerate() {
+        let Some(row) = load(tx, *id)? else {
+            return Err(OpError::not_found(format!(
+                "attachment {id} is gone; add the file again"
+            )));
+        };
+        let name = &row.reference.name;
+
+        match row.state {
+            _ if row.conversation_id != conversation_id => {
+                return Err(OpError::invalid(format!("{name} belongs to another chat")));
+            }
+            UploadState::Uploading => {
+                return Err(OpError::invalid(format!("{name} is still uploading")));
+            }
+            UploadState::Claimed => {
+                return Err(OpError::invalid(format!("{name} was already sent")));
+            }
+            UploadState::Ready => {}
+        }
+
+        total += row.reference.size;
+
+        if total > MAX_MESSAGE_BYTES {
+            return Err(OpError::invalid(format!(
+                "files in one message are limited to {} MiB; nothing was stored",
+                MAX_MESSAGE_BYTES / (1024 * 1024)
+            )));
+        }
+
+        let as_file = body.images_as_files && row.reference.kind == AttachmentKind::Image;
+
+        if !claim(tx, *id, body.command_id, position, as_file)? {
+            return Err(OpError::invalid(format!("{name} changed while sending")));
+        }
+
+        refs.push(row.reference);
+    }
+
+    Ok(refs)
+}
+
+#[derive(Debug, Default)]
+pub struct TurnFiles {
+    pub images: Vec<TurnImage>,
+    pub notes: Vec<String>,
+    pub all_images: bool,
+}
+
+pub fn turn_files(
+    conn: &Connection,
+    dir: &AttachmentDir,
+    command_id: CommandId,
+) -> Result<TurnFiles, OpError> {
+    let rows = claimed_by(conn, command_id)?;
+    let mut files = TurnFiles {
+        all_images: rows
+            .iter()
+            .all(|row| row.reference.kind == AttachmentKind::Image),
+        ..TurnFiles::default()
+    };
+
+    for row in rows {
+        let image = TurnImage {
+            path: dir.stored(row.reference.attachment_id),
+            mime: row.reference.mime,
+            name: row.reference.name,
+        };
+
+        match (row.reference.kind, row.as_file) {
+            (AttachmentKind::Image, false) => files.images.push(image),
+            (AttachmentKind::Image, true) => files.notes.push(image.path_note()),
+            (AttachmentKind::File, _) => files.notes.push(format!(
+                "[Attached file \"{}\" is saved at: {}]",
+                image.name,
+                image.path.display()
+            )),
+        }
+    }
+
+    Ok(files)
+}
+
+/* agent-only text; the stored message is unchanged */
+pub fn with_files(text: String, files: &TurnFiles) -> String {
+    let attached = !files.images.is_empty() || !files.notes.is_empty();
+    let body = match (text.trim().is_empty() && attached, files.all_images) {
+        (false, _) => text,
+        (true, true) => IMAGE_ONLY_TEXT.to_owned(),
+        (true, false) => FILE_ONLY_TEXT.to_owned(),
+    };
+
+    if files.notes.is_empty() {
+        return body;
+    }
+
+    format!("{body}\n\n{}", files.notes.join("\n"))
+}
+
+#[cfg(test)]
+#[path = "attachment-claim-tests.rs"]
+mod tests;

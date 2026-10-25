@@ -4,6 +4,7 @@ use crate::op_error::OpError;
 use crate::store::schema::{
     APPROVALS_DDL, SCHEMA_VERSION, TITLES_DDL, search_backfill, search_ddl,
 };
+use crate::store::schema_attachments::{ATTACHMENTS_DDL, allow_steer_statuses};
 use crate::store::schema_controls::{CONTROLS_DDL, controls_backfill};
 use crate::store::schema_harness::allow_pi_harness;
 use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
@@ -134,6 +135,11 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 17 {
         conn.execute_batch(STASH_DDL)?;
+    }
+
+    if from <= 18 {
+        allow_steer_statuses(conn)?;
+        conn.execute_batch(ATTACHMENTS_DDL)?;
     }
 
     conn.execute(
