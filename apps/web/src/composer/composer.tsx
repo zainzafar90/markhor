@@ -65,7 +65,8 @@ export function Composer(props: {
           writeDraft(props.conversationId, next);
           return next;
         });
-        input.current?.focus();
+        /* after a closing dialog restores focus */
+        requestAnimationFrame(() => input.current?.focus());
       }),
     [props.conversationId],
   );

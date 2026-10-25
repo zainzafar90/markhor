@@ -85,6 +85,7 @@ export function ModelPicker(props: {
         onClick={() => {
           setWanted(true);
           refresh();
+          favourites.refresh();
           setCustom(false);
           setOpen(true);
         }}

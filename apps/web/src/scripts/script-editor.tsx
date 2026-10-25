@@ -51,7 +51,7 @@ function DraftRow(props: {
         value={draft.timeout}
         onChange={(event) => props.onChange({ timeout: event.target.value })}
       />
-      <button type="button" className="button quiet" onClick={props.onRemove}>
+      <button type="button" className="button small quiet" onClick={props.onRemove}>
         Remove
       </button>
     </li>
@@ -65,7 +65,7 @@ export function ScriptEditor(props: { session: AppSession; projectId: string }):
 
   return (
     <fieldset
-      className="form-field script-editor"
+      className="reference-editor script-editor"
       onKeyDown={(event) => {
         /* Enter saves scripts, not the project form */
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) {

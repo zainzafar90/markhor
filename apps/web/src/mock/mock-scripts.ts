@@ -80,6 +80,7 @@ function runsOf(journal: MockJournal, chatId: string): ScriptRun[] {
 
     if (run) {
       finish(run, "succeeded", 0);
+      run.started_at = new Date(Date.now() - 6_200).toISOString();
     }
 
     runs.set(chatId, run ? [run] : []);
