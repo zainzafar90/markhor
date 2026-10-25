@@ -1,7 +1,7 @@
 use rusqlite::Connection;
 use zenro_contract::block::user_block_id;
 use zenro_contract::command::CommandStatus;
-use zenro_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
+use zenro_contract::event::{Event, EventEnvelope, ResolveAction};
 use zenro_contract::reconcile::RecoveryNote;
 
 use crate::conversation::marks_row::save_marks;
@@ -16,7 +16,7 @@ use crate::rebuild::blocks::{
     tool_call_block, tool_result_block,
 };
 use crate::rebuild::commands::{
-    replay_accepted, replay_delivered, replay_promoted, replay_requeued,
+    ended_status, replay_accepted, replay_delivered, replay_promoted, replay_requeued,
 };
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
@@ -193,13 +193,5 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             status,
             answers,
         } => answer_question(conn, &row, question_id, status, answers),
-    }
-}
-
-fn ended_status(status: RunEndStatus) -> CommandStatus {
-    match status {
-        RunEndStatus::Completed => CommandStatus::Completed,
-        RunEndStatus::Failed => CommandStatus::Failed,
-        RunEndStatus::Interrupted => CommandStatus::Interrupted,
     }
 }
