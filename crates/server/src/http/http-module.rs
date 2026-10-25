@@ -10,6 +10,8 @@ pub mod file_routes;
 pub mod git_routes;
 #[path = "marks-routes.rs"]
 pub mod marks_routes;
+#[path = "pair-routes.rs"]
+pub mod pair_routes;
 #[path = "project-routes.rs"]
 pub mod project_routes;
 #[path = "push-routes.rs"]

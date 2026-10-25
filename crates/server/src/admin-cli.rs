@@ -2,7 +2,9 @@ use std::path::PathBuf;
 
 use clap::{Args, Subcommand};
 
+use crate::access::device_cli::{DeviceCommand, run_device};
 use crate::access::pair_url::{DEFAULT_PAIR_HOST, pair_url};
+use crate::peer::cli::{PeerCommand, run_peer};
 use crate::rebuild::projections::rebuild_projections;
 use crate::serve_cli::resolve_data_dir;
 use crate::store::backup::backup_database;
@@ -14,8 +16,12 @@ pub enum AdminCommand {
     Backup(BackupArgs),
     #[command(about = "Replace the database with a backup; the server must be stopped")]
     Restore(RestoreArgs),
-    #[command(about = "Print the pairing URL from the stored token")]
+    #[command(about = "Print a one-use pairing link (10 minutes) for a new device")]
     Pair(PairArgs),
+    #[command(subcommand, about = "Mint, list and revoke device tokens")]
+    Device(DeviceCommand),
+    #[command(subcommand, about = "Peers this server forwards to, as a hub")]
+    Peer(PeerCommand),
     #[command(about = "Rebuild blocks, states and search from the journal; server stopped")]
     Rebuild(RebuildArgs),
 }
@@ -48,6 +54,12 @@ pub struct PairArgs {
     pub data_dir: Option<PathBuf>,
     #[arg(long, default_value = DEFAULT_PAIR_HOST, help = "HOST:PORT the phone will reach")]
     pub host: String,
+    #[arg(
+        long,
+        default_value = "paired device",
+        help = "Shown by zenro device list"
+    )]
+    pub name: String,
 }
 
 pub fn run_admin(command: AdminCommand) -> Result<String, String> {
@@ -55,8 +67,10 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         AdminCommand::Backup(args) => backup(args),
         AdminCommand::Restore(args) => restore(args),
         AdminCommand::Pair(args) => {
-            resolve_data_dir(args.data_dir).and_then(|dir| pair_url(&dir, &args.host))
+            resolve_data_dir(args.data_dir).and_then(|dir| pair_url(&dir, &args.host, &args.name))
         }
+        AdminCommand::Device(command) => run_device(command),
+        AdminCommand::Peer(command) => run_peer(command),
         AdminCommand::Rebuild(args) => rebuild(args),
     }
 }

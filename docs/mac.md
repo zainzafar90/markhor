@@ -92,7 +92,8 @@ installer prints that link with the token.
 | Status | `launchctl print gui/$(id -u)/local.zenro` |
 | Log | `tail -f ~/Library/Logs/zenro/zenro.log` |
 | Restart | `launchctl kickstart -k gui/$(id -u)/local.zenro` (running turns end as "outcome unknown") |
-| Pairing link again | `~/.local/bin/zenro pair --data-dir ~/.zenro --host <bind from zenro.env>` |
+| Pair a new device | `~/.local/bin/zenro pair --data-dir ~/.zenro --host <bind from zenro.env>` (link works once, 10 min) |
+| Devices | `~/.local/bin/zenro device list --data-dir ~/.zenro` · `... device revoke <id>` |
 | Backup now | `~/.local/bin/zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |
 
 There is no daily backup job on the Mac yet. Take one by hand, or rely on Time Machine for `~/.zenro`.

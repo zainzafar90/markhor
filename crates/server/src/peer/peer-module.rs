@@ -1,0 +1,12 @@
+#[path = "peer-cli.rs"]
+pub mod cli;
+#[path = "peer-client.rs"]
+pub mod client;
+#[path = "peer-proxy.rs"]
+pub mod proxy;
+#[path = "peer-route.rs"]
+pub mod route;
+#[path = "peer-status.rs"]
+pub mod status;
+#[path = "peer-store.rs"]
+pub mod store;

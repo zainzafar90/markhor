@@ -18,6 +18,7 @@ use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
 use crate::http::router::build_router;
 use crate::op_error::OpError;
+use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
 use crate::push::hub::PushHub;
 use crate::push::watch::watch_events;
@@ -104,6 +105,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         scheduler: scheduler.clone(),
         token,
         limiter: RateLimiter::new(),
+        pair_limiter: RateLimiter::new(),
+        peer_client: PeerClient::new(),
         shutdown: shutdown_rx.clone(),
         roots: config.roots.clone(),
         barriers: config.barriers.clone(),

@@ -33,6 +33,11 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
     `The GitHub CLI isn't logged in on ${envLabel}. Run gh auth login there, then try again.`,
   git_failed: (message) => `Git failed: ${message}`,
   git_timeout: () => "Git took too long, so the outcome is unknown. Trying again is safe.",
+  peer_unreachable: (_, { envLabel }) => `${envLabel} is offline or asleep. Nothing was sent.`,
+  peer_rejected: (_, { envLabel }) =>
+    `${envLabel} refused the hub's token. Mint a new one there with zenro device add.`,
+  peer_no_reply: (_, { envLabel }) =>
+    `${envLabel} didn't answer in time, so the outcome is unknown. Trying again is safe.`,
 };
 
 /* plain words for a typed refusal or a lost reply */

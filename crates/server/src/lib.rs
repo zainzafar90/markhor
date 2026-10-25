@@ -1,17 +1,5 @@
-mod access {
-    #[path = "access-auth.rs"]
-    pub mod auth;
-    #[path = "bind-guard.rs"]
-    pub mod bind_guard;
-    #[path = "cors-policy.rs"]
-    pub mod cors;
-    #[path = "pair-url.rs"]
-    pub mod pair_url;
-    #[path = "rate-limit.rs"]
-    pub mod rate_limit;
-    #[path = "access-token.rs"]
-    pub mod token;
-}
+#[path = "access/access-module.rs"]
+mod access;
 
 #[path = "approval/approval-module.rs"]
 mod approval;
@@ -93,6 +81,9 @@ mod models {
     #[path = "model-favourites.rs"]
     pub mod favourites;
 }
+
+#[path = "peer/peer-module.rs"]
+mod peer;
 
 #[path = "project/project-module.rs"]
 mod project;
