@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { IS_MAC } from "../palette/use-palette-hotkey.ts";
-import { FIND_INPUT_ID } from "./find-bar.tsx";
+import { FIND_INPUT_ID } from "./find-input.tsx";
 import type { FindStore } from "./find-types.ts";
 
 type FindKey = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
@@ -23,16 +23,19 @@ export function findKeyAllowed(target: EventTarget | null): boolean {
   return !editable || target.id === FIND_INPUT_ID || target.classList.contains("composer-input");
 }
 
+/* a fresh bar focuses itself; a second ⌘F selects the query */
 export function openFind(find: FindStore): void {
-  find.open();
-  requestAnimationFrame(() => {
-    const input = document.getElementById(FIND_INPUT_ID);
+  if (!find.view().open) {
+    find.open();
+    return;
+  }
 
-    if (input instanceof HTMLInputElement) {
-      input.focus();
-      input.select();
-    }
-  });
+  const input = document.getElementById(FIND_INPUT_ID);
+
+  if (input instanceof HTMLInputElement) {
+    input.focus();
+    input.select();
+  }
 }
 
 /* ⌘F on Mac, Ctrl+F elsewhere, while a chat is open */
