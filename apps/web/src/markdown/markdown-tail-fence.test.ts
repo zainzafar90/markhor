@@ -47,6 +47,29 @@ test("a closed fence is judged by its own character and length", () => {
   assert.equal(open.length, 1);
 });
 
+test("a quote marker is code text in a top-level fence, never a closer", () => {
+  const source = "~~~\nkeep\n> ~~";
+
+  assert.deepEqual(parseMarkdown(source, true).blocks, parseMarkdown(source, false).blocks);
+
+  const tail = streamed("```\nfoo\n", "> ```\nbar");
+
+  assert.equal(codeOf(tail), "foo\n> ```\nbar");
+  assert.equal(tail.length, 1);
+});
+
+test("a closer needs its container prefix and at most three spaces", () => {
+  const quote = streamed("> ```\n> foo\n", "> ```\nafter")[0];
+
+  assert.ok(quote?.kind === "blockquote");
+  assert.equal(codeOf(quote.children), "foo");
+
+  const deep = "- ```\n  foo\n      ``";
+
+  assert.deepEqual(parseMarkdown(deep, true).blocks, parseMarkdown(deep, false).blocks);
+  assert.equal(codeOf(streamed("```\nfoo\n", "    ```\nbar")), "foo\n    ```\nbar");
+});
+
 test("an indent-only line in list code adds no row yet", () => {
   const list = streamed("- a\n  ~~~\n  code", "\n  ")[0];
 

@@ -1,3 +1,4 @@
+import { containerPrefix } from "./markdown-fence-container.ts";
 import { closesFence, fencePartial } from "./markdown-fence.ts";
 import { codeText, type CodeFence, type CodeLine, type MdBlock } from "./markdown-tree.ts";
 
@@ -26,7 +27,10 @@ function splitAtFence(
   fence: CodeFence,
   empty: boolean,
 ): { inside: string; after: string | null } {
-  const hidden = fence.char.repeat(fence.partial);
+  const hidden =
+    fence.partial === 0
+      ? ""
+      : `${containerPrefix(fence.container)}${fence.char.repeat(fence.partial)}`;
   /* continues a closer the mend hid */
   const lines =
     hidden === "" ? tail.split("\n") : [...(empty ? [] : [""]), ...`${hidden}${tail}`.split("\n")];
@@ -67,8 +71,11 @@ export function codeWithTail(
   /* the fence line is still typing its language */
   const onOpener = empty && !lineEnded && (fence?.partial ?? 0) === 0;
   const body = onOpener ? tail.slice(tail.indexOf("\n") + 1 || tail.length) : tail;
+  /* the parse trimmed this line's container indent */
+  const indent =
+    lineEnded && fence !== null ? context.lead.slice(context.lead.lastIndexOf("\n") + 1) : "";
   /* the parse dropped the final newline */
-  const joined = lineEnded && !empty ? `\n${body}` : body;
+  const joined = lineEnded && !empty ? `\n${indent}${body}` : `${indent}${body}`;
   /* indented code ends without a fence */
   const { inside, after } =
     fence === null ? { inside: joined, after: null } : splitAtFence(joined, fence, empty);
