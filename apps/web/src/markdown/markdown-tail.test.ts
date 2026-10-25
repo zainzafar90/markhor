@@ -6,8 +6,9 @@ import { withTail } from "./markdown-tail.ts";
 import { codeText } from "./markdown-tree.ts";
 
 test("streamed text joins the last paragraph and keeps earlier blocks", () => {
-  const { blocks } = parseMarkdown("# Title\n\nHello", true);
-  const joined = withTail(blocks, " world");
+  const doc = parseMarkdown("# Title\n\nHello", true);
+  const { blocks } = doc;
+  const joined = withTail(doc, " world");
 
   assert.equal(joined[0], blocks[0], "unchanged blocks keep identity");
   assert.deepEqual(joined[1], {
@@ -20,16 +21,16 @@ test("streamed text joins the last paragraph and keeps earlier blocks", () => {
 });
 
 test("streamed text inside an open fence stays in the code block", () => {
-  const { blocks } = parseMarkdown("```ts\nconst a = 1;", true);
-  const code = withTail(blocks, "\nconst b")[0];
+  const doc = parseMarkdown("```ts\nconst a = 1;", true);
+  const code = withTail(doc, "\nconst b")[0];
 
   assert.ok(code?.kind === "code");
   assert.equal(codeText(code.lines), "const a = 1;\nconst b");
 });
 
 test("streamed text goes into the last list item", () => {
-  const { blocks } = parseMarkdown("- one\n- tw", true);
-  const list = withTail(blocks, "o")[0];
+  const doc = parseMarkdown("- one\n- tw", true);
+  const list = withTail(doc, "o")[0];
 
   assert.ok(list?.kind === "list");
   assert.deepEqual(list.items[1]?.children[0], {
@@ -42,8 +43,9 @@ test("streamed text goes into the last list item", () => {
 });
 
 test("a heading takes the rest of its line; later lines are a paragraph", () => {
-  const { blocks } = parseMarkdown("## Done", true);
-  const joined = withTail(blocks, " now\nnext");
+  const doc = parseMarkdown("## Done", true);
+  const { blocks } = doc;
+  const joined = withTail(doc, " now\nnext");
 
   assert.deepEqual(joined[0], {
     kind: "heading",
@@ -54,12 +56,12 @@ test("a heading takes the rest of its line; later lines are a paragraph", () => 
     ],
   });
   assert.deepEqual(joined[1], { kind: "paragraph", children: [{ kind: "text", text: "next" }] });
-  assert.deepEqual(withTail(blocks, ""), blocks);
+  assert.deepEqual(withTail(doc, ""), blocks);
 });
 
 test("text after a closing fence leaves the code block", () => {
   const parsed = "```ts\nconst a = 1;\n";
-  const joined = withTail(parseMarkdown(parsed, true).blocks, "```\n\nThe end", parsed);
+  const joined = withTail(parseMarkdown(parsed, true), "```\n\nThe end", parsed);
 
   assert.ok(joined[0]?.kind === "code");
   assert.equal(codeText(joined[0].lines), "const a = 1;");
@@ -71,7 +73,7 @@ test("text after a closing fence leaves the code block", () => {
 
 test("after a closed fence the tail is a paragraph", () => {
   const parsed = "```ts\nconst a = 1;\n```";
-  const joined = withTail(parseMarkdown(parsed, true).blocks, "\n\nnext", parsed);
+  const joined = withTail(parseMarkdown(parsed, true), "\n\nnext", parsed);
 
   assert.ok(joined[0]?.kind === "code");
   assert.equal(codeText(joined[0].lines), "const a = 1;");
@@ -79,24 +81,24 @@ test("after a closed fence the tail is a paragraph", () => {
 });
 
 test("a fence still typing its language adds no code line", () => {
-  const code = withTail(parseMarkdown("```", true).blocks, "ts\nconst", "```")[0];
+  const code = withTail(parseMarkdown("```", true), "ts\nconst", "```")[0];
 
   assert.ok(code?.kind === "code");
   assert.equal(codeText(code.lines), "const");
 });
 
 test("a half-typed closing fence is not shown as code", () => {
-  const { blocks } = parseMarkdown("```ts\nconst a = 1;", true);
-  const code = withTail(blocks, "\n``")[0];
+  const doc = parseMarkdown("```ts\nconst a = 1;", true);
+  const code = withTail(doc, "\n``")[0];
 
   assert.ok(code?.kind === "code");
   assert.equal(codeText(code.lines), "const a = 1;");
 });
 
 test("whitespace the parse trimmed still separates the next word", () => {
-  const { blocks } = parseMarkdown("one two ", true);
+  const doc = parseMarkdown("one two ", true);
 
-  assert.deepEqual(withTail(blocks, "three", "one two ")[0], {
+  assert.deepEqual(withTail(doc, "three", "one two ")[0], {
     kind: "paragraph",
     children: [
       { kind: "text", text: "one two" },
@@ -106,11 +108,11 @@ test("whitespace the parse trimmed still separates the next word", () => {
 });
 
 test("a table hides its tail and a blank line starts a paragraph", () => {
-  const table = parseMarkdown("| a |\n|---|\n| b |", true).blocks;
+  const table = parseMarkdown("| a |\n|---|\n| b |", true);
 
-  assert.deepEqual(withTail(table, "\n| c"), table);
+  assert.deepEqual(withTail(table, "\n| c"), table.blocks);
 
-  const split = withTail(parseMarkdown("one\n\n", true).blocks, "two", "one\n\n");
+  const split = withTail(parseMarkdown("one\n\n", true), "two", "one\n\n");
 
   assert.equal(split.length, 2);
 });

@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { parseMarkdown } from "./markdown-parse.ts";
+import { withTail } from "./markdown-tail.ts";
+import { codeText, type MdBlock } from "./markdown-tree.ts";
+
+function streamed(parsed: string, tail: string): MdBlock[] {
+  return withTail(parseMarkdown(parsed, true), tail, parsed);
+}
+
+function codeOf(blocks: readonly MdBlock[]): string {
+  const code = blocks[0];
+
+  assert.ok(code?.kind === "code", JSON.stringify(blocks));
+
+  return codeText(code.lines);
+}
+
+test("a closing fence needs the opening character and at least its length", () => {
+  const short = streamed("````\nfoo\n", "```\nbar");
+
+  assert.equal(codeOf(short), "foo\n```\nbar");
+  assert.equal(short.length, 1, "three backticks never close four");
+
+  const tilde = streamed("```\nfoo\n", "~~~\nbar");
+
+  assert.equal(codeOf(tilde), "foo\n~~~\nbar");
+  assert.equal(tilde.length, 1, "tildes never close backticks");
+
+  const longer = streamed("~~~\nfoo\n", "~~~~~\nafter");
+
+  assert.equal(codeOf(longer), "foo");
+  assert.equal(longer[1]?.kind, "paragraph");
+});
+
+test("a half-typed closer the mend hid resumes only to a valid fence", () => {
+  assert.equal(codeOf(streamed("````\nfoo\n``", "`")), "foo", "still typing the closer");
+  assert.equal(streamed("````\nfoo\n``", "``\nafter")[1]?.kind, "paragraph");
+  assert.equal(codeOf(streamed("```\nfoo\n``", "x")), "foo\n``x", "it was code after all");
+});
+
+test("a closed fence is judged by its own character and length", () => {
+  const open = streamed("````\nfoo\n```", "\nmore");
+
+  assert.equal(codeOf(open), "foo\n```\nmore");
+  assert.equal(open.length, 1);
+});
+
+test("an indent-only line in list code adds no row yet", () => {
+  const list = streamed("- a\n  ~~~\n  code", "\n  ")[0];
+
+  assert.ok(list?.kind === "list");
+  assert.equal(codeOf(list.items[0]?.children.slice(1) ?? []), "code");
+});

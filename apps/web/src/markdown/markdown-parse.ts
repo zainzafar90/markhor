@@ -4,7 +4,7 @@ import { gfm } from "micromark-extension-gfm";
 
 import { highlightLines } from "./markdown-highlight.ts";
 import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
-import { mendSource } from "./markdown-mend.ts";
+import { leafFence, mendSource } from "./markdown-mend.ts";
 import { plainText } from "./markdown-plain-text.ts";
 import type { MdBlock, MdDocument, MdInline, MdListItem, TableAlign } from "./markdown-tree.ts";
 
@@ -136,28 +136,40 @@ function parseRoot(source: string): MdastRoot {
   return fromMarkdown(source, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
 }
 
-function mendedBlocks(root: MdastRoot, source: string): MdBlock[] {
+type Shown = Pick<MdDocument, "blocks" | "fence">;
+
+function mendedDocument(root: MdastRoot, source: string): Shown {
+  const fence = leafFence(root, source);
   const mended = mendSource(root, source);
 
   if (mended === null) {
-    return blocks(root.children, 0);
+    return { blocks: blocks(root.children, 0), fence };
   }
 
   /* references resolve against the whole text */
-  if (root.children.some((node) => node.type === "definition")) {
-    return blocks(parseRoot(source.slice(0, mended.start) + mended.text).children, 0);
-  }
+  const whole = root.children.some((node) => node.type === "definition");
+  const text = whole ? source.slice(0, mended.start) + mended.text : mended.text;
+  const before = whole ? [] : root.children.slice(0, -1);
+  const reparsed = parseRoot(text);
+  const last =
+    reparsed.children.length > 0
+      ? leafFence(reparsed, text)
+      : leafFence({ ...root, children: before }, source.slice(0, mended.start));
+  /* only the unmended text shows a hidden closer */
+  const shown = fence !== null && fence.partial > 0 ? fence : last;
 
-  const kept = blocks(root.children.slice(0, -1), 0);
-
-  return [...kept, ...blocks(parseRoot(mended.text).children, 0)];
+  return { blocks: [...blocks(before, 0), ...blocks(reparsed.children, 0)], fence: shown };
 }
 
 /* pure; mends only while the block streams */
 export function parseMarkdown(source: string, streaming: boolean): MdDocument {
   const kept = source.slice(0, MAX_SOURCE_CHARS);
   const root = parseRoot(kept);
-  const parsed = streaming ? mendedBlocks(root, kept) : blocks(root.children, 0);
+  const omitted = source.length - kept.length;
 
-  return { blocks: parsed, omitted: source.length - kept.length };
+  if (!streaming) {
+    return { blocks: blocks(root.children, 0), omitted, fence: leafFence(root, kept) };
+  }
+
+  return { ...mendedDocument(root, kept), omitted };
 }

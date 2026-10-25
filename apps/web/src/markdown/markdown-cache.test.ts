@@ -6,7 +6,11 @@ import type { ParseInput } from "./markdown-protocol.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 
 function doc(text: string): MdDocument {
-  return { blocks: [{ kind: "paragraph", children: [{ kind: "text", text }] }], omitted: 0 };
+  return {
+    blocks: [{ kind: "paragraph", children: [{ kind: "text", text }] }],
+    omitted: 0,
+    fence: null,
+  };
 }
 
 function streamed(text: string): ParseInput {

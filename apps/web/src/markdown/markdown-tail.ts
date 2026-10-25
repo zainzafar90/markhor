@@ -1,5 +1,5 @@
-import { codeWithTail, fenceClosedAt, type CodeEnd } from "./markdown-tail-code.ts";
-import type { MdBlock } from "./markdown-tree.ts";
+import { codeWithTail, type CodeEnd } from "./markdown-tail-code.ts";
+import type { MdBlock, MdDocument } from "./markdown-tree.ts";
 
 const BLANK_LINE = /\n[ \t]*\n/;
 
@@ -121,9 +121,9 @@ function trailingSpace(text: string): string {
 }
 
 /* unparsed streamed text joins the last block until reparsed */
-export function withTail(blocks: readonly MdBlock[], tail: string, parsed = ""): MdBlock[] {
+export function withTail(doc: MdDocument, tail: string, parsed = ""): MdBlock[] {
   if (tail.length === 0) {
-    return [...blocks];
+    return [...doc.blocks];
   }
 
   /* the parse trims this whitespace off the end */
@@ -131,5 +131,5 @@ export function withTail(blocks: readonly MdBlock[], tail: string, parsed = ""):
 
   const inUrl = OPEN_URL.test(parsed.slice(-2_048));
 
-  return joinTail(blocks, tail, { lead, fenceClosed: fenceClosedAt(parsed), inUrl });
+  return joinTail(doc.blocks, tail, { lead, fence: doc.fence, inUrl });
 }
