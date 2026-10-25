@@ -7,6 +7,7 @@ import { withDataDir } from "./bench-data-dir.ts";
 import { evaluateGates, type Results } from "./bench-gates.ts";
 import { findScenarios } from "./bench-find-run.ts";
 import { findAndStripGates, findNotes } from "./bench-gates-find.ts";
+import { importRun } from "./bench-import.ts";
 import { followGates } from "./bench-gates-follow.ts";
 import { layoutGates } from "./bench-gates-layout.ts";
 import { switchingGates } from "./bench-gates-switching.ts";
@@ -166,6 +167,10 @@ async function main(): Promise<number> {
     const runs = options.composerOnly ? [] : [await phaseRuns(browser, artifacts, options.sizes)];
 
     runs.push(await composerRun(browser, artifacts, options.sizes));
+
+    if (!options.composerOnly) {
+      runs.push(await importRun(browser, artifacts));
+    }
 
     const gates = runs.flatMap((run) => run.gates);
     const notes = runs.flatMap((run) => run.notes);
