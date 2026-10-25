@@ -117,18 +117,6 @@ pub fn delete_unclaimed(conn: &Connection, id: AttachmentId) -> Result<bool, OpE
     Ok(changed == 1)
 }
 
-pub fn thumbnail(conn: &Connection, id: AttachmentId) -> Result<Option<Vec<u8>>, OpError> {
-    let bytes = conn
-        .query_row(
-            "SELECT thumbnail FROM attachments WHERE attachment_id = ?1",
-            params![id.to_string()],
-            |row| row.get::<_, Option<Vec<u8>>>(0),
-        )
-        .optional()?;
-
-    Ok(bytes.flatten())
-}
-
 struct Raw {
     id: String,
     conversation: String,

@@ -34,6 +34,13 @@ impl Normalizer {
     }
 
     pub(super) fn item_started(&mut self, item: &Value) -> Vec<AdapterEvent> {
+        if !matches!(
+            text_at(item, "/type"),
+            "agentMessage" | "reasoning" | "userMessage"
+        ) {
+            self.open_items.insert(text_at(item, "/id").to_owned());
+        }
+
         let Some(tool) = tool_item(item) else {
             return Vec::new();
         };
@@ -46,6 +53,8 @@ impl Normalizer {
     }
 
     pub(super) fn item_completed(&mut self, item: &Value) -> Vec<AdapterEvent> {
+        self.open_items.remove(text_at(item, "/id"));
+
         if text_at(item, "/type") == "agentMessage" {
             return self.unstreamed_text(item);
         }

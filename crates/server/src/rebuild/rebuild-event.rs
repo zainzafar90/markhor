@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 use zenro_contract::block::user_block_id;
-use zenro_contract::command::{CommandKind, CommandStatus};
+use zenro_contract::command::CommandStatus;
 use zenro_contract::event::{Event, EventEnvelope, ResolveAction, RunEndStatus};
 use zenro_contract::reconcile::RecoveryNote;
 
@@ -11,16 +11,16 @@ use crate::project::chat::touch_project;
 use crate::queue::edit::apply_edit;
 use crate::queue::reorder::apply_moves;
 use crate::rebuild::blocks::{
-    EventRow, approval_block, compaction_block, end_block, text_block, tool_call_block,
-    tool_result_block, user_block,
+    EventRow, approval_block, compaction_block, end_block, notice_block, text_block,
+    tool_call_block, tool_result_block,
 };
+use crate::rebuild::commands::{replay_accepted, replay_delivered, replay_requeued};
 use crate::rebuild::questions::{answer_question, question_block};
 use crate::rebuild::state::{
-    insert_command, resolve_approval, set_command, set_controls, set_conversation,
-    set_native_controls, set_settings, set_title, touch_conversation,
+    resolve_approval, set_command, set_controls, set_conversation, set_native_controls,
+    set_settings, set_title, touch_conversation,
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
-use crate::run::steer::{mark_delivered, mark_requeued};
 use crate::run::usage::save_checkpoint;
 
 /* mirrors each write path, in journal order */
@@ -83,41 +83,10 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         }
         Event::CommandAccepted(accepted) => {
             touch_project(conn, conversation, &envelope.at)?;
-
-            if accepted.receipt.kind == CommandKind::Interrupt {
-                return insert_command(conn, &accepted.receipt, CommandStatus::Completed);
-            }
-
-            if accepted.receipt.kind == CommandKind::Steer {
-                insert_command(conn, &accepted.receipt, CommandStatus::Steering)?;
-
-                return user_block(conn, &row, accepted.receipt.command_id, accepted.text, &[]);
-            }
-
-            insert_command(conn, &accepted.receipt, CommandStatus::Queued)?;
-            set_conversation(
-                conn,
-                conversation,
-                "next_queue_position = next_queue_position + 1",
-                None,
-            )?;
-            let command_id = accepted.receipt.command_id;
-
-            user_block(conn, &row, command_id, accepted.text, &accepted.attachments)
+            replay_accepted(conn, &row, accepted)
         }
-        Event::CommandRequeued { queue_position } => {
-            mark_requeued(conn, row.command()?, queue_position)?;
-            set_conversation(
-                conn,
-                conversation,
-                "next_queue_position = next_queue_position + 1",
-                None,
-            )
-        }
-        Event::RunSteerDelivered {} => {
-            mark_delivered(conn, row.command()?)?;
-            move_block_to_end(conn, conversation, &user_block_id(row.command()?))
-        }
+        Event::CommandRequeued { queue_position } => replay_requeued(conn, &row, queue_position),
+        Event::RunSteerDelivered {} => replay_delivered(conn, &row),
         Event::CommandResolved { action } => {
             let (status, resolution) = match action {
                 ResolveAction::Cancel => (CommandStatus::Cancelled, "cancel"),
@@ -165,10 +134,19 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             output_preview,
             blob_id,
         } => tool_result_block(conn, &row, tool_id, is_error, output_preview, blob_id),
-        Event::RunEnded { status, error } => {
+        Event::RunEnded {
+            status,
+            error,
+            reason,
+        } => {
             set_command(conn, &row, ended_status(status), None)?;
-            end_block(conn, &row, status, error)
+            end_block(conn, &row, status, error, reason)
         }
+        Event::RunNotice {
+            block_id,
+            kind,
+            text,
+        } => notice_block(conn, &row, block_id, kind, text),
         Event::RunDispatchUnknown { .. } => {
             set_command(conn, &row, CommandStatus::DispatchUnknown, None)
         }

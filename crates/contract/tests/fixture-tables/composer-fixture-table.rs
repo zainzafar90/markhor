@@ -3,6 +3,7 @@ use zenro_contract::attachment::{AttachmentStatus, NewAttachment};
 use zenro_contract::block::Block;
 use zenro_contract::command::SubmitCommand;
 use zenro_contract::draft_stash::{SaveStash, StashList, StashSaved, StashTaken};
+use zenro_contract::event::EventEnvelope;
 
 use super::{FixtureCheck, assert_round_trip};
 
@@ -27,6 +28,10 @@ pub const COMPOSER_TYPED: &[FixtureCheck] = &[
     ),
     ("block-user-attachments", assert_round_trip::<Block>),
     ("block-user-steering", assert_round_trip::<Block>),
+    (
+        "attachment-event-accepted",
+        assert_round_trip::<EventEnvelope>,
+    ),
     /* checked by fixture_rules */
     ("fingerprint-vector-attachments", |_| {}),
 ];

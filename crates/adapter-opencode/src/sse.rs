@@ -4,6 +4,7 @@ use serde_json::Value;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
+use zenro_contract::wire_repair::parse_lenient;
 
 use crate::http::{Endpoint, HttpError};
 use crate::reply::{Dechunker, Framing, parse_head};
@@ -161,7 +162,7 @@ fn frame_event(frame: &[u8]) -> Option<Value> {
         return None;
     }
 
-    match serde_json::from_str(&data.join("\n")) {
+    match parse_lenient(&data.join("\n")) {
         Ok(event) => Some(event),
         Err(error) => {
             tracing::debug!(%error, "ignored non-JSON opencode event");

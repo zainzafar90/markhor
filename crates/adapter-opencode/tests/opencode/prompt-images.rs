@@ -25,11 +25,13 @@ async fn images_ride_on_the_first_prompt_as_file_urls() {
     collect(&mut handle).await;
 
     let uri = format!("file://{}", image.path.display()).replace(' ', "%20");
+    let body = &fake.calls("POST", "/api/session/ses_fake1/prompt")[0]["body"];
 
     assert!(adapter.capabilities().steer);
     assert_eq!(
-        fake.calls("POST", "/api/session/ses_fake1/prompt")[0]["body"],
+        *body,
         json!({
+            "id": body["id"],
             "text": "Say hello",
             "delivery": "queue",
             "files": [{"uri": uri, "name": "shot one.png"}],

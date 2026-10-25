@@ -21,6 +21,8 @@ mod drive_state;
 mod drive_steer;
 mod ending;
 mod extension;
+#[path = "failure-class.rs"]
+mod failure_class;
 mod frames;
 mod group;
 mod history;
@@ -33,6 +35,8 @@ mod normalize;
 #[path = "normalize-tests.rs"]
 mod normalize_tests;
 mod outbox;
+#[path = "pi-version.rs"]
+mod pi_version;
 #[path = "prompt-images.rs"]
 mod prompt_images;
 #[path = "prompt-match.rs"]
@@ -48,11 +52,14 @@ mod reference_resolve;
 mod reference_tests;
 #[path = "reference-url.rs"]
 mod reference_url;
+mod retry;
 mod rfc3339;
 #[path = "session-file.rs"]
 mod session_file;
 #[path = "session-state.rs"]
 mod session_state;
+#[path = "stderr-drain.rs"]
+mod stderr_drain;
 mod stdin;
 #[path = "steer-queue.rs"]
 mod steer_queue;

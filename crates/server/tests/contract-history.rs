@@ -14,7 +14,6 @@ use support::fixture::{fixture, fixtures_dir, sorted_keys};
 use support::flow::{journal, mark, page, send, set_subagents, wait_status};
 use support::recovery::crash_and_reconcile;
 use support::server::TestServer;
-use support::workspace_flow::workspace_flow;
 
 const FIXTURE_CONVERSATION: &str = "01920000-0000-7000-8000-00000000c001";
 const FIXTURE_COMMAND: &str = "01920000-0000-7000-8000-00000000a001";
@@ -147,7 +146,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
 
     wait_status(&client, conversation, third, CommandStatus::Completed).await;
     assert!(page(&client, conversation).await.blocks.len() >= 6);
-    workspace_flow(&client, &support::workspace::home(&server)).await;
+    support::workspace_flow::workspace_flow(&client, &support::workspace::home(&server)).await;
     assert_eq!(
         set_subagents(&client, conversation, "off").await.status,
         200
@@ -158,6 +157,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     assert_eq!(mark(&client, conversation, snooze).await.status, 200);
     support::usage_flow::usage_flow(&client, &adapter).await;
     support::controls_flow::controls_flow(&client, &adapter).await;
+    support::steer::steer_flow(&client, &adapter).await;
 
     let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;
     let client = server.client();

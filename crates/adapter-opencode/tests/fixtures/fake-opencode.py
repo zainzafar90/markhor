@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
-# {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent.
+# {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
+# error (fills an "{{error}}" field), fill ({{key}} values for messages).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
 import base64
@@ -11,12 +12,13 @@ import subprocess
 import sys
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from urllib.parse import unquote
 
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
 from fake_asks import held, hold, settle, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
+from fake_http import JsonHandler  # noqa: E402
 from fake_inbox import inbox_step, steer_prompt  # noqa: E402
 
 conf = json.load(open("fake-opencode.json"))
@@ -36,6 +38,12 @@ note("env", json.dumps({
     "client": os.environ.get("OPENCODE_CLIENT"),
 }), "w")
 
+if conf.get("start") == "fail":
+    sys.stderr.buffer.write(b"Error: \xffopencode.json is invalid\n")
+    sys.stderr.flush()
+    time.sleep(0.2)
+    sys.exit(2)
+
 if conf.get("start") == "hang":
     time.sleep(120)
     sys.exit(0)
@@ -49,6 +57,7 @@ port = int(sys.argv[sys.argv.index("--port") + 1])
 lock = threading.Lock()
 subscribers = []
 sessions = {}
+prompted = {}
 
 
 def emit(kind, data):
@@ -74,7 +83,10 @@ def run(session):
         if inbox_step(step, session, emit):
             continue
         if "emit" in step:
-            emit(step["emit"], fill(step.get("data", {}), session))
+            data = fill(step.get("data", {}), session)
+            if data.get("error") == "{{error}}":
+                data["error"] = conf["error"]
+            emit(step["emit"], data)
         elif "pending" in step:
             hold(step.get("kind", "permission"), fill(step["pending"], session))
         elif "sleep" in step:
@@ -87,24 +99,14 @@ def run(session):
                 time.sleep(0.02)
         elif "wait" in step:
             signal(session, step["wait"]).wait(10)
+        elif "stderr" in step:
+            sys.stderr.buffer.write(step["stderr"].encode("utf-8", "surrogateescape") + b"\xff\n")
+            sys.stderr.flush()
         elif "exit" in step:
             time.sleep(0.1)
             os._exit(step["exit"])
 
-class Handler(BaseHTTPRequestHandler):
-    protocol_version = "HTTP/1.1"
-
-    def log_message(self, *args):
-        pass
-
-    def reply(self, status, body):
-        data = b"" if status == 204 else json.dumps(body).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
-
+class Handler(JsonHandler):
     def route(self, method):
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
@@ -117,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(401, {"name": "UnauthorizedError"})
         parts = self.path.split("?")[0].strip("/").split("/")
         if parts == ["api", "info"]:
-            return self.reply(200, {"version": "2.0.32", "pid": os.getpid(), "urls": [], "paths": {"tmp": "/tmp"}})
+            return self.reply(200, {"version": conf.get("version", "2.0.32"), "pid": os.getpid(), "urls": [], "paths": {"tmp": "/tmp"}})
         if parts == ["api", "model", "default"]:
             # like OpenCode: no directory means the server's own folder
             folder = unquote(self.headers.get("x-opencode-directory") or os.getcwd())
@@ -132,6 +134,8 @@ class Handler(BaseHTTPRequestHandler):
         if len(parts) < 3 or parts[:2] != ["api", "session"]:
             return self.reply(404, {"name": "NotFound"})
         session, tail = parts[2], parts[3:]
+        if session.startswith("ses_broken"):
+            return self.reply(500, {"name": "UnknownError", "message": "database is locked"})
         known = session in sessions or session.startswith("ses_existing")
         if not known:
             return self.reply(404, {"_tag": "SessionNotFoundError", "sessionID": session, "message": "no session"})
@@ -147,7 +151,8 @@ class Handler(BaseHTTPRequestHandler):
             sessions[session] = {**(sessions.get(session) or {}), tail[0]: body[tail[0]]}
             return self.reply(204 if tail == ["agent"] else 200, {"data": {"id": session}})
         if tail == ["message"]:
-            listed = page(fill(scenario.get("messages", []), session), self.path)
+            extra = {**conf.get("fill", {}), **({"user": prompted[session]} if session in prompted else {})}
+            listed = page(fill(scenario.get("messages", []), session, extra), self.path)
             return self.reply(200, listed) if listed else self.reply(400, {"_tag": "InvalidCursorError"})
         if tail == ["interrupt"]:
             signal(session, "interrupt").set()
@@ -163,7 +168,9 @@ class Handler(BaseHTTPRequestHandler):
         if tail[:1] == ["inbox"] and method == "DELETE":
             return self.reply(204, None)
         if tail in (["prompt"], ["compact"]):
-            item = {"id": f"msg_user_{session}", "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
+            user = (body or {}).get("id") or f"msg_user_{session}"
+            prompted[session] = user
+            item = {"id": user, "type": "user"} if tail == ["prompt"] else {"id": f"msg_compact_{session}"}
             self.reply(200, {"data": {**item, "sessionID": session, "delivery": "queue"}})
             threading.Thread(target=run, args=(session,), daemon=True).start()
             return None
@@ -184,13 +191,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(b"0\r\n\r\n")
         self.close_connection = True
 
-    def chunk(self, data):
-        self.wfile.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
-        self.wfile.flush()
 
-
-for verb in ("GET", "POST", "DELETE", "PATCH"):
-    setattr(Handler, f"do_{verb}", lambda self, verb=verb: self.route(verb))
 ThreadingHTTPServer.daemon_threads = True
 server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
 print(f"server listening on http://127.0.0.1:{server.server_address[1]}", flush=True)

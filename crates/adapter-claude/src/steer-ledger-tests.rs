@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use serde_json::Value;
-use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::adapter::TurnEndStatus;
 use zenro_contract::ids::CommandId;
 use zenro_contract::turn_input::SteerInput;
 
@@ -11,10 +11,13 @@ use crate::wire::parse_frame;
 
 fn written(ledger: &mut SteerLedger) -> (CommandId, String) {
     let command_id = CommandId::new_v7();
-    let line = ledger.write(SteerInput {
-        command_id,
-        text: "steer".to_owned(),
-    });
+    let line = ledger.write(
+        SteerInput {
+            command_id,
+            text: "steer".to_owned(),
+        },
+        true,
+    );
     let line: Value = serde_json::from_str(&line).unwrap();
 
     (command_id, line["uuid"].as_str().unwrap().to_owned())
@@ -116,32 +119,6 @@ fn an_abort_after_a_delivered_steer_is_swallowed_but_an_interrupt_ends() {
             .is_some(),
         "no steer"
     );
-}
-
-#[test]
-fn a_steer_uses_next_while_a_top_level_tool_runs() {
-    let mut ledger = SteerLedger::default();
-    let call = AdapterEvent::ToolCall {
-        tool_id: "t".into(),
-        name: "Bash".into(),
-        input: "{}".into(),
-    };
-    let priority = |ledger: &mut SteerLedger| {
-        let line = ledger.write(SteerInput {
-            command_id: CommandId::new_v7(),
-            text: "x".into(),
-        });
-
-        serde_json::from_str::<Value>(&line).unwrap()["priority"].clone()
-    };
-
-    ledger.inbox.track_tools(&[call]);
-
-    assert_eq!(priority(&mut ledger), "next");
-
-    ledger.result(done(), None, false, false);
-
-    assert_eq!(priority(&mut ledger), "now", "a result closes every call");
 }
 
 #[test]

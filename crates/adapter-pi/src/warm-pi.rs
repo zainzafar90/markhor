@@ -1,5 +1,5 @@
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
-use tokio::process::{ChildStderr, ChildStdout};
+use tokio::process::ChildStdout;
 use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
@@ -10,6 +10,7 @@ use crate::adapter::Timeouts;
 use crate::ending::TurnEnd;
 use crate::extension::GuardExtension;
 use crate::group::{Cleanup, ProcessGroup};
+use crate::stderr_drain::StderrDrain;
 use crate::stdin::{StdinLink, spawn_writer};
 
 pub type StdoutLines = Lines<BufReader<ChildStdout>>;
@@ -18,6 +19,7 @@ pub type StdoutLines = Lines<BufReader<ChildStdout>>;
 pub struct LivePi {
     pub lines: StdoutLines,
     pub stdin: StdinLink,
+    pub stderr: StderrDrain,
     /* dropping it aborts the pipe tasks */
     _tasks: JoinSet<()>,
     pub group: ProcessGroup,
@@ -50,10 +52,7 @@ impl LivePi {
     ) -> Result<Self, Box<(ProcessGroup, Option<GuardExtension>)>> {
         let mut tasks = JoinSet::new();
         let (stdin, stdout, stderr) = group.pipes();
-
-        if let Some(stderr) = stderr {
-            tasks.spawn(log_stderr(stderr));
-        }
+        let stderr = StderrDrain::start(stderr);
 
         let (Some(stdin), Some(stdout)) = (stdin, stdout) else {
             return Err(Box::new((group, extension)));
@@ -62,6 +61,7 @@ impl LivePi {
         Ok(Self {
             lines: BufReader::new(stdout).lines(),
             stdin: spawn_writer(stdin, &mut tasks),
+            stderr,
             _tasks: tasks,
             group,
             _extension: extension,
@@ -101,20 +101,4 @@ pub fn release_parked(
             Cleanup::Unknown(error) => Err(error),
         }
     })
-}
-
-async fn log_stderr(stderr: ChildStderr) {
-    let mut lines = BufReader::new(stderr).lines();
-
-    loop {
-        match lines.next_line().await {
-            Ok(Some(line)) => tracing::debug!(%line, "pi stderr"),
-            Ok(None) => return,
-            Err(error) => {
-                tracing::debug!(%error, "pi stderr read failed");
-
-                return;
-            }
-        }
-    }
 }

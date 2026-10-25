@@ -11,18 +11,17 @@ use crate::ending::TurnFacts;
 use crate::escalation::Escalation;
 use crate::group::ProcessGroup;
 use crate::normalize::{Normalizer, Stop};
-use crate::parked_agent::track;
 use crate::stdin::StdinLink;
-use crate::wire::{Frame, parse_frame};
 
 #[path = "drive/drive-fence.rs"]
 mod fence;
+#[path = "drive/drive-line.rs"]
+mod line;
 mod signals;
 #[path = "drive/drive-watchdog.rs"]
 mod watchdog;
 
 pub use fence::Fence;
-use fence::switches_plan;
 
 pub enum Outcome {
     Stopped(Stop),
@@ -54,6 +53,8 @@ pub struct Driver {
     pub plan_switched: bool,
     pub steering: crate::steer_ledger::SteerLedger,
     last_output: Instant,
+    /* top-level tool_use ids awaiting results */
+    open_tools: std::collections::HashSet<String>,
     interrupt_open: bool,
     decisions_open: bool,
     answers_open: bool,
@@ -99,6 +100,7 @@ impl Driver {
             plan_switched: false,
             steering: Default::default(),
             last_output: now,
+            open_tools: Default::default(),
             interrupt_open: true,
             decisions_open: true,
             answers_open: true,
@@ -155,45 +157,5 @@ impl Driver {
                 Err(_) = self.shutdown.changed() => return Outcome::AdapterGone,
             }
         }
-    }
-
-    async fn on_line(&mut self, line: &str) -> Option<Outcome> {
-        self.facts.saw_stdout = true;
-        self.last_output = Instant::now();
-
-        let frame = match parse_frame(line) {
-            Ok(frame) => frame,
-            Err(error) => {
-                tracing::debug!(%error, "ignored unparsable claude stdout line");
-
-                return None;
-            }
-        };
-
-        track(&mut self.carry, &frame);
-
-        if let Frame::ControlRequest(control) = frame {
-            return self.on_control_request(control).await;
-        }
-
-        if let Some(outcome) = self.refused_settings(&frame) {
-            return Some(outcome);
-        }
-
-        if !self.fence.admits(&frame) {
-            return None;
-        }
-
-        let normalized = self.normalize(frame);
-
-        self.plan_switched |= normalized.events.iter().any(switches_plan);
-
-        for event in normalized.events {
-            if self.events.send(event).await.is_err() {
-                return Some(Outcome::ConsumerGone);
-            }
-        }
-
-        normalized.stop.map(Outcome::Stopped)
     }
 }

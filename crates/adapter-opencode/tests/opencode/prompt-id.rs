@@ -1,0 +1,64 @@
+use std::time::Duration;
+
+use serde_json::json;
+use zenro_adapter_opencode::prompt_message_id;
+use zenro_contract::adapter::Adapter;
+use zenro_contract::ids::{NativeSessionId, RunId};
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+
+use crate::fake_opencode::{collect, fake, fake_with, fast_timeouts};
+
+#[tokio::test]
+async fn the_prompt_carries_an_ascending_id_derived_from_its_run() {
+    let fake = fake("text-turn");
+    let request = fake.request();
+    let run_id = request.run_id;
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
+
+    collect(&mut handle).await;
+
+    let id = prompt_message_id(run_id);
+    let sent = &fake.calls("POST", "/api/session/ses_fake1/prompt")[0]["body"];
+    let millis = u64::from_str_radix(&run_id.0.simple().to_string()[..12], 16).unwrap();
+    let stamp = (millis * 0x1000 + 1) & 0xFFFF_FFFF_FFFF;
+
+    assert_eq!(sent["id"], id);
+    assert_eq!(
+        id,
+        prompt_message_id(run_id),
+        "the same run mints the same id"
+    );
+    assert_eq!(&id[..16], format!("msg_{stamp:012x}"));
+    assert_eq!(id.len(), 30);
+    assert!(id[16..].chars().all(|c| c.is_ascii_alphanumeric()));
+}
+
+#[tokio::test]
+async fn reconcile_finds_the_turn_by_its_minted_id_when_the_text_differs() {
+    let run_id = RunId::new_v7();
+    let minted = prompt_message_id(run_id);
+    let fake = fake_with("history-minted", json!({ "fill": { "minted": minted } }));
+    let request = ReconcileRequest {
+        run_id,
+        native_session_id: NativeSessionId("ses_existing1".to_owned()),
+        cwd: fake.cwd.display().to_string(),
+        prompt: "Say hello".to_owned(),
+        dispatched_at: "2026-10-24T12:00:00.000Z".to_owned(),
+        resume: true,
+    };
+    let adapter = fake.adapter(fast_timeouts());
+    let receiver = adapter.reconcile(request).unwrap();
+    let verdict = tokio::time::timeout(Duration::from_secs(20), receiver)
+        .await
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(
+        verdict,
+        Reconciled::Completed {
+            evidence: "OpenCode finished the turn".to_owned(),
+            text: Some("Hello".to_owned()),
+        }
+    );
+}

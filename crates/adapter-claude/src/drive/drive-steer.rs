@@ -20,12 +20,14 @@ impl Driver {
             .into_iter()
             .map(|command_id| AdapterEvent::SteerDelivered { command_id });
 
-        self.steering.inbox.track_tools(&normalized.events);
         normalized.events.splice(0..0, delivered);
 
         let ending = match normalized.stop.take() {
             Some(Stop::Result(end)) => {
                 let usage = take_usage(&mut normalized.events);
+
+                /* a result closes every call */
+                self.open_tools.clear();
 
                 self.steering
                     .result(end, usage, aborted, self.facts.interrupted)

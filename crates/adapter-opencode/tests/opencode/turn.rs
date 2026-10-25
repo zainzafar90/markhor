@@ -1,4 +1,5 @@
 use serde_json::json;
+use zenro_adapter_opencode::prompt_message_id;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 use zenro_contract::context_window::ContextFill;
 use zenro_contract::ids::NativeSessionId;
@@ -48,8 +49,10 @@ async fn text_turn_streams_deltas_usage_and_one_completed_end() {
 #[tokio::test]
 async fn turn_starts_a_protected_server_and_queues_the_prompt() {
     let fake = fake("text-turn");
+    let request = fake.request();
+    let id = prompt_message_id(request.run_id);
 
-    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
 
     collect(&mut handle).await;
 
@@ -69,7 +72,7 @@ async fn turn_starts_a_protected_server_and_queues_the_prompt() {
     assert_eq!(prompts.len(), 1);
     assert_eq!(
         prompts[0]["body"],
-        json!({"text": "Say hello", "delivery": "queue"})
+        json!({"id": id, "text": "Say hello", "delivery": "queue"})
     );
     assert_eq!(prompts[0]["directory"], json!(cwd));
 }
@@ -150,20 +153,20 @@ async fn tool_parts_become_calls_and_results() {
 }
 
 #[tokio::test]
-async fn error_event_fails_the_turn_with_its_message() {
+async fn error_event_fails_the_turn_and_keeps_the_provider_message() {
     let fake = fake("error-turn");
 
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
     let events = collect(&mut handle).await;
 
     assert_eq!(session_of(&events), "ses_fake1");
-    assert_eq!(
-        *ended(&events),
+    assert!(matches!(
+        ended(&events),
         AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
-            error: Some("Invalid API key".into()),
-        }
-    );
+            error: Some(error),
+        } if error.ends_with("(Invalid API key)")
+    ));
 }
 
 fn counts(input: u64, output: u64, cost: f64) -> TokenCounts {

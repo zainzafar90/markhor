@@ -2,6 +2,7 @@ use serde_json::Value;
 use zenro_contract::adapter::AdapterEvent;
 
 use crate::bus::{Kind, Native};
+use crate::failure::Failure;
 use crate::normalize::{Normalizer, Step};
 use crate::payload::{content_text, error_text, tokens};
 use crate::wire::tool_id;
@@ -134,12 +135,12 @@ impl Normalizer {
 }
 
 fn idle_outcome(message: &Value) -> Native {
-    let error = || error_text(message.get("error").unwrap_or(&Value::Null));
+    let error = || Failure::of(message.get("error").unwrap_or(&Value::Null));
 
     match message.get("outcome").and_then(Value::as_str) {
         Some("succeeded") => Native::Succeeded,
         Some("interrupted") => Native::Interrupted,
         Some("failed") => Native::Failed(error()),
-        other => Native::Failed(Some(format!("unknown idle outcome {other:?}"))),
+        other => Native::Failed(Failure::text(format!("unknown idle outcome {other:?}"))),
     }
 }

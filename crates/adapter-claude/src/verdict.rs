@@ -6,7 +6,21 @@ use crate::history::{Entry, EntryKind};
 
 const MAX_TEXT_BYTES: usize = 64 * 1024;
 
-pub fn judge(entries: &[Entry], prompt: &str, window_start: i64) -> Reconciled {
+/* the turn's uuid first, then its exact text */
+pub fn judge(entries: &[Entry], turn: &Turn<'_>, window_start: i64) -> Reconciled {
+    if turn.compact {
+        return judge_compact(entries, window_start);
+    }
+
+    let by_uuid = entries
+        .iter()
+        .position(|entry| entry.uuid.as_deref() == Some(turn.uuid) && is_user(entry));
+
+    if let Some(index) = by_uuid {
+        return judge_turn(&entries[index + 1..]);
+    }
+
+    let prompt = turn.prompt;
     let mut matches = Vec::new();
 
     for (index, entry) in entries.iter().enumerate() {
@@ -40,6 +54,31 @@ pub fn judge(entries: &[Entry], prompt: &str, window_start: i64) -> Reconciled {
     }
 }
 
+pub struct Turn<'a> {
+    pub uuid: &'a str,
+    pub prompt: &'a str,
+    pub compact: bool,
+}
+
+fn is_user(entry: &Entry) -> bool {
+    matches!(entry.kind, EntryKind::User { .. })
+}
+
+/* a compact sends no user text to find */
+fn judge_compact(entries: &[Entry], window_start: i64) -> Reconciled {
+    let compacted = entries.iter().any(|entry| {
+        entry.kind == EntryKind::CompactBoundary && entry.at.is_some_and(|at| at >= window_start)
+    });
+
+    match compacted {
+        true => Reconciled::Completed {
+            evidence: "Claude compacted the session after dispatch".to_owned(),
+            text: None,
+        },
+        false => unknown("no compaction recorded after dispatch"),
+    }
+}
+
 fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
     let mut text = String::new();
     let mut pending = HashSet::new();
@@ -62,7 +101,7 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
                 pending.extend(tool_uses.iter().map(String::as_str));
                 last_stop = Some(stop_reason.as_deref().unwrap_or(""));
             }
-            EntryKind::Other => {}
+            EntryKind::CompactBoundary | EntryKind::Other => {}
         }
     }
 

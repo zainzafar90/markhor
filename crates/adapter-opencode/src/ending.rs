@@ -1,4 +1,5 @@
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
+use zenro_contract::run_end::EndReason;
 
 use crate::bus::Native;
 
@@ -6,18 +7,30 @@ use crate::bus::Native;
 pub struct TurnEnd {
     pub status: TurnEndStatus,
     pub error: Option<String>,
+    pub reason: Option<EndReason>,
 }
 
 impl TurnEnd {
     pub fn new(status: TurnEndStatus, error: Option<String>) -> Self {
-        Self { status, error }
+        Self {
+            status,
+            error,
+            reason: None,
+        }
     }
 
-    pub fn into_event(self) -> AdapterEvent {
-        AdapterEvent::Ended {
+    /* the reason goes right before its Ended */
+    pub fn into_events(self) -> Vec<AdapterEvent> {
+        let ended = AdapterEvent::Ended {
             status: self.status,
             error: self.error,
-        }
+        };
+
+        self.reason
+            .map(AdapterEvent::EndReason)
+            .into_iter()
+            .chain([ended])
+            .collect()
     }
 }
 
@@ -58,20 +71,32 @@ pub fn native_end(native: Native, interrupted: bool) -> TurnEnd {
 
     match native {
         Native::Succeeded => TurnEnd::new(TurnEndStatus::Completed, None),
-        Native::Interrupted => TurnEnd::new(
-            TurnEndStatus::Interrupted,
-            Some("interrupted outside Zenro".to_owned()),
-        ),
-        Native::Failed(error) => TurnEnd::new(
-            TurnEndStatus::Failed,
-            Some(error.unwrap_or_else(|| "OpenCode reported a failed execution".to_owned())),
-        ),
+        Native::Interrupted => aborted("interrupted outside Zenro".to_owned()),
+        Native::Failed(failure) if failure.reason == Some(EndReason::Aborted) => {
+            aborted(failure.message())
+        }
+        Native::Failed(failure) => TurnEnd {
+            reason: failure.reason,
+            ..TurnEnd::new(TurnEndStatus::Failed, Some(failure.message()))
+        },
+        Native::GaveUp(failure) => TurnEnd {
+            reason: failure.reason,
+            ..TurnEnd::new(TurnEndStatus::Failed, failure.text)
+        },
+    }
+}
+
+fn aborted(error: String) -> TurnEnd {
+    TurnEnd {
+        reason: Some(EndReason::Aborted),
+        ..TurnEnd::new(TurnEndStatus::Interrupted, Some(error))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::failure::Failure;
 
     fn facts(prompt_accepted: bool, saw_output: bool, interrupted: bool) -> TurnFacts {
         TurnFacts {
@@ -111,7 +136,7 @@ mod tests {
             TurnEndStatus::Interrupted
         );
         assert_eq!(
-            native_end(Native::Failed(None), false),
+            native_end(Native::Failed(Failure::of(&serde_json::Value::Null)), false),
             TurnEnd::new(
                 TurnEndStatus::Failed,
                 Some("OpenCode reported a failed execution".into())

@@ -90,7 +90,9 @@ impl Driver {
             return;
         }
 
-        self.stdin.send(self.steering.write(steer));
+        let line = self.steering.write(steer, self.open_tools.is_empty());
+
+        self.stdin.send(line);
     }
 
     pub(super) fn escalate(&mut self, group: &ProcessGroup) {

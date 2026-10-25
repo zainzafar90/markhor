@@ -4,7 +4,8 @@ macro_rules! block_columns {
     b.text, b.tool_id, b.name, b.input_preview, b.is_error, b.output_preview, b.blob_id,
     b.run_status, b.error, q.status, b.input_blob_id, a.approval_id, a.tool_name, a.summary, a.status,
     b.recovery_outcome, b.recovery_evidence, qs.question_id, qs.questions, qs.status, qs.answers,
-    json_extract(cj.envelope, '$.data.before_tokens'), json_extract(cj.envelope, '$.data.after_tokens'), b.attachments"
+    json_extract(cj.envelope, '$.data.before_tokens'), json_extract(cj.envelope, '$.data.after_tokens'),
+    b.end_reason, b.attachments"
     };
 }
 

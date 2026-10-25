@@ -44,6 +44,7 @@ async fn references_never_reach_the_sandbox_or_writable_roots() {
             [
                 "approvalPolicy",
                 "approvalsReviewer",
+                "clientUserMessageId",
                 "cwd",
                 "input",
                 "sandboxPolicy",

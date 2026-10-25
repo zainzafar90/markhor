@@ -3,6 +3,7 @@ use zenro_contract::block::{Block, BlockKind};
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::ids::{ApprovalId, BlobId, BlockId, CommandId, RunId};
 use zenro_contract::reconcile::RecoveryNote;
+use zenro_contract::run_end::EndReason;
 
 use crate::approval::status::parse_approval_status;
 use crate::command::receipt::parse_uuid;
@@ -40,6 +41,7 @@ pub struct RawBlock {
     answers: Option<String>,
     before_tokens: Option<i64>,
     after_tokens: Option<i64>,
+    end_reason: Option<String>,
     attachments: Option<String>,
 }
 
@@ -73,7 +75,8 @@ pub fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawBlock> {
         answers: row.get(25)?,
         before_tokens: row.get(26)?,
         after_tokens: row.get(27)?,
-        attachments: row.get(28)?,
+        end_reason: row.get(28)?,
+        attachments: row.get(29)?,
     })
 }
 
@@ -106,6 +109,14 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
         "run_status" => BlockKind::RunStatus {
             status: parse_end_status(&required(raw.run_status, &raw.block_id)?)?,
             error: raw.error,
+            reason: raw
+                .end_reason
+                .as_deref()
+                .map(parse_end_reason)
+                .transpose()?,
+        },
+        "notice" => BlockKind::Notice {
+            text: required(raw.text, &raw.block_id)?,
         },
         "approval" => BlockKind::Approval {
             approval_id: ApprovalId(parse_uuid(&required(raw.approval_id, &raw.block_id)?)?),
@@ -156,6 +167,11 @@ fn required(value: Option<String>, block_id: &str) -> Result<String, OpError> {
 fn parse_end_status(text: &str) -> Result<RunEndStatus, OpError> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
         .map_err(|_| OpError::Persistence(format!("unknown stored run status {text}")))
+}
+
+fn parse_end_reason(text: &str) -> Result<EndReason, OpError> {
+    serde_json::from_value(serde_json::Value::String(text.to_owned()))
+        .map_err(|_| OpError::Persistence(format!("unknown stored end reason {text}")))
 }
 
 fn recovery_note(

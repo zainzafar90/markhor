@@ -1,7 +1,9 @@
 use zenro_contract::attachment::{AttachmentKind, AttachmentRef, UploadState};
 use zenro_contract::ids::AttachmentId;
 
-use crate::attachment::row::{load, thumbnail};
+use rusqlite::{Connection, OptionalExtension, params};
+
+use crate::attachment::row::load;
 use crate::attachment::upload::{Uploads, blocking};
 use crate::op_error::OpError;
 
@@ -42,6 +44,18 @@ pub async fn stored_thumbnail(uploads: &Uploads, id: AttachmentId) -> Result<Ser
         content_type: content_type.to_owned(),
         disposition: "inline".to_owned(),
     })
+}
+
+pub fn thumbnail(conn: &Connection, id: AttachmentId) -> Result<Option<Vec<u8>>, OpError> {
+    let bytes = conn
+        .query_row(
+            "SELECT thumbnail FROM attachments WHERE attachment_id = ?1",
+            params![id.to_string()],
+            |row| row.get::<_, Option<Vec<u8>>>(0),
+        )
+        .optional()?;
+
+    Ok(bytes.flatten())
 }
 
 fn content_type(reference: &AttachmentRef) -> &str {

@@ -40,9 +40,10 @@ pub struct SteerLedger {
 }
 
 impl SteerLedger {
-    pub fn write(&mut self, steer: SteerInput) -> String {
+    /* now would abort a running tool */
+    pub fn write(&mut self, steer: SteerInput, tools_idle: bool) -> String {
         let uuid = uuid::Uuid::now_v7().to_string();
-        let line = steer_line(&steer.text, &uuid, self.inbox.can_interrupt());
+        let line = steer_line(&steer.text, &uuid, tools_idle);
 
         self.waiting.push_back(Waiting {
             uuid,
@@ -128,8 +129,6 @@ impl SteerLedger {
         let ending = self.held.ending(end, usage);
         let waiting = !self.waiting.is_empty();
         let swallowed = aborted && self.delivered_any;
-
-        self.inbox.tools_done();
 
         if interrupted || !(waiting || swallowed) {
             return Some(ending);

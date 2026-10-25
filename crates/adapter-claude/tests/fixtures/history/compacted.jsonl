@@ -1,0 +1,4 @@
+{"type":"user","message":{"role":"user","content":"Say hello"},"isSidechain":false,"timestamp":"2026-10-24T09:00:00.000Z","sessionId":"s"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Hello."}],"stop_reason":"end_turn"},"isSidechain":false,"timestamp":"2026-10-24T09:00:01.000Z","sessionId":"s"}
+{"type":"user","message":{"role":"user","content":"<command-name>/compact</command-name>"},"isMeta":true,"isSidechain":false,"timestamp":"2026-10-24T10:00:00.100Z","sessionId":"s"}
+{"type":"system","subtype":"compact_boundary","compactMetadata":{"trigger":"manual","preTokens":182400},"isSidechain":false,"timestamp":"2026-10-24T10:00:05.000Z","sessionId":"s"}

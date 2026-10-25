@@ -2,7 +2,7 @@ use rusqlite::Connection;
 
 use crate::op_error::OpError;
 
-/* v20; bytes live on disk, never here */
+/* v21; bytes live on disk, never here */
 pub const ATTACHMENTS_DDL: &str = "
 CREATE TABLE attachments (
     attachment_id TEXT PRIMARY KEY,
@@ -42,7 +42,7 @@ SELECT COUNT(*) FROM sqlite_schema
 WHERE type = 'table' AND name = 'command_states' AND sql LIKE '%''delivered''%'
 ";
 
-/* v20; widening a CHECK needs no table rebuild */
+/* v21; widening a CHECK needs no table rebuild */
 pub fn allow_steer_statuses(conn: &Connection) -> Result<(), OpError> {
     let version: i64 = conn.query_row("PRAGMA schema_version", [], |row| row.get(0))?;
 
@@ -59,7 +59,7 @@ pub fn allow_steer_statuses(conn: &Connection) -> Result<(), OpError> {
 
     if tables != 1 {
         return Err(OpError::Persistence(
-            "command status check still refuses steers after the v20 patch".to_owned(),
+            "command status check still refuses steers after the v21 patch".to_owned(),
         ));
     }
 

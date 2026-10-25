@@ -9,6 +9,9 @@ use crate::payload::Tokens;
 
 const MAX_CHILDREN: usize = 1024;
 
+#[path = "normalize-retry.rs"]
+mod retry;
+
 #[derive(Debug, Default)]
 pub struct Step {
     pub relevant: bool,
@@ -35,6 +38,7 @@ pub struct Normalizer {
     pub(crate) last_fill: Option<u64>,
     /* stream and recovery may both report it */
     pub(crate) compacted: bool,
+    pub(crate) retry_warned: bool,
 }
 
 impl Normalizer {
@@ -53,6 +57,7 @@ impl Normalizer {
             session_total: None,
             last_fill: None,
             compacted: false,
+            retry_warned: false,
         }
     }
 
@@ -95,6 +100,7 @@ impl Normalizer {
             }
             _ if child => Step::relevant(Vec::new()),
             _ if !own => Step::default(),
+            BusEvent::Retry { attempt, failure } => self.retry(attempt, failure),
             event => self.own(event),
         }
     }

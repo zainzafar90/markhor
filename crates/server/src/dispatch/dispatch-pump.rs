@@ -3,24 +3,18 @@ use std::time::Duration;
 
 use tokio::sync::watch;
 use tokio::time::{Instant, sleep_until};
-use zenro_contract::adapter::{AdapterEvent, TurnHandle};
-use zenro_contract::block::compaction_block_id;
+use zenro_contract::adapter::TurnHandle;
 use zenro_contract::event::RunEndStatus;
+use zenro_contract::run_end::EndReason;
 
-use crate::approval::request::record_approval;
-use crate::dispatch::outcome::{closed_outcome, outcome_from_end};
+use crate::dispatch::outcome::closed_outcome;
 use crate::dispatch::scheduler::Dispatcher;
-use crate::journal::append::now;
 use crate::op_error::OpError;
-use crate::question::request::record_question;
 use crate::run::coalesce::{BlockCursor, Coalescer};
-use crate::run::context::{record_compacted, record_context};
-use crate::run::record::{DeltaKind, RunOutcome, RunScope, record_started};
-use crate::run::steer::record_steer_delivered;
-use crate::run::tools::{record_tool_call, record_tool_result};
-use crate::run::usage::record_usage;
-use crate::usage::limits_record::record_run_limits;
+use crate::run::record::{RunOutcome, RunScope};
 
+#[path = "dispatch-pump-apply.rs"]
+mod apply;
 #[path = "dispatch-pump-write.rs"]
 mod write;
 
@@ -34,6 +28,9 @@ struct Pump<'a> {
     saw_session: bool,
     saw_output: bool,
     compactions: u32,
+    notices: u32,
+    /* the adapter's classification for its Ended */
+    reason: Option<EndReason>,
     parked: bool,
 }
 
@@ -52,6 +49,8 @@ pub async fn pump_events(
         saw_session: false,
         saw_output: false,
         compactions: 0,
+        notices: 0,
+        reason: None,
         parked: false,
     };
     let outcome = pump.run(handle, interrupt).await?;
@@ -87,6 +86,7 @@ impl Pump<'_> {
                     return Ok(RunOutcome::Ended {
                         status: RunEndStatus::Interrupted,
                         error: Some("adapter did not confirm the interrupt".to_owned()),
+                        reason: None,
                     });
                 }
                 () = sleep_until(flush_at.unwrap_or_else(Instant::now)), if flush_at.is_some() => {
@@ -107,97 +107,5 @@ impl Pump<'_> {
                 }
             }
         }
-    }
-
-    async fn apply(&mut self, event: AdapterEvent) -> Result<Option<RunOutcome>, OpError> {
-        let scope = self.scope;
-
-        match event {
-            AdapterEvent::TextDelta(text) => self.delta(DeltaKind::Text, &text).await?,
-            AdapterEvent::ReasoningDelta(text) => self.delta(DeltaKind::Reasoning, &text).await?,
-            AdapterEvent::SessionStarted {
-                native_session_id,
-                model,
-            } => {
-                if self.saw_session {
-                    tracing::warn!(run_id = %scope.run_id, "duplicate SessionStarted ignored");
-
-                    return Ok(None);
-                }
-
-                self.saw_session = true;
-                self.flush().await?;
-                self.write(move |tx| record_started(tx, &scope, native_session_id, model))
-                    .await?;
-            }
-            AdapterEvent::ToolCall {
-                tool_id,
-                name,
-                input,
-            } => {
-                self.break_text().await?;
-                self.write(move |tx| record_tool_call(tx, &scope, tool_id, name, input))
-                    .await?;
-            }
-            AdapterEvent::ToolResult {
-                tool_id,
-                is_error,
-                output,
-            } => {
-                self.break_text().await?;
-                self.write(move |tx| record_tool_result(tx, &scope, tool_id, is_error, output))
-                    .await?;
-            }
-            AdapterEvent::ApprovalRequested {
-                native_id,
-                tool_name,
-                summary,
-            } => {
-                self.break_text().await?;
-                self.write(move |tx| record_approval(tx, &scope, native_id, tool_name, summary))
-                    .await?;
-            }
-            AdapterEvent::QuestionAsked {
-                native_id,
-                questions,
-            } => {
-                self.break_text().await?;
-                self.write(move |tx| record_question(tx, &scope, native_id, questions))
-                    .await?;
-            }
-            AdapterEvent::Usage(usage) => {
-                self.flush().await?;
-                self.write(move |tx| record_usage(tx, &scope, usage))
-                    .await?;
-            }
-            AdapterEvent::Context(fill) => {
-                self.write(move |tx| record_context(tx, &scope, fill))
-                    .await?;
-            }
-            AdapterEvent::Compacted(compaction) => {
-                self.break_text().await?;
-
-                let block_id = compaction_block_id(scope.run_id, self.compactions);
-
-                self.compactions += 1;
-                self.write(move |tx| record_compacted(tx, &scope, block_id, compaction))
-                    .await?;
-            }
-            AdapterEvent::LimitsObserved(seen) => {
-                self.write(move |tx| record_run_limits(tx, &scope, seen))
-                    .await?;
-            }
-            AdapterEvent::SteerDelivered { command_id } => {
-                self.break_text().await?;
-                self.write(move |tx| record_steer_delivered(tx, &scope, command_id, &now(tx)?))
-                    .await?;
-            }
-            AdapterEvent::Parked => self.parked = true,
-            AdapterEvent::Ended { status, error } => {
-                return Ok(Some(outcome_from_end(status, error)));
-            }
-        }
-
-        Ok(None)
     }
 }
