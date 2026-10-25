@@ -4,13 +4,20 @@ import type { AgentUsageSummary } from "../contract/usage-summary-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import {
   COUNT_COLUMNS,
+  completeness,
   costCell,
-  isLowerBound,
   runsCell,
   tokenCell,
   type Cell,
+  type Completeness,
   type SummaryLine,
 } from "./usage-summary-model.ts";
+
+const CHIP: Record<Completeness, string> = {
+  exact: "exact",
+  "lower-bound": "lower bound",
+  "maybe-partial": "may be partial",
+};
 
 function NumberCell(props: { cell: Cell }): ReactElement {
   return (
@@ -40,8 +47,8 @@ function AgentRows(props: { agent: AgentUsageSummary }): ReactElement {
       <tr className="usage-agent-row">
         <th scope="row">
           <span className="usage-agent">{HARNESS_LABEL[agent.harness]}</span>
-          {isLowerBound(agent) && (
-            <span className="status-chip usage-chip-partial">lower bound</span>
+          {completeness(agent) !== "exact" && (
+            <span className="status-chip usage-chip-partial">{CHIP[completeness(agent)]}</span>
           )}
         </th>
         <LineCells line={agent} />

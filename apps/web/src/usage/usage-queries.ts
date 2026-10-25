@@ -59,7 +59,7 @@ export function usageSummaryQuery(
   };
 }
 
-/* run.ended invalidates it; no polling */
+/* run events invalidate it; no polling */
 export function chatUsageQuery(
   session: AppSession,
   conversationId: string,
