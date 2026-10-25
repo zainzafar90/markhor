@@ -5,7 +5,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use crate::op_error::OpError;
 use crate::process::record::unfinished_processes;
 use crate::process::stop::{Leftover, stop_leftover};
-use crate::scripts::run_row::leftover_groups;
+use crate::scripts::leftover::stop_script_group;
+use crate::scripts::run_row::{forget_group, leftover_groups};
 use crate::store::handle::Store;
 use crate::warm::store::{WarmProcess, forget_warm, warm_processes};
 
@@ -26,6 +27,7 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
     let running = store.read(|conn| unfinished_processes(conn)).await?;
     let parked = store.read(|conn| warm_processes(conn)).await?;
     let scripts = store.read(|conn| leftover_groups(conn)).await?;
+    let script_groups = scripts.clone();
     let owned: Vec<Owned> = running
         .into_iter()
         .map(|owned| Owned {
@@ -49,8 +51,12 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
         return Ok(0);
     }
 
-    let (stopped, confirmed) = tokio::task::spawn_blocking(move || {
+    let (stopped, confirmed, cleared) = tokio::task::spawn_blocking(move || {
         let outcomes = stop_each_once(&owned, CLEANUP_PARALLEL, |(group, marker)| {
+            if script_groups.contains(&(*group, marker.clone())) {
+                return stop_script_group(*group, marker);
+            }
+
             stop_leftover(*group, marker)
         });
 
@@ -59,12 +65,15 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
     .await
     .map_err(|join| OpError::Persistence(format!("leftover cleanup task failed: {join}")))?;
 
-    if !confirmed.is_empty() {
+    if !confirmed.is_empty() || !cleared.is_empty() {
         store
             .write(move |tx| {
                 confirmed
                     .iter()
-                    .try_for_each(|process| forget_warm(tx, process))
+                    .try_for_each(|process| forget_warm(tx, process))?;
+                cleared
+                    .iter()
+                    .try_for_each(|(group, marker)| forget_group(tx, *group, marker))
             })
             .await?;
     }
@@ -106,8 +115,12 @@ fn stop_each_once(
 }
 
 /* stopped count, and warm rows safe to forget */
-fn settle(owned: &[Owned], outcomes: &HashMap<Identity, Stopped>) -> (usize, Vec<WarmProcess>) {
+fn settle(
+    owned: &[Owned],
+    outcomes: &HashMap<Identity, Stopped>,
+) -> (usize, Vec<WarmProcess>, Vec<Identity>) {
     let mut confirmed = Vec::new();
+    let mut cleared = Vec::new();
 
     for owned in owned {
         let outcome = outcomes
@@ -122,6 +135,10 @@ fn settle(owned: &[Owned], outcomes: &HashMap<Identity, Stopped>) -> (usize, Vec
         if let (true, Some(warm)) = (done, &owned.warm) {
             confirmed.push(warm.clone());
         }
+
+        if done {
+            cleared.push(owned.identity.clone());
+        }
     }
 
     let stopped = outcomes
@@ -129,7 +146,7 @@ fn settle(owned: &[Owned], outcomes: &HashMap<Identity, Stopped>) -> (usize, Vec
         .filter(|outcome| matches!(outcome, Ok(Leftover::Terminated | Leftover::Killed)))
         .count();
 
-    (stopped, confirmed)
+    (stopped, confirmed, cleared)
 }
 
 fn log_outcome(owner: &str, group: u32, outcome: &Stopped) {

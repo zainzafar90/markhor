@@ -70,60 +70,63 @@ pub async fn create_project_chat(
         }
     };
 
-    let (reply, setup) = ctx
+    let scripts = ctx.scripts.clone();
+    let (reply, _) = ctx
         .store
-        .write(move |tx| {
-            if let Some(reply) = replay(tx, meta, &body, harness)? {
-                return Ok((reply, None));
-            }
+        .write_then(
+            move |tx| {
+                if let Some(reply) = replay(tx, meta, &body, harness)? {
+                    return Ok((reply, None));
+                }
 
-            live_project(tx, project_id)?;
+                live_project(tx, project_id)?;
 
-            let at = now(tx)?;
-            let facts = added.map(|added| WorktreeFacts {
-                worktree_id: WorktreeId::new_v7(),
-                project_id,
-                kind: WorktreeKind::Folder,
-                path: added.folder,
-                branch: added.branch,
-                base_branch: added.base_branch,
-                base_commit: added.base_commit,
-            });
-            let stored = Stored {
-                title,
-                cwd: facts
-                    .as_ref()
-                    .map_or(project.path, |facts| facts.path.clone()),
-                default_model: DEFAULT_MODEL.to_owned(),
-                harness,
-                project_id: Some(project_id),
-                worktree_id: facts.as_ref().map(|facts| facts.worktree_id),
-                subagents: requested_subagents(&body, harness),
-            };
+                let at = now(tx)?;
+                let facts = added.map(|added| WorktreeFacts {
+                    worktree_id: WorktreeId::new_v7(),
+                    project_id,
+                    kind: WorktreeKind::Folder,
+                    path: added.folder,
+                    branch: added.branch,
+                    base_branch: added.base_branch,
+                    base_commit: added.base_commit,
+                });
+                let stored = Stored {
+                    title,
+                    cwd: facts
+                        .as_ref()
+                        .map_or(project.path, |facts| facts.path.clone()),
+                    default_model: DEFAULT_MODEL.to_owned(),
+                    harness,
+                    project_id: Some(project_id),
+                    worktree_id: facts.as_ref().map(|facts| facts.worktree_id),
+                    subagents: requested_subagents(&body, harness),
+                };
 
-            insert(tx, meta, &body, &stored, &at)?;
+                insert(tx, meta, &body, &stored, &at)?;
 
-            let mut setup = None;
+                let mut setup = None;
 
-            if let Some(facts) = facts {
-                insert_worktree(tx, body.conversation_id, &facts, &at)?;
-                append(
-                    tx,
-                    meta,
-                    &at,
-                    chat_event(body.conversation_id, Event::WorktreeCreated(facts)),
-                )?;
-                setup = begin_setup(tx, body.conversation_id)?;
-            }
+                if let Some(facts) = facts {
+                    insert_worktree(tx, body.conversation_id, &facts, &at)?;
+                    append(
+                        tx,
+                        meta,
+                        &at,
+                        chat_event(body.conversation_id, Event::WorktreeCreated(facts)),
+                    )?;
+                    setup = begin_setup(tx, body.conversation_id)?;
+                }
 
-            Ok((reply(meta, body.conversation_id, false, stored), setup))
-        })
+                Ok((reply(meta, body.conversation_id, false, stored), setup))
+            },
+            move |(_, setup)| {
+                if let Some(job) = setup {
+                    scripts.launch(job.clone());
+                }
+            },
+        )
         .await?;
-
-    /* after commit; failure never blocks the chat */
-    if let Some(job) = setup {
-        ctx.scripts.launch(job);
-    }
 
     Ok(reply)
 }

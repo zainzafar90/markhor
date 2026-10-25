@@ -1,3 +1,4 @@
+use std::future::Future;
 use std::time::Duration;
 
 use axum::http::{Request, StatusCode};
@@ -25,6 +26,7 @@ pub enum Delivery {
     Delivered,
     Gone,
     GaveUp(String),
+    Cancelled,
 }
 
 pub fn classify(status: StatusCode, retry_after: Option<Duration>) -> Outcome {
@@ -50,19 +52,37 @@ pub fn retry_delay(failed_attempts: usize, retry_after: Option<Duration>) -> Opt
     Some(retry_after.map_or(backoff, |asked| asked.clamp(backoff, MAX_RETRY_AFTER)))
 }
 
-/* retry is safe: Topic and tag collapse duplicates */
-pub async fn deliver<B>(client: &reqwest::Client, build: B) -> Delivery
+pub async fn deliver<B, A, F>(client: &reqwest::Client, build: B, allowed: A) -> Delivery
 where
     B: Fn() -> Result<Request<Vec<u8>>, String>,
+    A: Fn() -> F,
+    F: Future<Output = Result<bool, String>>,
+{
+    deliver_attempts(build, allowed, |request| send(client, request)).await
+}
+
+async fn deliver_attempts<B, A, F, S, R>(build: B, allowed: A, send: S) -> Delivery
+where
+    B: Fn() -> Result<Request<Vec<u8>>, String>,
+    A: Fn() -> F,
+    F: Future<Output = Result<bool, String>>,
+    S: Fn(reqwest::Request) -> R,
+    R: Future<Output = Outcome>,
 {
     let mut failed = 0;
 
     loop {
+        match allowed().await {
+            Ok(true) => {}
+            Ok(false) => return Delivery::Cancelled,
+            Err(error) => return Delivery::GaveUp(error),
+        }
+
         let request = match build().and_then(to_reqwest) {
             Ok(request) => request,
             Err(error) => return Delivery::GaveUp(error),
         };
-        let retry_after = match send(client, request).await {
+        let retry_after = match send(request).await {
             Outcome::Delivered => return Delivery::Delivered,
             Outcome::Gone => return Delivery::Gone,
             Outcome::Rejected(status) => {
@@ -103,47 +123,5 @@ fn retry_after(response: &reqwest::Response) -> Option<Duration> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn success_gone_busy_and_bad_requests_are_told_apart() {
-        let wait = Some(Duration::from_secs(5));
-
-        assert_eq!(classify(StatusCode::CREATED, None), Outcome::Delivered);
-        assert_eq!(classify(StatusCode::GONE, None), Outcome::Gone);
-        assert_eq!(classify(StatusCode::NOT_FOUND, None), Outcome::Gone);
-        assert_eq!(
-            classify(StatusCode::TOO_MANY_REQUESTS, wait),
-            Outcome::Transient { retry_after: wait }
-        );
-        assert_eq!(
-            classify(StatusCode::BAD_GATEWAY, None),
-            Outcome::Transient { retry_after: None }
-        );
-        assert_eq!(
-            classify(StatusCode::FORBIDDEN, None),
-            Outcome::Rejected(403)
-        );
-        assert_eq!(
-            classify(StatusCode::PAYLOAD_TOO_LARGE, None),
-            Outcome::Rejected(413)
-        );
-    }
-
-    #[test]
-    fn retries_back_off_three_times_then_stop_and_retry_after_is_capped() {
-        assert_eq!(retry_delay(1, None), Some(Duration::from_secs(2)));
-        assert_eq!(retry_delay(3, None), Some(Duration::from_secs(30)));
-        assert_eq!(retry_delay(4, None), None);
-        assert_eq!(retry_delay(0, None), None);
-        assert_eq!(
-            retry_delay(1, Some(Duration::from_secs(600))),
-            Some(MAX_RETRY_AFTER)
-        );
-        assert_eq!(
-            retry_delay(2, Some(Duration::from_secs(1))),
-            Some(Duration::from_secs(8))
-        );
-    }
-}
+#[path = "push-delivery-tests.rs"]
+mod tests;

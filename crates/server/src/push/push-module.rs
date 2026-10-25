@@ -8,6 +8,8 @@ pub mod hub;
 pub mod input;
 #[path = "push-notice.rs"]
 pub mod notice;
+#[path = "push-device-ownership.rs"]
+pub mod ownership;
 #[path = "push-presence.rs"]
 pub mod presence;
 #[path = "push-subscription-store.rs"]

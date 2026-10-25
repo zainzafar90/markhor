@@ -75,6 +75,7 @@ pub struct RunningServer {
     pub(crate) worktrees: JoinHandle<()>,
     pub(crate) warm: Arc<WarmChats>,
     pub(crate) reaper: JoinHandle<()>,
+    pub(crate) scripts: ScriptRunner,
     pub(crate) _lock: DataDirLock,
 }
 
@@ -99,6 +100,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let active_runs = Arc::new(ActiveRuns::default());
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
+    let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
@@ -120,7 +122,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         limits_probe: Default::default(),
         warm: warm.clone(),
         push: push.clone(),
-        scripts: ScriptRunner::new(store.clone(), shutdown_rx.clone()),
+        scripts: scripts.clone(),
         files: FileCache::default(),
         commands: CommandCatalog::default(),
     });
@@ -180,6 +182,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         worktrees: worktrees_task,
         warm,
         reaper,
+        scripts,
         _lock: lock,
     })
 }
