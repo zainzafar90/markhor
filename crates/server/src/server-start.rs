@@ -22,7 +22,6 @@ use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
 use crate::http::router::build_router;
-use crate::op_error::OpError;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
 use crate::push::hub::PushHub;
@@ -49,24 +48,10 @@ pub struct ServerConfig {
     pub roots: WorkspaceRoots,
 }
 
-#[derive(Debug, thiserror::Error)]
-pub enum StartError {
-    #[error("data dir: {0}")]
-    DataDir(String),
-    #[error("{0}")]
-    Locked(String),
-    #[error("token: {0}")]
-    Token(String),
-    #[error("push: {0}")]
-    Push(String),
-    #[error("store: {0}")]
-    Store(#[from] OpError),
-    #[error("bind {addr}: {error}")]
-    Bind {
-        addr: SocketAddr,
-        error: std::io::Error,
-    },
-}
+#[path = "server-start-error.rs"]
+mod error;
+
+pub use error::StartError;
 
 pub struct RunningServer {
     pub addr: SocketAddr,

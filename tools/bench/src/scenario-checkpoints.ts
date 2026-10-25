@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFile, lstat, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { appendFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -11,21 +11,22 @@ import { makeRepo } from "./bench-repo.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
 import { startZenro, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import { waitUntil } from "./bench-stats.ts";
+import {
+  footprint,
+  parseCaptures,
+  storeSize,
+  type Capture,
+  type Footprint,
+} from "./checkpoint-measure.ts";
+
+export { parseCaptures };
+export type { Capture, Footprint };
 
 const run = promisify(execFile);
 const GIT_TIMEOUT_MS = 600_000;
 const TURN_TIMEOUT_MS = 120_000;
 const FILES_PER_TURN = 5;
 const GROWTH_FILE_BYTES = 15 * 1024;
-const BLOCK_BYTES = 512;
-/* tracing colours its fields when piped */
-const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
-const CAPTURED = /checkpoint captured .*kind=(Start|End) status=(\w+) .*elapsed_ms=(\d+)/;
-
-export type Capture = { kind: "Start" | "End"; status: string; ms: number };
-
-export type Footprint = { bytes: number; entries: number };
-
 export type SnapshotRun = {
   files: number;
   starts: Capture[];
@@ -45,60 +46,6 @@ export type CheckpointSizes = {
   snapshotTurns: number;
   growthTurns: number;
 };
-
-export function parseCaptures(lines: readonly string[]): Capture[] {
-  return lines.flatMap((line) => {
-    const match = CAPTURED.exec(line.replace(ANSI, ""));
-    const [, kind, status, ms] = match ?? [];
-
-    return kind === undefined || status === undefined || ms === undefined
-      ? []
-      : [{ kind: kind === "Start" ? "Start" : "End", status, ms: Number(ms) }];
-  });
-}
-
-async function footprint(dir: string): Promise<Footprint> {
-  const found: Footprint = { bytes: 0, entries: 0 };
-
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      const inner = await footprint(path);
-
-      found.bytes += inner.bytes;
-      found.entries += inner.entries + 1;
-    } else {
-      found.bytes += (await lstat(path)).size;
-      found.entries += 1;
-    }
-  }
-
-  return found;
-}
-
-/* st_blocks is what du counts; size is what the bytes are */
-async function storeSize(dir: string): Promise<{ apparent: number; blocks: number }> {
-  const total = { apparent: 0, blocks: 0 };
-
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-
-    if (entry.isDirectory()) {
-      const inner = await storeSize(path);
-
-      total.apparent += inner.apparent;
-      total.blocks += inner.blocks;
-    } else {
-      const info = await lstat(path);
-
-      total.apparent += info.size;
-      total.blocks += info.blocks * BLOCK_BYTES;
-    }
-  }
-
-  return total;
-}
 
 /* the server only opens folders under HOME */
 async function withHomeRepo<T>(

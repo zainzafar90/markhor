@@ -9,7 +9,6 @@ mod attachment;
 
 #[path = "checkpoint/checkpoint-module.rs"]
 mod checkpoint;
-
 mod command {
     #[path = "command-receipt.rs"]
     pub mod receipt;

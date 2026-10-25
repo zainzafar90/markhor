@@ -10,6 +10,8 @@ pub mod attachment;
 pub mod binary;
 #[path = "test-checkpoint.rs"]
 pub mod checkpoint;
+#[path = "test-checkpoint-read.rs"]
+pub mod checkpoint_read;
 #[path = "test-client.rs"]
 pub mod client;
 #[path = "test-control.rs"]
