@@ -19,7 +19,11 @@ function fakeLink(): { link: WorkerLink; calls: Call[] } {
 }
 
 function docFor(text: string): MdDocument {
-  return { blocks: [{ kind: "paragraph", children: [{ kind: "text", text }] }], omitted: 0 };
+  return {
+    blocks: [{ kind: "paragraph", children: [{ kind: "text", text }] }],
+    omitted: 0,
+    fence: null,
+  };
 }
 
 function answer(call: Call | undefined): void {

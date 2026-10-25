@@ -1,6 +1,8 @@
 import type { fromMarkdown } from "mdast-util-from-markdown";
 
+import { codeFence } from "./markdown-fence.ts";
 import { closeInline } from "./markdown-mend-inline.ts";
+import type { CodeFence } from "./markdown-tree.ts";
 
 type MdastRoot = ReturnType<typeof fromMarkdown>;
 
@@ -11,8 +13,6 @@ export type Mended = { start: number; text: string };
 const CONTAINERS: ReadonlySet<string> = new Set(["list", "listItem", "blockquote"]);
 
 const BLANK_LINE = /\n[ \t]*\n/;
-
-const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/;
 
 const FENCE_START = /^ {0,3}(?:`{1,2}|~{1,2})$/;
 
@@ -25,17 +25,9 @@ const ZERO_WIDTH_SPACE = String.fromCharCode(0x200b);
 
 /* a half-typed closing fence never shows as code */
 function mendFence(source: string): string | null {
-  const fence = FENCE_OPEN.exec(source)?.[1];
-  const newline = source.lastIndexOf("\n");
+  const partial = (codeFence(source)?.partial ?? 0) > 0;
 
-  if (fence === undefined || newline === -1) {
-    return null;
-  }
-
-  const last = source.slice(newline + 1).trim();
-  const partial = [...last].every((char) => char === fence.charAt(0));
-
-  return last.length > 0 && last.length < fence.length && partial ? source.slice(0, newline) : null;
+  return partial ? source.slice(0, source.lastIndexOf("\n")) : null;
 }
 
 /* one or two backticks may be opening a fence */
@@ -121,6 +113,14 @@ function lastLeaf(root: MdastRoot): MdastNode | undefined {
   }
 
   return node;
+}
+
+/* the fence of the code block that ends the text */
+export function leafFence(root: MdastRoot, source: string): CodeFence | null {
+  const leaf = lastLeaf(root);
+  const start = leaf?.position?.start.offset;
+
+  return leaf?.type === "code" && start !== undefined ? codeFence(source.slice(start)) : null;
 }
 
 /* start: where the last top-level block begins */
