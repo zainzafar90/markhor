@@ -63,3 +63,22 @@ pub async fn ended(client: &Client, chat: ConversationId, name: &str) -> ScriptR
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
 }
+
+/* polls until the named script has printed `text` */
+pub async fn printed(client: &Client, chat: ConversationId, name: &str, text: &str) {
+    let start = Instant::now();
+
+    loop {
+        let latest = runs(client, chat)
+            .await
+            .into_iter()
+            .find(|run| run.name == name);
+
+        if latest.is_some_and(|run| run.output.contains(text)) {
+            return;
+        }
+
+        assert!(start.elapsed() < WAIT, "{name} never printed {text:?}");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
