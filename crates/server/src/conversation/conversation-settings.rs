@@ -44,7 +44,7 @@ pub fn valid_model_name(name: &str) -> Result<String, OpError> {
 
     if !valid {
         return Err(OpError::invalid(format!(
-            "default_model must be 1 to {MAX_MODEL_LEN} of A-Z a-z 0-9 . _ : / @ [ ] -, not starting with -"
+            "a model must be 1 to {MAX_MODEL_LEN} of A-Z a-z 0-9 . _ : / @ [ ] -, not starting with -"
         )));
     }
 
