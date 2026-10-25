@@ -55,7 +55,7 @@ export function Composer(props: {
   const controls = useChatControls(props.conversationId, props.controls);
   const lastRun = useSyncExternalStore(props.store.blocks.subscribeAny, props.store.runClock.model);
   const history = usePromptHistory(props.store, text);
-  const stash = useComposerStash(draft);
+  const stash = useComposerStash(draft, props.conversationId);
   const menu = useComposerMenu({
     draft,
     conversationId: props.conversationId,
@@ -85,7 +85,6 @@ export function Composer(props: {
     setError({ kind: "none" });
   }
 
-  /* a click on the box's chrome focuses the text */
   function focusInput(event: MouseEvent<HTMLFormElement>): void {
     const target = event.target instanceof Element ? event.target : null;
 
