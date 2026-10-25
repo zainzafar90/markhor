@@ -15,7 +15,13 @@ export type FilesLoad =
   | { kind: "failed"; message: string }
   | { kind: "ready"; truncated: boolean; count: number };
 
-export type FolderListing = { files: readonly string[] | null; load: FilesLoad; retry(): void };
+/* root: the chat's absolute folder */
+export type FolderListing = {
+  files: readonly string[] | null;
+  root: string | null;
+  load: FilesLoad;
+  retry(): void;
+};
 
 export type FolderFilesState = { items: readonly PaletteItem[]; load: FilesLoad; retry(): void };
 
@@ -50,7 +56,12 @@ export function useFolderListing(conversationId: string | null, wanted: boolean)
     load = { kind: "loading" };
   }
 
-  return { files: query.data?.files ?? null, load, retry: () => void query.refetch() };
+  return {
+    files: query.data?.files ?? null,
+    root: query.data?.root ?? null,
+    load,
+    retry: () => void query.refetch(),
+  };
 }
 
 export function useFolderFiles(conversationId: string | null, wanted: boolean): FolderFilesState {
