@@ -18,6 +18,8 @@ mod group;
 mod history;
 mod interrupt;
 mod launch;
+#[path = "leader-exit.rs"]
+mod leader_exit;
 mod normalize;
 #[cfg(test)]
 #[path = "normalize-tests.rs"]

@@ -2,6 +2,7 @@ use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use crate::leader_exit::exited_unreaped;
 use crate::process_table::{ProcessRow, read_process_table};
 use crate::tool_groups::ToolGroups;
 
@@ -34,6 +35,14 @@ impl ProcessGroup {
     /* its id may be reused; never signal it */
     pub fn leader_reaped(&self) {
         self.reaped.store(true, Ordering::SeqCst);
+    }
+
+    /* returns unreaped; unknown state counts as reaped */
+    pub async fn leader_exit(&self) {
+        if let Err(error) = exited_unreaped(self.id).await {
+            tracing::warn!(group = self.id, %error, "cannot watch pi's exit; group left alone");
+            self.leader_reaped();
+        }
     }
 
     /* ignored once the leader is reaped */
