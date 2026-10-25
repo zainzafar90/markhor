@@ -57,6 +57,10 @@ impl Session {
         self.opened.as_ref().map(|thread| thread.id.as_str())
     }
 
+    pub fn turn_id(&self) -> Option<&str> {
+        self.turn_id.as_deref()
+    }
+
     pub fn accepted(&self) -> bool {
         self.accepted
     }
@@ -124,8 +128,12 @@ impl Session {
             },
             Some(MODEL_LIST_ID) => self.listed(&result),
             Some(THREAD_ID) => self.thread_opened(method, &result),
+            /* compaction names its turn in turn/started */
             _ => {
-                self.note_turn(text_at(&result, "/turn/id"));
+                if !self.compacts() {
+                    self.note_turn(text_at(&result, "/turn/id"));
+                }
+
                 self.accepted = true;
 
                 Advance::TurnAccepted

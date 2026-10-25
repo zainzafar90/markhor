@@ -1,0 +1,9 @@
+{"method":"turn/started","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"inProgress"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"msg_1","delta":"Hello"}}
+{"method":"item/completed","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"agentMessage","id":"msg_1","text":"Hello"}}}
+{"method":"thread/tokenUsage/updated","params":{"threadId":"{{thread}}","turnId":"turn-1","tokenUsage":{"total":{"totalTokens":13837,"inputTokens":13747,"cachedInputTokens":11008,"outputTokens":90},"last":{"totalTokens":13837,"inputTokens":13747,"cachedInputTokens":11008,"outputTokens":90},"modelContextWindow":258400}}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}
+{"method":"item/started","params":{"threadId":"{{thread}}","turnId":"turn-1","item":{"type":"commandExecution","id":"bg_1","command":"sleep 60"}}}
+{"method":"item/agentMessage/delta","params":{"threadId":"{{thread}}","turnId":"turn-1","itemId":"msg_late","delta":"stale"}}
+{"method":"thread/tokenUsage/updated","params":{"threadId":"{{thread}}","turnId":"turn-1","tokenUsage":{"total":{"totalTokens":13900,"inputTokens":13800,"cachedInputTokens":11008,"outputTokens":100},"last":{"totalTokens":63,"inputTokens":53,"cachedInputTokens":0,"outputTokens":10},"modelContextWindow":258400}}}
+{"method":"turn/completed","params":{"threadId":"{{thread}}","turn":{"id":"turn-1","status":"completed","error":null}}}
