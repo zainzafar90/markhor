@@ -32,7 +32,7 @@ fn stop_one(owned: &OwnedProcess) -> bool {
             false
         }
         Ok(Leftover::Terminated) => {
-            tracing::warn!(%run_id, group, "killed leftover agent group with SIGTERM");
+            tracing::warn!(%run_id, group, "leftover agent leader ended after SIGTERM");
 
             true
         }

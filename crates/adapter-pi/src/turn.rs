@@ -1,6 +1,7 @@
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, ChildStderr};
+use tokio::process::ChildStderr;
 use tokio::sync::mpsc;
+use tokio::task::JoinSet;
 use tokio::time::timeout;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus, TurnRequest};
 
@@ -17,7 +18,6 @@ pub struct TurnSetup {
     pub guard: ReferenceGuard,
     /* kept until pi exits */
     pub extension: Option<GuardExtension>,
-    pub child: Child,
     pub group: ProcessGroup,
     pub events: mpsc::Sender<AdapterEvent>,
     pub channels: Channels,
@@ -29,27 +29,33 @@ pub async fn run_turn(setup: TurnSetup) {
         request,
         guard,
         extension,
-        mut child,
-        group,
+        mut group,
         events,
         channels,
         timeouts,
     } = setup;
 
-    if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(log_stderr(stderr));
+    /* dropping it aborts the pipe tasks */
+    let mut tasks = JoinSet::new();
+    let (stdin, stdout, stderr) = group.pipes();
+
+    if let Some(stderr) = stderr {
+        tasks.spawn(log_stderr(stderr));
     }
 
-    let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
+    let (Some(stdin), Some(stdout)) = (stdin, stdout) else {
         group.kill();
-        stop_process(&mut child, group, &timeouts).await;
-        send_end(&events, Some(TurnEnd::failed("agent pipes unavailable"))).await;
+
+        let cleanup = group.stop(&timeouts).await;
+        let end = TurnEnd::failed("agent pipes unavailable").after(cleanup);
+
+        send_end(&events, Some(end)).await;
 
         return;
     };
 
     let mut driver = Driver::new(
-        spawn_writer(stdin),
+        spawn_writer(stdin, &mut tasks),
         request,
         events.clone(),
         channels,
@@ -65,7 +71,8 @@ pub async fn run_turn(setup: TurnSetup) {
         group.kill();
     }
 
-    stop_process(&mut child, group, &timeouts).await;
+    let cleanup = group.stop(&timeouts).await;
+
     drop(extension);
 
     if !matches!(outcome, Outcome::ConsumerGone) && !driver.flush().await {
@@ -86,7 +93,7 @@ pub async fn run_turn(setup: TurnSetup) {
         Outcome::ConsumerGone => None,
     };
 
-    send_end(&events, end).await;
+    send_end(&events, end.map(|end| end.after(cleanup))).await;
 }
 
 async fn send_end(events: &mpsc::Sender<AdapterEvent>, end: Option<TurnEnd>) {
@@ -108,36 +115,6 @@ async fn resolve_written(driver: &mut Driver, timeouts: &Timeouts) {
 
     driver.facts.prompt_sent = matches!(written, Ok(Ok(true)));
     driver.written_known = true;
-}
-
-/* stdin EOF asks pi to shut down; reap last */
-async fn stop_process(child: &mut Child, group: ProcessGroup, timeouts: &Timeouts) {
-    let mut exited = timeout(timeouts.interrupt_grace, group.leader_exit())
-        .await
-        .is_ok();
-
-    if !exited {
-        group.terminate();
-        exited = timeout(timeouts.kill_grace, group.leader_exit())
-            .await
-            .is_ok();
-    }
-
-    if !exited {
-        tracing::warn!("pi ignored SIGTERM; killing its group");
-    }
-
-    /* the unreaped leader still pins the group id */
-    group.kill();
-
-    let reaped = child.wait().await;
-
-    group.leader_reaped();
-
-    match reaped {
-        Ok(_) => group.release(),
-        Err(error) => tracing::warn!(%error, "could not reap pi process"),
-    }
 }
 
 async fn log_stderr(stderr: ChildStderr) {
