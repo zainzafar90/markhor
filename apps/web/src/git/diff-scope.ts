@@ -33,6 +33,11 @@ function untilOf(turn: TurnSummary, through: Through): TurnUntil {
   }
 }
 
+/* rewind lane's hidden-turn flag filters here */
+export function shownTurns(turns: readonly TurnSummary[]): readonly TurnSummary[] {
+  return turns;
+}
+
 const NO_START: readonly TurnState[] = ["not_saved", "dropped"];
 const HAS_END: readonly TurnState[] = ["ready", "stand_in"];
 

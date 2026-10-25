@@ -1,0 +1,161 @@
+import {
+  addComment,
+  MAX_COMMENTS,
+  type CommentSource,
+  type ReplyComment,
+} from "./reply-comment-format.ts";
+
+export type TrayStorage = {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+};
+
+export type TrayAdd =
+  | { kind: "added" }
+  | { kind: "full"; message: string }
+  | { kind: "unsaved"; message: string };
+
+const PREFIX = "zenro.reply-comments:";
+const NONE: readonly ReplyComment[] = [];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function readSource(value: unknown): CommentSource | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const { path, from, to } = value;
+
+  return typeof path === "string" && typeof from === "number" && typeof to === "number"
+    ? { path, from, to }
+    : null;
+}
+
+function readComment(value: unknown): ReplyComment | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const { id, quote, comment } = value;
+
+  if (typeof id !== "string" || typeof quote !== "string" || typeof comment !== "string") {
+    return null;
+  }
+
+  return { id, quote, comment, source: readSource(value["source"]) };
+}
+
+/* storage is untrusted: bad rows are dropped */
+export function parseStored(raw: string | null): readonly ReplyComment[] {
+  if (raw === null) {
+    return NONE;
+  }
+
+  try {
+    const value: unknown = JSON.parse(raw);
+
+    if (!Array.isArray(value)) {
+      return NONE;
+    }
+
+    return value
+      .map(readComment)
+      .filter((item) => item !== null)
+      .slice(0, MAX_COMMENTS);
+  } catch {
+    return NONE;
+  }
+}
+
+export function createTrayStore(storage: TrayStorage) {
+  const cache = new Map<string, { raw: string | null; list: readonly ReplyComment[] }>();
+  const listeners = new Map<string, Set<() => void>>();
+
+  function read(conversationId: string): readonly ReplyComment[] {
+    let raw: string | null = null;
+
+    try {
+      raw = storage.getItem(PREFIX + conversationId);
+    } catch {
+      return NONE;
+    }
+
+    const hit = cache.get(conversationId);
+
+    if (hit && hit.raw === raw) {
+      return hit.list;
+    }
+
+    const list = parseStored(raw);
+
+    cache.set(conversationId, { raw, list });
+    return list;
+  }
+
+  function notify(conversationId: string): void {
+    for (const listener of listeners.get(conversationId) ?? []) {
+      listener();
+    }
+  }
+
+  function write(conversationId: string, list: readonly ReplyComment[]): void {
+    if (list.length === 0) {
+      storage.removeItem(PREFIX + conversationId);
+    } else {
+      storage.setItem(PREFIX + conversationId, JSON.stringify(list));
+    }
+
+    notify(conversationId);
+  }
+
+  return {
+    read,
+    add(conversationId: string, next: ReplyComment): TrayAdd {
+      const result = addComment(read(conversationId), next);
+
+      if (result.kind === "full") {
+        return result;
+      }
+
+      try {
+        write(conversationId, result.list);
+      } catch (failure) {
+        console.error("zenro: could not save a reply comment", failure);
+        return { kind: "unsaved", message: "This browser could not save the comment." };
+      }
+
+      return { kind: "added" };
+    },
+    remove(conversationId: string, id: string): void {
+      write(
+        conversationId,
+        read(conversationId).filter((item) => item.id !== id),
+      );
+    },
+    clear(conversationId: string): void {
+      write(conversationId, NONE);
+    },
+    subscribe(conversationId: string, listener: () => void): () => void {
+      const set = listeners.get(conversationId) ?? new Set();
+
+      set.add(listener);
+      listeners.set(conversationId, set);
+
+      return () => {
+        set.delete(listener);
+      };
+    },
+    /* another tab changed the key */
+    changed(key: string | null): void {
+      for (const conversationId of listeners.keys()) {
+        if (key === null || key === PREFIX + conversationId) {
+          notify(conversationId);
+        }
+      }
+    },
+  };
+}

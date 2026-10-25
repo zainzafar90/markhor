@@ -14,6 +14,7 @@ import { QueueBanner } from "../queue/queue-banner.tsx";
 import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
 import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
 import { TodoPanel } from "../todo/todo-panel.tsx";
+import { ReplyCommentPopover } from "../markdown/reply-comment-popover.tsx";
 import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
@@ -68,6 +69,7 @@ function ConversationView(props: {
       <FindContext value={find}>
         <ChatHarnessContext value={summary?.harness ?? null}>
           <TranscriptView store={store} find={find} />
+          <ReplyCommentPopover store={store} />
         </ChatHarnessContext>
       </FindContext>
       <TerminalWarning conversationId={props.conversationId} />

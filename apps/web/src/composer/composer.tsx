@@ -17,6 +17,7 @@ import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { ComposerBar } from "./composer-bar.tsx";
 import { ComposerContext } from "./composer-context.tsx";
+import { ReplyCommentTray } from "./reply-comment-tray.tsx";
 import { composerKeyDown } from "./composer-keydown.ts";
 import { usePromptHistory } from "./history/use-prompt-history.ts";
 import { ComposerMenuPopover } from "./menu/composer-menu-popover.tsx";
@@ -100,6 +101,7 @@ export function Composer(props: {
       {...intake.drop}
     >
       <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
+      <ReplyCommentTray conversationId={props.conversationId} />
       <AttachmentStrip conversationId={props.conversationId} tiles={tiles} />
       <label htmlFor={inputId} className="visually-hidden">
         Message

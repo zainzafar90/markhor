@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { isSendable, isUploading } from "../attachments/attachment-tile.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { Harness } from "../contract/harness-contract.ts";
+import { foldComments, sendTooLong } from "../reply-comments/reply-comment-format.ts";
+import {
+  registerCommentSender,
+  replyTray,
+  useReplyComments,
+} from "../reply-comments/use-reply-comments.ts";
 import { chooseSend, defaultMode, type SteerMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
 import { useComposerSteer, type ComposerSteer } from "../steer/use-composer-steer.ts";
@@ -27,6 +33,8 @@ export type ComposerSubmit = {
   stop(): void;
 };
 
+const TOO_LONG = "Too long to send. Remove a comment or shorten the text.";
+
 /* queue, steer or say why not; never both */
 export function useComposerSubmit(input: {
   store: TranscriptStore;
@@ -44,21 +52,24 @@ export function useComposerSubmit(input: {
   const setting = useSteerMode();
   const mode = defaultMode(setting, useNewestAwaiting(store) !== null);
   const [error, setError] = useState<string | null>(null);
+  const comments = useReplyComments(conversationId);
+  const text = foldComments(draft.text, comments);
   const sendable = tiles.filter(isSendable);
   const uploading = tiles.some(isUploading);
   const offline = connection === "offline";
   const steer = useComposerSteer({
     store,
     harness: input.harness,
-    text: draft.text,
+    text,
     staged: tiles.length,
-    onStored: (text) => {
-      if (draft.read() === text) {
+    onStored: (stored) => {
+      if (foldComments(draft.read(), replyTray.read(conversationId)) === stored) {
         draft.set("");
+        replyTray.clear(conversationId);
       }
     },
   });
-  const hasContent = draft.text.trim() !== "" || sendable.length > 0;
+  const hasContent = draft.text.trim() !== "" || comments.length > 0 || sendable.length > 0;
   const canSend = hasContent && environment !== null && (!uploading || offline);
 
   function queue(): void {
@@ -66,8 +77,13 @@ export function useComposerSubmit(input: {
       return;
     }
 
+    if (sendTooLong(text)) {
+      setError(TOO_LONG);
+      return;
+    }
+
     const images = sendable.some((tile) => tile.kind === "image");
-    const result = sendChatMessage(session, store, draft.text, input.model, {
+    const result = sendChatMessage(session, store, text, input.model, {
       attachments: sendable.map((tile) => tile.id),
       images_as_files: input.imagesAsFiles && images,
     });
@@ -79,17 +95,23 @@ export function useComposerSubmit(input: {
 
     session.staging.take(conversationId);
     draft.set("");
+    replyTray.clear(conversationId);
     setError(null);
     steer.clear();
   }
 
   /* the text stays until the server stored it */
   function runSteer(runId: string): void {
+    if (sendTooLong(text)) {
+      setError(TOO_LONG);
+      return;
+    }
+
     setError(null);
-    void steer.steer(runId, draft.text, input.model);
+    void steer.steer(runId, text, input.model);
   }
 
-  return {
+  const result: ComposerSubmit = {
     canSend,
     waiting: uploading && !offline ? "Send waits for the uploads to finish." : null,
     error,
@@ -129,4 +151,16 @@ export function useComposerSubmit(input: {
       }
     },
   };
+  const latest = useRef(result);
+
+  useLayoutEffect(() => {
+    latest.current = result;
+  });
+
+  useLayoutEffect(
+    () => registerCommentSender(conversationId, () => latest.current.submit(false)),
+    [conversationId],
+  );
+
+  return result;
 }
