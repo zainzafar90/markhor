@@ -1,7 +1,10 @@
-import { useMemo, type ReactElement } from "react";
+import { use, useEffect, useMemo, type ReactElement } from "react";
 
 import type { DiffFile } from "../contract/git-contract.ts";
 import { CaretIcon } from "../art/icon.tsx";
+import { FileLink } from "../file-links/file-link.tsx";
+import { resolveFileRef, type FileRef } from "../file-links/file-link-scan.ts";
+import { FileLinksContext } from "../file-links/file-links-context.ts";
 import { patchLines } from "./diff-patch.ts";
 import { patchNote } from "./diff-summary.ts";
 
@@ -12,8 +15,18 @@ const STATUS_MARK: Record<DiffFile["status"], string> = {
   renamed: "R",
 };
 
+/* a listed file only; the list is the chat's own */
+function useDiffFileRef(path: string): FileRef | null {
+  const links = use(FileLinksContext);
+  const index = links?.index ?? null;
+
+  useEffect(() => links?.want(), [links]);
+
+  return useMemo(() => (index === null ? null : resolveFileRef(path, index)), [index, path]);
+}
+
 /* text nodes only; patches are never parsed as HTML */
-function PatchView(props: { text: string }): ReactElement {
+function PatchView(props: { text: string; file: FileRef | null }): ReactElement {
   const lines = useMemo(() => patchLines(props.text), [props.text]);
 
   return (
@@ -24,7 +37,13 @@ function PatchView(props: { text: string }): ReactElement {
             {line.oldNo ?? ""}
           </span>
           <span className="diff-no tabular" role="cell">
-            {line.newNo ?? ""}
+            {props.file && line.newNo !== null ? (
+              <FileLink fileRef={{ ...props.file, line: line.newNo }} className="diff-no-link">
+                {line.newNo}
+              </FileLink>
+            ) : (
+              (line.newNo ?? "")
+            )}
           </span>
           <span className="diff-text" role="cell">
             {line.kind === "add" && <span className="visually-hidden">added: </span>}
@@ -44,34 +63,42 @@ export function DiffFileView(props: {
 }): ReactElement {
   const { file } = props;
   const note = patchNote(file.patch);
+  const ref = useDiffFileRef(file.path);
 
   return (
     <section className="diff-file" id={`diff-${file.path}`}>
-      <button
-        type="button"
-        className="diff-file-head"
-        aria-expanded={props.open}
-        onClick={() => props.onToggle(!props.open)}
-      >
-        <span className="diff-caret">
-          <CaretIcon />
-        </span>
-        <span className={`diff-status diff-status-${file.status}`} title={file.status}>
-          {STATUS_MARK[file.status]}
-        </span>
-        <span className="diff-path">
-          {file.old_path && <span className="muted">{file.old_path} → </span>}
-          {file.path}
-        </span>
-        {file.additions !== null && (
-          <span className="diff-counts tabular">
-            <span className="diff-add">+{file.additions}</span>
-            <span className="diff-del">−{file.deletions ?? 0}</span>
+      <div className="diff-file-bar">
+        <button
+          type="button"
+          className="diff-file-head"
+          aria-expanded={props.open}
+          onClick={() => props.onToggle(!props.open)}
+        >
+          <span className="diff-caret">
+            <CaretIcon />
           </span>
+          <span className={`diff-status diff-status-${file.status}`} title={file.status}>
+            {STATUS_MARK[file.status]}
+          </span>
+          <span className="diff-path">
+            {file.old_path && <span className="muted">{file.old_path} → </span>}
+            {file.path}
+          </span>
+          {file.additions !== null && (
+            <span className="diff-counts tabular">
+              <span className="diff-add">+{file.additions}</span>
+              <span className="diff-del">−{file.deletions ?? 0}</span>
+            </span>
+          )}
+        </button>
+        {ref && (
+          <FileLink fileRef={ref} className="diff-file-open">
+            Open
+          </FileLink>
         )}
-      </button>
+      </div>
       {props.open && note !== null && <p className="diff-note">{note}</p>}
-      {props.open && file.patch.kind === "text" && <PatchView text={file.patch.text} />}
+      {props.open && file.patch.kind === "text" && <PatchView text={file.patch.text} file={ref} />}
     </section>
   );
 }

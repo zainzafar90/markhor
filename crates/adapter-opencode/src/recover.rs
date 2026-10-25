@@ -81,8 +81,7 @@ impl Driver {
     }
 
     /* how this turn's own run shows up */
-    pub fn expect(&mut self, request: &TurnRequest, stopped_run: bool) {
-        self.normalizer.await_start = stopped_run;
+    pub fn expect(&mut self, request: &TurnRequest) {
         self.prompt_id = (!request.compacts()).then(|| prompt_message_id(request.run_id));
     }
 

@@ -3,6 +3,7 @@ use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBui
 
 use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
+use crate::window::external::may_open_outside;
 
 const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
 const FIRST_ROWS_PROBE: &str = include_str!("first-rows-probe.js");
@@ -26,7 +27,7 @@ fn allowed(app: &AppHandle, url: &Url) -> bool {
 }
 
 fn open_outside(url: &Url) {
-    if !matches!(url.scheme(), "http" | "https" | "mailto") {
+    if !may_open_outside(url) {
         log::warn!("refused to open a {} link", url.scheme());
         return;
     }
