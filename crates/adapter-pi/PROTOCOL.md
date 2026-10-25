@@ -17,7 +17,20 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   `agent_end`). `agent_settled.aborted` exists since 1.1.0. The final assistant `message_end` is
   authoritative: `stopReason` `error` fails the turn, `aborted` interrupts it.
 - pi writes the session file once it holds a user message. A resumed turn whose `sessionFile`
-  is missing is refused: `--session-id` would silently start an empty session.
+  is missing and whose `messageCount` is 0 (pi died before saving, or the file was removed) goes
+  on in the empty session pi opened under the same id, after a `context_lost` notice, so the chat
+  is not stuck resuming a file that will never exist. A missing file with earlier messages is
+  refused.
+- Before a cold spawn the adapter runs `pi --version` (cached per binary path and mtime, 5 s
+  limit) and refuses pi older than 0.99.0 with an update message; an unreadable version runs.
+- A run whose `message_end` failed is classified from pi's error text (rate or usage limit,
+  overloaded, signed out, context full); pi aborting on its own is `aborted`. pi's stderr tail
+  (secrets redacted) and exit status go into the error of a turn whose pi exited on its own.
+- Frames and history lines are parsed leniently: lone UTF-16 surrogates become U+FFFD and null
+  fields read as absent, so a final `message_end` is never dropped.
+- The silence limit is six times longer while a tool started by `tool_execution_start` has no
+  `tool_execution_end`. `auto_retry_start` shows one "retrying" notice from attempt 3, and
+  attempts past 8 no longer count as output.
 - Interrupt is native: `clear_queue`, then `abort` (it answers once idle). No answer within the
   grace period: SIGTERM, then SIGKILL to the process group, as with the other adapters.
 - pi starts shell tools in their own process groups (`detached: true` in `core/tools/bash.js`).
@@ -39,9 +52,10 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   (no 1 h split there).
 - History for `reconcile`: `<agent dir>/sessions/--<cwd with / as ->--/<time>_<id>.jsonl`, or
   `PI_CODING_AGENT_SESSION_DIR`, or a `sessionDir` in project then global `settings.json`.
-  The agent dir is `PI_CODING_AGENT_DIR` or `~/.pi/agent`. The saved user text is the receipt
-  text, or on a first turn with references the server's `Reference (read-only): …` lines and a
-  blank line before it. Any other prompt pi saved since dispatch makes the verdict `Unknown`,
+  The agent dir is `PI_CODING_AGENT_DIR` or `~/.pi/agent`. pi's prompt takes no
+  client id, so the match is by text: the server passes exactly what was sent (older runs: the
+  receipt text, matched with or without the `Reference (read-only): …` lines). A `/compact` run
+  is `Completed` when a `compaction` entry was saved at or after dispatch, else `Unknown`. Any other prompt pi saved since dispatch makes the verdict `Unknown`,
   never `NotStarted`; so does another prompt after the match, or a match saved in the 5 s
   clock slack before dispatch (an earlier turn never answers for this one while the clock
   only moves forward; see Known gaps).
@@ -89,5 +103,5 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   `Infinity` into `null`, read as no timer.
 - `reconcile` reads the file in append order; branches made later in pi's TUI are not followed.
 - pi turns a provider's missing cache counts into 0, so those zeros can't be told from unknown.
-- The pi version is not checked; pi older than 0.99.0 (no `disposition`) may hang on
-  extension commands until the silence watchdog.
+- A warm pi is not version-checked again; one upgraded underneath a parked process keeps running
+  the old version until it is replaced.

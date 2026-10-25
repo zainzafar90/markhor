@@ -1,8 +1,7 @@
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
-use zenro_contract::ids::NativeSessionId;
 use zenro_contract::usage::{TokenCounts, UsageCompleteness, UsageScope};
 
-use crate::fake_pi::{collect, ended, fake, fake_with, fast_timeouts, group_gone};
+use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone};
 
 #[tokio::test]
 async fn a_turn_streams_text_and_reasoning_then_completes() {
@@ -143,11 +142,11 @@ async fn a_refused_prompt_fails_and_a_handled_one_completes() {
     let handled_events = collect(&mut handled_turn).await;
 
     assert_eq!(
-        refused_events,
-        [AdapterEvent::Ended {
+        *ended(&refused_events),
+        AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
             error: Some("pi refused the prompt: No API key for anthropic".into()),
-        }]
+        }
     );
     assert_eq!(
         handled_events,
@@ -155,43 +154,5 @@ async fn a_refused_prompt_fails_and_a_handled_one_completes() {
             status: TurnEndStatus::Completed,
             error: None,
         }]
-    );
-}
-
-#[tokio::test]
-async fn resuming_needs_pi_to_have_the_saved_session() {
-    let missing = fake("turn", "text-turn.jsonl");
-    let saved_file = missing.root.path().join("saved.jsonl");
-
-    std::fs::write(&saved_file, "{\"type\":\"session\"}\n").unwrap();
-
-    let saved = fake_with("turn", "text-turn.jsonl", Some(&saved_file));
-    let request = missing.request(true, None);
-    let NativeSessionId(id) = request.native_session_id.clone();
-
-    let (_a, mut lost) = missing.start(fast_timeouts(), request);
-    let (_b, mut kept) = saved.start(fast_timeouts(), saved.request(true, None));
-    let lost_events = collect(&mut lost).await;
-    let kept_events = collect(&mut kept).await;
-
-    assert_eq!(
-        lost_events,
-        [AdapterEvent::Ended {
-            status: TurnEndStatus::Failed,
-            error: Some(format!(
-                "pi has no saved session {id}; resuming would lose the earlier context"
-            )),
-        }]
-    );
-    assert!(
-        !missing.logged("stdin").contains("\"prompt\""),
-        "no prompt sent"
-    );
-    assert_eq!(
-        ended(&kept_events),
-        &AdapterEvent::Ended {
-            status: TurnEndStatus::Completed,
-            error: None,
-        }
     );
 }

@@ -1,4 +1,5 @@
 use serde_json::{Value, json};
+use zenro_contract::wire_repair::parse_lenient;
 
 pub const STATE_ID: &str = "zenro-state";
 pub const COMMANDS_ID: &str = "zenro-commands";
@@ -22,7 +23,7 @@ pub enum Frame {
 }
 
 pub fn parse_frame(line: &str) -> Result<Frame, serde_json::Error> {
-    let body: Value = serde_json::from_str(line)?;
+    let body = parse_lenient(line)?;
     let kind = text_at(&body, "/type").to_owned();
 
     let frame = match kind.as_str() {
