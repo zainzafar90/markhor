@@ -1,0 +1,6 @@
+{"events": [
+  {"emit": "session.execution.started", "data": {"sessionID": "{{session}}"}},
+  {"emit": "session.text.delta", "data": {"sessionID": "{{session}}", "assistantMessageID": "msg_a_{{session}}", "ordinal": 0, "delta": "Working"}},
+  {"sleep": 0.3},
+  {"stop": true}
+]}

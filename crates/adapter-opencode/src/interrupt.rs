@@ -1,8 +1,14 @@
-use tokio::time::Instant;
+use std::time::Duration;
 
+use tokio::task::JoinSet;
+use tokio::time::{Instant, timeout};
+
+use crate::api::SessionApi;
 use crate::approval_api::SKIPPED;
 use crate::approval_drive::{cancel, reply};
 use crate::drive::Driver;
+
+const CHILD_STOP: Duration = Duration::from_secs(10);
 
 impl Driver {
     pub(crate) fn on_interrupt_signal(&mut self, sender_alive: bool) {
@@ -40,6 +46,7 @@ impl Driver {
             .drain()
             .map(|(id, form)| (id, form.session))
             .collect();
+        let children: Vec<String> = self.normalizer.children.iter().cloned().collect();
 
         /* pending asks are settled first */
         tokio::spawn(async move {
@@ -55,6 +62,8 @@ impl Driver {
                 Ok(interrupted) => tracing::debug!(interrupted, "opencode interrupt answered"),
                 Err(error) => tracing::warn!(%error, "opencode interrupt failed"),
             }
+
+            stop_children(&api, children).await;
         });
     }
 
@@ -62,5 +71,28 @@ impl Driver {
         if self.facts.prompt_accepted && !self.live.is_gone() {
             self.send_interrupt();
         }
+    }
+}
+
+/* background sub-agents outlive their parent's stop */
+async fn stop_children(api: &SessionApi, children: Vec<String>) {
+    let mut stops = JoinSet::new();
+
+    for child in children {
+        let api = api.clone();
+
+        stops.spawn(async move { (api.interrupt_session(&child).await, child) });
+    }
+
+    let all = async {
+        while let Some(joined) = stops.join_next().await {
+            if let Ok((Err(error), child)) = joined {
+                tracing::debug!(%error, %child, "opencode sub-agent interrupt failed");
+            }
+        }
+    };
+
+    if timeout(CHILD_STOP, all).await.is_err() {
+        tracing::warn!("stopping opencode sub-agents timed out");
     }
 }

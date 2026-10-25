@@ -33,6 +33,9 @@ pub struct Timeouts {
     pub interrupt_grace: Duration,
     /* a completed end waits for sent steers */
     pub steer_hold: Duration,
+    /* no event, not even a heartbeat */
+    pub quiet: Duration,
+    pub server_idle: Duration,
 }
 
 impl Default for Timeouts {
@@ -43,6 +46,8 @@ impl Default for Timeouts {
             silence: Duration::from_secs(600),
             interrupt_grace: Duration::from_secs(5),
             steer_hold: Duration::from_secs(30),
+            quiet: Duration::from_secs(45),
+            server_idle: Duration::from_secs(600),
         }
     }
 }
@@ -64,7 +69,7 @@ impl OpenCodeAdapter {
             binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
             timeouts,
             shutdown,
-            server: ServerSlot::new(timeouts.start),
+            server: ServerSlot::new(timeouts.start, timeouts.server_idle),
         }
     }
 
