@@ -1,61 +1,58 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::git::{PublishBody, PublishReply};
-use zenro_contract::ids::{ConversationId, ProjectId};
+use zenro_contract::git_action::{GitActionKind, GitPhase};
+use zenro_contract::git_status::PrSummary;
+use zenro_contract::ids::ConversationId;
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::Worktree;
+use zenro_contract::worktree::{Worktree, WorktreeKind};
 
-use crate::command::receipt::parse_uuid;
+use crate::git::branch_guard::require_confirmed;
+use crate::git::chat::{Chat, GitCtx};
+use crate::git::gh::{create_github_repo, open_pr, require_gh};
+use crate::git::message::checked_message;
+use crate::git::pr_body::pr_body;
+use crate::git::pr_read::find_pr;
+use crate::git::progress::phase;
 use crate::git::publish_record::{branch_record, record_published};
-use crate::git::publish_steps::{
-    ahead_of, check_out, commit_all, create_github_repo, existing_pr, open_pr, push, require_gh,
-};
-use crate::git::repo::{commit_of, has_remote, origin_url, require_repo};
+use crate::git::publish_steps::{ahead_of, check_out, commit_all, push};
+use crate::git::remote::{push_remote, remote_url};
+use crate::git::repo::{commit_of, current_branch, has_remote, require_repo};
 use crate::op_error::OpError;
-use crate::store::handle::Store;
-use crate::worktree::row::live_worktree_of;
+use crate::worktree::add::branch_for;
 
-const MAX_MESSAGE_CHARS: usize = 10_000;
-
-struct Chat {
-    title: String,
-    project: PathBuf,
-    project_id: ProjectId,
-    running: bool,
-    worktree: Option<Worktree>,
-}
+const ACTION: GitActionKind = GitActionKind::Publish;
 
 /* each step skips itself when already done */
 pub async fn publish_chat(
-    store: &Store,
+    ctx: GitCtx<'_>,
     conversation_id: ConversationId,
     body: PublishBody,
 ) -> Result<PublishReply, OpError> {
     let message = checked_message(body.message)?;
-    let chat = store
-        .read(move |conn| load_chat(conn, conversation_id))
-        .await?;
-
-    if chat.running {
-        return Err(OpError::rejected(
-            ErrorCode::RunActive,
-            "wait for the run to finish",
-        ));
-    }
+    let (chat, _guard) = ctx.begin(conversation_id).await?;
 
     require_repo(&chat.project).await?;
+    confirm_switch(&chat, body.confirmed).await?;
 
-    let worktree = match chat.worktree {
+    let worktree = match chat.worktree.clone() {
         Some(worktree) => worktree,
-        None => branch_record(store, conversation_id, chat.project_id, &chat.project).await?,
+        None => {
+            let recorded = branch_record(ctx.store, chat.id, chat.project_id, &chat.project);
+
+            recorded.await?
+        }
     };
     let dir = PathBuf::from(&worktree.path);
 
     require_repo(&dir).await?;
-    check_out(&dir, &worktree.branch).await?;
 
-    let committed = commit_all(&dir, message.as_deref(), &chat.title).await?;
+    let moved = check_out(&dir, &worktree.branch);
+
+    phase(ctx.store, chat.id, ACTION, GitPhase::Branch, moved).await?;
+
+    let commit_step = commit_all(&dir, message.as_deref(), &chat.title);
+    let committed = phase(ctx.store, chat.id, ACTION, GitPhase::Commit, commit_step).await?;
 
     if ahead_of(&dir, &worktree.base_branch, &worktree.branch).await? == 0 {
         return Err(OpError::rejected(
@@ -69,30 +66,10 @@ pub async fn publish_chat(
     } else {
         Some(create_github_repo(&chat.project).await?)
     };
-    let pushed = push(&dir, &worktree.branch).await?;
-    let pr = match origin_url(&dir).await? {
-        Some(url) if url.contains("github.com") => {
-            require_gh(&dir).await?;
-
-            let found = existing_pr(&dir, &worktree.branch).await?;
-            let body = message.unwrap_or_default();
-
-            Some(match found {
-                Some(pr) => pr,
-                None => {
-                    open_pr(
-                        &dir,
-                        &worktree.branch,
-                        &worktree.base_branch,
-                        &chat.title,
-                        &body,
-                    )
-                    .await?
-                }
-            })
-        }
-        _ => None,
-    };
+    let remote = remote_of(&dir, &worktree.branch).await?;
+    let sending = push(&dir, &remote, &worktree.branch);
+    let pushed = phase(ctx.store, chat.id, ACTION, GitPhase::Push, sending).await?;
+    let pr = pr_step(ctx, &chat, &dir, &worktree, &remote).await?;
     let commit = commit_of(&dir, &worktree.branch).await?;
     let pr_url = pr.as_ref().map(|pr| pr.url.clone());
     let pr_number = pr.as_ref().map(|pr| pr.number);
@@ -103,11 +80,18 @@ pub async fn publish_chat(
         || pr_number != worktree.pr_number;
 
     if changed {
-        record_published(store, &worktree, commit.clone(), pr_url.clone(), pr_number).await?;
+        record_published(
+            ctx.store,
+            &worktree,
+            commit.clone(),
+            pr_url.clone(),
+            pr_number,
+        )
+        .await?;
     }
 
     Ok(PublishReply {
-        environment_id: store.meta().environment_id,
+        environment_id: ctx.env(),
         conversation_id,
         worktree_id: worktree.worktree_id,
         branch: worktree.branch,
@@ -118,43 +102,73 @@ pub async fn publish_chat(
     })
 }
 
-fn checked_message(message: Option<String>) -> Result<Option<String>, OpError> {
-    let Some(message) = message else {
-        return Ok(None);
-    };
-    let message = message.trim();
+/* publish may move the project folder's branch; the user says yes first */
+async fn confirm_switch(chat: &Chat, confirmed: bool) -> Result<(), OpError> {
+    let own_folder = chat
+        .worktree
+        .as_ref()
+        .is_some_and(|worktree| worktree.kind == WorktreeKind::Folder);
 
-    if message.is_empty() || message.chars().count() > MAX_MESSAGE_CHARS {
-        return Err(OpError::invalid("message must be 1 to 10000 characters"));
+    if own_folder {
+        return Ok(());
     }
 
-    Ok(Some(message.to_owned()))
+    let own = chat
+        .worktree
+        .as_ref()
+        .map_or_else(|| branch_for(chat.id), |worktree| worktree.branch.clone());
+    let current = current_branch(&chat.project).await?;
+
+    if current.as_deref() == Some(own.as_str()) {
+        return Ok(());
+    }
+
+    let from = current.as_deref().unwrap_or("a detached HEAD");
+    let question = format!(
+        "Publish will switch {} from {from} to {own}. Continue?",
+        chat.project.display()
+    );
+
+    require_confirmed(confirmed, question)
 }
 
-fn load_chat(conn: &Connection, id: ConversationId) -> Result<Chat, OpError> {
-    let row: Option<(String, Option<String>, Option<String>, bool)> = conn
-        .query_row(
-            "SELECT c.title, c.project_id, p.path,
-                 EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-                         AND s.status IN ('dispatching', 'running'))
-             FROM conversations c LEFT JOIN projects p ON p.project_id = c.project_id
-             WHERE c.conversation_id = ?1",
-            params![id.to_string()],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
-        )
-        .optional()?;
-    let Some((title, project_id, project, running)) = row else {
-        return Err(OpError::not_found("conversation not found"));
-    };
-    let (Some(project_id), Some(project)) = (project_id, project) else {
-        return Err(OpError::invalid("publish needs a chat in a project"));
-    };
+async fn remote_of(dir: &Path, branch: &str) -> Result<String, OpError> {
+    push_remote(dir, branch)
+        .await?
+        .ok_or_else(|| OpError::invalid("the repository has no remote to push to"))
+}
 
-    Ok(Chat {
-        title,
-        project: PathBuf::from(project),
-        project_id: ProjectId(parse_uuid(&project_id)?),
-        running,
-        worktree: live_worktree_of(conn, id)?,
-    })
+/* a PR only where the remote is GitHub */
+async fn pr_step(
+    ctx: GitCtx<'_>,
+    chat: &Chat,
+    dir: &Path,
+    worktree: &Worktree,
+    remote: &str,
+) -> Result<Option<PrSummary>, OpError> {
+    let on_github = remote_url(dir, remote)
+        .await?
+        .is_some_and(|url| url.contains("github.com"));
+
+    if !on_github {
+        return Ok(None);
+    }
+
+    require_gh(dir).await?;
+
+    let found = find_pr(dir, &worktree.branch)
+        .await?
+        .filter(|pr| pr.state != Some(zenro_contract::git_status::PrState::Closed));
+
+    if found.is_some() {
+        return Ok(found);
+    }
+
+    let (base, branch, title) = (&worktree.base_branch, &worktree.branch, &chat.title);
+    let text = pr_body(dir, base, branch, title).await?;
+    let opening = open_pr(dir, branch, base, title, &text);
+
+    phase(ctx.store, chat.id, ACTION, GitPhase::Pr, opening)
+        .await
+        .map(Some)
 }

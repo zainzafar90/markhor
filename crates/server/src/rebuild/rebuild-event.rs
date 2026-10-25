@@ -33,12 +33,16 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
 
     let row = EventRow::from(&envelope, conversation);
 
-    if !matches!(envelope.event, Event::ConversationMarked(_)) {
+    if !matches!(
+        envelope.event,
+        Event::ConversationMarked(_) | Event::GitProgress(_)
+    ) {
         touch_conversation(conn, conversation, &envelope.at)?;
     }
 
     match envelope.event {
         Event::ConversationMarked(marks) => save_marks(conn, conversation, &marks),
+        Event::GitProgress(_) => Ok(()),
         Event::ConversationImported(imported) => {
             adopt_native_id(conn, conversation, &imported.native_session_id)?;
             record_import(conn, conversation, &imported, &envelope.at)

@@ -12,6 +12,8 @@ pub mod favourite_routes;
 pub mod file_routes;
 #[path = "find-routes.rs"]
 pub mod find_routes;
+#[path = "git-action-routes.rs"]
+pub mod git_action_routes;
 #[path = "git-routes.rs"]
 pub mod git_routes;
 #[path = "import-routes.rs"]

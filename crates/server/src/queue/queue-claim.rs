@@ -30,17 +30,20 @@ const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
     AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id
                     AND a.status IN ('dispatching', 'running'))";
 
-pub fn ready_conversations(conn: &Connection) -> Result<Vec<ConversationId>, OpError> {
+/* each with its folder, which a git action may hold */
+pub fn ready_conversations(conn: &Connection) -> Result<Vec<(ConversationId, String)>, OpError> {
     let sql = format!(
-        "SELECT DISTINCT q.conversation_id FROM command_states q
+        "SELECT DISTINCT q.conversation_id, c.cwd FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id WHERE {READY}"
     );
     let mut statement = conn.prepare_cached(&sql)?;
-    let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+    let rows = statement.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get(1)?)))?;
     let mut ready = Vec::new();
 
     for row in rows {
-        ready.push(ConversationId(parse_uuid(&row?)?));
+        let (id, cwd) = row?;
+
+        ready.push((ConversationId(parse_uuid(&id)?), cwd));
     }
 
     Ok(ready)
