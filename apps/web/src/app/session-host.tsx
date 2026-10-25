@@ -18,6 +18,7 @@ import { forgetPushDevice } from "../push/push-device.ts";
 import { readPushRecord } from "../push/push-record.ts";
 import { usePushDevice } from "../push/use-push-device.ts";
 import { AppShell } from "../shell/app-shell.tsx";
+import { applyTodoEvent } from "../todo/use-todo-list.ts";
 import { AppSessionContext } from "./app-context.tsx";
 import { createAppSession, type AppSession } from "./app-session.ts";
 
@@ -57,6 +58,11 @@ export function SessionHost(props: {
         storage: spec.storage,
         clock: browserClock,
         onConversationsChanged: (event) => {
+          if (event?.type === "run.todos") {
+            applyTodoEvent(queryClient, key, event);
+            return;
+          }
+
           /* phone push already covers this server */
           const pushed = spec.ref.current && readPushRecord(deviceStorage()) !== null;
 

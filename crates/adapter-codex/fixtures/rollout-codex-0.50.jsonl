@@ -1,0 +1,16 @@
+{"timestamp":"2026-10-20T09:00:00.000Z","type":"session_meta","payload":{"id":"__ID__","timestamp":"2026-10-20T09:00:00.000Z","cwd":"__CWD__","originator":"codex_cli_rs","cli_version":"0.50.0","instructions":null,"source":"cli","model_provider":"openai","git":{"commit_hash":"abc","branch":"main"}}}
+{"timestamp":"2026-10-20T09:00:01.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<user_instructions>\nbe terse\n</user_instructions>"}]}}
+{"timestamp":"2026-10-20T09:00:01.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>\n  <cwd>/x</cwd>\n</environment_context>"}]}}
+{"timestamp":"2026-10-20T09:00:02.000Z","type":"turn_context","payload":{"cwd":"__CWD__","approval_policy":"on-request","model":"gpt-5-codex"}}
+{"timestamp":"2026-10-20T09:00:02.000Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Rename the config loader"}]}}
+{"timestamp":"2026-10-20T09:00:02.000Z","type":"event_msg","payload":{"type":"user_message","message":"Rename the config loader","images":[]}}
+{"timestamp":"2026-10-20T09:00:03.000Z","type":"response_item","payload":{"type":"reasoning","id":"rs_1","summary":[{"type":"summary_text","text":"thinking"}],"content":null,"encrypted_content":"xxx"}}
+{"timestamp":"2026-10-20T09:00:03.000Z","type":"event_msg","payload":{"type":"agent_reasoning","text":"thinking"}}
+{"timestamp":"2026-10-20T09:00:04.000Z","type":"response_item","payload":{"type":"function_call","name":"shell","arguments":"{\"command\":[\"ls\"]}","call_id":"call_1"}}
+{"timestamp":"2026-10-20T09:00:05.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call_1","output":"{\"output\":\"a\\nb\"}"}}
+{"timestamp":"2026-10-20T09:00:06.000Z","type":"event_msg","payload":{"type":"agent_message","message":"Renamed it to load_settings."}}
+{"timestamp":"2026-10-20T09:00:06.000Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Renamed it to load_settings."}]}}
+{"timestamp":"2026-10-20T09:00:07.000Z","type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{}}}
+garbage line
+{"timestamp":"2026-10-20T09:00:08.000Z","type":"event_msg","payload":{"type":"user_message","message":"Also update the docs","images":[]}}
+{"timestamp":"2026-10-20T09:00:09.000Z","type":"event_msg","payload":{"type":"agent_message","message":"Docs updated."}}

@@ -54,6 +54,14 @@ test("an edit without a readable path counts as an edit, not an invented file", 
   assert.equal(summarizeTools(blocks), "Edited 1 file · made 1 edit");
 });
 
+test("every agent's to-do tool reads as a todo update, never as a file write", () => {
+  const blocks = ["update_plan", "TodoWrite", "todowrite", "TaskCreate"].map((name, index) =>
+    tool(String(index), name, "{}"),
+  );
+
+  assert.equal(summarizeTools(blocks), "Updated todos");
+});
+
 test("a group summary ignores unrelated streaming text, so chunks never reread members", () => {
   const blocks = createBlockIndex();
   const members = ["tool:r:1", "tool:r:2"];

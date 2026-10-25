@@ -89,7 +89,7 @@ fn judge_history(bytes: &[u8], truncated: bool, turn: &Turn<'_>, window_start: i
     judge(&entries, turn, window_start)
 }
 
-fn find_session_file(root: &Path, session: &str) -> io::Result<Option<PathBuf>> {
+pub(crate) fn find_session_file(root: &Path, session: &str) -> io::Result<Option<PathBuf>> {
     let projects = match std::fs::read_dir(root.join("projects")) {
         Ok(projects) => projects,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),

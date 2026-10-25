@@ -144,3 +144,11 @@ export async function writeReport(root: string, report: Report): Promise<[string
 
   return [jsonPath, markdownPath];
 }
+
+export function logGates(gates: readonly Gate[]): void {
+  for (const gate of gates) {
+    console.log(
+      `${gate.pass ? "pass" : "FAIL"} ${gate.scenario} ${gate.name}: ${gate.measured} (${gate.target})`,
+    );
+  }
+}

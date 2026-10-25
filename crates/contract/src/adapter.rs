@@ -13,6 +13,7 @@ use crate::project::ReferenceDir;
 use crate::question::{AgentQuestion, AnswerItem};
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
 use crate::run_end::{EndReason, RunNotice};
+use crate::session_store::SessionStore;
 use crate::usage::Usage;
 use crate::usage_limits::{LimitsSource, ObservedLimits};
 use crate::warm::{WarmActivity, WarmRelease, released};
@@ -188,5 +189,10 @@ pub trait Adapter: Send + Sync {
     /* reported: during turns or by probe_limits */
     fn limits_source(&self) -> LimitsSource {
         LimitsSource::Unsupported
+    }
+
+    /* the agent's own session files; None: cannot list */
+    fn sessions(&self) -> Option<&dyn SessionStore> {
+        None
     }
 }
