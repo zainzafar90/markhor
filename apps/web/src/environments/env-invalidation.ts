@@ -17,6 +17,7 @@ const GIT_EVENTS = new Set<ZenroEvent["type"]>([
   "worktree.created",
   "worktree.state_changed",
   "worktree.published",
+  "git.progress",
 ]);
 
 /* dispatch_unknown runs never emit run.ended */
@@ -48,7 +49,12 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
   }
 
   if (GIT_EVENTS.has(event.type)) {
-    keys.push(["env", envKey, "worktrees"], ["env", envKey, "diff"], archivedKey(envKey));
+    keys.push(
+      ["env", envKey, "worktrees"],
+      ["env", envKey, "diff"],
+      ["env", envKey, "git-status"],
+      archivedKey(envKey),
+    );
   }
 
   if (WARM_EVENTS.has(event.type)) {

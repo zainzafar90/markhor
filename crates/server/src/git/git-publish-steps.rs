@@ -2,18 +2,10 @@ use std::path::Path;
 
 use zenro_contract::reply::ErrorCode;
 
-use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, ToolError, failure, run, run_ok};
+use crate::git::action_run::{git_step, refuse};
+use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, failure, run};
 use crate::git::repo::{branch_exists, current_branch, git};
 use crate::op_error::OpError;
-
-pub struct PullRequest {
-    pub url: String,
-    pub number: u64,
-}
-
-async fn publish_git(dir: &Path, args: &[&str]) -> Result<String, ToolError> {
-    run_ok(Tool::Git, dir, args, PUBLISH_STEP).await
-}
 
 pub async fn check_out(dir: &Path, branch: &str) -> Result<(), OpError> {
     if current_branch(dir).await?.as_deref() == Some(branch) {
@@ -26,7 +18,7 @@ pub async fn check_out(dir: &Path, branch: &str) -> Result<(), OpError> {
         &["checkout", "-b", branch]
     };
 
-    publish_git(dir, args).await?;
+    git_step(dir, args).await?;
 
     Ok(())
 }
@@ -51,8 +43,8 @@ pub async fn commit_all(dir: &Path, message: Option<&str>, title: &str) -> Resul
         None => template(title, &status),
     };
 
-    publish_git(dir, &["add", "-A"]).await?;
-    publish_git(dir, &["commit", "-q", "-m", &message]).await?;
+    git_step(dir, &["add", "-A"]).await?;
+    git_step(dir, &["commit", "-q", "-m", &message]).await?;
 
     Ok(true)
 }
@@ -76,99 +68,16 @@ pub async fn ahead_of(dir: &Path, base: &str, branch: &str) -> Result<u32, OpErr
     })
 }
 
-/* gh installed and logged in, checked lazily */
-pub async fn require_gh(dir: &Path) -> Result<(), OpError> {
-    let status = run(Tool::Gh, dir, &["auth", "status"], READ_STEP).await?;
-
-    if !status.success {
-        return Err(OpError::rejected(
-            ErrorCode::GhLoggedOut,
-            "gh is not logged in on this server; run gh auth login there",
-        ));
-    }
-
-    Ok(())
-}
-
-/* a private repo named after the folder */
-pub async fn create_github_repo(project: &Path) -> Result<String, OpError> {
-    require_gh(project).await?;
-
-    let name = project
-        .file_name()
-        .and_then(|name| name.to_str())
-        .ok_or_else(|| OpError::invalid("the project folder has no usable name"))?;
-    let args = [
-        "repo",
-        "create",
-        name,
-        "--private",
-        "--source",
-        ".",
-        "--remote",
-        "origin",
-    ];
-    let out = run_ok(Tool::Gh, project, &args, PUBLISH_STEP).await?;
-
-    Ok(out.lines().last().unwrap_or("").trim().to_owned())
-}
-
 /* true when something was sent */
-pub async fn push(dir: &Path, branch: &str) -> Result<bool, OpError> {
-    let args = ["push", "--porcelain", "-u", "origin", branch];
+pub async fn push(dir: &Path, remote: &str, branch: &str) -> Result<bool, OpError> {
+    let args = ["push", "--porcelain", "-u", remote, branch];
     let output = run(Tool::Git, dir, &args, PUBLISH_STEP).await?;
 
     if output.success {
         return Ok(!output.stdout.contains("[up to date]"));
     }
 
-    if output.stdout.contains("[rejected]") || output.stderr.contains("[rejected]") {
-        return Err(OpError::rejected(
-            ErrorCode::PushRejected,
-            "the remote has commits this branch lacks; pull or rebase first",
-        ));
-    }
-
-    Err(failure(Tool::Git, &args, &output).into())
-}
-
-pub async fn existing_pr(dir: &Path, branch: &str) -> Result<Option<PullRequest>, OpError> {
-    let args = ["pr", "view", branch, "--json", "url,number,state"];
-    let output = run(Tool::Gh, dir, &args, PUBLISH_STEP).await?;
-
-    if !output.success {
-        return Ok(None);
-    }
-
-    let value: serde_json::Value = serde_json::from_str(&output.stdout)
-        .map_err(|error| OpError::rejected(ErrorCode::GitFailed, format!("gh pr view: {error}")))?;
-
-    if value["state"] == "CLOSED" {
-        return Ok(None);
-    }
-
-    let url = value["url"].as_str().unwrap_or_default().to_owned();
-    let number = value["number"].as_u64().unwrap_or_default();
-
-    Ok((number > 0).then_some(PullRequest { url, number }))
-}
-
-pub async fn open_pr(
-    dir: &Path,
-    branch: &str,
-    base: &str,
-    title: &str,
-    body: &str,
-) -> Result<PullRequest, OpError> {
-    let args = [
-        "pr", "create", "--head", branch, "--base", base, "--title", title, "--body", body,
-    ];
-
-    run_ok(Tool::Gh, dir, &args, PUBLISH_STEP).await?;
-
-    existing_pr(dir, branch)
-        .await?
-        .ok_or_else(|| OpError::rejected(ErrorCode::GitFailed, "gh made the PR but cannot find it"))
+    Err(refuse(Tool::Git, dir, &args, &output).await)
 }
 
 #[cfg(test)]

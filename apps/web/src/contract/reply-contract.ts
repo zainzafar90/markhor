@@ -34,6 +34,13 @@ export const ERROR_CODES = [
   "gh_logged_out",
   "git_failed",
   "git_timeout",
+  "git_auth_failed",
+  "hook_failed",
+  "git_identity_missing",
+  "detached_head",
+  "behind_upstream",
+  "confirm_required",
+  "git_busy",
   "settings_conflict",
   "peer_unreachable",
   "peer_rejected",
@@ -53,6 +60,8 @@ export type ErrorReply = {
   environment_id: string | null;
   error: ErrorCode;
   message: string;
+  /* redacted tail of hook or git output */
+  detail?: string;
 };
 
 export type OkReply = { environment_id: string };
@@ -84,12 +93,13 @@ export function readAcceptedReply(value: unknown): AcceptedReply {
 }
 
 export function readErrorReply(value: unknown): ErrorReply {
-  const reply = readExact(value, "error", ["environment_id", "error", "message"]);
+  const reply = readExact(value, "error", ["environment_id", "error", "message"], ["detail"]);
 
   return {
     environment_id: readNullableUuid(reply, "environment_id"),
     error: reply.oneOf("error", ERROR_CODES),
     message: reply.str("message"),
+    ...(reply.raw("detail") === undefined ? {} : { detail: reply.str("detail") }),
   };
 }
 

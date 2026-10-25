@@ -29,6 +29,10 @@ mod event_status;
 #[path = "folder-files.rs"]
 pub mod folder_files;
 pub mod git;
+#[path = "git-action.rs"]
+pub mod git_action;
+#[path = "git-status.rs"]
+pub mod git_status;
 pub mod harness;
 pub mod ids;
 #[path = "model-favourites.rs"]

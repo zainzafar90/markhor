@@ -45,3 +45,15 @@ test("a lost reply is unknown, not a failure", () => {
   assert.match(copy, /No reply from mac \(request timed out\)/);
   assert.match(copy, /may have gone through/);
 });
+
+const copy = (code: ErrorCode, text = "x") => workspaceErrorCopy(rejected(code, text), MAC);
+
+test("the new git classes read as fixed sentences, never raw output", () => {
+  assert.match(copy("git_auth_failed", "ghp_x"), /refused for credentials on mac/);
+  assert.doesNotMatch(copy("git_auth_failed", "ghp_x"), /ghp_x/);
+  assert.match(copy("hook_failed", "lint"), /^A git hook stopped this/);
+  assert.match(copy("git_identity_missing"), /user name or email on mac/);
+  assert.equal(copy("detached_head"), "HEAD is detached. Switch to a branch first.");
+  assert.match(copy("behind_upstream"), /Pull or rebase first/);
+  assert.equal(copy("confirm_required", "Continue?"), "Continue?");
+});

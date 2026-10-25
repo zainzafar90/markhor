@@ -30,22 +30,8 @@ mod composer;
 #[path = "conversation/conversation-module.rs"]
 mod conversation;
 
-mod dispatch {
-    #[path = "active-runs.rs"]
-    pub mod active_runs;
-    #[path = "dispatch-outcome.rs"]
-    pub mod outcome;
-    #[path = "dispatch-pump.rs"]
-    pub mod pump;
-    #[path = "recovering-conversations.rs"]
-    pub mod recovering;
-    #[path = "turn-references.rs"]
-    pub mod references;
-    #[path = "dispatch-run.rs"]
-    pub mod run;
-    #[path = "dispatch-scheduler.rs"]
-    pub mod scheduler;
-}
+#[path = "dispatch/dispatch-module.rs"]
+mod dispatch;
 
 mod history {
     #[path = "active-run.rs"]
@@ -195,6 +181,8 @@ mod server_app;
 mod server_running;
 #[path = "server-start.rs"]
 mod server_start;
+#[path = "server-start-error.rs"]
+mod server_start_error;
 
 pub use adapter_select::{Adapters, select_adapters};
 pub use admin_cli::{AdminCommand, run_admin};

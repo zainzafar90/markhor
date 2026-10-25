@@ -11,6 +11,7 @@ pub struct ApiError {
     pub environment_id: Option<EnvironmentId>,
     pub code: ErrorCode,
     pub message: String,
+    pub detail: Option<String>,
     pub retry_after_secs: Option<u64>,
 }
 
@@ -24,6 +25,7 @@ impl ApiError {
             environment_id,
             code,
             message: message.into(),
+            detail: None,
             retry_after_secs: None,
         }
     }
@@ -34,7 +36,14 @@ impl ApiError {
 
     pub fn from_op(environment_id: EnvironmentId, error: OpError) -> Self {
         match error {
-            OpError::Rejected { code, message } => Self::new(Some(environment_id), code, message),
+            OpError::Rejected {
+                code,
+                message,
+                detail,
+            } => Self {
+                detail,
+                ..Self::new(Some(environment_id), code, message)
+            },
             OpError::Persistence(detail) => {
                 tracing::error!(%detail, "persistence failed; outcome unknown to client");
 
@@ -56,6 +65,7 @@ impl IntoResponse for ApiError {
             environment_id: self.environment_id,
             error: self.code,
             message: self.message,
+            detail: self.detail,
         };
         let mut response = (status, Json(body)).into_response();
 

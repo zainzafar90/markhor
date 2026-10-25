@@ -1,0 +1,42 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "folder": "/home/zain/projects/zenro-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
+  "branch": "zenro/00000000c001",
+  "base_branch": "main",
+  "default_branch": "main",
+  "detached": false,
+  "no_commits": false,
+  "remote": "origin",
+  "upstream": "origin/zenro/00000000c001",
+  "ahead": 2,
+  "behind": 1,
+  "uncommitted": 3,
+  "unpushed": 2,
+  "files": [
+    {
+      "path": "src/app.ts",
+      "old_path": null,
+      "status": "modified"
+    },
+    {
+      "path": "src/new.ts",
+      "old_path": "src/old.ts",
+      "status": "renamed"
+    },
+    {
+      "path": "notes.md",
+      "old_path": null,
+      "status": "added"
+    }
+  ],
+  "files_truncated": false,
+  "pr": {
+    "number": 12,
+    "url": "https://github.com/zain/zenro-site/pull/12",
+    "state": "open",
+    "checks": "failing"
+  },
+  "pr_unavailable": null,
+  "fetch": "done"
+}
