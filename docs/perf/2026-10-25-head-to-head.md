@@ -1,5 +1,25 @@
 # Head-to-head: Zenro vs T3 vs Zeron (this Mac, 2026-10-25)
 
+> **Correction (2026-10-25, later the same day).** The first sampler double-counted memory for apps with two or more
+> processes: macOS `footprint` prints a "Summary Footprint" line after the per-process lines, and both were summed.
+> Every multi-process number below the correction table (Zeron, T3, the Chrome and WebKit windows, the five-chat peaks)
+> is about 2× too high; single-process numbers (Zenro's server) were fine. The sampler is fixed and the idle numbers were
+> re-measured (`head-to-head/fixed/`, `remeasure-idle.sh`, median of the last 30 s, one run). The five-chat peaks were
+> not re-run; halve them as a rough guide.
+
+## Corrected idle footprint
+
+| | Server or engine | UI | Total standalone | Extra if Chrome is already open |
+|---|---|---|---|---|
+| **Zenro, WebKit window (Tauri-style)** | 2.9 MiB | 157 MiB (empty WebKit window 70) | **~160 MiB** | — |
+| **Zenro, Chrome** | 2.9 MiB | Chrome window 443 MiB (empty Chrome 367; page ≈ 76) | ~446 MiB | **~79 MiB** |
+| **T3, Chrome** | 269 MiB | Chrome window 813 MiB (page ≈ 446) | ~1,082 MiB | **~715 MiB** |
+| **Zeron, native** | — | — | **~218 MiB** (UI + engine) | — |
+
+So a Tauri build of Zenro idles below Zeron (≈160 vs ≈218 MiB), and far below T3. The agent-session findings (T3 and
+Zeron keep each chat's Claude process and its MCP servers warm for 30 minutes; Zenro's warm chats are capped) are
+unaffected by the counting bug, but their GB figures were double-counted too.
+
 Same Mac, same agent (Claude Code, Opus 5.5), same prompt ("Explain this repository's structure in about 300
 words.") in the same project (a copy of dtolnay/semver). Plan: `2026-10-25-head-to-head-plan.md`. Raw CSVs and the
 sampler are in `head-to-head/`.

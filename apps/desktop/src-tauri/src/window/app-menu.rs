@@ -1,0 +1,134 @@
+use tauri::menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::{AppHandle, Manager, Runtime};
+
+use crate::shell::state::Shell;
+use crate::tray::menu::{NEW_WINDOW, OPEN, QUIT, STATUS};
+use crate::window::actions::{Zoom, new_window, open_chat, zoom};
+use crate::window::main::focus_or_open;
+use crate::window::quit::request_quit;
+
+const SETTINGS: &str = "app-settings";
+const ZOOM_IN: &str = "zoom-in";
+const ZOOM_OUT: &str = "zoom-out";
+const ZOOM_RESET: &str = "zoom-reset";
+
+fn item<R: Runtime>(
+    app: &AppHandle<R>,
+    id: &str,
+    text: &str,
+    keys: &str,
+) -> tauri::Result<MenuItem<R>> {
+    MenuItem::with_id(app, id, text, true, Some(keys))
+}
+
+/* web app owns ⌘N ⌘K ⌘F ⌘digits */
+pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    let separator = || PredefinedMenuItem::separator(app);
+    let about = AboutMetadata {
+        name: Some("Zenro".to_owned()),
+        ..AboutMetadata::default()
+    };
+    let app_menu = Submenu::with_items(
+        app,
+        "Zenro",
+        true,
+        &[
+            &PredefinedMenuItem::about(app, Some("About Zenro"), Some(about))?,
+            &separator()?,
+            &item(app, SETTINGS, "Settings…", "CmdOrCtrl+,")?,
+            &separator()?,
+            &PredefinedMenuItem::hide(app, None)?,
+            &PredefinedMenuItem::hide_others(app, None)?,
+            &PredefinedMenuItem::show_all(app, None)?,
+            &separator()?,
+            &item(app, QUIT, "Quit Zenro", "CmdOrCtrl+Q")?,
+        ],
+    )?;
+    let edit = Submenu::with_items(
+        app,
+        "Edit",
+        true,
+        &[
+            &PredefinedMenuItem::undo(app, None)?,
+            &PredefinedMenuItem::redo(app, None)?,
+            &separator()?,
+            &PredefinedMenuItem::cut(app, None)?,
+            &PredefinedMenuItem::copy(app, None)?,
+            &PredefinedMenuItem::paste(app, None)?,
+            &PredefinedMenuItem::select_all(app, None)?,
+        ],
+    )?;
+    let view = Submenu::with_items(
+        app,
+        "View",
+        true,
+        &[
+            &item(app, ZOOM_RESET, "Actual Size", "CmdOrCtrl+0")?,
+            &item(app, ZOOM_IN, "Zoom In", "CmdOrCtrl+=")?,
+            &item(app, ZOOM_OUT, "Zoom Out", "CmdOrCtrl+-")?,
+            &separator()?,
+            &PredefinedMenuItem::fullscreen(app, None)?,
+        ],
+    )?;
+    let window = Submenu::with_items(
+        app,
+        "Window",
+        true,
+        &[
+            &item(app, NEW_WINDOW, "New Window", "CmdOrCtrl+Shift+N")?,
+            &PredefinedMenuItem::minimize(app, None)?,
+            &PredefinedMenuItem::maximize(app, Some("Zoom"))?,
+            &separator()?,
+            &PredefinedMenuItem::close_window(app, None)?,
+        ],
+    )?;
+
+    Menu::with_items(app, &[&app_menu, &edit, &view, &window])
+}
+
+fn open_settings(app: &AppHandle) {
+    let path = app.state::<Shell>().settings_path.clone();
+    let opened = std::process::Command::new("/usr/bin/open")
+        .arg("-t")
+        .arg(&path)
+        .spawn();
+
+    if let Err(error) = opened {
+        log::warn!("cannot open {}: {error}", path.display());
+    }
+}
+
+fn first_waiting(app: &AppHandle) -> Option<String> {
+    let shell = app.state::<Shell>();
+    let inner = shell.lock();
+
+    inner
+        .tray
+        .counts
+        .as_ref()?
+        .waiting
+        .first()
+        .map(|item| item.conversation_id.clone())
+}
+
+pub fn on_menu_event(app: &AppHandle, event: MenuEvent) {
+    match event.id().as_ref() {
+        OPEN => {
+            if let Err(error) = focus_or_open(app) {
+                log::warn!("{error}");
+            }
+        }
+        STATUS => {
+            if let Some(id) = first_waiting(app) {
+                open_chat(app, &id);
+            }
+        }
+        NEW_WINDOW => new_window(app),
+        QUIT => request_quit(app),
+        SETTINGS => open_settings(app),
+        ZOOM_IN => zoom(app, Zoom::In),
+        ZOOM_OUT => zoom(app, Zoom::Out),
+        ZOOM_RESET => zoom(app, Zoom::Reset),
+        _ => {}
+    }
+}
