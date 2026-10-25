@@ -5,6 +5,7 @@ import { ConnectionNotice } from "../connection/connection-status.tsx";
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { FileLinksProvider } from "../file-links/file-links-provider.tsx";
+import { TurnDiffLinkProvider } from "../git/turn-diff-link.tsx";
 import { BrokenSends } from "../send/broken-sends.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
@@ -105,7 +106,9 @@ export function MainContent(props: MainContentProps): ReactElement {
     <AppSessionContext.Provider value={session}>
       {selected !== null && workspace ? (
         <FileLinksProvider envKey={workspace.envKey} conversationId={selected}>
-          {body}
+          <TurnDiffLinkProvider conversationId={selected} onOpenDiff={props.panel.openDiff}>
+            {body}
+          </TurnDiffLinkProvider>
         </FileLinksProvider>
       ) : (
         body
