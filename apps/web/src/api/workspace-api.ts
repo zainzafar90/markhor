@@ -16,6 +16,7 @@ import type {
   UpdateProject,
 } from "../contract/project-contract.ts";
 import type { OkReply } from "../contract/reply-contract.ts";
+import type { TurnDiffReply, TurnList, TurnUntil } from "../contract/turn-diff-contract.ts";
 import type { RemoveWorktreeReply, WorktreeList } from "../contract/worktree-contract.ts";
 import type { ApiResult } from "./zenro-api.ts";
 
@@ -41,6 +42,13 @@ export type WorkspaceApi = {
   listWorktrees(projectId: string | null): Promise<ApiResult<WorktreeList>>;
   removeWorktree(worktreeId: string): Promise<ApiResult<RemoveWorktreeReply>>;
   getDiff(conversationId: string): Promise<ApiResult<DiffReply>>;
+  /* stored rows only; no git runs */
+  getTurnDiffs(conversationId: string): Promise<ApiResult<TurnList>>;
+  getTurnDiff(
+    conversationId: string,
+    runId: string,
+    until: TurnUntil,
+  ): Promise<ApiResult<TurnDiffReply>>;
   publish(conversationId: string, body: PublishBody): Promise<ApiResult<PublishReply>>;
   /* local read; never waits on the network */
   gitStatus(conversationId: string): Promise<ApiResult<GitStatusReply>>;

@@ -1,3 +1,4 @@
+import type { DiffFile } from "../contract/git-contract.ts";
 import type { MockApi } from "./mock-api.ts";
 import { seedConversation, type SeedTurn } from "./mock-seed.ts";
 import {
@@ -6,6 +7,7 @@ import {
   seedDiff,
   seedDirs,
   seedProject,
+  seedTurnDiffs,
   textFile,
   worktreeOf,
 } from "./workspace/mock-workspace-seed.ts";
@@ -20,6 +22,15 @@ const HERO_TURNS: SeedTurn[] = [
       "Added `src/components/hero.tsx` using the card grid from the reference folder, wired it " +
       "into `src/pages/index.tsx`, and dropped the old banner. The testimonials JSON grew a lot; " +
       "it's in the diff but too large to show inline.",
+  },
+  {
+    prompt: "Add the hero image and the testimonials, then commit and pull main.",
+    tool: true,
+    reply: "Added `public/hero.png` and `data/testimonials.json`, committed, and pulled main.",
+  },
+  {
+    prompt: "Tighten the hero heading copy.",
+    reply: "Shortened the heading and kept the card grid as it was.",
   },
 ];
 
@@ -80,41 +91,55 @@ export function seedVpsProjects(api: MockApi, extra: number): VpsProjects {
   return { zenro, site, notes };
 }
 
+const HEAD_MOVE = {
+  from: "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  to: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+};
+
 function heroDiff(api: MockApi, conversationId: string): void {
-  seedDiff(api, conversationId, [
-    textFile("src/components/hero.tsx", {
-      remove: [],
-      add: [
-        "export function Hero(): ReactElement {",
-        "  return (",
-        '    <Section className="hero">',
-        "      <h1>Work on four projects at once.</h1>",
-        "      <CardGrid cards={HERO_CARDS} />",
-        "    </Section>",
-        "  );",
-        "}",
-      ],
-    }),
-    textFile("src/pages/index.tsx", {
-      remove: ["import { Banner } from '../components/banner';", "  <Banner />"],
-      add: ["import { Hero } from '../components/hero';", "  <Hero />"],
-    }),
-    {
-      path: "public/hero.png",
-      old_path: null,
-      status: "added",
-      additions: null,
-      deletions: null,
-      patch: { kind: "binary" },
-    },
-    {
-      path: "src/data/testimonials.json",
-      old_path: "data/testimonials.json",
-      status: "renamed",
-      additions: 9000,
-      deletions: 0,
-      patch: { kind: "too_large", bytes: 412_000 },
-    },
+  const hero = textFile("src/components/hero.tsx", {
+    remove: [],
+    add: [
+      "export function Hero(): ReactElement {",
+      "  return (",
+      '    <Section className="hero">',
+      "      <h1>Work on four projects at once.</h1>",
+      "      <CardGrid cards={HERO_CARDS} />",
+      "    </Section>",
+      "  );",
+      "}",
+    ],
+  });
+  const page = textFile("src/pages/index.tsx", {
+    remove: ["import { Banner } from '../components/banner';", "  <Banner />"],
+    add: ["import { Hero } from '../components/hero';", "  <Hero />"],
+  });
+  const image: DiffFile = {
+    path: "public/hero.png",
+    old_path: null,
+    status: "added",
+    additions: null,
+    deletions: null,
+    patch: { kind: "binary" },
+  };
+  const data: DiffFile = {
+    path: "src/data/testimonials.json",
+    old_path: "data/testimonials.json",
+    status: "renamed",
+    additions: 9000,
+    deletions: 0,
+    patch: { kind: "too_large", bytes: 412_000 },
+  };
+  const heading = textFile("src/components/hero.tsx", {
+    remove: ["      <h1>Work on four projects at once.</h1>"],
+    add: ["      <h1>Four projects. One window.</h1>"],
+  });
+
+  seedDiff(api, conversationId, [hero, page, image, data]);
+  seedTurnDiffs(api, conversationId, [
+    { files: [hero, page] },
+    { files: [image, data], headMoved: HEAD_MOVE },
+    { files: [heading] },
   ]);
 }
 

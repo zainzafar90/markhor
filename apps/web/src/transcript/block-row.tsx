@@ -4,6 +4,7 @@ import type { Block } from "../contract/block-contract.ts";
 import { isRecoveredText } from "../contract/block-ids.ts";
 import { CompactionDivider } from "../context/compaction-divider.tsx";
 import { withoutSecrets } from "../errors/error-secrets.ts";
+import { TurnChanges } from "../git/turn-changes-row.tsx";
 import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { canVeil, veilStream } from "../markdown/stream-veil.ts";
@@ -129,7 +130,12 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <ToolBlock block={block} />;
     }
     case "run_status": {
-      return <RunStatus store={props.store} block={block} />;
+      return (
+        <>
+          <RunStatus store={props.store} block={block} />
+          <TurnChanges conversationId={props.store.conversationId} runId={block.run_id} />
+        </>
+      );
     }
     case "approval": {
       return (
