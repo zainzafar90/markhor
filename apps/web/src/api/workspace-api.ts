@@ -17,6 +17,7 @@ import type {
 } from "../contract/project-contract.ts";
 import type { OkReply } from "../contract/reply-contract.ts";
 import type { TurnDiffReply, TurnList, TurnUntil } from "../contract/turn-diff-contract.ts";
+import type { TurnPatchReply } from "../contract/turn-patch-contract.ts";
 import type { RemoveWorktreeReply, WorktreeList } from "../contract/worktree-contract.ts";
 import type { ApiResult } from "./zenro-api.ts";
 
@@ -24,6 +25,13 @@ export type ProjectQuery = { q: string; cursor: string | null };
 
 /* path is relative to the environment's home */
 export type BrowseQuery = { path: string; q: string; cursor: string | null };
+
+/* a now scope names the tree its list was made from */
+export type TurnPatchRequest = {
+  path: string;
+  oldPath: string | null;
+  tree: string | null;
+};
 
 export type WorkspaceApi = {
   listProjects(query: ProjectQuery): Promise<ApiResult<ProjectList>>;
@@ -49,6 +57,14 @@ export type WorkspaceApi = {
     runId: string,
     until: TurnUntil,
   ): Promise<ApiResult<TurnDiffReply>>;
+  /* one file's patch for a scope; abortable when the file scrolls away */
+  getTurnPatch(
+    conversationId: string,
+    runId: string,
+    until: TurnUntil,
+    file: TurnPatchRequest,
+    signal?: AbortSignal,
+  ): Promise<ApiResult<TurnPatchReply>>;
   publish(conversationId: string, body: PublishBody): Promise<ApiResult<PublishReply>>;
   /* local read; never waits on the network */
   gitStatus(conversationId: string): Promise<ApiResult<GitStatusReply>>;

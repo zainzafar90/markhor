@@ -6,7 +6,7 @@ use serde_json::json;
 use zenro_contract::git::{DIFF_FILE_CAP, DIFF_FILE_PATCH_CAP_BYTES};
 
 use support::checkpoint::{digest, rig, turn, two_turns, write};
-use support::turn_diff::{diff_ok, file, paths, turn_diff, turns};
+use support::turn_diff::{diff_ok, file, patch_of, paths, turn_diff, turns};
 use support::workspace::{error_code, git};
 
 #[tokio::test]
@@ -37,21 +37,20 @@ async fn a_turn_diff_is_its_start_tree_against_its_end_tree() {
     let (first, second) = two_turns(&rig).await;
     let before = digest(&rig.repo);
     let one = diff_ok(&rig, first, "end").await;
-    let two = diff_ok(&rig, second, "end").await;
 
     assert_eq!(paths(&one), ["README.md", "new.txt"]);
     assert_eq!(
-        file(&one, "README.md")["patch"]["text"],
+        patch_of(&rig, first, "end", "README.md").await["text"],
         "@@ -1 +1 @@\n-hello\n+turn one\n"
     );
     assert_eq!(file(&one, "new.txt")["status"], "added");
     assert_eq!(
-        file(&one, "new.txt")["patch"]["text"],
+        patch_of(&rig, first, "end", "new.txt").await["text"],
         "@@ -0,0 +1 @@\n+made by the agent\n",
         "an untracked file the agent made shows as added with content"
     );
     assert_eq!(
-        file(&two, "README.md")["patch"]["text"],
+        patch_of(&rig, second, "end", "README.md").await["text"],
         "@@ -1 +1 @@\n-turn one\n+turn two\n"
     );
     assert_eq!(
@@ -76,12 +75,17 @@ async fn binary_and_too_large_files_read_as_in_the_chat_diff() {
     .await;
     let diff = diff_ok(&rig, run, "end").await;
 
+    assert_eq!(file(&diff, "logo.png")["binary"], json!(true));
+    assert_eq!(file(&diff, "logo.png")["additions"], json!(null));
+    assert_eq!(file(&diff, "big.txt")["too_large"], json!(true));
     assert_eq!(
-        file(&diff, "logo.png")["patch"],
+        patch_of(&rig, run, "end", "logo.png").await,
         json!({ "kind": "binary" })
     );
-    assert_eq!(file(&diff, "logo.png")["additions"], json!(null));
-    assert_eq!(file(&diff, "big.txt")["patch"]["kind"], "too_large");
+    assert_eq!(
+        patch_of(&rig, run, "end", "big.txt").await["kind"],
+        "too_large"
+    );
 }
 
 #[tokio::test]

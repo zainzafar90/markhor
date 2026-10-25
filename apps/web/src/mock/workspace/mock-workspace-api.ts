@@ -11,6 +11,7 @@ import { mockGitBranches, mockGitStatus } from "./mock-git-status.ts";
 import { cloneMockProject, removeMockProject, updateMockProject } from "./mock-project-changes.ts";
 import { createMockProject, listMockProjects, openMockProject } from "./mock-projects.ts";
 import { mockTurnDiff, mockTurnList } from "./mock-turn-diff.ts";
+import { mockTurnPatch } from "./mock-turn-patch.ts";
 import { listMockWorktrees, removeMockWorktree } from "./mock-worktrees.ts";
 
 type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
@@ -40,6 +41,8 @@ export function mockWorkspaceApi(journal: MockJournal, read: Run, write: Run): W
     getTurnDiffs: (conversationId) => read(() => mockTurnList(journal, conversationId)),
     getTurnDiff: (conversationId, runId, until) =>
       read(() => mockTurnDiff(journal, conversationId, runId, until)),
+    getTurnPatch: (conversationId, runId, until, file) =>
+      read(() => mockTurnPatch(journal, conversationId, runId, until, file)),
     publish: (conversationId, body) => write(() => mockPublish(journal, conversationId, body)),
     gitStatus: (conversationId) => read(() => mockGitStatus(journal, conversationId, false)),
     gitRefresh: (conversationId) => write(() => mockGitStatus(journal, conversationId, true)),

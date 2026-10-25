@@ -7,6 +7,7 @@ import { openChat, playTurns, withHomeRepo } from "./scenario-checkpoints.ts";
 import type { Artifacts } from "./bench-server.ts";
 
 export const BIG_TURN_FILES = 200;
+const EDIT_LINES = 25;
 
 export type Timed = { ms: number; bytes: number; body: unknown };
 
@@ -15,8 +16,11 @@ export type TurnDiffsResult = {
   turns: number;
   rows: Timed[];
   bigTurn: Timed[];
-  /* the same replies with every patch cut out */
-  bigTurnListBytes: number;
+  /* the first file's patch, read against the list's tree */
+  firstPatch: Timed[];
+  /* what the 200 patches add up to; the old reply carried all of them */
+  bigTurnPatchBytes: number;
+  bigTurnPatchLines: number;
   soFar: Timed[];
 };
 
@@ -57,11 +61,38 @@ function lastRun(rows: Timed): string {
   return last.run_id;
 }
 
-function listBytes(diff: Timed): number {
-  const reply = diff.body as { files: Record<string, unknown>[] };
-  const bare = { ...reply, files: reply.files.map(({ patch: _patch, ...rest }) => rest) };
+type Listed = { files: { path: string }[]; tree: string };
 
-  return Buffer.byteLength(JSON.stringify(bare));
+function patchPath(chat: string, run: string, list: Listed, file: string): string {
+  const query = new URLSearchParams({ to: "now", path: file, tree: list.tree });
+
+  return `/v1/conversations/${chat}/turn-diffs/${run}/patch?${query}`;
+}
+
+/* real edits: a block of lines per file, so patches are multi-line like an agent's */
+function editBlock(path: string): string {
+  return Array.from({ length: EDIT_LINES }, (_, at) => `// edit ${at} made to ${path} in one turn\n`).join("");
+}
+
+/* every patch once; proves the list's files all have a multi-line patch behind them */
+async function allPatches(
+  server: ZenroServer,
+  chat: string,
+  run: string,
+  list: Listed,
+): Promise<{ bytes: number; lines: number }> {
+  let bytes = 0;
+  let lines = 0;
+
+  for (const { path } of list.files) {
+    const read = await timed(server, patchPath(chat, run, list, path));
+    const text = (read.body as { patch: { text: string } }).patch.text;
+
+    bytes += read.bytes;
+    lines += text.split("\n").length - 1;
+  }
+
+  return { bytes, lines };
 }
 
 /* S22: stored rows, a 200-file turn read, and "so far" on the big repo */
@@ -90,18 +121,31 @@ export async function runTurnDiffs(
         await Promise.all(
           paths
             .slice(0, BIG_TURN_FILES)
-            .map((path) => appendFile(join(repo, path), "// many files\n")),
+            .map((path) => appendFile(join(repo, path), editBlock(path))),
         );
 
         /* edits land between turns, so a 200-file read is the span since the last start */
         const bigTurn = await many(server, `${base}/turn-diffs/${run}?to=now`, sizes.reads);
+
+        const list = bigTurn[0]?.body as Listed;
+        const first = list.files[0]?.path ?? "";
+        const firstPatch = await many(server, patchPath(chat, run, list, first), sizes.reads);
+        const patches = await allPatches(server, chat, run, list);
+
+        if (list.files.length < BIG_TURN_FILES || patches.lines < list.files.length * EDIT_LINES) {
+          throw new Error(
+            `S22 needs ${BIG_TURN_FILES} multi-line patches, got ${list.files.length} files and ${patches.lines} lines`,
+          );
+        }
 
         return {
           files: sizes.files,
           turns: sizes.turns,
           rows,
           bigTurn,
-          bigTurnListBytes: listBytes(bigTurn[0] as Timed),
+          firstPatch,
+          bigTurnPatchBytes: patches.bytes,
+          bigTurnPatchLines: patches.lines,
           soFar,
         };
       } finally {

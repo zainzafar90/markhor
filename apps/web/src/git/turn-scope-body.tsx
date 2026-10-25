@@ -4,20 +4,31 @@ import type { ReactElement } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { TurnSummary, TurnUntil } from "../contract/turn-diff-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
+import type { ChatSpan } from "./diff-scope.ts";
 import { TurnDiffBody } from "./turn-diff-body.tsx";
-import { turnUnavailable } from "./turn-diff-text.ts";
+import { chatLabel, HONEST_LABEL, NOW_LABEL, turnUnavailable } from "./turn-diff-text.ts";
 import { turnDiffQuery } from "./use-turn-diffs.ts";
 
-/* one turn, or a span of turns: unavailable states say so before any request */
+function labelOf(until: TurnUntil, chat: ChatSpan | undefined): string {
+  if (chat !== undefined) {
+    return chatLabel(chat);
+  }
+
+  return until.kind === "now" ? NOW_LABEL : HONEST_LABEL;
+}
+
+/* one turn, a span of turns, or the whole chat: unavailable states say so before any request */
 export function TurnScopeBody(props: {
   conversationId: string;
   envLabel: string;
   turn: TurnSummary;
   until: TurnUntil;
+  chat?: ChatSpan;
 }): ReactElement {
-  const { turn, until } = props;
+  const { turn, until, chat } = props;
   const session = useAppSession();
-  const unavailable = until.kind === "now" ? null : turnUnavailable(turn);
+  /* a chat span only needs the first start saved; the server says if it is not */
+  const unavailable = until.kind === "now" || chat !== undefined ? null : turnUnavailable(turn);
   const query = useQuery({
     ...turnDiffQuery(session, props.conversationId, turn.run_id, until),
     enabled: unavailable === null,
@@ -40,7 +51,14 @@ export function TurnScopeBody(props: {
           {workspaceErrorCopy(load.result, { envLabel: props.envLabel })}
         </p>
       )}
-      {load?.kind === "ok" && <TurnDiffBody diff={load.diff} />}
+      {load?.kind === "ok" && (
+        <TurnDiffBody
+          conversationId={props.conversationId}
+          envLabel={props.envLabel}
+          diff={load.diff}
+          label={labelOf(until, chat)}
+        />
+      )}
     </>
   );
 }

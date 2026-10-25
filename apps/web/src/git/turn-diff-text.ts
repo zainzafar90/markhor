@@ -1,4 +1,5 @@
 import type { HeadMove, TurnSummary } from "../contract/turn-diff-contract.ts";
+import type { ChatSpan } from "./diff-scope.ts";
 
 /* the folder, not the agent, is what a checkpoint sees */
 export const HONEST_LABEL =
@@ -6,6 +7,15 @@ export const HONEST_LABEL =
 
 export const NOW_LABEL =
   "Changes in the folder since this turn started. May include edits not made by the agent.";
+
+/* a running turn has no end yet; an idle chat stops at a stored one */
+export function chatLabel(span: ChatSpan): string {
+  const base = "Changes in the folder from this chat's first turn";
+
+  return span.endsAt === null
+    ? `${base} up to now, because a turn is still running. May include edits not made by the agent.`
+    : `${base} to the end of turn ${span.endsAt}. Folder edits made since are in All changes.`;
+}
 
 export const STAND_IN_LABEL = "Shows up to the next turn's start.";
 
