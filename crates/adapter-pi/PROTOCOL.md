@@ -38,7 +38,8 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   The agent dir is `PI_CODING_AGENT_DIR` or `~/.pi/agent`. The saved user text is the receipt
   text, or on a first turn with references the server's `Reference (read-only): …` lines and a
   blank line before it. Any other prompt pi saved since dispatch makes the verdict `Unknown`,
-  never `NotStarted`.
+  never `NotStarted`; so does another prompt after the match, or a match saved in the 5 s
+  clock slack before dispatch (an earlier turn never answers for this one).
 
 ## Permissions, questions, references
 

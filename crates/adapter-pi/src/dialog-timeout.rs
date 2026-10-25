@@ -28,7 +28,8 @@ pub fn dialog_timeout(value: &Value) -> Option<Duration> {
 
 /* JS Number(text); infinities read as NaN, same delay */
 fn js_number(text: &str) -> f64 {
-    let trimmed = text.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{FEFF}');
+    let trimmed =
+        text.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{FEFF}');
 
     if trimmed.is_empty() {
         return 0.0;
@@ -42,7 +43,10 @@ fn js_number(text: &str) -> f64 {
         }
     }
 
-    if trimmed.chars().any(|c| c.is_ascii_alphabetic() && !matches!(c, 'e' | 'E')) {
+    if trimmed
+        .chars()
+        .any(|c| c.is_ascii_alphabetic() && !matches!(c, 'e' | 'E'))
+    {
         return f64::NAN;
     }
 
@@ -61,7 +65,14 @@ mod tests {
 
     #[test]
     fn falsy_timeouts_set_no_timer_like_pi() {
-        for value in [json!(null), json!(0), json!(0.0), json!(-0.0), json!(false), json!("")] {
+        for value in [
+            json!(null),
+            json!(0),
+            json!(0.0),
+            json!(-0.0),
+            json!(false),
+            json!(""),
+        ] {
             assert_eq!(dialog_timeout(&value), None, "{value}");
         }
     }
@@ -72,7 +83,10 @@ mod tests {
         assert_eq!(dialog_timeout(&json!(1.5)), ms(1.5));
         assert_eq!(dialog_timeout(&json!(" 250 ")), ms(250.0));
         assert_eq!(dialog_timeout(&json!("0x10")), ms(16.0));
-        assert_eq!(dialog_timeout(&json!(2_147_483_647u64)), ms(2_147_483_647.0));
+        assert_eq!(
+            dialog_timeout(&json!(2_147_483_647u64)),
+            ms(2_147_483_647.0)
+        );
 
         for value in [
             json!(-1),
