@@ -14,9 +14,9 @@ const COUNT_QUERY = "turn 2";
 const STRESS_QUERY = "seq";
 /* dense in every reply, for painting while scrolling */
 export const HIGHLIGHT_QUERY = "queue";
-/* one prompt each, 2,222 blocks apart: every step loads a page */
+/* one 5-digit prompt each, 1,402 blocks apart: each step loads */
 function oldTurn(run: number): string {
-  return `turn ${10_000 + run * 1_111}`;
+  return `turn ${10_000 + ((run * 701) % 14_000)}`;
 }
 
 export type FindResult = {

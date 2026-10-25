@@ -15,6 +15,7 @@ import { jumpToOrdinal } from "../transcript/transcript-ordinal.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { TimelinePreview, type PreviewSpot } from "./timeline-preview.tsx";
 import { useTimelineShown } from "./timeline-setting.ts";
+import { forwardWheel, moveMarkFocus } from "./timeline-strip-input.ts";
 import { useFindHits, type FindHits } from "./use-find-hits.ts";
 import { useStripSlots } from "./use-strip-slots.ts";
 import { useTimelineActive } from "./use-timeline-active.ts";
@@ -94,6 +95,8 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
       className="timeline-strip"
       aria-label="Chat timeline"
       data-shown={turns >= 2 || undefined}
+      onKeyDown={moveMarkFocus}
+      onWheel={(event) => forwardWheel(event, viewport.current)}
     >
       {groups.map((group, index) => (
         <button
@@ -102,8 +105,12 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
           className="timeline-mark"
           aria-label={labels[index]}
           aria-current={index === active ? "true" : undefined}
+          tabIndex={index === (active ?? groups.length - 1) ? 0 : -1}
           data-hit={hitState(index, hits)}
-          onClick={() => void jumpToOrdinal(store, group.ordinal)}
+          onClick={() => {
+            hide();
+            void jumpToOrdinal(store, group.ordinal);
+          }}
           onPointerEnter={(event) => onPointerEnter(event, group)}
           onPointerLeave={hide}
           onFocus={(event) => show(group, event.currentTarget)}

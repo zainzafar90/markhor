@@ -74,15 +74,27 @@ export function indexOf(list: MatchList, ref: MatchRef): number | null {
   return start + Math.min(ref.k, count - 1);
 }
 
+/* skip: matches of the top block already above it */
+export type ViewportStart = { ordinal: number; skip: number };
+
 /* first match at or below the viewport top, wrapping */
-export function firstFrom(list: MatchList, ordinal: number | null): number | null {
+export function firstFrom(list: MatchList, start: ViewportStart | null): number | null {
   if (list.total === 0) {
     return null;
   }
 
-  const block = lowerBound(list.ordinals, ordinal ?? 0);
+  const block = lowerBound(list.ordinals, start?.ordinal ?? 0);
+  const first = list.starts[block];
 
-  return list.starts[block] ?? 0;
+  if (first === undefined) {
+    return 0;
+  }
+
+  const count = list.counts[block] ?? 0;
+  const skip =
+    start !== null && list.ordinals[block] === start.ordinal ? Math.min(start.skip, count) : 0;
+
+  return first + skip < list.total ? first + skip : 0;
 }
 
 export function stepIndex(index: number, total: number, delta: 1 | -1): number {

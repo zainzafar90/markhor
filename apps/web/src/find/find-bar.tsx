@@ -47,9 +47,10 @@ function FindCount(props: { view: FindView }): ReactElement {
   const { view } = props;
   const searching = view.status.kind === "searching";
   const total = view.list.total;
+  const none = !searching && total === 0 && view.status.kind !== "empty";
 
   return (
-    <output className="find-count" aria-live="polite" data-searching={searching || undefined}>
+    <output className="find-count" aria-live="polite" data-none={none || undefined}>
       <span aria-hidden="true">{searching ? "…" : `${position(view)}/${total}`}</span>
       <span className="visually-hidden">
         {searching ? "Searching" : `${position(view)} of ${total}`}
@@ -105,6 +106,15 @@ export const FindBar = memo(function FindBar(props: { find: FindStore }): ReactE
           {note}
         </p>
       ))}
+      {view.status.kind === "loaded-only" && (
+        <button
+          type="button"
+          className="link-button find-note"
+          onClick={() => find.setQuery(view.query)}
+        >
+          Search the whole chat again
+        </button>
+      )}
     </div>
   );
 });

@@ -16,18 +16,22 @@ export function rowOrdinal(blocks: BlockIndex, rowKey: string): number | null {
 }
 
 /* the first row reaching below the viewport's top edge */
-export function topRowOrdinal(viewport: HTMLElement, blocks: BlockIndex): number | null {
+export function topRow(viewport: HTMLElement): HTMLElement | null {
   const top = viewport.getBoundingClientRect().top;
 
   for (const row of viewport.querySelectorAll<HTMLElement>(".transcript-row[data-block-id]")) {
-    const key = row.dataset["blockId"];
-
-    if (key !== undefined && row.getBoundingClientRect().bottom > top) {
-      return rowOrdinal(blocks, key);
+    if (row.getBoundingClientRect().bottom > top) {
+      return row;
     }
   }
 
   return null;
+}
+
+export function topRowOrdinal(viewport: HTMLElement, blocks: BlockIndex): number | null {
+  const key = topRow(viewport)?.dataset["blockId"];
+
+  return key === undefined ? null : rowOrdinal(blocks, key);
 }
 
 /* jumpTo by ordinal; loads the page around it first */

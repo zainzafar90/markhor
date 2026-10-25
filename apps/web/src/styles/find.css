@@ -48,6 +48,10 @@
   text-align: right;
 }
 
+.find-count[data-none] {
+  color: var(--tone-red);
+}
+
 .find-step svg {
   rotate: 90deg;
 }

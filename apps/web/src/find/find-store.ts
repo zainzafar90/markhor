@@ -18,6 +18,7 @@ import {
   withLocal,
   withoutBlock,
   type MatchList,
+  type ViewportStart,
 } from "./find-matches.ts";
 import {
   CLOSED,
@@ -31,7 +32,7 @@ export type FindOptions = FindSource & { debounceMs: number };
 
 type Server = ServerMatches;
 
-const NO_VIEWPORT = (): number | null => null;
+const NO_VIEWPORT = (): ViewportStart | null => null;
 
 export function createFindStore(
   conversationId: string,
@@ -49,7 +50,7 @@ export function createFindStore(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let recountQueued = false;
   let stopBlocks: (() => void) | null = null;
-  let viewportOrdinal = NO_VIEWPORT;
+  let viewportStart = NO_VIEWPORT;
 
   function publish(next: Partial<FindView>): void {
     const list = next.list ?? view.list;
@@ -84,7 +85,7 @@ export function createFindStore(
     local = countsLocally(status) ? localCounts(blocks, pattern, next.floor) : new Map();
 
     const list = merged();
-    const current = refAt(list, firstFrom(list, viewportOrdinal()) ?? -1);
+    const current = refAt(list, firstFrom(list, viewportStart()) ?? -1);
 
     publish({ list, status, truncated: next.truncated, current, shown: false });
   }
@@ -182,8 +183,8 @@ export function createFindStore(
       publish({ list, current: refAt(list, index) });
       reveal(index);
     },
-    setViewportOrdinal(read) {
-      viewportOrdinal = read;
+    setViewportStart(read) {
+      viewportStart = read;
     },
     dispose() {
       clearTimeout(timer);

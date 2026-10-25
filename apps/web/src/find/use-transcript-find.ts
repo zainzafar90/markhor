@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 
-import { topRowOrdinal } from "../transcript/transcript-ordinal.ts";
+import { rowOrdinal, topRow } from "../transcript/transcript-ordinal.ts";
+import { matchesAbove } from "./find-paint.ts";
 import type { TranscriptRow } from "../transcript/transcript-rows.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import type { TranscriptScroll } from "../transcript/use-transcript-scroll.ts";
@@ -20,10 +21,19 @@ export function useTranscriptFind(
   const actions = useMemo(() => ({ reveal, unstick }), [reveal, unstick]);
 
   useEffect(() => {
-    find?.setViewportOrdinal(() => {
+    find?.setViewportStart(() => {
       const element = viewport.current;
+      const row = element ? topRow(element) : null;
+      const key = row?.dataset["blockId"];
+      const ordinal = key === undefined ? null : rowOrdinal(store.blocks, key);
 
-      return element ? topRowOrdinal(element, store.blocks) : null;
+      if (!element || !row || ordinal === null) {
+        return null;
+      }
+
+      const top = element.getBoundingClientRect().top;
+
+      return { ordinal, skip: matchesAbove(row, find.pattern(), top) };
     });
   }, [find, store, viewport]);
 

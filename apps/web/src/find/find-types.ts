@@ -1,4 +1,4 @@
-import { NO_MATCHES, type MatchList, type MatchRef } from "./find-matches.ts";
+import { NO_MATCHES, type MatchList, type MatchRef, type ViewportStart } from "./find-matches.ts";
 
 /* loaded-only: the server is unreachable, loaded rows only */
 export type FindStatus =
@@ -36,7 +36,7 @@ export type FindStore = {
   step(delta: 1 | -1): void;
   /* the block is gone from the server */
   drop(ordinal: number): void;
-  setViewportOrdinal(read: () => number | null): void;
+  setViewportStart(read: () => ViewportStart | null): void;
   dispose(): void;
 };
 

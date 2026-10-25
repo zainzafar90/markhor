@@ -50,9 +50,9 @@ export type FindSource = {
   retryMs: number;
 };
 
-/* a 5xx or lost reply may be a restart */
+/* a restart, a lost reply, or an older server */
 function isTransient(result: Exclude<ApiResult<unknown>, { kind: "ok" }>): boolean {
-  return result.kind === "unknown" || result.status >= 500;
+  return result.kind === "unknown" || result.status >= 500 || result.status === 404;
 }
 
 function toOutcome(result: ApiResult<ChatFindResults>, source: FindSource): FindOutcome {

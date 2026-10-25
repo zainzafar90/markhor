@@ -4,6 +4,7 @@ const ALL = "zenro-find";
 const CURRENT = "zenro-find-current";
 /* chrome inside a searchable root */
 const SKIPPED = "button, [aria-hidden='true'], [data-find-skip]";
+const BLOCKS = "p, li, pre, td, th, tr, h1, h2, h3, h4, h5, h6, blockquote, div, dt, dd, table";
 /* centred when the match is this close */
 const CENTRED_PX = 4;
 
@@ -15,19 +16,27 @@ function registry(): HighlightRegistry | null {
   return typeof CSS !== "undefined" && "highlights" in CSS ? CSS.highlights : null;
 }
 
-/* one separator per node keeps blocks apart */
+/* only block changes separate; inline spans join */
 function place(root: Element): Placed {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) =>
       node.parentElement?.closest(SKIPPED) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
   });
   const placed: Placed = { nodes: [], starts: [], text: "" };
+  let lastBlock: Element | null = null;
 
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     if (node instanceof Text) {
+      const block = node.parentElement?.closest(BLOCKS) ?? null;
+
+      if (block !== lastBlock && placed.text !== "") {
+        placed.text += "\n";
+      }
+
+      lastBlock = block;
       placed.nodes.push(node);
       placed.starts.push(placed.text.length);
-      placed.text += `${node.data}\n`;
+      placed.text += node.data;
     }
   }
 
@@ -79,16 +88,30 @@ function rowRanges(row: Element, pattern: RegExp): Range[] {
   return ranges;
 }
 
+/* the top row's matches already scrolled past */
+export function matchesAbove(row: Element, pattern: RegExp | null, top: number): number {
+  if (pattern === null) {
+    return 0;
+  }
+
+  return rowRanges(row, pattern).filter((range) => range.getBoundingClientRect().bottom <= top)
+    .length;
+}
+
 export function clearMatches(): void {
   registry()?.delete(ALL);
   registry()?.delete(CURRENT);
 }
+
+/* a row's ranges until its DOM changes */
+export type RowCache = WeakMap<Element, { pattern: RegExp; ranges: readonly Range[] }>;
 
 /* paints mounted rows only; returns the current range */
 export function paintMatches(
   canvas: Element,
   pattern: RegExp | null,
   target: PaintTarget | null,
+  cache: RowCache,
 ): Range | null {
   if (pattern === null) {
     clearMatches();
@@ -99,7 +122,11 @@ export function paintMatches(
   let current: Range | null = null;
 
   for (const row of canvas.querySelectorAll<HTMLElement>(".transcript-row")) {
-    const ranges = rowRanges(row, pattern);
+    const cached = cache.get(row);
+    const found = cached?.pattern === pattern ? cached.ranges : rowRanges(row, pattern);
+    const ranges = [...found];
+
+    cache.set(row, { pattern, ranges: found });
 
     if (target !== null && row.dataset["blockId"] === target.blockId && ranges.length > 0) {
       current = ranges.splice(Math.min(target.k, ranges.length - 1), 1)[0] ?? null;
