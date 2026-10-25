@@ -191,6 +191,6 @@ case "$mode" in
     replay
     sleep 60 &
     echo $! > "$log/grandchild"
-    fake_wait
+    while :; do sleep 1; done
     ;;
 esac

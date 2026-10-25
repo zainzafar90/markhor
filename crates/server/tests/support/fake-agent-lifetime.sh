@@ -1,15 +1,11 @@
-trap 'exit 0' USR1
-
 fake_wait() {
   while IFS= read -r unused; do
     :
   done
 }
 
-exec 9<&0
-python3 "$(dirname "$0")/../../../server/tests/support/fake-agent-watchdog.py" "$$" "$PPID" "$log/watchdog-$$" <&9 &
+python3 "$(dirname "$0")/../../../server/tests/support/fake-agent-watchdog.py" "$$" "${ZENRO_TEST_OWNER_PID:-$PPID}" "$log/watchdog-$$" </dev/null >/dev/null &
 watchdog=$!
-exec 9<&-
 
 while [ ! -f "$log/watchdog-$$" ]; do
   kill -0 "$watchdog" || exit 8
