@@ -37,6 +37,7 @@ async fn park(warm: &Arc<WarmChats>, fake: &FakeAdapter, chat: ConversationId) {
         conversation_id: chat,
         cwd: "/".into(),
         text: "hello".into(),
+        images: Vec::new(),
         model: None,
         native_session_id: NativeSessionId("s".into()),
         resume: false,

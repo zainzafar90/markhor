@@ -20,6 +20,7 @@ use crate::rebuild::state::{
     set_native_controls, set_settings, set_title, touch_conversation,
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
+use crate::run::steer::{mark_delivered, mark_requeued};
 use crate::run::usage::save_checkpoint;
 
 /* mirrors each write path, in journal order */
@@ -87,6 +88,12 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
                 return insert_command(conn, &accepted.receipt, CommandStatus::Completed);
             }
 
+            if accepted.receipt.kind == CommandKind::Steer {
+                insert_command(conn, &accepted.receipt, CommandStatus::Steering)?;
+
+                return user_block(conn, &row, accepted.receipt.command_id, accepted.text, &[]);
+            }
+
             insert_command(conn, &accepted.receipt, CommandStatus::Queued)?;
             set_conversation(
                 conn,
@@ -94,7 +101,22 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
                 "next_queue_position = next_queue_position + 1",
                 None,
             )?;
-            user_block(conn, &row, accepted.receipt.command_id, accepted.text)
+            let command_id = accepted.receipt.command_id;
+
+            user_block(conn, &row, command_id, accepted.text, &accepted.attachments)
+        }
+        Event::CommandRequeued { queue_position } => {
+            mark_requeued(conn, row.command()?, queue_position)?;
+            set_conversation(
+                conn,
+                conversation,
+                "next_queue_position = next_queue_position + 1",
+                None,
+            )
+        }
+        Event::RunSteerDelivered {} => {
+            mark_delivered(conn, row.command()?)?;
+            move_block_to_end(conn, conversation, &user_block_id(row.command()?))
         }
         Event::CommandResolved { action } => {
             let (status, resolution) = match action {

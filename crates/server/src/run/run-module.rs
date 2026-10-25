@@ -14,6 +14,8 @@ pub mod reconcile_pending;
 pub mod record;
 #[path = "run-recovery.rs"]
 pub mod recovery;
+#[path = "run-steer.rs"]
+pub mod steer;
 #[path = "run-tools.rs"]
 pub mod tools;
 #[path = "run-usage.rs"]

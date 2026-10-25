@@ -2,15 +2,21 @@ use std::path::Path;
 use std::sync::Arc;
 
 use axum::Router;
+use axum::extract::DefaultBodyLimit;
 use axum::http::HeaderValue;
 use axum::middleware::from_fn_with_state;
 use axum::routing::{get, post};
 use tower_http::services::{ServeDir, ServeFile};
+use zenro_contract::attachment::MAX_CHUNK_BYTES;
 use zenro_contract::reply::ErrorCode;
 
 use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
 use crate::http::agent_command_routes::get_agent_commands;
+use crate::http::attachment_routes::{
+    get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
+    post_attachment_remove, put_attachment_content,
+};
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
@@ -65,6 +71,16 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/settings", post(post_settings))
         .route("/conversations/{id}/marks", post(post_marks))
         .route("/conversations/{id}/blocks", get(get_blocks))
+        .route("/conversations/{id}/attachments", post(post_attachment))
+        .route("/attachments/{id}", get(get_attachment))
+        .route(
+            "/attachments/{id}/content",
+            get(get_attachment_content)
+                .put(put_attachment_content)
+                .layer(DefaultBodyLimit::max(MAX_CHUNK_BYTES)),
+        )
+        .route("/attachments/{id}/thumbnail", get(get_attachment_thumbnail))
+        .route("/attachments/{id}/remove", post(post_attachment_remove))
         .route("/commands/{command_id}/resolve", post(post_resolve))
         .route("/commands/{command_id}/edit", post(post_edit))
         .route("/commands/{command_id}/move", post(post_move))

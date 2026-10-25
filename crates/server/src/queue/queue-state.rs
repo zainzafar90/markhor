@@ -1,8 +1,9 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::attachment::AttachmentRef;
 use zenro_contract::block::user_block_id;
 use zenro_contract::command::SubmitCommand;
 use zenro_contract::event::{Event, EventEnvelope};
-use zenro_contract::ids::ConversationId;
+use zenro_contract::ids::{CommandId, ConversationId};
 
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::{NewEvent, append};
@@ -90,6 +91,7 @@ pub fn enqueue_command(
     tx: &Connection,
     conversation_id: ConversationId,
     body: &SubmitCommand,
+    attachments: &[AttachmentRef],
 ) -> Result<(), OpError> {
     tx.execute(
         "UPDATE conversations SET next_queue_position = next_queue_position + 1
@@ -97,13 +99,39 @@ pub fn enqueue_command(
         params![conversation_id.to_string()],
     )?;
 
+    insert_user_block(
+        tx,
+        conversation_id,
+        body.command_id,
+        &body.text,
+        attachments,
+    )
+}
+
+pub fn insert_user_block(
+    conn: &Connection,
+    conversation_id: ConversationId,
+    command_id: CommandId,
+    text: &str,
+    attachments: &[AttachmentRef],
+) -> Result<(), OpError> {
     let row = BlockRow {
-        block_id: user_block_id(body.command_id).0,
-        command_id: Some(body.command_id),
+        block_id: user_block_id(command_id).0,
+        command_id: Some(command_id),
         kind: "user_text",
-        text: Some(body.text.clone()),
+        text: Some(text.to_owned()),
+        attachments: refs_json(attachments)?,
         ..BlockRow::default()
     };
 
-    insert_block(tx, conversation_id, row)
+    insert_block(conn, conversation_id, row)
+}
+
+/* NULL, not "[]": most messages carry none */
+fn refs_json(attachments: &[AttachmentRef]) -> Result<Option<String>, OpError> {
+    if attachments.is_empty() {
+        return Ok(None);
+    }
+
+    Ok(Some(serde_json::to_string(attachments)?))
 }

@@ -52,6 +52,7 @@ pub async fn get_environment(State(app): State<Arc<App>>) -> Json<EnvironmentInf
         journal_generation: meta.journal_generation,
         seq,
         harnesses: app.submit.adapters.harnesses(),
+        steer_harnesses: app.submit.adapters.steer_harnesses(),
     })
 }
 

@@ -4,6 +4,9 @@ mod access;
 #[path = "approval/approval-module.rs"]
 mod approval;
 
+#[path = "attachment/attachment-module.rs"]
+mod attachment;
+
 mod command {
     #[path = "command-receipt.rs"]
     pub mod receipt;
@@ -11,10 +14,14 @@ mod command {
     pub mod resolve;
     #[path = "command-status.rs"]
     pub mod status;
+    #[path = "command-steer.rs"]
+    pub mod steer;
     #[path = "command-submit.rs"]
     pub mod submit;
     #[path = "command-target.rs"]
     pub mod target;
+    #[path = "command-wake.rs"]
+    pub mod wake;
 }
 
 #[path = "composer/composer-module.rs"]

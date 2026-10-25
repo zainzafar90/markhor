@@ -12,6 +12,7 @@ use crate::op_error::OpError;
 use crate::process::record::clear_process;
 use crate::question::expire::expire_run_questions;
 use crate::queue::state::pause_queue;
+use crate::run::steer::requeue_missed_steers;
 use crate::store::open::EnvironmentMeta;
 
 #[derive(Debug, Clone, Copy)]
@@ -133,6 +134,7 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
     expire_run_approvals(conn, scope.meta, scope.run_id)?;
     expire_run_questions(conn, scope.meta, scope.run_id)?;
     clear_process(conn, scope.run_id)?;
+    requeue_missed_steers(conn, scope, &at)?;
 
     match outcome {
         RunOutcome::Ended { status, error } => {

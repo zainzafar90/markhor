@@ -2,13 +2,14 @@ use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 
 use tokio::sync::{mpsc, watch};
-use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer};
+use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::RunId;
 
 struct ActiveRun {
     interrupt: watch::Sender<bool>,
     decisions: Option<mpsc::Sender<ApprovalDecision>>,
     answers: Option<mpsc::Sender<QuestionAnswer>>,
+    steers: Option<mpsc::Sender<SteerInput>>,
 }
 
 /* registered before claim, removed after end */
@@ -24,6 +25,7 @@ impl ActiveRuns {
             interrupt,
             decisions: None,
             answers: None,
+            steers: None,
         };
 
         self.lock().insert(run_id, run);
@@ -36,11 +38,13 @@ impl ActiveRuns {
         run_id: RunId,
         decisions: mpsc::Sender<ApprovalDecision>,
         answers: mpsc::Sender<QuestionAnswer>,
+        steers: mpsc::Sender<SteerInput>,
     ) {
         match self.lock().get_mut(&run_id) {
             Some(run) => {
                 run.decisions = Some(decisions);
                 run.answers = Some(answers);
+                run.steers = Some(steers);
             }
             None => tracing::warn!(%run_id, "replies for a run this process does not own"),
         }
@@ -54,6 +58,19 @@ impl ActiveRuns {
 
     pub fn answers(&self, run_id: RunId) -> Option<mpsc::Sender<QuestionAnswer>> {
         self.lock().get(&run_id).and_then(|run| run.answers.clone())
+    }
+
+    /* never blocks; an unsent steer is requeued at end */
+    pub fn steer(&self, run_id: RunId, steer: SteerInput) {
+        let command_id = steer.command_id;
+        let sent = match self.lock().get(&run_id).and_then(|run| run.steers.as_ref()) {
+            Some(steers) => steers.try_send(steer).map_err(|error| error.to_string()),
+            None => Err("no live turn in this process".to_owned()),
+        };
+
+        if let Err(reason) = sent {
+            tracing::warn!(%run_id, %command_id, %reason, "steer not handed to the agent");
+        }
     }
 
     pub fn interrupt(&self, run_id: RunId) {
