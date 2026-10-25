@@ -1,13 +1,12 @@
-import { useId, useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
-import { useAppSession } from "../app/app-context.tsx";
 import type { DiffReply } from "../contract/git-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { diffTotals } from "./diff-summary.ts";
 import { PanelCard } from "./panel-card.tsx";
-import { commitTemplate, messageToSend, publishLabel } from "./publish-copy.ts";
-import { usePublish } from "./use-publish.ts";
+import { ShipBar } from "./ship-bar.tsx";
 import type { DiffLoad } from "./use-diff.ts";
+import type { GitBar } from "./use-git-status.ts";
 
 export function DiffCounts(props: { diff: Pick<DiffReply, "files"> }): ReactElement {
   const totals = diffTotals(props.diff.files);
@@ -23,81 +22,16 @@ export function DiffCounts(props: { diff: Pick<DiffReply, "files"> }): ReactElem
   );
 }
 
-function PublishBox(props: {
-  diff: DiffReply;
-  title: string;
-  prUrl: string | null;
-  envLabel: string;
-}): ReactElement {
-  const session = useAppSession();
-  const messageId = useId();
-  const { diff } = props;
-  const template = commitTemplate(props.title, diff.files);
-  const [edited, setEdited] = useState<string | null>(null);
-  const message = edited ?? template;
-  const { state, publish } = usePublish(session, diff.conversation_id, {
-    envLabel: props.envLabel,
-    baseBranch: diff.base_branch,
-  });
-  const prUrl = state.kind === "published" ? state.reply.pr_url : props.prUrl;
-  const busy = state.kind === "publishing";
-
-  return (
-    <div className="publish-box">
-      <details className="publish-message">
-        <summary>Commit message</summary>
-        <label htmlFor={messageId} className="visually-hidden">
-          Commit message
-        </label>
-        <textarea
-          id={messageId}
-          rows={4}
-          value={message}
-          spellCheck={false}
-          onChange={(event) => setEdited(event.target.value)}
-        />
-      </details>
-      <button
-        type="button"
-        className="button primary publish-button"
-        disabled={busy}
-        aria-busy={busy}
-        onClick={() => publish(messageToSend(message, template))}
-      >
-        {busy ? "Publishing…" : publishLabel(diff.has_remote)}
-      </button>
-      {state.kind === "failed" && (
-        <p className="publish-error" role="alert">
-          {state.message}
-        </p>
-      )}
-      {state.kind === "published" && state.reply.published_repo_url && (
-        <p className="publish-note">
-          Made a private repo:{" "}
-          <a href={state.reply.published_repo_url} target="_blank" rel="noreferrer">
-            {state.reply.published_repo_url.replace("https://", "")}
-          </a>
-        </p>
-      )}
-      {prUrl && (
-        <a className="pr-link" href={prUrl} target="_blank" rel="noreferrer">
-          View pull request
-          {state.kind === "published" && state.reply.pr_number
-            ? ` #${state.reply.pr_number}`
-            : ""}{" "}
-          ↗
-        </a>
-      )}
-    </div>
-  );
-}
-
 export function ChangesCard(props: {
+  conversationId: string;
   load: DiffLoad | undefined;
   loading: boolean;
   title: string;
-  prUrl: string | null;
   envLabel: string;
+  online: boolean;
+  bar: GitBar;
+  /* worktree chats keep their branch */
+  canSwitch: boolean;
   onOpenDiff(): void;
 }): ReactElement {
   const { load } = props;
@@ -137,7 +71,14 @@ export function ChangesCard(props: {
           <span className="muted">View diff →</span>
         </button>
       )}
-      <PublishBox diff={diff} title={props.title} prUrl={props.prUrl} envLabel={props.envLabel} />
+      <ShipBar
+        conversationId={props.conversationId}
+        title={props.title}
+        envLabel={props.envLabel}
+        online={props.online}
+        bar={props.bar}
+        canSwitch={props.canSwitch}
+      />
     </PanelCard>
   );
 }

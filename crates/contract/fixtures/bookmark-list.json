@@ -1,0 +1,17 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "bookmarks": [
+    {
+      "block_id": "cmd:01920000-0000-7000-8000-00000000a002",
+      "ordinal": 21,
+      "prompt": "Why does the build fail on CI",
+      "bookmarked_at": "2026-10-24T03:05:00.000Z"
+    },
+    {
+      "block_id": "cmd:01920000-0000-7000-8000-00000000a001",
+      "ordinal": 1,
+      "prompt": "Say hi in one word.",
+      "bookmarked_at": "2026-10-24T03:00:00.000Z"
+    }
+  ]
+}

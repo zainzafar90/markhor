@@ -3,11 +3,11 @@ use std::path::Path;
 use zenro_contract::checkpoint::RestoreState;
 use zenro_contract::reply::ErrorCode;
 
-use crate::checkpoint::busy::active_run_sharing_folder;
 use crate::checkpoint::restore_log::RestoreRow;
 use crate::checkpoint::restore_plan::{Plan, by_path};
 use crate::checkpoint::restore_tree::Entry;
 use crate::checkpoint::service::Checkpoints;
+use crate::dispatch::folder_run_active::run_active_sharing_folder;
 use crate::op_error::OpError;
 
 pub type Wanted = Vec<(String, Option<Entry>)>;
@@ -61,13 +61,21 @@ pub fn pick(plan: &Plan, paths: &[String]) -> Result<Wanted, OpError> {
 }
 
 pub async fn refuse_if_busy(checkpoints: &Checkpoints, root: &Path) -> Result<(), OpError> {
-    match active_run_sharing_folder(&checkpoints.inner.store, root).await? {
-        None => Ok(()),
-        Some(busy) => Err(OpError::rejected(
+    let folder = root.to_path_buf();
+    let busy = checkpoints
+        .inner
+        .store
+        .read(move |conn| run_active_sharing_folder(conn, &folder))
+        .await?;
+
+    if busy {
+        return Err(OpError::rejected(
             ErrorCode::RunActive,
-            format!("a run is active in this folder: {}", busy.title),
-        )),
+            "a run is active in this folder",
+        ));
     }
+
+    Ok(())
 }
 
 pub fn unavailable(message: &str) -> OpError {

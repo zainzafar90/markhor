@@ -26,6 +26,13 @@ export type Sizes = {
   findSamples: number;
   stripRuns: number;
   findStreamSeconds: number;
+  /* S28 streamed run length */
+  activitySeconds: number;
+  /* S23 */
+  gitFiles: number;
+  gitReads: number;
+  gitRefreshes: number;
+  gitActions: number;
   /* S19: the small repo, turns per repo, turns of the growth run */
   checkpointSmallFiles: number;
   checkpointTurns: number;
@@ -34,11 +41,20 @@ export type Sizes = {
 
 /* input (S9, S10) is Chromium only */
 /* checkpoints (S19) needs no browser */
-export const GROUPS = ["phase", "import", "composer", "input", "layout", "checkpoints"] as const;
+export const GROUPS = [
+  "phase",
+  "import",
+  "composer",
+  "input",
+  "layout",
+  "activity",
+  "git",
+  "checkpoints",
+] as const;
 
 export type Group = (typeof GROUPS)[number];
 
-/* the merge gate; input and layout run on request */
+/* the merge gate; input, layout and activity run on request */
 const DEFAULT_GROUPS: readonly Group[] = ["phase", "import", "composer"];
 
 export type BenchOptions = {
@@ -77,6 +93,11 @@ const FULL: Sizes = {
   findSamples: 20,
   stripRuns: 10,
   findStreamSeconds: 30,
+  activitySeconds: 30,
+  gitFiles: 10_000,
+  gitReads: 50,
+  gitRefreshes: 10,
+  gitActions: 20,
   checkpointSmallFiles: 10_000,
   checkpointTurns: 30,
   checkpointGrowthTurns: 100,
@@ -97,6 +118,10 @@ const QUICK: Sizes = {
   findSamples: 8,
   stripRuns: 4,
   findStreamSeconds: 10,
+  activitySeconds: 12,
+  gitReads: 20,
+  gitRefreshes: 5,
+  gitActions: 8,
   checkpointTurns: 12,
   checkpointGrowthTurns: 40,
 };

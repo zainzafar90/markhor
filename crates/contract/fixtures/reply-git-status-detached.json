@@ -1,0 +1,26 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "folder": "/home/zain/projects/zenro-site/.zenro-worktrees/01920000-0000-7000-8000-00000000c001",
+  "branch": null,
+  "base_branch": "main",
+  "default_branch": null,
+  "detached": true,
+  "no_commits": false,
+  "remote": null,
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "uncommitted": 0,
+  "unpushed": null,
+  "files": [],
+  "files_truncated": false,
+  "pr": {
+    "number": 12,
+    "url": "https://github.com/zain/zenro-site/pull/12",
+    "state": null,
+    "checks": null
+  },
+  "pr_unavailable": "gh_logged_out",
+  "fetch": "auth_failed"
+}

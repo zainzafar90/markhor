@@ -81,10 +81,18 @@ export function decideSendReply(
     case "no_changes":
     case "push_rejected":
     case "settings_conflict":
+    case "checkpoint_unavailable":
     case "gh_missing":
     case "gh_logged_out":
     case "git_failed":
-    case "git_timeout": {
+    case "git_timeout":
+    case "git_auth_failed":
+    case "hook_failed":
+    case "git_identity_missing":
+    case "detached_head":
+    case "behind_upstream":
+    case "confirm_required":
+    case "git_busy": {
       return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
     }
   }

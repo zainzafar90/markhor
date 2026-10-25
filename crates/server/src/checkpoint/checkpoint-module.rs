@@ -1,7 +1,5 @@
 #[path = "checkpoint-attempt.rs"]
 mod attempt;
-#[path = "checkpoint-busy.rs"]
-pub mod busy;
 #[path = "checkpoint-facts.rs"]
 mod facts;
 #[path = "checkpoint-git.rs"]

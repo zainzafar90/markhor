@@ -1,4 +1,6 @@
 import type { Block } from "../contract/block-contract.ts";
+import { createActivityIndex, type ActivityView } from "./activity-index.ts";
+import { byOrdinal, byPlacement, placementChanged } from "./transcript-block-order.ts";
 import { createTurnIndex } from "./transcript-turn-index.ts";
 
 type Listener = () => void;
@@ -10,6 +12,7 @@ export type BlockIndex = {
   nextOrdinal(): number;
   newestAwaiting(): string | null;
   newestPrompt(): Extract<Block, { kind: "user_text" }> | null;
+  activity(runId: string | null): ActivityView;
   upsert(blocks: readonly Block[]): void;
   prepend(blocks: readonly Block[]): void;
   replaceAll(blocks: readonly Block[]): void;
@@ -19,29 +22,6 @@ export type BlockIndex = {
   listenerCount(): number;
   dispose(): void;
 };
-
-function byOrdinal(left: Block, right: Block): number {
-  return left.ordinal - right.ordinal;
-}
-
-function isQueued(block: Block): boolean {
-  return block.kind === "user_text" && block.status === "queued";
-}
-
-/* queued messages wait below everything else */
-function byPlacement(left: Block, right: Block): number {
-  const pinned = Number(isQueued(left)) - Number(isQueued(right));
-
-  return pinned === 0 ? byOrdinal(left, right) : pinned;
-}
-
-function placementChanged(previous: Block | undefined, next: Block): boolean {
-  if (!previous) {
-    return true;
-  }
-
-  return previous.ordinal !== next.ordinal || isQueued(previous) !== isQueued(next);
-}
 
 export function isAwaitingUser(block: Block): boolean {
   return (block.kind === "approval" || block.kind === "question") && block.status === "pending";
@@ -54,6 +34,7 @@ export function createBlockIndex(): BlockIndex {
   const anyListeners = new Set<Listener>();
   const awaiting = new Map<string, number>();
   const turns = createTurnIndex();
+  const activity = createActivityIndex();
   let order: string[] = [];
   let maxOrdinal = 0;
 
@@ -78,6 +59,7 @@ export function createBlockIndex(): BlockIndex {
   function remember(block: Block): void {
     blocks.set(block.block_id, block);
     turns.remember(block);
+    activity.remember(block);
     maxOrdinal = Math.max(maxOrdinal, block.ordinal);
 
     if (isAwaitingUser(block)) {
@@ -105,6 +87,7 @@ export function createBlockIndex(): BlockIndex {
     nextOrdinal: () => maxOrdinal + 1,
     newestAwaiting,
     newestPrompt: turns.newest,
+    activity: activity.read,
     upsert(changed) {
       let reorder = false;
 
@@ -145,6 +128,7 @@ export function createBlockIndex(): BlockIndex {
       blocks.clear();
       awaiting.clear();
       turns.clear();
+      activity.clear();
       maxOrdinal = 0;
       next.forEach(remember);
       order = next.toSorted(byPlacement).map((block) => block.block_id);
@@ -192,6 +176,7 @@ export function createBlockIndex(): BlockIndex {
       anyListeners.clear();
       awaiting.clear();
       turns.clear();
+      activity.clear();
       order = [];
     },
   };

@@ -6,6 +6,7 @@ import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { openChatInPage } from "./page-actions.ts";
 import type { LongTask } from "./page-probe.ts";
+import { watchRowsInPage } from "./page-row.ts";
 import { watchStripInPage } from "./page-strip.ts";
 import { typeQuery } from "./scenario-find.ts";
 import { WIDE } from "./scenario-strip.ts";
@@ -22,6 +23,9 @@ export type FindStreamResult = {
   stripRenders: number;
   /* renders that changed no mark: per-token work */
   stripIdleRenders: number;
+  /* S21: message-row renders, and those that changed no time label */
+  rowRenders: number;
+  rowIdleRenders: number;
   totalBefore: number;
   totalAfter: number;
   leftBottom: boolean;
@@ -67,6 +71,7 @@ export async function runFindStream(
       await page.evaluate(() => window.zenroBench?.reset());
 
       await page.evaluate(watchStripInPage);
+      await page.evaluate(watchRowsInPage);
 
       const startedAt = await page.evaluate(() => performance.now());
 
@@ -74,12 +79,15 @@ export async function runFindStream(
 
       const watch = await page.evaluate(() => window.zenroStripWatch);
       const renders = watch?.renders ?? Number.NaN;
+      const rows = await page.evaluate(() => window.zenroRowWatch);
 
       return {
         seconds,
         paintMs: await page.evaluate(() => window.zenroBench?.paintMs.slice() ?? []),
         stripRenders: renders,
         stripIdleRenders: Math.max(0, renders - (watch?.markChanges ?? 0)),
+        rowRenders: rows?.renders ?? Number.NaN,
+        rowIdleRenders: Math.max(0, (rows?.renders ?? Number.NaN) - (rows?.labelChanges ?? 0)),
         totalBefore,
         totalAfter: total(await count.textContent()),
         leftBottom: await page.evaluate(() => {

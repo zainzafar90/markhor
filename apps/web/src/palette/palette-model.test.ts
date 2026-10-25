@@ -51,6 +51,7 @@ function sources(hits = hitItems([hit], "e", () => "Queue chat")): PaletteSource
     themes: themeItems(namedThemes()),
     hits,
     files: [],
+    bookmarks: [],
   };
 }
 

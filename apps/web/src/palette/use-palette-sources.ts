@@ -15,6 +15,7 @@ import type { PaletteMenu } from "./palette-item.ts";
 import { messageQuery, type PaletteSources } from "./palette-model.ts";
 import type { NoteRetry, ProjectsLoad } from "./palette-note.ts";
 import { chatItems, hitItems, projectItems, themeItems } from "./palette-sources.ts";
+import { useChatBookmarks, type BookmarksLoad } from "../timeline/use-chat-bookmarks.ts";
 import { usePaletteProjects } from "./use-palette-projects.ts";
 
 export type PaletteData = {
@@ -22,6 +23,7 @@ export type PaletteData = {
   messages: SearchState;
   projects: ProjectsLoad;
   files: FilesLoad;
+  bookmarks: BookmarksLoad;
   retry(what: NoteRetry): void;
 };
 
@@ -50,6 +52,7 @@ export function usePaletteSources(
   const chatId = actions.chat?.conversationId ?? null;
   const projectId = actions.chat?.projectId ?? null;
   const folder = useFolderFiles(chatId, menu === "files");
+  const marks = useChatBookmarks(chatId, menu === "bookmarks");
   const scripts = useQuery({
     ...projectScriptsQuery(session, projectId),
     enabled: projectId !== null,
@@ -87,8 +90,9 @@ export function usePaletteSources(
       themes,
       hits,
       files: folder.items,
+      bookmarks: marks.items,
     }),
-    [actionRows, chats, projects, themes, hits, folder.items],
+    [actionRows, chats, projects, themes, hits, folder.items, marks.items],
   );
 
   return {
@@ -96,8 +100,11 @@ export function usePaletteSources(
     messages: search.state,
     projects: palette.load,
     files: folder.load,
+    bookmarks: marks.load,
     retry: (what) => {
-      if (what === "files") {
+      if (what === "bookmarks") {
+        marks.retry();
+      } else if (what === "files") {
         folder.retry();
       } else if (what === "messages") {
         search.retry();

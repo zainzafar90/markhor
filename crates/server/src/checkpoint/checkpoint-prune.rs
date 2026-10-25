@@ -1,8 +1,7 @@
-use std::path::Path;
+use std::path::PathBuf;
 
 use zenro_contract::ids::ProjectId;
 
-use crate::checkpoint::busy::active_run_sharing_folder;
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::prune_pin::{
     SWEEP_BUDGET, due, index_trees, pin_refs, touch_marker, unreachable,
@@ -11,6 +10,7 @@ use crate::checkpoint::prune_rows::{drop_oldest, project_chats, project_path, tr
 use crate::checkpoint::rows::chat_project;
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
+use crate::dispatch::folder_run_active::run_active_sharing_folder;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 
@@ -64,10 +64,14 @@ impl Checkpoints {
             .read(move |conn| project_path(conn, project))
             .await?;
 
-        if active_run_sharing_folder(&self.inner.store, Path::new(&path))
-            .await?
-            .is_some()
-        {
+        let folder = PathBuf::from(&path);
+        let busy = self
+            .inner
+            .store
+            .read(move |conn| run_active_sharing_folder(conn, &folder))
+            .await?;
+
+        if busy {
             return Ok(());
         }
 

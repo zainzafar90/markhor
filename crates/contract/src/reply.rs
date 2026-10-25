@@ -41,6 +41,13 @@ pub enum ErrorCode {
     GhLoggedOut,
     GitFailed,
     GitTimeout,
+    GitAuthFailed,
+    HookFailed,
+    GitIdentityMissing,
+    DetachedHead,
+    BehindUpstream,
+    ConfirmRequired,
+    GitBusy,
     SettingsConflict,
     PeerUnreachable,
     PeerRejected,
@@ -68,11 +75,20 @@ impl ErrorCode {
             | Self::RunActive
             | Self::NoChanges
             | Self::PushRejected
+            | Self::DetachedHead
+            | Self::BehindUpstream
+            | Self::ConfirmRequired
+            | Self::GitBusy
             | Self::SettingsConflict
             | Self::CheckpointUnavailable => 409,
-            Self::Unsupported | Self::NotAGitRepo | Self::GhMissing | Self::GhLoggedOut => 422,
+            Self::Unsupported
+            | Self::NotAGitRepo
+            | Self::GhMissing
+            | Self::GhLoggedOut
+            | Self::HookFailed
+            | Self::GitIdentityMissing => 422,
             Self::RateLimited => 429,
-            Self::GitFailed | Self::PeerRejected => 502,
+            Self::GitFailed | Self::GitAuthFailed | Self::PeerRejected => 502,
             Self::PersistenceFailed | Self::PeerUnreachable => 503,
             /* unknown outcome; publish converges on retry */
             Self::GitTimeout | Self::PeerNoReply => 504,
@@ -85,6 +101,9 @@ pub struct ErrorReply {
     pub environment_id: Option<EnvironmentId>,
     pub error: ErrorCode,
     pub message: String,
+    /* redacted tail of hook or git output */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
