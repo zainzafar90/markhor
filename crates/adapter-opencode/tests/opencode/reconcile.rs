@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use zenro_contract::adapter::Adapter;
+use zenro_contract::context_window::COMPACT_COMMAND;
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
@@ -78,6 +79,25 @@ async fn an_interrupted_turn_is_interrupted() {
         reconcile("history-interrupted").await,
         Reconciled::Interrupted {
             evidence: "OpenCode reports the turn was interrupted".to_owned()
+        }
+    );
+}
+
+#[tokio::test]
+async fn a_finished_compact_is_completed_from_its_compaction_message_not_a_prompt() {
+    let fake = fake("history-compacted");
+    let adapter = fake.adapter(fast_timeouts());
+    let request = ReconcileRequest {
+        prompt: COMPACT_COMMAND.to_owned(),
+        ..ask(&fake, "ses_existing1", true)
+    };
+    let verdict = adapter.reconcile(request).unwrap().await.unwrap();
+
+    assert_eq!(
+        verdict,
+        Reconciled::Completed {
+            evidence: "OpenCode finished the turn".to_owned(),
+            text: None,
         }
     );
 }

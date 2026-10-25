@@ -1,4 +1,5 @@
 use serde_json::Value;
+use zenro_contract::context_window::is_compact_command;
 use zenro_contract::reconcile::Reconciled;
 
 use crate::history_read::created;
@@ -103,7 +104,13 @@ fn completed(evidence: &str, turn: &[Value]) -> Reconciled {
     }
 }
 
+/* /compact is a manual compaction, not a prompt */
 fn is_prompt(message: &Value, prompt: &str) -> bool {
+    if is_compact_command(prompt) {
+        return kind(message) == Some("compaction")
+            && message.get("reason").and_then(Value::as_str) == Some("manual");
+    }
+
     kind(message) == Some("user") && message.get("text").and_then(Value::as_str) == Some(prompt)
 }
 
