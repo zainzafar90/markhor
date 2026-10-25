@@ -27,14 +27,14 @@ export function closesFence(line: string, fence: CodeFence): boolean {
   return run >= fence.length && run === body.length;
 }
 
-/* a line of fence characters that may still close */
+/* fence characters only; may still close */
 export function fencePartial(line: string, fence: CodeFence): boolean {
   const body = bare(line);
 
   return body.length > 0 && runOf(body, fence.char) === body.length;
 }
 
-/* source: from the fence to the end of the text */
+/* source runs from the fence to the end */
 export function codeFence(source: string): CodeFence | null {
   const run = FENCE_OPEN.exec(source)?.[1] ?? "";
   const char = run.charAt(0);
