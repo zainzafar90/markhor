@@ -23,6 +23,8 @@ export type ModelSaver = {
 
 type Observed = { model: string; revision: number };
 
+type Attempt = { failure: SaveFailure; model: string; base: number };
+
 const NOT_LOADED: ModelChange = {
   kind: "failed",
   message: "Model not changed: the chat list has not loaded.",
@@ -72,27 +74,65 @@ async function reread(deps: SaverDeps): Promise<boolean> {
   return after?.status === "success" && after.dataUpdateCount > before;
 }
 
-/* one write at a time; an unknown outcome pauses writes */
+/* the timed-out write can no longer change anything */
+function settledBy(seen: Observed | null, attempt: Attempt): boolean {
+  return seen !== null && (seen.revision > attempt.base || seen.model === attempt.model);
+}
+
+/* serial writes; an unknown outcome pauses later ones */
 export function modelSaver(read: () => SaverDeps): ModelSaver {
   const listeners = new Set<() => void>();
   let change: ModelChange = NO_CHANGE;
   let next: string | null = null;
   let busy = false;
-  let unresolved: SaveFailure | null = null;
+  let unresolved: Attempt | null = null;
 
   function set(value: ModelChange): void {
     change = value;
     listeners.forEach((listener) => listener());
   }
 
-  async function step(deps: SaverDeps): Promise<ModelChange | null> {
-    if (unresolved !== null) {
-      if (!(await reread(deps))) {
-        return changeFailure(unresolved);
-      }
+  async function send(deps: SaverDeps, model: string, base: number, replay: boolean) {
+    const result = await deps.save(model, base);
 
+    unresolved = null;
+
+    if (result.kind === "ok") {
+      apply(deps, result.value);
+      return null;
+    }
+
+    deps.onFailure(result);
+
+    if (isUnknown(result)) {
+      unresolved = { failure: result, model, base };
+      return replay ? changeFailure(result) : null;
+    }
+
+    next = null;
+    await reread(deps);
+
+    /* a pick made after the rejection still counts */
+    return next === null ? changeFailure(result) : null;
+  }
+
+  /* same model and base: server dedupes replays */
+  async function resolve(deps: SaverDeps, attempt: Attempt): Promise<ModelChange | null> {
+    if (!(await reread(deps))) {
+      return changeFailure(attempt.failure);
+    }
+
+    if (settledBy(observed(deps), attempt)) {
       unresolved = null;
       return null;
+    }
+
+    return send(deps, attempt.model, attempt.base, true);
+  }
+
+  async function step(deps: SaverDeps): Promise<ModelChange | null> {
+    if (unresolved !== null) {
+      return resolve(deps, unresolved);
     }
 
     const seen = observed(deps);
@@ -108,33 +148,17 @@ export function modelSaver(read: () => SaverDeps): ModelSaver {
       return null;
     }
 
-    const result = await deps.save(model, seen.revision);
-
-    if (result.kind === "ok") {
-      apply(deps, result.value);
-      return null;
-    }
-
-    deps.onFailure(result);
-
-    if (isUnknown(result)) {
-      unresolved = result;
-      return null;
-    }
-
-    next = null;
-    await reread(deps);
-
-    /* a pick made after the rejection still counts */
-    return next === null ? changeFailure(result) : null;
+    return send(deps, model, seen.revision, false);
   }
+
+  const pending = (): boolean => next !== null || unresolved !== null;
 
   async function pump(): Promise<void> {
     let outcome: ModelChange = NO_CHANGE;
 
     busy = true;
 
-    while (next !== null || unresolved !== null) {
+    while (pending()) {
       const stopped = await step(read());
 
       if (stopped !== null) {
