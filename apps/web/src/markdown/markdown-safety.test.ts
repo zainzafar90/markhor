@@ -7,12 +7,13 @@ import { MAX_DEPTH, MAX_SOURCE_CHARS, parseMarkdown } from "./markdown-parse.ts"
 import { answerParseRequest } from "./markdown-protocol.ts";
 
 function json(source: string): string {
-  return JSON.stringify(parseMarkdown(source));
+  return JSON.stringify(parseMarkdown(source, false));
 }
 
 test("raw HTML blocks and inline HTML stay text", () => {
   const { blocks } = parseMarkdown(
     '<script>alert(1)</script>\n\nhi <img src=x onerror="alert(1)">',
+    false,
   );
 
   assert.deepEqual(blocks, [
@@ -46,7 +47,7 @@ test("only http, https and mailto links survive", () => {
 });
 
 test("an unsafe link renders its text without a link", () => {
-  const { blocks } = parseMarkdown("[click](javascript:alert(1)) and <javascript:alert(2)>");
+  const { blocks } = parseMarkdown("[click](javascript:alert(1)) and <javascript:alert(2)>", false);
 
   assert.ok(!JSON.stringify(blocks).includes('"link"'));
   assert.deepEqual(blocks[0]?.kind === "paragraph" && blocks[0].children[0], {
@@ -58,6 +59,7 @@ test("an unsafe link renders its text without a link", () => {
 test("images never carry a fetchable source, only a link target", () => {
   const { blocks } = parseMarkdown(
     "![tracker](https://evil.example/pixel.gif) ![x](javascript:alert(1)) ![ref][r]\n\n[r]: https://e.co/a.png",
+    false,
   );
   const paragraph = blocks[0];
 
@@ -75,7 +77,7 @@ test("images never carry a fetchable source, only a link target", () => {
 
 test("huge input is cut at the limit and reports what was omitted", () => {
   const source = "word ".repeat(MAX_SOURCE_CHARS / 5 + 1_000);
-  const doc = parseMarkdown(source);
+  const doc = parseMarkdown(source, false);
 
   assert.equal(doc.omitted, source.length - MAX_SOURCE_CHARS);
   assert.ok(json("small").includes('"omitted":0'));
@@ -83,14 +85,14 @@ test("huge input is cut at the limit and reports what was omitted", () => {
 
 test("huge code blocks skip highlighting", () => {
   const code = "let a = 1;\n".repeat(HIGHLIGHT_LIMIT_CHARS / 10);
-  const block = parseMarkdown("```ts\n" + code + "```").blocks[0];
+  const block = parseMarkdown("```ts\n" + code + "```", false).blocks[0];
 
   assert.ok(block?.kind === "code");
   assert.ok(block.lines.every((line) => line.every((span) => span.tone === null)));
 });
 
 test("nesting deeper than the limit flattens to text", () => {
-  const block = parseMarkdown(">".repeat(MAX_DEPTH + 10) + " deep").blocks[0];
+  const block = parseMarkdown(">".repeat(MAX_DEPTH + 10) + " deep", false).blocks[0];
   let depth = 0;
   let current = block;
 
@@ -104,7 +106,7 @@ test("nesting deeper than the limit flattens to text", () => {
 });
 
 test("a parser crash becomes a failed answer, not a thrown error", () => {
-  const answer = answerParseRequest({ id: 7, text: ">".repeat(100_000) + " x" });
+  const answer = answerParseRequest({ id: 7, text: ">".repeat(100_000) + " x", streaming: true });
 
   assert.equal(answer.id, 7);
   assert.equal(answer.kind, "failed");

@@ -10,7 +10,7 @@ function ParsedBody(props: { doc: MdDocument; parsedLength: number; text: string
   const kept = parsedLength - doc.omitted;
   const tail = doc.omitted > 0 ? "" : text.slice(parsedLength);
   const blocks = useMemo(
-    () => withTail(doc.blocks, tail, text.slice(0, parsedLength)),
+    () => withTail(doc, tail, text.slice(0, parsedLength)),
     [doc, tail, text, parsedLength],
   );
 
@@ -28,9 +28,13 @@ function ParsedBody(props: { doc: MdDocument; parsedLength: number; text: string
 }
 
 /* plain text first; the parsed tree swaps in */
-export function MarkdownText(props: { slot: string; text: string }): ReactElement {
-  const { slot, text } = props;
-  const parsed = useParsedMarkdown(slot, text);
+export function MarkdownText(props: {
+  slot: string;
+  text: string;
+  streaming: boolean;
+}): ReactElement {
+  const { slot, text, streaming } = props;
+  const parsed = useParsedMarkdown(slot, text, streaming);
 
   if (parsed === null || !text.startsWith(parsed.text)) {
     return <div className="markdown-plain">{text}</div>;

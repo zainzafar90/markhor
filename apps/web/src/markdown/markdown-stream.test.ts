@@ -13,7 +13,9 @@ const REPLY = [
   "1. first\n2. second with [link](https://x.dev/a_(b))",
   "| Step | Owner | Latency |\n|---|---|---:|\n| flush queue | `worker` | 12 ms |\n| replay | **adapter** | 7 ms |",
   "```ts\nexport function ready(items: readonly string[]): boolean {\n  return items.every((item) => item.length > 0);\n}\n```",
+  "````md\n```inner\n```\n````",
   "> A quote with *emphasis* and `code`.",
+  "- item\n  ~~~\n  [doc](broken **x\n  ~~~\n  Warning: keep **this**.",
   "Setext title\n------------",
   "Done, ***really*** done; snake_case and 2*3 stay.",
 ].join("\n\n");
@@ -124,15 +126,15 @@ test("mending never changes complete Markdown", () => {
 
   for (const source of complete) {
     /* a trailing comment block is never mended */
-    const unmended = parseMarkdown(`${source}\n\n<!-- end -->`).blocks.slice(0, -1);
+    const unmended = parseMarkdown(`${source}\n\n<!-- end -->`, true).blocks.slice(0, -1);
 
-    assert.deepEqual(parseMarkdown(source).blocks, unmended, source.slice(-40));
+    assert.deepEqual(parseMarkdown(source, true).blocks, unmended, source.slice(-40));
   }
 });
 
 test("parsing every prefix never shrinks the reply", () => {
   const frames = prefixes().map((at) => {
-    const { blocks } = parseMarkdown(REPLY.slice(0, at));
+    const { blocks } = parseMarkdown(REPLY.slice(0, at), true);
 
     return { rows: rows(blocks), shown: shown(blocks), at };
   });
@@ -143,16 +145,16 @@ test("parsing every prefix never shrinks the reply", () => {
 test("the unparsed tail between parses never shrinks the reply", () => {
   for (const every of [2, 3, 5, 7, 11, 16, 23, 41, 64]) {
     let parsed = 0;
-    let blocks = parseMarkdown("").blocks;
+    let doc = parseMarkdown("", true);
 
     const frames = prefixes().map((at) => {
       if (at - parsed >= every) {
         parsed = at;
-        blocks = parseMarkdown(REPLY.slice(0, at)).blocks;
+        doc = parseMarkdown(REPLY.slice(0, at), true);
       }
 
       const text = REPLY.slice(0, at);
-      const view = withTail(blocks, text.slice(parsed), text.slice(0, parsed));
+      const view = withTail(doc, text.slice(parsed), text.slice(0, parsed));
 
       return { rows: rows(view), shown: shown(view), at };
     });

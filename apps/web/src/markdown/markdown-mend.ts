@@ -1,6 +1,18 @@
-import { closeInline } from "./markdown-mend-inline.ts";
+import type { fromMarkdown } from "mdast-util-from-markdown";
 
-const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/;
+import { codeFence } from "./markdown-fence.ts";
+import { closeInline } from "./markdown-mend-inline.ts";
+import type { CodeFence } from "./markdown-tree.ts";
+
+type MdastRoot = ReturnType<typeof fromMarkdown>;
+
+type MdastNode = MdastRoot["children"][number];
+
+export type Mended = { start: number; text: string };
+
+const CONTAINERS: ReadonlySet<string> = new Set(["list", "listItem", "blockquote"]);
+
+const BLANK_LINE = /\n[ \t]*\n/;
 
 const FENCE_START = /^ {0,3}(?:`{1,2}|~{1,2})$/;
 
@@ -13,17 +25,9 @@ const ZERO_WIDTH_SPACE = String.fromCharCode(0x200b);
 
 /* a half-typed closing fence never shows as code */
 function mendFence(source: string): string | null {
-  const fence = FENCE_OPEN.exec(source)?.[1];
-  const newline = source.lastIndexOf("\n");
+  const partial = (codeFence(source)?.partial ?? 0) > 0;
 
-  if (fence === undefined || newline === -1) {
-    return null;
-  }
-
-  const last = source.slice(newline + 1).trim();
-  const partial = [...last].every((char) => char === fence.charAt(0));
-
-  return last.length > 0 && last.length < fence.length && partial ? source.slice(0, newline) : null;
+  return partial ? source.slice(0, source.lastIndexOf("\n")) : null;
 }
 
 /* one or two backticks may be opening a fence */
@@ -47,7 +51,9 @@ function mendTable(source: string): string | null {
     return null;
   }
 
-  return [...lines.slice(0, -1), `${"| --- ".repeat(cellCount(head))}|`].join("\n");
+  const indent = partial.slice(0, partial.indexOf("|"));
+
+  return [...lines.slice(0, -1), `${indent}${"| --- ".repeat(cellCount(head))}|`].join("\n");
 }
 
 /* "text\n-" usually starts a list, not a heading */
@@ -74,7 +80,7 @@ function mendText(source: string, setext: boolean): string | null {
   return `${closeInline(above) ?? above}${source.slice(newline)}${ZERO_WIDTH_SPACE}`;
 }
 
-/* the last block's source; null when nothing hangs */
+/* last leaf's source; null when nothing hangs */
 export function mendTail(source: string, kind: string): string | null {
   switch (kind) {
     case "code": {
@@ -86,12 +92,53 @@ export function mendTail(source: string, kind: string): string | null {
     case "heading": {
       return mendText(source, true);
     }
-    case "list":
-    case "blockquote": {
-      return mendText(source, false);
-    }
     default: {
       return null;
     }
   }
+}
+
+/* only the deepest last block is still typing */
+function lastLeaf(root: MdastRoot): MdastNode | undefined {
+  let node = root.children.at(-1);
+
+  while (node !== undefined && CONTAINERS.has(node.type) && "children" in node) {
+    const child = node.children.at(-1);
+
+    if (child === undefined) {
+      return node;
+    }
+
+    node = child;
+  }
+
+  return node;
+}
+
+/* fence of the code block ending the text */
+export function leafFence(root: MdastRoot, source: string): CodeFence | null {
+  const leaf = lastLeaf(root);
+  const start = leaf?.position?.start.offset;
+
+  return leaf?.type === "code" && start !== undefined ? codeFence(source.slice(start)) : null;
+}
+
+/* start: where the last top-level block begins */
+export function mendSource(root: MdastRoot, source: string): Mended | null {
+  const top = root.children.at(-1)?.position?.start.offset;
+  const leaf = lastLeaf(root);
+  const start = leaf?.position?.start.offset;
+  const end = leaf?.position?.end.offset;
+
+  if (leaf === undefined || top === undefined || start === undefined || end === undefined) {
+    return null;
+  }
+
+  if (leaf.type !== "code" && BLANK_LINE.test(source.slice(end))) {
+    return null;
+  }
+
+  const mended = mendTail(source.slice(start), leaf.type);
+
+  return mended === null ? null : { start: top, text: `${source.slice(top, start)}${mended}` };
 }

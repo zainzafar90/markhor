@@ -70,7 +70,7 @@ test("a link shows its text; the partial URL never shows", () => {
 });
 
 test("a pending link renders as its text, not a link", () => {
-  assert.deepEqual(parseMarkdown("see [docs](https://x.d").blocks, [
+  assert.deepEqual(parseMarkdown("see [docs](https://x.d", true).blocks, [
     {
       kind: "paragraph",
       children: [
@@ -85,19 +85,19 @@ test("a setext underline in progress stays a paragraph", () => {
   assert.equal(mendTail("para\n-", "heading"), "para\n-​");
   assert.equal(mendTail("**b\n=", "heading"), "**b**\n=​");
   assert.equal(mendTail("para\n---", "heading"), null);
-  assert.equal(parseMarkdown("para\n-").blocks[0]?.kind, "paragraph");
+  assert.equal(parseMarkdown("para\n-", true).blocks[0]?.kind, "paragraph");
 });
 
 test("a partial delimiter row shows the table it becomes", () => {
   assert.equal(mendTail("| a | b |\n|-", "paragraph"), "| a | b |\n| --- | --- |");
-  assert.equal(parseMarkdown("Intro\n| a | b |\n|").blocks[1]?.kind, "table");
+  assert.equal(parseMarkdown("Intro\n| a | b |\n|", true).blocks[1]?.kind, "table");
   assert.equal(mendTail("a | b\n-", "paragraph"), null);
 });
 
 test("a half-typed opening fence is hidden until it opens", () => {
   assert.equal(mendTail("text\n``", "paragraph"), "text");
   assert.equal(mendTail("``", "paragraph"), "");
-  assert.deepEqual(parseMarkdown("``").blocks, []);
+  assert.deepEqual(parseMarkdown("``", true).blocks, []);
 });
 
 test("a half-typed closing fence is dropped from the code", () => {

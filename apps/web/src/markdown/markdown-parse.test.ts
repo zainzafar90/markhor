@@ -5,7 +5,7 @@ import { parseMarkdown } from "./markdown-parse.ts";
 import { codeText, type MdBlock, type MdInline } from "./markdown-tree.ts";
 
 function only(source: string): MdBlock {
-  const { blocks } = parseMarkdown(source);
+  const { blocks } = parseMarkdown(source, false);
 
   assert.equal(blocks.length, 1, `expected one block for ${JSON.stringify(source)}`);
 
@@ -128,7 +128,7 @@ test("tables keep head, rows and alignment", () => {
 });
 
 test("blockquote and thematic break", () => {
-  const { blocks } = parseMarkdown("> quoted\n\n---");
+  const { blocks } = parseMarkdown("> quoted\n\n---", false);
 
   assert.deepEqual(blocks, [
     {
@@ -140,7 +140,10 @@ test("blockquote and thematic break", () => {
 });
 
 test("the tree is plain JSON", () => {
-  const doc = parseMarkdown("# a\n\n- [x] b\n\n```ts\nlet c = 1\n```\n\n| d |\n| - |\n| e |");
+  const doc = parseMarkdown(
+    "# a\n\n- [x] b\n\n```ts\nlet c = 1\n```\n\n| d |\n| - |\n| e |",
+    false,
+  );
 
   assert.deepEqual(JSON.parse(JSON.stringify(doc)), doc);
 });
