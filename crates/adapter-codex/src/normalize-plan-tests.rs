@@ -1,0 +1,57 @@
+use serde_json::{Value, json};
+use zenro_contract::adapter::AdapterEvent;
+
+use crate::normalize::Normalizer;
+
+fn events(normalizer: &mut Normalizer, params: Value) -> Vec<AdapterEvent> {
+    normalizer
+        .notification("turn/plan/updated", &params, Some("th"), false)
+        .events
+}
+
+fn plan(step: &str, status: &str) -> Value {
+    json!({ "threadId": "th", "turnId": "t1", "explanation": null,
+            "plan": [{ "step": step, "status": status }] })
+}
+
+#[test]
+fn each_plan_update_becomes_a_finished_update_plan_call() {
+    let mut normalizer = Normalizer::default();
+    let first = events(&mut normalizer, plan("Read the code", "inProgress"));
+    let second = events(&mut normalizer, plan("Read the code", "completed"));
+
+    let [
+        AdapterEvent::ToolCall {
+            tool_id,
+            name,
+            input,
+        },
+        AdapterEvent::ToolResult { .. },
+    ] = first.as_slice()
+    else {
+        panic!("unexpected events: {first:?}");
+    };
+    let input: Value = serde_json::from_str(input).unwrap_or_default();
+
+    assert_eq!(name, "update_plan");
+    assert_eq!(tool_id, "plan:t1:1");
+    assert_eq!(input["plan"][0]["status"], "inProgress");
+    assert!(matches!(&second[0], AdapterEvent::ToolCall { tool_id, .. } if tool_id == "plan:t1:2"));
+}
+
+#[test]
+fn a_sub_agent_threads_plan_is_not_the_parents() {
+    let mut normalizer = Normalizer::default();
+    let mut child = plan("Child step", "pending");
+
+    child["threadId"] = json!("child");
+
+    assert!(events(&mut normalizer, child).is_empty());
+}
+
+#[test]
+fn a_plan_update_without_a_plan_emits_nothing() {
+    let mut normalizer = Normalizer::default();
+
+    assert!(events(&mut normalizer, json!({ "threadId": "th", "turnId": "t1" })).is_empty());
+}

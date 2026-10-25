@@ -9,6 +9,7 @@ use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
+use zenro_contract::session_store::SessionStore;
 use zenro_contract::usage_limits::LimitsSource;
 use zenro_contract::warm::{Parking, WarmActivity, WarmRelease, released};
 
@@ -19,6 +20,7 @@ use crate::launch::{spawn_agent, validate_request};
 use crate::model_list::claude_models;
 use crate::parked_agent::ParkedClaude;
 use crate::session_lost::Respawn;
+use crate::session_store::ClaudeSessions;
 pub use crate::timeouts::Timeouts;
 use crate::transcript::{CONFIG_DIR_ENV, default_config_root, reconcile_session};
 use crate::turn::{TurnSetup, run_turn};
@@ -30,6 +32,7 @@ pub struct ClaudeAdapter {
     binary: PathBuf,
     timeouts: Timeouts,
     config_root: Option<PathBuf>,
+    sessions: ClaudeSessions,
     /* dropping this stops every live turn */
     shutdown: watch::Sender<()>,
     /* dropping this ends every parked process */
@@ -39,20 +42,23 @@ pub struct ClaudeAdapter {
 impl ClaudeAdapter {
     pub fn new(binary: Option<PathBuf>, timeouts: Timeouts) -> Self {
         let (shutdown, _) = watch::channel(());
+        let config_root =
+            default_config_root(std::env::var_os(CONFIG_DIR_ENV), std::env::var_os("HOME"));
 
         Self {
             binary: configured_binary(binary, std::env::var_os(BINARY_ENV)),
             timeouts,
-            config_root: default_config_root(
-                std::env::var_os(CONFIG_DIR_ENV),
-                std::env::var_os("HOME"),
-            ),
+            sessions: ClaudeSessions {
+                root: config_root.clone(),
+            },
+            config_root,
             shutdown,
             parking: Arc::default(),
         }
     }
 
     pub fn with_config_root(mut self, config_root: PathBuf) -> Self {
+        self.sessions.root = Some(config_root.clone());
         self.config_root = Some(config_root);
 
         self
@@ -181,5 +187,9 @@ impl Adapter for ClaudeAdapter {
     /* rate_limit_event frames during turns */
     fn limits_source(&self) -> LimitsSource {
         LimitsSource::Reported
+    }
+
+    fn sessions(&self) -> Option<&dyn SessionStore> {
+        Some(&self.sessions)
     }
 }

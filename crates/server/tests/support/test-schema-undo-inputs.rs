@@ -10,5 +10,6 @@ UPDATE environment SET schema_version = 19;
 
 /* v19 shape; assumes no run.notice was journaled */
 pub fn undo_v20(conn: &Connection) {
+    crate::support::schema_undo_import::undo_v21(conn);
     conn.execute_batch(BACK_TO_V19).unwrap();
 }

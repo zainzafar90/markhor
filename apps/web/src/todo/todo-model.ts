@@ -1,0 +1,85 @@
+import type { TodoItem } from "../contract/todo-contract.ts";
+
+/* longer lists fold around the current item */
+export const FOLD_ABOVE = 6;
+const FOCUS_WINDOW = 3;
+
+export type TodoSummary = {
+  total: number;
+  done: number;
+  /* first in progress, else first not done; null when all done */
+  current: number | null;
+  finished: boolean;
+};
+
+export type FoldSide = "earlier" | "later";
+
+export type TodoRow =
+  | { kind: "item"; index: number; item: TodoItem }
+  | { kind: "fold"; side: FoldSide; count: number };
+
+export type OpenFolds = Readonly<Record<FoldSide, boolean>>;
+
+export function todoSummary(items: readonly TodoItem[]): TodoSummary {
+  const done = items.filter((item) => item.status === "completed").length;
+  const active = items.findIndex((item) => item.status === "in_progress");
+  const next = items.findIndex((item) => item.status !== "completed");
+  const current = active >= 0 ? active : next;
+
+  return {
+    total: items.length,
+    done,
+    current: current >= 0 ? current : null,
+    finished: items.length > 0 && done === items.length,
+  };
+}
+
+function itemRows(items: readonly TodoItem[], from: number, to: number): TodoRow[] {
+  return items
+    .slice(from, to)
+    .map((item, offset) => ({ kind: "item", index: from + offset, item }));
+}
+
+/* a window of three, with fold rows for the rest */
+export function todoRows(
+  items: readonly TodoItem[],
+  summary: TodoSummary,
+  open: OpenFolds,
+): TodoRow[] {
+  const total = items.length;
+
+  if (total <= FOLD_ABOVE) {
+    return itemRows(items, 0, total);
+  }
+
+  const focus = summary.current ?? total - 1;
+  const start = Math.min(Math.max(focus - 1, 0), total - FOCUS_WINDOW);
+  const end = start + FOCUS_WINDOW;
+  const earlier: TodoRow[] = open.earlier
+    ? itemRows(items, 0, start)
+    : [{ kind: "fold", side: "earlier", count: start }];
+  const later: TodoRow[] = open.later
+    ? itemRows(items, end, total)
+    : [{ kind: "fold", side: "later", count: total - end }];
+
+  return [
+    ...(start > 0 ? earlier : []),
+    ...itemRows(items, start, end),
+    ...(end < total ? later : []),
+  ];
+}
+
+/* a different list ends a dismissal */
+export function todoSignature(items: readonly TodoItem[]): string {
+  return JSON.stringify(items.map((item) => [item.text, item.status]));
+}
+
+export function todoLabel(items: readonly TodoItem[], summary: TodoSummary): string {
+  const counted = `${summary.done} of ${summary.total} complete.`;
+  const current = summary.current === null ? null : items[summary.current];
+
+  return current ? `${counted} Current: ${current.text}` : counted;
+}
+
+/* segment strips only fit short lists */
+export const MAX_SEGMENTS = 10;

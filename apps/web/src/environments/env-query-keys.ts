@@ -30,3 +30,19 @@ export function warmChatsKey(envKey: string): readonly unknown[] {
 export function diffKey(envKey: string, conversationId: string): readonly unknown[] {
   return ["env", envKey, "diff", conversationId];
 }
+
+export function todosKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "todos", conversationId];
+}
+
+export function importStatusKey(envKey: string, conversationId: string): readonly unknown[] {
+  return ["env", envKey, "import-status", conversationId];
+}
+
+export function sessionsKey(
+  envKey: string,
+  projectId: string,
+  harness: string,
+): readonly unknown[] {
+  return ["env", envKey, "sessions", projectId, harness];
+}
