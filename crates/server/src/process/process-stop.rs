@@ -79,7 +79,7 @@ fn stop_owned(
 }
 
 /* EPERM: only zombies on macOS */
-fn group_alive(pgid: libc::pid_t) -> Result<bool, String> {
+pub fn group_alive(pgid: libc::pid_t) -> Result<bool, String> {
     /* SAFETY: signal 0 only checks existence */
     if unsafe { libc::killpg(pgid, 0) } == 0 {
         return Ok(true);

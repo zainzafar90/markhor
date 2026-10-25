@@ -7,11 +7,12 @@ use tokio::process::{Child, ChildStdout, Command};
 use zenro_contract::ids::ScriptRunId;
 use zenro_contract::project_script::ScriptRunStatus;
 
-use crate::process::stop::signal_group;
+use crate::process::stop::{group_alive, signal_group};
 use crate::scripts::output::OutputTail;
 
 const TERM_GRACE: Duration = Duration::from_secs(3);
 const DRAIN_LIMIT: Duration = Duration::from_millis(500);
+const POLL: Duration = Duration::from_millis(50);
 
 #[derive(Clone)]
 pub struct ScriptJob {
@@ -59,6 +60,7 @@ pub fn spawn_script(job: &ScriptJob) -> Result<Child, String> {
         .arg(include_str!("script-supervisor.sh"))
         .arg("zenro-script")
         .arg(&job.command)
+        .arg(TERM_GRACE.as_secs().to_string())
         .current_dir(&job.cwd)
         .env("ZENRO_PROJECT_ROOT", &job.project_root)
         .env("NO_COLOR", "1")
@@ -111,18 +113,58 @@ pub async fn end_group(group: Option<u32>) -> Result<(), String> {
         .and_then(|id| libc::pid_t::try_from(id).ok())
         .filter(|id| *id > 1);
 
-    if let Some(pgid) = pgid {
-        let _ = signal_group(pgid, libc::SIGTERM);
-        tokio::time::sleep(TERM_GRACE).await;
-        signal_group(pgid, libc::SIGKILL)?;
+    let Some(pgid) = pgid else {
+        return Ok(());
+    };
+
+    if !signal_group(pgid, libc::SIGTERM)? {
+        return Ok(());
     }
+
+    let deadline = tokio::time::Instant::now() + TERM_GRACE;
+
+    while tokio::time::Instant::now() < deadline {
+        if !group_alive(pgid)? {
+            return Ok(());
+        }
+
+        tokio::time::sleep(POLL).await;
+    }
+
+    signal_group(pgid, libc::SIGKILL)?;
 
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
+    use std::time::Instant;
+
     use super::*;
+
+    #[tokio::test]
+    async fn a_script_that_exits_alone_ends_its_group_without_waiting_out_the_grace() {
+        let dir = tempfile::tempdir().unwrap();
+        let job = ScriptJob {
+            run_id: ScriptRunId::new_v7(),
+            command: "echo done".to_owned(),
+            cwd: dir.path().to_path_buf(),
+            project_root: dir.path().to_string_lossy().into_owned(),
+            timeout: Duration::from_secs(10),
+        };
+        let mut child = spawn_script(&job).unwrap();
+        let group = child.id();
+        let _ownership = child.stdin.take();
+
+        child.wait().await.unwrap();
+
+        let started = Instant::now();
+
+        end_group(group).await.unwrap();
+
+        assert!(started.elapsed() < TERM_GRACE / 3);
+        assert!(!group_alive(group.unwrap().try_into().unwrap()).unwrap());
+    }
 
     #[test]
     fn only_a_zero_exit_succeeds_and_endings_keep_their_reason() {
