@@ -15,7 +15,10 @@ export type ConversationCreated = {
 export type ConversationEventBody =
   | { type: "conversation.created"; data: ConversationCreated }
   | { type: "conversation.titled"; data: { title: string; source: TitleSource } }
-  | { type: "conversation.settings_changed"; data: { subagents: Subagents } };
+  | {
+      type: "conversation.settings_changed";
+      data: { subagents: Subagents; default_model: string };
+    };
 
 export function readConversationEvent(
   type: ConversationEventBody["type"],
@@ -32,9 +35,15 @@ export function readConversationEvent(
   }
 
   if (type === "conversation.settings_changed") {
-    const data = readExact(value, path, ["subagents"]);
+    const data = readExact(value, path, ["subagents", "default_model"]);
 
-    return { type, data: { subagents: data.oneOf("subagents", SUBAGENTS) } };
+    return {
+      type,
+      data: {
+        subagents: data.oneOf("subagents", SUBAGENTS),
+        default_model: data.str("default_model"),
+      },
+    };
   }
 
   /* project_id is absent before v8 */

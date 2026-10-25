@@ -3,6 +3,7 @@ import { readChatSettings, readChatSettingsReply } from "./chat-settings-contrac
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
 import { readCreateConversation } from "./conversation-contract.ts";
 import { readDiffReply, readPublishBody, readPublishReply } from "./git-contract.ts";
+import { readModelsReply } from "./model-list-contract.ts";
 import {
   readCloneProject,
   readCreateProject,
@@ -11,6 +12,8 @@ import {
   readProjectReply,
   readUpdateProject,
 } from "./project-contract.ts";
+import { readLimitsReply } from "./usage-limits-contract.ts";
+import { readUsageSummaryReply } from "./usage-summary-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
 
 export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
@@ -35,6 +38,12 @@ export const WORKSPACE_READERS: Record<string, (value: unknown) => unknown> = {
   "worktree-list.json": readWorktreeList,
 };
 
+export const USAGE_READERS: Record<string, (value: unknown) => unknown> = {
+  "reply-models.json": readModelsReply,
+  "reply-usage-limits.json": readLimitsReply,
+  "reply-usage-summary.json": readUsageSummaryReply,
+};
+
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
 
 /* fields the contract lets a client omit */
@@ -45,6 +54,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "event-conversation-created.json": ["project_id"],
   "event-conversation-created-in-project.json": ["project_id"],
   "conversation-archive.json": ["remove_worktree"],
+  "chat-settings.json": ["subagents", "default_model"],
   "project-create.json": ["default_harness"],
   "project-open.json": ["name", "default_harness"],
   "project-clone.json": ["name", "default_harness"],
