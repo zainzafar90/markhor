@@ -4,7 +4,7 @@
 # FAKE_PI_FRAMES: jsonl replayed once the prompt is accepted; a WAIT line
 #   logs the next stdin line before going on.
 # FAKE_PI_MODE: turn | crash | silent | hang | interrupt | stubborn | handled | refuse
-#   | noguard (get_commands lacks the reference guard).
+#   | noguard (get_commands lacks the reference guard) | flood (2000 deltas, stubborn).
 # FAKE_PI_SESSION_FILE: the sessionFile get_state reports.
 # Tests set them in ./fake-pi.env (the turn cwd).
 
@@ -80,6 +80,16 @@ case "$mode" in
     replay
     sleep 60 &
     echo $! > "$log/grandchild"
+    while :; do sleep 1; done
+    ;;
+  flood)
+    trap '' TERM
+    replay
+    i=0
+    while [ $i -lt 2000 ]; do
+      emit '{"type":"message_update","assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"x"}}'
+      i=$((i + 1))
+    done
     while :; do sleep 1; done
     ;;
 esac

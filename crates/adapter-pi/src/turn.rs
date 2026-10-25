@@ -68,6 +68,10 @@ pub async fn run_turn(setup: TurnSetup) {
     stop_process(&mut child, group, &timeouts).await;
     drop(extension);
 
+    if !matches!(outcome, Outcome::ConsumerGone) && !driver.flush().await {
+        return;
+    }
+
     let end = match outcome {
         Outcome::Stopped(end) => Some(end),
         Outcome::NoResult(reason) => {
