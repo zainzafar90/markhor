@@ -7,6 +7,8 @@ import { samplePaintedFrames } from "./page-paint-sampler.ts";
 const SCROLL_UP_PX = 400;
 const WHEEL_SETTLE_MS = 800;
 const STEP_MS = 100;
+const SHORTER_BY = 0.6;
+const RUN_END_TIMEOUT_MS = 30_000;
 
 export type ResizeHoldResult = { frames: number; driftPx: number; gapAfterPx: number };
 
@@ -50,4 +52,32 @@ export async function holdWhileWidening(
     driftPx: held.frames > 0 ? held.driftPx : Infinity,
     gapAfterPx: await page.evaluate(gapNow),
   };
+}
+
+/* idle, so no stream growth re-pins; a keyboard does this */
+export async function pinnedThroughShorterWindow(
+  page: Page,
+  width: number,
+  height: number,
+): Promise<number> {
+  if ((await page.evaluate(readShell)).pane !== "closed") {
+    await page.evaluate(closePanel);
+  }
+
+  await page.locator(".run-working").waitFor({ state: "detached", timeout: RUN_END_TIMEOUT_MS });
+  await sleep(STEP_MS);
+
+  const sampling = page.evaluate(samplePaintedFrames, {
+    sampleMs: STEP_MS * 4,
+    streaming: false,
+    anchored: false,
+  });
+
+  await page.setViewportSize({ width, height: Math.round(height * SHORTER_BY) });
+  await sleep(STEP_MS * 2);
+  await page.setViewportSize({ width, height });
+
+  const sample = await sampling;
+
+  return sample.frames > 0 ? sample.worst : Infinity;
 }
