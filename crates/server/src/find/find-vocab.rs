@@ -77,6 +77,27 @@ pub fn phrase_count(starts: &[i64], rest: &[&[i64]]) -> u32 {
     count
 }
 
+/* one word needs counts, not positions */
+fn prefix_counts(
+    conn: &Connection,
+    word: &str,
+    in_chat: &dyn Fn(i64) -> bool,
+) -> Result<HashMap<i64, u32>, OpError> {
+    let mut statement = conn.prepare_cached(PREFIX_SQL)?;
+    let mut rows = statement.query(params![word, format!("{word}\u{10FFFF}")])?;
+    let mut counts = HashMap::new();
+
+    while let Some(row) = rows.next()? {
+        let doc: i64 = row.get(0)?;
+
+        if in_chat(doc) {
+            *counts.entry(doc).or_insert(0) += 1;
+        }
+    }
+
+    Ok(counts)
+}
+
 /* matches per block rowid, from token positions */
 pub fn index_counts(
     conn: &Connection,
@@ -84,6 +105,10 @@ pub fn index_counts(
     in_chat: &dyn Fn(i64) -> bool,
 ) -> Result<HashMap<i64, u32>, OpError> {
     conn.execute_batch(VOCAB_DDL)?;
+
+    if let [word] = words {
+        return prefix_counts(conn, word, in_chat);
+    }
 
     let lists = words
         .iter()

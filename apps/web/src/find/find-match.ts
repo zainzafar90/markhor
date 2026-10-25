@@ -9,6 +9,11 @@ const SEPARATORS = /[^\p{Alphabetic}\p{N}]+/u;
 
 export type MatchSpan = { start: number; end: number };
 
+/* one letter matches nearly everything; wait for more */
+export function settleMs(query: string, debounceMs: number): number {
+  return [...query.trim()].length === 1 ? debounceMs * 4 : debounceMs;
+}
+
 /* a longer paste is cut, and the bar says so */
 export function clipQuery(raw: string): { query: string; cut: boolean } {
   const chars = [...raw];

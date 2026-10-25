@@ -9,7 +9,7 @@ import {
   type ServerMatches,
 } from "./find-fetch.ts";
 import { localCounts, sameCounts } from "./find-local.ts";
-import { clipQuery, findWords, phrasePattern } from "./find-match.ts";
+import { clipQuery, findWords, phrasePattern, settleMs } from "./find-match.ts";
 import {
   firstFrom,
   indexOf,
@@ -115,7 +115,7 @@ export function createFindStore(
     }
 
     publish({ query, cut, status: { kind: "searching" } });
-    timer = setTimeout(() => void search(query.trim()), options.debounceMs);
+    timer = setTimeout(() => void search(query.trim()), settleMs(query, options.debounceMs));
   }
 
   function reveal(index: number): void {
