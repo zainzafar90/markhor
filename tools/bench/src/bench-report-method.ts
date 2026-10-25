@@ -15,7 +15,9 @@ export const METHOD = [
     "script's `MutationObserver` waits for the first `.transcript-row`, then one `requestAnimationFrame` plus a " +
     "`MessageChannel` turn; the time is `performance.now()` from navigation start. The same context then waits for " +
     '`data-phase="ready"`, 500 ms for the IndexedDB snapshot write, and reloads: that reload is the run with a ' +
-    "snapshot. The gate takes the median run.",
+    "snapshot. The gate takes the median run. Whether the reopen painted from the snapshot is checked in " +
+    "separate runs through the loopback proxy with 80 ms added to each request, a phone's round trip: on " +
+    "bare localhost the network answers before WebKit's IndexedDB read and always paints first.",
   "- **Frame-aligned switch (S7):** the click runs inside a `requestAnimationFrame` callback (Chrome delivers input " +
     "at a frame's start), then a `MessageChannel` turn waits for that frame's paint; if the chat is not painted yet " +
     '(`data-phase="ready"` with rows), it waits for the next frames. This leaves out the 0–16.7 ms wait for the ' +

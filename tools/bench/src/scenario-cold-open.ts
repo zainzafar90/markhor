@@ -1,17 +1,21 @@
 import type { Browser, Page } from "playwright";
 
+import { startCutProxy } from "./bench-proxy.ts";
 import type { ZenroServer } from "./bench-server.ts";
-import { sleep } from "./bench-stats.ts";
+import { repeat, sleep } from "./bench-stats.ts";
 import { installFirstRowsProbe, type FirstRows } from "./page-first-rows.ts";
 
 const PAINT_TIMEOUT_MS = 15_000;
 /* lets the IndexedDB write commit before reloading */
 export const SNAPSHOT_SETTLE_MS = 500;
+/* a phone's round trip; localhost always beats IndexedDB */
+const PHONE_LATENCY_MS = 80;
 
 export type ColdOpenResult = {
   runs: number;
   withoutSnapshotMs: number[];
   withSnapshotMs: number[];
+  /* reopens behind PHONE_LATENCY_MS, not the timed ones */
   snapshotPhases: string[];
 };
 
@@ -35,42 +39,58 @@ export async function firstRows(
   return rows;
 }
 
-/* S6: a fresh browser opens the chat, then reopens it */
+/* a fresh browser opens the chat, then reopens it */
+async function openAndReopen(
+  browser: Browser,
+  server: ZenroServer,
+  conversationId: string,
+): Promise<{ cold: FirstRows; cached: FirstRows }> {
+  const chat = `${server.origin}/?c=${conversationId}`;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+
+  try {
+    await context.addInitScript(installFirstRowsProbe);
+
+    const page = await context.newPage();
+    const cold = await firstRows(page, `${chat}#token=${server.token}`);
+
+    await page.locator('.transcript[data-phase="ready"]').waitFor({ timeout: PAINT_TIMEOUT_MS });
+    await sleep(SNAPSHOT_SETTLE_MS);
+
+    return { cold, cached: await firstRows(page, chat) };
+  } finally {
+    await context.close();
+  }
+}
+
+async function behindPhoneLatency(
+  browser: Browser,
+  server: ZenroServer,
+  conversationId: string,
+): Promise<FirstRows> {
+  const proxy = await startCutProxy(server, PHONE_LATENCY_MS);
+
+  try {
+    return (await openAndReopen(browser, proxy.server, conversationId)).cached;
+  } finally {
+    await proxy.close();
+  }
+}
+
+/* S6: timed straight from the server; snapshot use behind latency */
 export async function runColdOpens(
   browser: Browser,
   server: ZenroServer,
   conversationId: string,
   runs: number,
 ): Promise<ColdOpenResult> {
-  const result: ColdOpenResult = {
+  const timed = await repeat(runs, () => openAndReopen(browser, server, conversationId));
+  const raced = await repeat(runs, () => behindPhoneLatency(browser, server, conversationId));
+
+  return {
     runs,
-    withoutSnapshotMs: [],
-    withSnapshotMs: [],
-    snapshotPhases: [],
+    withoutSnapshotMs: timed.map((run) => run.cold.ms),
+    withSnapshotMs: timed.map((run) => run.cached.ms),
+    snapshotPhases: raced.map((rows) => rows.phase),
   };
-  const chat = `${server.origin}/?c=${conversationId}`;
-
-  for (let run = 0; run < runs; run += 1) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-
-    try {
-      await context.addInitScript(installFirstRowsProbe);
-
-      const page = await context.newPage();
-      const cold = await firstRows(page, `${chat}#token=${server.token}`);
-
-      await page.locator('.transcript[data-phase="ready"]').waitFor({ timeout: PAINT_TIMEOUT_MS });
-      await sleep(SNAPSHOT_SETTLE_MS);
-
-      const cached = await firstRows(page, chat);
-
-      result.withoutSnapshotMs.push(cold.ms);
-      result.withSnapshotMs.push(cached.ms);
-      result.snapshotPhases.push(cached.phase);
-    } finally {
-      await context.close();
-    }
-  }
-
-  return result;
 }
