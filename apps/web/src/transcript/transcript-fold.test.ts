@@ -66,6 +66,8 @@ const SKIPPED = new Set<string>([
   "run.reconciled",
   "run.compacted",
   "conversation.message_imported",
+  "command.promoted",
+  "conversation.parked_reply",
 ]);
 const ended = events.filter((event) => !SKIPPED.has(event.type) && event.conversation_id !== null);
 const lastSeq = Math.max(...ended.map((event) => event.seq));
@@ -110,14 +112,8 @@ test("folding is idempotent by seq", async () => {
 
 test("dispatch_unknown marks the command and never invents a run end", async () => {
   const store = await readyStore(emptyPage());
-  const [accepted, unknown] = [
-    events.find((event) => event.type === "command.accepted"),
-    events.find((event) => event.type === "run.dispatch_unknown"),
-  ];
-
-  assert.ok(accepted && unknown);
-  store.applyEvent(accepted);
-  store.applyEvent(unknown);
+  store.applyEvent(byType("command.accepted"));
+  store.applyEvent(byType("run.dispatch_unknown"));
 
   const user = store.blocks.get("cmd:01920000-0000-7000-8000-00000000a001");
   assert.ok(user?.kind === "user_text");

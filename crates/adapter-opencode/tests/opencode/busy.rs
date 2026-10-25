@@ -124,7 +124,21 @@ async fn an_idle_resumed_session_is_prompted_without_an_interrupt() {
 
     collect(&mut handle).await;
 
-    assert_eq!(fake.calls("GET", "/api/session/active").len(), 1);
+    let order: Vec<String> = fake
+        .requests()
+        .iter()
+        .map(|request| format!("{} {}", request["method"], request["path"]))
+        .collect();
+    let prompt = order
+        .iter()
+        .position(|seen| seen == &format!("\"POST\" \"/api/session/{SESSION}/prompt\""))
+        .unwrap();
+    let checks = order[..prompt]
+        .iter()
+        .filter(|seen| *seen == "\"GET\" \"/api/session/active\"")
+        .count();
+
+    assert_eq!(checks, 1, "one busy check before the prompt");
     assert!(
         fake.calls("POST", &format!("/api/session/{SESSION}/interrupt"))
             .is_empty()

@@ -1,16 +1,15 @@
 use rusqlite::{Connection, params};
 use zenro_contract::block::user_block_id;
-use zenro_contract::command::CommandStatus;
 use zenro_contract::event::Event;
 use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use crate::command::receipt::parse_uuid;
-use crate::command::status::set_status;
 use crate::history::block_write::move_block_to_end;
 use crate::journal::append::{NewEvent, append, to_i64, to_u64};
 use crate::op_error::OpError;
 use crate::queue::reorder::{apply_moves, planned_moves, queued_places};
 use crate::run::record::{RunOutcome, RunScope};
+use crate::run::steer_unknown::{UNCONFIRMED, mark_unknown_steers};
 
 /* conditional: only a waiting steer for this run */
 pub fn mark_delivered(conn: &Connection, command_id: CommandId) -> Result<bool, OpError> {
@@ -75,7 +74,7 @@ pub fn settle_missed_steers(
     }
 
     match outcome {
-        RunOutcome::Unknown { .. } => mark_unknown_steers(conn, scope, &missed, at),
+        RunOutcome::Unknown { .. } => mark_unknown_steers(conn, scope, &missed, at, UNCONFIRMED),
         RunOutcome::Ended { .. } => requeue_steers(conn, scope, &missed, at),
     }
 }
@@ -117,35 +116,11 @@ fn requeue_steers(
     journal(conn, scope, None, at, Event::QueueReordered { moves })
 }
 
-fn mark_unknown_steers(
-    conn: &Connection,
-    scope: &RunScope,
-    missed: &[CommandId],
-    at: &str,
-) -> Result<(), OpError> {
-    for command_id in missed {
-        set_status(conn, *command_id, CommandStatus::DispatchUnknown)?;
-
-        /* no run_id; a steer owns no run */
-        let event = NewEvent {
-            conversation_id: scope.conversation_id,
-            run_id: None,
-            command_id: Some(*command_id),
-            event: Event::RunDispatchUnknown {
-                reason: "steer delivery was not confirmed before the run became unknown".to_owned(),
-            },
-        };
-
-        append(conn, scope.meta, at, event)?;
-    }
-
-    Ok(())
-}
-
-fn waiting_steers(conn: &Connection, run_id: RunId) -> Result<Vec<CommandId>, OpError> {
+pub fn waiting_steers(conn: &Connection, run_id: RunId) -> Result<Vec<CommandId>, OpError> {
     let mut statement = conn.prepare_cached(
         "SELECT q.command_id FROM command_states q JOIN receipts r ON r.command_id = q.command_id
-         WHERE q.status = 'steering' AND r.expected_run_id = ?1 ORDER BY r.seq",
+         WHERE q.status = 'steering' AND COALESCE(q.steer_run_id, r.expected_run_id) = ?1
+         ORDER BY r.seq",
     )?;
     let rows = statement.query_map(params![run_id.to_string()], |row| row.get::<_, String>(0))?;
     let mut ids = Vec::new();

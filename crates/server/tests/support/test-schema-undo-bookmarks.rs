@@ -7,5 +7,6 @@ UPDATE environment SET schema_version = 24;
 ";
 
 pub fn undo_v25(conn: &Connection) {
+    crate::support::schema_undo_shared::undo_v26(conn);
     conn.execute_batch(BACK_TO_V24).unwrap();
 }

@@ -18,6 +18,7 @@ import { readQueueEvent, type QueueEventBody } from "./queue-edit-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
 import { readRunEndEvent, type RunEndEventBody } from "./run-end-contract.ts";
+import { readSteerEvent, type SteerEventBody } from "./steer-event-contract.ts";
 import { readToolEvent, type ToolEventBody } from "./tool-event-contract.ts";
 import { readUsage, type Usage } from "./usage-contract.ts";
 import { readUsageLimits, type UsageLimits } from "./usage-limits-contract.ts";
@@ -32,8 +33,7 @@ export type EventBody =
   | { type: "message.bookmarked"; data: BookmarkChange }
   | { type: "command.accepted"; data: AcceptedCommand }
   | { type: "command.resolved"; data: { action: ResolveAction } }
-  | { type: "command.requeued"; data: { queue_position: number } }
-  | { type: "run.steer_delivered"; data: Record<string, never> }
+  | SteerEventBody
   | { type: "queue.paused" | "queue.resumed"; data: { reason: string } }
   | { type: "run.started"; data: { native_session_id: string; model: string } }
   | { type: "run.text" | "run.reasoning"; data: { block_id: string; text: string } }
@@ -82,7 +82,8 @@ function readBody(type: string, value: unknown): EventBody {
     case "conversation.created":
     case "conversation.titled":
     case "conversation.marked":
-    case "conversation.settings_changed": {
+    case "conversation.settings_changed":
+    case "conversation.parked_reply": {
       return readConversationEvent(type, value, path);
     }
     case "message.bookmarked": {
@@ -94,12 +95,10 @@ function readBody(type: string, value: unknown): EventBody {
     case "command.resolved": {
       return { type, data: { action: exact(["action"]).oneOf("action", RESOLVE_ACTIONS) } };
     }
-    case "command.requeued": {
-      return { type, data: { queue_position: exact(["queue_position"]).uint("queue_position") } };
-    }
+    case "command.requeued":
+    case "command.promoted":
     case "run.steer_delivered": {
-      exact([]);
-      return { type, data: {} };
+      return readSteerEvent(type, value, path);
     }
     case "queue.paused":
     case "queue.resumed":

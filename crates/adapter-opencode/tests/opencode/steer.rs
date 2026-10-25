@@ -11,18 +11,18 @@ use crate::fake_opencode::{
 
 const PROMPT: &str = "/api/session/ses_fake1/prompt";
 
-fn steer(text: &str) -> SteerInput {
+pub fn steer(text: &str) -> SteerInput {
     SteerInput {
         command_id: CommandId::new_v7(),
         text: text.to_owned(),
     }
 }
 
-fn inbox(steer: &SteerInput) -> String {
+pub fn inbox(steer: &SteerInput) -> String {
     format!("msg_zenro_steer_ses_fake1:{}", steer.command_id)
 }
 
-fn hold(steer_hold: Duration) -> Timeouts {
+pub fn hold(steer_hold: Duration) -> Timeouts {
     Timeouts {
         steer_hold,
         ..fast_timeouts()
@@ -30,7 +30,7 @@ fn hold(steer_hold: Duration) -> Timeouts {
 }
 
 /* steers go in after the first text */
-async fn steered(
+pub async fn steered(
     fake: &FakeOpenCode,
     timeouts: Timeouts,
     steers: &[SteerInput],
@@ -56,7 +56,7 @@ fn steer_bodies(fake: &FakeOpenCode) -> Vec<Value> {
         .collect()
 }
 
-fn delivered(events: &[AdapterEvent]) -> Vec<CommandId> {
+pub fn delivered(events: &[AdapterEvent]) -> Vec<CommandId> {
     events
         .iter()
         .filter_map(|event| match event {
@@ -66,7 +66,7 @@ fn delivered(events: &[AdapterEvent]) -> Vec<CommandId> {
         .collect()
 }
 
-fn completed(events: &[AdapterEvent]) -> bool {
+pub fn completed(events: &[AdapterEvent]) -> bool {
     matches!(
         ended(events),
         AdapterEvent::Ended {

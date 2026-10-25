@@ -52,6 +52,11 @@ export function useComposerSubmit(input: {
     harness: input.harness,
     text: draft.text,
     staged: tiles.length,
+    onStored: (text) => {
+      if (draft.read() === text) {
+        draft.set("");
+      }
+    },
   });
   const hasContent = draft.text.trim() !== "" || sendable.length > 0;
   const canSend = hasContent && environment !== null && (!uploading || offline);
@@ -80,14 +85,8 @@ export function useComposerSubmit(input: {
 
   /* the text stays until the server stored it */
   function runSteer(runId: string): void {
-    const text = draft.text;
-
     setError(null);
-    void steer.steer(runId, text, input.model).then((stored) => {
-      if (stored && draft.read() === text) {
-        draft.set("");
-      }
-    });
+    void steer.steer(runId, draft.text, input.model);
   }
 
   return {

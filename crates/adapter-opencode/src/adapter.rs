@@ -4,15 +4,14 @@ use std::time::Duration;
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
-    Adapter, AdapterError, Capabilities, ProbeError, ProbeReply, TurnHandle, TurnRequest,
-    probe_answer,
+    Adapter, AdapterError, AdapterNotes, Capabilities, ProbeError, ProbeReply, TurnHandle,
+    TurnRequest, probe_answer,
 };
 use zenro_contract::agent_commands::{AgentCommand, compact_command};
-use zenro_contract::model_list::{ModelSource, ProbedModels};
+use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::history::{Plan, answered, plan, reconcile};
-
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
 use crate::model_list::{PROBE_LIMIT, list_models};
 use crate::prompt_files::image_files;
@@ -163,6 +162,10 @@ impl Adapter for OpenCodeAdapter {
         Ok(receiver)
     }
 
+    fn attach_notes(&self, notes: AdapterNotes) {
+        self.server.attach(notes);
+    }
+
     /* prompts never expand /name; only /compact routes */
     fn probe_commands(&self, _cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
         probe_answer(Ok(vec![compact_command()]))
@@ -182,13 +185,7 @@ impl Adapter for OpenCodeAdapter {
         let limit = self.timeouts.request.min(PROBE_LIMIT);
 
         runtime.spawn(async move {
-            let answer = list_models(&live.endpoint, limit)
-                .await
-                .map(|models| ProbedModels {
-                    source: ModelSource::Agent,
-                    models,
-                })
-                .map_err(ProbeError::Failed);
+            let answer = list_models(&live.endpoint, limit).await;
 
             if reply.send(answer).is_err() {
                 tracing::debug!("opencode model list answered after its caller left");

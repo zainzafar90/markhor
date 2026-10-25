@@ -62,8 +62,8 @@ export function pendingTile(id: string, file: File): Tile {
 }
 
 /* the preview URL is revoked when the tile goes */
-export function preparedPatch(prepared: Prepared): Partial<Tile> {
-  const { body, preview } = prepared;
+export function preparedPatch(prepared: Prepared, preview: string | null): Partial<Tile> {
+  const { body } = prepared;
 
   return {
     name: body.name,
@@ -72,7 +72,7 @@ export function preparedPatch(prepared: Prepared): Partial<Tile> {
     mime: body.mime,
     width: body.width ?? null,
     height: body.height ?? null,
-    preview: preview ? URL.createObjectURL(preview) : null,
+    preview,
     serverThumbnail: body.thumbnail !== undefined,
     state: { kind: "uploading", sent: 0 },
   };

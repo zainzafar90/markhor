@@ -11,6 +11,7 @@ use zenro_contract::reply::{AcceptedReply, ErrorCode};
 
 use crate::adapter_select::Adapters;
 use crate::attachment::claim::claim_attachments;
+use crate::command::decline::decline_pending;
 use crate::command::receipt::{find_receipt, insert_receipt};
 use crate::command::status::{command_status, status_text};
 use crate::command::target::{load_conversation, validate_harness, validate_shape};
@@ -100,11 +101,15 @@ fn accept(
     let Placement {
         queue_position: position,
         status,
-        wake,
+        mut wake,
     } = place_command(tx, conversation_id, body, conversation.next_queue_position)?;
     let attachments = claim_attachments(tx, conversation_id, body)?;
-
     let at = now(tx)?;
+
+    if let Wake::Steer(run_id, declined, _) = &mut wake {
+        *declined = decline_pending(tx, meta, &at, *run_id)?;
+    }
+
     let receipt = Receipt {
         command_id: body.command_id,
         conversation_id,

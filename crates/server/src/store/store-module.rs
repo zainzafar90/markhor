@@ -38,6 +38,8 @@ pub mod schema_runs;
 pub mod schema_scripts;
 #[path = "store-schema-settings.rs"]
 pub mod schema_settings;
+#[path = "store-schema-shared.rs"]
+pub mod schema_shared;
 #[path = "store-schema-stash.rs"]
 pub mod schema_stash;
 #[path = "store-schema-turns.rs"]

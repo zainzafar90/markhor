@@ -50,6 +50,8 @@ pub mod schema_undo_inputs;
 pub mod schema_undo_push_owners;
 #[path = "test-schema-undo-recent.rs"]
 pub mod schema_undo_recent;
+#[path = "test-schema-undo-shared.rs"]
+pub mod schema_undo_shared;
 #[path = "test-schema-undo-stash-restores.rs"]
 pub mod schema_undo_stash_restores;
 #[path = "test-script-flow.rs"]

@@ -90,9 +90,22 @@ impl Driver {
             return;
         }
 
+        self.reply_before_steer();
+
         let line = self.steering.write(steer, self.open_tools.is_empty());
 
         self.stdin.send(line);
+    }
+
+    /* the server sent these declines before the steer */
+    fn reply_before_steer(&mut self) {
+        while let Ok(decision) = self.decisions.try_recv() {
+            self.on_decision(Some(decision));
+        }
+
+        while let Ok(answer) = self.answers.try_recv() {
+            self.on_answer(Some(answer));
+        }
     }
 
     pub(super) fn escalate(&mut self, group: &ProcessGroup) {

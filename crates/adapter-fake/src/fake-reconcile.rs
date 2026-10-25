@@ -1,8 +1,9 @@
 use std::sync::Mutex;
 
 use tokio::sync::oneshot;
-use zenro_contract::reconcile::{Reconciled, unsupported};
+use zenro_contract::reconcile::{ReconcileRequest, Reconciled, unsupported};
 
+use crate::fake_adapter::FakeAdapter;
 use crate::fake_lock::lock;
 
 pub const RECONCILE_DIRECTIVE: &str = "[fake:reconcile=";
@@ -13,6 +14,23 @@ pub const RECONCILE_ENV: &str = "ZENRO_FAKE_RECONCILE";
 pub enum ReconcilePlan {
     Answer(Reconciled),
     Hang,
+}
+
+impl FakeAdapter {
+    /* the prompt scripts the answer */
+    pub(crate) fn answer_reconcile(
+        &self,
+        request: ReconcileRequest,
+    ) -> oneshot::Receiver<Reconciled> {
+        let plan = self
+            .reconcile_override
+            .clone()
+            .or_else(|| plan_from_prompt(&request.prompt));
+
+        lock(&self.reconciles).push(request);
+
+        answer_plan(plan, &self.hanging)
+    }
 }
 
 pub fn env_plan() -> Result<Option<ReconcilePlan>, String> {

@@ -1,7 +1,8 @@
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use zenro_contract::model_list::ModelInfo;
+use zenro_contract::adapter::ProbeError;
+use zenro_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 
 use crate::api::success_json;
 use crate::http::Endpoint;
@@ -24,10 +25,15 @@ async fn read(
 }
 
 /* defaults differ per folder: the list marks none */
-pub async fn list_models(endpoint: &Endpoint, limit: Duration) -> Result<Vec<ModelInfo>, String> {
-    let all = read(endpoint, "/api/model", None, limit).await?;
+pub async fn list_models(endpoint: &Endpoint, limit: Duration) -> Result<ProbedModels, ProbeError> {
+    let all = read(endpoint, "/api/model", None, limit)
+        .await
+        .map_err(ProbeError::Failed)?;
 
-    parse_models(&all)
+    Ok(ProbedModels {
+        source: ModelSource::Agent,
+        models: parse_models(&all).map_err(ProbeError::Failed)?,
+    })
 }
 
 /* the chat folder's model, shaped for set_model */

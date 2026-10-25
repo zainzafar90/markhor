@@ -6,6 +6,15 @@ use crate::wire::steer_line;
 
 impl Driver {
     pub fn on_steer(&mut self, steer: SteerInput) {
+        /* the server sent these declines before the steer */
+        while let Ok(decision) = self.channels.decisions.try_recv() {
+            self.on_decision(decision);
+        }
+
+        while let Ok(answer) = self.channels.answers.try_recv() {
+            self.on_answer(answer);
+        }
+
         self.steers.push(steer);
         self.write_steer();
     }

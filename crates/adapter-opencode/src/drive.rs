@@ -150,10 +150,10 @@ impl Driver {
                     }
                 }
                 decision = next_from(&mut self.decisions), if self.decisions.is_some() => {
-                    self.on_decision(decision);
+                    self.on_decision(decision).await;
                 }
                 answer = next_from(&mut self.answers), if self.answers.is_some() => {
-                    self.on_answer(answer);
+                    self.on_answer(answer).await;
                 }
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());

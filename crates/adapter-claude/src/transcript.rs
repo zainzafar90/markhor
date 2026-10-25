@@ -60,6 +60,7 @@ pub fn reconcile_session(config_root: Option<&Path>, request: &ReconcileRequest)
                 uuid: &uuid,
                 prompt: &request.prompt,
                 compact,
+                shown: &request.shown_text,
             };
 
             judge_history(&bytes, truncated, &turn, window_start)
