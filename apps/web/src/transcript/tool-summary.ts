@@ -29,6 +29,10 @@ const ACTIVITY: Record<string, Activity> = {
   websearch: "search",
   webfetch: "fetch",
   todowrite: "todo",
+  update_plan: "todo",
+  taskcreate: "todo",
+  taskupdate: "todo",
+  tasklist: "todo",
 };
 
 const EDIT_PATH =
