@@ -107,6 +107,7 @@ export function ModelPicker(props: {
             closeCustom();
           }}
           onCancel={closeCustom}
+          onDismiss={() => setCustom(false)}
         />
       )}
     </>

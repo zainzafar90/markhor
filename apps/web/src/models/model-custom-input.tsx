@@ -18,6 +18,8 @@ export function ModelCustomInput(props: {
   anchor: RefObject<HTMLElement | null>;
   onSave(model: string): void;
   onCancel(): void;
+  /* an outside click: focus stays where it landed */
+  onDismiss(): void;
 }): ReactElement {
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -76,7 +78,7 @@ export function ModelCustomInput(props: {
       popover="auto"
       onToggle={(event: ToggleEvent<HTMLDivElement>) => {
         if (event.newState === "closed") {
-          props.onCancel();
+          props.onDismiss();
         }
       }}
     >
