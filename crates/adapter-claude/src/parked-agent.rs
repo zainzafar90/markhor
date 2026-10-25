@@ -185,10 +185,7 @@ fn observe_parked(carry: &mut Carry, line: &str) {
                 .map(|block| block.tool_use_id)
                 .collect();
 
-            if !results.is_empty() {
-                tracing::info!(?results, "claude tool results while parked are not shown");
-            }
-
+            tracing::info!(?results, "claude user frame while parked is not shown");
             carry.wake_open = true;
         }
         Frame::StreamEvent(_) => carry.wake_open = true,
