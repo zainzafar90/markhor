@@ -1,7 +1,11 @@
 use zenro_contract::browse::BrowsePage;
+use zenro_contract::folder_files::{FileText, FolderFiles};
 use zenro_contract::git::{DiffReply, PublishBody, PublishReply};
 use zenro_contract::project::{
     CloneProject, CreateProject, OpenProject, ProjectList, ProjectReply, UpdateProject,
+};
+use zenro_contract::project_script::{
+    ProjectScripts, ScriptRunList, ScriptRunReply, SetProjectScripts, StartScriptRun,
 };
 use zenro_contract::reply::ErrorReply;
 use zenro_contract::worktree::{RemoveWorktreeReply, WorktreeList};
@@ -44,4 +48,14 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<ErrorReply>,
     ),
     ("reply-error-gh-logged-out", assert_round_trip::<ErrorReply>),
+    (
+        "project-scripts-set",
+        assert_round_trip::<SetProjectScripts>,
+    ),
+    ("reply-project-scripts", assert_round_trip::<ProjectScripts>),
+    ("script-run-start", assert_round_trip::<StartScriptRun>),
+    ("reply-script-run", assert_round_trip::<ScriptRunReply>),
+    ("script-run-list", assert_round_trip::<ScriptRunList>),
+    ("folder-files", assert_round_trip::<FolderFiles>),
+    ("file-text", assert_round_trip::<FileText>),
 ];

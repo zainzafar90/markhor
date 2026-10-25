@@ -10,6 +10,7 @@ use crate::store::schema_limits::{LIMITS_DDL, MODEL_SETTING_JOURNAL};
 use crate::store::schema_marks::{MARKS_BACKFILL, MARKS_DDL};
 use crate::store::schema_push::PUSH_DDL;
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
+use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_JOURNAL, SETTINGS_REVISION_DDL};
 use crate::store::schema_usage::{USAGE_DDL, USAGE_JOURNAL};
 use crate::store::schema_warm::WARM_DDL;
@@ -124,6 +125,10 @@ pub fn migrate(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 15 {
         conn.execute_batch(PUSH_DDL)?;
+    }
+
+    if from <= 16 {
+        conn.execute_batch(SCRIPTS_DDL)?;
     }
 
     conn.execute(

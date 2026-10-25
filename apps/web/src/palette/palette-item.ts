@@ -1,7 +1,7 @@
 import type { SearchHit } from "../contract/search-contract.ts";
 import type { ThemeChoice } from "../theme/theme-choice.ts";
 
-export type PaletteMenu = "root" | "new-chat-in" | "theme";
+export type PaletteMenu = "root" | "new-chat-in" | "theme" | "files";
 
 export type ActionId =
   | "new-chat"
@@ -23,7 +23,9 @@ export type PaletteTarget =
   | { kind: "project"; envKey: string; projectId: string }
   | { kind: "setting"; setting: SettingId }
   | { kind: "theme"; choice: ThemeChoice }
-  | { kind: "hit"; envKey: string; hit: SearchHit };
+  | { kind: "hit"; envKey: string; hit: SearchHit }
+  | { kind: "file"; path: string }
+  | { kind: "script"; name: string };
 
 /* what the shell does on pick */
 export type PaletteCommands = {
@@ -32,6 +34,8 @@ export type PaletteCommands = {
   openHit(envKey: string, hit: SearchHit): void;
   newChatIn(envKey: string, projectId: string): void;
   openSetting(setting: SettingId): void;
+  openFile(path: string): void;
+  runScript(name: string): void;
 };
 
 /* fields lowercased once, title first; hints unsearched */

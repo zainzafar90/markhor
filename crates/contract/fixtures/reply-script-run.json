@@ -1,0 +1,17 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "replayed": false,
+  "run": {
+    "run_id": "01920000-0000-7000-8000-000000005001",
+    "conversation_id": "01920000-0000-7000-8000-000000000001",
+    "name": "test",
+    "command": "cargo test --workspace",
+    "trigger": "manual",
+    "status": "running",
+    "exit_code": null,
+    "output": "",
+    "output_truncated": false,
+    "started_at": "2026-10-25T10:00:00.000Z",
+    "ended_at": null
+  }
+}

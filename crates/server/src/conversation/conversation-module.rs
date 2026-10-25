@@ -6,6 +6,8 @@ pub mod controls;
 pub mod create;
 #[path = "conversation-existing.rs"]
 pub mod existing;
+#[path = "chat-folder.rs"]
+pub mod folder;
 #[path = "conversation-input.rs"]
 pub mod input;
 #[path = "conversation-list.rs"]

@@ -1,0 +1,7 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "path": "src/main.rs",
+  "size": 43,
+  "text": "fn main() {\n    println!(\"hello, zenro\");\n}\n",
+  "truncated": false
+}

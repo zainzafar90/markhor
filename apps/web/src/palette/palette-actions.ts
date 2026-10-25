@@ -5,6 +5,8 @@ export type ActionState = {
   hasProjects: boolean;
   panel: "open" | "closed" | "unavailable";
   newChatKeys: string;
+  /* the open chat, for files and scripts */
+  chat: { conversationId: string; projectId: string | null } | null;
 };
 
 export function actionItems(state: ActionState): PaletteItem[] {
@@ -12,6 +14,17 @@ export function actionItems(state: ActionState): PaletteItem[] {
   const chatOpen = state.panel !== "unavailable";
 
   return [
+    paletteItem(
+      "action:go-to-file",
+      "Go to file…",
+      [],
+      { kind: "submenu", menu: "files" },
+      {
+        disabled: state.chat === null,
+        keywords: "open file find path",
+        hint: state.chat === null ? "Open a chat first" : "",
+      },
+    ),
     paletteItem(
       "action:new-chat",
       "New chat",

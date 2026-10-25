@@ -7,6 +7,7 @@ use crate::process::leftovers::stop_leftover_processes;
 use crate::run::reconcile::Asked;
 use crate::run::reconcile_pending::pending_reconciles;
 use crate::run::recovery::recover_unconfirmed_runs;
+use crate::scripts::run_row::mark_unknown;
 use crate::store::handle::Store;
 
 pub struct BootRecovery {
@@ -18,6 +19,7 @@ pub struct BootRecovery {
 /* kill, then mark, then hold for reconciliation */
 pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootRecovery, OpError> {
     let stopped = stop_leftover_processes(store).await?;
+    let scripts = store.write(|tx| mark_unknown(tx)).await?;
     let recovered = recover_unconfirmed_runs(store).await?;
 
     for scope in &recovered {
@@ -48,6 +50,7 @@ pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootR
 
     tracing::info!(
         stopped,
+        scripts,
         recovered = recovered.len(),
         reconciling = asked.len(),
         "boot recovery"

@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
 
-import { paletteNote, type NoteInput } from "./palette-note.ts";
+import { paletteNote, type NoteInput, type NoteRetry } from "./palette-note.ts";
 
 /* one polite live line, then the key hints */
 export function PaletteStatus(props: {
   input: NoteInput;
-  onRetry(what: "messages" | "projects"): void;
+  onRetry(what: NoteRetry): void;
 }): ReactElement {
   const note = paletteNote(props.input);
   const { menu } = props.input;

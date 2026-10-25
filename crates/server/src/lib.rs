@@ -50,6 +50,9 @@ mod history {
     pub mod block_write;
 }
 
+#[path = "files/folder-files-module.rs"]
+mod files;
+
 #[path = "git/git-module.rs"]
 mod git;
 
@@ -75,6 +78,8 @@ mod rebuild;
 mod models {
     #[path = "model-catalog.rs"]
     pub mod catalog;
+    #[path = "model-favourites.rs"]
+    pub mod favourites;
 }
 
 #[path = "peer/peer-module.rs"]
@@ -101,44 +106,11 @@ mod search {
     pub mod snippet;
 }
 
-mod store {
-    #[path = "store-backup.rs"]
-    pub mod backup;
-    #[path = "store-handle.rs"]
-    pub mod handle;
-    #[path = "store-lock.rs"]
-    pub mod lock;
-    #[path = "store-migrate.rs"]
-    pub mod migrate;
-    #[path = "store-open.rs"]
-    pub mod open;
-    #[path = "store-restore.rs"]
-    pub mod restore;
-    #[path = "store-restore-stage.rs"]
-    pub mod restore_stage;
-    #[path = "store-schema.rs"]
-    pub mod schema;
-    #[path = "store-schema-controls.rs"]
-    pub mod schema_controls;
-    #[path = "store-schema-harness.rs"]
-    pub mod schema_harness;
-    #[path = "store-schema-limits.rs"]
-    pub mod schema_limits;
-    #[path = "store-schema-marks.rs"]
-    pub mod schema_marks;
-    #[path = "store-schema-push.rs"]
-    pub mod schema_push;
-    #[path = "store-schema-runs.rs"]
-    pub mod schema_runs;
-    #[path = "store-schema-settings.rs"]
-    pub mod schema_settings;
-    #[path = "store-schema-usage.rs"]
-    pub mod schema_usage;
-    #[path = "store-schema-warm.rs"]
-    pub mod schema_warm;
-    #[path = "store-schema-workspace.rs"]
-    pub mod schema_workspace;
-}
+#[path = "scripts/script-module.rs"]
+mod scripts;
+
+#[path = "store/store-module.rs"]
+mod store;
 
 mod usage {
     #[path = "chat-context.rs"]

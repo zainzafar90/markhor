@@ -14,7 +14,7 @@ export const COLLAPSE_LINES = 400;
 /* hints that need reading stay longer */
 const COPY_HINT_MS = 4_000;
 
-function CodeLines(props: { lines: readonly CodeLine[] }): ReactElement {
+export function CodeLines(props: { lines: readonly CodeLine[] }): ReactElement {
   return (
     <>
       {props.lines.map((line, index) => (

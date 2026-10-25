@@ -42,6 +42,7 @@ pub async fn post_conversation(
         data_dir: &app.data_dir,
         adapters: &app.submit.adapters,
         barriers: &app.barriers,
+        scripts: &app.scripts,
     };
     let result = create_conversation(&ctx, body).await;
 

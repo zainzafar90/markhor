@@ -10,6 +10,7 @@ const base: NoteInput = {
   empty: true,
   messages: { kind: "results", query: "queue", hits: [] },
   projects: { kind: "complete" },
+  files: { kind: "idle" },
 };
 
 const text = (change: Partial<NoteInput>): string | undefined =>

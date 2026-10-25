@@ -8,10 +8,12 @@ use zenro_contract::ids::EnvironmentId;
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::AccessToken;
 use crate::command::submit::SubmitContext;
+use crate::files::cache::FileCache;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
 use crate::push::hub::PushHub;
+use crate::scripts::runner::ScriptRunner;
 use crate::store::handle::Store;
 use crate::usage::limits_probe::LimitsProbe;
 use crate::warm::chats::WarmChats;
@@ -32,6 +34,8 @@ pub struct App {
     pub limits_probe: LimitsProbe,
     pub warm: Arc<WarmChats>,
     pub push: Arc<PushHub>,
+    pub scripts: ScriptRunner,
+    pub files: FileCache,
 }
 
 impl App {

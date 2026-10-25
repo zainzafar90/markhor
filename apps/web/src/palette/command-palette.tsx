@@ -19,6 +19,7 @@ const PLACEHOLDER = {
   root: "Search chats, projects and actions, or > for actions",
   "new-chat-in": "New chat in which project?",
   theme: "Pick a theme",
+  files: "Go to a file in this chat's folder",
 } as const;
 
 export type CommandPaletteProps = {
@@ -172,6 +173,7 @@ export function CommandPalette(props: CommandPaletteProps): ReactElement {
           empty: items.length === 0,
           messages: data.messages,
           projects: data.projects,
+          files: data.files,
         }}
         onRetry={data.retry}
       />
