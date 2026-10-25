@@ -17,7 +17,16 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
   refusing, and the turn's images as `images: [{type: "image", data: <base64>, mimeType}]`
   (key omitted when there are none). Images are read before pi starts; an unreadable file
   or a type outside png/jpeg/gif/webp fails the start (`InvalidRequest`, naming the file).
-  The server caps each image at 10 MiB; the adapter adds no cap of its own.
+  The server caps each image at 10 MiB; the adapter adds no cap of its own. A failed
+  `response` with no `id` while the prompt is unanswered is taken as its refusal (T3 sees
+  pi send some rejections that way).
+- A warm (parked) pi keeps a reader: dialogs an extension opens while parked are cancelled
+  and other output is dropped. A run pi starts on its own (`agent_start` to `agent_settled`)
+  marks the chat busy for the warm reaper; if it is still open when the next turn claims
+  pi, that turn drops its frames and holds the prompt until its `agent_settled`.
+- `get_session_stats` names the `sessionId`. When it is not the turn's (an extension switched
+  sessions), the turn completes without those stats and pi is not parked, so the next turn
+  opens Zenro's session again.
 - A run is over at `agent_settled` (not `agent_end`; retries and compaction can follow
   `agent_end`). `agent_settled.aborted` exists since 1.1.0. The final assistant `message_end` is
   authoritative: `stopReason` `error` fails the turn, `aborted` interrupts it.

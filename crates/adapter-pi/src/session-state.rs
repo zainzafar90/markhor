@@ -37,6 +37,13 @@ pub fn check_session(request: &TurnRequest, state: &Value) -> Result<Opened, Str
     }
 }
 
+/* an extension can move pi to another session */
+pub fn switched_session(stats: &Value, ours: &str) -> bool {
+    let reported = text_at(stats, "/sessionId");
+
+    !reported.is_empty() && reported != ours
+}
+
 /* the guard extension registers this command */
 pub fn guard_loaded(commands: &Value) -> bool {
     commands

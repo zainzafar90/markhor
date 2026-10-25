@@ -9,31 +9,31 @@ use crate::fake_pi::{
     FakePi, collect, ended, fake, fast_timeouts, fixtures, group_gone, process_gone, wait_for,
 };
 
-const COMPLETED: AdapterEvent = AdapterEvent::Ended {
+pub const COMPLETED: AdapterEvent = AdapterEvent::Ended {
     status: TurnEndStatus::Completed,
     error: None,
 };
 
-type Turn = (Option<u32>, Vec<AdapterEvent>);
+pub type Turn = (Option<u32>, Vec<AdapterEvent>);
 
 /* the fake reads its env once, at spawn */
-fn serve_next(fake: &FakePi, frames: &str) {
+pub fn serve(fake: &FakePi, name: &str, frames: &str) {
     let env = fake.cwd.join("fake-pi.env");
     let next = fixtures().join("frames").join(frames);
     let mut text = std::fs::read_to_string(&env).unwrap();
 
-    text.push_str(&format!("FAKE_PI_NEXT_FRAMES='{}'\n", next.display()));
+    text.push_str(&format!("{name}='{}'\n", next.display()));
     std::fs::write(env, text).unwrap();
 }
 
-fn chat_request(fake: &FakePi, keep_warm: bool) -> TurnRequest {
+pub fn chat_request(fake: &FakePi, keep_warm: bool) -> TurnRequest {
     TurnRequest {
         keep_warm,
         ..fake.request(false, None)
     }
 }
 
-fn follow_up(first: &TurnRequest) -> TurnRequest {
+pub fn follow_up(first: &TurnRequest) -> TurnRequest {
     TurnRequest {
         run_id: RunId::new_v7(),
         text: "Again".to_owned(),
@@ -42,7 +42,7 @@ fn follow_up(first: &TurnRequest) -> TurnRequest {
     }
 }
 
-async fn turn(adapter: &PiAdapter, request: TurnRequest) -> Turn {
+pub async fn turn(adapter: &PiAdapter, request: TurnRequest) -> Turn {
     let mut handle = adapter.start_turn(request).unwrap();
     let events = collect(&mut handle).await;
 
@@ -50,7 +50,7 @@ async fn turn(adapter: &PiAdapter, request: TurnRequest) -> Turn {
 }
 
 async fn two_turns(fake: &FakePi, keep_warm: bool) -> (PiAdapter, TurnRequest, [Turn; 2]) {
-    serve_next(fake, "second-turn.jsonl");
+    serve(fake, "FAKE_PI_NEXT_FRAMES", "second-turn.jsonl");
 
     let adapter = fake.adapter(fast_timeouts());
     let first = chat_request(fake, keep_warm);
@@ -60,11 +60,11 @@ async fn two_turns(fake: &FakePi, keep_warm: bool) -> (PiAdapter, TurnRequest, [
     (adapter, first, [one, two])
 }
 
-fn parked_then_completed(events: &[AdapterEvent]) -> bool {
+pub fn parked_then_completed(events: &[AdapterEvent]) -> bool {
     ended(events) == &COMPLETED && events[events.len() - 2] == AdapterEvent::Parked
 }
 
-fn spawns(fake: &FakePi) -> usize {
+pub fn spawns(fake: &FakePi) -> usize {
     fake.logged("spawns").lines().count()
 }
 

@@ -1,0 +1,13 @@
+{"type":"agent_start"}
+{"type":"turn_start"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"Say hello"}],"timestamp":1}}
+{"type":"message_end","message":{"role":"user","content":[{"type":"text","text":"Say hello"}],"timestamp":1}}
+{"type":"message_start","message":{"role":"assistant","content":[],"stopReason":"pending"}}
+{"type":"message_update","assistantMessageEvent":{"type":"thinking_delta","contentIndex":0,"delta":"Thinking"}}
+{"type":"message_update","assistantMessageEvent":{"type":"text_delta","contentIndex":1,"delta":"Hel"}}
+{"type":"message_end","message":{"role":"assistant","provider":"anthropic","model":"claude-fake","content":[{"type":"thinking","thinking":"Thinking"},{"type":"text","text":"Hello"}],"stopReason":"stop","usage":{"input":12,"output":5,"cacheRead":100,"cacheWrite":40,"cacheWrite1h":10,"totalTokens":157,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0.01}}}}
+{"type":"turn_end"}
+{"type":"agent_end","willRetry":false}
+{"type":"agent_settled","aborted":false}
+WAIT
+{"id":"zenro-stats","type":"response","command":"get_session_stats","success":true,"data":{"sessionId":"switched-by-extension","tokens":{"input":40,"output":9,"cacheRead":300,"cacheWrite":50,"total":399},"cost":0.03}}

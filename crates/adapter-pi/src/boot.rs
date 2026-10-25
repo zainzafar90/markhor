@@ -59,6 +59,13 @@ impl Driver {
             return stopped(TurnEnd::new(TurnEndStatus::Interrupted, None));
         }
 
+        /* the run would take our prompt as follow-up */
+        if self.wake_open {
+            self.prompt_due = true;
+
+            return None;
+        }
+
         self.phase = Phase::Prompting;
 
         let line = match self.request.compacts() {
@@ -71,5 +78,19 @@ impl Driver {
         }
 
         None
+    }
+
+    /* its frames are not this turn's */
+    pub fn on_wake_event(&mut self, kind: &str) -> Option<Outcome> {
+        if kind != "agent_settled" {
+            return None;
+        }
+
+        self.wake_open = false;
+
+        match std::mem::take(&mut self.prompt_due) {
+            true => self.send_prompt(),
+            false => None,
+        }
     }
 }

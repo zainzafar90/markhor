@@ -1,0 +1,5 @@
+{"type":"agent_start"}
+{"type":"message_update","assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"Wake"}}
+STATE
+{"type":"message_update","assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"Late"}}
+{"type":"agent_settled","aborted":false}
