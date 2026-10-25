@@ -44,6 +44,14 @@ pub struct ClaudeAdapter {
     process_owner: Option<ProcessOwner>,
 }
 
+impl ClaudeAdapter {
+    fn warm_process(&self, conversation_id: ConversationId) -> Option<ParkedClaude> {
+        let mut parked = self.parking.take(conversation_id)?;
+
+        parked.alive().then_some(parked)
+    }
+}
+
 impl Adapter for ClaudeAdapter {
     fn capabilities(&self) -> Capabilities {
         Capabilities {
@@ -59,7 +67,7 @@ impl Adapter for ClaudeAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let agent = match self.parking.take(input.request.conversation_id) {
+        let agent = match self.warm_process(input.request.conversation_id) {
             Some(process) => Agent::Warm(process),
             None => spawn_agent(&self.binary, &input.request, self.config_root.as_deref())?,
         };
