@@ -1,8 +1,8 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { StorageLike } from "../send/send-record.ts";
-import { removeUnsent, type AttachmentApi } from "./attachment-api.ts";
+import { removeUnsent } from "./attachment-api.ts";
 import { writeStagedDraft } from "./attachment-draft.ts";
 import { prepareAttachment, type Prepared } from "./attachment-prepare.ts";
+import { stagingLife, type StagingOptions } from "./attachment-staging-life.ts";
 import { checkUploads, restoreTiles, type UploadWait } from "./attachment-staging-restore.ts";
 import {
   isSendable,
@@ -12,16 +12,7 @@ import {
   type Tile,
   type TileState,
 } from "./attachment-tile.ts";
-import { uploadAttachment, type UploadDeps } from "./attachment-upload.ts";
-
-export type StagingOptions = {
-  api: AttachmentApi;
-  clock: UploadDeps["clock"];
-  storage: StorageLike;
-  /* the environment key: drafts are per server */
-  scope: string;
-  now(): number;
-};
+import { uploadStagedTile } from "./attachment-staging-upload.ts";
 
 type Entry = { conversationId: string; tile: Tile; cancelled: boolean; done: Promise<boolean> };
 
@@ -38,6 +29,9 @@ export function createAttachmentStaging(options: StagingOptions) {
   const listeners = new Set<() => void>();
   let preparing: Promise<unknown> = Promise.resolve();
   let uploading: Promise<unknown> = Promise.resolve();
+  const life = stagingLife(options.clock);
+  const deps = { ...options, clock: life.clock };
+  const urls = options.urls ?? URL;
 
   /* show alone: safe inside a render */
   function show(conversationId: string): void {
@@ -60,7 +54,7 @@ export function createAttachmentStaging(options: StagingOptions) {
   function update(id: string, patch: Partial<Tile>): void {
     const entry = entries.get(id);
 
-    if (entry && !entry.cancelled) {
+    if (entry && !entry.cancelled && life.alive()) {
       entry.tile = { ...entry.tile, ...patch };
       publish(entry.conversationId);
     }
@@ -68,6 +62,10 @@ export function createAttachmentStaging(options: StagingOptions) {
 
   function finish(id: string, ok: boolean, state?: TileState): void {
     const entry = entries.get(id);
+
+    if (!life.alive()) {
+      return;
+    }
 
     if (state) {
       update(id, { state });
@@ -88,29 +86,11 @@ export function createAttachmentStaging(options: StagingOptions) {
     order.set(conversationId, [...(order.get(conversationId) ?? []), tile.id]);
   }
 
-  async function upload(id: string, prepared: Prepared): Promise<void> {
-    const entry = entries.get(id);
-
-    if (!entry || entry.cancelled) {
-      return finish(id, false);
-    }
-
-    const end = await uploadAttachment(
-      options,
-      { conversationId: entry.conversationId, body: prepared.body, blob: prepared.blob },
-      {
-        cancelled: () => entry.cancelled,
-        progress: (sent) => update(id, { state: { kind: "uploading", sent } }),
-        waiting: (reason) => update(id, { state: { kind: "waiting", reason } }),
-      },
-    );
-
-    if (end.kind === "failed") {
-      console.warn("zenro: attachment upload failed", { id, reason: end.reason });
-      return finish(id, false, { kind: "failed", reason: end.reason });
-    }
-
-    finish(id, end.kind === "ready", end.kind === "ready" ? { kind: "ready" } : undefined);
+  function upload(id: string, prepared: Prepared): Promise<void> {
+    return uploadStagedTile(deps, entries.get(id), prepared, {
+      update: (patch) => update(id, patch),
+      finish: (ok, state) => finish(id, ok, state),
+    });
   }
 
   async function prepare(id: string, file: File): Promise<void> {
@@ -120,13 +100,17 @@ export function createAttachmentStaging(options: StagingOptions) {
     );
     const result = entry?.cancelled
       ? null
-      : await prepareAttachment(file, id, others, options.now());
+      : await (options.prepare ?? prepareAttachment)(file, id, others, options.now());
 
     if (result === null || !result.ok) {
       return finish(id, false, result ? { kind: "refused", reason: result.reason } : undefined);
     }
 
-    update(id, preparedPatch(result.prepared));
+    /* the tile may have gone meanwhile */
+    const shownNow = (order.get(entry?.conversationId ?? "") ?? []).includes(id);
+    const blob = shownNow && !entry?.cancelled && life.alive() ? result.prepared.preview : null;
+
+    update(id, preparedPatch(result.prepared, blob ? urls.createObjectURL(blob) : null));
     uploading = uploading.then(() => upload(id, result.prepared));
   }
 
@@ -134,7 +118,7 @@ export function createAttachmentStaging(options: StagingOptions) {
     const entry = entries.get(id);
 
     if (entry?.tile.preview) {
-      URL.revokeObjectURL(entry.tile.preview);
+      urls.revokeObjectURL(entry.tile.preview);
     }
 
     void entry?.done.then(() => entries.delete(id));
@@ -144,7 +128,7 @@ export function createAttachmentStaging(options: StagingOptions) {
   function ensure(conversationId: string): void {
     if (!order.has(conversationId)) {
       order.set(conversationId, []);
-      restoreTiles(options, conversationId, { track, show, finish });
+      restoreTiles(deps, conversationId, { track, show, finish });
     }
   }
 
@@ -195,6 +179,15 @@ export function createAttachmentStaging(options: StagingOptions) {
       persist(conversationId);
       return taken;
     },
-    wait: (ids: readonly string[]): Promise<UploadWait> => checkUploads(options, entries, ids),
+    wait: (ids: readonly string[]): Promise<UploadWait> => checkUploads(deps, entries, ids),
+    /* uploads stop; the saved draft stays */
+    dispose(): void {
+      life.end();
+      entries.forEach((entry, id) => {
+        forget(id);
+        entry.cancelled = true;
+      });
+      listeners.clear();
+    },
   };
 }

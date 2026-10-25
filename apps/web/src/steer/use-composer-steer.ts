@@ -1,26 +1,29 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { steerGate, type SteerGate } from "./steer-gate.ts";
+import { findSteerRecord, type SteerRecord } from "./steer-record.ts";
+import { steerFromComposer, type ComposerSteerResult } from "./steer-replay.ts";
 import { markStopping, useStopping } from "./steer-stop.ts";
-import { steerCommand, submitSteer } from "./steer-submit.ts";
 import { useSteerTurn } from "./use-steer-turn.ts";
 
 export type SteerState =
   | { kind: "idle" }
   | { kind: "sending" }
   | { kind: "mismatch"; message: string }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: string }
+  /* a saved steer nobody can read */
+  | { kind: "broken"; message: string; key: string };
 
 export type ComposerSteer = {
   gate: SteerGate;
   state: SteerState;
-  /* resolves true once the server stored it */
-  steer(runId: string, text: string, model: string | null): Promise<boolean>;
+  steer(runId: string, text: string, model: string | null): Promise<void>;
   stopped(runId: string): void;
+  /* broken: also discards the saved record */
   clear(): void;
 };
 
@@ -28,18 +31,52 @@ export const steerClock = {
   setTimeout: (run: () => void, ms: number): unknown => window.setTimeout(run, ms),
 };
 
+const EARLIER_FIRST = "Your earlier steer was sent first. Your new text is still in the box.";
+
+function stateFor(result: ComposerSteerResult, typed: string | null): SteerState {
+  switch (result.kind) {
+    case "none": {
+      return { kind: "idle" };
+    }
+    case "stored": {
+      const differs = typed !== null && typed !== result.text;
+
+      return differs ? { kind: "failed", message: EARLIER_FIRST } : { kind: "idle" };
+    }
+    case "mismatch": {
+      return { kind: "mismatch", message: result.message };
+    }
+    case "broken": {
+      return { kind: "broken", message: result.message, key: result.key };
+    }
+    case "unconfirmed": {
+      return { kind: "failed", message: `${result.message} Steer again to retry it.` };
+    }
+    case "refused":
+    case "unsaved": {
+      return { kind: "failed", message: result.message };
+    }
+  }
+}
+
 /* a steer is never queued locally: online only */
 export function useComposerSteer(input: {
   store: TranscriptStore;
   harness: Harness | null;
   text: string;
   staged: number;
+  /* the server stored this text */
+  onStored(text: string): void;
 }): ComposerSteer {
   const session = useAppSession();
   const { environment, connection } = useSyncSnapshot();
   const turn = useSteerTurn(input.store);
   const stopping = useStopping(turn?.runId ?? null);
   const [state, setState] = useState<SteerState>({ kind: "idle" });
+  const busy = useRef(false);
+  const replayed = useRef<string | null>(null);
+  const conversationId = input.store.conversationId;
+  const environmentId = environment?.environment_id ?? null;
   const gate = steerGate({
     turn,
     harness: input.harness,
@@ -50,48 +87,88 @@ export function useComposerSteer(input: {
     text: input.text,
   });
 
-  async function steer(runId: string, text: string, model: string | null): Promise<boolean> {
-    if (environment === null || state.kind === "sending") {
-      return false;
+  /* typed null: replay a saved steer only */
+  async function run(
+    serverId: string,
+    fresh: SteerRecord | null,
+    typed: string | null,
+  ): Promise<void> {
+    if (busy.current) {
+      return;
     }
 
+    busy.current = true;
     setState({ kind: "sending" });
 
-    const command = steerCommand({
-      commandId: uuidV7(),
-      text,
-      model,
-      runId,
-      environmentId: environment.environment_id,
-    });
-    const outcome = await submitSteer(
-      { api: session.api, clock: steerClock, onUnauthorized: session.reportUnauthorized },
-      input.store.conversationId,
-      command,
+    const result = await steerFromComposer(
+      {
+        api: session.api,
+        clock: steerClock,
+        storage: session.storage,
+        onUnauthorized: session.reportUnauthorized,
+      },
+      serverId,
+      conversationId,
+      fresh,
     );
 
-    switch (outcome.kind) {
-      case "stored": {
-        setState({ kind: "idle" });
-        return true;
-      }
-      case "mismatch": {
-        setState({ kind: "mismatch", message: outcome.message });
-        return false;
-      }
-      case "refused":
-      case "unconfirmed": {
-        setState({ kind: "failed", message: outcome.message });
-        return false;
-      }
+    busy.current = false;
+
+    if (result.kind === "stored") {
+      input.onStored(result.text);
     }
+
+    setState(stateFor(result, typed));
   }
+
+  /* the spec's in-flight retry, once per chat */
+  useEffect(() => {
+    const target = `${environmentId}:${conversationId}`;
+
+    if (environmentId === null || connection !== "connected" || replayed.current === target) {
+      return;
+    }
+
+    replayed.current = target;
+
+    let saved = true;
+
+    try {
+      saved = findSteerRecord(session.storage, environmentId, conversationId) !== null;
+    } catch {
+      /* run reports the storage failure */
+    }
+
+    if (saved) {
+      void run(environmentId, null, null);
+    }
+  });
 
   return {
     gate,
     state,
-    steer,
+    async steer(runId, text, model) {
+      if (environmentId === null) {
+        return;
+      }
+
+      const fresh = {
+        command_id: uuidV7(),
+        conversation_id: conversationId,
+        text,
+        model,
+        expected_run_id: runId,
+      };
+
+      await run(environmentId, fresh, text);
+    },
     stopped: markStopping,
-    clear: () => setState({ kind: "idle" }),
+    clear() {
+      if (state.kind === "broken") {
+        session.storage.removeItem(state.key);
+      }
+
+      setState({ kind: "idle" });
+    },
   };
 }

@@ -5,7 +5,10 @@ import type { BlockIndex } from "./transcript-blocks.ts";
 
 type FoldLookup = Pick<BlockIndex, "get" | "nextOrdinal">;
 
-type SteerEvent = Extract<ZenroEvent, { type: "command.requeued" | "run.steer_delivered" }>;
+type SteerEvent = Extract<
+  ZenroEvent,
+  { type: "command.requeued" | "command.promoted" | "run.steer_delivered" }
+>;
 
 /* a steer is placed at the end, as the server does */
 export function foldAccepted(
@@ -34,7 +37,7 @@ export function foldAccepted(
   return [block];
 }
 
-/* delivery moves the row to the end, like run.started */
+/* promotion and delivery move the row last */
 export function foldSteer(event: SteerEvent, lookup: FoldLookup): Block[] {
   const block = event.command_id === null ? undefined : lookup.get(userBlockId(event.command_id));
 
@@ -44,6 +47,10 @@ export function foldSteer(event: SteerEvent, lookup: FoldLookup): Block[] {
 
   if (event.type === "command.requeued") {
     return [{ ...block, status: "queued" }];
+  }
+
+  if (event.type === "command.promoted") {
+    return [{ ...block, status: "steering", ordinal: lookup.nextOrdinal() }];
   }
 
   return [{ ...block, status: "delivered", ordinal: lookup.nextOrdinal() }];

@@ -21,7 +21,9 @@ export type ConversationEventBody =
       type: "conversation.settings_changed";
       data: AgentControls & { subagents: Subagents; default_model: string };
     }
-  | { type: "conversation.marked"; data: ConversationMarks };
+  | { type: "conversation.marked"; data: ConversationMarks }
+  /* a parked agent's own turn, its own block */
+  | { type: "conversation.parked_reply"; data: { block_id: string; text: string } };
 
 export function readConversationEvent(
   type: ConversationEventBody["type"],
@@ -35,6 +37,12 @@ export function readConversationEvent(
       type,
       data: { title: data.str("title"), source: data.oneOf("source", TITLE_SOURCES) },
     };
+  }
+
+  if (type === "conversation.parked_reply") {
+    const data = readExact(value, path, ["block_id", "text"]);
+
+    return { type, data: { block_id: data.str("block_id"), text: data.str("text") } };
   }
 
   if (type === "conversation.marked") {

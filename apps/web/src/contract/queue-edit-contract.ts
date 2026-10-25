@@ -1,7 +1,14 @@
-import { readExact, readNullableUuid, readUuid } from "./contract-reader.ts";
+import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
 
 /* only a queued command can change */
 export type EditCommand = { text: string };
+
+/* Send now: the queued row becomes a steer */
+export type SteerQueued = {
+  expected_run_id: string;
+  expected_environment_id: string | null;
+  text: string;
+};
 
 /* before null: to the back of the queue */
 export type MoveCommand = { before: string | null };
@@ -15,6 +22,16 @@ export type QueueEventBody =
 
 export function readEditCommand(value: unknown): EditCommand {
   return { text: readExact(value, "edit", ["text"]).str("text") };
+}
+
+export function readSteerQueued(value: unknown): SteerQueued {
+  const body = readExact(value, "steer", ["expected_run_id", "text"], ["expected_environment_id"]);
+
+  return {
+    expected_run_id: readUuid(body, "expected_run_id"),
+    expected_environment_id: readOptionalUuid(body, "expected_environment_id"),
+    text: body.str("text"),
+  };
 }
 
 export function readMoveCommand(value: unknown): MoveCommand {
