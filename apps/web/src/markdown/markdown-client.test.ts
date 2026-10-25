@@ -3,15 +3,19 @@ import { mock, test } from "node:test";
 
 import { createMarkdownCache } from "./markdown-cache.ts";
 import { createMarkdownClient, STREAM_THROTTLE_MS } from "./markdown-client.ts";
+import type { ParseInput } from "./markdown-protocol.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 import type { ParseOutcome, WorkerLink } from "./markdown-worker-link.ts";
 
-type Call = { text: string; done(outcome: ParseOutcome): void };
+type Call = ParseInput & { done(outcome: ParseOutcome): void };
 
 function fakeLink(): { link: WorkerLink; calls: Call[] } {
   const calls: Call[] = [];
 
-  return { calls, link: { parse: (text, done) => calls.push({ text, done }), restarts: () => 0 } };
+  return {
+    calls,
+    link: { parse: (input, done) => calls.push({ ...input, done }), restarts: () => 0 },
+  };
 }
 
 function docFor(text: string): MdDocument {
@@ -21,6 +25,10 @@ function docFor(text: string): MdDocument {
 function answer(call: Call | undefined): void {
   assert.ok(call, "expected a parse call");
   call.done({ kind: "parsed", doc: docFor(call.text), bytes: call.text.length * 2 });
+}
+
+function streamed(text: string): ParseInput {
+  return { text, streaming: true };
 }
 
 test("streaming parses at most once per window and the newest text wins", (context) => {
@@ -33,9 +41,9 @@ test("streaming parses at most once per window and the newest text wins", (conte
     shown.push(parsed.text);
   };
 
-  client.render("txt:1", "a", deliver);
-  client.render("txt:1", "ab", deliver);
-  client.render("txt:1", "abc", deliver);
+  client.render("txt:1", streamed("a"), deliver);
+  client.render("txt:1", streamed("ab"), deliver);
+  client.render("txt:1", streamed("abc"), deliver);
   assert.deepEqual(
     calls.map((call) => call.text),
     ["a"],
@@ -64,8 +72,8 @@ test("a result the latest text no longer extends is dropped", (context) => {
   const client = createMarkdownClient({ link });
   const shown: string[] = [];
 
-  client.render("txt:1", "old reply", (parsed) => shown.push(parsed.text));
-  client.render("txt:1", "rewritten", (parsed) => shown.push(parsed.text));
+  client.render("txt:1", streamed("old reply"), (parsed) => shown.push(parsed.text));
+  client.render("txt:1", streamed("rewritten"), (parsed) => shown.push(parsed.text));
   answer(calls[0]);
 
   assert.deepEqual(shown, [], "old reply is stale");
@@ -81,9 +89,9 @@ test("an older result never replaces a newer one already shown", () => {
   const client = createMarkdownClient({ link, cache });
   const shown: string[] = [];
 
-  client.render("txt:1", "ab", (parsed) => shown.push(parsed.text));
-  cache.put("abc", docFor("abc"), 6, "txt:1");
-  client.render("txt:1", "abc", (parsed) => shown.push(parsed.text));
+  client.render("txt:1", streamed("ab"), (parsed) => shown.push(parsed.text));
+  cache.put(streamed("abc"), docFor("abc"), 6, "txt:1");
+  client.render("txt:1", streamed("abc"), (parsed) => shown.push(parsed.text));
   answer(calls[0]);
 
   assert.deepEqual(shown, ["abc"]);
@@ -94,16 +102,16 @@ test("a cache hit answers without the worker; released slots still fill the cach
   const client = createMarkdownClient({ link });
   const unused = mock.fn();
 
-  client.render("txt:1", "hello", unused);
+  client.render("txt:1", streamed("hello"), unused);
   client.release("txt:1");
   answer(calls[0]);
 
   assert.equal(unused.mock.callCount(), 0, "a released slot is never called");
-  assert.ok(client.peek("hello"));
+  assert.ok(client.peek(streamed("hello")));
 
   const shown: string[] = [];
 
-  client.render("txt:2", "hello", (parsed) => shown.push(parsed.text));
+  client.render("txt:2", streamed("hello"), (parsed) => shown.push(parsed.text));
   assert.deepEqual(shown, ["hello"]);
   assert.equal(calls.length, 1);
 });
@@ -116,18 +124,18 @@ test("a block streamed across switches keeps only its newest prefix", (context) 
   const client = createMarkdownClient({ link, cache });
 
   for (const text of ["a", "ab", "abc"]) {
-    client.render("txt:1", text, () => {});
+    client.render("txt:1", streamed(text), () => {});
     answer(calls.at(-1));
     client.release("txt:1");
     context.mock.timers.tick(STREAM_THROTTLE_MS);
   }
 
-  client.render("txt:1", "abcd", () => {});
+  client.render("txt:1", streamed("abcd"), () => {});
   client.release("txt:1");
   answer(calls.at(-1));
 
   assert.equal(cache.size(), 1, "older prefixes are never asked for again");
-  assert.ok(client.peek("abcd"));
+  assert.ok(client.peek(streamed("abcd")));
 });
 
 test("a failed parse keeps the plain text and lets newer text parse", (context) => {
@@ -137,11 +145,32 @@ test("a failed parse keeps the plain text and lets newer text parse", (context) 
   const client = createMarkdownClient({ link });
   const shown: string[] = [];
 
-  client.render("txt:1", "bad", (parsed) => shown.push(parsed.text));
-  client.render("txt:1", "bad then good", (parsed) => shown.push(parsed.text));
+  client.render("txt:1", streamed("bad"), (parsed) => shown.push(parsed.text));
+  client.render("txt:1", streamed("bad then good"), (parsed) => shown.push(parsed.text));
   calls[0]?.done({ kind: "failed", message: "boom" });
   context.mock.timers.tick(STREAM_THROTTLE_MS);
   answer(calls[1]);
 
   assert.deepEqual(shown, ["bad then good"]);
+});
+
+test("a finished block parses again unmended, then replaces the streamed tree", () => {
+  const { link, calls } = fakeLink();
+  const client = createMarkdownClient({ link, throttleMs: 0 });
+  const shown: boolean[] = [];
+  const finished = { text: "Log [INFO]", streaming: false };
+
+  client.render("txt:1", streamed("Log [INFO]"), (parsed) => shown.push(parsed.streaming));
+  answer(calls[0]);
+  client.render("txt:1", finished, (parsed) => shown.push(parsed.streaming));
+
+  assert.deepEqual(
+    calls.map((call) => call.streaming),
+    [true, false],
+  );
+
+  answer(calls[1]);
+  assert.deepEqual(shown, [true, false]);
+  assert.ok(client.peek(finished));
+  assert.equal(client.peek(streamed("Log [INFO]")), undefined, "the mended tree is dropped");
 });

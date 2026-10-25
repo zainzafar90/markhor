@@ -6,7 +6,7 @@ import { withTail } from "./markdown-tail.ts";
 import { codeText } from "./markdown-tree.ts";
 
 test("streamed text joins the last paragraph and keeps earlier blocks", () => {
-  const { blocks } = parseMarkdown("# Title\n\nHello");
+  const { blocks } = parseMarkdown("# Title\n\nHello", true);
   const joined = withTail(blocks, " world");
 
   assert.equal(joined[0], blocks[0], "unchanged blocks keep identity");
@@ -20,7 +20,7 @@ test("streamed text joins the last paragraph and keeps earlier blocks", () => {
 });
 
 test("streamed text inside an open fence stays in the code block", () => {
-  const { blocks } = parseMarkdown("```ts\nconst a = 1;");
+  const { blocks } = parseMarkdown("```ts\nconst a = 1;", true);
   const code = withTail(blocks, "\nconst b")[0];
 
   assert.ok(code?.kind === "code");
@@ -28,7 +28,7 @@ test("streamed text inside an open fence stays in the code block", () => {
 });
 
 test("streamed text goes into the last list item", () => {
-  const { blocks } = parseMarkdown("- one\n- tw");
+  const { blocks } = parseMarkdown("- one\n- tw", true);
   const list = withTail(blocks, "o")[0];
 
   assert.ok(list?.kind === "list");
@@ -42,7 +42,7 @@ test("streamed text goes into the last list item", () => {
 });
 
 test("a heading takes the rest of its line; later lines are a paragraph", () => {
-  const { blocks } = parseMarkdown("## Done");
+  const { blocks } = parseMarkdown("## Done", true);
   const joined = withTail(blocks, " now\nnext");
 
   assert.deepEqual(joined[0], {
@@ -59,7 +59,7 @@ test("a heading takes the rest of its line; later lines are a paragraph", () => 
 
 test("text after a closing fence leaves the code block", () => {
   const parsed = "```ts\nconst a = 1;\n";
-  const joined = withTail(parseMarkdown(parsed).blocks, "```\n\nThe end", parsed);
+  const joined = withTail(parseMarkdown(parsed, true).blocks, "```\n\nThe end", parsed);
 
   assert.ok(joined[0]?.kind === "code");
   assert.equal(codeText(joined[0].lines), "const a = 1;");
@@ -71,7 +71,7 @@ test("text after a closing fence leaves the code block", () => {
 
 test("after a closed fence the tail is a paragraph", () => {
   const parsed = "```ts\nconst a = 1;\n```";
-  const joined = withTail(parseMarkdown(parsed).blocks, "\n\nnext", parsed);
+  const joined = withTail(parseMarkdown(parsed, true).blocks, "\n\nnext", parsed);
 
   assert.ok(joined[0]?.kind === "code");
   assert.equal(codeText(joined[0].lines), "const a = 1;");
@@ -79,14 +79,14 @@ test("after a closed fence the tail is a paragraph", () => {
 });
 
 test("a fence still typing its language adds no code line", () => {
-  const code = withTail(parseMarkdown("```").blocks, "ts\nconst", "```")[0];
+  const code = withTail(parseMarkdown("```", true).blocks, "ts\nconst", "```")[0];
 
   assert.ok(code?.kind === "code");
   assert.equal(codeText(code.lines), "const");
 });
 
 test("a half-typed closing fence is not shown as code", () => {
-  const { blocks } = parseMarkdown("```ts\nconst a = 1;");
+  const { blocks } = parseMarkdown("```ts\nconst a = 1;", true);
   const code = withTail(blocks, "\n``")[0];
 
   assert.ok(code?.kind === "code");
@@ -94,7 +94,7 @@ test("a half-typed closing fence is not shown as code", () => {
 });
 
 test("whitespace the parse trimmed still separates the next word", () => {
-  const { blocks } = parseMarkdown("one two ");
+  const { blocks } = parseMarkdown("one two ", true);
 
   assert.deepEqual(withTail(blocks, "three", "one two ")[0], {
     kind: "paragraph",
@@ -106,11 +106,11 @@ test("whitespace the parse trimmed still separates the next word", () => {
 });
 
 test("a table hides its tail and a blank line starts a paragraph", () => {
-  const table = parseMarkdown("| a |\n|---|\n| b |").blocks;
+  const table = parseMarkdown("| a |\n|---|\n| b |", true).blocks;
 
   assert.deepEqual(withTail(table, "\n| c"), table);
 
-  const split = withTail(parseMarkdown("one\n\n").blocks, "two", "one\n\n");
+  const split = withTail(parseMarkdown("one\n\n", true).blocks, "two", "one\n\n");
 
   assert.equal(split.length, 2);
 });

@@ -1,7 +1,9 @@
 import { parseMarkdown } from "./markdown-parse.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 
-export type ParseRequest = { id: number; text: string };
+export type ParseInput = { text: string; streaming: boolean };
+
+export type ParseRequest = ParseInput & { id: number };
 
 export type ParseResponse =
   | { id: number; kind: "parsed"; doc: MdDocument; bytes: number }
@@ -15,7 +17,7 @@ function estimateBytes(doc: MdDocument): number {
 /* a parse error is permanent for that text */
 export function answerParseRequest(request: ParseRequest): ParseResponse {
   try {
-    const doc = parseMarkdown(request.text);
+    const doc = parseMarkdown(request.text, request.streaming);
 
     return { id: request.id, kind: "parsed", doc, bytes: estimateBytes(doc) };
   } catch (error) {

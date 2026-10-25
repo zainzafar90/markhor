@@ -6,7 +6,7 @@ import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
 import { ToolBlock } from "./tool-block.tsx";
-import { useBlock } from "./transcript-hooks.ts";
+import { useActiveRunId, useBlock } from "./transcript-hooks.ts";
 import { formatElapsed } from "./transcript-run-clock.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UserMessage } from "./user-message.tsx";
@@ -18,8 +18,18 @@ const QuestionCard = lazy(() =>
   import("../questions/question-card.tsx").then((module) => ({ default: module.QuestionCard })),
 );
 
-function AssistantText(props: { block: Extract<Block, { kind: "assistant_text" }> }): ReactElement {
-  const { block_id, text } = props.block;
+function useStreaming(store: TranscriptStore, runId: string | null): boolean {
+  const active = useActiveRunId(store);
+
+  return runId !== null && active === runId;
+}
+
+function AssistantText(props: {
+  store: TranscriptStore;
+  block: Extract<Block, { kind: "assistant_text" }>;
+}): ReactElement {
+  const { block_id, text, run_id } = props.block;
+  const streaming = useStreaming(props.store, run_id);
 
   /* every commit here is a streamed text change */
   useLayoutEffect(() => markCommitted(block_id));
@@ -27,13 +37,17 @@ function AssistantText(props: { block: Extract<Block, { kind: "assistant_text" }
   return (
     <div className="assistant-text">
       {isRecoveredText(props.block) && <span className="recovered-label">Recovered</span>}
-      <MarkdownText slot={block_id} text={text} />
+      <MarkdownText slot={block_id} text={text} streaming={streaming} />
     </div>
   );
 }
 
-function Reasoning(props: { block: Extract<Block, { kind: "reasoning" }> }): ReactElement {
-  const { block_id, text } = props.block;
+function Reasoning(props: {
+  store: TranscriptStore;
+  block: Extract<Block, { kind: "reasoning" }>;
+}): ReactElement {
+  const { block_id, text, run_id } = props.block;
+  const streaming = useStreaming(props.store, run_id);
 
   return (
     <details className="reasoning">
@@ -43,7 +57,7 @@ function Reasoning(props: { block: Extract<Block, { kind: "reasoning" }> }): Rea
       </summary>
       <div className="reasoning-body">
         <CodeRunContext value={null}>
-          <MarkdownText slot={block_id} text={text} />
+          <MarkdownText slot={block_id} text={text} streaming={streaming} />
         </CodeRunContext>
       </div>
     </details>
@@ -85,10 +99,10 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
       return <UserMessage store={props.store} block={block} />;
     }
     case "assistant_text": {
-      return <AssistantText block={block} />;
+      return <AssistantText store={props.store} block={block} />;
     }
     case "reasoning": {
-      return <Reasoning block={block} />;
+      return <Reasoning store={props.store} block={block} />;
     }
     case "tool": {
       return <ToolBlock block={block} />;
