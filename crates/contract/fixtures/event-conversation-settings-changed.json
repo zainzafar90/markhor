@@ -9,6 +9,9 @@
   "type": "conversation.settings_changed",
   "data": {
     "subagents": "off",
-    "default_model": "opus"
+    "default_model": "opus",
+    "permission_mode": "auto_accept_edits",
+    "plan": "off",
+    "effort": "high"
   }
 }

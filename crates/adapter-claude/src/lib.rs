@@ -6,6 +6,8 @@ mod claude_binary;
 mod configured_model;
 mod content;
 mod control;
+#[path = "control-args.rs"]
+mod control_args;
 mod drive;
 mod ending;
 mod escalation;

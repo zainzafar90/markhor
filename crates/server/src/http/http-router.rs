@@ -18,6 +18,7 @@ use crate::http::project_routes::{
     post_project_remove, post_project_update,
 };
 use crate::http::question_routes::post_question_answer;
+use crate::http::queue_routes::{post_edit, post_move};
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
@@ -46,6 +47,8 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/settings", post(post_settings))
         .route("/conversations/{id}/blocks", get(get_blocks))
         .route("/commands/{command_id}/resolve", post(post_resolve))
+        .route("/commands/{command_id}/edit", post(post_edit))
+        .route("/commands/{command_id}/move", post(post_move))
         .route(
             "/approvals/{approval_id}/decision",
             post(post_approval_decision),

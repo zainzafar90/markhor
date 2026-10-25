@@ -1,5 +1,6 @@
 use crate::fake_claude::{FakeClaude, collect, fake, fast_timeouts};
 use zenro_contract::adapter::TurnRequest;
+use zenro_contract::agent_controls::PermissionMode;
 use zenro_contract::project::ReferenceDir;
 
 const BASE_ARGS: [&str; 11] = [
@@ -65,6 +66,33 @@ async fn model_is_passed_when_given() {
     assert_eq!(
         args,
         expected(&["--session-id", &session, "--model", "claude-sonnet-4-5"])
+    );
+}
+
+#[tokio::test]
+async fn chat_controls_replace_the_default_permission_mode() {
+    let fake = fake("replay", "text-turn.jsonl");
+    let mut request = fake.request(false, None);
+    let session = request.native_session_id.0.clone();
+
+    request.controls.permission_mode = PermissionMode::FullAccess;
+    request.controls.effort = Some("high".to_owned());
+
+    let args = run(&fake, request).await;
+
+    assert_eq!(
+        &args[7..],
+        [
+            "--permission-mode",
+            "bypassPermissions",
+            "--allow-dangerously-skip-permissions",
+            "--effort",
+            "high",
+            "--permission-prompt-tool",
+            "stdio",
+            "--session-id",
+            &session,
+        ]
     );
 }
 

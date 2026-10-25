@@ -2,6 +2,7 @@
 
 mod approval;
 mod approval_edges;
+mod controls;
 mod exit;
 mod fake_opencode;
 mod form;

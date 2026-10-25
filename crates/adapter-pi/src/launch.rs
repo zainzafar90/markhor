@@ -5,6 +5,7 @@ use std::process::Stdio;
 use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 
+use crate::control_args::{control_args, validate_controls};
 use crate::group::ProcessGroup;
 
 pub const BINARY_ENV: &str = "ZENRO_PI_BIN";
@@ -81,7 +82,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
         return invalid("model name is not valid");
     }
 
-    Ok(())
+    validate_controls(&request.controls)
 }
 
 /* sub-agents: pi has none built in */
@@ -96,6 +97,8 @@ pub fn turn_args(request: &TurnRequest, guard: Option<&Path>) -> Vec<String> {
     if let Some(model) = &request.model {
         args.extend(["--model".to_owned(), model.clone()]);
     }
+
+    args.extend(control_args(&request.controls));
 
     if let Some(guard) = guard {
         args.extend(["--extension".to_owned(), guard.display().to_string()]);

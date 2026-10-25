@@ -58,8 +58,29 @@ DROP INDEX journal_settings_by_conversation;
 UPDATE environment SET schema_version = 11;
 ";
 
+/* v12: no agent controls, settings events lack them */
+const BACK_TO_V12: &str = "
+ALTER TABLE command_states DROP COLUMN edited_text;
+ALTER TABLE conversations DROP COLUMN effort;
+ALTER TABLE conversations DROP COLUMN plan;
+ALTER TABLE conversations DROP COLUMN permission_mode;
+DROP TRIGGER journal_no_update;
+UPDATE journal SET envelope = json_remove(envelope, '$.data.permission_mode', '$.data.plan',
+    '$.data.effort')
+WHERE type = 'conversation.settings_changed';
+CREATE TRIGGER journal_no_update BEFORE UPDATE ON journal
+BEGIN SELECT RAISE(ABORT, 'journal is append-only'); END;
+UPDATE environment SET schema_version = 12;
+";
+
+/* leaves the database exactly as v12 shaped it */
+pub fn undo_v13(conn: &Connection) {
+    conn.execute_batch(BACK_TO_V12).unwrap();
+}
+
 /* leaves the database exactly as v11 shaped it */
 pub fn undo_v12(conn: &Connection) {
+    undo_v13(conn);
     conn.execute_batch(BACK_TO_V11).unwrap();
 }
 

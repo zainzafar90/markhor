@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use zenro_adapter_pi::{PiAdapter, PiDirs, Timeouts};
 use zenro_contract::adapter::{Adapter, AdapterError, AdapterEvent, TurnEndStatus};
+use zenro_contract::agent_controls::{PermissionMode, PlanMode};
 
 use crate::fake_pi::{collect, ended, fake, fast_timeouts, group_gone, process_gone};
 
@@ -124,7 +125,13 @@ async fn missing_binary_and_bad_requests_are_rejected_before_spawn() {
     let mut bad_model = fake.request(false, None);
     bad_model.model = Some("--help".into());
 
-    for request in [bad_id, bad_model] {
+    let mut asks_first = fake.request(false, None);
+    asks_first.controls.permission_mode = PermissionMode::Ask;
+
+    let mut plans = fake.request(false, None);
+    plans.controls.plan = PlanMode::On;
+
+    for request in [bad_id, bad_model, asks_first, plans] {
         assert!(matches!(
             fake.adapter(fast_timeouts()).start_turn(request),
             Err(AdapterError::InvalidRequest(_))

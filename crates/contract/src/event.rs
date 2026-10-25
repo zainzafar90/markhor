@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
 use crate::command::Receipt;
 use crate::harness::Harness;
@@ -9,6 +10,7 @@ use crate::ids::{
 };
 use crate::project::ProjectFacts;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
+use crate::queue_edit::QueueMove;
 use crate::reconcile::ReconcileOutcome;
 use crate::usage::Usage;
 use crate::usage_limits::UsageLimits;
@@ -48,11 +50,18 @@ pub enum Event {
     ConversationSettingsChanged {
         subagents: Subagents,
         default_model: String,
+        permission_mode: PermissionMode,
+        plan: PlanMode,
+        effort: String,
     },
     #[serde(rename = "command.accepted")]
     CommandAccepted(AcceptedCommand),
     #[serde(rename = "command.resolved")]
     CommandResolved { action: ResolveAction },
+    #[serde(rename = "command.edited")]
+    CommandEdited { text: String },
+    #[serde(rename = "queue.reordered")]
+    QueueReordered { moves: Vec<QueueMove> },
     #[serde(rename = "queue.paused")]
     QueuePaused { reason: String },
     #[serde(rename = "queue.resumed")]

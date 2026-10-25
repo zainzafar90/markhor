@@ -1,4 +1,4 @@
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, params};
 use zenro_contract::chat_settings::{ChatSettings, ChatSettingsReply, Subagents};
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
@@ -6,8 +6,13 @@ use zenro_contract::ids::ConversationId;
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::write::CreateConversation;
 
+use crate::conversation::controls::check_controls;
 use crate::conversation::create::chat_event;
-use crate::journal::append::{append, now, to_u64};
+use crate::conversation::settings_stored::{Stored, stored_settings};
+use crate::conversation::settings_values::{
+    SettingValues, conflicting, merged, requested, values_at,
+};
+use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
@@ -56,27 +61,49 @@ pub fn valid_model_name(name: &str) -> Result<String, OpError> {
     Ok(name.to_owned())
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Current {
-    subagents: Subagents,
-    default_model: String,
-}
-
-struct Stored {
-    current: Current,
-    started: bool,
-    revision: u64,
-}
-
 /* matching values replay even from stale revisions */
-fn check_revision(expected: Option<u64>, revision: u64) -> Result<(), OpError> {
-    match expected {
-        Some(expected) if expected != revision => Err(OpError::rejected(
-            ErrorCode::SettingsConflict,
-            format!("settings changed since revision {expected}; now at {revision}"),
-        )),
-        _ => Ok(()),
+fn check_revision(
+    conn: &Connection,
+    id: ConversationId,
+    expected: Option<u64>,
+    stored: &Stored,
+    next: &SettingValues,
+) -> Result<(), OpError> {
+    let Some(expected) = expected.filter(|expected| *expected != stored.revision) else {
+        return Ok(());
+    };
+
+    let then = values_at(conn, id, expected)?;
+
+    if then.is_some_and(|then| !conflicting(&then, &stored.current, next)) {
+        return Ok(());
     }
+
+    Err(OpError::rejected(
+        ErrorCode::SettingsConflict,
+        format!(
+            "settings changed since revision {expected}; now at {}",
+            stored.revision
+        ),
+    ))
+}
+
+fn save(conn: &Connection, id: ConversationId, next: &SettingValues) -> Result<(), OpError> {
+    conn.execute(
+        "UPDATE conversations SET subagents = ?2, default_model = ?3,
+             permission_mode = ?4, plan = ?5, effort = ?6
+         WHERE conversation_id = ?1",
+        params![
+            id.to_string(),
+            next.subagents.as_str(),
+            next.default_model,
+            next.permission_mode.as_str(),
+            next.plan.as_str(),
+            next.effort,
+        ],
+    )?;
+
+    Ok(())
 }
 
 /* the same values again journal nothing */
@@ -85,42 +112,33 @@ pub async fn change_settings(
     conversation_id: ConversationId,
     body: ChatSettings,
 ) -> Result<ChatSettingsReply, OpError> {
-    if body.subagents.is_none() && body.default_model.is_none() {
-        return Err(OpError::invalid("settings body changes nothing"));
-    }
-
-    let model = body
-        .default_model
-        .as_deref()
-        .map(valid_model_name)
-        .transpose()?;
+    let wanted = requested(&body)?;
     let meta = store.meta();
 
     store
         .write(move |tx| {
             let stored = stored_settings(tx, conversation_id)?;
-            let next = Current {
-                subagents: body.subagents.unwrap_or(stored.current.subagents),
-                default_model: model.unwrap_or_else(|| stored.current.default_model.clone()),
-            };
+            let next = merged(&stored.current, &wanted);
             let replayed = stored.current == next;
             let mut revision = stored.revision;
 
             if !replayed {
-                check_revision(body.expected_settings_revision, revision)?;
-                tx.execute(
-                    "UPDATE conversations SET subagents = ?2, default_model = ?3
-                     WHERE conversation_id = ?1",
-                    params![
-                        conversation_id.to_string(),
-                        next.subagents.as_str(),
-                        next.default_model
-                    ],
+                check_controls(stored.harness, next.permission_mode, next.plan)?;
+                check_revision(
+                    tx,
+                    conversation_id,
+                    body.expected_settings_revision,
+                    &stored,
+                    &next,
                 )?;
+                save(tx, conversation_id, &next)?;
 
                 let event = Event::ConversationSettingsChanged {
                     subagents: next.subagents,
                     default_model: next.default_model.clone(),
+                    permission_mode: next.permission_mode,
+                    plan: next.plan,
+                    effort: next.effort.clone(),
                 };
 
                 revision = append(tx, meta, &now(tx)?, chat_event(conversation_id, event))?.seq;
@@ -132,36 +150,12 @@ pub async fn change_settings(
                 conversation_id,
                 subagents: next.subagents,
                 default_model: next.default_model,
+                permission_mode: next.permission_mode,
+                plan: next.plan,
+                effort: next.effort,
                 settings_revision: revision,
                 uncached_reread: !replayed && stored.started,
             })
         })
         .await
-}
-
-/* started: the agent already holds a cached session */
-fn stored_settings(conn: &Connection, id: ConversationId) -> Result<Stored, OpError> {
-    let row: Option<(String, String, bool, i64)> = conn
-        .query_row(
-            &format!(
-                "SELECT subagents, default_model, resume_session_id IS NOT NULL, {SETTINGS_REVISION}
-                 FROM conversations c WHERE conversation_id = ?1"
-            ),
-            params![id.to_string()],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
-        )
-        .optional()?;
-
-    let Some((subagents, default_model, started, revision)) = row else {
-        return Err(OpError::not_found("conversation not found"));
-    };
-
-    Ok(Stored {
-        current: Current {
-            subagents: parse_subagents(&subagents)?,
-            default_model,
-        },
-        started,
-        revision: to_u64(revision)?,
-    })
 }

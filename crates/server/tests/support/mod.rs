@@ -10,6 +10,8 @@ pub mod binary;
 pub mod client;
 #[path = "test-control.rs"]
 pub mod control;
+#[path = "test-controls-flow.rs"]
+pub mod controls_flow;
 #[path = "test-fixture.rs"]
 pub mod fixture;
 #[path = "test-flow.rs"]

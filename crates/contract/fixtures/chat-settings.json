@@ -1,5 +1,8 @@
 {
   "subagents": "off",
   "default_model": "opus",
+  "permission_mode": "auto_accept_edits",
+  "plan": "off",
+  "effort": "high",
   "expected_settings_revision": 40
 }

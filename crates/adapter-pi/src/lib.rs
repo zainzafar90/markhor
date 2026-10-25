@@ -1,5 +1,7 @@
 mod adapter;
 mod boot;
+#[path = "control-args.rs"]
+mod control_args;
 mod dialog;
 #[cfg(test)]
 #[path = "dialog-tests.rs"]

@@ -6,6 +6,8 @@ use serde_json::{Value, json};
 use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 
+use crate::turn_controls::validate_controls;
+
 pub const BINARY_ENV: &str = "ZENRO_OPENCODE_BIN";
 
 const DEFAULT_BINARY: &str = "opencode";
@@ -87,7 +89,7 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
         return invalid("model must look like provider/model");
     }
 
-    Ok(())
+    validate_controls(&request.controls)
 }
 
 /* port 0: opencode binds, then reports it */
