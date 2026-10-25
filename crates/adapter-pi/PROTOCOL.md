@@ -23,8 +23,11 @@ docs shipped with pi 1.4.0 (`@earendil-works/pi-coding-agent/docs/rpc*.md`, `jso
 - Usage: pi's `input` already excludes cache reads and writes (checked in pi-ai's providers).
   `output` includes reasoning. `cacheWrite1h` is the 1 h subset of `cacheWrite`; without it the
   5 m / 1 h split is unknown. `cost.total` is pi's own catalog-price estimate. The run is the sum
-  of this process's assistant messages and compaction calls; the session total comes from
-  `get_session_stats` after the run settles (no 1 h split there).
+  of what this process billed, from the same sources `get_session_stats` sums: assistant
+  `message_end`s, `toolResult` `message_end`s that carry `usage` (nested model work; counted
+  there only, not again from `turn_end`), `entry_appended` usage entries (cache warming) and
+  compaction calls. The session total comes from `get_session_stats` after the run settles
+  (no 1 h split there).
 - History for `reconcile`: `<agent dir>/sessions/--<cwd with / as ->--/<time>_<id>.jsonl`, or
   `PI_CODING_AGENT_SESSION_DIR`, or a `sessionDir` in project then global `settings.json`.
   The agent dir is `PI_CODING_AGENT_DIR` or `~/.pi/agent`.
