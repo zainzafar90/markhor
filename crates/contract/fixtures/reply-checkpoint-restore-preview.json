@@ -1,9 +1,9 @@
 {
   "environment_id": "01920000-0000-7000-8000-00000000e001",
   "files": [
-    { "path": "README.md", "action": "write", "state": "changed_since" },
-    { "path": "src/new.rs", "action": "delete", "state": "clean" },
-    { "path": "src/old.rs", "action": "write", "state": "unavailable" }
+    { "path": "README.md", "identity": "readme-preview-identity", "action": "write", "state": "changed_since" },
+    { "path": "src/new.rs", "identity": "new-preview-identity", "action": "delete", "state": "clean" },
+    { "path": "src/old.rs", "identity": "old-preview-identity", "action": "write", "state": "unavailable" }
   ],
   "skipped": ["huge.bin"]
 }

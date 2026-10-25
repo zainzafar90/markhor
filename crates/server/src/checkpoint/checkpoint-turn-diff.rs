@@ -52,6 +52,7 @@ impl Checkpoints {
             .read(move |conn| load_span(conn, chat, from, until, &running))
             .await?;
         let store = ProjectStore::new(&self.inner.root, span.project);
+        let _store = self.store_lock(&store).read_owned().await;
         let deadline = Deadline::after(TURN_DIFF_BUDGET);
         let stop = self.stop_of(chat, &span, &store, deadline).await?;
         let env = GitEnv::bare(store.dir());

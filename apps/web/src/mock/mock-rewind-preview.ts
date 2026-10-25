@@ -9,10 +9,10 @@ import { shownTurn, turnsFrom } from "./mock-rewind-turns.ts";
 type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
 const DEMO_FILES: readonly RestoreFile[] = [
-  { path: "src/lib.rs", action: "write", state: "clean" },
-  { path: "src/new-module.rs", action: "delete", state: "clean" },
-  { path: "README.md", action: "write", state: "changed_since" },
-  { path: "docs/old-notes.md", action: "write", state: "unavailable" },
+  { path: "src/lib.rs", identity: "demo-lib", action: "write", state: "clean" },
+  { path: "src/new-module.rs", identity: "demo-module", action: "delete", state: "clean" },
+  { path: "README.md", identity: "demo-readme", action: "write", state: "changed_since" },
+  { path: "docs/old-notes.md", identity: "demo-gone", action: "write", state: "unavailable" },
 ];
 
 /* a project chat has saved files; a scratch chat has none to save */

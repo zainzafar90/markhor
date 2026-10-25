@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use tokio::sync::Mutex as AsyncMutex;
+use tokio::sync::RwLock;
 use zenro_contract::checkpoint::{CheckpointKind, CheckpointReason};
 use zenro_contract::ids::{ConversationId, RunId};
 
@@ -12,6 +13,7 @@ use crate::checkpoint::facts::{Built, build};
 use crate::checkpoint::rows::{NewCheckpoint, Subject, chat_project, insert_checkpoint};
 use crate::checkpoint::snapshot::CaptureFail;
 use crate::checkpoint::store::{ProjectStore, sweep_leftovers};
+use crate::dispatch::folder_locks::{FolderGuard, FolderLocks};
 use crate::run::record::RunScope;
 use crate::store::handle::Store;
 
@@ -30,6 +32,9 @@ pub(super) struct Live {
 pub(super) struct Inner {
     pub store: Store,
     pub root: PathBuf,
+    pub folders: Arc<FolderLocks>,
+    pub repairs: Mutex<Vec<FolderGuard>>,
+    pub stores: Mutex<HashMap<PathBuf, Arc<RwLock<()>>>>,
     chats: Mutex<HashMap<ConversationId, Arc<AsyncMutex<()>>>>,
     runs: Mutex<HashMap<RunId, Live>>,
 }
@@ -40,7 +45,7 @@ pub struct Checkpoints {
 }
 
 impl Checkpoints {
-    pub fn open(data_dir: &Path, store: Store) -> std::io::Result<Self> {
+    pub fn open(data_dir: &Path, store: Store, folders: Arc<FolderLocks>) -> std::io::Result<Self> {
         let root = data_dir.join("checkpoints");
 
         std::fs::create_dir_all(&root)?;
@@ -50,6 +55,9 @@ impl Checkpoints {
             inner: Arc::new(Inner {
                 store,
                 root,
+                folders,
+                repairs: Mutex::default(),
+                stores: Mutex::default(),
                 chats: Mutex::default(),
                 runs: Mutex::default(),
             }),
@@ -127,6 +135,7 @@ impl Checkpoints {
         );
 
         let new = NewCheckpoint {
+            scope_cwd: built.scope_cwd,
             subject,
             facts: built.facts,
             files: built.files,

@@ -2,6 +2,8 @@ use rusqlite::Connection;
 
 use crate::op_error::OpError;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
+use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
+use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_push::PUSH_OWNERS_DDL;
@@ -38,6 +40,14 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 28 {
         conn.execute_batch(REWINDS_DDL)?;
+    }
+
+    if (27..=29).contains(&from) {
+        conn.execute_batch(CHECKPOINT_SAFETY_DDL)?;
+    }
+
+    if from <= 30 {
+        conn.execute_batch(CHECKPOINT_RECOVERY_DDL)?;
     }
 
     Ok(())

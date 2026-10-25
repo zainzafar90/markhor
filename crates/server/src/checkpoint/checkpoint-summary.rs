@@ -30,6 +30,11 @@ pub async fn summarize(
     let numstat = store.ok(&counts, None, deadline);
     let (status, numstat) = tokio::try_join!(status, numstat)?;
 
+    for output in [&status, &numstat] {
+        std::str::from_utf8(output)
+            .map_err(|_| ToolError::Failed("saved file names are not utf-8".to_owned()))?;
+    }
+
     let mut summary = join_counts(parse_status(&status), parse_numstat(&numstat));
 
     summary.binary = binary_paths(&numstat);

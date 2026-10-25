@@ -5,7 +5,8 @@ use std::time::{Duration, Instant};
 use tokio::io::AsyncWriteExt;
 use tokio::process::Child;
 
-use crate::git::command::{Tool, ToolError, command, kill_group};
+use crate::checkpoint::git_command::isolated;
+use crate::git::command::{ToolError, kill_group};
 
 /* the private store, aimed at the user's files */
 #[derive(Debug, Clone)]
@@ -59,10 +60,11 @@ impl GitEnv {
     /* aimed at the store and the user's files; stdout is a pipe */
     pub fn spawn(&self, args: &[&str], piped_stdin: bool) -> Result<Child, ToolError> {
         let step = args.first().copied().unwrap_or("git");
-        let mut git = command(Tool::Git, &self.work_tree, args);
+        let mut git = isolated(&self.work_tree, args);
 
         git.env("GIT_DIR", &self.git_dir)
             .env("GIT_WORK_TREE", &self.work_tree)
+            .env("GIT_OBJECT_DIRECTORY", self.git_dir.join("objects"))
             .env("GIT_INDEX_FILE", &self.index);
 
         if piped_stdin {

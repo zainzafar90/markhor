@@ -23,7 +23,21 @@ pub async fn rewind(
     let mut body = json!({ "command_id": command, "block_id": block, "expected": expected });
 
     if let Some(files) = files {
-        body["files"] = json!(files);
+        let seen = preview(client, chat, block).await.value();
+        let choices: Vec<Value> = files
+            .iter()
+            .map(|path| {
+                let identity = seen["files"]["files"]
+                    .as_array()
+                    .and_then(|items| items.iter().find(|item| item["path"] == *path))
+                    .map(|item| item["identity"].clone())
+                    .unwrap_or_else(|| json!("unavailable"));
+
+                json!({ "path": path, "identity": identity })
+            })
+            .collect();
+
+        body["files"] = json!(choices);
     }
 
     client

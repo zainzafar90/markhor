@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::checkpoint::RestoreFile;
+use crate::checkpoint::{RestoreFile, RestoreSelection};
 use crate::ids::{BlockId, CommandId, ConversationId, EnvironmentId, RunId};
 use crate::session_cut::StoredCut;
 use crate::write::ConversationCreatedReply;
@@ -54,7 +54,7 @@ pub struct RewindRequest {
     pub expected: u64,
     /* ticked paths to put back; absent: chat only */
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub files: Option<Vec<String>>,
+    pub files: Option<Vec<RestoreSelection>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
