@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
 use crate::command::Receipt;
+use crate::conversation_marks::ConversationMarks;
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -11,6 +12,7 @@ use crate::ids::{
 use crate::project::ProjectFacts;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::queue_edit::QueueMove;
+pub use crate::queue_edit::ResolveAction;
 use crate::reconcile::ReconcileOutcome;
 use crate::usage::Usage;
 use crate::usage_limits::UsageLimits;
@@ -129,6 +131,8 @@ pub enum Event {
     ConversationArchived {},
     #[serde(rename = "conversation.unarchived")]
     ConversationUnarchived {},
+    #[serde(rename = "conversation.marked")]
+    ConversationMarked(ConversationMarks),
     #[serde(rename = "project.created")]
     ProjectCreated(ProjectFacts),
     #[serde(rename = "project.updated")]
@@ -174,13 +178,6 @@ pub struct AcceptedCommand {
     #[serde(flatten)]
     pub receipt: Receipt,
     pub text: String,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ResolveAction {
-    Cancel,
-    MarkDone,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

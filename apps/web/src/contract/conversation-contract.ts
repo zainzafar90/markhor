@@ -1,5 +1,6 @@
 import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
+import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 
@@ -22,15 +23,6 @@ export const CONVERSATION_MODES = ["in_folder", "worktree"] as const;
 
 export type ConversationMode = (typeof CONVERSATION_MODES)[number];
 
-export type RenameConversation = { title: string };
-
-export type ConversationRenamedReply = {
-  environment_id: string;
-  replayed: boolean;
-  conversation_id: string;
-  title: string;
-};
-
 export const ATTENTION_KINDS = ["approval", "question", "recovery"] as const;
 
 export type AttentionKind = (typeof ATTENTION_KINDS)[number];
@@ -50,6 +42,9 @@ export type ConversationSummary = AgentControls & {
   project_id: string | null;
   worktree_id: string | null;
   archived: boolean;
+  /* seq of the last finished or needs-you output; 0: none */
+  output_seq: number;
+  marks: ConversationMarks;
 };
 
 export type ConversationList = {
@@ -96,6 +91,8 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     "project_id",
     "worktree_id",
     "archived",
+    "output_seq",
+    "marks",
   ]);
 
   return {
@@ -112,6 +109,8 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     project_id: readNullableUuid(summary, "project_id"),
     worktree_id: readNullableUuid(summary, "worktree_id"),
     archived: summary.bool("archived"),
+    output_seq: summary.uint("output_seq"),
+    marks: readConversationMarks(summary.raw("marks"), `${path}.marks`),
   };
 }
 
@@ -142,26 +141,6 @@ export function readCreateConversation(value: unknown): CreateConversation {
     project_id: readOptionalUuid(body, "project_id"),
     mode: body.nullableOneOf("mode", CONVERSATION_MODES),
     subagents: body.nullableOneOf("subagents", SUBAGENTS),
-  };
-}
-
-export function readRenameConversation(value: unknown): RenameConversation {
-  return { title: readExact(value, "rename", ["title"]).str("title") };
-}
-
-export function readConversationRenamedReply(value: unknown): ConversationRenamedReply {
-  const reply = readExact(value, "renamed", [
-    "environment_id",
-    "replayed",
-    "conversation_id",
-    "title",
-  ]);
-
-  return {
-    environment_id: readUuid(reply, "environment_id"),
-    replayed: reply.bool("replayed"),
-    conversation_id: readUuid(reply, "conversation_id"),
-    title: reply.str("title"),
   };
 }
 

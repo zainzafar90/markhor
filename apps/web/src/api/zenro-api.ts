@@ -5,10 +5,13 @@ import type { SubmitCommand } from "../contract/command-contract.ts";
 import type {
   ConversationCreatedReply,
   ConversationList,
-  ConversationRenamedReply,
   CreateConversation,
-  RenameConversation,
 } from "../contract/conversation-contract.ts";
+import type {
+  ConversationRenamedReply,
+  RenameConversation,
+} from "../contract/conversation-rename-contract.ts";
+import type { MarkChange, MarksReply } from "../contract/conversation-marks-contract.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { ModelsReply } from "../contract/model-list-contract.ts";
@@ -55,6 +58,7 @@ export type ZenroApi = WorkspaceApi &
       conversationId: string,
       body: ChatSettings,
     ): Promise<ApiResult<ChatSettingsReply>>;
+    markConversation(conversationId: string, change: MarkChange): Promise<ApiResult<MarksReply>>;
     listModels(harness: Harness): Promise<ApiResult<ModelsReply>>;
     submitCommand(conversationId: string, body: SubmitCommand): Promise<ApiResult<AcceptedReply>>;
     resumeQueue(conversationId: string): Promise<ApiResult<OkReply>>;

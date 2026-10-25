@@ -13,6 +13,8 @@ export type ConversationRowProps = {
   /* null while the server has no such conversation */
   onRename: ((title: string) => Promise<string | null>) | null;
   onArchive: (() => void) | null;
+  /* pin and snooze, between rename and archive */
+  marks: readonly MenuItem[];
   onSelect(): void;
   onPreload(): void;
   onLeave(): void;
@@ -57,6 +59,7 @@ export function ConversationRow(props: ConversationRowProps): ReactElement {
     ...(onRename
       ? [{ id: "rename", label: "Rename", hint: "F2", run: () => setMode("edit") }]
       : []),
+    ...props.marks,
     ...(onArchive ? [{ id: "archive", label: "Archive", run: onArchive }] : []),
   ];
 

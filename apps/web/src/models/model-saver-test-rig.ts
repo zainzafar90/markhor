@@ -39,6 +39,8 @@ function summary(server: Server): ConversationSummary {
     project_id: null,
     worktree_id: null,
     archived: false,
+    output_seq: 0,
+    marks: { seen_seq: 0, pinned: false, snooze: null },
   };
 }
 

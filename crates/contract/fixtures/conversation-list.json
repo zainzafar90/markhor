@@ -16,7 +16,13 @@
       "attention": null,
       "project_id": null,
       "worktree_id": null,
-      "archived": false
+      "archived": false,
+      "output_seq": 0,
+      "marks": {
+        "seen_seq": 0,
+        "pinned": false,
+        "snooze": null
+      }
     },
     {
       "conversation_id": "01920000-0000-7000-8000-00000000c002",
@@ -33,7 +39,16 @@
       "attention": "question",
       "project_id": "01920000-0000-7000-8000-000000001001",
       "worktree_id": "01920000-0000-7000-8000-000000002001",
-      "archived": false
+      "archived": false,
+      "output_seq": 42,
+      "marks": {
+        "seen_seq": 40,
+        "pinned": true,
+        "snooze": {
+          "after_seq": 40,
+          "until": "2026-10-25T09:00:00.000Z"
+        }
+      }
     }
   ]
 }

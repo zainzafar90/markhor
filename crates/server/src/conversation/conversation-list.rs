@@ -5,10 +5,12 @@ use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::controls::{parse_mode, parse_plan};
+use crate::conversation::marks_row::{MARK_COLUMNS, marks_from_columns, read_mark_columns};
 use crate::conversation::settings::SETTINGS_REVISION;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
+use crate::store::schema_marks::OUTPUT_SEQ;
 
 pub struct StatusFacts {
     pub awaiting_answer: bool,
@@ -77,7 +79,7 @@ pub fn list_sql() -> String {
         EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
                 AND q.status = 'pending'),
         c.project_id, c.worktree_id, c.default_model, {SETTINGS_REVISION},
-        c.permission_mode, c.plan, c.effort
+        c.permission_mode, c.plan, c.effort, {OUTPUT_SEQ}, {MARK_COLUMNS}
      FROM conversations c WHERE (c.archived_at IS NOT NULL) = ?1
      ORDER BY c.last_activity_at DESC"
     )
@@ -112,6 +114,7 @@ pub async fn list_conversations(
                         row.get::<_, i64>(13)?,
                     ),
                     [row.get::<_, String>(14)?, row.get(15)?, row.get(16)?],
+                    (row.get::<_, i64>(17)?, read_mark_columns(row, 18)?),
                 ))
             })?;
             let mut conversations = Vec::new();
@@ -130,6 +133,7 @@ pub async fn list_conversations(
                     question,
                     (project, worktree, default_model, settings_revision),
                     [mode, plan, effort],
+                    (output_seq, marks),
                 ) = row?;
                 let facts = StatusFacts {
                     awaiting_answer: approval || question,
@@ -160,6 +164,8 @@ pub async fn list_conversations(
                         .map(|id| parse_uuid(&id).map(WorktreeId))
                         .transpose()?,
                     archived,
+                    output_seq: to_u64(output_seq)?,
+                    marks: marks_from_columns(marks)?,
                 });
             }
 

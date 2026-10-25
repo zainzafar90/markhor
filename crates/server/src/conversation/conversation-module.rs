@@ -10,6 +10,12 @@ pub mod existing;
 pub mod input;
 #[path = "conversation-list.rs"]
 pub mod list;
+#[path = "conversation-marks.rs"]
+pub mod marks;
+#[path = "conversation-marks-row.rs"]
+pub mod marks_row;
+#[path = "conversation-marks-rule.rs"]
+pub mod marks_rule;
 #[path = "conversation-project.rs"]
 pub mod project;
 #[path = "conversation-rename.rs"]

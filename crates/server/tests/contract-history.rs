@@ -11,7 +11,7 @@ use zenro_contract::ids::{CommandId, ConversationId};
 use zenro_contract::usage::Usage;
 
 use support::fixture::{fixture, fixtures_dir, sorted_keys};
-use support::flow::{journal, page, send, set_subagents, wait_status};
+use support::flow::{journal, mark, page, send, set_subagents, wait_status};
 use support::recovery::crash_and_reconcile;
 use support::server::TestServer;
 use support::workspace_flow::workspace_flow;
@@ -153,6 +153,9 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
         200
     );
 
+    let snooze = json!({ "mark": "snooze", "until": null });
+
+    assert_eq!(mark(&client, conversation, snooze).await.status, 200);
     support::usage_flow::usage_flow(&client, &adapter).await;
     support::controls_flow::controls_flow(&client, &adapter).await;
 

@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { VIEW_PARAMS } from "../shell/use-main-view.ts";
 
@@ -13,18 +13,23 @@ function readSelected(): string | null {
   return new URLSearchParams(window.location.search).get(PARAM);
 }
 
+/* the chat on screen; null under another view */
+export function openChatId(): string | null {
+  const params = new URLSearchParams(window.location.search);
+
+  return VIEW_PARAMS.some((key) => params.has(key)) ? null : params.get(PARAM);
+}
+
+export function selectConversation(id: string): void {
+  const params = new URLSearchParams(window.location.search);
+
+  params.set(PARAM, id);
+  VIEW_PARAMS.forEach((key) => params.delete(key));
+  window.history.pushState(null, "", `${window.location.pathname}?${params}`);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
 /* the open conversation lives in the URL */
 export function useSelectedConversation(): [string | null, (id: string) => void] {
-  const selected = useSyncExternalStore(subscribe, readSelected);
-
-  const select = useCallback((id: string) => {
-    const params = new URLSearchParams(window.location.search);
-
-    params.set(PARAM, id);
-    VIEW_PARAMS.forEach((key) => params.delete(key));
-    window.history.pushState(null, "", `${window.location.pathname}?${params}`);
-    window.dispatchEvent(new PopStateEvent("popstate"));
-  }, []);
-
-  return [selected, select];
+  return [useSyncExternalStore(subscribe, readSelected), selectConversation];
 }
