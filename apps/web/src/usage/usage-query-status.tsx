@@ -1,12 +1,10 @@
 import type { ReactElement } from "react";
 
 import { CRACKED_GARDEN, StateArt } from "../art/state-art.tsx";
-import { exactTime } from "../conversations/relative-time.ts";
+import { refreshLine, type RefreshState } from "./usage-refresh-model.ts";
 
-export type UsageQuery = {
-  isError: boolean;
-  isFetching: boolean;
-  error: Error | null;
+export type UsageQuery = RefreshState & {
+  isPending: boolean;
   dataUpdatedAt: number;
   refetch(): unknown;
 };
@@ -35,17 +33,32 @@ export function UsageLoadFailed(props: { what: string; query: UsageQuery }): Rea
   );
 }
 
-/* shown data stays when a refresh fails */
-export function UsageRefreshLine(props: { query: UsageQuery }): ReactElement {
-  const { query } = props;
-  const updated = exactTime(new Date(query.dataUpdatedAt).toISOString());
+/* nothing cached yet: say why it waits */
+export function UsageLoading(props: { query: UsageQuery; text: string }): ReactElement | null {
+  if (!props.query.isPending) {
+    return null;
+  }
 
-  if (query.isError) {
+  return (
+    <p className="view-note usage-loading">
+      {props.query.isPaused ? "Offline: loading waits for the connection." : props.text}
+    </p>
+  );
+}
+
+/* shown data stays when a refresh fails */
+export function UsageRefreshLine(props: {
+  query: UsageQuery;
+  shown: string;
+  updatedAt?: number;
+}): ReactElement {
+  const { query } = props;
+  const line = refreshLine(query, props.updatedAt ?? query.dataUpdatedAt, props.shown);
+
+  if (line.failed) {
     return (
       <p className="usage-status usage-status-failed" role="alert">
-        <span>
-          Couldn't refresh: {query.error?.message ?? "unknown error"}. Showing {updated}.
-        </span>
+        <span>{line.text}</span>
         <RetryButton query={query} />
       </p>
     );
@@ -53,7 +66,7 @@ export function UsageRefreshLine(props: { query: UsageQuery }): ReactElement {
 
   return (
     <p className="usage-status" aria-live="polite">
-      <span className="tabular">{query.isFetching ? "Refreshing…" : `Updated ${updated}`}</span>
+      <span className="tabular">{line.text}</span>
     </p>
   );
 }

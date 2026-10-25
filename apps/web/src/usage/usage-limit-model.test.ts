@@ -1,14 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { LimitsSource } from "../contract/usage-limits-contract.ts";
 import { agentLimitsView, durationText, limitLevel, resetState } from "./usage-limit-model.ts";
 
 const NOW = Date.parse("2026-10-25T09:00:00Z");
 
-test("a never-observed agent is unknown or unsupported, never zero", () => {
-  assert.equal(agentLimitsView({ harness: "claude", latest: null }, NOW).kind, "unknown");
-  assert.equal(agentLimitsView({ harness: "codex", latest: null }, NOW).kind, "unknown");
-  assert.equal(agentLimitsView({ harness: "opencode", latest: null }, NOW).kind, "unsupported");
+test("the server's source, not the harness name, decides unknown or unsupported", () => {
+  const view = (source: LimitsSource | null) =>
+    agentLimitsView({ harness: "claude", latest: null, source }, NOW).kind;
+
+  assert.equal(view("reported"), "unknown");
+  assert.equal(view("unsupported"), "unsupported");
+  assert.equal(
+    agentLimitsView({ harness: "pi", latest: null, source: "reported" }, NOW).kind,
+    "unknown",
+  );
+});
+
+test("an older server without a source reads as unknown, never unsupported", () => {
+  assert.equal(
+    agentLimitsView({ harness: "opencode", latest: null, source: null }, NOW).kind,
+    "unknown",
+  );
 });
 
 test("an unreported fraction stays null instead of reading as 0%", () => {
@@ -29,6 +43,7 @@ test("an unreported fraction stays null instead of reading as 0%", () => {
         plan: null,
         observed_at: "2026-10-25T08:59:00Z",
       },
+      source: "reported",
     },
     NOW,
   );

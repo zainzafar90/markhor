@@ -7,20 +7,28 @@ export const SUMMARY_RANGES = ["day", "week", "month"] as const;
 
 export type SummaryRange = (typeof SUMMARY_RANGES)[number];
 
-/* counts: known runs only; null when none */
+/* partial_runs null: server predates it */
 export type ModelUsageSummary = {
   model: string;
   runs: number;
   unknown_runs: number;
+  partial_runs: number | null;
   counts: TokenCounts | null;
 };
 
-export type AgentUsageSummary = {
+export type AgentUsageSummary = Omit<ModelUsageSummary, "model"> & {
   harness: Harness;
+  models: ModelUsageSummary[];
+};
+
+/* one chat's runs, summed like the summary */
+export type ChatUsageReply = {
+  environment_id: string;
+  conversation_id: string;
   runs: number;
   unknown_runs: number;
+  partial_runs: number;
   counts: TokenCounts | null;
-  models: ModelUsageSummary[];
 };
 
 /* sums run deltas, never session totals; no prices */
@@ -37,28 +45,56 @@ function nullableCounts(reader: Reader): TokenCounts | null {
   return value === null ? null : readCounts(value, `${reader.path}.counts`);
 }
 
+function optionalUint(reader: Reader, key: string): number | null {
+  return reader.raw(key) === undefined ? null : reader.uint(key);
+}
+
 function readModelSummary(value: unknown, path: string): ModelUsageSummary {
-  const model = readExact(value, path, ["model", "runs", "unknown_runs", "counts"]);
+  const keys = ["model", "runs", "unknown_runs", "counts"];
+  const model = readExact(value, path, keys, ["partial_runs"]);
 
   return {
     model: model.str("model"),
     runs: model.uint("runs"),
     unknown_runs: model.uint("unknown_runs"),
+    partial_runs: optionalUint(model, "partial_runs"),
     counts: nullableCounts(model),
   };
 }
 
 function readAgentSummary(value: unknown, path: string): AgentUsageSummary {
-  const agent = readExact(value, path, ["harness", "runs", "unknown_runs", "counts", "models"]);
+  const keys = ["harness", "runs", "unknown_runs", "counts", "models"];
+  const agent = readExact(value, path, keys, ["partial_runs"]);
 
   return {
     harness: readHarness(agent.raw("harness"), `${path}.harness`),
     runs: agent.uint("runs"),
     unknown_runs: agent.uint("unknown_runs"),
+    partial_runs: optionalUint(agent, "partial_runs"),
     counts: nullableCounts(agent),
     models: agent
       .list("models")
       .map((item, index) => readModelSummary(item, `${path}.models[${index}]`)),
+  };
+}
+
+export function readChatUsageReply(value: unknown): ChatUsageReply {
+  const reply = readExact(value, "chat_usage", [
+    "environment_id",
+    "conversation_id",
+    "runs",
+    "unknown_runs",
+    "partial_runs",
+    "counts",
+  ]);
+
+  return {
+    environment_id: readUuid(reply, "environment_id"),
+    conversation_id: readUuid(reply, "conversation_id"),
+    runs: reply.uint("runs"),
+    unknown_runs: reply.uint("unknown_runs"),
+    partial_runs: reply.uint("partial_runs"),
+    counts: nullableCounts(reply),
   };
 }
 

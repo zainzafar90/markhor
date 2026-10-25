@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
@@ -7,9 +7,9 @@ import type { SummaryRange, UsageSummaryReply } from "../contract/usage-summary-
 import { exactTime } from "../conversations/relative-time.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { Segmented, type SegmentOption } from "../ui/segmented.tsx";
-import { usageSummaryQuery } from "./usage-queries.ts";
-import { UsageLoadFailed, UsageRefreshLine } from "./usage-query-status.tsx";
-import { isLowerBound, lowerBoundNote } from "./usage-summary-model.ts";
+import { usageSummaryKey, usageSummaryQuery } from "./usage-queries.ts";
+import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "./usage-query-status.tsx";
+import { isLowerBound, lowerBoundNote, subAgentsMaybeMissing } from "./usage-summary-model.ts";
 import { UsageSummaryTable } from "./usage-summary-table.tsx";
 
 const RANGE_OPTIONS: readonly SegmentOption<SummaryRange>[] = [
@@ -50,8 +50,10 @@ function SummaryBody(props: { reply: UsageSummaryReply; busy: boolean }): ReactE
           </li>
         ))}
         <li>
-          Sums each run's own tokens. Sub-agent tokens are missing when an agent doesn't report
-          them. Costs are what the agent reported.
+          Sums each run's own tokens.
+          {subAgentsMaybeMissing(reply.agents) &&
+            " Sub-agent tokens are missing when an agent doesn't report them."}{" "}
+          Costs are what the agent reported.
         </li>
       </ul>
     </>
@@ -61,7 +63,14 @@ function SummaryBody(props: { reply: UsageSummaryReply; busy: boolean }): ReactE
 export function UsageSummarySection(props: { session: AppSession }): ReactElement {
   const [range, setRange] = useState<SummaryRange>("week");
   const query = useQuery(usageSummaryQuery(props.session, range));
+  const queryClient = useQueryClient();
   const reply = query.data;
+  /* placeholder data carries no time of its own */
+  const shownAt =
+    reply !== undefined && query.isPlaceholderData
+      ? (queryClient.getQueryState(usageSummaryKey(props.session.environment.key, reply.range))
+          ?.dataUpdatedAt ?? 0)
+      : query.dataUpdatedAt;
 
   return (
     <section
@@ -83,12 +92,12 @@ export function UsageSummarySection(props: { session: AppSession }): ReactElemen
       <p className="view-note usage-since tabular">
         {reply === undefined ? " " : `Runs started since ${exactTime(reply.since)}`}
       </p>
-      {query.isPending && <p className="view-note usage-loading">Adding up runs…</p>}
+      <UsageLoading query={query} text="Adding up runs…" />
       {query.isError && reply === undefined && <UsageLoadFailed what="Token use" query={query} />}
       {reply !== undefined && (
         <>
           <SummaryBody reply={reply} busy={query.isPlaceholderData} />
-          <UsageRefreshLine query={query} />
+          <UsageRefreshLine query={query} shown={RANGE_TEXT[reply.range]} updatedAt={shownAt} />
         </>
       )}
     </section>
