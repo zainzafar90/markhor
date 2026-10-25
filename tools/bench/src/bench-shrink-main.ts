@@ -5,6 +5,8 @@ import { chromium } from "playwright";
 
 import { findArtifacts, startZenro } from "./bench-server.ts";
 import { runFollow } from "./scenario-follow.ts";
+import { runProbeCheck } from "./scenario-probe-check.ts";
+import { runReflowFollow } from "./scenario-reflow-follow.ts";
 import { runSendFollow } from "./scenario-send-follow.ts";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -31,13 +33,19 @@ async function main(): Promise<void> {
   const server = await startZenro(artifacts, dir);
 
   try {
+    const probe = await runProbeCheck(browser);
+
+    console.log(`probe self-check: caught ${probe.caught} of ${probe.frames}`);
+
     for (let run = 1; run <= runs; run += 1) {
       const follow = await runFollow(browser, server, SAMPLE_MS);
 
       console.log(
         `run ${run}: ${follow.shrinkFrames} shrink frames of ${follow.paintedFrames} ` +
           `(worst ${follow.worstShrinkPx} px), ${follow.framesOffBottom} off the bottom, ` +
-          `${follow.tailOverlapFrames} covering the Working line`,
+          `${follow.tailOverlapFrames} covering the Working line ` +
+          `(${follow.validTargetFrames} valid, ${follow.missingTargetFrames} missing), ` +
+          `scrolled-up drift ${follow.anchorDriftPx} px`,
       );
 
       const sent = await runSendFollow(browser, server);
@@ -45,6 +53,13 @@ async function main(): Promise<void> {
       console.log(
         `  after send: ${sent.framesOffBottom} of ${sent.paintedFrames} off the bottom ` +
           `(worst ${sent.worstGapPx} px)`,
+      );
+
+      const reflow = await runReflowFollow(browser, server);
+
+      console.log(
+        `  reflow: ${reflow.framesOffBottom} of ${reflow.frames} off the bottom ` +
+          `(worst ${reflow.worstGapPx} px), gap after ${reflow.gapAfterPx} px`,
       );
     }
   } finally {

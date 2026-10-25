@@ -3,7 +3,7 @@ import type { Browser } from "playwright";
 import { createConversation, sendText } from "./bench-api.ts";
 import { openClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
-import { samplePinned } from "./scenario-follow.ts";
+import { samplePaintedFrames } from "./page-paint-sampler.ts";
 
 const SAMPLE_MS = 1_500;
 const FIRST_REPLY_TIMEOUT_MS = 30_000;
@@ -31,7 +31,11 @@ export async function runSendFollow(
     await client.page.fill(".composer-input", "Next [fake:stream=2@300]");
 
     /* sampling starts before the key reaches the page */
-    const sampling = client.page.evaluate(samplePinned, SAMPLE_MS);
+    const sampling = client.page.evaluate(samplePaintedFrames, {
+      sampleMs: SAMPLE_MS,
+      streaming: false,
+      anchored: false,
+    });
 
     await client.page.press(".composer-input", "Enter");
 
