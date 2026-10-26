@@ -5,7 +5,7 @@ use std::path::{Component, Path, PathBuf};
 use zenro_contract::reply::ErrorCode;
 
 use crate::files::write_fd::Dir;
-use crate::files::write_path::descend_all;
+use crate::files::write_path::{FsWords, descend_all, fs_error};
 use crate::op_error::OpError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,15 +20,26 @@ pub struct Opened {
     pub resolved: PathBuf,
 }
 
+const OUTSIDE: &str = "the file resolves outside the chat folder";
+
+const FILE_WORDS: FsWords = FsWords {
+    outside: OUTSIDE,
+    missing: "no file at that path",
+    failed: "cannot open the file",
+};
+
+const FOLDER_WORDS: FsWords = FsWords {
+    outside: OUTSIDE,
+    missing: "the reference folder is gone",
+    failed: "cannot open the folder",
+};
+
 fn missing() -> OpError {
-    OpError::rejected(ErrorCode::PathNotFound, "no file at that path")
+    OpError::rejected(ErrorCode::PathNotFound, FILE_WORDS.missing)
 }
 
 fn outside() -> OpError {
-    OpError::rejected(
-        ErrorCode::PathOutsideHome,
-        "the file resolves outside the chat folder",
-    )
+    OpError::rejected(ErrorCode::PathOutsideHome, OUTSIDE)
 }
 
 fn open_root(root: &Path, pin: Pin) -> Result<Dir, OpError> {
@@ -37,13 +48,7 @@ fn open_root(root: &Path, pin: Pin) -> Result<Dir, OpError> {
         Pin::Exact => Dir::open_pinned(root),
     };
 
-    opened.map_err(|error| match error.kind() {
-        io::ErrorKind::InvalidInput => outside(),
-        io::ErrorKind::NotFound => {
-            OpError::rejected(ErrorCode::PathNotFound, "the reference folder is gone")
-        }
-        _ => OpError::Persistence(format!("cannot open the folder: {error}")),
-    })
+    opened.map_err(|error| fs_error(error, &FOLDER_WORDS))
 }
 
 /* follow links once, then re-walk without them */
@@ -74,11 +79,7 @@ fn walk_open(root: &Dir, resolved: &Path) -> Result<File, OpError> {
 }
 
 fn moved(error: io::Error) -> OpError {
-    match error.kind() {
-        io::ErrorKind::InvalidInput => outside(),
-        io::ErrorKind::NotFound => missing(),
-        _ => OpError::Persistence(format!("cannot open the file: {error}")),
-    }
+    fs_error(error, &FILE_WORDS)
 }
 
 /* the file read is the file checked */
