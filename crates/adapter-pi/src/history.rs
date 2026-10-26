@@ -1,8 +1,8 @@
 use serde_json::Value;
 use zenro_contract::wire_repair::parse_lenient;
 
-use crate::rfc3339::unix_millis;
 use crate::wire::text_at;
+use zenro_contract::unix_time::unix_millis;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {

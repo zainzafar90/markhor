@@ -3,12 +3,11 @@ use std::path::{Path, PathBuf};
 
 use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, ToolOutput, run, verb_of};
 use crate::git::failure::{Failure, classify, refusal, tail};
-use crate::git::gh::gh_signed_out;
+use crate::git::gh::{gh_signed_out, is_signed_out};
 use crate::op_error::OpError;
 
 const COMMIT_HOOKS: &[&str] = &["pre-commit", "commit-msg", "prepare-commit-msg"];
 const PUSH_HOOKS: &[&str] = &["pre-push"];
-const GH_LOGGED_OUT: &[&str] = &["gh auth login", "not logged in", "http 401"];
 
 /* a write step: nonzero exit becomes a classified refusal */
 pub async fn step(tool: Tool, dir: &Path, args: &[&str]) -> Result<ToolOutput, OpError> {
@@ -53,9 +52,7 @@ pub async fn refuse(tool: Tool, dir: &Path, args: &[&str], output: &ToolOutput) 
 }
 
 fn gh_refusal(verb: &str, text: &str, detail: String) -> OpError {
-    let lower = text.to_lowercase();
-
-    if GH_LOGGED_OUT.iter().any(|needle| lower.contains(needle)) {
+    if is_signed_out(text) {
         return gh_signed_out();
     }
 

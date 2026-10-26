@@ -1,18 +1,19 @@
+use std::fs::File;
 use std::io::{self, Read};
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use sha2::{Digest, Sha256};
 use zenro_contract::checkpoint::RestoreState;
 
-use crate::checkpoint::restore_files::safe_target;
+use crate::checkpoint::restore_files::existing;
 use crate::checkpoint::restore_plan::PlanItem;
 use crate::checkpoint::restore_rows::TurnRange;
+use crate::files::write_facts::Kind;
 use crate::git::command::ToolError;
 
 fn file_identity(root: &Path, path: &str, range: &TurnRange) -> Result<String, ToolError> {
-    let target = safe_target(root, path).map_err(failed)?;
+    let found = existing(root, path).map_err(failed)?;
     let mut hash = Sha256::new();
 
     for part in [
@@ -25,35 +26,36 @@ fn file_identity(root: &Path, path: &str, range: &TurnRange) -> Result<String, T
         hash.update(part);
     }
 
-    match std::fs::symlink_metadata(&target) {
-        Ok(meta) => {
-            hash.update(meta.permissions().mode().to_le_bytes());
+    let Some((at, facts)) = found else {
+        hash.update(b"absent");
 
-            if meta.is_file() {
-                hash.update(b"file");
-                hash_file(&mut hash, &target).map_err(failed)?;
-            } else if meta.file_type().is_symlink() {
-                hash.update(b"symlink");
-                hash.update(
-                    std::fs::read_link(target)
-                        .map_err(failed)?
-                        .as_os_str()
-                        .as_bytes(),
-                );
-            } else {
-                hash.update(b"not-plain");
-            }
+        return Ok(format!("{:x}", hash.finalize()));
+    };
+
+    hash.update(facts.access.to_le_bytes());
+
+    match facts.kind {
+        Kind::File => {
+            hash.update(b"file");
+            hash_file(&mut hash, at.dir.open_read(&at.name).map_err(failed)?).map_err(failed)?;
         }
-        Err(error) if error.kind() == io::ErrorKind::NotFound => hash.update(b"absent"),
-        Err(error) => return Err(failed(error)),
+        Kind::Symlink => {
+            hash.update(b"symlink");
+            hash.update(
+                std::fs::read_link(at.dir.path().join(&at.name))
+                    .map_err(failed)?
+                    .as_os_str()
+                    .as_bytes(),
+            );
+        }
+        _ => hash.update(b"not-plain"),
     }
 
     Ok(format!("{:x}", hash.finalize()))
 }
 
 /* streamed, so a large file is never held whole */
-fn hash_file(hash: &mut Sha256, target: &Path) -> io::Result<()> {
-    let mut file = std::fs::File::open(target)?;
+fn hash_file(hash: &mut Sha256, mut file: File) -> io::Result<()> {
     let mut chunk = vec![0_u8; 64 * 1024];
 
     loop {

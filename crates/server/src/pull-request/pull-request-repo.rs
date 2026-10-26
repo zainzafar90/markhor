@@ -1,9 +1,11 @@
 use std::path::Path;
 
+use crate::git::command::ToolError;
+use crate::git::remote_url::path_on_github;
 use crate::git::repo::git;
 use crate::op_error::OpError;
 
-/* every gh call names this; gh never infers it */
+/* gh never infers the repo */
 #[derive(Debug, Clone, Copy)]
 pub struct Scope<'a> {
     pub dir: &'a Path,
@@ -11,13 +13,13 @@ pub struct Scope<'a> {
 }
 
 impl Scope<'_> {
-    /* the repo is part of the key, so a changed remote misses */
+    /* repo in key: changed remote misses */
     pub fn key(&self, number: u64) -> String {
         format!("{}\n{}\n{number}", self.repo, self.dir.display())
     }
 }
 
-/* owner and name are plain, so they can join an api path */
+/* plain parts only; joins into api paths */
 pub fn repo_ok(repo: &str) -> bool {
     let plain = |part: &str| {
         !part.is_empty()
@@ -31,34 +33,6 @@ pub fn repo_ok(repo: &str) -> bool {
         .is_some_and(|(owner, name)| plain(owner) && plain(name))
 }
 
-/* the path after an exact github.com host, or none */
-fn path_on_github(url: &str) -> Option<&str> {
-    let on_github = |authority: &str| {
-        authority
-            .rsplit('@')
-            .next()
-            .is_some_and(|host| host.eq_ignore_ascii_case("github.com"))
-    };
-
-    if let Some(rest) = url
-        .strip_prefix("https://")
-        .or_else(|| url.strip_prefix("ssh://"))
-    {
-        let (authority, path) = rest.split_once('/')?;
-
-        return on_github(authority).then_some(path);
-    }
-
-    if url.contains("://") {
-        return None;
-    }
-
-    let (authority, path) = url.split_once(':')?;
-
-    on_github(authority).then(|| path.trim_start_matches('/'))
-}
-
-/* owner/name from a github.com remote url, in any usual spelling */
 pub fn repo_of_remote(url: &str) -> Option<String> {
     let path = path_on_github(url.trim())?.trim_end_matches('/');
     let path = path.strip_suffix(".git").unwrap_or(path);
@@ -72,7 +46,7 @@ fn not_github() -> OpError {
     )
 }
 
-/* origin, else the only remote; never guessed among several */
+/* origin, else the only remote */
 async fn remote_name(dir: &Path) -> Result<String, OpError> {
     let listed = git(dir, &["remote"]).await?;
     let names: Vec<&str> = listed.lines().filter(|line| !line.is_empty()).collect();
@@ -90,10 +64,17 @@ async fn remote_name(dir: &Path) -> Result<String, OpError> {
     }
 }
 
-/* the repo gh is told about, from the project's own remote */
 pub async fn resolve_repo(dir: &Path) -> Result<String, OpError> {
-    let name = remote_name(dir).await?;
-    let url = git(dir, &["remote", "get-url", &name]).await?;
+    let url = match git(dir, &["remote", "get-url", "origin"]).await {
+        Ok(url) => url,
+        /* no origin: the remote listing names the failure */
+        Err(ToolError::Failed(_)) => {
+            let name = remote_name(dir).await?;
+
+            git(dir, &["remote", "get-url", &name]).await?
+        }
+        Err(other) => return Err(other.into()),
+    };
 
     repo_of_remote(&url).ok_or_else(not_github)
 }

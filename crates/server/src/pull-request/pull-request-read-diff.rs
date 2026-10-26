@@ -60,15 +60,9 @@ impl Reader<'_> {
     }
 
     pub async fn patch(&self, number: u64, path: &str, head: &str) -> Result<PatchRead, PrFailure> {
-        let mut live = self.header(number, false).await?;
-
-        if live.head_sha != head {
-            live = self.header(number, true).await?;
-        }
-
-        if live.head_sha != head {
+        let Some(live) = self.header_at(number, head).await? else {
             return Ok(PatchRead::HeadMoved);
-        }
+        };
 
         let Some(diff) = self.diff_at(number, head).await? else {
             return Ok(PatchRead::HeadMoved);

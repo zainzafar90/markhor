@@ -54,11 +54,13 @@ pub fn parse_pr(text: &str) -> Result<PrSummary, OpError> {
     })
 }
 
+pub fn valid_oid(text: &str) -> bool {
+    matches!(text.len(), 40 | 64) && text.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
 /* not a full commit id means unknown */
 pub fn head_of(value: &Value) -> Option<&str> {
-    value["headRefOid"].as_str().filter(|head| {
-        matches!(head.len(), 40 | 64) && head.bytes().all(|byte| byte.is_ascii_hexdigit())
-    })
+    value["headRefOid"].as_str().filter(|head| valid_oid(head))
 }
 
 fn state_of(value: &Value) -> PrState {
@@ -110,6 +112,13 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn only_full_hex_commit_ids_are_valid() {
+        assert!(valid_oid(&"a".repeat(40)));
+        assert!(!valid_oid("abc123"));
+        assert!(!valid_oid(&"g".repeat(40)));
+    }
 
     #[test]
     fn a_failed_check_wins_over_a_pending_one() {

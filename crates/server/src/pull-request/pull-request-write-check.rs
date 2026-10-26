@@ -5,7 +5,7 @@ use crate::op_error::OpError;
 pub const TEXT_CAP: usize = 64 * 1024;
 pub const TITLE_CAP: usize = 256;
 pub const LINE_COMMENTS_CAP: usize = 50;
-const PATH_CAP: usize = 4096;
+pub const PATH_CAP: usize = 4096;
 const THREAD_ID_CAP: usize = 128;
 
 pub fn over(text: &str, cap: usize) -> bool {
@@ -20,7 +20,7 @@ pub fn thread_id_ok(id: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
 }
 
-/* text that gh would take as data, but never with a NUL */
+/* no NUL bytes in gh text */
 pub fn check_text(what: &str, text: &str, cap: usize) -> Result<(), OpError> {
     if text.contains('\0') {
         return Err(OpError::invalid(format!("{what} has a NUL character")));
@@ -115,7 +115,7 @@ fn check_thread(id: &str) -> Result<(), OpError> {
     Err(OpError::invalid("the thread id is not a valid id"))
 }
 
-/* before any gh call, so a bad request costs nothing */
+/* validate before any gh call */
 pub fn check_write(write: &PrWrite) -> Result<(), OpError> {
     match write {
         PrWrite::Comment { body } => required("the comment", body),

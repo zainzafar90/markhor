@@ -7,6 +7,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::files::exact::classify;
 use crate::files::open::{Pin, open_regular};
+use crate::files::write_path::is_git_name;
 use crate::op_error::OpError;
 
 pub const MAX_READ_BYTES: u64 = 1024 * 1024;
@@ -49,11 +50,9 @@ pub fn relative_file(text: &str) -> Result<PathBuf, OpError> {
 }
 
 fn has_git_part(relative: &Path) -> bool {
-    relative.components().any(|part| {
-        part.as_os_str()
-            .as_encoded_bytes()
-            .eq_ignore_ascii_case(b".git")
-    })
+    relative
+        .components()
+        .any(|part| is_git_name(part.as_os_str()))
 }
 
 pub fn read_file(root: &Path, pin: Pin, relative: &Path) -> Result<ReadFile, OpError> {

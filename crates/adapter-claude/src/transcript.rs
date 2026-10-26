@@ -7,8 +7,8 @@ use zenro_contract::context_window::is_compact_command;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::history::{Entry, parse_entry};
-use crate::timestamp::unix_millis;
 use crate::verdict::{Turn, judge, unknown};
+use zenro_contract::unix_time::unix_millis;
 
 pub const CONFIG_DIR_ENV: &str = "CLAUDE_CONFIG_DIR";
 

@@ -1,3 +1,4 @@
+/* RFC 3339 to unix milliseconds; None when malformed */
 pub fn unix_millis(text: &str) -> Option<i64> {
     let (date, rest) = text.split_once(['T', 't'])?;
     let zone_at = rest.find(['Z', 'z', '+', '-'])?;

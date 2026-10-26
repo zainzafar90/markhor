@@ -129,3 +129,19 @@ async fn an_unknown_project_is_not_found() {
 
     assert_eq!(reply.status, 404, "{}", reply.body);
 }
+
+#[tokio::test]
+async fn later_pages_inside_the_ttl_come_from_the_held_list() {
+    let world = PrWorld::start().await;
+    let numbers: Vec<u64> = (1..=120).collect();
+
+    world.write("pr-list.json", &list_json(&numbers));
+    world.get("").await;
+    world.get("?cursor=50").await;
+
+    assert_eq!(world.calls_of("pr list"), 1);
+
+    world.get("?cursor=100").await;
+
+    assert_eq!(world.calls_of("pr list"), 2);
+}

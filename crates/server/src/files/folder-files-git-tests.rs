@@ -42,3 +42,12 @@ async fn reaching_an_enumeration_budget_kills_and_reaps_the_producer() {
         "producer was not reaped"
     );
 }
+
+#[tokio::test]
+async fn output_that_ends_exactly_on_the_entry_budget_is_not_truncated() {
+    let bytes = b"a\0".repeat(MAX_ENTRIES);
+    let (output, truncated) = bounded_output(bytes.as_slice()).await.unwrap();
+
+    assert_eq!(output, bytes);
+    assert!(!truncated);
+}

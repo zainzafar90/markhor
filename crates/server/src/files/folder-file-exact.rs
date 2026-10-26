@@ -51,25 +51,33 @@ fn unreadable_as_text(bytes: &[u8], ending: LineEnding) -> Option<ReadOnlyReason
     (ending == LineEnding::Mixed).then_some(ReadOnlyReason::MixedLineEndings)
 }
 
+fn without_bom(bytes: &[u8]) -> &[u8] {
+    bytes.strip_prefix(BOM).unwrap_or(bytes)
+}
+
+/* hash is the caller's, of these same bytes */
+pub fn convention_of(bytes: &[u8], hash: String) -> FileExact {
+    FileExact {
+        hash,
+        line_ending: line_ending(without_bom(bytes)),
+        bom: bytes.starts_with(BOM),
+    }
+}
+
 /* the hash must vouch for every byte */
 pub fn classify(bytes: &[u8]) -> Classified {
-    let bom = bytes.starts_with(BOM);
-    let body = if bom { &bytes[BOM.len()..] } else { bytes };
-    let ending = line_ending(body);
+    let exact = convention_of(bytes, hash_hex(bytes));
+    let body = without_bom(bytes);
     let decoded = String::from_utf8_lossy(body);
-    let text = match ending {
+    let text = match exact.line_ending {
         LineEnding::Crlf => decoded.replace("\r\n", "\n"),
         _ => decoded.into_owned(),
     };
 
     Classified {
         text,
-        exact: FileExact {
-            hash: hash_hex(bytes),
-            line_ending: ending,
-            bom,
-        },
-        reason: unreadable_as_text(body, ending),
+        reason: unreadable_as_text(body, exact.line_ending),
+        exact,
     }
 }
 

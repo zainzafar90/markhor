@@ -3,7 +3,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::op_error::OpError;
 
-/* a refusal costs nothing; a gh failure may need the PR checked */
+/* refusal is free; gh failure needs checking */
 #[derive(Debug)]
 pub enum WriteStop {
     Refused(OpError),
@@ -25,11 +25,19 @@ impl From<PrFailure> for WriteStop {
 pub fn head_moved() -> OpError {
     OpError::rejected(
         ErrorCode::PrHeadMoved,
-        "The pull request has new commits since you looked. Refresh and check it again.",
+        "the pull request has new commits since you looked. Refresh and check it again.",
     )
 }
 
-/* a write says what is unknown, never "could not be read" */
+pub fn require_head(live: &str, seen: &str) -> Result<(), OpError> {
+    if live == seen {
+        return Ok(());
+    }
+
+    Err(head_moved())
+}
+
+/* writes report unknown outcomes, never unreadable */
 pub fn write_message(class: PrFailureClass) -> Option<&'static str> {
     match class {
         PrFailureClass::GhUnreachable => {

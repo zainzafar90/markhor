@@ -1,5 +1,5 @@
 use std::io;
-use std::path::{Component, Path, PathBuf};
+use std::path::Path;
 use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -7,42 +7,25 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use crate::checkpoint::git::GitEnv;
 use crate::checkpoint::restore_place::place;
 use crate::checkpoint::restore_tree::Entry;
-use crate::files::write_path::locate;
+use crate::files::write_facts::Facts;
+use crate::files::write_path::{Located, locate};
 use crate::git::command::kill_group;
 
 const WRITE_BUDGET: Duration = Duration::from_secs(60);
 /* a lying header cannot make us allocate more */
 const FIRST_ALLOCATION: usize = 1024 * 1024;
 
-/* a saved path under the work tree, never through a link or out of it */
-pub fn safe_target(root: &Path, relative: &str) -> io::Result<PathBuf> {
-    let mut target = root.to_path_buf();
-    let mut parts = Path::new(relative).components().peekable();
+pub fn existing(root: &Path, relative: &str) -> io::Result<Option<(Located, Facts)>> {
+    let located = match locate(root, relative, false) {
+        Ok(located) => located,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error),
+    };
 
-    while let Some(part) = parts.next() {
-        let Component::Normal(name) = part else {
-            return Err(refused(relative, "is not a plain relative path"));
-        };
-
-        if name == ".git" {
-            return Err(refused(relative, "is inside .git"));
-        }
-
-        target.push(name);
-
-        let through_link = parts.peek().is_some()
-            && std::fs::symlink_metadata(&target).is_ok_and(|meta| meta.file_type().is_symlink());
-
-        if through_link {
-            return Err(refused(relative, "goes through a symlink"));
-        }
-    }
-
-    Ok(target)
-}
-
-fn refused(path: &str, why: &str) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidInput, format!("{path} {why}"))
+    Ok(located
+        .dir
+        .facts(&located.name)?
+        .map(|facts| (located, facts)))
 }
 
 /* each saved blob, streamed from one git process, then moved into place */
@@ -109,3 +92,7 @@ async fn copy_one(
 
     place(&locate(root, path, true)?, &content, entry)
 }
+
+#[cfg(test)]
+#[path = "checkpoint-restore-files-tests.rs"]
+mod tests;

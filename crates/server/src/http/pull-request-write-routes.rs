@@ -11,6 +11,7 @@ use zenro_contract::pull_request_facts::PrFailure;
 use zenro_contract::pull_request_write::{PrWriteReply, PrWriteRequest};
 
 use crate::http::error::ApiError;
+use crate::http::input::json_body;
 use crate::http::pull_request_route_input::{
     ProjectScope, failure_error, number_of, project_scope,
 };
@@ -19,7 +20,6 @@ use crate::pull_request::write_drafts::{discard_draft, list_drafts, put_draft};
 use crate::pull_request::write_stop::{WriteStop, write_message};
 use crate::server_app::App;
 
-/* the draft to drop: kind, and the thread for a reply */
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DraftKey {
@@ -45,7 +45,7 @@ fn gh_error(env: EnvironmentId, failure: PrFailure) -> ApiError {
     error
 }
 
-/* the key is the remote's repo, so no gh call is needed */
+/* drafts key on repo; no gh call */
 async fn draft_list(
     app: &App,
     project: &ProjectScope,
@@ -90,7 +90,7 @@ pub async fn put_pr_draft(
     body: Result<Json<PrDraftBody>, JsonRejection>,
 ) -> Result<Json<PrDraftList>, ApiError> {
     let env = app.environment_id();
-    let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let body = json_body(env, body)?;
     let (project, number) = target(&app, &project_id, &number).await?;
 
     put_draft(&app.store, &project.repo, number, body)
@@ -106,7 +106,7 @@ pub async fn post_pr_draft_discard(
     body: Result<Json<DraftKey>, JsonRejection>,
 ) -> Result<Json<PrDraftList>, ApiError> {
     let env = app.environment_id();
-    let Json(key) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let key = json_body(env, body)?;
     let (project, number) = target(&app, &project_id, &number).await?;
 
     discard_draft(
@@ -128,7 +128,7 @@ pub async fn post_pr_write(
     body: Result<Json<PrWriteRequest>, JsonRejection>,
 ) -> Result<Json<PrWriteReply>, ApiError> {
     let env = app.environment_id();
-    let Json(request) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let request = json_body(env, body)?;
     let number = request.number;
 
     if number == 0 {
