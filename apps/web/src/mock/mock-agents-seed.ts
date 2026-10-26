@@ -1,0 +1,71 @@
+import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+
+const base = {
+  enabled: true,
+  off_path_at: null,
+  providers: [],
+  fix: null,
+  install_command: null,
+  checked_at: "2026-10-26T09:00:00.000Z",
+  update: null,
+} satisfies Partial<AgentCliView>;
+
+export function seedAgents(): AgentCliView[] {
+  return [
+    {
+      ...base,
+      harness: "claude",
+      status: "ready",
+      binary_path: "/Users/demo/.local/bin/claude",
+      version: "2.1.310",
+      minimum_version: "2.1.0",
+      sign_in: "signed_in",
+      account: "demo@example.com",
+      update_command: "claude update",
+      login_command: "claude auth login",
+    },
+    {
+      ...base,
+      harness: "codex",
+      status: "too_old",
+      binary_path: "/usr/local/bin/codex",
+      version: "0.120.3",
+      minimum_version: "0.146.0",
+      sign_in: "unknown",
+      account: null,
+      fix: "Codex 0.120.3 is too old for Zenro. Update to 0.146.0 or newer (codex update).",
+      update_command: "codex update",
+      login_command: "codex login --device-auth",
+    },
+    {
+      ...base,
+      harness: "opencode",
+      status: "signed_out",
+      enabled: false,
+      binary_path: "/opt/homebrew/bin/opencode",
+      version: "2.1.4",
+      minimum_version: "2.0.0",
+      sign_in: "signed_out",
+      account: null,
+      fix: "Sign in with opencode auth login.",
+      update_command: "opencode upgrade",
+      login_command: "opencode auth login",
+    },
+    {
+      ...base,
+      harness: "pi",
+      status: "not_installed",
+      enabled: false,
+      binary_path: null,
+      off_path_at: "/Users/demo/.bun/bin/pi",
+      version: null,
+      minimum_version: "0.99.0",
+      sign_in: "unknown",
+      account: null,
+      fix: "Found at /Users/demo/.bun/bin/pi, but not on the server's PATH. Add its folder to PATH or set ZENRO_PI_BIN.",
+      update_command: "pi update --self",
+      login_command: "pi",
+      install_command: "npm install -g @earendil-works/pi-coding-agent",
+    },
+  ];
+}

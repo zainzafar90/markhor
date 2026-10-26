@@ -5,6 +5,8 @@ mod adapter_event;
 mod adapter_notes;
 #[path = "adapter-probe.rs"]
 mod adapter_probe;
+#[path = "agent-cli.rs"]
+pub mod agent_cli;
 #[path = "agent-commands.rs"]
 pub mod agent_commands;
 #[path = "agent-controls.rs"]
@@ -101,7 +103,7 @@ pub mod session_store;
 #[path = "session-window.rs"]
 mod session_window;
 #[path = "stderr-redact.rs"]
-mod stderr_redact;
+pub mod stderr_redact;
 #[path = "stderr-tail.rs"]
 pub mod stderr_tail;
 pub mod terminal;

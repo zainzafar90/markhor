@@ -5,7 +5,7 @@ use crate::wire::text_at;
 
 /* the v2 app-server wire Zenro speaks */
 pub const MIN_CODEX: AgentVersion = AgentVersion::new(0, 146, 0);
-const UPGRADE: &str = "npm install -g @openai/codex@latest";
+pub const UPGRADE: &str = "npm install -g @openai/codex@latest";
 
 /* userAgent is "<originator>/<version> (...)" */
 pub fn outdated(initialize: &Value) -> Option<String> {

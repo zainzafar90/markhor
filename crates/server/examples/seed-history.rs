@@ -49,6 +49,7 @@ async fn create_conversations(data_dir: &Path, count: usize) -> Result<Vec<Strin
         reconcile_timeout: RECONCILE_TIMEOUT,
         roots: WorkspaceRoots::resolve(data_dir, None)?,
         terminal: zenro_server::TerminalConfig::from_process(false),
+        agent_cli: zenro_server::AgentCliConfig::from_process(),
     };
     let server = start_server(config)
         .await

@@ -9,6 +9,7 @@ use tokio::task::JoinHandle;
 use zenro_adapter_fake::Barriers;
 
 use crate::adapter_select::Adapters;
+use crate::agent_cli::config::AgentCliConfig;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::project::paths::WorkspaceRoots;
 use crate::scripts::runner::ScriptRunner;
@@ -27,6 +28,7 @@ pub struct ServerConfig {
     pub reconcile_timeout: Duration,
     pub roots: WorkspaceRoots,
     pub terminal: TerminalConfig,
+    pub agent_cli: AgentCliConfig,
 }
 
 pub struct RunningServer {

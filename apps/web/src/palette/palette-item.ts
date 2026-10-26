@@ -10,6 +10,7 @@ export type ActionId =
   | "archived"
   | "usage"
   | "schedule"
+  | "agents"
   | "prs"
   | "settings"
   | "toggle-panel"

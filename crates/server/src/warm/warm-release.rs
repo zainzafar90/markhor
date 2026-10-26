@@ -66,6 +66,27 @@ impl WarmChats {
         }
     }
 
+    /* an updater is about to replace this agent's binary */
+    pub async fn release_harness(&self, harness: Harness) {
+        let parked: Vec<(ConversationId, WarmEntry)> = {
+            let mut entries = lock(&self.entries);
+            let ours: Vec<ConversationId> = entries
+                .iter()
+                .filter(|(_, entry)| entry.fingerprint.harness() == harness)
+                .map(|(id, _)| *id)
+                .collect();
+
+            ours.into_iter()
+                .filter_map(|id| entries.remove(&id).map(|entry| (id, entry)))
+                .collect()
+        };
+        let stops = parked
+            .into_iter()
+            .map(|(conversation_id, entry)| self.stop_agent(conversation_id, entry));
+
+        futures::future::join_all(stops).await;
+    }
+
     fn adapter_release(&self, conversation_id: ConversationId, harness: Harness) -> WarmRelease {
         match self.adapters.get(harness) {
             Some(adapter) => adapter.release_warm(conversation_id),

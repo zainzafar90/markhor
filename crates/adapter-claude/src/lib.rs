@@ -106,4 +106,5 @@ mod wire_control;
 
 pub use adapter::{ClaudeAdapter, Timeouts};
 pub use claude_binary::BINARY_ENV;
+pub use cli_version::{MINIMUM_CLI as MINIMUM_VERSION, UPGRADE_HINT};
 pub use process_owner::ProcessOwner;

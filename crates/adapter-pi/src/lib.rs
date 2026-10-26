@@ -81,4 +81,5 @@ mod wire;
 
 pub use adapter::{PiAdapter, Timeouts};
 pub use launch::BINARY_ENV;
+pub use pi_version::{MIN_PI as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};
 pub use session_file::{AGENT_DIR_ENV, PiDirs, SESSION_DIR_ENV};
