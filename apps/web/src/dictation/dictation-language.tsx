@@ -1,8 +1,20 @@
 import { useId, useState, type ReactElement } from "react";
 
-import { shellDictation } from "./dictation-shell.ts";
+import { shellDictation, type ShellDictation } from "./dictation-shell.ts";
 
 const SYSTEM = "";
+
+let listing: Promise<string[]> | null = null;
+
+/* one listing for every mount; a failure may retry */
+function listLanguages(shell: ShellDictation): Promise<string[]> {
+  listing ??= shell.languages().catch((error: unknown) => {
+    listing = null;
+    throw error;
+  });
+
+  return listing;
+}
 
 /* only languages this Mac can recognise on the device */
 export function DictationLanguage(props: {
@@ -19,13 +31,12 @@ export function DictationLanguage(props: {
   }
 
   /* listing makes recognizers, so wait for the first focus */
-  function load(): void {
+  const load = (): void => {
     if (languages !== null) {
       return;
     }
 
-    shell
-      ?.languages()
+    listLanguages(shell)
       .then((found) => {
         setFailed(false);
         setLanguages(found);
@@ -34,7 +45,7 @@ export function DictationLanguage(props: {
         console.warn("zenro: cannot list dictation languages", error);
         setFailed(true);
       });
-  }
+  };
 
   const shown = new Set([...(languages ?? []), ...(props.value ? [props.value] : [])]);
 

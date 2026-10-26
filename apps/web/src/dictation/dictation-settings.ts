@@ -16,6 +16,8 @@ export const DICTATION_DEFAULTS: DictationSettings = {
   language: null,
 };
 
+const FLAGS = ["showMic", "browserSpeech"] as const;
+
 /* "*" means the whole saved value was unreadable */
 export type Loaded = { settings: DictationSettings; problems: string[] };
 
@@ -34,21 +36,17 @@ function parse(raw: string): Loaded {
   }
 
   const problems: string[] = [];
-  const showMic: unknown = Reflect.get(value, "showMic");
-  const browserSpeech: unknown = Reflect.get(value, "browserSpeech");
   const language: unknown = Reflect.get(value, "language");
   const settings = { ...DICTATION_DEFAULTS };
 
-  if (typeof showMic === "boolean") {
-    settings.showMic = showMic;
-  } else if (showMic !== undefined) {
-    problems.push("showMic");
-  }
+  for (const key of FLAGS) {
+    const flag: unknown = Reflect.get(value, key);
 
-  if (typeof browserSpeech === "boolean") {
-    settings.browserSpeech = browserSpeech;
-  } else if (browserSpeech !== undefined) {
-    problems.push("browserSpeech");
+    if (typeof flag === "boolean") {
+      settings[key] = flag;
+    } else if (flag !== undefined) {
+      problems.push(key);
+    }
   }
 
   if (typeof language === "string" && isLanguageTag(language)) {
