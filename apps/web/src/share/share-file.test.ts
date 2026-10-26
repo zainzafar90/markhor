@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { ShareExport } from "../contract/share-contract.ts";
+import { buildShareFile, shareFileName } from "./share-file.ts";
+import type { ShareTheme } from "./share-html.ts";
+
+const THEME: ShareTheme = {
+  bg: "#000000",
+  raised: "#111111",
+  subtle: "#222222",
+  border: "#333333",
+  text: "#ffffff",
+  muted: "#aaaaaa",
+  accent: "#0088ff",
+  warn: "#ffaa00",
+  code: "#111111",
+};
+
+function exported(body: ShareExport["body"]): ShareExport {
+  return {
+    environment_id: "01920000-0000-7000-8000-00000000e001",
+    title: "Fix the queue",
+    body,
+    hidden: 2,
+    turns: 1,
+    shown_turns: 1,
+    bytes: 10,
+  };
+}
+
+test("a Markdown export is the server's text, untouched", () => {
+  const built = buildShareFile(exported({ kind: "markdown", text: "# Fix\n" }), "markdown", null);
+
+  assert.deepEqual(built, {
+    kind: "ok",
+    file: { name: "fix-the-queue.md", mime: "text/markdown", text: "# Fix\n" },
+  });
+});
+
+test("an HTML export is built from the items with the pages theme", () => {
+  const built = buildShareFile(
+    exported({ kind: "items", items: [{ kind: "reply", text: "hi" }] }),
+    "html",
+    THEME,
+  );
+
+  assert.equal(built.kind, "ok");
+  assert.equal(built.kind === "ok" ? built.file.name : "", "fix-the-queue.html");
+  assert.match(built.kind === "ok" ? built.file.text : "", /<p>hi<\/p>/);
+});
+
+test("an HTML export without a readable theme fails instead of guessing colours", () => {
+  const built = buildShareFile(exported({ kind: "items", items: [] }), "html", null);
+
+  assert.deepEqual(built, { kind: "failed", reason: "The page's colours could not be read." });
+});
+
+test("a reply in the other format than asked fails instead of being converted", () => {
+  const markdown = exported({ kind: "markdown", text: "x" });
+
+  assert.equal(buildShareFile(markdown, "html", THEME).kind, "failed");
+  assert.equal(
+    buildShareFile(exported({ kind: "items", items: [] }), "markdown", null).kind,
+    "failed",
+  );
+});
+
+test("a file name is a plain slug of the title", () => {
+  assert.equal(shareFileName("Fix: the queue / drain?!", "markdown"), "fix-the-queue-drain.md");
+  assert.equal(shareFileName("   ", "html"), "chat.html");
+  assert.equal(shareFileName("é ü 日本", "html"), "chat.html");
+  assert.equal(shareFileName("a".repeat(200), "markdown").length, 63);
+});

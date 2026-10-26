@@ -19,9 +19,37 @@ pub fn request(format: &str) -> Value {
     })
 }
 
+/* the request as the page sends it: one flat query */
+fn query_of(body: &Value) -> String {
+    let mut pairs: Vec<(String, String)> = Vec::new();
+
+    for (key, value) in body.as_object().into_iter().flatten() {
+        match value {
+            Value::Object(inner) => pairs.extend(inner.iter().map(|(k, v)| (k.clone(), text(v)))),
+            other => pairs.push((key.clone(), text(other))),
+        }
+    }
+
+    pairs
+        .into_iter()
+        .map(|(key, value)| format!("{key}={value}"))
+        .collect::<Vec<_>>()
+        .join("&")
+}
+
+fn text(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        other => other.to_string(),
+    }
+}
+
 pub async fn share_raw(client: &Client, chat: &str, body: &Value) -> HttpReply {
     client
-        .post(&format!("/v1/conversations/{chat}/share"), body)
+        .get(&format!(
+            "/v1/conversations/{chat}/share?{}",
+            query_of(body)
+        ))
         .await
 }
 
