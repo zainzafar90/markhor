@@ -1,4 +1,4 @@
-import { fail, readExact, readTag, readUuid } from "./contract-reader.ts";
+import { readExact, readUuid } from "./contract-reader.ts";
 import { PR_SIDES, type PrSide } from "./pull-request-conversation-contract.ts";
 import { readParts, type PrPart } from "./pull-request-facts-contract.ts";
 
@@ -50,68 +50,6 @@ export function readPrLineComment(value: unknown, path: string): PrLineComment {
     start_line: comment.nullableUint("start_line"),
     side: comment.oneOf("side", PR_SIDES),
     body: comment.str("body"),
-  };
-}
-
-function readWrite(value: unknown, path: string): PrWrite {
-  const kind = readTag(value, path, "kind");
-  const only = (keys: readonly string[]) => readExact(value, path, ["kind", ...keys]);
-
-  switch (kind) {
-    case "comment": {
-      return { kind, body: only(["body"]).str("body") };
-    }
-    case "reply": {
-      const reply = only(["thread_id", "body"]);
-
-      return { kind, thread_id: reply.str("thread_id"), body: reply.str("body") };
-    }
-    case "resolve": {
-      const resolve = only(["thread_id", "resolved"]);
-
-      return { kind, thread_id: resolve.str("thread_id"), resolved: resolve.bool("resolved") };
-    }
-    case "review": {
-      const review = only(["verdict", "summary", "comments"]);
-
-      return {
-        kind,
-        verdict: review.oneOf("verdict", PR_VERDICTS),
-        summary: review.nullableStr("summary"),
-        comments: review
-          .list("comments")
-          .map((item, index) => readPrLineComment(item, `${path}.comments[${index}]`)),
-      };
-    }
-    case "ready": {
-      return { kind, ready: only(["ready"]).bool("ready") };
-    }
-    case "edit": {
-      const edit = only(["title", "body"]);
-
-      return { kind, title: edit.nullableStr("title"), body: edit.nullableStr("body") };
-    }
-    case "rerun": {
-      only([]);
-
-      return { kind };
-    }
-    case "open": {
-      return { kind, open: only(["open"]).bool("open") };
-    }
-    default: {
-      return fail(`${path}.kind`, `unknown PR write "${kind}"`);
-    }
-  }
-}
-
-export function readPrWriteRequest(value: unknown): PrWriteRequest {
-  const request = readExact(value, "pr_write", ["number", "head", "write"]);
-
-  return {
-    number: request.uint("number"),
-    head: request.str("head"),
-    write: readWrite(request.raw("write"), "pr_write.write"),
   };
 }
 
