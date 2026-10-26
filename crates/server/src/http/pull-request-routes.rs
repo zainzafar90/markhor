@@ -4,7 +4,6 @@ use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::routing::get;
 use axum::{Json, Router};
-use zenro_contract::ids::ProjectId;
 use zenro_contract::pull_request_detail::{PrChecks, PrDetail, PrPatchReply};
 use zenro_contract::pull_request_facts::PrSection;
 use zenro_contract::pull_request_list::PrList;
@@ -12,14 +11,15 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::git::pr_read::valid_oid;
 use crate::http::error::ApiError;
+use crate::http::input::query_params;
 use crate::http::pull_request_route_input::{
-    PATH_CAP, PatchParams, ReadParams, failure_error, number_of, project_scope, query,
+    PatchParams, ReadParams, failure_error, number_of, project_scope,
 };
-use crate::http::write_routes::parse_id;
 use crate::pull_request::event::announce;
 use crate::pull_request::list_read::read_list;
 use crate::pull_request::read::{Reader, section};
 use crate::pull_request::read_diff::PatchRead;
+use crate::pull_request::write_check::PATH_CAP;
 use crate::pull_request::write_stop::head_moved;
 use crate::server_app::App;
 
@@ -29,7 +29,7 @@ pub async fn get_pr_list(
     params: Result<Query<ReadParams>, QueryRejection>,
 ) -> Result<Json<PrList>, ApiError> {
     let env = app.environment_id();
-    let params = query(env, params)?;
+    let params = query_params(env, params)?;
     let cursor = match params.cursor.as_deref() {
         None | Some("") => 0,
         Some(text) => text
@@ -43,7 +43,7 @@ pub async fn get_pr_list(
 
     Ok(Json(PrList {
         environment_id: env,
-        project_id: ProjectId(parse_id(env, &project_id)?),
+        project_id: project.id,
         repo: read.repo.clone(),
         rows: read.rows.clone(),
         next_cursor: read.next_cursor.clone(),
@@ -56,7 +56,7 @@ pub async fn get_pr_detail(
     params: Result<Query<ReadParams>, QueryRejection>,
 ) -> Result<Json<PrDetail>, ApiError> {
     let env = app.environment_id();
-    let params = query(env, params)?;
+    let params = query_params(env, params)?;
     let number = number_of(env, &number)?;
     let project = project_scope(&app, env, &project_id).await?;
     let reader = Reader {
@@ -90,7 +90,7 @@ pub async fn get_pr_checks(
     params: Result<Query<ReadParams>, QueryRejection>,
 ) -> Result<Json<PrSection<PrChecks>>, ApiError> {
     let env = app.environment_id();
-    let params = query(env, params)?;
+    let params = query_params(env, params)?;
     let number = number_of(env, &number)?;
     let project = project_scope(&app, env, &project_id).await?;
     let reader = Reader {
@@ -112,7 +112,7 @@ pub async fn get_pr_patch(
     params: Result<Query<PatchParams>, QueryRejection>,
 ) -> Result<Json<PrPatchReply>, ApiError> {
     let env = app.environment_id();
-    let params = query(env, params)?;
+    let params = query_params(env, params)?;
     let number = number_of(env, &number)?;
 
     if params.path.is_empty() || params.path.len() > PATH_CAP || params.path.contains('\0') {

@@ -10,7 +10,7 @@ use base64ct::{Base64, Encoding};
 use serde::Deserialize;
 use zenro_contract::file_image::FileImage;
 use zenro_contract::folder_files::{FileText, FolderFiles};
-use zenro_contract::ids::{ConversationId, EnvironmentId};
+use zenro_contract::ids::ConversationId;
 
 use crate::conversation::folder::chat_folder;
 use crate::files::edit_state::file_edit;
@@ -20,6 +20,7 @@ use crate::files::read::{read_file, relative_file};
 use crate::files::root::pick_root;
 use crate::http::error::ApiError;
 use crate::http::file_write_routes::{get_file_edits, post_file, post_file_edits};
+use crate::http::input::query_params;
 use crate::http::write_routes::parse_id;
 use crate::op_error::OpError;
 use crate::project::chat::chat_references;
@@ -44,8 +45,13 @@ pub struct ListQuery {
 }
 
 pub async fn chat_root(app: &App, conversation_id: &str) -> Result<PathBuf, ApiError> {
+    let conversation = ConversationId(parse_id(app.environment_id(), conversation_id)?);
+
+    chat_root_of(app, conversation).await
+}
+
+pub async fn chat_root_of(app: &App, conversation: ConversationId) -> Result<PathBuf, ApiError> {
     let env = app.environment_id();
-    let conversation = ConversationId(parse_id(env, conversation_id)?);
     let folder = app
         .store
         .read(move |conn| chat_folder(conn, conversation))
@@ -62,13 +68,13 @@ async fn resolve_root(
     root_id: Option<&str>,
 ) -> Result<PathBuf, ApiError> {
     let env = app.environment_id();
-    let cwd = chat_root(app, conversation_id).await?;
+    let conversation = ConversationId(parse_id(env, conversation_id)?);
+    let cwd = chat_root_of(app, conversation).await?;
 
     if root_id.is_none() {
         return Ok(cwd);
     }
 
-    let conversation = ConversationId(parse_id(env, conversation_id)?);
     let references = app
         .store
         .read(move |conn| chat_references(conn, conversation))
@@ -95,22 +101,13 @@ fn pin_for(root_id: &Option<String>) -> Pin {
     }
 }
 
-fn listing_query(
-    query: Result<Query<ListQuery>, QueryRejection>,
-    env: EnvironmentId,
-) -> Result<ListQuery, ApiError> {
-    query
-        .map(|Query(query)| query)
-        .map_err(|error| ApiError::invalid(env, error.body_text()))
-}
-
 pub async fn get_files(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,
     query: Result<Query<ListQuery>, QueryRejection>,
 ) -> Result<Json<FolderFiles>, ApiError> {
     let env = app.environment_id();
-    let query = listing_query(query, env)?;
+    let query = query_params(env, query)?;
     let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
     let listing = if query.fresh {
         app.files.refreshed(&root).await
@@ -135,7 +132,7 @@ pub async fn get_file(
     query: Result<Query<FileQuery>, QueryRejection>,
 ) -> Result<Json<FileText>, ApiError> {
     let env = app.environment_id();
-    let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let query = query_params(env, query)?;
     let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
     let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
     let pin = pin_for(&query.root_id);
@@ -166,7 +163,7 @@ pub async fn get_image(
     query: Result<Query<FileQuery>, QueryRejection>,
 ) -> Result<Json<FileImage>, ApiError> {
     let env = app.environment_id();
-    let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let query = query_params(env, query)?;
     let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
     let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
     let pin = pin_for(&query.root_id);
