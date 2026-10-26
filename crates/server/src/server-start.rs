@@ -28,6 +28,7 @@ use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
 pub use crate::server_start_error::StartError;
 pub use crate::server_start_types::{RunningServer, ServerConfig};
 use crate::store::{handle::Store, lock::lock_data_dir, open::DATABASE_FILE};
+use crate::terminal::registry::Terminals;
 use crate::warm::{chats::WarmChats, reaper::reap_warm_chats};
 use crate::worktree::reconcile::reconcile_at_boot;
 
@@ -65,6 +66,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         dir: attachments.clone(),
     };
     let file_edits = load_file_edits(&config.data_dir)?;
+    let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
@@ -92,6 +94,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         file_edits,
         search_index: IndexStore::default(),
         pull_requests: Default::default(),
+        terminals: terminals.clone(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),
@@ -162,6 +165,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         warm,
         reaper,
         scripts,
+        terminals,
         _lock: lock,
     })
 }

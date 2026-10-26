@@ -1,0 +1,133 @@
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use tokio::process::Child;
+use tokio::sync::watch;
+use tokio::time::Instant;
+use zenro_contract::ids::{ConversationId, TerminalId};
+use zenro_contract::terminal::{EndReason, TerminalInfo};
+
+use crate::sync::poison_lock::lock;
+use crate::terminal::input_limit::InputLimit;
+use crate::terminal::input_log::InputLog;
+use crate::terminal::pty::{Launch, Pty, open_pty};
+use crate::terminal::session_input::InputState;
+use crate::terminal::shared::Shared;
+
+pub use crate::terminal::supervise::supervise;
+
+pub struct StartArgs {
+    pub id: TerminalId,
+    pub conversation: ConversationId,
+    pub owner: String,
+    pub started_at: String,
+    pub launch: Launch,
+    pub idle_limit: Duration,
+}
+
+/* the session plus what only its supervisor owns */
+pub struct Running {
+    pub session: Arc<Session>,
+    pub(super) child: Child,
+    pub(super) stop: watch::Receiver<Option<EndReason>>,
+}
+
+pub struct Session {
+    pub id: TerminalId,
+    pub conversation: ConversationId,
+    /* a device id or host, for logs */
+    pub owner: String,
+    pub shared: Arc<Shared>,
+    pub(super) pty: Pty,
+    pub(super) idle_limit: Duration,
+    started_at: String,
+    size: Mutex<(u16, u16)>,
+    pub(super) input: tokio::sync::Mutex<InputState>,
+    stop: watch::Sender<Option<EndReason>>,
+}
+
+impl Session {
+    pub fn start(args: StartArgs) -> Result<Running, String> {
+        let size = (args.launch.cols, args.launch.rows);
+        let (pty, child) = open_pty(args.launch)?;
+        let (stop, stopped) = watch::channel(None);
+        let session = Arc::new(Self {
+            id: args.id,
+            conversation: args.conversation,
+            owner: args.owner,
+            shared: Shared::new(),
+            pty,
+            idle_limit: args.idle_limit,
+            started_at: args.started_at,
+            size: Mutex::new(size),
+            input: tokio::sync::Mutex::new(InputState {
+                log: InputLog::default(),
+                limit: InputLimit::new(Instant::now()),
+            }),
+            stop,
+        });
+
+        Ok(Running {
+            session,
+            child,
+            stop: stopped,
+        })
+    }
+
+    pub fn group(&self) -> u32 {
+        self.pty.group
+    }
+
+    pub fn tty(&self) -> &str {
+        &self.pty.tty
+    }
+
+    /* the first reason wins; a later one changes nothing */
+    pub fn request_end(&self, reason: EndReason) {
+        self.stop.send_if_modified(|current| {
+            if current.is_some() {
+                return false;
+            }
+
+            *current = Some(reason);
+
+            true
+        });
+    }
+
+    pub fn resize(&self, cols: u16, rows: u16) -> Result<(), String> {
+        self.pty.resize(cols, rows)?;
+        *lock(&self.size) = (cols, rows);
+
+        Ok(())
+    }
+
+    /* an unreadable foreground counts as busy, so Close asks */
+    fn live_busy(&self) -> bool {
+        self.pty.is_busy().unwrap_or_else(|error| {
+            tracing::warn!(terminal_id = %self.id, %error, "foreground unreadable");
+
+            true
+        })
+    }
+
+    pub fn info(&self) -> TerminalInfo {
+        let (cols, rows) = *lock(&self.size);
+        let ended = *self.shared.ended.borrow();
+        let busy = ended.is_none() && self.live_busy();
+
+        TerminalInfo {
+            terminal_id: self.id,
+            conversation_id: self.conversation,
+            cols,
+            rows,
+            busy,
+            started_at: self.started_at.clone(),
+            ended,
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "terminal-session-tests.rs"]
+mod tests;

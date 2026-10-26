@@ -40,7 +40,9 @@ async fn a_shell_starts_in_the_given_folder_and_runs_what_is_typed() {
     let dir = tempfile::tempdir().unwrap();
     let (pty, _child) = open_pty(launch(dir.path())).unwrap();
 
-    pty.write_all(b"echo ready-$((6*7)); pwd -P\n").await.unwrap();
+    pty.write_all(b"echo ready-$((6*7)); pwd -P\n")
+        .await
+        .unwrap();
 
     let want = dir.path().canonicalize().unwrap();
     let seen = read_until(&pty, want.to_str().unwrap()).await;

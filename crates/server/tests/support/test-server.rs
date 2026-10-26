@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -9,7 +10,9 @@ use axum::http::HeaderValue;
 use zenro_adapter_fake::FakeAdapter;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
+use zenro_server::{
+    Adapters, RECONCILE_TIMEOUT, ServerConfig, TerminalConfig, WorkspaceRoots, start_server,
+};
 
 use crate::support::client::Client;
 
@@ -48,6 +51,23 @@ impl TestServer {
             dev_origins,
             web_dir,
             RECONCILE_TIMEOUT,
+            false,
+        )
+    }
+
+    /* as if started with --allow-public-bind */
+    pub fn start_public_bind(data_dir: &Path, adapter: Arc<FakeAdapter>) -> Self {
+        let barriers = adapter.barriers();
+        let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
+
+        Self::start_config(
+            data_dir,
+            adapters,
+            barriers,
+            Vec::new(),
+            None,
+            RECONCILE_TIMEOUT,
+            true,
         )
     }
 
@@ -59,7 +79,15 @@ impl TestServer {
         let barriers = adapter.barriers();
         let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
 
-        Self::start_config(data_dir, adapters, barriers, Vec::new(), None, timeout)
+        Self::start_config(
+            data_dir,
+            adapters,
+            barriers,
+            Vec::new(),
+            None,
+            timeout,
+            false,
+        )
     }
 
     /* each fake stands in for one harness */
@@ -77,6 +105,7 @@ impl TestServer {
             Vec::new(),
             None,
             RECONCILE_TIMEOUT,
+            false,
         )
     }
 
@@ -87,6 +116,7 @@ impl TestServer {
         dev_origins: Vec<&'static str>,
         web_dir: Option<&Path>,
         reconcile_timeout: Duration,
+        allow_public_bind: bool,
     ) -> Self {
         let _ = tracing_subscriber::fmt()
             .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -111,6 +141,14 @@ impl TestServer {
             adapters,
             reconcile_timeout,
             roots: WorkspaceRoots::resolve(&home, None).unwrap(),
+            terminal: TerminalConfig {
+                shell: PathBuf::from("/bin/sh"),
+                env: vec![
+                    (OsString::from("PATH"), OsString::from("/usr/bin:/bin")),
+                    (OsString::from("HOME"), home.clone().into_os_string()),
+                ],
+                public_bind: allow_public_bind,
+            },
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()

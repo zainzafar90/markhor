@@ -1,0 +1,115 @@
+use std::path::Path;
+use std::time::{Duration, Instant};
+
+use zenro_adapter_fake::{Barriers, FakeAdapter};
+
+use crate::support::client::Client;
+use crate::support::hub::{dir, zenro};
+use crate::support::server::TestServer;
+use crate::support::terminal::{Shell, Watch};
+
+pub fn server(root: &tempfile::TempDir) -> TestServer {
+    TestServer::start(root.path(), FakeAdapter::new(Barriers::new()))
+}
+
+/* a paired device token and its id */
+pub struct Device {
+    pub id: String,
+    pub client: Client,
+}
+
+pub fn device(server: &TestServer, name: &str) -> Device {
+    let data_dir = dir(&server.data_dir);
+    let token = zenro(&["device", "add", name, "--data-dir", data_dir]).unwrap();
+    let listed = zenro(&["device", "list", "--data-dir", data_dir]).unwrap();
+    let id = listed
+        .lines()
+        .find(|line| line.contains(&format!("\t{name}\t")))
+        .and_then(|line| line.split('\t').next())
+        .unwrap()
+        .to_owned();
+
+    Device {
+        id,
+        client: Client {
+            token: Some(token),
+            ..server.client()
+        },
+    }
+}
+
+pub fn switch(server: &TestServer, device: &Device, state: &str) {
+    let data_dir = dir(&server.data_dir);
+
+    zenro(&[
+        "device",
+        "terminal",
+        &device.id,
+        state,
+        "--data-dir",
+        data_dir,
+    ])
+    .unwrap();
+}
+
+/* starts a background job and returns its pid */
+pub async fn start_job(client: &Client, shell: &mut Shell, watch: &mut Watch) -> libc::pid_t {
+    shell.type_text(client, "sleep 999 & echo job=$!\n").await;
+
+    loop {
+        let seen = watch.until("job=").await;
+        let pid = seen
+            .lines()
+            .filter_map(|line| line.trim().strip_prefix("job="))
+            .find_map(|digits| digits.parse().ok());
+
+        if let Some(pid) = pid {
+            return pid;
+        }
+
+        /* the typed echo matched first; wait for the real line */
+        watch.frame(Duration::from_secs(2)).await;
+    }
+}
+
+pub async fn gone(pid: libc::pid_t) -> bool {
+    for _ in 0..60 {
+        /* SAFETY: signal 0 only checks existence */
+        if unsafe { libc::kill(pid, 0) } != 0 {
+            return true;
+        }
+
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+
+    false
+}
+
+pub fn files_under(dir: &Path, found: &mut Vec<Vec<u8>>) {
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        let path = entry.path();
+
+        if path.is_dir() {
+            files_under(&path, found);
+        } else if let Ok(bytes) = std::fs::read(&path) {
+            found.push(bytes);
+        }
+    }
+}
+
+/* true when the stream closes by itself within the limit */
+pub async fn stream_ends_within(watch: &mut Watch, limit: Duration) -> bool {
+    let started = Instant::now();
+
+    while started.elapsed() < limit {
+        let asked = Instant::now();
+
+        if watch.frame(Duration::from_secs(1)).await.is_none()
+            && asked.elapsed() < Duration::from_millis(900)
+        {
+            return true;
+        }
+    }
+
+    false
+}

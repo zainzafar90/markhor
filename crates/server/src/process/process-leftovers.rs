@@ -9,6 +9,7 @@ use crate::process::stop::{Leftover, stop_leftover};
 use crate::scripts::leftover::stop_script_group;
 use crate::scripts::run_row::{forget_group, leftover_groups};
 use crate::store::handle::Store;
+use crate::terminal::groups::{forget_group as forget_terminal, terminal_groups};
 use crate::warm::store::{WarmProcess, forget_warm, warm_processes};
 
 /* TERM-resistant groups each take the grace */
@@ -29,6 +30,7 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
     let parked = store.read(|conn| warm_processes(conn)).await?;
     let scripts = store.read(|conn| leftover_groups(conn)).await?;
     let shared = store.read(|conn| shared_groups(conn)).await?;
+    let terminals = store.read(|conn| terminal_groups(conn)).await?;
     let script_groups = scripts.clone();
     let owned: Vec<Owned> = running
         .into_iter()
@@ -44,6 +46,11 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
         }))
         .chain(scripts.into_iter().map(|(group, marker)| Owned {
             owner: "script run".to_owned(),
+            identity: (group, marker),
+            warm: None,
+        }))
+        .chain(terminals.into_iter().map(|(group, marker)| Owned {
+            owner: "terminal shell".to_owned(),
             identity: (group, marker),
             warm: None,
         }))
@@ -80,6 +87,7 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
                     .try_for_each(|process| forget_warm(tx, process))?;
                 cleared.iter().try_for_each(|(group, marker)| {
                     forget_group(tx, *group, marker)?;
+                    forget_terminal(tx, *group, marker)?;
                     forget_shared(tx, *group, marker)
                 })
             })
