@@ -6,9 +6,9 @@ use zenro_contract::ids::ConversationId;
 
 use crate::support::client::Client;
 use crate::support::flow::{create_conversation, send_new, wait_status};
+use crate::support::hub::pair_peer;
 use crate::support::server::TestServer;
 use crate::support::transfer_moves::{local, peer, start_move, wait_move};
-use crate::support::transfer_world::pair_peer;
 
 /* a chat goes to a second machine and comes back: every move event, through the routes */
 pub async fn transfer_flow(client: &Client, hub: &TestServer, root: &Path) {
