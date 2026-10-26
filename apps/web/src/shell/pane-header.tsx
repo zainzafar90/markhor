@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
@@ -77,6 +77,8 @@ export function PaneHeader(props: {
   onFind?: () => void;
   onSearchProject?: () => void;
   onRename?: (title: string) => Promise<string | null>;
+  /* small status controls, before the actions */
+  children?: ReactNode;
 }): ReactElement {
   return (
     <header className="pane-header">
@@ -100,6 +102,7 @@ export function PaneHeader(props: {
       {props.crumb && <span className="pane-crumb label">{props.crumb}</span>}
       <HeaderTitle title={props.title} onRename={props.onRename} />
       <HarnessBadge harness={props.harness ?? null} />
+      {props.children}
       {props.onFind && (
         <Tooltip label={`Find in chat (${IS_MAC ? "⌘F" : "Ctrl F"})`}>
           <button

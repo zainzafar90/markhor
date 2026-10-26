@@ -3,6 +3,8 @@ use std::sync::{Arc, Mutex};
 
 use tokio::sync::watch;
 
+use crate::fake_clock::ClockSkew;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Point {
     BeforeClaim,
@@ -16,6 +18,7 @@ pub enum Point {
     AfterSessionRead,
     MidRestore,
     AfterRestore,
+    AfterScheduleClaim,
 }
 
 struct Gate {
@@ -27,11 +30,16 @@ struct Gate {
 #[derive(Default)]
 pub struct Barriers {
     gates: Mutex<HashMap<Point, Arc<Gate>>>,
+    clock: ClockSkew,
 }
 
 impl Barriers {
     pub fn new() -> Arc<Self> {
         Arc::new(Self::default())
+    }
+
+    pub fn clock(&self) -> &ClockSkew {
+        &self.clock
     }
 
     pub fn arm(&self, point: Point) {

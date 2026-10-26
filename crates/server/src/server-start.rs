@@ -12,7 +12,6 @@ use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
 use crate::adapter_select::Adapters;
 use crate::attachment::files::AttachmentDir;
-use crate::attachment::sweep::sweep_attachments;
 use crate::attachment::upload::Uploads;
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::SubmitContext;
@@ -26,11 +25,12 @@ use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
 use crate::project_search::index_store::IndexStore;
-use crate::push::{hub::PushHub, watch::watch_events};
+use crate::push::hub::PushHub;
 use crate::rewind::Rewinds;
 use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
+use crate::server_start_background::spawn_background;
 use crate::server_start_bind::bind_listener;
 use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
 pub use crate::server_start_error::StartError;
@@ -108,6 +108,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             active_runs: active_runs.clone(),
         },
         scheduler: scheduler.clone(),
+        schedule_wake: Arc::new(Notify::new()),
         folder_locks: folder_locks.clone(),
         token,
         limiter: RateLimiter::new(),
@@ -139,6 +140,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             barriers: config.barriers.clone(),
         },
     });
+    spawn_background(&app, shutdown_rx.clone());
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let (listener, addr) = bind_listener(config.bind).await?;
 
@@ -176,8 +178,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
 
-    tokio::spawn(watch_events(push, shutdown_rx.clone()));
-    tokio::spawn(sweep_attachments(uploads, shutdown_rx.clone()));
     let reaper = tokio::spawn(reap_warm_chats(warm.clone(), shutdown_rx));
 
     scheduler.notify_one();

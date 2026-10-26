@@ -9,6 +9,7 @@ export type ActionId =
   | "open-folder"
   | "archived"
   | "usage"
+  | "schedule"
   | "prs"
   | "settings"
   | "toggle-panel"

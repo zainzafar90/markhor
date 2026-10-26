@@ -23,6 +23,7 @@ export type SidebarActions = {
   importSession(group: ProjectGroup): void;
   openWorktrees(envKey: string, projectId: string | null): void;
   openUsage(envKey: string): void;
+  openSchedule(envKey: string): void;
   openPrs(envKey: string, projectId: string): void;
   showMoreProjects(): void;
   newProject(): void;

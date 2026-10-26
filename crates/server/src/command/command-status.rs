@@ -3,6 +3,7 @@ use zenro_contract::command::{CommandKind, CommandStatus};
 use zenro_contract::ids::CommandId;
 
 use crate::op_error::OpError;
+use crate::schedule::settle::on_command_status;
 
 pub fn status_text(status: CommandStatus) -> &'static str {
     match status {
@@ -62,5 +63,5 @@ pub fn set_status(
         )));
     }
 
-    Ok(())
+    on_command_status(conn, command_id, status)
 }
