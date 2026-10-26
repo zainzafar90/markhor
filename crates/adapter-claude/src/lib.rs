@@ -28,6 +28,8 @@ mod group;
 mod group_exit;
 mod history;
 mod launch;
+#[path = "mcp-config.rs"]
+mod mcp_config;
 #[path = "model-arg.rs"]
 mod model_arg;
 #[path = "model-list.rs"]
@@ -76,6 +78,8 @@ mod session_test_home;
 #[cfg(test)]
 #[path = "session-tests.rs"]
 mod session_tests;
+#[path = "spawn-extras.rs"]
+mod spawn_extras;
 mod stdin;
 #[path = "steer-held.rs"]
 mod steer_held;

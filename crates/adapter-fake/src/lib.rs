@@ -18,6 +18,8 @@ mod fake_inspect;
 mod fake_lock;
 #[path = "fake-markdown.rs"]
 mod fake_markdown;
+#[path = "fake-mcp.rs"]
+mod fake_mcp;
 #[path = "fake-notes.rs"]
 mod fake_notes;
 #[path = "fake-plans.rs"]
@@ -55,6 +57,7 @@ pub use fake_child::CHILD_DIRECTIVE;
 pub use fake_clock::ClockSkew;
 pub use fake_context::{FAKE_AFTER_COMPACT, FAKE_WINDOW, echo_fill};
 pub use fake_markdown::markdown_document;
+pub use fake_mcp::MCP_DIR_ENV;
 pub use fake_notes::FakeNotes;
 pub use fake_probe::{FakeProbes, ProbePlan};
 pub use fake_question::{QUESTION_DIRECTIVE, echo_answer, sample_questions};

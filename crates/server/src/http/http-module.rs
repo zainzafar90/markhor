@@ -2,6 +2,8 @@
 pub mod agent_cli_routes;
 #[path = "agent-command-routes.rs"]
 pub mod agent_command_routes;
+#[path = "agent-tools-routes.rs"]
+pub mod agent_tools_routes;
 #[path = "attachment-routes.rs"]
 pub mod attachment_routes;
 #[path = "bookmark-routes.rs"]

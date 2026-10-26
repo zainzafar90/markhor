@@ -1,0 +1,34 @@
+use super::*;
+
+fn parent(byte: u8) -> ConversationId {
+    ConversationId(Uuid::from_bytes([byte; 16]))
+}
+
+#[test]
+fn the_same_key_from_the_same_chat_gives_the_same_child() {
+    assert_eq!(child_chat_id(parent(1), "k"), child_chat_id(parent(1), "k"));
+}
+
+#[test]
+fn another_key_or_another_parent_gives_another_child() {
+    let base = child_chat_id(parent(1), "k");
+
+    assert_ne!(base, child_chat_id(parent(1), "j"));
+    assert_ne!(base, child_chat_id(parent(2), "k"));
+}
+
+#[test]
+fn a_chat_its_first_message_and_a_task_never_share_an_id() {
+    let chat = child_chat_id(parent(1), "k").0;
+
+    assert_ne!(chat, first_message_id(parent(1), "k").0);
+    assert_ne!(chat, task_id(parent(1), "k").0);
+}
+
+#[test]
+fn joining_parts_cannot_make_two_different_messages_collide() {
+    let one = message_id(parent(1), ConversationId(Uuid::from_bytes([9; 16])), "ab");
+    let two = message_id(parent(1), ConversationId(Uuid::from_bytes([9; 16])), "a");
+
+    assert_ne!(one, two);
+}

@@ -5,6 +5,7 @@ pub use crate::adapter_notes::{AdapterNote, AdapterNotes};
 pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
 use crate::agent_commands::AgentCommand;
 use crate::agent_controls::TurnControls;
+use crate::agent_mcp::TurnSpawn;
 use crate::chat_settings::Subagents;
 use crate::context_window::is_compact_command;
 use std::path::Path;
@@ -49,6 +50,7 @@ pub struct TurnRequest {
     pub keep_warm: bool,
     /* fork the resumed session here; the old one is untouched */
     pub cut: Option<SessionCut>,
+    pub spawn: TurnSpawn,
 }
 
 impl TurnRequest {

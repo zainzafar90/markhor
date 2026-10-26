@@ -27,6 +27,7 @@ fn request() -> TurnRequest {
         },
         keep_warm: true,
         cut: None,
+        spawn: Default::default(),
     }
 }
 

@@ -1,12 +1,15 @@
 use std::io;
 
 use crate::group_exit::leader_exited;
+use crate::mcp_config::McpConfigFile;
 use crate::refresh_lock::RefreshLock;
 
 pub struct ProcessGroup {
     id: libc::pid_t,
     armed: bool,
     refresh: RefreshLock,
+    /* held so the token file lives exactly as long as the process */
+    _config: Option<Box<McpConfigFile>>,
 }
 
 impl ProcessGroup {
@@ -18,11 +21,18 @@ impl ProcessGroup {
             id,
             armed: true,
             refresh: RefreshLock::default(),
+            _config: None,
         })
     }
 
     pub fn with_refresh(mut self, refresh: RefreshLock) -> Self {
         self.refresh = refresh;
+
+        self
+    }
+
+    pub fn with_files(mut self, config: Option<McpConfigFile>) -> Self {
+        self._config = config.map(Box::new);
 
         self
     }

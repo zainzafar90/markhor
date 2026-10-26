@@ -13,10 +13,12 @@ use crate::configured_model::native_configured_model;
 use crate::control_args::{control_args, validate_controls};
 use crate::fork_args::fork_args;
 use crate::group::ProcessGroup;
+use crate::mcp_config::McpConfigFile;
 use crate::model_arg::model_arg;
 use crate::permission_policy::refuse_gated_mode;
 use crate::reference::ReferenceGuard;
 use crate::refresh_lock::RefreshLock;
+use crate::spawn_extras::apply_spawn;
 
 /* nested Claude markers change CLI behaviour */
 pub(crate) const NESTED_MARKERS: [&str; 4] = [
@@ -132,6 +134,7 @@ pub fn turn_command(
     request: &TurnRequest,
     guard: &ReferenceGuard,
     config_root: Option<&Path>,
+    mcp_config: Option<&McpConfigFile>,
 ) -> Command {
     let mut command = Command::new(binary);
 
@@ -147,6 +150,8 @@ pub fn turn_command(
     for marker in NESTED_MARKERS {
         command.env_remove(marker);
     }
+
+    apply_spawn(&mut command, &request.spawn, mcp_config);
 
     command
 }
@@ -164,15 +169,23 @@ pub fn spawn_agent(
 
     refuse_old_cli(&binary)?;
 
-    let mut child = turn_command(&binary, request, &guard, config_root)
+    let mcp_config = request
+        .spawn
+        .mcp
+        .as_ref()
+        .map(McpConfigFile::write)
+        .transpose()?;
+    let mut child = turn_command(&binary, request, &guard, config_root, mcp_config.as_ref())
         .spawn()
         .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
     match child.id().map(ProcessGroup::from_leader) {
         Some(Ok(group)) => Ok(Agent::Cold {
             child,
-            group: group.with_refresh(RefreshLock::in_config(config_root)),
-            guard,
+            group: group
+                .with_refresh(RefreshLock::in_config(config_root))
+                .with_files(mcp_config),
+            guard: Box::new(guard),
         }),
         _ => {
             if let Err(error) = child.start_kill() {

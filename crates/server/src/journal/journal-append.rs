@@ -81,6 +81,26 @@ pub fn append_quiet(
     insert_envelope(conn, meta, at, Some(conversation_id), None, None, event)
 }
 
+/* a tool call during a run; activity and revision stay put */
+pub fn append_run_quiet(
+    conn: &Connection,
+    meta: EnvironmentMeta,
+    at: &str,
+    conversation_id: ConversationId,
+    run_id: RunId,
+    event: Event,
+) -> Result<EventEnvelope, OpError> {
+    insert_envelope(
+        conn,
+        meta,
+        at,
+        Some(conversation_id),
+        Some(run_id),
+        None,
+        event,
+    )
+}
+
 /* project.* events; no conversation revision moves */
 pub fn append_project(
     conn: &Connection,

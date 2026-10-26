@@ -72,6 +72,7 @@ impl FakeOpenCode {
             conversation_id: ConversationId::new_v7(),
             keep_warm: false,
             cut: None,
+            spawn: Default::default(),
             cwd: self.cwd.display().to_string(),
             text: "Say hello".to_owned(),
             images: Vec::new(),

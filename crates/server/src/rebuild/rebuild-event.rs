@@ -62,7 +62,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::CheckpointCaptured(_)
         | Event::GitProgress(_)
         | Event::PrUpdated(_)
-        | Event::FileSaved(_) => Ok(()),
+        | Event::FileSaved(_)
+        | Event::McpToolCalled(_) => Ok(()),
         Event::RunCompacted(compacted) => compaction_block(conn, &row, compacted.block_id),
         event @ (Event::ConversationArchived {}
         | Event::ConversationUnarchived {}

@@ -46,6 +46,13 @@ impl RunningServer {
             tracing::warn!("http connections did not drain in time");
         }
 
+        if tokio::time::timeout(HTTP_DRAIN_TIMEOUT, self.agent_tools)
+            .await
+            .is_err()
+        {
+            tracing::warn!("agent tool connections did not drain in time");
+        }
+
         self.scheduler.abort();
         self.reconcile.abort();
         self.worktrees.abort();

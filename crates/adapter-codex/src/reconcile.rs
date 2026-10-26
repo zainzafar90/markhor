@@ -6,6 +6,7 @@ use tokio::process::{Child, ChildStdin, ChildStdout};
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 use zenro_contract::adapter::AdapterError;
+use zenro_contract::agent_mcp::TurnSpawn;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 
@@ -130,7 +131,8 @@ pub fn start_reconcile(
     let runtime = tokio::runtime::Handle::try_current()
         .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-    let (child, group, _) = spawn_app_server(&binary, &request.cwd, &APP_SERVER)?;
+    let (child, group, _) =
+        spawn_app_server(&binary, &request.cwd, &APP_SERVER, &TurnSpawn::default())?;
 
     runtime.spawn(async move {
         let answer = reconcile_thread(child, group, &request, limit).await;

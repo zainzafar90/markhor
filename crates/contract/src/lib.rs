@@ -11,6 +11,8 @@ pub mod agent_cli;
 pub mod agent_commands;
 #[path = "agent-controls.rs"]
 pub mod agent_controls;
+#[path = "agent-mcp.rs"]
+pub mod agent_mcp;
 #[path = "agent-version.rs"]
 pub mod agent_version;
 pub mod attachment;

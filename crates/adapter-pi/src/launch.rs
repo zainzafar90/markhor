@@ -4,6 +4,7 @@ use std::process::Stdio;
 
 use tokio::process::Command;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
+use zenro_contract::agent_mcp::ORIGIN_VAR;
 
 use crate::control_args::{control_args, validate_controls};
 use crate::group::ProcessGroup;
@@ -107,15 +108,33 @@ pub fn turn_args(request: &TurnRequest, guard: Option<&Path>) -> Vec<String> {
     args
 }
 
-/* own group, so the whole tree dies */
-pub fn spawn_pi(binary: &Path, cwd: &str, args: &[String]) -> Result<ProcessGroup, AdapterError> {
-    let child = Command::new(binary)
+/* origin: the chat marker for previews; none for probes */
+pub fn pi_command(binary: &Path, cwd: &str, args: &[String], origin: Option<&str>) -> Command {
+    let mut command = Command::new(binary);
+
+    command
         .args(args)
         .current_dir(cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .process_group(0)
+        .process_group(0);
+
+    if let Some(origin) = origin {
+        command.env(ORIGIN_VAR, origin);
+    }
+
+    command
+}
+
+/* own group, so the whole tree dies */
+pub fn spawn_pi(
+    binary: &Path,
+    cwd: &str,
+    args: &[String],
+    origin: Option<&str>,
+) -> Result<ProcessGroup, AdapterError> {
+    let child = pi_command(binary, cwd, args, origin)
         .spawn()
         .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
@@ -146,5 +165,32 @@ mod tests {
         for bad in ["", "-a", "a-", "a/b", "--session", "a b"] {
             assert!(!valid_session_id(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn the_origin_marker_is_the_only_env_the_command_adds() {
+        let args = vec!["--mode".to_owned()];
+        let plain = pi_command(Path::new("pi"), "/", &args, None);
+        let marked = pi_command(Path::new("pi"), "/", &args, Some("chat-1"));
+        let envs = |command: &Command| {
+            command
+                .as_std()
+                .get_envs()
+                .map(|(key, value)| (key.to_owned(), value.map(|v| v.to_owned())))
+                .collect::<Vec<_>>()
+        };
+
+        assert!(envs(&plain).is_empty());
+        assert_eq!(
+            envs(&marked),
+            [(
+                OsString::from("ZENRO_ORIGIN"),
+                Some(OsString::from("chat-1"))
+            )]
+        );
+        assert_eq!(
+            plain.as_std().get_args().count(),
+            marked.as_std().get_args().count()
+        );
     }
 }

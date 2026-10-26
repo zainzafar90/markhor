@@ -12,6 +12,7 @@ use crate::drive::{Driver, Outcome, Stop};
 use crate::group::ProcessGroup;
 use crate::launch::{app_server_args, resolve_binary, spawn_app_server};
 use crate::session::LiveThread;
+use crate::spawn_extras::app_server_argv;
 use crate::stdin::{StdinLink, spawn_writer};
 use crate::turn::stop_process;
 
@@ -50,8 +51,8 @@ pub fn claim_agent(
     }
 
     let binary = resolve_binary(binary, std::env::var_os("PATH"))?;
-    let args = app_server_args(request.subagents);
-    let (child, group, leader) = spawn_app_server(&binary, &request.cwd, args)?;
+    let args = app_server_argv(app_server_args(request.subagents), &request.spawn);
+    let (child, group, leader) = spawn_app_server(&binary, &request.cwd, &args, &request.spawn)?;
 
     Ok((Agent::Spawned(child, group), leader))
 }

@@ -3,6 +3,7 @@ use std::sync::Arc;
 use axum::Router;
 
 use crate::http::agent_cli_routes::agent_cli_router;
+use crate::http::agent_tools_routes::agent_tools_router;
 use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::fan_out_routes::fan_out_router;
 use crate::http::file_routes::file_router;
@@ -35,4 +36,5 @@ pub fn feature_router() -> Router<Arc<App>> {
         .merge(terminal_router())
         .merge(agent_cli_router())
         .merge(preview_router())
+        .merge(agent_tools_router())
 }

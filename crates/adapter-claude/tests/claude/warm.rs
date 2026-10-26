@@ -13,6 +13,7 @@ pub fn warm_request(fake: &FakeClaude) -> TurnRequest {
     TurnRequest {
         keep_warm: true,
         cut: None,
+        spawn: Default::default(),
         ..fake.request(false, None)
     }
 }

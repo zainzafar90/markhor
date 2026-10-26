@@ -15,6 +15,7 @@ use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::files::cache::FileCache;
 use crate::files::edits_switch::FileEdits;
+use crate::mcp::sessions::McpSessions;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
 use crate::preview::registry::Previews;
@@ -59,6 +60,7 @@ pub struct App {
     pub terminals: Terminals,
     pub agent_cli: Arc<AgentCli>,
     pub previews: Previews,
+    pub mcp: McpSessions,
 }
 
 impl App {

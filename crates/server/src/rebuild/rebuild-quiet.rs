@@ -9,5 +9,6 @@ pub fn is_quiet(event: &Event) -> bool {
             | Event::GitProgress(_)
             | Event::PrUpdated(_)
             | Event::FileSaved(_)
+            | Event::McpToolCalled(_)
     )
 }
