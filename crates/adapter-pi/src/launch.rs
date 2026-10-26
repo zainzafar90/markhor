@@ -3,8 +3,10 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
 use tokio::process::Command;
+use zenro_contract::account::config_env_var;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::agent_mcp::ORIGIN_VAR;
+use zenro_contract::harness::Harness;
 
 use crate::control_args::{control_args, validate_controls};
 use crate::group::ProcessGroup;
@@ -109,7 +111,13 @@ pub fn turn_args(request: &TurnRequest, guard: Option<&Path>) -> Vec<String> {
 }
 
 /* origin: the chat marker for previews; none for probes */
-pub fn pi_command(binary: &Path, cwd: &str, args: &[String], origin: Option<&str>) -> Command {
+pub fn pi_command(
+    binary: &Path,
+    cwd: &str,
+    args: &[String],
+    origin: Option<&str>,
+    config_dir: Option<&Path>,
+) -> Command {
     let mut command = Command::new(binary);
 
     command
@@ -124,6 +132,10 @@ pub fn pi_command(binary: &Path, cwd: &str, args: &[String], origin: Option<&str
         command.env(ORIGIN_VAR, origin);
     }
 
+    if let (Some(dir), Some(var)) = (config_dir, config_env_var(Harness::Pi)) {
+        command.env(var, dir);
+    }
+
     command
 }
 
@@ -133,8 +145,9 @@ pub fn spawn_pi(
     cwd: &str,
     args: &[String],
     origin: Option<&str>,
+    config_dir: Option<&Path>,
 ) -> Result<ProcessGroup, AdapterError> {
-    let child = pi_command(binary, cwd, args, origin)
+    let child = pi_command(binary, cwd, args, origin, config_dir)
         .spawn()
         .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 
@@ -170,8 +183,8 @@ mod tests {
     #[test]
     fn the_origin_marker_is_the_only_env_the_command_adds() {
         let args = vec!["--mode".to_owned()];
-        let plain = pi_command(Path::new("pi"), "/", &args, None);
-        let marked = pi_command(Path::new("pi"), "/", &args, Some("chat-1"));
+        let plain = pi_command(Path::new("pi"), "/", &args, None, None);
+        let marked = pi_command(Path::new("pi"), "/", &args, Some("chat-1"), None);
         let envs = |command: &Command| {
             command
                 .as_std()
@@ -191,6 +204,35 @@ mod tests {
         assert_eq!(
             plain.as_std().get_args().count(),
             marked.as_std().get_args().count()
+        );
+    }
+
+    #[test]
+    fn an_account_folder_adds_only_the_pi_agent_dir_variable() {
+        let args = vec!["--mode".to_owned()];
+        let plain = pi_command(Path::new("pi"), "/", &args, None, None);
+        let account = pi_command(
+            Path::new("pi"),
+            "/",
+            &args,
+            None,
+            Some(Path::new("/accounts/work")),
+        );
+        let envs = |command: &Command| {
+            command
+                .as_std()
+                .get_envs()
+                .map(|(key, value)| (key.to_owned(), value.map(|v| v.to_owned())))
+                .collect::<Vec<_>>()
+        };
+
+        assert!(envs(&plain).is_empty());
+        assert_eq!(
+            envs(&account),
+            [(
+                OsString::from("PI_CODING_AGENT_DIR"),
+                Some(OsString::from("/accounts/work"))
+            )]
         );
     }
 }
