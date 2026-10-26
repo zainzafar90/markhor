@@ -49,10 +49,15 @@ export type PrDraftState = {
   flush(): void;
 };
 
-type Key = { projectId: string; number: number; kind: PrDraftKind; threadId: string | null };
+export type PrDraftKey = {
+  projectId: string;
+  number: number;
+  kind: PrDraftKind;
+  threadId: string | null;
+};
 
 /* local edits show at once; the server copy is written after a pause */
-export function usePrDraft(key: Key): PrDraftState {
+export function usePrDraft(key: PrDraftKey): PrDraftState {
   const { projectId, number, kind, threadId } = key;
   const session = useAppSession();
   const client = useQueryClient();
