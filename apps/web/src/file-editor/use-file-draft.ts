@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { draftOffer, keepDraft, type DraftOffer, type DraftPort } from "./file-editor-draft.ts";
 import { openDraftPort } from "./file-editor-draft-idb.ts";
 import type { EditorState } from "./file-editor-model.ts";
-import { useLatest } from "./use-latest.ts";
+import { useLatest } from "../ui/use-latest.ts";
 
 /* typing settles this long before writing */
 const KEEP_DELAY_MS = 400;

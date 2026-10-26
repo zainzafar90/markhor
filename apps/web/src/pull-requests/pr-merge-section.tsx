@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, type ReactElement } from "react";
+import { useEffect, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useNow } from "../conversations/use-now.ts";
@@ -11,6 +11,7 @@ import { mergeRequest } from "../git/ship-request.ts";
 import { useGitAction } from "../git/use-git-action.ts";
 import { gitStatusQuery } from "../git/use-git-status.ts";
 import { useGitProgress } from "../git/use-git-progress.ts";
+import { useLatest } from "../ui/use-latest.ts";
 import { MERGE_ELSEWHERE, mergeBlock, staleMergeCode } from "./pr-manage-model.ts";
 import { usePrScope } from "./pr-scope.ts";
 
@@ -28,20 +29,16 @@ function MergeBody(props: { conversationId: string }): ReactElement | null {
   const now = useNow(15_000);
   const progress = progressLabel(useGitProgress(conversationId), now);
   const busy = state.kind === "running" || progress !== null;
-  const reload = useRef(scope.reload);
+  const reload = useLatest(scope.reload);
   const stale = state.kind === "failed" && staleMergeCode(state.code);
   const merged = state.kind === "done";
-
-  useEffect(() => {
-    reload.current = scope.reload;
-  });
 
   /* a read of the PR is due after a merge or a refusal */
   useEffect(() => {
     if (stale || merged) {
       reload.current();
     }
-  }, [stale, merged]);
+  }, [stale, merged, reload]);
 
   const open = header.state === "open";
 
