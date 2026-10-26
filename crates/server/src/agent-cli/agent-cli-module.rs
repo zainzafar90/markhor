@@ -7,7 +7,7 @@ mod cache;
 #[path = "agent-cli-config.rs"]
 pub mod config;
 #[path = "agent-cli-find.rs"]
-mod find;
+pub mod find;
 #[path = "agent-cli-hold.rs"]
 pub mod hold;
 #[path = "agent-cli-parse.rs"]
