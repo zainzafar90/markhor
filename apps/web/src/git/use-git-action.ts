@@ -58,6 +58,7 @@ async function call(session: AppSession, id: string, request: ShipRequest) {
             done: result.value.done,
             branch: result.value.branch,
             prNumber: result.value.pr_number,
+            queued: result.value.queued,
           },
           repoUrl: null,
         } as const)
@@ -69,7 +70,12 @@ async function call(session: AppSession, id: string, request: ShipRequest) {
   return result.kind === "ok"
     ? ({
         kind: "ok",
-        facts: { done: true, branch: result.value.branch, prNumber: result.value.pr_number },
+        facts: {
+          done: true,
+          branch: result.value.branch,
+          prNumber: result.value.pr_number,
+          queued: false,
+        },
         repoUrl: result.value.published_repo_url,
       } as const)
     : result;

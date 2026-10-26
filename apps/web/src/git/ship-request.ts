@@ -73,7 +73,12 @@ export function runningLabel(request: ShipRequest): string {
   }
 }
 
-export type DoneFacts = { done: boolean; branch: string | null; prNumber: number | null };
+export type DoneFacts = {
+  done: boolean;
+  branch: string | null;
+  prNumber: number | null;
+  queued?: boolean;
+};
 
 export function doneLabel(action: ShipRequest["action"], facts: DoneFacts): string {
   const pr = facts.prNumber === null ? "the PR" : `PR #${facts.prNumber}`;
@@ -89,6 +94,10 @@ export function doneLabel(action: ShipRequest["action"], facts: DoneFacts): stri
       return facts.done ? `Opened ${pr}.` : `${pr} is already open.`;
     }
     case "merge": {
+      if (facts.queued) {
+        return `Queued to merge ${pr}.`;
+      }
+
       return facts.done ? `Merged ${pr}.` : `${pr} is already merged.`;
     }
     case "publish": {
