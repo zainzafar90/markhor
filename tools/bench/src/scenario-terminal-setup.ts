@@ -1,4 +1,5 @@
-import { call, openChat, openProject, uuidV7 } from "./bench-api.ts";
+import { call, uuidV7 } from "./bench-api.ts";
+import { openChat, openProject } from "./bench-project-api.ts";
 import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { seedReadmeRepo, withHomeServer } from "./bench-world.ts";
 

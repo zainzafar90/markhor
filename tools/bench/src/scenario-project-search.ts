@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { openRepoChat } from "./bench-api.ts";
+import { openRepoChat } from "./bench-project-api.ts";
 import { abortedSearches, cpuMs, search, untilIndexed, type Answer } from "./bench-search-calls.ts";
 import { COMMON, RARE, writeRepo } from "./bench-search-repo.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";

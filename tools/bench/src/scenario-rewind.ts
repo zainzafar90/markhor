@@ -1,7 +1,8 @@
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { call, openRepoChat, sendText, uuidV7 } from "./bench-api.ts";
+import { call, sendText, uuidV7 } from "./bench-api.ts";
+import { openRepoChat } from "./bench-project-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { seedHistory, withServer, type Artifacts } from "./bench-server.ts";
 import { timed, waitUntil } from "./bench-stats.ts";

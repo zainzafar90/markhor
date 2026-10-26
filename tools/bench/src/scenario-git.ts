@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { call, openRepoChat } from "./bench-api.ts";
+import { call } from "./bench-api.ts";
+import { openRepoChat } from "./bench-project-api.ts";
 import { makeRepo } from "./bench-repo.ts";
 import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { repeat, timed } from "./bench-stats.ts";

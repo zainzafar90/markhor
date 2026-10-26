@@ -1,4 +1,4 @@
-import { openChat, openProject } from "./bench-api.ts";
+import { openChat, openProject } from "./bench-project-api.ts";
 import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { seedReadmeRepo, withHomeServer } from "./bench-world.ts";
 import { startDev, type DevServer } from "./scenario-preview-dev.ts";
