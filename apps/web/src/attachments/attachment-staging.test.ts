@@ -119,6 +119,22 @@ test("the outbox waits for a taken upload and learns when it is ready", async ()
   assert.deepEqual(await waited, { kind: "ready" });
 });
 
+test("taking named tiles leaves a tile added after them", async () => {
+  const { staging } = setup();
+
+  staging.add(CONVERSATION, [text("sent.txt")]);
+
+  const sent = staging.tiles(CONVERSATION).map((tile) => tile.id);
+
+  staging.add(CONVERSATION, [text("later.txt")]);
+  staging.take(CONVERSATION, sent);
+
+  assert.deepEqual(
+    staging.tiles(CONVERSATION).map((tile) => tile.name),
+    ["later.txt"],
+  );
+});
+
 test("a tile removed while it prepares never leaves a preview URL behind", async () => {
   const urls = fakeUrls();
   const held = heldPrepare();
