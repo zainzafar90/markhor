@@ -7,9 +7,10 @@ import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
 import type { RewindPreview } from "../contract/rewind-contract.ts";
+import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { rewindChoices, type RewindChoices } from "./rewind-choices.ts";
-import { prepareRewind } from "./rewind-preview.ts";
+import { prepareRewind, type PreparedRewind } from "./rewind-preview.ts";
 
 export type RewindMode = "chat_and_files" | "chat_only" | "files_only";
 
@@ -32,11 +33,19 @@ export type RewindDialogState = {
   run(mode: RewindMode): void;
 };
 
+export type RewindDialogOptions = {
+  /* a preview the caller already read: no second fetch */
+  prepared?: PreparedRewind | undefined;
+  /* instead of filling the composer */
+  onRewound?: ((reply: RewindReply) => void) | undefined;
+};
+
 /* the preview decides what is offered; the server decides what happens */
 export function useRewindDialog(
   store: TranscriptStore,
   blockId: string,
   onDone: () => void,
+  options: RewindDialogOptions = {},
 ): RewindDialogState {
   const session = useAppSession();
   const { connection } = useSyncSnapshot();
@@ -49,8 +58,9 @@ export function useRewindDialog(
       prepareRewind(store.blocks, () =>
         apiValue(session, session.api.previewRewind(chat, blockId)),
       ),
+    ...(options.prepared !== undefined && { initialData: options.prepared }),
     gcTime: 0,
-    staleTime: 0,
+    staleTime: options.prepared === undefined ? 0 : Infinity,
     retry: false,
   });
   const prepared = query.data;
@@ -108,7 +118,11 @@ export function useRewindDialog(
       return describeFailure(result);
     }
 
-    insertIntoComposer(chat, result.value.text);
+    if (options.onRewound) {
+      options.onRewound(result.value);
+    } else {
+      insertIntoComposer(chat, result.value.text);
+    }
 
     return null;
   }
