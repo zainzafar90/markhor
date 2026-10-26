@@ -7,10 +7,11 @@ use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
 pub use crate::event_envelope::EventEnvelope;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
+use crate::event_tool::{ToolCallFacts, ToolResultFacts};
 use crate::file_write::FileSaved;
 use crate::git_action::GitProgress;
 use crate::harness::Harness;
-use crate::ids::{ApprovalId, BlobId, BlockId, NativeSessionId, ProjectId, QuestionId, WorktreeId};
+use crate::ids::{ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId, WorktreeId};
 use crate::project::ProjectFacts;
 use crate::pull_request_facts::PrUpdated;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
@@ -79,19 +80,9 @@ pub enum Event {
     #[serde(rename = "run.reasoning")]
     RunReasoning { block_id: BlockId, text: String },
     #[serde(rename = "run.tool_call")]
-    RunToolCall {
-        tool_id: String,
-        name: String,
-        input_preview: String,
-        input_blob_id: Option<BlobId>,
-    },
+    RunToolCall(ToolCallFacts),
     #[serde(rename = "run.tool_result")]
-    RunToolResult {
-        tool_id: String,
-        is_error: bool,
-        output_preview: String,
-        blob_id: Option<BlobId>,
-    },
+    RunToolResult(ToolResultFacts),
     #[serde(rename = "run.usage")]
     RunUsage(Usage),
     #[serde(rename = "run.context")]
