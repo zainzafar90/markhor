@@ -63,6 +63,9 @@ export const ERROR_CODES = [
   "handoff_too_long",
   "account_in_use",
   "account_exists",
+  "chat_moving",
+  "move_refused",
+  "transfer_id_conflict",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

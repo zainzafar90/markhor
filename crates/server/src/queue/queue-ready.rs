@@ -6,7 +6,9 @@ use crate::op_error::OpError;
 
 pub const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
     AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id
-                    AND a.status IN ('dispatching', 'running'))";
+                    AND a.status IN ('dispatching', 'running'))
+    AND NOT EXISTS (SELECT 1 FROM chat_moves m WHERE m.conversation_id = q.conversation_id
+                    AND m.direction = 'to')";
 
 pub struct ReadyChat {
     pub id: ConversationId,

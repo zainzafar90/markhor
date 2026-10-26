@@ -54,6 +54,13 @@ const REWIND_EVENTS = new Set<ZenroEvent["type"]>([
 
 const HANDOFF_EVENTS = new Set<ZenroEvent["type"]>(["conversation.agent_switched", "run.handoff"]);
 
+/* history arrives or leaves; the archive gains the source */
+const TRANSFER_EVENTS = new Set<ZenroEvent["type"]>([
+  "conversation.moved_in",
+  "conversation.blocks_moved",
+  "conversation.moved_out",
+]);
+
 /* a turn parks or takes a warm agent */
 const WARM_EVENTS = new Set<ZenroEvent["type"]>([
   "run.started",
@@ -126,6 +133,15 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
 
   if (HANDOFF_EVENTS.has(event.type) && event.conversation_id !== null) {
     keys.push(handoffKey(envKey, event.conversation_id));
+  }
+
+  if (TRANSFER_EVENTS.has(event.type) && event.conversation_id !== null) {
+    keys.push(
+      archivedKey(envKey),
+      bookmarksKey(envKey, event.conversation_id),
+      handoffKey(envKey, event.conversation_id),
+      timelineKey(envKey, event.conversation_id),
+    );
   }
 
   /* a started turn seals the undo */

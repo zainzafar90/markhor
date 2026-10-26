@@ -1,0 +1,30 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 80,
+  "conversation_id": "01920000-0000-7000-8000-00000000c002",
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-27T03:00:00Z",
+  "type": "conversation.moved_in",
+  "data": {
+    "transfer_id": "01920000-0000-7000-8000-00000000f001",
+    "source_name": "vps",
+    "source_conversation_id": "01920000-0000-7000-8000-00000000c001",
+    "pending": {
+      "from": {
+        "harness": "claude",
+        "model": "opus"
+      },
+      "from_controls": {
+        "permission_mode": "auto",
+        "plan": "on",
+        "effort": "high"
+      },
+      "kind": "moved",
+      "resumes": false,
+      "moved_from": "vps"
+    },
+    "blocks": 2
+  }
+}

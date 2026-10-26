@@ -16,8 +16,17 @@ pub struct Hub {
 
 impl Hub {
     pub fn start(root: &Path, mac_adapter: Arc<FakeAdapter>) -> Self {
+        Self::start_with(root, FakeAdapter::new(Barriers::new()), mac_adapter)
+    }
+
+    /* both agents are the caller's, so a test can script either machine */
+    pub fn start_with(
+        root: &Path,
+        hub_adapter: Arc<FakeAdapter>,
+        mac_adapter: Arc<FakeAdapter>,
+    ) -> Self {
         let mac = TestServer::start(&root.join("mac"), mac_adapter);
-        let hub = TestServer::start(&root.join("hub"), FakeAdapter::new(Barriers::new()));
+        let hub = TestServer::start(&root.join("hub"), hub_adapter);
         let token = zenro(&["device", "add", "hub", "--data-dir", dir(&mac.data_dir)]).unwrap();
 
         add_peer(root, &hub, "mac", &format!("http://{}", mac.addr), &token);

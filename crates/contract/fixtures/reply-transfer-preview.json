@@ -1,0 +1,29 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "title": "Fix the parser",
+  "source_name": "vps",
+  "target_name": "mac",
+  "harness": "claude",
+  "model": "opus",
+  "moves": {
+    "blocks": 42,
+    "turns": 6,
+    "bookmarks": 1,
+    "queued": 1,
+    "attachments": 1,
+    "attachment_bytes": 2048
+  },
+  "folder": {
+    "state": "matched",
+    "project_name": "zenro",
+    "branch": "feat/parser",
+    "uncommitted_files": 3,
+    "patch_bytes": 1200
+  },
+  "target_agent": {
+    "enabled": true,
+    "status": "ready"
+  },
+  "refusals": []
+}

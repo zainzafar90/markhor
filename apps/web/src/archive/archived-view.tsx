@@ -11,6 +11,8 @@ import { staleKeys } from "../environments/env-invalidation.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { PaneHeader } from "../shell/pane-header.tsx";
+import { MovedAwayActions } from "../transfer/moved-away-actions.tsx";
+import { chatMoveNote } from "../transfer/transfer-chat-state.ts";
 
 type Entry = { session: AppSession; chat: ConversationSummary };
 
@@ -24,6 +26,7 @@ function ArchivedRow(props: {
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { session, chat } = props.entry;
+  const note = chatMoveNote(chat.chat_move);
 
   function unarchive(): void {
     setBusy(true);
@@ -47,9 +50,21 @@ function ArchivedRow(props: {
       <span className="archived-title">{chat.title}</span>
       {props.multi && <span className="env-tag">{session.environment.label}</span>}
       <span className="muted tabular">{relativeTime(chat.last_activity_at, props.now)}</span>
-      <button type="button" className="button small" disabled={busy} onClick={unarchive}>
-        {busy ? "Unarchiving…" : "Unarchive"}
-      </button>
+      {note?.kind === "moved-away" ? (
+        <>
+          <span className="muted">Moved to {note.machine}</span>
+          <MovedAwayActions
+            title={chat.title}
+            envKey={session.environment.key}
+            otherId={note.otherId}
+            onOpenChat={props.onOpen}
+          />
+        </>
+      ) : (
+        <button type="button" className="button small" disabled={busy} onClick={unarchive}>
+          {busy ? "Unarchiving…" : "Unarchive"}
+        </button>
+      )}
       {problem && (
         <p className="form-error" role="alert">
           {problem}

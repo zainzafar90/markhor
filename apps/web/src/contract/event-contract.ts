@@ -19,6 +19,7 @@ import type { ImportEventBody } from "./import-event-contract.ts";
 import { readQuestionEvent, type QuestionEventBody } from "./question-contract.ts";
 import type { RewindEventBody } from "./rewind-event-contract.ts";
 import { readQueueEvent, type QueueEventBody } from "./queue-edit-contract.ts";
+import type { TransferEventBody } from "./transfer-event-contract.ts";
 import type { WaveFourEventBody } from "./pull-request-event-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { readRunBasicEvent, type RunBasicEventBody } from "./run-basic-event-contract.ts";
@@ -53,6 +54,7 @@ export type EventBody =
   | QueueEventBody
   | RewindEventBody
   | HandoffEventBody
+  | TransferEventBody
   | WaveFourEventBody
   | WorkspaceEventBody;
 

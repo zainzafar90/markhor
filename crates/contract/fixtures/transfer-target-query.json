@@ -1,0 +1,13 @@
+{
+  "harness": "claude",
+  "folder": {
+    "project_name": "zenro",
+    "remote_url": "ssh://example.test/z/zenro.git",
+    "branch": "feat/parser",
+    "head_commit": "4f2a9c1e5b7d8a0c3e6f9b2d4a1c7e8f0b3d5a6c",
+    "base_branch": "main",
+    "base_commit": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d",
+    "uncommitted_files": 3,
+    "patch_bytes": 1200
+  }
+}

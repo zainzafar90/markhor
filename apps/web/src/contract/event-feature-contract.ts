@@ -5,9 +5,19 @@ import {
   waveFourEventType,
   type WaveFourEventBody,
 } from "./pull-request-event-contract.ts";
+import {
+  readTransferEvent,
+  transferEventType,
+  type TransferEventBody,
+} from "./transfer-event-contract.ts";
 import { readRewindEvent, rewindEventType, type RewindEventBody } from "./rewind-event-contract.ts";
 
-type FeatureEventBody = ImportEventBody | RewindEventBody | HandoffEventBody | WaveFourEventBody;
+type FeatureEventBody =
+  | ImportEventBody
+  | RewindEventBody
+  | HandoffEventBody
+  | TransferEventBody
+  | WaveFourEventBody;
 
 export function readFeatureEvent(
   type: string,
@@ -28,6 +38,12 @@ export function readFeatureEvent(
 
   if (type === "conversation.agent_switched" || type === "run.handoff") {
     return readHandoffEvent(type, value, path);
+  }
+
+  const transfer = transferEventType(type);
+
+  if (transfer !== undefined) {
+    return readTransferEvent(transfer, value, path);
   }
 
   const waveFour = waveFourEventType(type);

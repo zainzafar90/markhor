@@ -10,7 +10,7 @@ use crate::rewind::hide::KEEPS_QUEUED;
 pub const COPY_CAP: u64 = 10_000;
 
 /* tool output, approvals and questions stay with the source */
-fn shown_blocks() -> String {
+pub fn shown_blocks() -> String {
     format!(
         "conversation_id = ?1 AND ordinal <= ?2 AND rewind_id IS NULL
     AND kind IN ('user_text', 'assistant_text', 'reasoning', 'tool', 'notice', 'run_status')

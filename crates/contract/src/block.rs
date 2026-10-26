@@ -151,6 +151,9 @@ pub struct ConversationSummary {
     /* the chat whose agent started this one; absent: a person did */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub started_by: Option<crate::ids::ConversationId>,
+    /* set while moving, once moved away, and on a chat that arrived by a move */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chat_move: Option<crate::transfer_link::ChatMove>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

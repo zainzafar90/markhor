@@ -41,6 +41,7 @@ fn facts(
         brief_tokens: brief.as_ref().map(|(brief, _)| brief.tokens),
         brief_blob_id: brief.map(|(_, blob)| blob),
         mode_note: prepared.pending.switch.mode_note.clone(),
+        moved_from: prepared.pending.switch.moved_from.clone(),
     }
 }
 

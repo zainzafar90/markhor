@@ -52,6 +52,7 @@ mod tests {
             kind: SwitchKind::Switched,
             resumes: false,
             mode_note: None,
+            moved_from: None,
         })
     }
 

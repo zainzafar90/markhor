@@ -28,6 +28,9 @@ function lead(pending: PendingSwitch): string {
     case "started_fresh": {
       return "Starting fresh on";
     }
+    case "moved": {
+      return `Moved from ${pending.moved_from ?? "another machine"}, continuing on`;
+    }
   }
 }
 
