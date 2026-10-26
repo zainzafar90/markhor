@@ -17,6 +17,17 @@ maybe_fail() {
   fi
 }
 
+# writes go to the sibling script, which records their stdin
+case "$1 $2" in
+  "pr comment"|"pr edit"|"pr ready"|"pr close"|"pr reopen"|"run rerun")
+    exec "$(dirname "$0")/gh-write" "$@"
+    ;;
+  "api repos/"*) exec "$(dirname "$0")/gh-write" "$@" ;;
+esac
+case "$*" in
+  "api graphql"*"--input"*) exec "$(dirname "$0")/gh-write" "$@" ;;
+esac
+
 case "$1 $2" in
   "api user")
     maybe_fail user
@@ -141,6 +152,7 @@ case "$1 $2" in
       fi
       prev="$arg"
     done
+    if [ -f "$dir/queue-merge" ]; then exit 0; fi
     sed 's/"state":"OPEN"/"state":"MERGED"/' "$dir/pr.json" > "$dir/merged.json" || exit 1
     mv "$dir/merged.json" "$dir/pr.json" || exit 1
     exit 0

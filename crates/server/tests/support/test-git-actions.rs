@@ -121,6 +121,7 @@ pub fn install_fake_gh(root: &Path) -> FakeGh {
 
     for (name, source) in [
         ("gh", include_str!("fake-gh.sh")),
+        ("gh-write", include_str!("fake-gh-write.sh")),
         ("git", include_str!("fake-git.sh")),
     ] {
         let script = bin.join(name);
