@@ -1,3 +1,4 @@
+use std::os::fd::AsRawFd;
 use std::time::Duration;
 
 use zenro_contract::terminal::EndReason;
@@ -98,4 +99,94 @@ async fn a_busy_shell_is_reported_busy_so_close_can_ask() {
     rig.session.request_end(EndReason::Closed);
     rig.done.await.unwrap();
     assert!(busy);
+}
+
+async fn wait_until(mut done: impl FnMut() -> bool) {
+    for _ in 0..200 {
+        if done() {
+            return;
+        }
+
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+
+    panic!("never happened");
+}
+
+#[tokio::test]
+async fn a_retry_after_a_stalled_write_types_only_what_the_shell_has_not_taken() {
+    let rig = start();
+    let out = tempfile::tempdir().unwrap();
+    let file = out.path().join("taken");
+    let big = vec![b'q'; 60_000];
+
+    type_line(
+        &rig.session,
+        "c",
+        0,
+        "stty -icanon -echo; echo r$((40+2))\n",
+    )
+    .await;
+    output_has(&rig.session, "r42\r\n").await;
+
+    /* a foreground job that never reads fills the tty queue */
+    let reader = format!("sleep 30; cat > {}\n", file.display());
+
+    type_line(&rig.session, "c", 1, &reader).await;
+    wait_until(|| rig.session.info().busy).await;
+
+    let stalled = rig.session.input("c", 2, &big).await;
+
+    assert!(matches!(stalled, Err(InputError::Stalled)), "{stalled:?}");
+
+    let rest = rig
+        .session
+        .input
+        .lock()
+        .await
+        .log
+        .remainder("c", &big)
+        .map(<[u8]>::len);
+
+    assert!(rest.is_some_and(|rest| rest < big.len()), "{rest:?}");
+
+    /* SAFETY: a query on the master we own, then a signal to the sleeping job */
+    unsafe {
+        let job = libc::tcgetpgrp(rig.session.pty.master.as_raw_fd());
+
+        libc::killpg(job, libc::SIGKILL);
+    }
+
+    for _ in 0..10 {
+        match rig.session.input("c", 2, &big).await {
+            Ok(outcome) => {
+                assert!(outcome.applied);
+                break;
+            }
+            Err(InputError::Stalled) => {}
+            Err(other) => panic!("{other:?}"),
+        }
+    }
+
+    wait_until(|| std::fs::metadata(&file).is_ok_and(|meta| meta.len() >= big.len() as u64)).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+
+    let typed = std::fs::metadata(&file).unwrap().len();
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert_eq!(typed, big.len() as u64);
+}
+
+#[tokio::test]
+async fn a_retry_with_other_bytes_after_a_partial_write_is_refused() {
+    let rig = start();
+
+    rig.session.input.lock().await.log.partly_taken("c", b"ec");
+
+    let changed = rig.session.input("c", 0, b"ls\n").await;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(matches!(changed, Err(InputError::Changed)), "{changed:?}");
 }
