@@ -4,7 +4,7 @@ import type { FileText } from "../contract/folder-files-contract.ts";
 import { CodeLines } from "../markdown/markdown-code-view.tsx";
 import { highlightLines } from "../markdown/markdown-highlight.ts";
 import { fileLanguage } from "./file-items.ts";
-import { hitRange, lineNote } from "./file-viewer-lines.ts";
+import { hitRange, hitSeparators, lineNote } from "./file-viewer-lines.ts";
 
 /* centre the hit once the dialog has its size */
 function useScrollToHit(hit: boolean): {
@@ -47,6 +47,7 @@ export function FileBody(props: {
   const range = hitRange(lines.length, line, endLine);
   const { box, mark } = useScrollToHit(range !== null);
   const note = lineNote(line, lines.length, file.truncated);
+  const gaps = range === null ? null : hitSeparators(lines.length, range);
 
   return (
     <>
@@ -69,10 +70,11 @@ export function FileBody(props: {
             ) : (
               <Fragment>
                 <CodeLines lines={lines.slice(0, range.first)} />
-                {range.first > 0 && "\n"}
+                {gaps?.before && "\n"}
                 <span className="file-hit" ref={mark}>
                   <CodeLines lines={lines.slice(range.first, range.last + 1)} />
                 </span>
+                {gaps?.after && "\n"}
                 <CodeLines lines={lines.slice(range.last + 1)} />
               </Fragment>
             )}
