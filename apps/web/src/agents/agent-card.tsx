@@ -2,10 +2,10 @@ import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import type { AgentCliView } from "../contract/agent-cli-contract.ts";
-import type { TerminalPermission } from "../contract/terminal-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import {
   STATUS_LABEL,
+  type TerminalAnswer,
   accountLine,
   installPlan,
   signInPlan,
@@ -49,7 +49,7 @@ function Facts(props: { view: AgentCliView }): ReactElement {
 export function AgentCard(props: {
   session: AppSession;
   view: AgentCliView;
-  permission: TerminalPermission | null;
+  permission: TerminalAnswer | null;
   chatId: string | null;
   onShowTerminal(chatId: string): void;
 }): ReactElement {

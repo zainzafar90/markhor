@@ -5,7 +5,19 @@ import type { AppSession } from "../app/app-session.ts";
 import { terminalAccessQuery } from "../terminal/terminal-queries.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "../usage/usage-query-status.tsx";
 import { AgentCard } from "./agent-card.tsx";
+import type { TerminalAnswer } from "./agent-card-model.ts";
 import { agentsQuery, refreshAgents } from "./agents-queries.ts";
+
+function answerOf(access: {
+  data?: { permission: TerminalAnswer };
+  isError: boolean;
+}): TerminalAnswer | null {
+  if (access.data !== undefined) {
+    return access.data.permission;
+  }
+
+  return access.isError ? "unavailable" : null;
+}
 
 export function AgentsBody(props: {
   session: AppSession;
@@ -64,7 +76,7 @@ export function AgentsBody(props: {
               key={view.harness}
               session={session}
               view={view}
-              permission={access.data?.permission ?? null}
+              permission={answerOf(access)}
               chatId={props.chatId}
               onShowTerminal={props.onShowTerminal}
             />

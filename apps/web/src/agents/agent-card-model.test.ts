@@ -62,6 +62,13 @@ test("a device with its terminal off is told to run the login on the host", () =
   assert.match(plan.kind === "host" ? plan.why : "", /off for this device/);
 });
 
+test("through the hub, where no terminal answers, the host line is shown", () => {
+  const plan = signInPlan(view(), "unavailable", "chat-1");
+
+  assert.equal(plan.kind, "host");
+  assert.match(plan.kind === "host" ? plan.why : "", /No terminal is reachable/);
+});
+
 test("a missing CLI offers its install line for a terminal prompt, only when it is missing", () => {
   const missing = view({
     binary_path: null,
