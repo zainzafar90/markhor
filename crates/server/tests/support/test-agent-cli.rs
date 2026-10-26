@@ -1,0 +1,168 @@
+use std::collections::HashMap;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use serde_json::json;
+use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_contract::agent_cli::{AgentCliList, AgentCliView, AgentUpdateView, UpdateOutcome};
+use zenro_contract::harness::Harness;
+use zenro_contract::ids::ConversationId;
+use zenro_server::AgentCliConfig;
+
+use crate::support::client::Client;
+use crate::support::server::TestServer;
+
+/* fake CLIs: one folder is the server's whole PATH, every call is logged */
+pub struct Fakes {
+    pub dir: PathBuf,
+    pub log: PathBuf,
+}
+
+impl Fakes {
+    pub fn new(root: &Path) -> Self {
+        let dir = root.join("fake-bin");
+
+        std::fs::create_dir_all(&dir).unwrap();
+
+        Self {
+            log: root.join("calls.log"),
+            dir,
+        }
+    }
+
+    /* the body runs after the call is logged */
+    pub fn install(&self, name: &str, body: &str) -> PathBuf {
+        write_script(
+            &self.dir,
+            name,
+            &format!("echo \"$@\" >> '{}'\n{body}", self.log.display()),
+        )
+    }
+
+    pub fn calls(&self) -> Vec<String> {
+        std::fs::read_to_string(&self.log)
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    pub fn count(&self, call: &str) -> usize {
+        self.calls()
+            .iter()
+            .filter(|line| line.as_str() == call)
+            .count()
+    }
+
+    pub fn config(&self, usual: Vec<PathBuf>) -> AgentCliConfig {
+        AgentCliConfig {
+            path: Some(self.dir.clone().into_os_string()),
+            overrides: HashMap::new(),
+            usual_dirs: usual,
+            probe_limit: Duration::from_secs(5),
+            update_limit: Duration::from_secs(30),
+        }
+    }
+}
+
+/* a fresh script can fail ETXTBSY while another thread forks */
+pub fn write_script(dir: &Path, name: &str, body: &str) -> PathBuf {
+    let path = dir.join(name);
+    let text = format!("#!/bin/sh\n[ \"$1\" = --rig-ready ] && exit 0\n{body}\n");
+
+    std::fs::write(&path, text).unwrap();
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    for _ in 0..200 {
+        match std::process::Command::new(&path)
+            .arg("--rig-ready")
+            .output()
+        {
+            Err(error) if error.raw_os_error() == Some(libc::ETXTBSY) => {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(error) => panic!("fake cli cannot run: {error}"),
+            Ok(_) => return path,
+        }
+    }
+
+    panic!("fake cli stayed busy");
+}
+
+/* a claude that prints a version, an auth line, and updates by script */
+pub fn claude(version: &str, auth: &str, update: &str) -> String {
+    format!(
+        "case \"$1\" in\n--version) echo '{version} (Claude Code)';;\nauth) echo '{auth}';;\nupdate) {update};;\nesac"
+    )
+}
+
+pub const SIGNED_IN: &str =
+    r#"{"loggedIn":true,"email":"zain@example.com","token":"sk-live-0123456789abcdefghij"}"#;
+
+pub fn server(
+    root: &Path,
+    fakes: &[(Harness, Arc<FakeAdapter>)],
+    config: AgentCliConfig,
+) -> TestServer {
+    TestServer::start_agent_cli(root, fakes.to_vec(), config)
+}
+
+pub fn fake(harness: Harness) -> (Harness, Arc<FakeAdapter>) {
+    (harness, FakeAdapter::new(Barriers::new()))
+}
+
+pub async fn list(client: &Client, refresh: bool) -> AgentCliList {
+    let path = format!("/v1/agents?refresh={refresh}");
+    let reply = client.get(&path).await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+
+    reply.json()
+}
+
+pub fn view(list: &AgentCliList, harness: Harness) -> &AgentCliView {
+    list.agents
+        .iter()
+        .find(|agent| agent.harness == harness)
+        .unwrap()
+}
+
+pub async fn new_chat(client: &Client, harness: &str) -> ConversationId {
+    let id = ConversationId::new_v7();
+    let reply = client
+        .post(
+            "/v1/conversations",
+            &json!({ "conversation_id": id, "harness": harness }),
+        )
+        .await;
+
+    assert_eq!(reply.status, 201, "{}", reply.body);
+
+    id
+}
+
+pub async fn current_update(client: &Client, harness: &str) -> AgentUpdateView {
+    let reply = client.get(&format!("/v1/agents/{harness}/update")).await;
+
+    assert_eq!(reply.status, 200, "{}", reply.body);
+
+    reply.json()
+}
+
+/* the page's poll: the first view that is no longer running */
+pub async fn finished_update(client: &Client, harness: &str) -> AgentUpdateView {
+    let deadline = Instant::now() + Duration::from_secs(40);
+
+    loop {
+        let update = current_update(client, harness).await;
+
+        if update.outcome != UpdateOutcome::Running {
+            return update;
+        }
+
+        assert!(Instant::now() < deadline, "the update never finished");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
