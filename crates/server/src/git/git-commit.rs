@@ -96,11 +96,11 @@ async fn commit_files(
     }
 
     let paths = pathspec(chosen);
-    let add: Vec<&str> = ["add", "-A", "--"]
+    let add: Vec<&str> = ["--literal-pathspecs", "add", "-A", "--"]
         .into_iter()
         .chain(paths.iter().map(String::as_str))
         .collect();
-    let commit: Vec<&str> = ["commit", "-q", "-m", message, "--"]
+    let commit: Vec<&str> = ["--literal-pathspecs", "commit", "-q", "-m", message, "--"]
         .into_iter()
         .chain(paths.iter().map(String::as_str))
         .collect();

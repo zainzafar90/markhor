@@ -35,7 +35,7 @@ pub async fn settle_branch(
             "HEAD is detached; switch to a branch first",
         ));
     };
-    let remote = push_remote(dir, &branch).await.ok().flatten();
+    let remote = push_remote(dir, &branch).await?;
 
     if default_branch(dir, remote.as_deref()).await?.as_deref() != Some(branch.as_str()) {
         return Ok(branch);

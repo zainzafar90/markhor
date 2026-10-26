@@ -3,7 +3,7 @@ use zenro_contract::git_action::{
 };
 use zenro_contract::git_status::{ChecksSummary, PrState, PrSummary};
 use zenro_contract::ids::ConversationId;
-use zenro_contract::worktree::{Worktree, WorktreeState};
+use zenro_contract::worktree::{WorktreeKind, WorktreeState};
 
 use crate::git::action_run::step;
 use crate::git::branch_guard::require_confirmed;
@@ -11,12 +11,12 @@ use crate::git::chat::{Chat, GitCtx, load_chat};
 use crate::git::command::Tool;
 use crate::git::gh::require_gh;
 use crate::git::merge_method::{choose, flag, last_used, options_for, read_repo, remember};
-use crate::git::pr_read::find_pr;
+use crate::git::pr_target::find_target;
 use crate::git::progress::phase;
 use crate::git::repo::current_branch;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
-use crate::worktree::row::change_state;
+use crate::worktree::row::{change_state, find_worktree};
 
 /* read-only: the menu's methods and default, no folder lock */
 pub async fn merge_options(store: &Store, id: ConversationId) -> Result<GitMergeOptions, OpError> {
@@ -43,13 +43,14 @@ pub async fn merge_action(
 
     require_gh(&dir).await?;
 
-    let Some(pr) = find_pr(&dir, &branch).await? else {
+    let Some(target) = find_target(&dir, &branch).await? else {
         return Err(OpError::invalid("this branch has no pull request to merge"));
     };
+    let pr = target.summary;
 
     match pr.state {
         Some(PrState::Merged) => {
-            mark_merged(ctx, &chat).await?;
+            mark_merged(ctx, &chat, &target.branch).await?;
 
             return Ok(reply(ctx, &chat, &branch, false, &pr));
         }
@@ -71,11 +72,25 @@ pub async fn merge_action(
     }
 
     let number = pr.number.to_string();
-    let merge = async { step(Tool::Gh, &dir, &["pr", "merge", &number, flag(method)]).await };
+    let merge = async {
+        step(
+            Tool::Gh,
+            &dir,
+            &[
+                "pr",
+                "merge",
+                &number,
+                flag(method),
+                "--match-head-commit",
+                &target.head,
+            ],
+        )
+        .await
+    };
 
     phase(ctx.store, id, GitActionKind::Merge, GitPhase::Merge, merge).await?;
     remember_method(ctx, &repo.repo, method).await;
-    mark_merged(ctx, &chat).await?;
+    mark_merged(ctx, &chat, &target.branch).await?;
 
     Ok(reply(ctx, &chat, &branch, true, &pr))
 }
@@ -96,7 +111,11 @@ fn checks_question(checks: Option<ChecksSummary>) -> Option<String> {
 }
 
 async fn open_branch(chat: &Chat, dir: &std::path::Path) -> Result<Option<String>, OpError> {
-    if let Some(worktree) = &chat.worktree {
+    if let Some(worktree) = chat
+        .worktree
+        .as_ref()
+        .filter(|row| row.kind == WorktreeKind::Folder)
+    {
         return Ok(Some(worktree.branch.clone()));
     }
 
@@ -104,21 +123,26 @@ async fn open_branch(chat: &Chat, dir: &std::path::Path) -> Result<Option<String
 }
 
 /* the chat's worktree record follows its PR */
-async fn mark_merged(ctx: GitCtx<'_>, chat: &Chat) -> Result<(), OpError> {
-    let Some(worktree) = chat.worktree.clone().filter(is_active) else {
+async fn mark_merged(ctx: GitCtx<'_>, chat: &Chat, branch: &str) -> Result<(), OpError> {
+    let Some(worktree) = chat.worktree.clone().filter(|row| row.branch == branch) else {
         return Ok(());
     };
     let meta = ctx.store.meta();
 
     ctx.store
-        .write(move |tx| change_state(tx, meta, &worktree, WorktreeState::Merged))
+        .write(move |tx| {
+            let current = find_worktree(tx, worktree.worktree_id)?;
+
+            match current {
+                Some(row) if row.state == WorktreeState::Active => {
+                    change_state(tx, meta, &row, WorktreeState::Merged).map(|_| ())
+                }
+                _ => Ok(()),
+            }
+        })
         .await?;
 
     Ok(())
-}
-
-fn is_active(worktree: &Worktree) -> bool {
-    worktree.state == WorktreeState::Active
 }
 
 fn reply(ctx: GitCtx<'_>, chat: &Chat, branch: &str, done: bool, pr: &PrSummary) -> GitActionReply {

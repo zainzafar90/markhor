@@ -8,7 +8,7 @@ use crate::git::chat::Chat;
 use crate::git::command::{FETCH_STEP, Tool, run};
 use crate::git::failure::{Failure, classify};
 use crate::git::pr_read::find_pr;
-use crate::git::remote::{push_remote, remote_url};
+use crate::git::remote::{fetch_remote, push_remote, remote_url};
 use crate::git::repo::current_branch;
 use crate::git::status::{ReplyParts, status_reply};
 use crate::op_error::OpError;
@@ -21,11 +21,15 @@ pub async fn refresh_reply(
     let dir = chat.folder();
     let branch = current_branch(&dir).await?;
     let remote = match &branch {
-        Some(branch) => push_remote(&dir, branch).await.ok().flatten(),
+        Some(branch) => push_remote(&dir, branch).await?,
+        None => None,
+    };
+    let fetch_remote = match &branch {
+        Some(branch) => fetch_remote(&dir, branch).await?,
         None => None,
     };
     let (fetch, (pr, pr_unavailable)) = tokio::join!(
-        fetch_state(&dir, remote.as_deref()),
+        fetch_state(&dir, fetch_remote.as_deref()),
         pr_state(&dir, remote.as_deref(), branch.as_deref())
     );
     let parts = ReplyParts {
@@ -66,7 +70,14 @@ async fn pr_state(
     let (Some(remote), Some(branch)) = (remote, branch) else {
         return (None, None);
     };
-    let url = remote_url(dir, remote).await.ok().flatten();
+    let url = match remote_url(dir, remote).await {
+        Ok(url) => url,
+        Err(error) => {
+            tracing::info!(%error, "could not resolve the PR remote");
+
+            return (None, Some(PrUnavailable::Unreachable));
+        }
+    };
 
     if !url.is_some_and(|url| url.contains("github.com")) {
         return (None, None);
