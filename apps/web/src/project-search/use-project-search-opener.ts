@@ -1,5 +1,5 @@
 import type { ShellDialog } from "../shell/app-dialogs.tsx";
-import { useProjectSearchHotkey } from "./use-project-search-hotkey.ts";
+import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 
 /* null when no chat is open; the shortcut works only then */
 export function useProjectSearchOpener(
@@ -12,7 +12,7 @@ export function useProjectSearchOpener(
       ? () => show({ kind: "project-search", envKey, conversationId })
       : null;
 
-  useProjectSearchHotkey(open);
+  useActionHotkey("search.project", open, { capture: true });
 
   return open;
 }

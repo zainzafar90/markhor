@@ -53,6 +53,7 @@ export async function waitUntil(
   check: () => Promise<boolean>,
   timeoutMs: number,
   what: string,
+  pollMs = 100,
 ): Promise<void> {
   const deadline = Date.now() + timeoutMs;
 
@@ -61,7 +62,7 @@ export async function waitUntil(
       throw new Error(`timed out after ${timeoutMs} ms waiting for ${what}`);
     }
 
-    await sleep(100);
+    await sleep(pollMs);
   }
 }
 

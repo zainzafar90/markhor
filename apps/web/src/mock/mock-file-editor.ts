@@ -3,9 +3,7 @@ import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import { sample } from "./mock-files.ts";
 import { fileStore, mockHash, storeKey } from "./mock-file-store.ts";
 import { emit, type MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 export function mockFileEditorApi(journal: MockJournal, read: Run, write: Run): FileEditorApi {
   const env = journal.environmentId;
