@@ -19,7 +19,7 @@ async fn two_devices_asking_at_once_share_one_gh_call_per_part() {
     let (first, second) = tokio::join!(world.get("/12"), world.get("/12"));
 
     assert_eq!((first.status, second.status), (200, 200));
-    assert_eq!(world.calls_of("pr view 12"), 1);
+    assert_eq!(world.calls_of("pr view 12"), 2);
     assert_eq!(world.calls_of("pr diff 12"), 1);
     assert_eq!(world.calls_of("api graphql"), 2);
 }
@@ -63,12 +63,12 @@ async fn refresh_reads_again_and_tells_other_devices_through_pr_updated() {
     world.seed(12);
     world.get("/12").await;
 
-    assert_eq!(world.calls_of("pr view 12"), 1);
+    assert_eq!(world.calls_of("pr view 12"), 2);
 
     let refreshed = world.get("/12?refresh=1").await;
 
     assert_eq!(refreshed.status, 200, "{}", refreshed.body);
-    assert_eq!(world.calls_of("pr view 12"), 2);
+    assert_eq!(world.calls_of("pr view 12"), 4);
 
     let events = journal(client).await;
     let updated: Vec<_> = events

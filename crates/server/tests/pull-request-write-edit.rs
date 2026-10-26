@@ -70,10 +70,10 @@ async fn ready_draft_close_and_reopen_use_their_own_fixed_verbs() {
     assert_eq!(
         world.writes(),
         vec![
-            "gh pr ready 12",
-            "gh pr ready 12 --undo",
-            "gh pr close 12",
-            "gh pr reopen 12"
+            "gh pr ready 12 --repo zain/site",
+            "gh pr ready 12 --undo --repo zain/site",
+            "gh pr close 12 --repo zain/site",
+            "gh pr reopen 12 --repo zain/site"
         ]
     );
 }

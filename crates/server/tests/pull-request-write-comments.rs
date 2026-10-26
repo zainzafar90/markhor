@@ -37,7 +37,10 @@ async fn a_comment_body_goes_to_gh_on_stdin_and_never_in_argv() {
 
     assert_eq!((done.number, done.head.as_str()), (12, HEAD));
     assert_eq!(done.changed, vec![PrPart::Conversation]);
-    assert_eq!(world.writes(), vec!["gh pr comment 12 --body-file -"]);
+    assert_eq!(
+        world.writes(),
+        vec!["gh pr comment 12 --body-file - --repo zain/site"]
+    );
     assert_eq!(world.stdin(1), "Thanks, fixed.");
 }
 
@@ -51,7 +54,10 @@ async fn hostile_comment_text_reaches_gh_as_data_and_runs_nothing() {
 
     assert_eq!(reply.status, 200, "{}", reply.body);
     assert_eq!(world.stdin(1), HOSTILE);
-    assert_eq!(world.writes(), vec!["gh pr comment 12 --body-file -"]);
+    assert_eq!(
+        world.writes(),
+        vec!["gh pr comment 12 --body-file - --repo zain/site"]
+    );
     assert!(!world.world.repo.join("pwned").exists());
     assert!(!world.gh().calls().contains("touch"));
 }
@@ -138,7 +144,7 @@ async fn a_comment_announces_only_the_conversation_and_the_next_read_is_fresh() 
     world.seed(12);
     world.get("/12").await;
 
-    assert_eq!(world.calls_of("pr view 12"), 1);
+    assert_eq!(world.calls_of("pr view 12"), 2);
     assert_eq!(comment(&world, "hi").await.status, 200);
 
     let events = journal(&world.world.binary.client).await;

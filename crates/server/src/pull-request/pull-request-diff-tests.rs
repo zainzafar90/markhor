@@ -137,3 +137,26 @@ fn a_diff_cut_by_the_byte_cap_marks_its_last_file_too_large() {
 
     assert!(done.files[0].too_large);
 }
+
+#[test]
+fn a_token_in_a_patch_line_is_redacted_before_it_is_counted_or_cut() {
+    let text = "diff --git a/a b/a\n--- a/a\n+++ b/a\n@@ -1 +1,2 @@\n-a\n+key ghp_abcDEF123456 and https://u:pw@host.example/x\n+b\n";
+    let done = read(text);
+    let DiffPatch::Text { text } = &done.patches[0] else {
+        panic!("not a text patch");
+    };
+
+    assert!(!text.contains("ghp_abcDEF123456") && !text.contains("pw@"));
+    assert!(text.contains("+key *** and https://host.example/x"));
+    assert_eq!(
+        (done.files[0].additions, done.files[0].deletions),
+        (Some(2), Some(1))
+    );
+}
+
+#[test]
+fn a_token_in_a_file_name_is_redacted_in_the_list() {
+    let text = "diff --git a/ghp_nameSECRET1/x.ts b/ghp_nameSECRET1/x.ts\n--- a/ghp_nameSECRET1/x.ts\n+++ b/ghp_nameSECRET1/x.ts\n@@ -1 +1 @@\n-a\n+b\n";
+
+    assert!(!read(text).files[0].path.contains("nameSECRET1"));
+}

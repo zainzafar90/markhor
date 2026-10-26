@@ -68,7 +68,10 @@ async fn rerun_asks_gh_for_each_failing_actions_run_once_and_skips_the_rest() {
     assert_eq!(reply.status, 200, "{}", reply.body);
     assert_eq!(
         world.writes(),
-        vec!["gh run rerun 9001 --failed", "gh run rerun 9002 --failed"]
+        vec![
+            "gh run rerun 9001 --failed --repo zain/site",
+            "gh run rerun 9002 --failed --repo zain/site"
+        ]
     );
 
     let done: PrWriteReply = reply.json();

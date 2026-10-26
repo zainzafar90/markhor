@@ -20,6 +20,8 @@ pub mod client;
 pub mod control;
 #[path = "test-controls-flow.rs"]
 pub mod controls_flow;
+#[path = "test-fake-gh.rs"]
+pub mod fake_gh;
 #[path = "test-fake-groups.rs"]
 pub mod fake_groups;
 #[path = "test-fixture.rs"]

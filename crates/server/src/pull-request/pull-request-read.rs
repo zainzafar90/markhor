@@ -1,23 +1,22 @@
-use std::path::Path;
 use std::sync::Arc;
 
-use zenro_contract::git::DiffPatch;
 use zenro_contract::git_status::PrState;
 use zenro_contract::pull_request_conversation::PrConversation;
 use zenro_contract::pull_request_detail::{PrChecks, PrFiles, PrHeader};
-use zenro_contract::pull_request_facts::{PrCut, PrFailure, PrSection};
+use zenro_contract::pull_request_facts::{PrFailure, PrSection};
 
 use crate::pull_request::assess::{Facts, Viewer, reason};
 use crate::pull_request::checks::ChecksRead;
 use crate::pull_request::diff::DiffRead;
-use crate::pull_request::diff_read::read_diff;
 use crate::pull_request::graphql::{read_checks, read_conversation};
 use crate::pull_request::json::unreadable;
-use crate::pull_request::state::{DETAIL_TTL, PrCaches, checks_ttl, key_of};
+use crate::pull_request::read_diff::files_of;
+use crate::pull_request::repo::Scope;
+use crate::pull_request::state::{DETAIL_TTL, PrCaches, checks_ttl};
 use crate::pull_request::view::read_header;
 
 pub struct Reader<'a> {
-    pub dir: &'a Path,
+    pub scope: Scope<'a>,
     pub caches: &'a PrCaches,
     pub force: bool,
 }
@@ -29,12 +28,6 @@ pub struct DetailRead {
     pub files: PrSection<PrFiles>,
 }
 
-pub enum PatchRead {
-    Found { patch: DiffPatch, repo: String },
-    HeadMoved,
-    NoFile,
-}
-
 pub fn section<T>(read: Result<T, PrFailure>) -> PrSection<T> {
     match read {
         Ok(data) => PrSection::Ready(data),
@@ -42,27 +35,35 @@ pub fn section<T>(read: Result<T, PrFailure>) -> PrSection<T> {
     }
 }
 
+type Checks = Result<Arc<ChecksRead>, PrFailure>;
+type Diff = Result<Arc<DiffRead>, PrFailure>;
+
 impl Reader<'_> {
     pub async fn header(&self, number: u64, force: bool) -> Result<Arc<PrHeader>, PrFailure> {
-        let key = key_of(self.dir, number);
+        let key = self.scope.key(number);
 
         self.caches
             .header
-            .get(key, force, |_| DETAIL_TTL, || read_header(self.dir, number))
+            .get(
+                key,
+                force,
+                |_| DETAIL_TTL,
+                || read_header(self.scope, number),
+            )
             .await
     }
 
-    pub async fn checks(&self, number: u64, force: bool) -> Result<Arc<ChecksRead>, PrFailure> {
-        let key = key_of(self.dir, number);
+    pub async fn checks(&self, number: u64, force: bool) -> Checks {
+        let key = self.scope.key(number);
 
         self.caches
             .checks
-            .get(key, force, checks_ttl, || read_checks(self.dir, number))
+            .get(key, force, checks_ttl, || read_checks(self.scope, number))
             .await
     }
 
     async fn conversation(&self, number: u64) -> Result<Arc<PrConversation>, PrFailure> {
-        let key = key_of(self.dir, number);
+        let key = self.scope.key(number);
 
         self.caches
             .conversation
@@ -70,17 +71,8 @@ impl Reader<'_> {
                 key,
                 self.force,
                 |_| DETAIL_TTL,
-                || read_conversation(self.dir, number),
+                || read_conversation(self.scope, number),
             )
-            .await
-    }
-
-    async fn diff(&self, number: u64, force: bool) -> Result<Arc<DiffRead>, PrFailure> {
-        let key = key_of(self.dir, number);
-
-        self.caches
-            .diff
-            .get(key, force, |_| DETAIL_TTL, || read_diff(self.dir, number))
             .await
     }
 
@@ -92,8 +84,8 @@ impl Reader<'_> {
             self.conversation(number),
             self.diff(number, force),
         );
-        let (header, checks) = self.agree(number, header?, checks).await?;
-        let files = diff.map(|read| files_of(&read, &header));
+        let (header, checks, diff) = self.agree(number, header?, checks, diff).await?;
+        let files = diff.and_then(|read| files_of(&read, &header));
         let facts = facts_of(&header, checks.as_ref().ok());
         let mut header = (*header).clone();
 
@@ -107,67 +99,43 @@ impl Reader<'_> {
         })
     }
 
-    /* checks only show for the header's head */
+    /* checks and files only show for the header's head */
     async fn agree(
         &self,
         number: u64,
         header: Arc<PrHeader>,
-        checks: Result<Arc<ChecksRead>, PrFailure>,
-    ) -> Result<(Arc<PrHeader>, Result<Arc<ChecksRead>, PrFailure>), PrFailure> {
-        let moved = checks
-            .as_ref()
-            .is_ok_and(|read| read.checks.head_sha != header.head_sha);
-
-        if !moved {
-            return Ok((header, checks));
+        checks: Checks,
+        diff: Diff,
+    ) -> Result<(Arc<PrHeader>, Checks, Diff), PrFailure> {
+        if !moved(&header, &checks, &diff) {
+            return Ok((header, checks, diff));
         }
 
-        let (header, checks) = tokio::join!(self.header(number, true), self.checks(number, true));
+        let (header, checks, diff) = tokio::join!(
+            self.header(number, true),
+            self.checks(number, true),
+            self.diff(number, true)
+        );
         let header = header?;
-        let still_moved = checks
-            .as_ref()
-            .is_ok_and(|read| read.checks.head_sha != header.head_sha);
+        let checks = checks.and_then(|read| {
+            if read.checks.head_sha == header.head_sha {
+                return Ok(read);
+            }
 
-        if still_moved {
-            return Ok((
-                header,
-                Err(unreadable("checks", "head moved while reading")),
-            ));
-        }
+            Err(unreadable("checks", "head moved while reading"))
+        });
 
-        Ok((header, checks))
-    }
-
-    pub async fn patch(&self, number: u64, path: &str, head: &str) -> Result<PatchRead, PrFailure> {
-        let mut live = self.header(number, false).await?;
-
-        if live.head_sha != head {
-            live = self.header(number, true).await?;
-        }
-
-        if live.head_sha != head {
-            return Ok(PatchRead::HeadMoved);
-        }
-
-        let diff = self.diff(number, false).await?;
-        let found = diff.files.iter().position(|file| file.path == path);
-
-        Ok(found.map_or(PatchRead::NoFile, |at| PatchRead::Found {
-            patch: diff.patches[at].clone(),
-            repo: live.repo.clone(),
-        }))
+        Ok((header, checks, diff))
     }
 }
 
-fn files_of(read: &DiffRead, header: &PrHeader) -> PrFiles {
-    let shown = u32::try_from(read.files.len()).unwrap_or(u32::MAX);
-    let total = read.total.max(header.changed_files.unwrap_or(0)).max(shown);
+fn moved(header: &PrHeader, checks: &Checks, diff: &Diff) -> bool {
+    let checks_moved = checks
+        .as_ref()
+        .is_ok_and(|read| read.checks.head_sha != header.head_sha);
+    let diff_moved = diff.as_ref().is_ok_and(|read| read.head != header.head_sha);
 
-    PrFiles {
-        head_sha: header.head_sha.clone(),
-        files: read.files.clone(),
-        cut: PrCut { shown, total },
-    }
+    checks_moved || diff_moved
 }
 
 fn facts_of(header: &PrHeader, checks: Option<&Arc<ChecksRead>>) -> Facts {
