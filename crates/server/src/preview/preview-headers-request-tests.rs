@@ -127,6 +127,32 @@ fn an_ordinary_request_keeps_the_browsers_origin() {
 }
 
 #[test]
+fn a_websocket_origin_must_be_the_slots_own() {
+    let own = "100.64.0.9:41233";
+    let from = |origin: &str| websocket_origin_ok(&map(&[("origin", origin)]), own);
+
+    assert!(from("http://100.64.0.9:41233"));
+    assert!(from("HTTP://100.64.0.9:41233"));
+    assert!(!from("http://100.64.0.9:41234"));
+    assert!(!from("http://100.64.0.9"));
+    assert!(!from("null"));
+    assert!(!from("http://evil.example"));
+    assert!(websocket_origin_ok(&map(&[]), own));
+}
+
+#[test]
+fn every_origin_header_must_be_the_slots_own() {
+    let mut headers = map(&[("origin", "http://100.64.0.9:41233")]);
+
+    headers.append(
+        "origin",
+        HeaderValue::from_static("http://100.64.0.9:41234"),
+    );
+
+    assert!(!websocket_origin_ok(&headers, "100.64.0.9:41233"));
+}
+
+#[test]
 fn upgrade_without_the_connection_token_is_not_a_websocket() {
     assert!(!is_websocket(&map(&[("upgrade", "websocket")])));
     assert!(!is_websocket(&map(&[("connection", "upgrade")])));

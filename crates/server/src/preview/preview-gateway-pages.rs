@@ -75,6 +75,13 @@ pub fn bad_request() -> Response<Body> {
     page(StatusCode::BAD_REQUEST, "That request cannot be previewed.")
 }
 
+pub fn forbidden() -> Response<Body> {
+    page(
+        StatusCode::FORBIDDEN,
+        "Another page may not open a connection to this preview.",
+    )
+}
+
 pub fn not_found() -> Response<Body> {
     page(StatusCode::NOT_FOUND, "Nothing here.")
 }
@@ -106,6 +113,7 @@ mod tests {
             too_large(),
             unavailable(),
             bad_request(),
+            forbidden(),
             not_found(),
         ] {
             let headers = response.headers();
