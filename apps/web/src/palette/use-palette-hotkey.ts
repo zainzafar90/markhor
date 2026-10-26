@@ -1,25 +1,19 @@
 import { useEffect } from "react";
 
-export const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
+import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { matchesAction, type MatchEvent } from "../shortcuts/shortcut-match.ts";
+import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 
-export const PALETTE_KEYS = IS_MAC
-  ? { aria: "Meta+K", cap: "⌘K" }
-  : { aria: "Control+K", cap: "Ctrl K" };
-
-export function isPaletteKey(
-  event: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">,
-  mac: boolean,
-): boolean {
-  const command = mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-
-  return command && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k";
+export function isPaletteKey(event: MatchEvent, bindings: Bindings): boolean {
+  return matchesAction(event, "palette.open", bindings);
 }
 
-/* ⌘K on Mac, Ctrl+K elsewhere */
 export function usePaletteHotkey(onTrigger: () => void): void {
+  const { bindings } = useShortcutBindings();
+
   useEffect(() => {
     const listener = (event: KeyboardEvent): void => {
-      if (isPaletteKey(event, IS_MAC)) {
+      if (isPaletteKey(event, bindings)) {
         event.preventDefault();
         onTrigger();
       }
@@ -27,5 +21,5 @@ export function usePaletteHotkey(onTrigger: () => void): void {
 
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
-  }, [onTrigger]);
+  }, [onTrigger, bindings]);
 }

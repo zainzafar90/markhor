@@ -101,6 +101,7 @@
   --motion-dialog: 180ms;
   --motion-pane: 200ms;
   --motion-enter: 360ms;
+  --motion-step: 500ms;
   --motion-stagger: 65ms;
   --motion-stagger-start: 90ms;
   --motion-flash: 600ms;

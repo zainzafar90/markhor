@@ -166,7 +166,8 @@ function physicalKey(event: KeyEventLike): string | null {
 
 /* null while only modifiers are down */
 export function comboFromEvent(event: KeyEventLike): Combo | null {
-  if (MODIFIER_KEYS.has(event.key)) {
+  /* autofill sends keydown with no key */
+  if (typeof event.key !== "string" || MODIFIER_KEYS.has(event.key)) {
     return null;
   }
 

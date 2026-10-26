@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  isSendNowKey,
-  NOTHING_RUNNING,
-  sendNowHint,
-  sendNowState,
-  type SendNowKey,
-} from "./queued-send-now.ts";
+import { defaultBindings } from "../shortcuts/shortcut-actions.ts";
+import { rebound } from "../shortcuts/shortcut-fixture.ts";
+import { isSendNowKey, NOTHING_RUNNING, sendNowState, type SendNowKey } from "./queued-send-now.ts";
 import { CANNOT_STEER, steerGate, type SteerGateInput } from "./steer-gate.ts";
+
+const MAC = defaultBindings("mac");
+const OTHER = defaultBindings("other");
 
 const press = (patch: Partial<SendNowKey>): SendNowKey => ({
   key: "Enter",
@@ -34,21 +33,27 @@ function gate(patch: Partial<SteerGateInput> = {}) {
 }
 
 test("cmd enter on mac and ctrl enter elsewhere send the queued row now", () => {
-  assert.equal(isSendNowKey(press({ meta: true })), true);
-  assert.equal(isSendNowKey(press({ ctrl: true })), true);
+  assert.equal(isSendNowKey(press({ meta: true }), MAC), true);
+  assert.equal(isSendNowKey(press({ ctrl: true }), OTHER), true);
+});
+
+test("ctrl enter on a mac is not the send now key, so it sends as usual", () => {
+  assert.equal(isSendNowKey(press({ ctrl: true }), MAC), false);
+});
+
+test("a rebound flip key sends the queued row now and the old key does not", () => {
+  const moved = rebound("mac", "composer.flip", "Mod+Shift+Enter");
+
+  assert.equal(isSendNowKey(press({ meta: true, shift: true }), moved), true);
+  assert.equal(isSendNowKey(press({ meta: true }), moved), false);
 });
 
 test("plain enter, shift, alt and ime composition never send it now", () => {
-  assert.equal(isSendNowKey(press({})), false);
-  assert.equal(isSendNowKey(press({ meta: true, shift: true })), false);
-  assert.equal(isSendNowKey(press({ ctrl: true, alt: true })), false);
-  assert.equal(isSendNowKey(press({ meta: true, composing: true })), false);
-  assert.equal(isSendNowKey(press({ key: "s", meta: true })), false);
-});
-
-test("the hint reads as the platform writes it", () => {
-  assert.equal(sendNowHint(true), "⌘↵");
-  assert.equal(sendNowHint(false), "Ctrl+Enter");
+  assert.equal(isSendNowKey(press({}), MAC), false);
+  assert.equal(isSendNowKey(press({ meta: true, shift: true }), MAC), false);
+  assert.equal(isSendNowKey(press({ ctrl: true, alt: true }), OTHER), false);
+  assert.equal(isSendNowKey(press({ meta: true, composing: true }), MAC), false);
+  assert.equal(isSendNowKey(press({ key: "s", meta: true }), MAC), false);
 });
 
 test("a live run on a steering agent makes send now ready for that run", () => {

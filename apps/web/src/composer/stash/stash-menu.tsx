@@ -1,18 +1,16 @@
 import { useRef, type ReactElement } from "react";
 
 import type { StashSummary } from "../../contract/draft-stash-contract.ts";
-import { IS_MAC } from "../../palette/use-palette-hotkey.ts";
+import { useShortcutHint } from "../../shortcuts/use-shortcut-hint.ts";
 import { Menu, type MenuItem } from "../../ui/menu.tsx";
 import { oldestIfFull, savedAgo, shortPreview } from "./stash-rules.ts";
 import type { DraftStash } from "./use-draft-stash.ts";
-
-export const STASH_KEYS = IS_MAC ? "⌘S" : "Ctrl S";
 
 function note(id: string, label: string): MenuItem {
   return { id, label, run: () => {}, disabled: true };
 }
 
-function stateRows(stash: DraftStash): MenuItem[] {
+function stateRows(stash: DraftStash, keys: string): MenuItem[] {
   if (stash.problem !== null) {
     return [
       note("problem", `Couldn't load the stash: ${stash.problem}`),
@@ -25,7 +23,14 @@ function stateRows(stash: DraftStash): MenuItem[] {
   }
 
   return stash.list.entries.length === 0 && stash.pendingRestores.length === 0
-    ? [note("empty", `No stashed drafts. ${STASH_KEYS} stashes the one you are typing.`)]
+    ? [
+        note(
+          "empty",
+          keys === ""
+            ? "No stashed drafts."
+            : `No stashed drafts. ${keys} stashes the one you are typing.`,
+        ),
+      ]
     : [];
 }
 
@@ -61,6 +66,7 @@ export function StashMenu(props: {
   onRestore(entry: StashSummary): void;
 }): ReactElement {
   const { stash } = props;
+  const keys = useShortcutHint("composer.stash")?.cap ?? "";
   const anchor = useRef<HTMLButtonElement>(null);
   const dropping = oldestIfFull(stash.list);
   const count = stash.list?.entries.length;
@@ -69,7 +75,7 @@ export function StashMenu(props: {
     label: dropping
       ? `Stash, dropping "${shortPreview(dropping.preview, 24)}"`
       : "Stash this draft",
-    hint: STASH_KEYS,
+    hint: keys,
     disabled:
       props.draft.trim() === "" ||
       stash.saving ||
@@ -79,7 +85,7 @@ export function StashMenu(props: {
   };
   const items = [
     save,
-    ...stateRows(stash),
+    ...stateRows(stash, keys),
     ...(stash.list?.entries ?? [])
       .filter(
         (entry) => !stash.pendingRestores.some((pending) => pending.stash_id === entry.stash_id),
@@ -96,7 +102,7 @@ export function StashMenu(props: {
         className="control-trigger composer-stash"
         aria-haspopup="menu"
         aria-expanded={props.open}
-        title={`Stashed drafts (${STASH_KEYS} stashes this one)`}
+        title={keys === "" ? "Stashed drafts" : `Stashed drafts (${keys} stashes this one)`}
         onClick={() => {
           stash.refresh();
           props.onOpen(!props.open);

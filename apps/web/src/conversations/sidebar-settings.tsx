@@ -7,8 +7,10 @@ import { EditorSettings } from "../file-links/editor-settings.tsx";
 import { acpKey, optionLabel, type HarnessPicker as Picker } from "../harness/harness-choice.ts";
 import { HarnessPicker } from "../harness/harness-picker.tsx";
 import { MathToggle } from "../markdown/rich-math-toggle.tsx";
+import { OnboardingRerun } from "../onboarding/onboarding-rerun.tsx";
 import { NotifyToggle } from "../notifications/notify-toggle.tsx";
 import { PushToggle } from "../push/push-toggle.tsx";
+import { ShortcutSettingsEntry } from "../shortcuts/shortcut-settings-entry.tsx";
 import { ThemePicker } from "../theme/theme-picker.tsx";
 import { TimelineToggle } from "../timeline/timeline-toggle.tsx";
 
@@ -52,11 +54,13 @@ export function SidebarSettings(props: {
       <TimelineToggle />
       <MathToggle />
       <EditorSettings />
+      <ShortcutSettingsEntry />
       <DictationSettingsPanel />
       <Suspense fallback={null}>
         <VoiceModeSettingsPanel />
       </Suspense>
       <EnvironmentSettings onOpenWorktrees={props.onOpenWorktrees} />
+      <OnboardingRerun />
     </section>
   );
 }

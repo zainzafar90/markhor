@@ -21,8 +21,11 @@ const MAC_SYMBOLS: Record<string, string> = {
   Equal: "=",
 };
 
+const OTHER_NAMES: Record<string, string> = { Enter: "Enter", Backspace: "Backspace" };
+
 export function comboLabel(combo: Combo, platform: Platform): string {
-  const key = MAC_SYMBOLS[combo.key] ?? combo.key;
+  const named = platform === "other" ? OTHER_NAMES[combo.key] : undefined;
+  const key = named ?? MAC_SYMBOLS[combo.key] ?? combo.key;
 
   if (platform === "mac") {
     const marks = [

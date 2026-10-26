@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { useChatShortcuts } from "../conversations/use-chat-shortcuts.ts";
@@ -7,9 +7,11 @@ import { useSelectedConversation } from "../conversations/use-selected-conversat
 import type { MockApi } from "../mock/mock-api.ts";
 import { acpPlacement, chosenHarness } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
-import { IS_MAC, usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
+import { OnboardingHost } from "../onboarding/onboarding-host.tsx";
+import { usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
+import { DevPanels } from "./dev-panels.tsx";
 import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
 import { useChatAttention } from "./use-chat-attention.ts";
@@ -23,20 +25,11 @@ import { useShellChatWorkspace } from "./use-shell-chat-workspace.ts";
 import { useDrawerScope, usePanelWidth } from "./use-shell-width.ts";
 import { useSidebarModel } from "./use-sidebar-model.ts";
 
-/* dev builds only; production drops these chunks */
-const MockControls = import.meta.env.DEV
-  ? lazy(() =>
-      import("../mock/mock-controls.tsx").then((module) => ({ default: module.MockControls })),
-    )
-  : null;
-const PerfPanel = import.meta.env.DEV
-  ? lazy(() => import("../perf/perf-panel.tsx").then((module) => ({ default: module.PerfPanel })))
-  : null;
-
 export function AppShell(props: {
   mock: MockApi | null;
   mockExtras: readonly MockApi[];
   perf: boolean;
+  forceOnboarding: boolean;
 }): ReactElement {
   const current = useAppSession();
   const [selected, select] = useSelectedConversation();
@@ -168,7 +161,6 @@ export function AppShell(props: {
           chatProjectId: workspace?.summary?.project_id ?? null,
           panelOpen: panel.pane !== "closed",
           hasProjects: sidebar.index.envs.some((env) => (env.projects?.length ?? 0) > 0),
-          newChatKeys: IS_MAC ? "⌘N" : "Ctrl N",
           currentEnv: current.environment.key,
           creator,
           actions,
@@ -191,10 +183,19 @@ export function AppShell(props: {
         onShow={setDialog}
         onClose={() => setDialog({ kind: "none" })}
       />
-      <Suspense fallback={null}>
-        {MockControls && props.mock && <MockControls mock={props.mock} extras={props.mockExtras} />}
-        {PerfPanel && props.perf && <PerfPanel />}
-      </Suspense>
+      <OnboardingHost
+        index={sidebar.index}
+        force={props.forceOnboarding}
+        onShowTerminal={(chatId) => {
+          showView({ kind: "chat" });
+          open(chatId);
+          panel.openTab("terminal");
+        }}
+        creator={creator}
+        onOpenChat={open}
+        onAddProject={() => setDialog({ kind: "new-project" })}
+      />
+      <DevPanels mock={props.mock} mockExtras={props.mockExtras} perf={props.perf} />
     </div>
   );
 }

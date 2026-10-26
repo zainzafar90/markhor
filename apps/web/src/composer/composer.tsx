@@ -16,6 +16,7 @@ import { DictationMic } from "../dictation/dictation-mic.tsx";
 import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
+import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import { SteerNotice } from "../steer/steer-notice.tsx";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
@@ -76,12 +77,14 @@ export function Composer(props: {
     offline: connection === "offline",
     runZenro: (id) => (id === "model" ? openModelPicker() : stash.show()),
   });
+  const { bindings } = useShortcutBindings();
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
   const shownError = submit.error ?? settingError;
   const onKeyDown = composerKeyDown({
     draft,
     menu,
     history,
+    bindings,
     send: submit.submit,
     stash: stash.stashDraft,
   });
