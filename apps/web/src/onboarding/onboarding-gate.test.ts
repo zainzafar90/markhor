@@ -60,9 +60,27 @@ test("a device that finished stays hidden even on an empty server", () => {
   assert.deepEqual(gateDecision({ ...FRESH, record: { kind: "done" } }), { kind: "hidden" });
 });
 
-test("a device that is mid-flow resumes at its step, even once the server has chats", () => {
+test("a device that is mid-flow resumes at its step while the server has no chats", () => {
   const input: GateInput = {
     record: { kind: "running", step: "agents" },
+    chats: { current: "ready", settled: true, anyChats: false },
+  };
+
+  assert.deepEqual(gateDecision(input), { kind: "show", step: "agents" });
+});
+
+test("automatic setup left running is finished silently once a chat exists, so another device's chats never reopen it", () => {
+  const input: GateInput = {
+    record: { kind: "running", step: "agents" },
+    chats: { current: "ready", settled: true, anyChats: true },
+  };
+
+  assert.deepEqual(gateDecision(input), { kind: "finish-silently" });
+});
+
+test("a run started by the user resumes even when chats exist, because they asked for it", () => {
+  const input: GateInput = {
+    record: { kind: "running", step: "agents", rerun: true },
     chats: { current: "ready", settled: true, anyChats: true },
   };
 
