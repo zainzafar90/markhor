@@ -9,10 +9,10 @@ import {
   MAX_COMMENTS,
   MAX_QUOTE_CHARS,
   MAX_SEND_CHARS,
-  parseComments,
   sendTooLong,
   type ReplyComment,
 } from "./reply-comment-format.ts";
+import { parseComments } from "./reply-comment-parse.ts";
 
 function comment(quote: string, text = ""): ReplyComment {
   return { id: quote, quote, comment: text, source: null };

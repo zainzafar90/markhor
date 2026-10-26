@@ -2,7 +2,8 @@ import { useMemo, type ReactElement } from "react";
 
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { findQuotedReply, type ReplyRef } from "./reply-comment-find.ts";
-import { parseComments, type ReplyComment } from "./reply-comment-format.ts";
+import type { ReplyComment } from "./reply-comment-format.ts";
+import { parseComments } from "./reply-comment-parse.ts";
 import "../styles/reply-comments.css";
 
 function repliesBefore(store: TranscriptStore, blockId: string): ReplyRef[] {
