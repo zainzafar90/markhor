@@ -36,6 +36,7 @@ uuid_id!(WorktreeId);
 uuid_id!(ScriptRunId);
 uuid_id!(StashId);
 uuid_id!(AttachmentId);
+uuid_id!(TerminalId);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
