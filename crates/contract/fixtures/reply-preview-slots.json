@@ -1,0 +1,13 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "slots": [
+    {
+      "slot": 0,
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "upstream_port": 5173,
+      "gateway_port": 41233,
+      "label": "web",
+      "state": "stopped"
+    }
+  ]
+}
