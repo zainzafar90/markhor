@@ -2,9 +2,10 @@ use zenro_contract::git_status::ChecksSummary;
 use zenro_contract::pull_request_detail::{PrCheck, PrCheckState, PrChecks};
 use zenro_contract::pull_request_facts::{PrCut, PrFailure};
 
+use crate::git::pr_read::valid_oid;
 use crate::pull_request::assess::Viewer;
 use crate::pull_request::checks_shape::{Context, Envelope};
-use crate::pull_request::json::{unreadable, valid_oid};
+use crate::pull_request::json::unreadable;
 use crate::pull_request::text::clean;
 use crate::pull_request::time::duration_ms;
 
