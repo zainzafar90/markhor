@@ -60,5 +60,10 @@ async fn a_reply_draft_without_a_thread_is_refused_by_the_table() {
         [],
     );
 
-    assert!(refused.unwrap_err().to_string().contains("CHECK constraint"));
+    assert!(
+        refused
+            .unwrap_err()
+            .to_string()
+            .contains("CHECK constraint")
+    );
 }
