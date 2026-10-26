@@ -35,9 +35,9 @@ Source: wave 5 CLI management B4 and B8. Zeron instead runs Claude's OAuth itsel
 (`agent_accounts.rs:117-131,1601-1680`).
 
 B4 (Must). Account per chat. A new chat takes the project's default account, else the agent's default. The picker
-shows the account next to the model ("Claude · Work"). After the first turn the account is fixed, because the
-native session lives in that account's folder. Changing it later is "Continue in…" with the other account: a new
-linked chat with the brief (continue-in-agent B2 to B5).
+shows the account next to the model ("Claude · Work"). Changing the account later is a switch in the same chat
+(continue-in-agent B11): the native session lives in the old account's folder, so the new account starts its own
+session seeded with the brief, under a "Switched to Claude · Personal" divider.
 Source: T3 pins `instanceId` per thread and makes a new session with a handoff when homes differ
 (`t3code/packages/contracts/src/modelSelection.ts:10`; `t3code/apps/server/src/orchestration-v2/ProviderSessionTransitionPolicy.ts:16`).
 Zeron has one global live login per agent, swapped for everyone (`agent_accounts.rs:1120-1178`).
@@ -119,7 +119,7 @@ token broker (`CodexManagedRuntime.ts:22-136`). Each needs Zenro to hold credent
 ## Acceptance checklist
 - [ ] With no accounts added, every spawn's environment is byte-identical to today (B1).
 - [ ] An extra account's spawn sets only its one variable (B2); sign-in runs in the terminal with it (B3).
-- [ ] A chat's account is fixed after turn 1; changing it opens "Continue in…" (B4).
+- [ ] Changing a chat's account switches in the same chat with a divider and a fresh seeded session (B4).
 - [ ] Limits show per account; "Continue on Personal" appears on a limit end (B5).
 - [ ] Sign-out or remove never touches running chats; remove with chats is refused (B6).
 - [ ] A test asserts no Zenro code path opens a file named `.credentials.json` or `auth.json`.
