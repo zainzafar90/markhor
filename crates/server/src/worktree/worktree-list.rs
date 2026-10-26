@@ -12,9 +12,7 @@ use crate::project::row::find_project;
 use crate::store::handle::Store;
 use crate::worktree::reconcile::{LIVE_IN_PROJECT, reconcile_project};
 use crate::worktree::row::select_worktrees;
-use crate::worktree::status::status_of;
-
-const GIT_PARALLEL: usize = 8;
+use crate::worktree::status::{GIT_PARALLEL, status_of};
 
 /* with a project: reconciled first; without: as stored */
 pub async fn list_worktrees(
