@@ -60,6 +60,8 @@ pub mod schema_settings;
 pub mod schema_shared;
 #[path = "store-schema-stash.rs"]
 pub mod schema_stash;
+#[path = "store-schema-terminal.rs"]
+pub mod schema_terminal;
 #[path = "store-schema-turns.rs"]
 pub mod schema_turns;
 #[path = "store-schema-usage.rs"]

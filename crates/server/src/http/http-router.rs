@@ -49,6 +49,7 @@ use crate::http::settings_routes::post_settings;
 use crate::http::stash_routes::{
     get_stash, post_stash, post_stash_ack, post_stash_remove, post_stash_take,
 };
+use crate::http::terminal_routes::terminal_router;
 use crate::http::turn_diff_routes::turn_diff_router;
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
 use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
@@ -172,6 +173,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             get(get_warm_chats).post(post_warm_chats),
         )
         .merge(push_router())
+        .merge(terminal_router())
         .route("/events", get(get_events))
         .route("/peers", get(get_peers))
         .route(

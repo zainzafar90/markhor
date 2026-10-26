@@ -12,6 +12,7 @@ use crate::admin_cli::AdminCommand;
 use crate::project::paths::WorkspaceRoots;
 use crate::run::reconcile::RECONCILE_TIMEOUT;
 use crate::server_start::ServerConfig;
+use crate::terminal::config::TerminalConfig;
 
 #[derive(Debug, Parser)]
 #[command(name = "zenro", version, about = "Zenro server")]
@@ -83,6 +84,7 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         barriers,
         reconcile_timeout: RECONCILE_TIMEOUT,
         roots: workspace_roots(args.projects_root)?,
+        terminal: TerminalConfig::from_process(args.allow_public_bind),
     })
 }
 

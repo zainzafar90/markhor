@@ -13,6 +13,8 @@ use crate::dispatch::active_runs::ActiveRuns;
 use crate::project::paths::WorkspaceRoots;
 use crate::scripts::runner::ScriptRunner;
 use crate::store::lock::DataDirLock;
+use crate::terminal::config::TerminalConfig;
+use crate::terminal::registry::Terminals;
 use crate::warm::chats::WarmChats;
 
 pub struct ServerConfig {
@@ -24,6 +26,7 @@ pub struct ServerConfig {
     pub barriers: Arc<Barriers>,
     pub reconcile_timeout: Duration,
     pub roots: WorkspaceRoots,
+    pub terminal: TerminalConfig,
 }
 
 pub struct RunningServer {
@@ -38,5 +41,6 @@ pub struct RunningServer {
     pub(crate) warm: Arc<WarmChats>,
     pub(crate) reaper: JoinHandle<()>,
     pub(crate) scripts: ScriptRunner,
+    pub(crate) terminals: Terminals,
     pub(crate) _lock: DataDirLock,
 }

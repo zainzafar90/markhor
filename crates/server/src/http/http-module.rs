@@ -64,6 +64,12 @@ pub mod script_routes;
 pub mod settings_routes;
 #[path = "stash-routes.rs"]
 pub mod stash_routes;
+#[path = "terminal-io-routes.rs"]
+pub mod terminal_io_routes;
+#[path = "terminal-route-guard.rs"]
+pub mod terminal_route_guard;
+#[path = "terminal-routes.rs"]
+pub mod terminal_routes;
 #[path = "turn-diff-routes.rs"]
 pub mod turn_diff_routes;
 #[path = "usage-routes.rs"]

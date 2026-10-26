@@ -33,9 +33,14 @@ pub async fn attached_groups(tty: &str) -> Result<Vec<u32>, String> {
         .map_err(|_| "ps did not answer in time".to_owned())?
         .map_err(|error| format!("cannot run ps: {error}"))?;
 
+    Ok(parse_groups(&output.stdout))
+}
+
+/* group ids from ps, minus ours and the system's */
+fn parse_groups(stdout: &[u8]) -> Vec<u32> {
     /* SAFETY: reads our own group */
     let ours = unsafe { libc::getpgrp() };
-    let mut groups: Vec<u32> = String::from_utf8_lossy(&output.stdout)
+    let mut groups: Vec<u32> = String::from_utf8_lossy(stdout)
         .split_whitespace()
         .filter_map(|word| word.parse::<u32>().ok())
         .filter(|group| *group > 1 && libc::pid_t::try_from(*group).ok() != Some(ours))
@@ -44,7 +49,24 @@ pub async fn attached_groups(tty: &str) -> Result<Vec<u32>, String> {
     groups.sort_unstable();
     groups.dedup();
 
-    Ok(groups)
+    groups
+}
+
+/* for Drop: no runtime may be left to run the async one */
+pub fn attached_groups_now(tty: &str) -> Result<Vec<u32>, String> {
+    if !plain_tty(tty) {
+        return Err(format!("{tty:.32} is not a terminal name"));
+    }
+
+    let output = std::process::Command::new("ps")
+        .args(["-t", tty, "-o", "pgid="])
+        .env("LC_ALL", "C")
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .map_err(|error| format!("cannot run ps: {error}"))?;
+
+    Ok(parse_groups(&output.stdout))
 }
 
 /* hang up, then TERM, a grace and KILL, every group on the terminal */

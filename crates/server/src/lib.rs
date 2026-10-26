@@ -203,3 +203,4 @@ pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
 pub use server_start::{RunningServer, ServerConfig, StartError, start_server};
 pub use store::schema::SCHEMA_VERSION;
+pub use terminal::config::TerminalConfig;
