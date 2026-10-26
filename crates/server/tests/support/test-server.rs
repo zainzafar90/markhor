@@ -12,6 +12,8 @@ use zenro_contract::harness::Harness;
 use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
 
 use crate::support::client::Client;
+use crate::support::server_launch::Launch;
+use crate::support::terminal_world::test_terminal;
 
 enum Stop {
     Crash,
@@ -48,7 +50,7 @@ impl TestServer {
             dev_origins,
             web_dir,
             RECONCILE_TIMEOUT,
-            false,
+            Launch::plain(),
         )
     }
 
@@ -67,7 +69,7 @@ impl TestServer {
             Vec::new(),
             None,
             timeout,
-            false,
+            Launch::plain(),
         )
     }
 
@@ -86,7 +88,7 @@ impl TestServer {
             Vec::new(),
             None,
             RECONCILE_TIMEOUT,
-            false,
+            Launch::plain(),
         )
     }
 
@@ -97,7 +99,7 @@ impl TestServer {
         dev_origins: Vec<&'static str>,
         web_dir: Option<&Path>,
         reconcile_timeout: Duration,
-        allow_public_bind: bool,
+        launch: Launch,
     ) -> Self {
         let _ = tracing_subscriber::fmt()
             .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -122,7 +124,8 @@ impl TestServer {
             adapters,
             reconcile_timeout,
             roots: WorkspaceRoots::resolve(&home, None).unwrap(),
-            terminal: crate::support::terminal_world::test_terminal(&home, allow_public_bind),
+            terminal: test_terminal(&home, launch.allow_public_bind),
+            agent_cli: launch.agent_cli,
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()

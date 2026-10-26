@@ -97,6 +97,13 @@ export function actionItems(state: ActionState): PaletteItem[] {
       { keywords: "schedule timer cron recurring repeat later automation" },
     ),
     paletteItem(
+      "action:agents",
+      "Agent CLIs",
+      [],
+      { kind: "action", action: "agents" },
+      { keywords: "agents claude codex opencode pi install update version sign in login cli" },
+    ),
+    paletteItem(
       "action:settings",
       "Settings",
       [],

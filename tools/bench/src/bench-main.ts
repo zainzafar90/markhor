@@ -1,3 +1,4 @@
+import { agentsRun } from "./bench-agents.ts";
 import { checkpointsRun } from "./bench-checkpoints.ts";
 import { dictationRun } from "./bench-dictation.ts";
 import { replyCommentsRun } from "./bench-reply-comments.ts";
@@ -61,6 +62,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   terminal: terminalRun,
   "fan-out": fanOutRun,
   voice: voiceRun,
+  agents: agentsRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {

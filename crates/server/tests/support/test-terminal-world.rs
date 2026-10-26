@@ -11,6 +11,7 @@ use zenro_server::{Adapters, RECONCILE_TIMEOUT, TerminalConfig};
 use crate::support::client::Client;
 use crate::support::hub::{dir, zenro};
 use crate::support::server::TestServer;
+use crate::support::server_launch::Launch;
 use crate::support::terminal::{Shell, Watch};
 
 pub fn server(root: &tempfile::TempDir) -> TestServer {
@@ -144,7 +145,7 @@ impl TestServer {
             Vec::new(),
             None,
             RECONCILE_TIMEOUT,
-            true,
+            Launch::public_bind(),
         )
     }
 }

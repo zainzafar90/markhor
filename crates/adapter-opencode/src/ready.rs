@@ -10,8 +10,8 @@ const INFO_PATH: &str = "/api/info";
 const HEALTH_POLL: Duration = Duration::from_millis(150);
 const HEALTH_PROBE: Duration = Duration::from_secs(2);
 /* the /api wire Zenro speaks */
-const MINIMUM: AgentVersion = AgentVersion::new(2, 0, 0);
-const UPGRADE: &str = "run `opencode upgrade`";
+pub const MINIMUM: AgentVersion = AgentVersion::new(2, 0, 0);
+pub const UPGRADE: &str = "run `opencode upgrade`";
 
 pub async fn wait_ready(live: &Live, limit: Duration) -> Result<(), String> {
     let deadline = Instant::now() + limit;

@@ -78,3 +78,4 @@ mod wire;
 pub use adapter::{OpenCodeAdapter, Timeouts};
 pub use launch::BINARY_ENV;
 pub use prompt_id::prompt_message_id;
+pub use ready::{MINIMUM as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};

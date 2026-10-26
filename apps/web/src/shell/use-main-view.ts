@@ -5,6 +5,7 @@ export type MainView =
   | { kind: "worktrees"; envKey: string; projectId: string | null }
   | { kind: "usage"; envKey: string }
   | { kind: "schedule"; envKey: string }
+  | { kind: "agents"; envKey: string }
   | { kind: "compare"; envKey: string; groupId: string }
   | { kind: "prs"; envKey: string; projectId: string }
   | { kind: "archived" };
@@ -42,6 +43,10 @@ export function parseMainView(joined: string): MainView {
     return { kind: "schedule", envKey: env };
   }
 
+  if (view === "agents" && env !== "") {
+    return { kind: "agents", envKey: env };
+  }
+
   if (view === "compare" && env !== "" && group !== "") {
     return { kind: "compare", envKey: env, groupId: group };
   }
@@ -67,6 +72,7 @@ export function useMainView(): [MainView, (view: MainView) => void] {
       next.kind === "worktrees" ||
       next.kind === "usage" ||
       next.kind === "schedule" ||
+      next.kind === "agents" ||
       next.kind === "compare" ||
       next.kind === "prs"
     ) {

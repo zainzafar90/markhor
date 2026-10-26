@@ -1,3 +1,4 @@
+import { AGENT_CLI_READERS } from "./agent-cli-fixture-kit.ts";
 import { ATTACHMENT_OPTIONAL, ATTACHMENT_READERS } from "./attachment-fixture-kit.ts";
 import { readBlock } from "./block-contract.ts";
 import { CHAT_GROUP_OPTIONAL, CHAT_GROUP_READERS } from "./chat-group-fixture-kit.ts";
@@ -124,6 +125,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...SCHEDULE_READERS,
   ...CHAT_GROUP_READERS,
   ...TERMINAL_READERS,
+  ...AGENT_CLI_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
