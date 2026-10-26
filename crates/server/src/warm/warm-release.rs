@@ -6,7 +6,8 @@ use zenro_contract::ids::ConversationId;
 use zenro_contract::warm::{WarmRelease, released};
 
 use crate::store::handle::Store;
-use crate::warm::chats::{WarmChats, lock};
+use crate::sync::poison_lock::lock;
+use crate::warm::chats::WarmChats;
 use crate::warm::policy::WarmEntry;
 use crate::warm::store::{WarmProcess, forget_warm};
 

@@ -5,7 +5,8 @@ use std::time::{Duration, Instant};
 use tokio::sync::watch;
 use zenro_contract::ids::ConversationId;
 
-use crate::warm::chats::{WarmChats, lock};
+use crate::sync::poison_lock::lock;
+use crate::warm::chats::WarmChats;
 use crate::warm::policy::{Victim, idle_past};
 
 const REAP_EVERY: Duration = Duration::from_secs(30);

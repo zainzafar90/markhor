@@ -10,6 +10,7 @@ use zenro_contract::reply::ErrorCode;
 use crate::dispatch::folder_identity::folder_identity;
 use crate::dispatch::folder_run_active::shares_folder;
 use crate::op_error::OpError;
+use crate::sync::poison_lock::lock;
 
 /* folders where a git action runs; the queue skips them */
 pub struct FolderLocks {
@@ -120,10 +121,7 @@ impl FolderLocks {
     }
 
     fn lock(&self) -> MutexGuard<'_, HashSet<String>> {
-        match self.held.lock() {
-            Ok(held) => held,
-            Err(poisoned) => poisoned.into_inner(),
-        }
+        lock(&self.held)
     }
 }
 
