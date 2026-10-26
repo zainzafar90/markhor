@@ -3,7 +3,8 @@ import { appendFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { openRepoChat, sendText } from "./bench-api.ts";
+import { sendText } from "./bench-api.ts";
+import { openRepoChat } from "./bench-project-api.ts";
 import { makeRepo } from "./bench-repo.ts";
 import { gitIn } from "./bench-world.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";

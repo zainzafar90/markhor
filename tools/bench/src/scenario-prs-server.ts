@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 
-import { openProject } from "./bench-api.ts";
+import { openProject } from "./bench-project-api.ts";
 import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { gitIn, seedReadmeRepo, withHomeServer } from "./bench-world.ts";
 import { installFakeGh, type FakeGh } from "./scenario-prs-data.ts";

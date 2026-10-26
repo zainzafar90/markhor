@@ -1,7 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { call, openChat, openProject, sendText } from "./bench-api.ts";
+import { call, sendText } from "./bench-api.ts";
+import { openChat, openProject } from "./bench-project-api.ts";
 import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { gitIn, withHomeServer } from "./bench-world.ts";
 import { readHandle, type McpHandle } from "./scenario-mcp-client.ts";

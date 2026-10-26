@@ -1,7 +1,7 @@
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { openRepoChat } from "./bench-api.ts";
+import { openRepoChat } from "./bench-project-api.ts";
 import { withServer, type ZenroServer } from "./bench-server.ts";
 import { playTurns, withHomeRepo } from "./scenario-checkpoints.ts";
 import type { Artifacts } from "./bench-server.ts";
