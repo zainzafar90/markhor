@@ -1,5 +1,6 @@
 import { FIRST_CHUNK_GZIP_BASELINE, type LazyChunk } from "./bench-rich-bundle.ts";
-import { atMost, KIB, noLongTasks, within, type Gate } from "./bench-gate-builders.ts";
+import { atMost, KIB, kib, noLongTasks, within, type Gate } from "./bench-gate-builders.ts";
+import { counted, plainGate } from "./bench-gate-counts.ts";
 import { fpsGate } from "./bench-gates.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import type { RichResult } from "./scenario-rich-types.ts";
@@ -11,30 +12,15 @@ const DRAW_P95_MS = 500;
 const FORMULA_TOTAL_MS = 400;
 const FORMULA_EACH_MS = 2;
 
-function count(name: string, target: number, value: number, kind: "equal" | "atMost"): Gate {
-  const pass = kind === "equal" ? value === target : atMost(value, target);
-
-  return {
-    scenario: "S33",
-    name,
-    target: `${kind === "equal" ? "" : "≤ "}${target}`,
-    measured: String(value),
-    value,
-    kind: "plain",
-    pass,
-  };
-}
-
 function size(name: string, amount: number, limit: number): Gate {
-  return {
-    scenario: "S33",
+  return plainGate(
+    "S33",
     name,
-    target: `≤ ${limit} KiB`,
-    measured: `${amount.toFixed(2)} KiB`,
-    value: amount,
-    kind: "plain",
-    pass: atMost(amount, limit),
-  };
+    `≤ ${limit} KiB`,
+    `${amount.toFixed(2)} KiB`,
+    amount,
+    atMost(amount, limit),
+  );
 }
 
 export function richGates(result: RichResult): Gate[] {
@@ -42,7 +28,13 @@ export function richGates(result: RichResult): Gate[] {
   const growthKib = (bundle.entryGzipBytes - FIRST_CHUNK_GZIP_BASELINE) / KIB;
 
   return [
-    count("Diagram, math and image code in the first load, files", 0, bundle.leaks.length, "equal"),
+    counted(
+      "S33",
+      "Diagram, math and image code in the first load, files",
+      0,
+      bundle.leaks.length,
+      "equal",
+    ),
     size("First chunk growth, gzip, all rich-reply glue", growthKib, FIRST_CHUNK_GLUE_KIB),
     within(
       "S33",
@@ -50,28 +42,33 @@ export function richGates(result: RichResult): Gate[] {
       draws.warmMs,
       DRAW_P95_MS,
     ),
-    count("Diagrams that failed or never finished", 0, draws.failed + draws.stuck, "equal"),
+    counted(
+      "S33",
+      "Diagrams that failed or never finished",
+      0,
+      draws.failed + draws.stuck,
+      "equal",
+    ),
     noLongTasks("S33", "Main-thread tasks > 50 ms while drawing", draws.longTasks),
-    {
-      scenario: "S33",
-      name: `${formulas.count} inline formulas drawn, total (math chunk and worker warm)`,
-      target: `≤ ${FORMULA_TOTAL_MS} ms`,
-      measured: `${formulas.warmMs.toFixed(0)} ms`,
-      value: formulas.warmMs,
-      kind: "plain",
-      pass: atMost(formulas.warmMs, FORMULA_TOTAL_MS),
-    },
-    {
-      scenario: "S33",
-      name: "One inline formula, mean",
-      target: `≤ ${FORMULA_EACH_MS} ms`,
-      measured: `${(formulas.warmMs / formulas.count).toFixed(2)} ms`,
-      value: formulas.warmMs / formulas.count,
-      kind: "plain",
-      pass: atMost(formulas.warmMs / formulas.count, FORMULA_EACH_MS),
-    },
+    plainGate(
+      "S33",
+      `${formulas.count} inline formulas drawn, total (math chunk and worker warm)`,
+      `≤ ${FORMULA_TOTAL_MS} ms`,
+      `${formulas.warmMs.toFixed(0)} ms`,
+      formulas.warmMs,
+      atMost(formulas.warmMs, FORMULA_TOTAL_MS),
+    ),
+    plainGate(
+      "S33",
+      "One inline formula, mean",
+      `≤ ${FORMULA_EACH_MS} ms`,
+      `${(formulas.warmMs / formulas.count).toFixed(2)} ms`,
+      formulas.warmMs / formulas.count,
+      atMost(formulas.warmMs / formulas.count, FORMULA_EACH_MS),
+    ),
     noLongTasks("S33", "Main-thread tasks > 50 ms while 200 formulas draw", formulas.longTasks),
-    count(
+    counted(
+      "S33",
       `Diagram re-renders during a ${stream.seconds} s stream at 100 deltas/s`,
       0,
       stream.rendersAfter - stream.rendersBefore,
@@ -79,27 +76,29 @@ export function richGates(result: RichResult): Gate[] {
     ),
     fpsGate("S33", `Scroll FPS with ${scroll.diagrams} diagrams, average`, scroll.fps),
     noLongTasks("S33", "Long tasks > 50 ms scrolling the diagram chat", scroll.longTasks),
-    {
-      scenario: "S33",
-      name: "Remote images mounted as a chip, not loaded (rows in view)",
-      target: "≥ 1",
-      measured: String(network.chips),
-      value: network.chips,
-      kind: "plain",
-      pass: network.chips >= 1,
-    },
-    count(
+    plainGate(
+      "S33",
+      "Remote images mounted as a chip, not loaded (rows in view)",
+      "≥ 1",
+      String(network.chips),
+      network.chips,
+      network.chips >= 1,
+    ),
+    counted(
+      "S33",
       `Requests to other hosts, ${network.images} remote images rendered and scrolled`,
       0,
       network.beforeTap,
       "equal",
     ),
-    count("Requests to other hosts after one tap on one chip", 1, network.afterTap, "equal"),
+    counted(
+      "S33",
+      "Requests to other hosts after one tap on one chip",
+      1,
+      network.afterTap,
+      "equal",
+    ),
   ];
-}
-
-function kib(bytes: number): string {
-  return `${(bytes / KIB).toFixed(1)} KiB`;
 }
 
 function chunkNote(chunk: LazyChunk): Note {

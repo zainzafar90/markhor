@@ -1,4 +1,5 @@
 import { atMost, within, type Gate } from "./bench-gate-builders.ts";
+import { counted, plainGate } from "./bench-gate-counts.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import type { ReplyCommentsResult } from "./scenario-reply-comments.ts";
 
@@ -10,10 +11,6 @@ const raw = (samples: ReplyCommentsResult["selection"]): number[] =>
 const aligned = (samples: ReplyCommentsResult["keys"]): number[] =>
   samples.map((sample) => sample.alignedMs);
 
-function countGate(name: string, target: string, value: number, pass: boolean): Gate {
-  return { scenario: "S24", name, target, measured: String(value), value, kind: "plain", pass };
-}
-
 /* S24 from the wave 3 reply comments spec */
 export function replyCommentGates(result: ReplyCommentsResult): Gate[] {
   return [
@@ -23,26 +20,26 @@ export function replyCommentGates(result: ReplyCommentsResult): Gate[] {
       raw(result.selection),
       50,
     ),
-    {
-      scenario: "S24",
-      name: "One selectionchange outside a reply (caret in the composer)",
-      target: `≤ ${IDLE_EVENT_MS} ms`,
-      measured: `${result.idleEventMs.toFixed(4)} ms`,
-      value: result.idleEventMs,
-      kind: "plain",
-      pass: atMost(result.idleEventMs, IDLE_EVENT_MS),
-    },
+    plainGate(
+      "S24",
+      "One selectionchange outside a reply (caret in the composer)",
+      `≤ ${IDLE_EVENT_MS} ms`,
+      `${result.idleEventMs.toFixed(4)} ms`,
+      result.idleEventMs,
+      atMost(result.idleEventMs, IDLE_EVENT_MS),
+    ),
     within(
       "S24",
       "Keystroke → paint p95, 20 comments in the tray (S11 path), frame-aligned",
       aligned(result.keys),
       16,
     ),
-    countGate(
+    counted(
+      "S24",
       `Popover mounts or unmounts across a ${result.streamSeconds} s stream with a live selection`,
-      `≤ ${STREAM_MUTATIONS}`,
+      STREAM_MUTATIONS,
       result.streamMutations,
-      result.streamMutations <= STREAM_MUTATIONS,
+      "atMost",
     ),
   ];
 }
