@@ -50,6 +50,8 @@ export type PanelControls = {
   closePr(): void;
   openFiles(): void;
   closeFiles(): void;
+  openTab(tab: PanelTab): void;
+  closeTab(tab: PanelTab): void;
   close(): void;
 };
 
@@ -83,6 +85,8 @@ export function usePanelState(width: PanelWidth): PanelControls {
     closePr: closeTab("pr"),
     openFiles: openTab("files"),
     closeFiles: closeTab("files"),
+    openTab: (tab) => apply({ open: tab }),
+    closeTab: (tab) => apply({ close: tab }),
     close: () => apply("close"),
   };
 }

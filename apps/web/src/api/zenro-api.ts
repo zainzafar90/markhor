@@ -39,6 +39,7 @@ import type { PrWriteApi } from "../pull-requests/pr-write-api.ts";
 import type { QueueApi } from "../queue/queue-api.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
+import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
 import type { WorkspaceApi } from "./workspace-api.ts";
@@ -66,6 +67,7 @@ export type ZenroApi = WorkspaceApi &
   PrWriteApi &
   QueueApi &
   ScriptsApi &
+  TerminalApi &
   FilesApi &
   FileEditorApi &
   FindApi &
