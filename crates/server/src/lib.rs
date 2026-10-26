@@ -131,6 +131,9 @@ mod store;
 #[path = "sync/sync-module.rs"]
 mod sync;
 
+#[path = "terminal/terminal-module.rs"]
+mod terminal;
+
 #[path = "todo/todo-module.rs"]
 mod todo;
 

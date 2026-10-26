@@ -6,6 +6,7 @@ import { CloseIcon } from "../art/icon.tsx";
 import { ContextCard } from "../context/context-card.tsx";
 import { useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
+import type { PanelTab } from "../shell/panel-memory.ts";
 import { ScriptsCard } from "../scripts/scripts-card.tsx";
 import { worktreesQuery } from "../worktrees/use-worktrees.ts";
 import { ChangesCard } from "./changes-card.tsx";
@@ -19,6 +20,7 @@ export function SessionPanel(props: {
   onOpenDiff(): void;
   onOpenPr(): void;
   onOpenFiles(): void;
+  onOpenTab(tab: PanelTab): void;
   onClose(): void;
 }): ReactElement {
   const session = useAppSession();
@@ -47,6 +49,9 @@ export function SessionPanel(props: {
         <h2 className="label">Session</h2>
         <button type="button" className="button small" onClick={props.onOpenFiles}>
           Files
+        </button>
+        <button type="button" className="button small" onClick={() => props.onOpenTab("terminal")}>
+          Terminal
         </button>
         <button
           type="button"
