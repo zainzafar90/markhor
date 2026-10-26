@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
-use clap::{Args, Subcommand};
+use clap::{Args, Subcommand, ValueEnum};
 
-use crate::access::device_store::{list_devices, mint_device, revoke_device};
+use crate::access::device_store::{list_devices, mint_device, revoke_device, set_device_terminal};
 use crate::serve_cli::resolve_data_dir;
 
 #[derive(Debug, Subcommand)]
@@ -13,6 +13,22 @@ pub enum DeviceCommand {
     List(DeviceListArgs),
     #[command(about = "Revoke a device; its requests and streams stop")]
     Revoke(DeviceRevokeArgs),
+    #[command(about = "Turn a shell in the browser on or off for one device (off by default)")]
+    Terminal(DeviceTerminalArgs),
+}
+
+#[derive(Debug, Clone, Copy, ValueEnum)]
+pub enum Switch {
+    On,
+    Off,
+}
+
+#[derive(Debug, Args)]
+pub struct DeviceTerminalArgs {
+    pub device_id: String,
+    pub state: Switch,
+    #[arg(long)]
+    pub data_dir: Option<PathBuf>,
 }
 
 #[derive(Debug, Args)]
@@ -46,8 +62,11 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
                 .iter()
                 .map(|device| {
                     format!(
-                        "{}\t{}\tsince {}",
-                        device.device_id, device.name, device.created_at_unix
+                        "{}\t{}\tsince {}\tterminal {}",
+                        device.device_id,
+                        device.name,
+                        device.created_at_unix,
+                        if device.terminal { "on" } else { "off" }
                     )
                 })
                 .collect();
@@ -57,6 +76,20 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
             } else {
                 lines.join("\n")
             })
+        }
+        DeviceCommand::Terminal(args) => {
+            let enabled = matches!(args.state, Switch::On);
+            let data_dir = resolve_data_dir(args.data_dir)?;
+
+            if set_device_terminal(&data_dir, &args.device_id, enabled)? {
+                Ok(format!(
+                    "terminal {} for device {}",
+                    if enabled { "on" } else { "off" },
+                    args.device_id
+                ))
+            } else {
+                Err(format!("no device with id {}", args.device_id))
+            }
         }
         DeviceCommand::Revoke(args) => {
             if revoke_device(&resolve_data_dir(args.data_dir)?, &args.device_id)? {

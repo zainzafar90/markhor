@@ -6,6 +6,7 @@ const RUN_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 const WARM_DRAIN_TIMEOUT: Duration = Duration::from_secs(15);
 const SCRIPT_DRAIN_TIMEOUT: Duration = Duration::from_secs(30);
+const TERMINAL_DRAIN_TIMEOUT: Duration = Duration::from_secs(20);
 
 impl RunningServer {
     pub fn token(&self) -> &str {
@@ -54,6 +55,13 @@ impl RunningServer {
             .is_err()
         {
             tracing::warn!("scripts did not stop in time; parent-death cleanup remains armed");
+        }
+
+        if tokio::time::timeout(TERMINAL_DRAIN_TIMEOUT, self.terminals.drain())
+            .await
+            .is_err()
+        {
+            tracing::warn!("terminals did not stop in time; boot sweeps their groups");
         }
 
         if self.reaper.await.is_err() {

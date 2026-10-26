@@ -146,3 +146,21 @@ test("toggle from the PR tab shows the panel, as the header button promises", ()
 
   assert.equal(paneAt(state, "wide"), "panel");
 });
+
+test("the terminal opens and closes through the same actions as the other tabs", () => {
+  const opened = run(FRESH, [["wide", { open: "terminal" }]]);
+  const closed = run(opened, [["wide", { close: "terminal" }]]);
+
+  assert.equal(paneAt(opened, "wide"), "terminal");
+  assert.equal(paneAt(closed, "wide"), "panel");
+});
+
+test("opening the terminal replaces the Files tab and toggle returns to the panel", () => {
+  const state = run(FRESH, [
+    ["wide", { open: "files" }],
+    ["wide", { open: "terminal" }],
+  ]);
+
+  assert.equal(paneAt(state, "wide"), "terminal");
+  assert.equal(paneAt(run(state, [["wide", "toggle"]]), "wide"), "panel");
+});

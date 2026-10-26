@@ -104,6 +104,7 @@ mod session_window;
 mod stderr_redact;
 #[path = "stderr-tail.rs"]
 pub mod stderr_tail;
+pub mod terminal;
 pub mod timeline;
 #[path = "todo-list.rs"]
 pub mod todo_list;

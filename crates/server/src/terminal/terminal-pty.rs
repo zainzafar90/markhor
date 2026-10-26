@@ -1,0 +1,150 @@
+use std::io;
+use std::os::fd::{AsRawFd, OwnedFd};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use tokio::io::unix::AsyncFd;
+
+use crate::process::stop::signal_group;
+use crate::terminal::end::attached_groups_now;
+use crate::terminal::pty_open::winsize;
+pub use crate::terminal::pty_open::{Launch, open_pty};
+
+const WRITE_DEADLINE: Duration = Duration::from_secs(2);
+
+/* the shell leads its own session and process group */
+pub struct Pty {
+    pub(super) master: AsyncFd<OwnedFd>,
+    /* set once the shell and its jobs are confirmed gone */
+    pub(super) ended: AtomicBool,
+    pub group: u32,
+    /* name as ps -t takes it, without /dev/ */
+    pub tty: String,
+}
+
+#[derive(Debug)]
+pub enum WriteError {
+    Stalled,
+    Io(io::Error),
+}
+
+impl Pty {
+    /* Ok(0) or an error means the shell side is closed */
+    pub async fn read(&self, buffer: &mut [u8]) -> io::Result<usize> {
+        loop {
+            let mut ready = self.master.readable().await?;
+            let result = ready.try_io(|fd| {
+                /* SAFETY: buffer is valid for its length */
+                let count =
+                    unsafe { libc::read(fd.as_raw_fd(), buffer.as_mut_ptr().cast(), buffer.len()) };
+
+                usize::try_from(count).map_err(|_| io::Error::last_os_error())
+            });
+
+            if let Ok(result) = result {
+                return result;
+            }
+        }
+    }
+
+    pub async fn write_all(&self, bytes: &[u8]) -> Result<(), WriteError> {
+        match tokio::time::timeout(WRITE_DEADLINE, self.write_loop(bytes)).await {
+            Ok(result) => result.map_err(WriteError::Io),
+            Err(_) => Err(WriteError::Stalled),
+        }
+    }
+
+    async fn write_loop(&self, mut bytes: &[u8]) -> io::Result<()> {
+        while !bytes.is_empty() {
+            let mut ready = self.master.writable().await?;
+            let result = ready.try_io(|fd| {
+                /* SAFETY: bytes is valid for its length */
+                let count =
+                    unsafe { libc::write(fd.as_raw_fd(), bytes.as_ptr().cast(), bytes.len()) };
+
+                usize::try_from(count).map_err(|_| io::Error::last_os_error())
+            });
+
+            if let Ok(written) = result {
+                bytes = &bytes[written?..];
+            }
+        }
+
+        Ok(())
+    }
+
+    pub fn resize(&self, cols: u16, rows: u16) -> Result<(), String> {
+        let size = winsize(cols, rows);
+
+        /* SAFETY: size outlives the call */
+        let result = unsafe { libc::ioctl(self.master.as_raw_fd(), libc::TIOCSWINSZ as _, &size) };
+
+        if result < 0 {
+            return Err(format!("cannot resize: {}", io::Error::last_os_error()));
+        }
+
+        Ok(())
+    }
+
+    /* something other than the shell holds the foreground */
+    pub fn is_busy(&self) -> Result<bool, String> {
+        /* SAFETY: a query on the master we own */
+        let foreground = unsafe { libc::tcgetpgrp(self.master.as_raw_fd()) };
+
+        if foreground < 0 {
+            return Err(format!(
+                "cannot read the foreground: {}",
+                io::Error::last_os_error()
+            ));
+        }
+
+        Ok(i64::from(foreground) != i64::from(self.group))
+    }
+
+    /* the last resort when nothing waits for the grace */
+    pub fn kill_group_now(&self) {
+        let Ok(pgid) = libc::pid_t::try_from(self.group) else {
+            return;
+        };
+
+        if let Err(error) = signal_group(pgid, libc::SIGKILL) {
+            tracing::warn!(group = self.group, %error, "terminal group not killed");
+        }
+    }
+}
+
+impl Pty {
+    pub fn mark_ended(&self) {
+        self.ended.store(true, Ordering::Relaxed);
+    }
+}
+
+/* the shell is not killed by its Child, so jobs are still listed */
+impl Drop for Pty {
+    fn drop(&mut self) {
+        if self.ended.load(Ordering::Relaxed) {
+            return;
+        }
+
+        let jobs = attached_groups_now(&self.tty).unwrap_or_else(|error| {
+            tracing::warn!(group = self.group, %error, "terminal jobs not listed on drop");
+
+            Vec::new()
+        });
+
+        for pgid in jobs
+            .into_iter()
+            .filter_map(|g| libc::pid_t::try_from(g).ok())
+        {
+            if let Err(error) = signal_group(pgid, libc::SIGKILL) {
+                tracing::warn!(pgid, %error, "terminal job group not killed on drop");
+            }
+        }
+
+        self.kill_group_now();
+    }
+}
+
+#[cfg(test)]
+#[path = "terminal-pty-tests.rs"]
+mod tests;

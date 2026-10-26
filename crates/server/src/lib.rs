@@ -124,6 +124,9 @@ mod store;
 #[path = "sync/sync-module.rs"]
 mod sync;
 
+#[path = "terminal/terminal-module.rs"]
+mod terminal;
+
 #[path = "todo/todo-module.rs"]
 mod todo;
 
@@ -185,11 +188,13 @@ mod server_start_bind;
 mod server_start_data_dir;
 #[path = "server-start-error.rs"]
 mod server_start_error;
+#[path = "server-start-types.rs"]
+mod server_start_types;
 
 pub use adapter_select::{Adapters, select_adapters};
 pub use admin_cli::{AdminCommand, run_admin};
 pub use project::paths::WorkspaceRoots;
 pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
-pub use server_start::{RunningServer, ServerConfig, StartError, start_server};
+pub use server_start::{RunningServer, ServerConfig, StartError, TerminalConfig, start_server};
 pub use store::schema::SCHEMA_VERSION;

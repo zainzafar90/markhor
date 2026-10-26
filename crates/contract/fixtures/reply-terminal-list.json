@@ -1,0 +1,23 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "terminals": [
+    {
+      "terminal_id": "01920000-0000-7000-8000-00000000d101",
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "cols": 120,
+      "rows": 40,
+      "busy": true,
+      "started_at": "2026-10-26T09:00:00.000Z",
+      "ended": null
+    },
+    {
+      "terminal_id": "01920000-0000-7000-8000-00000000d102",
+      "conversation_id": "01920000-0000-7000-8000-00000000c001",
+      "cols": 80,
+      "rows": 24,
+      "busy": false,
+      "started_at": "2026-10-26T08:00:00.000Z",
+      "ended": { "reason": "exited", "exit_code": 0 }
+    }
+  ]
+}

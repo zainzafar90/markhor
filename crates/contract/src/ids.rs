@@ -39,6 +39,7 @@ uuid_id!(AttachmentId);
 uuid_id!(ScheduleTaskId);
 uuid_id!(ScheduleRunId);
 uuid_id!(GroupId);
+uuid_id!(TerminalId);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]

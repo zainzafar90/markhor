@@ -90,6 +90,7 @@ pub async fn post_archive(
     .map_err(|error| ApiError::from_op(env, error))?;
 
     app.warm.release(conversation_id, None).await;
+    app.terminals.end_chat(conversation_id);
     tracing::info!(%conversation_id, replayed = reply.replayed, "conversation archived");
 
     Ok((StatusCode::OK, Json(reply)))
