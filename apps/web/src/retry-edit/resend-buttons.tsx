@@ -1,0 +1,112 @@
+import type { ReactElement } from "react";
+import { createPortal } from "react-dom";
+
+import { Icon } from "../art/icon.tsx";
+import type { Block } from "../contract/block-contract.ts";
+import { useFlash } from "../markdown/use-flash.ts";
+import { resendCopy } from "../rewind/rewind-copy.ts";
+import { RewindDialog } from "../rewind/rewind-dialog.tsx";
+import { useChatGate } from "../rewind/use-chat-gate.ts";
+import { useActiveRunId } from "../transcript/transcript-hooks.ts";
+import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { resendGate, type ResendKind } from "./resend-route.ts";
+import type { Resend } from "./use-resend.ts";
+
+type UserBlock = Extract<Block, { kind: "user_text" }>;
+
+const LABEL: Record<ResendKind, string> = { retry: "Retry", edit: "Edit" };
+
+function KindIcon(props: { kind: ResendKind }): ReactElement {
+  return (
+    <Icon size={14}>
+      {props.kind === "retry" ? (
+        <>
+          <path d="M21 12a9 9 0 1 1-3-6.7" />
+          <path d="M21 4v5h-5" />
+        </>
+      ) : (
+        <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+      )}
+    </Icon>
+  );
+}
+
+export function ResendButtons(props: {
+  store: TranscriptStore;
+  block: UserBlock;
+  resend: Resend;
+  editing: boolean;
+  onEdit(): void;
+}): ReactElement | null {
+  const { store, block, resend } = props;
+  const [note, say] = useFlash<string>();
+  const activeRun = useActiveRunId(store) !== null;
+  const chatGate = useChatGate(store, activeRun);
+  const retry = resendGate(block, "retry");
+  const edit = resendGate(block, "edit");
+
+  if (retry.kind === "hidden") {
+    return null;
+  }
+
+  function reasonFor(kind: ResendKind): string | null {
+    const gate = kind === "retry" ? retry : edit;
+
+    if (chatGate !== null) {
+      return chatGate;
+    }
+
+    return gate.kind === "off" ? gate.reason : null;
+  }
+
+  function button(kind: ResendKind, run: () => void): ReactElement {
+    const reason = reasonFor(kind);
+    const busy = resend.state.kind === "checking";
+
+    return (
+      <button
+        type="button"
+        className="message-row-button"
+        aria-label={LABEL[kind]}
+        aria-disabled={reason !== null || busy || undefined}
+        aria-busy={(kind === "retry" && busy) || undefined}
+        title={reason ?? LABEL[kind]}
+        onClick={() => {
+          if (reason !== null) {
+            say(reason);
+          } else if (!busy) {
+            run();
+          }
+        }}
+      >
+        <KindIcon kind={kind} />
+        {LABEL[kind]}
+      </button>
+    );
+  }
+
+  return (
+    <>
+      {button("retry", () => resend.start(null))}
+      {button("edit", props.onEdit)}
+      {note !== null && <span className="message-row-note">{note}</span>}
+      {resend.state.kind === "failed" && !props.editing && (
+        <span className="message-error" role="alert">
+          {resend.state.message}
+        </span>
+      )}
+      {resend.state.kind === "confirm" &&
+        createPortal(
+          <RewindDialog
+            store={store}
+            blockId={block.block_id}
+            copy={resendCopy(props.editing ? "Send the edited message" : "Retry this turn")}
+            prepared={resend.state.prepared}
+            onRewound={resend.afterRewind(resend.state.text)}
+            onClose={resend.close}
+          />,
+          document.body,
+        )}
+    </>
+  );
+}

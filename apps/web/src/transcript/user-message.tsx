@@ -1,12 +1,15 @@
-import { lazy, Suspense, useRef, type ReactElement } from "react";
+import { lazy, Suspense, useRef, useState, type ReactElement } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import type { CommandStatus } from "../contract/command-contract.ts";
 import { MessageAttachments } from "../attachments/message-attachments.tsx";
 import { QueuedMessage } from "../queue/queued-message.tsx";
+import { ResendButtons } from "../retry-edit/resend-buttons.tsx";
+import { useResend } from "../retry-edit/use-resend.ts";
 import { UserBubbleText } from "../reply-comments/reply-comment-list.tsx";
 import { isSteerStatus } from "../steer/steer-status.ts";
 import { MessageActionRow } from "./message-action-row.tsx";
+import { MessageEditBox } from "./message-edit-box.tsx";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UnknownActions } from "./unknown-actions.tsx";
 import { useIsNewestPrompt } from "./use-newest-prompt.ts";
@@ -45,6 +48,8 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
   const message = useRef<HTMLElement>(null);
   const reveal = useTapReveal(message);
   const newest = useIsNewestPrompt(store, block.block_id);
+  const resend = useResend(store, block.block_id);
+  const [editing, setEditing] = useState(false);
 
   return (
     <article
@@ -55,7 +60,21 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
       data-status={block.status}
     >
       {files.length > 0 && <MessageAttachments refs={files} />}
-      {(block.text !== "" || files.length === 0) && (
+      {editing && (
+        <MessageEditBox
+          initial={block.text}
+          label="Edit message"
+          sendLabel="Send"
+          busy={resend.state.kind === "checking"}
+          error={resend.state.kind === "failed" ? resend.state.message : null}
+          onSend={resend.start}
+          onCancel={() => {
+            resend.close();
+            setEditing(false);
+          }}
+        />
+      )}
+      {!editing && (block.text !== "" || files.length === 0) && (
         <div className="user-bubble" data-find-text="" onPointerUp={reveal.onBubblePointerUp}>
           {block.text ? (
             <UserBubbleText store={store} blockId={block.block_id} text={block.text} />
@@ -69,7 +88,15 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
         store={store}
         block={block}
         shown={newest || reveal.open}
-      />
+      >
+        <ResendButtons
+          store={store}
+          block={block}
+          resend={resend}
+          editing={editing}
+          onEdit={() => setEditing(true)}
+        />
+      </MessageActionRow>
       {(label || steer) && (
         <div className="message-meta">
           {steer && <span className="steer-marker">Steer</span>}

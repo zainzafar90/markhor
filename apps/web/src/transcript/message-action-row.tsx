@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactElement } from "react";
+import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "react";
 
 import type { Block } from "../contract/block-contract.ts";
 import { exactTime } from "../conversations/relative-time.ts";
@@ -18,6 +18,8 @@ export function MessageActionRow(props: {
   block: UserBlock;
   /* the newest prompt, or tapped open on a phone */
   shown: boolean;
+  /* retry and edit, ahead of copy */
+  children?: ReactNode;
 }): ReactElement {
   const { block } = props;
   const label = useMessageTime(block.sent_at);
@@ -41,6 +43,7 @@ export function MessageActionRow(props: {
           {label}
         </time>
       )}
+      {props.children}
       <MessageCopyButton text={block.text} />
       <BookmarkButton
         conversationId={props.conversationId}
