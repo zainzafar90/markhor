@@ -6,8 +6,9 @@ use tokio::sync::watch;
 use zenro_contract::ids::ScriptRunId;
 
 use crate::process::marker::read_start_marker;
+use crate::process::stop::end_group;
 use crate::scripts::output::OutputTail;
-use crate::scripts::process::{Ending, ScriptJob, drain, end_group, terminate};
+use crate::scripts::process::{Ending, ScriptJob, drain, terminate};
 use crate::scripts::run_row::{record_group, save_output};
 use crate::scripts::runner::ScriptRunner;
 

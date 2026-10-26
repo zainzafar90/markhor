@@ -1,10 +1,10 @@
-use std::process::Stdio;
+use std::process::{Command as StdCommand, Stdio};
 use std::time::Duration;
 
 use tokio::process::Command;
 
-use crate::process::stop::{group_alive, signal_group};
-use crate::scripts::process::end_group;
+use crate::process::group_run::group_std;
+use crate::process::stop::{end_group, group_alive, signal_group};
 
 const PS_DEADLINE: Duration = Duration::from_secs(2);
 
@@ -15,20 +15,27 @@ fn plain_tty(name: &str) -> bool {
     !name.is_empty() && name.len() <= 32 && !name.contains("..") && name.chars().all(allowed)
 }
 
+fn ps_groups(tty: &str) -> StdCommand {
+    let mut command = group_std("ps");
+
+    command
+        .args(["-t", tty, "-o", "pgid="])
+        .stderr(Stdio::null());
+
+    command
+}
+
 /* job control puts background jobs in groups of their own */
 pub async fn attached_groups(tty: &str) -> Result<Vec<u32>, String> {
     if !plain_tty(tty) {
         return Err(format!("{tty:.32} is not a terminal name"));
     }
 
-    let run = Command::new("ps")
-        .args(["-t", tty, "-o", "pgid="])
-        .env("LC_ALL", "C")
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .kill_on_drop(true)
-        .output();
-    let output = tokio::time::timeout(PS_DEADLINE, run)
+    let mut ps = Command::from(ps_groups(tty));
+
+    ps.kill_on_drop(true);
+
+    let output = tokio::time::timeout(PS_DEADLINE, ps.output())
         .await
         .map_err(|_| "ps did not answer in time".to_owned())?
         .map_err(|error| format!("cannot run ps: {error}"))?;
@@ -58,11 +65,7 @@ pub fn attached_groups_now(tty: &str) -> Result<Vec<u32>, String> {
         return Err(format!("{tty:.32} is not a terminal name"));
     }
 
-    let output = std::process::Command::new("ps")
-        .args(["-t", tty, "-o", "pgid="])
-        .env("LC_ALL", "C")
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
+    let output = ps_groups(tty)
         .output()
         .map_err(|error| format!("cannot run ps: {error}"))?;
 

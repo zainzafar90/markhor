@@ -2,24 +2,18 @@ use std::collections::HashMap;
 use std::process::Stdio;
 use std::time::Duration;
 
-use tokio::process::Command;
-
 use crate::preview::scan_netstat::parse_netstat;
 use crate::preview::scan_parse::{procargs_arguments, procargs_environment};
 use crate::preview::scan_table::{Process, Table};
+use crate::process::group_run::group_command;
 
 const NETSTAT_LIMIT: Duration = Duration::from_secs(5);
 const MAX_DEPTH: usize = 64;
 
 async fn netstat() -> Result<String, String> {
-    let mut command = Command::new("/usr/sbin/netstat");
+    let mut command = group_command("/usr/sbin/netstat");
 
-    command
-        .args(["-anv", "-p", "tcp"])
-        .env("LC_ALL", "C")
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .kill_on_drop(true);
+    command.args(["-anv", "-p", "tcp"]).stderr(Stdio::null());
 
     let output = tokio::time::timeout(NETSTAT_LIMIT, command.output())
         .await
