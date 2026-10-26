@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useRef, useState, type ReactElement } from "
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { RootId } from "../contract/folder-files-contract.ts";
+import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import type { ReferenceDir } from "../contract/project-contract.ts";
 import { FileViewerContent } from "../files/file-viewer-content.tsx";
 import { useFolderListing } from "../files/use-folder-files.ts";
@@ -27,6 +28,14 @@ function rowHeight(): number {
   return window.matchMedia("(pointer: coarse), (max-width: 640px)").matches
     ? PHONE_ROW
     : DESKTOP_ROW;
+}
+
+function leaveThen(next: () => void): void {
+  void askToLeave().then((leave) => {
+    if (leave) {
+      next();
+    }
+  });
 }
 
 export function FileTreePane(props: {
@@ -56,14 +65,22 @@ export function FileTreePane(props: {
   const changed = useChangedFiles(conversationId, openPath, rootId === null);
 
   function open(path: string): void {
-    setOpenPath(path);
-    changed.markSeen(path);
+    void askToLeave().then((leave) => {
+      if (leave) {
+        setOpenPath(path);
+        changed.markSeen(path);
+      }
+    });
   }
 
   function chooseRoot(id: RootId): void {
-    setChosen(id);
-    setQuery("");
-    setOpenPath(null);
+    void askToLeave().then((leave) => {
+      if (leave) {
+        setChosen(id);
+        setQuery("");
+        setOpenPath(null);
+      }
+    });
   }
 
   function openBest(): void {
@@ -85,7 +102,11 @@ export function FileTreePane(props: {
   return (
     <aside className="diff-pane file-tree-pane" aria-label="Files" data-viewing={openPath !== null}>
       <header className="session-panel-head">
-        <button type="button" className="button small quiet" onClick={props.onBack}>
+        <button
+          type="button"
+          className="button small quiet"
+          onClick={() => leaveThen(props.onBack)}
+        >
           ← Session
         </button>
         <h2 className="label">Files</h2>
@@ -139,7 +160,7 @@ export function FileTreePane(props: {
                 <button
                   type="button"
                   className="button small quiet file-tree-back"
-                  onClick={() => setOpenPath(null)}
+                  onClick={() => leaveThen(() => setOpenPath(null))}
                 >
                   ← Files
                 </button>
