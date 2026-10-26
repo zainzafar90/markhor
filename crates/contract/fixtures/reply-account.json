@@ -1,0 +1,15 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "account": {
+    "account_id": "01920000-0000-7000-8000-00000000a001",
+    "harness": "claude",
+    "label": "Work",
+    "folder": "/srv/zenro/data/accounts/claude/01920000-0000-7000-8000-00000000a001",
+    "created_at": "2026-10-26T08:00:00Z",
+    "sign_in": "signed_in",
+    "signed_in_as": "work@example.com",
+    "checked_at": "2026-10-26T08:01:00Z",
+    "login_command": "CLAUDE_CONFIG_DIR='/srv/zenro/data/accounts/claude/01920000-0000-7000-8000-00000000a001' claude auth login",
+    "chats": 2
+  }
+}

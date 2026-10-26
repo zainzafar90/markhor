@@ -1,3 +1,4 @@
+pub mod account;
 #[path = "acp-agent.rs"]
 pub mod acp_agent;
 pub mod adapter;

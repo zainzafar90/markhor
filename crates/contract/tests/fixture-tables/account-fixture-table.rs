@@ -1,0 +1,39 @@
+use zenro_contract::account::{
+    AccountList, AccountReply, AddAccountRequest, RemovedAccount, RenameAccountRequest,
+};
+use zenro_contract::block::Block;
+use zenro_contract::handoff::{SwitchAgentReply, SwitchAgentRequest};
+use zenro_contract::usage_limits::LimitsReply;
+
+use super::{FixtureCheck, assert_round_trip};
+
+pub const ACCOUNT_TYPED: &[FixtureCheck] = &[
+    ("reply-account-list", assert_round_trip::<AccountList>),
+    (
+        "account-add-request",
+        assert_round_trip::<AddAccountRequest>,
+    ),
+    (
+        "account-add-request-folder",
+        assert_round_trip::<AddAccountRequest>,
+    ),
+    (
+        "account-rename-request",
+        assert_round_trip::<RenameAccountRequest>,
+    ),
+    ("reply-account", assert_round_trip::<AccountReply>),
+    ("reply-account-removed", assert_round_trip::<RemovedAccount>),
+    (
+        "switch-agent-request-account",
+        assert_round_trip::<SwitchAgentRequest>,
+    ),
+    (
+        "reply-switch-agent-account",
+        assert_round_trip::<SwitchAgentReply>,
+    ),
+    ("block-agent-switch-account", assert_round_trip::<Block>),
+    (
+        "reply-usage-limits-accounts",
+        assert_round_trip::<LimitsReply>,
+    ),
+];
