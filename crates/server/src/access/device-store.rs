@@ -3,6 +3,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
+use crate::access::device_capability::{Capabilities, Capability};
+use crate::access::device_record::Device;
 use crate::access::device_token::{
     device_id_of, device_name, hash_matches, new_device_token, new_pairing_code, sha256_hex,
 };
@@ -10,17 +12,6 @@ use crate::access::private_file::{lock_private, read_private_json, write_private
 
 const DEVICES_FILE: &str = "devices.json";
 pub const PAIRING_TTL_SECS: u64 = 10 * 60;
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Device {
-    pub device_id: String,
-    pub name: String,
-    pub created_at_unix: u64,
-    token_sha256: String,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub terminal: bool,
-}
 
 /* a one-use code waiting for its device */
 #[derive(Debug, Serialize, Deserialize)]
@@ -117,9 +108,10 @@ pub fn revoke_device(data_dir: &Path, device_id: &str) -> Result<bool, String> {
 }
 
 /* false when no device has that id */
-pub fn set_device_terminal(
+pub fn set_device_capability(
     data_dir: &Path,
     device_id: &str,
+    capability: Capability,
     enabled: bool,
 ) -> Result<bool, String> {
     change(data_dir, |file| {
@@ -131,26 +123,30 @@ pub fn set_device_terminal(
             return Ok(false);
         };
 
-        device.terminal = enabled;
+        device.capabilities.set(capability, enabled);
 
         Ok(true)
     })
 }
 
-pub fn device_terminal_enabled(data_dir: &Path, device_id: &str) -> Result<bool, String> {
-    Ok(list_devices(data_dir)?
-        .iter()
-        .any(|device| device.device_id == device_id && device.terminal))
+pub struct DeviceState {
+    pub device_id: String,
+    pub capabilities: Capabilities,
 }
 
-pub fn device_is_active(data_dir: &Path, token: &str) -> Result<bool, String> {
+/* None: no active device holds this token */
+pub fn device_state(data_dir: &Path, token: &str) -> Result<Option<DeviceState>, String> {
     let Some(device_id) = device_id_of(token) else {
-        return Ok(false);
+        return Ok(None);
     };
 
     Ok(list_devices(data_dir)?
-        .iter()
-        .any(|device| device.device_id == device_id && hash_matches(&device.token_sha256, token)))
+        .into_iter()
+        .find(|device| device.device_id == device_id && hash_matches(&device.token_sha256, token))
+        .map(|device| DeviceState {
+            device_id: device.device_id,
+            capabilities: device.capabilities,
+        }))
 }
 
 fn add_device(file: &mut DeviceFile, name: String, now: u64) -> Result<Minted, String> {
@@ -161,7 +157,7 @@ fn add_device(file: &mut DeviceFile, name: String, now: u64) -> Result<Minted, S
         name,
         created_at_unix: now,
         token_sha256: fresh.token_sha256,
-        terminal: false,
+        capabilities: Capabilities::default(),
     });
 
     Ok(Minted {

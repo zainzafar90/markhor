@@ -60,6 +60,7 @@ pub struct App {
     pub terminals: Terminals,
     pub agent_cli: Arc<AgentCli>,
     pub previews: Previews,
+    pub local_only: bool,
     pub mcp: McpSessions,
 }
 

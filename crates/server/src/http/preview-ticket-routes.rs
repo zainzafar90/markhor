@@ -5,12 +5,13 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, header};
 use axum::{Extension, Json};
 use zenro_contract::ids::{ConversationId, EnvironmentId};
-use zenro_contract::preview::{GatewayState, PreviewTicket, PreviewTicketRequest, TICKET_SECS};
+use zenro_contract::preview::{PreviewTicket, PreviewTicketRequest, TICKET_SECS};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::write::OkReply;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::cors::parse_origin;
+use crate::access::local_only::local_only_gate;
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
 use crate::http::preview_routes::off;
@@ -72,14 +73,12 @@ pub async fn post_ticket(
     let chat = ConversationId(parse_id(env, &chat)?);
     let body = json_body(env, body)?;
 
-    if app.previews.gateway() == GatewayState::PublicBind {
-        return Err(off(env));
-    }
+    local_only_gate(&app).map_err(|_| off(env))?;
 
     check_landing(&body.path).map_err(|reason| ApiError::invalid(env, reason))?;
 
     let grant = Grant {
-        owner: owner.0.clone(),
+        owner: owner.id.clone(),
         path: body.path,
         ui_origin: ui_origin(&headers),
     };
@@ -90,7 +89,7 @@ pub async fn post_ticket(
         .map_err(|error| ticket_error(env, error))?;
 
     tracing::info!(
-        device = owner.0.as_deref().unwrap_or("host"),
+        device = owner.label(),
         %chat,
         slot,
         "preview ticket issued"

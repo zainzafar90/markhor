@@ -11,6 +11,7 @@ use zenro_contract::preview::{
 use zenro_contract::reply::ErrorCode;
 
 use crate::access::auth::DeviceOwner;
+use crate::access::local_only::local_only_gate;
 use crate::conversation::folder::chat_folder;
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
@@ -126,9 +127,7 @@ async fn post_slot(
     let chat = ConversationId(parse_id(env, &chat)?);
     let body = json_body(env, body)?;
 
-    if app.previews.gateway() == GatewayState::PublicBind {
-        return Err(off(env));
-    }
+    local_only_gate(&app).map_err(|_| off(env))?;
 
     if body.port < FIRST_PORT {
         return Err(ApiError::invalid(
@@ -171,7 +170,7 @@ async fn post_slot(
         .map_err(|error| open_error(env, error))?;
 
     tracing::info!(
-        device = owner.0.as_deref().unwrap_or("host"),
+        device = owner.label(),
         %chat,
         slot = opened.slot.slot,
         port = opened.slot.upstream_port,

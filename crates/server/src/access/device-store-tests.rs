@@ -1,5 +1,19 @@
 use super::*;
 
+fn device_is_active(dir: &Path, token: &str) -> Result<bool, String> {
+    Ok(device_state(dir, token)?.is_some())
+}
+
+fn set_device_terminal(dir: &Path, id: &str, enabled: bool) -> Result<bool, String> {
+    set_device_capability(dir, id, Capability::Terminal, enabled)
+}
+
+fn device_terminal_enabled(dir: &Path, id: &str) -> Result<bool, String> {
+    Ok(list_devices(dir)?
+        .iter()
+        .any(|device| device.device_id == id && device.capabilities.has(Capability::Terminal)))
+}
+
 #[test]
 fn pairing_code_works_once_and_never_after_expiry() {
     let dir = tempfile::tempdir().unwrap();
@@ -77,4 +91,36 @@ fn a_revoked_device_loses_terminal_access_with_its_record() {
     revoke_device(dir.path(), &minted.device_id).unwrap();
 
     assert!(!device_terminal_enabled(dir.path(), &minted.device_id).unwrap());
+}
+
+#[test]
+fn a_state_read_gives_the_id_and_capabilities_of_an_active_token_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let phone = mint_device(dir.path(), "phone").unwrap();
+
+    set_device_terminal(dir.path(), &phone.device_id, true).unwrap();
+
+    let state = device_state(dir.path(), &phone.token).unwrap().unwrap();
+
+    assert_eq!(state.device_id, phone.device_id);
+    assert!(state.capabilities.has(Capability::Terminal));
+    assert!(device_state(dir.path(), "zdev_nope").unwrap().is_none());
+}
+
+#[test]
+fn a_file_with_the_legacy_terminal_key_is_rewritten_byte_for_byte() {
+    let dir = tempfile::tempdir().unwrap();
+    let phone = mint_device(dir.path(), "phone").unwrap();
+    let laptop = mint_device(dir.path(), "laptop").unwrap();
+
+    set_device_terminal(dir.path(), &phone.device_id, true).unwrap();
+
+    let path = dir.path().join("devices.json");
+    let before = std::fs::read_to_string(&path).unwrap();
+
+    set_device_terminal(dir.path(), &phone.device_id, true).unwrap();
+    set_device_terminal(dir.path(), &laptop.device_id, false).unwrap();
+
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
+    assert_eq!(before.matches("\"terminal\"").count(), 1);
 }
