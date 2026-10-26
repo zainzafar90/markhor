@@ -15,6 +15,7 @@ export type ActionId =
   | "settings"
   | "toggle-panel"
   | "switch-model"
+  | "switch-agent"
   | "compact-context"
   | "find-in-chat"
   | "share-chat"

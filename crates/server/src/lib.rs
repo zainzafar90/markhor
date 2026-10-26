@@ -61,6 +61,9 @@ mod project_search;
 #[path = "queue/queue-module.rs"]
 mod queue;
 
+#[path = "handoff/handoff-module.rs"]
+mod handoff;
+
 #[path = "rebuild/rebuild-module.rs"]
 mod rebuild;
 

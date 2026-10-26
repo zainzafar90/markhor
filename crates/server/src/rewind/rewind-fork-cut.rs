@@ -5,6 +5,10 @@ use zenro_contract::session_cut::StoredCut;
 
 use rusqlite::{Connection, params};
 
+use crate::handoff::rewind::{TurnAgent, agent_of_run};
+use crate::handoff::rewind_fork::later_runs_of;
+use crate::handoff::sessions::find_entry;
+use crate::handoff::state::read_agent;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::rewind::plan::{Facts, read_facts};
@@ -16,6 +20,7 @@ use zenro_contract::rewind::ForkRequest;
 /* the source's own facts, plus where its turn ends */
 pub struct Source {
     pub facts: Facts,
+    pub agent: Option<TurnAgent>,
     pub title: String,
     pub next_run: Option<RunId>,
     /* the next turn is the last one */
@@ -33,9 +38,24 @@ pub fn read_source(
     ensure_conversation(conn, chat)?;
     refuse_if_running(conn, chat)?;
 
-    let facts = read_facts(conn, chat, &request.block_id)?;
+    let mut facts = read_facts(conn, chat, &request.block_id)?;
 
     require_fork_turn(conn, &facts.turn)?;
+
+    let current = read_agent(conn, chat)?;
+    let turn_agent = agent_of_run(conn, facts.turn.run_id, &current)?;
+    let foreign = turn_agent.key != current.key || current.pending.is_some();
+
+    if foreign {
+        let entry = find_entry(conn, chat, &turn_agent.key)?
+            .ok_or_else(|| unsupported("that agent's session is gone"))?;
+
+        facts.harness = turn_agent.key.harness;
+        facts.session = Some(entry.native_session_id);
+        facts.pending = None;
+    }
+
+    let later = later_runs_of(conn, chat, facts.turn.ordinal, &turn_agent.key)?;
 
     let next = next_turn(conn, chat, facts.turn.ordinal)?;
     let (title, last): (String, i64) = conn.query_row(
@@ -50,11 +70,9 @@ pub fn read_source(
 
     Ok(Source {
         title,
-        only_next: match &next {
-            Some(turn) => next_turn(conn, chat, turn.ordinal)?.is_none(),
-            None => false,
-        },
-        next_run: next.map(|turn| turn.run_id),
+        only_next: later.len() == 1,
+        next_run: later.first().copied(),
+        agent: foreign.then_some(turn_agent),
         up_to,
         kept_ref: native_turn_ref(conn, facts.turn.run_id)?,
         facts,

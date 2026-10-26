@@ -1,5 +1,6 @@
 import { readOptionalFlag } from "./attachment-contract.ts";
 import { fail, readExact, readNullableUuid, readTag, readUuid } from "./contract-reader.ts";
+import { readAgentSwitched, type AgentSwitched } from "./handoff-contract.ts";
 
 export type SessionCut = {
   /* first dropped turn; null: nothing is dropped */
@@ -24,6 +25,7 @@ export type Rewound = {
   restore_id: string | null;
   files_restored: number;
   cut: StoredCut | null;
+  agent?: AgentSwitched;
 };
 
 export type Forked = {
@@ -90,16 +92,13 @@ function readStoredCut(value: unknown, path: string): StoredCut | null {
   };
 }
 
-function readRewound(value: unknown, path: string): Rewound {
-  const data = readExact(value, path, [
-    "rewind_id",
-    "drops_run",
-    "from_ordinal",
-    "turns",
-    "restore_id",
-    "files_restored",
-    "cut",
-  ]);
+export function readRewound(value: unknown, path: string): Rewound {
+  const data = readExact(
+    value,
+    path,
+    ["rewind_id", "drops_run", "from_ordinal", "turns", "restore_id", "files_restored", "cut"],
+    ["agent"],
+  );
 
   return {
     rewind_id: readUuid(data, "rewind_id"),
@@ -109,6 +108,9 @@ function readRewound(value: unknown, path: string): Rewound {
     restore_id: readNullableUuid(data, "restore_id"),
     files_restored: data.uint("files_restored"),
     cut: readStoredCut(data.raw("cut"), `${path}.cut`),
+    ...(data.raw("agent") !== undefined && {
+      agent: readAgentSwitched(data.raw("agent"), `${path}.agent`),
+    }),
   };
 }
 

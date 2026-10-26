@@ -1,0 +1,80 @@
+.handoff-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-bottom: var(--hairline) solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.handoff-chip-label {
+  min-width: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.handoff-chip[data-state="refused"] .handoff-chip-label,
+.handoff-chip-problem {
+  color: var(--tone-red);
+}
+
+.handoff-divider {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-1) var(--space-3);
+  border-block: var(--hairline) solid var(--border-strong);
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
+
+.handoff-divider-title {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.handoff-divider-part {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.handoff-brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.handoff-brief-text {
+  max-height: min(60vh, 520px);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: auto;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  font-size: var(--text-xs);
+  line-height: var(--leading-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.handoff-brief-text:focus-visible {
+  outline: var(--hairline) solid var(--focus);
+  outline-offset: 1px;
+}
+
+.handoff-brief-note {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 640px) {
+  .handoff-brief-text {
+    max-height: 55vh;
+  }
+}

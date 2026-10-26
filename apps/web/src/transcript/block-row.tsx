@@ -9,6 +9,7 @@ import { CodeRunContext } from "../markdown/code-run.ts";
 import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { canVeil, veilStream } from "../markdown/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
+import { HandoffDivider } from "../handoff/handoff-divider.tsx";
 import { ForkSeam } from "../rewind/fork-seam.tsx";
 import { ScheduleResumeButton } from "../schedule/schedule-resume-button.tsx";
 import { useReducedMotion } from "../ui/use-reduced-motion.ts";
@@ -178,6 +179,9 @@ function BlockBody(props: { store: TranscriptStore; block: Block }): ReactElemen
     }
     case "fork_seam": {
       return <ForkSeam block={block} />;
+    }
+    case "agent_switch": {
+      return <HandoffDivider block={block} />;
     }
   }
 }

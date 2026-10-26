@@ -7,7 +7,7 @@ fn is_user(block: &Block) -> bool {
 }
 
 /* hidden: rewound, unsent, and decisions */
-fn is_visible(block: &Block) -> bool {
+pub fn is_visible(block: &Block) -> bool {
     if block.rewound.is_some() {
         return false;
     }

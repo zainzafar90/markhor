@@ -7,6 +7,8 @@ import { ContextIndicator } from "../context/context-indicator.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import { ComposerControls } from "../controls/composer-controls.tsx";
 import type { ChatControls } from "../controls/use-chat-controls.ts";
+import { HandoffAgentMenu } from "../handoff/handoff-agent-menu.tsx";
+import type { ComposerHandoff } from "../handoff/use-composer-handoff.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import type { ChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
@@ -33,6 +35,7 @@ export function ComposerBar(props: {
   history: PromptHistory;
   stash: ComposerStash;
   submit: ComposerSubmit;
+  handoff: ComposerHandoff;
   running: boolean;
   onFiles(files: File[]): void;
   onNotice(message: string): void;
@@ -40,6 +43,7 @@ export function ComposerBar(props: {
   const { environment } = useSyncSnapshot();
   const { harness, stash } = props;
   const lastRun = useSyncExternalStore(props.store.blocks.subscribeAny, props.store.runClock.model);
+  const acpAgent = props.workspace.summary?.acp_agent;
   const canSteer = harness !== null && (environment?.steer_harnesses.includes(harness) ?? false);
 
   return (
@@ -52,6 +56,17 @@ export function ComposerBar(props: {
           chat={props.chat}
           controls={props.controls}
           lastRun={lastRun}
+          agent={
+            <HandoffAgentMenu
+              current={{
+                harness,
+                ...(acpAgent === undefined ? {} : { acp_agent: acpAgent }),
+                model: props.defaultModel,
+              }}
+              pendingFrom={props.workspace.summary?.pending_switch?.from ?? null}
+              agentSwitch={props.handoff.agent}
+            />
+          }
         />
       ) : (
         <span className="composer-controls">{harness && HARNESS_LABEL[harness]}</span>

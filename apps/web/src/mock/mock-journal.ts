@@ -6,6 +6,7 @@ import type { Block } from "../contract/block-contract.ts";
 import type { CommandStatus, Receipt } from "../contract/command-contract.ts";
 import type { ConversationMode, TitleSource } from "../contract/conversation-contract.ts";
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
+import type { PendingSwitch } from "../contract/handoff-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type {
   AgentQuestion,
@@ -54,6 +55,8 @@ export type MockConversation = {
   archivedAt: string | null;
   /* the chat whose agent started this one */
   startedBy?: string;
+  pendingSwitch?: PendingSwitch;
+  agentRuns?: Partial<Record<Harness, number>>;
 };
 
 /* bytes stay in memory, like a server disk */

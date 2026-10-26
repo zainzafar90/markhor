@@ -103,12 +103,13 @@ export function ComposerControls(props: {
   chat: ChatModel;
   controls: ChatControls;
   lastRun: string | null;
+  agent: ReactElement;
 }): ReactElement {
   const { harness, chat, controls } = props;
 
   return (
     <span className="composer-controls">
-      <span className="control-agent">{HARNESS_LABEL[harness]}</span>
+      {props.agent}
       <ModelPicker harness={harness} chat={chat} lastRun={props.lastRun} />
       <EffortPicker harness={harness} model={chat.shown} effort={controls.effort} />
       <ModePicker harness={harness} mode={controls.mode} />

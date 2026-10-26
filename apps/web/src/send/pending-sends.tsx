@@ -6,7 +6,7 @@ import { userBlockId } from "../contract/block-ids.ts";
 import { useHasBlock } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { StatusChip } from "../transcript/user-message.tsx";
-import { isVisibleSend, type PendingSend, type SendState } from "./send-entry.ts";
+import { isVisibleSend, sendNeedsEdit, type PendingSend, type SendState } from "./send-entry.ts";
 
 function useSecondsUntil(at: number): number {
   const [now, setNow] = useState(() => Date.now());
@@ -57,7 +57,7 @@ function stateChip(state: SendState): ReactElement {
 }
 
 /* the text goes back to the composer */
-function LostUploadActions(props: { entry: PendingSend }): ReactElement {
+function EditInComposerActions(props: { entry: PendingSend }): ReactElement {
   const { outbox } = useAppSession();
   const { entry } = props;
 
@@ -92,10 +92,11 @@ function PendingSendRow(props: {
   const { environment } = useSyncSnapshot();
   const { entry } = props;
   const landed = useHasBlock(props.store, userBlockId(entry.command.command_id));
+  const edit = entry.state.kind === "upload_lost" || sendNeedsEdit(entry.state);
   const stopped =
-    entry.state.kind === "rejected" ||
-    (entry.state.kind === "blocked" && entry.state.code === "environment_mismatch");
-  const lost = entry.state.kind === "upload_lost";
+    !edit &&
+    (entry.state.kind === "rejected" ||
+      (entry.state.kind === "blocked" && entry.state.code === "environment_mismatch"));
   const files = entry.command.attachments?.length ?? 0;
 
   if (landed) {
@@ -109,7 +110,7 @@ function PendingSendRow(props: {
         {stateChip(entry.state)}
         {files > 0 && <span className="muted">{files === 1 ? "1 file" : `${files} files`}</span>}
       </div>
-      {lost && <LostUploadActions entry={entry} />}
+      {edit && <EditInComposerActions entry={entry} />}
       {stopped && (
         <div className="message-actions">
           {environment && (

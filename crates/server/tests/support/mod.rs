@@ -44,6 +44,8 @@ pub mod git_world;
 pub mod golden_turn;
 #[path = "test-groups.rs"]
 pub mod groups;
+#[path = "test-handoff.rs"]
+pub mod handoff;
 #[path = "test-hub.rs"]
 pub mod hub;
 #[path = "test-import.rs"]
@@ -94,6 +96,8 @@ pub mod schema_undo_checkpoint_safety;
 pub mod schema_undo_checkpoints;
 #[path = "test-schema-undo-groups.rs"]
 pub mod schema_undo_groups;
+#[path = "test-schema-undo-handoff.rs"]
+pub mod schema_undo_handoff;
 #[path = "test-schema-undo-import.rs"]
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]

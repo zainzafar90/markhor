@@ -17,7 +17,7 @@ use crate::dispatch::recovering::Recovering;
 use crate::dispatch::run::run_claimed;
 use crate::mcp::sessions::McpSessions;
 use crate::op_error::OpError;
-use crate::queue::claim::ready_conversations;
+use crate::queue::ready::ready_conversations;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
 

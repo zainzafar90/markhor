@@ -1,0 +1,13 @@
+{
+  "block_id": "handoff:01920000-0000-7000-8000-00000000d002",
+  "ordinal": 51,
+  "command_id": "01920000-0000-7000-8000-00000000d002",
+  "run_id": null,
+  "kind": "agent_switch",
+  "agent": "acp",
+  "acp_agent": "hermes",
+  "model": "default",
+  "switch_kind": "fresh",
+  "brief_tokens": null,
+  "brief_blob_id": null
+}

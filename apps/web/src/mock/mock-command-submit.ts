@@ -4,6 +4,7 @@ import type { AcceptedReply, ErrorCode } from "../contract/reply-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { modelIdProblem } from "../models/model-choices.ts";
 import { claimMockAttachments } from "./mock-attachments.ts";
+import { mockBriefFor } from "./mock-handoff-preview.ts";
 import {
   emit,
   nowIso,
@@ -38,6 +39,12 @@ function rejectNew(
 
   if (body.kind === "queue_next" && body.text.trim() === "" && files.length === 0) {
     return { code: "invalid", message: "text must not be empty" };
+  }
+
+  const brief = body.kind === "queue_next" ? mockBriefFor(conversation) : null;
+
+  if (brief?.kind === "refused") {
+    return { code: "handoff_too_long", message: brief.message };
   }
 
   if (body.kind === "interrupt" && conversation.activeRun?.runId !== body.expected_run_id) {

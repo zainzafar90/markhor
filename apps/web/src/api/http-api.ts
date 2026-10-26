@@ -25,6 +25,7 @@ import { createHttpChatGroupApi } from "../fan-out/fan-out-api.ts";
 import { createHttpFileEditorApi } from "../file-editor/file-editor-api.ts";
 import { createHttpFilesApi } from "../files/files-api.ts";
 import { createHttpFindApi } from "../find/find-api.ts";
+import { createHttpHandoffApi } from "../handoff/handoff-api.ts";
 import { createHttpProjectSearchApi } from "../project-search/project-search-api.ts";
 import { createHttpBookmarkApi } from "../timeline/bookmark-api.ts";
 import { createHttpImportApi } from "../import/import-api.ts";
@@ -77,6 +78,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpProjectSearchApi(call),
     ...createHttpBookmarkApi(call),
     ...createHttpRewindApi(call),
+    ...createHttpHandoffApi(call),
     ...createHttpShareApi(call),
     ...createHttpImportApi(call),
     ...createHttpFavouritesApi(call),

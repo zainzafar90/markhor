@@ -31,3 +31,7 @@ export function toolBlockId(runId: string, toolId: string): string {
 export function runStatusBlockId(runId: string): string {
   return `run:${runId}`;
 }
+
+export function handoffBlockId(commandId: string): string {
+  return `handoff:${commandId}`;
+}

@@ -36,6 +36,10 @@ export type ComposerSubmit = {
 
 const TOO_LONG = "Too long to send. Remove a comment or shorten the text.";
 
+function waitingFor(uploading: boolean, fanOutBlocked: string | null): string | null {
+  return uploading ? "Send waits for the uploads to finish." : fanOutBlocked;
+}
+
 /* queue, steer or say why not; never both */
 export function useComposerSubmit(input: {
   store: TranscriptStore;
@@ -44,6 +48,7 @@ export function useComposerSubmit(input: {
   model: string | null;
   imagesAsFiles: boolean;
   fanOut: FanOutSender;
+  blocked: string | null;
 }): ComposerSubmit {
   const session = useAppSession();
   const { environment, connection } = useSyncSnapshot();
@@ -78,7 +83,8 @@ export function useComposerSubmit(input: {
     environment !== null &&
     (!uploading || offline) &&
     !fanOut.sending &&
-    fanOut.blocked === null;
+    fanOut.blocked === null &&
+    input.blocked === null;
 
   function queue(): void {
     if (!canSend) {
@@ -135,7 +141,7 @@ export function useComposerSubmit(input: {
 
   const result: ComposerSubmit = {
     canSend,
-    waiting: uploading && !offline ? "Send waits for the uploads to finish." : fanOut.blocked,
+    waiting: input.blocked ?? waitingFor(uploading && !offline, fanOut.blocked),
     error,
     mode,
     setting,

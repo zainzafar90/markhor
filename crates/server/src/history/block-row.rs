@@ -145,6 +145,9 @@ pub fn into_block(raw: RawBlock) -> Result<Block, OpError> {
             )?)?),
             source_title: required(raw.name, &raw.block_id)?,
         },
+        "agent_switch" => BlockKind::AgentSwitch {
+            facts: serde_json::from_str(&required(raw.text, &raw.block_id)?)?,
+        },
         other => {
             return Err(OpError::Persistence(format!(
                 "unknown stored block kind {other}"

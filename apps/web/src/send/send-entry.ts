@@ -21,6 +21,10 @@ export type PendingSend = {
   state: SendState;
 };
 
+export function sendNeedsEdit(state: SendState): boolean {
+  return state.kind === "rejected" && state.code === "handoff_too_long";
+}
+
 export type BrokenSend = { kind: "broken"; storageKey: string; raw: string; reason: string };
 
 export type OutboxEntry = PendingSend | BrokenSend;

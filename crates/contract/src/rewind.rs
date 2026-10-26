@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::checkpoint::{RestoreFile, RestoreSelection};
+use crate::handoff::AgentSwitched;
 use crate::ids::{BlockId, CommandId, ConversationId, EnvironmentId, RunId};
 use crate::session_cut::StoredCut;
 use crate::write::ConversationCreatedReply;
@@ -107,6 +108,8 @@ pub struct Rewound {
     pub files_restored: u64,
     /* what the chat's cut becomes; none: the agent cannot cut */
     pub cut: Option<StoredCut>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent: Option<Box<AgentSwitched>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -5,6 +5,7 @@ import type { ConversationCreator } from "../conversations/use-conversation-crea
 import type { ActionState } from "../palette/palette-actions.ts";
 import type { PaletteCommands } from "../palette/palette-item.ts";
 import { clickFindButton } from "../find/find-bar.tsx";
+import { openAgentPicker } from "../handoff/handoff-open.ts";
 import { clickShareButton } from "../share/share-open.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import type { ShellDialog } from "./app-dialogs.tsx";
@@ -123,6 +124,10 @@ export function paletteCommands(
         }
         case "switch-model": {
           openModelPicker();
+          return;
+        }
+        case "switch-agent": {
+          openAgentPicker();
           return;
         }
         case "find-in-chat": {
