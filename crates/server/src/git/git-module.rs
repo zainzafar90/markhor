@@ -38,6 +38,8 @@ pub mod ls_files;
 pub mod merge;
 #[path = "git-merge-method.rs"]
 pub mod merge_method;
+#[path = "git-merge-pin.rs"]
+pub mod merge_pin;
 #[path = "git-message.rs"]
 pub mod message;
 #[path = "git-pr.rs"]

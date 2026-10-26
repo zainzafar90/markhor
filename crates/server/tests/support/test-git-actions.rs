@@ -25,6 +25,22 @@ pub async fn git_post(
         .await
 }
 
+/* mirrors what the ship bar sends */
+pub async fn merge_body(client: &Client, chat: ConversationId, extra: Value) -> Value {
+    let refreshed = git_post(client, chat, "refresh", &serde_json::json!({})).await;
+    let seen = refreshed.value()["pr"].clone();
+
+    assert!(seen["head"].is_string(), "refresh shows no head: {seen}");
+
+    let mut body = serde_json::json!({ "pr_number": seen["number"], "head": seen["head"] });
+
+    for (key, value) in extra.as_object().into_iter().flatten() {
+        body[key] = value.clone();
+    }
+
+    body
+}
+
 pub async fn git_status(client: &Client, chat: ConversationId) -> GitStatusReply {
     let reply = client
         .get(&format!("/v1/conversations/{chat}/git/status"))

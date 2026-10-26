@@ -134,5 +134,6 @@ fn recorded_pr(chat: &Chat, branch: Option<&str>) -> Option<PrSummary> {
         url: worktree.pr_url.clone()?,
         state: None,
         checks: None,
+        head: None,
     })
 }

@@ -1,0 +1,76 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "header": {
+    "repo": "zain/zenro-site",
+    "number": 12,
+    "url": "https://github.com/zain/zenro-site/pull/12",
+    "title": "Add the share sheet",
+    "body": "Adds a share sheet to the chat header.\n\n- opens from the menu\n- closes on Esc\n",
+    "body_cut": false,
+    "author": "zain",
+    "state": "open",
+    "head_branch": "zenro/00000000c001",
+    "base_branch": "main",
+    "head_sha": "3f9c2a71b0d84e5a96c1e7d2b4a8f0c35d6e1a92",
+    "review": null,
+    "mergeable": "unknown",
+    "additions": null,
+    "deletions": null,
+    "changed_files": null,
+    "updated_at": "2026-10-26T08:45:00Z",
+    "reason": null
+  },
+  "checks": {
+    "state": "failed",
+    "data": {
+      "class": "gh_rate_limited",
+      "reset_at": "2026-10-26T09:15:00Z"
+    }
+  },
+  "conversation": {
+    "state": "failed",
+    "data": {
+      "class": "gh_timeout",
+      "reset_at": null
+    }
+  },
+  "files": {
+    "state": "ready",
+    "data": {
+      "head_sha": "3f9c2a71b0d84e5a96c1e7d2b4a8f0c35d6e1a92",
+      "files": [
+        {
+          "path": "src/share.ts",
+          "old_path": null,
+          "status": "added",
+          "additions": 90,
+          "deletions": 0,
+          "binary": false,
+          "too_large": false
+        },
+        {
+          "path": "src/header.tsx",
+          "old_path": "src/chat-header.tsx",
+          "status": "renamed",
+          "additions": 30,
+          "deletions": 14,
+          "binary": false,
+          "too_large": false
+        },
+        {
+          "path": "assets/share.png",
+          "old_path": null,
+          "status": "added",
+          "additions": null,
+          "deletions": null,
+          "binary": true,
+          "too_large": false
+        }
+      ],
+      "cut": {
+        "shown": 3,
+        "total": 412
+      }
+    }
+  }
+}

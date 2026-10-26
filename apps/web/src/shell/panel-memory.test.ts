@@ -95,3 +95,54 @@ test("a phone sheet stays closed after a rotate round trip, as the moment ended 
 
   assert.equal(paneAt(back, "phone"), "closed");
 });
+
+test("the PR and Files tabs open in place of the panel, like the diff", () => {
+  const pr = run(FRESH, [["wide", "open-pr"]]);
+  const files = run(FRESH, [["wide", "open-files"]]);
+
+  assert.equal(paneAt(pr, "wide"), "pr");
+  assert.equal(paneAt(files, "wide"), "files");
+  assert.equal(paneAt(pr, "medium"), "closed");
+});
+
+test("one tab shows at a time, so opening Files replaces the PR", () => {
+  const state = run(FRESH, [
+    ["wide", "open-pr"],
+    ["wide", "open-files"],
+  ]);
+
+  assert.equal(paneAt(state, "wide"), "files");
+});
+
+test("closing a tab that is not showing leaves the one that is", () => {
+  const state = run(FRESH, [
+    ["wide", "open-pr"],
+    ["wide", "close-files"],
+    ["wide", "close-diff"],
+  ]);
+
+  assert.equal(paneAt(state, "wide"), "pr");
+});
+
+test("closing the PR or Files tab goes back to the panel it came from", () => {
+  const pr = run(FRESH, [
+    ["wide", "open-pr"],
+    ["wide", "close-pr"],
+  ]);
+  const files = run(FRESH, [
+    ["wide", "open-files"],
+    ["wide", "close-files"],
+  ]);
+
+  assert.equal(paneAt(pr, "wide"), "panel");
+  assert.equal(paneAt(files, "wide"), "panel");
+});
+
+test("toggle from the PR tab shows the panel, as the header button promises", () => {
+  const state = run(FRESH, [
+    ["wide", "open-pr"],
+    ["wide", "toggle"],
+  ]);
+
+  assert.equal(paneAt(state, "wide"), "panel");
+});

@@ -21,6 +21,7 @@ export type MockGitExtra = {
   prState: PrState;
   checks: ChecksSummary;
   prNumber: number | null;
+  head: string;
 };
 
 const extras = new WeakMap<MockJournal, Map<string, MockGitExtra>>();
@@ -45,6 +46,7 @@ export function gitExtra(journal: MockJournal, conversationId: string): MockGitE
     prState: "open",
     checks: "passing",
     prNumber: null,
+    head: "a".repeat(40),
   };
 
   all.set(conversationId, created);
@@ -132,6 +134,7 @@ export function mockGitStatus(
             url: `${target.project.remoteUrl ?? "https://github.com/zain/repo"}/pull/${number}`,
             state: refresh ? extra.prState : null,
             checks: refresh ? extra.checks : null,
+            head: refresh ? extra.head : null,
           },
     pr_unavailable: null,
     fetch: refresh ? "done" : "not_run",

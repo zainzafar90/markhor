@@ -1,0 +1,19 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 40,
+  "conversation_id": null,
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-26T09:00:00Z",
+  "type": "pr.updated",
+  "data": {
+    "repo": "zain/zenro-site",
+    "number": 12,
+    "head": "3f9c2a71b0d84e5a96c1e7d2b4a8f0c35d6e1a92",
+    "parts": [
+      "conversation",
+      "checks"
+    ]
+  }
+}

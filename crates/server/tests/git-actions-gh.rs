@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use zenro_contract::ids::ConversationId;
 
-use support::git_actions::{GhWorld, git_post, serve_with_config, serve_with_gh};
+use support::git_actions::{GhWorld, git_post, merge_body, serve_with_config, serve_with_gh};
 use support::workspace::{error_code, worktree_chat, worktrees};
 
 const FAILING: &str = r#"{"number":7,"url":"https://github.com/zain/site/pull/7","state":"OPEN","isDraft":false,"statusCheckRollup":[{"status":"COMPLETED","conclusion":"FAILURE"}]}"#;
@@ -90,14 +90,16 @@ async fn merge_asks_on_failing_checks_then_merges_and_marks_the_worktree_merged(
     failing["headRefOid"] = json!("a".repeat(40));
     setup.world.gh.set_pr(&failing.to_string());
 
-    let asked = git_post(client, chat, "merge", &json!({})).await;
+    let pin = merge_body(client, chat, json!({})).await;
+    let asked = git_post(client, chat, "merge", &pin).await;
 
     assert_eq!(
         (asked.status, error_code(&asked)),
         (409, "confirm_required".to_owned())
     );
 
-    let merged = git_post(client, chat, "merge", &json!({ "confirmed": true })).await;
+    let pin = merge_body(client, chat, json!({ "confirmed": true })).await;
+    let merged = git_post(client, chat, "merge", &pin).await;
 
     assert_eq!(merged.status, 200, "{}", merged.body);
     assert_eq!(merged.value()["done"], json!(true));

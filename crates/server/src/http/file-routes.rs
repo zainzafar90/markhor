@@ -5,7 +5,7 @@ use axum::Json;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use serde::Deserialize;
-use zenro_contract::folder_files::{FileText, FolderFiles};
+use zenro_contract::folder_files::{FileEdit, FileText, FolderFiles, ReadOnlyReason};
 use zenro_contract::ids::ConversationId;
 
 use crate::conversation::folder::chat_folder;
@@ -48,6 +48,7 @@ pub async fn get_files(
     Ok(Json(FolderFiles {
         environment_id: env,
         root: root.to_string_lossy().into_owned(),
+        root_id: None,
         source: listing.source,
         files: listing.files.clone(),
         truncated: listing.truncated,
@@ -71,9 +72,14 @@ pub async fn get_file(
 
     Ok(Json(FileText {
         environment_id: env,
+        root_id: None,
         path: query.path,
         size: read.size,
         text: read.text,
         truncated: read.truncated,
+        exact: None,
+        edit: FileEdit::ReadOnly {
+            reason: ReadOnlyReason::EditsDisabled,
+        },
     }))
 }

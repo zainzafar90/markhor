@@ -8,7 +8,16 @@ import { openFileInEditor, type EditorOpenInput } from "./editor-open.ts";
 import type { FileRef } from "./file-link-scan.ts";
 
 const REF: FileRef = { path: "src/a.ts", line: 12, endLine: null, column: 5 };
-const FILE: FileText = { environment_id: "e", path: "a", size: 1, text: "x", truncated: false };
+const FILE: FileText = {
+  environment_id: "e",
+  root_id: null,
+  path: "a",
+  size: 1,
+  text: "x",
+  truncated: false,
+  exact: null,
+  edit: { kind: "read_only", reason: "edits_disabled" },
+};
 
 function memory(entries: Record<string, string> = {}): EditorOpenInput["storage"] {
   const data = new Map(Object.entries(entries));
@@ -111,6 +120,16 @@ test("an unusable ssh host is refused, not passed to the editor", async () => {
 
   assert.deepEqual(opened, []);
   assert.match(message ?? "", /SSH host/);
+});
+
+test("a real file named jump:1 never reaches an editor that would open jump", async () => {
+  const jump: FileRef = { path: "jump:1", line: null, endLine: null, column: null };
+  const { input, opened, reads } = setup({ ref: jump });
+  const message = await openFileInEditor(input);
+
+  assert.deepEqual(reads, ["jump:1"]);
+  assert.deepEqual(opened, []);
+  assert.match(message ?? "", /colon/);
 });
 
 test("before the file list loads there is no folder to build a url from", async () => {
