@@ -11,6 +11,7 @@ use zenro_contract::reply::ErrorCode;
 use crate::conversation::folder::chat_folder;
 use crate::journal::append::now;
 use crate::op_error::OpError;
+use crate::process::marker::origin_marker;
 use crate::scripts::process::ScriptJob;
 use crate::scripts::runner::ScriptRunner;
 use crate::scripts::store::{find_run, insert_run, is_running, load_scripts};
@@ -21,9 +22,15 @@ pub struct Started {
     pub run: ScriptRun,
 }
 
-fn job_for(run_id: ScriptRunId, script: &ProjectScript, cwd: &str, root: &str) -> ScriptJob {
+fn job_for(
+    run_id: ScriptRunId,
+    conversation: ConversationId,
+    script: &ProjectScript,
+    (cwd, root): (&str, &str),
+) -> ScriptJob {
     ScriptJob {
         run_id,
+        origin: origin_marker(conversation),
         command: script.command.clone(),
         cwd: PathBuf::from(cwd),
         project_root: root.to_owned(),
@@ -66,7 +73,10 @@ fn begin(
         ));
     };
 
-    Ok((run, job_for(run_id, &script, &folder.cwd, &root)))
+    Ok((
+        run,
+        job_for(run_id, conversation, &script, (&folder.cwd, &root)),
+    ))
 }
 
 fn find_script(

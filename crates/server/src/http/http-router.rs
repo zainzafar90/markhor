@@ -27,6 +27,7 @@ use crate::http::git_routes::git_router;
 use crate::http::import_routes::{get_import, get_sessions, get_todos, post_session_import};
 use crate::http::marks_routes::post_marks;
 use crate::http::pair_routes::post_pair;
+use crate::http::preview_routes::preview_router;
 use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
@@ -176,6 +177,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         )
         .merge(push_router())
         .merge(terminal_router())
+        .merge(preview_router())
         .route("/events", get(get_events))
         .route("/peers", get(get_peers))
         .route(

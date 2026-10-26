@@ -63,6 +63,9 @@ mod journal {
 #[path = "notes/notes-module.rs"]
 mod notes;
 
+#[path = "preview/preview-module.rs"]
+mod preview;
+
 #[path = "process/process-module.rs"]
 mod process;
 

@@ -34,6 +34,10 @@ pub mod input;
 pub mod marks_routes;
 #[path = "pair-routes.rs"]
 pub mod pair_routes;
+#[path = "preview-routes.rs"]
+pub mod preview_routes;
+#[path = "preview-ticket-routes.rs"]
+pub mod preview_ticket_routes;
 #[path = "project-routes.rs"]
 pub mod project_routes;
 #[path = "project-search-routes.rs"]
