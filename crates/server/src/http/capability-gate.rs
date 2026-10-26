@@ -40,7 +40,7 @@ pub async fn require_capability(
     match gate.capability {
         Capability::Terminal => {
             let local_only = local_only_gate(&gate.app).is_ok();
-            let allowed = permission(local_only, owner.capabilities);
+            let allowed = permission(local_only, owner);
 
             if allowed != TerminalPermission::Allowed {
                 tracing::warn!(device = owner.label(), path = %request.uri().path(), ?allowed, "terminal refused");
