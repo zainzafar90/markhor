@@ -1,0 +1,32 @@
+import type { Failure, RecognizerKind } from "./dictation-recognizer.ts";
+
+export type Notice = {
+  kind: "info" | "error";
+  text: string;
+  /* desktop only: a button next to the text */
+  action: "open-settings" | null;
+};
+
+function info(text: string): Notice {
+  return { kind: "info", text, action: null };
+}
+
+export const HINT = info("Hold to talk, or tap to start");
+export const ADDED_AT_END = info("Added at the end");
+export const NO_SPEECH = info("No speech heard");
+export const CAPPED = info("Stopped at the 2 minute limit");
+
+const DENIED_APP =
+  "Allow Microphone and Speech Recognition for Zenro in System Settings → Privacy & Security";
+
+export function noticeForFailure(failure: Failure, kind: RecognizerKind): Notice {
+  if (failure.reason === "no-speech") {
+    return NO_SPEECH;
+  }
+
+  if (failure.reason === "denied" && kind === "desktop") {
+    return { kind: "error", text: DENIED_APP, action: "open-settings" };
+  }
+
+  return { kind: "error", text: failure.message, action: null };
+}
