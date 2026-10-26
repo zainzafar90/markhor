@@ -36,6 +36,7 @@ import { phaseRuns } from "./bench-run-phase.ts";
 import { rewindRun } from "./bench-rewind.ts";
 import { fanOutRun } from "./bench-fan-out.ts";
 import { mcpRun } from "./bench-mcp.ts";
+import { shareRun } from "./bench-share.ts";
 import { scheduleRun } from "./bench-schedule.ts";
 import { terminalRun } from "./bench-terminal.ts";
 import { voiceRun } from "./bench-voice.ts";
@@ -67,6 +68,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   agents: agentsRun,
   preview: previewRun,
   mcp: mcpRun,
+  share: shareRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {
