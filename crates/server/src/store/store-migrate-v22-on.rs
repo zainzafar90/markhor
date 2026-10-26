@@ -6,6 +6,7 @@ use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
 use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
+use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
 use crate::store::schema_push::PUSH_OWNERS_DDL;
 use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
@@ -53,6 +54,10 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 31 {
         conn.execute_batch(REWIND_SETTLEMENT_DDL)?;
+    }
+
+    if from <= 32 {
+        conn.execute_batch(PR_DRAFTS_DDL)?;
     }
 
     Ok(())
