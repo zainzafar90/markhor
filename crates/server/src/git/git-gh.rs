@@ -9,15 +9,30 @@ use crate::git::pr_read::find_pr;
 use crate::import::source::host_name;
 use crate::op_error::OpError;
 
+const SIGNED_OUT: &[&str] = &[
+    "gh auth login",
+    "not logged in",
+    "http 401",
+    "bad credentials",
+];
+
+/* gh says its login is missing or rejected */
+pub fn is_signed_out(stderr: &str) -> bool {
+    let text = stderr.to_lowercase();
+
+    SIGNED_OUT.iter().any(|needle| text.contains(needle))
+}
+
 /* names the machine, since gh login is per host */
-pub fn gh_signed_out() -> OpError {
-    OpError::rejected(
-        ErrorCode::GhLoggedOut,
-        format!(
-            "gh is not signed in on {}; run gh auth login there",
-            host_name()
-        ),
+pub fn signed_out_message() -> String {
+    format!(
+        "gh is not signed in on {}; run gh auth login there",
+        host_name()
     )
+}
+
+pub fn gh_signed_out() -> OpError {
+    OpError::rejected(ErrorCode::GhLoggedOut, signed_out_message())
 }
 
 /* gh installed and logged in, checked lazily */

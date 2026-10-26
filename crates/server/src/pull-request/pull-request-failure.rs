@@ -1,17 +1,13 @@
 use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
 use zenro_contract::reply::ErrorCode;
 
+use crate::git::gh::is_signed_out;
+
 const RATE_LIMITED: &[&str] = &["rate limit", "http 429", "too many requests"];
 const NOT_FOUND: &[&str] = &[
     "could not resolve to a pullrequest",
     "no pull requests found",
     "http 404",
-];
-const LOGGED_OUT: &[&str] = &[
-    "gh auth login",
-    "not logged in",
-    "http 401",
-    "bad credentials",
 ];
 
 pub fn classify(stderr: &str) -> PrFailureClass {
@@ -26,7 +22,7 @@ pub fn classify(stderr: &str) -> PrFailureClass {
         return PrFailureClass::PrNotFound;
     }
 
-    if has(LOGGED_OUT) {
+    if is_signed_out(&text) {
         return PrFailureClass::GhLoggedOut;
     }
 
