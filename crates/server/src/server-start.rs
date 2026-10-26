@@ -4,6 +4,7 @@ use tokio::sync::{Notify, watch};
 
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
+use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::upload::Uploads;
@@ -68,6 +69,13 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         warm.clone(),
         scheduler.clone(),
     );
+    let accounts = Accounts::new(
+        store.clone(),
+        config.data_dir.clone(),
+        config.agent_cli.clone(),
+        adapters.clone(),
+        warm.clone(),
+    );
     let push = PushHub::open(&config.data_dir, store.clone())
         .await
         .map_err(StartError::Push)?;
@@ -119,6 +127,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         pull_requests: Default::default(),
         terminals: terminals.clone(),
         agent_cli: agent_cli.clone(),
+        accounts,
         previews: previews.clone(),
         local_only,
         mcp: mcp.clone(),
