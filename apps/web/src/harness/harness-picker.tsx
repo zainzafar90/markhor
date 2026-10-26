@@ -1,16 +1,13 @@
 import { useId, type ReactElement } from "react";
 
-import { HARNESSES, type Harness } from "../contract/harness-contract.ts";
-import { HARNESS_LABEL, type HarnessPicker as Picker } from "./harness-choice.ts";
-
-function asHarness(value: string): Harness | undefined {
-  return HARNESSES.find((harness) => harness === value);
-}
+import type { AcpAgent } from "../contract/acp-agent-contract.ts";
+import { optionLabel, type HarnessPicker as Picker } from "./harness-choice.ts";
 
 /* shown only when the server enables several */
 export function HarnessPicker(props: {
   picker: Picker;
-  onChoose(harness: Harness): void;
+  acpAgents: readonly AcpAgent[];
+  onChoose(key: string): void;
 }): ReactElement | null {
   const id = useId();
   const { picker } = props;
@@ -26,16 +23,16 @@ export function HarnessPicker(props: {
         id={id}
         value={picker.selected}
         onChange={(event) => {
-          const harness = asHarness(event.target.value);
+          const key = picker.options.find((option) => option === event.target.value);
 
-          if (harness) {
-            props.onChoose(harness);
+          if (key !== undefined) {
+            props.onChoose(key);
           }
         }}
       >
-        {picker.options.map((harness) => (
-          <option key={harness} value={harness}>
-            {HARNESS_LABEL[harness]}
+        {picker.options.map((key) => (
+          <option key={key} value={key}>
+            {optionLabel(key, props.acpAgents)}
           </option>
         ))}
       </select>

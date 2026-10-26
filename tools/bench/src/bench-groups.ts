@@ -25,6 +25,7 @@ export const GROUPS = [
   "preview",
   "mcp",
   "share",
+  "acp",
   "shortcuts",
   "onboarding",
 ] as const;
@@ -54,4 +55,5 @@ export const NO_BROWSER_GROUPS: readonly Group[] = [
   "preview",
   "mcp",
   "share",
+  "acp",
 ];

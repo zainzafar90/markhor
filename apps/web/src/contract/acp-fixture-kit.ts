@@ -1,0 +1,15 @@
+import { readCreateConversation } from "./conversation-contract.ts";
+import { readConversationCreatedReply } from "./conversation-created-contract.ts";
+import { readEnvironmentInfo } from "./reply-contract.ts";
+
+export const ACP_READERS: Record<string, (value: unknown) => unknown> = {
+  "conversation-create-acp.json": readCreateConversation,
+  "conversation-created-reply-acp.json": readConversationCreatedReply,
+  "environment-acp.json": readEnvironmentInfo,
+};
+
+export const ACP_OPTIONAL: Record<string, readonly string[]> = {
+  "conversation-create-acp.json": ["harness", "acp_agent", "project_id", "mode", "subagents"],
+  "conversation-created-reply-acp.json": ["acp_agent"],
+  "environment-acp.json": ["steer_harnesses", "acp_agents"],
+};

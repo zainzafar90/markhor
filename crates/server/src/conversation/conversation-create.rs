@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use rusqlite::{Connection, params};
 use zenro_adapter_fake::Barriers;
+use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
@@ -10,6 +11,7 @@ use zenro_contract::ids::{ConversationId, NativeSessionId, ProjectId, WorktreeId
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::adapter_select::Adapters;
+use crate::conversation::acp::acp_choice;
 use crate::conversation::controls::agent_controls;
 use crate::conversation::existing::{replay, require_enabled};
 use crate::conversation::input::{resolve_cwd, validate_title};
@@ -40,6 +42,7 @@ pub struct Stored {
     pub project_id: Option<ProjectId>,
     pub worktree_id: Option<WorktreeId>,
     pub subagents: Subagents,
+    pub acp_agent: Option<AcpAgentId>,
 }
 
 pub async fn create_conversation(
@@ -58,6 +61,7 @@ pub async fn create_conversation(
 
     let harness = body.harness.unwrap_or(ctx.adapters.default_harness());
     let enabled = ctx.adapters.get(harness).is_some();
+    let acp_agent = acp_choice(harness, body.acp_agent.as_ref(), ctx.adapters)?;
     let data_dir = ctx.data_dir.to_path_buf();
     let meta = ctx.store.meta();
 
@@ -70,6 +74,10 @@ pub async fn create_conversation(
             require_enabled(enabled, harness)?;
 
             let stored = scratch_stored(&data_dir, &body, title, harness)?;
+            let stored = Stored {
+                acp_agent,
+                ..stored
+            };
 
             insert(tx, meta, &body, &stored, &now(tx)?)?;
 
@@ -96,6 +104,7 @@ pub fn scratch_stored(
         project_id: None,
         worktree_id: None,
         subagents: requested_subagents(body, harness),
+        acp_agent: None,
     })
 }
 
@@ -112,8 +121,8 @@ pub fn insert(
     conn.execute(
         "INSERT INTO conversations (conversation_id, title, cwd, default_model, request_title,
              request_cwd, native_session_id, last_activity_at, harness, project_id, subagents,
-             permission_mode)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+             permission_mode, acp_agent)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
         params![
             body.conversation_id.to_string(),
             stored.title,
@@ -127,6 +136,7 @@ pub fn insert(
             stored.project_id.map(|id| id.to_string()),
             stored.subagents.as_str(),
             agent_controls(stored.harness).native_mode.as_str(),
+            stored.acp_agent.as_ref().map(AcpAgentId::as_str),
         ],
     )?;
 
@@ -137,6 +147,7 @@ pub fn insert(
         harness: stored.harness,
         project_id: stored.project_id,
         subagents: stored.subagents,
+        acp_agent: stored.acp_agent.clone(),
     };
 
     append(conn, meta, at, chat_event(body.conversation_id, event))?;
@@ -160,6 +171,7 @@ pub fn reply(
         project_id: stored.project_id,
         worktree_id: stored.worktree_id,
         subagents: stored.subagents,
+        acp_agent: stored.acp_agent,
     }
 }
 

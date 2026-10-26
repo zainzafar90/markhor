@@ -121,6 +121,8 @@ pub struct ConversationSummary {
     pub last_activity_at: String,
     pub queue_paused_reason: Option<String>,
     pub harness: Harness,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acp_agent: Option<crate::acp_agent::AcpAgentId>,
     /* "default": the agent's own default */
     pub default_model: String,
     /* seq of the last settings change; 0: never */

@@ -36,6 +36,7 @@ import { prsRun } from "./bench-prs.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { rewindRun } from "./bench-rewind.ts";
 import { fanOutRun } from "./bench-fan-out.ts";
+import { acpRun } from "./bench-acp.ts";
 import { mcpRun } from "./bench-mcp.ts";
 import { shareRun } from "./bench-share.ts";
 import { scheduleRun } from "./bench-schedule.ts";
@@ -73,6 +74,7 @@ const GROUP_RUNS: Record<
   preview: previewRun,
   mcp: mcpRun,
   share: shareRun,
+  acp: acpRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {

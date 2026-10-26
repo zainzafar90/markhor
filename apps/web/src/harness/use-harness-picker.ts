@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { Harness } from "../contract/harness-contract.ts";
+import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import {
   pickerFor,
@@ -11,17 +11,23 @@ import {
 
 const browserStorage = (): Storage => window.localStorage;
 
-export type HarnessChoice = { picker: HarnessPicker; choose(harness: Harness): void };
+export type HarnessChoice = {
+  picker: HarnessPicker;
+  acpAgents: readonly AcpAgent[];
+  choose(key: string): void;
+};
 
 export function useHarnessPicker(): HarnessChoice {
   const { environment } = useSyncSnapshot();
   const [remembered, setRemembered] = useState(() => readRememberedHarness(browserStorage));
+  const acpAgents = environment?.acp_agents ?? [];
 
   return {
-    picker: pickerFor(environment?.harnesses ?? null, remembered),
-    choose(harness) {
-      rememberHarness(browserStorage, harness);
-      setRemembered(harness);
+    picker: pickerFor(environment?.harnesses ?? null, remembered, acpAgents),
+    acpAgents,
+    choose(key) {
+      rememberHarness(browserStorage, key);
+      setRemembered(key);
     },
   };
 }

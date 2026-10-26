@@ -1,0 +1,56 @@
+#[path = "acp-adapter.rs"]
+mod acp_adapter;
+#[path = "acp-auth.rs"]
+mod acp_auth;
+#[path = "acp-call.rs"]
+mod acp_call;
+#[path = "acp-commands.rs"]
+mod acp_commands;
+#[path = "acp-content.rs"]
+mod acp_content;
+#[path = "acp-directory.rs"]
+mod acp_directory;
+#[path = "acp-end.rs"]
+mod acp_end;
+#[path = "acp-exit.rs"]
+mod acp_exit;
+#[path = "acp-init.rs"]
+mod acp_init;
+#[path = "acp-io.rs"]
+mod acp_io;
+#[path = "acp-launch.rs"]
+mod acp_launch;
+#[path = "acp-model.rs"]
+mod acp_model;
+#[path = "acp-permission.rs"]
+mod acp_permission;
+#[path = "acp-process.rs"]
+mod acp_process;
+#[path = "acp-prompt.rs"]
+mod acp_prompt;
+#[path = "acp-prompt-incoming.rs"]
+mod acp_prompt_incoming;
+#[path = "acp-prompt-permission.rs"]
+mod acp_prompt_permission;
+#[path = "acp-session.rs"]
+mod acp_session;
+#[path = "acp-spec.rs"]
+mod acp_spec;
+#[cfg(test)]
+#[path = "acp-test-request.rs"]
+mod acp_test_request;
+#[path = "acp-timeouts.rs"]
+mod acp_timeouts;
+#[path = "acp-tool.rs"]
+mod acp_tool;
+#[path = "acp-turn.rs"]
+mod acp_turn;
+#[path = "acp-update.rs"]
+mod acp_update;
+#[path = "acp-wire.rs"]
+mod acp_wire;
+
+pub use acp_adapter::AcpAdapter;
+pub use acp_directory::AcpDirectory;
+pub use acp_spec::{AcpAgentSpec, BASE_ENV, SpecError};
+pub use acp_timeouts::Timeouts;

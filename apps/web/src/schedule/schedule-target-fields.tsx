@@ -68,7 +68,10 @@ function HarnessPicker(props: TargetProps): ReactElement {
     props.session.sync.subscribe,
     props.session.sync.snapshot,
   );
-  const enabled = environment?.harnesses ?? [];
+  /* a schedule cannot name an ACP agent yet */
+  const enabled: readonly Harness[] = (environment?.harnesses ?? []).filter(
+    (harness) => harness !== "acp",
+  );
   const chosen = props.form.harness;
   const kept = chosen !== null && !enabled.includes(chosen);
 

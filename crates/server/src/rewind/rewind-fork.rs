@@ -103,6 +103,7 @@ fn create_fork(
         project_id: stored.project_id,
         mode: None,
         subagents: Some(stored.subagents),
+        acp_agent: stored.acp_agent.clone(),
     };
 
     insert(tx, meta, &create, &stored, &at)?;
