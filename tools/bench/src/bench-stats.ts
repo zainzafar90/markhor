@@ -36,6 +36,15 @@ export async function repeat<T>(runs: number, one: (run: number) => Promise<T>):
   return samples;
 }
 
+/* ms the work took to settle */
+export async function timed(work: () => Promise<unknown>): Promise<number> {
+  const started = performance.now();
+
+  await work();
+
+  return performance.now() - started;
+}
+
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
