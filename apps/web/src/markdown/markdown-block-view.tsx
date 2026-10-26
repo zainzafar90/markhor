@@ -1,9 +1,10 @@
-import { lazy, memo, Suspense, type ReactElement } from "react";
+import { memo, type ReactElement, type ReactNode } from "react";
 
 import { CodeBlockView } from "./markdown-code-view.tsx";
 import { Inlines } from "./markdown-inline-view.tsx";
 import type { MdBlock, MdInline, MdListItem } from "./markdown-tree.ts";
 import type { WrappedBlock } from "./rich-block-chunk.tsx";
+import { guardedLazy } from "./rich-chunk-guard.tsx";
 import { LazyDiagram, LazyMathBlock } from "./rich-lazy-views.tsx";
 import { TableView } from "./rich-table-view.tsx";
 
@@ -48,10 +49,6 @@ function ListView(props: { block: Extract<MdBlock, { kind: "list" }> }): ReactEl
   return <ul className="md-list">{children}</ul>;
 }
 
-const WrappedChunk = lazy(() =>
-  import("./rich-block-chunk.tsx").then((module) => ({ default: module.WrappedBlockView })),
-);
-
 function renderBlocks(blocks: readonly MdBlock[]): ReactElement {
   return <MarkdownBlocks blocks={blocks} />;
 }
@@ -60,17 +57,23 @@ function renderInlines(nodes: readonly MdInline[]): ReactElement {
   return <Inlines nodes={nodes} />;
 }
 
-/* plain content first; wrapper arrives with its chunk */
-function WrappedView(props: { block: WrappedBlock }): ReactElement {
-  const { block } = props;
-  const plain =
-    block.kind === "footnotes" ? block.items.flatMap((item) => item.children) : block.children;
+function plainChildren(block: WrappedBlock): readonly MdBlock[] {
+  return block.kind === "footnotes" ? block.items.flatMap((item) => item.children) : block.children;
+}
 
-  return (
-    <Suspense fallback={<MarkdownBlocks blocks={plain} />}>
-      <WrappedChunk block={block} blocks={renderBlocks} inlines={renderInlines} />
-    </Suspense>
-  );
+/* plain content first; wrapper arrives with its chunk */
+const WrappedChunk = guardedLazy(
+  () => import("./rich-block-chunk.tsx"),
+  (module) => module.WrappedBlockView,
+  (props: {
+    block: WrappedBlock;
+    blocks(blocks: readonly MdBlock[]): ReactNode;
+    inlines(nodes: readonly MdInline[]): ReactNode;
+  }) => <MarkdownBlocks blocks={plainChildren(props.block)} />,
+);
+
+function WrappedView(props: { block: WrappedBlock }): ReactElement {
+  return <WrappedChunk block={props.block} blocks={renderBlocks} inlines={renderInlines} />;
 }
 
 function BlockView(props: { block: MdBlock }): ReactElement {

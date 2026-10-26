@@ -103,6 +103,12 @@ export function createVoiceMode(deps: VoiceDeps): VoiceController {
       pause(ctx, s, IN_COMPOSER);
     });
 
+  function recheck(): void {
+    if (session !== null && deps.recognizer() === null) {
+      end("consent");
+    }
+  }
+
   function press(): void {
     switch (state.view.phase) {
       case "off": {
@@ -145,6 +151,7 @@ export function createVoiceMode(deps: VoiceDeps): VoiceController {
     interrupt,
     listenAgain,
     edit,
+    recheck,
     end,
     dismiss: () => ctx.set(state.view),
   };

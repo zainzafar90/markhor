@@ -84,13 +84,30 @@ export function frameMain(mermaid: FrameMermaid, win: FrameWindow): void {
   reply({ type: "ready" });
 }
 
+/* nothing may leave the frame: Mermaid fetches image URLs while rendering */
+function frameCsp(nonce: string): string {
+  return [
+    "default-src 'none'",
+    `script-src 'nonce-${nonce}'`,
+    "style-src 'unsafe-inline'",
+    "img-src data:",
+    "font-src data:",
+    "form-action 'none'",
+    "base-uri 'none'",
+  ].join("; ");
+}
+
 /* engine loads by URL; frame code inline */
-export function frameDocument(engineUrl: string): string {
+export function frameDocument(engineUrl: string, nonce: string): string {
   const url = new URL(engineUrl);
   const code = frameMain.toString();
 
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     throw new Error(`diagram engine URL must be http(s): ${url.protocol}`);
+  }
+
+  if (!/^[A-Za-z0-9-]{8,}$/.test(nonce)) {
+    throw new Error("diagram frame nonce must be plain letters, digits and dashes");
   }
 
   if (code.includes("</script")) {
@@ -100,9 +117,10 @@ export function frameDocument(engineUrl: string): string {
   const src = url.href.replaceAll("&", "&amp;");
 
   return (
-    `<!doctype html><meta charset="utf-8"><body>` +
-    `<script src="${src}"></script>` +
-    `<script>window.mermaid ? (${code})(window.mermaid, window) : ` +
+    `<!doctype html><meta http-equiv="Content-Security-Policy" content="${frameCsp(nonce)}">` +
+    `<meta charset="utf-8"><body>` +
+    `<script nonce="${nonce}" src="${src}"></script>` +
+    `<script nonce="${nonce}">window.mermaid ? (${code})(window.mermaid, window) : ` +
     `parent.postMessage({ type: "gone", reason: "the engine script did not load" }, "*")</script>`
   );
 }
