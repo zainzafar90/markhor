@@ -9,40 +9,66 @@ const SECRET_NAMES: [&str; 6] = [
 ];
 const SECRET_PREFIXES: [&str; 6] = ["sk-", "eyJ", "ghp_", "gho_", "xox", "AKIA"];
 
+#[derive(Clone, Copy)]
+pub enum Slot {
+    AnyName,
+    /* only "name:", "name=" and bearer open one */
+    Marked,
+}
+
 /* hides anything that looks like a credential */
 pub fn redact_line(line: &str) -> String {
-    let mut redact_next = false;
-    let mut words = Vec::new();
+    redact_counted(line, Slot::AnyName).0
+}
 
-    for word in line.split(' ') {
+pub fn redact_counted(line: &str, slot: Slot) -> (String, u32) {
+    let mut redact_next = false;
+    let mut hidden = 0;
+    let mut out = String::with_capacity(line.len());
+
+    for (index, word) in line.split(' ').enumerate() {
+        if index > 0 {
+            out.push(' ');
+        }
+
         if redact_next && !word.is_empty() {
-            words.push(REDACTED.to_owned());
+            out.push_str(REDACTED);
+            hidden += 1;
             redact_next = names_a_secret(word);
             continue;
         }
 
-        redact_next = names_a_secret(word) && !carries_value(word);
-        words.push(redact_word(word));
+        redact_next = opens_slot(word, slot);
+
+        match redact_word(word) {
+            Some(shown) => {
+                out.push_str(&shown);
+                hidden += 1;
+            }
+            None => out.push_str(word),
+        }
     }
 
-    words.join(" ")
+    (out, hidden)
 }
 
-fn redact_word(word: &str) -> String {
+fn opens_slot(word: &str, slot: Slot) -> bool {
+    let marked = word.ends_with([':', '=']) || word.eq_ignore_ascii_case("bearer");
+
+    names_a_secret(word) && !carries_value(word) && (marked || matches!(slot, Slot::AnyName))
+}
+
+fn redact_word(word: &str) -> Option<String> {
     if let Some((name, value)) = word.split_once(['=', ':'])
         && names_a_secret(name)
         && !value.is_empty()
     {
         let separator = &word[name.len()..=name.len()];
 
-        return format!("{name}{separator}{REDACTED}");
+        return Some(format!("{name}{separator}{REDACTED}"));
     }
 
-    if looks_secret(word) {
-        return REDACTED.to_owned();
-    }
-
-    word.to_owned()
+    looks_secret(word).then(|| REDACTED.to_owned())
 }
 
 fn carries_value(word: &str) -> bool {
@@ -51,9 +77,11 @@ fn carries_value(word: &str) -> bool {
 }
 
 fn names_a_secret(word: &str) -> bool {
-    let lower = word.to_ascii_lowercase();
-
-    SECRET_NAMES.iter().any(|name| lower.contains(name))
+    SECRET_NAMES.iter().any(|name| {
+        word.as_bytes()
+            .windows(name.len())
+            .any(|window| window.eq_ignore_ascii_case(name.as_bytes()))
+    })
 }
 
 fn looks_secret(word: &str) -> bool {
@@ -78,7 +106,7 @@ fn looks_secret(word: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::redact_line;
+    use super::{Slot, redact_counted, redact_line};
 
     #[test]
     fn credentials_are_hidden_and_plain_text_kept() {
@@ -101,6 +129,18 @@ mod tests {
         assert_eq!(
             redact_line("at /Users/zain/projects/zenro/src/main.rs:12"),
             "at /Users/zain/projects/zenro/src/main.rs:12"
+        );
+    }
+
+    #[test]
+    fn marked_slots_leave_prose_about_keys_alone() {
+        let prose = "the cache key must be unique";
+
+        assert_eq!(redact_counted(prose, Slot::Marked), (prose.to_owned(), 0));
+        assert_eq!(redact_line(prose), "the cache key [redacted] be unique");
+        assert_eq!(
+            redact_counted("password: hunter2 ok", Slot::Marked),
+            ("password: [redacted] ok".to_owned(), 1)
         );
     }
 }

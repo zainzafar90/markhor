@@ -41,6 +41,7 @@ import type { AgentToolsApi } from "../agent-tools/agent-tools-api.ts";
 import type { AgentsApi } from "../agents/agents-api.ts";
 import type { ScheduleApi } from "../schedule/schedule-api.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
+import type { ShareApi } from "../share/share-api.ts";
 import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
@@ -81,6 +82,7 @@ export type ZenroApi = WorkspaceApi &
   ProjectSearchApi &
   BookmarkApi &
   RewindApi &
+  ShareApi &
   ImportApi &
   FavouritesApi &
   StashApi &

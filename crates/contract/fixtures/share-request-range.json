@@ -1,0 +1,14 @@
+{
+  "format": "html",
+  "from_ordinal": 5,
+  "to_ordinal": 21,
+  "include": {
+    "tools": true,
+    "tool_output": true,
+    "thinking": true,
+    "images": true,
+    "bookmarks": true
+  },
+  "utc_offset_minutes": -300,
+  "preview": false
+}

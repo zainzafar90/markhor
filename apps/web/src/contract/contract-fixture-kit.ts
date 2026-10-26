@@ -40,6 +40,7 @@ import {
   readUpdateProject,
 } from "./project-contract.ts";
 import { REWIND_OPTIONAL, REWIND_READERS } from "./rewind-fixture-kit.ts";
+import { SHARE_OPTIONAL, SHARE_READERS } from "./share-fixture-kit.ts";
 import { PREVIEW_READERS } from "./preview-fixture-kit.ts";
 import { TERMINAL_READERS } from "./terminal-fixture-kit.ts";
 import { readTimelineTurns, readTurnPreview } from "./timeline-contract.ts";
@@ -131,6 +132,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...AGENT_CLI_READERS,
   ...PREVIEW_READERS,
   ...AGENT_TOOLS_READERS,
+  ...SHARE_READERS,
   ...ACP_READERS,
 };
 
@@ -177,5 +179,6 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...FILE_OPTIONAL,
   ...REWIND_OPTIONAL,
   ...CHAT_GROUP_OPTIONAL,
+  ...SHARE_OPTIONAL,
   ...ACP_OPTIONAL,
 };

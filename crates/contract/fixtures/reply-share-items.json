@@ -1,0 +1,25 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "title": "Fix the flaky queue test",
+  "body": {
+    "kind": "items",
+    "items": [
+      {
+        "kind": "user",
+        "time": "2026-10-26 09:14",
+        "text": "why is it flaky",
+        "starred": true,
+        "attachments": ["trace.png"]
+      },
+      { "kind": "agent", "agent": "Claude Code", "model": "opus" },
+      { "kind": "thinking", "text": "the drain races the clock" },
+      { "kind": "tool", "line": "Ran `cargo test` · exit 1", "output": "FAILED" },
+      { "kind": "reply", "text": "The drain **races** the clock." },
+      { "kind": "notice", "text": "Forked from Queue work" }
+    ]
+  },
+  "hidden": 0,
+  "turns": 1,
+  "shown_turns": 1,
+  "bytes": 210
+}

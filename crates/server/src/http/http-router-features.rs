@@ -15,6 +15,7 @@ use crate::http::pull_request_write_routes::pull_request_write_router;
 use crate::http::push_routes::push_router;
 use crate::http::rewind_routes::rewind_router;
 use crate::http::schedule_routes::schedule_router;
+use crate::http::share_routes::share_router;
 use crate::http::terminal_routes::terminal_router;
 use crate::http::turn_diff_routes::turn_diff_router;
 use crate::server_app::App;
@@ -37,4 +38,5 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(agent_cli_router())
         .merge(preview_router())
         .merge(agent_tools_router())
+        .merge(share_router())
 }

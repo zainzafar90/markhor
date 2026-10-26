@@ -1,0 +1,12 @@
+{
+  "format": "markdown",
+  "include": {
+    "tools": true,
+    "tool_output": false,
+    "thinking": false,
+    "images": false,
+    "bookmarks": false
+  },
+  "utc_offset_minutes": 0,
+  "preview": true
+}

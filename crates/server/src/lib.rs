@@ -107,6 +107,9 @@ mod schedule;
 #[path = "scripts/script-module.rs"]
 mod scripts;
 
+#[path = "share/share-module.rs"]
+mod share;
+
 #[path = "store/store-module.rs"]
 mod store;
 

@@ -17,6 +17,7 @@ export type ActionId =
   | "switch-model"
   | "compact-context"
   | "find-in-chat"
+  | "share-chat"
   | "project-search";
 
 export type SettingId = "theme" | "agent" | "environments" | "worktrees";

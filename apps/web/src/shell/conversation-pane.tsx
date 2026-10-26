@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState, type ReactElement } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { EMPTY_FRAME, StateArt } from "../art/state-art.tsx";
@@ -10,6 +10,7 @@ import { FindContext } from "../find/find-context.ts";
 import { openFind } from "../find/use-find-hotkey.ts";
 import { useChatFind } from "../find/use-chat-find.ts";
 import { ImportBanner, TerminalWarning } from "../import/import-banner.tsx";
+import { ShareStartContext } from "../share/share-open.ts";
 import { ScheduleChatClock } from "../schedule/schedule-chat-clock.tsx";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
@@ -23,6 +24,9 @@ import { useMarkSeen } from "./use-mark-seen.ts";
 
 const VoiceMode = lazy(() =>
   import("../voice/voice-mode-panel.tsx").then((module) => ({ default: module.VoiceMode })),
+);
+const ShareDialog = lazy(() =>
+  import("../share/share-dialog.tsx").then((module) => ({ default: module.ShareDialog })),
 );
 
 export type PaneProps = {
@@ -52,6 +56,8 @@ function ConversationView(props: {
   const rename = useConversationRename();
   const find = useChatFind(store);
   const [voiceSlot, setVoiceSlot] = useState<HTMLElement | null>(null);
+  const [share, setShare] = useState<{ fromOrdinal: number | null } | null>(null);
+  const startShare = useCallback((fromOrdinal: number | null) => setShare({ fromOrdinal }), []);
   const { summary, workspace } = props;
 
   useMarkSeen(workspace.envKey, props.conversationId, summary, store);
@@ -65,6 +71,7 @@ function ConversationView(props: {
         onOpenDrawer={props.onOpenDrawer}
         onFind={() => openFind(find)}
         onSearchProject={props.onSearchProject ?? undefined}
+        onShare={() => setShare({ fromOrdinal: null })}
         onRename={
           summary ? (title) => rename(workspace.envKey, props.conversationId, title) : undefined
         }
@@ -79,10 +86,23 @@ function ConversationView(props: {
       {summary?.worktree_id && <SetupRunBlock conversationId={props.conversationId} />}
       <FindContext value={find}>
         <ChatHarnessContext value={summary?.harness ?? null}>
-          <TranscriptView store={store} find={find} />
+          <ShareStartContext value={startShare}>
+            <TranscriptView store={store} find={find} />
+          </ShareStartContext>
           <ReplyCommentPopover store={store} />
         </ChatHarnessContext>
       </FindContext>
+      {share !== null && (
+        <Suspense fallback={null}>
+          <ShareDialog
+            envKey={workspace.envKey}
+            conversationId={props.conversationId}
+            title={summary?.title ?? "Conversation"}
+            fromOrdinal={share.fromOrdinal}
+            onClose={() => setShare(null)}
+          />
+        </Suspense>
+      )}
       <TerminalWarning conversationId={props.conversationId} />
       <TodoPanel conversationId={props.conversationId} store={store} />
       <div ref={setVoiceSlot} />

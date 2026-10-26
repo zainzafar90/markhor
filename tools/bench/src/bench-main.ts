@@ -38,6 +38,7 @@ import { rewindRun } from "./bench-rewind.ts";
 import { fanOutRun } from "./bench-fan-out.ts";
 import { acpRun } from "./bench-acp.ts";
 import { mcpRun } from "./bench-mcp.ts";
+import { shareRun } from "./bench-share.ts";
 import { scheduleRun } from "./bench-schedule.ts";
 import { terminalRun } from "./bench-terminal.ts";
 import { voiceRun } from "./bench-voice.ts";
@@ -72,6 +73,7 @@ const GROUP_RUNS: Record<
   agents: agentsRun,
   preview: previewRun,
   mcp: mcpRun,
+  share: shareRun,
   acp: acpRun,
 };
 
