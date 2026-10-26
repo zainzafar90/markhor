@@ -1,15 +1,12 @@
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { TransferView } from "../contract/transfer-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
-import { nowIso } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
+import { ok, rejection, type Run } from "./mock-reply.ts";
 import { commitMockMove } from "./mock-transfer-commit.ts";
 import { journalOf, type MockHub, type MockTransfer } from "./mock-transfer-hub.ts";
 import { findMoveEnds, previewMockMove } from "./mock-transfer-preview.ts";
-import { startMockMove } from "./mock-transfer-run.ts";
+import { settle, startMockMove } from "./mock-transfer-run.ts";
 import type { TransferApi } from "../transfer/transfer-api.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
 function find(hub: MockHub, local: MockJournal, id: string): ApiResult<MockTransfer> {
   const transfer = hub.transfers.get(id);
@@ -36,12 +33,11 @@ function resolve(hub: MockHub, local: MockJournal, transfer: MockTransfer): Tran
   if (ends.kind === "found") {
     const result = commitMockMove(ends, transfer);
 
-    transfer.view = {
-      ...transfer.view,
-      state: result.kind === "committed" ? "committed" : "failed",
-      reason: result.kind === "committed" ? null : result.reason,
-      updated_at: nowIso(),
-    };
+    settle(
+      transfer,
+      result.kind === "committed" ? "committed" : "failed",
+      result.kind === "committed" ? null : result.reason,
+    );
   }
 
   return transfer.view;
@@ -62,12 +58,7 @@ function cancel(hub: MockHub, local: MockJournal, transfer: MockTransfer): Trans
     delete source.conversations.get(transfer.view.conversation_id)?.chatMove;
   }
 
-  transfer.view = {
-    ...transfer.view,
-    state: "failed",
-    reason: `cancelled; nothing was moved to ${transfer.targetName}`,
-    updated_at: nowIso(),
-  };
+  settle(transfer, "failed", `cancelled; nothing was moved to ${transfer.targetName}`);
 
   return transfer.view;
 }

@@ -1,13 +1,10 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { ScheduleApi } from "../schedule/schedule-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
+import { ok, rejection, type Run } from "./mock-reply.ts";
 import { resumeAtReset, resumeOffer } from "./mock-schedule-resume.ts";
 import { runNow } from "./mock-schedule-run.ts";
 import { scheduleStateOf } from "./mock-schedule-state.ts";
 import { createTask, deleteTask, setEnabled, updateTask } from "./mock-schedule-write.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
 export function mockScheduleApi(
   journal: MockJournal,

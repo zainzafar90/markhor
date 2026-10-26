@@ -2,7 +2,7 @@ import { accountLabel } from "../accounts/accounts-model.ts";
 import type { AccountView } from "../contract/account-contract.ts";
 import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
-import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { acpKey, HARNESS_LABEL, optionLabel } from "../harness/harness-choice.ts";
 
 const SHORT_LABEL: Record<Harness, string> = { ...HARNESS_LABEL, claude: "Claude" };
 
@@ -11,7 +11,7 @@ export function agentName(
   acpAgents: readonly AcpAgent[],
 ): string {
   if (agent.harness === "acp" && agent.acp_agent !== undefined) {
-    return acpAgents.find((each) => each.id === agent.acp_agent)?.label ?? agent.acp_agent;
+    return optionLabel(acpKey(agent.acp_agent), acpAgents);
   }
 
   return SHORT_LABEL[agent.harness];

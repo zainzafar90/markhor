@@ -1,11 +1,8 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { TerminalAccess } from "../contract/terminal-contract.ts";
 import type { TerminalApi } from "../terminal/terminal-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { close, input, mockTerminals, open, state, stream } from "./mock-terminal-ops.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 export function mockTerminalApi(journal: MockJournal, read: Run, write: Run): TerminalApi {
   const env = journal.environmentId;

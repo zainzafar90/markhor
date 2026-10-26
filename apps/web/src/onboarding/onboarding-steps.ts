@@ -54,9 +54,7 @@ export function stepAfter(steps: readonly StepId[], step: StepId): StepId | null
 }
 
 export function stepBefore(steps: readonly StepId[], step: StepId): StepId | null {
-  const index = steps.indexOf(step);
-
-  return index > 0 ? (steps[index - 1] ?? null) : null;
+  return steps[steps.indexOf(step) - 1] ?? null;
 }
 
 /* a saved step this flow lacks moves forward, never back */

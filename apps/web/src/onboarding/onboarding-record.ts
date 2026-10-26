@@ -1,10 +1,12 @@
+import type { SettingStorage } from "../settings/device-storage.ts";
+import { writeKey } from "../settings/device-setting-store.ts";
 import { isStepId, type StepId } from "./onboarding-steps.ts";
 
 export const ONBOARDING_KEY = "zenro.onboarding";
 
 const VERSION = 1;
 
-export type RecordStorage = Pick<Storage, "getItem" | "setItem">;
+export type RecordStorage = SettingStorage;
 
 /* unreadable: never guessed at, so no device is trapped in setup */
 export type OnboardingRecord =
@@ -54,11 +56,5 @@ export function writeRecord(storage: RecordStorage | null, record: SavedRecord):
       ? { v: VERSION, state: "done" }
       : { v: VERSION, state: "running", step: record.step };
 
-  try {
-    storage?.setItem(ONBOARDING_KEY, JSON.stringify(body));
-    return storage !== null;
-  } catch (error) {
-    console.warn("zenro: onboarding record not saved", error);
-    return false;
-  }
+  return writeKey(storage, ONBOARDING_KEY, JSON.stringify(body));
 }

@@ -1,8 +1,5 @@
-import { useEffect } from "react";
-
-import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
+import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { FIND_INPUT_ID } from "./find-input.tsx";
-import { isFindKey } from "./find-keys.ts";
 import type { FindStore } from "./find-types.ts";
 
 /* other fields keep their own ⌘F */
@@ -33,19 +30,9 @@ export function openFind(find: FindStore): void {
 
 /* while a chat is open */
 export function useFindHotkey(find: FindStore): void {
-  const { bindings } = useShortcutBindings();
+  useActionHotkey("find.chat", () => openFind(find), { capture: true, guard: guardFind });
+}
 
-  useEffect(() => {
-    const listener = (event: KeyboardEvent): void => {
-      if (event.isComposing || !isFindKey(event, bindings) || !findKeyAllowed(event.target)) {
-        return;
-      }
-
-      event.preventDefault();
-      openFind(find);
-    };
-
-    window.addEventListener("keydown", listener, { capture: true });
-    return () => window.removeEventListener("keydown", listener, { capture: true });
-  }, [find, bindings]);
+function guardFind(event: KeyboardEvent): boolean {
+  return findKeyAllowed(event.target);
 }

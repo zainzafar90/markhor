@@ -3,7 +3,12 @@ import { useEffect, useMemo, useState } from "react";
 import type { ShareExport } from "../contract/share-contract.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
-import { buildRequest, utcOffsetMinutes, type ShareOptions } from "./share-options.ts";
+import {
+  buildRequest,
+  rangeProblem,
+  utcOffsetMinutes,
+  type ShareOptions,
+} from "./share-options.ts";
 
 export type ShareView =
   | { kind: "loading"; last: ShareExport | null }
@@ -27,6 +32,14 @@ function viewOf(settled: Settled | null, key: string): ShareView {
   };
 }
 
+function viewFor(paired: boolean, problem: string | null, settled: ShareView): ShareView {
+  if (!paired) {
+    return { kind: "failed", message: NOT_PAIRED };
+  }
+
+  return problem === null ? settled : { kind: "failed", message: problem };
+}
+
 export function useShareExport(
   envKey: string,
   conversationId: string,
@@ -39,9 +52,10 @@ export function useShareExport(
   const label = session?.environment.label ?? "that server";
   const preview = useMemo(() => buildRequest(options, offset, true), [options, offset]);
   const key = useMemo(() => JSON.stringify(preview), [preview]);
+  const problem = rangeProblem(options.range);
 
   useEffect(() => {
-    if (!session) {
+    if (!session || problem !== null) {
       return undefined;
     }
 
@@ -61,9 +75,9 @@ export function useShareExport(
     });
 
     return () => controller.abort();
-  }, [session, conversationId, preview, key, label]);
+  }, [session, problem, conversationId, preview, key, label]);
 
-  const view: ShareView = session ? viewOf(settled, key) : { kind: "failed", message: NOT_PAIRED };
+  const view = viewFor(session !== null, problem, viewOf(settled, key));
 
   async function fetchFull(): Promise<FullExport> {
     if (view.kind === "ready" && view.result.shown_turns === view.result.turns) {

@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { call } from "./bench-api.ts";
@@ -6,7 +6,9 @@ import { withDataDir } from "./bench-data-dir.ts";
 import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import type { AccountsSizes } from "./bench-sizes-accounts.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
+import { logged } from "./scenario-agents.ts";
 import { writeFakeClis } from "./scenario-agents-fakes.ts";
+import { field } from "./scenario-rewind-read.ts";
 
 export type AccountsResult = {
   accounts: number;
@@ -19,14 +21,6 @@ export type AccountsResult = {
 
 /* two Claude, two Codex, two pi: each answers through its fake CLI */
 const AGENTS = ["claude", "codex", "pi"] as const;
-
-function field(value: unknown, key: string): unknown {
-  if (typeof value !== "object" || value === null) {
-    return undefined;
-  }
-
-  return Object.getOwnPropertyDescriptor(value, key)?.value;
-}
 
 async function addAccounts(server: ZenroServer, count: number): Promise<void> {
   for (let index = 0; index < count; index += 1) {
@@ -43,12 +37,6 @@ async function openList(server: ZenroServer, refresh: boolean, expected: number)
   if (!Array.isArray(accounts) || accounts.length !== expected) {
     throw new Error(`the account list has ${JSON.stringify(accounts)?.slice(0, 200)}`);
   }
-}
-
-async function logged(log: string): Promise<number> {
-  const text = await readFile(log, "utf8");
-
-  return text === "" ? 0 : text.trimEnd().split("\n").length;
 }
 
 export function runAccounts(artifacts: Artifacts, sizes: AccountsSizes): Promise<AccountsResult> {

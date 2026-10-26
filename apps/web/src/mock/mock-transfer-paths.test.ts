@@ -4,15 +4,8 @@ import { test } from "node:test";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { MockApi } from "./mock-api.ts";
 import { summarize } from "./mock-summary.ts";
-import {
-  LOCAL,
-  MAC,
-  okValue,
-  rejectionOf,
-  start,
-  startRig,
-  waitForState,
-} from "./mock-transfer-rig.ts";
+import { okValue, rejectionOf } from "./mock-assert.ts";
+import { LOCAL, MAC, start, startRig, waitForState } from "./mock-transfer-rig.ts";
 
 function send(api: MockApi, chat: string, text: string) {
   return api.submitCommand(chat, {
