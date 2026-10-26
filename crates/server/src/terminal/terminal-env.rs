@@ -17,7 +17,7 @@ pub fn shell_env(server: Vec<(OsString, OsString)>, spec: &EnvSpec) -> Vec<(OsSt
     set("TERM", "xterm-256color");
     set("COLORTERM", "truecolor");
     set("ZENRO_PROJECT_ROOT", &spec.project_root);
-    set(crate::process::marker::ORIGIN_VAR, &spec.origin);
+    set(zenro_contract::agent_mcp::ORIGIN_VAR, &spec.origin);
 
     if spec.folder != spec.project_root {
         set("ZENRO_WORKTREE_PATH", &spec.folder);

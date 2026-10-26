@@ -5,6 +5,7 @@ use std::time::Duration;
 use crate::preview::scan_netstat::parse_netstat;
 use crate::preview::scan_parse::{procargs_arguments, procargs_environment};
 use crate::preview::scan_table::{Process, Table};
+use crate::process::bsd_info::bsd_info;
 use crate::process::group_run::group_command;
 
 const NETSTAT_LIMIT: Duration = Duration::from_secs(5);
@@ -44,7 +45,11 @@ fn learn(processes: &mut HashMap<u32, Process>, listener: u32, uid: u32) {
             return;
         }
 
-        let Some(info) = bsd_info(at).filter(|info| info.pbi_uid == uid) else {
+        let Some(info) = bsd_info(at)
+            .ok()
+            .flatten()
+            .filter(|info| info.pbi_uid == uid)
+        else {
             return;
         };
         let args = match depth {
@@ -67,22 +72,6 @@ fn learn(processes: &mut HashMap<u32, Process>, listener: u32, uid: u32) {
 
         at = info.pbi_ppid;
     }
-}
-
-fn bsd_info(pid: u32) -> Option<libc::proc_bsdinfo> {
-    let mut info: libc::proc_bsdinfo = unsafe { std::mem::zeroed() };
-    let size = libc::c_int::try_from(std::mem::size_of::<libc::proc_bsdinfo>()).ok()?;
-    let got = unsafe {
-        libc::proc_pidinfo(
-            libc::c_int::try_from(pid).ok()?,
-            libc::PROC_PIDTBSDINFO,
-            0,
-            (&raw mut info).cast(),
-            size,
-        )
-    };
-
-    (got == size).then_some(info)
 }
 
 fn read_procargs(pid: u32) -> Option<Vec<u8>> {

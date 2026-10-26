@@ -1,10 +1,3 @@
-/* children inherit it, so previews find their own servers */
-pub use zenro_contract::agent_mcp::ORIGIN_VAR;
-
-pub fn origin_marker(conversation: zenro_contract::ids::ConversationId) -> String {
-    conversation.to_string()
-}
-
 /* pid and start time name one; zombies: gone */
 #[cfg(target_os = "linux")]
 pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
@@ -16,23 +9,37 @@ pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
     }
 }
 
-#[cfg(not(target_os = "linux"))]
+/* ps lstart's text: local time, C locale */
+#[cfg(target_os = "macos")]
 pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
-    let output = std::process::Command::new("ps")
-        .args(["-o", "stat=", "-o", "lstart=", "-p", &pid.to_string()])
-        .env("LC_ALL", "C")
-        .output()
-        .map_err(|error| format!("cannot run ps for pid {pid}: {error}"))?;
-    let line = String::from_utf8_lossy(&output.stdout);
-    let Some((state, marker)) = line.trim().split_once(char::is_whitespace) else {
+    let Some(info) = crate::process::bsd_info::bsd_info(pid)? else {
         return Ok(None);
     };
 
-    if !output.status.success() || state.starts_with('Z') {
+    if info.pbi_status == libc::SZOMB {
         return Ok(None);
     }
 
-    Ok(Some(marker.trim().to_owned()))
+    lstart(info.pbi_start_tvsec).map(Some)
+}
+
+#[cfg(target_os = "macos")]
+fn lstart(seconds: u64) -> Result<String, String> {
+    let at = libc::time_t::try_from(seconds).map_err(|error| error.to_string())?;
+    /* SAFETY: all-zero is a valid tm */
+    let mut local: libc::tm = unsafe { std::mem::zeroed() };
+    let mut text = [0_u8; 64];
+
+    /* SAFETY: both pointers are live for the call */
+    if unsafe { libc::localtime_r(&at, &mut local) }.is_null() {
+        return Err(format!("cannot convert start time {seconds}"));
+    }
+
+    /* SAFETY: the buffer length is passed; the format is NUL-terminated */
+    let written =
+        unsafe { libc::strftime(text.as_mut_ptr().cast(), text.len(), c"%c".as_ptr(), &local) };
+
+    String::from_utf8(text[..written].to_vec()).map_err(|error| error.to_string())
 }
 
 /* fields after the name, which may hold spaces */
@@ -61,14 +68,6 @@ pub fn stat_start_time(stat: &str) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_origin_marker_is_the_chat_id_so_previews_find_their_own_servers() {
-        let chat = zenro_contract::ids::ConversationId::new_v7();
-
-        assert_eq!(origin_marker(chat), chat.to_string());
-        assert_eq!(ORIGIN_VAR, "ZENRO_ORIGIN");
-    }
 
     #[test]
     fn a_live_process_has_a_stable_marker() {
@@ -100,6 +99,23 @@ mod tests {
         child.wait().unwrap();
         assert_eq!(marker, None);
         assert_eq!(stat_state("7 (z) Z 1"), Some("Z"));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_macos_marker_is_the_text_ps_prints_for_the_start_time() {
+        let pid = std::process::id().to_string();
+        let ps = std::process::Command::new("ps")
+            .args(["-o", "lstart=", "-p", &pid])
+            .env("LC_ALL", "C")
+            .output()
+            .unwrap();
+        let printed = String::from_utf8_lossy(&ps.stdout).trim().to_owned();
+
+        assert_eq!(
+            read_start_marker(std::process::id()).unwrap(),
+            Some(printed)
+        );
     }
 
     #[test]

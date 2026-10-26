@@ -6,7 +6,6 @@ use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 use crate::command::receipt::parse_uuid;
 use crate::mcp::sessions::{McpScope, McpSessions};
 use crate::op_error::OpError;
-use crate::process::marker::origin_marker;
 use crate::store::handle::Store;
 
 /* OpenCode shares one server across chats, so no token can name a chat; pi's bridge is unbuilt */
@@ -40,7 +39,7 @@ pub async fn turn_spawn(
     run_id: RunId,
     harness: Harness,
 ) -> Result<TurnSpawn, OpError> {
-    let origin = Some(origin_marker(conversation_id));
+    let origin = Some(conversation_id.to_string());
 
     if !harness_takes_tools(harness) {
         return Ok(TurnSpawn { origin, mcp: None });
