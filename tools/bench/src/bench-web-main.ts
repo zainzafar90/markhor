@@ -15,12 +15,14 @@ import { isWebGroup, type Group, type WebGroup } from "./bench-groups.ts";
 import { machineInfo } from "./bench-machine.ts";
 import type { BenchOptions } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
+import { onboardingRun } from "./bench-onboarding.ts";
 import { shortcutsRun } from "./bench-shortcuts.ts";
 import type { WebGroupContext } from "./bench-web-only.ts";
 
 /* groups that need a browser and the web build, never a Zenro server */
 const WEB_RUNS: Record<WebGroup, (context: WebGroupContext) => Promise<PerEngine<Run>>> = {
   shortcuts: shortcutsRun,
+  onboarding: onboardingRun,
 };
 
 /* a web group runs on its own: it starts no server for the others */
