@@ -45,8 +45,10 @@ export type Sizes = {
   selectionSamples: number;
   /* S26: rounds of three searches on the S12 repo */
   searchQueries: number;
+  /* S27: takes timed, and seconds of 50 partials a second */
+  dictationTakes: number;
+  dictationSeconds: number;
 };
-
 
 /* the merge gate; input, layout and activity run on request */
 const DEFAULT_GROUPS: readonly Group[] = ["phase", "import", "composer"];
@@ -98,6 +100,8 @@ const FULL: Sizes = {
   rewind: REWIND_FULL,
   selectionSamples: 30,
   searchQueries: 20,
+  dictationTakes: 30,
+  dictationSeconds: 6,
 };
 
 const QUICK: Sizes = {
@@ -124,6 +128,8 @@ const QUICK: Sizes = {
   rewind: REWIND_QUICK,
   selectionSamples: 12,
   searchQueries: 8,
+  dictationTakes: 10,
+  dictationSeconds: 3,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

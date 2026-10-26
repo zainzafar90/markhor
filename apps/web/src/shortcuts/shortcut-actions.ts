@@ -1,0 +1,83 @@
+import { parseCombo, type Combo, type Platform } from "./shortcut-combo.ts";
+
+export type Scope = "global" | "composer" | "terminal" | "editor" | "palette";
+
+export type Group = "Chats" | "Composer" | "Search" | "Panels" | "Voice" | "Desktop app";
+
+type Digit = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+
+export type ActionId =
+  | "chat.new"
+  | "chat.recent.next"
+  | "chat.recent.previous"
+  | "chat.above"
+  | "chat.below"
+  | `chat.jump.${Digit}`
+  | "palette.open"
+  | "find.chat"
+  | "search.project"
+  | "composer.flip"
+  | "composer.stash"
+  | "dictation.hold";
+
+export type Action = {
+  id: ActionId;
+  label: string;
+  group: Group;
+  scope: Scope;
+  /* press and release, not a single press */
+  hold: boolean;
+  /* mod is command on a mac */
+  fallback: string;
+};
+
+/* a missing action is unassigned */
+export type Bindings = ReadonlyMap<ActionId, Combo | null>;
+
+const DIGITS: readonly Digit[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+function press(id: ActionId, label: string, group: Group, scope: Scope, fallback: string): Action {
+  return { id, label, group, scope, hold: false, fallback };
+}
+
+const JUMPS: readonly Action[] = DIGITS.map((digit): Action =>
+  press(`chat.jump.${digit}`, `Chat ${digit}`, "Chats", "global", `Mod+${digit}`),
+);
+
+/* one row per key a Zenro handler owns */
+export const ACTIONS: readonly Action[] = [
+  press("chat.new", "New chat", "Chats", "global", "Mod+N"),
+  press("chat.recent.next", "Next recent chat", "Chats", "global", "Ctrl+Tab"),
+  press("chat.recent.previous", "Previous recent chat", "Chats", "global", "Ctrl+Shift+Tab"),
+  press("chat.above", "Chat above", "Chats", "global", "Mod+ArrowUp"),
+  press("chat.below", "Chat below", "Chats", "global", "Mod+ArrowDown"),
+  ...JUMPS,
+  press("palette.open", "Command palette", "Search", "global", "Mod+K"),
+  press("find.chat", "Find in chat", "Search", "global", "Mod+F"),
+  press("search.project", "Search project", "Search", "global", "Mod+Shift+F"),
+  press("composer.flip", "Flip queue and steer", "Composer", "composer", "Mod+Enter"),
+  press("composer.stash", "Stash draft", "Composer", "composer", "Mod+S"),
+  {
+    ...press("dictation.hold", "Hold to dictate", "Voice", "composer", "Mod+Shift+Space"),
+    hold: true,
+  },
+];
+
+/* global reaches every scope */
+export function scopesOverlap(a: Scope, b: Scope): boolean {
+  return a === b || a === "global" || b === "global";
+}
+
+export function actionById(id: ActionId): Action | undefined {
+  return ACTIONS.find((action) => action.id === id);
+}
+
+export function defaultCombo(action: Action, platform: Platform): Combo | null {
+  const parsed = parseCombo(action.fallback, platform);
+
+  return parsed.ok ? parsed.combo : null;
+}
+
+export function defaultBindings(platform: Platform): Bindings {
+  return new Map(ACTIONS.map((action) => [action.id, defaultCombo(action, platform)]));
+}

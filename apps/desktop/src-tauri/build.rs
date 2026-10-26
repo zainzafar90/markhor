@@ -6,6 +6,11 @@ fn main() {
         "local_retry",
         "local_start",
         "local_connect",
+        "dictation_start",
+        "dictation_stop",
+        "dictation_cancel",
+        "dictation_languages",
+        "dictation_open_settings",
     ]);
 
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))
