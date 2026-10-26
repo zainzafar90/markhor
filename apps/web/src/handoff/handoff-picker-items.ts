@@ -2,19 +2,27 @@ import type { AgentRef, SwitchAgentRequest } from "../contract/handoff-contract.
 import type { Harness } from "../contract/harness-contract.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 
-export type PickTarget = Pick<SwitchAgentRequest, "harness" | "acp_agent" | "model" | "fresh">;
+export type PickTarget = Pick<
+  SwitchAgentRequest,
+  "harness" | "acp_agent" | "account" | "model" | "fresh"
+>;
 
 export type AgentChoice = {
   harness: Harness;
   acp_agent?: string;
+  /* absent: the Default account */
+  account?: string;
   label: string;
   models: readonly { id: string; label: string }[];
 };
 
-type Agent = { harness: Harness; acp_agent?: string };
+type Agent = { harness: Harness; acp_agent?: string; account?: string };
 
 function agentKey(agent: Agent): string {
-  return agent.acp_agent === undefined ? agent.harness : `${agent.harness}:${agent.acp_agent}`;
+  const base =
+    agent.acp_agent === undefined ? agent.harness : `${agent.harness}:${agent.acp_agent}`;
+
+  return agent.account === undefined ? base : `${base}#${agent.account}`;
 }
 
 function sameAgent(left: Agent, right: Agent): boolean {
@@ -25,6 +33,7 @@ function targetOf(agent: Agent, model: string | null, fresh: boolean): PickTarge
   return {
     harness: agent.harness,
     ...(agent.acp_agent === undefined ? {} : { acp_agent: agent.acp_agent }),
+    ...(agent.account === undefined ? {} : { account: agent.account }),
     ...(model === null ? {} : { model }),
     fresh,
   };

@@ -12,6 +12,7 @@ import { agentName } from "../handoff/handoff-agent-label.ts";
 import { WAIT_FOR_TURN } from "../handoff/handoff-pick-reason.ts";
 import { modelIdProblem } from "../models/model-choices.ts";
 import { hasPendingMockApproval } from "./mock-approval.ts";
+import { accountProblem, runKey, sameMockAgent } from "./mock-handoff-account.ts";
 import { carryMockControls } from "./mock-handoff-controls.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { hasPendingMockQuestion } from "./mock-question.ts";
@@ -21,7 +22,11 @@ import { newestUserOrdinal } from "./mock-rewind-turns.ts";
 const STALE = "This chat changed. Pick the agent again.";
 
 function currentRef(chat: MockConversation): AgentRef {
-  return { harness: chat.harness, model: chat.defaultModel };
+  return {
+    harness: chat.harness,
+    model: chat.defaultModel,
+    ...(chat.account === undefined ? {} : { account: chat.account }),
+  };
 }
 
 function isBusy(journal: MockJournal, chat: MockConversation): boolean {
@@ -41,8 +46,14 @@ function problemOf(
     return { code: "unsupported", message: `${body.harness} is not enabled on this server` };
   }
 
-  if (body.fresh && body.harness !== chat.harness) {
+  if (body.fresh && !sameMockAgent(body, chat)) {
     return { code: "invalid", message: "a fresh session needs the agent the chat is on" };
+  }
+
+  const account = accountProblem(journal, body);
+
+  if (account) {
+    return account;
   }
 
   const model = body.model === undefined ? null : modelIdProblem(body.model);
@@ -73,6 +84,7 @@ function write(journal: MockJournal, chat: MockConversation, data: AgentSwitched
 
 function undo(journal: MockJournal, chat: MockConversation, pending: PendingSwitch): void {
   chat.harness = pending.from.harness;
+  chat.account = pending.from.account;
   chat.defaultModel = pending.from.model;
   chat.controls = pending.from_controls;
   delete chat.pendingSwitch;
@@ -83,7 +95,7 @@ function begin(journal: MockJournal, chat: MockConversation, body: SwitchAgentRe
   const before = chat.pendingSwitch;
   const from = before?.from ?? currentRef(chat);
   const fromControls = before?.from_controls ?? chat.controls;
-  const resumes = !body.fresh && chat.agentRuns?.[body.harness] !== undefined;
+  const resumes = !body.fresh && chat.agentRuns?.[runKey(body)] !== undefined;
   const target = agentName({ harness: body.harness }, []);
   const carried = carryMockControls(fromControls, body.harness, target, body.effort ?? null);
   const pending: PendingSwitch = {
@@ -95,6 +107,7 @@ function begin(journal: MockJournal, chat: MockConversation, body: SwitchAgentRe
   };
 
   chat.harness = body.harness;
+  chat.account = body.account;
   chat.defaultModel = body.model ?? "default";
   chat.controls = carried.controls;
   chat.pendingSwitch = pending;
@@ -135,14 +148,14 @@ export function switchMockAgent(
   }
 
   const pending = chat.pendingSwitch;
-  const original = pending?.from.harness ?? chat.harness;
+  const original = pending?.from ?? currentRef(chat);
 
-  if (pending && !body.fresh && body.harness === original) {
+  if (pending && !body.fresh && sameMockAgent(body, original)) {
     undo(journal, chat, pending);
     return reply(journal, chat, true);
   }
 
-  const already = body.fresh ? pending?.kind === "fresh" : body.harness === chat.harness;
+  const already = body.fresh ? pending?.kind === "fresh" : sameMockAgent(body, chat);
 
   if (already) {
     return reply(journal, chat, false);

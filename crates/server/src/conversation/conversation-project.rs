@@ -134,6 +134,7 @@ pub fn insert_project_chat(
         worktree_id: facts.as_ref().map(|facts| facts.worktree_id),
         subagents: requested_subagents(body, harness),
         acp_agent: acp_agent.clone(),
+        account_id: None,
     };
 
     insert(tx, meta, body, &stored, &at)?;

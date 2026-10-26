@@ -25,6 +25,7 @@ pub fn later_runs_of(
            AND q.status IN ('completed', 'failed', 'interrupted', 'dispatch_unknown')
            AND COALESCE(d.harness, r.harness) = ?3
            AND (?4 = '' OR COALESCE(d.acp_agent, '') = ?4)
+           AND COALESCE(d.account_id, '') = ?5
          ORDER BY b.ordinal LIMIT 2",
     )?;
     let rows = statement.query_map(
@@ -32,7 +33,8 @@ pub fn later_runs_of(
             chat.to_string(),
             i64::try_from(after_ordinal).map_err(|_| OpError::invalid("ordinal is too large"))?,
             key.harness.as_str(),
-            key.acp_column()
+            key.acp_column(),
+            key.account_column()
         ],
         |row| row.get::<_, String>(0),
     )?;
@@ -58,6 +60,7 @@ pub fn fork_agent(
 
     stored.harness = agent.key.harness;
     stored.acp_agent = agent.key.acp_agent.clone();
+    stored.account_id = agent.key.account;
     stored.default_model = agent.model.clone();
 
     Ok(carried.controls)

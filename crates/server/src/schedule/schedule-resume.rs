@@ -10,6 +10,7 @@ use zenro_contract::schedule_task::{
     ResumeOffer, ScheduleCreator, ScheduleTaskView,
 };
 
+use crate::account::store::stored_account;
 use crate::adapter_select::Adapters;
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::op_error::OpError;
@@ -55,15 +56,16 @@ fn ended_on_limit(conn: &Connection, chat: ConversationId) -> Result<Option<Ende
 }
 
 fn reset_time(conn: &Connection, chat: ConversationId, now: i64) -> Result<Option<i64>, OpError> {
-    let harness: String = conn
+    let (harness, account): (String, Option<String>) = conn
         .query_row(
-            "SELECT harness FROM conversations WHERE conversation_id = ?1",
+            "SELECT harness, account_id FROM conversations WHERE conversation_id = ?1",
             [chat.to_string()],
-            |row| row.get(0),
+            |row| Ok((row.get(0)?, row.get(1)?)),
         )
         .optional()?
         .ok_or_else(|| OpError::not_found("chat not found"))?;
-    let Some(limits) = stored_limits(conn, parse_harness(&harness)?)? else {
+    let whose = (parse_harness(&harness)?, stored_account(account)?);
+    let Some(limits) = stored_limits(conn, whose)? else {
         return Ok(None);
     };
 

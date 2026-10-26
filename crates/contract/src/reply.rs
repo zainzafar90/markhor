@@ -73,6 +73,9 @@ pub enum ErrorCode {
     SwitchRunning,
     SwitchStale,
     HandoffTooLong,
+    /* active chats still use the account */
+    AccountInUse,
+    AccountExists,
     /* sends wait while a chat moves, and stop once it has moved */
     ChatMoving,
     MoveRefused,
@@ -113,6 +116,8 @@ impl ErrorCode {
             | Self::PreviewLimit
             | Self::SwitchRunning
             | Self::SwitchStale
+            | Self::AccountInUse
+            | Self::AccountExists
             | Self::ChatMoving
             | Self::TransferIdConflict => 409,
             Self::Unsupported

@@ -4,6 +4,7 @@ use zenro_contract::handoff::{AgentSwitched, SwitchAgentReply, SwitchAgentReques
 use zenro_contract::ids::{ConversationId, NativeSessionId};
 use zenro_contract::reply::ErrorCode;
 
+use crate::account::store::require_active;
 use crate::adapter_select::Adapters;
 use crate::conversation::acp::acp_choice;
 use crate::conversation::controls::valid_effort;
@@ -37,7 +38,30 @@ fn refuse_if_running(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
     Ok(())
 }
 
-fn validated(request: &SwitchAgentRequest, adapters: &Adapters) -> Result<Pick, OpError> {
+/* a picked account must be live and belong to the picked agent */
+fn require_account(conn: &Connection, request: &SwitchAgentRequest) -> Result<(), OpError> {
+    let Some(id) = request.account else {
+        return Ok(());
+    };
+    let row = require_active(conn, id)?;
+
+    if row.harness != request.harness {
+        return Err(OpError::invalid(format!(
+            "{} is an account of {}, not {}",
+            row.label,
+            row.harness.as_str(),
+            request.harness.as_str()
+        )));
+    }
+
+    Ok(())
+}
+
+fn validated(
+    conn: &Connection,
+    request: &SwitchAgentRequest,
+    adapters: &Adapters,
+) -> Result<Pick, OpError> {
     if adapters.get(request.harness).is_none() {
         return Err(OpError::rejected(
             ErrorCode::Unsupported,
@@ -47,10 +71,13 @@ fn validated(request: &SwitchAgentRequest, adapters: &Adapters) -> Result<Pick, 
 
     let acp = acp_choice(request.harness, request.acp_agent.as_ref(), adapters)?;
 
+    require_account(conn, request)?;
+
     Ok(Pick {
         target: AgentKey {
             harness: request.harness,
             acp_agent: acp,
+            account: request.account,
         },
         model: request.model.as_deref().map(valid_model_name).transpose()?,
         effort: request.effort.as_deref().map(valid_effort).transpose()?,
@@ -75,7 +102,7 @@ pub fn switch_in(
         ));
     }
 
-    let pick = validated(request, adapters)?;
+    let pick = validated(tx, request, adapters)?;
     let chat_agent = read_agent(tx, chat)?;
     let input = PlanInput {
         chat: &chat_agent,

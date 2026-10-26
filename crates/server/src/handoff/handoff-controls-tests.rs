@@ -13,6 +13,7 @@ fn key(harness: Harness) -> AgentKey {
     AgentKey {
         harness,
         acp_agent: None,
+        account: None,
     }
 }
 

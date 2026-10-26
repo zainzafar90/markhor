@@ -12,6 +12,8 @@ export type LimitWindow = {
 /* data of usage.limits_observed; latest per agent */
 export type UsageLimits = {
   harness: Harness;
+  /* absent: the Default account */
+  account_id?: string;
   windows: LimitWindow[];
   plan: string | null;
   observed_at: string;
@@ -28,7 +30,20 @@ export type AgentLimits = {
   source: LimitsSource | null;
 };
 
-export type LimitsReply = { environment_id: string; agents: AgentLimits[] };
+/* latest null: this account never reported */
+export type AccountLimits = {
+  account_id: string;
+  harness: Harness;
+  label: string;
+  latest: UsageLimits | null;
+};
+
+/* accounts absent: the server has none */
+export type LimitsReply = {
+  environment_id: string;
+  agents: AgentLimits[];
+  accounts: AccountLimits[];
+};
 
 function readFraction(reader: Reader, key: string): number | null {
   const fraction = reader.nullableNumber(key);
@@ -52,10 +67,18 @@ function readWindow(value: unknown, path: string): LimitWindow {
 }
 
 export function readUsageLimits(value: unknown, path: string): UsageLimits {
-  const limits = readExact(value, path, ["harness", "windows", "plan", "observed_at"]);
+  const limits = readExact(
+    value,
+    path,
+    ["harness", "windows", "plan", "observed_at"],
+    ["account_id"],
+  );
 
   return {
     harness: readHarness(limits.raw("harness"), `${path}.harness`),
+    ...(limits.raw("account_id") === undefined
+      ? {}
+      : { account_id: readUuid(limits, "account_id") }),
     windows: limits
       .list("windows")
       .map((item, index) => readWindow(item, `${path}.windows[${index}]`)),
@@ -75,13 +98,27 @@ function readAgentLimits(value: unknown, path: string): AgentLimits {
   };
 }
 
+function readAccountLimits(value: unknown, path: string): AccountLimits {
+  const account = readExact(value, path, ["account_id", "harness", "label", "latest"]);
+  const latest = account.raw("latest");
+
+  return {
+    account_id: readUuid(account, "account_id"),
+    harness: readHarness(account.raw("harness"), `${path}.harness`),
+    label: account.str("label"),
+    latest: latest === null ? null : readUsageLimits(latest, `${path}.latest`),
+  };
+}
+
 export function readLimitsReply(value: unknown): LimitsReply {
-  const reply = readExact(value, "limits", ["environment_id", "agents"]);
+  const reply = readExact(value, "limits", ["environment_id", "agents"], ["accounts"]);
+  const accounts = reply.raw("accounts") === undefined ? [] : reply.list("accounts");
 
   return {
     environment_id: readUuid(reply, "environment_id"),
     agents: reply
       .list("agents")
       .map((item, index) => readAgentLimits(item, `limits.agents[${index}]`)),
+    accounts: accounts.map((item, index) => readAccountLimits(item, `limits.accounts[${index}]`)),
   };
 }

@@ -18,6 +18,7 @@ fn ask(fake: &FakeOpenCode, session: &str, resume: bool) -> ReconcileRequest {
         dispatched_at: DISPATCHED.to_owned(),
         resume,
         shown_text: String::new(),
+        config_dir: None,
     }
 }
 

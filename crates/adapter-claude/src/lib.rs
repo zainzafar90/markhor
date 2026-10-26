@@ -43,6 +43,8 @@ mod null_default;
 mod parked_agent;
 #[path = "parked-observe.rs"]
 mod parked_observe;
+#[path = "permission-args.rs"]
+mod permission_args;
 #[path = "permission-policy.rs"]
 mod permission_policy;
 #[path = "process-owner.rs"]
@@ -50,6 +52,8 @@ mod process_owner;
 mod question;
 #[path = "rate-limit.rs"]
 mod rate_limit;
+#[path = "reconcile-start.rs"]
+mod reconcile_start;
 mod reference;
 #[path = "refresh-lock.rs"]
 mod refresh_lock;

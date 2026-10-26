@@ -19,11 +19,11 @@ pub struct ChatAgent {
 }
 
 const SQL: &str = "SELECT harness, acp_agent, default_model, permission_mode, plan, effort,
-        native_session_id, resume_session_id, pending_switch
+        native_session_id, resume_session_id, pending_switch, account_id
     FROM conversations WHERE conversation_id = ?1";
 
 type Raw = (
-    (String, Option<String>, String),
+    (String, Option<String>, String, Option<String>),
     [String; 3],
     (String, Option<String>, Option<String>),
 );
@@ -32,18 +32,20 @@ pub fn read_agent(conn: &Connection, chat: ConversationId) -> Result<ChatAgent, 
     let raw: Option<Raw> = conn
         .query_row(SQL, params![chat.to_string()], |row| {
             Ok((
-                (row.get(0)?, row.get(1)?, row.get(2)?),
+                (row.get(0)?, row.get(1)?, row.get(2)?, row.get(9)?),
                 [row.get(3)?, row.get(4)?, row.get(5)?],
                 (row.get(6)?, row.get(7)?, row.get(8)?),
             ))
         })
         .optional()?;
-    let Some(((harness, acp, model), [mode, plan, effort], (native, resume, pending))) = raw else {
+    let Some(((harness, acp, model, account), [mode, plan, effort], (native, resume, pending))) =
+        raw
+    else {
         return Err(OpError::not_found("conversation not found"));
     };
 
     Ok(ChatAgent {
-        key: AgentKey::from_columns(&harness, acp)?,
+        key: AgentKey::from_columns(&harness, acp, account)?,
         model,
         controls: ControlSet {
             permission_mode: parse_mode(&mode)?,
@@ -79,6 +81,7 @@ impl ChatAgent {
             harness: self.key.harness,
             acp_agent: self.key.acp_agent.clone(),
             model: self.model.clone(),
+            account: self.key.account,
         }
     }
 

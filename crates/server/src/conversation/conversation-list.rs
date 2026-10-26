@@ -1,6 +1,7 @@
 use zenro_contract::block::{ConversationList, ConversationSummary};
 use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
 
+use crate::account::store::stored_account;
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::controls::{parse_mode, parse_plan};
@@ -33,7 +34,7 @@ pub fn list_sql() -> String {
         c.permission_mode, c.plan, c.effort, {OUTPUT_SEQ}, {MARK_COLUMNS},
         (SELECT a.parent_conversation_id FROM agent_creations a
          WHERE a.result_id = c.conversation_id AND a.kind = 'chat'),
-        c.acp_agent, c.pending_switch, {MOVE_COLUMNS}
+        c.acp_agent, c.pending_switch, c.account_id, {MOVE_COLUMNS}
      FROM conversations c LEFT JOIN chat_moves m ON m.conversation_id = c.conversation_id
         AND m.direction = COALESCE((SELECT 'to' FROM chat_moves x
             WHERE x.conversation_id = c.conversation_id AND x.direction = 'to'), 'from')
@@ -73,7 +74,8 @@ pub async fn list_conversations(
                         row.get::<_, Option<String>>(22)?,
                         row.get::<_, Option<String>>(23)?,
                         row.get::<_, Option<String>>(24)?,
-                        move_of(row, 25)?,
+                        row.get::<_, Option<String>>(25)?,
+                        move_of(row, 26)?,
                     ),
                 ))
             })?;
@@ -89,7 +91,7 @@ pub async fn list_conversations(
                     status_columns,
                     (project, worktree, default_model, settings_revision),
                     [mode, plan, effort],
-                    (output_seq, marks, started_by, acp_agent, pending, chat_move),
+                    (output_seq, marks, started_by, acp_agent, pending, account, chat_move),
                 ) = row?;
                 let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
 
@@ -101,6 +103,7 @@ pub async fn list_conversations(
                     queue_paused_reason: paused_reason,
                     harness: parse_harness(&harness)?,
                     acp_agent: stored_acp_agent(acp_agent)?,
+                    account_id: stored_account(account)?,
                     default_model,
                     settings_revision: to_u64(settings_revision)?,
                     permission_mode: parse_mode(&mode)?,

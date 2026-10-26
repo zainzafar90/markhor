@@ -42,6 +42,7 @@ mod tests {
                 harness: Harness::Claude,
                 acp_agent: None,
                 model: "opus".to_owned(),
+                account: None,
             },
             from_controls: ControlSet {
                 permission_mode: PermissionMode::Auto,

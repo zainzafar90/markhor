@@ -20,7 +20,7 @@ pub fn apply_switched(
     let changed = conn.execute(
         "UPDATE conversations SET harness = ?2, acp_agent = ?3, default_model = ?4,
              permission_mode = ?5, plan = ?6, effort = ?7, native_session_id = ?8,
-             resume_session_id = ?9, pending_switch = ?10
+             resume_session_id = ?9, pending_switch = ?10, account_id = ?11
          WHERE conversation_id = ?1",
         params![
             chat.to_string(),
@@ -33,6 +33,7 @@ pub fn apply_switched(
             switched.session.native_session_id.0,
             switched.session.resume_session_id.as_ref().map(|id| &id.0),
             encode(pending.as_ref())?,
+            switched.agent.account.map(|id| id.to_string()),
         ],
     )?;
 

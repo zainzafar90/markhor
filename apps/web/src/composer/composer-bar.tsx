@@ -44,6 +44,7 @@ export function ComposerBar(props: {
   const { harness, stash } = props;
   const lastRun = useSyncExternalStore(props.store.blocks.subscribeAny, props.store.runClock.model);
   const acpAgent = props.workspace.summary?.acp_agent;
+  const accountId = props.workspace.summary?.account_id;
   const canSteer = harness !== null && (environment?.steer_harnesses.includes(harness) ?? false);
 
   return (
@@ -61,6 +62,7 @@ export function ComposerBar(props: {
               current={{
                 harness,
                 ...(acpAgent === undefined ? {} : { acp_agent: acpAgent }),
+                ...(accountId === undefined ? {} : { account: accountId }),
                 model: props.defaultModel,
               }}
               pendingFrom={props.workspace.summary?.pending_switch?.from ?? null}

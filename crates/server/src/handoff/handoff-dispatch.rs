@@ -3,6 +3,7 @@ use zenro_contract::handoff::{Handoff, HandoffFacts};
 use zenro_contract::ids::BlobId;
 use zenro_contract::reply::ErrorCode;
 
+use crate::account::store::find;
 use crate::handoff::brief::{Brief, Built};
 use crate::handoff::build::{Prepared, prepare};
 use crate::handoff::record::{divider_id, journal_handoff, read_brief, store_brief, stored_facts};
@@ -24,13 +25,18 @@ pub fn home_dir() -> Result<String, OpError> {
         .map_err(|_| OpError::Persistence("the server's home folder is not known".to_owned()))
 }
 
-fn facts(prepared: &Prepared, brief: Option<(&Brief, BlobId)>) -> HandoffFacts {
+fn facts(
+    prepared: &Prepared,
+    brief: Option<(&Brief, BlobId)>,
+    account: Option<String>,
+) -> HandoffFacts {
     let agent = prepared.agent.agent_ref();
 
     HandoffFacts {
         agent: agent.harness,
         acp_agent: agent.acp_agent,
         model: agent.model,
+        account,
         switch_kind: prepared.pending.switch.kind,
         brief_tokens: brief.as_ref().map(|(brief, _)| brief.tokens),
         brief_blob_id: brief.map(|(_, blob)| blob),
@@ -39,7 +45,15 @@ fn facts(prepared: &Prepared, brief: Option<(&Brief, BlobId)>) -> HandoffFacts {
     }
 }
 
-/* a failed first attempt already wrote the divider; send its brief again */
+/* a removed account keeps its label for old dividers */
+fn account_label(conn: &Connection, prepared: &Prepared) -> Result<Option<String>, OpError> {
+    let Some(id) = prepared.agent.key.account else {
+        return Ok(None);
+    };
+
+    Ok(find(conn, id)?.map(|row| row.label))
+}
+
 /* a failed first attempt keeps its divider */
 fn resend(
     conn: &Connection,
@@ -83,7 +97,11 @@ pub fn with_brief(
         .transpose()?;
     let handoff = Handoff {
         block_id: divider_id(scope),
-        facts: facts(&prepared, brief.as_ref().zip(stored)),
+        facts: facts(
+            &prepared,
+            brief.as_ref().zip(stored),
+            account_label(conn, &prepared)?,
+        ),
     };
 
     journal_handoff(conn, scope, &now(conn)?, handoff)?;

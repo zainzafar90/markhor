@@ -26,9 +26,10 @@ fn abandon_cut_owner(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
     conn.execute(
         "UPDATE chat_sessions SET stale = 1
          WHERE conversation_id = ?1
-           AND (harness, acp_agent) = (
+           AND (harness, acp_agent, account_id) = (
                SELECT json_extract(pending_switch, '$.from.harness'),
-                      COALESCE(json_extract(pending_switch, '$.from.acp_agent'), '')
+                      COALESCE(json_extract(pending_switch, '$.from.acp_agent'), ''),
+                      COALESCE(json_extract(pending_switch, '$.from.account'), '')
                FROM conversations
                WHERE conversation_id = ?1 AND cut IS NOT NULL AND pending_switch IS NOT NULL)",
         params![chat.to_string()],

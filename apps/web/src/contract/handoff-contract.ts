@@ -1,9 +1,11 @@
+import { readOptionalAccountId } from "./account-contract.ts";
 import { readOptionalAcpAgentId } from "./acp-agent-contract.ts";
 import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import { readExact, readUuid, type Reader } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 
-export type AgentRef = { harness: Harness; acp_agent?: string; model: string };
+/* account absent: the Default account */
+export type AgentRef = { harness: Harness; acp_agent?: string; model: string; account?: string };
 
 export const SWITCH_KINDS = ["switched", "fresh", "started_fresh", "moved"] as const;
 
@@ -29,6 +31,7 @@ export type AgentSwitched = {
 export type SwitchAgentRequest = {
   harness: Harness;
   acp_agent?: string;
+  account?: string;
   model?: string;
   effort?: string;
   fresh: boolean;
@@ -42,12 +45,13 @@ export type SwitchAgentReply = {
 };
 
 export function readAgentRef(value: unknown, path: string): AgentRef {
-  const ref = readExact(value, path, ["harness", "model"], ["acp_agent"]);
+  const ref = readExact(value, path, ["harness", "model"], ["acp_agent", "account"]);
 
   return {
     harness: ref.oneOf("harness", HARNESSES),
     ...readOptionalAcpAgentId(ref, "acp_agent"),
     model: ref.str("model"),
+    ...readOptionalAccountId(ref, "account"),
   };
 }
 
@@ -105,12 +109,13 @@ export function readSwitchAgentRequest(value: unknown): SwitchAgentRequest {
     value,
     "switch_agent_request",
     ["harness", "fresh", "last_ordinal"],
-    ["acp_agent", "model", "effort"],
+    ["acp_agent", "account", "model", "effort"],
   );
 
   return {
     harness: request.oneOf("harness", HARNESSES),
     ...readOptionalAcpAgentId(request, "acp_agent"),
+    ...readOptionalAccountId(request, "account"),
     ...(request.raw("model") === undefined ? {} : { model: request.str("model") }),
     ...(request.raw("effort") === undefined ? {} : { effort: request.str("effort") }),
     fresh: request.bool("fresh"),

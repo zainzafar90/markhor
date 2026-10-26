@@ -77,6 +77,7 @@ impl PiAdapter {
             &request.cwd,
             &args,
             request.spawn.origin.as_deref(),
+            request.spawn.config_dir.as_deref(),
         )?;
 
         Ok(Agent::Cold { group, extension })

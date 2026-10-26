@@ -3,46 +3,55 @@
 mod support;
 
 use rusqlite::Connection;
+use support::bookmark::chat_with_turns;
 use support::recovery::database;
 use support::server::TestServer;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_server::SCHEMA_VERSION;
 
-const TABLES: [&str; 4] = [
-    "transfers",
-    "chat_moves",
-    "transfer_inbox",
-    "transfer_inbox_blocks",
-];
+fn tables(conn: &Connection) -> i64 {
+    conn.query_row(
+        "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table'
+         AND name IN ('accounts', 'account_limits')",
+        [],
+        |row| row.get(0),
+    )
+    .unwrap()
+}
 
-fn present(conn: &Connection) -> usize {
-    TABLES
-        .iter()
-        .filter(|name| {
-            conn.query_row(
-                "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'table' AND name = ?1",
-                [name],
-                |row| row.get::<_, i64>(0),
-            )
-            .unwrap()
-                == 1
-        })
-        .count()
+fn session_columns(conn: &Connection) -> Vec<String> {
+    let mut statement = conn
+        .prepare("SELECT name FROM pragma_table_info('chat_sessions')")
+        .unwrap();
+
+    statement
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
 }
 
 #[tokio::test]
-async fn upgrading_v39_adds_the_transfer_tables_and_keeps_the_chat() {
+async fn upgrading_v39_keeps_a_chats_session_entry_under_the_default_account() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let (_, _) = support::bookmark::chat_with_turns(&server.client(), 1).await;
 
+    chat_with_turns(&server.client(), 2).await;
     server.stop();
 
     let conn = database(dir.path());
+    let before: (String, i64) = conn
+        .query_row(
+            "SELECT native_session_id, last_ordinal FROM chat_sessions",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
 
-    assert_eq!(present(&conn), TABLES.len());
-    support::schema_undo_transfer::undo_v40(&conn);
-    assert_eq!(present(&conn), 0);
+    assert_eq!(tables(&conn), 2);
+    support::schema_undo_accounts::undo_v40(&conn);
+    assert_eq!(tables(&conn), 0);
+    assert!(!session_columns(&conn).contains(&"account_id".to_owned()));
     drop(conn);
 
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
@@ -50,35 +59,37 @@ async fn upgrading_v39_adds_the_transfer_tables_and_keeps_the_chat() {
     server.stop();
 
     let conn = database(dir.path());
-    let (version, chats): (i64, i64) = conn
+    let version: i64 = conn
+        .query_row("SELECT schema_version FROM environment", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    let after: (String, i64, String) = conn
         .query_row(
-            "SELECT (SELECT schema_version FROM environment), (SELECT COUNT(*) FROM conversations)",
+            "SELECT native_session_id, last_ordinal, account_id FROM chat_sessions",
             [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .unwrap();
+    let chat_account: Option<String> = conn
+        .query_row("SELECT account_id FROM conversations", [], |row| row.get(0))
+        .unwrap();
 
-    assert_eq!((version, chats), (SCHEMA_VERSION, 1));
-    assert_eq!(present(&conn), TABLES.len());
+    assert_eq!(version, SCHEMA_VERSION);
+    assert_eq!((after.0, after.1), before);
+    assert_eq!(after.2, "");
+    assert_eq!(chat_account, None);
 }
 
 #[tokio::test]
-async fn a_chat_has_one_move_lock_so_two_transfers_cannot_hold_it() {
+async fn a_fresh_database_has_the_account_tables_and_the_account_in_the_session_key() {
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
-    let (chat, _) = support::bookmark::chat_with_turns(&server.client(), 1).await;
 
     server.stop();
 
     let conn = database(dir.path());
-    let lock = |transfer: &str| {
-        conn.execute(
-            "INSERT INTO chat_moves (conversation_id, transfer_id, direction, stage, machine)
-             VALUES (?1, ?2, 'to', 'moving', 'mac')",
-            rusqlite::params![chat.to_string(), transfer],
-        )
-    };
 
-    assert!(lock("a").is_ok());
-    assert!(lock("b").is_err());
+    assert_eq!(tables(&conn), 2);
+    assert!(session_columns(&conn).contains(&"account_id".to_owned()));
 }

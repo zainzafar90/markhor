@@ -10,6 +10,7 @@ fn pi_cannot_fork_so_rewind_and_fork_stay_off_for_it() {
         native_session_id: NativeSessionId("s".to_owned()),
         drops_run: RunId::new_v7(),
         kept_ref: None,
+        config_dir: None,
     };
 
     assert!(!adapter.capabilities().fork);

@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use zenro_contract::adapter::TurnRequest;
@@ -28,6 +29,8 @@ pub struct WarmFingerprint {
     effort: Option<String>,
     /* a parked agent holds no token, so tools force a fresh process */
     tools: bool,
+    /* another account's folder is another login */
+    config_dir: Option<PathBuf>,
 }
 
 impl WarmFingerprint {
@@ -42,11 +45,16 @@ impl WarmFingerprint {
             model: request.model.clone(),
             effort: request.controls.effort.clone(),
             tools: request.spawn.mcp.is_some(),
+            config_dir: request.spawn.config_dir.clone(),
         }
     }
 
     pub fn harness(&self) -> Harness {
         self.harness
+    }
+
+    pub fn config_dir(&self) -> Option<&Path> {
+        self.config_dir.as_deref()
     }
 
     pub fn cwd(&self) -> &str {
