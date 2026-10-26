@@ -52,6 +52,8 @@ export type MockConversation = {
   worktreeId: string | null;
   mode: ConversationMode | null;
   archivedAt: string | null;
+  /* the chat whose agent started this one */
+  startedBy?: string;
 };
 
 /* bytes stay in memory, like a server disk */

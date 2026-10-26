@@ -1,0 +1,17 @@
+.agent-tools {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+}
+
+.agent-tools-note,
+.agent-tools .form-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.agent-tools-note {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}

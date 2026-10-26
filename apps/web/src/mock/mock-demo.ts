@@ -1,6 +1,7 @@
 import { injectRecognizer } from "../dictation/dictation-source.ts";
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
+import { seedAgentChildDemo } from "./mock-demo-agent-tools.ts";
 import { seedScheduleDemo } from "./mock-demo-schedule.ts";
 import { seedAttachmentDemo } from "./mock-demo-attachments.ts";
 import { RICH_TURNS } from "./mock-demo-rich.ts";
@@ -74,7 +75,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   backdateChat(api, seedConversation(api, "Cold open query plan", fillerTurns(2), null, zenro), 12);
   backdateChat(api, seedConversation(api, "Tailscale HTTPS flag", fillerTurns(3), "codex"), 5);
   seedConversation(api, "Paging long transcripts", fillerTurns(60));
-  seedConversation(
+  const flaky = seedConversation(
     api,
     "Flaky queue test",
     [
@@ -87,6 +88,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
     "codex",
     zenro,
   );
+  seedAgentChildDemo(api, flaky, zenro);
   seedConversation(api, "Queue drain rules", [
     {
       prompt: "When does the queue pause?",

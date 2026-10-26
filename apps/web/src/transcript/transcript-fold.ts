@@ -176,6 +176,7 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "git.progress":
     case "pr.updated":
     case "file.saved":
+    case "mcp.tool_called":
     case "conversation.forked":
     case "run.native_turn":
     case "checkpoint.captured": {

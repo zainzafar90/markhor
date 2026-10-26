@@ -29,6 +29,7 @@ const GIT_EVENTS = new Set<ZenroEvent["type"]>([
 const LIST_KEPT_EVENTS = new Set<ZenroEvent["type"]>([
   "checkpoint.captured",
   "file.saved",
+  "mcp.tool_called",
   "git.progress",
   "pr.updated",
   "message.bookmarked",

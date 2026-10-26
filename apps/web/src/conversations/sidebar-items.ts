@@ -11,13 +11,23 @@ export const CHATS_SECTION = "chats";
 export const PINNED_SECTION = "pinned";
 export const ELSEWHERE_SECTION = "elsewhere";
 
+export type AgentChild = { parentTitle: string | null; under: boolean };
+
 export type FoldKind = "settled" | "snoozed";
 
 /* one entry per line the sidebar draws */
 export type SidebarItem =
   | { kind: "heading"; section: "pinned" | "projects" | "chats"; key: string; count: number }
   | { kind: "project"; key: string; group: ProjectGroup; collapsed: boolean }
-  | { kind: "row"; key: string; row: ChatRow; nested: boolean; inGroup?: true }
+  | {
+      kind: "row";
+      key: string;
+      row: ChatRow;
+      nested: boolean;
+      inGroup?: true;
+      /* parentTitle null: parent not listed; under: drawn below it */
+      agentChild?: AgentChild;
+    }
   | {
       kind: "group";
       key: string;

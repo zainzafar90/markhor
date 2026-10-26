@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import { PROJECT_PAGE_LIMIT } from "../api/workspace-api.ts";
+import { nestAgentChats } from "../conversations/sidebar-agent-children.ts";
 import { sidebarGroups, type SidebarGroups } from "../conversations/sidebar-groups.ts";
 import { itemChatIds, sidebarItems, type SidebarItem } from "../conversations/sidebar-items.ts";
 import type { SidebarMode } from "../conversations/sidebar-rail.tsx";
@@ -50,7 +51,10 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
   );
   const chatGroups = useChatGroups();
   const items = useMemo(
-    () => foldGroupItems(sidebarItems(groups, folds.folds), chatGroups, folds.folds.settledOpen),
+    () =>
+      nestAgentChats(
+        foldGroupItems(sidebarItems(groups, folds.folds), chatGroups, folds.folds.settledOpen),
+      ),
     [groups, folds.folds, chatGroups],
   );
   const chatIds = useMemo(() => itemChatIds(items), [items]);

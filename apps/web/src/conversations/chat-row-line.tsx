@@ -9,6 +9,8 @@ import { ConversationRowSignal } from "./conversation-row-signal.tsx";
 import { exactTime, relativeTime } from "./relative-time.ts";
 import { useSidebarActions } from "./sidebar-actions.ts";
 import { rowMeta, type ChatRow, type WorktreeMark } from "./sidebar-chat-rows.ts";
+import { agentChildHint } from "./sidebar-agent-children.ts";
+import type { AgentChild } from "./sidebar-items.ts";
 import { rowSignal } from "./sidebar-row-signal.ts";
 
 const WORKTREE_TITLE: Record<Exclude<WorktreeMark, null>, string> = {
@@ -67,8 +69,18 @@ function RowAge(props: { at: string | null; now: number }): ReactElement | null 
   );
 }
 
+function metaParts(row: ChatRow, nested: boolean, agentChild: AgentChild | undefined): string[] {
+  const parts = rowMeta(row, !nested);
+
+  return agentChild === undefined ? parts : [agentChildHint(agentChild.parentTitle), ...parts];
+}
+
 /* fixed two lines so the list never jumps */
-export function ChatRowLine(props: { row: ChatRow; nested: boolean }): ReactElement {
+export function ChatRowLine(props: {
+  row: ChatRow;
+  nested: boolean;
+  agentChild?: AgentChild;
+}): ReactElement {
   const actions = useSidebarActions();
   const { row } = props;
   const current = row.id === actions.selected;
@@ -105,7 +117,9 @@ export function ChatRowLine(props: { row: ChatRow; nested: boolean }): ReactElem
         )}
       </span>
       <span className="row-line row-meta">
-        <span className="row-meta-text">{rowMeta(row, !props.nested).join(" · ")}</span>
+        <span className="row-meta-text">
+          {metaParts(row, props.nested, props.agentChild).join(" · ")}
+        </span>
         <RowAge at={row.lastActivityAt} now={actions.now} />
       </span>
     </ConversationRow>
