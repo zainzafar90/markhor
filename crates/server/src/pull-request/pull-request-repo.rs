@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use crate::git::command::ToolError;
 use crate::git::remote_url::path_on_github;
 use crate::git::repo::git;
 use crate::op_error::OpError;
@@ -66,8 +67,16 @@ async fn remote_name(dir: &Path) -> Result<String, OpError> {
 
 /* the repo gh is told about, from the project's own remote */
 pub async fn resolve_repo(dir: &Path) -> Result<String, OpError> {
-    let name = remote_name(dir).await?;
-    let url = git(dir, &["remote", "get-url", &name]).await?;
+    let url = match git(dir, &["remote", "get-url", "origin"]).await {
+        Ok(url) => url,
+        /* no origin: the remote listing names the failure */
+        Err(ToolError::Failed(_)) => {
+            let name = remote_name(dir).await?;
+
+            git(dir, &["remote", "get-url", &name]).await?
+        }
+        Err(other) => return Err(other.into()),
+    };
 
     repo_of_remote(&url).ok_or_else(not_github)
 }
