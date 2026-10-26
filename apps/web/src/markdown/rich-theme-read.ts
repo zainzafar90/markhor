@@ -49,3 +49,18 @@ export function readTheme(doc: Document): ThemeRead {
     ? { kind: "ok", theme: diagramTheme(found) }
     : { kind: "failed", reason: "the theme is incomplete" };
 }
+
+/* the same palette keeps its object, so nothing redraws */
+export function steadyTheme(previous: ThemeRead | null, next: ThemeRead): ThemeRead {
+  if (previous === null || previous.kind !== next.kind) {
+    return next;
+  }
+
+  if (previous.kind === "ok" && next.kind === "ok") {
+    return previous.theme.signature === next.theme.signature ? previous : next;
+  }
+
+  return previous.kind === "failed" && next.kind === "failed" && previous.reason === next.reason
+    ? previous
+    : next;
+}

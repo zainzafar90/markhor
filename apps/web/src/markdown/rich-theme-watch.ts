@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { readTheme, type ThemeRead } from "./rich-theme-read.ts";
+import { readTheme, steadyTheme, type ThemeRead } from "./rich-theme-read.ts";
 
 const listeners = new Set<() => void>();
 
@@ -8,9 +8,20 @@ let version = 0;
 
 let watching = false;
 
+let framed = false;
+
+/* one re-read per frame, however many writes landed */
 function bump(): void {
-  version += 1;
-  listeners.forEach((listener) => listener());
+  if (framed) {
+    return;
+  }
+
+  framed = true;
+  requestAnimationFrame(() => {
+    framed = false;
+    version += 1;
+    listeners.forEach((listener) => listener());
+  });
 }
 
 /* root attributes and media query carry the theme */
@@ -38,7 +49,7 @@ let read: { version: number; theme: ThemeRead } | null = null;
 
 function currentTheme(): ThemeRead {
   if (read?.version !== version) {
-    read = { version, theme: readTheme(document) };
+    read = { version, theme: steadyTheme(read?.theme ?? null, readTheme(document)) };
   }
 
   return read.theme;
