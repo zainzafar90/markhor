@@ -7,10 +7,12 @@ use crate::context_window::{Compacted, ContextFill};
 use crate::conversation_marks::ConversationMarks;
 pub use crate::event_envelope::EventEnvelope;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
+use crate::file_write::FileSaved;
 use crate::git_action::GitProgress;
 use crate::harness::Harness;
 use crate::ids::{ApprovalId, BlobId, BlockId, NativeSessionId, ProjectId, QuestionId, WorktreeId};
 use crate::project::ProjectFacts;
+use crate::pull_request_facts::PrUpdated;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
 use crate::queue_edit::QueueMove;
 pub use crate::queue_edit::ResolveAction;
@@ -186,6 +188,11 @@ pub enum Event {
     CheckpointCaptured(CheckpointFacts),
     #[serde(rename = "git.progress")]
     GitProgress(GitProgress),
+    #[serde(rename = "pr.updated")]
+    PrUpdated(PrUpdated),
+    /* conversation_id is the chat whose folder was written */
+    #[serde(rename = "file.saved")]
+    FileSaved(FileSaved),
     #[serde(rename = "worktree.published")]
     WorktreePublished {
         worktree_id: WorktreeId,

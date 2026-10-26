@@ -1,0 +1,6 @@
+{
+  "path": "src/main.rs",
+  "text": "fn main() {}\n",
+  "expected_hash": "9f2b5c1e8a7d4036b1f0c9e2a3d46758192a0b3c4d5e6f708192a3b4c5d6e7f8",
+  "overwrite_confirmed": true
+}

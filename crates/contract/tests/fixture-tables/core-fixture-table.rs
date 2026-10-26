@@ -1,0 +1,59 @@
+use zenro_contract::block::{Block, BlockPage, ConversationList};
+use zenro_contract::command::SubmitCommand;
+use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
+use zenro_contract::reply::{AcceptedReply, EnvironmentInfo};
+use zenro_contract::write::{
+    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, ConversationRenamedReply,
+    CreateConversation, OkReply, RenameConversation, ResolveCommand,
+};
+
+use super::{FixtureCheck, assert_round_trip};
+
+pub const CORE_TYPED: &[FixtureCheck] = &[
+    (
+        "command-submit-queue-next",
+        assert_round_trip::<SubmitCommand>,
+    ),
+    (
+        "command-submit-interrupt",
+        assert_round_trip::<SubmitCommand>,
+    ),
+    (
+        "conversation-create",
+        assert_round_trip::<CreateConversation>,
+    ),
+    (
+        "conversation-create-with-harness",
+        assert_round_trip::<CreateConversation>,
+    ),
+    (
+        "conversation-created-reply",
+        assert_round_trip::<ConversationCreatedReply>,
+    ),
+    (
+        "conversation-rename",
+        assert_round_trip::<RenameConversation>,
+    ),
+    (
+        "conversation-renamed-reply",
+        assert_round_trip::<ConversationRenamedReply>,
+    ),
+    ("command-resolve", assert_round_trip::<ResolveCommand>),
+    ("reply-ok", assert_round_trip::<OkReply>),
+    ("reply-accepted", assert_round_trip::<AcceptedReply>),
+    ("reply-replayed", assert_round_trip::<AcceptedReply>),
+    ("environment", assert_round_trip::<EnvironmentInfo>),
+    ("conversation-list", assert_round_trip::<ConversationList>),
+    ("block-page", assert_round_trip::<BlockPage>),
+    ("block-approval", assert_round_trip::<Block>),
+    ("block-question", assert_round_trip::<Block>),
+    ("block-compaction", assert_round_trip::<Block>),
+    ("question-answer", assert_round_trip::<QuestionAnswerBody>),
+    ("reply-question", assert_round_trip::<QuestionReply>),
+    ("block-user-recovered", assert_round_trip::<Block>),
+    (
+        "approval-decision",
+        assert_round_trip::<ApprovalDecisionBody>,
+    ),
+    ("reply-approval", assert_round_trip::<ApprovalReply>),
+];

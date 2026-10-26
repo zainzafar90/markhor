@@ -1,0 +1,25 @@
+{
+  "number": 12,
+  "head": "3f9c2a71b0d84e5a96c1e7d2b4a8f0c35d6e1a92",
+  "write": {
+    "kind": "review",
+    "verdict": "request_changes",
+    "summary": "Two things to fix.",
+    "comments": [
+      {
+        "path": "src/share.ts",
+        "line": 18,
+        "start_line": null,
+        "side": "right",
+        "body": "Close on blur too."
+      },
+      {
+        "path": "src/header.tsx",
+        "line": 40,
+        "start_line": 36,
+        "side": "left",
+        "body": "Keep this branch."
+      }
+    ]
+  }
+}

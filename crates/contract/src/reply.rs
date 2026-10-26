@@ -59,6 +59,12 @@ pub enum ErrorCode {
     PrNotFound,
     /* the host's head is not the one the client saw */
     PrHeadMoved,
+    /* reset_at says when the host lifts the limit */
+    GhRateLimited,
+    /* unknown outcome; read the PR before trying again */
+    GhTimeout,
+    /* the file on disk changed since the client read it */
+    FileConflict,
 }
 
 impl ErrorCode {
@@ -88,18 +94,19 @@ impl ErrorCode {
             | Self::SettingsConflict
             | Self::CheckpointUnavailable
             | Self::RewindStale
-            | Self::PrHeadMoved => 409,
+            | Self::PrHeadMoved
+            | Self::FileConflict => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing
             | Self::GhLoggedOut
             | Self::HookFailed
             | Self::GitIdentityMissing => 422,
-            Self::RateLimited => 429,
+            Self::RateLimited | Self::GhRateLimited => 429,
             Self::GitFailed | Self::GitAuthFailed | Self::PeerRejected => 502,
             Self::PersistenceFailed | Self::PeerUnreachable => 503,
             /* unknown outcome; publish converges on retry */
-            Self::GitTimeout | Self::PeerNoReply => 504,
+            Self::GitTimeout | Self::GhTimeout | Self::PeerNoReply => 504,
         }
     }
 }
@@ -112,6 +119,9 @@ pub struct ErrorReply {
     /* redacted tail of hook or git output */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /* gh_rate_limited only: when the host lifts the limit */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reset_at: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

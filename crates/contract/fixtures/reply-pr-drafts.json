@@ -1,0 +1,37 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "repo": "zain/zenro-site",
+  "number": 12,
+  "drafts": [
+    {
+      "updated_at": "2026-10-26T08:50:00Z",
+      "draft": {
+        "kind": "reply",
+        "thread_id": "PRRT_kwDOAAA1",
+        "text": "Agreed, will do.",
+        "verdict": null,
+        "head": null,
+        "line_comments": []
+      }
+    },
+    {
+      "updated_at": "2026-10-26T08:55:00Z",
+      "draft": {
+        "kind": "review",
+        "thread_id": null,
+        "text": "Almost there.",
+        "verdict": "comment",
+        "head": "3f9c2a71b0d84e5a96c1e7d2b4a8f0c35d6e1a92",
+        "line_comments": [
+          {
+            "path": "src/share.ts",
+            "line": 7,
+            "start_line": null,
+            "side": "right",
+            "body": "Name this."
+          }
+        ]
+      }
+    }
+  ]
+}
