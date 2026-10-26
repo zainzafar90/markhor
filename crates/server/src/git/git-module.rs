@@ -32,6 +32,8 @@ pub mod diff_stream;
 pub mod failure;
 #[path = "git-gh.rs"]
 pub mod gh;
+#[path = "git-ls-files.rs"]
+pub mod ls_files;
 #[path = "git-merge.rs"]
 pub mod merge;
 #[path = "git-merge-method.rs"]
@@ -64,9 +66,13 @@ pub mod redact;
 pub mod refresh;
 #[path = "git-remote.rs"]
 pub mod remote;
+#[path = "git-reply.rs"]
+pub mod reply;
 #[path = "git-repo.rs"]
 pub mod repo;
 #[path = "git-status.rs"]
 pub mod status;
 #[path = "git-status-parse.rs"]
 pub mod status_parse;
+#[path = "git-wait.rs"]
+pub mod wait;

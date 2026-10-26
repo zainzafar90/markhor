@@ -1,8 +1,8 @@
 use std::path::Path;
 
+use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;
 use crate::checkpoint::locate::locate;
-use crate::checkpoint::restore_guard::unavailable;
 use crate::op_error::OpError;
 
 pub async fn validate_scope(
@@ -12,7 +12,9 @@ pub async fn validate_scope(
 ) -> Result<(), OpError> {
     if let Some(saved) = saved {
         if root != Path::new(saved) {
-            return Err(unavailable("the saved files belong to another folder"));
+            return Err(checkpoint_unavailable(
+                "the saved files belong to another folder",
+            ));
         }
 
         return Ok(());
@@ -20,10 +22,10 @@ pub async fn validate_scope(
 
     let at = locate(root, deadline)
         .await
-        .map_err(|_| unavailable("the saved folder could not be validated"))?;
+        .map_err(|_| checkpoint_unavailable("the saved folder could not be validated"))?;
 
     if at.toplevel != root {
-        return Err(unavailable(
+        return Err(checkpoint_unavailable(
             "legacy snapshots inside a repository cannot be restored safely",
         ));
     }

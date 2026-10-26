@@ -12,6 +12,7 @@ use zenro_contract::model_list::{AgentModels, ModelInfo, ModelSource, ProbedMode
 use zenro_contract::usage_limits::rfc3339_from_unix;
 
 use crate::probe_deadline::answer_within;
+use crate::sync::poison_lock::lock;
 
 pub const MODELS_TTL: Duration = Duration::from_secs(600);
 
@@ -84,10 +85,7 @@ impl ModelCatalog {
     }
 
     fn slot(&self, harness: Harness) -> Slot {
-        let mut slots = match self.slots.lock() {
-            Ok(slots) => slots,
-            Err(poisoned) => poisoned.into_inner(),
-        };
+        let mut slots = lock(&self.slots);
 
         slots.entry(harness).or_default().clone()
     }

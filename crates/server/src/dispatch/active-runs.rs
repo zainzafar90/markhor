@@ -6,6 +6,7 @@ use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::RunId;
 
 use crate::command::decline::Declined;
+use crate::sync::poison_lock::lock;
 
 struct ActiveRun {
     interrupt: watch::Sender<bool>,
@@ -129,9 +130,6 @@ impl ActiveRuns {
     }
 
     fn lock(&self) -> MutexGuard<'_, HashMap<RunId, ActiveRun>> {
-        match self.runs.lock() {
-            Ok(runs) => runs,
-            Err(poisoned) => poisoned.into_inner(),
-        }
+        lock(&self.runs)
     }
 }

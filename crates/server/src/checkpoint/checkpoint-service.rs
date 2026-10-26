@@ -16,6 +16,7 @@ use crate::checkpoint::store::{ProjectStore, sweep_leftovers};
 use crate::dispatch::folder_locks::{FolderGuard, FolderLocks};
 use crate::run::record::RunScope;
 use crate::store::handle::Store;
+use crate::sync::poison_lock::lock;
 
 /* the turn waits this long; the capture itself may run on */
 pub const START_WAIT: Duration = Duration::from_secs(2);
@@ -162,17 +163,11 @@ impl Checkpoints {
     }
 
     fn runs(&self) -> MutexGuard<'_, HashMap<RunId, Live>> {
-        self.inner
-            .runs
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        lock(&self.inner.runs)
     }
 
     fn chats(&self) -> MutexGuard<'_, HashMap<ConversationId, Arc<AsyncMutex<()>>>> {
-        self.inner
-            .chats
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        lock(&self.inner.chats)
     }
 }
 

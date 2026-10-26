@@ -5,26 +5,19 @@ use rusqlite::Connection;
 use crate::dispatch::folder_identity::folder_identity;
 use crate::op_error::OpError;
 
-/* any chat on this folder has a dispatching or running command */
-pub fn run_active_in_folder(conn: &Connection, folder: &str) -> Result<bool, OpError> {
-    run_active_sharing_folder(conn, Path::new(folder))
-}
-
 /* same folder, a parent or a child; whole path parts only */
 pub fn run_active_sharing_folder(conn: &Connection, folder: &Path) -> Result<bool, OpError> {
-    let folder = folder_identity(folder)?;
-
-    cwds_match(conn, RUNNING_CWDS, |cwd| {
-        Ok(shares_folder(&folder, &folder_identity(cwd)?))
-    })
+    sharing_folder(conn, RUNNING_CWDS, &folder_identity(folder)?)
 }
 
-/* a recorded warm process; parking alone is no run */
-pub fn warm_owner_in_folder(conn: &Connection, folder: &str) -> Result<bool, OpError> {
-    let folder = folder_identity(Path::new(folder))?;
+/* a running command or a recorded warm process; parking alone is no run */
+pub fn run_or_warm_sharing_identity(conn: &Connection, identity: &Path) -> Result<bool, OpError> {
+    Ok(sharing_folder(conn, RUNNING_CWDS, identity)? || sharing_folder(conn, WARM_CWDS, identity)?)
+}
 
-    cwds_match(conn, WARM_CWDS, |cwd| {
-        Ok(shares_folder(&folder, &folder_identity(cwd)?))
+fn sharing_folder(conn: &Connection, sql: &str, identity: &Path) -> Result<bool, OpError> {
+    cwds_match(conn, sql, |cwd| {
+        Ok(shares_folder(identity, &folder_identity(cwd)?))
     })
 }
 

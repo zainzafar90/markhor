@@ -7,7 +7,8 @@ use crate::dispatch::folder_identity::folder_identity;
 use crate::dispatch::folder_locks::FolderGuard;
 use crate::dispatch::folder_run_active::shares_folder;
 use crate::op_error::OpError;
-use crate::warm::chats::{WarmChats, lock};
+use crate::sync::poison_lock::lock;
+use crate::warm::chats::WarmChats;
 
 const RELEASE_WAIT: Duration = Duration::from_secs(15);
 

@@ -7,15 +7,7 @@ use tokio::process::Child;
 use crate::files::budget::{MAX_BYTES, MAX_ENTRIES, SCAN_LIMIT};
 use crate::files::list::{Listing, git_listing};
 use crate::git::command::{Tool, ToolError, kill_group};
-
-/* tracked plus untracked, .gitignore respected */
-const LS_FILES: &[&str] = &[
-    "ls-files",
-    "-z",
-    "--cached",
-    "--others",
-    "--exclude-standard",
-];
+use crate::git::ls_files::LS_FILES;
 
 struct GitScan(Child);
 
