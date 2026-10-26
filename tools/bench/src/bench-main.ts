@@ -32,6 +32,7 @@ import { prReviewRun } from "./bench-pr-review.ts";
 import { prsRun } from "./bench-prs.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { rewindRun } from "./bench-rewind.ts";
+import { scheduleRun } from "./bench-schedule.ts";
 import { terminalRun } from "./bench-terminal.ts";
 import { findArtifacts, withServer } from "./bench-server.ts";
 
@@ -54,6 +55,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   git: gitRun,
   prs: prsRun,
   "pr-review": prReviewRun,
+  schedule: scheduleRun,
   terminal: terminalRun,
 };
 
@@ -95,7 +97,14 @@ async function main(root: string): Promise<number> {
       REPO_ROOT,
     );
     const runs = await withServer(artifacts, (live) =>
-      runGroups(options.groups, { lanes, artifacts, sizes: options.sizes, seeds, live }),
+      runGroups(options.groups, {
+        lanes,
+        artifacts,
+        sizes: options.sizes,
+        quick: options.quick,
+        seeds,
+        live,
+      }),
     );
     const compared = compareGroups(options.engines, runs);
     const rows = compared.rows;

@@ -41,18 +41,8 @@ mod history {
 #[path = "files/folder-files-module.rs"]
 mod files;
 
-mod find {
-    #[path = "find-count.rs"]
-    pub mod count;
-    #[path = "find-query.rs"]
-    pub mod query;
-    #[path = "find-read.rs"]
-    pub mod read;
-    #[path = "find-text.rs"]
-    pub mod text;
-    #[path = "find-vocab.rs"]
-    pub mod vocab;
-}
+#[path = "find/find-module.rs"]
+mod find;
 
 #[path = "git/git-module.rs"]
 mod git;
@@ -122,6 +112,9 @@ mod search {
     pub mod snippet;
 }
 
+#[path = "schedule/schedule-module.rs"]
+mod schedule;
+
 #[path = "scripts/script-module.rs"]
 mod scripts;
 
@@ -187,6 +180,8 @@ mod server_app;
 mod server_running;
 #[path = "server-start.rs"]
 mod server_start;
+#[path = "server-start-background.rs"]
+mod server_start_background;
 #[path = "server-start-bind.rs"]
 mod server_start_bind;
 #[path = "server-start-data-dir.rs"]
@@ -201,6 +196,5 @@ pub use admin_cli::{AdminCommand, run_admin};
 pub use project::paths::WorkspaceRoots;
 pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};
-pub use server_start::{RunningServer, ServerConfig, StartError, start_server};
+pub use server_start::{RunningServer, ServerConfig, StartError, TerminalConfig, start_server};
 pub use store::schema::SCHEMA_VERSION;
-pub use terminal::config::TerminalConfig;

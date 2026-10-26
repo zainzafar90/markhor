@@ -6,7 +6,6 @@ use axum::extract::DefaultBodyLimit;
 use axum::http::HeaderValue;
 use axum::middleware::from_fn_with_state;
 use axum::routing::{get, post};
-use tower_http::services::{ServeDir, ServeFile};
 use zenro_contract::attachment::MAX_CHUNK_BYTES;
 use zenro_contract::reply::ErrorCode;
 
@@ -42,6 +41,7 @@ use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
 use crate::http::rewind_routes::rewind_router;
+use crate::http::schedule_routes::schedule_router;
 use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
@@ -53,6 +53,7 @@ use crate::http::terminal_routes::terminal_router;
 use crate::http::turn_diff_routes::turn_diff_router;
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
 use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
+use crate::http::web_dir::serve_web_dir;
 use crate::http::worktree_routes::{
     get_worktrees, post_archive, post_unarchive, post_worktree_remove,
 };
@@ -135,6 +136,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .merge(checkpoint_router())
         .merge(rewind_router())
         .merge(turn_diff_router())
+        .merge(schedule_router())
         .route("/worktrees", get(get_worktrees))
         .route(
             "/worktrees/{worktree_id}/remove",
@@ -187,14 +189,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .with_state(app);
 
     let router = Router::new().nest("/v1", open.merge(api));
-    let router = match web_dir {
-        Some(dir) => {
-            let index = ServeFile::new(dir.join("index.html"));
-
-            router.fallback_service(ServeDir::new(dir).fallback(index))
-        }
-        None => router,
-    };
+    let router = serve_web_dir(router, web_dir);
 
     router.layer(cors_layer(dev_origins))
 }

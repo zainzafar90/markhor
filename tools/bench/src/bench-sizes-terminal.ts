@@ -8,3 +8,7 @@ export const TERMINAL_FULL: TerminalSizes = {
 };
 
 export const TERMINAL_QUICK: TerminalSizes = { ...TERMINAL_FULL, echoSamples: 60 };
+
+export function terminalSizes(quick: boolean): TerminalSizes {
+  return quick ? TERMINAL_QUICK : TERMINAL_FULL;
+}

@@ -10,6 +10,7 @@ import { FindContext } from "../find/find-context.ts";
 import { openFind } from "../find/use-find-hotkey.ts";
 import { useChatFind } from "../find/use-chat-find.ts";
 import { ImportBanner, TerminalWarning } from "../import/import-banner.tsx";
+import { ScheduleChatClock } from "../schedule/schedule-chat-clock.tsx";
 import { QueueBanner } from "../queue/queue-banner.tsx";
 import { SetupRunBlock } from "../scripts/setup-run-block.tsx";
 import { ChatHarnessContext } from "../steer/use-steer-turn.ts";
@@ -62,7 +63,9 @@ function ConversationView(props: {
         onRename={
           summary ? (title) => rename(workspace.envKey, props.conversationId, title) : undefined
         }
-      />
+      >
+        <ScheduleChatClock conversationId={props.conversationId} />
+      </PaneHeader>
       {summary && <QueueBanner summary={summary} />}
       <ImportBanner conversationId={props.conversationId} />
       {summary?.worktree_id && <SetupRunBlock conversationId={props.conversationId} />}

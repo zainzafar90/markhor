@@ -1,4 +1,3 @@
-use std::ffi::OsString;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -10,9 +9,7 @@ use axum::http::HeaderValue;
 use zenro_adapter_fake::FakeAdapter;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
-use zenro_server::{
-    Adapters, RECONCILE_TIMEOUT, ServerConfig, TerminalConfig, WorkspaceRoots, start_server,
-};
+use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
 
 use crate::support::client::Client;
 
@@ -55,22 +52,6 @@ impl TestServer {
         )
     }
 
-    /* as if started with --allow-public-bind */
-    pub fn start_public_bind(data_dir: &Path, adapter: Arc<FakeAdapter>) -> Self {
-        let barriers = adapter.barriers();
-        let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
-
-        Self::start_config(
-            data_dir,
-            adapters,
-            barriers,
-            Vec::new(),
-            None,
-            RECONCILE_TIMEOUT,
-            true,
-        )
-    }
-
     pub fn start_reconcile_timeout(
         data_dir: &Path,
         adapter: Arc<FakeAdapter>,
@@ -109,7 +90,7 @@ impl TestServer {
         )
     }
 
-    fn start_config(
+    pub(in crate::support) fn start_config(
         data_dir: &Path,
         adapters: Adapters,
         barriers: Arc<zenro_adapter_fake::Barriers>,
@@ -141,14 +122,7 @@ impl TestServer {
             adapters,
             reconcile_timeout,
             roots: WorkspaceRoots::resolve(&home, None).unwrap(),
-            terminal: TerminalConfig {
-                shell: PathBuf::from("/bin/sh"),
-                env: vec![
-                    (OsString::from("PATH"), OsString::from("/usr/bin:/bin")),
-                    (OsString::from("HOME"), home.clone().into_os_string()),
-                ],
-                public_bind: allow_public_bind,
-            },
+            terminal: crate::support::terminal_world::test_terminal(&home, allow_public_bind),
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()

@@ -1,10 +1,10 @@
 use rusqlite::Connection;
 
-/* v33: no terminal groups */
-pub fn undo_v34(conn: &Connection) {
+/* v34: no terminal groups */
+pub fn undo_v35(conn: &Connection) {
     conn.execute_batch(
         "DROP TABLE terminal_groups;
-         UPDATE environment SET schema_version = 33;",
+         UPDATE environment SET schema_version = 34;",
     )
     .unwrap();
 }

@@ -58,6 +58,10 @@ pub mod read_routes;
 pub mod rewind_routes;
 #[path = "http-router.rs"]
 pub mod router;
+#[path = "schedule-routes.rs"]
+pub mod schedule_routes;
+#[path = "schedule-run-routes.rs"]
+pub mod schedule_run_routes;
 #[path = "script-routes.rs"]
 pub mod script_routes;
 #[path = "settings-routes.rs"]
@@ -76,6 +80,8 @@ pub mod turn_diff_routes;
 pub mod usage_routes;
 #[path = "warm-routes.rs"]
 pub mod warm_routes;
+#[path = "http-web-dir.rs"]
+pub mod web_dir;
 #[path = "worktree-routes.rs"]
 pub mod worktree_routes;
 #[path = "write-routes.rs"]

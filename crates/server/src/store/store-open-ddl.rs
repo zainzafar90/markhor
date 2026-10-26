@@ -16,6 +16,7 @@ use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
+use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
@@ -61,6 +62,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         REWINDS_DDL,
         REWIND_SETTLEMENT_DDL,
         PR_DRAFTS_DDL,
+        SCHEDULE_DDL,
         TERMINAL_GROUPS_DDL,
     ] {
         tx.execute_batch(ddl)?;
