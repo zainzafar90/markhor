@@ -32,6 +32,25 @@
   outline-offset: 1px;
 }
 
+.shortcut-tag {
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--text-faint);
+  font-size: var(--text-2xs);
+}
+
+.shortcut-swap {
+  margin-left: var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-2xs);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .shortcut-reset {
   border: 0;
   background: transparent;
