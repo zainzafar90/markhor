@@ -8,7 +8,7 @@ type KeyFacts = {
   isComposing: boolean;
 };
 
-/* plain enter is a new line; long messages need them */
+/* plain enter must stay a newline */
 export function editKeyAction(event: KeyFacts): EditKeyAction | null {
   if (event.isComposing) {
     return null;

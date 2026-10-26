@@ -15,7 +15,6 @@ export type ResendRoute =
 
 const OFFERED = new Set<UserBlock["status"]>(["completed", "failed", "interrupted"]);
 
-/* retry and edit sit on finished turns; other states keep their own actions */
 export function resendGate(block: UserBlock, kind: ResendKind): ResendGate {
   if (!canRewindTo(block)) {
     return { kind: "hidden" };
@@ -43,7 +42,6 @@ export function resendGate(block: UserBlock, kind: ResendKind): ResendGate {
   return { kind: "on" };
 }
 
-/* one click only when nothing but this turn changes and no file is at stake */
 export function resendRoute(preview: RewindPreview): ResendRoute {
   if (preview.chat.state === "unavailable") {
     return { kind: "blocked", reason: preview.chat.reason };

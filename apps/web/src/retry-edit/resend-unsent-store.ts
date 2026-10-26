@@ -10,7 +10,6 @@ export type UnsentHold = { kind: "held" } | { kind: "unsaved"; message: string }
 
 const PREFIX = "zenro.resend-unsent:";
 
-/* text rewound out of a turn and not yet queued again */
 export function createUnsentStore(storage: UnsentStorage) {
   const reasons = new Map<string, string>();
   const memory = new Map<string, string>();

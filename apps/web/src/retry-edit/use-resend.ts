@@ -17,14 +17,11 @@ export type ResendState =
 
 export type Resend = {
   state: ResendState;
-  /* the turn's own text, or an edit of it */
   start(text: string | null): void;
   close(): void;
-  /* what the confirm dialog calls once the server rewound */
   afterRewind(text: string | null): (reply: RewindReply) => void;
 };
 
-/* the rewind is one path: this adds only the preview, the send and the unsent text */
 export function useResend(store: TranscriptStore, blockId: string): Resend {
   const session = useAppSession();
   const [state, setState] = useState<ResendState>({ kind: "idle" });

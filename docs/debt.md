@@ -8,6 +8,7 @@ Format per entry: feature, review doc, counts by priority, one line per P1, stat
 
 | Opened | Feature | Review | P1 / P2 / P3 | Status |
 |---|---|---|---|---|
+| 2026-10-26 | S21 bookmark gate fails on main (found during retry and edit) | `specs/2026-10-25-wave-3-message-actions.md` B8 | 0 / 1 / 0 | open. `pnpm bench --quick --group phase` stops at S14/S21 with "bookmark mark did not follow in 10 s" on main (0c59208) in Chrome and WebKit, so the S21 row-renders gate cannot run. Not caused by retry and edit; check the strip refetch after a bookmark. |
 | 2026-10-26 | Retry and edit: messages with files | `specs/2026-10-25-wave-3-message-actions.md` B4, B5 | 0 / 1 / 0 | open. Retry and Edit are off on a message that has files, with a reason pointing to Rewind to here. Claimed attachments cannot be claimed again; needs a server copy-attachment step so the resend carries the same files. |
 | 2026-10-26 | Retry and edit: usage-limit reset time | `specs/2026-10-25-wave-3-message-actions.md` B12 | 0 / 1 / 0 | open. Retry on a turn that failed on the usage limit does not say when the limit resets before sending. |
 | 2026-10-26 | Retry and edit: one click outside git projects | `specs/2026-10-25-wave-3-message-actions.md` B6 | 0 / 1 / 0 | open. When the preview says files are unavailable (no project, not a repo, save failed) the confirm always shows, even on the newest turn. Needs a not-applicable flag on the preview's files choice to tell "no files" from "files lost". |

@@ -8,7 +8,6 @@ import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { finishResend } from "./resend-finish.ts";
 import { resendUnsent, useUnsent } from "./resend-unsent.ts";
 
-/* the chat went back but the new message did not go; the text waits here */
 export function UnsentResend(props: { store: TranscriptStore }): ReactElement | null {
   const { store } = props;
   const session = useAppSession();
@@ -27,7 +26,7 @@ export function UnsentResend(props: { store: TranscriptStore }): ReactElement | 
     );
   }
 
-  /* moving it keeps the text; discarding would lose it */
+  /* never discard: text would be lost */
   function toComposer(): void {
     insertIntoComposer(chat, unsent?.text ?? "");
     resendUnsent.clear(chat);

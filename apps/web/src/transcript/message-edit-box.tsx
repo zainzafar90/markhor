@@ -3,14 +3,13 @@ import { useState, type FormEvent, type KeyboardEvent, type ReactElement } from 
 import { editKeyAction, editSendBlock } from "./message-edit-keys.ts";
 import "../styles/message-edit.css";
 
-/* its own text state: the main composer draft is never touched */
+/* own state: never touch composer draft */
 export function MessageEditBox(props: {
   initial: string;
   label: string;
   sendLabel: string;
   cancelLabel?: string;
   busy: boolean;
-  /* why the last send did not go, or null */
   error: string | null;
   onSend(text: string): void;
   onCancel(): void;
