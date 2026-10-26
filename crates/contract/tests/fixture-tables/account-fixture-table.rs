@@ -2,12 +2,25 @@ use zenro_contract::account::{
     AccountList, AccountReply, AddAccountRequest, RemovedAccount, RenameAccountRequest,
 };
 use zenro_contract::block::{Block, ConversationList};
+use zenro_contract::event::EventEnvelope;
 use zenro_contract::handoff::{SwitchAgentReply, SwitchAgentRequest};
 use zenro_contract::usage_limits::LimitsReply;
 
 use super::{FixtureCheck, assert_round_trip};
 
 pub const ACCOUNT_TYPED: &[FixtureCheck] = &[
+    (
+        "account-event-usage-limits-observed",
+        assert_round_trip::<EventEnvelope>,
+    ),
+    (
+        "account-event-conversation-created",
+        assert_round_trip::<EventEnvelope>,
+    ),
+    (
+        "account-event-conversation-agent-switched",
+        assert_round_trip::<EventEnvelope>,
+    ),
     (
         "conversation-list-account",
         assert_round_trip::<ConversationList>,
