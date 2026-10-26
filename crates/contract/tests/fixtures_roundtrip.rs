@@ -40,6 +40,8 @@ mod project_search_table;
 mod pull_request_table;
 #[path = "fixture-tables/schedule-fixture-table.rs"]
 mod schedule_table;
+#[path = "fixture-tables/share-fixture-table.rs"]
+mod share_table;
 #[path = "fixture-tables/terminal-fixture-table.rs"]
 mod terminal_table;
 #[path = "fixture-tables/usage-fixture-table.rs"]
@@ -93,6 +95,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(agent_cli_table::AGENT_CLI_TYPED)
         .chain(preview_table::PREVIEW_TYPED)
         .chain(agent_mcp_table::AGENT_MCP_TYPED)
+        .chain(share_table::SHARE_TYPED)
 }
 
 #[test]
