@@ -108,9 +108,8 @@ pub struct Rewound {
     pub files_restored: u64,
     /* what the chat's cut becomes; none: the agent cannot cut */
     pub cut: Option<StoredCut>,
-    /* the agent of the last kept turn, when the rewind crosses a switch */
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub agent: Option<AgentSwitched>,
+    pub agent: Option<Box<AgentSwitched>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

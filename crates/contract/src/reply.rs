@@ -70,11 +70,8 @@ pub enum ErrorCode {
     /* gateway is off under a public bind */
     PreviewOff,
     PreviewLimit,
-    /* a turn runs or waits; stop it first */
     SwitchRunning,
-    /* a turn landed since the client looked */
     SwitchStale,
-    /* the last message does not fit the brief */
     HandoffTooLong,
 }
 
