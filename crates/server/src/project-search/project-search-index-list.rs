@@ -5,6 +5,7 @@ use tokio::io::AsyncReadExt;
 
 use crate::git::command::{Tool, ToolError, kill_group, spawn};
 use crate::git::ls_files::LS_FILES;
+use crate::git::repo::is_not_a_repo;
 use crate::project::paths::WORKTREES_DIR;
 
 pub const MAX_PATHS: usize = 300_000;
@@ -52,7 +53,7 @@ pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
         return paths(&listed.stdout);
     }
 
-    if !listed.stderr.contains("not a git repository") {
+    if !is_not_a_repo(&listed.stderr) {
         return Err(ListFailed::Tool(format!("git failed: {}", listed.stderr)));
     }
 
