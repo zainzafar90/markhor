@@ -29,7 +29,7 @@ export function chatFacts(
   };
 }
 
-/* setup shows only on chat-less servers or rerun */
+/* a known chat ends automatic setup, whatever the queries say */
 export function gateDecision(input: GateInput): GateDecision {
   const { record, chats } = input;
 
@@ -41,11 +41,15 @@ export function gateDecision(input: GateInput): GateDecision {
     return { kind: "hidden" };
   }
 
+  if (chats.anyChats) {
+    return { kind: "finish-silently" };
+  }
+
   const step = record.kind === "running" ? record.step : "welcome";
 
   if (chats.current !== "ready" || !chats.settled) {
     return record.kind === "running" ? { kind: "show", step } : { kind: "wait" };
   }
 
-  return chats.anyChats ? { kind: "finish-silently" } : { kind: "show", step };
+  return { kind: "show", step };
 }
