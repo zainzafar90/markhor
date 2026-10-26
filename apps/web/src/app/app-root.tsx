@@ -28,7 +28,12 @@ function initialApi(): ApiState {
 
 function mockSpec(api: MockApi, label: string, current: boolean): EnvironmentSpec {
   return {
-    ref: { key: `mock-${label}`, label, current },
+    ref: {
+      key: `mock-${label}`,
+      label,
+      current,
+      machine: current ? { kind: "local" } : { kind: "peer", peer_id: label },
+    },
     api,
     storage: memoryStorage(),
     snapshots: undefined,

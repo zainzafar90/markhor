@@ -27,6 +27,7 @@ function factsOf(chat: MockConversation, journal: MockJournal): HandoffFacts {
     brief_tokens: brief.kind === "brief" ? brief.tokens : null,
     brief_blob_id: blobId,
     ...(pending?.mode_note === undefined ? {} : { mode_note: pending.mode_note }),
+    ...(pending?.moved_from === undefined ? {} : { moved_from: pending.moved_from }),
   };
 }
 

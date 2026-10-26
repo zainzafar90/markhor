@@ -25,6 +25,7 @@ import {
 } from "./reply-contract.ts";
 import { readQuestionAnswerBody, readQuestionReply } from "./question-contract.ts";
 import { readSearchResults } from "./search-contract.ts";
+import { TRANSFER_SERVER_ONLY } from "./transfer-fixture-kit.ts";
 
 const FIXTURE_DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 
@@ -127,7 +128,9 @@ function mutations(
   return result;
 }
 
-const files = readdirSync(FIXTURE_DIR).filter((file) => file.endsWith(".json"));
+const files = readdirSync(FIXTURE_DIR).filter(
+  (file) => file.endsWith(".json") && !TRANSFER_SERVER_ONLY.includes(file),
+);
 
 test("fixture directory is not empty", () => {
   assert.ok(files.length >= 35);

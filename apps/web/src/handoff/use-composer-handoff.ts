@@ -1,5 +1,6 @@
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import { moveSendRefusal } from "../transfer/transfer-chat-state.ts";
 import { chipRefusal } from "./handoff-chip-view.ts";
 import { useAgentSwitch, type AgentSwitch } from "./use-agent-switch.ts";
 import { useHandoffChip, type HandoffChipState } from "./use-handoff-chip.ts";
@@ -17,5 +18,5 @@ export function useComposerHandoff(
   const agent = useAgentSwitch(store);
   const chip = useHandoffChip(store.conversationId, summary);
 
-  return { agent, chip, refusal: chipRefusal(chip.view) };
+  return { agent, chip, refusal: chipRefusal(chip.view) ?? moveSendRefusal(summary) };
 }

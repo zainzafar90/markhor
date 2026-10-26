@@ -81,11 +81,16 @@ function ProjectTabs(props: { session: AppSession; tab: Tab; onClose(): void }):
   );
 }
 
-export function NewProjectDialog(props: { tab?: ProjectTab; onClose(): void }): ReactElement {
+export function NewProjectDialog(props: {
+  tab?: ProjectTab;
+  /* the environment the project is added to first */
+  envKey?: string;
+  onClose(): void;
+}): ReactElement {
   const { sessions } = useEnvironments();
   const statuses = useEnvironmentStatuses();
   const envId = useId();
-  const [envKey, setEnvKey] = useState(sessions[0]?.environment.key ?? "");
+  const [envKey, setEnvKey] = useState(props.envKey ?? sessions[0]?.environment.key ?? "");
   const session = sessions.find((each) => each.environment.key === envKey) ?? sessions[0];
 
   return (

@@ -32,7 +32,7 @@ export function currentOriginSpec(): EnvironmentSpec {
   const origin = window.location.origin;
 
   return {
-    ref: { key: origin, label: hostLabel(origin), current: true },
+    ref: { key: origin, label: hostLabel(origin), current: true, machine: { kind: "local" } },
     api: createHttpApi({ baseUrl: "", token: readStoredToken }),
     storage: window.localStorage,
     snapshots: browserSnapshots(origin, readStoredToken),
@@ -45,7 +45,7 @@ export function hubPeerSpec(peerId: string): EnvironmentSpec {
   const key = `${window.location.origin}${baseUrl}`;
 
   return {
-    ref: { key, label: peerId, current: false },
+    ref: { key, label: peerId, current: false, machine: { kind: "peer", peer_id: peerId } },
     api: createHttpApi({ baseUrl, token: readStoredToken }),
     storage: namespacedStorage(window.localStorage, key),
     snapshots: browserSnapshots(key, readStoredToken),
