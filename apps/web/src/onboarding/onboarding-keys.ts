@@ -1,0 +1,58 @@
+import type { StepId } from "./onboarding-steps.ts";
+
+export type TargetFacts = {
+  tag: string;
+  editable: boolean;
+  insideTerminal: boolean;
+  insideDialog: boolean;
+};
+
+export type KeyFacts = {
+  key: string;
+  step: StepId;
+  target: TargetFacts;
+  defaultPrevented: boolean;
+};
+
+export type KeyAction = "primary" | "back" | "none";
+
+const OWN_ENTER = ["button", "a", "summary"];
+
+export function keyAction(facts: KeyFacts): KeyAction {
+  const { target, step } = facts;
+
+  if (facts.defaultPrevented) {
+    return "none";
+  }
+
+  if (facts.key === "Enter") {
+    const owned = target.editable || OWN_ENTER.includes(target.tag);
+
+    return owned || target.insideDialog ? "none" : "primary";
+  }
+
+  if (facts.key !== "Escape") {
+    return "none";
+  }
+
+  const ends = step === "welcome" || step === "done";
+
+  return ends || target.insideTerminal || target.insideDialog ? "none" : "back";
+}
+
+const TEXT_TAGS = ["input", "textarea", "select"];
+
+export function targetFacts(target: EventTarget | null): TargetFacts {
+  if (!(target instanceof HTMLElement)) {
+    return { tag: "", editable: false, insideTerminal: false, insideDialog: false };
+  }
+
+  const tag = target.tagName.toLowerCase();
+
+  return {
+    tag,
+    editable: target.isContentEditable || TEXT_TAGS.includes(tag),
+    insideTerminal: target.closest(".xterm, .terminal-pane") !== null,
+    insideDialog: target.closest("dialog:not(.onboarding)") !== null,
+  };
+}
