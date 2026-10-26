@@ -102,18 +102,14 @@ export function treePaintResult(): Promise<KeyPaint> {
 export function watchTreeTimers(): void {
   window.zenroTreeTimers = 0;
 
-  const count = (): void => {
-    if (new Error().stack?.includes("file-tree")) {
-      window.zenroTreeTimers = (window.zenroTreeTimers ?? 0) + 1;
-    }
-  };
-
   for (const name of ["setTimeout", "setInterval"]) {
     const native: unknown = Reflect.get(window, name);
 
     if (typeof native === "function") {
       Reflect.set(window, name, (...args: unknown[]): unknown => {
-        count();
+        if (new Error().stack?.includes("file-tree")) {
+          window.zenroTreeTimers = (window.zenroTreeTimers ?? 0) + 1;
+        }
 
         return Reflect.apply(native, window, args);
       });

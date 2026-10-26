@@ -6,6 +6,7 @@ import type { ReferenceDir } from "../contract/project-contract.ts";
 import { FileViewerContent } from "../files/file-viewer-content.tsx";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import "../styles/file-tree.css";
+import "../styles/file-tree-view.css";
 import "../styles/file-viewer.css";
 import type { TreeNode } from "./file-tree-build.ts";
 import { FileTreeContextMenu, type MenuTarget } from "./file-tree-context-menu.tsx";
