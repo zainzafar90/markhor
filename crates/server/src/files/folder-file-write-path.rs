@@ -2,11 +2,29 @@ use std::ffi::{OsStr, OsString};
 use std::io;
 use std::path::{Component, Path};
 
+use zenro_contract::reply::ErrorCode;
+
 use crate::files::write_fd::Dir;
+use crate::op_error::OpError;
 
 pub struct Located {
     pub dir: Dir,
     pub name: OsString,
+}
+
+/* what each route says for a refused, missing or failed open */
+pub struct FsWords {
+    pub outside: &'static str,
+    pub missing: &'static str,
+    pub failed: &'static str,
+}
+
+pub fn fs_error(error: io::Error, words: &FsWords) -> OpError {
+    match error.kind() {
+        io::ErrorKind::InvalidInput => OpError::rejected(ErrorCode::PathOutsideHome, words.outside),
+        io::ErrorKind::NotFound => OpError::rejected(ErrorCode::PathNotFound, words.missing),
+        _ => OpError::Persistence(format!("{}: {error}", words.failed)),
+    }
 }
 
 fn refused(path: &str, why: &str) -> io::Error {

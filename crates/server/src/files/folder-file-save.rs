@@ -6,7 +6,7 @@ use zenro_contract::reply::ErrorCode;
 use crate::files::exact::{classify, encode, hash_hex};
 use crate::files::read::{MAX_READ_BYTES, relative_file};
 use crate::files::write_facts::Kind;
-use crate::files::write_path::{Located, locate, plain_parts};
+use crate::files::write_path::{FsWords, Located, fs_error, locate, plain_parts};
 use crate::files::write_remove::sweep_save_scratch;
 use crate::files::write_safe::{Access, Purpose, Staged};
 use crate::op_error::OpError;
@@ -38,17 +38,16 @@ fn read_only(why: &str) -> OpError {
     )
 }
 
+const SAVE_WORDS: FsWords = FsWords {
+    outside: "the path goes through a symlink or leaves the chat folder",
+    missing: "no file at that path",
+    failed: "cannot save the file",
+};
+
 fn failed(error: io::Error) -> OpError {
     match error.kind() {
-        io::ErrorKind::InvalidInput => OpError::rejected(
-            ErrorCode::PathOutsideHome,
-            "the path goes through a symlink or leaves the chat folder",
-        ),
-        io::ErrorKind::NotFound => {
-            OpError::rejected(ErrorCode::PathNotFound, "no file at that path")
-        }
         io::ErrorKind::PermissionDenied => read_only("permission denied"),
-        _ => OpError::Persistence(format!("cannot save the file: {error}")),
+        _ => fs_error(error, &SAVE_WORDS),
     }
 }
 
