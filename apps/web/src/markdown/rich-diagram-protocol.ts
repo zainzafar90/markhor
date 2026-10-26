@@ -1,3 +1,5 @@
+import { isRecord } from "../contract/contract-reader.ts";
+
 export type DiagramTheme = {
   signature: string;
   dark: boolean;
@@ -12,10 +14,6 @@ export type FrameReply =
   | { type: "gone"; reason: string }
   | { type: "done"; id: number; svg: string }
   | { type: "failed"; id: number; reason: string };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 /* the frame is untrusted; only exact shapes pass */
 export function parseFrameReply(data: unknown): FrameReply | null {

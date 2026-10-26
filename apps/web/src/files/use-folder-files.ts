@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { FileSource, FolderFiles, RootId } from "../contract/folder-files-contract.ts";
 import type { PaletteItem } from "../palette/palette-item.ts";
@@ -45,16 +45,11 @@ export function useFolderListing(
     queryKey,
     queryFn: async (): Promise<FolderFiles> => {
       const hadData = client.getQueryData(queryKey) !== undefined;
-      const result = await session.api.listFiles(
-        conversationId ?? "",
-        listRequest(rootId, hadData),
+
+      return apiValue(
+        session,
+        session.api.listFiles(conversationId ?? "", listRequest(rootId, hadData)),
       );
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
     },
     enabled: wanted && conversationId !== null,
     staleTime: FRESH_MS,

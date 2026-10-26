@@ -64,7 +64,7 @@ test("the phone never writes memory, so desktop state is not changed by a phone 
 });
 
 test("the diff belongs to the width it opened in, so crossing a line drops it", () => {
-  const diff = run(FRESH, [["wide", "open-diff"]]);
+  const diff = run(FRESH, [["wide", { open: "diff" }]]);
 
   assert.equal(paneAt(diff, "wide"), "diff");
   assert.equal(paneAt(diff, "medium"), "closed");
@@ -72,7 +72,7 @@ test("the diff belongs to the width it opened in, so crossing a line drops it", 
 
 test("toggle from the diff shows the panel, as the header button promises", () => {
   const state = run(FRESH, [
-    ["wide", "open-diff"],
+    ["wide", { open: "diff" }],
     ["wide", "toggle"],
   ]);
 
@@ -82,8 +82,8 @@ test("toggle from the diff shows the panel, as the header button promises", () =
 test("closing the diff goes back to the panel it came from", () => {
   const state = run(FRESH, [
     ["medium", "toggle"],
-    ["medium", "open-diff"],
-    ["medium", "close-diff"],
+    ["medium", { open: "diff" }],
+    ["medium", { close: "diff" }],
   ]);
 
   assert.equal(paneAt(state, "medium"), "panel");
@@ -97,8 +97,8 @@ test("a phone sheet stays closed after a rotate round trip, as the moment ended 
 });
 
 test("the PR and Files tabs open in place of the panel, like the diff", () => {
-  const pr = run(FRESH, [["wide", "open-pr"]]);
-  const files = run(FRESH, [["wide", "open-files"]]);
+  const pr = run(FRESH, [["wide", { open: "pr" }]]);
+  const files = run(FRESH, [["wide", { open: "files" }]]);
 
   assert.equal(paneAt(pr, "wide"), "pr");
   assert.equal(paneAt(files, "wide"), "files");
@@ -107,8 +107,8 @@ test("the PR and Files tabs open in place of the panel, like the diff", () => {
 
 test("one tab shows at a time, so opening Files replaces the PR", () => {
   const state = run(FRESH, [
-    ["wide", "open-pr"],
-    ["wide", "open-files"],
+    ["wide", { open: "pr" }],
+    ["wide", { open: "files" }],
   ]);
 
   assert.equal(paneAt(state, "wide"), "files");
@@ -116,9 +116,9 @@ test("one tab shows at a time, so opening Files replaces the PR", () => {
 
 test("closing a tab that is not showing leaves the one that is", () => {
   const state = run(FRESH, [
-    ["wide", "open-pr"],
-    ["wide", "close-files"],
-    ["wide", "close-diff"],
+    ["wide", { open: "pr" }],
+    ["wide", { close: "files" }],
+    ["wide", { close: "diff" }],
   ]);
 
   assert.equal(paneAt(state, "wide"), "pr");
@@ -126,12 +126,12 @@ test("closing a tab that is not showing leaves the one that is", () => {
 
 test("closing the PR or Files tab goes back to the panel it came from", () => {
   const pr = run(FRESH, [
-    ["wide", "open-pr"],
-    ["wide", "close-pr"],
+    ["wide", { open: "pr" }],
+    ["wide", { close: "pr" }],
   ]);
   const files = run(FRESH, [
-    ["wide", "open-files"],
-    ["wide", "close-files"],
+    ["wide", { open: "files" }],
+    ["wide", { close: "files" }],
   ]);
 
   assert.equal(paneAt(pr, "wide"), "panel");
@@ -140,7 +140,7 @@ test("closing the PR or Files tab goes back to the panel it came from", () => {
 
 test("toggle from the PR tab shows the panel, as the header button promises", () => {
   const state = run(FRESH, [
-    ["wide", "open-pr"],
+    ["wide", { open: "pr" }],
     ["wide", "toggle"],
   ]);
 

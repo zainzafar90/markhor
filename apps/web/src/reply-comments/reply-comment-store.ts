@@ -1,3 +1,4 @@
+import { isRecord } from "../contract/contract-reader.ts";
 import {
   addComment,
   MAX_COMMENTS,
@@ -18,10 +19,6 @@ export type TrayAdd =
 
 const PREFIX = "zenro.reply-comments:";
 const NONE: readonly ReplyComment[] = [];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function readSource(value: unknown): CommentSource | null {
   if (!isRecord(value)) {

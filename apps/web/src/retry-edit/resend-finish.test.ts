@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { ChatSendResult } from "../composer/composer-send.ts";
 import { finishResend } from "./resend-finish.ts";
-import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import type { SettingStorage } from "../settings/device-storage.ts";
 import { createUnsentStore } from "./resend-unsent-store.ts";
 
 function storage(): SettingStorage {

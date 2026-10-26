@@ -1,4 +1,4 @@
-import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import type { SettingStorage } from "./device-storage.ts";
 
 export type DeviceStore<T> = {
   get(): T;

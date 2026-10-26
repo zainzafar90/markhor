@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { IS_MAC } from "../palette/use-palette-hotkey.ts";
 import type { ActionId } from "./shortcut-actions.ts";
 import type { CollisionEnv } from "./shortcut-collision.ts";

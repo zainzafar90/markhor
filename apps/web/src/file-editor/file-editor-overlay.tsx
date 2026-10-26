@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState, type ReactElement } from "react";
 
 import { highlightLines } from "../markdown/markdown-highlight.ts";
 import type { CodeLine } from "../markdown/markdown-tree.ts";
+import { sameSpans } from "./file-editor-spans.ts";
 
 /* colours past this size lag keys */
 export const RICH_LIMIT_CHARS = 60_000;
@@ -29,7 +30,9 @@ function sameText(spans: CodeLine | undefined, text: string): spans is CodeLine 
   return spans !== undefined && spans.map((span) => span.text).join("") === text;
 }
 
-const Line = memo(function Line(props: { text: string; spans: CodeLine | null }): ReactElement {
+type LineProps = { text: string; spans: CodeLine | null };
+
+function LineView(props: LineProps): ReactElement {
   const { text, spans } = props;
 
   return (
@@ -48,7 +51,12 @@ const Line = memo(function Line(props: { text: string; spans: CodeLine | null })
       {spans?.length === 0 && "​"}
     </div>
   );
-});
+}
+
+const Line = memo(
+  LineView,
+  (before, after) => before.text === after.text && sameSpans(before.spans, after.spans),
+);
 
 export function FileEditorOverlay(props: {
   value: string;

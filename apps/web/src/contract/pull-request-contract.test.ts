@@ -6,7 +6,7 @@ import { parseWith } from "./contract-reader.ts";
 import { readEvent } from "./event-contract.ts";
 import { readErrorReply } from "./reply-contract.ts";
 import { readPrDetail } from "./pull-request-detail-contract.ts";
-import { readPrWriteRequest } from "./pull-request-write-contract.ts";
+import { readPrWriteRequest } from "./pull-request-fixture-kit.ts";
 
 const DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
 

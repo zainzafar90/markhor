@@ -9,7 +9,7 @@ import "../styles/pr-manage.css";
 /* other CI systems keep only their Details link */
 export function PrRerunButton(props: { checks: PrChecks }): ReactElement | null {
   const scope = usePrScope();
-  const writer = usePrWriter(scope.projectId, scope.number, scope.envLabel);
+  const writer = usePrWriter();
   const count = rerunnableFailing(props.checks.checks);
   const sending = writer.state.kind === "sending";
 

@@ -1,5 +1,5 @@
 import type { ApiResult } from "../api/zenro-api.ts";
-import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import type { SettingStorage } from "../settings/device-storage.ts";
 import type { PushApi } from "./push-api.ts";
 
 export const SUBSCRIPTION_ID = "01920000-0000-7000-8000-00000000c001";

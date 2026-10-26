@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 
-import { deviceStorage, saveAsksBeforeRun } from "./code-run-setting.ts";
+import { saveAsksBeforeRun } from "./code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import type { RunCommand } from "./code-run.ts";
 
 /* native modal: focus trap and Escape */

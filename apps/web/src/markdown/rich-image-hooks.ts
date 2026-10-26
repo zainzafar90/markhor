@@ -2,6 +2,8 @@ import { use, useEffect, useState } from "react";
 
 import { describeFailure } from "../api/zenro-api.ts";
 import { FileLinksContext } from "../file-links/file-links-context.ts";
+import type { LoadedImage } from "../files/file-image-loaded.ts";
+import { useImageSource } from "../files/use-image-source.ts";
 import { createImageCache } from "./rich-image-cache.ts";
 import { localImagePlan } from "./rich-image-rules.ts";
 
@@ -9,7 +11,7 @@ const CACHE_BYTES = 24 * 1024 * 1024;
 
 const CACHE_TTL_MS = 60_000;
 
-const images = createImageCache<Blob>({
+const images = createImageCache<LoadedImage>({
   maxBytes: CACHE_BYTES,
   ttlMs: CACHE_TTL_MS,
   now: () => Date.now(),
@@ -23,9 +25,13 @@ export type LocalImageState =
   | { kind: "unavailable"; message: string }
   | { kind: "ready"; url: string };
 
-type Loaded = { key: string; state: LocalImageState };
+type LoadState =
+  | Exclude<LocalImageState, { kind: "ready" }>
+  | { kind: "loaded"; image: LoadedImage };
 
-export function useLocalImage(path: string): LocalImageState {
+type Loaded = { key: string; state: LoadState };
+
+function useLocalImageLoad(path: string): LoadState {
   const links = use(FileLinksContext);
   const plan = localImagePlan(
     { links: links !== null, index: links?.index ?? null, canRead: links?.readImage != null },
@@ -49,11 +55,9 @@ export function useLocalImage(path: string): LocalImageState {
     }
 
     let live = true;
-    let url: string | null = null;
-    const show = (blob: Blob): void => {
+    const show = (image: LoadedImage): void => {
       if (live) {
-        url = URL.createObjectURL(blob);
-        setLoaded({ key, state: { kind: "ready", url } });
+        setLoaded({ key, state: { kind: "loaded", image } });
       }
     };
     const hit = images.get(key);
@@ -81,10 +85,6 @@ export function useLocalImage(path: string): LocalImageState {
 
     return () => {
       live = false;
-
-      if (url !== null) {
-        URL.revokeObjectURL(url);
-      }
     };
   }, [readPath, readImage, key]);
 
@@ -97,4 +97,15 @@ export function useLocalImage(path: string): LocalImageState {
   }
 
   return plan.kind === "read" && loaded?.key === key ? loaded.state : { kind: "loading" };
+}
+
+export function useLocalImage(path: string): LocalImageState {
+  const state = useLocalImageLoad(path);
+  const url = useImageSource(state.kind === "loaded" ? state.image : undefined);
+
+  if (state.kind !== "loaded") {
+    return state;
+  }
+
+  return url === null ? { kind: "loading" } : { kind: "ready", url };
 }

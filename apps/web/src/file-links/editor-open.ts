@@ -1,7 +1,7 @@
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { FileText } from "../contract/folder-files-contract.ts";
 import type { CopyResult } from "../markdown/markdown-copy.ts";
-import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import type { SettingStorage } from "../settings/device-storage.ts";
 import { readEditor, siteFor } from "./editor-preferences.ts";
 import { checkInsideFolder } from "./editor-gate.ts";
 import { editorUrl } from "./editor-url.ts";

@@ -1,4 +1,5 @@
-import { within, type Gate } from "./bench-gate-builders.ts";
+import { kib, within, type Gate } from "./bench-gate-builders.ts";
+import { zeroGate } from "./bench-gate-counts.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import type { FileEditorResult } from "./scenario-file-editor.ts";
 
@@ -9,37 +10,31 @@ const SAVE_SHOWN_MS = 300;
 
 export type TornResult = { tries: number; torn: number; passed: boolean };
 
-function zeroGate(name: string, value: number, target = "0"): Gate {
-  return {
-    scenario: "S32",
-    name,
-    target,
-    measured: String(value),
-    value,
-    kind: "plain",
-    pass: value === 0,
-  };
-}
-
 export function fileEditorGates(result: FileEditorResult, torn: TornResult): Gate[] {
   return [
-    zeroGate("Editor code fetched before the first Edit (bytes)", result.codeBeforeEdit),
+    zeroGate("S32", "Editor code fetched before the first Edit (bytes)", result.codeBeforeEdit),
     within("S32", "Edit → editor painted p95, code fetched first", result.openMs, OPEN_MS),
     within("S32", "Keypress → painted p95, 1 MiB file", result.keyBigMs, KEY_MS),
     within("S32", "Keypress → painted p95, 50 KiB with colours", result.keyRichMs, KEY_MS),
     within("S32", "Save request p95, 100 KiB file", result.saveServerMs, SAVE_SERVER_MS),
     within("S32", "Save → Saved shown p95, 100 KiB file", result.saveShownMs, SAVE_SHOWN_MS),
-    zeroGate(`Races the save did not refuse, of ${result.raced}`, result.raced - result.conflicts),
     zeroGate(
+      "S32",
+      `Races the save did not refuse, of ${result.raced}`,
+      result.raced - result.conflicts,
+    ),
+    zeroGate(
+      "S32",
       `Races that lost the other writer's text, of ${result.raced}`,
       result.raced - result.kept,
     ),
     zeroGate(
+      "S32",
       `Torn files or lost mode bits after kill -9, of ${torn.tries}`,
       torn.passed ? 0 : Math.max(1, torn.torn),
     ),
-    zeroGate("File calls in 3 s with the editor open and idle", result.idleCalls),
-    zeroGate("Editor timers started in 3 s idle", result.idleTimers),
+    zeroGate("S32", "File calls in 3 s with the editor open and idle", result.idleCalls),
+    zeroGate("S32", "Editor timers started in 3 s idle", result.idleTimers),
   ];
 }
 
@@ -52,7 +47,7 @@ export function fileEditorNotes(result: FileEditorResult, torn: TornResult): Not
     {
       scenario: "S32",
       name: "Editor code after the first Edit",
-      value: `${(result.codeAfterEdit / 1024).toFixed(1)} KiB`,
+      value: kib(result.codeAfterEdit),
     },
     {
       scenario: "S32",

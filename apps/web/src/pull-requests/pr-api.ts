@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../api/http-call.ts";
+import { json, projectPath, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { readChecks, type PrChecks } from "../contract/pull-request-checks-contract.ts";
 import {
@@ -31,14 +31,12 @@ export type PrApi = {
   ): Promise<ApiResult<PrPatchReply>>;
 };
 
-function prPath(projectId: string, tail: string, query: URLSearchParams): string {
-  const text = query.size === 0 ? "" : `?${query}`;
-
-  return `/v1/projects/${encodeURIComponent(projectId)}/prs${tail}${text}`;
+function prPath(projectId: string, tail: string, query: string): string {
+  return `${projectPath(projectId, `prs${tail}`)}${query}`;
 }
 
-function refreshQuery(refresh: boolean): URLSearchParams {
-  return refresh ? new URLSearchParams({ refresh: "1" }) : new URLSearchParams();
+function refreshQuery(refresh: boolean): string {
+  return queryString({ refresh: refresh ? "1" : null });
 }
 
 const readChecksSection = (value: unknown): PrSection<PrChecks> =>
@@ -47,11 +45,7 @@ const readChecksSection = (value: unknown): PrSection<PrChecks> =>
 export function createHttpPrApi(call: HttpCall): PrApi {
   return {
     getPrList: (projectId, cursor, refresh) => {
-      const query = refreshQuery(refresh);
-
-      if (cursor !== null) {
-        query.set("cursor", cursor);
-      }
+      const query = queryString({ refresh: refresh ? "1" : null, cursor });
 
       return call("GET", prPath(projectId, "", query), json(readPrList), undefined, DETAIL_MS);
     },
@@ -77,7 +71,7 @@ export function createHttpPrApi(call: HttpCall): PrApi {
         prPath(
           projectId,
           `/${number}/patch`,
-          new URLSearchParams({ path: request.path, head: request.head }),
+          queryString({ path: request.path, head: request.head }),
         ),
         json(readPrPatchReply),
         undefined,

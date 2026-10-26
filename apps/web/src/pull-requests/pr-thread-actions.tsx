@@ -35,7 +35,7 @@ function resolveLabel(thread: PrThread, sending: boolean): string {
 export function PrThreadActions(props: { thread: PrThread }): ReactElement {
   const { thread } = props;
   const scope = usePrScope();
-  const writer = usePrWriter(scope.projectId, scope.number, scope.envLabel);
+  const writer = usePrWriter();
   const [replying, setReplying] = useState(false);
   const hasDraft = useHasReplyDraft(thread.id);
   const sending = writer.state.kind === "sending";
