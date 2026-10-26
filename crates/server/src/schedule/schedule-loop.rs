@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use rusqlite::Connection;
 use zenro_contract::ids::ScheduleTaskId;
@@ -16,6 +16,20 @@ use crate::server_app::App;
 const MAX_SLEEP_SECONDS: i64 = 60;
 const BATCH: u32 = 20;
 const RETRY_PAUSE: Duration = Duration::from_secs(5);
+
+/* whole seconds ahead, trimmed to land just after the second turns */
+fn until_boundary(seconds: u64) -> Result<Duration, OpError> {
+    if seconds == 0 {
+        return Ok(Duration::ZERO);
+    }
+
+    let since_epoch = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|_| OpError::Persistence("system clock is before 1970".to_owned()))?;
+    let into_second = u64::from(since_epoch.subsec_millis());
+
+    Ok(Duration::from_millis(seconds * 1_000 - into_second + 2))
+}
 
 enum Wait {
     /* nothing enabled: only a change wakes the loop */
@@ -103,7 +117,7 @@ async fn tick(app: &Arc<App>) -> Result<Wait, OpError> {
         Some(next) => {
             let seconds = (next - clock_now(app)?).clamp(0, MAX_SLEEP_SECONDS);
 
-            Wait::Until(Duration::from_secs(seconds.unsigned_abs()))
+            Wait::Until(until_boundary(seconds.unsigned_abs())?)
         }
     })
 }
