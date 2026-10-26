@@ -8,7 +8,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::{Deadline, GitEnv};
-use crate::checkpoint::restore_identity::identify;
+use crate::checkpoint::restore_identity::identify_all;
 use crate::checkpoint::restore_rows::{TurnRange, load_range};
 use crate::checkpoint::restore_scope::validate_scope;
 use crate::checkpoint::restore_tree::{Entry, current_oids, entries, missing_objects};
@@ -85,9 +85,11 @@ impl Checkpoints {
             .iter()
             .cloned()
             .partition(|path| !path.contains('\n'));
-        let start = entries(&bare, &range.target_tree, &paths, deadline).await?;
-        let last = entries(&bare, &range.last_end_tree, &paths, deadline).await?;
-        let now = current_oids(&work, root, &paths, deadline).await?;
+        let (start, last, now) = tokio::try_join!(
+            entries(&bare, &range.target_tree, &paths, deadline),
+            entries(&bare, &range.last_end_tree, &paths, deadline),
+            current_oids(&work, root, &paths, deadline),
+        )?;
         let wanted: HashSet<String> = start.values().map(|entry| entry.oid.clone()).collect();
         let gone = missing_objects(&bare, &wanted, deadline).await?;
         let mut items = Vec::new();
@@ -121,11 +123,7 @@ impl Checkpoints {
         );
         items.sort_by(|a, b| a.file.path.cmp(&b.file.path));
 
-        items
-            .iter_mut()
-            .for_each(|item| identify(root, item, range));
-
-        Ok(items)
+        identify_all(root, items, range).await
     }
 }
 
