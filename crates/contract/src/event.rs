@@ -11,6 +11,7 @@ pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::event_tool::{ToolCallFacts, ToolResultFacts};
 use crate::file_write::FileSaved;
 use crate::git_action::GitProgress;
+use crate::handoff::{AgentSwitched, Handoff};
 use crate::harness::Harness;
 use crate::ids::{ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId, WorktreeId};
 use crate::project::ProjectFacts;
@@ -190,6 +191,12 @@ pub enum Event {
     /* conversation_id names the calling chat */
     #[serde(rename = "mcp.tool_called")]
     McpToolCalled(McpToolCall),
+    /* the chat's agent changed between turns */
+    #[serde(rename = "conversation.agent_switched")]
+    ConversationAgentSwitched(AgentSwitched),
+    /* the divider and brief written as the new agent's first turn starts */
+    #[serde(rename = "run.handoff")]
+    RunHandoff(Handoff),
     #[serde(rename = "worktree.published")]
     WorktreePublished {
         worktree_id: WorktreeId,

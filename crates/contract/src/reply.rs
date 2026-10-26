@@ -70,6 +70,12 @@ pub enum ErrorCode {
     /* gateway is off under a public bind */
     PreviewOff,
     PreviewLimit,
+    /* a turn runs or waits; stop it first */
+    SwitchRunning,
+    /* a turn landed since the client looked */
+    SwitchStale,
+    /* the last message does not fit the brief */
+    HandoffTooLong,
 }
 
 impl ErrorCode {
@@ -103,13 +109,16 @@ impl ErrorCode {
             | Self::FileConflict
             | Self::GroupIdConflict
             | Self::TerminalLimit
-            | Self::PreviewLimit => 409,
+            | Self::PreviewLimit
+            | Self::SwitchRunning
+            | Self::SwitchStale => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing
             | Self::GhLoggedOut
             | Self::HookFailed
-            | Self::GitIdentityMissing => 422,
+            | Self::GitIdentityMissing
+            | Self::HandoffTooLong => 422,
             Self::RateLimited | Self::GhRateLimited => 429,
             Self::GitFailed | Self::GitAuthFailed | Self::PeerRejected => 502,
             Self::PersistenceFailed | Self::PeerUnreachable => 503,
