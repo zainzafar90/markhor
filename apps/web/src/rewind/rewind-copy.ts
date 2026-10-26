@@ -17,7 +17,6 @@ export const REWIND_COPY: RewindCopy = {
   working: "Rewinding…",
 };
 
-/* retry and edit are a rewind, then a send */
 export function resendCopy(title: string): RewindCopy {
   return {
     title,

@@ -2,7 +2,6 @@ import { useSyncExternalStore } from "react";
 
 import { createUnsentStore, type Unsent } from "./resend-unsent-store.ts";
 
-/* per device, like the text draft */
 export const resendUnsent = createUnsentStore({
   getItem: (key) => localStorage.getItem(key),
   setItem: (key, value) => localStorage.setItem(key, value),

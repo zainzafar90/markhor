@@ -3,7 +3,7 @@ import type { UnsentStore } from "./resend-unsent-store.ts";
 
 export type ResendOutcome = { kind: "sent" } | { kind: "not_sent"; message: string };
 
-/* the rewind is done: keep the text until the send is saved */
+/* hold text before sending, never after */
 export function finishResend(
   deps: {
     unsent: Pick<UnsentStore, "hold" | "fail" | "clear">;

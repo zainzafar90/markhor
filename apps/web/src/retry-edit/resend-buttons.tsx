@@ -31,7 +31,6 @@ function KindIcon(props: { kind: ResendKind }): ReactElement {
   );
 }
 
-/* Retry and Edit under a finished turn; both are a rewind, then a send */
 export function ResendButtons(props: {
   store: TranscriptStore;
   block: UserBlock;

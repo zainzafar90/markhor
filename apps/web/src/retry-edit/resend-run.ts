@@ -18,11 +18,10 @@ export type ResendStart =
   | { kind: "done"; outcome: ResendOutcome }
   | { kind: "failed"; message: string };
 
-/* ask first: the confirm and the one-click path share one preview */
 export async function startResend(
   deps: ResendDeps,
   blockId: string,
-  /* null: the turn's own text, as the server holds it */
+  /* null: use the server's text */
   edited: string | null,
 ): Promise<ResendStart> {
   const expected = deps.newestUserOrdinal();
