@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
@@ -157,10 +157,13 @@ export async function runPrs(
   fakeGhScript: string,
   sizes: PrsSizes,
 ): Promise<PrsResult> {
-  return withDataDir(async (root) => {
+  return withDataDir(async (dir) => {
+    const root = await realpath(dir);
+    const home = join(root, "home");
     const gh = await installFakeGh(root, fakeGhScript);
-    const repo = await seedRepo(join(root, "site"));
+    const repo = await seedRepo(join(home, "site"));
     const env = {
+      HOME: home,
       PATH: `${gh.bin}:${process.env.PATH ?? ""}`,
       FAKE_GH_DIR: gh.state,
     };
