@@ -2,6 +2,8 @@ import { useRef, useState, type ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
+import { useFanOutContext } from "../fan-out/fan-out-context.tsx";
+import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { DEFAULT_MODEL, listNote, modelChoices, modelLabel } from "./model-choices.ts";
@@ -39,6 +41,7 @@ export function ModelPicker(props: {
   const note = listNote(list);
   const saving = chat.change.kind === "saving";
   const favourites = useModelFavourites(wanted);
+  const compare = useFanOutContext();
 
   const items: MenuItem[] = modelMenuItems({
     harness: props.harness,
@@ -62,6 +65,8 @@ export function ModelPicker(props: {
   }
 
   items.push({ id: "custom", label: "Custom model id…", run: () => setCustom(true) });
+
+  const menuItems = compareMenuItems(items, props.harness, compare);
 
   function closeCustom(): void {
     setCustom(false);
@@ -96,7 +101,7 @@ export function ModelPicker(props: {
       {open && (
         <Menu
           label={`${HARNESS_LABEL[props.harness]} model`}
-          items={items}
+          items={menuItems}
           anchor={trigger}
           align="end"
           onClose={(refocus) => {
