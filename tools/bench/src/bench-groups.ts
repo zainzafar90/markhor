@@ -1,4 +1,4 @@
-/* input (S9, S10) is Chromium only */
+/* input (S9, S10) is Chromium only; voice (S44) runs a browser with a fake app voice */
 /* checkpoints (S19), rewind (S20), turn-diffs (S22), project-search (S26), prs (S29), pr-review (S30), schedule (S42) and terminal (S41) need no browser */
 export const GROUPS = [
   "phase",
@@ -21,6 +21,7 @@ export const GROUPS = [
   "pr-review",
   "schedule",
   "terminal",
+  "voice",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
