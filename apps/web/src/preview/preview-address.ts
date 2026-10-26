@@ -56,7 +56,7 @@ function fromUrl(text: string): Address {
     return invalid("Addresses with a user name or password do not open.");
   }
 
-  if (LOOPBACK_HOSTS.has(url.hostname)) {
+  if (isLoopbackHost(url.hostname)) {
     return localAt(defaultPort(url), `${url.pathname}${url.search}${url.hash}`);
   }
 
@@ -97,6 +97,10 @@ export function parseAddress(input: string): Address {
   }
 
   return fromUrl(text);
+}
+
+export function isLoopbackHost(hostname: string): boolean {
+  return LOOPBACK_HOSTS.has(hostname);
 }
 
 export function findLoopbackUrl(output: string): { port: number; path: string } | null {
