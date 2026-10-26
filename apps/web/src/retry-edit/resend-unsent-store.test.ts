@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import type { SettingStorage } from "../settings/device-storage.ts";
 import { createUnsentStore } from "./resend-unsent-store.ts";
 
 function memory(): SettingStorage & { data: Map<string, string> } {

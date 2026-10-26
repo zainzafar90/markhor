@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { createDeviceStore, readKey, writeKey } from "../settings/device-setting-store.ts";
-import { deviceStorage, type SettingStorage } from "./code-run-setting.ts";
+import { deviceStorage, type SettingStorage } from "../settings/device-storage.ts";
 
 export type FlagStore = {
   get(): boolean;
