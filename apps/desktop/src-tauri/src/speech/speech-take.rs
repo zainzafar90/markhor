@@ -86,3 +86,38 @@ impl Take {
         let _: () = unsafe { msg_send![&*self.task, cancel] };
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /* builds the engine and taps without starting the mic */
+    #[test]
+    fn the_tap_and_request_selectors_fit_the_real_audio_classes() {
+        let engines = class(c"AVAudioEngine");
+
+        assert!(engines.is_ok(), "AVAudioEngine is missing");
+
+        let Ok(engines) = engines else {
+            return;
+        };
+        let engine: Retained<AnyObject> = unsafe { msg_send![engines, new] };
+        let input: Retained<AnyObject> = unsafe { msg_send![&*engine, inputNode] };
+        let request = new_request();
+        let sink: Sink = Arc::new(|_| {});
+
+        assert!(request.is_ok());
+
+        let tapped = request.and_then(|request| install_tap(&input, &request, sink));
+
+        /* a Mac with no input device refuses before tapping */
+        assert!(
+            tapped.is_ok()
+                || tapped.as_ref().err().map(|failure| failure.reason) == Some(Reason::Busy),
+            "{tapped:?}"
+        );
+        unsafe {
+            let _: () = msg_send![&*input, removeTapOnBus: 0usize];
+        }
+    }
+}
