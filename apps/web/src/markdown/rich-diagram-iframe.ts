@@ -16,7 +16,7 @@ export function openDiagramFrame(doc: Document, engineUrl: string, events: Frame
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
   frame.style.cssText = FRAME_STYLE;
-  frame.srcdoc = frameDocument(engineUrl);
+  frame.srcdoc = frameDocument(engineUrl, crypto.randomUUID());
 
   const onMessage = (event: MessageEvent<unknown>): void => {
     if (event.source !== frame.contentWindow) {
