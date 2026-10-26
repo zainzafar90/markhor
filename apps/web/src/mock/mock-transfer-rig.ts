@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { TransferState, TransferView } from "../contract/transfer-contract.ts";
 import type { Machine } from "../contract/transfer-machine-contract.ts";
+import { okValue } from "./mock-assert.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { fillerTurns, seedConversation } from "./mock-seed.ts";
 import { gitExtra } from "./workspace/mock-git-status.ts";
@@ -41,18 +41,6 @@ export function startRig(title = "Fix the parser", remote = true, stepMs = 1): M
   Object.assign(worktreeOf(vps, chat), { uncommitted: 3 });
 
   return { vps, mac, chat, projectName: "zenro" };
-}
-
-export function okValue<T>(result: ApiResult<T>): T {
-  assert.ok(result.kind === "ok", JSON.stringify(result));
-
-  return result.value;
-}
-
-export function rejectionOf(result: ApiResult<unknown>): string {
-  assert.ok(result.kind === "rejected", JSON.stringify(result));
-
-  return result.error.error;
 }
 
 export async function start(rig: MoveRig, transferId: string): Promise<TransferView> {

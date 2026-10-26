@@ -1,24 +1,18 @@
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { Block } from "../contract/block-contract.ts";
 import type { ShareExport, ShareItem, ShareRequest } from "../contract/share-contract.ts";
+import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import type { ShareApi } from "../share/share-api.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 import { mockMarkdown } from "./mock-share-markdown.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const PREVIEW_TURNS = 200;
 const REDACTED = "[redacted]";
 
-const AGENT_NAMES: Record<string, string> = {
-  claude: "Claude Code",
-  codex: "Codex",
-  opencode: "OpenCode",
-  pi: "Pi",
-  fake: "Fake agent",
-};
+/* the server's share label for the fake agent */
+const SHARE_LABEL = { ...HARNESS_LABEL, fake: "Fake agent" };
 
 function visible(block: Block): boolean {
   if (block.rewound !== undefined) {
@@ -98,7 +92,7 @@ function inRange(blocks: readonly Block[], request: ShareRequest): Block[] {
 }
 
 function itemsOf(chat: MockConversation, request: ShareRequest): ShareItem[] {
-  const agent = AGENT_NAMES[chat.harness] ?? chat.harness;
+  const agent = SHARE_LABEL[chat.harness];
   const sorted = chat.blocks
     .filter(visible)
     .toSorted((left, right) => left.ordinal - right.ordinal);

@@ -126,15 +126,3 @@ export function summaryOf(rig: HandoffRig): ConversationSummary {
 export function blocksOf(rig: HandoffRig): Block[] {
   return rig.store.blocks.order().flatMap((id) => rig.store.blocks.get(id) ?? []);
 }
-
-export function okValue<T>(result: ApiResult<T>): T {
-  assert.ok(result.kind === "ok", JSON.stringify(result));
-
-  return result.value;
-}
-
-export function rejectionOf(result: ApiResult<unknown>): string {
-  assert.ok(result.kind === "rejected", JSON.stringify(result));
-
-  return result.error.error;
-}

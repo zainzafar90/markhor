@@ -82,7 +82,7 @@ export function resetBinding(storage: ShortcutStorage | null, id: ActionId): Sav
 
   delete saved[id];
 
-  return writeSaved(storage, saved, "zenro: shortcut not reset");
+  return writeSaved(storage, saved);
 }
 
 /* only the bindings; every other setting stays */
@@ -91,7 +91,7 @@ export function resetAllBindings(storage: ShortcutStorage | null): SaveResult {
     return { ok: false, reason: "Shortcuts cannot be saved here" };
   }
 
-  return writeSaved(storage, {}, "zenro: shortcuts not reset");
+  return writeSaved(storage, {});
 }
 
 /* text null clears to unassigned */
@@ -127,7 +127,7 @@ export function saveBinding(
 
   saved[id] = parsed ? serializeCombo(parsed.combo, env.platform) : null;
 
-  const written = writeSaved(storage, saved, "zenro: shortcut not saved");
+  const written = writeSaved(storage, saved);
 
   if (!written.ok) {
     return written;

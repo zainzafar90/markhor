@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { createDemoMac } from "./mock-demo-mac.ts";
 import { createDemoMockApi } from "./mock-demo.ts";
-import { LOCAL, MAC, okValue, waitForState } from "./mock-transfer-rig.ts";
+import { okValue } from "./mock-assert.ts";
+import { LOCAL, MAC, waitForState } from "./mock-transfer-rig.ts";
 import { summarize } from "./mock-summary.ts";
 
 const DEMO = { perf: false, empty: false, projects: 2 };
