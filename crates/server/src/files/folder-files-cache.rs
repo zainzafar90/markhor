@@ -23,6 +23,11 @@ impl FileCache {
             return Ok(hit);
         }
 
+        self.refreshed(root).await
+    }
+
+    /* skips the cached listing and replaces it */
+    pub async fn refreshed(&self, root: &Path) -> Result<Arc<Listing>, OpError> {
         let listing = Arc::new(list_folder(root).await?);
 
         self.keep(root, listing.clone(), Instant::now());
@@ -83,6 +88,27 @@ mod tests {
 
         assert!(cache.fresh(root, start + FRESH_FOR / 2).is_some());
         assert!(cache.fresh(root, start + FRESH_FOR).is_none());
+    }
+
+    #[tokio::test]
+    async fn a_refreshed_listing_sees_a_new_file_inside_the_fresh_window() {
+        let dir = tempfile::tempdir().unwrap();
+        let cache = FileCache::default();
+
+        std::fs::write(dir.path().join("a.txt"), "a").unwrap();
+
+        let first = cache.listing(dir.path()).await.unwrap();
+
+        std::fs::write(dir.path().join("b.txt"), "b").unwrap();
+
+        let cached = cache.listing(dir.path()).await.unwrap();
+        let refreshed = cache.refreshed(dir.path()).await.unwrap();
+        let after = cache.listing(dir.path()).await.unwrap();
+
+        assert_eq!(first.files, ["a.txt"]);
+        assert_eq!(cached.files, ["a.txt"]);
+        assert_eq!(refreshed.files, ["a.txt", "b.txt"]);
+        assert_eq!(after.files, ["a.txt", "b.txt"]);
     }
 
     #[test]
