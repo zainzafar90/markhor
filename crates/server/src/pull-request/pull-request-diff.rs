@@ -3,7 +3,6 @@ use zenro_contract::pull_request_detail::PrFile;
 
 use crate::git::diff_header::header_path;
 use crate::git::diff_parse::PatchBudget;
-use crate::git::redact::redact;
 
 /* empty head means unverified */
 #[derive(Debug, Default)]
@@ -130,11 +129,7 @@ pub struct Collector {
 }
 
 impl Collector {
-    /* redact before capping */
-    pub fn push_line(&mut self, raw: &[u8]) {
-        let redacted = redact(&String::from_utf8_lossy(raw));
-        let line = redacted.as_bytes();
-
+    pub fn push_line(&mut self, line: &[u8]) {
         if let Some(header) = line.strip_prefix(b"diff --git ") {
             self.close();
             self.read.total += 1;
