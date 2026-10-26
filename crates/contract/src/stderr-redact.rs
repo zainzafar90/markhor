@@ -9,23 +9,49 @@ const SECRET_NAMES: [&str; 6] = [
 ];
 const SECRET_PREFIXES: [&str; 6] = ["sk-", "eyJ", "ghp_", "gho_", "xox", "AKIA"];
 
+/* which bare words open a value slot */
+#[derive(Clone, Copy)]
+pub enum Slot {
+    /* any word that names a secret */
+    AnyName,
+    /* only "name:", "name=" and "bearer": safe for prose */
+    Marked,
+}
+
 /* hides anything that looks like a credential */
 pub fn redact_line(line: &str) -> String {
+    redact_counted(line, Slot::AnyName).0
+}
+
+/* the text, and how many values it hid */
+pub fn redact_counted(line: &str, slot: Slot) -> (String, u32) {
     let mut redact_next = false;
+    let mut hidden = 0;
     let mut words = Vec::new();
 
     for word in line.split(' ') {
         if redact_next && !word.is_empty() {
             words.push(REDACTED.to_owned());
+            hidden += 1;
             redact_next = names_a_secret(word);
             continue;
         }
 
-        redact_next = names_a_secret(word) && !carries_value(word);
-        words.push(redact_word(word));
+        redact_next = opens_slot(word, slot);
+
+        let shown = redact_word(word);
+
+        hidden += u32::from(shown != word);
+        words.push(shown);
     }
 
-    words.join(" ")
+    (words.join(" "), hidden)
+}
+
+fn opens_slot(word: &str, slot: Slot) -> bool {
+    let marked = word.ends_with([':', '=']) || word.eq_ignore_ascii_case("bearer");
+
+    names_a_secret(word) && !carries_value(word) && (marked || matches!(slot, Slot::AnyName))
 }
 
 fn redact_word(word: &str) -> String {
@@ -78,7 +104,7 @@ fn looks_secret(word: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::redact_line;
+    use super::{Slot, redact_counted, redact_line};
 
     #[test]
     fn credentials_are_hidden_and_plain_text_kept() {
@@ -101,6 +127,18 @@ mod tests {
         assert_eq!(
             redact_line("at /Users/zain/projects/zenro/src/main.rs:12"),
             "at /Users/zain/projects/zenro/src/main.rs:12"
+        );
+    }
+
+    #[test]
+    fn marked_slots_leave_prose_about_keys_alone() {
+        let prose = "the cache key must be unique";
+
+        assert_eq!(redact_counted(prose, Slot::Marked), (prose.to_owned(), 0));
+        assert_eq!(redact_line(prose), "the cache key [redacted] be unique");
+        assert_eq!(
+            redact_counted("password: hunter2 ok", Slot::Marked),
+            ("password: [redacted] ok".to_owned(), 1)
         );
     }
 }
