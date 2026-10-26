@@ -1,4 +1,6 @@
 import { hasCommand } from "../find/find-keys.ts";
+import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { matchesAction, type MatchEvent } from "../shortcuts/shortcut-match.ts";
 
 type KeyEvent = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
 
@@ -17,11 +19,8 @@ function isMoveKey(key: string): key is MoveKey {
   return MOVE_KEYS.includes(key);
 }
 
-/* ⌘⇧F on Mac, Ctrl+Shift+F elsewhere */
-export function isProjectSearchKey(event: KeyEvent, mac: boolean): boolean {
-  return (
-    hasCommand(event, mac) && event.shiftKey && !event.altKey && event.key.toLowerCase() === "f"
-  );
+export function isProjectSearchKey(event: MatchEvent, bindings: Bindings): boolean {
+  return matchesAction(event, "search.project", bindings);
 }
 
 const PAGE_ROWS = 8;

@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { ArchiveIcon, Icon } from "../art/icon.tsx";
-import { PALETTE_KEYS } from "../palette/use-palette-hotkey.ts";
+import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 
 export type SidebarMode = "chats" | "settings";
@@ -75,12 +75,14 @@ function RailButton(props: {
 
 /* the rail on desktop; the drawer header on phones */
 export function SidebarRail(props: RailProps & { className: string }): ReactElement {
+  const palette = useShortcutHint("palette.open");
+
   return (
     <div className={props.className} role="toolbar" aria-label="Sidebar modes">
       <RailButton label="Chats" pressed={props.mode === "chats"} onClick={props.onChats}>
         <ChatIcon />
       </RailButton>
-      <RailButton label="Search and commands" keys={PALETTE_KEYS} onClick={props.onSearch}>
+      <RailButton label="Search and commands" keys={palette ?? undefined} onClick={props.onSearch}>
         <SearchIcon />
       </RailButton>
       <span className="rail-spacer" />

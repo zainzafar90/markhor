@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from "react";
 
-import { keyIntent } from "./composer-keys.ts";
+import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { composerChords, keyIntent } from "./composer-keys.ts";
 import type { PromptHistory } from "./history/use-prompt-history.ts";
 import type { ComposerMenu } from "./menu/use-composer-menu.ts";
 import type { ComposerText } from "./use-composer-text.ts";
@@ -9,6 +10,7 @@ export type KeyDeps = {
   draft: ComposerText;
   menu: ComposerMenu;
   history: PromptHistory;
+  bindings: Bindings;
   /* other: Mod+Enter flips queue and steer */
   send(other: boolean): void;
   stash(): void;
@@ -36,6 +38,7 @@ export function composerKeyDown(
     const intent = keyIntent(
       {
         key: event.key,
+        code: event.code,
         shift: event.shiftKey,
         alt: event.altKey,
         ctrl: event.ctrlKey,
@@ -46,6 +49,7 @@ export function composerKeyDown(
         menuOpen: deps.menu.open,
         menuShown: deps.menu.visible,
         canRecall: (direction) => deps.history.canRecall(direction, box),
+        ...composerChords(deps.bindings),
       },
     );
     const handled = (): void => event.preventDefault();
