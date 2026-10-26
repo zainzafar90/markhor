@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { PreviewSlot } from "../contract/preview-contract.ts";
 import { parseAddress } from "./preview-address.ts";
-import { copyText, openFreshTab } from "./preview-browser-tab.ts";
+import { copyText, openFreshTab, popOutWindow } from "./preview-browser-tab.ts";
 import { previewScanQuery, type PreviewScan } from "./preview-queries.ts";
 import { usePreviewView, type PreviewView, type PreviewViewControls } from "./use-preview-view.ts";
 
@@ -21,6 +21,7 @@ export type PreviewPaneState = {
   reload(): void;
   closePreview(): void;
   openInTab(): void;
+  popOut(): void;
   copyAddress(): void;
 };
 
@@ -140,6 +141,7 @@ export function usePreviewPane(
       close();
     },
     openInTab: () => void openFreshTab(freshTabUrl, say),
+    popOut: () => void popOutWindow(freshTabUrl, say),
     copyAddress() {
       if (view.kind === "open") {
         void copyText(`http://localhost:${view.slot.upstream_port}${view.path}`, say);

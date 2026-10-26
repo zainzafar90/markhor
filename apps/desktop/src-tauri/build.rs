@@ -15,6 +15,7 @@ fn main() {
         "speech_pause",
         "speech_resume",
         "speech_stop",
+        "preview_pop_out",
     ]);
 
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))

@@ -26,7 +26,7 @@ fn allowed(app: &AppHandle, url: &Url) -> bool {
     server.is_some() && origin_of(url.as_str()).ok() == server
 }
 
-fn open_outside(url: &Url) {
+pub fn open_outside(url: &Url) {
     if !may_open_outside(url) {
         log::warn!("refused to open a {} link", url.scheme());
         return;

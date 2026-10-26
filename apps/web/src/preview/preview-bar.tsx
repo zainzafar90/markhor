@@ -31,12 +31,14 @@ function Width(props: { width: PreviewWidth; onWidth(width: PreviewWidth): void 
 export function PreviewBar(props: {
   running: boolean;
   phone: boolean;
+  canPopOut: boolean;
   width: PreviewWidth;
   onWidth(width: PreviewWidth): void;
   onGo(address: string): string | null;
   onReload(): void;
   onCopy(): void;
   onOpenInTab(): void;
+  onPopOut(): void;
   onClose(): void;
 }): ReactElement {
   const [address, setAddress] = useState("");
@@ -90,6 +92,11 @@ export function PreviewBar(props: {
           <button type="button" className="button small quiet" onClick={props.onOpenInTab}>
             {props.phone ? "Open in Safari" : "Open in new tab"}
           </button>
+          {props.canPopOut && (
+            <button type="button" className="button small quiet" onClick={props.onPopOut}>
+              Pop out
+            </button>
+          )}
           {!props.phone && <Width width={props.width} onWidth={props.onWidth} />}
           <button type="button" className="button small quiet" onClick={props.onClose}>
             Close
