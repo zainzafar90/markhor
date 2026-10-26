@@ -1,5 +1,6 @@
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
 use tokio::join;
 use zenro_contract::pull_request_facts::PrFailure;
@@ -7,32 +8,23 @@ use zenro_contract::pull_request_facts::PrFailure;
 use crate::pull_request::json::unreadable;
 use crate::pull_request::list::{fetch_limit, page_of, read_login, read_rows, repo_of_rows};
 use crate::pull_request::repo::Scope;
-use crate::pull_request::state::{IDENTITY_TTL, LIST_TTL, ListRead, PrCaches};
+use crate::pull_request::state::{HeldRows, IDENTITY_TTL, LIST_TTL, ListRead, PrCaches};
 
 pub async fn read_list(
     scope: Scope<'_>,
     caches: &PrCaches,
     cursor: usize,
     force: bool,
-) -> Result<Arc<ListRead>, PrFailure> {
-    let key = format!("{}\n{cursor}", scope.key(0));
-
-    caches
-        .list
-        .get(key, force, |_| LIST_TTL, || load(scope, caches, cursor))
-        .await
-}
-
-async fn load(scope: Scope<'_>, caches: &PrCaches, cursor: usize) -> Result<ListRead, PrFailure> {
-    let (login, listed) = join!(
+) -> Result<ListRead, PrFailure> {
+    let (login, held) = join!(
         login(scope.dir, caches),
-        read_rows(scope, fetch_limit(cursor))
+        held_rows(scope, caches, cursor, force)
     );
-    let (login, listed) = (login?, listed?);
-    let (rows, next_cursor) = page_of(&listed, cursor, &login)?;
+    let (login, held) = (login?, held?);
+    let (rows, next_cursor) = page_of(&held.rows, cursor, &login)?;
 
     /* rows of another repo are never shown as this one's */
-    if repo_of_rows(&listed).is_some_and(|repo| !repo.eq_ignore_ascii_case(scope.repo)) {
+    if repo_of_rows(&held.rows).is_some_and(|repo| !repo.eq_ignore_ascii_case(scope.repo)) {
         return Err(unreadable("pr list", "answered for another repository"));
     }
 
@@ -40,6 +32,37 @@ async fn load(scope: Scope<'_>, caches: &PrCaches, cursor: usize) -> Result<List
         repo: scope.repo.to_owned(),
         rows,
         next_cursor,
+    })
+}
+
+/* gh runs again only for pages past the held rows */
+async fn held_rows(
+    scope: Scope<'_>,
+    caches: &PrCaches,
+    cursor: usize,
+    force: bool,
+) -> Result<Arc<HeldRows>, PrFailure> {
+    let ttl = |held: &HeldRows| {
+        if held.covers(cursor) {
+            LIST_TTL
+        } else {
+            Duration::ZERO
+        }
+    };
+
+    caches
+        .list
+        .get(scope.key(0), force, ttl, || load_rows(scope, cursor))
+        .await
+}
+
+async fn load_rows(scope: Scope<'_>, cursor: usize) -> Result<HeldRows, PrFailure> {
+    let limit = fetch_limit(cursor);
+    let rows = read_rows(scope, limit).await?;
+
+    Ok(HeldRows {
+        complete: rows.len() < limit,
+        rows,
     })
 }
 
