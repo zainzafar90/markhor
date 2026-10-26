@@ -1,0 +1,14 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "replayed": false,
+  "update": {
+    "outcome": "running",
+    "from_version": "2.1.300",
+    "to_version": null,
+    "exit_code": null,
+    "last_line": null,
+    "output": "Checking for updates\n",
+    "started_at": "2026-10-26T09:00:00.000Z",
+    "ended_at": null
+  }
+}

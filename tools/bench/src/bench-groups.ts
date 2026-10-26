@@ -1,5 +1,5 @@
 /* input (S9, S10) is Chromium only; voice (S44) runs a browser with a fake app voice */
-/* checkpoints (S19), rewind (S20), turn-diffs (S22), project-search (S26), prs (S29), pr-review (S30), schedule (S42), terminal (S41), fan-out (S43) and preview (S40) need no browser */
+/* checkpoints (S19), rewind (S20), turn-diffs (S22), project-search (S26), prs (S29), pr-review (S30), schedule (S42), terminal (S41), fan-out (S43), agents (S45) and preview (S40) need no browser */
 export const GROUPS = [
   "phase",
   "import",
@@ -23,6 +23,7 @@ export const GROUPS = [
   "terminal",
   "fan-out",
   "voice",
+  "agents",
   "preview",
 ] as const;
 
@@ -38,5 +39,6 @@ export const NO_BROWSER_GROUPS: readonly Group[] = [
   "schedule",
   "terminal",
   "fan-out",
+  "agents",
   "preview",
 ];

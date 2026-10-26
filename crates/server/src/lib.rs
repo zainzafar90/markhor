@@ -1,18 +1,17 @@
 #[path = "access/access-module.rs"]
 mod access;
+#[path = "agent-cli/agent-cli-module.rs"]
+mod agent_cli;
 #[path = "approval/approval-module.rs"]
 mod approval;
 #[path = "attachment/attachment-module.rs"]
 mod attachment;
-
 #[path = "checkpoint/checkpoint-module.rs"]
 mod checkpoint;
 #[path = "command/command-module.rs"]
 mod command;
-
 #[path = "composer/composer-module.rs"]
 mod composer;
-
 #[path = "conversation/conversation-module.rs"]
 mod conversation;
 
@@ -196,6 +195,7 @@ mod server_start_types;
 
 pub use adapter_select::{Adapters, select_adapters};
 pub use admin_cli::{AdminCommand, run_admin};
+pub use agent_cli::config::AgentCliConfig;
 pub use project::paths::WorkspaceRoots;
 pub use run::reconcile::RECONCILE_TIMEOUT;
 pub use serve_cli::{Cli, CliCommand, ServeArgs, serve_config};

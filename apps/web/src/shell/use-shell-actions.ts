@@ -89,6 +89,10 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
         closeDrawer();
         showView({ kind: "schedule", envKey });
       },
+      openAgents: (envKey) => {
+        closeDrawer();
+        showView({ kind: "agents", envKey });
+      },
       openCompare: (envKey, groupId) => {
         closeDrawer();
         showView({ kind: "compare", envKey, groupId });

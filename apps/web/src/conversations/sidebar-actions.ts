@@ -24,6 +24,7 @@ export type SidebarActions = {
   openWorktrees(envKey: string, projectId: string | null): void;
   openUsage(envKey: string): void;
   openSchedule(envKey: string): void;
+  openAgents(envKey: string): void;
   openCompare(envKey: string, groupId: string): void;
   openPrs(envKey: string, projectId: string): void;
   showMoreProjects(): void;

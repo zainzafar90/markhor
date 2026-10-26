@@ -82,4 +82,5 @@ mod wire;
 mod wire_tests;
 
 pub use adapter::{CodexAdapter, Timeouts};
+pub use codex_version::{MIN_CODEX as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};
 pub use launch::BINARY_ENV;

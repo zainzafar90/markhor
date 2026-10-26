@@ -104,6 +104,10 @@ export function paletteCommands(
           inputs.actions.openSchedule(inputs.currentEnv);
           return;
         }
+        case "agents": {
+          inputs.actions.openAgents(inputs.currentEnv);
+          return;
+        }
         case "settings": {
           inputs.showSettings();
           return;

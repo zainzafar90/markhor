@@ -101,6 +101,7 @@ async fn run(args: Args) -> Result<serde_json::Value, String> {
         reconcile_timeout: RECONCILE_TIMEOUT,
         roots: WorkspaceRoots::resolve(&dir.join("home"), None)?,
         terminal: TerminalConfig::from_process(false),
+        agent_cli: zenro_server::AgentCliConfig::from_process(),
     };
     let server = start_server(config)
         .await

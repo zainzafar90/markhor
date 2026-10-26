@@ -44,6 +44,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   terminal: [],
   "fan-out": [],
   voice: [],
+  agents: [],
   preview: [],
 };
 

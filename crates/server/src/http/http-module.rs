@@ -1,3 +1,5 @@
+#[path = "agent-cli-routes.rs"]
+pub mod agent_cli_routes;
 #[path = "agent-command-routes.rs"]
 pub mod agent_command_routes;
 #[path = "attachment-routes.rs"]
