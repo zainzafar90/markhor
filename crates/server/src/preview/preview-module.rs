@@ -8,6 +8,8 @@ pub mod exclude;
 pub mod gateway;
 #[path = "preview-gateway-body.rs"]
 pub mod gateway_body;
+#[path = "preview-gateway-client.rs"]
+pub mod gateway_client;
 #[path = "preview-gateway-enter.rs"]
 pub mod gateway_enter;
 #[path = "preview-gateway-forward.rs"]
@@ -26,6 +28,8 @@ pub mod headers_response;
 pub mod landing;
 #[path = "preview-probe.rs"]
 pub mod probe;
+#[path = "preview-probe-cache.rs"]
+pub mod probe_cache;
 #[path = "preview-registry.rs"]
 pub mod registry;
 #[path = "preview-registry-open.rs"]
@@ -34,6 +38,8 @@ mod registry_open;
 pub mod registry_types;
 #[path = "preview-scan.rs"]
 pub mod scan;
+#[path = "preview-scan-netstat.rs"]
+pub mod scan_netstat;
 #[path = "preview-scan-origin.rs"]
 pub mod scan_origin;
 #[path = "preview-scan-parse.rs"]

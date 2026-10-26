@@ -6,6 +6,7 @@ use crate::preview::scan_parse::SocketRow;
 #[derive(Debug, Clone)]
 pub struct Process {
     pub parent: u32,
+    /* empty when only the parent link is known */
     pub start: String,
     pub args: Vec<String>,
 }

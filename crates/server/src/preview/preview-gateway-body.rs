@@ -4,7 +4,6 @@ use std::pin::Pin;
 use std::task::{Context, Poll};
 
 use hyper::body::{Body, Bytes, Frame, Incoming, SizeHint};
-use tokio::task::AbortHandle;
 
 use crate::preview::slot::ActiveGuard;
 
@@ -72,8 +71,8 @@ impl Body for Limited {
 }
 
 /* true when a failed send was our own limit, not the dev server */
-pub fn is_limit_error(error: &hyper::Error) -> bool {
-    let mut source = error.source();
+pub fn is_limit_error(error: &(dyn Error + 'static)) -> bool {
+    let mut source = Some(error);
 
     while let Some(cause) = source {
         if matches!(cause.downcast_ref::<BodyError>(), Some(BodyError::TooLarge)) {
@@ -86,39 +85,16 @@ pub fn is_limit_error(error: &hyper::Error) -> bool {
     false
 }
 
-pub struct AbortOnDrop(Option<AbortHandle>);
-
-impl AbortOnDrop {
-    pub fn new(handle: AbortHandle) -> Self {
-        Self(Some(handle))
-    }
-
-    /* an upgraded connection must outlive the reply */
-    pub fn disarm(mut self) {
-        self.0 = None;
-    }
-}
-
-impl Drop for AbortOnDrop {
-    fn drop(&mut self) {
-        if let Some(handle) = self.0.take() {
-            handle.abort();
-        }
-    }
-}
-
-/* the reply body; dropping it ends the upstream connection */
+/* the reply body; the slot counts as busy until it is dropped */
 pub struct Guarded {
     inner: Incoming,
-    _abort: AbortOnDrop,
     _active: ActiveGuard,
 }
 
 impl Guarded {
-    pub fn new(inner: Incoming, abort: AbortOnDrop, active: ActiveGuard) -> Self {
+    pub fn new(inner: Incoming, active: ActiveGuard) -> Self {
         Self {
             inner,
-            _abort: abort,
             _active: active,
         }
     }

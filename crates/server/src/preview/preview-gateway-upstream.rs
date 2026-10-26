@@ -1,26 +1,71 @@
+use std::error::Error;
 use std::io::ErrorKind;
 use std::sync::Arc;
 
 use axum::body::Body;
-use hyper::Response;
-use hyper_util::rt::TokioIo;
-use tokio::net::TcpStream;
+use axum::http::Uri;
+use hyper::body::Incoming;
+use hyper::{Request, Response};
 
-use crate::preview::gateway_body::Limited;
+use crate::preview::gateway_body::{Limited, is_limit_error};
 use crate::preview::gateway_pages as pages;
 use crate::preview::slot::SlotShared;
 
-pub type Upstream = (
-    hyper::client::conn::http1::SendRequest<Limited>,
-    tokio::task::JoinHandle<()>,
-);
+/* the slot's own upstream plus the path; the request never names a host */
+pub fn upstream_uri(shared: &SlotShared, target: &str) -> Result<Uri, String> {
+    Uri::builder()
+        .scheme("http")
+        .authority(shared.upstream.to_string())
+        .path_and_query(target)
+        .build()
+        .map_err(|error| format!("bad upstream address: {error}"))
+}
 
-/* the one dial: the slot's own upstream, whatever the request says */
-pub async fn connect(shared: &Arc<SlotShared>) -> Result<Upstream, Response<Body>> {
-    let dial = TcpStream::connect(shared.upstream);
-    let stream = match tokio::time::timeout(shared.limits.connect, dial).await {
-        Err(_) => return Err(pages::slow()),
-        Ok(Err(error)) if error.kind() == ErrorKind::ConnectionRefused => {
+fn refused(error: &(dyn Error + 'static)) -> bool {
+    let mut source = Some(error);
+
+    while let Some(cause) = source {
+        let io = cause.downcast_ref::<std::io::Error>();
+
+        if io.is_some_and(|each| each.kind() == ErrorKind::ConnectionRefused) {
+            return true;
+        }
+
+        source = cause.source();
+    }
+
+    false
+}
+
+/* why a request got no reply; each has a page of its own */
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Failure {
+    TooLarge,
+    Stopped,
+    Slow,
+    Unavailable,
+}
+
+impl Failure {
+    pub fn page(self) -> Response<Body> {
+        match self {
+            Self::TooLarge => pages::too_large(),
+            Self::Stopped => pages::stopped(),
+            Self::Slow => pages::slow(),
+            Self::Unavailable => pages::unavailable(),
+        }
+    }
+}
+
+/* one request over the slot's pooled connections */
+pub async fn send(
+    shared: &Arc<SlotShared>,
+    request: Request<Limited>,
+) -> Result<Response<Incoming>, Failure> {
+    match shared.client.request(request).await {
+        Ok(response) => Ok(response),
+        Err(error) if is_limit_error(&error) => Err(Failure::TooLarge),
+        Err(error) if error.is_connect() && refused(&error) => {
             shared.mark_stopped();
             tracing::info!(
                 slot = shared.index,
@@ -28,28 +73,50 @@ pub async fn connect(shared: &Arc<SlotShared>) -> Result<Upstream, Response<Body
                 "preview upstream refused"
             );
 
-            return Err(pages::stopped());
+            Err(Failure::Stopped)
         }
-        Ok(Err(error)) => {
+        Err(error) if error.is_connect() => {
             tracing::warn!(slot = shared.index, %error, "cannot reach the preview upstream");
 
-            return Err(pages::unavailable());
+            Err(Failure::Slow)
         }
-        Ok(Ok(stream)) => stream,
-    };
-    let (sender, connection) = hyper::client::conn::http1::handshake(TokioIo::new(stream))
-        .await
-        .map_err(|error| {
-            tracing::warn!(slot = shared.index, %error, "preview upstream handshake failed");
+        Err(error) => {
+            tracing::warn!(slot = shared.index, %error, "preview upstream request failed");
 
-            pages::unavailable()
-        })?;
-    let index = shared.index;
-    let task = tokio::spawn(async move {
-        if let Err(error) = connection.with_upgrades().await {
-            tracing::debug!(slot = index, %error, "preview upstream connection ended");
+            Err(Failure::Unavailable)
         }
-    });
+    }
+}
 
-    Ok((sender, task))
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::preview::slot::Limits;
+
+    #[test]
+    fn the_upstream_address_comes_from_the_slot_whatever_the_target_says() {
+        let v4 = SlotShared::new(
+            0,
+            41000,
+            "127.0.0.1:5173".parse().unwrap(),
+            Limits::default(),
+        );
+        let v6 = SlotShared::new(1, 41001, "[::1]:5174".parse().unwrap(), Limits::default());
+
+        assert_eq!(
+            upstream_uri(&v4, "/a?b=1").unwrap().to_string(),
+            "http://127.0.0.1:5173/a?b=1"
+        );
+        assert_eq!(
+            upstream_uri(&v6, "/").unwrap().to_string(),
+            "http://[::1]:5174/"
+        );
+        let sneaky = upstream_uri(&v4, "//169.254.169.254/x").unwrap();
+
+        assert_eq!(
+            sneaky.authority().map(|each| each.as_str()),
+            Some("127.0.0.1:5173")
+        );
+        assert_eq!(sneaky.path(), "//169.254.169.254/x");
+    }
 }
