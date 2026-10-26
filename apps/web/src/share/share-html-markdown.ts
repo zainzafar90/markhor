@@ -68,20 +68,20 @@ function cell(tag: "th" | "td", content: readonly MdInline[], align: string | nu
   return `<${tag}${mark}>${inlines(content)}</${tag}>`;
 }
 
-function table(block: Extract<MdBlock, { kind: "table" }>): string {
-  const head = block.head.map((content, at) => cell("th", content, block.align[at] ?? null));
-  const rows = block.rows.map(
+function table(data: Extract<MdBlock, { kind: "table" }>): string {
+  const head = data.head.map((content, at) => cell("th", content, data.align[at] ?? null));
+  const rows = data.rows.map(
     (row) =>
-      `<tr>${row.map((content, at) => cell("td", content, block.align[at] ?? null)).join("")}</tr>`,
+      `<tr>${row.map((content, at) => cell("td", content, data.align[at] ?? null)).join("")}</tr>`,
   );
 
   return `<table><thead><tr>${head.join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 
-function code(block: Extract<MdBlock, { kind: "code" }>): string {
-  const language = block.language === null ? "" : ` data-language="${escapeHtml(block.language)}"`;
+function code(data: Extract<MdBlock, { kind: "code" }>): string {
+  const language = data.language === null ? "" : ` data-language="${escapeHtml(data.language)}"`;
 
-  return `<pre class="code"${language}><code>${escapeText(codeText(block.lines))}</code></pre>`;
+  return `<pre class="code"${language}><code>${escapeText(codeText(data.lines))}</code></pre>`;
 }
 
 function block(node: MdBlock): string {

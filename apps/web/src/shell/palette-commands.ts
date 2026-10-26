@@ -5,6 +5,7 @@ import type { ConversationCreator } from "../conversations/use-conversation-crea
 import type { ActionState } from "../palette/palette-actions.ts";
 import type { PaletteCommands } from "../palette/palette-item.ts";
 import { clickFindButton } from "../find/find-bar.tsx";
+import { clickShareButton } from "../share/share-open.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import type { ShellDialog } from "./app-dialogs.tsx";
 import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
@@ -126,6 +127,10 @@ export function paletteCommands(
         }
         case "find-in-chat": {
           clickFindButton();
+          return;
+        }
+        case "share-chat": {
+          clickShareButton();
           return;
         }
         case "project-search": {
