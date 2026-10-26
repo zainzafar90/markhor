@@ -126,6 +126,8 @@ pub mod seed;
 pub mod server;
 #[path = "test-server-launch.rs"]
 pub mod server_launch;
+#[path = "test-share.rs"]
+pub mod share;
 #[path = "test-snapshot.rs"]
 pub mod snapshot;
 #[path = "test-sse.rs"]

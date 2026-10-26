@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "
 
 import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
-import { FolderSearchIcon, PanelIcon } from "../art/icon.tsx";
+import { FolderSearchIcon, PanelIcon, ShareIcon } from "../art/icon.tsx";
 import { SearchIcon } from "../conversations/sidebar-rail.tsx";
 import { FIND_BUTTON_ID } from "../find/find-bar.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
+import { SHARE_BUTTON_ID } from "../share/share-open.ts";
 import { withHint } from "../shortcuts/shortcut-hint.ts";
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
@@ -76,6 +77,7 @@ export function PaneHeader(props: {
   onOpenDrawer: (() => void) | null;
   onFind?: () => void;
   onSearchProject?: () => void;
+  onShare?: () => void;
   onRename?: (title: string) => Promise<string | null>;
   /* small status controls, before the actions */
   children?: ReactNode;
@@ -130,6 +132,20 @@ export function PaneHeader(props: {
             onClick={props.onSearchProject}
           >
             <FolderSearchIcon />
+          </button>
+        </Tooltip>
+      )}
+      {props.onShare && (
+        <Tooltip label="Share…">
+          <button
+            id={SHARE_BUTTON_ID}
+            type="button"
+            className="icon-button"
+            aria-label="Share…"
+            aria-haspopup="dialog"
+            onClick={props.onShare}
+          >
+            <ShareIcon />
           </button>
         </Tooltip>
       )}

@@ -1,5 +1,10 @@
 const TOKEN_PREFIXES: &[&str] = &["github_pat_", "ghp_", "gho_", "ghu_", "ghs_", "ghr_"];
 
+/* false: redact would change nothing */
+pub fn may_hold_credentials(text: &str) -> bool {
+    text.contains("://") || TOKEN_PREFIXES.iter().any(|prefix| text.contains(prefix))
+}
+
 /* drops user:token@ from any URL and bare host tokens */
 pub fn redact(text: &str) -> String {
     redact_tokens(&redact_urls(text))

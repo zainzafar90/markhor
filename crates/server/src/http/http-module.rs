@@ -80,6 +80,8 @@ pub mod schedule_run_routes;
 pub mod script_routes;
 #[path = "settings-routes.rs"]
 pub mod settings_routes;
+#[path = "share-routes.rs"]
+pub mod share_routes;
 #[path = "stash-routes.rs"]
 pub mod stash_routes;
 #[path = "terminal-io-routes.rs"]
