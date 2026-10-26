@@ -30,6 +30,6 @@ export function createOnboardingStore(storage: RecordStorage | null): Onboarding
     get: store.get,
     subscribe: store.subscribe,
     save,
-    restart: () => save({ kind: "running", step: "welcome" }),
+    restart: () => save({ kind: "running", step: "welcome", rerun: true }),
   };
 }

@@ -29,21 +29,23 @@ export function chatFacts(
   };
 }
 
-/* only a fresh device on a chat-less server sees setup */
+/* setup shows only on chat-less servers or rerun */
 export function gateDecision(input: GateInput): GateDecision {
   const { record, chats } = input;
 
-  if (record.kind === "running") {
+  if (record.kind === "running" && record.rerun === true) {
     return { kind: "show", step: record.step };
   }
 
-  if (record.kind !== "none") {
+  if (record.kind !== "none" && record.kind !== "running") {
     return { kind: "hidden" };
   }
 
+  const step = record.kind === "running" ? record.step : "welcome";
+
   if (chats.current !== "ready" || !chats.settled) {
-    return { kind: "wait" };
+    return record.kind === "running" ? { kind: "show", step } : { kind: "wait" };
   }
 
-  return chats.anyChats ? { kind: "finish-silently" } : { kind: "show", step: "welcome" };
+  return chats.anyChats ? { kind: "finish-silently" } : { kind: "show", step };
 }

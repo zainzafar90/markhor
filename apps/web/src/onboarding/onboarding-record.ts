@@ -11,7 +11,7 @@ export type RecordStorage = SettingStorage;
 /* unreadable: never guessed at, so no device is trapped in setup */
 export type OnboardingRecord =
   | { kind: "none" }
-  | { kind: "running"; step: StepId }
+  | { kind: "running"; step: StepId; rerun?: true }
   | { kind: "done" }
   | { kind: "unreadable" };
 
@@ -31,7 +31,13 @@ function parseRecord(raw: string): OnboardingRecord {
     return { kind: "done" };
   }
 
-  return state === "running" && isStepId(step) ? { kind: "running", step } : { kind: "unreadable" };
+  if (state !== "running" || !isStepId(step)) {
+    return { kind: "unreadable" };
+  }
+
+  return Reflect.get(value, "rerun") === true
+    ? { kind: "running", step, rerun: true }
+    : { kind: "running", step };
 }
 
 export function readRecord(storage: RecordStorage | null): OnboardingRecord {
@@ -54,7 +60,7 @@ export function writeRecord(storage: RecordStorage | null, record: SavedRecord):
   const body =
     record.kind === "done"
       ? { v: VERSION, state: "done" }
-      : { v: VERSION, state: "running", step: record.step };
+      : { v: VERSION, state: "running", step: record.step, rerun: record.rerun };
 
   return writeKey(storage, ONBOARDING_KEY, JSON.stringify(body));
 }

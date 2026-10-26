@@ -6,6 +6,7 @@ import { continueModel } from "./onboarding-agents-model.ts";
 import { OnboardingFooterBar } from "./onboarding-footer-bar.tsx";
 import { footerModel, type PrimaryAction } from "./onboarding-footer.ts";
 import { OnboardingFrame } from "./onboarding-frame.tsx";
+import type { OnboardingRecord } from "./onboarding-record.ts";
 import { keyAction, targetFacts } from "./onboarding-keys.ts";
 import { stepLine } from "./onboarding-lines.ts";
 import type { OnboardingProjectItem } from "./onboarding-project.tsx";
@@ -52,6 +53,11 @@ function useModalDialog(): React.RefObject<HTMLDialogElement | null> {
   return dialog;
 }
 
+/* a rerun stays a rerun while it moves */
+function rerunOf(record: OnboardingRecord): { rerun?: true } {
+  return record.kind === "running" && record.rerun === true ? { rerun: true } : {};
+}
+
 function finish(then: () => void): void {
   onboardingStore.save({ kind: "done" });
   then();
@@ -78,7 +84,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   function go(to: StepId | null): void {
     if (to !== null) {
       setAdding(false);
-      onboardingStore.save({ kind: "running", step: to });
+      onboardingStore.save({ kind: "running", step: to, ...rerunOf(onboardingStore.get()) });
     }
   }
 
