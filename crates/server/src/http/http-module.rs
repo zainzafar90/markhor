@@ -26,6 +26,8 @@ pub mod git_action_routes;
 pub mod git_routes;
 #[path = "import-routes.rs"]
 pub mod import_routes;
+#[path = "http-input.rs"]
+pub mod input;
 #[path = "marks-routes.rs"]
 pub mod marks_routes;
 #[path = "pair-routes.rs"]

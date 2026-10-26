@@ -1,7 +1,5 @@
 use std::path::PathBuf;
 
-use axum::extract::Query;
-use axum::extract::rejection::QueryRejection;
 use serde::Deserialize;
 use zenro_contract::ids::{EnvironmentId, ProjectId};
 use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
@@ -34,10 +32,9 @@ impl ReadParams {
     }
 }
 
-pub const PATH_CAP: usize = 4096;
-
 /* the project's folder and the repo its own remote names */
 pub struct ProjectScope {
+    pub id: ProjectId,
     pub dir: PathBuf,
     pub repo: String,
 }
@@ -67,16 +64,7 @@ pub async fn project_scope(
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
-    Ok(ProjectScope { dir, repo })
-}
-
-pub fn query<T>(
-    env: EnvironmentId,
-    params: Result<Query<T>, QueryRejection>,
-) -> Result<T, ApiError> {
-    params
-        .map(|Query(each)| each)
-        .map_err(|error| ApiError::invalid(env, error.body_text()))
+    Ok(ProjectScope { id, dir, repo })
 }
 
 pub fn number_of(env: EnvironmentId, text: &str) -> Result<u64, ApiError> {

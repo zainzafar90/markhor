@@ -5,7 +5,7 @@ use crate::op_error::OpError;
 pub const TEXT_CAP: usize = 64 * 1024;
 pub const TITLE_CAP: usize = 256;
 pub const LINE_COMMENTS_CAP: usize = 50;
-const PATH_CAP: usize = 4096;
+pub const PATH_CAP: usize = 4096;
 const THREAD_ID_CAP: usize = 128;
 
 pub fn over(text: &str, cap: usize) -> bool {
