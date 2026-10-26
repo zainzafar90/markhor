@@ -1,7 +1,8 @@
 import { useId, type ReactElement } from "react";
 
 import { actionById, defaultCombo, type Action, type ActionId } from "./shortcut-actions.ts";
-import { comboLabel, sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
+import { sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
+import { comboLabel } from "./shortcut-label.ts";
 import { currentShortcutEnv, useShortcutBindings } from "./use-shortcut-bindings.ts";
 import { useShortcutRecording } from "./use-shortcut-recording.ts";
 import "../styles/shortcut-picker.css";

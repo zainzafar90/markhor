@@ -3,13 +3,13 @@ import { test } from "node:test";
 
 import {
   comboFromEvent,
-  comboLabel,
   parseCombo,
   sameCombo,
   serializeCombo,
   type Combo,
   type KeyEventLike,
 } from "./shortcut-combo.ts";
+import { comboLabel } from "./shortcut-label.ts";
 
 function parsed(text: string, platform: "mac" | "other" = "mac"): Combo {
   const result = parseCombo(text, platform);

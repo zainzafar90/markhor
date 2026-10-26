@@ -1,5 +1,6 @@
 import { actionById, scopesOverlap, type ActionId, type Bindings } from "./shortcut-actions.ts";
-import { comboLabel, sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
+import { sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
+import { comboLabel } from "./shortcut-label.ts";
 import { reservedKey } from "./shortcut-reserved.ts";
 
 export type CollisionEnv = { platform: Platform; desktopApp: boolean };
