@@ -14,7 +14,8 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::files::save::{Save, save_file};
 use crate::http::error::ApiError;
-use crate::http::file_routes::{blocking, chat_root};
+use crate::http::file_routes::chat_root;
+use crate::http::file_write_held::save_holding;
 use crate::http::write_routes::{Reply, parse_id};
 use crate::journal::append::{append_quiet, now};
 use crate::op_error::OpError;
@@ -70,7 +71,7 @@ pub async fn post_file(
         .await
         .map_err(fail)?;
     let path = request.path.clone();
-    let saved = blocking(move || {
+    let saved = save_holding(guard, move || {
         save_file(
             &root,
             &Save {
@@ -82,8 +83,6 @@ pub async fn post_file(
         )
     })
     .await;
-
-    drop(guard);
 
     let saved = match saved {
         Ok(saved) => saved,
