@@ -6,9 +6,10 @@ use zenro_contract::ids::{ConversationId, TransferId};
 
 use crate::support::client::Client;
 use crate::support::flow::journal;
+use crate::support::hub::pair_peer;
 use crate::support::server::TestServer;
 use crate::support::transfer_moves::{local, peer, start_move, wait_move};
-use crate::support::transfer_world::{dirty, move_world, pair_peer, pushed_chat};
+use crate::support::transfer_world::{dirty, move_world, pushed_chat};
 use crate::support::workspace::git;
 
 /* the mac holds the begin reply back, so the move is mid-copy when it dies */

@@ -10,8 +10,7 @@ use crate::handoff::pending::StoredPending;
 use crate::handoff::sessions::find_entry;
 use crate::handoff::state::{ChatAgent, read_agent};
 use crate::handoff::turns::{Scrub, turn_texts};
-use crate::history::block_row::{into_block, read_raw};
-use crate::history::block_select::BLOCK_SELECT;
+use crate::history::block_select::read_blocks;
 use crate::op_error::OpError;
 use crate::share::redact::redact_text;
 use crate::todo::read::read_todos;
@@ -26,21 +25,19 @@ pub struct Prepared {
 
 const MAX_TODOS: usize = 20;
 
-fn read_blocks(conn: &Connection, chat: ConversationId, after: u64) -> Result<Vec<Block>, OpError> {
-    let sql = format!(
-        "{BLOCK_SELECT} WHERE b.conversation_id = ?1 AND b.ordinal > ?2 AND b.rewind_id IS NULL
-         AND b.kind IN ('user_text', 'assistant_text', 'tool') ORDER BY b.ordinal"
-    );
-    let mut statement = conn.prepare_cached(&sql)?;
+fn recent_blocks(
+    conn: &Connection,
+    chat: ConversationId,
+    after: u64,
+) -> Result<Vec<Block>, OpError> {
     let after = i64::try_from(after).map_err(|_| OpError::invalid("ordinal is too large"))?;
-    let rows = statement.query_map(params![chat.to_string(), after], read_raw)?;
-    let mut blocks = Vec::new();
 
-    for raw in rows {
-        blocks.push(into_block(raw?)?);
-    }
-
-    Ok(blocks)
+    read_blocks(
+        conn,
+        "WHERE b.conversation_id = ?1 AND b.ordinal > ?2 AND b.rewind_id IS NULL
+         AND b.kind IN ('user_text', 'assistant_text', 'tool') ORDER BY b.ordinal",
+        params![chat.to_string(), after],
+    )
 }
 
 fn todo_text(items: &[TodoItem], home: &str) -> Option<String> {
@@ -130,7 +127,7 @@ pub fn prepare(
         |row| row.get(0),
     )?;
     let turns = turn_texts(
-        &read_blocks(conn, chat, seen)?,
+        &recent_blocks(conn, chat, seen)?,
         &Scrub { cwd: &cwd, home },
         sending,
         seen,

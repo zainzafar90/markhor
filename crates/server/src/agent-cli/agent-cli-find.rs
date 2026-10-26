@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
@@ -19,7 +20,7 @@ pub fn locate(spec: &CliSpec, config: &AgentCliConfig) -> Located {
         .cloned()
         .unwrap_or_else(|| PathBuf::from(spec.binary));
 
-    if let Some(found) = on_path(&wanted, config) {
+    if let Some(found) = on_path(&wanted, config.path.as_deref()) {
         return Located::OnPath(found);
     }
 
@@ -49,19 +50,17 @@ pub async fn locate_blocking(spec: &CliSpec, config: &AgentCliConfig) -> Result<
     .map_err(|error| format!("the agent lookup stopped: {error}"))?
 }
 
-fn on_path(wanted: &Path, config: &AgentCliConfig) -> Option<PathBuf> {
+pub fn on_path(wanted: &Path, path: Option<&OsStr>) -> Option<PathBuf> {
     if wanted.components().count() > 1 {
         return is_executable(wanted).then(|| wanted.to_path_buf());
     }
 
-    let dirs = config.path.as_ref()?;
-
-    std::env::split_paths(dirs)
+    std::env::split_paths(path?)
         .map(|dir| dir.join(wanted))
         .find(|candidate| is_executable(candidate))
 }
 
-fn is_executable(path: &Path) -> bool {
+pub fn is_executable(path: &Path) -> bool {
     path.metadata()
         .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
 }

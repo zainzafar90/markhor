@@ -24,6 +24,7 @@ async fn run_update(job: &UpdateJob) {
     let ran = run_streaming(
         &job.binary,
         job.spec.update_args,
+        &[],
         config.update_limit,
         |chunk| job.shared.push(chunk),
     )
