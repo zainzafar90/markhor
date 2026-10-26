@@ -38,6 +38,7 @@ export function SessionHost(props: {
   mock: MockApi | null;
   mockExtras: readonly MockApi[];
   perf: boolean;
+  forceOnboarding: boolean;
 }): ReactElement {
   const queryClient = useQueryClient();
   const [token, setToken] = useTokenState(props.mock !== null);
@@ -148,7 +149,12 @@ export function SessionHost(props: {
   return (
     <EnvironmentsContext.Provider value={environments}>
       <AppSessionContext.Provider value={currentSession}>
-        <AppShell mock={props.mock} mockExtras={props.mockExtras} perf={props.perf} />
+        <AppShell
+          mock={props.mock}
+          mockExtras={props.mockExtras}
+          perf={props.perf}
+          forceOnboarding={props.forceOnboarding}
+        />
       </AppSessionContext.Provider>
     </EnvironmentsContext.Provider>
   );

@@ -1,0 +1,87 @@
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactElement } from "react";
+
+import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
+import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
+import { chatFacts, gateDecision } from "./onboarding-gate.ts";
+import { projectsOf, firstChatIds } from "./onboarding-index.ts";
+import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
+
+const OnboardingFlow = lazy(() =>
+  import("./onboarding-flow.tsx").then((module) => ({ default: module.OnboardingFlow })),
+);
+
+export type OnboardingHostProps = {
+  index: WorkspaceIndex;
+  /* mock only: start setup even on a server with chats */
+  force: boolean;
+  creator: ConversationCreator;
+  onOpenChat(chatId: string): void;
+  onShowTerminal(chatId: string): void;
+  onAddProject(): void;
+};
+
+/* the gate: setup loads only for a fresh device or a re-run */
+export function OnboardingHost(props: OnboardingHostProps): ReactElement | null {
+  const { index, force } = props;
+  const record = useOnboardingRecord();
+  const [away, setAway] = useState(false);
+  const decision = gateDecision({
+    record,
+    chats: chatFacts(index.currentChats, index.allChatsSettled, index.envs),
+  });
+  const projects = useMemo(() => projectsOf(index.envs), [index.envs]);
+  const chatIds = useMemo(() => firstChatIds(index.envs), [index.envs]);
+
+  useEffect(() => {
+    if (force && onboardingStore.get().kind !== "running") {
+      onboardingStore.restart();
+    }
+  }, [force]);
+
+  useEffect(() => {
+    if (decision.kind === "finish-silently" && onboardingStore.get().kind === "none") {
+      onboardingStore.save({ kind: "done" });
+    }
+  }, [decision.kind]);
+
+  if (decision.kind !== "show") {
+    return null;
+  }
+
+  if (away) {
+    return (
+      <button
+        type="button"
+        className="button primary onboarding-resume"
+        onClick={() => setAway(false)}
+      >
+        Back to setup
+      </button>
+    );
+  }
+
+  return (
+    <Suspense fallback={null}>
+      <OnboardingFlow
+        step={decision.step}
+        projects={projects}
+        chatIds={chatIds}
+        onShowTerminal={(chatId) => {
+          setAway(true);
+          props.onShowTerminal(chatId);
+        }}
+        onStartChat={(project) =>
+          props.onOpenChat(
+            props.creator.create({
+              envKey: project.envKey,
+              harness: null,
+              projectId: project.projectId,
+              mode: null,
+            }),
+          )
+        }
+        onAddProject={props.onAddProject}
+      />
+    </Suspense>
+  );
+}
