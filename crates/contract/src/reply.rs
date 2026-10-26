@@ -62,6 +62,7 @@ pub enum ErrorCode {
     /* unknown outcome; read the PR first */
     GhTimeout,
     FileConflict,
+    GroupIdConflict,
 }
 
 impl ErrorCode {
@@ -92,7 +93,8 @@ impl ErrorCode {
             | Self::CheckpointUnavailable
             | Self::RewindStale
             | Self::PrHeadMoved
-            | Self::FileConflict => 409,
+            | Self::FileConflict
+            | Self::GroupIdConflict => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing

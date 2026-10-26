@@ -1,0 +1,24 @@
+{
+  "group_id": "01920000-0000-7000-8000-00000000f002",
+  "text": "Compare these two approaches.",
+  "project_id": null,
+  "placement": "in_folder",
+  "targets": [
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c003",
+      "command_id": "01920000-0000-7000-8000-00000000a003",
+      "harness": "claude",
+      "model": null,
+      "effort": null,
+      "permission_mode": "ask"
+    },
+    {
+      "conversation_id": "01920000-0000-7000-8000-00000000c004",
+      "command_id": "01920000-0000-7000-8000-00000000a004",
+      "harness": "claude",
+      "model": null,
+      "effort": null,
+      "permission_mode": "ask"
+    }
+  ]
+}
