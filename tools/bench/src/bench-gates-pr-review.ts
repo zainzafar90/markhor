@@ -5,7 +5,7 @@ import { DRAFT_SAVE_MS } from "../../../apps/web/src/pull-requests/pr-draft-mode
 import type { DraftSaves } from "./scenario-pr-review-client.ts";
 import type { PrReviewResult } from "./scenario-pr-review.ts";
 
-const POST_MS = 600;
+const POST_MS = 1_200;
 const DRAFT_PUT_MS = 50;
 const HANDOFF_MS = 50;
 

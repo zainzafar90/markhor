@@ -10,6 +10,8 @@ pub mod migrate;
 pub mod migrate_v22_on;
 #[path = "store-open.rs"]
 pub mod open;
+#[path = "store-open-ddl.rs"]
+pub mod open_ddl;
 #[path = "store-restore.rs"]
 pub mod restore;
 #[path = "store-restore-stage.rs"]

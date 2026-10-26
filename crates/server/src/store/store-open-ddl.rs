@@ -1,0 +1,68 @@
+use rusqlite::Transaction;
+
+use crate::op_error::OpError;
+use crate::store::schema::{APPROVALS_DDL, DDL, TITLES_DDL, search_ddl};
+use crate::store::schema_attachments::ATTACHMENTS_DDL;
+use crate::store::schema_bookmarks::BOOKMARKS_DDL;
+use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
+use crate::store::schema_controls::CONTROLS_DDL;
+use crate::store::schema_import::IMPORT_DDL;
+use crate::store::schema_inputs::INPUTS_DDL;
+use crate::store::schema_limits::LIMITS_DDL;
+use crate::store::schema_marks::MARKS_DDL;
+use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
+use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
+use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
+use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
+use crate::store::schema_rewinds::REWINDS_DDL;
+use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
+use crate::store::schema_scripts::SCRIPTS_DDL;
+use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
+use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
+use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
+use crate::store::schema_turns::TURNS_DDL;
+use crate::store::schema_usage::USAGE_DDL;
+use crate::store::schema_warm::WARM_DDL;
+use crate::store::schema_workspace::WORKSPACE_DDL;
+
+/* every table a fresh database starts with */
+pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
+    tx.execute_batch(DDL)?;
+    tx.execute_batch(&search_ddl())?;
+    tx.execute_batch(APPROVALS_DDL)?;
+    tx.execute_batch(RUNS_DDL)?;
+    tx.execute_batch(RECOVERY_DDL)?;
+    tx.execute_batch(TITLES_DDL)?;
+    tx.execute_batch(QUESTIONS_DDL)?;
+    tx.execute_batch(WORKSPACE_DDL)?;
+    tx.execute_batch(SETTINGS_DDL)?;
+    tx.execute_batch(USAGE_DDL)?;
+    tx.execute_batch(LIMITS_DDL)?;
+    tx.execute_batch(SETTINGS_REVISION_DDL)?;
+    tx.execute_batch(MARKS_DDL)?;
+    tx.execute_batch(CONTROLS_DDL)?;
+    tx.execute_batch(WARM_DDL)?;
+    tx.execute_batch(PUSH_DDL)?;
+    tx.execute_batch(PUSH_OWNERS_DDL)?;
+    tx.execute_batch(SCRIPTS_DDL)?;
+    tx.execute_batch(STASH_DDL)?;
+    tx.execute_batch(STASH_RESTORES_DDL)?;
+    tx.execute_batch(TURNS_DDL)?;
+    tx.execute_batch(INPUTS_DDL)?;
+    tx.execute_batch(IMPORT_DDL)?;
+    tx.execute_batch(ATTACHMENTS_DDL)?;
+    tx.execute_batch(STEER_RUN_DDL)?;
+    tx.execute_batch(SHARED_PROCESSES_DDL)?;
+    tx.execute_batch(BOOKMARKS_DDL)?;
+    tx.execute_batch(CHECKPOINTS_DDL)?;
+    for ddl in [
+        MERGE_METHODS_DDL,
+        REWINDS_DDL,
+        REWIND_SETTLEMENT_DDL,
+        PR_DRAFTS_DDL,
+    ] {
+        tx.execute_batch(ddl)?;
+    }
+
+    Ok(())
+}

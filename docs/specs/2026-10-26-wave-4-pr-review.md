@@ -78,7 +78,7 @@ Hand-offs are plain text, so Claude, Codex, OpenCode and pi all get the same pro
 ## Performance budget (S30)
 | What | Target | How measured |
 | --- | --- | --- |
-| Click Post to the comment shown in the thread, fake `gh` with 300 ms latency | p95 ≤ 600 ms | S30 browser |
+| Click Post to the comment shown in the thread, fake `gh` with 300 ms latency | p95 ≤ 1,200 ms (three sequential gh calls: head read, write, re-read) | S30 browser |
 | Draft save after typing stops | ≤ 1 write per 2 s per draft | S30 trace |
 | Hand-off staged in the composer, 20 threads | p95 ≤ 50 ms | S30 browser |
 | Idle | 0 `gh` calls, 0 timers with no PR pane open | S6 trace unchanged |
