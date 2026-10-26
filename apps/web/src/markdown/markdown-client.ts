@@ -129,7 +129,11 @@ export function createMarkdownClient(options: MarkdownClientOptions): MarkdownCl
       slot.deliver = deliver;
       slot.latest = input;
 
-      if (slot.shown !== null && !input.text.startsWith(slot.shown.text)) {
+      /* another math setting parses afresh */
+      const reset =
+        slot.shown !== null && (slot.shown.singleDollar ?? false) !== (input.singleDollar ?? false);
+
+      if (slot.shown !== null && (reset || !input.text.startsWith(slot.shown.text))) {
         slot.shown = null;
       }
 

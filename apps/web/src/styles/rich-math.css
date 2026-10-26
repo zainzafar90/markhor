@@ -1,0 +1,26 @@
+.md-math-block {
+  position: relative;
+  margin: var(--md-gap) 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.md-math-block math {
+  font-size: 1.15em;
+}
+
+.md-math-copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
+}
+
+.md-math-block:hover .md-math-copy,
+.md-math-copy:focus-visible {
+  opacity: 1;
+}
+
+.md-math-failed {
+  white-space: pre-wrap;
+}

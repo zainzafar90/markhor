@@ -45,6 +45,8 @@ export type Sizes = {
   selectionSamples: number;
   /* S26: rounds of three searches on the S12 repo */
   searchQueries: number;
+  /* S33: warm 100-node draws */
+  richDraws: number;
   /* S27: takes timed, and seconds of 50 partials a second */
   dictationTakes: number;
   dictationSeconds: number;
@@ -100,6 +102,7 @@ const FULL: Sizes = {
   rewind: REWIND_FULL,
   selectionSamples: 30,
   searchQueries: 20,
+  richDraws: 20,
   dictationTakes: 30,
   dictationSeconds: 6,
 };
@@ -128,6 +131,7 @@ const QUICK: Sizes = {
   rewind: REWIND_QUICK,
   selectionSamples: 12,
   searchQueries: 8,
+  richDraws: 8,
   dictationTakes: 10,
   dictationSeconds: 3,
 };
