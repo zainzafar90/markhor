@@ -1,6 +1,6 @@
 # Zenro benchmark: quick
 
-Run 2026-10-26T01:49:40.638Z on commit `de44f6a+dirty` with `pnpm bench --quick --group dictation`. 0 of 7 gates failed, 0 warned.
+Run 2026-10-26T02:00:28.220Z on commit `3c724e9` with `pnpm bench --quick --group dictation`. 0 of 7 gates failed, 0 warned.
 
 - Chromium: 156.0.8078.4 (Playwright, headless)
 - WebKit: Playwright WebKit 27.2 (build v2370), headless, on macOS 26.5.1 (Darwin 25.5.0); not Safari, not WKWebView
@@ -11,11 +11,11 @@ Quick run: 50,000 messages per seeded chat, 20 warm switches, 500 blocks scrolle
 
 | Scenario | Gate | Class | Target | Chrome | WebKit | Ratio | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S27 | Press → Listening painted p95, page side with no native delay | Shared | ≤ 300 ms | 41.7 ms (10 samples) | 19.0 ms (10 samples) | 0.46× | pass |
-| S27 | Release → 10 s of speech painted in the box p95, page side | Shared | ≤ 800 ms | 21.9 ms (10 samples) | 30.0 ms (10 samples) | 1.37× | pass |
+| S27 | Press → Listening painted p95, page side with no native delay | Shared | ≤ 300 ms | 36.9 ms (10 samples) | 19.0 ms (10 samples) | 0.51× | pass |
+| S27 | Release → 10 s of speech painted in the box p95, page side | Shared | ≤ 800 ms | 24.3 ms (10 samples) | 29.0 ms (10 samples) | 1.19× | pass |
 | S27 | Partial text updates a second at 50 partials a second | Shared | ≤ 10/s | 8.0/s (24 of 138 sent) | 7.6/s (23 of 127 sent) | — | pass |
 | S27 | Long tasks across a take at 50 partials a second | Engine-specific (Chrome: longtask observer; WebKit: rAF gap > 50 ms) | none | none | none | — | pass |
-| S27 | Keystroke → paint p95 with the mic mounted (S11 path), frame-aligned | Shared | ≤ 16 ms | 3.2 ms (100 samples) | 2.0 ms (100 samples) | 0.63× | pass |
+| S27 | Keystroke → paint p95 with the mic mounted (S11 path), frame-aligned | Shared | ≤ 16 ms | 3.4 ms (100 samples) | 2.0 ms (100 samples) | 0.59× | pass |
 | S27 | Recognizer starts, language lookups, listeners or ticks alive while idle | Shared | 0 | 0 | 0 | — | pass |
 | S27 | A draft typed on mid-take still gets the speech, at the end, with a note | Engine-specific (one-time WebKit check) | kept | kept | kept | — | pass |
 
@@ -23,8 +23,8 @@ Quick run: 50,000 messages per seeded chat, 20 warm switches, 500 blocks scrolle
 
 | Scenario | What | Chrome | WebKit |
 | --- | --- | --- | --- |
-| S27 | Press → Listening raw p50 / p95 (vsync wait included) | 16.8 ms / 41.7 ms | 17.0 ms / 19.0 ms |
-| S27 | Release → words raw p50 / p95 | 12.2 ms / 21.9 ms | 14.0 ms / 30.0 ms |
+| S27 | Press → Listening raw p50 / p95 (vsync wait included) | 16.7 ms / 36.9 ms | 17.0 ms / 19.0 ms |
+| S27 | Release → words raw p50 / p95 | 13.8 ms / 24.3 ms | 15.0 ms / 29.0 ms |
 | S27 | Method | a fake shell answers at once, so only the page is timed. Press → Listening on a Mac (≤ 300 ms), release → text (≤ 800 ms), the mic permission prompt and on-device recognition are a manual run on the bundled app | a fake shell answers at once, so only the page is timed. Press → Listening on a Mac (≤ 300 ms), release → text (≤ 800 ms), the mic permission prompt and on-device recognition are a manual run on the bundled app |
 
 ## Machine
