@@ -11,15 +11,31 @@ export type MenuRowItem = {
   danger?: boolean;
   disabled?: boolean;
   checked?: boolean;
+  /* with checked: an on or off row, not a radio */
+  checkbox?: boolean;
+  /* runs instead of run on a shift-click */
+  shiftRun?(): void;
   toggle?: MenuToggle;
 };
+
+export function rowRole(item: MenuRowItem): "menuitem" | "menuitemradio" | "menuitemcheckbox" {
+  if (item.checked === undefined) {
+    return "menuitem";
+  }
+
+  return item.checkbox ? "menuitemcheckbox" : "menuitemradio";
+}
+
+export function pickedAction(item: MenuRowItem, shift: boolean): () => void {
+  return shift && item.shiftRun ? item.shiftRun : item.run;
+}
 
 export function MenuRow(props: {
   item: MenuRowItem;
   bindButton(node: HTMLButtonElement | null): void;
   bindToggle(node: HTMLButtonElement | null): void;
   onFocus(): void;
-  onPick(): void;
+  onPick(shift: boolean): void;
 }): ReactElement {
   const { item, bindButton, bindToggle } = props;
   const button = (
@@ -27,12 +43,12 @@ export function MenuRow(props: {
       ref={bindButton}
       onFocus={props.onFocus}
       type="button"
-      role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+      role={rowRole(item)}
       aria-checked={item.checked}
       tabIndex={-1}
       className={item.danger ? "menu-item menu-item-danger" : "menu-item"}
       aria-disabled={item.disabled || undefined}
-      onClick={props.onPick}
+      onClick={(event) => props.onPick(event.shiftKey)}
     >
       <span>{item.label}</span>
       {item.hint && <span className="menu-hint">{item.hint}</span>}

@@ -1,0 +1,111 @@
+.fan-out-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+}
+
+.fan-out-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.fan-out-heading {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.fan-out-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fan-out-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fan-out-row-name {
+  flex: 1 1 10rem;
+  min-width: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.fan-out-agent {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.fan-out-select {
+  max-width: 11rem;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--text-xs);
+}
+
+.fan-out-because,
+.fan-out-spend-line {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.fan-out-spend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fan-out-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.fan-out-status p {
+  margin: 0;
+}
+
+.fan-out-status-bad {
+  border-color: var(--tone-red);
+  color: var(--tone-red);
+}
+
+.fan-out-failures {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.fan-out-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

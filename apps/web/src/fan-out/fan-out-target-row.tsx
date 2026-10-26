@@ -1,0 +1,99 @@
+import type { ReactElement } from "react";
+
+import { useSyncSnapshot } from "../app/app-context.tsx";
+import type { Harness } from "../contract/harness-contract.ts";
+import { effortChoices, effortOptions } from "../controls/effort-choices.ts";
+import { effortLabel } from "../controls/agent-controls.ts";
+import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { modelChoices } from "../models/model-choices.ts";
+import { useModelList } from "../models/use-model-list.ts";
+import { shownEffort, shownModel, type FanOutTarget } from "./fan-out-target.ts";
+
+type RowProps = {
+  label: string;
+  target: FanOutTarget;
+  /* null: the agent is fixed, as for the open chat */
+  onHarness: ((harness: Harness) => void) | null;
+  onModel(model: string): void;
+  onEffort(effort: string): void;
+  onRemove: (() => void) | null;
+};
+
+function Select(props: {
+  label: string;
+  value: string;
+  options: readonly { id: string; label: string }[];
+  onChange(value: string): void;
+}): ReactElement {
+  return (
+    <select
+      className="fan-out-select"
+      aria-label={props.label}
+      value={props.value}
+      onChange={(event) => props.onChange(event.target.value)}
+    >
+      {props.options.map((option) => (
+        <option key={option.id} value={option.id}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export function FanOutTargetRow(props: RowProps): ReactElement {
+  const { target } = props;
+  const { environment } = useSyncSnapshot();
+  const { list } = useModelList(target.harness, true);
+  const model = shownModel(target);
+  const models = modelChoices(list, model).map((choice) => ({
+    id: choice.id,
+    label: choice.label,
+  }));
+  const efforts = effortOptions(effortChoices(list, target.harness, model), shownEffort(target));
+  const harnesses = environment?.harnesses ?? [target.harness];
+
+  return (
+    <li className="fan-out-row">
+      <span className="fan-out-row-name">{props.label}</span>
+      {props.onHarness === null ? (
+        <span className="fan-out-agent">{HARNESS_LABEL[target.harness]}</span>
+      ) : (
+        <Select
+          label={`${props.label} agent`}
+          value={target.harness}
+          options={harnesses.map((harness) => ({ id: harness, label: HARNESS_LABEL[harness] }))}
+          onChange={(value) => {
+            const picked = harnesses.find((harness) => harness === value);
+
+            if (picked !== undefined) {
+              props.onHarness?.(picked);
+            }
+          }}
+        />
+      )}
+      <Select
+        label={`${props.label} model`}
+        value={model}
+        options={models}
+        onChange={props.onModel}
+      />
+      <Select
+        label={`${props.label} effort`}
+        value={shownEffort(target)}
+        options={efforts.map((effort) => ({ id: effort, label: effortLabel(effort) }))}
+        onChange={props.onEffort}
+      />
+      {props.onRemove !== null && (
+        <button
+          type="button"
+          className="icon-button small"
+          aria-label={`Remove ${props.label}`}
+          onClick={props.onRemove}
+        >
+          ×
+        </button>
+      )}
+    </li>
+  );
+}

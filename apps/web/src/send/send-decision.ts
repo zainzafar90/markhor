@@ -64,6 +64,7 @@ export function decideSendReply(
     }
     case "command_id_conflict":
     case "conversation_id_conflict":
+    case "group_id_conflict":
     case "run_mismatch":
     case "approval_resolved":
     case "question_answered":

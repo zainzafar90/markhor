@@ -23,6 +23,11 @@ export function chatKey(name: string): ChatKeyBuilder {
 
 export const conversationsKey = envFamilyKey("conversations");
 
+/* under the list key, so a list refresh refreshes groups */
+export function chatGroupsKey(envKey: string): readonly unknown[] {
+  return [...conversationsKey(envKey), "groups"];
+}
+
 export const archivedKey = envFamilyKey("archived");
 
 export const warmChatsKey = envFamilyKey("warm-chats");

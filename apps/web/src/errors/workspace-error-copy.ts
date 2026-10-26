@@ -20,6 +20,7 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
   path_exists: () => "A folder with that name is already in the projects folder.",
   not_a_git_repo: () => "This folder isn't a git repository, so there's no diff or PR.",
   project_id_conflict: () => "That clashed with an earlier request. Close this and try again.",
+  group_id_conflict: () => "That compare send clashed with an earlier one. Start it again.",
   project_exists: () => "That folder is already a project.",
   project_not_empty: () => "Archive the project's chats and remove its worktrees first.",
   run_active: () => "A run is going in this chat. Try again when it ends.",
