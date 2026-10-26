@@ -57,3 +57,17 @@ export function readFileSaved(value: unknown, path: string): FileSaved {
     size: saved.uint("size"),
   };
 }
+
+export type FileEditsSettings = { enabled: boolean };
+
+export type FileEditsReply = { environment_id: string; enabled: boolean };
+
+export function readFileEditsSettings(value: unknown): FileEditsSettings {
+  return { enabled: readExact(value, "file_edits", ["enabled"]).bool("enabled") };
+}
+
+export function readFileEditsReply(value: unknown): FileEditsReply {
+  const reply = readExact(value, "file_edits_reply", ["environment_id", "enabled"]);
+
+  return { environment_id: readUuid(reply, "environment_id"), enabled: reply.bool("enabled") };
+}

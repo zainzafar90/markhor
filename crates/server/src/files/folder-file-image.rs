@@ -5,7 +5,7 @@ use zenro_contract::file_image::{IMAGE_READ_CAP_BYTES, ImageType};
 use zenro_contract::reply::ErrorCode;
 
 use crate::files::image_sniff::sniff_image;
-use crate::files::read::resolve_regular_file;
+use crate::files::open::{Pin, open_regular};
 use crate::op_error::OpError;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -36,16 +36,14 @@ fn read_capped(reader: impl Read, cap: u64) -> Result<Vec<u8>, OpError> {
 }
 
 /* same path rules as the text read; over the cap is refused */
-pub fn read_image(root: &Path, relative: &Path) -> Result<ReadImage, OpError> {
-    let (target, metadata) = resolve_regular_file(root, relative)?;
+pub fn read_image(root: &Path, pin: Pin, relative: &Path) -> Result<ReadImage, OpError> {
+    let opened = open_regular(root, pin, relative)?;
 
-    if metadata.len() > IMAGE_READ_CAP_BYTES {
+    if opened.metadata.len() > IMAGE_READ_CAP_BYTES {
         return Err(too_big());
     }
 
-    let file = std::fs::File::open(&target)
-        .map_err(|_| OpError::rejected(ErrorCode::PathNotFound, "no file at that path"))?;
-    let bytes = read_capped(file, IMAGE_READ_CAP_BYTES)?;
+    let bytes = read_capped(opened.file, IMAGE_READ_CAP_BYTES)?;
     let media_type = sniff_image(&bytes).ok_or_else(|| {
         OpError::rejected(ErrorCode::Unsupported, "that file is not a supported image")
     })?;
@@ -65,7 +63,7 @@ mod tests {
     const PNG: [u8; 12] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0];
 
     fn read(root: &Path, name: &str) -> Result<ReadImage, OpError> {
-        read_image(root, &relative_file(name)?)
+        read_image(root, Pin::Trusted, &relative_file(name)?)
     }
 
     #[test]

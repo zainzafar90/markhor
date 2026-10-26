@@ -15,6 +15,7 @@ export const GROUPS = [
   "reply-comments",
   "rich-replies",
   "file-tree",
+  "file-editor",
   "dictation",
   "prs",
 ] as const;

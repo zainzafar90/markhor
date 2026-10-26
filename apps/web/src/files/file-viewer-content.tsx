@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement } from "react";
 
 import { failureMessage } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { FileText, RootId } from "../contract/folder-files-contract.ts";
+import { canEdit, editNote } from "../file-editor/file-editor-reason.ts";
+import { useEditorLaunch } from "../file-editor/use-editor-launch.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { copyLabel, type CopyResult } from "../markdown/markdown-copy.ts";
 import { useFlag } from "../markdown/rich-flag-store.ts";
@@ -47,12 +49,18 @@ function FileTextBody(props: {
   return <FileBody file={props.file} line={props.line} endLine={props.endLine} />;
 }
 
+function viewerScroll(box: HTMLElement | null): number {
+  return box?.querySelector(".file-viewer-code")?.scrollTop ?? 0;
+}
+
 /* read-only; the dialog and the Files tab both host it */
 export function FileViewerContent(props: FileViewerContentProps): ReactElement {
   const session = useAppSession();
   const rootId = props.rootId ?? null;
   const [copied, flashCopied] = useFlash<CopyResult>();
   const [editorNote, setEditorNote] = useState<string | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const editor = useEditorLaunch(setEditorNote);
   const { root } = useFolderListing(props.conversationId, true, rootId);
   const kind = viewerKind(props.path);
   const showSource = useFlag(markdownSourceFlag);
@@ -95,6 +103,8 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
   }
 
   const position = positionLabel(line, endLine);
+  const editable = file.data !== undefined && canEdit(file.data.edit, kind);
+  const exact = file.data?.exact ?? null;
 
   return (
     <>
@@ -115,7 +125,17 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
         <button type="button" className="button primary" onClick={insert}>
           Insert into message
         </button>
-        {kind === "markdown" && (
+        {editable && editor.launch === null && (
+          <button
+            type="button"
+            className="button"
+            disabled={editor.loading}
+            onClick={() => void editor.start(viewerScroll(body.current))}
+          >
+            Edit
+          </button>
+        )}
+        {kind === "markdown" && editor.launch === null && (
           <button
             type="button"
             className="button"
@@ -146,15 +166,29 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
           {file.error.message}
         </p>
       )}
-      {kind !== "image" && file.data && (
-        <FileTextBody
-          file={file.data}
-          kind={kind}
-          source={showSource}
+      {file.data && editNote(file.data.edit) !== null && (
+        <p className="panel-muted file-viewer-note">{editNote(file.data.edit)}</p>
+      )}
+      {kind !== "image" && file.data && editor.launch !== null && exact !== null && (
+        <editor.launch.Panel
           conversationId={props.conversationId}
-          line={line}
-          endLine={endLine}
+          path={props.path}
+          disk={{ text: file.data.text, hash: exact.hash }}
+          initialScroll={editor.launch.scroll}
+          onExit={editor.stop}
         />
+      )}
+      {kind !== "image" && file.data && editor.launch === null && (
+        <div ref={body}>
+          <FileTextBody
+            file={file.data}
+            kind={kind}
+            source={showSource}
+            conversationId={props.conversationId}
+            line={line}
+            endLine={endLine}
+          />
+        </div>
       )}
     </>
   );

@@ -1,6 +1,11 @@
 import { readEvent } from "./event-contract.ts";
 import { readFileImage } from "./file-image-contract.ts";
-import { readFileWriteReply, readFileWriteRequest } from "./file-write-contract.ts";
+import {
+  readFileEditsReply,
+  readFileEditsSettings,
+  readFileWriteReply,
+  readFileWriteRequest,
+} from "./file-write-contract.ts";
 import { readFileText, readFolderFiles } from "./folder-files-contract.ts";
 
 export const FILE_READERS: Record<string, (value: unknown) => unknown> = {
@@ -13,7 +18,9 @@ export const FILE_READERS: Record<string, (value: unknown) => unknown> = {
   "file-write-request.json": readFileWriteRequest,
   "file-write-request-overwrite.json": readFileWriteRequest,
   "reply-file-write.json": readFileWriteReply,
-  "pending-event-file-saved.json": readEvent,
+  "file-edits-settings.json": readFileEditsSettings,
+  "reply-file-edits.json": readFileEditsReply,
+  "event-file-saved.json": readEvent,
 };
 
 /* fields the contract lets a client omit */

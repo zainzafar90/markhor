@@ -38,6 +38,7 @@ export const READ_ONLY_REASONS = [
   "symlink",
   "hard_link",
   "reference_root",
+  "git_folder",
 ] as const;
 
 export type ReadOnlyReason = (typeof READ_ONLY_REASONS)[number];
@@ -132,11 +133,7 @@ export function readFileText(value: unknown): FileText {
   const exact = readExactFacts(reply.raw("exact"), "file.exact");
   const edit = readEdit(reply.raw("edit"), "file.edit");
 
-  if (edit.kind === "editable" && exact === null) {
-    return fail("file.edit", "an editable file needs its exact facts");
-  }
-
-  return {
+  const file: FileText = {
     environment_id: readUuid(reply, "environment_id"),
     root_id: reply.nullableStr("root_id"),
     path: reply.str("path"),
@@ -146,4 +143,34 @@ export function readFileText(value: unknown): FileText {
     exact,
     edit,
   };
+
+  return file.edit.kind === "editable" ? checkEditable(file) : file;
+}
+
+/* the edit cap; bigger files open read-only */
+export const MAX_EDIT_BYTES = 1024 * 1024;
+
+/* editable only when nothing says the bytes cannot round-trip */
+function checkEditable(file: FileText): FileText {
+  if (file.exact === null) {
+    return fail("file.edit", "an editable file needs its exact facts");
+  }
+
+  if (file.truncated) {
+    return fail("file.edit", "an editable file cannot be cut short");
+  }
+
+  if (file.exact.line_ending === "mixed") {
+    return fail("file.edit", "an editable file cannot have mixed line endings");
+  }
+
+  if (file.root_id !== null) {
+    return fail("file.edit", "a reference folder file cannot be editable");
+  }
+
+  if (file.size > MAX_EDIT_BYTES) {
+    return fail("file.edit", "an editable file is at most 1 MiB");
+  }
+
+  return file;
 }
