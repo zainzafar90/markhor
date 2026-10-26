@@ -1,12 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { failureMessage } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import type { FolderFiles } from "../contract/folder-files-contract.ts";
-import { envRootKey } from "../environments/env-query-keys.ts";
+import type { FileSource, FolderFiles, RootId } from "../contract/folder-files-contract.ts";
 import type { PaletteItem } from "../palette/palette-item.ts";
 import { fileItems } from "./file-items.ts";
+import { listingKey, listRequest } from "./folder-listing-key.ts";
 
 /* idle: nobody asked for this chat's files */
 export type FilesLoad =
@@ -19,6 +19,10 @@ export type FilesLoad =
 export type FolderListing = {
   files: readonly string[] | null;
   root: string | null;
+  source: FileSource | null;
+  /* when the shown list arrived, in ms; 0 before any */
+  updatedAt: number;
+  refreshing: boolean;
   load: FilesLoad;
   retry(): void;
 };
@@ -29,12 +33,22 @@ export type FolderFilesState = { items: readonly PaletteItem[]; load: FilesLoad;
 const FRESH_MS = 20_000;
 
 /* one cached listing per chat: palette and @ share it */
-export function useFolderListing(conversationId: string | null, wanted: boolean): FolderListing {
+export function useFolderListing(
+  conversationId: string | null,
+  wanted: boolean,
+  rootId: RootId = null,
+): FolderListing {
   const session = useAppSession();
+  const client = useQueryClient();
+  const queryKey = listingKey(session.environment.key, conversationId ?? "", rootId);
   const query = useQuery({
-    queryKey: [...envRootKey(session.environment.key), "files", conversationId],
+    queryKey,
     queryFn: async (): Promise<FolderFiles> => {
-      const result = await session.api.listFiles(conversationId ?? "");
+      const hadData = client.getQueryData(queryKey) !== undefined;
+      const result = await session.api.listFiles(
+        conversationId ?? "",
+        listRequest(rootId, hadData),
+      );
 
       if (result.kind !== "ok") {
         throw new Error(failureMessage(result, session.reportUnauthorized));
@@ -59,6 +73,9 @@ export function useFolderListing(conversationId: string | null, wanted: boolean)
   return {
     files: query.data?.files ?? null,
     root: query.data?.root ?? null,
+    source: query.data?.source ?? null,
+    updatedAt: query.dataUpdatedAt,
+    refreshing: query.isFetching,
     load,
     retry: () => void query.refetch(),
   };
