@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 import { deviceStorage } from "../settings/device-storage.ts";
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { createDeviceStore } from "../settings/device-setting-store.ts";
 import type { ActionId } from "./shortcut-actions.ts";
 import type { CollisionEnv } from "./shortcut-collision.ts";
-import { createDeviceStore } from "../settings/device-setting-store.ts";
+import { IS_MAC } from "./shortcut-platform.ts";
 import {
   loadBindings,
   resetBinding,
