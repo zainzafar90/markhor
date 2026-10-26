@@ -7,7 +7,7 @@ import type { Harness } from "../contract/harness-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 
 /* polls only while an update runs */
-export const UPDATE_POLL_MS = 300;
+export const UPDATE_POLL_MS = 1_000;
 
 export function agentsKey(envKey: string): readonly unknown[] {
   return familyKey(envKey, "agents");
