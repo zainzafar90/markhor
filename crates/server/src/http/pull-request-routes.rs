@@ -20,6 +20,7 @@ use crate::pull_request::json::valid_oid;
 use crate::pull_request::list_read::read_list;
 use crate::pull_request::read::{Reader, section};
 use crate::pull_request::read_diff::PatchRead;
+use crate::pull_request::write_stop::head_moved;
 use crate::server_app::App;
 
 pub async fn get_pr_list(
@@ -142,11 +143,7 @@ pub async fn get_pr_patch(
             path: params.path,
             patch,
         })),
-        PatchRead::HeadMoved => Err(ApiError::new(
-            Some(env),
-            ErrorCode::PrHeadMoved,
-            "The pull request has new commits since you looked. Refresh and check it again.",
-        )),
+        PatchRead::HeadMoved => Err(ApiError::from_op(env, head_moved())),
         PatchRead::NoFile => Err(ApiError::new(
             Some(env),
             ErrorCode::NotFound,

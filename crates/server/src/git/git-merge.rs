@@ -11,12 +11,13 @@ use crate::git::chat::{Chat, GitCtx, load_chat};
 use crate::git::command::Tool;
 use crate::git::gh::require_gh;
 use crate::git::merge_method::{choose, flag, last_used, options_for, read_repo, remember};
-use crate::git::merge_pin::{no_pr_for_branch, require_seen_head, require_seen_number};
+use crate::git::merge_pin::{no_pr_for_branch, require_seen_number};
 use crate::git::pr_target::find_target;
 use crate::git::progress::phase;
 use crate::git::reply::{action_reply, queued, with_pr};
 use crate::git::repo::current_branch;
 use crate::op_error::OpError;
+use crate::pull_request::write_stop::require_head;
 use crate::store::handle::Store;
 use crate::worktree::row::{change_state, find_worktree};
 
@@ -68,7 +69,7 @@ pub async fn merge_action(
         _ => {}
     }
 
-    require_seen_head(&target.head, &body)?;
+    require_head(&target.head, &body.head)?;
 
     let repo = read_repo(&dir).await?;
     let last = last_used(ctx.store, &repo.repo).await?;

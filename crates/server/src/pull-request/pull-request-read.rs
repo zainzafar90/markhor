@@ -53,6 +53,21 @@ impl Reader<'_> {
             .await
     }
 
+    /* reread once for another head */
+    pub async fn header_at(
+        &self,
+        number: u64,
+        head: &str,
+    ) -> Result<Option<Arc<PrHeader>>, PrFailure> {
+        let mut live = self.header(number, false).await?;
+
+        if live.head_sha != head {
+            live = self.header(number, true).await?;
+        }
+
+        Ok((live.head_sha == head).then_some(live))
+    }
+
     pub async fn checks(&self, number: u64, force: bool) -> Checks {
         let key = self.scope.key(number);
 

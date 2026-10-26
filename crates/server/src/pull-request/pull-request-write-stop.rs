@@ -25,8 +25,16 @@ impl From<PrFailure> for WriteStop {
 pub fn head_moved() -> OpError {
     OpError::rejected(
         ErrorCode::PrHeadMoved,
-        "The pull request has new commits since you looked. Refresh and check it again.",
+        "the pull request has new commits since you looked. Refresh and check it again.",
     )
+}
+
+pub fn require_head(live: &str, seen: &str) -> Result<(), OpError> {
+    if live == seen {
+        return Ok(());
+    }
+
+    Err(head_moved())
 }
 
 /* a write says what is unknown, never "could not be read" */
