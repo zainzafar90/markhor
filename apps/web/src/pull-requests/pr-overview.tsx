@@ -5,6 +5,7 @@ import type { PrConversation } from "../contract/pull-request-conversation-contr
 import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
 import type { PrSection } from "../contract/pull-request-facts-contract.ts";
 import { PrBody } from "./pr-comment-view.tsx";
+import { PrCommentForm } from "./pr-comment-form.tsx";
 import { SectionFailure } from "./pr-notices.tsx";
 import { PrTimelineView } from "./pr-timeline-view.tsx";
 
@@ -33,6 +34,7 @@ export function PrOverview(props: {
           envLabel={props.envLabel}
         />
       )}
+      <PrCommentForm />
     </div>
   );
 }

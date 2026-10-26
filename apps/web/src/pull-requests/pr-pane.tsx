@@ -81,6 +81,7 @@ export function PrPane(props: {
             head={target.head}
             envLabel={props.envLabel}
             online={online}
+            conversationId={conversationId}
             onRebound={() => setPrTarget(conversationId, { number: target.number, head: null })}
           />
         )}

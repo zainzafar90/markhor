@@ -10,7 +10,11 @@ import { PrFilesTab } from "./pr-files-tab.tsx";
 import { ageText } from "./pr-format.ts";
 import { PrHeaderView } from "./pr-header.tsx";
 import { MovedBanner } from "./pr-notices.tsx";
+import { PrHandoffBar } from "./pr-handoff-bar.tsx";
+import { PrManageBar } from "./pr-manage-bar.tsx";
 import { PrOverview } from "./pr-overview.tsx";
+import { PrReviewTray } from "./pr-review-tray.tsx";
+import { PrScopeContext, type PrScope } from "./pr-scope.ts";
 import "../styles/pr.css";
 
 type Tab = "overview" | "checks" | "files";
@@ -27,6 +31,8 @@ export type PrDetailViewProps = {
   head: string | null;
   envLabel: string;
   online: boolean;
+  /* the chat that hands work to an agent; null in the project list */
+  conversationId?: string | null;
   onRebound?: () => void;
 };
 
@@ -103,28 +109,43 @@ export function PrDetailView(props: PrDetailViewProps): ReactElement {
   }
 
   const { detail } = load;
+  const scope: PrScope = {
+    projectId: props.projectId,
+    number: props.number,
+    head: state.bound ?? detail.header.head_sha,
+    detail,
+    envLabel: props.envLabel,
+    online: props.online,
+    conversationId: props.conversationId ?? null,
+    reload: state.reload,
+  };
 
   return (
-    <div className="pr-detail" data-testid="pr-detail">
-      <PrHeaderView header={detail.header} now={now} />
-      {state.moved && <MovedBanner onReload={state.reload} />}
-      <div className="pr-toolbar">
-        <Segmented<Tab> label="Pull request view" options={TABS} value={tab} onChange={setTab} />
-        <button
-          type="button"
-          className="button small"
-          disabled={!props.online || state.refreshing}
-          onClick={state.refresh}
-        >
-          {state.refreshing ? "Refreshing…" : "Refresh"}
-        </button>
-        {!props.online && (
-          <span className="panel-muted">
-            offline · as of {ageText(new Date(state.readAt).toISOString(), now)}
-          </span>
-        )}
+    <PrScopeContext value={scope}>
+      <div className="pr-detail" data-testid="pr-detail">
+        <PrHeaderView header={detail.header} now={now} />
+        <PrHandoffBar />
+        <PrManageBar />
+        {state.moved && <MovedBanner onReload={state.reload} />}
+        <div className="pr-toolbar">
+          <Segmented<Tab> label="Pull request view" options={TABS} value={tab} onChange={setTab} />
+          <button
+            type="button"
+            className="button small"
+            disabled={!props.online || state.refreshing}
+            onClick={state.refresh}
+          >
+            {state.refreshing ? "Refreshing…" : "Refresh"}
+          </button>
+          {!props.online && (
+            <span className="panel-muted">
+              offline · as of {ageText(new Date(state.readAt).toISOString(), now)}
+            </span>
+          )}
+        </div>
+        <PrReviewTray />
+        <Body tab={tab} detail={detail} state={state} view={props} />
       </div>
-      <Body tab={tab} detail={detail} state={state} view={props} />
-    </div>
+    </PrScopeContext>
   );
 }
