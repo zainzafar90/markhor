@@ -4,6 +4,7 @@ import { FilePathLink, InlineCode } from "../file-links/linked-text.tsx";
 import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
 import type { MdInline } from "./markdown-tree.ts";
 import { FootnoteRef } from "./rich-footnotes-view.tsx";
+import { LazyMathInline } from "./rich-lazy-views.tsx";
 
 function ExternalLink(props: { href: string; children: ReactNode }): ReactElement {
   return (
@@ -89,7 +90,7 @@ function InlineNode(props: { node: MdInline }): ReactNode {
       return <FootnoteRef number={node.number} />;
     }
     case "math": {
-      return <code className="md-inline-code">{node.tex}</code>;
+      return <LazyMathInline tex={node.tex} display={node.display} />;
     }
     case "local_image":
     case "data_image": {

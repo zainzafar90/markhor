@@ -6,7 +6,7 @@ import type { MdBlock, MdListItem } from "./markdown-tree.ts";
 import { CalloutView } from "./rich-callout-view.tsx";
 import { DetailsView } from "./rich-details-view.tsx";
 import { FootnotesView } from "./rich-footnotes-view.tsx";
-import { RichSourceBlock } from "./rich-lazy-views.tsx";
+import { LazyMathBlock, RichSourceBlock } from "./rich-lazy-views.tsx";
 import { TableView } from "./rich-table-view.tsx";
 
 function ListItemView(props: { item: MdListItem }): ReactElement {
@@ -116,7 +116,7 @@ function BlockView(props: { block: MdBlock }): ReactElement {
       return <RichSourceBlock kind="diagram" source={block.source} />;
     }
     case "math": {
-      return <RichSourceBlock kind="math" source={block.tex} />;
+      return <LazyMathBlock tex={block.tex} />;
     }
   }
 }
