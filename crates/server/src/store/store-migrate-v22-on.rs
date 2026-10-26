@@ -1,6 +1,7 @@
 use rusqlite::Connection;
 
 use crate::op_error::OpError;
+use crate::store::schema_accounts::ACCOUNTS_DDL;
 use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
@@ -89,6 +90,10 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
     if from <= 38 {
         conn.execute_batch(HANDOFF_DDL)?;
         conn.execute_batch(HANDOFF_BACKFILL)?;
+    }
+
+    if from <= 39 {
+        conn.execute_batch(ACCOUNTS_DDL)?;
     }
 
     Ok(())
