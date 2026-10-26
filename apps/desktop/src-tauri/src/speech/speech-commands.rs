@@ -1,6 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use tauri::async_runtime::JoinHandle;
 use tauri::{AppHandle, Manager, State, Webview};
 use tokio::sync::oneshot;
 
@@ -27,7 +28,7 @@ fn from_server_page(webview: &Webview, shell: &Shell) -> bool {
 }
 
 /* ends a take that outlived the page's own limit */
-fn spawn_backstop(app: AppHandle, id: u64) {
+fn spawn_backstop(app: AppHandle, id: u64) -> JoinHandle<()> {
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(BACKSTOP).await;
 
@@ -38,7 +39,7 @@ fn spawn_backstop(app: AppHandle, id: u64) {
                 log::warn!("backstop could not stop dictation: {}", failure.message);
             }
         }
-    });
+    })
 }
 
 /* results arrive as page events; the call itself only validates and starts */
@@ -68,16 +69,16 @@ pub fn dictation_start(
     let report = Arc::clone(&sink);
 
     ensure(move |granted| match granted {
-        Err(failure) => report(Event::failed(failure)),
+        Err(failure) => report(Event::Failed(failure)),
         Ok(()) => {
             let failed = Arc::clone(&report);
 
             if let Err(failure) = on_main(&main, move || open_take(&opener, id, language, sink)) {
-                failed(Event::failed(failure));
+                failed(Event::Failed(failure));
             }
         }
     });
-    spawn_backstop(app, id);
+    speech.hold_backstop(id, spawn_backstop(app, id));
     Ok(())
 }
 
