@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 
 import type { Harness } from "../contract/harness-contract.ts";
+import { DictationSettingsPanel } from "../dictation/dictation-settings-panel.tsx";
 import { EnvironmentSettings } from "../environments/environment-settings.tsx";
 import { EditorSettings } from "../file-links/editor-settings.tsx";
 import { HARNESS_LABEL, type HarnessPicker as Picker } from "../harness/harness-choice.ts";
@@ -42,6 +43,7 @@ export function SidebarSettings(props: {
       <TimelineToggle />
       <MathToggle />
       <EditorSettings />
+      <DictationSettingsPanel />
       <EnvironmentSettings onOpenWorktrees={props.onOpenWorktrees} />
     </section>
   );

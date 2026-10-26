@@ -153,21 +153,22 @@ export async function startZenro(
   }
 }
 
-/* on dir, else a fresh one; stopped after use */
+/* on dir, else a fresh one; stopped after use; logLines as in startZenro */
 export async function withServer<T>(
   artifacts: Artifacts,
-  use: (server: ZenroServer) => Promise<T>,
+  use: (server: ZenroServer, dir: string) => Promise<T>,
   dir: string | null = null,
   env: Readonly<Record<string, string>> = {},
+  logLines: string[] | null = null,
 ): Promise<T> {
   if (dir === null) {
-    return withDataDir((fresh) => withServer(artifacts, use, fresh, env));
+    return withDataDir((fresh) => withServer(artifacts, use, fresh, env, logLines));
   }
 
-  const server = await startZenro(artifacts, dir, null, env);
+  const server = await startZenro(artifacts, dir, logLines, env);
 
   try {
-    return await use(server);
+    return await use(server, dir);
   } finally {
     await server.stop();
   }

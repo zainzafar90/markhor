@@ -1,118 +1,116 @@
+type EnvKeyBuilder = (envKey: string) => readonly unknown[];
+
+type ChatKeyBuilder = (envKey: string, conversationId: string) => readonly unknown[];
+
 /* every server-data key starts with its environment */
 export function envRootKey(envKey: string): readonly unknown[] {
   return ["env", envKey];
 }
 
-export function conversationsKey(envKey: string): readonly unknown[] {
-  return ["env", envKey, "conversations"];
+/* every key of one family, whatever its chat or arguments */
+export function familyKey(envKey: string, name: string): readonly unknown[] {
+  return ["env", envKey, name];
 }
 
-export function archivedKey(envKey: string): readonly unknown[] {
-  return ["env", envKey, "archived"];
+function envFamilyKey(name: string): EnvKeyBuilder {
+  return (key) => familyKey(key, name);
 }
 
-export function projectsKey(envKey: string, q: string, pages: number): readonly unknown[] {
-  return ["env", envKey, "projects", q, pages];
+/* one query family per chat */
+export function chatKey(name: string): ChatKeyBuilder {
+  return (key, conversationId) => [...familyKey(key, name), conversationId];
 }
 
-export function worktreesKey(envKey: string, projectId: string | null): readonly unknown[] {
-  return ["env", envKey, "worktrees", projectId ?? "all"];
+export const conversationsKey = envFamilyKey("conversations");
+
+export const archivedKey = envFamilyKey("archived");
+
+export const warmChatsKey = envFamilyKey("warm-chats");
+
+export function projectsKey(key: string, q: string, pages: number): readonly unknown[] {
+  return [...familyKey(key, "projects"), q, pages];
 }
 
-export function chatUsageKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "chat-usage", conversationId];
+export function worktreesKey(key: string, projectId: string | null): readonly unknown[] {
+  return [...familyKey(key, "worktrees"), projectId ?? "all"];
 }
 
-export function warmChatsKey(envKey: string): readonly unknown[] {
-  return ["env", envKey, "warm-chats"];
-}
+export const chatUsageKey = chatKey("chat-usage");
 
-export function diffKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "diff", conversationId];
-}
+export const diffKey = chatKey("diff");
 
 /* one chat's turn rows; its turn diffs sit under the same prefix */
-export function turnDiffsKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "turn-diffs", conversationId];
-}
+export const turnDiffsKey = chatKey("turn-diffs");
 
 export function turnDiffKey(
-  envKey: string,
+  key: string,
   conversationId: string,
   runId: string,
   until: string,
 ): readonly unknown[] {
-  return [...turnDiffsKey(envKey, conversationId), "diff", runId, until];
+  return [...turnDiffsKey(key, conversationId), "diff", runId, until];
 }
 
 /* kept apart from the lists: a patch never changes for its tree, so lists refreshing leave it be */
-export function turnPatchesKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "turn-patches", conversationId];
-}
+export const turnPatchesKey = chatKey("turn-patches");
 
 export function turnPatchKey(
-  envKey: string,
+  key: string,
   conversationId: string,
   span: { runId: string; until: string; tree: string },
   path: string,
 ): readonly unknown[] {
-  return [...turnPatchesKey(envKey, conversationId), span.runId, span.until, span.tree, path];
+  return [...turnPatchesKey(key, conversationId), span.runId, span.until, span.tree, path];
 }
 
-export function gitStatusKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "git-status", conversationId];
+export const gitStatusKey = chatKey("git-status");
+
+export const gitRefreshKey = chatKey("git-refresh");
+
+export const gitProgressKey = chatKey("git-progress");
+
+export const gitMergeOptionsKey = chatKey("git-merge-options");
+
+export function gitBranchesKey(key: string, conversationId: string, q: string): readonly unknown[] {
+  return [...chatKey("git-branches")(key, conversationId), q];
 }
 
-export function gitRefreshKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "git-refresh", conversationId];
-}
+export const todosKey = chatKey("todos");
 
-export function gitProgressKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "git-progress", conversationId];
-}
+export const importStatusKey = chatKey("import-status");
 
-export function todosKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "todos", conversationId];
-}
-
-export function importStatusKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "import-status", conversationId];
-}
-
-export function timelineKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "timeline", conversationId];
-}
+export const timelineKey = chatKey("timeline");
 
 export function timelineTurnsKey(
-  envKey: string,
+  key: string,
   conversationId: string,
   slots?: number,
 ): readonly unknown[] {
-  const prefix = [...timelineKey(envKey, conversationId), "turns"];
+  const prefix = [...timelineKey(key, conversationId), "turns"];
 
   return slots === undefined ? prefix : [...prefix, slots];
 }
 
 export function turnPreviewKey(
-  envKey: string,
+  key: string,
   conversationId: string,
   ordinal: number,
 ): readonly unknown[] {
-  return [...timelineKey(envKey, conversationId), "preview", ordinal];
+  return [...timelineKey(key, conversationId), "preview", ordinal];
 }
 
-export function bookmarksKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "bookmarks", conversationId];
+export const bookmarksKey = chatKey("bookmarks");
+
+export function sessionsKey(key: string, projectId: string, harness: string): readonly unknown[] {
+  return [...familyKey(key, "sessions"), projectId, harness];
 }
 
-export function sessionsKey(
-  envKey: string,
-  projectId: string,
-  harness: string,
+export const rewindStateKey = chatKey("rewind");
+
+export function rewindPreviewKey(
+  key: string,
+  conversationId: string,
+  blockId: string,
 ): readonly unknown[] {
-  return ["env", envKey, "sessions", projectId, harness];
-}
-
-export function rewindStateKey(envKey: string, conversationId: string): readonly unknown[] {
-  return ["env", envKey, "rewind", conversationId];
+  return [...chatKey("rewind-preview")(key, conversationId), blockId];
 }

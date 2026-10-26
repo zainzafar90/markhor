@@ -6,10 +6,9 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 import { call, sendText, uuidV7 } from "./bench-api.ts";
-import { withDataDir } from "./bench-data-dir.ts";
 import { makeRepo } from "./bench-repo.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
-import { startZenro, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import { waitUntil } from "./bench-stats.ts";
 import {
   footprint,
@@ -121,12 +120,12 @@ async function snapshotRun(
   files: number,
   turns: number,
 ): Promise<SnapshotRun> {
-  return withHomeRepo(files, (repo, paths) =>
-    withDataDir(async (data) => {
-      const log: string[] = [];
-      const server = await startZenro(artifacts, data, log);
+  return withHomeRepo(files, (repo, paths) => {
+    const log: string[] = [];
 
-      try {
+    return withServer(
+      artifacts,
+      async (server) => {
         const chat = await openChat(server, repo);
         const gitBefore = await footprint(join(repo, ".git"));
         const before = await sampleRssKib(server.pid);
@@ -148,21 +147,22 @@ async function snapshotRun(
           gitAfter: await footprint(join(repo, ".git")),
           rssGrowthKib: peak - before,
         };
-      } finally {
-        await server.stop();
-      }
-    }),
-  );
+      },
+      null,
+      {},
+      log,
+    );
+  });
 }
 
 /* S19 growth: every turn rewrites five 20 KiB files with fresh bytes */
 async function growthRun(artifacts: Artifacts, files: number, turns: number): Promise<GrowthRun> {
-  return withHomeRepo(files, (repo, paths) =>
-    withDataDir(async (data) => {
-      const log: string[] = [];
-      const server = await startZenro(artifacts, data, log);
+  return withHomeRepo(files, (repo, paths) => {
+    const log: string[] = [];
 
-      try {
+    return withServer(
+      artifacts,
+      async (server, data) => {
         const chat = await openChat(server, repo);
 
         console.log(`bench: S19 growth over ${turns} turns of ${FILES_PER_TURN} files`);
@@ -173,11 +173,12 @@ async function growthRun(artifacts: Artifacts, files: number, turns: number): Pr
         const size = await storeSize(join(data, "checkpoints"));
 
         return { turns, apparentBytes: size.apparent, blockBytes: size.blocks };
-      } finally {
-        await server.stop();
-      }
-    }),
-  );
+      },
+      null,
+      {},
+      log,
+    );
+  });
 }
 
 /* S19: the added start and end time, git-dir and store growth, RSS */

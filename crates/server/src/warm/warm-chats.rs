@@ -1,5 +1,5 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 use tokio::task::JoinSet;
 use zenro_contract::event::RunEndStatus;
@@ -11,6 +11,7 @@ use crate::op_error::OpError;
 use crate::process::own::{ProcessIdentity, remember_process};
 use crate::run::record::RunOutcome;
 use crate::store::handle::Store;
+use crate::sync::poison_lock::lock;
 use crate::warm::policy::{WarmEntries, WarmEntry, WarmFingerprint, can_reuse};
 use crate::warm::store::{read_settings, write_settings};
 
@@ -150,12 +151,5 @@ impl WarmChats {
                     .await
             }
         }
-    }
-}
-
-pub(super) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    match mutex.lock() {
-        Ok(guard) => guard,
-        Err(poisoned) => poisoned.into_inner(),
     }
 }

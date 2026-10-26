@@ -29,6 +29,11 @@ export function json<T>(read: (value: unknown) => T): Decode<T> {
   return (text) => parseJsonText(read, text);
 }
 
+/* one chat's route; the id is escaped here */
+export function chatPath(conversationId: string, tail: string): string {
+  return `/v1/conversations/${encodeURIComponent(conversationId)}/${tail}`;
+}
+
 function retryAfterMs(response: Response): number | null {
   const seconds = Number(response.headers.get("Retry-After"));
 

@@ -36,3 +36,13 @@ real use proves wrong. Items 16 to 21 are wave 3.
 | 22 | 6 | Shortcuts | Per device |
 | 23 | 6 | ACP agents first | Hermes and Gemini CLI, configured through the CLI |
 | 24 | 6 | Hub routes | One named transfer prefix in `peer-route.rs`, with tests (spaces dropped) |
+
+## Round 4: spec picks taken by Claude, review later
+
+Not put to Zain separately; taken from the wave 4 index picks so wave 4 can build. Review later.
+
+| # | Wave | Question | Decision (review later) |
+|---|---|---|---|
+| 25 | 4 | Single-dollar math | Off by default, with a setting |
+| 26 | 4 | PR review drafts | Stored by the Zenro server, one table |
+| 27 | 4 | Delete in the file tree | Left out of wave 4 (agent or wave 5 terminal; checkpoints cover agent turns) |

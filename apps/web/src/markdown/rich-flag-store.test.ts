@@ -17,6 +17,11 @@ function memory(
   };
 }
 
+/* the shared store listens for other tabs on window */
+Object.assign(globalThis, {
+  window: { addEventListener: () => undefined, removeEventListener: () => undefined },
+});
+
 const BROKEN: SettingStorage = {
   getItem: () => {
     throw new Error("blocked");

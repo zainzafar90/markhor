@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../../api/http-call.ts";
+import { chatPath, json, type HttpCall } from "../../api/http-call.ts";
 import type { ApiResult } from "../../api/zenro-api.ts";
 import {
   readAgentCommandsReply,
@@ -12,10 +12,6 @@ export type AgentCommandsApi = {
 export function createHttpAgentCommandsApi(call: HttpCall): AgentCommandsApi {
   return {
     listAgentCommands: (conversationId) =>
-      call(
-        "GET",
-        `/v1/conversations/${encodeURIComponent(conversationId)}/agent-commands`,
-        json(readAgentCommandsReply),
-      ),
+      call("GET", chatPath(conversationId, "agent-commands"), json(readAgentCommandsReply)),
   };
 }

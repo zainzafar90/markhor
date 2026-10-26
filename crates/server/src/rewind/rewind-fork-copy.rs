@@ -4,15 +4,19 @@ use zenro_contract::ids::ConversationId;
 use crate::history::block_write::{BlockRow, insert_block};
 use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
+use crate::rewind::hide::KEEPS_QUEUED;
 
 /* a fork copies this many blocks in one statement */
 pub const COPY_CAP: u64 = 10_000;
 
 /* tool output, approvals and questions stay with the source */
-const SHOWN: &str = "conversation_id = ?1 AND ordinal <= ?2 AND rewind_id IS NULL
+fn shown_blocks() -> String {
+    format!(
+        "conversation_id = ?1 AND ordinal <= ?2 AND rewind_id IS NULL
     AND kind IN ('user_text', 'assistant_text', 'reasoning', 'tool', 'notice', 'run_status')
-    AND NOT (kind = 'user_text' AND EXISTS (SELECT 1 FROM command_states q
-        WHERE q.command_id = blocks.command_id AND q.status = 'queued'))";
+    AND {KEEPS_QUEUED}"
+    )
+}
 
 const COPY_COLUMNS: &str = "kind, text, tool_id, name, input_preview, is_error, output_preview,
     run_status, error, end_reason";
@@ -41,16 +45,17 @@ pub fn copy_capped(
     cap: u64,
 ) -> Result<Copied, OpError> {
     let (src, up_to_i) = (source.to_string(), to_i64(up_to)?);
+    let shown = shown_blocks();
     let total: i64 = conn.query_row(
-        &format!("SELECT COUNT(*) FROM blocks WHERE {SHOWN}"),
+        &format!("SELECT COUNT(*) FROM blocks WHERE {shown}"),
         params![src, up_to_i],
         |row| row.get(0),
     )?;
     let truncated = to_u64(total)? > cap;
     let picked = match truncated {
         true => format!(
-            "ordinal IN (SELECT ordinal FROM blocks WHERE {SHOWN} ORDER BY ordinal DESC LIMIT {})
-             OR ordinal = (SELECT MIN(ordinal) FROM blocks WHERE {SHOWN} AND kind = 'user_text')",
+            "ordinal IN (SELECT ordinal FROM blocks WHERE {shown} ORDER BY ordinal DESC LIMIT {})
+             OR ordinal = (SELECT MIN(ordinal) FROM blocks WHERE {shown} AND kind = 'user_text')",
             cap.saturating_sub(1)
         ),
         false => "1".to_owned(),
@@ -61,7 +66,7 @@ pub fn copy_capped(
             "INSERT INTO blocks (conversation_id, ordinal, block_id, {COPY_COLUMNS})
              SELECT ?3, ROW_NUMBER() OVER (ORDER BY ordinal), 'fk:' || ?3 || ':' || ordinal,
                     {COPY_COLUMNS}
-             FROM blocks WHERE {SHOWN} AND ({picked}) ORDER BY ordinal"
+             FROM blocks WHERE {shown} AND ({picked}) ORDER BY ordinal"
         ),
         params![src, up_to_i, new_id],
     )?;

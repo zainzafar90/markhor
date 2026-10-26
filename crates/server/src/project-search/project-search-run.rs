@@ -7,6 +7,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::git::capped::{Ended, Flow, Limits, run_lines};
 use crate::git::command::Tool;
+use crate::git::repo::is_not_a_repo;
 use crate::op_error::OpError;
 use crate::project_search::args::{Mode, grep_args};
 use crate::project_search::index_run::{Answer, INDEX_WAIT, indexed};
@@ -138,8 +139,4 @@ async fn pass(root: &Path, request: &SearchRequest, mode: Mode) -> Result<Pass, 
             format!("git grep failed: {stderr}"),
         )),
     }
-}
-
-fn is_not_a_repo(stderr: &str) -> bool {
-    stderr.contains("not a git repository")
 }

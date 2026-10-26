@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
 use rusqlite::{Connection, Row};
-use serde::de::DeserializeOwned;
 use zenro_contract::checkpoint::{CheckpointReason, CheckpointStatus};
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::turn_diff::{HeadMove, TurnSummary};
 
+use crate::checkpoint::enum_text::{optional_enum, parse_enum};
 use crate::checkpoint::turn_state::{Side, turn_state};
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::to_u64;
@@ -15,9 +15,13 @@ use crate::timeline::preview::preview_line;
 const PROMPT_CHARS: usize = 120;
 
 /* one pass over stored rows; the prompt comes from the turn's user block */
-const TURNS_SQL: &str = "SELECT s.run_id, s.status, s.reason, s.tree_id, s.head,
-        e.status, e.reason, e.tree_id, e.head, e.skipped, e.files, e.added, e.deleted, e.standin,
-        s.skipped, substr(b.text, 1, 1000)
+const TURNS_SQL: &str =
+    "SELECT s.run_id AS run, s.status AS start_status, s.reason AS start_reason,
+        s.tree_id AS start_tree, s.head AS start_head, s.skipped AS start_skipped,
+        e.status AS end_status, e.reason AS end_reason, e.tree_id AS end_tree,
+        e.head AS end_head, e.skipped AS end_skipped, e.files AS end_files,
+        e.added AS end_added, e.deleted AS end_deleted, e.standin AS end_standin,
+        substr(b.text, 1, 1000) AS prompt
     FROM checkpoints s
     LEFT JOIN checkpoints e ON e.run_id = s.run_id AND e.kind = 'end'
     LEFT JOIN run_dispatches d ON d.run_id = s.run_id
@@ -25,13 +29,12 @@ const TURNS_SQL: &str = "SELECT s.run_id, s.status, s.reason, s.tree_id, s.head,
     WHERE s.conversation_id = ?1 AND s.kind = 'start' AND b.rewind_id IS NULL
     ORDER BY s.checkpoint_id";
 
-pub fn parse_enum<T: DeserializeOwned>(text: &str) -> Result<T, OpError> {
-    serde_json::from_value(serde_json::Value::String(text.to_owned()))
-        .map_err(|_| OpError::Persistence(format!("checkpoint row holds unknown value {text:?}")))
-}
-
-fn optional_enum<T: DeserializeOwned>(text: Option<String>) -> Result<Option<T>, OpError> {
-    text.map(|text| parse_enum(&text)).transpose()
+struct Counts {
+    files: i64,
+    added: i64,
+    deleted: i64,
+    end_skipped: i64,
+    start_skipped: i64,
 }
 
 struct Raw {
@@ -39,34 +42,41 @@ struct Raw {
     start: Side,
     start_head: Option<String>,
     end: Option<(Side, Option<String>)>,
-    /* end files, added, deleted, skipped; then the start's skipped */
-    counts: [i64; 5],
+    counts: Counts,
     prompt: Option<String>,
 }
 
 /* columns an absent end leaves NULL read as zero */
-fn count(row: &Row<'_>, at: usize) -> rusqlite::Result<i64> {
-    Ok(row.get::<_, Option<i64>>(at)?.unwrap_or(0))
+fn count(row: &Row<'_>, column: &str) -> rusqlite::Result<i64> {
+    Ok(row.get::<_, Option<i64>>(column)?.unwrap_or(0))
 }
 
 fn read_raw(row: &Row<'_>) -> Result<Result<Raw, OpError>, rusqlite::Error> {
-    let start = (row.get(1)?, row.get(2)?, row.get::<_, Option<String>>(3)?);
-    let end_status: Option<String> = row.get(5)?;
+    let start = (
+        row.get("start_status")?,
+        row.get("start_reason")?,
+        row.get::<_, Option<String>>("start_tree")?,
+    );
+    let end_status: Option<String> = row.get("end_status")?;
     let end = (
         end_status,
-        row.get(6)?,
-        row.get::<_, Option<String>>(7)?,
-        row.get::<_, Option<bool>>(13)?.unwrap_or(false),
+        row.get("end_reason")?,
+        row.get::<_, Option<String>>("end_tree")?,
+        row.get::<_, Option<bool>>("end_standin")?.unwrap_or(false),
     );
-    let (run, start_head, end_head) = (row.get(0)?, row.get(4)?, row.get(8)?);
-    let counts = [
-        count(row, 10)?,
-        count(row, 11)?,
-        count(row, 12)?,
-        count(row, 9)?,
-        count(row, 14)?,
-    ];
-    let prompt = row.get(15)?;
+    let (run, start_head, end_head) = (
+        row.get("run")?,
+        row.get("start_head")?,
+        row.get("end_head")?,
+    );
+    let counts = Counts {
+        files: count(row, "end_files")?,
+        added: count(row, "end_added")?,
+        deleted: count(row, "end_deleted")?,
+        end_skipped: count(row, "end_skipped")?,
+        start_skipped: count(row, "start_skipped")?,
+    };
+    let prompt = row.get("prompt")?;
 
     Ok(side(start.0, start.1, start.2, false).and_then(|start| {
         let end = match end.0 {
@@ -132,7 +142,7 @@ pub fn list_turns(
             end.map(|(side, _)| *side),
             running.contains(&run_id),
         );
-        let [files, added, deleted, end_skipped, start_skipped] = raw.counts.map(to_u64);
+        let counts = &raw.counts;
 
         turns.push(TurnSummary {
             run_id,
@@ -140,10 +150,10 @@ pub fn list_turns(
             prompt: first_line(raw.prompt),
             state,
             reason,
-            files: files?,
-            added: added?,
-            deleted: deleted?,
-            skipped: start_skipped?.max(end_skipped?),
+            files: to_u64(counts.files)?,
+            added: to_u64(counts.added)?,
+            deleted: to_u64(counts.deleted)?,
+            skipped: to_u64(counts.start_skipped)?.max(to_u64(counts.end_skipped)?),
             head_moved: head_moved(raw.start_head, end.and_then(|(_, head)| head.clone())),
         });
     }

@@ -45,6 +45,10 @@ pub async fn require_repo(dir: &Path) -> Result<(), OpError> {
     Ok(())
 }
 
+pub fn is_not_a_repo(stderr: &str) -> bool {
+    stderr.contains("not a git repository")
+}
+
 pub fn not_a_repo() -> OpError {
     OpError::rejected(ErrorCode::NotAGitRepo, "the folder is not a git repository")
 }

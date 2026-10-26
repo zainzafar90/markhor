@@ -3,6 +3,8 @@ use std::time::Duration;
 
 use tokio::time::Instant;
 
+use crate::sync::poison_lock::lock;
+
 pub const MUTATIONS_PER_MINUTE: f64 = 120.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,10 +65,7 @@ impl RateLimiter {
     }
 
     fn lock(&self) -> MutexGuard<'_, Bucket> {
-        match self.bucket.lock() {
-            Ok(bucket) => bucket,
-            Err(poisoned) => poisoned.into_inner(),
-        }
+        lock(&self.bucket)
     }
 }
 

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { createDeviceStore, readKey, writeKey } from "../settings/device-setting-store.ts";
 import { deviceStorage, type SettingStorage } from "./code-run-setting.ts";
 
 export type FlagStore = {
@@ -11,56 +12,20 @@ export type FlagStore = {
 
 /* a per-device on/off preference, off until set */
 export function createFlagStore(key: string, storage: () => SettingStorage | null): FlagStore {
-  const listeners = new Set<() => void>();
-  let value: boolean | null = null;
-
-  function read(): boolean {
-    try {
-      return storage()?.getItem(key) === "1";
-    } catch {
-      /* blocked storage reads as off */
-      return false;
-    }
-  }
-
-  function save(next: boolean): boolean {
-    const target = storage();
-
-    if (target === null) {
-      return false;
-    }
-
-    try {
-      if (next) {
-        target.setItem(key, "1");
-      } else {
-        target.removeItem(key);
-      }
-
-      return true;
-    } catch {
-      return false;
-    }
-  }
+  /* a blocked store still flips for this session */
+  let unsaved: boolean | null = null;
+  const store = createDeviceStore(() => unsaved ?? readKey(storage(), key) === "1");
 
   return {
-    get() {
-      value ??= read();
-
-      return value;
-    },
+    get: store.get,
+    subscribe: store.subscribe,
     set(next) {
-      const saved = save(next);
+      const saved = writeKey(storage(), key, next ? "1" : null);
 
-      value = next;
-      listeners.forEach((listener) => listener());
+      unsaved = saved ? null : next;
+      store.refresh();
 
       return saved;
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-
-      return () => listeners.delete(listener);
     },
   };
 }

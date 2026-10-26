@@ -10,7 +10,6 @@ use crate::checkpoint::prune_rows::{drop_oldest, project_path, trees_to_keep};
 use crate::checkpoint::rows::chat_project;
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
-use crate::dispatch::folder_run_active::run_active_sharing_folder;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 
@@ -66,13 +65,8 @@ impl Checkpoints {
 
         let folder = PathBuf::from(&path);
         let _folder = self.hold_folder(&folder).await?;
-        let busy = self
-            .inner
-            .store
-            .read(move |conn| run_active_sharing_folder(conn, &folder))
-            .await?;
 
-        if busy {
+        if self.folder_busy(&folder).await? {
             return Ok(());
         }
 

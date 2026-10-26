@@ -3,18 +3,16 @@ import type { ZenroServer } from "./bench-server.ts";
 
 type Json = Record<string, unknown>;
 
-export async function timed(run: () => Promise<unknown>): Promise<number> {
-  const started = performance.now();
-
-  await run();
-
-  return performance.now() - started;
-}
-
 export function field(value: unknown, key: string): unknown {
   return typeof value === "object" && value !== null && key in value
     ? (value as Json)[key]
     : undefined;
+}
+
+export async function runIdle(server: ZenroServer, chat: string): Promise<boolean> {
+  const page = await call(server, "GET", `/v1/conversations/${chat}/blocks`);
+
+  return field(page, "active_run") === undefined;
 }
 
 /* user message ids, oldest first, read page by page like a client */

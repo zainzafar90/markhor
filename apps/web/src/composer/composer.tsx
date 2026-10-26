@@ -9,6 +9,7 @@ import type { AgentControls } from "../contract/agent-controls-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { DictationMic } from "../dictation/dictation-mic.tsx";
 import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
@@ -134,6 +135,7 @@ export function Composer(props: {
           onKeyDown(event);
         }}
       />
+      <DictationMic draft={draft} conversationId={props.conversationId} />
       {menu.visible && <ComposerMenuPopover menu={menu} anchor={form} />}
       <ImagesNote tiles={tiles} asFiles={imagesAsFiles} onAsFiles={setImagesAsFiles} />
       <SteerNotice

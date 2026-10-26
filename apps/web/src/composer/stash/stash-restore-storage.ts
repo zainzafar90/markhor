@@ -1,5 +1,6 @@
 import { parseJsonText, readExact, readUuid } from "../../contract/contract-reader.ts";
 import type { StashSummary } from "../../contract/draft-stash-contract.ts";
+import { keysWithPrefix } from "../../send/keys-with-prefix.ts";
 import type { StorageLike } from "../../send/send-record.ts";
 
 export type RestoreReceipt = {
@@ -65,15 +66,11 @@ export function pendingRestores(
   const prefix = restoreStoragePrefix(environmentKey, conversationId);
   const entries: StashSummary[] = [];
 
-  for (let at = 0; at < storage.length; at += 1) {
-    const key = storage.key(at);
+  for (const key of keysWithPrefix(storage, prefix)) {
+    const receipt = storedRestore(storage, key);
 
-    if (key?.startsWith(prefix)) {
-      const receipt = storedRestore(storage, key);
-
-      if (receipt !== null) {
-        entries.push(receipt.entry);
-      }
+    if (receipt !== null) {
+      entries.push(receipt.entry);
     }
   }
 

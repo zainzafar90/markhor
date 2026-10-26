@@ -3,6 +3,8 @@ use std::sync::{Mutex, MutexGuard};
 
 use zenro_contract::ids::ConversationId;
 
+use crate::sync::poison_lock::lock;
+
 /* the dispatcher skips these until reconciled */
 #[derive(Default)]
 pub struct Recovering {
@@ -28,9 +30,6 @@ impl Recovering {
     }
 
     fn lock(&self) -> MutexGuard<'_, HashSet<ConversationId>> {
-        match self.held.lock() {
-            Ok(held) => held,
-            Err(poisoned) => poisoned.into_inner(),
-        }
+        lock(&self.held)
     }
 }

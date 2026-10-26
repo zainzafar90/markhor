@@ -8,6 +8,7 @@ use zenro_contract::project_search::SearchIndexState;
 use crate::git::capped::Flow;
 use crate::op_error::OpError;
 use crate::project::paths::path_not_found;
+use crate::project_search::index_entry::Index;
 use crate::project_search::index_load::Safe;
 use crate::project_search::index_match::Matcher;
 use crate::project_search::index_scan::{Done, Scan, scan};
@@ -45,14 +46,44 @@ impl Drop for CancelOnDrop {
 pub fn warm(store: &IndexStore, root: &Path) -> SearchIndexState {
     match store.lookup(root) {
         Lookup::Ready(index) => {
-            if index.built.elapsed() > REFRESH_AFTER {
-                store.refresh_later(root, index);
-            }
+            refresh_if_stale(store, root, &index);
 
             SearchIndexState::Ready
         }
         Lookup::Building(_) => SearchIndexState::Indexing,
         Lookup::Unavailable => SearchIndexState::Unavailable,
+    }
+}
+
+fn refresh_if_stale(store: &IndexStore, root: &Path, index: &Arc<Index>) {
+    if index.built.elapsed() > REFRESH_AFTER {
+        store.refresh_later(root, index.clone());
+    }
+}
+
+/* the early answer when no index is ready within `wait` */
+async fn ready_index(
+    store: &IndexStore,
+    root: &Path,
+    wait: Duration,
+) -> Result<Arc<Index>, Answer> {
+    match store.lookup(root) {
+        Lookup::Ready(index) => Ok(index),
+        Lookup::Unavailable => Err(Answer::Unavailable),
+        Lookup::Building(mut done) => {
+            if tokio::time::timeout(wait, done.wait_for(|built| *built))
+                .await
+                .is_err()
+            {
+                return Err(Answer::Indexing);
+            }
+
+            match store.lookup(root) {
+                Lookup::Ready(index) => Ok(index),
+                Lookup::Building(_) => Err(Answer::Indexing),
+                Lookup::Unavailable => Err(Answer::Unavailable),
+            }
+        }
     }
 }
 
@@ -63,30 +94,14 @@ pub async fn indexed(
     wait: Duration,
 ) -> Result<Answer, OpError> {
     let matcher = Matcher::new(request)?;
-    let index = match store.lookup(root) {
-        Lookup::Ready(index) => index,
-        Lookup::Unavailable => return Ok(Answer::Unavailable),
-        Lookup::Building(mut done) => {
-            if tokio::time::timeout(wait, done.wait_for(|built| *built))
-                .await
-                .is_err()
-            {
-                return Ok(Answer::Indexing);
-            }
-
-            match store.lookup(root) {
-                Lookup::Ready(index) => index,
-                Lookup::Building(_) => return Ok(Answer::Indexing),
-                Lookup::Unavailable => return Ok(Answer::Unavailable),
-            }
-        }
+    let index = match ready_index(store, root, wait).await {
+        Ok(index) => index,
+        Err(answer) => return Ok(answer),
     };
     let index = if index.entries.len() <= SYNC_FILES {
         store.refresh(root, index).await
     } else {
-        if index.built.elapsed() > REFRESH_AFTER {
-            store.refresh_later(root, index.clone());
-        }
+        refresh_if_stale(store, root, &index);
 
         index
     };

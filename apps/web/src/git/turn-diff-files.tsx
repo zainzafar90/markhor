@@ -7,11 +7,7 @@ import { openAtFirstCounts } from "./diff-summary.ts";
 import { TurnFileView } from "./turn-file-view.tsx";
 
 /* the list arrives alone; each file fetches its own patch */
-export function TurnDiffFiles(props: {
-  conversationId: string;
-  envLabel: string;
-  diff: TurnDiffReply;
-}): ReactElement {
+export function TurnDiffFiles(props: { diff: TurnDiffReply }): ReactElement {
   const { diff } = props;
   const span = { runId: diff.from_run_id, until: diff.until, tree: diff.tree };
 
@@ -19,15 +15,7 @@ export function TurnDiffFiles(props: {
     <DiffFileList<TurnFile>
       files={diff.files}
       initialOpen={openAtFirstCounts}
-      renderFile={(file, view) => (
-        <TurnFileView
-          conversationId={props.conversationId}
-          envLabel={props.envLabel}
-          span={span}
-          file={file}
-          view={view}
-        />
-      )}
+      renderFile={(file, view) => <TurnFileView span={span} file={file} view={view} />}
     />
   );
 }

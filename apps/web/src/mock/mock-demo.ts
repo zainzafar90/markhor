@@ -1,9 +1,11 @@
+import { injectRecognizer } from "../dictation/dictation-source.ts";
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
 import { seedAttachmentDemo } from "./mock-demo-attachments.ts";
 import { RICH_TURNS } from "./mock-demo-rich.ts";
 import { seedDemoMarks } from "./mock-demo-marks.ts";
 import { fillerTurns, seedConversation, type SeedTool } from "./mock-seed.ts";
+import { mockRecognizer } from "./mock-dictation.ts";
 import { seedMacDemo, seedVpsProjects, seedVpsWorkspaceChats } from "./mock-demo-workspace.ts";
 import { backdateChat } from "./workspace/mock-workspace-seed.ts";
 
@@ -28,6 +30,8 @@ export function createDemoEnvironments(options: DemoOptions): {
   mac: MockApi | null;
 } {
   const vps = createDemoMockApi(options);
+
+  injectRecognizer(mockRecognizer());
 
   if (options.empty || options.perf) {
     return { vps, mac: null };

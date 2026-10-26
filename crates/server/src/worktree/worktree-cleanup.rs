@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use futures::StreamExt;
 use zenro_adapter_fake::Barriers;
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::worktree::{RemoveOutcome, Worktree, WorktreeRemoval, WorktreeState};
@@ -9,7 +10,7 @@ use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::worktree::remove::{Rules, remove_worktree};
 use crate::worktree::row::change_state;
-use crate::worktree::status::is_merged;
+use crate::worktree::status::{GIT_PARALLEL, is_merged};
 
 /* open chats keep their folder; only marked merged */
 pub async fn clean_merged(
@@ -18,8 +19,18 @@ pub async fn clean_merged(
     folders: &Arc<FolderLocks>,
     records: Vec<Worktree>,
 ) {
-    for record in records {
-        if !is_merged(&record).await {
+    let checked: Vec<(Worktree, bool)> = futures::stream::iter(records)
+        .map(|record| async move {
+            let merged = is_merged(&record).await;
+
+            (record, merged)
+        })
+        .buffered(GIT_PARALLEL)
+        .collect()
+        .await;
+
+    for (record, merged) in checked {
+        if !merged {
             continue;
         }
 

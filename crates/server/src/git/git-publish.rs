@@ -16,7 +16,7 @@ use crate::git::pr_read::find_pr;
 use crate::git::progress::phase;
 use crate::git::publish_record::{branch_record, record_published};
 use crate::git::publish_steps::{ahead_of, check_out, commit_all, push};
-use crate::git::remote::{push_remote, remote_url};
+use crate::git::remote::{is_github_remote, push_remote};
 use crate::git::repo::{commit_of, current_branch, has_remote, require_repo};
 use crate::op_error::OpError;
 use crate::worktree::add::branch_for;
@@ -146,11 +146,7 @@ async fn pr_step(
     worktree: &Worktree,
     remote: &str,
 ) -> Result<Option<PrSummary>, OpError> {
-    let on_github = remote_url(dir, remote)
-        .await?
-        .is_some_and(|url| url.contains("github.com"));
-
-    if !on_github {
+    if !is_github_remote(dir, remote).await? {
         return Ok(None);
     }
 

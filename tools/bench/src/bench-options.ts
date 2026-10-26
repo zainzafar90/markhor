@@ -47,6 +47,9 @@ export type Sizes = {
   searchQueries: number;
   /* S33: warm 100-node draws */
   richDraws: number;
+  /* S27: takes timed, and seconds of 50 partials a second */
+  dictationTakes: number;
+  dictationSeconds: number;
 };
 
 /* the merge gate; input, layout and activity run on request */
@@ -100,6 +103,8 @@ const FULL: Sizes = {
   selectionSamples: 30,
   searchQueries: 20,
   richDraws: 20,
+  dictationTakes: 30,
+  dictationSeconds: 6,
 };
 
 const QUICK: Sizes = {
@@ -127,6 +132,8 @@ const QUICK: Sizes = {
   selectionSamples: 12,
   searchQueries: 8,
   richDraws: 8,
+  dictationTakes: 10,
+  dictationSeconds: 3,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;

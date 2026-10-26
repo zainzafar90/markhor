@@ -1,8 +1,7 @@
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { withDataDir } from "./bench-data-dir.ts";
-import { startZenro, type ZenroServer } from "./bench-server.ts";
+import { withServer, type ZenroServer } from "./bench-server.ts";
 import { openChat, playTurns, withHomeRepo } from "./scenario-checkpoints.ts";
 import type { Artifacts } from "./bench-server.ts";
 
@@ -103,12 +102,12 @@ export async function runTurnDiffs(
   artifacts: Artifacts,
   sizes: { files: number; turns: number; reads: number },
 ): Promise<TurnDiffsResult> {
-  return withHomeRepo(sizes.files, (repo, paths) =>
-    withDataDir(async (data) => {
-      const log: string[] = [];
-      const server = await startZenro(artifacts, data, log);
+  return withHomeRepo(sizes.files, (repo, paths) => {
+    const log: string[] = [];
 
-      try {
+    return withServer(
+      artifacts,
+      async (server) => {
         const chat = await openChat(server, repo);
         const base = `/v1/conversations/${chat}`;
 
@@ -151,9 +150,10 @@ export async function runTurnDiffs(
           bigTurnPatchLines: patches.lines,
           soFar,
         };
-      } finally {
-        await server.stop();
-      }
-    }),
-  );
+      },
+      null,
+      {},
+      log,
+    );
+  });
 }

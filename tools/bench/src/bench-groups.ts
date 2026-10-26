@@ -14,6 +14,7 @@ export const GROUPS = [
   "turn-diffs",
   "reply-comments",
   "rich-replies",
+  "dictation",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
