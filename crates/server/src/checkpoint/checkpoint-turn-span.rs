@@ -5,10 +5,10 @@ use zenro_contract::checkpoint::CheckpointStatus;
 use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 use zenro_contract::turn_diff::TurnUntil;
 
+use crate::checkpoint::enum_text::parse_enum;
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::restore_rows::chat_cwd;
 use crate::checkpoint::rows::chat_project;
-use crate::checkpoint::turn_list::parse_enum;
 use crate::checkpoint::untracked::SKIP_PATHS_KEPT;
 use crate::op_error::OpError;
 

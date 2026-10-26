@@ -1,5 +1,7 @@
 #[path = "checkpoint-attempt.rs"]
 mod attempt;
+#[path = "checkpoint-enum-text.rs"]
+mod enum_text;
 #[path = "checkpoint-error.rs"]
 mod error;
 #[path = "checkpoint-facts.rs"]
