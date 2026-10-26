@@ -20,6 +20,7 @@ function Body(props: {
   tabs: TerminalTabs;
   kept: ReadonlySet<string>;
   onEnded(terminalId: string): void;
+  onOpenPreview(url: string): void;
 }): ReactElement {
   const { tabs } = props;
   const active = tabs.tabs.find((tab) => tab.terminal_id === tabs.activeId);
@@ -47,6 +48,7 @@ function Body(props: {
       onGone={() => tabs.markGone(active)}
       onOff={tabs.refreshAccess}
       onEnded={() => props.onEnded(active.terminal_id)}
+      onOpenPreview={props.onOpenPreview}
     />
   );
 }
@@ -75,7 +77,11 @@ function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactEleme
 }
 
 /* a login shell per chat, in the chat's folder */
-export function TerminalPane(props: { conversationId: string; onBack(): void }): ReactElement {
+export function TerminalPane(props: {
+  conversationId: string;
+  onBack(): void;
+  onOpenPreview(url: string): void;
+}): ReactElement {
   const tabs = useTerminalTabs(props.conversationId);
   const allowed = tabs.access.data?.permission === "allowed";
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
@@ -110,7 +116,7 @@ export function TerminalPane(props: { conversationId: string; onBack(): void }):
               {tabs.notice}
             </p>
           )}
-          <Body tabs={tabs} kept={kept} onEnded={onEnded} />
+          <Body tabs={tabs} kept={kept} onEnded={onEnded} onOpenPreview={props.onOpenPreview} />
         </>
       </Gate>
       {allowed && tabs.access.data && <TerminalDevices access={tabs.access.data} />}

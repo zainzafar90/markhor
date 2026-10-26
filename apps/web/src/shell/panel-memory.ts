@@ -1,6 +1,6 @@
 import type { PanelWidth } from "./use-shell-width.ts";
 
-export type PanelTab = "diff" | "pr" | "files" | "terminal";
+export type PanelTab = "diff" | "pr" | "files" | "terminal" | "preview";
 
 export type RightPane = "panel" | PanelTab | "closed";
 

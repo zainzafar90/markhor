@@ -21,6 +21,7 @@ export function SessionPanel(props: {
   onOpenPr(): void;
   onOpenFiles(): void;
   onOpenTab(tab: PanelTab): void;
+  onOpenPreview(url: string): void;
   onClose(): void;
 }): ReactElement {
   const session = useAppSession();
@@ -53,6 +54,9 @@ export function SessionPanel(props: {
         <button type="button" className="button small" onClick={() => props.onOpenTab("terminal")}>
           Terminal
         </button>
+        <button type="button" className="button small" onClick={() => props.onOpenTab("preview")}>
+          Preview
+        </button>
         <button
           type="button"
           className="icon-button"
@@ -71,7 +75,13 @@ export function SessionPanel(props: {
           branch={branch}
           base={base}
         />
-        {projectId && <ScriptsCard conversationId={conversationId} projectId={projectId} />}
+        {projectId && (
+          <ScriptsCard
+            conversationId={conversationId}
+            projectId={projectId}
+            onOpenPreview={props.onOpenPreview}
+          />
+        )}
         <ContextCard
           key={conversationId}
           conversationId={conversationId}
