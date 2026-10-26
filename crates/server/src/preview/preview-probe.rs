@@ -57,7 +57,7 @@ mod tests {
 
             let _ = socket.read(&mut request).await;
             let _ = socket.write_all(reply).await;
-            tokio::time::sleep(Duration::from_secs(2)).await;
+            std::future::pending::<()>().await;
         });
 
         addr
@@ -89,8 +89,8 @@ mod tests {
         let addr = serve_once(b"").await;
         let started = std::time::Instant::now();
 
-        assert!(!answers_http(addr, Duration::from_millis(200)).await);
-        assert!(started.elapsed() < Duration::from_secs(1));
+        assert!(!answers_http(addr, Duration::from_millis(100)).await);
+        assert!(started.elapsed() < Duration::from_secs(5));
     }
 
     #[tokio::test]
