@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 
 import type { ConversationMode } from "../contract/conversation-contract.ts";
 import type { MarkChange } from "../contract/conversation-marks-contract.ts";
+import type { MainView } from "../shell/use-main-view.ts";
 import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup } from "./sidebar-groups.ts";
 import type { RenameTitle } from "./use-conversation-rename.ts";
@@ -21,12 +22,7 @@ export type SidebarActions = {
   newChat(group: ProjectGroup, mode: ConversationMode): void;
   openProjectSettings(group: ProjectGroup): void;
   importSession(group: ProjectGroup): void;
-  openWorktrees(envKey: string, projectId: string | null): void;
-  openUsage(envKey: string): void;
-  openSchedule(envKey: string): void;
-  openAgents(envKey: string): void;
-  openCompare(envKey: string, groupId: string): void;
-  openPrs(envKey: string, projectId: string): void;
+  openView(view: MainView): void;
   showMoreProjects(): void;
   newProject(): void;
   toggleProjectFilter(): void;

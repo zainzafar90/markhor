@@ -1,37 +1,26 @@
-import { failureMessage, type ApiResult } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { PreviewServers, PreviewSlots } from "../contract/preview-contract.ts";
-import { envRootKey } from "../environments/env-query-keys.ts";
+import { chatKey } from "../environments/env-query-keys.ts";
+import type { PreviewScan, ScanPace } from "./preview-scan-pace.ts";
+
+export const previewScanKey = chatKey("preview");
 
 /* the scan timer lives with the pane */
-export const SCAN_EVERY_MS = 2_000;
-
-export type PreviewScan = { servers: PreviewServers; slots: PreviewSlots };
-
-export function previewScanKey(envKey: string, conversationId: string): readonly unknown[] {
-  return [...envRootKey(envKey), "preview", conversationId];
-}
-
-function valueOf<T>(session: AppSession, result: ApiResult<T>): T {
-  if (result.kind !== "ok") {
-    throw new Error(failureMessage(result, session.reportUnauthorized));
-  }
-
-  return result.value;
-}
-
-export function previewScanQuery(session: AppSession, conversationId: string) {
+export function previewScanQuery(session: AppSession, conversationId: string, pace: ScanPace) {
   return {
     queryKey: previewScanKey(session.environment.key, conversationId),
     queryFn: async (): Promise<PreviewScan> => {
       const [servers, slots] = await Promise.all([
-        session.api.listPreviewServers(conversationId),
-        session.api.listPreviewSlots(conversationId),
+        apiValue(session, session.api.listPreviewServers(conversationId)),
+        apiValue(session, session.api.listPreviewSlots(conversationId)),
       ]);
+      const scan = { servers, slots };
 
-      return { servers: valueOf(session, servers), slots: valueOf(session, slots) };
+      pace.observe(scan);
+
+      return scan;
     },
     staleTime: 0,
-    refetchInterval: SCAN_EVERY_MS,
+    refetchInterval: () => pace.intervalMs(),
   };
 }

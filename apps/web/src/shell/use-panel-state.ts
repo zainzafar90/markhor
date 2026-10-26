@@ -44,12 +44,6 @@ function readState(): PanelState {
 export type PanelControls = {
   pane: RightPane;
   togglePanel(): void;
-  openDiff(): void;
-  closeDiff(): void;
-  openPr(): void;
-  closePr(): void;
-  openFiles(): void;
-  closeFiles(): void;
   openTab(tab: PanelTab): void;
   closeTab(tab: PanelTab): void;
   close(): void;
@@ -73,18 +67,9 @@ export function usePanelState(width: PanelWidth): PanelControls {
     setState(next);
   };
 
-  const openTab = (tab: PanelTab) => (): void => apply({ open: tab });
-  const closeTab = (tab: PanelTab) => (): void => apply({ close: tab });
-
   return {
     pane: paneAt(seen, width),
     togglePanel: () => apply("toggle"),
-    openDiff: openTab("diff"),
-    closeDiff: closeTab("diff"),
-    openPr: openTab("pr"),
-    closePr: closeTab("pr"),
-    openFiles: openTab("files"),
-    closeFiles: closeTab("files"),
     openTab: (tab) => apply({ open: tab }),
     closeTab: (tab) => apply({ close: tab }),
     close: () => apply("close"),

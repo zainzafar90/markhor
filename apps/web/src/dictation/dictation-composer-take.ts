@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 
+import { browserClock } from "../ui/browser-clock.ts";
 import { deliverSpeech, type DraftTarget, type TakeContext } from "./dictation-deliver.ts";
 import type { Recognizer } from "./dictation-recognizer.ts";
 import { createTakeController } from "./dictation-take-controller.ts";
@@ -61,16 +62,6 @@ export function createComposerTake(slot: LiveSlot): TakeController {
       return captureContext(slot.live);
     },
     finish: (done) => deliverSpeech(done, slot.live?.target ?? null),
-    now: () => performance.now(),
-    later(fn, ms) {
-      const id = setTimeout(fn, ms);
-
-      return () => clearTimeout(id);
-    },
-    every(fn, ms) {
-      const id = setInterval(fn, ms);
-
-      return () => clearInterval(id);
-    },
+    ...browserClock,
   });
 }

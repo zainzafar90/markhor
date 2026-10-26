@@ -51,7 +51,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
   const latest = useLatest(props);
   const { terminalId, screenRef } = props;
 
-  /* the device that attaches or types sets the size */
+  /* size set on attach, resize, pinch */
   const pushSize = useCallback(() => {
     const size = screenRef.current?.fit();
 
@@ -67,13 +67,9 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
     });
   }, [screenRef, session, terminalId]);
 
-  const sendRaw = useCallback(
-    (text: string) => {
-      pumpRef.current?.write(new TextEncoder().encode(text));
-      pushSize();
-    },
-    [pushSize],
-  );
+  const sendRaw = useCallback((text: string) => {
+    pumpRef.current?.write(new TextEncoder().encode(text));
+  }, []);
 
   const sendText = useCallback(
     (text: string) => {
@@ -128,7 +124,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
         (size) => {
           font.size = size;
           screen.setFont(size);
-          screen.fit();
+          pushSize();
         },
         (size) => saveFont(deviceStorage(), size),
       );

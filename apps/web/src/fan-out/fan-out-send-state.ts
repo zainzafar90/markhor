@@ -1,7 +1,8 @@
 import type { ChatGroupReply } from "../contract/chat-group-contract.ts";
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { allStarted } from "./fan-out-progress.ts";
-import { isUnknownOutcome, type GroupSendOutcome } from "./fan-out-send.ts";
+import { isUnknownOutcome } from "../api/idempotent-retry.ts";
+import type { GroupSendOutcome } from "./fan-out-send.ts";
 
 export type FanOutSendState =
   | { kind: "idle" }

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQueries, type UseQueryOptions } from "@tanstack/react-query";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { ChatGroupView } from "../contract/chat-group-contract.ts";
 import { chatGroupsKey } from "../environments/env-query-keys.ts";
@@ -12,13 +12,7 @@ export function chatGroupsQuery(session: AppSession): UseQueryOptions<ChatGroupV
   return {
     queryKey: chatGroupsKey(session.environment.key),
     queryFn: async (): Promise<ChatGroupView[]> => {
-      const result = await session.api.listChatGroups();
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value.groups;
+      return (await apiValue(session, session.api.listChatGroups())).groups;
     },
   };
 }
@@ -27,7 +21,7 @@ function dataOf(results: { data: ChatGroupView[] | undefined }[]): (ChatGroupVie
   return results.map((result) => result.data);
 }
 
-/* a server whose groups fail to load shows its chats plain */
+/* failed groups load shows chats plain */
 export function useChatGroups(): GroupsByEnv {
   const { sessions } = useEnvironments();
   const lists = useQueries({ queries: sessions.map(chatGroupsQuery), combine: dataOf });

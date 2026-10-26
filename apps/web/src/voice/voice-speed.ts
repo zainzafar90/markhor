@@ -1,4 +1,5 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
+import { writeKey } from "../settings/device-setting-store.ts";
 
 const KEY = "zenro.read-aloud-speed";
 
@@ -10,7 +11,7 @@ export const NORMAL_SPEED = 1;
 
 export const SPEED_PRESETS: readonly number[] = [0.8, 1, 1.25, 1.5, 1.75, 2];
 
-/* problem: a saved value was unreadable and normal speed stands in */
+/* problem: unreadable value, normal speed used */
 export type LoadedSpeed = { speed: number; problem: boolean };
 
 function inRange(speed: number): boolean {
@@ -41,19 +42,7 @@ export function saveSpeed(storage: SettingStorage | null, speed: number): boolea
     throw new RangeError(`speed ${speed} is outside ${MIN_SPEED} to ${MAX_SPEED}`);
   }
 
-  if (storage === null) {
-    return false;
-  }
-
-  try {
-    storage.setItem(KEY, String(speed));
-
-    return true;
-  } catch (error) {
-    console.warn("zenro: read aloud speed not saved", error);
-
-    return false;
-  }
+  return writeKey(storage, KEY, String(speed));
 }
 
 export function nextSpeed(current: number): number {

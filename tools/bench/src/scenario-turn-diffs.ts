@@ -1,8 +1,9 @@
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { openRepoChat } from "./bench-project-api.ts";
 import { withServer, type ZenroServer } from "./bench-server.ts";
-import { openChat, playTurns, withHomeRepo } from "./scenario-checkpoints.ts";
+import { playTurns, withHomeRepo } from "./scenario-checkpoints.ts";
 import type { Artifacts } from "./bench-server.ts";
 
 export const BIG_TURN_FILES = 200;
@@ -108,7 +109,7 @@ export async function runTurnDiffs(
     return withServer(
       artifacts,
       async (server) => {
-        const chat = await openChat(server, repo);
+        const chat = await openRepoChat(server, repo);
         const base = `/v1/conversations/${chat}`;
 
         await playTurns(server, chat, log, paths, sizes.turns, (path, turn) =>

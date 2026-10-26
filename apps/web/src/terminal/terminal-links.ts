@@ -1,3 +1,4 @@
+import { isLoopbackHost } from "../preview/preview-address.ts";
 import { scanFileRefs, type FileIndex, type FileRef } from "../file-links/file-link-scan.ts";
 
 export type TerminalLink =
@@ -6,13 +7,12 @@ export type TerminalLink =
 
 const URL_PATTERN = /https?:\/\/[^\s<>"'`]+/g;
 const TRAILING = /[.,;:!?)\]}]+$/;
-const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "0.0.0.0"]);
 
 export function classifyUrl(url: string): "loopback" | "external" {
   try {
     const { hostname } = new URL(url);
 
-    return LOOPBACK.has(hostname) || hostname.startsWith("127.") ? "loopback" : "external";
+    return isLoopbackHost(hostname) || hostname.startsWith("127.") ? "loopback" : "external";
   } catch {
     return "external";
   }

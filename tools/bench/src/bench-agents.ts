@@ -1,19 +1,11 @@
-import { runOf, type Run } from "./bench-composer.ts";
-import { sameForEveryEngine, type PerEngine } from "./bench-engine.ts";
+import { serverGroup } from "./bench-composer.ts";
 import { agentsGates, agentsNotes } from "./bench-gates-agents.ts";
-import type { GroupContext } from "./bench-group-context.ts";
 import { agentsSizes } from "./bench-sizes-agents.ts";
 import { runAgents } from "./scenario-agents.ts";
 
-/* server only: one run serves every engine */
-export async function agentsRun({
-  lanes,
-  artifacts,
-  quick,
-}: GroupContext): Promise<PerEngine<Run>> {
-  console.log("bench: S45 agent CLIs");
-
-  const result = await runAgents(artifacts, agentsSizes(quick));
-
-  return sameForEveryEngine(lanes, runOf(agentsGates(result), agentsNotes(result), result));
-}
+export const agentsRun = serverGroup(
+  "S45 agent CLIs",
+  ({ artifacts, quick }) => runAgents(artifacts, agentsSizes(quick)),
+  agentsGates,
+  agentsNotes,
+);
