@@ -31,7 +31,8 @@ export function createHttpAccountsApi(call: HttpCall): AccountsApi {
     },
     addAccount: (body) => call("POST", "/v1/accounts", json(readAccountReply), body),
     renameAccount: (accountId, body) =>
-      call("PATCH", accountPath(accountId), json(readAccountReply), body),
-    removeAccount: (accountId) => call("DELETE", accountPath(accountId), json(readRemovedAccount)),
+      call("PUT", accountPath(accountId), json(readAccountReply), body),
+    removeAccount: (accountId) =>
+      call("POST", `${accountPath(accountId)}/remove`, json(readRemovedAccount), {}),
   };
 }
