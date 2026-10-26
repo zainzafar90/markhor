@@ -30,6 +30,8 @@ mod import_table;
 mod project_search_table;
 #[path = "fixture-tables/pull-request-fixture-table.rs"]
 mod pull_request_table;
+#[path = "fixture-tables/schedule-fixture-table.rs"]
+mod schedule_table;
 #[path = "fixture-tables/usage-fixture-table.rs"]
 mod usage_table;
 #[path = "fixture-tables/workspace-fixture-table.rs"]
@@ -75,6 +77,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(project_search_table::PROJECT_SEARCH_TYPED)
         .chain(pull_request_table::PULL_REQUEST_TYPED)
         .chain(file_table::FILE_TYPED)
+        .chain(schedule_table::SCHEDULE_TYPED)
 }
 
 #[test]

@@ -81,6 +81,12 @@ pub mod resync;
 pub mod rewind;
 #[path = "run-end.rs"]
 pub mod run_end;
+#[path = "schedule-plan.rs"]
+pub mod schedule_plan;
+#[path = "schedule-run.rs"]
+pub mod schedule_run;
+#[path = "schedule-task.rs"]
+pub mod schedule_task;
 pub mod search;
 #[path = "session-cut.rs"]
 pub mod session_cut;
