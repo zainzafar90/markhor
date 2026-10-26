@@ -6,10 +6,8 @@ use serde_json::Value;
 use zenro_contract::ids::ConversationId;
 
 use support::flow::{create_conversation, page, send_new, wait_status};
-use support::transfer_world::{
-    add_peer_server, chat_of, dirty, local, move_world, peer, preview, pushed_chat, start_move,
-    wait_move,
-};
+use support::transfer_moves::{chat_of, local, peer, preview, start_move, wait_move};
+use support::transfer_world::{add_peer_server, dirty, move_world, pushed_chat};
 use support::workspace::git;
 use zenro_contract::command::CommandStatus;
 
@@ -27,7 +25,10 @@ async fn a_moved_chat_moves_back_as_a_new_chat_in_a_new_worktree_not_an_undo() {
     let on_mac = target_chat(&wait_move(&hub, there, &["committed", "failed", "unknown"]).await);
 
     /* the branch is still checked out by the archived source on the hub */
-    let worktree = world.mac_repo.join(".zenro-worktrees").join(on_mac.to_string());
+    let worktree = world
+        .mac_repo
+        .join(".zenro-worktrees")
+        .join(on_mac.to_string());
 
     std::fs::write(worktree.join("from-mac.txt"), "written on the mac\n").unwrap();
 
@@ -41,7 +42,10 @@ async fn a_moved_chat_moves_back_as_a_new_chat_in_a_new_worktree_not_an_undo() {
     assert_ne!(returned, chat, "a move back is a new chat");
     assert_ne!(returned, on_mac);
 
-    let folder = world.hub_repo.join(".zenro-worktrees").join(returned.to_string());
+    let folder = world
+        .hub_repo
+        .join(".zenro-worktrees")
+        .join(returned.to_string());
 
     assert_eq!(
         std::fs::read_to_string(folder.join("from-mac.txt")).unwrap(),
@@ -71,7 +75,12 @@ async fn a_chat_with_no_folder_moves_its_conversation_and_the_dry_run_says_files
     let done = wait_move(&hub, transfer, &["committed", "failed", "unknown"]).await;
 
     assert_eq!(done["state"], "committed", "{done}");
-    assert!(!page(&world.hub.mac.client(), target_chat(&done)).await.blocks.is_empty());
+    assert!(
+        !page(&world.hub.mac.client(), target_chat(&done))
+            .await
+            .blocks
+            .is_empty()
+    );
 }
 
 #[tokio::test]
@@ -90,15 +99,21 @@ async fn the_hub_relays_a_chat_between_two_peers_without_being_either() {
 
     assert_eq!(done["state"], "committed", "{done}");
 
-    let landed = chat_of(&box_server.client(), target_chat(&done)).await.unwrap();
+    let landed = chat_of(&box_server.client(), target_chat(&done))
+        .await
+        .unwrap();
 
     assert_eq!(landed["chat_move"]["direction"], "from");
-    assert!(chat_of(&hub, chat).await.is_none(), "the hub never held the chat");
+    assert!(
+        chat_of(&hub, chat).await.is_none(),
+        "the hub never held the chat"
+    );
     assert_eq!(chat_of(&mac, chat).await.unwrap()["archived"], true);
 }
 
 #[tokio::test]
-async fn uncommitted_changes_on_a_chat_that_was_never_pushed_are_a_dry_run_refusal_not_a_failed_move() {
+async fn uncommitted_changes_on_a_chat_that_was_never_pushed_are_a_dry_run_refusal_not_a_failed_move()
+ {
     let world = move_world().await;
     let (chat, folder) = pushed_chat(&world, 1).await;
 

@@ -13,7 +13,8 @@ use support::attachment::{get_bytes, upload};
 use support::bookmark::{block_id, bookmark};
 use support::control::resume;
 use support::flow::{create_conversation, mark, page, queue_next, send_new, wait_status};
-use support::transfer_world::{chat_of, local, move_world, peer, start_move, wait_move, wait_starts};
+use support::transfer_moves::{chat_of, local, peer, start_move, wait_move, wait_starts};
+use support::transfer_world::move_world;
 
 fn target_chat(view: &Value) -> ConversationId {
     serde_json::from_value(view["target_conversation_id"].clone()).unwrap()
@@ -26,9 +27,11 @@ async fn queued_messages_arrive_in_order_and_paused_so_none_runs_before_a_person
     let mac = world.hub.mac.client();
     let chat = create_conversation(&hub).await;
 
-    world
-        .hub_adapter
-        .push_script(Script::new().session().end(TurnEndStatus::Failed, Some("boom")));
+    world.hub_adapter.push_script(
+        Script::new()
+            .session()
+            .end(TurnEndStatus::Failed, Some("boom")),
+    );
 
     let failed = send_new(&hub, chat, "fails").await;
 
@@ -89,7 +92,15 @@ async fn attachments_arrive_whole_under_new_ids_and_the_messages_point_at_them()
     let mac = world.hub.mac.client();
     let chat = create_conversation(&hub).await;
     let bytes: Vec<u8> = (0..5 * 1024 * 1024).map(|n| (n % 251) as u8).collect();
-    let file = upload(&hub, chat, "trace.bin", "file", "application/octet-stream", &bytes).await;
+    let file = upload(
+        &hub,
+        chat,
+        "trace.bin",
+        "file",
+        "application/octet-stream",
+        &bytes,
+    )
+    .await;
     let command = CommandId::new_v7();
     let mut body = queue_next(command, "look at this");
 
@@ -108,14 +119,21 @@ async fn attachments_arrive_whole_under_new_ids_and_the_messages_point_at_them()
     assert_eq!(done["state"], "committed", "{done}");
 
     let moved = target_chat(&done);
-    let found = page(&mac, moved).await.blocks.into_iter().find_map(|block| match block.kind {
-        BlockKind::UserText { attachments, .. } if !attachments.is_empty() => Some(attachments),
-        _ => None,
-    });
+    let found = page(&mac, moved)
+        .await
+        .blocks
+        .into_iter()
+        .find_map(|block| match block.kind {
+            BlockKind::UserText { attachments, .. } if !attachments.is_empty() => Some(attachments),
+            _ => None,
+        });
     let refs = found.unwrap();
 
     assert_eq!(refs.len(), 1);
-    assert_ne!(refs[0].attachment_id, file, "a move back must not reuse the id");
+    assert_ne!(
+        refs[0].attachment_id, file,
+        "a move back must not reuse the id"
+    );
 
     let id = refs[0].attachment_id;
     let (status, _, stored) = get_bytes(&mac, &format!("/v1/attachments/{id}/content")).await;
@@ -145,7 +163,9 @@ async fn bookmarks_pins_and_the_to_do_list_move_with_the_chat() {
     wait_status(&hub, chat, command, CommandStatus::Completed).await;
     assert_eq!(bookmark(&hub, chat, &block_id(command), true).await.0, 200);
     assert_eq!(
-        mark(&hub, chat, json!({ "mark": "pin", "pinned": true })).await.status,
+        mark(&hub, chat, json!({ "mark": "pin", "pinned": true }))
+            .await
+            .status,
         200
     );
 
@@ -153,8 +173,14 @@ async fn bookmarks_pins_and_the_to_do_list_move_with_the_chat() {
     let done = wait_move(&hub, transfer, &["committed", "failed", "unknown"]).await;
     let moved = target_chat(&done);
     let arrived = chat_of(&mac, moved).await.unwrap();
-    let marked = mac.get(&format!("/v1/conversations/{moved}/bookmarks")).await.value();
-    let list = mac.get(&format!("/v1/conversations/{moved}/todos")).await.value();
+    let marked = mac
+        .get(&format!("/v1/conversations/{moved}/bookmarks"))
+        .await
+        .value();
+    let list = mac
+        .get(&format!("/v1/conversations/{moved}/todos"))
+        .await
+        .value();
 
     assert_eq!(arrived["marks"]["pinned"], true);
     assert_eq!(marked["bookmarks"].as_array().unwrap().len(), 1, "{marked}");
