@@ -36,7 +36,7 @@ function spawnParseWorker(handlers: WorkerHandlers): WorkerPort {
   };
 }
 
-function markdownClient(): MarkdownClient {
+export function markdownClient(): MarkdownClient {
   shared ??= createMarkdownClient({
     link: createWorkerLink({
       spawn: spawnParseWorker,

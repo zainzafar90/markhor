@@ -138,11 +138,6 @@
   font-size: var(--text-sm);
 }
 
-.run-completed {
-  height: var(--space-2);
-  padding: 0;
-}
-
 .run-failed {
   color: var(--tone-red);
 }

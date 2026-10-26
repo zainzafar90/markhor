@@ -18,7 +18,7 @@ use crate::speech::session::Speech;
 const BACKSTOP: Duration = Duration::from_secs(125);
 
 /* only the chosen server's own page may listen */
-fn from_server_page(webview: &Webview, shell: &Shell) -> bool {
+pub fn from_server_page(webview: &Webview, shell: &Shell) -> bool {
     let page = webview
         .url()
         .ok()

@@ -43,6 +43,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   schedule: [],
   terminal: [],
   "fan-out": [],
+  voice: [],
 };
 
 function sizeOf(name: SeedName, sizes: Sizes): { messages: number; chats: number } {
