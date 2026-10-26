@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { hitRange, lineNote, positionLabel } from "./file-viewer-lines.ts";
+import type { FileRef } from "../file-links/file-link-scan.ts";
+import {
+  editorRef,
+  hitRange,
+  hitSeparators,
+  lineNote,
+  positionLabel,
+  viewerProps,
+} from "./file-viewer-lines.ts";
 
 test("a line inside the file gives a zero-based range of one line", () => {
   assert.deepEqual(hitRange(50, 12, null), { first: 11, last: 11 });
@@ -36,4 +44,43 @@ test("the position reads as a line or a range", () => {
   assert.equal(positionLabel(12, 20), "Lines 12–20");
   assert.equal(positionLabel(12, 12), "Line 12");
   assert.equal(positionLabel(null, null), null);
+});
+
+test("the highlight keeps the newline on both sides so no lines join", () => {
+  const lines = ["one", "two", "three"];
+  const show = (line: number): string => {
+    const range = hitRange(lines.length, line, null);
+
+    assert.ok(range);
+
+    const gaps = hitSeparators(lines.length, range);
+
+    return [
+      lines.slice(0, range.first).join("\n"),
+      gaps.before ? "\n" : "",
+      lines.slice(range.first, range.last + 1).join("\n"),
+      gaps.after ? "\n" : "",
+      lines.slice(range.last + 1).join("\n"),
+    ].join("");
+  };
+
+  for (const line of [1, 2, 3]) {
+    assert.equal(show(line), "one\ntwo\nthree", `line ${line}`);
+  }
+});
+
+test("a range over the whole file adds no separator", () => {
+  assert.deepEqual(hitSeparators(3, { first: 0, last: 2 }), { before: false, after: false });
+});
+
+test("the column survives from the link to the viewer to the editor", () => {
+  const ref: FileRef = { path: "src/a.ts", line: 12, endLine: null, column: 5 };
+
+  assert.deepEqual(editorRef(viewerProps(ref)), ref);
+  assert.deepEqual(editorRef({ path: "a.ts" }), {
+    path: "a.ts",
+    line: null,
+    endLine: null,
+    column: null,
+  });
 });
