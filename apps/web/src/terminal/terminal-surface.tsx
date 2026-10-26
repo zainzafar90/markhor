@@ -18,6 +18,7 @@ export function TerminalSurface(props: {
   onGone(): void;
   onOff(): void;
   onEnded(): void;
+  onOpenPreview(url: string): void;
 }): ReactElement {
   const screenRef = useRef<TerminalScreen | null>(null);
   const modsRef = useRef<Mods>(NO_MODS);
@@ -25,7 +26,7 @@ export function TerminalSurface(props: {
   const [typing, setTyping] = useState(() => !isTouchOnly());
   const [pasteNote, setPasteNote] = useState<string | null>(null);
   const find = useTerminalFind(screenRef);
-  const links = useTerminalLinks((url) => window.open(url, "_blank", "noopener,noreferrer"));
+  const links = useTerminalLinks(props.onOpenPreview);
   const { hostRef, state, sendRaw } = useTerminalScreen({
     terminalId: props.terminalId,
     screenRef,

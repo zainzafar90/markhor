@@ -164,3 +164,21 @@ test("opening the terminal replaces the Files tab and toggle returns to the pane
   assert.equal(paneAt(state, "wide"), "terminal");
   assert.equal(paneAt(run(state, [["wide", "toggle"]]), "wide"), "panel");
 });
+
+test("the preview opens and closes through the same actions and never survives a width change", () => {
+  const opened = run(FRESH, [["wide", { open: "preview" }]]);
+  const closed = run(opened, [["wide", { close: "preview" }]]);
+
+  assert.equal(paneAt(opened, "wide"), "preview");
+  assert.equal(paneAt(closed, "wide"), "panel");
+  assert.equal(paneAt(opened, "medium"), "closed");
+});
+
+test("closing another tab leaves the open preview alone", () => {
+  const state = run(FRESH, [
+    ["wide", { open: "preview" }],
+    ["wide", { close: "terminal" }],
+  ]);
+
+  assert.equal(paneAt(state, "wide"), "preview");
+});

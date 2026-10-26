@@ -51,6 +51,8 @@ export const ERROR_CODES = [
   "file_conflict",
   "terminal_off",
   "terminal_limit",
+  "preview_off",
+  "preview_limit",
   "peer_unreachable",
   "peer_rejected",
   "peer_no_reply",

@@ -13,6 +13,7 @@ function ScriptRow(props: {
   run: ScriptRun | undefined;
   onRun(): void;
   onStop(runId: string): void;
+  onOpenPreview(url: string): void;
 }): ReactElement {
   const { script, run } = props;
   const running = run?.status === "running";
@@ -34,13 +35,23 @@ function ScriptRow(props: {
           </button>
         )}
       </div>
-      {run && <ScriptRunOutput run={run} open={running || run.status === "failed"} />}
+      {run && (
+        <ScriptRunOutput
+          run={run}
+          open={running || run.status === "failed"}
+          onOpenPreview={props.onOpenPreview}
+        />
+      )}
     </li>
   );
 }
 
 /* the project's scripts, run in this chat's folder */
-export function ScriptsCard(props: { conversationId: string; projectId: string }): ReactElement {
+export function ScriptsCard(props: {
+  conversationId: string;
+  projectId: string;
+  onOpenPreview(url: string): void;
+}): ReactElement {
   const session = useAppSession();
   const scripts = useQuery(projectScriptsQuery(session, props.projectId));
   const runs = useQuery(scriptRunsQuery(session, props.conversationId));
@@ -72,6 +83,7 @@ export function ScriptsCard(props: { conversationId: string; projectId: string }
               run={runs.data?.find((run) => run.name === script.name)}
               onRun={() => launch(props.conversationId, script.name)}
               onStop={(runId) => stop(props.conversationId, runId)}
+              onOpenPreview={props.onOpenPreview}
             />
           ))}
         </ul>

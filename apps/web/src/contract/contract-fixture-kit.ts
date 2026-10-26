@@ -36,6 +36,7 @@ import {
   readUpdateProject,
 } from "./project-contract.ts";
 import { REWIND_OPTIONAL, REWIND_READERS } from "./rewind-fixture-kit.ts";
+import { PREVIEW_READERS } from "./preview-fixture-kit.ts";
 import { TERMINAL_READERS } from "./terminal-fixture-kit.ts";
 import { readTimelineTurns, readTurnPreview } from "./timeline-contract.ts";
 import { SCHEDULE_READERS } from "./schedule-fixture-kit.ts";
@@ -122,6 +123,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...FILE_READERS,
   ...SCHEDULE_READERS,
   ...TERMINAL_READERS,
+  ...PREVIEW_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
