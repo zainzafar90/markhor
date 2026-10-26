@@ -33,5 +33,6 @@ export type TakeController = {
   stop(): void;
   cancel(): void;
   dismiss(): void;
+  /* stops, and the words still land */
   dispose(): void;
 };

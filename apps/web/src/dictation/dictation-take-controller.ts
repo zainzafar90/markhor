@@ -191,10 +191,10 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     press,
     release,
     toggle: () => (run === null ? begin(null, "toggle") : stopRun(run)),
-    stop: () => run && stopRun(run),
+    /* a permission prompt blurs the window; wait it out */
+    stop: () => run && run.listeningAt !== null && stopRun(run),
     cancel: () => run && abort(run, null),
     dismiss: () => set({ notice: null }),
-    /* words still land without a composer */
     dispose: () => run && stopRun(run),
   };
 }

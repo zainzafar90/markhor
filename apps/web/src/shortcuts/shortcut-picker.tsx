@@ -45,7 +45,6 @@ export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
     <div className="shortcut-picker" data-testid={`shortcut-${props.id}`}>
       <span id={labelId} className="shortcut-label">
         {action.label}
-        {action.hold && " (hold)"}
       </span>
       <button
         type="button"

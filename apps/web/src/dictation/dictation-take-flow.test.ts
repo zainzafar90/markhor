@@ -163,6 +163,20 @@ test("stopping with nothing said says No speech heard", () => {
   assert.deepEqual(controller.get().notice, NO_SPEECH);
 });
 
+test("losing focus to the system permission prompt does not cancel the opening take", () => {
+  const { controller, emit, calls } = rig();
+
+  controller.press("key");
+  controller.stop();
+
+  assert.equal(controller.get().view.phase, "starting");
+  assert.ok(!calls.includes("cancel"));
+
+  emit({ kind: "listening" });
+
+  assert.equal(controller.get().view.phase, "listening");
+});
+
 test("pressing with no recognizer does nothing", () => {
   const { controller, calls } = rig({ recognizer: false });
 
