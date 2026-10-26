@@ -14,6 +14,8 @@ import { invalidatePrUpdate, prUpdateMatches } from "./pr-update-invalidate.ts";
 
 const UPDATE: PrUpdated = { repo: "z/r", number: 12, head: null, parts: ["checks"] };
 
+const only = (parts: PrUpdated["parts"]): PrUpdated => ({ ...UPDATE, parts });
+
 function detailData(repo: string): unknown {
   return { kind: "ok", detail: { header: { repo } } };
 }
@@ -34,12 +36,22 @@ function watch(client: QueryClient, key: readonly unknown[], counter: { reads: n
 
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10));
 
-test("an update to PR 12 matches its detail, checks, drafts and the lists, not PR 13", () => {
+test("an update to PR 12 matches its detail and the lists, not PR 13", () => {
   assert.equal(prUpdateMatches(prDetailKey("vps", "p", 12), undefined, "vps", UPDATE), true);
-  assert.equal(prUpdateMatches(prChecksKey("vps", "p", 12), undefined, "vps", UPDATE), true);
-  assert.equal(prUpdateMatches(prDraftsKey("vps", "p", 12), undefined, "vps", UPDATE), true);
   assert.equal(prUpdateMatches(prListKey("vps", "p"), undefined, "vps", UPDATE), true);
   assert.equal(prUpdateMatches(prDetailKey("vps", "p", 13), undefined, "vps", UPDATE), false);
+});
+
+test("the detail read carries the checks and drafts have their own writes", () => {
+  assert.equal(prUpdateMatches(prChecksKey("vps", "p", 12), undefined, "vps", UPDATE), false);
+  assert.equal(prUpdateMatches(prDraftsKey("vps", "p", 12), undefined, "vps", UPDATE), false);
+});
+
+test("the lists refresh only when the header or the checks changed", () => {
+  const list = prListKey("vps", "p");
+
+  assert.equal(prUpdateMatches(list, undefined, "vps", only(["header"])), true);
+  assert.equal(prUpdateMatches(list, undefined, "vps", only(["conversation", "files"])), false);
 });
 
 test("a detail read of another repository's PR 12 is left alone", () => {
