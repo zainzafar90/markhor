@@ -136,6 +136,9 @@ pub struct ConversationSummary {
     /* seq of the last finished or needs-you output; 0: none */
     pub output_seq: u64,
     pub marks: crate::conversation_marks::ConversationMarks,
+    /* the chat whose agent started this one; absent: a person did */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub started_by: Option<crate::ids::ConversationId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

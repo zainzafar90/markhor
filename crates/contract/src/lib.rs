@@ -9,6 +9,8 @@ mod adapter_probe;
 pub mod agent_cli;
 #[path = "agent-commands.rs"]
 pub mod agent_commands;
+#[path = "agent-mcp.rs"]
+pub mod agent_mcp;
 #[path = "agent-controls.rs"]
 pub mod agent_controls;
 #[path = "agent-version.rs"]
