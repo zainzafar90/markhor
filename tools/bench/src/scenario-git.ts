@@ -7,7 +7,7 @@ import { call, uuidV7 } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { makeRepo } from "./bench-repo.ts";
 import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
-import { repeat } from "./bench-stats.ts";
+import { repeat, timed } from "./bench-stats.ts";
 
 const run = promisify(execFile);
 const GIT_MS = 600_000;
@@ -103,14 +103,6 @@ async function head(server: ZenroServer): Promise<number> {
   return typeof info === "object" && info !== null && "seq" in info && typeof info.seq === "number"
     ? info.seq
     : 0;
-}
-
-async function timed(work: () => Promise<unknown>): Promise<number> {
-  const started = performance.now();
-
-  await work();
-
-  return performance.now() - started;
 }
 
 async function measure(server: ZenroServer, repo: string, sizes: GitSizes): Promise<GitResult> {

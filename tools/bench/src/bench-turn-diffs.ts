@@ -1,5 +1,5 @@
-import type { Run } from "./bench-composer.ts";
-import type { PerEngine } from "./bench-engine.ts";
+import { runOf, type Run } from "./bench-composer.ts";
+import { sameForEveryEngine, type PerEngine } from "./bench-engine.ts";
 import { turnDiffGates, turnDiffNotes } from "./bench-gates-turn-diffs.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runTurnDiffs } from "./scenario-turn-diffs.ts";
@@ -17,17 +17,6 @@ export async function turnDiffsRun({
     turns: sizes.checkpointTurns,
     reads: sizes.gitReads,
   });
-  const run: Run = {
-    gates: turnDiffGates(results),
-    own: [],
-    notes: turnDiffNotes(results),
-    results,
-  };
-  const runs: PerEngine<Run> = new Map();
 
-  for (const { engine } of lanes) {
-    runs.set(engine, { ok: true, value: run });
-  }
-
-  return runs;
+  return sameForEveryEngine(lanes, runOf(turnDiffGates(results), turnDiffNotes(results), results));
 }

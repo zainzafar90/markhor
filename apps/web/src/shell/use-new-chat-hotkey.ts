@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
+import { IS_MAC } from "../palette/use-palette-hotkey.ts";
 
 /* browsers may keep ⌘N for a new window */
 export function useNewChatHotkey(onTrigger: () => void): void {

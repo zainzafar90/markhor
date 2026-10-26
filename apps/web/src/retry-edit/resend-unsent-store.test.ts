@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createUnsentStore, type UnsentStorage } from "./resend-unsent-store.ts";
+import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import { createUnsentStore } from "./resend-unsent-store.ts";
 
-function memory(): UnsentStorage & { data: Map<string, string> } {
+function memory(): SettingStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
 
   return {
@@ -76,7 +77,7 @@ test("listeners hear a hold and a clear", () => {
 });
 
 test("a browser that cannot save says so instead of holding the text silently", () => {
-  const storage: UnsentStorage = {
+  const storage: SettingStorage = {
     getItem: () => null,
     setItem: () => {
       throw new Error("quota");

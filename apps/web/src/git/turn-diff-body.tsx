@@ -55,12 +55,7 @@ function Untracked(props: { diff: TurnDiffReply }): ReactElement | null {
   );
 }
 
-export function TurnDiffBody(props: {
-  conversationId: string;
-  envLabel: string;
-  diff: TurnDiffReply;
-  label: string;
-}): ReactElement {
+export function TurnDiffBody(props: { diff: TurnDiffReply; label: string }): ReactElement {
   const { diff } = props;
 
   return (
@@ -77,12 +72,7 @@ export function TurnDiffBody(props: {
           <p>Nothing in the folder changed in this span.</p>
         </StateArt>
       ) : (
-        <TurnDiffFiles
-          key={`${diff.from_run_id}:${diff.until.kind}`}
-          conversationId={props.conversationId}
-          envLabel={props.envLabel}
-          diff={diff}
-        />
+        <TurnDiffFiles key={`${diff.from_run_id}:${diff.until.kind}`} diff={diff} />
       )}
     </>
   );

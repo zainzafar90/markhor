@@ -1,8 +1,4 @@
-export type UnsentStorage = {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-  removeItem(key: string): void;
-};
+import type { SettingStorage } from "../markdown/code-run-setting.ts";
 
 export type Unsent = { text: string; reason: string | null };
 
@@ -10,7 +6,7 @@ export type UnsentHold = { kind: "held" } | { kind: "unsaved"; message: string }
 
 const PREFIX = "zenro.resend-unsent:";
 
-export function createUnsentStore(storage: UnsentStorage) {
+export function createUnsentStore(storage: SettingStorage) {
   const reasons = new Map<string, string>();
   const memory = new Map<string, string>();
   const cache = new Map<string, Unsent>();

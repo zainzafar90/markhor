@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { useNow } from "../conversations/use-now.ts";
 import type { GitStatusReply } from "../contract/git-status-contract.ts";
 import { BranchMenu } from "./branch-menu.tsx";
 import type { MergeMethod } from "../contract/git-action-contract.ts";
@@ -10,7 +11,6 @@ import { progressLabel } from "./git-progress.ts";
 import { ShipResult } from "./ship-result.tsx";
 import { ageLabel, barFacts, prChip, shipActions, type ShipActionId } from "./ship-actions.ts";
 import { useGitProgress } from "./use-git-progress.ts";
-import { useClock } from "./use-clock.ts";
 import type { GitBar } from "./use-git-status.ts";
 import { useGitAction } from "./use-git-action.ts";
 
@@ -55,7 +55,7 @@ export function ShipBar(props: {
     baseBranch: status?.base_branch,
   });
   const note = useGitProgress(props.conversationId);
-  const now = useClock(15_000);
+  const now = useNow(15_000);
   const progress = progressLabel(note, now);
   const busy = state.kind === "running" || progress !== null;
 

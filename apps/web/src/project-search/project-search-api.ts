@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import {
   readProjectSearchResults,
@@ -23,7 +23,7 @@ export function createHttpProjectSearchApi(call: HttpCall): ProjectSearchApi {
     searchProject: (conversationId, query, signal) =>
       call(
         "GET",
-        `/v1/conversations/${encodeURIComponent(conversationId)}/project-search?${searchParams(query)}`,
+        chatPath(conversationId, `project-search?${searchParams(query)}`),
         json(readProjectSearchResults),
         undefined,
         undefined,
@@ -32,7 +32,7 @@ export function createHttpProjectSearchApi(call: HttpCall): ProjectSearchApi {
     warmProjectSearch: (conversationId) =>
       call(
         "POST",
-        `/v1/conversations/${encodeURIComponent(conversationId)}/project-search/warm`,
+        chatPath(conversationId, "project-search/warm"),
         json(readProjectSearchWarm),
         {},
       ),

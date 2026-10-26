@@ -34,20 +34,13 @@ pub enum Event {
     Level { level: f32 },
     Partial { text: String },
     Final { text: String },
-    Failed { reason: Reason, message: String },
+    Failed(Failure),
 }
 
 impl Event {
-    pub fn failed(failure: Failure) -> Self {
-        Self::Failed {
-            reason: failure.reason,
-            message: failure.message,
-        }
-    }
-
     /* nothing follows these two */
     pub fn ends_take(&self) -> bool {
-        matches!(self, Self::Final { .. } | Self::Failed { .. })
+        matches!(self, Self::Final { .. } | Self::Failed(_))
     }
 }
 
@@ -91,7 +84,7 @@ mod tests {
 
     #[test]
     fn a_failure_names_its_reason_the_way_the_page_expects() {
-        let said = call(&Event::failed(Failure::new(
+        let said = call(&Event::Failed(Failure::new(
             Reason::UnsupportedLanguage,
             "No on-device German",
         )));
@@ -145,7 +138,7 @@ mod tests {
             }
             .ends_take()
         );
-        assert!(Event::failed(Failure::new(Reason::Busy, "x")).ends_take());
+        assert!(Event::Failed(Failure::new(Reason::Busy, "x")).ends_take());
         assert!(!Event::Listening.ends_take());
         assert!(!Event::Partial { text: "a".into() }.ends_take());
     }

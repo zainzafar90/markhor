@@ -4,8 +4,10 @@ import { useState } from "react";
 import { apiValue } from "../api/api-value.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { describeFailure } from "../api/zenro-api.ts";
-import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
+import { useAppSession } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
+import { useOfflineReason } from "../connection/use-offline-reason.ts";
+import { rewindPreviewKey } from "../environments/env-query-keys.ts";
 import type { RewindPreview } from "../contract/rewind-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
@@ -48,12 +50,12 @@ export function useRewindDialog(
   options: RewindDialogOptions = {},
 ): RewindDialogState {
   const session = useAppSession();
-  const { connection } = useSyncSnapshot();
+  const blocked = useOfflineReason();
   const chat = store.conversationId;
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [submit, setSubmit] = useState<RewindSubmit>({ kind: "idle" });
   const query = useQuery({
-    queryKey: ["env", session.environment.key, "rewind-preview", chat, blockId],
+    queryKey: rewindPreviewKey(session.environment.key, chat, blockId),
     queryFn: () =>
       prepareRewind(store.blocks, () =>
         apiValue(session, session.api.previewRewind(chat, blockId)),
@@ -68,14 +70,14 @@ export function useRewindDialog(
   const choices = preview && rewindChoices(preview, unticked);
 
   async function run(mode: RewindMode): Promise<void> {
-    if (!preview || !choices) {
+    if (!prepared || !choices) {
       return;
     }
 
     setSubmit({ kind: "working", mode });
 
     const paths = mode === "chat_only" ? undefined : choices.ticked;
-    const failed = await send(mode, paths);
+    const failed = await send(prepared, mode, paths);
 
     if (failed === null) {
       onDone();
@@ -85,14 +87,15 @@ export function useRewindDialog(
   }
 
   /* null: it worked */
-  async function send(mode: RewindMode, paths: string[] | undefined): Promise<string | null> {
-    if (!preview || !prepared) {
-      return "The preview is not loaded";
-    }
-
+  async function send(
+    ready: PreparedRewind,
+    mode: RewindMode,
+    paths: string[] | undefined,
+  ): Promise<string | null> {
+    const shown = ready.preview;
     const files =
-      preview.files.state === "available"
-        ? preview.files.files
+      shown.files.state === "available"
+        ? shown.files.files
             .filter((file) => paths?.includes(file.path))
             .map(({ path, identity }) => ({ path, identity }))
         : [];
@@ -100,7 +103,7 @@ export function useRewindDialog(
     if (mode === "files_only") {
       const restored = await session.api.restoreFiles(chat, {
         request_id: uuidV7(),
-        run_id: preview.run_id,
+        run_id: shown.run_id,
         paths: files,
       });
 
@@ -110,7 +113,7 @@ export function useRewindDialog(
     const result = await session.api.rewind(chat, {
       command_id: uuidV7(),
       block_id: blockId,
-      expected: prepared.expected,
+      expected: ready.expected,
       ...(paths !== undefined && { files }),
     });
 
@@ -134,7 +137,7 @@ export function useRewindDialog(
     choices,
     unticked,
     submit,
-    blocked: connection === "connected" ? null : "Not connected",
+    blocked,
     toggle: (path) =>
       setUnticked((now) => {
         const next = new Set(now);

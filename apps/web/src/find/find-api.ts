@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { readChatFindResults, type ChatFindResults } from "../contract/chat-find-contract.ts";
 import {
@@ -18,24 +18,20 @@ export type FindApi = {
   turnPreview(conversationId: string, ordinal: number): Promise<ApiResult<TurnPreview>>;
 };
 
-function chat(conversationId: string, action: string): string {
-  return `/v1/conversations/${encodeURIComponent(conversationId)}/${action}`;
-}
-
 export function createHttpFindApi(call: HttpCall): FindApi {
   return {
     findInChat: (conversationId, q, signal) =>
       call(
         "GET",
-        `${chat(conversationId, "find")}?${new URLSearchParams({ q })}`,
+        `${chatPath(conversationId, "find")}?${new URLSearchParams({ q })}`,
         json(readChatFindResults),
         undefined,
         undefined,
         signal,
       ),
     listTurns: (conversationId, slots) =>
-      call("GET", `${chat(conversationId, "turns")}?slots=${slots}`, json(readTimelineTurns)),
+      call("GET", `${chatPath(conversationId, "turns")}?slots=${slots}`, json(readTimelineTurns)),
     turnPreview: (conversationId, ordinal) =>
-      call("GET", chat(conversationId, `turns/${ordinal}/preview`), json(readTurnPreview)),
+      call("GET", chatPath(conversationId, `turns/${ordinal}/preview`), json(readTurnPreview)),
   };
 }

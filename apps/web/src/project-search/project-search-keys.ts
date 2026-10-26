@@ -1,3 +1,5 @@
+import { hasCommand } from "../find/find-keys.ts";
+
 type KeyEvent = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
 
 export type MoveKey = "ArrowDown" | "ArrowUp" | "PageDown" | "PageUp";
@@ -13,10 +15,6 @@ const MOVE_KEYS: readonly string[] = ["ArrowDown", "ArrowUp", "PageDown", "PageU
 
 function isMoveKey(key: string): key is MoveKey {
   return MOVE_KEYS.includes(key);
-}
-
-export function hasCommand(event: Pick<KeyEvent, "metaKey" | "ctrlKey">, mac: boolean): boolean {
-  return mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
 }
 
 /* ⌘⇧F on Mac, Ctrl+Shift+F elsewhere */
