@@ -8,7 +8,7 @@ import { timed, waitUntil } from "./bench-stats.ts";
 import { openChat, parseCaptures, withHomeRepo } from "./scenario-checkpoints.ts";
 import { retrySamples } from "./scenario-retry.ts";
 import type { RewindSizes } from "./bench-sizes-rewind.ts";
-import { field, lastOrdinal, userBlocks } from "./scenario-rewind-read.ts";
+import { field, lastOrdinal, runIdle, userBlocks } from "./scenario-rewind-read.ts";
 
 const TURN_TIMEOUT_MS = 120_000;
 
@@ -123,6 +123,8 @@ async function fileSamples(
           );
           await Promise.all(touched.map((path) => appendFile(join(repo, path), `// ${sample}\n`)));
           await waitUntil(async () => seen("End") > sample, TURN_TIMEOUT_MS, "the end checkpoint");
+          /* a turn is rewindable only once its run settles */
+          await waitUntil(() => runIdle(server, chat), TURN_TIMEOUT_MS, "the turn to end");
 
           const block = (await userBlocks(server, chat)).at(-1) ?? "";
           const shown = await call(server, "POST", `/v1/conversations/${chat}/rewind-preview`, {

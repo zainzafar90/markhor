@@ -1,17 +1,11 @@
 import { call, sendText, uuidV7 } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
-import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { seedHistory, withServer, type Artifacts } from "./bench-server.ts";
 import { timed, waitUntil } from "./bench-stats.ts";
 import type { RewindSizes } from "./bench-sizes-rewind.ts";
-import { field, lastOrdinal, userBlocks } from "./scenario-rewind-read.ts";
+import { lastOrdinal, runIdle, userBlocks } from "./scenario-rewind-read.ts";
 
 const TURN_TIMEOUT_MS = 120_000;
-
-async function runIdle(server: ZenroServer, chat: string): Promise<boolean> {
-  const page = await call(server, "GET", `/v1/conversations/${chat}/blocks`);
-
-  return field(page, "active_run") === undefined;
-}
 
 /* S20, retry: rewind the newest turn, then send its text again */
 export async function retrySamples(artifacts: Artifacts, sizes: RewindSizes): Promise<number[]> {
