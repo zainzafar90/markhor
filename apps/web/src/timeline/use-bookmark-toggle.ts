@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import { describeFailure } from "../api/zenro-api.ts";
-import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
+import { useAppSession } from "../app/app-context.tsx";
+import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import { useFlash } from "../markdown/use-flash.ts";
 
 export type BookmarkAction =
@@ -25,10 +26,9 @@ export function useBookmarkToggle(
   bookmarked: boolean,
 ): BookmarkToggle {
   const session = useAppSession();
-  const { connection } = useSyncSnapshot();
   const [action, setAction] = useState<BookmarkAction>({ kind: "idle" });
   const [note, say] = useFlash<string>();
-  const blocked = connection === "connected" ? null : "Not connected";
+  const blocked = useOfflineReason();
 
   async function toggle(): Promise<void> {
     if (blocked !== null) {

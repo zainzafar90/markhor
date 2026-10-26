@@ -1,14 +1,14 @@
-import { useSyncSnapshot } from "../app/app-context.tsx";
+import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import { useTranscriptPhase } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 
 /* why rewind and fork are off right now, or null */
 export function useChatGate(store: TranscriptStore, runActive: boolean): string | null {
-  const { connection } = useSyncSnapshot();
+  const offline = useOfflineReason();
   const phase = useTranscriptPhase(store);
 
-  if (connection !== "connected") {
-    return "Not connected";
+  if (offline !== null) {
+    return offline;
   }
 
   if (runActive) {
