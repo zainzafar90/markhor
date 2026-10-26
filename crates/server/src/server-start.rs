@@ -27,8 +27,9 @@ use crate::rewind::Rewinds;
 use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconcile_all};
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
+use crate::server_running::{ServerTasks, shutdown_drains};
 use crate::server_start_background::spawn_background;
-use crate::server_start_bind::bind_listener;
+use crate::server_start_bind::{bind_listener, serve_http};
 use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
 pub use crate::server_start_error::StartError;
 pub use crate::server_start_types::{RunningServer, ServerConfig};
@@ -135,21 +136,14 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             barriers: config.barriers.clone(),
         },
     });
-    spawn_background(&app, shutdown_rx.clone());
+    let schedule_loop = spawn_background(&app, shutdown_rx.clone());
     let router = build_router(app.clone(), config.web_dir.as_deref(), &config.dev_origins);
     let (listener, addr) = bind_listener(config.bind).await?;
 
     previews.set_server_port(addr.port());
     let agent_tools = start_listener(app.clone(), shutdown_rx.clone()).await?;
 
-    let mut http_shutdown = shutdown_rx.clone();
-    let serve = tokio::spawn(async move {
-        axum::serve(listener, router)
-            .with_graceful_shutdown(async move {
-                let _ = http_shutdown.wait_for(|stop| *stop).await;
-            })
-            .await
-    });
+    let serve = serve_http(listener, router, shutdown_rx.clone());
     let reconciler = Reconciler {
         store: store.clone(),
         recovering: boot.recovering.clone(),
@@ -188,15 +182,19 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         token: revealed,
         shutdown,
         active_runs,
-        serve,
-        agent_tools: agent_tools.serve,
-        scheduler: scheduler_task,
-        reconcile: reconcile_task,
-        worktrees: worktrees_task,
-        warm,
-        reaper,
-        scripts,
-        terminals,
+        warm: warm.clone(),
+        drains: shutdown_drains(ServerTasks {
+            serve,
+            agent_tools: agent_tools.serve,
+            schedule_loop,
+            scheduler: scheduler_task,
+            reconcile: reconcile_task,
+            worktrees: worktrees_task,
+            scripts,
+            terminals,
+            reaper,
+            warm,
+        }),
         _lock: lock,
     })
 }
