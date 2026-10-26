@@ -20,5 +20,5 @@ export const PULL_REQUEST_READERS: Record<string, (value: unknown) => unknown> =
   "pr-write-open.json": readPrWriteRequest,
   "reply-pr-write.json": readPrWriteReply,
   "reply-pr-drafts.json": readPrDraftList,
-  "pending-event-pr-updated.json": readEvent,
+  "event-pr-updated.json": readEvent,
 };

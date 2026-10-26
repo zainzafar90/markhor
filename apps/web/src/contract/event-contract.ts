@@ -23,7 +23,7 @@ import {
   type WaveFourEventBody,
 } from "./pull-request-event-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
-import { RESOLVE_ACTIONS, type ResolveAction } from "./reply-contract.ts";
+import { readRunBasicEvent, type RunBasicEventBody } from "./run-basic-event-contract.ts";
 import { readRunEndEvent, type RunEndEventBody } from "./run-end-contract.ts";
 import { readSteerEvent, type SteerEventBody } from "./steer-event-contract.ts";
 import { readToolEvent, type ToolEventBody } from "./tool-event-contract.ts";
@@ -40,18 +40,14 @@ export type EventBody =
   | { type: "message.bookmarked"; data: BookmarkChange }
   | { type: "checkpoint.captured"; data: CheckpointFacts }
   | { type: "command.accepted"; data: AcceptedCommand }
-  | { type: "command.resolved"; data: { action: ResolveAction } }
+  | RunBasicEventBody
   | SteerEventBody
-  | { type: "queue.paused" | "queue.resumed"; data: { reason: string } }
-  | { type: "run.started"; data: { native_session_id: string; model: string } }
-  | { type: "run.text" | "run.reasoning"; data: { block_id: string; text: string } }
   | ToolEventBody
   | ImportEventBody
   | { type: "run.usage"; data: Usage }
   | ContextEventBody
   | { type: "usage.limits_observed"; data: UsageLimits }
   | RunEndEventBody
-  | { type: "run.dispatch_unknown"; data: { reason: string } }
   | { type: "run.reconciled"; data: Reconciled }
   | { type: "run.approval_requested"; data: ApprovalRequested }
   | { type: "run.approval_resolved"; data: ApprovalResolved }
@@ -86,7 +82,6 @@ const ENVELOPE_KEYS = [
 
 function readBody(type: string, value: unknown): EventBody {
   const path = "event.data";
-  const exact = (keys: readonly string[]) => readExact(value, path, keys);
 
   switch (type) {
     case "conversation.created":
@@ -105,30 +100,19 @@ function readBody(type: string, value: unknown): EventBody {
     case "command.accepted": {
       return { type, data: readAcceptedCommand(value, path) };
     }
-    case "command.resolved": {
-      return { type, data: { action: exact(["action"]).oneOf("action", RESOLVE_ACTIONS) } };
-    }
     case "command.requeued":
     case "command.promoted":
     case "run.steer_delivered": {
       return readSteerEvent(type, value, path);
     }
+    case "command.resolved":
     case "queue.paused":
     case "queue.resumed":
-    case "run.dispatch_unknown": {
-      return { type, data: { reason: exact(["reason"]).str("reason") } };
-    }
-    case "run.started": {
-      const data = exact(["native_session_id", "model"]);
-      return {
-        type,
-        data: { native_session_id: data.str("native_session_id"), model: data.str("model") },
-      };
-    }
+    case "run.dispatch_unknown":
+    case "run.started":
     case "run.text":
     case "run.reasoning": {
-      const data = exact(["block_id", "text"]);
-      return { type, data: { block_id: data.str("block_id"), text: data.str("text") } };
+      return readRunBasicEvent(type, value, path);
     }
     case "run.tool_call":
     case "run.tool_result": {

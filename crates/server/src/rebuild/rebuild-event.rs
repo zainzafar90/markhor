@@ -11,18 +11,15 @@ use crate::op_error::OpError;
 use crate::project::chat::touch_project;
 use crate::queue::edit::apply_edit;
 use crate::queue::reorder::apply_moves;
-use crate::rebuild::blocks::{
-    EventRow, approval_block, compaction_block, end_block, notice_block, text_block,
-    tool_call_block, tool_result_block,
-};
+use crate::rebuild::blocks::{EventRow, compaction_block, text_block};
 use crate::rebuild::commands::{
-    ended_status, replay_accepted, replay_delivered, replay_promoted, replay_requeued,
+    replay_accepted, replay_delivered, replay_promoted, replay_requeued,
 };
-use crate::rebuild::questions::{answer_question, question_block};
+use crate::rebuild::event_run::replay_run_event;
 use crate::rebuild::quiet::is_quiet;
 use crate::rebuild::state::{
-    resolve_approval, set_command, set_controls, set_conversation, set_native_controls,
-    set_settings, set_title, touch_conversation,
+    set_command, set_controls, set_conversation, set_native_controls, set_settings, set_title,
+    touch_conversation,
 };
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
 use crate::rewind::{cut::settle_on_start, replay::replay_rewind_event};
@@ -148,57 +145,18 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
                 Some(&native_session_id.0),
             )
         }
-        Event::RunText { block_id, text } => {
-            text_block(conn, &row, block_id, "assistant_text", &text)
-        }
-        Event::RunReasoning { block_id, text } => {
-            text_block(conn, &row, block_id, "reasoning", &text)
-        }
-        Event::RunToolCall {
-            tool_id,
-            name,
-            input_preview,
-            input_blob_id,
-        } => tool_call_block(conn, &row, tool_id, name, input_preview, input_blob_id),
-        Event::RunToolResult {
-            tool_id,
-            is_error,
-            output_preview,
-            blob_id,
-        } => tool_result_block(conn, &row, tool_id, is_error, output_preview, blob_id),
-        Event::RunEnded {
-            status,
-            error,
-            reason,
-        } => {
-            set_command(conn, &row, ended_status(status), None)?;
-            end_block(conn, &row, status, error, reason)
-        }
-        Event::RunNotice {
-            block_id,
-            kind,
-            text,
-        } => notice_block(conn, &row, block_id, kind, text),
         Event::RunDispatchUnknown { .. } => {
             set_command(conn, &row, CommandStatus::DispatchUnknown, None)
         }
-        Event::RunApprovalRequested {
-            approval_id,
-            tool_name,
-            summary,
-        } => approval_block(conn, &row, approval_id, tool_name, summary),
-        Event::RunApprovalResolved {
-            approval_id,
-            status,
-        } => resolve_approval(conn, &row, approval_id, status),
-        Event::RunQuestionAsked {
-            question_id,
-            questions,
-        } => question_block(conn, &row, question_id, questions),
-        Event::RunQuestionAnswered {
-            question_id,
-            status,
-            answers,
-        } => answer_question(conn, &row, question_id, status, answers),
+        event @ (Event::RunText { .. }
+        | Event::RunReasoning { .. }
+        | Event::RunToolCall(_)
+        | Event::RunToolResult(_)
+        | Event::RunEnded { .. }
+        | Event::RunNotice { .. }
+        | Event::RunApprovalRequested { .. }
+        | Event::RunApprovalResolved { .. }
+        | Event::RunQuestionAsked { .. }
+        | Event::RunQuestionAnswered { .. }) => replay_run_event(conn, &row, event),
     }
 }

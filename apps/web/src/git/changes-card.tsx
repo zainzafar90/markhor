@@ -33,6 +33,7 @@ export function ChangesCard(props: {
   /* worktree chats keep their branch */
   canSwitch: boolean;
   onOpenDiff(): void;
+  onOpenPr(): void;
 }): ReactElement {
   const { load } = props;
 
@@ -78,6 +79,7 @@ export function ChangesCard(props: {
         online={props.online}
         bar={props.bar}
         canSwitch={props.canSwitch}
+        onOpenPr={props.onOpenPr}
       />
     </PanelCard>
   );
