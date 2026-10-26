@@ -56,6 +56,8 @@ pub mod question;
 pub mod recovery;
 #[path = "test-rewind.rs"]
 pub mod rewind;
+#[path = "test-schedule.rs"]
+pub mod schedule;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
 #[path = "test-schema-undo-attachments.rs"]

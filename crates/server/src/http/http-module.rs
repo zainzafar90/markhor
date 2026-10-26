@@ -58,6 +58,8 @@ pub mod read_routes;
 pub mod rewind_routes;
 #[path = "http-router.rs"]
 pub mod router;
+#[path = "schedule-routes.rs"]
+pub mod schedule_routes;
 #[path = "script-routes.rs"]
 pub mod script_routes;
 #[path = "settings-routes.rs"]
