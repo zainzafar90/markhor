@@ -10,6 +10,7 @@ use zenro_contract::reply::ErrorCode;
 use crate::dispatch::folder_identity::folder_identity;
 use crate::dispatch::folder_run_active::shares_folder;
 use crate::op_error::OpError;
+use crate::sync::poison_lock::lock;
 
 /* folders where a git action runs; the queue skips them */
 pub struct FolderLocks {
@@ -63,10 +64,7 @@ impl FolderLocks {
 
                 let mut held = self.lock();
 
-                if !held
-                    .iter()
-                    .any(|path| shares_folder(Path::new(path), Path::new(&folder)))
-                {
+                if !is_held(&held, Path::new(&folder)) {
                     held.insert(folder.to_owned());
 
                     return Ok(Some(FolderGuard {
@@ -82,14 +80,25 @@ impl FolderLocks {
         }
     }
 
+    /* the caller names the error when the holder outlasts `wait` */
+    pub async fn acquire_or(
+        self: &Arc<Self>,
+        folder: &str,
+        wait: Duration,
+        busy: impl FnOnce() -> OpError,
+    ) -> Result<FolderGuard, OpError> {
+        self.acquire(folder, wait).await?.ok_or_else(busy)
+    }
+
     pub async fn acquire_or_busy(
         self: &Arc<Self>,
         folder: &str,
         wait: Duration,
     ) -> Result<FolderGuard, OpError> {
-        self.acquire(folder, wait).await?.ok_or_else(|| {
+        self.acquire_or(folder, wait, || {
             OpError::rejected(ErrorCode::GitBusy, "another operation holds this folder")
         })
+        .await
     }
 
     /* runs `claim` only while no action holds the folder */
@@ -101,11 +110,7 @@ impl FolderLocks {
         let folder = folder_identity(Path::new(folder))?;
         let _turn = self.gate.lock().await;
 
-        if self
-            .lock()
-            .iter()
-            .any(|path| shares_folder(Path::new(path), &folder))
-        {
+        if is_held(&self.lock(), &folder) {
             return Ok(None);
         }
 
@@ -120,11 +125,13 @@ impl FolderLocks {
     }
 
     fn lock(&self) -> MutexGuard<'_, HashSet<String>> {
-        match self.held.lock() {
-            Ok(held) => held,
-            Err(poisoned) => poisoned.into_inner(),
-        }
+        lock(&self.held)
     }
+}
+
+fn is_held(held: &HashSet<String>, folder: &Path) -> bool {
+    held.iter()
+        .any(|path| shares_folder(Path::new(path), folder))
 }
 
 impl Drop for FolderGuard {

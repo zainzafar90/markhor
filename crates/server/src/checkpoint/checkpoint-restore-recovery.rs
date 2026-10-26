@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 use zenro_adapter_fake::Barriers;
 use zenro_contract::ids::ProjectId;
 
+use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;
-use crate::checkpoint::restore_guard::unavailable;
 use crate::checkpoint::restore_log::{RestoreRow, chat_place, restores_in};
 use crate::checkpoint::restore_scope::validate_scope;
 use crate::checkpoint::restore_steps::PUT_BACK_BUDGET;
@@ -77,7 +77,7 @@ impl Checkpoints {
         .await?;
 
         if !root.is_dir() {
-            return Err(unavailable(
+            return Err(checkpoint_unavailable(
                 "restore folder is gone; recovery is incomplete",
             ));
         }

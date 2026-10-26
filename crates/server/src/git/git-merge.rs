@@ -13,6 +13,7 @@ use crate::git::gh::require_gh;
 use crate::git::merge_method::{choose, flag, last_used, options_for, read_repo, remember};
 use crate::git::pr_target::find_target;
 use crate::git::progress::phase;
+use crate::git::reply::{action_reply, with_pr};
 use crate::git::repo::current_branch;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -146,16 +147,15 @@ async fn mark_merged(ctx: GitCtx<'_>, chat: &Chat, branch: &str) -> Result<(), O
 }
 
 fn reply(ctx: GitCtx<'_>, chat: &Chat, branch: &str, done: bool, pr: &PrSummary) -> GitActionReply {
-    GitActionReply {
-        environment_id: ctx.env(),
-        conversation_id: chat.id,
-        action: GitActionKind::Merge,
+    let reply = action_reply(
+        ctx.env(),
+        chat.id,
+        GitActionKind::Merge,
         done,
-        branch: Some(branch.to_owned()),
-        commit: None,
-        pr_url: Some(pr.url.clone()),
-        pr_number: Some(pr.number),
-    }
+        Some(branch.to_owned()),
+    );
+
+    with_pr(reply, pr.url.clone(), pr.number)
 }
 
 #[cfg(test)]

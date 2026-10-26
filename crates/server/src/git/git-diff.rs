@@ -61,15 +61,22 @@ pub async fn chat_diff(
 }
 
 async fn diff_files(dir: &Path, base: &str) -> Result<(Vec<DiffFile>, bool), OpError> {
-    let changed = parse_name_status(&raw(dir, &["diff", "-M", "--name-status", "-z", base]).await?);
-    let counts = parse_numstat(&raw(dir, &["diff", "-M", "--numstat", "-z", base]).await?);
-    let untracked = raw(dir, &["ls-files", "--others", "--exclude-standard", "-z"]).await?;
-    let untracked: Vec<&str> = untracked
+    let name_status_args = ["diff", "-M", "--name-status", "-z", base];
+    let numstat_args = ["diff", "-M", "--numstat", "-z", base];
+    let (name_status, numstat, untracked, sections) = tokio::try_join!(
+        raw(dir, &name_status_args),
+        raw(dir, &numstat_args),
+        raw(dir, &["ls-files", "--others", "--exclude-standard", "-z"]),
+        stream_patches(dir, base, DIFF_FILE_CAP),
+    )?;
+    let changed = parse_name_status(&name_status);
+    let counts = parse_numstat(&numstat);
+    let untracked: Vec<String> = untracked
         .split('\0')
         .filter(|path| !path.is_empty())
+        .map(str::to_owned)
         .collect();
     let truncated = changed.len() + untracked.len() > DIFF_FILE_CAP;
-    let sections = stream_patches(dir, base, DIFF_FILE_CAP).await?;
     let mut budget = PatchBudget::default();
     let changes = changed
         .into_iter()
@@ -81,9 +88,19 @@ async fn diff_files(dir: &Path, base: &str) -> Result<(Vec<DiffFile>, bool), OpE
         .collect();
     let mut files = tracked_files(changes, sections, &mut budget);
 
-    for path in untracked.into_iter().take(DIFF_FILE_CAP - files.len()) {
-        files.push(untracked_file(dir, path, &mut budget));
-    }
+    let room = DIFF_FILE_CAP - files.len();
+    let dir = dir.to_path_buf();
+    let added = tokio::task::spawn_blocking(move || {
+        untracked
+            .iter()
+            .take(room)
+            .map(|path| untracked_file(&dir, path, &mut budget))
+            .collect::<Vec<_>>()
+    })
+    .await
+    .map_err(|error| OpError::Persistence(format!("diff task failed: {error}")))?;
+
+    files.extend(added);
 
     Ok((files, truncated))
 }

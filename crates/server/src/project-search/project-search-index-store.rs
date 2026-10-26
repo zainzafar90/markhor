@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use tokio::sync::watch;
@@ -7,6 +7,7 @@ use tokio::sync::watch;
 use crate::project_search::index_build::{BuildFailed, build};
 use crate::project_search::index_entry::Index;
 use crate::project_search::index_state::{Live, Slot, State};
+use crate::sync::poison_lock::lock;
 
 const REAP_EVERY: Duration = Duration::from_secs(30);
 
@@ -24,7 +25,7 @@ pub struct IndexStore {
 
 impl IndexStore {
     fn state(&self) -> MutexGuard<'_, State> {
-        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+        lock(&self.state)
     }
 
     /* starts the build on first use */

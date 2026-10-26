@@ -125,6 +125,9 @@ mod scripts;
 #[path = "store/store-module.rs"]
 mod store;
 
+#[path = "sync/sync-module.rs"]
+mod sync;
+
 #[path = "todo/todo-module.rs"]
 mod todo;
 
