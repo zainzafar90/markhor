@@ -4,20 +4,12 @@ use std::time::Duration;
 use tokio::io::AsyncReadExt;
 
 use crate::git::command::{Tool, ToolError, kill_group, spawn};
+use crate::git::ls_files::LS_FILES;
 use crate::project::paths::WORKTREES_DIR;
 
 pub const MAX_PATHS: usize = 300_000;
 const MAX_LIST_BYTES: usize = 48 * 1024 * 1024;
 const LIST_LIMIT: Duration = Duration::from_secs(30);
-
-/* what a search scans: tracked plus untracked, ignores applied */
-const IN_REPO: &[&str] = &[
-    "ls-files",
-    "-z",
-    "--cached",
-    "--others",
-    "--exclude-standard",
-];
 
 /* an empty pattern lists every non-binary file; no listing command works outside a repo */
 const NO_REPO: &[&str] = &[
@@ -54,7 +46,7 @@ struct Listed {
 }
 
 pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
-    let listed = run(root, IN_REPO).await?;
+    let listed = run(root, LS_FILES).await?;
 
     if listed.success {
         return paths(&listed.stdout);
