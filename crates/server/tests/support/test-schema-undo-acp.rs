@@ -2,6 +2,7 @@ use rusqlite::Connection;
 
 /* v37: no acp harness and no agent column */
 pub fn undo_v38(conn: &Connection) {
+    crate::support::schema_undo_handoff::undo_v39(conn);
     let version: i64 = conn
         .query_row("PRAGMA schema_version", [], |row| row.get(0))
         .unwrap();

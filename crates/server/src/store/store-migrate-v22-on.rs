@@ -7,6 +7,7 @@ use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
 use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_groups::GROUPS_DDL;
+use crate::store::schema_handoff::{HANDOFF_BACKFILL, HANDOFF_DDL};
 use crate::store::schema_harness::allow_acp_harness;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
@@ -83,6 +84,11 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 37 {
         allow_acp_harness(conn)?;
+    }
+
+    if from <= 38 {
+        conn.execute_batch(HANDOFF_DDL)?;
+        conn.execute_batch(HANDOFF_BACKFILL)?;
     }
 
     Ok(())
