@@ -18,10 +18,8 @@ mod command;
 mod composer;
 #[path = "conversation/conversation-module.rs"]
 mod conversation;
-
 #[path = "dispatch/dispatch-module.rs"]
 mod dispatch;
-
 #[path = "history/history-module.rs"]
 mod history;
 
