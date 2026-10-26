@@ -24,9 +24,19 @@ export const GROUPS = [
   "agents",
   "preview",
   "mcp",
+  "shortcuts",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
+
+/* a browser and the web build, no Zenro server */
+export const WEB_GROUPS = ["shortcuts"] as const;
+
+export type WebGroup = (typeof WEB_GROUPS)[number];
+
+export function isWebGroup(group: Group): group is WebGroup {
+  return WEB_GROUPS.some((name) => name === group);
+}
 
 export const NO_BROWSER_GROUPS: readonly Group[] = [
   "checkpoints",
