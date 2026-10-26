@@ -1,10 +1,20 @@
-import { Fragment, useEffect, useMemo, useRef, type ReactElement, type RefObject } from "react";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactElement,
+  type Ref,
+  type RefObject,
+} from "react";
 
 import type { FileText } from "../contract/folder-files-contract.ts";
 import { CodeLines } from "../markdown/markdown-code-view.tsx";
+import type { CodeLine } from "../markdown/markdown-tree.ts";
 import { highlightLines } from "../markdown/markdown-highlight.ts";
 import { fileLanguage } from "./file-items.ts";
-import { hitRange, hitSeparators, lineNote } from "./file-viewer-lines.ts";
+import { hitRange, hitSeparators, lineNote, type HitRange } from "./file-viewer-lines.ts";
+import { isPlainText, lineCountOf, splitAtLines } from "./file-viewer-plain.ts";
 
 /* centre the hit once the dialog has its size */
 function useScrollToHit(hit: boolean): {
@@ -34,20 +44,64 @@ function useScrollToHit(hit: boolean): {
   return { box, mark };
 }
 
+function plainContent(text: string, range: HitRange | null, mark: Ref<HTMLElement>): ReactElement {
+  if (range === null) {
+    return <>{text}</>;
+  }
+
+  const { before, hit, after } = splitAtLines(text, range);
+
+  return (
+    <>
+      {before}
+      <span className="file-hit" ref={mark}>
+        {hit}
+      </span>
+      {after}
+    </>
+  );
+}
+
+function toneContent(
+  lines: readonly CodeLine[],
+  range: HitRange | null,
+  mark: Ref<HTMLElement>,
+): ReactElement {
+  if (range === null) {
+    return <CodeLines lines={lines} />;
+  }
+
+  const gaps = hitSeparators(lines.length, range);
+
+  return (
+    <Fragment>
+      <CodeLines lines={lines.slice(0, range.first)} />
+      {gaps.before && "\n"}
+      <span className="file-hit" ref={mark}>
+        <CodeLines lines={lines.slice(range.first, range.last + 1)} />
+      </span>
+      {gaps.after && "\n"}
+      <CodeLines lines={lines.slice(range.last + 1)} />
+    </Fragment>
+  );
+}
+
 export function FileBody(props: {
   file: FileText;
   line: number | null;
   endLine: number | null;
 }): ReactElement {
   const { file, line, endLine } = props;
+  const language = fileLanguage(file.path);
+  const plain = isPlainText(file.text, language);
   const lines = useMemo(
-    () => highlightLines(file.text, fileLanguage(file.path)),
-    [file.text, file.path],
+    () => (plain ? [] : highlightLines(file.text, language)),
+    [plain, file.text, language],
   );
-  const range = hitRange(lines.length, line, endLine);
+  const total = plain ? lineCountOf(file.text) : lines.length;
+  const range = hitRange(total, line, endLine);
   const { box, mark } = useScrollToHit(range !== null);
-  const note = lineNote(line, lines.length, file.truncated);
-  const gaps = range === null ? null : hitSeparators(lines.length, range);
+  const note = lineNote(line, total, file.truncated);
 
   return (
     <>
@@ -65,19 +119,7 @@ export function FileBody(props: {
       <figure className="md-code file-viewer-code" ref={box}>
         <pre className="md-code-pre">
           <code>
-            {range === null ? (
-              <CodeLines lines={lines} />
-            ) : (
-              <Fragment>
-                <CodeLines lines={lines.slice(0, range.first)} />
-                {gaps?.before && "\n"}
-                <span className="file-hit" ref={mark}>
-                  <CodeLines lines={lines.slice(range.first, range.last + 1)} />
-                </span>
-                {gaps?.after && "\n"}
-                <CodeLines lines={lines.slice(range.last + 1)} />
-              </Fragment>
-            )}
+            {plain ? plainContent(file.text, range, mark) : toneContent(lines, range, mark)}
           </code>
         </pre>
       </figure>

@@ -1,8 +1,8 @@
-.modal-wide:has(.file-viewer-code) {
+.modal-wide:has(.file-viewer-actions) {
   width: min(100% - 2 * var(--space-4), 920px);
 }
 
-.modal-wide:has(.file-viewer-code) .modal-head h2 {
+.modal-wide:has(.file-viewer-actions) .modal-head h2 {
   overflow: hidden;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
@@ -27,7 +27,7 @@
 }
 
 @media (max-width: 640px) {
-  .modal-wide:has(.file-viewer-code) {
+  .modal-wide:has(.file-viewer-actions) {
     width: 100%;
   }
 }

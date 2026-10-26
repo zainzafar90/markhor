@@ -17,6 +17,7 @@ export function SessionPanel(props: {
   conversationId: string;
   workspace: ChatWorkspace;
   onOpenDiff(): void;
+  onOpenFiles(): void;
   onClose(): void;
 }): ReactElement {
   const session = useAppSession();
@@ -43,6 +44,9 @@ export function SessionPanel(props: {
     <aside className="session-panel" aria-label="Session">
       <header className="session-panel-head">
         <h2 className="label">Session</h2>
+        <button type="button" className="button small" onClick={props.onOpenFiles}>
+          Files
+        </button>
         <button
           type="button"
           className="icon-button"

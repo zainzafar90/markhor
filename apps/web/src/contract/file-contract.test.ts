@@ -51,6 +51,19 @@ test("an image over the 8 MiB cap is refused", () => {
   assert.equal(parseWith(readFileImage, image).ok, false);
 });
 
+test("an image that under-declares its size is refused", () => {
+  const image = { ...fixture("reply-file-image"), size: 1 };
+
+  assert.equal(parseWith(readFileImage, image).ok, false);
+});
+
+test("an image whose real bytes pass the cap is refused whatever it declares", () => {
+  const data = Buffer.alloc(8 * 1024 * 1024 + 3).toString("base64");
+  const image = { ...fixture("reply-file-image"), size: 70, data };
+
+  assert.equal(parseWith(readFileImage, image).ok, false);
+});
+
 test("an image with data that is not base64 is refused", () => {
   const image = { ...fixture("reply-file-image"), data: "not base64!" };
 
