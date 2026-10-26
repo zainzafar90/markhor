@@ -68,7 +68,7 @@ export function scopesOverlap(a: Scope, b: Scope): boolean {
   return a === b || a === "global" || b === "global";
 }
 
-export function actionById(id: ActionId): Action | undefined {
+export function actionById(id: string): Action | undefined {
   return ACTIONS.find((action) => action.id === id);
 }
 
