@@ -10,6 +10,8 @@ export type InputWrite = { seq: number; data: Uint8Array };
 export type InputQueue = {
   clientId: string;
   nextSeq: number;
+  /* total bytes in writes */
+  bytes: number;
   writes: readonly InputWrite[];
 };
 
@@ -20,15 +22,11 @@ export type Settled =
   | { kind: "restarted"; queue: InputQueue };
 
 export function createInputQueue(clientId: string = uuidV7()): InputQueue {
-  return { clientId, nextSeq: 0, writes: [] };
-}
-
-function queuedBytes(queue: InputQueue): number {
-  return queue.writes.reduce((total, write) => total + write.data.length, 0);
+  return { clientId, nextSeq: 0, bytes: 0, writes: [] };
 }
 
 export function enqueueInput(queue: InputQueue, bytes: Uint8Array): Enqueued {
-  if (queuedBytes(queue) + bytes.length > MAX_QUEUED_BYTES) {
+  if (queue.bytes + bytes.length > MAX_QUEUED_BYTES) {
     return { kind: "full" };
   }
 
@@ -40,7 +38,10 @@ export function enqueueInput(queue: InputQueue, bytes: Uint8Array): Enqueued {
     nextSeq += 1;
   }
 
-  return { kind: "queued", queue: { ...queue, nextSeq, writes } };
+  return {
+    kind: "queued",
+    queue: { ...queue, nextSeq, bytes: queue.bytes + bytes.length, writes },
+  };
 }
 
 /* the same write stays first until the server acknowledges it */
@@ -51,7 +52,7 @@ export function nextWrite(queue: InputQueue): InputWrite | null {
 function restart(queue: InputQueue): InputQueue {
   const writes = queue.writes.map((write, at) => ({ seq: at, data: write.data }));
 
-  return { clientId: uuidV7(), nextSeq: writes.length, writes };
+  return { clientId: uuidV7(), nextSeq: writes.length, bytes: queue.bytes, writes };
 }
 
 export function settleReply(
@@ -66,6 +67,45 @@ export function settleReply(
   }
 
   const writes = queue.writes.filter((write) => write.seq >= reply.next_seq);
+  const dropped = queue.writes.length - writes.length;
 
-  return { kind: "continue", queue: { ...queue, writes } };
+  if (dropped === 0) {
+    return { kind: "continue", queue };
+  }
+
+  const kept = queue.bytes - sizeOf(queue.writes.slice(0, dropped));
+
+  return { kind: "continue", queue: coalesce({ ...queue, bytes: kept, writes }) };
+}
+
+function sizeOf(writes: readonly InputWrite[]): number {
+  return writes.reduce((total, write) => total + write.data.length, 0);
+}
+
+/* after an ack nothing left was sent yet, so it may merge and renumber */
+function coalesce(queue: InputQueue): InputQueue {
+  const first = queue.writes[0];
+
+  if (first === undefined || queue.writes.length < 2) {
+    return queue;
+  }
+
+  const joined = new Uint8Array(queue.bytes);
+  let at = 0;
+
+  for (const write of queue.writes) {
+    joined.set(write.data, at);
+    at += write.data.length;
+  }
+
+  const writes: InputWrite[] = [];
+
+  for (let from = 0; from < joined.length; from += MAX_WRITE_BYTES) {
+    writes.push({
+      seq: first.seq + writes.length,
+      data: joined.slice(from, from + MAX_WRITE_BYTES),
+    });
+  }
+
+  return { ...queue, nextSeq: first.seq + writes.length, writes };
 }
