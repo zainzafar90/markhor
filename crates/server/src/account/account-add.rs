@@ -3,7 +3,6 @@ use std::path::PathBuf;
 use zenro_contract::account::{AccountView, AddAccountRequest, config_env_var};
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::AccountId;
-use zenro_contract::reply::ErrorCode;
 
 use crate::account::folder::{check_existing_live, create_owned, owned_folder};
 use crate::account::label::clean_label;
@@ -14,7 +13,7 @@ use crate::journal::append::now;
 use crate::op_error::OpError;
 
 impl Accounts {
-    fn require_supported(&self, harness: Harness) -> Result<(), OpError> {
+    fn require_supported(harness: Harness) -> Result<(), OpError> {
         if config_env_var(harness).is_none() || spec_of(harness).is_none() {
             return Err(OpError::invalid(format!(
                 "{} has no accounts yet",
@@ -22,13 +21,7 @@ impl Accounts {
             )));
         }
 
-        match self.adapters.get(harness) {
-            Some(_) => Ok(()),
-            None => Err(OpError::rejected(
-                ErrorCode::Unsupported,
-                format!("{} is not enabled on this server", harness.as_str()),
-            )),
-        }
+        Ok(())
     }
 
     /* the folder: the user's own, or an empty one made after the row */
@@ -49,7 +42,7 @@ impl Accounts {
     pub async fn add(&self, request: AddAccountRequest) -> Result<AccountView, OpError> {
         let label = clean_label(&request.label)?;
 
-        self.require_supported(request.harness)?;
+        Self::require_supported(request.harness)?;
 
         let id = AccountId::new_v7();
         let (folder, owned) = self.folder_for(&request, id).await?;
