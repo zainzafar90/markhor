@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
-import { staleKeys } from "./env-invalidation.ts";
+import { gitActionStaleKeys, staleKeys } from "./env-invalidation.ts";
 
 function event(body: EventBody): ZenroEvent {
   return {
@@ -21,12 +21,12 @@ test("a reconnect refreshes everything of that environment only", () => {
   assert.deepEqual(staleKeys("mac", null), [["env", "mac"]]);
 });
 
-test("undoing a rewind refreshes turn diff scopes, patches and timeline previews", () => {
+test("undoing a rewind refreshes turn diff scopes and timeline previews, not patches", () => {
   const body = event({ type: "conversation.rewind_undone", data: { rewind_id: "r" } });
   const keys = staleKeys("vps", { ...body, conversation_id: "c1" });
 
   assert.ok(keys.some((key) => key.join("/") === "env/vps/turn-diffs/c1"));
-  assert.ok(keys.some((key) => key.join("/") === "env/vps/turn-patches/c1"));
+  assert.ok(!keys.some((key) => key[2] === "turn-patches"));
   assert.ok(keys.some((key) => key.join("/") === "env/vps/timeline/c1"));
 });
 
@@ -62,4 +62,29 @@ test("a run that never ends still refreshes its chat's usage on start and unknow
 
     assert.ok(keys.some((key) => key.join("/") === "env/vps/chat-usage/c1"));
   }
+});
+
+test("events that leave the chat list alone do not refresh it", () => {
+  const events = [
+    event({ type: "message.bookmarked", data: { block_id: "b", bookmarked: true } }),
+    event({ type: "git.progress", data: { action: "push", phase: "push", state: "started" } }),
+  ];
+
+  for (const body of events) {
+    const keys = staleKeys("vps", { ...body, conversation_id: "c1" });
+
+    assert.ok(!keys.some((key) => key[2] === "conversations"));
+  }
+});
+
+test("a git action refreshes git data only", () => {
+  const keys = gitActionStaleKeys("vps").map((key) => key.join("/"));
+
+  assert.deepEqual(keys, [
+    "env/vps/worktrees",
+    "env/vps/diff",
+    "env/vps/git-status",
+    "env/vps/archived",
+    "env/vps/git-refresh",
+  ]);
 });
