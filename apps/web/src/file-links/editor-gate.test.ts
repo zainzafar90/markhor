@@ -6,7 +6,16 @@ import type { FileText } from "../contract/folder-files-contract.ts";
 import type { ErrorCode } from "../contract/reply-contract.ts";
 import { checkInsideFolder } from "./editor-gate.ts";
 
-const FILE: FileText = { environment_id: "e", path: "a.ts", size: 1, text: "x", truncated: false };
+const FILE: FileText = {
+  environment_id: "e",
+  root_id: null,
+  path: "a.ts",
+  size: 1,
+  text: "x",
+  truncated: false,
+  exact: null,
+  edit: { kind: "read_only", reason: "edits_disabled" },
+};
 
 function rejected(code: ErrorCode): ApiResult<FileText> {
   return {

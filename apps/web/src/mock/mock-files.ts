@@ -80,6 +80,7 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
         return ok(200, {
           environment_id: env,
           root: chat.cwd,
+          root_id: null,
           source: "git",
           files,
           truncated: false,
@@ -96,7 +97,16 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
 
         const text = sample(path);
 
-        return ok(200, { environment_id: env, path, size: text.length, text, truncated: false });
+        return ok(200, {
+          environment_id: env,
+          root_id: null,
+          path,
+          size: text.length,
+          text,
+          truncated: false,
+          exact: null,
+          edit: { kind: "read_only", reason: "edits_disabled" },
+        });
       }),
   };
 }

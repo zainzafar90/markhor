@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { parseWith } from "./contract-reader.ts";
+import { readEvent } from "./event-contract.ts";
+import { readErrorReply } from "./reply-contract.ts";
+import { readPrDetail } from "./pull-request-detail-contract.ts";
+import { readPrWriteRequest } from "./pull-request-write-contract.ts";
+
+const DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
+
+function fixture(name: string): Record<string, unknown> {
+  const value: unknown = JSON.parse(readFileSync(new URL(`${name}.json`, DIR), "utf8"));
+
+  assert.ok(typeof value === "object" && value !== null && !Array.isArray(value));
+
+  return Object.fromEntries(Object.entries(value));
+}
+
+function replaceAt(root: unknown, keys: string[], value: unknown): void {
+  let node = root;
+
+  for (const key of keys.slice(0, -1)) {
+    node = typeof node === "object" && node !== null ? Reflect.get(node, key) : undefined;
+  }
+
+  const last = keys.at(-1);
+
+  assert.ok(typeof node === "object" && node !== null && last !== undefined);
+  Reflect.set(node, last, value);
+}
+
+test("a failed section keeps the other sections readable", () => {
+  const detail = readPrDetail(fixture("reply-pr-detail-degraded"));
+
+  assert.equal(detail.checks.state, "failed");
+  assert.equal(detail.conversation.state, "failed");
+  assert.equal(detail.files.state, "ready");
+});
+
+test("a rate limited section carries the reset time", () => {
+  const detail = readPrDetail(fixture("reply-pr-detail-degraded"));
+
+  assert.deepEqual(detail.checks.data, {
+    class: "gh_rate_limited",
+    reset_at: "2026-10-26T09:15:00Z",
+  });
+});
+
+test("a section with an unknown state is refused, not shown as empty", () => {
+  const detail = { ...fixture("reply-pr-detail"), files: { state: "empty", data: null } };
+
+  assert.equal(parseWith(readPrDetail, detail).ok, false);
+});
+
+test("a cut that shows more than the total is refused", () => {
+  const detail = fixture("reply-pr-detail-degraded");
+
+  replaceAt(detail, ["files", "data", "cut"], { shown: 9, total: 3 });
+
+  assert.equal(parseWith(readPrDetail, detail).ok, false);
+});
+
+test("a write kind outside the contract is refused", () => {
+  const request = { ...fixture("pr-write-comment"), write: { kind: "merge" } };
+
+  assert.equal(parseWith(readPrWriteRequest, request).ok, false);
+});
+
+test("a rerun carries no fields beyond its kind", () => {
+  const rerun = fixture("pr-write-rerun");
+  const extra = { ...rerun, write: { kind: "rerun", force: true } };
+
+  assert.equal(parseWith(readPrWriteRequest, rerun).ok, true);
+  assert.equal(parseWith(readPrWriteRequest, extra).ok, false);
+});
+
+test("the rate limit error keeps its reset time", () => {
+  const reply = readErrorReply(fixture("reply-error-gh-rate-limited"));
+
+  assert.equal(reply.reset_at, "2026-10-26T09:15:00Z");
+});
+
+test("pr.updated names the repo, number and parts to re-read", () => {
+  const event = readEvent(fixture("event-pr-updated"));
+
+  assert.equal(event.type, "pr.updated");
+  assert.deepEqual(event.type === "pr.updated" ? event.data.parts : [], ["conversation", "checks"]);
+});
