@@ -19,10 +19,11 @@ pub async fn post_pair(
     let env = app.environment_id();
 
     if let Admission::Limited { retry_after_secs } = app.pair_limiter.check() {
-        let mut error = ApiError::new(Some(env), ErrorCode::RateLimited, "too many pairings");
-        error.retry_after_secs = Some(retry_after_secs);
-
-        return Err(error);
+        return Err(ApiError::rate_limited(
+            env,
+            "too many pairings",
+            retry_after_secs,
+        ));
     }
 
     let Json(claim) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
@@ -50,9 +51,8 @@ pub async fn post_pair(
         Err(error) => {
             tracing::error!(%error, "pairing failed");
 
-            Err(ApiError::new(
-                Some(env),
-                ErrorCode::PersistenceFailed,
+            Err(ApiError::persistence(
+                env,
                 "pairing was not stored; try the link again",
             ))
         }

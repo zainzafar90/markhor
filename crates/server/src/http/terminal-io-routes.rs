@@ -122,13 +122,11 @@ fn input_error(env: EnvironmentId, error: InputError) -> ApiError {
             ApiError::invalid(env, "client_id must be 1 to 64 plain characters")
         }
         InputError::TooLarge => ApiError::invalid(env, "one write is at most 64 KiB"),
-        InputError::Limited { retry_after_ms } => {
-            let mut limited = known(ErrorCode::RateLimited, "terminal input is too fast");
-
-            limited.retry_after_secs = Some(retry_after_ms.div_ceil(1000).max(1));
-
-            limited
-        }
+        InputError::Limited { retry_after_ms } => ApiError::rate_limited(
+            env,
+            "terminal input is too fast",
+            retry_after_ms.div_ceil(1000).max(1),
+        ),
         InputError::TooManyClients => {
             known(ErrorCode::TerminalLimit, "too many devices are typing here")
         }
@@ -160,7 +158,7 @@ pub async fn post_resize(
         .map_err(|error| {
             tracing::error!(%error, "terminal resize failed");
 
-            ApiError::new(Some(env), ErrorCode::PersistenceFailed, "resize failed")
+            ApiError::persistence(env, "resize failed")
         })?;
 
     Ok(Json(OkReply {

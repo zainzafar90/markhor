@@ -55,7 +55,7 @@ fn access_reply(app: &App, owner: &DeviceOwner) -> Result<TerminalAccess, ApiErr
         TerminalPermission::Allowed => list_devices(&app.data_dir).map_err(|error| {
             tracing::error!(%error, "cannot list devices");
 
-            ApiError::new(Some(env), ErrorCode::PersistenceFailed, "retry")
+            ApiError::persistence(env, "retry")
         })?,
         _ => Vec::new(),
     };
@@ -99,7 +99,7 @@ async fn post_device(
     .map_err(|error| {
         tracing::error!(%error, "cannot save the terminal switch");
 
-        ApiError::new(Some(env), ErrorCode::PersistenceFailed, "not saved; retry")
+        ApiError::persistence(env, "not saved; retry")
     })?;
 
     if !found {

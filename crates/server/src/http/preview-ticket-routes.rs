@@ -41,23 +41,12 @@ fn ticket_error(env: EnvironmentId, error: TicketError) -> ApiError {
     match error {
         TicketError::NoSuchSlot => slot_gone(env),
         TicketError::TooMany => {
-            let mut busy = ApiError::new(
-                Some(env),
-                ErrorCode::RateLimited,
-                "too many sign-ins are waiting; retry shortly",
-            );
-
-            busy.retry_after_secs = Some(5);
-            busy
+            ApiError::rate_limited(env, "too many sign-ins are waiting; retry shortly", 5)
         }
         TicketError::Failed(reason) => {
             tracing::error!(%reason, "cannot issue a preview ticket");
 
-            ApiError::new(
-                Some(env),
-                ErrorCode::PersistenceFailed,
-                "cannot sign in to the preview right now; retry",
-            )
+            ApiError::persistence(env, "cannot sign in to the preview right now; retry")
         }
     }
 }
