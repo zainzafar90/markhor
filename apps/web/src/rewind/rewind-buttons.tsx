@@ -6,7 +6,7 @@ import type { Block } from "../contract/block-contract.ts";
 import { useFlash } from "../markdown/use-flash.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import { canRewindTo } from "./rewind-choices.ts";
+import { canForkFrom, canRewindTo } from "./rewind-choices.ts";
 import { RewindDialog } from "./rewind-dialog.tsx";
 import { useChatGate } from "./use-chat-gate.ts";
 import { useForkChat } from "./use-fork-chat.ts";
@@ -39,6 +39,8 @@ export function RewindForkButtons(props: {
   }
 
   const blocked = gate;
+  const forkBlocked =
+    gate ?? (canForkFrom(block) ? null : "Resolve this turn's unknown outcome before forking");
 
   return (
     <>
@@ -56,10 +58,10 @@ export function RewindForkButtons(props: {
         type="button"
         className="message-row-button"
         aria-label="Fork from here"
-        aria-disabled={blocked !== null || undefined}
+        aria-disabled={forkBlocked !== null || undefined}
         aria-busy={fork.action.kind === "working" || undefined}
-        title={blocked ?? "Fork from here"}
-        onClick={() => (blocked === null ? fork.start() : say(blocked))}
+        title={forkBlocked ?? "Fork from here"}
+        onClick={() => (forkBlocked === null ? fork.start() : say(forkBlocked))}
       >
         <BranchIcon size={14} />
       </button>

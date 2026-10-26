@@ -6,6 +6,7 @@ use zenro_adapter_fake::Barriers;
 use zenro_contract::ids::ProjectId;
 use zenro_contract::worktree::WorktreeList;
 
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::op_error::OpError;
 use crate::project::row::find_project;
 use crate::store::handle::Store;
@@ -19,6 +20,7 @@ const GIT_PARALLEL: usize = 8;
 pub async fn list_worktrees(
     store: &Store,
     barriers: &Arc<Barriers>,
+    folders: &Arc<FolderLocks>,
     project_id: Option<ProjectId>,
 ) -> Result<WorktreeList, OpError> {
     let untracked = match project_id {
@@ -29,7 +31,14 @@ pub async fn list_worktrees(
                 .ok_or_else(|| OpError::not_found("project not found"))?
                 .project;
 
-            reconcile_project(store, barriers, project_id, Path::new(&project.path)).await?
+            reconcile_project(
+                store,
+                barriers,
+                folders,
+                project_id,
+                Path::new(&project.path),
+            )
+            .await?
         }
         None => Vec::new(),
     };

@@ -69,17 +69,27 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
             continue;
         }
 
+        ctx.barriers.reach(Point::BeforeClaimAdmission).await;
+
         let run_id = RunId::new_v7();
         let interrupt = ctx.active_runs.register(run_id);
-        let claim = ctx
-            .store
-            .write(move |tx| claim_next(tx, conversation_id, run_id));
+        let claim = async {
+            if ctx.recovering.holds(conversation_id) {
+                return Ok(None);
+            }
+
+            ctx.store
+                .write(move |tx| claim_next(tx, conversation_id, run_id))
+                .await
+        };
         let Some(claimed) = ctx.folder_locks.claim_unless_held(&folder, claim).await else {
             /* a git action holds the folder; its release wakes us */
             ctx.active_runs.remove(run_id);
 
             continue;
         };
+
+        ctx.barriers.reach(Point::AfterClaimAdmission).await;
 
         match claimed {
             Ok(Some(claim)) => {

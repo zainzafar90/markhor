@@ -37,6 +37,8 @@ mod restore_log;
 mod restore_place;
 #[path = "checkpoint-restore-plan.rs"]
 mod restore_plan;
+#[path = "checkpoint-restore-purpose.rs"]
+pub(crate) mod restore_purpose;
 #[path = "checkpoint-restore-recovery.rs"]
 mod restore_recovery;
 #[cfg(test)]

@@ -2,8 +2,6 @@
 pub mod apply;
 #[path = "rewind-cut.rs"]
 pub mod cut;
-#[path = "rewind-files.rs"]
-pub mod files;
 #[path = "rewind-fork.rs"]
 pub mod fork;
 #[path = "rewind-fork-copy.rs"]
@@ -28,6 +26,8 @@ pub mod reply;
 pub mod rows;
 #[path = "rewind-service.rs"]
 pub mod service;
+#[path = "rewind-settlement.rs"]
+pub mod settlement;
 #[path = "rewind-turns.rs"]
 pub mod turns;
 #[path = "rewind-undo.rs"]

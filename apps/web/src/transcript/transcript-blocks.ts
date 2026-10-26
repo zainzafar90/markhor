@@ -1,7 +1,7 @@
 import type { Block } from "../contract/block-contract.ts";
 import { createActivityIndex, type ActivityView } from "./activity-index.ts";
 import { byOrdinal, byPlacement, placementChanged } from "./transcript-block-order.ts";
-import { blocksFrom, newestUserOrdinal } from "./transcript-block-scan.ts";
+import { blocksFrom, newestAwaiting, newestUserOrdinal } from "./transcript-block-scan.ts";
 import { createRewoundIndex } from "./transcript-rewound-index.ts";
 import { createTurnIndex } from "./transcript-turn-index.ts";
 
@@ -17,6 +17,7 @@ export type BlockIndex = {
   rewoundBy(rewindId: string): readonly Block[];
   rewoundIds(): ReadonlySet<string>;
   subscribeRewound(listener: Listener): () => void;
+  notifyRewound(): void;
   newestAwaiting(): string | null;
   newestPrompt(): Extract<Block, { kind: "user_text" }> | null;
   activity(runId: string | null): ActivityView;
@@ -80,18 +81,6 @@ export function createBlockIndex(): BlockIndex {
     }
   }
 
-  function newestAwaiting(): string | null {
-    let newest: [string, number] | null = null;
-
-    for (const entry of awaiting) {
-      if (newest === null || entry[1] > newest[1]) {
-        newest = entry;
-      }
-    }
-
-    return newest?.[0] ?? null;
-  }
-
   return {
     get: (blockId) => blocks.get(blockId),
     order: () => order,
@@ -101,7 +90,8 @@ export function createBlockIndex(): BlockIndex {
     newestUserOrdinal: () => newestUserOrdinal(blocks),
     rewoundIds: rewinds.ids,
     subscribeRewound: rewinds.subscribe,
-    newestAwaiting,
+    notifyRewound: () => rewinds.notify("rewind"),
+    newestAwaiting: () => newestAwaiting(awaiting),
     newestPrompt: turns.newest,
     activity: activity.read,
     upsert(changed) {

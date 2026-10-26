@@ -34,7 +34,7 @@ pub async fn get_worktrees(
         Some(text) => Some(ProjectId(parse_id(env, text)?)),
     };
 
-    list_worktrees(&app.store, &app.barriers, project_id)
+    list_worktrees(&app.store, &app.barriers, &app.folder_locks, project_id)
         .await
         .map(Json)
         .map_err(|error| ApiError::from_op(env, error))
@@ -46,7 +46,14 @@ pub async fn post_worktree_remove(
 ) -> Reply<RemoveWorktreeReply> {
     let env = app.environment_id();
     let worktree_id = WorktreeId(parse_id(env, &worktree_id)?);
-    let result = remove_worktree(&app.store, &app.barriers, worktree_id, Rules::Manual).await;
+    let result = remove_worktree(
+        &app.store,
+        &app.barriers,
+        &app.folder_locks,
+        worktree_id,
+        Rules::Manual,
+    )
+    .await;
 
     match &result {
         Ok(removal) => tracing::info!(%worktree_id, outcome = ?removal.outcome, "worktree remove"),
@@ -72,9 +79,15 @@ pub async fn post_archive(
     let env = app.environment_id();
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let reply = archive_conversation(&app.store, &app.barriers, conversation_id, body)
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
+    let reply = archive_conversation(
+        &app.store,
+        &app.barriers,
+        &app.folder_locks,
+        conversation_id,
+        body,
+    )
+    .await
+    .map_err(|error| ApiError::from_op(env, error))?;
 
     app.warm.release(conversation_id, None).await;
     tracing::info!(%conversation_id, replayed = reply.replayed, "conversation archived");

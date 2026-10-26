@@ -68,6 +68,8 @@ pub mod schema_undo_merge_methods;
 pub mod schema_undo_push_owners;
 #[path = "test-schema-undo-recent.rs"]
 pub mod schema_undo_recent;
+#[path = "test-schema-undo-rewind-settlement.rs"]
+pub mod schema_undo_rewind_settlement;
 #[path = "test-schema-undo-rewinds.rs"]
 pub mod schema_undo_rewinds;
 #[path = "test-schema-undo-shared.rs"]

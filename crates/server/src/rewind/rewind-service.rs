@@ -6,6 +6,7 @@ use zenro_contract::ids::ConversationId;
 
 use crate::adapter_select::Adapters;
 use crate::checkpoint::Checkpoints;
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -19,6 +20,7 @@ pub struct Rewinds {
     pub checkpoints: Checkpoints,
     pub warm: Arc<WarmChats>,
     pub recovering: Arc<Recovering>,
+    pub folders: Arc<FolderLocks>,
     pub scheduler: Arc<Notify>,
     pub barriers: Arc<Barriers>,
 }
@@ -30,8 +32,14 @@ pub struct Hold<'a> {
 }
 
 impl Rewinds {
-    pub fn hold(&self, chat: ConversationId) -> Result<Hold<'_>, OpError> {
-        if !self.recovering.try_hold(chat) {
+    /* the gate alone; blocked folders only stop file restores */
+    pub async fn hold(&self, chat: ConversationId) -> Result<Hold<'_>, OpError> {
+        let held = self
+            .folders
+            .in_turn(async { self.recovering.try_hold(chat) })
+            .await;
+
+        if !held {
             return Err(OpError::rejected(
                 zenro_contract::reply::ErrorCode::RunActive,
                 "This chat is busy; try again in a moment",
