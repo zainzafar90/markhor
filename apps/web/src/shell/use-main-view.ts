@@ -5,10 +5,11 @@ export type MainView =
   | { kind: "worktrees"; envKey: string; projectId: string | null }
   | { kind: "usage"; envKey: string }
   | { kind: "schedule"; envKey: string }
+  | { kind: "compare"; envKey: string; groupId: string }
   | { kind: "prs"; envKey: string; projectId: string }
   | { kind: "archived" };
 
-export const VIEW_PARAMS = ["view", "env", "project"] as const;
+export const VIEW_PARAMS = ["view", "env", "project", "group"] as const;
 
 function subscribe(listener: () => void): () => void {
   window.addEventListener("popstate", listener);
@@ -23,7 +24,7 @@ function readParams(): string {
 }
 
 export function parseMainView(joined: string): MainView {
-  const [view = "", env = "", project = ""] = joined.split("\n");
+  const [view = "", env = "", project = "", group = ""] = joined.split("\n");
 
   if (view === "worktrees" && env !== "") {
     return { kind: "worktrees", envKey: env, projectId: project === "" ? null : project };
@@ -39,6 +40,10 @@ export function parseMainView(joined: string): MainView {
 
   if (view === "schedule" && env !== "") {
     return { kind: "schedule", envKey: env };
+  }
+
+  if (view === "compare" && env !== "" && group !== "") {
+    return { kind: "compare", envKey: env, groupId: group };
   }
 
   return view === "archived" ? { kind: "archived" } : { kind: "chat" };
@@ -62,6 +67,7 @@ export function useMainView(): [MainView, (view: MainView) => void] {
       next.kind === "worktrees" ||
       next.kind === "usage" ||
       next.kind === "schedule" ||
+      next.kind === "compare" ||
       next.kind === "prs"
     ) {
       params.set("env", next.envKey);
@@ -69,6 +75,10 @@ export function useMainView(): [MainView, (view: MainView) => void] {
 
     if (next.kind === "prs") {
       params.set("project", next.projectId);
+    }
+
+    if (next.kind === "compare") {
+      params.set("group", next.groupId);
     }
 
     if (next.kind === "worktrees" && next.projectId !== null) {

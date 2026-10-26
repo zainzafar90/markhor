@@ -8,6 +8,7 @@ const STATUS: Record<ErrorCode, number> = {
   not_found: 404,
   command_id_conflict: 409,
   conversation_id_conflict: 409,
+  group_id_conflict: 409,
   environment_mismatch: 409,
   run_mismatch: 409,
   approval_resolved: 409,

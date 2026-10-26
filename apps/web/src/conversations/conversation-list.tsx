@@ -13,6 +13,7 @@ const ESTIMATE: Record<SidebarItem["kind"], number> = {
   heading: 30,
   project: 34,
   row: 46,
+  group: 46,
   settled: 30,
   snoozed: 30,
   "more-projects": 30,
@@ -22,7 +23,9 @@ const ESTIMATE: Record<SidebarItem["kind"], number> = {
 
 function itemClass(item: SidebarItem): string {
   if (item.kind === "row") {
-    return item.nested ? "conversation-item nested" : "conversation-item";
+    const base = item.nested ? "conversation-item nested" : "conversation-item";
+
+    return item.inGroup ? `${base} in-group` : base;
   }
 
   return `sidebar-line sidebar-line-${item.kind}`;

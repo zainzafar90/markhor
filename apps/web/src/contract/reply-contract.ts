@@ -13,6 +13,7 @@ export const ERROR_CODES = [
   "not_found",
   "command_id_conflict",
   "conversation_id_conflict",
+  "group_id_conflict",
   "environment_mismatch",
   "run_mismatch",
   "approval_resolved",

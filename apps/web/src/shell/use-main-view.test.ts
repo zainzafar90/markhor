@@ -22,3 +22,13 @@ test("a PR list link names its server and project, so one without either opens c
   assert.deepEqual(parseMainView("prs\nmac\n"), { kind: "chat" });
   assert.deepEqual(parseMainView("prs\n\nproj-1"), { kind: "chat" });
 });
+
+test("a compare link names its server and group, so one without either opens chat", () => {
+  assert.deepEqual(parseMainView("compare\nmac\n\ngroup-1"), {
+    kind: "compare",
+    envKey: "mac",
+    groupId: "group-1",
+  });
+  assert.deepEqual(parseMainView("compare\nmac\n\n"), { kind: "chat" });
+  assert.deepEqual(parseMainView("compare\n\n\ngroup-1"), { kind: "chat" });
+});

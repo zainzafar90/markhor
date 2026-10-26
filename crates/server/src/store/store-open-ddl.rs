@@ -6,6 +6,7 @@ use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_controls::CONTROLS_DDL;
+use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_import::IMPORT_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::LIMITS_DDL;
@@ -64,6 +65,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         PR_DRAFTS_DDL,
         SCHEDULE_DDL,
         TERMINAL_GROUPS_DDL,
+        GROUPS_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

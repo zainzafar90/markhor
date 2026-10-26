@@ -1,0 +1,16 @@
+#[path = "fan-out-check.rs"]
+pub mod check;
+#[path = "fan-out-create.rs"]
+pub mod create;
+#[path = "fan-out-keep.rs"]
+pub mod keep;
+#[path = "fan-out-list.rs"]
+pub mod list;
+#[path = "fan-out-plan.rs"]
+pub mod plan;
+#[path = "fan-out-rows.rs"]
+pub mod rows;
+#[path = "fan-out-start.rs"]
+pub mod start;
+#[path = "fan-out-view.rs"]
+pub mod view;

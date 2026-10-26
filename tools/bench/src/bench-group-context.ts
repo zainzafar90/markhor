@@ -42,6 +42,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   "pr-review": [],
   schedule: [],
   terminal: [],
+  "fan-out": [],
   voice: [],
 };
 
