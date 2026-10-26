@@ -22,7 +22,7 @@ use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
-use crate::http::file_routes::{get_file, get_files};
+use crate::http::file_routes::{get_file, get_files, get_image};
 use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
 use crate::http::git_routes::git_router;
 use crate::http::import_routes::{get_import, get_sessions, get_todos, post_session_import};
@@ -155,6 +155,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/script-runs/{run_id}/stop", post(post_script_stop))
         .route("/conversations/{id}/files", get(get_files))
         .route("/conversations/{id}/file", get(get_file))
+        .route("/conversations/{id}/image", get(get_image))
         .merge(project_search_router())
         .route(
             "/conversations/{id}/agent-commands",

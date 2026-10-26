@@ -1,6 +1,8 @@
 import { parseEngine, type Engine } from "./bench-engine.ts";
 import { enginesFor } from "./bench-engines-for.ts";
 import { GROUPS, type Group } from "./bench-groups.ts";
+import { LABEL, parseGroup } from "./bench-option-flags.ts";
+import { PRS_FULL, PRS_QUICK, type PrsTraceSizes } from "./bench-sizes-prs.ts";
 import { REWIND_FULL, REWIND_QUICK, type RewindSizes } from "./bench-sizes-rewind.ts";
 
 export type Sizes = {
@@ -45,14 +47,14 @@ export type Sizes = {
   selectionSamples: number;
   /* S26: rounds of three searches on the S12 repo */
   searchQueries: number;
+  /* S31: samples per interaction */
+  treeSamples: number;
   /* S33: warm 100-node draws */
   richDraws: number;
   /* S27: takes timed, and seconds of 50 partials a second */
   dictationTakes: number;
   dictationSeconds: number;
-  /* S29: idle seconds with the pane hidden; minutes of the open-pane trace */
-  prsHiddenSeconds: number;
-  prsOpenMinutes: number;
+  prs: PrsTraceSizes;
 };
 
 /* the merge gate; input, layout and activity run on request */
@@ -105,11 +107,11 @@ const FULL: Sizes = {
   rewind: REWIND_FULL,
   selectionSamples: 30,
   searchQueries: 20,
+  treeSamples: 30,
   richDraws: 20,
   dictationTakes: 30,
   dictationSeconds: 6,
-  prsHiddenSeconds: 600,
-  prsOpenMinutes: 10,
+  prs: PRS_FULL,
 };
 
 const QUICK: Sizes = {
@@ -136,24 +138,12 @@ const QUICK: Sizes = {
   rewind: REWIND_QUICK,
   selectionSamples: 12,
   searchQueries: 8,
+  treeSamples: 10,
   richDraws: 8,
   dictationTakes: 10,
   dictationSeconds: 3,
-  prsHiddenSeconds: 5,
-  prsOpenMinutes: 0,
+  prs: PRS_QUICK,
 };
-
-const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;
-
-function parseGroup(value: string): Group {
-  const group = GROUPS.find((name) => name === value);
-
-  if (group === undefined) {
-    throw new Error(`unknown group ${JSON.stringify(value)}; use ${GROUPS.join(", ")}`);
-  }
-
-  return group;
-}
 
 export function parseOptions(argv: readonly string[]): BenchOptions {
   let quick = false;

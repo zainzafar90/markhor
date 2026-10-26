@@ -108,6 +108,8 @@ export function MainContent(props: MainContentProps): ReactElement {
           workspace={workspace}
           onOpenDiff={props.panel.openDiff}
           onOpenPr={props.panel.openPr}
+          onOpenFiles={props.panel.openFiles}
+          onSearchProject={props.onSearchProject}
           onCloseDiff={props.panel.closeDiff}
           onClosePr={props.panel.closePr}
           onCloseFiles={props.panel.closeFiles}

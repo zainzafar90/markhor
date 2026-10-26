@@ -1,0 +1,152 @@
+.file-tree-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.file-tree-side {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.file-tree-view {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.file-tree-pane[data-viewing="true"] .file-tree-side {
+  display: none;
+}
+
+.file-tree-pane[data-viewing="true"] .file-tree-view {
+  display: flex;
+}
+
+.file-tree-toolbar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.file-tree-root,
+.file-tree-filter {
+  width: 100%;
+}
+
+.file-tree-note {
+  margin: 0;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.file-tree-toolbar .file-tree-note {
+  padding: 0;
+}
+
+.file-tree-empty {
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.file-tree-failure {
+  padding: var(--space-3);
+}
+
+.file-tree-footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) 0 max(var(--space-2), env(safe-area-inset-bottom));
+  border-top: var(--hairline) solid var(--border);
+}
+
+.file-tree-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  contain: layout paint;
+}
+
+.file-tree-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.file-tree-spacer {
+  position: relative;
+  width: 100%;
+}
+
+.file-tree-row {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline-end: var(--space-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.file-tree-row:hover {
+  background: var(--bg-hover);
+}
+
+.file-tree-row[aria-selected="true"] {
+  background: var(--bg-active);
+}
+
+.file-tree-scroll:focus-visible .file-tree-row[data-active="true"] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.file-tree-chevron {
+  flex: none;
+  width: 14px;
+  color: var(--text-faint);
+  text-align: center;
+  transition: rotate var(--motion-in) var(--ease-float);
+}
+
+.file-tree-chevron[data-open="true"] {
+  rotate: 90deg;
+}
+
+.file-tree-name {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.file-tree-name-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-tree-name-tail {
+  flex: none;
+  white-space: pre;
+}
+
+.file-tree-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone-amber);
+}

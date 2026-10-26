@@ -8,10 +8,7 @@ import type { MockApi } from "../mock/mock-api.ts";
 import { chosenHarness } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
 import { IS_MAC, usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
-import { useProjectSearchOpener } from "../project-search/use-project-search-opener.ts";
-import { useWarmProjectIndex } from "../project-search/use-warm-project-index.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
-import { chatWorkspace } from "./chat-workspace.ts";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { MainContent } from "./main-content.tsx";
 import { PaletteHost } from "./palette-host.tsx";
@@ -22,6 +19,7 @@ import { useMainView } from "./use-main-view.ts";
 import { useNewChatHotkey } from "./use-new-chat-hotkey.ts";
 import { usePanelState } from "./use-panel-state.ts";
 import { useShellActions } from "./use-shell-actions.ts";
+import { useShellChatWorkspace } from "./use-shell-chat-workspace.ts";
 import { useDrawerScope, usePanelWidth } from "./use-shell-width.ts";
 import { useSidebarModel } from "./use-sidebar-model.ts";
 
@@ -108,21 +106,14 @@ export function AppShell(props: {
     setDialog,
     closeDrawer,
   });
-  const workspace =
-    selected === null
-      ? null
-      : chatWorkspace(sidebar.index, creator.creations, selected, current.environment.key);
-
-  const searchProject = useProjectSearchOpener(
-    view.kind === "chat" ? selected : null,
-    workspace?.envKey ?? null,
+  const { workspace, searchProject } = useShellChatWorkspace({
+    view,
+    selected,
+    index: sidebar.index,
+    creations: creator.creations,
+    fallbackEnv: current.environment.key,
     setDialog,
-  );
-
-  useWarmProjectIndex(
-    view.kind === "chat" && workspace?.project ? selected : null,
-    workspace?.envKey ?? null,
-  );
+  });
 
   return (
     <div
