@@ -114,6 +114,9 @@ pub mod stderr_redact;
 #[path = "stderr-tail.rs"]
 pub mod stderr_tail;
 pub mod terminal;
+pub mod transfer;
+#[path = "transfer-steps.rs"]
+pub mod transfer_steps;
 pub mod timeline;
 #[path = "todo-list.rs"]
 pub mod todo_list;

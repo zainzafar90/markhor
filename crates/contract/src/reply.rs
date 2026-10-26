@@ -73,6 +73,10 @@ pub enum ErrorCode {
     SwitchRunning,
     SwitchStale,
     HandoffTooLong,
+    /* sends wait while a chat moves, and stop once it has moved */
+    ChatMoving,
+    MoveRefused,
+    TransferIdConflict,
 }
 
 impl ErrorCode {
@@ -108,14 +112,17 @@ impl ErrorCode {
             | Self::TerminalLimit
             | Self::PreviewLimit
             | Self::SwitchRunning
-            | Self::SwitchStale => 409,
+            | Self::SwitchStale
+            | Self::ChatMoving
+            | Self::TransferIdConflict => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing
             | Self::GhLoggedOut
             | Self::HookFailed
             | Self::GitIdentityMissing
-            | Self::HandoffTooLong => 422,
+            | Self::HandoffTooLong
+            | Self::MoveRefused => 422,
             Self::RateLimited | Self::GhRateLimited => 429,
             Self::GitFailed | Self::GitAuthFailed | Self::PeerRejected => 502,
             Self::PersistenceFailed | Self::PeerUnreachable => 503,
