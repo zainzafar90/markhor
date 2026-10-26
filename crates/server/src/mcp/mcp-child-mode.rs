@@ -5,6 +5,7 @@ use zenro_contract::harness::Harness;
 
 use crate::conversation::controls::{agent_controls, valid_effort};
 use crate::conversation::settings::valid_model_name;
+use crate::conversation::settings_picks::settings_from_picks;
 use crate::op_error::OpError;
 
 const ONE_FOLDER: &str =
@@ -53,18 +54,7 @@ pub fn child_settings(
     let effort = effort.map(valid_effort).transpose()?;
     let lowered = (mode != agent_controls(harness).native_mode).then_some(mode);
 
-    if model.is_none() && effort.is_none() && lowered.is_none() {
-        return Ok(None);
-    }
-
-    Ok(Some(ChatSettings {
-        subagents: None,
-        default_model: model,
-        permission_mode: lowered,
-        plan: None,
-        effort,
-        expected_settings_revision: None,
-    }))
+    Ok(settings_from_picks(model, effort, lowered))
 }
 
 #[cfg(test)]

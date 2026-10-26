@@ -1,7 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use zenro_contract::adapter::SteerInput;
 use zenro_contract::block::user_block_id;
-use zenro_contract::command::{CommandKind, CommandSettings, CommandStatus, SubmitCommand};
+use zenro_contract::command::{CommandKind, CommandStatus, SubmitCommand};
 use zenro_contract::event::Event;
 use zenro_contract::ids::{CommandId, RunId};
 use zenro_contract::queue_edit::SteerQueued;
@@ -14,6 +14,7 @@ use crate::command::receipt::parse_uuid;
 use crate::command::steer::steerable_run;
 use crate::command::submit::SubmitContext;
 use crate::command::target::{load_conversation, validate_harness, validate_shape};
+use crate::command::text::text_command;
 use crate::command::wake::{Wake, wake};
 use crate::history::block_write::move_block_to_end;
 use crate::journal::append::{NewEvent, append, now};
@@ -157,14 +158,9 @@ fn validate_row(
     }
 
     let steer = SubmitCommand {
-        command_id,
-        kind: CommandKind::Steer,
-        text: body.text.clone(),
-        settings: CommandSettings::default(),
         expected_run_id: Some(body.expected_run_id),
         expected_environment_id: body.expected_environment_id,
-        attachments: Vec::new(),
-        images_as_files: false,
+        ..text_command(command_id, CommandKind::Steer, body.text.clone())
     };
 
     validate_shape(&steer)?;
