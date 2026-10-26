@@ -23,8 +23,14 @@ pub fn find_entry(
     let raw: Option<(String, i64, bool)> = conn
         .query_row(
             "SELECT native_session_id, last_ordinal, stale FROM chat_sessions
-             WHERE conversation_id = ?1 AND harness = ?2 AND acp_agent = ?3",
-            params![chat.to_string(), key.harness.as_str(), key.acp_column()],
+             WHERE conversation_id = ?1 AND harness = ?2 AND acp_agent = ?3
+               AND account_id = ?4",
+            params![
+                chat.to_string(),
+                key.harness.as_str(),
+                key.acp_column(),
+                key.account_column()
+            ],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
@@ -46,11 +52,12 @@ pub fn record_started(
     session: &NativeSessionId,
 ) -> Result<(), OpError> {
     conn.execute(
-        "INSERT INTO chat_sessions (conversation_id, harness, acp_agent, native_session_id,
-             last_ordinal, stale)
-         SELECT conversation_id, harness, COALESCE(acp_agent, ''), ?2, next_ordinal - 1, 0
+        "INSERT INTO chat_sessions (conversation_id, harness, acp_agent, account_id,
+             native_session_id, last_ordinal, stale)
+         SELECT conversation_id, harness, COALESCE(acp_agent, ''), COALESCE(account_id, ''), ?2,
+             next_ordinal - 1, 0
          FROM conversations WHERE conversation_id = ?1
-         ON CONFLICT (conversation_id, harness, acp_agent) DO UPDATE SET
+         ON CONFLICT (conversation_id, harness, acp_agent, account_id) DO UPDATE SET
              native_session_id = excluded.native_session_id,
              last_ordinal = excluded.last_ordinal, stale = 0",
         params![chat.to_string(), session.0],
@@ -65,8 +72,9 @@ pub fn record_seen(conn: &Connection, chat: ConversationId) -> Result<(), OpErro
         "UPDATE chat_sessions SET last_ordinal =
              (SELECT next_ordinal - 1 FROM conversations WHERE conversation_id = ?1)
          WHERE conversation_id = ?1
-           AND (harness, acp_agent) = (SELECT harness, COALESCE(acp_agent, '')
-                                       FROM conversations WHERE conversation_id = ?1)",
+           AND (harness, acp_agent, account_id) = (
+               SELECT harness, COALESCE(acp_agent, ''), COALESCE(account_id, '')
+               FROM conversations WHERE conversation_id = ?1)",
         params![chat.to_string()],
     )?;
 
@@ -83,26 +91,34 @@ pub fn mark_stale(
     let mut statement = conn.prepare_cached(
         "UPDATE chat_sessions SET stale = 1
          WHERE conversation_id = ?1 AND stale = 0 AND last_ordinal >= ?2
-           AND NOT (harness = ?3 AND acp_agent = ?4)
-         RETURNING harness, acp_agent",
+           AND NOT (harness = ?3 AND acp_agent = ?4 AND account_id = ?5)
+         RETURNING harness, acp_agent, account_id",
     )?;
     let rows = statement.query_map(
         params![
             chat.to_string(),
             to_i64(from_ordinal)?,
             keep.harness.as_str(),
-            keep.acp_column()
+            keep.acp_column(),
+            keep.account_column()
         ],
-        |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+        |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+            ))
+        },
     )?;
     let mut marked = Vec::new();
 
     for row in rows {
-        let (harness, acp) = row?;
+        let (harness, acp, account) = row?;
 
         marked.push(AgentKey::from_columns(
             &harness,
             (!acp.is_empty()).then_some(acp),
+            Some(account),
         )?);
     }
 
@@ -117,8 +133,14 @@ pub fn unmark_stale(
     for key in keys {
         conn.execute(
             "UPDATE chat_sessions SET stale = 0
-             WHERE conversation_id = ?1 AND harness = ?2 AND acp_agent = ?3",
-            params![chat.to_string(), key.harness.as_str(), key.acp_column()],
+             WHERE conversation_id = ?1 AND harness = ?2 AND acp_agent = ?3
+               AND account_id = ?4",
+            params![
+                chat.to_string(),
+                key.harness.as_str(),
+                key.acp_column(),
+                key.account_column()
+            ],
         )?;
     }
 

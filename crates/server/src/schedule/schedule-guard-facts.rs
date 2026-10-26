@@ -72,7 +72,7 @@ pub fn limit_nearly_used(
     percent: u32,
     now: i64,
 ) -> Result<bool, OpError> {
-    let Some(limits) = stored_limits(conn, harness)? else {
+    let Some(limits) = stored_limits(conn, (harness, None))? else {
         return Ok(false);
     };
     let threshold = f64::from(percent) / 100.0;

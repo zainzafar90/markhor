@@ -7,7 +7,7 @@ use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
-use zenro_contract::ids::{ConversationId, NativeSessionId, ProjectId, WorktreeId};
+use zenro_contract::ids::{AccountId, ConversationId, NativeSessionId, ProjectId, WorktreeId};
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::adapter_select::Adapters;
@@ -43,6 +43,8 @@ pub struct Stored {
     pub worktree_id: Option<WorktreeId>,
     pub subagents: Subagents,
     pub acp_agent: Option<AcpAgentId>,
+    /* none: the Default account */
+    pub account_id: Option<AccountId>,
 }
 
 pub async fn create_conversation(
@@ -105,6 +107,7 @@ pub fn scratch_stored(
         worktree_id: None,
         subagents: requested_subagents(body, harness),
         acp_agent: None,
+        account_id: None,
     })
 }
 
@@ -121,8 +124,8 @@ pub fn insert(
     conn.execute(
         "INSERT INTO conversations (conversation_id, title, cwd, default_model, request_title,
              request_cwd, native_session_id, last_activity_at, harness, project_id, subagents,
-             permission_mode, acp_agent)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+             permission_mode, acp_agent, account_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
         params![
             body.conversation_id.to_string(),
             stored.title,
@@ -137,6 +140,7 @@ pub fn insert(
             stored.subagents.as_str(),
             agent_controls(stored.harness).native_mode.as_str(),
             stored.acp_agent.as_ref().map(AcpAgentId::as_str),
+            stored.account_id.map(|id| id.to_string()),
         ],
     )?;
 
@@ -148,6 +152,7 @@ pub fn insert(
         project_id: stored.project_id,
         subagents: stored.subagents,
         acp_agent: stored.acp_agent.clone(),
+        account_id: stored.account_id,
     };
 
     append(conn, meta, at, chat_event(body.conversation_id, event))?;

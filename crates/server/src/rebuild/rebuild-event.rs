@@ -88,9 +88,10 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             default_model,
             harness,
             acp_agent,
+            account_id,
             ..
         } => {
-            reset_agent(conn, conversation, harness, acp_agent.as_ref())?;
+            reset_agent(conn, conversation, harness, acp_agent.as_ref(), account_id)?;
             set_title(conn, conversation, &title, None)?;
             set_settings(conn, conversation, subagents, &default_model)?;
             set_native_controls(conn, conversation)?;

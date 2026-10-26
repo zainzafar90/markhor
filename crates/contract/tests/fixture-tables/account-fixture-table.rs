@@ -1,13 +1,17 @@
 use zenro_contract::account::{
     AccountList, AccountReply, AddAccountRequest, RemovedAccount, RenameAccountRequest,
 };
-use zenro_contract::block::Block;
+use zenro_contract::block::{Block, ConversationList};
 use zenro_contract::handoff::{SwitchAgentReply, SwitchAgentRequest};
 use zenro_contract::usage_limits::LimitsReply;
 
 use super::{FixtureCheck, assert_round_trip};
 
 pub const ACCOUNT_TYPED: &[FixtureCheck] = &[
+    (
+        "conversation-list-account",
+        assert_round_trip::<ConversationList>,
+    ),
     ("reply-account-list", assert_round_trip::<AccountList>),
     (
         "account-add-request",
