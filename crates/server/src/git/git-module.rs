@@ -32,6 +32,8 @@ pub mod diff_stream;
 pub mod failure;
 #[path = "git-gh.rs"]
 pub mod gh;
+#[path = "git-ls-files.rs"]
+pub mod ls_files;
 #[path = "git-merge.rs"]
 pub mod merge;
 #[path = "git-merge-method.rs"]
