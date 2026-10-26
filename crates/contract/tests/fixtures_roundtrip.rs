@@ -7,21 +7,19 @@ use std::path::PathBuf;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
-use zenro_contract::block::{Block, BlockPage, ConversationList};
-use zenro_contract::command::{CommandKind, SubmitCommand, fingerprint};
+use zenro_contract::command::{CommandKind, fingerprint};
 use zenro_contract::event::EventEnvelope;
 use zenro_contract::ids::{ConversationId, RunId};
-use zenro_contract::question::{QuestionAnswerBody, QuestionReply};
-use zenro_contract::reply::{AcceptedReply, EnvironmentInfo, ErrorReply};
-use zenro_contract::write::{
-    ApprovalDecisionBody, ApprovalReply, ConversationCreatedReply, ConversationRenamedReply,
-    CreateConversation, OkReply, RenameConversation, ResolveCommand,
-};
+use zenro_contract::reply::ErrorReply;
 
 #[path = "fixture-tables/chat-settings-fixture-table.rs"]
 mod chat_settings_table;
 #[path = "fixture-tables/composer-fixture-table.rs"]
 mod composer_table;
+#[path = "fixture-tables/core-fixture-table.rs"]
+mod core_table;
+#[path = "fixture-tables/file-fixture-table.rs"]
+mod file_table;
 #[path = "fixture-tables/find-fixture-table.rs"]
 mod find_table;
 #[path = "fixture-tables/hub-fixture-table.rs"]
@@ -30,6 +28,8 @@ mod hub_table;
 mod import_table;
 #[path = "fixture-tables/project-search-fixture-table.rs"]
 mod project_search_table;
+#[path = "fixture-tables/pull-request-fixture-table.rs"]
+mod pull_request_table;
 #[path = "fixture-tables/usage-fixture-table.rs"]
 mod usage_table;
 #[path = "fixture-tables/workspace-fixture-table.rs"]
@@ -60,59 +60,10 @@ fn assert_round_trip<T: Serialize + DeserializeOwned>(name: &str) {
 
 type FixtureCheck = (&'static str, fn(&str));
 
-const TYPED: &[FixtureCheck] = &[
-    (
-        "command-submit-queue-next",
-        assert_round_trip::<SubmitCommand>,
-    ),
-    (
-        "command-submit-interrupt",
-        assert_round_trip::<SubmitCommand>,
-    ),
-    (
-        "conversation-create",
-        assert_round_trip::<CreateConversation>,
-    ),
-    (
-        "conversation-create-with-harness",
-        assert_round_trip::<CreateConversation>,
-    ),
-    (
-        "conversation-created-reply",
-        assert_round_trip::<ConversationCreatedReply>,
-    ),
-    (
-        "conversation-rename",
-        assert_round_trip::<RenameConversation>,
-    ),
-    (
-        "conversation-renamed-reply",
-        assert_round_trip::<ConversationRenamedReply>,
-    ),
-    ("command-resolve", assert_round_trip::<ResolveCommand>),
-    ("reply-ok", assert_round_trip::<OkReply>),
-    ("reply-accepted", assert_round_trip::<AcceptedReply>),
-    ("reply-replayed", assert_round_trip::<AcceptedReply>),
-    ("environment", assert_round_trip::<EnvironmentInfo>),
-    ("conversation-list", assert_round_trip::<ConversationList>),
-    ("block-page", assert_round_trip::<BlockPage>),
-    ("block-approval", assert_round_trip::<Block>),
-    ("block-question", assert_round_trip::<Block>),
-    ("block-compaction", assert_round_trip::<Block>),
-    ("question-answer", assert_round_trip::<QuestionAnswerBody>),
-    ("reply-question", assert_round_trip::<QuestionReply>),
-    ("block-user-recovered", assert_round_trip::<Block>),
-    (
-        "approval-decision",
-        assert_round_trip::<ApprovalDecisionBody>,
-    ),
-    ("reply-approval", assert_round_trip::<ApprovalReply>),
-];
-
 const VECTORS: &[&str] = &["fingerprint-vector", "fingerprint-vector-unicode"];
 
 fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
-    TYPED
+    core_table::CORE_TYPED
         .iter()
         .chain(workspace_table::WORKSPACE_TYPED)
         .chain(chat_settings_table::CHAT_SETTINGS_TYPED)
@@ -122,6 +73,8 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(find_table::FIND_TYPED)
         .chain(import_table::IMPORT_TYPED)
         .chain(project_search_table::PROJECT_SEARCH_TYPED)
+        .chain(pull_request_table::PULL_REQUEST_TYPED)
+        .chain(file_table::FILE_TYPED)
 }
 
 #[test]

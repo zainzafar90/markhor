@@ -1,0 +1,6 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "error": "gh_rate_limited",
+  "message": "GitHub is rate limiting this machine",
+  "reset_at": "2026-10-26T09:15:00Z"
+}

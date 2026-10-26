@@ -66,6 +66,7 @@ impl IntoResponse for ApiError {
             error: self.code,
             message: self.message,
             detail: self.detail,
+            reset_at: None,
         };
         let mut response = (status, Json(body)).into_response();
 

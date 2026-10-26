@@ -1,0 +1,17 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "root_id": "ref-3f9c2a71",
+  "path": "src/main.rs",
+  "size": 43,
+  "text": "fn main() {\n    println!(\"hello, zenro\");\n}\n",
+  "truncated": false,
+  "exact": {
+    "hash": "9f2b5c1e8a7d4036b1f0c9e2a3d46758192a0b3c4d5e6f708192a3b4c5d6e7f8",
+    "line_ending": "crlf",
+    "bom": true
+  },
+  "edit": {
+    "kind": "read_only",
+    "reason": "reference_root"
+  }
+}

@@ -1,5 +1,4 @@
 use zenro_contract::browse::BrowsePage;
-use zenro_contract::folder_files::{FileText, FolderFiles};
 use zenro_contract::git::{DiffReply, PublishBody, PublishReply};
 use zenro_contract::git_action::{
     GitActionReply, GitBranchBody, GitCommitBody, GitMergeBody, GitMergeOptions, GitPrBody,
@@ -69,8 +68,6 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
     ("script-run-start", assert_round_trip::<StartScriptRun>),
     ("reply-script-run", assert_round_trip::<ScriptRunReply>),
     ("script-run-list", assert_round_trip::<ScriptRunList>),
-    ("folder-files", assert_round_trip::<FolderFiles>),
-    ("file-text", assert_round_trip::<FileText>),
     (
         "checkpoint-restore-preview-request",
         assert_round_trip::<RestorePreviewRequest>,
