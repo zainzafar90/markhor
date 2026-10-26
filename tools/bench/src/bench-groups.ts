@@ -24,6 +24,7 @@ export const GROUPS = [
   "agents",
   "preview",
   "mcp",
+  "share",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
@@ -41,4 +42,5 @@ export const NO_BROWSER_GROUPS: readonly Group[] = [
   "agents",
   "preview",
   "mcp",
+  "share",
 ];

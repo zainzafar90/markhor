@@ -62,3 +62,20 @@ fn line_breaks_and_blank_lines_survive() {
 fn an_empty_home_changes_no_path() {
     assert_eq!(redact_text("/Users/zain/x", "").text, "/Users/zain/x");
 }
+
+/* S55: the bench runs this in release and reads the line */
+#[test]
+#[ignore = "timing; run in release by the bench"]
+fn redacting_one_mebibyte_prints_its_time() {
+    let line = "run `cargo test` with api_key=sk-ant-abcdefghijklmnop at /Users/zain/app\n";
+    let text = line.repeat((1 << 20) / line.len());
+    let started = std::time::Instant::now();
+    let found = redact_text(&text, HOME);
+
+    println!(
+        "SHARE_REDACT_MS {:.1}",
+        started.elapsed().as_secs_f64() * 1_000.0
+    );
+
+    assert!(found.hidden > 0);
+}
