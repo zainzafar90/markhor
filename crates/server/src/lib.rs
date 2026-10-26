@@ -122,6 +122,9 @@ mod search {
     pub mod snippet;
 }
 
+#[path = "schedule/schedule-module.rs"]
+mod schedule;
+
 #[path = "scripts/script-module.rs"]
 mod scripts;
 
