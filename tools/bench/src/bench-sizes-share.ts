@@ -1,4 +1,4 @@
-/* S55: turns in the preview chat, blocks in the export chat, then samples */
+/* S55: preview turns, export blocks, samples */
 export type ShareSizes = {
   previewTurns: number;
   exportBlocks: number;

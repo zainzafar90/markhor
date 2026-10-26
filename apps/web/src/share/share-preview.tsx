@@ -9,7 +9,6 @@ import type { ShareView } from "./use-share-export.ts";
 
 const MARK = "[redacted]";
 
-/* the hidden values stand out in the text; a part's key is where it starts */
 function Highlighted(props: { text: string }): ReactElement {
   const parts = props.text
     .split(MARK)
@@ -125,7 +124,6 @@ export function SharePreview(props: {
     );
   }
 
-  /* the page builder loads the first time HTML is asked for */
   if (result.body.kind === "items" && renderer.kind === "idle") {
     return (
       <p className="share-note" role="status">
@@ -134,7 +132,7 @@ export function SharePreview(props: {
     );
   }
 
-  /* a preview shows the format it was built in, even while the next loads */
+  /* a preview keeps its own built format */
   return (
     <ReadyPreview
       result={result}

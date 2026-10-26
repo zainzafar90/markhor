@@ -5,7 +5,6 @@ export type ShareFile = { name: string; mime: string; text: string };
 
 export type BuiltFile = { kind: "ok"; file: ShareFile } | { kind: "failed"; reason: string };
 
-/* the page builder loads on demand: it carries the Markdown parser */
 export type HtmlRenderer = (input: {
   title: string;
   items: readonly ShareItem[];
@@ -19,7 +18,6 @@ const TYPES: Record<ShareFormat, { extension: string; mime: string }> = {
   html: { extension: "html", mime: "text/html" },
 };
 
-/* a plain slug: the title decides nothing else about the file */
 export function shareFileName(title: string, format: ShareFormat): string {
   const slug = title
     .toLowerCase()
@@ -31,7 +29,6 @@ export function shareFileName(title: string, format: ShareFormat): string {
   return `${slug === "" ? "chat" : slug}.${TYPES[format].extension}`;
 }
 
-/* the bytes that leave: Markdown from the server, HTML built here */
 export function buildShareFile(
   result: ShareExport,
   format: ShareFormat,

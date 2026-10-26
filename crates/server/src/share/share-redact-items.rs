@@ -53,7 +53,6 @@ impl Hider<'_> {
     }
 }
 
-/* every text field; the count is what the preview reports */
 pub fn redact_items(items: Vec<ShareItem>, home: &str) -> (Vec<ShareItem>, u32) {
     let mut hider = Hider { home, hidden: 0 };
     let items = items.into_iter().map(|item| hider.item(item)).collect();

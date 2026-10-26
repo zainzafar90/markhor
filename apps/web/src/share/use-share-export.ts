@@ -16,7 +16,6 @@ type Settled = { key: string; outcome: Exclude<ShareView, { kind: "loading" }> }
 
 const NOT_PAIRED = "That server is no longer paired.";
 
-/* the answer for these options, else the last one while the next loads */
 function viewOf(settled: Settled | null, key: string): ShareView {
   if (settled?.key === key) {
     return settled.outcome;
@@ -28,7 +27,6 @@ function viewOf(settled: Settled | null, key: string): ShareView {
   };
 }
 
-/* the preview follows the options; the whole export is fetched on demand */
 export function useShareExport(
   envKey: string,
   conversationId: string,

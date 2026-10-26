@@ -43,7 +43,7 @@ async function perform(action: Action, file: ShareFile): Promise<Status> {
     : { kind: "done", text: copyLabel(copied) };
 }
 
-/* the whole export is fetched here, so a cut preview never leaves */
+/* fetches the whole export, never the cut preview */
 export function ShareActions(props: {
   format: ShareFormat;
   theme: ShareTheme | null;

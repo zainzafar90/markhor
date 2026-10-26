@@ -36,7 +36,6 @@ function block(item: ShareItem): string {
   }
 }
 
-/* the mock's stand-in for the server's Markdown */
 export function mockMarkdown(title: string, items: readonly ShareItem[]): string {
   return `${[`# ${title}`, ...items.map(block)].join("\n\n")}\n`;
 }

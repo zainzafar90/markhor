@@ -7,7 +7,7 @@ import {
 } from "../markdown/markdown-tree.ts";
 import { escapeHtml, escapeText } from "./share-html-escape.ts";
 
-/* markup comes only from this table; text and attributes are escaped */
+/* only this table writes markup */
 function inline(node: MdInline): string {
   switch (node.kind) {
     case "text": {

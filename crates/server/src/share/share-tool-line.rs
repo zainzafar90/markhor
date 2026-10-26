@@ -21,7 +21,6 @@ enum Activity {
     Other,
 }
 
-/* Claude, Codex, OpenCode and Pi tool names */
 fn activity(name: &str) -> Activity {
     match name.to_ascii_lowercase().as_str() {
         "bash" | "shell" | "commandexecution" | "exec_command" | "local_shell" => Activity::Command,
@@ -105,7 +104,6 @@ fn cut(line: &str) -> String {
     format!("{}…", kept.trim_end())
 }
 
-/* one plain line per tool call; the outcome rides on the end */
 pub fn tool_line(step: &ToolStep, cwd: &str) -> String {
     let said = one_line(&what_happened(step, cwd));
     let line = match outcome(step) {

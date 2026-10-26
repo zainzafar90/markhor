@@ -14,7 +14,7 @@ use crate::http::write_routes::parse_id;
 use crate::server_app::App;
 use crate::share::export::export_chat;
 
-/* the request, flat: a read is a GET, so it never spends the write limit */
+/* a GET: never spends the write limit */
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ShareParams {
@@ -51,7 +51,6 @@ impl ShareParams {
     }
 }
 
-/* a read: nothing is stored, nothing leaves the machine */
 pub async fn get_share(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,

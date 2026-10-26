@@ -24,25 +24,28 @@ export type ShareResult = {
   exportBytes: number;
   storedBytes: number;
   redactMs: number;
-  /* the lazy dialog chunk, and whether the first load carries any of it */
   chunkGzipBytes: number;
-  /* the page builder, with the Markdown parser, loads on the first HTML preview */
   builderGzipBytes: number;
   firstLoadHasDialog: boolean;
 };
 
-/* a sentence only the dialog's code carries */
+/* a sentence only the dialog carries */
 const DIALOG_MARKER = "hiding values is best effort";
 const CHUNK_FILE = /^share-dialog-[\w-]+\.js$/;
 const BUILDER_FILE = /^share-html-[\w-]+\.js$/;
 
-function shareBody(preview: boolean): Record<string, unknown> {
-  return {
+/* the page's own request: one flat query, a read */
+function shareQuery(preview: boolean): string {
+  return new URLSearchParams({
     format: "markdown",
-    include: { tools: true, tool_output: false, thinking: false, images: false, bookmarks: false },
-    utc_offset_minutes: 0,
-    preview,
-  };
+    tools: "true",
+    tool_output: "false",
+    thinking: "false",
+    images: "false",
+    bookmarks: "false",
+    utc_offset_minutes: "0",
+    preview: String(preview),
+  }).toString();
 }
 
 function markdownBytes(reply: unknown): number {
@@ -61,10 +64,9 @@ function markdownBytes(reply: unknown): number {
 }
 
 function shareOnce(server: ZenroServer, chat: string, preview: boolean): Promise<unknown> {
-  return call(server, "POST", `/v1/conversations/${chat}/share`, shareBody(preview));
+  return call(server, "GET", `/v1/conversations/${chat}/share?${shareQuery(preview)}`);
 }
 
-/* the text the chat holds, to judge the export's overhead against */
 function storedTextBytes(dataDir: string): number {
   const db = new DatabaseSync(join(dataDir, "zenro.sqlite3"));
 
@@ -133,7 +135,6 @@ async function exportSamples(
   });
 }
 
-/* 1 MiB through the redaction step, timed by the release unit test */
 async function redactMs(): Promise<number> {
   const { stdout } = await run(
     "cargo",

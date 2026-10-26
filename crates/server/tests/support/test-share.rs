@@ -19,7 +19,6 @@ pub fn request(format: &str) -> Value {
     })
 }
 
-/* the request as the page sends it: one flat query */
 fn query_of(body: &Value) -> String {
     let mut pairs: Vec<(String, String)> = Vec::new();
 

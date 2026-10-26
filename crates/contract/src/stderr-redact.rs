@@ -9,12 +9,10 @@ const SECRET_NAMES: [&str; 6] = [
 ];
 const SECRET_PREFIXES: [&str; 6] = ["sk-", "eyJ", "ghp_", "gho_", "xox", "AKIA"];
 
-/* which bare words open a value slot */
 #[derive(Clone, Copy)]
 pub enum Slot {
-    /* any word that names a secret */
     AnyName,
-    /* only "name:", "name=" and "bearer": safe for prose */
+    /* only "name:", "name=" and bearer open one */
     Marked,
 }
 
@@ -23,7 +21,6 @@ pub fn redact_line(line: &str) -> String {
     redact_counted(line, Slot::AnyName).0
 }
 
-/* the text, and how many values it hid */
 pub fn redact_counted(line: &str, slot: Slot) -> (String, u32) {
     let mut redact_next = false;
     let mut hidden = 0;
@@ -61,7 +58,6 @@ fn opens_slot(word: &str, slot: Slot) -> bool {
     names_a_secret(word) && !carries_value(word) && (marked || matches!(slot, Slot::AnyName))
 }
 
-/* None: the word is plain */
 fn redact_word(word: &str) -> Option<String> {
     if let Some((name, value)) = word.split_once(['=', ':'])
         && names_a_secret(name)

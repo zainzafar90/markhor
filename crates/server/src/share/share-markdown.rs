@@ -77,7 +77,6 @@ fn is_bare_tool(item: &ShareItem) -> bool {
     matches!(item, ShareItem::Tool { output: None, .. })
 }
 
-/* tool lines with no output join into one list */
 fn blocks(items: &[ShareItem]) -> Vec<String> {
     let mut blocks: Vec<String> = Vec::new();
     let mut previous_bare = false;
@@ -111,7 +110,7 @@ fn blocks(items: &[ShareItem]) -> Vec<String> {
     blocks
 }
 
-/* deterministic: the same items give the same bytes */
+/* deterministic: same items, same bytes */
 pub fn render_markdown(title: &str, items: &[ShareItem]) -> String {
     let mut parts = vec![format!("# {}", one_line(title))];
 

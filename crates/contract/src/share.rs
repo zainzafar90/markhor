@@ -12,7 +12,7 @@ pub enum ShareFormat {
     Html,
 }
 
-/* tool steps are one line each; the rest is opt-in */
+/* tool steps stay one line each */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ShareInclude {
@@ -39,7 +39,7 @@ pub struct ShareRequest {
     pub preview: bool,
 }
 
-/* already redacted; no ids, no paths outside the chat folder */
+/* redacted; no ids, no outside paths */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ShareItem {
@@ -68,7 +68,7 @@ pub enum ShareItem {
     },
 }
 
-/* Markdown is built here; Html items are rendered by the page */
+/* Markdown built here; page renders items */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ShareBody {

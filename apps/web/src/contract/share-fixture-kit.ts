@@ -7,7 +7,7 @@ export const SHARE_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-share-items.json": readShareExport,
 };
 
-/* a request may leave out either end of the range */
+/* range ends may be absent */
 export const SHARE_OPTIONAL: Record<string, readonly string[]> = {
   "share-request.json": ["from_ordinal", "to_ordinal"],
   "share-request-range.json": ["from_ordinal", "to_ordinal"],

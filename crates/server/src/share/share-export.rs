@@ -18,7 +18,6 @@ fn count_turns(items: &[ShareItem]) -> usize {
         .count()
 }
 
-/* the first turns, whole; what follows the last one is cut */
 pub fn first_turns(items: &[ShareItem], turns: usize) -> &[ShareItem] {
     let mut seen = 0;
 
@@ -35,7 +34,7 @@ pub fn first_turns(items: &[ShareItem], turns: usize) -> &[ShareItem] {
     items
 }
 
-/* pure: the same chat, request and home give the same export */
+/* pure: same input, same export */
 pub fn compose(
     source: ChatSource,
     request: &ShareRequest,

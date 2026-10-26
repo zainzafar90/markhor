@@ -12,7 +12,6 @@ import { useShareExport } from "./use-share-export.ts";
 import { useShareTurns } from "./use-share-turns.ts";
 import "../styles/share.css";
 
-/* the page's colours as they are when the dialog opens */
 function currentTheme(): ShareTheme | null {
   const read = readShareTheme(resolveInPage(document));
 
@@ -23,7 +22,6 @@ export function ShareDialog(props: {
   envKey: string;
   conversationId: string;
   title: string;
-  /* "Share from here" starts the range at this turn */
   fromOrdinal: number | null;
   onClose(): void;
 }): ReactElement {
