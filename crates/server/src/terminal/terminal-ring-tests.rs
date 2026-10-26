@@ -113,3 +113,12 @@ fn a_limited_snapshot_keeps_the_newest_bytes_and_says_older_output_exists() {
     assert!(snapshot.dropped);
     assert_eq!(snapshot.end, 10);
 }
+
+#[test]
+fn a_quiet_terminal_does_not_reserve_its_whole_ring() {
+    let mut ring = OutputRing::new(1 << 20);
+
+    ring.push(b"$ ");
+
+    assert!(ring.bytes.capacity() < 1 << 16);
+}
