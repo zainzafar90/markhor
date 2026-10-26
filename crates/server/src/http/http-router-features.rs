@@ -20,7 +20,7 @@ use crate::http::turn_diff_routes::turn_diff_router;
 use crate::server_app::App;
 
 /* a new feature lane adds one merge line here */
-pub fn feature_router() -> Router<Arc<App>> {
+pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
     Router::new()
         .merge(git_router())
         .merge(pull_request_router())
@@ -33,7 +33,7 @@ pub fn feature_router() -> Router<Arc<App>> {
         .merge(file_router())
         .merge(project_search_router())
         .merge(push_router())
-        .merge(terminal_router())
+        .merge(terminal_router(app))
         .merge(agent_cli_router())
         .merge(preview_router())
         .merge(agent_tools_router())

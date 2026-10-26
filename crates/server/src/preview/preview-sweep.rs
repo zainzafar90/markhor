@@ -40,7 +40,10 @@ impl Previews {
 
     pub async fn sweep(&self) -> bool {
         let watched = self.watched().await;
-        let devices = self.known_devices().await;
+        let devices = match watched.iter().any(|each| each.shared.access.has_owners()) {
+            true => self.known_devices().await,
+            false => None,
+        };
 
         for each in &watched {
             self.sweep_one(each, devices.as_ref()).await;
@@ -127,22 +130,10 @@ fn watch_of(index: usize, entry: &Entry) -> Watched {
 }
 
 fn cut_revoked(shared: &SlotShared, devices: &HashSet<String>) {
-    let owners = match shared.access.owners() {
-        Ok(owners) => owners,
-        Err(error) => {
-            tracing::error!(slot = shared.index, ?error, "cannot list preview sign-ins");
+    let cut = shared.access.drop_unknown(devices);
 
-            return;
-        }
-    };
-
-    for owner in owners.iter().filter(|owner| !devices.contains(*owner)) {
-        match shared.access.drop_owner(owner) {
-            Ok(cut) => tracing::info!(slot = shared.index, cut, "revoked device cut from preview"),
-            Err(error) => {
-                tracing::error!(slot = shared.index, ?error, "cannot cut a revoked device")
-            }
-        }
+    if cut > 0 {
+        tracing::info!(slot = shared.index, cut, "revoked device cut from preview");
     }
 }
 

@@ -54,7 +54,7 @@ async fn forward(app: &App, peer_id: &str, request: Request) -> Result<Response,
     let peer = find_peer(&app.data_dir, peer_id)
         .map_err(|error| {
             tracing::error!(%error, "cannot read peers");
-            ApiError::new(Some(env), ErrorCode::PersistenceFailed, "cannot read peers")
+            ApiError::persistence(env, "cannot read peers")
         })?
         .ok_or_else(|| ApiError::new(Some(env), ErrorCode::NotFound, "no such peer"))?;
     let target = match request.uri().query() {

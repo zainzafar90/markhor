@@ -105,6 +105,10 @@ impl Scanner {
             ))
         };
 
+        self.probes
+            .forget_unless(|key| list.iter().any(|each| (each.pid, each.port) == *key))
+            .await;
+
         *recent = Some((Instant::now(), list.clone()));
 
         Ok(list)

@@ -2,7 +2,7 @@ use std::path::Path;
 
 use rusqlite::{Connection, Transaction, params};
 use zenro_contract::chat_group::{CreateChatGroup, GroupPlacement};
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use zenro_contract::command::{CommandKind, SubmitCommand};
 use zenro_contract::event::{Event, TitleSource};
 use zenro_contract::ids::ConversationId;
 use zenro_contract::project::Project;
@@ -11,12 +11,12 @@ use zenro_contract::write::{ConversationMode, CreateConversation};
 use crate::adapter_select::Adapters;
 use crate::attachment::link::link_attachments;
 use crate::command::submit::accept;
+use crate::command::text::text_command;
 use crate::command::wake::Wake;
-use crate::conversation::create::{DEFAULT_MODEL, Stored, insert};
+use crate::conversation::create::{insert, scratch_stored};
 use crate::conversation::existing::find_existing;
-use crate::conversation::input::resolve_cwd;
 use crate::conversation::project::insert_project_chat;
-use crate::conversation::settings::{apply_settings, requested_subagents};
+use crate::conversation::settings::apply_settings;
 use crate::conversation::title::titled_event;
 use crate::fan_out::plan::PlannedTarget;
 use crate::journal::append::{append, now};
@@ -38,7 +38,6 @@ pub struct Started {
     pub queued: bool,
 }
 
-/* what a lone create would send for this target */
 pub fn create_body(body: &CreateChatGroup, planned: &PlannedTarget) -> CreateConversation {
     let mode = match body.placement {
         GroupPlacement::Worktree => ConversationMode::Worktree,
@@ -56,7 +55,6 @@ pub fn create_body(body: &CreateChatGroup, planned: &PlannedTarget) -> CreateCon
     }
 }
 
-/* the ordinary create, settings, title and queue, in one transaction */
 pub fn start_target(
     tx: &Transaction<'_>,
     cx: &StartContext<'_>,
@@ -83,14 +81,13 @@ pub fn start_target(
     }
 
     let command = SubmitCommand {
-        command_id: planned.target.command_id,
-        kind: CommandKind::QueueNext,
-        text: cx.body.text.clone(),
-        settings: CommandSettings::default(),
-        expected_run_id: None,
-        expected_environment_id: None,
         attachments: cx.body.attachments.clone(),
         images_as_files: cx.body.images_as_files,
+        ..text_command(
+            planned.target.command_id,
+            CommandKind::QueueNext,
+            cx.body.text.clone(),
+        )
     };
     let accepted = accept(tx, cx.meta, cx.adapters, chat, &command)?;
 
@@ -117,19 +114,7 @@ fn create_chat(
         return Ok(setup);
     }
 
-    let scratch = cx
-        .data_dir
-        .join("scratch")
-        .join(planned.target.conversation_id.to_string());
-    let stored = Stored {
-        title,
-        cwd: resolve_cwd(None, &scratch)?,
-        default_model: DEFAULT_MODEL.to_owned(),
-        harness,
-        project_id: None,
-        worktree_id: None,
-        subagents: requested_subagents(&create, harness),
-    };
+    let stored = scratch_stored(cx.data_dir, &create, title, harness)?;
 
     insert(tx, cx.meta, &create, &stored, &now(tx)?)?;
 

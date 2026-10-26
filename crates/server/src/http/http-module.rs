@@ -8,6 +8,8 @@ pub mod agent_tools_routes;
 pub mod attachment_routes;
 #[path = "bookmark-routes.rs"]
 pub mod bookmark_routes;
+#[path = "capability-gate.rs"]
+pub mod capability_gate;
 #[path = "checkpoint-routes.rs"]
 pub mod checkpoint_routes;
 #[path = "http-error.rs"]
@@ -82,8 +84,6 @@ pub mod settings_routes;
 pub mod stash_routes;
 #[path = "terminal-io-routes.rs"]
 pub mod terminal_io_routes;
-#[path = "terminal-route-guard.rs"]
-pub mod terminal_route_guard;
 #[path = "terminal-routes.rs"]
 pub mod terminal_routes;
 #[path = "turn-diff-routes.rs"]

@@ -170,13 +170,7 @@ pub(super) fn retire(entry: Option<Entry>) {
 
     entry.shared.close();
 
-    if let Err(error) = entry.shared.access.clear() {
-        tracing::error!(
-            slot = entry.shared.index,
-            ?error,
-            "cannot clear preview cookies"
-        );
-    }
+    entry.shared.access.clear();
 
     entry.serve.abort();
     tracing::info!(slot = entry.shared.index, "preview slot closed");

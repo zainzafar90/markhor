@@ -1,5 +1,5 @@
-use std::collections::HashMap;
-use std::sync::Mutex;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use zenro_contract::preview::TICKET_SECS;
@@ -7,6 +7,7 @@ use zenro_contract::preview::TICKET_SECS;
 use crate::access::device_token::sha256_hex;
 use crate::access::token::random_hex;
 use crate::preview::cookie::SESSION_SECS;
+use crate::sync::poison_lock::lock;
 
 const TOKEN_BYTES: usize = 16;
 pub const TICKET_HEX_LEN: usize = TOKEN_BYTES * 2;
@@ -69,15 +70,13 @@ pub struct SlotAccess {
 }
 
 impl SlotAccess {
-    fn locked(&self) -> Result<std::sync::MutexGuard<'_, State>, AccessError> {
-        self.state
-            .lock()
-            .map_err(|_| AccessError::Unusable("the preview sign-in table is unusable".to_owned()))
+    fn locked(&self) -> MutexGuard<'_, State> {
+        lock(&self.state)
     }
 
     pub fn issue_ticket(&self, grant: Grant, now: Instant) -> Result<String, AccessError> {
         let ticket = random_hex(TOKEN_BYTES).map_err(AccessError::Unusable)?;
-        let mut state = self.locked()?;
+        let mut state = self.locked();
 
         state.tickets.retain(|_, pending| pending.expires > now);
 
@@ -98,7 +97,7 @@ impl SlotAccess {
 
     /* a ticket works once */
     pub fn redeem(&self, ticket: &str, now: Instant) -> Result<Option<Redeemed>, AccessError> {
-        let mut state = self.locked()?;
+        let mut state = self.locked();
         let Some(pending) = state.tickets.remove(&sha256_hex(ticket)) else {
             return Ok(None);
         };
@@ -132,60 +131,46 @@ impl SlotAccess {
         }))
     }
 
-    pub fn session(
-        &self,
-        cookie_value: &str,
-        now: Instant,
-    ) -> Result<Option<Session>, AccessError> {
-        let state = self.locked()?;
-
-        Ok(state
+    pub fn session(&self, cookie_value: &str, now: Instant) -> Option<Session> {
+        self.locked()
             .sessions
             .get(&sha256_hex(cookie_value))
             .filter(|live| live.expires > now)
-            .map(|live| live.session.clone()))
+            .map(|live| live.session.clone())
     }
 
-    pub fn drop_owner(&self, owner: &str) -> Result<usize, AccessError> {
-        let mut state = self.locked()?;
+    /* the host (no owner) is never dropped */
+    pub fn drop_unknown(&self, known: &HashSet<String>) -> usize {
+        let mut state = self.locked();
         let before = state.sessions.len();
-        let theirs = |session: &Session| session.owner.as_deref() == Some(owner);
+        let kept = |owner: &Option<String>| owner.as_ref().is_none_or(|id| known.contains(id));
 
-        state.sessions.retain(|_, live| !theirs(&live.session));
+        state.sessions.retain(|_, live| kept(&live.session.owner));
         state
             .tickets
-            .retain(|_, pending| pending.grant.owner.as_deref() != Some(owner));
+            .retain(|_, pending| kept(&pending.grant.owner));
 
-        Ok(before - state.sessions.len())
+        before - state.sessions.len()
     }
 
-    pub fn owners(&self) -> Result<Vec<String>, AccessError> {
-        let state = self.locked()?;
-        let mut owners: Vec<String> = state
+    pub fn has_owners(&self) -> bool {
+        let state = self.locked();
+
+        state
             .sessions
             .values()
-            .filter_map(|live| live.session.owner.clone())
-            .chain(
-                state
-                    .tickets
-                    .values()
-                    .filter_map(|each| each.grant.owner.clone()),
-            )
-            .collect();
-
-        owners.sort();
-        owners.dedup();
-
-        Ok(owners)
+            .any(|live| live.session.owner.is_some())
+            || state
+                .tickets
+                .values()
+                .any(|each| each.grant.owner.is_some())
     }
 
-    pub fn clear(&self) -> Result<(), AccessError> {
-        let mut state = self.locked()?;
+    pub fn clear(&self) {
+        let mut state = self.locked();
 
         state.tickets.clear();
         state.sessions.clear();
-
-        Ok(())
     }
 }
 

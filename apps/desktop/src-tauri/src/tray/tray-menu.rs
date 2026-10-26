@@ -4,6 +4,7 @@ use tauri::tray::{TrayIcon, TrayIconBuilder};
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::shell::state::Shell;
+use crate::sync::poison_lock::lock;
 use crate::tray::state::{IconKind, TrayView, view};
 use crate::window::main::PROBE_ENV;
 use crate::window::probe::epoch_ms;
@@ -84,9 +85,7 @@ fn refresh_now(app: &AppHandle) {
     let state = app.state::<Shell>().lock().tray.clone();
     let next = view(&state);
     let handles = app.state::<std::sync::Mutex<TrayHandles>>();
-    let mut handles = handles
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut handles = lock(&handles);
     if handles.shown.status != next.status || handles.shown.runs != next.runs {
         log::info!(
             "menu bar: {} | {} | {}",
