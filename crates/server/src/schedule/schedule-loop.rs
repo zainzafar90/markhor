@@ -85,7 +85,11 @@ pub fn launch(app: &Arc<App>, claim: Claim) {
 
 async fn tick(app: &Arc<App>) -> Result<Wait, OpError> {
     let now = clock_now(app)?;
-    let due = app.store.read(move |conn| due_tasks(conn, now)).await?;
+    let (due, idle_next) = app
+        .store
+        .read(move |conn| Ok((due_tasks(conn, now)?, next_wakeup(conn)?)))
+        .await?;
+    let fired = !due.is_empty();
 
     let mut broken = false;
 
@@ -110,7 +114,11 @@ async fn tick(app: &Arc<App>) -> Result<Wait, OpError> {
         return Ok(Wait::Until(RETRY_PAUSE));
     }
 
-    let next = app.store.read(|conn| next_wakeup(conn)).await?;
+    /* a claim moves next_due_at, so only a pass that fired rereads */
+    let next = match fired {
+        true => app.store.read(|conn| next_wakeup(conn)).await?,
+        false => idle_next,
+    };
 
     Ok(match next {
         None => Wait::Idle,
