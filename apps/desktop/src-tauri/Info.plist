@@ -7,5 +7,9 @@
     <key>NSAllowsArbitraryLoadsInWebContent</key>
     <true/>
   </dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Zenro listens while you dictate a message. Speech is recognised on this Mac and the audio is never sent anywhere.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>Zenro turns your voice into text on this Mac when you dictate. Nothing leaves the device.</string>
 </dict>
 </plist>
