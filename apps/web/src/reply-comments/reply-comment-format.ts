@@ -76,32 +76,28 @@ function commentLines(text: string): string[] {
   return text.split("\n").map((line) => `${INDENT}${/^[>\\]/.test(line) ? "\\" : ""}${line}`);
 }
 
-/* a repo path is untrusted; a line break would escape the item */
-function inertPath(path: string): string {
-  const oneLine = path.replace(/[\p{Cc}\u2028\u2029]/gu, "?");
-
-  return oneLine.startsWith(">") ? `./${oneLine}` : oneLine;
+/* a repo path is untrusted; JSON escapes keep it on one line */
+function escapedPath(path: string): string {
+  return JSON.stringify(path).replace(
+    /[\u007f-\u009f\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
 }
 
 function sourceLabel(source: CommentSource): string {
-  const path = inertPath(source.path);
+  const path = escapedPath(source.path);
 
   return source.from === source.to
-    ? `${path}:${source.from}`
-    : `${path}:${source.from}-${source.to}`;
+    ? `file ${path}:${source.from}`
+    : `file ${path}:${source.from}-${source.to}`;
 }
 
 function itemLines(item: ReplyComment, index: number): string[] {
-  const head = `${index + 1}. `;
   const comment = item.comment.trim() === "" ? [] : commentLines(item.comment.trim());
+  const quote = item.source ? `${sourceLabel(item.source)}\n${item.quote}` : item.quote;
+  const [first = "", ...rest] = quoteLines(quote);
 
-  if (item.source) {
-    return [`${head}${sourceLabel(item.source)}`, ...quoteLines(item.quote), ...comment];
-  }
-
-  const [first = "", ...rest] = quoteLines(item.quote);
-
-  return [`${head}${first.slice(INDENT.length)}`, ...rest, ...comment];
+  return [`${index + 1}. ${first.slice(INDENT.length)}`, ...rest, ...comment];
 }
 
 /* the one place comments become message text */
@@ -126,29 +122,33 @@ function unescape(line: string): string {
   return /^\\[>\\]/.test(line) ? line.slice(1) : line;
 }
 
-function parseSource(label: string): CommentSource | null {
-  const match = /^(.+):(\d+)(?:-(\d+))?$/.exec(label);
+function parseSource(line: string): CommentSource | null {
+  const match = /^file ("(?:[^"\\]|\\.)*"):(\d+)(?:-(\d+))?$/.exec(line);
 
   if (!match?.[1] || !match[2]) {
     return null;
   }
 
-  const from = Number(match[2]);
+  try {
+    const path: unknown = JSON.parse(match[1]);
+    const from = Number(match[2]);
 
-  return { path: match[1], from, to: match[3] ? Number(match[3]) : from };
+    return typeof path === "string" ? { path, from, to: match[3] ? Number(match[3]) : from } : null;
+  } catch {
+    return null;
+  }
 }
 
 function parseItem(lines: string[], index: number): ReplyComment | null {
   const [head = "", ...rest] = lines;
   const label = head.slice(`${index + 1}. `.length);
-  const source = label.startsWith(">") ? null : parseSource(label);
 
-  if (!label.startsWith(">") && !source) {
+  if (!label.startsWith(">")) {
     return null;
   }
 
   const body = rest.map((line) => line.slice(INDENT.length));
-  const quote = source ? [] : [unquote(label)];
+  const quote = [unquote(label)];
   let at = 0;
 
   while (at < body.length && body[at]?.startsWith(">")) {
@@ -156,9 +156,15 @@ function parseItem(lines: string[], index: number): ReplyComment | null {
     at += 1;
   }
 
+  const source = parseSource(quote[0] ?? "");
   const comment = body.slice(at).map(unescape).join("\n");
 
-  return { id: `${index}`, quote: quote.join("\n"), comment, source };
+  return {
+    id: `${index}`,
+    quote: (source ? quote.slice(1) : quote).join("\n"),
+    comment,
+    source,
+  };
 }
 
 function splitItems(lines: string[]): string[][] | null {
