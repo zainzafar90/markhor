@@ -25,12 +25,13 @@ export const GROUPS = [
   "preview",
   "mcp",
   "shortcuts",
+  "onboarding",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
 
 /* a browser and the web build, no Zenro server */
-export const WEB_GROUPS = ["shortcuts"] as const;
+export const WEB_GROUPS = ["shortcuts", "onboarding"] as const;
 
 export type WebGroup = (typeof WEB_GROUPS)[number];
 

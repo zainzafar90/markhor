@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { onboardingSummary } from "./onboarding-summary-lines.ts";
+
+test("the summary has one row per area, in the order of the flow", () => {
+  const lines = onboardingSummary({
+    choice: { kind: "dark" },
+    themes: [],
+    infos: [{ key: "vps", label: "VPS", current: true, status: "online" }],
+    machines: [{ key: "vps", label: "VPS", scan: { kind: "asleep" } }],
+    projects: [{ envKey: "vps", envLabel: "VPS", projectId: "p1", name: "zenro" }],
+  });
+
+  assert.deepEqual(lines, [
+    { label: "Look", value: "Dark" },
+    { label: "Machines", value: "VPS" },
+    { label: "Agents", value: "None ready yet" },
+    { label: "Project", value: "zenro" },
+  ]);
+});
+
+test("without a project the last row says None yet", () => {
+  const lines = onboardingSummary({
+    choice: { kind: "system" },
+    themes: [],
+    infos: [],
+    machines: [],
+    projects: [],
+  });
+
+  assert.equal(lines.at(-1)?.value, "None yet");
+});

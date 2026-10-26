@@ -1,0 +1,107 @@
+import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { NO_AGENT_REASON } from "./onboarding-copy.ts";
+
+export type MachineScan =
+  | { kind: "asleep" }
+  | { kind: "unreachable"; message: string }
+  | { kind: "checking"; slow: boolean }
+  /* rescanning keeps the old rows on screen */
+  | { kind: "found"; agents: readonly AgentCliView[]; rescanning: boolean };
+
+export type Machine = { key: string; label: string; scan: MachineScan };
+
+export type RowAction =
+  | { kind: "none" }
+  | { kind: "sign-in"; command: string }
+  | { kind: "update" }
+  | { kind: "install"; command: string };
+
+export type AgentRow = { status: string; action: RowAction };
+
+const NONE: RowAction = { kind: "none" };
+
+export function rowOf(view: AgentCliView): AgentRow {
+  switch (view.status) {
+    case "ready": {
+      return { status: "Ready", action: NONE };
+    }
+    case "signed_out": {
+      return { status: "Signed out", action: { kind: "sign-in", command: view.login_command } };
+    }
+    case "too_old": {
+      const status = `Too old (${view.version ?? "unknown"}, needs ${view.minimum_version})`;
+
+      return { status, action: { kind: "update" } };
+    }
+    case "not_installed": {
+      const action: RowAction =
+        view.install_command === null ? NONE : { kind: "install", command: view.install_command };
+
+      return { status: "Not installed", action };
+    }
+    case "unknown": {
+      return { status: "Unknown", action: NONE };
+    }
+  }
+}
+
+export function readyAgents(machine: Machine): readonly AgentCliView[] {
+  return machine.scan.kind === "found"
+    ? machine.scan.agents.filter((view) => view.status === "ready")
+    : [];
+}
+
+export type ContinueModel = { label: string; reason: string | null };
+
+/* continue never blocks; it explains itself */
+export function continueModel(machines: readonly Machine[]): ContinueModel {
+  if (machines.some((machine) => readyAgents(machine).length > 0)) {
+    return { label: "Continue", reason: null };
+  }
+
+  if (machines.some((machine) => machine.scan.kind === "checking")) {
+    return { label: "Continue", reason: "Still checking for agents; you can go on" };
+  }
+
+  return { label: "Continue without an agent", reason: NO_AGENT_REASON };
+}
+
+export function joinNames(names: readonly string[]): string {
+  const last = names.at(-1);
+
+  if (names.length < 2 || last === undefined) {
+    return names.join("");
+  }
+
+  return `${names.slice(0, -1).join(", ")} and ${last}`;
+}
+
+export function installedNames(agents: readonly AgentCliView[]): string[] {
+  return agents
+    .filter((view) => view.binary_path !== null)
+    .map((view) => HARNESS_LABEL[view.harness]);
+}
+
+export function agentsLine(machine: Machine): string {
+  const { scan, label } = machine;
+
+  switch (scan.kind) {
+    case "asleep": {
+      return `${label} is asleep. Wake it to check its agents.`;
+    }
+    case "unreachable": {
+      return `Can't reach ${label}.`;
+    }
+    case "checking": {
+      return scan.slow ? `Still checking ${label}…` : `Looking for agents on ${label}…`;
+    }
+    case "found": {
+      const names = installedNames(scan.agents);
+
+      return names.length === 0
+        ? `No agents found on ${label}.`
+        : `Found ${joinNames(names)} on ${label}. Sign in to any you want to use.`;
+    }
+  }
+}
