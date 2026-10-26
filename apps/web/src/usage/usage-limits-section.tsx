@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 
 import type { AppSession } from "../app/app-session.ts";
 import { useNow } from "../conversations/use-now.ts";
+import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { UsageLimitCard } from "./usage-limit-card.tsx";
 import { agentLimitsView } from "./usage-limit-model.ts";
 import { usageLimitsQuery } from "./usage-queries.ts";
@@ -31,6 +32,17 @@ export function UsageLimitsSection(props: { session: AppSession }): ReactElement
             <ul className="usage-cards">
               {query.data.agents.map((agent) => (
                 <UsageLimitCard key={agent.harness} view={agentLimitsView(agent, now)} now={now} />
+              ))}
+              {query.data.accounts.map((account) => (
+                <UsageLimitCard
+                  key={account.account_id}
+                  title={`${HARNESS_LABEL[account.harness]} · ${account.label}`}
+                  view={agentLimitsView(
+                    { harness: account.harness, latest: account.latest, source: "reported" },
+                    now,
+                  )}
+                  now={now}
+                />
               ))}
             </ul>
           )}

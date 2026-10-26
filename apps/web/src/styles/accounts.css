@@ -47,3 +47,23 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
+
+.accounts-limit {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.limit-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.limit-end-head {
+  color: var(--tone-amber);
+  overflow-wrap: anywhere;
+}

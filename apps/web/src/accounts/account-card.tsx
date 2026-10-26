@@ -69,6 +69,8 @@ function Facts(props: { account: AccountView }): ReactElement {
 export function AccountCard(props: {
   session: AppSession;
   account: AccountView;
+  /* null: no reading for this account yet */
+  limitLine: string | null;
   permission: TerminalAnswer | null;
   chatId: string | null;
   onShowTerminal(chatId: string): void;
@@ -99,6 +101,7 @@ export function AccountCard(props: {
         </span>
       </div>
       <Facts account={account} />
+      {props.limitLine !== null && <p className="accounts-limit">{props.limitLine}</p>}
       {renaming && (
         <RenameForm
           label={account.label}
