@@ -54,6 +54,8 @@ pub mod mcp;
 pub mod mcp_chats;
 #[path = "test-mcp-client.rs"]
 pub mod mcp_client;
+#[path = "test-mcp-flow.rs"]
+pub mod mcp_flow;
 #[path = "test-merge-methods.rs"]
 pub mod merge_methods;
 #[path = "test-pr-writes.rs"]
