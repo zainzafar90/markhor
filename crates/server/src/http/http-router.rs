@@ -20,6 +20,7 @@ use crate::http::bookmark_routes::{get_bookmarks, post_bookmark};
 use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
+use crate::http::fan_out_routes::fan_out_router;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
 use crate::http::file_routes::file_router;
 use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
@@ -137,6 +138,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .merge(rewind_router())
         .merge(turn_diff_router())
         .merge(schedule_router())
+        .merge(fan_out_router())
         .route("/worktrees", get(get_worktrees))
         .route(
             "/worktrees/{worktree_id}/remove",

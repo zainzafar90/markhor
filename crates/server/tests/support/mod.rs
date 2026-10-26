@@ -36,6 +36,8 @@ pub mod git_actions;
 pub mod git_world;
 #[path = "test-golden-turn.rs"]
 pub mod golden_turn;
+#[path = "test-groups.rs"]
+pub mod groups;
 #[path = "test-hub.rs"]
 pub mod hub;
 #[path = "test-import.rs"]
