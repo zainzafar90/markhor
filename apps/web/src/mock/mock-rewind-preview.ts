@@ -15,10 +15,14 @@ const DEMO_FILES: readonly RestoreFile[] = [
   { path: "docs/old-notes.md", identity: "demo-gone", action: "write", state: "unavailable" },
 ];
 
-/* a project chat has saved files; a scratch chat has none to save */
-function filesOf(chat: MockConversation): FilesChoice {
+/* a project chat has saved files, except its newest turn, which changed none */
+function filesOf(chat: MockConversation, turns: number): FilesChoice {
   if (chat.projectId === null) {
     return { state: "unavailable", reason: "This chat isn't in a project" };
+  }
+
+  if (turns === 1) {
+    return { state: "available", files: [], skipped: [] };
   }
 
   return { state: "available", files: [...DEMO_FILES], skipped: ["target/huge.bin"] };
@@ -54,13 +58,15 @@ export function mockRewindPreview(
           );
         }
 
+        const turns = turnsFrom(chat, turn.ordinal);
+
         return ok(200, {
           environment_id: journal.environmentId,
           run_id: runId,
           ordinal: turn.ordinal,
-          turns: turnsFrom(chat, turn.ordinal),
+          turns,
           chat: chatChoiceOf(chat),
-          files: filesOf(chat),
+          files: filesOf(chat, turns),
         });
       }),
   };
