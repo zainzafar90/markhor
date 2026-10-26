@@ -39,7 +39,10 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
   }, [force]);
 
   useEffect(() => {
-    if (decision.kind === "finish-silently" && onboardingStore.get().kind === "none") {
+    const latest = onboardingStore.get();
+    const automatic = latest.kind === "none" || (latest.kind === "running" && !latest.rerun);
+
+    if (decision.kind === "finish-silently" && automatic) {
       onboardingStore.save({ kind: "done" });
     }
   }, [decision.kind]);

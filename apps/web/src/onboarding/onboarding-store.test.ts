@@ -48,7 +48,19 @@ test("run setup again starts a done device from welcome", () => {
   store.save({ kind: "done" });
   store.restart();
 
-  assert.deepEqual(store.get(), { kind: "running", step: "welcome" });
+  assert.deepEqual(store.get(), { kind: "running", step: "welcome", rerun: true });
+});
+
+test("a run started by the user is still one after a reload", () => {
+  const storage = memory();
+
+  createOnboardingStore(storage).restart();
+
+  assert.deepEqual(createOnboardingStore(storage).get(), {
+    kind: "running",
+    step: "welcome",
+    rerun: true,
+  });
 });
 
 test("storage that refuses writes still moves the flow within this page", () => {
