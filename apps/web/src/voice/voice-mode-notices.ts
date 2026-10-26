@@ -43,5 +43,9 @@ export function endNotice(reason: EndReason): Notice | null {
     return info("Voice mode stopped when the page was hidden");
   }
 
+  if (reason === "consent") {
+    return info("Voice mode stopped because browser speech was turned off");
+  }
+
   return reason === "idle" ? info("Voice mode stopped after 2 minutes of silence") : null;
 }
