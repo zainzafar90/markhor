@@ -24,6 +24,8 @@ pub mod controls_flow;
 pub mod fake_gh;
 #[path = "test-fake-groups.rs"]
 pub mod fake_groups;
+#[path = "test-file-save.rs"]
+pub mod file_save;
 #[path = "test-fixture.rs"]
 pub mod fixture;
 #[path = "test-flow.rs"]

@@ -54,6 +54,7 @@ pub enum ReadOnlyReason {
     Symlink,
     HardLink,
     ReferenceRoot,
+    GitFolder,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

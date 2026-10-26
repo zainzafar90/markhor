@@ -1,0 +1,36 @@
+import { useMemo, type ReactElement } from "react";
+
+import { compactRows, diffLines } from "./file-editor-diff.ts";
+
+const CONTEXT_LINES = 3;
+
+const SIGN = { same: " ", add: "+", del: "-" } as const;
+
+export function FileEditorCompare(props: { disk: string; mine: string }): ReactElement {
+  const rows = useMemo(
+    () => compactRows(diffLines(props.disk, props.mine), CONTEXT_LINES),
+    [props.disk, props.mine],
+  );
+
+  if (rows.every((row) => row.kind === "skip")) {
+    return <p className="panel-muted file-viewer-note">Your text matches the file on disk.</p>;
+  }
+
+  return (
+    <figure className="fe-compare" aria-label="Disk against your text">
+      <pre>
+        {rows.map((row, at) =>
+          row.kind === "skip" ? (
+            <div key={at} className="fe-diff-skip">
+              {row.count.toLocaleString()} unchanged lines
+            </div>
+          ) : (
+            <div key={at} className="fe-diff-row" data-kind={row.kind}>
+              {SIGN[row.kind]} {row.text}
+            </div>
+          ),
+        )}
+      </pre>
+    </figure>
+  );
+}

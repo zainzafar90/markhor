@@ -94,6 +94,11 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
     keys.push(familyKey(envKey, "files"));
   }
 
+  /* saves on any device refresh readers */
+  if (event.type === "file.saved") {
+    keys.push(familyKey(envKey, "file"), ...gitKeys(envKey));
+  }
+
   if (WARM_EVENTS.has(event.type)) {
     keys.push(warmChatsKey(envKey));
   }

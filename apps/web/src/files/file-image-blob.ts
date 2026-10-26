@@ -9,7 +9,7 @@ const MEDIA_TYPES: Record<ImageType, string> = {
   svg: "image/svg+xml",
 };
 
-/* an image type only: an object URL of it is never a document */
+/* typed as an image; svg is shown only through a data url */
 export function imageBlob(image: FileImage): Blob {
   const text = atob(image.data);
   const bytes = new Uint8Array(text.length);
