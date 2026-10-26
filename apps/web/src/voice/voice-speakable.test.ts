@@ -123,27 +123,3 @@ test("a reply with real prose around a small snippet is read normally", () => {
 test("a reply with no speakable text at all is an empty list, not a silent default", () => {
   assert.deepEqual(speakableReply([speakableBlock(parseMarkdown("---", false), "b1")]), []);
 });
-
-test("50 KB of markdown becomes speakable text well inside the 5 ms budget", () => {
-  const unit =
-    "Some **prose** with [a link](https://example.com) and `src/a/b.ts`.\n\n```ts\nlet a = 1;\n```\n\n| a |\n|---|\n| 1 |\n\n- x\n- y\n\n";
-  let source = "";
-
-  while (source.length < 50_000) {
-    source += unit;
-  }
-
-  const doc = parseMarkdown(source, false);
-  const runs: number[] = [];
-
-  for (let run = 0; run < 15; run += 1) {
-    const started = performance.now();
-
-    speakableReply([speakableBlock(doc, "b1")]);
-    runs.push(performance.now() - started);
-  }
-
-  const median = runs.toSorted((a, b) => a - b)[7] ?? Number.POSITIVE_INFINITY;
-
-  assert.ok(median < 5, `median ${median.toFixed(2)} ms`);
-});

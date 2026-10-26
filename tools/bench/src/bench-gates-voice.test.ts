@@ -1,13 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  MAIN_GZIP_BASELINE,
-  chunkSizesOf,
-  isVoiceChunk,
-  voiceGates,
-  type VoiceMeasured,
-} from "./bench-gates-voice.ts";
+import { chunkSizes, isChunkOf } from "./bench-gate-counts.ts";
+
+import { MAIN_GZIP_BASELINE, voiceGates, type VoiceMeasured } from "./bench-gates-voice.ts";
 
 function measured(overrides: Partial<VoiceMeasured> = {}): VoiceMeasured {
   return {
@@ -22,7 +18,7 @@ function measured(overrides: Partial<VoiceMeasured> = {}): VoiceMeasured {
     escapeStopped: true,
     finishedCleanly: true,
     chunks: {
-      voiceGzipBytes: 6_000,
+      gzipBytes: 6_000,
       mainGzipBytes: MAIN_GZIP_BASELINE,
       files: ["voice-read-aloud-button-a.js"],
     },
@@ -89,9 +85,9 @@ describe("voice gates", () => {
   });
 
   it("fail when the lazy chunk passes 20 KiB or the main bundle grows past 512 B", () => {
-    const big = { voiceGzipBytes: 21 * 1024, mainGzipBytes: MAIN_GZIP_BASELINE, files: ["v.js"] };
+    const big = { gzipBytes: 21 * 1024, mainGzipBytes: MAIN_GZIP_BASELINE, files: ["v.js"] };
     const grown = {
-      voiceGzipBytes: 6_000,
+      gzipBytes: 6_000,
       mainGzipBytes: MAIN_GZIP_BASELINE + 513,
       files: ["v.js"],
     };
@@ -103,18 +99,19 @@ describe("voice gates", () => {
 
 describe("voice chunks", () => {
   it("are the files named voice-*", () => {
-    assert.equal(isVoiceChunk("voice-read-aloud-button-Ab12.js"), true);
-    assert.equal(isVoiceChunk("voice-read-aloud-button-Ab12.css"), true);
-    assert.equal(isVoiceChunk("terminal-pane-a.js"), false);
-    assert.equal(isVoiceChunk("revoice-a.js"), false);
+    assert.equal(isChunkOf("voice", "voice-read-aloud-button-Ab12.js"), true);
+    assert.equal(isChunkOf("voice", "voice-read-aloud-button-Ab12.css"), true);
+    assert.equal(isChunkOf("voice", "terminal-pane-a.js"), false);
+    assert.equal(isChunkOf("voice", "revoice-a.js"), false);
   });
 
   it("refuse to pass when the build has none", () => {
-    assert.throws(() => chunkSizesOf([], 1), /no voice chunk/);
+    assert.throws(() => chunkSizes("voice", [], 1), /no voice chunk/);
   });
 
   it("add up every file", () => {
-    const sizes = chunkSizesOf(
+    const sizes = chunkSizes(
+      "voice",
       [
         { file: "voice-a.js", gzipBytes: 100 },
         { file: "voice-a.css", gzipBytes: 20 },
@@ -123,7 +120,7 @@ describe("voice chunks", () => {
     );
 
     assert.deepEqual(sizes, {
-      voiceGzipBytes: 120,
+      gzipBytes: 120,
       mainGzipBytes: 5,
       files: ["voice-a.js", "voice-a.css"],
     });

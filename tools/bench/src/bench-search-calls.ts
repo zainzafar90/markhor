@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
-import { call, uuidV7 } from "./bench-api.ts";
+import { call } from "./bench-api.ts";
 import { RARE } from "./bench-search-repo.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
@@ -19,24 +19,6 @@ export type Answer = {
   indexing: boolean;
   files: number;
 };
-
-export async function openChat(server: ZenroServer, repo: string): Promise<string> {
-  const project = uuidV7();
-  const chat = uuidV7();
-
-  await call(server, "POST", "/v1/projects/open", {
-    project_id: project,
-    path: repo,
-    default_harness: "fake",
-  });
-  await call(server, "POST", "/v1/conversations", {
-    conversation_id: chat,
-    project_id: project,
-    mode: "in_folder",
-  });
-
-  return chat;
-}
 
 function searchUrl(server: ZenroServer, chat: string, query: string): string {
   return `${server.origin}/v1/conversations/${chat}/project-search?${new URLSearchParams({ q: query })}`;

@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { MIB } from "./bench-gate-builders.ts";
+import { chunkSizes, isChunkOf } from "./bench-gate-counts.ts";
 import {
   MAIN_GZIP_BASELINE,
-  chunkSizesOf,
-  isTerminalChunk,
   terminalGates,
   type TerminalMeasured,
 } from "./bench-gates-terminal.ts";
@@ -25,7 +24,7 @@ function measured(overrides: Partial<TerminalMeasured> = {}): TerminalMeasured {
     },
     idle: { seconds: 5, cpuMs: 0, events: 0 },
     chunks: {
-      terminalGzipBytes: 90_000,
+      gzipBytes: 90_000,
       mainGzipBytes: MAIN_GZIP_BASELINE,
       files: ["assets/terminal-pane-a.js"],
     },
@@ -85,7 +84,7 @@ describe("S41 and S18 terminal gates", () => {
   });
 
   it("terminal chunks over 300 KiB gzip fail", () => {
-    const chunks = { ...measured().chunks, terminalGzipBytes: 300 * 1024 + 1 };
+    const chunks = { ...measured().chunks, gzipBytes: 300 * 1024 + 1 };
 
     assert.equal(failing({ chunks }).length, 1);
   });
@@ -101,14 +100,15 @@ describe("S41 and S18 terminal gates", () => {
 
 describe("terminal chunk files", () => {
   it("only terminal-prefixed js and css assets count", () => {
-    assert.equal(isTerminalChunk("terminal-pane-CSE74t1X.js"), true);
-    assert.equal(isTerminalChunk("terminal-xterm-BrP-ENHg.css"), true);
-    assert.equal(isTerminalChunk("index-B1HlkLog.js"), false);
-    assert.equal(isTerminalChunk("terminal-pane.js.map"), false);
+    assert.equal(isChunkOf("terminal", "terminal-pane-CSE74t1X.js"), true);
+    assert.equal(isChunkOf("terminal", "terminal-xterm-BrP-ENHg.css"), true);
+    assert.equal(isChunkOf("terminal", "index-B1HlkLog.js"), false);
+    assert.equal(isChunkOf("terminal", "terminal-pane.js.map"), false);
   });
 
   it("sizes add every terminal chunk and name the files", () => {
-    const sizes = chunkSizesOf(
+    const sizes = chunkSizes(
+      "terminal",
       [
         { file: "terminal-api-a.js", gzipBytes: 1_000 },
         { file: "terminal-xterm-b.js", gzipBytes: 80_000 },
@@ -116,12 +116,12 @@ describe("terminal chunk files", () => {
       224_000,
     );
 
-    assert.equal(sizes.terminalGzipBytes, 81_000);
+    assert.equal(sizes.gzipBytes, 81_000);
     assert.equal(sizes.mainGzipBytes, 224_000);
     assert.deepEqual(sizes.files, ["terminal-api-a.js", "terminal-xterm-b.js"]);
   });
 
   it("a build with no terminal chunk is an error, so the size gate cannot pass on nothing", () => {
-    assert.throws(() => chunkSizesOf([], 224_000), /no terminal chunk/);
+    assert.throws(() => chunkSizes("terminal", [], 224_000), /no terminal chunk/);
   });
 });

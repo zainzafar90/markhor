@@ -10,6 +10,8 @@ export type MainView =
   | { kind: "prs"; envKey: string; projectId: string }
   | { kind: "archived" };
 
+const ENV_VIEWS = ["usage", "schedule", "agents"] as const;
+
 export const VIEW_PARAMS = ["view", "env", "project", "group"] as const;
 
 function subscribe(listener: () => void): () => void {
@@ -35,16 +37,10 @@ export function parseMainView(joined: string): MainView {
     return { kind: "prs", envKey: env, projectId: project };
   }
 
-  if (view === "usage" && env !== "") {
-    return { kind: "usage", envKey: env };
-  }
+  const envView = ENV_VIEWS.find((kind) => kind === view);
 
-  if (view === "schedule" && env !== "") {
-    return { kind: "schedule", envKey: env };
-  }
-
-  if (view === "agents" && env !== "") {
-    return { kind: "agents", envKey: env };
+  if (envView !== undefined && env !== "") {
+    return { kind: envView, envKey: env };
   }
 
   if (view === "compare" && env !== "" && group !== "") {
@@ -68,14 +64,7 @@ export function useMainView(): [MainView, (view: MainView) => void] {
       params.set("view", next.kind);
     }
 
-    if (
-      next.kind === "worktrees" ||
-      next.kind === "usage" ||
-      next.kind === "schedule" ||
-      next.kind === "agents" ||
-      next.kind === "compare" ||
-      next.kind === "prs"
-    ) {
+    if ("envKey" in next) {
       params.set("env", next.envKey);
     }
 

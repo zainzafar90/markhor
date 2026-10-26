@@ -1,18 +1,10 @@
-import { runOf, type Run } from "./bench-composer.ts";
-import { sameForEveryEngine, type PerEngine } from "./bench-engine.ts";
+import { serverGroup } from "./bench-composer.ts";
 import { scheduleGates, scheduleNotes } from "./bench-gates-schedule.ts";
-import type { GroupContext } from "./bench-group-context.ts";
 import { runSchedule } from "./scenario-schedule.ts";
 
-/* server only: one run serves every engine */
-export async function scheduleRun({
-  lanes,
-  artifacts,
-  sizes,
-}: GroupContext): Promise<PerEngine<Run>> {
-  console.log("bench: S42 scheduled tasks");
-
-  const result = await runSchedule(artifacts, sizes.schedule);
-
-  return sameForEveryEngine(lanes, runOf(scheduleGates(result), scheduleNotes(result), result));
-}
+export const scheduleRun = serverGroup(
+  "S42 scheduled tasks",
+  ({ artifacts, sizes }) => runSchedule(artifacts, sizes.schedule),
+  scheduleGates,
+  scheduleNotes,
+);

@@ -1,3 +1,4 @@
+import { browserClock } from "../ui/browser-clock.ts";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
 import { pickVoiceRecognizer } from "../dictation/dictation-source.ts";
 import { browserMaker } from "../dictation/dictation-browser.ts";
@@ -5,7 +6,6 @@ import { shellDictation } from "../dictation/dictation-shell.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { voiceBlockReason } from "./voice-mode-block.ts";
 import { createVoiceMode } from "./voice-mode-controller.ts";
-import { browserClock } from "./voice-mode-clock.ts";
 import { micClaims } from "./voice-mode-mic.ts";
 import { capSegments } from "./voice-mode-rules.ts";
 import { speakerOn } from "./voice-mode-speaker.ts";
@@ -13,9 +13,8 @@ import { browserToneContext, openTones, type Tones } from "./voice-mode-tones.ts
 import type { SendOutcome, VoiceController, VoiceDeps } from "./voice-mode-types.ts";
 import { browserWakeLock, holdScreen } from "./voice-mode-wake-lock.ts";
 import { reader, replySegments } from "./voice-read-aloud.ts";
-import type { Ability } from "./voice-read-state.ts";
+import { synthAbility } from "./voice-read-state.ts";
 import { currentSpeed } from "./voice-speed-store.ts";
-import { pickSynthesizer } from "./voice-synth-source.ts";
 
 export type LiveVoice = {
   send(text: string): SendOutcome;
@@ -25,20 +24,6 @@ export type LiveVoice = {
   silenceMs: number;
   tones: boolean;
 };
-
-export function synthAbility(): Ability {
-  const synth = pickSynthesizer();
-
-  if (synth === null) {
-    return { kind: "none" };
-  }
-
-  const availability = synth.availability();
-
-  return availability.kind === "ready"
-    ? { kind: "ready" }
-    : { kind: "blocked", message: availability.message };
-}
 
 export function blockReasonNow(live: LiveVoice, awaiting: boolean): string | null {
   return voiceBlockReason({
