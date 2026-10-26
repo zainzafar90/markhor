@@ -4,6 +4,7 @@ use std::time::Duration;
 const FORWARDED: &[&str] = &[
     "environment",
     "conversations",
+    "chat-groups",
     "commands",
     "approvals",
     "questions",
@@ -140,6 +141,20 @@ mod tests {
 
         assert_eq!(
             forward_rule(&format!("conversations/{id}/git/status")),
+            Some(Forward::Call(CALL_DEADLINE))
+        );
+    }
+
+    #[test]
+    fn group_sends_reach_a_peer_through_the_hub_so_a_phone_can_compare() {
+        let id = "01920000-0000-7000-8000-000000000001";
+
+        assert_eq!(
+            forward_rule("chat-groups"),
+            Some(Forward::Call(CALL_DEADLINE))
+        );
+        assert_eq!(
+            forward_rule(&format!("chat-groups/{id}/keep")),
             Some(Forward::Call(CALL_DEADLINE))
         );
     }
