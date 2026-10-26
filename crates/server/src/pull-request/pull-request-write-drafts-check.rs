@@ -1,7 +1,7 @@
 use zenro_contract::pull_request_draft::{PrDraftBody, PrDraftKind};
 
+use crate::git::pr_read::valid_oid;
 use crate::op_error::OpError;
-use crate::pull_request::json::valid_oid;
 use crate::pull_request::write_check::{
     LINE_COMMENTS_CAP, TEXT_CAP, check_line_comment, check_text, thread_id_ok,
 };

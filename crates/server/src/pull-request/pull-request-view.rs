@@ -3,8 +3,9 @@ use zenro_contract::git_status::PrState;
 use zenro_contract::pull_request_detail::PrHeader;
 use zenro_contract::pull_request_facts::{Mergeable, PrFailure, ReviewDecision};
 
+use crate::git::pr_read::valid_oid;
 use crate::pull_request::gh::{JSON_CAP, read_text};
-use crate::pull_request::json::{Author, author_name, unreadable, valid_oid};
+use crate::pull_request::json::{Author, author_name, unreadable};
 use crate::pull_request::repo::Scope;
 use crate::pull_request::text::clean;
 

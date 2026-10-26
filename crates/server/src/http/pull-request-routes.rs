@@ -10,13 +10,13 @@ use zenro_contract::pull_request_facts::PrSection;
 use zenro_contract::pull_request_list::PrList;
 use zenro_contract::reply::ErrorCode;
 
+use crate::git::pr_read::valid_oid;
 use crate::http::error::ApiError;
 use crate::http::pull_request_route_input::{
     PATH_CAP, PatchParams, ReadParams, failure_error, number_of, project_scope, query,
 };
 use crate::http::write_routes::parse_id;
 use crate::pull_request::event::announce;
-use crate::pull_request::json::valid_oid;
 use crate::pull_request::list_read::read_list;
 use crate::pull_request::read::{Reader, section};
 use crate::pull_request::read_diff::PatchRead;

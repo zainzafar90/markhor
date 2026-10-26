@@ -62,12 +62,7 @@ pub async fn post_file(
     let folder = root.to_string_lossy().into_owned();
     let guard = app
         .folder_locks
-        .acquire_or(&folder, LOCK_WAIT, || {
-            OpError::rejected(
-                ErrorCode::GitBusy,
-                "another operation is still using this folder",
-            )
-        })
+        .acquire_or_busy(&folder, LOCK_WAIT)
         .await
         .map_err(fail)?;
     let path = request.path.clone();
