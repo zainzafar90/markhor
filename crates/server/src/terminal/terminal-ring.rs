@@ -1,5 +1,8 @@
 use std::collections::VecDeque;
 
+/* one pty read lands before the oldest bytes are dropped */
+const HEADROOM: usize = 64 * 1024;
+
 /* the kept tail of one terminal, addressed by byte offset */
 pub struct OutputRing {
     bytes: VecDeque<u8>,
@@ -25,7 +28,7 @@ pub struct Snapshot {
 impl OutputRing {
     pub fn new(cap: usize) -> Self {
         Self {
-            bytes: VecDeque::new(),
+            bytes: VecDeque::with_capacity(cap + HEADROOM),
             start: 0,
             cap,
         }
@@ -71,9 +74,11 @@ impl OutputRing {
     }
 
     /* never starts inside a UTF-8 character */
-    pub fn snapshot(&self) -> Snapshot {
-        let dropped = self.start > 0;
-        let mut data: Vec<u8> = self.bytes.iter().copied().collect();
+    pub fn snapshot(&self, newest: usize) -> Snapshot {
+        let taken = self.bytes.len().min(newest);
+        let skipped = self.bytes.len() - taken;
+        let dropped = self.start > 0 || skipped > 0;
+        let mut data: Vec<u8> = self.bytes.range(skipped..).copied().collect();
 
         if dropped {
             let skip = data

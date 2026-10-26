@@ -54,7 +54,7 @@ pub fn start() -> Rig {
 }
 
 pub fn kept(session: &Session) -> String {
-    String::from_utf8_lossy(&session.shared.snapshot().data).into_owned()
+    String::from_utf8_lossy(&session.shared.snapshot(usize::MAX).data).into_owned()
 }
 
 pub async fn output_has(session: &Session, needle: &str) -> String {

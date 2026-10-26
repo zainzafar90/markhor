@@ -12,10 +12,12 @@ use zenro_contract::terminal::{OutputChunk, OutputSnapshot, TerminalEnd};
 use crate::terminal::ring::Read;
 use crate::terminal::shared::{Shared, ViewerGuard};
 
-const CHUNK: usize = 64 * 1024;
+const CHUNK: usize = 32 * 1024;
 /* sends to one viewer are spaced so a flood coalesces */
 const MIN_GAP: Duration = Duration::from_millis(8);
 const HEARTBEAT: Duration = Duration::from_secs(15);
+/* a viewer that fell behind restarts from this much, not the whole tail */
+const LAG_TAIL: usize = 128 * 1024;
 
 type Item = Result<Event, Infallible>;
 
@@ -27,6 +29,7 @@ struct Viewer {
     head: watch::Receiver<u64>,
     ended: watch::Receiver<Option<TerminalEnd>>,
     shutdown: watch::Receiver<bool>,
+    snapshot_bytes: usize,
     last_sent: Instant,
     settled: bool,
     done: bool,
@@ -45,6 +48,7 @@ pub fn output_stream(
         shared,
         cursor: after,
         shutdown,
+        snapshot_bytes: usize::MAX,
         last_sent: Instant::now() - MIN_GAP,
         settled: false,
         done: false,
@@ -88,7 +92,10 @@ async fn next_event(mut viewer: Viewer) -> Option<(Item, Viewer)> {
 
                 return Some((Ok(event), viewer));
             }
-            Read::Dropped | Read::Ahead => viewer.cursor = None,
+            Read::Dropped | Read::Ahead => {
+                viewer.cursor = None;
+                viewer.snapshot_bytes = LAG_TAIL;
+            }
             Read::Idle => {
                 let ended = *viewer.ended.borrow();
 
@@ -127,7 +134,7 @@ async fn wait_for_change(viewer: &mut Viewer) -> bool {
 }
 
 fn snapshot_event(viewer: &mut Viewer) -> Option<Event> {
-    let snapshot = viewer.shared.snapshot();
+    let snapshot = viewer.shared.snapshot(viewer.snapshot_bytes);
     let body = OutputSnapshot {
         offset: snapshot.end,
         dropped: snapshot.dropped,
