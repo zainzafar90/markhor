@@ -10,3 +10,9 @@ pub mod list;
 pub mod read;
 #[path = "folder-files-walk.rs"]
 pub mod walk;
+#[path = "folder-file-image.rs"]
+pub mod image;
+#[path = "folder-file-image-sniff.rs"]
+pub mod image_sniff;
+#[path = "folder-file-root.rs"]
+pub mod root;
