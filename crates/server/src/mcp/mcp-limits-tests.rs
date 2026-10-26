@@ -15,7 +15,9 @@ fn a_seventh_new_chat_in_one_minute_is_refused() {
         assert!(windows.admit_at(chat(1), Budget::Creates, start).is_ok());
     }
 
-    let refused = windows.admit_at(chat(1), Budget::Creates, start).unwrap_err();
+    let refused = windows
+        .admit_at(chat(1), Budget::Creates, start)
+        .unwrap_err();
 
     assert_eq!(refused.retry_after_secs, 60);
 }

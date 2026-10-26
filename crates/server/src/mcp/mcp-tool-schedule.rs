@@ -78,7 +78,8 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
     let (view, replayed) = app
         .store
         .write(move |tx| {
-            if find_task(tx, id)?.is_none() && made_today(tx, parent, "task", now)? >= MAX_TASKS_PER_DAY
+            if find_task(tx, id)?.is_none()
+                && made_today(tx, parent, "task", now)? >= MAX_TASKS_PER_DAY
             {
                 return Err(OpError::invalid(format!(
                     "at most {MAX_TASKS_PER_DAY} proposed tasks a day"

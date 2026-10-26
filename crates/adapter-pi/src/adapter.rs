@@ -72,7 +72,12 @@ impl PiAdapter {
             false => Some(GuardExtension::write()?),
         };
         let args = turn_args(request, extension.as_ref().map(|e| e.path()).as_deref());
-        let group = spawn_pi(&binary, &request.cwd, &args)?;
+        let group = spawn_pi(
+            &binary,
+            &request.cwd,
+            &args,
+            request.spawn.origin.as_deref(),
+        )?;
 
         Ok(Agent::Cold { group, extension })
     }

@@ -41,7 +41,10 @@ fn a_child_never_starts_above_the_parent_even_when_the_agent_could() {
 
 #[test]
 fn a_parent_in_auto_gets_the_highest_mode_the_agent_has_below_it() {
-    assert_eq!(child_mode(Harness::Opencode, Auto).unwrap(), AutoAcceptEdits);
+    assert_eq!(
+        child_mode(Harness::Opencode, Auto).unwrap(),
+        AutoAcceptEdits
+    );
 }
 
 #[test]
@@ -49,7 +52,10 @@ fn an_agent_that_starts_lower_than_the_parent_keeps_its_own_start() {
     let kept = settings(Harness::Claude, AutoAcceptEdits, GroupPlacement::Worktree).unwrap();
 
     assert_eq!(kept, None);
-    assert_eq!(child_mode(Harness::Codex, FullAccess).unwrap(), AutoAcceptEdits);
+    assert_eq!(
+        child_mode(Harness::Codex, FullAccess).unwrap(),
+        AutoAcceptEdits
+    );
 }
 
 #[test]

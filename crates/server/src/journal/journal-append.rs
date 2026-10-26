@@ -90,7 +90,15 @@ pub fn append_run_quiet(
     run_id: RunId,
     event: Event,
 ) -> Result<EventEnvelope, OpError> {
-    insert_envelope(conn, meta, at, Some(conversation_id), Some(run_id), None, event)
+    insert_envelope(
+        conn,
+        meta,
+        at,
+        Some(conversation_id),
+        Some(run_id),
+        None,
+        event,
+    )
 }
 
 /* project.* events; no conversation revision moves */

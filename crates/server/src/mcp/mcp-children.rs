@@ -17,7 +17,10 @@ const LIVE_CHILD: &str = "c.archived_at IS NULL AND EXISTS (
     AND s.status IN ('queued', 'dispatching', 'running'))";
 
 /* the chat whose agent started this one */
-pub fn started_by(conn: &Connection, chat: ConversationId) -> Result<Option<ConversationId>, OpError> {
+pub fn started_by(
+    conn: &Connection,
+    chat: ConversationId,
+) -> Result<Option<ConversationId>, OpError> {
     let parent: Option<String> = conn
         .query_row(
             "SELECT parent_conversation_id FROM agent_creations

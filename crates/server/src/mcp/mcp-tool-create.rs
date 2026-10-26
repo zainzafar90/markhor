@@ -168,11 +168,7 @@ async fn start(
     Ok(made)
 }
 
-async fn prepare(
-    request: &Request,
-    ids: Ids,
-    fresh: &Fresh,
-) -> McpResult<Option<AddedWorktree>> {
+async fn prepare(request: &Request, ids: Ids, fresh: &Fresh) -> McpResult<Option<AddedWorktree>> {
     if request.placement != GroupPlacement::Worktree {
         return Ok(None);
     }
@@ -182,7 +178,9 @@ async fn prepare(
         Err(error) => {
             tracing::info!(%error, "mcp child worktree refused");
 
-            Err(McpFailure::refused(format!("could not make a worktree: {error}")))
+            Err(McpFailure::refused(format!(
+                "could not make a worktree: {error}"
+            )))
         }
     }
 }
