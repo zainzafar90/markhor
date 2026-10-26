@@ -1,5 +1,7 @@
 #[path = "command-decline.rs"]
 pub mod decline;
+#[path = "command-derived-id.rs"]
+pub mod derived_id;
 #[path = "command-receipt.rs"]
 pub mod receipt;
 #[path = "command-resolve.rs"]
@@ -12,5 +14,7 @@ pub mod steer;
 pub mod submit;
 #[path = "command-target.rs"]
 pub mod target;
+#[path = "command-text.rs"]
+pub mod text;
 #[path = "command-wake.rs"]
 pub mod wake;

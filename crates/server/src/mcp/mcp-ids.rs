@@ -1,28 +1,22 @@
-use sha2::{Digest, Sha256};
-use uuid::{Builder, Uuid};
+use uuid::Uuid;
 use zenro_contract::ids::{CommandId, ConversationId, ScheduleTaskId};
+
+use crate::command::derived_id::uuid_from_digest;
 
 /* same caller, same key: same id, so a retry replays */
 fn derive(purpose: &str, parent: ConversationId, parts: &[&str]) -> Uuid {
-    let mut hasher = Sha256::new();
+    let lengths: Vec<[u8; 8]> = parts
+        .iter()
+        .map(|part| (part.len() as u64).to_be_bytes())
+        .collect();
+    let mut framed: Vec<&[u8]> = vec![purpose.as_bytes(), parent.0.as_bytes()];
 
-    hasher.update(b"zenro.mcp.v1");
-    hasher.update(purpose.as_bytes());
-    hasher.update(parent.0.as_bytes());
-
-    for part in parts {
-        hasher.update((part.len() as u64).to_be_bytes());
-        hasher.update(part.as_bytes());
+    for (length, part) in lengths.iter().zip(parts) {
+        framed.push(length);
+        framed.push(part.as_bytes());
     }
 
-    let digest = hasher.finalize();
-    let mut bytes = [0_u8; 16];
-
-    for (slot, byte) in bytes.iter_mut().zip(digest.iter()) {
-        *slot = *byte;
-    }
-
-    Builder::from_custom_bytes(bytes).into_uuid()
+    uuid_from_digest(b"zenro.mcp.v1", &framed)
 }
 
 pub fn child_chat_id(parent: ConversationId, key: &str) -> ConversationId {
