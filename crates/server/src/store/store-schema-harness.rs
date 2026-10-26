@@ -37,7 +37,7 @@ pub fn allow_pi_harness(conn: &Connection) -> Result<(), OpError> {
     Ok(())
 }
 
-/* an acp chat names its agent; no other chat has one */
+/* only acp chats carry an agent */
 pub const ACP_AGENT_DDL: &str = "
 ALTER TABLE conversations ADD COLUMN acp_agent TEXT
     CHECK ((harness = 'acp') = (acp_agent IS NOT NULL)
@@ -55,7 +55,7 @@ SELECT COUNT(*) FROM sqlite_schema
 WHERE type = 'table' AND name IN ('conversations', 'projects') AND sql LIKE '%''acp''%'
 ";
 
-/* v38; the same CHECK widening, then the agent column */
+/* v38; widening a CHECK needs no rebuild */
 pub fn allow_acp_harness(conn: &Connection) -> Result<(), OpError> {
     let version: i64 = conn.query_row("PRAGMA schema_version", [], |row| row.get(0))?;
 

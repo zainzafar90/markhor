@@ -3,7 +3,6 @@ use zenro_contract::adapter::TurnRequest;
 
 use crate::acp_init::AgentCaps;
 
-/* text first; an image the agent cannot take rides as its saved path */
 pub fn prompt_blocks(request: &TurnRequest, caps: &AgentCaps) -> Result<Vec<Value>, String> {
     let mut blocks = vec![json!({ "type": "text", "text": request.text })];
 

@@ -6,7 +6,6 @@ use crate::acp_permission::{Ask, allow_option, auto_answer, cancelled, reject_op
 use crate::acp_prompt::{Prompt, PromptResult};
 use crate::acp_wire::INVALID_PARAMS;
 
-/* a permission request waiting for a person */
 #[derive(Debug)]
 pub struct Pending {
     pub rpc_id: Value,
@@ -86,7 +85,7 @@ impl Prompt<'_> {
         None
     }
 
-    /* a stop answers every open request as cancelled */
+    /* a stop cancels every open request */
     pub(crate) fn cancel_pending(&mut self) {
         for (_, pending) in self.pending.drain() {
             self.conn.reply(&pending.rpc_id, &cancelled());

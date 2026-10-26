@@ -4,7 +4,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 pub const ACP_ID_MAX: usize = 32;
 
-/* lands in argv, file names and URLs; a-z, 0-9, dash */
+/* reaches argv and paths: a-z, 0-9, dash */
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct AcpAgentId(String);
 
@@ -51,7 +51,7 @@ impl<'de> Deserialize<'de> for AcpAgentId {
     }
 }
 
-/* what a client may list: never the command or its env */
+/* listing never exposes command or env */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AcpAgentInfo {
     pub id: AcpAgentId,

@@ -49,7 +49,6 @@ fn into_stored(spec: &AcpAgentSpec) -> StoredAgent {
     }
 }
 
-/* no file means no agents; a bad file stops startup */
 pub fn load_agents(data_dir: &Path) -> Result<Vec<AcpAgentSpec>, String> {
     let file: AgentsFile = read_private_json(&agents_path(data_dir))?.unwrap_or_default();
 
@@ -72,7 +71,6 @@ pub fn load_agents(data_dir: &Path) -> Result<Vec<AcpAgentSpec>, String> {
     Ok(specs)
 }
 
-/* the same id replaces the old entry */
 pub fn add_agent(data_dir: &Path, spec: AcpAgentSpec) -> Result<AcpAgentSpec, String> {
     let spec = spec.checked().map_err(|error| error.to_string())?;
 

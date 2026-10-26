@@ -4,7 +4,6 @@ use zenro_contract::harness::Harness;
 use crate::adapter_select::Adapters;
 use crate::op_error::OpError;
 
-/* the rule: an acp chat names a configured agent; no other chat has one */
 pub fn acp_choice(
     harness: Harness,
     requested: Option<&AcpAgentId>,
@@ -25,7 +24,6 @@ pub fn acp_choice(
     }
 }
 
-/* places that pick only a harness cannot name an ACP agent yet */
 pub fn refuse_bare_acp(harness: Harness, place: &str) -> Result<(), OpError> {
     match harness {
         Harness::Acp => Err(OpError::invalid(format!(
@@ -35,7 +33,6 @@ pub fn refuse_bare_acp(harness: Harness, place: &str) -> Result<(), OpError> {
     }
 }
 
-/* a stored id was validated on the way in */
 pub fn stored_acp_agent(stored: Option<String>) -> Result<Option<AcpAgentId>, OpError> {
     stored
         .map(|text| {

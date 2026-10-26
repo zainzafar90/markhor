@@ -47,7 +47,6 @@ async fn the_agent_gets_no_env_it_was_not_given() {
         "XDG_CONFIG_HOME",
         "XDG_DATA_HOME",
         "XDG_CACHE_HOME",
-        /* python adds these itself */
         "LC_CTYPE",
         "__CF_USER_TEXT_ENCODING",
         "PWD",
@@ -72,7 +71,7 @@ async fn the_agent_leads_its_own_process_group_and_the_handle_reports_it() {
 
     assert_eq!(info["pid"], info["pgid"], "not a group leader");
     assert_eq!(u64::from(leader), info["pgid"].as_u64().unwrap());
-    /* SAFETY: reads this process's own group */
+    /* SAFETY: reads this process's group */
     assert_ne!(
         i64::from(unsafe { libc::getpgrp() }),
         info["pgid"].as_i64().unwrap()

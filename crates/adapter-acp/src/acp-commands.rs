@@ -16,7 +16,6 @@ use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
 use crate::acp_wire::Incoming;
 
-/* the leading slash is not part of the name */
 pub fn parse_commands(list: Option<&Value>) -> Vec<AgentCommand> {
     list.and_then(Value::as_array)
         .into_iter()
@@ -51,7 +50,6 @@ fn from_notice(method: &str, params: &Value, found: &mut Option<Vec<AgentCommand
     }
 }
 
-/* initialize and session/new only; no prompt is ever sent */
 pub fn probe_commands(
     spec: AcpAgentSpec,
     cwd: &Path,
@@ -113,7 +111,7 @@ async fn list_commands(
     .await
     .map_err(|error| describe("session/new", &error))?;
 
-    /* commands usually arrive just after the session opens */
+    /* commands arrive just after session/new */
     let settle = async {
         while found.is_none() {
             match conn.recv().await {

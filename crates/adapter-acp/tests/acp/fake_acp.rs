@@ -103,7 +103,6 @@ impl FakeAcp {
         }
     }
 
-    /* every JSON-RPC line the agent received, in order */
     pub fn received(&self) -> Vec<Value> {
         std::fs::read_to_string(&self.log)
             .unwrap_or_default()
@@ -130,7 +129,7 @@ impl FakeAcp {
     }
 }
 
-/* the adapter must outlive the turn: dropping it stops the turn */
+/* the adapter must outlive the turn */
 pub fn start(fake: &FakeAcp, request: TurnRequest) -> (AcpAdapter, TurnHandle) {
     let adapter = fake.adapter();
     let handle = adapter.start_turn(request).unwrap();
@@ -138,7 +137,6 @@ pub fn start(fake: &FakeAcp, request: TurnRequest) -> (AcpAdapter, TurnHandle) {
     (adapter, handle)
 }
 
-/* events up to and including the end; panics on a hang */
 pub async fn run_to_end(handle: &mut TurnHandle) -> Vec<AdapterEvent> {
     timeout(Duration::from_secs(20), collect(handle))
         .await

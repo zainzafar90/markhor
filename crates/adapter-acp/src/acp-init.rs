@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 
 pub const PROTOCOL_VERSION: u64 = 1;
 
-/* fs and terminal stay declined: the agent works in the folder itself */
+/* fs and terminal stay declined */
 pub fn initialize_params() -> Value {
     json!({
         "protocolVersion": PROTOCOL_VERSION,
@@ -19,7 +19,6 @@ pub fn initialize_params() -> Value {
 pub struct AuthMethod {
     pub id: String,
     pub name: String,
-    /* terminal: the person runs the agent with these args */
     pub terminal_args: Option<Vec<String>>,
 }
 

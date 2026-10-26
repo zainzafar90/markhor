@@ -17,7 +17,6 @@ pub struct Opened {
     pub session_id: String,
     pub current_model: Option<String>,
     pub models: Vec<String>,
-    /* shown as a seam when the earlier session was not carried */
     pub lost: Option<RunNotice>,
 }
 
@@ -36,7 +35,6 @@ pub fn describe(call: &str, error: &CallError) -> String {
     }
 }
 
-/* load replays history; resume only reattaches */
 pub fn restore_method(caps: &AgentCaps) -> Option<&'static str> {
     match (caps.load_session, caps.resume) {
         (true, _) => Some("session/load"),
@@ -45,7 +43,7 @@ pub fn restore_method(caps: &AgentCaps) -> Option<&'static str> {
     }
 }
 
-/* only "the session is gone" may start a fresh one */
+/* only a missing session starts fresh */
 pub fn session_unrestorable(error: &CallError) -> bool {
     let CallError::Rpc(rpc) = error else {
         return false;
@@ -59,7 +57,6 @@ pub fn session_unrestorable(error: &CallError) -> bool {
             .any(|needle| message.contains(needle))
 }
 
-/* (current model id, offered model ids) */
 pub fn parse_models(response: &Value) -> (Option<String>, Vec<String>) {
     let models = response.get("models");
     let current = models
@@ -111,7 +108,7 @@ pub async fn open_session(
         _ => timeouts.session_new,
     };
     let sent = conn.request(method, &params);
-    /* replayed history is the agent's, not a new reply */
+    /* load replay is dropped, not shown */
     let restored = await_response(conn, sent, wait, |_, _| {}).await;
 
     match restored {

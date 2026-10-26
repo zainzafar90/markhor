@@ -1,10 +1,9 @@
 use std::io;
 use std::time::Duration;
 
-/* polled; a SIGCHLD stream if latency ever matters */
 const EXIT_POLL: Duration = Duration::from_millis(20);
 
-/* unreaped, so the zombie still pins the group id */
+/* unreaped: the zombie pins the group id */
 pub async fn leader_exited(pid: libc::pid_t) {
     loop {
         match peek_exit(pid) {
@@ -19,7 +18,6 @@ pub async fn leader_exited(pid: libc::pid_t) {
     }
 }
 
-/* never blocks, never reaps */
 fn peek_exit(pid: libc::pid_t) -> io::Result<bool> {
     let id = libc::id_t::try_from(pid)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "pid out of range"))?;

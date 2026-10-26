@@ -4,15 +4,12 @@ use std::time::Duration;
 pub struct Timeouts {
     pub initialize: Duration,
     pub session_new: Duration,
-    /* a load replays the whole history */
     pub session_load: Duration,
     pub set_model: Duration,
-    /* no update this long: tell the person, never kill */
+    /* no update this long: notify, never kill */
     pub silence: Duration,
-    /* after session/cancel, before the agent is killed */
     pub cancel_grace: Duration,
     pub kill_grace: Duration,
-    /* a command probe waits this long for the command list */
     pub probe_settle: Duration,
 }
 
