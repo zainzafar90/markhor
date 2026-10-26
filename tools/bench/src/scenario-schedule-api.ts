@@ -51,10 +51,6 @@ export async function newestState(server: ZenroServer, task: string): Promise<st
   throw new Error(`run has no state: ${JSON.stringify(first)}`);
 }
 
-export async function runNow(server: ZenroServer, task: string): Promise<void> {
-  await call(server, "POST", `/v1/schedule/tasks/${task}/run-now`, {});
-}
-
 /* local YYYY-MM-DDTHH:MM of a UTC instant */
 export function minuteOf(epochMs: number): string {
   return new Date(epochMs).toISOString().slice(0, 16);
