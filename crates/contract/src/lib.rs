@@ -105,6 +105,7 @@ pub mod session_lines;
 pub mod session_store;
 #[path = "session-window.rs"]
 mod session_window;
+pub mod share;
 #[path = "stderr-redact.rs"]
 pub mod stderr_redact;
 #[path = "stderr-tail.rs"]
