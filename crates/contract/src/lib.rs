@@ -35,6 +35,10 @@ pub mod event;
 mod event_envelope;
 #[path = "event-status.rs"]
 mod event_status;
+#[path = "file-image.rs"]
+pub mod file_image;
+#[path = "file-write.rs"]
+pub mod file_write;
 #[path = "folder-files.rs"]
 pub mod folder_files;
 pub mod git;
@@ -54,6 +58,18 @@ pub mod project;
 pub mod project_script;
 #[path = "project-search.rs"]
 pub mod project_search;
+#[path = "pull-request-conversation.rs"]
+pub mod pull_request_conversation;
+#[path = "pull-request-detail.rs"]
+pub mod pull_request_detail;
+#[path = "pull-request-draft.rs"]
+pub mod pull_request_draft;
+#[path = "pull-request-facts.rs"]
+pub mod pull_request_facts;
+#[path = "pull-request-list.rs"]
+pub mod pull_request_list;
+#[path = "pull-request-write.rs"]
+pub mod pull_request_write;
 pub mod question;
 #[path = "queue-edit.rs"]
 pub mod queue_edit;

@@ -16,7 +16,7 @@ import { copyLabel, type CopyResult } from "../markdown/markdown-copy.ts";
 import { FLASH_MS, useFlash } from "../markdown/use-flash.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { FileBody } from "./file-viewer-body.tsx";
-import { positionLabel } from "./file-viewer-lines.ts";
+import { editorRef, positionLabel } from "./file-viewer-lines.ts";
 import { useFolderListing } from "./use-folder-files.ts";
 import "../styles/file-viewer.css";
 
@@ -27,6 +27,7 @@ type FileViewerProps = {
   /* one-based; absent opens at the top */
   line?: number | null;
   endLine?: number | null;
+  column?: number | null;
   onClose(): void;
 };
 
@@ -92,7 +93,7 @@ function ScopedFileViewer(props: FileViewerProps): ReactElement {
       await openFileInEditor({
         envKey: props.envKey,
         root,
-        ref: { path: props.path, line, endLine, column: null },
+        ref: editorRef(props),
         storage: deviceStorage(),
         read: (path) => session.api.readFile(props.conversationId, path),
         navigate: (url) => window.location.assign(url),

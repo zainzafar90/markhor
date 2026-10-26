@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use zenro_contract::ids::ConversationId;
 
-use support::git_actions::{GhWorld, git_post, serve_with_gh};
+use support::git_actions::{GhWorld, git_post, merge_body, serve_with_gh};
 use support::workspace::{error_code, worktree_chat};
 
 const NO_SQUASH: &str = r#"{"nameWithOwner":"zain/site","mergeCommitAllowed":true,"squashMergeAllowed":false,"rebaseMergeAllowed":true}"#;
@@ -89,7 +89,8 @@ async fn a_merge_with_a_method_becomes_the_default_for_the_repo() {
 
     set_repo(&setup.world, ALL);
 
-    let merged = git_post(client, chat, "merge", &json!({ "method": "rebase" })).await;
+    let pin = merge_body(client, chat, json!({ "method": "rebase" })).await;
+    let merged = git_post(client, chat, "merge", &pin).await;
 
     assert_eq!(merged.status, 200, "{}", merged.body);
     assert!(
@@ -110,7 +111,8 @@ async fn a_remembered_method_the_repo_no_longer_allows_falls_back_to_squash() {
     let chat = chat_with_open_pr(&setup.world).await;
 
     set_repo(&setup.world, ALL);
-    git_post(client, chat, "merge", &json!({ "method": "rebase" })).await;
+    let pin = merge_body(client, chat, json!({ "method": "rebase" })).await;
+    git_post(client, chat, "merge", &pin).await;
     set_repo(&setup.world, NO_REBASE);
 
     assert_eq!(
@@ -127,7 +129,8 @@ async fn a_method_the_repo_stopped_allowing_is_refused_before_gh_merges() {
 
     set_repo(&setup.world, NO_SQUASH);
 
-    let refused = git_post(client, chat, "merge", &json!({ "method": "squash" })).await;
+    let pin = merge_body(client, chat, json!({ "method": "squash" })).await;
+    let refused = git_post(client, chat, "merge", &pin).await;
 
     assert_eq!(
         (refused.status, error_code(&refused)),
@@ -149,7 +152,8 @@ async fn a_merge_without_a_method_uses_the_remembered_one() {
     let first = chat_with_open_pr(&setup.world).await;
 
     set_repo(&setup.world, ALL);
-    git_post(client, first, "merge", &json!({ "method": "rebase" })).await;
+    let pin = merge_body(client, first, json!({ "method": "rebase" })).await;
+    git_post(client, first, "merge", &pin).await;
 
     let (second, created) = worktree_chat(client, setup.world.project).await;
     let folder = Path::new(created["cwd"].as_str().unwrap()).to_path_buf();
@@ -161,7 +165,8 @@ async fn a_merge_without_a_method_uses_the_remembered_one() {
         git_post(client, second, action, &json!({})).await;
     }
 
-    let merged = git_post(client, second, "merge", &json!({})).await;
+    let pin = merge_body(client, second, json!({})).await;
+    let merged = git_post(client, second, "merge", &pin).await;
 
     assert_eq!(merged.status, 200, "{}", merged.body);
     let calls = setup.world.gh.calls();
@@ -176,9 +181,11 @@ async fn a_logged_out_gh_names_the_host_that_runs_the_chat() {
     let client = &setup.world.binary.client;
     let chat = chat_with_open_pr(&setup.world).await;
 
+    let pin = merge_body(client, chat, json!({})).await;
+
     std::fs::write(setup.world.gh.state.join("logged-out"), "").unwrap();
 
-    let merge = git_post(client, chat, "merge", &json!({})).await;
+    let merge = git_post(client, chat, "merge", &pin).await;
     let url = format!("/v1/conversations/{chat}/git/merge-options");
     let listed = client.get(&url).await;
 

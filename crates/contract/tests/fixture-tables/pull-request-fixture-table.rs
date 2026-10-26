@@ -1,0 +1,32 @@
+use zenro_contract::event::EventEnvelope;
+use zenro_contract::pull_request_detail::{PrDetail, PrPatchReply};
+use zenro_contract::pull_request_draft::PrDraftList;
+use zenro_contract::pull_request_list::PrList;
+use zenro_contract::pull_request_write::{PrWriteReply, PrWriteRequest};
+
+use super::{FixtureCheck, assert_round_trip};
+
+pub const PULL_REQUEST_TYPED: &[FixtureCheck] = &[
+    ("reply-pr-list", assert_round_trip::<PrList>),
+    ("reply-pr-detail", assert_round_trip::<PrDetail>),
+    ("reply-pr-detail-degraded", assert_round_trip::<PrDetail>),
+    ("reply-pr-patch", assert_round_trip::<PrPatchReply>),
+    (
+        "reply-pr-patch-too-large",
+        assert_round_trip::<PrPatchReply>,
+    ),
+    ("pr-write-comment", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-reply", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-resolve", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-review", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-ready", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-edit", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-rerun", assert_round_trip::<PrWriteRequest>),
+    ("pr-write-open", assert_round_trip::<PrWriteRequest>),
+    ("reply-pr-write", assert_round_trip::<PrWriteReply>),
+    ("reply-pr-drafts", assert_round_trip::<PrDraftList>),
+    (
+        "pending-event-pr-updated",
+        assert_round_trip::<EventEnvelope>,
+    ),
+];

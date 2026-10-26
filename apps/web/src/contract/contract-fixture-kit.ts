@@ -8,6 +8,7 @@ import { readChatSettings, readChatSettingsReply } from "./chat-settings-contrac
 import { COMPOSER_READERS } from "./composer-fixture-kit.ts";
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
 import { readCreateConversation } from "./conversation-contract.ts";
+import { FILE_OPTIONAL, FILE_READERS } from "./file-fixture-kit.ts";
 import { IMPORT_READERS } from "./import-fixture-kit.ts";
 import { readMarkChange, readMarksReply } from "./conversation-marks-contract.ts";
 import {
@@ -24,6 +25,7 @@ import { readGitBranchList, readGitStatusReply } from "./git-status-contract.ts"
 import { readPairClaim, readPairedDevice, readPeerList } from "./hub-contract.ts";
 import { readModelsReply } from "./model-list-contract.ts";
 import { PROJECT_SEARCH_READERS } from "./project-search-fixture-kit.ts";
+import { PULL_REQUEST_READERS } from "./pull-request-fixture-kit.ts";
 import { readEditCommand, readMoveCommand, readSteerQueued } from "./queue-edit-contract.ts";
 import {
   readCloneProject,
@@ -113,6 +115,8 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...CHECKPOINT_READERS,
   ...REWIND_READERS,
   ...PROJECT_SEARCH_READERS,
+  ...PULL_REQUEST_READERS,
+  ...FILE_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
@@ -152,5 +156,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "reply-error-hook-failed.json": ["detail"],
   ...ATTACHMENT_OPTIONAL,
   ...BOOKMARK_OPTIONAL,
+  "reply-error-gh-rate-limited.json": ["reset_at"],
+  ...FILE_OPTIONAL,
   ...REWIND_OPTIONAL,
 };

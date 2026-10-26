@@ -5,7 +5,7 @@ use zenro_contract::git_status::PrSummary;
 use zenro_contract::reply::ErrorCode;
 
 use crate::git::pr_query::read_pr_text;
-use crate::git::pr_read::parse_pr;
+use crate::git::pr_read::{head_of, parse_pr};
 use crate::op_error::OpError;
 
 pub struct PrTarget {
@@ -21,17 +21,12 @@ pub async fn find_target(dir: &Path, branch: &str) -> Result<Option<PrTarget>, O
     let summary = parse_pr(&text)?;
     let value: Value = serde_json::from_str(&text)
         .map_err(|error| OpError::rejected(ErrorCode::GitFailed, format!("gh pr view: {error}")))?;
-    let head = value["headRefOid"]
-        .as_str()
-        .filter(|head| {
-            matches!(head.len(), 40 | 64) && head.bytes().all(|byte| byte.is_ascii_hexdigit())
-        })
-        .ok_or_else(|| {
-            OpError::rejected(
-                ErrorCode::GitFailed,
-                "gh pr view printed no valid head commit",
-            )
-        })?;
+    let head = head_of(&value).ok_or_else(|| {
+        OpError::rejected(
+            ErrorCode::GitFailed,
+            "gh pr view printed no valid head commit",
+        )
+    })?;
     let head_branch = value["headRefName"]
         .as_str()
         .filter(|name| *name == branch)

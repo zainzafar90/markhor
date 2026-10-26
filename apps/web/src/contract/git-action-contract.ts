@@ -40,7 +40,12 @@ export const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
 export type MergeMethod = (typeof MERGE_METHODS)[number];
 
 /* null method means the remembered or default one */
-export type GitMergeBody = { confirmed: boolean; method: MergeMethod | null };
+export type GitMergeBody = {
+  confirmed: boolean;
+  method: MergeMethod | null;
+  pr_number: number;
+  head: string;
+};
 
 /* what the repo allows now, and the method a plain press uses */
 export type GitMergeOptions = { allowed: MergeMethod[]; default: MergeMethod };
@@ -118,11 +123,13 @@ export function readGitPrBody(value: unknown): GitPrBody {
 }
 
 export function readGitMergeBody(value: unknown): GitMergeBody {
-  const body = readExact(value, "git_merge", [], ["confirmed", "method"]);
+  const body = readExact(value, "git_merge", ["pr_number", "head"], ["confirmed", "method"]);
 
   return {
     confirmed: flag(body, "confirmed"),
     method: body.nullableOneOf("method", MERGE_METHODS),
+    pr_number: body.uint("pr_number"),
+    head: body.str("head"),
   };
 }
 

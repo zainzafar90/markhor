@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
+import { viewerProps } from "../files/file-viewer-lines.ts";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import { deviceStorage } from "../markdown/code-run-setting.ts";
 import { copyText } from "../ui/browser-copy.ts";
@@ -99,9 +100,7 @@ export function FileLinksProvider(props: {
           <FileViewerDialog
             envKey={envKey}
             conversationId={conversationId}
-            path={viewing.path}
-            line={viewing.line}
-            endLine={viewing.endLine}
+            {...viewerProps(viewing)}
             onClose={() => setViewing(null)}
           />
         </Suspense>

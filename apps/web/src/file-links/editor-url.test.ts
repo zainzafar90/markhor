@@ -73,6 +73,17 @@ test("paths that climb out or are malformed are refused", () => {
   }
 });
 
+test("a name with a colon is refused because the editor would read it as a position", () => {
+  for (const path of ["jump:1", "src/a.ts:12", "docs/x:y/b.md", "a/b:3:4"]) {
+    assert.match(url("vscode", LOCAL, ref(path, null)), /^refused: .*colon/, path);
+    assert.match(url("zed", VPS, ref(path, 3)), /^refused: .*colon/, path);
+  }
+});
+
+test("a name with an encoded colon is just a name", () => {
+  assert.equal(url("vscode", LOCAL, ref("a%3A1", null)), "vscode://file/home/me/app/a%253A1");
+});
+
 test("a root that is not absolute is refused", () => {
   const built = editorUrl({ editor: "vscode", site: LOCAL, root: "app", ref: ref("a.ts", 1) });
 

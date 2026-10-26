@@ -55,6 +55,13 @@ pub enum ErrorCode {
     CheckpointUnavailable,
     /* the chat changed since the client looked */
     RewindStale,
+    PrNotFound,
+    PrHeadMoved,
+    /* reset_at says when the limit lifts */
+    GhRateLimited,
+    /* unknown outcome; read the PR first */
+    GhTimeout,
+    FileConflict,
 }
 
 impl ErrorCode {
@@ -63,7 +70,7 @@ impl ErrorCode {
             Self::Invalid => 400,
             Self::Unauthorized => 401,
             Self::PathOutsideHome => 403,
-            Self::NotFound | Self::PathNotFound => 404,
+            Self::NotFound | Self::PathNotFound | Self::PrNotFound => 404,
             Self::CommandIdConflict
             | Self::ConversationIdConflict
             | Self::EnvironmentMismatch
@@ -83,18 +90,20 @@ impl ErrorCode {
             | Self::GitBusy
             | Self::SettingsConflict
             | Self::CheckpointUnavailable
-            | Self::RewindStale => 409,
+            | Self::RewindStale
+            | Self::PrHeadMoved
+            | Self::FileConflict => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing
             | Self::GhLoggedOut
             | Self::HookFailed
             | Self::GitIdentityMissing => 422,
-            Self::RateLimited => 429,
+            Self::RateLimited | Self::GhRateLimited => 429,
             Self::GitFailed | Self::GitAuthFailed | Self::PeerRejected => 502,
             Self::PersistenceFailed | Self::PeerUnreachable => 503,
             /* unknown outcome; publish converges on retry */
-            Self::GitTimeout | Self::PeerNoReply => 504,
+            Self::GitTimeout | Self::GhTimeout | Self::PeerNoReply => 504,
         }
     }
 }
@@ -107,6 +116,9 @@ pub struct ErrorReply {
     /* redacted tail of hook or git output */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /* gh_rate_limited only */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reset_at: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

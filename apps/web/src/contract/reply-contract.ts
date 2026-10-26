@@ -44,6 +44,11 @@ export const ERROR_CODES = [
   "settings_conflict",
   "checkpoint_unavailable",
   "rewind_stale",
+  "pr_not_found",
+  "pr_head_moved",
+  "gh_rate_limited",
+  "gh_timeout",
+  "file_conflict",
   "peer_unreachable",
   "peer_rejected",
   "peer_no_reply",
@@ -64,6 +69,8 @@ export type ErrorReply = {
   message: string;
   /* redacted tail of hook or git output */
   detail?: string;
+  /* gh_rate_limited only */
+  reset_at?: string;
 };
 
 export type OkReply = { environment_id: string };
@@ -95,13 +102,19 @@ export function readAcceptedReply(value: unknown): AcceptedReply {
 }
 
 export function readErrorReply(value: unknown): ErrorReply {
-  const reply = readExact(value, "error", ["environment_id", "error", "message"], ["detail"]);
+  const reply = readExact(
+    value,
+    "error",
+    ["environment_id", "error", "message"],
+    ["detail", "reset_at"],
+  );
 
   return {
     environment_id: readNullableUuid(reply, "environment_id"),
     error: reply.oneOf("error", ERROR_CODES),
     message: reply.str("message"),
     ...(reply.raw("detail") === undefined ? {} : { detail: reply.str("detail") }),
+    ...(reply.raw("reset_at") === undefined ? {} : { reset_at: reply.str("reset_at") }),
   };
 }
 

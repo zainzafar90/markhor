@@ -19,7 +19,8 @@
     "number": 12,
     "url": "https://github.com/zain/zenro-site/pull/12",
     "state": null,
-    "checks": null
+    "checks": null,
+    "head": null
   },
   "pr_unavailable": "gh_logged_out",
   "fetch": "auth_failed"

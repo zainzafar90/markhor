@@ -50,6 +50,14 @@ pub fn parse_pr(text: &str) -> Result<PrSummary, OpError> {
         url,
         state: Some(state_of(&value)),
         checks: Some(summarize_checks(&value["statusCheckRollup"])),
+        head: head_of(&value).map(str::to_owned),
+    })
+}
+
+/* not a full commit id means unknown */
+pub fn head_of(value: &Value) -> Option<&str> {
+    value["headRefOid"].as_str().filter(|head| {
+        matches!(head.len(), 40 | 64) && head.bytes().all(|byte| byte.is_ascii_hexdigit())
     })
 }
 

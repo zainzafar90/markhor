@@ -28,7 +28,9 @@ const GIT_EVENTS = new Set<ZenroEvent["type"]>([
 /* these events leave the chat list as it is */
 const LIST_KEPT_EVENTS = new Set<ZenroEvent["type"]>([
   "checkpoint.captured",
+  "file.saved",
   "git.progress",
+  "pr.updated",
   "message.bookmarked",
   "run.native_turn",
 ]);
