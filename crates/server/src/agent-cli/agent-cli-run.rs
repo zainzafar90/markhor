@@ -20,8 +20,12 @@ pub enum Ended {
 }
 
 /* own group, fixed argv, no shell */
-fn command(program: &Path, args: &[&str]) -> Command {
+fn command(program: &Path, args: &[&str], env: &[(&str, &Path)]) -> Command {
     let mut command = group_command(program);
+
+    for (key, value) in env {
+        command.env(key, value);
+    }
 
     command
         .args(args)
@@ -37,9 +41,20 @@ pub async fn run_streaming(
     program: &Path,
     args: &[&str],
     limit: Duration,
+    on_chunk: impl FnMut(&[u8]),
+) -> Result<Ended, String> {
+    run_streaming_with(program, args, &[], limit, on_chunk).await
+}
+
+/* env: an account's folder variable, nothing else */
+pub async fn run_streaming_with(
+    program: &Path,
+    args: &[&str],
+    env: &[(&str, &Path)],
+    limit: Duration,
     mut on_chunk: impl FnMut(&[u8]),
 ) -> Result<Ended, String> {
-    let mut child = command(program, args)
+    let mut child = command(program, args, env)
         .spawn()
         .map_err(|error| format!("cannot start {}: {error}", program.display()))?;
     let group = child.id();
@@ -108,8 +123,18 @@ pub async fn run_capped(
     limit: Duration,
     cap: usize,
 ) -> Result<Captured, String> {
+    run_capped_with(program, args, &[], limit, cap).await
+}
+
+pub async fn run_capped_with(
+    program: &Path,
+    args: &[&str],
+    env: &[(&str, &Path)],
+    limit: Duration,
+    cap: usize,
+) -> Result<Captured, String> {
     let mut kept: Vec<u8> = Vec::new();
-    let ended = run_streaming(program, args, limit, |chunk| {
+    let ended = run_streaming_with(program, args, env, limit, |chunk| {
         let room = cap.saturating_sub(kept.len());
 
         kept.extend_from_slice(&chunk[..chunk.len().min(room)]);
