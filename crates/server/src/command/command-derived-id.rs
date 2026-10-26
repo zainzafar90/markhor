@@ -1,7 +1,7 @@
 use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
 
-/* same domain and parts, same id; callers frame their parts */
+/* callers frame their parts */
 pub fn uuid_from_digest(domain: &[u8], parts: &[&[u8]]) -> Uuid {
     let mut hasher = Sha256::new();
 

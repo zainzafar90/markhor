@@ -7,7 +7,7 @@ use zenro_contract::ids::{ConversationId, GroupId, ProjectId, WorktreeId};
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::op_error::OpError;
 
-/* ten columns, read by read_member; conversations is aliased c */
+/* ten columns; conversations aliased c */
 pub const MEMBER_COLUMNS: &str = "m.position, m.conversation_id, m.command_id, m.label,
     m.harness, m.model, m.effort, m.state, m.failure, c.worktree_id";
 

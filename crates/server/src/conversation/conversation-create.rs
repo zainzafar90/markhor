@@ -78,7 +78,6 @@ pub async fn create_conversation(
         .await
 }
 
-/* a chat outside any project, in its own scratch folder */
 pub fn scratch_stored(
     data_dir: &Path,
     body: &CreateConversation,

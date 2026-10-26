@@ -63,7 +63,7 @@ fn feed(stdin: Option<ChildStdin>, text: String) {
     });
 }
 
-/* the voice closes stdout as it exits, so the wait below is short */
+/* stdout closes as the voice exits */
 fn watch(
     inner: Arc<Mutex<Inner>>,
     id: u64,

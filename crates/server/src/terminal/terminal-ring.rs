@@ -1,6 +1,5 @@
 use std::collections::VecDeque;
 
-/* the kept tail of one terminal, addressed by byte offset */
 pub struct OutputRing {
     bytes: VecDeque<u8>,
     start: u64,

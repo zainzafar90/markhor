@@ -30,7 +30,6 @@ struct StopArgs {
     chat_id: String,
 }
 
-/* a queued message: the child's own mode and approvals still apply */
 pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
     let args: SendArgs = parse_args(args)?;
     let chat = parse_chat(&args.chat_id)?;
@@ -70,7 +69,6 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     ))
 }
 
-/* the child's own interrupt; nothing else about it changes */
 pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
     let args: StopArgs = parse_args(args)?;
     let chat = parse_chat(&args.chat_id)?;

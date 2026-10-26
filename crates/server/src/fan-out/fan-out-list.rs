@@ -9,7 +9,6 @@ use crate::store::handle::Store;
 
 const MAX_GROUPS: usize = 200;
 
-/* open groups with two or more members still shown */
 pub async fn list_groups(store: &Store) -> Result<ChatGroupList, OpError> {
     let meta = store.meta();
 
@@ -25,7 +24,6 @@ pub async fn list_groups(store: &Store) -> Result<ChatGroupList, OpError> {
         .await
 }
 
-/* one read: the newest open groups with their members whose chat is not archived */
 fn open_groups(conn: &Connection) -> Result<Vec<ChatGroupView>, OpError> {
     let mut statement = conn.prepare_cached(&format!(
         "SELECT g.group_id, g.title, g.placement, g.project_id, g.created_at, {MEMBER_COLUMNS}

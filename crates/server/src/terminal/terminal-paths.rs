@@ -1,9 +1,9 @@
-/* the path inside /v1, whether or not the router stripped it */
+/* path inside /v1, stripped or not */
 fn inside_v1(path: &str) -> &str {
     path.strip_prefix("/v1").unwrap_or(path)
 }
 
-/* keystrokes have their own limit, not the shared 120 a minute */
+/* keystrokes skip the shared limit */
 pub fn is_terminal_input(path: &str) -> bool {
     let rest = inside_v1(path).strip_prefix("/terminals/");
 

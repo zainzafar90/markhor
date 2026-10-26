@@ -38,7 +38,6 @@ pub struct Started {
     pub queued: bool,
 }
 
-/* what a lone create would send for this target */
 pub fn create_body(body: &CreateChatGroup, planned: &PlannedTarget) -> CreateConversation {
     let mode = match body.placement {
         GroupPlacement::Worktree => ConversationMode::Worktree,
@@ -56,7 +55,6 @@ pub fn create_body(body: &CreateChatGroup, planned: &PlannedTarget) -> CreateCon
     }
 }
 
-/* the ordinary create, settings, title and queue, in one transaction */
 pub fn start_target(
     tx: &Transaction<'_>,
     cx: &StartContext<'_>,

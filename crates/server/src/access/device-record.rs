@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::access::device_capability::{Capabilities, Capability};
 
-/* one paired device; the file keeps the legacy `terminal` key */
+/* the file keeps the legacy `terminal` key */
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(from = "DeviceWire", into = "DeviceWire")]
 pub struct Device {

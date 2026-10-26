@@ -13,7 +13,6 @@ enum Step {
     },
 }
 
-/* shutdown steps, run in the order they were added */
 #[derive(Default)]
 pub struct Drains {
     steps: Vec<Step>,
@@ -26,7 +25,6 @@ impl Drains {
         self
     }
 
-    /* the name is logged when the future outlives the limit */
     pub fn drain(
         mut self,
         name: &'static str,

@@ -41,7 +41,6 @@ pub struct Fresh {
 }
 
 pub enum Checked {
-    /* the same key and request: the chat already exists */
     Replay,
     Fresh(Box<Fresh>),
 }
@@ -64,7 +63,7 @@ fn conflict() -> OpError {
     OpError::invalid("that key already made a different chat; use a new key")
 }
 
-/* reads only: the same rules run again inside the write */
+/* reads only; the write rechecks */
 pub fn check(
     conn: &Connection,
     adapters: &Adapters,

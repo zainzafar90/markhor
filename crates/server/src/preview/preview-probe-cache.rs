@@ -8,7 +8,7 @@ const KEEP: Duration = Duration::from_secs(10);
 
 type Key = (u32, u16);
 
-/* an answer lasts as long as its listener; a miss only a moment */
+/* an answer lasts the listener's life */
 enum Seen<T> {
     Answered(T),
     Missed(Instant),
@@ -56,7 +56,6 @@ impl<T: Clone> ProbeCache<T> {
         found
     }
 
-    /* a listener that left is probed afresh if it returns */
     pub async fn forget_unless(&self, listening: impl Fn(&Key) -> bool) {
         self.seen.lock().await.retain(|key, _| listening(key));
     }

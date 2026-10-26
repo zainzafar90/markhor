@@ -100,7 +100,6 @@ fn harness_name(harness: Harness) -> &'static str {
     }
 }
 
-/* two alike get #1 and #2 in request order */
 fn labels_of(targets: &[GroupTarget]) -> Vec<String> {
     let bases: Vec<String> = targets.iter().map(base_label).collect();
     let mut seen = std::collections::HashMap::new();

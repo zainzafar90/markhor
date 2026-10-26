@@ -54,7 +54,7 @@ pub fn attention_kind(
     Some(AttentionKind::Recovery)
 }
 
-/* five columns, read by StatusColumns; the table is aliased c */
+/* five columns; table aliased c */
 pub const STATUS_COLUMNS: &str =
     "EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
                 AND s.status IN ('dispatching', 'running')),

@@ -8,7 +8,7 @@ use crate::push::watch::watch_events;
 use crate::schedule::timer::run_schedule_loop;
 use crate::server_app::App;
 
-/* loops that end with the shutdown signal; the schedule loop is awaited */
+/* the schedule loop is awaited at shutdown */
 pub fn spawn_background(app: &Arc<App>, shutdown: watch::Receiver<bool>) -> JoinHandle<()> {
     tokio::spawn(watch_events(app.push.clone(), shutdown.clone()));
     tokio::spawn(sweep_attachments(app.uploads.clone(), shutdown));
