@@ -43,7 +43,7 @@ his Mac; he uses it from desktop and phone. The goal is T3 Code and Zeron (zeron
 
 1. Spec first per wave (`docs/specs/`): behaviour only, T3 and Zeron sources cited file:line, edge cases,
    budgets with bench gates, their bugs to avoid. Zain answers open questions; record them in the index.
-2. Our own implementation; never copy their code.
+2. Our own design. Port self-contained pieces (parsers, algorithms, edge-case logic) from whichever of T3 or Zeron does it better, both MIT: credit the source file in the PR and keep our rules (Zain, 2026-10-26).
 3. Performance pass against the budgets (new gate in `tools/bench`, run with `pnpm bench --quick --group …`).
 4. Cost pass (CPU, memory, disk, agent tokens).
 5. Re-read their code for gaps.
