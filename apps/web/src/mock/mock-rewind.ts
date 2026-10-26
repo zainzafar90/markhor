@@ -1,14 +1,11 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { mockFork } from "./mock-fork.ts";
 import { mockRewindPreview } from "./mock-rewind-preview.ts";
 import { replyOf, rewoundEvent, sealed, stateOf, type MockRewind } from "./mock-rewind-reply.ts";
 import { newestUserOrdinal, shownTurn, turnsFrom } from "./mock-rewind-turns.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const REWINDS = new WeakMap<MockJournal, MockRewind[]>();
 

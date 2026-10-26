@@ -1,12 +1,9 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { RestoreFile } from "../contract/checkpoint-contract.ts";
 import type { FilesChoice, RewindPreview } from "../contract/rewind-contract.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
+import { ok, rejection, type Run } from "./mock-reply.ts";
 import { shownTurn, turnsFrom } from "./mock-rewind-turns.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
 const DEMO_FILES: readonly RestoreFile[] = [
   { path: "src/lib.rs", identity: "demo-lib", action: "write", state: "clean" },

@@ -12,7 +12,7 @@ import { commitMockMove } from "./mock-transfer-commit.ts";
 import { moveOutcome, type MockHub, type MockTransfer } from "./mock-transfer-hub.ts";
 import { findMoveEnds, movePlan, type FoundEnds } from "./mock-transfer-preview.ts";
 
-function settle(transfer: MockTransfer, state: TransferState, reason: string | null): void {
+export function settle(transfer: MockTransfer, state: TransferState, reason: string | null): void {
   transfer.view = { ...transfer.view, state, reason, updated_at: nowIso() };
 }
 

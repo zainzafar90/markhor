@@ -1,13 +1,10 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { Block } from "../contract/block-contract.ts";
 import type { TurnGroup } from "../contract/timeline-contract.ts";
 import { searchableText } from "../find/find-local.ts";
 import type { FindApi } from "../find/find-api.ts";
 import { countMatches, findWords, MAX_FIND_CHARS, phrasePattern } from "../find/find-match.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const MAX_SLOTS = 400;
 
