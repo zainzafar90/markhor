@@ -27,6 +27,10 @@ test("Enter on a button is left to the button, so a focused Back does not also C
   assert.equal(keyAction(press({}, { tag: "a" })), "none");
 });
 
+test("Escape in a text field is left to the field, so it never throws away a step by accident", () => {
+  assert.equal(keyAction(press({ key: "Escape" }, { tag: "input", editable: true })), "none");
+});
+
 test("Escape goes back on a numbered step", () => {
   assert.equal(keyAction(press({ key: "Escape" })), "back");
 });
