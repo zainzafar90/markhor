@@ -1,4 +1,4 @@
-import type { Run } from "./bench-composer.ts";
+import { runOf, type Run } from "./bench-composer.ts";
 import { eachEngine, type PerEngine } from "./bench-engine.ts";
 import { dictationGates, dictationNotes } from "./bench-gates-dictation.ts";
 import type { GroupContext } from "./bench-group-context.ts";
@@ -27,12 +27,7 @@ export async function dictationRun({ lanes, live, sizes }: GroupContext): Promis
 
     runs.set(engine, {
       ok: true,
-      value: {
-        gates: dictationGates(results, sizes.dictationTakes),
-        own: [],
-        notes: dictationNotes(results),
-        results,
-      },
+      value: runOf(dictationGates(results, sizes.dictationTakes), dictationNotes(results), results),
     });
   }
 

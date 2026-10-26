@@ -1,5 +1,5 @@
-import type { Run } from "./bench-composer.ts";
-import type { PerEngine } from "./bench-engine.ts";
+import { runOf, type Run } from "./bench-composer.ts";
+import { sameForEveryEngine, type PerEngine } from "./bench-engine.ts";
 import { rewindGates, rewindNotes } from "./bench-gates-rewind.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runRewind } from "./scenario-rewind.ts";
@@ -14,12 +14,5 @@ export async function rewindRun({
 
   const results = await runRewind(artifacts, sizes.rewind);
 
-  const run: Run = { gates: rewindGates(results), own: [], notes: rewindNotes(results), results };
-  const runs: PerEngine<Run> = new Map();
-
-  for (const { engine } of lanes) {
-    runs.set(engine, { ok: true, value: run });
-  }
-
-  return runs;
+  return sameForEveryEngine(lanes, runOf(rewindGates(results), rewindNotes(results), results));
 }
