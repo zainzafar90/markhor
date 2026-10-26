@@ -1,7 +1,7 @@
 export type DiffRow = { kind: "same" | "add" | "del"; text: string };
 
 /* past this many cells, diff is coarse */
-export const MAX_DIFF_CELLS = 4_000_000;
+export const MAX_DIFF_CELLS = 250_000;
 
 function linesOf(text: string): string[] {
   if (text === "") {
