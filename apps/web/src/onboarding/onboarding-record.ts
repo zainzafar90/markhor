@@ -8,10 +8,10 @@ const VERSION = 1;
 
 export type RecordStorage = SettingStorage;
 
-/* unreadable: never guessed at, so no device is trapped in setup */
+/* running with neither mark: written before runs were marked, so unknown */
 export type OnboardingRecord =
   | { kind: "none" }
-  | { kind: "running"; step: StepId; rerun?: true }
+  | { kind: "running"; step: StepId; rerun?: true; auto?: true }
   | { kind: "done" }
   | { kind: "unreadable" };
 
@@ -35,9 +35,18 @@ function parseRecord(raw: string): OnboardingRecord {
     return { kind: "unreadable" };
   }
 
-  return Reflect.get(value, "rerun") === true
-    ? { kind: "running", step, rerun: true }
+  if (Reflect.get(value, "rerun") === true) {
+    return { kind: "running", step, rerun: true };
+  }
+
+  return Reflect.get(value, "auto") === true
+    ? { kind: "running", step, auto: true }
     : { kind: "running", step };
+}
+
+/* only these may be finished without asking the user */
+export function isAutomatic(record: OnboardingRecord): boolean {
+  return record.kind === "none" || (record.kind === "running" && record.auto === true);
 }
 
 export function readRecord(storage: RecordStorage | null): OnboardingRecord {
@@ -60,7 +69,7 @@ export function writeRecord(storage: RecordStorage | null, record: SavedRecord):
   const body =
     record.kind === "done"
       ? { v: VERSION, state: "done" }
-      : { v: VERSION, state: "running", step: record.step, rerun: record.rerun };
+      : { v: VERSION, state: "running", step: record.step, rerun: record.rerun, auto: record.auto };
 
   return writeKey(storage, ONBOARDING_KEY, JSON.stringify(body));
 }

@@ -53,9 +53,9 @@ function useModalDialog(): React.RefObject<HTMLDialogElement | null> {
   return dialog;
 }
 
-/* a rerun stays a rerun while it moves */
-function rerunOf(record: OnboardingRecord): { rerun?: true } {
-  return record.kind === "running" && record.rerun === true ? { rerun: true } : {};
+/* a rerun stays a rerun while it moves; the rest is automatic */
+function modeOf(record: OnboardingRecord): { rerun: true } | { auto: true } {
+  return record.kind === "running" && record.rerun === true ? { rerun: true } : { auto: true };
 }
 
 function finish(then: () => void): void {
@@ -84,7 +84,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
   function go(to: StepId | null): void {
     if (to !== null) {
       setAdding(false);
-      onboardingStore.save({ kind: "running", step: to, ...rerunOf(onboardingStore.get()) });
+      onboardingStore.save({ kind: "running", step: to, ...modeOf(onboardingStore.get()) });
     }
   }
 

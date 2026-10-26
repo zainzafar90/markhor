@@ -15,6 +15,7 @@ export type GateDecision =
   | { kind: "wait" }
   | { kind: "hidden" }
   | { kind: "show"; step: StepId }
+  | { kind: "offer-resume"; step: StepId }
   | { kind: "finish-silently" };
 
 export function chatFacts(
@@ -42,7 +43,9 @@ export function gateDecision(input: GateInput): GateDecision {
   }
 
   if (chats.anyChats) {
-    return { kind: "finish-silently" };
+    return record.kind === "running" && record.auto !== true
+      ? { kind: "offer-resume", step: record.step }
+      : { kind: "finish-silently" };
   }
 
   const step = record.kind === "running" ? record.step : "welcome";

@@ -79,3 +79,23 @@ test("storage that refuses a write says so, so the caller can keep the step in m
   assert.equal(writeRecord(full, { kind: "done" }), false);
   assert.equal(writeRecord(null, { kind: "done" }), false);
 });
+
+test("an old running record without a mode reads as legacy, so it is never taken for automatic setup", () => {
+  const record = readRecord(memory('{"v":1,"state":"running","step":"agents"}'));
+
+  assert.deepEqual(record, { kind: "running", step: "agents" });
+});
+
+test("an automatic run keeps its mark across a reload, so it differs from a legacy record", () => {
+  const storage = memory();
+
+  writeRecord(storage, { kind: "running", step: "agents", auto: true });
+  assert.deepEqual(readRecord(storage), { kind: "running", step: "agents", auto: true });
+});
+
+test("a rerun keeps its mark across a reload", () => {
+  const storage = memory();
+
+  writeRecord(storage, { kind: "running", step: "agents", rerun: true });
+  assert.deepEqual(readRecord(storage), { kind: "running", step: "agents", rerun: true });
+});
