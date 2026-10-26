@@ -44,8 +44,19 @@ function blockText(block: MdBlock): string {
     case "list": {
       return block.items.map((item) => item.children.map(blockText).join("")).join("");
     }
-    case "blockquote": {
+    case "blockquote":
+    case "callout":
+    case "details": {
       return block.children.map(blockText).join("");
+    }
+    case "footnotes": {
+      return block.items.flatMap((item) => item.children.map(blockText)).join("");
+    }
+    case "diagram": {
+      return block.source;
+    }
+    case "math": {
+      return block.tex;
     }
     case "thematic_break": {
       return "";
