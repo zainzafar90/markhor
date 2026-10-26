@@ -85,6 +85,7 @@ pub fn write_import(
         project_id: Some(project_id),
         mode: None,
         subagents: None,
+        acp_agent: None,
     };
     let stored = Stored {
         title: tail.title.clone(),
@@ -94,6 +95,7 @@ pub fn write_import(
         project_id: Some(project_id),
         worktree_id: None,
         subagents: requested_subagents(&create, body.harness),
+        acp_agent: None,
     };
 
     insert(conn, meta, &create, &stored, &at)?;

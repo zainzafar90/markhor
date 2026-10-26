@@ -1,4 +1,5 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::adapter::SessionCut;
 use zenro_contract::agent_controls::TurnControls;
 use zenro_contract::chat_settings::Subagents;
@@ -7,6 +8,7 @@ use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 use zenro_contract::session_cut::StoredCut;
 
 use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::controls::{effort_arg, parse_mode, parse_plan};
 use crate::conversation::create::DEFAULT_MODEL;
 use crate::conversation::settings::parse_subagents;
@@ -27,6 +29,7 @@ pub struct Claim {
     pub subagents: Subagents,
     pub controls: TurnControls,
     pub cut: Option<SessionCut>,
+    pub acp_agent: Option<AcpAgentId>,
 }
 
 const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
@@ -76,7 +79,7 @@ pub fn claim_next(
     let sql = format!(
         "SELECT q.command_id, COALESCE(q.edited_text, r.text), r.snapshot_model, r.cwd,
                 c.native_session_id, c.resume_session_id, c.harness, c.subagents,
-                c.permission_mode, c.plan, c.effort, c.cut
+                c.permission_mode, c.plan, c.effort, c.cut, c.acp_agent
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -96,6 +99,7 @@ pub fn claim_next(
                 row.get::<_, String>(7)?,
                 [row.get::<_, String>(8)?, row.get(9)?, row.get(10)?],
                 row.get::<_, Option<String>>(11)?,
+                row.get::<_, Option<String>>(12)?,
             ))
         })
         .optional()?;
@@ -111,6 +115,7 @@ pub fn claim_next(
         subagents,
         controls,
         stored_cut,
+        acp_agent,
     )) = next
     else {
         return Ok(None);
@@ -154,6 +159,7 @@ pub fn claim_next(
         subagents: parse_subagents(&subagents)?,
         controls: parse_controls(controls)?,
         cut,
+        acp_agent: stored_acp_agent(acp_agent)?,
     }))
 }
 

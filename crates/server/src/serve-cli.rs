@@ -7,7 +7,8 @@ use zenro_contract::harness::Harness;
 
 use crate::access::bind_guard::check_bind;
 use crate::access::cors::allowed_origins;
-use crate::adapter_select::select_adapters;
+use crate::acp::config::load_agents;
+use crate::adapter_select::select_adapters_with;
 use crate::admin_cli::AdminCommand;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::project::paths::WorkspaceRoots;
@@ -68,13 +69,10 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
     }
 
     let dev_origins = allowed_origins(&args.dev_origins, &args.peer_origins)?;
-    let harnesses = if args.harnesses.is_empty() {
-        vec![Harness::Claude]
-    } else {
-        args.harnesses
-    };
+    let acp = load_agents(&data_dir)?;
+    let harnesses = enabled_harnesses(args.harnesses, !acp.is_empty());
     let barriers = Barriers::new();
-    let adapters = select_adapters(&harnesses, barriers.clone())?;
+    let adapters = select_adapters_with(&harnesses, barriers.clone(), acp)?;
 
     Ok(ServerConfig {
         bind: args.bind,
@@ -88,6 +86,20 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         terminal: TerminalConfig::from_process(args.allow_public_bind),
         agent_cli: AgentCliConfig::from_process(),
     })
+}
+
+/* configured ACP agents turn the acp harness on; none, no idle cost */
+fn enabled_harnesses(chosen: Vec<Harness>, has_acp_agents: bool) -> Vec<Harness> {
+    let mut harnesses = match chosen.is_empty() {
+        true => vec![Harness::Claude],
+        false => chosen,
+    };
+
+    if has_acp_agents && !harnesses.contains(&Harness::Acp) {
+        harnesses.push(Harness::Acp);
+    }
+
+    harnesses
 }
 
 fn workspace_roots(projects_root: Option<PathBuf>) -> Result<WorkspaceRoots, String> {
@@ -107,5 +119,31 @@ pub fn resolve_data_dir(data_dir: Option<PathBuf>) -> Result<PathBuf, String> {
 
 fn parse_harness(text: &str) -> Result<Harness, String> {
     serde_json::from_value(serde_json::Value::String(text.to_owned()))
-        .map_err(|_| format!("{text} is not one of claude, codex, opencode, pi, fake"))
+        .map_err(|_| format!("{text} is not one of claude, codex, opencode, pi, acp, fake"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn configured_acp_agents_enable_acp_after_the_chosen_harnesses_and_never_twice() {
+        assert_eq!(
+            enabled_harnesses(Vec::new(), true),
+            vec![Harness::Claude, Harness::Acp]
+        );
+        assert_eq!(
+            enabled_harnesses(vec![Harness::Codex], true),
+            vec![Harness::Codex, Harness::Acp]
+        );
+        assert_eq!(
+            enabled_harnesses(vec![Harness::Acp, Harness::Codex], true),
+            vec![Harness::Acp, Harness::Codex]
+        );
+    }
+
+    #[test]
+    fn no_acp_agents_leaves_the_harness_list_alone() {
+        assert_eq!(enabled_harnesses(Vec::new(), false), vec![Harness::Claude]);
+    }
 }

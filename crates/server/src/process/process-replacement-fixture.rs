@@ -86,6 +86,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         project_id: None,
         worktree_id: None,
         subagents: Subagents::On,
+        acp_agent: None,
     };
     let meta = store.meta();
 

@@ -1,10 +1,12 @@
 use std::sync::{Arc, OnceLock};
 
+use zenro_adapter_acp::{AcpAgentSpec, AcpDirectory, Timeouts};
 use zenro_adapter_claude::ClaudeAdapter;
 use zenro_adapter_codex::CodexAdapter;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_adapter_opencode::OpenCodeAdapter;
 use zenro_adapter_pi::PiAdapter;
+use zenro_contract::acp_agent::{AcpAgentId, AcpAgentInfo};
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
 
@@ -17,6 +19,8 @@ use crate::store::handle::Store;
 pub struct Adapters {
     entries: Vec<(Harness, Arc<dyn Adapter>)>,
     replacement_store: Option<Arc<OnceLock<Store>>>,
+    /* the same adapter as the acp entry, typed for its agent list */
+    acp: Option<Arc<AcpDirectory>>,
 }
 
 impl Adapters {
@@ -34,7 +38,21 @@ impl Adapters {
         Ok(Self {
             entries,
             replacement_store: None,
+            acp: None,
         })
+    }
+
+    /* the acp harness with its configured agents, last in order */
+    pub fn with_acp(mut self, directory: Arc<AcpDirectory>) -> Result<Self, String> {
+        if self.get(Harness::Acp).is_some() {
+            return Err("harness acp is enabled twice".to_owned());
+        }
+
+        self.entries
+            .push((Harness::Acp, Arc::clone(&directory) as Arc<dyn Adapter>));
+        self.acp = Some(directory);
+
+        Ok(self)
     }
 
     pub(crate) fn attach_store(&self, store: Store) -> Result<(), OpError> {
@@ -69,20 +87,48 @@ impl Adapters {
             .find(|(enabled, _)| *enabled == harness)
             .map(|(_, adapter)| adapter)
     }
+
+    pub fn acp_agents(&self) -> Vec<AcpAgentInfo> {
+        self.acp
+            .as_ref()
+            .map(|directory| directory.infos())
+            .unwrap_or_default()
+    }
+
+    pub fn acp_agent(&self, id: &AcpAgentId) -> Option<Arc<dyn Adapter>> {
+        self.acp.as_ref()?.agent(id)
+    }
 }
 
 pub fn select_adapters(harnesses: &[Harness], barriers: Arc<Barriers>) -> Result<Adapters, String> {
+    select_adapters_with(harnesses, barriers, Vec::new())
+}
+
+/* acp specs come from the validated config file */
+pub fn select_adapters_with(
+    harnesses: &[Harness],
+    barriers: Arc<Barriers>,
+    acp: Vec<AcpAgentSpec>,
+) -> Result<Adapters, String> {
     let store = Arc::new(OnceLock::new());
+    let directory = acp_directory(harnesses, acp)?;
     let entries = harnesses
         .iter()
         .map(|harness| {
             Ok((
                 *harness,
-                build_adapter(*harness, barriers.clone(), store.clone())?,
+                build_adapter(
+                    *harness,
+                    barriers.clone(),
+                    store.clone(),
+                    directory.as_ref(),
+                )?,
             ))
         })
         .collect::<Result<_, String>>()?;
     let mut adapters = Adapters::new(entries)?;
+
+    adapters.acp = directory;
 
     if harnesses.contains(&Harness::Claude) {
         adapters.replacement_store = Some(store);
@@ -91,11 +137,29 @@ pub fn select_adapters(harnesses: &[Harness], barriers: Arc<Barriers>) -> Result
     Ok(adapters)
 }
 
+fn acp_directory(
+    harnesses: &[Harness],
+    specs: Vec<AcpAgentSpec>,
+) -> Result<Option<Arc<AcpDirectory>>, String> {
+    if !harnesses.contains(&Harness::Acp) {
+        return Ok(None);
+    }
+
+    let directory = AcpDirectory::new(specs, Timeouts::default())?;
+
+    if directory.is_empty() {
+        return Err("harness acp needs an agent; add one with zenro acp add".to_owned());
+    }
+
+    Ok(Some(Arc::new(directory)))
+}
+
 /* the one place a new adapter gets wired */
 fn build_adapter(
     harness: Harness,
     barriers: Arc<Barriers>,
     store: Arc<OnceLock<Store>>,
+    acp: Option<&Arc<AcpDirectory>>,
 ) -> Result<Arc<dyn Adapter>, String> {
     Ok(match harness {
         Harness::Claude => {
@@ -105,5 +169,9 @@ fn build_adapter(
         Harness::Fake => FakeAdapter::from_env(barriers)?,
         Harness::Opencode => Arc::new(OpenCodeAdapter::from_env()),
         Harness::Pi => Arc::new(PiAdapter::from_env()),
+        Harness::Acp => match acp {
+            Some(directory) => Arc::clone(directory) as Arc<dyn Adapter>,
+            None => return Err("harness acp has no agent directory".to_owned()),
+        },
     })
 }

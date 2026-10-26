@@ -23,10 +23,10 @@ const MAX_MODEL_LEN: usize = 128;
 pub const SETTINGS_REVISION: &str = "(SELECT COALESCE(MAX(j.seq), 0) FROM journal j
     WHERE j.type = 'conversation.settings_changed' AND j.conversation_id = c.conversation_id)";
 
-/* Codex off until measured; pi has none */
+/* Codex off until measured; pi and ACP have none */
 pub fn default_subagents(harness: Harness) -> Subagents {
     match harness {
-        Harness::Codex | Harness::Pi => Subagents::Off,
+        Harness::Codex | Harness::Pi | Harness::Acp => Subagents::Off,
         Harness::Claude | Harness::Opencode | Harness::Fake => Subagents::On,
     }
 }
