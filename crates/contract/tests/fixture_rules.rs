@@ -117,6 +117,18 @@ fn created_events_journaled_before_acp_still_parse_with_no_agent() {
 }
 
 #[test]
+fn a_created_event_for_an_acp_chat_carries_its_agent_and_round_trips() {
+    let mut event = read_fixture("event-conversation-created");
+
+    event["data"]["harness"] = Value::String("acp".to_owned());
+    event["data"]["acp_agent"] = Value::String("hermes".to_owned());
+
+    let parsed: EventEnvelope = serde_json::from_value(event.clone()).unwrap();
+
+    assert_eq!(serde_json::to_value(&parsed).unwrap(), event);
+}
+
+#[test]
 fn an_acp_agent_id_that_could_reach_a_path_is_refused_at_the_boundary() {
     for bad in ["../hermes", "Hermes", "-x", "", "a b"] {
         let mut body = read_fixture("conversation-create-acp");

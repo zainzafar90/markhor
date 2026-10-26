@@ -1,6 +1,7 @@
 use serde_json::{Value, json};
 use zenro_contract::adapter::TurnRequest;
 use zenro_contract::run_end::RunNotice;
+use zenro_contract::stderr_redact::redact_line;
 
 use crate::acp_call::{CallError, await_response};
 use crate::acp_init::AgentCaps;
@@ -28,7 +29,11 @@ pub enum OpenError {
 
 pub fn describe(call: &str, error: &CallError) -> String {
     match error {
-        CallError::Rpc(rpc) => format!("{call} failed: {} (code {})", rpc.message, rpc.code),
+        CallError::Rpc(rpc) => {
+            let message: String = redact_line(&rpc.message).chars().take(300).collect();
+
+            format!("{call} failed: {message} (code {})", rpc.code)
+        }
         CallError::TimedOut => format!("{call} timed out"),
         CallError::Closed(Some(reason)) => format!("the agent closed during {call}: {reason}"),
         CallError::Closed(None) => format!("the agent exited during {call}"),

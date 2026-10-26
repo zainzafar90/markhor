@@ -9,6 +9,8 @@ pub struct Timeouts {
     /* no update this long: notify, never kill */
     pub silence: Duration,
     pub cancel_grace: Duration,
+    /* a finished agent gets this long to exit alone */
+    pub exit_grace: Duration,
     pub kill_grace: Duration,
     pub probe_settle: Duration,
 }
@@ -22,6 +24,7 @@ impl Default for Timeouts {
             set_model: Duration::from_secs(30),
             silence: Duration::from_secs(600),
             cancel_grace: Duration::from_secs(10),
+            exit_grace: Duration::from_secs(1),
             kill_grace: Duration::from_secs(2),
             probe_settle: Duration::from_secs(3),
         }

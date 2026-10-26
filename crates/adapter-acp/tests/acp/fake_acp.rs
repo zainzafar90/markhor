@@ -30,6 +30,7 @@ pub fn fast() -> Timeouts {
         set_model: Duration::from_secs(10),
         silence: Duration::from_secs(600),
         cancel_grace: Duration::from_secs(2),
+        exit_grace: Duration::from_secs(2),
         kill_grace: Duration::from_secs(2),
         probe_settle: Duration::from_millis(500),
     }
