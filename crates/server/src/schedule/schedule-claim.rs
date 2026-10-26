@@ -1,69 +1,24 @@
 use rusqlite::{Connection, params};
-use uuid::Uuid;
 use zenro_contract::ids::ScheduleTaskId;
-use zenro_contract::schedule_plan::ScheduleTarget;
 use zenro_contract::schedule_run::ScheduleRunState;
 
 use crate::op_error::OpError;
 use crate::schedule::fire_plan::{Plan, plan_fire};
-use crate::schedule::guards::{Skip, check_guards};
 use crate::schedule::notice::once_a_day;
 use crate::schedule::ops::WAITING_FOR_OK;
 use crate::schedule::run_row::{RunRow, prune_runs, run_at};
 use crate::schedule::task_row::{TaskRow, find_task};
+use crate::schedule::verdict::{Verdict, insert_run, verdict_for};
 
-/* a run written down; send is true when a turn must still be queued */
 #[derive(Clone)]
 pub struct Claim {
     pub task: TaskRow,
     pub run: RunRow,
     pub send: bool,
     pub replayed: bool,
-    /* skipped and missed runs tell the person once a day */
     pub notice: Option<String>,
 }
 
-enum Verdict {
-    Send,
-    End(ScheduleRunState, String),
-}
-
-fn insert_run(
-    conn: &Connection,
-    task: &TaskRow,
-    due_at: i64,
-    now: i64,
-    verdict: &Verdict,
-) -> Result<bool, OpError> {
-    let (state, reason, ended) = match verdict {
-        Verdict::Send => (ScheduleRunState::Pending, None, None),
-        Verdict::End(state, reason) => (*state, Some(reason.as_str()), Some(now)),
-    };
-    let chat = match &task.target {
-        ScheduleTarget::Chat { conversation_id } => Some(conversation_id.to_string()),
-        ScheduleTarget::NewChat { .. } => None,
-    };
-    let inserted = conn.execute(
-        "INSERT INTO schedule_runs (run_id, task_id, due_at, state, reason, conversation_id,
-             created_at, ended_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-         ON CONFLICT (task_id, due_at) DO NOTHING",
-        params![
-            Uuid::now_v7().to_string(),
-            task.task_id.to_string(),
-            due_at,
-            state.as_str(),
-            reason,
-            chat,
-            now,
-            ended
-        ],
-    )?;
-
-    Ok(inserted == 1)
-}
-
-/* None: someone else already took this due time */
 fn finish_claim(
     conn: &Connection,
     task: &TaskRow,
@@ -116,32 +71,6 @@ fn notice_once_a_day(
     Ok(Some(format!("{verb}: {reason}")))
 }
 
-fn verdict_for(conn: &Connection, task: &TaskRow, now: i64) -> Result<Verdict, OpError> {
-    let Some(skip) = check_guards(conn, task, now)? else {
-        return Ok(Verdict::Send);
-    };
-
-    if skip.pauses_task() {
-        stop_task(conn, task.task_id, skip)?;
-    }
-
-    Ok(Verdict::End(
-        ScheduleRunState::Skipped,
-        skip.reason().to_owned(),
-    ))
-}
-
-fn stop_task(conn: &Connection, task_id: ScheduleTaskId, skip: Skip) -> Result<(), OpError> {
-    conn.execute(
-        "UPDATE schedule_tasks SET enabled = 0, next_due_at = NULL, paused_reason = ?2
-         WHERE task_id = ?1",
-        params![task_id.to_string(), skip.reason()],
-    )?;
-
-    Ok(())
-}
-
-/* the timer's claim: the task moves on, then the run is written */
 pub fn claim_timer(
     conn: &Connection,
     task_id: ScheduleTaskId,
@@ -191,7 +120,7 @@ pub fn claim_timer(
     finish_claim(conn, &task, due, now, verdict, true)
 }
 
-/* run now: the schedule is untouched; a repeat in one second replays */
+/* same-second repeat replays, never resends */
 pub fn claim_manual(
     conn: &Connection,
     task_id: ScheduleTaskId,

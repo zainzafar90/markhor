@@ -21,12 +21,11 @@ use crate::schedule::notice::send_notice;
 use crate::schedule::settle::{fail_run, mark_queued};
 use crate::server_app::App;
 
-/* the pause a usage-limit end left; a resume task lifts only this */
+/* a resume lifts only the limit pause */
 const LIMIT_PAUSE: &str = "run failed";
 const RETRIES: u32 = 3;
 const RETRY_PAUSE: Duration = Duration::from_secs(2);
 
-/* phase two of a run: the chat, then one ordinary queued command */
 pub async fn send_claimed(app: Arc<App>, claim: Claim) {
     app.barriers.reach(Point::AfterScheduleClaim).await;
 
@@ -71,7 +70,7 @@ async fn fail(app: &App, claim: &Claim, message: &str) {
     }
 }
 
-/* every step repeats safely: ids derive from task and due time */
+/* every step repeats safely: ids are derived */
 async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
     let task = &claim.task;
     let conversation = match &task.target {

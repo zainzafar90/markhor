@@ -7,18 +7,17 @@ use crate::write::ConversationMode;
 pub const MIN_EVERY_MINUTES: u32 = 15;
 pub const MAX_EVERY_MINUTES: u32 = 10_080;
 
-/* the zone of the task decides every wall time */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Schedule {
     /* local YYYY-MM-DDTHH:MM */
     Once { at: String },
-    /* local HH:MM; weekdays 0 is Sunday, empty is every day */
+    /* weekdays: 0 is Sunday, empty is daily */
     AtTime { time: String, weekdays: Vec<u8> },
     Every { minutes: u32 },
 }
 
-/* no mode or permission field: runs never raise either */
+/* no mode field: runs never raise it */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ScheduleTarget {

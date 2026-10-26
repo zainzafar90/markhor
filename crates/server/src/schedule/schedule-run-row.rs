@@ -124,7 +124,7 @@ pub fn list_runs(
     rows.map(|raw| into_row(raw?)).collect()
 }
 
-/* the oldest ended runs go first; open runs stay */
+/* open runs are never pruned */
 pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId) -> Result<(), OpError> {
     conn.execute(
         "DELETE FROM schedule_runs WHERE task_id = ?1 AND ended_at IS NOT NULL

@@ -6,22 +6,19 @@ import type { ScheduleSizes } from "./bench-sizes-schedule.ts";
 import { repeat, sleep, timed, waitUntil } from "./bench-stats.ts";
 import {
   createTask,
-  minuteOf,
   newChat,
   newestState,
   runNow,
   type TaskSpec,
 } from "./scenario-schedule-api.ts";
+import { dueToQueued } from "./scenario-schedule-due.ts";
 
 const LOG = { RUST_LOG: "warn,zenro_server::schedule::timer=debug" };
 const WOKE = "schedule loop woke";
 const BOOT = "schedule boot pass done";
-const DUE_TASKS = 5;
 const TASKS = 50;
 const ENABLED = 20;
 const LIST_READS = 30;
-const POLL_MS = 25;
-const DUE_TIMEOUT_MS = 15_000;
 
 export type ScheduleResult = {
   idleWakes: number;
@@ -66,48 +63,6 @@ async function watchWakes(server: ZenroServer, lines: string[], seconds: number)
   await call(server, "POST", `/v1/schedule/tasks/${task}/delete`, {});
 
   return count;
-}
-
-/* once tasks share the next minute; each is judged from that minute's start */
-async function dueToQueued(server: ZenroServer): Promise<number[]> {
-  while (new Date().getUTCSeconds() >= 50) {
-    await sleep(500);
-  }
-
-  const boundary = Math.floor(Date.now() / 60_000) * 60_000 + 60_000;
-  const schedule = { kind: "once", at: minuteOf(boundary) };
-  const tasks: string[] = [];
-
-  for (let index = 0; index < DUE_TASKS; index += 1) {
-    const chat = await newChat(server, `due ${index}`);
-
-    tasks.push(await createTask(server, { name: `due ${index}`, schedule, chat, enabled: true }));
-  }
-
-  await sleep(Math.max(0, boundary - Date.now()));
-
-  const seen = new Map<string, number>();
-  const deadline = boundary + DUE_TIMEOUT_MS;
-
-  while (seen.size < tasks.length) {
-    for (const task of tasks) {
-      if (!seen.has(task) && (await newestState(server, task)) !== null) {
-        seen.set(task, Date.now() - boundary);
-      }
-    }
-
-    if (Date.now() > deadline) {
-      throw new Error(`only ${seen.size} of ${tasks.length} scheduled runs appeared`);
-    }
-
-    await sleep(POLL_MS);
-  }
-
-  for (const task of tasks) {
-    await call(server, "POST", `/v1/schedule/tasks/${task}/delete`, {});
-  }
-
-  return [...seen.values()];
 }
 
 async function fiftyTasks(server: ZenroServer): Promise<string[]> {
@@ -178,7 +133,6 @@ async function bootMs(artifacts: Artifacts, dir: string): Promise<number> {
   );
 }
 
-/* S42: the server's timer, judged from its own debug lines and the API */
 export function runSchedule(artifacts: Artifacts, sizes: ScheduleSizes): Promise<ScheduleResult> {
   return withDataDir(async (dir) => {
     const lines: string[] = [];

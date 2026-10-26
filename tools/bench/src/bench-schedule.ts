@@ -4,7 +4,7 @@ import { scheduleGates, scheduleNotes } from "./bench-gates-schedule.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runSchedule } from "./scenario-schedule.ts";
 
-/* S42 talks to the server only, so one run stands for every engine */
+/* server only: one run serves every engine */
 export async function scheduleRun({
   lanes,
   artifacts,

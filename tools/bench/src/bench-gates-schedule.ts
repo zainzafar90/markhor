@@ -18,7 +18,6 @@ function wakeGate(name: string, count: number, limit: number, seconds: number): 
   );
 }
 
-/* S42 from the wave 5 scheduled-tasks spec; server side, engine-free */
 export function scheduleGates(result: ScheduleResult): Gate[] {
   const watchLimit = Math.max(1, Math.ceil(result.watchSeconds / 60));
 

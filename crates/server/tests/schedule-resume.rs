@@ -65,7 +65,6 @@ async fn resume(
         .await
 }
 
-/* a chat that ended on a limit, restarted so the stored limits are read */
 async fn limited_chat(
     dir: &std::path::Path,
     barriers: &std::sync::Arc<Barriers>,

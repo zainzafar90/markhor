@@ -6,7 +6,6 @@ use zenro_adapter_fake::Barriers;
 use crate::support::client::{Client, HttpReply};
 use crate::support::flow::WAIT;
 
-/* an every task is due one step after the clock moves */
 pub fn every_body(task_id: &str, target: Value, minutes: u32) -> Value {
     json!({
         "task_id": task_id,
