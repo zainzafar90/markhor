@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { mock as fake, test } from "node:test";
 
 import { readAgentCliList } from "../contract/agent-cli-contract.ts";
 import { createMockApi } from "./mock-api.ts";
@@ -41,8 +41,17 @@ test("an agent that is not installed cannot be updated", async () => {
 test("a finished update changes the version the list shows", async () => {
   const api = mock();
 
-  await api.startAgentUpdate("codex");
-  await new Promise((resolve) => setTimeout(resolve, 2_000));
+  fake.timers.enable({ apis: ["setTimeout"] });
+
+  try {
+    const started = api.startAgentUpdate("codex");
+
+    fake.timers.tick(1);
+    await started;
+    fake.timers.tick(2_000);
+  } finally {
+    fake.timers.reset();
+  }
 
   const listed = await api.listAgents(false);
   const codex =
