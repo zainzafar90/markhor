@@ -47,7 +47,7 @@ function messageOf(error: unknown): string {
   return "The app could not speak";
 }
 
-/* the macOS voice through the app; text never leaves the Mac */
+/* text must never leave the Mac */
 export function shellSynthesizer(shell: ShellSpeech): Synthesizer {
   return {
     kind: "desktop",

@@ -11,7 +11,7 @@ export const NORMAL_SPEED = 1;
 
 export const SPEED_PRESETS: readonly number[] = [0.8, 1, 1.25, 1.5, 1.75, 2];
 
-/* problem: a saved value was unreadable and normal speed stands in */
+/* problem: unreadable value, normal speed used */
 export type LoadedSpeed = { speed: number; problem: boolean };
 
 function inRange(speed: number): boolean {

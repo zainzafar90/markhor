@@ -13,7 +13,7 @@ const READS_QUICK = 10;
 const LOOPS_FULL = 8;
 const LOOPS_QUICK = 3;
 
-/* S44: the derive and sizes run once; the page side runs on each engine */
+/* derive and sizes run once */
 export async function voiceRun({
   lanes,
   artifacts,

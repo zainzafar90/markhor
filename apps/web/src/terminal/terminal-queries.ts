@@ -9,7 +9,7 @@ export function terminalAccessKey(envKey: string): readonly unknown[] {
 
 export const terminalListKey = chatKey("terminals");
 
-/* read when the pane opens and after a change, never polled */
+/* never polled */
 export function terminalAccessQuery(session: AppSession) {
   return {
     queryKey: terminalAccessKey(session.environment.key),

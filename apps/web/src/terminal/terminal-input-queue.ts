@@ -6,7 +6,7 @@ export const MAX_QUEUED_BYTES = 256 * 1024;
 
 export type InputWrite = { seq: number; data: Uint8Array };
 
-/* writes are numbered from 0 per client id; the server types each once */
+/* seq from 0 per client id */
 export type InputQueue = {
   clientId: string;
   nextSeq: number;
@@ -44,7 +44,7 @@ export function enqueueInput(queue: InputQueue, bytes: Uint8Array): Enqueued {
   };
 }
 
-/* the same write stays first until the server acknowledges it */
+/* head stays first until acknowledged */
 export function nextWrite(queue: InputQueue): InputWrite | null {
   return queue.writes[0] ?? null;
 }
@@ -82,7 +82,7 @@ function sizeOf(writes: readonly InputWrite[]): number {
   return writes.reduce((total, write) => total + write.data.length, 0);
 }
 
-/* after an ack nothing left was sent yet, so it may merge and renumber */
+/* unsent after an ack: merge and renumber */
 function coalesce(queue: InputQueue): InputQueue {
   const first = queue.writes[0];
 

@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { chunkSizes, isChunkOf, type ChunkSizes } from "./bench-gate-counts.ts";
 import { analyseFirstLoad } from "./bench-rich-bundle.ts";
 
-/* S18: one feature's lazy chunks and the entry chunk of a built web app */
+/* lazy chunks of one feature plus entry */
 export async function readChunkSizes(prefix: string, webDir: string): Promise<ChunkSizes> {
   const assets = join(webDir, "assets");
   const names = (await readdir(assets)).filter((name) => isChunkOf(prefix, name)).toSorted();

@@ -5,7 +5,7 @@ import type { McpResult } from "./scenario-mcp.ts";
 const LIST_MS = 20;
 const CREATE_MS = 150;
 const LIST_CAP = 100;
-/* one wakeup of the runtime is not polling; a poll loop costs far more */
+/* one runtime wakeup is not polling */
 const WAIT_CPU_MS = 50;
 
 export function mcpGates(result: McpResult): Gate[] {

@@ -24,7 +24,7 @@ export function runOf(gates: Gate[], notes: Note[], results: object): Run {
 
 export type ServerGroup = (context: GroupContext) => Promise<PerEngine<Run>>;
 
-/* talks to the server only, so one run stands for every engine */
+/* server only: one run serves every engine */
 export function serverGroup<Result extends object>(
   label: string,
   measure: (context: GroupContext) => Promise<Result>,

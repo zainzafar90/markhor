@@ -33,7 +33,7 @@ function TimeRow(props: { text: string | null }): ReactElement | null {
   );
 }
 
-/* only a running chat pays for the second tick */
+/* only running chats tick each second */
 function RunningTime(props: { startedAt: string }): ReactElement {
   const now = useNow(1_000);
 

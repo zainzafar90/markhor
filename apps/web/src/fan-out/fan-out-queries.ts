@@ -21,7 +21,7 @@ function dataOf(results: { data: ChatGroupView[] | undefined }[]): (ChatGroupVie
   return results.map((result) => result.data);
 }
 
-/* a server whose groups fail to load shows its chats plain */
+/* failed groups load shows chats plain */
 export function useChatGroups(): GroupsByEnv {
   const { sessions } = useEnvironments();
   const lists = useQueries({ queries: sessions.map(chatGroupsQuery), combine: dataOf });
