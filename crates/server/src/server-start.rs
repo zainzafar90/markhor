@@ -4,6 +4,7 @@ use tokio::sync::{Notify, watch};
 
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
+use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::upload::Uploads;
@@ -68,6 +69,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         warm.clone(),
         scheduler.clone(),
     );
+    let accounts = Accounts::new(&store, &config.data_dir, &config.agent_cli, &warm);
     let push = PushHub::open(&config.data_dir, store.clone())
         .await
         .map_err(StartError::Push)?;
@@ -75,10 +77,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
-    let uploads = Uploads {
-        store: store.clone(),
-        dir: attachments.clone(),
-    };
     let file_edits = load_file_edits(&config.data_dir)?;
     let local_only = !config.terminal.public_bind;
     let previews = Previews::new(
@@ -119,11 +117,12 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         pull_requests: Default::default(),
         terminals: terminals.clone(),
         agent_cli: agent_cli.clone(),
+        accounts,
         previews: previews.clone(),
         local_only,
         mcp: mcp.clone(),
         commands: CommandCatalog::default(),
-        uploads: uploads.clone(),
+        uploads: Uploads::new(store.clone(), attachments.clone()),
         checkpoints: checkpoints.clone(),
         rewinds: Rewinds {
             store: store.clone(),

@@ -120,6 +120,7 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
                 native_session_id: session.clone(),
                 drops_run,
                 kept_ref: source.kept_ref.clone(),
+                config_dir: facts.config_dir.clone(),
             };
             let found = tokio::task::spawn_blocking(move || adapter.resolve_cut(query)).await;
             let keep_until = found

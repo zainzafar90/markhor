@@ -39,6 +39,8 @@ pub struct CutQuery {
     pub drops_run: RunId,
     /* the native ref stored for the last kept turn, when known */
     pub kept_ref: Option<String>,
+    /* the account's config folder; none: the Default account */
+    pub config_dir: Option<std::path::PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]

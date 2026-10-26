@@ -171,30 +171,3 @@ fn a_message_time_is_written_in_the_readers_zone() {
         ShareItem::User { time: Some(time), .. } if time == "2026-10-26 04:14"
     ));
 }
-
-#[test]
-fn an_agent_switch_reads_as_a_notice_naming_the_new_agent_and_model() {
-    use zenro_contract::handoff::{HandoffFacts, SwitchKind};
-    use zenro_contract::harness::Harness;
-
-    let divider = block(
-        2,
-        BlockKind::AgentSwitch {
-            facts: HandoffFacts {
-                agent: Harness::Codex,
-                acp_agent: None,
-                model: "gpt-5.5".to_owned(),
-                switch_kind: SwitchKind::Switched,
-                brief_tokens: Some(100),
-                brief_blob_id: None,
-                mode_note: None,
-            },
-        },
-    );
-    let found = items(&[user(1, "go"), divider], &request());
-
-    assert!(matches!(
-        found.last(),
-        Some(ShareItem::Notice { text }) if text == "Switched to Codex · gpt-5.5"
-    ));
-}

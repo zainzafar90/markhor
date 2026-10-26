@@ -1,3 +1,5 @@
+#[path = "agent-cli-account-sign-in.rs"]
+pub mod account_sign_in;
 #[path = "agent-cli-busy.rs"]
 mod busy;
 #[path = "agent-cli-cache.rs"]
@@ -9,7 +11,7 @@ mod find;
 #[path = "agent-cli-hold.rs"]
 pub mod hold;
 #[path = "agent-cli-parse.rs"]
-mod parse;
+pub mod parse;
 #[path = "agent-cli-probe.rs"]
 mod probe;
 #[path = "agent-cli-run.rs"]

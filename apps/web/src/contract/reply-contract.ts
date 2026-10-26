@@ -61,6 +61,8 @@ export const ERROR_CODES = [
   "switch_running",
   "switch_stale",
   "handoff_too_long",
+  "account_in_use",
+  "account_exists",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

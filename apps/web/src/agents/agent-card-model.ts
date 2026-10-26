@@ -103,7 +103,7 @@ const HOST_WHY: Record<Exclude<TerminalAnswer, "allowed">, string> = {
   unavailable: "No terminal is reachable from this page.",
 };
 
-function linePlan(
+export function linePlan(
   command: string,
   permission: TerminalAnswer | null,
   chatId: string | null,

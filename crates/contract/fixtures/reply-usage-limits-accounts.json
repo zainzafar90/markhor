@@ -1,0 +1,59 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "agents": [
+    {
+      "harness": "claude",
+      "latest": {
+        "harness": "claude",
+        "windows": [
+          {
+            "id": "five_hour",
+            "label": "5-hour",
+            "used_fraction": 0.8,
+            "resets_at": "2026-10-25T11:00:00Z"
+          }
+        ],
+        "plan": null,
+        "observed_at": "2026-10-25T08:59:00Z"
+      },
+      "source": "reported"
+    },
+    {
+      "harness": "codex",
+      "latest": null,
+      "source": "reported"
+    },
+    {
+      "harness": "opencode",
+      "latest": null,
+      "source": "unsupported"
+    }
+  ],
+  "accounts": [
+    {
+      "account_id": "01920000-0000-7000-8000-00000000a001",
+      "harness": "claude",
+      "label": "Work",
+      "latest": {
+        "harness": "claude",
+        "account_id": "01920000-0000-7000-8000-00000000a001",
+        "windows": [
+          {
+            "id": "five_hour",
+            "label": "5-hour",
+            "used_fraction": 0.92,
+            "resets_at": "2026-10-26T14:00:00Z"
+          }
+        ],
+        "plan": null,
+        "observed_at": "2026-10-26T12:59:00Z"
+      }
+    },
+    {
+      "account_id": "01920000-0000-7000-8000-00000000a002",
+      "harness": "codex",
+      "label": "Personal",
+      "latest": null
+    }
+  ]
+}

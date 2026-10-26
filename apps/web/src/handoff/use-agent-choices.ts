@@ -1,5 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 
+import { useAccounts } from "../accounts/use-accounts.ts";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { AgentModels } from "../contract/model-list-contract.ts";
@@ -10,6 +11,7 @@ import type { AgentChoice } from "./handoff-picker-items.ts";
 
 export function useAgentChoices(wanted: boolean): AgentChoice[] {
   const session = useAppSession();
+  const accounts = useAccounts(wanted);
   const { environment } = useSyncSnapshot();
   const harnesses = environment?.harnesses ?? [];
   const listed = harnesses.filter((harness) => harness !== "acp");
@@ -31,5 +33,5 @@ export function useAgentChoices(wanted: boolean): AgentChoice[] {
     }
   });
 
-  return agentChoices({ harnesses, acpAgents: environment?.acp_agents ?? [], models });
+  return agentChoices({ harnesses, acpAgents: environment?.acp_agents ?? [], models, accounts });
 }

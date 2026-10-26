@@ -13,6 +13,12 @@ const READ_CAP_BYTES: u64 = 50 * 1024 * 1024;
 
 /* read-only: never opens pi's files for writing */
 pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconciled {
+    /* an account's sessions live under its own agent folder */
+    let account_dirs = request.config_dir.clone().map(|agent| PiDirs {
+        agent: Some(agent),
+        ..dirs.clone()
+    });
+    let dirs = account_dirs.as_ref().unwrap_or(dirs);
     let compacts = is_compact_command(&request.prompt);
 
     if request.prompt.starts_with('/') && !compacts {

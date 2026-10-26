@@ -13,6 +13,8 @@ export type HandoffFacts = {
   agent: Harness;
   acp_agent?: string;
   model: string;
+  /* the account's label when switched */
+  account?: string;
   switch_kind: SwitchKind;
   brief_tokens: number | null;
   brief_blob_id: string | null;
@@ -27,7 +29,7 @@ export const HANDOFF_FACT_KEYS = [
   "brief_blob_id",
 ] as const;
 
-export const HANDOFF_FACT_OPTIONAL = ["acp_agent", "mode_note"] as const;
+export const HANDOFF_FACT_OPTIONAL = ["acp_agent", "mode_note", "account"] as const;
 
 export type HandoffEventBody =
   | { type: "conversation.agent_switched"; data: AgentSwitched }
@@ -38,6 +40,7 @@ export function readHandoffFacts(facts: Reader): HandoffFacts {
     agent: facts.oneOf("agent", HARNESSES),
     ...readOptionalAcpAgentId(facts, "acp_agent"),
     model: facts.str("model"),
+    ...(facts.raw("account") === undefined ? {} : { account: facts.str("account") }),
     switch_kind: facts.oneOf("switch_kind", SWITCH_KINDS),
     brief_tokens: facts.nullableUint("brief_tokens"),
     brief_blob_id: readNullableUuid(facts, "brief_blob_id"),

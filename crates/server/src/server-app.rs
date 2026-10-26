@@ -7,6 +7,7 @@ use zenro_contract::ids::EnvironmentId;
 
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::AccessToken;
+use crate::account::service::Accounts;
 use crate::agent_cli::state::AgentCli;
 use crate::attachment::upload::Uploads;
 use crate::checkpoint::Checkpoints;
@@ -59,6 +60,7 @@ pub struct App {
     pub pull_requests: PrCaches,
     pub terminals: Terminals,
     pub agent_cli: Arc<AgentCli>,
+    pub accounts: Arc<Accounts>,
     pub previews: Previews,
     pub local_only: bool,
     pub mcp: McpSessions,

@@ -1,6 +1,7 @@
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { HandoffPreview } from "../contract/handoff-preview-contract.ts";
 import { agentName } from "../handoff/handoff-agent-label.ts";
+import { runKey } from "./mock-handoff-account.ts";
 import { MOCK_BUDGET_TOKENS, mockBrief, type MockBrief } from "./mock-handoff-brief.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
 import { ok, rejection } from "./mock-reply.ts";
@@ -12,7 +13,7 @@ export function mockBriefFor(chat: MockConversation): MockBrief {
     return { kind: "none" };
   }
 
-  const seen = pending.resumes ? (chat.agentRuns?.[chat.harness] ?? null) : null;
+  const seen = pending.resumes ? (chat.agentRuns?.[runKey(chat)] ?? null) : null;
 
   return mockBrief(chat, agentName(pending.from, []), seen);
 }

@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::adapter::SessionCut;
@@ -7,6 +9,8 @@ use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 use zenro_contract::session_cut::StoredCut;
 
+use crate::account::spawn::config_dir;
+use crate::account::store::stored_account;
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::controls::{effort_arg, parse_mode, parse_plan};
@@ -31,6 +35,8 @@ pub struct Claim {
     pub controls: TurnControls,
     pub cut: Option<SessionCut>,
     pub acp_agent: Option<AcpAgentId>,
+    /* the account's config folder; none: the Default account */
+    pub config_dir: Option<PathBuf>,
     pub switching: bool,
 }
 
@@ -47,7 +53,7 @@ pub fn claim_next(
                 r.cwd, c.native_session_id, c.resume_session_id, c.harness, c.subagents,
                 c.permission_mode, c.plan, c.effort,
                 CASE WHEN c.pending_switch IS NULL THEN c.cut END, c.acp_agent,
-                c.pending_switch IS NOT NULL
+                c.pending_switch IS NOT NULL, c.account_id
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -69,6 +75,7 @@ pub fn claim_next(
                 row.get::<_, Option<String>>(11)?,
                 row.get::<_, Option<String>>(12)?,
                 row.get::<_, bool>(13)?,
+                row.get::<_, Option<String>>(14)?,
             ))
         })
         .optional()?;
@@ -86,12 +93,14 @@ pub fn claim_next(
         stored_cut,
         acp_agent,
         switching,
+        account,
     )) = next
     else {
         return Ok(None);
     };
 
     let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut)?;
+    let config_dir = config_dir(conn, stored_account(account.clone())?)?;
 
     let claimed = conn.execute(
         "UPDATE command_states SET status = 'dispatching', run_id = ?2
@@ -105,8 +114,8 @@ pub fn claim_next(
 
     conn.execute(
         "INSERT INTO run_dispatches (run_id, command_id, native_session_id, resume, dispatched_at,
-             recovery_session_id, harness, acp_agent)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+             recovery_session_id, harness, acp_agent, account_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         params![
             run_id.to_string(),
             command_id,
@@ -115,7 +124,8 @@ pub fn claim_next(
             now(conn)?,
             cut.is_none().then_some(&native_session_id),
             harness,
-            acp_agent
+            acp_agent,
+            account
         ],
     )?;
 
@@ -133,6 +143,7 @@ pub fn claim_next(
         controls: parse_controls(controls)?,
         cut,
         acp_agent: stored_acp_agent(acp_agent)?,
+        config_dir,
         switching,
     }))
 }

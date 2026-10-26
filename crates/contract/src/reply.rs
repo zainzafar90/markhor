@@ -73,6 +73,9 @@ pub enum ErrorCode {
     SwitchRunning,
     SwitchStale,
     HandoffTooLong,
+    /* active chats still use the account */
+    AccountInUse,
+    AccountExists,
 }
 
 impl ErrorCode {
@@ -108,7 +111,9 @@ impl ErrorCode {
             | Self::TerminalLimit
             | Self::PreviewLimit
             | Self::SwitchRunning
-            | Self::SwitchStale => 409,
+            | Self::SwitchStale
+            | Self::AccountInUse
+            | Self::AccountExists => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing

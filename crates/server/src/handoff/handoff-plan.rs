@@ -44,11 +44,17 @@ fn resumed(entry: &SessionEntry) -> SwitchSession {
     }
 }
 
+/* the same agent on another account keeps its model */
+fn same_family(a: &AgentKey, b: &AgentKey) -> bool {
+    a.harness == b.harness && a.acp_agent == b.acp_agent
+}
+
 fn agent_of(pick: &Pick, model: String) -> AgentRef {
     AgentRef {
         harness: pick.target.harness,
         acp_agent: pick.target.acp_agent.clone(),
         model,
+        account: pick.target.account,
     }
 }
 
@@ -67,9 +73,11 @@ fn plain_change(input: &PlanInput<'_>) -> Result<Plan, OpError> {
         pick.effort.as_deref(),
         changes,
     )?;
+    let kept = same_family(&pick.target, &chat.key).then(|| chat.model.clone());
     let model = pick
         .model
         .clone()
+        .or(kept)
         .unwrap_or_else(|| DEFAULT_MODEL.to_owned());
 
     Ok(Plan::Switch(Box::new(AgentSwitched {
@@ -119,9 +127,11 @@ fn hand_over(input: &PlanInput<'_>) -> Result<Plan, OpError> {
         .entry
         .as_ref()
         .filter(|entry| !entry.stale && !same_agent);
-    let model = pick.model.clone().unwrap_or_else(|| match same_agent {
-        true => from.model.clone(),
-        false => DEFAULT_MODEL.to_owned(),
+    let model = pick.model.clone().unwrap_or_else(|| {
+        match same_family(&pick.target, &AgentKey::of(&from)) {
+            true => from.model.clone(),
+            false => DEFAULT_MODEL.to_owned(),
+        }
     });
 
     Ok(Plan::Switch(Box::new(AgentSwitched {
@@ -156,6 +166,9 @@ pub fn plan_switch(input: &PlanInput<'_>) -> Result<Plan, OpError> {
     }
 }
 
+#[cfg(test)]
+#[path = "handoff-plan-account-tests.rs"]
+mod account_tests;
 #[cfg(test)]
 #[path = "handoff-plan-tests.rs"]
 mod tests;

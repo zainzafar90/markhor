@@ -56,7 +56,10 @@ export type MockConversation = {
   /* the chat whose agent started this one */
   startedBy?: string;
   pendingSwitch?: PendingSwitch;
-  agentRuns?: Partial<Record<Harness, number>>;
+  /* absent: the Default account */
+  account?: string;
+  /* by agent, then account: harness or harness#account */
+  agentRuns?: Record<string, number>;
 };
 
 /* bytes stay in memory, like a server disk */

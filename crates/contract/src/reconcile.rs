@@ -15,6 +15,8 @@ pub struct ReconcileRequest {
     pub resume: bool,
     /* the run's text the chat already shows */
     pub shown_text: String,
+    /* the account's config folder; none: the Default account */
+    pub config_dir: Option<std::path::PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

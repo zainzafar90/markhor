@@ -5,6 +5,7 @@ use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
+use crate::account::store::stored_account;
 use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::create::{Stored, reply};
@@ -29,7 +30,7 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                  c.project_id, c.worktree_id,
                  EXISTS (SELECT 1 FROM worktrees w WHERE w.conversation_id = c.conversation_id
                          AND w.kind = 'folder'),
-                 c.subagents, c.acp_agent,
+                 c.subagents, c.acp_agent, c.account_id,
                  (SELECT json_extract(j.envelope, '$.data.subagents') FROM journal j
                   WHERE j.conversation_id = c.conversation_id AND j.type = 'conversation.created')
              FROM conversations c WHERE c.conversation_id = ?1",
@@ -47,14 +48,19 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                     row.get::<_, Option<String>>(6)?,
                     row.get::<_, Option<String>>(7)?,
                     row.get::<_, bool>(8)?,
-                    (row.get::<_, String>(9)?, row.get::<_, String>(11)?),
-                    row.get::<_, Option<String>>(10)?,
+                    (row.get::<_, String>(9)?, row.get::<_, String>(12)?),
+                    (
+                        row.get::<_, Option<String>>(10)?,
+                        row.get::<_, Option<String>>(11)?,
+                    ),
                 ))
             },
         )
         .optional()?;
 
-    let Some((texts, harness, project_id, worktree_id, folder, subagents, acp_agent)) = row else {
+    let Some((texts, harness, project_id, worktree_id, folder, subagents, (acp_agent, account))) =
+        row
+    else {
         return Ok(None);
     };
     let (request_title, request_cwd, title, cwd, default_model) = texts;
@@ -82,6 +88,7 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                 .transpose()?,
             subagents: parse_subagents(&subagents.0)?,
             acp_agent: stored_acp_agent(acp_agent)?,
+            account_id: stored_account(account)?,
         },
     }))
 }

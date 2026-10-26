@@ -128,6 +128,9 @@ pub struct ConversationSummary {
     pub harness: Harness,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_agent: Option<crate::acp_agent::AcpAgentId>,
+    /* none: the Default account */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<crate::ids::AccountId>,
     /* "default": the agent's own default */
     pub default_model: String,
     /* seq of the last settings change; 0: never */

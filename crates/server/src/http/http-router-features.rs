@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use axum::Router;
 
+use crate::http::account_routes::account_router;
 use crate::http::agent_cli_routes::agent_cli_router;
 use crate::http::agent_tools_routes::agent_tools_router;
 use crate::http::checkpoint_routes::checkpoint_router;
@@ -41,4 +42,5 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(agent_tools_router())
         .merge(share_router())
         .merge(handoff_router())
+        .merge(account_router())
 }

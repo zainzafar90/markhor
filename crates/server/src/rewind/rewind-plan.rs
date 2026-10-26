@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use rusqlite::{Connection, params};
 use zenro_contract::adapter::{CutError, CutQuery, SessionCut};
 use zenro_contract::handoff::AgentSwitched;
@@ -6,6 +8,8 @@ use zenro_contract::ids::{BlockId, ConversationId, NativeSessionId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::session_cut::StoredCut;
 
+use crate::account::spawn::config_dir;
+use crate::account::store::stored_account;
 use crate::command::receipt::parse_harness;
 use crate::handoff::rewind::{Back, back_to, divider_floor};
 use crate::op_error::OpError;
@@ -23,6 +27,8 @@ pub struct Facts {
     pub first_turn: bool,
     pub harness: Harness,
     pub cwd: String,
+    /* the account's config folder; none: the Default account */
+    pub config_dir: Option<PathBuf>,
     pub session: Option<NativeSessionId>,
     pub pending: Option<StoredCut>,
     pub last_shown: u64,
@@ -51,12 +57,14 @@ pub fn read_facts(
     let first_turn = previous.is_none() && !carries_history(conn, chat)?;
     let floor = divider_floor(conn, chat, turn.run_id, turn.ordinal)?;
     let back = back_to(conn, chat, previous.as_ref(), floor)?;
-    let (harness, cwd, resume): (String, String, Option<String>) = conn.query_row(
-        "SELECT harness, cwd, resume_session_id FROM conversations WHERE conversation_id = ?1",
-        params![chat.to_string()],
-        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-    )?;
-    let (harness, resume) = match &back {
+    let (harness, cwd, resume, account): (String, String, Option<String>, Option<String>) = conn
+        .query_row(
+            "SELECT harness, cwd, resume_session_id, account_id FROM conversations
+             WHERE conversation_id = ?1",
+            params![chat.to_string()],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        )?;
+    let (harness, resume, account) = match &back {
         Back::To { switched, .. } => (
             switched.agent.harness,
             switched
@@ -64,8 +72,9 @@ pub fn read_facts(
                 .resume_session_id
                 .as_ref()
                 .map(|id| id.0.clone()),
+            switched.agent.account,
         ),
-        _ => (parse_harness(&harness)?, resume),
+        _ => (parse_harness(&harness)?, resume, stored_account(account)?),
     };
 
     Ok(Facts {
@@ -75,6 +84,7 @@ pub fn read_facts(
         first_turn,
         harness,
         cwd,
+        config_dir: config_dir(conn, account)?,
         session: resume.map(NativeSessionId),
         pending: read_cut(conn, chat)?,
         last_shown: last_shown_ordinal(conn, chat)?,
@@ -154,6 +164,7 @@ pub async fn plan_cut(rewinds: &Rewinds, facts: &Facts) -> CutPlan {
         native_session_id: source.clone(),
         drops_run: facts.turn.run_id,
         kept_ref: facts.previous_ref.clone(),
+        config_dir: facts.config_dir.clone(),
     };
     let resolved = tokio::task::spawn_blocking(move || adapter.resolve_cut(query)).await;
 

@@ -3,6 +3,8 @@ use zenro_contract::harness::Harness;
 use zenro_contract::ids::NativeSessionId;
 use zenro_contract::reconcile::ReconcileRequest;
 
+use crate::account::spawn::config_dir;
+use crate::account::store::stored_account;
 use crate::command::receipt::parse_harness;
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
@@ -78,7 +80,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
                                 AND j.run_id = d.run_id
                               ORDER BY j.seq DESC LIMIT 1),
                              d.recovery_session_id),
-                    d.dispatched_at, d.resume
+                    d.dispatched_at, d.resume, d.account_id
              FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
              LEFT JOIN run_inputs i ON i.run_id = d.run_id
              LEFT JOIN command_states q ON q.command_id = d.command_id
@@ -92,12 +94,13 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
                     row.get::<_, Option<String>>(3)?,
                     row.get::<_, String>(4)?,
                     row.get::<_, bool>(5)?,
+                    row.get::<_, Option<String>>(6)?,
                 ))
             },
         )
         .optional()?;
 
-    let Some((harness, cwd, prompt, session, dispatched_at, resume)) = row else {
+    let Some((harness, cwd, prompt, session, dispatched_at, resume, account)) = row else {
         return Ok(Loaded::NoDispatch);
     };
     let Some(session) = session else {
@@ -115,6 +118,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
             dispatched_at,
             resume,
             shown_text: shown_text(conn, scope)?,
+            config_dir: config_dir(conn, stored_account(account)?)?,
         },
     })))
 }

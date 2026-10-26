@@ -98,7 +98,12 @@ fn notice_item(block: &Block) -> Option<ShareItem> {
                 .as_ref()
                 .map_or_else(|| agent_label(facts.agent).to_owned(), |id| id.to_string());
 
-            format!("Switched to {who} · {}", facts.model)
+            let account = facts
+                .account
+                .as_ref()
+                .map_or(String::new(), |label| format!(" · {label}"));
+
+            format!("Switched to {who}{account} · {}", facts.model)
         }
         BlockKind::RunStatus {
             error: Some(error), ..
@@ -177,6 +182,9 @@ pub fn build_items(
 #[cfg(test)]
 #[path = "share-items-hidden-tests.rs"]
 mod hidden_tests;
+#[cfg(test)]
+#[path = "share-items-switch-tests.rs"]
+mod switch_tests;
 #[cfg(test)]
 #[path = "share-items-tests.rs"]
 mod tests;
