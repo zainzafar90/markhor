@@ -10,6 +10,7 @@ use crate::store::schema_import::IMPORT_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::LIMITS_DDL;
 use crate::store::schema_marks::MARKS_DDL;
+use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
 use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
@@ -64,6 +65,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         PR_DRAFTS_DDL,
         SCHEDULE_DDL,
         TERMINAL_GROUPS_DDL,
+        GROUPS_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }
