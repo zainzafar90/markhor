@@ -4,12 +4,18 @@ import { test } from "node:test";
 import { ONBOARDING_KEY, type RecordStorage } from "./onboarding-record.ts";
 import { createOnboardingStore } from "./onboarding-store.ts";
 
+/* the shared store listens for other tabs on window */
+Object.assign(globalThis, {
+  window: { addEventListener: () => undefined, removeEventListener: () => undefined },
+});
+
 function memory(): RecordStorage & { raw(): string | null } {
   const data = new Map<string, string>();
 
   return {
     getItem: (key) => data.get(key) ?? null,
     setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
     raw: () => data.get(ONBOARDING_KEY) ?? null,
   };
 }
@@ -51,6 +57,7 @@ test("storage that refuses writes still moves the flow within this page", () => 
     setItem: () => {
       throw new Error("quota");
     },
+    removeItem: () => undefined,
   };
   const store = createOnboardingStore(refusing);
 
