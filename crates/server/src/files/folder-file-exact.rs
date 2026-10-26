@@ -4,10 +4,8 @@ use zenro_contract::folder_files::{FileExact, LineEnding, ReadOnlyReason};
 const BOM: &[u8] = &[0xEF, 0xBB, 0xBF];
 
 pub struct Classified {
-    /* BOM left out; CRLF shown as plain newlines */
     pub text: String,
     pub exact: FileExact,
-    /* why the bytes cannot be edited as text */
     pub reason: Option<ReadOnlyReason>,
 }
 
@@ -53,7 +51,7 @@ fn unreadable_as_text(bytes: &[u8], ending: LineEnding) -> Option<ReadOnlyReason
     (ending == LineEnding::Mixed).then_some(ReadOnlyReason::MixedLineEndings)
 }
 
-/* the whole file, as the hash must vouch for every byte */
+/* the hash must vouch for every byte */
 pub fn classify(bytes: &[u8]) -> Classified {
     let bom = bytes.starts_with(BOM);
     let body = if bom { &bytes[BOM.len()..] } else { bytes };
@@ -75,7 +73,6 @@ pub fn classify(bytes: &[u8]) -> Classified {
     }
 }
 
-/* the file's own BOM and line ending come back on save */
 pub fn encode(text: &str, on_disk: &FileExact) -> Vec<u8> {
     let mut bytes = Vec::with_capacity(text.len() + BOM.len());
 

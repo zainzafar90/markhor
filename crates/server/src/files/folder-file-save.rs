@@ -15,7 +15,6 @@ pub struct Save<'a> {
     pub path: &'a str,
     pub text: &'a str,
     pub expected_hash: &'a str,
-    /* the user saw the conflict and chose to replace */
     pub overwrite: bool,
 }
 
@@ -53,7 +52,6 @@ fn failed(error: io::Error) -> OpError {
     }
 }
 
-/* bytes now on disk; None when over the edit cap */
 fn current_bytes(at: &Located) -> io::Result<Option<Vec<u8>>> {
     let mut bytes = Vec::new();
 
@@ -65,7 +63,6 @@ fn current_bytes(at: &Located) -> io::Result<Option<Vec<u8>>> {
     Ok((bytes.len() as u64 <= MAX_READ_BYTES).then_some(bytes))
 }
 
-/* the path, normalised, once the request is sound */
 fn check_request(request: &Save<'_>) -> Result<String, OpError> {
     if request.text.len() as u64 > MAX_READ_BYTES {
         return Err(OpError::invalid("the text is over the 1 MiB edit limit"));
@@ -109,7 +106,7 @@ fn check_target(at: &Located) -> Result<(), OpError> {
     }
 }
 
-/* the caller holds the folder lock; `before_rename` is the last moment to race */
+/* the caller holds the folder lock */
 pub fn save_file_with(
     root: &Path,
     request: &Save<'_>,

@@ -13,12 +13,10 @@ fn is_scratch_name(name: &str) -> bool {
         .any(|purpose| name.starts_with(purpose.prefix()))
 }
 
-/* the tree never lists a half-finished write */
 pub fn is_scratch_path(path: &str) -> bool {
     path.rsplit('/').next().is_some_and(is_scratch_name)
 }
 
-/* remove the file, then any folders it leaves empty */
 pub fn remove_file(root: &Path, relative: &str) -> io::Result<()> {
     let target = locate(root, relative, false)?;
 
@@ -38,7 +36,6 @@ fn is_occupied(error: &io::Error) -> bool {
     matches!(error.raw_os_error(), Some(libc::ENOTEMPTY | libc::EEXIST))
 }
 
-/* deepest first; stops at the first folder still in use */
 fn prune_empty(root: &Path, folders: &[&OsStr]) -> io::Result<()> {
     for depth in (1..=folders.len()).rev() {
         let mut parent = Dir::open_root(root)?;
@@ -61,7 +58,6 @@ fn prune_empty(root: &Path, folders: &[&OsStr]) -> io::Result<()> {
     Ok(())
 }
 
-/* leftovers of a crashed save in this one folder */
 pub fn sweep_save_scratch(dir: &Dir) -> io::Result<usize> {
     let mut removed = 0;
 

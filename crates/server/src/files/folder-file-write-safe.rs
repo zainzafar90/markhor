@@ -26,14 +26,13 @@ impl Purpose {
 
 pub const SAVE_PREFIX: &str = ".zenro-save-";
 
-/* exact wins, else the replaced file's mode, else created minus umask */
+/* exact, else the replaced file's mode */
 #[derive(Debug, Clone, Copy)]
 pub struct Access {
     pub exact: Option<u32>,
     pub created: u32,
 }
 
-/* scratch beside the target; removed unless committed */
 pub struct Staged<'a> {
     target: &'a Located,
     temp: OsString,
@@ -109,7 +108,7 @@ impl<'a> Staged<'a> {
         }
     }
 
-    /* the rename is the only moment the target changes */
+    /* the rename alone changes the target */
     pub fn commit(mut self) -> io::Result<()> {
         let dir = &self.target.dir;
 

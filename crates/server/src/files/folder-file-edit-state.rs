@@ -1,6 +1,6 @@
 use zenro_contract::folder_files::{FileEdit, ReadOnlyReason};
 
-/* policy outranks content: the reason says what to change first */
+/* policy outranks content reasons */
 pub fn file_edit(
     reference_root: bool,
     edits_enabled: bool,
