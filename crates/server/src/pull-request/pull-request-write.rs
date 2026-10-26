@@ -79,7 +79,7 @@ pub async fn write_pr(
 
     send(&target, &request.write).await?;
 
-    Ok(settle(writer, &reader, &header, request).await)
+    Ok(settle(writer, &header, request).await)
 }
 
 async fn rerun(
@@ -104,7 +104,7 @@ async fn rerun(
     }
 
     /* runs that started are announced even if a later one failed */
-    let reply = settle(writer, reader, header, request).await;
+    let reply = settle(writer, header, request).await;
 
     result?;
 
@@ -123,11 +123,14 @@ fn reply_of(writer: &Writer<'_>, request: &PrWriteRequest, head: String) -> PrWr
 /* the write landed; nothing here may turn it into a failure */
 async fn settle(
     writer: &Writer<'_>,
-    reader: &Reader<'_>,
     header: &Arc<PrHeader>,
     request: &PrWriteRequest,
 ) -> PrWriteReply {
-    writer.caches.forget_pr(writer.scope, request.number);
+    let changed = parts_of(&request.write);
+
+    writer
+        .caches
+        .forget_parts(writer.scope, request.number, &changed);
 
     if let Some((kind, thread)) = sent_draft(&request.write)
         && let Err(error) = discard_draft(
@@ -142,8 +145,7 @@ async fn settle(
         tracing::warn!(number = request.number, %error, "could not drop a sent pr draft");
     }
 
-    let head = head_after(reader, header, request.number).await;
-    let reply = reply_of(writer, request, head);
+    let reply = reply_of(writer, request, header.head_sha.clone());
 
     announce_parts(
         writer.store,
@@ -155,16 +157,4 @@ async fn settle(
     .await;
 
     reply
-}
-
-/* a failed re-read keeps the head checked just before the write */
-async fn head_after(reader: &Reader<'_>, header: &Arc<PrHeader>, number: u64) -> String {
-    match reader.header(number, true).await {
-        Ok(fresh) => fresh.head_sha.clone(),
-        Err(failure) => {
-            tracing::warn!(number, class = ?failure.class, "could not re-read the pr after a write");
-
-            header.head_sha.clone()
-        }
-    }
 }
