@@ -101,6 +101,9 @@ mod peer;
 #[path = "project/project-module.rs"]
 mod project;
 
+#[path = "pull-request/pull-request-module.rs"]
+mod pull_request;
+
 #[path = "push/push-module.rs"]
 mod push;
 

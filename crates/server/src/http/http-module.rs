@@ -30,6 +30,10 @@ pub mod pair_routes;
 pub mod project_routes;
 #[path = "project-search-routes.rs"]
 pub mod project_search_routes;
+#[path = "pull-request-route-input.rs"]
+pub mod pull_request_route_input;
+#[path = "pull-request-routes.rs"]
+pub mod pull_request_routes;
 #[path = "push-routes.rs"]
 pub mod push_routes;
 #[path = "query-number.rs"]

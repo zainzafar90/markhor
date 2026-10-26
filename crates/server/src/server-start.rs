@@ -123,6 +123,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         scripts: scripts.clone(),
         files: FileCache::default(),
         search_index: IndexStore::default(),
+        pull_requests: Default::default(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),

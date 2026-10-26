@@ -40,6 +40,8 @@ pub mod import;
 pub mod lock_wait;
 #[path = "test-project-search.rs"]
 pub mod project_search;
+#[path = "test-pull-requests.rs"]
+pub mod pull_requests;
 #[path = "test-question.rs"]
 pub mod question;
 #[path = "test-recovery.rs"]
