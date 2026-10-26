@@ -39,7 +39,7 @@ function useOpening(store: TranscriptStore, blockId: string, watch: boolean): bo
   return useSyncExternalStore(watch ? subscribe : ignore, watch ? read : never);
 }
 
-/* null unless this is the opening message of an agent-started chat */
+/* null unless opening message of agent chat */
 export function useAgentOrigin(store: TranscriptStore, blockId: string): string | null {
   const chats = useConversations().data;
   const startedBy = chats?.find(

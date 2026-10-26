@@ -2,7 +2,7 @@ import { backoffDelayMs } from "./retry-backoff.ts";
 import { createSseParser, type SseRecord } from "./sse-parser.ts";
 import type { ConnectionState, StopStream } from "./zenro-api.ts";
 
-/* the server sends a heartbeat well inside this */
+/* server heartbeats arrive well inside this */
 export const HEARTBEAT_TIMEOUT_MS = 45_000;
 
 export type SseOutcome = "stop" | "retry" | "retry_fresh";
@@ -15,7 +15,7 @@ export type SseLoop = {
   headers(): Headers;
   /* a non-null outcome ends this connection */
   onRecord(record: SseRecord): SseOutcome | null;
-  /* a non-null outcome ends this attempt before the body is read */
+  /* non-null ends attempt before body */
   onStatus(status: number): SseOutcome | null;
   onState(state: ConnectionState): void;
 };

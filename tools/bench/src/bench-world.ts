@@ -38,7 +38,7 @@ export type HomeSetup<Seeded> = {
   env?(dirs: HomeDirs, seeded: Seeded): Readonly<Record<string, string>>;
 };
 
-/* a server on fresh dirs with HOME set; seed fills the repo first */
+/* seed fills the repo before start */
 export function withHomeServer<Seeded, T>(
   artifacts: Artifacts,
   setup: HomeSetup<Seeded>,

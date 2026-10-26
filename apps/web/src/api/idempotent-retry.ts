@@ -16,7 +16,6 @@ const RETRYABLE = ["persistence_failed", "rate_limited"];
 
 export const timerSleep: Sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/* the outcome may have landed, so the same request can repeat */
 export function isUnknownOutcome(result: Failure): boolean {
   return result.kind === "unknown" || RETRYABLE.includes(result.error.error);
 }

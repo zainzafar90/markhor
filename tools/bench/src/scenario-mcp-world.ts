@@ -10,7 +10,7 @@ export type McpWorld = {
   server: ZenroServer;
   project: string;
   dataDir: string;
-  /* a chat with a live run and its tool handle */
+  /* live chat and its tool handle */
   lead(prompt: string): Promise<{ chat: string; handle: McpHandle }>;
 };
 

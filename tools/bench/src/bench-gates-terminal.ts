@@ -62,7 +62,7 @@ function floodGates(flood: TerminalMeasured["flood"]): Gate[] {
   ];
 }
 
-/* S41 server side and S18 terminal sizes; the paint legs are browser work */
+/* paint legs need a browser */
 export function terminalGates(result: TerminalMeasured): Gate[] {
   const { reattach, idle, chunks } = result;
   const mainGrowth = chunks.mainGzipBytes - MAIN_GZIP_BASELINE;

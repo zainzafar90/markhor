@@ -37,14 +37,14 @@ export function counted(
   );
 }
 
-/* the lazy chunks of one prefix, and the entry chunk they load from */
+/* lazy chunks of one prefix plus entry */
 export type ChunkSizes = { gzipBytes: number; mainGzipBytes: number; files: string[] };
 
 export function isChunkOf(prefix: string, name: string): boolean {
   return new RegExp(`^${prefix}-[\\w-]+\\.(?:js|css)$`).test(name);
 }
 
-/* every chunk added up; none found means the build changed */
+/* none found means the build changed */
 export function chunkSizes(
   prefix: string,
   chunks: readonly { file: string; gzipBytes: number }[],

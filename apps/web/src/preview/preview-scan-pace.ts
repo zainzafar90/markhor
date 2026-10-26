@@ -19,7 +19,7 @@ function isEmpty(scan: PreviewScan): boolean {
   return scan.servers.servers.length === 0 && scan.slots.slots.length === 0;
 }
 
-/* a pane with nothing to show polls slower until something appears */
+/* idle panes poll slower until something appears */
 export function createScanPace(): ScanPace {
   let emptyRun = 0;
 

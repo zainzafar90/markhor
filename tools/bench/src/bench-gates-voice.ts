@@ -10,7 +10,7 @@ const FIRST_WORD_MS = 400;
 const CHUNK_LIMIT_BYTES = 20 * KIB;
 const MAIN_GROWTH_BYTES = 512;
 
-/* entry chunk gzip bytes on main before voice mode landed */
+/* entry chunk gzip bytes before voice */
 export const MAIN_GZIP_BASELINE = 234_941;
 
 export type VoiceMeasured = VoiceResult & { chunks: ChunkSizes };
@@ -33,12 +33,12 @@ const spokenMarkup = (pieces: readonly string[]): boolean =>
 const skipNoted = (pieces: readonly string[]): boolean =>
   pieces.some((piece) => /skipped|a table|mostly code/.test(piece));
 
-/* S44 from the wave 5 voice spec; the speaker itself is a manual Mac run */
+/* speaker itself is a manual Mac run */
 export function voiceGates(result: VoiceMeasured): Gate[] {
   const idle = result.idle.speaks + result.idle.listeners;
   const { chunks } = result;
   const growth = chunks.mainGzipBytes - MAIN_GZIP_BASELINE;
-  /* the page side is a few ms, so a WebKit to Chrome ratio would only be noise */
+  /* few ms: a WebKit ratio is noise */
   const firstWord = percentile(result.firstWordMs, 0.95);
 
   return [

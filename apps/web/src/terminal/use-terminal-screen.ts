@@ -51,7 +51,7 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
   const latest = useLatest(props);
   const { terminalId, screenRef } = props;
 
-  /* the device that attaches, resizes or pinches sets the size */
+  /* size set on attach, resize, pinch */
   const pushSize = useCallback(() => {
     const size = screenRef.current?.fit();
 

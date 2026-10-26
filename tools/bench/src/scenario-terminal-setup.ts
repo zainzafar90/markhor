@@ -6,7 +6,6 @@ export type Typer = { send(text: string): Promise<void> };
 
 export type TerminalWorld = {
   server: ZenroServer;
-  /* opens a terminal in the chat's folder and returns its id and a typer */
   open(): Promise<{ id: string; typer: Typer }>;
 };
 
@@ -14,7 +13,7 @@ function appliedOf(reply: unknown): boolean {
   return typeof reply === "object" && reply !== null && Reflect.get(reply, "applied") === true;
 }
 
-/* numbered writes from one client, as the web pane sends them */
+/* numbered writes from one client */
 function typerFor(server: ZenroServer, terminal: string): Typer {
   const clientId = uuidV7();
   let seq = 0;
@@ -36,7 +35,7 @@ function typerFor(server: ZenroServer, terminal: string): Typer {
   };
 }
 
-/* SHELL=/bin/sh keeps the user's rc files out of the numbers */
+/* /bin/sh keeps rc files out of timings */
 export function withTerminalWorld<T>(
   artifacts: Artifacts,
   use: (world: TerminalWorld) => Promise<T>,

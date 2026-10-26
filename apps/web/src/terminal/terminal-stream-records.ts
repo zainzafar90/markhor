@@ -21,7 +21,7 @@ export type TerminalStreamHandlers = {
   /* 403: terminal access is off for this device */
   onOff(): void;
   onUnauthorized(): void;
-  /* the server broke the contract; retrying would repeat it */
+  /* contract violation: retrying repeats it */
   onFailed(message: string): void;
 };
 
