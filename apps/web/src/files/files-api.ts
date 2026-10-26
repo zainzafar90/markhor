@@ -8,7 +8,7 @@ import {
   type FolderFiles,
   type RootId,
 } from "../contract/folder-files-contract.ts";
-import { imageBlob } from "./file-image-blob.ts";
+import { loadedImage, type LoadedImage } from "./file-image-loaded.ts";
 
 export type ListOptions = {
   /* null or absent: the chat folder */
@@ -20,7 +20,7 @@ export type ListOptions = {
 export type FilesApi = {
   listFiles(conversationId: string, options?: ListOptions): Promise<ApiResult<FolderFiles>>;
   readFile(conversationId: string, path: string, rootId?: RootId): Promise<ApiResult<FileText>>;
-  readImage(conversationId: string, path: string, rootId?: RootId): Promise<ApiResult<Blob>>;
+  readImage(conversationId: string, path: string, rootId?: RootId): Promise<ApiResult<LoadedImage>>;
 };
 
 function query(entries: Record<string, string | null>): string {
@@ -61,7 +61,7 @@ export function createHttpFilesApi(call: HttpCall): FilesApi {
         json(readFileImage),
       );
 
-      return result.kind === "ok" ? { ...result, value: imageBlob(result.value) } : result;
+      return result.kind === "ok" ? { ...result, value: loadedImage(result.value) } : result;
     },
   };
 }

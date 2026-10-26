@@ -1,4 +1,5 @@
 import type { ApiResult } from "../api/zenro-api.ts";
+import type { LoadedImage } from "../files/file-image-loaded.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import type { FileEdit } from "../contract/folder-files-contract.ts";
@@ -72,12 +73,25 @@ export function sample(path: string): string {
 const SPINNER_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><script>document.title="ran"</script><circle cx="48" cy="48" r="36" fill="none" stroke="#6cb0ff" stroke-width="8"/></svg>';
 
-function imageFor(path: string): Blob | null {
+function imageFor(path: string): LoadedImage | null {
   if (path.endsWith(".png")) {
-    return heroPng();
+    const blob = heroPng();
+
+    return { kind: "raster", type: blob.type, size: blob.size, blob };
   }
 
-  return path.endsWith(".svg") ? new Blob([SPINNER_SVG], { type: "image/svg+xml" }) : null;
+  if (path.endsWith(".svg")) {
+    const type = "image/svg+xml";
+
+    return {
+      kind: "svg",
+      type,
+      size: SPINNER_SVG.length,
+      url: `data:${type};base64,${btoa(SPINNER_SVG)}`,
+    };
+  }
+
+  return null;
 }
 
 type MockRoot = { root: string; files: readonly string[] };
