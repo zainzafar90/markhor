@@ -1,9 +1,10 @@
+import { createBudgetMap } from "./markdown-budget-map.ts";
 import type { ParseInput } from "./markdown-protocol.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 
 export const CACHE_BUDGET_BYTES = 16 * 1024 * 1024;
 
-type Entry = { input: ParseInput; doc: MdDocument; bytes: number; owner: string };
+type Entry = { input: ParseInput; doc: MdDocument; owner: string };
 
 export type MarkdownCache = {
   get(input: ParseInput): MdDocument | undefined;
@@ -46,20 +47,14 @@ export function sameInput(left: ParseInput, right: ParseInput): boolean {
   );
 }
 
-/* Map order is recency order */
+/* touch on read keeps the newest last */
 export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): MarkdownCache {
-  const entries = new Map<string, Entry>();
   const newestByOwner = new Map<string, string>();
-  let used = 0;
-
-  function drop(key: string, entry: Entry): void {
-    entries.delete(key);
-    used -= entry.bytes;
-
+  const entries = createBudgetMap<Entry>(budgetBytes, (key, entry) => {
     if (newestByOwner.get(entry.owner) === key) {
       newestByOwner.delete(entry.owner);
     }
-  }
+  });
 
   /* a streamed prefix is never asked for again */
   function dropOlderPrefix(owner: string, text: string): void {
@@ -67,60 +62,45 @@ export function createMarkdownCache(budgetBytes: number = CACHE_BUDGET_BYTES): M
     const entry = key === undefined ? undefined : entries.get(key);
 
     if (key !== undefined && entry && text.startsWith(entry.input.text)) {
-      drop(key, entry);
+      entries.delete(key);
     }
   }
 
   return {
     get(input) {
-      const key = keyOf(input);
-      const entry = entries.get(key);
+      const entry = entries.get(keyOf(input));
 
       /* a hash collision must never show other text */
       if (!entry || !sameInput(entry.input, input)) {
         return undefined;
       }
 
-      entries.delete(key);
-      entries.set(key, entry);
+      entries.touch(keyOf(input));
 
       return entry.doc;
     },
     put(input, doc, bytes, owner) {
       const key = keyOf(input);
-      const previous = entries.get(key);
 
-      if (previous) {
-        drop(key, previous);
-      }
-
+      entries.delete(key);
       dropOlderPrefix(owner, input.text);
 
       if (bytes > budgetBytes) {
         return;
       }
 
-      entries.set(key, { input, doc, bytes, owner });
+      entries.set(key, { input, doc, owner }, bytes);
       newestByOwner.set(owner, key);
-      used += bytes;
-
-      for (const [oldest, entry] of entries) {
-        if (used <= budgetBytes) {
-          break;
-        }
-
-        drop(oldest, entry);
-      }
     },
     delete(input) {
       const key = keyOf(input);
       const entry = entries.get(key);
 
       if (entry && sameInput(entry.input, input)) {
-        drop(key, entry);
+        entries.delete(key);
       }
     },
-    usedBytes: () => used,
-    size: () => entries.size,
+    usedBytes: entries.usedBytes,
+    size: entries.size,
   };
 }
