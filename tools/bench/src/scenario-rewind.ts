@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { call, sendText, uuidV7 } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
-import { seedHistory, startZenro, type Artifacts } from "./bench-server.ts";
+import { seedHistory, withServer, type Artifacts } from "./bench-server.ts";
 import { waitUntil } from "./bench-stats.ts";
 import { openChat, parseCaptures, withHomeRepo } from "./scenario-checkpoints.ts";
 import { retrySamples } from "./scenario-retry.ts";
@@ -31,33 +31,34 @@ async function chatSamples(
 ): Promise<Pick<RewindResult, "turns" | "rewindChatMs" | "undoChatMs">> {
   return withDataDir(async (data) => {
     const [chat = ""] = await seedHistory(artifacts, data, sizes.turns * 2, 1, ["--rewindable"]);
-    const server = await startZenro(artifacts, data);
 
-    try {
-      const blocks = await userBlocks(server, chat);
-      const rewindChatMs: number[] = [];
-      const undoChatMs: number[] = [];
+    return withServer(
+      artifacts,
+      async (server) => {
+        const blocks = await userBlocks(server, chat);
+        const rewindChatMs: number[] = [];
+        const undoChatMs: number[] = [];
 
-      for (let sample = 0; sample < sizes.samples; sample += 1) {
-        const id = uuidV7();
-        const target = blocks[sample % 2 === 0 ? 0 : Math.floor(blocks.length / 2)] ?? "";
-        const expected = await lastOrdinal(server, chat);
-        const body = { command_id: id, block_id: target, expected };
+        for (let sample = 0; sample < sizes.samples; sample += 1) {
+          const id = uuidV7();
+          const target = blocks[sample % 2 === 0 ? 0 : Math.floor(blocks.length / 2)] ?? "";
+          const expected = await lastOrdinal(server, chat);
+          const body = { command_id: id, block_id: target, expected };
 
-        rewindChatMs.push(
-          await timed(() => call(server, "POST", `/v1/conversations/${chat}/rewind`, body)),
-        );
-        undoChatMs.push(
-          await timed(() =>
-            call(server, "POST", `/v1/conversations/${chat}/rewind/${id}/undo`, {}),
-          ),
-        );
-      }
+          rewindChatMs.push(
+            await timed(() => call(server, "POST", `/v1/conversations/${chat}/rewind`, body)),
+          );
+          undoChatMs.push(
+            await timed(() =>
+              call(server, "POST", `/v1/conversations/${chat}/rewind/${id}/undo`, {}),
+            ),
+          );
+        }
 
-      return { turns: sizes.turns, rewindChatMs, undoChatMs };
-    } finally {
-      await server.stop();
-    }
+        return { turns: sizes.turns, rewindChatMs, undoChatMs };
+      },
+      data,
+    );
   });
 }
 
@@ -67,24 +68,25 @@ async function forkSamples(
 ): Promise<Pick<RewindResult, "forkBlocks" | "forkMs">> {
   return withDataDir(async (data) => {
     const [chat = ""] = await seedHistory(artifacts, data, sizes.forkBlocks, 1, ["--rewindable"]);
-    const server = await startZenro(artifacts, data);
 
-    try {
-      const last = (await userBlocks(server, chat)).at(-1) ?? "";
-      const forkMs: number[] = [];
+    return withServer(
+      artifacts,
+      async (server) => {
+        const last = (await userBlocks(server, chat)).at(-1) ?? "";
+        const forkMs: number[] = [];
 
-      for (let sample = 0; sample < sizes.forkSamples; sample += 1) {
-        const body = { conversation_id: uuidV7(), block_id: last };
+        for (let sample = 0; sample < sizes.forkSamples; sample += 1) {
+          const body = { conversation_id: uuidV7(), block_id: last };
 
-        forkMs.push(
-          await timed(() => call(server, "POST", `/v1/conversations/${chat}/fork`, body)),
-        );
-      }
+          forkMs.push(
+            await timed(() => call(server, "POST", `/v1/conversations/${chat}/fork`, body)),
+          );
+        }
 
-      return { forkBlocks: sizes.forkBlocks, forkMs };
-    } finally {
-      await server.stop();
-    }
+        return { forkBlocks: sizes.forkBlocks, forkMs };
+      },
+      data,
+    );
   });
 }
 
@@ -93,12 +95,12 @@ async function fileSamples(
   artifacts: Artifacts,
   sizes: RewindSizes,
 ): Promise<Pick<RewindResult, "changedFiles" | "rewindFilesMs" | "undoFilesMs">> {
-  return withHomeRepo(sizes.repoFiles, (repo, paths) =>
-    withDataDir(async (data) => {
-      const log: string[] = [];
-      const server = await startZenro(artifacts, data, log);
+  return withHomeRepo(sizes.repoFiles, (repo, paths) => {
+    const log: string[] = [];
 
-      try {
+    return withServer(
+      artifacts,
+      async (server) => {
         const chat = await openChat(server, repo);
         const rewindFilesMs: number[] = [];
         const undoFilesMs: number[] = [];
@@ -146,11 +148,12 @@ async function fileSamples(
         }
 
         return { changedFiles: sizes.changedFiles, rewindFilesMs, undoFilesMs };
-      } finally {
-        await server.stop();
-      }
-    }),
-  );
+      },
+      null,
+      {},
+      log,
+    );
+  });
 }
 
 /* S20: rewind, retry and fork on the server; the paint leg is not measured here */
