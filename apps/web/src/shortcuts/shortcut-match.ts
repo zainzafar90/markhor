@@ -12,7 +12,14 @@ function comboOf(event: MatchEvent): Combo | null {
     return null;
   }
 
-  return comboFromEvent({ ...event, code: event.code ?? "" });
+  return comboFromEvent({
+    key: event.key,
+    code: event.code ?? "",
+    ctrlKey: event.ctrlKey,
+    metaKey: event.metaKey,
+    altKey: event.altKey,
+    shiftKey: event.shiftKey,
+  });
 }
 
 export function matchesCombo(event: MatchEvent, combo: Combo | null): boolean {
