@@ -1,3 +1,4 @@
+import { readEvent } from "./event-contract.ts";
 import { readPrDraftList } from "./pull-request-draft-contract.ts";
 import { readPrDetail, readPrPatchReply } from "./pull-request-detail-contract.ts";
 import { readPrList } from "./pull-request-list-contract.ts";
@@ -19,4 +20,5 @@ export const PULL_REQUEST_READERS: Record<string, (value: unknown) => unknown> =
   "pr-write-open.json": readPrWriteRequest,
   "reply-pr-write.json": readPrWriteReply,
   "reply-pr-drafts.json": readPrDraftList,
+  "pending-event-pr-updated.json": readEvent,
 };

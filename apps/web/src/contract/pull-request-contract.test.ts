@@ -83,7 +83,7 @@ test("the rate limit error keeps its reset time", () => {
 });
 
 test("pr.updated names the repo, number and parts to re-read", () => {
-  const event = readEvent(fixture("event-pr-updated"));
+  const event = readEvent(fixture("pending-event-pr-updated"));
 
   assert.equal(event.type, "pr.updated");
   assert.deepEqual(event.type === "pr.updated" ? event.data.parts : [], ["conversation", "checks"]);

@@ -1,3 +1,4 @@
+use zenro_contract::event::EventEnvelope;
 use zenro_contract::pull_request_detail::{PrDetail, PrPatchReply};
 use zenro_contract::pull_request_draft::PrDraftList;
 use zenro_contract::pull_request_list::PrList;
@@ -24,4 +25,8 @@ pub const PULL_REQUEST_TYPED: &[FixtureCheck] = &[
     ("pr-write-open", assert_round_trip::<PrWriteRequest>),
     ("reply-pr-write", assert_round_trip::<PrWriteReply>),
     ("reply-pr-drafts", assert_round_trip::<PrDraftList>),
+    (
+        "pending-event-pr-updated",
+        assert_round_trip::<EventEnvelope>,
+    ),
 ];
