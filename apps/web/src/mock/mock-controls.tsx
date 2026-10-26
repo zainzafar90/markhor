@@ -76,6 +76,10 @@ export function MockControls(props: { mock: MockApi; extras: readonly MockApi[] 
             the user.
           </p>
           <p className="mock-hint">
+            Retry and Edit sit under a finished message. The newest turn in a project chat goes in
+            one click; earlier turns, and chats outside a project, confirm first.
+          </p>
+          <p className="mock-hint">
             <code>/recover-not-started</code>, <code>/recover-completed</code>,{" "}
             <code>/recover-interrupted</code> or <code>/recover-unknown</code> simulate a crash and
             its recovery.
