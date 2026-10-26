@@ -3,6 +3,7 @@ use std::time::Duration;
 use zenro_contract::git_status::ChecksSummary;
 use zenro_contract::pull_request_conversation::PrConversation;
 use zenro_contract::pull_request_detail::PrHeader;
+use zenro_contract::pull_request_facts::PrPart;
 use zenro_contract::pull_request_list::PrListRow;
 
 use crate::pull_request::cache::TtlCache;
@@ -49,15 +50,25 @@ impl Default for PrCaches {
 }
 
 impl PrCaches {
-    /* after a write: the next read asks gh again */
-    pub fn forget_pr(&self, scope: Scope<'_>, number: u64) {
+    /* after a write: only what it changed asks gh again */
+    pub fn forget_parts(&self, scope: Scope<'_>, number: u64, parts: &[PrPart]) {
         let key = scope.key(number);
 
-        self.header.forget(&key);
-        self.checks.forget(&key);
-        self.conversation.forget(&key);
-        self.diff.forget(&key);
-        self.list.clear();
+        for part in parts {
+            match part {
+                PrPart::Header => self.header.forget(&key),
+                PrPart::Checks => self.checks.forget(&key),
+                PrPart::Conversation => self.conversation.forget(&key),
+                PrPart::Files => self.diff.forget(&key),
+            }
+        }
+
+        if parts
+            .iter()
+            .any(|part| matches!(part, PrPart::Header | PrPart::Checks))
+        {
+            self.list.clear();
+        }
     }
 }
 
