@@ -11,6 +11,7 @@ use crate::git::chat::{Chat, GitCtx, load_chat};
 use crate::git::command::Tool;
 use crate::git::gh::require_gh;
 use crate::git::merge_method::{choose, flag, last_used, options_for, read_repo, remember};
+use crate::git::merge_pin::{no_pr_for_branch, require_seen_head, require_seen_number};
 use crate::git::pr_target::find_target;
 use crate::git::progress::phase;
 use crate::git::reply::{action_reply, with_pr};
@@ -45,8 +46,11 @@ pub async fn merge_action(
     require_gh(&dir).await?;
 
     let Some(target) = find_target(&dir, &branch).await? else {
-        return Err(OpError::invalid("this branch has no pull request to merge"));
+        return Err(no_pr_for_branch());
     };
+
+    require_seen_number(&target, &body)?;
+
     let pr = target.summary;
 
     match pr.state {
@@ -63,6 +67,8 @@ pub async fn merge_action(
         }
         _ => {}
     }
+
+    require_seen_head(&target.head, &body)?;
 
     let repo = read_repo(&dir).await?;
     let last = last_used(ctx.store, &repo.repo).await?;
@@ -83,7 +89,7 @@ pub async fn merge_action(
                 &number,
                 flag(method),
                 "--match-head-commit",
-                &target.head,
+                &body.head,
             ],
         )
         .await

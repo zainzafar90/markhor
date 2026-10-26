@@ -79,6 +79,9 @@ pub struct GitPrBody {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GitMergeBody {
+    /* the pull request and head the user saw */
+    pub pr_number: u64,
+    pub head: String,
     #[serde(default, skip_serializing_if = "is_false")]
     pub confirmed: bool,
     /* none means the remembered or default method */

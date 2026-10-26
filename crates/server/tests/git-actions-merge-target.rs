@@ -4,7 +4,7 @@ mod support;
 
 use serde_json::{Value, json};
 
-use support::git_actions::{git_post, git_status, serve_with_gh};
+use support::git_actions::{git_post, git_status, merge_body, serve_with_gh};
 use support::workspace::{error_code, git, new_chat, worktrees};
 
 fn pr(branch: &str, number: u64) -> Value {
@@ -45,7 +45,8 @@ async fn merge_uses_the_displayed_branch_instead_of_the_recorded_publish_branch(
 
     assert_eq!(refreshed.value()["pr"]["number"], 8);
 
-    let merged = git_post(client, chat, "merge", &json!({})).await;
+    let pin = merge_body(client, chat, json!({})).await;
+    let merged = git_post(client, chat, "merge", &pin).await;
 
     assert_eq!(merged.status, 200, "{}", merged.body);
     assert_eq!(merged.value()["pr_number"], 8);
@@ -67,7 +68,8 @@ async fn merge_refuses_a_head_that_advanced_after_checks_were_inspected() {
     world.gh.set_pr(&pr("feature", 7).to_string());
     std::fs::write(world.gh.state.join("advanced-head"), "b".repeat(40)).unwrap();
 
-    let merged = git_post(client, chat, "merge", &json!({})).await;
+    let pin = json!({ "pr_number": 7, "head": "a".repeat(40) });
+    let merged = git_post(client, chat, "merge", &pin).await;
 
     assert_eq!(error_code(&merged), "git_failed", "{}", merged.body);
     let actual: Value =
@@ -98,7 +100,8 @@ async fn merge_without_a_host_head_is_refused_before_a_write() {
     missing["headRefOid"] = Value::Null;
     world.gh.set_pr(&missing.to_string());
 
-    let merged = git_post(client, chat, "merge", &json!({})).await;
+    let pin = json!({ "pr_number": 7, "head": "a".repeat(40) });
+    let merged = git_post(client, chat, "merge", &pin).await;
 
     assert_eq!(error_code(&merged), "git_failed", "{}", merged.body);
     assert!(!world.gh.calls().contains("pr merge"));
