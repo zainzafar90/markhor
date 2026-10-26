@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, type ReactElement, type ReactNode } from "reac
 import type { Block } from "../contract/block-contract.ts";
 import { exactTime } from "../conversations/relative-time.ts";
 import { RewindForkButtons } from "../rewind/rewind-buttons.tsx";
+import { ShareFromHereButton } from "../share/share-from-here-button.tsx";
 import { BookmarkButton } from "../timeline/bookmark-button.tsx";
 import { MessageCopyButton } from "./message-copy-button.tsx";
 import type { TranscriptStore } from "./transcript-store.ts";
@@ -51,6 +52,7 @@ export function MessageActionRow(props: {
         bookmarked={block.bookmarked === true}
       />
       <RewindForkButtons store={props.store} block={block} />
+      <ShareFromHereButton ordinal={block.ordinal} />
     </div>
   );
 }

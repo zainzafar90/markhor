@@ -144,6 +144,17 @@ export function actionItems(state: ActionState): PaletteItem[] {
       },
     ),
     paletteItem(
+      "action:share-chat",
+      "Share…",
+      [],
+      { kind: "action", action: "share-chat" },
+      {
+        disabled: !chatOpen,
+        keywords: "share export markdown html file send copy download",
+        hint: chatOpen ? "" : "Open a chat first",
+      },
+    ),
+    paletteItem(
       "action:compact-context",
       "Compact context",
       [],
