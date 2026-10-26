@@ -1,9 +1,28 @@
 import { useEffect, useRef } from "react";
 
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
-import { cycleRecent, readChatShortcut, rememberRecent, sidebarTarget } from "./chat-shortcuts.ts";
+import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
+import {
+  cycleRecent,
+  readChatShortcut,
+  releasesCycle,
+  rememberRecent,
+  sidebarTarget,
+} from "./chat-shortcuts.ts";
 
-type Latest = { chats: readonly string[]; selected: string | null; open(id: string): void };
+type Latest = {
+  chats: readonly string[];
+  selected: string | null;
+  open(id: string): void;
+  bindings: Bindings;
+};
+
+function endsCycle(key: string, bindings: Bindings): boolean {
+  return (
+    releasesCycle(key, bindings.get("chat.recent.next") ?? null) ||
+    releasesCycle(key, bindings.get("chat.recent.previous") ?? null)
+  );
+}
 
 /* window capture: works while the composer has focus */
 export function useChatShortcuts(
@@ -11,17 +30,18 @@ export function useChatShortcuts(
   selected: string | null,
   open: (id: string) => void,
 ): void {
-  const latest = useRef<Latest>({ chats, selected, open });
+  const { bindings } = useShortcutBindings();
+  const latest = useRef<Latest>({ chats, selected, open, bindings });
   const recent = useRef<string[]>([]);
   const cursor = useRef<number | null>(null);
 
   useEffect(() => {
-    latest.current = { chats, selected, open };
+    latest.current = { chats, selected, open, bindings };
 
     if (selected !== null && cursor.current === null) {
       recent.current = rememberRecent(recent.current, selected);
     }
-  }, [chats, selected, open]);
+  }, [chats, selected, open, bindings]);
 
   useEffect(() => {
     const endCycle = (): void => {
@@ -35,7 +55,7 @@ export function useChatShortcuts(
     };
 
     const onKeyDown = (event: KeyboardEvent): void => {
-      const shortcut = readChatShortcut(event, IS_MAC);
+      const shortcut = readChatShortcut(event, latest.current.bindings);
 
       if (shortcut === null) {
         return;
@@ -59,7 +79,7 @@ export function useChatShortcuts(
     };
 
     const onKeyUp = (event: KeyboardEvent): void => {
-      if (event.key === "Control" && cursor.current !== null) {
+      if (cursor.current !== null && endsCycle(event.key, latest.current.bindings)) {
         endCycle();
       }
     };

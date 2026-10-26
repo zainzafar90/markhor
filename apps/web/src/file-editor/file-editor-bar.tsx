@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
+
 export function FileEditorBar(props: {
   dirty: boolean;
   canSave: boolean;
@@ -11,13 +13,15 @@ export function FileEditorBar(props: {
   onSave(): void;
   onDone(): void;
 }): ReactElement {
+  const hint = useShortcutHint("editor.save");
+
   return (
     <div className="file-viewer-actions fe-bar">
       <button
         type="button"
         className="button primary"
         disabled={!props.canSave}
-        aria-keyshortcuts="Control+S Meta+S"
+        aria-keyshortcuts={hint?.aria}
         onClick={props.onSave}
       >
         {props.saving ? "Saving…" : "Save"}

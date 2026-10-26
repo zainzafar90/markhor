@@ -61,6 +61,7 @@ test("the action is off without an open chat and says why", () => {
     hasProjects: false,
     panel: "unavailable",
     newChatKeys: "",
+    projectSearchKeys: "",
     chat: null,
   }).find((each) => each.key === "action:bookmarks");
 

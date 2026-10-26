@@ -19,7 +19,6 @@ export type PaletteInputs = {
   chatProjectId: string | null;
   panelOpen: boolean;
   hasProjects: boolean;
-  newChatKeys: string;
   currentEnv: string;
   creator: ConversationCreator;
   actions: SidebarActions;
@@ -36,6 +35,7 @@ export type PaletteInputs = {
 export function paletteActionState(
   inputs: PaletteInputs,
   projectOf: (conversationId: string) => string | null,
+  keys: Pick<ActionState, "newChatKeys" | "projectSearchKeys">,
 ): ActionState {
   const chatOpen =
     inputs.view.kind === "chat" && inputs.selected !== null && inputs.chatEnvKey !== null;
@@ -54,7 +54,7 @@ export function paletteActionState(
         }
       : null;
 
-  return { hasProjects: inputs.hasProjects, panel, newChatKeys: inputs.newChatKeys, chat };
+  return { hasProjects: inputs.hasProjects, panel, ...keys, chat };
 }
 
 /* scripts start through the panel's launcher */

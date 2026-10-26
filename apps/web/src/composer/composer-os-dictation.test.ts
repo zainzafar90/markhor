@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { keyIntent, type KeyContext, type KeyInput } from "./composer-keys.ts";
+import { defaultBindings } from "../shortcuts/shortcut-actions.ts";
+import { composerChords, keyIntent, type KeyContext, type KeyInput } from "./composer-keys.ts";
 import { findTrigger } from "./trigger/composer-trigger.ts";
 
 /* macOS Dictation and phone keyboards compose text like an IME does */
@@ -21,6 +22,7 @@ function context(asked: string[]): KeyContext {
       asked.push(direction);
       return true;
     },
+    ...composerChords(defaultBindings("mac")),
   };
 }
 

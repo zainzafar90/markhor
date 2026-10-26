@@ -1,5 +1,10 @@
+import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import type { Combo } from "../shortcuts/shortcut-combo.ts";
+import { matchesCombo, type MatchEvent } from "../shortcuts/shortcut-match.ts";
+
 export type KeyInput = {
   key: string;
+  code?: string;
   shift: boolean;
   alt: boolean;
   ctrl: boolean;
@@ -21,7 +26,9 @@ export type KeyIntent =
   | "send-other"
   | "none";
 
-export type KeyContext = {
+export type Chords = { flip: Combo | null; stash: Combo | null };
+
+export type KeyContext = Chords & {
   /* rows to pick from */
   menuOpen: boolean;
   /* rows or only a note: Escape closes it */
@@ -30,9 +37,26 @@ export type KeyContext = {
   canRecall(direction: "back" | "forward"): boolean;
 };
 
-/* steer instead of queue, or back */
-export function isModEnter(input: KeyInput): boolean {
-  return input.key === "Enter" && !input.shift && !input.alt && (input.meta || input.ctrl);
+export function composerChords(bindings: Bindings): Chords {
+  return {
+    flip: bindings.get("composer.flip") ?? null,
+    stash: bindings.get("composer.stash") ?? null,
+  };
+}
+
+export function matchEventOf(input: KeyInput): MatchEvent {
+  return {
+    key: input.key,
+    code: input.code,
+    shiftKey: input.shift,
+    altKey: input.alt,
+    ctrlKey: input.ctrl,
+    metaKey: input.meta,
+  };
+}
+
+function matches(input: KeyInput, combo: Combo | null): boolean {
+  return matchesCombo(matchEventOf(input), combo);
 }
 
 function menuIntent(input: KeyInput, plain: boolean): KeyIntent {
@@ -81,11 +105,11 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
     }
   }
 
-  if ((input.meta || input.ctrl) && !input.alt && !input.shift && input.key.toLowerCase() === "s") {
+  if (matches(input, context.stash)) {
     return "stash";
   }
 
-  if (isModEnter(input)) {
+  if (matches(input, context.flip)) {
     return "send-other";
   }
 

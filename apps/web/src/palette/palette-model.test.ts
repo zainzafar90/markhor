@@ -7,7 +7,6 @@ import { isListKey, nextActive, PAGE_SIZE, paletteKey, settleActive } from "./pa
 import { flatItems, messageQuery, paletteSections, type PaletteSources } from "./palette-model.ts";
 import { escapeFrom, goBack, moveActive, openMenu, START_NAV, typeQuery } from "./palette-nav.ts";
 import { hitItems, themeItems } from "./palette-sources.ts";
-import { isPaletteKey } from "./use-palette-hotkey.ts";
 import { namedThemes } from "../theme/theme-named.ts";
 
 const NOW = Date.parse("2026-10-25T12:00:00Z");
@@ -37,6 +36,7 @@ function sources(hits = hitItems([hit], "e", () => "Queue chat")): PaletteSource
       hasProjects: true,
       panel: "unavailable",
       newChatKeys: "⌘N",
+      projectSearchKeys: "⇧⌘F",
       chat: null,
     }),
     chats: Array.from({ length: 12 }, (_, index) => chat(`chat ${index} queue`, index)),
@@ -56,13 +56,13 @@ function sources(hits = hitItems([hit], "e", () => "Queue chat")): PaletteSource
 }
 
 function toggle(panel: "open" | "unavailable"): PaletteItem | undefined {
-  return actionItems({ hasProjects: false, panel, newChatKeys: "", chat: null }).find(
-    (item) => item.key === "action:toggle-panel",
-  );
-}
-
-function key(mods: Partial<KeyboardEvent>) {
-  return { key: "k", metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...mods };
+  return actionItems({
+    hasProjects: false,
+    panel,
+    newChatKeys: "",
+    projectSearchKeys: "",
+    chat: null,
+  }).find((item) => item.key === "action:toggle-panel");
 }
 
 const ids = (sections: readonly PaletteSection[]): string[] => sections.map((each) => each.id);
@@ -174,12 +174,4 @@ test("the active row settles onto an enabled row as the list changes", () => {
   assert.equal(settleActive(0, [true, false]), 1);
   assert.equal(settleActive(1, [false, false]), 1);
   assert.equal(settleActive(0, []), -1);
-});
-
-test("⌘K opens on Mac, Ctrl+K elsewhere, never both", () => {
-  assert.equal(isPaletteKey(key({ metaKey: true }), true), true);
-  assert.equal(isPaletteKey(key({ ctrlKey: true }), true), false);
-  assert.equal(isPaletteKey(key({ ctrlKey: true, key: "K" }), false), true);
-  assert.equal(isPaletteKey(key({ metaKey: true }), false), false);
-  assert.equal(isPaletteKey(key({ ctrlKey: true, shiftKey: true }), false), false);
 });
