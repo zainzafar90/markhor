@@ -1,6 +1,7 @@
-import { KIB, atMost, once, within, type Gate } from "./bench-gate-builders.ts";
+import { KIB, atMost, ms, once, type Gate } from "./bench-gate-builders.ts";
 import { plainGate } from "./bench-gate-counts.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
+import { percentile } from "./bench-stats.ts";
 import type { VoiceResult } from "./scenario-voice.ts";
 
 const SCENARIO = "S44";
@@ -61,6 +62,8 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
   const idle = result.idle.speaks + result.idle.listeners;
   const { chunks } = result;
   const growth = chunks.mainGzipBytes - MAIN_GZIP_BASELINE;
+  /* the page side is a few ms, so a WebKit to Chrome ratio would only be noise */
+  const firstWord = percentile(result.firstWordMs, 0.95);
 
   return [
     once(
@@ -71,11 +74,13 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
       result.derive.p50Ms,
       atMost(result.derive.p50Ms, DERIVE_MS),
     ),
-    within(
+    plainGate(
       SCENARIO,
       "Tap Read aloud to the first spoken word p95, page side with a fake voice",
-      result.firstWordMs,
-      FIRST_WORD_MS,
+      `≤ ${FIRST_WORD_MS} ms`,
+      `${ms(firstWord)} (${result.firstWordMs.length} samples)`,
+      firstWord,
+      atMost(firstWord, FIRST_WORD_MS),
     ),
     plainGate(
       SCENARIO,
