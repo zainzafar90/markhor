@@ -1,4 +1,5 @@
 import { parseJsonText, readExact, readUuid } from "../contract/contract-reader.ts";
+import { keysWithPrefix } from "../send/keys-with-prefix.ts";
 import type { StorageLike } from "../send/send-record.ts";
 
 /* kept until the steer's outcome is known */
@@ -52,27 +53,13 @@ function parseStored(key: string, raw: string): StoredSteer {
   return { kind: "valid", key, record: parsed.value };
 }
 
-function keysWith(storage: StorageLike, prefix: string): string[] {
-  const keys: string[] = [];
-
-  for (let index = 0; index < storage.length; index += 1) {
-    const key = storage.key(index);
-
-    if (key?.startsWith(prefix)) {
-      keys.push(key);
-    }
-  }
-
-  return keys;
-}
-
 /* broken records block every chat: owner unknown */
 export function findSteerRecord(
   storage: StorageLike,
   environmentId: string,
   conversationId: string,
 ): StoredSteer | null {
-  const stored = keysWith(storage, `${PREFIX}${environmentId}:`).map((key) =>
+  const stored = keysWithPrefix(storage, `${PREFIX}${environmentId}:`).map((key) =>
     parseStored(key, storage.getItem(key) ?? ""),
   );
   const broken = stored.find((each) => each.kind === "broken");
@@ -98,7 +85,7 @@ export function saveSteerRecord(
 
 /* exact keys only: other tabs keep theirs */
 export function settleSteerRecord(storage: StorageLike, commandId: string): void {
-  keysWith(storage, PREFIX)
+  keysWithPrefix(storage, PREFIX)
     .filter((key) => key.endsWith(`:${commandId}`))
     .forEach((key) => storage.removeItem(key));
 }
