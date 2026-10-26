@@ -42,7 +42,6 @@ async function postToShown(
   reads: number,
 ): Promise<{ samples: number[]; writeOnly: number[]; writes: number }> {
   await writeFile(join(gh.state, "latency"), LATENCY_S);
-  await writeFile(join(gh.state, "write-latency"), LATENCY_S);
 
   const before = await writeCount(gh);
   const writeOnly: number[] = [];
@@ -55,7 +54,6 @@ async function postToShown(
   const writes = (await writeCount(gh)) - before;
 
   await rm(join(gh.state, "latency"));
-  await rm(join(gh.state, "write-latency"));
 
   return { samples, writeOnly, writes };
 }
