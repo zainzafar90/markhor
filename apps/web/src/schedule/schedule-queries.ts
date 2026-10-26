@@ -1,6 +1,6 @@
 import type { QueryClient, UseQueryOptions } from "@tanstack/react-query";
 
-import { failureMessage, type ApiResult } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { ScheduleRunList } from "../contract/schedule-run-contract.ts";
 import type { ResumeOfferReply, ScheduleTaskList } from "../contract/schedule-task-contract.ts";
@@ -10,16 +10,6 @@ import { RUN_HISTORY_LIMIT } from "./schedule-api.ts";
 export const SCHEDULE_REFRESH_MS = 15_000;
 
 const HEADER_STALE_MS = 60_000;
-
-async function value<T>(session: AppSession, call: Promise<ApiResult<T>>): Promise<T> {
-  const result = await call;
-
-  if (result.kind !== "ok") {
-    throw new Error(failureMessage(result, session.reportUnauthorized));
-  }
-
-  return result.value;
-}
 
 export function scheduleListKey(envKey: string): readonly unknown[] {
   return [...familyKey(envKey, "schedule"), "tasks"];
@@ -47,7 +37,7 @@ export function scheduleListQuery(
 ): UseQueryOptions<ScheduleTaskList> {
   return {
     queryKey: scheduleListKey(session.environment.key),
-    queryFn: () => value(session, session.api.listScheduleTasks()),
+    queryFn: () => apiValue(session, session.api.listScheduleTasks()),
     refetchInterval: listRefetchMs(watch),
     staleTime: watch === "open" ? 0 : HEADER_STALE_MS,
   };
@@ -59,7 +49,7 @@ export function scheduleRunsQuery(
 ): UseQueryOptions<ScheduleRunList> {
   return {
     queryKey: scheduleRunsKey(session.environment.key, taskId),
-    queryFn: () => value(session, session.api.listScheduleRuns(taskId, RUN_HISTORY_LIMIT)),
+    queryFn: () => apiValue(session, session.api.listScheduleRuns(taskId, RUN_HISTORY_LIMIT)),
   };
 }
 
@@ -69,7 +59,7 @@ export function resumeOfferQuery(
 ): UseQueryOptions<ResumeOfferReply> {
   return {
     queryKey: resumeOfferKey(session.environment.key, conversationId),
-    queryFn: () => value(session, session.api.getResumeOffer(conversationId)),
+    queryFn: () => apiValue(session, session.api.getResumeOffer(conversationId)),
     staleTime: HEADER_STALE_MS,
   };
 }

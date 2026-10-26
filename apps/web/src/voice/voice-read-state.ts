@@ -10,16 +10,24 @@ export function useReadState(): ReadState {
 
 export type Ability = { kind: "none" } | { kind: "ready" } | { kind: "blocked"; message: string };
 
-function abilityKey(): string {
+export function synthAbility(): Ability {
   const synth = pickSynthesizer();
 
   if (synth === null) {
-    return "none";
+    return { kind: "none" };
   }
 
   const availability = synth.availability();
 
-  return availability.kind === "ready" ? "ready" : `blocked:${availability.message}`;
+  return availability.kind === "ready"
+    ? { kind: "ready" }
+    : { kind: "blocked", message: availability.message };
+}
+
+function abilityKey(): string {
+  const ability = synthAbility();
+
+  return ability.kind === "blocked" ? `blocked:${ability.message}` : ability.kind;
 }
 
 function subscribeAbility(listener: () => void): () => void {

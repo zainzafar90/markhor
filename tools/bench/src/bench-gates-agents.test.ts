@@ -46,7 +46,7 @@ describe("agent CLI gates", () => {
   });
 
   it("fail an update whose output arrives late or never ends", () => {
-    assert.deepEqual(failing({ updateLagMs: [100, 600, 700] }), [
+    assert.deepEqual(failing({ updateLagMs: [100, 1_300, 1_400] }), [
       "Update output behind the process",
     ]);
     assert.deepEqual(failing({ updateOutcome: "running" }), ["Update output behind the process"]);

@@ -68,7 +68,9 @@ export function writeKey(
     }
 
     return true;
-  } catch {
+  } catch (error) {
+    console.warn("zenro: setting not saved", key, error);
+
     return false;
   }
 }

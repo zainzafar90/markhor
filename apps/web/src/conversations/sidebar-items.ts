@@ -44,6 +44,10 @@ export type SidebarItem =
   | { kind: "unreachable"; key: string; env: Unreachable }
   | { kind: "elsewhere"; key: string; count: number; collapsed: boolean };
 
+export function chatRowKey(envKey: string, conversationId: string): string {
+  return `${envKey}\n${conversationId}`;
+}
+
 /* snoozed folds share the settled fold store */
 export function foldKey(kind: FoldKind, section: string): string {
   return kind === "settled" ? section : `snoozed:${section}`;

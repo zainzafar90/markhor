@@ -1,5 +1,5 @@
 import { atMost, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
-import type { Note } from "./bench-notes.ts";
+import { NO_BROWSER, type Note } from "./bench-notes.ts";
 import { max } from "./bench-stats.ts";
 import type { FanOutResult } from "./scenario-fan-out.ts";
 
@@ -53,7 +53,7 @@ export function fanOutNotes(result: FanOutResult): Note[] {
     {
       scenario: "S43",
       name: "Sidebar paint (300 ms) and compare paint (200 ms)",
-      value: "not measured: this group runs no browser",
+      value: NO_BROWSER,
     },
   ];
 }

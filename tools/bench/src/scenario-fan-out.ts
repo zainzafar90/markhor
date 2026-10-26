@@ -1,12 +1,12 @@
 import { join } from "node:path";
 
 import { call } from "./bench-api.ts";
+import { openChat } from "./bench-project-api.ts";
 import { pngFile, uploadFile } from "./bench-attachment-api.ts";
 import type { Artifacts } from "./bench-server.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
 import {
   groupBody,
-  openChat,
   storedBytes,
   withFanOutWorld,
   type GroupSpec,

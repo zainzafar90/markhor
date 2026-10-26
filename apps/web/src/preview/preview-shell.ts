@@ -1,17 +1,7 @@
+import { shellPart } from "../shell/shell-bridge.ts";
+
 export type ShellPreview = { popOut(url: string): Promise<void> };
 
-function isShellPreview(value: unknown): value is ShellPreview {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof Reflect.get(value, "popOut") === "function"
-  );
-}
-
 export function shellPreview(): ShellPreview | null {
-  const shell: unknown = Reflect.get(window, "__zenroShell");
-  const preview: unknown =
-    typeof shell === "object" && shell !== null ? Reflect.get(shell, "preview") : undefined;
-
-  return isShellPreview(preview) ? preview : null;
+  return shellPart<ShellPreview>("preview", ["popOut"]);
 }

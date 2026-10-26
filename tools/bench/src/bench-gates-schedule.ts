@@ -1,5 +1,5 @@
 import { atMost, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
-import type { Note } from "./bench-notes.ts";
+import { NO_BROWSER, type Note } from "./bench-notes.ts";
 import { max } from "./bench-stats.ts";
 import type { ScheduleResult } from "./scenario-schedule.ts";
 
@@ -53,7 +53,7 @@ export function scheduleNotes(result: ScheduleResult): Note[] {
     {
       scenario: "S42",
       name: "List paint (100 ms target)",
-      value: "not measured: this group runs no browser",
+      value: NO_BROWSER,
     },
   ];
 }

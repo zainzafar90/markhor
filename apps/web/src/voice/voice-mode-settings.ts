@@ -1,4 +1,5 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
+import { writeKey } from "../settings/device-setting-store.ts";
 import { SILENCE_MS } from "./voice-mode-rules.ts";
 
 const KEY = "zenro.voice-mode";
@@ -58,17 +59,5 @@ export function saveVoiceModeSettings(
   storage: SettingStorage | null,
   settings: VoiceModeSettings,
 ): boolean {
-  if (storage === null) {
-    return false;
-  }
-
-  try {
-    storage.setItem(KEY, JSON.stringify(settings));
-
-    return true;
-  } catch (error) {
-    console.warn("zenro: voice mode settings not saved", error);
-
-    return false;
-  }
+  return writeKey(storage, KEY, JSON.stringify(settings));
 }

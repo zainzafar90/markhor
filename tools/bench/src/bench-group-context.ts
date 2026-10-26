@@ -21,32 +21,10 @@ export type GroupContext = {
   live: ZenroServer;
 };
 
-const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
+const SEEDS_FOR: Partial<Record<Group, readonly SeedName[]>> = {
   phase: ["history", "preload"],
-  import: [],
   composer: ["typing"],
-  input: [],
-  layout: [],
-  checkpoints: [],
-  rewind: [],
-  "project-search": [],
-  "turn-diffs": [],
   "reply-comments": ["history", "typing"],
-  "rich-replies": [],
-  "file-tree": [],
-  "file-editor": [],
-  dictation: [],
-  activity: [],
-  git: [],
-  prs: [],
-  "pr-review": [],
-  schedule: [],
-  terminal: [],
-  "fan-out": [],
-  voice: [],
-  agents: [],
-  preview: [],
-  mcp: [],
 };
 
 function sizeOf(name: SeedName, sizes: Sizes): { messages: number; chats: number } {
@@ -70,7 +48,7 @@ export async function seedGroups(
   groups: readonly Group[],
   sizes: Sizes,
 ): Promise<Map<SeedName, Seeded>> {
-  const names = [...new Set(groups.flatMap((group) => SEEDS_FOR[group]))];
+  const names = [...new Set(groups.flatMap((group) => SEEDS_FOR[group] ?? []))];
   const seeded = await Promise.all(
     names.map(async (name): Promise<[SeedName, Seeded]> => {
       const { messages, chats } = sizeOf(name, sizes);

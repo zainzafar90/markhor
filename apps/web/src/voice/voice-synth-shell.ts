@@ -1,3 +1,4 @@
+import { shellPart } from "../shell/shell-bridge.ts";
 import type { Synthesizer } from "./voice-synth-types.ts";
 
 /* what the desktop app's page bridge offers for speaking */
@@ -9,23 +10,8 @@ export type ShellSpeech = {
   subscribe(listener: (event: unknown) => void): () => void;
 };
 
-const METHODS = ["speak", "pause", "resume", "stop", "subscribe"] as const;
-
-function isShellSpeech(value: unknown): value is ShellSpeech {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    METHODS.every((name) => typeof Reflect.get(value, name) === "function")
-  );
-}
-
-/* null in browsers; only the app injects it */
 export function shellSpeech(): ShellSpeech | null {
-  const shell: unknown = Reflect.get(window, "__zenroShell");
-  const speech: unknown =
-    typeof shell === "object" && shell !== null ? Reflect.get(shell, "speech") : undefined;
-
-  return isShellSpeech(speech) ? speech : null;
+  return shellPart<ShellSpeech>("speech", ["speak", "pause", "resume", "stop", "subscribe"]);
 }
 
 export type SpeechEvent = { kind: "ended" } | { kind: "failed"; message: string };
@@ -61,7 +47,7 @@ function messageOf(error: unknown): string {
   return "The app could not speak";
 }
 
-/* the macOS voice through the app; text never leaves the Mac */
+/* text must never leave the Mac */
 export function shellSynthesizer(shell: ShellSpeech): Synthesizer {
   return {
     kind: "desktop",
