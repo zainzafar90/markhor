@@ -1,7 +1,7 @@
 use zenro_contract::ids::ConversationId;
 
 use crate::agent_cli::state::AgentCli;
-use crate::queue::claim::ReadyChat;
+use crate::queue::ready::ReadyChat;
 
 /* queued until the update ends */
 pub fn without_updating(

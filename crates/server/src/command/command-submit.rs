@@ -18,6 +18,7 @@ use crate::command::target::{load_conversation, validate_harness, validate_shape
 use crate::command::wake::{Placement, Wake, place_command, wake};
 use crate::conversation::title::title_first_message;
 use crate::dispatch::active_runs::ActiveRuns;
+use crate::handoff::admit::admit_first_send;
 use crate::journal::append::{NewEvent, append, next_revision, next_seq, now};
 use crate::op_error::OpError;
 use crate::project::chat::touch_project;
@@ -97,6 +98,10 @@ pub fn accept(
     let conversation = load_conversation(tx, conversation_id)?;
 
     validate_harness(adapters, conversation.harness, body)?;
+
+    if conversation.switching {
+        admit_first_send(tx, conversation_id, body)?;
+    }
 
     let Placement {
         queue_position: position,

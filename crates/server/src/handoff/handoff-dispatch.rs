@@ -1,0 +1,99 @@
+use rusqlite::Connection;
+use zenro_contract::handoff::{Handoff, HandoffFacts};
+use zenro_contract::ids::BlobId;
+use zenro_contract::reply::ErrorCode;
+
+use crate::handoff::brief::{Brief, Built};
+use crate::handoff::build::{Prepared, prepare};
+use crate::handoff::record::{divider_id, journal_handoff, read_brief, store_brief, stored_facts};
+use crate::journal::append::now;
+use crate::op_error::OpError;
+use crate::run::record::RunScope;
+use crate::store::handle::Store;
+
+pub const TOO_LONG_TEXT: &str = "This chat's last message is too long to hand over; trim it first";
+
+const BRIEF_END: &str = "--- End of the earlier conversation. The request starts below. ---";
+
+pub fn compose(brief: &str, text: &str) -> String {
+    format!("{brief}\n\n{BRIEF_END}\n\n{text}")
+}
+
+pub fn home_dir() -> Result<String, OpError> {
+    std::env::var("HOME")
+        .map_err(|_| OpError::Persistence("the server's home folder is not known".to_owned()))
+}
+
+fn facts(prepared: &Prepared, brief: Option<(&Brief, BlobId)>) -> HandoffFacts {
+    let agent = prepared.agent.agent_ref();
+
+    HandoffFacts {
+        agent: agent.harness,
+        acp_agent: agent.acp_agent,
+        model: agent.model,
+        switch_kind: prepared.pending.switch.kind,
+        brief_tokens: brief.as_ref().map(|(brief, _)| brief.tokens),
+        brief_blob_id: brief.map(|(_, blob)| blob),
+        mode_note: prepared.pending.switch.mode_note.clone(),
+    }
+}
+
+/* a failed first attempt already wrote the divider; send its brief again */
+/* a failed first attempt keeps its divider */
+fn resend(
+    conn: &Connection,
+    scope: &RunScope,
+    divider: &str,
+    text: &str,
+) -> Result<String, OpError> {
+    let stored = stored_facts(conn, scope.conversation_id, divider)?;
+
+    match stored.and_then(|facts| facts.brief_blob_id) {
+        Some(blob) => Ok(compose(&read_brief(conn, &blob)?, text)),
+        None => Ok(text.to_owned()),
+    }
+}
+
+/* in the first-turn transaction: divider, brief and the text to send */
+pub fn with_brief(
+    conn: &Connection,
+    scope: &RunScope,
+    text: &str,
+    home: &str,
+) -> Result<String, OpError> {
+    let Some(prepared) = prepare(conn, scope.conversation_id, Some(scope.command_id), home)? else {
+        return Ok(text.to_owned());
+    };
+
+    if let Some(divider) = &prepared.pending.divider {
+        return resend(conn, scope, divider, text);
+    }
+
+    let brief = match &prepared.built {
+        Built::TooLong => {
+            return Err(OpError::rejected(ErrorCode::HandoffTooLong, TOO_LONG_TEXT));
+        }
+        Built::Nothing => None,
+        Built::Brief(brief) => Some(brief.clone()),
+    };
+    let stored = brief
+        .as_ref()
+        .map(|brief| store_brief(conn, scope.conversation_id, &brief.text))
+        .transpose()?;
+    let handoff = Handoff {
+        block_id: divider_id(scope),
+        facts: facts(&prepared, brief.as_ref().zip(stored)),
+    };
+
+    journal_handoff(conn, scope, &now(conn)?, handoff)?;
+
+    Ok(brief.map_or_else(|| text.to_owned(), |brief| compose(&brief.text, text)))
+}
+
+pub async fn prepare_text(store: &Store, scope: RunScope, text: String) -> Result<String, OpError> {
+    let home = home_dir()?;
+
+    store
+        .write(move |tx| with_brief(tx, &scope, &text, &home))
+        .await
+}

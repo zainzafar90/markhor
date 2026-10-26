@@ -1,10 +1,13 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
+use zenro_contract::handoff::AgentSwitched;
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::rewind::{RewindState, Rewound};
 use zenro_contract::session_cut::StoredCut;
 
 use crate::command::receipt::parse_uuid;
+use crate::handoff::key::AgentKey;
+use crate::handoff::rewind_apply::keys_from_json;
 use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
 
@@ -18,11 +21,13 @@ pub struct RewindRow {
     pub restore_id: Option<Uuid>,
     pub files_restored: u64,
     pub prior_cut: Option<StoredCut>,
+    pub prior_agent: Option<AgentSwitched>,
+    pub stale_keys: Vec<AgentKey>,
     pub state: String,
 }
 
 const COLUMNS: &str = "rewind_id, conversation_id, drops_run, from_ordinal, turns, restore_id,
-    files_restored, prior_cut, state";
+    files_restored, prior_cut, state, prior_agent, stale_keys";
 
 type Raw = (
     String,
@@ -34,6 +39,8 @@ type Raw = (
     i64,
     Option<String>,
     String,
+    Option<String>,
+    Option<String>,
 );
 
 fn read_raw(row: &rusqlite::Row<'_>) -> rusqlite::Result<Raw> {
@@ -47,6 +54,8 @@ fn read_raw(row: &rusqlite::Row<'_>) -> rusqlite::Result<Raw> {
         row.get(6)?,
         row.get(7)?,
         row.get(8)?,
+        row.get(9)?,
+        row.get(10)?,
     ))
 }
 
@@ -60,6 +69,8 @@ fn into_row(raw: Raw) -> Result<RewindRow, OpError> {
         restore_id: raw.5.as_deref().map(parse_uuid).transpose()?,
         files_restored: to_u64(raw.6)?,
         prior_cut: raw.7.as_deref().map(serde_json::from_str).transpose()?,
+        prior_agent: raw.9.as_deref().map(serde_json::from_str).transpose()?,
+        stale_keys: keys_from_json(raw.10.as_deref())?,
         state: raw.8,
     })
 }

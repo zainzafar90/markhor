@@ -74,6 +74,7 @@ pub struct ConversationRow {
     pub cwd: String,
     pub default_model: String,
     pub next_queue_position: u64,
+    pub switching: bool,
 }
 
 pub fn load_conversation(
@@ -82,7 +83,8 @@ pub fn load_conversation(
 ) -> Result<ConversationRow, OpError> {
     let row = conn
         .query_row(
-            "SELECT cwd, default_model, next_queue_position, harness FROM conversations
+            "SELECT cwd, default_model, next_queue_position, harness, pending_switch IS NOT NULL
+             FROM conversations
              WHERE conversation_id = ?1",
             params![id.to_string()],
             |row| {
@@ -91,12 +93,13 @@ pub fn load_conversation(
                     row.get(1)?,
                     row.get::<_, i64>(2)?,
                     row.get::<_, String>(3)?,
+                    row.get::<_, bool>(4)?,
                 ))
             },
         )
         .optional()?;
 
-    let Some((cwd, default_model, position, harness)) = row else {
+    let Some((cwd, default_model, position, harness, switching)) = row else {
         return Err(OpError::not_found(
             "conversation not found; nothing was stored",
         ));
@@ -107,6 +110,7 @@ pub fn load_conversation(
         cwd,
         default_model,
         next_queue_position: to_u64(position)?,
+        switching,
     })
 }
 

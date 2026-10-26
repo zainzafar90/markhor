@@ -1,6 +1,5 @@
 use rusqlite::Connection;
 
-/* v38: no per-agent sessions, pending switch or agent facts */
 pub fn undo_v39(conn: &Connection) {
     conn.execute_batch(
         "DROP TABLE chat_sessions;
