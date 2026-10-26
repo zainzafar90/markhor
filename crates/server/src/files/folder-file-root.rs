@@ -19,10 +19,7 @@ pub fn pick_root(
         .iter()
         .find(|reference| reference.path == id)
         .ok_or_else(|| {
-            OpError::rejected(
-                ErrorCode::PathOutsideHome,
-                "not a listed reference folder",
-            )
+            OpError::rejected(ErrorCode::PathOutsideHome, "not a listed reference folder")
         })?;
     let path = PathBuf::from(&listed.path);
 

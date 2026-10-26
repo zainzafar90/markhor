@@ -4,21 +4,38 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
+use base64ct::{Base64, Encoding};
 use serde::Deserialize;
+use zenro_contract::file_image::FileImage;
 use zenro_contract::folder_files::{FileEdit, FileText, FolderFiles, ReadOnlyReason};
-use zenro_contract::ids::ConversationId;
+use zenro_contract::ids::{ConversationId, EnvironmentId};
 
 use crate::conversation::folder::chat_folder;
+use crate::files::image::read_image;
 use crate::files::read::{read_file, relative_file};
+use crate::files::root::pick_root;
 use crate::http::error::ApiError;
 use crate::http::write_routes::parse_id;
 use crate::op_error::OpError;
+use crate::project::chat::chat_references;
 use crate::server_app::App;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FileQuery {
     pub path: String,
+    #[serde(default)]
+    pub root_id: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ListQuery {
+    #[serde(default)]
+    pub root_id: Option<String>,
+    /* skips the 20 s server cache */
+    #[serde(default)]
+    pub fresh: bool,
 }
 
 pub async fn chat_root(app: &App, conversation_id: &str) -> Result<PathBuf, ApiError> {
@@ -33,22 +50,75 @@ pub async fn chat_root(app: &App, conversation_id: &str) -> Result<PathBuf, ApiE
     Ok(PathBuf::from(folder.cwd))
 }
 
+/* the chat folder, or one of its project's listed references */
+async fn resolve_root(
+    app: &App,
+    conversation_id: &str,
+    root_id: Option<&str>,
+) -> Result<PathBuf, ApiError> {
+    let env = app.environment_id();
+    let cwd = chat_root(app, conversation_id).await?;
+
+    if root_id.is_none() {
+        return Ok(cwd);
+    }
+
+    let conversation = ConversationId(parse_id(env, conversation_id)?);
+    let references = app
+        .store
+        .read(move |conn| chat_references(conn, conversation))
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    pick_root(&cwd, &references, root_id).map_err(|error| ApiError::from_op(env, error))
+}
+
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, OpError> + Send + 'static,
+) -> Result<T, OpError> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|join| OpError::Persistence(format!("file read failed: {join}")))?
+}
+
+fn file_edit(root_id: &Option<String>) -> FileEdit {
+    FileEdit::ReadOnly {
+        reason: if root_id.is_some() {
+            ReadOnlyReason::ReferenceRoot
+        } else {
+            ReadOnlyReason::EditsDisabled
+        },
+    }
+}
+
+fn listing_query(
+    query: Result<Query<ListQuery>, QueryRejection>,
+    env: EnvironmentId,
+) -> Result<ListQuery, ApiError> {
+    query
+        .map(|Query(query)| query)
+        .map_err(|error| ApiError::invalid(env, error.body_text()))
+}
+
 pub async fn get_files(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,
+    query: Result<Query<ListQuery>, QueryRejection>,
 ) -> Result<Json<FolderFiles>, ApiError> {
     let env = app.environment_id();
-    let root = chat_root(&app, &conversation_id).await?;
-    let listing = app
-        .files
-        .listing(&root)
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
+    let query = listing_query(query, env)?;
+    let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
+    let listing = if query.fresh {
+        app.files.refreshed(&root).await
+    } else {
+        app.files.listing(&root).await
+    }
+    .map_err(|error| ApiError::from_op(env, error))?;
 
     Ok(Json(FolderFiles {
         environment_id: env,
         root: root.to_string_lossy().into_owned(),
-        root_id: None,
+        root_id: query.root_id,
         source: listing.source,
         files: listing.files.clone(),
         truncated: listing.truncated,
@@ -63,23 +133,43 @@ pub async fn get_file(
     let env = app.environment_id();
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
     let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
-    let root = chat_root(&app, &conversation_id).await?;
-    let read = tokio::task::spawn_blocking(move || read_file(&root, &relative))
+    let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
+    let read = blocking(move || read_file(&root, &relative))
         .await
-        .map_err(|join| OpError::Persistence(format!("file read failed: {join}")))
-        .and_then(|read| read)
         .map_err(|error| ApiError::from_op(env, error))?;
 
     Ok(Json(FileText {
         environment_id: env,
-        root_id: None,
+        edit: file_edit(&query.root_id),
+        root_id: query.root_id,
         path: query.path,
         size: read.size,
         text: read.text,
         truncated: read.truncated,
         exact: None,
-        edit: FileEdit::ReadOnly {
-            reason: ReadOnlyReason::EditsDisabled,
-        },
+    }))
+}
+
+/* bytes ride inside JSON, never as a document */
+pub async fn get_image(
+    State(app): State<Arc<App>>,
+    Path(conversation_id): Path<String>,
+    query: Result<Query<FileQuery>, QueryRejection>,
+) -> Result<Json<FileImage>, ApiError> {
+    let env = app.environment_id();
+    let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
+    let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
+    let read = blocking(move || read_image(&root, &relative))
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
+    Ok(Json(FileImage {
+        environment_id: env,
+        root_id: query.root_id,
+        path: query.path,
+        size: read.size,
+        media_type: read.media_type,
+        data: Base64::encode_string(&read.bytes),
     }))
 }

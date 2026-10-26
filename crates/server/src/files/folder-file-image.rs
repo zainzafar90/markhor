@@ -100,7 +100,10 @@ mod tests {
         exact.push(0);
         std::fs::write(dir.path().join("over.png"), &exact).unwrap();
 
-        assert_eq!(read(dir.path(), "exact.png").unwrap().size, IMAGE_READ_CAP_BYTES);
+        assert_eq!(
+            read(dir.path(), "exact.png").unwrap().size,
+            IMAGE_READ_CAP_BYTES
+        );
         assert_eq!(
             read(dir.path(), "over.png").unwrap_err().code(),
             ErrorCode::Unsupported
@@ -114,8 +117,11 @@ mod tests {
 
         std::fs::write(outside.path().join("secret.png"), PNG).unwrap();
         std::fs::create_dir(dir.path().join("pics")).unwrap();
-        std::os::unix::fs::symlink(outside.path().join("secret.png"), dir.path().join("link.png"))
-            .unwrap();
+        std::os::unix::fs::symlink(
+            outside.path().join("secret.png"),
+            dir.path().join("link.png"),
+        )
+        .unwrap();
 
         assert_eq!(
             read(dir.path(), "link.png").unwrap_err().code(),
