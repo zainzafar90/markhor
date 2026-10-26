@@ -7,7 +7,7 @@ use crate::git::gh::{open_pr, require_gh};
 use crate::git::pr_body::pr_body;
 use crate::git::pr_read::find_pr;
 use crate::git::progress::phase;
-use crate::git::remote::{default_branch, push_remote, remote_url};
+use crate::git::remote::{default_branch, is_github_remote, push_remote};
 use crate::git::reply::{action_reply, with_pr};
 use crate::git::repo::require_repo;
 use crate::git::status::read_status;
@@ -32,9 +32,7 @@ pub async fn pr_action(
     };
     let remote = push_remote(&dir, &branch).await?;
     let on_github = match &remote {
-        Some(remote) => remote_url(&dir, remote)
-            .await?
-            .is_some_and(|url| url.contains("github.com")),
+        Some(remote) => is_github_remote(&dir, remote).await?,
         None => false,
     };
 

@@ -42,7 +42,8 @@ pub async fn fetch_remote(dir: &Path, branch: &str) -> Result<Option<String>, Op
     push_remote(dir, branch).await
 }
 
-pub async fn remote_url(dir: &Path, remote: &str) -> Result<Option<String>, OpError> {
+/* only GitHub remotes have a PR to ask about */
+pub async fn is_github_remote(dir: &Path, remote: &str) -> Result<bool, OpError> {
     let args = ["remote", "get-url", remote];
     let output = run(Tool::Git, dir, &args, READ_STEP).await?;
 
@@ -50,7 +51,7 @@ pub async fn remote_url(dir: &Path, remote: &str) -> Result<Option<String>, OpEr
         return Err(refuse(Tool::Git, dir, &args, &output).await);
     }
 
-    Ok(Some(output.stdout.trim().to_owned()))
+    Ok(output.stdout.trim().contains("github.com"))
 }
 
 /* the remote's HEAD, else main or master */

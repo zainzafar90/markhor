@@ -150,12 +150,13 @@ pub fn kill_group(group: Option<u32>) {
     }
 }
 
-fn describe(tool: Tool, args: &[&str]) -> String {
-    let verb = args
-        .iter()
+pub fn verb_of<'a>(args: &[&'a str]) -> &'a str {
+    args.iter()
         .find(|arg| !arg.starts_with('-'))
         .copied()
-        .unwrap_or("");
+        .unwrap_or("")
+}
 
-    format!("{} {verb}", tool.program())
+fn describe(tool: Tool, args: &[&str]) -> String {
+    format!("{} {}", tool.program(), verb_of(args))
 }
