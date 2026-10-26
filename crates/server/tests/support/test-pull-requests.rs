@@ -10,7 +10,7 @@ pub const NEXT_HEAD: &str = "4a0d3b82c1e95f6b07d2f8e3c5b9a1d46e7f2b03";
 
 pub struct PrWorld {
     pub world: GhWorld,
-    _dirs: (tempfile::TempDir, tempfile::TempDir),
+    pub dirs: (tempfile::TempDir, tempfile::TempDir),
 }
 
 impl PrWorld {
@@ -18,7 +18,7 @@ impl PrWorld {
         let dirs = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         let world = serve_with_gh(dirs.0.path(), dirs.1.path()).await;
 
-        Self { world, _dirs: dirs }
+        Self { world, dirs }
     }
 
     pub fn gh(&self) -> &FakeGh {

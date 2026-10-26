@@ -58,6 +58,19 @@ impl<K: Hash + Eq + Clone, V> TtlCache<K, V> {
         Ok(value)
     }
 
+    /* a read in flight finishes into a slot nobody reuses */
+    pub fn forget(&self, key: &K) {
+        if let Ok(mut slots) = self.slots.lock() {
+            slots.remove(key);
+        }
+    }
+
+    pub fn clear(&self) {
+        if let Ok(mut slots) = self.slots.lock() {
+            slots.clear();
+        }
+    }
+
     #[cfg(test)]
     pub fn len(&self) -> usize {
         self.slots.lock().map_or(0, |slots| slots.len())

@@ -38,6 +38,8 @@ pub mod hub;
 pub mod import;
 #[path = "test-lock-wait.rs"]
 pub mod lock_wait;
+#[path = "test-pr-writes.rs"]
+pub mod pr_writes;
 #[path = "test-project-search.rs"]
 pub mod project_search;
 #[path = "test-pull-requests.rs"]

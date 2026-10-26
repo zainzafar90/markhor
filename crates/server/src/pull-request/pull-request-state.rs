@@ -48,6 +48,19 @@ impl Default for PrCaches {
     }
 }
 
+impl PrCaches {
+    /* after a write: the next read asks gh again */
+    pub fn forget_pr(&self, dir: &Path, number: u64) {
+        let key = key_of(dir, number);
+
+        self.header.forget(&key);
+        self.checks.forget(&key);
+        self.conversation.forget(&key);
+        self.diff.forget(&key);
+        self.list.clear();
+    }
+}
+
 pub fn checks_ttl(read: &ChecksRead) -> Duration {
     if read.checks.summary == ChecksSummary::Pending {
         PENDING_CHECKS_TTL

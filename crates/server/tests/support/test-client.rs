@@ -55,6 +55,15 @@ impl Client {
             .expect("request timed out")
     }
 
+    /* for writes that may run to a tool deadline */
+    pub async fn post_patient(&self, path: &str, body: &Value) -> HttpReply {
+        let raw = self.raw_request("POST", path, &[], Some(&body.to_string()));
+
+        tokio::time::timeout(Duration::from_secs(40), exchange(self.addr, raw))
+            .await
+            .expect("request timed out")
+    }
+
     pub async fn post(&self, path: &str, body: &Value) -> HttpReply {
         self.send("POST", path, &[], Some(&body.to_string())).await
     }
