@@ -18,6 +18,8 @@ pub struct Device {
     pub name: String,
     pub created_at_unix: u64,
     token_sha256: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub terminal: bool,
 }
 
 /* a one-use code waiting for its device */
@@ -114,6 +116,33 @@ pub fn revoke_device(data_dir: &Path, device_id: &str) -> Result<bool, String> {
     Ok(removed)
 }
 
+/* false when no device has that id */
+pub fn set_device_terminal(
+    data_dir: &Path,
+    device_id: &str,
+    enabled: bool,
+) -> Result<bool, String> {
+    change(data_dir, |file| {
+        let Some(device) = file
+            .devices
+            .iter_mut()
+            .find(|device| device.device_id == device_id)
+        else {
+            return Ok(false);
+        };
+
+        device.terminal = enabled;
+
+        Ok(true)
+    })
+}
+
+pub fn device_terminal_enabled(data_dir: &Path, device_id: &str) -> Result<bool, String> {
+    Ok(list_devices(data_dir)?
+        .iter()
+        .any(|device| device.device_id == device_id && device.terminal))
+}
+
 pub fn device_is_active(data_dir: &Path, token: &str) -> Result<bool, String> {
     let Some(device_id) = device_id_of(token) else {
         return Ok(false);
@@ -132,6 +161,7 @@ fn add_device(file: &mut DeviceFile, name: String, now: u64) -> Result<Minted, S
         name,
         created_at_unix: now,
         token_sha256: fresh.token_sha256,
+        terminal: false,
     });
 
     Ok(Minted {

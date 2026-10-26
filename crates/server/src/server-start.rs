@@ -1,16 +1,9 @@
-use std::net::SocketAddr;
-use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
 
-use axum::http::HeaderValue;
 use tokio::sync::{Notify, watch};
-use tokio::task::JoinHandle;
-use zenro_adapter_fake::Barriers;
 
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
-use crate::adapter_select::Adapters;
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::upload::Uploads;
 use crate::checkpoint::Checkpoints;
@@ -23,7 +16,6 @@ use crate::files::cache::FileCache;
 use crate::http::router::build_router;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
-use crate::project::paths::WorkspaceRoots;
 use crate::project_search::index_store::IndexStore;
 use crate::push::hub::PushHub;
 use crate::rewind::Rewinds;
@@ -34,35 +26,12 @@ use crate::server_start_background::spawn_background;
 use crate::server_start_bind::bind_listener;
 use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
 pub use crate::server_start_error::StartError;
-use crate::store::{handle::Store, lock::DataDirLock, lock::lock_data_dir, open::DATABASE_FILE};
+pub use crate::server_start_types::{RunningServer, ServerConfig};
+use crate::store::{handle::Store, lock::lock_data_dir, open::DATABASE_FILE};
+pub use crate::terminal::config::TerminalConfig;
+use crate::terminal::registry::Terminals;
 use crate::warm::{chats::WarmChats, reaper::reap_warm_chats};
 use crate::worktree::reconcile::reconcile_at_boot;
-
-pub struct ServerConfig {
-    pub bind: SocketAddr,
-    pub data_dir: PathBuf,
-    pub web_dir: Option<PathBuf>,
-    pub dev_origins: Vec<HeaderValue>,
-    pub adapters: Adapters,
-    pub barriers: Arc<Barriers>,
-    pub reconcile_timeout: Duration,
-    pub roots: WorkspaceRoots,
-}
-
-pub struct RunningServer {
-    pub addr: SocketAddr,
-    pub(crate) token: String,
-    pub(crate) shutdown: watch::Sender<bool>,
-    pub(crate) active_runs: Arc<ActiveRuns>,
-    pub(crate) serve: JoinHandle<std::io::Result<()>>,
-    pub(crate) scheduler: JoinHandle<()>,
-    pub(crate) reconcile: JoinHandle<()>,
-    pub(crate) worktrees: JoinHandle<()>,
-    pub(crate) warm: Arc<WarmChats>,
-    pub(crate) reaper: JoinHandle<()>,
-    pub(crate) scripts: ScriptRunner,
-    pub(crate) _lock: DataDirLock,
-}
 
 pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, StartError> {
     config.data_dir = prepare_data_dir(&config.data_dir)?;
@@ -98,6 +67,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         dir: attachments.clone(),
     };
     let file_edits = load_file_edits(&config.data_dir)?;
+    let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
@@ -126,6 +96,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         file_edits,
         search_index: IndexStore::default(),
         pull_requests: Default::default(),
+        terminals: terminals.clone(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),
@@ -195,6 +166,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         warm,
         reaper,
         scripts,
+        terminals,
         _lock: lock,
     })
 }

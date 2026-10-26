@@ -123,6 +123,8 @@ export function MainContent(props: MainContentProps): ReactElement {
           onCloseDiff={props.panel.closeDiff}
           onClosePr={props.panel.closePr}
           onCloseFiles={props.panel.closeFiles}
+          onOpenTab={props.panel.openTab}
+          onCloseTab={props.panel.closeTab}
           onClose={props.panel.close}
         />
       )}

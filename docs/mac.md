@@ -94,6 +94,7 @@ installer prints that link with the token.
 | Restart | `launchctl kickstart -k gui/$(id -u)/local.zenro` (running turns end as "outcome unknown") |
 | Pair a new device | `~/.local/bin/zenro pair --data-dir ~/.zenro --host <bind from zenro.env>` (link works once, 10 min) |
 | Devices | `~/.local/bin/zenro device list --data-dir ~/.zenro` · `... device revoke <id>` |
+| Terminal for a device (off by default) | `~/.local/bin/zenro device terminal <id> on --data-dir ~/.zenro` · `... off`; the host token always may; refused under `--allow-public-bind` |
 | Backup now | `~/.local/bin/zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |
 
 There is no daily backup job on the Mac yet. Take one by hand, or rely on Time Machine for `~/.zenro`.

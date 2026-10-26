@@ -23,6 +23,7 @@ use crate::push::hub::PushHub;
 use crate::rewind::Rewinds;
 use crate::scripts::runner::ScriptRunner;
 use crate::store::handle::Store;
+use crate::terminal::registry::Terminals;
 use crate::usage::limits_probe::LimitsProbe;
 use crate::warm::chats::WarmChats;
 
@@ -53,6 +54,7 @@ pub struct App {
     pub checkpoints: Checkpoints,
     pub rewinds: Rewinds,
     pub pull_requests: PrCaches,
+    pub terminals: Terminals,
 }
 
 impl App {

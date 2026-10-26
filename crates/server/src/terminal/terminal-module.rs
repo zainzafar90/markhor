@@ -1,0 +1,53 @@
+#[path = "terminal-access.rs"]
+pub mod access;
+#[path = "terminal-config.rs"]
+pub mod config;
+#[path = "terminal-end.rs"]
+pub mod end;
+#[path = "terminal-env.rs"]
+pub mod env;
+#[path = "terminal-groups.rs"]
+pub mod groups;
+#[path = "terminal-input-limit.rs"]
+pub mod input_limit;
+#[path = "terminal-input-log.rs"]
+pub mod input_log;
+#[path = "terminal-open.rs"]
+pub mod open;
+#[path = "terminal-paths.rs"]
+pub mod paths;
+#[path = "terminal-pty.rs"]
+pub mod pty;
+#[path = "terminal-pty-open.rs"]
+mod pty_open;
+#[path = "terminal-registry.rs"]
+pub mod registry;
+#[path = "terminal-registry-end.rs"]
+mod registry_end;
+#[path = "terminal-registry-rules.rs"]
+mod registry_rules;
+#[path = "terminal-ring.rs"]
+pub mod ring;
+#[path = "terminal-session.rs"]
+pub mod session;
+#[path = "terminal-session-input.rs"]
+pub mod session_input;
+#[path = "terminal-shared.rs"]
+pub mod shared;
+#[path = "terminal-shell.rs"]
+pub mod shell;
+#[path = "terminal-stream.rs"]
+pub mod stream;
+#[path = "terminal-supervise.rs"]
+pub mod supervise;
+
+#[cfg(test)]
+#[path = "terminal-sweep-tests.rs"]
+mod sweep_tests;
+
+#[cfg(test)]
+#[path = "terminal-supervise-tests.rs"]
+mod supervise_tests;
+#[cfg(test)]
+#[path = "terminal-test-rig.rs"]
+mod test_rig;

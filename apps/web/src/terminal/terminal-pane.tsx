@@ -1,0 +1,119 @@
+import { useState, type ReactElement } from "react";
+
+import "../styles/terminal.css";
+import { endedLabel, OFF_COPY, TURN_ON_HELP } from "./terminal-copy.ts";
+import { TerminalDevices } from "./terminal-devices.tsx";
+import { TerminalSurface } from "./terminal-surface.tsx";
+import { TerminalTabStrip } from "./terminal-tab-strip.tsx";
+import { useTerminalTabs, type TerminalTabs } from "./use-terminal-tabs.ts";
+
+function Notice(props: { children: string; alert?: boolean }): ReactElement {
+  return (
+    <p className="panel-muted terminal-state" role={props.alert ? "alert" : "status"}>
+      {props.children}
+    </p>
+  );
+}
+
+/* a shell that ended while watched keeps its last output on screen */
+function Body(props: {
+  tabs: TerminalTabs;
+  kept: ReadonlySet<string>;
+  onEnded(terminalId: string): void;
+}): ReactElement {
+  const { tabs } = props;
+  const active = tabs.tabs.find((tab) => tab.terminal_id === tabs.activeId);
+
+  if (tabs.list.isPending) {
+    return <Notice>Reading terminals…</Notice>;
+  }
+
+  if (tabs.list.error) {
+    return <Notice alert>{`Terminals unavailable: ${tabs.list.error.message}`}</Notice>;
+  }
+
+  if (!active) {
+    return <Notice>No terminal yet. New opens a shell in this chat's folder.</Notice>;
+  }
+
+  if (active.ended !== null && !props.kept.has(active.terminal_id)) {
+    return <Notice>{endedLabel(active.ended)}</Notice>;
+  }
+
+  return (
+    <TerminalSurface
+      key={active.terminal_id}
+      terminalId={active.terminal_id}
+      onGone={() => tabs.markGone(active)}
+      onOff={tabs.refreshAccess}
+      onEnded={() => props.onEnded(active.terminal_id)}
+    />
+  );
+}
+
+function Gate(props: { tabs: TerminalTabs; children: ReactElement }): ReactElement {
+  const { access } = props.tabs;
+
+  if (access.isPending) {
+    return <Notice>Checking terminal access…</Notice>;
+  }
+
+  if (access.error) {
+    return <Notice alert>{`Cannot check terminal access: ${access.error.message}`}</Notice>;
+  }
+
+  if (access.data.permission !== "allowed") {
+    return (
+      <div className="terminal-state">
+        <p role="status">{OFF_COPY[access.data.permission]}</p>
+        {access.data.permission === "device_off" && <p className="panel-muted">{TURN_ON_HELP}</p>}
+      </div>
+    );
+  }
+
+  return props.children;
+}
+
+/* a login shell per chat, in the chat's folder */
+export function TerminalPane(props: { conversationId: string; onBack(): void }): ReactElement {
+  const tabs = useTerminalTabs(props.conversationId);
+  const allowed = tabs.access.data?.permission === "allowed";
+  const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
+  const { list } = tabs;
+
+  function onEnded(terminalId: string): void {
+    setKept((was) => new Set(was).add(terminalId));
+    void list.refetch();
+  }
+
+  return (
+    <aside className="diff-pane terminal-pane" aria-label="Terminal">
+      <header className="session-panel-head">
+        <button type="button" className="button small quiet" onClick={props.onBack}>
+          ← Session
+        </button>
+        <h2 className="label">Terminal</h2>
+      </header>
+      <Gate tabs={tabs}>
+        <>
+          <TerminalTabStrip
+            tabs={tabs.tabs}
+            activeId={tabs.activeId}
+            opening={tabs.opening}
+            onSelect={tabs.select}
+            onOpen={tabs.open}
+            isBusy={tabs.isBusy}
+            onClose={tabs.close}
+          />
+          {tabs.notice && (
+            <p className="terminal-note terminal-note-error" role="alert">
+              {tabs.notice}
+            </p>
+          )}
+          <Body tabs={tabs} kept={kept} onEnded={onEnded} />
+        </>
+      </Gate>
+      {allowed && tabs.access.data && <TerminalDevices access={tabs.access.data} />}
+    </aside>
+  );
+}

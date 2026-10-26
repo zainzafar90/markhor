@@ -1,0 +1,104 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod support;
+
+use serde_json::json;
+use zenro_contract::ids::TerminalId;
+use zenro_contract::reply::{ErrorCode, ErrorReply};
+use zenro_contract::terminal::{TerminalAccess, TerminalPermission};
+
+use support::terminal::{Shell, chat, open};
+use support::terminal_world::{device, server, switch};
+
+#[tokio::test]
+async fn a_new_device_is_refused_a_terminal_until_the_host_turns_it_on() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let (chat, _) = chat(&server.client(), &server, "site").await;
+    let phone = device(&server, "phone");
+    let refused = open(&phone.client, chat, TerminalId::new_v7()).await;
+    let listing = phone
+        .client
+        .get(&format!("/v1/conversations/{chat}/terminals"))
+        .await;
+
+    assert_eq!(refused.status, 403, "{}", refused.body);
+    assert_eq!(refused.json::<ErrorReply>().error, ErrorCode::TerminalOff);
+    assert_eq!(listing.status, 403);
+
+    switch(&server, &phone, "on");
+
+    assert_eq!(
+        open(&phone.client, chat, TerminalId::new_v7()).await.status,
+        201
+    );
+}
+
+#[tokio::test]
+async fn turning_the_switch_off_refuses_the_next_input_at_once() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let (chat, _) = chat(&server.client(), &server, "site").await;
+    let phone = device(&server, "phone");
+
+    switch(&server, &phone, "on");
+
+    let mut shell = Shell::start(&phone.client, chat).await;
+
+    assert_eq!(
+        shell.type_text(&phone.client, "echo hi\n").await.status,
+        200
+    );
+
+    switch(&server, &phone, "off");
+
+    let refused = shell.type_text(&phone.client, "echo again\n").await;
+
+    assert_eq!(refused.status, 403, "{}", refused.body);
+}
+
+#[tokio::test]
+async fn a_device_with_access_may_switch_another_on_but_one_without_may_not() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let phone = device(&server, "phone");
+    let tablet = device(&server, "tablet");
+
+    switch(&server, &phone, "on");
+
+    let body = json!({ "enabled": true });
+    let denied = tablet
+        .client
+        .post(&format!("/v1/terminal/devices/{}", phone.id), &body)
+        .await;
+    let allowed = phone
+        .client
+        .post(&format!("/v1/terminal/devices/{}", tablet.id), &body)
+        .await;
+    let access: TerminalAccess = allowed.json();
+    let mine = tablet.client.get("/v1/terminal/access").await;
+
+    assert_eq!(denied.status, 403);
+    assert_eq!(access.permission, TerminalPermission::Allowed);
+    assert!(
+        access
+            .devices
+            .iter()
+            .any(|d| d.device_id == tablet.id && d.enabled)
+    );
+    assert_eq!(
+        mine.json::<TerminalAccess>().permission,
+        TerminalPermission::Allowed
+    );
+}
+
+#[tokio::test]
+async fn a_device_without_access_is_told_so_and_shown_no_device_list() {
+    let root = tempfile::tempdir().unwrap();
+    let server = server(&root);
+    let tablet = device(&server, "tablet");
+    let access: TerminalAccess = tablet.client.get("/v1/terminal/access").await.json();
+
+    assert_eq!(access.permission, TerminalPermission::DeviceOff);
+    assert!(access.devices.is_empty());
+}

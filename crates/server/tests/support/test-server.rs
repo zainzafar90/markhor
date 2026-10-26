@@ -48,6 +48,7 @@ impl TestServer {
             dev_origins,
             web_dir,
             RECONCILE_TIMEOUT,
+            false,
         )
     }
 
@@ -59,7 +60,15 @@ impl TestServer {
         let barriers = adapter.barriers();
         let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
 
-        Self::start_config(data_dir, adapters, barriers, Vec::new(), None, timeout)
+        Self::start_config(
+            data_dir,
+            adapters,
+            barriers,
+            Vec::new(),
+            None,
+            timeout,
+            false,
+        )
     }
 
     /* each fake stands in for one harness */
@@ -77,16 +86,18 @@ impl TestServer {
             Vec::new(),
             None,
             RECONCILE_TIMEOUT,
+            false,
         )
     }
 
-    fn start_config(
+    pub(in crate::support) fn start_config(
         data_dir: &Path,
         adapters: Adapters,
         barriers: Arc<zenro_adapter_fake::Barriers>,
         dev_origins: Vec<&'static str>,
         web_dir: Option<&Path>,
         reconcile_timeout: Duration,
+        allow_public_bind: bool,
     ) -> Self {
         let _ = tracing_subscriber::fmt()
             .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -111,6 +122,7 @@ impl TestServer {
             adapters,
             reconcile_timeout,
             roots: WorkspaceRoots::resolve(&home, None).unwrap(),
+            terminal: crate::support::terminal_world::test_terminal(&home, allow_public_bind),
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()

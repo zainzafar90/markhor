@@ -88,6 +88,8 @@ export function decideSendReply(
     case "gh_rate_limited":
     case "gh_timeout":
     case "file_conflict":
+    case "terminal_off":
+    case "terminal_limit":
     case "gh_missing":
     case "gh_logged_out":
     case "git_failed":
