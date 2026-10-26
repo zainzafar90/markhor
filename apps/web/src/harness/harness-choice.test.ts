@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  chosenAcpAgent,
   chosenHarness,
+  optionLabel,
   pickerFor,
   readRememberedHarness,
   rememberHarness,
@@ -49,4 +51,50 @@ test("the remembered choice survives storage, and storage failures are ignored",
   );
   assert.doesNotThrow(() => rememberHarness(blocked, "codex"));
   assert.equal(readRememberedHarness(blocked), null);
+});
+
+const HERMES = { id: "hermes", label: "Hermes" };
+const AGENTS = [HERMES, { id: "gemini", label: "Gemini CLI" }];
+
+test("each configured ACP agent is its own choice where the acp harness sits", () => {
+  const picker = pickerFor(["claude", "acp", "fake"], null, AGENTS);
+
+  assert.deepEqual(picker, {
+    kind: "choose",
+    options: ["claude", "acp:hermes", "acp:gemini", "fake"],
+    selected: "claude",
+  });
+});
+
+test("a chosen ACP agent gives the acp harness and its id, a native one gives no id", () => {
+  const acp = pickerFor(["claude", "acp"], "acp:gemini", AGENTS);
+  const native = pickerFor(["claude", "acp"], "claude", AGENTS);
+
+  assert.equal(chosenHarness(acp), "acp");
+  assert.equal(chosenAcpAgent(acp), "gemini");
+  assert.equal(chosenHarness(native), "claude");
+  assert.equal(chosenAcpAgent(native), null);
+});
+
+test("a lone ACP agent is a single choice that names it", () => {
+  const picker = pickerFor(["acp"], null, [HERMES]);
+
+  assert.deepEqual(picker, { kind: "single", harness: "acp", acpAgent: "hermes" });
+  assert.equal(chosenAcpAgent(picker), "hermes");
+});
+
+test("a remembered ACP agent that is no longer configured falls back to the default", () => {
+  const picker = pickerFor(["claude", "acp"], "acp:gone", AGENTS);
+
+  assert.equal(chosenHarness(picker), "claude");
+});
+
+test("the acp harness with no agents contributes no choice", () => {
+  assert.deepEqual(pickerFor(["acp"], null, []), { kind: "unknown" });
+});
+
+test("an agent shows its own label, and its id while the label is unknown", () => {
+  assert.equal(optionLabel("acp:hermes", AGENTS), "Hermes");
+  assert.equal(optionLabel("acp:other", AGENTS), "other");
+  assert.equal(optionLabel("codex", AGENTS), "Codex");
 });

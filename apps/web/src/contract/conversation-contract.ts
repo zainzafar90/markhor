@@ -1,3 +1,4 @@
+import { readOptionalAcpAgentId } from "./acp-agent-contract.ts";
 import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import {
   readExact,
@@ -40,6 +41,8 @@ export type ConversationSummary = AgentControls & {
   last_activity_at: string;
   queue_paused_reason: string | null;
   harness: Harness;
+  /* acp chats only */
+  acp_agent?: string;
   /* "default": the agent's own default */
   default_model: string;
   /* seq of the last settings change; 0: never */
@@ -65,23 +68,12 @@ export type CreateConversation = {
   title: string | null;
   cwd: string | null;
   harness: Harness | null;
+  /* acp only: which configured agent */
+  acp_agent?: string;
   project_id: string | null;
   mode: ConversationMode | null;
   /* absent: the harness default */
   subagents?: Subagents | null;
-};
-
-export type ConversationCreatedReply = {
-  environment_id: string;
-  replayed: boolean;
-  conversation_id: string;
-  title: string;
-  cwd: string;
-  default_model: string;
-  harness: Harness;
-  project_id: string | null;
-  worktree_id: string | null;
-  subagents: Subagents;
 };
 
 function readSummary(value: unknown, path: string): ConversationSummary {
@@ -105,7 +97,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       "output_seq",
       "marks",
     ],
-    ["started_by"],
+    ["started_by", "acp_agent"],
   );
 
   return {
@@ -115,6 +107,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     last_activity_at: summary.str("last_activity_at"),
     queue_paused_reason: summary.nullableStr("queue_paused_reason"),
     harness: summary.oneOf("harness", HARNESSES),
+    ...readOptionalAcpAgentId(summary, "acp_agent"),
     default_model: summary.str("default_model"),
     settings_revision: summary.uint("settings_revision"),
     ...readControls(summary),
@@ -152,7 +145,7 @@ export function readCreateConversation(value: unknown): CreateConversation {
     value,
     "create",
     ["conversation_id", "title", "cwd"],
-    ["harness", "project_id", "mode", "subagents"],
+    ["harness", "acp_agent", "project_id", "mode", "subagents"],
   );
 
   return {
@@ -160,36 +153,9 @@ export function readCreateConversation(value: unknown): CreateConversation {
     title: body.nullableStr("title"),
     cwd: body.nullableStr("cwd"),
     harness: body.nullableOneOf("harness", HARNESSES),
+    ...readOptionalAcpAgentId(body, "acp_agent"),
     project_id: readOptionalUuid(body, "project_id"),
     mode: body.nullableOneOf("mode", CONVERSATION_MODES),
     subagents: body.nullableOneOf("subagents", SUBAGENTS),
-  };
-}
-
-export function readConversationCreatedReply(value: unknown): ConversationCreatedReply {
-  const reply = readExact(value, "created", [
-    "environment_id",
-    "replayed",
-    "conversation_id",
-    "title",
-    "cwd",
-    "default_model",
-    "harness",
-    "project_id",
-    "worktree_id",
-    "subagents",
-  ]);
-
-  return {
-    environment_id: readUuid(reply, "environment_id"),
-    replayed: reply.bool("replayed"),
-    conversation_id: readUuid(reply, "conversation_id"),
-    title: reply.str("title"),
-    cwd: reply.str("cwd"),
-    default_model: reply.str("default_model"),
-    harness: reply.oneOf("harness", HARNESSES),
-    project_id: readNullableUuid(reply, "project_id"),
-    worktree_id: readNullableUuid(reply, "worktree_id"),
-    subagents: reply.oneOf("subagents", SUBAGENTS),
   };
 }

@@ -32,6 +32,12 @@ export const AGENT_SUPPORT: Record<Harness, AgentSupport> = {
     plan: false,
     efforts: ["off", "minimal", "low", "medium", "high", "xhigh", "max"],
   },
+  acp: {
+    modes: ["ask", "auto_accept_edits", "full_access"],
+    native: "ask",
+    plan: false,
+    efforts: null,
+  },
   fake: { modes: ALL, native: "ask", plan: true, efforts: null },
 };
 

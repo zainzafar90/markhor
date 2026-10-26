@@ -1,3 +1,4 @@
+import { readAcpAgents, type AcpAgent } from "./acp-agent-contract.ts";
 import {
   COMMAND_STATUSES,
   readReceipt,
@@ -87,6 +88,8 @@ export type EnvironmentInfo = {
   harnesses: Harness[];
   /* harnesses whose agent can steer a live turn */
   steer_harnesses: Harness[];
+  /* configured ACP agents; empty when there are none */
+  acp_agents: AcpAgent[];
 };
 
 export const RESOLVE_ACTIONS = ["cancel", "mark_done"] as const;
@@ -141,9 +144,10 @@ export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
     value,
     "environment",
     ["environment_id", "journal_generation", "seq", "harnesses"],
-    ["steer_harnesses"],
+    ["steer_harnesses", "acp_agents"],
   );
   const steer = info.raw("steer_harnesses") === undefined ? [] : info.list("steer_harnesses");
+  const acp = info.raw("acp_agents") === undefined ? [] : info.list("acp_agents");
 
   return {
     environment_id: readUuid(info, "environment_id"),
@@ -153,6 +157,7 @@ export function readEnvironmentInfo(value: unknown): EnvironmentInfo {
     steer_harnesses: steer.map((item, index) =>
       readHarness(item, `environment.steer_harnesses[${index}]`),
     ),
+    acp_agents: readAcpAgents(acp, "environment.acp_agents"),
   };
 }
 
