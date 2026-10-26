@@ -57,15 +57,17 @@ impl McpWorld {
         Self::finish(dir, fake, server).await
     }
 
-    /* opencode is the fake too: native mode full access */
-    pub async fn start_with_opencode() -> Self {
+    /* each extra harness is a fake standing in for that agent */
+    pub async fn start_with(extra: &[Harness]) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let fake = FakeAdapter::new(Barriers::new());
-        let other = FakeAdapter::new(fake.barriers());
-        let server = TestServer::start_harnesses(
-            dir.path(),
-            vec![(Harness::Fake, fake.clone()), (Harness::Opencode, other)],
-        );
+        let mut fakes = vec![(Harness::Fake, fake.clone())];
+
+        for harness in extra {
+            fakes.push((*harness, FakeAdapter::new(fake.barriers())));
+        }
+
+        let server = TestServer::start_harnesses(dir.path(), fakes);
 
         Self::finish(dir, fake, server).await
     }
@@ -106,6 +108,20 @@ impl McpWorld {
             command,
             mcp: McpClient::at(&attach.url, attach.token.reveal()),
         }
+    }
+
+    pub async fn set_mode(&self, chat: ConversationId, mode: &str) {
+        let path = format!("/v1/conversations/{chat}/settings");
+        let reply = self
+            .client
+            .post(&path, &json!({ "permission_mode": mode }))
+            .await;
+
+        assert_eq!(reply.status, 200, "{}", reply.body);
+    }
+
+    pub fn database(&self) -> rusqlite::Connection {
+        crate::support::recovery::database(&self.server.data_dir)
     }
 
     pub async fn started(&self, chat: ConversationId) -> TurnRequest {
