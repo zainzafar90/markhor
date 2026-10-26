@@ -38,6 +38,8 @@ const REQUEST = {
   theme: { dark: true, vars: { primaryColor: "#112233" } },
 };
 
+const NONCE = "n0nce-12345";
+
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 test("the frame announces itself once the engine is ready", () => {
@@ -130,22 +132,43 @@ test("the serialised frame works with nothing but the engine and window it is gi
 });
 
 test("the frame document loads the engine by URL and its code cannot close the script tag", () => {
-  const html = frameDocument("https://app.example/assets/mermaid.min-abc.js");
+  const html = frameDocument("https://app.example/assets/mermaid.min-abc.js", NONCE);
 
-  assert.ok(html.includes('<script src="https://app.example/assets/mermaid.min-abc.js"></script>'));
+  assert.ok(
+    html.includes(
+      '<script nonce="n0nce-12345" src="https://app.example/assets/mermaid.min-abc.js"></script>',
+    ),
+  );
   assert.equal(html.split("</script>").length, 3);
 });
 
 test("a hostile engine URL cannot break out of the frame document", () => {
-  const html = frameDocument('https://x.example/a.js"></script><script>alert(1)</script>');
+  const html = frameDocument('https://x.example/a.js"></script><script>alert(1)</script>', NONCE);
 
   assert.equal(html.split("<script").length, 3);
   assert.equal(html.split("</script>").length, 3);
 });
 
 test("the frame reports a missing engine instead of failing silently", () => {
-  const html = frameDocument("https://app.example/assets/mermaid.min-abc.js");
+  const html = frameDocument("https://app.example/assets/mermaid.min-abc.js", NONCE);
 
   assert.ok(html.includes("window.mermaid ?"));
   assert.ok(html.includes('type: "gone"'));
+});
+
+test("the frame blocks all network before the engine or any diagram text runs", () => {
+  const html = frameDocument("https://app.example/assets/mermaid.min-abc.js", NONCE);
+  const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html)?.[1];
+
+  assert.ok(policy !== undefined);
+  assert.ok(html.indexOf("Content-Security-Policy") < html.indexOf("<script"));
+  assert.ok(policy.includes("default-src 'none'"));
+  assert.ok(policy.includes("script-src 'nonce-n0nce-12345'"));
+  assert.ok(policy.includes("img-src data:"));
+  assert.ok(!/connect-src|img-src[^;]*(https?:|\*)/.test(policy));
+  assert.equal(html.split('nonce="n0nce-12345"').length, 3);
+});
+
+test("a nonce that could break the policy is refused", () => {
+  assert.throws(() => frameDocument("https://app.example/a.js", "x'; img-src *"));
 });
