@@ -27,9 +27,20 @@ impl Checkpoints {
 
         self.inner
             .folders
-            .acquire(folder, std::time::Duration::from_secs(30))
-            .await?
-            .ok_or_else(|| checkpoint_unavailable("another operation still holds this folder"))
+            .acquire_or(folder, std::time::Duration::from_secs(30), || {
+                checkpoint_unavailable("another operation still holds this folder")
+            })
+            .await
+    }
+
+    /* a run is active here, or in a parent or child */
+    pub(super) async fn folder_busy(&self, root: &Path) -> Result<bool, OpError> {
+        let folder = root.to_path_buf();
+
+        self.inner
+            .store
+            .read(move |conn| run_active_sharing_folder(conn, &folder))
+            .await
     }
 }
 
@@ -87,14 +98,7 @@ pub fn pick(plan: &Plan, paths: &[RestoreSelection]) -> Result<Wanted, OpError> 
 }
 
 pub async fn refuse_if_busy(checkpoints: &Checkpoints, root: &Path) -> Result<(), OpError> {
-    let folder = root.to_path_buf();
-    let busy = checkpoints
-        .inner
-        .store
-        .read(move |conn| run_active_sharing_folder(conn, &folder))
-        .await?;
-
-    if busy {
+    if checkpoints.folder_busy(root).await? {
         return Err(OpError::rejected(
             ErrorCode::RunActive,
             "a run is active in this folder",
