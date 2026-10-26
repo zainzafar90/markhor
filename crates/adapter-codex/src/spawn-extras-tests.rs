@@ -16,6 +16,7 @@ fn spawn(origin: Option<&str>, tools: bool) -> TurnSpawn {
             token: McpToken::new("zmcp_secret-token".to_owned()),
             read_only_tools: vec!["whoami".to_owned()],
         }),
+        ..TurnSpawn::default()
     }
 }
 

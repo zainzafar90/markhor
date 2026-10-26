@@ -1,7 +1,5 @@
-import type {
-  ConversationCreatedReply,
-  ConversationMode,
-} from "../contract/conversation-contract.ts";
+import type { ConversationMode } from "../contract/conversation-contract.ts";
+import type { ConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { retryIdempotent, timerSleep, type Sleep } from "../api/idempotent-retry.ts";
 import { describeFailure, type ZenroApi } from "../api/zenro-api.ts";
@@ -12,7 +10,12 @@ export type CreateOutcome =
   | { kind: "unauthorized" };
 
 /* where a new chat lives; projectless keeps a scratch folder */
-export type ChatPlacement = { projectId: string | null; mode: ConversationMode | null };
+export type ChatPlacement = {
+  projectId: string | null;
+  mode: ConversationMode | null;
+  /* acp chats only: which configured agent */
+  acpAgent?: string;
+};
 
 export const PROJECTLESS: ChatPlacement = { projectId: null, mode: null };
 
@@ -31,6 +34,7 @@ export async function createConversation(
         title: null,
         cwd: null,
         harness,
+        ...(placement.acpAgent === undefined ? {} : { acp_agent: placement.acpAgent }),
         project_id: placement.projectId,
         mode: placement.mode,
       }),

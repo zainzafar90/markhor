@@ -5,7 +5,7 @@ use super::*;
 
 async fn ask(catalog: &CommandCatalog, fake: &Arc<FakeAdapter>, cwd: &str) -> Listed {
     catalog
-        .list(Harness::Claude, fake.clone(), Path::new(cwd))
+        .list((Harness::Claude, None), fake.clone(), Path::new(cwd))
         .await
 }
 

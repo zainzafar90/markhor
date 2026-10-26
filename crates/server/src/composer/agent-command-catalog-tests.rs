@@ -15,7 +15,9 @@ fn named(name: &str) -> Vec<AgentCommand> {
 async fn ask(catalog: &CommandCatalog, fake: &Arc<FakeAdapter>, cwd: &str) -> Listed {
     let adapter: Arc<dyn Adapter> = fake.clone();
 
-    catalog.list(Harness::Pi, adapter, Path::new(cwd)).await
+    catalog
+        .list((Harness::Pi, None), adapter, Path::new(cwd))
+        .await
 }
 
 #[tokio::test]

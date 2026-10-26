@@ -3,10 +3,8 @@ import { readBlockPage } from "../contract/block-contract.ts";
 import { readChatSettingsReply } from "../contract/chat-settings-contract.ts";
 import { readModelsReply } from "../contract/model-list-contract.ts";
 import { readMarksReply } from "../contract/conversation-marks-contract.ts";
-import {
-  readConversationCreatedReply,
-  readConversationList,
-} from "../contract/conversation-contract.ts";
+import { readConversationList } from "../contract/conversation-contract.ts";
+import { readConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import { readConversationRenamedReply } from "../contract/conversation-rename-contract.ts";
 import { readAcceptedReply, readEnvironmentInfo, readOkReply } from "../contract/reply-contract.ts";
 import { readQuestionReply } from "../contract/question-contract.ts";

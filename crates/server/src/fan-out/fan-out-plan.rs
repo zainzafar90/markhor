@@ -6,6 +6,7 @@ use zenro_contract::chat_group::{
 use zenro_contract::chat_settings::ChatSettings;
 use zenro_contract::harness::Harness;
 
+use crate::conversation::acp::refuse_bare_acp;
 use crate::conversation::controls::{agent_controls, check_controls, valid_effort};
 use crate::conversation::settings::valid_model_name;
 use crate::conversation::settings_picks::settings_from_picks;
@@ -42,6 +43,8 @@ pub fn plan_group(body: &CreateChatGroup) -> Result<Plan, OpError> {
     let mut targets = Vec::with_capacity(body.targets.len());
 
     for (target, label) in body.targets.iter().zip(labels) {
+        refuse_bare_acp(target.harness, "a multi-model send")?;
+
         let settings = settings_of(target, body.placement)?;
         let title = format!("{group_title} · {label}")
             .chars()
@@ -96,6 +99,7 @@ fn harness_name(harness: Harness) -> &'static str {
         Harness::Codex => "Codex",
         Harness::Opencode => "OpenCode",
         Harness::Pi => "Pi",
+        Harness::Acp => "ACP agent",
         Harness::Fake => "Fake",
     }
 }

@@ -1,7 +1,7 @@
 import {
   readConversationCreatedReply,
   type ConversationCreatedReply,
-} from "./conversation-contract.ts";
+} from "./conversation-created-contract.ts";
 import { readExact, readUuid } from "./contract-reader.ts";
 
 export type RewindState = {

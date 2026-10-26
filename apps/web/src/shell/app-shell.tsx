@@ -5,7 +5,7 @@ import { useChatShortcuts } from "../conversations/use-chat-shortcuts.ts";
 import { useConversationCreator } from "../conversations/use-conversation-creator.ts";
 import { useSelectedConversation } from "../conversations/use-selected-conversation.ts";
 import type { MockApi } from "../mock/mock-api.ts";
-import { chosenHarness } from "../harness/harness-choice.ts";
+import { harnessFields } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
 import { OnboardingHost } from "../onboarding/onboarding-host.tsx";
 import { usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
@@ -80,7 +80,7 @@ export function AppShell(props: {
     open(
       creator.create({
         envKey: current.environment.key,
-        harness: chosenHarness(harnessChoice.picker),
+        ...harnessFields(harnessChoice.picker),
         projectId: null,
         mode: null,
       }),

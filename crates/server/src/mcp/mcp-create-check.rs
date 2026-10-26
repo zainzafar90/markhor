@@ -10,6 +10,7 @@ use zenro_contract::project::Project;
 use crate::adapter_select::Adapters;
 use crate::command::receipt::find_receipt;
 use crate::command::text::text_command;
+use crate::conversation::acp::refuse_bare_acp;
 use crate::conversation::controls::parse_mode;
 use crate::conversation::existing::find_existing;
 use crate::mcp::child_mode::child_settings;
@@ -79,6 +80,8 @@ pub fn check(
             "a chat an agent started cannot start chats",
         ));
     }
+
+    refuse_bare_acp(request.harness, "an agent-started chat")?;
 
     if adapters.get(request.harness).is_none() {
         return Err(OpError::invalid(format!(

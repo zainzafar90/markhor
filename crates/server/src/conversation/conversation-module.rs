@@ -1,3 +1,5 @@
+#[path = "conversation-acp.rs"]
+pub mod acp;
 #[path = "conversation-archive.rs"]
 pub mod archive;
 #[path = "agent-controls.rs"]

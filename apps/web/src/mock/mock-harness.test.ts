@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { readConversationCreatedReply } from "../contract/conversation-contract.ts";
+import { readConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import { readEnvironmentInfo } from "../contract/reply-contract.ts";
 import { createConversation, PROJECTLESS } from "../conversations/conversation-create.ts";
 import { createMockApi } from "./mock-api.ts";

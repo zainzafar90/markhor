@@ -2,6 +2,7 @@ use zenro_contract::block::{ConversationList, ConversationSummary};
 use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::controls::{parse_mode, parse_plan};
 use crate::conversation::marks_row::{MARK_COLUMNS, marks_from_columns, read_mark_columns};
 use crate::conversation::settings::SETTINGS_REVISION;
@@ -20,7 +21,8 @@ pub fn list_sql() -> String {
         c.project_id, c.worktree_id, c.default_model, {SETTINGS_REVISION},
         c.permission_mode, c.plan, c.effort, {OUTPUT_SEQ}, {MARK_COLUMNS},
         (SELECT a.parent_conversation_id FROM agent_creations a
-         WHERE a.result_id = c.conversation_id AND a.kind = 'chat')
+         WHERE a.result_id = c.conversation_id AND a.kind = 'chat'),
+        c.acp_agent
      FROM conversations c WHERE (c.archived_at IS NOT NULL) = ?1
      ORDER BY c.last_activity_at DESC"
     )
@@ -55,6 +57,7 @@ pub async fn list_conversations(
                         row.get::<_, i64>(17)?,
                         read_mark_columns(row, 18)?,
                         row.get::<_, Option<String>>(22)?,
+                        row.get::<_, Option<String>>(23)?,
                     ),
                 ))
             })?;
@@ -70,7 +73,7 @@ pub async fn list_conversations(
                     status_columns,
                     (project, worktree, default_model, settings_revision),
                     [mode, plan, effort],
-                    (output_seq, marks, started_by),
+                    (output_seq, marks, started_by, acp_agent),
                 ) = row?;
                 let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
 
@@ -81,6 +84,7 @@ pub async fn list_conversations(
                     last_activity_at,
                     queue_paused_reason: paused_reason,
                     harness: parse_harness(&harness)?,
+                    acp_agent: stored_acp_agent(acp_agent)?,
                     default_model,
                     settings_revision: to_u64(settings_revision)?,
                     permission_mode: parse_mode(&mode)?,

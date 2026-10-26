@@ -1,5 +1,7 @@
 #[path = "access/access-module.rs"]
 mod access;
+#[path = "acp/acp-module.rs"]
+mod acp;
 #[path = "agent-cli/agent-cli-module.rs"]
 mod agent_cli;
 #[path = "approval/approval-module.rs"]
@@ -180,7 +182,7 @@ mod server_start_error;
 #[path = "server-start-types.rs"]
 mod server_start_types;
 
-pub use adapter_select::{Adapters, select_adapters};
+pub use adapter_select::{Adapters, select_adapters, select_adapters_with};
 pub use admin_cli::{AdminCommand, run_admin};
 pub use agent_cli::config::AgentCliConfig;
 pub use project::paths::WorkspaceRoots;

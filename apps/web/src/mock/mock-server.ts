@@ -143,6 +143,7 @@ export function createMockServer(options: MockServerOptions) {
       seq: journal.seq,
       harnesses: [...journal.harnesses],
       steer_harnesses: mockSteerHarnesses(journal.harnesses),
+      acp_agents: [],
     }),
     search: (q: string, conversationId: string | null, limit: number | null) =>
       searchMock(journal, q, conversationId, limit),
