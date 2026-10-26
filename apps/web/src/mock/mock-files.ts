@@ -1,6 +1,7 @@
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
+import { heroPng } from "./mock-demo-images.ts";
 import { ok, rejection } from "./mock-reply.ts";
 
 type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
@@ -97,6 +98,17 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
         const text = sample(path);
 
         return ok(200, { environment_id: env, path, size: text.length, text, truncated: false });
+      }),
+    readImage: (chatId, path) =>
+      read(() => {
+        const chat = journal.conversations.get(chatId);
+        const listed = chat?.projectId ? FILES : SCRATCH_FILES;
+
+        if (!chat || !listed.includes(path) || !path.endsWith(".png")) {
+          return rejection(journal, "path_not_found", "no image at that path");
+        }
+
+        return ok(200, heroPng());
       }),
   };
 }
