@@ -12,7 +12,6 @@ export type BlockInput = {
 const OPT_IN =
   "Turn on your browser's speech recognition in Settings to use voice mode. Your browser sends the audio to its own speech service.";
 
-/* why voice mode cannot start here, or null */
 export function voiceBlockReason(input: BlockInput): string | null {
   if (!input.recognizer) {
     if (input.desktopApp) {

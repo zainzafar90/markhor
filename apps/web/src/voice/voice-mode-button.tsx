@@ -29,7 +29,6 @@ function buttonClass(active: boolean, blocked: string | null): string {
   return blocked === null ? "icon-button" : "icon-button voice-mode-blocked";
 }
 
-/* a blocked button stays focusable and says why when pressed */
 export function VoiceModeButton(props: {
   voice: VoiceController;
   phase: VoicePhase;

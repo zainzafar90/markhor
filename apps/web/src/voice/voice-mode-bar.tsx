@@ -7,7 +7,6 @@ import type { VoiceController, VoiceState, VoiceView } from "./voice-mode-types.
 import "../styles/dictation.css";
 import "../styles/voice-mode.css";
 
-/* the dictation indicator shows whenever the mic is open or opening */
 function indicatorOf(view: VoiceView): TakeView {
   switch (view.phase) {
     case "starting": {
@@ -84,7 +83,6 @@ function Buttons(props: { view: VoiceView; voice: VoiceController }): ReactEleme
   );
 }
 
-/* voice mode's panel above the composer: indicator, words, controls */
 export function VoiceModeBar(props: {
   voice: VoiceController;
   state: VoiceState;

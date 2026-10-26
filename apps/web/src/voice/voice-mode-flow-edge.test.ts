@@ -3,7 +3,6 @@ import { test } from "node:test";
 
 import { piece, settle, voiceEnv, type VoiceEnv } from "./voice-mode-fixture.ts";
 
-/* start, speak, wait out the edit window: the message is sent */
 function sendWords(env: VoiceEnv, text = "run the tests"): void {
   env.voice.start();
   env.speakAndPause(text);

@@ -4,17 +4,14 @@ import type { RunWatch } from "./voice-mode-run-watch.ts";
 import type { Take } from "./voice-mode-take.ts";
 import type { EndReason, VoiceDeps, VoiceState } from "./voice-mode-types.ts";
 
-/* one voice mode run, start to end */
 export type Session = {
   take: Take | null;
-  /* the edit window */
   stopWindow: (() => void) | null;
   stopSay: (() => void) | null;
   stopRuns: () => void;
   releaseMic: () => void;
   releaseScreen: () => void;
   watch: RunWatch | null;
-  /* words shown but not yet sent */
   pending: string | null;
   /* a stale promise or speech checks this */
   epoch: number;

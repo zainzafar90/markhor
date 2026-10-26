@@ -17,7 +17,6 @@ import type { Ability } from "./voice-read-state.ts";
 import { currentSpeed } from "./voice-speed-store.ts";
 import { pickSynthesizer } from "./voice-synth-source.ts";
 
-/* what the mounted chat knows now; read at each call */
 export type LiveVoice = {
   send(text: string): SendOutcome;
   online: boolean;
@@ -51,7 +50,6 @@ export function blockReasonNow(live: LiveVoice, awaiting: boolean): string | nul
   });
 }
 
-/* the real microphone, speaker, screen and chat for one conversation */
 export function realVoiceDeps(store: TranscriptStore, live: () => LiveVoice): VoiceDeps {
   let tones: Tones | null = null;
   const awaiting = (): boolean => store.blocks.newestAwaiting() !== null;
@@ -91,7 +89,6 @@ export function realVoiceDeps(store: TranscriptStore, live: () => LiveVoice): Vo
 
 export type ChatVoice = {
   voice: VoiceController;
-  /* the mounted chat's newest values */
   attach(live: LiveVoice): void;
 };
 

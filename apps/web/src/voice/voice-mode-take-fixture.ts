@@ -3,13 +3,11 @@ import type { Recognizer, RecognizerEvent, TakeHandle } from "../dictation/dicta
 export type FakeMic = {
   recognizer: Recognizer;
   counts: { starts: number; stops: number; cancels: number };
-  /* events reach the newest start only */
   emit(event: RecognizerEvent): void;
   open(): void;
   say(text: string): void;
 };
 
-/* a microphone the test drives by hand */
 export function fakeMic(options: { failStart?: Error } = {}): FakeMic {
   const counts = { starts: 0, stops: 0, cancels: 0 };
   let sink: ((event: RecognizerEvent) => void) | null = null;

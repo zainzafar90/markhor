@@ -76,7 +76,6 @@ export function createVoiceMode(deps: VoiceDeps): VoiceController {
     listen(ctx, s);
   }
 
-  /* acts on the live session in these phases only */
   function when(phases: readonly string[], act: (s: Session) => void): void {
     if (session !== null && phases.includes(state.view.phase)) {
       act(session);

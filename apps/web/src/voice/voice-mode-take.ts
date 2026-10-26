@@ -21,23 +21,17 @@ export type TakeDeps = Clock & {
 };
 
 export type TakeHooks = {
-  /* the mic is open; once per take */
   listening(): void;
-  /* end of speech reached; waiting for the final words */
   finishing(): void;
   frame(shown: Snapshot): void;
-  /* a clear end of speech; text may be empty */
   settled(text: string): void;
-  /* the engine stopped before an end of speech */
   early(text: string): void;
   timeout(kind: "idle" | "cap", text: string): void;
   failed(failure: Failure, text: string): void;
 };
 
 export type Take = {
-  /* ends speech now and waits for the final words */
   finish(): void;
-  /* nothing more arrives */
   cancel(): void;
 };
 
@@ -46,7 +40,6 @@ const START_FAILED: Failure = {
   message: "Voice mode could not open the microphone",
 };
 
-/* one utterance: mic open to a clear end of speech */
 export function openTake(deps: TakeDeps, hooks: TakeHooks): Take {
   let closed = false;
   let stopping = false;

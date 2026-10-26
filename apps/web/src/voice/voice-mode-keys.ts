@@ -5,7 +5,7 @@ export type VoiceKeyEvent = HoldKeyEvent & Pick<KeyboardEvent, "isComposing">;
 
 export type VoiceShortcutAction = "press" | "swallow" | "none";
 
-/* swallow: a held key repeating must not reach the page either */
+/* swallow repeats so they never reach the page */
 export function voiceShortcutAction(
   event: VoiceKeyEvent,
   combo: Combo | null,

@@ -44,7 +44,7 @@ export function pickRecognizer(settings: { browserSpeech: boolean }): Recognizer
   );
 }
 
-/* voice mode: the opted-in browser recognizer is allowed on a phone too */
+/* a phone may use the opted-in browser recognizer */
 export function pickVoiceRecognizer(settings: { browserSpeech: boolean }): Recognizer | null {
   return chooseRecognizer(
     { injected, shell: shellDictation(), browser: browserMaker(), touchOnly: false },

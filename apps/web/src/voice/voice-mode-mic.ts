@@ -1,13 +1,12 @@
 export type MicOwner = "voice" | "dictation";
 
 export type MicClaims = {
-  /* null when taken; the returned function frees it */
   claim(owner: MicOwner): (() => void) | null;
   owner(): MicOwner | null;
   subscribe(listener: () => void): () => void;
 };
 
-/* one microphone: dictation and voice mode never hold it together */
+/* one microphone; dictation and voice never share it */
 export function createMicClaims(): MicClaims {
   let held: { owner: MicOwner } | null = null;
   const listeners = new Set<() => void>();

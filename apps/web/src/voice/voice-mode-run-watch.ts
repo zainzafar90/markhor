@@ -1,11 +1,10 @@
-/* before: the run going when the words were sent */
+/* run going when the words were sent */
 export type RunWatch = { before: string | null; tracked: string | null };
 
 export function startWatch(before: string | null): RunWatch {
   return { before, tracked: null };
 }
 
-/* finished names the tracked run once it is no longer the active one */
 export function stepWatch(
   watch: RunWatch,
   active: string | null,

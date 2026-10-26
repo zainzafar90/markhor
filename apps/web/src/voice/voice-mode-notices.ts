@@ -34,7 +34,6 @@ export const NEEDS_YOU_NOTICE = info(NEEDS_YOU);
 
 export const DICTATION_BUSY = problem("Dictation is using the microphone");
 
-/* one spoken line for notes such as Queued */
 export function note(text: string): Segment[] {
   return [{ blockId: "voice-mode", blockIndex: -1, text }];
 }

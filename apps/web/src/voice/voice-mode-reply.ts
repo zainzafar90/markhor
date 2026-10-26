@@ -36,7 +36,6 @@ function read(ctx: Ctx, s: Session, runId: string): void {
   );
 }
 
-/* the chat's runs changed: warn on an approval, read a finished reply */
 export function onRuns(ctx: Ctx, s: Session): void {
   const { phase } = ctx.state().view;
 
