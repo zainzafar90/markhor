@@ -4,7 +4,7 @@ use zenro_contract::agent_cli::{AgentCliStatus, AgentCliView, SignInState};
 use zenro_contract::agent_version::{AgentVersion, upgrade_message};
 
 use crate::agent_cli::config::AgentCliConfig;
-use crate::agent_cli::find::{Located, locate};
+use crate::agent_cli::find::{Located, locate_blocking};
 use crate::agent_cli::parse::SignIn;
 use crate::agent_cli::run::{Ended, run_capped};
 use crate::agent_cli::sign_in::check_sign_in;
@@ -64,7 +64,12 @@ pub async fn probe_agent(
 }
 
 async fn gather(spec: &CliSpec, config: &AgentCliConfig) -> Facts {
-    match locate(spec, config) {
+    let located = match locate_blocking(spec, config).await {
+        Ok(located) => located,
+        Err(error) => return Facts::new(AgentCliStatus::Unknown, Some(error)),
+    };
+
+    match located {
         Located::Missing => Facts::new(
             AgentCliStatus::NotInstalled,
             Some(missing_fix(spec, config)),
