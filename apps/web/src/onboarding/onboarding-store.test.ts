@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { ONBOARDING_KEY, type RecordStorage } from "./onboarding-record.ts";
+import { createOnboardingStore } from "./onboarding-store.ts";
+
+function memory(): RecordStorage & { raw(): string | null } {
+  const data = new Map<string, string>();
+
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    raw: () => data.get(ONBOARDING_KEY) ?? null,
+  };
+}
+
+test("saving a step is kept in storage, so a reload resumes there", () => {
+  const storage = memory();
+  const store = createOnboardingStore(storage);
+
+  store.save({ kind: "running", step: "agents" });
+
+  assert.deepEqual(createOnboardingStore(storage).get(), { kind: "running", step: "agents" });
+});
+
+test("listeners hear every save, so the shell shows and hides setup at once", () => {
+  const store = createOnboardingStore(memory());
+  let heard = 0;
+  const stop = store.subscribe(() => (heard += 1));
+
+  store.save({ kind: "running", step: "welcome" });
+  store.save({ kind: "done" });
+  stop();
+  store.save({ kind: "running", step: "welcome" });
+
+  assert.equal(heard, 2);
+});
+
+test("run setup again starts a done device from welcome", () => {
+  const store = createOnboardingStore(memory());
+
+  store.save({ kind: "done" });
+  store.restart();
+
+  assert.deepEqual(store.get(), { kind: "running", step: "welcome" });
+});
+
+test("storage that refuses writes still moves the flow within this page", () => {
+  const refusing: RecordStorage = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error("quota");
+    },
+  };
+  const store = createOnboardingStore(refusing);
+
+  store.save({ kind: "running", step: "project" });
+
+  assert.deepEqual(store.get(), { kind: "running", step: "project" });
+});

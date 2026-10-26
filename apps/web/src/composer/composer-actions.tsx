@@ -1,10 +1,9 @@
 import { useId, type ReactElement } from "react";
 
+import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { SteerGate } from "../steer/steer-gate.ts";
 import type { ComposerSubmit } from "./use-composer-submit.ts";
 import "../styles/steer.css";
-
-const OTHER_KEYS = "Meta+Enter Control+Enter";
 
 function SteerButton(props: {
   gate: SteerGate;
@@ -14,6 +13,7 @@ function SteerButton(props: {
 }): ReactElement {
   const reasonId = useId();
   const reason = props.gate.kind === "off" ? props.gate.reason : null;
+  const flip = useShortcutHint("composer.flip");
 
   return (
     <>
@@ -24,7 +24,7 @@ function SteerButton(props: {
         disabled={props.gate.kind !== "ready" || props.busy}
         aria-busy={props.busy || undefined}
         aria-describedby={reason ? reasonId : undefined}
-        aria-keyshortcuts={props.primary ? "Enter" : OTHER_KEYS}
+        aria-keyshortcuts={props.primary ? "Enter" : flip?.aria}
         title={reason ?? "Send this into the running turn"}
         onClick={props.primary ? undefined : props.onSteer}
       >
@@ -49,6 +49,7 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
   const { submit } = props;
   const { gate, state } = submit.steer;
   const reasonId = useId();
+  const flip = useShortcutHint("composer.flip");
   const steerFirst = submit.mode === "steer" && gate.kind !== "hidden";
   const hiddenReason = gate.kind === "hidden" ? gate.reason : null;
   const steer = gate.kind !== "hidden" && (
@@ -72,7 +73,7 @@ export function ComposerActions(props: { submit: ComposerSubmit; running: boolea
           type="button"
           className="button"
           disabled={!submit.canSend}
-          aria-keyshortcuts={OTHER_KEYS}
+          aria-keyshortcuts={flip?.aria}
           onClick={() => submit.submit(true)}
         >
           Queue

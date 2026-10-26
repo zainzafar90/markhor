@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { defaultBindings } from "../shortcuts/shortcut-actions.ts";
-import { keyIntent } from "../composer/composer-keys.ts";
+import { composerChords, keyIntent } from "../composer/composer-keys.ts";
 import { checkCollision } from "../shortcuts/shortcut-collision.ts";
 import { parseCombo, type Combo } from "../shortcuts/shortcut-combo.ts";
 import { isEndKey, voiceShortcutAction, type VoiceKeyEvent } from "./voice-mode-keys.ts";
@@ -52,7 +52,8 @@ test("keys pressed while an input method is composing never press it", () => {
 
 test("the default voice shortcut is none of the composer's own send keys", () => {
   for (const platform of ["mac", "other"] as const) {
-    const bound = defaultBindings(platform).get("voice.mode");
+    const bindings = defaultBindings(platform);
+    const bound = bindings.get("voice.mode");
 
     assert.ok(bound, platform);
 
@@ -65,7 +66,12 @@ test("the default voice shortcut is none of the composer's own send keys", () =>
         meta: bound.meta,
         composing: false,
       },
-      { menuOpen: false, menuShown: false, canRecall: () => false },
+      {
+        menuOpen: false,
+        menuShown: false,
+        canRecall: () => false,
+        ...composerChords(bindings),
+      },
     );
 
     assert.equal(intent, "none", platform);

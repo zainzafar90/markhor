@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 
 import { ConnectionDot } from "../connection/connection-status.tsx";
 import type { HarnessChoice } from "../harness/use-harness-picker.ts";
-import { IS_MAC, PALETTE_KEYS } from "../palette/use-palette-hotkey.ts";
+import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { ConversationList } from "./conversation-list.tsx";
 import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
@@ -25,6 +25,8 @@ export type SidebarProps = {
 };
 
 export function ConversationSidebar(props: SidebarProps): ReactElement {
+  const newChat = useShortcutHint("chat.new");
+  const palette = useShortcutHint("palette.open");
   const rail = {
     mode: props.mode,
     archivedOpen: props.archivedOpen,
@@ -47,27 +49,31 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
           <button
             type="button"
             className="sidebar-action"
-            aria-keyshortcuts={IS_MAC ? "Meta+N" : "Control+N"}
+            aria-keyshortcuts={newChat?.aria}
             onClick={props.onCreate}
           >
             <PlusIcon />
             <span>New chat</span>
-            <kbd className="kbd" aria-hidden="true">
-              {IS_MAC ? "⌘N" : "Ctrl N"}
-            </kbd>
+            {newChat && (
+              <kbd className="kbd" aria-hidden="true">
+                {newChat.cap}
+              </kbd>
+            )}
           </button>
           <button
             type="button"
             className="sidebar-action"
             aria-haspopup="dialog"
-            aria-keyshortcuts={PALETTE_KEYS.aria}
+            aria-keyshortcuts={palette?.aria}
             onClick={props.onSearch}
           >
             <SearchIcon />
             <span>Search</span>
-            <kbd className="kbd" aria-hidden="true">
-              {PALETTE_KEYS.cap}
-            </kbd>
+            {palette && (
+              <kbd className="kbd" aria-hidden="true">
+                {palette.cap}
+              </kbd>
+            )}
           </button>
           {props.filter.open && <ProjectFilter filter={props.filter} />}
           <ConversationList items={props.items} load={props.load} />
