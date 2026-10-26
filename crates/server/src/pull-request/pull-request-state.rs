@@ -1,4 +1,3 @@
-use std::path::Path;
 use std::time::Duration;
 
 use zenro_contract::git_status::ChecksSummary;
@@ -9,6 +8,7 @@ use zenro_contract::pull_request_list::PrListRow;
 use crate::pull_request::cache::TtlCache;
 use crate::pull_request::checks::ChecksRead;
 use crate::pull_request::diff::DiffRead;
+use crate::pull_request::repo::Scope;
 
 pub const LIST_TTL: Duration = Duration::from_secs(30);
 pub const DETAIL_TTL: Duration = Duration::from_secs(60);
@@ -50,8 +50,8 @@ impl Default for PrCaches {
 
 impl PrCaches {
     /* after a write: the next read asks gh again */
-    pub fn forget_pr(&self, dir: &Path, number: u64) {
-        let key = key_of(dir, number);
+    pub fn forget_pr(&self, scope: Scope<'_>, number: u64) {
+        let key = scope.key(number);
 
         self.header.forget(&key);
         self.checks.forget(&key);
@@ -69,6 +69,11 @@ pub fn checks_ttl(read: &ChecksRead) -> Duration {
     }
 }
 
-pub fn key_of(dir: &Path, number: u64) -> String {
-    format!("{}\n{number}", dir.display())
+/* an unverified diff is never reused */
+pub fn diff_ttl(read: &DiffRead) -> Duration {
+    if read.head.is_empty() {
+        Duration::ZERO
+    } else {
+        DETAIL_TTL
+    }
 }

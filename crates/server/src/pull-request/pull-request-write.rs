@@ -1,4 +1,3 @@
-use std::path::Path;
 use std::sync::Arc;
 
 use zenro_contract::ids::EnvironmentId;
@@ -10,6 +9,7 @@ use zenro_contract::pull_request_write::{PrWrite, PrWriteReply, PrWriteRequest};
 use crate::op_error::OpError;
 use crate::pull_request::event::announce_parts;
 use crate::pull_request::read::Reader;
+use crate::pull_request::repo::Scope;
 use crate::pull_request::state::PrCaches;
 use crate::pull_request::write_check::check_write;
 use crate::pull_request::write_drafts::discard_draft;
@@ -19,7 +19,7 @@ use crate::pull_request::write_stop::{WriteStop, head_moved};
 use crate::store::handle::Store;
 
 pub struct Writer<'a> {
-    pub dir: &'a Path,
+    pub scope: Scope<'a>,
     pub caches: &'a PrCaches,
     pub store: &'a Store,
     pub env: EnvironmentId,
@@ -57,7 +57,7 @@ pub async fn write_pr(
     check_write(&request.write)?;
 
     let reader = Reader {
-        dir: writer.dir,
+        scope: writer.scope,
         caches: writer.caches,
         force: true,
     };
@@ -72,9 +72,8 @@ pub async fn write_pr(
     }
 
     let target = Target {
-        dir: writer.dir,
+        scope: writer.scope,
         number: request.number,
-        repo: &header.repo,
         head: &request.head,
     };
 
@@ -96,7 +95,7 @@ async fn rerun(
     }
 
     let ids = failing_runs(&checks.checks, header)?;
-    let (started, result) = rerun_all(writer.dir, &ids).await;
+    let (started, result) = rerun_all(writer.scope, &ids).await;
 
     if started == 0 {
         result?;
@@ -128,11 +127,17 @@ async fn settle(
     header: &Arc<PrHeader>,
     request: &PrWriteRequest,
 ) -> PrWriteReply {
-    writer.caches.forget_pr(writer.dir, request.number);
+    writer.caches.forget_pr(writer.scope, request.number);
 
     if let Some((kind, thread)) = sent_draft(&request.write)
-        && let Err(error) =
-            discard_draft(writer.store, &header.repo, request.number, kind, thread).await
+        && let Err(error) = discard_draft(
+            writer.store,
+            writer.scope.repo,
+            request.number,
+            kind,
+            thread,
+        )
+        .await
     {
         tracing::warn!(number = request.number, %error, "could not drop a sent pr draft");
     }

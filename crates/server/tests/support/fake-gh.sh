@@ -5,6 +5,19 @@ printf '%s\n' "gh $*" >> "$dir/calls.log"
 
 if [ -f "$dir/latency" ]; then sleep "$(cat "$dir/latency")"; fi
 
+# an inherited GH_REPO is recorded so tests can prove it never arrives
+if [ -n "${GH_REPO:-}" ]; then printf '%s\n' "$GH_REPO" >> "$dir/inherited-gh-repo.log"; fi
+
+# a push while the diff is read: once (push-on-diff-N) or on every read (flip-head-N "A B")
+push_head() {
+  if [ -f "$dir/push-on-diff-$1" ]; then mv "$dir/push-on-diff-$1" "$dir/view-$1.json"; fi
+  if [ -f "$dir/flip-head-$1" ]; then
+    read -r a b < "$dir/flip-head-$1"
+    sed "s/$a/$b/" "$dir/view-$1.json" > "$dir/view-$1.tmp" && mv "$dir/view-$1.tmp" "$dir/view-$1.json"
+    echo "$b $a" > "$dir/flip-head-$1"
+  fi
+}
+
 # pull request reads: a rate limit or a named failure answers before any data
 maybe_fail() {
   if [ -f "$dir/rate-limited" ]; then
@@ -50,7 +63,7 @@ case "$1 $2" in
     ;;
   "pr diff")
     maybe_fail diff
-    if [ -f "$dir/diff-$3.patch" ]; then cat "$dir/diff-$3.patch"; exit 0; fi
+    if [ -f "$dir/diff-$3.patch" ]; then cat "$dir/diff-$3.patch"; push_head "$3"; exit 0; fi
     echo "GraphQL: Could not resolve to a PullRequest with the number of $3. (repository.pullRequest)" >&2
     exit 1
     ;;

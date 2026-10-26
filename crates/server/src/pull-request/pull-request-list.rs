@@ -10,6 +10,7 @@ use crate::git::pr_read::summarize_checks;
 use crate::pull_request::assess::{Facts, Viewer, group, reason};
 use crate::pull_request::gh::{JSON_CAP, read_text};
 use crate::pull_request::json::{Author, author_name, unreadable};
+use crate::pull_request::repo::Scope;
 use crate::pull_request::text::clean;
 use crate::pull_request::view::{mergeable_of, repo_of_url, review_of};
 
@@ -63,21 +64,7 @@ pub async fn read_login(dir: &Path) -> Result<String, PrFailure> {
     Ok(login.to_owned())
 }
 
-pub async fn read_repo(dir: &Path) -> Result<String, PrFailure> {
-    let args = [
-        "repo",
-        "view",
-        "--json",
-        "nameWithOwner",
-        "-q",
-        ".nameWithOwner",
-    ];
-    let text = read_text(dir, &args, 4096).await?;
-
-    Ok(text.trim().to_owned())
-}
-
-pub async fn read_rows(dir: &Path, limit: usize) -> Result<Vec<Value>, PrFailure> {
+pub async fn read_rows(scope: Scope<'_>, limit: usize) -> Result<Vec<Value>, PrFailure> {
     let limit_text = limit.to_string();
     let args = [
         "pr",
@@ -88,8 +75,10 @@ pub async fn read_rows(dir: &Path, limit: usize) -> Result<Vec<Value>, PrFailure
         &limit_text,
         "--json",
         FIELDS,
+        "--repo",
+        scope.repo,
     ];
-    let text = read_text(dir, &args, JSON_CAP).await?;
+    let text = read_text(scope.dir, &args, JSON_CAP).await?;
 
     serde_json::from_str(&text).map_err(|error| unreadable("pr list", error))
 }

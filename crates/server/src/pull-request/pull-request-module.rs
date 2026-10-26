@@ -26,6 +26,10 @@ pub mod list;
 pub mod list_read;
 #[path = "pull-request-read.rs"]
 pub mod read;
+#[path = "pull-request-read-diff.rs"]
+pub mod read_diff;
+#[path = "pull-request-repo.rs"]
+pub mod repo;
 #[path = "pull-request-state.rs"]
 pub mod state;
 #[path = "pull-request-text.rs"]

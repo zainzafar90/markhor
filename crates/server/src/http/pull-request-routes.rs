@@ -12,13 +12,14 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::http::error::ApiError;
 use crate::http::pull_request_route_input::{
-    PATH_CAP, PatchParams, ReadParams, failure_error, number_of, project_dir, query,
+    PATH_CAP, PatchParams, ReadParams, failure_error, number_of, project_scope, query,
 };
 use crate::http::write_routes::parse_id;
 use crate::pull_request::event::announce;
 use crate::pull_request::json::valid_oid;
 use crate::pull_request::list_read::read_list;
-use crate::pull_request::read::{PatchRead, Reader, section};
+use crate::pull_request::read::{Reader, section};
+use crate::pull_request::read_diff::PatchRead;
 use crate::server_app::App;
 
 pub async fn get_pr_list(
@@ -34,8 +35,8 @@ pub async fn get_pr_list(
             .parse::<usize>()
             .map_err(|_| ApiError::invalid(env, "cursor must be a number"))?,
     };
-    let dir = project_dir(&app, env, &project_id).await?;
-    let read = read_list(&dir, &app.pull_requests, cursor, params.force())
+    let project = project_scope(&app, env, &project_id).await?;
+    let read = read_list(project.scope(), &app.pull_requests, cursor, params.force())
         .await
         .map_err(|failure| failure_error(env, failure))?;
 
@@ -56,9 +57,9 @@ pub async fn get_pr_detail(
     let env = app.environment_id();
     let params = query(env, params)?;
     let number = number_of(env, &number)?;
-    let dir = project_dir(&app, env, &project_id).await?;
+    let project = project_scope(&app, env, &project_id).await?;
     let reader = Reader {
-        dir: &dir,
+        scope: project.scope(),
         caches: &app.pull_requests,
         force: params.force(),
     };
@@ -90,9 +91,9 @@ pub async fn get_pr_checks(
     let env = app.environment_id();
     let params = query(env, params)?;
     let number = number_of(env, &number)?;
-    let dir = project_dir(&app, env, &project_id).await?;
+    let project = project_scope(&app, env, &project_id).await?;
     let reader = Reader {
-        dir: &dir,
+        scope: project.scope(),
         caches: &app.pull_requests,
         force: params.force(),
     };
@@ -121,9 +122,9 @@ pub async fn get_pr_patch(
         return Err(ApiError::invalid(env, "head must be a full commit id"));
     }
 
-    let dir = project_dir(&app, env, &project_id).await?;
+    let project = project_scope(&app, env, &project_id).await?;
     let reader = Reader {
-        dir: &dir,
+        scope: project.scope(),
         caches: &app.pull_requests,
         force: false,
     };

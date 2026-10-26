@@ -1,10 +1,9 @@
-use std::path::Path;
-
 use zenro_contract::pull_request_detail::{PrCheckState, PrChecks, PrHeader};
 use zenro_contract::pull_request_facts::PrFailure;
 
 use crate::op_error::OpError;
 use crate::pull_request::gh::GH_DEADLINE;
+use crate::pull_request::repo::Scope;
 use crate::pull_request::write_run::gh_write;
 
 const RUNS_CAP: usize = 20;
@@ -57,14 +56,21 @@ pub fn failing_runs(checks: &PrChecks, header: &PrHeader) -> Result<Vec<u64>, Op
 }
 
 /* stops at the first refusal; how many started is still reported */
-pub async fn rerun_all(dir: &Path, ids: &[u64]) -> (usize, Result<(), PrFailure>) {
+pub async fn rerun_all(scope: Scope<'_>, ids: &[u64]) -> (usize, Result<(), PrFailure>) {
     let mut started = 0;
 
     for id in ids {
         let id = id.to_string();
-        let args = ["run", "rerun", id.as_str(), "--failed"];
+        let args = [
+            "run",
+            "rerun",
+            id.as_str(),
+            "--failed",
+            "--repo",
+            scope.repo,
+        ];
 
-        if let Err(failure) = gh_write(dir, &args, None, GH_DEADLINE).await {
+        if let Err(failure) = gh_write(scope.dir, &args, None, GH_DEADLINE).await {
             return (started, Err(failure));
         }
 

@@ -70,6 +70,9 @@ pub fn command(tool: Tool, dir: &Path, args: &[&str]) -> Command {
         .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GH_PROMPT_DISABLED", "1")
         .env("LC_ALL", "C")
+        /* flags name the repo, never the environment */
+        .env_remove("GH_REPO")
+        .env_remove("GH_HOST")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
