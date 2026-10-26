@@ -2,11 +2,12 @@ import { useMemo, useState, type ReactElement } from "react";
 
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ShareActions } from "./share-actions.tsx";
-import type { ShareTheme } from "./share-html.ts";
+import type { ShareTheme } from "./share-html-style.ts";
 import { ShareOptionsForm } from "./share-options-form.tsx";
 import { defaultOptions, rangeProblem, type ShareOptions } from "./share-options.ts";
 import { SharePreview } from "./share-preview.tsx";
 import { readShareTheme, resolveInPage } from "./share-theme.ts";
+import { useHtmlRenderer } from "./use-html-renderer.ts";
 import { useShareExport } from "./use-share-export.ts";
 import { useShareTurns } from "./use-share-turns.ts";
 import "../styles/share.css";
@@ -30,6 +31,7 @@ export function ShareDialog(props: {
   const turns = useShareTurns(props.envKey, props.conversationId);
   const { view, fetchFull } = useShareExport(props.envKey, props.conversationId, options);
   const theme = useMemo(() => currentTheme(), []);
+  const renderer = useHtmlRenderer(options.format === "html");
   const ready = view.kind === "ready" && rangeProblem(options.range) === null;
 
   return (
@@ -40,7 +42,7 @@ export function ShareDialog(props: {
           are hidden.
         </p>
         <ShareOptionsForm options={options} turns={turns} onChange={setOptions} />
-        <SharePreview view={view} theme={theme} />
+        <SharePreview view={view} theme={theme} renderer={renderer} />
         <p className="share-note">Check the preview: hiding values is best effort.</p>
         <ShareActions format={options.format} theme={theme} ready={ready} fetchFull={fetchFull} />
       </div>

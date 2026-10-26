@@ -1,10 +1,13 @@
 import { execFile } from "node:child_process";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
+import { gzipSync } from "node:zlib";
 
 import { call } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
+import { firstLoadFiles } from "./bench-rich-bundle.ts";
 import { REPO_ROOT } from "./bench-entry.ts";
 import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import type { ShareSizes } from "./bench-sizes-share.ts";
@@ -21,7 +24,17 @@ export type ShareResult = {
   exportBytes: number;
   storedBytes: number;
   redactMs: number;
+  /* the lazy dialog chunk, and whether the first load carries any of it */
+  chunkGzipBytes: number;
+  /* the page builder, with the Markdown parser, loads on the first HTML preview */
+  builderGzipBytes: number;
+  firstLoadHasDialog: boolean;
 };
+
+/* a sentence only the dialog's code carries */
+const DIALOG_MARKER = "hiding values is best effort";
+const CHUNK_FILE = /^share-dialog-[\w-]+\.js$/;
+const BUILDER_FILE = /^share-html-[\w-]+\.js$/;
 
 function shareBody(preview: boolean): Record<string, unknown> {
   return {
@@ -146,6 +159,28 @@ async function redactMs(): Promise<number> {
   return Number(found);
 }
 
+async function bundleOf(
+  webDir: string,
+): Promise<Pick<ShareResult, "chunkGzipBytes" | "builderGzipBytes" | "firstLoadHasDialog">> {
+  const assets = join(webDir, "assets");
+  const names = await readdir(assets);
+  const chunk = names.find((name) => CHUNK_FILE.test(name));
+  const builder = names.find((name) => BUILDER_FILE.test(name));
+
+  if (chunk === undefined || builder === undefined) {
+    throw new Error("the build has no share chunks; run pnpm build in apps/web");
+  }
+
+  const first = firstLoadFiles(await readFile(join(webDir, "index.html"), "utf8"));
+  const texts = await Promise.all(first.map((file) => readFile(join(webDir, file), "utf8")));
+
+  return {
+    chunkGzipBytes: gzipSync(await readFile(join(assets, chunk))).length,
+    builderGzipBytes: gzipSync(await readFile(join(assets, builder))).length,
+    firstLoadHasDialog: texts.some((text) => text.includes(DIALOG_MARKER)),
+  };
+}
+
 export async function runShare(artifacts: Artifacts, sizes: ShareSizes): Promise<ShareResult> {
   const previewMs = await previewSamples(artifacts, sizes);
   const exported = await exportSamples(artifacts, sizes);
@@ -156,5 +191,6 @@ export async function runShare(artifacts: Artifacts, sizes: ShareSizes): Promise
     exportBlocks: sizes.exportBlocks,
     ...exported,
     redactMs: await redactMs(),
+    ...(await bundleOf(artifacts.webDir)),
   };
 }

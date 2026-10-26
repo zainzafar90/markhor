@@ -1,4 +1,4 @@
-import { mib, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
+import { kib, mib, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 import type { ShareResult } from "./scenario-share.ts";
@@ -6,6 +6,7 @@ import type { ShareResult } from "./scenario-share.ts";
 const PREVIEW_MS = 500;
 const EXPORT_MS = 1_500;
 const REDACT_MS = 50;
+const CHUNK_GZIP_LIMIT = 20 * 1024;
 /* headings and quote marks on top of the stored text */
 const OVERHEAD_LIMIT = 1.05;
 
@@ -44,6 +45,22 @@ export function shareGates(result: ShareResult): Gate[] {
       result.redactMs,
       result.redactMs <= REDACT_MS,
     ),
+    once(
+      "S55",
+      "Share dialog chunk, gzip",
+      "≤ 20 KiB",
+      kib(result.chunkGzipBytes),
+      result.chunkGzipBytes,
+      result.chunkGzipBytes <= CHUNK_GZIP_LIMIT,
+    ),
+    once(
+      "S55",
+      "Share dialog code in the first load",
+      "none (0 cost when unused)",
+      result.firstLoadHasDialog ? "present" : "none",
+      Number(result.firstLoadHasDialog),
+      !result.firstLoadHasDialog,
+    ),
   ];
 }
 
@@ -56,9 +73,13 @@ export function shareNotes(result: ShareResult): Note[] {
     },
     {
       scenario: "S55",
+      name: "Page builder chunk, gzip",
+      value: `${kib(result.builderGzipBytes)}, loaded on the first HTML preview (it holds the Markdown parser)`,
+    },
+    {
+      scenario: "S55",
       name: "Not measured here",
-      value:
-        "the dialog's lazy chunk (bundle report) and the page's HTML build need a browser or a node test run",
+      value: "the page's HTML build is covered by node tests, not timed here",
     },
     {
       scenario: "S55",

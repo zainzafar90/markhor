@@ -13,6 +13,9 @@ function measured(overrides: Partial<ShareResult> = {}): ShareResult {
     exportBytes: 10_300_000,
     storedBytes: 10_000_000,
     redactMs: 20,
+    chunkGzipBytes: 9_000,
+    builderGzipBytes: 42_000,
+    firstLoadHasDialog: false,
     ...overrides,
   };
 }
@@ -53,5 +56,15 @@ describe("share gates", () => {
 
   it("fail slow redaction", () => {
     assert.deepEqual(failing({ redactMs: 90 }), ["Redaction of 1 MiB of text"]);
+  });
+
+  it("fail a dialog chunk past 20 KiB gzip", () => {
+    assert.deepEqual(failing({ chunkGzipBytes: 21_000 }), ["Share dialog chunk, gzip"]);
+  });
+
+  it("fail dialog code that landed in the first load", () => {
+    assert.deepEqual(failing({ firstLoadHasDialog: true }), [
+      "Share dialog code in the first load",
+    ]);
   });
 });

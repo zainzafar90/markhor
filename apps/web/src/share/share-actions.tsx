@@ -4,8 +4,9 @@ import type { ShareFormat } from "../contract/share-contract.ts";
 import { copyLabel } from "../markdown/markdown-copy.ts";
 import { copyText } from "../ui/browser-copy.ts";
 import { buildShareFile, type ShareFile } from "./share-file.ts";
-import type { ShareTheme } from "./share-html.ts";
+import type { ShareTheme } from "./share-html-style.ts";
 import { canShareFile, downloadShareFile, shareFileSheet, type SaveOutcome } from "./share-save.ts";
+import { loadHtmlRenderer } from "./use-html-renderer.ts";
 import type { FullExport } from "./use-share-export.ts";
 
 type Status =
@@ -63,7 +64,8 @@ export function ShareActions(props: {
       return;
     }
 
-    const built = buildShareFile(full.result, props.format, props.theme);
+    const html = props.format === "html" ? await loadHtmlRenderer() : null;
+    const built = buildShareFile(full.result, props.format, props.theme, html);
 
     setStatus(
       built.kind === "ok"
