@@ -1,4 +1,4 @@
-import { readExact, readOptionalFlag, readUuid } from "./contract-reader.ts";
+import { readExact, readUuid } from "./contract-reader.ts";
 import { readFileHash } from "./folder-files-contract.ts";
 
 /* stale hash is file_conflict unless confirmed */
@@ -17,22 +17,6 @@ export type FileWriteReply = {
 };
 
 export type FileSaved = { path: string; hash: string; size: number };
-
-export function readFileWriteRequest(value: unknown): FileWriteRequest {
-  const request = readExact(
-    value,
-    "file_write",
-    ["path", "text", "expected_hash"],
-    ["overwrite_confirmed"],
-  );
-
-  return {
-    path: request.str("path"),
-    text: request.str("text"),
-    expected_hash: readFileHash(request.str("expected_hash"), "file_write.expected_hash"),
-    overwrite_confirmed: readOptionalFlag(request, "overwrite_confirmed"),
-  };
-}
 
 export function readFileWriteReply(value: unknown): FileWriteReply {
   const reply = readExact(value, "file_write_reply", ["environment_id", "path", "hash", "size"]);
@@ -58,10 +42,6 @@ export function readFileSaved(value: unknown, path: string): FileSaved {
 export type FileEditsSettings = { enabled: boolean };
 
 export type FileEditsReply = { environment_id: string; enabled: boolean };
-
-export function readFileEditsSettings(value: unknown): FileEditsSettings {
-  return { enabled: readExact(value, "file_edits", ["enabled"]).bool("enabled") };
-}
 
 export function readFileEditsReply(value: unknown): FileEditsReply {
   const reply = readExact(value, "file_edits_reply", ["environment_id", "enabled"]);
