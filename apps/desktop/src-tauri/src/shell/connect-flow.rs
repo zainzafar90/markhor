@@ -124,7 +124,11 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .permission("allow-dictation-stop")
         .permission("allow-dictation-cancel")
         .permission("allow-dictation-languages")
-        .permission("allow-dictation-open-settings");
+        .permission("allow-dictation-open-settings")
+        .permission("allow-speech-speak")
+        .permission("allow-speech-pause")
+        .permission("allow-speech-resume")
+        .permission("allow-speech-stop");
 
     app.add_capability(capability)
         .map_err(|error| format!("cannot allow {origin} to report: {error}"))?;

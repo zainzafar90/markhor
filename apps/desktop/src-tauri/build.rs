@@ -11,6 +11,10 @@ fn main() {
         "dictation_cancel",
         "dictation_languages",
         "dictation_open_settings",
+        "speech_speak",
+        "speech_pause",
+        "speech_resume",
+        "speech_stop",
     ]);
 
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))
