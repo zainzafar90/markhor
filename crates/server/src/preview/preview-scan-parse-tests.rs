@@ -54,7 +54,23 @@ fn the_environment_is_read_after_the_arguments_and_stops_at_the_gap() {
 }
 
 #[test]
+fn the_arguments_come_before_the_environment_in_order() {
+    let buffer = procargs(
+        3,
+        "/usr/bin/node",
+        &["node", "server.js", "--port=3000"],
+        &["PATH=/bin"],
+    );
+
+    assert_eq!(
+        procargs_arguments(&buffer).unwrap(),
+        ["node", "server.js", "--port=3000"]
+    );
+}
+
+#[test]
 fn a_truncated_procargs_buffer_gives_no_environment() {
+    assert_eq!(procargs_arguments(&[1, 0]), None);
     assert_eq!(procargs_environment(&[1, 0]), None);
     assert_eq!(procargs_environment(&5i32.to_ne_bytes()), None);
 }

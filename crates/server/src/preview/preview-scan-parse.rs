@@ -51,7 +51,7 @@ fn proc_v6(host: &str) -> Option<Ipv6Addr> {
 
 /* after zeron discovery.rs procargs reader */
 #[cfg(any(target_os = "macos", test))]
-pub fn procargs_environment(buffer: &[u8]) -> Option<Vec<u8>> {
+fn procargs_entries(buffer: &[u8]) -> Option<(usize, impl Iterator<Item = &[u8]>)> {
     let argc = i32::from_ne_bytes(buffer.get(..4)?.try_into().ok()?);
     let rest = buffer.get(4..)?;
     let rest = &rest[rest.iter().position(|byte| *byte == 0)?..];
@@ -59,9 +59,18 @@ pub fn procargs_environment(buffer: &[u8]) -> Option<Vec<u8>> {
         .iter()
         .position(|byte| *byte != 0)
         .unwrap_or(rest.len())..];
-    let mut entries = rest.split(|byte| *byte == 0);
 
-    for _ in 0..argc.max(0) {
+    Some((
+        usize::try_from(argc.max(0)).ok()?,
+        rest.split(|byte| *byte == 0),
+    ))
+}
+
+#[cfg(any(target_os = "macos", test))]
+pub fn procargs_environment(buffer: &[u8]) -> Option<Vec<u8>> {
+    let (argc, mut entries) = procargs_entries(buffer)?;
+
+    for _ in 0..argc {
         entries.next()?;
     }
 
@@ -73,6 +82,19 @@ pub fn procargs_environment(buffer: &[u8]) -> Option<Vec<u8>> {
     }
 
     Some(environment)
+}
+
+#[cfg(any(target_os = "macos", test))]
+pub fn procargs_arguments(buffer: &[u8]) -> Option<Vec<String>> {
+    let (argc, mut entries) = procargs_entries(buffer)?;
+
+    (0..argc)
+        .map(|_| {
+            entries
+                .next()
+                .map(|entry| String::from_utf8_lossy(entry).into_owned())
+        })
+        .collect()
 }
 
 pub fn origin_in(environment: &[u8]) -> Option<String> {

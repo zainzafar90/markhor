@@ -5,115 +5,93 @@ use std::time::Duration;
 use tokio::process::Command;
 
 use crate::preview::scan_netstat::parse_netstat;
-use crate::preview::scan_parse::procargs_environment;
+use crate::preview::scan_parse::{procargs_arguments, procargs_environment};
 use crate::preview::scan_table::{Process, Table};
 
-const TOOL_LIMIT: Duration = Duration::from_secs(5);
+const NETSTAT_LIMIT: Duration = Duration::from_secs(5);
+const MAX_DEPTH: usize = 64;
 
-/* ps exits 1 when pids vanish */
-async fn run(program: &str, args: &[&str]) -> Result<Vec<u8>, String> {
-    let mut command = Command::new(program);
+async fn netstat() -> Result<String, String> {
+    let mut command = Command::new("/usr/sbin/netstat");
 
     command
-        .args(args)
+        .args(["-anv", "-p", "tcp"])
         .env("LC_ALL", "C")
         .stdin(Stdio::null())
         .stderr(Stdio::null())
         .kill_on_drop(true);
 
-    let output = tokio::time::timeout(TOOL_LIMIT, command.output())
+    let output = tokio::time::timeout(NETSTAT_LIMIT, command.output())
         .await
-        .map_err(|_| format!("{program} did not finish in {TOOL_LIMIT:?}"))?
-        .map_err(|error| format!("cannot run {program}: {error}"))?;
+        .map_err(|_| format!("netstat did not finish in {NETSTAT_LIMIT:?}"))?
+        .map_err(|error| format!("cannot run netstat: {error}"))?;
 
-    Ok(output.stdout)
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
 pub async fn read_table() -> Result<Table, String> {
-    let netstat = run("/usr/sbin/netstat", &["-anv", "-p", "tcp"]).await?;
-    let sockets = parse_netstat(&String::from_utf8_lossy(&netstat))?;
+    let sockets = parse_netstat(&netstat().await?)?;
+    let uid = unsafe { libc::geteuid() };
+    let mut processes = HashMap::new();
 
-    if sockets.is_empty() {
-        return Ok(Table::default());
-    }
-
-    let tree = run("/bin/ps", &["-axo", "pid=,ppid=,uid="]).await?;
-    let mut processes = parse_tree(&String::from_utf8_lossy(&tree), unsafe { libc::geteuid() });
-    let mut pids: Vec<u32> = sockets
-        .iter()
-        .map(|row| row.pid)
-        .filter(|pid| processes.contains_key(pid))
-        .collect();
-
-    pids.sort_unstable();
-    pids.dedup();
-
-    if !pids.is_empty() {
-        let list = pids
-            .iter()
-            .map(u32::to_string)
-            .collect::<Vec<_>>()
-            .join(",");
-        let detail = run("/bin/ps", &["-o", "pid=,lstart=,command=", "-p", &list]).await?;
-
-        add_detail(&mut processes, &String::from_utf8_lossy(&detail));
+    for row in &sockets {
+        learn(&mut processes, row.pid, uid);
     }
 
     Ok(Table { processes, sockets })
 }
 
-fn parse_tree(listing: &str, uid: u32) -> HashMap<u32, Process> {
-    let mut processes = HashMap::new();
+/* ancestors keep only their parent link */
+fn learn(processes: &mut HashMap<u32, Process>, listener: u32, uid: u32) {
+    let mut at = listener;
 
-    for line in listing.lines() {
-        let parts: Vec<&str> = line.split_whitespace().collect();
-        let [pid, parent, owner] = parts.as_slice() else {
-            continue;
-        };
-        let (Ok(pid), Ok(parent), Ok(owner)) = (
-            pid.parse::<u32>(),
-            parent.parse::<u32>(),
-            owner.parse::<u32>(),
-        ) else {
-            continue;
-        };
-
-        /* another user's process is never read */
-        if owner == uid {
-            processes.insert(
-                pid,
-                Process {
-                    parent,
-                    start: String::new(),
-                    args: Vec::new(),
-                },
-            );
-        }
-    }
-
-    processes
-}
-
-fn add_detail(processes: &mut HashMap<u32, Process>, listing: &str) {
-    for line in listing.lines() {
-        let parts: Vec<&str> = line.split_whitespace().collect();
-
-        if parts.len() < 7 {
-            continue;
+    for depth in 0..MAX_DEPTH {
+        if at <= 1 || (depth > 0 && processes.contains_key(&at)) {
+            return;
         }
 
-        let Ok(pid) = parts[0].parse::<u32>() else {
-            continue;
+        let Some(info) = bsd_info(at).filter(|info| info.pbi_uid == uid) else {
+            return;
+        };
+        let args = match depth {
+            0 => arguments_of(at),
+            _ => Vec::new(),
         };
 
-        if let Some(process) = processes.get_mut(&pid) {
-            process.start = parts[1..6].join(" ");
-            process.args = parts[6..].iter().map(|part| (*part).to_owned()).collect();
+        processes.insert(
+            at,
+            Process {
+                parent: info.pbi_ppid,
+                start: format!("{}.{:06}", info.pbi_start_tvsec, info.pbi_start_tvusec),
+                args,
+            },
+        );
+
+        if info.pbi_ppid == at {
+            return;
         }
+
+        at = info.pbi_ppid;
     }
 }
 
-pub fn read_environment(pid: u32) -> Option<Vec<u8>> {
+fn bsd_info(pid: u32) -> Option<libc::proc_bsdinfo> {
+    let mut info: libc::proc_bsdinfo = unsafe { std::mem::zeroed() };
+    let size = libc::c_int::try_from(std::mem::size_of::<libc::proc_bsdinfo>()).ok()?;
+    let got = unsafe {
+        libc::proc_pidinfo(
+            libc::c_int::try_from(pid).ok()?,
+            libc::PROC_PIDTBSDINFO,
+            0,
+            (&raw mut info).cast(),
+            size,
+        )
+    };
+
+    (got == size).then_some(info)
+}
+
+fn read_procargs(pid: u32) -> Option<Vec<u8>> {
     let mut argmax: libc::c_int = 0;
     let mut size = std::mem::size_of::<libc::c_int>();
     let mut mib = [libc::CTL_KERN, libc::KERN_ARGMAX];
@@ -155,7 +133,17 @@ pub fn read_environment(pid: u32) -> Option<Vec<u8>> {
     }
 
     buffer.truncate(size);
-    procargs_environment(&buffer)
+    Some(buffer)
+}
+
+fn arguments_of(pid: u32) -> Vec<String> {
+    read_procargs(pid)
+        .and_then(|buffer| procargs_arguments(&buffer))
+        .unwrap_or_default()
+}
+
+pub fn read_environment(pid: u32) -> Option<Vec<u8>> {
+    procargs_environment(&read_procargs(pid)?)
 }
 
 #[cfg(test)]
