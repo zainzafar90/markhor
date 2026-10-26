@@ -79,7 +79,8 @@ function blockWithTail(block: MdBlock, tail: string, context: TailContext): MdBl
       /* rows wait for the next parse */
       return [block];
     }
-    case "blockquote": {
+    case "blockquote":
+    case "callout": {
       return [{ ...block, children: joinTail(block.children, tail, context) }];
     }
     case "list": {
