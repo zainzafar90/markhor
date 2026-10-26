@@ -46,3 +46,7 @@ Not put to Zain separately; taken from the wave 4 index picks so wave 4 can buil
 | 25 | 4 | Single-dollar math | Off by default, with a setting |
 | 26 | 4 | PR review drafts | Stored by the Zenro server, one table |
 | 27 | 4 | Delete in the file tree | Left out of wave 4 (agent or wave 5 terminal; checkpoints cover agent turns) |
+
+| # | Wave | Question | Decision |
+|---|---|---|---|
+| 28 | 4 | Diagram engine after S33 (main-thread tasks of 52-85 ms vs 50 ms) | Keep Mermaid. Switch to Zeron's WASM renderer only if diagrams feel slow in real use (Zain, 2026-10-26) |
