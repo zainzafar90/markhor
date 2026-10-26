@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import { CaretIcon } from "../art/icon.tsx";
 import { ENV_STATUS_LABEL } from "../environments/environment-status.ts";
+import { FanOutGroupRow } from "../fan-out/fan-out-group-row.tsx";
 import { ChatRowLine } from "./chat-row-line.tsx";
 import { ProjectHeading } from "./project-heading.tsx";
 import { useSidebarActions } from "./sidebar-actions.ts";
@@ -98,6 +99,9 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
     }
     case "row": {
       return <ChatRowLine row={item.row} nested={item.nested} />;
+    }
+    case "group": {
+      return <FanOutGroupRow item={item} />;
     }
     case "settled":
     case "snoozed": {

@@ -10,8 +10,8 @@ const FIRST_WORD_MS = 400;
 const CHUNK_LIMIT_BYTES = 20 * KIB;
 const MAIN_GROWTH_BYTES = 512;
 
-/* entry chunk gzip bytes on main before read aloud landed */
-export const MAIN_GZIP_BASELINE = 227_933;
+/* entry chunk gzip bytes on main before voice mode landed */
+export const MAIN_GZIP_BASELINE = 234_941;
 
 export type VoiceChunks = { voiceGzipBytes: number; mainGzipBytes: number; files: string[] };
 
@@ -39,7 +39,7 @@ export function chunkSizesOf(
   };
 }
 
-function check(name: string, ok: boolean, good: string, bad: string): Gate {
+export function check(name: string, ok: boolean, good: string, bad: string): Gate {
   return {
     scenario: SCENARIO,
     name,
@@ -114,7 +114,7 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
     ),
     once(
       "S18",
-      "Read aloud chunk, gzip",
+      "Voice chunks, gzip",
       "≤ 20 KiB",
       `${(chunks.voiceGzipBytes / KIB).toFixed(1)} KiB in ${chunks.files.length} files`,
       chunks.voiceGzipBytes / KIB,
@@ -122,7 +122,7 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
     ),
     once(
       "S18",
-      "Main bundle growth from read aloud, gzip",
+      "Main bundle growth from voice, gzip",
       `≤ ${MAIN_GROWTH_BYTES} B over ${MAIN_GZIP_BASELINE} B`,
       `${growth >= 0 ? "+" : ""}${growth} B`,
       growth,

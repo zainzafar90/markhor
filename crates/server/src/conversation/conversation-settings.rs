@@ -15,6 +15,7 @@ use crate::conversation::settings_values::{
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
+use crate::store::open::EnvironmentMeta;
 
 const MAX_MODEL_LEN: usize = 128;
 
@@ -112,50 +113,58 @@ pub async fn change_settings(
     conversation_id: ConversationId,
     body: ChatSettings,
 ) -> Result<ChatSettingsReply, OpError> {
-    let wanted = requested(&body)?;
     let meta = store.meta();
 
     store
-        .write(move |tx| {
-            let stored = stored_settings(tx, conversation_id)?;
-            let next = merged(&stored.current, &wanted);
-            let replayed = stored.current == next;
-            let mut revision = stored.revision;
-
-            if !replayed {
-                check_controls(stored.harness, next.permission_mode, next.plan)?;
-                check_revision(
-                    tx,
-                    conversation_id,
-                    body.expected_settings_revision,
-                    &stored,
-                    &next,
-                )?;
-                save(tx, conversation_id, &next)?;
-
-                let event = Event::ConversationSettingsChanged {
-                    subagents: next.subagents,
-                    default_model: next.default_model.clone(),
-                    permission_mode: next.permission_mode,
-                    plan: next.plan,
-                    effort: next.effort.clone(),
-                };
-
-                revision = append(tx, meta, &now(tx)?, chat_event(conversation_id, event))?.seq;
-            }
-
-            Ok(ChatSettingsReply {
-                environment_id: meta.environment_id,
-                replayed,
-                conversation_id,
-                subagents: next.subagents,
-                default_model: next.default_model,
-                permission_mode: next.permission_mode,
-                plan: next.plan,
-                effort: next.effort,
-                settings_revision: revision,
-                uncached_reread: !replayed && stored.started,
-            })
-        })
+        .write(move |tx| apply_settings(tx, meta, conversation_id, &body))
         .await
+}
+
+/* in the caller's transaction; never commits */
+pub fn apply_settings(
+    tx: &Connection,
+    meta: EnvironmentMeta,
+    conversation_id: ConversationId,
+    body: &ChatSettings,
+) -> Result<ChatSettingsReply, OpError> {
+    let wanted = requested(body)?;
+    let stored = stored_settings(tx, conversation_id)?;
+    let next = merged(&stored.current, &wanted);
+    let replayed = stored.current == next;
+    let mut revision = stored.revision;
+
+    if !replayed {
+        check_controls(stored.harness, next.permission_mode, next.plan)?;
+        check_revision(
+            tx,
+            conversation_id,
+            body.expected_settings_revision,
+            &stored,
+            &next,
+        )?;
+        save(tx, conversation_id, &next)?;
+
+        let event = Event::ConversationSettingsChanged {
+            subagents: next.subagents,
+            default_model: next.default_model.clone(),
+            permission_mode: next.permission_mode,
+            plan: next.plan,
+            effort: next.effort.clone(),
+        };
+
+        revision = append(tx, meta, &now(tx)?, chat_event(conversation_id, event))?.seq;
+    }
+
+    Ok(ChatSettingsReply {
+        environment_id: meta.environment_id,
+        replayed,
+        conversation_id,
+        subagents: next.subagents,
+        default_model: next.default_model,
+        permission_mode: next.permission_mode,
+        plan: next.plan,
+        effort: next.effort,
+        settings_revision: revision,
+        uncached_reread: !replayed && stored.started,
+    })
 }

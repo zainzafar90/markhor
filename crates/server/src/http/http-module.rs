@@ -10,6 +10,8 @@ pub mod checkpoint_routes;
 pub mod error;
 #[path = "event-stream.rs"]
 pub mod event_stream;
+#[path = "fan-out-routes.rs"]
+pub mod fan_out_routes;
 #[path = "favourite-routes.rs"]
 pub mod favourite_routes;
 #[path = "file-listing-view.rs"]

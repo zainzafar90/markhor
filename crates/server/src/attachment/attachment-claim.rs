@@ -10,6 +10,7 @@ use zenro_contract::ids::{CommandId, ConversationId};
 use zenro_contract::turn_input::TurnImage;
 
 use crate::attachment::files::AttachmentDir;
+use crate::attachment::link::{claim_link, has_link, linked_claimed_by};
 use crate::attachment::row::{claim, claimed_by, load};
 use crate::op_error::OpError;
 
@@ -41,18 +42,21 @@ pub fn claim_attachments(
             )));
         };
         let name = &row.reference.name;
+        let linked = row.conversation_id != conversation_id;
+
+        if linked && !has_link(tx, *id, conversation_id)? {
+            return Err(OpError::invalid(format!("{name} belongs to another chat")));
+        }
 
         match row.state {
-            _ if row.conversation_id != conversation_id => {
-                return Err(OpError::invalid(format!("{name} belongs to another chat")));
-            }
             UploadState::Uploading => {
                 return Err(OpError::invalid(format!("{name} is still uploading")));
             }
-            UploadState::Claimed => {
+            UploadState::Claimed if !linked => {
                 return Err(OpError::invalid(format!("{name} was already sent")));
             }
-            UploadState::Ready => {}
+            /* the owner's own send may come first */
+            UploadState::Claimed | UploadState::Ready => {}
         }
 
         total += row.reference.size;
@@ -66,7 +70,17 @@ pub fn claim_attachments(
 
         let as_file = body.images_as_files && row.reference.kind == AttachmentKind::Image;
 
-        if !claim(tx, *id, body.command_id, position, as_file)? {
+        let claimed = if linked {
+            claim_link(tx, *id, conversation_id, body.command_id, position, as_file)?
+        } else {
+            claim(tx, *id, body.command_id, position, as_file)?
+        };
+
+        if !claimed && linked {
+            return Err(OpError::invalid(format!("{name} was already sent")));
+        }
+
+        if !claimed {
             return Err(OpError::invalid(format!("{name} changed while sending")));
         }
 
@@ -88,7 +102,9 @@ pub fn turn_files(
     dir: &AttachmentDir,
     command_id: CommandId,
 ) -> Result<TurnFiles, OpError> {
-    let rows = claimed_by(conn, command_id)?;
+    let mut rows = claimed_by(conn, command_id)?;
+
+    rows.extend(linked_claimed_by(conn, command_id)?);
     let mut files = TurnFiles {
         all_images: rows
             .iter()

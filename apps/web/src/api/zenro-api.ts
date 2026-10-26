@@ -27,6 +27,7 @@ import type { SearchResults } from "../contract/search-contract.ts";
 import type { AttachmentApi } from "../attachments/attachment-api.ts";
 import type { AgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
 import type { StashApi } from "../composer/stash/stash-api.ts";
+import type { ChatGroupApi } from "../fan-out/fan-out-api.ts";
 import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { FindApi } from "../find/find-api.ts";
@@ -65,6 +66,7 @@ export type StopStream = () => void;
 export type ZenroApi = WorkspaceApi &
   UsageApi &
   ScheduleApi &
+  ChatGroupApi &
   WarmApi &
   PrApi &
   PrWriteApi &

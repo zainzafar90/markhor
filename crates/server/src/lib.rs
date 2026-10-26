@@ -1,9 +1,7 @@
 #[path = "access/access-module.rs"]
 mod access;
-
 #[path = "approval/approval-module.rs"]
 mod approval;
-
 #[path = "attachment/attachment-module.rs"]
 mod attachment;
 
@@ -38,6 +36,8 @@ mod history {
     pub mod block_write;
 }
 
+#[path = "fan-out/fan-out-module.rs"]
+mod fan_out;
 #[path = "files/folder-files-module.rs"]
 mod files;
 

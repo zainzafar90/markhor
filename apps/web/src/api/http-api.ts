@@ -23,6 +23,7 @@ import {
 import { createHttpAttachmentApi } from "../attachments/attachment-api.ts";
 import { createHttpAgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
 import { createHttpStashApi } from "../composer/stash/stash-api.ts";
+import { createHttpChatGroupApi } from "../fan-out/fan-out-api.ts";
 import { createHttpFileEditorApi } from "../file-editor/file-editor-api.ts";
 import { createHttpFilesApi } from "../files/files-api.ts";
 import { createHttpFindApi } from "../find/find-api.ts";
@@ -55,6 +56,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpWorkspaceApi(call),
     ...createHttpUsageApi(call),
     ...createHttpScheduleApi(call),
+    ...createHttpChatGroupApi(call),
     ...createHttpWarmApi(call),
     ...createHttpPrApi(call),
     ...createHttpPrWriteApi(call),

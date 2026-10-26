@@ -1,0 +1,5 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "error": "group_id_conflict",
+  "message": "group_id was already used with a different request"
+}

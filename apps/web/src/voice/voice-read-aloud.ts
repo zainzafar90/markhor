@@ -5,7 +5,7 @@ import { createReader } from "./voice-reader.ts";
 import type { ReadOwner } from "./voice-reader-types.ts";
 import { settledDocument } from "./voice-reply-docs.ts";
 import { replyBlocks } from "./voice-reply-source.ts";
-import { speakableBlock, speakableReply } from "./voice-speakable.ts";
+import { speakableBlock, speakableReply, type Segment } from "./voice-speakable.ts";
 import { highlightReading } from "./voice-reading-highlight.ts";
 import { currentSpeed } from "./voice-speed-store.ts";
 import { pickSynthesizer } from "./voice-synth-source.ts";
@@ -38,28 +38,31 @@ function watch(store: TranscriptStore, owner: ReadOwner): void {
   });
 }
 
+export async function replySegments(store: TranscriptStore, runId: string): Promise<Segment[]> {
+  const blocks = replyBlocks(store.blocks, runId);
+  const parts = await Promise.all(
+    blocks.map(async (block) =>
+      speakableBlock(await settledDocument(`voice:${block.block_id}`, block.text), block.block_id),
+    ),
+  );
+
+  return speakableReply(parts);
+}
+
 /* reads one finished run's reply; a newer click wins over a slow one */
 export async function readReply(store: TranscriptStore, runId: string): Promise<void> {
   const owner: ReadOwner = { conversationId: store.conversationId, runId };
   const mine = (latest += 1);
 
   try {
-    const blocks = replyBlocks(store.blocks, runId);
-    const parts = await Promise.all(
-      blocks.map(async (block) =>
-        speakableBlock(
-          await settledDocument(`voice:${block.block_id}`, block.text),
-          block.block_id,
-        ),
-      ),
-    );
+    const segments = await replySegments(store, runId);
 
     if (mine !== latest) {
       return;
     }
 
     watch(store, owner);
-    reader.start(owner, speakableReply(parts));
+    reader.start(owner, segments);
   } catch (error) {
     if (mine === latest) {
       reader.fail(owner, error instanceof Error ? error.message : "Could not read this reply");
