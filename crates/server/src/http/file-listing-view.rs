@@ -6,7 +6,7 @@ use zenro_contract::ids::EnvironmentId;
 
 use crate::files::list::Listing;
 
-/* wire shape of FolderFiles, paths read from the cached listing */
+/* same wire shape as FolderFiles */
 pub struct FolderFilesView {
     pub environment_id: EnvironmentId,
     pub root: String,

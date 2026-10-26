@@ -23,7 +23,7 @@ pub async fn read_list(
     let (login, held) = (login?, held?);
     let (rows, next_cursor) = page_of(&held.rows, cursor, &login)?;
 
-    /* rows of another repo are never shown as this one's */
+    /* never show another repo's rows */
     if repo_of_rows(&held.rows).is_some_and(|repo| !repo.eq_ignore_ascii_case(scope.repo)) {
         return Err(unreadable("pr list", "answered for another repository"));
     }
@@ -35,7 +35,6 @@ pub async fn read_list(
     })
 }
 
-/* gh runs again only for pages past the held rows */
 async fn held_rows(
     scope: Scope<'_>,
     caches: &PrCaches,

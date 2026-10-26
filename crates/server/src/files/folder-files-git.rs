@@ -108,7 +108,6 @@ async fn bounded_output(mut stdout: impl AsyncRead + Unpin) -> std::io::Result<(
     }
 }
 
-/* bytes to keep, and their NULs, stopping at the last allowed NUL */
 fn within_budget(window: &[u8], nul_budget: usize) -> (usize, usize) {
     let nuls = window.iter().filter(|byte| **byte == 0).count();
 

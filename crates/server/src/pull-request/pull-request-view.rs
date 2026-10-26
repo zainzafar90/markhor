@@ -57,7 +57,7 @@ pub async fn read_header(scope: Scope<'_>, number: u64) -> Result<PrHeader, PrFa
     let text = read_text(scope.dir, &args, JSON_CAP).await?;
     let header = parse_header(&text, number)?;
 
-    /* the reply must belong to the repo we asked about */
+    /* reply must match the asked repo */
     if !header.repo.eq_ignore_ascii_case(scope.repo) {
         return Err(unreadable("pr view", "answered for another repository"));
     }

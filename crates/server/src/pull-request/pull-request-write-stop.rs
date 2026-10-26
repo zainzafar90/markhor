@@ -3,7 +3,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::op_error::OpError;
 
-/* a refusal costs nothing; a gh failure may need the PR checked */
+/* refusal is free; gh failure needs checking */
 #[derive(Debug)]
 pub enum WriteStop {
     Refused(OpError),
@@ -37,7 +37,7 @@ pub fn require_head(live: &str, seen: &str) -> Result<(), OpError> {
     Err(head_moved())
 }
 
-/* a write says what is unknown, never "could not be read" */
+/* writes report unknown outcomes, never unreadable */
 pub fn write_message(class: PrFailureClass) -> Option<&'static str> {
     match class {
         PrFailureClass::GhUnreachable => {

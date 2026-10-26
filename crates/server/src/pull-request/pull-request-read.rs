@@ -116,7 +116,7 @@ impl Reader<'_> {
         })
     }
 
-    /* checks and files only show for the header's head */
+    /* sections must match the header's head */
     async fn agree(
         &self,
         number: u64,

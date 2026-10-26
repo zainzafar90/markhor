@@ -30,7 +30,6 @@ pub struct HeldRows {
 }
 
 impl HeldRows {
-    /* a page needs rows past its cursor, unless gh ran out */
     pub fn covers(&self, cursor: usize) -> bool {
         self.complete || self.rows.len() >= fetch_limit(cursor)
     }
@@ -65,7 +64,7 @@ impl Default for PrCaches {
 }
 
 impl PrCaches {
-    /* after a write: only what it changed asks gh again */
+    /* forget only the written parts */
     pub fn forget_parts(&self, scope: Scope<'_>, number: u64, parts: &[PrPart]) {
         let key = scope.key(number);
 

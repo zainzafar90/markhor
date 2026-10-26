@@ -32,7 +32,6 @@ impl ReadParams {
     }
 }
 
-/* the project's folder and the repo its own remote names */
 pub struct ProjectScope {
     pub id: ProjectId,
     pub dir: PathBuf,

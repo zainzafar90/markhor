@@ -23,7 +23,7 @@ pub fn is_signed_out(stderr: &str) -> bool {
     SIGNED_OUT.iter().any(|needle| text.contains(needle))
 }
 
-/* names the machine, since gh login is per host */
+/* gh login is per host */
 pub fn signed_out_message() -> String {
     format!(
         "gh is not signed in on {}; run gh auth login there",

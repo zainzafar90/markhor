@@ -1,4 +1,4 @@
-/* the path after an exact github.com host, or none */
+/* exact github.com host only */
 pub fn path_on_github(url: &str) -> Option<&str> {
     let on_github = |authority: &str| {
         authority
