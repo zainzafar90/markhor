@@ -9,7 +9,9 @@ use axum::http::HeaderValue;
 use zenro_adapter_fake::FakeAdapter;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
+use zenro_server::{
+    Adapters, AgentCliConfig, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server,
+};
 
 use crate::support::client::Client;
 
@@ -49,6 +51,31 @@ impl TestServer {
             web_dir,
             RECONCILE_TIMEOUT,
             false,
+            AgentCliConfig::from_process(),
+        )
+    }
+
+    /* the fakes stand in for harnesses; agent CLIs are looked up by config */
+    pub fn start_agent_cli(
+        data_dir: &Path,
+        fakes: Vec<(Harness, Arc<FakeAdapter>)>,
+        agent_cli: AgentCliConfig,
+    ) -> Self {
+        let barriers = fakes[0].1.barriers();
+        let entries = fakes
+            .into_iter()
+            .map(|(harness, fake)| (harness, fake as Arc<dyn Adapter>))
+            .collect();
+
+        Self::start_config(
+            data_dir,
+            Adapters::new(entries).unwrap(),
+            barriers,
+            Vec::new(),
+            None,
+            RECONCILE_TIMEOUT,
+            false,
+            agent_cli,
         )
     }
 
@@ -68,6 +95,7 @@ impl TestServer {
             None,
             timeout,
             false,
+            AgentCliConfig::from_process(),
         )
     }
 
@@ -87,6 +115,7 @@ impl TestServer {
             None,
             RECONCILE_TIMEOUT,
             false,
+            AgentCliConfig::from_process(),
         )
     }
 
@@ -98,6 +127,7 @@ impl TestServer {
         web_dir: Option<&Path>,
         reconcile_timeout: Duration,
         allow_public_bind: bool,
+        agent_cli: AgentCliConfig,
     ) -> Self {
         let _ = tracing_subscriber::fmt()
             .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
@@ -123,6 +153,7 @@ impl TestServer {
             reconcile_timeout,
             roots: WorkspaceRoots::resolve(&home, None).unwrap(),
             terminal: crate::support::terminal_world::test_terminal(&home, allow_public_bind),
+            agent_cli,
         };
         let thread = std::thread::spawn(move || {
             let runtime = tokio::runtime::Builder::new_multi_thread()

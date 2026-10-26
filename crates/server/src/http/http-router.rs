@@ -11,6 +11,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
+use crate::http::agent_cli_routes::agent_cli_router;
 use crate::http::agent_command_routes::get_agent_commands;
 use crate::http::attachment_routes::{
     get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
@@ -178,6 +179,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         )
         .merge(push_router())
         .merge(terminal_router())
+        .merge(agent_cli_router())
         .route("/events", get(get_events))
         .route("/peers", get(get_peers))
         .route(

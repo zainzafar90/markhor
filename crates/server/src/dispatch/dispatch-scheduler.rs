@@ -6,6 +6,8 @@ use zenro_adapter_fake::{Barriers, Point};
 use zenro_contract::ids::RunId;
 
 use crate::adapter_select::Adapters;
+use crate::agent_cli::hold::without_updating;
+use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
 use crate::dispatch::active_runs::ActiveRuns;
@@ -29,6 +31,7 @@ pub struct Dispatcher {
     pub recovering: Arc<Recovering>,
     pub folder_locks: Arc<FolderLocks>,
     pub warm: Arc<WarmChats>,
+    pub agent_cli: Arc<AgentCli>,
     pub attachments: AttachmentDir,
     pub checkpoints: Checkpoints,
 }
@@ -58,6 +61,7 @@ pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<b
 
 async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
     let ready = ctx.store.read(|conn| ready_conversations(conn)).await?;
+    let ready = without_updating(&ctx.agent_cli, ready).await?;
 
     if ready.is_empty() {
         return Ok(());
