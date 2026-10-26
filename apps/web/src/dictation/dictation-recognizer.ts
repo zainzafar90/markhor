@@ -22,6 +22,8 @@ export type TakeHandle = {
   stop(): void;
   /* nothing more arrives */
   cancel(): Promise<boolean>;
+  /* settles at the browser's end; absent: closed by final or failed */
+  closed?: Promise<void>;
 };
 
 export type RecognizerKind = "desktop" | "browser" | "mock";

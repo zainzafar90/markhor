@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { consumeSubmitted, remainderAfter, type ConsumeParts } from "./composer-submit-consume.ts";
+import { consumeSubmitted, type ConsumeParts } from "./composer-submit-consume.ts";
 
 function target(draft: string) {
   const state = { draft, tiles: ["a", "late"], comments: ["c1", "late-c"] };
@@ -21,14 +21,29 @@ function target(draft: string) {
 
 const sent = { draft: "run tests", tileIds: ["a"], commentIds: ["c1"] };
 
-test("a late reply clears what was sent and keeps what was added after", () => {
-  const env = target("run tests and lint");
+test("a late reply clears sent files and comments but keeps files added after", () => {
+  const env = target("run tests");
 
   consumeSubmitted(env.consume, sent);
 
-  assert.equal(env.state.draft, "and lint");
   assert.deepEqual(env.state.tiles, ["late"]);
   assert.deepEqual(env.state.comments, ["late-c"]);
+});
+
+test("sent text changed to run tests on production before the reply stays whole", () => {
+  const env = target("run tests on production");
+
+  consumeSubmitted(env.consume, sent);
+
+  assert.equal(env.state.draft, "run tests on production");
+});
+
+test("indented text added after the sent text keeps its indentation", () => {
+  const env = target("run tests\n\n    indented");
+
+  consumeSubmitted(env.consume, sent);
+
+  assert.equal(env.state.draft, "run tests\n\n    indented");
 });
 
 test("an untouched draft is cleared whole", () => {
@@ -45,10 +60,4 @@ test("a draft edited inside the sent text is kept as typed", () => {
   consumeSubmitted(env.consume, sent);
 
   assert.equal(env.state.draft, "run the tests");
-});
-
-test("only text after the sent text is left over", () => {
-  assert.equal(remainderAfter("hello", "hello"), "");
-  assert.equal(remainderAfter("hello\n\nmore", "hello"), "more");
-  assert.equal(remainderAfter("other", "hello"), "other");
 });
