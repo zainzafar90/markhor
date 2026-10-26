@@ -16,3 +16,19 @@ pub mod read;
 pub mod root;
 #[path = "folder-files-walk.rs"]
 pub mod walk;
+#[path = "folder-file-write-facts.rs"]
+pub mod write_facts;
+#[path = "folder-file-write-fd.rs"]
+pub mod write_fd;
+#[path = "folder-file-write-path.rs"]
+pub mod write_path;
+#[cfg(test)]
+#[path = "folder-file-write-path-tests.rs"]
+mod write_path_tests;
+#[path = "folder-file-write-remove.rs"]
+pub mod write_remove;
+#[path = "folder-file-write-safe.rs"]
+pub mod write_safe;
+#[cfg(test)]
+#[path = "folder-file-write-tests.rs"]
+mod write_tests;
