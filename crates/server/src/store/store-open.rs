@@ -126,10 +126,14 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
             tx.execute_batch(SHARED_PROCESSES_DDL)?;
             tx.execute_batch(BOOKMARKS_DDL)?;
             tx.execute_batch(CHECKPOINTS_DDL)?;
-            tx.execute_batch(MERGE_METHODS_DDL)?;
-            tx.execute_batch(REWINDS_DDL)?;
-            tx.execute_batch(REWIND_SETTLEMENT_DDL)?;
-            tx.execute_batch(PR_DRAFTS_DDL)?;
+            for ddl in [
+                MERGE_METHODS_DDL,
+                REWINDS_DDL,
+                REWIND_SETTLEMENT_DDL,
+                PR_DRAFTS_DDL,
+            ] {
+                tx.execute_batch(ddl)?;
+            }
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],
