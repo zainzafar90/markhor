@@ -149,11 +149,15 @@ mod tests {
         assert_eq!(path, std::fs::canonicalize(root).unwrap().join("a.txt"));
         assert_eq!(metadata.len(), 2);
         assert_eq!(
-            resolve_regular_file(root, Path::new("sub")).unwrap_err().code(),
+            resolve_regular_file(root, Path::new("sub"))
+                .unwrap_err()
+                .code(),
             ErrorCode::Invalid
         );
         assert_eq!(
-            resolve_regular_file(root, Path::new("link")).unwrap_err().code(),
+            resolve_regular_file(root, Path::new("link"))
+                .unwrap_err()
+                .code(),
             ErrorCode::PathOutsideHome
         );
     }

@@ -36,9 +36,15 @@ fn is_avif(bytes: &[u8]) -> bool {
 
     let declared = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize;
     let end = declared.clamp(16, bytes.len());
-    let mut brands = std::iter::once(&bytes[8..12]).chain(bytes[16..end].chunks_exact(4));
+    let (major, compatible) = (&bytes[8..12], &bytes[16..end]);
+    let is_avif = |brand: &[u8]| brand == b"avif" || brand == b"avis";
 
-    brands.any(|brand| brand == b"avif" || brand == b"avis")
+    is_avif(major)
+        || compatible
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|brand| is_avif(brand))
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
