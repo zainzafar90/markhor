@@ -12,6 +12,7 @@ import { ShipResult } from "./ship-result.tsx";
 import { ageLabel, barFacts, prChip, shipActions, type ShipActionId } from "./ship-actions.ts";
 import { useGitProgress } from "./use-git-progress.ts";
 import type { GitBar } from "./use-git-status.ts";
+import { mergeRequest } from "./ship-request.ts";
 import { useGitAction } from "./use-git-action.ts";
 
 function ShipFacts(props: { status: GitStatusReply }): ReactElement {
@@ -69,7 +70,11 @@ export function ShipBar(props: {
 
   const context = { envLabel: props.envLabel, online: props.online };
   const merge = (method: MergeMethod): void => {
-    run({ action: "merge", body: { confirmed: false, method } });
+    const request = status.pr && mergeRequest(status.pr, method);
+
+    if (request) {
+      run(request);
+    }
   };
   const press = (id: ShipActionId): void => {
     if (id === "commit") {

@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { canBranchOff, doneLabel, withAnswer, type ShipRequest } from "./ship-request.ts";
+import {
+  canBranchOff,
+  doneLabel,
+  mergeRequest,
+  withAnswer,
+  type ShipRequest,
+} from "./ship-request.ts";
+
+const HEAD = "a".repeat(40);
 
 const COMMIT: ShipRequest = {
   action: "commit",
@@ -26,9 +34,27 @@ test("merge and publish only confirm; only commit and push can branch off", () =
   assert.equal(canBranchOff(publish), false);
   assert.equal(canBranchOff(COMMIT), true);
   assert.deepEqual(
-    withAnswer({ action: "merge", body: { confirmed: false, method: "rebase" } }, "confirmed"),
-    { action: "merge", body: { confirmed: true, method: "rebase" } },
+    withAnswer(
+      { action: "merge", body: { confirmed: false, method: "rebase", pr_number: 7, head: HEAD } },
+      "confirmed",
+    ),
+    { action: "merge", body: { confirmed: true, method: "rebase", pr_number: 7, head: HEAD } },
   );
+});
+
+test("a merge request carries the PR number and head the bar showed", () => {
+  const shown = { number: 7, url: "u", state: "open", checks: "passing", head: HEAD } as const;
+
+  assert.deepEqual(mergeRequest(shown, "squash"), {
+    action: "merge",
+    body: { confirmed: false, method: "squash", pr_number: 7, head: HEAD },
+  });
+});
+
+test("no merge request is built for a PR whose head was never read", () => {
+  const unread = { number: 7, url: "u", state: null, checks: null, head: null } as const;
+
+  assert.equal(mergeRequest(unread, "squash"), null);
 });
 
 test("done labels say nothing to do when the server did nothing", () => {

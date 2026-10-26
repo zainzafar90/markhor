@@ -17,12 +17,13 @@ export const FETCH_STATES = ["not_run", "done", "auth_failed", "failed"] as cons
 
 export type FetchState = (typeof FETCH_STATES)[number];
 
-/* state and checks are null until a refresh asked the host */
+/* state, checks and head are null until a refresh asked the host */
 export type PrSummary = {
   number: number;
   url: string;
   state: PrState | null;
   checks: ChecksSummary | null;
+  head: string | null;
 };
 
 export type GitChangedFile = { path: string; old_path: string | null; status: DiffFileStatus };
@@ -59,13 +60,14 @@ export type GitBranchList = {
 };
 
 function readPr(value: unknown, path: string): PrSummary {
-  const pr = readExact(value, path, ["number", "url", "state", "checks"]);
+  const pr = readExact(value, path, ["number", "url", "state", "checks", "head"]);
 
   return {
     number: pr.uint("number"),
     url: pr.str("url"),
     state: pr.nullableOneOf("state", PR_STATES),
     checks: pr.nullableOneOf("checks", CHECKS_SUMMARIES),
+    head: pr.nullableStr("head"),
   };
 }
 

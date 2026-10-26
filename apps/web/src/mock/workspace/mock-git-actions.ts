@@ -45,7 +45,19 @@ function mergePr(scene: Scene, body: GitMergeBody): ApiResult<GitActionReply> {
   const number = worktree?.pr_number ?? extra.prNumber;
 
   if (number === null) {
-    return rejection(journal, "invalid", "this branch has no pull request to merge");
+    return rejection(journal, "pr_not_found", "this branch has no pull request on GitHub");
+  }
+
+  if (number !== body.pr_number) {
+    return rejection(
+      journal,
+      "pr_not_found",
+      `#${body.pr_number} is not this branch's pull request`,
+    );
+  }
+
+  if (extra.head !== body.head) {
+    return rejection(journal, "pr_head_moved", "the pull request has new commits");
   }
 
   const method = chooseMockMethod(journal, body.method);
