@@ -8,7 +8,7 @@ use zenro_contract::agent_version::{AgentVersion, binary_version, upgrade_messag
 pub const MIN_PI: AgentVersion = AgentVersion::new(0, 99, 0);
 
 const VERSION_DEADLINE: Duration = Duration::from_secs(5);
-const UPGRADE: &str = "npm install -g @earendil-works/pi-coding-agent";
+pub const UPGRADE: &str = "npm install -g @earendil-works/pi-coding-agent";
 
 /* unknown versions run; a known old one cannot */
 pub fn refuse_old_pi(binary: &Path) -> Result<(), AdapterError> {
