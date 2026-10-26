@@ -37,7 +37,9 @@ export function keyAction(facts: KeyFacts): KeyAction {
 
   const ends = step === "welcome" || step === "done";
 
-  return ends || target.insideTerminal || target.insideDialog ? "none" : "back";
+  const owned = target.editable || target.insideTerminal || target.insideDialog;
+
+  return ends || owned ? "none" : "back";
 }
 
 const TEXT_TAGS = ["input", "textarea", "select"];
