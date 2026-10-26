@@ -29,7 +29,7 @@ test("the frame is sandboxed with no top navigation, no permissions and no refer
 });
 
 test("the frame is only ever given a checked address, never markup from the server", () => {
-  assert.doesNotMatch(FRAME, /srcDoc|dangerouslySetInnerHTML/);
+  assert.doesNotMatch(FRAME, /srcDoc|srcdoc|innerHTML/i);
 });
 
 test("the preview tab uses the generic open and close, not a new callback pair", () => {

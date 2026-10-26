@@ -69,6 +69,10 @@ function Servers(props: { pane: PreviewPaneState }): ReactElement {
     return <Notice alert>{`Preview unavailable: ${pane.scan.error.message}`}</Notice>;
   }
 
+  if (pane.scan.data.servers.gateway === "public_bind") {
+    return <Notice>Preview is off while this server allows a public bind.</Notice>;
+  }
+
   return (
     <PreviewChips
       servers={pane.scan.data.servers.servers}
