@@ -3,7 +3,7 @@ import { insertIntoComposer } from "../composer/composer-insert.ts";
 import type { RootId } from "../contract/folder-files-contract.ts";
 import { openFileInEditor } from "../file-links/editor-open.ts";
 import { refLabel, type FileRef } from "../file-links/file-link-scan.ts";
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { copyText } from "../ui/browser-copy.ts";
 
 /* a reference folder's file has no chat-relative name */

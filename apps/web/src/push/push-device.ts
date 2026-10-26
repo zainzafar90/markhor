@@ -1,4 +1,4 @@
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { DELIVERY_UNCERTAIN, failed, type PushOutcome } from "./push-outcome.ts";
 import type { PushApi } from "./push-api.ts";
 import {

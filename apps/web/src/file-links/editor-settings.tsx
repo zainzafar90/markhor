@@ -1,7 +1,7 @@
 import { useId, useState, type ReactElement } from "react";
 
 import { useEnvironments } from "../environments/environments-context.tsx";
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import {
   readEditor,
   readSshHost,
