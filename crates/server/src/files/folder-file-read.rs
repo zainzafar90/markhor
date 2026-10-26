@@ -42,7 +42,10 @@ pub fn relative_file(text: &str) -> Result<PathBuf, OpError> {
 }
 
 /* symlinks may not leave the folder */
-pub fn read_file(root: &Path, relative: &Path) -> Result<ReadFile, OpError> {
+pub fn resolve_regular_file(
+    root: &Path,
+    relative: &Path,
+) -> Result<(PathBuf, std::fs::Metadata), OpError> {
     let missing = || OpError::rejected(ErrorCode::PathNotFound, "no file at that path");
     let root = std::fs::canonicalize(root).map_err(|_| missing())?;
     let target = std::fs::canonicalize(root.join(relative)).map_err(|_| missing())?;
@@ -60,6 +63,12 @@ pub fn read_file(root: &Path, relative: &Path) -> Result<ReadFile, OpError> {
         return Err(OpError::invalid("that path is not a regular file"));
     }
 
+    Ok((target, metadata))
+}
+
+pub fn read_file(root: &Path, relative: &Path) -> Result<ReadFile, OpError> {
+    let missing = || OpError::rejected(ErrorCode::PathNotFound, "no file at that path");
+    let (target, metadata) = resolve_regular_file(root, relative)?;
     let file = std::fs::File::open(&target).map_err(|_| missing())?;
     let mut bytes = Vec::new();
 
@@ -120,6 +129,31 @@ mod tests {
         );
         assert_eq!(
             read_file(root, Path::new("link")).unwrap_err().code(),
+            ErrorCode::PathOutsideHome
+        );
+    }
+
+    #[test]
+    fn resolving_refuses_directories_and_symlink_escapes_but_returns_the_canonical_file() {
+        let outside = tempfile::tempdir().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+
+        std::fs::create_dir(root.join("sub")).unwrap();
+        std::fs::write(root.join("a.txt"), "hi").unwrap();
+        std::fs::write(outside.path().join("secret"), "no").unwrap();
+        std::os::unix::fs::symlink(outside.path().join("secret"), root.join("link")).unwrap();
+
+        let (path, metadata) = resolve_regular_file(root, Path::new("a.txt")).unwrap();
+
+        assert_eq!(path, std::fs::canonicalize(root).unwrap().join("a.txt"));
+        assert_eq!(metadata.len(), 2);
+        assert_eq!(
+            resolve_regular_file(root, Path::new("sub")).unwrap_err().code(),
+            ErrorCode::Invalid
+        );
+        assert_eq!(
+            resolve_regular_file(root, Path::new("link")).unwrap_err().code(),
             ErrorCode::PathOutsideHome
         );
     }
