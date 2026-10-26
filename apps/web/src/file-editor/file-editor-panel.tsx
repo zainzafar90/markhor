@@ -15,7 +15,7 @@ import { canSave, isDirty, type SaveBase } from "./file-editor-model.ts";
 import { FileEditorSurface } from "./file-editor-surface.tsx";
 import { useFileDraft } from "./use-file-draft.ts";
 import { useFileEditor } from "./use-file-editor.ts";
-import { useLatest } from "./use-latest.ts";
+import { useLatest } from "../ui/use-latest.ts";
 
 /* wrapping a huge file costs every key */
 const WRAP_LIMIT_CHARS = 200_000;

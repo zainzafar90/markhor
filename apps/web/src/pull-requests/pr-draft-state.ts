@@ -9,6 +9,7 @@ import type {
 } from "../contract/pull-request-draft-contract.ts";
 import { prDraftsKey } from "../environments/env-query-keys.ts";
 import { settled, type Failed } from "../git/turn-load.ts";
+import { useLatest } from "../ui/use-latest.ts";
 import type { PrSession } from "./pr-queries.ts";
 import {
   createSaveTimer,
@@ -92,11 +93,7 @@ export function usePrDraft(key: Key): PrDraftState {
     }
   }
 
-  const saver = useRef<() => Promise<void>>(save);
-
-  useEffect(() => {
-    saver.current = save;
-  });
+  const saver = useLatest(save);
 
   /* the key is fixed for a mount */
   useEffect(() => {
@@ -105,7 +102,7 @@ export function usePrDraft(key: Key): PrDraftState {
     timer.current = own;
 
     return () => own.flush();
-  }, []);
+  }, [saver]);
 
   return {
     draft: local ?? server ?? emptyDraft(kind, threadId),
