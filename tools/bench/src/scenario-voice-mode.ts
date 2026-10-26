@@ -5,15 +5,22 @@ import { withClient } from "./bench-browser.ts";
 import type { ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 import { installFakeVoiceMode } from "./page-voice-mode.ts";
+import {
+  BAR,
+  BUTTON,
+  WORDS,
+  counts,
+  emitWords,
+  listenForPosts,
+  phaseIs,
+  until,
+  type Posts,
+} from "./scenario-voice-mode-page.ts";
 
-const BUTTON = '[data-testid="voice-mode-button"]';
-const BAR = '[data-testid="voice-mode-bar"]';
-const WORDS = "list the source files";
 const WINDOW_MS = 2_000;
 const SETTLE_MS = 1_500;
 const TURN_TIMEOUT_MS = 60_000;
 const KEEP_TALKING_MS = 3_000;
-const STEP_LIMIT = 400;
 
 export type VoiceModeResult = {
   sendAfterWindowMs: number[];
@@ -24,54 +31,6 @@ export type VoiceModeResult = {
   escapeClosedMic: boolean;
   hiddenClosedMic: boolean;
 };
-
-type Posts = { at: number; body: string }[];
-
-function listenForPosts(page: Page): Posts {
-  const posts: Posts = [];
-
-  page.on("request", (request) => {
-    if (request.method() === "POST" && request.url().includes("/commands")) {
-      posts.push({ at: Date.now(), body: request.postData() ?? "" });
-    }
-  });
-
-  return posts;
-}
-
-const counts = (page: Page) =>
-  page.evaluate(() => {
-    const fake = window.zenroVoiceMode;
-
-    if (!fake) {
-      throw new Error("no fake voice mode installed");
-    }
-
-    return { ...fake.calls, speaks: fake.speaks.length, turns: fake.turnEnds.length };
-  });
-
-async function until(page: Page, what: string, test: () => Promise<boolean>): Promise<void> {
-  for (let step = 0; step < STEP_LIMIT; step += 1) {
-    if (await test()) {
-      return;
-    }
-
-    await sleep(50);
-  }
-
-  const bar = await page
-    .locator(BAR)
-    .innerText()
-    .catch(() => "no bar");
-
-  throw new Error(`voice mode bench: ${what} never happened (bar: ${bar})`);
-}
-
-const phaseIs = (page: Page, phase: string) => async () =>
-  (await page.locator(`${BAR}[data-phase="${phase}"]`).count()) > 0;
-
-const emitWords = (page: Page, text: string) =>
-  page.evaluate((words) => window.zenroVoiceMode?.emit({ kind: "partial", text: words }), text);
 
 async function readThrough(page: Page, startsBefore: number): Promise<void> {
   await until(page, "the reply to be read and the mic to reopen", async () => {
