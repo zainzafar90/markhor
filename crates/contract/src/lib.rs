@@ -55,6 +55,7 @@ pub mod model_favourites;
 #[path = "model-list.rs"]
 pub mod model_list;
 pub mod peer;
+pub mod preview;
 pub mod project;
 #[path = "project-script.rs"]
 pub mod project_script;
