@@ -6,28 +6,8 @@ use zenro_contract::ids::EnvironmentId;
 
 use crate::op_error::OpError;
 use crate::store::migrate::migrate;
-use crate::store::schema::{APPROVALS_DDL, DDL, SCHEMA_VERSION, TITLES_DDL, search_ddl};
-use crate::store::schema_attachments::ATTACHMENTS_DDL;
-use crate::store::schema_bookmarks::BOOKMARKS_DDL;
-use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
-use crate::store::schema_controls::CONTROLS_DDL;
-use crate::store::schema_import::IMPORT_DDL;
-use crate::store::schema_inputs::INPUTS_DDL;
-use crate::store::schema_limits::LIMITS_DDL;
-use crate::store::schema_marks::MARKS_DDL;
-use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
-use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
-use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
-use crate::store::schema_rewinds::REWINDS_DDL;
-use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
-use crate::store::schema_scripts::SCRIPTS_DDL;
-use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
-use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
-use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
-use crate::store::schema_turns::TURNS_DDL;
-use crate::store::schema_usage::USAGE_DDL;
-use crate::store::schema_warm::WARM_DDL;
-use crate::store::schema_workspace::WORKSPACE_DDL;
+use crate::store::open_ddl::create_schema;
+use crate::store::schema::SCHEMA_VERSION;
 
 pub const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 pub const DATABASE_FILE: &str = "zenro.sqlite3";
@@ -97,37 +77,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
         None => {
             let environment_id = EnvironmentId::new_v7();
 
-            tx.execute_batch(DDL)?;
-            tx.execute_batch(&search_ddl())?;
-            tx.execute_batch(APPROVALS_DDL)?;
-            tx.execute_batch(RUNS_DDL)?;
-            tx.execute_batch(RECOVERY_DDL)?;
-            tx.execute_batch(TITLES_DDL)?;
-            tx.execute_batch(QUESTIONS_DDL)?;
-            tx.execute_batch(WORKSPACE_DDL)?;
-            tx.execute_batch(SETTINGS_DDL)?;
-            tx.execute_batch(USAGE_DDL)?;
-            tx.execute_batch(LIMITS_DDL)?;
-            tx.execute_batch(SETTINGS_REVISION_DDL)?;
-            tx.execute_batch(MARKS_DDL)?;
-            tx.execute_batch(CONTROLS_DDL)?;
-            tx.execute_batch(WARM_DDL)?;
-            tx.execute_batch(PUSH_DDL)?;
-            tx.execute_batch(PUSH_OWNERS_DDL)?;
-            tx.execute_batch(SCRIPTS_DDL)?;
-            tx.execute_batch(STASH_DDL)?;
-            tx.execute_batch(STASH_RESTORES_DDL)?;
-            tx.execute_batch(TURNS_DDL)?;
-            tx.execute_batch(INPUTS_DDL)?;
-            tx.execute_batch(IMPORT_DDL)?;
-            tx.execute_batch(ATTACHMENTS_DDL)?;
-            tx.execute_batch(STEER_RUN_DDL)?;
-            tx.execute_batch(SHARED_PROCESSES_DDL)?;
-            tx.execute_batch(BOOKMARKS_DDL)?;
-            tx.execute_batch(CHECKPOINTS_DDL)?;
-            tx.execute_batch(MERGE_METHODS_DDL)?;
-            tx.execute_batch(REWINDS_DDL)?;
-            tx.execute_batch(REWIND_SETTLEMENT_DDL)?;
+            create_schema(&tx)?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],

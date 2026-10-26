@@ -2,17 +2,24 @@ import { useMemo, type ReactElement } from "react";
 
 import { MarkdownBlocks } from "./markdown-block-view.tsx";
 import { withTail } from "./markdown-tail.ts";
+import { untrustedBlocks } from "./markdown-untrusted.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 import { useParsedMarkdown } from "./use-parsed-markdown.ts";
 
-function ParsedBody(props: { doc: MdDocument; parsedLength: number; text: string }): ReactElement {
-  const { doc, parsedLength, text } = props;
+function ParsedBody(props: {
+  doc: MdDocument;
+  parsedLength: number;
+  text: string;
+  untrusted: boolean;
+}): ReactElement {
+  const { doc, parsedLength, text, untrusted } = props;
   const kept = parsedLength - doc.omitted;
   const tail = doc.omitted > 0 ? "" : text.slice(parsedLength);
-  const blocks = useMemo(
-    () => withTail(doc, tail, text.slice(0, parsedLength)),
-    [doc, tail, text, parsedLength],
-  );
+  const blocks = useMemo(() => {
+    const tailed = withTail(doc, tail, text.slice(0, parsedLength));
+
+    return untrusted ? untrustedBlocks(tailed) : tailed;
+  }, [doc, tail, text, parsedLength, untrusted]);
 
   return (
     <>
@@ -32,8 +39,10 @@ export function MarkdownText(props: {
   slot: string;
   text: string;
   streaming: boolean;
+  /* text from other people: no automatic loads */
+  untrusted?: boolean;
 }): ReactElement {
-  const { slot, text, streaming } = props;
+  const { slot, text, streaming, untrusted = false } = props;
   const parsed = useParsedMarkdown(slot, text, streaming);
 
   if (parsed === null || !text.startsWith(parsed.text)) {
@@ -42,7 +51,12 @@ export function MarkdownText(props: {
 
   return (
     <div className="markdown">
-      <ParsedBody doc={parsed.doc} parsedLength={parsed.text.length} text={text} />
+      <ParsedBody
+        doc={parsed.doc}
+        parsedLength={parsed.text.length}
+        text={text}
+        untrusted={untrusted}
+      />
     </div>
   );
 }

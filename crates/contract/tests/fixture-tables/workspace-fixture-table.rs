@@ -116,5 +116,9 @@ pub const WORKSPACE_TYPED: &[FixtureCheck] = &[
         assert_round_trip::<PublishBody>,
     ),
     ("reply-git-action", assert_round_trip::<GitActionReply>),
+    (
+        "reply-git-action-queued",
+        assert_round_trip::<GitActionReply>,
+    ),
     ("reply-git-branches", assert_round_trip::<GitBranchList>),
 ];

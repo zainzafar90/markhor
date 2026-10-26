@@ -30,7 +30,7 @@ test("undoing a rewind refreshes turn diff scopes and timeline previews, not pat
   assert.ok(keys.some((key) => key.join("/") === "env/vps/timeline/c1"));
 });
 
-test("a pr.updated event drops that environment's PR reads but keeps patches and the chat list", () => {
+test("a pr.updated event leaves every PR read to the targeted refresh, and keeps patches and the chat list", () => {
   const keys = staleKeys(
     "vps",
     event({
@@ -39,7 +39,7 @@ test("a pr.updated event drops that environment's PR reads but keeps patches and
     }),
   );
 
-  assert.ok(keys.some((key) => key.join("/") === "env/vps/pr"));
+  assert.ok(!keys.some((key) => key.join("/") === "env/vps/pr"));
   assert.ok(!keys.some((key) => key[2] === "pr-patches"));
   assert.ok(!keys.some((key) => key.join("/") === "env/vps/conversations"));
 });

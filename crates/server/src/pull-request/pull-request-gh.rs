@@ -57,7 +57,7 @@ pub async fn read_text(dir: &Path, args: &[&str], max_bytes: usize) -> Result<St
     Ok(String::from_utf8_lossy(&out).into_owned())
 }
 
-async fn refused(dir: &Path, stderr: &str) -> PrFailure {
+pub async fn refused(dir: &Path, stderr: &str) -> PrFailure {
     let class = classify(stderr);
 
     tracing::info!(?class, "gh refused a pull request read");

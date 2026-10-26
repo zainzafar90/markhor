@@ -18,6 +18,14 @@ pub fn action_reply(
         commit: None,
         pr_url: None,
         pr_number: None,
+        queued: false,
+    }
+}
+
+pub fn queued(reply: GitActionReply) -> GitActionReply {
+    GitActionReply {
+        queued: true,
+        ..reply
     }
 }
 

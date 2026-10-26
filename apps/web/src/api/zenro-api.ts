@@ -35,6 +35,7 @@ import type { BookmarkApi } from "../timeline/bookmark-api.ts";
 import type { ImportApi } from "../import/import-api.ts";
 import type { FavouritesApi } from "../models/favourites-api.ts";
 import type { PrApi } from "../pull-requests/pr-api.ts";
+import type { PrWriteApi } from "../pull-requests/pr-write-api.ts";
 import type { QueueApi } from "../queue/queue-api.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
@@ -62,6 +63,7 @@ export type ZenroApi = WorkspaceApi &
   UsageApi &
   WarmApi &
   PrApi &
+  PrWriteApi &
   QueueApi &
   ScriptsApi &
   FilesApi &

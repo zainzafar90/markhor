@@ -1,0 +1,146 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+
+import { useAppSession } from "../app/app-context.tsx";
+import type {
+  PrDraftBody,
+  PrDraftKind,
+  PrDraftList,
+} from "../contract/pull-request-draft-contract.ts";
+import { prDraftsKey } from "../environments/env-query-keys.ts";
+import { refused, type Failed } from "../git/turn-load.ts";
+import type { PrSession } from "./pr-queries.ts";
+import {
+  createSaveTimer,
+  DRAFT_SAVE_MS,
+  emptyDraft,
+  findDraft,
+  isEmptyDraft,
+} from "./pr-draft-model.ts";
+
+export type PrDraftsLoad = { kind: "ok"; list: PrDraftList } | Failed<PrDraftList>;
+
+const STALE_MS = 30_000;
+
+export function prDraftsQuery(session: PrSession, projectId: string, number: number) {
+  return {
+    queryKey: prDraftsKey(session.environment.key, projectId, number),
+    staleTime: STALE_MS,
+    queryFn: async (): Promise<PrDraftsLoad> => {
+      const result = await session.api.getPrDrafts(projectId, number);
+
+      return result.kind === "ok" ? { kind: "ok", list: result.value } : refused(session, result);
+    },
+  };
+}
+
+export type PrDraftState = {
+  draft: PrDraftBody;
+  /* the server's copy has been read */
+  ready: boolean;
+  /* the server holds exactly what is shown */
+  saved: boolean;
+  /* a save failed; the edit is still held here */
+  saveError: string | null;
+  update(patch: Partial<PrDraftBody>): void;
+  /* after a send the server already dropped the row */
+  discard(): Promise<boolean>;
+  flush(): void;
+};
+
+type Key = { projectId: string; number: number; kind: PrDraftKind; threadId: string | null };
+
+/* local edits show at once; the server copy is written after a pause */
+export function usePrDraft(key: Key): PrDraftState {
+  const { projectId, number, kind, threadId } = key;
+  const session = useAppSession();
+  const client = useQueryClient();
+  const query = useQuery(prDraftsQuery(session, projectId, number));
+  const [local, setLocal] = useState<PrDraftBody | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const held = useRef<PrDraftBody | null>(null);
+  const timer = useRef<ReturnType<typeof createSaveTimer> | null>(null);
+  const listKey = prDraftsKey(session.environment.key, projectId, number);
+  const load = query.data;
+  const server = load?.kind === "ok" ? findDraft(load.list.drafts, kind, threadId) : null;
+
+  async function save(): Promise<void> {
+    const body = held.current;
+
+    if (body === null) {
+      return;
+    }
+
+    const result = isEmptyDraft(body)
+      ? await session.api.discardPrDraft(projectId, number, { kind, thread_id: threadId })
+      : await session.api.putPrDraft(projectId, number, body);
+
+    if (result.kind !== "ok") {
+      setSaveError("Couldn't save this draft on the server. It is kept here.");
+
+      return;
+    }
+
+    setSaveError(null);
+    const fresh: PrDraftsLoad = { kind: "ok", list: result.value };
+
+    client.setQueryData(listKey, fresh);
+
+    if (held.current === body) {
+      held.current = null;
+      setLocal(null);
+    }
+  }
+
+  const saver = useRef<() => Promise<void>>(save);
+
+  useEffect(() => {
+    saver.current = save;
+  });
+
+  /* the key is fixed for a mount */
+  useEffect(() => {
+    const own = createSaveTimer(() => void saver.current(), DRAFT_SAVE_MS);
+
+    timer.current = own;
+
+    return () => own.flush();
+  }, []);
+
+  return {
+    draft: local ?? server ?? emptyDraft(kind, threadId),
+    ready: load?.kind === "ok",
+    saved: local === null && server !== null,
+    saveError,
+    update(patch) {
+      const next = { ...(local ?? server ?? emptyDraft(kind, threadId)), ...patch };
+
+      held.current = next;
+      setLocal(next);
+      timer.current?.touch();
+    },
+    async discard() {
+      timer.current?.cancel();
+      held.current = null;
+      setLocal(null);
+
+      const result = await session.api.discardPrDraft(projectId, number, {
+        kind,
+        thread_id: threadId,
+      });
+
+      if (result.kind !== "ok") {
+        setSaveError("Couldn't discard this draft on the server.");
+
+        return false;
+      }
+
+      const fresh: PrDraftsLoad = { kind: "ok", list: result.value };
+
+      client.setQueryData(listKey, fresh);
+
+      return true;
+    },
+    flush: () => timer.current?.flush(),
+  };
+}

@@ -111,6 +111,74 @@ async fn a_failed_read_is_not_kept_and_the_next_ask_tries_again() {
 }
 
 #[tokio::test]
+async fn two_devices_waiting_on_a_failing_read_share_its_failure() {
+    let cache = Arc::new(TtlCache::<u8, u32>::new(4));
+    let calls = Arc::new(AtomicU32::new(0));
+    let ask = || {
+        let cache = cache.clone();
+        let calls = calls.clone();
+
+        tokio::spawn(async move {
+            cache
+                .get(
+                    1,
+                    false,
+                    |_: &u32| LONG,
+                    || async move {
+                        tokio::time::sleep(Duration::from_millis(80)).await;
+                        calls.fetch_add(1, Ordering::SeqCst);
+
+                        Err(PrFailure {
+                            class: PrFailureClass::GhTimeout,
+                            reset_at: None,
+                        })
+                    },
+                )
+                .await
+        })
+    };
+    let (first, second) = (ask(), ask());
+    let (first, second) = (first.await.unwrap(), second.await.unwrap());
+
+    assert_eq!(first.unwrap_err().class, PrFailureClass::GhTimeout);
+    assert_eq!(second.unwrap_err().class, PrFailureClass::GhTimeout);
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+}
+
+#[tokio::test]
+async fn keys_asked_while_every_slot_is_in_flight_do_not_outgrow_the_capacity() {
+    let cache = Arc::new(TtlCache::<u8, u32>::new(2));
+    let ask = |key: u8| {
+        let cache = cache.clone();
+
+        tokio::spawn(async move {
+            cache
+                .get(
+                    key,
+                    false,
+                    |_| LONG,
+                    || async move {
+                        tokio::time::sleep(Duration::from_millis(100)).await;
+
+                        Ok(u32::from(key))
+                    },
+                )
+                .await
+                .unwrap()
+        })
+    };
+    let asked: Vec<_> = (0..6).map(ask).collect();
+
+    tokio::time::sleep(Duration::from_millis(30)).await;
+
+    assert!(cache.len() <= 2, "{} slots held", cache.len());
+
+    for (key, each) in asked.into_iter().enumerate() {
+        assert_eq!(*each.await.unwrap(), key as u32);
+    }
+}
+
+#[tokio::test]
 async fn the_cache_never_holds_more_keys_than_its_capacity() {
     let cache: TtlCache<u8, u32> = TtlCache::new(3);
 

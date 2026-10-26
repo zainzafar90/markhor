@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { PrDraftBody } from "../contract/pull-request-draft-contract.ts";
+import { createMockApi } from "./mock-api.ts";
+
+const PROJECT = "01920000-0000-7000-8000-000000001001";
+const BUSY = 12;
+const HEAD = "c".repeat(40);
+
+test("a posted comment shows in the next read of the conversation", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+  const sent = await api.writePr(PROJECT, {
+    number: BUSY,
+    head: HEAD,
+    write: { kind: "comment", body: "Thanks, fixed." },
+  });
+  const detail = await api.getPrDetail(PROJECT, BUSY, false);
+
+  assert.ok(sent.kind === "ok" && detail.kind === "ok");
+  assert.ok(detail.value.conversation.state === "ready");
+  assert.ok(detail.value.conversation.data.comments.some((each) => each.body === "Thanks, fixed."));
+});
+
+test("a write at an old head is refused as pr_head_moved and changes nothing", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+  const sent = await api.writePr(PROJECT, {
+    number: BUSY,
+    head: "f".repeat(40),
+    write: { kind: "comment", body: "late" },
+  });
+  const detail = await api.getPrDetail(PROJECT, BUSY, false);
+
+  assert.ok(sent.kind === "rejected" && detail.kind === "ok");
+  assert.equal(sent.error.error, "pr_head_moved");
+  assert.ok(detail.value.conversation.state === "ready");
+  assert.ok(!detail.value.conversation.data.comments.some((each) => each.body === "late"));
+});
+
+test("resolving a thread marks it resolved on the next read", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+
+  await api.writePr(PROJECT, {
+    number: BUSY,
+    head: HEAD,
+    write: { kind: "resolve", thread_id: "t-open", resolved: true },
+  });
+
+  const detail = await api.getPrDetail(PROJECT, BUSY, false);
+
+  assert.ok(detail.kind === "ok" && detail.value.conversation.state === "ready");
+  assert.equal(
+    detail.value.conversation.data.threads.find((t) => t.id === "t-open")?.resolved,
+    true,
+  );
+});
+
+test("a draft saved for a thread is listed again and gone after discard", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+  const draft: PrDraftBody = {
+    kind: "reply",
+    thread_id: "t-open",
+    text: "Agreed.",
+    verdict: null,
+    head: null,
+    line_comments: [],
+  };
+  const saved = await api.putPrDraft(PROJECT, BUSY, draft);
+  const gone = await api.discardPrDraft(PROJECT, BUSY, { kind: "reply", thread_id: "t-open" });
+
+  assert.ok(saved.kind === "ok" && gone.kind === "ok");
+  assert.equal(saved.value.drafts[0]?.draft.text, "Agreed.");
+  assert.equal(gone.value.drafts.length, 0);
+});

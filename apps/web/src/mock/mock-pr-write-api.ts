@@ -1,0 +1,170 @@
+import type { ApiResult } from "../api/zenro-api.ts";
+import type { PrComment, PrThread } from "../contract/pull-request-conversation-contract.ts";
+import type { PrDraftList } from "../contract/pull-request-draft-contract.ts";
+import type { PrPart } from "../contract/pull-request-facts-contract.ts";
+import type { PrLineComment, PrWrite } from "../contract/pull-request-write-contract.ts";
+import type { PrWriteApi } from "../pull-requests/pr-write-api.ts";
+import { nowIso, type MockJournal } from "./mock-journal.ts";
+import { sceneFor } from "./mock-pr-api.ts";
+import { REPO } from "./mock-pr-scenes.ts";
+import { overlayOf, type PrOverlay } from "./mock-pr-write-state.ts";
+import { ok, rejection } from "./mock-reply.ts";
+
+type Run = <T>(run: () => ApiResult<T> | Promise<ApiResult<T>>) => Promise<ApiResult<T>>;
+
+let serial = 0;
+
+function commentOf(body: string): PrComment {
+  serial += 1;
+
+  return {
+    id: `mock-comment-${serial}`,
+    author: "zain",
+    bot: false,
+    body,
+    body_cut: false,
+    created_at: nowIso(),
+    url: null,
+  };
+}
+
+function threadOf(line: PrLineComment): PrThread {
+  serial += 1;
+
+  return {
+    id: `mock-thread-${serial}`,
+    path: line.path,
+    line: line.line,
+    start_line: line.start_line,
+    side: line.side,
+    outdated: false,
+    resolved: false,
+    can_resolve: true,
+    comments: [commentOf(line.body)],
+    comments_cut: { shown: 1, total: 1 },
+  };
+}
+
+const VERDICTS = {
+  comment: "commented",
+  approve: "approved",
+  request_changes: "changes_requested",
+} as const;
+
+/* the part list the server would report */
+function apply(write: PrWrite, overlay: PrOverlay): PrPart[] {
+  switch (write.kind) {
+    case "comment": {
+      overlay.comments.push(commentOf(write.body));
+
+      return ["conversation"];
+    }
+    case "reply": {
+      const replies = overlay.replies.get(write.thread_id) ?? [];
+
+      overlay.replies.set(write.thread_id, [...replies, commentOf(write.body)]);
+
+      return ["conversation"];
+    }
+    case "resolve": {
+      overlay.resolved.set(write.thread_id, write.resolved);
+
+      return ["conversation"];
+    }
+    case "review": {
+      serial += 1;
+      overlay.reviews.push({
+        id: `mock-review-${serial}`,
+        author: "zain",
+        bot: false,
+        verdict: VERDICTS[write.verdict],
+        body: write.summary ?? "",
+        body_cut: false,
+        submitted_at: nowIso(),
+      });
+      overlay.threads.push(...write.comments.map(threadOf));
+
+      return ["header", "conversation"];
+    }
+    case "ready": {
+      overlay.state = write.ready ? "open" : "draft";
+
+      return ["header"];
+    }
+    case "edit": {
+      overlay.title = write.title ?? overlay.title;
+      overlay.body = write.body ?? overlay.body;
+
+      return ["header"];
+    }
+    case "rerun": {
+      overlay.rerun = true;
+
+      return ["checks"];
+    }
+    case "open": {
+      overlay.state = write.open ? "open" : "closed";
+
+      return ["header"];
+    }
+  }
+}
+
+function listOf(journal: MockJournal, number: number): PrDraftList {
+  return {
+    environment_id: journal.environmentId,
+    repo: REPO,
+    number,
+    drafts: [...overlayOf(journal, number).drafts],
+  };
+}
+
+export function mockPrWriteApi(journal: MockJournal, read: Run, write: Run): PrWriteApi {
+  return {
+    writePr: (_projectId, request) =>
+      write(() => {
+        const live = sceneFor(journal, request.number).header.head_sha;
+
+        if (live !== request.head) {
+          return rejection(
+            journal,
+            "pr_head_moved",
+            "The pull request has new commits since you looked.",
+          );
+        }
+
+        const changed = apply(request.write, overlayOf(journal, request.number));
+
+        return ok(200, {
+          environment_id: journal.environmentId,
+          number: request.number,
+          head: live,
+          changed,
+        });
+      }),
+    getPrDrafts: (_projectId, number) => read(() => ok(200, listOf(journal, number))),
+    putPrDraft: (_projectId, number, draft) =>
+      write(() => {
+        const overlay = overlayOf(journal, number);
+        const same = (each: (typeof overlay.drafts)[number]): boolean =>
+          each.draft.kind === draft.kind && each.draft.thread_id === draft.thread_id;
+
+        overlay.drafts = [
+          ...overlay.drafts.filter((each) => !same(each)),
+          { updated_at: nowIso(), draft },
+        ];
+
+        return ok(200, listOf(journal, number));
+      }),
+    discardPrDraft: (_projectId, number, key) =>
+      write(() => {
+        const overlay = overlayOf(journal, number);
+
+        overlay.drafts = overlay.drafts.filter(
+          (each) => each.draft.kind !== key.kind || each.draft.thread_id !== key.thread_id,
+        );
+
+        return ok(200, listOf(journal, number));
+      }),
+  };
+}

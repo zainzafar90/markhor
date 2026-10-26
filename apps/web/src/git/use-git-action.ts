@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { AppSession } from "../app/app-session.ts";
+import type { ErrorCode } from "../contract/reply-contract.ts";
 import { gitActionStaleKeys } from "../environments/env-invalidation.ts";
 import { workspaceErrorCopy, type CopyContext } from "../errors/workspace-error-copy.ts";
 import {
@@ -19,7 +20,13 @@ export type ActionState =
   | { kind: "running"; label: string }
   | { kind: "done"; message: string; repoUrl: string | null }
   | { kind: "confirm"; question: string; request: ShipRequest }
-  | { kind: "failed"; message: string; detail: string | null; unknown: boolean };
+  | {
+      kind: "failed";
+      message: string;
+      detail: string | null;
+      unknown: boolean;
+      code: ErrorCode | null;
+    };
 
 type Failed = Exclude<ApiResult<unknown>, { kind: "ok" }>;
 
@@ -30,6 +37,7 @@ function failed(failure: Failed, context: CopyContext): ActionState {
       message: `No reply from ${context.envLabel} (${failure.reason}). Trying again is safe; it picks up where it stopped.`,
       detail: null,
       unknown: true,
+      code: null,
     };
   }
 
@@ -44,6 +52,7 @@ function failed(failure: Failed, context: CopyContext): ActionState {
     message: workspaceErrorCopy(failure, context),
     detail: failure.error.detail ?? null,
     unknown: error === "git_timeout",
+    code: error,
   };
 }
 
@@ -58,6 +67,7 @@ async function call(session: AppSession, id: string, request: ShipRequest) {
             done: result.value.done,
             branch: result.value.branch,
             prNumber: result.value.pr_number,
+            queued: result.value.queued,
           },
           repoUrl: null,
         } as const)
@@ -69,7 +79,12 @@ async function call(session: AppSession, id: string, request: ShipRequest) {
   return result.kind === "ok"
     ? ({
         kind: "ok",
-        facts: { done: true, branch: result.value.branch, prNumber: result.value.pr_number },
+        facts: {
+          done: true,
+          branch: result.value.branch,
+          prNumber: result.value.pr_number,
+          queued: false,
+        },
         repoUrl: result.value.published_repo_url,
       } as const)
     : result;

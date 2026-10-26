@@ -41,8 +41,9 @@ function PatchView(props: {
       {lines.map((line, index) => (
         <Fragment key={index}>
           <div
-            className={`diff-line diff-line-${line.kind}${comment.covers(index) ? " diff-line-picked" : ""}`}
+            className={`diff-line diff-line-${line.kind}${comment.covers(index) ? " diff-line-picked" : ""}${comment.marked?.(index) ? " diff-line-pending" : ""}`}
             role="row"
+            {...comment.rowProps?.(index)}
           >
             {comment.enabled && (
               <span className="diff-comment-cell" role="cell">

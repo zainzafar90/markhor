@@ -1,5 +1,3 @@
-use std::path::Path;
-
 use serde::Deserialize;
 use zenro_contract::git_status::PrState;
 use zenro_contract::pull_request_detail::PrHeader;
@@ -7,6 +5,7 @@ use zenro_contract::pull_request_facts::{Mergeable, PrFailure, ReviewDecision};
 
 use crate::pull_request::gh::{JSON_CAP, read_text};
 use crate::pull_request::json::{Author, author_name, unreadable, valid_oid};
+use crate::pull_request::repo::Scope;
 use crate::pull_request::text::clean;
 
 const FIELDS: &str = "number,url,title,body,author,state,isDraft,headRefName,baseRefName,headRefOid,reviewDecision,mergeable,additions,deletions,changedFiles,updatedAt";
@@ -43,12 +42,26 @@ struct Raw {
     updated_at: String,
 }
 
-pub async fn read_header(dir: &Path, number: u64) -> Result<PrHeader, PrFailure> {
+pub async fn read_header(scope: Scope<'_>, number: u64) -> Result<PrHeader, PrFailure> {
     let number_text = number.to_string();
-    let args = ["pr", "view", &number_text, "--json", FIELDS];
-    let text = read_text(dir, &args, JSON_CAP).await?;
+    let args = [
+        "pr",
+        "view",
+        &number_text,
+        "--json",
+        FIELDS,
+        "--repo",
+        scope.repo,
+    ];
+    let text = read_text(scope.dir, &args, JSON_CAP).await?;
+    let header = parse_header(&text, number)?;
 
-    parse_header(&text, number)
+    /* the reply must belong to the repo we asked about */
+    if !header.repo.eq_ignore_ascii_case(scope.repo) {
+        return Err(unreadable("pr view", "answered for another repository"));
+    }
+
+    Ok(header)
 }
 
 pub fn parse_header(text: &str, asked: u64) -> Result<PrHeader, PrFailure> {

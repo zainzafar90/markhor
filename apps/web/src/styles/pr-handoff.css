@@ -1,0 +1,17 @@
+.pr-handoff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+}
+
+.pr-handoff-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pr-handoff-note {
+  margin: 0;
+  font-size: var(--text-sm);
+}
