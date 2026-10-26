@@ -12,15 +12,7 @@ export type PanelMoment = { width: PanelWidth; phoneOpen: boolean; tab: PanelTab
 
 export type PanelState = { memory: PanelMemory; moment: PanelMoment | null };
 
-export type PanelAction =
-  | "toggle"
-  | "open-diff"
-  | "close-diff"
-  | "open-pr"
-  | "close-pr"
-  | "open-files"
-  | "close-files"
-  | "close";
+export type PanelAction = "toggle" | "close" | { open: PanelTab } | { close: PanelTab };
 
 /* wide opens as a column; medium never opens a sheet unasked */
 export const DEFAULT_MEMORY: PanelMemory = { wide: true, medium: false };
@@ -85,32 +77,17 @@ export function nextPanelState(
   width: PanelWidth,
   action: PanelAction,
 ): PanelState {
-  switch (action) {
-    case "toggle": {
-      const open = momentAt(state, width).tab !== null || !panelOpenAt(state, width);
+  if (action === "toggle") {
+    const open = momentAt(state, width).tab !== null || !panelOpenAt(state, width);
 
-      return withPanel(state, width, open);
-    }
-    case "open-diff": {
-      return showing(state, width, "diff");
-    }
-    case "close-diff": {
-      return leaving(state, width, "diff");
-    }
-    case "open-pr": {
-      return showing(state, width, "pr");
-    }
-    case "close-pr": {
-      return leaving(state, width, "pr");
-    }
-    case "open-files": {
-      return showing(state, width, "files");
-    }
-    case "close-files": {
-      return leaving(state, width, "files");
-    }
-    case "close": {
-      return withPanel(state, width, false);
-    }
+    return withPanel(state, width, open);
   }
+
+  if (action === "close") {
+    return withPanel(state, width, false);
+  }
+
+  return "open" in action
+    ? showing(state, width, action.open)
+    : leaving(state, width, action.close);
 }
