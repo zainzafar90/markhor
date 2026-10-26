@@ -39,6 +39,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   git: [],
   prs: [],
   "pr-review": [],
+  terminal: [],
 };
 
 function sizeOf(name: SeedName, sizes: Sizes): { messages: number; chats: number } {
