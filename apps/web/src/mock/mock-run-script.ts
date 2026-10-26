@@ -1,5 +1,6 @@
 import { reasoningBlockId, textBlockId } from "../contract/block-ids.ts";
 import type { EventBody } from "../contract/event-contract.ts";
+import type { EndReason } from "../contract/run-end-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { todoSteps } from "./mock-todo-script.ts";
 import { workSteps } from "./mock-work-script.ts";
@@ -7,6 +8,8 @@ import { workSteps } from "./mock-work-script.ts";
 export type RunEnd = "completed" | "failed" | "interrupted" | "unknown";
 
 const PREVIEW_LIMIT = 4_096;
+
+const USAGE_LIMIT_FLAG = "/usage-limit";
 
 export const AWAIT_APPROVAL = "await_approval";
 
@@ -137,5 +140,10 @@ export function endingFor(text: string): RunEnd {
     return "unknown";
   }
 
-  return text.includes("/fail") ? "failed" : "completed";
+  return text.includes("/fail") || text.includes(USAGE_LIMIT_FLAG) ? "failed" : "completed";
+}
+
+/* the usage-limit end carries the reason the resume offer needs */
+export function endReasonFor(text: string): { reason?: EndReason } {
+  return text.includes(USAGE_LIMIT_FLAG) ? { reason: "usage_limit" } : {};
 }

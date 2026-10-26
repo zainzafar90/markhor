@@ -38,6 +38,7 @@ import type { PrApi } from "../pull-requests/pr-api.ts";
 import type { PrWriteApi } from "../pull-requests/pr-write-api.ts";
 import type { QueueApi } from "../queue/queue-api.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
+import type { ScheduleApi } from "../schedule/schedule-api.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
@@ -61,6 +62,7 @@ export type StopStream = () => void;
 
 export type ZenroApi = WorkspaceApi &
   UsageApi &
+  ScheduleApi &
   WarmApi &
   PrApi &
   PrWriteApi &

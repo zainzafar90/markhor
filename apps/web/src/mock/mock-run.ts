@@ -14,6 +14,7 @@ import {
   AWAIT_APPROVAL,
   AWAIT_QUESTION,
   endingFor,
+  endReasonFor,
   scriptFor,
   textStep,
   type MockStep,
@@ -91,7 +92,10 @@ export function startMockRun(
         emit(journal, conversation, ids, mockContextStep(journal, conversation.id));
       }
 
-      emit(journal, conversation, ids, { type: "run.ended", data: { status: end, error } });
+      emit(journal, conversation, ids, {
+        type: "run.ended",
+        data: { status: end, error, ...endReasonFor(command.text) },
+      });
     }
 
     onEnd(end);

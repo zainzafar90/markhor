@@ -19,6 +19,9 @@ const WorktreesView = lazy(() =>
 const UsageView = lazy(() =>
   import("../usage/usage-view.tsx").then((module) => ({ default: module.UsageView })),
 );
+const ScheduleView = lazy(() =>
+  import("../schedule/schedule-view.tsx").then((module) => ({ default: module.ScheduleView })),
+);
 const PrListView = lazy(() =>
   import("../pull-requests/pr-list-view.tsx").then((module) => ({ default: module.PrListView })),
 );
@@ -56,6 +59,13 @@ function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "
         )}
         {view.kind === "usage" && (
           <UsageView envKey={view.envKey} onOpenDrawer={props.onOpenDrawer} />
+        )}
+        {view.kind === "schedule" && (
+          <ScheduleView
+            envKey={view.envKey}
+            onOpenDrawer={props.onOpenDrawer}
+            onOpenChat={props.onOpen}
+          />
         )}
         {view.kind === "prs" && (
           <PrListView

@@ -34,6 +34,7 @@ import { createHttpPrApi } from "../pull-requests/pr-api.ts";
 import { createHttpPrWriteApi } from "../pull-requests/pr-write-api.ts";
 import { createHttpQueueApi } from "../queue/queue-api.ts";
 import { createHttpRewindApi } from "../rewind/rewind-api.ts";
+import { createHttpScheduleApi } from "../schedule/schedule-api.ts";
 import { createHttpScriptsApi } from "../scripts/scripts-api.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
@@ -51,6 +52,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
   return {
     ...createHttpWorkspaceApi(call),
     ...createHttpUsageApi(call),
+    ...createHttpScheduleApi(call),
     ...createHttpWarmApi(call),
     ...createHttpPrApi(call),
     ...createHttpPrWriteApi(call),
