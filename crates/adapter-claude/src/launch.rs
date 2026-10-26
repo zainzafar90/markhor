@@ -162,6 +162,8 @@ pub fn spawn_agent(
     config_root: Option<&Path>,
 ) -> Result<Agent, AdapterError> {
     let guard = ReferenceGuard::new(&request.cwd, &request.references)?;
+    /* an account's folder holds its own settings */
+    let config_root = request.spawn.config_dir.as_deref().or(config_root);
 
     refuse_gated_mode(&request.controls, Path::new(&request.cwd), config_root)?;
 
