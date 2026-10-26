@@ -14,11 +14,11 @@ test("each reference folder is a read-only root keyed by its path", () => {
   ]);
 
   assert.deepEqual(roots.slice(1), [
-    { id: "/home/z/docs", label: "design notes", readOnly: true },
+    { id: "/home/z/docs", label: "docs", readOnly: true },
     { id: "/home/z/lib/", label: "lib", readOnly: true },
   ]);
 });
 
-test("a blank hint falls back to the folder name", () => {
-  assert.equal(treeRoots([{ path: "/a/b", hint: "  " }])[1]?.label, "b");
+test("the hint describes a folder, so the label stays its name", () => {
+  assert.equal(treeRoots([{ path: "/a/b", hint: "where the cards live" }])[1]?.label, "b");
 });

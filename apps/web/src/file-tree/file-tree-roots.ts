@@ -14,13 +14,7 @@ export function treeRoots(references: readonly ReferenceDir[]): TreeRoot[] {
   const roots: TreeRoot[] = [{ id: null, label: "This chat", readOnly: false }];
 
   for (const reference of references) {
-    const hint = reference.hint?.trim() ?? "";
-
-    roots.push({
-      id: reference.path,
-      label: hint === "" ? folderName(reference.path) : hint,
-      readOnly: true,
-    });
+    roots.push({ id: reference.path, label: folderName(reference.path), readOnly: true });
   }
 
   return roots;
