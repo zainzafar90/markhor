@@ -56,7 +56,7 @@ pub async fn run_turn(setup: TurnSetup) {
     drop(conn);
 
     let grace = if graceful {
-        timeouts.kill_grace
+        timeouts.exit_grace
     } else {
         Duration::ZERO
     };

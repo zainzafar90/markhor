@@ -73,3 +73,12 @@ fn failures_name_the_call_and_the_agents_own_words() {
     );
     assert!(describe("initialize", &CallError::TimedOut).contains("timed out"));
 }
+
+#[test]
+fn a_secret_in_an_agent_error_is_redacted_and_a_long_one_is_cut() {
+    let leaked = describe("session/new", &rpc(-1, "bad api_key=sk-live-1234 for user"));
+    let long = describe("session/new", &rpc(-1, &"x".repeat(5000)));
+
+    assert!(!leaked.contains("sk-live-1234"), "{leaked}");
+    assert!(long.len() < 400, "{}", long.len());
+}

@@ -12,5 +12,4 @@ export const ACP_OPTIONAL: Record<string, readonly string[]> = {
   "conversation-create-acp.json": ["harness", "acp_agent", "project_id", "mode", "subagents"],
   "conversation-created-reply-acp.json": ["acp_agent"],
   "environment-acp.json": ["steer_harnesses", "acp_agents"],
-  "event-conversation-created-acp.json": ["project_id", "acp_agent"],
 };

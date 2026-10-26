@@ -23,6 +23,7 @@ Sends are never lost, duplicated or silently re-sent, even over a bad network.
 | `crates/adapter-codex` | Codex via `codex app-server` JSON-RPC |
 | `crates/adapter-opencode` | OpenCode via one headless `opencode serve` (v2 HTTP + SSE) |
 | `crates/adapter-pi` | pi via `pi --mode rpc` JSONL (see its `PROTOCOL.md`) |
+| `crates/adapter-acp` | Any agent that speaks the Agent Client Protocol (ACP) over stdio, one process per turn |
 | `crates/adapter-fake` | Scriptable fake agent for tests and demos |
 | `apps/web` | React UI (desktop + phone layout) |
 | `apps/desktop` | Mac menu bar app (Tauri) around the same web UI; own cargo workspace, see [docs/mac.md](docs/mac.md#desktop-app) |
@@ -40,6 +41,10 @@ cargo run -p zenro-server -- serve --harness claude --harness codex --web-dir ap
 Open the `http://127.0.0.1:7420/#token=…` link it prints. `--harness` is repeatable; the first is
 the default, and each chat picks one. Use `--harness fake` to try it without an agent; a message
 containing `[fake:hang]` never finishes. Only one server can use a data folder at a time.
+
+ACP agents (Hermes, Gemini CLI and others) are configured with `zenro acp add <id>`: a known id such as `hermes`
+prints a suggested command and needs `--yes`, any other agent takes `--command <binary> --arg <x>`. Restart the
+server to use it; the agent then appears in the new-chat picker. See [wave 6 ACP spec](docs/specs/2026-10-26-wave-6-acp-agents.md).
 
 ## Check
 
