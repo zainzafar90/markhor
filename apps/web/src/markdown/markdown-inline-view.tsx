@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { FilePathLink, InlineCode } from "../file-links/linked-text.tsx";
-import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
+import { safeLinkHref, safeWebHref } from "./markdown-href.ts";
 import type { MdInline } from "./markdown-tree.ts";
 import {
   LazyDataImage,
@@ -22,7 +22,7 @@ function ExternalLink(props: { href: string; children: ReactNode }): ReactElemen
 /* http and unknown images are only linked */
 function ImageLink(props: { href: string | null; alt: string }): ReactElement {
   const label = `Image: ${props.alt || "untitled"}`;
-  const href = props.href === null ? null : safeImageHref(props.href);
+  const href = safeWebHref(props.href);
 
   if (href === null) {
     return <span className="md-image">{label}</span>;

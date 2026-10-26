@@ -9,7 +9,7 @@ import { readOkReply } from "../contract/reply-contract.ts";
 import { readTurnDiffReply, readTurnList, type TurnUntil } from "../contract/turn-diff-contract.ts";
 import { readTurnPatchReply } from "../contract/turn-patch-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "../contract/worktree-contract.ts";
-import { chatPath, json, type HttpCall } from "./http-call.ts";
+import { chatPath, json, projectPath, type HttpCall } from "./http-call.ts";
 import {
   BROWSE_PAGE_LIMIT,
   PROJECT_PAGE_LIMIT,
@@ -69,9 +69,8 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
     cloneProject: (body) =>
       call("POST", "/v1/projects/clone", json(readProjectReply), body, CLONE_MS),
     updateProject: (projectId, body) =>
-      call("POST", `/v1/projects/${id(projectId)}/update`, json(readProjectReply), body),
-    removeProject: (projectId) =>
-      call("POST", `/v1/projects/${id(projectId)}/remove`, json(readOkReply)),
+      call("POST", projectPath(projectId, "update"), json(readProjectReply), body),
+    removeProject: (projectId) => call("POST", projectPath(projectId, "remove"), json(readOkReply)),
     browse: ({ path, q, cursor }) => {
       const query = pageQuery(q, cursor, BROWSE_PAGE_LIMIT);
 

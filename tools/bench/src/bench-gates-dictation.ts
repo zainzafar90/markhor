@@ -1,4 +1,5 @@
 import { atMost, noLongTasks, within, type Gate } from "./bench-gate-builders.ts";
+import { plainGate } from "./bench-gate-counts.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import type { DictationResult, Idle } from "./scenario-dictation.ts";
 
@@ -13,10 +14,6 @@ const aligned = (result: DictationResult): number[] => result.keys.map((key) => 
 /* anything alive or asked of the app while no take is open */
 function idleCost(idle: Idle, expectedStarts: number): number {
   return Math.abs(idle.starts - expectedStarts) + idle.languages + idle.listeners + idle.ticks;
-}
-
-function plain(name: string, target: string, measured: string, value: number, pass: boolean): Gate {
-  return { scenario: SCENARIO, name, target, measured, value, kind: "plain", pass };
 }
 
 /* S27 from the wave 3 dictation spec; the native half is a manual Mac run */
@@ -37,7 +34,8 @@ export function dictationGates(result: DictationResult, takes: number): Gate[] {
       result.releaseToText,
       TEXT_MS,
     ),
-    plain(
+    plainGate(
+      SCENARIO,
       "Partial text updates a second at 50 partials a second",
       `≤ ${PARTIALS_PER_S}/s`,
       `${perSecond.toFixed(1)}/s (${result.partials.changes} of ${result.partials.sent} sent)`,
@@ -51,7 +49,8 @@ export function dictationGates(result: DictationResult, takes: number): Gate[] {
       aligned(result),
       KEY_MS,
     ),
-    plain(
+    plainGate(
+      SCENARIO,
       "Recognizer starts, language lookups, listeners or ticks alive while idle",
       "0",
       String(idle),

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { deviceStorage, type SettingStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage, type SettingStorage } from "../settings/device-storage.ts";
 
 const PREFIX = "zenro.todo.dismissed.";
 

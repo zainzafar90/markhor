@@ -1,6 +1,6 @@
 import { useId, useState, type ReactElement } from "react";
 
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { createPushApi } from "./push-api.ts";
 import { turnPushOff, turnPushOn } from "./push-device.ts";
 import { DELIVERY_UNCERTAIN, type PushOutcome } from "./push-outcome.ts";

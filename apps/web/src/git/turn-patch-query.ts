@@ -6,7 +6,7 @@ import type { TurnUntil } from "../contract/turn-diff-contract.ts";
 import type { TurnFile, TurnPatchReply } from "../contract/turn-patch-contract.ts";
 import { turnPatchKey } from "../environments/env-query-keys.ts";
 import { untilKey } from "./diff-scope.ts";
-import { refused, type Failed } from "./turn-load.ts";
+import { settled, type Failed } from "./turn-load.ts";
 
 /* all a patch read needs of the session */
 export type PatchSession = Pick<AppSession, "api" | "environment" | "reportUnauthorized">;
@@ -42,9 +42,7 @@ export function turnPatchQuery(
         signal,
       );
 
-      return result.kind === "ok"
-        ? { kind: "ok", patch: result.value.patch }
-        : refused(session, result);
+      return settled(session, result, (value) => ({ kind: "ok", patch: value.patch }));
     },
   };
 }

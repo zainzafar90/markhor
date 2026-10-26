@@ -1,3 +1,4 @@
+import { createBudgetMap } from "./markdown-budget-map.ts";
 import type { DiagramResult, Drawing, FrameClient } from "./rich-diagram-frame-types.ts";
 import type { DiagramTheme } from "./rich-diagram-protocol.ts";
 
@@ -11,7 +12,7 @@ export type DiagramService = {
 
 export type DiagramServiceOptions = { client: FrameClient; budgetBytes: number };
 
-type Entry = { result: DiagramResult; bytes: number; signature: string };
+type Entry = { result: DiagramResult; signature: string };
 
 type Shared = { drawing: Drawing; askers: number };
 
@@ -30,32 +31,12 @@ function keepable(result: DiagramResult): boolean {
 }
 
 export function createDiagramService(options: DiagramServiceOptions): DiagramService {
-  const cache = new Map<string, Entry>();
+  const cache = createBudgetMap<Entry>(options.budgetBytes);
   const inflight = new Map<string, Shared>();
-  let used = 0;
   let activeTheme = "";
 
   function remember(key: string, signature: string, source: string, result: DiagramResult): void {
-    const bytes = sizeOf(source, result);
-
-    const previous = cache.get(key);
-
-    if (previous !== undefined) {
-      used -= previous.bytes;
-      cache.delete(key);
-    }
-
-    cache.set(key, { result, bytes, signature });
-    used += bytes;
-
-    for (const [oldest, entry] of cache) {
-      if (used <= options.budgetBytes) {
-        break;
-      }
-
-      cache.delete(oldest);
-      used -= entry.bytes;
-    }
+    cache.set(key, { result, signature }, sizeOf(source, result));
   }
 
   /* another theme's pictures can never show again */
@@ -66,12 +47,7 @@ export function createDiagramService(options: DiagramServiceOptions): DiagramSer
 
     activeTheme = signature;
 
-    for (const [key, entry] of cache) {
-      if (entry.signature !== signature) {
-        cache.delete(key);
-        used -= entry.bytes;
-      }
-    }
+    cache.keepOnly((entry) => entry.signature === signature);
   }
 
   function join(key: string, shared: Shared): Drawing {

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type ReactElement } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { FileText, RootId } from "../contract/folder-files-contract.ts";
 import { canEdit, editNote } from "../file-editor/file-editor-reason.ts";
@@ -68,15 +68,8 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
   const endLine = props.endLine ?? null;
   const file = useQuery({
     queryKey: fileTextKey(session.environment.key, props.conversationId, props.path, rootId),
-    queryFn: async (): Promise<FileText> => {
-      const result = await session.api.readFile(props.conversationId, props.path, rootId);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryFn: () =>
+      apiValue(session, session.api.readFile(props.conversationId, props.path, rootId)),
     enabled: kind !== "image",
     retry: false,
   });

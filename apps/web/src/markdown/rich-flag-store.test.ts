@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { SettingStorage } from "./code-run-setting.ts";
+import type { SettingStorage } from "../settings/device-storage.ts";
 import { createFlagStore } from "./rich-flag-store.ts";
 
 function memory(

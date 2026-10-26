@@ -1,4 +1,4 @@
-import { chatPath, json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, projectPath, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import {
   readProjectScripts,
@@ -24,9 +24,9 @@ export function createHttpScriptsApi(call: HttpCall): ScriptsApi {
 
   return {
     getProjectScripts: (projectId) =>
-      call("GET", `/v1/projects/${id(projectId)}/scripts`, json(readProjectScripts)),
+      call("GET", projectPath(projectId, "scripts"), json(readProjectScripts)),
     setProjectScripts: (projectId, body) =>
-      call("POST", `/v1/projects/${id(projectId)}/scripts`, json(readProjectScripts), body),
+      call("POST", projectPath(projectId, "scripts"), json(readProjectScripts), body),
     listScriptRuns: (conversationId) =>
       call("GET", chatPath(conversationId, "script-runs"), json(readScriptRunList)),
     startScriptRun: (conversationId, body) =>

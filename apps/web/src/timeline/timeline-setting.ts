@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { deviceStorage, type SettingStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage, type SettingStorage } from "../settings/device-storage.ts";
 import { createDeviceStore, readKey, writeKey } from "../settings/device-setting-store.ts";
 
 const HIDDEN_KEY = "zenro.timeline.hidden";

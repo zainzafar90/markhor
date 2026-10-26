@@ -1,4 +1,4 @@
-import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import type { SettingStorage } from "../settings/device-storage.ts";
 import { readKey, writeKey } from "../settings/device-setting-store.ts";
 import { EDITORS, type EditorId, type EditorSite } from "./editor-url.ts";
 import { isLocalEnvironment, suggestedSshHost } from "./editor-site.ts";

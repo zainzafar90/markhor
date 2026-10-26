@@ -1,4 +1,4 @@
-import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import type { SettingStorage } from "../settings/device-storage.ts";
 
 export type Unsent = { text: string; reason: string | null };
 

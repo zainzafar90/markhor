@@ -8,21 +8,6 @@ import type {
 
 export const UNKNOWN = "unknown";
 
-/* only http and https ever become a link */
-export function safeHttpUrl(url: string | null): string | null {
-  if (url === null) {
-    return null;
-  }
-
-  try {
-    const parsed = new URL(url);
-
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
-  } catch {
-    return null;
-  }
-}
-
 export function cutText(label: string, cut: PrCut): string | null {
   return cut.shown < cut.total ? `showing ${cut.shown} of ${cut.total} ${label}` : null;
 }

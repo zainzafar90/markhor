@@ -2,8 +2,9 @@ import type { ReactElement } from "react";
 
 import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
 import type { PrSection } from "../contract/pull-request-facts-contract.ts";
+import { safeWebHref } from "../markdown/markdown-href.ts";
 import { checkSummaryLine, orderChecks, requiredText } from "./pr-checks-order.ts";
-import { durationText, safeHttpUrl } from "./pr-format.ts";
+import { durationText } from "./pr-format.ts";
 import { CutNote, SectionFailure, StaleNote } from "./pr-notices.tsx";
 import { sectionIsStale } from "./pr-poll.ts";
 import { PrRerunButton } from "./pr-rerun-button.tsx";
@@ -12,7 +13,7 @@ function CheckList(props: { checks: PrChecks }): ReactElement {
   return (
     <ul className="pr-checks" aria-label="Checks">
       {orderChecks(props.checks.checks).map((check, index) => {
-        const href = safeHttpUrl(check.details_url);
+        const href = safeWebHref(check.details_url);
 
         return (
           <li key={`${check.name}-${index}`} className="pr-check" data-state={check.state}>

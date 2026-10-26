@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, type ReactElement } from "react";
+import { useEffect, useMemo, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
@@ -25,10 +25,14 @@ type Props = {
 
 const NO_THREADS: PrThread[] = [];
 
-function threadsOf(threads: readonly PrThread[], file: PrFile): PrThread[] {
-  const own = threads.filter((thread) => thread.path === file.path);
+function threadsByPath(threads: readonly PrThread[]): Map<string, PrThread[]> {
+  const byPath = new Map<string, PrThread[]>();
 
-  return own.length === 0 ? NO_THREADS : own;
+  for (const thread of threads) {
+    byPath.set(thread.path, [...(byPath.get(thread.path) ?? []), thread]);
+  }
+
+  return byPath;
 }
 
 /* patches are cached for this tab's life only */
@@ -45,6 +49,8 @@ function useDropPatches(projectId: string, number: number): void {
 
 export function PrFilesTab(props: Props): ReactElement {
   const { files } = props;
+
+  const byPath = useMemo(() => threadsByPath(props.threads), [props.threads]);
 
   useDropPatches(props.projectId, props.number);
 
@@ -75,7 +81,7 @@ export function PrFilesTab(props: Props): ReactElement {
               head={head}
               file={file}
               view={view}
-              threads={threadsOf(props.threads, file)}
+              threads={byPath.get(file.path) ?? NO_THREADS}
               url={props.url}
               envLabel={props.envLabel}
               onReload={props.onReload}

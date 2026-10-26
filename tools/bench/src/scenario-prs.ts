@@ -1,16 +1,13 @@
-import { execFile } from "node:child_process";
-import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { promisify } from "node:util";
 
-import { call, uuidV7 } from "./bench-api.ts";
-import { withDataDir } from "./bench-data-dir.ts";
+import { call } from "./bench-api.ts";
 import { sampleRssKib } from "./bench-server-rss.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
-import { BIG_FILES, CACHED_PRS, HEAD, installFakeGh, type FakeGh } from "./scenario-prs-data.ts";
+import { BIG_FILES, CACHED_PRS, HEAD, type FakeGh } from "./scenario-prs-data.ts";
+import { countLines, withFakeGhServer } from "./scenario-prs-server.ts";
 
-const run = promisify(execFile);
 const COLD_LATENCY_S = "0.3";
 const POLL_MS = 120_000;
 
@@ -34,45 +31,8 @@ export type PrsResult = {
   rssGrowthKib: number;
 };
 
-export async function callCount(gh: FakeGh): Promise<number> {
-  const text = await readFile(join(gh.state, "calls.log"), "utf8").catch(() => "");
-
-  return text.split("\n").filter((line) => line.length > 0).length;
-}
-
-/* gh names the repo from this remote */
-export async function seedRepo(dir: string): Promise<string> {
-  const git = (args: string[]) =>
-    run("git", [
-      "-C",
-      dir,
-      "-c",
-      "user.name=Bench",
-      "-c",
-      "user.email=bench@zenro.invalid",
-      ...args,
-    ]);
-
-  await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, "README.md"), "bench\n");
-  await git(["init", "-q", "-b", "main"]);
-  await git(["remote", "add", "origin", "https://github.com/zain/site.git"]);
-  await git(["add", "-A"]);
-  await git(["commit", "-q", "-m", "seed"]);
-
-  return dir;
-}
-
-export async function openProject(server: ZenroServer, repo: string): Promise<string> {
-  const id = uuidV7();
-
-  await call(server, "POST", "/v1/projects/open", {
-    project_id: id,
-    path: repo,
-    default_harness: "fake",
-  });
-
-  return id;
+export function callCount(gh: FakeGh): Promise<number> {
+  return countLines(join(gh.state, "calls.log"));
 }
 
 async function measure(
@@ -154,29 +114,12 @@ async function openTrace(
 }
 
 /* S29: server reads through a fake gh, 300 ms slow where cold matters */
-export async function runPrs(
+export function runPrs(
   artifacts: Artifacts,
   fakeGhScript: string,
   sizes: PrsSizes,
 ): Promise<PrsResult> {
-  return withDataDir(async (dir) => {
-    const root = await realpath(dir);
-    const home = join(root, "home");
-    const gh = await installFakeGh(root, fakeGhScript);
-    const repo = await seedRepo(join(home, "site"));
-    const env = {
-      HOME: home,
-      PATH: `${gh.bin}:${process.env.PATH ?? ""}`,
-      FAKE_GH_DIR: gh.state,
-    };
-
-    await mkdir(join(root, "data"));
-
-    return withServer(
-      artifacts,
-      async (server) => measure(server, gh, await openProject(server, repo), sizes),
-      join(root, "data"),
-      env,
-    );
-  });
+  return withFakeGhServer(artifacts, { gh: fakeGhScript }, ({ server, gh, project }) =>
+    measure(server, gh, project, sizes),
+  );
 }

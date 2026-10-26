@@ -11,7 +11,7 @@ import {
   type SaveBase,
 } from "./file-editor-model.ts";
 import { performSave, type SaveOutcome } from "./file-editor-save.ts";
-import { useLatest } from "./use-latest.ts";
+import { useLatest } from "../ui/use-latest.ts";
 
 export type FileEditorModel = {
   state: EditorState;

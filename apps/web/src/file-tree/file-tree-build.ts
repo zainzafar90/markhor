@@ -1,6 +1,6 @@
 export type TreeNode = {
   name: string;
-  /* a file keeps the listed string; a folder has no trailing slash */
+  /* folders have no trailing slash */
   path: string;
   depth: number;
   kind: "dir" | "file";
@@ -9,7 +9,7 @@ export type TreeNode = {
 
 export type FileTree = { root: TreeNode; files: number; dirs: number };
 
-/* files share it: no array per file at 25,000 paths */
+/* shared by files: no array per file */
 const NO_CHILDREN: TreeNode[] = [];
 
 function folderOf(

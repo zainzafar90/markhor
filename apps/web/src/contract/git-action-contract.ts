@@ -1,4 +1,11 @@
-import { fail, readExact, readOptionalStr, readUuid, type Reader } from "./contract-reader.ts";
+import {
+  fail,
+  readExact,
+  readOptionalFlag,
+  readOptionalStr,
+  readUuid,
+  type Reader,
+} from "./contract-reader.ts";
 
 export const GIT_ACTION_KINDS = [
   "commit",
@@ -73,10 +80,6 @@ export type GitActionReply = {
   queued: boolean;
 };
 
-function flag(reader: Reader, key: string): boolean {
-  return reader.raw(key) === undefined ? false : reader.bool(key);
-}
-
 function readFiles(reader: Reader): string[] | null {
   const files = reader.raw("files");
 
@@ -107,15 +110,18 @@ export function readGitCommitBody(value: unknown): GitCommitBody {
   return {
     message: readOptionalStr(body, "message"),
     files: readFiles(body),
-    confirmed: flag(body, "confirmed"),
-    branch_off: flag(body, "branch_off"),
+    confirmed: readOptionalFlag(body, "confirmed"),
+    branch_off: readOptionalFlag(body, "branch_off"),
   };
 }
 
 export function readGitPushBody(value: unknown): GitPushBody {
   const body = readExact(value, "git_push", [], ["confirmed", "branch_off"]);
 
-  return { confirmed: flag(body, "confirmed"), branch_off: flag(body, "branch_off") };
+  return {
+    confirmed: readOptionalFlag(body, "confirmed"),
+    branch_off: readOptionalFlag(body, "branch_off"),
+  };
 }
 
 export function readGitPrBody(value: unknown): GitPrBody {
@@ -128,7 +134,7 @@ export function readGitMergeBody(value: unknown): GitMergeBody {
   const body = readExact(value, "git_merge", ["pr_number", "head"], ["confirmed", "method"]);
 
   return {
-    confirmed: flag(body, "confirmed"),
+    confirmed: readOptionalFlag(body, "confirmed"),
     method: body.nullableOneOf("method", MERGE_METHODS),
     pr_number: body.uint("pr_number"),
     head: body.str("head"),
@@ -178,6 +184,6 @@ export function readGitActionReply(value: unknown): GitActionReply {
     commit: reply.nullableStr("commit"),
     pr_url: reply.nullableStr("pr_url"),
     pr_number: reply.nullableUint("pr_number"),
-    queued: flag(reply, "queued"),
+    queued: readOptionalFlag(reply, "queued"),
   };
 }

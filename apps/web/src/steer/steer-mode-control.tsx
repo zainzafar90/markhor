@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 import { ControlMenu } from "../controls/control-menu.tsx";
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import type { MenuItem } from "../ui/menu.tsx";
 import type { SteerMode } from "./steer-gate.ts";
 import { saveSteerMode } from "./steer-mode.ts";
