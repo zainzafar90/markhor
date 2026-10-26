@@ -82,13 +82,13 @@ export function createFrameClient(options: FrameClientOptions): FrameClient {
       return;
     }
 
+    if (!ready) {
+      return;
+    }
+
     const next = queue.shift();
 
-    if (!ready || next === undefined) {
-      if (next !== undefined) {
-        queue.unshift(next);
-      }
-
+    if (next === undefined) {
       return;
     }
 
