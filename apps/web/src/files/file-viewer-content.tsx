@@ -3,16 +3,13 @@ import { useState, type ReactElement } from "react";
 
 import { failureMessage } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { insertIntoComposer } from "../composer/composer-insert.ts";
 import type { FileText, RootId } from "../contract/folder-files-contract.ts";
-import { openFileInEditor } from "../file-links/editor-open.ts";
-import { refLabel } from "../file-links/file-link-scan.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
-import { deviceStorage } from "../markdown/code-run-setting.ts";
 import { copyLabel, type CopyResult } from "../markdown/markdown-copy.ts";
 import { useFlag } from "../markdown/rich-flag-store.ts";
 import { FLASH_MS, useFlash } from "../markdown/use-flash.ts";
 import { copyText } from "../ui/browser-copy.ts";
+import { insertPathMention, mentionPath, openInEditor } from "./file-actions.ts";
 import { FileBody } from "./file-viewer-body.tsx";
 import { FileImageView } from "./file-viewer-image.tsx";
 import { fileTextKey } from "./file-read-keys.ts";
@@ -75,30 +72,24 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
     enabled: kind !== "image",
     retry: false,
   });
-  const absolute = rootId === null || root === null ? props.path : `${root}/${props.path}`;
-
   async function copyPath(): Promise<void> {
     flashCopied(await copyText(props.path), FLASH_MS);
   }
 
   function insert(): void {
-    insertIntoComposer(
-      props.conversationId,
-      `\`${refLabel({ path: absolute, line, endLine: null, column: null })}\``,
-    );
+    insertPathMention(props.conversationId, mentionPath(root, rootId, props.path), line);
     props.onInserted?.();
   }
 
-  async function openInEditor(): Promise<void> {
+  async function openEditor(): Promise<void> {
     setEditorNote(
-      await openFileInEditor({
+      await openInEditor({
+        session,
         envKey: props.envKey,
+        conversationId: props.conversationId,
+        rootId,
         root,
         ref: editorRef(props),
-        storage: deviceStorage(),
-        read: (path) => session.api.readFile(props.conversationId, path, rootId),
-        navigate: (url) => window.location.assign(url),
-        copy: copyText,
       }),
     );
   }
@@ -113,7 +104,7 @@ export function FileViewerContent(props: FileViewerContentProps): ReactElement {
             type="button"
             className="button"
             disabled={root === null}
-            onClick={() => void openInEditor()}
+            onClick={() => void openEditor()}
           >
             Open in editor
           </button>

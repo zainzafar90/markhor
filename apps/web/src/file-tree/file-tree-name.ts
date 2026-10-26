@@ -21,27 +21,28 @@ export type TreeNotes = {
   age: string;
 };
 
-function ageWords(seconds: number): string {
-  if (seconds < 10) {
-    return "Updated just now";
+function ageWords(updatedAt: number, timeZone: string | undefined): string {
+  if (updatedAt === 0) {
+    return "";
   }
 
-  if (seconds < 60) {
-    return `Updated ${Math.floor(seconds)} s ago`;
-  }
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone,
+  }).format(updatedAt);
 
-  if (seconds < 3_600) {
-    return `Updated ${Math.floor(seconds / 60)} min ago`;
-  }
-
-  return `Updated ${Math.floor(seconds / 3_600)} h ago`;
+  return `Updated ${clock}`;
 }
 
 export function treeNotes(input: {
   truncated: boolean;
   count: number;
   source: FileSource | null;
-  ageSeconds: number;
+  /* ms since the epoch; 0 before the first load */
+  updatedAt: number;
+  timeZone?: string;
 }): TreeNotes {
   return {
     cut: input.truncated
@@ -51,6 +52,6 @@ export function treeNotes(input: {
       input.source === "walk"
         ? "This is not a git folder, so dot files, node_modules and build folders are left out."
         : null,
-    age: ageWords(input.ageSeconds),
+    age: ageWords(input.updatedAt, input.timeZone),
   };
 }

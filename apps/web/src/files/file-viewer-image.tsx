@@ -14,17 +14,22 @@ function useObjectUrl(blob: Blob | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (blob === undefined) {
-      return;
-    }
+    let live = true;
+    let made: string | null = null;
 
-    const made = URL.createObjectURL(blob);
-
-    setUrl(made);
+    void Promise.resolve(blob).then((ready) => {
+      if (live && ready !== undefined) {
+        made = URL.createObjectURL(ready);
+        setUrl(made);
+      }
+    });
 
     return () => {
-      URL.revokeObjectURL(made);
-      setUrl(null);
+      live = false;
+
+      if (made !== null) {
+        URL.revokeObjectURL(made);
+      }
     };
   }, [blob]);
 
