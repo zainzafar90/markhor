@@ -6,13 +6,13 @@ use std::time::Duration;
 
 use support::recovery::database;
 use support::terminal::{Shell, Watch, chat};
-use support::terminal_world::{files_under, gone, server, start_job};
+use support::terminal_world::{files_under, gone, server, start_job, terminal_client};
 
 #[tokio::test]
 async fn no_terminal_bytes_reach_the_data_dir_the_database_or_the_journal() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -68,7 +68,7 @@ async fn recorded_count_is(data_dir: &std::path::Path, count: i64) -> bool {
 async fn a_shell_group_is_recorded_for_the_boot_sweep_and_forgotten_when_it_ends() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let shell = Shell::start(&client, chat_id).await;
 
@@ -83,7 +83,7 @@ async fn a_shell_group_is_recorded_for_the_boot_sweep_and_forgotten_when_it_ends
 async fn a_crashed_server_leaves_no_shell_or_background_job_running() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
