@@ -16,36 +16,34 @@ test("a long name keeps its ending visible so the extension survives the cut", (
 });
 
 test("a cut list says so and points at search", () => {
-  const notes = treeNotes({ truncated: true, count: 25_000, source: "git", ageSeconds: 3 });
+  const notes = treeNotes({ truncated: true, count: 25_000, source: "git", updatedAt: 1 });
 
   assert.ok(notes.cut?.startsWith("Showing 25,000 files"));
   assert.ok(notes.cut?.includes("Search finds the rest"));
 });
 
 test("a full git list has no cut note and no walk note", () => {
-  const notes = treeNotes({ truncated: false, count: 10, source: "git", ageSeconds: 3 });
+  const notes = treeNotes({ truncated: false, count: 10, source: "git", updatedAt: 1 });
 
   assert.equal(notes.cut, null);
   assert.equal(notes.walk, null);
 });
 
 test("outside git the footer says what the walk skips", () => {
-  const notes = treeNotes({ truncated: false, count: 10, source: "walk", ageSeconds: 3 });
+  const notes = treeNotes({ truncated: false, count: 10, source: "walk", updatedAt: 1 });
 
   assert.ok(notes.walk?.includes("not a git folder"));
 });
 
-test("the age reads in plain words", () => {
+test("the update time reads as a clock time, and nothing before the first load", () => {
+  const at = Date.UTC(2026, 9, 26, 14, 32, 5);
+
   assert.equal(
-    treeNotes({ truncated: false, count: 1, source: "git", ageSeconds: 4 }).age,
-    "Updated just now",
+    treeNotes({ truncated: false, count: 1, source: "git", updatedAt: at, timeZone: "UTC" }).age,
+    "Updated 14:32",
   );
   assert.equal(
-    treeNotes({ truncated: false, count: 1, source: "git", ageSeconds: 90 }).age,
-    "Updated 1 min ago",
-  );
-  assert.equal(
-    treeNotes({ truncated: false, count: 1, source: "git", ageSeconds: 7_200 }).age,
-    "Updated 2 h ago",
+    treeNotes({ truncated: false, count: 1, source: "git", updatedAt: 0, timeZone: "UTC" }).age,
+    "",
   );
 });
