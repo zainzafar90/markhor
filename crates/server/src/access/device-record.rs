@@ -1,0 +1,57 @@
+use serde::{Deserialize, Serialize};
+
+use crate::access::device_capability::{Capabilities, Capability};
+
+/* one paired device; the file keeps the legacy `terminal` key */
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(from = "DeviceWire", into = "DeviceWire")]
+pub struct Device {
+    pub device_id: String,
+    pub name: String,
+    pub created_at_unix: u64,
+    pub(in crate::access) token_sha256: String,
+    pub capabilities: Capabilities,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DeviceWire {
+    device_id: String,
+    name: String,
+    created_at_unix: u64,
+    token_sha256: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    terminal: bool,
+}
+
+impl From<DeviceWire> for Device {
+    fn from(wire: DeviceWire) -> Self {
+        let mut capabilities = Capabilities::default();
+
+        capabilities.set(Capability::Terminal, wire.terminal);
+
+        Self {
+            device_id: wire.device_id,
+            name: wire.name,
+            created_at_unix: wire.created_at_unix,
+            token_sha256: wire.token_sha256,
+            capabilities,
+        }
+    }
+}
+
+impl From<Device> for DeviceWire {
+    fn from(device: Device) -> Self {
+        Self {
+            terminal: device.capabilities.has(Capability::Terminal),
+            device_id: device.device_id,
+            name: device.name,
+            created_at_unix: device.created_at_unix,
+            token_sha256: device.token_sha256,
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "device-record-tests.rs"]
+mod tests;

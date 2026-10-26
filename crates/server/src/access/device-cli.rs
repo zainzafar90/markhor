@@ -2,7 +2,10 @@ use std::path::PathBuf;
 
 use clap::{Args, Subcommand, ValueEnum};
 
-use crate::access::device_store::{list_devices, mint_device, revoke_device, set_device_terminal};
+use crate::access::device_capability::Capability;
+use crate::access::device_store::{
+    list_devices, mint_device, revoke_device, set_device_capability,
+};
 use crate::serve_cli::resolve_data_dir;
 
 #[derive(Debug, Subcommand)]
@@ -66,7 +69,11 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
                         device.device_id,
                         device.name,
                         device.created_at_unix,
-                        if device.terminal { "on" } else { "off" }
+                        if device.capabilities.has(Capability::Terminal) {
+                            "on"
+                        } else {
+                            "off"
+                        }
                     )
                 })
                 .collect();
@@ -81,7 +88,7 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
             let enabled = matches!(args.state, Switch::On);
             let data_dir = resolve_data_dir(args.data_dir)?;
 
-            if set_device_terminal(&data_dir, &args.device_id, enabled)? {
+            if set_device_capability(&data_dir, &args.device_id, Capability::Terminal, enabled)? {
                 Ok(format!(
                     "terminal {} for device {}",
                     if enabled { "on" } else { "off" },

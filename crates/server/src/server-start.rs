@@ -79,8 +79,9 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         dir: attachments.clone(),
     };
     let file_edits = load_file_edits(&config.data_dir)?;
+    let local_only = !config.terminal.public_bind;
     let previews = Previews::new(
-        (!config.terminal.public_bind).then_some(config.bind.ip()),
+        local_only.then_some(config.bind.ip()),
         config.data_dir.clone(),
         Limits::default(),
         shutdown_rx.clone(),
@@ -118,6 +119,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         terminals: terminals.clone(),
         agent_cli: agent_cli.clone(),
         previews: previews.clone(),
+        local_only,
         mcp: mcp.clone(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
