@@ -3,7 +3,7 @@ import { pngFile, randomFile, uploadFile } from "./bench-attachment-api.ts";
 import { MIB } from "./bench-gate-builders.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
 import type { ZenroServer } from "./bench-server.ts";
-import { repeat } from "./bench-stats.ts";
+import { repeat, timed } from "./bench-stats.ts";
 
 const RAW_RUNS = 5;
 const SEND_SAMPLES = 20;
@@ -26,11 +26,8 @@ export type UploadApiResult = {
 function timeRaw(server: ZenroServer, conversation: string): Promise<number[]> {
   return repeat(RAW_RUNS, async (run) => {
     const file = randomFile(`raw-${run}.bin`, 10 * MIB);
-    const started = performance.now();
 
-    await uploadFile(server, conversation, file);
-
-    return performance.now() - started;
+    return timed(() => uploadFile(server, conversation, file));
   });
 }
 
@@ -39,11 +36,8 @@ function timeSends(server: ZenroServer, conversation: string): Promise<number[]>
     const ids = await repeat(IMAGES_PER_SEND, (image) =>
       uploadFile(server, conversation, pngFile(`shot-${image}.png`, IMAGE_BYTES)),
     );
-    const started = performance.now();
 
-    await sendText(server, conversation, `Look at these ${sample}`, ids);
-
-    return performance.now() - started;
+    return timed(() => sendText(server, conversation, `Look at these ${sample}`, ids));
   });
 }
 

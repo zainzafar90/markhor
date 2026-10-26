@@ -1,9 +1,7 @@
 import { execFile } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import { promisify } from "node:util";
 
-import { repoPaths } from "./bench-repo.ts";
+import { makeRepo } from "./bench-repo.ts";
 
 const run = promisify(execFile);
 const GIT_TIMEOUT_MS = 900_000;
@@ -24,30 +22,21 @@ function fileText(at: number): string {
 }
 
 export async function writeRepo(dir: string, files: number): Promise<void> {
-  const paths = repoPaths(files);
-
-  for (const folder of new Set(paths.map((path) => path.slice(0, path.lastIndexOf("/"))))) {
-    await mkdir(join(dir, folder), { recursive: true });
-  }
-
-  for (let at = 0; at < paths.length; at += 500) {
-    await Promise.all(
-      paths
-        .slice(at, at + 500)
-        .map((path, offset) => writeFile(join(dir, path), fileText(at + offset))),
-    );
-  }
-
-  const git = (args: string[]) =>
-    run(
-      "git",
-      ["-C", dir, "-c", "user.name=bench", "-c", "user.email=bench@zenro.invalid", ...args],
-      {
-        timeout: GIT_TIMEOUT_MS,
-      },
-    );
-
-  await git(["init", "-q"]);
-  await git(["add", "-A"]);
-  await git(["commit", "-q", "-m", "init"]);
+  await makeRepo(dir, files, fileText);
+  await run(
+    "git",
+    [
+      "-C",
+      dir,
+      "-c",
+      "user.name=bench",
+      "-c",
+      "user.email=bench@zenro.invalid",
+      "commit",
+      "-q",
+      "-m",
+      "init",
+    ],
+    { timeout: GIT_TIMEOUT_MS },
+  );
 }
