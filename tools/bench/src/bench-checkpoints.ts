@@ -1,5 +1,5 @@
-import type { Run } from "./bench-composer.ts";
-import type { PerEngine } from "./bench-engine.ts";
+import { runOf, type Run } from "./bench-composer.ts";
+import { sameForEveryEngine, type PerEngine } from "./bench-engine.ts";
 import { checkpointGates, checkpointNotes } from "./bench-gates-checkpoints.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runCheckpoints } from "./scenario-checkpoints.ts";
@@ -18,17 +18,9 @@ export async function checkpointsRun({
     snapshotTurns: sizes.checkpointTurns,
     growthTurns: sizes.checkpointGrowthTurns,
   });
-  const run: Run = {
-    gates: checkpointGates(results),
-    own: [],
-    notes: checkpointNotes(results),
-    results,
-  };
-  const runs: PerEngine<Run> = new Map();
 
-  for (const { engine } of lanes) {
-    runs.set(engine, { ok: true, value: run });
-  }
-
-  return runs;
+  return sameForEveryEngine(
+    lanes,
+    runOf(checkpointGates(results), checkpointNotes(results), results),
+  );
 }

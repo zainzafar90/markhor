@@ -10,6 +10,7 @@ use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::harness::Harness;
 
 use crate::probe_deadline::PROBE_DEADLINE;
+use crate::sync::poison_lock::lock;
 
 #[path = "agent-command-state.rs"]
 mod state;
@@ -80,10 +81,7 @@ impl CommandCatalog {
     }
 
     fn slot(&self, key: Key) -> Option<Slot> {
-        let mut slots = match self.slots.lock() {
-            Ok(slots) => slots,
-            Err(poisoned) => poisoned.into_inner(),
-        };
+        let mut slots = lock(&self.slots);
         let now = Instant::now();
 
         if !slots.contains_key(&key) && slots.len() >= MAX_SLOTS {

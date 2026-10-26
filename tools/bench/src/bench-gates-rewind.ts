@@ -1,4 +1,4 @@
-import { atMost, ms, type Gate } from "./bench-gate-builders.ts";
+import { ms, onceWithin, type Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 import type { RewindResult } from "./scenario-rewind.ts";
@@ -11,17 +11,7 @@ const FORK_MS = 1_000;
 const RETRY_MS = 400;
 
 function gate(name: string, samples: readonly number[], limit: number): Gate {
-  const p95 = percentile(samples, 0.95);
-
-  return {
-    scenario: "S20",
-    name,
-    target: `p95 ≤ ${limit} ms`,
-    measured: `${ms(p95)} (${samples.length} samples)`,
-    value: p95,
-    kind: "server-once",
-    pass: atMost(p95, limit),
-  };
+  return onceWithin("S20", name, samples, limit, "samples");
 }
 
 export function rewindGates(result: RewindResult): Gate[] {

@@ -31,7 +31,12 @@ pub async fn push_remote(dir: &Path, branch: &str) -> Result<Option<String>, OpE
     }
 }
 
-pub async fn fetch_remote(dir: &Path, branch: &str) -> Result<Option<String>, OpError> {
+/* `pushed` is push_remote for this branch, already resolved */
+pub async fn fetch_remote(
+    dir: &Path,
+    branch: &str,
+    pushed: Option<String>,
+) -> Result<Option<String>, OpError> {
     let tracked = config_value(dir, &format!("branch.{branch}.remote")).await?;
 
     /* "." tracks a local branch; there is nothing to fetch */
@@ -39,10 +44,11 @@ pub async fn fetch_remote(dir: &Path, branch: &str) -> Result<Option<String>, Op
         return Ok(Some(remote));
     }
 
-    push_remote(dir, branch).await
+    Ok(pushed)
 }
 
-pub async fn remote_url(dir: &Path, remote: &str) -> Result<Option<String>, OpError> {
+/* only GitHub remotes have a PR to ask about */
+pub async fn is_github_remote(dir: &Path, remote: &str) -> Result<bool, OpError> {
     let args = ["remote", "get-url", remote];
     let output = run(Tool::Git, dir, &args, READ_STEP).await?;
 
@@ -50,7 +56,7 @@ pub async fn remote_url(dir: &Path, remote: &str) -> Result<Option<String>, OpEr
         return Err(refuse(Tool::Git, dir, &args, &output).await);
     }
 
-    Ok(Some(output.stdout.trim().to_owned()))
+    Ok(output.stdout.trim().contains("github.com"))
 }
 
 /* the remote's HEAD, else main or master */

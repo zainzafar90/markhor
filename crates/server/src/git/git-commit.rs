@@ -10,6 +10,7 @@ use crate::git::branch_guard::settle_branch;
 use crate::git::chat::GitCtx;
 use crate::git::message::{checked_message, template_for};
 use crate::git::progress::phase;
+use crate::git::reply::{action_reply, with_commit};
 use crate::git::repo::{commit_of, require_repo};
 use crate::git::status::read_status;
 use crate::op_error::OpError;
@@ -27,19 +28,12 @@ pub async fn commit_action(
 
     let facts = read_status(&dir).await?;
     let chosen = select(&facts.files, body.files.as_deref())?;
-    let reply = |done: bool, branch: Option<String>, commit: Option<String>| GitActionReply {
-        environment_id: ctx.env(),
-        conversation_id: id,
-        action: GitActionKind::Commit,
-        done,
-        branch,
-        commit,
-        pr_url: None,
-        pr_number: None,
+    let reply = |done: bool, branch: Option<String>| {
+        action_reply(ctx.env(), id, GitActionKind::Commit, done, branch)
     };
 
     if chosen.is_empty() {
-        return Ok(reply(false, facts.branch.clone(), None));
+        return Ok(reply(false, facts.branch.clone()));
     }
 
     let answer = (body.confirmed, body.branch_off);
@@ -50,10 +44,9 @@ pub async fn commit_action(
 
     phase(ctx.store, id, GitActionKind::Commit, GitPhase::Commit, work).await?;
 
-    Ok(reply(
-        true,
-        Some(branch),
-        Some(commit_of(&dir, "HEAD").await?),
+    Ok(with_commit(
+        reply(true, Some(branch)),
+        commit_of(&dir, "HEAD").await?,
     ))
 }
 

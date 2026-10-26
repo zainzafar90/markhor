@@ -3,6 +3,7 @@ use zenro_contract::checkpoint::{CheckpointFacts, CheckpointKind, FileChange};
 use zenro_contract::event::Event;
 use zenro_contract::ids::{CommandId, ConversationId, ProjectId, RunId};
 
+use crate::checkpoint::enum_text::enum_text;
 use crate::checkpoint::prune_rows::{KEEP_TURNS, drop_old_turns};
 use crate::checkpoint::untracked::Skipped;
 use crate::command::receipt::parse_uuid;
@@ -115,13 +116,6 @@ pub fn insert_checkpoint(conn: &Connection, new: NewCheckpoint) -> Result<(), Op
     )?;
 
     Ok(())
-}
-
-fn enum_text<T: serde::Serialize>(value: &T) -> Result<String, OpError> {
-    match serde_json::to_value(value)? {
-        serde_json::Value::String(text) => Ok(text),
-        other => Err(OpError::Persistence(format!("enum stored as {other}"))),
-    }
 }
 
 pub fn chat_project(

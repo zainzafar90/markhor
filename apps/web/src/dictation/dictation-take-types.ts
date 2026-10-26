@@ -1,0 +1,38 @@
+import type { Notice } from "./dictation-notice.ts";
+import type { Recognizer } from "./dictation-recognizer.ts";
+import type { PressSource, Snapshot } from "./dictation-take.ts";
+
+export type Mode = "hold" | "toggle";
+
+export type TakeView =
+  | { phase: "idle" }
+  | { phase: "starting" }
+  | { phase: "listening"; mode: Mode; shown: Snapshot; left: number | null }
+  | { phase: "finishing" };
+
+export type TakeState = { view: TakeView; notice: Notice | null };
+
+export type TakeDeps<C> = {
+  recognizer(): Recognizer | null;
+  language(): string | null;
+  /* the draft and caret when the take begins */
+  begin(): C;
+  /* inserts words; returns a note or null */
+  finish(done: { text: string; context: C }): Notice | null;
+  now(): number;
+  later(fn: () => void, ms: number): () => void;
+  every(fn: () => void, ms: number): () => void;
+};
+
+export type TakeController = {
+  get(): TakeState;
+  subscribe(listener: () => void): () => void;
+  press(source: PressSource): void;
+  release(source: PressSource): void;
+  toggle(): void;
+  stop(): void;
+  cancel(): void;
+  dismiss(): void;
+  /* stops, and the words still land */
+  dispose(): void;
+};

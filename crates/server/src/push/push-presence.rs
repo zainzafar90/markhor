@@ -5,6 +5,8 @@ use std::time::{Duration, Instant};
 use uuid::Uuid;
 use zenro_contract::ids::ConversationId;
 
+use crate::sync::poison_lock::lock;
+
 /* the page beats every 30s while visible */
 pub const PRESENCE_TTL: Duration = Duration::from_secs(75);
 
@@ -44,10 +46,7 @@ impl Presence {
     }
 
     fn lock(&self) -> MutexGuard<'_, HashMap<Uuid, (ConversationId, Instant)>> {
-        match self.views.lock() {
-            Ok(views) => views,
-            Err(poisoned) => poisoned.into_inner(),
-        }
+        lock(&self.views)
     }
 }
 

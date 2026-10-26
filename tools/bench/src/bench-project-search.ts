@@ -1,5 +1,5 @@
-import type { Run } from "./bench-composer.ts";
-import type { PerEngine } from "./bench-engine.ts";
+import { runOf, type Run } from "./bench-composer.ts";
+import { sameForEveryEngine, type PerEngine } from "./bench-engine.ts";
 import { projectSearchGates, projectSearchNotes } from "./bench-gates-project-search.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runProjectSearch } from "./scenario-project-search.ts";
@@ -19,17 +19,9 @@ export async function projectSearchRun({
     queries: sizes.searchQueries,
     aborts: ABORTS,
   });
-  const run: Run = {
-    gates: projectSearchGates(results),
-    own: [],
-    notes: projectSearchNotes(results),
-    results,
-  };
-  const runs: PerEngine<Run> = new Map();
 
-  for (const { engine } of lanes) {
-    runs.set(engine, { ok: true, value: run });
-  }
-
-  return runs;
+  return sameForEveryEngine(
+    lanes,
+    runOf(projectSearchGates(results), projectSearchNotes(results), results),
+  );
 }

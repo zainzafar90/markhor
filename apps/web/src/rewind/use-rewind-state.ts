@@ -3,9 +3,11 @@ import { useState } from "react";
 
 import { apiValue } from "../api/api-value.ts";
 import { describeFailure } from "../api/zenro-api.ts";
-import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
+import { useAppSession } from "../app/app-context.tsx";
+import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import type { RewindState } from "../contract/rewind-reply-contract.ts";
 import { rewindStateKey } from "../environments/env-query-keys.ts";
+import type { ChatActionState } from "./chat-action-state.ts";
 
 /* the newest rewind that can still be undone; events refresh it */
 export function useRewindState(conversationId: string): RewindState | null {
@@ -20,20 +22,15 @@ export function useRewindState(conversationId: string): RewindState | null {
   return query.data?.rewind ?? null;
 }
 
-export type UndoAction =
-  | { kind: "idle" }
-  | { kind: "working" }
-  | { kind: "failed"; message: string };
-
 /* the turns come back through the rewind_undone event */
 export function useUndoRewind(conversationId: string): {
-  action: UndoAction;
+  action: ChatActionState;
   blocked: string | null;
   undo(rewindId: string): void;
 } {
   const session = useAppSession();
-  const { connection } = useSyncSnapshot();
-  const [action, setAction] = useState<UndoAction>({ kind: "idle" });
+  const blocked = useOfflineReason();
+  const [action, setAction] = useState<ChatActionState>({ kind: "idle" });
 
   async function undo(rewindId: string): Promise<void> {
     setAction({ kind: "working" });
@@ -49,7 +46,7 @@ export function useUndoRewind(conversationId: string): {
 
   return {
     action,
-    blocked: connection === "connected" ? null : "Not connected",
+    blocked,
     undo: (rewindId) => void undo(rewindId),
   };
 }

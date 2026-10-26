@@ -24,9 +24,20 @@ function matcher(query: ParsedQuery): RegExp | null {
   }
 }
 
+const compiled = new WeakMap<ParsedQuery, RegExp | null>();
+
+/* a list marks many lines with one query */
+function matcherFor(query: ParsedQuery): RegExp | null {
+  if (!compiled.has(query)) {
+    compiled.set(query, matcher(query));
+  }
+
+  return compiled.get(query) ?? null;
+}
+
 /* the server sends text only, so ranges come from the line itself */
 export function splitMatches(line: string, query: ParsedQuery): Span[] {
-  const pattern = matcher(query);
+  const pattern = matcherFor(query);
 
   if (pattern === null) {
     return [{ text: line, match: false }];

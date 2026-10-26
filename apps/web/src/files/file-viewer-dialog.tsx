@@ -7,7 +7,7 @@ import { insertIntoComposer } from "../composer/composer-insert.ts";
 import type { FileText } from "../contract/folder-files-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
-import { copyText } from "../file-links/copy-text.ts";
+import { copyText } from "../ui/browser-copy.ts";
 import { openFileInEditor } from "../file-links/editor-open.ts";
 import { refLabel } from "../file-links/file-link-scan.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";

@@ -1,7 +1,7 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, ToolOutput, run};
+use crate::git::command::{PUBLISH_STEP, READ_STEP, Tool, ToolOutput, run, verb_of};
 use crate::git::failure::{Failure, classify, refusal, tail};
 use crate::git::gh::gh_signed_out;
 use crate::op_error::OpError;
@@ -23,13 +23,6 @@ pub async fn step(tool: Tool, dir: &Path, args: &[&str]) -> Result<ToolOutput, O
 
 pub async fn git_step(dir: &Path, args: &[&str]) -> Result<ToolOutput, OpError> {
     step(Tool::Git, dir, args).await
-}
-
-pub fn verb_of<'a>(args: &[&'a str]) -> &'a str {
-    args.iter()
-        .find(|arg| !arg.starts_with('-'))
-        .copied()
-        .unwrap_or("")
 }
 
 pub async fn refuse(tool: Tool, dir: &Path, args: &[&str], output: &ToolOutput) -> OpError {

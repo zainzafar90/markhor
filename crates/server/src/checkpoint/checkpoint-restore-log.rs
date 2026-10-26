@@ -3,14 +3,16 @@ use std::collections::HashMap;
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 
-use crate::checkpoint::restore_rows::{chat_cwd, gone};
+use crate::checkpoint::error::checkpoint_unavailable;
+use crate::checkpoint::restore_rows::chat_cwd;
 use crate::checkpoint::rows::chat_project;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 
 /* where a chat's files live, and which project store holds them */
 pub fn chat_place(conn: &Connection, chat: ConversationId) -> Result<(String, ProjectId), OpError> {
-    let project = chat_project(conn, chat)?.ok_or_else(|| gone("this chat has no project"))?;
+    let project = chat_project(conn, chat)?
+        .ok_or_else(|| checkpoint_unavailable("this chat has no project"))?;
 
     Ok((chat_cwd(conn, &chat.to_string())?, project))
 }

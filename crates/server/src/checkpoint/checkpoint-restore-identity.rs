@@ -1,4 +1,4 @@
-use std::io;
+use std::io::{self, Read};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -31,7 +31,7 @@ fn file_identity(root: &Path, path: &str, range: &TurnRange) -> Result<String, T
 
             if meta.is_file() {
                 hash.update(b"file");
-                hash.update(std::fs::read(&target).map_err(failed)?);
+                hash_file(&mut hash, &target).map_err(failed)?;
             } else if meta.file_type().is_symlink() {
                 hash.update(b"symlink");
                 hash.update(
@@ -51,8 +51,43 @@ fn file_identity(root: &Path, path: &str, range: &TurnRange) -> Result<String, T
     Ok(format!("{:x}", hash.finalize()))
 }
 
+/* streamed, so a large file is never held whole */
+fn hash_file(hash: &mut Sha256, target: &Path) -> io::Result<()> {
+    let mut file = std::fs::File::open(target)?;
+    let mut chunk = vec![0_u8; 64 * 1024];
+
+    loop {
+        let count = file.read(&mut chunk)?;
+
+        if count == 0 {
+            return Ok(());
+        }
+
+        hash.update(&chunk[..count]);
+    }
+}
+
+/* hashes off the runtime; each file is read from disk */
+pub async fn identify_all(
+    root: &Path,
+    mut items: Vec<PlanItem>,
+    range: &TurnRange,
+) -> Result<Vec<PlanItem>, ToolError> {
+    let (root, range) = (root.to_path_buf(), range.clone());
+
+    tokio::task::spawn_blocking(move || {
+        items
+            .iter_mut()
+            .for_each(|item| identify(&root, item, &range));
+
+        items
+    })
+    .await
+    .map_err(|error| ToolError::Failed(format!("file identity task failed: {error}")))
+}
+
 /* one unidentifiable file must not hide the rest */
-pub fn identify(root: &Path, item: &mut PlanItem, range: &TurnRange) {
+fn identify(root: &Path, item: &mut PlanItem, range: &TurnRange) {
     match file_identity(root, &item.file.path, range) {
         Ok(identity) => item.file.identity = identity,
         Err(error) => {

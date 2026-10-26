@@ -23,11 +23,15 @@ pub async fn preview(
             read_facts(conn, chat, &block)
         })
         .await?;
-    let chat_choice = match plan_cut(rewinds, &facts).await {
+    let (cut, files) = tokio::join!(
+        plan_cut(rewinds, &facts),
+        files_choice(rewinds, chat, facts.turn.run_id)
+    );
+    let chat_choice = match cut {
         CutPlan::Ready(_) => ChatChoice::Available,
         CutPlan::Unavailable(reason) => ChatChoice::Unavailable { reason },
     };
-    let files = files_choice(rewinds, chat, facts.turn.run_id).await?;
+    let files = files?;
 
     Ok(RewindPreview {
         environment_id: rewinds.store.meta().environment_id,

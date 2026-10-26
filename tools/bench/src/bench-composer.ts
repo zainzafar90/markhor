@@ -11,6 +11,11 @@ import { runMention, withMentionRepo } from "./scenario-mention.ts";
 /* own: gates only this engine has */
 export type Run = { gates: Gate[]; own: Gate[]; notes: Note[]; results: object };
 
+/* a run with no engine-only gates */
+export function runOf(gates: Gate[], notes: Note[], results: object): Run {
+  return { gates, own: [], notes, results };
+}
+
 /* S11: a seeded chat with every page loaded */
 function typingScenario(context: GroupContext): Promise<PerEngine<ComposerResult>> {
   const { dir, ids } = seedOf(context, "typing");

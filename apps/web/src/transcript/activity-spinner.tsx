@@ -1,18 +1,16 @@
 import { memo, useEffect, useRef, type ReactElement } from "react";
 
+import { prefersReducedMotion } from "../ui/use-reduced-motion.ts";
+
 const FRAMES = [..."⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"];
 const FRAME_MS = 80;
-
-function reducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /* writes the frame as text; no render per frame */
 export const ActivitySpinner = memo(function ActivitySpinner(): ReactElement {
   const node = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (reducedMotion()) {
+    if (prefersReducedMotion()) {
       return;
     }
 

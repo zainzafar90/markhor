@@ -1,4 +1,4 @@
-import type { Run } from "./bench-composer.ts";
+import { runOf, type Run } from "./bench-composer.ts";
 import { eachEngine, type PerEngine } from "./bench-engine.ts";
 import { activityGates, activityNotes, type ActivityResults } from "./bench-gates-activity.ts";
 import type { GroupContext } from "./bench-group-context.ts";
@@ -25,7 +25,7 @@ export async function activityRun({ lanes, live, sizes }: GroupContext): Promise
 
     runs.set(engine, {
       ok: true,
-      value: { gates: activityGates(results), own: [], notes: activityNotes(results), results },
+      value: runOf(activityGates(results), activityNotes(results), results),
     });
   }
 

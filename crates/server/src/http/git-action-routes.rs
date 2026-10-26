@@ -73,6 +73,7 @@ pub async fn get_git_status(
         fetch: FetchState::NotRun,
         pr: None,
         pr_unavailable: None,
+        resolved: None,
     };
     let reply = async {
         let chat = load_chat(&app.store, id).await?;

@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import {
   readRestoreDone,
@@ -35,30 +35,26 @@ export type RewindApi = {
   ): Promise<ApiResult<RestoreDone>>;
 };
 
-function path(conversationId: string, tail: string): string {
-  return `/v1/conversations/${encodeURIComponent(conversationId)}/${tail}`;
-}
-
 export function createHttpRewindApi(call: HttpCall): RewindApi {
   return {
     previewRewind: (conversationId, blockId) =>
-      call("POST", path(conversationId, "rewind-preview"), json(readRewindPreview), {
+      call("POST", chatPath(conversationId, "rewind-preview"), json(readRewindPreview), {
         block_id: blockId,
       }),
     rewind: (conversationId, body) =>
-      call("POST", path(conversationId, "rewind"), json(readRewindReply), body),
+      call("POST", chatPath(conversationId, "rewind"), json(readRewindReply), body),
     getRewindState: (conversationId) =>
-      call("GET", path(conversationId, "rewind"), json(readRewindStateReply)),
+      call("GET", chatPath(conversationId, "rewind"), json(readRewindStateReply)),
     undoRewind: (conversationId, rewindId) =>
       call(
         "POST",
-        path(conversationId, `rewind/${encodeURIComponent(rewindId)}/undo`),
+        chatPath(conversationId, `rewind/${encodeURIComponent(rewindId)}/undo`),
         json(readRewindUndone),
         {},
       ),
     forkChat: (conversationId, body) =>
-      call("POST", path(conversationId, "fork"), json(readForkReply), body),
+      call("POST", chatPath(conversationId, "fork"), json(readForkReply), body),
     restoreFiles: (conversationId, body) =>
-      call("POST", path(conversationId, "restore"), json(readRestoreDone), body),
+      call("POST", chatPath(conversationId, "restore"), json(readRestoreDone), body),
   };
 }

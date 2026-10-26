@@ -1,5 +1,6 @@
 import { readOptionalFlag, readOptionalIds } from "../contract/attachment-contract.ts";
 import { parseJsonText, readExact, readUuid } from "../contract/contract-reader.ts";
+import { keysWithPrefix } from "./keys-with-prefix.ts";
 
 /* ids only: the bytes are already on the server */
 export type SendRecord = {
@@ -60,17 +61,7 @@ function parseStored(storageKey: string, raw: string): StoredSend {
 }
 
 export function listStoredSends(storage: StorageLike): StoredSend[] {
-  const keys: string[] = [];
-
-  for (let index = 0; index < storage.length; index += 1) {
-    const key = storage.key(index);
-
-    if (key?.startsWith(PREFIX)) {
-      keys.push(key);
-    }
-  }
-
-  return keys.map((key) => parseStored(key, storage.getItem(key) ?? ""));
+  return keysWithPrefix(storage, PREFIX).map((key) => parseStored(key, storage.getItem(key) ?? ""));
 }
 
 /* throws when storage is full or blocked */

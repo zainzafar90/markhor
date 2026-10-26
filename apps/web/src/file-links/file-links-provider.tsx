@@ -12,7 +12,7 @@ import {
 import { useAppSession } from "../app/app-context.tsx";
 import { useFolderListing } from "../files/use-folder-files.ts";
 import { deviceStorage } from "../markdown/code-run-setting.ts";
-import { copyText } from "./copy-text.ts";
+import { copyText } from "../ui/browser-copy.ts";
 import { openFileInEditor } from "./editor-open.ts";
 import { fileIndex, type FileRef } from "./file-link-scan.ts";
 import { FileLinksContext, type FileLinks } from "./file-links-context.ts";

@@ -119,7 +119,12 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .remote(format!("{origin}/*"))
         .window("*")
         .permission("allow-shell-page-token")
-        .permission("allow-shell-first-rows");
+        .permission("allow-shell-first-rows")
+        .permission("allow-dictation-start")
+        .permission("allow-dictation-stop")
+        .permission("allow-dictation-cancel")
+        .permission("allow-dictation-languages")
+        .permission("allow-dictation-open-settings");
 
     app.add_capability(capability)
         .map_err(|error| format!("cannot allow {origin} to report: {error}"))?;

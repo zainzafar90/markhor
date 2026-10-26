@@ -10,6 +10,7 @@ use crate::git::action_run::git_step;
 use crate::git::chat::{Chat, GitCtx, load_chat};
 use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::progress::phase;
+use crate::git::reply::action_reply;
 use crate::git::repo::{branch_exists, current_branch, require_repo};
 use crate::op_error::OpError;
 
@@ -168,14 +169,5 @@ fn reply(
     done: bool,
     branch: String,
 ) -> GitActionReply {
-    GitActionReply {
-        environment_id: ctx.env(),
-        conversation_id: id,
-        action,
-        done,
-        branch: Some(branch),
-        commit: None,
-        pr_url: None,
-        pr_number: None,
-    }
+    action_reply(ctx.env(), id, action, done, Some(branch))
 }

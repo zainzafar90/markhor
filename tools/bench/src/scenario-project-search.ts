@@ -2,7 +2,6 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import { withDataDir } from "./bench-data-dir.ts";
 import {
   abortedSearches,
   cpuMs,
@@ -13,7 +12,7 @@ import {
 } from "./bench-search-calls.ts";
 import { COMMON, RARE, writeRepo } from "./bench-search-repo.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
-import { startZenro, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import { sleep } from "./bench-stats.ts";
 
 export type { Answer } from "./bench-search-calls.ts";
@@ -67,10 +66,9 @@ export async function runProjectSearch(
     console.log(`bench: S26 writing a ${sizes.files.toLocaleString("en")}-file repo`);
     await writeRepo(repo, sizes.files);
 
-    return await withDataDir(async (data) => {
-      const server = await startZenro(artifacts, data, []);
-
-      try {
+    return await withServer(
+      artifacts,
+      async (server) => {
         const chat = await openChat(server, repo);
         const before = await sampleRssKib(server.pid);
 
@@ -108,10 +106,11 @@ export async function runProjectSearch(
           orphans,
           aborts: sizes.aborts,
         };
-      } finally {
-        await server.stop();
-      }
-    });
+      },
+      null,
+      {},
+      [],
+    );
   } finally {
     await rm(repo, { recursive: true, force: true });
   }

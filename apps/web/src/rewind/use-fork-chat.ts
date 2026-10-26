@@ -4,19 +4,15 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { selectConversation } from "../conversations/use-selected-conversation.ts";
-
-export type ForkAction =
-  | { kind: "idle" }
-  | { kind: "working" }
-  | { kind: "failed"; message: string };
+import type { ChatActionState } from "./chat-action-state.ts";
 
 /* the reply holds the new chat, so every device can open it at once */
 export function useForkChat(
   conversationId: string,
   blockId: string,
-): { action: ForkAction; start(): void } {
+): { action: ChatActionState; start(): void } {
   const session = useAppSession();
-  const [action, setAction] = useState<ForkAction>({ kind: "idle" });
+  const [action, setAction] = useState<ChatActionState>({ kind: "idle" });
 
   async function start(): Promise<void> {
     setAction({ kind: "working" });

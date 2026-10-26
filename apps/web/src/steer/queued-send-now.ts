@@ -1,17 +1,9 @@
+import { isModEnter, type KeyInput } from "../composer/composer-keys.ts";
 import type { SteerGate } from "./steer-gate.ts";
 
 export type SendNow = { kind: "ready"; runId: string } | { kind: "off"; reason: string };
 
-export type SendNowKey = {
-  key: string;
-  meta: boolean;
-  ctrl: boolean;
-  shift: boolean;
-  alt: boolean;
-  composing: boolean;
-};
-
-export const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
+export type SendNowKey = KeyInput;
 
 export const NOTHING_RUNNING =
   "Nothing is running. This message starts on its own when it is next.";
@@ -22,11 +14,7 @@ export function sendNowHint(isMac: boolean): string {
 
 /* Mod+Enter, as in the composer */
 export function isSendNowKey(input: SendNowKey): boolean {
-  if (input.composing || input.key !== "Enter" || input.shift || input.alt) {
-    return false;
-  }
-
-  return input.meta || input.ctrl;
+  return !input.composing && isModEnter(input);
 }
 
 export function isSendNowEvent(event: {
