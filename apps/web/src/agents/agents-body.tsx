@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
+import { AccountsSection } from "../accounts/accounts-section.tsx";
 import type { AppSession } from "../app/app-session.ts";
 import { terminalAccessQuery } from "../terminal/terminal-queries.ts";
 import { UsageLoadFailed, UsageLoading, UsageRefreshLine } from "../usage/usage-query-status.tsx";
@@ -46,44 +47,52 @@ export function AgentsBody(props: {
   }
 
   return (
-    <section aria-labelledby="agents-title" aria-busy={query.isPending || refreshing}>
-      <div className="agents-bar">
-        <h2 id="agents-title" className="view-subtitle">
-          Agent CLIs on this server
-        </h2>
-        <button
-          type="button"
-          className="button small"
-          disabled={refreshing || query.isPending}
-          onClick={() => void refresh()}
-        >
-          {refreshing ? "Checking…" : "Refresh"}
-        </button>
-      </div>
-      {problem !== null && (
-        <p className="form-error" role="alert">
-          {problem}
-        </p>
-      )}
-      <UsageLoading query={query} text="Checking the agent CLIs…" />
-      {query.isError && agents === undefined && (
-        <UsageLoadFailed what="The agent list" query={query} />
-      )}
-      {agents !== undefined && (
-        <ul className="agents-list">
-          {agents.map((view) => (
-            <AgentCard
-              key={view.harness}
-              session={session}
-              view={view}
-              permission={answerOf(access)}
-              chatId={props.chatId}
-              onShowTerminal={props.onShowTerminal}
-            />
-          ))}
-        </ul>
-      )}
-      {agents !== undefined && <UsageRefreshLine query={query} shown="these agents" />}
-    </section>
+    <>
+      <section aria-labelledby="agents-title" aria-busy={query.isPending || refreshing}>
+        <div className="agents-bar">
+          <h2 id="agents-title" className="view-subtitle">
+            Agent CLIs on this server
+          </h2>
+          <button
+            type="button"
+            className="button small"
+            disabled={refreshing || query.isPending}
+            onClick={() => void refresh()}
+          >
+            {refreshing ? "Checking…" : "Refresh"}
+          </button>
+        </div>
+        {problem !== null && (
+          <p className="form-error" role="alert">
+            {problem}
+          </p>
+        )}
+        <UsageLoading query={query} text="Checking the agent CLIs…" />
+        {query.isError && agents === undefined && (
+          <UsageLoadFailed what="The agent list" query={query} />
+        )}
+        {agents !== undefined && (
+          <ul className="agents-list">
+            {agents.map((view) => (
+              <AgentCard
+                key={view.harness}
+                session={session}
+                view={view}
+                permission={answerOf(access)}
+                chatId={props.chatId}
+                onShowTerminal={props.onShowTerminal}
+              />
+            ))}
+          </ul>
+        )}
+        {agents !== undefined && <UsageRefreshLine query={query} shown="these agents" />}
+      </section>
+      <AccountsSection
+        session={session}
+        permission={answerOf(access)}
+        chatId={props.chatId}
+        onShowTerminal={props.onShowTerminal}
+      />
+    </>
   );
 }

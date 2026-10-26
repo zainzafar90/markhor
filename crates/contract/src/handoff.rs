@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::acp_agent::AcpAgentId;
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::harness::Harness;
-use crate::ids::{BlobId, BlockId, EnvironmentId, NativeSessionId};
+use crate::ids::{AccountId, BlobId, BlockId, EnvironmentId, NativeSessionId};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgentRef {
@@ -11,6 +11,9 @@ pub struct AgentRef {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_agent: Option<AcpAgentId>,
     pub model: String,
+    /* none: the Default account */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<AccountId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,6 +61,9 @@ pub struct SwitchAgentRequest {
     pub harness: Harness,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_agent: Option<AcpAgentId>,
+    /* none: the Default account */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<AccountId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -96,6 +102,9 @@ pub struct HandoffFacts {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acp_agent: Option<AcpAgentId>,
     pub model: String,
+    /* the account's label when the switch was made */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<String>,
     pub switch_kind: SwitchKind,
     pub brief_tokens: Option<u64>,
     pub brief_blob_id: Option<BlobId>,

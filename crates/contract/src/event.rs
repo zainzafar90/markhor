@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::chat_settings::Subagents;
 use crate::context_window::{Compacted, ContextFill};
+pub use crate::event_created::CreatedFacts;
 pub use crate::event_envelope::EventEnvelope;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::event_tool::{ToolCallFacts, ToolResultFacts};
@@ -29,18 +30,7 @@ pub use crate::write::TitleSource;
 #[serde(tag = "type", content = "data")]
 pub enum Event {
     #[serde(rename = "conversation.created")]
-    ConversationCreated {
-        title: String,
-        default_model: String,
-        cwd: String,
-        harness: crate::harness::Harness,
-        /* absent in events journaled before v8 */
-        #[serde(default)]
-        project_id: Option<ProjectId>,
-        subagents: Subagents,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        acp_agent: Option<crate::acp_agent::AcpAgentId>,
-    },
+    ConversationCreated(CreatedFacts),
     #[serde(rename = "conversation.titled")]
     ConversationTitled { title: String, source: TitleSource },
     #[serde(rename = "conversation.settings_changed")]

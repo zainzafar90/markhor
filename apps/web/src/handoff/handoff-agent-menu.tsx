@@ -1,8 +1,10 @@
 import { useState, type ReactElement } from "react";
 
+import { useAccounts } from "../accounts/use-accounts.ts";
 import { useSyncSnapshot } from "../app/app-context.tsx";
 import type { AgentRef } from "../contract/handoff-contract.ts";
 import { ControlMenu } from "../controls/control-menu.tsx";
+import { accountLabel } from "../accounts/accounts-model.ts";
 import { acpKey, optionLabel } from "../harness/harness-choice.ts";
 import { AGENT_MENU_ID } from "./handoff-open.ts";
 import { switchItems } from "./handoff-picker-items.ts";
@@ -18,8 +20,11 @@ export function HandoffAgentMenu(props: {
   const { environment } = useSyncSnapshot();
   const [wanted, setWanted] = useState(false);
   const agents = useAgentChoices(wanted);
+  const accounts = useAccounts(current.account !== undefined);
   const key = current.acp_agent === undefined ? current.harness : acpKey(current.acp_agent);
-  const label = optionLabel(key, environment?.acp_agents ?? []);
+  const base = optionLabel(key, environment?.acp_agents ?? []);
+  const label =
+    current.account === undefined ? base : `${base} · ${accountLabel(current.account, accounts)}`;
 
   return (
     <ControlMenu

@@ -116,3 +116,42 @@ fn with_tools_on_the_token_is_in_the_file_and_never_on_the_command_line_or_env()
             .contains("zmcp_secret-token")
     );
 }
+
+#[test]
+fn an_account_folder_adds_only_its_config_variable_to_the_default_spawn() {
+    let base = request(TurnSpawn::default());
+    let account = TurnRequest {
+        spawn: TurnSpawn {
+            config_dir: Some("/accounts/work".into()),
+            ..TurnSpawn::default()
+        },
+        ..base.clone()
+    };
+    let before = shape(&base, None);
+    let after = shape(&account, None);
+    let extra: Vec<_> = after
+        .1
+        .iter()
+        .filter(|entry| !before.1.contains(entry))
+        .collect();
+
+    assert_eq!(before.0, after.0);
+    assert_eq!(
+        extra,
+        [&(
+            OsString::from("CLAUDE_CONFIG_DIR"),
+            Some(OsString::from("/accounts/work"))
+        )]
+    );
+    assert_eq!(after.1.len(), before.1.len() + 1);
+}
+
+#[test]
+fn the_default_spawn_never_sets_the_config_variable() {
+    let (_, envs) = shape(&request(TurnSpawn::default()), None);
+
+    assert!(
+        envs.iter()
+            .all(|(key, _)| key != &OsString::from("CLAUDE_CONFIG_DIR"))
+    );
+}

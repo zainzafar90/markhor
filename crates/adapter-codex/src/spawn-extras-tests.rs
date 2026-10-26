@@ -78,3 +78,27 @@ fn with_tools_on_the_url_is_in_argv_and_the_token_only_in_the_environment() {
         Some(OsString::from("zmcp_secret-token"))
     )));
 }
+
+#[test]
+fn an_account_folder_adds_only_codex_home_to_the_environment() {
+    let none: [&str; 0] = [];
+    let account = TurnSpawn {
+        config_dir: Some("/accounts/personal".into()),
+        ..TurnSpawn::default()
+    };
+    let plain = app_server_command(Path::new("codex"), "/", &none, &TurnSpawn::default());
+    let with_account = app_server_command(Path::new("codex"), "/", &none, &account);
+
+    assert!(envs(&plain).is_empty());
+    assert_eq!(
+        envs(&with_account),
+        [(
+            OsString::from("CODEX_HOME"),
+            Some(OsString::from("/accounts/personal"))
+        )]
+    );
+    assert_eq!(
+        app_server_argv(app_server_args(Subagents::On), &account),
+        app_server_argv(app_server_args(Subagents::On), &TurnSpawn::default())
+    );
+}

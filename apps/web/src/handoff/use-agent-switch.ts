@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { invalidateAccounts } from "../accounts/accounts-queries.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import { conversationsKey, handoffKey } from "../environments/env-query-keys.ts";
@@ -33,6 +34,7 @@ export function useAgentSwitch(store: TranscriptStore): AgentSwitch {
     await Promise.all([
       client.invalidateQueries({ queryKey: conversationsKey(envKey) }),
       client.invalidateQueries({ queryKey: handoffKey(envKey, chat) }),
+      invalidateAccounts(client, envKey),
     ]);
   }
 

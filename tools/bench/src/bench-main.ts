@@ -38,6 +38,7 @@ import { rewindRun } from "./bench-rewind.ts";
 import { fanOutRun } from "./bench-fan-out.ts";
 import { acpRun } from "./bench-acp.ts";
 import { mcpRun } from "./bench-mcp.ts";
+import { accountsRun } from "./bench-accounts.ts";
 import { handoffRun } from "./bench-handoff.ts";
 import { shareRun } from "./bench-share.ts";
 import { scheduleRun } from "./bench-schedule.ts";
@@ -76,6 +77,7 @@ const GROUP_RUNS: Record<
   mcp: mcpRun,
   share: shareRun,
   handoff: handoffRun,
+  accounts: accountsRun,
   acp: acpRun,
 };
 

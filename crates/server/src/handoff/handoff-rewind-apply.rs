@@ -10,23 +10,35 @@ use crate::op_error::OpError;
 use crate::rewind::rows::RewindRow;
 
 fn keys_json(keys: &[AgentKey]) -> Result<String, OpError> {
-    let pairs: Vec<(&str, String)> = keys
+    let triples: Vec<(&str, String, String)> = keys
         .iter()
-        .map(|key| (key.harness.as_str(), key.acp_column()))
+        .map(|key| (key.harness.as_str(), key.acp_column(), key.account_column()))
         .collect();
 
-    Ok(serde_json::to_string(&pairs)?)
+    Ok(serde_json::to_string(&triples)?)
 }
 
 pub fn keys_from_json(text: Option<&str>) -> Result<Vec<AgentKey>, OpError> {
-    let pairs: Vec<(String, String)> = match text {
+    /* rows written before accounts hold two columns */
+    let rows: Vec<Vec<String>> = match text {
         Some(text) => serde_json::from_str(text)?,
         None => Vec::new(),
     };
 
-    pairs
-        .into_iter()
-        .map(|(harness, acp)| AgentKey::from_columns(&harness, (!acp.is_empty()).then_some(acp)))
+    rows.into_iter()
+        .map(|row| {
+            let [harness, acp, rest @ ..] = row.as_slice() else {
+                return Err(OpError::Persistence(
+                    "a stored stale key is short".to_owned(),
+                ));
+            };
+
+            AgentKey::from_columns(
+                harness,
+                (!acp.is_empty()).then(|| acp.clone()),
+                rest.first().cloned(),
+            )
+        })
         .collect()
 }
 

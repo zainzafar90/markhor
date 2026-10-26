@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::harness::Harness;
-use crate::ids::EnvironmentId;
+use crate::ids::{AccountId, EnvironmentId};
 
 /* used_fraction 0..1; null: not reported, never 0 */
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -23,6 +23,9 @@ pub struct ObservedLimits {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct UsageLimits {
     pub harness: Harness,
+    /* none: the Default account */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<AccountId>,
     pub windows: Vec<LimitWindow>,
     pub plan: Option<String>,
     pub observed_at: String,
@@ -44,10 +47,21 @@ pub struct AgentLimits {
     pub source: LimitsSource,
 }
 
+/* latest null: this account never ran a turn that reported */
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AccountLimits {
+    pub account_id: AccountId,
+    pub harness: Harness,
+    pub label: String,
+    pub latest: Option<UsageLimits>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LimitsReply {
     pub environment_id: EnvironmentId,
     pub agents: Vec<AgentLimits>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub accounts: Vec<AccountLimits>,
 }
 
 /* past the cap reads as full */

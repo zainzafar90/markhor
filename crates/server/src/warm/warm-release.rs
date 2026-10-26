@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -73,6 +74,27 @@ impl WarmChats {
             let ours: Vec<ConversationId> = entries
                 .iter()
                 .filter(|(_, entry)| entry.fingerprint.harness() == harness)
+                .map(|(id, _)| *id)
+                .collect();
+
+            ours.into_iter()
+                .filter_map(|id| entries.remove(&id).map(|entry| (id, entry)))
+                .collect()
+        };
+        let stops = parked
+            .into_iter()
+            .map(|(conversation_id, entry)| self.stop_agent(conversation_id, entry));
+
+        futures::future::join_all(stops).await;
+    }
+
+    /* an account signed out or removed: its parked agents hold the old login */
+    pub async fn release_config_dir(&self, dir: &Path) {
+        let parked: Vec<(ConversationId, WarmEntry)> = {
+            let mut entries = lock(&self.entries);
+            let ours: Vec<ConversationId> = entries
+                .iter()
+                .filter(|(_, entry)| entry.fingerprint.config_dir() == Some(dir))
                 .map(|(id, _)| *id)
                 .collect();
 

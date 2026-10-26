@@ -3,7 +3,9 @@ use std::path::Path;
 use std::process::Stdio;
 
 use tokio::process::Command;
+use zenro_contract::account::config_env_var;
 use zenro_contract::agent_mcp::{MCP_SERVER_NAME, MCP_TOKEN_ENV, ORIGIN_VAR, TurnSpawn};
+use zenro_contract::harness::Harness;
 
 /* the token rides in the environment, named here, never in argv */
 pub fn app_server_argv(base: &[&str], spawn: &TurnSpawn) -> Vec<String> {
@@ -41,6 +43,10 @@ pub fn app_server_command<S: AsRef<OsStr>>(
 
     if let Some(origin) = &spawn.origin {
         command.env(ORIGIN_VAR, origin);
+    }
+
+    if let (Some(dir), Some(var)) = (&spawn.config_dir, config_env_var(Harness::Codex)) {
+        command.env(var, dir);
     }
 
     if let Some(attach) = &spawn.mcp {

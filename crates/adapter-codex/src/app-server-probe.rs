@@ -66,6 +66,21 @@ where
     F: FnOnce(Rpc) -> Fut + Send + 'static,
     Fut: Future<Output = Result<T, String>> + Send + 'static,
 {
+    spawn_probe_in(binary, cwd, None, work)
+}
+
+/* config_dir: one account's folder; none: the Default account */
+pub fn spawn_probe_in<T, F, Fut>(
+    binary: &Path,
+    cwd: &Path,
+    config_dir: Option<&Path>,
+    work: F,
+) -> ProbeReply<T>
+where
+    T: Send + 'static,
+    F: FnOnce(Rpc) -> Fut + Send + 'static,
+    Fut: Future<Output = Result<T, String>> + Send + 'static,
+{
     let failed = |reason: &str| probe_answer(Err(ProbeError::Failed(reason.to_owned())));
     let Some(cwd) = cwd.to_str() else {
         return failed("probe folder is not UTF-8");
@@ -73,8 +88,12 @@ where
     let Ok(runtime) = tokio::runtime::Handle::try_current() else {
         return failed("no tokio runtime");
     };
+    let account = TurnSpawn {
+        config_dir: config_dir.map(Path::to_path_buf),
+        ..TurnSpawn::default()
+    };
     let spawned = resolve_binary(binary, std::env::var_os("PATH"))
-        .and_then(|binary| spawn_app_server(&binary, cwd, &APP_SERVER, &TurnSpawn::default()));
+        .and_then(|binary| spawn_app_server(&binary, cwd, &APP_SERVER, &account));
     let (child, group, _) = match spawned {
         Ok(spawned) => spawned,
         Err(error) => return probe_answer(Err(ProbeError::Unavailable(error.to_string()))),

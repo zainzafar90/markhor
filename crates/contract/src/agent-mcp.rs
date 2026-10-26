@@ -51,6 +51,8 @@ pub struct TurnSpawn {
     pub mcp: Option<McpAttach>,
     /* which configured ACP launch; other agents ignore it */
     pub acp_agent: Option<AcpAgentId>,
+    /* the account's config folder; none: the agent as it is today */
+    pub config_dir: Option<std::path::PathBuf>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -25,6 +25,7 @@ pub fn request(session: &str, resume: bool) -> ReconcileRequest {
         dispatched_at: DISPATCHED_AT.to_owned(),
         resume,
         shown_text: String::new(),
+        config_dir: None,
     }
 }
 
