@@ -24,8 +24,9 @@ pub struct Pty {
 
 #[derive(Debug)]
 pub enum WriteError {
-    Stalled,
-    Io(io::Error),
+    /* written bytes reached the shell before the stop */
+    Stalled { written: usize },
+    Io { written: usize, error: io::Error },
 }
 
 impl Pty {
@@ -48,13 +49,20 @@ impl Pty {
     }
 
     pub async fn write_all(&self, bytes: &[u8]) -> Result<(), WriteError> {
-        match tokio::time::timeout(WRITE_DEADLINE, self.write_loop(bytes)).await {
-            Ok(result) => result.map_err(WriteError::Io),
-            Err(_) => Err(WriteError::Stalled),
+        let mut written = 0;
+        let outcome =
+            tokio::time::timeout(WRITE_DEADLINE, self.write_loop(bytes, &mut written)).await;
+
+        match outcome {
+            Ok(result) => result.map_err(|error| WriteError::Io { written, error }),
+            Err(_) => Err(WriteError::Stalled { written }),
         }
     }
 
-    async fn write_loop(&self, mut bytes: &[u8]) -> io::Result<()> {
+    /* progress is counted right after each write, so a cancel keeps it exact */
+    async fn write_loop(&self, bytes: &[u8], written: &mut usize) -> io::Result<()> {
+        let mut bytes = bytes;
+
         while !bytes.is_empty() {
             let mut ready = self.master.writable().await?;
             let result = ready.try_io(|fd| {
@@ -65,8 +73,11 @@ impl Pty {
                 usize::try_from(count).map_err(|_| io::Error::last_os_error())
             });
 
-            if let Ok(written) = result {
-                bytes = &bytes[written?..];
+            if let Ok(count) = result {
+                let count = count?;
+
+                *written += count;
+                bytes = &bytes[count..];
             }
         }
 

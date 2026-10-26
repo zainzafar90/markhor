@@ -23,6 +23,8 @@ pub enum InputError {
     TooLarge,
     Limited { retry_after_ms: u64 },
     TooManyClients,
+    /* a retry of a partly typed write must carry the same bytes */
+    Changed,
     Ended,
     /* the shell is not reading; the outcome is unknown */
     Stalled,
@@ -62,19 +64,27 @@ impl Session {
             Admit::Apply => {}
         }
 
-        if let Admission::Limited { retry_after_ms } =
-            state.limit.admit(Instant::now(), bytes.len())
+        let Some(rest) = state.log.remainder(client, bytes) else {
+            return Err(InputError::Changed);
+        };
+        let taken = bytes.len() - rest.len();
+
+        if let Admission::Limited { retry_after_ms } = state.limit.admit(Instant::now(), rest.len())
         {
             return Err(InputError::Limited { retry_after_ms });
         }
 
-        self.pty
-            .write_all(bytes)
-            .await
-            .map_err(|error| match error {
-                WriteError::Stalled => InputError::Stalled,
-                WriteError::Io(error) => InputError::Io(error.to_string()),
-            })?;
+        if let Err(error) = self.pty.write_all(rest).await {
+            let (written, failure) = match error {
+                WriteError::Stalled { written } => (written, InputError::Stalled),
+                WriteError::Io { written, error } => (written, InputError::Io(error.to_string())),
+            };
+
+            state.log.partly_taken(client, &bytes[..taken + written]);
+
+            return Err(failure);
+        }
+
         state.log.applied(client);
         self.shared.touch();
 
