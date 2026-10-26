@@ -41,10 +41,10 @@ export type PrDraftState = {
   ready: boolean;
   /* the server holds exactly what is shown */
   saved: boolean;
-  /* a save failed; the edit is still held here */
+  /* a save failed; the edit stays here */
   saveError: string | null;
   update(patch: Partial<PrDraftBody>): void;
-  /* after a send the server already dropped the row */
+  /* send already dropped the server row */
   discard(): Promise<boolean>;
   flush(): void;
 };
@@ -56,7 +56,7 @@ export type PrDraftKey = {
   threadId: string | null;
 };
 
-/* local edits show at once; the server copy is written after a pause */
+/* edits show now; the server copy lags */
 export function usePrDraft(key: PrDraftKey): PrDraftState {
   const { projectId, number, kind, threadId } = key;
   const session = useAppSession();
