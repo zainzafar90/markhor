@@ -105,5 +105,6 @@ fn config(dir: &std::path::Path, bind: SocketAddr, barriers: Arc<Barriers>) -> S
         reconcile_timeout: zenro_server::RECONCILE_TIMEOUT,
         roots: WorkspaceRoots::resolve(&dir.join("home"), None).unwrap(),
         terminal: zenro_server::TerminalConfig::from_process(false),
+        agent_cli: zenro_server::AgentCliConfig::from_process(),
     }
 }

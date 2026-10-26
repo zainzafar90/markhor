@@ -4,6 +4,7 @@ use tokio::sync::{Notify, watch};
 
 use crate::access::rate_limit::RateLimiter;
 use crate::access::token::load_or_create_token;
+use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::attachment::upload::Uploads;
 use crate::checkpoint::Checkpoints;
@@ -55,6 +56,13 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     listen_notes(&store, &adapters);
 
     let warm = WarmChats::load(store.clone(), adapters.clone()).await?;
+    let agent_cli = AgentCli::new(
+        config.agent_cli.clone(),
+        store.clone(),
+        adapters.clone(),
+        warm.clone(),
+        scheduler.clone(),
+    );
     let push = PushHub::open(&config.data_dir, store.clone())
         .await
         .map_err(StartError::Push)?;
@@ -97,6 +105,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         search_index: IndexStore::default(),
         pull_requests: Default::default(),
         terminals: terminals.clone(),
+        agent_cli: agent_cli.clone(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),
@@ -144,6 +153,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         recovering: boot.recovering,
         folder_locks,
         warm: warm.clone(),
+        agent_cli,
         attachments,
         checkpoints,
     });

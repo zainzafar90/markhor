@@ -10,6 +10,8 @@ use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use crate::adapter_select::Adapters;
+use crate::agent_cli::config::AgentCliConfig;
+use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
 use crate::command::submit::{SubmitContext, submit_command};
@@ -127,12 +129,20 @@ pub async fn fixture(mode: &str) -> Fixture {
         .unwrap();
     let folder_locks = FolderLocks::new(scheduler.clone());
     let checkpoints = Checkpoints::open(root.path(), store.clone(), folder_locks.clone()).unwrap();
+    let agent_cli = AgentCli::new(
+        AgentCliConfig::from_process(),
+        store.clone(),
+        adapters.clone(),
+        warm.clone(),
+        scheduler.clone(),
+    );
     let context = Arc::new(Dispatcher {
         store,
         adapters,
         active_runs,
         scheduler,
         warm,
+        agent_cli,
         barriers: Barriers::new(),
         recovering: Arc::new(Recovering::default()),
         folder_locks,

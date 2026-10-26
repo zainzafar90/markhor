@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, RECONCILE_TIMEOUT, TerminalConfig};
+use zenro_server::{Adapters, AgentCliConfig, RECONCILE_TIMEOUT, TerminalConfig};
 
 use crate::support::client::Client;
 use crate::support::hub::{dir, zenro};
@@ -145,6 +145,7 @@ impl TestServer {
             None,
             RECONCILE_TIMEOUT,
             true,
+            AgentCliConfig::from_process(),
         )
     }
 }
