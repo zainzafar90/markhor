@@ -5,6 +5,7 @@ import { createHttpCall, json } from "../api/http-call.ts";
 import { readStoredToken } from "../auth/auth-token.ts";
 import { readPeerList } from "../contract/hub-contract.ts";
 import { hubPeerSpec, type EnvironmentSpec } from "./environment-spec.ts";
+import { HUB_PEERS_KEY } from "./hub-peers-key.ts";
 
 const REFRESH_MS = 60_000;
 
@@ -27,7 +28,7 @@ async function fetchPeerIds(): Promise<string[]> {
 /* each peer of this page's server becomes an environment */
 export function useHubPeers(enabled: boolean): EnvironmentSpec[] {
   const query = useQuery({
-    queryKey: ["hub-peers"],
+    queryKey: HUB_PEERS_KEY,
     queryFn: fetchPeerIds,
     enabled,
     refetchInterval: REFRESH_MS,
