@@ -45,8 +45,8 @@ impl Shared {
         lock(&self.ring).read(from, max)
     }
 
-    pub fn snapshot(&self) -> Snapshot {
-        lock(&self.ring).snapshot()
+    pub fn snapshot(&self, newest: usize) -> Snapshot {
+        lock(&self.ring).snapshot(newest)
     }
 
     pub fn end(&self) -> u64 {

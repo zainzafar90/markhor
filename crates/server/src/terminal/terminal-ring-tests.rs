@@ -63,7 +63,7 @@ fn memory_stays_at_the_cap_however_much_is_written() {
         ring.push(&[b'x'; 700]);
     }
 
-    assert_eq!(ring.snapshot().data.len(), 1024);
+    assert_eq!(ring.snapshot(usize::MAX).data.len(), 1024);
     assert_eq!(ring.end(), 700_000);
 }
 
@@ -82,7 +82,7 @@ fn a_snapshot_after_a_drop_never_starts_inside_a_character() {
 
     ring.push("aé€".as_bytes());
 
-    let snapshot = ring.snapshot();
+    let snapshot = ring.snapshot(usize::MAX);
 
     assert!(snapshot.dropped);
     assert!(std::str::from_utf8(&snapshot.data).is_ok());
@@ -95,8 +95,21 @@ fn a_snapshot_of_everything_kept_is_not_marked_dropped() {
 
     ring.push(b"abc");
 
-    let snapshot = ring.snapshot();
+    let snapshot = ring.snapshot(usize::MAX);
 
     assert!(!snapshot.dropped);
     assert_eq!(snapshot.data, b"abc".to_vec());
+}
+
+#[test]
+fn a_limited_snapshot_keeps_the_newest_bytes_and_says_older_output_exists() {
+    let mut ring = OutputRing::new(64);
+
+    ring.push(b"0123456789");
+
+    let snapshot = ring.snapshot(4);
+
+    assert_eq!(snapshot.data, b"6789".to_vec());
+    assert!(snapshot.dropped);
+    assert_eq!(snapshot.end, 10);
 }
