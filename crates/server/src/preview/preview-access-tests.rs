@@ -1,0 +1,138 @@
+use super::*;
+
+fn grant(owner: Option<&str>) -> Grant {
+    Grant {
+        owner: owner.map(str::to_owned),
+        path: "/app?x=1".to_owned(),
+        ui_origin: Some("http://localhost:5173".to_owned()),
+    }
+}
+
+fn secs(count: u64) -> Duration {
+    Duration::from_secs(count)
+}
+
+#[test]
+fn a_ticket_signs_in_once_and_the_second_use_gets_nothing() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+    let ticket = access.issue_ticket(grant(Some("phone")), now).unwrap();
+    let first = access.redeem(&ticket, now).unwrap();
+
+    assert_eq!(first.unwrap().path, "/app?x=1");
+    assert!(access.redeem(&ticket, now).unwrap().is_none());
+}
+
+#[test]
+fn a_ticket_dies_after_sixty_seconds() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+    let ticket = access.issue_ticket(grant(None), now).unwrap();
+
+    assert!(access.redeem(&ticket, now + secs(60)).unwrap().is_none());
+
+    let fresh = access.issue_ticket(grant(None), now).unwrap();
+
+    assert!(access.redeem(&fresh, now + secs(59)).unwrap().is_some());
+}
+
+#[test]
+fn a_guessed_ticket_signs_in_nobody() {
+    let access = SlotAccess::default();
+
+    access.issue_ticket(grant(None), Instant::now()).unwrap();
+
+    assert!(
+        access
+            .redeem("0".repeat(32).as_str(), Instant::now())
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[test]
+fn the_cookie_value_is_the_session_and_it_expires_after_twelve_hours() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+    let ticket = access.issue_ticket(grant(Some("phone")), now).unwrap();
+    let cookie = access.redeem(&ticket, now).unwrap().unwrap().cookie_value;
+
+    assert_ne!(cookie, ticket);
+
+    let session = access.session(&cookie, now + secs(12 * 3600 - 1)).unwrap();
+
+    assert_eq!(session.unwrap().owner.as_deref(), Some("phone"));
+    assert!(
+        access
+            .session(&cookie, now + secs(12 * 3600))
+            .unwrap()
+            .is_none()
+    );
+    assert!(access.session("nope", now).unwrap().is_none());
+}
+
+#[test]
+fn a_ticket_is_not_a_cookie_value() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+    let ticket = access.issue_ticket(grant(None), now).unwrap();
+
+    assert!(access.session(&ticket, now).unwrap().is_none());
+}
+
+#[test]
+fn dropping_a_device_ends_its_cookies_and_tickets_but_not_another_devices() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+    let phone = access.issue_ticket(grant(Some("phone")), now).unwrap();
+    let tablet = access.issue_ticket(grant(Some("tablet")), now).unwrap();
+    let phone_cookie = access.redeem(&phone, now).unwrap().unwrap().cookie_value;
+    let tablet_cookie = access.redeem(&tablet, now).unwrap().unwrap().cookie_value;
+    let waiting = access.issue_ticket(grant(Some("phone")), now).unwrap();
+
+    assert_eq!(access.drop_owner("phone").unwrap(), 1);
+    assert!(access.session(&phone_cookie, now).unwrap().is_none());
+    assert!(access.session(&tablet_cookie, now).unwrap().is_some());
+    assert!(access.redeem(&waiting, now).unwrap().is_none());
+}
+
+#[test]
+fn closing_a_slot_clears_every_cookie() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+    let ticket = access.issue_ticket(grant(None), now).unwrap();
+    let cookie = access.redeem(&ticket, now).unwrap().unwrap().cookie_value;
+
+    access.clear().unwrap();
+
+    assert!(access.session(&cookie, now).unwrap().is_none());
+}
+
+#[test]
+fn waiting_tickets_are_capped_so_memory_stays_bounded() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+
+    for _ in 0..MAX_TICKETS {
+        access.issue_ticket(grant(None), now).unwrap();
+    }
+
+    assert_eq!(
+        access.issue_ticket(grant(None), now),
+        Err(AccessError::Full)
+    );
+    assert!(access.issue_ticket(grant(None), now + secs(61)).is_ok());
+}
+
+#[test]
+fn owners_lists_each_device_with_a_cookie_or_ticket_once() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+
+    access.issue_ticket(grant(Some("b")), now).unwrap();
+    access.issue_ticket(grant(Some("a")), now).unwrap();
+    access.issue_ticket(grant(Some("a")), now).unwrap();
+    access.issue_ticket(grant(None), now).unwrap();
+
+    assert_eq!(access.owners().unwrap(), ["a", "b"]);
+}

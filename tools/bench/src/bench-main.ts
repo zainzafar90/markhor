@@ -30,6 +30,7 @@ import { parseOptions } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
 import { projectSearchRun } from "./bench-project-search.ts";
 import { prReviewRun } from "./bench-pr-review.ts";
+import { previewRun } from "./bench-preview.ts";
 import { prsRun } from "./bench-prs.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { rewindRun } from "./bench-rewind.ts";
@@ -63,6 +64,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   "fan-out": fanOutRun,
   voice: voiceRun,
   agents: agentsRun,
+  preview: previewRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {

@@ -11,21 +11,16 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
-use crate::http::agent_cli_routes::agent_cli_router;
 use crate::http::agent_command_routes::get_agent_commands;
 use crate::http::attachment_routes::{
     get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
     post_attachment_remove, put_attachment_content,
 };
 use crate::http::bookmark_routes::{get_bookmarks, post_bookmark};
-use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::error::ApiError;
 use crate::http::event_stream::get_events;
-use crate::http::fan_out_routes::fan_out_router;
 use crate::http::favourite_routes::{get_favourites, post_favourite};
-use crate::http::file_routes::file_router;
 use crate::http::find_routes::{get_find, get_turn_preview, get_turns};
-use crate::http::git_routes::git_router;
 use crate::http::import_routes::{get_import, get_sessions, get_todos, post_session_import};
 use crate::http::marks_routes::post_marks;
 use crate::http::pair_routes::post_pair;
@@ -33,17 +28,12 @@ use crate::http::project_routes::{
     get_browse, get_projects, post_project, post_project_clone, post_project_open,
     post_project_remove, post_project_update,
 };
-use crate::http::project_search_routes::project_search_router;
-use crate::http::pull_request_routes::pull_request_router;
-use crate::http::pull_request_write_routes::pull_request_write_router;
-use crate::http::push_routes::push_router;
 use crate::http::question_routes::post_question_answer;
 use crate::http::queue_routes::{post_edit, post_move, post_steer};
 use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
-use crate::http::rewind_routes::rewind_router;
-use crate::http::schedule_routes::schedule_router;
+use crate::http::router_features::feature_router;
 use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
@@ -51,8 +41,6 @@ use crate::http::settings_routes::post_settings;
 use crate::http::stash_routes::{
     get_stash, post_stash, post_stash_ack, post_stash_remove, post_stash_take,
 };
-use crate::http::terminal_routes::terminal_router;
-use crate::http::turn_diff_routes::turn_diff_router;
 use crate::http::usage_routes::{get_chat_usage, get_models, get_usage_limits, get_usage_summary};
 use crate::http::warm_routes::{get_warm_chats, post_warm_chats};
 use crate::http::web_dir::serve_web_dir;
@@ -132,14 +120,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/archive", post(post_archive))
         .route("/conversations/{id}/unarchive", post(post_unarchive))
         .route("/conversations/{id}/usage", get(get_chat_usage))
-        .merge(git_router())
-        .merge(pull_request_router())
-        .merge(pull_request_write_router())
-        .merge(checkpoint_router())
-        .merge(rewind_router())
-        .merge(turn_diff_router())
-        .merge(schedule_router())
-        .merge(fan_out_router())
+        .merge(feature_router())
         .route("/worktrees", get(get_worktrees))
         .route(
             "/worktrees/{worktree_id}/remove",
@@ -161,8 +142,6 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             get(get_script_runs).post(post_script_run),
         )
         .route("/script-runs/{run_id}/stop", post(post_script_stop))
-        .merge(file_router())
-        .merge(project_search_router())
         .route(
             "/conversations/{id}/agent-commands",
             get(get_agent_commands),
@@ -177,9 +156,6 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
             "/settings/warm-chats",
             get(get_warm_chats).post(post_warm_chats),
         )
-        .merge(push_router())
-        .merge(terminal_router())
-        .merge(agent_cli_router())
         .route("/events", get(get_events))
         .route("/peers", get(get_peers))
         .route(

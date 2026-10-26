@@ -31,6 +31,7 @@ import { createHttpProjectSearchApi } from "../project-search/project-search-api
 import { createHttpBookmarkApi } from "../timeline/bookmark-api.ts";
 import { createHttpImportApi } from "../import/import-api.ts";
 import { createHttpFavouritesApi } from "../models/favourites-api.ts";
+import { createHttpPreviewApi } from "../preview/preview-api.ts";
 import { createHttpPrApi } from "../pull-requests/pr-api.ts";
 import { createHttpPrWriteApi } from "../pull-requests/pr-write-api.ts";
 import { createHttpQueueApi } from "../queue/queue-api.ts";
@@ -68,6 +69,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
       token: options.token,
       fetch: fetcher,
     }),
+    ...createHttpPreviewApi(call),
     ...createHttpFilesApi(call),
     ...createHttpFileEditorApi(call),
     ...createHttpFindApi(call),

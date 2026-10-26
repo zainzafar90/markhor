@@ -43,7 +43,7 @@ function typerFor(server: ZenroServer, terminal: string): Typer {
   };
 }
 
-async function seedRepo(dir: string): Promise<void> {
+export async function seedRepo(dir: string): Promise<void> {
   const git = (args: string[]) =>
     run("git", [
       "-C",

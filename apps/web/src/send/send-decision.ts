@@ -91,6 +91,8 @@ export function decideSendReply(
     case "file_conflict":
     case "terminal_off":
     case "terminal_limit":
+    case "preview_off":
+    case "preview_limit":
     case "gh_missing":
     case "gh_logged_out":
     case "git_failed":

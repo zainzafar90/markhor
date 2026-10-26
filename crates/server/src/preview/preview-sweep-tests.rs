@@ -1,0 +1,67 @@
+use std::time::Duration;
+
+use zenro_contract::preview::SlotState;
+
+use super::test_raw::*;
+use super::test_rig::*;
+use crate::access::device_store::{mint_device, revoke_device};
+use crate::preview::slot::Limits;
+
+#[tokio::test]
+async fn a_slot_with_no_request_for_the_idle_time_closes() {
+    let up = Upstream::start(|_| ok("", "x")).await;
+    let limits = Limits {
+        idle: Duration::from_millis(150),
+        ..Limits::default()
+    };
+    let rig = Rig::with(limits);
+    let slot = rig.open(&up).await;
+
+    tokio::time::sleep(Duration::from_millis(300)).await;
+
+    assert!(!rig.previews.sweep().await);
+    assert!(rig.previews.list(rig.chat).await.is_empty());
+    assert!(refused(slot.gateway_port).await);
+}
+
+#[tokio::test]
+async fn a_revoked_device_loses_its_preview_cookie_at_the_next_sweep_but_the_host_keeps_its() {
+    let up = Upstream::start(|_| ok("", "x")).await;
+    let rig = Rig::new();
+    let phone = mint_device(rig.dir.path(), "phone").unwrap();
+    let slot = rig.open(&up).await;
+    let phone_cookie = rig.sign_in(&slot, Some(&phone.device_id), "/").await;
+    let host_cookie = rig.sign_in(&slot, None, "/").await;
+    let port = slot.gateway_port;
+    let status = |cookie: String| async move { raw(port, &get("/", Some(&cookie))).await.status };
+
+    assert_eq!(status(phone_cookie.clone()).await, 200);
+    assert!(revoke_device(rig.dir.path(), &phone.device_id).unwrap());
+    assert!(rig.previews.sweep().await);
+    assert_eq!(status(phone_cookie).await, 401);
+    assert_eq!(status(host_cookie).await, 200);
+}
+
+#[tokio::test]
+async fn a_dev_server_process_that_exits_marks_its_slot_stopped() {
+    let up = Upstream::start(|_| ok("", "x")).await;
+    let rig = Rig::new();
+    let mut child = std::process::Command::new("sleep")
+        .arg("30")
+        .spawn()
+        .unwrap();
+    let opened = rig
+        .previews
+        .open(rig.chat, found(&up, child.id()))
+        .await
+        .unwrap();
+
+    child.kill().unwrap();
+    child.wait().unwrap();
+    rig.previews.sweep().await;
+
+    let slots = rig.previews.list(rig.chat).await;
+
+    assert_eq!(opened.slot.state, SlotState::Running);
+    assert_eq!(slots[0].state, SlotState::Stopped);
+}

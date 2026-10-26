@@ -26,6 +26,7 @@ use crate::window::commands;
 use crate::window::main::PROBE_ENV;
 use crate::window::main::focus_or_open;
 use crate::window::menu::{build_menu, on_menu_event};
+use crate::window::preview;
 use crate::window::probe::{epoch_ms, run_probe_actions};
 use crate::window::quit::request_quit;
 use crate::window::renderer::on_renderer_crash;
@@ -144,7 +145,8 @@ pub fn run() -> tauri::Result<()> {
             reading::speech_speak,
             reading::speech_pause,
             reading::speech_resume,
-            reading::speech_stop
+            reading::speech_stop,
+            preview::preview_pop_out
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;

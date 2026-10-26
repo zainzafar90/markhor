@@ -18,22 +18,8 @@ mod conversation;
 #[path = "dispatch/dispatch-module.rs"]
 mod dispatch;
 
-mod history {
-    #[path = "active-run.rs"]
-    pub mod active_run;
-    #[path = "blob-read.rs"]
-    pub mod blob_read;
-    #[path = "block-page.rs"]
-    pub mod block_page;
-    #[path = "block-row.rs"]
-    pub mod block_row;
-    #[path = "block-select.rs"]
-    pub mod block_select;
-    #[path = "block-user.rs"]
-    pub mod block_user;
-    #[path = "block-write.rs"]
-    pub mod block_write;
-}
+#[path = "history/history-module.rs"]
+mod history;
 
 #[path = "fan-out/fan-out-module.rs"]
 mod fan_out;
@@ -52,15 +38,14 @@ mod http;
 #[path = "import/import-module.rs"]
 mod import;
 
-mod journal {
-    #[path = "journal-append.rs"]
-    pub mod append;
-    #[path = "journal-read.rs"]
-    pub mod read;
-}
+#[path = "journal/journal-module.rs"]
+mod journal;
 
 #[path = "notes/notes-module.rs"]
 mod notes;
+
+#[path = "preview/preview-module.rs"]
+mod preview;
 
 #[path = "process/process-module.rs"]
 mod process;
