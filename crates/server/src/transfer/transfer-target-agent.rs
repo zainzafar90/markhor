@@ -2,11 +2,17 @@ use zenro_contract::agent_cli::AgentCliStatus;
 use zenro_contract::harness::Harness;
 use zenro_contract::transfer::{Refusal, RefusalReason};
 
+use crate::agent_cli::spec::spec_of;
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::target_plan::refusal;
 
+/* an agent without a managed CLI has nothing to probe */
 pub async fn agent_status(app: &App, harness: Harness) -> Result<Option<AgentCliStatus>, OpError> {
+    if spec_of(harness).is_none() {
+        return Ok(None);
+    }
+
     let views = app.agent_cli.list(false).await?;
 
     Ok(views

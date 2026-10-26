@@ -23,7 +23,12 @@ export type MockHub = {
 
 export const DEFAULT_MOVE_STEP_MS = 700;
 
-export function createMockHub(localName: string, stepMs: number): MockHub {
+export type MockHubOptions = { hubName?: string; moveStepMs?: number };
+
+export function createMockHub(options: MockHubOptions): MockHub {
+  const localName = options.hubName ?? "vps";
+  const stepMs = options.moveStepMs ?? DEFAULT_MOVE_STEP_MS;
+
   return { localName, stepMs, peers: new Map(), transfers: new Map() };
 }
 

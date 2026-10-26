@@ -1,6 +1,6 @@
 # Zenro benchmark: quick
 
-Run 2026-10-26T21:20:07.015Z on commit `e7388bd6+dirty` with `pnpm bench --quick --group move`. 0 of 4 gates failed, 0 warned.
+Run 2026-10-26T21:51:02.417Z on commit `ef622dea+dirty` with `pnpm bench --quick --group move`. 0 of 4 gates failed, 0 warned.
 
 - Chromium: 156.0.8078.4 (Playwright, headless)
 - WebKit: not run
@@ -11,17 +11,17 @@ Quick run: 50,000 messages per seeded chat, 20 warm switches, 500 blocks scrolle
 
 | Scenario | Gate | Class | Target | Chrome | WebKit | Ratio | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| S51 | Dry run, hub to two peers on loopback (server) | Shared | p95 ≤ 1000 ms | 330.6 ms (10 samples) | not measured (WebKit not run) | — | pass |
-| S51 | Move a 1,000-turn chat with 20 MiB of attachments, peer to peer through the hub | Shared | ≤ 10 s | 418.9 ms | not measured (WebKit not run) | — | pass |
-| S51 | Hub RSS growth while it relays the move | Shared | ≤ 32 MiB | 9.5 MiB (26.0 MiB at most) | not measured (WebKit not run) | — | pass |
+| S51 | Dry run, hub to two peers on loopback (server) | Shared | p95 ≤ 1000 ms | 18.5 ms (10 samples) | not measured (WebKit not run) | — | pass |
+| S51 | Move a 1,000-turn chat with 20 MiB of attachments, peer to peer through the hub | Shared | ≤ 10 s | 417.6 ms | not measured (WebKit not run) | — | pass |
+| S51 | Hub RSS growth while it relays the move | Shared | ≤ 32 MiB | 9.8 MiB (26.2 MiB at most) | not measured (WebKit not run) | — | pass |
 | S51 | Source after a target killed mid copy: journal head and lock | Shared | head unchanged, unlocked | head 2052 to 2052, unlocked | not measured (WebKit not run) | — | pass |
 
 ## Other numbers
 
 | Scenario | What | Chrome | WebKit |
 | --- | --- | --- | --- |
-| S51 | Median dry run | 4.1 ms | — |
-| S51 | Hub RSS before and at most | 16.5 MiB and 26.0 MiB | — |
+| S51 | Median dry run | 5.4 ms | — |
+| S51 | Hub RSS before and at most | 16.4 MiB and 26.2 MiB | — |
 | S51 | Not measured here | tailnet throughput and a git remote over the network: this run uses loopback and no repository | — |
 
 ## Machine

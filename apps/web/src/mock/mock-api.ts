@@ -12,7 +12,7 @@ import { mockFilesApi } from "./mock-files.ts";
 import { mockBookmarkApi } from "./mock-bookmarks.ts";
 import { mockFindApi } from "./mock-find.ts";
 import { mockHandoffApi } from "./mock-handoff.ts";
-import { DEFAULT_MOVE_STEP_MS, createMockHub, type MockHub } from "./mock-transfer-hub.ts";
+import { createMockHub, type MockHub, type MockHubOptions } from "./mock-transfer-hub.ts";
 import { mockTransferApi } from "./mock-transfer.ts";
 import { mockShareApi } from "./mock-share.ts";
 import { mockPrApi } from "./mock-pr-api.ts";
@@ -50,15 +50,11 @@ const LOST: ApiResult<never> = {
   reason: "network error: mock connection dropped",
 };
 
-export type MockApiOptions = MockServerOptions & {
-  latencyMs?: number;
-  hubName?: string;
-  moveStepMs?: number;
-};
+export type MockApiOptions = MockServerOptions & MockHubOptions & { latencyMs?: number };
 
 export function createMockApi(options: MockApiOptions): MockApi {
   const server = createMockServer(options);
-  const hub = createMockHub(options.hubName ?? "vps", options.moveStepMs ?? DEFAULT_MOVE_STEP_MS);
+  const hub = createMockHub(options);
   const streams = new Set<StreamControl>();
   let network: MockNetwork = { latencyMs: options.latencyMs ?? 0, mode: "online" };
 
