@@ -4,8 +4,8 @@ use std::time::Duration;
 use tokio::process::Command;
 use zenro_contract::transfer_steps::MAX_PATCH_FILES;
 
-use crate::git::command::{Tool, ToolError, command};
-use crate::git::wait::wait_bounded;
+use crate::git::command::{Tool, ToolError, command, run_command};
+use crate::git::redact::redact;
 use crate::op_error::OpError;
 use crate::transfer::patch_diff::diff_into;
 
@@ -28,16 +28,12 @@ pub fn on_index(dir: &Path, index: &Path, args: &[&str]) -> Command {
 }
 
 async fn output(git: Command, label: &str) -> Result<Vec<u8>, OpError> {
-    let mut git = git;
-    let child = git
-        .spawn()
-        .map_err(|error| OpError::Persistence(format!("cannot start git: {error}")))?;
-    let done = wait_bounded(child, STEP, label).await?;
+    let done = run_command(Tool::Git, git, label, STEP).await?;
 
     if !done.status.success() {
         return Err(ToolError::Failed(format!(
             "{label} failed: {}",
-            String::from_utf8_lossy(&done.stderr).trim()
+            redact(String::from_utf8_lossy(&done.stderr).trim())
         ))
         .into());
     }

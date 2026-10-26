@@ -9,9 +9,15 @@ const SH: &str = "/bin/sh";
 #[tokio::test]
 async fn stdout_and_stderr_are_both_captured_with_the_exit_code() {
     let script = "echo out; echo err >&2; exit 3";
-    let got = run_capped(Path::new(SH), &["-c", script], Duration::from_secs(5), 4096)
-        .await
-        .unwrap();
+    let got = run_capped(
+        Path::new(SH),
+        &["-c", script],
+        &[],
+        Duration::from_secs(5),
+        4096,
+    )
+    .await
+    .unwrap();
 
     assert_eq!(got.ended, Ended::Exited(Some(3)));
     assert!(
@@ -24,9 +30,15 @@ async fn stdout_and_stderr_are_both_captured_with_the_exit_code() {
 #[tokio::test]
 async fn output_past_the_cap_is_dropped_without_blocking_the_command() {
     let script = "yes x | head -c 1000000";
-    let got = run_capped(Path::new(SH), &["-c", script], Duration::from_secs(5), 100)
-        .await
-        .unwrap();
+    let got = run_capped(
+        Path::new(SH),
+        &["-c", script],
+        &[],
+        Duration::from_secs(5),
+        100,
+    )
+    .await
+    .unwrap();
 
     assert_eq!(got.ended, Ended::Exited(Some(0)));
     assert_eq!(got.text.len(), 100);
@@ -41,6 +53,7 @@ async fn a_command_past_its_limit_times_out_and_its_whole_group_dies() {
     let got = run_capped(
         Path::new(SH),
         &["-c", &script],
+        &[],
         Duration::from_millis(300),
         4096,
     )
@@ -65,6 +78,7 @@ async fn a_background_child_holding_the_pipe_does_not_hold_the_command_up() {
     let got = run_capped(
         Path::new(SH),
         &["-c", "sleep 60 & echo done"],
+        &[],
         Duration::from_secs(30),
         4096,
     )
@@ -77,10 +91,16 @@ async fn a_background_child_holding_the_pipe_does_not_hold_the_command_up() {
 
 #[tokio::test]
 async fn a_missing_binary_is_an_error_not_an_empty_result() {
-    let error = run_capped(Path::new("/no/such/cli"), &[], Duration::from_secs(1), 10)
-        .await
-        .err()
-        .unwrap();
+    let error = run_capped(
+        Path::new("/no/such/cli"),
+        &[],
+        &[],
+        Duration::from_secs(1),
+        10,
+    )
+    .await
+    .err()
+    .unwrap();
 
     assert!(error.contains("/no/such/cli"), "{error}");
 }

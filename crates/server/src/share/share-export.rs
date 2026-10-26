@@ -42,22 +42,26 @@ pub fn compose(
     environment_id: EnvironmentId,
 ) -> Result<ShareExport, OpError> {
     let items = build_items(&source.blocks, &source.facts, request)?;
-    let (items, hidden_in_items) = redact_items(items, home);
+    let (mut items, hidden_in_items) = redact_items(items, home);
     let (title, hidden_in_title) = redact_title(&source.title, home);
     let turns = count_turns(&items);
-    let bytes = render_markdown(&title, &items).len() as u64;
-    let shown = if request.preview {
-        first_turns(&items, PREVIEW_TURNS)
-    } else {
-        &items
+    let full = render_markdown(&title, &items);
+    let bytes = full.len() as u64;
+    let shown_len = match request.preview {
+        true => first_turns(&items, PREVIEW_TURNS).len(),
+        false => items.len(),
     };
+    let shown_turns = count_turns(&items[..shown_len]);
     let body = match request.format {
+        ShareFormat::Markdown if shown_len == items.len() => ShareBody::Markdown { text: full },
         ShareFormat::Markdown => ShareBody::Markdown {
-            text: render_markdown(&title, shown),
+            text: render_markdown(&title, &items[..shown_len]),
         },
-        ShareFormat::Html => ShareBody::Items {
-            items: shown.to_vec(),
-        },
+        ShareFormat::Html => {
+            items.truncate(shown_len);
+
+            ShareBody::Items { items }
+        }
     };
 
     Ok(ShareExport {
@@ -66,7 +70,7 @@ pub fn compose(
         body,
         hidden: hidden_in_items + hidden_in_title,
         turns: turns as u64,
-        shown_turns: count_turns(shown) as u64,
+        shown_turns: shown_turns as u64,
         bytes,
     })
 }

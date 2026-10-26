@@ -145,17 +145,15 @@ impl PeerCall<'_> {
         self.body(reply, limit, deadline).await
     }
 
-    pub async fn put(
+    /* a small OK reply; its content is not used */
+    pub async fn ack(
         &self,
+        method: Method,
         path: &str,
-        bytes: Vec<u8>,
+        payload: Payload,
         deadline: Duration,
     ) -> Result<(), StepError> {
-        let reply = self
-            .send(Method::PUT, path, Payload::Bytes(bytes), deadline)
-            .await?;
-
-        self.body(reply, ERROR_BODY_LIMIT, deadline)
+        self.json::<serde_json::Value>(method, path, payload, deadline, ERROR_BODY_LIMIT)
             .await
             .map(|_| ())
     }

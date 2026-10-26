@@ -4,12 +4,12 @@ use std::sync::Arc;
 use futures::future::join_all;
 use zenro_contract::account::{AccountList, AccountView};
 use zenro_contract::agent_cli::SignInState;
-use zenro_contract::ids::AccountId;
 
+use crate::account::chat_counts::chat_counts;
 use crate::account::folder::found_folders;
 use crate::account::login::login_command;
 use crate::account::status::{AccountStatus, StatusCache, signed_out_now};
-use crate::account::store::{AccountRow, all_ids, chats_using, list_active};
+use crate::account::store::{AccountRow, all_ids, list_active};
 use crate::agent_cli::account_sign_in::account_sign_in;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::spec::spec_of;
@@ -44,17 +44,9 @@ impl Accounts {
 
     /* refresh asks every CLI again; otherwise only accounts never asked */
     pub async fn list(&self, refresh: bool) -> Result<AccountList, OpError> {
-        let (rows, counts) = self
+        let (rows, counts, known) = self
             .store
-            .read(|conn| {
-                let rows = list_active(conn)?;
-                let counts = rows
-                    .iter()
-                    .map(|row| chats_using(conn, row.account_id))
-                    .collect::<Result<Vec<_>, _>>()?;
-
-                Ok((rows, counts))
-            })
+            .read(|conn| Ok((list_active(conn)?, chat_counts(conn)?, all_ids(conn)?)))
             .await?;
         let asks = rows
             .iter()
@@ -65,11 +57,12 @@ impl Accounts {
 
         let mut accounts = Vec::new();
 
-        for (row, chats) in rows.iter().zip(counts) {
+        for row in &rows {
+            let chats = counts.get(&row.account_id).copied().unwrap_or(0);
+
             accounts.push(self.view(row, chats)?);
         }
 
-        let known = self.known_ids().await?;
         let data_dir = self.data_dir.clone();
         let found = blocking(move || found_folders(&data_dir, &known)).await?;
 
@@ -101,11 +94,6 @@ impl Accounts {
             login_command: login,
             chats,
         })
-    }
-
-    /* ids of removed accounts count: their folders are known, not found */
-    async fn known_ids(&self) -> Result<Vec<AccountId>, OpError> {
-        self.store.read(|conn| all_ids(conn)).await
     }
 
     /* asks the CLI; a parked agent holding a signed-out login ends */
