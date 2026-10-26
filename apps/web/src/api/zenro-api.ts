@@ -2,11 +2,8 @@ import type { ApprovalDecision, ApprovalReply } from "../contract/approval-contr
 import type { BlockPage } from "../contract/block-contract.ts";
 import type { ChatSettings, ChatSettingsReply } from "../contract/chat-settings-contract.ts";
 import type { SubmitCommand } from "../contract/command-contract.ts";
-import type {
-  ConversationCreatedReply,
-  ConversationList,
-  CreateConversation,
-} from "../contract/conversation-contract.ts";
+import type { ConversationList, CreateConversation } from "../contract/conversation-contract.ts";
+import type { ConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import type {
   ConversationRenamedReply,
   RenameConversation,

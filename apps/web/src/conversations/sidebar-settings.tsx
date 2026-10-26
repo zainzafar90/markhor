@@ -1,10 +1,10 @@
 import { lazy, Suspense, type ReactElement } from "react";
 
-import type { Harness } from "../contract/harness-contract.ts";
+import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import { DictationSettingsPanel } from "../dictation/dictation-settings-panel.tsx";
 import { EnvironmentSettings } from "../environments/environment-settings.tsx";
 import { EditorSettings } from "../file-links/editor-settings.tsx";
-import { HARNESS_LABEL, type HarnessPicker as Picker } from "../harness/harness-choice.ts";
+import { acpKey, optionLabel, type HarnessPicker as Picker } from "../harness/harness-choice.ts";
 import { HarnessPicker } from "../harness/harness-picker.tsx";
 import { MathToggle } from "../markdown/rich-math-toggle.tsx";
 import { NotifyToggle } from "../notifications/notify-toggle.tsx";
@@ -18,11 +18,13 @@ const VoiceModeSettingsPanel = lazy(() =>
   })),
 );
 
-function AgentLine(props: { picker: Picker }): ReactElement | null {
+function AgentLine(props: { picker: Picker; acpAgents: readonly AcpAgent[] }): ReactElement | null {
   const { picker } = props;
 
   if (picker.kind === "single") {
-    return <p className="sidebar-note">New chats use {HARNESS_LABEL[picker.harness]}.</p>;
+    const key = picker.acpAgent === undefined ? picker.harness : acpKey(picker.acpAgent);
+
+    return <p className="sidebar-note">New chats use {optionLabel(key, props.acpAgents)}.</p>;
   }
 
   if (picker.kind === "unknown") {
@@ -34,15 +36,16 @@ function AgentLine(props: { picker: Picker }): ReactElement | null {
 
 export function SidebarSettings(props: {
   picker: Picker;
-  onChoose(harness: Harness): void;
+  acpAgents: readonly AcpAgent[];
+  onChoose(key: string): void;
   onOpenWorktrees(envKey: string): void;
 }): ReactElement {
   return (
     <section className="sidebar-settings">
       <h2 className="sidebar-section-title">Settings</h2>
       <ThemePicker />
-      <HarnessPicker picker={props.picker} onChoose={props.onChoose} />
-      <AgentLine picker={props.picker} />
+      <HarnessPicker picker={props.picker} acpAgents={props.acpAgents} onChoose={props.onChoose} />
+      <AgentLine picker={props.picker} acpAgents={props.acpAgents} />
       <p className="sidebar-note">Project chats use the project's agent.</p>
       <NotifyToggle />
       <PushToggle />

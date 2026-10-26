@@ -75,6 +75,7 @@ export function ConversationSidebar(props: SidebarProps): ReactElement {
         {props.mode === "settings" && (
           <SidebarSettings
             picker={props.harness.picker}
+            acpAgents={props.harness.acpAgents}
             onChoose={props.harness.choose}
             onOpenWorktrees={props.onOpenWorktrees}
           />
