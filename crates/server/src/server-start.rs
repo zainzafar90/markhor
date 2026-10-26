@@ -122,6 +122,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         previews: previews.clone(),
         local_only,
         mcp: mcp.clone(),
+        transfers: Default::default(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),

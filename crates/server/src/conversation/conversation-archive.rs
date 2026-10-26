@@ -123,7 +123,7 @@ async fn move_state(
         .await
 }
 
-fn archived_at(conn: &Connection, id: ConversationId) -> Result<Option<String>, OpError> {
+pub fn archived_at(conn: &Connection, id: ConversationId) -> Result<Option<String>, OpError> {
     let row: Option<Option<String>> = conn
         .query_row(
             "SELECT archived_at FROM conversations WHERE conversation_id = ?1",
@@ -135,7 +135,7 @@ fn archived_at(conn: &Connection, id: ConversationId) -> Result<Option<String>, 
     row.ok_or_else(|| OpError::not_found("conversation not found"))
 }
 
-fn set_archived(
+pub fn set_archived(
     conn: &Connection,
     meta: EnvironmentMeta,
     id: ConversationId,

@@ -63,7 +63,9 @@ pub fn has_history(conn: &Connection, chat: ConversationId) -> Result<bool, OpEr
                         AND run_id IS NOT NULL)
              OR EXISTS (SELECT 1 FROM conversations WHERE conversation_id = ?1
                         AND resume_session_id IS NOT NULL)
-             OR EXISTS (SELECT 1 FROM forks WHERE conversation_id = ?1)",
+             OR EXISTS (SELECT 1 FROM forks WHERE conversation_id = ?1)
+             OR EXISTS (SELECT 1 FROM chat_moves WHERE conversation_id = ?1
+                        AND direction = 'from')",
         params![chat.to_string()],
         |row| row.get(0),
     )?;

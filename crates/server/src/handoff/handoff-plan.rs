@@ -134,6 +134,7 @@ fn hand_over(input: &PlanInput<'_>) -> Result<Plan, OpError> {
             kind: kind_of(same_agent, input.entry.as_ref()),
             resumes: usable.is_some(),
             mode_note: carried.note,
+            moved_from: None,
         }),
     })))
 }

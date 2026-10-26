@@ -25,6 +25,7 @@ use crate::project::chat::touch_project;
 use crate::queue::state::{enqueue_command, insert_user_block};
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
+use crate::transfer::moves::refuse_if_leaving;
 
 pub struct SubmitContext {
     pub store: Store,
@@ -96,6 +97,8 @@ pub fn accept(
     validate_shape(body)?;
 
     let conversation = load_conversation(tx, conversation_id)?;
+
+    refuse_if_leaving(tx, conversation_id)?;
 
     validate_harness(adapters, conversation.harness, body)?;
 

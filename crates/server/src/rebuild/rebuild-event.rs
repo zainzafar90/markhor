@@ -26,6 +26,7 @@ use crate::rebuild::state::{
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
 use crate::rewind::{cut::settle_on_start, replay::replay_rewind_event};
 use crate::run::usage::save_checkpoint;
+use crate::transfer::replay::replay_transfer_event;
 use crate::timeline::bookmark::store_bookmark;
 use crate::todo::record::store_items;
 
@@ -81,6 +82,9 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         event @ (Event::ConversationAgentSwitched(_) | Event::RunHandoff(_)) => {
             replay_handoff_event(conn, &row, event)
         }
+        event @ (Event::ConversationMovedIn(_)
+        | Event::ConversationBlocksMoved(_)
+        | Event::ConversationMovedOut(_)) => replay_transfer_event(conn, conversation, event),
         Event::ConversationCreated {
             title,
             project_id,

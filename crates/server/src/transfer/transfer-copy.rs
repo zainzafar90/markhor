@@ -1,0 +1,86 @@
+use zenro_contract::ids::{ConversationId, TransferId};
+use zenro_contract::reply::ErrorCode;
+use zenro_contract::transfer_steps::{Locked, StageBlocks};
+
+use crate::transfer::endpoint::Endpoint;
+use crate::transfer::files::FileName;
+use crate::transfer::step_error::StepError;
+
+/* one page at a time: the hub never holds a whole chat */
+pub async fn copy_blocks(
+    source: &Endpoint<'_>,
+    target: &Endpoint<'_>,
+    tid: TransferId,
+    chat: ConversationId,
+) -> Result<u64, StepError> {
+    let mut after = 0;
+    let mut staged = 0_u64;
+
+    loop {
+        let page = source.blocks(tid, chat, after).await?;
+
+        if !page.blocks.is_empty() {
+            let count = page.blocks.len() as u64;
+            let stage = StageBlocks {
+                first: staged + 1,
+                blocks: page.blocks,
+            };
+
+            target.stage(tid, stage).await?;
+            staged += count;
+        }
+
+        match page.next_after {
+            Some(next) => after = next,
+            None => return Ok(staged),
+        }
+    }
+}
+
+/* chunks go by offset, so a resend lands in the same place */
+async fn copy_file(
+    source: &Endpoint<'_>,
+    target: &Endpoint<'_>,
+    tid: TransferId,
+    name: FileName,
+    size: u64,
+) -> Result<(), StepError> {
+    let mut offset = 0;
+
+    while offset < size {
+        let chunk = source.read_file(tid, name, offset).await?;
+
+        if chunk.is_empty() {
+            return Err(StepError::Refused {
+                code: ErrorCode::MoveRefused,
+                message: "a file on the source is shorter than it was when the move began".to_owned(),
+            });
+        }
+
+        let length = chunk.len() as u64;
+
+        target.put_file(tid, name, offset, chunk).await?;
+        offset += length;
+    }
+
+    Ok(())
+}
+
+pub async fn copy_files(
+    source: &Endpoint<'_>,
+    target: &Endpoint<'_>,
+    tid: TransferId,
+    locked: &Locked,
+) -> Result<(), StepError> {
+    if let Some(folder) = locked.facts.folder.as_ref().filter(|f| f.patch_bytes > 0) {
+        copy_file(source, target, tid, FileName::Patch, folder.patch_bytes).await?;
+    }
+
+    for file in &locked.attachments {
+        let name = FileName::Attachment(file.reference.attachment_id);
+
+        copy_file(source, target, tid, name, file.reference.size).await?;
+    }
+
+    Ok(())
+}

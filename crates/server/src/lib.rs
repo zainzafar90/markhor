@@ -80,6 +80,9 @@ mod models {
 #[path = "peer/peer-module.rs"]
 mod peer;
 
+#[path = "transfer/transfer-module.rs"]
+mod transfer;
+
 #[path = "project/project-module.rs"]
 mod project;
 
