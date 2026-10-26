@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::peer::route_table::{BLOCKED, FORWARDED, SHELL_SEGMENTS};
+use crate::peer::route_table::{BLOCKED, FORWARDED, SHELL_SEGMENTS, is_slow_transfer_step};
 
 const STREAM_HEADERS: Duration = Duration::from_secs(10);
 /* past the browser's 60 s git budget */
@@ -59,16 +59,6 @@ pub fn forward_rule(rest: &str) -> Option<Forward> {
     }
 
     Some(Forward::Call(CALL_DEADLINE))
-}
-
-/* a move's plan, lock, begin, apply and commit copy rows and run repo commands */
-fn is_slow_transfer_step(segments: &[&str]) -> bool {
-    matches!(
-        segments,
-        ["transfers", "target-plan"]
-            | ["transfers", _, "source", _, "plan" | "lock"]
-            | ["transfers", _, "target", "begin" | "apply" | "commit" | "abort"]
-    )
 }
 
 /* conversations/{id}/git/{commit,push,...}; reads keep the short budget */
@@ -197,3 +187,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "peer-route-transfer-tests.rs"]
+mod transfer_tests;

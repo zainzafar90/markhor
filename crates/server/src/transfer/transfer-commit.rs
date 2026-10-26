@@ -2,7 +2,8 @@ use std::path::PathBuf;
 
 use zenro_contract::ids::TransferId;
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::{CommitInbox, InboxState, InboxStatus, MovedAttachment};
+use zenro_contract::transfer_inbox::{CommitInbox, InboxState, InboxStatus};
+use zenro_contract::transfer_manifest::MovedAttachment;
 
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -13,7 +14,8 @@ use crate::transfer::commit_chat::{Ctx, create_chat, mark_moved_in};
 use crate::transfer::commit_extras::{move_bookmarks, move_marks, move_queue};
 use crate::transfer::files::{FileName, staged_path};
 use crate::transfer::ids::moved_attachment_id;
-use crate::transfer::inbox::{clear_rows, read_inbox, set_state, staged_count, status_of};
+use crate::transfer::inbox::{read_inbox, set_state, status_of};
+use crate::transfer::inbox_blocks::{clear_rows, staged_count};
 use crate::transfer::source_lock::remove_transfer_dir;
 use crate::transfer::target_stage::staged_size;
 
@@ -28,7 +30,10 @@ async fn place_attachments(
         let staged = staged_path(&app.data_dir, tid, FileName::Attachment(id));
         let stored = app.uploads.dir.stored(moved_attachment_id(tid, id));
 
-        if staged_size(&stored).await.is_ok_and(|size| size == file.reference.size) {
+        if staged_size(&stored)
+            .await
+            .is_ok_and(|size| size == file.reference.size)
+        {
             continue;
         }
 
@@ -90,7 +95,9 @@ pub async fn commit_inbox(
         .write_then(
             move |tx| {
                 if staged_count(tx, tid)? != commit.expected_blocks {
-                    return Err(OpError::invalid("the staged blocks are not the expected count"));
+                    return Err(OpError::invalid(
+                        "the staged blocks are not the expected count",
+                    ));
                 }
 
                 if !set_state(tx, tid, &[InboxState::Applied], InboxState::Committed)? {

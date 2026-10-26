@@ -50,13 +50,13 @@ pub fn replay_chat_workspace(
         Event::ConversationArchived {} => set_archived(conn, conversation, Some(at)),
         Event::ConversationUnarchived {} => set_archived(conn, conversation, None),
         Event::WorktreeCreated(facts) => insert_worktree(conn, conversation, &facts, at),
-        Event::WorktreeStateChanged { worktree_id, state } => store_state(conn, worktree_id, state),
-        Event::WorktreePublished {
-            worktree_id,
-            pr_url,
-            pr_number,
-            ..
-        } => store_pr(conn, worktree_id, pr_url.as_deref(), pr_number),
+        Event::WorktreeStateChanged(change) => store_state(conn, change.worktree_id, change.state),
+        Event::WorktreePublished(published) => store_pr(
+            conn,
+            published.worktree_id,
+            published.pr_url.as_deref(),
+            published.pr_number,
+        ),
         _ => Err(OpError::Persistence(
             "not a chat workspace event".to_owned(),
         )),

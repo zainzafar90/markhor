@@ -8,20 +8,19 @@ use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::routing::{get, post, put};
 use serde::Deserialize;
 use zenro_contract::ids::TransferId;
-use zenro_contract::transfer_steps::{
-    BeginInbox, CommitInbox, FILE_CHUNK_BYTES, InboxStatus, StageBlocks, TargetFacts, TargetQuery,
-};
+use zenro_contract::transfer_inbox::{BeginInbox, CommitInbox, InboxStatus, StageBlocks};
+use zenro_contract::transfer_steps::{FILE_CHUNK_BYTES, TargetFacts, TargetQuery};
 use zenro_contract::write::OkReply;
 
 use crate::http::error::ApiError;
 use crate::http::input::{json_body, query_params};
 use crate::http::write_routes::parse_id;
 use crate::server_app::App;
+use crate::transfer::commit::commit_inbox;
 use crate::transfer::files::parse_file_name;
 use crate::transfer::inbox::status_of;
 use crate::transfer::target_abort::abort_inbox;
 use crate::transfer::target_begin::begin_inbox;
-use crate::transfer::commit::commit_inbox;
 use crate::transfer::target_plan::plan_target;
 use crate::transfer::target_stage::{apply_inbox, put_file, stage_blocks};
 
@@ -91,7 +90,11 @@ async fn put_target_file(
 
     put_file(&app, tid(&app, &id)?, name, offset, bytes.to_vec())
         .await
-        .map(|()| Json(OkReply { environment_id: env }))
+        .map(|()| {
+            Json(OkReply {
+                environment_id: env,
+            })
+        })
         .map_err(|error| ApiError::from_op(env, error))
 }
 

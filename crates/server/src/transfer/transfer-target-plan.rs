@@ -1,8 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use zenro_contract::agent_cli::AgentCliStatus;
-use zenro_contract::harness::Harness;
 use zenro_contract::ids::ProjectId;
 use zenro_contract::transfer::{Refusal, RefusalReason};
 use zenro_contract::transfer_steps::{FolderFacts, TargetFacts, TargetProject, TargetQuery};
@@ -13,6 +11,7 @@ use crate::git::repo::git;
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::remote::remote_key;
+use crate::transfer::target_agent::{agent_refusal, agent_status};
 use crate::transfer::validate::{validate_branch, validate_commit};
 
 const FETCH: Duration = Duration::from_secs(60);
@@ -26,7 +25,7 @@ pub struct Matched {
     pub remote: String,
 }
 
-fn refusal(reason: RefusalReason, message: &str) -> Refusal {
+pub fn refusal(reason: RefusalReason, message: &str) -> Refusal {
     Refusal {
         reason,
         message: message.to_owned(),
@@ -112,22 +111,29 @@ pub async fn check_branch(
     .await?;
 
     if !fetched.success {
-        return Ok(Some(match fetched.stderr.contains("couldn't find remote ref") {
-            true => refusal(
-                RefusalReason::BranchNotOnRemote,
-                "The branch is not on the remote. Push it first",
-            ),
-            false => refusal(
-                RefusalReason::RemoteUnreachable,
-                "The remote could not be reached from here",
-            ),
-        }));
+        return Ok(Some(
+            match fetched.stderr.contains("couldn't find remote ref") {
+                true => refusal(
+                    RefusalReason::BranchNotOnRemote,
+                    "The branch is not on the remote. Push it first",
+                ),
+                false => refusal(
+                    RefusalReason::RemoteUnreachable,
+                    "The remote could not be reached from here",
+                ),
+            },
+        ));
     }
 
     let held = run(
         Tool::Git,
         &matched.path,
-        &["merge-base", "--is-ancestor", &folder.head_commit, &tracking],
+        &[
+            "merge-base",
+            "--is-ancestor",
+            &folder.head_commit,
+            &tracking,
+        ],
         READ,
     )
     .await?;
@@ -138,27 +144,6 @@ pub async fn check_branch(
             "The branch has commits that are not pushed. Push first",
         )
     }))
-}
-
-async fn agent_status(app: &App, harness: Harness) -> Result<Option<AgentCliStatus>, OpError> {
-    let views = app.agent_cli.list(false).await?;
-
-    Ok(views
-        .into_iter()
-        .find(|view| view.harness == harness)
-        .map(|view| view.status))
-}
-
-fn agent_refusal(enabled: bool, status: Option<AgentCliStatus>) -> Option<Refusal> {
-    let (reason, message) = match (enabled, status) {
-        (false, _) => (RefusalReason::AgentOff, "The agent is not enabled there"),
-        (_, Some(AgentCliStatus::SignedOut)) => (RefusalReason::AgentSignedOut, "The agent is signed out there"),
-        (_, Some(AgentCliStatus::TooOld)) => (RefusalReason::AgentTooOld, "The agent is too old there"),
-        (_, Some(AgentCliStatus::NotInstalled)) => (RefusalReason::AgentMissing, "The agent is not installed there"),
-        _ => return None,
-    };
-
-    Some(refusal(reason, message))
 }
 
 pub async fn plan_target(

@@ -1,19 +1,16 @@
 use zenro_contract::ids::TransferId;
-use zenro_contract::transfer::{Machine, TransferState};
-use zenro_contract::transfer_steps::{BeginInbox, CommitInbox, FinishMove, InboxState, TargetQuery};
+use zenro_contract::transfer::TransferState;
+use zenro_contract::transfer_inbox::{BeginInbox, CommitInbox, FinishMove, InboxState};
 
-use crate::import::source::host_name;
 use crate::op_error::OpError;
-use crate::peer::store::find_peer;
 use crate::server_app::App;
 use crate::transfer::copy::{copy_blocks, copy_files};
-use crate::transfer::endpoint::Endpoint;
-use crate::transfer::hub_store::{
-    Transfer, find_transfer, set_transfer_state, touch_lock, touch_target,
-};
-use crate::transfer::preview::refusal_text;
-use crate::transfer::step_error::StepError;
+use crate::transfer::hub_state::{begin_release, set_transfer_state, touch_lock, touch_target};
+use crate::transfer::hub_store::{Transfer, find_transfer};
+use crate::transfer::machines::machines;
+use crate::transfer::preflight::preflight;
 use crate::transfer::release::release;
+use crate::transfer::step_error::StepError;
 
 /* why a pass stopped: undo the move, or wait for a machine to answer */
 pub enum Halt {
@@ -23,36 +20,8 @@ pub enum Halt {
     Cancelled,
 }
 
-pub struct Machines<'a> {
-    pub source: Endpoint<'a>,
-    pub target: Endpoint<'a>,
-}
-
-pub fn machines<'a>(app: &'a App, transfer: &Transfer) -> Result<Machines<'a>, OpError> {
-    Ok(Machines {
-        source: endpoint_of(app, &transfer.source)?,
-        target: endpoint_of(app, &transfer.target)?,
-    })
-}
-
-pub fn endpoint_of<'a>(app: &'a App, machine: &Machine) -> Result<Endpoint<'a>, OpError> {
-    match machine {
-        Machine::Local => Ok(Endpoint::Local {
-            app,
-            name: host_name(),
-        }),
-        Machine::Peer { peer_id } => {
-            let peer = find_peer(&app.data_dir, peer_id)
-                .map_err(|error| OpError::Persistence(format!("cannot read peers: {error}")))?
-                .ok_or_else(|| OpError::not_found(format!("no peer named {peer_id}")))?;
-
-            Ok(Endpoint::Peer { app, peer })
-        }
-    }
-}
-
 /* before the lock a silent machine means nothing moved; after it the answer is unknown */
-fn halt(error: StepError, locked: bool) -> Halt {
+pub fn halt(error: StepError, locked: bool) -> Halt {
     match (error.is_unknown(), locked) {
         (true, true) => Halt::Unknown(error.message().to_owned()),
         (true, false) => Halt::Failed(format!("{}; nothing was moved", error.message())),
@@ -93,7 +62,10 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
     let chat = transfer.conversation_id;
     let pair = machines(app, transfer).map_err(|error| Halt::Failed(error.to_string()))?;
     let (source, target) = (&pair.source, &pair.target);
-    let settled = target.inbox(tid).await.map_err(|error| halt(error, transfer.state != TransferState::Preflight))?;
+    let settled = target
+        .inbox(tid)
+        .await
+        .map_err(|error| halt(error, transfer.state != TransferState::Preflight))?;
 
     match settled.state {
         InboxState::Committed => return finish(app, transfer).await,
@@ -128,11 +100,18 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         locked: locked.clone(),
     };
 
-    target.begin(tid, begin).await.map_err(|error| halt(error, true))?;
+    target
+        .begin(tid, begin)
+        .await
+        .map_err(|error| halt(error, true))?;
 
-    let blocks = copy_blocks(source, target, tid, chat).await.map_err(|error| halt(error, true))?;
+    let blocks = copy_blocks(source, target, tid, chat)
+        .await
+        .map_err(|error| halt(error, true))?;
 
-    copy_files(source, target, tid, &locked).await.map_err(|error| halt(error, true))?;
+    copy_files(source, target, tid, &locked)
+        .await
+        .map_err(|error| halt(error, true))?;
     target.apply(tid).await.map_err(|error| halt(error, true))?;
     recorded(app, tid, TransferState::Copied).await?;
 
@@ -140,31 +119,15 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         return Err(Halt::Cancelled);
     }
 
-    let commit = CommitInbox { expected_blocks: blocks };
-
-    target.commit(tid, commit).await.map_err(|error| halt(error, true))?;
-    finish(app, transfer).await
-}
-
-/* both machines plan the move first, so a refusal costs nothing */
-async fn preflight(pair: &Machines<'_>, transfer: &Transfer) -> Result<(), Halt> {
-    let facts = pair
-        .source
-        .source_plan(TransferId::new_v7(), transfer.conversation_id)
-        .await
-        .map_err(|error| halt(error, false))?;
-    let query = TargetQuery {
-        harness: facts.harness,
-        acp_agent: facts.acp_agent.clone(),
-        folder: facts.folder.clone(),
+    let commit = CommitInbox {
+        expected_blocks: blocks,
     };
-    let target = pair.target.target_plan(&query).await.map_err(|error| halt(error, false))?;
-    let refusals = refusal_text(&facts, &target, pair.target.name());
 
-    match refusals.is_empty() {
-        true => Ok(()),
-        false => Err(Halt::Failed(refusals.join("; "))),
-    }
+    target
+        .commit(tid, commit)
+        .await
+        .map_err(|error| halt(error, true))?;
+    finish(app, transfer).await
 }
 
 /* the target has committed: archive the source and settle */
@@ -204,7 +167,7 @@ pub async fn drive_once(app: &App, tid: TransferId) -> Result<(), OpError> {
         Err(Halt::Unknown(reason)) => record(app, tid, TransferState::Unknown, Some(reason)).await,
         Err(Halt::Failed(reason)) => {
             app.store
-                .write(move |tx| crate::transfer::hub_store::begin_release(tx, tid, &reason))
+                .write(move |tx| begin_release(tx, tid, &reason))
                 .await?;
             release_current(app, tid).await
         }

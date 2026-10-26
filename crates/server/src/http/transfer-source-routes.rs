@@ -10,9 +10,9 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use serde::Deserialize;
 use zenro_contract::ids::{ConversationId, TransferId};
-use zenro_contract::transfer_steps::{
-    BlocksPage, FinishMove, LockRequest, Locked, SourceFacts,
-};
+use zenro_contract::transfer_inbox::FinishMove;
+use zenro_contract::transfer_manifest::{BlocksPage, LockRequest, Locked};
+use zenro_contract::transfer_steps::SourceFacts;
 use zenro_contract::write::OkReply;
 
 use crate::http::error::ApiError;
@@ -120,7 +120,11 @@ async fn post_unlock(
 
     unlock_source(&app, tid, chat)
         .await
-        .map(|()| Json(OkReply { environment_id: env }))
+        .map(|()| {
+            Json(OkReply {
+                environment_id: env,
+            })
+        })
         .map_err(|error| ApiError::from_op(env, error))
 }
 
@@ -135,7 +139,11 @@ async fn post_finish(
 
     finish_source(&app, tid, chat, finish)
         .await
-        .map(|()| Json(OkReply { environment_id: env }))
+        .map(|()| {
+            Json(OkReply {
+                environment_id: env,
+            })
+        })
         .map_err(|error| ApiError::from_op(env, error))
 }
 

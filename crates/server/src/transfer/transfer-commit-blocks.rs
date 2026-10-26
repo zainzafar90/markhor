@@ -3,8 +3,11 @@ use std::collections::{HashMap, HashSet};
 use rusqlite::{Connection, params};
 use zenro_contract::attachment::AttachmentRef;
 use zenro_contract::event::Event;
-use zenro_contract::transfer_steps::{BLOCK_PAGE, MovedBlock, MovedBlocks};
+use zenro_contract::transfer_link::MovedBlocks;
+use zenro_contract::transfer_manifest::MovedBlock;
+use zenro_contract::transfer_steps::BLOCK_PAGE;
 
+use crate::attachment::input::validate_new;
 use crate::attachment::row::kind_text;
 use crate::conversation::create::chat_event;
 use crate::journal::append::append;
@@ -12,10 +15,9 @@ use crate::op_error::OpError;
 use crate::transfer::blocks_write::insert_moved_blocks;
 use crate::transfer::commit_chat::Ctx;
 use crate::transfer::ids::{moved_attachment_id, moved_command_id};
-use crate::transfer::inbox::staged_page;
+use crate::transfer::inbox_blocks::staged_page;
 use crate::transfer::target_begin::moved_as_new;
 use crate::transfer::validate::validate_block;
-use crate::attachment::input::validate_new;
 
 pub struct Moved {
     pub total: u64,
@@ -31,12 +33,16 @@ fn remapped(ctx: &Ctx<'_>, reference: &AttachmentRef) -> AttachmentRef {
 }
 
 fn remap_block(ctx: &Ctx<'_>, block: MovedBlock) -> MovedBlock {
-    let attachments = block
-        .attachments
-        .as_ref()
-        .map(|refs| refs.iter().map(|reference| remapped(ctx, reference)).collect());
+    let attachments = block.attachments.as_ref().map(|refs| {
+        refs.iter()
+            .map(|reference| remapped(ctx, reference))
+            .collect()
+    });
 
-    MovedBlock { attachments, ..block }
+    MovedBlock {
+        attachments,
+        ..block
+    }
 }
 
 /* staged pages become blocks and journal events, in order and without gaps */
@@ -97,8 +103,8 @@ pub fn insert_attachment_rows(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpEr
         let thumbnail = validate_new(&moved_as_new(file))?;
         let reference = &file.reference;
         let waiting = queued.contains(file.source_command.as_str());
-        let command = (!waiting)
-            .then(|| moved_command_id(ctx.tid, &file.source_command).to_string());
+        let command =
+            (!waiting).then(|| moved_command_id(ctx.tid, &file.source_command).to_string());
 
         tx.execute(
             "INSERT INTO attachments (attachment_id, conversation_id, name, mime, kind, size, width,

@@ -1,9 +1,11 @@
 use zenro_contract::block::Block;
 use zenro_contract::transfer::{PreviewTransfer, StartTransfer, TransferPreview, TransferView};
-use zenro_contract::transfer_steps::{
-    BeginInbox, BlocksPage, ChatMove, CommitInbox, FinishMove, InboxStatus, Locked, SourceFacts,
-    LockRequest, StageBlocks, TargetFacts, TargetQuery,
+use zenro_contract::transfer_inbox::{
+    BeginInbox, CommitInbox, FinishMove, InboxStatus, StageBlocks,
 };
+use zenro_contract::transfer_link::ChatMove;
+use zenro_contract::transfer_manifest::{BlocksPage, LockRequest, Locked};
+use zenro_contract::transfer_steps::{SourceFacts, TargetFacts, TargetQuery};
 
 use super::{FixtureCheck, assert_round_trip};
 

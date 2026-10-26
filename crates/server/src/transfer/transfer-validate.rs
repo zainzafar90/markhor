@@ -1,6 +1,7 @@
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::run_end::EndReason;
-use zenro_contract::transfer_steps::{MAX_MOVED_BLOCKS, MovedBlock};
+use zenro_contract::transfer_manifest::MovedBlock;
+use zenro_contract::transfer_steps::MAX_MOVED_BLOCKS;
 
 use crate::op_error::OpError;
 
@@ -21,9 +22,8 @@ pub fn validate_block(block: &MovedBlock) -> Result<(), OpError> {
     match block.kind.as_str() {
         "user_text" | "assistant_text" | "reasoning" | "notice" if block.text.is_some() => {}
         "tool"
-            if block.tool_id.is_some()
-                && block.name.is_some()
-                && block.input_preview.is_some() => {}
+            if block.tool_id.is_some() && block.name.is_some() && block.input_preview.is_some() => {
+        }
         "run_status" => match &block.run_status {
             Some(status) => enum_text::<RunEndStatus>(status, "run status")?,
             None => return Err(bad("run status is missing")),
@@ -67,7 +67,8 @@ pub fn validate_branch(name: &str) -> Result<(), OpError> {
 }
 
 pub fn validate_commit(commit: &str) -> Result<(), OpError> {
-    let valid = matches!(commit.len(), 40 | 64) && commit.bytes().all(|byte| byte.is_ascii_hexdigit());
+    let valid =
+        matches!(commit.len(), 40 | 64) && commit.bytes().all(|byte| byte.is_ascii_hexdigit());
 
     match valid {
         true => Ok(()),
@@ -125,7 +126,17 @@ mod tests {
             assert!(validate_branch(branch).is_ok(), "{branch}");
         }
 
-        for branch in ["", "-D", "--upload-pack=x", "a..b", "/abs", "a b", "a;b", "x.lock", "a/.b"] {
+        for branch in [
+            "",
+            "-D",
+            "--upload-pack=x",
+            "a..b",
+            "/abs",
+            "a b",
+            "a;b",
+            "x.lock",
+            "a/.b",
+        ] {
             assert!(validate_branch(branch).is_err(), "{branch}");
         }
 

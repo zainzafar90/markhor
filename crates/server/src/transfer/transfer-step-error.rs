@@ -78,7 +78,10 @@ mod tests {
             ErrorCode::PeerNoReply,
             ErrorCode::GitTimeout,
         ] {
-            assert!(StepError::refused(code, "x".to_owned()).is_unknown(), "{code:?}");
+            assert!(
+                StepError::refused(code, "x".to_owned()).is_unknown(),
+                "{code:?}"
+            );
         }
 
         assert!(!StepError::refused(ErrorCode::MoveRefused, "x".to_owned()).is_unknown());

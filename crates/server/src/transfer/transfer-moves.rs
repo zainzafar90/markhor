@@ -1,12 +1,13 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::ids::{ConversationId, TransferId};
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::{ChatMove, MoveDirection, MoveStage};
+use zenro_contract::transfer_link::{ChatMove, MoveDirection, MoveStage};
 
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
-pub const MOVE_COLUMNS: &str = "m.transfer_id, m.direction, m.stage, m.machine, m.other_conversation_id";
+pub const MOVE_COLUMNS: &str =
+    "m.transfer_id, m.direction, m.stage, m.machine, m.other_conversation_id";
 
 pub type Raw = (String, String, String, String, Option<String>);
 
@@ -25,7 +26,11 @@ pub fn parse_move(raw: Raw) -> Result<ChatMove, OpError> {
     let direction = match direction.as_str() {
         "from" => MoveDirection::From,
         "to" => MoveDirection::To,
-        other => return Err(OpError::Persistence(format!("unknown move direction {other}"))),
+        other => {
+            return Err(OpError::Persistence(format!(
+                "unknown move direction {other}"
+            )));
+        }
     };
     let stage = match stage.as_str() {
         "moving" => MoveStage::Moving,
@@ -157,7 +162,11 @@ pub fn record_moved(
         params![
             chat.to_string(),
             link.transfer_id.to_string(),
-            if link.direction == MoveDirection::To { "to" } else { "from" },
+            if link.direction == MoveDirection::To {
+                "to"
+            } else {
+                "from"
+            },
             link.machine,
             link.other_conversation_id.map(|id| id.to_string()),
         ],

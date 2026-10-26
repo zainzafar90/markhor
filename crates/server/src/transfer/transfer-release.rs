@@ -1,11 +1,12 @@
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer::TransferState;
-use zenro_contract::transfer_steps::InboxState;
+use zenro_contract::transfer_inbox::InboxState;
 
 use crate::op_error::OpError;
 use crate::server_app::App;
-use crate::transfer::drive::{Halt, finish, machines, record};
+use crate::transfer::drive::{Halt, finish, record};
 use crate::transfer::hub_store::Transfer;
+use crate::transfer::machines::machines;
 use crate::transfer::step_error::StepError;
 
 /* the move is being undone: the target's copy goes first, then the source unlocks */
@@ -16,12 +17,21 @@ pub async fn release(app: &App, transfer: &Transfer) -> Result<(), OpError> {
         .clone()
         .unwrap_or_else(|| "the move was cancelled".to_owned());
     let waiting = |name: &str, error: StepError| {
-        format!("Waiting for {name} to finish undoing the move: {}", error.message())
+        format!(
+            "Waiting for {name} to finish undoing the move: {}",
+            error.message()
+        )
     };
     let pair = match machines(app, transfer) {
         Ok(pair) => pair,
         Err(error) => {
-            return record(app, tid, TransferState::Unknown, Some(format!("cannot undo: {error}"))).await;
+            return record(
+                app,
+                tid,
+                TransferState::Unknown,
+                Some(format!("cannot undo: {error}")),
+            )
+            .await;
         }
     };
 

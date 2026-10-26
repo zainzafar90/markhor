@@ -6,7 +6,8 @@ use zenro_contract::event::Event;
 use zenro_contract::handoff::{AgentRef, ControlSet, PendingSwitch, SwitchKind};
 use zenro_contract::ids::{ConversationId, TransferId};
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::{BeginInbox, MovedIn};
+use zenro_contract::transfer_inbox::BeginInbox;
+use zenro_contract::transfer_link::MovedIn;
 use zenro_contract::worktree::{WorktreeFacts, WorktreeKind};
 use zenro_contract::write::CreateConversation;
 
@@ -44,7 +45,9 @@ pub fn create_chat(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
     let title = validate_title(Some(&facts.title))?;
     let controls = agent_controls(facts.harness);
 
-    if !controls.modes.contains(&settings.permission_mode) || (settings.plan == PlanMode::On && !controls.plan) {
+    if !controls.modes.contains(&settings.permission_mode)
+        || (settings.plan == PlanMode::On && !controls.plan)
+    {
         return Err(refuse("The agent cannot run in this chat's mode there"));
     }
 

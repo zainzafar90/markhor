@@ -3,9 +3,10 @@ use std::path::{Path, PathBuf};
 use zenro_contract::event::Event;
 use zenro_contract::ids::{ConversationId, TransferId};
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::{
-    ChatMove, FinishMove, Locked, MoveDirection, MoveStage, MovedOut, SourceFacts,
-};
+use zenro_contract::transfer_inbox::FinishMove;
+use zenro_contract::transfer_link::{ChatMove, MoveDirection, MoveStage, MovedOut};
+use zenro_contract::transfer_manifest::Locked;
+use zenro_contract::transfer_steps::SourceFacts;
 
 use crate::conversation::archive::{archived_at, set_archived};
 use crate::conversation::create::chat_event;

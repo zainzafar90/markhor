@@ -26,9 +26,9 @@ use crate::rebuild::state::{
 use crate::rebuild::workspace::{join_project, replay_chat_workspace, replay_project};
 use crate::rewind::{cut::settle_on_start, replay::replay_rewind_event};
 use crate::run::usage::save_checkpoint;
-use crate::transfer::replay::replay_transfer_event;
 use crate::timeline::bookmark::store_bookmark;
 use crate::todo::record::store_items;
+use crate::transfer::replay::replay_transfer_event;
 
 /* mirrors each write path, in journal order */
 pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), OpError> {
@@ -74,8 +74,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::ProjectUpdated(_)
         | Event::ProjectRemoved { .. }
         | Event::WorktreeCreated(_)
-        | Event::WorktreeStateChanged { .. }
-        | Event::WorktreePublished { .. }
+        | Event::WorktreeStateChanged(_)
+        | Event::WorktreePublished(_)
         | Event::UsageLimitsObserved(_)) => {
             replay_chat_workspace(conn, conversation, &envelope.at, event)
         }

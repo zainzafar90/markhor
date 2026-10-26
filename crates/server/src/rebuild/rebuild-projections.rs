@@ -10,8 +10,8 @@ use crate::rebuild::state::apply_dispatches;
 use crate::rebuild::workspace::WORKSPACE_RESET;
 use crate::rewind::replay::REWIND_RESET;
 use crate::store::lock::lock_data_dir;
-use crate::transfer::replay::MOVES_RESET;
 use crate::store::open::{DATABASE_FILE, open_writer, validate_existing};
+use crate::transfer::replay::MOVES_RESET;
 
 /* everything a journal replay recreates */
 const RESET: &str = "

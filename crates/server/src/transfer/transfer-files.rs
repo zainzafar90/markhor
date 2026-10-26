@@ -124,7 +124,15 @@ mod tests {
             FileName::Attachment(id)
         );
 
-        for hostile in ["", "..", "../patch", "att-..", "att-1", "patch/x", "att-{id}/x"] {
+        for hostile in [
+            "",
+            "..",
+            "../patch",
+            "att-..",
+            "att-1",
+            "patch/x",
+            "att-{id}/x",
+        ] {
             assert!(parse_file_name(hostile).is_err(), "{hostile}");
         }
     }

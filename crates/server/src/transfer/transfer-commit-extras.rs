@@ -5,6 +5,7 @@ use zenro_contract::event::Event;
 use zenro_contract::ids::BlockId;
 use zenro_contract::todo_list::{TodoItem, TodoSnapshot};
 
+use crate::adapter_select::Adapters;
 use crate::command::submit::accept;
 use crate::conversation::create::chat_event;
 use crate::conversation::marks_row::save_marks;
@@ -12,7 +13,6 @@ use crate::journal::append::{append, append_quiet};
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;
 use crate::queue::state::pause_queue;
-use crate::adapter_select::Adapters;
 use crate::timeline::bookmark::store_bookmark;
 use crate::todo::record::store_items;
 use crate::transfer::commit_blocks::Moved;
@@ -61,7 +61,12 @@ pub fn move_marks(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
             tx,
             ctx.meta,
             &ctx.at,
-            chat_event(ctx.chat, Event::RunTodos(TodoSnapshot { items: items.clone() })),
+            chat_event(
+                ctx.chat,
+                Event::RunTodos(TodoSnapshot {
+                    items: items.clone(),
+                }),
+            ),
         )?;
 
         store_items(tx, ctx.chat, &items, envelope.seq)?;
@@ -82,7 +87,13 @@ pub fn move_marks(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
     }
 
     save_marks(tx, ctx.chat, &marks)?;
-    append_quiet(tx, ctx.meta, &ctx.at, ctx.chat, Event::ConversationMarked(marks))?;
+    append_quiet(
+        tx,
+        ctx.meta,
+        &ctx.at,
+        ctx.chat,
+        Event::ConversationMarked(marks),
+    )?;
 
     Ok(())
 }

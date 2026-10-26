@@ -1,0 +1,36 @@
+use zenro_contract::agent_cli::AgentCliStatus;
+use zenro_contract::harness::Harness;
+use zenro_contract::transfer::{Refusal, RefusalReason};
+
+use crate::op_error::OpError;
+use crate::server_app::App;
+use crate::transfer::target_plan::refusal;
+
+pub async fn agent_status(app: &App, harness: Harness) -> Result<Option<AgentCliStatus>, OpError> {
+    let views = app.agent_cli.list(false).await?;
+
+    Ok(views
+        .into_iter()
+        .find(|view| view.harness == harness)
+        .map(|view| view.status))
+}
+
+pub fn agent_refusal(enabled: bool, status: Option<AgentCliStatus>) -> Option<Refusal> {
+    let (reason, message) = match (enabled, status) {
+        (false, _) => (RefusalReason::AgentOff, "The agent is not enabled there"),
+        (_, Some(AgentCliStatus::SignedOut)) => (
+            RefusalReason::AgentSignedOut,
+            "The agent is signed out there",
+        ),
+        (_, Some(AgentCliStatus::TooOld)) => {
+            (RefusalReason::AgentTooOld, "The agent is too old there")
+        }
+        (_, Some(AgentCliStatus::NotInstalled)) => (
+            RefusalReason::AgentMissing,
+            "The agent is not installed there",
+        ),
+        _ => return None,
+    };
+
+    Some(refusal(reason, message))
+}

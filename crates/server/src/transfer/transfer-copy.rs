@@ -1,6 +1,7 @@
 use zenro_contract::ids::{ConversationId, TransferId};
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::{Locked, StageBlocks};
+use zenro_contract::transfer_inbox::StageBlocks;
+use zenro_contract::transfer_manifest::Locked;
 
 use crate::transfer::endpoint::Endpoint;
 use crate::transfer::files::FileName;
@@ -53,7 +54,8 @@ async fn copy_file(
         if chunk.is_empty() {
             return Err(StepError::Refused {
                 code: ErrorCode::MoveRefused,
-                message: "a file on the source is shorter than it was when the move began".to_owned(),
+                message: "a file on the source is shorter than it was when the move began"
+                    .to_owned(),
             });
         }
 

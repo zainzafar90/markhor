@@ -1,32 +1,41 @@
 use axum::http::Method;
 use zenro_contract::ids::TransferId;
-use zenro_contract::transfer_steps::{
-    BeginInbox, CommitInbox, InboxStatus, StageBlocks, TargetFacts, TargetQuery,
-};
+use zenro_contract::transfer_inbox::{BeginInbox, CommitInbox, InboxStatus, StageBlocks};
+use zenro_contract::transfer_steps::{TargetFacts, TargetQuery};
 
+use crate::transfer::commit::commit_inbox;
 use crate::transfer::endpoint::{Endpoint, JSON_LIMIT, LONG, MID, PAGE_LIMIT, json_of};
 use crate::transfer::files::FileName;
+use crate::transfer::inbox::status_of;
 use crate::transfer::peer_call::Payload;
 use crate::transfer::step_error::StepError;
 use crate::transfer::target_abort::abort_inbox;
 use crate::transfer::target_begin::begin_inbox;
-use crate::transfer::commit::commit_inbox;
 use crate::transfer::target_plan::plan_target;
 use crate::transfer::target_stage::{apply_inbox, put_file, stage_blocks};
-use crate::transfer::inbox::status_of;
 
 impl Endpoint<'_> {
     pub async fn target_plan(&self, query: &TargetQuery) -> Result<TargetFacts, StepError> {
         match self.call() {
             None => Ok(plan_target(self.app(), query).await?.0),
             Some(call) => {
-                call.json(Method::POST, "transfers/target-plan", json_of(query)?, LONG, JSON_LIMIT)
-                    .await
+                call.json(
+                    Method::POST,
+                    "transfers/target-plan",
+                    json_of(query)?,
+                    LONG,
+                    JSON_LIMIT,
+                )
+                .await
             }
         }
     }
 
-    pub async fn begin(&self, tid: TransferId, begin: BeginInbox) -> Result<InboxStatus, StepError> {
+    pub async fn begin(
+        &self,
+        tid: TransferId,
+        begin: BeginInbox,
+    ) -> Result<InboxStatus, StepError> {
         match self.call() {
             None => Ok(begin_inbox(self.app(), tid, begin).await?),
             Some(call) => {
@@ -38,7 +47,11 @@ impl Endpoint<'_> {
         }
     }
 
-    pub async fn stage(&self, tid: TransferId, page: StageBlocks) -> Result<InboxStatus, StepError> {
+    pub async fn stage(
+        &self,
+        tid: TransferId,
+        page: StageBlocks,
+    ) -> Result<InboxStatus, StepError> {
         match self.call() {
             None => Ok(stage_blocks(self.app(), tid, page).await?),
             Some(call) => {
@@ -60,7 +73,10 @@ impl Endpoint<'_> {
         match self.call() {
             None => Ok(put_file(self.app(), tid, name, offset, bytes).await?),
             Some(call) => {
-                let path = format!("transfers/{tid}/target-file/{}?offset={offset}", name.text());
+                let path = format!(
+                    "transfers/{tid}/target-file/{}?offset={offset}",
+                    name.text()
+                );
 
                 call.put(&path, bytes, MID).await
             }

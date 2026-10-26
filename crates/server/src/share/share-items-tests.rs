@@ -176,7 +176,6 @@ fn a_message_time_is_written_in_the_readers_zone() {
 fn an_agent_switch_reads_as_a_notice_naming_the_new_agent_and_model() {
     use zenro_contract::handoff::{HandoffFacts, SwitchKind};
     use zenro_contract::harness::Harness;
-
     let divider = block(
         2,
         BlockKind::AgentSwitch {
