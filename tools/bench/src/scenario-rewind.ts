@@ -1,11 +1,11 @@
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { call, sendText, uuidV7 } from "./bench-api.ts";
+import { call, openRepoChat, sendText, uuidV7 } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import { seedHistory, withServer, type Artifacts } from "./bench-server.ts";
 import { timed, waitUntil } from "./bench-stats.ts";
-import { openChat, parseCaptures, withHomeRepo } from "./scenario-checkpoints.ts";
+import { parseCaptures, withHomeRepo } from "./scenario-checkpoints.ts";
 import { retrySamples } from "./scenario-retry.ts";
 import type { RewindSizes } from "./bench-sizes-rewind.ts";
 import { field, lastOrdinal, runIdle, userBlocks } from "./scenario-rewind-read.ts";
@@ -101,7 +101,7 @@ async function fileSamples(
     return withServer(
       artifacts,
       async (server) => {
-        const chat = await openChat(server, repo);
+        const chat = await openRepoChat(server, repo);
         const rewindFilesMs: number[] = [];
         const undoFilesMs: number[] = [];
 

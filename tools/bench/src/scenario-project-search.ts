@@ -2,14 +2,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-import {
-  abortedSearches,
-  cpuMs,
-  openChat,
-  search,
-  untilIndexed,
-  type Answer,
-} from "./bench-search-calls.ts";
+import { openRepoChat } from "./bench-api.ts";
+import { abortedSearches, cpuMs, search, untilIndexed, type Answer } from "./bench-search-calls.ts";
 import { COMMON, RARE, writeRepo } from "./bench-search-repo.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
 import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
@@ -69,7 +63,7 @@ export async function runProjectSearch(
     return await withServer(
       artifacts,
       async (server) => {
-        const chat = await openChat(server, repo);
+        const chat = await openRepoChat(server, repo);
         const before = await sampleRssKib(server.pid);
 
         console.log("bench: S26 first search, then the index builds");

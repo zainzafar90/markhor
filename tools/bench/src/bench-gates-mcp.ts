@@ -41,7 +41,8 @@ export function mcpNotes(): Note[] {
     {
       scenario: "S46",
       name: "Method",
-      value: "fake agent leaves its token in a file; calls go to the real release server over loopback",
+      value:
+        "fake agent leaves its token in a file; calls go to the real release server over loopback",
     },
   ];
 }
