@@ -12,7 +12,7 @@ use crate::schedule::send::send_claimed;
 use crate::schedule::settle::{fail_pending, sync_open_runs};
 use crate::server_app::App;
 
-/* a sleeping Mac must be noticed within a minute of waking */
+/* wall-clock checks catch a sleeping Mac */
 const MAX_SLEEP_SECONDS: i64 = 60;
 const BATCH: u32 = 20;
 const RETRY_PAUSE: Duration = Duration::from_secs(5);
@@ -57,7 +57,6 @@ fn next_wakeup(conn: &Connection) -> Result<Option<i64>, OpError> {
     )?)
 }
 
-/* after commit: the turn is queued and the person told, off the loop */
 pub fn launch(app: &Arc<App>, claim: Claim) {
     if let Some(body) = claim.notice.clone() {
         let (app, claim) = (app.clone(), claim.clone());
@@ -92,7 +91,7 @@ async fn tick(app: &Arc<App>) -> Result<Wait, OpError> {
         }
     }
 
-    /* a task that cannot be claimed stays due; do not spin on it */
+    /* a broken task must not spin the loop */
     if broken {
         return Ok(Wait::Until(RETRY_PAUSE));
     }
@@ -109,7 +108,7 @@ async fn tick(app: &Arc<App>) -> Result<Wait, OpError> {
     })
 }
 
-/* boot: no send is running, so pending runs never will be */
+/* at boot every pending run is stale */
 async fn recover(app: &Arc<App>) -> Result<(), OpError> {
     let (failed, settled) = app
         .store
@@ -123,7 +122,6 @@ async fn recover(app: &Arc<App>) -> Result<(), OpError> {
     Ok(())
 }
 
-/* sleeps until the next due time; zero wakeups with nothing enabled */
 pub async fn run_schedule_loop(app: Arc<App>) {
     let mut shutdown = app.shutdown.clone();
     let started = Instant::now();

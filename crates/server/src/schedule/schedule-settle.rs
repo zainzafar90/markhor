@@ -8,7 +8,7 @@ use crate::op_error::OpError;
 
 const NOW_SECONDS: &str = "CAST(strftime('%s', 'now') AS INTEGER)";
 
-/* a run is done or failed only when its turn ends */
+/* done only when the turn ends */
 pub fn run_state_of(status: CommandStatus) -> Option<(ScheduleRunState, Option<&'static str>)> {
     match status {
         CommandStatus::Queued | CommandStatus::Dispatching => {
@@ -26,7 +26,6 @@ pub fn run_state_of(status: CommandStatus) -> Option<(ScheduleRunState, Option<&
     }
 }
 
-/* runs in the same transaction as the status change */
 pub fn on_command_status(
     conn: &Connection,
     command_id: CommandId,
@@ -54,7 +53,6 @@ pub fn on_command_status(
     Ok(())
 }
 
-/* a run whose turn ended while the server was down */
 pub fn sync_open_runs(conn: &Connection) -> Result<usize, OpError> {
     let mut statement = conn.prepare(
         "SELECT r.command_id, s.status FROM schedule_runs r
@@ -77,7 +75,6 @@ pub fn sync_open_runs(conn: &Connection) -> Result<usize, OpError> {
     Ok(settled)
 }
 
-/* nothing is sending at boot, so every pending run is stale */
 pub fn fail_pending(conn: &Connection, reason: &str) -> Result<usize, OpError> {
     let sql = format!(
         "UPDATE schedule_runs SET state = 'failed', reason = ?1, ended_at = {NOW_SECONDS}

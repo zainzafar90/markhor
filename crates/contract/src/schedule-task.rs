@@ -109,7 +109,7 @@ pub struct ResumeOfferReply {
     pub offer: Option<ResumeOffer>,
 }
 
-/* the offer's run must still be the chat's last */
+/* run must still be the chat's last */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ResumeAtReset {

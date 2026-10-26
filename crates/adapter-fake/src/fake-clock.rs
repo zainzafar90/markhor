@@ -3,7 +3,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tokio::sync::Notify;
 
-/* tests move wall time without sleeping; production never advances */
+/* tests move wall time without sleeping */
 #[derive(Default)]
 pub struct ClockSkew {
     seconds: AtomicI64,

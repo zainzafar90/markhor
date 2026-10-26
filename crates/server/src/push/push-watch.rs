@@ -108,7 +108,6 @@ async fn notify(hub: &Arc<PushHub>, envelope: &str) {
     }
 }
 
-/* a notice that is not a run event, e.g. a scheduled task */
 pub async fn notify_away(hub: &Arc<PushHub>, notice: PushNotice) {
     let conversation_id = notice.conversation_id;
     let subscriptions = match hub.store.read(|conn| list_subscriptions(conn)).await {

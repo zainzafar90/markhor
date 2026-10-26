@@ -11,7 +11,6 @@ use crate::server_app::App;
 
 const DAY_SECONDS: i64 = 86_400;
 
-/* true once per task per day; the day is recorded here */
 pub fn once_a_day(conn: &Connection, task_id: ScheduleTaskId, now: i64) -> Result<bool, OpError> {
     let changed = conn.execute(
         "UPDATE schedule_tasks SET notice_day = ?2
@@ -22,7 +21,6 @@ pub fn once_a_day(conn: &Connection, task_id: ScheduleTaskId, now: i64) -> Resul
     Ok(changed == 1)
 }
 
-/* the task a run's command belongs to, for the push title */
 pub fn task_title(
     conn: &Connection,
     command_id: Option<CommandId>,
@@ -42,7 +40,6 @@ pub fn task_title(
     Ok(name)
 }
 
-/* a chat the notice can open: the target, else the last run's */
 fn chat_to_open(conn: &Connection, task: &TaskRow) -> Result<Option<ConversationId>, OpError> {
     let found: Option<String> = conn
         .query_row(

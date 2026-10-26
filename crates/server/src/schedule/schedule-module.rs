@@ -1,7 +1,11 @@
 #[path = "schedule-claim.rs"]
 pub mod claim;
+#[path = "schedule-edit.rs"]
+pub mod edit;
 #[path = "schedule-fire-plan.rs"]
 pub mod fire_plan;
+#[path = "schedule-guard-facts.rs"]
+pub mod guard_facts;
 #[path = "schedule-guards.rs"]
 pub mod guards;
 #[path = "schedule-ids.rs"]
@@ -28,7 +32,15 @@ pub mod task_row;
 pub mod time;
 #[path = "schedule-loop.rs"]
 pub mod timer;
+#[path = "schedule-verdict.rs"]
+pub mod verdict;
 
+#[cfg(test)]
+#[path = "schedule-history-tests.rs"]
+mod history_tests;
 #[cfg(test)]
 #[path = "schedule-rules-tests.rs"]
 mod rules_tests;
+#[cfg(test)]
+#[path = "schedule-test-rig.rs"]
+mod test_rig;

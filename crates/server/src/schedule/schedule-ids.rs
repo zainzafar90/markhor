@@ -2,7 +2,7 @@ use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
 use zenro_contract::ids::{CommandId, ConversationId, ScheduleTaskId};
 
-/* one task and due time always give the same ids */
+/* same task and due time, same ids */
 fn derive(purpose: &str, task_id: ScheduleTaskId, due_at: i64) -> Uuid {
     let mut hasher = Sha256::new();
 

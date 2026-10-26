@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::{CommandId, ConversationId, EnvironmentId, ScheduleRunId, ScheduleTaskId};
 
-/* done and failed wait for the turn to end */
+/* done and failed wait for turn end */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ScheduleRunState {

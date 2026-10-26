@@ -4,7 +4,6 @@ use crate::op_error::OpError;
 use crate::schedule::task_row::TaskRow;
 use crate::schedule::time::{latest_due, next_due, parse_zone};
 
-/* what a due task does once it is noticed */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Plan {
     Fire {
@@ -28,7 +27,7 @@ pub fn plan_fire(task: &TaskRow, now: i64) -> Result<Plan, OpError> {
     let late = now - due;
     let allowed = i64::from(task.catch_up_minutes) * 60;
 
-    /* an every task re-anchors to its grid and always runs */
+    /* every re-anchors to its grid */
     if matches!(task.schedule, Schedule::Every { .. }) || late <= allowed {
         return Ok(Plan::Fire { due, next });
     }

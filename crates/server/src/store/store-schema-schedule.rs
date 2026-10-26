@@ -1,4 +1,4 @@
-/* v34; times are unix seconds, next_due_at is the durable timer */
+/* v34; next_due_at is the durable timer */
 pub const SCHEDULE_DDL: &str = "
 CREATE TABLE schedule_tasks (
     task_id TEXT PRIMARY KEY,

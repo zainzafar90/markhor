@@ -26,7 +26,6 @@ struct EndedTurn {
     seq: i64,
 }
 
-/* the chat's newest turn, only if it hit a usage limit and nothing came after */
 fn ended_on_limit(conn: &Connection, chat: ConversationId) -> Result<Option<EndedTurn>, OpError> {
     let row: Option<(i64, String, Option<String>)> = conn
         .query_row(
@@ -55,7 +54,6 @@ fn ended_on_limit(conn: &Connection, chat: ConversationId) -> Result<Option<Ende
     }))
 }
 
-/* the latest reset among windows that are used up */
 fn reset_time(conn: &Connection, chat: ConversationId, now: i64) -> Result<Option<i64>, OpError> {
     let harness: String = conn
         .query_row(
@@ -114,7 +112,6 @@ fn resume_title(conn: &Connection, chat: ConversationId) -> Result<String, OpErr
     Ok(format!("Resume: {clipped}"))
 }
 
-/* a once task at the reset minute, cancelled by any later send */
 pub async fn create_resume(
     store: &Store,
     adapters: Arc<Adapters>,

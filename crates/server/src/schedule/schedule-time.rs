@@ -13,7 +13,7 @@ pub fn parse_zone(name: &str) -> Result<TimeZone, OpError> {
         .map_err(|_| OpError::invalid(format!("unknown time zone {name:?}; use an IANA name")))
 }
 
-/* hour 0-23 in one or two digits, minute in two: T3's pattern */
+/* pattern ported from T3 Schedule.ts */
 pub fn parse_time_of_day(text: &str) -> Option<(i8, i8)> {
     let (hour, minute) = text.split_once(':')?;
     let digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
@@ -64,7 +64,7 @@ pub fn check_schedule(schedule: &Schedule, zone: &TimeZone) -> Result<(), OpErro
     }
 }
 
-/* a gap runs at its first valid minute, a fold at its first pass */
+/* gap: next valid minute; fold: first pass */
 fn resolve(zone: &TimeZone, local: DateTime) -> Result<i64, OpError> {
     let ambiguous = zone.to_ambiguous_timestamp(local);
     let range = |_| OpError::invalid("that time is out of range");
@@ -151,7 +151,6 @@ pub fn next_due(
     }
 }
 
-/* the newest run at or before now; none if never due yet */
 pub fn latest_due(
     schedule: &Schedule,
     zone: &TimeZone,

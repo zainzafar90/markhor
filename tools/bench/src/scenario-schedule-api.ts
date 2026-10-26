@@ -28,7 +28,6 @@ export async function newChat(server: ZenroServer, title: string): Promise<strin
   return createConversation(server, title);
 }
 
-/* the newest run's state, or null before any run */
 export async function newestState(server: ZenroServer, task: string): Promise<string | null> {
   const reply = await call(server, "GET", `/v1/schedule/tasks/${task}/runs?limit=1`);
   const runs = typeof reply === "object" && reply !== null && "runs" in reply ? reply.runs : null;

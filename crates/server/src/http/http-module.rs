@@ -60,6 +60,8 @@ pub mod rewind_routes;
 pub mod router;
 #[path = "schedule-routes.rs"]
 pub mod schedule_routes;
+#[path = "schedule-run-routes.rs"]
+pub mod schedule_run_routes;
 #[path = "script-routes.rs"]
 pub mod script_routes;
 #[path = "settings-routes.rs"]
