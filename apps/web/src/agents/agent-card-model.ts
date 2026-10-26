@@ -98,14 +98,18 @@ export type LinePlan =
   | { kind: "terminal"; chatId: string; command: string }
   | { kind: "host"; command: string; why: string };
 
-const HOST_WHY: Record<Exclude<TerminalPermission, "allowed">, string> = {
+/* unavailable: the terminal answer never came, as through the hub */
+export type TerminalAnswer = TerminalPermission | "unavailable";
+
+const HOST_WHY: Record<Exclude<TerminalAnswer, "allowed">, string> = {
   device_off: "The terminal is off for this device.",
   public_bind: "Terminals are off while the server allows a public bind.",
+  unavailable: "No terminal is reachable from this page.",
 };
 
 function linePlan(
   command: string,
-  permission: TerminalPermission | null,
+  permission: TerminalAnswer | null,
   chatId: string | null,
 ): LinePlan {
   if (permission === null) {
@@ -126,7 +130,7 @@ function linePlan(
 /* sign-in runs the CLI's own login in a terminal; else the host runs it */
 export function signInPlan(
   view: AgentCliView,
-  permission: TerminalPermission | null,
+  permission: TerminalAnswer | null,
   chatId: string | null,
 ): LinePlan {
   if (view.binary_path === null || view.status === "too_old" || view.sign_in === "signed_in") {
@@ -139,7 +143,7 @@ export function signInPlan(
 /* install is put on the prompt line and never run for the person */
 export function installPlan(
   view: AgentCliView,
-  permission: TerminalPermission | null,
+  permission: TerminalAnswer | null,
   chatId: string | null,
 ): LinePlan {
   if (view.status !== "not_installed" || view.install_command === null) {

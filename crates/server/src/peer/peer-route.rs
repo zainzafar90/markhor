@@ -16,6 +16,7 @@ const FORWARDED: &[&str] = &[
     "models",
     "usage",
     "settings",
+    "agents",
     "events",
 ];
 const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
@@ -110,6 +111,17 @@ mod tests {
             format!("terminal/devices/{id}"),
         ] {
             assert_eq!(forward_rule(&rest), None, "{rest}");
+        }
+    }
+
+    #[test]
+    fn agent_routes_forward_so_the_hub_lists_and_updates_each_machine() {
+        for rest in ["agents", "agents/codex/update"] {
+            assert_eq!(
+                forward_rule(rest),
+                Some(Forward::Call(CALL_DEADLINE)),
+                "{rest}"
+            );
         }
     }
 
