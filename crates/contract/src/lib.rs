@@ -19,6 +19,8 @@ pub mod bookmark;
 pub mod browse;
 #[path = "chat-find.rs"]
 pub mod chat_find;
+#[path = "chat-group.rs"]
+pub mod chat_group;
 #[path = "chat-settings.rs"]
 pub mod chat_settings;
 pub mod checkpoint;
