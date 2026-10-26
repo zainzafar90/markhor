@@ -23,7 +23,7 @@ export function fail(path: string, message: string): never {
   throw new ContractViolation(`${path}: ${message}`);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -150,6 +150,11 @@ export function readNullableUuid(reader: Reader, key: string): string | null {
 /* for optional keys: absent reads as null */
 export function readOptionalStr(reader: Reader, key: string): string | null {
   return reader.raw(key) === undefined ? null : reader.nullableStr(key);
+}
+
+/* an optional flag reads false when absent */
+export function readOptionalFlag(reader: Reader, key: string): boolean {
+  return reader.raw(key) === undefined ? false : reader.bool(key);
 }
 
 export function readOptionalUuid(reader: Reader, key: string): string | null {

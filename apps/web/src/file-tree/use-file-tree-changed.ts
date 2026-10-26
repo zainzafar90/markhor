@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { readKeysFor } from "../files/file-read-keys.ts";
 import { turnDiffQuery, turnListQuery } from "../git/use-turn-diffs.ts";
+import { useLatest } from "../ui/use-latest.ts";
 import { dotPaths, lastTurnRun, nextSeen, type SeenFiles } from "./file-tree-changed.ts";
 
 export type ChangedFiles = {
@@ -34,11 +35,7 @@ export function useChangedFiles(
   const dots = useMemo(() => dotPaths(changed, runId, seen), [changed, runId, seen]);
   const envKey = session.environment.key;
 
-  const open = useRef(openPath);
-
-  useEffect(() => {
-    open.current = openPath;
-  }, [openPath]);
+  const open = useLatest(openPath);
 
   /* only a new turn's list re-reads the open file */
   useEffect(() => {
@@ -51,7 +48,7 @@ export function useChangedFiles(
     for (const queryKey of readKeysFor(envKey, conversationId, path, null)) {
       void client.invalidateQueries({ queryKey });
     }
-  }, [changed, client, envKey, conversationId]);
+  }, [changed, client, envKey, conversationId, open]);
 
   return {
     dots,

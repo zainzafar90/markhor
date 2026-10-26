@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { asksBeforeRun, saveAsksBeforeRun, type SettingStorage } from "./code-run-setting.ts";
+import { asksBeforeRun, saveAsksBeforeRun } from "./code-run-setting.ts";
+import { type SettingStorage } from "../settings/device-storage.ts";
 import { isShellLanguage, lineCountLabel, runCommandMessage } from "./code-run.ts";
 
 function memoryStorage(): SettingStorage {

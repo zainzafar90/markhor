@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
 import type { PrDetail } from "../contract/pull-request-detail-contract.ts";
 import type { PrSection } from "../contract/pull-request-facts-contract.ts";
-import { prChecksKey } from "../environments/env-query-keys.ts";
+import { useLatest } from "../ui/use-latest.ts";
 import { seenHeadMoved } from "./pr-poll.ts";
 import {
   prChecksQuery,
@@ -54,17 +54,6 @@ export function usePrDetail(
     initialDataUpdatedAt: query.dataUpdatedAt,
   });
 
-  /* a fresh detail read carries fresh checks */
-  const envKey = session.environment.key;
-
-  useEffect(() => {
-    if (detail !== null) {
-      const fresh: PrChecksLoad = { kind: "ok", checks: detail.checks };
-
-      client.setQueryData(prChecksKey(envKey, projectId, number), fresh);
-    }
-  }, [client, envKey, projectId, number, detail]);
-
   async function refresh(): Promise<PrDetailLoad> {
     setRefreshing(true);
 
@@ -75,7 +64,19 @@ export function usePrDetail(
     }
   }
 
-  const latest = polled.data?.kind === "ok" ? polled.data.checks : (detail?.checks ?? null);
+  const reloadNow = (): void => {
+    void refresh().then((next) => {
+      if (next.kind === "ok") {
+        setBound(next.detail.header.head_sha);
+        onRebound?.();
+      }
+    });
+  };
+  const latestReload = useLatest(reloadNow);
+  const reload = useCallback(() => latestReload.current(), [latestReload]);
+  const polledNewer = polled.dataUpdatedAt >= query.dataUpdatedAt;
+  const latest =
+    polledNewer && polled.data?.kind === "ok" ? polled.data.checks : (detail?.checks ?? null);
   const checksHead = latest?.state === "ready" ? latest.data.head_sha : null;
 
   return {
@@ -87,12 +88,6 @@ export function usePrDetail(
     refreshing,
     readAt: query.dataUpdatedAt,
     refresh: () => void refresh(),
-    reload: () =>
-      void refresh().then((next) => {
-        if (next.kind === "ok") {
-          setBound(next.detail.header.head_sha);
-          onRebound?.();
-        }
-      }),
+    reload,
   };
 }

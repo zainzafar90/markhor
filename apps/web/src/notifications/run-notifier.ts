@@ -1,6 +1,6 @@
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { openChatId, selectConversation } from "../conversations/use-selected-conversation.ts";
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { browserPermission, readNotifyEnabled } from "./notify-setting.ts";
 import { runNotice } from "./run-notice.ts";
 

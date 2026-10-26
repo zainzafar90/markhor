@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { LoadedImage } from "./file-image-loaded.ts";
 import { imageSource } from "./file-image-source.ts";
 
-const SVG = '<svg xmlns="http://www.w3.org/2000/svg"><script>steal()</script></svg>';
+const SVG_URL = "data:image/svg+xml;base64,PHN2Zy8+";
 
 function counting(): { make(blob: Blob): string; made: Blob[] } {
   const made: Blob[] = [];
@@ -18,20 +19,22 @@ function counting(): { make(blob: Blob): string; made: Blob[] } {
   };
 }
 
-test("an svg becomes an opaque data url and never a same-origin blob url", async () => {
-  const urls = counting();
-  const source = await imageSource(new Blob([SVG], { type: "image/svg+xml" }), urls.make, () => {});
+const svg: LoadedImage = { kind: "svg", type: "image/svg+xml", size: 6, url: SVG_URL };
 
-  assert.ok(source.url.startsWith("data:image/svg+xml;base64,"));
+test("an svg stays an opaque data url and never a same-origin blob url", () => {
+  const urls = counting();
+  const source = imageSource(svg, urls.make, () => {});
+
+  assert.equal(source.url, SVG_URL);
   assert.equal(urls.made.length, 0);
-  assert.equal(Buffer.from(source.url.split(",")[1] ?? "", "base64").toString(), SVG);
 });
 
-test("a raster image keeps a blob url that is released with the view", async () => {
+test("a raster image keeps a blob url that is released with the view", () => {
   const urls = counting();
   const released: string[] = [];
-  const source = await imageSource(
-    new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
+  const blob = new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" });
+  const source = imageSource(
+    { kind: "raster", type: "image/png", size: 3, blob },
     urls.make,
     (url) => released.push(url),
   );
@@ -43,10 +46,10 @@ test("a raster image keeps a blob url that is released with the view", async () 
   assert.deepEqual(released, ["blob:made-1"]);
 });
 
-test("releasing an svg source revokes nothing", async () => {
+test("releasing an svg source revokes nothing", () => {
   const released: string[] = [];
-  const source = await imageSource(
-    new Blob([SVG], { type: "image/svg+xml" }),
+  const source = imageSource(
+    svg,
     () => "blob:never",
     (url) => released.push(url),
   );

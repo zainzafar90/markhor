@@ -1,7 +1,8 @@
 import { useState, type ReactElement } from "react";
 
 import { CheckIcon, PlayIcon } from "./code-icons.tsx";
-import { asksBeforeRun, deviceStorage } from "./code-run-setting.ts";
+import { asksBeforeRun } from "./code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { CodeRunSheet } from "./code-run-sheet.tsx";
 import type { RunCommand } from "./code-run.ts";
 import { useFlash } from "./use-flash.ts";

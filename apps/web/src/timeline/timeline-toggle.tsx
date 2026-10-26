@@ -1,6 +1,6 @@
 import { useId, type ReactElement } from "react";
 
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { saveTimelineShown, useTimelineShown } from "./timeline-setting.ts";
 
 export function TimelineToggle(): ReactElement {

@@ -1,49 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { formatBytes } from "../attachments/attachment-limits.ts";
 import type { RootId } from "../contract/folder-files-contract.ts";
-import { imageSource } from "./file-image-source.ts";
+import type { LoadedImage } from "./file-image-loaded.ts";
 import { fileImageKey } from "./file-read-keys.ts";
+import { useImageSource } from "./use-image-source.ts";
 
 type Size = { width: number; height: number };
 
-/* the source lives as long as the view; an svg never gets a blob url */
-function useImageUrl(blob: Blob | undefined): string | null {
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (blob === undefined) {
-      return;
-    }
-
-    let live = true;
-    let release = (): void => {};
-
-    void imageSource(blob, URL.createObjectURL, URL.revokeObjectURL).then((source) => {
-      if (!live) {
-        source.release();
-
-        return;
-      }
-
-      release = source.release;
-      setUrl(source.url);
-    });
-
-    return () => {
-      live = false;
-      release();
-    };
-  }, [blob]);
-
-  return url;
-}
-
-function typeLabel(blob: Blob): string {
-  return blob.type.replace("image/", "").replace("svg+xml", "svg").toUpperCase();
+function typeLabel(image: LoadedImage): string {
+  return image.type.replace("image/", "").replace("svg+xml", "svg").toUpperCase();
 }
 
 /* shown only through img from a source that is not a page */
@@ -58,18 +27,11 @@ export function FileImageView(props: {
   const [broken, setBroken] = useState(false);
   const image = useQuery({
     queryKey: fileImageKey(session.environment.key, props.conversationId, props.path, props.rootId),
-    queryFn: async (): Promise<Blob> => {
-      const result = await session.api.readImage(props.conversationId, props.path, props.rootId);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryFn: () =>
+      apiValue(session, session.api.readImage(props.conversationId, props.path, props.rootId)),
     retry: false,
   });
-  const url = useImageUrl(image.data);
+  const url = useImageSource(image.data);
 
   if (image.isPending) {
     return <p className="modal-text">Loading…</p>;

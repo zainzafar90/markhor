@@ -1,4 +1,4 @@
-import { chatPath, json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, projectPath, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import {
@@ -23,23 +23,17 @@ export type ImportApi = {
   getTodos(conversationId: string): Promise<ApiResult<TodoListReply>>;
 };
 
-function project(projectId: string, action: string): string {
-  return `/v1/projects/${encodeURIComponent(projectId)}/${action}`;
-}
-
 export function createHttpImportApi(call: HttpCall): ImportApi {
   return {
     listSessions: (projectId, harness, cursor) => {
-      const query = new URLSearchParams({ harness });
-
-      if (cursor !== null) {
-        query.set("cursor", cursor);
-      }
-
-      return call("GET", `${project(projectId, "sessions")}?${query}`, json(readSessionList));
+      return call(
+        "GET",
+        `${projectPath(projectId, "sessions")}${queryString({ harness, cursor })}`,
+        json(readSessionList),
+      );
     },
     importSession: (projectId, body) =>
-      call("POST", project(projectId, "sessions/import"), json(readSessionImportedReply), body),
+      call("POST", projectPath(projectId, "sessions/import"), json(readSessionImportedReply), body),
     getImportStatus: (conversationId) =>
       call("GET", chatPath(conversationId, "import"), json(readImportStatusReply)),
     getTodos: (conversationId) =>

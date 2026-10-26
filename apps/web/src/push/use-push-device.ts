@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { openChatId, selectConversation } from "../conversations/use-selected-conversation.ts";
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { createPushApi, type PushApi } from "./push-api.ts";
 import { turnPushOn } from "./push-device.ts";
 import { BEAT_MS, beatDue, openChatRequest, type LastBeat } from "./push-presence.ts";

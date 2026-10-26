@@ -14,7 +14,7 @@ import { usePairings } from "../environments/use-pairings.ts";
 import type { MockApi } from "../mock/mock-api.ts";
 import { chatTitle } from "../conversations/use-conversations.ts";
 import { notifyRun } from "../notifications/run-notifier.ts";
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { forgetPushDevice } from "../push/push-device.ts";
 import { readPushRecord } from "../push/push-record.ts";
 import { usePushDevice } from "../push/use-push-device.ts";

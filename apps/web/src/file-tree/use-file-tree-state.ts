@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { buildFileTree, type FileTree, type TreeNode } from "./file-tree-build.ts";
 import { timedBuild } from "./file-tree-timing.ts";
 import { readExpanded, saveExpanded } from "./file-tree-expanded.ts";

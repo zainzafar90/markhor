@@ -1,8 +1,8 @@
+import { openIdb } from "../ui/browser-idb-open.ts";
 import type { Draft, DraftPort } from "./file-editor-draft.ts";
 
 const DB_NAME = "zenro-file-drafts";
 const STORE = "drafts";
-const OPEN_TIMEOUT_MS = 2_000;
 
 function isDraft(value: unknown): value is Draft {
   return (
@@ -53,22 +53,12 @@ function unavailable(reason: unknown): null {
 export function openDraftPort(
   factory: IDBFactory | undefined = globalThis.indexedDB,
 ): Promise<DraftPort | null> {
-  if (factory === undefined) {
-    return Promise.resolve(unavailable("indexedDB is undefined"));
-  }
-
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(unavailable("open timed out")), OPEN_TIMEOUT_MS);
-    const request = factory.open(DB_NAME, 1);
-
-    request.addEventListener("upgradeneeded", () => request.result.createObjectStore(STORE));
-    request.addEventListener("success", () => {
-      clearTimeout(timer);
-      resolve(portFor(request.result));
-    });
-    request.addEventListener("error", () => {
-      clearTimeout(timer);
-      resolve(unavailable(request.error));
-    });
+  return openIdb({
+    factory,
+    name: DB_NAME,
+    version: 1,
+    upgrade: (db) => db.createObjectStore(STORE),
+    portFor,
+    unavailable,
   });
 }

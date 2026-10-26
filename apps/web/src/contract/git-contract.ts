@@ -1,4 +1,11 @@
-import { fail, readExact, readOptionalStr, readTag, readUuid } from "./contract-reader.ts";
+import {
+  fail,
+  readExact,
+  readOptionalFlag,
+  readOptionalStr,
+  readTag,
+  readUuid,
+} from "./contract-reader.ts";
 
 export const DIFF_FILE_STATUSES = ["added", "modified", "deleted", "renamed"] as const;
 
@@ -113,7 +120,7 @@ export function readPublishBody(value: unknown): PublishBody {
 
   return {
     message: readOptionalStr(body, "message"),
-    confirmed: body.raw("confirmed") === undefined ? false : body.bool("confirmed"),
+    confirmed: readOptionalFlag(body, "confirmed"),
   };
 }
 

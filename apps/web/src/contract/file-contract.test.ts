@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { parseWith } from "./contract-reader.ts";
 import { readEvent } from "./event-contract.ts";
 import { readFileImage } from "./file-image-contract.ts";
-import { readFileWriteRequest } from "./file-write-contract.ts";
+import { readFileWriteRequest } from "./file-fixture-kit.ts";
 import { readFileText } from "./folder-files-contract.ts";
 
 const DIR = new URL("../../../../crates/contract/fixtures/", import.meta.url);
