@@ -48,18 +48,28 @@ pub fn parse_checks(text: &str) -> Result<ChecksRead, PrFailure> {
 
     checks.sort_by_key(|check| order(check.state));
 
+    let cut = PrCut {
+        shown,
+        total: total.max(shown),
+    };
+
     Ok(ChecksRead {
         checks: PrChecks {
             head_sha: pull.head,
-            summary: summarize(&states),
+            summary: summarize_read(&states, cut),
             checks,
-            cut: PrCut {
-                shown,
-                total: total.max(shown),
-            },
+            cut,
         },
         viewer,
     })
+}
+
+/* unread checks may fail, so a cut list is never passing */
+fn summarize_read(states: &[PrCheckState], cut: PrCut) -> ChecksSummary {
+    match summarize(states) {
+        ChecksSummary::Passing if cut.total > cut.shown => ChecksSummary::Pending,
+        other => other,
+    }
 }
 
 fn order(state: PrCheckState) -> u8 {

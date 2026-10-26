@@ -6,11 +6,27 @@ use std::time::{Duration, Instant};
 
 use zenro_contract::pull_request_facts::PrFailure;
 
-type Held<V> = Option<(Instant, Arc<V>)>;
 type Slots<K, V> = HashMap<K, (Instant, Arc<Slot<V>>)>;
+
+/* the last value, and the last failure waiters may share */
+struct Held<V> {
+    value: Option<(Instant, Arc<V>)>,
+    failure: Option<(Instant, PrFailure)>,
+}
 
 struct Slot<V> {
     gate: tokio::sync::Mutex<Held<V>>,
+}
+
+impl<V> Slot<V> {
+    fn empty() -> Arc<Self> {
+        Arc::new(Self {
+            gate: tokio::sync::Mutex::new(Held {
+                value: None,
+                failure: None,
+            }),
+        })
+    }
 }
 
 pub struct TtlCache<K, V> {
@@ -42,7 +58,7 @@ impl<K: Hash + Eq + Clone, V> TtlCache<K, V> {
         let slot = self.slot(key);
         let mut held = slot.gate.lock().await;
 
-        if let Some((at, value)) = held.as_ref() {
+        if let Some((at, value)) = held.value.as_ref() {
             let joined = *at >= asked;
             let fresh = !force && at.elapsed() < ttl(value);
 
@@ -51,11 +67,26 @@ impl<K: Hash + Eq + Clone, V> TtlCache<K, V> {
             }
         }
 
-        let value = Arc::new(load().await?);
+        if let Some((at, failure)) = held.failure.as_ref().filter(|(at, _)| *at >= asked) {
+            tracing::debug!(age_ms = at.elapsed().as_millis(), "shared a failed pr read");
 
-        *held = Some((Instant::now(), value.clone()));
+            return Err(failure.clone());
+        }
 
-        Ok(value)
+        match load().await {
+            Ok(value) => {
+                let value = Arc::new(value);
+
+                held.value = Some((Instant::now(), value.clone()));
+
+                Ok(value)
+            }
+            Err(failure) => {
+                held.failure = Some((Instant::now(), failure.clone()));
+
+                Err(failure)
+            }
+        }
     }
 
     /* a read in flight finishes into a slot nobody reuses */
@@ -78,9 +109,7 @@ impl<K: Hash + Eq + Clone, V> TtlCache<K, V> {
 
     fn slot(&self, key: K) -> Arc<Slot<V>> {
         let Ok(mut slots) = self.slots.lock() else {
-            return Arc::new(Slot {
-                gate: tokio::sync::Mutex::new(None),
-            });
+            return Slot::empty();
         };
         let now = Instant::now();
 
@@ -94,11 +123,12 @@ impl<K: Hash + Eq + Clone, V> TtlCache<K, V> {
             evict_oldest(&mut slots);
         }
 
-        let slot = Arc::new(Slot {
-            gate: tokio::sync::Mutex::new(None),
-        });
+        let slot = Slot::empty();
 
-        slots.insert(key, (now, slot.clone()));
+        /* all slots busy: read without keeping */
+        if slots.len() < self.capacity {
+            slots.insert(key, (now, slot.clone()));
+        }
 
         slot
     }
