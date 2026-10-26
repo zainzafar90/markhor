@@ -2,6 +2,7 @@ import type { ApiResult } from "../api/zenro-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { heroPng } from "./mock-demo-images.ts";
+import { REFERENCE_FILES } from "./mock-reference-files.ts";
 import { ok, rejection } from "./mock-reply.ts";
 
 type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
@@ -38,6 +39,8 @@ const FILES = [
   "src/pages/index.tsx",
   "src/data/testimonials.json",
   "public/hero.png",
+  "docs/img/flow.png",
+  "docs/img/spinner.svg",
 ];
 
 const SCRATCH_FILES = ["notes.md", "src/app.ts", "src/queue.ts", "src/transcript.ts"];
@@ -47,7 +50,7 @@ const SAMPLES: Record<string, string> = {
   tsx: 'import type { ReactElement } from "react";\n\nexport function Hero(): ReactElement {\n  return <h1 className="hero-title">Ship faster</h1>;\n}\n',
   rs: 'fn main() {\n    println!("hello, zenro");\n}\n',
   css: ".hero-title {\n  font-size: 2rem;\n  letter-spacing: -0.02em;\n}\n",
-  md: "# zenro-site\n\nRun `pnpm dev` to start.\n",
+  md: "# zenro-site\n\nRun `pnpm dev` to start.\n\n![hero](public/hero.png)\n\n## Deploy\n\n![flow](docs/img/flow.png)\n\n- one\n- two\n",
   json: '{\n  "name": "zenro-site",\n  "private": true\n}\n',
 };
 
@@ -64,61 +67,91 @@ export function sample(path: string): string {
   return extension === "ts" || extension === "tsx" ? `${filler}${body}` : body;
 }
 
+const SPINNER_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><script>document.title="ran"</script><circle cx="48" cy="48" r="36" fill="none" stroke="#6cb0ff" stroke-width="8"/></svg>';
+
+function imageFor(path: string): Blob | null {
+  if (path.endsWith(".png")) {
+    return heroPng();
+  }
+
+  return path.endsWith(".svg") ? new Blob([SPINNER_SVG], { type: "image/svg+xml" }) : null;
+}
+
+type MockRoot = { root: string; files: readonly string[] };
+
+/* null: no such chat, or a root the project does not list */
+function rootOf(journal: MockJournal, chatId: string, rootId: string | null): MockRoot | null {
+  const chat = journal.conversations.get(chatId);
+
+  if (!chat) {
+    return null;
+  }
+
+  if (rootId === null) {
+    return { root: chat.cwd, files: mockFolderFiles(chat.projectId !== null) };
+  }
+
+  const project = chat.projectId ? journal.workspace.projects.get(chat.projectId) : undefined;
+
+  return project?.references.some((reference) => reference.path === rootId)
+    ? { root: rootId, files: REFERENCE_FILES }
+    : null;
+}
+
 export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
   const env = journal.environmentId;
+  const missing = (what: string): ApiResult<never> =>
+    rejection(journal, "path_not_found", `no ${what} at that path`);
 
   return {
-    listFiles: (chatId) =>
+    listFiles: (chatId, options) =>
       read(() => {
-        const chat = journal.conversations.get(chatId);
+        const found = rootOf(journal, chatId, options?.rootId ?? null);
 
-        if (!chat) {
-          return rejection(journal, "not_found", "conversation not found");
+        if (!found) {
+          return rejection(journal, "not_found", "conversation or folder not found");
         }
-
-        const files = chat.projectId ? FILES : SCRATCH_FILES;
 
         return ok(200, {
           environment_id: env,
-          root: chat.cwd,
-          root_id: null,
+          root: found.root,
+          root_id: options?.rootId ?? null,
           source: "git",
-          files,
+          files: [...found.files],
           truncated: false,
         });
       }),
-    readFile: (chatId, path) =>
+    readFile: (chatId, path, rootId) =>
       read(() => {
-        const chat = journal.conversations.get(chatId);
-        const listed = chat?.projectId ? FILES : SCRATCH_FILES;
+        const found = rootOf(journal, chatId, rootId ?? null);
 
-        if (!chat || !listed.includes(path)) {
-          return rejection(journal, "path_not_found", "no file at that path");
+        if (!found || !found.files.includes(path)) {
+          return missing("file");
         }
 
         const text = sample(path);
 
         return ok(200, {
           environment_id: env,
-          root_id: null,
+          root_id: rootId ?? null,
           path,
           size: text.length,
           text,
           truncated: false,
           exact: null,
-          edit: { kind: "read_only", reason: "edits_disabled" },
+          edit: {
+            kind: "read_only",
+            reason: rootId ? "reference_root" : "edits_disabled",
+          },
         });
       }),
-    readImage: (chatId, path) =>
+    readImage: (chatId, path, rootId) =>
       read(() => {
-        const chat = journal.conversations.get(chatId);
-        const listed = chat?.projectId ? FILES : SCRATCH_FILES;
+        const found = rootOf(journal, chatId, rootId ?? null);
+        const image = imageFor(path);
 
-        if (!chat || !listed.includes(path) || !path.endsWith(".png")) {
-          return rejection(journal, "path_not_found", "no image at that path");
-        }
-
-        return ok(200, heroPng());
+        return found?.files.includes(path) && image ? ok(200, image) : missing("image");
       }),
   };
 }
