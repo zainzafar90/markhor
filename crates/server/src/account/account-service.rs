@@ -5,10 +5,11 @@ use futures::future::join_all;
 use zenro_contract::account::{AccountList, AccountView};
 use zenro_contract::agent_cli::SignInState;
 
+use crate::account::chat_counts::chat_counts;
 use crate::account::folder::found_folders;
 use crate::account::login::login_command;
 use crate::account::status::{AccountStatus, StatusCache, signed_out_now};
-use crate::account::store::{AccountRow, all_ids, chat_counts, list_active};
+use crate::account::store::{AccountRow, all_ids, list_active};
 use crate::agent_cli::account_sign_in::account_sign_in;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::spec::spec_of;

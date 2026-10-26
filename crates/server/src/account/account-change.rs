@@ -4,9 +4,10 @@ use zenro_contract::account::{AccountView, RenameAccountRequest};
 use zenro_contract::ids::AccountId;
 use zenro_contract::reply::ErrorCode;
 
+use crate::account::chat_counts::chats_using;
 use crate::account::label::clean_label;
 use crate::account::service::Accounts;
-use crate::account::store::{chats_using, mark_removed, rename, require_active};
+use crate::account::store::{mark_removed, rename, require_active};
 use crate::journal::append::now;
 use crate::op_error::OpError;
 
