@@ -4,6 +4,7 @@ import type {
   RecognizerEvent,
   TakeHandle,
 } from "./dictation-recognizer.ts";
+import { STOP_GRACE_MS } from "./dictation-take.ts";
 
 type Alternative = { transcript: string };
 
@@ -76,6 +77,8 @@ export function browserRecognizer(make: Make): Recognizer {
       const recognition = make();
       let heard = "";
       let ended = false;
+      let finishCancel: ((closed: boolean) => void) | null = null;
+      let closing: Promise<boolean> | null = null;
       const send = (event: RecognizerEvent): void => {
         if (!ended) {
           emit(event);
@@ -103,6 +106,7 @@ export function browserRecognizer(make: Make): Recognizer {
             return;
           }
           case "end": {
+            finishCancel?.(true);
             send({ kind: "final", text: heard });
             ended = true;
           }
@@ -122,8 +126,29 @@ export function browserRecognizer(make: Make): Recognizer {
       return {
         stop: () => recognition.stop(),
         cancel() {
+          if (ended) {
+            return closing ?? Promise.resolve(true);
+          }
+
           ended = true;
-          recognition.abort();
+          closing = new Promise<boolean>((resolve) => {
+            const timer = setTimeout(() => finishCancel?.(false), STOP_GRACE_MS);
+
+            finishCancel = (closed) => {
+              clearTimeout(timer);
+              finishCancel = null;
+              resolve(closed);
+            };
+          });
+
+          try {
+            recognition.abort();
+          } catch (error) {
+            console.warn("zenro: browser dictation cancel", error);
+            finishCancel?.(false);
+          }
+
+          return closing;
         },
       };
     },

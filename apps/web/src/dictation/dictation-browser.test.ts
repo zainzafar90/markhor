@@ -110,6 +110,21 @@ test("cancel aborts and nothing more is reported", () => {
   assert.deepEqual(seen, []);
 });
 
+test("browser cancellation waits for the recognition end before allowing playback", async () => {
+  const { recognition, take } = run();
+  const closing = take.cancel();
+
+  assert.ok(closing instanceof Promise);
+
+  let closed = false;
+
+  closing.then(() => void (closed = true));
+  await Promise.resolve();
+  assert.equal(closed, false);
+  recognition.fire({ type: "end" });
+  assert.equal(await closing, true);
+});
+
 test("browser errors map to the same reasons as the app's", () => {
   const cases: [string, string][] = [
     ["not-allowed", "denied"],

@@ -50,6 +50,7 @@ export function realVoiceDeps(store: TranscriptStore, live: () => LiveVoice): Vo
       awaiting,
       subscribe: (listener) => store.blocks.subscribeAny(listener),
     },
+    reading: reader,
     send: (text) => live().send(text),
     keep: (text) => insertIntoComposer(store.conversationId, text),
     online: () => live().online,

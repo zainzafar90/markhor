@@ -12,44 +12,43 @@ import {
 } from "./dictation-take.ts";
 
 test("a key tapped under 300 ms with no speech cancels and teaches hold-to-talk", () => {
-  const outcome = releaseOutcome({ source: "key", heldMs: 120, heard: false, listening: true });
+  const outcome = releaseOutcome({ source: "key", heldMs: 120, heard: false });
 
   assert.equal(outcome, "cancel-hint");
 });
 
 test("a key held for a while stops the take on release", () => {
-  const outcome = releaseOutcome({ source: "key", heldMs: 2400, heard: true, listening: true });
+  const outcome = releaseOutcome({ source: "key", heldMs: 2400, heard: true });
 
   assert.equal(outcome, "stop");
 });
 
 test("a quick key press that already heard speech still stops, not cancels", () => {
-  const outcome = releaseOutcome({ source: "key", heldMs: 200, heard: true, listening: true });
+  const outcome = releaseOutcome({ source: "key", heldMs: 200, heard: true });
 
   assert.equal(outcome, "stop");
 });
 
 test("a mic button tapped quickly keeps listening until the next tap", () => {
-  const outcome = releaseOutcome({ source: "pointer", heldMs: 90, heard: false, listening: true });
+  const outcome = releaseOutcome({ source: "pointer", heldMs: 90, heard: false });
 
   assert.equal(outcome, "keep");
 });
 
 test("a mic button held then released stops, like push to talk", () => {
-  const outcome = releaseOutcome({ source: "pointer", heldMs: 1500, heard: true, listening: true });
+  const outcome = releaseOutcome({ source: "pointer", heldMs: 1500, heard: true });
 
   assert.equal(outcome, "stop");
 });
 
-test("a release before the mic is open cannot stop it, so the take keeps going", () => {
+test("a held button release stops even without speech", () => {
   const outcome = releaseOutcome({
     source: "pointer",
     heldMs: 1500,
     heard: false,
-    listening: false,
   });
 
-  assert.equal(outcome, "keep");
+  assert.equal(outcome, "stop");
 });
 
 test("a take ends at two minutes and keeps what was said", () => {

@@ -150,3 +150,27 @@ test("Mod+Enter is refused outside the composer because comment and edit boxes s
 test("the composer's own flip action may keep Mod+Enter", () => {
   assert.equal(verdict("Mod+Enter", { as: "composer.flip" }).kind, "free");
 });
+
+test("global shortcuts cannot take Enter aliases used by fixed send boxes", () => {
+  const modifiers = ["Ctrl", "Alt", "Shift", "Meta"];
+  const platforms: Platform[] = ["mac", "other"];
+
+  for (const platform of platforms) {
+    for (let mask = 0; mask < 16; mask += 1) {
+      const combo = [...modifiers.filter((_, index) => mask & (1 << index)), "Enter"].join("+");
+
+      for (const action of ACTIONS.filter((item) => item.scope === "global")) {
+        assert.equal(
+          verdict(combo, { as: action.id, platform }).kind,
+          "refused",
+          `${platform} ${combo}`,
+        );
+      }
+    }
+  }
+});
+
+test("composer dictation may still use an otherwise free Enter alias", () => {
+  assert.equal(verdict("Alt+Enter", { as: "dictation.hold", platform: "mac" }).kind, "free");
+  assert.equal(verdict("Ctrl+Enter", { as: "dictation.hold", platform: "mac" }).kind, "free");
+});

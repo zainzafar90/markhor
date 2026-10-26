@@ -1,53 +1,27 @@
 import type { ReadOwner, ReadState, Reader, ReaderEnv } from "./voice-reader-types.ts";
-import type { Segment } from "./voice-speakable.ts";
-import type { SpeakHandle } from "./voice-synth-types.ts";
-
-type Live = {
-  owner: ReadOwner;
-  segments: readonly Segment[];
-  index: number;
-  handle: SpeakHandle;
-  paused: boolean;
-  /* speed changed while paused */
-  stale: boolean;
-  token: number;
-};
+import { createReaderGate } from "./voice-reader-gate.ts";
+import { snapshotOf, type Live } from "./voice-reader-live.ts";
 
 export function createReader(env: ReaderEnv): Reader {
   const listeners = new Set<() => void>();
   let live: Live | null = null;
   let failure: { owner: ReadOwner; message: string } | null = null;
   let token = 0;
+  let request = 0;
+  const gate = createReaderGate();
   let snapshot: ReadState = { kind: "idle" };
-
-  function snapshotOf(): ReadState {
-    if (live !== null) {
-      const segment = live.segments[live.index];
-
-      if (segment !== undefined) {
-        return {
-          kind: "reading",
-          phase: live.paused ? "paused" : "speaking",
-          owner: live.owner,
-          index: live.index,
-          total: live.segments.length,
-          segment,
-        };
-      }
-    }
-
-    return failure === null ? { kind: "idle" } : { kind: "failed", ...failure };
-  }
 
   /* a stable object between changes, for useSyncExternalStore */
   function notify(): void {
-    snapshot = snapshotOf();
+    snapshot = snapshotOf(live, failure);
     listeners.forEach((listener) => listener());
   }
 
   function release(): void {
-    live?.handle.cancel();
+    const previous = live;
+
     live = null;
+    previous?.handle.cancel();
   }
 
   function fail(owner: ReadOwner, message: string): void {
@@ -69,6 +43,7 @@ export function createReader(env: ReaderEnv): Reader {
 
     live.token = mine;
     live.stale = false;
+    live.started = true;
 
     try {
       live.handle = synth.speak(text, env.rate(), {
@@ -78,6 +53,24 @@ export function createReader(env: ReaderEnv): Reader {
     } catch (error) {
       fail(owner, error instanceof Error ? error.message : "The voice could not start");
     }
+  }
+
+  function speakWhenReady(): void {
+    const expected = live;
+    const mine = (request += 1);
+
+    gate.run(
+      () => {
+        if (live === expected && live !== null && !live.paused && request === mine) {
+          speakCurrent();
+        }
+      },
+      (error) => {
+        if (live === expected && live !== null && request === mine) {
+          fail(live.owner, error instanceof Error ? error.message : "Microphone could not close");
+        }
+      },
+    );
   }
 
   function advance(): void {
@@ -92,12 +85,13 @@ export function createReader(env: ReaderEnv): Reader {
     }
 
     live.index += 1;
-    speakCurrent();
+    speakWhenReady();
     notify();
   }
 
   return {
     state: () => snapshot,
+    waitFor: gate.waitFor,
     subscribe(listener) {
       listeners.add(listener);
 
@@ -132,11 +126,12 @@ export function createReader(env: ReaderEnv): Reader {
         index: 0,
         handle: { pause() {}, resume() {}, cancel() {} },
         paused: false,
+        started: false,
         stale: false,
         token: 0,
       };
-      speakCurrent();
       notify();
+      speakWhenReady();
     },
     fail,
     pause() {
@@ -153,9 +148,11 @@ export function createReader(env: ReaderEnv): Reader {
 
       live.paused = false;
 
-      if (live.stale) {
+      if (!live.started) {
+        speakWhenReady();
+      } else if (live.stale) {
         live.handle.cancel();
-        speakCurrent();
+        speakWhenReady();
       } else {
         live.handle.resume();
       }
@@ -191,7 +188,7 @@ export function createReader(env: ReaderEnv): Reader {
       }
 
       live.handle.cancel();
-      speakCurrent();
+      speakWhenReady();
     },
   };
 }
