@@ -1,0 +1,57 @@
+import type { PrDraft, PrDraftBody, PrDraftKind } from "../contract/pull-request-draft-contract.ts";
+
+/* a draft is saved at most once per this long while typing */
+export const DRAFT_SAVE_MS = 2_000;
+
+export function emptyDraft(kind: PrDraftKind, threadId: string | null): PrDraftBody {
+  return { kind, thread_id: threadId, text: "", verdict: null, head: null, line_comments: [] };
+}
+
+/* nothing to keep: the server row is dropped instead of saved */
+export function isEmptyDraft(draft: PrDraftBody): boolean {
+  return draft.text.trim() === "" && draft.line_comments.length === 0 && draft.verdict === null;
+}
+
+export function findDraft(
+  drafts: readonly PrDraft[],
+  kind: PrDraftKind,
+  threadId: string | null,
+): PrDraftBody | null {
+  const found = drafts.find(
+    (each) => each.draft.kind === kind && each.draft.thread_id === threadId,
+  );
+
+  return found?.draft ?? null;
+}
+
+/* one timer per draft; a new edit moves it, flush runs it now */
+export function createSaveTimer(
+  save: () => void,
+  ms: number,
+): { touch(): void; flush(): void; cancel(): void } {
+  let handle: ReturnType<typeof setTimeout> | null = null;
+
+  function cancel(): void {
+    if (handle !== null) {
+      clearTimeout(handle);
+      handle = null;
+    }
+  }
+
+  return {
+    touch() {
+      cancel();
+      handle = setTimeout(() => {
+        handle = null;
+        save();
+      }, ms);
+    },
+    flush() {
+      if (handle !== null) {
+        cancel();
+        save();
+      }
+    },
+    cancel,
+  };
+}
