@@ -155,3 +155,5 @@ export function rewindPreviewKey(
 ): readonly unknown[] {
   return [...chatKey("rewind-preview")(key, conversationId), blockId];
 }
+
+export const handoffKey = chatKey("handoff");

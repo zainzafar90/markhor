@@ -1,6 +1,7 @@
 import { readActiveRun, type ActiveRun } from "./active-run-contract.ts";
 import { readBody, type BlockBody } from "./block-body-contract.ts";
 import { COMPACTION_KEYS } from "./context-contract.ts";
+import { HANDOFF_FACT_KEYS, HANDOFF_FACT_OPTIONAL } from "./handoff-event-contract.ts";
 import {
   fail,
   readExact,
@@ -54,11 +55,13 @@ const BODY_KEYS: Record<BlockBody["kind"], readonly string[]> = {
   question: ["question_id", "questions", "status", "answers"],
   compaction: COMPACTION_KEYS,
   fork_seam: ["source_conversation_id", "source_title"],
+  agent_switch: HANDOFF_FACT_KEYS,
 };
 
 const OPTIONAL_KEYS: Partial<Record<BlockBody["kind"], readonly string[]>> = {
   run_status: ["reason"],
   user_text: ["attachments", "sent_at", "bookmarked"],
+  agent_switch: HANDOFF_FACT_OPTIONAL,
 };
 
 function readRewound(block: Reader): { rewound?: string } {

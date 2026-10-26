@@ -8,6 +8,7 @@ import {
   type Reader,
 } from "./contract-reader.ts";
 import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
+import { readPendingSwitch, type PendingSwitch } from "./handoff-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 
@@ -56,6 +57,7 @@ export type ConversationSummary = AgentControls & {
   marks: ConversationMarks;
   /* the chat whose agent started this one; absent: a person did */
   started_by?: string;
+  pending_switch?: PendingSwitch;
 };
 
 export type ConversationList = {
@@ -97,7 +99,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       "output_seq",
       "marks",
     ],
-    ["started_by", "acp_agent"],
+    ["started_by", "acp_agent", "pending_switch"],
   );
 
   return {
@@ -118,6 +120,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     output_seq: summary.uint("output_seq"),
     marks: readConversationMarks(summary.raw("marks"), `${path}.marks`),
     ...readStartedBy(summary),
+    ...readPendingSwitchField(summary, path),
   };
 }
 
@@ -127,6 +130,16 @@ function readStartedBy(summary: Reader): { started_by?: string } {
   }
 
   return { started_by: readUuid(summary, "started_by") };
+}
+
+function readPendingSwitchField(summary: Reader, path: string): { pending_switch?: PendingSwitch } {
+  const pending = summary.raw("pending_switch");
+
+  if (pending === undefined || pending === null) {
+    return {};
+  }
+
+  return { pending_switch: readPendingSwitch(pending, `${path}.pending_switch`) };
 }
 
 export function readConversationList(value: unknown): ConversationList {

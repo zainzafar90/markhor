@@ -13,15 +13,13 @@ import {
   readConversationEvent,
   type ConversationEventBody,
 } from "./conversation-event-contract.ts";
-import { importEventType, readImportEvent, type ImportEventBody } from "./import-event-contract.ts";
+import type { HandoffEventBody } from "./handoff-event-contract.ts";
+import { readFeatureEvent } from "./event-feature-contract.ts";
+import type { ImportEventBody } from "./import-event-contract.ts";
 import { readQuestionEvent, type QuestionEventBody } from "./question-contract.ts";
-import { readRewindEvent, rewindEventType, type RewindEventBody } from "./rewind-event-contract.ts";
+import type { RewindEventBody } from "./rewind-event-contract.ts";
 import { readQueueEvent, type QueueEventBody } from "./queue-edit-contract.ts";
-import {
-  readWaveFourEvent,
-  waveFourEventType,
-  type WaveFourEventBody,
-} from "./pull-request-event-contract.ts";
+import type { WaveFourEventBody } from "./pull-request-event-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { readRunBasicEvent, type RunBasicEventBody } from "./run-basic-event-contract.ts";
 import { readRunEndEvent, type RunEndEventBody } from "./run-end-contract.ts";
@@ -54,6 +52,7 @@ export type EventBody =
   | QuestionEventBody
   | QueueEventBody
   | RewindEventBody
+  | HandoffEventBody
   | WaveFourEventBody
   | WorkspaceEventBody;
 
@@ -150,22 +149,10 @@ function readBody(type: string, value: unknown): EventBody {
       return readQueueEvent(type, value, path);
     }
     default: {
-      const imported = importEventType(type);
+      const feature = readFeatureEvent(type, value, path);
 
-      if (imported !== undefined) {
-        return readImportEvent(imported, value, path);
-      }
-
-      const rewind = rewindEventType(type);
-
-      if (rewind !== undefined) {
-        return readRewindEvent(rewind, value, path);
-      }
-
-      const waveFour = waveFourEventType(type);
-
-      if (waveFour !== undefined) {
-        return readWaveFourEvent(waveFour, value, path);
+      if (feature !== undefined) {
+        return feature;
       }
 
       const workspace = workspaceEventType(type);
