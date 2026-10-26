@@ -5,8 +5,14 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { PreviewSlot } from "../contract/preview-contract.ts";
 import { parseAddress } from "./preview-address.ts";
 import { copyAddress, openFreshTab, popOutWindow } from "./preview-browser-tab.ts";
-import { previewScanQuery, type PreviewScan } from "./preview-queries.ts";
-import { usePreviewView, type PreviewView, type PreviewViewControls } from "./use-preview-view.ts";
+import { previewScanQuery } from "./preview-queries.ts";
+import { createScanPace, type PreviewScan } from "./preview-scan-pace.ts";
+import {
+  usePreviewView,
+  type OpenRequest,
+  type PreviewView,
+  type PreviewViewControls,
+} from "./use-preview-view.ts";
 
 export type PreviewPaneState = {
   scan: UseQueryResult<PreviewScan, Error>;
@@ -45,11 +51,29 @@ export function usePreviewPane(
   onIntentUsed: () => void,
 ): PreviewPaneState {
   const session = useAppSession();
-  const scan = useQuery(previewScanQuery(session, conversationId));
+  const [pace] = useState(createScanPace);
+  const scan = useQuery(previewScanQuery(session, conversationId, pace));
   const controls = usePreviewView(conversationId);
   const [said, setSaid] = useState<{ text: string; during: PreviewView } | null>(null);
   const dismissed = useRef(false);
-  const { view, open, fail, reopen, close, freshTabUrl } = controls;
+  const { view, fail, close, freshTabUrl, open: openView, reopen: reopenView } = controls;
+  const { refetch } = scan;
+  const open = useCallback(
+    (request: OpenRequest) => {
+      pace.reset();
+      void refetch();
+      openView(request);
+    },
+    [pace, refetch, openView],
+  );
+  const reopen = useCallback(
+    (path: string) => {
+      pace.reset();
+      void refetch();
+      reopenView(path);
+    },
+    [pace, refetch, reopenView],
+  );
   const found = scan.data?.servers.servers ?? [];
   const soleServer =
     found.length === 1 && scan.data?.slots.slots.length === 0 ? found[0] : undefined;
