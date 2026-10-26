@@ -7,6 +7,7 @@ use crate::git::chat::GitCtx;
 use crate::git::progress::phase;
 use crate::git::publish_steps::push;
 use crate::git::remote::push_remote;
+use crate::git::reply::{action_reply, with_commit};
 use crate::git::repo::{commit_of, require_repo};
 use crate::git::status::read_status;
 use crate::op_error::OpError;
@@ -48,14 +49,8 @@ pub async fn push_action(
     )
     .await?;
 
-    Ok(GitActionReply {
-        environment_id: ctx.env(),
-        conversation_id: id,
-        action: GitActionKind::Push,
-        done: sent,
-        branch: Some(branch.clone()),
-        commit: Some(commit_of(&dir, &branch).await?),
-        pr_url: None,
-        pr_number: None,
-    })
+    let commit = commit_of(&dir, &branch).await?;
+    let reply = action_reply(ctx.env(), id, GitActionKind::Push, sent, Some(branch));
+
+    Ok(with_commit(reply, commit))
 }

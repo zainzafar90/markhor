@@ -66,6 +66,8 @@ pub mod redact;
 pub mod refresh;
 #[path = "git-remote.rs"]
 pub mod remote;
+#[path = "git-reply.rs"]
+pub mod reply;
 #[path = "git-repo.rs"]
 pub mod repo;
 #[path = "git-status.rs"]
