@@ -29,9 +29,15 @@ pub struct World {
 
 /* fake agents and fake CLIs only; nothing real is ever run */
 pub fn start(dir: &Path) -> World {
-    let cli = Fakes::new(dir);
     let claude = FakeAdapter::new(Barriers::new());
     let codex = FakeAdapter::new(Barriers::new());
+
+    start_with(dir, claude, codex)
+}
+
+/* the same fake agents again, after a crash */
+pub fn start_with(dir: &Path, claude: Arc<FakeAdapter>, codex: Arc<FakeAdapter>) -> World {
+    let cli = Fakes::new(dir);
 
     cli.install("claude", CLAUDE_BODY);
 

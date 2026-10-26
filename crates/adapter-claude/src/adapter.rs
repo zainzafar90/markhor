@@ -119,7 +119,10 @@ impl Adapter for ClaudeAdapter {
     }
 
     fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
-        resolve_cut(self.config_root.as_deref(), &query)
+        resolve_cut(
+            query.config_dir.as_deref().or(self.config_root.as_deref()),
+            &query,
+        )
     }
 
     fn reconcile(
@@ -135,7 +138,11 @@ impl Adapter for ClaudeAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-        let config_root = self.config_root.clone();
+        /* an account's history lives in its own folder */
+        let config_root = request
+            .config_dir
+            .clone()
+            .or_else(|| self.config_root.clone());
         let (sender, receiver) = oneshot::channel();
 
         runtime.spawn_blocking(move || {

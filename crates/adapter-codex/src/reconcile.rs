@@ -131,8 +131,11 @@ pub fn start_reconcile(
     let runtime = tokio::runtime::Handle::try_current()
         .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
-    let (child, group, _) =
-        spawn_app_server(&binary, &request.cwd, &APP_SERVER, &TurnSpawn::default())?;
+    let account = TurnSpawn {
+        config_dir: request.config_dir.clone(),
+        ..TurnSpawn::default()
+    };
+    let (child, group, _) = spawn_app_server(&binary, &request.cwd, &APP_SERVER, &account)?;
 
     runtime.spawn(async move {
         let answer = reconcile_thread(child, group, &request, limit).await;
