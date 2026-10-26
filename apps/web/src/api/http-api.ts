@@ -40,6 +40,7 @@ import { createHttpAgentToolsApi } from "../agent-tools/agent-tools-api.ts";
 import { createHttpAgentsApi } from "../agents/agents-api.ts";
 import { createHttpScheduleApi } from "../schedule/schedule-api.ts";
 import { createHttpScriptsApi } from "../scripts/scripts-api.ts";
+import { createHttpShareApi } from "../share/share-api.ts";
 import { createLazyTerminalApi } from "../terminal/terminal-api-lazy.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
@@ -78,6 +79,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpProjectSearchApi(call),
     ...createHttpBookmarkApi(call),
     ...createHttpRewindApi(call),
+    ...createHttpShareApi(call),
     ...createHttpImportApi(call),
     ...createHttpFavouritesApi(call),
     ...createHttpStashApi(call),
