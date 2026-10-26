@@ -85,8 +85,19 @@ function shown(blocks: readonly MdBlock[]): number {
 
           return markers.join("") + "box".repeat(boxes) + "x".repeat(body);
         }
-        case "blockquote": {
+        case "blockquote":
+        case "callout":
+        case "details": {
           return "x".repeat(shown(block.children));
+        }
+        case "footnotes": {
+          return "x".repeat(shown(block.items.flatMap((item) => item.children)));
+        }
+        case "diagram": {
+          return block.source;
+        }
+        case "math": {
+          return block.tex;
         }
         case "thematic_break": {
           return "";

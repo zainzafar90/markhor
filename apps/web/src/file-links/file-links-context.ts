@@ -1,5 +1,6 @@
 import { createContext } from "react";
 
+import type { ApiResult } from "../api/zenro-api.ts";
 import type { FileIndex, FileRef } from "./file-link-scan.ts";
 
 /* null outside an open chat: paths stay plain text */
@@ -8,6 +9,10 @@ export type FileLinks = {
   index: FileIndex | null;
   /* asks for the file list once something could link */
   want(): void;
+  /* env and chat: keys anything cached per chat */
+  scope: string;
+  /* null when this server has no image read */
+  readImage: ((path: string) => Promise<ApiResult<Blob>>) | null;
   openViewer(ref: FileRef): void;
   openEditor(ref: FileRef): void;
 };

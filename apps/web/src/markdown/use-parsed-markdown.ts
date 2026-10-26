@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   createMarkdownClient,
   type MarkdownClient,
   type ParsedMarkdown,
 } from "./markdown-client.ts";
-import type { ParseResponse } from "./markdown-protocol.ts";
+import { sameInput } from "./markdown-cache.ts";
+import type { ParseInput, ParseResponse } from "./markdown-protocol.ts";
 import { createWorkerLink, type WorkerHandlers, type WorkerPort } from "./markdown-worker-link.ts";
+import { singleDollarFlag, useFlag } from "./rich-flag-store.ts";
 
 const WORKER_TIMEOUT_MS = 5_000;
 
@@ -54,15 +56,20 @@ export function useParsedMarkdown(
   streaming: boolean,
 ): ParsedMarkdown | null {
   const client = markdownClient();
+  const singleDollar = useFlag(singleDollarFlag);
   const [parsed, setParsed] = useState<ParsedMarkdown | null>(null);
-  const current = parsed?.text === text && parsed.streaming === streaming;
-  const hit = current ? undefined : client.peek({ text, streaming });
+  const input = useMemo<ParseInput>(
+    () => (singleDollar ? { text, streaming, singleDollar } : { text, streaming }),
+    [text, streaming, singleDollar],
+  );
+  const current = parsed !== null && sameInput(parsed, input);
+  const hit = current ? undefined : client.peek(input);
 
   useEffect(() => {
-    client.render(slot, { text, streaming }, setParsed);
-  }, [client, slot, text, streaming]);
+    client.render(slot, input, setParsed);
+  }, [client, slot, input]);
 
   useEffect(() => () => client.release(slot), [client, slot]);
 
-  return hit ? { doc: hit, text, streaming } : parsed;
+  return hit ? { ...input, doc: hit } : parsed;
 }

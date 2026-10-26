@@ -1,3 +1,4 @@
+import { openDetailsAround } from "../markdown/rich-details-open.ts";
 import { matchSpans } from "./find-match.ts";
 
 const ALL = "zenro-find";
@@ -135,6 +136,9 @@ export function paintMatches(
 
     all.push(...ranges);
   }
+
+  /* closed details hides the hit until opened */
+  openDetailsAround(current?.startContainer.parentElement ?? null);
 
   const highlights = registry();
 

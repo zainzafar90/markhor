@@ -1,0 +1,72 @@
+.rich-diagram {
+  margin: var(--md-gap) 0;
+  border: var(--md-rule) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.rich-diagram-tabs {
+  display: flex;
+  margin-right: auto;
+  gap: var(--space-1);
+}
+
+.rich-diagram-tab[aria-pressed="true"] {
+  background: var(--bg-active);
+  color: var(--text);
+}
+
+.rich-diagram-body {
+  overflow-x: auto;
+}
+
+.rich-diagram-open {
+  display: block;
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.rich-diagram-img {
+  display: block;
+  width: 100%;
+  min-width: calc(var(--diagram-width, 0) * 0.55px);
+  max-width: calc(var(--diagram-width, 0) * 1px);
+  height: auto;
+  margin: 0 auto;
+}
+
+.rich-diagram-note {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-top: var(--md-rule) solid var(--border);
+  color: var(--tone-red);
+  font-size: var(--text-xs);
+}
+
+.rich-zoom {
+  position: relative;
+  height: min(75dvh, 720px);
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.rich-zoom-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.rich-zoom-bar {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
