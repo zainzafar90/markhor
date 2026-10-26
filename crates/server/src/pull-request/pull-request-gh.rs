@@ -2,12 +2,12 @@ use std::path::Path;
 use std::time::Duration;
 
 use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
+use zenro_contract::usage_limits::rfc3339_from_unix;
 
 use crate::git::capped::{Ended, Flow, Limits, run_lines};
 use crate::git::command::{Tool, ToolError};
 use crate::pull_request::failure::{classify, failure};
 use crate::pull_request::json::unreadable;
-use crate::pull_request::time::format_iso;
 
 /* one deadline for every gh read */
 pub const GH_DEADLINE: Duration = Duration::from_secs(15);
@@ -94,5 +94,5 @@ async fn reset_at(dir: &Path, graphql: bool) -> Option<String> {
     let resource = if graphql { "graphql" } else { "core" };
     let epoch = value["resources"][resource]["reset"].as_i64()?;
 
-    Some(format_iso(epoch))
+    rfc3339_from_unix(epoch)
 }

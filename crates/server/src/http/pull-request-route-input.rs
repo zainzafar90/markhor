@@ -1,14 +1,12 @@
 use std::path::PathBuf;
 
-use axum::extract::Query;
-use axum::extract::rejection::QueryRejection;
 use serde::Deserialize;
 use zenro_contract::ids::{EnvironmentId, ProjectId};
 use zenro_contract::pull_request_facts::{PrFailure, PrFailureClass};
 
+use crate::git::gh::signed_out_message;
 use crate::http::error::ApiError;
 use crate::http::write_routes::parse_id;
-use crate::import::source::host_name;
 use crate::project::row::live_project;
 use crate::pull_request::failure::error_code;
 use crate::pull_request::repo::{Scope, resolve_repo};
@@ -34,10 +32,8 @@ impl ReadParams {
     }
 }
 
-pub const PATH_CAP: usize = 4096;
-
-/* the project's folder and the repo its own remote names */
 pub struct ProjectScope {
+    pub id: ProjectId,
     pub dir: PathBuf,
     pub repo: String,
 }
@@ -67,16 +63,7 @@ pub async fn project_scope(
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
-    Ok(ProjectScope { dir, repo })
-}
-
-pub fn query<T>(
-    env: EnvironmentId,
-    params: Result<Query<T>, QueryRejection>,
-) -> Result<T, ApiError> {
-    params
-        .map(|Query(each)| each)
-        .map_err(|error| ApiError::invalid(env, error.body_text()))
+    Ok(ProjectScope { id, dir, repo })
 }
 
 pub fn number_of(env: EnvironmentId, text: &str) -> Result<u64, ApiError> {
@@ -89,10 +76,7 @@ pub fn number_of(env: EnvironmentId, text: &str) -> Result<u64, ApiError> {
 pub fn message_of(class: PrFailureClass) -> String {
     match class {
         PrFailureClass::GhMissing => "gh is not installed on this machine".to_owned(),
-        PrFailureClass::GhLoggedOut => format!(
-            "gh is not signed in on {}; run gh auth login there",
-            host_name()
-        ),
+        PrFailureClass::GhLoggedOut => signed_out_message(),
         PrFailureClass::GhRateLimited => "GitHub is rate limiting this machine".to_owned(),
         PrFailureClass::PrNotFound => {
             "The pull request is not on GitHub any more. Refresh and look again.".to_owned()

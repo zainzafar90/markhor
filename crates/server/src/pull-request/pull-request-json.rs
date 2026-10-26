@@ -37,10 +37,6 @@ pub fn unreadable(what: &str, error: impl std::fmt::Display) -> PrFailure {
     failure(PrFailureClass::GhUnreachable)
 }
 
-pub fn valid_oid(text: &str) -> bool {
-    matches!(text.len(), 40 | 64) && text.bytes().all(|byte| byte.is_ascii_hexdigit())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -77,12 +73,5 @@ mod tests {
         assert_eq!(absent.field, None);
         assert_eq!(null.field, Some(None));
         assert_eq!(set.field, Some(Some(3)));
-    }
-
-    #[test]
-    fn only_full_hex_commit_ids_are_valid() {
-        assert!(valid_oid(&"a".repeat(40)));
-        assert!(!valid_oid("abc123"));
-        assert!(!valid_oid(&"g".repeat(40)));
     }
 }

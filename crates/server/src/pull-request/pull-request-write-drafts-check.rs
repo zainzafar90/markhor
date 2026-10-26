@@ -1,12 +1,12 @@
 use zenro_contract::pull_request_draft::{PrDraftBody, PrDraftKind};
 
+use crate::git::pr_read::valid_oid;
 use crate::op_error::OpError;
-use crate::pull_request::json::valid_oid;
 use crate::pull_request::write_check::{
     LINE_COMMENTS_CAP, TEXT_CAP, check_line_comment, check_text, thread_id_ok,
 };
 
-/* a stored draft stays far below the request body limit */
+/* drafts stay under the body limit */
 pub const BODY_CAP: usize = 1024 * 1024;
 
 pub fn kind_text(kind: PrDraftKind) -> &'static str {
@@ -17,7 +17,7 @@ pub fn kind_text(kind: PrDraftKind) -> &'static str {
     }
 }
 
-/* reply drafts are per thread; the others have none */
+/* only reply drafts have a thread */
 pub fn thread_key(kind: PrDraftKind, thread_id: Option<&str>) -> Result<String, OpError> {
     match (kind, thread_id) {
         (PrDraftKind::Reply, Some(id)) if thread_id_ok(id) => Ok(id.to_owned()),

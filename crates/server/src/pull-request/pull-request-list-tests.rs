@@ -3,6 +3,7 @@ use zenro_contract::git_status::ChecksSummary;
 use zenro_contract::pull_request_facts::{PrGroup, PrReason};
 
 use super::{fetch_limit, page_of, repo_of_rows};
+use crate::pull_request::state::HeldRows;
 
 fn pr(number: u64, author: &str, updated: &str, extra: Value) -> Value {
     let mut base = json!({
@@ -134,4 +135,17 @@ fn the_repo_comes_from_the_first_rows_url() {
 
     assert_eq!(repo_of_rows(&listed).as_deref(), Some("zain/site"));
     assert_eq!(repo_of_rows(&[]), None);
+}
+
+#[test]
+fn held_rows_cover_a_page_only_when_they_reach_past_its_cursor() {
+    let held = |count: usize, complete: bool| HeldRows {
+        rows: vec![json!({}); count],
+        complete,
+    };
+
+    assert!(held(51, false).covers(0));
+    assert!(!held(51, false).covers(50));
+    assert!(held(101, false).covers(50));
+    assert!(held(3, true).covers(100));
 }

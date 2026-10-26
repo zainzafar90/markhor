@@ -14,7 +14,9 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::files::save::{Save, save_file};
 use crate::http::error::ApiError;
-use crate::http::file_routes::{blocking, chat_root};
+use crate::http::file_routes::chat_root_of;
+use crate::http::file_write_held::save_holding;
+use crate::http::input::json_body;
 use crate::http::write_routes::{Reply, parse_id};
 use crate::journal::append::{append_quiet, now};
 use crate::op_error::OpError;
@@ -30,7 +32,7 @@ fn edits_off() -> OpError {
     )
 }
 
-/* the write is done; a lost event only delays */
+/* a lost event only delays */
 async fn announce(app: &App, id: ConversationId, saved: FileSaved) {
     let meta = app.store.meta();
     let journaled = app
@@ -49,7 +51,7 @@ pub async fn post_file(
     body: Result<Json<FileWriteRequest>, JsonRejection>,
 ) -> Reply<FileWriteReply> {
     let env = app.environment_id();
-    let Json(request) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let request = json_body(env, body)?;
     let fail = |error: OpError| ApiError::from_op(env, error);
 
     if !app.file_edits.enabled() {
@@ -57,20 +59,15 @@ pub async fn post_file(
     }
 
     let id = ConversationId(parse_id(env, &conversation_id)?);
-    let root = chat_root(&app, &conversation_id).await?;
+    let root = chat_root_of(&app, id).await?;
     let folder = root.to_string_lossy().into_owned();
     let guard = app
         .folder_locks
-        .acquire_or(&folder, LOCK_WAIT, || {
-            OpError::rejected(
-                ErrorCode::GitBusy,
-                "another operation is still using this folder",
-            )
-        })
+        .acquire_or_busy(&folder, LOCK_WAIT)
         .await
         .map_err(fail)?;
     let path = request.path.clone();
-    let saved = blocking(move || {
+    let saved = save_holding(guard, move || {
         save_file(
             &root,
             &Save {
@@ -82,8 +79,6 @@ pub async fn post_file(
         )
     })
     .await;
-
-    drop(guard);
 
     let saved = match saved {
         Ok(saved) => saved,
@@ -133,7 +128,7 @@ pub async fn post_file_edits(
     body: Result<Json<FileEditsSettings>, JsonRejection>,
 ) -> Reply<FileEditsReply> {
     let env = app.environment_id();
-    let Json(settings) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let settings = json_body(env, body)?;
 
     app.file_edits
         .set(settings.enabled)

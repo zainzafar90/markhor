@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use serde_json::Value;
 use zenro_contract::git_status::ChecksSummary;
 use zenro_contract::pull_request_conversation::PrConversation;
 use zenro_contract::pull_request_detail::PrHeader;
@@ -9,6 +10,7 @@ use zenro_contract::pull_request_list::PrListRow;
 use crate::pull_request::cache::TtlCache;
 use crate::pull_request::checks::ChecksRead;
 use crate::pull_request::diff::DiffRead;
+use crate::pull_request::list::fetch_limit;
 use crate::pull_request::repo::Scope;
 
 pub const LIST_TTL: Duration = Duration::from_secs(30);
@@ -21,6 +23,18 @@ pub const IDENTITY_TTL: Duration = Duration::from_secs(600);
 const DETAILS_KEPT: usize = 24;
 const DIFFS_KEPT: usize = 4;
 
+/* the largest open-PR list fetched for one repo */
+pub struct HeldRows {
+    pub rows: Vec<Value>,
+    pub complete: bool,
+}
+
+impl HeldRows {
+    pub fn covers(&self, cursor: usize) -> bool {
+        self.complete || self.rows.len() >= fetch_limit(cursor)
+    }
+}
+
 pub struct ListRead {
     pub repo: String,
     pub rows: Vec<PrListRow>,
@@ -28,7 +42,7 @@ pub struct ListRead {
 }
 
 pub struct PrCaches {
-    pub list: TtlCache<String, ListRead>,
+    pub list: TtlCache<String, HeldRows>,
     pub identity: TtlCache<String, String>,
     pub header: TtlCache<String, PrHeader>,
     pub checks: TtlCache<String, ChecksRead>,
@@ -50,7 +64,7 @@ impl Default for PrCaches {
 }
 
 impl PrCaches {
-    /* after a write: only what it changed asks gh again */
+    /* forget only the written parts */
     pub fn forget_parts(&self, scope: Scope<'_>, number: u64, parts: &[PrPart]) {
         let key = scope.key(number);
 

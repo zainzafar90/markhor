@@ -12,8 +12,12 @@ pub mod error;
 pub mod event_stream;
 #[path = "favourite-routes.rs"]
 pub mod favourite_routes;
+#[path = "file-listing-view.rs"]
+pub mod file_listing_view;
 #[path = "file-routes.rs"]
 pub mod file_routes;
+#[path = "file-write-held.rs"]
+pub mod file_write_held;
 #[path = "file-write-routes.rs"]
 pub mod file_write_routes;
 #[path = "find-routes.rs"]
@@ -24,6 +28,8 @@ pub mod git_action_routes;
 pub mod git_routes;
 #[path = "import-routes.rs"]
 pub mod import_routes;
+#[path = "http-input.rs"]
+pub mod input;
 #[path = "marks-routes.rs"]
 pub mod marks_routes;
 #[path = "pair-routes.rs"]
