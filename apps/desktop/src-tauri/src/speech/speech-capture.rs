@@ -9,6 +9,7 @@ use objc2::runtime::AnyObject;
 use crate::speech::event::{Event, Failure, Reason};
 use crate::speech::level::level_of;
 use crate::speech::take::Sink;
+use crate::sync::poison_lock::lock;
 
 const LEVEL_EVERY: Duration = Duration::from_millis(100);
 
@@ -56,9 +57,7 @@ pub fn install_tap(
         };
         let _: () = unsafe { msg_send![&*request, appendAudioPCMBuffer: buffer] };
         let now = started.elapsed();
-        let mut last = last_level
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut last = lock(&last_level);
 
         if last.is_some_and(|at| now.saturating_sub(at) < LEVEL_EVERY) {
             return;

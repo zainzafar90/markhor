@@ -4,7 +4,7 @@ use zenro_contract::agent_cli::AgentCliStatus;
 use zenro_contract::ids::ProjectId;
 use zenro_contract::schedule_plan::ScheduleTarget;
 
-use crate::conversation::list::{StatusFacts, summarize_status};
+use crate::conversation::status::{STATUS_COLUMNS, StatusColumns, summarize_status};
 use crate::mcp::failure::McpResult;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_output::ToolOutput;
@@ -15,22 +15,17 @@ use crate::server_app::App;
 const MAX_CHATS: u32 = 100;
 const MAX_MODELS_PER_AGENT: usize = 40;
 
-const CHATS_SQL: &str = "SELECT c.conversation_id, c.title, c.harness,
-    EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-            AND s.status IN ('dispatching', 'running')),
-    EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-            AND s.status = 'dispatch_unknown'),
-    EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-            AND s.status = 'queued'),
-    EXISTS (SELECT 1 FROM approvals a WHERE a.conversation_id = c.conversation_id
-            AND a.status = 'pending')
-    OR EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
-            AND q.status = 'pending'),
+fn chats_sql() -> String {
+    format!(
+        "SELECT c.conversation_id, c.title, c.harness,
+    {STATUS_COLUMNS},
     c.queue_paused_reason IS NOT NULL,
     (SELECT g.parent_conversation_id FROM agent_creations g
      WHERE g.result_id = c.conversation_id AND g.kind = 'chat')
  FROM conversations c WHERE c.project_id = ?1 AND c.archived_at IS NULL
- ORDER BY c.last_activity_at DESC LIMIT ?2";
+ ORDER BY c.last_activity_at DESC LIMIT ?2"
+    )
+}
 
 pub async fn list_chats(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
     let chats = app
@@ -44,32 +39,27 @@ pub async fn list_chats(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
 }
 
 fn chats_of(conn: &Connection, project: ProjectId) -> Result<Vec<Value>, OpError> {
-    let mut statement = conn.prepare_cached(CHATS_SQL)?;
+    let mut statement = conn.prepare_cached(&chats_sql())?;
     let rows = statement.query_map(rusqlite::params![project.to_string(), MAX_CHATS], |row| {
         Ok((
             row.get::<_, String>(0)?,
             row.get::<_, String>(1)?,
             row.get::<_, String>(2)?,
-            StatusFacts {
-                running: row.get(3)?,
-                needs_attention: row.get(4)?,
-                queued: row.get(5)?,
-                awaiting_answer: row.get(6)?,
-                paused: row.get(7)?,
-            },
-            row.get::<_, Option<String>>(8)?,
+            StatusColumns::read(row, 3)?,
+            row.get::<_, bool>(8)?,
+            row.get::<_, Option<String>>(9)?,
         ))
     })?;
     let mut chats = Vec::new();
 
     for row in rows {
-        let (id, title, agent, facts, parent) = row?;
+        let (id, title, agent, columns, paused, parent) = row?;
 
         chats.push(json!({
             "chat_id": id,
             "title": title,
             "agent": agent,
-            "status": summarize_status(&facts),
+            "status": summarize_status(&columns.facts(paused)),
             "started_by": parent
         }));
     }
@@ -77,7 +67,6 @@ fn chats_of(conn: &Connection, project: ProjectId) -> Result<Vec<Value>, OpError
     Ok(chats)
 }
 
-/* ready agents only, with the models their last probe saw */
 pub async fn list_agents(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
     let views = app.agent_cli.list(false).await?;
     let ready: Vec<_> = views

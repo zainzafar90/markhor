@@ -2,13 +2,14 @@ use rusqlite::Connection;
 use zenro_contract::agent_controls::PermissionMode;
 use zenro_contract::chat_group::GroupPlacement;
 use zenro_contract::chat_settings::ChatSettings;
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use zenro_contract::command::{CommandKind, SubmitCommand};
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId};
 use zenro_contract::project::Project;
 
 use crate::adapter_select::Adapters;
 use crate::command::receipt::find_receipt;
+use crate::command::text::text_command;
 use crate::conversation::controls::parse_mode;
 use crate::conversation::existing::find_existing;
 use crate::mcp::child_mode::child_settings;
@@ -40,22 +41,12 @@ pub struct Fresh {
 }
 
 pub enum Checked {
-    /* the same key and request: the chat already exists */
     Replay,
     Fresh(Box<Fresh>),
 }
 
 pub fn first_message(request: &Request, ids: Ids) -> SubmitCommand {
-    SubmitCommand {
-        command_id: ids.command,
-        kind: CommandKind::QueueNext,
-        text: request.prompt.clone(),
-        settings: CommandSettings::default(),
-        expected_run_id: None,
-        expected_environment_id: None,
-        attachments: Vec::new(),
-        images_as_files: false,
-    }
+    text_command(ids.command, CommandKind::QueueNext, request.prompt.clone())
 }
 
 fn parent_mode(conn: &Connection, parent: ConversationId) -> Result<PermissionMode, OpError> {
@@ -72,7 +63,7 @@ fn conflict() -> OpError {
     OpError::invalid("that key already made a different chat; use a new key")
 }
 
-/* reads only: the same rules run again inside the write */
+/* reads only; the write rechecks */
 pub fn check(
     conn: &Connection,
     adapters: &Adapters,

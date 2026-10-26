@@ -1,9 +1,5 @@
 use std::collections::VecDeque;
 
-/* one pty read lands before the oldest bytes are dropped */
-const HEADROOM: usize = 64 * 1024;
-
-/* the kept tail of one terminal, addressed by byte offset */
 pub struct OutputRing {
     bytes: VecDeque<u8>,
     start: u64,
@@ -28,7 +24,7 @@ pub struct Snapshot {
 impl OutputRing {
     pub fn new(cap: usize) -> Self {
         Self {
-            bytes: VecDeque::with_capacity(cap + HEADROOM),
+            bytes: VecDeque::new(),
             start: 0,
             cap,
         }

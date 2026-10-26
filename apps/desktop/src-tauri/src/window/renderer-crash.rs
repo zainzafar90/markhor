@@ -3,6 +3,8 @@ use std::time::{Duration, Instant};
 
 use tauri::{Webview, Wry};
 
+use crate::sync::poison_lock::lock;
+
 const WINDOW: Duration = Duration::from_secs(60);
 const MAX_RELOADS: usize = 3;
 
@@ -22,9 +24,7 @@ pub fn may_reload(recent: &mut Vec<Instant>, now: Instant) -> bool {
 /* a dead WebContent leaves a blank window */
 pub fn on_renderer_crash(webview: &Webview<Wry>) {
     let allowed = {
-        let mut recent = RECENT
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut recent = lock(&RECENT);
 
         may_reload(&mut recent, Instant::now())
     };

@@ -1,4 +1,3 @@
-use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use zenro_contract::agent_controls::{PermissionMode, PlanMode};
 use zenro_contract::chat_group::{
@@ -9,7 +8,9 @@ use zenro_contract::harness::Harness;
 
 use crate::conversation::controls::{agent_controls, check_controls, valid_effort};
 use crate::conversation::settings::valid_model_name;
+use crate::conversation::settings_picks::settings_from_picks;
 use crate::conversation::title::auto_title;
+use crate::files::exact::hash_hex;
 use crate::op_error::OpError;
 
 const MAX_TITLE_CHARS: usize = 200;
@@ -99,7 +100,6 @@ fn harness_name(harness: Harness) -> &'static str {
     }
 }
 
-/* two alike get #1 and #2 in request order */
 fn labels_of(targets: &[GroupTarget]) -> Vec<String> {
     let bases: Vec<String> = targets.iter().map(base_label).collect();
     let mut seen = std::collections::HashMap::new();
@@ -157,27 +157,13 @@ fn settings_of(
     let effort = target.effort.as_deref().map(valid_effort).transpose()?;
     let lowered = (mode != native).then_some(mode);
 
-    if model.is_none() && effort.is_none() && lowered.is_none() {
-        return Ok(None);
-    }
-
-    Ok(Some(ChatSettings {
-        subagents: None,
-        default_model: model,
-        permission_mode: lowered,
-        plan: None,
-        effort,
-        expected_settings_revision: None,
-    }))
+    Ok(settings_from_picks(model, effort, lowered))
 }
 
 fn fingerprint_of(body: &CreateChatGroup) -> Result<String, OpError> {
     let bytes = serde_json::to_vec(body)?;
 
-    Ok(Sha256::digest(bytes)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect())
+    Ok(hash_hex(&bytes))
 }
 
 #[cfg(test)]

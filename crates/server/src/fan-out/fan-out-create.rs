@@ -16,7 +16,6 @@ use crate::scripts::process::ScriptJob;
 use crate::server_app::App;
 use crate::worktree::add::{AddedWorktree, add_worktree};
 
-/* a target the server could not make ready, with why */
 enum Prepared {
     Ready(Option<AddedWorktree>),
     Failed(String),
@@ -176,7 +175,7 @@ fn write_group(
         }
     }
 
-    let Some(view) = group_view(tx, group, false)? else {
+    let Some(view) = group_view(tx, group)? else {
         return Err(OpError::Persistence(
             "group row missing after write".to_owned(),
         ));

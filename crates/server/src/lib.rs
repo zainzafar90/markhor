@@ -163,6 +163,8 @@ mod probe_deadline;
 mod serve_cli;
 #[path = "server-app.rs"]
 mod server_app;
+#[path = "server-drains.rs"]
+mod server_drains;
 #[path = "server-running.rs"]
 mod server_running;
 #[path = "server-start.rs"]

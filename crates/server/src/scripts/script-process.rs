@@ -7,13 +7,12 @@ use tokio::process::{Child, ChildStdout, Command};
 use zenro_contract::ids::ScriptRunId;
 use zenro_contract::project_script::ScriptRunStatus;
 
-use crate::process::marker::ORIGIN_VAR;
-use crate::process::stop::{group_alive, signal_group};
+use crate::process::stop::end_group;
 use crate::scripts::output::OutputTail;
+use zenro_contract::agent_mcp::ORIGIN_VAR;
 
 const TERM_GRACE: Duration = Duration::from_secs(3);
 const DRAIN_LIMIT: Duration = Duration::from_millis(500);
-const POLL: Duration = Duration::from_millis(50);
 
 #[derive(Clone)]
 pub struct ScriptJob {
@@ -111,40 +110,12 @@ pub async fn terminate(child: &mut Child, group: Option<u32>) -> Result<Option<i
     Ok(status.code())
 }
 
-/* background children die with their script */
-pub async fn end_group(group: Option<u32>) -> Result<(), String> {
-    let pgid = group
-        .and_then(|id| libc::pid_t::try_from(id).ok())
-        .filter(|id| *id > 1);
-
-    let Some(pgid) = pgid else {
-        return Ok(());
-    };
-
-    if !signal_group(pgid, libc::SIGTERM)? {
-        return Ok(());
-    }
-
-    let deadline = tokio::time::Instant::now() + TERM_GRACE;
-
-    while tokio::time::Instant::now() < deadline {
-        if !group_alive(pgid)? {
-            return Ok(());
-        }
-
-        tokio::time::sleep(POLL).await;
-    }
-
-    signal_group(pgid, libc::SIGKILL)?;
-
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use std::time::Instant;
 
     use super::*;
+    use crate::process::stop::group_alive;
 
     #[tokio::test]
     async fn a_script_that_exits_alone_ends_its_group_without_waiting_out_the_grace() {

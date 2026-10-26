@@ -6,7 +6,8 @@ use tokio::io::AsyncReadExt;
 use tokio::process::Command;
 use tokio::time::{Instant, sleep_until, timeout};
 
-use crate::scripts::process::end_group;
+use crate::process::group_run::group_command;
+use crate::process::stop::end_group;
 
 const DRAIN_AFTER_EXIT: Duration = Duration::from_millis(500);
 const REAP_LIMIT: Duration = Duration::from_secs(2);
@@ -20,17 +21,14 @@ pub enum Ended {
 
 /* own group, fixed argv, no shell */
 fn command(program: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new(program);
+    let mut command = group_command(program);
 
     command
         .args(args)
         .env("NO_COLOR", "1")
         .env("TERM", "dumb")
-        .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0)
-        .kill_on_drop(true);
+        .stderr(Stdio::piped());
 
     command
 }

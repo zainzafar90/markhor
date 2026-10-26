@@ -111,14 +111,8 @@ async fn route(shared: &Arc<SlotShared>, request: Request<Incoming>) -> Response
         return pages::not_found();
     }
 
-    let session = match session_of(shared, request.headers()) {
-        Ok(Some(session)) => session,
-        Ok(None) => return pages::signed_out(),
-        Err(error) => {
-            tracing::error!(slot = shared.index, %error, "cannot check the preview cookie");
-
-            return pages::unavailable();
-        }
+    let Some(session) = session_of(shared, request.headers()) else {
+        return pages::signed_out();
     };
 
     if shared.is_stopped() {

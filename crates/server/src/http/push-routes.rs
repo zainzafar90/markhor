@@ -49,7 +49,7 @@ pub async fn get_push_key(State(app): State<Arc<App>>) -> Reply<PushKeyReply> {
 
 pub async fn post_push_subscription(
     State(app): State<Arc<App>>,
-    Extension(DeviceOwner(device_id)): Extension<DeviceOwner>,
+    Extension(owner): Extension<DeviceOwner>,
     body: Result<Json<SubscribeBody>, JsonRejection>,
 ) -> Reply<SubscribedReply> {
     let env = app.environment_id();
@@ -57,7 +57,7 @@ pub async fn post_push_subscription(
     let target = validate_subscription(body).map_err(|error| ApiError::from_op(env, error))?;
     let result = app
         .store
-        .write(move |tx| save_subscription(tx, &target, device_id.as_deref()))
+        .write(move |tx| save_subscription(tx, &target, owner.id.as_deref()))
         .await;
 
     match &result {

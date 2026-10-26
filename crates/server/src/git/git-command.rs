@@ -8,6 +8,7 @@ use zenro_contract::reply::ErrorCode;
 use crate::git::redact::redact;
 use crate::git::wait::wait_bounded;
 use crate::op_error::OpError;
+use crate::process::group_run::group_command;
 
 pub const READ_STEP: Duration = Duration::from_secs(10);
 pub const FETCH_STEP: Duration = Duration::from_secs(10);
@@ -61,7 +62,7 @@ impl From<ToolError> for OpError {
 
 /* never a shell; prompts off so nothing hangs */
 pub fn command(tool: Tool, dir: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new(tool.program());
+    let mut command = group_command(tool.program());
 
     command
         .args(args)
@@ -69,15 +70,11 @@ pub fn command(tool: Tool, dir: &Path, args: &[&str]) -> Command {
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GH_PROMPT_DISABLED", "1")
-        .env("LC_ALL", "C")
         /* flags name the repo, never the environment */
         .env_remove("GH_REPO")
         .env_remove("GH_HOST")
-        .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0)
-        .kill_on_drop(true);
+        .stderr(Stdio::piped());
 
     command
 }
