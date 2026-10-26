@@ -4,6 +4,7 @@ export type MainView =
   | { kind: "chat" }
   | { kind: "worktrees"; envKey: string; projectId: string | null }
   | { kind: "usage"; envKey: string }
+  | { kind: "prs"; envKey: string; projectId: string }
   | { kind: "archived" };
 
 export const VIEW_PARAMS = ["view", "env", "project"] as const;
@@ -27,6 +28,10 @@ export function parseMainView(joined: string): MainView {
     return { kind: "worktrees", envKey: env, projectId: project === "" ? null : project };
   }
 
+  if (view === "prs" && env !== "" && project !== "") {
+    return { kind: "prs", envKey: env, projectId: project };
+  }
+
   if (view === "usage" && env !== "") {
     return { kind: "usage", envKey: env };
   }
@@ -48,8 +53,12 @@ export function useMainView(): [MainView, (view: MainView) => void] {
       params.set("view", next.kind);
     }
 
-    if (next.kind === "worktrees" || next.kind === "usage") {
+    if (next.kind === "worktrees" || next.kind === "usage" || next.kind === "prs") {
       params.set("env", next.envKey);
+    }
+
+    if (next.kind === "prs") {
+      params.set("project", next.projectId);
     }
 
     if (next.kind === "worktrees" && next.projectId !== null) {
