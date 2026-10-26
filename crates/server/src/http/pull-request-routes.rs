@@ -44,9 +44,9 @@ pub async fn get_pr_list(
     Ok(Json(PrList {
         environment_id: env,
         project_id: project.id,
-        repo: read.repo.clone(),
-        rows: read.rows.clone(),
-        next_cursor: read.next_cursor.clone(),
+        repo: read.repo,
+        rows: read.rows,
+        next_cursor: read.next_cursor,
     }))
 }
 
