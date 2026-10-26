@@ -2,7 +2,7 @@ use zenro_contract::share::ShareRequest;
 
 use crate::op_error::OpError;
 
-/* real zones run from UTC-12:00 to UTC+14:00 */
+/* real zones run UTC-12:00 to UTC+14:00 */
 const MIN_OFFSET_MINUTES: i32 = -720;
 const MAX_OFFSET_MINUTES: i32 = 840;
 

@@ -1,4 +1,3 @@
-/* a fence line: up to 3 spaces, then 3 or more of one mark */
 fn fence_of(line: &str) -> Option<(char, usize, &str)> {
     let indent = line.len() - line.trim_start_matches(' ').len();
 
@@ -13,7 +12,7 @@ fn fence_of(line: &str) -> Option<(char, usize, &str)> {
     (run >= 3).then(|| (mark, run, &rest[run..]))
 }
 
-/* closes a fence the text left open, so later blocks stay blocks */
+/* closes a fence the text left open */
 pub fn close_fences(text: &str) -> String {
     let mut open: Option<(char, usize)> = None;
 
@@ -39,7 +38,7 @@ pub fn close_fences(text: &str) -> String {
     }
 }
 
-/* longer than any run of backticks inside */
+/* longer than any backtick run inside */
 pub fn fence_for(content: &str) -> String {
     let mut longest = 0;
     let mut run = 0;

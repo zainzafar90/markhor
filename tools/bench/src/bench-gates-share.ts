@@ -7,7 +7,6 @@ const PREVIEW_MS = 500;
 const EXPORT_MS = 1_500;
 const REDACT_MS = 50;
 const CHUNK_GZIP_LIMIT = 20 * 1024;
-/* headings and quote marks on top of the stored text */
 const OVERHEAD_LIMIT = 1.05;
 
 export function shareGates(result: ShareResult): Gate[] {

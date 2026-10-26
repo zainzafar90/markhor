@@ -7,10 +7,10 @@ import { shareStyle, type ShareTheme } from "./share-html-style.ts";
 
 export type { ShareTheme } from "./share-html-style.ts";
 
-/* no script, no frame, no load of any kind */
+/* inert: no script, frame or load */
 const POLICY = "default-src 'none'; style-src 'unsafe-inline'";
 
-/* a reply is other people's text: parsed, then stripped of loads */
+/* replies are untrusted: loads are stripped */
 function replyHtml(text: string): string {
   const document = parseMarkdown(text, false);
   const body = blocksHtml(untrustedBlocks(document.blocks));
@@ -24,7 +24,6 @@ function replyHtml(text: string): string {
   return `${body}\n<p class="notice">${escapeHtml(note)}</p>`;
 }
 
-/* the backtick pairs of a tool line are its code */
 function toolLineHtml(line: string): string {
   return line
     .split("`")
@@ -69,7 +68,7 @@ function itemHtml(item: ShareItem): string {
   }
 }
 
-/* deterministic: the same items and theme give the same bytes */
+/* deterministic: same input, same bytes */
 export function renderShareHtml(input: {
   title: string;
   items: readonly ShareItem[];

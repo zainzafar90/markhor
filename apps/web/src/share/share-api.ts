@@ -6,7 +6,6 @@ import {
   type ShareRequest,
 } from "../contract/share-contract.ts";
 
-/* a long chat reads and redacts for a while */
 const EXPORT_TIMEOUT_MS = 40_000;
 
 export type ShareApi = {
@@ -17,7 +16,7 @@ export type ShareApi = {
   ): Promise<ApiResult<ShareExport>>;
 };
 
-/* a read is a GET: it never spends the write limit */
+/* a GET: never spends the write limit */
 export function shareQuery(request: ShareRequest): string {
   const params = new URLSearchParams({ format: request.format });
 

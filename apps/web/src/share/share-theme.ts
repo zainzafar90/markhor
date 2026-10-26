@@ -3,7 +3,6 @@ import type { ShareTheme } from "./share-html-style.ts";
 
 export type ThemeRead = { kind: "ok"; theme: ShareTheme } | { kind: "failed"; reason: string };
 
-/* the page's variables the export reads, by role */
 const ROLES: ReadonlyArray<readonly [keyof ShareTheme, string]> = [
   ["bg", "--bg"],
   ["raised", "--bg-raised"],
@@ -16,7 +15,6 @@ const ROLES: ReadonlyArray<readonly [keyof ShareTheme, string]> = [
   ["code", "--code-bg"],
 ];
 
-/* resolve: a variable to the colour the page shows, or null */
 export function readShareTheme(resolve: (variable: string) => string | null): ThemeRead {
   const found: Partial<ShareTheme> = {};
 
@@ -52,7 +50,7 @@ export function readShareTheme(resolve: (variable: string) => string | null): Th
   return { kind: "ok", theme: { bg, raised, subtle, border, text, muted, accent, warn, code } };
 }
 
-/* a hidden probe lets the browser resolve light-dark() */
+/* a probe resolves light-dark() colours */
 export function resolveInPage(doc: Document): (variable: string) => string | null {
   return (variable) => {
     const probe = doc.createElement("span");

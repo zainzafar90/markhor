@@ -5,14 +5,13 @@ export type SaveOutcome =
   | { kind: "cancelled" }
   | { kind: "failed"; message: string };
 
-/* long enough for the browser to finish writing the file */
+/* revoking sooner can cancel the download */
 const REVOKE_AFTER_MS = 60_000;
 
 function asFile(file: ShareFile): File {
   return new File([file.text], file.name, { type: file.mime });
 }
 
-/* the user's own click; nothing is sent anywhere */
 export function downloadShareFile(file: ShareFile): SaveOutcome {
   const url = URL.createObjectURL(new Blob([file.text], { type: file.mime }));
   const link = document.createElement("a");
@@ -25,7 +24,6 @@ export function downloadShareFile(file: ShareFile): SaveOutcome {
   return { kind: "saved" };
 }
 
-/* the system share sheet takes files only where the OS does */
 export function canShareFile(file: ShareFile): boolean {
   return typeof navigator.canShare === "function" && navigator.canShare({ files: [asFile(file)] });
 }

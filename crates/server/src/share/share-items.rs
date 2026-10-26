@@ -18,12 +18,9 @@ pub struct Meta {
     pub model: String,
 }
 
-/* what the blocks cannot say themselves */
 pub struct Facts {
     pub cwd: String,
-    /* imported messages have no receipt */
     pub fallback: Meta,
-    /* command id to the agent that answered it */
     pub metas: HashMap<String, Meta>,
 }
 
@@ -47,7 +44,6 @@ fn is_visible(block: &Block) -> bool {
     }
 }
 
-/* whole turns: the last one runs to the next user message */
 fn selected<'a>(blocks: &'a [Block], request: &ShareRequest) -> Vec<&'a Block> {
     let visible: Vec<&Block> = blocks.iter().filter(|block| is_visible(block)).collect();
     let end = request.to_ordinal.and_then(|to| {
@@ -111,7 +107,6 @@ fn tool_item(block: &Block, facts: &Facts, request: &ShareRequest) -> Option<Sha
     })
 }
 
-/* None: the block does not belong in a shared file */
 fn answer_item(block: &Block, facts: &Facts, request: &ShareRequest) -> Option<ShareItem> {
     let include = request.include;
 

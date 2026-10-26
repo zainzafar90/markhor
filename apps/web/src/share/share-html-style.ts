@@ -10,7 +10,7 @@ export type ShareTheme = {
   code: string;
 };
 
-/* system fonts only: a remote font would be a remote load */
+/* system fonts only: no remote loads */
 export function shareStyle(theme: ShareTheme): string {
   return `:root {
   --bg: ${theme.bg};

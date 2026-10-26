@@ -12,7 +12,6 @@ use crate::op_error::OpError;
 use crate::share::items::{Facts, Meta};
 use crate::store::handle::Store;
 
-/* one read transaction's worth of a chat */
 pub struct ChatSource {
     pub title: String,
     pub blocks: Vec<Block>,

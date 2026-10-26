@@ -1,6 +1,5 @@
 import type { ShareFormat, ShareInclude, ShareRequest } from "../contract/share-contract.ts";
 
-/* ordinals of user messages; null is the chat's own start or end */
 export type ShareRange = { from: number | null; to: number | null };
 
 export type ShareOptions = {
@@ -17,7 +16,6 @@ export const DEFAULT_INCLUDE: ShareInclude = {
   bookmarks: false,
 };
 
-/* "Share from here" starts the range at that turn */
 export function defaultOptions(fromOrdinal: number | null): ShareOptions {
   return {
     format: "markdown",
@@ -26,7 +24,7 @@ export function defaultOptions(fromOrdinal: number | null): ShareOptions {
   };
 }
 
-/* output belongs to the steps: it follows them off and cannot come on alone */
+/* tool output cannot outlive tool steps */
 export function setInclude(
   options: ShareOptions,
   key: keyof ShareInclude,
@@ -49,7 +47,7 @@ export function rangeProblem(range: ShareRange): string | null {
     : null;
 }
 
-/* minutes east of UTC, as the server writes times */
+/* minutes east of UTC */
 export function utcOffsetMinutes(
   now: Date = new Date(),
   zoneBehindMinutes: (at: Date) => number = (at) => at.getTimezoneOffset(),

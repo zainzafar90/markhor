@@ -7,7 +7,6 @@ pub struct Redacted {
     pub hidden: u32,
 }
 
-/* credentials hidden, the home folder shown as ~ */
 pub fn redact_text(text: &str, home: &str) -> Redacted {
     let mut hidden = 0;
     let lines: Vec<String> = text
@@ -39,7 +38,7 @@ fn continues_name(c: char) -> bool {
     c.is_alphanumeric() || matches!(c, '_' | '-' | '.')
 }
 
-/* /Users/zainab is another folder than /Users/zain */
+/* /Users/zainab is not /Users/zain */
 fn tilde(text: &str, home: &str) -> String {
     let home = home.trim_end_matches('/');
 

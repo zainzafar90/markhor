@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { ShareIcon } from "../art/icon.tsx";
 import { useShareStart } from "./share-open.ts";
 
-/* opens the share dialog with the range starting at this turn */
 export function ShareFromHereButton(props: { ordinal: number }): ReactElement | null {
   const start = useShareStart();
 

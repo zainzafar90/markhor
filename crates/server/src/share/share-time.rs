@@ -3,7 +3,6 @@ use jiff::tz::{Offset, TimeZone};
 
 use crate::op_error::OpError;
 
-/* "2026-10-26 09:14" in the reader's zone */
 pub fn local_time(stamp: &str, offset_minutes: i32) -> Result<String, OpError> {
     let at: Timestamp = stamp
         .parse()

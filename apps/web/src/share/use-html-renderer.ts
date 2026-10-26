@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { HtmlRenderer } from "./share-file.ts";
 
-/* the loader is the only door to the page builder and its parser */
+/* the only door to the parser chunk */
 export async function loadHtmlRenderer(): Promise<HtmlRenderer> {
   const module = await import("./share-html.ts");
 
@@ -14,7 +14,6 @@ export type RendererState =
   | { kind: "ready"; render: HtmlRenderer }
   | { kind: "failed"; message: string };
 
-/* loads once, when the HTML format is first wanted */
 export function useHtmlRenderer(wanted: boolean): RendererState {
   const [state, setState] = useState<RendererState>({ kind: "idle" });
 

@@ -5,7 +5,6 @@ import { sessionFor, useEnvironments } from "../environments/environments-contex
 
 export type TurnChoice = { ordinal: number; label: string };
 
-/* a turn per group up to 400 turns; past that each group names its first */
 const SLOTS = 400;
 
 export type TurnChoices =

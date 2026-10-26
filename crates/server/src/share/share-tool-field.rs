@@ -1,4 +1,3 @@
-/* reads a string field from a JSON preview that may be cut short */
 pub fn preview_field(preview: &str, keys: &[&str]) -> Option<String> {
     keys.iter().find_map(|key| field(preview, key))
 }
@@ -15,7 +14,7 @@ fn field(preview: &str, key: &str) -> Option<String> {
         return None;
     }
 
-    /* a cut inside an escape stays as written */
+    /* cut inside an escape: keep as written */
     Some(serde_json::from_str(&format!("\"{text}\"")).unwrap_or_else(|_| text.to_owned()))
 }
 
@@ -34,7 +33,7 @@ fn closing_quote(raw: &str) -> Option<usize> {
     None
 }
 
-/* a path in the chat folder is relative; any other is a bare name */
+/* inside the chat folder: relative, else bare */
 pub fn shown_path(path: &str, cwd: &str) -> String {
     let root = cwd.trim_end_matches('/');
 
@@ -47,7 +46,6 @@ pub fn shown_path(path: &str, cwd: &str) -> String {
     }
 }
 
-/* "Exit code 1", "exit code: 2", "exited with code 3" */
 pub fn exit_code(output: &str) -> Option<u32> {
     let lower = output.to_ascii_lowercase();
 
