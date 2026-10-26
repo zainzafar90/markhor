@@ -19,3 +19,20 @@
 | 13 | 6 | Multiple accounts | T3's way: a config folder per account (CLAUDE_CONFIG_DIR, CODEX_HOME), the CLI's own login fills it; never Zeron's swap of the live login |
 | 14 | 6 | Sharing | File export only (Markdown or HTML, redacted); no links, no public route |
 | 15 | 6 | Spaces | Dropped: projects already cover it. Remove the spaces lane from wave 6. |
+
+## Round 3: picks accepted, review later
+
+Zain accepted these picks on 2026-10-26 and wants to review them later. Treat them as decided; flag any that
+real use proves wrong. Items 16 to 21 are wave 3.
+
+| # | Wave | Question | Decision (review later) |
+|---|---|---|---|
+| 16 | 3 | Idle "This chat" turn-diff end | Stops at the newest finished turn's end, not now |
+| 17 | 3 | Turn-diff `too_large` flag | Whole-file adds and deletes only, for now |
+| 18 | 3 | Client patch cache | Add a cap |
+| 19 | 3 | 200-file "to now" gate | Widen to 250 ms |
+| 20 | 3 | Merge split button | Pick a method, then tap Merge (two taps, GitHub style) |
+| 21 | 3 | Rewind and Fork buttons | Stay on the user's message |
+| 22 | 6 | Shortcuts | Per device |
+| 23 | 6 | ACP agents first | Hermes and Gemini CLI, configured through the CLI |
+| 24 | 6 | Hub routes | One named transfer prefix in `peer-route.rs`, with tests (spaces dropped) |
