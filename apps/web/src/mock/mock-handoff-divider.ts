@@ -1,6 +1,7 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { handoffBlockId } from "../contract/block-ids.ts";
 import type { HandoffFacts } from "../contract/handoff-event-contract.ts";
+import { mockAccountLabel, runKey } from "./mock-handoff-account.ts";
 import { mockBriefFor } from "./mock-handoff-preview.ts";
 import { emit, type MockCommand, type MockConversation, type MockJournal } from "./mock-journal.ts";
 
@@ -20,9 +21,12 @@ function factsOf(chat: MockConversation, journal: MockJournal): HandoffFacts {
     journal.blobs.set(blobId, brief.text);
   }
 
+  const account = mockAccountLabel(journal, chat.account);
+
   return {
     agent: chat.harness,
     model: chat.defaultModel,
+    ...(account === undefined ? {} : { account }),
     switch_kind: pending?.kind ?? "switched",
     brief_tokens: brief.kind === "brief" ? brief.tokens : null,
     brief_blob_id: blobId,
@@ -44,7 +48,7 @@ export function writeMockHandoff(
   const commandId = command.receipt.command_id;
   const facts = factsOf(chat, journal);
 
-  chat.agentRuns = { ...chat.agentRuns, [pending.from.harness]: seenThrough(chat, commandId) };
+  chat.agentRuns = { ...chat.agentRuns, [runKey(pending.from)]: seenThrough(chat, commandId) };
   delete chat.pendingSwitch;
   emit(
     journal,

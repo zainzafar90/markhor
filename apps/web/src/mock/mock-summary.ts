@@ -78,6 +78,7 @@ function summaryOf(
     ...(conversation.pendingSwitch === undefined
       ? {}
       : { pending_switch: conversation.pendingSwitch }),
+    ...(conversation.account === undefined ? {} : { account_id: conversation.account }),
   };
 }
 

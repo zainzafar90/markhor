@@ -1,3 +1,5 @@
+import { accountLabel } from "../accounts/accounts-model.ts";
+import type { AccountView } from "../contract/account-contract.ts";
 import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
@@ -13,4 +15,19 @@ export function agentName(
   }
 
   return SHORT_LABEL[agent.harness];
+}
+
+/* the agent and its account; none: the Default account */
+export function accountName(
+  agent: { harness: Harness; acp_agent?: string; account?: string },
+  acpAgents: readonly AcpAgent[],
+  accounts: readonly AccountView[],
+): string {
+  const name = agentName(agent, acpAgents);
+
+  if (agent.account === undefined) {
+    return name;
+  }
+
+  return `${name} · ${accountLabel(agent.account, accounts)}`;
 }

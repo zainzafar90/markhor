@@ -60,3 +60,8 @@ export function foldersLine(found: FoundFolder): string {
 export function removedLine(folder: string): string {
   return `Removed. Its folder stays at ${folder}.`;
 }
+
+/* a removed account is named as such, never as Default */
+export function accountLabel(id: string, accounts: readonly AccountView[]): string {
+  return accounts.find((each) => each.account_id === id)?.label ?? "removed account";
+}
