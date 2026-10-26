@@ -23,7 +23,7 @@ const READY = /http:\/\/127\.0\.0\.1:\d+\//;
 const VIEWPORT = { width: 1280, height: 800 };
 const MOCK_PAGE = "?mock=1&projects=2";
 
-function freePort(): Promise<number> {
+export function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const probe = createServer();
 
@@ -43,7 +43,7 @@ function freePort(): Promise<number> {
   });
 }
 
-function waitForReady(child: ChildProcess): Promise<void> {
+export function waitForReady(child: ChildProcess): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(
       () => reject(new Error(`vite was not ready in ${START_TIMEOUT_MS} ms`)),
@@ -64,7 +64,7 @@ function waitForReady(child: ChildProcess): Promise<void> {
   });
 }
 
-function stopped(child: ChildProcess): Promise<void> {
+export function stopped(child: ChildProcess): Promise<void> {
   if (child.exitCode !== null || child.signalCode !== null) {
     return Promise.resolve();
   }
