@@ -70,7 +70,7 @@ export function DictationMic(props: {
   draft: ComposerText;
   conversationId: string;
 }): ReactElement | null {
-  const { recognizer, state, controller, combo, showMic } = useDictation(
+  const { recognizer, state, controller, combo, showMic, voiceHasMic } = useDictation(
     props.draft,
     props.conversationId,
   );
@@ -81,7 +81,7 @@ export function DictationMic(props: {
 
   return (
     <>
-      {recognizer !== null && showMic && (
+      {recognizer !== null && showMic && !voiceHasMic && (
         <MicButton controller={controller} view={state.view} combo={combo} />
       )}
       <DictationStrip

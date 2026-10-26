@@ -4,6 +4,8 @@ pub mod claim;
 pub mod files;
 #[path = "attachment-input.rs"]
 pub mod input;
+#[path = "attachment-link.rs"]
+pub mod link;
 #[path = "attachment-row.rs"]
 pub mod row;
 #[path = "attachment-serve.rs"]

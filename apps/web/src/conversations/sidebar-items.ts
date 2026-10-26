@@ -1,3 +1,4 @@
+import type { ChatGroupView } from "../contract/chat-group-contract.ts";
 import type { ChatRow } from "./sidebar-chat-rows.ts";
 import type { ProjectGroup, SectionRows, SidebarGroups, Unreachable } from "./sidebar-groups.ts";
 
@@ -16,7 +17,18 @@ export type FoldKind = "settled" | "snoozed";
 export type SidebarItem =
   | { kind: "heading"; section: "pinned" | "projects" | "chats"; key: string; count: number }
   | { kind: "project"; key: string; group: ProjectGroup; collapsed: boolean }
-  | { kind: "row"; key: string; row: ChatRow; nested: boolean }
+  | { kind: "row"; key: string; row: ChatRow; nested: boolean; inGroup?: true }
+  | {
+      kind: "group";
+      key: string;
+      envKey: string;
+      group: ChatGroupView;
+      count: number;
+      running: number;
+      needsYou: boolean;
+      open: boolean;
+      nested: boolean;
+    }
   | { kind: FoldKind; key: string; section: string; count: number; open: boolean }
   | { kind: "more-projects"; key: string; hidden: number; canLoad: boolean }
   | { kind: "unreachable"; key: string; env: Unreachable }

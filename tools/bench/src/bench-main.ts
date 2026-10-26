@@ -33,6 +33,7 @@ import { previewRun } from "./bench-preview.ts";
 import { prsRun } from "./bench-prs.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { rewindRun } from "./bench-rewind.ts";
+import { fanOutRun } from "./bench-fan-out.ts";
 import { scheduleRun } from "./bench-schedule.ts";
 import { terminalRun } from "./bench-terminal.ts";
 import { voiceRun } from "./bench-voice.ts";
@@ -59,6 +60,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   "pr-review": prReviewRun,
   schedule: scheduleRun,
   terminal: terminalRun,
+  "fan-out": fanOutRun,
   voice: voiceRun,
   preview: previewRun,
 };

@@ -117,7 +117,7 @@ pub fn delete_unclaimed(conn: &Connection, id: AttachmentId) -> Result<bool, OpE
     Ok(changed == 1)
 }
 
-struct Raw {
+pub(crate) struct Raw {
     id: String,
     conversation: String,
     name: String,
@@ -132,7 +132,7 @@ struct Raw {
     as_file: bool,
 }
 
-fn read_raw(row: &Row<'_>) -> rusqlite::Result<Raw> {
+pub(crate) fn read_raw(row: &Row<'_>) -> rusqlite::Result<Raw> {
     Ok(Raw {
         id: row.get(0)?,
         conversation: row.get(1)?,
@@ -149,7 +149,7 @@ fn read_raw(row: &Row<'_>) -> rusqlite::Result<Raw> {
     })
 }
 
-fn into_row(raw: Raw) -> Result<AttachmentRow, OpError> {
+pub(crate) fn into_row(raw: Raw) -> Result<AttachmentRow, OpError> {
     let state = match raw.state.as_str() {
         "uploading" => UploadState::Uploading,
         "ready" => UploadState::Ready,

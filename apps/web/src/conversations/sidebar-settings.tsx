@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { lazy, Suspense, type ReactElement } from "react";
 
 import type { Harness } from "../contract/harness-contract.ts";
 import { DictationSettingsPanel } from "../dictation/dictation-settings-panel.tsx";
@@ -11,6 +11,12 @@ import { NotifyToggle } from "../notifications/notify-toggle.tsx";
 import { PushToggle } from "../push/push-toggle.tsx";
 import { ThemePicker } from "../theme/theme-picker.tsx";
 import { TimelineToggle } from "../timeline/timeline-toggle.tsx";
+
+const VoiceModeSettingsPanel = lazy(() =>
+  import("../voice/voice-mode-settings-panel.tsx").then((module) => ({
+    default: module.VoiceModeSettingsPanel,
+  })),
+);
 
 function AgentLine(props: { picker: Picker }): ReactElement | null {
   const { picker } = props;
@@ -44,6 +50,9 @@ export function SidebarSettings(props: {
       <MathToggle />
       <EditorSettings />
       <DictationSettingsPanel />
+      <Suspense fallback={null}>
+        <VoiceModeSettingsPanel />
+      </Suspense>
       <EnvironmentSettings onOpenWorktrees={props.onOpenWorktrees} />
     </section>
   );

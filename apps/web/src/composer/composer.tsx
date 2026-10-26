@@ -9,6 +9,9 @@ import type { AgentControls } from "../contract/agent-controls-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import { firstFailure, useChatControls } from "../controls/use-chat-controls.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { FanOutContext } from "../fan-out/fan-out-context.tsx";
+import { FanOutStrip } from "../fan-out/fan-out-strip.tsx";
+import { useFanOut } from "../fan-out/use-fan-out.ts";
 import { DictationMic } from "../dictation/dictation-mic.tsx";
 import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
@@ -50,12 +53,21 @@ export function Composer(props: {
   const tiles = useStagedTiles(props.conversationId);
   const intake = useAttachmentIntake(props.conversationId, input);
   const [imagesAsFiles, setImagesAsFiles] = useState(false);
+  const fanOut = useFanOut({
+    store: props.store,
+    conversationId: props.conversationId,
+    harness: props.harness,
+    chat,
+    controls,
+    summary: props.workspace.summary,
+  });
   const submit = useComposerSubmit({
     store: props.store,
     harness: props.harness,
     draft,
     model: chat.send,
     imagesAsFiles,
+    fanOut: fanOut.sender,
   });
   const menu = useComposerMenu({
     draft,
@@ -93,80 +105,83 @@ export function Composer(props: {
   }
 
   return (
-    <form
-      ref={form}
-      className={intake.dragging ? "composer composer-dropping" : "composer"}
-      data-testid="composer"
-      onSubmit={send}
-      onMouseDown={focusInput}
-      {...intake.drop}
-    >
-      <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
-      <ReplyCommentTray conversationId={props.conversationId} />
-      <AttachmentStrip conversationId={props.conversationId} tiles={tiles} />
-      <label htmlFor={inputId} className="visually-hidden">
-        Message
-      </label>
-      <textarea
-        ref={input}
-        id={inputId}
-        className="composer-input"
-        rows={1}
-        placeholder={
-          activeRunId
-            ? "Queue a follow-up…"
-            : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
-        }
-        value={text}
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={menu.open}
-        aria-controls={menu.open ? menu.listId : undefined}
-        aria-activedescendant={menu.open ? menu.optionId(menu.active) : undefined}
-        onChange={handlers.onChange}
-        onSelect={handlers.onSelect}
-        onFocus={handlers.onFocus}
-        onBlur={handlers.onBlur}
-        onCompositionStart={handlers.onCompositionStart}
-        onCompositionEnd={handlers.onCompositionEnd}
-        onPaste={intake.onPaste}
-        onKeyDown={(event) => {
-          intake.onKeyDown(event);
-          onKeyDown(event);
-        }}
-      />
-      <DictationMic draft={draft} conversationId={props.conversationId} />
-      {menu.visible && <ComposerMenuPopover menu={menu} anchor={form} />}
-      <ImagesNote tiles={tiles} asFiles={imagesAsFiles} onAsFiles={setImagesAsFiles} />
-      <SteerNotice
-        state={submit.steer.state}
-        onSendAsNew={submit.sendAsNew}
-        onDismiss={submit.steer.clear}
-      />
-      {shownError !== null && (
-        <p role="alert" className="message-error composer-error">
-          {shownError}
+    <FanOutContext.Provider value={fanOut}>
+      <form
+        ref={form}
+        className={intake.dragging ? "composer composer-dropping" : "composer"}
+        data-testid="composer"
+        onSubmit={send}
+        onMouseDown={focusInput}
+        {...intake.drop}
+      >
+        <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
+        <ReplyCommentTray conversationId={props.conversationId} />
+        <FanOutStrip />
+        <AttachmentStrip conversationId={props.conversationId} tiles={tiles} />
+        <label htmlFor={inputId} className="visually-hidden">
+          Message
+        </label>
+        <textarea
+          ref={input}
+          id={inputId}
+          className="composer-input"
+          rows={1}
+          placeholder={
+            activeRunId
+              ? "Queue a follow-up…"
+              : `Message ${props.harness ? HARNESS_LABEL[props.harness] : "the agent"}…`
+          }
+          value={text}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={menu.open}
+          aria-controls={menu.open ? menu.listId : undefined}
+          aria-activedescendant={menu.open ? menu.optionId(menu.active) : undefined}
+          onChange={handlers.onChange}
+          onSelect={handlers.onSelect}
+          onFocus={handlers.onFocus}
+          onBlur={handlers.onBlur}
+          onCompositionStart={handlers.onCompositionStart}
+          onCompositionEnd={handlers.onCompositionEnd}
+          onPaste={intake.onPaste}
+          onKeyDown={(event) => {
+            intake.onKeyDown(event);
+            onKeyDown(event);
+          }}
+        />
+        <DictationMic draft={draft} conversationId={props.conversationId} />
+        {menu.visible && <ComposerMenuPopover menu={menu} anchor={form} />}
+        <ImagesNote tiles={tiles} asFiles={imagesAsFiles} onAsFiles={setImagesAsFiles} />
+        <SteerNotice
+          state={submit.steer.state}
+          onSendAsNew={submit.sendAsNew}
+          onDismiss={submit.steer.clear}
+        />
+        {shownError !== null && (
+          <p role="alert" className="message-error composer-error">
+            {shownError}
+          </p>
+        )}
+        <p role="status" className="composer-notice">
+          {stash.stash.notice ?? intake.notice ?? submit.waiting}
         </p>
-      )}
-      <p role="status" className="composer-notice">
-        {stash.stash.notice ?? intake.notice ?? submit.waiting}
-      </p>
-      <ComposerBar
-        store={props.store}
-        conversationId={props.conversationId}
-        harness={props.harness}
-        defaultModel={props.defaultModel}
-        workspace={props.workspace}
-        chat={chat}
-        controls={controls}
-        draft={draft}
-        history={history}
-        stash={stash}
-        submit={submit}
-        running={activeRunId !== null}
-        onFiles={intake.add}
-        onNotice={intake.notify}
-      />
-    </form>
+        <ComposerBar
+          store={props.store}
+          conversationId={props.conversationId}
+          harness={props.harness}
+          defaultModel={props.defaultModel}
+          workspace={props.workspace}
+          chat={chat}
+          controls={controls}
+          draft={draft}
+          history={history}
+          stash={stash}
+          submit={submit}
+          running={activeRunId !== null}
+          onFiles={intake.add}
+          onNotice={intake.notify}
+        />
+      </form>
+    </FanOutContext.Provider>
   );
 }

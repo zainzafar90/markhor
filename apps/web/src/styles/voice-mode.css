@@ -1,0 +1,49 @@
+.icon-button.voice-mode-on {
+  background: var(--tone-red-bg);
+  color: var(--tone-red);
+}
+
+.icon-button.voice-mode-blocked {
+  opacity: 0.5;
+}
+
+.voice-mode-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 var(--space-3) var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+}
+
+.voice-mode-words {
+  padding: var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-xl);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.voice-mode-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.voice-mode-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.voice-mode-bar .dictation-strip {
+  padding-inline: 0;
+}

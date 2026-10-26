@@ -4,6 +4,7 @@ import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { isSendable, isUploading } from "../attachments/attachment-tile.ts";
 import { useStagedTiles } from "../attachments/use-staged-tiles.ts";
 import type { Harness } from "../contract/harness-contract.ts";
+import type { FanOutSender } from "../fan-out/fan-out-sender.ts";
 import { foldComments, sendTooLong } from "../reply-comments/reply-comment-format.ts";
 import {
   registerCommentSender,
@@ -42,6 +43,7 @@ export function useComposerSubmit(input: {
   draft: ComposerText;
   model: string | null;
   imagesAsFiles: boolean;
+  fanOut: FanOutSender;
 }): ComposerSubmit {
   const session = useAppSession();
   const { environment, connection } = useSyncSnapshot();
@@ -70,7 +72,13 @@ export function useComposerSubmit(input: {
     },
   });
   const hasContent = draft.text.trim() !== "" || comments.length > 0 || sendable.length > 0;
-  const canSend = hasContent && environment !== null && (!uploading || offline);
+  const { fanOut } = input;
+  const canSend =
+    hasContent &&
+    environment !== null &&
+    (!uploading || offline) &&
+    !fanOut.sending &&
+    fanOut.blocked === null;
 
   function queue(): void {
     if (!canSend) {
@@ -83,16 +91,30 @@ export function useComposerSubmit(input: {
     }
 
     const images = sendable.some((tile) => tile.kind === "image");
-    const result = sendChatMessage(session, store, text, input.model, {
+    const extras = {
       attachments: sendable.map((tile) => tile.id),
       images_as_files: input.imagesAsFiles && images,
-    });
+    };
+
+    if (fanOut.armed) {
+      fanOut.send(
+        { text, attachments: extras.attachments, imagesAsFiles: extras.images_as_files },
+        finishSend,
+      );
+      return;
+    }
+
+    const result = sendChatMessage(session, store, text, input.model, extras);
 
     if (result.kind === "failed") {
       setError(result.message);
       return;
     }
 
+    finishSend();
+  }
+
+  function finishSend(): void {
     session.staging.take(conversationId);
     draft.set("");
     replyTray.clear(conversationId);
@@ -113,7 +135,7 @@ export function useComposerSubmit(input: {
 
   const result: ComposerSubmit = {
     canSend,
-    waiting: uploading && !offline ? "Send waits for the uploads to finish." : null,
+    waiting: uploading && !offline ? "Send waits for the uploads to finish." : fanOut.blocked,
     error,
     mode,
     setting,

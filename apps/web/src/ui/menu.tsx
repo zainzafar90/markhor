@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import { useFollowAnchor } from "./menu-follow-anchor.ts";
-import { MenuRow, type MenuRowItem } from "./menu-row.tsx";
+import { MenuRow, pickedAction, type MenuRowItem } from "./menu-row.tsx";
 import { placeElement, type Align } from "./placement.ts";
 import { isRovingKey, rovingIndex, typeaheadIndex } from "./roving-keys.ts";
 import { useMenuExit } from "./use-menu-exit.ts";
@@ -148,13 +148,13 @@ export function Menu(props: {
           onFocus={() => {
             focusedId.current = item.id;
           }}
-          onPick={() => {
+          onPick={(shift) => {
             if (item.disabled || closing.current) {
               return;
             }
 
             close(false);
-            item.run();
+            pickedAction(item, shift)();
           }}
         />
       ))}

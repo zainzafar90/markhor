@@ -62,6 +62,7 @@ pub enum ErrorCode {
     /* unknown outcome; read the PR first */
     GhTimeout,
     FileConflict,
+    GroupIdConflict,
     /* the device or bind mode forbids terminals */
     TerminalOff,
     TerminalLimit,
@@ -99,6 +100,7 @@ impl ErrorCode {
             | Self::RewindStale
             | Self::PrHeadMoved
             | Self::FileConflict
+            | Self::GroupIdConflict
             | Self::TerminalLimit
             | Self::PreviewLimit => 409,
             Self::Unsupported
