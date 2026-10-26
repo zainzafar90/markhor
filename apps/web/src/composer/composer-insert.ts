@@ -1,6 +1,33 @@
-import { readDraft, writeDraft } from "./composer-draft.ts";
+import { persistDraft, readDraft, writeDraft } from "./composer-draft.ts";
 
 type Inserter = (snippet: string) => void;
+type Change = (text: string) => string;
+type Updater = (change: Change) => void;
+
+/* the mounted composer per chat, for edits to its whole text */
+const updaters = new Map<string, Updater>();
+
+export function registerUpdater(conversationId: string, update: Updater): () => void {
+  updaters.set(conversationId, update);
+
+  return () => {
+    if (updaters.get(conversationId) === update) {
+      updaters.delete(conversationId);
+    }
+  };
+}
+
+/* no composer open: the saved draft takes it; a storage failure throws */
+export function updateComposer(conversationId: string, change: Change): void {
+  const update = updaters.get(conversationId);
+
+  if (update) {
+    update(change);
+    return;
+  }
+
+  persistDraft(conversationId, change(readDraft(conversationId)));
+}
 
 /* the mounted composer per chat */
 const inserters = new Map<string, Inserter>();
