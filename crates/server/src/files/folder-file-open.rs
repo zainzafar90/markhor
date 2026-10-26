@@ -5,6 +5,7 @@ use std::path::{Component, Path, PathBuf};
 use zenro_contract::reply::ErrorCode;
 
 use crate::files::write_fd::Dir;
+use crate::files::write_path::descend_all;
 use crate::op_error::OpError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,13 +68,7 @@ fn walk_open(root: &Dir, resolved: &Path) -> Result<File, OpError> {
     let Some(name) = parts.pop() else {
         return Err(OpError::invalid("that path is not a regular file"));
     };
-    let mut dir: Option<Dir> = None;
-
-    for part in parts {
-        let next = dir.as_ref().unwrap_or(root).descend(part, false);
-
-        dir = Some(next.map_err(moved)?);
-    }
+    let dir = descend_all(root, &parts, false).map_err(moved)?;
 
     dir.as_ref().unwrap_or(root).open_read(name).map_err(moved)
 }
