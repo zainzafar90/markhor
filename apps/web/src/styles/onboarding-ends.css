@@ -1,0 +1,110 @@
+.onboarding-logo,
+.onboarding-check {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-5);
+}
+
+.onboarding-logo {
+  padding: var(--space-3);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  color: var(--text);
+}
+
+.onboarding-check {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-tint) 16%, transparent);
+  color: var(--accent-tint);
+}
+
+.onboarding-check .code-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.onboarding-footer {
+  flex: none;
+  padding-top: var(--space-6);
+  animation: onboarding-fade var(--motion-step) var(--ease-enter) both;
+}
+
+.onboarding-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* the label, not its pad, sits on the content edge */
+.onboarding-actions > .button.quiet:first-child {
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+
+.onboarding-actions-end {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* holds its height, so the buttons stay put */
+.onboarding-reason {
+  min-height: 20px;
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-align: right;
+}
+
+.onboarding-finish {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 320px);
+  margin-top: 28px;
+}
+
+.onboarding-wide {
+  width: 100%;
+  height: 36px;
+}
+
+.onboarding-resume {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 50;
+  box-shadow: var(--shadow-raised);
+}
+
+@keyframes onboarding-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes onboarding-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes onboarding-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 640px) {
+  .onboarding-footer {
+    position: sticky;
+    bottom: 0;
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+}
