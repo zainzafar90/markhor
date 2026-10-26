@@ -1,12 +1,65 @@
 use std::time::Duration;
 
+use tokio::task::JoinHandle;
+
+use crate::scripts::runner::ScriptRunner;
+use crate::server_drains::Drains;
 use crate::server_start::RunningServer;
+use crate::terminal::registry::Terminals;
+use crate::warm::chats::WarmChats;
+use std::sync::Arc;
 
 const RUN_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 const WARM_DRAIN_TIMEOUT: Duration = Duration::from_secs(15);
 const SCRIPT_DRAIN_TIMEOUT: Duration = Duration::from_secs(30);
 const TERMINAL_DRAIN_TIMEOUT: Duration = Duration::from_secs(20);
+
+/* every task shutdown waits for or stops */
+pub struct ServerTasks {
+    pub serve: JoinHandle<std::io::Result<()>>,
+    pub agent_tools: JoinHandle<std::io::Result<()>>,
+    pub schedule_loop: JoinHandle<()>,
+    pub scheduler: JoinHandle<()>,
+    pub reconcile: JoinHandle<()>,
+    pub worktrees: JoinHandle<()>,
+    pub scripts: ScriptRunner,
+    pub terminals: Terminals,
+    pub reaper: JoinHandle<()>,
+    pub warm: Arc<WarmChats>,
+}
+
+pub fn shutdown_drains(tasks: ServerTasks) -> Drains {
+    let (scripts, terminals, warm) = (tasks.scripts, tasks.terminals, tasks.warm);
+
+    Drains::default()
+        .drain_task("http connections", HTTP_DRAIN_TIMEOUT, tasks.serve)
+        .drain_task(
+            "agent tool connections",
+            HTTP_DRAIN_TIMEOUT,
+            tasks.agent_tools,
+        )
+        .drain_task("schedule loop", HTTP_DRAIN_TIMEOUT, tasks.schedule_loop)
+        .abort(&tasks.scheduler)
+        .abort(&tasks.reconcile)
+        .abort(&tasks.worktrees)
+        .drain(
+            "scripts; parent-death cleanup remains armed",
+            SCRIPT_DRAIN_TIMEOUT,
+            async move { scripts.drain().await },
+        )
+        .drain(
+            "terminals; boot sweeps their groups",
+            TERMINAL_DRAIN_TIMEOUT,
+            async move { terminals.drain().await },
+        )
+        .drain_task("warm reaper", WARM_DRAIN_TIMEOUT, tasks.reaper)
+        .drain(
+            "warm agents; boot will stop them",
+            WARM_DRAIN_TIMEOUT,
+            async move { warm.drain().await },
+        )
+}
 
 impl RunningServer {
     pub fn token(&self) -> &str {
@@ -39,47 +92,6 @@ impl RunningServer {
             );
         }
 
-        if tokio::time::timeout(HTTP_DRAIN_TIMEOUT, self.serve)
-            .await
-            .is_err()
-        {
-            tracing::warn!("http connections did not drain in time");
-        }
-
-        if tokio::time::timeout(HTTP_DRAIN_TIMEOUT, self.agent_tools)
-            .await
-            .is_err()
-        {
-            tracing::warn!("agent tool connections did not drain in time");
-        }
-
-        self.scheduler.abort();
-        self.reconcile.abort();
-        self.worktrees.abort();
-
-        if tokio::time::timeout(SCRIPT_DRAIN_TIMEOUT, self.scripts.drain())
-            .await
-            .is_err()
-        {
-            tracing::warn!("scripts did not stop in time; parent-death cleanup remains armed");
-        }
-
-        if tokio::time::timeout(TERMINAL_DRAIN_TIMEOUT, self.terminals.drain())
-            .await
-            .is_err()
-        {
-            tracing::warn!("terminals did not stop in time; boot sweeps their groups");
-        }
-
-        if self.reaper.await.is_err() {
-            tracing::warn!("warm reaper ended abnormally");
-        }
-
-        if tokio::time::timeout(WARM_DRAIN_TIMEOUT, self.warm.drain())
-            .await
-            .is_err()
-        {
-            tracing::warn!("warm agents did not stop in time; boot will stop them");
-        }
+        self.drains.run().await;
     }
 }

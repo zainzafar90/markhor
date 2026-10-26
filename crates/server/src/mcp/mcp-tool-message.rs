@@ -1,9 +1,10 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use zenro_contract::command::{CommandKind, SubmitCommand};
 use zenro_contract::ids::CommandId;
 
 use crate::command::submit::accept;
+use crate::command::text::text_command;
 use crate::command::wake::wake;
 use crate::mcp::child_turn::active_run;
 use crate::mcp::children::require_own_child;
@@ -29,20 +30,6 @@ struct StopArgs {
     chat_id: String,
 }
 
-fn command(command_id: CommandId, kind: CommandKind, text: String) -> SubmitCommand {
-    SubmitCommand {
-        command_id,
-        kind,
-        text,
-        settings: CommandSettings::default(),
-        expected_run_id: None,
-        expected_environment_id: None,
-        attachments: Vec::new(),
-        images_as_files: false,
-    }
-}
-
-/* a queued message: the child's own mode and approvals still apply */
 pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
     let args: SendArgs = parse_args(args)?;
     let chat = parse_chat(&args.chat_id)?;
@@ -51,7 +38,7 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     check_text("text", &args.text)?;
 
     let parent = scope.conversation_id;
-    let body = command(
+    let body = text_command(
         message_id(parent, chat, &args.key),
         CommandKind::QueueNext,
         args.text,
@@ -82,7 +69,6 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     ))
 }
 
-/* the child's own interrupt; nothing else about it changes */
 pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
     let args: StopArgs = parse_args(args)?;
     let chat = parse_chat(&args.chat_id)?;
@@ -100,7 +86,7 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
                     .ok_or_else(|| OpError::invalid("nothing is running in that chat"))?;
                 let body = SubmitCommand {
                     expected_run_id: Some(run),
-                    ..command(
+                    ..text_command(
                         CommandId(uuid::Uuid::now_v7()),
                         CommandKind::Interrupt,
                         String::new(),

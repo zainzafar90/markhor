@@ -110,81 +110,35 @@ pub fn signal_group(pgid: libc::pid_t, signal: libc::c_int) -> Result<bool, Stri
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use std::os::unix::process::CommandExt;
+/* background children die with their script */
+pub async fn end_group(group: Option<u32>) -> Result<(), String> {
+    let pgid = group
+        .and_then(|id| libc::pid_t::try_from(id).ok())
+        .filter(|id| *id > 1);
 
-    use super::*;
+    let Some(pgid) = pgid else {
+        return Ok(());
+    };
 
-    /* a group that ignores SIGTERM */
-    fn stubborn_group() -> (std::process::Child, u32, String) {
-        let child = std::process::Command::new("sh")
-            .args(["-c", "trap '' TERM; while :; do sleep 1; done"])
-            .process_group(0)
-            .spawn()
-            .unwrap();
-        let pid = child.id();
-
-        std::thread::sleep(Duration::from_millis(100));
-
-        let marker = read_start_marker(pid).unwrap().unwrap();
-
-        (child, pid, marker)
+    if !signal_group(pgid, libc::SIGTERM)? {
+        return Ok(());
     }
 
-    #[test]
-    fn a_group_replaced_during_the_grace_is_never_killed() {
-        let (mut child, pid, marker) = stubborn_group();
-        let mut checks = 0;
+    let deadline = tokio::time::Instant::now() + TERM_GRACE;
 
-        let stopped = stop_owned(pid as libc::pid_t, Duration::from_millis(300), || {
-            checks += 1;
+    while tokio::time::Instant::now() < deadline {
+        if !group_alive(pgid)? {
+            return Ok(());
+        }
 
-            match checks {
-                1 => leader(pid, &marker),
-                _ => leader(pid, "a replacement's start time"),
-            }
-        });
-        let survived = child.try_wait().unwrap().is_none();
-
-        child.kill().unwrap();
-        child.wait().unwrap();
-
-        assert_eq!(stopped, Ok(Leftover::Terminated));
-        assert!(survived, "a replacement group got SIGKILL");
+        tokio::time::sleep(POLL).await;
     }
 
-    #[test]
-    fn a_group_whose_leader_is_gone_is_left_alone_as_unverified() {
-        let mut leader = std::process::Command::new("sh")
-            .args(["-c", "sleep 30 & exit 0"])
-            .process_group(0)
-            .spawn()
-            .unwrap();
-        let pgid = leader.id() as libc::pid_t;
+    signal_group(pgid, libc::SIGKILL)?;
 
-        leader.wait().unwrap();
-
-        let stopped = stop_owned(pgid, Duration::from_millis(100), || Ok(Leader::Gone));
-        let member_alive = group_alive(pgid);
-
-        /* SAFETY: our own test group */
-        unsafe { libc::killpg(pgid, libc::SIGKILL) };
-
-        assert_eq!(stopped, Ok(Leftover::Orphaned));
-        assert_eq!(member_alive, Ok(true), "an unverified group was signalled");
-    }
-
-    #[test]
-    fn a_stubborn_group_still_ours_is_killed_after_the_grace() {
-        let (mut child, pid, marker) = stubborn_group();
-
-        let stopped = stop_owned(pid as libc::pid_t, Duration::from_millis(300), || {
-            leader(pid, &marker)
-        });
-
-        child.wait().unwrap();
-
-        assert_eq!(stopped, Ok(Leftover::Killed));
-    }
+    Ok(())
 }
+
+#[cfg(test)]
+#[path = "process-stop-tests.rs"]
+mod tests;

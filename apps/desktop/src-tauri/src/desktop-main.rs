@@ -18,6 +18,11 @@ mod platform {
     pub mod wake;
 }
 
+mod sync {
+    #[path = "poison-lock.rs"]
+    pub mod poison_lock;
+}
+
 mod server {
     #[path = "server-choice.rs"]
     pub mod choice;

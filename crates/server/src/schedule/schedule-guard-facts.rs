@@ -53,9 +53,10 @@ pub fn chat_facts(
 pub fn last_ended_signed_out(conn: &Connection, harness: Harness) -> Result<bool, OpError> {
     let reason: Option<Option<String>> = conn
         .query_row(
-            "SELECT json_extract(j.envelope, '$.data.reason') FROM journal j
-             JOIN conversations c ON c.conversation_id = j.conversation_id
-             WHERE j.type = 'run.ended' AND c.harness = ?1 ORDER BY j.seq DESC LIMIT 1",
+            "SELECT json_extract(envelope, '$.data.reason') FROM journal WHERE seq =
+                (SELECT MAX(j.seq) FROM journal j
+                 JOIN conversations c ON c.conversation_id = j.conversation_id
+                 WHERE j.type = 'run.ended' AND c.harness = ?1)",
             [harness.as_str()],
             |row| row.get(0),
         )

@@ -25,7 +25,7 @@ pub async fn keep_group_chat(
             let Some(stored) = find_group(tx, group)? else {
                 return Err(OpError::not_found("group not found"));
             };
-            let Some(view) = group_view(tx, group, false)? else {
+            let Some(view) = group_view(tx, group)? else {
                 return Err(OpError::not_found("group not found"));
             };
             let started = |member: &&zenro_contract::chat_group::GroupMemberView| {

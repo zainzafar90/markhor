@@ -1,24 +1,18 @@
-use sha2::{Digest, Sha256};
-use uuid::{Builder, Uuid};
+use uuid::Uuid;
 use zenro_contract::ids::{CommandId, ConversationId, ScheduleTaskId};
+
+use crate::command::derived_id::uuid_from_digest;
 
 /* same task and due time, same ids */
 fn derive(purpose: &str, task_id: ScheduleTaskId, due_at: i64) -> Uuid {
-    let mut hasher = Sha256::new();
-
-    hasher.update(b"zenro.schedule.v1");
-    hasher.update(purpose.as_bytes());
-    hasher.update(task_id.0.as_bytes());
-    hasher.update(due_at.to_be_bytes());
-
-    let digest = hasher.finalize();
-    let mut bytes = [0_u8; 16];
-
-    for (slot, byte) in bytes.iter_mut().zip(digest.iter()) {
-        *slot = *byte;
-    }
-
-    Builder::from_custom_bytes(bytes).into_uuid()
+    uuid_from_digest(
+        b"zenro.schedule.v1",
+        &[
+            purpose.as_bytes(),
+            task_id.0.as_bytes(),
+            &due_at.to_be_bytes(),
+        ],
+    )
 }
 
 pub fn run_command_id(task_id: ScheduleTaskId, due_at: i64) -> CommandId {
@@ -59,5 +53,17 @@ mod tests {
         let chat = run_conversation_id(task(1), 1_000);
 
         assert_ne!(command.0, chat.0);
+    }
+
+    #[test]
+    fn ids_are_the_ones_earlier_versions_derived() {
+        assert_eq!(
+            run_command_id(task(1), 1_000).0.to_string(),
+            "82102da4-3fab-8bba-b1b8-ba64991569de"
+        );
+        assert_eq!(
+            run_conversation_id(task(1), 1_000).0.to_string(),
+            "0fbaab19-b830-8300-9884-946439e9c111"
+        );
     }
 }

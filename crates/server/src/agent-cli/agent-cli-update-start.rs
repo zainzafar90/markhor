@@ -6,7 +6,7 @@ use zenro_contract::harness::Harness;
 use zenro_contract::reply::ErrorCode;
 
 use crate::agent_cli::busy::{busy_message, chats_running};
-use crate::agent_cli::find::{Located, locate};
+use crate::agent_cli::find::{Located, locate_blocking};
 use crate::agent_cli::probe::read_version;
 use crate::agent_cli::spec::{CliSpec, spec_of};
 use crate::agent_cli::state::AgentCli;
@@ -24,7 +24,7 @@ impl AgentCli {
     pub async fn start_update(self: &Arc<Self>, harness: Harness) -> Result<Started, OpError> {
         let spec =
             spec_of(harness).ok_or_else(|| OpError::invalid("Zenro does not update that agent"))?;
-        let binary = installed_binary(spec, self)?;
+        let binary = installed_binary(spec, self).await?;
         let from = version_before(spec, self, &binary).await;
         let started_at = self.store.read(|conn| now(conn)).await?;
 
@@ -88,8 +88,12 @@ async fn version_before(spec: &CliSpec, agent_cli: &AgentCli, binary: &Path) -> 
     }
 }
 
-fn installed_binary(spec: &CliSpec, agent_cli: &AgentCli) -> Result<PathBuf, OpError> {
-    match locate(spec, &agent_cli.config) {
+async fn installed_binary(spec: &CliSpec, agent_cli: &AgentCli) -> Result<PathBuf, OpError> {
+    let located = locate_blocking(spec, &agent_cli.config)
+        .await
+        .map_err(OpError::Persistence)?;
+
+    match located {
         Located::OnPath(binary) => Ok(binary),
         Located::OffPath(found) => Err(OpError::rejected(
             ErrorCode::NotFound,

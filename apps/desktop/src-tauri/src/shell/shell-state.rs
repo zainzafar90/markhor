@@ -5,6 +5,7 @@ use reqwest::Client;
 use serde::Serialize;
 
 use crate::server::choice::{Candidate, Tried};
+use crate::sync::poison_lock::lock;
 use crate::tracker::counts::Counts;
 use crate::tracker::run::Tracker;
 use crate::tray::state::{Link, TrayState};
@@ -77,11 +78,8 @@ impl Shell {
         }
     }
 
-    /* a poisoned lock still holds usable state */
     pub fn lock(&self) -> MutexGuard<'_, Inner> {
-        self.inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        lock(&self.inner)
     }
 
     pub fn server_origin(&self) -> Option<String> {

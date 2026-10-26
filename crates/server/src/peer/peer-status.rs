@@ -6,7 +6,7 @@ use axum::body::Body;
 use axum::extract::State;
 use axum::http::{Request, StatusCode, header};
 use zenro_contract::peer::{PeerInfo, PeerList, PeerStatus};
-use zenro_contract::reply::{EnvironmentInfo, ErrorCode};
+use zenro_contract::reply::EnvironmentInfo;
 
 use crate::http::error::ApiError;
 use crate::peer::client::PeerClient;
@@ -21,7 +21,7 @@ pub async fn get_peers(State(app): State<Arc<App>>) -> Result<Json<PeerList>, Ap
     let env = app.environment_id();
     let peers = load_peers(&app.data_dir).map_err(|error| {
         tracing::error!(%error, "cannot read peers");
-        ApiError::new(Some(env), ErrorCode::PersistenceFailed, "cannot read peers")
+        ApiError::persistence(env, "cannot read peers")
     })?;
     let probes = peers.iter().map(|peer| probe(&app.peer_client, peer));
     let peers = futures::future::join_all(probes).await;

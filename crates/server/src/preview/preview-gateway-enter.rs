@@ -4,7 +4,7 @@ use std::time::Instant;
 use axum::body::Body;
 use axum::http::{HeaderMap, Method, Request, Response, header};
 
-use crate::preview::access::{AccessError, Session, TICKET_HEX_LEN};
+use crate::preview::access::{Session, TICKET_HEX_LEN};
 use crate::preview::cookie::{cookie_value, session_cookie, slot_cookie_name};
 use crate::preview::gateway_pages::{signed_in, signed_out, unavailable};
 use crate::preview::slot::SlotShared;
@@ -59,18 +59,13 @@ pub fn enter<B>(shared: &Arc<SlotShared>, request: &Request<B>) -> Response<Body
     }
 }
 
-pub fn session_of(
-    shared: &SlotShared,
-    headers: &HeaderMap,
-) -> Result<Option<Session>, AccessError> {
+pub fn session_of(shared: &SlotShared, headers: &HeaderMap) -> Option<Session> {
     let values: Vec<&str> = headers
         .get_all(header::COOKIE)
         .iter()
         .filter_map(|value| value.to_str().ok())
         .collect();
-    let Some(cookie) = cookie_value(&values, &slot_cookie_name(shared.gateway_port)) else {
-        return Ok(None);
-    };
+    let cookie = cookie_value(&values, &slot_cookie_name(shared.gateway_port))?;
 
     shared.access.session(&cookie, Instant::now())
 }
