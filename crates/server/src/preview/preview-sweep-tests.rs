@@ -65,3 +65,44 @@ async fn a_dev_server_process_that_exits_marks_its_slot_stopped() {
     assert_eq!(opened.slot.state, SlotState::Running);
     assert_eq!(slots[0].state, SlotState::Stopped);
 }
+
+#[tokio::test]
+async fn a_live_process_that_no_longer_holds_the_port_stops_the_slot() {
+    let up = Upstream::start(|_| ok("", "x")).await;
+    let rig = Rig::new();
+    let mut child = std::process::Command::new("sleep")
+        .arg("30")
+        .spawn()
+        .unwrap();
+    let opened = rig
+        .previews
+        .open(rig.chat, found(&up, child.id()))
+        .await
+        .unwrap();
+    let cookie = rig.sign_in(&opened.slot, None, "/").await;
+
+    rig.previews.sweep().await;
+
+    let slots = rig.previews.list(rig.chat).await;
+    let reply = raw(opened.slot.gateway_port, &get("/", Some(&cookie))).await;
+
+    child.kill().unwrap();
+    child.wait().unwrap();
+    assert_eq!(slots[0].state, SlotState::Stopped);
+    assert_eq!(reply.status, 502);
+    assert!(up.heads().is_empty());
+}
+
+#[tokio::test]
+async fn a_process_that_still_holds_its_port_keeps_its_slot() {
+    let up = Upstream::start(|_| ok("", "x")).await;
+    let rig = Rig::new();
+
+    rig.open(&up).await;
+    rig.previews.sweep().await;
+
+    assert_eq!(
+        rig.previews.list(rig.chat).await[0].state,
+        SlotState::Running
+    );
+}

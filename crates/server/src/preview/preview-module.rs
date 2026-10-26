@@ -50,6 +50,8 @@ pub mod scan_table;
 pub mod slot;
 #[path = "preview-sweep.rs"]
 pub mod sweep;
+#[path = "preview-sweep-ports.rs"]
+mod sweep_ports;
 #[path = "preview-target.rs"]
 pub mod target;
 
