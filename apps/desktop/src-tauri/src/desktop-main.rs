@@ -8,6 +8,12 @@ mod platform {
     pub mod notify;
     #[path = "global-shortcut.rs"]
     pub mod shortcut;
+    #[path = "speech-out.rs"]
+    pub mod speech_out;
+    #[path = "speech-out-commands.rs"]
+    pub mod speech_out_commands;
+    #[path = "speech-out-voice.rs"]
+    pub mod speech_voice;
     #[path = "wake-observer.rs"]
     pub mod wake;
 }
