@@ -63,7 +63,7 @@ pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<b
 
 async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
     let ready = ctx.store.read(|conn| ready_conversations(conn)).await?;
-    let ready = without_updating(&ctx.agent_cli, ready).await?;
+    let ready = without_updating(&ctx.agent_cli, ready);
 
     if ready.is_empty() {
         return Ok(());
