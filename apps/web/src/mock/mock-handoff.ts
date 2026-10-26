@@ -1,10 +1,8 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { HandoffApi } from "../handoff/handoff-api.ts";
 import { previewMockHandoff } from "./mock-handoff-preview.ts";
 import { switchMockAgent } from "./mock-handoff-switch.ts";
 import type { MockJournal } from "./mock-journal.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import type { Run } from "./mock-reply.ts";
 
 export function mockHandoffApi(journal: MockJournal, read: Run, write: Run): HandoffApi {
   return {

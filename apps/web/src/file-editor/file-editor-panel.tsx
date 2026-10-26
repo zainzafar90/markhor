@@ -4,12 +4,11 @@ import { useAppSession } from "../app/app-context.tsx";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { fileLanguage } from "../files/file-items.ts";
 import { FLASH_MS, useFlash } from "../markdown/use-flash.ts";
-import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
+import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import "../styles/file-editor.css";
 import { FileEditorBar } from "./file-editor-bar.tsx";
 import { FileEditorConflict } from "./file-editor-conflict.tsx";
 import { draftKey } from "./file-editor-draft.ts";
-import { isSaveKey } from "./file-editor-keys.ts";
 import { holdLeave } from "./file-editor-leave.ts";
 import { FileEditorNotices } from "./file-editor-notices.tsx";
 import { canSave, isDirty, type SaveBase } from "./file-editor-model.ts";
@@ -41,24 +40,6 @@ function useUnloadGuard(dirty: boolean): void {
 
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
-}
-
-function useSaveShortcut(save: () => void): void {
-  const run = useLatest(save);
-  const { bindings } = useShortcutBindings();
-
-  useEffect(() => {
-    const listener = (event: KeyboardEvent): void => {
-      if (isSaveKey(event, bindings)) {
-        event.preventDefault();
-        run.current();
-      }
-    };
-
-    window.addEventListener("keydown", listener);
-
-    return () => window.removeEventListener("keydown", listener);
-  }, [run, bindings]);
 }
 
 function useRunActive(conversationId: string): boolean {
@@ -126,7 +107,7 @@ export function FileEditorPanel(props: FileEditorPanelProps): ReactElement {
     }
   };
 
-  useSaveShortcut(trySave);
+  useActionHotkey("editor.save", trySave);
 
   return (
     <>

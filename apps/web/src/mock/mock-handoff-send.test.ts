@@ -4,15 +4,8 @@ import { test } from "node:test";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { queueNextCommand } from "../send/send-entry.ts";
 import { upsertBlocks } from "./mock-block-order.ts";
-import {
-  blocksOf,
-  okValue,
-  pick,
-  rejectionOf,
-  sendAndWait,
-  startChat,
-  summaryOf,
-} from "./mock-handoff-rig.ts";
+import { okValue, rejectionOf } from "./mock-assert.ts";
+import { blocksOf, pick, sendAndWait, startChat, summaryOf } from "./mock-handoff-rig.ts";
 import { newestUserOrdinal } from "./mock-rewind-turns.ts";
 
 test("the preview reads the brief with its size from the chat's own turns", async () => {

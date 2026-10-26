@@ -6,9 +6,7 @@ import type { FileEdit } from "../contract/folder-files-contract.ts";
 import { heroPng } from "./mock-demo-images.ts";
 import { fileStore, mockExact, storeKey } from "./mock-file-store.ts";
 import { REFERENCE_FILES } from "./mock-reference-files.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const FILES = [
   ".github/workflows/ci.yml",

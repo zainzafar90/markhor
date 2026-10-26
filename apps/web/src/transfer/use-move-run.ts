@@ -4,6 +4,7 @@ import type { ApiResult } from "../api/zenro-api.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
 import type { PreviewTransferRequest, TransferView } from "../contract/transfer-contract.ts";
 import type { TransferApi } from "./transfer-api.ts";
+import { useLatest } from "../ui/use-latest.ts";
 import { POLL_MS, pollStep } from "./transfer-poll.ts";
 import { isSettled } from "./transfer-progress.ts";
 import { failureText, startOutcome } from "./transfer-start-outcome.ts";
@@ -38,6 +39,8 @@ export function useMoveRun(input: {
   const inFlight = useRef(false);
   const onView = useRef(input.onView);
   const tracked = run.kind === "tracking" ? run.view : null;
+  const latestView = useLatest(tracked);
+  const pollId = tracked !== null && !isSettled(tracked) ? tracked.transfer_id : null;
 
   useEffect(() => {
     onView.current = input.onView;
@@ -71,16 +74,18 @@ export function useMoveRun(input: {
   }, [hub, resume, accept]);
 
   useEffect(() => {
-    if (tracked === null || isSettled(tracked)) {
+    if (pollId === null) {
       return;
     }
 
     const timer = window.setInterval(() => {
-      const step = pollStep({
-        view: tracked,
-        now: Date.now(),
-        lastResolveAt: lastResolveAt.current,
-      });
+      const view = latestView.current;
+
+      if (view === null) {
+        return;
+      }
+
+      const step = pollStep({ view, now: Date.now(), lastResolveAt: lastResolveAt.current });
 
       if (inFlight.current || step === "stop") {
         return;
@@ -89,10 +94,7 @@ export function useMoveRun(input: {
       inFlight.current = true;
       lastResolveAt.current = step === "resolve" ? Date.now() : lastResolveAt.current;
 
-      const asked =
-        step === "resolve"
-          ? hub.resolveMove(tracked.transfer_id)
-          : hub.getMove(tracked.transfer_id);
+      const asked = step === "resolve" ? hub.resolveMove(pollId) : hub.getMove(pollId);
 
       void asked.then((result) => {
         inFlight.current = false;
@@ -101,7 +103,7 @@ export function useMoveRun(input: {
     }, POLL_MS);
 
     return () => window.clearInterval(timer);
-  }, [hub, tracked, accept]);
+  }, [hub, pollId, latestView, accept]);
 
   const start = useCallback(
     (request: PreviewTransferRequest) => {

@@ -1,3 +1,4 @@
+import { createDeviceStore } from "../settings/device-setting-store.ts";
 import {
   readRecord,
   writeRecord,
@@ -16,24 +17,18 @@ export type OnboardingStore = {
 
 /* memory leads: a refused write still moves this page */
 export function createOnboardingStore(storage: RecordStorage | null): OnboardingStore {
-  const listeners = new Set<() => void>();
-  let held: OnboardingRecord | null = null;
+  let held: SavedRecord | null = null;
+  const store = createDeviceStore<OnboardingRecord>(() => held ?? readRecord(storage));
 
   function save(record: SavedRecord): void {
     held = record;
     writeRecord(storage, record);
-    listeners.forEach((listener) => listener());
+    store.refresh();
   }
 
   return {
-    get() {
-      held ??= readRecord(storage);
-      return held;
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
+    get: store.get,
+    subscribe: store.subscribe,
     save,
     restart: () => save({ kind: "running", step: "welcome" }),
   };

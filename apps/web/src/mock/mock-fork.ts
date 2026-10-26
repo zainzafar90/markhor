@@ -1,13 +1,10 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { Block } from "../contract/block-contract.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import { emit, type MockConversation, type MockJournal } from "./mock-journal.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
 import { upsertBlocks } from "./mock-block-order.ts";
-import { ok, rejection } from "./mock-reply.ts";
+import { ok, rejection, type Run } from "./mock-reply.ts";
 import { shownTurn } from "./mock-rewind-turns.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
 const COPIED: ReadonlySet<Block["kind"]> = new Set([
   "user_text",

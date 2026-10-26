@@ -3,9 +3,7 @@ import type { ZenroEvent } from "../contract/event-contract.ts";
 import type { WarmChatsReply, WarmChatsSettings } from "../contract/warm-chats-contract.ts";
 import type { WarmApi } from "../warm/warm-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
-import { ok } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, type Run } from "./mock-reply.ts";
 
 const CAP_LIMIT = { two: 2, five: 5, unlimited: Number.POSITIVE_INFINITY } as const;
 

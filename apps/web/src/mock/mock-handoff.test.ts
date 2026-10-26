@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { okValue, rejectionOf } from "./mock-assert.ts";
 import {
-  okValue,
   pick,
-  rejectionOf,
   sendAndWait,
   startChat,
   summaryOf,
