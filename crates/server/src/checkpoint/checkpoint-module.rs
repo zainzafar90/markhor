@@ -1,5 +1,7 @@
 #[path = "checkpoint-attempt.rs"]
 mod attempt;
+#[path = "checkpoint-error.rs"]
+mod error;
 #[path = "checkpoint-facts.rs"]
 mod facts;
 #[path = "checkpoint-git.rs"]

@@ -6,6 +6,7 @@ use zenro_contract::checkpoint::{RestoreAction, RestoreFile, RestoreState};
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorCode;
 
+use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::restore_identity::identify;
 use crate::checkpoint::restore_rows::{TurnRange, load_range};
@@ -167,10 +168,7 @@ fn item(path: String, source: Option<Entry>, state: RestoreState) -> PlanItem {
 }
 
 fn unreadable(error: ToolError) -> OpError {
-    OpError::rejected(
-        ErrorCode::CheckpointUnavailable,
-        format!("saved files could not be read: {error}"),
-    )
+    checkpoint_unavailable(&format!("saved files could not be read: {error}"))
 }
 
 impl Checkpoints {

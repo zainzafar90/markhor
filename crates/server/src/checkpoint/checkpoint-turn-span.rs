@@ -5,7 +5,8 @@ use zenro_contract::checkpoint::CheckpointStatus;
 use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 use zenro_contract::turn_diff::TurnUntil;
 
-use crate::checkpoint::restore_rows::{chat_cwd, gone};
+use crate::checkpoint::error::checkpoint_unavailable;
+use crate::checkpoint::restore_rows::chat_cwd;
 use crate::checkpoint::rows::chat_project;
 use crate::checkpoint::turn_list::parse_enum;
 use crate::checkpoint::untracked::SKIP_PATHS_KEPT;
@@ -71,8 +72,8 @@ fn tree_of(side: Stored, what: &str) -> Result<(String, Option<String>, bool), O
 
     match side.tree {
         Some(tree) => Ok((tree, side.head, side.standin)),
-        None if dropped => Err(gone("No longer kept")),
-        None => Err(gone(&format!(
+        None if dropped => Err(checkpoint_unavailable("No longer kept")),
+        None => Err(checkpoint_unavailable(&format!(
             "Changes not saved for this turn: {what} missing"
         ))),
     }
@@ -105,7 +106,7 @@ fn load_end(
             return Err(OpError::invalid("that turn is still running; ask for now"));
         }
 
-        return Err(gone(
+        return Err(checkpoint_unavailable(
             "Changes not saved for this turn: the turn never finished",
         ));
     };
@@ -168,7 +169,8 @@ pub fn load_span(
     let (skipped, skipped_total) = skips(conn, &chat_text, from, to)?;
 
     Ok(Span {
-        project: chat_project(conn, chat)?.ok_or_else(|| gone("this chat has no project"))?,
+        project: chat_project(conn, chat)?
+            .ok_or_else(|| checkpoint_unavailable("this chat has no project"))?,
         cwd: chat_cwd(conn, &chat_text)?,
         from_tree,
         from_head,

@@ -3,6 +3,7 @@ use std::path::Path;
 use zenro_contract::checkpoint::{RestoreSelection, RestoreState};
 use zenro_contract::reply::ErrorCode;
 
+use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::restore_log::RestoreRow;
 use crate::checkpoint::restore_plan::{Plan, PlanItem};
 use crate::checkpoint::restore_tree::Entry;
@@ -24,13 +25,13 @@ impl Checkpoints {
     pub(super) async fn hold_folder(&self, root: &Path) -> Result<FolderGuard, OpError> {
         let folder = root
             .to_str()
-            .ok_or_else(|| unavailable("folder is not utf-8"))?;
+            .ok_or_else(|| checkpoint_unavailable("folder is not utf-8"))?;
 
         self.inner
             .folders
             .acquire(folder, std::time::Duration::from_secs(30))
             .await?
-            .ok_or_else(|| unavailable("another operation still holds this folder"))
+            .ok_or_else(|| checkpoint_unavailable("another operation still holds this folder"))
     }
 }
 
@@ -65,7 +66,7 @@ pub fn pick(plan: &Plan, paths: &[RestoreSelection]) -> Result<Wanted, OpError> 
         };
 
         if selected.identity != item.file.identity {
-            return Err(unavailable(
+            return Err(checkpoint_unavailable(
                 "a selected file changed; preview it again before confirming",
             ));
         }
@@ -78,7 +79,7 @@ pub fn pick(plan: &Plan, paths: &[RestoreSelection]) -> Result<Wanted, OpError> 
     }
 
     if !lost.is_empty() {
-        return Err(unavailable(&format!(
+        return Err(checkpoint_unavailable(&format!(
             "no longer available: {}",
             lost.join(", ")
         )));
@@ -103,8 +104,4 @@ pub async fn refuse_if_busy(checkpoints: &Checkpoints, root: &Path) -> Result<()
     }
 
     Ok(())
-}
-
-pub fn unavailable(message: &str) -> OpError {
-    OpError::rejected(ErrorCode::CheckpointUnavailable, message)
 }

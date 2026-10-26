@@ -1,7 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::ids::{ConversationId, ProjectId, RunId};
-use zenro_contract::reply::ErrorCode;
 
+use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::rows::chat_project;
 use crate::op_error::OpError;
 
@@ -15,10 +15,6 @@ pub struct TurnRange {
     pub paths: Vec<String>,
     pub skipped: Vec<String>,
     pub legacy: bool,
-}
-
-pub fn gone(message: &str) -> OpError {
-    OpError::rejected(ErrorCode::CheckpointUnavailable, message)
 }
 
 /* every turn from this one on must have saved both ends */
@@ -46,7 +42,7 @@ pub fn load_range(
             "Files for this turn were not saved"
         };
 
-        return Err(gone(why));
+        return Err(checkpoint_unavailable(why));
     };
     let mut runs = conn.prepare_cached(
         "SELECT run_id FROM checkpoints
@@ -80,13 +76,16 @@ pub fn load_range(
     )?;
 
     if moved {
-        return Err(gone("the saved files belong to another folder"));
+        return Err(checkpoint_unavailable(
+            "the saved files belong to another folder",
+        ));
     }
 
     Ok(TurnRange {
         cwd,
         legacy,
-        project: chat_project(conn, chat)?.ok_or_else(|| gone("this chat has no project"))?,
+        project: chat_project(conn, chat)?
+            .ok_or_else(|| checkpoint_unavailable("this chat has no project"))?,
         target_tree,
         last_end_tree,
         paths,
@@ -113,7 +112,7 @@ fn turn_files(
             .find(|side| side.0 == kind && side.1.is_some() && side.2 != "dropped")
     };
     let (Some(_), Some(end)) = (saved("start"), saved("end")) else {
-        return Err(gone(
+        return Err(checkpoint_unavailable(
             "a later turn did not save its files, so this cannot be restored safely",
         ));
     };
@@ -124,7 +123,7 @@ fn turn_files(
     )?;
 
     if kept != end.3 {
-        return Err(gone(
+        return Err(checkpoint_unavailable(
             "a later turn changed too many files to restore safely",
         ));
     }
@@ -139,7 +138,7 @@ fn turn_files(
     )?;
 
     if uncertain {
-        return Err(gone(
+        return Err(checkpoint_unavailable(
             "some skipped paths are unknown, so this cannot be restored safely",
         ));
     }
@@ -161,7 +160,7 @@ fn turn_files(
 
     end.1
         .clone()
-        .ok_or_else(|| gone("a later turn has no end tree"))
+        .ok_or_else(|| checkpoint_unavailable("a later turn has no end tree"))
 }
 
 pub fn chat_cwd(conn: &Connection, chat: &str) -> Result<String, OpError> {
