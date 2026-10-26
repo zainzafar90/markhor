@@ -14,7 +14,6 @@ export type ImageCache<T extends Sized> = {
   put(key: string, image: T): void;
 };
 
-/* Map order is age order, oldest first */
 export function createImageCache<T extends Sized>(options: ImageCacheOptions): ImageCache<T> {
   const entries = new Map<string, Entry<T>>();
   let used = 0;

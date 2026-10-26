@@ -10,7 +10,7 @@ import {
 export type FilesApi = {
   listFiles(conversationId: string): Promise<ApiResult<FolderFiles>>;
   readFile(conversationId: string, path: string): Promise<ApiResult<FileText>>;
-  /* absent until the server has an image read; replies then show no repo images */
+  /* absent until the server has an image read */
   readImage?(conversationId: string, path: string): Promise<ApiResult<Blob>>;
 };
 

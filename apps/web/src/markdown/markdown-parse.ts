@@ -19,7 +19,7 @@ export type ParseOptions = { singleDollar?: boolean };
 
 type Shown = Pick<MdDocument, "blocks" | "fence">;
 
-/* the fence being typed stays source until it closes */
+/* open fence stays source until it closes */
 function openCode(root: MdastRoot, fence: CodeFence | null, streaming: boolean): MdastNode | null {
   const leaf = leafPath(root).at(-1);
 

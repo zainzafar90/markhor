@@ -12,7 +12,7 @@ export function clampScale(scale: number): number {
   return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 }
 
-/* the whole picture in the box, centred, never magnified */
+/* fits the box, never magnified */
 export function fitView(content: Size, box: Size): View {
   const scale = Math.min(1, box.w / content.w, box.h / content.h);
 

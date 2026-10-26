@@ -31,7 +31,7 @@ export function contentHash(text: string): string {
   return `${text.length}:${(4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)}`;
 }
 
-/* mended and unmended trees differ, and so do math settings */
+/* mended trees and math settings differ */
 function keyOf(input: ParseInput): string {
   const mode = `${input.streaming ? "s" : "f"}${input.singleDollar === true ? "d" : ""}`;
 

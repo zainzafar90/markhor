@@ -1,50 +1,7 @@
 import assert from "node:assert/strict";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
 
-import {
-  createFrameClient,
-  type FrameEvents,
-  type FramePort,
-} from "./rich-diagram-frame-client.ts";
-import type { DiagramTheme, FrameRequest } from "./rich-diagram-protocol.ts";
-
-const THEME: DiagramTheme = { signature: "t", dark: false, vars: {} };
-
-const SVG = '<svg viewBox="0 0 200 100"></svg>';
-
-function harness(
-  context: TestContext,
-  options = { timeoutMs: 3_000, readyTimeoutMs: 10_000, idleMs: 60_000 },
-) {
-  context.mock.timers.enable({ apis: ["setTimeout"] });
-
-  const posted: FrameRequest[] = [];
-  const ports: Array<{ events: FrameEvents; destroyed: boolean }> = [];
-  const client = createFrameClient({
-    ...options,
-    open(events): FramePort {
-      const record = { events, destroyed: false };
-
-      ports.push(record);
-
-      return {
-        post: (request) => posted.push(request),
-        destroy: () => {
-          record.destroyed = true;
-        },
-      };
-    },
-  });
-
-  return {
-    client,
-    posted,
-    ports,
-    ready: () => ports.at(-1)?.events.onReply({ type: "ready" }),
-    done: (id: number, svg = SVG) => ports.at(-1)?.events.onReply({ type: "done", id, svg }),
-    tick: (ms: number) => context.mock.timers.tick(ms),
-  };
-}
+import { harness, SVG, THEME } from "./rich-diagram-frame-harness.ts";
 
 test("the frame opens on the first drawing and nothing posts until it is ready", async (context) => {
   const h = harness(context);
@@ -179,39 +136,4 @@ test("the frame reporting its engine script did not load fails what waits at onc
 
   assert.ok(result.kind === "failed" && result.reason.includes("engine script did not load"));
   assert.equal(h.ports[0]?.destroyed, true);
-});
-
-test("an idle frame is dropped to free the engine's memory and rebuilt on the next drawing", async (context) => {
-  const h = harness(context);
-  const drawing = h.client.draw("a", THEME);
-
-  h.ready();
-  h.done(h.posted[0]?.id ?? -1);
-  await drawing.result;
-  h.tick(59_999);
-  assert.equal(h.ports[0]?.destroyed, false);
-  h.tick(1);
-  assert.equal(h.ports[0]?.destroyed, true);
-
-  void h.client.draw("b", THEME);
-  assert.equal(h.ports.length, 2);
-});
-
-test("a new drawing before the idle time keeps the frame", async (context) => {
-  const h = harness(context);
-  const first = h.client.draw("a", THEME);
-
-  h.ready();
-  h.done(h.posted[0]?.id ?? -1);
-  await first.result;
-  h.tick(50_000);
-
-  const second = h.client.draw("b", THEME);
-
-  h.done(h.posted[1]?.id ?? -1);
-  await second.result;
-  h.tick(50_000);
-
-  assert.equal(h.ports.length, 1);
-  assert.equal(h.ports[0]?.destroyed, false);
 });

@@ -101,6 +101,7 @@
 .md-table-head {
   display: flex;
   align-items: center;
+  min-height: var(--control-height-sm);
   gap: var(--space-1);
   color: var(--text-faint);
   font-size: var(--text-xs);

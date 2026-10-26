@@ -18,7 +18,7 @@ export function createFlagStore(key: string, storage: () => SettingStorage | nul
     try {
       return storage()?.getItem(key) === "1";
     } catch {
-      /* blocked storage: off, and set() reports the lost save */
+      /* blocked storage reads as off */
       return false;
     }
   }

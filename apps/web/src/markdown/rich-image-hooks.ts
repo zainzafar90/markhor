@@ -25,7 +25,6 @@ export type LocalImageState =
 
 type Loaded = { key: string; state: LocalImageState };
 
-/* the file list and the image read decide; the agent's text never fetches */
 export function useLocalImage(path: string): LocalImageState {
   const links = use(FileLinksContext);
   const plan = localImagePlan(

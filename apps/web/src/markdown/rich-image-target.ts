@@ -14,7 +14,6 @@ const CONTROL = /\p{Cc}/u;
 
 const FILE_SCHEME = /^file:\/\//i;
 
-/* a listed path is checked later; this only cleans the text */
 function localPath(url: string): string | null {
   const bare = url.replace(FILE_SCHEME, "").replace(/[?#].*$/s, "");
 
@@ -31,7 +30,6 @@ function inert(alt: string): MdInline {
   return { kind: "image", href: null, alt };
 }
 
-/* what an image URL may become; nothing here fetches */
 export function imageNode(raw: string, alt: string): MdInline {
   const url = raw.trim();
 

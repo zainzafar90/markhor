@@ -1,4 +1,4 @@
-import type { DiagramResult, Drawing, FrameClient } from "./rich-diagram-frame-client.ts";
+import type { DiagramResult, Drawing, FrameClient } from "./rich-diagram-frame-types.ts";
 import type { DiagramTheme } from "./rich-diagram-protocol.ts";
 
 /* proposal 32 MiB, as the spec's S33 cache */
@@ -25,12 +25,10 @@ function sizeOf(source: string, result: DiagramResult): number {
   return 400 + source.length * 2 + (result.kind === "drawn" ? result.svg.length * 2 : 0);
 }
 
-/* only a verdict about the diagram is worth keeping */
 function keepable(result: DiagramResult): boolean {
   return result.kind === "drawn" || (result.kind === "failed" && !result.transient);
 }
 
-/* pictures cached per source and theme; one render per diagram */
 export function createDiagramService(options: DiagramServiceOptions): DiagramService {
   const cache = new Map<string, Entry>();
   const inflight = new Map<string, Shared>();

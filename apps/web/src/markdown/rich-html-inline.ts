@@ -16,7 +16,6 @@ function tagOf(name: string): HtmlTag | null {
   return lower === "kbd" || lower === "sub" || lower === "sup" ? lower : null;
 }
 
-/* exact tags only: no attributes, and a pair needs its closer */
 export function inlineHtmlAt(nodes: readonly MdastNode[], index: number): InlineHtml | null {
   const node = nodes[index];
 

@@ -21,7 +21,7 @@ function isPalette(found: Partial<Palette>): found is Palette {
   return ROLES.every(([role]) => found[role] !== undefined);
 }
 
-/* a probe resolves light-dark() and named themes the way the page paints them */
+/* probe resolves light-dark() like the page */
 export function readTheme(doc: Document): ThemeRead {
   const probe = doc.createElement("span");
   const found: Partial<Palette> = {};

@@ -33,7 +33,7 @@ function table(node: MdastOf<"table">, context: ParseContext, depth: number): Md
   return { kind: "table", align, head: rows[0] ?? [], rows: rows.slice(1) };
 }
 
-/* a closed fence of a drawn language leaves the code block */
+/* closed mermaid or math fence leaves code */
 function codeBlock(node: MdastOf<"code">, context: ParseContext): MdBlock {
   const language = node.lang ?? null;
   const value = restoreMath(node.value, context.math);

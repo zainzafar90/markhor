@@ -1,5 +1,4 @@
 export type DiagramTheme = {
-  /* equal signatures draw equal pictures; part of the cache key */
   signature: string;
   dark: boolean;
   vars: Record<string, string>;

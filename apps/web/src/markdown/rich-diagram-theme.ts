@@ -30,7 +30,6 @@ function channel(value: number): string {
     .padStart(2, "0");
 }
 
-/* only the forms a browser reports a resolved colour in */
 export function toHex(css: string): string | null {
   const text = css.trim();
 

@@ -13,7 +13,6 @@ function altLabel(alt: string): string {
   return `Image: ${alt || "untitled"}`;
 }
 
-/* every source ends here: a picture that opens large on tap */
 function Shown(props: { src: string; alt: string; onBroken?: () => void }): ReactElement {
   const [open, setOpen] = useState(false);
 
@@ -51,7 +50,6 @@ export const DataImage = memo(function DataImage(props: {
   return <Shown src={props.href} alt={props.alt} />;
 });
 
-/* a tap on the chip is the only thing that contacts the host */
 export const RemoteImage = memo(function RemoteImage(props: {
   href: string;
   alt: string;

@@ -3,9 +3,9 @@ import type { ReactElement, ReactNode } from "react";
 import { FilePathLink, InlineCode } from "../file-links/linked-text.tsx";
 import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
 import type { MdInline } from "./markdown-tree.ts";
-import { FootnoteRef } from "./rich-footnotes-view.tsx";
 import {
   LazyDataImage,
+  LazyFootnoteRef,
   LazyLocalImage,
   LazyMathInline,
   LazyRemoteImage,
@@ -19,7 +19,7 @@ function ExternalLink(props: { href: string; children: ReactNode }): ReactElemen
   );
 }
 
-/* insecure and unknown images are only linked, never fetched */
+/* http and unknown images are only linked */
 function ImageLink(props: { href: string | null; alt: string }): ReactElement {
   const label = `Image: ${props.alt || "untitled"}`;
   const href = props.href === null ? null : safeImageHref(props.href);
@@ -96,7 +96,7 @@ function InlineNode(props: { node: MdInline }): ReactNode {
       );
     }
     case "footnote_ref": {
-      return <FootnoteRef number={node.number} />;
+      return <LazyFootnoteRef number={node.number} />;
     }
     case "math": {
       return <LazyMathInline tex={node.tex} display={node.display} />;

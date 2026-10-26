@@ -1,4 +1,3 @@
-/* MathML Core elements plus the span the engine wraps tags in */
 const TAGS: ReadonlySet<string> = new Set([
   "math",
   "span",
@@ -92,7 +91,7 @@ const STYLE_PROPERTIES: ReadonlySet<string> = new Set([
   "width",
 ]);
 
-/* the engine's own class families, plus its named ones */
+/* the engine's own class names only */
 const CLASS_PREFIXES = ["tml-", "wbk-", "ff-", "chr-"];
 
 const CLASS_NAMES: ReadonlySet<string> = new Set([

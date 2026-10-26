@@ -1,6 +1,6 @@
 import { parseRoot, type MdastNode } from "./markdown-parse-context.ts";
 
-/* an unclosed block must not make the scan quadratic */
+/* unclosed block must not make scan quadratic */
 const SCAN_WINDOW = 2_000;
 
 const OPENER = "<details(?:[ \\t]+open)?[ \\t]*>";
@@ -17,7 +17,6 @@ const OPEN_START = new RegExp(`^${OPENER}`, "i");
 const CLOSE_ONLY = /^<\/details>\s*$/i;
 
 export type DetailsMatch = {
-  /* Markdown source of the summary; "" when absent */
   summary: string;
   inner: MdastNode[];
   /* index of the first node after the block */

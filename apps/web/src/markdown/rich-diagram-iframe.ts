@@ -1,4 +1,4 @@
-import type { FrameEvents, FramePort } from "./rich-diagram-frame-client.ts";
+import type { FrameEvents, FramePort } from "./rich-diagram-frame-types.ts";
 import { frameDocument } from "./rich-diagram-frame.ts";
 import { parseFrameReply } from "./rich-diagram-protocol.ts";
 
@@ -8,7 +8,7 @@ const FRAME_TAG = "iframe";
 const FRAME_STYLE =
   "position:fixed;left:-10000px;top:0;width:1200px;height:800px;border:0;visibility:hidden";
 
-/* no allow-same-origin: the frame has no access to the app, its storage or its token */
+/* no allow-same-origin: frame stays isolated */
 export function openDiagramFrame(doc: Document, engineUrl: string, events: FrameEvents): FramePort {
   const frame = doc.createElement(FRAME_TAG);
 

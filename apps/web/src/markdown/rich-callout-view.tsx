@@ -55,7 +55,7 @@ function VariantIcon(props: { variant: CalloutVariant }): ReactElement {
   }
 }
 
-/* children arrive rendered, so this file never imports the block view */
+/* children arrive rendered: avoids an import cycle */
 export function CalloutView(props: { variant: CalloutVariant; children: ReactNode }): ReactElement {
   const { variant } = props;
 

@@ -1,6 +1,7 @@
-import { lazy, memo, Suspense, type ReactElement } from "react";
+import { lazy, memo, Suspense, type ReactElement, type RefObject } from "react";
 
-/* shown until a lazy renderer arrives, and when it cannot draw */
+import type { MdBlock } from "./markdown-tree.ts";
+
 export const RichSourceBlock = memo(function RichSourceBlock(props: {
   kind: "diagram" | "math";
   source: string;
@@ -30,6 +31,14 @@ const ImageChunks = {
   ),
 };
 
+const TableToolsChunk = lazy(() =>
+  import("./rich-table-tools.tsx").then((module) => ({ default: module.TableTools })),
+);
+
+const FootnoteRefChunk = lazy(() =>
+  import("./rich-footnotes-view.tsx").then((module) => ({ default: module.FootnoteRef })),
+);
+
 const MathBlockChunk = lazy(() =>
   import("./rich-math-block.tsx").then((module) => ({ default: module.MathBlock })),
 );
@@ -38,7 +47,7 @@ const MathInlineChunk = lazy(() =>
   import("./rich-math-block.tsx").then((module) => ({ default: module.MathInline })),
 );
 
-/* props are strings, so a reparse of the reply never redraws it */
+/* props are strings: reparses never redraw */
 export const LazyMathBlock = memo(function LazyMathBlock(props: { tex: string }): ReactElement {
   return (
     <Suspense fallback={<RichSourceBlock kind="math" source={props.tex} />}>
@@ -99,6 +108,29 @@ export const LazyDataImage = memo(function LazyDataImage(props: {
   return (
     <Suspense fallback={<ImageLabel alt={props.alt} />}>
       <ImageChunks.data href={props.href} alt={props.alt} />
+    </Suspense>
+  );
+});
+
+export function LazyTableTools(props: {
+  block: Extract<MdBlock, { kind: "table" }>;
+  wrap: RefObject<HTMLElement | null>;
+  fit: boolean;
+  onFit(fit: boolean): void;
+}): ReactElement {
+  return (
+    <Suspense fallback={null}>
+      <TableToolsChunk {...props} />
+    </Suspense>
+  );
+}
+
+export const LazyFootnoteRef = memo(function LazyFootnoteRef(props: {
+  number: number;
+}): ReactElement {
+  return (
+    <Suspense fallback={<sup>{props.number}</sup>}>
+      <FootnoteRefChunk number={props.number} />
     </Suspense>
   );
 });

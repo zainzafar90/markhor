@@ -137,7 +137,7 @@ export function paintMatches(
     all.push(...ranges);
   }
 
-  /* a hit inside a closed details has no box until it opens */
+  /* closed details hides the hit until opened */
   openDetailsAround(current?.startContainer.parentElement ?? null);
 
   const highlights = registry();

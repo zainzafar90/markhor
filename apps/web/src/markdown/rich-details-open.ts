@@ -5,7 +5,6 @@ export type TreeNode = {
   open?: boolean;
 };
 
-/* true when it opened something, so the caller re-measures */
 export function openDetailsAround(start: TreeNode | null): boolean {
   let opened = false;
 

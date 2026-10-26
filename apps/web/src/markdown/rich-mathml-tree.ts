@@ -150,7 +150,6 @@ function build(markup: string): MathNode {
   return root;
 }
 
-/* the engine's markup becomes plain data, or is refused */
 export function parseMathml(markup: string): MathTree {
   try {
     const root = build(markup);

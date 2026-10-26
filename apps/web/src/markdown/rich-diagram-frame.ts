@@ -84,7 +84,7 @@ export function frameMain(mermaid: FrameMermaid, win: FrameWindow): void {
   reply({ type: "ready" });
 }
 
-/* the engine loads by URL; the frame code is inline */
+/* engine loads by URL; frame code inline */
 export function frameDocument(engineUrl: string): string {
   const url = new URL(engineUrl);
   const code = frameMain.toString();

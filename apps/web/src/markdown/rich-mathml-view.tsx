@@ -25,7 +25,7 @@ function element(node: MathNode | string, key: number): ReactNode {
   return createElement(node.tag, propsOf(node, key), ...node.children.map(element));
 }
 
-/* the sanitized tree becomes elements; no HTML string is inserted */
+/* elements from a sanitized tree, no HTML string */
 export function MathmlView(props: { root: MathNode }): ReactElement {
   return <>{element(props.root, 0)}</>;
 }
