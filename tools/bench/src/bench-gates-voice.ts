@@ -1,5 +1,5 @@
 import { KIB, atMost, ms, once, type Gate } from "./bench-gate-builders.ts";
-import { plainGate } from "./bench-gate-counts.ts";
+import { plainGate, type ChunkSizes } from "./bench-gate-counts.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 import type { VoiceResult } from "./scenario-voice.ts";
@@ -13,31 +13,7 @@ const MAIN_GROWTH_BYTES = 512;
 /* entry chunk gzip bytes on main before voice mode landed */
 export const MAIN_GZIP_BASELINE = 234_941;
 
-export type VoiceChunks = { voiceGzipBytes: number; mainGzipBytes: number; files: string[] };
-
-export type VoiceMeasured = VoiceResult & { chunks: VoiceChunks };
-
-const VOICE_CHUNK = /^voice-[\w-]+\.(?:js|css)$/;
-
-export function isVoiceChunk(name: string): boolean {
-  return VOICE_CHUNK.test(name);
-}
-
-/* every voice chunk added up; none found means the build changed */
-export function chunkSizesOf(
-  chunks: readonly { file: string; gzipBytes: number }[],
-  mainGzipBytes: number,
-): VoiceChunks {
-  if (chunks.length === 0) {
-    throw new Error("no voice chunk in the web build; the size gate would pass on nothing");
-  }
-
-  return {
-    voiceGzipBytes: chunks.reduce((sum, chunk) => sum + chunk.gzipBytes, 0),
-    mainGzipBytes,
-    files: chunks.map((chunk) => chunk.file),
-  };
-}
+export type VoiceMeasured = VoiceResult & { chunks: ChunkSizes };
 
 export function check(name: string, ok: boolean, good: string, bad: string): Gate {
   return {
@@ -116,9 +92,9 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
       "S18",
       "Voice chunks, gzip",
       "≤ 20 KiB",
-      `${(chunks.voiceGzipBytes / KIB).toFixed(1)} KiB in ${chunks.files.length} files`,
-      chunks.voiceGzipBytes / KIB,
-      atMost(chunks.voiceGzipBytes, CHUNK_LIMIT_BYTES),
+      `${(chunks.gzipBytes / KIB).toFixed(1)} KiB in ${chunks.files.length} files`,
+      chunks.gzipBytes / KIB,
+      atMost(chunks.gzipBytes, CHUNK_LIMIT_BYTES),
     ),
     once(
       "S18",
