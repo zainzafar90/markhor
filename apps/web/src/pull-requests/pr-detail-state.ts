@@ -6,7 +6,7 @@ import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
 import type { PrDetail } from "../contract/pull-request-detail-contract.ts";
 import type { PrSection } from "../contract/pull-request-facts-contract.ts";
 import { prChecksKey } from "../environments/env-query-keys.ts";
-import { headMoved } from "./pr-poll.ts";
+import { seenHeadMoved } from "./pr-poll.ts";
 import {
   prChecksQuery,
   prDetailQuery,
@@ -76,13 +76,14 @@ export function usePrDetail(
   }
 
   const latest = polled.data?.kind === "ok" ? polled.data.checks : (detail?.checks ?? null);
+  const checksHead = latest?.state === "ready" ? latest.data.head_sha : null;
 
   return {
     load,
     detail,
     checks: latest,
     bound,
-    moved: live !== null && headMoved(bound, live),
+    moved: seenHeadMoved(bound, [live, checksHead]),
     refreshing,
     readAt: query.dataUpdatedAt,
     refresh: () => void refresh(),

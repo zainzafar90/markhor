@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { PrChecks } from "../contract/pull-request-checks-contract.ts";
-import { checksPollMs, headMoved, sectionIsStale } from "./pr-poll.ts";
+import { checksPollMs, headMoved, sectionIsStale, seenHeadMoved } from "./pr-poll.ts";
 
 function checks(state: "pending" | "passing"): PrChecks {
   return {
@@ -33,4 +33,13 @@ test("nothing has moved while the bound head is not known yet", () => {
 test("a section read at another head is stale and never shown with this one", () => {
   assert.equal(sectionIsStale("a".repeat(40), "b".repeat(40)), true);
   assert.equal(sectionIsStale("a".repeat(40), "a".repeat(40)), false);
+});
+
+test("a head only the polled checks have seen still raises the new-commits banner", () => {
+  const bound = "a".repeat(40);
+  const pushed = "b".repeat(40);
+
+  assert.equal(seenHeadMoved(bound, [bound, pushed]), true);
+  assert.equal(seenHeadMoved(bound, [bound, null]), false);
+  assert.equal(seenHeadMoved(null, [pushed]), false);
 });
