@@ -1,5 +1,4 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
 import {
   SETUP_SCRIPT,
   type ProjectScript,
@@ -8,9 +7,7 @@ import {
 } from "../contract/project-script-contract.ts";
 import type { ScriptsApi } from "../scripts/scripts-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 type ScriptState = { scripts: Map<string, ProjectScript[]>; runs: Map<string, ScriptRun[]> };
 

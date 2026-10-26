@@ -1,3 +1,4 @@
+import { statusFacts } from "../agents/agent-card-model.ts";
 import type { AgentCliView } from "../contract/agent-cli-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { NO_AGENT_REASON } from "./onboarding-copy.ts";
@@ -21,29 +22,36 @@ export type AgentRow = { status: string; action: RowAction };
 
 const NONE: RowAction = { kind: "none" };
 
-export function rowOf(view: AgentCliView): AgentRow {
+function statusOf(view: AgentCliView): string {
+  if (view.status === "too_old") {
+    return `Too old (${view.version ?? "unknown"}, needs ${view.minimum_version})`;
+  }
+
+  return statusFacts(view).label;
+}
+
+function actionOf(view: AgentCliView): RowAction {
   switch (view.status) {
-    case "ready": {
-      return { status: "Ready", action: NONE };
-    }
     case "signed_out": {
-      return { status: "Signed out", action: { kind: "sign-in", command: view.login_command } };
+      return { kind: "sign-in", command: view.login_command };
     }
     case "too_old": {
-      const status = `Too old (${view.version ?? "unknown"}, needs ${view.minimum_version})`;
-
-      return { status, action: { kind: "update" } };
+      return { kind: "update" };
     }
     case "not_installed": {
-      const action: RowAction =
-        view.install_command === null ? NONE : { kind: "install", command: view.install_command };
-
-      return { status: "Not installed", action };
+      return view.install_command === null
+        ? NONE
+        : { kind: "install", command: view.install_command };
     }
+    case "ready":
     case "unknown": {
-      return { status: "Unknown", action: NONE };
+      return NONE;
     }
   }
+}
+
+export function rowOf(view: AgentCliView): AgentRow {
+  return { status: statusOf(view), action: actionOf(view) };
 }
 
 export function readyAgents(machine: Machine): readonly AgentCliView[] {

@@ -1,10 +1,7 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { BookmarkEntry } from "../contract/bookmark-contract.ts";
 import type { BookmarkApi } from "../timeline/bookmark-api.ts";
 import { emit, nowIso, type MockConversation, type MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const LIST_LIMIT = 200;
 

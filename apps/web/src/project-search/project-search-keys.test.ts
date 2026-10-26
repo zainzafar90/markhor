@@ -3,7 +3,8 @@ import { test } from "node:test";
 
 import { defaultBindings } from "../shortcuts/shortcut-actions.ts";
 import { rebound } from "../shortcuts/shortcut-fixture.ts";
-import { isProjectSearchKey, moveTarget, resultKey } from "./project-search-keys.ts";
+import { matchesAction } from "../shortcuts/shortcut-match.ts";
+import { moveTarget, resultKey } from "./project-search-keys.ts";
 
 const KEY = { key: "f", metaKey: false, ctrlKey: false, altKey: false, shiftKey: false };
 
@@ -11,32 +12,41 @@ const MAC = defaultBindings("mac");
 const OTHER = defaultBindings("other");
 
 test("Cmd+Shift+F on a Mac and Ctrl+Shift+F elsewhere open the search", () => {
-  assert.equal(isProjectSearchKey({ ...KEY, key: "F", metaKey: true, shiftKey: true }, MAC), true);
   assert.equal(
-    isProjectSearchKey({ ...KEY, key: "F", ctrlKey: true, shiftKey: true }, OTHER),
+    matchesAction({ ...KEY, key: "F", metaKey: true, shiftKey: true }, "search.project", MAC),
+    true,
+  );
+  assert.equal(
+    matchesAction({ ...KEY, key: "F", ctrlKey: true, shiftKey: true }, "search.project", OTHER),
     true,
   );
 });
 
 test("plain Cmd+F, a missing Shift, Alt or the other platform's modifier leave the key alone", () => {
-  assert.equal(isProjectSearchKey({ ...KEY, metaKey: true }, MAC), false);
-  assert.equal(isProjectSearchKey({ ...KEY, ctrlKey: true, shiftKey: true }, MAC), false);
+  assert.equal(matchesAction({ ...KEY, metaKey: true }, "search.project", MAC), false);
   assert.equal(
-    isProjectSearchKey({ ...KEY, metaKey: true, shiftKey: true, altKey: true }, MAC),
+    matchesAction({ ...KEY, ctrlKey: true, shiftKey: true }, "search.project", MAC),
     false,
   );
-  assert.equal(isProjectSearchKey({ ...KEY, key: "g", metaKey: true, shiftKey: true }, MAC), false);
+  assert.equal(
+    matchesAction({ ...KEY, metaKey: true, shiftKey: true, altKey: true }, "search.project", MAC),
+    false,
+  );
+  assert.equal(
+    matchesAction({ ...KEY, key: "g", metaKey: true, shiftKey: true }, "search.project", MAC),
+    false,
+  );
 });
 
 test("a rebound project search key opens the search and the old key no longer does", () => {
   const moved = rebound("mac", "search.project", "Mod+Shift+G");
 
   assert.equal(
-    isProjectSearchKey({ ...KEY, key: "G", metaKey: true, shiftKey: true }, moved),
+    matchesAction({ ...KEY, key: "G", metaKey: true, shiftKey: true }, "search.project", moved),
     true,
   );
   assert.equal(
-    isProjectSearchKey({ ...KEY, key: "F", metaKey: true, shiftKey: true }, moved),
+    matchesAction({ ...KEY, key: "F", metaKey: true, shiftKey: true }, "search.project", moved),
     false,
   );
 });

@@ -1,7 +1,6 @@
 import type { WorkspaceApi } from "../../api/workspace-api.ts";
-import type { ApiResult } from "../../api/zenro-api.ts";
 import type { MockJournal } from "../mock-journal.ts";
-import { ok } from "../mock-reply.ts";
+import { ok, type Run } from "../mock-reply.ts";
 import { summarize } from "../mock-summary.ts";
 import { archiveMock, unarchiveMock } from "./mock-archive.ts";
 import { browseMock } from "./mock-browse.ts";
@@ -14,8 +13,6 @@ import { createMockProject, listMockProjects, openMockProject } from "./mock-pro
 import { mockTurnDiff, mockTurnList } from "./mock-turn-diff.ts";
 import { mockTurnPatch } from "./mock-turn-patch.ts";
 import { listMockWorktrees, removeMockWorktree } from "./mock-worktrees.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
 /* read and write apply the mock network modes */
 export function mockWorkspaceApi(journal: MockJournal, read: Run, write: Run): WorkspaceApi {
