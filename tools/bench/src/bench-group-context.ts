@@ -33,6 +33,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   "reply-comments": ["history", "typing"],
   "rich-replies": [],
   "file-tree": [],
+  "file-editor": [],
   dictation: [],
   activity: [],
   git: [],

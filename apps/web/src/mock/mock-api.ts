@@ -3,6 +3,7 @@ import { createMockServer, type MockServer, type MockServerOptions } from "./moc
 import { mockAgentCommandsApi } from "./mock-agent-commands.ts";
 import { mockAttachmentApi } from "./mock-attachments.ts";
 import { mockFavouritesApi } from "./mock-favourites.ts";
+import { mockFileEditorApi } from "./mock-file-editor.ts";
 import { mockFilesApi } from "./mock-files.ts";
 import { mockBookmarkApi } from "./mock-bookmarks.ts";
 import { mockFindApi } from "./mock-find.ts";
@@ -124,6 +125,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     ...mockQueueApi(server.journal, write, server.drain),
     ...mockScriptsApi(server.journal, read, write),
     ...mockFilesApi(server.journal, read),
+    ...mockFileEditorApi(server.journal, read, write),
     ...mockFindApi(server.journal, read),
     ...mockProjectSearchApi(server.journal, read),
     ...mockBookmarkApi(server.journal, read, write),

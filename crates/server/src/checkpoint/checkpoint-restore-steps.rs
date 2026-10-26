@@ -9,7 +9,7 @@ use zenro_contract::ids::ConversationId;
 use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;
 use crate::checkpoint::git::GitEnv;
-use crate::checkpoint::restore_files::{delete_path, write_blobs};
+use crate::checkpoint::restore_files::write_blobs;
 use crate::checkpoint::restore_guard::{Wanted, refuse_if_busy};
 use crate::checkpoint::restore_log::{
     RestoreRow, chat_place, find_restore, latest_checkpoint, settle_restore,
@@ -17,6 +17,7 @@ use crate::checkpoint::restore_log::{
 use crate::checkpoint::restore_tree::{Entry, entries};
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
+use crate::files::write_remove::remove_file;
 use crate::op_error::OpError;
 
 pub(super) const PUT_BACK_BUDGET: Duration = Duration::from_secs(30);
@@ -32,7 +33,7 @@ pub async fn apply(
         wanted.into_iter().partition(|(_, source)| source.is_some());
 
     for (path, _) in &deletes {
-        delete_path(root, path)?;
+        remove_file(root, path)?;
     }
 
     if let Some(barriers) = barriers {

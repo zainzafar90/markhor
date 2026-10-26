@@ -14,6 +14,8 @@ pub mod event_stream;
 pub mod favourite_routes;
 #[path = "file-routes.rs"]
 pub mod file_routes;
+#[path = "file-write-routes.rs"]
+pub mod file_write_routes;
 #[path = "find-routes.rs"]
 pub mod find_routes;
 #[path = "git-action-routes.rs"]

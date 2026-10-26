@@ -186,6 +186,8 @@ mod server_running;
 mod server_start;
 #[path = "server-start-bind.rs"]
 mod server_start_bind;
+#[path = "server-start-data-dir.rs"]
+mod server_start_data_dir;
 #[path = "server-start-error.rs"]
 mod server_start_error;
 

@@ -5,6 +5,7 @@ use zenro_contract::folder_files::FileSource;
 use crate::files::budget::{MAX_BYTES, MAX_ENTRIES, MAX_FILES, SCAN_LIMIT, WalkCancellation};
 use crate::files::git::git_files;
 use crate::files::walk::walk_cancellable;
+use crate::files::write_remove::is_scratch_path;
 use crate::git::command::{Tool, ToolError};
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_not_found};
@@ -29,7 +30,7 @@ pub fn git_listing(stdout: &str) -> Listing {
             break;
         }
 
-        if !path.is_empty() && !path.starts_with(WORKTREES_DIR) {
+        if !path.is_empty() && !path.starts_with(WORKTREES_DIR) && !is_scratch_path(path) {
             files.push(path.to_owned());
         }
     }
@@ -82,6 +83,13 @@ mod tests {
 
         assert_eq!(listing.files, ["README.md", "src/b.rs"]);
         assert!(!listing.truncated);
+    }
+
+    #[test]
+    fn a_half_finished_write_never_reaches_the_tree() {
+        let listing = git_listing("src/a.rs\0src/.zenro-save-01920000\0.zenro-restore-x\0");
+
+        assert_eq!(listing.files, ["src/a.rs"]);
     }
 
     #[test]
