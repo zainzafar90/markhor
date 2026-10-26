@@ -176,7 +176,7 @@ fn write_group(
         }
     }
 
-    let Some(view) = group_view(tx, group, false)? else {
+    let Some(view) = group_view(tx, group)? else {
         return Err(OpError::Persistence(
             "group row missing after write".to_owned(),
         ));
