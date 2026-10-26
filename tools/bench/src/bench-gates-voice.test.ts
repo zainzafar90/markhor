@@ -96,8 +96,8 @@ describe("voice gates", () => {
       files: ["v.js"],
     };
 
-    assert.deepEqual(failing({ chunks: big }), ["Read aloud chunk, gzip"]);
-    assert.deepEqual(failing({ chunks: grown }), ["Main bundle growth from read aloud, gzip"]);
+    assert.deepEqual(failing({ chunks: big }), ["Voice chunks, gzip"]);
+    assert.deepEqual(failing({ chunks: grown }), ["Main bundle growth from voice, gzip"]);
   });
 });
 
