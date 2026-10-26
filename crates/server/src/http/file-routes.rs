@@ -9,7 +9,7 @@ use axum::routing::get;
 use base64ct::{Base64, Encoding};
 use serde::Deserialize;
 use zenro_contract::file_image::FileImage;
-use zenro_contract::folder_files::{FileText, FolderFiles};
+use zenro_contract::folder_files::FileText;
 use zenro_contract::ids::ConversationId;
 
 use crate::conversation::folder::chat_folder;
@@ -19,6 +19,7 @@ use crate::files::open::Pin;
 use crate::files::read::{read_file, relative_file};
 use crate::files::root::pick_root;
 use crate::http::error::ApiError;
+use crate::http::file_listing_view::FolderFilesView;
 use crate::http::file_write_routes::{get_file_edits, post_file, post_file_edits};
 use crate::http::input::query_params;
 use crate::http::write_routes::parse_id;
@@ -105,7 +106,7 @@ pub async fn get_files(
     State(app): State<Arc<App>>,
     Path(conversation_id): Path<String>,
     query: Result<Query<ListQuery>, QueryRejection>,
-) -> Result<Json<FolderFiles>, ApiError> {
+) -> Result<Json<FolderFilesView>, ApiError> {
     let env = app.environment_id();
     let query = query_params(env, query)?;
     let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
@@ -116,13 +117,11 @@ pub async fn get_files(
     }
     .map_err(|error| ApiError::from_op(env, error))?;
 
-    Ok(Json(FolderFiles {
+    Ok(Json(FolderFilesView {
         environment_id: env,
         root: root.to_string_lossy().into_owned(),
         root_id: query.root_id,
-        source: listing.source,
-        files: listing.files.clone(),
-        truncated: listing.truncated,
+        listing,
     }))
 }
 

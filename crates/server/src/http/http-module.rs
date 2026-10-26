@@ -12,6 +12,8 @@ pub mod error;
 pub mod event_stream;
 #[path = "favourite-routes.rs"]
 pub mod favourite_routes;
+#[path = "file-listing-view.rs"]
+pub mod file_listing_view;
 #[path = "file-routes.rs"]
 pub mod file_routes;
 #[path = "file-write-held.rs"]

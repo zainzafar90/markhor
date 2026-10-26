@@ -84,7 +84,9 @@ async fn bounded_output(mut stdout: impl AsyncRead + Unpin) -> std::io::Result<(
             return Ok((output, false));
         }
 
-        for byte in &buffer[..count] {
+        let mut rest = &buffer[..count];
+
+        while !rest.is_empty() {
             if output.len() == MAX_BYTES || entries == MAX_ENTRIES {
                 output.truncate(
                     output
@@ -96,13 +98,32 @@ async fn bounded_output(mut stdout: impl AsyncRead + Unpin) -> std::io::Result<(
                 return Ok((output, true));
             }
 
-            output.push(*byte);
+            let room = (MAX_BYTES - output.len()).min(rest.len());
+            let (take, nuls) = within_budget(&rest[..room], MAX_ENTRIES - entries);
 
-            if *byte == 0 {
-                entries += 1;
-            }
+            output.extend_from_slice(&rest[..take]);
+            entries += nuls;
+            rest = &rest[take..];
         }
     }
+}
+
+/* bytes to keep, and their NULs, stopping at the last allowed NUL */
+fn within_budget(window: &[u8], nul_budget: usize) -> (usize, usize) {
+    let nuls = window.iter().filter(|byte| **byte == 0).count();
+
+    if nuls <= nul_budget {
+        return (window.len(), nuls);
+    }
+
+    let last = window
+        .iter()
+        .enumerate()
+        .filter(|(_, byte)| **byte == 0)
+        .nth(nul_budget - 1)
+        .map_or(window.len(), |(at, _)| at + 1);
+
+    (last, nul_budget)
 }
 
 #[cfg(test)]
