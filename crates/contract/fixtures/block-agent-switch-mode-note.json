@@ -1,0 +1,13 @@
+{
+  "block_id": "handoff:01920000-0000-7000-8000-00000000d003",
+  "ordinal": 60,
+  "command_id": "01920000-0000-7000-8000-00000000d003",
+  "run_id": null,
+  "kind": "agent_switch",
+  "agent": "codex",
+  "model": "gpt-5.5",
+  "switch_kind": "switched",
+  "brief_tokens": 11200,
+  "brief_blob_id": "01920000-0000-7000-8000-00000000d101",
+  "mode_note": "Ask (no plan mode on Codex)"
+}

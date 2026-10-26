@@ -1,18 +1,13 @@
 use serde::{Deserialize, Serialize};
 
 use crate::agent_controls::{PermissionMode, PlanMode};
-use crate::agent_mcp::McpToolCall;
 use crate::chat_settings::Subagents;
-use crate::checkpoint::CheckpointFacts;
 use crate::context_window::{Compacted, ContextFill};
-use crate::conversation_marks::ConversationMarks;
 pub use crate::event_envelope::EventEnvelope;
 pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::event_tool::{ToolCallFacts, ToolResultFacts};
-use crate::file_write::FileSaved;
 use crate::git_action::GitProgress;
 use crate::handoff::{AgentSwitched, Handoff};
-use crate::harness::Harness;
 use crate::ids::{ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId, WorktreeId};
 use crate::project::ProjectFacts;
 use crate::pull_request_facts::PrUpdated;
@@ -38,7 +33,7 @@ pub enum Event {
         title: String,
         default_model: String,
         cwd: String,
-        harness: Harness,
+        harness: crate::harness::Harness,
         /* absent in events journaled before v8 */
         #[serde(default)]
         project_id: Option<ProjectId>,
@@ -143,7 +138,7 @@ pub enum Event {
     #[serde(rename = "conversation.unarchived")]
     ConversationUnarchived {},
     #[serde(rename = "conversation.marked")]
-    ConversationMarked(ConversationMarks),
+    ConversationMarked(crate::conversation_marks::ConversationMarks),
     #[serde(rename = "message.bookmarked")]
     MessageBookmarked { block_id: BlockId, bookmarked: bool },
     #[serde(rename = "conversation.rewound")]
@@ -180,21 +175,19 @@ pub enum Event {
     #[serde(rename = "usage.limits_observed")]
     UsageLimitsObserved(UsageLimits),
     #[serde(rename = "checkpoint.captured")]
-    CheckpointCaptured(CheckpointFacts),
+    CheckpointCaptured(crate::checkpoint::CheckpointFacts),
     #[serde(rename = "git.progress")]
     GitProgress(GitProgress),
     #[serde(rename = "pr.updated")]
     PrUpdated(PrUpdated),
     /* conversation_id names the saving chat */
     #[serde(rename = "file.saved")]
-    FileSaved(FileSaved),
+    FileSaved(crate::file_write::FileSaved),
     /* conversation_id names the calling chat */
     #[serde(rename = "mcp.tool_called")]
-    McpToolCalled(McpToolCall),
-    /* the chat's agent changed between turns */
+    McpToolCalled(crate::agent_mcp::McpToolCall),
     #[serde(rename = "conversation.agent_switched")]
     ConversationAgentSwitched(AgentSwitched),
-    /* the divider and brief written as the new agent's first turn starts */
     #[serde(rename = "run.handoff")]
     RunHandoff(Handoff),
     #[serde(rename = "worktree.published")]
