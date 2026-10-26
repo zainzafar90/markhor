@@ -8,6 +8,7 @@ use crate::git::pr_body::pr_body;
 use crate::git::pr_read::find_pr;
 use crate::git::progress::phase;
 use crate::git::remote::{default_branch, push_remote, remote_url};
+use crate::git::reply::{action_reply, with_pr};
 use crate::git::repo::require_repo;
 use crate::git::status::read_status;
 use crate::op_error::OpError;
@@ -99,14 +100,13 @@ fn reply(
     done: bool,
     pr: PrSummary,
 ) -> GitActionReply {
-    GitActionReply {
+    let reply = action_reply(
         environment_id,
-        conversation_id: chat.id,
-        action: GitActionKind::OpenPr,
+        chat.id,
+        GitActionKind::OpenPr,
         done,
-        branch: Some(branch.to_owned()),
-        commit: None,
-        pr_url: Some(pr.url),
-        pr_number: Some(pr.number),
-    }
+        Some(branch.to_owned()),
+    );
+
+    with_pr(reply, pr.url, pr.number)
 }
