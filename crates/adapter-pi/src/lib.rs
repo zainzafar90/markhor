@@ -57,7 +57,6 @@ mod reference_tests;
 #[path = "reference-url.rs"]
 mod reference_url;
 mod retry;
-mod rfc3339;
 #[path = "session-file.rs"]
 mod session_file;
 #[path = "session-state.rs"]
