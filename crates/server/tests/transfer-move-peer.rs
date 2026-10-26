@@ -7,9 +7,8 @@ use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::ConversationId;
 
 use support::flow::{page, send_new, wait_status};
-use support::transfer_world::{
-    chat_of, dirty, local, move_world, peer, preview, pushed_chat, start_move, wait_move,
-};
+use support::transfer_moves::{chat_of, local, peer, preview, start_move, wait_move};
+use support::transfer_world::{dirty, move_world, pushed_chat};
 use support::workspace::git;
 
 fn target_chat(view: &serde_json::Value) -> ConversationId {
@@ -34,7 +33,13 @@ async fn the_dry_run_lists_what_moves_the_target_folder_and_the_agent_before_any
 
     let sends = send_new(&world.hub.hub.client(), chat, "still unlocked").await;
 
-    wait_status(&world.hub.hub.client(), chat, sends, CommandStatus::Completed).await;
+    wait_status(
+        &world.hub.hub.client(),
+        chat,
+        sends,
+        CommandStatus::Completed,
+    )
+    .await;
 }
 
 #[tokio::test]
@@ -116,7 +121,8 @@ async fn the_source_is_archived_read_only_with_a_link_forward_and_is_never_delet
 }
 
 #[tokio::test]
-async fn the_first_turn_on_the_target_starts_a_fresh_session_seeded_with_a_brief_naming_the_source() {
+async fn the_first_turn_on_the_target_starts_a_fresh_session_seeded_with_a_brief_naming_the_source()
+{
     let world = move_world().await;
     let hub = world.hub.hub.client();
     let mac = world.hub.mac.client();
@@ -149,7 +155,10 @@ async fn the_first_turn_on_the_target_starts_a_fresh_session_seeded_with_a_brief
         })
         .unwrap();
 
-    assert_eq!(divider.switch_kind, zenro_contract::handoff::SwitchKind::Moved);
+    assert_eq!(
+        divider.switch_kind,
+        zenro_contract::handoff::SwitchKind::Moved
+    );
     assert!(divider.moved_from.is_some());
     assert!(divider.brief_tokens.is_some());
 }
