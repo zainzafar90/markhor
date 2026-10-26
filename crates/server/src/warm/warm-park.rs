@@ -5,7 +5,8 @@ use std::time::Instant;
 use zenro_contract::ids::ConversationId;
 
 use crate::process::own::ProcessIdentity;
-use crate::warm::chats::{WarmChats, lock};
+use crate::sync::poison_lock::lock;
+use crate::warm::chats::WarmChats;
 use crate::warm::policy::{WarmCandidate, WarmEntry, WarmFingerprint, over_cap};
 use crate::warm::store::{WarmProcess, is_archived, record_warm};
 

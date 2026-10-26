@@ -11,15 +11,13 @@ use crate::checkpoint::service::Checkpoints;
 use crate::dispatch::folder_locks::FolderGuard;
 use crate::dispatch::folder_run_active::run_active_sharing_folder;
 use crate::op_error::OpError;
+use crate::sync::poison_lock::lock;
 
 pub type Wanted = Vec<(String, Option<Entry>)>;
 
 impl Checkpoints {
     pub(super) fn retain_repair_guard(&self, guard: FolderGuard) {
-        match self.inner.repairs.lock() {
-            Ok(mut guards) => guards.push(guard),
-            Err(poisoned) => poisoned.into_inner().push(guard),
-        }
+        lock(&self.inner.repairs).push(guard);
     }
 
     pub(super) async fn hold_folder(&self, root: &Path) -> Result<FolderGuard, OpError> {
