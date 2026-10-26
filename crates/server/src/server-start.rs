@@ -21,7 +21,6 @@ use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
-use crate::files::edits_switch::FileEdits;
 use crate::http::router::build_router;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
@@ -33,6 +32,7 @@ use crate::run::{boot::recover_at_boot, reconcile::Reconciler, reconcile::reconc
 use crate::scripts::runner::ScriptRunner;
 use crate::server_app::App;
 use crate::server_start_bind::bind_listener;
+use crate::server_start_data_dir::{load_file_edits, prepare_data_dir};
 pub use crate::server_start_error::StartError;
 use crate::store::{handle::Store, lock::DataDirLock, lock::lock_data_dir, open::DATABASE_FILE};
 use crate::warm::{chats::WarmChats, reaper::reap_warm_chats};
@@ -65,9 +65,7 @@ pub struct RunningServer {
 }
 
 pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, StartError> {
-    config.data_dir = std::fs::create_dir_all(&config.data_dir)
-        .and_then(|()| std::fs::canonicalize(&config.data_dir))
-        .map_err(|error| StartError::DataDir(format!("{}: {error}", config.data_dir.display())))?;
+    config.data_dir = prepare_data_dir(&config.data_dir)?;
 
     let lock = lock_data_dir(&config.data_dir).map_err(StartError::Locked)?;
     let token = load_or_create_token(&config.data_dir).map_err(StartError::Token)?;
@@ -99,8 +97,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         store: store.clone(),
         dir: attachments.clone(),
     };
-    let file_edits = FileEdits::load(&config.data_dir)
-        .map_err(|error| StartError::DataDir(format!("file edits switch: {error}")))?;
+    let file_edits = load_file_edits(&config.data_dir)?;
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),

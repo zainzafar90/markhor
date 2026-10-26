@@ -2,8 +2,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::Json;
+use axum::Router;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
+use axum::routing::get;
 use base64ct::{Base64, Encoding};
 use serde::Deserialize;
 use zenro_contract::file_image::FileImage;
@@ -17,6 +19,7 @@ use crate::files::open::Pin;
 use crate::files::read::{read_file, relative_file};
 use crate::files::root::pick_root;
 use crate::http::error::ApiError;
+use crate::http::file_write_routes::{get_file_edits, post_file, post_file_edits};
 use crate::http::write_routes::parse_id;
 use crate::op_error::OpError;
 use crate::project::chat::chat_references;
@@ -179,4 +182,15 @@ pub async fn get_image(
         media_type: read.media_type,
         data: Base64::encode_string(&read.bytes),
     }))
+}
+
+pub fn file_router() -> Router<Arc<App>> {
+    Router::new()
+        .route("/conversations/{id}/files", get(get_files))
+        .route("/conversations/{id}/file", get(get_file).post(post_file))
+        .route("/conversations/{id}/image", get(get_image))
+        .route(
+            "/settings/file-edits",
+            get(get_file_edits).post(post_file_edits),
+        )
 }
