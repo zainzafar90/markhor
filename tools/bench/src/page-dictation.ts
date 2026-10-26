@@ -97,8 +97,6 @@ export function installFakeSpeech(): void {
   };
 }
 
-const STRIP = '[data-testid="dictation-strip"]';
-
 /* ms from the pointer going down to the Listening strip painted */
 export async function listeningPainted(): Promise<number> {
   const bench = window.zenroBench;
@@ -111,7 +109,7 @@ export async function listeningPainted(): Promise<number> {
   for (let frame = 0; frame < 600; frame += 1) {
     const stamp = await bench.paint();
 
-    if (document.querySelector(`${STRIP}[data-phase="listening"]`)) {
+    if (document.querySelector('[data-testid="dictation-strip"][data-phase="listening"]')) {
       return stamp.end - pressedAt;
     }
   }
@@ -146,7 +144,7 @@ export async function streamPartials(options: {
   seconds: number;
 }): Promise<{ changes: number; sent: number; windowMs: number }> {
   const speech = window.zenroSpeech;
-  const strip = document.querySelector(STRIP);
+  const strip = document.querySelector('[data-testid="dictation-strip"]');
 
   if (!speech || !strip) {
     throw new Error("no fake speech or no strip");
