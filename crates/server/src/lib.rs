@@ -193,6 +193,8 @@ mod server_start_bind;
 mod server_start_data_dir;
 #[path = "server-start-error.rs"]
 mod server_start_error;
+#[path = "server-start-types.rs"]
+mod server_start_types;
 
 pub use adapter_select::{Adapters, select_adapters};
 pub use admin_cli::{AdminCommand, run_admin};
