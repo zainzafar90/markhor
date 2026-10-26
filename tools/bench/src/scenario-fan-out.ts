@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { call } from "./bench-api.ts";
 import { pngFile, uploadFile } from "./bench-attachment-api.ts";
 import type { Artifacts } from "./bench-server.ts";
-import { repeat, timed } from "./bench-stats.ts";
+import { repeat, sleep, timed } from "./bench-stats.ts";
 import {
   groupBody,
   openChat,
@@ -13,9 +13,11 @@ import {
 } from "./scenario-fan-out-world.ts";
 
 const GROUP_RUNS = 10;
-const WORKTREE_RUNS = 3;
+const WORKTREE_RUNS = 5;
 const IMAGE_BYTES = 1024 * 1024;
 const TARGETS = 4;
+/* earlier sends' fake agents must end first */
+const SETTLE_MS = 2_000;
 
 export type FanOutResult = {
   queuedMs: number[];
@@ -40,20 +42,24 @@ export function runFanOut(artifacts: Artifacts): Promise<FanOutResult> {
     const send = (spec: GroupSpec) =>
       call(server, "POST", "/v1/chat-groups", groupBody(project, spec));
     const folder: GroupSpec = { placement: "in_folder", count: TARGETS };
-    const queuedMs = await repeat(GROUP_RUNS, () => timed(() => send(folder)));
-    const added: number[] = [];
-    const listedMs = await repeat(GROUP_RUNS, async () => {
-      const before = listedCount(await call(server, "GET", "/v1/conversations"));
-      let after = before;
-      const elapsed = await timed(async () => {
-        await send(folder);
-        after = listedCount(await call(server, "GET", "/v1/conversations"));
-      });
+    const queuedMs = await repeat(GROUP_RUNS, async () => {
+      await sleep(SETTLE_MS);
 
-      added.push(after - before);
-
-      return elapsed;
+      return timed(() => send(folder));
     });
+    const listedMs = await repeat(GROUP_RUNS, async () => {
+      await sleep(SETTLE_MS);
+
+      return timed(async () => {
+        await send(folder);
+        await call(server, "GET", "/v1/chat-groups");
+      });
+    });
+    const before = listedCount(await call(server, "GET", "/v1/conversations"));
+
+    await send(folder);
+
+    const chatsAdded = listedCount(await call(server, "GET", "/v1/conversations")) - before;
     const worktreeMs = await repeat(WORKTREE_RUNS, () =>
       timed(() => send({ placement: "worktree", count: TARGETS })),
     );
@@ -70,7 +76,7 @@ export function runFanOut(artifacts: Artifacts): Promise<FanOutResult> {
       imageBytes: IMAGE_BYTES,
       sentBytes: IMAGE_BYTES + JSON.stringify(shared).length,
       storedBytes: await storedBytes(join(dataDir, "attachments")),
-      chatsAdded: Math.min(...added),
+      chatsAdded,
     };
   });
 }
