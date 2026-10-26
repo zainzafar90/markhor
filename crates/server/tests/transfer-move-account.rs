@@ -3,8 +3,8 @@
 mod support;
 
 use support::accounts::{added, chat_on, say, start};
+use support::hub::pair_peer;
 use support::transfer_moves::{chat_of, local, peer, preview, start_move, wait_move};
-use support::transfer_world::pair_peer;
 
 #[tokio::test]
 async fn a_chat_on_a_work_account_is_judged_against_the_targets_default_account() {

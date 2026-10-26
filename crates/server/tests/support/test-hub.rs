@@ -27,9 +27,8 @@ impl Hub {
     ) -> Self {
         let mac = TestServer::start(&root.join("mac"), mac_adapter);
         let hub = TestServer::start(&root.join("hub"), hub_adapter);
-        let token = zenro(&["device", "add", "hub", "--data-dir", dir(&mac.data_dir)]).unwrap();
 
-        add_peer(root, &hub, "mac", &format!("http://{}", mac.addr), &token);
+        pair_peer(root, &hub, "mac", &mac);
 
         Self { hub, mac }
     }
@@ -41,6 +40,14 @@ impl Hub {
             ..self.hub.client()
         }
     }
+}
+
+/* teaches the hub a machine's address and a fresh token, e.g. after a restart */
+pub fn pair_peer(root: &Path, hub: &TestServer, name: &str, server: &TestServer) {
+    let args = ["device", "add", "hub", "--data-dir", dir(&server.data_dir)];
+    let token = zenro(&args).unwrap();
+
+    add_peer(root, hub, name, &format!("http://{}", server.addr), &token);
 }
 
 pub fn add_peer(root: &Path, hub: &TestServer, name: &str, url: &str, token: &str) {
