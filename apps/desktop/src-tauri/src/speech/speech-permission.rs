@@ -7,6 +7,7 @@ use objc2_foundation::NSString;
 
 use crate::speech::event::{Failure, Reason};
 use crate::speech::objc::{class, has_usage_text, is_bundled};
+use crate::sync::poison_lock::lock;
 
 type Done = Box<dyn FnOnce(Result<(), Failure>) + Send>;
 
@@ -28,10 +29,7 @@ fn once(done: Done) -> Arc<Mutex<Option<Done>>> {
 }
 
 fn call(slot: &Mutex<Option<Done>>, result: Result<(), Failure>) {
-    let taken = slot
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .take();
+    let taken = lock(slot).take();
 
     if let Some(done) = taken {
         done(result);

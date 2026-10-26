@@ -24,9 +24,13 @@ pub mod project;
 pub mod rename;
 #[path = "conversation-settings.rs"]
 pub mod settings;
+#[path = "settings-picks.rs"]
+pub mod settings_picks;
 #[path = "settings-stored.rs"]
 pub mod settings_stored;
 #[path = "settings-values.rs"]
 pub mod settings_values;
+#[path = "conversation-status.rs"]
+pub mod status;
 #[path = "conversation-title.rs"]
 pub mod title;

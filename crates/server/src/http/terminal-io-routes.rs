@@ -18,7 +18,6 @@ use crate::access::auth::DeviceOwner;
 use crate::http::error::ApiError;
 use crate::http::input::{json_body, query_params};
 use crate::http::query_number::empty_as_none;
-use crate::http::terminal_route_guard::{require, who};
 use crate::http::write_routes::parse_id;
 use crate::server_app::App;
 use crate::terminal::open::check_size;
@@ -49,8 +48,6 @@ pub async fn get_output(
     let id = TerminalId(parse_id(env, &id)?);
     let query = query_params(env, query)?;
 
-    require(&app, &owner, "attach")?;
-
     let after = resume_point(&headers, query.after).map_err(|text| ApiError::invalid(env, text))?;
     let Some(session) = app.terminals.get(id) else {
         let ended = app.terminals.ended(id).and_then(|info| info.ended);
@@ -64,7 +61,7 @@ pub async fn get_output(
         return Err(ApiError::invalid(env, "after is ahead of the output"));
     }
 
-    tracing::info!(device = %who(&owner), terminal_id = %id, ?after, "terminal attach");
+    tracing::info!(device = owner.label(), terminal_id = %id, ?after, "terminal attach");
 
     Ok(output_stream(session.shared.clone(), after, app.shutdown.clone()).into_response())
 }
@@ -92,14 +89,11 @@ fn live(app: &App, id: &str) -> Result<Arc<Session>, ApiError> {
 
 pub async fn post_input(
     State(app): State<Arc<App>>,
-    Extension(owner): Extension<DeviceOwner>,
     Path(id): Path<String>,
     body: Result<Json<TerminalInput>, JsonRejection>,
 ) -> Result<Json<TerminalInputReply>, ApiError> {
     let env = app.environment_id();
     let body = json_body(env, body)?;
-
-    require(&app, &owner, "input")?;
 
     if body.data.len() > MAX_INPUT_TEXT {
         return Err(ApiError::invalid(env, "one write is at most 64 KiB"));
@@ -128,13 +122,11 @@ fn input_error(env: EnvironmentId, error: InputError) -> ApiError {
             ApiError::invalid(env, "client_id must be 1 to 64 plain characters")
         }
         InputError::TooLarge => ApiError::invalid(env, "one write is at most 64 KiB"),
-        InputError::Limited { retry_after_ms } => {
-            let mut limited = known(ErrorCode::RateLimited, "terminal input is too fast");
-
-            limited.retry_after_secs = Some(retry_after_ms.div_ceil(1000).max(1));
-
-            limited
-        }
+        InputError::Limited { retry_after_ms } => ApiError::rate_limited(
+            env,
+            "terminal input is too fast",
+            retry_after_ms.div_ceil(1000).max(1),
+        ),
         InputError::TooManyClients => {
             known(ErrorCode::TerminalLimit, "too many devices are typing here")
         }
@@ -154,21 +146,19 @@ fn input_error(env: EnvironmentId, error: InputError) -> ApiError {
 
 pub async fn post_resize(
     State(app): State<Arc<App>>,
-    Extension(owner): Extension<DeviceOwner>,
     Path(id): Path<String>,
     body: Result<Json<ResizeTerminal>, JsonRejection>,
 ) -> Result<Json<OkReply>, ApiError> {
     let env = app.environment_id();
     let body = json_body(env, body)?;
 
-    require(&app, &owner, "resize")?;
     check_size(body.cols, body.rows).map_err(|error| ApiError::from_op(env, error))?;
     live(&app, &id)?
         .resize(body.cols, body.rows)
         .map_err(|error| {
             tracing::error!(%error, "terminal resize failed");
 
-            ApiError::new(Some(env), ErrorCode::PersistenceFailed, "resize failed")
+            ApiError::persistence(env, "resize failed")
         })?;
 
     Ok(Json(OkReply {

@@ -2,16 +2,17 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use zenro_adapter_fake::Point;
-use zenro_contract::chat_settings::ChatSettings;
-use zenro_contract::command::{CommandKind, CommandSettings, SubmitCommand};
+use zenro_contract::command::CommandKind;
 use zenro_contract::ids::{ConversationId, ScheduleRunId};
 use zenro_contract::schedule_plan::ScheduleTarget;
 use zenro_contract::write::CreateConversation;
 
 use crate::command::submit::accept;
+use crate::command::text::text_command;
 use crate::command::wake::wake;
 use crate::conversation::create::{CreateContext, create_conversation};
 use crate::conversation::settings::change_settings;
+use crate::conversation::settings_picks::settings_from_picks;
 use crate::journal::append::now as stamp_now;
 use crate::op_error::OpError;
 use crate::queue::state::{paused_reason, resume_queue};
@@ -78,16 +79,7 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
         ScheduleTarget::NewChat { .. } => make_chat(app, claim).await?,
     };
     let command_id = run_command_id(task.task_id, claim.run.due_at);
-    let body = SubmitCommand {
-        command_id,
-        kind: CommandKind::QueueNext,
-        text: task.prompt.clone(),
-        settings: CommandSettings::default(),
-        expected_run_id: None,
-        expected_environment_id: None,
-        attachments: Vec::new(),
-        images_as_files: false,
-    };
+    let body = text_command(command_id, CommandKind::QueueNext, task.prompt.clone());
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
@@ -144,16 +136,7 @@ async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpEr
 
     create_conversation(&ctx, body).await?;
 
-    if model.is_some() || effort.is_some() {
-        let settings = ChatSettings {
-            subagents: None,
-            default_model: model.clone(),
-            permission_mode: None,
-            plan: None,
-            effort: effort.clone(),
-            expected_settings_revision: None,
-        };
-
+    if let Some(settings) = settings_from_picks(model.clone(), effort.clone(), None) {
         change_settings(&app.store, id, settings).await?;
     }
 

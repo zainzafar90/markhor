@@ -5,12 +5,13 @@ use zenro_contract::harness::Harness;
 
 use crate::conversation::controls::{agent_controls, valid_effort};
 use crate::conversation::settings::valid_model_name;
+use crate::conversation::settings_picks::settings_from_picks;
 use crate::op_error::OpError;
 
 const ONE_FOLDER: &str =
     "same_folder works only while this chat and the child both ask before acting";
 
-/* the parent's mode is the ceiling; a child never starts above it */
+/* the parent's mode is the ceiling */
 pub fn child_mode(harness: Harness, parent: PermissionMode) -> Result<PermissionMode, OpError> {
     let controls = agent_controls(harness);
 
@@ -53,18 +54,7 @@ pub fn child_settings(
     let effort = effort.map(valid_effort).transpose()?;
     let lowered = (mode != agent_controls(harness).native_mode).then_some(mode);
 
-    if model.is_none() && effort.is_none() && lowered.is_none() {
-        return Ok(None);
-    }
-
-    Ok(Some(ChatSettings {
-        subagents: None,
-        default_model: model,
-        permission_mode: lowered,
-        plan: None,
-        effort,
-        expected_settings_revision: None,
-    }))
+    Ok(settings_from_picks(model, effort, lowered))
 }
 
 #[cfg(test)]

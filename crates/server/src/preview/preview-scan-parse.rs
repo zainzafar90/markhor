@@ -1,6 +1,6 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
-use crate::process::marker::ORIGIN_VAR;
+use zenro_contract::agent_mcp::ORIGIN_VAR;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SocketRow {

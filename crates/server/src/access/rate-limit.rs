@@ -13,38 +13,72 @@ pub enum Admission {
     Limited { retry_after_secs: u64 },
 }
 
+/* tokens refill continuously up to capacity */
 #[derive(Debug, Clone, Copy)]
 pub struct Bucket {
+    capacity: f64,
+    per_second: f64,
     tokens: f64,
     updated: Instant,
 }
 
 impl Bucket {
-    pub fn full(now: Instant) -> Self {
+    pub fn new(capacity: f64, per_second: f64, now: Instant) -> Self {
         Self {
-            tokens: MUTATIONS_PER_MINUTE,
+            capacity,
+            per_second,
+            tokens: capacity,
             updated: now,
         }
     }
 
-    pub fn admit(&mut self, now: Instant) -> Admission {
-        let per_second = MUTATIONS_PER_MINUTE / 60.0;
+    pub fn refill(&mut self, now: Instant) {
         let elapsed = now.saturating_duration_since(self.updated).as_secs_f64();
 
-        self.tokens = (self.tokens + elapsed * per_second).min(MUTATIONS_PER_MINUTE);
+        self.tokens = (self.tokens + elapsed * self.per_second).min(self.capacity);
         self.updated = now;
+    }
 
-        if self.tokens >= 1.0 {
-            self.tokens -= 1.0;
-
-            return Admission::Allowed;
+    /* None: enough tokens now */
+    pub fn shortfall(&self, amount: f64) -> Option<Duration> {
+        if self.tokens >= amount {
+            return None;
         }
 
-        let wait = Duration::from_secs_f64((1.0 - self.tokens) / per_second);
+        Some(Duration::from_secs_f64(
+            (amount - self.tokens) / self.per_second,
+        ))
+    }
 
-        Admission::Limited {
-            retry_after_secs: wait.as_secs().max(1),
+    pub fn spend(&mut self, amount: f64) {
+        self.tokens -= amount;
+    }
+
+    /* Err: how long until `amount` is available */
+    pub fn take(&mut self, now: Instant, amount: f64) -> Result<(), Duration> {
+        self.refill(now);
+
+        match self.shortfall(amount) {
+            Some(retry_after) => Err(retry_after),
+            None => {
+                self.spend(amount);
+
+                Ok(())
+            }
         }
+    }
+}
+
+fn mutations(now: Instant) -> Bucket {
+    Bucket::new(MUTATIONS_PER_MINUTE, MUTATIONS_PER_MINUTE / 60.0, now)
+}
+
+fn admission(bucket: &mut Bucket, now: Instant) -> Admission {
+    match bucket.take(now, 1.0) {
+        Ok(()) => Admission::Allowed,
+        Err(retry_after) => Admission::Limited {
+            retry_after_secs: retry_after.as_secs().max(1),
+        },
     }
 }
 
@@ -56,12 +90,12 @@ pub struct RateLimiter {
 impl RateLimiter {
     pub fn new() -> Self {
         Self {
-            bucket: Mutex::new(Bucket::full(Instant::now())),
+            bucket: Mutex::new(mutations(Instant::now())),
         }
     }
 
     pub fn check(&self) -> Admission {
-        self.lock().admit(Instant::now())
+        admission(&mut self.lock(), Instant::now())
     }
 
     fn lock(&self) -> MutexGuard<'_, Bucket> {
@@ -76,21 +110,31 @@ mod tests {
     #[test]
     fn burst_of_120_then_limited_then_refills() {
         let start = Instant::now();
-        let mut bucket = Bucket::full(start);
+        let mut bucket = mutations(start);
 
         for _ in 0..120 {
-            assert_eq!(bucket.admit(start), Admission::Allowed);
+            assert_eq!(admission(&mut bucket, start), Admission::Allowed);
         }
 
         assert_eq!(
-            bucket.admit(start),
+            admission(&mut bucket, start),
             Admission::Limited {
                 retry_after_secs: 1
             }
         );
         assert_eq!(
-            bucket.admit(start + Duration::from_millis(600)),
+            admission(&mut bucket, start + Duration::from_millis(600)),
             Admission::Allowed
         );
+    }
+
+    #[test]
+    fn a_shortfall_is_the_exact_time_to_the_missing_tokens() {
+        let start = Instant::now();
+        let mut bucket = Bucket::new(4.0, 2.0, start);
+
+        assert_eq!(bucket.take(start, 4.0), Ok(()));
+        assert_eq!(bucket.take(start, 1.0), Err(Duration::from_millis(500)));
+        assert_eq!(bucket.take(start, 3.0), Err(Duration::from_millis(1500)));
     }
 }

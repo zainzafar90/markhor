@@ -32,6 +32,21 @@ impl ApiError {
         }
     }
 
+    pub fn persistence(environment_id: EnvironmentId, message: impl Into<String>) -> Self {
+        Self::new(Some(environment_id), ErrorCode::PersistenceFailed, message)
+    }
+
+    pub fn rate_limited(
+        environment_id: EnvironmentId,
+        message: impl Into<String>,
+        retry_after_secs: u64,
+    ) -> Self {
+        Self {
+            retry_after_secs: Some(retry_after_secs),
+            ..Self::new(Some(environment_id), ErrorCode::RateLimited, message)
+        }
+    }
+
     pub fn invalid(environment_id: EnvironmentId, message: impl Into<String>) -> Self {
         Self::new(Some(environment_id), ErrorCode::Invalid, message)
     }

@@ -81,9 +81,13 @@ impl SlotShared {
     }
 
     pub fn touch(&self) {
-        let elapsed = u64::try_from(self.began.elapsed().as_millis()).unwrap_or(u64::MAX);
+        self.touch_at(self.began.elapsed());
+    }
 
-        self.last_ms.store(elapsed, Ordering::Release);
+    fn touch_at(&self, at: Duration) {
+        let millis = u64::try_from(at.as_millis()).unwrap_or(u64::MAX);
+
+        self.last_ms.store(millis, Ordering::Release);
     }
 
     /* busy slots never idle out */
@@ -95,13 +99,17 @@ impl SlotShared {
     }
 
     pub fn idle_for(&self) -> Duration {
+        self.idle_at(self.began.elapsed())
+    }
+
+    fn idle_at(&self, now: Duration) -> Duration {
         if self.active.load(Ordering::Acquire) > 0 {
             return Duration::ZERO;
         }
 
         let last = Duration::from_millis(self.last_ms.load(Ordering::Acquire));
 
-        self.began.elapsed().saturating_sub(last)
+        now.saturating_sub(last)
     }
 }
 
@@ -135,19 +143,20 @@ mod tests {
         assert_eq!(slot.idle_for(), Duration::ZERO);
 
         drop(guard);
-        std::thread::sleep(Duration::from_millis(30));
+        slot.touch_at(Duration::from_secs(1));
 
-        assert!(slot.idle_for() >= Duration::from_millis(20));
+        assert_eq!(slot.idle_at(Duration::from_secs(4)), Duration::from_secs(3));
     }
 
     #[test]
     fn a_request_resets_the_idle_clock() {
         let slot = shared();
 
-        std::thread::sleep(Duration::from_millis(60));
-        slot.touch();
+        slot.touch_at(Duration::from_secs(1));
+        assert_eq!(slot.idle_at(Duration::from_secs(4)), Duration::from_secs(3));
 
-        assert!(slot.idle_for() < Duration::from_millis(40));
+        slot.touch_at(Duration::from_secs(4));
+        assert_eq!(slot.idle_at(Duration::from_secs(4)), Duration::ZERO);
     }
 
     #[test]

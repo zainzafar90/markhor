@@ -11,6 +11,7 @@ use crate::speech::event::{Event, Failure, Reason};
 use crate::speech::locale::system_tag;
 use crate::speech::objc::{class, text_of};
 use crate::speech::take::Sink;
+use crate::sync::poison_lock::lock;
 
 /* Apple's code for "no speech detected" */
 const NO_SPEECH_CODE: isize = 1110;
@@ -119,7 +120,7 @@ pub fn start_task(
             return;
         }
 
-        let mut held = last.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut held = lock(&last);
 
         if let Some(result) = result {
             let transcription: Retained<AnyObject> =
