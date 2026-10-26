@@ -27,3 +27,54 @@ fn revoked_device_stops_matching_and_others_stay() {
     assert!(!device_is_active(dir.path(), &gone.token).unwrap());
     assert!(device_is_active(dir.path(), &kept.token).unwrap());
 }
+
+#[test]
+fn a_new_device_has_no_terminal_access() {
+    let dir = tempfile::tempdir().unwrap();
+    let minted = mint_device(dir.path(), "phone").unwrap();
+
+    assert!(!device_terminal_enabled(dir.path(), &minted.device_id).unwrap());
+}
+
+#[test]
+fn terminal_access_turns_on_and_off_for_one_device_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let phone = mint_device(dir.path(), "phone").unwrap();
+    let laptop = mint_device(dir.path(), "laptop").unwrap();
+
+    assert!(set_device_terminal(dir.path(), &phone.device_id, true).unwrap());
+    assert!(device_terminal_enabled(dir.path(), &phone.device_id).unwrap());
+    assert!(!device_terminal_enabled(dir.path(), &laptop.device_id).unwrap());
+    assert!(set_device_terminal(dir.path(), &phone.device_id, false).unwrap());
+    assert!(!device_terminal_enabled(dir.path(), &phone.device_id).unwrap());
+}
+
+#[test]
+fn turning_terminal_on_for_an_unknown_device_changes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+
+    mint_device(dir.path(), "phone").unwrap();
+
+    assert!(!set_device_terminal(dir.path(), "no-such-device", true).unwrap());
+}
+
+#[test]
+fn an_off_switch_is_not_written_so_old_files_and_new_ones_match() {
+    let dir = tempfile::tempdir().unwrap();
+    let minted = mint_device(dir.path(), "phone").unwrap();
+    let text = std::fs::read_to_string(dir.path().join("devices.json")).unwrap();
+
+    assert!(!text.contains("terminal"));
+    assert!(!device_terminal_enabled(dir.path(), &minted.device_id).unwrap());
+}
+
+#[test]
+fn a_revoked_device_loses_terminal_access_with_its_record() {
+    let dir = tempfile::tempdir().unwrap();
+    let minted = mint_device(dir.path(), "phone").unwrap();
+
+    set_device_terminal(dir.path(), &minted.device_id, true).unwrap();
+    revoke_device(dir.path(), &minted.device_id).unwrap();
+
+    assert!(!device_terminal_enabled(dir.path(), &minted.device_id).unwrap());
+}

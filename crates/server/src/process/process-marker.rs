@@ -1,3 +1,10 @@
+/* children inherit it, so previews find their own servers */
+pub const ORIGIN_VAR: &str = "ZENRO_ORIGIN";
+
+pub fn origin_marker(conversation: zenro_contract::ids::ConversationId) -> String {
+    conversation.to_string()
+}
+
 /* pid and start time name one; zombies: gone */
 #[cfg(target_os = "linux")]
 pub fn read_start_marker(pid: u32) -> Result<Option<String>, String> {
@@ -54,6 +61,14 @@ pub fn stat_start_time(stat: &str) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_origin_marker_is_the_chat_id_so_previews_find_their_own_servers() {
+        let chat = zenro_contract::ids::ConversationId::new_v7();
+
+        assert_eq!(origin_marker(chat), chat.to_string());
+        assert_eq!(ORIGIN_VAR, "ZENRO_ORIGIN");
+    }
 
     #[test]
     fn a_live_process_has_a_stable_marker() {

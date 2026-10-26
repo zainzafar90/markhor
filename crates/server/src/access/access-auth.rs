@@ -9,9 +9,10 @@ use zenro_contract::reply::ErrorCode;
 use crate::access::device_store::device_is_active;
 use crate::access::device_token::device_id_of;
 use crate::access::rate_limit::Admission;
-use crate::access::revoke_cut::end_stream_on_revoke;
+use crate::access::revoke_cut::{StreamAccess, end_stream_on_revoke};
 use crate::http::error::ApiError;
 use crate::server_app::App;
+use crate::terminal::paths::{is_terminal_input, is_terminal_path};
 
 /* master: the token file; device: a revocable token */
 enum Caller {
@@ -55,7 +56,10 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
         }
     };
 
+    let path = request.uri().path().to_owned();
+
     if request.method() == Method::POST
+        && !is_terminal_input(&path)
         && let Admission::Limited { retry_after_secs } = app.limiter.check()
     {
         tracing::warn!(path = %request.uri().path(), retry_after_secs, "rate limited a mutation");
@@ -81,7 +85,14 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
 
     match caller {
         Caller::Master => response,
-        Caller::Device { token, .. } => end_stream_on_revoke(response, app.data_dir.clone(), token),
+        Caller::Device { token, .. } => {
+            let access = match is_terminal_path(&path) {
+                true => StreamAccess::Terminal,
+                false => StreamAccess::Device,
+            };
+
+            end_stream_on_revoke(response, app.data_dir.clone(), token, access)
+        }
     }
 }
 

@@ -1,0 +1,161 @@
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+
+import type { ConnectionState } from "../api/zenro-api.ts";
+import { useAppSession } from "../app/app-context.tsx";
+import type { TerminalEnd } from "../contract/terminal-contract.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
+import { useLatest } from "../ui/use-latest.ts";
+import { GONE_END } from "./terminal-copy.ts";
+import { createInputPump, type InputPump } from "./terminal-input-pump.ts";
+import { modifiedText, type Mods } from "./terminal-keys.ts";
+import { watchPinch } from "./terminal-pinch.ts";
+import { loadFont, saveFont } from "./terminal-size.ts";
+import type { TerminalScreen } from "./terminal-xterm.ts";
+import type { LinkHandlers } from "./use-terminal-links.ts";
+
+export type ScreenState = {
+  ready: boolean;
+  link: ConnectionState;
+  ended: TerminalEnd | null;
+  notice: string | null;
+};
+
+export type TerminalScreenHandle = {
+  hostRef: RefObject<HTMLDivElement | null>;
+  state: ScreenState;
+  /* sticky modifiers apply to one typed key */
+  sendText(text: string): void;
+  /* pasted text: never modified */
+  sendRaw(text: string): void;
+};
+
+type ScreenProps = {
+  terminalId: string;
+  screenRef: RefObject<TerminalScreen | null>;
+  links: LinkHandlers;
+  getMods(): Mods;
+  onModsUsed(): void;
+  onFind(): void;
+  onGone(): void;
+  onOff(): void;
+};
+
+const FIRST: ScreenState = { ready: false, link: "connected", ended: null, notice: null };
+
+export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
+  const session = useAppSession();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const pumpRef = useRef<InputPump | null>(null);
+  const sentSize = useRef("");
+  const [state, setState] = useState<ScreenState>(FIRST);
+  const latest = useLatest(props);
+  const { terminalId, screenRef } = props;
+
+  /* the device that attaches or types sets the size */
+  const pushSize = useCallback(() => {
+    const size = screenRef.current?.fit();
+
+    if (!size || sentSize.current === `${size.cols}x${size.rows}`) {
+      return;
+    }
+
+    sentSize.current = `${size.cols}x${size.rows}`;
+    void session.api.resizeTerminal(terminalId, size).then((result) => {
+      if (result.kind !== "ok") {
+        sentSize.current = "";
+      }
+    });
+  }, [screenRef, session, terminalId]);
+
+  const sendRaw = useCallback(
+    (text: string) => {
+      pumpRef.current?.write(new TextEncoder().encode(text));
+      pushSize();
+    },
+    [pushSize],
+  );
+
+  const sendText = useCallback(
+    (text: string) => {
+      sendRaw(modifiedText(text, latest.current.getMods()));
+      latest.current.onModsUsed();
+    },
+    [sendRaw, latest],
+  );
+
+  useEffect(() => {
+    const host = hostRef.current;
+    let cancelled = false;
+    let cleanup = (): void => undefined;
+
+    if (host === null) {
+      return;
+    }
+
+    void import("./terminal-xterm.ts").then(({ createScreen }) => {
+      if (cancelled) {
+        return;
+      }
+
+      const font = { size: loadFont(deviceStorage()) };
+      const screen = createScreen(host, {
+        fontSize: font.size,
+        links: (line) => latest.current.links.links(line),
+        onLink: (link) => latest.current.links.open(link),
+        onFindKey: () => latest.current.onFind(),
+      });
+      const pump = createInputPump({
+        send: (body) => session.api.sendTerminalInput(terminalId, body),
+        onRefused: (notice) => setState((was) => ({ ...was, notice })),
+      });
+      const stop = session.api.streamTerminal(terminalId, {
+        onWrite: (bytes) => screen.write(bytes),
+        onReset: (bytes, dropped) => screen.reset(bytes, dropped),
+        onEnded: (ended) => setState((was) => ({ ...was, ended })),
+        onState: (link) => setState((was) => ({ ...was, link })),
+        onGone: () => {
+          setState((was) => ({ ...was, ended: GONE_END }));
+          latest.current.onGone();
+        },
+        onOff: () => latest.current.onOff(),
+        onUnauthorized: session.reportUnauthorized,
+        onFailed: (notice) => setState((was) => ({ ...was, notice })),
+      });
+      const resize = new ResizeObserver(() => pushSize());
+      const unpinch = watchPinch(
+        host,
+        () => font.size,
+        (size) => {
+          font.size = size;
+          screen.setFont(size);
+          screen.fit();
+        },
+        (size) => saveFont(deviceStorage(), size),
+      );
+
+      screenRef.current = screen;
+      pumpRef.current = pump;
+      screen.onData((text) => sendText(text));
+      resize.observe(host);
+      pushSize();
+      setState((was) => ({ ...was, ready: true }));
+
+      cleanup = () => {
+        stop();
+        resize.disconnect();
+        unpinch();
+        pump.dispose();
+        screen.dispose();
+        screenRef.current = null;
+        pumpRef.current = null;
+      };
+    });
+
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, [terminalId, session, screenRef, latest, pushSize, sendText]);
+
+  return { hostRef, state, sendText, sendRaw };
+}

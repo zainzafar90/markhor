@@ -18,6 +18,8 @@ const FORWARDED: &[&str] = &[
     "events",
 ];
 const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
+/* a shell on the Mac stays off the hub unless a setting says so */
+const SHELL_SEGMENTS: &[&str] = &["terminal", "terminals"];
 
 const STREAM_HEADERS: Duration = Duration::from_secs(10);
 /* past the browser's 60 s git budget */
@@ -54,6 +56,13 @@ pub fn forward_rule(rest: &str) -> Option<Forward> {
         return None;
     }
 
+    if segments
+        .iter()
+        .any(|segment| SHELL_SEGMENTS.contains(segment))
+    {
+        return None;
+    }
+
     if rest == "events" {
         return Some(Forward::Stream(STREAM_HEADERS));
     }
@@ -87,6 +96,21 @@ fn is_plain_segment(segment: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn terminal_routes_are_never_forwarded_so_the_hub_is_not_a_shell_on_the_mac() {
+        let id = "01920000-0000-7000-8000-000000000001";
+
+        for rest in [
+            format!("conversations/{id}/terminals"),
+            format!("terminals/{id}/input"),
+            format!("terminals/{id}/output"),
+            "terminal/access".to_owned(),
+            format!("terminal/devices/{id}"),
+        ] {
+            assert_eq!(forward_rule(&rest), None, "{rest}");
+        }
+    }
 
     #[test]
     fn chat_routes_forward_with_their_deadlines() {

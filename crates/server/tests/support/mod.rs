@@ -92,6 +92,8 @@ pub mod schema_undo_schedule;
 pub mod schema_undo_shared;
 #[path = "test-schema-undo-stash-restores.rs"]
 pub mod schema_undo_stash_restores;
+#[path = "test-schema-undo-terminal.rs"]
+pub mod schema_undo_terminal;
 #[path = "test-script-flow.rs"]
 pub mod script_flow;
 #[path = "test-seed.rs"]
@@ -104,6 +106,10 @@ pub mod snapshot;
 pub mod sse;
 #[path = "test-steer.rs"]
 pub mod steer;
+#[path = "test-terminal.rs"]
+pub mod terminal;
+#[path = "test-terminal-world.rs"]
+pub mod terminal_world;
 #[path = "test-turn-diff.rs"]
 pub mod turn_diff;
 #[path = "test-usage-flow.rs"]

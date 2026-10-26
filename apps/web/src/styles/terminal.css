@@ -1,0 +1,171 @@
+.terminal-pane {
+  min-height: 0;
+}
+
+.terminal-state {
+  margin: 0;
+  padding: var(--space-4);
+}
+
+.terminal-tabs {
+  flex: none;
+  border-bottom: var(--hairline) solid var(--border);
+}
+
+.terminal-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+}
+
+.terminal-tab {
+  display: inline-flex;
+  align-items: center;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+}
+
+.terminal-tab-button {
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.terminal-tab-button[aria-selected="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.terminal-tab-close {
+  padding: var(--space-1);
+}
+
+.terminal-confirm,
+.terminal-note {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--hairline) solid var(--border);
+  background: var(--tone-amber-bg);
+  font-size: var(--text-sm);
+}
+
+.terminal-note-error {
+  background: var(--tone-red-bg);
+}
+
+.terminal-surface {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.terminal-host {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.terminal-host .xterm-viewport {
+  overscroll-behavior: contain;
+}
+
+.terminal-find {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--hairline) solid var(--border);
+}
+
+.terminal-find-input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-input-min);
+}
+
+.terminal-find-count {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.terminal-keybar {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  overflow-x: auto;
+  border-top: var(--hairline) solid var(--border);
+  background: var(--bg-sidebar);
+}
+
+.terminal-key {
+  flex: none;
+  min-width: var(--tap-height);
+  min-height: var(--tap-height);
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.terminal-key[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.terminal-devices {
+  flex: none;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--hairline) solid var(--border);
+  font-size: var(--text-sm);
+}
+
+/* a mouse and keyboard need no key bar */
+@media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+  .terminal-keybar {
+    display: none;
+  }
+}
+
+/* a column where the chat keeps its floor */
+@media (min-width: 1280px) {
+  .app[data-pane="terminal"] {
+    grid-template-columns:
+      calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr)
+      var(--diff-width);
+    grid-template-areas: "side chat pane";
+  }
+
+  .right-pane[data-pane="terminal"] {
+    grid-area: pane;
+  }
+
+  .right-pane[data-pane="terminal"] .sheet-backdrop {
+    display: none;
+  }
+
+  .right-pane[data-pane="terminal"] .terminal-pane {
+    flex: 1;
+    width: auto;
+    box-shadow: none;
+  }
+}

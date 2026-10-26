@@ -44,6 +44,8 @@ const STATUS: Record<ErrorCode, number> = {
   gh_rate_limited: 429,
   gh_timeout: 504,
   file_conflict: 409,
+  terminal_off: 403,
+  terminal_limit: 409,
   peer_unreachable: 503,
   peer_rejected: 502,
   peer_no_reply: 504,

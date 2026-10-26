@@ -49,6 +49,8 @@ export const ERROR_CODES = [
   "gh_rate_limited",
   "gh_timeout",
   "file_conflict",
+  "terminal_off",
+  "terminal_limit",
   "peer_unreachable",
   "peer_rejected",
   "peer_no_reply",

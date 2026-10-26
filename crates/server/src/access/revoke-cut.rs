@@ -6,12 +6,43 @@ use axum::http::header;
 use axum::response::Response;
 use futures::StreamExt;
 
-use crate::access::device_store::device_is_active;
+use crate::access::device_store::{device_is_active, device_terminal_enabled};
+use crate::access::device_token::device_id_of;
 
 pub const REVOKE_RECHECK: Duration = Duration::from_secs(5);
 
+/* what a stream needs to stay open */
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StreamAccess {
+    Device,
+    Terminal,
+}
+
+fn still_allowed(
+    data_dir: &std::path::Path,
+    token: &str,
+    access: StreamAccess,
+) -> Result<bool, String> {
+    if !device_is_active(data_dir, token)? {
+        return Ok(false);
+    }
+
+    match access {
+        StreamAccess::Device => Ok(true),
+        StreamAccess::Terminal => match device_id_of(token) {
+            Some(id) => device_terminal_enabled(data_dir, id),
+            None => Ok(false),
+        },
+    }
+}
+
 /* revoking a device also ends its open streams */
-pub fn end_stream_on_revoke(response: Response, data_dir: PathBuf, token: String) -> Response {
+pub fn end_stream_on_revoke(
+    response: Response,
+    data_dir: PathBuf,
+    token: String,
+    access: StreamAccess,
+) -> Response {
     let is_stream = response
         .headers()
         .get(header::CONTENT_TYPE)
@@ -26,10 +57,10 @@ pub fn end_stream_on_revoke(response: Response, data_dir: PathBuf, token: String
         loop {
             tokio::time::sleep(REVOKE_RECHECK).await;
 
-            match device_is_active(&data_dir, &token) {
+            match still_allowed(&data_dir, &token, access) {
                 Ok(true) => {}
                 Ok(false) => {
-                    tracing::info!("device revoked; ending its event stream");
+                    tracing::info!(?access, "device revoked or switched off; ending its stream");
                     return;
                 }
                 Err(error) => {

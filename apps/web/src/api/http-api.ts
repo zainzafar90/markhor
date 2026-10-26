@@ -36,6 +36,7 @@ import { createHttpQueueApi } from "../queue/queue-api.ts";
 import { createHttpRewindApi } from "../rewind/rewind-api.ts";
 import { createHttpScheduleApi } from "../schedule/schedule-api.ts";
 import { createHttpScriptsApi } from "../scripts/scripts-api.ts";
+import { createLazyTerminalApi } from "../terminal/terminal-api-lazy.ts";
 import { createHttpUsageApi } from "../usage/usage-api.ts";
 import { createHttpWarmApi } from "../warm/warm-api.ts";
 import { createHttpWorkspaceApi } from "./http-workspace-api.ts";
@@ -58,6 +59,11 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpPrWriteApi(call),
     ...createHttpQueueApi(call),
     ...createHttpScriptsApi(call),
+    ...createLazyTerminalApi(call, {
+      baseUrl: options.baseUrl,
+      token: options.token,
+      fetch: fetcher,
+    }),
     ...createHttpFilesApi(call),
     ...createHttpFileEditorApi(call),
     ...createHttpFindApi(call),

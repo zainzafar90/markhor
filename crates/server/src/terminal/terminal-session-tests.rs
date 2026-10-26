@@ -1,0 +1,92 @@
+use std::time::Duration;
+
+use zenro_contract::terminal::EndReason;
+
+use crate::terminal::ring::Read;
+use crate::terminal::session_input::InputError;
+use crate::terminal::test_rig::{output_has, start, type_line};
+
+#[tokio::test]
+async fn a_retried_write_is_typed_once() {
+    let rig = start();
+    let line = "echo mark-$((1+1))\n";
+
+    assert!(type_line(&rig.session, "c", 0, line).await.applied);
+
+    let again = type_line(&rig.session, "c", 0, line).await;
+    let text = output_has(&rig.session, "mark-2\r\n").await;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(!again.applied);
+    assert_eq!(again.next_seq, 1);
+    assert_eq!(text.matches("mark-2\r\n").count(), 1, "{text}");
+}
+
+#[tokio::test]
+async fn a_write_over_64_kib_is_refused() {
+    let rig = start();
+    let big = vec![b'a'; 64 * 1024 + 1];
+    let refused = rig.session.input("c", 0, &big).await;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(matches!(refused, Err(InputError::TooLarge)));
+}
+
+#[tokio::test]
+async fn more_than_200_writes_in_a_second_are_limited() {
+    let rig = start();
+    let mut limited = false;
+
+    for seq in 0..260 {
+        if let Err(InputError::Limited { .. }) = rig.session.input("c", seq, b"x").await {
+            limited = true;
+            break;
+        }
+    }
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(limited);
+}
+
+#[tokio::test]
+async fn input_after_the_end_is_refused() {
+    let rig = start();
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+
+    let refused = rig.session.input("c", 0, b"ls\n").await;
+
+    assert!(matches!(refused, Err(InputError::Ended)));
+}
+
+#[tokio::test]
+async fn output_is_kept_for_a_viewer_that_arrives_later() {
+    let rig = start();
+
+    type_line(&rig.session, "c", 0, "echo late-$((2*3))\n").await;
+    output_has(&rig.session, "late-6\r\n").await;
+
+    let read = rig.session.shared.read(0, 1 << 20);
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(matches!(read, Read::Bytes { .. }));
+}
+
+#[tokio::test]
+async fn a_busy_shell_is_reported_busy_so_close_can_ask() {
+    let rig = start();
+
+    type_line(&rig.session, "c", 0, "sleep 30\n").await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+
+    let busy = rig.session.info().busy;
+
+    rig.session.request_end(EndReason::Closed);
+    rig.done.await.unwrap();
+    assert!(busy);
+}

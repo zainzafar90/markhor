@@ -16,7 +16,9 @@ use zenro_adapter_codex::CodexAdapter;
 use zenro_adapter_fake::Barriers;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
-use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
+use zenro_server::{
+    Adapters, RECONCILE_TIMEOUT, ServerConfig, TerminalConfig, WorkspaceRoots, start_server,
+};
 
 use seed_http::post_json;
 use sessions_fixture::{Fixture, write_fixture};
@@ -98,6 +100,7 @@ async fn run(args: Args) -> Result<serde_json::Value, String> {
         barriers,
         reconcile_timeout: RECONCILE_TIMEOUT,
         roots: WorkspaceRoots::resolve(&dir.join("home"), None)?,
+        terminal: TerminalConfig::from_process(false),
     };
     let server = start_server(config)
         .await
