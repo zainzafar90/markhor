@@ -9,7 +9,9 @@ use axum::routing::{get, post, put};
 use serde::Deserialize;
 use zenro_contract::ids::TransferId;
 use zenro_contract::transfer_inbox::{BeginInbox, CommitInbox, InboxStatus, StageBlocks};
-use zenro_contract::transfer_steps::{FILE_CHUNK_BYTES, TargetFacts, TargetQuery};
+use zenro_contract::transfer_steps::{
+    FILE_CHUNK_BYTES, TRANSFER_JSON_BYTES, TargetFacts, TargetQuery,
+};
 use zenro_contract::write::OkReply;
 
 use crate::http::error::ApiError;
@@ -23,9 +25,6 @@ use crate::transfer::target_abort::abort_inbox;
 use crate::transfer::target_begin::begin_inbox;
 use crate::transfer::target_plan::plan_target;
 use crate::transfer::target_stage::{apply_inbox, put_file, stage_blocks};
-
-/* a manifest or a page of blocks; one oversized block still fits */
-const JSON_BODY: usize = 16 * 1024 * 1024;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -157,11 +156,11 @@ pub fn target_router() -> Router<Arc<App>> {
         .route("/transfers/target-plan", post(post_plan))
         .route(
             "/transfers/{id}/target/begin",
-            post(post_begin).layer(DefaultBodyLimit::max(JSON_BODY)),
+            post(post_begin).layer(DefaultBodyLimit::max(TRANSFER_JSON_BYTES)),
         )
         .route(
             "/transfers/{id}/target/blocks",
-            post(post_blocks).layer(DefaultBodyLimit::max(JSON_BODY)),
+            post(post_blocks).layer(DefaultBodyLimit::max(TRANSFER_JSON_BYTES)),
         )
         .route(
             "/transfers/{id}/target-file/{name}",

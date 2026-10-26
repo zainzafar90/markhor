@@ -37,17 +37,8 @@ fn command(program: &Path, args: &[&str], env: &[(&str, &Path)]) -> Command {
     command
 }
 
-pub async fn run_streaming(
-    program: &Path,
-    args: &[&str],
-    limit: Duration,
-    on_chunk: impl FnMut(&[u8]),
-) -> Result<Ended, String> {
-    run_streaming_with(program, args, &[], limit, on_chunk).await
-}
-
 /* env: an account's folder variable, nothing else */
-pub async fn run_streaming_with(
+pub async fn run_streaming(
     program: &Path,
     args: &[&str],
     env: &[(&str, &Path)],
@@ -117,16 +108,8 @@ pub struct Captured {
     pub text: String,
 }
 
+/* env: an account's folder variable, nothing else */
 pub async fn run_capped(
-    program: &Path,
-    args: &[&str],
-    limit: Duration,
-    cap: usize,
-) -> Result<Captured, String> {
-    run_capped_with(program, args, &[], limit, cap).await
-}
-
-pub async fn run_capped_with(
     program: &Path,
     args: &[&str],
     env: &[(&str, &Path)],
@@ -134,7 +117,7 @@ pub async fn run_capped_with(
     cap: usize,
 ) -> Result<Captured, String> {
     let mut kept: Vec<u8> = Vec::new();
-    let ended = run_streaming_with(program, args, env, limit, |chunk| {
+    let ended = run_streaming(program, args, env, limit, |chunk| {
         let room = cap.saturating_sub(kept.len());
 
         kept.extend_from_slice(&chunk[..chunk.len().min(room)]);

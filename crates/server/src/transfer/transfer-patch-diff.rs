@@ -1,12 +1,18 @@
+use std::io::{BufWriter, Write};
 use std::path::Path;
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use zenro_contract::transfer_steps::MAX_PATCH_BYTES;
 
-use crate::git::command::{ToolError, kill_group};
-use crate::git::wait::wait_bounded;
+use crate::git::capped::{Ended, Flow, Limits, run_child};
+use crate::git::command::{Tool, ToolError, spawn_command};
 use crate::op_error::OpError;
 use crate::transfer::patch::{STEP, on_index};
+
+const LIMITS: Limits = Limits {
+    max_bytes: MAX_PATCH_BYTES as usize,
+    max_line: usize::MAX,
+    timeout: STEP,
+};
 
 /* stops reading past the cap and kills git, so a huge diff never lands */
 pub async fn diff_into(dir: &Path, index: &Path, out: &Path) -> Result<Option<u64>, OpError> {
@@ -18,70 +24,44 @@ pub async fn diff_into(dir: &Path, index: &Path, out: &Path) -> Result<Option<u6
         "--no-textconv",
         "HEAD",
     ];
-    let mut child = on_index(dir, index, &args)
-        .spawn()
-        .map_err(|error| OpError::Persistence(format!("cannot start git: {error}")))?;
-    let group = child.id();
-    let mut stdout = child
-        .stdout
-        .take()
-        .ok_or_else(|| OpError::Persistence("git diff has no output pipe".to_owned()))?;
-    let mut file = tokio::fs::File::create(out)
+    let child = spawn_command(Tool::Git, on_index(dir, index, &args))?;
+    let file = tokio::fs::File::create(out)
         .await
-        .map_err(|error| OpError::Persistence(format!("patch file: {error}")))?;
-    let mut chunk = vec![0_u8; 64 * 1024];
+        .map_err(|error| patch_file(&error))?
+        .into_std()
+        .await;
+    let mut writer = BufWriter::new(file);
+    let mut written = Ok(());
     let mut bytes = 0_u64;
+    let mut sink = |line: &[u8]| {
+        bytes += line.len() as u64 + 1;
 
-    let copied = tokio::time::timeout(STEP, async {
-        loop {
-            let read = stdout
-                .read(&mut chunk)
-                .await
-                .map_err(|error| OpError::Persistence(format!("git diff output: {error}")))?;
+        /* lines arrive split on newline; git ends every line with one */
+        written = writer
+            .write_all(line)
+            .and_then(|()| writer.write_all(b"\n"));
 
-            if read == 0 {
-                return Ok::<Option<u64>, OpError>(Some(bytes));
-            }
-
-            bytes += read as u64;
-
-            if bytes > MAX_PATCH_BYTES {
-                return Ok(None);
-            }
-
-            file.write_all(&chunk[..read])
-                .await
-                .map_err(|error| OpError::Persistence(format!("patch file: {error}")))?;
-        }
-    })
-    .await;
-
-    let outcome = match copied {
-        Ok(done) => done?,
-        Err(_) => {
-            kill_group(group);
-
-            return Err(ToolError::Timeout("git diff".to_owned()).into());
+        match written {
+            Ok(()) => Flow::Continue,
+            Err(_) => Flow::Stop,
         }
     };
+    let ended = run_child(child, LIMITS, &mut sink).await?;
 
-    if outcome.is_none() {
-        kill_group(group);
+    written.map_err(|error| patch_file(&error))?;
+    writer.flush().map_err(|error| patch_file(&error))?;
+
+    match ended {
+        Ended::Exited { success: true, .. } => Ok(Some(bytes)),
+        Ended::Exited { stderr, .. } => {
+            Err(ToolError::Failed(format!("git diff failed: {stderr}")).into())
+        }
+        Ended::ByteCap => Ok(None),
+        Ended::TimedOut => Err(ToolError::Timeout("git diff".to_owned()).into()),
+        Ended::Stopped => Err(OpError::Persistence("patch file: write stopped".to_owned())),
     }
+}
 
-    file.flush()
-        .await
-        .map_err(|error| OpError::Persistence(format!("patch file: {error}")))?;
-
-    let done = wait_bounded(child, STEP, "git diff").await?;
-
-    if outcome.is_some() && !done.status.success() {
-        return Err(ToolError::Failed(format!(
-            "git diff failed: {}",
-            String::from_utf8_lossy(&done.stderr).trim()
-        ))
-        .into());
-    }
-
-    Ok(outcome)
+fn patch_file(error: &std::io::Error) -> OpError {
+    OpError::Persistence(format!("patch file: {error}"))
 }

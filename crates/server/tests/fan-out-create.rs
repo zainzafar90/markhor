@@ -74,7 +74,7 @@ async fn three_targets_make_three_chats_in_three_worktrees_with_the_same_first_p
         .map(|member| member["label"].as_str().unwrap().to_owned())
         .collect();
 
-    assert_eq!(labels, ["Fake #1", "Fake #2", "Fake #3"]);
+    assert_eq!(labels, ["Fake agent #1", "Fake agent #2", "Fake agent #3"]);
     server.stop();
 }
 
