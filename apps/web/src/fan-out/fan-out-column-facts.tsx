@@ -1,0 +1,47 @@
+import { useQuery } from "@tanstack/react-query";
+import type { ReactElement } from "react";
+
+import { useAppSession } from "../app/app-context.tsx";
+import type { ConversationSummary } from "../contract/conversation-contract.ts";
+import { turnListQuery } from "../git/use-turn-diffs.ts";
+import { useNow } from "../conversations/use-now.ts";
+import { ChatUsageRow } from "../usage/chat-usage-row.tsx";
+import { columnDiffText } from "./fan-out-diff-text.ts";
+import { memberTimeText } from "./fan-out-member-time.ts";
+
+function useDiffText(conversationId: string): string {
+  const session = useAppSession();
+  const query = useQuery(turnListQuery(session, conversationId));
+
+  if (query.data === undefined) {
+    return query.isError ? "Changes unavailable" : "Reading changes…";
+  }
+
+  return query.data.kind === "ok" ? columnDiffText(query.data.turns) : "Changes unavailable";
+}
+
+export function FanOutColumnFacts(props: {
+  chat: ConversationSummary;
+  startedAt: string;
+}): ReactElement {
+  const { chat } = props;
+  const diff = useDiffText(chat.conversation_id);
+  const now = useNow(1_000);
+  const time = memberTimeText(chat.status, props.startedAt, chat.last_activity_at, now);
+
+  return (
+    <dl className="fan-out-facts">
+      <div className="detail-row">
+        <dt className="label">Changes</dt>
+        <dd>{diff}</dd>
+      </div>
+      <ChatUsageRow conversationId={chat.conversation_id} listed />
+      {time !== null && (
+        <div className="detail-row">
+          <dt className="label">Time</dt>
+          <dd className="tabular">{time}</dd>
+        </div>
+      )}
+    </dl>
+  );
+}
