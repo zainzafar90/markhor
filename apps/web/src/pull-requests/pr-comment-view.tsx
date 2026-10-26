@@ -6,7 +6,7 @@ import { ageText, safeHttpUrl } from "./pr-format.ts";
 export function PrBody(props: { slot: string; text: string; cut: boolean }): ReactElement {
   return (
     <>
-      <MarkdownText slot={props.slot} text={props.text} streaming={false} />
+      <MarkdownText slot={props.slot} text={props.text} streaming={false} untrusted />
       {props.cut && <p className="panel-muted">This text was cut; see the rest on GitHub.</p>}
     </>
   );
