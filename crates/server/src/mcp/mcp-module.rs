@@ -12,6 +12,8 @@ pub mod child_turn;
 pub mod children;
 #[path = "mcp-create-check.rs"]
 pub mod create_check;
+#[path = "mcp-create-parts.rs"]
+pub mod create_parts;
 #[path = "mcp-failure.rs"]
 pub mod failure;
 #[path = "mcp-guard.rs"]

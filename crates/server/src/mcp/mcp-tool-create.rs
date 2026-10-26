@@ -1,17 +1,14 @@
-use std::path::Path;
 use std::sync::Arc;
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use zenro_contract::chat_group::{CreateChatGroup, GroupPlacement, GroupTarget};
+use zenro_contract::chat_group::GroupPlacement;
 use zenro_contract::harness::Harness;
-use zenro_contract::ids::GroupId;
 
-use crate::conversation::title::auto_title;
-use crate::fan_out::plan::PlannedTarget;
 use crate::fan_out::start::{StartContext, start_target};
 use crate::mcp::children::record_creation;
 use crate::mcp::create_check::{Checked, Fresh, Ids, Request, check};
+use crate::mcp::create_parts::{planned_target, prepare, synthetic_body};
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::ids::{child_chat_id, first_message_id};
 use crate::mcp::limits::Budget;
@@ -21,9 +18,6 @@ use crate::mcp::tool_output::ToolOutput;
 use crate::op_error::OpError;
 use crate::scripts::process::ScriptJob;
 use crate::server_app::App;
-use crate::worktree::add::{AddedWorktree, add_worktree};
-
-const FALLBACK_TITLE: &str = "Agent task";
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -166,56 +160,4 @@ async fn start(
         .await?;
 
     Ok(made)
-}
-
-async fn prepare(request: &Request, ids: Ids, fresh: &Fresh) -> McpResult<Option<AddedWorktree>> {
-    if request.placement != GroupPlacement::Worktree {
-        return Ok(None);
-    }
-
-    match add_worktree(Path::new(&fresh.project.path), ids.chat).await {
-        Ok(added) => Ok(Some(added)),
-        Err(error) => {
-            tracing::info!(%error, "mcp child worktree refused");
-
-            Err(McpFailure::refused(format!(
-                "could not make a worktree: {error}"
-            )))
-        }
-    }
-}
-
-/* the one-chat shape the group start path already understands */
-fn synthetic_body(
-    request: &Request,
-    ids: Ids,
-    project: &zenro_contract::project::Project,
-) -> CreateChatGroup {
-    CreateChatGroup {
-        group_id: GroupId(uuid::Uuid::nil()),
-        text: request.prompt.clone(),
-        project_id: Some(project.project_id),
-        placement: request.placement,
-        targets: vec![GroupTarget {
-            conversation_id: ids.chat,
-            command_id: ids.command,
-            harness: request.harness,
-            model: request.model.clone(),
-            effort: request.effort.clone(),
-            permission_mode: None,
-        }],
-        attachments: Vec::new(),
-        images_as_files: false,
-    }
-}
-
-fn planned_target(body: &CreateChatGroup, request: &Request, fresh: &Fresh) -> PlannedTarget {
-    let title = auto_title(&request.prompt).unwrap_or_else(|| FALLBACK_TITLE.to_owned());
-
-    PlannedTarget {
-        target: body.targets[0].clone(),
-        label: title.clone(),
-        title,
-        settings: fresh.settings.clone(),
-    }
 }

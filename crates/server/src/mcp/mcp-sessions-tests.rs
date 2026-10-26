@@ -80,3 +80,15 @@ fn only_a_hash_of_the_token_is_stored() {
     assert!(!kept[0].contains(attach.token.reveal()));
     assert_eq!(kept[0], sha256_hex(attach.token.reveal()));
 }
+
+#[test]
+fn minting_a_token_takes_under_two_milliseconds_on_average() {
+    let sessions = open();
+    let started = std::time::Instant::now();
+
+    for _ in 0..200 {
+        sessions.mint(scope(1)).unwrap().unwrap();
+    }
+
+    assert!(started.elapsed() / 200 < std::time::Duration::from_millis(2));
+}

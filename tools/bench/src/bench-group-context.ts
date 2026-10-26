@@ -46,6 +46,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   voice: [],
   agents: [],
   preview: [],
+  mcp: [],
 };
 
 function sizeOf(name: SeedName, sizes: Sizes): { messages: number; chats: number } {

@@ -81,7 +81,7 @@ async fn turning_the_setting_off_ends_every_live_token_of_the_project() {
 
     let caller = world.caller("[fake:hang] lead").await;
 
-    assert_eq!(caller.mcp.call("whoami", json!({})).await.is_error, false);
+    assert!(!caller.mcp.call("whoami", json!({})).await.is_error);
     world.set_tools(false).await;
 
     assert_eq!(caller.mcp.ping_status().await, 401);
