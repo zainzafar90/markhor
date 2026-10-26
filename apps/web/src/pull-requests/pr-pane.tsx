@@ -5,6 +5,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
 import { useEnvironmentStatuses } from "../environments/environments-context.tsx";
 import { gitStatusQuery } from "../git/use-git-status.ts";
+import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
 import { useMainView } from "../shell/use-main-view.ts";
 import { PrDetailView } from "./pr-detail-view.tsx";
 import { setPrTarget, usePrTarget, type PrTarget } from "./pr-target-store.ts";
@@ -64,28 +65,30 @@ export function PrPane(props: {
           </button>
         )}
       </header>
-      <div className="diff-pane-body">
-        {projectId === null && (
-          <p className="panel-muted">This chat has no project, so it has no pull request.</p>
-        )}
-        {projectId !== null && target === null && (
-          <p className="panel-muted">
-            This chat has no pull request yet. Open one from the Session panel.
-          </p>
-        )}
-        {projectId !== null && target !== null && (
-          <PrDetailView
-            key={target.number}
-            projectId={projectId}
-            number={target.number}
-            head={target.head}
-            envLabel={props.envLabel}
-            online={online}
-            conversationId={conversationId}
-            onRebound={() => setPrTarget(conversationId, { number: target.number, head: null })}
-          />
-        )}
-      </div>
+      <CommentTargetContext value={conversationId}>
+        <div className="diff-pane-body">
+          {projectId === null && (
+            <p className="panel-muted">This chat has no project, so it has no pull request.</p>
+          )}
+          {projectId !== null && target === null && (
+            <p className="panel-muted">
+              This chat has no pull request yet. Open one from the Session panel.
+            </p>
+          )}
+          {projectId !== null && target !== null && (
+            <PrDetailView
+              key={target.number}
+              projectId={projectId}
+              number={target.number}
+              head={target.head}
+              envLabel={props.envLabel}
+              online={online}
+              conversationId={conversationId}
+              onRebound={() => setPrTarget(conversationId, { number: target.number, head: null })}
+            />
+          )}
+        </div>
+      </CommentTargetContext>
     </aside>
   );
 }

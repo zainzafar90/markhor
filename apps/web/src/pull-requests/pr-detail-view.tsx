@@ -13,6 +13,7 @@ import { MovedBanner } from "./pr-notices.tsx";
 import { PrHandoffBar } from "./pr-handoff-bar.tsx";
 import { PrManageBar } from "./pr-manage-bar.tsx";
 import { PrOverview } from "./pr-overview.tsx";
+import { PrReviewProvider } from "./pr-review-state.tsx";
 import { PrReviewTray } from "./pr-review-tray.tsx";
 import { PrScopeContext, type PrScope } from "./pr-scope.ts";
 import "../styles/pr.css";
@@ -143,8 +144,10 @@ export function PrDetailView(props: PrDetailViewProps): ReactElement {
             </span>
           )}
         </div>
-        <PrReviewTray />
-        <Body tab={tab} detail={detail} state={state} view={props} />
+        <PrReviewProvider>
+          <PrReviewTray />
+          <Body tab={tab} detail={detail} state={state} view={props} />
+        </PrReviewProvider>
       </div>
     </PrScopeContext>
   );
