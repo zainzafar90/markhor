@@ -5,9 +5,9 @@ use zenro_contract::context_window::is_compact_command;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
 use crate::history::{Entry, parse_entry};
-use crate::rfc3339::unix_millis;
 use crate::session_file::{PiDirs, find_session};
 use crate::verdict::{judge, judge_compaction, unknown};
+use zenro_contract::unix_time::unix_millis;
 
 const READ_CAP_BYTES: u64 = 50 * 1024 * 1024;
 
