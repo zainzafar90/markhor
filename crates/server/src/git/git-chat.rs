@@ -9,7 +9,7 @@ use zenro_contract::worktree::{Worktree, WorktreeKind, WorktreeState};
 
 use crate::command::receipt::parse_uuid;
 use crate::dispatch::folder_locks::{FolderGuard, FolderLocks};
-use crate::dispatch::folder_run_active::{run_active_in_folder, warm_owner_in_folder};
+use crate::dispatch::folder_run_active::run_or_warm_sharing_identity;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
@@ -66,22 +66,23 @@ pub async fn load_chat(store: &Store, id: ConversationId) -> Result<Chat, OpErro
 /* holds the folder against the queue, then checks no run is active */
 pub async fn lock_folder(ctx: &GitCtx<'_>, chat: &Chat) -> Result<FolderGuard, OpError> {
     let folder = chat.folder().to_string_lossy().into_owned();
-    let Some(guard) = ctx.locks.acquire(&folder, LOCK_WAIT).await? else {
-        return Err(OpError::rejected(
-            ErrorCode::GitBusy,
-            "another git action is still running in this folder",
-        ));
-    };
+    let guard = ctx
+        .locks
+        .acquire_or(&folder, LOCK_WAIT, || {
+            OpError::rejected(
+                ErrorCode::GitBusy,
+                "another git action is still running in this folder",
+            )
+        })
+        .await?;
 
     ctx.warm.quiesce_folder(&guard).await?;
 
-    let cwd = folder;
+    let identity = guard.folder().to_path_buf();
 
     if ctx
         .store
-        .read(
-            move |conn| Ok(run_active_in_folder(conn, &cwd)? || warm_owner_in_folder(conn, &cwd)?),
-        )
+        .read(move |conn| run_or_warm_sharing_identity(conn, &identity))
         .await?
     {
         return Err(OpError::rejected(
