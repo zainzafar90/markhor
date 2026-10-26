@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::acp_agent::AcpAgentId;
 use crate::chat_settings::Subagents;
 use crate::event::{ApprovalStatus, ResolveAction};
 use crate::harness::Harness;
@@ -24,6 +25,9 @@ pub struct CreateConversation {
     pub cwd: Option<String>,
     #[serde(default)]
     pub harness: Option<Harness>,
+    /* acp only: which configured agent */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acp_agent: Option<AcpAgentId>,
     #[serde(default)]
     pub project_id: Option<ProjectId>,
     #[serde(default)]
@@ -45,6 +49,8 @@ pub struct ConversationCreatedReply {
     pub project_id: Option<ProjectId>,
     pub worktree_id: Option<WorktreeId>,
     pub subagents: Subagents,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acp_agent: Option<AcpAgentId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -43,6 +43,15 @@ pub const CORE_TYPED: &[FixtureCheck] = &[
     ("reply-accepted", assert_round_trip::<AcceptedReply>),
     ("reply-replayed", assert_round_trip::<AcceptedReply>),
     ("environment", assert_round_trip::<EnvironmentInfo>),
+    ("environment-acp", assert_round_trip::<EnvironmentInfo>),
+    (
+        "conversation-create-acp",
+        assert_round_trip::<CreateConversation>,
+    ),
+    (
+        "conversation-created-reply-acp",
+        assert_round_trip::<ConversationCreatedReply>,
+    ),
     ("conversation-list", assert_round_trip::<ConversationList>),
     ("block-page", assert_round_trip::<BlockPage>),
     ("block-approval", assert_round_trip::<Block>),
