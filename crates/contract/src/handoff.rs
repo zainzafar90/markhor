@@ -26,6 +26,8 @@ pub enum SwitchKind {
     Switched,
     Fresh,
     StartedFresh,
+    /* a chat that moved machines; the native session stayed behind */
+    Moved,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,6 +38,9 @@ pub struct PendingSwitch {
     pub resumes: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode_note: Option<String>,
+    /* the machine a moved chat came from */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moved_from: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -101,6 +106,8 @@ pub struct HandoffFacts {
     pub brief_blob_id: Option<BlobId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode_note: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moved_from: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

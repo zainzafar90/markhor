@@ -20,6 +20,7 @@ use crate::rewind::{Forked, Rewound};
 use crate::run_end::{EndReason, NoticeKind};
 use crate::session_import::{ImportedBlock, SessionImported};
 use crate::todo_list::TodoSnapshot;
+use crate::transfer_steps::{MovedBlocks, MovedIn, MovedOut};
 use crate::usage::Usage;
 use crate::usage_limits::UsageLimits;
 use crate::worktree::{WorktreeFacts, WorktreeState};
@@ -190,6 +191,14 @@ pub enum Event {
     ConversationAgentSwitched(AgentSwitched),
     #[serde(rename = "run.handoff")]
     RunHandoff(Handoff),
+    /* the target of a move, once committed */
+    #[serde(rename = "conversation.moved_in")]
+    ConversationMovedIn(MovedIn),
+    #[serde(rename = "conversation.blocks_moved")]
+    ConversationBlocksMoved(MovedBlocks),
+    /* the source of a move, archived with a link forward */
+    #[serde(rename = "conversation.moved_out")]
+    ConversationMovedOut(MovedOut),
     #[serde(rename = "worktree.published")]
     WorktreePublished {
         worktree_id: WorktreeId,
