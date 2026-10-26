@@ -16,6 +16,6 @@
 | 10 | 5 | CLI updater and login | T3's way (each CLI's own updater, its own login) plus login from a terminal tab; Zenro never reads credentials |
 | 11 | 6 | Continue in another agent | **Same chat** (like T3 and Zeron), not a new linked chat. The continue spec must be rewritten: an in-place agent switch between turns, a "Switched to <agent>" divider, the new agent starts a fresh native session seeded with a summary. This reverses the phase 5 non-goal. |
 | 12 | 6 | Move a chat between machines | Build it: uncommitted changes as a patch into a new worktree, new native session seeded from Zenro's own transcript; copying the native session file stays Later (B9) |
-| 13 | 6 | Multiple accounts | open: Zain asked how it works and how T3 adds accounts |
+| 13 | 6 | Multiple accounts | T3's way: a config folder per account (CLAUDE_CONFIG_DIR, CODEX_HOME), the CLI's own login fills it; never Zeron's swap of the live login |
 | 14 | 6 | Sharing | File export only (Markdown or HTML, redacted); no links, no public route |
 | 15 | 6 | Spaces | Dropped: projects already cover it. Remove the spaces lane from wave 6. |
