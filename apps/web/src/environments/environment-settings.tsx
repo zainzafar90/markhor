@@ -104,6 +104,13 @@ export function EnvironmentSettings(props: {
               >
                 Schedule
               </button>
+              <button
+                type="button"
+                className="button small quiet"
+                onClick={() => actions.openAgents(key)}
+              >
+                Agents
+              </button>
               {paired.has(key) && (
                 <button
                   type="button"

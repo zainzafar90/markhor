@@ -35,6 +35,7 @@ import { createHttpPrApi } from "../pull-requests/pr-api.ts";
 import { createHttpPrWriteApi } from "../pull-requests/pr-write-api.ts";
 import { createHttpQueueApi } from "../queue/queue-api.ts";
 import { createHttpRewindApi } from "../rewind/rewind-api.ts";
+import { createHttpAgentsApi } from "../agents/agents-api.ts";
 import { createHttpScheduleApi } from "../schedule/schedule-api.ts";
 import { createHttpScriptsApi } from "../scripts/scripts-api.ts";
 import { createLazyTerminalApi } from "../terminal/terminal-api-lazy.ts";
@@ -55,6 +56,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     ...createHttpWorkspaceApi(call),
     ...createHttpUsageApi(call),
     ...createHttpScheduleApi(call),
+    ...createHttpAgentsApi(call),
     ...createHttpChatGroupApi(call),
     ...createHttpWarmApi(call),
     ...createHttpPrApi(call),

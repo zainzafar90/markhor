@@ -1,0 +1,87 @@
+import type { ReactElement } from "react";
+
+import type { AppSession } from "../app/app-session.ts";
+import type { AgentCliView } from "../contract/agent-cli-contract.ts";
+import { canUpdate, isUpdating, type LinePlan } from "./agent-card-model.ts";
+import { useAgentTerminal } from "./use-agent-terminal.ts";
+import type { AgentUpdateControl } from "./use-agent-update.ts";
+
+function HostLine(props: { command: string; why: string }): ReactElement {
+  return (
+    <p className="agents-host-line">
+      {props.why} Run <code>{props.command}</code> on the host.
+    </p>
+  );
+}
+
+function terminalOf(plan: LinePlan): Extract<LinePlan, { kind: "terminal" }> | null {
+  return plan.kind === "terminal" ? plan : null;
+}
+
+/* update, sign-in and install act on this server only */
+export function AgentActions(props: {
+  session: AppSession;
+  view: AgentCliView;
+  control: AgentUpdateControl;
+  signIn: LinePlan;
+  install: LinePlan;
+  onShowTerminal(chatId: string): void;
+}): ReactElement {
+  const { view, control } = props;
+  const signing = useAgentTerminal(
+    props.session,
+    terminalOf(props.signIn),
+    true,
+    props.onShowTerminal,
+  );
+  const installing = useAgentTerminal(
+    props.session,
+    terminalOf(props.install),
+    false,
+    props.onShowTerminal,
+  );
+  const updating = isUpdating(control.update) || control.starting;
+  const problem = control.problem ?? signing.problem ?? installing.problem;
+  const host = [props.signIn, props.install].find((plan) => plan.kind === "host");
+
+  return (
+    <div className="agents-actions">
+      {view.binary_path !== null && (
+        <button
+          type="button"
+          className="button small"
+          disabled={!canUpdate(view, control.update) || control.starting}
+          onClick={control.start}
+        >
+          {updating ? "Updating…" : "Update"}
+        </button>
+      )}
+      {props.signIn.kind === "terminal" && (
+        <button
+          type="button"
+          className="button small primary"
+          disabled={signing.busy}
+          onClick={signing.run}
+        >
+          {signing.busy ? "Opening…" : "Sign in"}
+        </button>
+      )}
+      {props.install.kind === "terminal" && (
+        <button
+          type="button"
+          className="button small primary"
+          disabled={installing.busy}
+          onClick={installing.run}
+        >
+          {installing.busy ? "Opening…" : "Open in terminal"}
+        </button>
+      )}
+      {problem !== null && (
+        <p className="form-error agents-problem" role="alert">
+          {problem}
+        </p>
+      )}
+      {host?.kind === "host" && <HostLine command={host.command} why={host.why} />}
+    </div>
+  );
+}

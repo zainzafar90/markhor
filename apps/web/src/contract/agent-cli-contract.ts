@@ -15,7 +15,13 @@ export const SIGN_IN_STATES = ["signed_in", "signed_out", "unknown"] as const;
 
 export type SignInState = (typeof SIGN_IN_STATES)[number];
 
-export const UPDATE_OUTCOMES = ["running", "updated", "already_latest", "failed", "unknown"] as const;
+export const UPDATE_OUTCOMES = [
+  "running",
+  "updated",
+  "already_latest",
+  "failed",
+  "unknown",
+] as const;
 
 export type UpdateOutcome = (typeof UPDATE_OUTCOMES)[number];
 
@@ -124,7 +130,9 @@ function readView(value: unknown, path: string): AgentCliView {
     minimum_version: view.str("minimum_version"),
     sign_in: view.oneOf("sign_in", SIGN_IN_STATES),
     account: view.nullableStr("account"),
-    providers: view.list("providers").map((item, index) => readProvider(item, `${path}.providers[${index}]`)),
+    providers: view
+      .list("providers")
+      .map((item, index) => readProvider(item, `${path}.providers[${index}]`)),
     fix: view.nullableStr("fix"),
     update_command: view.str("update_command"),
     login_command: view.str("login_command"),
