@@ -8,7 +8,7 @@ import type { MockApi } from "../mock/mock-api.ts";
 import { harnessFields } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
 import { OnboardingHost } from "../onboarding/onboarding-host.tsx";
-import { usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
+import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { DevPanels } from "./dev-panels.tsx";
@@ -18,7 +18,6 @@ import { useChatAttention } from "./use-chat-attention.ts";
 import { ShellSidebar } from "./shell-sidebar.tsx";
 import { useDrawer } from "./use-drawer.ts";
 import { useMainView } from "./use-main-view.ts";
-import { useNewChatHotkey } from "./use-new-chat-hotkey.ts";
 import { usePanelState } from "./use-panel-state.ts";
 import { useShellActions } from "./use-shell-actions.ts";
 import { useShellChatWorkspace } from "./use-shell-chat-workspace.ts";
@@ -66,7 +65,7 @@ export function AppShell(props: {
 
   const openPalette = useCallback(() => setPaletteOpen(true), []);
 
-  usePaletteHotkey(openPalette);
+  useActionHotkey("palette.open", openPalette);
 
   const open = useCallback(
     (id: string) => {
@@ -87,7 +86,8 @@ export function AppShell(props: {
     );
   }
 
-  useNewChatHotkey(createChat);
+  /* browsers may keep ⌘N for a new window */
+  useActionHotkey("chat.new", createChat);
   useChatShortcuts(sidebar.chatIds, selected, open);
 
   const actions = useShellActions({
