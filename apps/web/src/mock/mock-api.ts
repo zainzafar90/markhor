@@ -11,6 +11,7 @@ import { mockPrApi } from "./mock-pr-api.ts";
 import { mockPrWriteApi } from "./mock-pr-write-api.ts";
 import { mockProjectSearchApi } from "./mock-project-search.ts";
 import { mockImportApi } from "./mock-import.ts";
+import { mockScheduleApi } from "./mock-schedule-api.ts";
 import { mockScriptsApi } from "./mock-scripts.ts";
 import { mockStashApi } from "./mock-stash.ts";
 import { mockQueueApi } from "./mock-queue-edit.ts";
@@ -119,6 +120,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
   return {
     ...mockWorkspaceApi(server.journal, read, write),
     ...mockUsageApi(server.journal, read),
+    ...mockScheduleApi(server.journal, read, write, options.stepDelayMs),
     ...mockPrApi(server.journal, read),
     ...mockPrWriteApi(server.journal, read, write),
     ...mockWarmApi(server.journal, read, write),

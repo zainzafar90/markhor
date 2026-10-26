@@ -90,6 +90,13 @@ export function actionItems(state: ActionState): PaletteItem[] {
       { keywords: "tokens cost rate limits quota subscription" },
     ),
     paletteItem(
+      "action:schedule",
+      "Scheduled tasks",
+      [],
+      { kind: "action", action: "schedule" },
+      { keywords: "schedule timer cron recurring repeat later automation" },
+    ),
+    paletteItem(
       "action:settings",
       "Settings",
       [],

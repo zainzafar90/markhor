@@ -10,6 +10,7 @@ import { MarkdownText } from "../markdown/markdown-text.tsx";
 import { canVeil, veilStream } from "../markdown/stream-veil.ts";
 import { countBlockRender, markCommitted } from "../perf/paint-latency.ts";
 import { ForkSeam } from "../rewind/fork-seam.tsx";
+import { ScheduleResumeButton } from "../schedule/schedule-resume-button.tsx";
 import { useReducedMotion } from "../ui/use-reduced-motion.ts";
 import { runEndLabel } from "./run-end-label.ts";
 import { ToolBlock } from "./tool-block.tsx";
@@ -107,10 +108,15 @@ function RunStatus(props: {
   }
 
   return (
-    <p className={`run-status run-${status}`} role={status === "failed" ? "alert" : undefined}>
-      {runEndLabel(props.block)}
-      {error && <span className="run-error">: {withoutSecrets(error)}</span>}
-    </p>
+    <>
+      <p className={`run-status run-${status}`} role={status === "failed" ? "alert" : undefined}>
+        {runEndLabel(props.block)}
+        {error && <span className="run-error">: {withoutSecrets(error)}</span>}
+      </p>
+      {props.block.reason === "usage_limit" && run_id !== null && (
+        <ScheduleResumeButton conversationId={props.store.conversationId} runId={run_id} />
+      )}
+    </>
   );
 }
 
