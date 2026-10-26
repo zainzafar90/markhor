@@ -2,38 +2,12 @@ import { memo, type ReactElement } from "react";
 
 import { CodeBlockView } from "./markdown-code-view.tsx";
 import { Inlines } from "./markdown-inline-view.tsx";
-import type { MdBlock, MdInline, MdListItem, TableAlign } from "./markdown-tree.ts";
-
-function alignClass(align: TableAlign | undefined): string | undefined {
-  return align ? `md-align-${align}` : undefined;
-}
-
-function TableView(props: { block: Extract<MdBlock, { kind: "table" }> }): ReactElement {
-  const { align, head, rows } = props.block;
-
-  function cells(row: readonly MdInline[][], Cell: "th" | "td"): ReactElement[] {
-    return row.map((cell, index) => (
-      <Cell key={index} className={alignClass(align[index])}>
-        <Inlines nodes={cell} />
-      </Cell>
-    ));
-  }
-
-  return (
-    <div className="md-table-wrap">
-      <table className="md-table">
-        <thead>
-          <tr>{cells(head, "th")}</tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={index}>{cells(row, "td")}</tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+import type { MdBlock, MdListItem } from "./markdown-tree.ts";
+import { CalloutView } from "./rich-callout-view.tsx";
+import { DetailsView } from "./rich-details-view.tsx";
+import { FootnotesView } from "./rich-footnotes-view.tsx";
+import { RichSourceBlock } from "./rich-lazy-views.tsx";
+import { TableView } from "./rich-table-view.tsx";
 
 function ListItemView(props: { item: MdListItem }): ReactElement {
   const { task, children } = props.item;
@@ -114,6 +88,35 @@ function BlockView(props: { block: MdBlock }): ReactElement {
     }
     case "thematic_break": {
       return <hr className="md-rule" />;
+    }
+    case "callout": {
+      return (
+        <CalloutView variant={block.variant}>
+          <MarkdownBlocks blocks={block.children} />
+        </CalloutView>
+      );
+    }
+    case "details": {
+      return (
+        <DetailsView summary={<Inlines nodes={block.summary} />}>
+          <MarkdownBlocks blocks={block.children} />
+        </DetailsView>
+      );
+    }
+    case "footnotes": {
+      const rows = block.items.map((item) => ({
+        number: item.number,
+        id: item.id,
+        body: <MarkdownBlocks blocks={item.children} />,
+      }));
+
+      return <FootnotesView rows={rows} />;
+    }
+    case "diagram": {
+      return <RichSourceBlock kind="diagram" source={block.source} />;
+    }
+    case "math": {
+      return <RichSourceBlock kind="math" source={block.tex} />;
     }
   }
 }

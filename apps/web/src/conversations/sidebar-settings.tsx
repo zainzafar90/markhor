@@ -5,6 +5,7 @@ import { EnvironmentSettings } from "../environments/environment-settings.tsx";
 import { EditorSettings } from "../file-links/editor-settings.tsx";
 import { HARNESS_LABEL, type HarnessPicker as Picker } from "../harness/harness-choice.ts";
 import { HarnessPicker } from "../harness/harness-picker.tsx";
+import { MathToggle } from "../markdown/rich-math-toggle.tsx";
 import { NotifyToggle } from "../notifications/notify-toggle.tsx";
 import { PushToggle } from "../push/push-toggle.tsx";
 import { ThemePicker } from "../theme/theme-picker.tsx";
@@ -39,6 +40,7 @@ export function SidebarSettings(props: {
       <NotifyToggle />
       <PushToggle />
       <TimelineToggle />
+      <MathToggle />
       <EditorSettings />
       <EnvironmentSettings onOpenWorktrees={props.onOpenWorktrees} />
     </section>
