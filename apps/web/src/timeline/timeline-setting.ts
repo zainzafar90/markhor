@@ -1,49 +1,27 @@
 import { useSyncExternalStore } from "react";
 
 import { deviceStorage, type SettingStorage } from "../markdown/code-run-setting.ts";
+import { createDeviceStore, readKey, writeKey } from "../settings/device-setting-store.ts";
 
 const HIDDEN_KEY = "zenro.timeline.hidden";
 
-const listeners = new Set<() => void>();
-
 /* unreadable storage means shown */
 export function readTimelineShown(storage: SettingStorage | null): boolean {
-  try {
-    return storage?.getItem(HIDDEN_KEY) !== "1";
-  } catch {
-    return true;
-  }
+  return readKey(storage, HIDDEN_KEY) !== "1";
 }
+
+const store = createDeviceStore(() => readTimelineShown(deviceStorage()));
 
 export function saveTimelineShown(storage: SettingStorage | null, shown: boolean): boolean {
-  if (storage === null) {
-    return false;
+  const saved = writeKey(storage, HIDDEN_KEY, shown ? null : "1");
+
+  if (saved) {
+    store.refresh();
   }
 
-  try {
-    if (shown) {
-      storage.removeItem(HIDDEN_KEY);
-    } else {
-      storage.setItem(HIDDEN_KEY, "1");
-    }
-  } catch {
-    return false;
-  }
-
-  listeners.forEach((listener) => listener());
-  return true;
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
+  return saved;
 }
 
 export function useTimelineShown(): boolean {
-  return useSyncExternalStore(subscribe, () => readTimelineShown(deviceStorage()));
+  return useSyncExternalStore(store.subscribe, store.get);
 }
