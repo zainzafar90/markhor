@@ -5,31 +5,37 @@ import { failureMessage } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { formatBytes } from "../attachments/attachment-limits.ts";
 import type { RootId } from "../contract/folder-files-contract.ts";
+import { imageSource } from "./file-image-source.ts";
 import { fileImageKey } from "./file-read-keys.ts";
 
 type Size = { width: number; height: number };
 
-/* the object URL lives as long as the view */
-function useObjectUrl(blob: Blob | undefined): string | null {
+/* the source lives as long as the view; an svg never gets a blob url */
+function useImageUrl(blob: Blob | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    let live = true;
-    let made: string | null = null;
+    if (blob === undefined) {
+      return;
+    }
 
-    void Promise.resolve(blob).then((ready) => {
-      if (live && ready !== undefined) {
-        made = URL.createObjectURL(ready);
-        setUrl(made);
+    let live = true;
+    let release = (): void => {};
+
+    void imageSource(blob, URL.createObjectURL, URL.revokeObjectURL).then((source) => {
+      if (!live) {
+        source.release();
+
+        return;
       }
+
+      release = source.release;
+      setUrl(source.url);
     });
 
     return () => {
       live = false;
-
-      if (made !== null) {
-        URL.revokeObjectURL(made);
-      }
+      release();
     };
   }, [blob]);
 
@@ -40,7 +46,7 @@ function typeLabel(blob: Blob): string {
   return blob.type.replace("image/", "").replace("svg+xml", "svg").toUpperCase();
 }
 
-/* shown only through img: an svg here runs no script */
+/* shown only through img from a source that is not a page */
 export function FileImageView(props: {
   conversationId: string;
   path: string;
@@ -63,7 +69,7 @@ export function FileImageView(props: {
     },
     retry: false,
   });
-  const url = useObjectUrl(image.data);
+  const url = useImageUrl(image.data);
 
   if (image.isPending) {
     return <p className="modal-text">Loading…</p>;

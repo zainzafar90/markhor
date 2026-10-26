@@ -7,6 +7,7 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use crate::checkpoint::git::GitEnv;
 use crate::checkpoint::restore_place::place;
 use crate::checkpoint::restore_tree::Entry;
+use crate::files::write_path::locate;
 use crate::git::command::kill_group;
 
 const WRITE_BUDGET: Duration = Duration::from_secs(60);
@@ -42,29 +43,6 @@ pub fn safe_target(root: &Path, relative: &str) -> io::Result<PathBuf> {
 
 fn refused(path: &str, why: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput, format!("{path} {why}"))
-}
-
-/* remove the file, then any folders it leaves empty */
-pub fn delete_path(root: &Path, relative: &str) -> io::Result<()> {
-    let target = safe_target(root, relative)?;
-
-    match std::fs::remove_file(&target) {
-        Ok(()) => {}
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(error) => return Err(error),
-    }
-
-    let mut folder = target.parent();
-
-    while let Some(dir) = folder.filter(|dir| *dir != root) {
-        if std::fs::remove_dir(dir).is_err() {
-            break;
-        }
-
-        folder = dir.parent();
-    }
-
-    Ok(())
 }
 
 /* each saved blob, streamed from one git process, then moved into place */
@@ -129,11 +107,5 @@ async fn copy_one(
         .await?;
     reader.read_u8().await?;
 
-    let target = safe_target(root, path)?;
-
-    if let Some(parent) = target.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-
-    place(&target, &content, entry)
+    place(&locate(root, path, true)?, &content, entry)
 }

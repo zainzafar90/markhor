@@ -1,6 +1,8 @@
 use zenro_contract::event::EventEnvelope;
 use zenro_contract::file_image::FileImage;
-use zenro_contract::file_write::{FileWriteReply, FileWriteRequest};
+use zenro_contract::file_write::{
+    FileEditsReply, FileEditsSettings, FileWriteReply, FileWriteRequest,
+};
 use zenro_contract::folder_files::{FileText, FolderFiles};
 
 use super::{FixtureCheck, assert_round_trip};
@@ -22,7 +24,9 @@ pub const FILE_TYPED: &[FixtureCheck] = &[
     ),
     ("reply-file-write", assert_round_trip::<FileWriteReply>),
     (
-        "pending-event-file-saved",
-        assert_round_trip::<EventEnvelope>,
+        "file-edits-settings",
+        assert_round_trip::<FileEditsSettings>,
     ),
+    ("reply-file-edits", assert_round_trip::<FileEditsReply>),
+    ("event-file-saved", assert_round_trip::<EventEnvelope>),
 ];
