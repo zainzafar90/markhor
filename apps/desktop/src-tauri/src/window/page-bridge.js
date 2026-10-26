@@ -86,6 +86,28 @@
     }
   };
 
+  /* read aloud: the macOS voice; results arrive as speechEvent */
+  const speechListeners = new Set();
+
+  shell.speech = {
+    speak: (text, rate) => call("speech_speak", { text, rate }),
+    pause: () => call("speech_pause"),
+    resume: () => call("speech_resume"),
+    stop: () => call("speech_stop"),
+    subscribe(listener) {
+      speechListeners.add(listener);
+
+      return () => speechListeners.delete(listener);
+    },
+  };
+  shell.speechEvent = (event) => {
+    for (const listener of [...speechListeners]) {
+      listener(event);
+    }
+  };
+  /* a reload must not leave the voice talking */
+  addEventListener("pagehide", () => void invoke("speech_stop"));
+
   Object.defineProperty(window, "__zenroShell", { value: shell });
 
   /* the menu bar item follows this token */

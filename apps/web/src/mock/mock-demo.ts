@@ -7,6 +7,7 @@ import { RICH_TURNS } from "./mock-demo-rich.ts";
 import { seedDemoMarks } from "./mock-demo-marks.ts";
 import { fillerTurns, seedConversation, type SeedTool } from "./mock-seed.ts";
 import { mockRecognizer } from "./mock-dictation.ts";
+import { installMockSpeech } from "./mock-speech-install.ts";
 import { seedMacDemo, seedVpsProjects, seedVpsWorkspaceChats } from "./mock-demo-workspace.ts";
 import { backdateChat } from "./workspace/mock-workspace-seed.ts";
 
@@ -33,6 +34,7 @@ export function createDemoEnvironments(options: DemoOptions): {
   const vps = createDemoMockApi(options);
 
   injectRecognizer(mockRecognizer());
+  installMockSpeech();
 
   if (options.empty || options.perf) {
     return { vps, mac: null };
