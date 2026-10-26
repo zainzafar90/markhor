@@ -3,7 +3,7 @@ use std::fs::File;
 use std::io;
 use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use crate::files::write_facts::Facts;
 
@@ -86,6 +86,33 @@ impl Dir {
         })
     }
 
+    /* every part from / opened without following a link */
+    pub fn open_pinned(path: &Path) -> io::Result<Dir> {
+        if !path.is_absolute() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "a pinned folder needs an absolute path",
+            ));
+        }
+
+        let mut dir = Dir::open_root(Path::new("/"))?;
+
+        for part in path.components() {
+            match part {
+                Component::RootDir => {}
+                Component::Normal(name) => dir = dir.descend(name, false)?,
+                _ => {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidInput,
+                        "a pinned folder needs a plain path",
+                    ));
+                }
+            }
+        }
+
+        Ok(dir)
+    }
+
     /* for listing names only; never resolved again to write */
     pub fn path(&self) -> &Path {
         &self.path
@@ -114,8 +141,9 @@ impl Dir {
         }
     }
 
+    /* nonblocking: a FIFO swapped in cannot hang the worker */
     pub fn open_read(&self, name: &OsStr) -> io::Result<File> {
-        open_at(self.fd.as_fd(), name, libc::O_RDONLY, 0).map(File::from)
+        open_at(self.fd.as_fd(), name, libc::O_RDONLY | libc::O_NONBLOCK, 0).map(File::from)
     }
 
     /* never reuses a name: a planted link or file makes this fail */
