@@ -12,6 +12,8 @@ use zenro_contract::event::EventEnvelope;
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorReply;
 
+#[path = "fixture-tables/agent-cli-fixture-table.rs"]
+mod agent_cli_table;
 #[path = "fixture-tables/chat-group-fixture-table.rs"]
 mod chat_group_table;
 #[path = "fixture-tables/chat-settings-fixture-table.rs"]
@@ -84,6 +86,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(schedule_table::SCHEDULE_TYPED)
         .chain(chat_group_table::CHAT_GROUP_TYPED)
         .chain(terminal_table::TERMINAL_TYPED)
+        .chain(agent_cli_table::AGENT_CLI_TYPED)
 }
 
 #[test]
