@@ -5,11 +5,10 @@ use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::process::Child;
 
 pub use crate::git::capped_lines::{Flow, Lines};
+use crate::git::capped_stderr::drain;
 use crate::git::command::{Tool, ToolError, kill_group, spawn};
-use crate::git::redact::redact;
 
 const READ_CHUNK: usize = 16 * 1024;
-const STDERR_KEPT: usize = 4096;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Limits {
@@ -168,24 +167,6 @@ async fn read_stdout(
             return Ok(Some(Ended::ByteCap));
         }
     }
-}
-
-/* keeps the first bytes; reads on so git never blocks */
-async fn drain(mut stderr: impl AsyncRead + Unpin) -> String {
-    let mut kept = Vec::new();
-    let mut buffer = [0u8; 1024];
-
-    while let Ok(count) = stderr.read(&mut buffer).await {
-        if count == 0 {
-            break;
-        }
-
-        let room = STDERR_KEPT.saturating_sub(kept.len());
-
-        kept.extend_from_slice(&buffer[..count.min(room)]);
-    }
-
-    redact(String::from_utf8_lossy(&kept).trim())
 }
 
 #[cfg(test)]

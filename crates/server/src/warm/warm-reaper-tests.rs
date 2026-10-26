@@ -18,7 +18,9 @@ use crate::warm::chats::WarmChats;
 use crate::warm::policy::{BUSY_PIN, IDLE_TIMEOUT, WarmFingerprint};
 use crate::warm::store::read_settings;
 
-async fn warm_chats(dir: &std::path::Path) -> (Arc<WarmChats>, Arc<FakeAdapter>) {
+pub(in crate::warm) async fn warm_chats(
+    dir: &std::path::Path,
+) -> (Arc<WarmChats>, Arc<FakeAdapter>) {
     let store = Store::open(&dir.join("zenro.sqlite3")).await.unwrap();
     let fake = FakeAdapter::new(Barriers::new());
     let adapter: Arc<dyn Adapter> = fake.clone();
@@ -70,7 +72,7 @@ async fn park(warm: &Arc<WarmChats>, fake: &FakeAdapter, chat: ConversationId) {
         .await;
 }
 
-async fn park_one(warm: &Arc<WarmChats>, fake: &FakeAdapter) -> ConversationId {
+pub(in crate::warm) async fn park_one(warm: &Arc<WarmChats>, fake: &FakeAdapter) -> ConversationId {
     let chat = ConversationId::new_v7();
 
     park(warm, fake, chat).await;

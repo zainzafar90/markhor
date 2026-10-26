@@ -4,11 +4,9 @@ use serde_json::Value;
 use zenro_contract::git_status::{ChecksSummary, PrState, PrSummary};
 use zenro_contract::reply::ErrorCode;
 
-use crate::git::action_run::refuse;
-use crate::git::command::{READ_STEP, Tool, run};
+use crate::git::pr_query::read_pr_text;
 use crate::op_error::OpError;
 
-const FIELDS: &str = "number,url,state,isDraft,statusCheckRollup";
 const FAILED: &[&str] = &[
     "FAILURE",
     "TIMED_OUT",
@@ -28,22 +26,10 @@ const PENDING: &[&str] = &[
 
 /* None only when gh says the branch has no PR; any other failure is an error */
 pub async fn find_pr(dir: &Path, branch: &str) -> Result<Option<PrSummary>, OpError> {
-    let args = ["pr", "view", branch, "--json", FIELDS];
-    let output = run(Tool::Gh, dir, &args, READ_STEP).await?;
-
-    if output.success {
-        return parse_pr(&output.stdout).map(Some);
-    }
-
-    if output
-        .stderr
-        .to_lowercase()
-        .contains("no pull requests found")
-    {
-        return Ok(None);
-    }
-
-    Err(refuse(Tool::Gh, dir, &args, &output).await)
+    read_pr_text(dir, branch)
+        .await?
+        .map(|text| parse_pr(&text))
+        .transpose()
 }
 
 pub fn parse_pr(text: &str) -> Result<PrSummary, OpError> {

@@ -103,10 +103,20 @@ pub fn install_fake_gh(root: &Path) -> FakeGh {
     std::fs::create_dir_all(&bin).unwrap();
     std::fs::create_dir_all(&state).unwrap();
 
-    let script = bin.join("gh");
+    for (name, source) in [
+        ("gh", include_str!("fake-gh.sh")),
+        ("git", include_str!("fake-git.sh")),
+    ] {
+        let script = bin.join(name);
 
-    std::fs::write(&script, include_str!("fake-gh.sh")).unwrap();
-    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::write(&script, source).unwrap();
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    std::fs::write(
+        state.join("fetch-remote"),
+        root.join("remote.git").to_str().unwrap(),
+    )
+    .unwrap();
 
     FakeGh {
         state,

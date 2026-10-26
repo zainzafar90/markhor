@@ -59,6 +59,7 @@ pub async fn post_publish(
     let ctx = GitCtx {
         store: &app.store,
         locks: &app.folder_locks,
+        warm: &app.warm,
     };
     let result = publish_chat(ctx, conversation_id, body).await;
 

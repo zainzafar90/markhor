@@ -64,12 +64,14 @@ pub fn classify(verb: &str, text: &str, hook_ran: bool) -> Failure {
 
 /* the last lines of stdout then stderr, credentials out */
 pub fn tail(stdout: &str, stderr: &str) -> String {
+    let stdout = redact(stdout);
+    let stderr = redact(stderr);
     let lines: Vec<&str> = stdout.lines().chain(stderr.lines()).collect();
     let from = lines.len().saturating_sub(TAIL_LINES);
 
     lines[from..]
         .iter()
-        .map(|line| redact(&line.chars().take(LINE_CHARS).collect::<String>()))
+        .map(|line| line.chars().take(LINE_CHARS).collect::<String>())
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -169,5 +171,15 @@ mod tests {
         let text = tail(&"x".repeat(900), "");
 
         assert_eq!(text.chars().count(), LINE_CHARS);
+    }
+
+    #[test]
+    fn credentials_crossing_the_line_cutoff_are_redacted_in_both_streams() {
+        let output = format!("https://name:{}@host.invalid/repo", "password".repeat(100));
+
+        for text in [tail(&output, ""), tail("", &output)] {
+            assert_eq!(text, "https://host.invalid/repo");
+            assert!(!text.contains("password"));
+        }
     }
 }
