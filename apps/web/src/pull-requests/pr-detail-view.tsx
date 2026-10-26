@@ -1,6 +1,7 @@
-import { useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 
 import { useNow } from "../conversations/use-now.ts";
+import type { PrThread } from "../contract/pull-request-conversation-contract.ts";
 import type { PrDetail } from "../contract/pull-request-detail-contract.ts";
 import { Segmented } from "../ui/segmented.tsx";
 import { PrChecksTab } from "./pr-checks-tab.tsx";
@@ -17,6 +18,8 @@ import { PrReviewProvider } from "./pr-review-state.tsx";
 import { PrReviewTray } from "./pr-review-tray.tsx";
 import { PrScopeContext, type PrScope } from "./pr-scope.ts";
 import "../styles/pr.css";
+
+const NO_THREADS: PrThread[] = [];
 
 type Tab = "overview" | "checks" | "files";
 
@@ -59,7 +62,8 @@ function Body(props: {
   }
 
   if (props.tab === "files") {
-    const threads = detail.conversation.state === "ready" ? detail.conversation.data.threads : [];
+    const threads =
+      detail.conversation.state === "ready" ? detail.conversation.data.threads : NO_THREADS;
 
     return (
       <PrFilesTab
@@ -81,6 +85,60 @@ function Body(props: {
       conversation={detail.conversation}
       envLabel={view.envLabel}
     />
+  );
+}
+
+function Loaded(props: {
+  detail: PrDetail;
+  state: PrDetailState;
+  view: PrDetailViewProps;
+  now: number;
+  tab: Tab;
+  onTab(tab: Tab): void;
+}): ReactElement {
+  const { detail, state, view, now, tab } = props;
+  const { projectId, number, envLabel, online, conversationId = null } = view;
+  const { reload } = state;
+  const head = state.bound ?? detail.header.head_sha;
+  const scope: PrScope = useMemo(
+    () => ({ projectId, number, head, detail, envLabel, online, conversationId, reload }),
+    [projectId, number, head, detail, envLabel, online, conversationId, reload],
+  );
+
+  return (
+    <PrScopeContext value={scope}>
+      <div className="pr-detail" data-testid="pr-detail">
+        <PrHeaderView header={detail.header} now={now} />
+        <PrHandoffBar />
+        <PrManageBar />
+        {state.moved && <MovedBanner onReload={state.reload} />}
+        <div className="pr-toolbar">
+          <Segmented<Tab>
+            label="Pull request view"
+            options={TABS}
+            value={tab}
+            onChange={props.onTab}
+          />
+          <button
+            type="button"
+            className="button small"
+            disabled={!online || state.refreshing}
+            onClick={state.refresh}
+          >
+            {state.refreshing ? "Refreshing…" : "Refresh"}
+          </button>
+          {!online && (
+            <span className="panel-muted">
+              offline · as of {ageText(new Date(state.readAt).toISOString(), now)}
+            </span>
+          )}
+        </div>
+        <PrReviewProvider>
+          <PrReviewTray />
+          <Body tab={tab} detail={detail} state={state} view={view} />
+        </PrReviewProvider>
+      </div>
+    </PrScopeContext>
   );
 }
 
@@ -109,46 +167,7 @@ export function PrDetailView(props: PrDetailViewProps): ReactElement {
     );
   }
 
-  const { detail } = load;
-  const scope: PrScope = {
-    projectId: props.projectId,
-    number: props.number,
-    head: state.bound ?? detail.header.head_sha,
-    detail,
-    envLabel: props.envLabel,
-    online: props.online,
-    conversationId: props.conversationId ?? null,
-    reload: state.reload,
-  };
-
   return (
-    <PrScopeContext value={scope}>
-      <div className="pr-detail" data-testid="pr-detail">
-        <PrHeaderView header={detail.header} now={now} />
-        <PrHandoffBar />
-        <PrManageBar />
-        {state.moved && <MovedBanner onReload={state.reload} />}
-        <div className="pr-toolbar">
-          <Segmented<Tab> label="Pull request view" options={TABS} value={tab} onChange={setTab} />
-          <button
-            type="button"
-            className="button small"
-            disabled={!props.online || state.refreshing}
-            onClick={state.refresh}
-          >
-            {state.refreshing ? "Refreshing…" : "Refresh"}
-          </button>
-          {!props.online && (
-            <span className="panel-muted">
-              offline · as of {ageText(new Date(state.readAt).toISOString(), now)}
-            </span>
-          )}
-        </div>
-        <PrReviewProvider>
-          <PrReviewTray />
-          <Body tab={tab} detail={detail} state={state} view={props} />
-        </PrReviewProvider>
-      </div>
-    </PrScopeContext>
+    <Loaded detail={load.detail} state={state} view={props} now={now} tab={tab} onTab={setTab} />
   );
 }
