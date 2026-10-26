@@ -1,9 +1,12 @@
-export type FailureReason =
-  | "denied"
-  | "busy"
-  | "unsupported-language"
-  | "no-speech"
-  | "unavailable";
+const FAILURE_REASONS = [
+  "denied",
+  "busy",
+  "unsupported-language",
+  "no-speech",
+  "unavailable",
+] as const;
+
+export type FailureReason = (typeof FAILURE_REASONS)[number];
 
 export type Failure = { reason: FailureReason; message: string };
 
@@ -31,16 +34,8 @@ export type Recognizer = {
   start(options: { language: string | null }, emit: (event: RecognizerEvent) => void): TakeHandle;
 };
 
-const REASONS: readonly string[] = [
-  "denied",
-  "busy",
-  "unsupported-language",
-  "no-speech",
-  "unavailable",
-];
-
 export function isFailureReason(value: unknown): value is FailureReason {
-  return typeof value === "string" && REASONS.includes(value);
+  return FAILURE_REASONS.some((reason) => reason === value);
 }
 
 /* shell and thrown errors share this shape */
