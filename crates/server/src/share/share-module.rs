@@ -1,5 +1,11 @@
+#[path = "share-items.rs"]
+pub mod items;
+#[path = "share-options.rs"]
+pub mod options;
 #[path = "share-redact.rs"]
 pub mod redact;
+#[path = "share-time.rs"]
+pub mod time;
 #[path = "share-tool-field.rs"]
 pub mod tool_field;
 #[path = "share-tool-line.rs"]
