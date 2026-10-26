@@ -1,4 +1,4 @@
-import { json, type BlobCall, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, type BlobCall, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import {
   readAttachmentStatus,
@@ -37,12 +37,7 @@ export function createHttpAttachmentApi(call: HttpCall, blob: BlobCall): Attachm
 
   return {
     createAttachment: (conversationId, body) =>
-      call(
-        "POST",
-        `/v1/conversations/${encodeURIComponent(conversationId)}/attachments`,
-        status,
-        body,
-      ),
+      call("POST", chatPath(conversationId, "attachments"), status, body),
     attachmentStatus: (attachmentId) => call("GET", path(attachmentId), status),
     putAttachmentChunk: (attachmentId, offset, chunk) =>
       call(

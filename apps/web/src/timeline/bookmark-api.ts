@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import {
   readBookmarkList,
@@ -13,14 +13,11 @@ export type BookmarkApi = {
   listBookmarks(conversationId: string): Promise<ApiResult<BookmarkList>>;
 };
 
-function path(conversationId: string): string {
-  return `/v1/conversations/${encodeURIComponent(conversationId)}/bookmarks`;
-}
-
 export function createHttpBookmarkApi(call: HttpCall): BookmarkApi {
   return {
     setBookmark: (conversationId, change) =>
-      call("POST", path(conversationId), json(readBookmarkReply), change),
-    listBookmarks: (conversationId) => call("GET", path(conversationId), json(readBookmarkList)),
+      call("POST", chatPath(conversationId, "bookmarks"), json(readBookmarkReply), change),
+    listBookmarks: (conversationId) =>
+      call("GET", chatPath(conversationId, "bookmarks"), json(readBookmarkList)),
   };
 }
