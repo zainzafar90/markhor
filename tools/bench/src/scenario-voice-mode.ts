@@ -16,14 +16,10 @@ const KEEP_TALKING_MS = 3_000;
 const STEP_LIMIT = 400;
 
 export type VoiceModeResult = {
-  /* ms past the end of the 2 s window until the message was posted */
   sendAfterWindowMs: number[];
-  /* ms from a reply showing as finished to the first spoken word */
   firstWordMs: number[];
   idle: { starts: number; speaks: number; listeners: number };
-  /* the mic opened again after each reply was read */
   loopClosed: boolean;
-  /* a take that keeps changing posted nothing */
   talkingNotSent: boolean;
   escapeClosedMic: boolean;
   hiddenClosedMic: boolean;
@@ -77,7 +73,6 @@ const phaseIs = (page: Page, phase: string) => async () =>
 const emitWords = (page: Page, text: string) =>
   page.evaluate((words) => window.zenroVoiceMode?.emit({ kind: "partial", text: words }), text);
 
-/* the reply is read piece by piece, then the mic opens again */
 async function readThrough(page: Page, startsBefore: number): Promise<void> {
   await until(page, "the reply to be read and the mic to reopen", async () => {
     await page.evaluate(() => window.zenroVoiceMode?.endSpeech());
@@ -127,7 +122,6 @@ async function oneLoop(page: Page, posts: Posts, first: boolean): Promise<[numbe
   return [Math.max(0, sentAt - (stoppedAt + WINDOW_MS)), firstWord];
 }
 
-/* words that keep arriving are never an end of speech */
 async function talkingNotSent(page: Page, posts: Posts): Promise<boolean> {
   const before = posts.length;
   const startedAt = Date.now();
@@ -210,7 +204,6 @@ async function measure(page: Page, loops: number): Promise<VoiceModeResult> {
   };
 }
 
-/* S44 voice mode, page side: a real fake-agent turn, the app's mic and voice faked */
 export async function runVoiceMode(
   browser: Browser,
   live: ZenroServer,

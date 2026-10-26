@@ -15,7 +15,6 @@ export function useVoiceModeSettings(): LoadedVoiceMode {
   return useSyncExternalStore(store.subscribe, store.get);
 }
 
-/* false when this browser would not save it */
 export function changeVoiceModeSettings(next: VoiceModeSettings): boolean {
   const saved = saveVoiceModeSettings(deviceStorage(), next);
 

@@ -4,7 +4,7 @@ import type { Segment } from "./voice-speakable.ts";
 
 let speeches = 0;
 
-/* voice mode speaks through read aloud's one reader; no second speaker */
+/* one speaker path: read aloud's reader */
 export function speakerOn(
   reader: Reader,
 ): (

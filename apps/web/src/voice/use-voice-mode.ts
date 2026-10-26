@@ -14,11 +14,9 @@ import { useAbility } from "./voice-read-state.ts";
 export type VoiceModeView = {
   voice: VoiceController;
   state: VoiceState;
-  /* why the button is off, or null */
   blocked: string | null;
 };
 
-/* one voice mode for the open chat; it ends when the chat does */
 export function useVoiceMode(input: {
   store: TranscriptStore;
   model: string | null;

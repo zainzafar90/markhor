@@ -1,9 +1,8 @@
 import type { Recognizer, RecognizerEvent, TakeHandle } from "../dictation/dictation-recognizer.ts";
 
-/* an engine that ends silently is reopened this often at most */
 const MAX_REOPENS = 30;
 
-/* a start that ends sooner than this is a fault, not a pause */
+/* sooner than this is a fault */
 const MIN_OPEN_MS = 500;
 
 function endedQuiet(event: RecognizerEvent): boolean {
@@ -13,7 +12,6 @@ function endedQuiet(event: RecognizerEvent): boolean {
   );
 }
 
-/* browsers end a silent listen on their own; the user is still there */
 export function reopening(inner: Recognizer, now: () => number): Recognizer {
   return {
     kind: inner.kind,

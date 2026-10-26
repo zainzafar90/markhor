@@ -6,7 +6,6 @@ const KEY = "zenro.voice-mode";
 export const SILENCE_CHOICES: readonly number[] = [800, SILENCE_MS, 2_000];
 
 export type VoiceModeSettings = {
-  /* quiet after words that ends speech */
   silenceMs: number;
   tones: boolean;
 };
@@ -55,7 +54,6 @@ export function loadVoiceModeSettings(storage: SettingStorage | null): LoadedVoi
   }
 }
 
-/* false when this browser would not keep it */
 export function saveVoiceModeSettings(
   storage: SettingStorage | null,
   settings: VoiceModeSettings,

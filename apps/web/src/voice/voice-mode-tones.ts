@@ -5,7 +5,6 @@ type Param = {
   exponentialRampToValueAtTime(value: number, at: number): void;
 };
 
-/* the web audio subset the tones use */
 export type ToneContext = {
   currentTime: number;
   destination: object;
@@ -39,7 +38,6 @@ const NOTES: Record<ToneKind, readonly Note[]> = {
 
 const NOTE_SECONDS = 0.12;
 
-/* soft: well under full volume */
 const PEAK = 0.05;
 
 function isConstructor(value: unknown): value is new () => ToneContext {
@@ -79,7 +77,7 @@ function beep(context: ToneContext, note: Note): void {
   oscillator.stop(start + NOTE_SECONDS);
 }
 
-/* made on the user's tap so the browser lets it sound; close ends it */
+/* create on a user tap; browsers block otherwise */
 export function openTones(enabled: () => boolean, make: () => ToneContext | null): Tones {
   const context = make();
   let open = context !== null;

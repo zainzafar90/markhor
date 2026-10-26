@@ -9,7 +9,6 @@ const SCENARIO = "S44";
 const SEND_MS = 300;
 const FIRST_WORD_MS = 400;
 
-/* S44 voice mode from the wave 5 voice spec; the real mic and speaker are a manual Mac run */
 export function voiceModeGates(result: VoiceModeResult): Gate[] {
   const send = percentile(result.sendAfterWindowMs, 0.95);
   const word = percentile(result.firstWordMs, 0.95);

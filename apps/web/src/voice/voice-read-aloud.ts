@@ -38,7 +38,6 @@ function watch(store: TranscriptStore, owner: ReadOwner): void {
   });
 }
 
-/* the speakable pieces of one finished run's reply */
 export async function replySegments(store: TranscriptStore, runId: string): Promise<Segment[]> {
   const blocks = replyBlocks(store.blocks, runId);
   const parts = await Promise.all(

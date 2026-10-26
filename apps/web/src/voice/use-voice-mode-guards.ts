@@ -11,7 +11,6 @@ function insideTerminal(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(TERMINAL) !== null;
 }
 
-/* the voice shortcut works anywhere; it is read from the registry */
 export function useVoiceShortcut(voice: VoiceController): void {
   const { bindings } = useShortcutBindings();
   const combo = bindings.get("voice.mode") ?? null;
@@ -28,7 +27,7 @@ export function useVoiceShortcut(voice: VoiceController): void {
         return;
       }
 
-      /* nothing else may see this key, so it can never also send */
+      /* no other handler may see this key */
       event.preventDefault();
       event.stopPropagation();
 
@@ -43,7 +42,6 @@ export function useVoiceShortcut(voice: VoiceController): void {
   }, [voice, combo]);
 }
 
-/* while voice mode is on: Esc, a hidden page and a tap during speech */
 export function useVoiceGuards(voice: VoiceController, active: boolean): void {
   useEffect(() => {
     if (!active) {

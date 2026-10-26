@@ -16,7 +16,6 @@ function seconds(ms: number): string {
   return `${ms / 1000} s`;
 }
 
-/* a phone has no dictation panel, so its opt-in lives here */
 function PhoneOptIn(): ReactElement | null {
   const { settings } = useDictationSettings();
   const [failed, setFailed] = useState(false);
@@ -49,7 +48,6 @@ function PhoneOptIn(): ReactElement | null {
   );
 }
 
-/* per device: how long a pause ends your turn, tones, the key */
 export function VoiceModeSettingsPanel(): ReactElement {
   const id = useId();
   const { settings, problems } = useVoiceModeSettings();

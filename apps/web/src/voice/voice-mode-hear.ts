@@ -38,7 +38,7 @@ function capped(ctx: Ctx, s: Session, text: string): void {
   pause(ctx, s, CAPPED);
 }
 
-/* the words are final; an approval waiting means nothing is sent */
+/* never send while an approval waits */
 function send(ctx: Ctx, s: Session, words: string): void {
   const { deps } = ctx;
 
@@ -83,7 +83,6 @@ function confirm(ctx: Ctx, s: Session, text: string): void {
   s.stopWindow = ctx.deps.later(() => send(ctx, s, words), CONFIRM_MS);
 }
 
-/* opens the mic for one utterance */
 export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void {
   const { deps } = ctx;
 

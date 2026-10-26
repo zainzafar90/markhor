@@ -1,15 +1,12 @@
 export type FakeVoiceMode = {
-  /* what voice mode asked of the shell, with page clocks */
   calls: { starts: number; stops: number; cancels: number };
   speaks: { text: string; at: number }[];
-  /* wall time the recognizer was told to stop; its final result follows */
+  /* wall clock, Date.now */
   stoppedAt: number[];
-  /* performance.now() when each finished reply's Read aloud button appeared */
+  /* page clock, performance.now */
   turnEnds: number[];
-  /* live listeners on the recognizer and on the speech events */
   listeners(): { recognizer: number; speech: number };
   emit(event: object): void;
-  /* the voice reports the current piece finished */
   endSpeech(): void;
   hide(): void;
 };
@@ -20,7 +17,7 @@ declare global {
   }
 }
 
-/* init script: the app's recognizer and voice without a mic or speaker; self-contained */
+/* self-contained: runs inside the page */
 export function installFakeVoiceMode(): void {
   const recognizer = new Set<(event: unknown) => void>();
   const speech = new Set<(event: unknown) => void>();
@@ -39,7 +36,6 @@ export function installFakeVoiceMode(): void {
     }
   };
 
-  /* a finished reply is where the Read aloud button shows up */
   const watch = new MutationObserver(() => {
     const count = document.querySelectorAll('button[aria-label="Read this reply aloud"]').length;
 

@@ -1,6 +1,5 @@
 type Sentinel = { release(): Promise<void> };
 
-/* the screen wake lock subset voice mode uses */
 export type WakeLockApi = { request(type: "screen"): Promise<Sentinel> };
 
 function isWakeLockApi(value: unknown): value is WakeLockApi {
@@ -11,7 +10,6 @@ function isWakeLockApi(value: unknown): value is WakeLockApi {
   );
 }
 
-/* null where the browser has no wake lock */
 export function browserWakeLock(): WakeLockApi | null {
   const api: unknown = Reflect.get(navigator, "wakeLock");
 
@@ -22,7 +20,6 @@ function giveBack(sentinel: Sentinel): void {
   sentinel.release().catch((error: unknown) => console.warn("zenro: wake lock release", error));
 }
 
-/* keeps the phone screen awake; the returned function lets go */
 export function holdScreen(api: WakeLockApi | null): () => void {
   let released = false;
   let sentinel: Sentinel | null = null;

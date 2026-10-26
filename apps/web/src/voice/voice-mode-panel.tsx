@@ -10,7 +10,6 @@ import { VoiceModeBar } from "./voice-mode-bar.tsx";
 import { VoiceModeButton } from "./voice-mode-button.tsx";
 import { useVoiceMode } from "./use-voice-mode.ts";
 
-/* the header button, and the panel in the slot above the composer */
 export function VoiceMode(props: {
   store: TranscriptStore;
   defaultModel: string | null;

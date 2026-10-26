@@ -12,7 +12,6 @@ import type {
 
 export type Said = { lines: string[]; done(outcome: SpeakOutcome): void; cancelled: boolean };
 
-/* every dependency of voice mode, driven by hand */
 export type VoiceEnv = {
   voice: VoiceController;
   clock: ReturnType<typeof fakeClock>;
@@ -28,7 +27,6 @@ export type VoiceEnv = {
   options: { sendResult: SendOutcome; blocked: string | null; online: boolean; claimable: boolean };
   view(): VoiceState["view"]["phase"];
   notice(): string | null;
-  /* the mic hears a sentence, then the pause ends it */
   speakAndPause(text: string): void;
 };
 
@@ -134,7 +132,6 @@ export function voiceEnv(): VoiceEnv {
   return env;
 }
 
-/* flush promise callbacks queued by the controller */
 export async function settle(): Promise<void> {
   await Promise.resolve();
   await Promise.resolve();
