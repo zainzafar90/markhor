@@ -30,7 +30,7 @@ export function withAnswer(request: ShipRequest, way: ConfirmWay): ShipRequest {
   }
 }
 
-/* pins the merge to the PR number and head the bar showed; null when no head was read */
+/* pins the merge to the shown PR */
 export function mergeRequest(pr: PrSummary, method: MergeMethod): ShipRequest | null {
   if (pr.head === null) {
     return null;

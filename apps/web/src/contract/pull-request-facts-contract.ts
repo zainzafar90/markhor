@@ -2,7 +2,7 @@ import { fail, readExact, readTag, type Reader } from "./contract-reader.ts";
 
 export const PR_LIST_PAGE = 50;
 
-/* a list cut short says how many it shows of how many */
+/* never a silent cut */
 export type PrCut = { shown: number; total: number };
 
 export const REVIEW_DECISIONS = [
@@ -43,10 +43,10 @@ export const PR_FAILURE_CLASSES = [
 
 export type PrFailureClass = (typeof PR_FAILURE_CLASSES)[number];
 
-/* reset_at is when the host lifts a rate limit, if it said */
+/* null when the host gave no time */
 export type PrFailure = { class: PrFailureClass; reset_at: string | null };
 
-/* a failed section leaves the others on screen */
+/* a failed section leaves the others */
 export type PrSection<T> = { state: "ready"; data: T } | { state: "failed"; data: PrFailure };
 
 export const PR_PARTS = ["header", "checks", "conversation", "files"] as const;

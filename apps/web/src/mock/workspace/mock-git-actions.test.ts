@@ -16,7 +16,7 @@ function code(result: ApiResult<unknown>): string {
   return result.error.error;
 }
 
-/* the number and head the ship bar's last refresh showed */
+/* the pin the last refresh showed */
 async function pin(api: MockApi, id: string): Promise<{ pr_number: number; head: string }> {
   const { pr } = value(await api.gitRefresh(id));
 

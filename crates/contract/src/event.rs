@@ -190,7 +190,7 @@ pub enum Event {
     GitProgress(GitProgress),
     #[serde(rename = "pr.updated")]
     PrUpdated(PrUpdated),
-    /* conversation_id is the chat whose folder was written */
+    /* conversation_id names the saving chat */
     #[serde(rename = "file.saved")]
     FileSaved(FileSaved),
     #[serde(rename = "worktree.published")]

@@ -9,7 +9,7 @@ import {
   type ReviewDecision,
 } from "./pull-request-facts-contract.ts";
 
-/* open PRs only; null means the host did not say */
+/* open PRs only; null means unknown */
 export type PrListRow = {
   number: number;
   url: string;

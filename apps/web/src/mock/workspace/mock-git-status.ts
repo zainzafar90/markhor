@@ -21,7 +21,6 @@ export type MockGitExtra = {
   prState: PrState;
   checks: ChecksSummary;
   prNumber: number | null;
-  /* what the host reports as the PR's head */
   head: string;
 };
 

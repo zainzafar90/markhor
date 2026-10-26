@@ -1,7 +1,7 @@
 import { readExact, readUuid } from "./contract-reader.ts";
 import { readFileHash } from "./folder-files-contract.ts";
 
-/* a hash that no longer matches is file_conflict, unless overwrite was confirmed */
+/* stale hash is file_conflict unless confirmed */
 export type FileWriteRequest = {
   path: string;
   text: string;
@@ -9,7 +9,6 @@ export type FileWriteRequest = {
   overwrite_confirmed: boolean;
 };
 
-/* hash and size are of the bytes now on disk */
 export type FileWriteReply = {
   environment_id: string;
   path: string;
@@ -17,7 +16,6 @@ export type FileWriteReply = {
   size: number;
 };
 
-/* journaled so every device refreshes the viewer and the tree */
 export type FileSaved = { path: string; hash: string; size: number };
 
 export function readFileWriteRequest(value: unknown): FileWriteRequest {

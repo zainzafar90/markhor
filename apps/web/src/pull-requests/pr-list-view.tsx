@@ -2,7 +2,6 @@ import type { ReactElement } from "react";
 
 import { PaneHeader } from "../shell/pane-header.tsx";
 
-/* placeholder; the PR read lane replaces this body */
 export function PrListView(props: {
   envKey: string;
   projectId: string;

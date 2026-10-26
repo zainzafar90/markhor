@@ -3,10 +3,10 @@ use serde::{Deserialize, Serialize};
 use crate::folder_files::RootId;
 use crate::ids::EnvironmentId;
 
-/* a larger image is refused, never cut */
+/* over the cap is refused, never cut */
 pub const IMAGE_READ_CAP_BYTES: u64 = 8 * 1024 * 1024;
 
-/* sniffed from the bytes, never from the file name */
+/* sniffed from bytes, never the name */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ImageType {
@@ -15,11 +15,11 @@ pub enum ImageType {
     Gif,
     Webp,
     Avif,
-    /* shown as an image only, never inline */
+    /* shown only as an image */
     Svg,
 }
 
-/* same path rules as the text read; data is the whole file in base64 */
+/* same path rules as the text read */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileImage {
     pub environment_id: EnvironmentId,

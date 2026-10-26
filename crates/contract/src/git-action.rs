@@ -79,7 +79,7 @@ pub struct GitPrBody {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GitMergeBody {
-    /* the pull request and head the user saw */
+    /* the PR and head the user saw */
     pub pr_number: u64,
     pub head: String,
     #[serde(default, skip_serializing_if = "is_false")]

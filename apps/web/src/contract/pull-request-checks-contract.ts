@@ -12,11 +12,11 @@ export type PrCheck = {
   required: boolean | null;
   duration_ms: number | null;
   details_url: string | null;
-  /* a GitHub Actions run that Re-run failed checks can start again */
+  /* only GitHub Actions runs re-run */
   rerunnable: boolean;
 };
 
-/* read for one head only; failing first, then pending, then the rest */
+/* read for one head only */
 export type PrChecks = {
   head_sha: string;
   summary: ChecksSummary;

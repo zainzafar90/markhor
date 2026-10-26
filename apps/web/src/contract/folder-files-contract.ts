@@ -4,7 +4,7 @@ export const FILE_SOURCES = ["git", "walk"] as const;
 
 export type FileSource = (typeof FILE_SOURCES)[number];
 
-/* null is the chat folder; else an opaque id of one of its project's reference folders */
+/* null: chat folder; else reference folder id */
 export type RootId = string | null;
 
 /* paths relative to root, sorted */
@@ -21,9 +21,9 @@ export const LINE_ENDINGS = ["lf", "crlf", "mixed", "none"] as const;
 
 export type LineEnding = (typeof LINE_ENDINGS)[number];
 
-/* facts about the exact bytes on disk; a save sends the hash back */
+/* a save sends this hash back */
 export type FileExact = {
-  /* lowercase hex SHA-256 of every byte, never of the decoded text */
+  /* SHA-256 of the raw bytes, lowercase hex */
   hash: string;
   line_ending: LineEnding;
   bom: boolean;
@@ -44,7 +44,7 @@ export type ReadOnlyReason = (typeof READ_ONLY_REASONS)[number];
 
 export type FileEdit = { kind: "editable" } | { kind: "read_only"; reason: ReadOnlyReason };
 
-/* size is the whole file; text may be cut; exact is null until the read can vouch for the bytes */
+/* null exact: bytes not vouched for */
 export type FileText = {
   environment_id: string;
   root_id: RootId;

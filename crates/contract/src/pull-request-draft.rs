@@ -11,17 +11,15 @@ pub enum PrDraftKind {
     Review,
 }
 
-/* what a client keeps for one unsent comment, reply or review */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrDraftBody {
     pub kind: PrDraftKind,
-    /* the thread a reply answers; null for the other kinds */
+    /* reply only */
     pub thread_id: Option<String>,
     pub text: String,
-    /* review only */
     pub verdict: Option<PrVerdict>,
-    /* the head the review was written against; review only */
+    /* review only; head read against */
     pub head: Option<String>,
     pub line_comments: Vec<PrLineComment>,
 }
@@ -32,7 +30,7 @@ pub struct PrDraft {
     pub draft: PrDraftBody,
 }
 
-/* kept on the server per PR, so a reload or a second device keeps them */
+/* kept on the server per PR */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrDraftList {
     pub environment_id: EnvironmentId,

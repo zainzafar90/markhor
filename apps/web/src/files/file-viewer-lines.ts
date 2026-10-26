@@ -17,7 +17,7 @@ export function hitRange(
   return { first: line - 1, last: last - 1 };
 }
 
-/* the newlines the highlighted span leaves outside itself */
+/* newlines the highlighted span leaves outside */
 export function hitSeparators(total: number, range: HitRange): { before: boolean; after: boolean } {
   return { before: range.first > 0, after: range.last < total - 1 };
 }

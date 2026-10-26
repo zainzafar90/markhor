@@ -11,7 +11,7 @@ pub fn no_pr_for_branch() -> OpError {
     )
 }
 
-/* the branch's live PR must be the one the user saw */
+/* live PR must be the one seen */
 pub fn require_seen_number(target: &PrTarget, body: &GitMergeBody) -> Result<(), OpError> {
     if target.summary.number == body.pr_number {
         return Ok(());
@@ -26,7 +26,7 @@ pub fn require_seen_number(target: &PrTarget, body: &GitMergeBody) -> Result<(),
     ))
 }
 
-/* checks and the diff were read for the seen head, not a newer one */
+/* checks were read for the seen head */
 pub fn require_seen_head(live_head: &str, body: &GitMergeBody) -> Result<(), OpError> {
     if live_head == body.head {
         return Ok(());

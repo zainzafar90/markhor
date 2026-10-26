@@ -31,7 +31,6 @@ pub struct PrReview {
     pub submitted_at: String,
 }
 
-/* the side of the diff a line comment sits on */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PrSide {
@@ -39,7 +38,7 @@ pub enum PrSide {
     Right,
 }
 
-/* line is null when the line no longer exists; outdated says so */
+/* null line: the line no longer exists */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrThread {
     pub id: String,
@@ -49,12 +48,12 @@ pub struct PrThread {
     pub side: PrSide,
     pub outdated: bool,
     pub resolved: bool,
-    /* the host says whether you may resolve it */
+    /* the host decides, not the client */
     pub can_resolve: bool,
     pub comments: Vec<PrComment>,
 }
 
-/* top-level comments, reviews and review threads, each with its own cut */
+/* each list reports its own cut */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrConversation {
     pub comments: Vec<PrComment>,
