@@ -69,6 +69,8 @@ export type GitActionReply = {
   commit: string | null;
   pr_url: string | null;
   pr_number: number | null;
+  /* merge asked, host has not merged yet */
+  queued: boolean;
 };
 
 function flag(reader: Reader, key: string): boolean {
@@ -151,16 +153,21 @@ export function readGitBranchBody(value: unknown): GitBranchBody {
 }
 
 export function readGitActionReply(value: unknown): GitActionReply {
-  const reply = readExact(value, "git_action", [
-    "environment_id",
-    "conversation_id",
-    "action",
-    "done",
-    "branch",
-    "commit",
-    "pr_url",
-    "pr_number",
-  ]);
+  const reply = readExact(
+    value,
+    "git_action",
+    [
+      "environment_id",
+      "conversation_id",
+      "action",
+      "done",
+      "branch",
+      "commit",
+      "pr_url",
+      "pr_number",
+    ],
+    ["queued"],
+  );
 
   return {
     environment_id: readUuid(reply, "environment_id"),
@@ -171,5 +178,6 @@ export function readGitActionReply(value: unknown): GitActionReply {
     commit: reply.nullableStr("commit"),
     pr_url: reply.nullableStr("pr_url"),
     pr_number: reply.nullableUint("pr_number"),
+    queued: flag(reply, "queued"),
   };
 }
