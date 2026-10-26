@@ -12,6 +12,8 @@ use zenro_contract::event::EventEnvelope;
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorReply;
 
+#[path = "fixture-tables/account-fixture-table.rs"]
+mod account_table;
 #[path = "fixture-tables/agent-cli-fixture-table.rs"]
 mod agent_cli_table;
 #[path = "fixture-tables/agent-mcp-fixture-table.rs"]
@@ -99,6 +101,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(agent_mcp_table::AGENT_MCP_TYPED)
         .chain(share_table::SHARE_TYPED)
         .chain(handoff_table::HANDOFF_TYPED)
+        .chain(account_table::ACCOUNT_TYPED)
 }
 
 #[test]

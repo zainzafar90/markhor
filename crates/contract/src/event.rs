@@ -40,6 +40,9 @@ pub enum Event {
         subagents: Subagents,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         acp_agent: Option<crate::acp_agent::AcpAgentId>,
+        /* a fork keeps its source turn's account */
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        account_id: Option<crate::ids::AccountId>,
     },
     #[serde(rename = "conversation.titled")]
     ConversationTitled { title: String, source: TitleSource },
