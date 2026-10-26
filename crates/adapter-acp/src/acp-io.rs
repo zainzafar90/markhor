@@ -52,12 +52,7 @@ impl Conn {
     }
 
     pub fn request(&mut self, method: &str, params: &Value) -> u64 {
-        let id = self.next_id;
-
-        self.next_id += 1;
-        self.push(request_line(id, method, params), None);
-
-        id
+        self.send_request(method, params, None)
     }
 
     pub fn request_tracked(
@@ -65,13 +60,23 @@ impl Conn {
         method: &str,
         params: &Value,
     ) -> (u64, oneshot::Receiver<bool>) {
-        let id = self.next_id;
         let (written, flushed) = oneshot::channel();
 
-        self.next_id += 1;
-        self.push(request_line(id, method, params), Some(written));
+        (self.send_request(method, params, Some(written)), flushed)
+    }
 
-        (id, flushed)
+    fn send_request(
+        &mut self,
+        method: &str,
+        params: &Value,
+        written: Option<oneshot::Sender<bool>>,
+    ) -> u64 {
+        let id = self.next_id;
+
+        self.next_id += 1;
+        self.push(request_line(id, method, params), written);
+
+        id
     }
 
     pub fn notify(&self, method: &str, params: &Value) {
