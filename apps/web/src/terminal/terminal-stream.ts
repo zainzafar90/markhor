@@ -1,38 +1,18 @@
 import { backoffDelayMs } from "../api/retry-backoff.ts";
-import { createSseParser, type SseRecord } from "../api/sse-parser.ts";
-import type { ConnectionState, StopStream } from "../api/zenro-api.ts";
-import { parseJsonText } from "../contract/contract-reader.ts";
+import { createSseParser } from "../api/sse-parser.ts";
+import type { StopStream } from "../api/zenro-api.ts";
+import { newTracker, resumeOffset } from "./terminal-stream-tracker.ts";
 import {
-  readOutputChunk,
-  readOutputSnapshot,
-  readTerminalEnd,
-  type TerminalEnd,
-} from "../contract/terminal-contract.ts";
-import { decodeBase64 } from "./terminal-base64.ts";
-import {
-  acceptChunk,
-  acceptSnapshot,
-  newTracker,
-  resumeOffset,
-  type StreamTracker,
-} from "./terminal-stream-tracker.ts";
+  onRecord,
+  type Outcome,
+  type Session,
+  type TerminalStreamHandlers,
+} from "./terminal-stream-records.ts";
+
+export type { TerminalStreamHandlers } from "./terminal-stream-records.ts";
 
 /* the server sends a heartbeat well inside this */
 const SILENCE_MS = 45_000;
-
-export type TerminalStreamHandlers = {
-  onWrite(bytes: Uint8Array): void;
-  onReset(bytes: Uint8Array, dropped: boolean): void;
-  onEnded(end: TerminalEnd): void;
-  onState(state: ConnectionState): void;
-  /* 404: the server no longer has it */
-  onGone(): void;
-  /* 403: terminal access is off for this device */
-  onOff(): void;
-  onUnauthorized(): void;
-  /* the server broke the contract; retrying would repeat it */
-  onFailed(message: string): void;
-};
 
 export type TerminalStreamOptions = {
   baseUrl: string;
@@ -44,10 +24,6 @@ export type TerminalStreamOptions = {
   isOnline?: () => boolean;
 };
 
-type Outcome = "stop" | "retry" | "retry_fresh";
-
-type Session = { tracker: StreamTracker };
-
 function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, ms);
@@ -57,97 +33,6 @@ function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
       resolve();
     });
   });
-}
-
-function parsed<T>(read: (value: unknown) => T, record: SseRecord, options: TerminalStreamOptions) {
-  const result = parseJsonText(read, record.kind === "message" ? record.data : "");
-
-  if (!result.ok) {
-    options.handlers.onFailed(`terminal stream violates the contract (${result.error})`);
-  }
-
-  return result.ok ? result.value : null;
-}
-
-function decoded(data: string, options: TerminalStreamOptions): Uint8Array | null {
-  try {
-    return decodeBase64(data);
-  } catch {
-    options.handlers.onFailed("terminal output is not valid base64");
-    return null;
-  }
-}
-
-function onRecord(
-  record: SseRecord,
-  options: TerminalStreamOptions,
-  session: Session,
-): Outcome | null {
-  if (record.kind === "comment") {
-    return null;
-  }
-
-  const { handlers } = options;
-
-  if (record.event === "output") {
-    const chunk = parsed(readOutputChunk, record, options);
-
-    if (chunk === null) {
-      return "stop";
-    }
-
-    const bytes = decoded(chunk.data, options);
-
-    if (bytes === null) {
-      return "stop";
-    }
-
-    const next = acceptChunk(session.tracker, { offset: chunk.offset, bytes });
-
-    session.tracker = next.tracker;
-
-    if (next.action.kind === "gap") {
-      return "retry_fresh";
-    }
-
-    if (next.action.kind === "write") {
-      handlers.onWrite(next.action.bytes);
-    }
-
-    return null;
-  }
-
-  if (record.event === "snapshot") {
-    const snapshot = parsed(readOutputSnapshot, record, options);
-
-    if (snapshot === null) {
-      return "stop";
-    }
-
-    const bytes = decoded(snapshot.data, options);
-
-    if (bytes === null) {
-      return "stop";
-    }
-
-    const next = acceptSnapshot({ offset: snapshot.offset, dropped: snapshot.dropped, bytes });
-
-    session.tracker = next.tracker;
-    handlers.onReset(next.action.bytes, next.action.dropped);
-    return null;
-  }
-
-  if (record.event === "ended") {
-    const end = parsed(readTerminalEnd, record, options);
-
-    if (end !== null) {
-      handlers.onEnded(end);
-    }
-
-    return "stop";
-  }
-
-  return null;
 }
 
 async function readBody(
@@ -173,7 +58,7 @@ async function readBody(
       watchdog = setTimeout(abort, SILENCE_MS);
 
       for (const record of parser.feed(decoder.decode(chunk.value, { stream: true }))) {
-        const outcome = onRecord(record, options, session);
+        const outcome = onRecord(record, options.handlers, session);
 
         if (outcome !== null) {
           return outcome;

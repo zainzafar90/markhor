@@ -44,7 +44,12 @@ export function TerminalKeyBar(props: {
   );
 
   return (
-    <div className="terminal-keybar" role="toolbar" aria-label="Terminal keys">
+    <div
+      className="terminal-keybar"
+      role="toolbar"
+      aria-label="Terminal keys"
+      onMouseDown={(event) => event.preventDefault()}
+    >
       <button
         type="button"
         className="terminal-key terminal-key-mode"
