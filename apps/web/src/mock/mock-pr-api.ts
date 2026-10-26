@@ -7,6 +7,7 @@ import type { PrList } from "../contract/pull-request-list-contract.ts";
 import type { PrApi } from "../pull-requests/pr-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { filesOf, patchOf } from "./mock-pr-files.ts";
+import { applyOverlay } from "./mock-pr-write-state.ts";
 import { listRows, PENDING, REPO, sceneOf, type Scene } from "./mock-pr-scenes.ts";
 import { ok, rejection } from "./mock-reply.ts";
 
@@ -18,8 +19,8 @@ function pollsOf(journal: MockJournal): number {
   return polls.get(journal) ?? 0;
 }
 
-function sceneFor(journal: MockJournal, number: number): Scene {
-  return sceneOf(number, number === PENDING ? pollsOf(journal) : 0);
+export function sceneFor(journal: MockJournal, number: number): Scene {
+  return applyOverlay(journal, number, sceneOf(number, number === PENDING ? pollsOf(journal) : 0));
 }
 
 function detailOf(journal: MockJournal, number: number): PrDetail {

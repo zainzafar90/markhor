@@ -28,7 +28,7 @@ function check(name: string, state: PrCheck["state"]): PrCheck {
     required: name === "test" ? true : null,
     duration_ms: state === "pending" ? null : 91_000,
     details_url: `https://github.com/${REPO}/actions/runs/9001`,
-    rerunnable: false,
+    rerunnable: state === "failing",
   };
 }
 
