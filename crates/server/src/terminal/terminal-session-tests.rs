@@ -82,9 +82,18 @@ async fn a_busy_shell_is_reported_busy_so_close_can_ask() {
     let rig = start();
 
     type_line(&rig.session, "c", 0, "sleep 30\n").await;
-    tokio::time::sleep(Duration::from_millis(500)).await;
 
-    let busy = rig.session.info().busy;
+    let mut busy = false;
+
+    for _ in 0..200 {
+        busy = rig.session.info().busy;
+
+        if busy {
+            break;
+        }
+
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
 
     rig.session.request_end(EndReason::Closed);
     rig.done.await.unwrap();

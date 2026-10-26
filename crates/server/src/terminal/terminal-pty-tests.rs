@@ -113,9 +113,18 @@ async fn an_idle_shell_is_not_busy_and_a_running_command_is() {
     assert!(!pty.is_busy().unwrap());
 
     pty.write_all(b"sleep 30\n").await.unwrap();
-    tokio::time::sleep(Duration::from_millis(500)).await;
 
-    let busy = pty.is_busy().unwrap();
+    let mut busy = false;
+
+    for _ in 0..200 {
+        busy = pty.is_busy().unwrap();
+
+        if busy {
+            break;
+        }
+
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
 
     pty.kill_group_now();
     assert!(busy);
