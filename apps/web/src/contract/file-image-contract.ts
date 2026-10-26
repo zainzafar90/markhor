@@ -21,6 +21,13 @@ export type FileImage = {
 
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
+/* bytes the padded base64 text decodes to */
+export function decodedLength(data: string): number {
+  const padding = data.length - data.replace(/=+$/, "").length;
+
+  return (data.length / 4) * 3 - padding;
+}
+
 export function readFileImage(value: unknown): FileImage {
   const reply = readExact(value, "file_image", [
     "environment_id",
@@ -33,12 +40,18 @@ export function readFileImage(value: unknown): FileImage {
   const size = reply.uint("size");
   const data = reply.str("data");
 
-  if (size > IMAGE_READ_CAP_BYTES) {
-    return fail("file_image.size", "an image over the cap is never sent");
-  }
-
   if (data.length % 4 !== 0 || !BASE64.test(data)) {
     return fail("file_image.data", "expected padded base64");
+  }
+
+  const actual = decodedLength(data);
+
+  if (actual > IMAGE_READ_CAP_BYTES) {
+    return fail("file_image.data", "an image over the cap is never sent");
+  }
+
+  if (actual !== size) {
+    return fail("file_image.size", "the declared size is not the real byte length");
   }
 
   return {
