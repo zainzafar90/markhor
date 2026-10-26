@@ -57,17 +57,12 @@ async function toolCpuMs(command: string, args: string[]): Promise<number> {
   return (seconds("user") + seconds("sys")) / TOOL_RUNS;
 }
 
-async function scanToolCpuMs(world: PreviewWorld): Promise<number> {
+async function scanToolCpuMs(): Promise<number> {
   if (process.platform !== "darwin") {
     return 0;
   }
 
-  const listening = `${world.server.pid},${world.dev.pid}`;
-  const netstat = await toolCpuMs("/usr/sbin/netstat", ["-anv", "-p", "tcp"]);
-  const tree = await toolCpuMs("/bin/ps", ["-axo", "pid=,ppid=,uid="]);
-  const detail = await toolCpuMs("/bin/ps", ["-o", "pid=,lstart=,command=", "-p", listening]);
-
-  return netstat + tree + detail;
+  return toolCpuMs("/usr/sbin/netstat", ["-anv", "-p", "tcp"]);
 }
 
 async function scanCosts(world: PreviewWorld, scans: number): Promise<PreviewHost["scan"]> {
@@ -89,7 +84,7 @@ async function scanCosts(world: PreviewWorld, scans: number): Promise<PreviewHos
     return {
       wallMs,
       cpuMsEach,
-      toolCpuMsEach: await scanToolCpuMs(world),
+      toolCpuMsEach: await scanToolCpuMs(),
       processes: EXTRA_PROCESSES,
     };
   } finally {

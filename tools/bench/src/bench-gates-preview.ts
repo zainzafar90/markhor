@@ -34,14 +34,21 @@ function overheadGate(name: string, direct: readonly number[], through: readonly
   );
 }
 
+/* per round, the gateway's time over the direct time; the median ignores a noisy round */
+export function assetRatio(direct: readonly number[], through: readonly number[]): number {
+  const ratios = direct.map((plain, round) => (through[round] ?? Number.NaN) / plain);
+
+  return percentile(ratios, 0.5);
+}
+
 function assetGate(assets: PreviewLoad["assets"]): Gate {
-  const ratio = assets.gatewayMs / assets.directMs;
+  const ratio = assetRatio(assets.directMs, assets.gatewayMs);
 
   return once(
     "S40",
     "200 small assets, load time through the gateway",
-    "≤ +10%",
-    `${((ratio - 1) * 100).toFixed(1)}% (${ms(assets.directMs)} direct, ${ms(assets.gatewayMs)} through)`,
+    "median round ≤ +10%",
+    `${((ratio - 1) * 100).toFixed(1)}% (${percentile(assets.directMs, 0.5).toFixed(1)} ms direct, ${percentile(assets.gatewayMs, 0.5).toFixed(1)} ms through, ${assets.directMs.length} rounds)`,
     ratio,
     atMost(ratio, ASSET_GROWTH),
   );
@@ -60,7 +67,7 @@ function scanGates(scan: PreviewHost["scan"]): Gate[] {
     ),
     once(
       "S40",
-      "One scan, cpu (server plus netstat and ps)",
+      "One scan, cpu (server plus netstat)",
       `≤ ${SCAN_CPU_MS} ms`,
       `${cpu.toFixed(0)} ms (${scan.cpuMsEach.toFixed(0)} server, ${scan.toolCpuMsEach.toFixed(0)} tools)`,
       cpu,
@@ -131,7 +138,7 @@ export function previewNotes({ load }: PreviewMeasured): Note[] {
       scenario: "S40",
       name: "Not measured here",
       value:
-        "a browser rendering the frame, Vite HMR end to end, the tailnet legs, Linux /proc scans, and the netstat and ps cpu counted only on macOS (timed by re-running the same commands)",
+        "a browser rendering the frame, Vite HMR end to end, the tailnet legs, Linux /proc scans, and the netstat cpu counted only on macOS (timed by re-running the same command)",
     },
   ];
 }

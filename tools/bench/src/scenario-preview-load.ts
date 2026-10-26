@@ -16,7 +16,7 @@ export type PreviewLoad = {
   signInMs: number[];
   direct: number[];
   viaGateway: number[];
-  assets: { directMs: number; gatewayMs: number };
+  assets: { directMs: number[]; gatewayMs: number[] };
   echo: { directMs: number[]; gatewayMs: number[] };
 };
 
@@ -91,20 +91,16 @@ function allAssets(fetchOne: (index: number) => Promise<unknown>): Promise<numbe
   });
 }
 
-function median(values: number[]): number {
-  return values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? Number.NaN;
-}
-
 async function assetLoad(world: PreviewWorld, slot: Slot, cookie: string, rounds: number) {
-  const plain: number[] = [];
-  const through: number[] = [];
+  const directMs: number[] = [];
+  const gatewayMs: number[] = [];
 
   for (let each = 0; each < rounds; each += 1) {
-    plain.push(await allAssets((index) => direct(world.dev.port, `/asset/${index}.js`)));
-    through.push(await allAssets((index) => gatewayGet(slot, `/asset/${index}.js`, cookie)));
+    directMs.push(await allAssets((index) => direct(world.dev.port, `/asset/${index}.js`)));
+    gatewayMs.push(await allAssets((index) => gatewayGet(slot, `/asset/${index}.js`, cookie)));
   }
 
-  return { directMs: median(plain), gatewayMs: median(through) };
+  return { directMs, gatewayMs };
 }
 
 function upgradeRequest(port: number, cookie: string | null): string {

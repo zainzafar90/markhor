@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { overheadMs, previewGates, type PreviewMeasured } from "./bench-gates-preview.ts";
+import {
+  assetRatio,
+  overheadMs,
+  previewGates,
+  type PreviewMeasured,
+} from "./bench-gates-preview.ts";
 
 function measured(overrides: Partial<PreviewMeasured> = {}): PreviewMeasured {
   return {
@@ -10,7 +15,10 @@ function measured(overrides: Partial<PreviewMeasured> = {}): PreviewMeasured {
       signInMs: Array.from({ length: 100 }, () => 12),
       direct: Array.from({ length: 100 }, () => 1),
       viaGateway: Array.from({ length: 100 }, () => 2),
-      assets: { directMs: 100, gatewayMs: 105 },
+      assets: {
+        directMs: Array.from({ length: 9 }, () => 100),
+        gatewayMs: Array.from({ length: 9 }, () => 105),
+      },
       echo: {
         directMs: Array.from({ length: 100 }, () => 0.2),
         gatewayMs: Array.from({ length: 100 }, () => 0.6),
@@ -83,10 +91,21 @@ describe("S40 preview gates", () => {
   it("assets more than 10% slower through the gateway fail", () => {
     const base = measured();
 
-    assert.equal(
-      failing({ load: { ...base.load, assets: { directMs: 100, gatewayMs: 112 } } }).length,
-      1,
-    );
+    const slower = {
+      directMs: Array.from({ length: 9 }, () => 100),
+      gatewayMs: Array.from({ length: 9 }, () => 112),
+    };
+
+    assert.equal(failing({ load: { ...base.load, assets: slower } }).length, 1);
+  });
+
+  it("one noisy asset round does not fail the median", () => {
+    const base = measured();
+    const directMs = Array.from({ length: 9 }, () => 100);
+    const gatewayMs = [105, 105, 105, 105, 105, 105, 105, 300, 105];
+
+    assert.equal(assetRatio(directMs, gatewayMs), 1.05);
+    assert.deepEqual(failing({ load: { ...base.load, assets: { directMs, gatewayMs } } }), []);
   });
 
   it("a slow scan and a costly scan fail separately", () => {

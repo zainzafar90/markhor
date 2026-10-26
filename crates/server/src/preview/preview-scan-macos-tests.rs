@@ -1,40 +1,49 @@
 use super::*;
 
 #[test]
-fn only_this_users_processes_enter_the_tree_with_their_parent() {
-    let tree = parse_tree(
-        "  101     1   501\n  102   101   501\n  103     1   0\nbad\n",
-        501,
-    );
-
-    assert_eq!(tree[&102].parent, 101);
-    assert!(tree.contains_key(&101));
-    assert!(!tree.contains_key(&103));
-}
-
-#[test]
-fn listening_processes_gain_their_start_time_and_arguments() {
-    let mut tree = parse_tree("101 1 501\n102 101 501\n", 501);
-
-    add_detail(
-        &mut tree,
-        "  101 Thu Sep 11 16:14:42 2026 /usr/bin/node server.js --port 3000\n  102 Thu Sep  1 09:00:00 2026 vite\n",
-    );
-
-    assert_eq!(tree[&101].start, "Thu Sep 11 16:14:42 2026");
-    assert_eq!(
-        tree[&101].args,
-        ["/usr/bin/node", "server.js", "--port", "3000"]
-    );
-    assert_eq!(tree[&102].start, "Thu Sep 1 09:00:00 2026");
-    assert_eq!(tree[&102].args, ["vite"]);
-}
-
-#[test]
 fn this_processs_own_environment_is_readable() {
     let environment = read_environment(std::process::id()).unwrap();
 
     assert!(environment.windows(5).any(|window| window == b"PATH="));
+}
+
+#[test]
+fn this_processs_own_arguments_and_owner_are_read_without_a_child_process() {
+    let uid = unsafe { libc::geteuid() };
+    let mut processes = HashMap::new();
+
+    learn(&mut processes, std::process::id(), uid);
+
+    let own = &processes[&std::process::id()];
+
+    assert!(!own.args.is_empty());
+    assert!(own.start.contains('.'));
+    assert_eq!(own.parent, unsafe { libc::getppid() }.unsigned_abs());
+}
+
+#[test]
+fn the_walk_adds_ancestors_with_a_parent_link_and_no_arguments() {
+    let uid = unsafe { libc::geteuid() };
+    let mut processes = HashMap::new();
+
+    learn(&mut processes, std::process::id(), uid);
+
+    let parent = unsafe { libc::getppid() }.unsigned_abs();
+
+    if parent > 1 {
+        assert!(processes[&parent].args.is_empty());
+        assert!(!processes[&parent].start.is_empty());
+    }
+}
+
+#[test]
+fn another_users_process_is_never_learned() {
+    let mut processes = HashMap::new();
+
+    learn(&mut processes, 1, unsafe { libc::geteuid() });
+    learn(&mut processes, std::process::id(), u32::MAX);
+
+    assert!(processes.is_empty());
 }
 
 #[tokio::test]
