@@ -40,6 +40,8 @@ pub mod device;
 #[path = "draft-stash.rs"]
 pub mod draft_stash;
 pub mod event;
+#[path = "event-created.rs"]
+pub mod event_created;
 #[path = "event-envelope.rs"]
 mod event_envelope;
 #[path = "event-status.rs"]

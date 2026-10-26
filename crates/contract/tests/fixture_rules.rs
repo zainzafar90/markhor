@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use serde_json::Value;
 use zenro_contract::command::SubmitCommand;
 use zenro_contract::conversation_marks::MarkChange;
-use zenro_contract::event::{Event, EventEnvelope};
+use zenro_contract::event::{CreatedFacts, Event, EventEnvelope};
 use zenro_contract::write::{CreateConversation, RenameConversation};
 
 fn read_fixture(name: &str) -> Value {
@@ -95,10 +95,10 @@ fn created_events_journaled_before_projects_still_parse() {
 
     assert!(matches!(
         parsed.event,
-        Event::ConversationCreated {
+        Event::ConversationCreated(CreatedFacts {
             project_id: None,
             ..
-        }
+        })
     ));
 }
 
@@ -109,10 +109,10 @@ fn created_events_journaled_before_acp_still_parse_with_no_agent() {
 
     assert!(matches!(
         parsed.event,
-        Event::ConversationCreated {
+        Event::ConversationCreated(CreatedFacts {
             acp_agent: None,
             ..
-        }
+        })
     ));
 }
 

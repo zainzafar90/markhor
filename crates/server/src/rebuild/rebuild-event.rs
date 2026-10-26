@@ -1,7 +1,7 @@
 use rusqlite::Connection;
 use zenro_contract::block::user_block_id;
 use zenro_contract::command::CommandStatus;
-use zenro_contract::event::{Event, EventEnvelope, ResolveAction};
+use zenro_contract::event::{CreatedFacts, Event, EventEnvelope, ResolveAction};
 use zenro_contract::reconcile::RecoveryNote;
 
 use crate::conversation::marks_row::save_marks;
@@ -81,7 +81,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         event @ (Event::ConversationAgentSwitched(_) | Event::RunHandoff(_)) => {
             replay_handoff_event(conn, &row, event)
         }
-        Event::ConversationCreated {
+        Event::ConversationCreated(CreatedFacts {
             title,
             project_id,
             subagents,
@@ -90,7 +90,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             acp_agent,
             account_id,
             ..
-        } => {
+        }) => {
             reset_agent(conn, conversation, harness, acp_agent.as_ref(), account_id)?;
             set_title(conn, conversation, &title, None)?;
             set_settings(conn, conversation, subagents, &default_model)?;

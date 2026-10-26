@@ -7,7 +7,7 @@ use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::block::ConversationList;
 use zenro_contract::command::CommandStatus;
-use zenro_contract::event::Event;
+use zenro_contract::event::{CreatedFacts, Event};
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{ConversationId, NativeSessionId};
 use zenro_contract::search::SearchResults;
@@ -134,10 +134,10 @@ async fn a_v1_database_migrates_harness_session_journal_and_search() {
 
     assert!(matches!(
         events[0].event,
-        Event::ConversationCreated {
+        Event::ConversationCreated(CreatedFacts {
             harness: Harness::Fake,
             ..
-        }
+        })
     ));
 
     let next = send_new(&client, conversation, "after the upgrade").await;

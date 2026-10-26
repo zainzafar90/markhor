@@ -5,7 +5,7 @@ use rusqlite::{Connection, params};
 use zenro_adapter_fake::Barriers;
 use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::chat_settings::Subagents;
-use zenro_contract::event::Event;
+use zenro_contract::event::{CreatedFacts, Event};
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{AccountId, ConversationId, NativeSessionId, ProjectId, WorktreeId};
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
@@ -144,7 +144,7 @@ pub fn insert(
         ],
     )?;
 
-    let event = Event::ConversationCreated {
+    let event = Event::ConversationCreated(CreatedFacts {
         title: stored.title.clone(),
         default_model: stored.default_model.clone(),
         cwd: stored.cwd.clone(),
@@ -153,7 +153,7 @@ pub fn insert(
         subagents: stored.subagents,
         acp_agent: stored.acp_agent.clone(),
         account_id: stored.account_id,
-    };
+    });
 
     append(conn, meta, at, chat_event(body.conversation_id, event))?;
     touch_project(conn, body.conversation_id, at)

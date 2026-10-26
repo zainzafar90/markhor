@@ -28,16 +28,16 @@ pub struct Accounts {
 
 impl Accounts {
     pub fn new(
-        store: Store,
-        data_dir: PathBuf,
-        cli: AgentCliConfig,
-        warm: Arc<WarmChats>,
+        store: &Store,
+        data_dir: &Path,
+        cli: &AgentCliConfig,
+        warm: &Arc<WarmChats>,
     ) -> Arc<Self> {
         Arc::new(Self {
-            store,
-            data_dir,
-            cli,
-            warm,
+            store: store.clone(),
+            data_dir: data_dir.to_path_buf(),
+            cli: cli.clone(),
+            warm: warm.clone(),
             cache: StatusCache::default(),
         })
     }
