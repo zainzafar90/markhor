@@ -7,7 +7,7 @@ import type { TerminalPermission } from "../contract/terminal-contract.ts";
 
 export type Tone = "ok" | "warn" | "bad" | "muted";
 
-export const STATUS_LABEL: Record<AgentCliStatus, string> = {
+const STATUS_LABEL: Record<AgentCliStatus, string> = {
   ready: "Ready",
   not_installed: "Not installed",
   too_old: "Too old",
@@ -23,8 +23,8 @@ const STATUS_TONE: Record<AgentCliStatus, Tone> = {
   unknown: "bad",
 };
 
-export function statusTone(status: AgentCliStatus): Tone {
-  return STATUS_TONE[status];
+export function statusFacts(view: AgentCliView): { label: string; tone: Tone } {
+  return { label: STATUS_LABEL[view.status], tone: STATUS_TONE[view.status] };
 }
 
 export function versionLine(view: AgentCliView): string {
