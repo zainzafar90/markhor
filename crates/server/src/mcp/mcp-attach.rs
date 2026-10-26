@@ -40,14 +40,22 @@ pub async fn turn_spawn(
     let origin = Some(conversation_id.to_string());
 
     if !harness_takes_tools(harness) {
-        return Ok(TurnSpawn { origin, mcp: None });
+        return Ok(TurnSpawn {
+            origin,
+            mcp: None,
+            ..TurnSpawn::default()
+        });
     }
 
     let project = store
         .read(move |conn| tools_project(conn, conversation_id))
         .await?;
     let Some(project_id) = project else {
-        return Ok(TurnSpawn { origin, mcp: None });
+        return Ok(TurnSpawn {
+            origin,
+            mcp: None,
+            ..TurnSpawn::default()
+        });
     };
     let scope = McpScope {
         conversation_id,
@@ -56,5 +64,9 @@ pub async fn turn_spawn(
     };
     let mcp = sessions.mint(scope).map_err(OpError::Persistence)?;
 
-    Ok(TurnSpawn { origin, mcp })
+    Ok(TurnSpawn {
+        origin,
+        mcp,
+        ..TurnSpawn::default()
+    })
 }

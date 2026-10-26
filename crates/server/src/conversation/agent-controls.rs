@@ -38,6 +38,11 @@ pub fn agent_controls(harness: Harness) -> AgentControls {
             native_mode: FullAccess,
             plan: false,
         },
+        Harness::Acp => AgentControls {
+            modes: &[Ask, AutoAcceptEdits, FullAccess],
+            native_mode: Ask,
+            plan: false,
+        },
     }
 }
 
@@ -109,6 +114,7 @@ mod tests {
             Harness::Codex,
             Harness::Opencode,
             Harness::Pi,
+            Harness::Acp,
             Harness::Fake,
         ];
 

@@ -2332,6 +2332,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "zenro-adapter-acp"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "zenro-contract",
+]
+
+[[package]]
 name = "zenro-adapter-claude"
 version = "0.1.0"
 dependencies = [
@@ -2438,6 +2451,7 @@ dependencies = [
  "tracing-subscriber",
  "uuid",
  "web-push-native",
+ "zenro-adapter-acp",
  "zenro-adapter-claude",
  "zenro-adapter-codex",
  "zenro-adapter-fake",

@@ -2,6 +2,7 @@ use zenro_contract::harness::Harness;
 use zenro_contract::reply::ErrorCode;
 
 use crate::adapter_select::Adapters;
+use crate::conversation::acp::refuse_bare_acp;
 use crate::conversation::input::checked_title;
 use crate::op_error::OpError;
 
@@ -31,6 +32,8 @@ pub fn display_name(text: &str) -> Result<String, OpError> {
 
 pub fn chosen_harness(adapters: &Adapters, harness: Option<Harness>) -> Result<Harness, OpError> {
     let harness = harness.unwrap_or(adapters.default_harness());
+
+    refuse_bare_acp(harness, "a project default")?;
 
     if adapters.get(harness).is_none() {
         return Err(OpError::rejected(

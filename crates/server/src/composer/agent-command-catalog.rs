@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use tokio::sync::{Mutex, OwnedMutexGuard, OwnedSemaphorePermit, Semaphore, oneshot};
 use tokio::time::{Instant, timeout};
+use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::adapter::{Adapter, ProbeReply};
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::harness::Harness;
@@ -22,7 +23,7 @@ const MAX_SLOTS: usize = 32;
 const MAX_PROBES: usize = 4;
 
 type Slot = Arc<Mutex<State>>;
-type Key = (Harness, PathBuf);
+type Key = (Harness, Option<AcpAgentId>, PathBuf);
 
 /* commands null: unknown, never an empty guess */
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,9 +55,15 @@ impl CommandCatalog {
         }
     }
 
+    /* acp chats are keyed per agent */
     /* slot lock held while probing: single flight */
-    pub async fn list(&self, harness: Harness, adapter: Arc<dyn Adapter>, cwd: &Path) -> Listed {
-        let Some(slot) = self.slot((harness, cwd.to_path_buf())) else {
+    pub async fn list(
+        &self,
+        (harness, agent): (Harness, Option<AcpAgentId>),
+        adapter: Arc<dyn Adapter>,
+        cwd: &Path,
+    ) -> Listed {
+        let Some(slot) = self.slot((harness, agent, cwd.to_path_buf())) else {
             return State::default().failed("command catalog is busy".into());
         };
         let Ok(mut state) = timeout(PROBE_DEADLINE, slot.lock_owned()).await else {

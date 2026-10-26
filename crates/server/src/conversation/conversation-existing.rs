@@ -6,6 +6,7 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
 use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::conversation::acp::stored_acp_agent;
 use crate::conversation::create::{Stored, reply};
 use crate::conversation::settings::{parse_subagents, requested_subagents};
 use crate::op_error::OpError;
@@ -28,7 +29,7 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                  c.project_id, c.worktree_id,
                  EXISTS (SELECT 1 FROM worktrees w WHERE w.conversation_id = c.conversation_id
                          AND w.kind = 'folder'),
-                 c.subagents,
+                 c.subagents, c.acp_agent,
                  (SELECT json_extract(j.envelope, '$.data.subagents') FROM journal j
                   WHERE j.conversation_id = c.conversation_id AND j.type = 'conversation.created')
              FROM conversations c WHERE c.conversation_id = ?1",
@@ -46,13 +47,14 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                     row.get::<_, Option<String>>(6)?,
                     row.get::<_, Option<String>>(7)?,
                     row.get::<_, bool>(8)?,
-                    (row.get::<_, String>(9)?, row.get::<_, String>(10)?),
+                    (row.get::<_, String>(9)?, row.get::<_, String>(11)?),
+                    row.get::<_, Option<String>>(10)?,
                 ))
             },
         )
         .optional()?;
 
-    let Some((texts, harness, project_id, worktree_id, folder, subagents)) = row else {
+    let Some((texts, harness, project_id, worktree_id, folder, subagents, acp_agent)) = row else {
         return Ok(None);
     };
     let (request_title, request_cwd, title, cwd, default_model) = texts;
@@ -79,6 +81,7 @@ pub fn find_existing(conn: &Connection, id: ConversationId) -> Result<Option<Exi
                 .map(|id| parse_uuid(&id).map(WorktreeId))
                 .transpose()?,
             subagents: parse_subagents(&subagents.0)?,
+            acp_agent: stored_acp_agent(acp_agent)?,
         },
     }))
 }
@@ -96,6 +99,7 @@ pub fn replay(
     let same = existing.request_title == body.title
         && existing.request_cwd == body.cwd
         && existing.stored.harness == harness
+        && existing.stored.acp_agent == body.acp_agent
         && existing.stored.project_id == body.project_id
         && existing.mode == body.mode.unwrap_or(ConversationMode::InFolder)
         && existing.created_subagents == requested_subagents(body, harness);

@@ -1,0 +1,88 @@
+use serde_json::json;
+use zenro_contract::adapter::{ApprovalDecision, TurnEndStatus};
+use zenro_contract::agent_controls::PermissionMode;
+
+use crate::fake_acp::{FakeAcp, collect, ended, run_to_end};
+use crate::permission_world::{ALL, agent_answer, permission, start, until_approval};
+
+#[tokio::test]
+async fn a_permission_request_becomes_an_approval_card_and_allow_selects_allow_once() {
+    let fake = FakeAcp::new(json!({ "prompt": [permission("execute", &ALL)] }));
+    let (_adapter, mut handle) = start(&fake, PermissionMode::Ask);
+    let (native_id, summary) = until_approval(&mut handle).await;
+
+    assert!(summary.contains("Agent options: always allow, allow once, reject, always reject"));
+
+    handle
+        .decisions
+        .send(ApprovalDecision {
+            native_id,
+            allow: true,
+        })
+        .await
+        .unwrap();
+
+    assert_eq!(
+        ended(&run_to_end(&mut handle).await).0,
+        TurnEndStatus::Completed
+    );
+    assert_eq!(
+        agent_answer(&fake),
+        json!({ "outcome": "selected", "optionId": "once" })
+    );
+}
+
+#[tokio::test]
+async fn deny_selects_a_reject_option() {
+    let fake = FakeAcp::new(json!({ "prompt": [permission("execute", &ALL)] }));
+    let (_adapter, mut handle) = start(&fake, PermissionMode::Ask);
+    let (native_id, _) = until_approval(&mut handle).await;
+
+    handle
+        .decisions
+        .send(ApprovalDecision {
+            native_id,
+            allow: false,
+        })
+        .await
+        .unwrap();
+    run_to_end(&mut handle).await;
+
+    assert_eq!(
+        agent_answer(&fake),
+        json!({ "outcome": "selected", "optionId": "no" })
+    );
+}
+
+#[tokio::test]
+async fn allow_with_no_allow_option_answers_cancelled_and_never_picks_a_reject() {
+    let fake = FakeAcp::new(json!({ "prompt": [permission("edit", &[("no", "reject_once")])] }));
+    let (_adapter, mut handle) = start(&fake, PermissionMode::Ask);
+    let (native_id, _) = until_approval(&mut handle).await;
+
+    handle
+        .decisions
+        .send(ApprovalDecision {
+            native_id,
+            allow: true,
+        })
+        .await
+        .unwrap();
+    run_to_end(&mut handle).await;
+
+    assert_eq!(agent_answer(&fake), json!({ "outcome": "cancelled" }));
+}
+
+#[tokio::test]
+async fn a_stop_answers_a_waiting_permission_as_cancelled() {
+    let fake = FakeAcp::new(json!({ "prompt": [permission("execute", &ALL)] }));
+    let (_adapter, mut handle) = start(&fake, PermissionMode::Ask);
+
+    until_approval(&mut handle).await;
+    handle.request_interrupt();
+
+    let events = collect(&mut handle).await;
+
+    assert_eq!(ended(&events).0, TurnEndStatus::Interrupted);
+    assert_eq!(agent_answer(&fake), json!({ "outcome": "cancelled" }));
+}

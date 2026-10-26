@@ -52,6 +52,7 @@ pub fn create_body(body: &CreateChatGroup, planned: &PlannedTarget) -> CreateCon
         project_id: body.project_id,
         mode: Some(mode),
         subagents: None,
+        acp_agent: None,
     }
 }
 
@@ -108,8 +109,14 @@ fn create_chat(
     let title = crate::conversation::input::validate_title(None)?;
 
     if let Some(project) = cx.project {
-        let (_, setup) =
-            insert_project_chat(tx, cx.meta, &create, harness, title, project.clone(), added)?;
+        let (_, setup) = insert_project_chat(
+            tx,
+            cx.meta,
+            (&create, harness, None),
+            title,
+            project.clone(),
+            added,
+        )?;
 
         return Ok(setup);
     }

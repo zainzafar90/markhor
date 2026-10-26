@@ -31,6 +31,8 @@ export type ChatRow = SidebarRow & {
   pr: number | null;
   /* null while the chat is being created */
   harness: Harness | null;
+  /* acp chats only */
+  acpAgent?: string;
   pinned: boolean;
   snoozed: boolean;
   /* the chat whose agent started this one; absent: a person did */
@@ -58,6 +60,7 @@ export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
       branch: worktree?.branch ?? null,
       pr: worktree?.pr_number ?? null,
       harness: item.harness,
+      ...(item.acp_agent === undefined ? {} : { acpAgent: item.acp_agent }),
       pinned: item.marks.pinned,
       snoozed: isSnoozed(item.marks, item.output_seq, now),
       ...(item.started_by === undefined ? {} : { startedBy: item.started_by }),
@@ -100,7 +103,7 @@ export function rowMeta(row: ChatRow, showProject: boolean): string[] {
   const place = row.pr === null ? row.branch : `#${row.pr}`;
   const parts = [
     showProject ? row.projectName : null,
-    row.harness === null ? null : HARNESS_LABEL[row.harness],
+    row.harness === null ? null : (row.acpAgent ?? HARNESS_LABEL[row.harness]),
     place,
   ];
 

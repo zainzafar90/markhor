@@ -31,6 +31,8 @@ pub enum NoticeKind {
     /* a fresh native session replaced a lost one */
     ContextLost,
     Retrying,
+    /* silent a long while; the run continues */
+    Stalled,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,6 +53,13 @@ impl RunNotice {
         }
     }
 
+    pub fn stalled(text: impl Into<String>) -> Self {
+        Self {
+            kind: NoticeKind::Stalled,
+            text: text.into(),
+        }
+    }
+
     pub fn retrying(text: impl Into<String>) -> Self {
         Self {
             kind: NoticeKind::Retrying,
@@ -62,6 +71,13 @@ impl RunNotice {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stalled_notice_has_its_own_wire_name() {
+        let wire = serde_json::to_value(RunNotice::stalled("quiet").kind).unwrap_or_default();
+
+        assert_eq!(wire, "stalled");
+    }
 
     #[test]
     fn reasons_serialize_as_their_wire_names() {

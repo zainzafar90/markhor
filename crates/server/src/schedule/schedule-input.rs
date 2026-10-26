@@ -3,6 +3,7 @@ use zenro_contract::schedule_plan::{Schedule, ScheduleTarget};
 use zenro_contract::schedule_task::{CreateScheduleTask, UpdateScheduleTask};
 
 use crate::adapter_select::Adapters;
+use crate::conversation::acp::refuse_bare_acp;
 use crate::conversation::controls::valid_effort;
 use crate::conversation::existing::require_enabled;
 use crate::conversation::settings::valid_model_name;
@@ -135,6 +136,7 @@ fn clean_target(
     live_project(conn, *project_id)?;
 
     if let Some(harness) = harness {
+        refuse_bare_acp(*harness, "a scheduled task")?;
         require_enabled(adapters.get(*harness).is_some(), *harness)?;
     }
 
