@@ -1,5 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+#[path = "account-history.rs"]
+mod account_history;
 mod approval;
 #[path = "approval-null.rs"]
 mod approval_null;

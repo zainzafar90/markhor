@@ -184,6 +184,7 @@ fn an_agent_switch_reads_as_a_notice_naming_the_new_agent_and_model() {
                 agent: Harness::Codex,
                 acp_agent: None,
                 model: "gpt-5.5".to_owned(),
+                account: None,
                 switch_kind: SwitchKind::Switched,
                 brief_tokens: Some(100),
                 brief_blob_id: None,

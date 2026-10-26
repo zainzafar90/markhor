@@ -3,7 +3,7 @@ use std::path::Path;
 use serde_json::{Value, json};
 use zenro_contract::adapter::{CutError, CutPoint, CutQuery, ProbeError};
 
-use crate::app_server_probe::{Rpc, spawn_probe};
+use crate::app_server_probe::{Rpc, spawn_probe_in};
 use crate::wire::text_at;
 
 /* ponytail: 20 pages caps a runaway cursor */
@@ -18,9 +18,12 @@ pub fn resolve_cut(binary: &Path, query: &CutQuery) -> Result<CutPoint, CutError
 
     let thread = query.native_session_id.0.clone();
     let run = query.drops_run.to_string();
-    let reply = spawn_probe(binary, Path::new(&query.cwd), move |rpc| {
-        kept_turn(rpc, thread, run)
-    });
+    let reply = spawn_probe_in(
+        binary,
+        Path::new(&query.cwd),
+        query.config_dir.as_deref(),
+        move |rpc| kept_turn(rpc, thread, run),
+    );
 
     match reply.blocking_recv() {
         Ok(Ok(kept)) => Ok(Some(kept)),
