@@ -13,6 +13,7 @@ export const GROUPS = [
   "project-search",
   "turn-diffs",
   "reply-comments",
+  "rich-replies",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
