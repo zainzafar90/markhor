@@ -6,6 +6,7 @@ import { checkSummaryLine, orderChecks, requiredText } from "./pr-checks-order.t
 import { durationText, safeHttpUrl } from "./pr-format.ts";
 import { CutNote, SectionFailure, StaleNote } from "./pr-notices.tsx";
 import { sectionIsStale } from "./pr-poll.ts";
+import { PrRerunButton } from "./pr-rerun-button.tsx";
 
 function CheckList(props: { checks: PrChecks }): ReactElement {
   return (
@@ -54,6 +55,7 @@ export function PrChecksTab(props: {
         <span>{checkSummaryLine(checks.data.checks)}</span>
       </p>
       <CutNote label="checks" cut={checks.data.cut} url={props.url} />
+      <PrRerunButton checks={checks.data} />
       <CheckList checks={checks.data} />
     </div>
   );
