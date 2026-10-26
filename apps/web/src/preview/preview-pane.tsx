@@ -6,6 +6,7 @@ import { PreviewBar, type PreviewWidth } from "./preview-bar.tsx";
 import { PreviewChips } from "./preview-chips.tsx";
 import { PreviewFrame } from "./preview-frame.tsx";
 import { stoppedText } from "./preview-outcome.ts";
+import { shellPreview } from "./preview-shell.ts";
 import { usePreviewPane, type PreviewPaneState } from "./use-preview-pane.ts";
 
 function Notice(props: { children: string; alert?: boolean }): ReactElement {
@@ -102,12 +103,14 @@ export function PreviewPane(props: {
       <PreviewBar
         running={running}
         phone={phone}
+        canPopOut={shellPreview() !== null}
         width={width}
         onWidth={setWidth}
         onGo={pane.go}
         onReload={pane.reload}
         onCopy={pane.copyAddress}
         onOpenInTab={pane.openInTab}
+        onPopOut={pane.popOut}
         onClose={pane.closePreview}
       />
       {pane.note && (

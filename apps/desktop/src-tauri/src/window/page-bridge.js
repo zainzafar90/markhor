@@ -108,6 +108,9 @@
   /* a reload must not leave the voice talking */
   addEventListener("pagehide", () => void invoke("speech_stop"));
 
+  /* a preview opens in its own window; only a sign-in address is accepted there */
+  shell.preview = { popOut: (url) => call("preview_pop_out", { url }) };
+
   Object.defineProperty(window, "__zenroShell", { value: shell });
 
   /* the menu bar item follows this token */

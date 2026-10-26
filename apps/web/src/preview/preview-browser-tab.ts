@@ -1,3 +1,5 @@
+import { shellPreview } from "./preview-shell.ts";
+
 /* a new tab for the preview, signed in with a ticket made after the click */
 export async function openFreshTab(
   freshUrl: () => Promise<string | null>,
@@ -24,6 +26,34 @@ export async function openFreshTab(
 
   say(null);
   tab.location.replace(url);
+}
+
+/* the desktop app's own window, which has no bridge and no downloads */
+export async function popOutWindow(
+  freshUrl: () => Promise<string | null>,
+  say: (note: string | null) => void,
+): Promise<void> {
+  const shell = shellPreview();
+
+  if (shell === null) {
+    say("Pop out is only in the Zenro app.");
+    return;
+  }
+
+  const url = await freshUrl();
+
+  if (url === null) {
+    say("Could not sign in to a new window. Reload the preview and try again.");
+    return;
+  }
+
+  try {
+    await shell.popOut(url);
+    say(null);
+  } catch (error) {
+    console.warn("zenro: pop out refused", error);
+    say("The app could not open the preview window.");
+  }
 }
 
 export async function copyText(text: string, say: (note: string | null) => void): Promise<void> {

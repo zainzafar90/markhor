@@ -102,6 +102,8 @@ mod window {
     pub mod main;
     #[path = "app-menu.rs"]
     pub mod menu;
+    #[path = "preview-window.rs"]
+    pub mod preview;
     #[path = "probe-actions.rs"]
     pub mod probe;
     #[path = "quit-guard.rs"]
