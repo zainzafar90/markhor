@@ -6,7 +6,7 @@ use zenro_contract::ids::EnvironmentId;
 use crate::git::chat::Chat;
 use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::remote::{default_branch, push_remote};
-use crate::git::repo::{not_a_repo, unpushed};
+use crate::git::repo::{is_not_a_repo, not_a_repo, unpushed};
 use crate::git::status_parse::{StatusFacts, parse_status};
 use crate::op_error::OpError;
 
@@ -23,7 +23,7 @@ pub async fn read_status(dir: &Path) -> Result<StatusFacts, OpError> {
     let output = run(Tool::Git, dir, &STATUS_ARGS, READ_STEP).await?;
 
     if !output.success {
-        if output.stderr.contains("not a git repository") || !dir.is_dir() {
+        if is_not_a_repo(&output.stderr) || !dir.is_dir() {
             return Err(not_a_repo());
         }
 
