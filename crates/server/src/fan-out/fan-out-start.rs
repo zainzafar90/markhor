@@ -13,11 +13,10 @@ use crate::attachment::link::link_attachments;
 use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::Wake;
-use crate::conversation::create::{DEFAULT_MODEL, Stored, insert};
+use crate::conversation::create::{insert, scratch_stored};
 use crate::conversation::existing::find_existing;
-use crate::conversation::input::resolve_cwd;
 use crate::conversation::project::insert_project_chat;
-use crate::conversation::settings::{apply_settings, requested_subagents};
+use crate::conversation::settings::apply_settings;
 use crate::conversation::title::titled_event;
 use crate::fan_out::plan::PlannedTarget;
 use crate::journal::append::{append, now};
@@ -117,19 +116,7 @@ fn create_chat(
         return Ok(setup);
     }
 
-    let scratch = cx
-        .data_dir
-        .join("scratch")
-        .join(planned.target.conversation_id.to_string());
-    let stored = Stored {
-        title,
-        cwd: resolve_cwd(None, &scratch)?,
-        default_model: DEFAULT_MODEL.to_owned(),
-        harness,
-        project_id: None,
-        worktree_id: None,
-        subagents: requested_subagents(&create, harness),
-    };
+    let stored = scratch_stored(cx.data_dir, &create, title, harness)?;
 
     insert(tx, cx.meta, &create, &stored, &now(tx)?)?;
 
