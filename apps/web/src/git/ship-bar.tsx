@@ -8,6 +8,7 @@ import type { MergeMethod } from "../contract/git-action-contract.ts";
 import { CommitBox } from "./commit-box.tsx";
 import { MergeSplitButton } from "./merge-split-button.tsx";
 import { progressLabel } from "./git-progress.ts";
+import { setPrTarget } from "../pull-requests/pr-target-store.ts";
 import { ShipResult } from "./ship-result.tsx";
 import { ageLabel, barFacts, prChip, shipActions, type ShipActionId } from "./ship-actions.ts";
 import { useGitProgress } from "./use-git-progress.ts";
@@ -15,8 +16,13 @@ import type { GitBar } from "./use-git-status.ts";
 import { mergeRequest } from "./ship-request.ts";
 import { useGitAction } from "./use-git-action.ts";
 
-function ShipFacts(props: { status: GitStatusReply }): ReactElement {
+function ShipFacts(props: {
+  status: GitStatusReply;
+  conversationId: string;
+  onOpenPr(): void;
+}): ReactElement {
   const chip = prChip(props.status);
+  const { pr } = props.status;
 
   return (
     <div className="ship-facts">
@@ -25,15 +31,18 @@ function ShipFacts(props: { status: GitStatusReply }): ReactElement {
           {fact.text}
         </span>
       ))}
-      {chip && props.status.pr && (
-        <a
+      {chip && pr && (
+        <button
+          type="button"
           className={`ship-chip ship-${chip.tone} pr-link`}
-          href={props.status.pr.url}
-          target="_blank"
-          rel="noreferrer"
+          data-testid="pr-chip"
+          onClick={() => {
+            setPrTarget(props.conversationId, { number: pr.number, head: pr.head });
+            props.onOpenPr();
+          }}
         >
-          {chip.text} ↗
-        </a>
+          {chip.text}
+        </button>
       )}
     </div>
   );
@@ -47,6 +56,7 @@ export function ShipBar(props: {
   online: boolean;
   bar: GitBar;
   canSwitch: boolean;
+  onOpenPr(): void;
 }): ReactElement {
   const session = useAppSession();
   const { status } = props.bar;
@@ -99,7 +109,7 @@ export function ShipBar(props: {
           <span className="panel-muted"> · as of {ageLabel(props.bar.updatedAt, now)}</span>
         )}
       </div>
-      <ShipFacts status={status} />
+      <ShipFacts status={status} conversationId={props.conversationId} onOpenPr={props.onOpenPr} />
       <div className="ship-actions">
         {shipActions(status, context).map((each) =>
           each.id === "merge" ? (

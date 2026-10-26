@@ -1,0 +1,61 @@
+use std::path::Path;
+use std::time::Duration;
+
+use zenro_contract::git_status::ChecksSummary;
+use zenro_contract::pull_request_conversation::PrConversation;
+use zenro_contract::pull_request_detail::PrHeader;
+use zenro_contract::pull_request_list::PrListRow;
+
+use crate::pull_request::cache::TtlCache;
+use crate::pull_request::checks::ChecksRead;
+use crate::pull_request::diff::DiffRead;
+
+pub const LIST_TTL: Duration = Duration::from_secs(30);
+pub const DETAIL_TTL: Duration = Duration::from_secs(60);
+pub const PENDING_CHECKS_TTL: Duration = Duration::from_secs(15);
+/* settled checks only change on a push */
+pub const SETTLED_CHECKS_TTL: Duration = Duration::from_secs(300);
+pub const IDENTITY_TTL: Duration = Duration::from_secs(600);
+
+const DETAILS_KEPT: usize = 24;
+const DIFFS_KEPT: usize = 4;
+
+pub struct ListRead {
+    pub repo: String,
+    pub rows: Vec<PrListRow>,
+    pub next_cursor: Option<String>,
+}
+
+pub struct PrCaches {
+    pub list: TtlCache<String, ListRead>,
+    pub identity: TtlCache<String, String>,
+    pub header: TtlCache<String, PrHeader>,
+    pub checks: TtlCache<String, ChecksRead>,
+    pub conversation: TtlCache<String, PrConversation>,
+    pub diff: TtlCache<String, DiffRead>,
+}
+
+impl Default for PrCaches {
+    fn default() -> Self {
+        Self {
+            list: TtlCache::new(DETAILS_KEPT),
+            identity: TtlCache::new(DETAILS_KEPT),
+            header: TtlCache::new(DETAILS_KEPT),
+            checks: TtlCache::new(DETAILS_KEPT),
+            conversation: TtlCache::new(DETAILS_KEPT),
+            diff: TtlCache::new(DIFFS_KEPT),
+        }
+    }
+}
+
+pub fn checks_ttl(read: &ChecksRead) -> Duration {
+    if read.checks.summary == ChecksSummary::Pending {
+        PENDING_CHECKS_TTL
+    } else {
+        SETTLED_CHECKS_TTL
+    }
+}
+
+pub fn key_of(dir: &Path, number: u64) -> String {
+    format!("{}\n{number}", dir.display())
+}

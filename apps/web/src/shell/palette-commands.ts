@@ -15,6 +15,7 @@ export type PaletteInputs = {
   view: MainView;
   selected: string | null;
   chatEnvKey: string | null;
+  chatProjectId: string | null;
   panelOpen: boolean;
   hasProjects: boolean;
   newChatKeys: string;
@@ -86,6 +87,13 @@ export function paletteCommands(
         case "archived": {
           inputs.closeDrawer();
           inputs.showView({ kind: "archived" });
+          return;
+        }
+        case "prs": {
+          if (inputs.chatEnvKey !== null && inputs.chatProjectId !== null) {
+            inputs.actions.openPrs(inputs.chatEnvKey, inputs.chatProjectId);
+          }
+
           return;
         }
         case "usage": {

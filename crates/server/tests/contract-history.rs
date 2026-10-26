@@ -2,7 +2,7 @@
 
 mod support;
 
-use serde_json::{Value, json};
+use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter, Script, Step, sample_questions};
 use zenro_contract::block::BlockPage;
 use zenro_contract::command::CommandStatus;
@@ -163,11 +163,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     let server = crash_and_reconcile(server, adapter, conversation, "not_started").await;
     let client = server.client();
 
-    let events: Vec<Value> = journal(&client)
-        .await
-        .iter()
-        .map(|event| serde_json::to_value(event).unwrap())
-        .collect();
+    let events = support::pull_requests::journal_with_pr_events(&client).await;
     let fixtures = std::fs::read_dir(fixtures_dir()).unwrap();
 
     for entry in fixtures {

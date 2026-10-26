@@ -17,6 +17,7 @@ export function SessionPanel(props: {
   conversationId: string;
   workspace: ChatWorkspace;
   onOpenDiff(): void;
+  onOpenPr(): void;
   onOpenFiles(): void;
   onClose(): void;
 }): ReactElement {
@@ -81,6 +82,7 @@ export function SessionPanel(props: {
           bar={bar}
           canSwitch={worktree?.kind !== "folder"}
           onOpenDiff={props.onOpenDiff}
+          onOpenPr={props.onOpenPr}
         />
       </div>
     </aside>

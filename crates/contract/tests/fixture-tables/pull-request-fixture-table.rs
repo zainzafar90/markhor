@@ -25,8 +25,5 @@ pub const PULL_REQUEST_TYPED: &[FixtureCheck] = &[
     ("pr-write-open", assert_round_trip::<PrWriteRequest>),
     ("reply-pr-write", assert_round_trip::<PrWriteReply>),
     ("reply-pr-drafts", assert_round_trip::<PrDraftList>),
-    (
-        "pending-event-pr-updated",
-        assert_round_trip::<EventEnvelope>,
-    ),
+    ("event-pr-updated", assert_round_trip::<EventEnvelope>),
 ];
