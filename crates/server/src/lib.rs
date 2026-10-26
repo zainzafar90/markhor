@@ -18,10 +18,8 @@ mod command;
 mod composer;
 #[path = "conversation/conversation-module.rs"]
 mod conversation;
-
 #[path = "dispatch/dispatch-module.rs"]
 mod dispatch;
-
 #[path = "history/history-module.rs"]
 mod history;
 
@@ -81,6 +79,8 @@ mod models {
 
 #[path = "peer/peer-module.rs"]
 mod peer;
+#[path = "transfer/transfer-module.rs"]
+mod transfer;
 
 #[path = "project/project-module.rs"]
 mod project;

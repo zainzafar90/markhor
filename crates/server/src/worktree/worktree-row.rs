@@ -1,7 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use zenro_contract::event::Event;
 use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
-use zenro_contract::worktree::{Worktree, WorktreeFacts, WorktreeState};
+use zenro_contract::worktree::{Worktree, WorktreeFacts, WorktreeState, WorktreeStateChange};
 
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::{NewEvent, append, now, to_i64, to_u64};
@@ -170,10 +170,10 @@ pub fn change_state(
         conversation_id: worktree.conversation_id,
         run_id: None,
         command_id: None,
-        event: Event::WorktreeStateChanged {
+        event: Event::WorktreeStateChanged(WorktreeStateChange {
             worktree_id: worktree.worktree_id,
             state,
-        },
+        }),
     };
 
     append(conn, meta, &now(conn)?, event)?;

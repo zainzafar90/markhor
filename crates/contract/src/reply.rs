@@ -76,6 +76,10 @@ pub enum ErrorCode {
     /* active chats still use the account */
     AccountInUse,
     AccountExists,
+    /* sends wait while a chat moves, and stop once it has moved */
+    ChatMoving,
+    MoveRefused,
+    TransferIdConflict,
 }
 
 impl ErrorCode {
@@ -113,14 +117,17 @@ impl ErrorCode {
             | Self::SwitchRunning
             | Self::SwitchStale
             | Self::AccountInUse
-            | Self::AccountExists => 409,
+            | Self::AccountExists
+            | Self::ChatMoving
+            | Self::TransferIdConflict => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing
             | Self::GhLoggedOut
             | Self::HookFailed
             | Self::GitIdentityMissing
-            | Self::HandoffTooLong => 422,
+            | Self::HandoffTooLong
+            | Self::MoveRefused => 422,
             Self::RateLimited | Self::GhRateLimited => 429,
             Self::GitFailed | Self::GitAuthFailed | Self::PeerRejected => 502,
             Self::PersistenceFailed | Self::PeerUnreachable => 503,

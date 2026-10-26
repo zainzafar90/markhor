@@ -7,6 +7,7 @@ import type { PaletteCommands } from "../palette/palette-item.ts";
 import { clickFindButton } from "../find/find-bar.tsx";
 import { openAgentPicker } from "../handoff/handoff-open.ts";
 import { clickShareButton } from "../share/share-open.ts";
+import { clickMoveButton } from "../transfer/transfer-open.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import type { ShellDialog } from "./app-dialogs.tsx";
 import { openOwnedHit, runOwnedScript, type PaletteOwners } from "./palette-owned-picks.ts";
@@ -136,6 +137,10 @@ export function paletteCommands(
         }
         case "share-chat": {
           clickShareButton();
+          return;
+        }
+        case "move-chat": {
+          clickMoveButton();
           return;
         }
         case "project-search": {

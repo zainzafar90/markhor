@@ -183,6 +183,9 @@ export function foldEvent(event: ZenroEvent, lookup: FoldLookup): Block[] {
     case "mcp.tool_called":
     case "conversation.agent_switched":
     case "conversation.forked":
+    case "conversation.moved_in":
+    case "conversation.blocks_moved":
+    case "conversation.moved_out":
     case "run.native_turn":
     case "checkpoint.captured": {
       return [];

@@ -79,6 +79,7 @@ function summaryOf(
       ? {}
       : { pending_switch: conversation.pendingSwitch }),
     ...(conversation.account === undefined ? {} : { account_id: conversation.account }),
+    ...(conversation.chatMove === undefined ? {} : { chat_move: conversation.chatMove }),
   };
 }
 

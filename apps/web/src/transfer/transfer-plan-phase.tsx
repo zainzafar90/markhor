@@ -1,0 +1,103 @@
+import { useId, type ReactElement } from "react";
+
+import type { AppSession } from "../app/app-session.ts";
+import { TransferPlanView } from "./transfer-plan-view.tsx";
+import { TransferRefusals } from "./transfer-refusals.tsx";
+import type { MoveEnv } from "./transfer-machines.ts";
+import { moveButton } from "./transfer-rules.ts";
+import { TransferTargetSelect } from "./transfer-target-select.tsx";
+import type { PreviewState } from "./use-move-preview.ts";
+
+export type PlanPhaseProps = {
+  conversationId: string;
+  targets: readonly MoveEnv[];
+  target: MoveEnv;
+  targetLocked: boolean;
+  preview: PreviewState;
+  /* why the last Move did not start */
+  startProblem: string | null;
+  sourceSession: AppSession;
+  onTarget(key: string): void;
+  onReload(): void;
+  onAddProject(): void;
+  onMove(): void;
+  onClose(): void;
+};
+
+function PreviewBody(props: PlanPhaseProps): ReactElement | null {
+  const { preview } = props;
+
+  if (preview.kind === "failed") {
+    return (
+      <div role="alert" className="transfer-failed">
+        <p className="form-error">{preview.message}</p>
+        <button type="button" className="button small" onClick={props.onReload}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (preview.kind !== "ready") {
+    return (
+      <p role="status" className="transfer-checking">
+        Checking what moves…
+      </p>
+    );
+  }
+
+  return (
+    <>
+      <TransferPlanView preview={preview.preview} />
+      <TransferRefusals
+        preview={preview.preview}
+        sourceSession={props.sourceSession}
+        conversationId={props.conversationId}
+        onFixed={props.onReload}
+        onAddProject={props.onAddProject}
+      />
+    </>
+  );
+}
+
+/* before the move: choose, read the dry run, fix what blocks, Move */
+export function TransferPlanPhase(props: PlanPhaseProps): ReactElement {
+  const whyId = useId();
+  const button = moveButton(props.preview);
+
+  return (
+    <div className="transfer-phase">
+      <TransferTargetSelect
+        targets={props.targets}
+        value={props.target.key}
+        locked={props.targetLocked}
+        onChange={props.onTarget}
+      />
+      <PreviewBody {...props} />
+      {props.startProblem !== null && (
+        <p className="form-error" role="alert">
+          {props.startProblem}
+        </p>
+      )}
+      <div className="modal-actions">
+        {!button.enabled && (
+          <p id={whyId} className="transfer-why">
+            {button.reason}
+          </p>
+        )}
+        <button type="button" className="button" onClick={props.onClose}>
+          Close
+        </button>
+        <button
+          type="button"
+          className="button primary"
+          aria-disabled={!button.enabled}
+          aria-describedby={button.enabled ? undefined : whyId}
+          onClick={() => button.enabled && props.onMove()}
+        >
+          Move
+        </button>
+      </div>
+    </div>
+  );
+}

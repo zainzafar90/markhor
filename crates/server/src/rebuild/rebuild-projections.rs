@@ -11,6 +11,7 @@ use crate::rebuild::workspace::WORKSPACE_RESET;
 use crate::rewind::replay::REWIND_RESET;
 use crate::store::lock::lock_data_dir;
 use crate::store::open::{DATABASE_FILE, open_writer, validate_existing};
+use crate::transfer::replay::MOVES_RESET;
 
 /* everything a journal replay recreates */
 const RESET: &str = "
@@ -59,6 +60,7 @@ fn rebuild(conn: &mut Connection) -> Result<RebuildReport, OpError> {
     tx.execute_batch(WORKSPACE_RESET)?;
     tx.execute_batch(REWIND_RESET)?;
     tx.execute_batch(HANDOFF_RESET)?;
+    tx.execute_batch(MOVES_RESET)?;
 
     let events = replay_journal(&tx)?;
 

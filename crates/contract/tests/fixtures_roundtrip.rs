@@ -48,6 +48,8 @@ mod schedule_table;
 mod share_table;
 #[path = "fixture-tables/terminal-fixture-table.rs"]
 mod terminal_table;
+#[path = "fixture-tables/transfer-fixture-table.rs"]
+mod transfer_table;
 #[path = "fixture-tables/usage-fixture-table.rs"]
 mod usage_table;
 #[path = "fixture-tables/workspace-fixture-table.rs"]
@@ -102,6 +104,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(share_table::SHARE_TYPED)
         .chain(handoff_table::HANDOFF_TYPED)
         .chain(account_table::ACCOUNT_TYPED)
+        .chain(transfer_table::TRANSFER_TYPED)
 }
 
 #[test]
