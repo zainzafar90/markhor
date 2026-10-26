@@ -148,6 +148,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         folder_locks,
         attachments: AttachmentDir::open(root.path()).unwrap(),
         checkpoints,
+        mcp: Default::default(),
     });
 
     Fixture {

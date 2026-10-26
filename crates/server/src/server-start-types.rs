@@ -37,6 +37,7 @@ pub struct RunningServer {
     pub(crate) shutdown: watch::Sender<bool>,
     pub(crate) active_runs: Arc<ActiveRuns>,
     pub(crate) serve: JoinHandle<std::io::Result<()>>,
+    pub(crate) agent_tools: JoinHandle<std::io::Result<()>>,
     pub(crate) scheduler: JoinHandle<()>,
     pub(crate) reconcile: JoinHandle<()>,
     pub(crate) worktrees: JoinHandle<()>,

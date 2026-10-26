@@ -1,5 +1,5 @@
 /* children inherit it, so previews find their own servers */
-pub const ORIGIN_VAR: &str = "ZENRO_ORIGIN";
+pub use zenro_contract::agent_mcp::ORIGIN_VAR;
 
 pub fn origin_marker(conversation: zenro_contract::ids::ConversationId) -> String {
     conversation.to_string()

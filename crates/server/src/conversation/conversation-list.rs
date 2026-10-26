@@ -79,7 +79,9 @@ pub fn list_sql() -> String {
         EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
                 AND q.status = 'pending'),
         c.project_id, c.worktree_id, c.default_model, {SETTINGS_REVISION},
-        c.permission_mode, c.plan, c.effort, {OUTPUT_SEQ}, {MARK_COLUMNS}
+        c.permission_mode, c.plan, c.effort, {OUTPUT_SEQ}, {MARK_COLUMNS},
+        (SELECT a.parent_conversation_id FROM agent_creations a
+         WHERE a.result_id = c.conversation_id AND a.kind = 'chat')
      FROM conversations c WHERE (c.archived_at IS NOT NULL) = ?1
      ORDER BY c.last_activity_at DESC"
     )
@@ -114,7 +116,11 @@ pub async fn list_conversations(
                         row.get::<_, i64>(13)?,
                     ),
                     [row.get::<_, String>(14)?, row.get(15)?, row.get(16)?],
-                    (row.get::<_, i64>(17)?, read_mark_columns(row, 18)?),
+                    (
+                        row.get::<_, i64>(17)?,
+                        read_mark_columns(row, 18)?,
+                        row.get::<_, Option<String>>(22)?,
+                    ),
                 ))
             })?;
             let mut conversations = Vec::new();
@@ -133,7 +139,7 @@ pub async fn list_conversations(
                     question,
                     (project, worktree, default_model, settings_revision),
                     [mode, plan, effort],
-                    (output_seq, marks),
+                    (output_seq, marks, started_by),
                 ) = row?;
                 let facts = StatusFacts {
                     awaiting_answer: approval || question,
@@ -166,6 +172,9 @@ pub async fn list_conversations(
                     archived,
                     output_seq: to_u64(output_seq)?,
                     marks: marks_from_columns(marks)?,
+                    started_by: started_by
+                        .map(|id| parse_uuid(&id).map(ConversationId))
+                        .transpose()?,
                 });
             }
 

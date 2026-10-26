@@ -1,0 +1,100 @@
+use std::collections::HashMap;
+use std::net::SocketAddr;
+use std::sync::{Arc, Mutex, OnceLock};
+
+use zenro_contract::agent_mcp::{McpAttach, McpToken};
+use zenro_contract::ids::{ConversationId, ProjectId, RunId};
+
+use crate::access::device_token::sha256_hex;
+use crate::access::token::random_hex;
+use crate::mcp::limits::CallWindows;
+use crate::mcp::tool_catalog::read_only_names;
+use crate::sync::poison_lock::lock;
+
+const TOKEN_PREFIX: &str = "zmcp_";
+const TOKEN_BYTES: usize = 32;
+
+/* what one agent process may touch: its own chat and project */
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct McpScope {
+    pub conversation_id: ConversationId,
+    pub run_id: RunId,
+    pub project_id: ProjectId,
+}
+
+#[derive(Default)]
+struct Inner {
+    /* sha256 of the token; the token itself is never kept */
+    sessions: Mutex<HashMap<String, McpScope>>,
+    address: OnceLock<SocketAddr>,
+    windows: CallWindows,
+    /* one create at a time: caps are checked before and after */
+    creating: tokio::sync::Mutex<()>,
+}
+
+/* memory only: a restart ends every token */
+#[derive(Clone, Default)]
+pub struct McpSessions {
+    inner: Arc<Inner>,
+}
+
+impl McpSessions {
+    /* the listener is up; before this nothing is minted */
+    pub fn open(&self, address: SocketAddr) {
+        if self.inner.address.set(address).is_err() {
+            tracing::warn!("mcp listener address was already set");
+        }
+    }
+
+    pub fn windows(&self) -> &CallWindows {
+        &self.inner.windows
+    }
+
+    pub async fn creating(&self) -> tokio::sync::MutexGuard<'_, ()> {
+        self.inner.creating.lock().await
+    }
+
+    /* none: the listener is not open, so the agent gets no tools */
+    pub fn mint(&self, scope: McpScope) -> Result<Option<McpAttach>, String> {
+        let Some(address) = self.inner.address.get() else {
+            return Ok(None);
+        };
+        let token = format!("{TOKEN_PREFIX}{}", random_hex(TOKEN_BYTES)?);
+
+        lock(&self.inner.sessions).insert(sha256_hex(&token), scope);
+
+        Ok(Some(McpAttach {
+            url: format!("http://127.0.0.1:{}/mcp", address.port()),
+            token: McpToken::new(token),
+            read_only_tools: read_only_names(),
+        }))
+    }
+
+    pub fn resolve(&self, presented: &str) -> Option<McpScope> {
+        lock(&self.inner.sessions)
+            .get(&sha256_hex(presented))
+            .copied()
+    }
+
+    /* the run ended: its agent can call nothing more */
+    pub fn revoke_run(&self, run_id: RunId) {
+        lock(&self.inner.sessions).retain(|_, scope| scope.run_id != run_id);
+    }
+
+    pub fn revoke_project(&self, project_id: ProjectId) {
+        lock(&self.inner.sessions).retain(|_, scope| scope.project_id != project_id);
+    }
+
+    pub fn revoke_chat(&self, conversation_id: ConversationId) {
+        lock(&self.inner.sessions).retain(|_, scope| scope.conversation_id != conversation_id);
+    }
+
+    #[cfg(test)]
+    pub fn live_tokens(&self) -> usize {
+        lock(&self.inner.sessions).len()
+    }
+}
+
+#[cfg(test)]
+#[path = "mcp-sessions-tests.rs"]
+mod tests;
