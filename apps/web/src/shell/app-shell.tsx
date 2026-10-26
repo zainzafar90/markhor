@@ -7,6 +7,7 @@ import { useSelectedConversation } from "../conversations/use-selected-conversat
 import type { MockApi } from "../mock/mock-api.ts";
 import { chosenHarness } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
+import { OnboardingHost } from "../onboarding/onboarding-host.tsx";
 import { usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
@@ -28,6 +29,7 @@ export function AppShell(props: {
   mock: MockApi | null;
   mockExtras: readonly MockApi[];
   perf: boolean;
+  forceOnboarding: boolean;
 }): ReactElement {
   const current = useAppSession();
   const [selected, select] = useSelectedConversation();
@@ -179,6 +181,18 @@ export function AppShell(props: {
         index={sidebar.index}
         onShow={setDialog}
         onClose={() => setDialog({ kind: "none" })}
+      />
+      <OnboardingHost
+        index={sidebar.index}
+        force={props.forceOnboarding}
+        onShowTerminal={(chatId) => {
+          showView({ kind: "chat" });
+          open(chatId);
+          panel.openTab("terminal");
+        }}
+        creator={creator}
+        onOpenChat={open}
+        onAddProject={() => setDialog({ kind: "new-project" })}
       />
       <DevPanels mock={props.mock} mockExtras={props.mockExtras} perf={props.perf} />
     </div>
