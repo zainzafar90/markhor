@@ -19,6 +19,22 @@ fn too_big() -> OpError {
     OpError::rejected(ErrorCode::Unsupported, "the image is over the 8 MiB limit")
 }
 
+/* the real bytes decide, never the declared size */
+fn read_capped(reader: impl Read, cap: u64) -> Result<Vec<u8>, OpError> {
+    let mut bytes = Vec::new();
+
+    reader
+        .take(cap + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| OpError::Persistence(format!("cannot read the image: {error}")))?;
+
+    if bytes.len() as u64 > cap {
+        return Err(too_big());
+    }
+
+    Ok(bytes)
+}
+
 /* same path rules as the text read; over the cap is refused */
 pub fn read_image(root: &Path, relative: &Path) -> Result<ReadImage, OpError> {
     let (target, metadata) = resolve_regular_file(root, relative)?;
@@ -29,16 +45,7 @@ pub fn read_image(root: &Path, relative: &Path) -> Result<ReadImage, OpError> {
 
     let file = std::fs::File::open(&target)
         .map_err(|_| OpError::rejected(ErrorCode::PathNotFound, "no file at that path"))?;
-    let mut bytes = Vec::new();
-
-    file.take(IMAGE_READ_CAP_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|error| OpError::Persistence(format!("cannot read the image: {error}")))?;
-
-    if bytes.len() as u64 > IMAGE_READ_CAP_BYTES {
-        return Err(too_big());
-    }
-
+    let bytes = read_capped(file, IMAGE_READ_CAP_BYTES)?;
     let media_type = sniff_image(&bytes).ok_or_else(|| {
         OpError::rejected(ErrorCode::Unsupported, "that file is not a supported image")
     })?;
@@ -59,6 +66,19 @@ mod tests {
 
     fn read(root: &Path, name: &str) -> Result<ReadImage, OpError> {
         read_image(root, &relative_file(name)?)
+    }
+
+    #[test]
+    fn a_stream_longer_than_its_declared_size_is_refused_at_the_cap() {
+        let cap = 16;
+        let long = std::io::repeat(1).take(cap + 40);
+        let exact = std::io::repeat(1).take(cap);
+
+        assert_eq!(
+            read_capped(long, cap).unwrap_err().code(),
+            ErrorCode::Unsupported
+        );
+        assert_eq!(read_capped(exact, cap).unwrap().len() as u64, cap);
     }
 
     #[test]
