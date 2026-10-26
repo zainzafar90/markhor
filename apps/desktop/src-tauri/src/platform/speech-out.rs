@@ -1,13 +1,10 @@
 use std::io::Write;
-use std::process::{Child, ChildStdin, Command, ExitStatus, Stdio};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::process::{Child, ChildStdin, ChildStdout, Command, ExitStatus, Stdio};
+use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
 
 use crate::platform::speech_voice::{Ended, SpeechError, check_text};
-
-const POLL: Duration = Duration::from_millis(40);
-const POLL_PAUSED: Duration = Duration::from_millis(250);
+use crate::sync::poison_lock::lock;
 
 struct Active {
     id: u64,
@@ -24,17 +21,19 @@ struct Inner {
 impl Inner {
     /* kills and reaps, so no zombie and no late report */
     fn end_active(&mut self) {
-        let Some(mut active) = self.active.take() else {
-            return;
-        };
-
-        if let Err(error) = active.child.kill() {
-            log::warn!("cannot stop the macOS voice: {error}");
+        if let Some(active) = self.active.take() {
+            end_child(active.child);
         }
+    }
+}
 
-        if let Err(error) = active.child.wait() {
-            log::warn!("cannot reap the macOS voice: {error}");
-        }
+fn end_child(mut child: Child) {
+    if let Err(error) = child.kill() {
+        log::warn!("cannot stop the macOS voice: {error}");
+    }
+
+    if let Err(error) = child.wait() {
+        log::warn!("cannot reap the macOS voice: {error}");
     }
 }
 
@@ -42,12 +41,6 @@ impl Inner {
 #[derive(Default, Clone)]
 pub struct SpeechOut {
     inner: Arc<Mutex<Inner>>,
-}
-
-fn lock(inner: &Mutex<Inner>) -> MutexGuard<'_, Inner> {
-    inner
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 fn ended_for(status: ExitStatus) -> Ended {
@@ -70,36 +63,30 @@ fn feed(stdin: Option<ChildStdin>, text: String) {
     });
 }
 
-fn watch(inner: Arc<Mutex<Inner>>, id: u64, on_end: impl FnOnce(Ended) + Send + 'static) {
+/* the voice closes stdout as it exits, so the wait below is short */
+fn watch(
+    inner: Arc<Mutex<Inner>>,
+    id: u64,
+    mut stdout: ChildStdout,
+    on_end: impl FnOnce(Ended) + Send + 'static,
+) {
     thread::spawn(move || {
-        loop {
-            let mut guard = lock(&inner);
-            let Some(active) = guard.active.as_mut().filter(|active| active.id == id) else {
-                return;
-            };
-            let wait = if active.paused { POLL_PAUSED } else { POLL };
-
-            match active.child.try_wait() {
-                Ok(None) => {
-                    drop(guard);
-                    thread::sleep(wait);
-                }
-                Ok(Some(status)) => {
-                    guard.active = None;
-                    drop(guard);
-                    on_end(ended_for(status));
-                    return;
-                }
-                Err(error) => {
-                    guard.active = None;
-                    drop(guard);
-                    on_end(Ended::Failed(format!(
-                        "Cannot watch the macOS voice: {error}"
-                    )));
-                    return;
-                }
-            }
+        if let Err(error) = std::io::copy(&mut stdout, &mut std::io::sink()) {
+            log::warn!("cannot read the macOS voice's output: {error}");
         }
+
+        let mut guard = lock(&inner);
+        let Some(active) = guard.active.as_mut().filter(|active| active.id == id) else {
+            return;
+        };
+        let ended = match active.child.wait() {
+            Ok(status) => ended_for(status),
+            Err(error) => Ended::Failed(format!("Cannot watch the macOS voice: {error}")),
+        };
+
+        guard.active = None;
+        drop(guard);
+        on_end(ended);
     });
 }
 
@@ -114,7 +101,7 @@ impl SpeechOut {
         check_text(text)?;
         command
             .stdin(Stdio::piped())
-            .stdout(Stdio::null())
+            .stdout(Stdio::piped())
             .stderr(Stdio::null());
 
         let mut inner = lock(&self.inner);
@@ -125,6 +112,13 @@ impl SpeechOut {
             .spawn()
             .map_err(|error| SpeechError::Spawn(error.to_string()))?;
         let stdin = child.stdin.take();
+        let Some(stdout) = child.stdout.take() else {
+            end_child(child);
+
+            return Err(SpeechError::Spawn(
+                "the macOS voice has no output pipe".to_owned(),
+            ));
+        };
 
         inner.next += 1;
 
@@ -137,7 +131,7 @@ impl SpeechOut {
         });
         drop(inner);
         feed(stdin, text.to_owned());
-        watch(Arc::clone(&self.inner), id, on_end);
+        watch(Arc::clone(&self.inner), id, stdout, on_end);
         Ok(())
     }
 

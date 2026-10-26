@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use tauri::async_runtime::JoinHandle;
 
 use crate::speech::event::{Failure, Reason};
+use crate::sync::poison_lock::lock;
 
 /* one mic, so one take at a time */
 #[derive(Default)]
@@ -19,9 +20,7 @@ struct Inner {
 
 impl Speech {
     fn lock(&self) -> std::sync::MutexGuard<'_, Inner> {
-        self.inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+        lock(&self.inner)
     }
 
     /* the id that marks this take's events */
