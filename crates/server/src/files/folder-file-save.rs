@@ -3,7 +3,7 @@ use std::path::Path;
 
 use zenro_contract::reply::ErrorCode;
 
-use crate::files::exact::{classify, encode, hash_hex};
+use crate::files::exact::{convention_of, encode, hash_hex};
 use crate::files::read::{MAX_READ_BYTES, relative_file};
 use crate::files::write_facts::Kind;
 use crate::files::write_path::{FsWords, Located, fs_error, locate, plain_parts};
@@ -118,14 +118,16 @@ pub fn save_file_with(
     sweep_save_scratch(&at.dir).map_err(failed)?;
 
     let disk = current_bytes(&at).map_err(failed)?;
-    let disk_hash = disk.as_deref().map(hash_hex);
+    let convention = disk
+        .as_deref()
+        .map(|bytes| convention_of(bytes, hash_hex(bytes)));
+    let disk_hash = convention.as_ref().map(|exact| exact.hash.clone());
     let matches = disk_hash.as_deref() == Some(request.expected_hash);
 
     if !matches && !request.overwrite {
         return Err(conflict());
     }
 
-    let convention = disk.as_deref().map(|bytes| classify(bytes).exact);
     let bytes = match &convention {
         Some(exact) => encode(request.text, exact),
         None => request.text.as_bytes().to_vec(),
