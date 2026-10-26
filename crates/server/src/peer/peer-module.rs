@@ -6,6 +6,8 @@ pub mod client;
 pub mod proxy;
 #[path = "peer-route.rs"]
 pub mod route;
+#[path = "peer-route-table.rs"]
+pub mod route_table;
 #[path = "peer-status.rs"]
 pub mod status;
 #[path = "peer-store.rs"]

@@ -30,6 +30,8 @@ mod find_table;
 mod hub_table;
 #[path = "fixture-tables/import-fixture-table.rs"]
 mod import_table;
+#[path = "fixture-tables/preview-fixture-table.rs"]
+mod preview_table;
 #[path = "fixture-tables/project-search-fixture-table.rs"]
 mod project_search_table;
 #[path = "fixture-tables/pull-request-fixture-table.rs"]
@@ -87,6 +89,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(chat_group_table::CHAT_GROUP_TYPED)
         .chain(terminal_table::TERMINAL_TYPED)
         .chain(agent_cli_table::AGENT_CLI_TYPED)
+        .chain(preview_table::PREVIEW_TYPED)
 }
 
 #[test]

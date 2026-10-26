@@ -7,6 +7,7 @@ use tokio::process::{Child, ChildStdout, Command};
 use zenro_contract::ids::ScriptRunId;
 use zenro_contract::project_script::ScriptRunStatus;
 
+use crate::process::marker::ORIGIN_VAR;
 use crate::process::stop::{group_alive, signal_group};
 use crate::scripts::output::OutputTail;
 
@@ -17,6 +18,7 @@ const POLL: Duration = Duration::from_millis(50);
 #[derive(Clone)]
 pub struct ScriptJob {
     pub run_id: ScriptRunId,
+    pub origin: String,
     pub command: String,
     pub cwd: PathBuf,
     pub project_root: String,
@@ -63,6 +65,7 @@ pub fn spawn_script(job: &ScriptJob) -> Result<Child, String> {
         .arg(TERM_GRACE.as_secs().to_string())
         .current_dir(&job.cwd)
         .env("ZENRO_PROJECT_ROOT", &job.project_root)
+        .env(ORIGIN_VAR, &job.origin)
         .env("NO_COLOR", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -148,6 +151,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let job = ScriptJob {
             run_id: ScriptRunId::new_v7(),
+            origin: "chat-1".to_owned(),
             command: "echo done".to_owned(),
             cwd: dir.path().to_path_buf(),
             project_root: dir.path().to_string_lossy().into_owned(),

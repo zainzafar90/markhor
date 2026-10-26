@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import type { ScriptRun } from "../contract/project-script-contract.ts";
+import { findLoopbackUrl } from "../preview/preview-address.ts";
 import { runLabel, runTone } from "./script-status.ts";
 import "../styles/scripts.css";
 
@@ -9,9 +10,11 @@ export function ScriptRunOutput(props: {
   run: ScriptRun;
   open: boolean;
   aside?: ReactNode;
+  onOpenPreview?(url: string): void;
 }): ReactElement {
   const { run } = props;
   const tone = runTone(run);
+  const served = run.status === "running" ? findLoopbackUrl(run.output) : null;
 
   return (
     <details className={`script-run script-run-${tone}`} open={props.open}>
@@ -25,6 +28,15 @@ export function ScriptRunOutput(props: {
       <div className="script-run-body">
         <code className="script-run-command">$ {run.command}</code>
         {run.output_truncated && <p className="panel-muted">Earlier output was cut.</p>}
+        {served && props.onOpenPreview && (
+          <button
+            type="button"
+            className="button small"
+            onClick={() => props.onOpenPreview?.(`${served.port}${served.path}`)}
+          >
+            {`Open preview · ${served.port}`}
+          </button>
+        )}
         <pre className="script-run-output">{run.output === "" ? "No output yet." : run.output}</pre>
       </div>
     </details>

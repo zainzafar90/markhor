@@ -128,7 +128,8 @@ fn allow_server_page(app: &AppHandle, origin: &str) -> Result<(), String> {
         .permission("allow-speech-speak")
         .permission("allow-speech-pause")
         .permission("allow-speech-resume")
-        .permission("allow-speech-stop");
+        .permission("allow-speech-stop")
+        .permission("allow-preview-pop-out");
 
     app.add_capability(capability)
         .map_err(|error| format!("cannot allow {origin} to report: {error}"))?;

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-preview-pop-out"
+description = "Enables the preview_pop_out command without any pre-configured scope."
+commands.allow = ["preview_pop_out"]
+
+[[permission]]
+identifier = "deny-preview-pop-out"
+description = "Denies the preview_pop_out command without any pre-configured scope."
+commands.deny = ["preview_pop_out"]

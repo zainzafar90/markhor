@@ -66,6 +66,9 @@ pub enum ErrorCode {
     /* the device or bind mode forbids terminals */
     TerminalOff,
     TerminalLimit,
+    /* gateway is off under a public bind */
+    PreviewOff,
+    PreviewLimit,
 }
 
 impl ErrorCode {
@@ -73,7 +76,7 @@ impl ErrorCode {
         match self {
             Self::Invalid => 400,
             Self::Unauthorized => 401,
-            Self::PathOutsideHome | Self::TerminalOff => 403,
+            Self::PathOutsideHome | Self::TerminalOff | Self::PreviewOff => 403,
             Self::NotFound | Self::PathNotFound | Self::PrNotFound => 404,
             Self::CommandIdConflict
             | Self::ConversationIdConflict
@@ -98,7 +101,8 @@ impl ErrorCode {
             | Self::PrHeadMoved
             | Self::FileConflict
             | Self::GroupIdConflict
-            | Self::TerminalLimit => 409,
+            | Self::TerminalLimit
+            | Self::PreviewLimit => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing

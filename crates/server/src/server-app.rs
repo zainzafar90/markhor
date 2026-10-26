@@ -17,6 +17,7 @@ use crate::files::cache::FileCache;
 use crate::files::edits_switch::FileEdits;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
+use crate::preview::registry::Previews;
 use crate::project::paths::WorkspaceRoots;
 use crate::project_search::index_store::IndexStore;
 use crate::pull_request::state::PrCaches;
@@ -57,6 +58,7 @@ pub struct App {
     pub pull_requests: PrCaches,
     pub terminals: Terminals,
     pub agent_cli: Arc<AgentCli>,
+    pub previews: Previews,
 }
 
 impl App {

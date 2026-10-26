@@ -1,8 +1,10 @@
 import {
   lazy,
   Suspense,
+  useCallback,
   useLayoutEffect,
   useRef,
+  useState,
   type KeyboardEvent,
   type ReactElement,
   type RefObject,
@@ -27,6 +29,9 @@ const FileTreePane = lazy(() =>
 );
 const TerminalPane = lazy(() =>
   import("../terminal/terminal-pane.tsx").then((module) => ({ default: module.TerminalPane })),
+);
+const PreviewPane = lazy(() =>
+  import("../preview/preview-pane.tsx").then((module) => ({ default: module.PreviewPane })),
 );
 
 const NO_REFERENCES: readonly ReferenceDir[] = [];
@@ -81,6 +86,16 @@ export function RightPane(props: {
   onSearchProject: (() => void) | null;
 }): ReactElement {
   const root = useFocusReturn();
+  const [address, setAddress] = useState<string | null>(null);
+  const { onOpenTab } = props;
+  const openPreview = useCallback(
+    (url: string) => {
+      setAddress(url);
+      onOpenTab("preview");
+    },
+    [onOpenTab],
+  );
+  const addressUsed = useCallback(() => setAddress(null), []);
 
   return (
     <div
@@ -127,6 +142,16 @@ export function RightPane(props: {
             key={props.conversationId}
             conversationId={props.conversationId}
             onBack={() => props.onCloseTab("terminal")}
+            onOpenPreview={openPreview}
+          />
+        )}
+        {props.pane === "preview" && (
+          <PreviewPane
+            key={props.conversationId}
+            conversationId={props.conversationId}
+            intent={address}
+            onIntentUsed={addressUsed}
+            onBack={() => props.onCloseTab("preview")}
           />
         )}
         {props.pane === "panel" && (
@@ -138,6 +163,7 @@ export function RightPane(props: {
             onOpenPr={props.onOpenPr}
             onOpenFiles={props.onOpenFiles}
             onOpenTab={props.onOpenTab}
+            onOpenPreview={openPreview}
             onClose={props.onClose}
           />
         )}
