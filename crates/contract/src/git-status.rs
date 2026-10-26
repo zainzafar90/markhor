@@ -26,13 +26,14 @@ pub enum ChecksSummary {
     NoChecks,
 }
 
-/* state and checks are null until a refresh asked the host */
+/* state, checks and head are null until a refresh asked the host */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrSummary {
     pub number: u64,
     pub url: String,
     pub state: Option<PrState>,
     pub checks: Option<ChecksSummary>,
+    pub head: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -55,6 +55,10 @@ pub enum ErrorCode {
     CheckpointUnavailable,
     /* the chat changed since the client looked */
     RewindStale,
+    /* the pull request the client saw is not on the host */
+    PrNotFound,
+    /* the host's head is not the one the client saw */
+    PrHeadMoved,
 }
 
 impl ErrorCode {
@@ -63,7 +67,7 @@ impl ErrorCode {
             Self::Invalid => 400,
             Self::Unauthorized => 401,
             Self::PathOutsideHome => 403,
-            Self::NotFound | Self::PathNotFound => 404,
+            Self::NotFound | Self::PathNotFound | Self::PrNotFound => 404,
             Self::CommandIdConflict
             | Self::ConversationIdConflict
             | Self::EnvironmentMismatch
@@ -83,7 +87,8 @@ impl ErrorCode {
             | Self::GitBusy
             | Self::SettingsConflict
             | Self::CheckpointUnavailable
-            | Self::RewindStale => 409,
+            | Self::RewindStale
+            | Self::PrHeadMoved => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing

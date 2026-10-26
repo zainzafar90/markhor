@@ -35,7 +35,8 @@
     "number": 12,
     "url": "https://github.com/zain/zenro-site/pull/12",
     "state": "open",
-    "checks": "failing"
+    "checks": "failing",
+    "head": "3f9c2a71b0d84e5a96c1e7d2b4a8f0c35d6e1a92"
   },
   "pr_unavailable": null,
   "fetch": "done"
