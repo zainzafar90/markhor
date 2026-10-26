@@ -136,9 +136,23 @@ async fn bad_requests_are_refused_and_unknown_chats_are_not_found() {
     assert_eq!(
         server
             .anonymous()
-            .post(&format!("/v1/conversations/{chat}/share"), &request("html"))
+            .get(&format!("/v1/conversations/{chat}/share?format=html"))
             .await
             .status,
         401
     );
+}
+
+#[tokio::test]
+async fn exports_are_reads_so_they_never_spend_the_write_limit() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let chat = create_conversation(&client).await.to_string();
+
+    for round in 0..130 {
+        let reply = share_raw(&client, &chat, &request("markdown")).await;
+
+        assert_eq!(reply.status, 200, "round {round}: {}", reply.body);
+    }
 }
