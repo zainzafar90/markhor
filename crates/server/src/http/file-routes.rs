@@ -7,11 +7,13 @@ use axum::extract::{Path, Query, State};
 use base64ct::{Base64, Encoding};
 use serde::Deserialize;
 use zenro_contract::file_image::FileImage;
-use zenro_contract::folder_files::{FileEdit, FileText, FolderFiles, ReadOnlyReason};
+use zenro_contract::folder_files::{FileText, FolderFiles};
 use zenro_contract::ids::{ConversationId, EnvironmentId};
 
 use crate::conversation::folder::chat_folder;
+use crate::files::edit_state::file_edit;
 use crate::files::image::read_image;
+use crate::files::open::Pin;
 use crate::files::read::{read_file, relative_file};
 use crate::files::root::pick_root;
 use crate::http::error::ApiError;
@@ -73,7 +75,7 @@ async fn resolve_root(
     pick_root(&cwd, &references, root_id).map_err(|error| ApiError::from_op(env, error))
 }
 
-async fn blocking<T: Send + 'static>(
+pub async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, OpError> + Send + 'static,
 ) -> Result<T, OpError> {
     tokio::task::spawn_blocking(work)
@@ -81,13 +83,12 @@ async fn blocking<T: Send + 'static>(
         .map_err(|join| OpError::Persistence(format!("file read failed: {join}")))?
 }
 
-fn file_edit(root_id: &Option<String>) -> FileEdit {
-    FileEdit::ReadOnly {
-        reason: if root_id.is_some() {
-            ReadOnlyReason::ReferenceRoot
-        } else {
-            ReadOnlyReason::EditsDisabled
-        },
+/* a reference folder must still be where it was listed */
+fn pin_for(root_id: &Option<String>) -> Pin {
+    if root_id.is_some() {
+        Pin::Exact
+    } else {
+        Pin::Trusted
     }
 }
 
@@ -134,19 +135,24 @@ pub async fn get_file(
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
     let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
     let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
-    let read = blocking(move || read_file(&root, &relative))
+    let pin = pin_for(&query.root_id);
+    let read = blocking(move || read_file(&root, pin, &relative))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
     Ok(Json(FileText {
         environment_id: env,
-        edit: file_edit(&query.root_id),
+        edit: file_edit(
+            query.root_id.is_some(),
+            app.file_edits.enabled(),
+            read.reason,
+        ),
         root_id: query.root_id,
         path: query.path,
         size: read.size,
         text: read.text,
         truncated: read.truncated,
-        exact: None,
+        exact: read.exact,
     }))
 }
 
@@ -160,7 +166,8 @@ pub async fn get_image(
     let Query(query) = query.map_err(|error| ApiError::invalid(env, error.body_text()))?;
     let relative = relative_file(&query.path).map_err(|error| ApiError::from_op(env, error))?;
     let root = resolve_root(&app, &conversation_id, query.root_id.as_deref()).await?;
-    let read = blocking(move || read_image(&root, &relative))
+    let pin = pin_for(&query.root_id);
+    let read = blocking(move || read_image(&root, pin, &relative))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
 
