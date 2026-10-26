@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   clockVerdict,
+  formatElapsed,
   MAX_TAKE_MS,
   releaseOutcome,
   sameSnapshot,
@@ -67,6 +68,13 @@ test("ten seconds of silence before any word cancels with no speech heard", () =
 
 test("ten seconds of silence after speech ends the take and keeps the words", () => {
   assert.equal(clockVerdict({ elapsedMs: 40_000, quietMs: 10_000, heard: true }), "silence-stop");
+});
+
+test("elapsed time reads as minutes and padded seconds", () => {
+  assert.equal(formatElapsed(0), "0:00");
+  assert.equal(formatElapsed(7), "0:07");
+  assert.equal(formatElapsed(75), "1:15");
+  assert.equal(formatElapsed(120), "2:00");
 });
 
 test("the countdown shows only in the last 15 seconds", () => {

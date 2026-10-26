@@ -2,7 +2,7 @@ export const TAP_MS = 300;
 export const MAX_TAKE_MS = 120_000;
 export const COUNTDOWN_MS = 15_000;
 export const SILENCE_MS = 10_000;
-/* a stop with no final result keeps the last partial */
+/* no final result: keep last partial */
 export const STOP_GRACE_MS = 3_000;
 /* at most 8 renders a second while listening */
 export const TICK_MS = 125;
@@ -13,7 +13,7 @@ export type PressSource = "key" | "pointer";
 
 export type ReleaseOutcome = "stop" | "keep" | "cancel-hint";
 
-/* what letting go of the key or button means */
+/* meaning of releasing the key or button */
 export function releaseOutcome(input: {
   source: PressSource;
   heldMs: number;
@@ -56,6 +56,13 @@ export function secondsLeft(elapsedMs: number): number | null {
   const left = MAX_TAKE_MS - elapsedMs;
 
   return left > COUNTDOWN_MS ? null : Math.max(1, Math.ceil(left / 1000));
+}
+
+/* 0:07 */
+export function formatElapsed(seconds: number): string {
+  const rest = String(seconds % 60).padStart(2, "0");
+
+  return `${Math.floor(seconds / 60)}:${rest}`;
 }
 
 export type Snapshot = { seconds: number; level: number; partial: string };

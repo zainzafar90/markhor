@@ -17,7 +17,7 @@ export type TakeDeps<C> = {
   language(): string | null;
   /* the draft and caret when the take begins */
   begin(): C;
-  /* puts the words in the draft; a note to show, or null */
+  /* inserts words; returns a note or null */
   finish(done: { text: string; context: C }): Notice | null;
   now(): number;
   later(fn: () => void, ms: number): () => void;

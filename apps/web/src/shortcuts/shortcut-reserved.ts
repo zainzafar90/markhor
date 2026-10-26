@@ -8,7 +8,7 @@ type Row = readonly [text: string, reason: string];
 
 const FIXED_REASON = "Fixed in Zenro and cannot be changed";
 
-/* keys Zenro itself never lets go of */
+/* keys zenro never lets go of */
 const FIXED: readonly string[] = [
   "Enter",
   "Shift+Enter",
@@ -48,7 +48,7 @@ const OTHER_OS: readonly Row[] = [
   ["Ctrl+Alt+Delete", "The system uses this for the security screen"],
 ];
 
-/* the desktop app's menu owns this, a tab's browser may too */
+/* app menu owns it; tab browsers may too */
 const WINDOW_CLOSE = "Mod+W";
 
 const BROWSER: readonly string[] = [
@@ -100,7 +100,7 @@ function reasonOf(rows: readonly Row[], combo: Combo, platform: Platform): strin
 
 export const BROWSER_NOTE = "Your browser may take this first; the desktop app gets it";
 
-/* fixed and OS keys always count; browser keys only in a tab */
+/* browser keys count only in a tab */
 export function reservedKey(
   combo: Combo,
   env: { platform: Platform; desktopApp: boolean },

@@ -26,7 +26,7 @@ function isShellDictation(value: unknown): value is ShellDictation {
   );
 }
 
-/* null in a browser: only the desktop app injects it */
+/* null in browsers; only the app injects it */
 export function shellDictation(): ShellDictation | null {
   const shell: unknown = Reflect.get(window, "__zenroShell");
   const dictation: unknown =
@@ -75,7 +75,7 @@ function failed(failure: Failure): RecognizerEvent {
   return { kind: "failed", failure };
 }
 
-/* macOS on-device recognition through the app */
+/* macos on-device recognition through the app */
 export function shellRecognizer(shell: ShellDictation): Recognizer {
   return {
     kind: "desktop",

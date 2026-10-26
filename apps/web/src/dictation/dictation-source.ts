@@ -17,7 +17,7 @@ export function injectRecognizer(recognizer: Recognizer | null): void {
   injected = recognizer;
 }
 
-/* app first, then the opted-in browser; a phone keeps its keyboard mic */
+/* app first, then opted-in browser */
 export function chooseRecognizer(
   env: SourceEnv,
   settings: { browserSpeech: boolean },

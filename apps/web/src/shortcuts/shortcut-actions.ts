@@ -27,11 +27,11 @@ export type Action = {
   scope: Scope;
   /* press and release, not a single press */
   hold: boolean;
-  /* platform-neutral text; Mod is Command on a Mac */
+  /* mod is command on a mac */
   fallback: string;
 };
 
-/* an action missing from the map is Unassigned */
+/* a missing action is unassigned */
 export type Bindings = ReadonlyMap<ActionId, Combo | null>;
 
 const DIGITS: readonly Digit[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -63,7 +63,7 @@ export const ACTIONS: readonly Action[] = [
   },
 ];
 
-/* global reaches every scope; the rest only themselves */
+/* global reaches every scope */
 export function scopesOverlap(a: Scope, b: Scope): boolean {
   return a === b || a === "global" || b === "global";
 }

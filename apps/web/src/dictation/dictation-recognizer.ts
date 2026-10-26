@@ -43,7 +43,7 @@ export function isFailureReason(value: unknown): value is FailureReason {
   return typeof value === "string" && REASONS.includes(value);
 }
 
-/* the failure shape both the shell and a thrown error use */
+/* shell and thrown errors share this shape */
 export function readFailure(value: unknown): Failure {
   if (typeof value === "object" && value !== null) {
     const reason: unknown = Reflect.get(value, "reason");

@@ -43,7 +43,7 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     }
   }
 
-  /* what was said, even when the final result is empty */
+  /* falls back to last partial */
   function deliver(r: Run<C>, text: string): Notice | null {
     const spoken = text.trim() === "" ? r.partial : text;
 
@@ -194,7 +194,7 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     stop: () => run && stopRun(run),
     cancel: () => run && abort(run, null),
     dismiss: () => set({ notice: null }),
-    /* the words still land if the composer is gone */
+    /* words still land without a composer */
     dispose: () => run && stopRun(run),
   };
 }
