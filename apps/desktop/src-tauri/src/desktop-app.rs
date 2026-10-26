@@ -15,6 +15,8 @@ use crate::shell::deep_link::{DeepLink, parse};
 use crate::shell::settings::{self, settings_path};
 use crate::shell::state::Shell;
 use crate::shell::tracker_link::tracker_publish;
+use crate::speech::commands as dictation;
+use crate::speech::session::Speech;
 use crate::tracker::run::Tracker;
 use crate::tray::menu::build_tray;
 use crate::window::actions::{open_chat, wake_pages};
@@ -75,6 +77,7 @@ fn setup(app: &AppHandle) -> Result<(), String> {
     let path = settings_path(&config_dir);
 
     app.manage(Shell::new(path.clone(), client, tracker));
+    app.manage(Speech::default());
     build_tray(app).map_err(|error| format!("cannot add the menu bar item: {error}"))?;
     setup_notices(app);
 
@@ -129,7 +132,12 @@ pub fn run() -> tauri::Result<()> {
             commands::local_state,
             commands::local_retry,
             commands::local_start,
-            commands::local_connect
+            commands::local_connect,
+            dictation::dictation_start,
+            dictation::dictation_stop,
+            dictation::dictation_cancel,
+            dictation::dictation_languages,
+            dictation::dictation_open_settings
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;
