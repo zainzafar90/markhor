@@ -3,7 +3,46 @@
 dir="${FAKE_GH_DIR:?}"
 printf '%s\n' "gh $*" >> "$dir/calls.log"
 
+if [ -f "$dir/latency" ]; then sleep "$(cat "$dir/latency")"; fi
+
+# pull request reads: a rate limit or a named failure answers before any data
+maybe_fail() {
+  if [ -f "$dir/rate-limited" ]; then
+    echo "GraphQL: API rate limit exceeded for user ID 1. (HTTP 403)" >&2
+    exit 1
+  fi
+  if [ -f "$dir/fail-$1" ]; then
+    cat "$dir/fail-$1" >&2
+    exit 1
+  fi
+}
+
 case "$1 $2" in
+  "api user")
+    maybe_fail user
+    cat "$dir/user" 2>/dev/null || echo zain
+    exit 0
+    ;;
+  "api graphql")
+    case "$*" in
+      *reviewThreads*) kind=threads ;;
+      *) kind=checks ;;
+    esac
+    maybe_fail "$kind"
+    if [ -f "$dir/graphql-$kind.json" ]; then cat "$dir/graphql-$kind.json"; exit 0; fi
+    echo "fake gh: no graphql-$kind.json" >&2
+    exit 2
+    ;;
+  "api rate_limit")
+    if [ -f "$dir/rate-limit.json" ]; then cat "$dir/rate-limit.json"; exit 0; fi
+    exit 1
+    ;;
+  "pr diff")
+    maybe_fail diff
+    if [ -f "$dir/diff-$3.patch" ]; then cat "$dir/diff-$3.patch"; exit 0; fi
+    echo "GraphQL: Could not resolve to a PullRequest with the number of $3. (repository.pullRequest)" >&2
+    exit 1
+    ;;
   "auth status")
     if [ -f "$dir/auth-fails" ]; then
       echo "error connecting to api.github.com" >&2
@@ -16,6 +55,11 @@ case "$1 $2" in
     exit 0
     ;;
   "pr view")
+    if [ -f "$dir/view-$3.json" ]; then
+      maybe_fail view
+      cat "$dir/view-$3.json"
+      exit 0
+    fi
     case "$3" in
       *[!0-9]*|"") ;;
       *)
@@ -41,6 +85,16 @@ case "$1 $2" in
     exit 1
     ;;
   "pr list")
+    case "$*" in
+      *--head*) ;;
+      *)
+        if [ -f "$dir/pr-list.json" ]; then
+          maybe_fail list
+          cat "$dir/pr-list.json"
+          exit 0
+        fi
+        ;;
+    esac
     state=""
     prev=""
     for arg in "$@"; do
@@ -92,6 +146,9 @@ case "$1 $2" in
     exit 0
     ;;
   "repo view")
+    case "$*" in
+      *" -q "*) echo "zain/site"; exit 0 ;;
+    esac
     if [ -f "$dir/repo.json" ]; then
       cat "$dir/repo.json"
       exit 0
