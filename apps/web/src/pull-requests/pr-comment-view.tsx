@@ -1,0 +1,42 @@
+import type { ReactElement } from "react";
+
+import { MarkdownText } from "../markdown/markdown-text.tsx";
+import { ageText, safeHttpUrl } from "./pr-format.ts";
+
+export function PrBody(props: { slot: string; text: string; cut: boolean }): ReactElement {
+  return (
+    <>
+      <MarkdownText slot={props.slot} text={props.text} streaming={false} />
+      {props.cut && <p className="panel-muted">This text was cut; see the rest on GitHub.</p>}
+    </>
+  );
+}
+
+export function PrAuthorLine(props: {
+  author: string;
+  bot: boolean;
+  at: string;
+  url: string | null;
+  now: number;
+  extra?: string;
+}): ReactElement {
+  const href = safeHttpUrl(props.url);
+  const when = ageText(props.at, props.now);
+
+  return (
+    <p className="pr-byline">
+      <strong>{props.author}</strong>
+      {props.bot && <span className="pr-tag">bot</span>}
+      {props.extra && <span className="pr-tag">{props.extra}</span>}
+      <span className="panel-muted">
+        {href ? (
+          <a href={href} target="_blank" rel="noreferrer">
+            {when}
+          </a>
+        ) : (
+          when
+        )}
+      </span>
+    </p>
+  );
+}
