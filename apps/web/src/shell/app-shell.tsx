@@ -139,7 +139,8 @@ export function AppShell(props: {
             showView({ kind: "archived" });
           },
           onCreate: createChat,
-          onOpenWorktrees: (envKey) => actions.openWorktrees(envKey, null),
+          onOpenWorktrees: (envKey) =>
+            actions.openView({ kind: "worktrees", envKey, projectId: null }),
         }}
       />
       <MainContent

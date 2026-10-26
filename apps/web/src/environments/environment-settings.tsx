@@ -93,21 +93,21 @@ export function EnvironmentSettings(props: {
               <button
                 type="button"
                 className="button small quiet"
-                onClick={() => actions.openUsage(key)}
+                onClick={() => actions.openView({ kind: "usage", envKey: key })}
               >
                 Usage
               </button>
               <button
                 type="button"
                 className="button small quiet"
-                onClick={() => actions.openSchedule(key)}
+                onClick={() => actions.openView({ kind: "schedule", envKey: key })}
               >
                 Schedule
               </button>
               <button
                 type="button"
                 className="button small quiet"
-                onClick={() => actions.openAgents(key)}
+                onClick={() => actions.openView({ kind: "agents", envKey: key })}
               >
                 Agents
               </button>

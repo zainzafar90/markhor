@@ -45,12 +45,22 @@ export function ProjectHeading(props: { group: ProjectGroup; collapsed: boolean 
     {
       id: "pull-requests",
       label: "Pull requests",
-      run: () => actions.openPrs(group.envKey, group.project.project_id),
+      run: () =>
+        actions.openView({
+          kind: "prs",
+          envKey: group.envKey,
+          projectId: group.project.project_id,
+        }),
     },
     {
       id: "worktrees",
       label: "Worktrees",
-      run: () => actions.openWorktrees(group.envKey, group.project.project_id),
+      run: () =>
+        actions.openView({
+          kind: "worktrees",
+          envKey: group.envKey,
+          projectId: group.project.project_id,
+        }),
     },
   ];
 
