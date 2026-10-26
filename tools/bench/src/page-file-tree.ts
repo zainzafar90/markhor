@@ -1,6 +1,6 @@
 import type { KeyPaint } from "./page-probe.ts";
 
-/* what the painted tab must show before the sample ends */
+/* required painted state before the sample ends */
 export type TreeReady =
   | { kind: "row"; title: string }
   | { kind: "query"; query: string }
@@ -69,7 +69,7 @@ export function armTreePaint({ event, selector, ready }: TreeArm): void {
           }
 
           clearTimeout(timer);
-          /* from the first frame, so the wait for vsync is not counted */
+          /* from first frame: vsync wait uncounted */
           resolve({ rawMs: stamp.end - start, alignedMs: worked + (stamp.end - first) });
         });
       };
