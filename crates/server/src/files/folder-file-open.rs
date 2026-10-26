@@ -7,7 +7,6 @@ use zenro_contract::reply::ErrorCode;
 use crate::files::write_fd::Dir;
 use crate::op_error::OpError;
 
-/* a reference folder must still be exactly where it was listed */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pin {
     Trusted,
@@ -16,9 +15,7 @@ pub enum Pin {
 
 pub struct Opened {
     pub file: File,
-    /* from the opened descriptor, not from a path */
     pub metadata: Metadata,
-    /* where the bytes really came from, inside the root */
     pub resolved: PathBuf,
 }
 
@@ -48,7 +45,7 @@ fn open_root(root: &Path, pin: Pin) -> Result<Dir, OpError> {
     })
 }
 
-/* links inside the root are followed once, then the target is re-walked without them */
+/* follow links once, then re-walk without them */
 fn resolve_inside(root: &Dir, relative: &Path) -> Result<PathBuf, OpError> {
     let target = std::fs::canonicalize(root.path().join(relative)).map_err(|_| missing())?;
     let base = std::fs::canonicalize(root.path()).map_err(|_| missing())?;
@@ -89,7 +86,7 @@ fn moved(error: io::Error) -> OpError {
     }
 }
 
-/* the file read is the file checked: opened by descriptor, then fstat */
+/* the file read is the file checked */
 pub fn open_regular(root: &Path, pin: Pin, relative: &Path) -> Result<Opened, OpError> {
     let root = open_root(root, pin)?;
     let resolved = resolve_inside(&root, relative)?;

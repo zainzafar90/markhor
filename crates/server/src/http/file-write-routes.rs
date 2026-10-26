@@ -20,7 +20,7 @@ use crate::journal::append::{append_quiet, now};
 use crate::op_error::OpError;
 use crate::server_app::App;
 
-/* a git action may hold the folder for minutes; a save waits briefly */
+/* a save waits briefly for the folder lock */
 const LOCK_WAIT: Duration = Duration::from_secs(20);
 
 fn edits_off() -> OpError {
@@ -30,7 +30,7 @@ fn edits_off() -> OpError {
     )
 }
 
-/* the write is done; a lost event only delays other devices */
+/* the write is done; a lost event only delays */
 async fn announce(app: &App, id: ConversationId, saved: FileSaved) {
     let meta = app.store.meta();
     let journaled = app

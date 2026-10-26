@@ -4,7 +4,6 @@ use std::path::{Component, Path};
 
 use crate::files::write_fd::Dir;
 
-/* a folder held open, and the one name inside it */
 pub struct Located {
     pub dir: Dir,
     pub name: OsString,
@@ -37,7 +36,7 @@ pub fn plain_parts(relative: &str) -> io::Result<Vec<&OsStr>> {
     Ok(parts)
 }
 
-/* each folder opened from the one before, never through a link */
+/* each folder opened from the one before */
 pub fn locate(root: &Path, relative: &str, create_parents: bool) -> io::Result<Located> {
     let mut parts = plain_parts(relative)?;
     let Some(name) = parts.pop() else {

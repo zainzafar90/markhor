@@ -16,7 +16,6 @@ struct Stored {
     enabled: bool,
 }
 
-/* the per-environment Allow file edits switch; on until turned off */
 pub struct FileEdits {
     path: PathBuf,
     enabled: AtomicBool,
@@ -39,7 +38,7 @@ impl FileEdits {
         self.enabled.load(Ordering::Acquire)
     }
 
-    /* saved first, so a failed write leaves the old setting live */
+    /* saved first: a failed write keeps the old setting */
     pub fn set(&self, enabled: bool) -> Result<(), OpError> {
         let _turn = lock(&self.writing);
 

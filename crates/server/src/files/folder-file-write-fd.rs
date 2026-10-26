@@ -86,7 +86,6 @@ impl Dir {
         })
     }
 
-    /* every part from / opened without following a link */
     pub fn open_pinned(path: &Path) -> io::Result<Dir> {
         if !path.is_absolute() {
             return Err(io::Error::new(
@@ -113,7 +112,7 @@ impl Dir {
         Ok(dir)
     }
 
-    /* for listing names only; never resolved again to write */
+    /* names only; never resolved again to write */
     pub fn path(&self) -> &Path {
         &self.path
     }
@@ -141,12 +140,12 @@ impl Dir {
         }
     }
 
-    /* nonblocking: a FIFO swapped in cannot hang the worker */
+    /* nonblocking: a swapped FIFO cannot hang */
     pub fn open_read(&self, name: &OsStr) -> io::Result<File> {
         open_at(self.fd.as_fd(), name, libc::O_RDONLY | libc::O_NONBLOCK, 0).map(File::from)
     }
 
-    /* never reuses a name: a planted link or file makes this fail */
+    /* a planted link or file makes this fail */
     pub fn create_new(&self, name: &OsStr, mode: u32) -> io::Result<File> {
         let flags = libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL;
 
@@ -193,7 +192,7 @@ impl Dir {
         checked(unsafe { libc::unlinkat(self.fd.as_raw_fd(), name.as_ptr(), flags) }).map(drop)
     }
 
-    /* makes a rename inside this folder survive a crash */
+    /* a rename survives a crash after this */
     pub fn sync(&self) -> io::Result<()> {
         self.fd.try_clone().map(File::from)?.sync_all()
     }

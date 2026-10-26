@@ -18,9 +18,8 @@ pub struct ReadFile {
     pub size: u64,
     pub text: String,
     pub truncated: bool,
-    /* None: the bytes are not all here, so no hash vouches for them */
+    /* None: bytes not all here, no hash */
     pub exact: Option<FileExact>,
-    /* why the content cannot be edited, before any policy switch */
     pub reason: Option<ReadOnlyReason>,
 }
 

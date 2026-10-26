@@ -31,7 +31,7 @@ pub fn pick_root(
         })?;
     let path = PathBuf::from(&listed.path);
 
-    /* a link swapped in after listing must not become the root */
+    /* a link swapped in must not become root */
     match Dir::open_pinned(&path) {
         Ok(_) => Ok(path),
         Err(error) if error.kind() == std::io::ErrorKind::InvalidInput && path.is_dir() => {
