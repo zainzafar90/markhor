@@ -129,15 +129,6 @@ fn base_label(target: &GroupTarget) -> String {
     }
 }
 
-fn rank(mode: PermissionMode) -> u8 {
-    match mode {
-        PermissionMode::Ask => 0,
-        PermissionMode::AutoAcceptEdits => 1,
-        PermissionMode::Auto => 2,
-        PermissionMode::FullAccess => 3,
-    }
-}
-
 fn settings_of(
     target: &GroupTarget,
     placement: GroupPlacement,
@@ -145,7 +136,7 @@ fn settings_of(
     let native = agent_controls(target.harness).native_mode;
     let mode = target.permission_mode.unwrap_or(native);
 
-    if rank(mode) > rank(native) {
+    if mode.rank() > native.rank() {
         return Err(OpError::invalid(format!(
             "{} starts in {}; a group never raises a mode",
             harness_name(target.harness),

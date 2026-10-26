@@ -41,6 +41,9 @@ mod import;
 #[path = "journal/journal-module.rs"]
 mod journal;
 
+#[path = "mcp/mcp-module.rs"]
+mod mcp;
+
 #[path = "notes/notes-module.rs"]
 mod notes;
 

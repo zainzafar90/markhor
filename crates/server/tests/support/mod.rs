@@ -68,6 +68,8 @@ pub mod rewind;
 pub mod schedule;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
+#[path = "test-schema-undo-agent-mcp.rs"]
+pub mod schema_undo_agent_mcp;
 #[path = "test-schema-undo-attachments.rs"]
 pub mod schema_undo_attachments;
 #[path = "test-schema-undo-bookmarks.rs"]

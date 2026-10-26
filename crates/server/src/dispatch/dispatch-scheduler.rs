@@ -14,6 +14,7 @@ use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::claim::{claim_command, fail_unidentified};
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
+use crate::mcp::sessions::McpSessions;
 use crate::dispatch::run::run_claimed;
 use crate::op_error::OpError;
 use crate::queue::claim::ready_conversations;
@@ -34,6 +35,7 @@ pub struct Dispatcher {
     pub agent_cli: Arc<AgentCli>,
     pub attachments: AttachmentDir,
     pub checkpoints: Checkpoints,
+    pub mcp: McpSessions,
 }
 
 /* the claim enforces one run per conversation */

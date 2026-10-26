@@ -27,6 +27,7 @@ fn request() -> TurnRequest {
         },
         keep_warm: true,
         cut: None,
+        spawn: Default::default(),
     }
 }
 
@@ -143,6 +144,25 @@ fn a_launch_setting_change_never_reuses_the_agent() {
 
         assert!(!can_reuse(Some(&warm), &next, true), "{changed:?}");
     }
+}
+
+#[test]
+fn turning_agent_tools_on_never_reuses_an_agent_parked_without_a_token() {
+    use zenro_contract::agent_mcp::{McpAttach, McpToken};
+
+    let base = request();
+    let warm = entry(WarmFingerprint::of(Harness::Claude, &base));
+    let mut tools = base.clone();
+
+    tools.spawn.mcp = Some(McpAttach {
+        url: "http://127.0.0.1:1/mcp".into(),
+        token: McpToken::new("zmcp_x".into()),
+        read_only_tools: Vec::new(),
+    });
+
+    let next = WarmFingerprint::of(Harness::Claude, &tools);
+
+    assert!(!can_reuse(Some(&warm), &next, true));
 }
 
 #[test]
