@@ -27,11 +27,15 @@ pub fn redact_line(line: &str) -> String {
 pub fn redact_counted(line: &str, slot: Slot) -> (String, u32) {
     let mut redact_next = false;
     let mut hidden = 0;
-    let mut words = Vec::new();
+    let mut out = String::with_capacity(line.len());
 
-    for word in line.split(' ') {
+    for (index, word) in line.split(' ').enumerate() {
+        if index > 0 {
+            out.push(' ');
+        }
+
         if redact_next && !word.is_empty() {
-            words.push(REDACTED.to_owned());
+            out.push_str(REDACTED);
             hidden += 1;
             redact_next = names_a_secret(word);
             continue;
@@ -39,13 +43,16 @@ pub fn redact_counted(line: &str, slot: Slot) -> (String, u32) {
 
         redact_next = opens_slot(word, slot);
 
-        let shown = redact_word(word);
-
-        hidden += u32::from(shown != word);
-        words.push(shown);
+        match redact_word(word) {
+            Some(shown) => {
+                out.push_str(&shown);
+                hidden += 1;
+            }
+            None => out.push_str(word),
+        }
     }
 
-    (words.join(" "), hidden)
+    (out, hidden)
 }
 
 fn opens_slot(word: &str, slot: Slot) -> bool {
@@ -54,21 +61,18 @@ fn opens_slot(word: &str, slot: Slot) -> bool {
     names_a_secret(word) && !carries_value(word) && (marked || matches!(slot, Slot::AnyName))
 }
 
-fn redact_word(word: &str) -> String {
+/* None: the word is plain */
+fn redact_word(word: &str) -> Option<String> {
     if let Some((name, value)) = word.split_once(['=', ':'])
         && names_a_secret(name)
         && !value.is_empty()
     {
         let separator = &word[name.len()..=name.len()];
 
-        return format!("{name}{separator}{REDACTED}");
+        return Some(format!("{name}{separator}{REDACTED}"));
     }
 
-    if looks_secret(word) {
-        return REDACTED.to_owned();
-    }
-
-    word.to_owned()
+    looks_secret(word).then(|| REDACTED.to_owned())
 }
 
 fn carries_value(word: &str) -> bool {
@@ -77,9 +81,11 @@ fn carries_value(word: &str) -> bool {
 }
 
 fn names_a_secret(word: &str) -> bool {
-    let lower = word.to_ascii_lowercase();
-
-    SECRET_NAMES.iter().any(|name| lower.contains(name))
+    SECRET_NAMES.iter().any(|name| {
+        word.as_bytes()
+            .windows(name.len())
+            .any(|window| window.eq_ignore_ascii_case(name.as_bytes()))
+    })
 }
 
 fn looks_secret(word: &str) -> bool {

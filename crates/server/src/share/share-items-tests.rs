@@ -117,7 +117,12 @@ fn kinds(items: &[ShareItem]) -> Vec<&'static str> {
 
 #[test]
 fn a_turn_names_its_agent_and_model_once_before_the_first_answer() {
-    let blocks = [user(1, "go"), reply(2, "a"), reply(3, "b"), user(4, "again")];
+    let blocks = [
+        user(1, "go"),
+        reply(2, "a"),
+        reply(3, "b"),
+        user(4, "again"),
+    ];
     let found = items(&blocks, &request());
 
     assert_eq!(kinds(&found), ["user", "agent", "reply", "reply", "user"]);
@@ -151,7 +156,10 @@ fn rewound_turns_never_appear() {
     hidden.rewound = Some(Uuid::nil());
     hidden_reply.rewound = Some(Uuid::nil());
 
-    let found = items(&[user(1, "kept"), reply(2, "ok"), hidden, hidden_reply], &request());
+    let found = items(
+        &[user(1, "kept"), reply(2, "ok"), hidden, hidden_reply],
+        &request(),
+    );
 
     assert_eq!(kinds(&found), ["user", "agent", "reply"]);
 }
@@ -245,7 +253,10 @@ fn thinking_appears_only_when_asked() {
     );
     let mut asked = request();
 
-    assert_eq!(kinds(&items(&[user(1, "go"), thought.clone()], &asked)), ["user"]);
+    assert_eq!(
+        kinds(&items(&[user(1, "go"), thought.clone()], &asked)),
+        ["user"]
+    );
 
     asked.include.thinking = true;
 

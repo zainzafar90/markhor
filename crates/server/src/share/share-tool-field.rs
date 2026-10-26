@@ -38,7 +38,10 @@ fn closing_quote(raw: &str) -> Option<usize> {
 pub fn shown_path(path: &str, cwd: &str) -> String {
     let root = cwd.trim_end_matches('/');
 
-    match path.strip_prefix(root).and_then(|rest| rest.strip_prefix('/')) {
+    match path
+        .strip_prefix(root)
+        .and_then(|rest| rest.strip_prefix('/'))
+    {
         Some(inside) if !root.is_empty() && !inside.is_empty() => inside.to_owned(),
         _ => path.rsplit('/').next().unwrap_or(path).to_owned(),
     }
