@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::acp_agent::AcpAgentId;
 use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::agent_mcp::McpToolCall;
 use crate::chat_settings::Subagents;
@@ -42,6 +43,8 @@ pub enum Event {
         #[serde(default)]
         project_id: Option<ProjectId>,
         subagents: Subagents,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        acp_agent: Option<AcpAgentId>,
     },
     #[serde(rename = "conversation.titled")]
     ConversationTitled { title: String, source: TitleSource },

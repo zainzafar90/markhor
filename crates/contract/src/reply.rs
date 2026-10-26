@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::acp_agent::AcpAgentInfo;
 use crate::command::{CommandStatus, Receipt};
 use crate::harness::Harness;
 use crate::ids::{EnvironmentId, JournalGeneration, Seq};
@@ -140,4 +141,7 @@ pub struct EnvironmentInfo {
     /* harnesses whose agent can steer a live turn */
     #[serde(default)]
     pub steer_harnesses: Vec<Harness>,
+    /* configured ACP agents; absent: none */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub acp_agents: Vec<AcpAgentInfo>,
 }

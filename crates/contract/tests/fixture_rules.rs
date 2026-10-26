@@ -103,6 +103,33 @@ fn created_events_journaled_before_projects_still_parse() {
 }
 
 #[test]
+fn created_events_journaled_before_acp_still_parse_with_no_agent() {
+    let parsed: EventEnvelope =
+        serde_json::from_value(read_fixture("event-conversation-created")).unwrap();
+
+    assert!(matches!(
+        parsed.event,
+        Event::ConversationCreated {
+            acp_agent: None,
+            ..
+        }
+    ));
+}
+
+#[test]
+fn an_acp_agent_id_that_could_reach_a_path_is_refused_at_the_boundary() {
+    for bad in ["../hermes", "Hermes", "-x", "", "a b"] {
+        let mut body = read_fixture("conversation-create-acp");
+        body["acp_agent"] = Value::String(bad.to_owned());
+
+        assert!(
+            serde_json::from_value::<CreateConversation>(body).is_err(),
+            "{bad}"
+        );
+    }
+}
+
+#[test]
 fn attachment_ids_join_the_fingerprint_and_text_only_keeps_v1() {
     let vector = read_fixture("fingerprint-vector-attachments");
     let mut body: SubmitCommand =

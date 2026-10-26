@@ -2,6 +2,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use crate::acp_agent::AcpAgentId;
 use crate::ids::{ConversationId, EnvironmentId, ProjectId};
 
 /* children inherit it, so previews find their own servers */
@@ -48,6 +49,8 @@ pub struct TurnSpawn {
     /* value of ORIGIN_VAR; none: the variable is not set */
     pub origin: Option<String>,
     pub mcp: Option<McpAttach>,
+    /* which configured ACP launch; other agents ignore it */
+    pub acp_agent: Option<AcpAgentId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
