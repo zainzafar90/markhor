@@ -13,7 +13,7 @@ export function fakeMic(options: { failStart?: Error } = {}): FakeMic {
   let sink: ((event: RecognizerEvent) => void) | null = null;
   const handle: TakeHandle = {
     stop: () => void (counts.stops += 1),
-    cancel: () => void (counts.cancels += 1),
+    cancel: () => ((counts.cancels += 1), Promise.resolve(true)),
   };
   const emit = (event: RecognizerEvent): void => sink?.(event);
 

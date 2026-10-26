@@ -73,7 +73,7 @@ export function reopening(inner: Recognizer, now: () => number): Recognizer {
         },
         cancel() {
           closed = true;
-          handle?.cancel();
+          return handle?.cancel() ?? Promise.resolve(true);
         },
       };
     },

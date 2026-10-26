@@ -25,6 +25,7 @@ export type ReaderEnv = {
 export type Reader = {
   state(): ReadState;
   subscribe(listener: () => void): () => void;
+  waitFor(closed: Promise<boolean>): void;
   start(owner: ReadOwner, segments: readonly Segment[]): void;
   /* the reply could not be made ready to read */
   fail(owner: ReadOwner, message: string): void;

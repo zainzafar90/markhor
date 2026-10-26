@@ -56,7 +56,7 @@ function MicButton(props: {
       title={title(open, props.combo)}
       onPointerDown={down}
       onPointerUp={() => controller.release("pointer")}
-      onPointerCancel={() => controller.release("pointer")}
+      onPointerCancel={() => controller.cancelHold("pointer")}
       /* detail 0 means keyboard activation */
       onClick={(event) => event.detail === 0 && controller.toggle()}
     >

@@ -6,6 +6,7 @@ import {
   sameSnapshot,
   secondsLeft,
   snapshotOf,
+  AWAY_GRACE_MS,
   type ClockVerdict,
   type PressSource,
   type ReleaseOutcome,
@@ -26,6 +27,8 @@ export type Run<C> = {
   lastTextAt: number | null;
   stopping: boolean;
   capped: boolean;
+  /* window blurred before the microphone opened */
+  away: boolean;
   stopTick: (() => void) | null;
   stopGrace: (() => void) | null;
 };
@@ -47,9 +50,18 @@ export function newRun<C>(start: {
     lastTextAt: null,
     stopping: false,
     capped: false,
+    away: false,
     stopTick: null,
     stopGrace: null,
   };
+}
+
+export function retainHandle(run: Run<unknown>, handle: TakeHandle, active: boolean): void {
+  run.handle = handle;
+
+  if (!active) {
+    handle.cancel();
+  }
 }
 
 /* tick draws levels and partials */
@@ -98,7 +110,6 @@ export function outcomeAt(run: Run<unknown>, source: PressSource, now: number): 
     source,
     heldMs: now - run.pressedAt,
     heard: run.partial !== "",
-    listening: run.listeningAt !== null,
   });
 }
 
@@ -110,6 +121,16 @@ export function verdictAt(run: Run<unknown>, now: number): ClockVerdict {
     quietMs: now - (run.lastTextAt ?? opened),
     heard: run.partial !== "",
   });
+}
+
+/* checked once, after the grace */
+export function strandedAt(run: Run<unknown>, now: number, foreground: () => boolean): boolean {
+  if (!run.away || run.listeningAt === null || now - run.listeningAt < AWAY_GRACE_MS) {
+    return false;
+  }
+
+  run.away = false;
+  return !foreground();
 }
 
 /* note to show once a take settles */

@@ -21,7 +21,7 @@ export type TakeHandle = {
   /* the final result still arrives */
   stop(): void;
   /* nothing more arrives */
-  cancel(): void;
+  cancel(): Promise<boolean>;
 };
 
 export type RecognizerKind = "desktop" | "browser" | "mock";

@@ -32,7 +32,8 @@ export type TakeHooks = {
 
 export type Take = {
   finish(): void;
-  cancel(): void;
+  cancel(): Promise<boolean> | null;
+  text(): string;
 };
 
 const START_FAILED: Failure = {
@@ -51,6 +52,7 @@ export function openTake(deps: TakeDeps, hooks: TakeHooks): Take {
   let shown: Snapshot | null = null;
   let stopTick: (() => void) | null = null;
   let stopGrace: (() => void) | null = null;
+  let closing: Promise<boolean> | null = null;
 
   function close(): void {
     closed = true;
@@ -60,11 +62,13 @@ export function openTake(deps: TakeDeps, hooks: TakeHooks): Take {
     stopGrace = null;
   }
 
-  function cancel(): void {
+  function cancel(): Promise<boolean> | null {
     if (!closed) {
       close();
-      handle?.cancel();
+      closing = handle?.cancel() ?? null;
     }
+
+    return closing;
   }
 
   function settle(text: string): void {
@@ -91,7 +95,7 @@ export function openTake(deps: TakeDeps, hooks: TakeHooks): Take {
     stopTick?.();
     stopTick = null;
     stopGrace = deps.later(() => {
-      handle?.cancel();
+      cancel();
       settle(partial);
     }, STOP_GRACE_MS);
     handle?.stop();
@@ -189,5 +193,5 @@ export function openTake(deps: TakeDeps, hooks: TakeHooks): Take {
 
   begin();
 
-  return { finish, cancel };
+  return { finish, cancel, text: () => partial };
 }

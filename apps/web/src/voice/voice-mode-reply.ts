@@ -18,7 +18,7 @@ function speak(ctx: Ctx, s: Session, segments: readonly Segment[]): void {
 }
 
 function read(ctx: Ctx, s: Session, runId: string): void {
-  halt(s);
+  halt(ctx, s);
 
   const mine = s.epoch;
 
