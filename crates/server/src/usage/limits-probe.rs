@@ -68,7 +68,7 @@ async fn record(
 ) {
     let meta = store.meta();
     let written = store
-        .write(move |tx| record_limits(tx, meta, harness, observed))
+        .write(move |tx| record_limits(tx, meta, (harness, None), observed))
         .await;
 
     if let Err(error) = written {

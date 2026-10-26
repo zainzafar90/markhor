@@ -106,6 +106,8 @@ export function decideSendReply(
     case "git_busy":
     case "switch_running":
     case "switch_stale":
+    case "account_in_use":
+    case "account_exists":
     case "handoff_too_long":
     case "chat_moving":
     case "move_refused":

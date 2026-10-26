@@ -5,14 +5,15 @@ use zenro_contract::harness::Harness;
 
 use crate::handoff::pending::StoredPending;
 
-fn key(harness: Harness) -> AgentKey {
+pub(super) fn key(harness: Harness) -> AgentKey {
     AgentKey {
         harness,
         acp_agent: None,
+        account: None,
     }
 }
 
-fn chat_on(harness: Harness, mode: PermissionMode, plan: PlanMode) -> ChatAgent {
+pub(super) fn chat_on(harness: Harness, mode: PermissionMode, plan: PlanMode) -> ChatAgent {
     ChatAgent {
         key: key(harness),
         model: "opus".to_owned(),
@@ -27,7 +28,7 @@ fn chat_on(harness: Harness, mode: PermissionMode, plan: PlanMode) -> ChatAgent 
     }
 }
 
-fn pick(harness: Harness, fresh: bool) -> Pick {
+pub(super) fn pick(harness: Harness, fresh: bool) -> Pick {
     Pick {
         target: key(harness),
         model: None,
@@ -36,7 +37,11 @@ fn pick(harness: Harness, fresh: bool) -> Pick {
     }
 }
 
-fn input<'a>(chat: &'a ChatAgent, pick: &'a Pick, entry: Option<SessionEntry>) -> PlanInput<'a> {
+pub(super) fn input<'a>(
+    chat: &'a ChatAgent,
+    pick: &'a Pick,
+    entry: Option<SessionEntry>,
+) -> PlanInput<'a> {
     PlanInput {
         chat,
         pick,
@@ -46,7 +51,7 @@ fn input<'a>(chat: &'a ChatAgent, pick: &'a Pick, entry: Option<SessionEntry>) -
     }
 }
 
-fn entry(stale: bool) -> SessionEntry {
+pub(super) fn entry(stale: bool) -> SessionEntry {
     SessionEntry {
         native_session_id: NativeSessionId("theirs".to_owned()),
         last_ordinal: 4,
@@ -54,7 +59,7 @@ fn entry(stale: bool) -> SessionEntry {
     }
 }
 
-fn switched(plan: Plan) -> AgentSwitched {
+pub(super) fn switched(plan: Plan) -> AgentSwitched {
     match plan {
         Plan::Switch(switched) => *switched,
         Plan::Unchanged => panic!("expected a switch"),

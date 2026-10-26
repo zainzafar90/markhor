@@ -2,7 +2,7 @@ use rusqlite::{Connection, params};
 use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
+use zenro_contract::ids::{AccountId, ConversationId};
 
 use crate::handoff::apply::apply_switched;
 use crate::handoff::record::{DividerOwner, write_divider};
@@ -21,13 +21,16 @@ pub fn reset_agent(
     chat: ConversationId,
     harness: Harness,
     acp_agent: Option<&AcpAgentId>,
+    account: Option<AccountId>,
 ) -> Result<(), OpError> {
     conn.execute(
-        "UPDATE conversations SET harness = ?2, acp_agent = ?3 WHERE conversation_id = ?1",
+        "UPDATE conversations SET harness = ?2, acp_agent = ?3, account_id = ?4
+         WHERE conversation_id = ?1",
         params![
             chat.to_string(),
             harness.as_str(),
-            acp_agent.map(|id| id.as_str())
+            acp_agent.map(|id| id.as_str()),
+            account.map(|id| id.to_string())
         ],
     )?;
 

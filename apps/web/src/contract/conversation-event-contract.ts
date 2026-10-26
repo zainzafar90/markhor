@@ -1,7 +1,7 @@
 import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
 import { readOptionalAcpAgentId } from "./acp-agent-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
-import { readExact, readOptionalUuid } from "./contract-reader.ts";
+import { readExact, readOptionalUuid, readUuid } from "./contract-reader.ts";
 import { TITLE_SOURCES, type TitleSource } from "./conversation-contract.ts";
 import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
@@ -15,6 +15,8 @@ export type ConversationCreated = {
   subagents: Subagents;
   /* acp chats only */
   acp_agent?: string;
+  /* a fork keeps its source turn's account */
+  account_id?: string;
 };
 
 export type ConversationEventBody =
@@ -70,7 +72,7 @@ export function readConversationEvent(
     value,
     path,
     ["title", "default_model", "cwd", "harness", "subagents"],
-    ["project_id", "acp_agent"],
+    ["project_id", "acp_agent", "account_id"],
   );
 
   return {
@@ -83,6 +85,7 @@ export function readConversationEvent(
       project_id: readOptionalUuid(data, "project_id"),
       subagents: data.oneOf("subagents", SUBAGENTS),
       ...readOptionalAcpAgentId(data, "acp_agent"),
+      ...(data.raw("account_id") === undefined ? {} : { account_id: readUuid(data, "account_id") }),
     },
   };
 }

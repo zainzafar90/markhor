@@ -136,6 +136,8 @@ pub fn moved_pending(begin: &BeginInbox) -> PendingSwitch {
         from: AgentRef {
             harness: facts.harness,
             acp_agent: facts.acp_agent.clone(),
+            /* a moved chat uses the Default account */
+            account: None,
             model: facts.settings.model.clone(),
         },
         from_controls: ControlSet {

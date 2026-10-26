@@ -79,6 +79,7 @@ async fn drive(
         turn_spawn(&ctx.mcp, &ctx.store, conversation_id, claim.run_id, harness).await?;
 
     spawn.acp_agent = claim.acp_agent.clone();
+    spawn.config_dir = claim.config_dir.clone();
 
     let mut request = TurnRequest {
         run_id: claim.run_id,

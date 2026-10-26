@@ -1,5 +1,7 @@
 #[path = "access/access-module.rs"]
 mod access;
+#[path = "account/account-module.rs"]
+mod account;
 #[path = "acp/acp-module.rs"]
 mod acp;
 #[path = "agent-cli/agent-cli-module.rs"]

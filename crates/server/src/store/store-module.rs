@@ -18,6 +18,8 @@ pub mod restore;
 pub mod restore_stage;
 #[path = "store-schema.rs"]
 pub mod schema;
+#[path = "store-schema-accounts.rs"]
+pub mod schema_accounts;
 #[path = "store-schema-agent-mcp.rs"]
 pub mod schema_agent_mcp;
 #[path = "store-schema-attachments.rs"]

@@ -1,6 +1,7 @@
 use zenro_contract::harness::Harness;
-use zenro_contract::usage_limits::{AgentLimits, LimitsReply, LimitsSource};
+use zenro_contract::usage_limits::{AccountLimits, AgentLimits, LimitsReply, LimitsSource};
 
+use crate::account::store::list_active;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::usage::limits_record::stored_limits;
@@ -19,8 +20,20 @@ pub async fn read_limits(
                 .map(|(harness, source)| {
                     Ok(AgentLimits {
                         harness,
-                        latest: stored_limits(conn, harness)?,
+                        latest: stored_limits(conn, (harness, None))?,
                         source,
+                    })
+                })
+                .collect::<Result<_, OpError>>()?;
+
+            let accounts = list_active(conn)?
+                .into_iter()
+                .map(|row| {
+                    Ok(AccountLimits {
+                        account_id: row.account_id,
+                        harness: row.harness,
+                        label: row.label,
+                        latest: stored_limits(conn, (row.harness, Some(row.account_id)))?,
                     })
                 })
                 .collect::<Result<_, OpError>>()?;
@@ -28,6 +41,7 @@ pub async fn read_limits(
             Ok(LimitsReply {
                 environment_id,
                 agents,
+                accounts,
             })
         })
         .await

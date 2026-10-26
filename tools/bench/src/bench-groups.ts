@@ -26,6 +26,7 @@ export const GROUPS = [
   "mcp",
   "share",
   "handoff",
+  "accounts",
   "move",
   "acp",
   "shortcuts",
@@ -58,6 +59,7 @@ export const NO_BROWSER_GROUPS: readonly Group[] = [
   "mcp",
   "share",
   "handoff",
+  "accounts",
   "move",
   "acp",
 ];

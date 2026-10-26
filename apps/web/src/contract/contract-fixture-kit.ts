@@ -1,3 +1,4 @@
+import { ACCOUNT_OPTIONAL, ACCOUNT_READERS } from "./account-fixture-kit.ts";
 import { ACP_OPTIONAL, ACP_READERS } from "./acp-fixture-kit.ts";
 import { AGENT_TOOLS_READERS } from "./agent-tools-fixture-kit.ts";
 import { AGENT_CLI_READERS } from "./agent-cli-fixture-kit.ts";
@@ -137,6 +138,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...SHARE_READERS,
   ...ACP_READERS,
   ...HANDOFF_READERS,
+  ...ACCOUNT_READERS,
   ...TRANSFER_READERS,
 };
 
@@ -161,7 +163,7 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
     "expected_settings_revision",
   ],
   "reply-usage-summary.json": ["partial_runs"],
-  "reply-usage-limits.json": ["source"],
+  "reply-usage-limits.json": ["source", "accounts", "account_id"],
   "reply-chat-usage.json": ["context"],
   "project-create.json": ["default_harness"],
   "project-open.json": ["name", "default_harness"],
@@ -186,5 +188,6 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...SHARE_OPTIONAL,
   ...ACP_OPTIONAL,
   ...HANDOFF_OPTIONAL,
+  ...ACCOUNT_OPTIONAL,
   ...TRANSFER_OPTIONAL,
 };

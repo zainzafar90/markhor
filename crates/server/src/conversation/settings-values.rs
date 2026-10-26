@@ -1,7 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::agent_controls::{PermissionMode, PlanMode};
 use zenro_contract::chat_settings::{ChatSettings, Subagents};
-use zenro_contract::event::{Event, EventEnvelope};
+use zenro_contract::event::{CreatedFacts, Event, EventEnvelope};
 use zenro_contract::ids::ConversationId;
 
 use crate::conversation::controls::{DEFAULT_EFFORT, agent_controls, valid_effort};
@@ -110,12 +110,12 @@ pub fn values_at(
         .map_err(|error| OpError::Persistence(format!("journal event does not parse: {error}")))?;
 
     Ok(match parsed.event {
-        Event::ConversationCreated {
+        Event::ConversationCreated(CreatedFacts {
             subagents,
             default_model,
             harness,
             ..
-        } => Some(SettingValues {
+        }) => Some(SettingValues {
             subagents,
             default_model,
             permission_mode: agent_controls(harness).native_mode,

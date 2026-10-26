@@ -1,6 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { apiValue } from "../api/api-value.ts";
+import { useAccounts } from "../accounts/use-accounts.ts";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import type { ConversationSummary } from "../contract/conversation-contract.ts";
 import { handoffKey } from "../environments/env-query-keys.ts";
@@ -13,7 +14,12 @@ export type HandoffChipState = {
 };
 
 function targetKey(summary: ConversationSummary): string {
-  return [summary.harness, summary.acp_agent ?? "", summary.default_model].join(":");
+  return [
+    summary.harness,
+    summary.acp_agent ?? "",
+    summary.account_id ?? "",
+    summary.default_model,
+  ].join(":");
 }
 
 function previewOf(query: UseQueryResult<HandoffPreview, Error>): ChipPreview {
@@ -33,6 +39,7 @@ export function useHandoffChip(
   const session = useAppSession();
   const { environment } = useSyncSnapshot();
   const pending = summary?.pending_switch;
+  const accounts = useAccounts(summary?.account_id !== undefined);
   const query = useQuery({
     queryKey: [
       ...handoffKey(session.environment.key, conversationId),
@@ -52,11 +59,13 @@ export function useHandoffChip(
       target: {
         harness: summary.harness,
         ...(summary.acp_agent === undefined ? {} : { acp_agent: summary.acp_agent }),
+        ...(summary.account_id === undefined ? {} : { account: summary.account_id }),
         model: summary.default_model,
       },
       pending,
       preview: previewOf(query),
       acpAgents: environment?.acp_agents ?? [],
+      accounts,
     }),
     retry: () => void query.refetch(),
   };

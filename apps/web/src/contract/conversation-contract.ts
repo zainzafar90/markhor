@@ -59,6 +59,8 @@ export type ConversationSummary = AgentControls & {
   /* the chat whose agent started this one; absent: a person did */
   started_by?: string;
   pending_switch?: PendingSwitch;
+  /* absent: the Default account */
+  account_id?: string;
   /* set while moving, once moved away, and on a chat that arrived by a move */
   chat_move?: ChatMove;
 };
@@ -102,7 +104,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       "output_seq",
       "marks",
     ],
-    ["started_by", "acp_agent", "pending_switch", "chat_move"],
+    ["started_by", "acp_agent", "pending_switch", "account_id", "chat_move"],
   );
 
   return {
@@ -124,6 +126,9 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     marks: readConversationMarks(summary.raw("marks"), `${path}.marks`),
     ...readStartedBy(summary),
     ...readPendingSwitchField(summary, path),
+    ...(summary.raw("account_id") === undefined
+      ? {}
+      : { account_id: readUuid(summary, "account_id") }),
     ...readChatMoveField(summary, path),
   };
 }

@@ -1,7 +1,8 @@
+import type { AccountView } from "../contract/account-contract.ts";
 import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import type { AgentRef, PendingSwitch } from "../contract/handoff-contract.ts";
 import type { HandoffPreview } from "../contract/handoff-preview-contract.ts";
-import { agentName } from "./handoff-agent-label.ts";
+import { accountName } from "./handoff-agent-label.ts";
 import { formatTokens } from "./handoff-format.ts";
 
 export type ChipView =
@@ -55,8 +56,10 @@ export function chipView(input: {
   pending: PendingSwitch;
   preview: ChipPreview;
   acpAgents: readonly AcpAgent[];
+  accounts?: readonly AccountView[];
 }): ChipView {
-  const head = `${lead(input.pending)} ${agentName(input.target, input.acpAgents)}`;
+  const name = accountName(input.target, input.acpAgents, input.accounts ?? []);
+  const head = `${lead(input.pending)} ${name}`;
   const { preview } = input;
 
   switch (preview.kind) {

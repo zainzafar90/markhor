@@ -38,6 +38,7 @@ pub fn request(fake: &FakeCodex, thread: &str, resume: bool) -> ReconcileRequest
         dispatched_at: DISPATCHED.to_owned(),
         resume,
         shown_text: String::new(),
+        config_dir: None,
     }
 }
 

@@ -9,6 +9,7 @@ import type {
   UsageSummaryReply,
 } from "../contract/usage-summary-contract.ts";
 import type { UsageApi } from "../usage/usage-api.ts";
+import { mockAccountLimits } from "./mock-accounts.ts";
 import { mockChatContext, mockStartedRuns } from "./mock-context.ts";
 import type { MockJournal } from "./mock-journal.ts";
 import { ok } from "./mock-reply.ts";
@@ -120,6 +121,7 @@ export function mockUsageApi(journal: MockJournal, read: Run): UsageApi {
         const reply: LimitsReply = {
           environment_id: journal.environmentId,
           agents: journal.harnesses.map(mockLimits),
+          accounts: mockAccountLimits(journal),
         };
 
         return ok(200, reply);
