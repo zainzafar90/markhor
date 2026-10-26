@@ -1,0 +1,67 @@
+import { chatPath, json, type HttpCall } from "../api/http-call.ts";
+import type { ApiResult, StopStream } from "../api/zenro-api.ts";
+import { readOkReply, type OkReply } from "../contract/reply-contract.ts";
+import {
+  readTerminalAccess,
+  readTerminalInputReply,
+  readTerminalList,
+  readTerminalReply,
+  type OpenTerminal,
+  type ResizeTerminal,
+  type SetDeviceTerminal,
+  type TerminalAccess,
+  type TerminalInput,
+  type TerminalInputReply,
+  type TerminalList,
+  type TerminalReply,
+} from "../contract/terminal-contract.ts";
+import { openTerminalStream, type TerminalStreamHandlers } from "./terminal-stream.ts";
+
+export type TerminalApi = {
+  getTerminalAccess(): Promise<ApiResult<TerminalAccess>>;
+  setDeviceTerminal(deviceId: string, body: SetDeviceTerminal): Promise<ApiResult<TerminalAccess>>;
+  listTerminals(conversationId: string): Promise<ApiResult<TerminalList>>;
+  openTerminal(conversationId: string, body: OpenTerminal): Promise<ApiResult<TerminalReply>>;
+  resizeTerminal(terminalId: string, body: ResizeTerminal): Promise<ApiResult<OkReply>>;
+  closeTerminal(terminalId: string): Promise<ApiResult<TerminalReply>>;
+  sendTerminalInput(
+    terminalId: string,
+    body: TerminalInput,
+  ): Promise<ApiResult<TerminalInputReply>>;
+  streamTerminal(terminalId: string, handlers: TerminalStreamHandlers): StopStream;
+};
+
+export type TerminalConnection = {
+  baseUrl: string;
+  token: () => string | null;
+  fetch: typeof fetch;
+};
+
+function terminalPath(terminalId: string, tail: string): string {
+  return `/v1/terminals/${encodeURIComponent(terminalId)}/${tail}`;
+}
+
+export function createHttpTerminalApi(call: HttpCall, connection: TerminalConnection): TerminalApi {
+  return {
+    getTerminalAccess: () => call("GET", "/v1/terminal/access", json(readTerminalAccess)),
+    setDeviceTerminal: (deviceId, body) =>
+      call(
+        "POST",
+        `/v1/terminal/devices/${encodeURIComponent(deviceId)}`,
+        json(readTerminalAccess),
+        body,
+      ),
+    listTerminals: (conversationId) =>
+      call("GET", chatPath(conversationId, "terminals"), json(readTerminalList)),
+    openTerminal: (conversationId, body) =>
+      call("POST", chatPath(conversationId, "terminals"), json(readTerminalReply), body),
+    resizeTerminal: (terminalId, body) =>
+      call("POST", terminalPath(terminalId, "resize"), json(readOkReply), body),
+    closeTerminal: (terminalId) =>
+      call("POST", terminalPath(terminalId, "close"), json(readTerminalReply), {}),
+    sendTerminalInput: (terminalId, body) =>
+      call("POST", terminalPath(terminalId, "input"), json(readTerminalInputReply), body),
+    streamTerminal: (terminalId, handlers) =>
+      openTerminalStream({ ...connection, terminalId, handlers }),
+  };
+}

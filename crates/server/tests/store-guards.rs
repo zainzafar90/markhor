@@ -87,6 +87,7 @@ async fn a_foreign_database_is_refused_and_left_untouched() {
         barriers,
         reconcile_timeout: zenro_server::RECONCILE_TIMEOUT,
         roots: zenro_server::WorkspaceRoots::resolve(dir.path(), None).unwrap(),
+        terminal: zenro_server::TerminalConfig::from_process(false),
     };
     let result = start_server(config).await;
 

@@ -10,7 +10,7 @@ import {
 
 import type { ReferenceDir } from "../contract/project-contract.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
-import type { RightPane as Pane } from "./panel-memory.ts";
+import type { PanelTab, RightPane as Pane } from "./panel-memory.ts";
 
 const SessionPanel = lazy(() =>
   import("../git/session-panel.tsx").then((module) => ({ default: module.SessionPanel })),
@@ -24,6 +24,9 @@ const PrPane = lazy(() =>
 );
 const FileTreePane = lazy(() =>
   import("../file-tree/file-tree-pane.tsx").then((module) => ({ default: module.FileTreePane })),
+);
+const TerminalPane = lazy(() =>
+  import("../terminal/terminal-pane.tsx").then((module) => ({ default: module.TerminalPane })),
 );
 
 const NO_REFERENCES: readonly ReferenceDir[] = [];
@@ -72,6 +75,8 @@ export function RightPane(props: {
   onCloseDiff(): void;
   onClosePr(): void;
   onCloseFiles(): void;
+  onOpenTab(tab: PanelTab): void;
+  onCloseTab(tab: PanelTab): void;
   onClose(): void;
   onSearchProject: (() => void) | null;
 }): ReactElement {
@@ -117,6 +122,13 @@ export function RightPane(props: {
             onSearchProject={props.onSearchProject}
           />
         )}
+        {props.pane === "terminal" && (
+          <TerminalPane
+            key={props.conversationId}
+            conversationId={props.conversationId}
+            onBack={() => props.onCloseTab("terminal")}
+          />
+        )}
         {props.pane === "panel" && (
           <SessionPanel
             key={props.conversationId}
@@ -125,6 +137,7 @@ export function RightPane(props: {
             onOpenDiff={props.onOpenDiff}
             onOpenPr={props.onOpenPr}
             onOpenFiles={props.onOpenFiles}
+            onOpenTab={props.onOpenTab}
             onClose={props.onClose}
           />
         )}
