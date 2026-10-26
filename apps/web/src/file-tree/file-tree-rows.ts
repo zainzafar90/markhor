@@ -22,33 +22,6 @@ export function visibleRows(tree: FileTree, open: ReadonlySet<string>): TreeNode
   return rows;
 }
 
-function keepMatches(node: TreeNode, matches: ReadonlySet<string>, kept: Set<string>): boolean {
-  if (node.kind === "file") {
-    return matches.has(node.path);
-  }
-
-  let any = false;
-
-  for (const child of node.children) {
-    any = keepMatches(child, matches, kept) || any;
-  }
-
-  if (any) {
-    kept.add(node.path);
-  }
-
-  return any;
-}
-
-/* matched files under their folders, which show open */
-export function matchRows(tree: FileTree, matches: ReadonlySet<string>): TreeNode[] {
-  const kept = new Set<string>();
-
-  keepMatches(tree.root, matches, kept);
-
-  return visibleRows(tree, kept).filter((node) => kept.has(node.path) || matches.has(node.path));
-}
-
 /* every folder above a file, outermost first */
 export function folderChain(path: string): string[] {
   const chain: string[] = [];
@@ -60,4 +33,17 @@ export function folderChain(path: string): string[] {
   }
 
   return chain;
+}
+
+/* matched files under their folders, which show open */
+export function matchRows(tree: FileTree, matches: ReadonlySet<string>): TreeNode[] {
+  const kept = new Set<string>();
+
+  for (const path of matches) {
+    for (const folder of folderChain(path)) {
+      kept.add(folder);
+    }
+  }
+
+  return visibleRows(tree, kept).filter((node) => kept.has(node.path) || matches.has(node.path));
 }
