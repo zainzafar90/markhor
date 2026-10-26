@@ -5,12 +5,14 @@ use zenro_contract::ids::CommandId;
 
 use crate::command::submit::accept;
 use crate::command::wake::wake;
+use crate::mcp::child_turn::active_run;
 use crate::mcp::children::require_own_child;
 use crate::mcp::failure::McpResult;
 use crate::mcp::ids::message_id;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_args::{check_key, check_text, parse_args, parse_chat};
 use crate::mcp::tool_output::ToolOutput;
+use crate::op_error::OpError;
 use crate::server_app::App;
 
 #[derive(Debug, Deserialize)]
@@ -85,11 +87,6 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
     let args: StopArgs = parse_args(args)?;
     let chat = parse_chat(&args.chat_id)?;
     let parent = scope.conversation_id;
-    let body = command(
-        CommandId(uuid::Uuid::now_v7()),
-        CommandKind::Interrupt,
-        String::new(),
-    );
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
@@ -98,6 +95,17 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
         .write_then(
             move |tx| {
                 require_own_child(tx, parent, chat)?;
+
+                let run = active_run(tx, chat)?
+                    .ok_or_else(|| OpError::invalid("nothing is running in that chat"))?;
+                let body = SubmitCommand {
+                    expected_run_id: Some(run),
+                    ..command(
+                        CommandId(uuid::Uuid::now_v7()),
+                        CommandKind::Interrupt,
+                        String::new(),
+                    )
+                };
 
                 accept(tx, meta, &adapters, chat, &body)
             },
