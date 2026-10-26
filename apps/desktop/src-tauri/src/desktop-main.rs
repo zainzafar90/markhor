@@ -40,6 +40,33 @@ mod shell {
     pub mod tracker_link;
 }
 
+mod speech {
+    #[path = "speech-bridge.rs"]
+    pub mod bridge;
+    #[path = "speech-capture.rs"]
+    pub mod capture;
+    #[path = "speech-commands.rs"]
+    pub mod commands;
+    #[path = "speech-event.rs"]
+    pub mod event;
+    #[path = "speech-languages.rs"]
+    pub mod languages;
+    #[path = "speech-level.rs"]
+    pub mod level;
+    #[path = "speech-locale.rs"]
+    pub mod locale;
+    #[path = "speech-objc.rs"]
+    pub mod objc;
+    #[path = "speech-permission.rs"]
+    pub mod permission;
+    #[path = "speech-recognition.rs"]
+    pub mod recognition;
+    #[path = "speech-session.rs"]
+    pub mod session;
+    #[path = "speech-take.rs"]
+    pub mod take;
+}
+
 mod tracker {
     #[path = "conversation-counts.rs"]
     pub mod counts;

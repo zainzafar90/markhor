@@ -57,6 +57,35 @@
     },
   };
 
+  /* dictation: commands reject with { reason, message } */
+  const dictationListeners = new Set();
+  const call = (cmd, args) => {
+    const ipc = window.__TAURI_INTERNALS__;
+
+    return ipc
+      ? ipc.invoke(cmd, args)
+      : Promise.reject({ reason: "unavailable", message: "The app bridge is missing" });
+  };
+
+  shell.dictation = {
+    start: (language) => call("dictation_start", { language }),
+    stop: () => call("dictation_stop"),
+    cancel: () => call("dictation_cancel"),
+    languages: () => call("dictation_languages"),
+    openSettings: () => call("dictation_open_settings"),
+    subscribe(listener) {
+      dictationListeners.add(listener);
+
+      return () => dictationListeners.delete(listener);
+    },
+  };
+  /* the app calls this with each speech event */
+  shell.dictationEvent = (event) => {
+    for (const listener of [...dictationListeners]) {
+      listener(event);
+    }
+  };
+
   Object.defineProperty(window, "__zenroShell", { value: shell });
 
   /* the menu bar item follows this token */
