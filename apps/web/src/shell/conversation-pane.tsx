@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from "react";
+import { lazy, Suspense, useMemo, useState, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { EMPTY_FRAME, StateArt } from "../art/state-art.tsx";
@@ -20,6 +20,10 @@ import { TranscriptView } from "../transcript/transcript-view.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { PaneHeader, type PanelToggle } from "./pane-header.tsx";
 import { useMarkSeen } from "./use-mark-seen.ts";
+
+const VoiceMode = lazy(() =>
+  import("../voice/voice-mode-panel.tsx").then((module) => ({ default: module.VoiceMode })),
+);
 
 export type PaneProps = {
   conversationId: string | null;
@@ -47,6 +51,7 @@ function ConversationView(props: {
   const store = useMemo(() => sync.view(props.conversationId), [sync, props.conversationId]);
   const rename = useConversationRename();
   const find = useChatFind(store);
+  const [voiceSlot, setVoiceSlot] = useState<HTMLElement | null>(null);
   const { summary, workspace } = props;
 
   useMarkSeen(workspace.envKey, props.conversationId, summary, store);
@@ -65,6 +70,9 @@ function ConversationView(props: {
         }
       >
         <ScheduleChatClock conversationId={props.conversationId} />
+        <Suspense fallback={null}>
+          <VoiceMode store={store} defaultModel={summary?.default_model ?? null} slot={voiceSlot} />
+        </Suspense>
       </PaneHeader>
       {summary && <QueueBanner summary={summary} />}
       <ImportBanner conversationId={props.conversationId} />
@@ -77,6 +85,7 @@ function ConversationView(props: {
       </FindContext>
       <TerminalWarning conversationId={props.conversationId} />
       <TodoPanel conversationId={props.conversationId} store={store} />
+      <div ref={setVoiceSlot} />
       <Composer
         store={store}
         conversationId={props.conversationId}

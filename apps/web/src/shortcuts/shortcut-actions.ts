@@ -18,7 +18,8 @@ export type ActionId =
   | "search.project"
   | "composer.flip"
   | "composer.stash"
-  | "dictation.hold";
+  | "dictation.hold"
+  | "voice.mode";
 
 export type Action = {
   id: ActionId;
@@ -61,6 +62,7 @@ export const ACTIONS: readonly Action[] = [
     ...press("dictation.hold", "Hold to dictate", "Voice", "composer", "Mod+Shift+Space"),
     hold: true,
   },
+  press("voice.mode", "Voice mode", "Voice", "global", "Mod+Shift+U"),
 ];
 
 /* global reaches every scope */
