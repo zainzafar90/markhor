@@ -5,6 +5,9 @@ use zenro_contract::worktree::{Worktree, WorktreeKind, WorktreeStatus};
 use crate::git::command::{READ_STEP, Tool, ToolError, run};
 use crate::git::repo::{current_branch, merged_into_base, uncommitted, unpushed};
 
+/* git reads in flight at once */
+pub const GIT_PARALLEL: usize = 8;
+
 /* branch records own changes only while checked out */
 pub async fn uncommitted_of(worktree: &Worktree) -> Result<u32, ToolError> {
     let dir = Path::new(&worktree.path);
