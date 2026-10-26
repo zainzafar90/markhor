@@ -97,10 +97,10 @@ fn failure_of(error: &AnyObject) -> Event {
     let described: Retained<AnyObject> = unsafe { msg_send![error, localizedDescription] };
 
     if code == NO_SPEECH_CODE {
-        return Event::failed(Failure::new(Reason::NoSpeech, "No speech heard"));
+        return Event::Failed(Failure::new(Reason::NoSpeech, "No speech heard"));
     }
 
-    Event::failed(Failure::new(Reason::Unavailable, text_of(&described)))
+    Event::Failed(Failure::new(Reason::Unavailable, text_of(&described)))
 }
 
 /* results arrive on any thread; the sink drops late ones */

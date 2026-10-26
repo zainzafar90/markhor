@@ -96,6 +96,6 @@ pub fn open_take(app: &AppHandle, id: u64, language: Option<String>, sink: Sink)
 
     match open(language.as_deref(), Arc::clone(&sink)) {
         Ok(take) => TAKE.with(|slot| *slot.borrow_mut() = Some((id, take))),
-        Err(failure) => sink(Event::failed(failure)),
+        Err(failure) => sink(Event::Failed(failure)),
     }
 }
