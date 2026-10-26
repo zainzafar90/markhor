@@ -1,14 +1,17 @@
+import { readMcpToolCall, type McpToolCall } from "./agent-tools-contract.ts";
 import { readFileSaved, type FileSaved } from "./file-write-contract.ts";
 import { readPrUpdated, type PrUpdated } from "./pull-request-facts-contract.ts";
 
 /* pr.updated has a null conversation_id */
 export type WaveFourEventBody =
   | { type: "pr.updated"; data: PrUpdated }
-  | { type: "file.saved"; data: FileSaved };
+  | { type: "file.saved"; data: FileSaved }
+  | { type: "mcp.tool_called"; data: McpToolCall };
 
 const WAVE_FOUR_EVENT_TYPES = [
   "pr.updated",
   "file.saved",
+  "mcp.tool_called",
 ] as const satisfies readonly WaveFourEventBody["type"][];
 
 export function waveFourEventType(type: string): WaveFourEventBody["type"] | undefined {
@@ -26,6 +29,9 @@ export function readWaveFourEvent(
     }
     case "file.saved": {
       return { type, data: readFileSaved(value, path) };
+    }
+    case "mcp.tool_called": {
+      return { type, data: readMcpToolCall(value, path) };
     }
   }
 }

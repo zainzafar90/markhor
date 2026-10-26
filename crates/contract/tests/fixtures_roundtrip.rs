@@ -14,6 +14,8 @@ use zenro_contract::reply::ErrorReply;
 
 #[path = "fixture-tables/agent-cli-fixture-table.rs"]
 mod agent_cli_table;
+#[path = "fixture-tables/agent-mcp-fixture-table.rs"]
+mod agent_mcp_table;
 #[path = "fixture-tables/chat-group-fixture-table.rs"]
 mod chat_group_table;
 #[path = "fixture-tables/chat-settings-fixture-table.rs"]
@@ -90,6 +92,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(terminal_table::TERMINAL_TYPED)
         .chain(agent_cli_table::AGENT_CLI_TYPED)
         .chain(preview_table::PREVIEW_TYPED)
+        .chain(agent_mcp_table::AGENT_MCP_TYPED)
 }
 
 #[test]

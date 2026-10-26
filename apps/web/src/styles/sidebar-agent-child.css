@@ -1,0 +1,9 @@
+.conversation-item.agent-child .conversation-row,
+.conversation-item.agent-child .row-editor {
+  padding-left: calc(var(--space-2) + var(--nest-indent));
+}
+
+.conversation-item.nested.agent-child .conversation-row,
+.conversation-item.nested.agent-child .row-editor {
+  padding-left: calc(var(--space-2) + var(--nest-indent) * 2);
+}

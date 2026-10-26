@@ -11,6 +11,7 @@ use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::pump_events;
 use crate::dispatch::references::turn_input;
 use crate::dispatch::scheduler::Dispatcher;
+use crate::mcp::attach::turn_spawn;
 use crate::op_error::OpError;
 use crate::process::own::current_identity;
 use crate::queue::claim::Claim;
@@ -43,6 +44,7 @@ pub async fn run_claimed(ctx: Arc<Dispatcher>, claim: Claim, interrupt: watch::R
         }
     }
 
+    ctx.mcp.revoke_run(scope.run_id);
     ctx.active_runs.remove(scope.run_id);
     ctx.barriers.reach(Point::AfterEnded).await;
     ctx.scheduler.notify_one();
@@ -95,6 +97,7 @@ async fn drive(
 
     let conversation_id = claim.conversation_id;
     let harness = claim.harness;
+    let spawn = turn_spawn(&ctx.mcp, &ctx.store, conversation_id, claim.run_id, harness).await?;
     let mut request = TurnRequest {
         run_id: claim.run_id,
         conversation_id,
@@ -109,11 +112,13 @@ async fn drive(
         controls: claim.controls,
         keep_warm: false,
         cut: claim.cut,
+        spawn,
     };
     let fingerprint = WarmFingerprint::of(harness, &request);
     let warmth = ctx.warm.before_turn(conversation_id, &fingerprint).await;
 
-    request.keep_warm = warmth.keep_warm;
+    /* a parked agent would outlive its token */
+    request.keep_warm = warmth.keep_warm && request.spawn.mcp.is_none();
 
     let started = start_turn(ctx, harness, request).await;
     let (handle, identity) = match started {

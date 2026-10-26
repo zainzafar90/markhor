@@ -15,6 +15,8 @@ use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
 use crate::http::router::build_router;
+use crate::mcp::listener::start_listener;
+use crate::mcp::sessions::McpSessions;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
 use crate::preview::registry::Previews;
@@ -84,6 +86,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         shutdown_rx.clone(),
     );
     let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
+    let mcp = McpSessions::default();
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
@@ -115,6 +118,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         terminals: terminals.clone(),
         agent_cli: agent_cli.clone(),
         previews: previews.clone(),
+        mcp: mcp.clone(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),
@@ -130,10 +134,11 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         },
     });
     spawn_background(&app, shutdown_rx.clone());
-    let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
+    let router = build_router(app.clone(), config.web_dir.as_deref(), &config.dev_origins);
     let (listener, addr) = bind_listener(config.bind).await?;
 
     previews.set_server_port(addr.port());
+    let agent_tools = start_listener(app.clone(), shutdown_rx.clone()).await?;
 
     let mut http_shutdown = shutdown_rx.clone();
     let serve = tokio::spawn(async move {
@@ -167,6 +172,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         agent_cli,
         attachments,
         checkpoints,
+        mcp,
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
 
@@ -181,6 +187,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         shutdown,
         active_runs,
         serve,
+        agent_tools: agent_tools.serve,
         scheduler: scheduler_task,
         reconcile: reconcile_task,
         worktrees: worktrees_task,

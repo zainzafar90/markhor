@@ -1,0 +1,116 @@
+#![allow(clippy::unwrap_used)]
+
+use std::ffi::OsString;
+use std::path::Path;
+
+use zenro_contract::adapter::TurnRequest;
+use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
+use zenro_contract::agent_mcp::{McpAttach, McpToken};
+use zenro_contract::chat_settings::Subagents;
+use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
+
+use super::*;
+use crate::launch::turn_command;
+use crate::reference::ReferenceGuard;
+
+fn request(spawn: TurnSpawn) -> TurnRequest {
+    TurnRequest {
+        run_id: RunId::new_v7(),
+        conversation_id: ConversationId::new_v7(),
+        cwd: "/tmp".to_owned(),
+        text: "hi".to_owned(),
+        images: Vec::new(),
+        model: None,
+        native_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
+        resume: false,
+        references: Vec::new(),
+        subagents: Subagents::On,
+        controls: TurnControls {
+            permission_mode: PermissionMode::Ask,
+            plan: PlanMode::Off,
+            effort: None,
+        },
+        keep_warm: false,
+        cut: None,
+        spawn,
+    }
+}
+
+type Shape = (Vec<OsString>, Vec<(OsString, Option<OsString>)>);
+
+fn shape(request: &TurnRequest, config: Option<&McpConfigFile>) -> Shape {
+    let guard = ReferenceGuard::default();
+    let command = turn_command(Path::new("claude"), request, &guard, None, config);
+    let std = command.as_std();
+    let args = std.get_args().map(OsString::from).collect();
+    let envs = std
+        .get_envs()
+        .map(|(key, value)| (key.to_owned(), value.map(OsString::from)))
+        .collect();
+
+    (args, envs)
+}
+
+fn attach() -> McpAttach {
+    McpAttach {
+        url: "http://127.0.0.1:4455/mcp".to_owned(),
+        token: McpToken::new("zmcp_secret-token".to_owned()),
+        read_only_tools: vec!["whoami".to_owned()],
+    }
+}
+
+#[test]
+fn with_tools_off_the_args_and_env_are_the_old_ones_plus_only_the_origin_marker() {
+    let base = request(TurnSpawn::default());
+    let marked = TurnRequest {
+        spawn: TurnSpawn {
+            origin: Some("chat-1".to_owned()),
+            mcp: None,
+        },
+        ..base.clone()
+    };
+    let before = shape(&base, None);
+    let after = shape(&marked, None);
+    let extra: Vec<_> = after
+        .1
+        .iter()
+        .filter(|entry| !before.1.contains(entry))
+        .collect();
+
+    assert_eq!(before.0, after.0);
+    assert_eq!(
+        extra,
+        [&(
+            OsString::from("ZENRO_ORIGIN"),
+            Some(OsString::from("chat-1"))
+        )]
+    );
+    assert_eq!(after.1.len(), before.1.len() + 1);
+}
+
+#[test]
+fn with_tools_on_the_token_is_in_the_file_and_never_on_the_command_line_or_env() {
+    let config = McpConfigFile::write(&attach()).unwrap();
+    let spawn = TurnSpawn {
+        origin: Some("chat-1".to_owned()),
+        mcp: Some(attach()),
+    };
+    let (args, envs) = shape(&request(spawn), Some(&config));
+    let everything: Vec<String> = args
+        .iter()
+        .chain(envs.iter().flat_map(|(_, value)| value))
+        .map(|text| text.to_string_lossy().into_owned())
+        .collect();
+
+    assert!(args.contains(&OsString::from("--mcp-config")));
+    assert!(
+        everything
+            .iter()
+            .all(|text| !text.contains("zmcp_secret-token"))
+    );
+    assert!(
+        std::fs::read_to_string(config.path())
+            .unwrap()
+            .contains("zmcp_secret-token")
+    );
+}

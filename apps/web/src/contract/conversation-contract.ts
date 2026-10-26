@@ -1,5 +1,11 @@
 import { CONTROL_KEYS, readControls, type AgentControls } from "./agent-controls-contract.ts";
-import { readExact, readNullableUuid, readOptionalUuid, readUuid } from "./contract-reader.ts";
+import {
+  readExact,
+  readNullableUuid,
+  readOptionalUuid,
+  readUuid,
+  type Reader,
+} from "./contract-reader.ts";
 import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
@@ -45,6 +51,8 @@ export type ConversationSummary = AgentControls & {
   /* seq of the last finished or needs-you output; 0: none */
   output_seq: number;
   marks: ConversationMarks;
+  /* the chat whose agent started this one; absent: a person did */
+  started_by?: string;
 };
 
 export type ConversationList = {
@@ -77,23 +85,28 @@ export type ConversationCreatedReply = {
 };
 
 function readSummary(value: unknown, path: string): ConversationSummary {
-  const summary = readExact(value, path, [
-    "conversation_id",
-    "title",
-    "status",
-    "last_activity_at",
-    "queue_paused_reason",
-    "harness",
-    "default_model",
-    "settings_revision",
-    ...CONTROL_KEYS,
-    "attention",
-    "project_id",
-    "worktree_id",
-    "archived",
-    "output_seq",
-    "marks",
-  ]);
+  const summary = readExact(
+    value,
+    path,
+    [
+      "conversation_id",
+      "title",
+      "status",
+      "last_activity_at",
+      "queue_paused_reason",
+      "harness",
+      "default_model",
+      "settings_revision",
+      ...CONTROL_KEYS,
+      "attention",
+      "project_id",
+      "worktree_id",
+      "archived",
+      "output_seq",
+      "marks",
+    ],
+    ["started_by"],
+  );
 
   return {
     conversation_id: readUuid(summary, "conversation_id"),
@@ -111,7 +124,16 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     archived: summary.bool("archived"),
     output_seq: summary.uint("output_seq"),
     marks: readConversationMarks(summary.raw("marks"), `${path}.marks`),
+    ...readStartedBy(summary),
   };
+}
+
+function readStartedBy(summary: Reader): { started_by?: string } {
+  if (summary.raw("started_by") === undefined) {
+    return {};
+  }
+
+  return { started_by: readUuid(summary, "started_by") };
 }
 
 export function readConversationList(value: unknown): ConversationList {

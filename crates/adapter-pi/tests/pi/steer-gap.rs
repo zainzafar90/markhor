@@ -46,6 +46,7 @@ async fn refused_queue_clearing_keeps_the_outcome_unknown_and_prevents_parking()
     let warm = TurnRequest {
         keep_warm: true,
         cut: None,
+        spawn: Default::default(),
         ..fake.request(false, None)
     };
     let (_adapter, mut handle) = fake.start(fast_timeouts(), warm);

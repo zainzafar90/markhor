@@ -33,6 +33,8 @@ export type ChatRow = SidebarRow & {
   harness: Harness | null;
   pinned: boolean;
   snoozed: boolean;
+  /* the chat whose agent started this one; absent: a person did */
+  startedBy?: string;
 };
 
 export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
@@ -58,6 +60,7 @@ export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
       harness: item.harness,
       pinned: item.marks.pinned,
       snoozed: isSnoozed(item.marks, item.output_seq, now),
+      ...(item.started_by === undefined ? {} : { startedBy: item.started_by }),
     };
   });
 }

@@ -8,6 +8,7 @@ import { ResendButtons } from "../retry-edit/resend-buttons.tsx";
 import { useResend } from "../retry-edit/use-resend.ts";
 import { UserBubbleText } from "../reply-comments/reply-comment-list.tsx";
 import { isSteerStatus } from "../steer/steer-status.ts";
+import { AgentOriginTag } from "./agent-origin-tag.tsx";
 import { MessageActionRow } from "./message-action-row.tsx";
 import { MessageEditBox } from "./message-edit-box.tsx";
 import type { TranscriptStore } from "./transcript-store.ts";
@@ -59,6 +60,7 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
       data-testid={steer ? "steer-row" : undefined}
       data-status={block.status}
     >
+      <AgentOriginTag store={store} blockId={block.block_id} />
       {files.length > 0 && <MessageAttachments refs={files} />}
       {editing && (
         <MessageEditBox

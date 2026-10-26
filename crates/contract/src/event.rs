@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::agent_controls::{PermissionMode, PlanMode};
+use crate::agent_mcp::McpToolCall;
 use crate::chat_settings::Subagents;
 use crate::checkpoint::CheckpointFacts;
 use crate::context_window::{Compacted, ContextFill};
@@ -184,6 +185,9 @@ pub enum Event {
     /* conversation_id names the saving chat */
     #[serde(rename = "file.saved")]
     FileSaved(FileSaved),
+    /* conversation_id names the calling chat */
+    #[serde(rename = "mcp.tool_called")]
+    McpToolCalled(McpToolCall),
     #[serde(rename = "worktree.published")]
     WorktreePublished {
         worktree_id: WorktreeId,

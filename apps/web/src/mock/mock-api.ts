@@ -1,5 +1,6 @@
 import type { ApiResult, StreamHandlers, ZenroApi } from "../api/zenro-api.ts";
 import { createMockServer, type MockServer, type MockServerOptions } from "./mock-server.ts";
+import { mockAgentToolsApi } from "./mock-agent-tools.ts";
 import { mockAgentsApi } from "./mock-agents.ts";
 import { mockAgentCommandsApi } from "./mock-agent-commands.ts";
 import { mockAttachmentApi } from "./mock-attachments.ts";
@@ -126,6 +127,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     ...mockUsageApi(server.journal, read),
     ...mockScheduleApi(server.journal, read, write, options.stepDelayMs),
     ...mockAgentsApi(server.journal, read, write),
+    ...mockAgentToolsApi(server.journal, read, write),
     ...mockChatGroupApi(server.journal, read, write, server.drain),
     ...mockPrApi(server.journal, read),
     ...mockPrWriteApi(server.journal, read, write),

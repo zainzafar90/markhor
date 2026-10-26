@@ -91,7 +91,7 @@ pub enum Agent {
     Cold {
         child: Child,
         group: ProcessGroup,
-        guard: ReferenceGuard,
+        guard: Box<ReferenceGuard>,
     },
     Warm(ParkedClaude),
 }
@@ -118,7 +118,7 @@ impl Agent {
                 child,
                 group,
                 guard,
-            } => (child, group, guard),
+            } => (child, group, *guard),
         };
 
         let tail = StderrTail::default();

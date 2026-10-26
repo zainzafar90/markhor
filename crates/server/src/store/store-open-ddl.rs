@@ -2,6 +2,7 @@ use rusqlite::Transaction;
 
 use crate::op_error::OpError;
 use crate::store::schema::{APPROVALS_DDL, DDL, TITLES_DDL, search_ddl};
+use crate::store::schema_agent_mcp::AGENT_MCP_DDL;
 use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
@@ -66,6 +67,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         SCHEDULE_DDL,
         TERMINAL_GROUPS_DDL,
         GROUPS_DDL,
+        AGENT_MCP_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

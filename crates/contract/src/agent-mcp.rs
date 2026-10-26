@@ -1,0 +1,107 @@
+use std::fmt;
+
+use serde::{Deserialize, Serialize};
+
+use crate::ids::{ConversationId, EnvironmentId, ProjectId};
+
+/* children inherit it, so previews find their own servers */
+pub const ORIGIN_VAR: &str = "ZENRO_ORIGIN";
+
+/* the env var an agent reads its bearer token from */
+pub const MCP_TOKEN_ENV: &str = "ZENRO_MCP_TOKEN";
+
+/* agents see tools as mcp__zenro__<name> */
+pub const MCP_SERVER_NAME: &str = "zenro";
+
+/* never printed; Debug hides it */
+#[derive(Clone, PartialEq, Eq)]
+pub struct McpToken(String);
+
+impl McpToken {
+    pub fn new(secret: String) -> Self {
+        Self(secret)
+    }
+
+    pub fn reveal(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for McpToken {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("McpToken(redacted)")
+    }
+}
+
+/* one agent process's way back into Zenro */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct McpAttach {
+    pub url: String,
+    pub token: McpToken,
+    /* tools safe to pre-allow; the rest follow the chat's mode */
+    pub read_only_tools: Vec<String>,
+}
+
+/* extras for the agent's process; the default adds nothing */
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TurnSpawn {
+    /* value of ORIGIN_VAR; none: the variable is not set */
+    pub origin: Option<String>,
+    pub mcp: Option<McpAttach>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectAgentTools {
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProjectAgentToolsReply {
+    pub environment_id: EnvironmentId,
+    pub project_id: ProjectId,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum McpOutcome {
+    Ok,
+    /* a rule said no */
+    Refused,
+    Failed,
+}
+
+/* journaled in the caller's chat; never holds arguments or text */
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct McpToolCall {
+    pub tool: String,
+    pub outcome: McpOutcome,
+    pub reason: Option<String>,
+    /* the child chat the call acted on */
+    pub target: Option<ConversationId>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_token_never_shows_in_debug_output() {
+        let attach = McpAttach {
+            url: "http://127.0.0.1:1/mcp".to_owned(),
+            token: McpToken::new("zmcp_secret".to_owned()),
+            read_only_tools: Vec::new(),
+        };
+
+        assert!(!format!("{attach:?}").contains("zmcp_secret"));
+    }
+
+    #[test]
+    fn a_default_spawn_adds_nothing() {
+        let spawn = TurnSpawn::default();
+
+        assert_eq!(spawn.origin, None);
+        assert_eq!(spawn.mcp, None);
+    }
+}

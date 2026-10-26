@@ -4,6 +4,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { Project, ReferenceDir, UpdateProject } from "../contract/project-contract.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
+import { AgentToolsSetting } from "../agent-tools/agent-tools-setting.tsx";
 import { ScriptEditor } from "../scripts/script-editor.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ProjectAgentSelect } from "./project-agent-select.tsx";
@@ -111,6 +112,7 @@ function SettingsForm(props: {
         references={references}
         onChange={setReferences}
       />
+      <AgentToolsSetting session={session} projectId={project.project_id} />
       <ScriptEditor session={session} projectId={project.project_id} />
       {state.kind === "failed" && (
         <p className="form-error" role="alert">

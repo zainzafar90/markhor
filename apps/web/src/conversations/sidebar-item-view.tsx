@@ -98,7 +98,7 @@ export function SidebarItemView(props: { item: SidebarItem }): ReactElement {
       return <ProjectHeading group={item.group} collapsed={item.collapsed} />;
     }
     case "row": {
-      return <ChatRowLine row={item.row} nested={item.nested} />;
+      return <ChatRowLine row={item.row} nested={item.nested} agentChild={item.agentChild} />;
     }
     case "group": {
       return <FanOutGroupRow item={item} />;

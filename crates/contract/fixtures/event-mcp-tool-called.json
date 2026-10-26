@@ -1,0 +1,16 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 52,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": "01920000-0000-7000-8000-00000000a001",
+  "command_id": null,
+  "at": "2026-10-26T09:30:00Z",
+  "type": "mcp.tool_called",
+  "data": {
+    "tool": "create_chat",
+    "outcome": "refused",
+    "reason": "a chat an agent started cannot start chats",
+    "target": null
+  }
+}

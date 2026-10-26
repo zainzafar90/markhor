@@ -125,6 +125,10 @@ impl ActiveRuns {
         self.lock().remove(&run_id);
     }
 
+    pub fn is_active(&self, run_id: RunId) -> bool {
+        self.lock().contains_key(&run_id)
+    }
+
     pub fn count(&self) -> usize {
         self.lock().len()
     }

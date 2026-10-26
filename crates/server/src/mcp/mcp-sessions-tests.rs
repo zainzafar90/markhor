@@ -1,0 +1,94 @@
+#![allow(clippy::unwrap_used)]
+
+use uuid::Uuid;
+
+use super::*;
+
+fn scope(byte: u8) -> McpScope {
+    McpScope {
+        conversation_id: ConversationId(Uuid::from_bytes([byte; 16])),
+        run_id: RunId(Uuid::from_bytes([byte; 16])),
+        project_id: ProjectId(Uuid::from_bytes([byte; 16])),
+    }
+}
+
+fn open() -> McpSessions {
+    let sessions = McpSessions::default();
+
+    sessions.open("127.0.0.1:4321".parse().unwrap());
+
+    sessions
+}
+
+#[test]
+fn nothing_is_minted_before_the_listener_is_open() {
+    let sessions = McpSessions::default();
+
+    assert!(sessions.mint(scope(1)).unwrap().is_none());
+    assert_eq!(sessions.live_tokens(), 0);
+}
+
+#[test]
+fn a_minted_token_names_its_chat_and_run_and_nothing_else() {
+    let sessions = open();
+    let attach = sessions.mint(scope(1)).unwrap().unwrap();
+
+    assert_eq!(sessions.resolve(attach.token.reveal()), Some(scope(1)));
+    assert_eq!(sessions.resolve("zmcp_guess"), None);
+    assert_eq!(attach.url, "http://127.0.0.1:4321/mcp");
+}
+
+#[test]
+fn every_process_gets_its_own_token() {
+    let sessions = open();
+    let first = sessions.mint(scope(1)).unwrap().unwrap();
+    let second = sessions.mint(scope(1)).unwrap().unwrap();
+
+    assert_ne!(first.token.reveal(), second.token.reveal());
+    assert!(first.token.reveal().starts_with("zmcp_"));
+}
+
+#[test]
+fn a_token_is_dead_once_its_run_is_revoked() {
+    let sessions = open();
+    let ended = sessions.mint(scope(1)).unwrap().unwrap();
+    let other = sessions.mint(scope(2)).unwrap().unwrap();
+
+    sessions.revoke_run(scope(1).run_id);
+
+    assert_eq!(sessions.resolve(ended.token.reveal()), None);
+    assert_eq!(sessions.resolve(other.token.reveal()), Some(scope(2)));
+}
+
+#[test]
+fn revoking_a_chat_kills_all_its_tokens() {
+    let sessions = open();
+    let token = sessions.mint(scope(1)).unwrap().unwrap();
+
+    sessions.revoke_chat(scope(1).conversation_id);
+
+    assert_eq!(sessions.resolve(token.token.reveal()), None);
+}
+
+#[test]
+fn only_a_hash_of_the_token_is_stored() {
+    let sessions = open();
+    let attach = sessions.mint(scope(1)).unwrap().unwrap();
+    let kept: Vec<String> = lock(&sessions.inner.sessions).keys().cloned().collect();
+
+    assert_eq!(kept.len(), 1);
+    assert!(!kept[0].contains(attach.token.reveal()));
+    assert_eq!(kept[0], sha256_hex(attach.token.reveal()));
+}
+
+#[test]
+fn minting_a_token_takes_under_two_milliseconds_on_average() {
+    let sessions = open();
+    let started = std::time::Instant::now();
+
+    for _ in 0..200 {
+        sessions.mint(scope(1)).unwrap().unwrap();
+    }
+
+    assert!(started.elapsed() / 200 < std::time::Duration::from_millis(2));
+}

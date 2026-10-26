@@ -26,6 +26,8 @@ pub struct WarmFingerprint {
     plan: PlanMode,
     model: Option<String>,
     effort: Option<String>,
+    /* a parked agent holds no token, so tools force a fresh process */
+    tools: bool,
 }
 
 impl WarmFingerprint {
@@ -39,6 +41,7 @@ impl WarmFingerprint {
             plan: request.controls.plan,
             model: request.model.clone(),
             effort: request.controls.effort.clone(),
+            tools: request.spawn.mcp.is_some(),
         }
     }
 
@@ -146,3 +149,7 @@ pub fn idle_past(candidates: &[WarmCandidate], now: Instant) -> Vec<Victim> {
 #[cfg(test)]
 #[path = "warm-policy-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "warm-tools-tests.rs"]
+mod tools_tests;

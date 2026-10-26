@@ -48,6 +48,14 @@ pub mod hub;
 pub mod import;
 #[path = "test-lock-wait.rs"]
 pub mod lock_wait;
+#[path = "test-mcp.rs"]
+pub mod mcp;
+#[path = "test-mcp-chats.rs"]
+pub mod mcp_chats;
+#[path = "test-mcp-client.rs"]
+pub mod mcp_client;
+#[path = "test-mcp-flow.rs"]
+pub mod mcp_flow;
 #[path = "test-merge-methods.rs"]
 pub mod merge_methods;
 #[path = "test-pr-writes.rs"]
@@ -68,6 +76,8 @@ pub mod rewind;
 pub mod schedule;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
+#[path = "test-schema-undo-agent-mcp.rs"]
+pub mod schema_undo_agent_mcp;
 #[path = "test-schema-undo-attachments.rs"]
 pub mod schema_undo_attachments;
 #[path = "test-schema-undo-bookmarks.rs"]
