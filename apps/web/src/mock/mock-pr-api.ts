@@ -9,9 +9,7 @@ import type { MockJournal } from "./mock-journal.ts";
 import { filesOf, patchOf } from "./mock-pr-files.ts";
 import { applyOverlay } from "./mock-pr-write-state.ts";
 import { listRows, PENDING, REPO, sceneOf, type Scene } from "./mock-pr-scenes.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const polls = new WeakMap<MockJournal, number>();
 

@@ -40,7 +40,7 @@ async function openPage(server: ZenroServer, refresh: boolean): Promise<void> {
   }
 }
 
-async function logged(log: string): Promise<number> {
+export async function logged(log: string): Promise<number> {
   const text = await readFile(log, "utf8");
 
   return text === "" ? 0 : text.trimEnd().split("\n").length;

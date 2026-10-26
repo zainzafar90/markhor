@@ -96,21 +96,16 @@ async function relayed(machines: Machines, chat: string) {
 
 /* polled tightly: the copy of the files is the window to kill the target in */
 async function stagedOn(target: ZenroServer, transfer: string): Promise<void> {
-  const deadline = Date.now() + MOVE_TIMEOUT_MS;
+  await waitUntil(
+    async () => {
+      const status = await call(target, "GET", `/v1/transfers/${transfer}/target/status`);
 
-  for (;;) {
-    const status = await call(target, "GET", `/v1/transfers/${transfer}/target/status`);
-
-    if (field(status, "state") === "staged") {
-      return;
-    }
-
-    if (Date.now() > deadline) {
-      throw new Error("the target never held a staged copy");
-    }
-
-    await sleep(POLL_MS);
-  }
+      return field(status, "state") === "staged";
+    },
+    MOVE_TIMEOUT_MS,
+    "the target to hold a staged copy",
+    POLL_MS,
+  );
 }
 
 /* the target dies once it holds a staged copy; cancel and resolve once it is back */

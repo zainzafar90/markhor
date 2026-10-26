@@ -1,11 +1,23 @@
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
 import { agentsQuery, refreshAgents } from "../agents/agents-queries.ts";
+import type { AgentCliList } from "../contract/agent-cli-contract.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
 import type { Machine } from "./onboarding-agents-model.ts";
 import { planOf, type MachineInfo } from "./onboarding-machines-model.ts";
-import { SLOW_SCAN_MS, scanOf } from "./onboarding-scan-model.ts";
+import { SLOW_SCAN_MS, scanOf, type QueryFacts } from "./onboarding-scan-model.ts";
+
+type Facts = Pick<QueryFacts, "status" | "agents" | "error">;
+
+/* keeps results stable across renders, so the machines memo can hit */
+function factsOf(results: readonly UseQueryResult<AgentCliList>[]): Facts[] {
+  return results.map((result) => ({
+    status: result.status,
+    agents: result.data?.agents,
+    error: result.error?.message ?? null,
+  }));
+}
 
 export type OnboardingScan = {
   machines: readonly Machine[];
@@ -43,6 +55,7 @@ export function useOnboardingScan(infos: readonly MachineInfo[], enabled: boolea
       ...agentsQuery(session),
       enabled: enabled && plans[index] === "scan",
     })),
+    combine: factsOf,
   });
   const slow = useSlow(enabled);
 
@@ -52,8 +65,8 @@ export function useOnboardingScan(infos: readonly MachineInfo[], enabled: boolea
         const result = results[index];
         const scan = scanOf(plans[index] ?? "unreachable", {
           status: result?.status ?? "pending",
-          agents: result?.data?.agents,
-          error: result?.error?.message ?? null,
+          agents: result?.agents,
+          error: result?.error ?? null,
           rescanning: rescanning.has(info.key),
           slow,
         });

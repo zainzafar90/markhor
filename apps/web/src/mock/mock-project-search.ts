@@ -1,4 +1,3 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { ProjectSearchFile } from "../contract/project-search-contract.ts";
 import { splitMatches } from "../project-search/project-search-highlight.ts";
 import type { ProjectSearchApi } from "../project-search/project-search-api.ts";
@@ -9,9 +8,7 @@ import {
 } from "../project-search/project-search-query.ts";
 import { mockFolderFiles, sample } from "./mock-files.ts";
 import type { MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 /* the server's caps */
 const PER_FILE = 20;

@@ -2,7 +2,7 @@ import { call, sendText } from "./bench-api.ts";
 import { withDataDir } from "./bench-data-dir.ts";
 import type { HandoffSizes } from "./bench-sizes-handoff.ts";
 import { seedHistory, withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
-import { percentile, sleep, timed } from "./bench-stats.ts";
+import { percentile, timed, waitUntil } from "./bench-stats.ts";
 import { field, lastOrdinal } from "./scenario-rewind-read.ts";
 
 const TURN_TIMEOUT_MS = 60_000;
@@ -66,21 +66,17 @@ async function sendAndWait(server: ZenroServer, chat: string, text: string): Pro
 
   await sendText(server, chat, text);
 
-  for (;;) {
-    const ended = (await newestBlocks(server, chat)).some(
-      (block) => block.kind === "run_status" && block.ordinal > before,
-    );
+  await waitUntil(
+    async () =>
+      (await newestBlocks(server, chat)).some(
+        (block) => block.kind === "run_status" && block.ordinal > before,
+      ),
+    TURN_TIMEOUT_MS,
+    "the turn to finish",
+    POLL_MS,
+  );
 
-    if (ended) {
-      return performance.now() - started;
-    }
-
-    if (performance.now() - started > TURN_TIMEOUT_MS) {
-      throw new Error("the turn did not finish");
-    }
-
-    await sleep(POLL_MS);
-  }
+  return performance.now() - started;
 }
 
 async function lastReply(server: ZenroServer, chat: string): Promise<string> {

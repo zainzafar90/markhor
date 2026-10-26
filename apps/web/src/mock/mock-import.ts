@@ -6,9 +6,7 @@ import type { ImportApi } from "../import/import-api.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
 import { demoMessages, demoSessions, type DemoSession } from "./mock-import-sessions.ts";
 import { emit, type MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const listedAt = new WeakMap<MockJournal, number>();
 

@@ -1,11 +1,8 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { AgentCommandsApi } from "../composer/slash/agent-commands-api.ts";
 import type { AgentCommand } from "../contract/agent-commands-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { MockJournal } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, rejection, type Run } from "./mock-reply.ts";
 
 const COMPACT: AgentCommand = {
   name: "compact",

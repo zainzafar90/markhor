@@ -1,4 +1,3 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { TokenCounts } from "../contract/usage-contract.ts";
 import type { AgentLimits, LimitsReply } from "../contract/usage-limits-contract.ts";
@@ -12,9 +11,7 @@ import type { UsageApi } from "../usage/usage-api.ts";
 import { mockAccountLimits } from "./mock-accounts.ts";
 import { mockChatContext, mockStartedRuns } from "./mock-context.ts";
 import type { MockJournal } from "./mock-journal.ts";
-import { ok } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
+import { ok, type Run } from "./mock-reply.ts";
 
 const HOUR = 3_600_000;
 const RANGE_DAYS: Record<SummaryRange, number> = { day: 1, week: 7, month: 30 };

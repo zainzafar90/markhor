@@ -1,3 +1,5 @@
+import { writeKey } from "../settings/device-setting-store.ts";
+
 export const SHORTCUTS_KEY = "zenro.shortcuts";
 
 export const UNREADABLE = "Saved shortcuts could not be read";
@@ -40,17 +42,8 @@ export function readSaved(storage: ShortcutStorage | null): Read {
 }
 
 /* an empty set removes the key */
-export function writeSaved(storage: ShortcutStorage, saved: Saved, failure: string): Written {
-  try {
-    if (Object.keys(saved).length === 0) {
-      storage.removeItem(SHORTCUTS_KEY);
-    } else {
-      storage.setItem(SHORTCUTS_KEY, JSON.stringify(saved));
-    }
-  } catch (error) {
-    console.warn(failure, error);
-    return { ok: false, reason: NOT_SAVED };
-  }
+export function writeSaved(storage: ShortcutStorage, saved: Saved): Written {
+  const value = Object.keys(saved).length === 0 ? null : JSON.stringify(saved);
 
-  return { ok: true };
+  return writeKey(storage, SHORTCUTS_KEY, value) ? { ok: true } : { ok: false, reason: NOT_SAVED };
 }
