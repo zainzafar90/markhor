@@ -5,6 +5,7 @@ import { CRACKED_GARDEN, StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { SidebarItemView } from "./sidebar-item-view.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
+import "../styles/sidebar-agent-child.css";
 
 /* past this many lines only the visible ones mount */
 export const VIRTUALIZE_AFTER = 150;
@@ -25,7 +26,9 @@ function itemClass(item: SidebarItem): string {
   if (item.kind === "row") {
     const base = item.nested ? "conversation-item nested" : "conversation-item";
 
-    return item.inGroup ? `${base} in-group` : base;
+    const grouped = item.inGroup ? `${base} in-group` : base;
+
+    return item.agentChild?.under ? `${grouped} agent-child` : grouped;
   }
 
   return `sidebar-line sidebar-line-${item.kind}`;
