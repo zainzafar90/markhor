@@ -4,6 +4,8 @@ import { max, mean, percentile } from "./bench-stats.ts";
 
 export type Note = { scenario: string; name: string; value: string };
 
+export const NO_BROWSER = "not measured: this group runs no browser";
+
 export function runs(samples: readonly number[]): string {
   return samples.map((value) => value.toFixed(0)).join(", ");
 }
