@@ -6,11 +6,17 @@ use tokio::sync::Mutex;
 
 const KEEP: Duration = Duration::from_secs(10);
 
-type Seen<T> = HashMap<(u32, u16), (Instant, Option<T>)>;
+type Key = (u32, u16);
+
+/* an answer lasts as long as its listener; a miss only a moment */
+enum Seen<T> {
+    Answered(T),
+    Missed(Instant),
+}
 
 pub struct ProbeCache<T> {
     fresh: Duration,
-    seen: Mutex<Seen<T>>,
+    seen: Mutex<HashMap<Key, Seen<T>>>,
 }
 
 impl<T: Clone> ProbeCache<T> {
@@ -21,24 +27,38 @@ impl<T: Clone> ProbeCache<T> {
         }
     }
 
-    pub async fn get_or_probe<F, Fut>(&self, key: (u32, u16), probe: F) -> Option<T>
+    pub async fn get_or_probe<F, Fut>(&self, key: Key, probe: F) -> Option<T>
     where
         F: FnOnce() -> Fut,
         Fut: Future<Output = Option<T>>,
     {
-        if let Some((at, found)) = self.seen.lock().await.get(&key)
-            && at.elapsed() < self.fresh
-        {
-            return found.clone();
+        match self.seen.lock().await.get(&key) {
+            Some(Seen::Answered(found)) => return Some(found.clone()),
+            Some(Seen::Missed(at)) if at.elapsed() < self.fresh => return None,
+            _ => {}
         }
 
         let found = probe().await;
         let mut seen = self.seen.lock().await;
 
-        seen.retain(|_, (at, _)| at.elapsed() < KEEP);
-        seen.insert(key, (Instant::now(), found.clone()));
+        seen.retain(|_, entry| match entry {
+            Seen::Answered(_) => true,
+            Seen::Missed(at) => at.elapsed() < KEEP,
+        });
+        seen.insert(
+            key,
+            match &found {
+                Some(found) => Seen::Answered(found.clone()),
+                None => Seen::Missed(Instant::now()),
+            },
+        );
 
         found
+    }
+
+    /* a listener that left is probed afresh if it returns */
+    pub async fn forget_unless(&self, listening: impl Fn(&Key) -> bool) {
+        self.seen.lock().await.retain(|key, _| listening(key));
     }
 }
 
@@ -64,27 +84,49 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_listener_is_probed_once_per_window_however_often_it_is_asked() {
-        let cache = ProbeCache::new(Duration::from_millis(200));
+    async fn an_answering_listener_is_probed_once_however_often_it_is_asked() {
+        let cache = ProbeCache::new(Duration::from_millis(20));
         let probes = AtomicUsize::new(0);
 
         for _ in 0..5 {
             assert_eq!(count(&cache, (1, 5173), &probes).await, Some(7));
+            tokio::time::sleep(Duration::from_millis(10)).await;
         }
 
         assert_eq!(probes.load(Ordering::SeqCst), 1);
     }
 
     #[tokio::test]
-    async fn a_stale_answer_is_probed_again() {
-        let cache = ProbeCache::new(Duration::from_millis(30));
+    async fn a_miss_is_probed_again_once_stale_and_not_before() {
+        let cache: ProbeCache<u8> = ProbeCache::new(Duration::from_millis(30));
+        let probes = AtomicUsize::new(0);
+        let miss = || async {
+            probes.fetch_add(1, Ordering::SeqCst);
+            None
+        };
+
+        cache.get_or_probe((1, 5173), miss).await;
+        cache.get_or_probe((1, 5173), miss).await;
+        assert_eq!(probes.load(Ordering::SeqCst), 1);
+
+        tokio::time::sleep(Duration::from_millis(60)).await;
+        cache.get_or_probe((1, 5173), miss).await;
+
+        assert_eq!(probes.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn a_listener_that_left_is_probed_afresh_when_it_returns() {
+        let cache = ProbeCache::new(Duration::from_secs(5));
         let probes = AtomicUsize::new(0);
 
         count(&cache, (1, 5173), &probes).await;
-        tokio::time::sleep(Duration::from_millis(60)).await;
+        count(&cache, (2, 3000), &probes).await;
+        cache.forget_unless(|key| *key == (2, 3000)).await;
         count(&cache, (1, 5173), &probes).await;
+        count(&cache, (2, 3000), &probes).await;
 
-        assert_eq!(probes.load(Ordering::SeqCst), 2);
+        assert_eq!(probes.load(Ordering::SeqCst), 3);
     }
 
     #[tokio::test]
