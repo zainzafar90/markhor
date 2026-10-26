@@ -13,6 +13,7 @@ export const GROUPS = [
   "project-search",
   "turn-diffs",
   "reply-comments",
+  "rich-replies",
   "dictation",
 ] as const;
 

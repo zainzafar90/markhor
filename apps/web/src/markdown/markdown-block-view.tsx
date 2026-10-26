@@ -1,39 +1,11 @@
-import { memo, type ReactElement } from "react";
+import { lazy, memo, Suspense, type ReactElement } from "react";
 
 import { CodeBlockView } from "./markdown-code-view.tsx";
 import { Inlines } from "./markdown-inline-view.tsx";
-import type { MdBlock, MdInline, MdListItem, TableAlign } from "./markdown-tree.ts";
-
-function alignClass(align: TableAlign | undefined): string | undefined {
-  return align ? `md-align-${align}` : undefined;
-}
-
-function TableView(props: { block: Extract<MdBlock, { kind: "table" }> }): ReactElement {
-  const { align, head, rows } = props.block;
-
-  function cells(row: readonly MdInline[][], Cell: "th" | "td"): ReactElement[] {
-    return row.map((cell, index) => (
-      <Cell key={index} className={alignClass(align[index])}>
-        <Inlines nodes={cell} />
-      </Cell>
-    ));
-  }
-
-  return (
-    <div className="md-table-wrap">
-      <table className="md-table">
-        <thead>
-          <tr>{cells(head, "th")}</tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={index}>{cells(row, "td")}</tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+import type { MdBlock, MdInline, MdListItem } from "./markdown-tree.ts";
+import type { WrappedBlock } from "./rich-block-chunk.tsx";
+import { LazyDiagram, LazyMathBlock } from "./rich-lazy-views.tsx";
+import { TableView } from "./rich-table-view.tsx";
 
 function ListItemView(props: { item: MdListItem }): ReactElement {
   const { task, children } = props.item;
@@ -76,6 +48,31 @@ function ListView(props: { block: Extract<MdBlock, { kind: "list" }> }): ReactEl
   return <ul className="md-list">{children}</ul>;
 }
 
+const WrappedChunk = lazy(() =>
+  import("./rich-block-chunk.tsx").then((module) => ({ default: module.WrappedBlockView })),
+);
+
+function renderBlocks(blocks: readonly MdBlock[]): ReactElement {
+  return <MarkdownBlocks blocks={blocks} />;
+}
+
+function renderInlines(nodes: readonly MdInline[]): ReactElement {
+  return <Inlines nodes={nodes} />;
+}
+
+/* plain content first; wrapper arrives with its chunk */
+function WrappedView(props: { block: WrappedBlock }): ReactElement {
+  const { block } = props;
+  const plain =
+    block.kind === "footnotes" ? block.items.flatMap((item) => item.children) : block.children;
+
+  return (
+    <Suspense fallback={<MarkdownBlocks blocks={plain} />}>
+      <WrappedChunk block={block} blocks={renderBlocks} inlines={renderInlines} />
+    </Suspense>
+  );
+}
+
 function BlockView(props: { block: MdBlock }): ReactElement {
   const { block } = props;
 
@@ -114,6 +111,17 @@ function BlockView(props: { block: MdBlock }): ReactElement {
     }
     case "thematic_break": {
       return <hr className="md-rule" />;
+    }
+    case "callout":
+    case "details":
+    case "footnotes": {
+      return <WrappedView block={block} />;
+    }
+    case "diagram": {
+      return <LazyDiagram source={block.source} />;
+    }
+    case "math": {
+      return <LazyMathBlock tex={block.tex} />;
     }
   }
 }

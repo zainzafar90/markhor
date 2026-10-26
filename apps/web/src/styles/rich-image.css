@@ -1,0 +1,35 @@
+.rich-image {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
+.rich-image-open {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.rich-image-img {
+  display: block;
+  max-width: 100%;
+  max-height: 30rem;
+  object-fit: contain;
+}
+
+.rich-image-chip {
+  padding: 0 var(--space-2);
+  border: var(--md-rule) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--text-xs);
+}
+
+.rich-image-chip:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
