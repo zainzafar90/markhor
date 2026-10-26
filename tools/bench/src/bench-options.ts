@@ -4,7 +4,6 @@ import { GROUPS, type Group } from "./bench-groups.ts";
 import { LABEL, parseGroup } from "./bench-option-flags.ts";
 import { PRS_FULL, PRS_QUICK, type PrsTraceSizes } from "./bench-sizes-prs.ts";
 import { SCHEDULE_FULL, SCHEDULE_QUICK, type ScheduleSizes } from "./bench-sizes-schedule.ts";
-import { SHARE_FULL, SHARE_QUICK, type ShareSizes } from "./bench-sizes-share.ts";
 import { REWIND_FULL, REWIND_QUICK, type RewindSizes } from "./bench-sizes-rewind.ts";
 
 export type Sizes = {
@@ -58,7 +57,6 @@ export type Sizes = {
   dictationSeconds: number;
   prs: PrsTraceSizes;
   schedule: ScheduleSizes;
-  share: ShareSizes;
 };
 
 /* the merge gate; input, layout and activity run on request */
@@ -117,7 +115,6 @@ const FULL: Sizes = {
   dictationSeconds: 6,
   prs: PRS_FULL,
   schedule: SCHEDULE_FULL,
-  share: SHARE_FULL,
 };
 
 const QUICK: Sizes = {
@@ -150,7 +147,6 @@ const QUICK: Sizes = {
   dictationSeconds: 3,
   prs: PRS_QUICK,
   schedule: SCHEDULE_QUICK,
-  share: SHARE_QUICK,
 };
 
 export function parseOptions(argv: readonly string[]): BenchOptions {
