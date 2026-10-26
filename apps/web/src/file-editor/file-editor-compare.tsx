@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from "react";
+import { useDeferredValue, useMemo, type ReactElement } from "react";
 
 import { compactRows, diffLines } from "./file-editor-diff.ts";
 
@@ -7,10 +7,9 @@ const CONTEXT_LINES = 3;
 const SIGN = { same: " ", add: "+", del: "-" } as const;
 
 export function FileEditorCompare(props: { disk: string; mine: string }): ReactElement {
-  const rows = useMemo(
-    () => compactRows(diffLines(props.disk, props.mine), CONTEXT_LINES),
-    [props.disk, props.mine],
-  );
+  const disk = useDeferredValue(props.disk);
+  const mine = useDeferredValue(props.mine);
+  const rows = useMemo(() => compactRows(diffLines(disk, mine), CONTEXT_LINES), [disk, mine]);
 
   if (rows.every((row) => row.kind === "skip")) {
     return <p className="panel-muted file-viewer-note">Your text matches the file on disk.</p>;
