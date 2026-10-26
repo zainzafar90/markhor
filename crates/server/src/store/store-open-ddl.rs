@@ -9,6 +9,7 @@ use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_controls::CONTROLS_DDL;
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::HANDOFF_DDL;
+use crate::store::schema_transfer::TRANSFER_DDL;
 use crate::store::schema_harness::ACP_AGENT_DDL;
 use crate::store::schema_import::IMPORT_DDL;
 use crate::store::schema_inputs::INPUTS_DDL;
@@ -72,6 +73,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         AGENT_MCP_DDL,
         ACP_AGENT_DDL,
         HANDOFF_DDL,
+        TRANSFER_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }
