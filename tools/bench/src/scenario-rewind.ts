@@ -6,6 +6,7 @@ import { withDataDir } from "./bench-data-dir.ts";
 import { seedHistory, startZenro, type Artifacts } from "./bench-server.ts";
 import { waitUntil } from "./bench-stats.ts";
 import { openChat, parseCaptures, withHomeRepo } from "./scenario-checkpoints.ts";
+import { retrySamples } from "./scenario-retry.ts";
 import type { RewindSizes } from "./bench-sizes-rewind.ts";
 import { field, lastOrdinal, timed, userBlocks } from "./scenario-rewind-read.ts";
 
@@ -20,6 +21,7 @@ export type RewindResult = {
   changedFiles: number;
   rewindFilesMs: number[];
   undoFilesMs: number[];
+  retryMs: number[];
 };
 
 /* chat only on a seeded chat: fold to the first turn, then undo it */
@@ -125,9 +127,10 @@ async function fileSamples(
             block_id: block,
           });
           const files = field(field(shown, "files"), "files");
-          const picked = (Array.isArray(files) ? files : []).map((file) =>
-            String(field(file, "path")),
-          );
+          const picked = (Array.isArray(files) ? files : []).map((file) => ({
+            path: String(field(file, "path")),
+            identity: String(field(file, "identity")),
+          }));
           const id = uuidV7();
           const expected = await lastOrdinal(server, chat);
           const body = { command_id: id, block_id: block, expected, files: picked };
@@ -150,11 +153,12 @@ async function fileSamples(
   );
 }
 
-/* S20: rewind and fork on the server; the paint leg is not measured here */
+/* S20: rewind, retry and fork on the server; the paint leg is not measured here */
 export async function runRewind(artifacts: Artifacts, sizes: RewindSizes): Promise<RewindResult> {
   const chat = await chatSamples(artifacts, sizes);
   const fork = await forkSamples(artifacts, sizes);
   const files = await fileSamples(artifacts, sizes);
+  const retryMs = await retrySamples(artifacts, sizes);
 
-  return { ...chat, ...fork, ...files };
+  return { ...chat, ...fork, ...files, retryMs };
 }

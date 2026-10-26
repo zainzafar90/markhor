@@ -2,8 +2,11 @@ import type { ReactElement } from "react";
 
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
-import { turnCount, type Choice } from "./rewind-choices.ts";
+import type { RewindReply } from "../contract/rewind-reply-contract.ts";
+import type { Choice } from "./rewind-choices.ts";
+import { REWIND_COPY, type RewindCopy } from "./rewind-copy.ts";
 import { RewindFilesList } from "./rewind-files-list.tsx";
+import type { PreparedRewind } from "./rewind-preview.ts";
 import { useRewindDialog, type RewindMode } from "./use-rewind-dialog.ts";
 import "../styles/rewind.css";
 
@@ -54,14 +57,22 @@ export function RewindDialog(props: {
   store: TranscriptStore;
   blockId: string;
   onClose(): void;
+  /* retry and edit: their own words, a preview already read, and a send */
+  copy?: RewindCopy;
+  prepared?: PreparedRewind;
+  onRewound?(reply: RewindReply): void;
 }): ReactElement {
-  const state = useRewindDialog(props.store, props.blockId, props.onClose);
+  const copy = props.copy ?? REWIND_COPY;
+  const state = useRewindDialog(props.store, props.blockId, props.onClose, {
+    prepared: props.prepared,
+    onRewound: props.onRewound,
+  });
   const { preview, choices } = state;
   const working = state.submit.kind === "working";
   const pick = (mode: RewindMode) => () => state.run(mode);
 
   return (
-    <ModalDialog title="Rewind to here" onClose={props.onClose}>
+    <ModalDialog title={copy.title} onClose={props.onClose}>
       <div className="rewind-dialog">
         {state.loading && <p role="status">Checking what can go back…</p>}
         {state.error !== null && (
@@ -74,10 +85,7 @@ export function RewindDialog(props: {
         )}
         {preview && choices && (
           <>
-            <p className="rewind-summary">
-              {turnCount(preview.turns)} will fold away. The agent goes on from the chat as it was
-              before this message, and the message comes back in the composer.
-            </p>
+            <p className="rewind-summary">{copy.summary(preview.turns)}</p>
             {preview.files.state === "available" && preview.files.files.length > 0 && (
               <RewindFilesList
                 files={preview.files.files}
@@ -107,20 +115,20 @@ export function RewindDialog(props: {
                 />
               )}
               <ChoiceButton
-                label="Rewind chat only"
+                label={copy.chatOnly}
                 choice={choices.chatOnly}
                 busy={working || state.blocked !== null}
                 onPick={pick("chat_only")}
               />
               <ChoiceButton
-                label="Rewind chat and files"
+                label={copy.chatAndFiles}
                 choice={choices.chatAndFiles}
                 primary
                 busy={working || state.blocked !== null}
                 onPick={pick("chat_and_files")}
               />
             </div>
-            {working && <p role="status">Rewinding…</p>}
+            {working && <p role="status">{copy.working}</p>}
             {state.submit.kind === "failed" && <p role="alert">{state.submit.message}</p>}
           </>
         )}

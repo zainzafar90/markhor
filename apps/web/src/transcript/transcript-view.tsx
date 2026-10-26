@@ -1,6 +1,7 @@
 import { useMemo, type ReactElement } from "react";
 
 import { ApprovalChip } from "../approvals/approval-chip.tsx";
+import { UnsentResend } from "../retry-edit/unsent-resend.tsx";
 import { PendingSends } from "../send/pending-sends.tsx";
 import { FindBar } from "../find/find-bar.tsx";
 import type { FindStore } from "../find/find-types.ts";
@@ -170,6 +171,7 @@ export function TranscriptView(props: {
             awaiting={awaiting}
           />
           <PendingSends store={store} />
+          <UnsentResend store={store} />
           <ApprovalChip store={store} rows={rows} viewport={viewport} virtualizer={virtualizer} />
           {phase.kind === "ready" && phase.window === "history" && (
             <div className="history-newer">
