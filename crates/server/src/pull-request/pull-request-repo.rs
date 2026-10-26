@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use crate::git::remote_url::path_on_github;
 use crate::git::repo::git;
 use crate::op_error::OpError;
 
@@ -29,33 +30,6 @@ pub fn repo_ok(repo: &str) -> bool {
 
     repo.split_once('/')
         .is_some_and(|(owner, name)| plain(owner) && plain(name))
-}
-
-/* the path after an exact github.com host, or none */
-fn path_on_github(url: &str) -> Option<&str> {
-    let on_github = |authority: &str| {
-        authority
-            .rsplit('@')
-            .next()
-            .is_some_and(|host| host.eq_ignore_ascii_case("github.com"))
-    };
-
-    if let Some(rest) = url
-        .strip_prefix("https://")
-        .or_else(|| url.strip_prefix("ssh://"))
-    {
-        let (authority, path) = rest.split_once('/')?;
-
-        return on_github(authority).then_some(path);
-    }
-
-    if url.contains("://") {
-        return None;
-    }
-
-    let (authority, path) = url.split_once(':')?;
-
-    on_github(authority).then(|| path.trim_start_matches('/'))
 }
 
 /* owner/name from a github.com remote url, in any usual spelling */
