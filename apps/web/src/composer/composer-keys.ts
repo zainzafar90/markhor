@@ -30,6 +30,11 @@ export type KeyContext = {
   canRecall(direction: "back" | "forward"): boolean;
 };
 
+/* steer instead of queue, or back */
+export function isModEnter(input: KeyInput): boolean {
+  return input.key === "Enter" && !input.shift && !input.alt && (input.meta || input.ctrl);
+}
+
 function menuIntent(input: KeyInput, plain: boolean): KeyIntent {
   if (input.key === "Escape") {
     return "menu-close";
@@ -80,8 +85,7 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
     return "stash";
   }
 
-  /* Mod+Enter: steer instead of queue, or back */
-  if (input.key === "Enter" && !input.shift && !input.alt && (input.meta || input.ctrl)) {
+  if (isModEnter(input)) {
     return "send-other";
   }
 
