@@ -9,11 +9,12 @@ use crate::adapter_select::Adapters;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
 use crate::dispatch::active_runs::ActiveRuns;
+use crate::dispatch::claim::{claim_command, fail_unidentified};
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
 use crate::dispatch::run::run_claimed;
 use crate::op_error::OpError;
-use crate::queue::claim::{claim_next, ready_conversations};
+use crate::queue::claim::ready_conversations;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
 
@@ -73,20 +74,20 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
 
         let run_id = RunId::new_v7();
         let interrupt = ctx.active_runs.register(run_id);
-        let claim = async {
-            if ctx.recovering.holds(conversation_id) {
-                return Ok(None);
+        let claim = claim_command(ctx, conversation_id, run_id);
+        let claimed = match ctx.folder_locks.claim_unless_held(&folder, claim).await {
+            Ok(Some(claimed)) => claimed,
+            Ok(None) => {
+                /* a git action holds the folder; its release wakes us */
+                ctx.active_runs.remove(run_id);
+
+                continue;
             }
+            Err(error) => {
+                fail_unidentified(ctx, conversation_id, run_id, error).await?;
 
-            ctx.store
-                .write(move |tx| claim_next(tx, conversation_id, run_id))
-                .await
-        };
-        let Some(claimed) = ctx.folder_locks.claim_unless_held(&folder, claim).await else {
-            /* a git action holds the folder; its release wakes us */
-            ctx.active_runs.remove(run_id);
-
-            continue;
+                continue;
+            }
         };
 
         ctx.barriers.reach(Point::AfterClaimAdmission).await;

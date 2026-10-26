@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, TurnRequest};
 use zenro_contract::ids::ConversationId;
@@ -25,6 +26,11 @@ impl FakeAdapter {
     /* stands in for parked background work */
     pub fn mark_warm_busy(&self, conversation_id: ConversationId, busy: bool) {
         mark_busy(&self.parking, conversation_id, busy);
+    }
+
+    /* every later release never settles */
+    pub fn hang_releases(&self) {
+        self.release_hangs.store(true, Ordering::SeqCst);
     }
 
     pub fn decisions(&self) -> Vec<ApprovalDecision> {

@@ -48,12 +48,15 @@ pub async fn status_reply(
     let dir = chat.folder();
     let facts = read_status(&dir).await?;
     let remote = match &facts.branch {
-        Some(branch) => push_remote(&dir, branch).await.ok().flatten(),
+        Some(branch) => push_remote(&dir, branch).await?,
         None => None,
     };
     let default = default_branch(&dir, remote.as_deref()).await?;
     let base_branch = base_of(chat, &facts, default.as_deref());
     let unpushed = unpushed_count(&dir, &facts, &base_branch).await;
+    let pr = parts
+        .pr
+        .or_else(|| recorded_pr(chat, facts.branch.as_deref()));
 
     Ok(GitStatusReply {
         environment_id,
@@ -73,7 +76,7 @@ pub async fn status_reply(
         files: facts.files,
         files_truncated: usize::try_from(facts.changed)
             .is_ok_and(|n| n > zenro_contract::git_status::STATUS_FILE_CAP),
-        pr: parts.pr.or_else(|| recorded_pr(chat)),
+        pr,
         pr_unavailable: parts.pr_unavailable,
         fetch: parts.fetch,
     })
@@ -112,8 +115,11 @@ async fn unpushed_count(dir: &Path, facts: &StatusFacts, base: &str) -> Option<u
     }
 }
 
-fn recorded_pr(chat: &Chat) -> Option<PrSummary> {
-    let worktree = chat.worktree.as_ref()?;
+fn recorded_pr(chat: &Chat, branch: Option<&str>) -> Option<PrSummary> {
+    let worktree = chat
+        .worktree
+        .as_ref()
+        .filter(|row| Some(row.branch.as_str()) == branch)?;
 
     Some(PrSummary {
         number: worktree.pr_number?,

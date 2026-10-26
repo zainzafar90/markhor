@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use zenro_contract::adapter::{AdapterError, TurnRequest};
 use zenro_contract::ids::ConversationId;
@@ -69,8 +70,13 @@ pub fn claim_child(
 /* taken now; the child stops off the runtime */
 pub fn release_parked(
     parking: &Parking<FakeParked>,
+    hangs: &AtomicBool,
     conversation_id: ConversationId,
 ) -> WarmRelease {
+    if hangs.load(Ordering::SeqCst) {
+        return Box::pin(std::future::pending());
+    }
+
     let parked = parking.take(conversation_id);
 
     Box::pin(async move {

@@ -7,6 +7,7 @@ use std::time::Duration;
 use tokio::sync::{Mutex as AsyncMutex, Notify};
 use zenro_contract::reply::ErrorCode;
 
+use crate::dispatch::folder_identity::folder_identity;
 use crate::dispatch::folder_run_active::shares_folder;
 use crate::op_error::OpError;
 
@@ -24,6 +25,12 @@ pub struct FolderGuard {
     folder: String,
 }
 
+impl FolderGuard {
+    pub fn folder(&self) -> &Path {
+        Path::new(&self.folder)
+    }
+}
+
 impl FolderLocks {
     pub fn new(scheduler: Arc<Notify>) -> Arc<Self> {
         Arc::new(Self {
@@ -35,7 +42,14 @@ impl FolderLocks {
     }
 
     /* waits for the holder; None when it outlasts `wait` */
-    pub async fn acquire(self: &Arc<Self>, folder: &str, wait: Duration) -> Option<FolderGuard> {
+    pub async fn acquire(
+        self: &Arc<Self>,
+        folder: &str,
+        wait: Duration,
+    ) -> Result<Option<FolderGuard>, OpError> {
+        let folder = folder_identity(Path::new(folder))?
+            .to_string_lossy()
+            .into_owned();
         let deadline = tokio::time::Instant::now() + wait;
 
         loop {
@@ -51,19 +65,19 @@ impl FolderLocks {
 
                 if !held
                     .iter()
-                    .any(|path| shares_folder(Path::new(path), Path::new(folder)))
+                    .any(|path| shares_folder(Path::new(path), Path::new(&folder)))
                 {
                     held.insert(folder.to_owned());
 
-                    return Some(FolderGuard {
+                    return Ok(Some(FolderGuard {
                         locks: self.clone(),
                         folder: folder.to_owned(),
-                    });
+                    }));
                 }
             }
 
             if tokio::time::timeout_at(deadline, notified).await.is_err() {
-                return None;
+                return Ok(None);
             }
         }
     }
@@ -73,7 +87,7 @@ impl FolderLocks {
         folder: &str,
         wait: Duration,
     ) -> Result<FolderGuard, OpError> {
-        self.acquire(folder, wait).await.ok_or_else(|| {
+        self.acquire(folder, wait).await?.ok_or_else(|| {
             OpError::rejected(ErrorCode::GitBusy, "another operation holds this folder")
         })
     }
@@ -83,18 +97,19 @@ impl FolderLocks {
         &self,
         folder: &str,
         claim: impl Future<Output = T>,
-    ) -> Option<T> {
+    ) -> Result<Option<T>, OpError> {
+        let folder = folder_identity(Path::new(folder))?;
         let _turn = self.gate.lock().await;
 
         if self
             .lock()
             .iter()
-            .any(|path| shares_folder(Path::new(path), Path::new(folder)))
+            .any(|path| shares_folder(Path::new(path), &folder))
         {
-            return None;
+            return Ok(None);
         }
 
-        Some(claim.await)
+        Ok(Some(claim.await))
     }
 
     /* takes its turn with claims; held folders ignored */

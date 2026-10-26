@@ -1,5 +1,6 @@
 use std::collections::VecDeque;
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use tokio::sync::{mpsc, oneshot, watch};
@@ -34,6 +35,7 @@ pub struct FakeAdapter {
     /* per start: did it reuse a parked turn */
     pub(crate) warm_starts: Mutex<Vec<bool>>,
     pub(crate) parking: Arc<Parking<FakeParked>>,
+    pub(crate) release_hangs: AtomicBool,
     pub(crate) decisions: Arc<Mutex<Vec<ApprovalDecision>>>,
     pub(crate) answers: Arc<Mutex<Vec<QuestionAnswer>>>,
     pub(crate) reconciles: Mutex<Vec<ReconcileRequest>>,
@@ -63,6 +65,7 @@ impl FakeAdapter {
             starts: Mutex::new(Vec::new()),
             warm_starts: Mutex::new(Vec::new()),
             parking: Arc::default(),
+            release_hangs: AtomicBool::new(false),
             decisions: Arc::new(Mutex::new(Vec::new())),
             answers: Arc::new(Mutex::new(Vec::new())),
             reconciles: Mutex::new(Vec::new()),
@@ -162,7 +165,7 @@ impl Adapter for FakeAdapter {
     }
 
     fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {
-        release_parked(&self.parking, conversation_id)
+        release_parked(&self.parking, &self.release_hangs, conversation_id)
     }
 
     fn warm_chats(&self) -> Vec<ConversationId> {

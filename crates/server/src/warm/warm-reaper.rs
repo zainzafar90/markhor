@@ -56,4 +56,4 @@ impl WarmChats {
 
 #[cfg(test)]
 #[path = "warm-reaper-tests.rs"]
-mod tests;
+pub(super) mod tests;
