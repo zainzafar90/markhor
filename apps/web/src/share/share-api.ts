@@ -1,4 +1,4 @@
-import { chatPath, json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import {
   readShareExport,
@@ -18,24 +18,19 @@ export type ShareApi = {
 
 /* a GET: never spends the write limit */
 export function shareQuery(request: ShareRequest): string {
-  const params = new URLSearchParams({ format: request.format });
+  const { from_ordinal: from, to_ordinal: to } = request;
+  const include = Object.fromEntries(
+    Object.entries(request.include).map(([key, value]) => [key, String(value)]),
+  );
 
-  if (request.from_ordinal !== undefined) {
-    params.set("from_ordinal", String(request.from_ordinal));
-  }
-
-  if (request.to_ordinal !== undefined) {
-    params.set("to_ordinal", String(request.to_ordinal));
-  }
-
-  for (const [key, value] of Object.entries(request.include)) {
-    params.set(key, String(value));
-  }
-
-  params.set("utc_offset_minutes", String(request.utc_offset_minutes));
-  params.set("preview", String(request.preview));
-
-  return params.toString();
+  return queryString({
+    format: request.format,
+    from_ordinal: from === undefined ? null : String(from),
+    to_ordinal: to === undefined ? null : String(to),
+    ...include,
+    utc_offset_minutes: String(request.utc_offset_minutes),
+    preview: String(request.preview),
+  });
 }
 
 export function createHttpShareApi(call: HttpCall): ShareApi {
@@ -43,7 +38,7 @@ export function createHttpShareApi(call: HttpCall): ShareApi {
     exportChat: (conversationId, request, signal) =>
       call(
         "GET",
-        `${chatPath(conversationId, "share")}?${shareQuery(request)}`,
+        `${chatPath(conversationId, "share")}${shareQuery(request)}`,
         json(readShareExport),
         undefined,
         EXPORT_TIMEOUT_MS,
