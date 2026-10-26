@@ -34,13 +34,14 @@ export type PrsResult = {
   rssGrowthKib: number;
 };
 
-async function callCount(gh: FakeGh): Promise<number> {
+export async function callCount(gh: FakeGh): Promise<number> {
   const text = await readFile(join(gh.state, "calls.log"), "utf8").catch(() => "");
 
   return text.split("\n").filter((line) => line.length > 0).length;
 }
 
-async function seedRepo(dir: string): Promise<string> {
+/* gh names the repo from this remote */
+export async function seedRepo(dir: string): Promise<string> {
   const git = (args: string[]) =>
     run("git", [
       "-C",
@@ -55,13 +56,14 @@ async function seedRepo(dir: string): Promise<string> {
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, "README.md"), "bench\n");
   await git(["init", "-q", "-b", "main"]);
+  await git(["remote", "add", "origin", "https://github.com/zain/site.git"]);
   await git(["add", "-A"]);
   await git(["commit", "-q", "-m", "seed"]);
 
   return dir;
 }
 
-async function openProject(server: ZenroServer, repo: string): Promise<string> {
+export async function openProject(server: ZenroServer, repo: string): Promise<string> {
   const id = uuidV7();
 
   await call(server, "POST", "/v1/projects/open", {
