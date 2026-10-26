@@ -157,6 +157,7 @@ async fn every_event_fixture_type_is_emitted_with_the_same_shape() {
     support::controls_flow::controls_flow(&client, &adapter).await;
     support::steer::steer_flow(&client, &adapter).await;
     support::rewind::rewind_flow(&client, &adapter).await;
+    support::handoff::handoff_flow(&client).await;
     support::import::import_flow(&client, &adapter, &support::workspace::home(&server)).await;
     support::file_save::save_flow(&client, &support::workspace::home(&server)).await;
     support::mcp_flow::mcp_flow(&client, &adapter, &support::workspace::home(&server)).await;

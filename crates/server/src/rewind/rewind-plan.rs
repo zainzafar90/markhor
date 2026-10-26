@@ -1,11 +1,13 @@
 use rusqlite::{Connection, params};
 use zenro_contract::adapter::{CutError, CutQuery, SessionCut};
+use zenro_contract::handoff::AgentSwitched;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{BlockId, ConversationId, NativeSessionId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::session_cut::StoredCut;
 
 use crate::command::receipt::parse_harness;
+use crate::handoff::rewind::{Back, back_to, divider_floor};
 use crate::op_error::OpError;
 use crate::rewind::cut::read_cut;
 use crate::rewind::service::Rewinds;
@@ -24,10 +26,13 @@ pub struct Facts {
     pub session: Option<NativeSessionId>,
     pub pending: Option<StoredCut>,
     pub last_shown: u64,
+    pub back: Back,
+    pub floor: u64,
 }
 
 pub enum CutPlan {
     Ready(StoredCut),
+    Untouched,
     Unavailable(String),
 }
 
@@ -44,23 +49,47 @@ pub fn read_facts(
         .transpose()?
         .flatten();
     let first_turn = previous.is_none() && !carries_history(conn, chat)?;
+    let floor = divider_floor(conn, chat, turn.run_id, turn.ordinal)?;
+    let back = back_to(conn, chat, previous.as_ref(), floor)?;
     let (harness, cwd, resume): (String, String, Option<String>) = conn.query_row(
         "SELECT harness, cwd, resume_session_id FROM conversations WHERE conversation_id = ?1",
         params![chat.to_string()],
         |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
     )?;
+    let (harness, resume) = match &back {
+        Back::To { switched, .. } => (
+            switched.agent.harness,
+            switched
+                .session
+                .resume_session_id
+                .as_ref()
+                .map(|id| id.0.clone()),
+        ),
+        _ => (parse_harness(&harness)?, resume),
+    };
 
     Ok(Facts {
         turns: turns_from(conn, chat, turn.ordinal)?,
         turn,
         previous_ref,
         first_turn,
-        harness: parse_harness(&harness)?,
+        harness,
         cwd,
         session: resume.map(NativeSessionId),
         pending: read_cut(conn, chat)?,
         last_shown: last_shown_ordinal(conn, chat)?,
+        back,
+        floor,
     })
+}
+
+impl Facts {
+    pub fn switch_back(&self) -> Option<Box<AgentSwitched>> {
+        match &self.back {
+            Back::To { switched, .. } => Some(switched.clone()),
+            Back::Stay | Back::Blocked(_) => None,
+        }
+    }
 }
 
 pub fn stale(facts: &Facts, expected: u64) -> Result<(), OpError> {
@@ -76,6 +105,10 @@ pub fn stale(facts: &Facts, expected: u64) -> Result<(), OpError> {
 
 /* the session the shown turns live in now */
 fn source_session(facts: &Facts) -> Option<NativeSessionId> {
+    if matches!(facts.back, Back::To { .. }) {
+        return facts.session.clone();
+    }
+
     match &facts.pending {
         Some(StoredCut::Fork {
             source_session_id, ..
@@ -89,6 +122,14 @@ fn fresh_session() -> NativeSessionId {
 }
 
 pub async fn plan_cut(rewinds: &Rewinds, facts: &Facts) -> CutPlan {
+    if let Back::Blocked(reason) = &facts.back {
+        return CutPlan::Unavailable(reason.clone());
+    }
+
+    if matches!(facts.back, Back::To { unseen: true, .. }) && facts.pending.is_none() {
+        return CutPlan::Untouched;
+    }
+
     if facts.first_turn {
         return CutPlan::Ready(StoredCut::Fresh {
             new_session_id: fresh_session(),

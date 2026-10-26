@@ -7,7 +7,7 @@ use zenro_contract::ids::ConversationId;
 use crate::support::client::Client;
 use crate::support::recovery::database;
 
-const TABLES: [&str; 12] = [
+const TABLES: [&str; 13] = [
     "SELECT * FROM command_states ORDER BY command_id",
     "SELECT * FROM approvals ORDER BY approval_id",
     "SELECT * FROM questions ORDER BY question_id",
@@ -20,6 +20,7 @@ const TABLES: [&str; 12] = [
     "SELECT * FROM usage_limits ORDER BY harness",
     "SELECT * FROM imported_sessions ORDER BY conversation_id",
     "SELECT * FROM todo_lists ORDER BY conversation_id",
+    "SELECT * FROM chat_sessions ORDER BY conversation_id, harness, acp_agent",
 ];
 
 /* everything a reader can see, plus raw projections */

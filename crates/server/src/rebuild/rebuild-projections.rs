@@ -3,6 +3,7 @@ use std::path::Path;
 use rusqlite::{Connection, TransactionBehavior};
 use zenro_contract::event::EventEnvelope;
 
+use crate::handoff::replay::HANDOFF_RESET;
 use crate::op_error::OpError;
 use crate::rebuild::event::replay_event;
 use crate::rebuild::state::apply_dispatches;
@@ -56,6 +57,7 @@ fn rebuild(conn: &mut Connection) -> Result<RebuildReport, OpError> {
     tx.execute_batch(RESET)?;
     tx.execute_batch(WORKSPACE_RESET)?;
     tx.execute_batch(REWIND_RESET)?;
+    tx.execute_batch(HANDOFF_RESET)?;
 
     let events = replay_journal(&tx)?;
 

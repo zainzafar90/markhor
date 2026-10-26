@@ -2,6 +2,8 @@
 pub mod claim;
 #[path = "queue-edit.rs"]
 pub mod edit;
+#[path = "queue-ready.rs"]
+pub mod ready;
 #[path = "queue-move.rs"]
 pub mod reorder;
 #[path = "queue-resume.rs"]

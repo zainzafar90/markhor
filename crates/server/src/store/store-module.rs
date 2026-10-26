@@ -34,6 +34,8 @@ pub mod schema_checkpoints;
 pub mod schema_controls;
 #[path = "store-schema-groups.rs"]
 pub mod schema_groups;
+#[path = "store-schema-handoff.rs"]
+pub mod schema_handoff;
 #[path = "store-schema-harness.rs"]
 pub mod schema_harness;
 #[path = "store-schema-import.rs"]

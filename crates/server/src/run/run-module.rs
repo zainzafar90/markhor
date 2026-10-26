@@ -4,6 +4,8 @@ pub mod boot;
 pub mod coalesce;
 #[path = "run-context.rs"]
 pub mod context;
+#[path = "run-end-status.rs"]
+pub mod end_status;
 #[path = "run-input.rs"]
 pub mod input;
 #[path = "run-notice.rs"]

@@ -8,6 +8,7 @@ use crate::http::checkpoint_routes::checkpoint_router;
 use crate::http::fan_out_routes::fan_out_router;
 use crate::http::file_routes::file_router;
 use crate::http::git_routes::git_router;
+use crate::http::handoff_routes::handoff_router;
 use crate::http::preview_routes::preview_router;
 use crate::http::project_search_routes::project_search_router;
 use crate::http::pull_request_routes::pull_request_router;
@@ -39,4 +40,5 @@ pub fn feature_router(app: Arc<App>) -> Router<Arc<App>> {
         .merge(preview_router())
         .merge(agent_tools_router())
         .merge(share_router())
+        .merge(handoff_router())
 }

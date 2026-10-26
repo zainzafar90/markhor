@@ -65,6 +65,7 @@ const SKIPPED = new Set<string>([
   "run.dispatch_unknown",
   "run.reconciled",
   "run.compacted",
+  "run.handoff",
   "conversation.message_imported",
   "command.promoted",
   "conversation.parked_reply",

@@ -6,6 +6,7 @@ use zenro_contract::share::{ShareItem, ShareRequest};
 
 use crate::op_error::OpError;
 use crate::share::options::check_request;
+use crate::share::read::agent_label;
 use crate::share::select::selected;
 use crate::share::time::local_time;
 use crate::share::tool_line::{ToolStep, tool_line};
@@ -91,6 +92,14 @@ fn notice_item(block: &Block) -> Option<ShareItem> {
         BlockKind::Notice { text } => text.clone(),
         BlockKind::Compaction { .. } => "Context compacted".to_owned(),
         BlockKind::ForkSeam { source_title, .. } => format!("Forked from {source_title}"),
+        BlockKind::AgentSwitch { facts } => {
+            let who = facts
+                .acp_agent
+                .as_ref()
+                .map_or_else(|| agent_label(facts.agent).to_owned(), |id| id.to_string());
+
+            format!("Switched to {who} · {}", facts.model)
+        }
         BlockKind::RunStatus {
             error: Some(error), ..
         } => format!("Run failed: {}", cut(error, MAX_ERROR_CHARS)),

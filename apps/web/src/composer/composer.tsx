@@ -13,6 +13,8 @@ import { FanOutContext } from "../fan-out/fan-out-context.tsx";
 import { FanOutStrip } from "../fan-out/fan-out-strip.tsx";
 import { useFanOut } from "../fan-out/use-fan-out.ts";
 import { DictationMic } from "../dictation/dictation-mic.tsx";
+import { HandoffChip } from "../handoff/handoff-chip.tsx";
+import { useComposerHandoff } from "../handoff/use-composer-handoff.ts";
 import { openModelPicker } from "../models/model-picker.tsx";
 import { useChatModel } from "../models/use-chat-model.ts";
 import type { ChatWorkspace } from "../shell/chat-workspace.ts";
@@ -62,8 +64,10 @@ export function Composer(props: {
     controls,
     summary: props.workspace.summary,
   });
+  const handoff = useComposerHandoff(props.store, props.workspace.summary);
   const submit = useComposerSubmit({
     store: props.store,
+    blocked: handoff.refusal,
     harness: props.harness,
     draft,
     model: chat.send,
@@ -79,7 +83,7 @@ export function Composer(props: {
   });
   const { bindings } = useShortcutBindings();
   const settingError = firstFailure([chat, controls.effort, controls.mode, controls.plan]);
-  const shownError = submit.error ?? settingError;
+  const shownError = submit.error ?? settingError ?? handoff.agent.failure;
   const onKeyDown = composerKeyDown({
     draft,
     menu,
@@ -117,6 +121,7 @@ export function Composer(props: {
         onMouseDown={focusInput}
         {...intake.drop}
       >
+        <HandoffChip chip={handoff.chip} />
         <ComposerContext conversationId={props.conversationId} workspace={props.workspace} />
         <ReplyCommentTray conversationId={props.conversationId} />
         <FanOutStrip />
@@ -180,6 +185,7 @@ export function Composer(props: {
           history={history}
           stash={stash}
           submit={submit}
+          handoff={handoff}
           running={activeRunId !== null}
           onFiles={intake.add}
           onNotice={intake.notify}

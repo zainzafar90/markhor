@@ -3,19 +3,17 @@ use std::sync::Arc;
 use tokio::sync::watch;
 use zenro_adapter_fake::Point;
 use zenro_contract::adapter::TurnRequest;
-use zenro_contract::context_window::is_compact_command;
 use zenro_contract::event::RunEndStatus;
 use zenro_contract::run_end::EndReason;
 
+use crate::dispatch::input::{Input, prepare_input};
 use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::pump_events;
-use crate::dispatch::references::turn_input;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::mcp::attach::turn_spawn;
 use crate::op_error::OpError;
 use crate::process::own::current_identity;
 use crate::queue::claim::Claim;
-use crate::run::input::record_sent_text;
 use crate::run::record::{RunOutcome, RunScope, record_end};
 use crate::warm::policy::WarmFingerprint;
 
@@ -53,7 +51,7 @@ pub async fn run_claimed(ctx: Arc<Dispatcher>, claim: Claim, interrupt: watch::R
 /* dispatch step 2: start the turn */
 async fn drive(
     ctx: &Arc<Dispatcher>,
-    claim: Claim,
+    mut claim: Claim,
     scope: &RunScope,
     interrupt: watch::Receiver<bool>,
 ) -> Result<(), OpError> {
@@ -68,31 +66,11 @@ async fn drive(
         return finish(ctx, scope, outcome).await;
     }
 
-    if is_compact_command(&claim.text) && !claim.resume {
-        let outcome = ended(
-            RunEndStatus::Failed,
-            "Nothing to compact: the agent has no session yet.".to_owned(),
-        );
-
-        return finish(ctx, scope, outcome).await;
-    }
-
-    let (text, references, images) = match turn_input(&ctx.store, &ctx.attachments, &claim).await {
-        Ok(input) => input,
-        Err(error) => {
-            let outcome = ended(
-                RunEndStatus::Failed,
-                format!("could not prepare the turn input: {error}"),
-            );
-
-            return finish(ctx, scope, outcome).await;
-        }
+    let (text, references, images) = match prepare_input(ctx, scope, &mut claim).await? {
+        Input::Ready(input) => input,
+        Input::Stop(outcome) => return finish(ctx, scope, outcome).await,
     };
-    let (run_id, sent) = (claim.run_id, text.clone());
 
-    ctx.store
-        .write(move |tx| record_sent_text(tx, run_id, &sent))
-        .await?;
     ctx.checkpoints.capture_start(scope, &claim.cwd).await;
 
     let conversation_id = claim.conversation_id;

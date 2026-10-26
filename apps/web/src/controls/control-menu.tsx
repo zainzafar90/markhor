@@ -5,6 +5,7 @@ import { Menu, type MenuItem } from "../ui/menu.tsx";
 
 /* a small footer trigger that opens a radio menu */
 export function ControlMenu(props: {
+  id?: string;
   label: string;
   shown: string;
   spoken?: string;
@@ -28,6 +29,7 @@ export function ControlMenu(props: {
     <>
       <button
         ref={trigger}
+        id={props.id}
         type="button"
         className="control-trigger"
         aria-haspopup="menu"

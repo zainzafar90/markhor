@@ -7,6 +7,7 @@ import {
   diffKey,
   envRootKey,
   familyKey,
+  handoffKey,
   rewindStateKey,
   timelineKey,
   timelineTurnsKey,
@@ -50,6 +51,8 @@ const REWIND_EVENTS = new Set<ZenroEvent["type"]>([
   "conversation.rewound",
   "conversation.rewind_undone",
 ]);
+
+const HANDOFF_EVENTS = new Set<ZenroEvent["type"]>(["conversation.agent_switched", "run.handoff"]);
 
 /* a turn parks or takes a warm agent */
 const WARM_EVENTS = new Set<ZenroEvent["type"]>([
@@ -119,6 +122,10 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
       diffKey(envKey, event.conversation_id),
       timelineKey(envKey, event.conversation_id),
     );
+  }
+
+  if (HANDOFF_EVENTS.has(event.type) && event.conversation_id !== null) {
+    keys.push(handoffKey(envKey, event.conversation_id));
   }
 
   /* a started turn seals the undo */

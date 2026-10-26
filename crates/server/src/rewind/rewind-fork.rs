@@ -7,6 +7,7 @@ use zenro_contract::write::CreateConversation;
 
 use crate::conversation::create::{Stored, chat_event, insert, reply};
 use crate::conversation::existing::find_existing;
+use crate::handoff::rewind_fork::{fork_agent, set_controls};
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::rewind::cut::write_cut;
@@ -94,7 +95,11 @@ fn create_fork(
     require_fork_turn(tx, &turn_at(tx, chat, &source.facts.turn.block_id)?)?;
 
     let at = now(tx)?;
-    let stored = fork_stored(tx, chat)?;
+    let mut stored = fork_stored(tx, chat)?;
+    let carried = match &source.agent {
+        Some(agent) => Some(fork_agent(tx, chat, &mut stored, agent)?),
+        None => None,
+    };
     let create = CreateConversation {
         conversation_id: new_chat,
         title: None,
@@ -108,6 +113,10 @@ fn create_fork(
 
     insert(tx, meta, &create, &stored, &at)?;
     copy_controls(tx, chat, new_chat)?;
+
+    if let Some(controls) = &carried {
+        set_controls(tx, new_chat, controls)?;
+    }
 
     let mut forked = Forked {
         source_conversation_id: chat,
