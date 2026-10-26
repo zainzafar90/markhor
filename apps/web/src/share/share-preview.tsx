@@ -2,8 +2,9 @@ import { useMemo, type ReactElement } from "react";
 
 import { formatBytes } from "../attachments/attachment-limits.ts";
 import type { ShareExport, ShareFormat } from "../contract/share-contract.ts";
-import { buildShareFile } from "./share-file.ts";
-import type { ShareTheme } from "./share-html.ts";
+import { buildShareFile, type HtmlRenderer } from "./share-file.ts";
+import type { ShareTheme } from "./share-html-style.ts";
+import type { RendererState } from "./use-html-renderer.ts";
 import type { ShareView } from "./use-share-export.ts";
 
 const MARK = "[redacted]";
@@ -49,10 +50,14 @@ function ReadyPreview(props: {
   result: ShareExport;
   format: ShareFormat;
   theme: ShareTheme | null;
+  html: HtmlRenderer | null;
   stale: boolean;
 }): ReactElement {
-  const { result, format, theme } = props;
-  const built = useMemo(() => buildShareFile(result, format, theme), [result, format, theme]);
+  const { result, format, theme, html } = props;
+  const built = useMemo(
+    () => buildShareFile(result, format, theme, html),
+    [result, format, theme, html],
+  );
   const size =
     built.kind === "ok" ? formatBytes(new TextEncoder().encode(built.file.text).length) : null;
   const cut = turnsLine(result);
@@ -87,8 +92,12 @@ function ReadyPreview(props: {
   );
 }
 
-export function SharePreview(props: { view: ShareView; theme: ShareTheme | null }): ReactElement {
-  const { view } = props;
+export function SharePreview(props: {
+  view: ShareView;
+  theme: ShareTheme | null;
+  renderer: RendererState;
+}): ReactElement {
+  const { view, renderer } = props;
 
   if (view.kind === "failed") {
     return (
@@ -108,12 +117,30 @@ export function SharePreview(props: { view: ShareView; theme: ShareTheme | null 
     );
   }
 
+  if (renderer.kind === "failed") {
+    return (
+      <p className="form-error" role="alert">
+        {renderer.message}
+      </p>
+    );
+  }
+
+  /* the page builder loads the first time HTML is asked for */
+  if (result.body.kind === "items" && renderer.kind === "idle") {
+    return (
+      <p className="share-note" role="status">
+        Preparing the preview…
+      </p>
+    );
+  }
+
   /* a preview shows the format it was built in, even while the next loads */
   return (
     <ReadyPreview
       result={result}
       format={result.body.kind === "items" ? "html" : "markdown"}
       theme={props.theme}
+      html={renderer.kind === "ready" ? renderer.render : null}
       stale={view.kind === "loading"}
     />
   );

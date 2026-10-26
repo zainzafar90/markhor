@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { ShareExport } from "../contract/share-contract.ts";
 import { buildShareFile, shareFileName } from "./share-file.ts";
-import type { ShareTheme } from "./share-html.ts";
+import { renderShareHtml, type ShareTheme } from "./share-html.ts";
 
 const THEME: ShareTheme = {
   bg: "#000000",
@@ -30,7 +30,12 @@ function exported(body: ShareExport["body"]): ShareExport {
 }
 
 test("a Markdown export is the server's text, untouched", () => {
-  const built = buildShareFile(exported({ kind: "markdown", text: "# Fix\n" }), "markdown", null);
+  const built = buildShareFile(
+    exported({ kind: "markdown", text: "# Fix\n" }),
+    "markdown",
+    null,
+    null,
+  );
 
   assert.deepEqual(built, {
     kind: "ok",
@@ -43,6 +48,7 @@ test("an HTML export is built from the items with the pages theme", () => {
     exported({ kind: "items", items: [{ kind: "reply", text: "hi" }] }),
     "html",
     THEME,
+    renderShareHtml,
   );
 
   assert.equal(built.kind, "ok");
@@ -51,7 +57,12 @@ test("an HTML export is built from the items with the pages theme", () => {
 });
 
 test("an HTML export without a readable theme fails instead of guessing colours", () => {
-  const built = buildShareFile(exported({ kind: "items", items: [] }), "html", null);
+  const built = buildShareFile(
+    exported({ kind: "items", items: [] }),
+    "html",
+    null,
+    renderShareHtml,
+  );
 
   assert.deepEqual(built, { kind: "failed", reason: "The page's colours could not be read." });
 });
@@ -59,9 +70,9 @@ test("an HTML export without a readable theme fails instead of guessing colours"
 test("a reply in the other format than asked fails instead of being converted", () => {
   const markdown = exported({ kind: "markdown", text: "x" });
 
-  assert.equal(buildShareFile(markdown, "html", THEME).kind, "failed");
+  assert.equal(buildShareFile(markdown, "html", THEME, renderShareHtml).kind, "failed");
   assert.equal(
-    buildShareFile(exported({ kind: "items", items: [] }), "markdown", null).kind,
+    buildShareFile(exported({ kind: "items", items: [] }), "markdown", null, null).kind,
     "failed",
   );
 });
@@ -71,4 +82,10 @@ test("a file name is a plain slug of the title", () => {
   assert.equal(shareFileName("   ", "html"), "chat.html");
   assert.equal(shareFileName("é ü 日本", "html"), "chat.html");
   assert.equal(shareFileName("a".repeat(200), "markdown").length, 63);
+});
+
+test("an HTML export before the page builder has loaded says so", () => {
+  const built = buildShareFile(exported({ kind: "items", items: [] }), "html", THEME, null);
+
+  assert.deepEqual(built, { kind: "failed", reason: "The page builder has not loaded." });
 });

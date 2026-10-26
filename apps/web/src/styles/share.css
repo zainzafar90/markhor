@@ -56,7 +56,7 @@
 .share-text,
 .share-frame {
   width: 100%;
-  height: min(40dvh, 320px);
+  height: min(26dvh, 220px);
   margin: 0;
   border: var(--hairline) solid var(--border-strong);
   border-radius: var(--radius-sm);
