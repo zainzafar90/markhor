@@ -6,14 +6,12 @@ use crate::agent_cli::spec::CliSpec;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Located {
-    /* the path the adapter would run */
     OnPath(PathBuf),
-    /* in a usual folder the server's PATH lacks; never used */
+    /* reported only; never run */
     OffPath(PathBuf),
     Missing,
 }
 
-/* the adapter's lookup first: the override, else PATH */
 pub fn locate(spec: &CliSpec, config: &AgentCliConfig) -> Located {
     let wanted = config
         .overrides

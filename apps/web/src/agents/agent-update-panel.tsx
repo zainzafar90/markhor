@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import type { AgentUpdateView } from "../contract/agent-cli-contract.ts";
 import { updateLine } from "./agent-card-model.ts";
 
-/* the last 32 KiB of the updater's own words, newest at the bottom */
 export function AgentUpdatePanel(props: { update: AgentUpdateView }): ReactElement {
   const { update } = props;
   const failed = update.outcome === "failed";

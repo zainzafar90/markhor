@@ -6,15 +6,16 @@ use std::time::{Duration, Instant};
 
 use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_contract::adapter::Adapter;
 use zenro_contract::agent_cli::{AgentCliList, AgentCliView, AgentUpdateView, UpdateOutcome};
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::ConversationId;
-use zenro_server::AgentCliConfig;
+use zenro_server::{Adapters, AgentCliConfig, RECONCILE_TIMEOUT};
 
 use crate::support::client::Client;
 use crate::support::server::TestServer;
+use crate::support::server_launch::Launch;
 
-/* fake CLIs: one folder is the server's whole PATH, every call is logged */
 pub struct Fakes {
     pub dir: PathBuf,
     pub log: PathBuf,
@@ -32,7 +33,6 @@ impl Fakes {
         }
     }
 
-    /* the body runs after the call is logged */
     pub fn install(&self, name: &str, body: &str) -> PathBuf {
         write_script(
             &self.dir,
@@ -67,7 +67,7 @@ impl Fakes {
     }
 }
 
-/* a fresh script can fail ETXTBSY while another thread forks */
+/* a fresh script can fail ETXTBSY */
 pub fn write_script(dir: &Path, name: &str, body: &str) -> PathBuf {
     let path = dir.join(name);
     let text = format!("#!/bin/sh\n[ \"$1\" = --rig-ready ] && exit 0\n{body}\n");
@@ -91,7 +91,6 @@ pub fn write_script(dir: &Path, name: &str, body: &str) -> PathBuf {
     panic!("fake cli stayed busy");
 }
 
-/* a claude that prints a version, an auth line, and updates by script */
 pub fn claude(version: &str, auth: &str, update: &str) -> String {
     format!(
         "case \"$1\" in\n--version) echo '{version} (Claude Code)';;\nauth) echo '{auth}';;\nupdate) {update};;\nesac"
@@ -104,9 +103,23 @@ pub const SIGNED_IN: &str =
 pub fn server(
     root: &Path,
     fakes: &[(Harness, Arc<FakeAdapter>)],
-    config: AgentCliConfig,
+    agent_cli: AgentCliConfig,
 ) -> TestServer {
-    TestServer::start_agent_cli(root, fakes.to_vec(), config)
+    let barriers = fakes[0].1.barriers();
+    let entries = fakes
+        .iter()
+        .map(|(harness, fake)| (*harness, fake.clone() as Arc<dyn Adapter>))
+        .collect();
+
+    TestServer::start_config(
+        root,
+        Adapters::new(entries).unwrap(),
+        barriers,
+        Vec::new(),
+        None,
+        RECONCILE_TIMEOUT,
+        Launch::with_agent_cli(agent_cli),
+    )
 }
 
 pub fn fake(harness: Harness) -> (Harness, Arc<FakeAdapter>) {
@@ -151,7 +164,6 @@ pub async fn current_update(client: &Client, harness: &str) -> AgentUpdateView {
     reply.json()
 }
 
-/* the page's poll: the first view that is no longer running */
 pub async fn finished_update(client: &Client, harness: &str) -> AgentUpdateView {
     let deadline = Instant::now() + Duration::from_secs(40);
 

@@ -1,7 +1,6 @@
 use zenro_contract::agent_version::AgentVersion;
 use zenro_contract::harness::Harness;
 
-/* which reader understands this CLI's status output */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StatusReader {
     ClaudeJson,
@@ -10,7 +9,7 @@ pub enum StatusReader {
     PiProvider,
 }
 
-/* every command here is fixed: no shell, no user text */
+/* fixed commands: no shell, no user text */
 pub struct CliSpec {
     pub harness: Harness,
     pub name: &'static str,
@@ -26,7 +25,6 @@ pub struct CliSpec {
     pub install_command: &'static str,
 }
 
-/* pi checks one provider per call; these are the usual ones */
 pub const PI_PROVIDERS: [&str; 5] = [
     "anthropic",
     "openai-codex",

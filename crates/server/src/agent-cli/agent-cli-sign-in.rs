@@ -12,7 +12,6 @@ use crate::agent_cli::spec::{CliSpec, PI_PROVIDERS, StatusReader};
 
 const STATUS_CAP: usize = 16 * 1024;
 
-/* the CLI's own read-only status command; a failed run is Unknown */
 pub async fn check_sign_in(spec: &CliSpec, config: &AgentCliConfig, binary: &Path) -> SignIn {
     if spec.status_reader != StatusReader::PiProvider {
         return match status_text(spec, config, binary, &[]).await {
@@ -43,7 +42,6 @@ fn read_text(reader: StatusReader, text: &str) -> SignIn {
     }
 }
 
-/* None: it did not run or timed out; the exit code is the reader's to judge */
 async fn status_text(
     spec: &CliSpec,
     config: &AgentCliConfig,

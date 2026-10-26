@@ -3,7 +3,6 @@ use zenro_contract::harness::Harness;
 
 use crate::op_error::OpError;
 
-/* chats with a run in flight on this agent */
 pub fn chats_running(conn: &Connection, harness: Harness) -> Result<u32, OpError> {
     let count = conn.query_row(
         "SELECT COUNT(DISTINCT s.conversation_id) FROM command_states s
@@ -16,7 +15,6 @@ pub fn chats_running(conn: &Connection, harness: Harness) -> Result<u32, OpError
     Ok(count)
 }
 
-/* "Codex is running in 2 chats" */
 pub fn busy_message(name: &str, chats: u32) -> String {
     match chats {
         1 => format!("{name} is running in 1 chat. Update after it finishes."),

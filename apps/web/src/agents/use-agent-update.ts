@@ -13,7 +13,6 @@ export type AgentUpdateControl = {
   start(): void;
 };
 
-/* the newer of what the list says and what polling found */
 export function latestUpdate(
   polled: AgentUpdateView | undefined,
   listed: AgentUpdateView | null,
@@ -29,7 +28,6 @@ export function latestUpdate(
   return polled.started_at >= listed.started_at ? polled : listed;
 }
 
-/* follows one update: asks again only while it runs */
 export function useAgentUpdate(session: AppSession, view: AgentCliView): AgentUpdateControl {
   const client = useQueryClient();
   const envKey = session.environment.key;

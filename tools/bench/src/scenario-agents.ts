@@ -8,7 +8,7 @@ import type { AgentsSizes } from "./bench-sizes-agents.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
 import { writeFakeClis } from "./scenario-agents-fakes.ts";
 
-/* the page's own poll while an update runs; apps/web agents-queries UPDATE_POLL_MS */
+/* must match apps/web UPDATE_POLL_MS */
 const PAGE_POLL_MS = 300;
 const TICK = /^tick (\d+) (\d+)$/;
 
@@ -30,7 +30,6 @@ function field(value: unknown, key: string): unknown {
   return Object.getOwnPropertyDescriptor(value, key)?.value;
 }
 
-/* a forced open, which must read all four fake CLIs as ready */
 async function openPage(server: ZenroServer, refresh: boolean): Promise<void> {
   const reply = await call(server, "GET", `/v1/agents?refresh=${refresh}`);
   const agents = field(reply, "agents");
@@ -47,7 +46,6 @@ async function logged(log: string): Promise<number> {
   return text === "" ? 0 : text.trimEnd().split("\n").length;
 }
 
-/* each tick's age when a poll at the page's rate first showed it */
 async function updateLags(server: ZenroServer, ticks: number): Promise<[number[], string]> {
   const started = await call(server, "POST", "/v1/agents/claude/update", {});
 
@@ -96,7 +94,7 @@ export function runAgents(artifacts: Artifacts, sizes: AgentsSizes): Promise<Age
     return withServer(
       artifacts,
       async (server) => {
-        /* the first run of a new binary is slow on macOS; not the page */
+        /* first run of a new binary is slow */
         await openPage(server, true);
 
         const beforeCold = await logged(log);

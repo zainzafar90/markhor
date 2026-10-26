@@ -12,7 +12,6 @@ use crate::agent_cli::spec::CliSpec;
 
 const VERSION_CAP: usize = 4 * 1024;
 
-/* what the probe found, before it is shaped into a view */
 struct Facts {
     status: AgentCliStatus,
     binary: Option<String>,
@@ -35,7 +34,6 @@ impl Facts {
     }
 }
 
-/* read-only: --version and the CLI's own status command */
 pub async fn probe_agent(
     spec: &CliSpec,
     config: &AgentCliConfig,

@@ -22,7 +22,6 @@ pub struct AgentsQuery {
     pub refresh: bool,
 }
 
-/* only the four managed agents have a page */
 fn managed(app: &App, text: &str) -> Result<Harness, ApiError> {
     let missing = || {
         ApiError::new(

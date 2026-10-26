@@ -21,12 +21,10 @@ impl Finish {
     }
 }
 
-/* only a clean exit earns a re-probe of the version */
 pub fn needs_reprobe(run: &Result<Ended, String>) -> bool {
     matches!(run, Ok(Ended::Exited(Some(0))))
 }
 
-/* after: the version read again once the updater exited cleanly */
 pub fn decide(
     run: Result<Ended, String>,
     from: Option<&str>,

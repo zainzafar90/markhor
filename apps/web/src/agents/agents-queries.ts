@@ -6,7 +6,7 @@ import type { AgentCliList, AgentUpdateView } from "../contract/agent-cli-contra
 import type { Harness } from "../contract/harness-contract.ts";
 import { familyKey } from "../environments/env-query-keys.ts";
 
-/* while an update runs the page asks this often; never otherwise */
+/* polls only while an update runs */
 export const UPDATE_POLL_MS = 300;
 
 async function value<T>(session: AppSession, call: Promise<ApiResult<T>>): Promise<T> {
@@ -27,7 +27,6 @@ export function agentUpdateKey(envKey: string, harness: Harness): readonly unkno
   return [...agentsKey(envKey), "update", harness];
 }
 
-/* opening the page asks the server, which answers from its cache */
 export function agentsQuery(session: AppSession): UseQueryOptions<AgentCliList> {
   return {
     queryKey: [...agentsKey(session.environment.key), "list"],
@@ -69,7 +68,6 @@ export function agentUpdateQuery(
   };
 }
 
-/* Refresh: new probes, written straight into the list */
 export async function refreshAgents(session: AppSession, client: QueryClient): Promise<void> {
   const fresh = await value(session, session.api.listAgents(true));
 

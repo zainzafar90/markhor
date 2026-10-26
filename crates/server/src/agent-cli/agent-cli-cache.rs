@@ -16,16 +16,14 @@ struct Entry {
     view: AgentCliView,
 }
 
-/* probes run on demand only: no timer refreshes this */
 #[derive(Default)]
 pub struct ProbeCache {
     entries: Mutex<HashMap<Harness, Entry>>,
-    /* one probe round at a time, so a second page open waits and reuses it */
+    /* one probe round at a time */
     flight: tokio::sync::Mutex<()>,
 }
 
 impl ProbeCache {
-    /* force probes every agent; else only stale or invalidated ones */
     pub async fn views<F, Fut>(&self, now: Instant, force: bool, probe: F) -> Vec<AgentCliView>
     where
         F: Fn(&'static CliSpec) -> Fut,
@@ -61,7 +59,6 @@ impl ProbeCache {
             .is_none_or(|entry| now.saturating_duration_since(entry.at) >= TTL)
     }
 
-    /* a run just showed this CLI changed: the next read probes it */
     pub fn invalidate(&self, harness: Harness) {
         lock(&self.entries).remove(&harness);
     }

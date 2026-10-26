@@ -1,0 +1,55 @@
+use std::path::Path;
+use std::time::Duration;
+
+use serde_json::json;
+use zenro_contract::harness::Harness;
+
+use crate::support::agent_cli::{Fakes, fake, server};
+use crate::support::client::{Client, HttpReply};
+use crate::support::server::TestServer;
+
+pub fn codex_body(version_file: &Path, update: &str) -> String {
+    let version = version_file.display();
+
+    format!(
+        "case \"$1\" in\n--version) echo \"codex-cli $(cat '{version}')\";;\nlogin) echo 'Logged in using ChatGPT';;\nupdate) {update};;\nesac"
+    )
+}
+
+pub fn slow_success(version_file: &Path) -> String {
+    format!(
+        "echo Downloading; sleep 1.5; echo 0.200.0 > '{}'; echo Installed",
+        version_file.display()
+    )
+}
+
+pub async fn start(client: &Client) -> HttpReply {
+    client.post("/v1/agents/codex/update", &json!({})).await
+}
+
+pub struct World {
+    _root: tempfile::TempDir,
+    pub fakes: Fakes,
+    pub server: TestServer,
+}
+
+pub fn world(update: impl Fn(&Path) -> String, update_limit: Duration) -> World {
+    let root = tempfile::tempdir().unwrap();
+    let fakes = Fakes::new(root.path());
+    let version_file = root.path().join("codex.version");
+
+    std::fs::write(&version_file, "0.150.0\n").unwrap();
+    fakes.install("codex", &codex_body(&version_file, &update(&version_file)));
+
+    let mut config = fakes.config(Vec::new());
+
+    config.update_limit = update_limit;
+
+    let server = server(root.path(), &[fake(Harness::Codex)], config);
+
+    World {
+        _root: root,
+        fakes,
+        server,
+    }
+}

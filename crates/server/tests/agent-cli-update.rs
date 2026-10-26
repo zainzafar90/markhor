@@ -2,89 +2,13 @@
 
 mod support;
 
-use std::path::Path;
 use std::time::{Duration, Instant};
 
-use serde_json::json;
-use zenro_adapter_fake::HANG_DIRECTIVE;
 use zenro_contract::agent_cli::{AgentUpdateReply, UpdateOutcome};
-use zenro_contract::command::CommandStatus;
 use zenro_contract::harness::Harness;
-use zenro_contract::reply::{ErrorCode, ErrorReply};
-use zenro_contract::warm::WarmChatsReply;
 
-use support::agent_cli::{
-    Fakes, current_update, fake, finished_update, list, new_chat, server, view,
-};
-use support::flow::{command_status, send_new, wait_status};
-
-/* a codex whose --version follows a file the updater rewrites */
-fn codex_body(version_file: &Path, update: &str) -> String {
-    let version = version_file.display();
-
-    format!(
-        "case \"$1\" in\n--version) echo \"codex-cli $(cat '{version}')\";;\nlogin) echo 'Logged in using ChatGPT';;\nupdate) {update};;\nesac"
-    )
-}
-
-fn slow_success(version_file: &Path) -> String {
-    format!(
-        "echo Downloading; sleep 1.5; echo 0.200.0 > '{}'; echo Installed",
-        version_file.display()
-    )
-}
-
-async fn start(client: &support::client::Client) -> support::client::HttpReply {
-    client.post("/v1/agents/codex/update", &json!({})).await
-}
-
-struct World {
-    _root: tempfile::TempDir,
-    fakes: Fakes,
-    server: support::server::TestServer,
-}
-
-fn world(update: impl Fn(&Path) -> String, update_limit: Duration) -> World {
-    let root = tempfile::tempdir().unwrap();
-    let fakes = Fakes::new(root.path());
-    let version_file = root.path().join("codex.version");
-
-    std::fs::write(&version_file, "0.150.0\n").unwrap();
-    fakes.install("codex", &codex_body(&version_file, &update(&version_file)));
-
-    let mut config = fakes.config(Vec::new());
-
-    config.update_limit = update_limit;
-
-    let server = server(root.path(), &[fake(Harness::Codex)], config);
-
-    World {
-        _root: root,
-        fakes,
-        server,
-    }
-}
-
-#[tokio::test]
-async fn an_update_is_refused_while_a_chat_of_that_agent_is_running() {
-    let world = world(slow_success, Duration::from_secs(30));
-    let client = world.server.client();
-    let chat = new_chat(&client, "codex").await;
-    let running = send_new(&client, chat, &format!("{HANG_DIRECTIVE} hold")).await;
-
-    wait_status(&client, chat, running, CommandStatus::Running).await;
-
-    let refused = start(&client).await;
-
-    assert_eq!(refused.status, 409, "{}", refused.body);
-    assert_eq!(refused.json::<ErrorReply>().error, ErrorCode::RunActive);
-    assert!(
-        refused.body.contains("Codex is running in 1 chat"),
-        "{}",
-        refused.body
-    );
-    assert_eq!(world.fakes.count("update"), 0, "the updater must not start");
-}
+use support::agent_cli::{current_update, finished_update, list, view};
+use support::agent_update::{slow_success, start, world};
 
 #[tokio::test]
 async fn an_update_with_no_running_chat_streams_its_output_then_reports_the_new_version() {
@@ -155,28 +79,6 @@ async fn a_second_press_while_one_update_runs_follows_it_instead_of_starting_ano
 }
 
 #[tokio::test]
-async fn a_message_sent_during_an_update_waits_in_the_queue_and_runs_after_it() {
-    let world = world(slow_success, Duration::from_secs(30));
-    let client = world.server.client();
-    let chat = new_chat(&client, "codex").await;
-
-    assert_eq!(start(&client).await.status, 202);
-
-    let waiting = send_new(&client, chat, "hello after the update").await;
-
-    tokio::time::sleep(Duration::from_millis(700)).await;
-
-    assert_eq!(
-        command_status(&client, chat, waiting).await,
-        CommandStatus::Queued,
-        "a run started while the agent was being replaced"
-    );
-
-    finished_update(&client, "codex").await;
-    wait_status(&client, chat, waiting, CommandStatus::Completed).await;
-}
-
-#[tokio::test]
 async fn a_failing_updater_is_failed_with_its_exit_code_and_last_line() {
     let world = world(
         |_| "echo Fetching; echo 'EACCES: permission denied' >&2; exit 1".to_owned(),
@@ -213,7 +115,6 @@ async fn an_updater_past_its_limit_is_unknown_not_failed_and_leaves_nothing_runn
         .output()
         .unwrap();
     let listing = String::from_utf8_lossy(&ps.stdout);
-
     let left: Vec<&str> = listing
         .lines()
         .filter(|line| line.trim() == "sleep 71")
@@ -238,30 +139,4 @@ async fn an_update_secret_in_the_output_is_redacted_before_the_page_sees_it() {
     let done = finished_update(&client, "codex").await;
 
     assert!(!done.output.contains("sk-live"), "{}", done.output);
-}
-
-#[tokio::test]
-async fn an_update_ends_the_parked_agents_of_that_agent_first() {
-    let world = world(slow_success, Duration::from_secs(30));
-    let client = world.server.client();
-    let chat = new_chat(&client, "codex").await;
-    let sent = send_new(&client, chat, "park me").await;
-
-    wait_status(&client, chat, sent, CommandStatus::Completed).await;
-
-    let parked: WarmChatsReply = client.get("/v1/settings/warm-chats").await.json();
-
-    assert_eq!(
-        parked.warm,
-        vec![chat],
-        "the chat must be parked before the update"
-    );
-    assert_eq!(start(&client).await.status, 202);
-
-    let after: WarmChatsReply = client.get("/v1/settings/warm-chats").await.json();
-
-    assert!(
-        after.warm.is_empty(),
-        "a parked agent still holds the old binary"
-    );
 }

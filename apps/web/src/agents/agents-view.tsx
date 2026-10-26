@@ -8,7 +8,6 @@ import { AgentsBody } from "./agents-body.tsx";
 
 export function AgentsView(props: {
   envKey: string;
-  /* the open chat on this server, whose terminal sign-in can use */
   chatId: string | null;
   onOpenDrawer: (() => void) | null;
   onShowTerminal(chatId: string): void;

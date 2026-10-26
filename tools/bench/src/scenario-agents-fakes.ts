@@ -1,7 +1,7 @@
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-/* a node CLI starts in about this long; the probes must overlap it */
+/* a node CLI starts this slowly */
 export const START_MS = 150;
 const TICK_MS = 100;
 
@@ -33,7 +33,6 @@ const FAKES: readonly Fake[] = [
   },
 ];
 
-/* update prints its tick number and the time it printed it */
 function script(fake: Fake, log: string, ticks: number): string {
   return `#!${process.execPath}
 const fs = require("node:fs");
@@ -54,7 +53,6 @@ if (args[0] === "update" || args[0] === "upgrade") {
 `;
 }
 
-/* fake CLIs on a folder that becomes the server's PATH; every call is logged */
 export async function writeFakeClis(dir: string, log: string, ticks: number): Promise<void> {
   await mkdir(dir, { recursive: true });
 
