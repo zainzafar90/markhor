@@ -4,7 +4,7 @@ import { deviceStorage } from "../markdown/code-run-setting.ts";
 import { IS_MAC } from "../palette/use-palette-hotkey.ts";
 import type { ActionId } from "./shortcut-actions.ts";
 import type { CollisionEnv } from "./shortcut-collision.ts";
-import { createDeviceStore } from "./device-setting-store.ts";
+import { createDeviceStore } from "../settings/device-setting-store.ts";
 import {
   loadBindings,
   resetBinding,

@@ -3,9 +3,10 @@ import { test } from "node:test";
 
 import type { ChatSendResult } from "../composer/composer-send.ts";
 import { finishResend } from "./resend-finish.ts";
-import { createUnsentStore, type UnsentStorage } from "./resend-unsent-store.ts";
+import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import { createUnsentStore } from "./resend-unsent-store.ts";
 
-function storage(): UnsentStorage {
+function storage(): SettingStorage {
   const data = new Map<string, string>();
 
   return {

@@ -1,3 +1,5 @@
+import type { SettingStorage } from "../markdown/code-run-setting.ts";
+
 export type DeviceStore<T> = {
   get(): T;
   subscribe(listener: () => void): () => void;
@@ -37,4 +39,36 @@ export function createDeviceStore<T>(load: () => T): DeviceStore<T> {
     },
     refresh,
   };
+}
+
+/* unreadable storage reads as absent */
+export function readKey(storage: SettingStorage | null, key: string): string | null {
+  try {
+    return storage?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/* null value clears the key */
+export function writeKey(
+  storage: SettingStorage | null,
+  key: string,
+  value: string | null,
+): boolean {
+  if (storage === null) {
+    return false;
+  }
+
+  try {
+    if (value === null) {
+      storage.removeItem(key);
+    } else {
+      storage.setItem(key, value);
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
 }
