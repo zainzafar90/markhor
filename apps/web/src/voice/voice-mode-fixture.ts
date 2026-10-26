@@ -25,7 +25,13 @@ export type VoiceEnv = {
   run: { active: string | null; awaiting: boolean; change(): void };
   replies: Segment[][];
   setReply(segments: Segment[] | Error): void;
-  options: { sendResult: SendOutcome; blocked: string | null; online: boolean; claimable: boolean };
+  options: {
+    sendResult: SendOutcome;
+    blocked: string | null;
+    online: boolean;
+    claimable: boolean;
+    consent: boolean;
+  };
   view(): VoiceState["view"]["phase"];
   notice(): string | null;
   speakAndPause(text: string): void;
@@ -52,13 +58,14 @@ export function voiceEnv(): VoiceEnv {
     blocked: null,
     online: true,
     claimable: true,
+    consent: true,
   };
   let reply: Segment[] | Error = [piece("All done.")];
   const replies: Segment[][] = [];
   const deps: VoiceDeps = {
     ...clock,
     block: () => options.blocked,
-    recognizer: () => mic.recognizer,
+    recognizer: () => (options.consent ? mic.recognizer : null),
     language: () => null,
     silenceMs: () => 1_200,
     runs: {
