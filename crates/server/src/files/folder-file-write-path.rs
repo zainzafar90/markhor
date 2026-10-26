@@ -12,7 +12,6 @@ pub struct Located {
     pub name: OsString,
 }
 
-/* what each route says for a refused, missing or failed open */
 pub struct FsWords {
     pub outside: &'static str,
     pub missing: &'static str,
@@ -59,7 +58,7 @@ pub fn plain_parts(relative: &str) -> io::Result<Vec<&OsStr>> {
     Ok(parts)
 }
 
-/* each folder opened from the one before; None stays at the root */
+/* None: stay at the root */
 pub fn descend_all(root: &Dir, parts: &[&OsStr], create: bool) -> io::Result<Option<Dir>> {
     let mut dir: Option<Dir> = None;
 

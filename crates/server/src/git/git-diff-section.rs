@@ -2,7 +2,7 @@ use zenro_contract::git::DIFF_FILE_PATCH_CAP_BYTES;
 
 use crate::git::diff_header::header_path;
 
-/* one file's hunks, named by its new path; text dropped past cap */
+/* text dropped past the patch cap */
 #[derive(Debug, Default)]
 pub struct Section {
     pub path: String,
@@ -12,7 +12,7 @@ pub struct Section {
 }
 
 impl Section {
-    /* a typechange prints as two sections for one path */
+    /* typechange prints two sections per path */
     fn absorb(&mut self, other: Section) {
         self.bytes += other.bytes;
         self.binary |= other.binary;
@@ -27,7 +27,6 @@ impl Section {
     }
 }
 
-/* what a PR file list shows beyond the patch */
 #[derive(Debug, Default)]
 pub struct Facts {
     pub old_path: Option<String>,
@@ -132,7 +131,6 @@ impl Accumulator {
         Ok(self.close(path).0)
     }
 
-    /* an unreadable header names the file instead of failing */
     pub fn finish_lenient(self) -> (Section, Facts) {
         let path = header_path(&self.header, self.rename_to.as_deref())
             .unwrap_or_else(|| self.header.clone());

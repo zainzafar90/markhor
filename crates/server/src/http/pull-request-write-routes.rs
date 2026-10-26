@@ -20,7 +20,6 @@ use crate::pull_request::write_drafts::{discard_draft, list_drafts, put_draft};
 use crate::pull_request::write_stop::{WriteStop, write_message};
 use crate::server_app::App;
 
-/* the draft to drop: kind, and the thread for a reply */
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DraftKey {
@@ -46,7 +45,7 @@ fn gh_error(env: EnvironmentId, failure: PrFailure) -> ApiError {
     error
 }
 
-/* the key is the remote's repo, so no gh call is needed */
+/* drafts key on repo; no gh call */
 async fn draft_list(
     app: &App,
     project: &ProjectScope,

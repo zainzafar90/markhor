@@ -62,7 +62,7 @@ pub async fn chat_root_of(app: &App, conversation: ConversationId) -> Result<Pat
     Ok(PathBuf::from(folder.cwd))
 }
 
-/* the chat folder, or one of its project's listed references */
+/* chat folder or a listed reference */
 async fn resolve_root(
     app: &App,
     conversation_id: &str,
@@ -93,7 +93,7 @@ pub async fn blocking<T: Send + 'static>(
         .map_err(|join| OpError::Persistence(format!("file read failed: {join}")))?
 }
 
-/* a reference folder must still be where it was listed */
+/* reference must still be where listed */
 fn pin_for(root_id: &Option<String>) -> Pin {
     if root_id.is_some() {
         Pin::Exact

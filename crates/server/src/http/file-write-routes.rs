@@ -32,7 +32,7 @@ fn edits_off() -> OpError {
     )
 }
 
-/* the write is done; a lost event only delays */
+/* a lost event only delays */
 async fn announce(app: &App, id: ConversationId, saved: FileSaved) {
     let meta = app.store.meta();
     let journaled = app

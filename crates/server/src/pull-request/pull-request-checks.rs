@@ -65,7 +65,7 @@ pub fn parse_checks(text: &str) -> Result<ChecksRead, PrFailure> {
     })
 }
 
-/* unread checks may fail, so a cut list is never passing */
+/* a cut list is never passing */
 fn summarize_read(states: &[PrCheckState], cut: PrCut) -> ChecksSummary {
     match summarize(states) {
         ChecksSummary::Passing if cut.total > cut.shown => ChecksSummary::Pending,

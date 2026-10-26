@@ -15,7 +15,6 @@ const WRITE_BUDGET: Duration = Duration::from_secs(60);
 /* a lying header cannot make us allocate more */
 const FIRST_ALLOCATION: usize = 1024 * 1024;
 
-/* the saved path's facts; None when it is absent */
 pub fn existing(root: &Path, relative: &str) -> io::Result<Option<(Located, Facts)>> {
     let located = match locate(root, relative, false) {
         Ok(located) => located,
