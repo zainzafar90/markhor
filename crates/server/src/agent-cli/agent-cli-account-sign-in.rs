@@ -15,9 +15,7 @@ pub async fn account_sign_in(spec: &CliSpec, config: &AgentCliConfig, folder: &P
     };
 
     match locate_blocking(spec, config).await {
-        Ok(Located::OnPath(binary)) => {
-            check_sign_in(spec, config, &binary, &[(var, folder)]).await
-        }
+        Ok(Located::OnPath(binary)) => check_sign_in(spec, config, &binary, &[(var, folder)]).await,
         Ok(_) => SignIn::unknown(),
         Err(error) => {
             tracing::warn!(harness = spec.binary, %error, "account status could not locate the cli");
