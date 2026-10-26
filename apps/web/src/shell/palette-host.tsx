@@ -3,6 +3,7 @@ import { lazy, Suspense, type ReactElement } from "react";
 import { AppSessionContext } from "../app/app-context.tsx";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { useOwnedScriptLauncher } from "../scripts/use-script-launcher.ts";
+import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { paletteActionState, paletteCommands, type PaletteInputs } from "./palette-commands.ts";
 import type { WorkspaceIndex } from "./use-workspace-index.ts";
 
@@ -42,6 +43,8 @@ function ScopedPalette(props: PaletteHostProps): ReactElement {
   const environments = useEnvironments();
   const startScript = useOwnedScriptLauncher();
   const owners = { sessionFor: (key: string) => sessionFor(environments, key), startScript };
+  const newChat = useShortcutHint("chat.new");
+  const projectSearch = useShortcutHint("search.project");
 
   return (
     <Suspense fallback={null}>
@@ -50,6 +53,7 @@ function ScopedPalette(props: PaletteHostProps): ReactElement {
         actions={paletteActionState(
           props.inputs,
           (id) => props.index.chat(id)?.summary.project_id ?? null,
+          { newChatKeys: newChat?.cap ?? "", projectSearchKeys: projectSearch?.cap ?? "" },
         )}
         commands={paletteCommands(props.inputs, owners)}
         onClose={props.onClose}

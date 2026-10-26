@@ -1,4 +1,6 @@
-import { isModEnter, type KeyInput } from "../composer/composer-keys.ts";
+import { matchEventOf, type KeyInput } from "../composer/composer-keys.ts";
+import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { matchesAction } from "../shortcuts/shortcut-match.ts";
 import type { SteerGate } from "./steer-gate.ts";
 
 export type SendNow = { kind: "ready"; runId: string } | { kind: "off"; reason: string };
@@ -8,31 +10,34 @@ export type SendNowKey = KeyInput;
 export const NOTHING_RUNNING =
   "Nothing is running. This message starts on its own when it is next.";
 
-export function sendNowHint(isMac: boolean): string {
-  return isMac ? "⌘↵" : "Ctrl+Enter";
+export function isSendNowKey(input: SendNowKey, bindings: Bindings): boolean {
+  return !input.composing && matchesAction(matchEventOf(input), "composer.flip", bindings);
 }
 
-/* Mod+Enter, as in the composer */
-export function isSendNowKey(input: SendNowKey): boolean {
-  return !input.composing && isModEnter(input);
-}
-
-export function isSendNowEvent(event: {
-  key: string;
-  metaKey: boolean;
-  ctrlKey: boolean;
-  shiftKey: boolean;
-  altKey: boolean;
-  nativeEvent: { isComposing: boolean };
-}): boolean {
-  return isSendNowKey({
-    key: event.key,
-    meta: event.metaKey,
-    ctrl: event.ctrlKey,
-    shift: event.shiftKey,
-    alt: event.altKey,
-    composing: event.nativeEvent.isComposing,
-  });
+export function isSendNowEvent(
+  event: {
+    key: string;
+    code: string;
+    metaKey: boolean;
+    ctrlKey: boolean;
+    shiftKey: boolean;
+    altKey: boolean;
+    nativeEvent: { isComposing: boolean };
+  },
+  bindings: Bindings,
+): boolean {
+  return isSendNowKey(
+    {
+      key: event.key,
+      code: event.code,
+      meta: event.metaKey,
+      ctrl: event.ctrlKey,
+      shift: event.shiftKey,
+      alt: event.altKey,
+      composing: event.nativeEvent.isComposing,
+    },
+    bindings,
+  );
 }
 
 /* never hidden: a queued row always says why */

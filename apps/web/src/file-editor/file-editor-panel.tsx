@@ -4,6 +4,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import { useConversations } from "../conversations/use-conversations.ts";
 import { fileLanguage } from "../files/file-items.ts";
 import { FLASH_MS, useFlash } from "../markdown/use-flash.ts";
+import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import "../styles/file-editor.css";
 import { FileEditorBar } from "./file-editor-bar.tsx";
 import { FileEditorConflict } from "./file-editor-conflict.tsx";
@@ -44,10 +45,11 @@ function useUnloadGuard(dirty: boolean): void {
 
 function useSaveShortcut(save: () => void): void {
   const run = useLatest(save);
+  const { bindings } = useShortcutBindings();
 
   useEffect(() => {
     const listener = (event: KeyboardEvent): void => {
-      if (isSaveKey(event)) {
+      if (isSaveKey(event, bindings)) {
         event.preventDefault();
         run.current();
       }
@@ -56,7 +58,7 @@ function useSaveShortcut(save: () => void): void {
     window.addEventListener("keydown", listener);
 
     return () => window.removeEventListener("keydown", listener);
-  }, [run]);
+  }, [run, bindings]);
 }
 
 function useRunActive(conversationId: string): boolean {
