@@ -36,3 +36,27 @@ export function counted(
     exact ? value === target : atMost(value, target),
   );
 }
+
+/* lazy chunks of one prefix plus entry */
+export type ChunkSizes = { gzipBytes: number; mainGzipBytes: number; files: string[] };
+
+export function isChunkOf(prefix: string, name: string): boolean {
+  return new RegExp(`^${prefix}-[\\w-]+\\.(?:js|css)$`).test(name);
+}
+
+/* none found means the build changed */
+export function chunkSizes(
+  prefix: string,
+  chunks: readonly { file: string; gzipBytes: number }[],
+  mainGzipBytes: number,
+): ChunkSizes {
+  if (chunks.length === 0) {
+    throw new Error(`no ${prefix} chunk in the web build; the size gate would pass on nothing`);
+  }
+
+  return {
+    gzipBytes: chunks.reduce((sum, chunk) => sum + chunk.gzipBytes, 0),
+    mainGzipBytes,
+    files: chunks.map((chunk) => chunk.file),
+  };
+}

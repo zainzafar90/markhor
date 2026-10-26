@@ -1,4 +1,4 @@
-import { backoffDelayMs } from "../api/retry-backoff.ts";
+import { retryIdempotent, timerSleep, type Sleep } from "../api/idempotent-retry.ts";
 import type { ChatGroupReply } from "../contract/chat-group-contract.ts";
 import type { CreateChatGroup } from "../contract/chat-group-request-contract.ts";
 import type { Failure } from "../errors/workspace-error-copy.ts";
@@ -9,43 +9,21 @@ export type GroupSendOutcome =
   | { kind: "failed"; failure: Failure }
   | { kind: "unauthorized" };
 
-const MAX_ATTEMPTS = 8;
-
-const RETRYABLE = ["persistence_failed", "rate_limited"];
-
-export function isUnknownOutcome(result: Failure): boolean {
-  return result.kind === "unknown" || RETRYABLE.includes(result.error.error);
-}
-
 /* idempotent by ids; every attempt posts the same body */
 export async function postChatGroup(
   api: Pick<ChatGroupApi, "createChatGroup">,
   request: CreateChatGroup,
-  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  sleep: Sleep = timerSleep,
 ): Promise<GroupSendOutcome> {
-  let last: Failure = { kind: "unknown", reason: "no attempt was made" };
+  const outcome = await retryIdempotent(() => api.createChatGroup(request), sleep);
 
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-    const result = await api.createChatGroup(request);
-
-    if (result.kind === "ok") {
-      return { kind: "sent", reply: result.value };
-    }
-
-    last = result;
-
-    if (result.kind === "rejected" && result.status === 401) {
-      return { kind: "unauthorized" };
-    }
-
-    if (!isUnknownOutcome(result)) {
-      return { kind: "failed", failure: result };
-    }
-
-    const retryAfter = result.kind === "rejected" ? result.retryAfterMs : null;
-
-    await sleep(retryAfter ?? backoffDelayMs(attempt));
+  if (outcome.kind === "ok") {
+    return { kind: "sent", reply: outcome.value };
   }
 
-  return { kind: "failed", failure: last };
+  if (outcome.kind === "unauthorized") {
+    return outcome;
+  }
+
+  return { kind: "failed", failure: outcome.kind === "failed" ? outcome.failure : outcome.last };
 }

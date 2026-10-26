@@ -74,12 +74,6 @@ export function RightPane(props: {
   pane: Exclude<Pane, "closed">;
   conversationId: string;
   workspace: ChatWorkspace;
-  onOpenDiff(): void;
-  onOpenPr(): void;
-  onOpenFiles(): void;
-  onCloseDiff(): void;
-  onClosePr(): void;
-  onCloseFiles(): void;
   onOpenTab(tab: PanelTab): void;
   onCloseTab(tab: PanelTab): void;
   onClose(): void;
@@ -115,7 +109,7 @@ export function RightPane(props: {
           <DiffPane
             conversationId={props.conversationId}
             envLabel={props.workspace.envLabel}
-            onBack={props.onCloseDiff}
+            onBack={() => props.onCloseTab("diff")}
             onClose={props.onClose}
           />
         )}
@@ -124,7 +118,7 @@ export function RightPane(props: {
             conversationId={props.conversationId}
             projectId={props.workspace.summary?.project_id ?? null}
             envLabel={props.workspace.envLabel}
-            onBack={props.onClosePr}
+            onBack={() => props.onCloseTab("pr")}
             onClose={props.onClose}
           />
         )}
@@ -133,7 +127,7 @@ export function RightPane(props: {
             key={props.conversationId}
             conversationId={props.conversationId}
             references={props.workspace.project?.references ?? NO_REFERENCES}
-            onBack={props.onCloseFiles}
+            onBack={() => props.onCloseTab("files")}
             onSearchProject={props.onSearchProject}
           />
         )}
@@ -159,9 +153,9 @@ export function RightPane(props: {
             key={props.conversationId}
             conversationId={props.conversationId}
             workspace={props.workspace}
-            onOpenDiff={props.onOpenDiff}
-            onOpenPr={props.onOpenPr}
-            onOpenFiles={props.onOpenFiles}
+            onOpenDiff={() => props.onOpenTab("diff")}
+            onOpenPr={() => props.onOpenTab("pr")}
+            onOpenFiles={() => props.onOpenTab("files")}
             onOpenTab={props.onOpenTab}
             onOpenPreview={openPreview}
             onClose={props.onClose}

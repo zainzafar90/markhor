@@ -37,7 +37,13 @@ export function FanOutGroupRow(props: { item: GroupItem }): ReactElement {
         type="button"
         className="fan-out-group-main"
         title="Open the comparison"
-        onClick={() => actions.openCompare(item.envKey, item.group.group_id)}
+        onClick={() =>
+          actions.openView({
+            kind: "compare",
+            envKey: item.envKey,
+            groupId: item.group.group_id,
+          })
+        }
       >
         <span className="fan-out-group-line">
           <span className="fan-out-group-name">

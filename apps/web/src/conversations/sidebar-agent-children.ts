@@ -1,21 +1,17 @@
-import type { SidebarItem } from "./sidebar-items.ts";
+import { chatRowKey, type SidebarItem } from "./sidebar-items.ts";
 
 type RowItem = Extract<SidebarItem, { kind: "row" }>;
-
-function chatKey(envKey: string, conversationId: string): string {
-  return `${envKey}\n${conversationId}`;
-}
 
 function parentKey(item: RowItem): string | null {
   const { startedBy } = item.row;
 
-  return startedBy === undefined ? null : chatKey(item.row.envKey, startedBy);
+  return startedBy === undefined ? null : chatRowKey(item.row.envKey, startedBy);
 }
 
 function titleIndex(items: readonly SidebarItem[]): Map<string, string> {
   return new Map(
     items.flatMap((item): [string, string][] =>
-      item.kind === "row" ? [[chatKey(item.row.envKey, item.row.id), item.row.title]] : [],
+      item.kind === "row" ? [[chatRowKey(item.row.envKey, item.row.id), item.row.title]] : [],
     ),
   );
 }
@@ -43,7 +39,7 @@ function nestRun(run: readonly RowItem[]): RowItem[] {
   const roots = new Set(
     run
       .filter((item) => item.row.startedBy === undefined)
-      .map((item) => chatKey(item.row.envKey, item.row.id)),
+      .map((item) => chatRowKey(item.row.envKey, item.row.id)),
   );
   const underParent = (item: RowItem): boolean => {
     const key = parentKey(item);
@@ -57,7 +53,7 @@ function nestRun(run: readonly RowItem[]): RowItem[] {
     .flatMap((item) => [
       item,
       ...children
-        .filter((child) => parentKey(child) === chatKey(item.row.envKey, item.row.id))
+        .filter((child) => parentKey(child) === chatRowKey(item.row.envKey, item.row.id))
         .map((child): RowItem => ({
           ...child,
           agentChild: { parentTitle: child.agentChild?.parentTitle ?? null, under: true },

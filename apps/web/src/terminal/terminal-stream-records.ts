@@ -1,4 +1,5 @@
 import type { SseRecord } from "../api/sse-parser.ts";
+import type { SseOutcome } from "../api/sse-reconnect.ts";
 import type { ConnectionState } from "../api/zenro-api.ts";
 import { parseJsonText } from "../contract/contract-reader.ts";
 import {
@@ -20,11 +21,9 @@ export type TerminalStreamHandlers = {
   /* 403: terminal access is off for this device */
   onOff(): void;
   onUnauthorized(): void;
-  /* the server broke the contract; retrying would repeat it */
+  /* contract violation: retrying repeats it */
   onFailed(message: string): void;
 };
-
-export type Outcome = "stop" | "retry" | "retry_fresh";
 
 export type Session = { tracker: StreamTracker };
 
@@ -55,7 +54,7 @@ function onOutput(
   record: SseRecord,
   handlers: TerminalStreamHandlers,
   session: Session,
-): Outcome | null {
+): SseOutcome | null {
   const chunk = parsed(readOutputChunk, record, handlers);
   const bytes = chunk === null ? null : decoded(chunk.data, handlers);
 
@@ -82,7 +81,7 @@ function onSnapshot(
   record: SseRecord,
   handlers: TerminalStreamHandlers,
   session: Session,
-): Outcome | null {
+): SseOutcome | null {
   const snapshot = parsed(readOutputSnapshot, record, handlers);
   const bytes = snapshot === null ? null : decoded(snapshot.data, handlers);
 
@@ -103,7 +102,7 @@ export function onRecord(
   record: SseRecord,
   handlers: TerminalStreamHandlers,
   session: Session,
-): Outcome | null {
+): SseOutcome | null {
   if (record.kind === "comment") {
     return null;
   }

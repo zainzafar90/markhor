@@ -1,11 +1,11 @@
 import { atMost, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
-import type { Note } from "./bench-notes.ts";
+import { NO_BROWSER, type Note } from "./bench-notes.ts";
 import { max, percentile } from "./bench-stats.ts";
 import type { AgentsResult } from "./scenario-agents.ts";
 
 const COLD_MS = 2_000;
 const CACHED_MS = 100;
-const UPDATE_LAG_MS = 500;
+const UPDATE_LAG_MS = 1_200;
 
 function callGate(name: string, calls: number, detail: string): Gate {
   return once("S45", name, "0 CLI calls", `${calls} CLI calls ${detail}`, calls, calls === 0);
@@ -42,13 +42,13 @@ export function agentsNotes(result: AgentsResult): Note[] {
     },
     {
       scenario: "S45",
-      name: "Update lag includes the page's 300 ms poll",
+      name: "Update lag includes the page's 1 s poll",
       value: `max ${ms(max(result.updateLagMs))}; ${atMost(max(result.updateLagMs), UPDATE_LAG_MS) ? "within" : "over"} ${UPDATE_LAG_MS} ms`,
     },
     {
       scenario: "S45",
       name: "Page paint",
-      value: "not measured: this group runs no browser",
+      value: NO_BROWSER,
     },
   ];
 }

@@ -1,3 +1,4 @@
+import { copyText } from "../ui/browser-copy.ts";
 import { shellPreview } from "./preview-shell.ts";
 
 export async function openFreshTab(
@@ -54,12 +55,12 @@ export async function popOutWindow(
   }
 }
 
-export async function copyText(text: string, say: (note: string | null) => void): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-    say(`Copied ${text}`);
-  } catch (error) {
-    console.warn("zenro: clipboard write refused", error);
-    say("The browser blocked copying. Copy the address from the bar instead.");
-  }
+export async function copyAddress(text: string, say: (note: string | null) => void): Promise<void> {
+  const result = await copyText(text);
+
+  say(
+    result.kind === "copied"
+      ? `Copied ${text}`
+      : "The browser blocked copying. Copy the address from the bar instead.",
+  );
 }

@@ -9,7 +9,7 @@ import { repeat, sleep, timed } from "./bench-stats.ts";
 import { writeFakeClis } from "./scenario-agents-fakes.ts";
 
 /* must match apps/web UPDATE_POLL_MS */
-const PAGE_POLL_MS = 300;
+const PAGE_POLL_MS = 1_000;
 const TICK = /^tick (\d+) (\d+)$/;
 
 export type AgentsResult = {

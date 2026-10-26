@@ -143,13 +143,7 @@ export function MainContent(props: MainContentProps): ReactElement {
           pane={props.panel.pane}
           conversationId={selected}
           workspace={workspace}
-          onOpenDiff={props.panel.openDiff}
-          onOpenPr={props.panel.openPr}
-          onOpenFiles={props.panel.openFiles}
           onSearchProject={props.onSearchProject}
-          onCloseDiff={props.panel.closeDiff}
-          onClosePr={props.panel.closePr}
-          onCloseFiles={props.panel.closeFiles}
           onOpenTab={props.panel.openTab}
           onCloseTab={props.panel.closeTab}
           onClose={props.panel.close}
@@ -162,7 +156,10 @@ export function MainContent(props: MainContentProps): ReactElement {
     <AppSessionContext.Provider value={session}>
       {selected !== null && workspace ? (
         <FileLinksProvider envKey={workspace.envKey} conversationId={selected}>
-          <TurnDiffLinkProvider conversationId={selected} onOpenDiff={props.panel.openDiff}>
+          <TurnDiffLinkProvider
+            conversationId={selected}
+            onOpenDiff={() => props.panel.openTab("diff")}
+          >
             {body}
           </TurnDiffLinkProvider>
         </FileLinksProvider>

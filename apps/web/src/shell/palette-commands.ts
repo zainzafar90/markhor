@@ -91,21 +91,25 @@ export function paletteCommands(
         }
         case "prs": {
           if (inputs.chatEnvKey !== null && inputs.chatProjectId !== null) {
-            inputs.actions.openPrs(inputs.chatEnvKey, inputs.chatProjectId);
+            inputs.actions.openView({
+              kind: "prs",
+              envKey: inputs.chatEnvKey,
+              projectId: inputs.chatProjectId,
+            });
           }
 
           return;
         }
         case "usage": {
-          inputs.actions.openUsage(inputs.currentEnv);
+          inputs.actions.openView({ kind: "usage", envKey: inputs.currentEnv });
           return;
         }
         case "schedule": {
-          inputs.actions.openSchedule(inputs.currentEnv);
+          inputs.actions.openView({ kind: "schedule", envKey: inputs.currentEnv });
           return;
         }
         case "agents": {
-          inputs.actions.openAgents(inputs.currentEnv);
+          inputs.actions.openView({ kind: "agents", envKey: inputs.currentEnv });
           return;
         }
         case "settings": {
@@ -155,7 +159,7 @@ export function paletteCommands(
     },
     openSetting(setting) {
       if (setting === "worktrees") {
-        inputs.actions.openWorktrees(inputs.currentEnv, null);
+        inputs.actions.openView({ kind: "worktrees", envKey: inputs.currentEnv, projectId: null });
         return;
       }
 

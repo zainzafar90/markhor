@@ -73,29 +73,9 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
           envKey: group.envKey,
           projectId: group.project.project_id,
         }),
-      openWorktrees: (envKey, projectId) => {
+      openView: (view) => {
         closeDrawer();
-        showView({ kind: "worktrees", envKey, projectId });
-      },
-      openPrs: (envKey, projectId) => {
-        closeDrawer();
-        showView({ kind: "prs", envKey, projectId });
-      },
-      openUsage: (envKey) => {
-        closeDrawer();
-        showView({ kind: "usage", envKey });
-      },
-      openSchedule: (envKey) => {
-        closeDrawer();
-        showView({ kind: "schedule", envKey });
-      },
-      openAgents: (envKey) => {
-        closeDrawer();
-        showView({ kind: "agents", envKey });
-      },
-      openCompare: (envKey, groupId) => {
-        closeDrawer();
-        showView({ kind: "compare", envKey, groupId });
+        showView(view);
       },
       showMoreProjects,
       newProject: () => setDialog({ kind: "new-project" }),
