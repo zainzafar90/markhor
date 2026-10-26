@@ -8,7 +8,16 @@ import { openFileInEditor, type EditorOpenInput } from "./editor-open.ts";
 import type { FileRef } from "./file-link-scan.ts";
 
 const REF: FileRef = { path: "src/a.ts", line: 12, endLine: null, column: 5 };
-const FILE: FileText = { environment_id: "e", path: "a", size: 1, text: "x", truncated: false };
+const FILE: FileText = {
+  environment_id: "e",
+  root_id: null,
+  path: "a",
+  size: 1,
+  text: "x",
+  truncated: false,
+  exact: null,
+  edit: { kind: "read_only", reason: "edits_disabled" },
+};
 
 function memory(entries: Record<string, string> = {}): EditorOpenInput["storage"] {
   const data = new Map(Object.entries(entries));

@@ -1,4 +1,3 @@
-import { readFileText, readFolderFiles } from "./folder-files-contract.ts";
 import { readModelFavourites, readSetModelFavourite } from "./model-favourites-contract.ts";
 import {
   readProjectScripts,
@@ -8,10 +7,8 @@ import {
   readStartScriptRun,
 } from "./project-script-contract.ts";
 
-/* scripts, files and favourites */
+/* scripts and favourites */
 export const TOOL_READERS: Record<string, (value: unknown) => unknown> = {
-  "file-text.json": readFileText,
-  "folder-files.json": readFolderFiles,
   "model-favourite-set.json": readSetModelFavourite,
   "project-scripts-set.json": readSetProjectScripts,
   "reply-model-favourites.json": readModelFavourites,

@@ -44,6 +44,12 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
     "That pull request isn't this branch's pull request any more. Refresh, then look again.",
   pr_head_moved: () =>
     "The pull request has new commits since you looked. Refresh and check it again.",
+  gh_rate_limited: (_, { envLabel }) =>
+    `GitHub is rate limiting ${envLabel}. Try again after the reset time.`,
+  gh_timeout: () =>
+    "GitHub took too long, so the outcome is unknown. Check the PR before trying again.",
+  file_conflict: () =>
+    "The file changed on disk since you opened it. Compare, reload or overwrite.",
   confirm_required: (message) => message,
   checkpoint_unavailable: (message) => message,
   git_busy: () => "Another git action is still running in this folder. Try again in a moment.",

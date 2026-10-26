@@ -85,6 +85,9 @@ export function decideSendReply(
     case "rewind_stale":
     case "pr_not_found":
     case "pr_head_moved":
+    case "gh_rate_limited":
+    case "gh_timeout":
+    case "file_conflict":
     case "gh_missing":
     case "gh_logged_out":
     case "git_failed":
