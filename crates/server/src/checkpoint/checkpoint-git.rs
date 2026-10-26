@@ -6,7 +6,8 @@ use tokio::io::AsyncWriteExt;
 use tokio::process::Child;
 
 use crate::checkpoint::git_command::isolated;
-use crate::git::command::{ToolError, kill_group};
+use crate::git::command::ToolError;
+use crate::git::wait::wait_bounded;
 
 /* the private store, aimed at the user's files */
 #[derive(Debug, Clone)]
@@ -85,25 +86,18 @@ impl GitEnv {
         let step = args.first().copied().unwrap_or("git");
         let left = deadline.left(step)?;
         let mut child = self.spawn(args, input.is_some())?;
-        let group = child.id();
 
         if let (Some(bytes), Some(mut stdin)) = (input, child.stdin.take()) {
             tokio::spawn(async move { stdin.write_all(&bytes).await });
         }
 
-        match tokio::time::timeout(left, child.wait_with_output()).await {
-            Err(_) => {
-                kill_group(group);
+        let output = wait_bounded(child, left, &format!("git {step}")).await?;
 
-                Err(ToolError::Timeout(format!("git {step}")))
-            }
-            Ok(Err(error)) => Err(ToolError::Failed(format!("git {step}: {error}"))),
-            Ok(Ok(output)) => Ok(GitOut {
-                success: output.status.success(),
-                stdout: output.stdout,
-                stderr: String::from_utf8_lossy(&output.stderr).trim().to_owned(),
-            }),
-        }
+        Ok(GitOut {
+            success: output.status.success(),
+            stdout: output.stdout,
+            stderr: String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+        })
     }
 
     /* stdout, or Failed with git's own words */

@@ -6,6 +6,7 @@ use tokio::process::{Child, Command};
 use zenro_contract::reply::ErrorCode;
 
 use crate::git::redact::redact;
+use crate::git::wait::wait_bounded;
 use crate::op_error::OpError;
 
 pub const READ_STEP: Duration = Duration::from_secs(10);
@@ -104,23 +105,14 @@ pub async fn run(
     timeout: Duration,
 ) -> Result<ToolOutput, ToolError> {
     let child = spawn(tool, dir, args)?;
-    let group = child.id();
-    let label = describe(tool, args);
+    let output = wait_bounded(child, timeout, &describe(tool, args)).await?;
 
-    match tokio::time::timeout(timeout, child.wait_with_output()).await {
-        Err(_) => {
-            kill_group(group);
-
-            Err(ToolError::Timeout(label))
-        }
-        Ok(Err(error)) => Err(ToolError::Failed(format!("{label}: {error}"))),
-        Ok(Ok(output)) => Ok(ToolOutput {
-            success: output.status.success(),
-            code: output.status.code(),
-            stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
-            stderr: redact(String::from_utf8_lossy(&output.stderr).trim()),
-        }),
-    }
+    Ok(ToolOutput {
+        success: output.status.success(),
+        code: output.status.code(),
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: redact(String::from_utf8_lossy(&output.stderr).trim()),
+    })
 }
 
 /* trimmed stdout, or Failed with the redacted stderr */
