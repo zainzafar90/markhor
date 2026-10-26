@@ -3,6 +3,7 @@ import { readOptionalFlag, readOptionalRefs, type AttachmentRef } from "./attach
 import { COMMAND_STATUSES, type CommandStatus } from "./command-contract.ts";
 import { readCompactionBlockBody, type CompactionBlockBody } from "./context-contract.ts";
 import { readUuid, type Reader } from "./contract-reader.ts";
+import { readHandoffFacts, type HandoffFacts } from "./handoff-event-contract.ts";
 import { readQuestionBlockBody, type QuestionBlockBody } from "./question-contract.ts";
 import { readReconciled, type Reconciled } from "./reconcile-contract.ts";
 import { readRunEnded, type RunEnded } from "./run-end-contract.ts";
@@ -43,6 +44,7 @@ export type BlockBody =
     }
   | QuestionBlockBody
   | CompactionBlockBody
+  | ({ kind: "agent_switch" } & HandoffFacts)
   /* a fork's copied history ends here */
   | { kind: "fork_seam"; source_conversation_id: string; source_title: string };
 
@@ -106,6 +108,9 @@ export function readBody(kind: BlockBody["kind"], block: Reader): BlockBody {
     }
     case "compaction": {
       return readCompactionBlockBody(block);
+    }
+    case "agent_switch": {
+      return { kind, ...readHandoffFacts(block) };
     }
     case "fork_seam": {
       return {

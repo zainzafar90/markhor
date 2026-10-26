@@ -10,6 +10,7 @@ import { mockFileEditorApi } from "./mock-file-editor.ts";
 import { mockFilesApi } from "./mock-files.ts";
 import { mockBookmarkApi } from "./mock-bookmarks.ts";
 import { mockFindApi } from "./mock-find.ts";
+import { mockHandoffApi } from "./mock-handoff.ts";
 import { mockShareApi } from "./mock-share.ts";
 import { mockPrApi } from "./mock-pr-api.ts";
 import { mockPrWriteApi } from "./mock-pr-write-api.ts";
@@ -143,6 +144,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     ...mockProjectSearchApi(server.journal, read),
     ...mockBookmarkApi(server.journal, read, write),
     ...mockRewindApi(server.journal, read, write),
+    ...mockHandoffApi(server.journal, read, write),
     ...mockShareApi(server.journal, read),
     ...mockImportApi(server.journal, read, write),
     ...mockFavouritesApi(server.journal, read, write),

@@ -12,6 +12,7 @@ import { decideMockApproval } from "./mock-approval.ts";
 import { answerMockQuestion } from "./mock-question.ts";
 import { submitMockCommand } from "./mock-command-submit.ts";
 import { createMockConversation } from "./mock-conversation-create.ts";
+import { writeMockHandoff } from "./mock-handoff-divider.ts";
 import { createJournal, emit, type MockConversation } from "./mock-journal.ts";
 import { readPage } from "./mock-page.ts";
 import { markMockConversation } from "./mock-marks.ts";
@@ -54,6 +55,7 @@ export function createMockServer(options: MockServerOptions) {
       return;
     }
 
+    writeMockHandoff(journal, conversation, command);
     startMockRun(journal, conversation, command, options.stepDelayMs, (end) => {
       if (end === "completed") {
         drain(conversation);

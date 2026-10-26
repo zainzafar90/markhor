@@ -58,6 +58,9 @@ export const ERROR_CODES = [
   "peer_unreachable",
   "peer_rejected",
   "peer_no_reply",
+  "switch_running",
+  "switch_stale",
+  "handoff_too_long",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

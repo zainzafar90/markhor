@@ -15,6 +15,17 @@ export function chatActionItems(chatOpen: boolean): PaletteItem[] {
       },
     ),
     paletteItem(
+      "action:switch-agent",
+      "Switch agent…",
+      [],
+      { kind: "action", action: "switch-agent" },
+      {
+        disabled: !chatOpen,
+        keywords: "agent change continue handoff hand over claude codex opencode fresh session",
+        hint: chatOpen ? "" : "Open a chat first",
+      },
+    ),
+    paletteItem(
       "action:find-in-chat",
       "Find in chat",
       [],

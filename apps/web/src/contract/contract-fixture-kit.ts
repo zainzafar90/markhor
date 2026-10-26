@@ -13,6 +13,7 @@ import { COMPOSER_READERS } from "./composer-fixture-kit.ts";
 import { readArchiveConversation, readArchiveReply } from "./conversation-archive-contract.ts";
 import { readCreateConversation } from "./conversation-contract.ts";
 import { FILE_OPTIONAL, FILE_READERS } from "./file-fixture-kit.ts";
+import { HANDOFF_OPTIONAL, HANDOFF_READERS } from "./handoff-fixture-kit.ts";
 import { IMPORT_READERS } from "./import-fixture-kit.ts";
 import { readMarkChange, readMarksReply } from "./conversation-marks-contract.ts";
 import {
@@ -134,6 +135,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...AGENT_TOOLS_READERS,
   ...SHARE_READERS,
   ...ACP_READERS,
+  ...HANDOFF_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
@@ -181,4 +183,5 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...CHAT_GROUP_OPTIONAL,
   ...SHARE_OPTIONAL,
   ...ACP_OPTIONAL,
+  ...HANDOFF_OPTIONAL,
 };

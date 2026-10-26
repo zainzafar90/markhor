@@ -103,7 +103,10 @@ export function decideSendReply(
     case "detached_head":
     case "behind_upstream":
     case "confirm_required":
-    case "git_busy": {
+    case "git_busy":
+    case "switch_running":
+    case "switch_stale":
+    case "handoff_too_long": {
       return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
     }
   }

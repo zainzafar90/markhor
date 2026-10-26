@@ -52,6 +52,9 @@ const STATUS: Record<ErrorCode, number> = {
   peer_unreachable: 503,
   peer_rejected: 502,
   peer_no_reply: 504,
+  switch_running: 409,
+  switch_stale: 409,
+  handoff_too_long: 422,
 };
 
 export function rejection(

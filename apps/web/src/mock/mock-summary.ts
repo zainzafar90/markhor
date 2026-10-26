@@ -75,6 +75,9 @@ function summaryOf(
     output_seq: outputs.get(conversation.id) ?? 0,
     marks: mockMarks(journal, conversation.id),
     ...(conversation.startedBy === undefined ? {} : { started_by: conversation.startedBy }),
+    ...(conversation.pendingSwitch === undefined
+      ? {}
+      : { pending_switch: conversation.pendingSwitch }),
   };
 }
 
