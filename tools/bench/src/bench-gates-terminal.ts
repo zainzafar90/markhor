@@ -1,4 +1,5 @@
 import { KIB, MIB, atMost, mib, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
+import type { ChunkSizes } from "./bench-gate-counts.ts";
 import type { Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 
@@ -12,8 +13,6 @@ const KEPT_BYTES = MIB;
 
 /* entry chunk gzip bytes before the terminal landed */
 export const MAIN_GZIP_BASELINE = 224_542;
-
-export type ChunkSizes = { terminalGzipBytes: number; mainGzipBytes: number; files: string[] };
 
 export type TerminalMeasured = {
   echoMs: number[];
@@ -30,28 +29,6 @@ export type TerminalMeasured = {
   idle: { seconds: number; cpuMs: number; events: number };
   chunks: ChunkSizes;
 };
-
-const TERMINAL_CHUNK = /^terminal-[\w-]+\.(?:js|css)$/;
-
-export function isTerminalChunk(name: string): boolean {
-  return TERMINAL_CHUNK.test(name);
-}
-
-/* every terminal chunk added up; none found means the build changed */
-export function chunkSizesOf(
-  chunks: readonly { file: string; gzipBytes: number }[],
-  mainGzipBytes: number,
-): ChunkSizes {
-  if (chunks.length === 0) {
-    throw new Error("no terminal chunk in the web build; the size gate would pass on nothing");
-  }
-
-  return {
-    terminalGzipBytes: chunks.reduce((sum, chunk) => sum + chunk.gzipBytes, 0),
-    mainGzipBytes,
-    files: chunks.map((chunk) => chunk.file),
-  };
-}
 
 function floodGates(flood: TerminalMeasured["flood"]): Gate[] {
   const cores = flood.cpuMs / (flood.seconds * 1_000);
@@ -119,9 +96,9 @@ export function terminalGates(result: TerminalMeasured): Gate[] {
       "S18",
       "Terminal chunks, gzip",
       "≤ 300 KiB",
-      `${(chunks.terminalGzipBytes / KIB).toFixed(1)} KiB in ${chunks.files.length} files`,
-      chunks.terminalGzipBytes / KIB,
-      atMost(chunks.terminalGzipBytes, CHUNKS_LIMIT_BYTES),
+      `${(chunks.gzipBytes / KIB).toFixed(1)} KiB in ${chunks.files.length} files`,
+      chunks.gzipBytes / KIB,
+      atMost(chunks.gzipBytes, CHUNKS_LIMIT_BYTES),
     ),
     once(
       "S18",
