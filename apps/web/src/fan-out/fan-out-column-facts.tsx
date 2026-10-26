@@ -7,7 +7,7 @@ import { turnListQuery } from "../git/use-turn-diffs.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { ChatUsageRow } from "../usage/chat-usage-row.tsx";
 import { columnDiffText } from "./fan-out-diff-text.ts";
-import { memberTimeText } from "./fan-out-member-time.ts";
+import { isMemberActive, runningTimeText, tookTimeText } from "./fan-out-member-time.ts";
 
 function useDiffText(conversationId: string): string {
   const session = useAppSession();
@@ -20,14 +20,32 @@ function useDiffText(conversationId: string): string {
   return query.data.kind === "ok" ? columnDiffText(query.data.turns) : "Changes unavailable";
 }
 
+function TimeRow(props: { text: string | null }): ReactElement | null {
+  if (props.text === null) {
+    return null;
+  }
+
+  return (
+    <div className="detail-row">
+      <dt className="label">Time</dt>
+      <dd className="tabular">{props.text}</dd>
+    </div>
+  );
+}
+
+/* only a running chat pays for the second tick */
+function RunningTime(props: { startedAt: string }): ReactElement {
+  const now = useNow(1_000);
+
+  return <TimeRow text={runningTimeText(props.startedAt, now)} />;
+}
+
 export function FanOutColumnFacts(props: {
   chat: ConversationSummary;
   startedAt: string;
 }): ReactElement {
   const { chat } = props;
   const diff = useDiffText(chat.conversation_id);
-  const now = useNow(1_000);
-  const time = memberTimeText(chat.status, props.startedAt, chat.last_activity_at, now);
 
   return (
     <dl className="fan-out-facts">
@@ -36,11 +54,10 @@ export function FanOutColumnFacts(props: {
         <dd>{diff}</dd>
       </div>
       <ChatUsageRow conversationId={chat.conversation_id} listed />
-      {time !== null && (
-        <div className="detail-row">
-          <dt className="label">Time</dt>
-          <dd className="tabular">{time}</dd>
-        </div>
+      {isMemberActive(chat.status) ? (
+        <RunningTime startedAt={props.startedAt} />
+      ) : (
+        <TimeRow text={tookTimeText(props.startedAt, chat.last_activity_at)} />
       )}
     </dl>
   );
