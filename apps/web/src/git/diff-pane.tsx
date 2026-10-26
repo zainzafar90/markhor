@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useSyncExternalStore, type ReactElement } from "react";
+import { useEffect, useMemo, useSyncExternalStore, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
@@ -9,6 +9,7 @@ import { diffKey, turnDiffsKey, turnPatchesKey } from "../environments/env-query
 import { workspaceErrorCopy } from "../errors/workspace-error-copy.ts";
 import { DiffCounts } from "./changes-card.tsx";
 import { CommentTargetContext } from "../reply-comments/comment-target-context.ts";
+import { DiffChatContext } from "./diff-chat-context.ts";
 import { DiffFiles } from "./diff-files.tsx";
 import { DiffScopePicker } from "./diff-scope-picker.tsx";
 import { useDiffScope, setDiffScope } from "./diff-scope-store.ts";
@@ -83,8 +84,16 @@ export function DiffPane(props: {
     (listener) => blocks?.subscribeRewound(listener) ?? (() => {}),
     () => blocks?.rewoundIds() ?? NO_HIDDEN,
   );
-  const hiddenRuns = new Set([...hidden].flatMap((id) => blocks?.get(id)?.run_id ?? []));
-  const turns = shownTurns(turnRows.data?.kind === "ok" ? turnRows.data.turns : [], hiddenRuns);
+  const hiddenRuns = useMemo(
+    () => new Set([...hidden].flatMap((id) => blocks?.get(id)?.run_id ?? [])),
+    [hidden, blocks],
+  );
+  const turns = useMemo(
+    () => shownTurns(turnRows.data?.kind === "ok" ? turnRows.data.turns : [], hiddenRuns),
+    [turnRows.data, hiddenRuns],
+  );
+  const { conversationId, envLabel } = props;
+  const diffChat = useMemo(() => ({ conversationId, envLabel }), [conversationId, envLabel]);
   const resolved = resolveScope(scope, turns);
   const envKey = session.environment.key;
 
@@ -150,14 +159,14 @@ export function DiffPane(props: {
             <AllChanges conversationId={props.conversationId} envLabel={props.envLabel} />
           )}
           {resolved.kind === "turn" && (
-            <TurnScopeBody
-              key={resolved.turn.run_id}
-              conversationId={props.conversationId}
-              envLabel={props.envLabel}
-              turn={resolved.turn}
-              until={resolved.until}
-              chat={resolved.chat}
-            />
+            <DiffChatContext value={diffChat}>
+              <TurnScopeBody
+                key={resolved.turn.run_id}
+                turn={resolved.turn}
+                until={resolved.until}
+                chat={resolved.chat}
+              />
+            </DiffChatContext>
           )}
           {resolved.kind === "none" && turnRows.isPending && (
             <p className="panel-muted">Reading the turns…</p>
