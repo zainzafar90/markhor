@@ -9,7 +9,7 @@ use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 use crate::rewind::plan::{Facts, read_facts};
 use crate::rewind::service::Rewinds;
-use crate::rewind::turns::{native_turn_ref, next_turn, refuse_if_running};
+use crate::rewind::turns::{native_turn_ref, next_turn, refuse_if_running, require_fork_turn};
 use crate::search::read::ensure_conversation;
 use zenro_contract::rewind::ForkRequest;
 
@@ -34,6 +34,9 @@ pub fn read_source(
     refuse_if_running(conn, chat)?;
 
     let facts = read_facts(conn, chat, &request.block_id)?;
+
+    require_fork_turn(conn, &facts.turn)?;
+
     let next = next_turn(conn, chat, facts.turn.ordinal)?;
     let (title, last): (String, i64) = conn.query_row(
         "SELECT title, next_ordinal - 1 FROM conversations WHERE conversation_id = ?1",
@@ -76,6 +79,12 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
             "{} cannot fork a chat yet",
             facts.harness.as_str()
         )));
+    }
+
+    if matches!(facts.pending, Some(StoredCut::Fresh { .. })) {
+        return Ok(StoredCut::Fresh {
+            new_session_id: NativeSessionId(uuid::Uuid::now_v7().to_string()),
+        });
     }
 
     let session = match &facts.pending {

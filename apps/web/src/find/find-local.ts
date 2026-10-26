@@ -26,13 +26,22 @@ function isQueued(block: Block): boolean {
   return block.kind === "user_text" && block.status === "queued";
 }
 
-/* loaded blocks at or above floor; zero counts kept */
+/* floor up, zeros kept; rewound blocks zeroed anywhere */
 export function localCounts(
   blocks: BlockIndex,
   pattern: RegExp | null,
   floor: number,
 ): Map<number, number> {
   const counts = new Map<number, number>();
+
+  for (const id of blocks.rewoundIds()) {
+    const block = blocks.get(id);
+
+    if (block !== undefined) {
+      counts.set(block.ordinal, 0);
+    }
+  }
+
   const order = blocks.order();
 
   for (let index = order.length - 1; index >= 0; index -= 1) {

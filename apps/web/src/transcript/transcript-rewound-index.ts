@@ -6,7 +6,7 @@ type Listener = () => void;
 export type RewoundIndex = {
   track(before: Block | undefined, block: Block): void;
   /* tells listeners when a fold or show happened since the last call */
-  notify(): void;
+  notify(reason?: "blocks" | "rewind"): void;
   ids(): ReadonlySet<string>;
   by(rewindId: string): ReadonlySet<string>;
   subscribe(listener: Listener): () => void;
@@ -41,8 +41,8 @@ export function createRewoundIndex(): RewoundIndex {
         byRewind.set(block.rewound, ids.add(block.block_id));
       }
     },
-    notify() {
-      if (changes !== told) {
+    notify(reason = "blocks") {
+      if (changes !== told || reason === "rewind") {
         told = changes;
         listeners.forEach((listener) => listener());
       }

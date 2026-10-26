@@ -6,6 +6,8 @@ use tokio::sync::watch;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Point {
     BeforeClaim,
+    BeforeClaimAdmission,
+    AfterClaimAdmission,
     AfterClaim,
     MidStream,
     AfterEnded,
@@ -13,6 +15,7 @@ pub enum Point {
     AfterWorktreeRemove,
     AfterSessionRead,
     MidRestore,
+    AfterRestore,
 }
 
 struct Gate {

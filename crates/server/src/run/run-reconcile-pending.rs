@@ -16,6 +16,12 @@ pub struct PendingReconcile {
     pub request: ReconcileRequest,
 }
 
+enum Loaded {
+    Ready(Box<PendingReconcile>),
+    NoDispatch,
+    SessionUnknown,
+}
+
 /* runs claimed before v4 lack dispatch facts */
 pub fn pending_reconciles(
     conn: &Connection,
@@ -25,10 +31,14 @@ pub fn pending_reconciles(
 
     for scope in unreconciled_runs(conn, meta)? {
         match load_request(conn, &scope)? {
-            Some(found) => pending.push(found),
-            None => tracing::warn!(
+            Loaded::Ready(found) => pending.push(*found),
+            Loaded::NoDispatch => tracing::warn!(
                 run_id = %scope.run_id,
                 "no dispatch record; left dispatch_unknown for the user"
+            ),
+            Loaded::SessionUnknown => tracing::warn!(
+                run_id = %scope.run_id,
+                "recovery session unknown; left dispatch_unknown for the user"
             ),
         }
     }
@@ -57,7 +67,7 @@ fn unreconciled_runs(conn: &Connection, meta: EnvironmentMeta) -> Result<Vec<Run
     Ok(scopes)
 }
 
-fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingReconcile>, OpError> {
+fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> {
     /* the agent may assign its own session id */
     let row = conn
         .query_row(
@@ -67,7 +77,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingRec
                               WHERE j.command_id = d.command_id AND j.type = 'run.started'
                                 AND j.run_id = d.run_id
                               ORDER BY j.seq DESC LIMIT 1),
-                             d.native_session_id),
+                             d.recovery_session_id),
                     d.dispatched_at, d.resume
              FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
              LEFT JOIN run_inputs i ON i.run_id = d.run_id
@@ -79,7 +89,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingRec
                     row.get::<_, String>(0)?,
                     row.get::<_, String>(1)?,
                     row.get::<_, String>(2)?,
-                    row.get::<_, String>(3)?,
+                    row.get::<_, Option<String>>(3)?,
                     row.get::<_, String>(4)?,
                     row.get::<_, bool>(5)?,
                 ))
@@ -88,10 +98,13 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingRec
         .optional()?;
 
     let Some((harness, cwd, prompt, session, dispatched_at, resume)) = row else {
-        return Ok(None);
+        return Ok(Loaded::NoDispatch);
+    };
+    let Some(session) = session else {
+        return Ok(Loaded::SessionUnknown);
     };
 
-    Ok(Some(PendingReconcile {
+    Ok(Loaded::Ready(Box::new(PendingReconcile {
         scope: *scope,
         harness: parse_harness(&harness)?,
         request: ReconcileRequest {
@@ -103,7 +116,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Option<PendingRec
             resume,
             shown_text: shown_text(conn, scope)?,
         },
-    }))
+    })))
 }
 
 /* recovery adds only what the chat lacks */

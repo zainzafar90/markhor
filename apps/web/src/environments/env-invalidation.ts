@@ -4,10 +4,13 @@ import {
   bookmarksKey,
   chatUsageKey,
   conversationsKey,
+  diffKey,
   envRootKey,
   rewindStateKey,
+  timelineKey,
   timelineTurnsKey,
   turnDiffsKey,
+  turnPatchesKey,
   warmChatsKey,
 } from "./env-query-keys.ts";
 
@@ -81,6 +84,10 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
       timelineTurnsKey(envKey, event.conversation_id),
       bookmarksKey(envKey, event.conversation_id),
       rewindStateKey(envKey, event.conversation_id),
+      turnDiffsKey(envKey, event.conversation_id),
+      turnPatchesKey(envKey, event.conversation_id),
+      diffKey(envKey, event.conversation_id),
+      timelineKey(envKey, event.conversation_id),
     );
   }
 

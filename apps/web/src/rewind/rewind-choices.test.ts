@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Block } from "../contract/block-contract.ts";
 import type { RewindPreview } from "../contract/rewind-contract.ts";
-import { canRewindTo, rewindChoices } from "./rewind-choices.ts";
+import { canForkFrom, canRewindTo, rewindChoices } from "./rewind-choices.ts";
 
 function preview(patch: Partial<RewindPreview> = {}): RewindPreview {
   return {
@@ -91,4 +91,12 @@ test("only a message that began a finished run is a rewind target", () => {
   assert.equal(canRewindTo(prompt({ status: "delivered" })), false);
   assert.equal(canRewindTo(prompt({ command_id: null })), false);
   assert.equal(canRewindTo(prompt({ rewound: "r1" })), false);
+});
+
+test("an unknown native outcome can be rewound before but cannot be included in a fork", () => {
+  const unknown = prompt({ status: "dispatch_unknown" });
+
+  assert.equal(canRewindTo(unknown), true);
+  assert.equal(canForkFrom(unknown), false);
+  assert.equal(canForkFrom(prompt({ status: "failed" })), true);
 });

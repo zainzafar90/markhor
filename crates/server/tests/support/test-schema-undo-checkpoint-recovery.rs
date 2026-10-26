@@ -1,6 +1,8 @@
 use rusqlite::Connection;
 
 pub fn undo_v31(conn: &Connection) {
+    crate::support::schema_undo_rewind_settlement::undo_v32(conn);
+
     let undoing: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM checkpoint_restores WHERE state = 'undoing'",

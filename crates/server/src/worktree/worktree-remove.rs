@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use rusqlite::params;
 use zenro_adapter_fake::{Barriers, Point};
@@ -8,6 +9,8 @@ use zenro_contract::worktree::{
     KeepReason, RemoveOutcome, Worktree, WorktreeKind, WorktreeRemoval, WorktreeState,
 };
 
+use crate::dispatch::folder_locks::FolderLocks;
+use crate::dispatch::folder_run_active::run_active_within;
 use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::git::repo::{branch_exists, git};
 use crate::op_error::OpError;
@@ -25,6 +28,7 @@ pub enum Rules {
 pub async fn remove_worktree(
     store: &Store,
     barriers: &Arc<Barriers>,
+    folders: &Arc<FolderLocks>,
     worktree_id: WorktreeId,
     rules: Rules,
 ) -> Result<WorktreeRemoval, OpError> {
@@ -51,6 +55,10 @@ pub async fn remove_worktree(
         return Ok(removed);
     }
 
+    let _folder = folders
+        .acquire_or_busy(&worktree.path, folder_wait(rules))
+        .await?;
+
     if worktree.kind == WorktreeKind::Folder && !Path::new(&worktree.path).exists() {
         mark_removed(store, worktree).await?;
         prune(&project).await;
@@ -67,11 +75,31 @@ pub async fn remove_worktree(
         });
     }
 
+    let shared = worktree.clone();
+
+    if store
+        .read(move |conn| crate::worktree::dependents::open_dependent(conn, &shared))
+        .await?
+    {
+        return Err(OpError::rejected(
+            zenro_contract::reply::ErrorCode::GitBusy,
+            "another open chat shares this worktree",
+        ));
+    }
+
     delete_from_git(&project, &worktree).await?;
     barriers.reach(Point::AfterWorktreeRemove).await;
     mark_removed(store, worktree).await?;
 
     Ok(removed)
+}
+
+/* list-driven cleanup never queues behind a holder */
+fn folder_wait(rules: Rules) -> Duration {
+    match rules {
+        Rules::Manual => Duration::from_secs(30),
+        Rules::Automatic => Duration::ZERO,
+    }
 }
 
 /* every failing check, reported together */
@@ -94,16 +122,9 @@ async fn keep_reasons(
         reasons.push(KeepReason::NotMerged);
     }
 
-    let conversation = worktree.conversation_id.to_string();
+    let folder = PathBuf::from(&worktree.path);
     let running: bool = store
-        .read(move |conn| {
-            Ok(conn.query_row(
-                "SELECT EXISTS (SELECT 1 FROM command_states WHERE conversation_id = ?1
-                                AND status IN ('dispatching', 'running'))",
-                params![conversation],
-                |row| row.get(0),
-            )?)
-        })
+        .read(move |conn| run_active_within(conn, &folder))
         .await?;
 
     if running {

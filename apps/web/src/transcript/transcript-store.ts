@@ -1,7 +1,7 @@
 import type { ZenroEvent } from "../contract/event-contract.ts";
 import { failureMessage } from "../api/zenro-api.ts";
 import { createBlockIndex } from "./transcript-blocks.ts";
-import { applyTranscriptEvent } from "./transcript-event-apply.ts";
+import { applyTranscriptEvent, canFold } from "./transcript-event-apply.ts";
 import { createRunTracker } from "./transcript-active-run.ts";
 import { readTranscriptPage } from "./transcript-page-read.ts";
 import { blockAtOrdinal } from "./transcript-ordinal.ts";
@@ -180,7 +180,7 @@ export function createTranscriptStore(
       }
 
       /* an errored transcript reloads before folding */
-      if (phase.kind === "ready" && view === "latest") {
+      if (canFold(phase, view, event)) {
         fold(event);
       }
     },

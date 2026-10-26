@@ -17,3 +17,15 @@ export function newestUserOrdinal(blocks: ReadonlyMap<string, Block>): number {
 
   return newest;
 }
+
+export function newestAwaiting(awaiting: ReadonlyMap<string, number>): string | null {
+  let newest: [string, number] | null = null;
+
+  for (const entry of awaiting) {
+    if (newest === null || entry[1] > newest[1]) {
+      newest = entry;
+    }
+  }
+
+  return newest?.[0] ?? null;
+}

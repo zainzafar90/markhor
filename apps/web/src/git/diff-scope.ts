@@ -34,8 +34,27 @@ function untilOf(turn: TurnSummary, through: Through): TurnUntil {
 }
 
 /* rewind lane's hidden-turn flag filters here */
-export function shownTurns(turns: readonly TurnSummary[]): readonly TurnSummary[] {
-  return turns;
+export function shownTurns(
+  turns: readonly TurnSummary[],
+  hiddenRuns: ReadonlySet<string> = new Set(),
+): readonly TurnSummary[] {
+  return turns.filter((turn) => !hiddenRuns.has(turn.run_id));
+}
+
+export function visibleScope(scope: DiffScope, turns: readonly TurnSummary[]): DiffScope {
+  if (turns.length === 0) {
+    return ALL_SCOPE;
+  }
+
+  if (scope.kind !== "turn") {
+    return scope;
+  }
+
+  const start = turns.some((turn) => turn.run_id === scope.runId);
+  const through = scope.through;
+  const end = through.kind !== "run" || turns.some((turn) => turn.run_id === through.runId);
+
+  return start && end ? scope : { kind: "latest" };
 }
 
 const NO_START: readonly TurnState[] = ["not_saved", "dropped"];

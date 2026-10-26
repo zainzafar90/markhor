@@ -137,12 +137,21 @@ export function createFindStore(
         return;
       }
 
-      stopBlocks = blocks.subscribeAny(() => {
-        if (!recountQueued) {
-          recountQueued = true;
-          queueMicrotask(recount);
-        }
-      });
+      const stops = [
+        blocks.subscribeAny(() => {
+          if (!recountQueued) {
+            recountQueued = true;
+            queueMicrotask(recount);
+          }
+        }),
+        blocks.subscribeRewound(() => {
+          if (pattern !== null) {
+            requests.start(view.query.trim(), 0);
+          }
+        }),
+      ];
+
+      stopBlocks = () => stops.forEach((stop) => stop());
       publish({ ...CLOSED, open: true });
     },
     close() {

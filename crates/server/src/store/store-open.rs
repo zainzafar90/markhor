@@ -1,6 +1,4 @@
-use std::path::Path;
-use std::str::FromStr;
-use std::time::Duration;
+use std::{path::Path, str::FromStr, time::Duration};
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use uuid::Uuid;
@@ -19,6 +17,7 @@ use crate::store::schema_limits::LIMITS_DDL;
 use crate::store::schema_marks::MARKS_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
 use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
+use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_scripts::SCRIPTS_DDL;
@@ -128,6 +127,7 @@ fn initialize(conn: &mut Connection) -> Result<EnvironmentMeta, OpError> {
             tx.execute_batch(CHECKPOINTS_DDL)?;
             tx.execute_batch(MERGE_METHODS_DDL)?;
             tx.execute_batch(REWINDS_DDL)?;
+            tx.execute_batch(REWIND_SETTLEMENT_DDL)?;
             tx.execute(
                 "INSERT INTO environment VALUES (1, ?1, 1, ?2)",
                 params![environment_id.to_string(), SCHEMA_VERSION],
