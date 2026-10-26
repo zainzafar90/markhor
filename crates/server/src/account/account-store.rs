@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::AccountId;
@@ -159,6 +161,25 @@ pub fn all_ids(conn: &Connection) -> Result<Vec<AccountId>, OpError> {
 
     rows.map(|text| Ok(AccountId(parse_uuid(&text?)?)))
         .collect()
+}
+
+/* not-archived chats per account; the Default account has no row */
+pub fn chat_counts(conn: &Connection) -> Result<HashMap<AccountId, u64>, OpError> {
+    let mut statement = conn.prepare_cached(
+        "SELECT account_id, COUNT(*) FROM conversations
+         WHERE archived_at IS NULL AND account_id IS NOT NULL AND account_id <> ''
+         GROUP BY account_id",
+    )?;
+    let rows = statement.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+    })?;
+
+    rows.map(|raw| {
+        let (id, count) = raw?;
+
+        Ok((AccountId(parse_uuid(&id)?), to_u64(count)?))
+    })
+    .collect()
 }
 
 /* chats that are not archived */
