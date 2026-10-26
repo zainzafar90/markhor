@@ -51,6 +51,8 @@ const ERROR_TEXT: Record<FailureReason, string> = {
   unavailable: "The browser's speech service could not be reached",
 };
 
+function noop(): void {}
+
 function transcript(results: ResultList): string {
   return Array.from(results, (result) => result[0]?.transcript ?? "").join("");
 }
@@ -79,8 +81,8 @@ export function browserRecognizer(make: Make): Recognizer {
       let ended = false;
       let finishCancel: ((closed: boolean) => void) | null = null;
       let closing: Promise<boolean> | null = null;
-      let markClosed = (): void => {};
-      const closed = new Promise<void>((resolve) => (markClosed = resolve));
+      let markClosed = noop;
+      const whenClosed = new Promise<void>((resolve) => (markClosed = resolve));
       const send = (event: RecognizerEvent): void => {
         if (!ended) {
           emit(event);
@@ -127,7 +129,7 @@ export function browserRecognizer(make: Make): Recognizer {
       recognition.start();
 
       return {
-        closed,
+        closed: whenClosed,
         stop: () => recognition.stop(),
         cancel() {
           if (ended) {

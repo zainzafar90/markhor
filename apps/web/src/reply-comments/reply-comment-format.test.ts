@@ -112,6 +112,12 @@ test("a diff line comment is written as path:line with the lines quoted", () => 
   assert.deepEqual(parseComments(out)?.items[0]?.source, item.source);
 });
 
+function fold(path: string): string {
+  return foldComments("", [
+    { id: "d", quote: "+ a", comment: "", source: { path, from: 1, to: 1 } },
+  ]);
+}
+
 function loose(out: string): string[] {
   const block = (out.split(`${HEADER}\n`)[1] ?? "").split("\n");
 
@@ -141,9 +147,6 @@ test("an instruction-like file name reaches the agent only inside the quoted ref
 });
 
 test("file names that differ only by a control character stay different", () => {
-  const fold = (path: string): string =>
-    foldComments("", [{ id: "d", quote: "+ a", comment: "", source: { path, from: 1, to: 1 } }]);
-
   assert.notEqual(fold("src/a\nb.ts"), fold("src/a?b.ts"));
 
   for (const path of ["src/a\nb.ts", "src/a\u2028b.ts", "src/a\u0085b.ts", '> "q".ts']) {
