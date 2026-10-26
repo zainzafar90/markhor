@@ -45,7 +45,7 @@ function ownerOf(combo: Combo, id: ActionId, bindings: Bindings): ActionId | nul
   return null;
 }
 
-/* the one checker every shortcut picker asks before it saves */
+/* every shortcut picker asks this first */
 export function checkCollision(
   combo: Combo,
   id: ActionId,

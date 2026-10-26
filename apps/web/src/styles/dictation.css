@@ -1,0 +1,109 @@
+.composer {
+  position: relative;
+}
+
+.dictation-mic {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 26px;
+  height: 26px;
+  justify-content: center;
+  padding: 0;
+}
+
+.composer:has(.dictation-mic) .composer-input {
+  padding-right: calc(var(--space-2) + 34px);
+}
+
+.dictation-mic-on {
+  border-color: var(--tone-red);
+  background: var(--tone-red-bg);
+  color: var(--tone-red);
+}
+
+.dictation-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.dictation-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone-red);
+}
+
+.dictation-strip[data-phase="listening"] .dictation-dot {
+  animation: dictation-pulse var(--motion-flash) ease-in-out infinite alternate;
+}
+
+.dictation-meter {
+  width: 56px;
+  height: 6px;
+}
+
+.dictation-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.dictation-left {
+  color: var(--tone-amber);
+}
+
+.dictation-partial {
+  flex: 1 1 8ch;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dictation-hint {
+  margin-left: auto;
+}
+
+.dictation-status:empty {
+  display: none;
+}
+
+.dictation-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.dictation-notice[data-kind="error"] {
+  color: var(--tone-red);
+}
+
+.dictation-dismiss {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@keyframes dictation-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dictation-strip[data-phase="listening"] .dictation-dot {
+    animation: none;
+  }
+}

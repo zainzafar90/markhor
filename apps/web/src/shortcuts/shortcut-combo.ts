@@ -1,6 +1,6 @@
 export type Platform = "mac" | "other";
 
-/* one normalised key combo; Mod is already resolved */
+/* one normalised combo; mod already resolved */
 export type Combo = {
   ctrl: boolean;
   alt: boolean;
@@ -123,7 +123,7 @@ export function parseCombo(text: string, platform: Platform): ParsedCombo {
   return { ok: true, combo: { ...combo, key: named } };
 }
 
-/* platform-neutral: Mod is Command on a Mac, Control elsewhere */
+/* platform-neutral; mod is command on mac */
 export function serializeCombo(combo: Combo, platform: Platform): string {
   const mod = platform === "mac" ? combo.meta : combo.ctrl;
   const parts = [

@@ -5,7 +5,7 @@ export type Anchor = { draft: string; start: number; end: number };
 
 export type InsertPlan = { kind: "at-cursor" | "at-end"; text: string; caret: number };
 
-/* a space keeps speech apart from the words around it */
+/* spaces keep speech from gluing to words */
 function gaps(before: string, after: string): { lead: string; tail: string } {
   const lead = before !== "" && !/\s$/.test(before) ? " " : "";
   const tail = after !== "" && !/^\s/.test(after) ? " " : "";
@@ -13,7 +13,7 @@ function gaps(before: string, after: string): { lead: string; tail: string } {
   return { lead, tail };
 }
 
-/* null: nothing to add, so a selection is never erased by silence */
+/* null leaves any selection untouched */
 export function planInsert(anchor: Anchor, current: string, said: string): InsertPlan | null {
   const spoken = said.trim();
 

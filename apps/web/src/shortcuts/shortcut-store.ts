@@ -12,14 +12,14 @@ export const SHORTCUTS_KEY = "zenro.shortcuts";
 
 export type ShortcutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-/* id is "*" when the whole saved file is unusable */
+/* id * means whole file unusable */
 export type Problem = { id: string; reason: string };
 
 export type Loaded = { bindings: Bindings; problems: Problem[] };
 
 export type SaveResult = { ok: true; warning?: string } | { ok: false; reason: string };
 
-/* only changed actions are saved; null is Unassigned */
+/* only changed actions; null is unassigned */
 type Saved = Record<string, string | null>;
 
 function isSaved(value: unknown): value is Saved {
@@ -82,7 +82,7 @@ function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candi
   return out;
 }
 
-/* a bad key goes back to its default; repeat until none clash */
+/* bad keys revert to default; repeat until stable */
 function settle(candidates: Candidate[], env: CollisionEnv, problems: Problem[]): Bindings {
   const defaults = defaultBindings(env.platform);
   const kept = new Map(candidates.map((each) => [each.id, each.combo]));
@@ -125,7 +125,37 @@ export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv)
   return { bindings: settle(candidates, env, problems), problems };
 }
 
-/* text null clears it to Unassigned */
+/* puts one action back to its default, leaving the rest */
+export function resetBinding(storage: ShortcutStorage | null, id: ActionId): SaveResult {
+  const read = readSaved(storage);
+
+  if (storage === null || read.kind === "bad") {
+    return { ok: false, reason: "Saved shortcuts could not be read" };
+  }
+
+  if (!(id in read.saved)) {
+    return { ok: true };
+  }
+
+  const saved = { ...read.saved };
+
+  delete saved[id];
+
+  try {
+    if (Object.keys(saved).length === 0) {
+      storage.removeItem(SHORTCUTS_KEY);
+    } else {
+      storage.setItem(SHORTCUTS_KEY, JSON.stringify(saved));
+    }
+  } catch (error) {
+    console.warn("zenro: shortcut not reset", error);
+    return { ok: false, reason: "This browser would not save the shortcut" };
+  }
+
+  return { ok: true };
+}
+
+/* text null clears to unassigned */
 export function saveBinding(
   storage: ShortcutStorage | null,
   id: ActionId,

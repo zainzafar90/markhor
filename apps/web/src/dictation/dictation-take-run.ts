@@ -12,7 +12,7 @@ import {
 } from "./dictation-take.ts";
 import type { Mode, TakeView } from "./dictation-take-types.ts";
 
-/* one take, from press to words in the draft */
+/* one take, press to inserted words */
 export type Run<C> = {
   context: C;
   kind: RecognizerKind;
@@ -52,7 +52,7 @@ export function newRun<C>(start: {
   };
 }
 
-/* levels and partials only update the run; the tick draws them */
+/* tick draws levels and partials */
 export function hear(
   run: Run<unknown>,
   event: Extract<RecognizerEvent, { kind: "level" | "partial" }>,
@@ -112,7 +112,7 @@ export function verdictAt(run: Run<unknown>, now: number): ClockVerdict {
   });
 }
 
-/* the note after words were put in the draft, or none were */
+/* note to show once a take settles */
 export function settledNote(
   run: Run<unknown>,
   final: string,

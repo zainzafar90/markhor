@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { defaultBindings, type ActionId, type Bindings } from "./shortcut-actions.ts";
 import { serializeCombo } from "./shortcut-combo.ts";
-import { loadBindings, saveBinding } from "./shortcut-store.ts";
+import { loadBindings, resetBinding, saveBinding } from "./shortcut-store.ts";
 
 const ENV = { platform: "mac", desktopApp: true } as const;
 
@@ -92,6 +92,22 @@ test("saved text that is not JSON is reported, not silently dropped", () => {
 
   assert.equal(loaded.problems.length, 1);
   assert.match(loaded.problems[0]?.reason ?? "", /could not be read/);
+});
+
+test("reset removes only that action's saved key and leaves the others", () => {
+  const storage = memory(JSON.stringify({ "dictation.hold": "Mod+Alt+D", "find.chat": "Mod+G" }));
+  const result = resetBinding(storage, "dictation.hold");
+
+  assert.deepEqual(result, { ok: true });
+  assert.equal(textOf(storage, "dictation.hold"), "Mod+Shift+Space");
+  assert.equal(textOf(storage, "find.chat"), "Mod+G");
+});
+
+test("reset with nothing saved is fine and writes nothing", () => {
+  const storage = memory();
+
+  assert.deepEqual(resetBinding(storage, "dictation.hold"), { ok: true });
+  assert.equal(storage.getItem("zenro.shortcuts"), null);
 });
 
 test("saving a clashing key is refused and writes nothing", () => {

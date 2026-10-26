@@ -11,7 +11,7 @@ function bare(event: KeyEventLike): boolean {
   return !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
 }
 
-/* what one key press means while a shortcut chip is recording */
+/* meaning of a key while recording */
 export function readRecordedKey(event: KeyEventLike): Recorded {
   if (event.key === "Escape" && bare(event)) {
     return { kind: "cancel" };
@@ -21,7 +21,7 @@ export function readRecordedKey(event: KeyEventLike): Recorded {
     return { kind: "clear" };
   }
 
-  /* Tab alone must keep moving focus */
+  /* tab alone must keep moving focus */
   if (event.key === "Tab" && !event.ctrlKey && !event.metaKey && !event.altKey) {
     return { kind: "passthrough" };
   }

@@ -1,0 +1,94 @@
+import type { PointerEvent, ReactElement } from "react";
+
+import { MicIcon } from "../art/icon.tsx";
+import type { ComposerText } from "../composer/use-composer-text.ts";
+import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { comboLabel, type Combo } from "../shortcuts/shortcut-combo.ts";
+import { shellDictation } from "./dictation-shell.ts";
+import { DictationStrip } from "./dictation-strip.tsx";
+import type { TakeController, TakeView } from "./dictation-take-types.ts";
+import { useDictation } from "./use-dictation.ts";
+import "../styles/dictation.css";
+
+function openSystemSettings(): void {
+  shellDictation()
+    ?.openSettings()
+    .catch((error: unknown) => console.warn("zenro: cannot open System Settings", error));
+}
+
+function title(open: boolean, combo: Combo | null): string {
+  if (open) {
+    return "Stop dictation";
+  }
+
+  const keys = combo ? ` (${comboLabel(combo, IS_MAC ? "mac" : "other")})` : "";
+
+  return `Hold to talk, or click to start${keys}`;
+}
+
+function MicButton(props: {
+  controller: TakeController;
+  view: TakeView;
+  combo: Combo | null;
+}): ReactElement {
+  const { controller, view } = props;
+  const open = view.phase === "listening" || view.phase === "starting";
+
+  /* capture keeps release if pointer slides off */
+  function down(event: PointerEvent<HTMLButtonElement>): void {
+    if (event.button === 0) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      controller.press("pointer");
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={
+        open ? "control-trigger dictation-mic dictation-mic-on" : "control-trigger dictation-mic"
+      }
+      data-testid="dictation-mic"
+      aria-label={open ? "Stop dictation" : "Dictate"}
+      aria-pressed={open}
+      aria-busy={view.phase === "finishing" || undefined}
+      title={title(open, props.combo)}
+      onPointerDown={down}
+      onPointerUp={() => controller.release("pointer")}
+      onPointerCancel={() => controller.release("pointer")}
+      /* detail 0 means keyboard activation */
+      onClick={(event) => event.detail === 0 && controller.toggle()}
+    >
+      <MicIcon size={14} />
+    </button>
+  );
+}
+
+/* composer mic slot: button and strip */
+export function DictationMic(props: {
+  draft: ComposerText;
+  conversationId: string;
+}): ReactElement | null {
+  const { recognizer, state, controller, combo, showMic } = useDictation(
+    props.draft,
+    props.conversationId,
+  );
+
+  if (recognizer === null && state.view.phase === "idle" && state.notice === null) {
+    return null;
+  }
+
+  return (
+    <>
+      {recognizer !== null && showMic && (
+        <MicButton controller={controller} view={state.view} combo={combo} />
+      )}
+      <DictationStrip
+        state={state}
+        levels={recognizer?.levels ?? false}
+        onOpenSettings={openSystemSettings}
+        onDismiss={controller.dismiss}
+      />
+    </>
+  );
+}

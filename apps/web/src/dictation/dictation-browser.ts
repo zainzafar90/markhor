@@ -9,14 +9,14 @@ type Alternative = { transcript: string };
 
 type ResultList = ArrayLike<ArrayLike<Alternative> & { isFinal: boolean }>;
 
-/* the browser's own events carry their type, results and error */
+/* browser events carry type, results or error */
 export type RecognitionEvent =
   | { type: "start" }
   | { type: "result"; results: ResultList }
   | { type: "error"; error: string }
   | { type: "end" };
 
-/* the part of the Web Speech API Zenro uses */
+/* the web speech api subset zenro uses */
 export type BrowserRecognition = {
   lang: string;
   continuous: boolean;
@@ -67,7 +67,7 @@ export function browserMaker(): Make | null {
   return Ctor === undefined ? null : () => new Ctor();
 }
 
-/* audio goes to the browser's own service, never to Zenro */
+/* audio goes to the browser's service only */
 export function browserRecognizer(make: Make): Recognizer {
   return {
     kind: "browser",

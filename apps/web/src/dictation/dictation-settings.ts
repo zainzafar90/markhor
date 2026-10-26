@@ -4,7 +4,7 @@ const KEY = "zenro.dictation";
 
 export type DictationSettings = {
   showMic: boolean;
-  /* opt in: the browser sends audio to its own speech service */
+  /* opt in; audio goes to browser service */
   browserSpeech: boolean;
   /* null: the system language */
   language: string | null;
@@ -21,7 +21,7 @@ export type Loaded = { settings: DictationSettings; problems: string[] };
 
 const LANGUAGE_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$/;
 
-/* the tag reaches the app's speech code, so keep it plain */
+/* tag reaches native speech code; keep plain */
 export function isLanguageTag(value: string): boolean {
   return LANGUAGE_TAG.test(value);
 }
