@@ -1,6 +1,7 @@
-import { lazy, memo, Suspense, type ReactElement, type RefObject } from "react";
+import { memo, type ReactElement, type RefObject } from "react";
 
 import type { MdBlock } from "./markdown-tree.ts";
+import { guardedLazy } from "./rich-chunk-guard.tsx";
 
 export const RichSourceBlock = memo(function RichSourceBlock(props: {
   kind: "diagram" | "math";
@@ -15,122 +16,60 @@ export const RichSourceBlock = memo(function RichSourceBlock(props: {
   );
 });
 
-const DiagramChunk = lazy(() =>
-  import("./rich-diagram-block.tsx").then((module) => ({ default: module.DiagramBlock })),
+export const LazyDiagram = guardedLazy(
+  () => import("./rich-diagram-block.tsx"),
+  (module) => module.DiagramBlock,
+  (props: { source: string }) => <RichSourceBlock kind="diagram" source={props.source} />,
 );
-
-const ImageChunks = {
-  local: lazy(() =>
-    import("./rich-image-view.tsx").then((module) => ({ default: module.LocalImage })),
-  ),
-  remote: lazy(() =>
-    import("./rich-image-view.tsx").then((module) => ({ default: module.RemoteImage })),
-  ),
-  data: lazy(() =>
-    import("./rich-image-view.tsx").then((module) => ({ default: module.DataImage })),
-  ),
-};
-
-const TableToolsChunk = lazy(() =>
-  import("./rich-table-tools.tsx").then((module) => ({ default: module.TableTools })),
-);
-
-const FootnoteRefChunk = lazy(() =>
-  import("./rich-footnotes-view.tsx").then((module) => ({ default: module.FootnoteRef })),
-);
-
-const MathBlockChunk = lazy(() =>
-  import("./rich-math-block.tsx").then((module) => ({ default: module.MathBlock })),
-);
-
-const MathInlineChunk = lazy(() =>
-  import("./rich-math-block.tsx").then((module) => ({ default: module.MathInline })),
-);
-
-/* props are strings: reparses never redraw */
-export const LazyMathBlock = memo(function LazyMathBlock(props: { tex: string }): ReactElement {
-  return (
-    <Suspense fallback={<RichSourceBlock kind="math" source={props.tex} />}>
-      <MathBlockChunk tex={props.tex} />
-    </Suspense>
-  );
-});
-
-export const LazyMathInline = memo(function LazyMathInline(props: {
-  tex: string;
-  display: boolean;
-}): ReactElement {
-  return (
-    <Suspense fallback={<code className="md-inline-code">{props.tex}</code>}>
-      <MathInlineChunk tex={props.tex} display={props.display} />
-    </Suspense>
-  );
-});
-
-export const LazyDiagram = memo(function LazyDiagram(props: { source: string }): ReactElement {
-  return (
-    <Suspense fallback={<RichSourceBlock kind="diagram" source={props.source} />}>
-      <DiagramChunk source={props.source} />
-    </Suspense>
-  );
-});
 
 function ImageLabel(props: { alt: string }): ReactElement {
   return <span className="md-image">{`Image: ${props.alt || "untitled"}`}</span>;
 }
 
-export const LazyLocalImage = memo(function LazyLocalImage(props: {
-  path: string;
-  alt: string;
-}): ReactElement {
-  return (
-    <Suspense fallback={<ImageLabel alt={props.alt} />}>
-      <ImageChunks.local path={props.path} alt={props.alt} />
-    </Suspense>
-  );
-});
+export const LazyLocalImage = guardedLazy(
+  () => import("./rich-image-view.tsx"),
+  (module) => module.LocalImage,
+  (props: { path: string; alt: string }) => <ImageLabel alt={props.alt} />,
+);
 
-export const LazyRemoteImage = memo(function LazyRemoteImage(props: {
-  href: string;
-  alt: string;
-}): ReactElement {
-  return (
-    <Suspense fallback={<ImageLabel alt={props.alt} />}>
-      <ImageChunks.remote href={props.href} alt={props.alt} />
-    </Suspense>
-  );
-});
+export const LazyRemoteImage = guardedLazy(
+  () => import("./rich-image-view.tsx"),
+  (module) => module.RemoteImage,
+  (props: { href: string; alt: string }) => <ImageLabel alt={props.alt} />,
+);
 
-export const LazyDataImage = memo(function LazyDataImage(props: {
-  href: string;
-  alt: string;
-}): ReactElement {
-  return (
-    <Suspense fallback={<ImageLabel alt={props.alt} />}>
-      <ImageChunks.data href={props.href} alt={props.alt} />
-    </Suspense>
-  );
-});
+export const LazyDataImage = guardedLazy(
+  () => import("./rich-image-view.tsx"),
+  (module) => module.DataImage,
+  (props: { href: string; alt: string }) => <ImageLabel alt={props.alt} />,
+);
 
-export function LazyTableTools(props: {
-  block: Extract<MdBlock, { kind: "table" }>;
-  wrap: RefObject<HTMLElement | null>;
-  fit: boolean;
-  onFit(fit: boolean): void;
-}): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <TableToolsChunk {...props} />
-    </Suspense>
-  );
-}
+export const LazyTableTools = guardedLazy(
+  () => import("./rich-table-tools.tsx"),
+  (module) => module.TableTools,
+  (_props: {
+    block: Extract<MdBlock, { kind: "table" }>;
+    wrap: RefObject<HTMLElement | null>;
+    fit: boolean;
+    onFit(fit: boolean): void;
+  }) => null,
+);
 
-export const LazyFootnoteRef = memo(function LazyFootnoteRef(props: {
-  number: number;
-}): ReactElement {
-  return (
-    <Suspense fallback={<sup>{props.number}</sup>}>
-      <FootnoteRefChunk number={props.number} />
-    </Suspense>
-  );
-});
+export const LazyFootnoteRef = guardedLazy(
+  () => import("./rich-footnotes-view.tsx"),
+  (module) => module.FootnoteRef,
+  (props: { number: number }) => <sup>{props.number}</sup>,
+);
+
+/* props are strings: reparses never redraw */
+export const LazyMathBlock = guardedLazy(
+  () => import("./rich-math-block.tsx"),
+  (module) => module.MathBlock,
+  (props: { tex: string }) => <RichSourceBlock kind="math" source={props.tex} />,
+);
+
+export const LazyMathInline = guardedLazy(
+  () => import("./rich-math-block.tsx"),
+  (module) => module.MathInline,
+  (props: { tex: string; display: boolean }) => <code className="md-inline-code">{props.tex}</code>,
+);
