@@ -120,6 +120,7 @@ export function mockUsageApi(journal: MockJournal, read: Run): UsageApi {
         const reply: LimitsReply = {
           environment_id: journal.environmentId,
           agents: journal.harnesses.map(mockLimits),
+          accounts: [],
         };
 
         return ok(200, reply);
