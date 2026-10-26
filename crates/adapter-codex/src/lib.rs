@@ -86,3 +86,4 @@ mod wire_tests;
 pub use adapter::{CodexAdapter, Timeouts};
 pub use codex_version::{MIN_CODEX as MINIMUM_VERSION, UPGRADE as UPGRADE_HINT};
 pub use launch::BINARY_ENV;
+pub use session_store::default_home;

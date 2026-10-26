@@ -2,6 +2,9 @@ use std::ffi::OsString;
 use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 
+use zenro_adapter_claude::default_config_root;
+use zenro_adapter_codex::default_home;
+use zenro_adapter_pi::PiDirs;
 use zenro_contract::account::{FoundFolder, config_env_var};
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::AccountId;
@@ -18,20 +21,12 @@ pub fn default_folder(
     env: Option<OsString>,
     home: Option<OsString>,
 ) -> Option<PathBuf> {
-    let present = |value: Option<OsString>| value.filter(|value| !value.is_empty());
-
-    if let Some(dir) = present(env) {
-        return Some(PathBuf::from(dir));
+    match harness {
+        Harness::Claude => default_config_root(env, home),
+        Harness::Codex => default_home(env, home),
+        Harness::Pi => PiDirs::new(env, None, home).agent,
+        Harness::Opencode | Harness::Acp | Harness::Fake => None,
     }
-
-    let relative = match harness {
-        Harness::Claude => ".claude",
-        Harness::Codex => ".codex",
-        Harness::Pi => ".pi/agent",
-        Harness::Opencode | Harness::Acp | Harness::Fake => return None,
-    };
-
-    present(home).map(|home| PathBuf::from(home).join(relative))
 }
 
 fn live_default(harness: Harness) -> Option<PathBuf> {
