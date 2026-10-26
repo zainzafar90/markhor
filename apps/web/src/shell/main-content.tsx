@@ -19,6 +19,9 @@ const WorktreesView = lazy(() =>
 const UsageView = lazy(() =>
   import("../usage/usage-view.tsx").then((module) => ({ default: module.UsageView })),
 );
+const PrListView = lazy(() =>
+  import("../pull-requests/pr-list-view.tsx").then((module) => ({ default: module.PrListView })),
+);
 const ArchivedView = lazy(() =>
   import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
 );
@@ -53,6 +56,13 @@ function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "
         )}
         {view.kind === "usage" && (
           <UsageView envKey={view.envKey} onOpenDrawer={props.onOpenDrawer} />
+        )}
+        {view.kind === "prs" && (
+          <PrListView
+            envKey={view.envKey}
+            projectId={view.projectId}
+            onOpenDrawer={props.onOpenDrawer}
+          />
         )}
         {view.kind === "archived" && (
           <ArchivedView onOpenDrawer={props.onOpenDrawer} onOpen={props.onOpen} />
@@ -98,6 +108,8 @@ export function MainContent(props: MainContentProps): ReactElement {
           workspace={workspace}
           onOpenDiff={props.panel.openDiff}
           onCloseDiff={props.panel.closeDiff}
+          onClosePr={props.panel.closePr}
+          onCloseFiles={props.panel.closeFiles}
           onClose={props.panel.close}
         />
       )}

@@ -45,6 +45,10 @@ export type PanelControls = {
   togglePanel(): void;
   openDiff(): void;
   closeDiff(): void;
+  openPr(): void;
+  closePr(): void;
+  openFiles(): void;
+  closeFiles(): void;
   close(): void;
 };
 
@@ -71,6 +75,10 @@ export function usePanelState(width: PanelWidth): PanelControls {
     togglePanel: () => apply("toggle"),
     openDiff: () => apply("open-diff"),
     closeDiff: () => apply("close-diff"),
+    openPr: () => apply("open-pr"),
+    closePr: () => apply("close-pr"),
+    openFiles: () => apply("open-files"),
+    closeFiles: () => apply("close-files"),
     close: () => apply("close"),
   };
 }

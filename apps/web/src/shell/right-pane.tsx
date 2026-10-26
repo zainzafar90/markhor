@@ -18,6 +18,13 @@ const DiffPane = lazy(() =>
   import("../git/diff-pane.tsx").then((module) => ({ default: module.DiffPane })),
 );
 
+const PrPane = lazy(() =>
+  import("../pull-requests/pr-pane.tsx").then((module) => ({ default: module.PrPane })),
+);
+const FileTreePane = lazy(() =>
+  import("../file-tree/file-tree-pane.tsx").then((module) => ({ default: module.FileTreePane })),
+);
+
 const PANEL_TOGGLE = '.pane-header [aria-label="Session panel"]';
 
 /* closing with focus inside hands it to the header toggle */
@@ -58,6 +65,8 @@ export function RightPane(props: {
   workspace: ChatWorkspace;
   onOpenDiff(): void;
   onCloseDiff(): void;
+  onClosePr(): void;
+  onCloseFiles(): void;
   onClose(): void;
 }): ReactElement {
   const root = useFocusReturn();
@@ -76,14 +85,21 @@ export function RightPane(props: {
         onClick={props.onClose}
       />
       <Suspense fallback={<p className="boot-status">Loading…</p>}>
-        {props.pane === "diff" ? (
+        {props.pane === "diff" && (
           <DiffPane
             conversationId={props.conversationId}
             envLabel={props.workspace.envLabel}
             onBack={props.onCloseDiff}
             onClose={props.onClose}
           />
-        ) : (
+        )}
+        {props.pane === "pr" && (
+          <PrPane conversationId={props.conversationId} onBack={props.onClosePr} />
+        )}
+        {props.pane === "files" && (
+          <FileTreePane conversationId={props.conversationId} onBack={props.onCloseFiles} />
+        )}
+        {props.pane === "panel" && (
           <SessionPanel
             key={props.conversationId}
             conversationId={props.conversationId}
