@@ -187,6 +187,8 @@ mod server_app;
 mod server_running;
 #[path = "server-start.rs"]
 mod server_start;
+#[path = "server-start-background.rs"]
+mod server_start_background;
 #[path = "server-start-bind.rs"]
 mod server_start_bind;
 #[path = "server-start-data-dir.rs"]

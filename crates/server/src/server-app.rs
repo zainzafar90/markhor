@@ -31,6 +31,7 @@ pub struct App {
     pub data_dir: PathBuf,
     pub submit: SubmitContext,
     pub scheduler: Arc<Notify>,
+    pub schedule_wake: Arc<Notify>,
     pub folder_locks: Arc<FolderLocks>,
     pub token: AccessToken,
     pub limiter: RateLimiter,
