@@ -1,16 +1,12 @@
 import { apiValue } from "../api/api-value.ts";
 import type { AppSession } from "../app/app-session.ts";
-import type { PreviewServers, PreviewSlots } from "../contract/preview-contract.ts";
 import { chatKey } from "../environments/env-query-keys.ts";
-
-/* the scan timer lives with the pane */
-export const SCAN_EVERY_MS = 2_000;
-
-export type PreviewScan = { servers: PreviewServers; slots: PreviewSlots };
+import type { PreviewScan, ScanPace } from "./preview-scan-pace.ts";
 
 export const previewScanKey = chatKey("preview");
 
-export function previewScanQuery(session: AppSession, conversationId: string) {
+/* the scan timer lives with the pane */
+export function previewScanQuery(session: AppSession, conversationId: string, pace: ScanPace) {
   return {
     queryKey: previewScanKey(session.environment.key, conversationId),
     queryFn: async (): Promise<PreviewScan> => {
@@ -18,10 +14,13 @@ export function previewScanQuery(session: AppSession, conversationId: string) {
         apiValue(session, session.api.listPreviewServers(conversationId)),
         apiValue(session, session.api.listPreviewSlots(conversationId)),
       ]);
+      const scan = { servers, slots };
 
-      return { servers, slots };
+      pace.observe(scan);
+
+      return scan;
     },
     staleTime: 0,
-    refetchInterval: SCAN_EVERY_MS,
+    refetchInterval: () => pace.intervalMs(),
   };
 }
