@@ -1,11 +1,15 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import { isRecord } from "../contract/contract-reader.ts";
-import type { PrUpdated } from "../contract/pull-request-facts-contract.ts";
+import type { PrPart, PrUpdated } from "../contract/pull-request-facts-contract.ts";
 
 const FAMILY = "pr";
 const PROJECT_AT = 3;
 const NUMBER_AT = 4;
+const SECTION_AT = 5;
+
+/* the list rows show only the header and the checks */
+const LIST_PARTS: readonly PrPart[] = ["header", "checks"];
 
 /* only a detail read names its repository */
 function repoOf(data: unknown): string | null {
@@ -18,7 +22,7 @@ function repoOf(data: unknown): string | null {
   return isRecord(header) && typeof header["repo"] === "string" ? header["repo"] : null;
 }
 
-/* patches live under their own family and never match */
+/* the detail read carries the checks; patches and drafts never match */
 export function prUpdateMatches(
   key: readonly unknown[],
   data: unknown,
@@ -30,10 +34,10 @@ export function prUpdateMatches(
   }
 
   if (key[NUMBER_AT] === "list") {
-    return true;
+    return update.parts.some((part) => LIST_PARTS.includes(part));
   }
 
-  if (key[NUMBER_AT] !== update.number) {
+  if (key[NUMBER_AT] !== update.number || key[SECTION_AT] !== "detail") {
     return false;
   }
 
