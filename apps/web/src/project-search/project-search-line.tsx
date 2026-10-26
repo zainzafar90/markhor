@@ -1,13 +1,13 @@
 import type { ReactElement } from "react";
 
-import { splitMatches } from "./project-search-highlight.ts";
 import type { ParsedQuery } from "./project-search-query.ts";
+import { useSearchSpans } from "./use-project-search-spans.ts";
 
 /* the query that found the line marks it, not the one being typed */
 export function ProjectSearchLine(props: { text: string; query: ParsedQuery }): ReactElement {
   return (
     <>
-      {splitMatches(props.text, props.query).map((span, index) =>
+      {useSearchSpans(props.text, props.query).map((span, index) =>
         span.match ? (
           <mark key={index} className="search-mark">
             {span.text}

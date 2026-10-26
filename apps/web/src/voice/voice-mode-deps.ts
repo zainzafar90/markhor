@@ -88,10 +88,13 @@ export function newVoiceMode(store: TranscriptStore): ChatVoice {
     return current;
   };
 
+  const voice = createVoiceMode(realVoiceDeps(store, read));
+
   return {
-    voice: createVoiceMode(realVoiceDeps(store, read)),
+    voice,
     attach(live) {
       current = live;
+      voice.recheck();
     },
   };
 }

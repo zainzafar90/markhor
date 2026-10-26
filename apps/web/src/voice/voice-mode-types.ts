@@ -19,7 +19,7 @@ export type VoicePhase = VoiceView["phase"];
 
 export type VoiceState = { view: VoiceView; notice: Notice | null };
 
-export type EndReason = "user" | "hidden" | "left" | "idle";
+export type EndReason = "user" | "hidden" | "left" | "idle" | "consent";
 
 export type ToneKind = "listening" | "sent" | "reply";
 
@@ -67,6 +67,8 @@ export type VoiceController = {
   edit(): void;
   interrupt(): void;
   listenAgain(): void;
+  /* ends the session when its recognizer is no longer allowed */
+  recheck(): void;
   end(reason: EndReason): void;
   dismiss(): void;
 };
