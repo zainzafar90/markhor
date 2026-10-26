@@ -6,8 +6,7 @@ use zenro_contract::harness::Harness;
 use zenro_contract::ids::ConversationId;
 
 use crate::command::receipt::parse_harness;
-use crate::history::block_row::{into_block, read_raw};
-use crate::history::block_select::BLOCK_SELECT;
+use crate::history::block_select::read_blocks;
 use crate::op_error::OpError;
 use crate::share::items::{Facts, Meta};
 use crate::store::handle::Store;
@@ -57,19 +56,6 @@ fn read_metas(conn: &Connection, chat: &str) -> Result<HashMap<String, Meta>, Op
     Ok(metas)
 }
 
-fn read_blocks(conn: &Connection, chat: &str) -> Result<Vec<Block>, OpError> {
-    let sql = format!("{BLOCK_SELECT} WHERE b.conversation_id = ?1 ORDER BY b.ordinal");
-    let mut statement = conn.prepare_cached(&sql)?;
-    let mut rows = statement.query_map(params![chat], read_raw)?;
-    let mut blocks = Vec::new();
-
-    for raw in rows.by_ref() {
-        blocks.push(into_block(raw?)?);
-    }
-
-    Ok(blocks)
-}
-
 pub async fn read_chat(store: &Store, id: ConversationId) -> Result<ChatSource, OpError> {
     store
         .read(move |conn| {
@@ -93,7 +79,11 @@ pub async fn read_chat(store: &Store, id: ConversationId) -> Result<ChatSource, 
 
             Ok(ChatSource {
                 title,
-                blocks: read_blocks(&tx, &chat)?,
+                blocks: read_blocks(
+                    &tx,
+                    "WHERE b.conversation_id = ?1 ORDER BY b.ordinal",
+                    params![chat],
+                )?,
                 facts: Facts {
                     cwd,
                     fallback: meta_of(&harness, model)?,

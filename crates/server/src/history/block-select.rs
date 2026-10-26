@@ -1,3 +1,9 @@
+use rusqlite::{Connection, Params};
+use zenro_contract::block::Block;
+
+use crate::history::block_row::{into_block, read_raw};
+use crate::op_error::OpError;
+
 macro_rules! block_columns {
     () => {
         "SELECT b.block_id, b.ordinal, b.command_id, b.run_id, b.kind,
@@ -39,3 +45,20 @@ pub const QUEUED_BLOCKS_SQL: &str = concat!(
     WHERE q.conversation_id = ?1 AND q.status = 'queued' AND b.ordinal < ?2
     ORDER BY b.ordinal DESC"
 );
+
+/* `filter` follows BLOCK_SELECT; fixed text, values go in params */
+pub fn read_blocks(
+    conn: &Connection,
+    filter: &str,
+    params: impl Params,
+) -> Result<Vec<Block>, OpError> {
+    let mut statement = conn.prepare_cached(&format!("{BLOCK_SELECT} {filter}"))?;
+    let rows = statement.query_map(params, read_raw)?;
+    let mut blocks = Vec::new();
+
+    for raw in rows {
+        blocks.push(into_block(raw?)?);
+    }
+
+    Ok(blocks)
+}

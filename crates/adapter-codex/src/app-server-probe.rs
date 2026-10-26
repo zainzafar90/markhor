@@ -59,18 +59,8 @@ impl Rpc {
     }
 }
 
-/* spawns app-server; failures to start are Unavailable */
-pub fn spawn_probe<T, F, Fut>(binary: &Path, cwd: &Path, work: F) -> ProbeReply<T>
-where
-    T: Send + 'static,
-    F: FnOnce(Rpc) -> Fut + Send + 'static,
-    Fut: Future<Output = Result<T, String>> + Send + 'static,
-{
-    spawn_probe_in(binary, cwd, None, work)
-}
-
 /* config_dir: one account's folder; none: the Default account */
-pub fn spawn_probe_in<T, F, Fut>(
+pub fn spawn_probe<T, F, Fut>(
     binary: &Path,
     cwd: &Path,
     config_dir: Option<&Path>,

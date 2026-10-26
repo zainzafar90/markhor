@@ -6,7 +6,7 @@ use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{ConversationId, ProjectId};
 
 use crate::support::flow::{send_new, wait_status};
-use crate::support::hub::{Hub, add_peer, dir, zenro};
+use crate::support::hub::{Hub, pair_peer};
 use crate::support::server::TestServer;
 use crate::support::workspace::{git, home, make_repo, open_project, worktree_chat};
 
@@ -109,12 +109,4 @@ pub fn add_peer_server(world: &MoveWorld, name: &str) -> TestServer {
     pair_peer(world.root.path(), &world.hub.hub, name, &server);
 
     server
-}
-
-/* teaches the hub a machine's address and a fresh token, e.g. after a restart */
-pub fn pair_peer(root: &Path, hub: &TestServer, name: &str, server: &TestServer) {
-    let args = ["device", "add", "hub", "--data-dir", dir(&server.data_dir)];
-    let token = zenro(&args).unwrap();
-
-    add_peer(root, hub, name, &format!("http://{}", server.addr), &token);
 }

@@ -5,7 +5,7 @@ use serde::Serialize;
 use zenro_contract::ids::{ConversationId, TransferId};
 use zenro_contract::transfer_inbox::FinishMove;
 use zenro_contract::transfer_manifest::{BlocksPage, LockRequest, Locked};
-use zenro_contract::transfer_steps::{FILE_CHUNK_BYTES, SourceFacts};
+use zenro_contract::transfer_steps::{FILE_CHUNK_BYTES, SourceFacts, TRANSFER_JSON_BYTES};
 
 use crate::peer::store::Peer;
 use crate::server_app::App;
@@ -19,8 +19,6 @@ use crate::transfer::step_error::StepError;
 /* planning, locking and building a patch can take a while */
 pub const LONG: Duration = Duration::from_secs(180);
 pub const MID: Duration = Duration::from_secs(60);
-pub const JSON_LIMIT: usize = 16 * 1024 * 1024;
-pub const PAGE_LIMIT: usize = 16 * 1024 * 1024;
 pub const CHUNK_LIMIT: usize = FILE_CHUNK_BYTES as usize + 1024;
 
 /* a machine the hub can drive: itself, or a peer over the tailnet */
@@ -69,8 +67,14 @@ impl<'a> Endpoint<'a> {
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/plan");
 
-                call.json(Method::POST, &path, Payload::Nothing, LONG, JSON_LIMIT)
-                    .await
+                call.json(
+                    Method::POST,
+                    &path,
+                    Payload::Nothing,
+                    LONG,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
@@ -89,8 +93,14 @@ impl<'a> Endpoint<'a> {
                     target_name: target_name.to_owned(),
                 };
 
-                call.json(Method::POST, &path, json_of(&body)?, LONG, JSON_LIMIT)
-                    .await
+                call.json(
+                    Method::POST,
+                    &path,
+                    json_of(&body)?,
+                    LONG,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
@@ -110,8 +120,14 @@ impl<'a> Endpoint<'a> {
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/blocks?after={after}");
 
-                call.json(Method::GET, &path, Payload::Nothing, MID, PAGE_LIMIT)
-                    .await
+                call.json(
+                    Method::GET,
+                    &path,
+                    Payload::Nothing,
+                    MID,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
@@ -142,15 +158,7 @@ impl<'a> Endpoint<'a> {
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/unlock");
 
-                call.json::<serde_json::Value>(
-                    Method::POST,
-                    &path,
-                    Payload::Nothing,
-                    MID,
-                    PAGE_LIMIT,
-                )
-                .await
-                .map(|_| ())
+                call.ack(Method::POST, &path, Payload::Nothing, MID).await
             }
         }
     }
@@ -166,15 +174,7 @@ impl<'a> Endpoint<'a> {
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/finish");
 
-                call.json::<serde_json::Value>(
-                    Method::POST,
-                    &path,
-                    json_of(&finish)?,
-                    MID,
-                    PAGE_LIMIT,
-                )
-                .await
-                .map(|_| ())
+                call.ack(Method::POST, &path, json_of(&finish)?, MID).await
             }
         }
     }

@@ -7,6 +7,7 @@ use zenro_contract::acp_agent::AcpAgentId;
 
 use crate::acp::config::{add_agent, load_agents, remove_agent};
 use crate::acp::presets::{PRESET_IDS, preset};
+use crate::agent_cli::find::on_path;
 use crate::serve_cli::resolve_data_dir;
 
 #[derive(Debug, Subcommand)]
@@ -165,27 +166,18 @@ pub fn resolve_command(command: &str, path: Option<OsString>) -> Result<PathBuf,
     let given = Path::new(command);
 
     if given.components().count() > 1 {
-        return match given.is_absolute() && is_executable(given) {
-            true => Ok(given.to_path_buf()),
-            false => Err(format!(
-                "{command} is not an absolute path to an executable"
-            )),
-        };
+        return match given.is_absolute() {
+            true => on_path(given, None),
+            false => None,
+        }
+        .ok_or_else(|| format!("{command} is not an absolute path to an executable"));
     }
 
     let dirs = path.ok_or("PATH is not set; give an absolute --command")?;
 
-    std::env::split_paths(&dirs)
-        .map(|dir| dir.join(command))
-        .find(|candidate| candidate.is_absolute() && is_executable(candidate))
+    on_path(given, Some(&dirs))
+        .filter(|found| found.is_absolute())
         .ok_or_else(|| format!("{command} is not on PATH; give an absolute --command"))
-}
-
-fn is_executable(path: &Path) -> bool {
-    use std::os::unix::fs::PermissionsExt;
-
-    path.metadata()
-        .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
 }
 
 #[cfg(test)]

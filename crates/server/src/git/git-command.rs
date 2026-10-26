@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::process::Stdio;
+use std::process::{Output, Stdio};
 use std::time::Duration;
 
 use tokio::process::{Child, Command};
@@ -88,13 +88,27 @@ pub fn spawn(tool: Tool, dir: &Path, args: &[&str]) -> Result<Child, ToolError> 
         )));
     }
 
-    command(tool, dir, args).spawn().map_err(|error| {
+    spawn_command(tool, command(tool, dir, args))
+}
+
+pub fn spawn_command(tool: Tool, mut command: Command) -> Result<Child, ToolError> {
+    command.spawn().map_err(|error| {
         if error.kind() == std::io::ErrorKind::NotFound {
             return ToolError::Missing(tool);
         }
 
         ToolError::Failed(format!("cannot start {}: {error}", tool.program()))
     })
+}
+
+/* raw output: stdout need not be UTF-8 */
+pub async fn run_command(
+    tool: Tool,
+    command: Command,
+    label: &str,
+    timeout: Duration,
+) -> Result<Output, ToolError> {
+    wait_bounded(spawn_command(tool, command)?, timeout, label).await
 }
 
 /* output even on a nonzero exit; callers decide */

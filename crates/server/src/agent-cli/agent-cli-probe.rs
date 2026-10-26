@@ -107,7 +107,7 @@ fn off_path_fix(spec: &CliSpec, found: &Path) -> String {
 async fn installed(spec: &CliSpec, config: &AgentCliConfig, binary: &Path) -> Facts {
     let (version, sign_in) = tokio::join!(
         read_version(spec, config, binary),
-        check_sign_in(spec, config, binary)
+        check_sign_in(spec, config, binary, &[])
     );
     let base = Facts {
         binary: Some(binary.display().to_string()),
@@ -167,7 +167,7 @@ pub async fn read_version(
     config: &AgentCliConfig,
     binary: &Path,
 ) -> Result<AgentVersion, String> {
-    let ran = run_capped(binary, &["--version"], config.probe_limit, VERSION_CAP).await;
+    let ran = run_capped(binary, &["--version"], &[], config.probe_limit, VERSION_CAP).await;
     let captured = ran.map_err(|error| {
         tracing::warn!(harness = spec.binary, %error, "version probe could not run");
 

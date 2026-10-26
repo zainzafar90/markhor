@@ -4,7 +4,6 @@ use zenro_contract::ids::AccountId;
 use zenro_contract::reply::ErrorCode;
 
 use crate::command::receipt::{parse_harness, parse_uuid};
-use crate::journal::append::to_u64;
 use crate::op_error::OpError;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -159,17 +158,6 @@ pub fn all_ids(conn: &Connection) -> Result<Vec<AccountId>, OpError> {
 
     rows.map(|text| Ok(AccountId(parse_uuid(&text?)?)))
         .collect()
-}
-
-/* chats that are not archived */
-pub fn chats_using(conn: &Connection, id: AccountId) -> Result<u64, OpError> {
-    let count: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM conversations WHERE account_id = ?1 AND archived_at IS NULL",
-        params![id.to_string()],
-        |row| row.get(0),
-    )?;
-
-    to_u64(count)
 }
 
 pub fn mark_removed(conn: &Connection, id: AccountId, at: &str) -> Result<(), OpError> {
