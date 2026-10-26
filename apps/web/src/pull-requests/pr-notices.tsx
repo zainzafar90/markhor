@@ -2,12 +2,13 @@ import type { ReactElement } from "react";
 
 import { useNow } from "../conversations/use-now.ts";
 import type { PrCut, PrFailure } from "../contract/pull-request-facts-contract.ts";
+import { safeWebHref } from "../markdown/markdown-href.ts";
 import { sectionFailureText } from "./pr-failure-text.ts";
-import { cutText, safeHttpUrl } from "./pr-format.ts";
+import { cutText } from "./pr-format.ts";
 
 export function CutNote(props: { label: string; cut: PrCut; url: string }): ReactElement | null {
   const text = cutText(props.label, props.cut);
-  const href = safeHttpUrl(props.url);
+  const href = safeWebHref(props.url);
 
   if (text === null) {
     return null;

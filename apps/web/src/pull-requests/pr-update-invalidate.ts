@@ -1,14 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
 
+import { isRecord } from "../contract/contract-reader.ts";
 import type { PrUpdated } from "../contract/pull-request-facts-contract.ts";
 
 const FAMILY = "pr";
 const PROJECT_AT = 3;
 const NUMBER_AT = 4;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 /* only a detail read names its repository */
 function repoOf(data: unknown): string | null {

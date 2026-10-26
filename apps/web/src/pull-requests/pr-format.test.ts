@@ -9,17 +9,8 @@ import {
   durationText,
   mergeableText,
   reasonText,
-  safeHttpUrl,
   shortSha,
 } from "./pr-format.ts";
-
-test("a url that is not http or https never becomes a link", () => {
-  assert.equal(safeHttpUrl("javascript:alert(1)"), null);
-  assert.equal(safeHttpUrl("data:text/html,x"), null);
-  assert.equal(safeHttpUrl("not a url"), null);
-  assert.equal(safeHttpUrl(null), null);
-  assert.equal(safeHttpUrl("https://github.com/z/r/pull/1"), "https://github.com/z/r/pull/1");
-});
 
 test("a missing review decision reads unknown, not approved or none", () => {
   assert.equal(decisionText(null), "unknown");

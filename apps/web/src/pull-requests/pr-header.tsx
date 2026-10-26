@@ -1,13 +1,13 @@
 import type { ReactElement } from "react";
 
 import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
+import { safeWebHref } from "../markdown/markdown-href.ts";
 import {
   ageText,
   countsText,
   decisionText,
   mergeableText,
   reasonText,
-  safeHttpUrl,
   shortSha,
   stateText,
 } from "./pr-format.ts";
@@ -15,7 +15,7 @@ import {
 /* unknown fields say unknown; nothing here guesses */
 export function PrHeaderView(props: { header: PrHeader; now: number }): ReactElement {
   const { header } = props;
-  const href = safeHttpUrl(header.url);
+  const href = safeWebHref(header.url);
   const reason = reasonText(header.reason);
 
   return (

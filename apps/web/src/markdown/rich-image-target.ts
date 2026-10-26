@@ -1,4 +1,4 @@
-import { safeImageHref } from "./markdown-href.ts";
+import { safeWebHref } from "./markdown-href.ts";
 import type { MdInline } from "./markdown-tree.ts";
 
 /* 1 MiB of bytes as base64 */
@@ -39,7 +39,7 @@ export function imageNode(raw: string, alt: string): MdInline {
     return ok ? { kind: "data_image", href: url, alt } : inert(alt);
   }
 
-  const remote = SCHEME.test(url) ? safeImageHref(url) : null;
+  const remote = SCHEME.test(url) ? safeWebHref(url) : null;
 
   if (remote !== null) {
     return { kind: "image", href: remote, alt };

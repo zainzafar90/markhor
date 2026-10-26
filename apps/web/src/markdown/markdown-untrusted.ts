@@ -1,19 +1,10 @@
+import { safeWebHref } from "./markdown-href.ts";
 import type { MdBlock, MdInline, MdListItem } from "./markdown-tree.ts";
 
 /* text from other people: no automatic loads, no diagram engine */
 
 function label(alt: string): MdInline {
   return { kind: "text", text: `Image: ${alt || "untitled"}` };
-}
-
-function webHref(raw: string): boolean {
-  if (!URL.canParse(raw.trim())) {
-    return false;
-  }
-
-  const { protocol } = new URL(raw.trim());
-
-  return protocol === "http:" || protocol === "https:";
 }
 
 function untrustedInline(node: MdInline): MdInline[] {
@@ -25,7 +16,7 @@ function untrustedInline(node: MdInline): MdInline[] {
     case "link": {
       const children = untrustedInlines(node.children);
 
-      return webHref(node.href) ? [{ ...node, children }] : children;
+      return safeWebHref(node.href) !== null ? [{ ...node, children }] : children;
     }
     case "emphasis":
     case "strong":

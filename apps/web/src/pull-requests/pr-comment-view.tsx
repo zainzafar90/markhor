@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 
 import { MarkdownText } from "../markdown/markdown-text.tsx";
-import { ageText, safeHttpUrl } from "./pr-format.ts";
+import { safeWebHref } from "../markdown/markdown-href.ts";
+import { ageText } from "./pr-format.ts";
 
 export function PrBody(props: { slot: string; text: string; cut: boolean }): ReactElement {
   return (
@@ -20,7 +21,7 @@ export function PrAuthorLine(props: {
   now: number;
   extra?: string;
 }): ReactElement {
-  const href = safeHttpUrl(props.url);
+  const href = safeWebHref(props.url);
   const when = ageText(props.at, props.now);
 
   return (

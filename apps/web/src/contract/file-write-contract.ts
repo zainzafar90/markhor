@@ -1,4 +1,4 @@
-import { readExact, readUuid } from "./contract-reader.ts";
+import { readExact, readOptionalFlag, readUuid } from "./contract-reader.ts";
 import { readFileHash } from "./folder-files-contract.ts";
 
 /* stale hash is file_conflict unless confirmed */
@@ -30,10 +30,7 @@ export function readFileWriteRequest(value: unknown): FileWriteRequest {
     path: request.str("path"),
     text: request.str("text"),
     expected_hash: readFileHash(request.str("expected_hash"), "file_write.expected_hash"),
-    overwrite_confirmed:
-      request.raw("overwrite_confirmed") === undefined
-        ? false
-        : request.bool("overwrite_confirmed"),
+    overwrite_confirmed: readOptionalFlag(request, "overwrite_confirmed"),
   };
 }
 
