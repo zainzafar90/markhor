@@ -1,4 +1,4 @@
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use crate::process::marker::ORIGIN_VAR;
 
@@ -10,51 +10,10 @@ pub struct SocketRow {
     pub hosts: Vec<IpAddr>,
 }
 
-const LOOPBACKS: [IpAddr; 2] = [
+pub const LOOPBACKS: [IpAddr; 2] = [
     IpAddr::V4(Ipv4Addr::LOCALHOST),
     IpAddr::V6(Ipv6Addr::LOCALHOST),
 ];
-
-/* lsof -F0pn, after Zeron comet/crates/preview/src/discovery.rs */
-#[cfg(any(target_os = "macos", test))]
-pub fn parse_lsof_sockets(output: &[u8]) -> Vec<SocketRow> {
-    let mut pid = 0;
-    let mut rows = Vec::new();
-
-    for field in output.split(|byte| *byte == 0) {
-        let field = String::from_utf8_lossy(field);
-        let field = field.trim_start_matches('\n');
-
-        if let Some(value) = field.strip_prefix('p') {
-            pid = value.parse().unwrap_or(0);
-        }
-
-        if let (Some(name), true) = (field.strip_prefix('n'), pid != 0)
-            && let Some((port, hosts)) = listen_name(name)
-        {
-            rows.push(SocketRow { pid, port, hosts });
-        }
-    }
-
-    rows
-}
-
-#[cfg(any(target_os = "macos", test))]
-fn listen_name(name: &str) -> Option<(u16, Vec<IpAddr>)> {
-    if let Some(port) = name.strip_prefix("*:") {
-        return Some((port.parse().ok()?, LOOPBACKS.to_vec()));
-    }
-
-    let address: SocketAddr = name.parse().ok()?;
-
-    match address.ip() {
-        ip if ip.is_unspecified() => Some((address.port(), LOOPBACKS.to_vec())),
-        ip if ip == Ipv4Addr::LOCALHOST || ip == Ipv6Addr::LOCALHOST => {
-            Some((address.port(), vec![ip]))
-        }
-        _ => None,
-    }
-}
 
 /* /proc/net/tcp "0100007F:1435" style; unspecified means loopback works */
 #[cfg(any(target_os = "linux", test))]
@@ -83,7 +42,7 @@ fn proc_v6(host: &str) -> Option<Ipv6Addr> {
 
     let mut bytes = [0; 16];
 
-    for (index, chunk) in host.as_bytes().chunks_exact(8).enumerate() {
+    for (index, chunk) in host.as_bytes().as_chunks::<8>().0.iter().enumerate() {
         let word = u32::from_str_radix(std::str::from_utf8(chunk).ok()?, 16).ok()?;
 
         bytes[index * 4..index * 4 + 4].copy_from_slice(&word.to_le_bytes());

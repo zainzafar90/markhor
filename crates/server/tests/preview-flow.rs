@@ -121,7 +121,7 @@ async fn a_marked_server_opens_signs_in_with_a_ticket_and_loads_through_its_own_
         page.header("content-security-policy"),
         Some("frame-ancestors http://127.0.0.1:5173")
     );
-    assert_eq!(listed.slots, [slot.slot.clone()]);
+    assert_eq!(listed.slots, std::slice::from_ref(&slot.slot));
 }
 
 #[tokio::test]

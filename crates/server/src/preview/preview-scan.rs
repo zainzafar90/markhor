@@ -7,6 +7,7 @@ use futures::future::join_all;
 
 use crate::preview::exclude::{is_agent_server, is_authentication_command, label};
 use crate::preview::probe::{PROBE_LIMIT, accepts_connection, answers_http};
+use crate::preview::probe_cache::ProbeCache;
 use crate::preview::scan_origin::Origins;
 use crate::preview::scan_table::{Table, read_environment, read_table};
 use crate::preview::target::FIRST_PORT;
@@ -78,6 +79,7 @@ pub fn listeners_from(
 #[derive(Default)]
 pub struct Scanner {
     origins: Mutex<Origins>,
+    probes: ProbeCache<Found>,
     recent: tokio::sync::Mutex<Option<(Instant, Arc<Vec<Listener>>)>>,
 }
 
@@ -117,7 +119,7 @@ impl Scanner {
         let mine = listeners
             .iter()
             .filter(|listener| listener.origin.as_deref() == Some(chat));
-        let probes = mine.map(|listener| async move { first_answering(listener).await });
+        let probes = mine.map(|listener| self.answering(listener));
 
         Ok(join_all(probes).await.into_iter().flatten().collect())
     }
@@ -134,11 +136,19 @@ impl Scanner {
         }
 
         let found = match ours {
-            true => first_answering(listener).await,
+            true => self.answering(listener).await,
             false => first_connecting(listener).await,
         };
 
         Ok(found.map_or(Located::NotListening, Located::Found))
+    }
+
+    async fn answering(&self, listener: &Listener) -> Option<Found> {
+        let key = (listener.pid, listener.port);
+
+        self.probes
+            .get_or_probe(key, || first_answering(listener))
+            .await
     }
 }
 

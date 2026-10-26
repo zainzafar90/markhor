@@ -7,9 +7,9 @@ use hyper::upgrade::OnUpgrade;
 use hyper::{Request, Response};
 
 use crate::preview::access::Session;
-use crate::preview::gateway_body::{AbortOnDrop, Guarded, Limited, is_limit_error};
+use crate::preview::gateway_body::{Guarded, Limited};
 use crate::preview::gateway_pages as pages;
-use crate::preview::gateway_upstream::connect;
+use crate::preview::gateway_upstream::{send, upstream_uri};
 use crate::preview::headers::{Outgoing, is_websocket, public_host, request_headers};
 use crate::preview::headers_response::{Returning, frame_policy, response_headers};
 use crate::preview::slot::{ActiveGuard, SlotShared};
@@ -57,45 +57,30 @@ pub async fn forward(
         }
     };
     let active = shared.begin();
-    let (mut sender, task) = match connect(shared).await {
-        Ok(upstream) => upstream,
-        Err(page) => return page,
-    };
     let (parts, body) = request.into_parts();
     let target = parts
         .uri
         .path_and_query()
         .map_or("/", |target| target.as_str());
+    let uri = match upstream_uri(shared, target) {
+        Ok(uri) => uri,
+        Err(error) => {
+            tracing::warn!(slot = shared.index, %error, "cannot address the preview upstream");
+
+            return pages::bad_request();
+        }
+    };
     let mut outbound = Request::new(Limited::new(body, shared.limits.body));
 
     *outbound.method_mut() = parts.method;
     *outbound.version_mut() = Version::HTTP_11;
     *outbound.headers_mut() = headers;
+    *outbound.uri_mut() = uri;
 
-    match target.parse() {
-        Ok(uri) => *outbound.uri_mut() = uri,
-        Err(_) => return pages::bad_request(),
+    match send(shared, outbound).await {
+        Ok(response) => reply(shared, &session, &host, response, active, browser_upgrade),
+        Err(failure) => failure.page(),
     }
-
-    let abort = AbortOnDrop::new(task.abort_handle());
-    let response = match sender.send_request(outbound).await {
-        Ok(response) => response,
-        Err(error) if is_limit_error(&error) => return pages::too_large(),
-        Err(error) => {
-            tracing::warn!(slot = shared.index, %error, "preview upstream request failed");
-
-            return pages::unavailable();
-        }
-    };
-
-    reply(
-        shared,
-        &session,
-        &host,
-        response,
-        (abort, active),
-        browser_upgrade,
-    )
 }
 
 fn reply(
@@ -103,7 +88,7 @@ fn reply(
     session: &Session,
     host: &str,
     mut response: Response<Incoming>,
-    guards: (AbortOnDrop, ActiveGuard),
+    active: ActiveGuard,
     browser: Option<OnUpgrade>,
 ) -> Response<Body> {
     let policy = match frame_policy(session.ui_origin.as_deref()) {
@@ -129,9 +114,6 @@ fn reply(
             return pages::unavailable();
         };
         let upstream = hyper::upgrade::on(&mut response);
-        let (abort, active) = guards;
-
-        abort.disarm();
         tokio::spawn(crate::preview::gateway_tunnel::tunnel(
             shared.clone(),
             browser,
@@ -143,13 +125,7 @@ fn reply(
     }
 
     let (parts, body) = response.into_parts();
-    let (abort, active) = guards;
-
-    with(
-        parts.status,
-        headers,
-        Body::new(Guarded::new(body, abort, active)),
-    )
+    with(parts.status, headers, Body::new(Guarded::new(body, active)))
 }
 
 fn with(status: StatusCode, headers: axum::http::HeaderMap, body: Body) -> Response<Body> {

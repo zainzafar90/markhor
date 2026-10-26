@@ -126,3 +126,27 @@ fn a_recycled_pid_is_a_different_process_and_is_read_again() {
 
     assert!(origins.seen.is_empty());
 }
+
+#[test]
+fn an_ancestor_known_only_by_its_parent_link_is_read_again_each_scan() {
+    let mut rows = table(&[(100, 90, ""), (90, 1, "")]);
+    let mut origins = Origins::default();
+    let mut reads = 0;
+    let mut read = |pid| {
+        reads += 1;
+        env_of(pid, &[(90, "chat-3")])
+    };
+
+    assert_eq!(
+        origins.resolve(100, &rows, OWN, &mut read).as_deref(),
+        Some("chat-3")
+    );
+    assert_eq!(
+        origins.resolve(100, &rows, OWN, &mut read).as_deref(),
+        Some("chat-3")
+    );
+    assert_eq!(reads, 4);
+
+    rows.processes.clear();
+    assert!(origins.seen.is_empty());
+}

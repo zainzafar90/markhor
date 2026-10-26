@@ -35,7 +35,11 @@ impl Origins {
                     Some(environment) => {
                         let found = origin_in(&environment);
 
-                        self.seen.insert(key, found.clone());
+                        /* an ancestor seen only by its parent link is read each scan */
+                        if !process.start.is_empty() {
+                            self.seen.insert(key, found.clone());
+                        }
+
                         found
                     }
                     /* unreadable now: asked again next scan */

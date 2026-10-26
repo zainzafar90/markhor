@@ -37,6 +37,10 @@ pub async fn serve(listener: TcpListener, shared: Arc<SlotShared>) {
                 continue;
             }
         };
+        if let Err(error) = socket.set_nodelay(true) {
+            tracing::debug!(slot = shared.index, %error, "cannot set TCP_NODELAY");
+        }
+
         let Ok(permit) = shared.connections.clone().try_acquire_owned() else {
             tracing::warn!(
                 slot = shared.index,
