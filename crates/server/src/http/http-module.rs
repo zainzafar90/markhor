@@ -34,6 +34,8 @@ pub mod project_search_routes;
 pub mod pull_request_route_input;
 #[path = "pull-request-routes.rs"]
 pub mod pull_request_routes;
+#[path = "pull-request-write-routes.rs"]
+pub mod pull_request_write_routes;
 #[path = "push-routes.rs"]
 pub mod push_routes;
 #[path = "query-number.rs"]
