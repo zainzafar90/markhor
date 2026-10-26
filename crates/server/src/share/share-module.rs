@@ -2,6 +2,9 @@
 pub mod export;
 #[path = "share-fence.rs"]
 pub mod fence;
+#[cfg(test)]
+#[path = "share-items-fixtures.rs"]
+pub mod item_fixtures;
 #[path = "share-items.rs"]
 pub mod items;
 #[path = "share-markdown.rs"]
@@ -14,6 +17,8 @@ pub mod read;
 pub mod redact;
 #[path = "share-redact-items.rs"]
 pub mod redact_items;
+#[path = "share-select.rs"]
+pub mod select;
 #[path = "share-time.rs"]
 pub mod time;
 #[path = "share-tool-field.rs"]
