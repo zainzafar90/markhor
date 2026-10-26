@@ -108,7 +108,10 @@ export function decideSendReply(
     case "switch_stale":
     case "account_in_use":
     case "account_exists":
-    case "handoff_too_long": {
+    case "handoff_too_long":
+    case "chat_moving":
+    case "move_refused":
+    case "transfer_id_conflict": {
       return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
     }
   }

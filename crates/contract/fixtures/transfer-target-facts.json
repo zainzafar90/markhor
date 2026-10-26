@@ -1,0 +1,10 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "enabled": true,
+  "status": "ready",
+  "project": {
+    "project_id": "01920000-0000-7000-8000-000000001001",
+    "name": "zenro"
+  },
+  "refusals": []
+}

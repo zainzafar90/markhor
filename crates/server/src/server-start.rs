@@ -121,6 +121,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         previews: previews.clone(),
         local_only,
         mcp: mcp.clone(),
+        transfers: Default::default(),
         commands: CommandCatalog::default(),
         uploads: Uploads::new(store.clone(), attachments.clone()),
         checkpoints: checkpoints.clone(),
@@ -141,7 +142,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
 
     previews.set_server_port(addr.port());
     let agent_tools = start_listener(app.clone(), shutdown_rx.clone()).await?;
-
     let serve = serve_http(listener, router, shutdown_rx.clone());
     let reconciler = Reconciler {
         store: store.clone(),

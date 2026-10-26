@@ -101,3 +101,17 @@ pub struct RemoveWorktreeReply {
     #[serde(flatten)]
     pub removal: WorktreeRemoval,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WorktreeStateChange {
+    pub worktree_id: WorktreeId,
+    pub state: WorktreeState,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WorktreePublished {
+    pub worktree_id: WorktreeId,
+    pub commit: String,
+    pub pr_url: Option<String>,
+    pub pr_number: Option<u64>,
+}

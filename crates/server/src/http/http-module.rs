@@ -92,6 +92,12 @@ pub mod stash_routes;
 pub mod terminal_io_routes;
 #[path = "terminal-routes.rs"]
 pub mod terminal_routes;
+#[path = "transfer-routes.rs"]
+pub mod transfer_routes;
+#[path = "transfer-source-routes.rs"]
+pub mod transfer_source_routes;
+#[path = "transfer-target-routes.rs"]
+pub mod transfer_target_routes;
 #[path = "turn-diff-routes.rs"]
 pub mod turn_diff_routes;
 #[path = "usage-routes.rs"]

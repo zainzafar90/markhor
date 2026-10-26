@@ -48,6 +48,17 @@ export function chatActionItems(chatOpen: boolean): PaletteItem[] {
       },
     ),
     paletteItem(
+      "action:move-chat",
+      "Move to…",
+      [],
+      { kind: "action", action: "move-chat" },
+      {
+        disabled: !chatOpen,
+        keywords: "move chat machine mac vps laptop server transfer host another",
+        hint: chatOpen ? "" : "Open a chat first",
+      },
+    ),
+    paletteItem(
       "action:compact-context",
       "Compact context",
       [],

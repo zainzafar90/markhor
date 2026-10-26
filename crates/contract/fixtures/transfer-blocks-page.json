@@ -1,0 +1,33 @@
+{
+  "blocks": [
+    {
+      "source_block_id": "cmd:01920000-0000-7000-8000-00000000d001",
+      "kind": "user_text",
+      "text": "Fix the parser.",
+      "tool_id": null,
+      "name": null,
+      "input_preview": null,
+      "is_error": null,
+      "output_preview": null,
+      "run_status": null,
+      "error": null,
+      "end_reason": null,
+      "attachments": null
+    },
+    {
+      "source_block_id": "tool:t1",
+      "kind": "tool",
+      "text": null,
+      "tool_id": "t1",
+      "name": "Bash",
+      "input_preview": "cargo test",
+      "is_error": false,
+      "output_preview": "ok",
+      "run_status": null,
+      "error": null,
+      "end_reason": null,
+      "attachments": null
+    }
+  ],
+  "next_after": 2
+}

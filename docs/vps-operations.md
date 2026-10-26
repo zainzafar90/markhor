@@ -17,6 +17,15 @@ Setup is in [vps.md](vps.md); problems and fixes are in [vps-troubleshooting.md]
 Backups run daily into `~/.zenro/backups` and are kept for 14 days. They stay on the same box; add the
 off-site copy below so losing the box doesn't lose your history.
 
+## Moving a chat between machines
+
+Moving needs the hub: this box with the Mac added as a peer (see the peer row above). Open the chat, choose
+Move to, read the dry run, then Move. The chat lands in a new worktree on the other machine, on the same
+branch, with uncommitted changes applied; the other machine needs the same repo added as a project, and the
+branch pushed. The source chat is archived, never deleted, and nothing is written to its folder. If the other
+machine sleeps mid move the move waits ("unknown"); Cancel clears the half copy once it is back. The hub asks
+again every 30 seconds and after a restart.
+
 ## Restore
 
 ```bash
