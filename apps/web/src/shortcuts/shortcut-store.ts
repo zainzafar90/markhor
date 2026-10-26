@@ -1,6 +1,7 @@
 import { actionById, defaultBindings, type ActionId, type Bindings } from "./shortcut-actions.ts";
 import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
-import { parseCombo, serializeCombo, type Combo } from "./shortcut-combo.ts";
+import { parseCombo, serializeCombo } from "./shortcut-combo.ts";
+import { settleBindings, type Candidate } from "./shortcut-settle.ts";
 
 export const SHORTCUTS_KEY = "zenro.shortcuts";
 
@@ -48,8 +49,6 @@ function readSaved(storage: ShortcutStorage | null): Read {
   }
 }
 
-type Candidate = { id: ActionId; combo: Combo | null };
-
 function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candidate[] {
   const out: Candidate[] = [];
 
@@ -78,42 +77,6 @@ function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candi
   return out;
 }
 
-function firstRefusal(
-  kept: ReadonlyMap<ActionId, Combo | null>,
-  bindings: Bindings,
-  env: CollisionEnv,
-): { id: ActionId; reason: string } | null {
-  for (const [id, combo] of kept) {
-    const verdict = combo && checkCollision(combo, id, bindings, env);
-
-    if (verdict?.kind === "refused") {
-      return { id, reason: verdict.reason };
-    }
-  }
-
-  return null;
-}
-
-/* bad keys revert to default; repeat until stable */
-function settle(candidates: Candidate[], env: CollisionEnv, problems: Problem[]): Bindings {
-  const defaults = defaultBindings(env.platform);
-  const kept = new Map(candidates.map((each) => [each.id, each.combo]));
-
-  for (let round = 0; round <= candidates.length; round += 1) {
-    const bindings = new Map([...defaults, ...kept]);
-    const bad = firstRefusal(kept, bindings, env);
-
-    if (!bad) {
-      return bindings;
-    }
-
-    problems.push(bad);
-    kept.delete(bad.id);
-  }
-
-  return new Map([...defaults, ...kept]);
-}
-
 export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv): Loaded {
   const read = readSaved(storage);
 
@@ -127,7 +90,9 @@ export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv)
   const problems: Problem[] = [];
   const candidates = parseSaved(read.saved, env, problems);
 
-  return { bindings: settle(candidates, env, problems), problems };
+  const { bindings, refused } = settleBindings(candidates, env);
+
+  return { bindings, problems: [...problems, ...refused] };
 }
 
 function write(storage: ShortcutStorage, saved: Saved, failure: string): SaveResult {
