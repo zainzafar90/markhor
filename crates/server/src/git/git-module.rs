@@ -8,6 +8,8 @@ pub mod branch_guard;
 pub mod capped;
 #[path = "git-capped-lines.rs"]
 pub mod capped_lines;
+#[path = "git-capped-stderr.rs"]
+pub mod capped_stderr;
 #[path = "git-chat.rs"]
 pub mod chat;
 #[path = "git-command.rs"]
@@ -40,8 +42,12 @@ pub mod message;
 pub mod pr;
 #[path = "git-pr-body.rs"]
 pub mod pr_body;
+#[path = "git-pr-query.rs"]
+pub mod pr_query;
 #[path = "git-pr-read.rs"]
 pub mod pr_read;
+#[path = "git-pr-target.rs"]
+pub mod pr_target;
 #[path = "git-progress.rs"]
 pub mod progress;
 #[path = "git-publish.rs"]

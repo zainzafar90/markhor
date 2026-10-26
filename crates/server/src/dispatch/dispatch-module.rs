@@ -1,5 +1,9 @@
 #[path = "active-runs.rs"]
 pub mod active_runs;
+#[path = "dispatch-claim.rs"]
+pub mod claim;
+#[path = "folder-identity.rs"]
+pub mod folder_identity;
 #[path = "folder-locks.rs"]
 pub mod folder_locks;
 #[path = "folder-run-active.rs"]

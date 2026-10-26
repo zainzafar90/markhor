@@ -5,14 +5,15 @@ use std::time::Duration;
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::ids::{ConversationId, EnvironmentId, ProjectId};
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::worktree::Worktree;
+use zenro_contract::worktree::{Worktree, WorktreeKind, WorktreeState};
 
 use crate::command::receipt::parse_uuid;
 use crate::dispatch::folder_locks::{FolderGuard, FolderLocks};
-use crate::dispatch::folder_run_active::run_active_in_folder;
+use crate::dispatch::folder_run_active::{run_active_in_folder, warm_owner_in_folder};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
-use crate::worktree::row::live_worktree_of;
+use crate::warm::chats::WarmChats;
+use crate::worktree::row::select_worktrees;
 
 /* past the 120 s step a holder may need */
 const LOCK_WAIT: Duration = Duration::from_secs(130);
@@ -22,6 +23,7 @@ const LOCK_WAIT: Duration = Duration::from_secs(130);
 pub struct GitCtx<'a> {
     pub store: &'a Store,
     pub locks: &'a Arc<FolderLocks>,
+    pub warm: &'a Arc<WarmChats>,
 }
 
 impl GitCtx<'_> {
@@ -32,7 +34,8 @@ impl GitCtx<'_> {
     /* the chat, with its folder held and no run active */
     pub async fn begin(&self, id: ConversationId) -> Result<(Chat, FolderGuard), OpError> {
         let chat = load_chat(self.store, id).await?;
-        let guard = lock_folder(self.store, self.locks, &chat).await?;
+        let guard = lock_folder(self, &chat).await?;
+        let chat = load_chat(self.store, id).await?;
 
         Ok((chat, guard))
     }
@@ -43,8 +46,6 @@ pub struct Chat {
     pub title: String,
     pub project: PathBuf,
     pub project_id: ProjectId,
-    /* the folder runs and the queue key on */
-    pub cwd: String,
     pub worktree: Option<Worktree>,
 }
 
@@ -63,21 +64,24 @@ pub async fn load_chat(store: &Store, id: ConversationId) -> Result<Chat, OpErro
 }
 
 /* holds the folder against the queue, then checks no run is active */
-pub async fn lock_folder(
-    store: &Store,
-    locks: &Arc<FolderLocks>,
-    chat: &Chat,
-) -> Result<FolderGuard, OpError> {
-    let Some(guard) = locks.acquire(&chat.cwd, LOCK_WAIT).await else {
+pub async fn lock_folder(ctx: &GitCtx<'_>, chat: &Chat) -> Result<FolderGuard, OpError> {
+    let folder = chat.folder().to_string_lossy().into_owned();
+    let Some(guard) = ctx.locks.acquire(&folder, LOCK_WAIT).await? else {
         return Err(OpError::rejected(
             ErrorCode::GitBusy,
             "another git action is still running in this folder",
         ));
     };
-    let cwd = chat.cwd.clone();
 
-    if store
-        .read(move |conn| run_active_in_folder(conn, &cwd))
+    ctx.warm.quiesce_folder(&guard).await?;
+
+    let cwd = folder;
+
+    if ctx
+        .store
+        .read(
+            move |conn| Ok(run_active_in_folder(conn, &cwd)? || warm_owner_in_folder(conn, &cwd)?),
+        )
         .await?
     {
         return Err(OpError::rejected(
@@ -90,28 +94,37 @@ pub async fn lock_folder(
 }
 
 fn read_chat(conn: &Connection, id: ConversationId) -> Result<Chat, OpError> {
-    let row: Option<(String, String, Option<String>, Option<String>)> = conn
+    let row: Option<(String, Option<String>, Option<String>)> = conn
         .query_row(
-            "SELECT c.title, c.cwd, c.project_id, p.path
+            "SELECT c.title, c.project_id, p.path
              FROM conversations c LEFT JOIN projects p ON p.project_id = c.project_id
              WHERE c.conversation_id = ?1",
             params![id.to_string()],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .optional()?;
-    let Some((title, cwd, project_id, project)) = row else {
+    let Some((title, project_id, project)) = row else {
         return Err(OpError::not_found("conversation not found"));
     };
     let (Some(project_id), Some(project)) = (project_id, project) else {
         return Err(OpError::invalid("git actions need a chat in a project"));
     };
+    let worktree = select_worktrees(conn, "conversation_id = ?1", &id.to_string())?
+        .into_iter()
+        .next();
+
+    if worktree
+        .as_ref()
+        .is_some_and(|row| row.kind == WorktreeKind::Folder && row.state == WorktreeState::Removed)
+    {
+        return Err(OpError::invalid("this chat's worktree was removed"));
+    }
 
     Ok(Chat {
         id,
         title,
         project: PathBuf::from(project),
         project_id: ProjectId(parse_uuid(&project_id)?),
-        cwd,
-        worktree: live_worktree_of(conn, id)?,
+        worktree: worktree.filter(|row| row.state != WorktreeState::Removed),
     })
 }

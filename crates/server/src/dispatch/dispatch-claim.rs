@@ -1,0 +1,67 @@
+use std::sync::Arc;
+
+use zenro_contract::event::RunEndStatus;
+use zenro_contract::ids::{ConversationId, RunId};
+
+use crate::dispatch::outcome::ended;
+use crate::dispatch::run::finish;
+use crate::dispatch::scheduler::Dispatcher;
+use crate::op_error::OpError;
+use crate::queue::claim::{Claim, claim_next};
+use crate::run::record::RunScope;
+
+pub async fn claim_command(
+    ctx: &Dispatcher,
+    conversation_id: ConversationId,
+    run_id: RunId,
+) -> Result<Option<Claim>, OpError> {
+    if ctx.recovering.holds(conversation_id) {
+        return Ok(None);
+    }
+
+    ctx.store
+        .write(move |tx| claim_next(tx, conversation_id, run_id))
+        .await
+}
+
+/* only this command fails; the pass goes on */
+pub async fn fail_unidentified(
+    ctx: &Arc<Dispatcher>,
+    conversation_id: ConversationId,
+    run_id: RunId,
+    error: OpError,
+) -> Result<(), OpError> {
+    tracing::error!(%conversation_id, %error, "cannot identify work folder; failing command");
+
+    let claimed = claim_command(ctx, conversation_id, run_id).await;
+
+    match claimed {
+        Ok(Some(claim)) => {
+            tokio::spawn(fail_claimed(ctx.clone(), claim, error.to_string()));
+        }
+        Ok(None) => ctx.active_runs.remove(run_id),
+        Err(error) => {
+            ctx.active_runs.remove(run_id);
+
+            return Err(error);
+        }
+    }
+
+    Ok(())
+}
+
+async fn fail_claimed(ctx: Arc<Dispatcher>, claim: Claim, reason: String) {
+    let scope = RunScope {
+        meta: ctx.store.meta(),
+        conversation_id: claim.conversation_id,
+        command_id: claim.command_id,
+        run_id: claim.run_id,
+    };
+
+    if let Err(error) = finish(&ctx, &scope, ended(RunEndStatus::Failed, reason)).await {
+        tracing::error!(run_id = %scope.run_id, %error, "boot recovery will mark this run");
+    }
+
+    ctx.active_runs.remove(scope.run_id);
+    ctx.scheduler.notify_one();
+}

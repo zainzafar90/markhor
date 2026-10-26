@@ -83,7 +83,12 @@ async fn merge_asks_on_failing_checks_then_merges_and_marks_the_worktree_merged(
     let chat = pushed_chat(&setup.world).await;
 
     git_post(client, chat, "pr", &json!({})).await;
-    setup.world.gh.set_pr(FAILING);
+    let mut failing: Value = serde_json::from_str(FAILING).unwrap();
+    let status = support::git_actions::git_status(client, chat).await;
+
+    failing["headRefName"] = json!(status.branch.unwrap());
+    failing["headRefOid"] = json!("a".repeat(40));
+    setup.world.gh.set_pr(&failing.to_string());
 
     let asked = git_post(client, chat, "merge", &json!({})).await;
 

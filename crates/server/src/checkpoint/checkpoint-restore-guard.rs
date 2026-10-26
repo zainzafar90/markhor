@@ -29,7 +29,7 @@ impl Checkpoints {
         self.inner
             .folders
             .acquire(folder, std::time::Duration::from_secs(30))
-            .await
+            .await?
             .ok_or_else(|| unavailable("another operation still holds this folder"))
     }
 }

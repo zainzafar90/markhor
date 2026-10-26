@@ -46,6 +46,10 @@ impl WarmFingerprint {
         self.harness
     }
 
+    pub fn cwd(&self) -> &str {
+        &self.cwd
+    }
+
     /* a cleared model or effort cannot apply live */
     fn changes_live_to(&self, next: &Self) -> bool {
         let launch_same = Self {
