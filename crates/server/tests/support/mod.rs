@@ -46,6 +46,8 @@ pub mod lock_wait;
 pub mod merge_methods;
 #[path = "test-pr-writes.rs"]
 pub mod pr_writes;
+#[path = "test-preview-world.rs"]
+pub mod preview_world;
 #[path = "test-project-search.rs"]
 pub mod project_search;
 #[path = "test-pull-requests.rs"]

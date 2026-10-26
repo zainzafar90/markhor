@@ -18,8 +18,8 @@ const FORWARDED: &[&str] = &[
     "events",
 ];
 const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
-/* a shell on the Mac stays off the hub unless a setting says so */
-const SHELL_SEGMENTS: &[&str] = &["terminal", "terminals"];
+/* a shell or a dev server on the Mac stays off the hub */
+const SHELL_SEGMENTS: &[&str] = &["terminal", "terminals", "preview"];
 
 const STREAM_HEADERS: Duration = Duration::from_secs(10);
 /* past the browser's 60 s git budget */
@@ -107,6 +107,20 @@ mod tests {
             format!("terminals/{id}/output"),
             "terminal/access".to_owned(),
             format!("terminal/devices/{id}"),
+        ] {
+            assert_eq!(forward_rule(&rest), None, "{rest}");
+        }
+    }
+
+    #[test]
+    fn preview_routes_are_never_forwarded_so_the_hub_is_not_a_door_to_the_macs_dev_servers() {
+        let id = "01920000-0000-7000-8000-000000000001";
+
+        for rest in [
+            format!("conversations/{id}/preview/servers"),
+            format!("conversations/{id}/preview/slots"),
+            format!("conversations/{id}/preview/slots/0/ticket"),
+            format!("conversations/{id}/preview/slots/0/close"),
         ] {
             assert_eq!(forward_rule(&rest), None, "{rest}");
         }

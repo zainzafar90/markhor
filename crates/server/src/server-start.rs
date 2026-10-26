@@ -16,6 +16,8 @@ use crate::files::cache::FileCache;
 use crate::http::router::build_router;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
+use crate::preview::registry::Previews;
+use crate::preview::slot::Limits;
 use crate::project_search::index_store::IndexStore;
 use crate::push::hub::PushHub;
 use crate::rewind::Rewinds;
@@ -67,6 +69,12 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         dir: attachments.clone(),
     };
     let file_edits = load_file_edits(&config.data_dir)?;
+    let previews = Previews::new(
+        (!config.terminal.public_bind).then_some(config.bind.ip()),
+        config.data_dir.clone(),
+        Limits::default(),
+        shutdown_rx.clone(),
+    );
     let terminals = Terminals::new(store.clone(), shutdown_rx.clone(), config.terminal);
     let app = Arc::new(App {
         store: store.clone(),
@@ -97,6 +105,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         search_index: IndexStore::default(),
         pull_requests: Default::default(),
         terminals: terminals.clone(),
+        previews: previews.clone(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),
         checkpoints: checkpoints.clone(),
@@ -114,6 +123,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     spawn_background(&app, shutdown_rx.clone());
     let router = build_router(app, config.web_dir.as_deref(), &config.dev_origins);
     let (listener, addr) = bind_listener(config.bind).await?;
+
+    previews.set_server_port(addr.port());
 
     let mut http_shutdown = shutdown_rx.clone();
     let serve = tokio::spawn(async move {
