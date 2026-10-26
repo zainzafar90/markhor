@@ -26,6 +26,7 @@ import type { Group } from "./bench-groups.ts";
 import { parseOptions } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
 import { projectSearchRun } from "./bench-project-search.ts";
+import { prsRun } from "./bench-prs.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { rewindRun } from "./bench-rewind.ts";
 import { findArtifacts, withServer } from "./bench-server.ts";
@@ -45,6 +46,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   dictation: dictationRun,
   activity: activityRun,
   git: gitRun,
+  prs: prsRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {
