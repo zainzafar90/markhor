@@ -1,0 +1,125 @@
+.md-callout {
+  --callout-tone: var(--tone-blue);
+  --callout-bg: var(--tone-blue-bg);
+  margin: var(--md-gap) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--md-quote-bar) solid var(--callout-tone);
+  background: var(--callout-bg);
+}
+
+.md-callout-tip {
+  --callout-tone: var(--tone-green);
+  --callout-bg: var(--tone-green-bg);
+}
+
+.md-callout-important {
+  --callout-tone: var(--tone-orange);
+  --callout-bg: var(--tone-amber-bg);
+}
+
+.md-callout-warning {
+  --callout-tone: var(--tone-amber);
+  --callout-bg: var(--tone-amber-bg);
+}
+
+.md-callout-caution {
+  --callout-tone: var(--tone-red);
+  --callout-bg: var(--tone-red-bg);
+}
+
+.md-callout-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  color: var(--callout-tone);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.md-callout-body > :first-child {
+  margin-top: 0;
+}
+
+.md-callout-body > :last-child {
+  margin-bottom: 0;
+}
+
+.md-details {
+  margin: var(--md-gap) 0;
+  border: var(--md-rule) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.md-details-summary {
+  padding: var(--space-1) var(--space-3);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.md-details-body {
+  padding: 0 var(--space-3);
+}
+
+.md-footnote-ref {
+  font-size: var(--text-2xs);
+}
+
+.md-footnote-link,
+.md-footnote-back {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--tone-blue);
+  cursor: pointer;
+  font: inherit;
+}
+
+.md-footnotes {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: var(--md-rule) solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.md-footnote-list {
+  margin: 0;
+  padding-left: var(--md-indent);
+}
+
+.md-footnote > .md-paragraph {
+  display: inline;
+  margin: 0;
+}
+
+.md-table-block {
+  margin: var(--md-gap) 0;
+}
+
+.md-table-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.md-table-block .md-table-wrap {
+  margin: 0;
+}
+
+.md-table-fit {
+  width: 100%;
+  min-width: 0;
+}
+
+.md-table-fit th {
+  white-space: normal;
+}
+
+.md-code-title {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}

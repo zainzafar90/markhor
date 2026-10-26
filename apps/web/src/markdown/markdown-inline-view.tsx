@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { FilePathLink, InlineCode } from "../file-links/linked-text.tsx";
 import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
 import type { MdInline } from "./markdown-tree.ts";
+import { FootnoteRef } from "./rich-footnotes-view.tsx";
 
 function ExternalLink(props: { href: string; children: ReactNode }): ReactElement {
   return (
@@ -74,6 +75,25 @@ function InlineNode(props: { node: MdInline }): ReactNode {
     }
     case "break": {
       return <br />;
+    }
+    case "html_tag": {
+      const Tag = node.tag;
+
+      return (
+        <Tag>
+          <Inlines nodes={node.children} />
+        </Tag>
+      );
+    }
+    case "footnote_ref": {
+      return <FootnoteRef number={node.number} />;
+    }
+    case "math": {
+      return <code className="md-inline-code">{node.tex}</code>;
+    }
+    case "local_image":
+    case "data_image": {
+      return <span className="md-image">{`Image: ${node.alt || "untitled"}`}</span>;
     }
   }
 }

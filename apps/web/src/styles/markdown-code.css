@@ -67,6 +67,11 @@
   tab-size: 2;
 }
 
+.md-code-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .md-code-pre code {
   font-size: inherit;
 }

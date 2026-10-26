@@ -23,6 +23,7 @@ import "./styles/stream-veil.css";
 import "./styles/transcript-sync.css";
 import "./styles/markdown.css";
 import "./styles/markdown-code.css";
+import "./styles/markdown-rich.css";
 import "./styles/tool.css";
 import "./styles/tool-group.css";
 import "./styles/approval.css";
