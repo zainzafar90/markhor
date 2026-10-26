@@ -89,6 +89,10 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
         closeDrawer();
         showView({ kind: "schedule", envKey });
       },
+      openCompare: (envKey, groupId) => {
+        closeDrawer();
+        showView({ kind: "compare", envKey, groupId });
+      },
       showMoreProjects,
       newProject: () => setDialog({ kind: "new-project" }),
       toggleProjectFilter,

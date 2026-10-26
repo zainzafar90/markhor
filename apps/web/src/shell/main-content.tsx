@@ -22,6 +22,11 @@ const UsageView = lazy(() =>
 const ScheduleView = lazy(() =>
   import("../schedule/schedule-view.tsx").then((module) => ({ default: module.ScheduleView })),
 );
+const CompareView = lazy(() =>
+  import("../fan-out/fan-out-compare-view.tsx").then((module) => ({
+    default: module.FanOutCompareView,
+  })),
+);
 const PrListView = lazy(() =>
   import("../pull-requests/pr-list-view.tsx").then((module) => ({ default: module.PrListView })),
 );
@@ -63,6 +68,14 @@ function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "
         {view.kind === "schedule" && (
           <ScheduleView
             envKey={view.envKey}
+            onOpenDrawer={props.onOpenDrawer}
+            onOpenChat={props.onOpen}
+          />
+        )}
+        {view.kind === "compare" && (
+          <CompareView
+            envKey={view.envKey}
+            groupId={view.groupId}
             onOpenDrawer={props.onOpenDrawer}
             onOpenChat={props.onOpen}
           />

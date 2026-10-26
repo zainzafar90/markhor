@@ -6,6 +6,8 @@ import { sidebarGroups, type SidebarGroups } from "../conversations/sidebar-grou
 import { itemChatIds, sidebarItems, type SidebarItem } from "../conversations/sidebar-items.ts";
 import type { SidebarMode } from "../conversations/sidebar-rail.tsx";
 import type { CreationState } from "../conversations/use-conversation-creator.ts";
+import { foldGroupItems } from "../fan-out/fan-out-sidebar-items.ts";
+import { useChatGroups } from "../fan-out/fan-out-queries.ts";
 import { useNow } from "../conversations/use-now.ts";
 import { useSidebarFolds, type FoldControls } from "../conversations/use-sidebar-folds.ts";
 import { useProjectFilter, type ProjectFilterState } from "../conversations/project-filter.tsx";
@@ -46,7 +48,11 @@ export function useSidebarModel(creations: ReadonlyMap<string, CreationState>): 
       ),
     [index.envs, creations, now, limit, pages, filter.query],
   );
-  const items = useMemo(() => sidebarItems(groups, folds.folds), [groups, folds.folds]);
+  const chatGroups = useChatGroups();
+  const items = useMemo(
+    () => foldGroupItems(sidebarItems(groups, folds.folds), chatGroups, folds.folds.settledOpen),
+    [groups, folds.folds, chatGroups],
+  );
   const chatIds = useMemo(() => itemChatIds(items), [items]);
   const allChats = useMemo(() => index.envs.flatMap((env) => env.chats ?? []), [index.envs]);
   const showMoreProjects = useCallback(
