@@ -6,6 +6,7 @@ import { uuidV7 } from "../api/uuid-v7.ts";
 import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession, useSyncSnapshot } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
+import { rewindPreviewKey } from "../environments/env-query-keys.ts";
 import type { RewindPreview } from "../contract/rewind-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
@@ -53,7 +54,7 @@ export function useRewindDialog(
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [submit, setSubmit] = useState<RewindSubmit>({ kind: "idle" });
   const query = useQuery({
-    queryKey: ["env", session.environment.key, "rewind-preview", chat, blockId],
+    queryKey: rewindPreviewKey(session.environment.key, chat, blockId),
     queryFn: () =>
       prepareRewind(store.blocks, () =>
         apiValue(session, session.api.previewRewind(chat, blockId)),

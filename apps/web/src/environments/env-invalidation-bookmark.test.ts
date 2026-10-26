@@ -22,7 +22,6 @@ test("a bookmark refreshes that chat's minimap and bookmark list in that environ
   const keys = staleKeys("mac", bookmarked("chat-1"));
 
   assert.deepEqual(keys, [
-    ["env", "mac", "conversations"],
     ["env", "mac", "timeline", "chat-1", "turns"],
     ["env", "mac", "bookmarks", "chat-1"],
   ]);

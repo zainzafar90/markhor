@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
 
-import { failureMessage } from "../api/zenro-api.ts";
+import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import type { MergeMethod } from "../contract/git-action-contract.ts";
+import { gitMergeOptionsKey } from "../environments/env-query-keys.ts";
 import { mergeLabel, shownMethod } from "./merge-method.ts";
 
 /* the repo's own methods; the server checks them again at merge */
@@ -17,16 +18,8 @@ export function MergeSplitButton(props: {
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<MergeMethod | null>(null);
   const options = useQuery({
-    queryKey: ["env", session.environment.key, "git-merge-options", props.conversationId],
-    queryFn: async () => {
-      const result = await session.api.gitMergeOptions(props.conversationId);
-
-      if (result.kind !== "ok") {
-        throw new Error(failureMessage(result, session.reportUnauthorized));
-      }
-
-      return result.value;
-    },
+    queryKey: gitMergeOptionsKey(session.environment.key, props.conversationId),
+    queryFn: () => apiValue(session, session.api.gitMergeOptions(props.conversationId)),
     enabled: props.reason === null,
     retry: false,
   });
