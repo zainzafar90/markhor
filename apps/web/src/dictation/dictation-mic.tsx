@@ -2,7 +2,7 @@ import type { PointerEvent, ReactElement } from "react";
 
 import { MicIcon } from "../art/icon.tsx";
 import type { ComposerText } from "../composer/use-composer-text.ts";
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { IS_MAC } from "../shortcuts/shortcut-platform.ts";
 import type { Combo } from "../shortcuts/shortcut-combo.ts";
 import { comboLabel } from "../shortcuts/shortcut-label.ts";
 import { shellDictation } from "./dictation-shell.ts";

@@ -1,4 +1,3 @@
-import { PROJECT_SEARCH_KEYS } from "../project-search/use-project-search-hotkey.ts";
 import { paletteItem, type PaletteItem } from "./palette-item.ts";
 
 /* read at each render, never cached */
@@ -6,6 +5,7 @@ export type ActionState = {
   hasProjects: boolean;
   panel: "open" | "closed" | "unavailable";
   newChatKeys: string;
+  projectSearchKeys: string;
   /* the open chat, for files and scripts */
   chat: { envKey: string; conversationId: string; projectId: string | null } | null;
 };
@@ -34,7 +34,7 @@ export function actionItems(state: ActionState): PaletteItem[] {
       {
         disabled: state.chat === null,
         keywords: "search find grep text code content files folder",
-        hint: state.chat === null ? "Open a chat first" : PROJECT_SEARCH_KEYS,
+        hint: state.chat === null ? "Open a chat first" : state.projectSearchKeys,
       },
     ),
     paletteItem(

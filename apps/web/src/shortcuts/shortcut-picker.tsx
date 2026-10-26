@@ -3,6 +3,8 @@ import { useId, type ReactElement } from "react";
 import { actionById, defaultCombo, type Action, type ActionId } from "./shortcut-actions.ts";
 import { sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
 import { comboLabel } from "./shortcut-label.ts";
+import { BROWSER_NOTE } from "./shortcut-reserved.ts";
+import { isAppOnly } from "./shortcut-rows.ts";
 import { currentShortcutEnv, useShortcutBindings } from "./use-shortcut-bindings.ts";
 import { useShortcutRecording } from "./use-shortcut-recording.ts";
 import "../styles/shortcut-picker.css";
@@ -36,7 +38,7 @@ export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
     return null;
   }
 
-  const { platform } = currentShortcutEnv();
+  const env = currentShortcutEnv();
   const combo = bindings.get(props.id) ?? null;
   const problem = problems.find((each) => each.id === props.id);
   const { message, recording } = recorder;
@@ -46,6 +48,12 @@ export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
     <div className="shortcut-picker" data-testid={`shortcut-${props.id}`}>
       <span id={labelId} className="shortcut-label">
         {action.label}
+        {action.hold && <span className="shortcut-tag">Hold</span>}
+        {isAppOnly(combo, env) && (
+          <span className="shortcut-tag" title={BROWSER_NOTE}>
+            app only
+          </span>
+        )}
       </span>
       <button
         type="button"
@@ -56,15 +64,20 @@ export function ShortcutPicker(props: { id: ActionId }): ReactElement | null {
         onKeyDown={recorder.onKeyDown}
         onBlur={recorder.cancel}
       >
-        {chipText(recording, combo, platform)}
+        {chipText(recording, combo, env.platform)}
       </button>
-      {isChanged(combo, action, platform) && (
+      {isChanged(combo, action, env.platform) && (
         <button type="button" className="shortcut-reset" onClick={recorder.reset}>
           Reset
         </button>
       )}
       <p className="shortcut-note" data-kind={message?.kind} role={message ? "alert" : undefined}>
         {hint}
+        {recorder.conflict && (
+          <button type="button" className="shortcut-swap" onClick={recorder.swap}>
+            Swap with {recorder.conflictLabel}
+          </button>
+        )}
       </p>
       {problem && (
         <p className="shortcut-note" data-kind="error" role="alert">

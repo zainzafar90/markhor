@@ -7,7 +7,7 @@ import { useSelectedConversation } from "../conversations/use-selected-conversat
 import type { MockApi } from "../mock/mock-api.ts";
 import { chosenHarness } from "../harness/harness-choice.ts";
 import { useHarnessPicker } from "../harness/use-harness-picker.ts";
-import { IS_MAC, usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
+import { usePaletteHotkey } from "../palette/use-palette-hotkey.ts";
 import { AppDialogs, type ShellDialog } from "./app-dialogs.tsx";
 import { prefetchDeferredChunks } from "./deferred-chunks.ts";
 import { MainContent } from "./main-content.tsx";
@@ -167,7 +167,6 @@ export function AppShell(props: {
           chatProjectId: workspace?.summary?.project_id ?? null,
           panelOpen: panel.pane !== "closed",
           hasProjects: sidebar.index.envs.some((env) => (env.projects?.length ?? 0) > 0),
-          newChatKeys: IS_MAC ? "⌘N" : "Ctrl N",
           currentEnv: current.environment.key,
           creator,
           actions,

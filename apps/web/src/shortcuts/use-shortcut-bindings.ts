@@ -1,17 +1,19 @@
 import { useSyncExternalStore } from "react";
 
 import { deviceStorage } from "../settings/device-storage.ts";
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { createDeviceStore } from "../settings/device-setting-store.ts";
 import type { ActionId } from "./shortcut-actions.ts";
 import type { CollisionEnv } from "./shortcut-collision.ts";
-import { createDeviceStore } from "../settings/device-setting-store.ts";
+import { IS_MAC } from "./shortcut-platform.ts";
 import {
   loadBindings,
+  resetAllBindings,
   resetBinding,
   saveBinding,
   type Loaded,
   type SaveResult,
 } from "./shortcut-store.ts";
+import { swapBinding } from "./shortcut-swap.ts";
 
 /* the app injects __zenroShell; a tab never has it */
 export function currentShortcutEnv(): CollisionEnv {
@@ -29,6 +31,26 @@ export function useShortcutBindings(): Loaded {
 
 export function resetShortcut(id: ActionId): SaveResult {
   const result = resetBinding(deviceStorage(), id);
+
+  if (result.ok) {
+    store.refresh();
+  }
+
+  return result;
+}
+
+export function resetAllShortcuts(): SaveResult {
+  const result = resetAllBindings(deviceStorage());
+
+  if (result.ok) {
+    store.refresh();
+  }
+
+  return result;
+}
+
+export function swapShortcut(id: ActionId, text: string): SaveResult {
+  const result = swapBinding(deviceStorage(), id, text, currentShortcutEnv());
 
   if (result.ok) {
     store.refresh();

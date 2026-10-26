@@ -6,9 +6,9 @@ import { FolderSearchIcon, PanelIcon, ShareIcon } from "../art/icon.tsx";
 import { SearchIcon } from "../conversations/sidebar-rail.tsx";
 import { FIND_BUTTON_ID } from "../find/find-bar.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
 import { SHARE_BUTTON_ID } from "../share/share-open.ts";
-import { PROJECT_SEARCH_KEYS } from "../project-search/use-project-search-hotkey.ts";
+import { withHint } from "../shortcuts/shortcut-hint.ts";
+import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 
 /* double-click or F2 renames in place */
@@ -82,6 +82,9 @@ export function PaneHeader(props: {
   /* small status controls, before the actions */
   children?: ReactNode;
 }): ReactElement {
+  const findHint = useShortcutHint("find.chat");
+  const searchHint = useShortcutHint("search.project");
+
   return (
     <header className="pane-header">
       {props.onOpenDrawer && (
@@ -106,13 +109,13 @@ export function PaneHeader(props: {
       <HarnessBadge harness={props.harness ?? null} />
       {props.children}
       {props.onFind && (
-        <Tooltip label={`Find in chat (${IS_MAC ? "⌘F" : "Ctrl F"})`}>
+        <Tooltip label={withHint("Find in chat", findHint)}>
           <button
             id={FIND_BUTTON_ID}
             type="button"
             className="icon-button"
             aria-label="Find in chat"
-            aria-keyshortcuts={IS_MAC ? "Meta+F" : "Control+F"}
+            aria-keyshortcuts={findHint?.aria}
             onClick={props.onFind}
           >
             <SearchIcon />
@@ -120,12 +123,12 @@ export function PaneHeader(props: {
         </Tooltip>
       )}
       {props.onSearchProject && (
-        <Tooltip label={`Search the project (${PROJECT_SEARCH_KEYS})`}>
+        <Tooltip label={withHint("Search the project", searchHint)}>
           <button
             type="button"
             className="icon-button"
             aria-label="Search the project"
-            aria-keyshortcuts={IS_MAC ? "Meta+Shift+F" : "Control+Shift+F"}
+            aria-keyshortcuts={searchHint?.aria}
             onClick={props.onSearchProject}
           >
             <FolderSearchIcon />
