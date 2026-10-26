@@ -6,7 +6,7 @@ use crate::checkpoint::rows::chat_project;
 use crate::op_error::OpError;
 
 /* what the rewound turns changed, read in one go */
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct TurnRange {
     pub cwd: String,
     pub project: ProjectId,
