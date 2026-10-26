@@ -73,7 +73,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         store.clone(),
         config.data_dir.clone(),
         config.agent_cli.clone(),
-        adapters.clone(),
         warm.clone(),
     );
     let push = PushHub::open(&config.data_dir, store.clone())

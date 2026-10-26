@@ -22,3 +22,7 @@ pub fn config_dir(
         ))),
     }
 }
+
+#[cfg(test)]
+#[path = "account-spawn-tests.rs"]
+mod tests;

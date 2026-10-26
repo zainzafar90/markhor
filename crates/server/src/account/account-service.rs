@@ -10,7 +10,6 @@ use crate::account::folder::found_folders;
 use crate::account::login::login_command;
 use crate::account::status::{AccountStatus, StatusCache, signed_out_now};
 use crate::account::store::{AccountRow, all_ids, chats_using, list_active};
-use crate::adapter_select::Adapters;
 use crate::agent_cli::account_sign_in::account_sign_in;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::spec::spec_of;
@@ -23,7 +22,6 @@ pub struct Accounts {
     pub(super) store: Store,
     pub(super) data_dir: PathBuf,
     pub(super) cli: AgentCliConfig,
-    pub(super) adapters: Arc<Adapters>,
     pub(super) warm: Arc<WarmChats>,
     pub(super) cache: StatusCache,
 }
@@ -33,14 +31,12 @@ impl Accounts {
         store: Store,
         data_dir: PathBuf,
         cli: AgentCliConfig,
-        adapters: Arc<Adapters>,
         warm: Arc<WarmChats>,
     ) -> Arc<Self> {
         Arc::new(Self {
             store,
             data_dir,
             cli,
-            adapters,
             warm,
             cache: StatusCache::default(),
         })
