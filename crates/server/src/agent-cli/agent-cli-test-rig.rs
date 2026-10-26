@@ -5,7 +5,6 @@ use std::time::Duration;
 
 use crate::agent_cli::config::AgentCliConfig;
 
-/* fake CLIs in a temp folder that is the server's whole PATH */
 pub struct Fakes {
     pub dir: tempfile::TempDir,
 }
@@ -32,7 +31,7 @@ impl Fakes {
     }
 }
 
-/* a fresh script can fail ETXTBSY while another thread forks */
+/* a fresh script can fail ETXTBSY */
 pub fn write_script(dir: &Path, name: &str, body: &str) -> PathBuf {
     std::fs::create_dir_all(dir).unwrap();
 
@@ -65,7 +64,6 @@ fn wait_until_runnable(path: &Path) {
     panic!("fake cli stayed busy");
 }
 
-/* a claude that reports a version and the given auth status line */
 pub fn claude_body(version: &str, auth: &str) -> String {
     format!(
         "case \"$1\" in\n--version) echo '{version} (Claude Code)';;\nauth) echo '{auth}';;\nesac"

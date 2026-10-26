@@ -4,7 +4,6 @@ use zenro_contract::stderr_redact::redact_line;
 
 const LABEL_CHARS: usize = 80;
 
-/* what a status command told us; nothing else is kept */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SignIn {
     pub state: SignInState,
@@ -26,7 +25,7 @@ impl SignIn {
     }
 }
 
-/* a label is shown, so it is redacted and short */
+/* a label is shown, so redact it */
 fn label(text: &str) -> Option<String> {
     let text = redact_line(text.trim());
 
@@ -51,14 +50,12 @@ pub fn strip_ansi(text: &str) -> String {
     kept
 }
 
-/* the JSON object inside text that may carry warnings around it */
 fn json_object(text: &str) -> Option<Value> {
     let (start, end) = (text.find('{')?, text.rfind('}')?);
 
     serde_json::from_str(text.get(start..=end)?).ok()
 }
 
-/* `claude auth status --json`; a reply without loggedIn is Unknown */
 pub fn parse_claude(text: &str) -> SignIn {
     let Some(status) = json_object(text) else {
         return SignIn::unknown();
@@ -78,7 +75,7 @@ pub fn parse_claude(text: &str) -> SignIn {
     }
 }
 
-/* `codex login status`; the key line is never read for a label */
+/* never reads the key line */
 pub fn parse_codex(text: &str) -> SignIn {
     let text = strip_ansi(text).to_lowercase();
 
@@ -103,7 +100,6 @@ pub fn parse_codex(text: &str) -> SignIn {
 
 const KINDS: [&str; 3] = ["oauth", "api", "wellknown"];
 
-/* the provider name before its credential kind */
 fn provider_of(line: &str) -> Option<String> {
     let rest = line.trim_start_matches(['│', '●', ' ']).trim();
     let mut words: Vec<&str> = rest.split_whitespace().collect();
@@ -115,7 +111,6 @@ fn provider_of(line: &str) -> Option<String> {
     label(&words.join(" "))
 }
 
-/* `opencode auth list`: the Credentials block, not the Environment one */
 pub fn parse_opencode(text: &str) -> SignIn {
     let text = strip_ansi(text);
     let mut in_credentials = false;
@@ -156,7 +151,6 @@ pub fn parse_opencode(text: &str) -> SignIn {
     }
 }
 
-/* `pi auth check --json`: only `status` is read, never a credential */
 pub fn parse_pi_provider(provider: &str, text: &str) -> ProviderSignIn {
     let state = match json_object(text)
         .as_ref()
@@ -174,7 +168,6 @@ pub fn parse_pi_provider(provider: &str, text: &str) -> ProviderSignIn {
     }
 }
 
-/* any ready provider signs pi in; an unreadable one is not a "no" */
 pub fn merge_pi(providers: Vec<ProviderSignIn>) -> SignIn {
     let has = |wanted: SignInState| providers.iter().any(|each| each.state == wanted);
     let state = if has(SignInState::SignedIn) {

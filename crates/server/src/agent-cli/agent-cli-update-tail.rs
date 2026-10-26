@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use zenro_contract::agent_cli::MAX_UPDATE_OUTPUT_BYTES;
 use zenro_contract::stderr_redact::redact_line;
 
-/* the last bytes of updater output; redacted only when read */
+/* redacted when read, not when kept */
 #[derive(Default)]
 pub struct Tail {
     bytes: VecDeque<u8>,
@@ -18,7 +18,6 @@ impl Tail {
         self.bytes.extend(chunk);
     }
 
-    /* every line redacted; control characters become spaces */
     pub fn text(&self) -> String {
         let raw: Vec<u8> = self.bytes.iter().copied().collect();
         let text = String::from_utf8_lossy(&raw);
@@ -38,7 +37,7 @@ impl Tail {
     }
 }
 
-/* carriage returns and escapes would redraw the page's log */
+/* escapes would redraw the page log */
 fn plain(line: &str) -> String {
     let line = line.rsplit('\r').next().unwrap_or(line);
 

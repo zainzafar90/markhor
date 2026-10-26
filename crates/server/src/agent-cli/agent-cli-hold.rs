@@ -17,7 +17,7 @@ fn chat_uses(conn: &Connection, chat: ConversationId, held: &[Harness]) -> Resul
     Ok(held.iter().any(|each| each.as_str() == harness))
 }
 
-/* chats of an agent being updated stay queued; the update's end wakes dispatch */
+/* queued until the update ends */
 pub async fn without_updating(agent_cli: &AgentCli, ready: Ready) -> Result<Ready, OpError> {
     let held = agent_cli.updates.running();
 

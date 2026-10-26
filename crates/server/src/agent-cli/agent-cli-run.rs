@@ -18,7 +18,7 @@ pub enum Ended {
     TimedOut,
 }
 
-/* own process group, fixed argv, no shell, stdin closed */
+/* own group, fixed argv, no shell */
 fn command(program: &Path, args: &[&str]) -> Command {
     let mut command = Command::new(program);
 
@@ -35,7 +35,6 @@ fn command(program: &Path, args: &[&str]) -> Command {
     command
 }
 
-/* every chunk of stdout and stderr goes to on_chunk as it arrives */
 pub async fn run_streaming(
     program: &Path,
     args: &[&str],
@@ -85,7 +84,7 @@ pub async fn run_streaming(
                 drain_until = Some(Instant::now() + DRAIN_AFTER_EXIT);
             }
             () = sleep_until(drain_until.unwrap_or(deadline)), if drain_until.is_some() => {
-                /* a descendant holds the pipe open */
+                /* descendants may hold the pipe open */
                 break Ended::Exited(exit.flatten());
             }
         }
@@ -105,7 +104,6 @@ pub struct Captured {
     pub text: String,
 }
 
-/* at most cap bytes are kept; the rest is read and dropped */
 pub async fn run_capped(
     program: &Path,
     args: &[&str],

@@ -19,7 +19,6 @@ struct State {
     ended_at: Option<String>,
 }
 
-/* one update's live record, written by its task, read by the page */
 pub struct Shared {
     state: Mutex<State>,
 }
@@ -86,7 +85,6 @@ pub enum Begin {
     Already(Arc<Shared>),
 }
 
-/* the last update per agent; a running one holds that agent's queue */
 #[derive(Default)]
 pub struct Updates {
     runs: Mutex<HashMap<Harness, Arc<Shared>>>,
@@ -106,7 +104,7 @@ impl Updates {
         Begin::Started { run, previous }
     }
 
-    /* an attempt that was refused leaves the old record as it was */
+    /* a refused start restores the old record */
     pub fn cancel(&self, harness: Harness, previous: Option<Arc<Shared>>) {
         let mut runs = lock(&self.runs);
 

@@ -41,7 +41,7 @@ pub enum UpdateOutcome {
     Unknown,
 }
 
-/* output is a redacted tail of at most MAX_UPDATE_OUTPUT_BYTES */
+/* output: redacted tail, capped */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AgentUpdateView {
@@ -55,7 +55,7 @@ pub struct AgentUpdateView {
     pub ended_at: Option<String>,
 }
 
-/* only state, versions and fixed command lines; never CLI output */
+/* never carries raw CLI output */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AgentCliView {
@@ -64,15 +64,15 @@ pub struct AgentCliView {
     /* this server runs the agent */
     pub enabled: bool,
     pub binary_path: Option<String>,
-    /* found in a usual folder that is not on the server's PATH */
+    /* usual folder, not on PATH */
     pub off_path_at: Option<String>,
     pub version: Option<String>,
     pub minimum_version: String,
     pub sign_in: SignInState,
-    /* the label the CLI shows, such as an email */
+    /* the CLI's own account label */
     pub account: Option<String>,
     pub providers: Vec<ProviderSignIn>,
-    /* one line: why this status and what to do */
+    /* one line: why, and what to do */
     pub fix: Option<String>,
     pub update_command: String,
     pub login_command: String,
@@ -87,7 +87,7 @@ pub struct AgentCliList {
     pub agents: Vec<AgentCliView>,
 }
 
-/* replayed: an update of this agent was already running */
+/* replayed: that update was already running */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgentUpdateReply {
     pub environment_id: EnvironmentId,

@@ -18,7 +18,6 @@ export type AgentTerminal = {
   run(): void;
 };
 
-/* types a fixed command into a new terminal tab; enter runs it, else it waits on the prompt */
 export function useAgentTerminal(
   session: AppSession,
   line: TerminalLine | null,

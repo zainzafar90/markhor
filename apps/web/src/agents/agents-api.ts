@@ -11,7 +11,6 @@ import {
 import type { Harness } from "../contract/harness-contract.ts";
 
 export type AgentsApi = {
-  /* refresh asks for new probes; else the server's 10 minute cache answers */
   listAgents(refresh: boolean): Promise<ApiResult<AgentCliList>>;
   getAgentUpdate(harness: Harness): Promise<ApiResult<AgentUpdateView>>;
   startAgentUpdate(harness: Harness): Promise<ApiResult<AgentUpdateReply>>;

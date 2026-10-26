@@ -19,7 +19,6 @@ pub struct UpdateJob {
     pub from: Option<String>,
 }
 
-/* the fixed updater line, output streamed to the record as it comes */
 async fn run_update(job: &UpdateJob) {
     let config = &job.agent_cli.config;
     let ran = run_streaming(
@@ -53,7 +52,7 @@ async fn run_update(job: &UpdateJob) {
     job.agent_cli.scheduler.notify_one();
 }
 
-/* a dead task must not hold the agent's queue for ever */
+/* a dead task must release the queue */
 pub fn spawn_update(job: UpdateJob) {
     tokio::spawn(async move {
         let job = Arc::new(job);

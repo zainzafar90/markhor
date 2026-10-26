@@ -15,7 +15,6 @@ use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::warm::chats::WarmChats;
 
-/* everything the Agents page and the MCP list_agents tool read */
 pub struct AgentCli {
     pub(super) config: AgentCliConfig,
     pub(super) cache: ProbeCache,
@@ -45,7 +44,6 @@ impl AgentCli {
         })
     }
 
-    /* cached for 10 minutes; force is Refresh */
     pub async fn list(&self, force: bool) -> Result<Vec<AgentCliView>, OpError> {
         let checked_at = self.store.read(|conn| now(conn)).await?;
         let views = self
@@ -66,7 +64,6 @@ impl AgentCli {
             .collect())
     }
 
-    /* a run just ended signed out, or could not start */
     pub fn invalidate(&self, harness: Harness) {
         self.cache.invalidate(harness);
     }

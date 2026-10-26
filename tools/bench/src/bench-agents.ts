@@ -5,7 +5,7 @@ import type { GroupContext } from "./bench-group-context.ts";
 import { agentsSizes } from "./bench-sizes-agents.ts";
 import { runAgents } from "./scenario-agents.ts";
 
-/* S45 talks to the server only, so one run stands for every engine */
+/* server only: one run serves every engine */
 export async function agentsRun({
   lanes,
   artifacts,

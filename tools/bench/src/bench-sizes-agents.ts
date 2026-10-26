@@ -1,4 +1,3 @@
-/* S45: forced page opens, cached reads, idle seconds, ticks of the fake updater */
 export type AgentsSizes = {
   coldOpens: number;
   cachedReads: number;

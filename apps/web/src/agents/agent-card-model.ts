@@ -27,7 +27,6 @@ export function statusTone(status: AgentCliStatus): Tone {
   return STATUS_TONE[status];
 }
 
-/* what the card says about the binary and its version */
 export function versionLine(view: AgentCliView): string {
   if (view.version === null) {
     return view.binary_path === null ? "No binary found" : "Version unknown";
@@ -40,7 +39,6 @@ export function versionLine(view: AgentCliView): string {
   return view.version;
 }
 
-/* the account label, or each provider the CLI listed */
 export function accountLine(view: AgentCliView): string | null {
   if (view.sign_in !== "signed_in") {
     return null;
@@ -61,7 +59,6 @@ export function isUpdating(update: AgentUpdateView | null): boolean {
   return update?.outcome === "running";
 }
 
-/* an update needs a binary the server would run, and none already running */
 export function canUpdate(view: AgentCliView, update: AgentUpdateView | null): boolean {
   return view.binary_path !== null && !isUpdating(update);
 }
@@ -91,14 +88,13 @@ export function updateLine(update: AgentUpdateView): string {
   }
 }
 
-/* a command for a terminal tab, or the words to run it on the host */
 export type LinePlan =
   | { kind: "none" }
   | { kind: "checking" }
   | { kind: "terminal"; chatId: string; command: string }
   | { kind: "host"; command: string; why: string };
 
-/* unavailable: the terminal answer never came, as through the hub */
+/* unavailable: no answer, as through the hub */
 export type TerminalAnswer = TerminalPermission | "unavailable";
 
 const HOST_WHY: Record<Exclude<TerminalAnswer, "allowed">, string> = {
@@ -127,7 +123,6 @@ function linePlan(
   return { kind: "terminal", chatId, command };
 }
 
-/* sign-in runs the CLI's own login in a terminal; else the host runs it */
 export function signInPlan(
   view: AgentCliView,
   permission: TerminalAnswer | null,
@@ -140,7 +135,7 @@ export function signInPlan(
   return linePlan(view.login_command, permission, chatId);
 }
 
-/* install is put on the prompt line and never run for the person */
+/* install is typed, never run */
 export function installPlan(
   view: AgentCliView,
   permission: TerminalAnswer | null,

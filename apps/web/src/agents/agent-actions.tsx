@@ -18,7 +18,6 @@ function terminalOf(plan: LinePlan): Extract<LinePlan, { kind: "terminal" }> | n
   return plan.kind === "terminal" ? plan : null;
 }
 
-/* update, sign-in and install act on this server only */
 export function AgentActions(props: {
   session: AppSession;
   view: AgentCliView;

@@ -9,37 +9,11 @@ use axum::http::HeaderValue;
 use zenro_adapter_fake::FakeAdapter;
 use zenro_contract::adapter::Adapter;
 use zenro_contract::harness::Harness;
-use zenro_server::{
-    Adapters, AgentCliConfig, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server,
-};
+use zenro_server::{Adapters, RECONCILE_TIMEOUT, ServerConfig, WorkspaceRoots, start_server};
 
 use crate::support::client::Client;
-
-/* what a test changes about how the server starts */
-pub(in crate::support) struct Launch {
-    pub allow_public_bind: bool,
-    pub agent_cli: AgentCliConfig,
-}
-
-impl Launch {
-    pub fn plain() -> Self {
-        Self::with_agent_cli(AgentCliConfig::from_process())
-    }
-
-    pub fn public_bind() -> Self {
-        Self {
-            allow_public_bind: true,
-            ..Self::plain()
-        }
-    }
-
-    pub fn with_agent_cli(agent_cli: AgentCliConfig) -> Self {
-        Self {
-            allow_public_bind: false,
-            agent_cli,
-        }
-    }
-}
+use crate::support::server_launch::Launch;
+use crate::support::terminal_world::test_terminal;
 
 enum Stop {
     Crash,
@@ -77,29 +51,6 @@ impl TestServer {
             web_dir,
             RECONCILE_TIMEOUT,
             Launch::plain(),
-        )
-    }
-
-    /* the fakes stand in for harnesses; agent CLIs are looked up by config */
-    pub fn start_agent_cli(
-        data_dir: &Path,
-        fakes: Vec<(Harness, Arc<FakeAdapter>)>,
-        agent_cli: AgentCliConfig,
-    ) -> Self {
-        let barriers = fakes[0].1.barriers();
-        let entries = fakes
-            .into_iter()
-            .map(|(harness, fake)| (harness, fake as Arc<dyn Adapter>))
-            .collect();
-
-        Self::start_config(
-            data_dir,
-            Adapters::new(entries).unwrap(),
-            barriers,
-            Vec::new(),
-            None,
-            RECONCILE_TIMEOUT,
-            Launch::with_agent_cli(agent_cli),
         )
     }
 
@@ -173,10 +124,7 @@ impl TestServer {
             adapters,
             reconcile_timeout,
             roots: WorkspaceRoots::resolve(&home, None).unwrap(),
-            terminal: crate::support::terminal_world::test_terminal(
-                &home,
-                launch.allow_public_bind,
-            ),
+            terminal: test_terminal(&home, launch.allow_public_bind),
             agent_cli: launch.agent_cli,
         };
         let thread = std::thread::spawn(move || {

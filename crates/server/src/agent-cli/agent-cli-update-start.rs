@@ -15,7 +15,6 @@ use crate::agent_cli::update_state::Begin;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 
-/* replayed: this agent's update was already running */
 pub struct Started {
     pub update: AgentUpdateView,
     pub replayed: bool,
@@ -29,7 +28,7 @@ impl AgentCli {
         let from = version_before(spec, self, &binary).await;
         let started_at = self.store.read(|conn| now(conn)).await?;
 
-        /* held before the check, so no run can slip in between */
+        /* hold first, then check for runs */
         let (run, previous) = match self.updates.begin(harness, from.clone(), started_at) {
             Begin::Already(live) => {
                 return Ok(Started {
@@ -78,7 +77,6 @@ impl AgentCli {
     }
 }
 
-/* an unreadable version may be what the update fixes */
 async fn version_before(spec: &CliSpec, agent_cli: &AgentCli, binary: &Path) -> Option<String> {
     match read_version(spec, &agent_cli.config, binary).await {
         Ok(version) => Some(version.to_string()),
@@ -90,7 +88,6 @@ async fn version_before(spec: &CliSpec, agent_cli: &AgentCli, binary: &Path) -> 
     }
 }
 
-/* the updater runs the CLI the adapter would run, never a guess */
 fn installed_binary(spec: &CliSpec, agent_cli: &AgentCli) -> Result<PathBuf, OpError> {
     match locate(spec, &agent_cli.config) {
         Located::OnPath(binary) => Ok(binary),

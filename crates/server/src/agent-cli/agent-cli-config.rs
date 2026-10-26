@@ -10,7 +10,6 @@ use crate::agent_cli::spec::MANAGED;
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
 pub const UPDATE_LIMIT: Duration = Duration::from_secs(10 * 60);
 
-/* folders an installer usually writes to, under HOME or absolute */
 const HOME_DIRS: [&str; 5] = [
     ".local/bin",
     ".claude/local",
@@ -20,7 +19,7 @@ const HOME_DIRS: [&str; 5] = [
 ];
 const SYSTEM_DIRS: [&str; 2] = ["/opt/homebrew/bin", "/usr/local/bin"];
 
-/* read once at start; no request can change any of it */
+/* read once at start */
 #[derive(Clone)]
 pub struct AgentCliConfig {
     pub path: Option<OsString>,
