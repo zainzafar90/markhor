@@ -5,6 +5,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { PrWrite } from "../contract/pull-request-write-contract.ts";
 import { prDraftsKey } from "../environments/env-query-keys.ts";
 import { refreshDetail } from "./pr-queries.ts";
+import { usePrScope } from "./pr-scope.ts";
 import { writeFailure, type WriteFailure } from "./pr-write-copy.ts";
 
 export type PrWriteState = { kind: "idle" } | { kind: "sending" } | { kind: "done" } | WriteFailure;
@@ -17,7 +18,8 @@ export type PrWriter = {
 };
 
 /* one write at a time per form; the lock holds until the reply */
-export function usePrWriter(projectId: string, number: number, envLabel: string): PrWriter {
+export function usePrWriter(): PrWriter {
+  const { projectId, number, envLabel } = usePrScope();
   const session = useAppSession();
   const client = useQueryClient();
   const [state, setState] = useState<PrWriteState>({ kind: "idle" });
