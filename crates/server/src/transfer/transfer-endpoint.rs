@@ -158,15 +158,7 @@ impl<'a> Endpoint<'a> {
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/unlock");
 
-                call.json::<serde_json::Value>(
-                    Method::POST,
-                    &path,
-                    Payload::Nothing,
-                    MID,
-                    TRANSFER_JSON_BYTES,
-                )
-                .await
-                .map(|_| ())
+                call.ack(Method::POST, &path, Payload::Nothing, MID).await
             }
         }
     }
@@ -182,15 +174,7 @@ impl<'a> Endpoint<'a> {
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/finish");
 
-                call.json::<serde_json::Value>(
-                    Method::POST,
-                    &path,
-                    json_of(&finish)?,
-                    MID,
-                    TRANSFER_JSON_BYTES,
-                )
-                .await
-                .map(|_| ())
+                call.ack(Method::POST, &path, json_of(&finish)?, MID).await
             }
         }
     }

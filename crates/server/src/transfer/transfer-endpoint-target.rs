@@ -90,7 +90,8 @@ impl Endpoint<'_> {
                     name.text()
                 );
 
-                call.put(&path, bytes, MID).await
+                call.ack(Method::PUT, &path, Payload::Bytes(bytes), MID)
+                    .await
             }
         }
     }
