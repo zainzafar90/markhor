@@ -1,4 +1,5 @@
 import type { SettingStorage } from "../settings/device-storage.ts";
+import { writeKey } from "../settings/device-setting-store.ts";
 
 const KEY = "zenro.read-aloud-speed";
 
@@ -41,19 +42,7 @@ export function saveSpeed(storage: SettingStorage | null, speed: number): boolea
     throw new RangeError(`speed ${speed} is outside ${MIN_SPEED} to ${MAX_SPEED}`);
   }
 
-  if (storage === null) {
-    return false;
-  }
-
-  try {
-    storage.setItem(KEY, String(speed));
-
-    return true;
-  } catch (error) {
-    console.warn("zenro: read aloud speed not saved", error);
-
-    return false;
-  }
+  return writeKey(storage, KEY, String(speed));
 }
 
 export function nextSpeed(current: number): number {
