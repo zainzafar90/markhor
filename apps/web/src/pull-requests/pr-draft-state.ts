@@ -38,6 +38,8 @@ export type PrDraftState = {
   draft: PrDraftBody;
   /* the server's copy has been read */
   ready: boolean;
+  /* the server holds exactly what is shown */
+  saved: boolean;
   /* a save failed; the edit is still held here */
   saveError: string | null;
   update(patch: Partial<PrDraftBody>): void;
@@ -108,6 +110,7 @@ export function usePrDraft(key: Key): PrDraftState {
   return {
     draft: local ?? server ?? emptyDraft(kind, threadId),
     ready: load?.kind === "ok",
+    saved: local === null && server !== null,
     saveError,
     update(patch) {
       const next = { ...(local ?? server ?? emptyDraft(kind, threadId)), ...patch };
