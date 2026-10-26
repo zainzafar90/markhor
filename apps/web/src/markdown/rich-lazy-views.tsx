@@ -14,6 +14,22 @@ export const RichSourceBlock = memo(function RichSourceBlock(props: {
   );
 });
 
+const DiagramChunk = lazy(() =>
+  import("./rich-diagram-block.tsx").then((module) => ({ default: module.DiagramBlock })),
+);
+
+const ImageChunks = {
+  local: lazy(() =>
+    import("./rich-image-view.tsx").then((module) => ({ default: module.LocalImage })),
+  ),
+  remote: lazy(() =>
+    import("./rich-image-view.tsx").then((module) => ({ default: module.RemoteImage })),
+  ),
+  data: lazy(() =>
+    import("./rich-image-view.tsx").then((module) => ({ default: module.DataImage })),
+  ),
+};
+
 const MathBlockChunk = lazy(() =>
   import("./rich-math-block.tsx").then((module) => ({ default: module.MathBlock })),
 );
@@ -38,6 +54,51 @@ export const LazyMathInline = memo(function LazyMathInline(props: {
   return (
     <Suspense fallback={<code className="md-inline-code">{props.tex}</code>}>
       <MathInlineChunk tex={props.tex} display={props.display} />
+    </Suspense>
+  );
+});
+
+export const LazyDiagram = memo(function LazyDiagram(props: { source: string }): ReactElement {
+  return (
+    <Suspense fallback={<RichSourceBlock kind="diagram" source={props.source} />}>
+      <DiagramChunk source={props.source} />
+    </Suspense>
+  );
+});
+
+function ImageLabel(props: { alt: string }): ReactElement {
+  return <span className="md-image">{`Image: ${props.alt || "untitled"}`}</span>;
+}
+
+export const LazyLocalImage = memo(function LazyLocalImage(props: {
+  path: string;
+  alt: string;
+}): ReactElement {
+  return (
+    <Suspense fallback={<ImageLabel alt={props.alt} />}>
+      <ImageChunks.local path={props.path} alt={props.alt} />
+    </Suspense>
+  );
+});
+
+export const LazyRemoteImage = memo(function LazyRemoteImage(props: {
+  href: string;
+  alt: string;
+}): ReactElement {
+  return (
+    <Suspense fallback={<ImageLabel alt={props.alt} />}>
+      <ImageChunks.remote href={props.href} alt={props.alt} />
+    </Suspense>
+  );
+});
+
+export const LazyDataImage = memo(function LazyDataImage(props: {
+  href: string;
+  alt: string;
+}): ReactElement {
+  return (
+    <Suspense fallback={<ImageLabel alt={props.alt} />}>
+      <ImageChunks.data href={props.href} alt={props.alt} />
     </Suspense>
   );
 });
