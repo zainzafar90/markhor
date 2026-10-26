@@ -1,0 +1,120 @@
+.pr-review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.pr-review-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pr-review-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pr-review-verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pr-review-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pr-review-summary {
+  width: 100%;
+  resize: vertical;
+  /* 16px stops iOS zooming on focus */
+  font-size: max(16px, var(--text-sm));
+}
+
+.pr-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pr-review-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.pr-review-where {
+  max-width: 14em;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--text-xs);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  direction: rtl;
+}
+
+.pr-review-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.pr-review-moved {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.pr-review-moved p,
+.pr-review-moved ul {
+  margin: 0;
+}
+
+.diff-line-pending {
+  background: color-mix(in srgb, var(--accent-tint) 14%, transparent);
+}
+
+/* a long press must not open the system menu */
+.pr-pane .diff-line {
+  -webkit-touch-callout: none;
+}
+
+@media (max-width: 640px) {
+  .pr-review-started {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    max-height: 70vh;
+    padding: var(--space-2);
+    overflow-y: auto;
+    border-top: var(--hairline) solid var(--border-strong);
+    background: var(--bg-raised);
+  }
+}
