@@ -30,6 +30,16 @@ impl PermissionMode {
     pub fn parse(text: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|mode| mode.as_str() == text)
     }
+
+    /* low to high: ask is the lowest */
+    pub fn rank(self) -> u8 {
+        match self {
+            Self::Ask => 0,
+            Self::AutoAcceptEdits => 1,
+            Self::Auto => 2,
+            Self::FullAccess => 3,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

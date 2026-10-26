@@ -109,6 +109,7 @@ async fn a_steer_pi_still_holds_at_the_end_is_cleared_before_parking() {
     let warm = TurnRequest {
         keep_warm: true,
         cut: None,
+        spawn: Default::default(),
         ..fake.request(false, None)
     };
     let (_adapter, mut handle) = fake.start(fast_timeouts(), warm);
@@ -132,6 +133,7 @@ async fn an_unanswered_steer_holds_the_next_and_keeps_pi_from_parking() {
     let warm = TurnRequest {
         keep_warm: true,
         cut: None,
+        spawn: Default::default(),
         ..fake.request(false, None)
     };
     let (_adapter, mut handle) = fake.start(fast_timeouts(), warm);
