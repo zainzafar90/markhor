@@ -11,31 +11,20 @@ const PANE = source("./right-pane.tsx");
 const SESSION = source("../git/session-panel.tsx");
 const CARD = source("../git/changes-card.tsx");
 
-test("the main view hands every tab opener and closer to the right pane", () => {
-  const wired: [string, string][] = [
-    ["onOpenDiff", "openDiff"],
-    ["onOpenPr", "openPr"],
-    ["onOpenFiles", "openFiles"],
-    ["onCloseDiff", "closeDiff"],
-    ["onClosePr", "closePr"],
-    ["onCloseFiles", "closeFiles"],
-  ];
-
-  for (const [prop, opener] of wired) {
-    assert.ok(MAIN.includes(`${prop}={props.panel.${opener}}`), `${prop} is not wired`);
-  }
+test("the main view hands the generic tab opener and closer to the right pane", () => {
+  assert.ok(MAIN.includes("onOpenTab={props.panel.openTab}"));
+  assert.ok(MAIN.includes("onCloseTab={props.panel.closeTab}"));
+  assert.doesNotMatch(MAIN, /openDiff|closeDiff|openPr\b|closePr|openFiles|closeFiles/);
 });
 
 test("the right pane shows the file tree for files and the PR pane for pr", () => {
   assert.match(PANE, /props\.pane === "files"[\s\S]*?<FileTreePane/);
   assert.match(PANE, /props\.pane === "pr"[\s\S]*?<PrPane/);
-  assert.match(PANE, /props\.pane === "panel"[\s\S]*?onOpenFiles=\{props\.onOpenFiles\}/);
-  assert.match(PANE, /props\.pane === "panel"[\s\S]*?onOpenPr=\{props\.onOpenPr\}/);
+  assert.match(PANE, /props\.pane === "panel"[\s\S]*?props\.onOpenTab\("files"\)/);
+  assert.match(PANE, /props\.pane === "panel"[\s\S]*?props\.onOpenTab\("pr"\)/);
 });
 
 test("the terminal tab uses the generic open and close, not a new callback pair", () => {
-  assert.ok(MAIN.includes("onOpenTab={props.panel.openTab}"));
-  assert.ok(MAIN.includes("onCloseTab={props.panel.closeTab}"));
   assert.doesNotMatch(MAIN, /openTerminal|closeTerminal/);
   assert.match(PANE, /props\.pane === "terminal"[\s\S]*?<TerminalPane/);
   assert.match(PANE, /props\.onCloseTab\("terminal"\)/);
