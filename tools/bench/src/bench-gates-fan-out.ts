@@ -13,7 +13,13 @@ export function fanOutGates(result: FanOutResult): Gate[] {
   const ratio = result.sentBytes / result.imageBytes;
 
   return [
-    onceWithin("S43", "Send to 4 chats listed, server", result.listedMs, LISTED_MS, "sends"),
+    onceWithin(
+      "S43",
+      "Send to 4 chats and group row readable, server",
+      result.listedMs,
+      LISTED_MS,
+      "sends",
+    ),
     once(
       "S43",
       "Chats listed per send",
