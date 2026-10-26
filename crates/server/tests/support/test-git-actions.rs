@@ -25,7 +25,7 @@ pub async fn git_post(
         .await
 }
 
-/* what the ship bar sends: the number and head its last refresh showed, plus `extra` */
+/* mirrors what the ship bar sends */
 pub async fn merge_body(client: &Client, chat: ConversationId, extra: Value) -> Value {
     let refreshed = git_post(client, chat, "refresh", &serde_json::json!({})).await;
     let seen = refreshed.value()["pr"].clone();

@@ -54,7 +54,7 @@ pub fn parse_pr(text: &str) -> Result<PrSummary, OpError> {
     })
 }
 
-/* a head that is not a full commit id reads as unknown */
+/* not a full commit id means unknown */
 pub fn head_of(value: &Value) -> Option<&str> {
     value["headRefOid"].as_str().filter(|head| {
         matches!(head.len(), 40 | 64) && head.bytes().all(|byte| byte.is_ascii_hexdigit())

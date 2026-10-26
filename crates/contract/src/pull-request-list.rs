@@ -4,7 +4,7 @@ use crate::git_status::ChecksSummary;
 use crate::ids::{EnvironmentId, ProjectId};
 use crate::pull_request_facts::{PrGroup, PrReason, ReviewDecision};
 
-/* open PRs only; null means the host did not say */
+/* open PRs only; null means unknown */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrListRow {
     pub number: u64,
@@ -23,7 +23,7 @@ pub struct PrListRow {
     pub reason: Option<PrReason>,
 }
 
-/* one page; rows come grouped Needs you, Yours, Others */
+/* grouped Needs you, Yours, Others */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrList {
     pub environment_id: EnvironmentId,

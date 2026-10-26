@@ -1,15 +1,15 @@
 import { fail, readExact, readUuid } from "./contract-reader.ts";
 import type { RootId } from "./folder-files-contract.ts";
 
-/* a larger image is refused, never cut */
+/* over the cap is refused, never cut */
 export const IMAGE_READ_CAP_BYTES = 8 * 1024 * 1024;
 
 export const IMAGE_TYPES = ["png", "jpeg", "gif", "webp", "avif", "svg"] as const;
 
-/* sniffed from the bytes, never from the file name; svg is shown as an image only */
+/* sniffed from bytes, never the name */
 export type ImageType = (typeof IMAGE_TYPES)[number];
 
-/* same path rules as the text read; data is the whole file in base64 */
+/* same path rules as the text read */
 export type FileImage = {
   environment_id: string;
   root_id: RootId;

@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 
-/* placeholder; the PR read lane replaces this body */
 export function PrPane(props: { conversationId: string; onBack(): void }): ReactElement {
   return (
     <aside className="diff-pane" aria-label="Pull request">

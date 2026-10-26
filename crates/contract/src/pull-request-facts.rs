@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 pub const PR_LIST_PAGE: u32 = 50;
 
-/* a list cut short says how many it shows of how many */
+/* never a silent cut */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrCut {
     pub shown: u32,
@@ -15,7 +15,7 @@ pub enum ReviewDecision {
     Approved,
     ChangesRequested,
     ReviewRequired,
-    /* the host asks for no review */
+    /* distinct from unknown, which is null */
     NotRequired,
 }
 
@@ -27,7 +27,7 @@ pub enum Mergeable {
     Unknown,
 }
 
-/* the plain-word reason a PR needs you; any unknown input is never ready */
+/* any unknown input is never ready */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PrReason {
@@ -46,7 +46,6 @@ pub enum PrGroup {
     Others,
 }
 
-/* why one section of a read could not load */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PrFailureClass {
@@ -61,11 +60,11 @@ pub enum PrFailureClass {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrFailure {
     pub class: PrFailureClass,
-    /* when the host lifts a rate limit, if it said */
+    /* null when the host gave no time */
     pub reset_at: Option<String>,
 }
 
-/* a failed section leaves the others on screen */
+/* a failed section leaves the others */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "state", content = "data", rename_all = "snake_case")]
 pub enum PrSection<T> {
@@ -73,7 +72,6 @@ pub enum PrSection<T> {
     Failed(PrFailure),
 }
 
-/* which parts of a PR a write or a refresh changed */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PrPart {
@@ -83,7 +81,7 @@ pub enum PrPart {
     Files,
 }
 
-/* journaled so every device re-reads the parts */
+/* journaled; devices re-read these parts */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrUpdated {
     pub repo: String,

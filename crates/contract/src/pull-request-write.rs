@@ -12,7 +12,6 @@ pub enum PrVerdict {
     RequestChanges,
 }
 
-/* a pending comment on a line of the diff the user read */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrLineComment {
@@ -23,7 +22,7 @@ pub struct PrLineComment {
     pub body: String,
 }
 
-/* bodies go to gh on stdin; no write is ever retried by the server */
+/* bodies go on stdin; never retried */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum PrWrite {
@@ -38,30 +37,30 @@ pub enum PrWrite {
         thread_id: String,
         resolved: bool,
     },
-    /* one host call, pinned to the request's head */
+    /* one host call, pinned to head */
     Review {
         verdict: PrVerdict,
         summary: Option<String>,
         comments: Vec<PrLineComment>,
     },
-    /* false converts back to a draft */
+    /* false converts back to draft */
     Ready {
         ready: bool,
     },
-    /* a null field is left as it is */
+    /* null leaves a field as it is */
     Edit {
         title: Option<String>,
         body: Option<String>,
     },
-    /* failed jobs of the GitHub Actions runs behind the failing checks */
+    /* failed jobs only */
     Rerun {},
-    /* false closes, true reopens */
+    /* false closes; true reopens */
     Open {
         open: bool,
     },
 }
 
-/* number and head are the ones the user read; a moved head is pr_head_moved */
+/* a moved head is pr_head_moved */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrWriteRequest {
@@ -70,7 +69,7 @@ pub struct PrWriteRequest {
     pub write: PrWrite,
 }
 
-/* head is the host's head after the write; changed is what was re-read */
+/* head: the host's head after the write */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrWriteReply {
     pub environment_id: EnvironmentId,

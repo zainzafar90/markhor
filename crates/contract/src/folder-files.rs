@@ -9,7 +9,7 @@ pub enum FileSource {
     Walk,
 }
 
-/* null is the chat folder; else an opaque id of one of its project's reference folders */
+/* null: chat folder; else reference folder id */
 pub type RootId = Option<String>;
 
 /* paths relative to root, sorted */
@@ -29,14 +29,14 @@ pub enum LineEnding {
     Lf,
     Crlf,
     Mixed,
-    /* the file has no line break */
+    /* no line break at all */
     None,
 }
 
-/* facts about the exact bytes on disk; a save sends the hash back */
+/* a save sends this hash back */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileExact {
-    /* lowercase hex SHA-256 of every byte, never of the decoded text */
+    /* SHA-256 of the raw bytes, lowercase hex */
     pub hash: String,
     pub line_ending: LineEnding,
     pub bom: bool,
@@ -45,7 +45,7 @@ pub struct FileExact {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ReadOnlyReason {
-    /* the environment's Allow file edits switch is off */
+    /* the Allow file edits switch is off */
     EditsDisabled,
     MixedLineEndings,
     InvalidUtf8,
@@ -63,7 +63,7 @@ pub enum FileEdit {
     ReadOnly { reason: ReadOnlyReason },
 }
 
-/* size is the whole file; text may be cut; exact is null until the read can vouch for the bytes */
+/* null exact: bytes not vouched for */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileText {
     pub environment_id: EnvironmentId,

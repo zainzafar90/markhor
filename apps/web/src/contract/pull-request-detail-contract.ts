@@ -21,7 +21,7 @@ import {
   type ReviewDecision,
 } from "./pull-request-facts-contract.ts";
 
-/* null counts and decisions are unknown, never zero */
+/* null means unknown, never zero */
 export type PrHeader = {
   repo: string;
   number: number;
@@ -43,7 +43,6 @@ export type PrHeader = {
   reason: PrReason | null;
 };
 
-/* a listed file; its patch loads on demand */
 export type PrFile = {
   path: string;
   old_path: string | null;
@@ -56,7 +55,7 @@ export type PrFile = {
 
 export type PrFiles = { head_sha: string; files: PrFile[]; cut: PrCut };
 
-/* the header is the read; each other section may fail alone */
+/* sections fail alone; header is the read */
 export type PrDetail = {
   environment_id: string;
   header: PrHeader;

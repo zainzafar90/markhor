@@ -10,22 +10,20 @@ export const PR_DRAFT_KINDS = ["comment", "reply", "review"] as const;
 
 export type PrDraftKind = (typeof PR_DRAFT_KINDS)[number];
 
-/* what a client keeps for one unsent comment, reply or review */
 export type PrDraftBody = {
   kind: PrDraftKind;
-  /* the thread a reply answers; null for the other kinds */
+  /* reply only */
   thread_id: string | null;
   text: string;
-  /* review only */
   verdict: PrVerdict | null;
-  /* the head the review was written against; review only */
+  /* review only; head read against */
   head: string | null;
   line_comments: PrLineComment[];
 };
 
 export type PrDraft = { updated_at: string; draft: PrDraftBody };
 
-/* kept on the server per PR, so a reload or a second device keeps them */
+/* kept on the server per PR */
 export type PrDraftList = {
   environment_id: string;
   repo: string;

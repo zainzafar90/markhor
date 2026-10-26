@@ -6,7 +6,7 @@ use crate::ids::EnvironmentId;
 use crate::pull_request_conversation::PrConversation;
 use crate::pull_request_facts::{Mergeable, PrCut, PrReason, PrSection, ReviewDecision};
 
-/* null counts and decisions are unknown, never zero */
+/* null means unknown, never zero */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrHeader {
     pub repo: String,
@@ -43,15 +43,14 @@ pub enum PrCheckState {
 pub struct PrCheck {
     pub name: String,
     pub state: PrCheckState,
-    /* null when the host does not say */
     pub required: Option<bool>,
     pub duration_ms: Option<u64>,
     pub details_url: Option<String>,
-    /* a GitHub Actions run that Re-run failed checks can start again */
+    /* only GitHub Actions runs re-run */
     pub rerunnable: bool,
 }
 
-/* read for one head only; failing first, then pending, then the rest */
+/* read for one head only */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrChecks {
     pub head_sha: String,
@@ -60,7 +59,6 @@ pub struct PrChecks {
     pub cut: PrCut,
 }
 
-/* a listed file; its patch loads on demand */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrFile {
     pub path: String,
@@ -72,7 +70,7 @@ pub struct PrFile {
     pub too_large: bool,
 }
 
-/* the host's diff against the base, capped as the chat diff */
+/* capped as the chat diff */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrFiles {
     pub head_sha: String,
@@ -80,7 +78,7 @@ pub struct PrFiles {
     pub cut: PrCut,
 }
 
-/* the header is the read; each other section may fail alone */
+/* sections fail alone; header is the read */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrDetail {
     pub environment_id: EnvironmentId,
@@ -90,7 +88,7 @@ pub struct PrDetail {
     pub files: PrSection<PrFiles>,
 }
 
-/* one file's patch at the head the file list showed */
+/* patch is at the listed head */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrPatchReply {
     pub environment_id: EnvironmentId,

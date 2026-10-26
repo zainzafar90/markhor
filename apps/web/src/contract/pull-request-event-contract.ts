@@ -1,7 +1,7 @@
 import { readFileSaved, type FileSaved } from "./file-write-contract.ts";
 import { readPrUpdated, type PrUpdated } from "./pull-request-facts-contract.ts";
 
-/* pr.updated has a null conversation_id; file.saved names the chat whose folder was written */
+/* pr.updated has a null conversation_id */
 export type WaveFourEventBody =
   | { type: "pr.updated"; data: PrUpdated }
   | { type: "file.saved"; data: FileSaved };

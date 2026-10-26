@@ -55,15 +55,12 @@ pub enum ErrorCode {
     CheckpointUnavailable,
     /* the chat changed since the client looked */
     RewindStale,
-    /* the pull request the client saw is not on the host */
     PrNotFound,
-    /* the host's head is not the one the client saw */
     PrHeadMoved,
-    /* reset_at says when the host lifts the limit */
+    /* reset_at says when the limit lifts */
     GhRateLimited,
-    /* unknown outcome; read the PR before trying again */
+    /* unknown outcome; read the PR first */
     GhTimeout,
-    /* the file on disk changed since the client read it */
     FileConflict,
 }
 
@@ -119,7 +116,7 @@ pub struct ErrorReply {
     /* redacted tail of hook or git output */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
-    /* gh_rate_limited only: when the host lifts the limit */
+    /* gh_rate_limited only */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reset_at: Option<String>,
 }

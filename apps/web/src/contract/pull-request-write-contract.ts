@@ -6,7 +6,6 @@ export const PR_VERDICTS = ["comment", "approve", "request_changes"] as const;
 
 export type PrVerdict = (typeof PR_VERDICTS)[number];
 
-/* a pending comment on a line of the diff the user read */
 export type PrLineComment = {
   path: string;
   line: number;
@@ -15,7 +14,7 @@ export type PrLineComment = {
   body: string;
 };
 
-/* bodies go to gh on stdin; no write is ever retried by the server */
+/* bodies go on stdin; never retried */
 export type PrWrite =
   | { kind: "comment"; body: string }
   | { kind: "reply"; thread_id: string; body: string }
@@ -31,10 +30,10 @@ export type PrWrite =
   | { kind: "rerun" }
   | { kind: "open"; open: boolean };
 
-/* number and head are the ones the user read; a moved head is pr_head_moved */
+/* a moved head is pr_head_moved */
 export type PrWriteRequest = { number: number; head: string; write: PrWrite };
 
-/* head is the host's head after the write; changed is what was re-read */
+/* head: the host's head after the write */
 export type PrWriteReply = {
   environment_id: string;
   number: number;

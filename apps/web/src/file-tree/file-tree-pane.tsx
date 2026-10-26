@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 
-/* placeholder; the file browser lane replaces this body */
 export function FileTreePane(props: { conversationId: string; onBack(): void }): ReactElement {
   return (
     <aside className="diff-pane" aria-label="Files">

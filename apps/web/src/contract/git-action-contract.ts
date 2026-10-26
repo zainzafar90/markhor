@@ -39,7 +39,7 @@ export const MERGE_METHODS = ["merge", "squash", "rebase"] as const;
 
 export type MergeMethod = (typeof MERGE_METHODS)[number];
 
-/* null method means the remembered or default one; the number and head are the ones shown */
+/* null method means the remembered or default one */
 export type GitMergeBody = {
   confirmed: boolean;
   method: MergeMethod | null;

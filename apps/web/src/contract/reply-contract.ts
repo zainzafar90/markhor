@@ -69,7 +69,7 @@ export type ErrorReply = {
   message: string;
   /* redacted tail of hook or git output */
   detail?: string;
-  /* gh_rate_limited only: when the host lifts the limit */
+  /* gh_rate_limited only */
   reset_at?: string;
 };
 

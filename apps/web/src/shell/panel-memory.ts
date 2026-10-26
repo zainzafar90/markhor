@@ -7,7 +7,7 @@ export type RightPane = "panel" | PanelTab | "closed";
 /* saved per width class; phones never remember */
 export type PanelMemory = { wide: boolean; medium: boolean };
 
-/* lives only inside the width class it was set in; one tab shows at a time */
+/* lives only inside the width class it was set in */
 export type PanelMoment = { width: PanelWidth; phoneOpen: boolean; tab: PanelTab | null };
 
 export type PanelState = { memory: PanelMemory; moment: PanelMoment | null };
@@ -76,7 +76,6 @@ function showing(state: PanelState, width: PanelWidth, tab: PanelTab | null): Pa
   return { memory: state.memory, moment: { ...momentAt(state, width), tab } };
 }
 
-/* closing a tab that is not the one showing changes nothing */
 function leaving(state: PanelState, width: PanelWidth, tab: PanelTab): PanelState {
   return momentAt(state, width).tab === tab ? showing(state, width, null) : state;
 }

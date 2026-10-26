@@ -30,10 +30,9 @@ export type PrReview = {
 
 export const PR_SIDES = ["left", "right"] as const;
 
-/* the side of the diff a line comment sits on */
 export type PrSide = (typeof PR_SIDES)[number];
 
-/* line is null when the line no longer exists; outdated says so */
+/* null line: the line no longer exists */
 export type PrThread = {
   id: string;
   path: string;
@@ -46,7 +45,7 @@ export type PrThread = {
   comments: PrComment[];
 };
 
-/* top-level comments, reviews and review threads, each with its own cut */
+/* each list reports its own cut */
 export type PrConversation = {
   comments: PrComment[];
   comments_cut: PrCut;
