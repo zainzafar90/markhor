@@ -27,6 +27,7 @@ use crate::rewind::Rewinds;
 use crate::scripts::runner::ScriptRunner;
 use crate::store::handle::Store;
 use crate::terminal::registry::Terminals;
+use crate::transfer::running::Running;
 use crate::usage::limits_probe::LimitsProbe;
 use crate::warm::chats::WarmChats;
 
@@ -62,6 +63,7 @@ pub struct App {
     pub previews: Previews,
     pub local_only: bool,
     pub mcp: McpSessions,
+    pub transfers: Running,
 }
 
 impl App {

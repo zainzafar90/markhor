@@ -188,6 +188,7 @@ fn an_agent_switch_reads_as_a_notice_naming_the_new_agent_and_model() {
                 brief_tokens: Some(100),
                 brief_blob_id: None,
                 mode_note: None,
+                moved_from: None,
             },
         },
     );

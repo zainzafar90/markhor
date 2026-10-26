@@ -5,6 +5,8 @@ use crate::peer::route_table::{BLOCKED, FORWARDED, SHELL_SEGMENTS};
 const STREAM_HEADERS: Duration = Duration::from_secs(10);
 /* past the browser's 60 s git budget */
 const CALL_DEADLINE: Duration = Duration::from_secs(90);
+/* a move's slow steps */
+const TRANSFER_DEADLINE: Duration = Duration::from_secs(180);
 /* past the browser's 8 min publish budget */
 const PUBLISH_DEADLINE: Duration = Duration::from_secs(9 * 60);
 
@@ -52,7 +54,21 @@ pub fn forward_rule(rest: &str) -> Option<Forward> {
         return Some(Forward::Call(PUBLISH_DEADLINE));
     }
 
+    if is_slow_transfer_step(&segments) {
+        return Some(Forward::Call(TRANSFER_DEADLINE));
+    }
+
     Some(Forward::Call(CALL_DEADLINE))
+}
+
+/* a move's plan, lock, begin, apply and commit copy rows and run repo commands */
+fn is_slow_transfer_step(segments: &[&str]) -> bool {
+    matches!(
+        segments,
+        ["transfers", "target-plan"]
+            | ["transfers", _, "source", _, "plan" | "lock"]
+            | ["transfers", _, "target", "begin" | "apply" | "commit" | "abort"]
+    )
 }
 
 /* conversations/{id}/git/{commit,push,...}; reads keep the short budget */

@@ -15,6 +15,7 @@ pub const FORWARDED: &[&str] = &[
     "usage",
     "settings",
     "agents",
+    "transfers",
     "events",
 ];
 pub const BLOCKED: &[&str] = &["projects/open", "projects/clone"];

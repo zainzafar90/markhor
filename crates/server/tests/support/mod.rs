@@ -98,6 +98,8 @@ pub mod schema_undo_checkpoints;
 pub mod schema_undo_groups;
 #[path = "test-schema-undo-handoff.rs"]
 pub mod schema_undo_handoff;
+#[path = "test-schema-undo-transfer.rs"]
+pub mod schema_undo_transfer;
 #[path = "test-schema-undo-import.rs"]
 pub mod schema_undo_import;
 #[path = "test-schema-undo-inputs.rs"]
@@ -140,6 +142,8 @@ pub mod sse;
 pub mod steer;
 #[path = "test-terminal.rs"]
 pub mod terminal;
+#[path = "test-transfer-world.rs"]
+pub mod transfer_world;
 #[path = "test-terminal-world.rs"]
 pub mod terminal_world;
 #[path = "test-turn-diff.rs"]

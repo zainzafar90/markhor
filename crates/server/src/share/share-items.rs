@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use zenro_contract::attachment::{AttachmentKind, AttachmentRef};
 use zenro_contract::block::{Block, BlockKind};
+use zenro_contract::handoff::HandoffFacts;
 use zenro_contract::share::{ShareItem, ShareRequest};
 
 use crate::op_error::OpError;
@@ -92,6 +93,12 @@ fn notice_item(block: &Block) -> Option<ShareItem> {
         BlockKind::Notice { text } => text.clone(),
         BlockKind::Compaction { .. } => "Context compacted".to_owned(),
         BlockKind::ForkSeam { source_title, .. } => format!("Forked from {source_title}"),
+        BlockKind::AgentSwitch {
+            facts: HandoffFacts {
+                moved_from: Some(machine),
+                ..
+            },
+        } => format!("Moved from {machine}"),
         BlockKind::AgentSwitch { facts } => {
             let who = facts
                 .acp_agent
