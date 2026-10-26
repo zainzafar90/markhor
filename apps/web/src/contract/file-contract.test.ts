@@ -62,7 +62,7 @@ test("a read of a reference folder names its root", () => {
 });
 
 test("file.saved carries the path and the new hash", () => {
-  const event = readEvent(fixture("event-file-saved"));
+  const event = readEvent(fixture("pending-event-file-saved"));
 
   assert.equal(event.type, "file.saved");
   assert.equal(event.type === "file.saved" ? event.data.path : null, "src/main.rs");
