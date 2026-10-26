@@ -1,12 +1,12 @@
-import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { call } from "./bench-api.ts";
-import { withDataDir } from "./bench-data-dir.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { repeat, sleep, timed } from "./bench-stats.ts";
-import { HEAD, installFakeGh, type FakeGh } from "./scenario-prs-data.ts";
-import { callCount, openProject, seedRepo } from "./scenario-prs.ts";
+import { HEAD, type FakeGh } from "./scenario-prs-data.ts";
+import { callCount } from "./scenario-prs.ts";
+import { countLines, withFakeGhServer } from "./scenario-prs-server.ts";
 
 const LATENCY_S = "0.3";
 const PR = 7;
@@ -29,10 +29,8 @@ function commentBody(at: number): Record<string, unknown> {
   return { number: PR, head: HEAD, write: { kind: "comment", body: `Looks good ${at}.` } };
 }
 
-async function writeCount(gh: FakeGh): Promise<number> {
-  const text = await readFile(join(gh.state, "writes.log"), "utf8").catch(() => "");
-
-  return text.split("\n").filter((line) => line.length > 0).length;
+function writeCount(gh: FakeGh): Promise<number> {
+  return countLines(join(gh.state, "writes.log"));
 }
 
 /* the click to the refreshed conversation, both through the 300 ms gh */
@@ -102,29 +100,12 @@ async function measure(
 }
 
 /* S30: writes and drafts through a fake gh that is 300 ms slow */
-export async function runPrReview(
+export function runPrReview(
   artifacts: Artifacts,
   scripts: { gh: string; write: string },
   sizes: PrReviewSizes,
 ): Promise<PrReviewResult> {
-  return withDataDir(async (dir) => {
-    const root = await realpath(dir);
-    const home = join(root, "home");
-    const gh = await installFakeGh(root, scripts.gh, scripts.write);
-    const repo = await seedRepo(join(home, "site"));
-    const env = {
-      HOME: home,
-      PATH: `${gh.bin}:${process.env.PATH ?? ""}`,
-      FAKE_GH_DIR: gh.state,
-    };
-
-    await mkdir(join(root, "data"));
-
-    return withServer(
-      artifacts,
-      async (server) => measure(server, gh, await openProject(server, repo), sizes),
-      join(root, "data"),
-      env,
-    );
-  });
+  return withFakeGhServer(artifacts, scripts, ({ server, gh, project }) =>
+    measure(server, gh, project, sizes),
+  );
 }
