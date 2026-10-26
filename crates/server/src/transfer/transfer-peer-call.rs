@@ -48,9 +48,9 @@ impl PeerCall<'_> {
                 Body::from(bytes)
             }
         };
-        let request = builder
-            .body(body)
-            .map_err(|error| StepError::Broken(format!("cannot build the peer request: {error}")))?;
+        let request = builder.body(body).map_err(|error| {
+            StepError::Broken(format!("cannot build the peer request: {error}"))
+        })?;
         let reply = self
             .client
             .send(request, deadline)
@@ -72,7 +72,10 @@ impl PeerCall<'_> {
         if matches!(status, StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN) {
             return StepError::Refused {
                 code: ErrorCode::PeerRejected,
-                message: format!("{} refused the hub's token; mint a new one there", self.peer.name),
+                message: format!(
+                    "{} refused the hub's token; mint a new one there",
+                    self.peer.name
+                ),
             };
         }
 
@@ -122,7 +125,10 @@ impl PeerCall<'_> {
         let bytes = self.body(reply, limit, deadline).await?;
 
         serde_json::from_slice(&bytes).map_err(|error| {
-            StepError::Broken(format!("{} sent an unreadable answer: {error}", self.peer.name))
+            StepError::Broken(format!(
+                "{} sent an unreadable answer: {error}",
+                self.peer.name
+            ))
         })
     }
 
@@ -132,16 +138,25 @@ impl PeerCall<'_> {
         deadline: Duration,
         limit: usize,
     ) -> Result<Vec<u8>, StepError> {
-        let reply = self.send(Method::GET, path, Payload::Nothing, deadline).await?;
+        let reply = self
+            .send(Method::GET, path, Payload::Nothing, deadline)
+            .await?;
 
         self.body(reply, limit, deadline).await
     }
 
-    pub async fn put(&self, path: &str, bytes: Vec<u8>, deadline: Duration) -> Result<(), StepError> {
+    pub async fn put(
+        &self,
+        path: &str,
+        bytes: Vec<u8>,
+        deadline: Duration,
+    ) -> Result<(), StepError> {
         let reply = self
             .send(Method::PUT, path, Payload::Bytes(bytes), deadline)
             .await?;
 
-        self.body(reply, ERROR_BODY_LIMIT, deadline).await.map(|_| ())
+        self.body(reply, ERROR_BODY_LIMIT, deadline)
+            .await
+            .map(|_| ())
     }
 }

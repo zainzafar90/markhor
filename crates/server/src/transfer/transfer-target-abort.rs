@@ -4,13 +4,12 @@ use std::time::Duration;
 use rusqlite::{OptionalExtension, params};
 use zenro_contract::ids::TransferId;
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::{InboxState, InboxStatus};
+use zenro_contract::transfer_inbox::{InboxState, InboxStatus};
 
 use crate::op_error::OpError;
 use crate::server_app::App;
-use crate::transfer::inbox::{
-    InboxFolder, clear_rows, read_inbox, set_state, status_of, tombstone,
-};
+use crate::transfer::inbox::{InboxFolder, read_inbox, set_state, status_of, tombstone};
+use crate::transfer::inbox_blocks::clear_rows;
 use crate::transfer::source_lock::remove_transfer_dir;
 use crate::transfer::target_worktree::drop_worktree;
 

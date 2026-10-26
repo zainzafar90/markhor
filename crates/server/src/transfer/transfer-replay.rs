@@ -1,7 +1,7 @@
 use rusqlite::{Connection, params};
 use zenro_contract::event::Event;
 use zenro_contract::ids::ConversationId;
-use zenro_contract::transfer_steps::{ChatMove, MoveDirection, MoveStage, MovedIn, MovedOut};
+use zenro_contract::transfer_link::{ChatMove, MoveDirection, MoveStage, MovedIn, MovedOut};
 
 use crate::handoff::pending::{StoredPending, encode};
 use crate::op_error::OpError;

@@ -8,7 +8,7 @@ pub use crate::event_status::{AcceptedCommand, ApprovalStatus, RunEndStatus};
 use crate::event_tool::{ToolCallFacts, ToolResultFacts};
 use crate::git_action::GitProgress;
 use crate::handoff::{AgentSwitched, Handoff};
-use crate::ids::{ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId, WorktreeId};
+use crate::ids::{ApprovalId, BlockId, NativeSessionId, ProjectId, QuestionId};
 use crate::project::ProjectFacts;
 use crate::pull_request_facts::PrUpdated;
 use crate::question::{AgentQuestion, AnswerItem, QuestionStatus};
@@ -20,10 +20,9 @@ use crate::rewind::{Forked, Rewound};
 use crate::run_end::{EndReason, NoticeKind};
 use crate::session_import::{ImportedBlock, SessionImported};
 use crate::todo_list::TodoSnapshot;
-use crate::transfer_steps::{MovedBlocks, MovedIn, MovedOut};
 use crate::usage::Usage;
 use crate::usage_limits::UsageLimits;
-use crate::worktree::{WorktreeFacts, WorktreeState};
+use crate::worktree::WorktreeFacts;
 pub use crate::write::TitleSource;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -169,10 +168,7 @@ pub enum Event {
     #[serde(rename = "worktree.created")]
     WorktreeCreated(WorktreeFacts),
     #[serde(rename = "worktree.state_changed")]
-    WorktreeStateChanged {
-        worktree_id: WorktreeId,
-        state: WorktreeState,
-    },
+    WorktreeStateChanged(crate::worktree::WorktreeStateChange),
     #[serde(rename = "usage.limits_observed")]
     UsageLimitsObserved(UsageLimits),
     #[serde(rename = "checkpoint.captured")]
@@ -191,19 +187,12 @@ pub enum Event {
     ConversationAgentSwitched(AgentSwitched),
     #[serde(rename = "run.handoff")]
     RunHandoff(Handoff),
-    /* the target of a move, once committed */
     #[serde(rename = "conversation.moved_in")]
-    ConversationMovedIn(MovedIn),
+    ConversationMovedIn(crate::transfer_link::MovedIn),
     #[serde(rename = "conversation.blocks_moved")]
-    ConversationBlocksMoved(MovedBlocks),
-    /* the source of a move, archived with a link forward */
+    ConversationBlocksMoved(crate::transfer_link::MovedBlocks),
     #[serde(rename = "conversation.moved_out")]
-    ConversationMovedOut(MovedOut),
+    ConversationMovedOut(crate::transfer_link::MovedOut),
     #[serde(rename = "worktree.published")]
-    WorktreePublished {
-        worktree_id: WorktreeId,
-        commit: String,
-        pr_url: Option<String>,
-        pr_number: Option<u64>,
-    },
+    WorktreePublished(crate::worktree::WorktreePublished),
 }

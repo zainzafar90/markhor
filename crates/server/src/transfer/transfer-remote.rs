@@ -62,7 +62,10 @@ mod tests {
         .map(remote_key)
         .collect();
 
-        assert!(keys.iter().all(|key| key.as_deref() == Some("github.com/z/zenro")));
+        assert!(
+            keys.iter()
+                .all(|key| key.as_deref() == Some("github.com/z/zenro"))
+        );
     }
 
     #[test]
@@ -79,10 +82,7 @@ mod tests {
 
     #[test]
     fn a_local_path_keys_by_the_path_and_an_empty_one_has_no_key() {
-        assert_eq!(
-            remote_key("/srv/remote.git"),
-            Some("srv/remote".to_owned())
-        );
+        assert_eq!(remote_key("/srv/remote.git"), Some("srv/remote".to_owned()));
         assert_eq!(remote_key(""), None);
         assert_eq!(remote_key("https://github.com/"), None);
     }

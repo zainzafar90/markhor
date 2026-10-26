@@ -17,7 +17,11 @@ pub struct Made {
 }
 
 /* the chat's own branch name when it is free here, else a zenro one */
-async fn local_branch(project: &Path, chat: ConversationId, wanted: &str) -> Result<String, OpError> {
+async fn local_branch(
+    project: &Path,
+    chat: ConversationId,
+    wanted: &str,
+) -> Result<String, OpError> {
     match branch_exists(project, wanted).await? {
         true => Ok(branch_for(chat)),
         false => Ok(wanted.to_owned()),
@@ -88,7 +92,10 @@ pub async fn apply_patch(worktree: &Path, patch: &Path) -> Result<(), OpError> {
         true => Ok(()),
         false => Err(OpError::rejected(
             ErrorCode::MoveRefused,
-            format!("The uncommitted changes do not apply there: {}", done.stderr),
+            format!(
+                "The uncommitted changes do not apply there: {}",
+                done.stderr
+            ),
         )),
     }
 }

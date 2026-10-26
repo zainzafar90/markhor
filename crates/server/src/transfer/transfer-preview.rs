@@ -6,7 +6,7 @@ use zenro_contract::transfer_steps::{SourceFacts, TargetFacts, TargetQuery};
 
 use crate::handoff::key::AgentKey;
 use crate::server_app::App;
-use crate::transfer::drive::endpoint_of;
+use crate::transfer::machines::endpoint_of;
 use crate::transfer::step_error::StepError;
 
 /* the hub words the target's refusals; the machines only name the reason */

@@ -94,10 +94,11 @@ fn notice_item(block: &Block) -> Option<ShareItem> {
         BlockKind::Compaction { .. } => "Context compacted".to_owned(),
         BlockKind::ForkSeam { source_title, .. } => format!("Forked from {source_title}"),
         BlockKind::AgentSwitch {
-            facts: HandoffFacts {
-                moved_from: Some(machine),
-                ..
-            },
+            facts:
+                HandoffFacts {
+                    moved_from: Some(machine),
+                    ..
+                },
         } => format!("Moved from {machine}"),
         BlockKind::AgentSwitch { facts } => {
             let who = facts

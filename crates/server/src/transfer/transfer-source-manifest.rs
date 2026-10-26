@@ -4,7 +4,7 @@ use base64ct::{Base64, Encoding};
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::attachment::AttachmentRef;
 use zenro_contract::ids::{AttachmentId, CommandId, ConversationId};
-use zenro_contract::transfer_steps::{MovedAttachment, MovedQueued, MovedSnooze, MovedTodo};
+use zenro_contract::transfer_manifest::{MovedAttachment, MovedQueued, MovedSnooze, MovedTodo};
 
 use crate::attachment::row::claimed_by;
 use crate::command::receipt::parse_uuid;
@@ -73,7 +73,11 @@ fn referenced(
         refs.extend(stored_attachments(Some(json?))?);
     }
 
-    refs.extend(queued.iter().flat_map(|message| message.attachments.clone()));
+    refs.extend(
+        queued
+            .iter()
+            .flat_map(|message| message.attachments.clone()),
+    );
 
     Ok(refs)
 }

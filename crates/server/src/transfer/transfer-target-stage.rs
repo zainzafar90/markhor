@@ -2,12 +2,13 @@ use std::path::Path;
 
 use zenro_contract::ids::TransferId;
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::{BeginInbox, InboxState, InboxStatus, StageBlocks};
+use zenro_contract::transfer_inbox::{BeginInbox, InboxState, InboxStatus, StageBlocks};
 
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::files::{FileName, staged_path, write_at};
-use crate::transfer::inbox::{Inbox, read_inbox, set_state, stage_rows, status_of};
+use crate::transfer::inbox::{Inbox, read_inbox, set_state, status_of};
+use crate::transfer::inbox_blocks::stage_rows;
 use crate::transfer::target_worktree::apply_patch;
 use crate::transfer::validate::validate_page;
 
@@ -68,13 +69,17 @@ pub async fn put_file(
     bytes: Vec<u8>,
 ) -> Result<(), OpError> {
     let inbox = open_inbox(app, tid).await?;
-    let begin = inbox.begin.ok_or_else(|| OpError::not_found("this move has not begun here"))?;
+    let begin = inbox
+        .begin
+        .ok_or_else(|| OpError::not_found("this move has not begun here"))?;
     let size = declared_size(&begin, name)
         .filter(|size| *size > 0)
         .ok_or_else(|| OpError::invalid("the manifest has no such file"))?;
 
     if offset.saturating_add(bytes.len() as u64) > size {
-        return Err(OpError::invalid("the chunk runs past the file's declared size"));
+        return Err(OpError::invalid(
+            "the chunk runs past the file's declared size",
+        ));
     }
 
     write_at(staged_path(&app.data_dir, tid, name), offset, bytes).await
@@ -109,7 +114,9 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
         }
     }
 
-    let begin = inbox.begin.ok_or_else(|| OpError::not_found("this move has not begun here"))?;
+    let begin = inbox
+        .begin
+        .ok_or_else(|| OpError::not_found("this move has not begun here"))?;
     let wanted = declared_size(&begin, FileName::Patch).unwrap_or(0);
 
     if let (true, Some(folder)) = (wanted > 0, &inbox.folder) {

@@ -5,10 +5,11 @@ use zenro_adapter_fake::Point;
 use zenro_contract::attachment::NewAttachment;
 use zenro_contract::ids::{TransferId, WorktreeId};
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::{
-    BeginInbox, InboxState, InboxStatus, MAX_ATTACHMENT_BYTES, MovedAttachment, TargetQuery,
-};
+use zenro_contract::transfer_inbox::{BeginInbox, InboxState, InboxStatus};
+use zenro_contract::transfer_manifest::MovedAttachment;
+use zenro_contract::transfer_steps::{MAX_ATTACHMENT_BYTES, TargetQuery};
 
+use crate::adapter_select::Adapters;
 use crate::attachment::input::validate_new;
 use crate::conversation::controls::valid_effort;
 use crate::conversation::settings::valid_model_name;
@@ -37,7 +38,11 @@ pub fn moved_as_new(file: &MovedAttachment) -> NewAttachment {
 }
 
 /* untrusted until proven: the sender is a peer, not this code */
-fn validate_begin(app: &App, tid: TransferId, begin: &BeginInbox) -> Result<(), OpError> {
+pub fn validate_begin(
+    adapters: &Adapters,
+    tid: TransferId,
+    begin: &BeginInbox,
+) -> Result<(), OpError> {
     let facts = &begin.locked.facts;
 
     if begin.conversation_id != target_chat_id(tid) {
@@ -65,7 +70,7 @@ fn validate_begin(app: &App, tid: TransferId, begin: &BeginInbox) -> Result<(), 
         ));
     }
 
-    if app.submit.adapters.get(facts.harness).is_none() {
+    if adapters.get(facts.harness).is_none() {
         return Err(OpError::rejected(
             ErrorCode::MoveRefused,
             "The agent is not enabled there",
@@ -145,7 +150,7 @@ pub async fn begin_inbox(
     tid: TransferId,
     begin: BeginInbox,
 ) -> Result<InboxStatus, OpError> {
-    validate_begin(app, tid, &begin)?;
+    validate_begin(&app.submit.adapters, tid, &begin)?;
 
     let env = app.environment_id();
     let earlier = app.store.read(move |conn| read_inbox(conn, tid)).await?;
@@ -185,3 +190,7 @@ pub async fn begin_inbox(
 
     Ok(status)
 }
+
+#[cfg(test)]
+#[path = "transfer-target-begin-tests.rs"]
+mod tests;

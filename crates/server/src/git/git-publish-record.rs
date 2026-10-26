@@ -2,7 +2,7 @@ use std::path::Path;
 
 use zenro_contract::event::Event;
 use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
-use zenro_contract::worktree::{Worktree, WorktreeFacts, WorktreeKind};
+use zenro_contract::worktree::{Worktree, WorktreeFacts, WorktreeKind, WorktreePublished};
 
 use crate::conversation::create::chat_event;
 use crate::git::repo::{commit_of, current_branch};
@@ -72,12 +72,12 @@ pub async fn record_published(
         .write(move |tx| {
             store_pr(tx, worktree_id, pr_url.as_deref(), pr_number)?;
 
-            let event = Event::WorktreePublished {
+            let event = Event::WorktreePublished(WorktreePublished {
                 worktree_id,
                 commit,
                 pr_url,
                 pr_number,
-            };
+            });
 
             append(tx, meta, &now(tx)?, chat_event(conversation_id, event))?;
 

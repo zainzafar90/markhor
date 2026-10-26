@@ -3,19 +3,17 @@ use std::time::Duration;
 use axum::http::Method;
 use serde::Serialize;
 use zenro_contract::ids::{ConversationId, TransferId};
-use zenro_contract::transfer_steps::{
-    BlocksPage, FILE_CHUNK_BYTES, FinishMove, LockRequest, Locked, SourceFacts,
-};
+use zenro_contract::transfer_inbox::FinishMove;
+use zenro_contract::transfer_manifest::{BlocksPage, LockRequest, Locked};
+use zenro_contract::transfer_steps::{FILE_CHUNK_BYTES, SourceFacts};
 
 use crate::peer::store::Peer;
 use crate::server_app::App;
 use crate::transfer::files::FileName;
-use crate::transfer::peer_call::{PeerCall, Payload};
+use crate::transfer::peer_call::{Payload, PeerCall};
 use crate::transfer::source_blocks::{read_page, window};
 use crate::transfer::source_files::read_chunk;
-use crate::transfer::source_lock::{
-    finish_source, lock_source, preview_source, unlock_source,
-};
+use crate::transfer::source_lock::{finish_source, lock_source, preview_source, unlock_source};
 use crate::transfer::step_error::StepError;
 
 /* planning, locking and building a patch can take a while */
@@ -144,9 +142,15 @@ impl<'a> Endpoint<'a> {
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/unlock");
 
-                call.json::<serde_json::Value>(Method::POST, &path, Payload::Nothing, MID, PAGE_LIMIT)
-                    .await
-                    .map(|_| ())
+                call.json::<serde_json::Value>(
+                    Method::POST,
+                    &path,
+                    Payload::Nothing,
+                    MID,
+                    PAGE_LIMIT,
+                )
+                .await
+                .map(|_| ())
             }
         }
     }
@@ -162,9 +166,15 @@ impl<'a> Endpoint<'a> {
             Some(call) => {
                 let path = format!("transfers/{tid}/source/{chat}/finish");
 
-                call.json::<serde_json::Value>(Method::POST, &path, json_of(&finish)?, MID, PAGE_LIMIT)
-                    .await
-                    .map(|_| ())
+                call.json::<serde_json::Value>(
+                    Method::POST,
+                    &path,
+                    json_of(&finish)?,
+                    MID,
+                    PAGE_LIMIT,
+                )
+                .await
+                .map(|_| ())
             }
         }
     }

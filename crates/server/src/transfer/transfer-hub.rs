@@ -6,11 +6,11 @@ use zenro_contract::transfer::{StartTransfer, TransferState, TransferView};
 
 use crate::op_error::OpError;
 use crate::server_app::App;
-use crate::transfer::drive::{drive_once, endpoint_of};
-use crate::transfer::hub_store::{
-    Transfer, begin_release, find_transfer, insert_transfer, view_of,
-};
+use crate::transfer::drive::drive_once;
+use crate::transfer::hub_state::begin_release;
+use crate::transfer::hub_store::{Transfer, find_transfer, insert_transfer, view_of};
 use crate::transfer::ids::target_chat_id;
+use crate::transfer::machines::endpoint_of;
 
 /* runs the move in the background, so a closed phone does not stop it */
 pub fn spawn_drive(app: &Arc<App>, tid: TransferId) {
