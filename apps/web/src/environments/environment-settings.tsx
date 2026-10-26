@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactElement } from "react";
 
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
+import { FileEditsSetting } from "../file-editor/file-edits-setting.tsx";
 import { WarmChatsSetting } from "../warm/warm-chats-setting.tsx";
 import { ENV_STATUS_LABEL } from "./environment-status.ts";
 import { useEnvironments, useEnvironmentStatuses } from "./environments-context.tsx";
@@ -106,6 +107,7 @@ export function EnvironmentSettings(props: {
                 </button>
               )}
               <WarmChatsSetting session={session} />
+              <FileEditsSetting session={session} />
             </li>
           );
         })}

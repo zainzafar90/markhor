@@ -1,7 +1,9 @@
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { MockJournal } from "./mock-journal.ts";
+import type { FileEdit } from "../contract/folder-files-contract.ts";
 import { heroPng } from "./mock-demo-images.ts";
+import { fileStore, mockExact, storeKey } from "./mock-file-store.ts";
 import { REFERENCE_FILES } from "./mock-reference-files.ts";
 import { ok, rejection } from "./mock-reply.ts";
 
@@ -99,6 +101,14 @@ function rootOf(journal: MockJournal, chatId: string, rootId: string | null): Mo
     : null;
 }
 
+function editState(rootId: string | null, enabled: boolean): FileEdit {
+  if (rootId !== null) {
+    return { kind: "read_only", reason: "reference_root" };
+  }
+
+  return enabled ? { kind: "editable" } : { kind: "read_only", reason: "edits_disabled" };
+}
+
 export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
   const env = journal.environmentId;
   const missing = (what: string): ApiResult<never> =>
@@ -130,7 +140,10 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
           return missing("file");
         }
 
-        const text = sample(path);
+        const store = fileStore(journal);
+        const text = rootId
+          ? sample(path)
+          : (store.texts.get(storeKey(chatId, path)) ?? sample(path));
 
         return ok(200, {
           environment_id: env,
@@ -139,11 +152,8 @@ export function mockFilesApi(journal: MockJournal, read: Run): FilesApi {
           size: text.length,
           text,
           truncated: false,
-          exact: null,
-          edit: {
-            kind: "read_only",
-            reason: rootId ? "reference_root" : "edits_disabled",
-          },
+          exact: mockExact(text),
+          edit: editState(rootId ?? null, store.editsEnabled),
         });
       }),
     readImage: (chatId, path, rootId) =>

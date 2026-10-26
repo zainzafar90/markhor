@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import { AppSessionContext } from "../app/app-context.tsx";
 import type { RootId } from "../contract/folder-files-contract.ts";
+import { askToLeave } from "../file-editor/file-editor-leave.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { FileViewerContent } from "./file-viewer-content.tsx";
@@ -24,9 +25,17 @@ type FileViewerProps = {
 export function FileViewerDialog(props: FileViewerProps): ReactElement {
   const session = sessionFor(useEnvironments(), props.envKey);
 
+  function close(): void {
+    void askToLeave().then((leave) => {
+      if (leave) {
+        props.onClose();
+      }
+    });
+  }
+
   if (session === null) {
     return (
-      <ModalDialog title={props.path} onClose={props.onClose}>
+      <ModalDialog title={props.path} onClose={close}>
         <p className="form-error" role="alert">
           This server is no longer connected.
         </p>
@@ -36,7 +45,7 @@ export function FileViewerDialog(props: FileViewerProps): ReactElement {
 
   return (
     <AppSessionContext.Provider value={session}>
-      <ModalDialog title={props.path} onClose={props.onClose} wide>
+      <ModalDialog title={props.path} onClose={close} wide>
         <FileViewerContent
           key={`${props.envKey}:${props.conversationId}:${props.rootId ?? ""}:${props.path}:${props.line ?? ""}`}
           {...props}
