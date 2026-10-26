@@ -109,6 +109,13 @@ export function acpPlacement(picker: HarnessPicker): { acpAgent?: string } {
   return acpAgent === null ? {} : { acpAgent };
 }
 
+export function harnessFields(picker: HarnessPicker): {
+  harness: Harness | null;
+  acpAgent?: string;
+} {
+  return { harness: chosenHarness(picker), ...acpPlacement(picker) };
+}
+
 export function optionLabel(key: string, acpAgents: readonly AcpAgent[]): string {
   const id = acpAgentOfKey(key);
 
