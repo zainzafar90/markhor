@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  ONBOARDING_KEY,
+  readRecord,
+  writeRecord,
+  type RecordStorage,
+} from "./onboarding-record.ts";
+
+function memory(initial?: string): RecordStorage & { raw(): string | null } {
+  const data = new Map<string, string>();
+
+  if (initial !== undefined) {
+    data.set(ONBOARDING_KEY, initial);
+  }
+
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    raw: () => data.get(ONBOARDING_KEY) ?? null,
+  };
+}
+
+test("a device that never saw onboarding reads as none, not as done", () => {
+  assert.deepEqual(readRecord(memory()), { kind: "none" });
+});
+
+test("a saved step comes back as it was written, so a reload resumes there", () => {
+  const storage = memory();
+
+  assert.equal(writeRecord(storage, { kind: "running", step: "agents" }), true);
+  assert.deepEqual(readRecord(storage), { kind: "running", step: "agents" });
+});
+
+test("a done device reads as done", () => {
+  const storage = memory();
+
+  writeRecord(storage, { kind: "done" });
+  assert.deepEqual(readRecord(storage), { kind: "done" });
+});
+
+test("a record with an unknown step reads as unreadable, so the gate can refuse to guess", () => {
+  const storage = memory('{"v":1,"state":"running","step":"teleport"}');
+
+  assert.equal(readRecord(storage).kind, "unreadable");
+});
+
+test("text that is not json reads as unreadable instead of throwing", () => {
+  assert.equal(readRecord(memory("{nope")).kind, "unreadable");
+});
+
+test("a record from a newer version reads as unreadable rather than as the old shape", () => {
+  assert.equal(readRecord(memory('{"v":2,"state":"done"}')).kind, "unreadable");
+});
+
+test("storage that throws on read reads as unreadable", () => {
+  const blocked: RecordStorage = {
+    getItem: () => {
+      throw new Error("blocked");
+    },
+    setItem: () => undefined,
+  };
+
+  assert.equal(readRecord(blocked).kind, "unreadable");
+});
+
+test("storage that refuses a write says so, so the caller can keep the step in memory", () => {
+  const full: RecordStorage = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error("quota");
+    },
+  };
+
+  assert.equal(writeRecord(full, { kind: "done" }), false);
+  assert.equal(writeRecord(null, { kind: "done" }), false);
+});
