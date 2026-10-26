@@ -48,6 +48,8 @@ pub mod hub;
 pub mod import;
 #[path = "test-lock-wait.rs"]
 pub mod lock_wait;
+#[path = "test-mcp.rs"]
+pub mod mcp;
 #[path = "test-merge-methods.rs"]
 pub mod merge_methods;
 #[path = "test-pr-writes.rs"]

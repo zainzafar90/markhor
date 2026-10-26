@@ -1,5 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::ids::ConversationId;
+use zenro_contract::ids::{ConversationId, RunId};
+
+use crate::command::receipt::parse_uuid;
 
 use crate::op_error::OpError;
 
@@ -51,7 +53,8 @@ pub fn child_turn(conn: &Connection, chat: ConversationId) -> Result<ChildTurn, 
         return Ok(ChildTurn::Working);
     }
 
-    if paused {
+    /* a pause with nothing queued is just how a stopped run rests */
+    if queued && paused {
         return Ok(ChildTurn::WaitingForPerson("its queue is paused"));
     }
 
@@ -111,4 +114,18 @@ pub fn final_text(
         .optional()?;
 
     Ok(text.flatten().unwrap_or_default())
+}
+
+/* the run an interrupt must name */
+pub fn active_run(conn: &Connection, chat: ConversationId) -> Result<Option<RunId>, OpError> {
+    let run: Option<String> = conn
+        .query_row(
+            "SELECT run_id FROM command_states WHERE conversation_id = ?1
+             AND status IN ('dispatching', 'running') AND run_id IS NOT NULL",
+            [chat.to_string()],
+            |row| row.get(0),
+        )
+        .optional()?;
+
+    run.map(|id| parse_uuid(&id).map(RunId)).transpose()
 }
