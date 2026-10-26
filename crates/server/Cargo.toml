@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 zenro-contract = { path = "../contract" }
 zenro-adapter-fake = { path = "../adapter-fake" }
+zenro-adapter-acp = { path = "../adapter-acp" }
 zenro-adapter-claude = { path = "../adapter-claude" }
 zenro-adapter-codex = { path = "../adapter-codex" }
 zenro-adapter-opencode = { path = "../adapter-opencode" }

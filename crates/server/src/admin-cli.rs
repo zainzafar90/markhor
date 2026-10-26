@@ -4,6 +4,7 @@ use clap::{Args, Subcommand};
 
 use crate::access::device_cli::{DeviceCommand, run_device};
 use crate::access::pair_url::{DEFAULT_PAIR_HOST, pair_url};
+use crate::acp::cli::{AcpCommand, run_acp};
 use crate::peer::cli::{PeerCommand, run_peer};
 use crate::rebuild::projections::rebuild_projections;
 use crate::serve_cli::resolve_data_dir;
@@ -22,6 +23,11 @@ pub enum AdminCommand {
     Device(DeviceCommand),
     #[command(subcommand, about = "Peers this server forwards to, as a hub")]
     Peer(PeerCommand),
+    #[command(
+        subcommand,
+        about = "ACP agents Zenro can run, like Hermes or Gemini CLI"
+    )]
+    Acp(AcpCommand),
     #[command(about = "Rebuild blocks, states and search from the journal; server stopped")]
     Rebuild(RebuildArgs),
 }
@@ -71,6 +77,7 @@ pub fn run_admin(command: AdminCommand) -> Result<String, String> {
         }
         AdminCommand::Device(command) => run_device(command),
         AdminCommand::Peer(command) => run_peer(command),
+        AdminCommand::Acp(command) => run_acp(command),
         AdminCommand::Rebuild(args) => rebuild(args),
     }
 }

@@ -2,6 +2,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 use zenro_adapter_fake::Point;
+use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::WorktreeId;
@@ -9,6 +10,7 @@ use zenro_contract::project::Project;
 use zenro_contract::worktree::{WorktreeFacts, WorktreeKind};
 use zenro_contract::write::{ConversationCreatedReply, ConversationMode, CreateConversation};
 
+use crate::conversation::acp::acp_choice;
 use crate::conversation::create::{
     CreateContext, DEFAULT_MODEL, Stored, chat_event, insert, reply,
 };
@@ -64,6 +66,8 @@ pub async fn create_project_chat(
 
     require_enabled(ctx.adapters.get(harness).is_some(), harness)?;
 
+    let acp_agent = acp_choice(harness, body.acp_agent.as_ref(), ctx.adapters)?;
+
     let added = match body.mode.unwrap_or(ConversationMode::InFolder) {
         ConversationMode::InFolder => None,
         ConversationMode::Worktree => {
@@ -86,7 +90,7 @@ pub async fn create_project_chat(
 
                 live_project(tx, project_id)?;
 
-                insert_project_chat(tx, meta, &body, harness, title, project, added)
+                insert_project_chat(tx, meta, (&body, harness, acp_agent), title, project, added)
             },
             /* after commit; failure never blocks the chat */
             move |(_, setup)| {
@@ -104,8 +108,7 @@ pub async fn create_project_chat(
 pub fn insert_project_chat(
     tx: &Connection,
     meta: EnvironmentMeta,
-    body: &CreateConversation,
-    harness: Harness,
+    (body, harness, acp_agent): (&CreateConversation, Harness, Option<AcpAgentId>),
     title: String,
     project: Project,
     added: Option<AddedWorktree>,
@@ -130,6 +133,7 @@ pub fn insert_project_chat(
         project_id: Some(project.project_id),
         worktree_id: facts.as_ref().map(|facts| facts.worktree_id),
         subagents: requested_subagents(body, harness),
+        acp_agent: acp_agent.clone(),
     };
 
     insert(tx, meta, body, &stored, &at)?;
