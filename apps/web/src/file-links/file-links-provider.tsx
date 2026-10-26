@@ -75,11 +75,10 @@ export function FileLinksProvider(props: {
     },
     [api, conversationId, envKey, root],
   );
-  const readImage = useMemo(() => {
-    const read = api.readImage;
-
-    return read ? (path: string) => read.call(api, conversationId, path) : null;
-  }, [api, conversationId]);
+  const readImage = useMemo(
+    () => (path: string) => api.readImage(conversationId, path),
+    [api, conversationId],
+  );
   const links = useMemo<FileLinks>(
     () => ({
       index,
