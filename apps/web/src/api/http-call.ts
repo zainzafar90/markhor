@@ -14,7 +14,7 @@ export type HttpApiOptions = {
 export type Decode<T> = (text: string) => Parsed<T>;
 
 export type HttpCall = <T>(
-  method: "GET" | "POST" | "PUT",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   decode: Decode<T>,
   body?: unknown,
