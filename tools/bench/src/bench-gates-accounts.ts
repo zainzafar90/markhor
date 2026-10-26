@@ -51,7 +51,7 @@ export function accountsNotes(result: AccountsResult): Note[] {
       scenario: "S52",
       name: "Spawn overhead of an account",
       value:
-        "one env var and one indexed row read per turn; measured in-process by the server test account-spawn-cost, not through the bench server",
+        "one env var and one indexed row read per turn; its p95 is gated in-process by the server test an_accounts_folder_lookup_at_claim_costs_under_a_millisecond",
     },
     {
       scenario: "S52",
