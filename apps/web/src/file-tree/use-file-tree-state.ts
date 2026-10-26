@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import { deviceStorage } from "../markdown/code-run-setting.ts";
 import { buildFileTree, type FileTree, type TreeNode } from "./file-tree-build.ts";
+import { timedBuild } from "./file-tree-timing.ts";
 import { readExpanded, saveExpanded } from "./file-tree-expanded.ts";
 import { filterPaths, type FilterResult } from "./file-tree-filter.ts";
 import { folderChain, matchRows, visibleRows } from "./file-tree-rows.ts";
@@ -27,7 +28,10 @@ export function useFileTreeState(
   files: readonly string[] | null,
   query: string,
 ): FileTreeState {
-  const tree = useMemo(() => (files === null ? null : buildFileTree(files)), [files]);
+  const tree = useMemo(
+    () => (files === null ? null : timedBuild(() => buildFileTree(files))),
+    [files],
+  );
   const [held, setHeld] = useState<Held>({ key: "", open: new Set() });
 
   if (tree !== null && held.key !== chatKey) {
