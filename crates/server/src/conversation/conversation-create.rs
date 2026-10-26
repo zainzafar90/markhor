@@ -58,10 +58,7 @@ pub async fn create_conversation(
 
     let harness = body.harness.unwrap_or(ctx.adapters.default_harness());
     let enabled = ctx.adapters.get(harness).is_some();
-    let scratch = ctx
-        .data_dir
-        .join("scratch")
-        .join(body.conversation_id.to_string());
+    let data_dir = ctx.data_dir.to_path_buf();
     let meta = ctx.store.meta();
 
     ctx.store
@@ -72,21 +69,35 @@ pub async fn create_conversation(
 
             require_enabled(enabled, harness)?;
 
-            let stored = Stored {
-                cwd: resolve_cwd(body.cwd.as_deref(), &scratch)?,
-                title,
-                default_model: DEFAULT_MODEL.to_owned(),
-                harness,
-                project_id: None,
-                worktree_id: None,
-                subagents: requested_subagents(&body, harness),
-            };
+            let stored = scratch_stored(&data_dir, &body, title, harness)?;
 
             insert(tx, meta, &body, &stored, &now(tx)?)?;
 
             Ok(reply(meta, body.conversation_id, false, stored))
         })
         .await
+}
+
+/* a chat outside any project, in its own scratch folder */
+pub fn scratch_stored(
+    data_dir: &Path,
+    body: &CreateConversation,
+    title: String,
+    harness: Harness,
+) -> Result<Stored, OpError> {
+    let scratch = data_dir
+        .join("scratch")
+        .join(body.conversation_id.to_string());
+
+    Ok(Stored {
+        cwd: resolve_cwd(body.cwd.as_deref(), &scratch)?,
+        title,
+        default_model: DEFAULT_MODEL.to_owned(),
+        harness,
+        project_id: None,
+        worktree_id: None,
+        subagents: requested_subagents(body, harness),
+    })
 }
 
 /* the row and conversation.created; never commits */
