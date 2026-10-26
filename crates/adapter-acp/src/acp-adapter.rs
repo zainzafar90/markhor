@@ -1,0 +1,123 @@
+use std::path::Path;
+
+use tokio::sync::{mpsc, watch};
+use zenro_contract::adapter::{
+    Adapter, AdapterError, Capabilities, ProbeReply, TurnHandle, TurnRequest,
+};
+use zenro_contract::agent_commands::AgentCommand;
+
+use crate::acp_commands::probe_commands;
+use crate::acp_launch::spawn_agent;
+use crate::acp_prompt::Channels;
+use crate::acp_spec::{AcpAgentSpec, SpecError};
+use crate::acp_timeouts::Timeouts;
+use crate::acp_turn::{TurnSetup, run_turn};
+
+const EVENT_BUFFER: usize = 256;
+const DECISION_BUFFER: usize = 16;
+const STEER_BUFFER: usize = 1;
+const SESSION_ID_MAX: usize = 512;
+
+pub struct AcpAdapter {
+    spec: AcpAgentSpec,
+    timeouts: Timeouts,
+    /* dropping this stops every live turn */
+    shutdown: watch::Sender<()>,
+}
+
+impl AcpAdapter {
+    pub fn new(spec: AcpAgentSpec, timeouts: Timeouts) -> Result<Self, SpecError> {
+        let (shutdown, _) = watch::channel(());
+
+        Ok(Self {
+            spec: spec.checked()?,
+            timeouts,
+            shutdown,
+        })
+    }
+
+    pub fn spec(&self) -> &AcpAgentSpec {
+        &self.spec
+    }
+}
+
+pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
+    let invalid = |reason: &str| Err(AdapterError::InvalidRequest(reason.to_owned()));
+    let session = &request.native_session_id.0;
+
+    if request.text.trim().is_empty() {
+        return invalid("turn text is empty");
+    }
+
+    if !Path::new(&request.cwd).is_dir() {
+        return invalid("cwd is not an existing directory");
+    }
+
+    if !request.references.is_empty() {
+        return invalid("an ACP agent cannot keep reference folders read-only");
+    }
+
+    if request.resume && (session.is_empty() || session.len() > SESSION_ID_MAX) {
+        return invalid("native session id is empty or too long");
+    }
+
+    if session.chars().any(char::is_control) {
+        return invalid("native session id has a control character");
+    }
+
+    Ok(())
+}
+
+impl Adapter for AcpAdapter {
+    fn capabilities(&self) -> Capabilities {
+        Capabilities {
+            steer: false,
+            interrupt: true,
+            model_in_place: false,
+            fork: false,
+        }
+    }
+
+    fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
+        validate_request(&request)?;
+
+        let runtime = tokio::runtime::Handle::try_current()
+            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
+        let (group, pipes) =
+            spawn_agent(&self.spec, &request.cwd, request.spawn.origin.as_deref())?;
+        let leader = group.leader();
+        let (events_tx, events_rx) = mpsc::channel(EVENT_BUFFER);
+        let (interrupt_tx, interrupt_rx) = watch::channel(false);
+        let (decisions_tx, decisions_rx) = mpsc::channel(DECISION_BUFFER);
+        let (answers_tx, _) = mpsc::channel(DECISION_BUFFER);
+        let (steers_tx, _) = mpsc::channel(STEER_BUFFER);
+        let channels = Channels {
+            interrupt: interrupt_rx,
+            shutdown: self.shutdown.subscribe(),
+            decisions: decisions_rx,
+        };
+
+        runtime.spawn(run_turn(TurnSetup {
+            spec: self.spec.clone(),
+            request,
+            group,
+            pipes,
+            events: events_tx,
+            channels,
+            timeouts: self.timeouts,
+        }));
+
+        Ok(TurnHandle {
+            events: events_rx,
+            interrupt: interrupt_tx,
+            decisions: decisions_tx,
+            answers: answers_tx,
+            steers: steers_tx,
+            process_group: Some(leader),
+        })
+    }
+
+    fn probe_commands(&self, cwd: &Path) -> ProbeReply<Vec<AgentCommand>> {
+        probe_commands(self.spec.clone(), cwd, self.timeouts)
+    }
+}

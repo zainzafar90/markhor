@@ -97,7 +97,11 @@ async fn drive(
 
     let conversation_id = claim.conversation_id;
     let harness = claim.harness;
-    let spawn = turn_spawn(&ctx.mcp, &ctx.store, conversation_id, claim.run_id, harness).await?;
+    let mut spawn =
+        turn_spawn(&ctx.mcp, &ctx.store, conversation_id, claim.run_id, harness).await?;
+
+    spawn.acp_agent = claim.acp_agent.clone();
+
     let mut request = TurnRequest {
         run_id: claim.run_id,
         conversation_id,

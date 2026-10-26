@@ -7,11 +7,8 @@ import { readBlock, readBlockPage } from "./block-contract.ts";
 import { readSubmitCommand } from "./command-contract.ts";
 import { KIT_READERS, OPTIONAL_FIELDS } from "./contract-fixture-kit.ts";
 import { parseWith } from "./contract-reader.ts";
-import {
-  readConversationCreatedReply,
-  readConversationList,
-  readCreateConversation,
-} from "./conversation-contract.ts";
+import { readConversationList, readCreateConversation } from "./conversation-contract.ts";
+import { readConversationCreatedReply } from "./conversation-created-contract.ts";
 import {
   readConversationRenamedReply,
   readRenameConversation,

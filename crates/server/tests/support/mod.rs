@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 
+#[path = "test-acp.rs"]
+pub mod acp;
 #[path = "test-agent-cli.rs"]
 pub mod agent_cli;
 #[path = "test-agent-crash.rs"]
@@ -76,6 +78,8 @@ pub mod rewind;
 pub mod schedule;
 #[path = "test-schema-undo.rs"]
 pub mod schema_undo;
+#[path = "test-schema-undo-acp.rs"]
+pub mod schema_undo_acp;
 #[path = "test-schema-undo-agent-mcp.rs"]
 pub mod schema_undo_agent_mcp;
 #[path = "test-schema-undo-attachments.rs"]

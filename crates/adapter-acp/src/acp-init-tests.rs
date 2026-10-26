@@ -1,0 +1,64 @@
+use super::*;
+
+#[test]
+fn the_client_declines_the_file_system_and_terminal_and_names_itself_zenro() {
+    let params = initialize_params();
+
+    assert_eq!(params["protocolVersion"], 1);
+    assert_eq!(params["clientInfo"]["name"], "zenro");
+    assert_eq!(params["clientCapabilities"]["fs"]["readTextFile"], false);
+    assert_eq!(params["clientCapabilities"]["fs"]["writeTextFile"], false);
+    assert_eq!(params["clientCapabilities"]["terminal"], false);
+}
+
+#[test]
+fn restore_abilities_come_from_what_the_agent_advertises() {
+    let both = parse_init(&json!({
+        "protocolVersion": 1,
+        "agentCapabilities": {
+            "loadSession": true,
+            "sessionCapabilities": { "resume": {} },
+            "promptCapabilities": { "image": true },
+        },
+    }));
+    let neither = parse_init(&json!({ "protocolVersion": 1, "agentCapabilities": {} }));
+
+    assert_eq!(
+        both,
+        Ok(AgentCaps {
+            load_session: true,
+            resume: true,
+            image: true,
+            auth_methods: Vec::new()
+        })
+    );
+    assert_eq!(neither, Ok(AgentCaps::default()));
+}
+
+#[test]
+fn another_protocol_version_is_refused_with_both_versions_named() {
+    let error = parse_init(&json!({ "protocolVersion": 2 })).unwrap_err();
+
+    assert!(error.contains("version 2"), "{error}");
+    assert!(parse_init(&json!({})).unwrap_err().contains("unknown"));
+}
+
+#[test]
+fn a_terminal_auth_method_keeps_its_args_and_another_kind_keeps_none() {
+    let caps = parse_init(&json!({
+        "protocolVersion": 1,
+        "authMethods": [
+            { "id": "login", "name": "Log in", "type": "terminal", "args": ["auth", "login"] },
+            { "id": "key", "name": "API key" },
+            { "name": "no id" },
+        ],
+    }))
+    .unwrap();
+
+    assert_eq!(caps.auth_methods.len(), 2);
+    assert_eq!(
+        caps.auth_methods[0].terminal_args,
+        Some(vec!["auth".to_owned(), "login".to_owned()])
+    );
+    assert_eq!(caps.auth_methods[1].terminal_args, None);
+}

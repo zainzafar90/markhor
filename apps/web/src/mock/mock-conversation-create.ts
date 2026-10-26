@@ -1,8 +1,6 @@
 import { nativeControls } from "../controls/agent-controls.ts";
-import type {
-  ConversationCreatedReply,
-  CreateConversation,
-} from "../contract/conversation-contract.ts";
+import type { CreateConversation } from "../contract/conversation-contract.ts";
+import type { ConversationCreatedReply } from "../contract/conversation-created-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { emit, nowIso, type MockConversation, type MockJournal } from "./mock-journal.ts";

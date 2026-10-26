@@ -66,6 +66,7 @@ fn with_tools_off_the_args_and_env_are_the_old_ones_plus_only_the_origin_marker(
         spawn: TurnSpawn {
             origin: Some("chat-1".to_owned()),
             mcp: None,
+            ..TurnSpawn::default()
         },
         ..base.clone()
     };
@@ -94,6 +95,7 @@ fn with_tools_on_the_token_is_in_the_file_and_never_on_the_command_line_or_env()
     let spawn = TurnSpawn {
         origin: Some("chat-1".to_owned()),
         mcp: Some(attach()),
+        ..TurnSpawn::default()
     };
     let (args, envs) = shape(&request(spawn), Some(&config));
     let everything: Vec<String> = args

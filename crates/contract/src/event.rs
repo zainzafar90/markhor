@@ -42,6 +42,8 @@ pub enum Event {
         #[serde(default)]
         project_id: Option<ProjectId>,
         subagents: Subagents,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        acp_agent: Option<crate::acp_agent::AcpAgentId>,
     },
     #[serde(rename = "conversation.titled")]
     ConversationTitled { title: String, source: TitleSource },

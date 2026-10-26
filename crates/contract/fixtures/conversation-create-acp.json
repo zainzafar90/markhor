@@ -1,0 +1,10 @@
+{
+  "conversation_id": "01920000-0000-7000-8000-00000000c003",
+  "title": "Ask Hermes",
+  "cwd": "/Users/zain/projects/zenro",
+  "harness": "acp",
+  "acp_agent": "hermes",
+  "project_id": null,
+  "mode": null,
+  "subagents": "on"
+}
