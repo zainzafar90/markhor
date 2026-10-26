@@ -29,6 +29,7 @@ import type { FileEditorApi } from "../file-editor/file-editor-api.ts";
 import type { FilesApi } from "../files/files-api.ts";
 import type { FindApi } from "../find/find-api.ts";
 import type { HandoffApi } from "../handoff/handoff-api.ts";
+import type { TransferApi } from "../transfer/transfer-api.ts";
 import type { ProjectSearchApi } from "../project-search/project-search-api.ts";
 import type { BookmarkApi } from "../timeline/bookmark-api.ts";
 import type { ImportApi } from "../import/import-api.ts";
@@ -84,6 +85,7 @@ export type ZenroApi = WorkspaceApi &
   BookmarkApi &
   RewindApi &
   HandoffApi &
+  TransferApi &
   ShareApi &
   ImportApi &
   FavouritesApi &

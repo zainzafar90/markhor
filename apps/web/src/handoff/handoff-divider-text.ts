@@ -14,6 +14,7 @@ const LEAD: Record<SwitchKind, string> = {
   switched: "Switched to",
   fresh: "Fresh session",
   started_fresh: "Started fresh",
+  moved: "Moved from",
 };
 
 function titleOf(facts: HandoffFacts, acpAgents: readonly AcpAgent[]): string {
@@ -25,6 +26,10 @@ function titleOf(facts: HandoffFacts, acpAgents: readonly AcpAgent[]): string {
     acpAgents,
   );
   const lead = LEAD[facts.switch_kind];
+
+  if (facts.switch_kind === "moved") {
+    return `${lead} ${facts.moved_from ?? "another machine"} · native session not carried`;
+  }
 
   return facts.switch_kind === "switched"
     ? `${lead} ${agent} · ${facts.model}`

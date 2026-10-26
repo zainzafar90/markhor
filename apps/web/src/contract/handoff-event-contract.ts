@@ -3,6 +3,7 @@ import { readExact, readNullableUuid, type Reader } from "./contract-reader.ts";
 import {
   readAgentSwitched,
   readModeNote,
+  readMovedFrom,
   SWITCH_KINDS,
   type AgentSwitched,
   type SwitchKind,
@@ -17,6 +18,7 @@ export type HandoffFacts = {
   brief_tokens: number | null;
   brief_blob_id: string | null;
   mode_note?: string;
+  moved_from?: string;
 };
 
 export const HANDOFF_FACT_KEYS = [
@@ -27,7 +29,7 @@ export const HANDOFF_FACT_KEYS = [
   "brief_blob_id",
 ] as const;
 
-export const HANDOFF_FACT_OPTIONAL = ["acp_agent", "mode_note"] as const;
+export const HANDOFF_FACT_OPTIONAL = ["acp_agent", "mode_note", "moved_from"] as const;
 
 export type HandoffEventBody =
   | { type: "conversation.agent_switched"; data: AgentSwitched }
@@ -42,6 +44,7 @@ export function readHandoffFacts(facts: Reader): HandoffFacts {
     brief_tokens: facts.nullableUint("brief_tokens"),
     brief_blob_id: readNullableUuid(facts, "brief_blob_id"),
     ...readModeNote(facts),
+    ...readMovedFrom(facts),
   };
 }
 

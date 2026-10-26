@@ -136,6 +136,7 @@ export function MainContent(props: MainContentProps): ReactElement {
           onCreate={props.onCreate}
           onOpenDrawer={props.onOpenDrawer}
           onSearchProject={props.onSearchProject}
+          onOpenChat={props.onOpen}
         />
       </main>
       {selected !== null && workspace && props.panel.pane !== "closed" && (

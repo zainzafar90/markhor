@@ -9,6 +9,7 @@ import {
 } from "./contract-reader.ts";
 import { readConversationMarks, type ConversationMarks } from "./conversation-marks-contract.ts";
 import { readPendingSwitch, type PendingSwitch } from "./handoff-contract.ts";
+import { readChatMove, type ChatMove } from "./transfer-link-contract.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
 import { SUBAGENTS, type Subagents } from "./chat-settings-contract.ts";
 
@@ -58,6 +59,8 @@ export type ConversationSummary = AgentControls & {
   /* the chat whose agent started this one; absent: a person did */
   started_by?: string;
   pending_switch?: PendingSwitch;
+  /* set while moving, once moved away, and on a chat that arrived by a move */
+  chat_move?: ChatMove;
 };
 
 export type ConversationList = {
@@ -99,7 +102,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
       "output_seq",
       "marks",
     ],
-    ["started_by", "acp_agent", "pending_switch"],
+    ["started_by", "acp_agent", "pending_switch", "chat_move"],
   );
 
   return {
@@ -121,6 +124,7 @@ function readSummary(value: unknown, path: string): ConversationSummary {
     marks: readConversationMarks(summary.raw("marks"), `${path}.marks`),
     ...readStartedBy(summary),
     ...readPendingSwitchField(summary, path),
+    ...readChatMoveField(summary, path),
   };
 }
 
@@ -140,6 +144,16 @@ function readPendingSwitchField(summary: Reader, path: string): { pending_switch
   }
 
   return { pending_switch: readPendingSwitch(pending, `${path}.pending_switch`) };
+}
+
+function readChatMoveField(summary: Reader, path: string): { chat_move?: ChatMove } {
+  const link = summary.raw("chat_move");
+
+  if (link === undefined || link === null) {
+    return {};
+  }
+
+  return { chat_move: readChatMove(link, `${path}.chat_move`) };
 }
 
 export function readConversationList(value: unknown): ConversationList {

@@ -47,6 +47,7 @@ import { TERMINAL_READERS } from "./terminal-fixture-kit.ts";
 import { readTimelineTurns, readTurnPreview } from "./timeline-contract.ts";
 import { SCHEDULE_READERS } from "./schedule-fixture-kit.ts";
 import { TOOL_READERS } from "./tool-fixture-kit.ts";
+import { TRANSFER_OPTIONAL, TRANSFER_READERS } from "./transfer-fixture-kit.ts";
 import { readLimitsReply } from "./usage-limits-contract.ts";
 import { readChatUsageReply, readUsageSummaryReply } from "./usage-summary-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "./worktree-contract.ts";
@@ -136,6 +137,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...SHARE_READERS,
   ...ACP_READERS,
   ...HANDOFF_READERS,
+  ...TRANSFER_READERS,
 };
 
 const CREATE_OPTIONAL = ["harness", "project_id", "mode", "subagents"];
@@ -184,4 +186,5 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   ...SHARE_OPTIONAL,
   ...ACP_OPTIONAL,
   ...HANDOFF_OPTIONAL,
+  ...TRANSFER_OPTIONAL,
 };

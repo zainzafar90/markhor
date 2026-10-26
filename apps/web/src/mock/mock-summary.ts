@@ -78,6 +78,7 @@ function summaryOf(
     ...(conversation.pendingSwitch === undefined
       ? {}
       : { pending_switch: conversation.pendingSwitch }),
+    ...(conversation.chatMove === undefined ? {} : { chat_move: conversation.chatMove }),
   };
 }
 
