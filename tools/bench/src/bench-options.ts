@@ -1,6 +1,8 @@
 import { parseEngine, type Engine } from "./bench-engine.ts";
 import { enginesFor } from "./bench-engines-for.ts";
 import { GROUPS, type Group } from "./bench-groups.ts";
+import { LABEL, parseGroup } from "./bench-option-flags.ts";
+import { PRS_FULL, PRS_QUICK, type PrsTraceSizes } from "./bench-sizes-prs.ts";
 import { REWIND_FULL, REWIND_QUICK, type RewindSizes } from "./bench-sizes-rewind.ts";
 
 export type Sizes = {
@@ -52,6 +54,7 @@ export type Sizes = {
   /* S27: takes timed, and seconds of 50 partials a second */
   dictationTakes: number;
   dictationSeconds: number;
+  prs: PrsTraceSizes;
 };
 
 /* the merge gate; input, layout and activity run on request */
@@ -108,6 +111,7 @@ const FULL: Sizes = {
   richDraws: 20,
   dictationTakes: 30,
   dictationSeconds: 6,
+  prs: PRS_FULL,
 };
 
 const QUICK: Sizes = {
@@ -138,19 +142,8 @@ const QUICK: Sizes = {
   richDraws: 8,
   dictationTakes: 10,
   dictationSeconds: 3,
+  prs: PRS_QUICK,
 };
-
-const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;
-
-function parseGroup(value: string): Group {
-  const group = GROUPS.find((name) => name === value);
-
-  if (group === undefined) {
-    throw new Error(`unknown group ${JSON.stringify(value)}; use ${GROUPS.join(", ")}`);
-  }
-
-  return group;
-}
 
 export function parseOptions(argv: readonly string[]): BenchOptions {
   let quick = false;

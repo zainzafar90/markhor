@@ -83,8 +83,52 @@ test("the rate limit error keeps its reset time", () => {
 });
 
 test("pr.updated names the repo, number and parts to re-read", () => {
-  const event = readEvent(fixture("pending-event-pr-updated"));
+  const event = readEvent(fixture("event-pr-updated"));
 
   assert.equal(event.type, "pr.updated");
   assert.deepEqual(event.type === "pr.updated" ? event.data.parts : [], ["conversation", "checks"]);
+});
+
+test("a thread reports how many of its replies were cut", () => {
+  const detail = readPrDetail(fixture("reply-pr-detail"));
+
+  assert.ok(detail.conversation.state === "ready");
+  assert.deepEqual(detail.conversation.data.threads[0]?.comments_cut, { shown: 2, total: 2 });
+});
+
+test("reviews report their own cut", () => {
+  const detail = readPrDetail(fixture("reply-pr-detail"));
+
+  assert.ok(detail.conversation.state === "ready");
+  assert.deepEqual(detail.conversation.data.reviews_cut, { shown: 1, total: 1 });
+});
+
+test("a conversation without a reviews cut is refused, not read as complete", () => {
+  const detail = fixture("reply-pr-detail");
+
+  replaceAt(detail, ["conversation", "data", "reviews_cut"], undefined);
+
+  assert.equal(parseWith(readPrDetail, detail).ok, false);
+});
+
+test("a long comment says its body was cut", () => {
+  const detail = fixture("reply-pr-detail");
+
+  replaceAt(detail, ["conversation", "data", "comments", "0", "body_cut"], true);
+
+  const read = readPrDetail(detail);
+
+  assert.ok(read.conversation.state === "ready");
+  assert.equal(read.conversation.data.comments[0]?.body_cut, true);
+});
+
+test("a thread cut that shows more than the total is refused", () => {
+  const detail = fixture("reply-pr-detail");
+
+  replaceAt(detail, ["conversation", "data", "threads", "0", "comments_cut"], {
+    shown: 5,
+    total: 2,
+  });
+
+  assert.equal(parseWith(readPrDetail, detail).ok, false);
 });

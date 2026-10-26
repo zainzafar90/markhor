@@ -35,6 +35,8 @@ pub mod event;
 mod event_envelope;
 #[path = "event-status.rs"]
 mod event_status;
+#[path = "event-tool.rs"]
+pub mod event_tool;
 #[path = "file-image.rs"]
 pub mod file_image;
 #[path = "file-write.rs"]

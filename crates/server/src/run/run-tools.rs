@@ -1,6 +1,7 @@
 use rusqlite::{Connection, params};
 use zenro_contract::block::tool_block_id;
 use zenro_contract::event::Event;
+use zenro_contract::event_tool::{ToolCallFacts, ToolResultFacts};
 use zenro_contract::ids::{BlobId, BlockId};
 
 use crate::history::block_write::{
@@ -61,12 +62,12 @@ pub fn record_tool_call(
 
     todo_on_call(conn, scope, &name, &input)?;
 
-    let event = Event::RunToolCall {
+    let event = Event::RunToolCall(ToolCallFacts {
         tool_id,
         name,
         input_preview,
         input_blob_id,
-    };
+    });
 
     scope.journal(conn, &at, event)
 }
@@ -102,12 +103,12 @@ pub fn record_tool_result(
 
     todo_on_result(conn, scope, &tool_id, is_error, &output)?;
 
-    let event = Event::RunToolResult {
+    let event = Event::RunToolResult(ToolResultFacts {
         tool_id,
         is_error,
         output_preview,
         blob_id,
-    };
+    });
 
     scope.journal(conn, &at, event)
 }

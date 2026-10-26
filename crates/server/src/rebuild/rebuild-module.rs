@@ -4,6 +4,8 @@ pub mod blocks;
 pub mod commands;
 #[path = "rebuild-event.rs"]
 pub mod event;
+#[path = "rebuild-event-run.rs"]
+pub mod event_run;
 #[path = "rebuild-projections.rs"]
 pub mod projections;
 #[path = "rebuild-questions.rs"]
