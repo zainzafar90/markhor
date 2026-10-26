@@ -1,6 +1,5 @@
-import { KIB, atMost, ms, type Gate } from "./bench-gate-builders.ts";
+import { KIB, atMost, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
-import { percentile } from "./bench-stats.ts";
 import { BIG_TURN_FILES, type Timed, type TurnDiffsResult } from "./scenario-turn-diffs.ts";
 
 const ROWS_MS = 100;
@@ -9,25 +8,14 @@ const SO_FAR_MS = 150;
 const FIRST_PATCH_MS = 300;
 const LIST_KIB = 64;
 
-function p95(reads: readonly Timed[]): number {
-  return percentile(
-    reads.map((read) => read.ms),
-    0.95,
-  );
-}
-
 function timing(name: string, reads: readonly Timed[], limit: number): Gate {
-  const value = p95(reads);
-
-  return {
-    scenario: "S22",
+  return onceWithin(
+    "S22",
     name,
-    target: `p95 ≤ ${limit} ms`,
-    measured: `${ms(value)} (${reads.length} reads)`,
-    value,
-    kind: "server-once",
-    pass: atMost(value, limit),
-  };
+    reads.map((read) => read.ms),
+    limit,
+    "reads",
+  );
 }
 
 export function turnDiffGates(result: TurnDiffsResult): Gate[] {
@@ -47,15 +35,14 @@ export function turnDiffGates(result: TurnDiffsResult): Gate[] {
       result.soFar,
       SO_FAR_MS,
     ),
-    {
-      scenario: "S22",
-      name: `First response, ${BIG_TURN_FILES}-file diff (list only)`,
-      target: `≤ ${LIST_KIB} KiB`,
-      measured: `${size.toFixed(1)} KiB`,
-      value: size,
-      kind: "server-once",
-      pass: atMost(size, LIST_KIB),
-    },
+    once(
+      "S22",
+      `First response, ${BIG_TURN_FILES}-file diff (list only)`,
+      `≤ ${LIST_KIB} KiB`,
+      `${size.toFixed(1)} KiB`,
+      size,
+      atMost(size, LIST_KIB),
+    ),
   ];
 }
 

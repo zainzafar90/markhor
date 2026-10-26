@@ -1,4 +1,4 @@
-import { ms, type Gate } from "./bench-gate-builders.ts";
+import { atMost, ms, once, type Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
 import { max, percentile } from "./bench-stats.ts";
 import type { GitResult } from "./scenario-git.ts";
@@ -10,15 +10,14 @@ const PROGRESS_P95_MS = 200;
 function p95Gate(name: string, samples: readonly number[], limit: number): Gate {
   const p95 = percentile(samples, 0.95);
 
-  return {
-    scenario: "S23",
+  return once(
+    "S23",
     name,
-    target: `≤ ${limit} ms p95`,
-    measured: `${ms(p95)} (${samples.length} samples)`,
-    value: p95,
-    kind: "server-once",
-    pass: Number.isFinite(p95) && p95 <= limit,
-  };
+    `≤ ${limit} ms p95`,
+    `${ms(p95)} (${samples.length} samples)`,
+    p95,
+    atMost(p95, limit),
+  );
 }
 
 /* S23 from the wave 3 git actions spec; server side, engine-free */
@@ -31,15 +30,14 @@ export function gitGates(result: GitResult): Gate[] {
       result.statusMs,
       STATUS_P95_MS,
     ),
-    {
-      scenario: "S23",
-      name: "Refresh with fetch against a local bare remote, worst run",
-      target: `≤ ${REFRESH_MS} ms`,
-      measured: `${ms(worstRefresh)} (${result.refreshMs.length} runs)`,
-      value: worstRefresh,
-      kind: "server-once",
-      pass: Number.isFinite(worstRefresh) && worstRefresh <= REFRESH_MS,
-    },
+    once(
+      "S23",
+      "Refresh with fetch against a local bare remote, worst run",
+      `≤ ${REFRESH_MS} ms`,
+      `${ms(worstRefresh)} (${result.refreshMs.length} runs)`,
+      worstRefresh,
+      atMost(worstRefresh, REFRESH_MS),
+    ),
     p95Gate(
       "Status read while a refresh is in flight (the bar never waits for the fetch)",
       result.statusDuringRefreshMs,

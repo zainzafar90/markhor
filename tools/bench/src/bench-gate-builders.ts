@@ -99,6 +99,39 @@ export function noLongTasks(
   };
 }
 
+/* a server-only row: judged once, the same for both engines */
+export function once(
+  scenario: string,
+  name: string,
+  target: string,
+  measured: string,
+  value: number,
+  pass: boolean,
+): Gate {
+  return { scenario, name, target, measured, value, kind: "server-once", pass };
+}
+
+/* p95 of server times against a ms limit; unit names what was sampled */
+export function onceWithin(
+  scenario: string,
+  name: string,
+  samples: readonly number[],
+  limit: number,
+  unit: string,
+  ok = true,
+): Gate {
+  const p95 = percentile(samples, 0.95);
+
+  return once(
+    scenario,
+    name,
+    `p95 ≤ ${limit} ms`,
+    `${ms(p95)} (${samples.length} ${unit})`,
+    p95,
+    ok && atMost(p95, limit),
+  );
+}
+
 export function rssGate(scenario: string, name: string, kib: number): Gate {
   const rssMib = kib / KIB;
 
