@@ -122,8 +122,9 @@ fn replayed(
     harness: Harness,
 ) -> Result<Checked, OpError> {
     let same_parent = started_by(conn, ids.chat)? == Some(parent);
-    let same_prompt = find_receipt(conn, ids.command)?
-        .is_some_and(|receipt| receipt.fingerprint == first_message(request, ids).fingerprint(ids.chat));
+    let same_prompt = find_receipt(conn, ids.command)?.is_some_and(|receipt| {
+        receipt.fingerprint == first_message(request, ids).fingerprint(ids.chat)
+    });
 
     if same_parent && same_prompt && harness == request.harness {
         return Ok(Checked::Replay);

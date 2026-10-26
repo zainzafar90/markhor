@@ -24,7 +24,9 @@ pub enum Incoming {
         params: Value,
     },
     /* no id: answered with 202 and nothing else */
-    Notification { method: String },
+    Notification {
+        method: String,
+    },
 }
 
 /* batches are refused; the 2025-06 spec dropped them */
@@ -33,7 +35,11 @@ pub fn parse(body: &[u8]) -> Result<Incoming, Value> {
         .map_err(|_| error(Value::Null, PARSE_ERROR, "the body is not JSON"))?;
 
     if value.is_array() {
-        return Err(error(Value::Null, INVALID_REQUEST, "batches are not supported"));
+        return Err(error(
+            Value::Null,
+            INVALID_REQUEST,
+            "batches are not supported",
+        ));
     }
 
     let id_hint = value.get("id").cloned().unwrap_or(Value::Null);

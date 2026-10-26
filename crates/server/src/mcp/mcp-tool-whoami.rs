@@ -13,7 +13,10 @@ pub async fn whoami(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
     Ok(ToolOutput::plain(value))
 }
 
-fn facts(conn: &Connection, scope: McpScope) -> Result<serde_json::Value, crate::op_error::OpError> {
+fn facts(
+    conn: &Connection,
+    scope: McpScope,
+) -> Result<serde_json::Value, crate::op_error::OpError> {
     let (title, harness, model, mode, project): (String, String, String, String, String) = conn
         .query_row(
             "SELECT c.title, c.harness, c.default_model, c.permission_mode, p.name

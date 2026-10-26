@@ -18,9 +18,7 @@ fn is_loopback_host(authority: &str) -> bool {
 }
 
 fn origin_is_loopback(origin: &str) -> bool {
-    origin
-        .strip_prefix("http://")
-        .is_some_and(is_loopback_host)
+    origin.strip_prefix("http://").is_some_and(is_loopback_host)
 }
 
 /* DNS rebinding and cross-site fetches never reach a token check */

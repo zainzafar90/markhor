@@ -23,8 +23,21 @@ fn the_catalog_is_exactly_the_ten_tools_of_the_spec() {
 #[test]
 fn no_tool_can_approve_answer_archive_delete_push_merge_or_drive_a_terminal() {
     let banned = [
-        "approve", "answer", "respond", "decide", "archive", "delete", "push", "merge", "terminal",
-        "preview", "mode", "permission", "pair", "device", "token",
+        "approve",
+        "answer",
+        "respond",
+        "decide",
+        "archive",
+        "delete",
+        "push",
+        "merge",
+        "terminal",
+        "preview",
+        "mode",
+        "permission",
+        "pair",
+        "device",
+        "token",
     ];
 
     for tool in &TOOLS {
@@ -64,9 +77,17 @@ fn every_tool_is_annotated_and_takes_an_object_without_extra_keys() {
         let name = tool["name"].as_str().unwrap_or("?");
 
         assert!(tool["annotations"]["readOnlyHint"].is_boolean(), "{name}");
-        assert_eq!(tool["annotations"]["destructiveHint"], json!(false), "{name}");
+        assert_eq!(
+            tool["annotations"]["destructiveHint"],
+            json!(false),
+            "{name}"
+        );
         assert_eq!(tool["inputSchema"]["type"], json!("object"), "{name}");
-        assert_eq!(tool["inputSchema"]["additionalProperties"], json!(false), "{name}");
+        assert_eq!(
+            tool["inputSchema"]["additionalProperties"],
+            json!(false),
+            "{name}"
+        );
     }
 }
 

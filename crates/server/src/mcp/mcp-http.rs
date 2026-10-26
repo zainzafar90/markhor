@@ -23,10 +23,7 @@ const MAX_BODY_BYTES: usize = 512 * 1024;
 
 pub fn mcp_router(app: Arc<App>) -> Router {
     Router::new()
-        .route(
-            "/mcp",
-            post(post_mcp).get(not_allowed).delete(not_allowed),
-        )
+        .route("/mcp", post(post_mcp).get(not_allowed).delete(not_allowed))
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
         .with_state(app)
 }
@@ -88,7 +85,10 @@ async fn call(app: &Arc<App>, scope: McpScope, id: Value, params: Value) -> Valu
     let Some(name) = params.get("name").and_then(Value::as_str) else {
         return error(id, INVALID_PARAMS, "tools/call needs a tool name");
     };
-    let arguments = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
+    let arguments = params
+        .get("arguments")
+        .cloned()
+        .unwrap_or_else(|| json!({}));
     let reply = run_tool(app, scope, name, arguments).await;
 
     result(id, tool_result(reply.text, reply.is_error))

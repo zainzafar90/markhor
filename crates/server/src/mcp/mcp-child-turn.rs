@@ -14,7 +14,8 @@ pub enum ChildTurn {
     Idle,
 }
 
-const PENDING_ASK: &str = "SELECT EXISTS (SELECT 1 FROM approvals WHERE conversation_id = ?1 AND status = 'pending')
+const PENDING_ASK: &str =
+    "SELECT EXISTS (SELECT 1 FROM approvals WHERE conversation_id = ?1 AND status = 'pending')
     OR EXISTS (SELECT 1 FROM questions WHERE conversation_id = ?1 AND status = 'pending')";
 
 const COMMAND_STATE: &str = "SELECT
@@ -30,7 +31,9 @@ pub fn child_turn(conn: &Connection, chat: ConversationId) -> Result<ChildTurn, 
     let asking: bool = conn.query_row(PENDING_ASK, [&id], |row| row.get(0))?;
 
     if asking {
-        return Ok(ChildTurn::WaitingForPerson("it asks for an approval or an answer"));
+        return Ok(ChildTurn::WaitingForPerson(
+            "it asks for an approval or an answer",
+        ));
     }
 
     let (running, queued, unknown, paused): (bool, bool, bool, bool) =
@@ -39,7 +42,9 @@ pub fn child_turn(conn: &Connection, chat: ConversationId) -> Result<ChildTurn, 
         })?;
 
     if unknown {
-        return Ok(ChildTurn::WaitingForPerson("a person must settle its last send"));
+        return Ok(ChildTurn::WaitingForPerson(
+            "a person must settle its last send",
+        ));
     }
 
     if running {
@@ -54,10 +59,12 @@ pub fn child_turn(conn: &Connection, chat: ConversationId) -> Result<ChildTurn, 
         return Ok(ChildTurn::Working);
     }
 
-    Ok(last_ended(conn, &id)?.map_or(ChildTurn::Idle, |(status, run_id)| ChildTurn::Ended {
-        status,
-        run_id,
-    }))
+    Ok(
+        last_ended(conn, &id)?.map_or(ChildTurn::Idle, |(status, run_id)| ChildTurn::Ended {
+            status,
+            run_id,
+        }),
+    )
 }
 
 /* newest first, by the order the commands were accepted */

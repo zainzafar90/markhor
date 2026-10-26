@@ -47,7 +47,12 @@ mod tests {
 
     #[test]
     fn a_long_tool_name_or_reason_is_cut_so_the_journal_stays_small() {
-        let call = call_of(&"t".repeat(500), McpOutcome::Refused, Some(&"r".repeat(900)), None);
+        let call = call_of(
+            &"t".repeat(500),
+            McpOutcome::Refused,
+            Some(&"r".repeat(900)),
+            None,
+        );
 
         assert_eq!(call.tool.len(), 64);
         assert_eq!(call.reason.map(|text| text.len()), Some(300));

@@ -16,14 +16,20 @@ fn headers(pairs: &[(&'static str, &'static str)]) -> HeaderMap {
 
 #[test]
 fn a_loopback_host_with_a_bearer_token_passes() {
-    let map = headers(&[("host", "127.0.0.1:4000"), ("authorization", "Bearer zmcp_a")]);
+    let map = headers(&[
+        ("host", "127.0.0.1:4000"),
+        ("authorization", "Bearer zmcp_a"),
+    ]);
 
     assert_eq!(check_headers(&map), Ok("zmcp_a"));
 }
 
 #[test]
 fn a_rebound_dns_name_is_refused_before_any_token_check() {
-    let map = headers(&[("host", "evil.example:4000"), ("authorization", "Bearer zmcp_a")]);
+    let map = headers(&[
+        ("host", "evil.example:4000"),
+        ("authorization", "Bearer zmcp_a"),
+    ]);
 
     assert_eq!(check_headers(&map), Err(Refusal::NotLoopback));
 }

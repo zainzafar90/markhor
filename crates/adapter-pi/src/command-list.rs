@@ -71,7 +71,7 @@ async fn ask(
     let cwd = cwd.to_string_lossy().into_owned();
     let args = ARGS.map(str::to_owned);
     let mut group =
-        spawn_pi(&binary, &cwd, &args).map_err(|e| ProbeError::Failed(e.to_string()))?;
+        spawn_pi(&binary, &cwd, &args, None).map_err(|e| ProbeError::Failed(e.to_string()))?;
     let (Some(mut stdin), Some(stdout), _) = group.pipes() else {
         return Err(ProbeError::Failed("pi has no pipes".to_owned()));
     };

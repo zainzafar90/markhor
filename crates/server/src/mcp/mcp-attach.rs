@@ -29,9 +29,7 @@ pub fn tools_project(
         )
         .optional()?;
 
-    project
-        .map(|id| parse_uuid(&id).map(ProjectId))
-        .transpose()
+    project.map(|id| parse_uuid(&id).map(ProjectId)).transpose()
 }
 
 /* off: only the origin marker; no token is made */

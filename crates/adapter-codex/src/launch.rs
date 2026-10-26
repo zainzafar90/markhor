@@ -1,12 +1,13 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 
-use tokio::process::{Child, Command};
+use tokio::process::Child;
 use zenro_contract::adapter::{AdapterError, TurnRequest};
+use zenro_contract::agent_mcp::TurnSpawn;
 use zenro_contract::chat_settings::Subagents;
 
 use crate::group::ProcessGroup;
+use crate::spawn_extras::app_server_command;
 use crate::turn_input::check_images;
 use crate::turn_policy::validate_controls;
 
@@ -99,19 +100,13 @@ pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
 }
 
 /* own group, so the whole tree dies */
-pub fn spawn_app_server(
+pub fn spawn_app_server<S: AsRef<std::ffi::OsStr>>(
     binary: &Path,
     cwd: &str,
-    args: &[&str],
+    args: &[S],
+    spawn: &TurnSpawn,
 ) -> Result<(Child, ProcessGroup, u32), AdapterError> {
-    let mut child = Command::new(binary)
-        .args(args)
-        .current_dir(cwd)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0)
-        .kill_on_drop(true)
+    let mut child = app_server_command(binary, cwd, args, spawn)
         .spawn()
         .map_err(|error| AdapterError::Spawn(format!("{}: {error}", binary.display())))?;
 

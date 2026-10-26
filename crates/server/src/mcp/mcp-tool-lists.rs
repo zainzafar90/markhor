@@ -38,7 +38,9 @@ pub async fn list_chats(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
         .read(move |conn| chats_of(conn, scope.project_id))
         .await?;
 
-    Ok(ToolOutput::plain(json!({ "chats": chats, "limit": MAX_CHATS })))
+    Ok(ToolOutput::plain(
+        json!({ "chats": chats, "limit": MAX_CHATS }),
+    ))
 }
 
 fn chats_of(conn: &Connection, project: ProjectId) -> Result<Vec<Value>, OpError> {
@@ -106,7 +108,13 @@ pub async fn list_agents(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
             let listed = models.iter().find(|found| found.harness == view.harness);
             let names: Vec<&str> = listed
                 .and_then(|found| found.models.as_ref())
-                .map(|found| found.iter().take(MAX_MODELS_PER_AGENT).map(|m| m.id.as_str()).collect())
+                .map(|found| {
+                    found
+                        .iter()
+                        .take(MAX_MODELS_PER_AGENT)
+                        .map(|m| m.id.as_str())
+                        .collect()
+                })
                 .unwrap_or_default();
 
             json!({ "agent": view.harness, "version": view.version, "models": names })

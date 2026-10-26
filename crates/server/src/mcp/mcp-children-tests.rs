@@ -60,7 +60,10 @@ fn recording_the_same_result_twice_keeps_the_first_parent() {
     record_creation(&conn, "r", chat(1), "chat", 1).unwrap();
     record_creation(&conn, "r", chat(2), "chat", 2).unwrap();
 
-    assert_eq!(started_by(&conn, ConversationId(Uuid::nil())).unwrap(), None);
+    assert_eq!(
+        started_by(&conn, ConversationId(Uuid::nil())).unwrap(),
+        None
+    );
     assert_eq!(made_today(&conn, chat(1), "chat", 3).unwrap(), 1);
     assert_eq!(made_today(&conn, chat(2), "chat", 3).unwrap(), 0);
 }

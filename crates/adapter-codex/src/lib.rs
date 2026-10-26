@@ -65,6 +65,8 @@ mod session_test_home;
 mod session_tests;
 #[path = "session-walk.rs"]
 mod session_walk;
+#[path = "spawn-extras.rs"]
+mod spawn_extras;
 mod stdin;
 #[path = "codex-timeouts.rs"]
 mod timeouts;

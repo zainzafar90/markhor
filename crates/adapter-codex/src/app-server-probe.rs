@@ -8,6 +8,7 @@ use tokio::process::{Child, ChildStdin, ChildStdout};
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 use zenro_contract::adapter::{ProbeError, ProbeReply, probe_answer};
+use zenro_contract::agent_mcp::TurnSpawn;
 use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
 use zenro_contract::usage_limits::ObservedLimits;
 
@@ -73,7 +74,7 @@ where
         return failed("no tokio runtime");
     };
     let spawned = resolve_binary(binary, std::env::var_os("PATH"))
-        .and_then(|binary| spawn_app_server(&binary, cwd, &APP_SERVER));
+        .and_then(|binary| spawn_app_server(&binary, cwd, &APP_SERVER, &TurnSpawn::default()));
     let (child, group, _) = match spawned {
         Ok(spawned) => spawned,
         Err(error) => return probe_answer(Err(ProbeError::Unavailable(error.to_string()))),

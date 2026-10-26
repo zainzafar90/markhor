@@ -105,5 +105,8 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
         )
         .await?;
 
-    Ok(ToolOutput::on(json!({ "chat_id": chat, "stopping": true }), chat))
+    Ok(ToolOutput::on(
+        json!({ "chat_id": chat, "stopping": true }),
+        chat,
+    ))
 }

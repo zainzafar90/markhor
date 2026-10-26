@@ -38,7 +38,10 @@ mod tests {
 
     #[test]
     fn an_unknown_or_missing_version_gets_the_newest() {
-        assert_eq!(protocol_for(&json!({ "protocolVersion": "1999-01-01" })), VERSIONS[0]);
+        assert_eq!(
+            protocol_for(&json!({ "protocolVersion": "1999-01-01" })),
+            VERSIONS[0]
+        );
         assert_eq!(protocol_for(&json!({})), VERSIONS[0]);
     }
 

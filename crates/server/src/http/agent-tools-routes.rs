@@ -50,7 +50,10 @@ async fn post_agent_tools(
         .map_err(|error| ApiError::from_op(env, error))?;
     tracing::info!(%project_id, enabled = setting.enabled, "agent tools setting changed");
 
-    Ok((StatusCode::OK, Json(reply(&app, project_id, setting.enabled))))
+    Ok((
+        StatusCode::OK,
+        Json(reply(&app, project_id, setting.enabled)),
+    ))
 }
 
 pub fn agent_tools_router() -> Router<Arc<App>> {
