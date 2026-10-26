@@ -35,6 +35,7 @@ import { rewindRun } from "./bench-rewind.ts";
 import { fanOutRun } from "./bench-fan-out.ts";
 import { scheduleRun } from "./bench-schedule.ts";
 import { terminalRun } from "./bench-terminal.ts";
+import { voiceRun } from "./bench-voice.ts";
 import { findArtifacts, withServer } from "./bench-server.ts";
 
 const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run>>> = {
@@ -59,6 +60,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   schedule: scheduleRun,
   terminal: terminalRun,
   "fan-out": fanOutRun,
+  voice: voiceRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {

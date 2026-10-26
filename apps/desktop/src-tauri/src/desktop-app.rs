@@ -9,6 +9,8 @@ use tauri_plugin_window_state::StateFlags;
 
 use crate::platform::notify::setup_notices;
 use crate::platform::shortcut::register_shortcut;
+use crate::platform::speech_out::SpeechOut;
+use crate::platform::speech_out_commands as reading;
 use crate::platform::wake::on_wake;
 use crate::shell::connect::connect;
 use crate::shell::deep_link::{DeepLink, parse};
@@ -78,6 +80,7 @@ fn setup(app: &AppHandle) -> Result<(), String> {
 
     app.manage(Shell::new(path.clone(), client, tracker));
     app.manage(Speech::default());
+    app.manage(SpeechOut::default());
     build_tray(app).map_err(|error| format!("cannot add the menu bar item: {error}"))?;
     setup_notices(app);
 
@@ -137,7 +140,11 @@ pub fn run() -> tauri::Result<()> {
             dictation::dictation_stop,
             dictation::dictation_cancel,
             dictation::dictation_languages,
-            dictation::dictation_open_settings
+            dictation::dictation_open_settings,
+            reading::speech_speak,
+            reading::speech_pause,
+            reading::speech_resume,
+            reading::speech_stop
         ])
         .setup(|app| setup(app.handle()).map_err(Into::into))
         .build(tauri::generate_context!())?;
@@ -152,6 +159,8 @@ pub fn run() -> tauri::Result<()> {
             api.prevent_exit();
             request_quit(app);
         }
+        /* a paused voice would outlive the app */
+        RunEvent::Exit => app.state::<SpeechOut>().stop(),
         RunEvent::Reopen { .. } => {
             if let Err(error) = focus_or_open(app) {
                 log::warn!("{error}");

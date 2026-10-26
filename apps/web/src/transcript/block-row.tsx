@@ -25,6 +25,11 @@ const ApprovalCard = lazy(() =>
 const QuestionCard = lazy(() =>
   import("../questions/question-card.tsx").then((module) => ({ default: module.QuestionCard })),
 );
+const ReadAloudButton = lazy(() =>
+  import("../voice/voice-read-aloud-button.tsx").then((module) => ({
+    default: module.ReadAloudButton,
+  })),
+);
 
 function useStreaming(store: TranscriptStore, runId: string | null): boolean {
   const active = useActiveRunId(store);
@@ -95,16 +100,19 @@ function RunStatus(props: {
   const { status, error, run_id } = props.block;
   const timing = run_id === null ? null : props.store.runClock.timing(run_id);
 
-  if (status === "completed" && timing !== null && timing.endedAt !== null) {
+  if (status === "completed") {
     return (
       <p className="run-status run-worked">
-        Worked for {formatElapsed(timing.endedAt - timing.startedAt)}
+        {timing !== null && timing.endedAt !== null && (
+          <>Worked for {formatElapsed(timing.endedAt - timing.startedAt)}</>
+        )}
+        {run_id !== null && (
+          <Suspense fallback={null}>
+            <ReadAloudButton store={props.store} runId={run_id} />
+          </Suspense>
+        )}
       </p>
     );
-  }
-
-  if (status === "completed") {
-    return <div className="run-status run-completed" aria-hidden="true" />;
   }
 
   return (
