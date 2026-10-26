@@ -7,9 +7,9 @@ use tokio::process::{Child, ChildStdout, Command};
 use zenro_contract::ids::ScriptRunId;
 use zenro_contract::project_script::ScriptRunStatus;
 
-use crate::process::marker::ORIGIN_VAR;
 use crate::process::stop::end_group;
 use crate::scripts::output::OutputTail;
+use zenro_contract::agent_mcp::ORIGIN_VAR;
 
 const TERM_GRACE: Duration = Duration::from_secs(3);
 const DRAIN_LIMIT: Duration = Duration::from_millis(500);

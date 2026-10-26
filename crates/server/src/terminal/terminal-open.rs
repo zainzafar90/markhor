@@ -8,7 +8,6 @@ use zenro_contract::terminal::{MAX_COLS, MAX_ROWS, OpenTerminal};
 use crate::conversation::folder::chat_folder;
 use crate::journal::append::now;
 use crate::op_error::OpError;
-use crate::process::marker::origin_marker;
 use crate::store::handle::Store;
 use crate::terminal::env::{EnvSpec, shell_env};
 use crate::terminal::pty::Launch;
@@ -58,7 +57,7 @@ pub async fn open_terminal(
         &EnvSpec {
             project_root: place.project_root,
             folder: place.folder.to_string_lossy().into_owned(),
-            origin: origin_marker(conversation),
+            origin: conversation.to_string(),
         },
     );
 
