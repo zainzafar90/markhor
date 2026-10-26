@@ -1,3 +1,4 @@
+import type { AccountView } from "../contract/account-contract.ts";
 import type { AcpAgent } from "../contract/acp-agent-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { AgentModels } from "../contract/model-list-contract.ts";
@@ -15,6 +16,8 @@ export function agentChoices(input: {
   harnesses: readonly Harness[];
   acpAgents: readonly AcpAgent[];
   models: Partial<Record<Harness, AgentModels>>;
+  /* absent: no accounts, every agent is just itself */
+  accounts?: readonly AccountView[];
 }): AgentChoice[] {
   return input.harnesses.flatMap((harness): AgentChoice[] => {
     if (harness === "acp") {
@@ -26,6 +29,22 @@ export function agentChoices(input: {
       }));
     }
 
-    return [{ harness, label: HARNESS_LABEL[harness], models: modelsOf(input.models[harness]) }];
+    const label = HARNESS_LABEL[harness];
+    const models = modelsOf(input.models[harness]);
+    const accounts = (input.accounts ?? []).filter((account) => account.harness === harness);
+
+    if (accounts.length === 0) {
+      return [{ harness, label, models }];
+    }
+
+    return [
+      { harness, label: `${label} · Default`, models },
+      ...accounts.map((account) => ({
+        harness,
+        account: account.account_id,
+        label: `${label} · ${account.label}`,
+        models: [],
+      })),
+    ];
   });
 }

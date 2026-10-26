@@ -25,10 +25,11 @@ function titleOf(facts: HandoffFacts, acpAgents: readonly AcpAgent[]): string {
     acpAgents,
   );
   const lead = LEAD[facts.switch_kind];
+  const named = facts.account === undefined ? agent : `${agent} · ${facts.account}`;
 
   return facts.switch_kind === "switched"
-    ? `${lead} ${agent} · ${facts.model}`
-    : `${lead} · ${agent} · ${facts.model}`;
+    ? `${lead} ${named} · ${facts.model}`
+    : `${lead} · ${named} · ${facts.model}`;
 }
 
 export function dividerText(facts: HandoffFacts, acpAgents: readonly AcpAgent[]): DividerText {
