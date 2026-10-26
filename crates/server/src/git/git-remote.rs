@@ -1,13 +1,18 @@
 use std::path::Path;
 
+use crate::git::action_run::refuse;
 use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::repo::{branch_exists, git};
 use crate::op_error::OpError;
 
 /* the branch's own remote, else the only one */
 pub async fn push_remote(dir: &Path, branch: &str) -> Result<Option<String>, OpError> {
-    for key in ["pushRemote", "remote"] {
-        let name = config_value(dir, &format!("branch.{branch}.{key}")).await;
+    for key in [
+        format!("branch.{branch}.pushRemote"),
+        "remote.pushDefault".to_owned(),
+        format!("branch.{branch}.remote"),
+    ] {
+        let name = config_value(dir, &key).await?;
 
         if let Some(name) = name.filter(|name| name != ".") {
             return Ok(Some(name));
@@ -26,11 +31,26 @@ pub async fn push_remote(dir: &Path, branch: &str) -> Result<Option<String>, OpE
     }
 }
 
+pub async fn fetch_remote(dir: &Path, branch: &str) -> Result<Option<String>, OpError> {
+    let tracked = config_value(dir, &format!("branch.{branch}.remote")).await?;
+
+    /* "." tracks a local branch; there is nothing to fetch */
+    if let Some(remote) = tracked.filter(|name| name != ".") {
+        return Ok(Some(remote));
+    }
+
+    push_remote(dir, branch).await
+}
+
 pub async fn remote_url(dir: &Path, remote: &str) -> Result<Option<String>, OpError> {
     let args = ["remote", "get-url", remote];
     let output = run(Tool::Git, dir, &args, READ_STEP).await?;
 
-    Ok(output.success.then(|| output.stdout.trim().to_owned()))
+    if !output.success {
+        return Err(refuse(Tool::Git, dir, &args, &output).await);
+    }
+
+    Ok(Some(output.stdout.trim().to_owned()))
 }
 
 /* the remote's HEAD, else main or master */
@@ -60,11 +80,19 @@ pub async fn default_branch(dir: &Path, remote: Option<&str>) -> Result<Option<S
     Ok(None)
 }
 
-async fn config_value(dir: &Path, key: &str) -> Option<String> {
-    let output = run(Tool::Git, dir, &["config", "--get", key], READ_STEP)
-        .await
-        .ok()?;
-    let value = output.stdout.trim().to_owned();
+async fn config_value(dir: &Path, key: &str) -> Result<Option<String>, OpError> {
+    let args = ["config", "--get", key];
+    let output = run(Tool::Git, dir, &args, READ_STEP).await?;
 
-    (output.success && !value.is_empty()).then_some(value)
+    if output.code == Some(1) && output.stderr.is_empty() {
+        return Ok(None);
+    }
+
+    if !output.success {
+        return Err(refuse(Tool::Git, dir, &args, &output).await);
+    }
+
+    let value = output.stdout.trim();
+
+    Ok((!value.is_empty()).then(|| value.to_owned()))
 }

@@ -1,4 +1,5 @@
 use super::*;
+use crate::git::capped_stderr::STDERR_KEPT;
 
 fn collect(chunks: &[&[u8]], max_line: usize) -> Vec<Vec<u8>> {
     let mut lines = Lines::new(max_line);
@@ -139,4 +140,17 @@ async fn dropping_the_search_kills_the_process_and_its_children() {
     tokio::time::sleep(Duration::from_millis(1500)).await;
 
     assert!(!marker.exists(), "the child kept running after the drop");
+}
+
+#[tokio::test]
+async fn a_credential_straddling_the_stderr_cap_is_redacted_whole() {
+    let raw = format!(
+        "{} https://user:supersecret@host/r.git",
+        "x".repeat(STDERR_KEPT - 20)
+    );
+    let kept = drain(raw.as_bytes()).await;
+
+    assert!(!kept.contains("user:"));
+    assert!(!kept.contains("sec"));
+    assert!(kept.ends_with("https://host/r.git"));
 }

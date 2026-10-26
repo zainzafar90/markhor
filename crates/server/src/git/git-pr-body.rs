@@ -1,6 +1,5 @@
 use std::path::Path;
 
-use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::repo::git;
 use crate::op_error::OpError;
 
@@ -10,12 +9,8 @@ const LISTED_FILES: usize = 50;
 pub async fn pr_body(dir: &Path, base: &str, branch: &str, title: &str) -> Result<String, OpError> {
     let commit_body = git(dir, &["log", "-1", "--format=%b", branch]).await?;
     let range = format!("{base}...{branch}");
-    let listed = run(Tool::Git, dir, &["diff", "--name-only", &range], READ_STEP).await?;
-    let files: Vec<String> = if listed.success {
-        listed.stdout.lines().map(str::to_owned).collect()
-    } else {
-        Vec::new()
-    };
+    let listed = git(dir, &["diff", "--name-only", &range]).await?;
+    let files: Vec<String> = listed.lines().map(str::to_owned).collect();
 
     Ok(body_text(&commit_body, &files, title))
 }
@@ -76,5 +71,33 @@ mod tests {
     #[test]
     fn nothing_to_list_falls_back_to_the_title() {
         assert_eq!(body_text("", &[], "Fix the header"), "Fix the header");
+    }
+
+    #[tokio::test]
+    async fn a_failed_diff_is_not_an_empty_pr_file_list() {
+        let dir = tempfile::tempdir().unwrap();
+
+        git(dir.path(), &["init", "-q", "-b", "main"])
+            .await
+            .unwrap();
+        git(
+            dir.path(),
+            &[
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@invalid",
+                "commit",
+                "--allow-empty",
+                "-qm",
+                "first",
+            ],
+        )
+        .await
+        .unwrap();
+
+        let result = pr_body(dir.path(), "missing-base", "main", "Title").await;
+
+        assert!(result.is_err(), "the failed diff became a title-only PR");
     }
 }

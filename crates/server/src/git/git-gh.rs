@@ -3,7 +3,7 @@ use std::path::Path;
 use zenro_contract::git_status::PrSummary;
 use zenro_contract::reply::ErrorCode;
 
-use crate::git::action_run::step;
+use crate::git::action_run::{refuse, step};
 use crate::git::command::{READ_STEP, Tool, run};
 use crate::git::pr_read::find_pr;
 use crate::import::source::host_name;
@@ -25,7 +25,7 @@ pub async fn require_gh(dir: &Path) -> Result<(), OpError> {
     let status = run(Tool::Gh, dir, &["auth", "status"], READ_STEP).await?;
 
     if !status.success {
-        return Err(gh_signed_out());
+        return Err(refuse(Tool::Gh, dir, &["auth", "status"], &status).await);
     }
 
     Ok(())

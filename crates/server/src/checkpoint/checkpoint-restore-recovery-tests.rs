@@ -64,6 +64,7 @@ async fn boot_survives_lost_safety_objects_and_keeps_that_folder_blocked() {
             .folders
             .acquire(repo.to_str().unwrap(), Duration::from_millis(50))
             .await
+            .unwrap()
             .is_none(),
         "the unrepaired folder was left open to other work"
     );
@@ -88,6 +89,7 @@ async fn boot_survives_a_deleted_restore_folder_and_keeps_it_blocked() {
             .folders
             .acquire(repo.to_str().unwrap(), Duration::from_millis(50))
             .await
+            .unwrap()
             .is_none(),
         "the unrepaired folder was left open to other work"
     );

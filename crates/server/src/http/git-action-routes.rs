@@ -36,6 +36,7 @@ fn ctx(app: &App) -> GitCtx<'_> {
     GitCtx {
         store: &app.store,
         locks: &app.folder_locks,
+        warm: &app.warm,
     }
 }
 

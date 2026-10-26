@@ -41,7 +41,20 @@ pub async fn refuse(tool: Tool, dir: &Path, args: &[&str], output: &ToolOutput) 
         return gh_refusal(verb, &text, detail);
     }
 
-    let hook_ran = hook_installed(dir, verb).await;
+    let hook_ran = match hook_installed(dir, verb).await {
+        Ok(hook) => hook,
+        Err(error) => {
+            let detail = match &error {
+                OpError::Rejected {
+                    detail: Some(lookup),
+                    ..
+                } => tail(&detail, lookup),
+                _ => detail,
+            };
+
+            return error.with_detail(detail);
+        }
+    };
 
     refusal("git", verb, classify(verb, &text, hook_ran), detail)
 }
@@ -56,33 +69,77 @@ fn gh_refusal(verb: &str, text: &str, detail: String) -> OpError {
     refusal("gh", verb, Failure::Other, detail)
 }
 
-async fn hook_installed(dir: &Path, verb: &str) -> bool {
+async fn hook_installed(dir: &Path, verb: &str) -> Result<bool, OpError> {
     let names = match verb {
         "commit" => COMMIT_HOOKS,
         "push" => PUSH_HOOKS,
-        _ => return false,
+        _ => return Ok(false),
     };
 
     for name in names {
-        if is_executable(&hook_path(dir, name).await) {
-            return true;
+        if is_executable(&hook_path(dir, name).await?)? {
+            return Ok(true);
         }
     }
 
-    false
+    Ok(false)
 }
 
-async fn hook_path(dir: &Path, name: &str) -> PathBuf {
+async fn hook_path(dir: &Path, name: &str) -> Result<PathBuf, OpError> {
     let path = format!("hooks/{name}");
     let args = ["rev-parse", "--git-path", &path];
 
-    match run(Tool::Git, dir, &args, READ_STEP).await {
-        Ok(output) if output.success => dir.join(output.stdout.trim()),
-        _ => PathBuf::new(),
+    let output = run(Tool::Git, dir, &args, READ_STEP).await?;
+
+    if !output.success || output.stdout.trim().is_empty() {
+        return Err(OpError::rejected(
+            zenro_contract::reply::ErrorCode::GitFailed,
+            "git rev-parse could not resolve the hook path",
+        )
+        .with_detail(tail(&output.stdout, &output.stderr)));
+    }
+
+    Ok(dir.join(output.stdout.trim()))
+}
+
+fn is_executable(path: &Path) -> Result<bool, OpError> {
+    match std::fs::metadata(path) {
+        Ok(meta) => Ok(meta.is_file() && meta.permissions().mode() & 0o111 != 0),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(OpError::rejected(
+            zenro_contract::reply::ErrorCode::GitFailed,
+            format!("cannot inspect git hook: {error}"),
+        )),
     }
 }
 
-fn is_executable(path: &Path) -> bool {
-    std::fs::metadata(path)
-        .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_failed_hook_lookup_is_reported_instead_of_reading_as_no_hook() {
+        let dir = tempfile::tempdir().unwrap();
+        let output = ToolOutput {
+            success: false,
+            code: Some(1),
+            stdout: "lint failed".to_owned(),
+            stderr: String::new(),
+        };
+        let error = refuse(Tool::Git, dir.path(), &["commit"], &output).await;
+
+        assert!(error.to_string().contains("rev-parse"), "{error}");
+        assert!(!error.to_string().contains("fatal:"), "{error}");
+
+        let OpError::Rejected {
+            detail: Some(detail),
+            ..
+        } = error
+        else {
+            panic!("the lookup and command failures need detail");
+        };
+
+        assert!(detail.contains("lint failed"), "{detail}");
+        assert!(detail.contains("not a git repository"), "{detail}");
+    }
 }
