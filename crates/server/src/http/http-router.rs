@@ -42,6 +42,7 @@ use crate::http::read_routes::{
     get_blob, get_blocks, get_conversations, get_environment, get_search,
 };
 use crate::http::rewind_routes::rewind_router;
+use crate::http::schedule_routes::schedule_router;
 use crate::http::script_routes::{
     get_project_scripts, get_script_runs, post_project_scripts, post_script_run, post_script_stop,
 };
@@ -134,6 +135,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .merge(checkpoint_router())
         .merge(rewind_router())
         .merge(turn_diff_router())
+        .merge(schedule_router())
         .route("/worktrees", get(get_worktrees))
         .route(
             "/worktrees/{worktree_id}/remove",

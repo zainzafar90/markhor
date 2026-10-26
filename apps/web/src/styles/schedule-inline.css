@@ -1,0 +1,31 @@
+.schedule-clock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.schedule-resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.schedule-resume-text {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .schedule-clock-text {
+    display: none;
+  }
+
+  .schedule-resume .button {
+    min-height: var(--tap-height);
+  }
+}

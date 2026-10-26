@@ -9,8 +9,9 @@ use zenro_contract::ids::{ConversationId, Seq};
 use crate::journal::append::to_i64;
 use crate::op_error::OpError;
 use crate::push::hub::PushHub;
-use crate::push::notice::{ChatFacts, notice_body, push_notice};
+use crate::push::notice::{ChatFacts, PushNotice, notice_body, push_notice};
 use crate::push::store::{StoredSubscription, list_subscriptions};
+use crate::schedule::notice::task_title;
 
 /* the journal types a push can come from */
 const NOTICE_EVENTS: &str = "SELECT envelope FROM journal
@@ -75,25 +76,46 @@ async fn notify(hub: &Arc<PushHub>, envelope: &str) {
         return;
     }
 
+    let command_id = parsed.command_id;
     let read = hub
         .store
         .read(move |conn| {
             Ok((
                 chat_facts(conn, conversation_id)?,
                 list_subscriptions(conn)?,
+                task_title(conn, command_id)?,
             ))
         })
         .await;
-    let (chat, subscriptions) = match read {
-        Ok((Some(chat), subscriptions)) => (chat, subscriptions),
-        Ok((None, _)) => return,
+    let (chat, subscriptions, title) = match read {
+        Ok((Some(chat), subscriptions, title)) => (chat, subscriptions, title),
+        Ok((None, ..)) => return,
         Err(error) => {
             tracing::warn!(%error, %conversation_id, "push skipped; cannot read chat");
             return;
         }
     };
-    let Some(notice) = push_notice(conversation_id, &parsed.event, &chat) else {
+    let Some(mut notice) = push_notice(conversation_id, &parsed.event, &chat) else {
         return;
+    };
+
+    if let Some(title) = title {
+        notice.title = title;
+    }
+
+    for subscription in away_devices(hub, subscriptions, conversation_id) {
+        hub.send(subscription, notice.clone());
+    }
+}
+
+pub async fn notify_away(hub: &Arc<PushHub>, notice: PushNotice) {
+    let conversation_id = notice.conversation_id;
+    let subscriptions = match hub.store.read(|conn| list_subscriptions(conn)).await {
+        Ok(subscriptions) => subscriptions,
+        Err(error) => {
+            tracing::warn!(%error, "push skipped; cannot read subscriptions");
+            return;
+        }
     };
 
     for subscription in away_devices(hub, subscriptions, conversation_id) {

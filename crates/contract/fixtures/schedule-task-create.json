@@ -1,0 +1,22 @@
+{
+  "task_id": "01920000-0000-7000-8000-00000000d001",
+  "name": "Morning CI check",
+  "prompt": "Check CI on main and summarise any failures.",
+  "schedule": {
+    "kind": "at_time",
+    "time": "09:00",
+    "weekdays": [1, 2, 3, 4, 5]
+  },
+  "time_zone": "Europe/London",
+  "target": {
+    "kind": "new_chat",
+    "project_id": "01920000-0000-7000-8000-000000001001",
+    "mode": "worktree",
+    "harness": "claude",
+    "model": "sonnet",
+    "effort": null
+  },
+  "enabled": true,
+  "catch_up_minutes": 60,
+  "limit_guard_percent": 95
+}

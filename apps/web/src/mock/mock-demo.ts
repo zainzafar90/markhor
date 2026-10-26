@@ -1,6 +1,7 @@
 import { injectRecognizer } from "../dictation/dictation-source.ts";
 import { enablePaintLatency, markReceived } from "../perf/paint-latency.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
+import { seedScheduleDemo } from "./mock-demo-schedule.ts";
 import { seedAttachmentDemo } from "./mock-demo-attachments.ts";
 import { RICH_TURNS } from "./mock-demo-rich.ts";
 import { seedDemoMarks } from "./mock-demo-marks.ts";
@@ -115,6 +116,7 @@ export function createDemoMockApi(options: DemoOptions): MockApi {
   seedAttachmentDemo(api);
   seedDemoMarks(api);
   seedConversation(api, "Rich replies", [...RICH_TURNS], null, zenro);
+  seedScheduleDemo(api, projects);
 
   return api;
 }

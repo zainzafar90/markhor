@@ -1,0 +1,20 @@
+{
+  "expected_version": 3,
+  "name": "Hourly dependency check",
+  "prompt": "List outdated dependencies.",
+  "schedule": {
+    "kind": "every",
+    "minutes": 60
+  },
+  "time_zone": "UTC",
+  "target": {
+    "kind": "new_chat",
+    "project_id": "01920000-0000-7000-8000-000000001001",
+    "mode": "in_folder",
+    "harness": null,
+    "model": null,
+    "effort": "high"
+  },
+  "catch_up_minutes": 30,
+  "limit_guard_percent": 90
+}

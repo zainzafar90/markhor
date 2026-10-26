@@ -100,6 +100,10 @@ export function paletteCommands(
           inputs.actions.openUsage(inputs.currentEnv);
           return;
         }
+        case "schedule": {
+          inputs.actions.openSchedule(inputs.currentEnv);
+          return;
+        }
         case "settings": {
           inputs.showSettings();
           return;

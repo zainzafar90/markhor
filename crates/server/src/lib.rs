@@ -41,18 +41,8 @@ mod history {
 #[path = "files/folder-files-module.rs"]
 mod files;
 
-mod find {
-    #[path = "find-count.rs"]
-    pub mod count;
-    #[path = "find-query.rs"]
-    pub mod query;
-    #[path = "find-read.rs"]
-    pub mod read;
-    #[path = "find-text.rs"]
-    pub mod text;
-    #[path = "find-vocab.rs"]
-    pub mod vocab;
-}
+#[path = "find/find-module.rs"]
+mod find;
 
 #[path = "git/git-module.rs"]
 mod git;
@@ -122,6 +112,9 @@ mod search {
     pub mod snippet;
 }
 
+#[path = "schedule/schedule-module.rs"]
+mod schedule;
+
 #[path = "scripts/script-module.rs"]
 mod scripts;
 
@@ -184,6 +177,8 @@ mod server_app;
 mod server_running;
 #[path = "server-start.rs"]
 mod server_start;
+#[path = "server-start-background.rs"]
+mod server_start_background;
 #[path = "server-start-bind.rs"]
 mod server_start_bind;
 #[path = "server-start-data-dir.rs"]
