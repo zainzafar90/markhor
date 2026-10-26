@@ -1,15 +1,15 @@
 use std::collections::HashMap;
-use std::fs::OpenOptions;
 use std::io::{self, Read};
 use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use uuid::Uuid;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
-use crate::checkpoint::restore_files::safe_target;
+use crate::checkpoint::restore_files::existing;
 use crate::checkpoint::store::ProjectStore;
+use crate::files::write_facts::Kind;
 use crate::git::command::ToolError;
 
 pub struct Safety {
@@ -51,27 +51,20 @@ async fn save_tree(
     let mut modes = HashMap::new();
 
     for path in paths {
-        let target = safe_target(root, path).map_err(failed)?;
-        let meta = match std::fs::symlink_metadata(&target) {
-            Ok(meta) => meta,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
-            Err(error) => return Err(failed(error)),
+        let Some((at, facts)) = existing(root, path).map_err(failed)? else {
+            continue;
         };
-        let (mode, bytes) = if meta.file_type().is_symlink() {
+        let (mode, bytes) = if facts.kind == Kind::Symlink {
             (
                 "120000",
-                std::fs::read_link(&target)
+                std::fs::read_link(at.dir.path().join(&at.name))
                     .map_err(failed)?
                     .as_os_str()
                     .as_bytes()
                     .to_vec(),
             )
-        } else if meta.is_file() {
-            let mut file = OpenOptions::new()
-                .read(true)
-                .custom_flags(libc::O_NOFOLLOW)
-                .open(target)
-                .map_err(failed)?;
+        } else if facts.kind == Kind::File {
+            let mut file = at.dir.open_read(&at.name).map_err(failed)?;
             let mut bytes = Vec::new();
 
             file.read_to_end(&mut bytes).map_err(failed)?;
