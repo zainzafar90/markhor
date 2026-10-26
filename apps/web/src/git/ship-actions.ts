@@ -66,8 +66,13 @@ const PUBLISH: Rule = (status) => {
   return status.remote !== null && !hasOpenPr(status) ? null : "Nothing left to publish.";
 };
 
-const MERGE: Rule = (status) =>
-  status.pr?.state === "draft" ? "The pull request is a draft." : null;
+const MERGE: Rule = (status) => {
+  if (status.pr?.head == null) {
+    return "The pull request has not been read from GitHub yet.";
+  }
+
+  return status.pr.state === "draft" ? "The pull request is a draft." : null;
+};
 
 function hasOpenPr(status: GitStatusReply): boolean {
   return status.pr !== null && status.pr.state !== "closed";

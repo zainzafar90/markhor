@@ -40,6 +40,10 @@ const COPY: Partial<Record<ErrorCode, Copy>> = {
     `Git has no user name or email on ${envLabel}. Set user.name and user.email there, then try again.`,
   detached_head: () => "HEAD is detached. Switch to a branch first.",
   behind_upstream: () => "The remote has commits this branch lacks. Pull or rebase first.",
+  pr_not_found: () =>
+    "That pull request isn't this branch's pull request any more. Refresh, then look again.",
+  pr_head_moved: () =>
+    "The pull request has new commits since you looked. Refresh and check it again.",
   confirm_required: (message) => message,
   checkpoint_unavailable: (message) => message,
   git_busy: () => "Another git action is still running in this folder. Try again in a moment.",

@@ -44,6 +44,8 @@ export const ERROR_CODES = [
   "settings_conflict",
   "checkpoint_unavailable",
   "rewind_stale",
+  "pr_not_found",
+  "pr_head_moved",
   "peer_unreachable",
   "peer_rejected",
   "peer_no_reply",

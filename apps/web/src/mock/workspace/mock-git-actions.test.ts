@@ -16,6 +16,15 @@ function code(result: ApiResult<unknown>): string {
   return result.error.error;
 }
 
+/* the number and head the ship bar's last refresh showed */
+async function pin(api: MockApi, id: string): Promise<{ pr_number: number; head: string }> {
+  const { pr } = value(await api.gitRefresh(id));
+
+  assert.ok(pr?.head, "the refresh shows a head");
+
+  return { pr_number: pr.number, head: pr.head };
+}
+
 async function chat(api: MockApi, mode: "worktree" | "in_folder"): Promise<string> {
   const project = value(
     await api.createProject({
@@ -98,10 +107,20 @@ test("merge asks on failing checks, then marks the worktree merged", async () =>
   gitExtra(api.server.journal, id).checks = "failing";
 
   assert.equal(
-    code(await api.gitAction(id, { action: "merge", body: { confirmed: false, method: null } })),
+    code(
+      await api.gitAction(id, {
+        action: "merge",
+        body: { confirmed: false, method: null, ...(await pin(api, id)) },
+      }),
+    ),
     "confirm_required",
   );
-  value(await api.gitAction(id, { action: "merge", body: { confirmed: true, method: null } }));
+  value(
+    await api.gitAction(id, {
+      action: "merge",
+      body: { confirmed: true, method: null, ...(await pin(api, id)) },
+    }),
+  );
 
   const worktree = [...api.server.journal.workspace.worktrees.values()].find(
     (w) => w.conversation_id === id,
@@ -131,7 +150,12 @@ test("the merge menu lists the allowed methods and defaults to the last one used
     allowed: ["squash", "rebase"],
     default: "squash",
   });
-  value(await api.gitAction(id, { action: "merge", body: { confirmed: false, method: "rebase" } }));
+  value(
+    await api.gitAction(id, {
+      action: "merge",
+      body: { confirmed: false, method: "rebase", ...(await pin(api, id)) },
+    }),
+  );
   assert.equal(value(await api.gitMergeOptions(id)).default, "rebase");
 });
 
@@ -140,7 +164,12 @@ test("a merge method the repo does not allow is refused", async () => {
   const id = await openPr(api);
 
   assert.equal(
-    code(await api.gitAction(id, { action: "merge", body: { confirmed: false, method: "merge" } })),
+    code(
+      await api.gitAction(id, {
+        action: "merge",
+        body: { confirmed: false, method: "merge", ...(await pin(api, id)) },
+      }),
+    ),
     "invalid",
   );
 });
@@ -170,4 +199,25 @@ test("progress events are journaled for each phase", async () => {
   const phases = api.server.journal.events.filter((event) => event.type === "git.progress");
 
   assert.equal(phases.length, 2);
+});
+
+test("merge refuses a PR number other than the one the user saw", async () => {
+  const api = createMockApi({ stepDelayMs: 1 });
+  const id = await openPr(api);
+  const seen = await pin(api, id);
+  const body = { confirmed: false, method: null, ...seen, pr_number: seen.pr_number + 1 };
+
+  assert.equal(code(await api.gitAction(id, { action: "merge", body })), "pr_not_found");
+});
+
+test("merge refuses a head that moved after the user saw it", async () => {
+  const api = createMockApi({ stepDelayMs: 1 });
+  const id = await openPr(api);
+  const seen = await pin(api, id);
+
+  gitExtra(api.server.journal, id).head = "b".repeat(40);
+
+  const body = { confirmed: false, method: null, ...seen };
+
+  assert.equal(code(await api.gitAction(id, { action: "merge", body })), "pr_head_moved");
 });

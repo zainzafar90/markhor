@@ -1,4 +1,5 @@
-import type { GitActionRequest } from "../contract/git-action-contract.ts";
+import type { GitActionRequest, MergeMethod } from "../contract/git-action-contract.ts";
+import type { PrSummary } from "../contract/git-status-contract.ts";
 import type { PublishBody } from "../contract/git-contract.ts";
 
 /* publish keeps its own route and reply */
@@ -27,6 +28,18 @@ export function withAnswer(request: ShipRequest, way: ConfirmWay): ShipRequest {
       return request;
     }
   }
+}
+
+/* pins the merge to the PR number and head the bar showed; null when no head was read */
+export function mergeRequest(pr: PrSummary, method: MergeMethod): ShipRequest | null {
+  if (pr.head === null) {
+    return null;
+  }
+
+  return {
+    action: "merge",
+    body: { confirmed: false, method, pr_number: pr.number, head: pr.head },
+  };
 }
 
 /* only commit and push can branch off instead of asking again */

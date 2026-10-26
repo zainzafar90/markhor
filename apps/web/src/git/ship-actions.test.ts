@@ -5,6 +5,7 @@ import type { GitStatusReply } from "../contract/git-status-contract.ts";
 import { ageLabel, barFacts, prChip, shipActions } from "./ship-actions.ts";
 
 const CONTEXT = { envLabel: "vps", online: true };
+const HEAD = "a".repeat(40);
 
 function status(patch: Partial<GitStatusReply> = {}): GitStatusReply {
   return {
@@ -59,8 +60,10 @@ test("behind the upstream disables push and says to pull or rebase", () => {
 });
 
 test("an open PR swaps Open PR for Merge PR; a draft disables the merge", () => {
-  const open = status({ pr: { number: 3, url: "u", state: "open", checks: "passing" } });
-  const draft = status({ pr: { number: 3, url: "u", state: "draft", checks: null } });
+  const open = status({
+    pr: { number: 3, url: "u", state: "open", checks: "passing", head: HEAD },
+  });
+  const draft = status({ pr: { number: 3, url: "u", state: "draft", checks: null, head: HEAD } });
   const ids = (s: GitStatusReply) => shipActions(s, CONTEXT).map((a) => a.id);
 
   assert.deepEqual(ids(open), ["commit", "push", "merge", "publish"]);
@@ -71,9 +74,16 @@ test("an open PR swaps Open PR for Merge PR; a draft disables the merge", () => 
   assert.ok(shipActions(open, CONTEXT).find((a) => a.id === "merge")?.reason === null);
 });
 
+test("merge stays off until a refresh has read the head the user would merge", () => {
+  const unread = status({ pr: { number: 3, url: "u", state: null, checks: null, head: null } });
+  const merge = shipActions(unread, CONTEXT).find((a) => a.id === "merge");
+
+  assert.equal(merge?.reason, "The pull request has not been read from GitHub yet.");
+});
+
 test("a merged or closed PR is not mergeable again; closed allows a new one", () => {
-  const merged = status({ pr: { number: 3, url: "u", state: "merged", checks: null } });
-  const closed = status({ pr: { number: 3, url: "u", state: "closed", checks: null } });
+  const merged = status({ pr: { number: 3, url: "u", state: "merged", checks: null, head: HEAD } });
+  const closed = status({ pr: { number: 3, url: "u", state: "closed", checks: null, head: HEAD } });
 
   assert.ok(!shipActions(merged, CONTEXT).some((a) => a.id === "merge" || a.id === "pr"));
   assert.ok(shipActions(closed, CONTEXT).some((a) => a.id === "pr"));
@@ -131,12 +141,14 @@ test("bar facts list only what is true, and flag being behind", () => {
 });
 
 test("the PR chip joins number, state and non-empty checks", () => {
-  const chip = prChip(status({ pr: { number: 12, url: "u", state: "open", checks: "failing" } }));
+  const chip = prChip(
+    status({ pr: { number: 12, url: "u", state: "open", checks: "failing", head: HEAD } }),
+  );
 
   assert.deepEqual(chip, { text: "PR #12 · open · checks failing", tone: "warn" });
   assert.equal(prChip(status()), null);
   assert.equal(
-    prChip(status({ pr: { number: 1, url: "u", state: null, checks: "none" } }))?.text,
+    prChip(status({ pr: { number: 1, url: "u", state: null, checks: "none", head: null } }))?.text,
     "PR #1",
   );
 });
