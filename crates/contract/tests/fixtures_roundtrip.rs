@@ -28,6 +28,8 @@ mod core_table;
 mod file_table;
 #[path = "fixture-tables/find-fixture-table.rs"]
 mod find_table;
+#[path = "fixture-tables/handoff-fixture-table.rs"]
+mod handoff_table;
 #[path = "fixture-tables/hub-fixture-table.rs"]
 mod hub_table;
 #[path = "fixture-tables/import-fixture-table.rs"]
@@ -96,6 +98,7 @@ fn typed() -> impl Iterator<Item = &'static FixtureCheck> {
         .chain(preview_table::PREVIEW_TYPED)
         .chain(agent_mcp_table::AGENT_MCP_TYPED)
         .chain(share_table::SHARE_TYPED)
+        .chain(handoff_table::HANDOFF_TYPED)
 }
 
 #[test]

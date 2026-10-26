@@ -1,0 +1,16 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "pending": {
+    "from": { "harness": "claude", "model": "opus" },
+    "from_controls": { "permission_mode": "auto", "plan": "on", "effort": "high" },
+    "kind": "switched",
+    "resumes": false
+  },
+  "brief": {
+    "text": "Earlier conversation in this chat with Claude Code, for context.\n\nUser:\nFix the parser.",
+    "tokens": 26,
+    "budget_tokens": 16000,
+    "omitted_turns": 0
+  },
+  "refusal": null
+}

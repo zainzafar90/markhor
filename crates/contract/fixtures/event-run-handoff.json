@@ -1,0 +1,19 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 74,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": "01920000-0000-7000-8000-00000000b002",
+  "command_id": "01920000-0000-7000-8000-00000000d001",
+  "at": "2026-10-26T03:00:01Z",
+  "type": "run.handoff",
+  "data": {
+    "block_id": "handoff:01920000-0000-7000-8000-00000000d001",
+    "agent": "codex",
+    "model": "gpt-5.5",
+    "switch_kind": "switched",
+    "brief_tokens": 11200,
+    "brief_blob_id": "01920000-0000-7000-8000-00000000d101",
+    "mode_note": "Ask (no plan mode on Codex)"
+  }
+}

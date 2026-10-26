@@ -5,6 +5,7 @@ use crate::agent_controls::{PermissionMode, PlanMode};
 use crate::attachment::AttachmentRef;
 use crate::command::CommandStatus;
 use crate::event::{ApprovalStatus, RunEndStatus};
+use crate::handoff::{HandoffFacts, PendingSwitch};
 use crate::harness::Harness;
 use crate::ids::{
     ApprovalId, BlobId, BlockId, CommandId, ConversationId, EnvironmentId, JournalGeneration,
@@ -107,6 +108,11 @@ pub enum BlockKind {
         source_conversation_id: ConversationId,
         source_title: String,
     },
+    /* the agent changed here; the turn below ran on the new one */
+    AgentSwitch {
+        #[serde(flatten)]
+        facts: HandoffFacts,
+    },
 }
 
 fn is_false(value: &bool) -> bool {
@@ -138,6 +144,9 @@ pub struct ConversationSummary {
     /* seq of the last finished or needs-you output; 0: none */
     pub output_seq: u64,
     pub marks: crate::conversation_marks::ConversationMarks,
+    /* picked but not yet run: the next turn starts a fresh session */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending_switch: Option<PendingSwitch>,
     /* the chat whose agent started this one; absent: a person did */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub started_by: Option<crate::ids::ConversationId>,

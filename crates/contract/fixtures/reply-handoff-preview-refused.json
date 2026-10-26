@@ -1,0 +1,11 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "pending": {
+    "from": { "harness": "claude", "model": "opus" },
+    "from_controls": { "permission_mode": "ask", "plan": "off", "effort": "default" },
+    "kind": "started_fresh",
+    "resumes": false
+  },
+  "brief": null,
+  "refusal": "This chat's last message is too long to hand over; trim it first"
+}

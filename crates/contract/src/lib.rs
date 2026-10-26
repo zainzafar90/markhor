@@ -56,6 +56,7 @@ pub mod git;
 pub mod git_action;
 #[path = "git-status.rs"]
 pub mod git_status;
+pub mod handoff;
 pub mod harness;
 pub mod ids;
 #[path = "model-favourites.rs"]

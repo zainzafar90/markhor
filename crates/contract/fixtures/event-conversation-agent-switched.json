@@ -1,0 +1,25 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "journal_generation": 1,
+  "seq": 73,
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "run_id": null,
+  "command_id": null,
+  "at": "2026-10-26T03:00:00Z",
+  "type": "conversation.agent_switched",
+  "data": {
+    "agent": { "harness": "codex", "model": "gpt-5.5" },
+    "controls": { "permission_mode": "ask", "plan": "off", "effort": "default" },
+    "session": {
+      "native_session_id": "8b3e4f50-6c7d-4e8f-a091-2c3d4e5f6071",
+      "resume_session_id": null
+    },
+    "pending": {
+      "from": { "harness": "claude", "model": "opus" },
+      "from_controls": { "permission_mode": "auto", "plan": "on", "effort": "high" },
+      "kind": "switched",
+      "resumes": false,
+      "mode_note": "Ask (no plan mode on Codex)"
+    }
+  }
+}
