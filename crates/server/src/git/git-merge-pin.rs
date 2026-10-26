@@ -26,23 +26,12 @@ pub fn require_seen_number(target: &PrTarget, body: &GitMergeBody) -> Result<(),
     ))
 }
 
-/* checks were read for the seen head */
-pub fn require_seen_head(live_head: &str, body: &GitMergeBody) -> Result<(), OpError> {
-    if live_head == body.head {
-        return Ok(());
-    }
-
-    Err(OpError::rejected(
-        ErrorCode::PrHeadMoved,
-        "the pull request has new commits since you looked. Refresh and check it again.",
-    ))
-}
-
 #[cfg(test)]
 mod tests {
     use zenro_contract::git_status::PrSummary;
 
     use super::*;
+    use crate::pull_request::write_stop::require_head;
 
     fn target(number: u64, head: &str) -> PrTarget {
         PrTarget {
@@ -77,9 +66,9 @@ mod tests {
 
     #[test]
     fn another_head_is_pr_head_moved() {
-        let refused = require_seen_head("b", &body(7, "a")).unwrap_err();
+        let refused = require_head("b", &body(7, "a").head).unwrap_err();
 
         assert_eq!(refused.code(), ErrorCode::PrHeadMoved);
-        assert!(require_seen_head("a", &body(7, "a")).is_ok());
+        assert!(require_head("a", &body(7, "a").head).is_ok());
     }
 }

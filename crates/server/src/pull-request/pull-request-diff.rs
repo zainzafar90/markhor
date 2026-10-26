@@ -71,10 +71,8 @@ impl Collector {
 
     /* a capped last file has a partial patch */
     pub fn finish(mut self, capped: bool) -> DiffRead {
-        if let Some(open) = self.current.as_mut() {
-            if capped {
-                open.mark_partial();
-            }
+        if capped && let Some(open) = self.current.as_mut() {
+            open.mark_partial();
         }
 
         self.close();

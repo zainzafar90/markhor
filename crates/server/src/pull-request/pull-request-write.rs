@@ -15,7 +15,7 @@ use crate::pull_request::write_check::check_write;
 use crate::pull_request::write_drafts::discard_draft;
 use crate::pull_request::write_rerun::{failing_runs, rerun_all};
 use crate::pull_request::write_send::{Target, send};
-use crate::pull_request::write_stop::{WriteStop, head_moved};
+use crate::pull_request::write_stop::{WriteStop, require_head};
 use crate::store::handle::Store;
 
 pub struct Writer<'a> {
@@ -63,9 +63,7 @@ pub async fn write_pr(
     };
     let header = reader.header(request.number, true).await?;
 
-    if header.head_sha != request.head {
-        return Err(head_moved().into());
-    }
+    require_head(&header.head_sha, &request.head)?;
 
     if matches!(request.write, PrWrite::Rerun {}) {
         return rerun(writer, &reader, &header, request).await;
@@ -90,9 +88,7 @@ async fn rerun(
 ) -> Result<PrWriteReply, WriteStop> {
     let checks = reader.checks(request.number, true).await?;
 
-    if checks.checks.head_sha != request.head {
-        return Err(head_moved().into());
-    }
+    require_head(&checks.checks.head_sha, &request.head)?;
 
     let ids = failing_runs(&checks.checks, header)?;
     let (started, result) = rerun_all(writer.scope, &ids).await;
