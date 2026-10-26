@@ -150,6 +150,12 @@ async fn a_chat_folder_read_names_no_root_and_stays_read_only_while_edits_are_of
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
     let (_, _, chat, client) = with_reference(&server).await;
+    let off = client
+        .post("/v1/settings/file-edits", &json!({ "enabled": false }))
+        .await;
+
+    assert_eq!(off.status, 200, "{}", off.body);
+
     let read: FileText = get(&client, chat, "file", "path=README.md").await.json();
     let listed: FolderFiles = get(&client, chat, "files", "").await.json();
 

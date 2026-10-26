@@ -13,6 +13,7 @@ use crate::command::submit::SubmitContext;
 use crate::composer::catalog::CommandCatalog;
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::files::cache::FileCache;
+use crate::files::edits_switch::FileEdits;
 use crate::models::catalog::ModelCatalog;
 use crate::peer::client::PeerClient;
 use crate::project::paths::WorkspaceRoots;
@@ -43,6 +44,7 @@ pub struct App {
     pub push: Arc<PushHub>,
     pub scripts: ScriptRunner,
     pub files: FileCache,
+    pub file_edits: FileEdits,
     pub search_index: IndexStore,
     pub commands: CommandCatalog,
     pub uploads: Uploads,

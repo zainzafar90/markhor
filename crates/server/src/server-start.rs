@@ -21,6 +21,7 @@ use crate::dispatch::active_runs::ActiveRuns;
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::scheduler::{Dispatcher, run_scheduler};
 use crate::files::cache::FileCache;
+use crate::files::edits_switch::FileEdits;
 use crate::http::router::build_router;
 use crate::notes::listen::listen_notes;
 use crate::peer::client::PeerClient;
@@ -98,6 +99,8 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         store: store.clone(),
         dir: attachments.clone(),
     };
+    let file_edits = FileEdits::load(&config.data_dir)
+        .map_err(|error| StartError::DataDir(format!("file edits switch: {error}")))?;
     let app = Arc::new(App {
         store: store.clone(),
         data_dir: config.data_dir.clone(),
@@ -122,6 +125,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         push: push.clone(),
         scripts: scripts.clone(),
         files: FileCache::default(),
+        file_edits,
         search_index: IndexStore::default(),
         commands: CommandCatalog::default(),
         uploads: uploads.clone(),

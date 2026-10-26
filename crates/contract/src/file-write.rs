@@ -31,3 +31,16 @@ pub struct FileSaved {
     pub hash: String,
     pub size: u64,
 }
+
+/* the per-environment Allow file edits switch */
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileEditsSettings {
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FileEditsReply {
+    pub environment_id: EnvironmentId,
+    pub enabled: bool,
+}
