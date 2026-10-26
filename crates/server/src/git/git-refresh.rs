@@ -10,7 +10,7 @@ use crate::git::failure::{Failure, classify};
 use crate::git::pr_read::find_pr;
 use crate::git::remote::{fetch_remote, is_github_remote, push_remote};
 use crate::git::repo::current_branch;
-use crate::git::status::{ReplyParts, status_reply};
+use crate::git::status::{ReplyParts, ResolvedRemote, status_reply};
 use crate::op_error::OpError;
 
 /* fetch and the PR lookup run together, then one local read */
@@ -25,7 +25,7 @@ pub async fn refresh_reply(
         None => None,
     };
     let fetch_remote = match &branch {
-        Some(branch) => fetch_remote(&dir, branch).await?,
+        Some(branch) => fetch_remote(&dir, branch, remote.clone()).await?,
         None => None,
     };
     let (fetch, (pr, pr_unavailable)) = tokio::join!(
@@ -36,6 +36,7 @@ pub async fn refresh_reply(
         fetch,
         pr,
         pr_unavailable,
+        resolved: Some(ResolvedRemote { branch, remote }),
     };
 
     status_reply(environment_id, chat, parts).await

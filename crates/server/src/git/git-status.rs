@@ -33,10 +33,17 @@ pub async fn read_status(dir: &Path) -> Result<StatusFacts, OpError> {
     Ok(parse_status(&output.stdout))
 }
 
+/* a push remote the caller already resolved for this branch */
+pub struct ResolvedRemote {
+    pub branch: Option<String>,
+    pub remote: Option<String>,
+}
+
 pub struct ReplyParts {
     pub fetch: FetchState,
     pub pr: Option<PrSummary>,
     pub pr_unavailable: Option<zenro_contract::git_status::PrUnavailable>,
+    pub resolved: Option<ResolvedRemote>,
 }
 
 /* the bar's data; PR fields come from the caller */
@@ -47,9 +54,10 @@ pub async fn status_reply(
 ) -> Result<GitStatusReply, OpError> {
     let dir = chat.folder();
     let facts = read_status(&dir).await?;
-    let remote = match &facts.branch {
-        Some(branch) => push_remote(&dir, branch).await?,
-        None => None,
+    let remote = match (parts.resolved, &facts.branch) {
+        (Some(known), branch) if &known.branch == branch => known.remote,
+        (_, Some(branch)) => push_remote(&dir, branch).await?,
+        (_, None) => None,
     };
     let default = default_branch(&dir, remote.as_deref()).await?;
     let base_branch = base_of(chat, &facts, default.as_deref());

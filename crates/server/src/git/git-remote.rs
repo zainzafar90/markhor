@@ -31,7 +31,12 @@ pub async fn push_remote(dir: &Path, branch: &str) -> Result<Option<String>, OpE
     }
 }
 
-pub async fn fetch_remote(dir: &Path, branch: &str) -> Result<Option<String>, OpError> {
+/* `pushed` is push_remote for this branch, already resolved */
+pub async fn fetch_remote(
+    dir: &Path,
+    branch: &str,
+    pushed: Option<String>,
+) -> Result<Option<String>, OpError> {
     let tracked = config_value(dir, &format!("branch.{branch}.remote")).await?;
 
     /* "." tracks a local branch; there is nothing to fetch */
@@ -39,7 +44,7 @@ pub async fn fetch_remote(dir: &Path, branch: &str) -> Result<Option<String>, Op
         return Ok(Some(remote));
     }
 
-    push_remote(dir, branch).await
+    Ok(pushed)
 }
 
 /* only GitHub remotes have a PR to ask about */
