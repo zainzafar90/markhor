@@ -16,7 +16,7 @@ export const MAX_QUOTE_CHARS = 2000;
 export const MAX_SEND_CHARS = 200_000;
 export const FULL_MESSAGE = "Send these first";
 
-const INDENT = "   ";
+export const INDENT = "   ";
 
 /* keeps the lines; cuts at the cap */
 export function capQuote(text: string): string {
@@ -110,96 +110,4 @@ export function foldComments(text: string, comments: readonly ReplyComment[]): s
   const block = comments.flatMap(itemLines).join("\n");
 
   return `${body}\n\n${HEADER}\n${block}`;
-}
-
-export type ParsedComments = { body: string; items: ReplyComment[] };
-
-function unquote(line: string): string {
-  return line.startsWith("> ") ? line.slice(2) : line.slice(1);
-}
-
-function unescape(line: string): string {
-  return /^\\[>\\]/.test(line) ? line.slice(1) : line;
-}
-
-function parseSource(line: string): CommentSource | null {
-  const match = /^file ("(?:[^"\\]|\\.)*"):(\d+)(?:-(\d+))?$/.exec(line);
-
-  if (!match?.[1] || !match[2]) {
-    return null;
-  }
-
-  try {
-    const path: unknown = JSON.parse(match[1]);
-    const from = Number(match[2]);
-
-    return typeof path === "string" ? { path, from, to: match[3] ? Number(match[3]) : from } : null;
-  } catch {
-    return null;
-  }
-}
-
-function parseItem(lines: string[], index: number): ReplyComment | null {
-  const [head = "", ...rest] = lines;
-  const label = head.slice(`${index + 1}. `.length);
-
-  if (!label.startsWith(">")) {
-    return null;
-  }
-
-  const body = rest.map((line) => line.slice(INDENT.length));
-  const quote = [unquote(label)];
-  let at = 0;
-
-  while (at < body.length && body[at]?.startsWith(">")) {
-    quote.push(unquote(body[at] ?? ""));
-    at += 1;
-  }
-
-  const source = parseSource(quote[0] ?? "");
-  const comment = body.slice(at).map(unescape).join("\n");
-
-  return {
-    id: `${index}`,
-    quote: (source ? quote.slice(1) : quote).join("\n"),
-    comment,
-    source,
-  };
-}
-
-function splitItems(lines: string[]): string[][] | null {
-  const groups: string[][] = [];
-
-  for (const line of lines) {
-    if (line.startsWith(INDENT)) {
-      groups.at(-1)?.push(line);
-      continue;
-    }
-
-    if (!line.startsWith(`${groups.length + 1}. `)) {
-      return null;
-    }
-
-    groups.push([line]);
-  }
-
-  return groups.length > 0 ? groups : null;
-}
-
-/* null: not our block, so the bubble shows plain text */
-export function parseComments(text: string): ParsedComments | null {
-  const at = text.lastIndexOf(`\n\n${HEADER}\n`);
-
-  if (at < 0) {
-    return null;
-  }
-
-  const groups = splitItems(text.slice(at + HEADER.length + 3).split("\n"));
-  const items = groups?.map((group, index) => parseItem(group, index)) ?? [];
-
-  if (items.length === 0 || items.some((item) => item === null)) {
-    return null;
-  }
-
-  return { body: text.slice(0, at), items: items.filter((item) => item !== null) };
 }
