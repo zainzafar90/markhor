@@ -7,6 +7,7 @@ use zenro_contract::run_end::EndReason;
 
 use crate::approval::expire::expire_run_approvals;
 use crate::command::status::set_status;
+use crate::handoff::start::{on_run_settled, on_run_started};
 use crate::history::block_write::{BlockRow, append_block_text, insert_block, move_block_to_end};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
@@ -14,6 +15,7 @@ use crate::process::record::clear_process;
 use crate::question::expire::expire_run_questions;
 use crate::queue::state::pause_queue;
 use crate::rewind::cut::settle_on_start;
+use crate::run::end_status::end_status_text;
 use crate::run::steer::settle_missed_steers;
 use crate::store::open::EnvironmentMeta;
 
@@ -84,6 +86,8 @@ pub fn record_started(
         "UPDATE conversations SET resume_session_id = ?2 WHERE conversation_id = ?1",
         params![scope.conversation_id.to_string(), native_session_id.0],
     )?;
+    /* before settle_on_start clears the cut */
+    on_run_started(conn, scope.conversation_id, &native_session_id)?;
     settle_on_start(conn, scope.conversation_id)?;
 
     scope.journal(
@@ -187,13 +191,5 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
         }
     }
 
-    Ok(())
-}
-
-pub fn end_status_text(status: RunEndStatus) -> &'static str {
-    match status {
-        RunEndStatus::Completed => "completed",
-        RunEndStatus::Failed => "failed",
-        RunEndStatus::Interrupted => "interrupted",
-    }
+    on_run_settled(conn, scope.conversation_id)
 }

@@ -4,6 +4,8 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::rewind::{RewindReply, RewindRequest, Rewound};
 
 use crate::checkpoint::restore_purpose::RestorePurpose;
+use crate::handoff::rewind::divider_floor;
+use crate::handoff::rewind_apply::on_rewound;
 use crate::op_error::OpError;
 use crate::rewind::cut::{read_cut, write_cut};
 use crate::rewind::hide::hide_from;
@@ -24,14 +26,14 @@ pub fn apply_rewound(
 ) -> Result<(), OpError> {
     let prior = read_cut(conn, chat)?;
 
+    /* the divider folds with its turn */
+    let floor = divider_floor(conn, chat, rewound.drops_run, rewound.from_ordinal)?;
+
     insert_rewind(conn, chat, rewound, prior.as_ref(), at)?;
-    hide_from(
-        conn,
-        chat,
-        &rewound.rewind_id.to_string(),
-        rewound.from_ordinal,
-    )?;
-    write_cut(conn, chat, rewound.cut.as_ref())
+    hide_from(conn, chat, &rewound.rewind_id.to_string(), floor)?;
+    write_cut(conn, chat, rewound.cut.as_ref())?;
+
+    on_rewound(conn, chat, rewound, floor)
 }
 
 pub async fn rewind(
@@ -66,7 +68,8 @@ pub async fn rewind(
         .await;
 
     let cut = match plan_cut(rewinds, &facts).await {
-        CutPlan::Ready(cut) => cut,
+        CutPlan::Ready(cut) => Some(cut),
+        CutPlan::Untouched => None,
         CutPlan::Unavailable(reason) => {
             return Err(OpError::rejected(ErrorCode::Unsupported, reason));
         }
@@ -78,11 +81,12 @@ pub async fn rewind(
     let rewound = Rewound {
         rewind_id: id,
         drops_run: facts.turn.run_id,
-        from_ordinal: facts.turn.ordinal,
+        from_ordinal: facts.floor,
         turns: facts.turns,
         restore_id: files.as_ref().map(|_| id),
         files_restored: files.as_ref().map_or(0, |files| files.len() as u64),
-        cut: Some(cut),
+        cut,
+        agent: facts.switch_back(),
     };
     let settlement = Settlement {
         expected: facts.last_shown,

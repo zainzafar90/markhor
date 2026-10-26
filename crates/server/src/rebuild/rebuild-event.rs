@@ -5,6 +5,8 @@ use zenro_contract::event::{Event, EventEnvelope, ResolveAction};
 use zenro_contract::reconcile::RecoveryNote;
 
 use crate::conversation::marks_row::save_marks;
+use crate::handoff::replay::{replay_handoff_event, reset_agent};
+use crate::handoff::start::{on_run_settled, on_run_started};
 use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::import::write::{adopt_native_id, insert_imported_block, record_import};
 use crate::op_error::OpError;
@@ -76,13 +78,19 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         | Event::UsageLimitsObserved(_)) => {
             replay_chat_workspace(conn, conversation, &envelope.at, event)
         }
+        event @ (Event::ConversationAgentSwitched(_) | Event::RunHandoff(_)) => {
+            replay_handoff_event(conn, &row, event)
+        }
         Event::ConversationCreated {
             title,
             project_id,
             subagents,
             default_model,
+            harness,
+            acp_agent,
             ..
         } => {
+            reset_agent(conn, conversation, harness, acp_agent.as_ref())?;
             set_title(conn, conversation, &title, None)?;
             set_settings(conn, conversation, subagents, &default_model)?;
             set_native_controls(conn, conversation)?;
@@ -138,6 +146,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         } => {
             set_command(conn, &row, CommandStatus::Running, None)?;
             move_block_to_end(conn, conversation, &user_block_id(row.command()?))?;
+            /* before settle_on_start clears the cut */
+            on_run_started(conn, conversation, &native_session_id)?;
             settle_on_start(conn, conversation)?;
             set_conversation(
                 conn,
@@ -147,7 +157,8 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             )
         }
         Event::RunDispatchUnknown { .. } => {
-            set_command(conn, &row, CommandStatus::DispatchUnknown, None)
+            set_command(conn, &row, CommandStatus::DispatchUnknown, None)?;
+            on_run_settled(conn, conversation)
         }
         event @ (Event::RunText { .. }
         | Event::RunReasoning { .. }

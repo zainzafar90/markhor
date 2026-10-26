@@ -14,6 +14,7 @@ use crate::conversation::create::DEFAULT_MODEL;
 use crate::conversation::settings::parse_subagents;
 use crate::journal::append::now;
 use crate::op_error::OpError;
+use crate::queue::ready::READY;
 
 #[derive(Debug, Clone)]
 pub struct Claim {
@@ -30,44 +31,7 @@ pub struct Claim {
     pub controls: TurnControls,
     pub cut: Option<SessionCut>,
     pub acp_agent: Option<AcpAgentId>,
-}
-
-const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
-    AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id
-                    AND a.status IN ('dispatching', 'running'))";
-
-pub struct ReadyChat {
-    pub id: ConversationId,
-    pub folder: String,
-    pub harness: String,
-}
-
-pub fn ready_conversations(conn: &Connection) -> Result<Vec<ReadyChat>, OpError> {
-    let sql = format!(
-        "SELECT DISTINCT q.conversation_id, c.cwd, c.harness FROM command_states q
-         JOIN conversations c ON c.conversation_id = q.conversation_id WHERE {READY}"
-    );
-    let mut statement = conn.prepare_cached(&sql)?;
-    let rows = statement.query_map([], |row| {
-        Ok((
-            row.get::<_, String>(0)?,
-            row.get::<_, String>(1)?,
-            row.get::<_, String>(2)?,
-        ))
-    })?;
-    let mut ready = Vec::new();
-
-    for row in rows {
-        let (id, folder, harness) = row?;
-
-        ready.push(ReadyChat {
-            id: ConversationId(parse_uuid(&id)?),
-            folder,
-            harness,
-        });
-    }
-
-    Ok(ready)
+    pub switching: bool,
 }
 
 /* dispatch step 1: claim and mark dispatching */
@@ -76,10 +40,14 @@ pub fn claim_next(
     conversation_id: ConversationId,
     run_id: RunId,
 ) -> Result<Option<Claim>, OpError> {
+    /* a pick ignores the old agent's cut */
     let sql = format!(
-        "SELECT q.command_id, COALESCE(q.edited_text, r.text), r.snapshot_model, r.cwd,
-                c.native_session_id, c.resume_session_id, c.harness, c.subagents,
-                c.permission_mode, c.plan, c.effort, c.cut, c.acp_agent
+        "SELECT q.command_id, COALESCE(q.edited_text, r.text),
+                CASE WHEN r.harness = c.harness THEN r.snapshot_model ELSE c.default_model END,
+                r.cwd, c.native_session_id, c.resume_session_id, c.harness, c.subagents,
+                c.permission_mode, c.plan, c.effort,
+                CASE WHEN c.pending_switch IS NULL THEN c.cut END, c.acp_agent,
+                c.pending_switch IS NOT NULL
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -100,6 +68,7 @@ pub fn claim_next(
                 [row.get::<_, String>(8)?, row.get(9)?, row.get(10)?],
                 row.get::<_, Option<String>>(11)?,
                 row.get::<_, Option<String>>(12)?,
+                row.get::<_, bool>(13)?,
             ))
         })
         .optional()?;
@@ -116,6 +85,7 @@ pub fn claim_next(
         controls,
         stored_cut,
         acp_agent,
+        switching,
     )) = next
     else {
         return Ok(None);
@@ -134,15 +104,18 @@ pub fn claim_next(
     }
 
     conn.execute(
-        "INSERT INTO run_dispatches (run_id, command_id, native_session_id, resume, dispatched_at, recovery_session_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO run_dispatches (run_id, command_id, native_session_id, resume, dispatched_at,
+             recovery_session_id, harness, acp_agent)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         params![
             run_id.to_string(),
             command_id,
             native_session_id,
             resume,
             now(conn)?,
-            cut.is_none().then_some(&native_session_id)
+            cut.is_none().then_some(&native_session_id),
+            harness,
+            acp_agent
         ],
     )?;
 
@@ -160,6 +133,7 @@ pub fn claim_next(
         controls: parse_controls(controls)?,
         cut,
         acp_agent: stored_acp_agent(acp_agent)?,
+        switching,
     }))
 }
 

@@ -1,4 +1,3 @@
-/* v39; each agent keeps its own native session per chat */
 pub const HANDOFF_DDL: &str = "
 CREATE TABLE chat_sessions (
     conversation_id TEXT NOT NULL REFERENCES conversations (conversation_id) ON DELETE CASCADE,
@@ -17,7 +16,6 @@ ALTER TABLE rewinds ADD COLUMN prior_agent TEXT;
 ALTER TABLE rewinds ADD COLUMN stale_keys TEXT;
 ";
 
-/* a chat's current agent keeps the session it already has */
 pub const HANDOFF_BACKFILL: &str = "
 INSERT INTO chat_sessions (conversation_id, harness, acp_agent, native_session_id, last_ordinal)
 SELECT conversation_id, harness, COALESCE(acp_agent, ''), resume_session_id, next_ordinal - 1

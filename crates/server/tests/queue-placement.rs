@@ -22,6 +22,7 @@ fn label(block: &Block) -> String {
         BlockKind::Compaction { .. } => "compaction".to_owned(),
         BlockKind::Notice { text } => format!("notice:{text}"),
         BlockKind::ForkSeam { .. } => "seam".to_owned(),
+        BlockKind::AgentSwitch { .. } => "switch".to_owned(),
     }
 }
 

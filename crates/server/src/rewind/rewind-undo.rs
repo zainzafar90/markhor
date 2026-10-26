@@ -5,6 +5,7 @@ use zenro_contract::ids::ConversationId;
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::rewind::{RewindStateReply, RewindUndone};
 
+use crate::handoff::rewind_apply::on_undone;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::rewind::cut::write_cut;
@@ -18,6 +19,7 @@ use crate::search::read::ensure_conversation;
 pub fn apply_undone(conn: &Connection, row: &RewindRow) -> Result<(), OpError> {
     unhide(conn, &row.rewind_id.to_string())?;
     write_cut(conn, row.conversation_id, row.prior_cut.as_ref())?;
+    on_undone(conn, row)?;
 
     set_state(conn, row.rewind_id, "undone")
 }

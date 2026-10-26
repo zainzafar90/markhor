@@ -28,7 +28,7 @@ pub async fn preview(
         files_choice(rewinds, chat, facts.turn.run_id)
     );
     let chat_choice = match cut {
-        CutPlan::Ready(_) => ChatChoice::Available,
+        CutPlan::Ready(_) | CutPlan::Untouched => ChatChoice::Available,
         CutPlan::Unavailable(reason) => ChatChoice::Unavailable { reason },
     };
     let files = files?;

@@ -1,0 +1,126 @@
+use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::ids::{ConversationId, NativeSessionId};
+
+use crate::handoff::key::AgentKey;
+use crate::journal::append::{to_i64, to_u64};
+use crate::op_error::OpError;
+
+/* an agent's own native session in one chat */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SessionEntry {
+    pub native_session_id: NativeSessionId,
+    /* the newest ordinal that session has seen */
+    pub last_ordinal: u64,
+    /* it saw a turn that was rewound away */
+    pub stale: bool,
+}
+
+pub fn find_entry(
+    conn: &Connection,
+    chat: ConversationId,
+    key: &AgentKey,
+) -> Result<Option<SessionEntry>, OpError> {
+    let raw: Option<(String, i64, bool)> = conn
+        .query_row(
+            "SELECT native_session_id, last_ordinal, stale FROM chat_sessions
+             WHERE conversation_id = ?1 AND harness = ?2 AND acp_agent = ?3",
+            params![chat.to_string(), key.harness.as_str(), key.acp_column()],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .optional()?;
+
+    raw.map(|(native, last, stale)| {
+        Ok(SessionEntry {
+            native_session_id: NativeSessionId(native),
+            last_ordinal: to_u64(last)?,
+            stale,
+        })
+    })
+    .transpose()
+}
+
+/* the chat's current agent now holds this session */
+pub fn record_started(
+    conn: &Connection,
+    chat: ConversationId,
+    session: &NativeSessionId,
+) -> Result<(), OpError> {
+    conn.execute(
+        "INSERT INTO chat_sessions (conversation_id, harness, acp_agent, native_session_id,
+             last_ordinal, stale)
+         SELECT conversation_id, harness, COALESCE(acp_agent, ''), ?2, next_ordinal - 1, 0
+         FROM conversations WHERE conversation_id = ?1
+         ON CONFLICT (conversation_id, harness, acp_agent) DO UPDATE SET
+             native_session_id = excluded.native_session_id,
+             last_ordinal = excluded.last_ordinal, stale = 0",
+        params![chat.to_string(), session.0],
+    )?;
+
+    Ok(())
+}
+
+/* a finished turn: the current agent has seen everything so far */
+pub fn record_seen(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
+    conn.execute(
+        "UPDATE chat_sessions SET last_ordinal =
+             (SELECT next_ordinal - 1 FROM conversations WHERE conversation_id = ?1)
+         WHERE conversation_id = ?1
+           AND (harness, acp_agent) = (SELECT harness, COALESCE(acp_agent, '')
+                                       FROM conversations WHERE conversation_id = ?1)",
+        params![chat.to_string()],
+    )?;
+
+    Ok(())
+}
+
+/* other agents that saw the rewound turns start fresh next time */
+pub fn mark_stale(
+    conn: &Connection,
+    chat: ConversationId,
+    from_ordinal: u64,
+    keep: &AgentKey,
+) -> Result<Vec<AgentKey>, OpError> {
+    let mut statement = conn.prepare_cached(
+        "UPDATE chat_sessions SET stale = 1
+         WHERE conversation_id = ?1 AND stale = 0 AND last_ordinal >= ?2
+           AND NOT (harness = ?3 AND acp_agent = ?4)
+         RETURNING harness, acp_agent",
+    )?;
+    let rows = statement.query_map(
+        params![
+            chat.to_string(),
+            to_i64(from_ordinal)?,
+            keep.harness.as_str(),
+            keep.acp_column()
+        ],
+        |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+    )?;
+    let mut marked = Vec::new();
+
+    for row in rows {
+        let (harness, acp) = row?;
+
+        marked.push(AgentKey::from_columns(
+            &harness,
+            (!acp.is_empty()).then_some(acp),
+        )?);
+    }
+
+    Ok(marked)
+}
+
+pub fn unmark_stale(
+    conn: &Connection,
+    chat: ConversationId,
+    keys: &[AgentKey],
+) -> Result<(), OpError> {
+    for key in keys {
+        conn.execute(
+            "UPDATE chat_sessions SET stale = 0
+             WHERE conversation_id = ?1 AND harness = ?2 AND acp_agent = ?3",
+            params![chat.to_string(), key.harness.as_str(), key.acp_column()],
+        )?;
+    }
+
+    Ok(())
+}

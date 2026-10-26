@@ -22,7 +22,7 @@ pub fn list_sql() -> String {
         c.permission_mode, c.plan, c.effort, {OUTPUT_SEQ}, {MARK_COLUMNS},
         (SELECT a.parent_conversation_id FROM agent_creations a
          WHERE a.result_id = c.conversation_id AND a.kind = 'chat'),
-        c.acp_agent
+        c.acp_agent, c.pending_switch
      FROM conversations c WHERE (c.archived_at IS NOT NULL) = ?1
      ORDER BY c.last_activity_at DESC"
     )
@@ -58,6 +58,7 @@ pub async fn list_conversations(
                         read_mark_columns(row, 18)?,
                         row.get::<_, Option<String>>(22)?,
                         row.get::<_, Option<String>>(23)?,
+                        row.get::<_, Option<String>>(24)?,
                     ),
                 ))
             })?;
@@ -73,7 +74,7 @@ pub async fn list_conversations(
                     status_columns,
                     (project, worktree, default_model, settings_revision),
                     [mode, plan, effort],
-                    (output_seq, marks, started_by, acp_agent),
+                    (output_seq, marks, started_by, acp_agent, pending),
                 ) = row?;
                 let status = summarize_status(&status_columns.facts(paused_reason.is_some()));
 
@@ -104,6 +105,7 @@ pub async fn list_conversations(
                     archived,
                     output_seq: to_u64(output_seq)?,
                     marks: marks_from_columns(marks)?,
+                    pending_switch: pending.as_deref().map(serde_json::from_str).transpose()?,
                     started_by: started_by
                         .map(|id| parse_uuid(&id).map(ConversationId))
                         .transpose()?,
