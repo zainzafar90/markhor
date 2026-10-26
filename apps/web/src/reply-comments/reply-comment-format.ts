@@ -76,10 +76,19 @@ function commentLines(text: string): string[] {
   return text.split("\n").map((line) => `${INDENT}${/^[>\\]/.test(line) ? "\\" : ""}${line}`);
 }
 
+/* a repo path is untrusted; a line break would escape the item */
+function inertPath(path: string): string {
+  const oneLine = path.replace(/[\p{Cc}\u2028\u2029]/gu, "?");
+
+  return oneLine.startsWith(">") ? `./${oneLine}` : oneLine;
+}
+
 function sourceLabel(source: CommentSource): string {
+  const path = inertPath(source.path);
+
   return source.from === source.to
-    ? `${source.path}:${source.from}`
-    : `${source.path}:${source.from}-${source.to}`;
+    ? `${path}:${source.from}`
+    : `${path}:${source.from}-${source.to}`;
 }
 
 function itemLines(item: ReplyComment, index: number): string[] {
