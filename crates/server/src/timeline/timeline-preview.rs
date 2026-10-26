@@ -11,14 +11,16 @@ use crate::store::handle::Store;
 const PROMPT_CHARS: usize = 160;
 const REPLY_CHARS: usize = 200;
 
-const PROMPT_SQL: &str = "SELECT substr(text, 1, 1000) FROM blocks
-    WHERE conversation_id = ?1 AND ordinal = ?2 AND kind = 'user_text'";
+const PROMPT_SQL: &str = "SELECT substr(b.text, 1, 1000), q.run_id FROM blocks b
+    LEFT JOIN command_states q ON q.command_id = b.command_id
+    WHERE b.conversation_id = ?1 AND b.ordinal = ?2 AND b.kind = 'user_text' AND b.rewind_id IS NULL";
 
 const NEXT_TURN_SQL: &str = "SELECT MIN(ordinal) FROM blocks
     WHERE conversation_id = ?1 AND kind = 'user_text' AND rewind_id IS NULL AND ordinal > ?2";
 
 const REPLY_SQL: &str = "SELECT substr(text, 1, 1000) FROM blocks
     WHERE conversation_id = ?1 AND kind = 'assistant_text' AND ordinal > ?2 AND ordinal < ?3
+      AND rewind_id IS NULL AND run_id IS ?4
     ORDER BY ordinal LIMIT 1";
 
 /* a preview reads as text, not markdown */
@@ -59,8 +61,10 @@ pub async fn read_preview(
 
             ensure_conversation(&tx, conversation_id)?;
 
-            let prompt: String = tx
-                .query_row(PROMPT_SQL, params![chat, at], |row| row.get(0))
+            let (prompt, run): (String, Option<String>) = tx
+                .query_row(PROMPT_SQL, params![chat, at], |row| {
+                    Ok((row.get(0)?, row.get(1)?))
+                })
                 .optional()?
                 .ok_or_else(|| OpError::not_found("no user message at that ordinal"))?;
             let next: Option<i64> =
@@ -68,7 +72,7 @@ pub async fn read_preview(
             let reply: Option<String> = tx
                 .query_row(
                     REPLY_SQL,
-                    params![chat, at, next.unwrap_or(i64::MAX)],
+                    params![chat, at, next.unwrap_or(i64::MAX), run],
                     |row| row.get(0),
                 )
                 .optional()?;

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, type ReactElement } from "react";
+import { useEffect, useSyncExternalStore, type ReactElement } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import { CloseIcon } from "../art/icon.tsx";
@@ -12,11 +12,13 @@ import { CommentTargetContext } from "../reply-comments/comment-target-context.t
 import { DiffFiles } from "./diff-files.tsx";
 import { DiffScopePicker } from "./diff-scope-picker.tsx";
 import { useDiffScope, setDiffScope } from "./diff-scope-store.ts";
-import { resolveScope, shownTurns } from "./diff-scope.ts";
+import { resolveScope, shownTurns, visibleScope } from "./diff-scope.ts";
 import { diffNotices } from "./diff-summary.ts";
 import { TurnScopeBody } from "./turn-scope-body.tsx";
 import { diffQuery } from "./use-diff.ts";
 import { turnListQuery } from "./use-turn-diffs.ts";
+
+const NO_HIDDEN: ReadonlySet<string> = new Set();
 
 function DiffBody(props: { diff: DiffReply }): ReactElement {
   const { diff } = props;
@@ -76,9 +78,27 @@ export function DiffPane(props: {
   const client = useQueryClient();
   const scope = useDiffScope(props.conversationId);
   const turnRows = useQuery(turnListQuery(session, props.conversationId));
-  const turns = shownTurns(turnRows.data?.kind === "ok" ? turnRows.data.turns : []);
+  const blocks = session.sync.peek(props.conversationId)?.blocks;
+  const hidden = useSyncExternalStore(
+    (listener) => blocks?.subscribeRewound(listener) ?? (() => {}),
+    () => blocks?.rewoundIds() ?? NO_HIDDEN,
+  );
+  const hiddenRuns = new Set([...hidden].flatMap((id) => blocks?.get(id)?.run_id ?? []));
+  const turns = shownTurns(turnRows.data?.kind === "ok" ? turnRows.data.turns : [], hiddenRuns);
   const resolved = resolveScope(scope, turns);
   const envKey = session.environment.key;
+
+  useEffect(() => {
+    if (turnRows.data?.kind !== "ok") {
+      return;
+    }
+
+    const next = visibleScope(scope, turns);
+
+    if (next !== scope) {
+      setDiffScope(props.conversationId, next);
+    }
+  }, [scope, turns, turnRows.data, props.conversationId]);
 
   /* patches are cached for this pane's life only */
   useEffect(() => {

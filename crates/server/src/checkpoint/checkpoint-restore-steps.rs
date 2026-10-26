@@ -107,6 +107,8 @@ impl Checkpoints {
             return Err(error);
         }
 
+        barriers.reach(Point::AfterRestore).await;
+
         Ok(row.paths.len() as u64)
     }
 
@@ -144,10 +146,15 @@ impl Checkpoints {
         after: Option<i64>,
     ) -> Result<(), OpError> {
         let id = id.to_owned();
+        let meta = self.inner.store.meta();
 
         self.inner
             .store
-            .write(move |tx| settle_restore(tx, &id, state, after))
+            .write(move |tx| {
+                settle_restore(tx, &id, state, after)?;
+
+                crate::rewind::settlement::settle_rewind(tx, meta, &id, state)
+            })
             .await
     }
 }

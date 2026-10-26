@@ -114,14 +114,15 @@ pub fn claim_next(
     }
 
     conn.execute(
-        "INSERT INTO run_dispatches (run_id, command_id, native_session_id, resume, dispatched_at)
-         VALUES (?1, ?2, ?3, ?4, ?5)",
+        "INSERT INTO run_dispatches (run_id, command_id, native_session_id, resume, dispatched_at, recovery_session_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
         params![
             run_id.to_string(),
             command_id,
             native_session_id,
             resume,
-            now(conn)?
+            now(conn)?,
+            cut.is_none().then_some(&native_session_id)
         ],
     )?;
 

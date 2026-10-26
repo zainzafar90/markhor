@@ -42,6 +42,8 @@ pub mod schema_marks;
 pub mod schema_merge_methods;
 #[path = "store-schema-push.rs"]
 pub mod schema_push;
+#[path = "store-schema-rewind-settlement.rs"]
+pub mod schema_rewind_settlement;
 #[path = "store-schema-rewinds.rs"]
 pub mod schema_rewinds;
 #[path = "store-schema-runs.rs"]

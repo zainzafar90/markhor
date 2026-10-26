@@ -60,6 +60,23 @@ pub fn turn_at(conn: &Connection, chat: ConversationId, block: &BlockId) -> Resu
         .ok_or_else(|| OpError::not_found("that message is not a turn that can be rewound to"))
 }
 
+pub fn require_fork_turn(conn: &Connection, turn: &Turn) -> Result<(), OpError> {
+    let resolved: bool = conn.query_row(
+        "SELECT status IN ('completed', 'failed', 'interrupted') FROM command_states WHERE command_id = ?1",
+        [turn.command_id.to_string()],
+        |row| row.get(0),
+    )?;
+
+    if !resolved {
+        return Err(OpError::rejected(
+            ErrorCode::Unsupported,
+            "Resolve this turn's unknown outcome before forking",
+        ));
+    }
+
+    Ok(())
+}
+
 pub fn previous_turn(
     conn: &Connection,
     chat: ConversationId,

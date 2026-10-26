@@ -8,6 +8,7 @@ use zenro_contract::worktree::{RemoveOutcome, Worktree, WorktreeState};
 use zenro_contract::write::{ArchiveConversation, ArchiveReply};
 
 use crate::conversation::create::chat_event;
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -19,6 +20,7 @@ use crate::worktree::row::{change_state, live_worktree_of};
 pub async fn archive_conversation(
     store: &Store,
     barriers: &Arc<Barriers>,
+    folders: &Arc<FolderLocks>,
     conversation_id: ConversationId,
     body: ArchiveConversation,
 ) -> Result<ArchiveReply, OpError> {
@@ -47,7 +49,16 @@ pub async fn archive_conversation(
         return Ok(reply);
     };
     let removal = if body.remove_worktree {
-        Some(remove_worktree(store, barriers, worktree.worktree_id, Rules::Manual).await)
+        Some(
+            remove_worktree(
+                store,
+                barriers,
+                folders,
+                worktree.worktree_id,
+                Rules::Manual,
+            )
+            .await,
+        )
     } else {
         None
     };

@@ -2,12 +2,14 @@ use uuid::Uuid;
 use zenro_adapter_fake::Barriers;
 use zenro_contract::checkpoint::RestoreSelection;
 use zenro_contract::ids::{ConversationId, RunId};
+use zenro_contract::reply::ErrorCode;
 
 use crate::checkpoint::git::Deadline;
 use crate::checkpoint::restore_guard::{pick, refuse_if_busy, replayed, unavailable};
 use crate::checkpoint::restore_log::{
     RestoreRow, chat_place, find_restore, insert_restore, latest_checkpoint,
 };
+use crate::checkpoint::restore_purpose::RestorePurpose;
 use crate::checkpoint::restore_safety::save_selected;
 use crate::checkpoint::restore_steps::apply;
 use crate::checkpoint::service::Checkpoints;
@@ -25,6 +27,23 @@ impl Checkpoints {
         selected: Vec<RestoreSelection>,
         barriers: &Barriers,
     ) -> Result<u64, OpError> {
+        self.restore_request(
+            chat,
+            RestorePurpose::Files { run, request_id },
+            selected,
+            barriers,
+        )
+        .await
+    }
+
+    pub async fn restore_request(
+        &self,
+        chat: ConversationId,
+        purpose: RestorePurpose,
+        selected: Vec<RestoreSelection>,
+        barriers: &Barriers,
+    ) -> Result<u64, OpError> {
+        let (run, request_id) = purpose.target();
         let id = request_id.to_string();
         let seen = id.clone();
 
@@ -76,7 +95,11 @@ impl Checkpoints {
 
         self.inner
             .store
-            .write(move |tx| insert_restore(tx, &saving, run))
+            .write(move |tx| {
+                insert_restore(tx, &saving, run)?;
+
+                purpose.record(tx)
+            })
             .await?;
         let applied = async {
             apply(&plan.store, &plan.root, wanted, Some(barriers))
@@ -109,11 +132,21 @@ impl Checkpoints {
                 )));
             }
 
-            return Err(unavailable(
-                "the restore failed; files were put back as they were",
-            ));
+            return Err(after_put_back(error));
         }
 
+        barriers
+            .reach(zenro_adapter_fake::Point::AfterRestore)
+            .await;
+
         Ok(paths.len() as u64)
+    }
+}
+
+/* settlement refusals keep their code for the client */
+fn after_put_back(error: OpError) -> OpError {
+    match error.code() {
+        ErrorCode::RewindStale | ErrorCode::RunActive => error,
+        _ => unavailable("the restore failed; files were put back as they were"),
     }
 }

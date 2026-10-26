@@ -110,7 +110,7 @@ export function withLocal(
   const entries: [number, number][] = [];
 
   server.ordinals.forEach((ordinal, block) => {
-    if (ordinal < floor || !local.has(ordinal)) {
+    if (!local.has(ordinal)) {
       entries.push([ordinal, server.counts[block] ?? 0]);
     }
   });

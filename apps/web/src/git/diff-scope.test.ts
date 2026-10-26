@@ -10,7 +10,9 @@ import {
   parseThrough,
   resolveScope,
   scopeValue,
+  shownTurns,
   throughValue,
+  visibleScope,
 } from "./diff-scope.ts";
 
 function turn(number: number, state: TurnSummary["state"] = "ready"): TurnSummary {
@@ -29,6 +31,22 @@ function turn(number: number, state: TurnSummary["state"] = "ready"): TurnSummar
 }
 
 const TURNS = [turn(1), turn(2), turn(3)];
+
+test("a cached latest turn and chat span exclude locally hidden runs", () => {
+  const visible = shownTurns(TURNS, new Set([TURNS[2]?.run_id ?? ""]));
+  const latest = resolveScope({ kind: "latest" }, visible);
+  const chat = resolveScope({ kind: "chat" }, visible);
+
+  assert.equal(latest.kind === "turn" && latest.turn.number, 2);
+  assert.equal(chat.kind === "turn" && chat.chat?.endsAt, 2);
+});
+
+test("rewinding every turn resets the picker to all changes so it remains usable", () => {
+  assert.deepEqual(visibleScope({ kind: "turn", runId: "hidden", through: { kind: "same" } }, []), {
+    kind: "all",
+  });
+  assert.deepEqual(visibleScope({ kind: "latest" }, []), { kind: "all" });
+});
 
 test("all changes stays the working tree against the merge base", () => {
   assert.deepEqual(resolveScope({ kind: "all" }, TURNS), { kind: "all" });

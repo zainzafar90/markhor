@@ -21,6 +21,15 @@ test("a reconnect refreshes everything of that environment only", () => {
   assert.deepEqual(staleKeys("mac", null), [["env", "mac"]]);
 });
 
+test("undoing a rewind refreshes turn diff scopes, patches and timeline previews", () => {
+  const body = event({ type: "conversation.rewind_undone", data: { rewind_id: "r" } });
+  const keys = staleKeys("vps", { ...body, conversation_id: "c1" });
+
+  assert.ok(keys.some((key) => key.join("/") === "env/vps/turn-diffs/c1"));
+  assert.ok(keys.some((key) => key.join("/") === "env/vps/turn-patches/c1"));
+  assert.ok(keys.some((key) => key.join("/") === "env/vps/timeline/c1"));
+});
+
 test("git lists refresh only on git-related events", () => {
   const queued = staleKeys("vps", event({ type: "queue.resumed", data: { reason: "x" } }));
   const ended = staleKeys(

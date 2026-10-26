@@ -49,7 +49,7 @@ pub async fn undo(
         return Ok(undone(true));
     }
 
-    let _hold = rewinds.hold(chat)?;
+    let _hold = rewinds.hold(chat).await?;
 
     require_latest(rewinds, chat, &row).await?;
 
@@ -58,6 +58,8 @@ pub async fn undo(
             .checkpoints
             .undo(chat, rewind_id, &rewinds.barriers)
             .await?;
+
+        return Ok(undone(false));
     }
 
     let stored = row.clone();
