@@ -6,6 +6,7 @@ export type PrComment = {
   author: string;
   bot: boolean;
   body: string;
+  body_cut: boolean;
   created_at: string;
   url: string | null;
 };
@@ -25,6 +26,7 @@ export type PrReview = {
   bot: boolean;
   verdict: PrReviewVerdict;
   body: string;
+  body_cut: boolean;
   submitted_at: string;
 };
 
@@ -43,6 +45,7 @@ export type PrThread = {
   resolved: boolean;
   can_resolve: boolean;
   comments: PrComment[];
+  comments_cut: PrCut;
 };
 
 /* each list reports its own cut */
@@ -50,25 +53,43 @@ export type PrConversation = {
   comments: PrComment[];
   comments_cut: PrCut;
   reviews: PrReview[];
+  reviews_cut: PrCut;
   threads: PrThread[];
   threads_cut: PrCut;
 };
 
 function readComment(value: unknown, path: string): PrComment {
-  const comment = readExact(value, path, ["id", "author", "bot", "body", "created_at", "url"]);
+  const comment = readExact(value, path, [
+    "id",
+    "author",
+    "bot",
+    "body",
+    "body_cut",
+    "created_at",
+    "url",
+  ]);
 
   return {
     id: comment.str("id"),
     author: comment.str("author"),
     bot: comment.bool("bot"),
     body: comment.str("body"),
+    body_cut: comment.bool("body_cut"),
     created_at: comment.str("created_at"),
     url: comment.nullableStr("url"),
   };
 }
 
 function readReview(value: unknown, path: string): PrReview {
-  const review = readExact(value, path, ["id", "author", "bot", "verdict", "body", "submitted_at"]);
+  const review = readExact(value, path, [
+    "id",
+    "author",
+    "bot",
+    "verdict",
+    "body",
+    "body_cut",
+    "submitted_at",
+  ]);
 
   return {
     id: review.str("id"),
@@ -76,6 +97,7 @@ function readReview(value: unknown, path: string): PrReview {
     bot: review.bool("bot"),
     verdict: review.oneOf("verdict", PR_REVIEW_VERDICTS),
     body: review.str("body"),
+    body_cut: review.bool("body_cut"),
     submitted_at: review.str("submitted_at"),
   };
 }
@@ -91,6 +113,7 @@ function readThread(value: unknown, path: string): PrThread {
     "resolved",
     "can_resolve",
     "comments",
+    "comments_cut",
   ]);
 
   return {
@@ -105,6 +128,7 @@ function readThread(value: unknown, path: string): PrThread {
     comments: thread
       .list("comments")
       .map((comment, index) => readComment(comment, `${path}.comments[${index}]`)),
+    comments_cut: readCut(thread.raw("comments_cut"), `${path}.comments_cut`),
   };
 }
 
@@ -113,6 +137,7 @@ export function readPrConversation(value: unknown, path: string): PrConversation
     "comments",
     "comments_cut",
     "reviews",
+    "reviews_cut",
     "threads",
     "threads_cut",
   ]);
@@ -125,6 +150,7 @@ export function readPrConversation(value: unknown, path: string): PrConversation
     reviews: conversation
       .list("reviews")
       .map((review, index) => readReview(review, `${path}.reviews[${index}]`)),
+    reviews_cut: readCut(conversation.raw("reviews_cut"), `${path}.reviews_cut`),
     threads: conversation
       .list("threads")
       .map((thread, index) => readThread(thread, `${path}.threads[${index}]`)),

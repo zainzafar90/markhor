@@ -1,0 +1,73 @@
+use rusqlite::Connection;
+use zenro_contract::event::Event;
+
+use crate::op_error::OpError;
+use crate::rebuild::blocks::{
+    EventRow, approval_block, end_block, notice_block, text_block, tool_call_block,
+    tool_result_block,
+};
+use crate::rebuild::commands::ended_status;
+use crate::rebuild::questions::{answer_question, question_block};
+use crate::rebuild::state::{resolve_approval, set_command};
+
+/* the blocks a run writes while it streams */
+pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Result<(), OpError> {
+    match event {
+        Event::RunText { block_id, text } => {
+            text_block(conn, row, block_id, "assistant_text", &text)
+        }
+        Event::RunReasoning { block_id, text } => {
+            text_block(conn, row, block_id, "reasoning", &text)
+        }
+        Event::RunToolCall(call) => tool_call_block(
+            conn,
+            row,
+            call.tool_id,
+            call.name,
+            call.input_preview,
+            call.input_blob_id,
+        ),
+        Event::RunToolResult(result) => tool_result_block(
+            conn,
+            row,
+            result.tool_id,
+            result.is_error,
+            result.output_preview,
+            result.blob_id,
+        ),
+        Event::RunEnded {
+            status,
+            error,
+            reason,
+        } => {
+            set_command(conn, row, ended_status(status), None)?;
+            end_block(conn, row, status, error, reason)
+        }
+        Event::RunNotice {
+            block_id,
+            kind,
+            text,
+        } => notice_block(conn, row, block_id, kind, text),
+        Event::RunApprovalRequested {
+            approval_id,
+            tool_name,
+            summary,
+        } => approval_block(conn, row, approval_id, tool_name, summary),
+        Event::RunApprovalResolved {
+            approval_id,
+            status,
+        } => resolve_approval(conn, row, approval_id, status),
+        Event::RunQuestionAsked {
+            question_id,
+            questions,
+        } => question_block(conn, row, question_id, questions),
+        Event::RunQuestionAnswered {
+            question_id,
+            status,
+            answers,
+        } => answer_question(conn, row, question_id, status, answers),
+        other => Err(OpError::Persistence(format!(
+            "run replay was handed {other:?}"
+        ))),
+    }
+}

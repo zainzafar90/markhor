@@ -8,6 +8,7 @@ pub struct PrComment {
     pub author: String,
     pub bot: bool,
     pub body: String,
+    pub body_cut: bool,
     pub created_at: String,
     pub url: Option<String>,
 }
@@ -28,6 +29,7 @@ pub struct PrReview {
     pub bot: bool,
     pub verdict: PrReviewVerdict,
     pub body: String,
+    pub body_cut: bool,
     pub submitted_at: String,
 }
 
@@ -51,6 +53,7 @@ pub struct PrThread {
     /* the host decides, not the client */
     pub can_resolve: bool,
     pub comments: Vec<PrComment>,
+    pub comments_cut: PrCut,
 }
 
 /* each list reports its own cut */
@@ -59,6 +62,7 @@ pub struct PrConversation {
     pub comments: Vec<PrComment>,
     pub comments_cut: PrCut,
     pub reviews: Vec<PrReview>,
+    pub reviews_cut: PrCut,
     pub threads: Vec<PrThread>,
     pub threads_cut: PrCut,
 }
