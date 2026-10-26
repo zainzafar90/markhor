@@ -6,10 +6,11 @@ use uuid::Uuid;
 use zenro_adapter_fake::{Barriers, Point};
 use zenro_contract::ids::ConversationId;
 
+use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;
 use crate::checkpoint::git::GitEnv;
 use crate::checkpoint::restore_files::{delete_path, write_blobs};
-use crate::checkpoint::restore_guard::{Wanted, refuse_if_busy, unavailable};
+use crate::checkpoint::restore_guard::{Wanted, refuse_if_busy};
 use crate::checkpoint::restore_log::{
     RestoreRow, chat_place, find_restore, latest_checkpoint, settle_restore,
 };
@@ -82,7 +83,7 @@ impl Checkpoints {
         .await?;
 
         if row.state != "done" || row.after_checkpoint != latest {
-            return Err(unavailable(
+            return Err(checkpoint_unavailable(
                 "a turn started since, so this restore can no longer be undone",
             ));
         }
@@ -123,7 +124,9 @@ impl Checkpoints {
         let deadline = Deadline::after(PUT_BACK_BUDGET);
         let mut found = entries(&bare, &row.safety_tree, &row.paths, deadline)
             .await
-            .map_err(|error| unavailable(&format!("the safety snapshot is unreadable: {error}")))?;
+            .map_err(|error| {
+                checkpoint_unavailable(&format!("the safety snapshot is unreadable: {error}"))
+            })?;
         for (path, entry) in &mut found {
             entry.access_mode = row.safety_modes.get(path).copied();
         }
@@ -136,7 +139,7 @@ impl Checkpoints {
 
         apply(store, root, wanted, barriers)
             .await
-            .map_err(|error| unavailable(&format!("could not put files back: {error}")))
+            .map_err(|error| checkpoint_unavailable(&format!("could not put files back: {error}")))
     }
 
     pub(super) async fn settle(

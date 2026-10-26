@@ -4,8 +4,9 @@ use zenro_contract::checkpoint::RestoreSelection;
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorCode;
 
+use crate::checkpoint::error::checkpoint_unavailable;
 use crate::checkpoint::git::Deadline;
-use crate::checkpoint::restore_guard::{pick, refuse_if_busy, replayed, unavailable};
+use crate::checkpoint::restore_guard::{pick, refuse_if_busy, replayed};
 use crate::checkpoint::restore_log::{
     RestoreRow, chat_place, find_restore, insert_restore, latest_checkpoint,
 };
@@ -77,7 +78,9 @@ impl Checkpoints {
             Deadline::after(SAFETY_BUDGET),
         )
         .await
-        .map_err(|_| unavailable("a safety snapshot could not be taken; nothing was changed"))?;
+        .map_err(|_| {
+            checkpoint_unavailable("a safety snapshot could not be taken; nothing was changed")
+        })?;
 
         pick(&self.plan(chat, run).await?, &selected)?;
         let row = RestoreRow {
@@ -104,7 +107,7 @@ impl Checkpoints {
         let applied = async {
             apply(&plan.store, &plan.root, wanted, Some(barriers))
                 .await
-                .map_err(|error| unavailable(&format!("restore failed: {error}")))?;
+                .map_err(|error| checkpoint_unavailable(&format!("restore failed: {error}")))?;
 
             let latest = self
                 .inner
@@ -127,7 +130,7 @@ impl Checkpoints {
             if let Err(repair) = repaired {
                 self.retain_repair_guard(folder);
 
-                return Err(unavailable(&format!(
+                return Err(checkpoint_unavailable(&format!(
                     "restore incomplete; folder blocked until recovery: {repair}"
                 )));
             }
@@ -147,6 +150,6 @@ impl Checkpoints {
 fn after_put_back(error: OpError) -> OpError {
     match error.code() {
         ErrorCode::RewindStale | ErrorCode::RunActive => error,
-        _ => unavailable("the restore failed; files were put back as they were"),
+        _ => checkpoint_unavailable("the restore failed; files were put back as they were"),
     }
 }
