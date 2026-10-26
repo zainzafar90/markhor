@@ -44,6 +44,7 @@ export function composerKeyDown(
         ctrl: event.ctrlKey,
         meta: event.metaKey,
         composing: event.nativeEvent.isComposing || event.keyCode === IME_KEY_CODE,
+        defaultPrevented: event.defaultPrevented,
       },
       {
         menuOpen: deps.menu.open,

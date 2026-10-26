@@ -1,5 +1,6 @@
 import { listen } from "./voice-mode-hear.ts";
 import { DICTATION_BUSY, IN_COMPOSER, endNotice, problem } from "./voice-mode-notices.ts";
+import { watchPlayback } from "./voice-mode-playback.ts";
 import { onRuns } from "./voice-mode-reply.ts";
 import { halt, keepPending, pause, type Ctx, type Session } from "./voice-mode-session.ts";
 import type { EndReason, VoiceController, VoiceDeps, VoiceState } from "./voice-mode-types.ts";
@@ -12,6 +13,9 @@ function newSession(deps: VoiceDeps, releaseMic: () => void): Session {
     stopWindow: null,
     stopSay: null,
     stopRuns: () => {},
+    stopReading: () => {},
+    waitingForReader: false,
+    closingMic: null,
     releaseMic,
     releaseScreen: deps.hold(),
     watch: null,
@@ -42,8 +46,9 @@ export function createVoiceMode(deps: VoiceDeps): VoiceController {
     }
 
     session = null;
+    s.stopReading();
     keepPending(ctx, s);
-    halt(s);
+    halt(ctx, s);
     s.stopRuns();
     s.releaseScreen();
     s.releaseMic();
@@ -73,6 +78,7 @@ export function createVoiceMode(deps: VoiceDeps): VoiceController {
 
     session = s;
     s.stopRuns = deps.runs.subscribe(() => onRuns(ctx, s));
+    s.stopReading = watchPlayback(ctx, s);
     listen(ctx, s);
   }
 
@@ -83,7 +89,13 @@ export function createVoiceMode(deps: VoiceDeps): VoiceController {
   }
 
   const finishSpeaking = (): void => when(["listening"], (s) => s.take?.finish());
-  const interrupt = (): void => when(["speaking", "preparing"], (s) => listen(ctx, s));
+  const interrupt = (): void =>
+    when(["speaking", "preparing"], (s) => {
+      s.waitingForReader = false;
+      halt(ctx, s);
+      deps.reading.stop();
+      listen(ctx, s);
+    });
   const listenAgain = (): void => when(["paused"], (s) => listen(ctx, s));
   const edit = (): void =>
     when(["confirming"], (s) => {

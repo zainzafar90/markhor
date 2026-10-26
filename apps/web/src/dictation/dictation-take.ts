@@ -4,6 +4,8 @@ export const COUNTDOWN_MS = 15_000;
 export const SILENCE_MS = 10_000;
 /* no final result: keep last partial */
 export const STOP_GRACE_MS = 3_000;
+/* permission prompts refocus within this */
+export const AWAY_GRACE_MS = 1_000;
 /* at most 8 renders a second while listening */
 export const TICK_MS = 125;
 
@@ -18,7 +20,6 @@ export function releaseOutcome(input: {
   source: PressSource;
   heldMs: number;
   heard: boolean;
-  listening: boolean;
 }): ReleaseOutcome {
   const tapped = input.heldMs < TAP_MS;
 
@@ -26,7 +27,7 @@ export function releaseOutcome(input: {
     return "cancel-hint";
   }
 
-  if (!input.listening || (input.source === "pointer" && tapped)) {
+  if (input.source === "pointer" && tapped) {
     return "keep";
   }
 

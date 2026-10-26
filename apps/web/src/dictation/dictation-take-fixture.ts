@@ -69,7 +69,9 @@ export type Rig = {
   changes(): number;
 };
 
-export function rig(options: { notice?: Notice | null; recognizer?: boolean } = {}): Rig {
+export function rig(
+  options: { notice?: Notice | null; recognizer?: boolean; foreground?: () => boolean } = {},
+): Rig {
   const clock = fakeClock();
   const calls: string[] = [];
   const delivered: { text: string; context: string }[] = [];
@@ -77,7 +79,7 @@ export function rig(options: { notice?: Notice | null; recognizer?: boolean } = 
   let changes = 0;
   const handle: TakeHandle = {
     stop: () => void calls.push("stop"),
-    cancel: () => void calls.push("cancel"),
+    cancel: () => (calls.push("cancel"), Promise.resolve(true)),
   };
   const recognizer: Recognizer = {
     kind: "desktop",
@@ -96,6 +98,7 @@ export function rig(options: { notice?: Notice | null; recognizer?: boolean } = 
       delivered.push(done);
       return options.notice ?? null;
     },
+    foreground: options.foreground ?? (() => true),
     ...clock,
   });
 

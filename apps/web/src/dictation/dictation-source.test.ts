@@ -14,7 +14,11 @@ const shell: ShellDictation = {
   subscribe: () => () => {},
 };
 
-const mock: Recognizer = { kind: "mock", levels: true, start: () => ({ stop() {}, cancel() {} }) };
+const mock: Recognizer = {
+  kind: "mock",
+  levels: true,
+  start: () => ({ stop() {}, cancel: () => Promise.resolve(true) }),
+};
 
 /* never started here; only its presence matters */
 const make = (): never => {

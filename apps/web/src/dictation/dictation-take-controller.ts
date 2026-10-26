@@ -5,7 +5,9 @@ import {
   newRun,
   nextListeningView,
   outcomeAt,
+  retainHandle,
   settledNote,
+  strandedAt,
   verdictAt,
   type Run,
 } from "./dictation-take-run.ts";
@@ -28,10 +30,7 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     r.stopTick?.();
     r.stopGrace?.();
 
-    if (run === r) {
-      run = null;
-    }
-
+    run = run === r ? null : run;
     set({ view: IDLE.view, notice });
   }
 
@@ -79,7 +78,9 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
   function tick(r: Run<C>): void {
     const verdict = run === r ? verdictAt(r, deps.now()) : "continue";
 
-    if (verdict === "silence-cancel") {
+    if (run === r && strandedAt(r, deps.now(), deps.foreground)) {
+      abort(r, null);
+    } else if (verdict === "silence-cancel") {
       abort(r, NO_SPEECH);
     } else if (verdict === "continue") {
       publish(r);
@@ -134,19 +135,15 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
       return;
     }
 
-    const r = newRun({
-      context: deps.begin(),
-      kind: recognizer.kind,
-      mode,
-      holding: source,
-      now: deps.now(),
-    });
+    const context = deps.begin();
+    const r = newRun({ context, kind: recognizer.kind, mode, holding: source, now: deps.now() });
 
     run = r;
     set({ view: { phase: "starting" }, notice: null });
 
     try {
-      r.handle = recognizer.start({ language: deps.language() }, (event) => onEvent(r, event));
+      const handle = recognizer.start({ language: deps.language() }, (event) => onEvent(r, event));
+      retainHandle(r, handle, run === r);
     } catch (error) {
       console.warn("zenro: dictation did not start", error);
       end(r, { kind: "error", text: "Dictation could not start", action: null });
@@ -190,9 +187,11 @@ export function createTakeController<C>(deps: TakeDeps<C>): TakeController {
     },
     press,
     release,
+    cancelHold: (source) => run && run.holding === source && stopRun(run),
     toggle: () => (run === null ? begin(null, "toggle") : stopRun(run)),
-    /* a permission prompt blurs the window; wait it out */
-    stop: () => run && run.listeningAt !== null && stopRun(run),
+    /* permission prompts may blur the window */
+    stop: () => run && (run.listeningAt === null ? void (run.away = true) : stopRun(run)),
+    hide: () => run && stopRun(run),
     cancel: () => run && abort(run, null),
     dismiss: () => set({ notice: null }),
     dispose: () => run && stopRun(run),

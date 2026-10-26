@@ -67,7 +67,10 @@ export function mockRecognizer(
             FINAL_MS,
           );
         },
-        cancel: clear,
+        cancel() {
+          clear();
+          return Promise.resolve(true);
+        },
       };
     },
   };

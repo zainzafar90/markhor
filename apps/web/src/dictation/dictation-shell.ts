@@ -17,6 +17,18 @@ export type ShellDictation = {
   subscribe(listener: (event: unknown) => void): () => void;
 };
 
+const closingTakes = new WeakMap<ShellDictation, Promise<boolean>>();
+
+async function cancelShell(shell: ShellDictation): Promise<boolean> {
+  try {
+    await shell.cancel();
+    return true;
+  } catch (error) {
+    console.warn("zenro: dictation cancel", error);
+    return false;
+  }
+}
+
 export function shellDictation(): ShellDictation | null {
   return shellPart<ShellDictation>("dictation", [
     "start",
@@ -75,15 +87,19 @@ export function shellRecognizer(shell: ShellDictation): Recognizer {
     levels: true,
     start(options, emit): TakeHandle {
       let ended = false;
+      let launched = false;
+      let closing: Promise<boolean> | null = null;
+      let unsubscribe: (() => void) | null = null;
+      const previous = closingTakes.get(shell);
       const finish = (): void => {
         ended = true;
-        unsubscribe();
+        unsubscribe?.();
       };
       const report = (error: unknown): void => {
         finish();
         emit(failed(readFailure(error)));
       };
-      const unsubscribe = shell.subscribe((raw) => {
+      const onEvent = (raw: unknown): void => {
         if (ended) {
           return;
         }
@@ -95,9 +111,32 @@ export function shellRecognizer(shell: ShellDictation): Recognizer {
         }
 
         emit(event);
-      });
+      };
 
-      shell.start(options.language).catch(report);
+      const launch = (): Promise<void> => {
+        if (ended) {
+          return Promise.resolve();
+        }
+
+        launched = true;
+        unsubscribe = shell.subscribe(onEvent);
+        return shell.start(options.language);
+      };
+      const starting = previous
+        ? previous.then((closed) => {
+            if (!closed) {
+              throw new Error("The previous microphone take could not close");
+            }
+
+            return launch();
+          })
+        : launch();
+
+      starting.catch((error: unknown) => {
+        if (!ended) {
+          report(error);
+        }
+      });
 
       return {
         stop() {
@@ -106,12 +145,30 @@ export function shellRecognizer(shell: ShellDictation): Recognizer {
           }
         },
         cancel() {
-          if (!ended) {
-            finish();
-            shell
-              .cancel()
-              .catch((error: unknown) => console.warn("zenro: dictation cancel", error));
+          if (ended) {
+            return closing ?? Promise.resolve(true);
           }
+
+          finish();
+
+          if (!launched) {
+            closing = previous ?? Promise.resolve(true);
+            return closing;
+          }
+
+          closing = starting.then(
+            () => cancelShell(shell),
+            () => cancelShell(shell),
+          );
+          const pending = closing;
+
+          closingTakes.set(shell, pending);
+          pending.then(() => {
+            if (closingTakes.get(shell) === pending) {
+              closingTakes.delete(shell);
+            }
+          });
+          return pending;
         },
       };
     },
