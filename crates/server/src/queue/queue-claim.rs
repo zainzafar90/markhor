@@ -33,7 +33,6 @@ const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
     AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id
                     AND a.status IN ('dispatching', 'running'))";
 
-/* the folder a git action may hold, the harness an update may hold */
 pub struct ReadyChat {
     pub id: ConversationId,
     pub folder: String,

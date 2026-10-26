@@ -8,12 +8,11 @@ use crate::mcp::sessions::{McpScope, McpSessions};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 
-/* OpenCode shares one server across chats, so no token can name a chat; pi's bridge is unbuilt */
+/* OpenCode shares one server; no per-chat token */
 pub fn harness_takes_tools(harness: Harness) -> bool {
     matches!(harness, Harness::Claude | Harness::Codex | Harness::Fake)
 }
 
-/* the chat's project, when a person turned agent tools on for it */
 pub fn tools_project(
     conn: &Connection,
     conversation_id: ConversationId,
@@ -31,7 +30,6 @@ pub fn tools_project(
     project.map(|id| parse_uuid(&id).map(ProjectId)).transpose()
 }
 
-/* off: only the origin marker; no token is made */
 pub async fn turn_spawn(
     sessions: &McpSessions,
     store: &Store,

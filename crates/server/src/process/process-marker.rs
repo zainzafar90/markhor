@@ -35,7 +35,7 @@ fn lstart(seconds: u64) -> Result<String, String> {
         return Err(format!("cannot convert start time {seconds}"));
     }
 
-    /* SAFETY: the buffer length is passed; the format is NUL-terminated */
+    /* SAFETY: length passed; format NUL-terminated */
     let written =
         unsafe { libc::strftime(text.as_mut_ptr().cast(), text.len(), c"%c".as_ptr(), &local) };
 

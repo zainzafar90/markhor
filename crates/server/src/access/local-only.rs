@@ -4,7 +4,6 @@ use crate::server_app::App;
 #[derive(Debug, PartialEq, Eq)]
 pub struct PublicBind;
 
-/* terminals and previews are for loopback or private binds only */
 pub fn local_only_gate(app: &App) -> Result<(), PublicBind> {
     match app.local_only {
         true => Ok(()),

@@ -8,7 +8,7 @@ use crate::process::stop::{end_group, group_alive, signal_group};
 
 const PS_DEADLINE: Duration = Duration::from_secs(2);
 
-/* a name from openpty, never one a client chose */
+/* name from openpty, never client-chosen */
 fn plain_tty(name: &str) -> bool {
     let allowed = |c: char| c.is_ascii_alphanumeric() || c == '/';
 
@@ -25,7 +25,6 @@ fn ps_groups(tty: &str) -> StdCommand {
     command
 }
 
-/* job control puts background jobs in groups of their own */
 pub async fn attached_groups(tty: &str) -> Result<Vec<u32>, String> {
     if !plain_tty(tty) {
         return Err(format!("{tty:.32} is not a terminal name"));
@@ -43,7 +42,6 @@ pub async fn attached_groups(tty: &str) -> Result<Vec<u32>, String> {
     Ok(parse_groups(&output.stdout))
 }
 
-/* group ids from ps, minus ours and the system's */
 fn parse_groups(stdout: &[u8]) -> Vec<u32> {
     /* SAFETY: reads our own group */
     let ours = unsafe { libc::getpgrp() };
@@ -59,7 +57,7 @@ fn parse_groups(stdout: &[u8]) -> Vec<u32> {
     groups
 }
 
-/* for Drop: no runtime may be left to run the async one */
+/* Drop has no runtime */
 pub fn attached_groups_now(tty: &str) -> Result<Vec<u32>, String> {
     if !plain_tty(tty) {
         return Err(format!("{tty:.32} is not a terminal name"));
@@ -72,7 +70,6 @@ pub fn attached_groups_now(tty: &str) -> Result<Vec<u32>, String> {
     Ok(parse_groups(&output.stdout))
 }
 
-/* hang up, then TERM, a grace and KILL, every group on the terminal */
 pub async fn end_terminal(group: u32, tty: &str) -> Result<(), String> {
     let mut groups = attached_groups(tty).await.unwrap_or_else(|error| {
         tracing::warn!(group, %error, "terminal jobs not listed; ending the shell group only");
@@ -90,7 +87,7 @@ pub async fn end_terminal(group: u32, tty: &str) -> Result<(), String> {
         .collect::<Result<(), String>>()
 }
 
-/* a group left holding zombies answers EPERM: it is gone */
+/* zombies make EPERM mean gone */
 async fn end_one(group: u32) -> Result<(), String> {
     let pgid = libc::pid_t::try_from(group).map_err(|error| error.to_string())?;
     let ended = match signal_group(pgid, libc::SIGHUP) {

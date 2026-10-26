@@ -11,7 +11,7 @@ use crate::op_error::OpError;
 const ONE_FOLDER: &str =
     "same_folder works only while this chat and the child both ask before acting";
 
-/* the parent's mode is the ceiling; a child never starts above it */
+/* the parent's mode is the ceiling */
 pub fn child_mode(harness: Harness, parent: PermissionMode) -> Result<PermissionMode, OpError> {
     let controls = agent_controls(harness);
 

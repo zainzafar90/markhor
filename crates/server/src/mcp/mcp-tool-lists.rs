@@ -67,7 +67,6 @@ fn chats_of(conn: &Connection, project: ProjectId) -> Result<Vec<Value>, OpError
     Ok(chats)
 }
 
-/* ready agents only, with the models their last probe saw */
 pub async fn list_agents(app: &App, scope: McpScope) -> McpResult<ToolOutput> {
     let views = app.agent_cli.list(false).await?;
     let ready: Vec<_> = views

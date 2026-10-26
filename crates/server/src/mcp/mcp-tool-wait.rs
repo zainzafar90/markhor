@@ -29,7 +29,6 @@ struct Args {
     timeout_seconds: Option<u64>,
 }
 
-/* sleeps on the journal head: no polling, no CPU while it waits */
 pub async fn wait_for_turn(app: &App, scope: McpScope, args: Value) -> McpResult<ToolOutput> {
     let args: Args = parse_args(args)?;
     let chat = parse_chat(&args.chat_id)?;
@@ -43,7 +42,7 @@ pub async fn wait_for_turn(app: &App, scope: McpScope, args: Value) -> McpResult
     let mut head = app.store.subscribe_head();
 
     loop {
-        /* mark seen before reading, so a write in between wakes us */
+        /* mark seen first, or a write is missed */
         let mut seen = *head.borrow_and_update();
         let state = look(app, scope, chat).await?;
 
@@ -64,7 +63,7 @@ pub async fn wait_for_turn(app: &App, scope: McpScope, args: Value) -> McpResult
     }
 }
 
-/* false: deadline; true: a new event on either chat */
+/* false: deadline; true: new event */
 async fn news(
     app: &App,
     scope: McpScope,

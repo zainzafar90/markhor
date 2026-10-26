@@ -3,7 +3,6 @@ pub enum Capability {
     Terminal,
 }
 
-/* what a paired device may use; the host token has all */
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Capabilities {
     terminal: bool,

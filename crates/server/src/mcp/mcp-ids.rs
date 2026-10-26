@@ -3,7 +3,7 @@ use zenro_contract::ids::{CommandId, ConversationId, ScheduleTaskId};
 
 use crate::command::derived_id::uuid_from_digest;
 
-/* same caller, same key: same id, so a retry replays */
+/* same key, same id: retries replay */
 fn derive(purpose: &str, parent: ConversationId, parts: &[&str]) -> Uuid {
     let lengths: Vec<[u8; 8]> = parts
         .iter()

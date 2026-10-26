@@ -1,6 +1,5 @@
 use std::ffi::OsString;
 
-/* what the server decides; the client sends none of it */
 pub struct EnvSpec {
     pub project_root: String,
     pub folder: String,

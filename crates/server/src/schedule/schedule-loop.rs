@@ -17,7 +17,7 @@ const MAX_SLEEP_SECONDS: i64 = 60;
 const BATCH: u32 = 20;
 const RETRY_PAUSE: Duration = Duration::from_secs(5);
 
-/* whole seconds ahead, trimmed to land just after the second turns */
+/* land just after the second turns */
 fn until_boundary(seconds: u64) -> Result<Duration, OpError> {
     if seconds == 0 {
         return Ok(Duration::ZERO);
@@ -114,7 +114,7 @@ async fn tick(app: &Arc<App>) -> Result<Wait, OpError> {
         return Ok(Wait::Until(RETRY_PAUSE));
     }
 
-    /* a claim moves next_due_at, so only a pass that fired rereads */
+    /* a claim moves next_due_at */
     let next = match fired {
         true => app.store.read(|conn| next_wakeup(conn)).await?,
         false => idle_next,
