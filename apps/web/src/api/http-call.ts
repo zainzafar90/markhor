@@ -34,6 +34,26 @@ export function chatPath(conversationId: string, tail: string): string {
   return `/v1/conversations/${encodeURIComponent(conversationId)}/${tail}`;
 }
 
+/* one project's route; the id is escaped here */
+export function projectPath(projectId: string, tail: string): string {
+  return `/v1/projects/${encodeURIComponent(projectId)}/${tail}`;
+}
+
+/* "?a=b" for the set entries, "" when none are */
+export function queryString(entries: Record<string, string | null>): string {
+  const params = new URLSearchParams();
+
+  for (const [name, value] of Object.entries(entries)) {
+    if (value !== null) {
+      params.set(name, value);
+    }
+  }
+
+  const text = params.toString();
+
+  return text === "" ? "" : `?${text}`;
+}
+
 function retryAfterMs(response: Response): number | null {
   const seconds = Number(response.headers.get("Retry-After"));
 

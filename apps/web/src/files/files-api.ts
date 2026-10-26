@@ -1,4 +1,4 @@
-import { chatPath, json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, queryString, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { readFileImage } from "../contract/file-image-contract.ts";
 import {
@@ -23,26 +23,12 @@ export type FilesApi = {
   readImage(conversationId: string, path: string, rootId?: RootId): Promise<ApiResult<LoadedImage>>;
 };
 
-function query(entries: Record<string, string | null>): string {
-  const params = new URLSearchParams();
-
-  for (const [name, value] of Object.entries(entries)) {
-    if (value !== null) {
-      params.set(name, value);
-    }
-  }
-
-  const text = params.toString();
-
-  return text === "" ? "" : `?${text}`;
-}
-
 export function createHttpFilesApi(call: HttpCall): FilesApi {
   return {
     listFiles: (conversationId, options) =>
       call(
         "GET",
-        `${chatPath(conversationId, "files")}${query({
+        `${chatPath(conversationId, "files")}${queryString({
           root_id: options?.rootId ?? null,
           fresh: options?.fresh ? "true" : null,
         })}`,
@@ -51,13 +37,13 @@ export function createHttpFilesApi(call: HttpCall): FilesApi {
     readFile: (conversationId, path, rootId) =>
       call(
         "GET",
-        `${chatPath(conversationId, "file")}${query({ path, root_id: rootId ?? null })}`,
+        `${chatPath(conversationId, "file")}${queryString({ path, root_id: rootId ?? null })}`,
         json(readFileText),
       ),
     readImage: async (conversationId, path, rootId) => {
       const result = await call(
         "GET",
-        `${chatPath(conversationId, "image")}${query({ path, root_id: rootId ?? null })}`,
+        `${chatPath(conversationId, "image")}${queryString({ path, root_id: rootId ?? null })}`,
         json(readFileImage),
       );
 

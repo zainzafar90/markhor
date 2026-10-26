@@ -1,10 +1,12 @@
 import type { RootId } from "../contract/folder-files-contract.ts";
-import { envRootKey } from "../environments/env-query-keys.ts";
+import { chatKey } from "../environments/env-query-keys.ts";
 import type { ListOptions } from "./files-api.ts";
+
+const listingFamily = chatKey("files");
 
 /* palette and links share the chat folder key */
 export function listingKey(envKey: string, conversationId: string, rootId: RootId): unknown[] {
-  const key = [...envRootKey(envKey), "files", conversationId];
+  const key = [...listingFamily(envKey, conversationId)];
 
   return rootId === null ? key : [...key, rootId];
 }

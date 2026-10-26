@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../api/http-call.ts";
+import { json, projectPath, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import {
   readPrDraftList,
@@ -34,7 +34,7 @@ export type PrWriteApi = {
 };
 
 function prPath(projectId: string, tail: string): string {
-  return `/v1/projects/${encodeURIComponent(projectId)}/prs${tail}`;
+  return projectPath(projectId, `prs${tail}`);
 }
 
 export function createHttpPrWriteApi(call: HttpCall): PrWriteApi {
