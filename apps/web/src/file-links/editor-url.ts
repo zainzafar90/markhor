@@ -51,6 +51,11 @@ export function editorUrl(input: {
     return refused("the path leaves the chat folder");
   }
 
+  /* editors read a trailing :N as position */
+  if (ref.path.includes(":")) {
+    return refused("the name has a colon, which an editor reads as a position");
+  }
+
   if (site.kind === "remote" && !SSH_HOST.test(site.host)) {
     return refused("the SSH host is not valid");
   }

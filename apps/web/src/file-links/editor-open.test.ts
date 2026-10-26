@@ -113,6 +113,16 @@ test("an unusable ssh host is refused, not passed to the editor", async () => {
   assert.match(message ?? "", /SSH host/);
 });
 
+test("a real file named jump:1 never reaches an editor that would open jump", async () => {
+  const jump: FileRef = { path: "jump:1", line: null, endLine: null, column: null };
+  const { input, opened, reads } = setup({ ref: jump });
+  const message = await openFileInEditor(input);
+
+  assert.deepEqual(reads, ["jump:1"]);
+  assert.deepEqual(opened, []);
+  assert.match(message ?? "", /colon/);
+});
+
 test("before the file list loads there is no folder to build a url from", async () => {
   const { input, opened } = setup({ root: null });
 
