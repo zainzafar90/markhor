@@ -43,3 +43,11 @@ export function pickRecognizer(settings: { browserSpeech: boolean }): Recognizer
     settings,
   );
 }
+
+/* voice mode: the opted-in browser recognizer is allowed on a phone too */
+export function pickVoiceRecognizer(settings: { browserSpeech: boolean }): Recognizer | null {
+  return chooseRecognizer(
+    { injected, shell: shellDictation(), browser: browserMaker(), touchOnly: false },
+    settings,
+  );
+}

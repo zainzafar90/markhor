@@ -10,6 +10,7 @@ import {
 import type { ComposerText } from "../composer/use-composer-text.ts";
 import type { Combo } from "../shortcuts/shortcut-combo.ts";
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
+import { micClaims } from "../voice/voice-mode-mic.ts";
 import { newTake } from "./dictation-composer-take.ts";
 import { holdKeyAction } from "./dictation-hold-key.ts";
 import type { Recognizer } from "./dictation-recognizer.ts";
@@ -25,6 +26,8 @@ export type Dictation = {
   controller: TakeController;
   combo: Combo | null;
   showMic: boolean;
+  /* voice mode holds the microphone */
+  voiceHasMic: boolean;
 };
 
 /* bound keys in the box start a take */
@@ -68,6 +71,8 @@ export function useDictation(draft: ComposerText, conversationId: string): Dicta
   );
   const [{ controller, attach }] = useState(newTake);
   const state = useSyncExternalStore(controller.subscribe, controller.get);
+  const voiceHasMic = useSyncExternalStore(micClaims.subscribe, micClaims.owner) === "voice";
+  const taking = state.view.phase !== "idle";
 
   useLayoutEffect(() =>
     attach({
@@ -83,8 +88,9 @@ export function useDictation(draft: ComposerText, conversationId: string): Dicta
     }),
   );
   useEffect(() => () => controller.dispose(), [controller]);
-  useHoldKey(controller, combo, draft.input, recognizer !== null);
+  useEffect(() => (taking ? (micClaims.claim("dictation") ?? undefined) : undefined), [taking]);
+  useHoldKey(controller, combo, draft.input, recognizer !== null && !voiceHasMic);
   useTakeWindowKeys(controller, combo, state.view.phase !== "idle");
 
-  return { recognizer, state, controller, combo, showMic: settings.showMic };
+  return { recognizer, state, controller, combo, showMic: settings.showMic, voiceHasMic };
 }
