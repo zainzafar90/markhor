@@ -35,7 +35,10 @@ fn a_failed_call_without_an_exit_code_says_failed() {
 #[test]
 fn a_path_inside_the_chat_folder_is_shown_relative() {
     assert_eq!(
-        line("Edit", r#"{"file_path":"/work/app/src/queue.rs","old":"x"}"#),
+        line(
+            "Edit",
+            r#"{"file_path":"/work/app/src/queue.rs","old":"x"}"#
+        ),
         "Edited src/queue.rs"
     );
 }
