@@ -61,9 +61,8 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
         Err(error) => {
             tracing::error!(%error, "cannot read the device list");
 
-            return ApiError::new(
-                Some(app.environment_id()),
-                ErrorCode::PersistenceFailed,
+            return ApiError::persistence(
+                app.environment_id(),
                 "cannot check this device right now; retry",
             )
             .into_response();
@@ -78,14 +77,12 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
     {
         tracing::warn!(path = %request.uri().path(), retry_after_secs, "rate limited a mutation");
 
-        let mut error = ApiError::new(
-            Some(app.environment_id()),
-            ErrorCode::RateLimited,
+        return ApiError::rate_limited(
+            app.environment_id(),
             "too many requests; nothing was stored",
-        );
-        error.retry_after_secs = Some(retry_after_secs);
-
-        return error.into_response();
+            retry_after_secs,
+        )
+        .into_response();
     }
 
     let owner = match &caller {

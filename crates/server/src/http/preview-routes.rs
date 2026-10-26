@@ -50,11 +50,7 @@ pub(super) fn off(env: EnvironmentId) -> ApiError {
 fn scan_failed(env: EnvironmentId, error: &str) -> ApiError {
     tracing::warn!(%error, "preview scan failed");
 
-    ApiError::new(
-        Some(env),
-        ErrorCode::PersistenceFailed,
-        "cannot look for dev servers right now; retry",
-    )
+    ApiError::persistence(env, "cannot look for dev servers right now; retry")
 }
 
 async fn get_servers(
@@ -108,11 +104,7 @@ fn open_error(env: EnvironmentId, error: OpenError) -> ApiError {
         OpenError::Failed(reason) => {
             tracing::error!(%reason, "cannot open a preview slot");
 
-            ApiError::new(
-                Some(env),
-                ErrorCode::PersistenceFailed,
-                "the preview could not start; retry",
-            )
+            ApiError::persistence(env, "the preview could not start; retry")
         }
     }
 }
