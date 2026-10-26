@@ -1,0 +1,38 @@
+use std::sync::Arc;
+
+use axum::Router;
+
+use crate::http::agent_cli_routes::agent_cli_router;
+use crate::http::checkpoint_routes::checkpoint_router;
+use crate::http::fan_out_routes::fan_out_router;
+use crate::http::file_routes::file_router;
+use crate::http::git_routes::git_router;
+use crate::http::preview_routes::preview_router;
+use crate::http::project_search_routes::project_search_router;
+use crate::http::pull_request_routes::pull_request_router;
+use crate::http::pull_request_write_routes::pull_request_write_router;
+use crate::http::push_routes::push_router;
+use crate::http::rewind_routes::rewind_router;
+use crate::http::schedule_routes::schedule_router;
+use crate::http::terminal_routes::terminal_router;
+use crate::http::turn_diff_routes::turn_diff_router;
+use crate::server_app::App;
+
+/* a new feature lane adds one merge line here */
+pub fn feature_router() -> Router<Arc<App>> {
+    Router::new()
+        .merge(git_router())
+        .merge(pull_request_router())
+        .merge(pull_request_write_router())
+        .merge(checkpoint_router())
+        .merge(rewind_router())
+        .merge(turn_diff_router())
+        .merge(schedule_router())
+        .merge(fan_out_router())
+        .merge(file_router())
+        .merge(project_search_router())
+        .merge(push_router())
+        .merge(terminal_router())
+        .merge(agent_cli_router())
+        .merge(preview_router())
+}

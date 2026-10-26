@@ -1,27 +1,6 @@
 use std::time::Duration;
 
-/* reachable through the hub; browse and add-from-disk stay local */
-const FORWARDED: &[&str] = &[
-    "environment",
-    "conversations",
-    "chat-groups",
-    "commands",
-    "approvals",
-    "questions",
-    "projects",
-    "worktrees",
-    "blobs",
-    "attachments",
-    "search",
-    "models",
-    "usage",
-    "settings",
-    "agents",
-    "events",
-];
-const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
-/* shells and previews stay off the hub */
-const SHELL_SEGMENTS: &[&str] = &["terminal", "terminals", "preview"];
+use crate::peer::route_table::{BLOCKED, FORWARDED, SHELL_SEGMENTS};
 
 const STREAM_HEADERS: Duration = Duration::from_secs(10);
 /* past the browser's 60 s git budget */
