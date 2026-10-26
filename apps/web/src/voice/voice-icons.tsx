@@ -39,6 +39,14 @@ export function NextIcon(): ReactElement {
   );
 }
 
+export function WaveIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size ?? SIZE}>
+      <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" />
+    </Icon>
+  );
+}
+
 export function StopIcon(): ReactElement {
   return (
     <Icon size={SIZE}>

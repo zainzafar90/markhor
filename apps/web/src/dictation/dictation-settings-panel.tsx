@@ -9,7 +9,7 @@ import { shellDictation } from "./dictation-shell.ts";
 import { pickRecognizer } from "./dictation-source.ts";
 import { changeDictationSettings, useDictationSettings } from "./use-dictation-settings.ts";
 
-const BROWSER_NOTE =
+export const BROWSER_NOTE =
   "Off by default. Your browser sends the audio to its own speech service (Chrome sends it to Google). Zenro never receives it.";
 
 /* per device; a phone uses its keyboard mic instead */
