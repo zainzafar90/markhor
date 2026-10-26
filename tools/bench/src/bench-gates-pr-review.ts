@@ -84,7 +84,7 @@ export function prReviewNotes(result: PrReviewMeasured): Note[] {
     notes.push({
       scenario: "S30",
       name: "Hand-off staging",
-      value: "hand-off builder not measured: pr-handoff-fixture.ts (stageTwentyThreads) is absent",
+      value: "hand-off builder not measured: pr-handoff-bench.ts (stageTwentyThreads) is absent",
     });
   }
 
