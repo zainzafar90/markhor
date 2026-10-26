@@ -11,7 +11,7 @@ import {
 
 const KEY_MS = 40;
 const HANDOFF_RUNS = 50;
-const FIXTURE = join(REPO_ROOT, "apps/web/src/pull-requests/pr-handoff-fixture.ts");
+const FIXTURE = join(REPO_ROOT, "apps/web/src/pull-requests/pr-handoff-bench.ts");
 
 export type DraftSaves = { saves: number; seconds: number; minGapMs: number };
 
