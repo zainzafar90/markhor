@@ -79,6 +79,8 @@ export function browserRecognizer(make: Make): Recognizer {
       let ended = false;
       let finishCancel: ((closed: boolean) => void) | null = null;
       let closing: Promise<boolean> | null = null;
+      let markClosed = (): void => {};
+      const closed = new Promise<void>((resolve) => (markClosed = resolve));
       const send = (event: RecognizerEvent): void => {
         if (!ended) {
           emit(event);
@@ -106,6 +108,7 @@ export function browserRecognizer(make: Make): Recognizer {
             return;
           }
           case "end": {
+            markClosed();
             finishCancel?.(true);
             send({ kind: "final", text: heard });
             ended = true;
@@ -124,6 +127,7 @@ export function browserRecognizer(make: Make): Recognizer {
       recognition.start();
 
       return {
+        closed,
         stop: () => recognition.stop(),
         cancel() {
           if (ended) {
@@ -145,6 +149,7 @@ export function browserRecognizer(make: Make): Recognizer {
             recognition.abort();
           } catch (error) {
             console.warn("zenro: browser dictation cancel", error);
+            markClosed();
             finishCancel?.(false);
           }
 
