@@ -53,6 +53,51 @@ test("keys pressed while an input method composes never match", () => {
   assert.equal(matchesCombo(composing, combo("Mod+K")), false);
 });
 
+/* a browser's key fields are getters on the prototype, not own properties */
+class BrowserKeyEvent {
+  get key(): string {
+    return "k";
+  }
+
+  get code(): string {
+    return "KeyK";
+  }
+
+  get metaKey(): boolean {
+    return true;
+  }
+
+  get ctrlKey(): boolean {
+    return false;
+  }
+
+  get altKey(): boolean {
+    return false;
+  }
+
+  get shiftKey(): boolean {
+    return false;
+  }
+
+  get isComposing(): boolean {
+    return false;
+  }
+}
+
+test("an event whose fields are prototype getters, like a real keydown, still matches", () => {
+  assert.ok(matchesCombo(new BrowserKeyEvent(), combo("Mod+K")));
+  assert.equal(findAction(new BrowserKeyEvent(), defaultBindings("mac")), "palette.open");
+});
+
+test("a keydown with no key, as browser autofill sends, matches nothing and does not throw", () => {
+  const autofill = event({ key: "k", metaKey: true });
+
+  Reflect.deleteProperty(autofill, "key");
+
+  assert.equal(matchesCombo(autofill, combo("Mod+K")), false);
+  assert.equal(findAction(autofill, defaultBindings("mac")), null);
+});
+
 test("a bare modifier keydown matches nothing", () => {
   assert.equal(matchesCombo(event({ key: "Meta", metaKey: true }), combo("Mod+K")), false);
 });
