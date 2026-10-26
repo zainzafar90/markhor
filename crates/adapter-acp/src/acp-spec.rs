@@ -7,7 +7,7 @@ const ARGS_MAX: usize = 32;
 const ARG_MAX: usize = 512;
 const ENV_MAX: usize = 32;
 
-/* passed through; everything else needs the allowlist */
+/* all other env needs the allowlist */
 pub const BASE_ENV: [&str; 12] = [
     "PATH",
     "HOME",
@@ -23,7 +23,6 @@ pub const BASE_ENV: [&str; 12] = [
     "XDG_CACHE_HOME",
 ];
 
-/* one configured ACP agent; fixed argv, no shell */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AcpAgentSpec {
     pub id: AcpAgentId,

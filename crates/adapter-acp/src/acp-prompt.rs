@@ -22,9 +22,7 @@ pub struct Channels {
 #[derive(Debug, PartialEq)]
 pub enum PromptResult {
     End(TurnEnd),
-    /* stdout closed before any stop reason */
     AgentGone,
-    /* a stop was asked and the agent never answered */
     CancelTimedOut,
     AdapterShutdown,
     ConsumerGone,

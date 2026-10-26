@@ -6,7 +6,7 @@ use zenro_contract::context_window::ContextFill;
 
 use crate::acp_tool::{content_block_text, tool_name_and_input, tool_output};
 
-/* the transcript's to-do panel reads this tool name */
+/* the to-do panel reads this tool name */
 const PLAN_TOOL: &str = "TodoWrite";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -15,14 +15,12 @@ enum Phase {
     Done,
 }
 
-/* tool calls seen this turn, and how many plans */
 #[derive(Debug, Default)]
 pub struct UpdateState {
     tools: HashMap<String, Phase>,
     plans: u32,
 }
 
-/* ignored carries the update kind, never its content */
 #[derive(Debug, PartialEq)]
 pub enum Mapped {
     Events(Vec<AdapterEvent>),

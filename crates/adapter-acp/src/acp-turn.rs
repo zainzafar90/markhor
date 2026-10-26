@@ -52,7 +52,7 @@ pub async fn run_turn(setup: TurnSetup) {
         .is_some_and(|end| end.status == TurnEndStatus::Completed);
     let died = !group.alive();
 
-    /* stdin EOF asks a finished agent to save and exit */
+    /* stdin EOF lets the agent save */
     drop(conn);
 
     let grace = if graceful {
@@ -80,7 +80,6 @@ pub async fn run_turn(setup: TurnSetup) {
     }
 }
 
-/* none: nobody is listening, so there is nothing to end */
 async fn drive(
     conn: &mut Conn,
     spec: &AcpAgentSpec,
@@ -163,7 +162,6 @@ async fn handshake(conn: &mut Conn, label: &str, timeouts: Timeouts) -> Result<A
     parse_init(&result).map_err(TurnEnd::failed)
 }
 
-/* an agent that died by itself explains why; an unconfirmed exit is unknown */
 fn explain(
     mut end: TurnEnd,
     (tail, group, died): (&StderrTail, &ProcessGroup, bool),

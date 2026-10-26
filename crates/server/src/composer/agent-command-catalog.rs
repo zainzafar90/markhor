@@ -55,7 +55,7 @@ impl CommandCatalog {
         }
     }
 
-    /* an acp chat is listed per agent, not per harness */
+    /* acp chats are keyed per agent */
     /* slot lock held while probing: single flight */
     pub async fn list(
         &self,

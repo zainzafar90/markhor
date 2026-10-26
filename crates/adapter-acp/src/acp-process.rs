@@ -6,11 +6,10 @@ use crate::acp_exit::leader_exited;
 use tokio::process::Child;
 use tokio::time::timeout;
 
-/* the agent's leader and the group it pins */
 pub struct ProcessGroup {
     child: Child,
     id: libc::pid_t,
-    /* false once reaped: the group id may be reused */
+    /* reaped: group id may be reused */
     owned: bool,
     exit: Option<ExitStatus>,
 }
@@ -29,7 +28,6 @@ impl ProcessGroup {
         self.id.unsigned_abs()
     }
 
-    /* false on any doubt */
     pub fn alive(&mut self) -> bool {
         if !self.owned {
             return false;
@@ -38,7 +36,7 @@ impl ProcessGroup {
         match self.child.try_wait() {
             Ok(None) => true,
             Ok(Some(status)) => {
-                /* try_wait reaped it, so the group id is free */
+                /* reaped here, so the group id is free */
                 self.owned = false;
                 self.exit = Some(status);
 
@@ -61,7 +59,7 @@ impl ProcessGroup {
             return;
         }
 
-        /* SAFETY: only while the unreaped leader pins the group */
+        /* SAFETY: only while the unreaped leader pins it */
         let sent = unsafe { libc::killpg(self.id, libc::SIGKILL) };
 
         if sent != 0 {
@@ -73,7 +71,6 @@ impl ProcessGroup {
         }
     }
 
-    /* lets a finished agent exit alone, then kills what is left and reaps */
     pub async fn stop(&mut self, grace: Duration, reap_bound: Duration) -> Cleanup {
         if self.owned && !grace.is_zero() {
             let exited = timeout(grace, leader_exited(self.id)).await;
@@ -111,7 +108,7 @@ pub enum Cleanup {
     Unknown(String),
 }
 
-/* runs before the child field can be reaped */
+/* kills before the child is reaped */
 impl Drop for ProcessGroup {
     fn drop(&mut self) {
         self.kill();

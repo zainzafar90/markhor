@@ -88,7 +88,7 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
     })
 }
 
-/* configured ACP agents turn the acp harness on; none, no idle cost */
+/* no agents: acp stays off */
 fn enabled_harnesses(chosen: Vec<Harness>, has_acp_agents: bool) -> Vec<Harness> {
     let mut harnesses = match chosen.is_empty() {
         true => vec![Harness::Claude],

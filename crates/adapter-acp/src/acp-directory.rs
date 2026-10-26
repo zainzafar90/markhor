@@ -11,7 +11,6 @@ use crate::acp_adapter::AcpAdapter;
 use crate::acp_spec::AcpAgentSpec;
 use crate::acp_timeouts::Timeouts;
 
-/* the one adapter behind the acp harness; routes a turn by agent id */
 pub struct AcpDirectory {
     agents: Vec<(AcpAgentId, Arc<AcpAdapter>)>,
 }

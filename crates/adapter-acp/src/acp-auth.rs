@@ -11,7 +11,7 @@ fn clean(text: &str) -> String {
         .collect()
 }
 
-/* Zenro lists the methods; it never calls authenticate or holds a token */
+/* list methods; never call authenticate */
 pub fn sign_in_message(label: &str, command: &Path, methods: &[AuthMethod]) -> String {
     let mut lines = vec![format!("Sign in to {}.", clean(label))];
 

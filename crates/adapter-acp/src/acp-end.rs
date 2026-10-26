@@ -21,7 +21,7 @@ impl TurnEnd {
         Self::new(TurnEndStatus::Failed, Some(error.into()))
     }
 
-    /* the prompt may have run: never done, never retried */
+    /* the prompt may have run; never retried */
     pub fn unknown(error: impl Into<String>) -> Self {
         Self::new(TurnEndStatus::Unknown, Some(error.into()))
     }
@@ -37,7 +37,7 @@ impl TurnEnd {
         }
     }
 
-    /* the reason event goes first; both go out once */
+    /* the reason event goes first */
     pub fn into_events(self) -> Vec<AdapterEvent> {
         let ended = AdapterEvent::Ended {
             status: self.status,
@@ -51,7 +51,6 @@ impl TurnEnd {
     }
 }
 
-/* the agent's own word, never inferred from silence */
 pub fn end_for_stop(stop_reason: &str) -> TurnEnd {
     match stop_reason {
         "end_turn" => TurnEnd::new(TurnEndStatus::Completed, None),

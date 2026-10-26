@@ -28,7 +28,6 @@ impl CallError {
     }
 }
 
-/* the agent asked us for something we do not offer */
 pub fn refuse_request(conn: &Conn, id: &Value, method: &str) {
     match method {
         "session/request_permission" => conn.reply(id, &cancelled()),
@@ -36,7 +35,6 @@ pub fn refuse_request(conn: &Conn, id: &Value, method: &str) {
     }
 }
 
-/* waits for one response; notifications go to aside, requests are refused */
 pub async fn await_response(
     conn: &mut Conn,
     id: u64,

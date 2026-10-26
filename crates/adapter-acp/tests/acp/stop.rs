@@ -6,7 +6,7 @@ use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 use crate::fake_acp::{FakeAcp, collect, ended, run_to_end, start};
 
 fn group_is_gone(pgid: i32) -> bool {
-    /* SAFETY: signal 0 only probes for the group */
+    /* SAFETY: signal 0 only probes */
     unsafe { libc::killpg(pgid, 0) != 0 }
 }
 
@@ -63,7 +63,6 @@ async fn a_stop_before_the_prompt_never_sends_the_prompt() {
 
     let events = collect(&mut handle).await;
 
-    /* the race is real: either it never sent, or the agent had already finished */
     if ended(&events).0 == TurnEndStatus::Interrupted {
         assert!(!fake.methods().contains(&"session/prompt".to_owned()));
     }

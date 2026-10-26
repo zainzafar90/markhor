@@ -1,13 +1,12 @@
 use serde_json::{Value, json};
 
-/* a runaway tool result must not fill memory before the server caps it */
+/* bounds memory before the server caps */
 pub const OUTPUT_CAP: usize = 1024 * 1024;
 
 fn text_field<'a>(value: &'a Value, key: &str) -> &'a str {
     value.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
-/* cut on a char boundary and say so */
 pub fn cap_text(text: &str, cap: usize) -> String {
     if text.len() <= cap {
         return text.to_owned();
@@ -22,7 +21,6 @@ pub fn cap_text(text: &str, cap: usize) -> String {
     format!("{}\n… [truncated]", &text[..end])
 }
 
-/* only text blocks; images and audio render as nothing */
 pub fn content_block_text(block: &Value) -> Option<&str> {
     (block.get("type").and_then(Value::as_str) == Some("text"))
         .then(|| block.get("text").and_then(Value::as_str))
@@ -46,7 +44,6 @@ fn first_location(update: &Value) -> Option<String> {
         .map(str::to_owned)
 }
 
-/* "Read File" style labels say nothing about the call */
 fn real_title(update: &Value) -> Option<&str> {
     let title = text_field(update, "title").trim();
     let placeholder = matches!(
@@ -64,7 +61,6 @@ fn path_of(update: &Value) -> String {
         .unwrap_or_default()
 }
 
-/* the names and input keys the transcript already groups by */
 pub fn tool_name_and_input(update: &Value) -> (String, String) {
     let kind = update
         .get("kind")
@@ -130,7 +126,6 @@ fn other_input(update: &Value) -> String {
     }
 }
 
-/* the first diff block: (path, new text) */
 pub fn diff_of(update: &Value) -> Option<(String, String)> {
     let diff = update
         .get("content")?
@@ -142,7 +137,6 @@ pub fn diff_of(update: &Value) -> Option<(String, String)> {
     (!path.is_empty()).then(|| (path.to_owned(), text_field(diff, "newText").to_owned()))
 }
 
-/* text parts joined, then a diff note; empty when there is none */
 pub fn tool_output(update: &Value) -> String {
     let Some(parts) = update.get("content").and_then(Value::as_array) else {
         return String::new();

@@ -9,7 +9,7 @@ use crate::acp_timeouts::Timeouts;
 pub enum ModelPlan {
     Keep,
     Switch,
-    /* never run on a model the person did not pick */
+    /* refuse rather than run another model */
     Refuse,
 }
 

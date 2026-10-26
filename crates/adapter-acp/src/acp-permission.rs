@@ -40,7 +40,6 @@ pub struct PermOption {
     pub kind: OptionKind,
 }
 
-/* one session/request_permission, parsed */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ask {
     pub session_id: String,
@@ -90,7 +89,7 @@ fn parse_option(option: &Value) -> Option<PermOption> {
     })
 }
 
-/* the card shows what the agent offered, in our own words */
+/* card text is ours, never the agent's */
 fn summary_of(call: &Value, input: &str, options: &[PermOption]) -> String {
     let title = text_of(call, "title");
     let what = match title.trim().is_empty() {
@@ -108,7 +107,7 @@ fn summary_of(call: &Value, input: &str, options: &[PermOption]) -> String {
     clean
 }
 
-/* allow once beats always: never widen a grant unasked */
+/* allow once before always; never widen */
 pub fn allow_option(options: &[PermOption]) -> Option<&PermOption> {
     first_of(options, OptionKind::AllowOnce).or_else(|| first_of(options, OptionKind::AllowAlways))
 }
@@ -122,7 +121,7 @@ fn first_of(options: &[PermOption], kind: OptionKind) -> Option<&PermOption> {
     options.iter().find(|option| option.kind == kind)
 }
 
-/* only ever an allow kind; None means ask the person */
+/* allow kinds only; None means ask */
 pub fn auto_answer(mode: PermissionMode, ask: &Ask) -> Option<&PermOption> {
     let allow = allow_option(&ask.options)?;
 

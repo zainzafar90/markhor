@@ -106,7 +106,6 @@ fn list(data_dir: &Path) -> Result<String, String> {
     })
 }
 
-/* the command is explicit, or a preset the person confirms with --yes */
 pub fn plan_add(args: &AcpAddArgs, path: Option<OsString>) -> Result<AcpAgentSpec, String> {
     let id = AcpAgentId::parse(&args.id).map_err(|error| error.to_string())?;
     let suggested = preset(id.as_str());
@@ -162,7 +161,6 @@ fn confirm(line: &str, note: Option<&str>, yes: bool) -> Result<(), String> {
     ))
 }
 
-/* an absolute path as given, or the first executable on PATH */
 pub fn resolve_command(command: &str, path: Option<OsString>) -> Result<PathBuf, String> {
     let given = Path::new(command);
 

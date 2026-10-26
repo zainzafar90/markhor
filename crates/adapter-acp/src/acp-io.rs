@@ -6,7 +6,7 @@ use tokio::task::JoinSet;
 
 use crate::acp_wire::{Incoming, notification_line, parse_line, request_line, result_line};
 
-/* one frame; bigger means a broken or hostile agent */
+/* cap one frame; memory guard */
 pub const MAX_LINE: usize = 16 * 1024 * 1024;
 const MAX_BAD_LINES: u32 = 200;
 const INBOUND_BUFFER: usize = 256;
@@ -20,7 +20,6 @@ enum Inbound {
 #[derive(Debug, PartialEq)]
 pub enum Recv {
     Msg(Incoming),
-    /* the agent's stdout is gone; the reason when it was not a plain EOF */
     Closed(Option<String>),
 }
 
@@ -61,7 +60,6 @@ impl Conn {
         id
     }
 
-    /* the flag reads true once the line is flushed */
     pub fn request_tracked(
         &mut self,
         method: &str,

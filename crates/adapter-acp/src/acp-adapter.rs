@@ -18,7 +18,6 @@ const DECISION_BUFFER: usize = 16;
 const STEER_BUFFER: usize = 1;
 const SESSION_ID_MAX: usize = 512;
 
-/* one configured ACP agent; every turn is its own process */
 pub struct AcpAdapter {
     spec: AcpAgentSpec,
     timeouts: Timeouts,
@@ -42,7 +41,6 @@ impl AcpAdapter {
     }
 }
 
-/* the rules a request must meet before a process starts */
 pub fn validate_request(request: &TurnRequest) -> Result<(), AdapterError> {
     let invalid = |reason: &str| Err(AdapterError::InvalidRequest(reason.to_owned()));
     let session = &request.native_session_id.0;

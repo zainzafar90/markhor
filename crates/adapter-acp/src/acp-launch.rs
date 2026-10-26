@@ -13,7 +13,6 @@ pub struct Pipes {
     pub stderr: ChildStderr,
 }
 
-/* fixed argv, no shell, cleared env plus the allowlist */
 pub fn agent_command(
     spec: &AcpAgentSpec,
     cwd: &str,

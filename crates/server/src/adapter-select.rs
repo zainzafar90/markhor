@@ -19,7 +19,6 @@ use crate::store::handle::Store;
 pub struct Adapters {
     entries: Vec<(Harness, Arc<dyn Adapter>)>,
     replacement_store: Option<Arc<OnceLock<Store>>>,
-    /* the same adapter as the acp entry, typed for its agent list */
     acp: Option<Arc<AcpDirectory>>,
 }
 
@@ -42,7 +41,6 @@ impl Adapters {
         })
     }
 
-    /* the acp harness with its configured agents, last in order */
     pub fn with_acp(mut self, directory: Arc<AcpDirectory>) -> Result<Self, String> {
         if self.get(Harness::Acp).is_some() {
             return Err("harness acp is enabled twice".to_owned());
@@ -104,7 +102,6 @@ pub fn select_adapters(harnesses: &[Harness], barriers: Arc<Barriers>) -> Result
     select_adapters_with(harnesses, barriers, Vec::new())
 }
 
-/* acp specs come from the validated config file */
 pub fn select_adapters_with(
     harnesses: &[Harness],
     barriers: Arc<Barriers>,

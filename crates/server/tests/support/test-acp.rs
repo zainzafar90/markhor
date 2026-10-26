@@ -10,12 +10,10 @@ use crate::support::binary::{Binary, spawn_zenro_with, zenro_cli};
 use crate::support::client::Client;
 use crate::support::flow::{journal, of_type, page};
 
-/* the scripted ACP agent the adapter crate's tests use */
 pub fn fake_agent() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../adapter-acp/tests/fixtures/fake-acp-agent.py")
 }
 
-/* a real zenro with one configured fake ACP agent */
 pub struct AcpWorld {
     pub data: TempDir,
     pub root: TempDir,
@@ -74,7 +72,6 @@ impl AcpWorld {
         id
     }
 
-    /* every JSON-RPC line the agent got, over all its turns */
     pub fn received(&self) -> Vec<Value> {
         std::fs::read_to_string(self.root.path().join("received.jsonl"))
             .unwrap_or_default()
@@ -115,7 +112,7 @@ async fn add_agent(data: &Path, scenario: &Path) {
     );
 }
 
-/* oldest first; a page lists the newest block first */
+/* pages list newest first */
 pub async fn assistant_text(client: &Client, chat: ConversationId) -> Vec<String> {
     let mut texts: Vec<String> = page(client, chat)
         .await
@@ -131,7 +128,6 @@ pub async fn assistant_text(client: &Client, chat: ConversationId) -> Vec<String
     texts
 }
 
-/* the run id a stop must name */
 pub async fn running_run_id(client: &Client, command: CommandId) -> String {
     let events = journal(client).await;
 
