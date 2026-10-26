@@ -1,5 +1,11 @@
 import { withClient } from "./bench-browser.ts";
-import { eachEngine, firstFailure, type EngineBrowser, type PerEngine } from "./bench-engine.ts";
+import {
+  eachEngine,
+  firstFailure,
+  sameForEveryEngine,
+  type EngineBrowser,
+  type PerEngine,
+} from "./bench-engine.ts";
 import type { Gate } from "./bench-gate-builders.ts";
 import { composerGates, composerNotes, type ComposerResults } from "./bench-gates-composer.ts";
 import { seedOf, type GroupContext } from "./bench-group-context.ts";
@@ -14,6 +20,24 @@ export type Run = { gates: Gate[]; own: Gate[]; notes: Note[]; results: object }
 /* a run with no engine-only gates */
 export function runOf(gates: Gate[], notes: Note[], results: object): Run {
   return { gates, own: [], notes, results };
+}
+
+export type ServerGroup = (context: GroupContext) => Promise<PerEngine<Run>>;
+
+/* talks to the server only, so one run stands for every engine */
+export function serverGroup<Result extends object>(
+  label: string,
+  measure: (context: GroupContext) => Promise<Result>,
+  gates: (result: Result) => Gate[],
+  notes: (result: Result) => Note[],
+): ServerGroup {
+  return async (context) => {
+    console.log(`bench: ${label}`);
+
+    const result = await measure(context);
+
+    return sameForEveryEngine(context.lanes, runOf(gates(result), notes(result), result));
+  };
 }
 
 /* each engine's measurement built into a run; a failure stays that engine's */
