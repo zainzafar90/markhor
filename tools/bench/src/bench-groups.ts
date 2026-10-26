@@ -14,6 +14,7 @@ export const GROUPS = [
   "turn-diffs",
   "reply-comments",
   "rich-replies",
+  "file-tree",
   "dictation",
   "prs",
 ] as const;

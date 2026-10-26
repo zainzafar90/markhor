@@ -17,8 +17,8 @@ export async function prsRun({ lanes, artifacts, sizes }: GroupContext): Promise
   const result = await runPrs(artifacts, FAKE_GH, {
     reads: sizes.gitReads,
     coldReads: COLD_READS,
-    hiddenSeconds: sizes.prsHiddenSeconds,
-    openMinutes: sizes.prsOpenMinutes,
+    hiddenSeconds: sizes.prs.hiddenSeconds,
+    openMinutes: sizes.prs.openMinutes,
   });
 
   return sameForEveryEngine(lanes, runOf(prGates(result), prNotes(result), result));

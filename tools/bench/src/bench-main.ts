@@ -1,6 +1,7 @@
 import { checkpointsRun } from "./bench-checkpoints.ts";
 import { dictationRun } from "./bench-dictation.ts";
 import { replyCommentsRun } from "./bench-reply-comments.ts";
+import { fileTreeRun } from "./bench-file-tree.ts";
 import { richRepliesRun } from "./bench-rich-replies.ts";
 import { turnDiffsRun } from "./bench-turn-diffs.ts";
 import { activityRun } from "./bench-activity.ts";
@@ -43,6 +44,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   "turn-diffs": turnDiffsRun,
   "reply-comments": replyCommentsRun,
   "rich-replies": richRepliesRun,
+  "file-tree": fileTreeRun,
   dictation: dictationRun,
   activity: activityRun,
   git: gitRun,

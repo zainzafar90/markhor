@@ -8,6 +8,7 @@ import {
   type RefObject,
 } from "react";
 
+import type { ReferenceDir } from "../contract/project-contract.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import type { RightPane as Pane } from "./panel-memory.ts";
 
@@ -24,6 +25,8 @@ const PrPane = lazy(() =>
 const FileTreePane = lazy(() =>
   import("../file-tree/file-tree-pane.tsx").then((module) => ({ default: module.FileTreePane })),
 );
+
+const NO_REFERENCES: readonly ReferenceDir[] = [];
 
 const PANEL_TOGGLE = '.pane-header [aria-label="Session panel"]';
 
@@ -65,10 +68,12 @@ export function RightPane(props: {
   workspace: ChatWorkspace;
   onOpenDiff(): void;
   onOpenPr(): void;
+  onOpenFiles(): void;
   onCloseDiff(): void;
   onClosePr(): void;
   onCloseFiles(): void;
   onClose(): void;
+  onSearchProject: (() => void) | null;
 }): ReactElement {
   const root = useFocusReturn();
 
@@ -104,7 +109,13 @@ export function RightPane(props: {
           />
         )}
         {props.pane === "files" && (
-          <FileTreePane conversationId={props.conversationId} onBack={props.onCloseFiles} />
+          <FileTreePane
+            key={props.conversationId}
+            conversationId={props.conversationId}
+            references={props.workspace.project?.references ?? NO_REFERENCES}
+            onBack={props.onCloseFiles}
+            onSearchProject={props.onSearchProject}
+          />
         )}
         {props.pane === "panel" && (
           <SessionPanel
@@ -113,6 +124,7 @@ export function RightPane(props: {
             workspace={props.workspace}
             onOpenDiff={props.onOpenDiff}
             onOpenPr={props.onOpenPr}
+            onOpenFiles={props.onOpenFiles}
             onClose={props.onClose}
           />
         )}

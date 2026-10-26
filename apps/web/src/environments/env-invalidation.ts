@@ -95,6 +95,10 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
     keys.push(prFamilyKey(envKey));
   }
 
+  if (event.type === "run.ended") {
+    keys.push(familyKey(envKey, "files"));
+  }
+
   if (WARM_EVENTS.has(event.type)) {
     keys.push(warmChatsKey(envKey));
   }
