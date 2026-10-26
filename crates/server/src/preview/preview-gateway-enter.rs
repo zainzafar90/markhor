@@ -65,9 +65,7 @@ pub fn session_of(shared: &SlotShared, headers: &HeaderMap) -> Option<Session> {
         .iter()
         .filter_map(|value| value.to_str().ok())
         .collect();
-    let Some(cookie) = cookie_value(&values, &slot_cookie_name(shared.gateway_port)) else {
-        return None;
-    };
+    let cookie = cookie_value(&values, &slot_cookie_name(shared.gateway_port))?;
 
     shared.access.session(&cookie, Instant::now())
 }
