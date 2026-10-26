@@ -12,3 +12,5 @@ pub mod plan;
 pub mod rows;
 #[path = "fan-out-start.rs"]
 pub mod start;
+#[path = "fan-out-view.rs"]
+pub mod view;

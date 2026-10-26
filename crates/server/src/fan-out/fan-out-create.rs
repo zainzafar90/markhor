@@ -7,8 +7,9 @@ use zenro_contract::chat_group::{
 
 use crate::fan_out::check::{Checked, Pending, check_group, conflict};
 use crate::fan_out::plan::{Plan, plan_group};
-use crate::fan_out::rows::{find_group, group_view, insert_group, member_state, save_member};
+use crate::fan_out::rows::{find_group, insert_group, member_state, save_member};
 use crate::fan_out::start::{StartContext, start_target};
+use crate::fan_out::view::group_view;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::scripts::process::ScriptJob;

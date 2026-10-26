@@ -6,7 +6,8 @@ use zenro_contract::ids::GroupId;
 use zenro_contract::write::ArchiveConversation;
 
 use crate::conversation::archive::archive_conversation;
-use crate::fan_out::rows::{find_group, group_view};
+use crate::fan_out::rows::find_group;
+use crate::fan_out::view::group_view;
 use crate::op_error::OpError;
 use crate::server_app::App;
 
