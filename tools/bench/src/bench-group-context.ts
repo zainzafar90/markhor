@@ -15,6 +15,7 @@ export type GroupContext = {
   lanes: readonly EngineBrowser[];
   artifacts: Artifacts;
   sizes: Sizes;
+  quick: boolean;
   seeds: ReadonlyMap<SeedName, Seeded>;
   /* unseeded; streams, S16 and S17 share it */
   live: ZenroServer;
@@ -39,6 +40,7 @@ const SEEDS_FOR: Record<Group, readonly SeedName[]> = {
   git: [],
   prs: [],
   "pr-review": [],
+  schedule: [],
   terminal: [],
 };
 

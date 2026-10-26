@@ -1,0 +1,17 @@
+{
+  "task_id": "01920000-0000-7000-8000-00000000d002",
+  "name": "Resume after the limit",
+  "prompt": "Continue where you left off.",
+  "schedule": {
+    "kind": "once",
+    "at": "2026-10-27T14:20"
+  },
+  "time_zone": "America/New_York",
+  "target": {
+    "kind": "chat",
+    "conversation_id": "01920000-0000-7000-8000-00000000c001"
+  },
+  "enabled": true,
+  "catch_up_minutes": 60,
+  "limit_guard_percent": 95
+}

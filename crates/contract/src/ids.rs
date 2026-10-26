@@ -36,6 +36,8 @@ uuid_id!(WorktreeId);
 uuid_id!(ScriptRunId);
 uuid_id!(StashId);
 uuid_id!(AttachmentId);
+uuid_id!(ScheduleTaskId);
+uuid_id!(ScheduleRunId);
 uuid_id!(TerminalId);
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]

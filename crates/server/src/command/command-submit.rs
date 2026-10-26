@@ -32,9 +32,9 @@ pub struct SubmitContext {
     pub active_runs: Arc<ActiveRuns>,
 }
 
-struct Accepted {
-    reply: AcceptedReply,
-    wake: Wake,
+pub struct Accepted {
+    pub reply: AcceptedReply,
+    pub wake: Wake,
 }
 
 pub async fn submit_command(
@@ -59,7 +59,7 @@ pub async fn submit_command(
 }
 
 /* identity resolves before kind and shape checks */
-fn accept(
+pub fn accept(
     tx: &Transaction<'_>,
     meta: EnvironmentMeta,
     adapters: &Adapters,

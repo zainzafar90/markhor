@@ -1,7 +1,12 @@
-use std::path::Path;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
+use zenro_contract::adapter::Adapter;
+use zenro_contract::harness::Harness;
+use zenro_server::{Adapters, RECONCILE_TIMEOUT, TerminalConfig};
 
 use crate::support::client::Client;
 use crate::support::hub::{dir, zenro};
@@ -112,4 +117,34 @@ pub async fn stream_ends_within(watch: &mut Watch, limit: Duration) -> bool {
     }
 
     false
+}
+
+/* a fixed shell and env, so the user's rc files never matter */
+pub fn test_terminal(home: &Path, public_bind: bool) -> TerminalConfig {
+    TerminalConfig {
+        shell: PathBuf::from("/bin/sh"),
+        env: vec![
+            (OsString::from("PATH"), OsString::from("/usr/bin:/bin")),
+            (OsString::from("HOME"), home.as_os_str().to_owned()),
+        ],
+        public_bind,
+    }
+}
+
+impl TestServer {
+    /* as if started with --allow-public-bind */
+    pub fn start_public_bind(data_dir: &Path, adapter: Arc<FakeAdapter>) -> Self {
+        let barriers = adapter.barriers();
+        let adapters = Adapters::new(vec![(Harness::Fake, adapter as Arc<dyn Adapter>)]).unwrap();
+
+        Self::start_config(
+            data_dir,
+            adapters,
+            barriers,
+            Vec::new(),
+            None,
+            RECONCILE_TIMEOUT,
+            true,
+        )
+    }
 }
