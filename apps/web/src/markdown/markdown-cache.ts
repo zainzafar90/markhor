@@ -31,13 +31,19 @@ export function contentHash(text: string): string {
   return `${text.length}:${(4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)}`;
 }
 
-/* mended and unmended trees differ */
+/* mended and unmended trees differ, and so do math settings */
 function keyOf(input: ParseInput): string {
-  return `${input.streaming ? "s" : "f"}${contentHash(input.text)}`;
+  const mode = `${input.streaming ? "s" : "f"}${input.singleDollar === true ? "d" : ""}`;
+
+  return `${mode}${contentHash(input.text)}`;
 }
 
 export function sameInput(left: ParseInput, right: ParseInput): boolean {
-  return left.text === right.text && left.streaming === right.streaming;
+  return (
+    left.text === right.text &&
+    left.streaming === right.streaming &&
+    (left.singleDollar ?? false) === (right.singleDollar ?? false)
+  );
 }
 
 /* Map order is recency order */

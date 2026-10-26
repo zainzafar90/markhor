@@ -7,7 +7,19 @@ export type MdInline =
   | { kind: "inline_code"; text: string }
   | { kind: "link"; href: string; children: MdInline[] }
   | { kind: "image"; href: string | null; alt: string }
+  | { kind: "local_image"; path: string; alt: string }
+  | { kind: "data_image"; href: string; alt: string }
+  | { kind: "math"; tex: string; display: boolean }
+  | { kind: "html_tag"; tag: HtmlTag; children: MdInline[] }
+  | { kind: "footnote_ref"; number: number; id: string }
   | { kind: "break" };
+
+/* the only inline HTML that renders */
+export type HtmlTag = "kbd" | "sub" | "sup";
+
+export type CalloutVariant = "note" | "tip" | "important" | "warning" | "caution";
+
+export type Footnote = { number: number; id: string; children: MdBlock[] };
 
 export type CodeSpan = { tone: string | null; text: string };
 
@@ -24,7 +36,12 @@ export type MdBlock =
   | { kind: "heading"; depth: 1 | 2 | 3 | 4 | 5 | 6; children: MdInline[] }
   | { kind: "list"; ordered: boolean; start: number | null; items: MdListItem[] }
   | { kind: "blockquote"; children: MdBlock[] }
-  | { kind: "code"; language: string | null; lines: CodeLine[] }
+  | { kind: "code"; language: string | null; lines: CodeLine[]; title?: string }
+  | { kind: "diagram"; source: string }
+  | { kind: "math"; tex: string }
+  | { kind: "callout"; variant: CalloutVariant; children: MdBlock[] }
+  | { kind: "details"; summary: MdInline[]; children: MdBlock[] }
+  | { kind: "footnotes"; items: Footnote[] }
   | { kind: "table"; align: TableAlign[]; head: MdInline[][]; rows: MdInline[][][] }
   | { kind: "thematic_break" };
 
