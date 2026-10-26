@@ -1,5 +1,5 @@
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use rusqlite::Connection;
 use zenro_contract::ids::ScheduleTaskId;
@@ -74,15 +74,27 @@ async fn tick(app: &Arc<App>) -> Result<Wait, OpError> {
     let now = clock_now(app)?;
     let due = app.store.read(move |conn| due_tasks(conn, now)).await?;
 
+    let mut broken = false;
+
     for (task_id, expected) in due {
         let claimed = app
             .store
             .write(move |tx| claim_timer(tx, task_id, expected, now))
-            .await?;
+            .await;
 
-        if let Some(claim) = claimed {
-            launch(app, claim);
+        match claimed {
+            Ok(Some(claim)) => launch(app, claim),
+            Ok(None) => {}
+            Err(error) => {
+                tracing::error!(%task_id, %error, "cannot claim a due scheduled task");
+                broken = true;
+            }
         }
+    }
+
+    /* a task that cannot be claimed stays due; do not spin on it */
+    if broken {
+        return Ok(Wait::Until(RETRY_PAUSE));
     }
 
     let next = app.store.read(|conn| next_wakeup(conn)).await?;
@@ -114,10 +126,13 @@ async fn recover(app: &Arc<App>) -> Result<(), OpError> {
 /* sleeps until the next due time; zero wakeups with nothing enabled */
 pub async fn run_schedule_loop(app: Arc<App>) {
     let mut shutdown = app.shutdown.clone();
+    let started = Instant::now();
 
     if let Err(error) = recover(&app).await {
         tracing::error!(%error, "cannot settle scheduled runs at boot");
     }
+
+    let mut booted = false;
 
     loop {
         if *shutdown.borrow() {
@@ -132,6 +147,14 @@ pub async fn run_schedule_loop(app: Arc<App>) {
                 Wait::Until(RETRY_PAUSE)
             }
         };
+        if !booted {
+            booted = true;
+            tracing::debug!(
+                elapsed_ms = started.elapsed().as_millis(),
+                "schedule boot pass done"
+            );
+        }
+
         let timer = async {
             match wait {
                 Wait::Idle => std::future::pending::<()>().await,
@@ -145,5 +168,7 @@ pub async fn run_schedule_loop(app: Arc<App>) {
             () = app.barriers.clock().moved() => {}
             () = timer => {}
         }
+
+        tracing::debug!("schedule loop woke");
     }
 }

@@ -28,3 +28,7 @@ pub mod task_row;
 pub mod time;
 #[path = "schedule-loop.rs"]
 pub mod timer;
+
+#[cfg(test)]
+#[path = "schedule-rules-tests.rs"]
+mod rules_tests;

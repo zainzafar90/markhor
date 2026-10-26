@@ -114,9 +114,7 @@ pub fn mark_queued(
     )?;
 
     if changed != 1 {
-        return Err(OpError::Persistence(format!(
-            "scheduled run {run_id} was not pending when queued"
-        )));
+        return Err(OpError::not_found("the scheduled run is gone"));
     }
 
     Ok(())

@@ -32,6 +32,7 @@ import { prReviewRun } from "./bench-pr-review.ts";
 import { prsRun } from "./bench-prs.ts";
 import { phaseRuns } from "./bench-run-phase.ts";
 import { rewindRun } from "./bench-rewind.ts";
+import { scheduleRun } from "./bench-schedule.ts";
 import { findArtifacts, withServer } from "./bench-server.ts";
 
 const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run>>> = {
@@ -53,6 +54,7 @@ const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run
   git: gitRun,
   prs: prsRun,
   "pr-review": prReviewRun,
+  schedule: scheduleRun,
 };
 
 function versionOf(lanes: readonly EngineBrowser[], engine: Engine): string | null {

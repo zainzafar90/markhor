@@ -70,6 +70,7 @@ fn finish_claim(
     due_at: i64,
     now: i64,
     verdict: Verdict,
+    notify: bool,
 ) -> Result<Option<Claim>, OpError> {
     if !insert_run(conn, task, due_at, now, &verdict)? {
         return Ok(None);
@@ -78,8 +79,10 @@ fn finish_claim(
     let run = run_at(conn, task.task_id, due_at)?
         .ok_or_else(|| OpError::Persistence("claimed run vanished".to_owned()))?;
     let notice = match &verdict {
-        Verdict::Send => None,
-        Verdict::End(state, reason) => notice_once_a_day(conn, task, *state, reason, now)?,
+        Verdict::End(state, reason) if notify => {
+            notice_once_a_day(conn, task, *state, reason, now)?
+        }
+        _ => None,
     };
 
     prune_runs(conn, task.task_id)?;
@@ -185,7 +188,7 @@ pub fn claim_timer(
         None => verdict_for(conn, &task, now)?,
     };
 
-    finish_claim(conn, &task, due, now, verdict)
+    finish_claim(conn, &task, due, now, verdict, true)
 }
 
 /* run now: the schedule is untouched; a repeat in one second replays */
@@ -202,7 +205,7 @@ pub fn claim_manual(
 
     let verdict = verdict_for(conn, &task, now)?;
 
-    if let Some(claim) = finish_claim(conn, &task, now, now, verdict)? {
+    if let Some(claim) = finish_claim(conn, &task, now, now, verdict, false)? {
         return Ok(claim);
     }
 
