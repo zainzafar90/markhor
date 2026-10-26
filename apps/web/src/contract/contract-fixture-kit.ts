@@ -1,5 +1,6 @@
 import { ATTACHMENT_OPTIONAL, ATTACHMENT_READERS } from "./attachment-fixture-kit.ts";
 import { readBlock } from "./block-contract.ts";
+import { CHAT_GROUP_OPTIONAL, CHAT_GROUP_READERS } from "./chat-group-fixture-kit.ts";
 import { BOOKMARK_OPTIONAL, BOOKMARK_READERS } from "./bookmark-fixture-kit.ts";
 import { CHECKPOINT_READERS } from "./checkpoint-fixture-kit.ts";
 import { readBrowsePage } from "./browse-contract.ts";
@@ -121,6 +122,7 @@ export const KIT_READERS: Record<string, (value: unknown) => unknown> = {
   ...PULL_REQUEST_READERS,
   ...FILE_READERS,
   ...SCHEDULE_READERS,
+  ...CHAT_GROUP_READERS,
   ...TERMINAL_READERS,
 };
 
@@ -166,4 +168,5 @@ export const OPTIONAL_FIELDS: Record<string, readonly string[]> = {
   "reply-error-gh-rate-limited.json": ["reset_at"],
   ...FILE_OPTIONAL,
   ...REWIND_OPTIONAL,
+  ...CHAT_GROUP_OPTIONAL,
 };
