@@ -15,7 +15,6 @@ import { moveTarget, resultKey, type OpenHow } from "./project-search-keys.ts";
 import { ProjectSearchList } from "./project-search-list.tsx";
 import { flatHits, statusNote, whereLabel } from "./project-search-model.ts";
 import { runOpen } from "./project-search-open.ts";
-import { parseInput } from "./project-search-query.ts";
 import { useProjectSearch } from "./use-project-search.ts";
 import "../styles/project-search.css";
 
@@ -76,7 +75,9 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
   }, []);
 
   function select(at: number): void {
-    setCursor({ results: view.results, at });
+    setCursor((now) =>
+      now.results === view.results && now.at === at ? now : { results: view.results, at },
+    );
   }
 
   async function open(how: OpenHow, at: number): Promise<void> {
@@ -160,7 +161,7 @@ function ScopedSearch(props: ProjectSearchDialogProps): ReactElement {
         <ProjectSearchList
           listId={listId}
           results={results}
-          query={parseInput(view.input)}
+          input={view.input}
           active={active}
           stale={stale}
           optionId={optionId}
