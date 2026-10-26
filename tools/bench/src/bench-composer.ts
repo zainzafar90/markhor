@@ -1,5 +1,5 @@
 import { withClient } from "./bench-browser.ts";
-import { eachEngine, firstFailure, type PerEngine } from "./bench-engine.ts";
+import { eachEngine, firstFailure, type EngineBrowser, type PerEngine } from "./bench-engine.ts";
 import type { Gate } from "./bench-gate-builders.ts";
 import { composerGates, composerNotes, type ComposerResults } from "./bench-gates-composer.ts";
 import { seedOf, type GroupContext } from "./bench-group-context.ts";
@@ -14,6 +14,26 @@ export type Run = { gates: Gate[]; own: Gate[]; notes: Note[]; results: object }
 /* a run with no engine-only gates */
 export function runOf(gates: Gate[], notes: Note[], results: object): Run {
   return { gates, own: [], notes, results };
+}
+
+/* each engine's measurement built into a run; a failure stays that engine's */
+export function runsFrom<T>(
+  lanes: readonly EngineBrowser[],
+  measured: PerEngine<T>,
+  build: (value: T) => Run,
+): PerEngine<Run> {
+  const runs: PerEngine<Run> = new Map();
+
+  for (const { engine } of lanes) {
+    const outcome = measured.get(engine);
+
+    runs.set(
+      engine,
+      outcome?.ok ? { ok: true, value: build(outcome.value) } : firstFailure([outcome]),
+    );
+  }
+
+  return runs;
 }
 
 /* S11: a seeded chat with every page loaded */
