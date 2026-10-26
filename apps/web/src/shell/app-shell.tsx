@@ -172,6 +172,7 @@ export function AppShell(props: {
           view,
           selected,
           chatEnvKey: workspace?.envKey ?? null,
+          chatProjectId: workspace?.summary?.project_id ?? null,
           panelOpen: panel.pane !== "closed",
           hasProjects: sidebar.index.envs.some((env) => (env.projects?.length ?? 0) > 0),
           newChatKeys: IS_MAC ? "⌘N" : "Ctrl N",

@@ -64,6 +64,7 @@ export function RightPane(props: {
   conversationId: string;
   workspace: ChatWorkspace;
   onOpenDiff(): void;
+  onOpenPr(): void;
   onCloseDiff(): void;
   onClosePr(): void;
   onCloseFiles(): void;
@@ -94,7 +95,13 @@ export function RightPane(props: {
           />
         )}
         {props.pane === "pr" && (
-          <PrPane conversationId={props.conversationId} onBack={props.onClosePr} />
+          <PrPane
+            conversationId={props.conversationId}
+            projectId={props.workspace.summary?.project_id ?? null}
+            envLabel={props.workspace.envLabel}
+            onBack={props.onClosePr}
+            onClose={props.onClose}
+          />
         )}
         {props.pane === "files" && (
           <FileTreePane conversationId={props.conversationId} onBack={props.onCloseFiles} />
@@ -105,6 +112,7 @@ export function RightPane(props: {
             conversationId={props.conversationId}
             workspace={props.workspace}
             onOpenDiff={props.onOpenDiff}
+            onOpenPr={props.onOpenPr}
             onClose={props.onClose}
           />
         )}

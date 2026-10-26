@@ -1,0 +1,54 @@
+import type { ReactElement } from "react";
+
+import type { PrHeader } from "../contract/pull-request-detail-contract.ts";
+import {
+  ageText,
+  countsText,
+  decisionText,
+  mergeableText,
+  reasonText,
+  safeHttpUrl,
+  shortSha,
+  stateText,
+} from "./pr-format.ts";
+
+/* unknown fields say unknown; nothing here guesses */
+export function PrHeaderView(props: { header: PrHeader; now: number }): ReactElement {
+  const { header } = props;
+  const href = safeHttpUrl(header.url);
+  const reason = reasonText(header.reason);
+
+  return (
+    <header className="pr-header" data-testid="pr-header">
+      <h3 className="pr-title">
+        {header.title} <span className="panel-muted">#{header.number}</span>
+      </h3>
+      <p className="pr-branches panel-mono">
+        {header.head_branch} → {header.base_branch}
+        <span className="panel-muted"> · {shortSha(header.head_sha)}</span>
+      </p>
+      <p className="pr-facts">
+        <span className="pr-tag" data-state={header.state}>
+          {stateText(header.state)}
+        </span>
+        <span>{header.author}</span>
+        <span>{decisionText(header.review)}</span>
+        <span>{mergeableText(header.mergeable)}</span>
+        <span className="tabular">
+          {countsText(header.additions, header.deletions, header.changed_files)}
+        </span>
+        <span className="panel-muted">updated {ageText(header.updated_at, props.now)}</span>
+      </p>
+      {reason && (
+        <p className="pr-reason" data-reason={header.reason}>
+          {reason}
+        </p>
+      )}
+      {href && (
+        <a href={href} target="_blank" rel="noreferrer">
+          Open on GitHub ↗
+        </a>
+      )}
+    </header>
+  );
+}

@@ -107,6 +107,7 @@ export function MainContent(props: MainContentProps): ReactElement {
           conversationId={selected}
           workspace={workspace}
           onOpenDiff={props.panel.openDiff}
+          onOpenPr={props.panel.openPr}
           onCloseDiff={props.panel.closeDiff}
           onClosePr={props.panel.closePr}
           onCloseFiles={props.panel.closeFiles}

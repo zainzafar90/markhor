@@ -30,6 +30,20 @@ test("undoing a rewind refreshes turn diff scopes and timeline previews, not pat
   assert.ok(keys.some((key) => key.join("/") === "env/vps/timeline/c1"));
 });
 
+test("a pr.updated event drops that environment's PR reads but keeps patches and the chat list", () => {
+  const keys = staleKeys(
+    "vps",
+    event({
+      type: "pr.updated",
+      data: { repo: "z/r", number: 12, head: null, parts: ["checks"] },
+    }),
+  );
+
+  assert.ok(keys.some((key) => key.join("/") === "env/vps/pr"));
+  assert.ok(!keys.some((key) => key[2] === "pr-patches"));
+  assert.ok(!keys.some((key) => key.join("/") === "env/vps/conversations"));
+});
+
 test("git lists refresh only on git-related events", () => {
   const queued = staleKeys("vps", event({ type: "queue.resumed", data: { reason: "x" } }));
   const ended = staleKeys(

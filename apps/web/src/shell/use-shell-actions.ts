@@ -77,6 +77,10 @@ export function useShellActions(inputs: ShellActionInputs): SidebarActions {
         closeDrawer();
         showView({ kind: "worktrees", envKey, projectId });
       },
+      openPrs: (envKey, projectId) => {
+        closeDrawer();
+        showView({ kind: "prs", envKey, projectId });
+      },
       openUsage: (envKey) => {
         closeDrawer();
         showView({ kind: "usage", envKey });
