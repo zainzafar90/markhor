@@ -1,5 +1,5 @@
 import { actionById, scopesOverlap, type ActionId, type Bindings } from "./shortcut-actions.ts";
-import { sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
+import { parseCombo, sameCombo, type Combo, type Platform } from "./shortcut-combo.ts";
 import { comboLabel } from "./shortcut-label.ts";
 import { reservedKey } from "./shortcut-reserved.ts";
 
@@ -20,6 +20,18 @@ function shapeReason(platform: Platform): string {
   return platform === "mac"
     ? "Use ⌘, Control or Option with a key (F1 to F19 can stand alone)"
     : "Use Ctrl or Alt with a key (F1 to F19 can stand alone)";
+}
+
+/* the composer owns it; boxes elsewhere send with it */
+function sendKeyReason(combo: Combo, id: ActionId, platform: Platform): string | null {
+  const parsed = parseCombo("Mod+Enter", platform);
+  const taken = parsed.ok && sameCombo(parsed.combo, combo);
+
+  if (!taken || actionById(id)?.scope === "composer") {
+    return null;
+  }
+
+  return `${comboLabel(combo, platform)} sends in comment and edit boxes`;
 }
 
 function ownerOf(combo: Combo, id: ActionId, bindings: Bindings): ActionId | null {
@@ -57,6 +69,12 @@ export function checkCollision(
 
   if (reserved && reserved.kind !== "browser") {
     return { kind: "refused", reason: reserved.reason };
+  }
+
+  const sendKey = sendKeyReason(combo, id, env.platform);
+
+  if (sendKey !== null) {
+    return { kind: "refused", reason: sendKey };
   }
 
   if (!hasAnchor(combo)) {

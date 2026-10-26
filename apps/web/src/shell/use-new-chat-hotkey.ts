@@ -1,14 +1,20 @@
 import { useEffect } from "react";
 
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { matchesAction, type MatchEvent } from "../shortcuts/shortcut-match.ts";
+import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
+
+export function isNewChatKey(event: MatchEvent, bindings: Bindings): boolean {
+  return matchesAction(event, "chat.new", bindings);
+}
 
 /* browsers may keep ⌘N for a new window */
 export function useNewChatHotkey(onTrigger: () => void): void {
+  const { bindings } = useShortcutBindings();
+
   useEffect(() => {
     const listener = (event: KeyboardEvent): void => {
-      const command = IS_MAC ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-
-      if (command && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "n") {
+      if (isNewChatKey(event, bindings)) {
         event.preventDefault();
         onTrigger();
       }
@@ -16,5 +22,5 @@ export function useNewChatHotkey(onTrigger: () => void): void {
 
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
-  }, [onTrigger]);
+  }, [onTrigger, bindings]);
 }

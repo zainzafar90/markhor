@@ -2,52 +2,23 @@ import { actionById, defaultBindings, type ActionId, type Bindings } from "./sho
 import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
 import { parseCombo, serializeCombo } from "./shortcut-combo.ts";
 import { settleBindings, type Candidate } from "./shortcut-settle.ts";
-
-export const SHORTCUTS_KEY = "zenro.shortcuts";
-
-const UNREADABLE = "Saved shortcuts could not be read";
-
-const NOT_SAVED = "This browser would not save the shortcut";
-
-export type ShortcutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+import {
+  readSaved,
+  UNREADABLE,
+  writeSaved,
+  type Saved,
+  type ShortcutStorage,
+} from "./shortcut-storage.ts";
 
 /* id * means whole file unusable */
 export type Problem = { id: string; reason: string };
 
 export type Loaded = { bindings: Bindings; problems: Problem[] };
 
-export type SaveResult = { ok: true; warning?: string } | { ok: false; reason: string };
-
-/* only changed actions; null is unassigned */
-type Saved = Record<string, string | null>;
-
-function isSaved(value: unknown): value is Saved {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.values(value).every((each) => each === null || typeof each === "string")
-  );
-}
-
-type Read = { kind: "saved"; saved: Saved } | { kind: "bad"; reason: string };
-
-function readSaved(storage: ShortcutStorage | null): Read {
-  try {
-    const raw = storage?.getItem(SHORTCUTS_KEY) ?? null;
-
-    if (raw === null) {
-      return { kind: "saved", saved: {} };
-    }
-
-    const parsed: unknown = JSON.parse(raw);
-
-    return isSaved(parsed) ? { kind: "saved", saved: parsed } : { kind: "bad", reason: UNREADABLE };
-  } catch (error) {
-    console.warn("zenro: shortcuts unreadable", error);
-    return { kind: "bad", reason: UNREADABLE };
-  }
-}
+/* by names the action that holds a refused key */
+export type SaveResult =
+  | { ok: true; warning?: string }
+  | { ok: false; reason: string; by?: ActionId };
 
 function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candidate[] {
   const out: Candidate[] = [];
@@ -95,21 +66,6 @@ export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv)
   return { bindings, problems: [...problems, ...refused] };
 }
 
-function write(storage: ShortcutStorage, saved: Saved, failure: string): SaveResult {
-  try {
-    if (Object.keys(saved).length === 0) {
-      storage.removeItem(SHORTCUTS_KEY);
-    } else {
-      storage.setItem(SHORTCUTS_KEY, JSON.stringify(saved));
-    }
-  } catch (error) {
-    console.warn(failure, error);
-    return { ok: false, reason: NOT_SAVED };
-  }
-
-  return { ok: true };
-}
-
 /* puts one action back to its default, leaving the rest */
 export function resetBinding(storage: ShortcutStorage | null, id: ActionId): SaveResult {
   const read = readSaved(storage);
@@ -126,7 +82,16 @@ export function resetBinding(storage: ShortcutStorage | null, id: ActionId): Sav
 
   delete saved[id];
 
-  return write(storage, saved, "zenro: shortcut not reset");
+  return writeSaved(storage, saved, "zenro: shortcut not reset");
+}
+
+/* only the bindings; every other setting stays */
+export function resetAllBindings(storage: ShortcutStorage | null): SaveResult {
+  if (storage === null) {
+    return { ok: false, reason: "Shortcuts cannot be saved here" };
+  }
+
+  return writeSaved(storage, {}, "zenro: shortcuts not reset");
 }
 
 /* text null clears to unassigned */
@@ -152,7 +117,9 @@ export function saveBinding(
     : { kind: "free" as const };
 
   if (verdict.kind === "refused") {
-    return { ok: false, reason: verdict.reason };
+    return verdict.by === undefined
+      ? { ok: false, reason: verdict.reason }
+      : { ok: false, reason: verdict.reason, by: verdict.by };
   }
 
   const read = readSaved(storage);
@@ -160,7 +127,7 @@ export function saveBinding(
 
   saved[id] = parsed ? serializeCombo(parsed.combo, env.platform) : null;
 
-  const written = write(storage, saved, "zenro: shortcut not saved");
+  const written = writeSaved(storage, saved, "zenro: shortcut not saved");
 
   if (!written.ok) {
     return written;

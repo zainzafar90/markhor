@@ -138,3 +138,15 @@ test("the default dictation key is free everywhere, desktop app or tab", () => {
     }
   }
 });
+
+test("Mod+Enter is refused outside the composer because comment and edit boxes send with it", () => {
+  assert.deepEqual(verdict("Mod+Enter", { as: "chat.new" }), {
+    kind: "refused",
+    reason: "⌘↵ sends in comment and edit boxes",
+  });
+  assert.equal(verdict("Ctrl+Enter", { as: "voice.mode", platform: "other" }).kind, "refused");
+});
+
+test("the composer's own flip action may keep Mod+Enter", () => {
+  assert.equal(verdict("Mod+Enter", { as: "composer.flip" }).kind, "free");
+});

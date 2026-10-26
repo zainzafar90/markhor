@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import { FIND_INPUT_ID } from "./find-input.tsx";
 import { isFindKey } from "./find-keys.ts";
 import type { FindStore } from "./find-types.ts";
@@ -31,11 +31,13 @@ export function openFind(find: FindStore): void {
   }
 }
 
-/* ⌘F on Mac, Ctrl+F elsewhere, while a chat is open */
+/* while a chat is open */
 export function useFindHotkey(find: FindStore): void {
+  const { bindings } = useShortcutBindings();
+
   useEffect(() => {
     const listener = (event: KeyboardEvent): void => {
-      if (event.isComposing || !isFindKey(event, IS_MAC) || !findKeyAllowed(event.target)) {
+      if (event.isComposing || !isFindKey(event, bindings) || !findKeyAllowed(event.target)) {
         return;
       }
 
@@ -45,5 +47,5 @@ export function useFindHotkey(find: FindStore): void {
 
     window.addEventListener("keydown", listener, { capture: true });
     return () => window.removeEventListener("keydown", listener, { capture: true });
-  }, [find]);
+  }, [find, bindings]);
 }

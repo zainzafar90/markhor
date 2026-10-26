@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { IS_MAC } from "../shortcuts/shortcut-platform.ts";
 import type { Combo } from "../shortcuts/shortcut-combo.ts";
 import { comboLabel } from "../shortcuts/shortcut-label.ts";
 import { Tooltip } from "../ui/tooltip.tsx";

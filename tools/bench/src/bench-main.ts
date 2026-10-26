@@ -25,9 +25,10 @@ import { importRun } from "./bench-import.ts";
 import { inputRun } from "./bench-input.ts";
 import { layoutRun } from "./bench-layout.ts";
 import { machineInfo } from "./bench-machine.ts";
-import type { Group } from "./bench-groups.ts";
+import { isWebGroup, type Group, type WebGroup } from "./bench-groups.ts";
 import { parseOptions } from "./bench-options.ts";
 import { logRows, writeReport } from "./bench-report.ts";
+import { isWebOnly, mainWebOnly } from "./bench-web-main.ts";
 import { projectSearchRun } from "./bench-project-search.ts";
 import { prReviewRun } from "./bench-pr-review.ts";
 import { previewRun } from "./bench-preview.ts";
@@ -41,7 +42,10 @@ import { terminalRun } from "./bench-terminal.ts";
 import { voiceRun } from "./bench-voice.ts";
 import { findArtifacts, withServer } from "./bench-server.ts";
 
-const GROUP_RUNS: Record<Group, (context: GroupContext) => Promise<PerEngine<Run>>> = {
+const GROUP_RUNS: Record<
+  Exclude<Group, WebGroup>,
+  (context: GroupContext) => Promise<PerEngine<Run>>
+> = {
   phase: phaseRuns,
   import: importRun,
   composer: composerRun,
@@ -88,7 +92,9 @@ async function runGroups(
   const runs: PerEngine<Run>[] = [];
 
   for (const group of groups) {
-    runs.push(await GROUP_RUNS[group](context));
+    if (!isWebGroup(group)) {
+      runs.push(await GROUP_RUNS[group](context));
+    }
   }
 
   return runs;
@@ -96,6 +102,11 @@ async function runGroups(
 
 async function main(root: string): Promise<number> {
   const options = parseOptions(process.argv.slice(2));
+
+  if (isWebOnly(options.groups)) {
+    return mainWebOnly(options);
+  }
+
   const artifacts = findArtifacts(REPO_ROOT);
   const startedAt = new Date();
   const seeds = await seedGroups(artifacts, root, options.groups, options.sizes);

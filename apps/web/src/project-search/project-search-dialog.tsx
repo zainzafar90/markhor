@@ -8,7 +8,7 @@ import { openFileInEditor } from "../file-links/editor-open.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
 import { hasCommand } from "../find/find-keys.ts";
-import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { IS_MAC } from "../shortcuts/shortcut-platform.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ProjectSearchHead } from "./project-search-head.tsx";
 import { moveTarget, resultKey, type OpenHow } from "./project-search-keys.ts";

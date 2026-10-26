@@ -1,11 +1,6 @@
-type KeyFacts = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
+import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { matchesAction, type MatchEvent } from "../shortcuts/shortcut-match.ts";
 
-/* phones and Windows have no Cmd */
-export function isSaveKey(event: KeyFacts): boolean {
-  return (
-    (event.metaKey || event.ctrlKey) &&
-    !event.altKey &&
-    !event.shiftKey &&
-    event.key.toLowerCase() === "s"
-  );
+export function isSaveKey(event: MatchEvent, bindings: Bindings): boolean {
+  return matchesAction(event, "editor.save", bindings);
 }
