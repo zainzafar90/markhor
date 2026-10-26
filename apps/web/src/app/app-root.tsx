@@ -98,6 +98,7 @@ export function AppRoot(): ReactElement {
         mock={api.mock}
         mockExtras={api.mockExtras}
         perf={mode.kind === "mock" && mode.perf}
+        forceOnboarding={mode.kind === "mock" && mode.onboarding}
       />
     </QueryClientProvider>
   );
