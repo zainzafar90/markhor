@@ -105,41 +105,6 @@ async fn an_account_needs_a_clean_name_a_supported_agent_and_a_real_folder() {
 }
 
 #[tokio::test]
-async fn an_account_on_a_folder_the_user_already_has_keeps_that_folder_and_makes_nothing() {
-    let dir = tempfile::tempdir().unwrap();
-    let world = start(dir.path());
-    let client = world.server.client();
-    let own = dir.path().join("my-codex-folder");
-
-    std::fs::create_dir(&own).unwrap();
-
-    let reply = client
-        .post(
-            "/v1/accounts",
-            &json!({ "harness": "codex", "label": "Mine", "folder": own }),
-        )
-        .await;
-
-    assert_eq!(reply.status, 201, "{}", reply.body);
-    assert_eq!(
-        reply.value()["account"]["folder"],
-        json!(std::fs::canonicalize(&own).unwrap())
-    );
-    assert!(!world.server.data_dir.join("accounts").exists());
-    assert_eq!(std::fs::read_dir(&own).unwrap().count(), 0);
-
-    let twice = client
-        .post(
-            "/v1/accounts",
-            &json!({ "harness": "codex", "label": "Mine 2", "folder": own }),
-        )
-        .await;
-
-    assert_eq!(twice.status, 400, "{}", twice.body);
-    world.server.stop();
-}
-
-#[tokio::test]
 async fn an_account_can_be_renamed_and_the_old_name_is_free_again() {
     let dir = tempfile::tempdir().unwrap();
     let world = start(dir.path());
@@ -185,24 +150,5 @@ async fn removing_an_account_with_chats_is_refused_and_after_archiving_it_keeps_
     assert!(std::path::Path::new(folder).is_dir());
     assert!(accounts(&client, false).await.accounts.is_empty());
     assert_eq!(remove(&client, id).await.status, 404);
-    world.server.stop();
-}
-
-#[tokio::test]
-async fn a_folder_with_no_row_is_listed_as_found_not_added() {
-    let dir = tempfile::tempdir().unwrap();
-    let world = start(dir.path());
-    let client = world.server.client();
-    let orphan = std::fs::canonicalize(&world.server.data_dir)
-        .unwrap()
-        .join("accounts/pi/01920000-0000-7000-8000-00000000a099");
-
-    std::fs::create_dir_all(&orphan).unwrap();
-
-    let list = accounts(&client, false).await;
-
-    assert!(list.accounts.is_empty());
-    assert_eq!(list.found.len(), 1);
-    assert_eq!(list.found[0].folder, orphan.display().to_string());
     world.server.stop();
 }

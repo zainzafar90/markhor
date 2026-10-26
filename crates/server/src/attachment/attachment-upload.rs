@@ -16,6 +16,10 @@ pub struct Uploads {
 }
 
 impl Uploads {
+    pub fn new(store: Store, dir: AttachmentDir) -> Self {
+        Self { store, dir }
+    }
+
     /* same id and same file: the first answer again */
     pub async fn create(
         &self,

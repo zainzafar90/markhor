@@ -69,12 +69,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         warm.clone(),
         scheduler.clone(),
     );
-    let accounts = Accounts::new(
-        store.clone(),
-        config.data_dir.clone(),
-        config.agent_cli.clone(),
-        warm.clone(),
-    );
+    let accounts = Accounts::new(&store, &config.data_dir, &config.agent_cli, &warm);
     let push = PushHub::open(&config.data_dir, store.clone())
         .await
         .map_err(StartError::Push)?;
@@ -82,10 +77,6 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
     let (shutdown, shutdown_rx) = watch::channel(false);
     let revealed = token.reveal().to_owned();
     let scripts = ScriptRunner::new(store.clone(), shutdown_rx.clone());
-    let uploads = Uploads {
-        store: store.clone(),
-        dir: attachments.clone(),
-    };
     let file_edits = load_file_edits(&config.data_dir)?;
     let local_only = !config.terminal.public_bind;
     let previews = Previews::new(
@@ -131,7 +122,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         local_only,
         mcp: mcp.clone(),
         commands: CommandCatalog::default(),
-        uploads: uploads.clone(),
+        uploads: Uploads::new(store.clone(), attachments.clone()),
         checkpoints: checkpoints.clone(),
         rewinds: Rewinds {
             store: store.clone(),

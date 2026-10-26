@@ -21,10 +21,10 @@ use crate::launch::spawn_agent;
 use crate::model_list::claude_models;
 use crate::parked_agent::ParkedClaude;
 use crate::process_owner::ProcessOwner;
+use crate::reconcile_start::start_reconcile;
 use crate::session_lost::Respawn;
 use crate::session_store::ClaudeSessions;
 pub use crate::timeouts::Timeouts;
-use crate::transcript::reconcile_session;
 use crate::turn::{TurnSetup, run_turn};
 use crate::turn_input::turn_input;
 
@@ -129,31 +129,7 @@ impl Adapter for ClaudeAdapter {
         &self,
         request: ReconcileRequest,
     ) -> Result<oneshot::Receiver<Reconciled>, AdapterError> {
-        if uuid::Uuid::parse_str(&request.native_session_id.0).is_err() {
-            return Err(AdapterError::InvalidRequest(
-                "native session id must be a UUID".to_owned(),
-            ));
-        }
-
-        let runtime = tokio::runtime::Handle::try_current()
-            .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
-
-        /* an account's history lives in its own folder */
-        let config_root = request
-            .config_dir
-            .clone()
-            .or_else(|| self.config_root.clone());
-        let (sender, receiver) = oneshot::channel();
-
-        runtime.spawn_blocking(move || {
-            let verdict = reconcile_session(config_root.as_deref(), &request);
-
-            if sender.send(verdict).is_err() {
-                tracing::debug!("reconcile answered after its receiver closed");
-            }
-        });
-
-        Ok(receiver)
+        start_reconcile(self.config_root.as_deref(), request)
     }
 
     /* static: Claude Code has no list call */
