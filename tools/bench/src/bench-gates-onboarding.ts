@@ -1,6 +1,6 @@
-import { KIB, atMost, ms, noLongTasks, once, within, type Gate } from "./bench-gate-builders.ts";
+import { KIB, atMost, noLongTasks, once, within, type Gate } from "./bench-gate-builders.ts";
 import { plainGate, zeroGate, type ChunkSizes } from "./bench-gate-counts.ts";
-import { p50And95, type Note } from "./bench-notes.ts";
+import { p50And95, runs, type Note } from "./bench-notes.ts";
 import type { OnboardingResult } from "./scenario-onboarding.ts";
 
 const SCENARIO = "S57";
@@ -38,7 +38,7 @@ export function onboardingGates(measured: OnboardingMeasured): Gate[] {
   return [
     within(
       SCENARIO,
-      "Shell mounted to Welcome painted p95 (setup chunk already fetched)",
+      "Shell mounted to Welcome painted p95, cold browser",
       page.welcomeMs,
       WELCOME_MS,
     ),
@@ -89,21 +89,20 @@ export function onboardingNotes(measured: OnboardingMeasured): Note[] {
 
   return [
     { scenario: SCENARIO, name: "Welcome raw p50 / p95", value: p50And95(page.welcomeMs) },
-    {
-      scenario: SCENARIO,
-      name: "First Welcome, with the lazy setup module fetched",
-      value: ms(page.welcomeColdMs),
-    },
+    { scenario: SCENARIO, name: "Welcome samples in order (ms)", value: runs(page.welcomeMs) },
     { scenario: SCENARIO, name: "Scan raw p50 / p95", value: p50And95(page.scanMs) },
     {
       scenario: SCENARIO,
       name: "Method",
       value:
-        "each sample is a fresh browser context on the mock app, served by the dev server " +
-        "(unminified, no release server), so times are an upper bound. The mock answers an agent " +
-        "probe in about 40 ms, not a real CLI's; the 2 s target is borrowed from S45 and the real " +
-        "VPS and hub were not measured. Welcome is timed from the app shell mounting, which is " +
-        "after the auth gate. Chunk sizes come from the production build",
+        "the mock app, built into one bundle with the mock compiled in (a development-mode " +
+        "build: React's dev build, no release server) and served by vite preview, so times are " +
+        "an upper bound. Every sample is a fresh browser context, no HTTP cache. Welcome is " +
+        "timed from the app shell mounting, " +
+        "which is after the auth gate; the scan clock starts on the Get started click. The mock answers an agent probe in " +
+        "about 40 ms, not a real CLI's; the 2 s target is borrowed from S45 and the real VPS " +
+        "and hub were not measured. Chunk sizes and first-load growth come from the production " +
+        "build",
     },
   ];
 }

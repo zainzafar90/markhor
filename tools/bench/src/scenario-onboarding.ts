@@ -19,8 +19,7 @@ const WAIT_MS = 15_000;
 const FINISH_KEYS = 12;
 
 export type OnboardingResult = {
-  /* shell mounted to Welcome painted: the first load, then reloads */
-  welcomeColdMs: number;
+  /* shell mounted to Welcome painted, one fresh browser context each */
   welcomeMs: number[];
   /* Get started to every machine's rows painted on Agents */
   scanMs: number[];
@@ -60,25 +59,13 @@ function setupRequests(requests: readonly string[]): number {
   return requests.filter((url) => url.includes(SETUP_MODULE)).length;
 }
 
-/* the first load fetches the lazy module by module; reloads show the warm path */
-async function welcomeSamples(
-  browser: Browser,
-  origin: string,
-  reloads: number,
-): Promise<{ coldMs: number; warmMs: number[] }> {
+/* a fresh context: no HTTP cache and no saved snapshot, as the spec asks */
+async function welcomeSample(browser: Browser, origin: string): Promise<number> {
   return inFreshPage(browser, async (page) => {
     await page.goto(`${origin}/?mock=1&seed=0`);
     await page.locator(WELCOME_TITLE).waitFor({ timeout: WAIT_MS });
 
-    const coldMs = await page.evaluate(welcomePaintMs);
-    const warmMs = await repeat(reloads, async () => {
-      await page.reload();
-      await page.locator(WELCOME_TITLE).waitFor({ timeout: WAIT_MS });
-
-      return page.evaluate(welcomePaintMs);
-    });
-
-    return { coldMs, warmMs };
+    return page.evaluate(welcomePaintMs);
   });
 }
 
@@ -145,13 +132,12 @@ export async function runOnboarding(
   origin: string,
   samples: number,
 ): Promise<OnboardingResult> {
-  const welcome = await welcomeSamples(browser, origin, samples);
+  const welcomeMs = await repeat(samples, () => welcomeSample(browser, origin));
   const scans = await repeat(samples, () => scanSample(browser, origin));
   const [existing, afterDone] = await requestCounts(browser, origin);
 
   return {
-    welcomeColdMs: welcome.coldMs,
-    welcomeMs: welcome.warmMs,
+    welcomeMs,
     scanMs: scans.map((scan) => scan.ms),
     machines: Math.min(...scans.map((scan) => scan.machines)),
     machinesWithRows: Math.min(...scans.map((scan) => scan.withRows)),

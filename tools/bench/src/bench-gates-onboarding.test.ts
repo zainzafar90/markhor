@@ -11,7 +11,6 @@ import {
 function measured(over: Partial<OnboardingMeasured> = {}): OnboardingMeasured {
   return {
     page: {
-      welcomeColdMs: 600,
       welcomeMs: [120, 140, 150, 160],
       scanMs: [400, 450, 500, 520],
       machines: 2,
