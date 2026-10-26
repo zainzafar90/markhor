@@ -26,12 +26,17 @@ function shapeReason(platform: Platform): string {
 function sendKeyReason(combo: Combo, id: ActionId, platform: Platform): string | null {
   const parsed = parseCombo("Mod+Enter", platform);
   const taken = parsed.ok && sameCombo(parsed.combo, combo);
+  const scope = actionById(id)?.scope;
 
-  if (!taken || actionById(id)?.scope === "composer") {
-    return null;
+  if (taken && scope !== "composer") {
+    return `${comboLabel(combo, platform)} sends in comment and edit boxes`;
   }
 
-  return `${comboLabel(combo, platform)} sends in comment and edit boxes`;
+  if (scope === "global" && combo.key === "Enter") {
+    return `${comboLabel(combo, platform)} sends or saves in a text box`;
+  }
+
+  return null;
 }
 
 function ownerOf(combo: Combo, id: ActionId, bindings: Bindings): ActionId | null {

@@ -22,6 +22,7 @@ export type TakeDeps<C> = {
   now(): number;
   later(fn: () => void, ms: number): () => void;
   every(fn: () => void, ms: number): () => void;
+  foreground(): boolean;
 };
 
 export type TakeController = {
@@ -29,8 +30,10 @@ export type TakeController = {
   subscribe(listener: () => void): () => void;
   press(source: PressSource): void;
   release(source: PressSource): void;
+  cancelHold(source: PressSource): void;
   toggle(): void;
   stop(): void;
+  hide(): void;
   cancel(): void;
   dismiss(): void;
   /* stops, and the words still land */

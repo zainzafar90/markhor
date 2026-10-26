@@ -9,6 +9,9 @@ export type Session = {
   stopWindow: (() => void) | null;
   stopSay: (() => void) | null;
   stopRuns: () => void;
+  stopReading: () => void;
+  waitingForReader: boolean;
+  closingMic: Promise<boolean> | null;
   releaseMic: () => void;
   releaseScreen: () => void;
   watch: RunWatch | null;
@@ -25,9 +28,15 @@ export type Ctx = {
 };
 
 /* leaves nothing running; every transition starts here */
-export function halt(s: Session): void {
+export function halt(ctx: Ctx, s: Session): void {
   s.epoch += 1;
-  s.take?.cancel();
+  const closing = s.take?.cancel();
+
+  if (closing) {
+    s.closingMic = closing;
+    ctx.deps.reading.waitFor(closing);
+  }
+
   s.stopWindow?.();
   s.stopSay?.();
   s.take = null;
@@ -43,7 +52,8 @@ export function keepPending(ctx: Ctx, s: Session): void {
 }
 
 export function pause(ctx: Ctx, s: Session, notice: Notice | null): void {
-  halt(s);
+  s.waitingForReader = false;
+  halt(ctx, s);
   keepPending(ctx, s);
   ctx.set({ phase: "paused" }, notice);
 }

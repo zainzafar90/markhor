@@ -1,5 +1,6 @@
 import { fakeClock } from "../dictation/dictation-take-fixture.ts";
 import { createVoiceMode } from "./voice-mode-controller.ts";
+import { setup } from "./voice-reader-fixture.ts";
 import type { Segment } from "./voice-speakable.ts";
 import { fakeMic, type FakeMic } from "./voice-mode-take-fixture.ts";
 import type {
@@ -69,6 +70,7 @@ export function voiceEnv(): VoiceEnv {
         return () => listeners.delete(listener);
       },
     },
+    reading: setup().reader,
     send(text) {
       if (options.sendResult.kind === "sent") {
         sent.push(text);

@@ -77,7 +77,7 @@ function confirm(ctx: Ctx, s: Session, text: string): void {
     return;
   }
 
-  halt(s);
+  halt(ctx, s);
   s.pending = words;
   ctx.set({ phase: "confirming", text: words });
   s.stopWindow = ctx.deps.later(() => send(ctx, s, words), CONFIRM_MS);
@@ -86,7 +86,44 @@ function confirm(ctx: Ctx, s: Session, text: string): void {
 export function listen(ctx: Ctx, s: Session, notice: Notice | null = null): void {
   const { deps } = ctx;
 
-  halt(s);
+  halt(ctx, s);
+
+  if (deps.reading.state().kind === "reading") {
+    s.waitingForReader = true;
+    ctx.set({ phase: "speaking" }, notice);
+    return;
+  }
+
+  s.waitingForReader = false;
+
+  if (s.closingMic !== null) {
+    const closing = s.closingMic;
+    const mine = s.epoch;
+
+    ctx.set({ phase: "starting" }, notice);
+    closing.then(
+      (closed) => {
+        if (s.epoch === mine) {
+          s.closingMic = null;
+
+          if (closed) {
+            listen(ctx, s, notice);
+          } else {
+            pause(ctx, s, problem("Microphone could not close"));
+          }
+        }
+      },
+      (error: unknown) => {
+        console.warn("zenro: microphone could not close", error);
+
+        if (s.epoch === mine) {
+          s.closingMic = null;
+          pause(ctx, s, problem("Microphone could not close"));
+        }
+      },
+    );
+    return;
+  }
 
   const recognizer = deps.recognizer();
 

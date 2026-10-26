@@ -91,3 +91,47 @@ test("a failure before reading starts replaces a reading in progress and shows i
     message: "Could not prepare this reply for reading",
   });
 });
+
+test("a failed microphone close blocks only that reading attempt", async () => {
+  const { reader, spoken } = setup();
+
+  reader.waitFor(Promise.resolve(false));
+  reader.start(OWNER, pieces);
+  await Promise.resolve();
+  assert.equal(spoken.length, 0);
+  assert.equal(reader.state().kind, "failed");
+  reader.start(OWNER, pieces);
+  assert.equal(spoken.length, 1);
+});
+
+test("a newer pending microphone close also blocks already waiting playback", async () => {
+  const { reader, spoken } = setup();
+  const first = Promise.withResolvers<boolean>();
+  const second = Promise.withResolvers<boolean>();
+
+  reader.waitFor(first.promise);
+  reader.start(OWNER, pieces);
+  reader.waitFor(second.promise);
+  first.resolve(true);
+  await Promise.resolve();
+  assert.equal(spoken.length, 0);
+  second.resolve(true);
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(spoken.length, 1);
+});
+
+test("replacing a reading still reports the shared microphone close failure", async () => {
+  const { reader, spoken } = setup();
+  const closing = Promise.withResolvers<boolean>();
+
+  reader.waitFor(closing.promise);
+  reader.start(OWNER, pieces);
+  reader.start(OWNER, pieces);
+  closing.resolve(false);
+  await Promise.resolve();
+
+  assert.equal(spoken.length, 0);
+  assert.equal(reader.state().kind, "failed");
+});

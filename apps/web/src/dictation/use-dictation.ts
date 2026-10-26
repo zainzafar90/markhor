@@ -90,7 +90,7 @@ export function useDictation(draft: ComposerText, conversationId: string): Dicta
   useEffect(() => () => controller.dispose(), [controller]);
   useEffect(() => (taking ? (micClaims.claim("dictation") ?? undefined) : undefined), [taking]);
   useHoldKey(controller, combo, draft.input, recognizer !== null && !voiceHasMic);
-  useTakeWindowKeys(controller, combo, state.view.phase !== "idle");
+  useTakeWindowKeys(controller, combo);
 
   return { recognizer, state, controller, combo, showMic: settings.showMic, voiceHasMic };
 }

@@ -1,4 +1,4 @@
-import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { actionById, type Bindings } from "../shortcuts/shortcut-actions.ts";
 import type { Combo } from "../shortcuts/shortcut-combo.ts";
 import { matchesCombo, type MatchEvent } from "../shortcuts/shortcut-match.ts";
 
@@ -11,6 +11,7 @@ export type KeyInput = {
   meta: boolean;
   /* isComposing or keyCode 229 */
   composing: boolean;
+  defaultPrevented?: boolean;
 };
 
 export type KeyIntent =
@@ -26,7 +27,7 @@ export type KeyIntent =
   | "send-other"
   | "none";
 
-export type Chords = { flip: Combo | null; stash: Combo | null };
+export type Chords = { flip: Combo | null; stash: Combo | null; claimed: readonly Combo[] };
 
 export type KeyContext = Chords & {
   /* rows to pick from */
@@ -41,6 +42,16 @@ export function composerChords(bindings: Bindings): Chords {
   return {
     flip: bindings.get("composer.flip") ?? null,
     stash: bindings.get("composer.stash") ?? null,
+    claimed: [...bindings].flatMap(([id, combo]) => {
+      const scope = actionById(id)?.scope;
+
+      return combo &&
+        id !== "composer.flip" &&
+        id !== "composer.stash" &&
+        (scope === "global" || scope === "composer")
+        ? [combo]
+        : [];
+    }),
   };
 }
 
@@ -87,6 +98,10 @@ function menuIntent(input: KeyInput, plain: boolean): KeyIntent {
 
 /* the IME owns every key while composing */
 export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
+  if (input.defaultPrevented) {
+    return "none";
+  }
+
   if (input.composing) {
     return "ime";
   }
@@ -111,6 +126,10 @@ export function keyIntent(input: KeyInput, context: KeyContext): KeyIntent {
 
   if (matches(input, context.flip)) {
     return "send-other";
+  }
+
+  if (context.claimed.some((combo) => matches(input, combo))) {
+    return "none";
   }
 
   if (input.key === "Enter" && !input.shift) {

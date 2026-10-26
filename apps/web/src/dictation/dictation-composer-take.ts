@@ -62,6 +62,7 @@ export function createComposerTake(slot: LiveSlot): TakeController {
       return captureContext(slot.live);
     },
     finish: (done) => deliverSpeech(done, slot.live?.target ?? null),
+    foreground: () => document.visibilityState !== "hidden" && document.hasFocus(),
     ...browserClock,
   });
 }

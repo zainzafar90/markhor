@@ -97,12 +97,12 @@ test("a start the shell rejects is reported with its reason", async () => {
   ]);
 });
 
-test("cancel tells the shell and stops listening to it", () => {
+test("cancel tells the shell and stops listening to it", async () => {
   const shell = fakeShell();
   const take = shellRecognizer(shell).start({ language: null }, () => {});
 
-  take.cancel();
-
-  assert.ok(shell.calls.includes("cancel"));
+  const closing = take.cancel();
   assert.ok(shell.calls.includes("unsubscribe"));
+  await closing;
+  assert.ok(shell.calls.includes("cancel"));
 });

@@ -1,6 +1,7 @@
 import type { Notice } from "../dictation/dictation-notice.ts";
 import type { Recognizer } from "../dictation/dictation-recognizer.ts";
 import type { Snapshot } from "../dictation/dictation-take.ts";
+import type { Reader } from "./voice-reader-types.ts";
 import type { Segment } from "./voice-speakable.ts";
 
 export type VoiceView =
@@ -44,6 +45,7 @@ export type VoiceDeps = Clock & {
   language(): string | null;
   silenceMs(): number;
   runs: RunSource;
+  reading: Reader;
   send(text: string): SendOutcome;
   keep(text: string): void;
   online(): boolean;
