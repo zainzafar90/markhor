@@ -18,7 +18,6 @@ use crate::pull_request::view::read_header;
 pub struct Reader<'a> {
     pub scope: Scope<'a>,
     pub caches: &'a PrCaches,
-    pub force: bool,
 }
 
 pub struct DetailRead {
@@ -77,26 +76,29 @@ impl Reader<'_> {
             .await
     }
 
-    async fn conversation(&self, number: u64) -> Result<Arc<PrConversation>, PrFailure> {
+    async fn conversation(
+        &self,
+        number: u64,
+        force: bool,
+    ) -> Result<Arc<PrConversation>, PrFailure> {
         let key = self.scope.key(number);
 
         self.caches
             .conversation
             .get(
                 key,
-                self.force,
+                force,
                 |_| DETAIL_TTL,
                 || read_conversation(self.scope, number),
             )
             .await
     }
 
-    pub async fn detail(&self, number: u64) -> Result<DetailRead, PrFailure> {
-        let force = self.force;
+    pub async fn detail(&self, number: u64, force: bool) -> Result<DetailRead, PrFailure> {
         let (header, checks, conversation, diff) = tokio::join!(
             self.header(number, force),
             self.checks(number, force),
-            self.conversation(number),
+            self.conversation(number, force),
             self.diff(number, force),
         );
         let (header, checks, diff) = self.agree(number, header?, checks, diff).await?;

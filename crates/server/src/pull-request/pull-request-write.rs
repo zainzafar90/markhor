@@ -25,7 +25,6 @@ pub struct Writer<'a> {
     pub env: EnvironmentId,
 }
 
-/* the parts a device must read again */
 pub fn parts_of(write: &PrWrite) -> Vec<PrPart> {
     match write {
         PrWrite::Comment { .. } | PrWrite::Reply { .. } | PrWrite::Resolve { .. } => {
@@ -39,7 +38,6 @@ pub fn parts_of(write: &PrWrite) -> Vec<PrPart> {
     }
 }
 
-/* the draft this text came from */
 fn sent_draft(write: &PrWrite) -> Option<(PrDraftKind, Option<&str>)> {
     match write {
         PrWrite::Comment { .. } => Some((PrDraftKind::Comment, None)),
@@ -49,7 +47,7 @@ fn sent_draft(write: &PrWrite) -> Option<(PrDraftKind, Option<&str>)> {
     }
 }
 
-/* never retried: the caller decides after reading the PR */
+/* never retried; caller rereads the PR first */
 pub async fn write_pr(
     writer: &Writer<'_>,
     request: &PrWriteRequest,
@@ -59,7 +57,6 @@ pub async fn write_pr(
     let reader = Reader {
         scope: writer.scope,
         caches: writer.caches,
-        force: true,
     };
     let header = reader.header(request.number, true).await?;
 
@@ -99,7 +96,7 @@ async fn rerun(
         return Err(OpError::invalid("no run was started").into());
     }
 
-    /* runs that started are announced even if a later one failed */
+    /* started runs are announced despite later failures */
     let reply = settle(writer, header, request).await;
 
     result?;
@@ -107,16 +104,7 @@ async fn rerun(
     Ok(reply)
 }
 
-fn reply_of(writer: &Writer<'_>, request: &PrWriteRequest, head: String) -> PrWriteReply {
-    PrWriteReply {
-        environment_id: writer.env,
-        number: request.number,
-        head,
-        changed: parts_of(&request.write),
-    }
-}
-
-/* the write landed; nothing here may turn it into a failure */
+/* a landed write never becomes a failure */
 async fn settle(
     writer: &Writer<'_>,
     header: &Arc<PrHeader>,
@@ -141,7 +129,12 @@ async fn settle(
         tracing::warn!(number = request.number, %error, "could not drop a sent pr draft");
     }
 
-    let reply = reply_of(writer, request, header.head_sha.clone());
+    let reply = PrWriteReply {
+        environment_id: writer.env,
+        number: request.number,
+        head: header.head_sha.clone(),
+        changed,
+    };
 
     announce_parts(
         writer.store,

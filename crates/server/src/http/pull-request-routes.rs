@@ -62,10 +62,9 @@ pub async fn get_pr_detail(
     let reader = Reader {
         scope: project.scope(),
         caches: &app.pull_requests,
-        force: params.force(),
     };
     let read = reader
-        .detail(number)
+        .detail(number, params.force())
         .await
         .map_err(|failure| failure_error(env, failure))?;
 
@@ -96,7 +95,6 @@ pub async fn get_pr_checks(
     let reader = Reader {
         scope: project.scope(),
         caches: &app.pull_requests,
-        force: params.force(),
     };
     let read = reader
         .checks(number, params.force())
@@ -127,7 +125,6 @@ pub async fn get_pr_patch(
     let reader = Reader {
         scope: project.scope(),
         caches: &app.pull_requests,
-        force: false,
     };
     let read = reader
         .patch(number, &params.path, &params.head)
