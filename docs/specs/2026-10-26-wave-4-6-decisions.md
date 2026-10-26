@@ -52,3 +52,5 @@ Not put to Zain separately; taken from the wave 4 index picks so wave 4 can buil
 | 28 | 4 | Diagram engine after S33 (main-thread tasks of 52-85 ms vs 50 ms) | Keep Mermaid. Switch to Zeron's WASM renderer only if diagrams feel slow in real use (Zain, 2026-10-26) |
 | 29 | 3 | Microphone entitlement for signed desktop builds | Approved; add it with the deploy fix round (not urgent) |
 | 30 | 4 | S30 PR post-to-shown target | 1,200 ms instead of 600 ms: keep the head pin (three sequential gh calls). Taken by Claude, review later |
+| 31 | 5 | Agent-made scheduled tasks | Saved paused until the user enables them (spec pick). Taken by Claude, review later |
+| 32 | 5 | Multi-model send limits | At most 4 targets, a worktree each; same folder only when every target is in Ask mode (spec pick). Taken by Claude, review later |
