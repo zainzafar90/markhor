@@ -1,0 +1,65 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "tasks": [
+    {
+      "task_id": "01920000-0000-7000-8000-00000000d002",
+      "name": "Resume after the limit",
+      "prompt": "Continue where you left off.",
+      "schedule": {
+        "kind": "once",
+        "at": "2026-10-27T14:20"
+      },
+      "time_zone": "America/New_York",
+      "target": {
+        "kind": "chat",
+        "conversation_id": "01920000-0000-7000-8000-00000000c001"
+      },
+      "enabled": true,
+      "created_by": "person",
+      "version": 2,
+      "next_due_at": "2026-10-27T18:20:00Z",
+      "paused_reason": null,
+      "catch_up_minutes": 60,
+      "limit_guard_percent": 95,
+      "created_at": "2026-10-26T12:00:00Z",
+      "last_run": null
+    },
+    {
+      "task_id": "01920000-0000-7000-8000-00000000d001",
+      "name": "Morning CI check",
+      "prompt": "Check CI on main and summarise any failures.",
+      "schedule": {
+        "kind": "at_time",
+        "time": "09:00",
+        "weekdays": []
+      },
+      "time_zone": "Europe/London",
+      "target": {
+        "kind": "new_chat",
+        "project_id": "01920000-0000-7000-8000-000000001001",
+        "mode": "in_folder",
+        "harness": null,
+        "model": null,
+        "effort": null
+      },
+      "enabled": true,
+      "created_by": "person",
+      "version": 5,
+      "next_due_at": "2026-10-28T09:00:00Z",
+      "paused_reason": null,
+      "catch_up_minutes": 60,
+      "limit_guard_percent": 95,
+      "created_at": "2026-10-20T08:00:00Z",
+      "last_run": {
+        "run_id": "01920000-0000-7000-8000-00000000a001",
+        "task_id": "01920000-0000-7000-8000-00000000d001",
+        "due_at": "2026-10-27T09:00:00Z",
+        "state": "done",
+        "reason": null,
+        "conversation_id": "01920000-0000-7000-8000-00000000c002",
+        "command_id": "01920000-0000-7000-8000-00000000b001",
+        "ended_at": "2026-10-27T09:04:12Z"
+      }
+    }
+  ]
+}
