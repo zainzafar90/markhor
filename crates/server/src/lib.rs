@@ -38,6 +38,9 @@ mod history {
     pub mod block_write;
 }
 
+#[path = "fan-out/fan-out-module.rs"]
+mod fan_out;
+
 #[path = "files/folder-files-module.rs"]
 mod files;
 
