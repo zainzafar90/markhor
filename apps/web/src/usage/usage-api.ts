@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import { readLimitsReply, type LimitsReply } from "../contract/usage-limits-contract.ts";
 import {
@@ -21,10 +21,6 @@ export function createHttpUsageApi(call: HttpCall): UsageApi {
     getUsageSummary: (range) =>
       call("GET", `/v1/usage/summary?range=${range}`, json(readUsageSummaryReply)),
     getChatUsage: (conversationId) =>
-      call(
-        "GET",
-        `/v1/conversations/${encodeURIComponent(conversationId)}/usage`,
-        json(readChatUsageReply),
-      ),
+      call("GET", chatPath(conversationId, "usage"), json(readChatUsageReply)),
   };
 }

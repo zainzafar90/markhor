@@ -13,6 +13,7 @@ import { readQuestionReply } from "../contract/question-contract.ts";
 import { readSearchResults } from "../contract/search-contract.ts";
 import { openEventStream } from "./event-stream.ts";
 import {
+  chatPath,
   createBlobCall,
   createHttpCall,
   json,
@@ -65,32 +66,17 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
     createConversation: (body) =>
       call("POST", "/v1/conversations", json(readConversationCreatedReply), body),
     renameConversation: (conversationId, body) =>
-      call(
-        "POST",
-        `/v1/conversations/${id(conversationId)}/title`,
-        json(readConversationRenamedReply),
-        body,
-      ),
+      call("POST", chatPath(conversationId, "title"), json(readConversationRenamedReply), body),
     changeSettings: (conversationId, body) =>
-      call(
-        "POST",
-        `/v1/conversations/${id(conversationId)}/settings`,
-        json(readChatSettingsReply),
-        body,
-      ),
+      call("POST", chatPath(conversationId, "settings"), json(readChatSettingsReply), body),
     markConversation: (conversationId, change) =>
-      call("POST", `/v1/conversations/${id(conversationId)}/marks`, json(readMarksReply), change),
+      call("POST", chatPath(conversationId, "marks"), json(readMarksReply), change),
     listModels: (harness) =>
       call("GET", `/v1/models?${new URLSearchParams({ harness })}`, json(readModelsReply)),
     submitCommand: (conversationId, body) =>
-      call(
-        "POST",
-        `/v1/conversations/${id(conversationId)}/commands`,
-        json(readAcceptedReply),
-        body,
-      ),
+      call("POST", chatPath(conversationId, "commands"), json(readAcceptedReply), body),
     resumeQueue: (conversationId) =>
-      call("POST", `/v1/conversations/${id(conversationId)}/queue/resume`, json(readOkReply), {}),
+      call("POST", chatPath(conversationId, "queue/resume"), json(readOkReply), {}),
     resolveCommand: (commandId, body) =>
       call("POST", `/v1/commands/${id(commandId)}/resolve`, json(readOkReply), body),
     decideApproval: (approvalId, body) =>
@@ -104,11 +90,7 @@ export function createHttpApi(options: HttpApiOptions): ZenroApi {
         query.set("before", String(before));
       }
 
-      return call(
-        "GET",
-        `/v1/conversations/${id(conversationId)}/blocks?${query}`,
-        json(readBlockPage),
-      );
+      return call("GET", chatPath(conversationId, `blocks?${query}`), json(readBlockPage));
     },
     getBlob: (blobId) => call("GET", `/v1/blobs/${id(blobId)}`, plainText),
     search: (q, conversationId, limit) => {

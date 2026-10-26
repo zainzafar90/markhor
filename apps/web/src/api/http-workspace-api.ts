@@ -9,7 +9,7 @@ import { readOkReply } from "../contract/reply-contract.ts";
 import { readTurnDiffReply, readTurnList, type TurnUntil } from "../contract/turn-diff-contract.ts";
 import { readTurnPatchReply } from "../contract/turn-patch-contract.ts";
 import { readRemoveWorktreeReply, readWorktreeList } from "../contract/worktree-contract.ts";
-import { json, type HttpCall } from "./http-call.ts";
+import { chatPath, json, type HttpCall } from "./http-call.ts";
 import {
   BROWSE_PAGE_LIMIT,
   PROJECT_PAGE_LIMIT,
@@ -56,8 +56,6 @@ function patchQuery(until: TurnUntil, file: TurnPatchRequest): URLSearchParams {
 
 export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
   const id = encodeURIComponent;
-  const chat = (conversationId: string, action: string): string =>
-    `/v1/conversations/${id(conversationId)}/${action}`;
 
   return {
     listProjects: ({ q, cursor }) =>
@@ -86,9 +84,9 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
     listArchivedConversations: () =>
       call("GET", "/v1/conversations?archived=true", json(readConversationList)),
     archiveConversation: (conversationId, body) =>
-      call("POST", chat(conversationId, "archive"), json(readArchiveReply), body, GIT_MS),
+      call("POST", chatPath(conversationId, "archive"), json(readArchiveReply), body, GIT_MS),
     unarchiveConversation: (conversationId) =>
-      call("POST", chat(conversationId, "unarchive"), json(readArchiveReply)),
+      call("POST", chatPath(conversationId, "unarchive"), json(readArchiveReply)),
     listWorktrees: (projectId) =>
       call(
         "GET",
@@ -106,13 +104,13 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
         GIT_MS,
       ),
     getDiff: (conversationId) =>
-      call("GET", chat(conversationId, "diff"), json(readDiffReply), undefined, GIT_MS),
+      call("GET", chatPath(conversationId, "diff"), json(readDiffReply), undefined, GIT_MS),
     getTurnDiffs: (conversationId) =>
-      call("GET", chat(conversationId, "turn-diffs"), json(readTurnList)),
+      call("GET", chatPath(conversationId, "turn-diffs"), json(readTurnList)),
     getTurnDiff: (conversationId, runId, until) =>
       call(
         "GET",
-        `${chat(conversationId, `turn-diffs/${id(runId)}`)}?to=${untilParam(until)}`,
+        `${chatPath(conversationId, `turn-diffs/${id(runId)}`)}?to=${untilParam(until)}`,
         json(readTurnDiffReply),
         undefined,
         GIT_MS,
@@ -120,22 +118,28 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
     getTurnPatch: (conversationId, runId, until, file, signal) =>
       call(
         "GET",
-        `${chat(conversationId, `turn-diffs/${id(runId)}/patch`)}?${patchQuery(until, file)}`,
+        `${chatPath(conversationId, `turn-diffs/${id(runId)}/patch`)}?${patchQuery(until, file)}`,
         json(readTurnPatchReply),
         undefined,
         GIT_MS,
         signal,
       ),
     publish: (conversationId, body) =>
-      call("POST", chat(conversationId, "publish"), json(readPublishReply), body, PUBLISH_MS),
+      call("POST", chatPath(conversationId, "publish"), json(readPublishReply), body, PUBLISH_MS),
     gitStatus: (conversationId) =>
-      call("GET", chat(conversationId, "git/status"), json(readGitStatusReply), undefined, GIT_MS),
+      call(
+        "GET",
+        chatPath(conversationId, "git/status"),
+        json(readGitStatusReply),
+        undefined,
+        GIT_MS,
+      ),
     gitRefresh: (conversationId) =>
-      call("POST", chat(conversationId, "git/refresh"), json(readGitStatusReply), {}, GIT_MS),
+      call("POST", chatPath(conversationId, "git/refresh"), json(readGitStatusReply), {}, GIT_MS),
     gitBranches: (conversationId, q) =>
       call(
         "GET",
-        `${chat(conversationId, "git/branches")}?${new URLSearchParams({ q })}`,
+        `${chatPath(conversationId, "git/branches")}?${new URLSearchParams({ q })}`,
         json(readGitBranchList),
         undefined,
         GIT_MS,
@@ -143,7 +147,7 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
     gitMergeOptions: (conversationId) =>
       call(
         "GET",
-        chat(conversationId, "git/merge-options"),
+        chatPath(conversationId, "git/merge-options"),
         json(readGitMergeOptions),
         undefined,
         GIT_MS,
@@ -151,7 +155,7 @@ export function createHttpWorkspaceApi(call: HttpCall): WorkspaceApi {
     gitAction: (conversationId, request) =>
       call(
         "POST",
-        chat(conversationId, `git/${request.action}`),
+        chatPath(conversationId, `git/${request.action}`),
         json(readGitActionReply),
         request.body,
         PUBLISH_MS,
