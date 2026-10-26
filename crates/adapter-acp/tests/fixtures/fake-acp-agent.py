@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""A scripted ACP agent for tests. Reads its scenario from the JSON file named by argv[1]."""
+import json
+import os
+import sys
+import time
+
+cfg = json.load(open(sys.argv[1]))
+log = open(cfg["log"], "a")
+cancelled = False
+
+
+def send(obj):
+    sys.stdout.write(json.dumps(obj) + "\n")
+    sys.stdout.flush()
+
+
+def reply(msg_id, result):
+    send({"jsonrpc": "2.0", "id": msg_id, "result": result})
+
+
+def fail(msg_id, code, message):
+    send({"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}})
+
+
+def update(session, payload):
+    send({"jsonrpc": "2.0", "method": "session/update",
+          "params": {"sessionId": session, "update": payload}})
+
+
+def read():
+    line = sys.stdin.readline()
+    if not line:
+        return None
+    log.write(line if line.endswith("\n") else line + "\n")
+    log.flush()
+    return json.loads(line)
+
+
+def wait_for_response(msg_id):
+    global cancelled
+    while True:
+        msg = read()
+        if msg is None:
+            os._exit(0)
+        if msg.get("method") == "session/cancel":
+            cancelled = True
+        if "method" not in msg and msg.get("id") == msg_id:
+            return msg
+
+
+def wait_for_cancel():
+    global cancelled
+    while not cancelled:
+        msg = read()
+        if msg is None:
+            os._exit(0)
+        if msg.get("method") == "session/cancel":
+            cancelled = True
+
+
+def initialize(msg_id):
+    if cfg.get("auth_required_at") == "initialize":
+        return fail(msg_id, -32000, "Authentication required")
+    caps = {"loadSession": cfg.get("load_session", False),
+            "promptCapabilities": {"image": cfg.get("image", False)}}
+    if cfg.get("resume"):
+        caps["sessionCapabilities"] = {"resume": {}}
+    reply(msg_id, {"protocolVersion": cfg.get("protocol_version", 1),
+                   "agentCapabilities": caps,
+                   "authMethods": cfg.get("auth_methods", [])})
+
+
+def new_session(msg_id):
+    if cfg.get("auth_required_at") == "session/new":
+        return fail(msg_id, -32000, "Authentication required")
+    session = cfg.get("session_id", "agent-session-1")
+    result = {"sessionId": session}
+    if "models" in cfg:
+        result["models"] = {"currentModelId": cfg["models"]["current"],
+                            "availableModels": [{"modelId": m, "name": m}
+                                                for m in cfg["models"]["available"]]}
+    reply(msg_id, result)
+    if "commands" in cfg:
+        update(session, {"sessionUpdate": "available_commands_update",
+                         "availableCommands": cfg["commands"]})
+
+
+def restore(msg_id, params):
+    if cfg.get("restore_error"):
+        return fail(msg_id, cfg["restore_error"]["code"], cfg["restore_error"]["message"])
+    for payload in cfg.get("load_replay", []):
+        update(params["sessionId"], payload)
+    reply(msg_id, {})
+
+
+def prompt(msg_id, params):
+    session = params["sessionId"]
+    text = params["prompt"][0].get("text", "")
+    for step in cfg.get("prompt", []):
+        if "update" in step:
+            update(session, step["update"])
+        elif "echo" in step:
+            update(session, {"sessionUpdate": "agent_message_chunk",
+                             "content": {"type": "text", "text": "you said: " + text}})
+        elif "request" in step:
+            send({"jsonrpc": "2.0", "id": 900, "method": step["request"]["method"],
+                  "params": step["request"].get("params", {})})
+            wait_for_response(900)
+        elif "permission" in step:
+            body = dict(step["permission"])
+            body.setdefault("sessionId", session)
+            send({"jsonrpc": "2.0", "id": 901, "method": "session/request_permission",
+                  "params": body})
+            wait_for_response(901)
+        elif "sleep" in step:
+            time.sleep(step["sleep"])
+        elif "die" in step:
+            os._exit(step["die"])
+        elif "wait_cancel" in step:
+            wait_for_cancel()
+        elif "error" in step:
+            return fail(msg_id, step["error"]["code"], step["error"]["message"])
+        elif "stop" in step:
+            return reply(msg_id, {"stopReason": step["stop"]})
+    reply(msg_id, {"stopReason": "cancelled" if cancelled else "end_turn"})
+
+
+if "info" in cfg:
+    with open(cfg["info"], "w") as info:
+        json.dump({"argv": sys.argv, "cwd": os.getcwd(), "pgid": os.getpgrp(), "pid": os.getpid(),
+                   "env": dict(os.environ)}, info)
+
+while True:
+    msg = read()
+    if msg is None:
+        if "saved" in cfg:
+            open(cfg["saved"], "w").write("saved")
+        break
+    method, msg_id = msg.get("method"), msg.get("id")
+    if method == "initialize":
+        initialize(msg_id)
+    elif method == "session/new":
+        new_session(msg_id)
+    elif method in ("session/load", "session/resume"):
+        restore(msg_id, msg["params"])
+    elif method == "session/set_model":
+        reply(msg_id, {})
+    elif method == "session/prompt":
+        prompt(msg_id, msg["params"])
+    elif method == "session/cancel":
+        cancelled = True
