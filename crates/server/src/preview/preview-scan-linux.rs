@@ -115,6 +115,33 @@ pub async fn read_table() -> Result<Table, String> {
         .map_err(|error| format!("the process scan stopped: {error}"))?
 }
 
+fn read_listening_blocking(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+    let listening = listening_inodes()?;
+    let mut rows = Vec::new();
+
+    for pid in pids {
+        for inode in socket_inodes(&std::path::PathBuf::from(format!("/proc/{pid}"))) {
+            if let Some((port, hosts)) = listening.get(&inode) {
+                rows.push(SocketRow {
+                    pid: *pid,
+                    port: *port,
+                    hosts: hosts.clone(),
+                });
+            }
+        }
+    }
+
+    Ok(rows)
+}
+
+pub async fn read_listening(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+    let pids = pids.to_vec();
+
+    tokio::task::spawn_blocking(move || read_listening_blocking(&pids))
+        .await
+        .map_err(|error| format!("the socket scan stopped: {error}"))?
+}
+
 pub fn read_environment(pid: u32) -> Option<Vec<u8>> {
     fs::read(format!("/proc/{pid}/environ")).ok()
 }

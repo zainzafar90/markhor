@@ -6,7 +6,9 @@ use std::time::Duration;
 use crate::access::device_store::list_devices;
 use crate::preview::registry::{Previews, retire};
 use crate::preview::registry_types::Entry;
+use crate::preview::scan_parse::SocketRow;
 use crate::preview::slot::SlotShared;
+use crate::preview::sweep_ports::{holds, listening_of};
 use crate::process::marker::read_start_marker;
 
 pub const SWEEP_EVERY: Duration = Duration::from_secs(2);
@@ -45,8 +47,16 @@ impl Previews {
             false => None,
         };
 
+        let running: Vec<u32> = watched
+            .iter()
+            .filter(|each| !each.shared.is_stopped())
+            .map(|each| each.pid)
+            .collect();
+        let listening = listening_of(&running).await;
+
         for each in &watched {
-            self.sweep_one(each, devices.as_ref()).await;
+            self.sweep_one(each, devices.as_ref(), listening.as_deref())
+                .await;
         }
 
         let table = self.inner.table.lock().await;
@@ -88,7 +98,12 @@ impl Previews {
         }
     }
 
-    async fn sweep_one(&self, each: &Watched, devices: Option<&HashSet<String>>) {
+    async fn sweep_one(
+        &self,
+        each: &Watched,
+        devices: Option<&HashSet<String>>,
+        listening: Option<&[SocketRow]>,
+    ) {
         let shared = &each.shared;
 
         if shared.idle_for() >= shared.limits.idle {
@@ -99,6 +114,14 @@ impl Previews {
 
         if !shared.is_stopped() && !still_running(each.pid, &each.started).await {
             tracing::info!(slot = shared.index, "preview upstream process ended");
+            shared.mark_stopped();
+        }
+
+        if !shared.is_stopped() && listening.is_some_and(|rows| !holds(rows, each.pid, shared)) {
+            tracing::info!(
+                slot = shared.index,
+                "preview upstream process lost its port"
+            );
             shared.mark_stopped();
         }
 
