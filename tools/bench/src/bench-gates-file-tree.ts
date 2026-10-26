@@ -1,4 +1,5 @@
-import { atMost, MIB, mib, timing, within, type Gate } from "./bench-gate-builders.ts";
+import { heap, timing, within, type Gate } from "./bench-gate-builders.ts";
+import { zeroGate } from "./bench-gate-counts.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import type { FileTreeResult } from "./scenario-file-tree.ts";
 
@@ -8,18 +9,6 @@ const FILTER_MS = 30;
 const TEXT_MS = 150;
 const IMAGE_MS = 400;
 const TREE_MIB = 8;
-
-function countGate(name: string, value: number): Gate {
-  return {
-    scenario: "S31",
-    name,
-    target: "0",
-    measured: String(value),
-    value,
-    kind: "plain",
-    pass: value === 0,
-  };
-}
 
 function buildGate(result: FileTreeResult): Gate {
   const built = result.buildMs;
@@ -46,8 +35,6 @@ function buildGate(result: FileTreeResult): Gate {
 
 /* S31 from the wave 4 file browser spec */
 export function fileTreeGates(result: FileTreeResult): Gate[] {
-  const treeMib = result.treeBytes / MIB;
-
   return [
     buildGate(result),
     within("S31", "Click → 2,000-child folder painted p95", result.expandMs, EXPAND_MS),
@@ -59,18 +46,10 @@ export function fileTreeGates(result: FileTreeResult): Gate[] {
     ),
     within("S31", "Click → 1 MiB text file painted p95", result.textMs, TEXT_MS),
     within("S31", "Click → 4 MiB PNG painted p95", result.imageMs, IMAGE_MS),
-    {
-      scenario: "S31",
-      name: "JS heap added by opening the tab on the full list",
-      target: `≤ ${TREE_MIB} MiB`,
-      measured: mib(result.treeBytes),
-      value: treeMib,
-      kind: "heap",
-      pass: atMost(treeMib, TREE_MIB),
-    },
-    countGate("File calls in 3 s with the tab never opened", result.idleCallsBefore),
-    countGate("File calls in 3 s after the tab closed", result.idleCallsAfter),
-    countGate("Tree timers started in 3 s after the tab closed", result.idleTimers),
+    heap("S31", "JS heap added by opening the tab on the full list", result.treeBytes, TREE_MIB),
+    zeroGate("S31", "File calls in 3 s with the tab never opened", result.idleCallsBefore),
+    zeroGate("S31", "File calls in 3 s after the tab closed", result.idleCallsAfter),
+    zeroGate("S31", "Tree timers started in 3 s after the tab closed", result.idleTimers),
   ];
 }
 

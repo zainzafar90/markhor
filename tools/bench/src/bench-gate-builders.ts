@@ -37,8 +37,27 @@ export function mib(bytes: number): string {
   return `${(bytes / MIB).toFixed(1)} MiB`;
 }
 
+export function kib(bytes: number): string {
+  return `${(bytes / KIB).toFixed(1)} KiB`;
+}
+
 export function atMost(value: number, limit: number): boolean {
   return Number.isFinite(value) && value <= limit;
+}
+
+/* JS heap bytes against a MiB limit */
+export function heap(scenario: string, name: string, bytes: number, limitMib: number): Gate {
+  const amount = bytes / MIB;
+
+  return {
+    scenario,
+    name,
+    target: `≤ ${limitMib} MiB`,
+    measured: mib(bytes),
+    value: amount,
+    kind: "heap",
+    pass: atMost(amount, limitMib),
+  };
 }
 
 /* one ms value against a ms limit */
@@ -132,8 +151,8 @@ export function onceWithin(
   );
 }
 
-export function rssGate(scenario: string, name: string, kib: number): Gate {
-  const rssMib = kib / KIB;
+export function rssGate(scenario: string, name: string, rssKib: number): Gate {
+  const rssMib = rssKib / KIB;
 
   return {
     scenario,
