@@ -49,6 +49,7 @@ fn agent_of(pick: &Pick, model: String) -> AgentRef {
         harness: pick.target.harness,
         acp_agent: pick.target.acp_agent.clone(),
         model,
+        account: pick.target.account,
     }
 }
 

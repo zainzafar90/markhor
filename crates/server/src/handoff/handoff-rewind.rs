@@ -35,15 +35,30 @@ pub fn agent_of_run(
     run: RunId,
     current: &ChatAgent,
 ) -> Result<TurnAgent, OpError> {
-    let found: Option<(Option<String>, Option<String>, String, String)> = conn
+    let found: Option<(
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        String,
+        String,
+    )> = conn
         .query_row(
-            "SELECT d.harness, d.acp_agent, r.harness, r.snapshot_model FROM run_dispatches d
-             JOIN receipts r ON r.command_id = d.command_id WHERE d.run_id = ?1",
+            "SELECT d.harness, d.acp_agent, d.account_id, r.harness, r.snapshot_model
+             FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
+             WHERE d.run_id = ?1",
             params![run.to_string()],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                ))
+            },
         )
         .optional()?;
-    let Some((harness, acp, receipt_harness, model)) = found else {
+    let Some((harness, acp, account, receipt_harness, model)) = found else {
         return Err(OpError::Persistence(format!(
             "run {run} has no dispatch record"
         )));
@@ -62,7 +77,7 @@ pub fn agent_of_run(
     });
 
     Ok(TurnAgent {
-        key: AgentKey::from_columns(&harness, acp)?,
+        key: AgentKey::from_columns(&harness, acp, account)?,
         model,
     })
 }
@@ -78,6 +93,7 @@ fn switched_to(current: &ChatAgent, turn: TurnAgent, session: SwitchSession, uns
                     harness: turn.key.harness,
                     acp_agent: turn.key.acp_agent,
                     model: turn.model,
+                    account: turn.key.account,
                 },
                 controls: carried.controls,
                 session,

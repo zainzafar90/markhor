@@ -96,6 +96,7 @@ pub fn write_import(
         worktree_id: None,
         subagents: requested_subagents(&create, body.harness),
         acp_agent: None,
+        account_id: None,
     };
 
     insert(conn, meta, &create, &stored, &at)?;

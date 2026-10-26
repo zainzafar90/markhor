@@ -1,8 +1,10 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::event::Event;
 use zenro_contract::harness::Harness;
+use zenro_contract::ids::AccountId;
 use zenro_contract::usage_limits::{ObservedLimits, UsageLimits};
 
+use crate::account::store::stored_account;
 use crate::command::receipt::parse_harness;
 use crate::journal::append::{append_project, now};
 use crate::op_error::OpError;
@@ -16,7 +18,7 @@ const QUIET_SECONDS: f64 = 60.0;
 pub fn merge_limits(
     previous: Option<&UsageLimits>,
     observed: ObservedLimits,
-    harness: Harness,
+    whose: (Harness, Option<AccountId>),
     at: &str,
 ) -> UsageLimits {
     let mut windows = previous.map(|p| p.windows.clone()).unwrap_or_default();
@@ -29,7 +31,8 @@ pub fn merge_limits(
     }
 
     UsageLimits {
-        harness,
+        harness: whose.0,
+        account_id: whose.1,
         windows,
         plan: observed
             .plan
@@ -51,12 +54,12 @@ pub fn should_journal(previous: Option<(&UsageLimits, f64)>, next: &UsageLimits)
 pub fn record_limits(
     conn: &Connection,
     meta: EnvironmentMeta,
-    harness: Harness,
+    whose: (Harness, Option<AccountId>),
     observed: ObservedLimits,
 ) -> Result<bool, OpError> {
     let at = now(conn)?;
-    let previous = stored_with_age(conn, harness)?;
-    let next = merge_limits(previous.as_ref().map(|(l, _)| l), observed, harness, &at);
+    let previous = stored_with_age(conn, whose)?;
+    let next = merge_limits(previous.as_ref().map(|(l, _)| l), observed, whose, &at);
 
     if !should_journal(previous.as_ref().map(|(l, age)| (l, *age)), &next) {
         return Ok(false);
@@ -74,42 +77,65 @@ pub fn record_run_limits(
     scope: &RunScope,
     observed: ObservedLimits,
 ) -> Result<(), OpError> {
-    let harness: String = conn.query_row(
-        "SELECT harness FROM conversations WHERE conversation_id = ?1",
+    let (harness, account): (String, Option<String>) = conn.query_row(
+        "SELECT harness, account_id FROM conversations WHERE conversation_id = ?1",
         params![scope.conversation_id.to_string()],
-        |row| row.get(0),
+        |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
+    let whose = (parse_harness(&harness)?, stored_account(account)?);
 
-    record_limits(conn, scope.meta, parse_harness(&harness)?, observed).map(|_| ())
+    record_limits(conn, scope.meta, whose, observed).map(|_| ())
 }
 
+/* the Default account's reading lives per agent, an account's per account */
 pub fn store_limits(conn: &Connection, limits: &UsageLimits) -> Result<(), OpError> {
-    conn.execute(
-        "INSERT INTO usage_limits (harness, limits) VALUES (?1, ?2)
-         ON CONFLICT (harness) DO UPDATE SET limits = excluded.limits",
-        params![limits.harness.as_str(), serde_json::to_string(limits)?],
-    )?;
+    let text = serde_json::to_string(limits)?;
+
+    match limits.account_id {
+        None => conn.execute(
+            "INSERT INTO usage_limits (harness, limits) VALUES (?1, ?2)
+             ON CONFLICT (harness) DO UPDATE SET limits = excluded.limits",
+            params![limits.harness.as_str(), text],
+        )?,
+        Some(account) => conn.execute(
+            "INSERT INTO account_limits (account_id, limits) VALUES (?1, ?2)
+             ON CONFLICT (account_id) DO UPDATE SET limits = excluded.limits",
+            params![account.to_string(), text],
+        )?,
+    };
 
     Ok(())
 }
 
-pub fn stored_limits(conn: &Connection, harness: Harness) -> Result<Option<UsageLimits>, OpError> {
-    Ok(stored_with_age(conn, harness)?.map(|(limits, _)| limits))
+pub fn stored_limits(
+    conn: &Connection,
+    whose: (Harness, Option<AccountId>),
+) -> Result<Option<UsageLimits>, OpError> {
+    Ok(stored_with_age(conn, whose)?.map(|(limits, _)| limits))
 }
 
 fn stored_with_age(
     conn: &Connection,
-    harness: Harness,
+    (harness, account): (Harness, Option<AccountId>),
 ) -> Result<Option<(UsageLimits, f64)>, OpError> {
-    let row: Option<(String, Option<f64>)> = conn
-        .query_row(
-            "SELECT limits, (julianday('now') - julianday(json_extract(limits, '$.observed_at')))
-                 * 86400.0
-             FROM usage_limits WHERE harness = ?1",
-            params![harness.as_str()],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .optional()?;
+    let age = "(julianday('now') - julianday(json_extract(limits, '$.observed_at'))) * 86400.0";
+    let read = |row: &rusqlite::Row<'_>| Ok((row.get(0)?, row.get(1)?));
+    let row: Option<(String, Option<f64>)> = match account {
+        None => conn
+            .query_row(
+                &format!("SELECT limits, {age} FROM usage_limits WHERE harness = ?1"),
+                params![harness.as_str()],
+                read,
+            )
+            .optional()?,
+        Some(account) => conn
+            .query_row(
+                &format!("SELECT limits, {age} FROM account_limits WHERE account_id = ?1"),
+                params![account.to_string()],
+                read,
+            )
+            .optional()?,
+    };
 
     let Some((text, age)) = row else {
         return Ok(None);
