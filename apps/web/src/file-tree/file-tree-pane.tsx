@@ -46,10 +46,11 @@ export function FileTreePane(props: {
   const [note, setNote] = useState<string | null>(null);
   const anchor = useRef<HTMLElement | null>(null);
   const listing = useFolderListing(conversationId, true, rootId);
+  const applied = useDeferredValue(query);
   const state = useFileTreeState(
     `${envKey}:${conversationId}:${rootId ?? ""}`,
     listing.files,
-    useDeferredValue(query),
+    applied,
   );
   const changed = useChangedFiles(conversationId, openPath, rootId === null);
 
@@ -119,7 +120,8 @@ export function FileTreePane(props: {
               open={state.open}
               selected={openPath}
               dots={rootId === null ? changed.dots : NO_DOTS}
-              resetKey={`${rootId ?? ""}:${query}`}
+              resetKey={`${rootId ?? ""}:${applied}`}
+              query={applied}
               rowHeight={rowHeight()}
               onToggle={state.toggle}
               onOpen={open}

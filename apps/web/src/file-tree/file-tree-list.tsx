@@ -14,6 +14,8 @@ export type ListProps = {
   dots: ReadonlySet<string>;
   /* a new list starts at the top row */
   resetKey: string;
+  /* the filter these rows answer */
+  query: string;
   /* 44 on a phone, else 28 */
   rowHeight: number;
   onToggle(path: string): void;
@@ -93,6 +95,7 @@ export function FileTreeList(props: ListProps): ReactElement {
       className="file-tree-scroll"
       role="tree"
       aria-label="Files"
+      data-query={props.query}
       tabIndex={0}
       aria-activedescendant={rows.length > 0 ? rowId(index) : undefined}
       onKeyDown={onKeyDown}
