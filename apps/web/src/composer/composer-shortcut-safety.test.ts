@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { isNewChatKey } from "../shell/use-new-chat-hotkey.ts";
 import { rebound } from "../shortcuts/shortcut-fixture.ts";
+import { matchesAction } from "../shortcuts/shortcut-match.ts";
 import { composerChords, keyIntent, type KeyInput } from "./composer-keys.ts";
 
 function input(modifier: "alt" | "ctrl"): KeyInput {
@@ -44,7 +44,7 @@ test("a rebound new-chat shortcut does not also send the composer draft", () => 
   const bindings = rebound("mac", "chat.new", "Alt+Enter");
 
   assert.equal(
-    isNewChatKey(
+    matchesAction(
       {
         key: key.key,
         code: key.code,
@@ -53,6 +53,7 @@ test("a rebound new-chat shortcut does not also send the composer draft", () => 
         ctrlKey: key.ctrl,
         metaKey: key.meta,
       },
+      "chat.new",
       bindings,
     ),
     true,

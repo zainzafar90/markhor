@@ -1,6 +1,4 @@
 import { hasCommand } from "../find/find-keys.ts";
-import type { Bindings } from "../shortcuts/shortcut-actions.ts";
-import { matchesAction, type MatchEvent } from "../shortcuts/shortcut-match.ts";
 
 type KeyEvent = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
 
@@ -17,10 +15,6 @@ const MOVE_KEYS: readonly string[] = ["ArrowDown", "ArrowUp", "PageDown", "PageU
 
 function isMoveKey(key: string): key is MoveKey {
   return MOVE_KEYS.includes(key);
-}
-
-export function isProjectSearchKey(event: MatchEvent, bindings: Bindings): boolean {
-  return matchesAction(event, "search.project", bindings);
 }
 
 const PAGE_ROWS = 8;
