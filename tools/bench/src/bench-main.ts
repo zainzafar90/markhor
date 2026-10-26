@@ -40,6 +40,7 @@ import { acpRun } from "./bench-acp.ts";
 import { mcpRun } from "./bench-mcp.ts";
 import { accountsRun } from "./bench-accounts.ts";
 import { handoffRun } from "./bench-handoff.ts";
+import { moveRun } from "./bench-move.ts";
 import { shareRun } from "./bench-share.ts";
 import { scheduleRun } from "./bench-schedule.ts";
 import { terminalRun } from "./bench-terminal.ts";
@@ -78,6 +79,7 @@ const GROUP_RUNS: Record<
   share: shareRun,
   handoff: handoffRun,
   accounts: accountsRun,
+  move: moveRun,
   acp: acpRun,
 };
 

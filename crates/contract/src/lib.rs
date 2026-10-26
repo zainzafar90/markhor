@@ -120,6 +120,15 @@ pub mod terminal;
 pub mod timeline;
 #[path = "todo-list.rs"]
 pub mod todo_list;
+pub mod transfer;
+#[path = "transfer-inbox.rs"]
+pub mod transfer_inbox;
+#[path = "transfer-link.rs"]
+pub mod transfer_link;
+#[path = "transfer-manifest.rs"]
+pub mod transfer_manifest;
+#[path = "transfer-steps.rs"]
+pub mod transfer_steps;
 #[path = "turn-diff.rs"]
 pub mod turn_diff;
 #[path = "turn-input.rs"]

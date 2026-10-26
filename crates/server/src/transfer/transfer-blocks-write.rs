@@ -1,0 +1,51 @@
+use rusqlite::{Connection, params};
+use zenro_contract::ids::ConversationId;
+use zenro_contract::transfer_manifest::MovedBlock;
+
+use crate::op_error::OpError;
+use crate::transfer::ids::moved_block_id;
+
+/* the live commit and the journal replay both end here; blocks keep no command, run or blob */
+pub fn insert_moved_blocks(
+    conn: &Connection,
+    chat: ConversationId,
+    first: u64,
+    blocks: &[MovedBlock],
+) -> Result<(), OpError> {
+    let mut statement = conn.prepare_cached(
+        "INSERT INTO blocks (conversation_id, ordinal, block_id, kind, text, tool_id, name,
+             input_preview, is_error, output_preview, run_status, error, end_reason, attachments)
+         VALUES (?1, (SELECT next_ordinal FROM conversations WHERE conversation_id = ?1), ?2, ?3,
+             ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+    )?;
+
+    for (offset, block) in blocks.iter().enumerate() {
+        let attachments = block
+            .attachments
+            .as_ref()
+            .map(serde_json::to_string)
+            .transpose()?;
+
+        statement.execute(params![
+            chat.to_string(),
+            moved_block_id(chat, first + offset as u64),
+            block.kind,
+            block.text,
+            block.tool_id,
+            block.name,
+            block.input_preview,
+            block.is_error,
+            block.output_preview,
+            block.run_status,
+            block.error,
+            block.end_reason,
+            attachments,
+        ])?;
+        conn.execute(
+            "UPDATE conversations SET next_ordinal = next_ordinal + 1 WHERE conversation_id = ?1",
+            params![chat.to_string()],
+        )?;
+    }
+
+    Ok(())
+}

@@ -1,0 +1,13 @@
+{
+  "block_id": "handoff:01920000-0000-7000-8000-00000000d005",
+  "ordinal": 3,
+  "command_id": "01920000-0000-7000-8000-00000000d005",
+  "run_id": null,
+  "kind": "agent_switch",
+  "agent": "claude",
+  "model": "opus",
+  "switch_kind": "moved",
+  "brief_tokens": 9800,
+  "brief_blob_id": "01920000-0000-7000-8000-00000000d102",
+  "moved_from": "vps"
+}

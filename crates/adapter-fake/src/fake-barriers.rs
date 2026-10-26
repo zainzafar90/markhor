@@ -19,6 +19,7 @@ pub enum Point {
     MidRestore,
     AfterRestore,
     AfterScheduleClaim,
+    AfterTransferBegin,
 }
 
 struct Gate {

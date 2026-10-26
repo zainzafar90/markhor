@@ -1,0 +1,35 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "title": "Fix the parser",
+  "source_name": "vps",
+  "target_name": "mac",
+  "harness": "codex",
+  "model": "default",
+  "moves": {
+    "blocks": 42,
+    "turns": 6,
+    "bookmarks": 1,
+    "queued": 1,
+    "attachments": 1,
+    "attachment_bytes": 2048
+  },
+  "folder": {
+    "state": "missing",
+    "remote_url": "ssh://example.test/z/zenro.git"
+  },
+  "target_agent": {
+    "enabled": true,
+    "status": "signed_out"
+  },
+  "refusals": [
+    {
+      "reason": "project_missing",
+      "message": "Add this repo on mac first"
+    },
+    {
+      "reason": "agent_signed_out",
+      "message": "Codex is signed out on mac"
+    }
+  ]
+}

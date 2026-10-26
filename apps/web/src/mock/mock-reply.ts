@@ -57,6 +57,9 @@ const STATUS: Record<ErrorCode, number> = {
   handoff_too_long: 422,
   account_in_use: 409,
   account_exists: 409,
+  chat_moving: 409,
+  move_refused: 422,
+  transfer_id_conflict: 409,
 };
 
 export function rejection(

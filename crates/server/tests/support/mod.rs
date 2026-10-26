@@ -126,6 +126,8 @@ pub mod schema_undo_shared;
 pub mod schema_undo_stash_restores;
 #[path = "test-schema-undo-terminal.rs"]
 pub mod schema_undo_terminal;
+#[path = "test-schema-undo-transfer.rs"]
+pub mod schema_undo_transfer;
 #[path = "test-script-flow.rs"]
 pub mod script_flow;
 #[path = "test-seed.rs"]
@@ -146,6 +148,14 @@ pub mod steer;
 pub mod terminal;
 #[path = "test-terminal-world.rs"]
 pub mod terminal_world;
+#[path = "test-transfer-dead.rs"]
+pub mod transfer_dead;
+#[path = "test-transfer-flow.rs"]
+pub mod transfer_flow;
+#[path = "test-transfer-moves.rs"]
+pub mod transfer_moves;
+#[path = "test-transfer-world.rs"]
+pub mod transfer_world;
 #[path = "test-turn-diff.rs"]
 pub mod turn_diff;
 #[path = "test-usage-flow.rs"]

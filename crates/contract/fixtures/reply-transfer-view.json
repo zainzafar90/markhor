@@ -1,0 +1,17 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "transfer_id": "01920000-0000-7000-8000-00000000f001",
+  "conversation_id": "01920000-0000-7000-8000-00000000c001",
+  "target_conversation_id": "01920000-0000-7000-8000-00000000c002",
+  "source": {
+    "kind": "local"
+  },
+  "target": {
+    "kind": "peer",
+    "peer_id": "mac"
+  },
+  "state": "unknown",
+  "reason": "mac did not answer in time",
+  "replayed": false,
+  "updated_at": "2026-10-27T03:00:00Z"
+}

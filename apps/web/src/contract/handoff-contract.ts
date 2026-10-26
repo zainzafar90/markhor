@@ -7,7 +7,7 @@ import { HARNESSES, type Harness } from "./harness-contract.ts";
 /* account absent: the Default account */
 export type AgentRef = { harness: Harness; acp_agent?: string; model: string; account?: string };
 
-export const SWITCH_KINDS = ["switched", "fresh", "started_fresh"] as const;
+export const SWITCH_KINDS = ["switched", "fresh", "started_fresh", "moved"] as const;
 
 export type SwitchKind = (typeof SWITCH_KINDS)[number];
 
@@ -17,6 +17,8 @@ export type PendingSwitch = {
   kind: SwitchKind;
   resumes: boolean;
   mode_note?: string;
+  /* the machine a moved chat came from */
+  moved_from?: string;
 };
 
 export type AgentSwitched = {
@@ -61,12 +63,16 @@ export function readModeNote(reader: Reader): { mode_note?: string } {
   return reader.raw("mode_note") === undefined ? {} : { mode_note: reader.str("mode_note") };
 }
 
+export function readMovedFrom(reader: Reader): { moved_from?: string } {
+  return reader.raw("moved_from") === undefined ? {} : { moved_from: reader.str("moved_from") };
+}
+
 export function readPendingSwitch(value: unknown, path: string): PendingSwitch {
   const pending = readExact(
     value,
     path,
     ["from", "from_controls", "kind", "resumes"],
-    ["mode_note"],
+    ["mode_note", "moved_from"],
   );
 
   return {
@@ -75,6 +81,7 @@ export function readPendingSwitch(value: unknown, path: string): PendingSwitch {
     kind: pending.oneOf("kind", SWITCH_KINDS),
     resumes: pending.bool("resumes"),
     ...readModeNote(pending),
+    ...readMovedFrom(pending),
   };
 }
 

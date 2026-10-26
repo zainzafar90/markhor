@@ -4,6 +4,7 @@ import {
   type AttachmentStaging,
 } from "../attachments/attachment-staging.ts";
 import type { ZenroEvent } from "../contract/event-contract.ts";
+import type { Machine } from "../contract/transfer-machine-contract.ts";
 import { createOutbox, type Outbox, type OutboxClock } from "../send/send-outbox.ts";
 import type { StorageLike } from "../send/send-record.ts";
 import { settleSteerRecord } from "../steer/steer-record.ts";
@@ -12,7 +13,13 @@ import type { SnapshotCache } from "../sync/snapshot-cache.ts";
 import { createSyncSession, type SyncSession } from "../sync/sync-session.ts";
 
 /* where a session's server runs; current serves this page */
-export type EnvironmentRef = { key: string; label: string; current: boolean };
+export type EnvironmentRef = {
+  key: string;
+  label: string;
+  current: boolean;
+  /* how the hub names it; absent: a direct pairing, which cannot move chats */
+  machine?: Machine;
+};
 
 export type AppSession = {
   environment: EnvironmentRef;

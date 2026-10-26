@@ -12,6 +12,8 @@ import { mockFilesApi } from "./mock-files.ts";
 import { mockBookmarkApi } from "./mock-bookmarks.ts";
 import { mockFindApi } from "./mock-find.ts";
 import { mockHandoffApi } from "./mock-handoff.ts";
+import { createMockHub, type MockHub, type MockHubOptions } from "./mock-transfer-hub.ts";
+import { mockTransferApi } from "./mock-transfer.ts";
 import { mockShareApi } from "./mock-share.ts";
 import { mockPrApi } from "./mock-pr-api.ts";
 import { mockPrWriteApi } from "./mock-pr-write-api.ts";
@@ -34,6 +36,8 @@ export type MockNetwork = { latencyMs: number; mode: MockNetworkMode };
 
 export type MockApi = ZenroApi & {
   server: MockServer;
+  /* peers this server reaches as a hub, and its moves */
+  hub: MockHub;
   network(): MockNetwork;
   setNetwork(patch: Partial<MockNetwork>): void;
   restoreJournal(): void;
@@ -46,8 +50,11 @@ const LOST: ApiResult<never> = {
   reason: "network error: mock connection dropped",
 };
 
-export function createMockApi(options: MockServerOptions & { latencyMs?: number }): MockApi {
+export type MockApiOptions = MockServerOptions & MockHubOptions & { latencyMs?: number };
+
+export function createMockApi(options: MockApiOptions): MockApi {
   const server = createMockServer(options);
+  const hub = createMockHub(options);
   const streams = new Set<StreamControl>();
   let network: MockNetwork = { latencyMs: options.latencyMs ?? 0, mode: "online" };
 
@@ -147,6 +154,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     ...mockBookmarkApi(server.journal, read, write),
     ...mockRewindApi(server.journal, read, write),
     ...mockHandoffApi(server.journal, read, write),
+    ...mockTransferApi(hub, server.journal, read, write),
     ...mockShareApi(server.journal, read),
     ...mockImportApi(server.journal, read, write),
     ...mockFavouritesApi(server.journal, read, write),
@@ -154,6 +162,7 @@ export function createMockApi(options: MockServerOptions & { latencyMs?: number 
     ...mockAgentCommandsApi(server.journal, read),
     ...mockAttachmentApi(server.journal, read, write),
     server,
+    hub,
     network: () => network,
     setNetwork(patch) {
       network = { ...network, ...patch };

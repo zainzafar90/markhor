@@ -18,6 +18,7 @@ fn switch_to(account: Option<&str>) -> Option<ShareItem> {
                 brief_tokens: Some(100),
                 brief_blob_id: None,
                 mode_note: None,
+                moved_from: None,
             },
         },
     );

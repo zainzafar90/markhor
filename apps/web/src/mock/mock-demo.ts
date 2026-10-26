@@ -4,12 +4,13 @@ import { createMockApi, type MockApi } from "./mock-api.ts";
 import { seedAgentChildDemo } from "./mock-demo-agent-tools.ts";
 import { seedScheduleDemo } from "./mock-demo-schedule.ts";
 import { seedAttachmentDemo } from "./mock-demo-attachments.ts";
-import { RICH_TURNS } from "./mock-demo-rich.ts";
+import { createDemoMac } from "./mock-demo-mac.ts";
 import { seedDemoMarks } from "./mock-demo-marks.ts";
+import { RICH_TURNS } from "./mock-demo-rich.ts";
 import { fillerTurns, seedConversation, type SeedTool } from "./mock-seed.ts";
 import { mockRecognizer } from "./mock-dictation.ts";
 import { installMockSpeech } from "./mock-speech-install.ts";
-import { seedMacDemo, seedVpsProjects, seedVpsWorkspaceChats } from "./mock-demo-workspace.ts";
+import { seedVpsProjects, seedVpsWorkspaceChats } from "./mock-demo-workspace.ts";
 import { backdateChat } from "./workspace/mock-workspace-seed.ts";
 
 export const PERF_MESSAGE_COUNT = 50_000;
@@ -41,15 +42,8 @@ export function createDemoEnvironments(options: DemoOptions): {
     return { vps, mac: null };
   }
 
-  const mac = createMockApi({
-    stepDelayMs: 50,
-    latencyMs: 60,
-    harnesses: ["claude", "codex"],
-    home: "/Users/zain",
-  });
+  const mac = createDemoMac(vps);
 
-  seedMacDemo(mac);
-  seedDemoMarks(mac);
   return { vps, mac };
 }
 

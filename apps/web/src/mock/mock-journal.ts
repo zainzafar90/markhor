@@ -8,6 +8,7 @@ import type { ConversationMode, TitleSource } from "../contract/conversation-con
 import type { EventBody, ZenroEvent } from "../contract/event-contract.ts";
 import type { PendingSwitch } from "../contract/handoff-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
+import type { ChatMove } from "../contract/transfer-link-contract.ts";
 import type {
   AgentQuestion,
   QuestionAnswerBody,
@@ -60,6 +61,7 @@ export type MockConversation = {
   account?: string;
   /* by agent, then account: harness or harness#account */
   agentRuns?: Record<string, number>;
+  chatMove?: ChatMove;
 };
 
 /* bytes stay in memory, like a server disk */

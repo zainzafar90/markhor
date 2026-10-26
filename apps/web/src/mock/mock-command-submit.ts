@@ -31,6 +31,10 @@ function rejectNew(
     return { code: "invalid", message: modelProblem };
   }
 
+  if (conversation.chatMove?.stage === "moving") {
+    return { code: "chat_moving", message: `Moving to ${conversation.chatMove.machine}` };
+  }
+
   if (body.kind === "steer") {
     return rejectSteer(journal, conversation, body);
   }

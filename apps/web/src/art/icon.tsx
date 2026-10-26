@@ -143,6 +143,15 @@ export function ArchiveIcon(props: { size?: number }): ReactElement {
   );
 }
 
+export function MoveIcon(props: { size?: number }): ReactElement {
+  return (
+    <Icon size={props.size}>
+      <path d="M4 8h13M13 4l4 4-4 4" />
+      <path d="M20 16H7M11 12l-4 4 4 4" />
+    </Icon>
+  );
+}
+
 export function ShareIcon(props: { size?: number }): ReactElement {
   return (
     <Icon size={props.size}>
