@@ -8,7 +8,7 @@ import type {
   PrDraftList,
 } from "../contract/pull-request-draft-contract.ts";
 import { prDraftsKey } from "../environments/env-query-keys.ts";
-import { refused, type Failed } from "../git/turn-load.ts";
+import { settled, type Failed } from "../git/turn-load.ts";
 import type { PrSession } from "./pr-queries.ts";
 import {
   createSaveTimer,
@@ -29,7 +29,7 @@ export function prDraftsQuery(session: PrSession, projectId: string, number: num
     queryFn: async (): Promise<PrDraftsLoad> => {
       const result = await session.api.getPrDrafts(projectId, number);
 
-      return result.kind === "ok" ? { kind: "ok", list: result.value } : refused(session, result);
+      return settled(session, result, (list) => ({ kind: "ok", list }));
     },
   };
 }

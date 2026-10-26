@@ -6,7 +6,7 @@ import type { PrDetail, PrPatchReply } from "../contract/pull-request-detail-con
 import type { PrSection } from "../contract/pull-request-facts-contract.ts";
 import type { PrList } from "../contract/pull-request-list-contract.ts";
 import { prChecksKey, prDetailKey, prListKey, prPatchKey } from "../environments/env-query-keys.ts";
-import { refused, type Failed } from "../git/turn-load.ts";
+import { settled, type Failed } from "../git/turn-load.ts";
 import { retryFailedPatches } from "./pr-patch-retry.ts";
 import { checksPollMs } from "./pr-poll.ts";
 
@@ -17,13 +17,13 @@ export type PrChecksLoad =
   | { kind: "ok"; checks: PrSection<PrChecks> }
   | Failed<PrSection<PrChecks>>;
 export type PrListLoad = { kind: "ok"; list: PrList } | Failed<PrList>;
-export type PrPatchLoad = { kind: "ok"; patch: PrPatchReply } | Failed<PrPatchReply>;
+type PrPatchLoad = { kind: "ok"; patch: PrPatchReply } | Failed<PrPatchReply>;
 
 const DETAIL_STALE_MS = 30_000;
 
 const FIRST_PAGE: string | null = null;
 
-export async function loadDetail(
+async function loadDetail(
   session: PrSession,
   projectId: string,
   number: number,
@@ -31,10 +31,10 @@ export async function loadDetail(
 ): Promise<PrDetailLoad> {
   const result = await session.api.getPrDetail(projectId, number, refresh);
 
-  return result.kind === "ok" ? { kind: "ok", detail: result.value } : refused(session, result);
+  return settled(session, result, (detail) => ({ kind: "ok", detail }));
 }
 
-export async function loadChecks(
+async function loadChecks(
   session: PrSession,
   projectId: string,
   number: number,
@@ -42,7 +42,7 @@ export async function loadChecks(
 ): Promise<PrChecksLoad> {
   const result = await session.api.getPrChecks(projectId, number, refresh);
 
-  return result.kind === "ok" ? { kind: "ok", checks: result.value } : refused(session, result);
+  return settled(session, result, (checks) => ({ kind: "ok", checks }));
 }
 
 type ReadOptions<T> = {
@@ -105,7 +105,7 @@ export function prListQuery(
     ): Promise<PrListLoad> => {
       const result = await session.api.getPrList(projectId, context.pageParam, false);
 
-      return result.kind === "ok" ? { kind: "ok", list: result.value } : refused(session, result);
+      return settled(session, result, (list) => ({ kind: "ok", list }));
     },
     getNextPageParam: (last: PrListLoad): string | null | undefined =>
       last.kind === "ok" ? (last.list.next_cursor ?? undefined) : undefined,
@@ -125,7 +125,7 @@ export function prPatchQuery(
     queryFn: async ({ signal }: QueryFunctionContext): Promise<PrPatchLoad> => {
       const result = await session.api.getPrPatch(projectId, number, { path, head }, signal);
 
-      return result.kind === "ok" ? { kind: "ok", patch: result.value } : refused(session, result);
+      return settled(session, result, (patch) => ({ kind: "ok", patch }));
     },
   };
 }
@@ -158,8 +158,7 @@ export async function refreshList(
   projectId: string,
 ): Promise<void> {
   const result = await session.api.getPrList(projectId, null, true);
-  const load: PrListLoad =
-    result.kind === "ok" ? { kind: "ok", list: result.value } : refused(session, result);
+  const load: PrListLoad = settled(session, result, (list) => ({ kind: "ok", list }));
 
   client.setQueryData(prListKey(session.environment.key, projectId), {
     pages: [load],

@@ -10,7 +10,7 @@ import type {
 } from "../contract/turn-diff-contract.ts";
 import { turnDiffKey, turnDiffsKey } from "../environments/env-query-keys.ts";
 import { untilKey } from "./diff-scope.ts";
-import { refused, type Failed } from "./turn-load.ts";
+import { settled, type Failed } from "./turn-load.ts";
 
 /* rows change on checkpoint events, which invalidate this key */
 const ROWS_STALE_MS = 60_000;
@@ -25,9 +25,7 @@ export function turnListQuery(session: AppSession, conversationId: string) {
     queryFn: async (): Promise<TurnListLoad> => {
       const result = await session.api.getTurnDiffs(conversationId);
 
-      return result.kind === "ok"
-        ? { kind: "ok", turns: result.value.turns }
-        : refused(session, result);
+      return settled(session, result, (value) => ({ kind: "ok", turns: value.turns }));
     },
   };
 }
@@ -43,7 +41,7 @@ export function turnDiffQuery(
     queryFn: async (): Promise<TurnDiffLoad> => {
       const result = await session.api.getTurnDiff(conversationId, runId, until);
 
-      return result.kind === "ok" ? { kind: "ok", diff: result.value } : refused(session, result);
+      return settled(session, result, (diff) => ({ kind: "ok", diff }));
     },
   };
 }
