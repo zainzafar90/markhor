@@ -18,6 +18,7 @@ function memory(initial?: string): RecordStorage & { raw(): string | null } {
   return {
     getItem: (key) => data.get(key) ?? null,
     setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
     raw: () => data.get(ONBOARDING_KEY) ?? null,
   };
 }
@@ -60,6 +61,7 @@ test("storage that throws on read reads as unreadable", () => {
       throw new Error("blocked");
     },
     setItem: () => undefined,
+    removeItem: () => undefined,
   };
 
   assert.equal(readRecord(blocked).kind, "unreadable");
@@ -71,6 +73,7 @@ test("storage that refuses a write says so, so the caller can keep the step in m
     setItem: () => {
       throw new Error("quota");
     },
+    removeItem: () => undefined,
   };
 
   assert.equal(writeRecord(full, { kind: "done" }), false);

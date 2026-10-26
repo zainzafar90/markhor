@@ -45,5 +45,5 @@ export function swapBinding(
   saved[id] = serializeCombo(parsed.combo, env.platform);
   saved[verdict.by] = previous && serializeCombo(previous, env.platform);
 
-  return writeSaved(storage, saved, "zenro: shortcuts not swapped");
+  return writeSaved(storage, saved);
 }
