@@ -14,7 +14,7 @@ const REQUEST: ShareRequest = {
 test("the request travels as one flat query the server reads", () => {
   assert.equal(
     shareQuery(REQUEST),
-    "format=html&tools=true&tool_output=false&thinking=true&images=false&bookmarks=false&utc_offset_minutes=-300&preview=true",
+    "?format=html&tools=true&tool_output=false&thinking=true&images=false&bookmarks=false&utc_offset_minutes=-300&preview=true",
   );
 });
 
