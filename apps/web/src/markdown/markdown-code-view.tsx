@@ -3,10 +3,11 @@ import { flushSync } from "react-dom";
 
 import "../styles/code-run.css";
 import { FilePathLink } from "../file-links/linked-text.tsx";
+import { browserCopyEnvironment } from "../ui/browser-copy.ts";
 import { CheckIcon, CopyIcon } from "./code-icons.tsx";
 import { CodeRunButton } from "./code-run-button.tsx";
 import { CodeRunContext, isShellLanguage, lineCountLabel } from "./code-run.ts";
-import { copyCode, copyLabel, type CopyEnvironment, type CopyResult } from "./markdown-copy.ts";
+import { copyCode, copyLabel, type CopyResult } from "./markdown-copy.ts";
 import { codeText, type CodeLine, type MdBlock } from "./markdown-tree.ts";
 import { codeWrapFlag, useFlag } from "./rich-flag-store.ts";
 import { FLASH_MS, useFlash } from "./use-flash.ts";
@@ -35,16 +36,6 @@ export function CodeLines(props: { lines: readonly CodeLine[] }): ReactElement {
       ))}
     </>
   );
-}
-
-function browserCopyEnvironment(select: () => boolean): CopyEnvironment {
-  const clipboard: Clipboard | undefined = navigator.clipboard;
-
-  return {
-    secure: window.isSecureContext,
-    writeText: clipboard ? (text) => clipboard.writeText(text) : null,
-    selectText: select,
-  };
 }
 
 export function CodeBlockView(props: { block: Extract<MdBlock, { kind: "code" }> }): ReactElement {
