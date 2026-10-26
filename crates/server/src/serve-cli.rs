@@ -9,6 +9,7 @@ use crate::access::bind_guard::check_bind;
 use crate::access::cors::allowed_origins;
 use crate::adapter_select::select_adapters;
 use crate::admin_cli::AdminCommand;
+use crate::agent_cli::config::AgentCliConfig;
 use crate::project::paths::WorkspaceRoots;
 use crate::run::reconcile::RECONCILE_TIMEOUT;
 use crate::server_start::ServerConfig;
@@ -85,6 +86,7 @@ pub fn serve_config(args: ServeArgs) -> Result<ServerConfig, String> {
         reconcile_timeout: RECONCILE_TIMEOUT,
         roots: workspace_roots(args.projects_root)?,
         terminal: TerminalConfig::from_process(args.allow_public_bind),
+        agent_cli: AgentCliConfig::from_process(),
     })
 }
 

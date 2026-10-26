@@ -5,6 +5,7 @@ use zenro_adapter_fake::Point;
 use zenro_contract::adapter::TurnRequest;
 use zenro_contract::context_window::is_compact_command;
 use zenro_contract::event::RunEndStatus;
+use zenro_contract::run_end::EndReason;
 
 use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::pump_events;
@@ -118,6 +119,7 @@ async fn drive(
     let (handle, identity) = match started {
         Ok(started) => started,
         Err(outcome) => {
+            ctx.agent_cli.invalidate(harness);
             ctx.warm.start_failed(conversation_id, warmth).await;
 
             return finish(ctx, scope, outcome).await;
@@ -142,6 +144,16 @@ async fn drive(
             return Err(error);
         }
     };
+
+    if matches!(
+        outcome,
+        RunOutcome::Ended {
+            reason: Some(EndReason::SignedOut),
+            ..
+        }
+    ) {
+        ctx.agent_cli.invalidate(harness);
+    }
 
     if parked {
         let identity = current_identity(&ctx.store, scope.run_id, identity).await;

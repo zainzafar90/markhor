@@ -5,7 +5,8 @@ use zenro_contract::adapter::AdapterError;
 use zenro_contract::agent_version::{AgentVersion, binary_version, upgrade_message};
 
 /* assumed oldest line taking our flags */
-const MINIMUM_CLI: AgentVersion = AgentVersion::new(2, 1, 0);
+pub const MINIMUM_CLI: AgentVersion = AgentVersion::new(2, 1, 0);
+pub const UPGRADE_HINT: &str = "claude update";
 const VERSION_DEADLINE: Duration = Duration::from_secs(5);
 
 /* an unreadable version is not proof of age */
@@ -19,7 +20,7 @@ pub fn refuse_old_cli(binary: &Path) -> Result<(), AdapterError> {
         }
     };
 
-    match upgrade_message("Claude Code", &reported, MINIMUM_CLI, "claude update") {
+    match upgrade_message("Claude Code", &reported, MINIMUM_CLI, UPGRADE_HINT) {
         Some(message) => Err(AdapterError::Spawn(message)),
         None => Ok(()),
     }

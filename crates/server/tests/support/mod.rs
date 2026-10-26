@@ -1,7 +1,11 @@
 #![allow(dead_code)]
 
+#[path = "test-agent-cli.rs"]
+pub mod agent_cli;
 #[path = "test-agent-crash.rs"]
 pub mod agent_crash;
+#[path = "test-agent-update.rs"]
+pub mod agent_update;
 #[path = "test-approval.rs"]
 pub mod approval;
 #[path = "test-attachment.rs"]
@@ -106,6 +110,8 @@ pub mod script_flow;
 pub mod seed;
 #[path = "test-server.rs"]
 pub mod server;
+#[path = "test-server-launch.rs"]
+pub mod server_launch;
 #[path = "test-snapshot.rs"]
 pub mod snapshot;
 #[path = "test-sse.rs"]
