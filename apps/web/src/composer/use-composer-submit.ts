@@ -17,6 +17,7 @@ import { useComposerSteer, type ComposerSteer } from "../steer/use-composer-stee
 import { useActiveRunId, useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { sendChatMessage } from "./composer-send.ts";
+import { consumeSubmitted, submittedOf, type Submitted } from "./composer-submit-consume.ts";
 import type { ComposerText } from "./use-composer-text.ts";
 
 export type ComposerSubmit = {
@@ -102,10 +103,12 @@ export function useComposerSubmit(input: {
       images_as_files: input.imagesAsFiles && images,
     };
 
+    const sent = submittedOf(draft.text, tiles, comments);
+
     if (fanOut.armed) {
       fanOut.send(
         { text, attachments: extras.attachments, imagesAsFiles: extras.images_as_files },
-        finishSend,
+        () => finishSend(sent),
       );
       return;
     }
@@ -117,13 +120,11 @@ export function useComposerSubmit(input: {
       return;
     }
 
-    finishSend();
+    finishSend(sent);
   }
 
-  function finishSend(): void {
-    session.staging.take(conversationId);
-    draft.set("");
-    replyTray.clear(conversationId);
+  function finishSend(sent: Submitted): void {
+    consumeSubmitted({ conversationId, draft, staging: session.staging, tray: replyTray }, sent);
     setError(null);
     steer.clear();
   }
