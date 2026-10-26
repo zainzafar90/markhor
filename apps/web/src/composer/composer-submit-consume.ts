@@ -24,23 +24,12 @@ export function submittedOf(
   };
 }
 
-/* text typed after the sent text stays; edits inside it stay whole */
-export function remainderAfter(current: string, sent: string): string {
-  if (sent === "" || !current.startsWith(sent)) {
-    return current;
-  }
-
-  return current.slice(sent.length).trimStart();
-}
-
-/* a late reply must not erase what was added after Send */
+/* any edit since Send keeps the whole draft */
 export function consumeSubmitted(parts: ConsumeParts, sent: Submitted): void {
   const { conversationId, draft } = parts;
-  const now = draft.read();
-  const left = remainderAfter(now, sent.draft);
 
-  if (left !== now) {
-    draft.set(left);
+  if (draft.read() === sent.draft) {
+    draft.set("");
   }
 
   parts.staging.take(conversationId, sent.tileIds);

@@ -53,7 +53,8 @@ test("an image-only send uploads first, then the message carries the ref", async
   app.staging.add(conversationId, [image]);
   await waitFor(() => app.staging.tiles(conversationId)[0]?.state.kind === "ready", "upload");
 
-  const tile = app.staging.take(conversationId)[0];
+  const staged = app.staging.tiles(conversationId).map((each) => each.id);
+  const tile = app.staging.take(conversationId, staged)[0];
   const environment = app.sync.snapshot().environment;
 
   assert.ok(tile && environment);

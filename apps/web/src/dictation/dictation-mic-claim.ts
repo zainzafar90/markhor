@@ -19,21 +19,39 @@ export function claimingMic(inner: Recognizer, claims: MicClaims): Recognizer {
         return NO_CAPTURE;
       }
 
+      let handle: TakeHandle | null = null;
+      const releaseWhenClosed = (): void => {
+        if (handle?.closed === undefined) {
+          release();
+
+          return;
+        }
+
+        handle.closed.then(release, release);
+      };
+
       try {
-        const handle = inner.start(options, (event) => {
-          if (event.kind === "final" || event.kind === "failed") {
+        handle = inner.start(options, (event) => {
+          if (event.kind === "final") {
             release();
+          }
+
+          if (event.kind === "failed") {
+            releaseWhenClosed();
           }
 
           emit(event);
         });
 
-        return {
-          stop: () => handle.stop(),
-          cancel() {
-            const closing = handle.cancel();
+        const started = handle;
 
-            closing.then(release, release);
+        return {
+          closed: started.closed,
+          stop: () => started.stop(),
+          cancel() {
+            const closing = started.cancel();
+
+            closing.then((closedNow) => (closedNow ? release() : releaseWhenClosed()), release);
 
             return closing;
           },

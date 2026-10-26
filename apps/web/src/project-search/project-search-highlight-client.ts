@@ -17,7 +17,12 @@ export type HighlightClient = {
   spans(text: string, query: ParsedQuery): Promise<Span[] | null>;
 };
 
-type Waiting = { key: string; settle(spans: Span[] | null): void };
+type Waiting = {
+  key: string;
+  text: string;
+  query: ParsedQuery;
+  settle(spans: Span[] | null): void;
+};
 
 function keyOf(query: ParsedQuery): string {
   return JSON.stringify([query.regex, query.caseSensitive, query.wholeWord, query.text]);
@@ -34,6 +39,7 @@ export function createHighlightClient(options: {
   let watchdog: ReturnType<typeof setTimeout> | null = null;
   let nextId = 1;
 
+  /* the deadline belongs to the request now running, the oldest */
   function arm(): void {
     if (watchdog !== null) {
       clearTimeout(watchdog);
@@ -52,13 +58,35 @@ export function createHighlightClient(options: {
     const lost = [...waiting.values()];
 
     waiting.clear();
-    arm();
 
     return lost;
   }
 
-  /* the oldest request is the one that was running */
+  function submit(entry: Waiting): void {
+    const id = nextId;
+
+    nextId += 1;
+    waiting.set(id, entry);
+
+    try {
+      link ??= options.spawn({ onResponse, onCrash: crash });
+      link.send({ id, text: entry.text, query: entry.query });
+    } catch (error) {
+      console.warn("zenro: search highlighting could not start", error);
+      waiting.delete(id);
+      entry.settle(null);
+      return;
+    }
+
+    if (watchdog === null) {
+      arm();
+    }
+  }
+
+  /* queued requests did nothing wrong; they restart on a new worker */
   function stall(): void {
+    watchdog = null;
+
     const [running, ...queued] = dropWorker();
 
     if (running !== undefined) {
@@ -66,11 +94,12 @@ export function createHighlightClient(options: {
       running.settle(null);
     }
 
-    queued.forEach((entry) => entry.settle(null));
+    queued.forEach((entry) => (hung.has(entry.key) ? entry.settle(null) : submit(entry)));
   }
 
   function crash(): void {
     dropWorker().forEach((entry) => entry.settle(null));
+    arm();
   }
 
   function onResponse(response: HighlightResponse): void {
@@ -91,24 +120,7 @@ export function createHighlightClient(options: {
         return Promise.resolve(null);
       }
 
-      return new Promise((resolve) => {
-        const id = nextId;
-
-        nextId += 1;
-        waiting.set(id, { key, settle: resolve });
-
-        try {
-          link ??= options.spawn({ onResponse, onCrash: crash });
-          link.send({ id, text, query });
-        } catch (error) {
-          console.warn("zenro: search highlighting could not start", error);
-          waiting.delete(id);
-          resolve(null);
-          return;
-        }
-
-        arm();
-      });
+      return new Promise((resolve) => submit({ key, text, query, settle: resolve }));
     },
   };
 }
