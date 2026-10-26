@@ -115,7 +115,11 @@ function list(): string {
 export type FakeGh = { bin: string; state: string };
 
 /* the shared fake gh, a state folder, and PRs 1..20 plus a 300-file PR 300 */
-export async function installFakeGh(root: string, script: string): Promise<FakeGh> {
+export async function installFakeGh(
+  root: string,
+  script: string,
+  writeScript: string | null = null,
+): Promise<FakeGh> {
   const bin = join(root, "fakebin");
   const state = join(root, "fakegh");
 
@@ -123,6 +127,12 @@ export async function installFakeGh(root: string, script: string): Promise<FakeG
   await mkdir(state, { recursive: true });
   await copyFile(script, join(bin, "gh"));
   await chmod(join(bin, "gh"), 0o755);
+
+  if (writeScript !== null) {
+    await copyFile(writeScript, join(bin, "gh-write"));
+    await chmod(join(bin, "gh-write"), 0o755);
+  }
+
   await writeFile(join(state, "pr-list.json"), list());
   await writeFile(join(state, "graphql-checks.json"), checks(100));
   await writeFile(join(state, "graphql-threads.json"), threads(100));

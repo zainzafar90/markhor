@@ -67,6 +67,22 @@ fn a_cut_list_reports_shown_and_total() {
 }
 
 #[test]
+fn a_cut_list_of_passing_checks_never_claims_passing() {
+    let text = reply(&run("one", "COMPLETED", r#""SUCCESS""#, "false"), 412, "");
+    let read = parse_checks(&text).unwrap();
+
+    assert_eq!(read.checks.summary, ChecksSummary::Pending);
+}
+
+#[test]
+fn a_cut_list_with_a_failure_still_reads_failing() {
+    let text = reply(&run("one", "COMPLETED", r#""FAILURE""#, "false"), 412, "");
+    let read = parse_checks(&text).unwrap();
+
+    assert_eq!(read.checks.summary, ChecksSummary::Failing);
+}
+
+#[test]
 fn no_rollup_is_no_checks_not_an_error() {
     let text = format!(
         r#"{{"data":{{"repository":{{"pullRequest":{{"headRefOid":"{HEAD}","commits":{{"nodes":[{{"commit":{{"statusCheckRollup":null}}}}]}}}}}}}}}}"#

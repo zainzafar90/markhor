@@ -1,4 +1,4 @@
-import { use, useState, type ReactElement } from "react";
+import { use, useState, type HTMLAttributes, type ReactElement } from "react";
 
 import { uuidV7 } from "../api/uuid-v7.ts";
 import { ReplyCommentBox } from "../markdown/reply-comment-box.tsx";
@@ -6,6 +6,7 @@ import { CommentTargetContext } from "../reply-comments/comment-target-context.t
 import { capQuote } from "../reply-comments/reply-comment-format.ts";
 import { rangeComment } from "../reply-comments/reply-comment-range.ts";
 import { requestCommentSend, replyTray } from "../reply-comments/use-reply-comments.ts";
+import { LineExtensionContext } from "./diff-line-extension.ts";
 import type { PatchLine } from "./diff-patch.ts";
 import "../styles/diff-comment.css";
 
@@ -18,10 +19,15 @@ export type LineComment = {
   pick(index: number): void;
   /* the box, after the last picked row */
   box(index: number): ReactElement | null;
+  /* a pending PR review comment sits on this row */
+  marked?: (index: number) => boolean;
+  /* handlers for the row itself, such as a long press */
+  rowProps?: (index: number) => HTMLAttributes<HTMLDivElement>;
 };
 
 export function useLineComment(path: string, lines: readonly PatchLine[]): LineComment {
   const conversationId = use(CommentTargetContext);
+  const extension = use(LineExtensionContext);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [error, setError] = useState<string | null>(null);
   const last = picked === null ? -1 : Math.max(picked.anchor, picked.head);
@@ -58,32 +64,40 @@ export function useLineComment(path: string, lines: readonly PatchLine[]): LineC
     }
   }
 
-  return {
-    enabled: conversationId !== null,
-    covers: (index) => index >= first && index <= last,
-    pick(index) {
-      setError(null);
-      setPicked((prev) => {
-        if (prev === null) {
-          return { anchor: index, head: index };
-        }
+  function pick(index: number): void {
+    setError(null);
+    setPicked((prev) => {
+      if (prev === null) {
+        return { anchor: index, head: index };
+      }
 
-        return prev.anchor === index && prev.head === index ? null : { ...prev, head: index };
-      });
-    },
+      return prev.anchor === index && prev.head === index ? null : { ...prev, head: index };
+    });
+  }
+
+  return {
+    enabled: extension !== null || conversationId !== null,
+    covers: (index) => index >= first && index <= last,
+    pick,
     box(index) {
       const range =
         picked && index === last ? rangeComment(lines, picked.anchor, picked.head) : null;
 
-      if (!range) {
+      if (!picked || !range) {
         return null;
       }
 
       return (
         <div className="diff-comment-slot" role="row">
-          <ReplyCommentBox quote={range.quote} error={error} onSave={save} onCancel={close} />
+          {extension ? (
+            extension.renderBox({ path, lines, ...picked, quote: range.quote, close })
+          ) : (
+            <ReplyCommentBox quote={range.quote} error={error} onSave={save} onCancel={close} />
+          )}
         </div>
       );
     },
+    marked: extension ? (index) => extension.marked(path, lines[index]) : undefined,
+    rowProps: extension ? (index) => extension.hold(() => pick(index)) : undefined,
   };
 }

@@ -45,6 +45,7 @@ export function reply(
     commit: more.commit ?? null,
     pr_url: more.pr_url ?? null,
     pr_number: more.pr_number ?? null,
+    queued: false,
   });
 }
 

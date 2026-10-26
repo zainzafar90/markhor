@@ -1,0 +1,40 @@
+#!/bin/bash
+# write verbs of the fake gh, installed beside it as gh-write
+# every call lands in writes.log; its stdin lands in stdin-<n>.txt
+dir="${FAKE_GH_DIR:?}"
+
+n=$(( $(wc -l < "$dir/writes.log" 2>/dev/null || echo 0) + 1 ))
+printf '%s\n' "gh $*" >> "$dir/writes.log"
+cat > "$dir/stdin-$n.txt"
+cp "$dir/stdin-$n.txt" "$dir/last-stdin.txt"
+
+if [ -f "$dir/write-latency" ]; then sleep "$(cat "$dir/write-latency")"; fi
+
+case "$1 $2" in
+  "pr comment") kind=comment ;;
+  "pr edit") kind=edit ;;
+  "pr ready") kind=ready ;;
+  "pr close") kind=close ;;
+  "pr reopen") kind=reopen ;;
+  "run rerun") kind=rerun ;;
+  "api graphql") kind=graphql ;;
+  *)
+    case "$*" in
+      *"--method PATCH"*) kind=patch ;;
+      *) kind=review ;;
+    esac
+    ;;
+esac
+
+for name in "fail-write-$kind" "fail-write"; do
+  if [ -f "$dir/$name" ]; then
+    cat "$dir/$name" >&2
+    exit 1
+  fi
+done
+
+case "$kind" in
+  comment) echo "https://github.com/zain/site/pull/12#issuecomment-1" ;;
+  graphql|review|patch) echo '{"id":1}' ;;
+esac
+exit 0

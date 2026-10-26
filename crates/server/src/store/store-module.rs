@@ -10,6 +10,8 @@ pub mod migrate;
 pub mod migrate_v22_on;
 #[path = "store-open.rs"]
 pub mod open;
+#[path = "store-open-ddl.rs"]
+pub mod open_ddl;
 #[path = "store-restore.rs"]
 pub mod restore;
 #[path = "store-restore-stage.rs"]
@@ -40,6 +42,8 @@ pub mod schema_limits;
 pub mod schema_marks;
 #[path = "store-schema-merge-methods.rs"]
 pub mod schema_merge_methods;
+#[path = "store-schema-pr-drafts.rs"]
+pub mod schema_pr_drafts;
 #[path = "store-schema-push.rs"]
 pub mod schema_push;
 #[path = "store-schema-rewind-settlement.rs"]

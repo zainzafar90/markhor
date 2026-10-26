@@ -7,6 +7,7 @@ import type { PrSection } from "../contract/pull-request-facts-contract.ts";
 import type { PrList } from "../contract/pull-request-list-contract.ts";
 import { prChecksKey, prDetailKey, prListKey, prPatchKey } from "../environments/env-query-keys.ts";
 import { refused, type Failed } from "../git/turn-load.ts";
+import { retryFailedPatches } from "./pr-patch-retry.ts";
 import { checksPollMs } from "./pr-poll.ts";
 
 export type PrSession = Pick<AppSession, "api" | "environment" | "reportUnauthorized">;
@@ -44,7 +45,17 @@ export async function loadChecks(
   return result.kind === "ok" ? { kind: "ok", checks: result.value } : refused(session, result);
 }
 
-export function prDetailQuery(session: PrSession, projectId: string, number: number) {
+type ReadOptions<T> = {
+  queryKey: readonly unknown[];
+  staleTime: number;
+  queryFn: (context: QueryFunctionContext) => Promise<T>;
+};
+
+export function prDetailQuery(
+  session: PrSession,
+  projectId: string,
+  number: number,
+): ReadOptions<PrDetailLoad> {
   return {
     queryKey: prDetailKey(session.environment.key, projectId, number),
     staleTime: DETAIL_STALE_MS,
@@ -52,7 +63,14 @@ export function prDetailQuery(session: PrSession, projectId: string, number: num
   };
 }
 
-export function prChecksQuery(session: PrSession, projectId: string, number: number) {
+export function prChecksQuery(
+  session: PrSession,
+  projectId: string,
+  number: number,
+): ReadOptions<PrChecksLoad> & {
+  refetchIntervalInBackground: boolean;
+  refetchInterval: (query: { state: { data: PrChecksLoad | undefined } }) => number;
+} {
   return {
     queryKey: prChecksKey(session.environment.key, projectId, number),
     staleTime: DETAIL_STALE_MS,
@@ -68,7 +86,16 @@ export function prChecksQuery(session: PrSession, projectId: string, number: num
   };
 }
 
-export function prListQuery(session: PrSession, projectId: string) {
+export function prListQuery(
+  session: PrSession,
+  projectId: string,
+): Omit<ReadOptions<PrListLoad>, "queryFn"> & {
+  queryFn: (
+    context: QueryFunctionContext<readonly unknown[], string | null>,
+  ) => Promise<PrListLoad>;
+  initialPageParam: string | null;
+  getNextPageParam: (last: PrListLoad) => string | null | undefined;
+} {
   return {
     queryKey: prListKey(session.environment.key, projectId),
     staleTime: DETAIL_STALE_MS,
@@ -91,7 +118,7 @@ export function prPatchQuery(
   number: number,
   head: string,
   path: string,
-) {
+): ReadOptions<PrPatchLoad> {
   return {
     queryKey: prPatchKey(session.environment.key, projectId, number, head, path),
     staleTime: Number.POSITIVE_INFINITY,
@@ -113,6 +140,7 @@ export async function refreshDetail(
   const load = await loadDetail(session, projectId, number, true);
 
   client.setQueryData(prDetailKey(key, projectId, number), load);
+  await retryFailedPatches(client, key, projectId, number);
 
   if (load.kind === "ok") {
     client.setQueryData(prChecksKey(key, projectId, number), {

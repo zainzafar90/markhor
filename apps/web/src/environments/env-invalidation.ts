@@ -7,7 +7,6 @@ import {
   diffKey,
   envRootKey,
   familyKey,
-  prFamilyKey,
   rewindStateKey,
   timelineKey,
   timelineTurnsKey,
@@ -89,10 +88,6 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
 
   if (GIT_EVENTS.has(event.type)) {
     keys.push(...gitKeys(envKey));
-  }
-
-  if (event.type === "pr.updated") {
-    keys.push(prFamilyKey(envKey));
   }
 
   if (event.type === "run.ended") {

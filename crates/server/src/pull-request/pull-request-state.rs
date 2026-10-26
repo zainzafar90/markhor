@@ -1,14 +1,15 @@
-use std::path::Path;
 use std::time::Duration;
 
 use zenro_contract::git_status::ChecksSummary;
 use zenro_contract::pull_request_conversation::PrConversation;
 use zenro_contract::pull_request_detail::PrHeader;
+use zenro_contract::pull_request_facts::PrPart;
 use zenro_contract::pull_request_list::PrListRow;
 
 use crate::pull_request::cache::TtlCache;
 use crate::pull_request::checks::ChecksRead;
 use crate::pull_request::diff::DiffRead;
+use crate::pull_request::repo::Scope;
 
 pub const LIST_TTL: Duration = Duration::from_secs(30);
 pub const DETAIL_TTL: Duration = Duration::from_secs(60);
@@ -48,6 +49,29 @@ impl Default for PrCaches {
     }
 }
 
+impl PrCaches {
+    /* after a write: only what it changed asks gh again */
+    pub fn forget_parts(&self, scope: Scope<'_>, number: u64, parts: &[PrPart]) {
+        let key = scope.key(number);
+
+        for part in parts {
+            match part {
+                PrPart::Header => self.header.forget(&key),
+                PrPart::Checks => self.checks.forget(&key),
+                PrPart::Conversation => self.conversation.forget(&key),
+                PrPart::Files => self.diff.forget(&key),
+            }
+        }
+
+        if parts
+            .iter()
+            .any(|part| matches!(part, PrPart::Header | PrPart::Checks))
+        {
+            self.list.clear();
+        }
+    }
+}
+
 pub fn checks_ttl(read: &ChecksRead) -> Duration {
     if read.checks.summary == ChecksSummary::Pending {
         PENDING_CHECKS_TTL
@@ -56,6 +80,11 @@ pub fn checks_ttl(read: &ChecksRead) -> Duration {
     }
 }
 
-pub fn key_of(dir: &Path, number: u64) -> String {
-    format!("{}\n{number}", dir.display())
+/* an unverified diff is never reused */
+pub fn diff_ttl(read: &DiffRead) -> Duration {
+    if read.head.is_empty() {
+        Duration::ZERO
+    } else {
+        DETAIL_TTL
+    }
 }

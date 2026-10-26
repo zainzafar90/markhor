@@ -122,4 +122,7 @@ pub struct GitActionReply {
     pub commit: Option<String>,
     pub pr_url: Option<String>,
     pub pr_number: Option<u64>,
+    /* the host queued the merge; it has not happened */
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub queued: bool,
 }

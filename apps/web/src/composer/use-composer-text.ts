@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import { readDraft, writeDraft } from "./composer-draft.ts";
-import { registerInserter, withSnippet } from "./composer-insert.ts";
+import { registerInserter, registerUpdater, withSnippet } from "./composer-insert.ts";
 import { findTrigger, type ComposerTrigger } from "./trigger/composer-trigger.ts";
 
 export type ComposerText = {
@@ -80,6 +80,20 @@ export function useComposerText(conversationId: string): ComposerText {
         });
         /* after a closing dialog restores focus */
         requestAnimationFrame(() => input.current?.focus());
+      }),
+    [conversationId],
+  );
+
+  useEffect(
+    () =>
+      registerUpdater(conversationId, (change) => {
+        setText((now) => {
+          const next = change(now);
+
+          writeDraft(conversationId, next);
+          placeCaret.current = next.length;
+          return next;
+        });
       }),
     [conversationId],
   );

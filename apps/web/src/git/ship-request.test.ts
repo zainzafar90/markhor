@@ -65,3 +65,10 @@ test("done labels say nothing to do when the server did nothing", () => {
   assert.equal(doneLabel("pr", { ...nothing, prNumber: 7 }), "PR #7 is already open.");
   assert.equal(doneLabel("pr", { done: true, branch: null, prNumber: 7 }), "Opened PR #7.");
 });
+
+test("a merge the host only queued reads queued, never merged", () => {
+  const facts = { done: true, branch: null, prNumber: 7, queued: true };
+
+  assert.equal(doneLabel("merge", facts), "Queued to merge PR #7.");
+  assert.equal(doneLabel("merge", { ...facts, queued: false }), "Merged PR #7.");
+});

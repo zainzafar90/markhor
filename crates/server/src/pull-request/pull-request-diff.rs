@@ -4,8 +4,10 @@ use zenro_contract::pull_request_detail::PrFile;
 use crate::git::diff_header::header_path;
 use crate::git::diff_parse::PatchBudget;
 
+/* empty head means unverified */
 #[derive(Debug, Default)]
 pub struct DiffRead {
+    pub head: String,
     pub files: Vec<PrFile>,
     pub patches: Vec<DiffPatch>,
     pub total: u32,

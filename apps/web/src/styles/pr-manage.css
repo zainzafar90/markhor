@@ -1,0 +1,75 @@
+.pr-manage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.pr-manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pr-manage-confirm {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pr-manage-confirm p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.pr-merge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pr-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pr-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pr-edit-field input,
+.pr-edit-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.pr-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.pr-rerun {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 480px) {
+  .pr-edit-actions {
+    justify-content: stretch;
+  }
+
+  .pr-edit-actions .button {
+    flex: 1;
+  }
+}

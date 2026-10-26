@@ -122,6 +122,10 @@ export function prChecksKey(key: string, projectId: string, number: number): rea
   return [...prFamilyKey(key), projectId, number, "checks"];
 }
 
+export function prDraftsKey(key: string, projectId: string, number: number): readonly unknown[] {
+  return [...prFamilyKey(key), projectId, number, "drafts"];
+}
+
 /* kept apart: a patch never changes for its head, so refresh events leave it be */
 export function prPatchesKey(key: string, projectId: string, number: number): readonly unknown[] {
   return [...familyKey(key, "pr-patches"), projectId, number];

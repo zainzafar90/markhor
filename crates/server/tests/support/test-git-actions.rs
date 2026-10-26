@@ -9,6 +9,7 @@ use zenro_contract::ids::{ConversationId, ProjectId};
 
 use crate::support::binary::{Binary, spawn_zenro_with};
 use crate::support::client::{Client, HttpReply};
+pub use crate::support::fake_gh::{FakeGh, install_fake_gh};
 use crate::support::server::TestServer;
 use crate::support::workspace::{git, home, make_repo, open_project};
 
@@ -93,53 +94,6 @@ pub fn refusing_remote() -> String {
     format!("http://zain:ghp_SECRETTOKEN1234567890@127.0.0.1:{port}/r.git")
 }
 
-pub struct FakeGh {
-    pub state: PathBuf,
-    pub path: PathBuf,
-}
-
-impl FakeGh {
-    pub fn calls(&self) -> String {
-        std::fs::read_to_string(self.state.join("calls.log")).unwrap_or_default()
-    }
-
-    pub fn body(&self) -> String {
-        std::fs::read_to_string(self.state.join("last-body.txt")).unwrap_or_default()
-    }
-
-    pub fn set_pr(&self, json: &str) {
-        std::fs::write(self.state.join("pr.json"), json).unwrap();
-    }
-}
-
-pub fn install_fake_gh(root: &Path) -> FakeGh {
-    let bin = root.join("fakebin");
-    let state = root.join("fakegh");
-
-    std::fs::create_dir_all(&bin).unwrap();
-    std::fs::create_dir_all(&state).unwrap();
-
-    for (name, source) in [
-        ("gh", include_str!("fake-gh.sh")),
-        ("git", include_str!("fake-git.sh")),
-    ] {
-        let script = bin.join(name);
-
-        std::fs::write(&script, source).unwrap();
-        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
-    }
-    std::fs::write(
-        state.join("fetch-remote"),
-        root.join("remote.git").to_str().unwrap(),
-    )
-    .unwrap();
-
-    FakeGh {
-        state,
-        path: PathBuf::from(format!("{}:/usr/bin:/bin", bin.display())),
-    }
-}
-
 pub struct GhWorld {
     pub binary: Binary,
     pub gh: FakeGh,
@@ -156,16 +110,29 @@ pub async fn serve_with_gh(data: &Path, root: &Path) -> GhWorld {
 
 /* a binary with a fake gh and a GitHub-looking origin that pushes to a local bare repo */
 pub async fn serve_with_config(data: &Path, root: &Path, gitconfig: &str) -> GhWorld {
+    serve_with_env(data, root, gitconfig, &[]).await
+}
+
+/* extra variables reach the server process, as a user's shell would pass them */
+pub async fn serve_with_env(
+    data: &Path,
+    root: &Path,
+    gitconfig: &str,
+    extra: &[(&str, &Path)],
+) -> GhWorld {
     let home = std::fs::canonicalize(root).unwrap();
 
     std::fs::write(home.join(".gitconfig"), gitconfig).unwrap();
 
     let gh = install_fake_gh(&home);
-    let envs = [
+    let mut envs = vec![
         ("HOME", home.as_path()),
         ("PATH", gh.path.as_path()),
         ("FAKE_GH_DIR", gh.state.as_path()),
     ];
+
+    envs.extend_from_slice(extra);
+
     let binary = spawn_zenro_with(data, &["--harness", "fake"], &envs).await;
     let bare = home.join("remote.git");
 

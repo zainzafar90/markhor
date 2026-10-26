@@ -1,5 +1,5 @@
 /* input (S9, S10) is Chromium only */
-/* checkpoints (S19), rewind (S20), turn-diffs (S22), project-search (S26) and prs (S29) need no browser */
+/* checkpoints (S19), rewind (S20), turn-diffs (S22), project-search (S26) and prs (S29) and pr-review (S30) need no browser */
 export const GROUPS = [
   "phase",
   "import",
@@ -18,6 +18,7 @@ export const GROUPS = [
   "file-editor",
   "dictation",
   "prs",
+  "pr-review",
 ] as const;
 
 export type Group = (typeof GROUPS)[number];
@@ -28,4 +29,5 @@ export const NO_BROWSER_GROUPS: readonly Group[] = [
   "turn-diffs",
   "project-search",
   "prs",
+  "pr-review",
 ];

@@ -11,6 +11,7 @@ use crate::http::write_routes::parse_id;
 use crate::import::source::host_name;
 use crate::project::row::live_project;
 use crate::pull_request::failure::error_code;
+use crate::pull_request::repo::{Scope, resolve_repo};
 use crate::server_app::App;
 
 #[derive(Deserialize)]
@@ -35,15 +36,38 @@ impl ReadParams {
 
 pub const PATH_CAP: usize = 4096;
 
-pub async fn project_dir(app: &App, env: EnvironmentId, id: &str) -> Result<PathBuf, ApiError> {
+/* the project's folder and the repo its own remote names */
+pub struct ProjectScope {
+    pub dir: PathBuf,
+    pub repo: String,
+}
+
+impl ProjectScope {
+    pub fn scope(&self) -> Scope<'_> {
+        Scope {
+            dir: &self.dir,
+            repo: &self.repo,
+        }
+    }
+}
+
+pub async fn project_scope(
+    app: &App,
+    env: EnvironmentId,
+    id: &str,
+) -> Result<ProjectScope, ApiError> {
     let id = ProjectId(parse_id(env, id)?);
     let project = app
         .store
         .read(move |conn| live_project(conn, id))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
+    let dir = PathBuf::from(project.path);
+    let repo = resolve_repo(&dir)
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
 
-    Ok(PathBuf::from(project.path))
+    Ok(ProjectScope { dir, repo })
 }
 
 pub fn query<T>(
