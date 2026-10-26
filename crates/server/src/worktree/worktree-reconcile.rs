@@ -7,6 +7,7 @@ use zenro_contract::ids::ProjectId;
 use zenro_contract::worktree::{UntrackedWorktree, Worktree, WorktreeKind};
 
 use crate::command::receipt::parse_uuid;
+use crate::dispatch::folder_locks::FolderLocks;
 use crate::git::repo::git;
 use crate::op_error::OpError;
 use crate::project::paths::{WORKTREES_DIR, path_text};
@@ -21,6 +22,7 @@ pub const LIVE_IN_PROJECT: &str = "project_id = ?1 AND state <> 'removed'";
 pub async fn reconcile_project(
     store: &Store,
     barriers: &Arc<Barriers>,
+    folders: &Arc<FolderLocks>,
     project_id: ProjectId,
     project: &Path,
 ) -> Result<Vec<UntrackedWorktree>, OpError> {
@@ -47,7 +49,7 @@ pub async fn reconcile_project(
 
     let untracked = untracked_folders(project_id, project, &present).await;
 
-    clean_merged(store, barriers, present).await;
+    clean_merged(store, barriers, folders, present).await;
 
     Ok(untracked)
 }
@@ -111,7 +113,7 @@ async fn registered_branches(project: &Path) -> HashMap<PathBuf, String> {
 }
 
 /* only projects that have live records */
-pub async fn reconcile_at_boot(store: Store, barriers: Arc<Barriers>) {
+pub async fn reconcile_at_boot(store: Store, barriers: Arc<Barriers>, folders: Arc<FolderLocks>) {
     let projects = store
         .read(|conn| {
             let mut statement = conn.prepare(
@@ -139,7 +141,8 @@ pub async fn reconcile_at_boot(store: Store, barriers: Arc<Barriers>) {
             continue;
         };
 
-        if let Err(error) = reconcile_project(&store, &barriers, project_id, Path::new(&path)).await
+        if let Err(error) =
+            reconcile_project(&store, &barriers, &folders, project_id, Path::new(&path)).await
         {
             tracing::warn!(%project_id, %error, "boot worktree reconcile failed");
         }

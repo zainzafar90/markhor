@@ -14,7 +14,7 @@ use crate::rewind::fork_copy::{Copied, copy_blocks};
 use crate::rewind::fork_cut::{Source, fork_cut, read_source};
 use crate::rewind::fork_replay::earlier_fork;
 use crate::rewind::service::Rewinds;
-use crate::rewind::turns::refuse_if_running;
+use crate::rewind::turns::{refuse_if_running, require_fork_turn, turn_at};
 use crate::store::open::EnvironmentMeta;
 
 /* the one write for the copy; live fork and rebuild both end here */
@@ -59,11 +59,21 @@ pub async fn fork(
         return Ok(done);
     }
 
+    let _hold = rewinds.hold(chat).await?;
     let probe = request.clone();
     let source = rewinds
         .store
         .read(move |conn| read_source(conn, chat, &probe))
         .await?;
+    let _folder = rewinds
+        .folders
+        .acquire_or_busy(&source.facts.cwd, std::time::Duration::from_secs(30))
+        .await?;
+
+    if !std::path::Path::new(&source.facts.cwd).is_dir() {
+        return Err(OpError::not_found("the source folder is gone"));
+    }
+
     let cut = fork_cut(rewinds, &source).await?;
 
     rewinds
@@ -81,6 +91,7 @@ fn create_fork(
     cut: StoredCut,
 ) -> Result<ForkReply, OpError> {
     refuse_if_running(tx, chat)?;
+    require_fork_turn(tx, &turn_at(tx, chat, &source.facts.turn.block_id)?)?;
 
     let at = now(tx)?;
     let stored = fork_stored(tx, chat)?;

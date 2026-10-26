@@ -29,6 +29,14 @@ export function canRewindTo(block: Block): boolean {
   return block.status !== "running" && block.status !== "dispatching";
 }
 
+export function canForkFrom(block: Block): boolean {
+  return (
+    canRewindTo(block) &&
+    block.kind === "user_text" &&
+    (block.status === "completed" || block.status === "failed" || block.status === "interrupted")
+  );
+}
+
 /* lost content cannot come back, so it is never ticked */
 export function selectable(files: readonly RestoreFile[]): RestoreFile[] {
   return files.filter((file) => file.state !== "unavailable");

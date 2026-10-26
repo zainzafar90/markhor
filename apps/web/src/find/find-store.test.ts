@@ -168,3 +168,29 @@ test("closing clears the query and ignores late replies", async () => {
   assert.equal(find.view().open, false);
   assert.equal(find.view().query, "");
 });
+
+test("rewind removes loaded cached matches immediately and refreshes unseen matches", async () => {
+  const { blocks, find, asked } = setup([
+    found([10, 90, 100], [1, 1, 2], 100),
+    found([], [], 100),
+    found([10, 90, 100], [1, 1, 2], 100),
+  ]);
+
+  find.setQuery("queue");
+  await settle();
+  blocks.upsert([90, 100].map((ordinal) => ({ ...reply(ordinal, "queue"), rewound: "cut" })));
+  await Promise.resolve();
+
+  assert.deepEqual(
+    find.view().list.ordinals,
+    [10],
+    "hidden loaded blocks override old server counts",
+  );
+  await settle();
+  assert.equal(find.view().list.total, 0, "the refresh removes hidden unloaded blocks too");
+  blocks.upsert([reply(90, "old queue"), reply(100, "queue and queue")]);
+  await settle();
+  assert.equal(find.view().list.total, 4);
+  assert.equal(asked.length, 3, "undo refreshes the server matches too");
+  find.dispose();
+});

@@ -48,7 +48,9 @@ fn stored(
     Ok(conn
         .query_row(
             "SELECT checkpoint_id, status, tree_id, head, standin FROM checkpoints
-             WHERE conversation_id = ?1 AND run_id = ?2 AND kind = ?3",
+             WHERE conversation_id = ?1 AND run_id = ?2 AND kind = ?3
+               AND NOT EXISTS (SELECT 1 FROM blocks b JOIN command_states q ON q.command_id = b.command_id
+                   WHERE q.run_id = ?2 AND b.rewind_id IS NOT NULL)",
             params![chat, run.to_string(), kind],
             |row| {
                 Ok(Stored {

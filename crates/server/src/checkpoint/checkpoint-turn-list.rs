@@ -22,7 +22,7 @@ const TURNS_SQL: &str = "SELECT s.run_id, s.status, s.reason, s.tree_id, s.head,
     LEFT JOIN checkpoints e ON e.run_id = s.run_id AND e.kind = 'end'
     LEFT JOIN run_dispatches d ON d.run_id = s.run_id
     LEFT JOIN blocks b ON b.block_id = 'cmd:' || d.command_id
-    WHERE s.conversation_id = ?1 AND s.kind = 'start'
+    WHERE s.conversation_id = ?1 AND s.kind = 'start' AND b.rewind_id IS NULL
     ORDER BY s.checkpoint_id";
 
 pub fn parse_enum<T: DeserializeOwned>(text: &str) -> Result<T, OpError> {

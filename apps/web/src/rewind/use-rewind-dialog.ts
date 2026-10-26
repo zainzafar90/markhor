@@ -9,6 +9,7 @@ import { insertIntoComposer } from "../composer/composer-insert.ts";
 import type { RewindPreview } from "../contract/rewind-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { rewindChoices, type RewindChoices } from "./rewind-choices.ts";
+import { prepareRewind } from "./rewind-preview.ts";
 
 export type RewindMode = "chat_and_files" | "chat_only" | "files_only";
 
@@ -44,12 +45,16 @@ export function useRewindDialog(
   const [submit, setSubmit] = useState<RewindSubmit>({ kind: "idle" });
   const query = useQuery({
     queryKey: ["env", session.environment.key, "rewind-preview", chat, blockId],
-    queryFn: () => apiValue(session, session.api.previewRewind(chat, blockId)),
+    queryFn: () =>
+      prepareRewind(store.blocks, () =>
+        apiValue(session, session.api.previewRewind(chat, blockId)),
+      ),
     gcTime: 0,
     staleTime: 0,
     retry: false,
   });
-  const preview = query.data ?? null;
+  const prepared = query.data;
+  const preview = prepared?.preview ?? null;
   const choices = preview && rewindChoices(preview, unticked);
 
   async function run(mode: RewindMode): Promise<void> {
@@ -71,7 +76,7 @@ export function useRewindDialog(
 
   /* null: it worked */
   async function send(mode: RewindMode, paths: string[] | undefined): Promise<string | null> {
-    if (!preview) {
+    if (!preview || !prepared) {
       return "The preview is not loaded";
     }
 
@@ -95,7 +100,7 @@ export function useRewindDialog(
     const result = await session.api.rewind(chat, {
       command_id: uuidV7(),
       block_id: blockId,
-      expected: store.blocks.newestUserOrdinal(),
+      expected: prepared.expected,
       ...(paths !== undefined && { files }),
     });
 

@@ -132,6 +132,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             checkpoints: checkpoints.clone(),
             warm: warm.clone(),
             recovering: boot.recovering.clone(),
+            folders: folder_locks.clone(),
             scheduler: scheduler.clone(),
             barriers: config.barriers.clone(),
         },
@@ -154,7 +155,11 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         timeout: config.reconcile_timeout,
     };
     let reconcile_task = tokio::spawn(reconcile_all(reconciler, boot.asked));
-    let worktrees_task = tokio::spawn(reconcile_at_boot(store.clone(), config.barriers.clone()));
+    let worktrees_task = tokio::spawn(reconcile_at_boot(
+        store.clone(),
+        config.barriers.clone(),
+        folder_locks.clone(),
+    ));
     let dispatcher = Arc::new(Dispatcher {
         store,
         adapters,
