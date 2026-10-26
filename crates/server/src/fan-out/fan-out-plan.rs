@@ -190,5 +190,8 @@ fn fingerprint_of(body: &CreateChatGroup) -> Result<String, OpError> {
 }
 
 #[cfg(test)]
+#[path = "fan-out-plan-rig.rs"]
+mod rig;
+#[cfg(test)]
 #[path = "fan-out-plan-tests.rs"]
 mod tests;

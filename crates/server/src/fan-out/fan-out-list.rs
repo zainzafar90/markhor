@@ -3,7 +3,7 @@ use zenro_contract::chat_group::{ChatGroupList, MIN_GROUP_TARGETS};
 use zenro_contract::ids::GroupId;
 
 use crate::command::receipt::parse_uuid;
-use crate::fan_out::rows::group_view;
+use crate::fan_out::view::group_view;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 

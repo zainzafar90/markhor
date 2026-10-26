@@ -1,39 +1,9 @@
 use zenro_contract::agent_controls::PermissionMode;
-use zenro_contract::chat_group::{CreateChatGroup, GroupPlacement, GroupTarget};
+use zenro_contract::chat_group::GroupPlacement;
 use zenro_contract::harness::Harness;
-use zenro_contract::ids::{CommandId, ConversationId, GroupId, ProjectId};
 
 use super::plan_group;
-
-fn target(harness: Harness, model: Option<&str>) -> GroupTarget {
-    GroupTarget {
-        conversation_id: ConversationId::new_v7(),
-        command_id: CommandId::new_v7(),
-        harness,
-        model: model.map(str::to_owned),
-        effort: None,
-        permission_mode: None,
-    }
-}
-
-fn group(placement: GroupPlacement, targets: Vec<GroupTarget>) -> CreateChatGroup {
-    CreateChatGroup {
-        group_id: GroupId::new_v7(),
-        text: "Fix the flaky login test\nit fails on CI".to_owned(),
-        project_id: Some(ProjectId::new_v7()),
-        placement,
-        targets,
-        attachments: Vec::new(),
-        images_as_files: false,
-    }
-}
-
-fn pair() -> Vec<GroupTarget> {
-    vec![
-        target(Harness::Claude, None),
-        target(Harness::Codex, Some("gpt-5")),
-    ]
-}
+use super::rig::{group, pair, target};
 
 #[test]
 fn one_target_is_not_a_group() {
