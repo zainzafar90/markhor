@@ -33,6 +33,7 @@ use crate::http::project_routes::{
     post_project_remove, post_project_update,
 };
 use crate::http::project_search_routes::project_search_router;
+use crate::http::pull_request_routes::pull_request_router;
 use crate::http::push_routes::push_router;
 use crate::http::question_routes::post_question_answer;
 use crate::http::queue_routes::{post_edit, post_move, post_steer};
@@ -127,6 +128,7 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route("/conversations/{id}/unarchive", post(post_unarchive))
         .route("/conversations/{id}/usage", get(get_chat_usage))
         .merge(git_router())
+        .merge(pull_request_router())
         .merge(checkpoint_router())
         .merge(rewind_router())
         .merge(turn_diff_router())

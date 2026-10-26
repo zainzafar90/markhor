@@ -105,6 +105,38 @@ export function sessionsKey(key: string, projectId: string, harness: string): re
   return [...familyKey(key, "sessions"), projectId, harness];
 }
 
+/* list, detail and checks of one project's PRs; a refresh event drops them together */
+export function prFamilyKey(key: string): readonly unknown[] {
+  return familyKey(key, "pr");
+}
+
+export function prListKey(key: string, projectId: string): readonly unknown[] {
+  return [...prFamilyKey(key), projectId, "list"];
+}
+
+export function prDetailKey(key: string, projectId: string, number: number): readonly unknown[] {
+  return [...prFamilyKey(key), projectId, number, "detail"];
+}
+
+export function prChecksKey(key: string, projectId: string, number: number): readonly unknown[] {
+  return [...prFamilyKey(key), projectId, number, "checks"];
+}
+
+/* kept apart: a patch never changes for its head, so refresh events leave it be */
+export function prPatchesKey(key: string, projectId: string, number: number): readonly unknown[] {
+  return [...familyKey(key, "pr-patches"), projectId, number];
+}
+
+export function prPatchKey(
+  key: string,
+  projectId: string,
+  number: number,
+  head: string,
+  path: string,
+): readonly unknown[] {
+  return [...prPatchesKey(key, projectId, number), head, path];
+}
+
 export const rewindStateKey = chatKey("rewind");
 
 export function rewindPreviewKey(

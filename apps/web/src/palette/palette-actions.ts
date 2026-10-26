@@ -70,6 +70,17 @@ export function actionItems(state: ActionState): PaletteItem[] {
       kind: "action",
       action: "open-folder",
     }),
+    paletteItem(
+      "action:prs",
+      "Pull requests",
+      [],
+      { kind: "action", action: "prs" },
+      {
+        disabled: state.chat?.projectId == null,
+        keywords: "pull request pr github checks review",
+        hint: state.chat?.projectId == null ? "Open a chat in a project first" : "",
+      },
+    ),
     paletteItem("action:archived", "Archived chats", [], { kind: "action", action: "archived" }),
     paletteItem(
       "action:usage",

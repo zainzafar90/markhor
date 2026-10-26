@@ -27,7 +27,12 @@ function useDiffFileRef(path: string): FileRef | null {
 }
 
 /* text nodes only; patches are never parsed as HTML */
-function PatchView(props: { text: string; file: FileRef | null; path: string }): ReactElement {
+function PatchView(props: {
+  text: string;
+  file: FileRef | null;
+  path: string;
+  annotate?: (index: number) => ReactNode;
+}): ReactElement {
   const lines = useMemo(() => patchLines(props.text), [props.text]);
   const comment = useLineComment(props.path, lines);
 
@@ -72,6 +77,7 @@ function PatchView(props: { text: string; file: FileRef | null; path: string }):
             </span>
           </div>
           {comment.box(index)}
+          {props.annotate?.(index)}
         </Fragment>
       ))}
     </div>
@@ -84,6 +90,9 @@ export function DiffFileView(props: {
   onToggle(open: boolean): void;
   /* shown under the bar in place of a patch still on its way */
   status?: ReactNode;
+  /* read-only notes under a patch line, and notes above the patch */
+  annotate?: (index: number) => ReactNode;
+  top?: ReactNode;
 }): ReactElement {
   const { file } = props;
   const note = patchNote(file.patch);
@@ -123,8 +132,9 @@ export function DiffFileView(props: {
       </div>
       {props.open && note !== null && <p className="diff-note">{note}</p>}
       {props.open && props.status}
+      {props.open && props.top}
       {props.open && file.patch.kind === "text" && (
-        <PatchView text={file.patch.text} file={ref} path={file.path} />
+        <PatchView text={file.patch.text} file={ref} path={file.path} annotate={props.annotate} />
       )}
     </section>
   );

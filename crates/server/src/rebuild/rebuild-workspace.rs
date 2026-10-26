@@ -32,6 +32,7 @@ pub fn replay_project(conn: &Connection, envelope: EventEnvelope) -> Result<(), 
             Ok(())
         }
         Event::UsageLimitsObserved(limits) => store_limits(conn, &limits),
+        Event::PrUpdated(_) => Ok(()),
         _ => Err(OpError::Persistence(format!(
             "event {} names no conversation",
             envelope.seq

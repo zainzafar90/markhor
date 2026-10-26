@@ -13,6 +13,7 @@ pub struct ApiError {
     pub message: String,
     pub detail: Option<String>,
     pub retry_after_secs: Option<u64>,
+    pub reset_at: Option<String>,
 }
 
 impl ApiError {
@@ -27,6 +28,7 @@ impl ApiError {
             message: message.into(),
             detail: None,
             retry_after_secs: None,
+            reset_at: None,
         }
     }
 
@@ -66,7 +68,7 @@ impl IntoResponse for ApiError {
             error: self.code,
             message: self.message,
             detail: self.detail,
-            reset_at: None,
+            reset_at: self.reset_at,
         };
         let mut response = (status, Json(body)).into_response();
 
