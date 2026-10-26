@@ -17,6 +17,8 @@ pub const MAX_PATCH_BYTES: u64 = 50 * 1024 * 1024;
 pub const MAX_PATCH_FILES: u64 = 5_000;
 pub const MAX_MOVED_BLOCKS: u64 = 10_000;
 pub const FILE_CHUNK_BYTES: u64 = 2 * 1024 * 1024;
+/* a manifest or a page of blocks; one oversized block still fits */
+pub const TRANSFER_JSON_BYTES: usize = 16 * 1024 * 1024;
 
 /* the source folder, as the target must find it */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
