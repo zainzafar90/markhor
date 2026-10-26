@@ -40,6 +40,8 @@ pub mod schema_limits;
 pub mod schema_marks;
 #[path = "store-schema-merge-methods.rs"]
 pub mod schema_merge_methods;
+#[path = "store-schema-pr-drafts.rs"]
+pub mod schema_pr_drafts;
 #[path = "store-schema-push.rs"]
 pub mod schema_push;
 #[path = "store-schema-rewind-settlement.rs"]
