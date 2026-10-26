@@ -1,12 +1,11 @@
-import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { appendFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { promisify } from "node:util";
 
-import { call, sendText, uuidV7 } from "./bench-api.ts";
+import { openRepoChat, sendText } from "./bench-api.ts";
 import { makeRepo } from "./bench-repo.ts";
+import { gitIn } from "./bench-world.ts";
 import { sampleRssEvery, sampleRssKib } from "./bench-server-rss.ts";
 import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
 import { waitUntil } from "./bench-stats.ts";
@@ -21,8 +20,6 @@ import {
 export { parseCaptures };
 export type { Capture, Footprint };
 
-const run = promisify(execFile);
-const GIT_TIMEOUT_MS = 600_000;
 const TURN_TIMEOUT_MS = 120_000;
 const FILES_PER_TURN = 5;
 const GROWTH_FILE_BYTES = 15 * 1024;
@@ -57,34 +54,12 @@ export async function withHomeRepo<T>(
     console.log(`bench: S19 writing a ${files.toLocaleString("en")}-file repo`);
 
     const paths = await makeRepo(repo, files);
-    const identity = ["-c", "user.name=bench", "-c", "user.email=bench@zenro.invalid"];
-
-    await run("git", ["-C", repo, ...identity, "commit", "-q", "-m", "init"], {
-      timeout: GIT_TIMEOUT_MS,
-    });
+    await gitIn(repo, ["commit", "-q", "-m", "init"]);
 
     return await use(repo, paths);
   } finally {
     await rm(repo, { recursive: true, force: true });
   }
-}
-
-export async function openChat(server: ZenroServer, repo: string): Promise<string> {
-  const project = uuidV7();
-  const chat = uuidV7();
-
-  await call(server, "POST", "/v1/projects/open", {
-    project_id: project,
-    path: repo,
-    default_harness: "fake",
-  });
-  await call(server, "POST", "/v1/conversations", {
-    conversation_id: chat,
-    project_id: project,
-    mode: "in_folder",
-  });
-
-  return chat;
 }
 
 export type Edit = (path: string, turn: number) => Promise<void>;
@@ -126,7 +101,7 @@ async function snapshotRun(
     return withServer(
       artifacts,
       async (server) => {
-        const chat = await openChat(server, repo);
+        const chat = await openRepoChat(server, repo);
         const gitBefore = await footprint(join(repo, ".git"));
         const before = await sampleRssKib(server.pid);
         const sampler = sampleRssEvery(server.pid, 10);
@@ -163,7 +138,7 @@ async function growthRun(artifacts: Artifacts, files: number, turns: number): Pr
     return withServer(
       artifacts,
       async (server, data) => {
-        const chat = await openChat(server, repo);
+        const chat = await openRepoChat(server, repo);
 
         console.log(`bench: S19 growth over ${turns} turns of ${FILES_PER_TURN} files`);
         await playTurns(server, chat, log, paths, turns, (path) =>

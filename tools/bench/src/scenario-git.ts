@@ -1,16 +1,12 @@
-import { execFile } from "node:child_process";
-import { mkdir, realpath, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { promisify } from "node:util";
 
-import { call, uuidV7 } from "./bench-api.ts";
-import { withDataDir } from "./bench-data-dir.ts";
+import { call, openRepoChat } from "./bench-api.ts";
 import { makeRepo } from "./bench-repo.ts";
-import { withServer, type Artifacts, type ZenroServer } from "./bench-server.ts";
+import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { repeat, timed } from "./bench-stats.ts";
+import { commitAll, gitIn, withHomeServer } from "./bench-world.ts";
 
-const run = promisify(execFile);
-const GIT_MS = 600_000;
 const DIRTY_FILES = 20;
 const WARMUPS = 3;
 
@@ -28,29 +24,22 @@ export type GitResult = {
   firstProgressMs: number[];
 };
 
-async function git(dir: string, args: string[]): Promise<void> {
-  await run("git", ["-C", dir, ...args], { timeout: GIT_MS });
-}
-
 /* a repo with one commit on main and a local bare origin */
-async function seedRepo(home: string, files: number): Promise<string> {
-  const repo = join(home, "site");
+async function seedRepo(home: string, repo: string, files: number): Promise<void> {
   const bare = join(home, "remote.git");
 
-  await mkdir(repo, { recursive: true });
   await mkdir(bare, { recursive: true });
+  /* the server's own commits read the identity from HOME */
   await writeFile(
     join(home, ".gitconfig"),
     "[user]\n\tname = Bench\n\temail = bench@zenro.invalid\n",
   );
   await makeRepo(repo, files);
-  await git(repo, ["commit", "-q", "-m", "seed"]);
-  await git(repo, ["branch", "-M", "main"]);
-  await git(bare, ["init", "-q", "--bare", "-b", "main"]);
-  await git(repo, ["remote", "add", "origin", bare]);
-  await git(repo, ["push", "-q", "-u", "origin", "main"]);
-
-  return repo;
+  await commitAll(repo);
+  await gitIn(repo, ["branch", "-M", "main"]);
+  await gitIn(bare, ["init", "-q", "--bare", "-b", "main"]);
+  await gitIn(repo, ["remote", "add", "origin", bare]);
+  await gitIn(repo, ["push", "-q", "-u", "origin", "main"]);
 }
 
 async function dirty(repo: string, count: number, tag: string): Promise<void> {
@@ -106,27 +95,7 @@ async function head(server: ZenroServer): Promise<number> {
 }
 
 async function measure(server: ZenroServer, repo: string, sizes: GitSizes): Promise<GitResult> {
-  await call(server, "POST", "/v1/projects/open", {
-    project_id: uuidV7(),
-    path: repo,
-    default_harness: "fake",
-  });
-
-  const projects = await call(server, "GET", "/v1/projects");
-  const project = JSON.stringify(projects).match(/"project_id":"([0-9a-f-]{36})"/)?.[1];
-
-  if (project === undefined) {
-    throw new Error("the bench project did not open");
-  }
-
-  const chat = uuidV7();
-
-  await call(server, "POST", "/v1/conversations", {
-    conversation_id: chat,
-    project_id: project,
-    mode: "in_folder",
-    harness: "fake",
-  });
+  const chat = await openRepoChat(server, repo);
 
   const status = () => call(server, "GET", `/v1/conversations/${chat}/git/status`);
   const refresh = () => call(server, "POST", `/v1/conversations/${chat}/git/refresh`, {});
@@ -161,16 +130,11 @@ async function measure(server: ZenroServer, repo: string, sizes: GitSizes): Prom
 
 /* S23 on a 10k-file repo with a local bare origin */
 export async function runGit(artifacts: Artifacts, sizes: GitSizes): Promise<GitResult> {
-  return withDataDir(async (root) => {
-    const home = join(await realpath(root), "home");
+  console.log(`bench: S23 writing a ${sizes.files.toLocaleString("en")}-file repo`);
 
-    console.log(`bench: S23 writing a ${sizes.files.toLocaleString("en")}-file repo`);
-    await mkdir(home, { recursive: true });
-
-    const repo = await seedRepo(home, sizes.files);
-
-    return withServer(artifacts, (server) => measure(server, repo, sizes), join(root, "data"), {
-      HOME: home,
-    });
-  });
+  return withHomeServer(
+    artifacts,
+    { seed: ({ home, repo }) => seedRepo(home, repo, sizes.files) },
+    ({ server, repo }) => measure(server, repo, sizes),
+  );
 }
