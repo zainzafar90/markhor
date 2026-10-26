@@ -3,9 +3,8 @@ import { promisify } from "node:util";
 
 import { createConversation } from "./bench-api.ts";
 import { withClient } from "./bench-browser.ts";
-import type { Run } from "./bench-composer.ts";
-import { withDataDir } from "./bench-data-dir.ts";
-import { eachEngine, firstFailure, type PerEngine } from "./bench-engine.ts";
+import { runOf, runsFrom, type Run } from "./bench-composer.ts";
+import { eachEngine, type PerEngine } from "./bench-engine.ts";
 import { withEditorRepo } from "./bench-file-editor-repo.ts";
 import { fileEditorGates, fileEditorNotes, type TornResult } from "./bench-gates-file-editor.ts";
 import type { GroupContext } from "./bench-group-context.ts";
@@ -56,42 +55,18 @@ export async function fileEditorRun(context: GroupContext): Promise<PerEngine<Ru
 
     /* each engine edits its own copy of the files */
     return withEditorRepo((repo) =>
-      withDataDir((data) =>
-        withServer(
-          artifacts,
-          async (server) => {
-            const chat = await createConversation(server, "Editor chat", repo.dir);
+      withServer(artifacts, async (server) => {
+        const chat = await createConversation(server, "Editor chat", repo.dir);
 
-            return withClient(browser, server, chat, (client) =>
-              runFileEditor(client, repo, sizes.treeSamples),
-            );
-          },
-          data,
-        ),
-      ),
+        return withClient(browser, server, chat, (client) =>
+          runFileEditor(client, repo, sizes.treeSamples),
+        );
+      }),
     );
   });
   const torn = await tornFiles(TORN_TRIES);
-  const runs: PerEngine<Run> = new Map();
 
-  for (const { engine } of lanes) {
-    const outcome = measured.get(engine);
-
-    runs.set(
-      engine,
-      outcome?.ok
-        ? {
-            ok: true,
-            value: {
-              gates: fileEditorGates(outcome.value, torn),
-              own: [],
-              notes: fileEditorNotes(outcome.value, torn),
-              results: outcome.value,
-            },
-          }
-        : firstFailure([outcome]),
-    );
-  }
-
-  return runs;
+  return runsFrom(lanes, measured, (result) =>
+    runOf(fileEditorGates(result, torn), fileEditorNotes(result, torn), result),
+  );
 }

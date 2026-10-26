@@ -1,11 +1,11 @@
 import type { BlockPage } from "../contract/block-contract.ts";
+import { openIdb } from "../ui/browser-idb-open.ts";
 import { isSnapshotMeta, type SnapshotMeta, type SnapshotPort } from "./snapshot-cache.ts";
 
 const DB_NAME = "zenro-snapshots";
 const DB_VERSION = 1;
 const PAGES = "pages";
 const META = "meta";
-const OPEN_TIMEOUT_MS = 2_000;
 
 function request<T>(pending: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -72,31 +72,15 @@ function unavailable(reason: unknown): null {
 export function openSnapshotPort(
   factory: IDBFactory | undefined = globalThis.indexedDB,
 ): Promise<SnapshotPort | null> {
-  if (factory === undefined) {
-    return Promise.resolve(unavailable("indexedDB is undefined"));
-  }
-
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(unavailable("open timed out")), OPEN_TIMEOUT_MS);
-    const settle = (port: SnapshotPort | null): void => {
-      clearTimeout(timer);
-      resolve(port);
-    };
-
-    try {
-      const open = factory.open(DB_NAME, DB_VERSION);
-
-      open.addEventListener("upgradeneeded", () => {
-        open.result.createObjectStore(PAGES);
-        open.result.createObjectStore(META);
-      });
-      open.addEventListener("success", () => {
-        open.result.addEventListener("versionchange", () => open.result.close());
-        settle(portFor(open.result));
-      });
-      open.addEventListener("error", () => settle(unavailable(open.error)));
-    } catch (error) {
-      settle(unavailable(error));
-    }
+  return openIdb({
+    factory,
+    name: DB_NAME,
+    version: DB_VERSION,
+    upgrade(db) {
+      db.createObjectStore(PAGES);
+      db.createObjectStore(META);
+    },
+    portFor,
+    unavailable,
   });
 }

@@ -8,7 +8,8 @@ import type {
   PrDraftList,
 } from "../contract/pull-request-draft-contract.ts";
 import { prDraftsKey } from "../environments/env-query-keys.ts";
-import { refused, type Failed } from "../git/turn-load.ts";
+import { settled, type Failed } from "../git/turn-load.ts";
+import { useLatest } from "../ui/use-latest.ts";
 import type { PrSession } from "./pr-queries.ts";
 import {
   createSaveTimer,
@@ -29,7 +30,7 @@ export function prDraftsQuery(session: PrSession, projectId: string, number: num
     queryFn: async (): Promise<PrDraftsLoad> => {
       const result = await session.api.getPrDrafts(projectId, number);
 
-      return result.kind === "ok" ? { kind: "ok", list: result.value } : refused(session, result);
+      return settled(session, result, (list) => ({ kind: "ok", list }));
     },
   };
 }
@@ -40,18 +41,23 @@ export type PrDraftState = {
   ready: boolean;
   /* the server holds exactly what is shown */
   saved: boolean;
-  /* a save failed; the edit is still held here */
+  /* a save failed; the edit stays here */
   saveError: string | null;
   update(patch: Partial<PrDraftBody>): void;
-  /* after a send the server already dropped the row */
+  /* send already dropped the server row */
   discard(): Promise<boolean>;
   flush(): void;
 };
 
-type Key = { projectId: string; number: number; kind: PrDraftKind; threadId: string | null };
+export type PrDraftKey = {
+  projectId: string;
+  number: number;
+  kind: PrDraftKind;
+  threadId: string | null;
+};
 
-/* local edits show at once; the server copy is written after a pause */
-export function usePrDraft(key: Key): PrDraftState {
+/* edits show now; the server copy lags */
+export function usePrDraft(key: PrDraftKey): PrDraftState {
   const { projectId, number, kind, threadId } = key;
   const session = useAppSession();
   const client = useQueryClient();
@@ -92,11 +98,7 @@ export function usePrDraft(key: Key): PrDraftState {
     }
   }
 
-  const saver = useRef<() => Promise<void>>(save);
-
-  useEffect(() => {
-    saver.current = save;
-  });
+  const saver = useLatest(save);
 
   /* the key is fixed for a mount */
   useEffect(() => {
@@ -105,7 +107,7 @@ export function usePrDraft(key: Key): PrDraftState {
     timer.current = own;
 
     return () => own.flush();
-  }, []);
+  }, [saver]);
 
   return {
     draft: local ?? server ?? emptyDraft(kind, threadId),

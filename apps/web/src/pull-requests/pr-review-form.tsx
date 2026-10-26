@@ -20,7 +20,7 @@ const VERDICTS: readonly PrVerdict[] = ["comment", "approve", "request_changes"]
 export function PrReviewForm(props: { onDone(): void }): ReactElement {
   const scope = usePrScope();
   const review = usePrReview();
-  const writer = usePrWriter(scope.projectId, scope.number, scope.envLabel);
+  const writer = usePrWriter();
   const [asking, setAsking] = useState(false);
   const { draft } = review;
   const verdict = verdictOf(draft);

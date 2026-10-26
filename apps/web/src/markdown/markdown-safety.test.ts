@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { HIGHLIGHT_LIMIT_CHARS } from "./markdown-highlight.ts";
-import { safeImageHref, safeLinkHref } from "./markdown-href.ts";
+import { safeLinkHref, safeWebHref } from "./markdown-href.ts";
 import { MAX_DEPTH, MAX_SOURCE_CHARS, parseMarkdown } from "./markdown-parse.ts";
 import { answerParseRequest } from "./markdown-protocol.ts";
 
@@ -72,7 +72,15 @@ test("images never carry a fetchable source, only a link target", () => {
       { kind: "image", href: null, alt: "ref" },
     ],
   );
-  assert.equal(safeImageHref("mailto:a@b.co"), null);
+  assert.equal(safeWebHref("mailto:a@b.co"), null);
+});
+
+test("a url that is not http or https never becomes a web link", () => {
+  assert.equal(safeWebHref("javascript:alert(1)"), null);
+  assert.equal(safeWebHref("data:text/html,x"), null);
+  assert.equal(safeWebHref("not a url"), null);
+  assert.equal(safeWebHref(null), null);
+  assert.equal(safeWebHref("https://github.com/z/r/pull/1"), "https://github.com/z/r/pull/1");
 });
 
 test("huge input is cut at the limit and reports what was omitted", () => {

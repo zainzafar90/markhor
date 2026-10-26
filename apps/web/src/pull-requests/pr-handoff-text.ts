@@ -17,7 +17,7 @@ const TRAILING = /[.,;:!?]+$/;
 
 export const LINK_REMOVED = "[link removed]";
 
-/* PR text is untrusted: no hidden, bidi or control characters */
+/* untrusted text: strip hidden, bidi, control characters */
 export function sanitize(text: string): string {
   const plain = text.replaceAll(/\r\n?/g, "\n").replaceAll("\t", " ");
 
@@ -34,7 +34,7 @@ export function oneLine(text: string): string {
   return sanitize(text).replaceAll("\n", " ").trim();
 }
 
-/* every line starts with > so nothing reads as the hand-off's own text */
+/* prefix every line with >: never reads as ours */
 export function quoteLines(text: string): string {
   return sanitize(text)
     .split("\n")

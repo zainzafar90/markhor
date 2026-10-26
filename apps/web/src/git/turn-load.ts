@@ -14,3 +14,12 @@ export function refused<T>(
 
   return { kind: "failed", result };
 }
+
+/* wraps an ok value; a refusal stays data via refused */
+export function settled<T, Ok extends { kind: "ok" }>(
+  session: Pick<AppSession, "reportUnauthorized">,
+  result: ApiResult<T>,
+  wrap: (value: T) => Ok,
+): Ok | Failed<T> {
+  return result.kind === "ok" ? wrap(result.value) : refused(session, result);
+}

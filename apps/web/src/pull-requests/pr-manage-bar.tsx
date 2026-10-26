@@ -9,7 +9,7 @@ import "../styles/pr-manage.css";
 
 export function PrManageBar(): ReactElement {
   const scope = usePrScope();
-  const writer = usePrWriter(scope.projectId, scope.number, scope.envLabel);
+  const writer = usePrWriter();
   const [editing, setEditing] = useState(false);
   const sending = writer.state.kind === "sending";
 

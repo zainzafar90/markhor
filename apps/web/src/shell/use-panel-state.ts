@@ -7,6 +7,7 @@ import {
   seenAt,
   type PanelAction,
   type PanelMemory,
+  type PanelTab,
   type PanelState,
   type RightPane,
 } from "./panel-memory.ts";
@@ -70,15 +71,18 @@ export function usePanelState(width: PanelWidth): PanelControls {
     setState(next);
   };
 
+  const openTab = (tab: PanelTab) => (): void => apply({ open: tab });
+  const closeTab = (tab: PanelTab) => (): void => apply({ close: tab });
+
   return {
     pane: paneAt(seen, width),
     togglePanel: () => apply("toggle"),
-    openDiff: () => apply("open-diff"),
-    closeDiff: () => apply("close-diff"),
-    openPr: () => apply("open-pr"),
-    closePr: () => apply("close-pr"),
-    openFiles: () => apply("open-files"),
-    closeFiles: () => apply("close-files"),
+    openDiff: openTab("diff"),
+    closeDiff: closeTab("diff"),
+    openPr: openTab("pr"),
+    closePr: closeTab("pr"),
+    openFiles: openTab("files"),
+    closeFiles: closeTab("files"),
     close: () => apply("close"),
   };
 }

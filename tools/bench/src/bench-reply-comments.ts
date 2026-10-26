@@ -1,5 +1,5 @@
 import { withClient } from "./bench-browser.ts";
-import type { Run } from "./bench-composer.ts";
+import { runOf, runsFrom, type Run } from "./bench-composer.ts";
 import { eachEngine, firstFailure, type PerEngine } from "./bench-engine.ts";
 import { replyCommentGates, replyCommentNotes } from "./bench-gates-reply-comments.ts";
 import { seedOf, type GroupContext } from "./bench-group-context.ts";
@@ -48,33 +48,28 @@ export async function replyCommentsRun(context: GroupContext): Promise<PerEngine
 
     return streamMutations(browser, live);
   });
-  const runs: PerEngine<Run> = new Map();
+  const merged: PerEngine<ReplyCommentsResult> = new Map();
 
   for (const { engine } of lanes) {
     const [part, keys, mutations] = [selected.get(engine), typed.get(engine), streamed.get(engine)];
 
-    if (!part?.ok || !keys?.ok || !mutations?.ok) {
-      runs.set(engine, firstFailure([part, keys, mutations]));
-      continue;
-    }
-
-    const results: ReplyCommentsResult = {
-      ...part.value,
-      keys: keys.value,
-      streamMutations: mutations.value,
-      streamSeconds: STREAM_SECONDS,
-    };
-
-    runs.set(engine, {
-      ok: true,
-      value: {
-        gates: replyCommentGates(results),
-        own: [],
-        notes: replyCommentNotes(results),
-        results,
-      },
-    });
+    merged.set(
+      engine,
+      part?.ok && keys?.ok && mutations?.ok
+        ? {
+            ok: true,
+            value: {
+              ...part.value,
+              keys: keys.value,
+              streamMutations: mutations.value,
+              streamSeconds: STREAM_SECONDS,
+            },
+          }
+        : firstFailure([part, keys, mutations]),
+    );
   }
 
-  return runs;
+  return runsFrom(lanes, merged, (results) =>
+    runOf(replyCommentGates(results), replyCommentNotes(results), results),
+  );
 }
