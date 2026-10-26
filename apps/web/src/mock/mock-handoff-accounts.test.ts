@@ -1,15 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  blocksOf,
-  okValue,
-  pick,
-  rejectionOf,
-  sendAndWait,
-  startChat,
-  summaryOf,
-} from "./mock-handoff-rig.ts";
+import { okValue, rejectionOf } from "./mock-assert.ts";
+import { blocksOf, pick, sendAndWait, startChat, summaryOf } from "./mock-handoff-rig.ts";
 import { PERSONAL_ID, WORK_ID } from "./mock-accounts-seed.ts";
 
 test("picking another account of the same agent switches in the same chat", async () => {
