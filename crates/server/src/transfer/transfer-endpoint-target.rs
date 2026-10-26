@@ -1,10 +1,10 @@
 use axum::http::Method;
 use zenro_contract::ids::TransferId;
 use zenro_contract::transfer_inbox::{BeginInbox, CommitInbox, InboxStatus, StageBlocks};
-use zenro_contract::transfer_steps::{TargetFacts, TargetQuery};
+use zenro_contract::transfer_steps::{TRANSFER_JSON_BYTES, TargetFacts, TargetQuery};
 
 use crate::transfer::commit::commit_inbox;
-use crate::transfer::endpoint::{Endpoint, JSON_LIMIT, LONG, MID, PAGE_LIMIT, json_of};
+use crate::transfer::endpoint::{Endpoint, LONG, MID, json_of};
 use crate::transfer::files::FileName;
 use crate::transfer::inbox::status_of;
 use crate::transfer::peer_call::Payload;
@@ -24,7 +24,7 @@ impl Endpoint<'_> {
                     "transfers/target-plan",
                     json_of(query)?,
                     LONG,
-                    JSON_LIMIT,
+                    TRANSFER_JSON_BYTES,
                 )
                 .await
             }
@@ -41,8 +41,14 @@ impl Endpoint<'_> {
             Some(call) => {
                 let path = format!("transfers/{tid}/target/begin");
 
-                call.json(Method::POST, &path, json_of(&begin)?, LONG, JSON_LIMIT)
-                    .await
+                call.json(
+                    Method::POST,
+                    &path,
+                    json_of(&begin)?,
+                    LONG,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
@@ -57,8 +63,14 @@ impl Endpoint<'_> {
             Some(call) => {
                 let path = format!("transfers/{tid}/target/blocks");
 
-                call.json(Method::POST, &path, json_of(&page)?, MID, PAGE_LIMIT)
-                    .await
+                call.json(
+                    Method::POST,
+                    &path,
+                    json_of(&page)?,
+                    MID,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
@@ -89,8 +101,14 @@ impl Endpoint<'_> {
             Some(call) => {
                 let path = format!("transfers/{tid}/target/apply");
 
-                call.json(Method::POST, &path, Payload::Nothing, LONG, PAGE_LIMIT)
-                    .await
+                call.json(
+                    Method::POST,
+                    &path,
+                    Payload::Nothing,
+                    LONG,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
@@ -105,8 +123,14 @@ impl Endpoint<'_> {
             Some(call) => {
                 let path = format!("transfers/{tid}/target/commit");
 
-                call.json(Method::POST, &path, json_of(&commit)?, LONG, PAGE_LIMIT)
-                    .await
+                call.json(
+                    Method::POST,
+                    &path,
+                    json_of(&commit)?,
+                    LONG,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
@@ -117,8 +141,14 @@ impl Endpoint<'_> {
             Some(call) => {
                 let path = format!("transfers/{tid}/target/abort");
 
-                call.json(Method::POST, &path, Payload::Nothing, LONG, PAGE_LIMIT)
-                    .await
+                call.json(
+                    Method::POST,
+                    &path,
+                    Payload::Nothing,
+                    LONG,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
@@ -138,8 +168,14 @@ impl Endpoint<'_> {
             Some(call) => {
                 let path = format!("transfers/{tid}/target/status");
 
-                call.json(Method::GET, &path, Payload::Nothing, MID, PAGE_LIMIT)
-                    .await
+                call.json(
+                    Method::GET,
+                    &path,
+                    Payload::Nothing,
+                    MID,
+                    TRANSFER_JSON_BYTES,
+                )
+                .await
             }
         }
     }
