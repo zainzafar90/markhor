@@ -59,16 +59,11 @@ fn the_cookie_value_is_the_session_and_it_expires_after_twelve_hours() {
 
     assert_ne!(cookie, ticket);
 
-    let session = access.session(&cookie, now + secs(12 * 3600 - 1)).unwrap();
+    let session = access.session(&cookie, now + secs(12 * 3600 - 1));
 
     assert_eq!(session.unwrap().owner.as_deref(), Some("phone"));
-    assert!(
-        access
-            .session(&cookie, now + secs(12 * 3600))
-            .unwrap()
-            .is_none()
-    );
-    assert!(access.session("nope", now).unwrap().is_none());
+    assert!(access.session(&cookie, now + secs(12 * 3600)).is_none());
+    assert!(access.session("nope", now).is_none());
 }
 
 #[test]
@@ -77,7 +72,7 @@ fn a_ticket_is_not_a_cookie_value() {
     let now = Instant::now();
     let ticket = access.issue_ticket(grant(None), now).unwrap();
 
-    assert!(access.session(&ticket, now).unwrap().is_none());
+    assert!(access.session(&ticket, now).is_none());
 }
 
 #[test]
@@ -90,9 +85,12 @@ fn dropping_a_device_ends_its_cookies_and_tickets_but_not_another_devices() {
     let tablet_cookie = access.redeem(&tablet, now).unwrap().unwrap().cookie_value;
     let waiting = access.issue_ticket(grant(Some("phone")), now).unwrap();
 
-    assert_eq!(access.drop_owner("phone").unwrap(), 1);
-    assert!(access.session(&phone_cookie, now).unwrap().is_none());
-    assert!(access.session(&tablet_cookie, now).unwrap().is_some());
+    assert_eq!(
+        access.drop_unknown(&HashSet::from(["tablet".to_owned()])),
+        1
+    );
+    assert!(access.session(&phone_cookie, now).is_none());
+    assert!(access.session(&tablet_cookie, now).is_some());
     assert!(access.redeem(&waiting, now).unwrap().is_none());
 }
 
@@ -103,9 +101,9 @@ fn closing_a_slot_clears_every_cookie() {
     let ticket = access.issue_ticket(grant(None), now).unwrap();
     let cookie = access.redeem(&ticket, now).unwrap().unwrap().cookie_value;
 
-    access.clear().unwrap();
+    access.clear();
 
-    assert!(access.session(&cookie, now).unwrap().is_none());
+    assert!(access.session(&cookie, now).is_none());
 }
 
 #[test]
@@ -125,14 +123,24 @@ fn waiting_tickets_are_capped_so_memory_stays_bounded() {
 }
 
 #[test]
-fn owners_lists_each_device_with_a_cookie_or_ticket_once() {
+fn only_a_device_cookie_or_ticket_counts_as_an_owner() {
     let access = SlotAccess::default();
     let now = Instant::now();
 
-    access.issue_ticket(grant(Some("b")), now).unwrap();
-    access.issue_ticket(grant(Some("a")), now).unwrap();
-    access.issue_ticket(grant(Some("a")), now).unwrap();
     access.issue_ticket(grant(None), now).unwrap();
+    assert!(!access.has_owners());
 
-    assert_eq!(access.owners().unwrap(), ["a", "b"]);
+    access.issue_ticket(grant(Some("a")), now).unwrap();
+    assert!(access.has_owners());
+}
+
+#[test]
+fn the_host_keeps_its_cookie_when_no_device_is_known() {
+    let access = SlotAccess::default();
+    let now = Instant::now();
+    let ticket = access.issue_ticket(grant(None), now).unwrap();
+    let cookie = access.redeem(&ticket, now).unwrap().unwrap().cookie_value;
+
+    assert_eq!(access.drop_unknown(&HashSet::new()), 0);
+    assert!(access.session(&cookie, now).is_some());
 }
