@@ -50,6 +50,9 @@ export type Sizes = {
   /* S27: takes timed, and seconds of 50 partials a second */
   dictationTakes: number;
   dictationSeconds: number;
+  /* S29: idle seconds with the pane hidden; minutes of the open-pane trace */
+  prsHiddenSeconds: number;
+  prsOpenMinutes: number;
 };
 
 /* the merge gate; input, layout and activity run on request */
@@ -105,6 +108,8 @@ const FULL: Sizes = {
   richDraws: 20,
   dictationTakes: 30,
   dictationSeconds: 6,
+  prsHiddenSeconds: 600,
+  prsOpenMinutes: 10,
 };
 
 const QUICK: Sizes = {
@@ -134,6 +139,8 @@ const QUICK: Sizes = {
   richDraws: 8,
   dictationTakes: 10,
   dictationSeconds: 3,
+  prsHiddenSeconds: 5,
+  prsOpenMinutes: 0,
 };
 
 const LABEL = /^[a-z0-9][a-z0-9-]{0,47}$/;
