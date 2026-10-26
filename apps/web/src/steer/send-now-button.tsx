@@ -1,6 +1,7 @@
 import { useId, type ReactElement } from "react";
 
-import { IS_MAC, sendNowHint, type SendNow } from "./queued-send-now.ts";
+import { IS_MAC } from "../palette/use-palette-hotkey.ts";
+import { sendNowHint, type SendNow } from "./queued-send-now.ts";
 
 /* quiet, under the queued bubble */
 export function SendNowButton(props: {

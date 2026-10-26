@@ -2,15 +2,13 @@ import type { ReactElement } from "react";
 
 import { ConnectionDot } from "../connection/connection-status.tsx";
 import type { HarnessChoice } from "../harness/use-harness-picker.ts";
-import { PALETTE_KEYS } from "../palette/use-palette-hotkey.ts";
+import { IS_MAC, PALETTE_KEYS } from "../palette/use-palette-hotkey.ts";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
 import { ConversationList } from "./conversation-list.tsx";
 import { ProjectFilter, type ProjectFilterState } from "./project-filter.tsx";
 import { PlusIcon, SearchIcon, SidebarRail, type SidebarMode } from "./sidebar-rail.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
 import { SidebarSettings } from "./sidebar-settings.tsx";
-
-const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
 
 export type SidebarProps = {
   items: readonly SidebarItem[];

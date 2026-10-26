@@ -3,14 +3,15 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactEleme
 import { AppSessionContext, useAppSession } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
 import { sessionFor, useEnvironments } from "../environments/environments-context.tsx";
-import { copyText } from "../file-links/copy-text.ts";
+import { copyText } from "../ui/browser-copy.ts";
 import { openFileInEditor } from "../file-links/editor-open.ts";
 import { isTouchOnly } from "../file-links/touch-device.ts";
 import { deviceStorage } from "../markdown/code-run-setting.ts";
+import { hasCommand } from "../find/find-keys.ts";
 import { IS_MAC } from "../palette/use-palette-hotkey.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import { ProjectSearchHead } from "./project-search-head.tsx";
-import { hasCommand, moveTarget, resultKey, type OpenHow } from "./project-search-keys.ts";
+import { moveTarget, resultKey, type OpenHow } from "./project-search-keys.ts";
 import { ProjectSearchList } from "./project-search-list.tsx";
 import { flatHits, statusNote, whereLabel } from "./project-search-model.ts";
 import { runOpen } from "./project-search-open.ts";

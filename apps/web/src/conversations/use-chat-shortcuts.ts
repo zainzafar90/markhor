@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import { IS_MAC } from "../palette/use-palette-hotkey.ts";
 import { cycleRecent, readChatShortcut, rememberRecent, sidebarTarget } from "./chat-shortcuts.ts";
-
-const IS_MAC = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
 
 type Latest = { chats: readonly string[]; selected: string | null; open(id: string): void };
 
