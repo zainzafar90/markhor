@@ -50,3 +50,4 @@ Not put to Zain separately; taken from the wave 4 index picks so wave 4 can buil
 | # | Wave | Question | Decision |
 |---|---|---|---|
 | 28 | 4 | Diagram engine after S33 (main-thread tasks of 52-85 ms vs 50 ms) | Keep Mermaid. Switch to Zeron's WASM renderer only if diagrams feel slow in real use (Zain, 2026-10-26) |
+| 29 | 3 | Microphone entitlement for signed desktop builds | Approved; add it with the deploy fix round (not urgent) |
