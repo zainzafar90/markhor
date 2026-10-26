@@ -1,6 +1,5 @@
 import { resolveFileRef, type FileIndex } from "../file-links/file-link-scan.ts";
 
-/* the host a tap would contact, or null when nothing may load */
 export function remoteHost(href: string): string | null {
   if (!URL.canParse(href)) {
     return null;
@@ -26,7 +25,6 @@ export type LocalImagePlan =
   | { kind: "not_found"; path: string }
   | { kind: "read"; path: string };
 
-/* only a path in the chat's file list is ever read */
 export function localImagePlan(context: LocalImageContext, path: string): LocalImagePlan {
   if (!context.links || !context.canRead) {
     return { kind: "label" };

@@ -13,7 +13,7 @@ function bump(): void {
   listeners.forEach((listener) => listener());
 }
 
-/* the root's attributes carry the theme; the media query carries "system" */
+/* root attributes and media query carry the theme */
 function watch(): void {
   if (watching) {
     return;
@@ -36,7 +36,6 @@ function subscribe(listener: () => void): () => void {
 
 let read: { version: number; theme: ThemeRead } | null = null;
 
-/* one probe per theme change, shared by every diagram */
 function currentTheme(): ThemeRead {
   if (read?.version !== version) {
     read = { version, theme: readTheme(document) };

@@ -1,6 +1,5 @@
 import type { MdInline } from "./markdown-tree.ts";
 
-/* what a reader would copy from the inline run */
 export function inlinePlain(nodes: readonly MdInline[]): string {
   return nodes.map(plainOf).join("");
 }
@@ -41,7 +40,6 @@ function codeSpan(text: string): string {
   return `${fence}${text}${fence}`;
 }
 
-/* Markdown that parses back to the same inline run */
 export function inlineMarkdown(nodes: readonly MdInline[]): string {
   return nodes.map(markdownOf).join("");
 }

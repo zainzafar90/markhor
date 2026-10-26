@@ -6,7 +6,7 @@ export type MathResult = { kind: "ok"; root: MathNode } | { kind: "invalid"; mes
 
 const MAX_MESSAGE = 160;
 
-/* temml's macro expansion limit; loops fail instead of spinning */
+/* loops fail instead of spinning */
 const MAX_EXPAND = 1_000;
 
 function shortMessage(message: string): string {
@@ -15,7 +15,7 @@ function shortMessage(message: string): string {
   return first.slice(0, MAX_MESSAGE) || "the formula did not parse";
 }
 
-/* trust off: no links, includes, ids, classes or raw styles */
+/* trust off: no links or includes */
 function markup(tex: string, display: boolean): string {
   return temml.renderToString(tex, {
     displayMode: display,
@@ -26,7 +26,6 @@ function markup(tex: string, display: boolean): string {
   });
 }
 
-/* a bad formula is a result; anything else is a bug and throws */
 export function renderTex(tex: string, display: boolean): MathResult {
   let html: string;
 

@@ -2,9 +2,7 @@ import { useRef, useState, type ReactElement } from "react";
 
 import { Inlines } from "./markdown-inline-view.tsx";
 import type { MdBlock, MdInline, TableAlign } from "./markdown-tree.ts";
-import { RichCopyButton } from "./rich-copy-button.tsx";
-import { useClipped } from "./rich-table-clipped.ts";
-import { tableCsv, tableMarkdown } from "./rich-table-text.ts";
+import { LazyTableTools } from "./rich-lazy-views.tsx";
 
 function alignClass(align: TableAlign | undefined): string | undefined {
   return align ? `md-align-${align}` : undefined;
@@ -14,7 +12,6 @@ export function TableView(props: { block: Extract<MdBlock, { kind: "table" }> })
   const { block } = props;
   const { align, head, rows } = block;
   const wrap = useRef<HTMLDivElement>(null);
-  const clipped = useClipped(wrap);
   const [fit, setFit] = useState(false);
 
   function cells(row: readonly MdInline[][], Cell: "th" | "td"): ReactElement[] {
@@ -28,18 +25,7 @@ export function TableView(props: { block: Extract<MdBlock, { kind: "table" }> })
   return (
     <div className="md-table-block">
       <div className="md-table-head">
-        <RichCopyButton label="Copy as Markdown" getText={() => tableMarkdown(block)} />
-        <RichCopyButton label="Copy as CSV" getText={() => tableCsv(block)} />
-        {(clipped || fit) && (
-          <button
-            type="button"
-            className="md-code-action"
-            aria-pressed={fit}
-            onClick={() => setFit(!fit)}
-          >
-            Wrap
-          </button>
-        )}
+        <LazyTableTools block={block} wrap={wrap} fit={fit} onFit={setFit} />
       </div>
       <div className="md-table-wrap" ref={wrap}>
         <table className={fit ? "md-table md-table-fit" : "md-table"}>

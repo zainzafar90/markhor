@@ -7,7 +7,7 @@ import { copiedTex } from "./rich-math-copy.ts";
 import { useMath } from "./rich-math-hook.ts";
 import { MathmlView } from "./rich-mathml-view.tsx";
 
-/* a formula that cannot draw shows as code, never an error box */
+/* failed formula shows as code, not an error */
 function Source(props: { tex: string; reason: string | null; block: boolean }): ReactElement {
   return (
     <code

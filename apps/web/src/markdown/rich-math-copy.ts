@@ -1,6 +1,5 @@
 export type CopyScope<N> = { contains(node: N | null): boolean };
 
-/* the TeX to copy, or null to let the browser copy as usual */
 export function copiedTex<N>(
   scope: CopyScope<N>,
   selection: { anchor: N | null; focus: N | null } | null,

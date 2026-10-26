@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-/* uncontrolled: find opens it by setting open on the element */
+/* uncontrolled: find sets open on the element */
 export function DetailsView(props: { summary: ReactNode; children: ReactNode }): ReactElement {
   return (
     <details className="md-details">

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { DiagramResult, Drawing, FrameClient } from "./rich-diagram-frame-client.ts";
+import type { DiagramResult, Drawing, FrameClient } from "./rich-diagram-frame-types.ts";
 import { createDiagramService } from "./rich-diagram-service.ts";
 import type { DiagramTheme } from "./rich-diagram-protocol.ts";
 

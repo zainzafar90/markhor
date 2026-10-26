@@ -1,6 +1,8 @@
+import { backtickRun, codeSpanEnd, fenceEnd, fenceAt } from "./rich-math-skip.ts";
+
 export type MathOptions = { singleDollar: boolean };
 
-/* raw: the exact source, for code nodes that must stay literal */
+/* raw: exact source for literal code nodes */
 export type MathSpan = { tex: string; display: boolean; raw: string };
 
 export type MathScan = { text: string; spans: MathSpan[] };
@@ -16,8 +18,6 @@ const MARK_CLOSE = "";
 
 const MARK = /(\d+)/g;
 
-const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/;
-
 type Found = { tex: string; display: boolean; end: number };
 
 function isBlankGap(source: string, newline: number): boolean {
@@ -26,7 +26,6 @@ function isBlankGap(source: string, newline: number): boolean {
   return source.slice(newline + 1, next === -1 ? source.length : next).trim() === "";
 }
 
-/* index of the closer, or -1: blank line, size cap or end stops the search */
 function closerAt(source: string, from: number, closer: string, oneLine: boolean): number {
   const limit = Math.min(source.length, from + MAX_TEX_CHARS + closer.length);
 
@@ -63,7 +62,6 @@ function plainAfter(source: string, at: number): boolean {
   return next !== "" && !/\s/.test(next);
 }
 
-/* pandoc's rule: no space inside the dollars, no digit after the closer */
 function singleDollar(source: string, open: number): Found | null {
   if (source.charAt(open + 1) === "$" || !plainAfter(source, open + 1)) {
     return null;
@@ -101,62 +99,6 @@ function matchAt(source: string, at: number, options: MathOptions): Found | null
   return options.singleDollar && source.charAt(at) === "$" ? singleDollar(source, at) : null;
 }
 
-/* index past the closing run of a code span, or -1 */
-function codeSpanEnd(source: string, from: number, length: number): number {
-  let at = from + length;
-
-  while (at < source.length) {
-    const next = source.indexOf("`", at);
-
-    if (next === -1) {
-      return -1;
-    }
-
-    let run = 0;
-
-    while (source.charAt(next + run) === "`") {
-      run += 1;
-    }
-
-    if (run === length) {
-      return next + run;
-    }
-
-    at = next + run;
-  }
-
-  return -1;
-}
-
-/* index past the fenced block starting at this line */
-function fenceEnd(source: string, start: number, fence: string): number {
-  const closer = new RegExp(`^ {0,3}${fence.charAt(0)}{${fence.length},}[ \\t]*$`);
-  let line = source.indexOf("\n", start);
-
-  while (line !== -1) {
-    const next = source.indexOf("\n", line + 1);
-    const text = source.slice(line + 1, next === -1 ? source.length : next);
-
-    if (closer.test(text)) {
-      return next === -1 ? source.length : next;
-    }
-
-    line = next;
-  }
-
-  return source.length;
-}
-
-function backtickRun(source: string, at: number): number {
-  let run = 0;
-
-  while (source.charAt(at + run) === "`") {
-    run += 1;
-  }
-
-  return run;
-}
-
 /* closed formulas become marks; unclosed ones stay source */
 export function scanMath(input: string, options: MathOptions): MathScan {
   const source = input.replaceAll(MARK_OPEN, "�").replaceAll(MARK_CLOSE, "�");
@@ -166,7 +108,7 @@ export function scanMath(input: string, options: MathOptions): MathScan {
 
   while (at < source.length) {
     const lineStart = at === 0 || source.charAt(at - 1) === "\n";
-    const fence = lineStart ? (FENCE_OPEN.exec(source.slice(at, at + 200))?.[1] ?? null) : null;
+    const fence = lineStart ? fenceAt(source, at) : null;
 
     if (fence !== null) {
       const end = fenceEnd(source, at, fence);

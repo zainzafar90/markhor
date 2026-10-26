@@ -1,11 +1,10 @@
 import { useEffect, useState, type RefObject } from "react";
 
-import type { DiagramResult } from "./rich-diagram-frame-client.ts";
+import type { DiagramResult } from "./rich-diagram-frame-types.ts";
 import { diagramLimitReason } from "./rich-diagram-guard.ts";
 import { diagramService } from "./rich-diagram-shared.ts";
 import type { ThemeRead } from "./rich-theme-read.ts";
 
-/* sits just outside the viewport, so a scroll finds it drawn */
 const NEAR_MARGIN = "600px 0px";
 
 export type DrawState =
@@ -14,7 +13,6 @@ export type DrawState =
   | { kind: "drawn"; svg: string; width: number | null }
   | { kind: "failed"; reason: string };
 
-/* true once the element has come near the screen; it stays true */
 export function useNearViewport(ref: RefObject<Element | null>): boolean {
   const [near, setNear] = useState(false);
 
@@ -57,7 +55,6 @@ function stateOf(result: DiagramResult | undefined, enabled: boolean): DrawState
 
 type Settled = { key: string; result: DiagramResult };
 
-/* draws only once enabled; limits and theme faults fail before any engine runs */
 export function useDiagramDraw(source: string, theme: ThemeRead, enabled: boolean): DrawState {
   const [settled, setSettled] = useState<Settled | null>(null);
   const limit = diagramLimitReason(source);

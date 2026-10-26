@@ -46,7 +46,7 @@ function Picture(props: {
   );
 }
 
-/* props are the source string: a streaming reply's reparse never redraws it */
+/* source string prop: reparses never redraw */
 export const DiagramBlock = memo(function DiagramBlock(props: { source: string }): ReactElement {
   const { source } = props;
   const figure = useRef<HTMLElement>(null);
@@ -58,7 +58,7 @@ export const DiagramBlock = memo(function DiagramBlock(props: { source: string }
   const pre = useRef<HTMLPreElement | null>(null);
   const [held, setHeld] = useState<number | null>(null);
 
-  /* the source holds the height while the picture is drawn, so nothing jumps */
+  /* source holds height while the picture loads */
   useLayoutEffect(() => {
     if (showSource && pre.current !== null) {
       setHeld(pre.current.offsetHeight);

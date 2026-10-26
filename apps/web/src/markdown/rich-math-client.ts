@@ -29,7 +29,6 @@ function keyOf(tex: string, display: boolean): string {
   return `${display ? "d" : "i"}${tex}`;
 }
 
-/* one worker, restarted after a crash or a silent stretch */
 export function createMathClient(options: MathClientOptions): MathClient {
   const cache = new Map<string, MathResult>();
   const inflight = new Map<string, Promise<MathOutcome>>();

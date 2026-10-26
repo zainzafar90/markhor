@@ -17,7 +17,6 @@ function variantOf(name: string): CalloutVariant | null {
   return VARIANTS.get(name.toLowerCase()) ?? null;
 }
 
-/* GitHub form: the marker alone on the quote's first line */
 export function calloutOf(quote: MdastOf<"blockquote">): Callout | null {
   const first = quote.children[0];
   const text = first?.type === "paragraph" ? first.children[0] : undefined;

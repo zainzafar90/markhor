@@ -77,7 +77,7 @@ function ZoomSurface(props: { url: string; width: number | null }): ReactElement
       return;
     }
 
-    /* non-passive: the wheel zooms the picture, not the page */
+    /* non-passive: wheel zooms the picture, not page */
     const onWheel = (event: WheelEvent): void => {
       const rect = element.getBoundingClientRect();
       const at = { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -137,7 +137,6 @@ function ZoomSurface(props: { url: string; width: number | null }): ReactElement
   );
 }
 
-/* its own picture URL, nothing to free on close */
 export function DiagramZoomDialog(props: {
   svg: string;
   width: number | null;

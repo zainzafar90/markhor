@@ -2,7 +2,6 @@ import type { ReactElement, ReactNode } from "react";
 
 export type FootnoteRow = { number: number; id: string; body: ReactNode };
 
-/* the note sits in the same reply, so jumping never leaves it */
 function jump(from: Element, number: number, target: "note" | "ref"): void {
   const root = from.closest(".markdown");
   const found = root?.querySelector(`[data-footnote-${target}="${number}"]`);

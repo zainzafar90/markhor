@@ -7,7 +7,7 @@ import { FLASH_MS, useFlash } from "./use-flash.ts";
 /* hints that need reading stay longer */
 const HINT_MS = 4_000;
 
-/* no code element to select: copy is write-only here */
+/* no code element to select */
 function environment(): CopyEnvironment {
   const clipboard: Clipboard | undefined = navigator.clipboard;
 
@@ -18,7 +18,6 @@ function environment(): CopyEnvironment {
   };
 }
 
-/* getText runs on click, so rendering never builds the text */
 export function RichCopyButton(props: { label: string; getText(): string }): ReactElement {
   const [result, flash] = useFlash<CopyResult>();
 

@@ -7,7 +7,6 @@ export type MathState = { kind: "loading" } | MathOutcome;
 
 type Settled = { tex: string; display: boolean; outcome: MathOutcome };
 
-/* loading until the worker answers; a cached formula never flashes */
 export function useMath(tex: string, display: boolean): MathState {
   const client = mathClient();
   const [settled, setSettled] = useState<Settled | null>(null);

@@ -41,7 +41,6 @@ function naturalWidth(svg: string): number | null {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
-/* defence in depth: the result is shown as an image, which runs nothing */
 export function checkSvg(svg: string): SvgCheck {
   if (svg.length > MAX_SVG_CHARS) {
     return { kind: "unsafe", reason: "the drawing is over 2 MiB" };
@@ -58,7 +57,6 @@ export function checkSvg(svg: string): SvgCheck {
     : { kind: "safe", width: naturalWidth(svg) };
 }
 
-/* a data URL has no lifetime to manage, and an image never runs it */
 export function svgDataUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

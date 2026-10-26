@@ -25,7 +25,6 @@ function markdownRow(cells: readonly MdInline[][]): string {
   return `| ${cells.map((cell) => inlineMarkdown(cell)).join(" | ")} |`;
 }
 
-/* a GFM table that parses back to the same cells */
 export function tableMarkdown(table: Table): string {
   const rule = table.head.map((_, index) => delimiter(table.align[index]));
 

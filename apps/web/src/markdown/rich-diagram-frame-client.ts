@@ -1,32 +1,11 @@
 import { checkSvg } from "./rich-diagram-guard.ts";
-import type { DiagramTheme, FrameReply, FrameRequest } from "./rich-diagram-protocol.ts";
-
-export type DiagramResult =
-  | { kind: "drawn"; svg: string; width: number | null }
-  /* transient: the engine, not the diagram, is to blame */
-  | { kind: "failed"; reason: string; transient: boolean }
-  | { kind: "cancelled" };
-
-export type FrameEvents = {
-  onReply(reply: FrameReply): void;
-  /* the frame died or never loaded */
-  onGone(reason: string): void;
-};
-
-export type FramePort = { post(request: FrameRequest): void; destroy(): void };
-
-export type FrameClientOptions = {
-  open(events: FrameEvents): FramePort;
-  /* per drawing, counted from when it is posted */
-  timeoutMs: number;
-  readyTimeoutMs: number;
-  /* an unused frame is dropped after this long */
-  idleMs: number;
-};
-
-export type Drawing = { result: Promise<DiagramResult>; cancel(): void };
-
-export type FrameClient = { draw(source: string, theme: DiagramTheme): Drawing };
+import type {
+  DiagramResult,
+  FrameClient,
+  FrameClientOptions,
+  FramePort,
+} from "./rich-diagram-frame-types.ts";
+import type { DiagramTheme, FrameReply } from "./rich-diagram-protocol.ts";
 
 type Job = {
   id: number;
@@ -36,7 +15,6 @@ type Job = {
   settle(result: DiagramResult): void;
 };
 
-/* one frame, one drawing at a time; a hang rebuilds only the frame */
 export function createFrameClient(options: FrameClientOptions): FrameClient {
   const queue: Job[] = [];
   let port: FramePort | null = null;
