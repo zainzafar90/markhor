@@ -4,7 +4,6 @@ use zenro_contract::chat_group::{
     CreateChatGroup, GroupPlacement, GroupTarget, MAX_GROUP_TARGETS, MIN_GROUP_TARGETS,
 };
 use zenro_contract::chat_settings::ChatSettings;
-use zenro_contract::harness::Harness;
 
 use crate::conversation::acp::refuse_bare_acp;
 use crate::conversation::controls::{agent_controls, check_controls, valid_effort};
@@ -13,6 +12,7 @@ use crate::conversation::settings_picks::settings_from_picks;
 use crate::conversation::title::auto_title;
 use crate::files::exact::hash_hex;
 use crate::op_error::OpError;
+use crate::share::read::agent_label;
 
 const MAX_TITLE_CHARS: usize = 200;
 const FALLBACK_TITLE: &str = "Compare";
@@ -93,17 +93,6 @@ fn check_shape(body: &CreateChatGroup) -> Result<(), OpError> {
     Ok(())
 }
 
-fn harness_name(harness: Harness) -> &'static str {
-    match harness {
-        Harness::Claude => "Claude Code",
-        Harness::Codex => "Codex",
-        Harness::Opencode => "OpenCode",
-        Harness::Pi => "Pi",
-        Harness::Acp => "ACP agent",
-        Harness::Fake => "Fake",
-    }
-}
-
 fn labels_of(targets: &[GroupTarget]) -> Vec<String> {
     let bases: Vec<String> = targets.iter().map(base_label).collect();
     let mut seen = std::collections::HashMap::new();
@@ -127,9 +116,9 @@ fn labels_of(targets: &[GroupTarget]) -> Vec<String> {
 fn base_label(target: &GroupTarget) -> String {
     match target.model.as_deref() {
         Some(model) if !model.is_empty() && model != "default" => {
-            format!("{} {model}", harness_name(target.harness))
+            format!("{} {model}", agent_label(target.harness))
         }
-        _ => harness_name(target.harness).to_owned(),
+        _ => agent_label(target.harness).to_owned(),
     }
 }
 
@@ -143,7 +132,7 @@ fn settings_of(
     if mode.rank() > native.rank() {
         return Err(OpError::invalid(format!(
             "{} starts in {}; a group never raises a mode",
-            harness_name(target.harness),
+            agent_label(target.harness),
             native.as_str()
         )));
     }
