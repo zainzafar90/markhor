@@ -10,7 +10,9 @@ use crate::preview::access::Session;
 use crate::preview::gateway_body::{Guarded, Limited};
 use crate::preview::gateway_pages as pages;
 use crate::preview::gateway_upstream::{send, upstream_uri};
-use crate::preview::headers::{Outgoing, is_websocket, public_host, request_headers};
+use crate::preview::headers::{
+    Outgoing, is_websocket, public_host, request_headers, websocket_origin_ok,
+};
 use crate::preview::headers_response::{Returning, frame_policy, response_headers};
 use crate::preview::slot::{ActiveGuard, SlotShared};
 
@@ -42,6 +44,13 @@ pub async fn forward(
     }
 
     let websocket = is_websocket(request.headers());
+
+    if websocket && !websocket_origin_ok(request.headers(), &host) {
+        tracing::warn!(slot = shared.index, "preview websocket from another origin");
+
+        return pages::forbidden();
+    }
+
     let browser_upgrade = websocket.then(|| hyper::upgrade::on(&mut request));
     let outgoing = Outgoing {
         public_host: &host,
