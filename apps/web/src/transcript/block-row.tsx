@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useLayoutEffect, useRef, type ReactElement } from
 
 import type { Block } from "../contract/block-contract.ts";
 import { isRecoveredText } from "../contract/block-ids.ts";
+import { LimitEnd } from "../accounts/limit-end.tsx";
 import { CompactionDivider } from "../context/compaction-divider.tsx";
 import { withoutSecrets } from "../errors/error-secrets.ts";
 import { TurnChanges } from "../git/turn-changes-row.tsx";
@@ -125,6 +126,7 @@ function RunStatus(props: {
       {props.block.reason === "usage_limit" && run_id !== null && (
         <ScheduleResumeButton conversationId={props.store.conversationId} runId={run_id} />
       )}
+      <LimitEnd store={props.store} block={props.block} />
     </>
   );
 }

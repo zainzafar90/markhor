@@ -4,12 +4,26 @@ import { useState, type ReactElement } from "react";
 import type { TerminalAnswer } from "../agents/agent-card-model.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AccountView } from "../contract/account-contract.ts";
+import type { AccountLimits } from "../contract/usage-limits-contract.ts";
+import { useNow } from "../conversations/use-now.ts";
+import { usageLimitsQuery } from "../usage/usage-queries.ts";
 import { UsageLoadFailed, UsageLoading } from "../usage/usage-query-status.tsx";
 import "../styles/accounts.css";
 import { AccountAddDialog } from "./account-add-dialog.tsx";
 import { AccountCard } from "./account-card.tsx";
+import { limitChipLine } from "./account-limits-model.ts";
 import { foldersLine, removedLine } from "./accounts-model.ts";
 import { accountsQuery, refreshAccounts } from "./accounts-queries.ts";
+
+function limitLineOf(
+  rows: readonly AccountLimits[] | undefined,
+  account: AccountView,
+  now: number,
+): string | null {
+  const row = rows?.find((each) => each.account_id === account.account_id);
+
+  return row === undefined ? null : limitChipLine(row, now);
+}
 
 export function AccountsSection(props: {
   session: AppSession;
@@ -20,6 +34,8 @@ export function AccountsSection(props: {
   const { session } = props;
   const client = useQueryClient();
   const query = useQuery(accountsQuery(session));
+  const limits = useQuery(usageLimitsQuery(session));
+  const now = useNow();
   const [adding, setAdding] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -89,6 +105,7 @@ export function AccountsSection(props: {
               key={account.account_id}
               session={session}
               account={account}
+              limitLine={limitLineOf(limits.data?.accounts, account, now)}
               permission={props.permission}
               chatId={props.chatId}
               onShowTerminal={props.onShowTerminal}

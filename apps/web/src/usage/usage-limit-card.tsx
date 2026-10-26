@@ -70,9 +70,14 @@ function ObservedBody(props: {
   );
 }
 
-export function UsageLimitCard(props: { view: AgentLimitsView; now: number }): ReactElement {
+export function UsageLimitCard(props: {
+  view: AgentLimitsView;
+  now: number;
+  /* an account's card names the account */
+  title?: string;
+}): ReactElement {
   const { view } = props;
-  const name = HARNESS_LABEL[view.harness];
+  const name = props.title ?? HARNESS_LABEL[view.harness];
 
   return (
     <li className="usage-card" aria-label={name}>

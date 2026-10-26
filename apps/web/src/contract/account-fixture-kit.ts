@@ -6,6 +6,7 @@ import {
   readRenameAccountRequest,
 } from "./account-contract.ts";
 import { readBlock } from "./block-contract.ts";
+import { readConversationList } from "./conversation-contract.ts";
 import { readSwitchAgentReply, readSwitchAgentRequest } from "./handoff-contract.ts";
 import { readLimitsReply } from "./usage-limits-contract.ts";
 
@@ -20,6 +21,7 @@ export const ACCOUNT_READERS: Record<string, (value: unknown) => unknown> = {
   "reply-switch-agent-account.json": readSwitchAgentReply,
   "block-agent-switch-account.json": (value) => readBlock(value, "block"),
   "reply-usage-limits-accounts.json": readLimitsReply,
+  "conversation-list-account.json": readConversationList,
 };
 
 export const ACCOUNT_OPTIONAL: Record<string, readonly string[]> = {
@@ -29,6 +31,7 @@ export const ACCOUNT_OPTIONAL: Record<string, readonly string[]> = {
   "reply-switch-agent-account.json": ["acp_agent", "account", "mode_note"],
   "block-agent-switch-account.json": ["acp_agent", "mode_note", "account"],
   "reply-usage-limits-accounts.json": ["source", "accounts", "account_id"],
+  "conversation-list-account.json": ["started_by", "acp_agent", "pending_switch", "account_id"],
   "event-usage-limits-observed-account.json": ["account_id"],
   "event-conversation-created-account.json": ["project_id", "account_id"],
   "event-conversation-agent-switched-account.json": ["acp_agent", "account", "mode_note"],
