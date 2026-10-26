@@ -9,7 +9,7 @@ pub struct ProcessGroup {
     armed: bool,
     refresh: RefreshLock,
     /* held so the token file lives exactly as long as the process */
-    _config: Option<McpConfigFile>,
+    _config: Option<Box<McpConfigFile>>,
 }
 
 impl ProcessGroup {
@@ -32,7 +32,7 @@ impl ProcessGroup {
     }
 
     pub fn with_files(mut self, config: Option<McpConfigFile>) -> Self {
-        self._config = config;
+        self._config = config.map(Box::new);
 
         self
     }

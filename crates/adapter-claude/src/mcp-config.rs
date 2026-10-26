@@ -34,7 +34,6 @@ impl McpConfigFile {
 
         config
             .write_all(config_text(attach).as_bytes())
-            .and_then(|()| config.sync_all())
             .map_err(failed)?;
 
         Ok(file)

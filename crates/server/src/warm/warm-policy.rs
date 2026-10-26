@@ -149,3 +149,7 @@ pub fn idle_past(candidates: &[WarmCandidate], now: Instant) -> Vec<Victim> {
 #[cfg(test)]
 #[path = "warm-policy-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "warm-tools-tests.rs"]
+mod tools_tests;

@@ -185,7 +185,7 @@ pub fn spawn_agent(
             group: group
                 .with_refresh(RefreshLock::in_config(config_root))
                 .with_files(mcp_config),
-            guard,
+            guard: Box::new(guard),
         }),
         _ => {
             if let Err(error) = child.start_kill() {

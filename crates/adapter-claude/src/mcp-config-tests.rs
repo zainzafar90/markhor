@@ -68,3 +68,14 @@ fn no_read_tools_means_no_allow_list_at_all() {
 
     assert_eq!(mcp_args(Path::new("/x/mcp.json"), &bare).len(), 2);
 }
+
+#[test]
+fn per_turn_setup_of_the_config_file_stays_under_two_milliseconds_on_average() {
+    let started = std::time::Instant::now();
+
+    for _ in 0..20 {
+        drop(McpConfigFile::write(&attach()).unwrap());
+    }
+
+    assert!(started.elapsed() / 20 < std::time::Duration::from_millis(2));
+}

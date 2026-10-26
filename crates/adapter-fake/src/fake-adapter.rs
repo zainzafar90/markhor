@@ -19,6 +19,7 @@ use zenro_contract::warm::{Parking, WarmActivity, WarmRelease};
 use crate::fake_barriers::Barriers;
 use crate::fake_cuts::FakeCuts;
 use crate::fake_lock::lock;
+use crate::fake_mcp::leave_attach;
 use crate::fake_notes::FakeNotes;
 use crate::fake_plans::Plan;
 use crate::fake_probe::FakeProbes;
@@ -95,6 +96,7 @@ impl Adapter for FakeAdapter {
         let runtime = tokio::runtime::Handle::try_current()
             .map_err(|error| AdapterError::Spawn(format!("no tokio runtime: {error}")))?;
 
+        leave_attach(&request)?;
         let plan = lock(&self.plans).pop_front();
         let script = match plan {
             Some(Plan::FailStart(message)) => return Err(AdapterError::Spawn(message)),

@@ -50,6 +50,10 @@ pub mod import;
 pub mod lock_wait;
 #[path = "test-mcp.rs"]
 pub mod mcp;
+#[path = "test-mcp-chats.rs"]
+pub mod mcp_chats;
+#[path = "test-mcp-client.rs"]
+pub mod mcp_client;
 #[path = "test-merge-methods.rs"]
 pub mod merge_methods;
 #[path = "test-pr-writes.rs"]
