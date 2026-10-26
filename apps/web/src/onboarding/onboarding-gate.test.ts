@@ -71,7 +71,7 @@ test("a device that is mid-flow resumes at its step while the server has no chat
 
 test("automatic setup left running is finished silently once a chat exists, so another device's chats never reopen it", () => {
   const input: GateInput = {
-    record: { kind: "running", step: "agents" },
+    record: { kind: "running", step: "agents", auto: true },
     chats: { current: "ready", settled: true, anyChats: true },
   };
 
@@ -102,7 +102,7 @@ test("an unreadable record hides setup instead of guessing, so a blocked storage
 
 test("a chat already known finishes automatic setup even when this server's chat query failed on a refetch, so existing users are never blocked", () => {
   const input: GateInput = {
-    record: { kind: "running", step: "agents" },
+    record: { kind: "running", step: "agents", auto: true },
     chats: { current: "failed", settled: true, anyChats: true },
   };
 
@@ -111,7 +111,7 @@ test("a chat already known finishes automatic setup even when this server's chat
 
 test("a chat already known finishes automatic setup while a peer query is still pending, so the modal never waits on it", () => {
   const input: GateInput = {
-    record: { kind: "running", step: "agents" },
+    record: { kind: "running", step: "agents", auto: true },
     chats: { current: "ready", settled: false, anyChats: true },
   };
 
@@ -134,4 +134,13 @@ test("an explicit rerun still resumes when a chat is known and a query failed", 
   };
 
   assert.deepEqual(gateDecision(input), { kind: "show", step: "agents" });
+});
+
+test("a legacy running record on a server with chats is offered as a resume, not shown and not marked done", () => {
+  const input: GateInput = {
+    record: { kind: "running", step: "agents" },
+    chats: { current: "ready", settled: true, anyChats: true },
+  };
+
+  assert.deepEqual(gateDecision(input), { kind: "offer-resume", step: "agents" });
 });
