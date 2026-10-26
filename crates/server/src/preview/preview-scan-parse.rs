@@ -2,7 +2,6 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use crate::process::marker::ORIGIN_VAR;
 
-/* a listening socket, reachable on these loopback addresses */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SocketRow {
     pub pid: u32,
@@ -15,7 +14,6 @@ pub const LOOPBACKS: [IpAddr; 2] = [
     IpAddr::V6(Ipv6Addr::LOCALHOST),
 ];
 
-/* /proc/net/tcp "0100007F:1435" style; unspecified means loopback works */
 #[cfg(any(target_os = "linux", test))]
 pub fn proc_net_row(field: &str, ipv6: bool) -> Option<(u16, Vec<IpAddr>)> {
     let (host, port) = field.split_once(':')?;
@@ -51,7 +49,7 @@ fn proc_v6(host: &str) -> Option<Ipv6Addr> {
     Some(Ipv6Addr::from(bytes))
 }
 
-/* KERN_PROCARGS2: argc, exec path, padding, argv, then the environment */
+/* after zeron discovery.rs procargs reader */
 #[cfg(any(target_os = "macos", test))]
 pub fn procargs_environment(buffer: &[u8]) -> Option<Vec<u8>> {
     let argc = i32::from_ne_bytes(buffer.get(..4)?.try_into().ok()?);
@@ -77,7 +75,6 @@ pub fn procargs_environment(buffer: &[u8]) -> Option<Vec<u8>> {
     Some(environment)
 }
 
-/* the chat id a process was started for, from a NUL-separated environment */
 pub fn origin_in(environment: &[u8]) -> Option<String> {
     let prefix = format!("{ORIGIN_VAR}=");
 

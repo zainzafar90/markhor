@@ -19,7 +19,6 @@ const ENTER_PATH: &str = "/__zenro/enter";
 const RESERVED: &str = "/__zenro";
 const ACCEPT_BACKOFF: Duration = Duration::from_millis(100);
 
-/* one listener, one origin, one upstream */
 pub async fn serve(listener: TcpListener, shared: Arc<SlotShared>) {
     let mut closed = shared.close_signal();
 
@@ -89,7 +88,7 @@ async fn handle(
     let started = Instant::now();
     let response = route(&shared, request).await;
 
-    /* slot, port, status and timing only: no path, query, body or cookie */
+    /* no path, query, body or cookie in logs */
     tracing::debug!(
         slot = shared.index,
         port = shared.gateway_port,

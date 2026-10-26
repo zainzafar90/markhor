@@ -2,7 +2,7 @@ use axum::body::Body;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::Response;
 
-/* fixed text only: nothing from a request is ever echoed */
+/* fixed text; never echo the request */
 fn page(status: StatusCode, message: &'static str) -> Response<Body> {
     let html =
         format!("<!doctype html><meta charset=utf-8><title>Zenro preview</title><p>{message}</p>");
@@ -79,7 +79,6 @@ pub fn not_found() -> Response<Body> {
     page(StatusCode::NOT_FOUND, "Nothing here.")
 }
 
-/* the ticket leaves the URL here; the cookie carries the sign-in */
 pub fn signed_in(location: &str, cookie: &str) -> Result<Response<Body>, String> {
     let mut response = Response::new(Body::empty());
     let place =

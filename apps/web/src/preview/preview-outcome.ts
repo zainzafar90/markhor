@@ -7,7 +7,6 @@ export type OpenOutcome =
   | { kind: "off" }
   | { kind: "failed"; message: string };
 
-/* what the pane does with the server's answer to "open this port" */
 export function openOutcome(result: ApiResult<PreviewSlotReply>): OpenOutcome {
   if (result.kind === "ok") {
     return { kind: "open", slot: result.value.slot };

@@ -47,7 +47,6 @@ pub fn parse(bytes: &[u8]) -> Raw {
     }
 }
 
-/* one request on a fresh connection, read until the gateway closes it */
 pub async fn raw(port: u16, request: &str) -> Raw {
     let mut socket = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
     let mut bytes = Vec::new();
@@ -68,7 +67,6 @@ pub fn get(path: &str, cookie: Option<&str>) -> String {
     format!("GET {path} HTTP/1.1\r\nhost: 100.64.0.9:9\r\n{cookie}connection: close\r\n\r\n")
 }
 
-/* true once nothing listens on the port any more */
 pub async fn refused(port: u16) -> bool {
     for _ in 0..20 {
         if TcpStream::connect(("127.0.0.1", port)).await.is_err() {

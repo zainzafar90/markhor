@@ -66,7 +66,7 @@ pub enum ErrorCode {
     /* the device or bind mode forbids terminals */
     TerminalOff,
     TerminalLimit,
-    /* the gateway is off while the server allows a public bind */
+    /* gateway is off under a public bind */
     PreviewOff,
     PreviewLimit,
 }

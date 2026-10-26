@@ -9,7 +9,6 @@ use zenro_contract::preview::{PreviewServers, PreviewSlotReply, PreviewTicket};
 
 use crate::support::client::{Client, HttpReply};
 
-/* a tiny HTTP dev server on a free loopback port; prints the port */
 pub const DEV_SERVER: &str = r#"
 import socket
 s = socket.socket()
@@ -36,7 +35,6 @@ pub struct Dev {
 }
 
 impl Dev {
-    /* origin is the ZENRO_ORIGIN the process is started with, if any */
     pub fn start(dir: &Path, origin: Option<&str>) -> Self {
         let file = dir.join("dev-server.py");
 
@@ -91,7 +89,6 @@ pub async fn servers(client: &Client, chat: ConversationId) -> PreviewServers {
     reply.json()
 }
 
-/* polls until the scan lists the port, as the pane would every 2 s */
 pub async fn wait_listed(client: &Client, chat: ConversationId, port: u16) -> Duration {
     let started = Instant::now();
 
@@ -133,7 +130,6 @@ pub async fn ticket(client: &Client, chat: ConversationId, slot: u8) -> HttpRepl
         .await
 }
 
-/* open, ticket, enter: the cookie header value for the gateway */
 pub async fn sign_in(
     client: &Client,
     chat: ConversationId,

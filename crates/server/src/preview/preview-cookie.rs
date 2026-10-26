@@ -1,4 +1,4 @@
-/* every Zenro cookie starts here; none reach a dev server */
+/* zenro cookies never reach a dev server */
 const PREFIX: &str = "__zenro";
 pub const SESSION_SECS: u64 = 12 * 60 * 60;
 
@@ -12,7 +12,6 @@ fn is_zenro_name(name: &str) -> bool {
         .is_some_and(|start| start.eq_ignore_ascii_case(PREFIX))
 }
 
-/* exact name only: slot 41233 never matches 412330 */
 pub fn cookie_value(headers: &[&str], name: &str) -> Option<String> {
     headers
         .iter()
@@ -22,7 +21,6 @@ pub fn cookie_value(headers: &[&str], name: &str) -> Option<String> {
         .map(|(_, value)| value.trim().to_owned())
 }
 
-/* what the dev server may see; None when nothing is left */
 pub fn without_zenro_cookies(headers: &[&str]) -> Option<String> {
     let kept: Vec<&str> = headers
         .iter()
@@ -39,7 +37,7 @@ pub fn session_cookie(name: &str, value: &str) -> String {
     format!("{name}={value}; Path=/; HttpOnly; SameSite=Strict; Max-Age={SESSION_SECS}")
 }
 
-/* a previewed page must not set or clear Zenro's own cookies */
+/* pages cannot set zenro cookies */
 pub fn is_zenro_set_cookie(set_cookie: &str) -> bool {
     is_zenro_name(set_cookie.split('=').next().unwrap_or_default())
 }

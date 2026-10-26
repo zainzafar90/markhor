@@ -1,11 +1,10 @@
 import { shellPreview } from "./preview-shell.ts";
 
-/* a new tab for the preview, signed in with a ticket made after the click */
 export async function openFreshTab(
   freshUrl: () => Promise<string | null>,
   say: (note: string | null) => void,
 ): Promise<void> {
-  /* opened now, in the click, so the browser allows it */
+  /* opened in the click or blocked */
   const tab = window.open("about:blank", "_blank");
 
   if (tab === null) {
@@ -13,7 +12,7 @@ export async function openFreshTab(
     return;
   }
 
-  /* the previewed page must not hold a handle back to Zenro */
+  /* the page gets no opener handle */
   tab.opener = null;
 
   const url = await freshUrl();
@@ -28,7 +27,6 @@ export async function openFreshTab(
   tab.location.replace(url);
 }
 
-/* the desktop app's own window, which has no bridge and no downloads */
 export async function popOutWindow(
   freshUrl: () => Promise<string | null>,
   say: (note: string | null) => void,

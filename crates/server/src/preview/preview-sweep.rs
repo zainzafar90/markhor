@@ -9,7 +9,6 @@ use crate::preview::registry_types::Entry;
 use crate::preview::slot::SlotShared;
 use crate::process::marker::read_start_marker;
 
-/* a revoked device loses its cookie within this */
 pub const SWEEP_EVERY: Duration = Duration::from_secs(2);
 
 struct Watched {
@@ -20,7 +19,7 @@ struct Watched {
 }
 
 impl Previews {
-    /* runs only while a slot exists; no slot, no timer */
+    /* no slot, no timer */
     pub(super) fn ensure_sweeper(&self) {
         if self.inner.sweeping.swap(true, Ordering::AcqRel) {
             return;
@@ -39,7 +38,6 @@ impl Previews {
         });
     }
 
-    /* false once no slot is left, and the sweeper has ended */
     pub async fn sweep(&self) -> bool {
         let watched = self.watched().await;
         let devices = self.known_devices().await;
@@ -69,7 +67,7 @@ impl Previews {
             .collect()
     }
 
-    /* None when the list cannot be read: nobody is cut on a guess */
+    /* an unreadable list cuts nobody */
     async fn known_devices(&self) -> Option<HashSet<String>> {
         let data_dir = self.inner.data_dir.clone();
         let read = tokio::task::spawn_blocking(move || list_devices(&data_dir)).await;
@@ -148,7 +146,7 @@ fn cut_revoked(shared: &SlotShared, devices: &HashSet<String>) {
     }
 }
 
-/* the same process, not a new one on the old pid */
+/* a reused pid is not the same process */
 async fn still_running(pid: u32, started: &str) -> bool {
     let read = tokio::task::spawn_blocking(move || read_start_marker(pid)).await;
 

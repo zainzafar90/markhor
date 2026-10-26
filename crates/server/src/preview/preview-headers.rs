@@ -2,7 +2,6 @@ use axum::http::{HeaderMap, HeaderValue, header};
 
 use crate::preview::cookie::without_zenro_cookies;
 
-/* hop list and upgrade tunnel after Zeron comet/crates/preview/src/proxy.rs */
 const HOP: &[&str] = &[
     "connection",
     "keep-alive",
@@ -21,7 +20,6 @@ pub struct Outgoing<'a> {
     pub websocket: bool,
 }
 
-/* the Host a browser sent, safe to echo into headers */
 pub fn public_host(headers: &HeaderMap) -> Option<String> {
     let host = headers.get(header::HOST)?.to_str().ok()?;
     let plain = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':' | '[' | ']');

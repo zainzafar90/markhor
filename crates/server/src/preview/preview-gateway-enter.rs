@@ -20,7 +20,6 @@ fn ticket_in(query: &str) -> Option<&str> {
         })
 }
 
-/* GET /__zenro/enter?ticket=...: the ticket becomes this slot's cookie */
 pub fn enter<B>(shared: &Arc<SlotShared>, request: &Request<B>) -> Response<Body> {
     if request.method() != Method::GET {
         return signed_out();
@@ -60,7 +59,6 @@ pub fn enter<B>(shared: &Arc<SlotShared>, request: &Request<B>) -> Response<Body
     }
 }
 
-/* the cookie of this slot only, never another slot's */
 pub fn session_of(
     shared: &SlotShared,
     headers: &HeaderMap,

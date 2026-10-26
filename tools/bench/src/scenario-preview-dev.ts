@@ -3,7 +3,6 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 
-/* a dev server stand-in: small pages, and a WebSocket upgrade that echoes raw bytes */
 export const DEV_SOURCE = `
 const http = require("node:http");
 const crypto = require("node:crypto");
@@ -50,7 +49,6 @@ function firstLine(child: ChildProcess): Promise<string> {
   });
 }
 
-/* origin is the ZENRO_ORIGIN marker; none starts an unmarked server */
 export async function startDev(dir: string, origin: string | null): Promise<DevServer> {
   const file = join(dir, `dev-${origin ?? "plain"}.cjs`);
 

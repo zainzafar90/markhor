@@ -7,7 +7,6 @@ use crate::preview::scan_parse::{SocketRow, proc_net_row};
 use crate::preview::scan_table::{Process, Table};
 use crate::process::marker::read_start_marker;
 
-/* inode to (port, loopback hosts) for every listening socket */
 fn listening_inodes() -> Result<HashMap<String, (u16, Vec<IpAddr>)>, String> {
     let mut found = HashMap::new();
     let mut tables = 0;
@@ -22,7 +21,6 @@ fn listening_inodes() -> Result<HashMap<String, (u16, Vec<IpAddr>)>, String> {
         for line in text.lines().skip(1) {
             let columns: Vec<&str> = line.split_whitespace().collect();
 
-            /* state 0A is LISTEN */
             if columns.len() <= 9 || columns[3] != "0A" {
                 continue;
             }

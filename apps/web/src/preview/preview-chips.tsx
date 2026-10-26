@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import type { PreviewServer } from "../contract/preview-contract.ts";
 import { chipText } from "./preview-outcome.ts";
 
-/* the dev servers this chat started; a tap opens one */
 export function PreviewChips(props: {
   servers: readonly PreviewServer[];
   openPort: number | null;

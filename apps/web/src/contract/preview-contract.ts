@@ -18,7 +18,7 @@ export type PreviewServers = {
   servers: PreviewServer[];
 };
 
-/* confirmed is true only when a person typed a port Zenro did not start */
+/* true only when a person typed the port */
 export type OpenPreview = { port: number; confirmed: boolean };
 
 export type PreviewSlot = {
@@ -36,7 +36,7 @@ export type PreviewSlots = { environment_id: string; slots: PreviewSlot[] };
 
 export type PreviewTicketRequest = { path: string };
 
-/* enter_path is relative to the slot's own origin and works once */
+/* relative to the slot origin; works once */
 export type PreviewTicket = {
   environment_id: string;
   gateway_port: number;

@@ -12,7 +12,7 @@ import type { PreviewWorld } from "./scenario-preview-setup.ts";
 
 const run = promisify(execFile);
 const EXTRA_PROCESSES = 200;
-/* past the server's one-second scan cache */
+/* past the server's scan cache */
 const SCAN_COOLDOWN_MS = 1_100;
 const SLOTS = 10;
 
@@ -22,7 +22,6 @@ export type PreviewHost = {
   memory: { growthKib: number; connections: number };
 };
 
-/* sleepers that stand in for a busy machine's process table */
 function startSleepers(count: number): () => void {
   const children = Array.from({ length: count }, () =>
     spawn("sleep", ["600"], { stdio: "ignore" }),
@@ -38,7 +37,7 @@ function startSleepers(count: number): () => void {
 const TOOL_RUNS = 20;
 const REPEAT = 'i=0; while [ "$i" -lt 20 ]; do "$@" >/dev/null 2>&1; i=$((i+1)); done';
 
-/* `time -p` counts in 10 ms steps, so a command is timed over many runs and averaged */
+/* time counts 10 ms steps; so average */
 async function toolCpuMs(command: string, args: string[]): Promise<number> {
   const { stderr } = await run("/usr/bin/time", [
     "-p",
@@ -58,7 +57,6 @@ async function toolCpuMs(command: string, args: string[]): Promise<number> {
   return (seconds("user") + seconds("sys")) / TOOL_RUNS;
 }
 
-/* the netstat and two ps calls the macOS scan runs; Linux reads /proc inside the server */
 async function scanToolCpuMs(world: PreviewWorld): Promise<number> {
   if (process.platform !== "darwin") {
     return 0;
@@ -99,7 +97,6 @@ async function scanCosts(world: PreviewWorld, scans: number): Promise<PreviewHos
   }
 }
 
-/* lines a command prints that start with prefix; one that finds nothing exits 1 and counts none */
 async function countOf(command: string, args: string[], prefix = ""): Promise<number> {
   try {
     const { stdout } = await run(command, args);
@@ -115,7 +112,6 @@ async function countOf(command: string, args: string[], prefix = ""): Promise<nu
   }
 }
 
-/* listening sockets and child processes of the server, with no pane open */
 async function quiet(world: PreviewWorld, seconds: number): Promise<PreviewHost["idle"]> {
   const pid = String(world.server.pid);
 
@@ -145,7 +141,6 @@ function hold(port: number, cookie: string): Promise<Socket> {
   });
 }
 
-/* ten slots, each with idle connections, against the server's size before any */
 async function gatewayMemory(world: PreviewWorld, perSlot: number): Promise<PreviewHost["memory"]> {
   const before = await sampleRssKib(world.server.pid);
   const chats = await world.moreChats(SLOTS);

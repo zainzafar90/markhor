@@ -11,13 +11,10 @@ export type PreviewWorld = {
   server: ZenroServer;
   chat: string;
   dir: string;
-  /* a dev server started with this chat's marker */
   dev: DevServer;
-  /* more chats in the same project, for slots in other chats */
   moreChats(count: number): Promise<string[]>;
 };
 
-/* a release server, one chat and a marked dev server, all stopped afterwards */
 export function withPreviewWorld<T>(
   artifacts: Artifacts,
   use: (world: PreviewWorld) => Promise<T>,

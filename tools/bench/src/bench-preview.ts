@@ -7,7 +7,7 @@ import { measureHost } from "./scenario-preview-host.ts";
 import { measureLoad } from "./scenario-preview-load.ts";
 import { withPreviewWorld } from "./scenario-preview-setup.ts";
 
-/* S40 talks to the server only, so one run stands for every engine */
+/* one run stands for every engine */
 export async function previewRun({
   lanes,
   artifacts,

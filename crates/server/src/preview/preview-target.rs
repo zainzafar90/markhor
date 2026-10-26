@@ -19,7 +19,7 @@ impl Refusal {
     }
 }
 
-/* the one gate every upstream passes; nothing else is ever dialled */
+/* the only gate for upstream addresses */
 pub fn check_upstream(addr: SocketAddr, reserved: &[u16]) -> Result<SocketAddr, Refusal> {
     let ip = addr.ip();
 

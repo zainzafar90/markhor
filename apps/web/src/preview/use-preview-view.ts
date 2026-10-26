@@ -27,7 +27,6 @@ export type PreviewViewControls = {
   freshTabUrl(): Promise<string | null>;
 };
 
-/* one preview per pane: its slot, its frame address and the calls that change them */
 export function usePreviewView(conversationId: string): PreviewViewControls {
   const session = useAppSession();
   const [view, setView] = useState<PreviewView>({ kind: "idle" });
@@ -107,7 +106,6 @@ export function usePreviewView(conversationId: string): PreviewViewControls {
     }
   }, [conversationId, session]);
 
-  /* the pane leaving frees the slot at once */
   useEffect(
     () => () => {
       const current = slot.current;

@@ -14,11 +14,9 @@ use crate::preview::target::Refusal;
 
 #[derive(Debug)]
 pub enum OpenError {
-    /* the gateway is off under a public bind */
     Off,
     Limit,
     Refused(Refusal),
-    /* the process ended before the slot could name it */
     Gone,
     Failed(String),
 }

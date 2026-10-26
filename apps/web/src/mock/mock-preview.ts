@@ -8,7 +8,6 @@ type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
 type MockSlot = { slot: PreviewSlot; openedAt: number };
 
-/* two dev servers the chat "started"; 5174 is typed in and dies after STOPS_AFTER_MS */
 const SERVERS = [
   { port: 5173, label: "vite" },
   { port: 3000, label: "next" },

@@ -6,13 +6,12 @@ use hyper_util::rt::{TokioExecutor, TokioTimer};
 
 use crate::preview::gateway_body::Limited;
 
-/* below the 5 s a Node dev server keeps an idle socket */
+/* below node's five second idle timeout */
 const POOL_IDLE: Duration = Duration::from_secs(4);
 const POOL_PER_HOST: usize = 8;
 
 pub type UpstreamClient = Client<HttpConnector, Limited>;
 
-/* one per slot: its own pool, dialling only the addresses the gateway builds */
 pub fn upstream_client(connect: Duration) -> UpstreamClient {
     let mut connector = HttpConnector::new();
 

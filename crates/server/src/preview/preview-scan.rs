@@ -12,10 +12,8 @@ use crate::preview::scan_origin::Origins;
 use crate::preview::scan_table::{Table, read_environment, read_table};
 use crate::preview::target::FIRST_PORT;
 
-/* one scan serves every pane that asked within this window */
 const FRESH: Duration = Duration::from_secs(1);
 
-/* a loopback listener of this user, with who started it */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Listener {
     pub pid: u32,
@@ -36,7 +34,6 @@ pub struct Found {
 pub enum Located {
     Found(Found),
     NotListening,
-    /* a listener Zenro did not start; a person must confirm */
     NeedsConfirm,
 }
 
@@ -113,7 +110,6 @@ impl Scanner {
         Ok(list)
     }
 
-    /* only listeners this chat started are ever probed */
     pub async fn servers_for(&self, chat: &str) -> Result<Vec<Found>, String> {
         let listeners = self.listeners().await?;
         let mine = listeners

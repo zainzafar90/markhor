@@ -1,6 +1,6 @@
 const MAX_LEN: usize = 2048;
 
-/* where sign-in lands: a path on the slot itself, never another site */
+/* the path stays on the slot */
 pub fn check_landing(path: &str) -> Result<(), &'static str> {
     if path.len() > MAX_LEN {
         return Err("the path is too long");

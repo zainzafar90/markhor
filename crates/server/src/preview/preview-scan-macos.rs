@@ -10,7 +10,7 @@ use crate::preview::scan_table::{Process, Table};
 
 const TOOL_LIMIT: Duration = Duration::from_secs(5);
 
-/* the output of a tool that must not hang the scan; its exit status is not read */
+/* ps exits 1 when pids vanish */
 async fn run(program: &str, args: &[&str]) -> Result<Vec<u8>, String> {
     let mut command = Command::new(program);
 
@@ -29,7 +29,6 @@ async fn run(program: &str, args: &[&str]) -> Result<Vec<u8>, String> {
     Ok(output.stdout)
 }
 
-/* netstat names the listeners at a tenth of lsof's cpu; ps then fills in only those */
 pub async fn read_table() -> Result<Table, String> {
     let netstat = run("/usr/sbin/netstat", &["-anv", "-p", "tcp"]).await?;
     let sockets = parse_netstat(&String::from_utf8_lossy(&netstat))?;
@@ -63,7 +62,6 @@ pub async fn read_table() -> Result<Table, String> {
     Ok(Table { processes, sockets })
 }
 
-/* every process's parent, so a scrubbed environment can still be traced to its launcher */
 fn parse_tree(listing: &str, uid: u32) -> HashMap<u32, Process> {
     let mut processes = HashMap::new();
 
@@ -80,7 +78,7 @@ fn parse_tree(listing: &str, uid: u32) -> HashMap<u32, Process> {
             continue;
         };
 
-        /* another user's process is neither read nor offered */
+        /* another user's process is never read */
         if owner == uid {
             processes.insert(
                 pid,
@@ -96,7 +94,6 @@ fn parse_tree(listing: &str, uid: u32) -> HashMap<u32, Process> {
     processes
 }
 
-/* "pid Thu Sep 11 16:14:42 2026 command args" for the listening processes */
 fn add_detail(processes: &mut HashMap<u32, Process>, listing: &str) {
     for line in listing.lines() {
         let parts: Vec<&str> = line.split_whitespace().collect();
@@ -162,56 +159,5 @@ pub fn read_environment(pid: u32) -> Option<Vec<u8>> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_this_users_processes_enter_the_tree_with_their_parent() {
-        let tree = parse_tree(
-            "  101     1   501\n  102   101   501\n  103     1   0\nbad\n",
-            501,
-        );
-
-        assert_eq!(tree[&102].parent, 101);
-        assert!(tree.contains_key(&101));
-        assert!(!tree.contains_key(&103));
-    }
-
-    #[test]
-    fn listening_processes_gain_their_start_time_and_arguments() {
-        let mut tree = parse_tree("101 1 501\n102 101 501\n", 501);
-
-        add_detail(
-            &mut tree,
-            "  101 Thu Sep 11 16:14:42 2026 /usr/bin/node server.js --port 3000\n  102 Thu Sep  1 09:00:00 2026 vite\n",
-        );
-
-        assert_eq!(tree[&101].start, "Thu Sep 11 16:14:42 2026");
-        assert_eq!(
-            tree[&101].args,
-            ["/usr/bin/node", "server.js", "--port", "3000"]
-        );
-        assert_eq!(tree[&102].start, "Thu Sep 1 09:00:00 2026");
-        assert_eq!(tree[&102].args, ["vite"]);
-    }
-
-    #[test]
-    fn this_processs_own_environment_is_readable() {
-        let environment = read_environment(std::process::id()).unwrap();
-
-        assert!(environment.windows(5).any(|window| window == b"PATH="));
-    }
-
-    #[tokio::test]
-    async fn a_real_scan_finds_a_listener_this_process_owns() {
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let port = listener.local_addr().unwrap().port();
-        let table = read_table().await.unwrap();
-        let row = table.sockets.iter().find(|row| row.port == port).unwrap();
-        let process = &table.processes[&row.pid];
-
-        assert_eq!(row.pid, std::process::id());
-        assert!(!process.start.is_empty());
-        assert!(!process.args.is_empty());
-    }
-}
+#[path = "preview-scan-macos-tests.rs"]
+mod tests;
