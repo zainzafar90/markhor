@@ -1,4 +1,5 @@
-import { type SettingStorage } from "../markdown/code-run-setting.ts";
+import type { SettingStorage } from "../markdown/code-run-setting.ts";
+import { readKey, writeKey } from "../settings/device-setting-store.ts";
 import { EDITORS, type EditorId, type EditorSite } from "./editor-url.ts";
 import { isLocalEnvironment, suggestedSshHost } from "./editor-site.ts";
 
@@ -14,32 +15,6 @@ const SSH_HOST_KEY = "zenro.editor.ssh-host";
 
 function isChoice(value: string | null): value is EditorChoice {
   return value === "none" || EDITORS.some((editor) => editor === value);
-}
-
-function readKey(storage: SettingStorage | null, key: string): string | null {
-  try {
-    return storage?.getItem(key) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function writeKey(storage: SettingStorage | null, key: string, value: string | null): boolean {
-  if (storage === null) {
-    return false;
-  }
-
-  try {
-    if (value === null) {
-      storage.removeItem(key);
-    } else {
-      storage.setItem(key, value);
-    }
-
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /* unreadable or unknown storage means the default */

@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 const run = promisify(execFile);
 const PER_FOLDER = 10;
 const FOLDERS_PER_PACKAGE = 50;
-const GIT_TIMEOUT_MS = 600_000;
+const GIT_TIMEOUT_MS = 900_000;
 
 /* pkg-N/mod-M/file-K.ts, tracked by git like a real repo */
 export function repoPaths(files: number): string[] {
@@ -19,7 +19,12 @@ export function repoPaths(files: number): string[] {
   });
 }
 
-export async function makeRepo(dir: string, files: number): Promise<string[]> {
+/* content gets the file's index; the repo is staged, not committed */
+export async function makeRepo(
+  dir: string,
+  files: number,
+  content: (at: number) => string = () => "export {};\n",
+): Promise<string[]> {
   const paths = repoPaths(files);
   const folders = new Set(paths.map((path) => path.slice(0, path.lastIndexOf("/"))));
 
@@ -29,7 +34,9 @@ export async function makeRepo(dir: string, files: number): Promise<string[]> {
 
   for (let at = 0; at < paths.length; at += 500) {
     await Promise.all(
-      paths.slice(at, at + 500).map((path) => writeFile(join(dir, path), "export {};\n")),
+      paths
+        .slice(at, at + 500)
+        .map((path, offset) => writeFile(join(dir, path), content(at + offset))),
     );
   }
 

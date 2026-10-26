@@ -1,4 +1,4 @@
-import { atMost, KIB, ms, noLongTasks, type Gate } from "./bench-gate-builders.ts";
+import { atMost, KIB, ms, noLongTasks, once, type Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
 import { max, percentile } from "./bench-stats.ts";
 import type { SessionsResult } from "./scenario-sessions.ts";
@@ -14,15 +14,14 @@ const SNAPSHOT_MS = 8;
 function listGate(agent: string, samples: number[], rows: number): Gate {
   const worst = max(samples);
 
-  return {
-    scenario: "S15",
-    name: `First page, ${agent} (${rows} rows)`,
-    target: `≤ ${LIST_MS} ms, every run`,
-    measured: `${ms(worst)} worst of ${samples.length}`,
-    value: worst,
-    kind: "server-once",
-    pass: Number.isFinite(worst) && worst <= LIST_MS && rows > 0,
-  };
+  return once(
+    "S15",
+    `First page, ${agent} (${rows} rows)`,
+    `≤ ${LIST_MS} ms, every run`,
+    `${ms(worst)} worst of ${samples.length}`,
+    worst,
+    atMost(worst, LIST_MS) && rows > 0,
+  );
 }
 
 function sessionGates({ sessions }: ImportResults): Gate[] {
@@ -35,24 +34,22 @@ function sessionGates({ sessions }: ImportResults): Gate[] {
       sessions.claude_rows,
     ),
     listGate(`Codex, ${sessions.sessions} rollouts`, sessions.codex_ms, sessions.codex_rows),
-    {
-      scenario: "S15",
-      name: `Import the ${sessions.big_mb} MB session`,
-      target: `≤ ${IMPORT_MS} ms`,
-      measured: ms(sessions.import_ms),
-      value: sessions.import_ms,
-      kind: "server-once",
-      pass: sessions.import_ms <= IMPORT_MS,
-    },
-    {
-      scenario: "S15",
-      name: "Server RSS growth during that import",
-      target: `≤ ${IMPORT_RSS_MIB} MiB`,
-      measured: `${growthMib.toFixed(1)} MiB`,
-      value: growthMib,
-      kind: "server-once",
-      pass: atMost(growthMib, IMPORT_RSS_MIB),
-    },
+    once(
+      "S15",
+      `Import the ${sessions.big_mb} MB session`,
+      `≤ ${IMPORT_MS} ms`,
+      ms(sessions.import_ms),
+      sessions.import_ms,
+      sessions.import_ms <= IMPORT_MS,
+    ),
+    once(
+      "S15",
+      "Server RSS growth during that import",
+      `≤ ${IMPORT_RSS_MIB} MiB`,
+      `${growthMib.toFixed(1)} MiB`,
+      growthMib,
+      atMost(growthMib, IMPORT_RSS_MIB),
+    ),
   ];
 }
 

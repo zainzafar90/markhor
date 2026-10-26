@@ -79,6 +79,11 @@ export async function eachEngine<T>(
   return outcomes;
 }
 
+/* a server-only group: one value stands for every lane */
+export function sameForEveryEngine<T>(lanes: readonly EngineBrowser[], value: T): PerEngine<T> {
+  return new Map(lanes.map(({ engine }) => [engine, { ok: true, value }]));
+}
+
 /* lanes whose group worked, for the next group */
 export function okLanes(
   lanes: readonly EngineBrowser[],

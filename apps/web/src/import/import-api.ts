@@ -1,4 +1,4 @@
-import { json, type HttpCall } from "../api/http-call.ts";
+import { chatPath, json, type HttpCall } from "../api/http-call.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 import {
@@ -27,10 +27,6 @@ function project(projectId: string, action: string): string {
   return `/v1/projects/${encodeURIComponent(projectId)}/${action}`;
 }
 
-function chat(conversationId: string, action: string): string {
-  return `/v1/conversations/${encodeURIComponent(conversationId)}/${action}`;
-}
-
 export function createHttpImportApi(call: HttpCall): ImportApi {
   return {
     listSessions: (projectId, harness, cursor) => {
@@ -45,8 +41,8 @@ export function createHttpImportApi(call: HttpCall): ImportApi {
     importSession: (projectId, body) =>
       call("POST", project(projectId, "sessions/import"), json(readSessionImportedReply), body),
     getImportStatus: (conversationId) =>
-      call("GET", chat(conversationId, "import"), json(readImportStatusReply)),
+      call("GET", chatPath(conversationId, "import"), json(readImportStatusReply)),
     getTodos: (conversationId) =>
-      call("GET", chat(conversationId, "todos"), json(readTodoListReply)),
+      call("GET", chatPath(conversationId, "todos"), json(readTodoListReply)),
   };
 }

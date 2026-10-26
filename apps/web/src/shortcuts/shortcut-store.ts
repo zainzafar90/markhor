@@ -1,14 +1,13 @@
-import {
-  ACTIONS,
-  actionById,
-  defaultBindings,
-  type ActionId,
-  type Bindings,
-} from "./shortcut-actions.ts";
+import { actionById, defaultBindings, type ActionId, type Bindings } from "./shortcut-actions.ts";
 import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
-import { parseCombo, serializeCombo, type Combo } from "./shortcut-combo.ts";
+import { parseCombo, serializeCombo } from "./shortcut-combo.ts";
+import { settleBindings, type Candidate } from "./shortcut-settle.ts";
 
 export const SHORTCUTS_KEY = "zenro.shortcuts";
+
+const UNREADABLE = "Saved shortcuts could not be read";
+
+const NOT_SAVED = "This browser would not save the shortcut";
 
 export type ShortcutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -43,22 +42,18 @@ function readSaved(storage: ShortcutStorage | null): Read {
 
     const parsed: unknown = JSON.parse(raw);
 
-    return isSaved(parsed)
-      ? { kind: "saved", saved: parsed }
-      : { kind: "bad", reason: "Saved shortcuts could not be read" };
+    return isSaved(parsed) ? { kind: "saved", saved: parsed } : { kind: "bad", reason: UNREADABLE };
   } catch (error) {
     console.warn("zenro: shortcuts unreadable", error);
-    return { kind: "bad", reason: "Saved shortcuts could not be read" };
+    return { kind: "bad", reason: UNREADABLE };
   }
 }
-
-type Candidate = { id: ActionId; combo: Combo | null };
 
 function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candidate[] {
   const out: Candidate[] = [];
 
   for (const [id, text] of Object.entries(saved)) {
-    const action = ACTIONS.find((each) => each.id === id);
+    const action = actionById(id);
 
     if (!action) {
       problems.push({ id, reason: "Not a Zenro shortcut" });
@@ -82,33 +77,6 @@ function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candi
   return out;
 }
 
-/* bad keys revert to default; repeat until stable */
-function settle(candidates: Candidate[], env: CollisionEnv, problems: Problem[]): Bindings {
-  const defaults = defaultBindings(env.platform);
-  const kept = new Map(candidates.map((each) => [each.id, each.combo]));
-
-  for (let round = 0; round <= candidates.length; round += 1) {
-    const bindings = new Map([...defaults, ...kept]);
-    const bad = [...kept].find(([id, combo]) => {
-      const verdict = combo && checkCollision(combo, id, bindings, env);
-
-      return verdict?.kind === "refused";
-    });
-
-    if (!bad) {
-      return bindings;
-    }
-
-    const [id, combo] = bad;
-    const verdict = combo && checkCollision(combo, id, bindings, env);
-
-    problems.push({ id, reason: verdict?.kind === "refused" ? verdict.reason : "Clashes" });
-    kept.delete(id);
-  }
-
-  return new Map([...defaults, ...kept]);
-}
-
 export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv): Loaded {
   const read = readSaved(storage);
 
@@ -122,7 +90,24 @@ export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv)
   const problems: Problem[] = [];
   const candidates = parseSaved(read.saved, env, problems);
 
-  return { bindings: settle(candidates, env, problems), problems };
+  const { bindings, refused } = settleBindings(candidates, env);
+
+  return { bindings, problems: [...problems, ...refused] };
+}
+
+function write(storage: ShortcutStorage, saved: Saved, failure: string): SaveResult {
+  try {
+    if (Object.keys(saved).length === 0) {
+      storage.removeItem(SHORTCUTS_KEY);
+    } else {
+      storage.setItem(SHORTCUTS_KEY, JSON.stringify(saved));
+    }
+  } catch (error) {
+    console.warn(failure, error);
+    return { ok: false, reason: NOT_SAVED };
+  }
+
+  return { ok: true };
 }
 
 /* puts one action back to its default, leaving the rest */
@@ -130,7 +115,7 @@ export function resetBinding(storage: ShortcutStorage | null, id: ActionId): Sav
   const read = readSaved(storage);
 
   if (storage === null || read.kind === "bad") {
-    return { ok: false, reason: "Saved shortcuts could not be read" };
+    return { ok: false, reason: UNREADABLE };
   }
 
   if (!(id in read.saved)) {
@@ -141,18 +126,7 @@ export function resetBinding(storage: ShortcutStorage | null, id: ActionId): Sav
 
   delete saved[id];
 
-  try {
-    if (Object.keys(saved).length === 0) {
-      storage.removeItem(SHORTCUTS_KEY);
-    } else {
-      storage.setItem(SHORTCUTS_KEY, JSON.stringify(saved));
-    }
-  } catch (error) {
-    console.warn("zenro: shortcut not reset", error);
-    return { ok: false, reason: "This browser would not save the shortcut" };
-  }
-
-  return { ok: true };
+  return write(storage, saved, "zenro: shortcut not reset");
 }
 
 /* text null clears to unassigned */
@@ -186,11 +160,10 @@ export function saveBinding(
 
   saved[id] = parsed ? serializeCombo(parsed.combo, env.platform) : null;
 
-  try {
-    storage.setItem(SHORTCUTS_KEY, JSON.stringify(saved));
-  } catch (error) {
-    console.warn("zenro: shortcut not saved", error);
-    return { ok: false, reason: "This browser would not save the shortcut" };
+  const written = write(storage, saved, "zenro: shortcut not saved");
+
+  if (!written.ok) {
+    return written;
   }
 
   return verdict.kind === "warn" ? { ok: true, warning: verdict.reason } : { ok: true };

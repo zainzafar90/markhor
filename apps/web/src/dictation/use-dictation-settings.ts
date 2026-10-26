@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { deviceStorage } from "../markdown/code-run-setting.ts";
-import { createDeviceStore } from "../shortcuts/device-setting-store.ts";
+import { createDeviceStore } from "../settings/device-setting-store.ts";
 import {
   loadDictationSettings,
   saveDictationSettings,

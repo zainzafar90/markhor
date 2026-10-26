@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { AppSession } from "../app/app-session.ts";
-import { staleKeys } from "../environments/env-invalidation.ts";
+import { gitActionStaleKeys } from "../environments/env-invalidation.ts";
 import { workspaceErrorCopy, type CopyContext } from "../errors/workspace-error-copy.ts";
 import {
   canBranchOff,
@@ -94,7 +94,7 @@ export function useGitAction(
     (request: ShipRequest) => {
       setState({ kind: "running", label: runningLabel(request) });
       void call(session, conversationId, request).then((result) => {
-        staleKeys(session.environment.key, null).forEach(
+        gitActionStaleKeys(session.environment.key).forEach(
           (queryKey) => void queryClient.invalidateQueries({ queryKey }),
         );
 

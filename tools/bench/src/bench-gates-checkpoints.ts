@@ -1,4 +1,4 @@
-import { KIB, MIB, atMost, mib, ms, type Gate } from "./bench-gate-builders.ts";
+import { KIB, MIB, atMost, mib, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
 import type { Note } from "./bench-notes.ts";
 import { max, percentile } from "./bench-stats.ts";
 import type { Capture, CheckpointsResult, SnapshotRun } from "./scenario-checkpoints.ts";
@@ -19,17 +19,7 @@ function label(run: SnapshotRun): string {
 }
 
 function p95Gate(name: string, samples: readonly number[], limit: number, ok: boolean): Gate {
-  const p95 = percentile(samples, 0.95);
-
-  return {
-    scenario: "S19",
-    name,
-    target: `p95 ≤ ${limit} ms`,
-    measured: `${ms(p95)} (${samples.length} turns)`,
-    value: p95,
-    kind: "server-once",
-    pass: ok && atMost(p95, limit),
-  };
+  return onceWithin("S19", name, samples, limit, "turns", ok);
 }
 
 /* the first start may be skipped (timed out); then the turn was not held */
@@ -38,15 +28,14 @@ function coldGate(run: SnapshotRun): Gate {
   const skipped = first?.status === "Missing";
   const value = first?.ms ?? Number.NaN;
 
-  return {
-    scenario: "S19",
-    name: `Cold first start snapshot, ${run.files.toLocaleString("en")} files`,
-    target: `≤ ${COLD_START_MS} ms or skipped`,
-    measured: `${ms(value)}${skipped ? " (skipped)" : ""}`,
+  return once(
+    "S19",
+    `Cold first start snapshot, ${run.files.toLocaleString("en")} files`,
+    `≤ ${COLD_START_MS} ms or skipped`,
+    `${ms(value)}${skipped ? " (skipped)" : ""}`,
     value,
-    kind: "server-once",
-    pass: skipped || atMost(value, COLD_START_MS),
-  };
+    skipped || atMost(value, COLD_START_MS),
+  );
 }
 
 function gitGate({ small, large }: CheckpointsResult): Gate {
@@ -55,43 +44,40 @@ function gitGate({ small, large }: CheckpointsResult): Gate {
   const bytes = grown.reduce((sum, value) => sum + Math.abs(value), 0);
   const files = entries.reduce((sum, value) => sum + Math.abs(value), 0);
 
-  return {
-    scenario: "S19",
-    name: "Checkout .git growth after the turns (hard fail)",
-    target: "0 bytes",
-    measured: `${bytes} bytes, ${files} entries`,
-    value: bytes + files,
-    kind: "server-once",
-    pass: bytes === 0 && files === 0,
-  };
+  return once(
+    "S19",
+    "Checkout .git growth after the turns (hard fail)",
+    "0 bytes",
+    `${bytes} bytes, ${files} entries`,
+    bytes + files,
+    bytes === 0 && files === 0,
+  );
 }
 
 function growthGate({ growth }: CheckpointsResult): Gate {
   const size = growth.apparentBytes / MIB;
 
-  return {
-    scenario: "S19",
-    name: `Store growth, ${growth.turns} turns of 5 files of 20 KiB`,
-    target: `≤ ${GROWTH_LIMIT_MIB} MiB`,
-    measured: `${size.toFixed(1)} MiB of bytes, ${mib(growth.blockBytes)} of disk blocks`,
-    value: size,
-    kind: "server-once",
-    pass: atMost(size, GROWTH_LIMIT_MIB),
-  };
+  return once(
+    "S19",
+    `Store growth, ${growth.turns} turns of 5 files of 20 KiB`,
+    `≤ ${GROWTH_LIMIT_MIB} MiB`,
+    `${size.toFixed(1)} MiB of bytes, ${mib(growth.blockBytes)} of disk blocks`,
+    size,
+    atMost(size, GROWTH_LIMIT_MIB),
+  );
 }
 
 function rssGate({ small, large }: CheckpointsResult): Gate {
   const growth = max([small.rssGrowthKib, large.rssGrowthKib]) / KIB;
 
-  return {
-    scenario: "S19",
-    name: "Server RSS growth during snapshots",
-    target: `≤ ${RSS_LIMIT_MIB} MiB`,
-    measured: `${growth.toFixed(1)} MiB worst of both repos`,
-    value: growth,
-    kind: "server-once",
-    pass: atMost(growth, RSS_LIMIT_MIB),
-  };
+  return once(
+    "S19",
+    "Server RSS growth during snapshots",
+    `≤ ${RSS_LIMIT_MIB} MiB`,
+    `${growth.toFixed(1)} MiB worst of both repos`,
+    growth,
+    atMost(growth, RSS_LIMIT_MIB),
+  );
 }
 
 /* skip the cold first one; the warm turns are the claim */

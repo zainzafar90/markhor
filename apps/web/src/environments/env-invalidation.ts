@@ -6,11 +6,11 @@ import {
   conversationsKey,
   diffKey,
   envRootKey,
+  familyKey,
   rewindStateKey,
   timelineKey,
   timelineTurnsKey,
   turnDiffsKey,
-  turnPatchesKey,
   warmChatsKey,
 } from "./env-query-keys.ts";
 
@@ -23,6 +23,14 @@ const GIT_EVENTS = new Set<ZenroEvent["type"]>([
   "worktree.state_changed",
   "worktree.published",
   "git.progress",
+]);
+
+/* these events leave the chat list as it is */
+const LIST_KEPT_EVENTS = new Set<ZenroEvent["type"]>([
+  "checkpoint.captured",
+  "git.progress",
+  "message.bookmarked",
+  "run.native_turn",
 ]);
 
 /* dispatch_unknown runs never emit run.ended */
@@ -48,24 +56,36 @@ const WARM_EVENTS = new Set<ZenroEvent["type"]>([
   "conversation.settings_changed",
 ]);
 
+/* every chat's git data, and what the archive view shows */
+function gitKeys(envKey: string): (readonly unknown[])[] {
+  return [
+    familyKey(envKey, "worktrees"),
+    familyKey(envKey, "diff"),
+    familyKey(envKey, "git-status"),
+    archivedKey(envKey),
+  ];
+}
+
+/* after a git action, which also asks the slow read again */
+export function gitActionStaleKeys(envKey: string): (readonly unknown[])[] {
+  return [...gitKeys(envKey), familyKey(envKey, "git-refresh")];
+}
+
 export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly unknown[])[] {
   if (event === null) {
     return [envRootKey(envKey)];
   }
 
-  const keys: (readonly unknown[])[] = [conversationsKey(envKey)];
+  const keys: (readonly unknown[])[] = LIST_KEPT_EVENTS.has(event.type)
+    ? []
+    : [conversationsKey(envKey)];
 
   if (event.type.startsWith("project.") || event.type === "conversation.created") {
-    keys.push(["env", envKey, "projects"]);
+    keys.push(familyKey(envKey, "projects"));
   }
 
   if (GIT_EVENTS.has(event.type)) {
-    keys.push(
-      ["env", envKey, "worktrees"],
-      ["env", envKey, "diff"],
-      ["env", envKey, "git-status"],
-      archivedKey(envKey),
-    );
+    keys.push(...gitKeys(envKey));
   }
 
   if (WARM_EVENTS.has(event.type)) {
@@ -81,11 +101,9 @@ export function staleKeys(envKey: string, event: ZenroEvent | null): (readonly u
 
   if (REWIND_EVENTS.has(event.type) && event.conversation_id !== null) {
     keys.push(
-      timelineTurnsKey(envKey, event.conversation_id),
       bookmarksKey(envKey, event.conversation_id),
       rewindStateKey(envKey, event.conversation_id),
       turnDiffsKey(envKey, event.conversation_id),
-      turnPatchesKey(envKey, event.conversation_id),
       diffKey(envKey, event.conversation_id),
       timelineKey(envKey, event.conversation_id),
     );

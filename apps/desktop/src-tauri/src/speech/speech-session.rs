@@ -1,5 +1,7 @@
 use std::sync::Mutex;
 
+use tauri::async_runtime::JoinHandle;
+
 use crate::speech::event::{Failure, Reason};
 
 /* one mic, so one take at a time */
@@ -12,6 +14,7 @@ pub struct Speech {
 struct Inner {
     next: u64,
     active: Option<u64>,
+    backstop: Option<JoinHandle<()>>,
 }
 
 impl Speech {
@@ -43,12 +46,28 @@ impl Speech {
         self.lock().active
     }
 
+    /* a take that already ended needs no backstop */
+    pub fn hold_backstop(&self, id: u64, backstop: JoinHandle<()>) {
+        let mut inner = self.lock();
+
+        if inner.active == Some(id) {
+            inner.backstop = Some(backstop);
+        } else {
+            backstop.abort();
+        }
+    }
+
     /* true only for the call that ended it */
     pub fn finish(&self, id: u64) -> bool {
         let mut inner = self.lock();
 
         if inner.active == Some(id) {
             inner.active = None;
+
+            if let Some(backstop) = inner.backstop.take() {
+                backstop.abort();
+            }
+
             return true;
         }
 
@@ -58,6 +77,10 @@ impl Speech {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
     use super::*;
 
     #[test]
@@ -83,6 +106,58 @@ mod tests {
         assert!(!speech.is_current(first));
         assert!(speech.is_current(second));
         assert_eq!(speech.current(), Some(second));
+    }
+
+    struct Dropped(Arc<AtomicBool>);
+
+    impl Drop for Dropped {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::SeqCst);
+        }
+    }
+
+    fn waiting_task(flag: &Arc<AtomicBool>) -> JoinHandle<()> {
+        let guard = Dropped(Arc::clone(flag));
+
+        tauri::async_runtime::spawn(async move {
+            let _held = guard;
+
+            tokio::time::sleep(Duration::from_secs(60)).await;
+        })
+    }
+
+    fn dropped_within_two_seconds(flag: &AtomicBool) -> bool {
+        for _ in 0..200 {
+            if flag.load(Ordering::SeqCst) {
+                return true;
+            }
+
+            std::thread::sleep(Duration::from_millis(10));
+        }
+
+        false
+    }
+
+    #[test]
+    fn finishing_a_take_stops_its_backstop() {
+        let speech = Speech::default();
+        let id = speech.begin().unwrap_or_default();
+        let dropped = Arc::new(AtomicBool::new(false));
+
+        speech.hold_backstop(id, waiting_task(&dropped));
+        assert!(speech.finish(id));
+        assert!(dropped_within_two_seconds(&dropped));
+    }
+
+    #[test]
+    fn a_backstop_for_an_ended_take_is_stopped_at_once() {
+        let speech = Speech::default();
+        let id = speech.begin().unwrap_or_default();
+        let dropped = Arc::new(AtomicBool::new(false));
+
+        speech.finish(id);
+        speech.hold_backstop(id, waiting_task(&dropped));
+        assert!(dropped_within_two_seconds(&dropped));
     }
 
     #[test]
