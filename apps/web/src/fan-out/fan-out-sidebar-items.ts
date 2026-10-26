@@ -1,5 +1,5 @@
 import type { ChatGroupView } from "../contract/chat-group-contract.ts";
-import type { SidebarItem } from "../conversations/sidebar-items.ts";
+import { chatRowKey, type SidebarItem } from "../conversations/sidebar-items.ts";
 
 export type GroupsByEnv = ReadonlyMap<string, readonly ChatGroupView[]>;
 
@@ -11,17 +11,13 @@ export function groupFoldKey(groupId: string): string {
   return `group:${groupId}`;
 }
 
-function chatKey(envKey: string, conversationId: string): string {
-  return `${envKey}\n${conversationId}`;
-}
-
 function memberIndex(groups: GroupsByEnv): Map<string, { envKey: string; group: ChatGroupView }> {
   const index = new Map<string, { envKey: string; group: ChatGroupView }>();
 
   for (const [envKey, list] of groups) {
     for (const group of list) {
       group.members.forEach((member) =>
-        index.set(chatKey(envKey, member.conversation_id), { envKey, group }),
+        index.set(chatRowKey(envKey, member.conversation_id), { envKey, group }),
       );
     }
   }
@@ -35,7 +31,7 @@ function shownGroups(items: readonly SidebarItem[], groups: GroupsByEnv): Map<st
 
   for (const item of items) {
     const found =
-      item.kind === "row" ? index.get(chatKey(item.row.envKey, item.row.id)) : undefined;
+      item.kind === "row" ? index.get(chatRowKey(item.row.envKey, item.row.id)) : undefined;
 
     if (item.kind === "row" && found) {
       const key = groupFoldKey(found.group.group_id);
