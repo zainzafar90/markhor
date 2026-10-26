@@ -127,7 +127,7 @@ impl Adapter for CodexAdapter {
 
     /* model/list, paged; never starts a thread */
     fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
-        spawn_probe(&self.binary, cwd, |rpc| async move {
+        spawn_probe(&self.binary, cwd, None, |rpc| async move {
             let models = list_models(rpc).await?;
 
             Ok(ProbedModels {
@@ -144,7 +144,7 @@ impl Adapter for CodexAdapter {
 
     /* account/read and account/rateLimits/read */
     fn probe_limits(&self, cwd: &Path) -> ProbeReply<ObservedLimits> {
-        spawn_probe(&self.binary, cwd, read_limits)
+        spawn_probe(&self.binary, cwd, None, read_limits)
     }
 
     fn release_warm(&self, conversation_id: ConversationId) -> WarmRelease {

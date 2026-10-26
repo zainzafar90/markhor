@@ -7,17 +7,13 @@ use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::parse::{
     SignIn, merge_pi, parse_claude, parse_codex, parse_opencode, parse_pi_provider,
 };
-use crate::agent_cli::run::{Ended, run_capped_with};
+use crate::agent_cli::run::{Ended, run_capped};
 use crate::agent_cli::spec::{CliSpec, PI_PROVIDERS, StatusReader};
 
 const STATUS_CAP: usize = 16 * 1024;
 
-pub async fn check_sign_in(spec: &CliSpec, config: &AgentCliConfig, binary: &Path) -> SignIn {
-    check_sign_in_with(spec, config, binary, &[]).await
-}
-
 /* env: one account's folder variable; the Default account has none */
-pub async fn check_sign_in_with(
+pub async fn check_sign_in(
     spec: &CliSpec,
     config: &AgentCliConfig,
     binary: &Path,
@@ -61,7 +57,7 @@ async fn status_text(
 ) -> Option<String> {
     let args: Vec<&str> = spec.status_args.iter().chain(extra).copied().collect();
 
-    match run_capped_with(binary, &args, env, config.probe_limit, STATUS_CAP).await {
+    match run_capped(binary, &args, env, config.probe_limit, STATUS_CAP).await {
         Ok(done) if done.ended == Ended::TimedOut => {
             tracing::warn!(harness = spec.binary, "sign-in check timed out");
 
