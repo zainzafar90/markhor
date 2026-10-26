@@ -1,4 +1,3 @@
-/* S40: how many of each measurement a run takes */
 export type PreviewSizes = {
   openCycles: number;
   signInCycles: number;

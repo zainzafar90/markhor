@@ -5,7 +5,6 @@ use crate::ids::{ConversationId, EnvironmentId};
 pub const MAX_SLOTS: usize = 10;
 pub const TICKET_SECS: u64 = 60;
 
-/* off means the gateway is not running at all */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum GatewayState {
@@ -13,7 +12,6 @@ pub enum GatewayState {
     PublicBind,
 }
 
-/* a dev server this chat started, found on a loopback port */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PreviewServer {
@@ -28,7 +26,7 @@ pub struct PreviewServers {
     pub servers: Vec<PreviewServer>,
 }
 
-/* confirmed is true only when a person typed a port Zenro did not start */
+/* true only when a person typed the port */
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OpenPreview {
@@ -43,7 +41,6 @@ pub enum SlotState {
     Stopped,
 }
 
-/* gateway_port is the slot's own origin; upstream_port is on the host's loopback */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PreviewSlot {
@@ -68,14 +65,14 @@ pub struct PreviewSlots {
     pub slots: Vec<PreviewSlot>,
 }
 
-/* path is where the gateway lands after sign-in; it must start with one slash */
+/* path must start with one slash */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PreviewTicketRequest {
     pub path: String,
 }
 
-/* enter_path is relative to the slot's origin and works once */
+/* relative to the slot origin; works once */
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PreviewTicket {
     pub environment_id: EnvironmentId,

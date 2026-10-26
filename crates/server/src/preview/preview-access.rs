@@ -13,7 +13,6 @@ pub const TICKET_HEX_LEN: usize = TOKEN_BYTES * 2;
 const MAX_TICKETS: usize = 32;
 const MAX_SESSIONS: usize = 64;
 
-/* who asked, where to land, and which UI may frame the page */
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Grant {
     pub owner: Option<String>,
@@ -50,7 +49,6 @@ struct State {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum AccessError {
-    /* a cap was hit; the caller may retry later */
     Full,
     Unusable(String),
 }
@@ -64,7 +62,7 @@ impl std::fmt::Display for AccessError {
     }
 }
 
-/* one per slot; only hashes of the secrets are kept */
+/* only hashes of secrets are kept */
 #[derive(Default)]
 pub struct SlotAccess {
     state: Mutex<State>,
@@ -98,7 +96,7 @@ impl SlotAccess {
         Ok(ticket)
     }
 
-    /* single use: a second try, or a late one, gets nothing */
+    /* a ticket works once */
     pub fn redeem(&self, ticket: &str, now: Instant) -> Result<Option<Redeemed>, AccessError> {
         let mut state = self.locked()?;
         let Some(pending) = state.tickets.remove(&sha256_hex(ticket)) else {
@@ -148,7 +146,6 @@ impl SlotAccess {
             .map(|live| live.session.clone()))
     }
 
-    /* a revoked device keeps no cookie here */
     pub fn drop_owner(&self, owner: &str) -> Result<usize, AccessError> {
         let mut state = self.locked()?;
         let before = state.sessions.len();

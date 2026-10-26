@@ -19,7 +19,7 @@ const FORWARDED: &[&str] = &[
     "events",
 ];
 const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
-/* a shell or a dev server on the Mac stays off the hub */
+/* shells and previews stay off the hub */
 const SHELL_SEGMENTS: &[&str] = &["terminal", "terminals", "preview"];
 
 const STREAM_HEADERS: Duration = Duration::from_secs(10);

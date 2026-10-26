@@ -83,7 +83,6 @@ function Servers(props: { pane: PreviewPaneState }): ReactElement {
   );
 }
 
-/* a dev server this chat started, shown beside the chat through its own gateway origin */
 export function PreviewPane(props: {
   conversationId: string;
   intent: string | null;

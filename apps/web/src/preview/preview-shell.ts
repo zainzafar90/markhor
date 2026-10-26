@@ -1,4 +1,3 @@
-/* what the desktop app's page bridge offers for a preview window */
 export type ShellPreview = { popOut(url: string): Promise<void> };
 
 function isShellPreview(value: unknown): value is ShellPreview {
@@ -9,7 +8,6 @@ function isShellPreview(value: unknown): value is ShellPreview {
   );
 }
 
-/* null in browsers; only the app injects it */
 export function shellPreview(): ShellPreview | null {
   const shell: unknown = Reflect.get(window, "__zenroShell");
   const preview: unknown =

@@ -10,7 +10,6 @@ use crate::preview::gateway_client::{UpstreamClient, upstream_client};
 
 pub const MAX_BODY: u64 = 32 * 1024 * 1024;
 
-/* the spec's per-slot limits; tests shrink them */
 #[derive(Debug, Clone, Copy)]
 pub struct Limits {
     pub connections: usize,
@@ -32,7 +31,6 @@ impl Default for Limits {
     }
 }
 
-/* what the gateway tasks of one slot share; the table owns the rest */
 pub struct SlotShared {
     pub index: u8,
     pub gateway_port: u16,
@@ -70,7 +68,6 @@ impl SlotShared {
         self.stopped.load(Ordering::Acquire)
     }
 
-    /* the dev server went away; only a fresh open serves again */
     pub fn mark_stopped(&self) {
         self.stopped.store(true, Ordering::Release);
     }
@@ -89,7 +86,7 @@ impl SlotShared {
         self.last_ms.store(elapsed, Ordering::Release);
     }
 
-    /* a live request, stream or tunnel keeps the slot awake */
+    /* busy slots never idle out */
     pub fn begin(self: &Arc<Self>) -> ActiveGuard {
         self.active.fetch_add(1, Ordering::AcqRel);
         self.touch();

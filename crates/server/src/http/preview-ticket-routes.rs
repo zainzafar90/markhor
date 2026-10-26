@@ -28,7 +28,6 @@ fn slot_gone(env: EnvironmentId) -> ApiError {
     )
 }
 
-/* the UI that asked is the only one the page may be framed by */
 fn ui_origin(headers: &HeaderMap) -> Option<String> {
     let origin = headers.get(header::ORIGIN)?.to_str().ok()?;
 

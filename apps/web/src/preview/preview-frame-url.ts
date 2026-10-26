@@ -16,7 +16,7 @@ function samePort(page: PageOrigin, gatewayPort: number): boolean {
   return own === gatewayPort;
 }
 
-/* a preview always loads from its own port, never from the page that holds the token */
+/* never frame from the token's origin */
 export function previewFrameUrl(
   page: PageOrigin,
   ticket: { gateway_port: number; enter_path: string },

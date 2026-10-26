@@ -24,7 +24,6 @@ impl fmt::Display for BodyError {
 
 impl Error for BodyError {}
 
-/* a request body that ends the request once it passes the limit */
 pub struct Limited {
     inner: Incoming,
     left: u64,
@@ -70,7 +69,6 @@ impl Body for Limited {
     }
 }
 
-/* true when a failed send was our own limit, not the dev server */
 pub fn is_limit_error(error: &(dyn Error + 'static)) -> bool {
     let mut source = Some(error);
 
@@ -85,7 +83,6 @@ pub fn is_limit_error(error: &(dyn Error + 'static)) -> bool {
     false
 }
 
-/* the reply body; the slot counts as busy until it is dropped */
 pub struct Guarded {
     inner: Incoming,
     _active: ActiveGuard,

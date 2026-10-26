@@ -11,7 +11,6 @@ import { usePreviewView, type PreviewView, type PreviewViewControls } from "./us
 export type PreviewPaneState = {
   scan: UseQueryResult<PreviewScan, Error>;
   controls: PreviewViewControls;
-  /* the open preview's slot once its dev server is gone */
   gone: PreviewSlot | null;
   note: string | null;
   go(address: string): string | null;
@@ -25,7 +24,6 @@ export type PreviewPaneState = {
   copyAddress(): void;
 };
 
-/* a slot is gone when the server says stopped, or no longer lists it after this open */
 function goneSlot(scan: PreviewScan | undefined, updatedAt: number, view: PreviewViewControls) {
   if (view.view.kind !== "open" || scan === undefined) {
     return null;
@@ -57,7 +55,6 @@ export function usePreviewPane(
     found.length === 1 && scan.data?.slots.slots.length === 0 ? found[0] : undefined;
   const solePort = soleServer?.port ?? null;
 
-  /* a note belongs to the view it was said in, so it clears itself */
   const say = useCallback(
     (text: string | null) => setSaid(text === null ? null : { text, during: view }),
     [view],

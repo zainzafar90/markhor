@@ -7,7 +7,7 @@ import type { PreviewWorld } from "./scenario-preview-setup.ts";
 
 const CONCURRENCY = 6;
 const ASSETS = 200;
-/* past the server's one-second scan cache, so each open does a fresh scan */
+/* past the server's scan cache */
 const SCAN_COOLDOWN_MS = 1_100;
 const ECHO = Buffer.from("hmr:update:0123456789");
 
@@ -20,7 +20,6 @@ export type PreviewLoad = {
   echo: { directMs: number[]; gatewayMs: number[] };
 };
 
-/* open the slot, sign in, first byte: what a person waits for with a fresh scan */
 async function openCycles(world: PreviewWorld, count: number): Promise<number[]> {
   const samples: number[] = [];
 
@@ -41,7 +40,6 @@ async function openCycles(world: PreviewWorld, count: number): Promise<number[]>
   return samples;
 }
 
-/* a new ticket, the redirect, and the first upstream byte on an open slot */
 async function signInCycles(world: PreviewWorld, slot: Slot, count: number): Promise<number[]> {
   const samples: number[] = [];
 
@@ -64,7 +62,6 @@ async function direct(port: number, path: string): Promise<void> {
   await reply.arrayBuffer();
 }
 
-/* alternating, so drift hits both the same */
 async function overhead(world: PreviewWorld, slot: Slot, cookie: string, count: number) {
   const plain: number[] = [];
   const through: number[] = [];
@@ -77,7 +74,6 @@ async function overhead(world: PreviewWorld, slot: Slot, cookie: string, count: 
   return { plain, through };
 }
 
-/* one lane takes the next asset until all are loaded */
 async function lane(
   cursor: { next: number },
   fetchOne: (index: number) => Promise<unknown>,
@@ -99,7 +95,6 @@ function median(values: number[]): number {
   return values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? Number.NaN;
 }
 
-/* the median of several rounds, direct against through the gateway */
 async function assetLoad(world: PreviewWorld, slot: Slot, cookie: string, rounds: number) {
   const plain: number[] = [];
   const through: number[] = [];
@@ -132,7 +127,6 @@ function next(socket: Socket): Promise<Buffer> {
   });
 }
 
-/* the echo round trip after the 101, raw bytes either way */
 async function echoTimes(port: number, cookie: string | null, count: number): Promise<number[]> {
   const socket = connect(port, "127.0.0.1");
 

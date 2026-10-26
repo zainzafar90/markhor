@@ -12,7 +12,6 @@ pub struct Returning<'a> {
     pub upgrade: bool,
 }
 
-/* an absolute redirect back to the dev server stays on the slot */
 pub fn rewrite_location(location: &str, upstream_port: u16, public_origin: &str) -> Option<String> {
     LOOPBACK_HOSTS.iter().find_map(|host| {
         let prefix = format!("http://{host}:{upstream_port}");
@@ -23,7 +22,7 @@ pub fn rewrite_location(location: &str, upstream_port: u16, public_origin: &str)
     })
 }
 
-/* the page may be framed by Zenro's UI only */
+/* only zenro's ui may frame the page */
 fn without_frame_ancestors(policy: &str) -> Option<String> {
     let kept: Vec<&str> = policy
         .split(',')
@@ -108,7 +107,6 @@ fn moved(original: &HeaderValue, ctx: &Returning) -> HeaderValue {
         .unwrap_or_else(|| original.clone())
 }
 
-/* only the UI that asked may frame the slot */
 pub fn frame_policy(ui_origin: Option<&str>) -> Result<HeaderValue, String> {
     let ancestors = ui_origin.unwrap_or("'none'");
 

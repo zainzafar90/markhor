@@ -38,7 +38,6 @@ export async function listedPorts(server: ZenroServer, chat: string): Promise<nu
   return Array.isArray(servers) ? servers.map((each) => numberAt(each, "port")) : [];
 }
 
-/* confirmed: true opens a server this chat did not start */
 export async function openSlot(
   server: ZenroServer,
   chat: string,
@@ -59,7 +58,6 @@ export async function closeSlot(server: ZenroServer, chat: string, slot: Slot): 
   await call(server, "POST", chatPath(chat, `slots/${slot.slot}/close`), {});
 }
 
-/* ticket, then the gateway's enter page: the slot's cookie */
 export async function signIn(server: ZenroServer, chat: string, slot: Slot): Promise<string> {
   const ticket = await call(server, "POST", chatPath(chat, `slots/${slot.slot}/ticket`), {
     path: "/",
@@ -79,7 +77,6 @@ export async function signIn(server: ZenroServer, chat: string, slot: Slot): Pro
   return cookie;
 }
 
-/* a GET through the gateway, resolved at the first byte of the reply */
 export async function gatewayGet(slot: Slot, path: string, cookie: string): Promise<number> {
   const reply = await fetch(`http://127.0.0.1:${slot.gatewayPort}${path}`, {
     headers: { Cookie: cookie },

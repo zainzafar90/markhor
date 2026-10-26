@@ -4,13 +4,13 @@ use std::time::{Duration, Instant};
 
 use tokio::sync::Mutex;
 
-/* answers kept this long are too old to reuse, and are dropped */
 const KEEP: Duration = Duration::from_secs(10);
 
-/* one probe per listener per window, however many panes ask */
+type Seen<T> = HashMap<(u32, u16), (Instant, Option<T>)>;
+
 pub struct ProbeCache<T> {
     fresh: Duration,
-    seen: Mutex<HashMap<(u32, u16), (Instant, Option<T>)>>,
+    seen: Mutex<Seen<T>>,
 }
 
 impl<T: Clone> ProbeCache<T> {

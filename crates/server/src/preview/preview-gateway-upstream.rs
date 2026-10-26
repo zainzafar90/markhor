@@ -11,7 +11,7 @@ use crate::preview::gateway_body::{Limited, is_limit_error};
 use crate::preview::gateway_pages as pages;
 use crate::preview::slot::SlotShared;
 
-/* the slot's own upstream plus the path; the request never names a host */
+/* the request never names the upstream */
 pub fn upstream_uri(shared: &SlotShared, target: &str) -> Result<Uri, String> {
     Uri::builder()
         .scheme("http")
@@ -37,7 +37,6 @@ fn refused(error: &(dyn Error + 'static)) -> bool {
     false
 }
 
-/* why a request got no reply; each has a page of its own */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Failure {
     TooLarge,
@@ -57,7 +56,6 @@ impl Failure {
     }
 }
 
-/* one request over the slot's pooled connections */
 pub async fn send(
     shared: &Arc<SlotShared>,
     request: Request<Limited>,

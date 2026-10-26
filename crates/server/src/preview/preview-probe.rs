@@ -6,7 +6,6 @@ use tokio::net::TcpStream;
 
 pub const PROBE_LIMIT: Duration = Duration::from_secs(1);
 
-/* GET / answers an HTTP status line within the limit */
 pub async fn answers_http(addr: SocketAddr, limit: Duration) -> bool {
     tokio::time::timeout(limit, async move {
         let mut socket = TcpStream::connect(addr).await.ok()?;
@@ -36,7 +35,6 @@ fn is_status_line(prefix: &[u8; 12]) -> bool {
         && status.is_some_and(|code| (100..600).contains(&code))
 }
 
-/* a TCP connect only; for a port a person named */
 pub async fn accepts_connection(addr: SocketAddr, limit: Duration) -> bool {
     tokio::time::timeout(limit, TcpStream::connect(addr))
         .await

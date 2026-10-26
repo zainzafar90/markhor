@@ -5,14 +5,13 @@ use crate::preview::scan_table::Table;
 
 const MAX_DEPTH: usize = 64;
 
-/* the marker is fixed when a process starts, so it is read once */
 #[derive(Default)]
 pub struct Origins {
     seen: HashMap<(u32, String), Option<String>>,
 }
 
 impl Origins {
-    /* own marker, else the nearest ancestor's; never past Zenro itself */
+    /* never walk past zenro itself */
     pub fn resolve(
         &mut self,
         pid: u32,
@@ -35,14 +34,14 @@ impl Origins {
                     Some(environment) => {
                         let found = origin_in(&environment);
 
-                        /* an ancestor seen only by its parent link is read each scan */
+                        /* unknown start: read again each scan */
                         if !process.start.is_empty() {
                             self.seen.insert(key, found.clone());
                         }
 
                         found
                     }
-                    /* unreadable now: asked again next scan */
+                    /* unreadable: asked again, never cached */
                     None => None,
                 },
             };
@@ -61,7 +60,6 @@ impl Origins {
         None
     }
 
-    /* forget processes that no longer run */
     pub fn retain_running(&mut self, table: &Table) {
         self.seen.retain(|(pid, start), _| {
             table

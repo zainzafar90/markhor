@@ -8,7 +8,6 @@ import {
   type PreviewTicketRequest,
 } from "./preview-contract.ts";
 
-/* a client only sends these; tests read the fixtures */
 export function readOpenPreview(value: unknown): OpenPreview {
   const body = readExact(value, "open_preview", ["port", "confirmed"]);
 

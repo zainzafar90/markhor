@@ -6,7 +6,6 @@ use tokio::io::copy_bidirectional;
 
 use crate::preview::slot::{ActiveGuard, SlotShared};
 
-/* WebSocket bytes pass untouched until either side or the slot ends */
 pub async fn tunnel(
     shared: Arc<SlotShared>,
     browser: OnUpgrade,

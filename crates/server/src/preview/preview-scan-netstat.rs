@@ -2,7 +2,6 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use crate::preview::scan_parse::{LOOPBACKS, SocketRow};
 
-/* the columns after `process:pid`, read from the header so a new macOS keeps working */
 fn columns_after_pid(header: &str) -> Option<usize> {
     let tokens: Vec<&str> = header.split_whitespace().collect();
     let at = tokens.iter().position(|token| *token == "process:pid")?;
@@ -10,7 +9,6 @@ fn columns_after_pid(header: &str) -> Option<usize> {
     Some(tokens.len() - at - 1)
 }
 
-/* "127.0.0.1.5173", "::1.5173", "*.3000": the port follows the last dot */
 fn listen_address(text: &str) -> Option<(u16, Vec<IpAddr>)> {
     let (host, port) = text.rsplit_once('.')?;
     let port: u16 = port.parse().ok()?;
@@ -25,14 +23,13 @@ fn listen_address(text: &str) -> Option<(u16, Vec<IpAddr>)> {
     }
 }
 
-/* the pid ends a name that may hold spaces, so it is counted from the right */
+/* names may hold spaces; count from the right */
 fn pid_of(tokens: &[&str], trailing: usize) -> Option<u32> {
     let token = tokens.get(tokens.len().checked_sub(trailing + 1)?)?;
 
     token.rsplit_once(':')?.1.parse().ok()
 }
 
-/* `netstat -anv -p tcp`: listening sockets and their pids, without a child per process */
 pub fn parse_netstat(output: &str) -> Result<Vec<SocketRow>, String> {
     let mut trailing = None;
     let mut rows = Vec::new();

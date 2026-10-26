@@ -1,4 +1,3 @@
-/* scheme rule after T3 Code packages/shared/src/preview.ts (MIT) */
 export type Address =
   | { kind: "local"; port: number | null; path: string }
   | { kind: "external"; url: string }
@@ -70,7 +69,6 @@ function fromUrl(text: string): Address {
   return invalid("That is not a port, path or address.");
 }
 
-/* a port or path on this machine opens in the preview; any other web address in a new tab */
 export function parseAddress(input: string): Address {
   const text = input.trim();
 
@@ -101,7 +99,6 @@ export function parseAddress(input: string): Address {
   return fromUrl(text);
 }
 
-/* the first dev server address a script printed */
 export function findLoopbackUrl(output: string): { port: number; path: string } | null {
   const match = LOOPBACK_URL.exec(output.replace(ANSI, ""));
 

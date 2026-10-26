@@ -1,4 +1,4 @@
-/* a previewed page may not use camera, microphone, screen capture or notifications */
+/* previewed pages get no capture or notifications */
 (() => {
   const refuse = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
   const media = navigator.mediaDevices;

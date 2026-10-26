@@ -1,6 +1,5 @@
 use std::path::Path;
 
-/* from Zeron comet/crates/preview/src/discovery.rs: whole arguments only */
 const AUTH_WORDS: &[&str] = &[
     "login",
     "auth",
@@ -12,7 +11,6 @@ const AUTH_WORDS: &[&str] = &[
     "oauth2",
 ];
 
-/* a login callback is not a dev server, and must not be probed */
 pub fn is_authentication_command(args: &[String]) -> bool {
     args.iter()
         .skip(1)
@@ -20,7 +18,6 @@ pub fn is_authentication_command(args: &[String]) -> bool {
         .any(|arg| AUTH_WORDS.contains(&arg.as_str()))
 }
 
-/* an agent's private server answers HTTP but is not a page */
 pub fn is_agent_server(args: &[String]) -> bool {
     let named = |arg: &String| {
         Path::new(arg)
@@ -32,7 +29,6 @@ pub fn is_agent_server(args: &[String]) -> bool {
     args.iter().any(named) && args.iter().any(|arg| arg == "serve")
 }
 
-/* the chip text; process arguments themselves are never shown */
 pub fn label(args: &[String]) -> &'static str {
     for (needle, name) in [("vite", "vite"), ("next", "next"), ("astro", "astro")] {
         let hit = args

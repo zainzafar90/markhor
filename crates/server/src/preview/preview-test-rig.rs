@@ -16,7 +16,6 @@ use crate::preview::test_raw::raw;
 
 pub enum Reply {
     Bytes(Vec<u8>),
-    /* answer 101 and echo every byte back */
     EchoUpgrade,
 }
 
@@ -155,7 +154,6 @@ impl Rig {
         self.previews.open(self.chat, found).await.unwrap().slot
     }
 
-    /* a full sign-in: ticket, enter, and the cookie it sets */
     pub async fn sign_in(&self, slot: &PreviewSlot, owner: Option<&str>, path: &str) -> String {
         let grant = Grant {
             owner: owner.map(str::to_owned),

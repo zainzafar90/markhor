@@ -2,7 +2,7 @@ import type { CSSProperties, ReactElement } from "react";
 
 import { WIDTHS, type PreviewWidth } from "./preview-bar.tsx";
 
-/* scripts, forms, popups to new tabs; no top navigation, no permissions */
+/* no top navigation, no permissions */
 const SANDBOX =
   "allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 

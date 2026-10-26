@@ -4,7 +4,6 @@ const ORDER = ["full", "tablet", "phone"] as const;
 
 export type PreviewWidth = (typeof ORDER)[number];
 
-/* widths in px; full fills the pane */
 export const WIDTHS: Record<PreviewWidth, number | null> = { full: null, tablet: 820, phone: 390 };
 
 const LABELS: Record<PreviewWidth, string> = { full: "Full", tablet: "Tablet", phone: "Phone" };
@@ -27,7 +26,6 @@ function Width(props: { width: PreviewWidth; onWidth(width: PreviewWidth): void 
   );
 }
 
-/* address, then the actions that need a running preview */
 export function PreviewBar(props: {
   running: boolean;
   phone: boolean;

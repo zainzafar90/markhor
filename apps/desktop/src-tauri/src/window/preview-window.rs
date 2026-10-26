@@ -7,7 +7,7 @@ use crate::shell::state::Shell;
 use crate::speech::commands::from_server_page;
 use crate::window::main::open_outside;
 
-/* camera, microphone, screen capture and notifications answer "denied" */
+/* denies capture and notifications */
 const DENY_PERMISSIONS: &str = include_str!("preview-window-deny.js");
 const ENTER_PATH: &str = "/__zenro/enter";
 const TICKET_LEN: usize = 32;
@@ -15,7 +15,6 @@ const FIRST_PORT: u16 = 1024;
 
 static OPENED: AtomicU32 = AtomicU32::new(0);
 
-/* the sign-in address of a preview slot on the chosen server's host, nothing else */
 pub fn check_preview_url(server_origin: &str, text: &str) -> Result<Url, String> {
     let server = Url::parse(server_origin).map_err(|_| "the server address is unusable")?;
     let url = Url::parse(text).map_err(|_| "that is not a preview address")?;
@@ -44,7 +43,7 @@ pub fn check_preview_url(server_origin: &str, text: &str) -> Result<Url, String>
     Ok(url)
 }
 
-/* no page bridge: the page gets no script of ours but the denials, and no command */
+/* no bridge, no commands, no downloads */
 pub fn open_preview_window(app: &AppHandle, url: Url) -> Result<(), String> {
     let label = format!("preview-{}", OPENED.fetch_add(1, Ordering::Relaxed) + 1);
 
@@ -64,7 +63,6 @@ pub fn open_preview_window(app: &AppHandle, url: Url) -> Result<(), String> {
         .map_err(|error| format!("cannot open the preview window: {error}"))
 }
 
-/* only the chosen server's own page may pop a preview out */
 #[tauri::command]
 pub fn preview_pop_out(
     app: AppHandle,

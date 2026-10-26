@@ -12,7 +12,6 @@ use crate::preview::registry_types::{Entry, Inner, Issued, TicketError};
 use crate::preview::scan::{Located, Scanner};
 use crate::preview::slot::Limits;
 
-/* memory only: a restart forgets every slot and every cookie */
 #[derive(Clone)]
 pub struct Previews {
     pub(super) inner: Arc<Inner>,
@@ -57,7 +56,7 @@ impl Previews {
         }
     }
 
-    /* Zenro's own port is never an upstream */
+    /* zenro's own port is never an upstream */
     pub fn set_server_port(&self, port: u16) {
         if self.inner.server_port.set(port).is_err() {
             tracing::warn!("the preview server port was already set");
@@ -99,7 +98,6 @@ impl Previews {
             .collect()
     }
 
-    /* false when this chat has no such slot */
     pub async fn close(&self, chat: ConversationId, slot: u8) -> bool {
         let mut table = self.inner.table.lock().await;
         let Some(cell) = table.get_mut(usize::from(slot)) else {
@@ -165,7 +163,6 @@ pub(super) fn describe(chat: ConversationId, entry: &Entry) -> PreviewSlot {
     }
 }
 
-/* cookies die with the slot; the listener goes with its task */
 pub(super) fn retire(entry: Option<Entry>) {
     let Some(entry) = entry else {
         return;

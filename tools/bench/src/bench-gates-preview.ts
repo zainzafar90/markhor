@@ -5,7 +5,7 @@ import type { PreviewHost } from "./scenario-preview-host.ts";
 import type { PreviewLoad } from "./scenario-preview-load.ts";
 
 const SIGN_IN_MS = 250;
-/* the spec's scan budget (150 ms) plus its sign-in budget */
+/* spec scan budget plus sign-in budget */
 const OPEN_MS = 400;
 const OVERHEAD_MS = 5;
 const ASSET_GROWTH = 1.1;
@@ -17,7 +17,6 @@ const PER_CONNECTION_KIB = 64;
 
 export type PreviewMeasured = { load: PreviewLoad; host: PreviewHost };
 
-/* p95 of the slower path minus p95 of the direct one */
 export function overheadMs(direct: readonly number[], through: readonly number[]): number {
   return percentile(through, 0.95) - percentile(direct, 0.95);
 }
@@ -96,7 +95,6 @@ function memoryGate(memory: PreviewHost["memory"]): Gate {
   );
 }
 
-/* S40, judged on the server over loopback */
 export function previewGates({ load, host }: PreviewMeasured): Gate[] {
   return [
     onceWithin(

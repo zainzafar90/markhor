@@ -3,7 +3,7 @@ import type { AppSession } from "../app/app-session.ts";
 import type { PreviewServers, PreviewSlots } from "../contract/preview-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
 
-/* the pane's one clock: a scan every 2 s, only while the pane is mounted */
+/* the scan timer lives with the pane */
 export const SCAN_EVERY_MS = 2_000;
 
 export type PreviewScan = { servers: PreviewServers; slots: PreviewSlots };
