@@ -1,3 +1,4 @@
+import { shellPart } from "../shell/shell-bridge.ts";
 import {
   readFailure,
   type Failure,
@@ -16,23 +17,15 @@ export type ShellDictation = {
   subscribe(listener: (event: unknown) => void): () => void;
 };
 
-const METHODS = ["start", "stop", "cancel", "languages", "openSettings", "subscribe"] as const;
-
-function isShellDictation(value: unknown): value is ShellDictation {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    METHODS.every((name) => typeof Reflect.get(value, name) === "function")
-  );
-}
-
-/* null in browsers; only the app injects it */
 export function shellDictation(): ShellDictation | null {
-  const shell: unknown = Reflect.get(window, "__zenroShell");
-  const dictation: unknown =
-    typeof shell === "object" && shell !== null ? Reflect.get(shell, "dictation") : undefined;
-
-  return isShellDictation(dictation) ? dictation : null;
+  return shellPart<ShellDictation>("dictation", [
+    "start",
+    "stop",
+    "cancel",
+    "languages",
+    "openSettings",
+    "subscribe",
+  ]);
 }
 
 function unreadable(raw: unknown): RecognizerEvent {
