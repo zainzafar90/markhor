@@ -3,7 +3,8 @@ use std::path::Path;
 use tokio::process::Command;
 
 use crate::checkpoint::git::{Deadline, GitOut};
-use crate::git::command::{Tool, ToolError, command, kill_group};
+use crate::git::command::{Tool, ToolError, command};
+use crate::git::wait::wait_bounded;
 
 pub fn isolated(cwd: &Path, args: &[&str]) -> Command {
     let mut git = command(Tool::Git, cwd, args);
@@ -24,19 +25,12 @@ pub async fn discover(cwd: &Path, args: &[&str], deadline: Deadline) -> Result<G
     let child = isolated(cwd, args)
         .spawn()
         .map_err(|error| ToolError::Failed(format!("git discovery: {error}")))?;
-    let group = child.id();
+    let left = deadline.left("git discovery")?;
+    let output = wait_bounded(child, left, "git discovery").await?;
 
-    match tokio::time::timeout(deadline.left("git discovery")?, child.wait_with_output()).await {
-        Err(_) => {
-            kill_group(group);
-
-            Err(ToolError::Timeout("git discovery".to_owned()))
-        }
-        Ok(Err(error)) => Err(ToolError::Failed(format!("git discovery: {error}"))),
-        Ok(Ok(output)) => Ok(GitOut {
-            success: output.status.success(),
-            stdout: output.stdout,
-            stderr: String::from_utf8_lossy(&output.stderr).trim().to_owned(),
-        }),
-    }
+    Ok(GitOut {
+        success: output.status.success(),
+        stdout: output.stdout,
+        stderr: String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+    })
 }

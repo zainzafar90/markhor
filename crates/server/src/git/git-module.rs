@@ -70,3 +70,5 @@ pub mod repo;
 pub mod status;
 #[path = "git-status-parse.rs"]
 pub mod status_parse;
+#[path = "git-wait.rs"]
+pub mod wait;
