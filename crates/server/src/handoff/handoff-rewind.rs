@@ -29,19 +29,22 @@ pub enum Back {
     Blocked(String),
 }
 
+/* harness, acp agent, account, then the receipt's harness and model */
+type DispatchRow = (
+    Option<String>,
+    Option<String>,
+    Option<String>,
+    String,
+    String,
+);
+
 /* older runs have no recorded agent; their receipt has the harness */
 pub fn agent_of_run(
     conn: &Connection,
     run: RunId,
     current: &ChatAgent,
 ) -> Result<TurnAgent, OpError> {
-    let found: Option<(
-        Option<String>,
-        Option<String>,
-        Option<String>,
-        String,
-        String,
-    )> = conn
+    let found: Option<DispatchRow> = conn
         .query_row(
             "SELECT d.harness, d.acp_agent, d.account_id, r.harness, r.snapshot_model
              FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
