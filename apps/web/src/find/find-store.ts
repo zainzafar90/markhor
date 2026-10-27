@@ -7,7 +7,7 @@ import {
   type FindSource,
   type ServerMatches,
 } from "./find-fetch.ts";
-import { localCounts, sameCounts } from "./find-local.ts";
+import { loadedTotal, localCounts, sameCounts } from "./find-local.ts";
 import { recountSelection } from "./find-selection.ts";
 import { createFindRequest } from "./find-request.ts";
 import { clipQuery, findWords, phrasePattern, settleMs } from "./find-match.ts";
@@ -108,7 +108,7 @@ export function createFindStore(
       return;
     }
 
-    publish({ query, cut, status: { kind: "searching" } });
+    publish({ query, cut, status: { kind: "searching", loaded: loadedTotal(blocks, pattern) } });
     requests.start(query.trim(), settleMs(query, options.debounceMs));
   }
 

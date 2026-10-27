@@ -19,7 +19,7 @@ function findGates({ find, findScroll }: FindResults): Gate[] {
       kind: "plain",
       pass: find.firstReplyBytes > 0 && kib < 64,
     },
-    within("S13", "Enter → match painted, loaded", find.loadedStepMs, 100),
+    within("S13", "Enter → match painted, loaded", find.loadedStepMs, 20),
     within("S13", "Enter → match painted, page load", find.unloadedStepMs, 250),
     {
       scenario: "S13",
@@ -101,6 +101,7 @@ export function findAndStripGates(results: FindResults): Gate[] {
 export function findNotes({ find, strip, findStream }: FindResults): Note[] {
   return [
     { scenario: "S13", name: "Count runs (ms)", value: runs(find.countMs) },
+    { scenario: "S13", name: "Loaded-rows count runs (ms)", value: runs(find.partialMs) },
     {
       scenario: "S13",
       name: "Enter samples loaded / page load; old-match steps without a load",
