@@ -9,7 +9,7 @@ import time
 cfg = json.load(open(sys.argv[1]))
 log = open(cfg["log"], "a")
 cancelled = False
-mode = cfg.get("modes", {}).get("current")
+mode = (cfg.get("modes") or {}).get("current")
 
 
 def send(obj):
@@ -74,7 +74,7 @@ def initialize(msg_id):
 
 
 def with_modes(result):
-    if "modes" in cfg:
+    if cfg.get("modes"):
         result["modes"] = {"currentModeId": mode,
                            "availableModes": [{"id": m, "name": m}
                                               for m in cfg["modes"]["available"]]}
@@ -125,6 +125,9 @@ def prompt(msg_id, params):
             wait_for_response(901)
         elif "sleep" in step:
             time.sleep(step["sleep"])
+        elif "mode_update" in step:
+            update(session, {"sessionUpdate": "current_mode_update",
+                             "currentModeId": step["mode_update"]})
         elif "orphan" in step:
             child = subprocess.Popen(["sleep", "60"], stdin=subprocess.DEVNULL,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

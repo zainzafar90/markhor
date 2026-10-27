@@ -1,4 +1,18 @@
+#![allow(clippy::unwrap_used)]
+
+use zenro_contract::acp_agent::AcpAgentId;
+
 use super::*;
+
+fn spec(command: &str) -> AcpAgentSpec {
+    AcpAgentSpec {
+        id: AcpAgentId::parse("agent").unwrap(),
+        label: "Agent".to_owned(),
+        command: command.into(),
+        args: Vec::new(),
+        env_allow: Vec::new(),
+    }
+}
 
 fn modes(current: &str, available: &[&str]) -> Modes {
     Modes {
@@ -7,72 +21,71 @@ fn modes(current: &str, available: &[&str]) -> Modes {
     }
 }
 
-fn plan(ceiling: PermissionMode, current: &str, available: &[&str]) -> ModePlan {
-    mode_plan(ceiling, Some(&modes(current, available)))
+fn hermes(ceiling: PermissionMode, current: &str) -> ModePlan {
+    let offered = modes(current, &["default", "accept_edits", "dont_ask"]);
+
+    mode_plan(&spec("/home/u/.local/bin/hermes"), ceiling, Some(&offered))
 }
 
 #[test]
-fn no_modes_or_full_access_changes_nothing() {
-    assert_eq!(mode_plan(PermissionMode::Ask, None), ModePlan::Keep);
+fn full_access_runs_any_agent_as_it_is() {
     assert_eq!(
-        plan(
-            PermissionMode::FullAccess,
-            "bypassPermissions",
-            &["default"]
-        ),
-        ModePlan::Keep
-    );
-}
-
-#[test]
-fn a_mode_inside_the_ceiling_is_kept() {
-    assert_eq!(
-        plan(PermissionMode::Ask, "default", &["default"]),
-        ModePlan::Keep
-    );
-    assert_eq!(
-        plan(PermissionMode::AutoAcceptEdits, "acceptEdits", &["default"]),
-        ModePlan::Keep
-    );
-    assert_eq!(
-        plan(PermissionMode::Auto, "auto", &["default"]),
-        ModePlan::Keep
+        mode_plan(&spec("gemini"), PermissionMode::FullAccess, None),
+        ModePlan::Free
     );
 }
 
 #[test]
-fn a_mode_above_the_ceiling_is_replaced_by_the_safest_asking_one() {
+fn hermes_modes_come_from_its_own_source() {
     assert_eq!(
-        plan(
-            PermissionMode::Ask,
-            "bypassPermissions",
-            &["plan", "default"]
-        ),
+        hermes(PermissionMode::Ask, "default"),
+        ModePlan::Hold("default".to_owned())
+    );
+    assert_eq!(
+        hermes(PermissionMode::Ask, "dont_ask"),
         ModePlan::Switch("default".to_owned())
     );
     assert_eq!(
-        plan(
-            PermissionMode::Ask,
-            "acceptEdits",
-            &["acceptEdits", "default"]
-        ),
-        ModePlan::Switch("default".to_owned())
+        hermes(PermissionMode::AutoAcceptEdits, "default"),
+        ModePlan::Switch("accept_edits".to_owned())
     );
 }
 
 #[test]
-fn unknown_modes_are_never_trusted_below_full_access() {
-    let unknown = Modes {
-        current: None,
-        available: Vec::new(),
-    };
+fn an_agent_nobody_verified_is_refused_below_full_access_whatever_it_reports() {
+    let offered = modes("default", &["default", "ask", "plan"]);
+
+    for ceiling in [
+        PermissionMode::Ask,
+        PermissionMode::AutoAcceptEdits,
+        PermissionMode::Auto,
+    ] {
+        assert!(matches!(
+            mode_plan(&spec("gemini"), ceiling, Some(&offered)),
+            ModePlan::Refuse(_)
+        ));
+        assert!(matches!(
+            mode_plan(&spec("gemini"), ceiling, None),
+            ModePlan::Refuse(_)
+        ));
+    }
+}
+
+#[test]
+fn a_verified_agent_that_does_not_offer_its_mode_or_reports_none_is_refused() {
+    let without = modes("x", &["other"]);
+    let hermes_spec = spec("hermes");
 
     assert!(matches!(
-        plan(PermissionMode::Ask, "yolo", &["yolo", "build"]),
+        mode_plan(&hermes_spec, PermissionMode::Ask, Some(&without)),
         ModePlan::Refuse(_)
     ));
     assert!(matches!(
-        mode_plan(PermissionMode::Auto, Some(&unknown)),
+        mode_plan(&hermes_spec, PermissionMode::Ask, None),
+        ModePlan::Refuse(_)
+    ));
+    assert!(matches!(
+        hermes(PermissionMode::Auto, "default"),
         ModePlan::Refuse(_)
     ));
 }

@@ -43,6 +43,14 @@ impl FakeAcp {
         let log = root.path().join("received.jsonl");
 
         std::fs::create_dir(&cwd).unwrap();
+        /* Hermes's own modes: the only agent whose meanings are verified */
+        if scenario.get("modes").is_none() {
+            scenario["modes"] = json!({
+                "current": "default",
+                "available": ["default", "accept_edits", "dont_ask"],
+            });
+        }
+
         scenario["log"] = json!(log);
         scenario["info"] = json!(root.path().join("info.json"));
         scenario["saved"] = json!(root.path().join("saved"));
@@ -50,6 +58,7 @@ impl FakeAcp {
         let path = root.path().join("scenario.json");
 
         std::fs::write(&path, scenario.to_string()).unwrap();
+        std::os::unix::fs::symlink(agent_script(), root.path().join("hermes")).unwrap();
 
         Self {
             root,
@@ -59,7 +68,15 @@ impl FakeAcp {
         }
     }
 
+    /* named hermes, so its modes count as verified */
     pub fn spec(&self) -> AcpAgentSpec {
+        AcpAgentSpec {
+            command: self.root.path().join("hermes"),
+            ..self.unverified_spec()
+        }
+    }
+
+    pub fn unverified_spec(&self) -> AcpAgentSpec {
         AcpAgentSpec {
             id: AcpAgentId::parse("fake").unwrap(),
             label: "Fake".to_owned(),
@@ -71,6 +88,10 @@ impl FakeAcp {
 
     pub fn adapter(&self) -> AcpAdapter {
         AcpAdapter::new(self.spec(), fast()).unwrap()
+    }
+
+    pub fn unverified_adapter(&self) -> AcpAdapter {
+        AcpAdapter::new(self.unverified_spec(), fast()).unwrap()
     }
 
     pub fn request(&self, text: &str) -> TurnRequest {
