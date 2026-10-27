@@ -17,6 +17,8 @@ mod codex_version;
 #[path = "context-window-tests.rs"]
 mod context_window_tests;
 mod cut;
+#[path = "cut-tail.rs"]
+mod cut_tail;
 mod drive;
 mod ending;
 mod group;

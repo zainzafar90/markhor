@@ -99,6 +99,7 @@ mod subagent_tasks;
 #[path = "subagent-tasks-tests.rs"]
 mod subagent_tasks_tests;
 mod summary;
+mod tail;
 mod timeouts;
 mod transcript;
 mod turn;

@@ -5,7 +5,7 @@ use crate::http::encode_directory;
 
 const PAGE: &str = "200";
 /* ponytail: one page; longer turns reconcile partially */
-const RECONCILE_PAGE: &str = "200";
+pub const MESSAGE_WINDOW: usize = 200;
 const MAX_PAGES: usize = 5;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -24,7 +24,7 @@ impl SessionApi {
     pub async fn messages(&self) -> Result<Vec<Value>, String> {
         let path = self.path(
             &self.session,
-            &format!("/message?order=desc&limit={RECONCILE_PAGE}"),
+            &format!("/message?order=desc&limit={MESSAGE_WINDOW}"),
         );
 
         let reply = self

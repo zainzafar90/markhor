@@ -1,7 +1,9 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use zenro_contract::adapter::{AdapterEvent, CutError, CutPoint, CutQuery, TurnEndStatus};
+use zenro_contract::adapter::{
+    AdapterEvent, CutError, CutPoint, CutQuery, TailQuery, TurnEndStatus,
+};
 
 use crate::fake_lock::lock;
 use crate::fake_turn::Turn;
@@ -10,6 +12,7 @@ use crate::fake_turn::Turn;
 #[derive(Default)]
 pub struct FakeCuts {
     queries: Mutex<Vec<CutQuery>>,
+    tails: Mutex<Vec<TailQuery>>,
     refusal: Mutex<Option<CutError>>,
     native_turns: AtomicBool,
 }
@@ -29,6 +32,22 @@ impl FakeCuts {
 
     pub fn queries(&self) -> Vec<CutQuery> {
         lock(&self.queries).clone()
+    }
+
+    pub fn tails(&self) -> Vec<TailQuery> {
+        lock(&self.tails).clone()
+    }
+
+    pub fn tail(&self, query: TailQuery) -> Result<String, CutError> {
+        if let Some(refusal) = lock(&self.refusal).clone() {
+            return Err(refusal);
+        }
+
+        let point = format!("fake-tail:{}", query.run_id);
+
+        lock(&self.tails).push(query);
+
+        Ok(point)
     }
 
     pub fn answer(&self, query: CutQuery) -> Result<CutPoint, CutError> {

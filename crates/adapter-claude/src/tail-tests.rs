@@ -41,7 +41,10 @@ fn the_tail_is_the_last_message_of_the_turn_past_attachments_and_bare_lines() {
 
 #[test]
 fn a_turn_that_ended_on_its_prompt_is_its_own_tail() {
-    let lines = [entry("assistant", "a1", None), entry("user", RUN, Some("a1"))];
+    let lines = [
+        entry("assistant", "a1", None),
+        entry("user", RUN, Some("a1")),
+    ];
 
     assert_eq!(find_tail(transcript(&lines), RUN), Ok(RUN.to_owned()));
 }

@@ -3,6 +3,7 @@ use zenro_contract::adapter::TurnRequest;
 
 use crate::adapter::Timeouts;
 use crate::api::{SessionApi, SessionInfo, create_session};
+use crate::fork_boundary::fork_before;
 use crate::launch::model_ref;
 use crate::model_list::default_model;
 use crate::payload::model_name;
@@ -142,11 +143,8 @@ async fn forked_session(
 
     require_idle(&source).await?;
 
-    let before = request
-        .cut
-        .as_ref()
-        .and_then(|cut| cut.keep_until.as_deref());
-    let forked = source.fork(before).await?;
+    let before = fork_before(&source, request.cut.as_ref()).await?;
+    let forked = source.fork(before.as_deref()).await?;
     let target = session_api(live, &forked.id, request, timeouts);
 
     configured(&target, forked, request, rules, model).await

@@ -105,11 +105,21 @@ async fn a_fork_fails_closed_when_the_agent_cannot_pin_its_tail() {
         "the history is unreadable".to_owned(),
     )));
 
-    let reply = fork(&client, chat, ConversationId::new_v7(), &block_id(commands[1])).await;
+    let reply = fork(
+        &client,
+        chat,
+        ConversationId::new_v7(),
+        &block_id(commands[1]),
+    )
+    .await;
 
     assert_eq!(reply.status, 422);
     assert_eq!(reply.value()["error"], "unsupported");
-    assert!(reply.body.contains("the history is unreadable"), "{}", reply.body);
+    assert!(
+        reply.body.contains("the history is unreadable"),
+        "{}",
+        reply.body
+    );
     assert!(of_type(&journal(&client).await, "conversation.forked").is_empty());
     server.stop();
 }
@@ -139,7 +149,9 @@ async fn a_fork_of_a_rewound_unsent_chat_keeps_the_rewind_cut_and_asks_for_no_ta
         200
     );
     assert_eq!(
-        fork(&client, chat, copy, &block_id(commands[1])).await.status,
+        fork(&client, chat, copy, &block_id(commands[1]))
+            .await
+            .status,
         201
     );
 
