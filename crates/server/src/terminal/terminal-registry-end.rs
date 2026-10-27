@@ -4,7 +4,7 @@ use std::sync::Arc;
 use zenro_contract::ids::{ConversationId, TerminalId};
 use zenro_contract::terminal::{EndReason, TerminalEnd, TerminalInfo};
 
-use crate::process::marker::read_start_marker;
+use crate::process::marker::read_start_marker_async;
 use crate::sync::poison_lock::lock;
 use crate::terminal::groups::{forget_group, record_group};
 use crate::terminal::registry::Terminals;
@@ -36,8 +36,7 @@ impl Terminals {
     /* a failure only loses crash cleanup */
     async fn remember_group(&self, session: &Session) -> Recorded {
         let group = session.group();
-        let marker = tokio::task::spawn_blocking(move || read_start_marker(group)).await;
-        let Ok(Ok(Some(marker))) = marker else {
+        let Ok(Some(marker)) = read_start_marker_async(group).await else {
             tracing::warn!(terminal_id = %session.id, group, "terminal group marker unreadable");
 
             return None;

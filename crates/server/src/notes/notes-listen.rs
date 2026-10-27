@@ -4,7 +4,7 @@ use zenro_contract::harness::Harness;
 
 use crate::adapter_select::Adapters;
 use crate::notes::parked_reply::record_parked_reply;
-use crate::process::marker::read_start_marker;
+use crate::process::marker::read_start_marker_async;
 use crate::process::shared::record_shared;
 use crate::store::handle::Store;
 
@@ -61,10 +61,9 @@ async fn record_shared_process(
     harness: Harness,
     process_group: u32,
 ) -> Result<(), String> {
-    let marker = tokio::task::spawn_blocking(move || read_start_marker(process_group)).await;
-    let marker = match marker {
-        Ok(Ok(Some(marker))) => marker,
-        Ok(Ok(None)) => {
+    let marker = match read_start_marker_async(process_group).await {
+        Ok(Some(marker)) => marker,
+        Ok(None) => {
             tracing::warn!(
                 process_group,
                 "shared agent server ended before it was recorded"
@@ -72,15 +71,10 @@ async fn record_shared_process(
 
             return Err("the server ended before it was recorded".to_owned());
         }
-        Ok(Err(error)) => {
+        Err(error) => {
             tracing::error!(process_group, %error, "cannot read shared server start marker");
 
             return Err("the server's start marker is unreadable".to_owned());
-        }
-        Err(join) => {
-            tracing::error!(process_group, %join, "start marker read failed");
-
-            return Err("reading the server's start marker failed".to_owned());
         }
     };
     let recorded = store
