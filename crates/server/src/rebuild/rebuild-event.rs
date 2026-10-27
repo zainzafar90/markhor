@@ -172,7 +172,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             let Some(run) = row.run_id else {
                 return Ok(());
             };
-            let delivered = run_delivered(conn, run, row.command()?)?;
+            let delivered = run_delivered(conn, conversation, run, row.command()?)?;
 
             on_run_settled(conn, conversation, run, delivered)
         }
