@@ -121,6 +121,7 @@ async fn an_unanswered_tool_use_is_interrupted() {
         verdict,
         Reconciled::Interrupted {
             evidence: "prompt found, Claude did not finish the turn".to_owned(),
+            text: None,
         }
     );
 }

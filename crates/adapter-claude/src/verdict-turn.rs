@@ -9,11 +9,9 @@ use crate::steer_uuid::is_steer_of;
 use crate::verdict::{Turn, capped, unknown};
 use crate::verdict_unseen::unseen;
 
-/* Claude's own bookkeeping, not anyone's input */
-fn synthetic(text: &str) -> bool {
-    let text = text.trim_start();
-
-    text.starts_with("<system-reminder>") || text.starts_with("[Request interrupted")
+/* Claude's stop of a tool still running ends the turn; nothing after is ours */
+fn stopped_open_tool(text: &str, pending: &HashSet<&str>) -> bool {
+    !pending.is_empty() && text.starts_with("[Request interrupted by user")
 }
 
 /* the entries after the prompt, with this run's steers inside the turn */
@@ -35,7 +33,9 @@ pub fn judge_turn(after_prompt: &[Entry], turn: &Turn<'_>) -> Reconciled {
 
                 if ours {
                     steer_unanswered = true;
-                } else if !synthetic(text) {
+                } else if stopped_open_tool(text, &pending) {
+                    break;
+                } else {
                     return unknown("an input Zenro did not send follows the turn");
                 }
             }
@@ -58,26 +58,28 @@ pub fn judge_turn(after_prompt: &[Entry], turn: &Turn<'_>) -> Reconciled {
         }
     }
 
+    let text = unseen(&parts, turn.shown);
+    let text = (!text.is_empty()).then(|| capped(text));
+
     if steer_unanswered {
         return Reconciled::Interrupted {
             evidence: "prompt found, Claude never answered the last steer".to_owned(),
+            text,
         };
     }
 
     match last_stop {
         None => Reconciled::Interrupted {
             evidence: "prompt found, Claude never answered".to_owned(),
+            text,
         },
-        Some("end_turn") if pending.is_empty() => {
-            let text = unseen(&parts, turn.shown);
-
-            Reconciled::Completed {
-                evidence: "prompt found, Claude finished the turn".to_owned(),
-                text: (!text.is_empty()).then(|| capped(text)),
-            }
-        }
+        Some("end_turn") if pending.is_empty() => Reconciled::Completed {
+            evidence: "prompt found, Claude finished the turn".to_owned(),
+            text,
+        },
         Some(_) => Reconciled::Interrupted {
             evidence: "prompt found, Claude did not finish the turn".to_owned(),
+            text,
         },
     }
 }

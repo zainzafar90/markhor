@@ -84,6 +84,7 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
     match last_stop {
         None => Reconciled::Interrupted {
             evidence: "prompt found, pi never answered".to_owned(),
+            text: None,
         },
         Some("stop") if pending.is_empty() => Reconciled::Completed {
             evidence: "prompt found, pi finished the turn".to_owned(),
@@ -91,6 +92,7 @@ fn judge_turn(after_prompt: &[Entry]) -> Reconciled {
         },
         Some(_) => Reconciled::Interrupted {
             evidence: "prompt found, pi did not finish the turn".to_owned(),
+            text: None,
         },
     }
 }

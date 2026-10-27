@@ -33,8 +33,8 @@ pub fn apply_reconciled(
         Reconciled::Completed { evidence, text } => {
             (evidence, text, Some(ended(RunEndStatus::Completed, None)))
         }
-        Reconciled::Interrupted { evidence } => {
-            (evidence, None, Some(ended(RunEndStatus::Interrupted, None)))
+        Reconciled::Interrupted { evidence, text } => {
+            (evidence, text, Some(ended(RunEndStatus::Interrupted, None)))
         }
         Reconciled::Unknown { reason } => (reason, None, None),
     };

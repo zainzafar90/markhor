@@ -165,3 +165,43 @@ async fn claude_kill_9_finds_the_turn_by_its_uuid_when_the_stored_text_differs()
     assert_eq!(evidence, "prompt found, Claude finished the turn");
     assert_eq!(rig.prompts_received(), 1, "nothing re-sent");
 }
+
+#[tokio::test]
+async fn claude_kill_9_in_an_unfinished_turn_keeps_the_text_it_wrote() {
+    let rig = Rig::new();
+    let data = rig.data.path();
+    let crash = crash_agent(&rig.run(), || {
+        let at = dispatched_at(data);
+        let entry = |kind: &str, message: Value| {
+            json!({ "type": kind, "message": message, "isSidechain": false, "timestamp": at })
+                .to_string()
+        };
+        let user = entry("user", json!({ "role": "user", "content": PROMPT }));
+        let partial = entry(
+            "assistant",
+            json!({
+                "role": "assistant",
+                "content": [
+                    { "type": "text", "text": "Half way there" },
+                    { "type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {} }
+                ],
+                "stop_reason": "tool_use",
+            }),
+        );
+        let file = rig.path(&format!("config/projects/x/{}.jsonl", rig.session()));
+
+        std::fs::write(file, format!("{user}\n{partial}\n")).unwrap();
+    })
+    .await;
+    let evidence = assert_settled(&crash, CommandStatus::Interrupted, "interrupted", 1).await;
+
+    assert_eq!(evidence, "prompt found, Claude did not finish the turn");
+    assert_eq!(
+        recovered_text(&crash).await.as_deref(),
+        Some("Half way there")
+    );
+    assert_eq!(
+        run_end(&crash).await,
+        Some((RunEndStatus::Interrupted, None))
+    );
+}
