@@ -29,7 +29,7 @@ async fn run_update(job: &UpdateJob) {
         &[],
         config.update_limit,
         async |group| own_group(job, group).await,
-        |chunk| job.shared.push(chunk),
+        |stream, chunk| job.shared.push(stream, chunk),
     )
     .await;
 

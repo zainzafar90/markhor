@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use zenro_contract::agent_cli::{AgentUpdateView, UpdateOutcome};
 use zenro_contract::harness::Harness;
 
+use crate::agent_cli::run::Stream;
 use crate::agent_cli::update_outcome::Finish;
 use crate::agent_cli::update_tail::Tail;
 use crate::sync::poison_lock::lock;
@@ -42,8 +43,8 @@ impl Shared {
         }
     }
 
-    pub fn push(&self, chunk: &[u8]) {
-        lock(&self.state).tail.push(chunk);
+    pub fn push(&self, stream: Stream, chunk: &[u8]) {
+        lock(&self.state).tail.push(stream, chunk);
     }
 
     pub fn tail_last_line(&self) -> Option<String> {

@@ -14,6 +14,12 @@ const REAP_LIMIT: Duration = Duration::from_secs(2);
 const CHUNK: usize = 4096;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Stream {
+    Out,
+    Err,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Ended {
     Exited(Option<i32>),
     TimedOut,
@@ -44,7 +50,7 @@ pub async fn run_streaming(
     env: &[(&str, &Path)],
     limit: Duration,
     on_start: impl AsyncFnOnce(u32) -> Result<(), String>,
-    mut on_chunk: impl FnMut(&[u8]),
+    mut on_chunk: impl FnMut(Stream, &[u8]),
 ) -> Result<Ended, String> {
     let mut child = command(program, args, env)
         .spawn()
@@ -83,13 +89,13 @@ pub async fn run_streaming(
             read = out.read(&mut out_buf), if out_open => {
                 match read.map_err(|error| format!("cannot read output: {error}"))? {
                     0 => out_open = false,
-                    count => on_chunk(&out_buf[..count]),
+                    count => on_chunk(Stream::Out, &out_buf[..count]),
                 }
             }
             read = err.read(&mut err_buf), if err_open => {
                 match read.map_err(|error| format!("cannot read output: {error}"))? {
                     0 => err_open = false,
-                    count => on_chunk(&err_buf[..count]),
+                    count => on_chunk(Stream::Err, &err_buf[..count]),
                 }
             }
             status = child.wait(), if exit.is_none() => {
@@ -134,7 +140,7 @@ pub async fn run_capped(
         env,
         limit,
         async |_| Ok(()),
-        |chunk| {
+        |_, chunk| {
             let room = cap.saturating_sub(kept.len());
 
             kept.extend_from_slice(&chunk[..chunk.len().min(room)]);
