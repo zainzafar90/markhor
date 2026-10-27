@@ -10,6 +10,7 @@ import {
 import { loadedTotal, localCounts, sameCounts } from "./find-local.ts";
 import { recountSelection } from "./find-selection.ts";
 import { createFindRequest } from "./find-request.ts";
+import { watchBlocks } from "./find-watch.ts";
 import { clipQuery, findWords, phrasePattern, settleMs } from "./find-match.ts";
 import {
   firstFrom,
@@ -23,6 +24,7 @@ import {
 } from "./find-matches.ts";
 import {
   CLOSED,
+  SEARCHING,
   type FindStatus,
   type FindStore,
   type FindTarget,
@@ -43,7 +45,6 @@ export function createFindStore(
   let pattern: RegExp | null = null;
   let target: FindTarget | null = null;
   let token = 0;
-  let recountQueued = false;
   let stopBlocks: (() => void) | null = null;
   let viewportStart = NO_VIEWPORT;
   const requests = createFindRequest(options, conversationId, (outcome) => {
@@ -63,8 +64,6 @@ export function createFindStore(
   }
 
   function recount(): void {
-    recountQueued = false;
-
     if (pattern === null || !countsLocally(view.status)) {
       return;
     }
@@ -106,7 +105,7 @@ export function createFindStore(
       return;
     }
 
-    publish({ query, cut, status: { kind: "searching", loaded: 0 } });
+    publish({ ...SEARCHING, query, cut });
     requests.start(query.trim(), settleMs(query, options.debounceMs), () => {
       publish({ status: { kind: "searching", loaded: loadedTotal(blocks, pattern, query) } });
     });
@@ -137,21 +136,11 @@ export function createFindStore(
         return;
       }
 
-      const stops = [
-        blocks.subscribeAny(() => {
-          if (!recountQueued) {
-            recountQueued = true;
-            queueMicrotask(recount);
-          }
-        }),
-        blocks.subscribeRewound(() => {
-          if (pattern !== null) {
-            requests.start(view.query.trim(), 0);
-          }
-        }),
-      ];
-
-      stopBlocks = () => stops.forEach((stop) => stop());
+      stopBlocks = watchBlocks(blocks, recount, () => {
+        if (pattern !== null) {
+          requests.start(view.query.trim(), 0);
+        }
+      });
       publish({ ...CLOSED, open: true });
     },
     close() {
