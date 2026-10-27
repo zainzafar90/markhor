@@ -9,6 +9,11 @@ export function readDraft(conversationId: string): string {
   }
 }
 
+/* throws when storage fails, unlike the typing path */
+export function readSavedDraft(conversationId: string): string {
+  return localStorage.getItem(PREFIX + conversationId) ?? "";
+}
+
 export function persistDraft(conversationId: string, text: string): void {
   if (text === "") {
     localStorage.removeItem(PREFIX + conversationId);

@@ -9,7 +9,7 @@ import {
 
 /* what the desktop app's page bridge offers */
 export type ShellDictation = {
-  start(language: string | null): Promise<void>;
+  start(language: string | null): Promise<number>;
   stop(): Promise<void>;
   cancel(): Promise<void>;
   languages(): Promise<string[]>;
@@ -76,6 +76,10 @@ export function parseShellEvent(raw: unknown): RecognizerEvent {
   return unreadable(raw);
 }
 
+function takeOf(raw: unknown): unknown {
+  return typeof raw === "object" && raw !== null ? Reflect.get(raw, "take") : undefined;
+}
+
 function failed(failure: Failure): RecognizerEvent {
   return { kind: "failed", failure };
 }
@@ -90,6 +94,9 @@ export function shellRecognizer(shell: ShellDictation): Recognizer {
       let launched = false;
       let closing: Promise<boolean> | null = null;
       let unsubscribe: (() => void) | null = null;
+      /* the take the shell answered with; older takes' messages are not ours */
+      let take: number | null = null;
+      const early: unknown[] = [];
       const previous = closingTakes.get(shell);
       const finish = (): void => {
         ended = true;
@@ -99,8 +106,8 @@ export function shellRecognizer(shell: ShellDictation): Recognizer {
         finish();
         emit(failed(readFailure(error)));
       };
-      const onEvent = (raw: unknown): void => {
-        if (ended) {
+      const accept = (raw: unknown): void => {
+        if (ended || takeOf(raw) !== take) {
           return;
         }
 
@@ -112,6 +119,14 @@ export function shellRecognizer(shell: ShellDictation): Recognizer {
 
         emit(event);
       };
+      const onEvent = (raw: unknown): void => {
+        if (take === null) {
+          early.push(raw);
+          return;
+        }
+
+        accept(raw);
+      };
 
       const launch = (): Promise<void> => {
         if (ended) {
@@ -120,7 +135,14 @@ export function shellRecognizer(shell: ShellDictation): Recognizer {
 
         launched = true;
         unsubscribe = shell.subscribe(onEvent);
-        return shell.start(options.language);
+        return shell.start(options.language).then((id) => {
+          if (typeof id !== "number") {
+            throw new Error("Dictation did not name its take");
+          }
+
+          take = id;
+          early.splice(0).forEach(accept);
+        });
       };
       const starting = previous
         ? previous.then((closed) => {
