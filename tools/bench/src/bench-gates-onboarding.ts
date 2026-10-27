@@ -1,6 +1,6 @@
-import { KIB, atMost, noLongTasks, once, within, type Gate } from "./bench-gate-builders.ts";
+import { KIB, atMost, check, noLongTasks, once, within, type Gate } from "./bench-gate-builders.ts";
 import { zeroGate, type ChunkSizes } from "./bench-gate-counts.ts";
-import { isolationVerdict, type Isolation } from "./bench-lazy-isolation.ts";
+import { isolationGate, type Isolation } from "./bench-lazy-isolation.ts";
 import { p50And95, runs, type Note } from "./bench-notes.ts";
 import type { OnboardingResult } from "./scenario-onboarding.ts";
 
@@ -21,22 +21,9 @@ export type OnboardingMeasured = {
   isolation: Isolation;
 };
 
-function check(name: string, ok: boolean, good: string, bad: string): Gate {
-  return {
-    scenario: SCENARIO,
-    name,
-    target: good,
-    measured: ok ? good : bad,
-    value: ok ? 1 : 0,
-    kind: "check",
-    pass: ok,
-  };
-}
-
 /* S57 from the wave 6 onboarding specs */
 export function onboardingGates(measured: OnboardingMeasured): Gate[] {
   const { page, chunks } = measured;
-  const isolation = isolationVerdict(measured.isolation);
 
   return [
     within(
@@ -52,6 +39,7 @@ export function onboardingGates(measured: OnboardingMeasured): Gate[] {
       SCAN_MS,
     ),
     check(
+      SCENARIO,
       "Every machine has its agent rows on arrival at Agents",
       page.machinesWithRows >= page.machines && page.machines >= 2,
       `${page.machines} of ${page.machines} machines`,
@@ -76,11 +64,11 @@ export function onboardingGates(measured: OnboardingMeasured): Gate[] {
       "Setup code requested on a load after setup is done",
       page.setupRequestsAfterDone,
     ),
-    check(
+    isolationGate(
+      SCENARIO,
       "The setup flow stays out of the first load",
-      isolation.ok,
       "no setup string in the entry or its preloads",
-      isolation.said,
+      measured.isolation,
     ),
   ];
 }

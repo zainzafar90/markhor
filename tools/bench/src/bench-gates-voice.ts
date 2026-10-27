@@ -1,6 +1,6 @@
-import { KIB, atMost, ms, once, type Gate } from "./bench-gate-builders.ts";
+import { KIB, atMost, check, ms, once, type Gate } from "./bench-gate-builders.ts";
 import { plainGate, type ChunkSizes } from "./bench-gate-counts.ts";
-import { isolationVerdict, type Isolation } from "./bench-lazy-isolation.ts";
+import { isolationGate, type Isolation } from "./bench-lazy-isolation.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 import type { VoiceResult } from "./scenario-voice.ts";
@@ -18,18 +18,6 @@ export const VOICE_MARKERS = [
 
 export type VoiceMeasured = VoiceResult & { chunks: ChunkSizes; isolation: Isolation };
 
-export function check(name: string, ok: boolean, good: string, bad: string): Gate {
-  return {
-    scenario: SCENARIO,
-    name,
-    target: good,
-    measured: ok ? good : bad,
-    value: ok ? 1 : 0,
-    kind: "check",
-    pass: ok,
-  };
-}
-
 const spokenMarkup = (pieces: readonly string[]): boolean =>
   pieces.some((piece) => /```|\||https?:|\*\*|`/.test(piece));
 
@@ -40,7 +28,6 @@ const skipNoted = (pieces: readonly string[]): boolean =>
 export function voiceGates(result: VoiceMeasured): Gate[] {
   const idle = result.idle.speaks + result.idle.listeners;
   const { chunks } = result;
-  const isolation = isolationVerdict(result.isolation);
   /* few ms: a WebKit ratio is noise */
   const firstWord = percentile(result.firstWordMs, 0.95);
 
@@ -70,6 +57,7 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
       idle === 0,
     ),
     check(
+      SCENARIO,
       "No code, table, link address or markup is spoken",
       !spokenMarkup(result.pieces) &&
         !spokenMarkup(result.derive.texts) &&
@@ -79,13 +67,15 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
       "markup was spoken",
     ),
     check(
+      SCENARIO,
       "Skipped code and tables are announced",
       skipNoted(result.derive.texts),
       "announced",
       "not announced",
     ),
-    check("Escape stops the voice", result.escapeStopped, "stopped", "kept talking"),
+    check(SCENARIO, "Escape stops the voice", result.escapeStopped, "stopped", "kept talking"),
     check(
+      SCENARIO,
       "Every piece of a reply is spoken in order, then it ends",
       result.finishedCleanly,
       "ended",
@@ -99,11 +89,11 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
       chunks.gzipBytes / KIB,
       atMost(chunks.gzipBytes, CHUNK_LIMIT_BYTES),
     ),
-    check(
+    isolationGate(
+      SCENARIO,
       "Voice code stays out of the first load",
-      isolation.ok,
       "no voice string in the entry or its preloads",
-      isolation.said,
+      result.isolation,
     ),
   ];
 }

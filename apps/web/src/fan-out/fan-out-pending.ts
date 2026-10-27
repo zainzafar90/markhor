@@ -1,8 +1,8 @@
-import { parseJsonText } from "../contract/contract-reader.ts";
 import {
   readCreateChatGroup,
   type CreateChatGroup,
 } from "../contract/chat-group-request-contract.ts";
+import { createKeyedRecords, throwIfFailed, type SaveResult } from "../send/keyed-record-store.ts";
 import type { StorageLike } from "../send/send-record.ts";
 
 export type PendingGroup =
@@ -10,39 +10,38 @@ export type PendingGroup =
   | { kind: "found"; request: CreateChatGroup }
   | { kind: "broken"; reason: string };
 
-function keyFor(conversationId: string): string {
-  return `zenro.fan-out.v1:${conversationId}`;
-}
+const pending = createKeyedRecords<CreateChatGroup>({
+  prefix: "zenro.fan-out.v1:",
+  read: readCreateChatGroup,
+});
 
-/* throws when storage is full or blocked */
 export function savePending(
   storage: Pick<StorageLike, "setItem">,
   conversationId: string,
   request: CreateChatGroup,
-): void {
-  storage.setItem(keyFor(conversationId), JSON.stringify(request));
+): SaveResult {
+  return pending.save(storage, pending.key(conversationId), request);
 }
 
 export function readPending(
   storage: Pick<StorageLike, "getItem">,
   conversationId: string,
 ): PendingGroup {
-  const raw = storage.getItem(keyFor(conversationId));
+  const stored = pending.get(storage, pending.key(conversationId));
 
-  if (raw === null) {
+  if (stored === null) {
     return { kind: "none" };
   }
 
-  const parsed = parseJsonText(readCreateChatGroup, raw);
-
-  return parsed.ok
-    ? { kind: "found", request: parsed.value }
-    : { kind: "broken", reason: parsed.error };
+  return stored.kind === "valid"
+    ? { kind: "found", request: stored.record }
+    : { kind: "broken", reason: stored.reason };
 }
 
+/* throws when storage is blocked */
 export function clearPending(
   storage: Pick<StorageLike, "removeItem">,
   conversationId: string,
 ): void {
-  storage.removeItem(keyFor(conversationId));
+  throwIfFailed(pending.remove(storage, pending.key(conversationId)));
 }

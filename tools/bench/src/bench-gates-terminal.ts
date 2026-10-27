@@ -1,6 +1,6 @@
 import { KIB, MIB, atMost, mib, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
 import type { ChunkSizes } from "./bench-gate-counts.ts";
-import { isolationVerdict, type Isolation } from "./bench-lazy-isolation.ts";
+import { isolationGate, type Isolation } from "./bench-lazy-isolation.ts";
 import type { Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 
@@ -69,7 +69,6 @@ function floodGates(flood: TerminalMeasured["flood"]): Gate[] {
 /* paint legs need a browser */
 export function terminalGates(result: TerminalMeasured): Gate[] {
   const { reattach, idle, chunks } = result;
-  const isolation = isolationVerdict(result.isolation);
 
   return [
     onceWithin(
@@ -104,13 +103,12 @@ export function terminalGates(result: TerminalMeasured): Gate[] {
       chunks.gzipBytes / KIB,
       atMost(chunks.gzipBytes, CHUNKS_LIMIT_BYTES),
     ),
-    once(
+    isolationGate(
       "S18",
       "The terminal stays out of the first load",
       "no terminal string in the entry or its preloads",
-      isolation.ok ? "no terminal string in the entry or its preloads" : isolation.said,
-      isolation.ok ? 1 : 0,
-      isolation.ok,
+      result.isolation,
+      "server-once",
     ),
   ];
 }

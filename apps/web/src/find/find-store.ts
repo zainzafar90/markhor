@@ -14,12 +14,12 @@ import { clipQuery, findWords, phrasePattern, settleMs } from "./find-match.ts";
 import {
   firstFrom,
   indexOf,
+  NO_VIEWPORT,
   refAt,
   stepIndex,
   withLocal,
   withoutBlock,
   type MatchList,
-  type ViewportStart,
 } from "./find-matches.ts";
 import {
   CLOSED,
@@ -30,8 +30,6 @@ import {
 } from "./find-types.ts";
 
 export type FindOptions = FindSource & { debounceMs: number };
-
-const NO_VIEWPORT = (): ViewportStart | null => null;
 
 export function createFindStore(
   conversationId: string,
@@ -108,8 +106,10 @@ export function createFindStore(
       return;
     }
 
-    publish({ query, cut, status: { kind: "searching", loaded: loadedTotal(blocks, pattern) } });
-    requests.start(query.trim(), settleMs(query, options.debounceMs));
+    publish({ query, cut, status: { kind: "searching", loaded: 0 } });
+    requests.start(query.trim(), settleMs(query, options.debounceMs), () => {
+      publish({ status: { kind: "searching", loaded: loadedTotal(blocks, pattern) } });
+    });
   }
 
   function reveal(index: number): void {

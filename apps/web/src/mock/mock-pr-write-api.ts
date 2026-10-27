@@ -1,4 +1,3 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { PrComment, PrThread } from "../contract/pull-request-conversation-contract.ts";
 import type { PrDraftList } from "../contract/pull-request-draft-contract.ts";
 import type { PrPart } from "../contract/pull-request-facts-contract.ts";
@@ -8,9 +7,7 @@ import { nowIso, type MockJournal } from "./mock-journal.ts";
 import { sceneFor } from "./mock-pr-api.ts";
 import { REPO } from "./mock-pr-scenes.ts";
 import { overlayOf, type PrOverlay } from "./mock-pr-write-state.ts";
-import { ok, rejection } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T> | Promise<ApiResult<T>>) => Promise<ApiResult<T>>;
+import { ok, rejection, type RunAsync } from "./mock-reply.ts";
 
 let serial = 0;
 
@@ -135,7 +132,7 @@ function listOf(journal: MockJournal, number: number): PrDraftList {
   };
 }
 
-export function mockPrWriteApi(journal: MockJournal, read: Run, write: Run): PrWriteApi {
+export function mockPrWriteApi(journal: MockJournal, read: RunAsync, write: RunAsync): PrWriteApi {
   return {
     writePr: (_projectId, request) =>
       write(() => {

@@ -1,4 +1,5 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
+import { createSubscribers } from "../state/store-subscribers.ts";
 import { removeUnsent } from "./attachment-api.ts";
 import { writeStagedDraft } from "./attachment-draft.ts";
 import { prepareAttachment, type Prepared } from "./attachment-prepare.ts";
@@ -26,7 +27,7 @@ export function createAttachmentStaging(options: StagingOptions) {
   const settle = new Map<string, (ok: boolean) => void>();
   const order = new Map<string, string[]>();
   const shown = new Map<string, readonly Tile[]>();
-  const listeners = new Set<() => void>();
+  const subscribers = createSubscribers();
   let preparing: Promise<unknown> = Promise.resolve();
   let uploading: Promise<unknown> = Promise.resolve();
   const life = stagingLife(options.clock);
@@ -42,7 +43,7 @@ export function createAttachmentStaging(options: StagingOptions) {
 
   function publish(conversationId: string): void {
     show(conversationId);
-    listeners.forEach((listener) => listener());
+    subscribers.notify();
   }
 
   function persist(conversationId: string): void {
@@ -137,10 +138,7 @@ export function createAttachmentStaging(options: StagingOptions) {
       ensure(conversationId);
       return shown.get(conversationId) ?? EMPTY;
     },
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe: subscribers.subscribe,
     add(conversationId: string, files: readonly File[]): void {
       ensure(conversationId);
 
@@ -191,7 +189,7 @@ export function createAttachmentStaging(options: StagingOptions) {
         forget(id);
         entry.cancelled = true;
       });
-      listeners.clear();
+      subscribers.clear();
     },
   };
 }

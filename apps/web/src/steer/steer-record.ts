@@ -1,5 +1,5 @@
-import { parseJsonText, readExact, readUuid } from "../contract/contract-reader.ts";
-import { keysWithPrefix } from "../send/keys-with-prefix.ts";
+import { readExact, readUuid } from "../contract/contract-reader.ts";
+import { createKeyedRecords, keyOrThrow, throwIfFailed } from "../send/keyed-record-store.ts";
 import type { StorageLike } from "../send/send-record.ts";
 
 /* kept until the steer's outcome is known */
@@ -18,7 +18,7 @@ export type StoredSteer =
 const PREFIX = "zenro.steer.v1:";
 
 export function steerRecordKey(environmentId: string, commandId: string): string {
-  return `${PREFIX}${environmentId}:${commandId}`;
+  return steers.key(environmentId, commandId);
 }
 
 function readRecord(value: unknown): SteerRecord {
@@ -39,19 +39,11 @@ function readRecord(value: unknown): SteerRecord {
   };
 }
 
-function parseStored(key: string, raw: string): StoredSteer {
-  const parsed = parseJsonText(readRecord, raw);
-
-  if (!parsed.ok) {
-    return { kind: "broken", key, reason: parsed.error };
-  }
-
-  if (!key.endsWith(`:${parsed.value.command_id}`)) {
-    return { kind: "broken", key, reason: "storage key does not match the record" };
-  }
-
-  return { kind: "valid", key, record: parsed.value };
-}
+const steers = createKeyedRecords<SteerRecord>({
+  prefix: PREFIX,
+  read: readRecord,
+  idOf: (record) => record.command_id,
+});
 
 /* broken records block every chat: owner unknown */
 export function findSteerRecord(
@@ -59,9 +51,11 @@ export function findSteerRecord(
   environmentId: string,
   conversationId: string,
 ): StoredSteer | null {
-  const stored = keysWithPrefix(storage, `${PREFIX}${environmentId}:`).map((key) =>
-    parseStored(key, storage.getItem(key) ?? ""),
-  );
+  const stored = steers.list(storage, environmentId).map((each): StoredSteer => {
+    return each.kind === "broken"
+      ? { kind: "broken", key: each.key, reason: each.reason }
+      : { kind: "valid", key: each.key, record: each.record };
+  });
   const broken = stored.find((each) => each.kind === "broken");
   const mine = stored.find(
     (each) => each.kind === "valid" && each.record.conversation_id === conversationId,
@@ -76,16 +70,12 @@ export function saveSteerRecord(
   environmentId: string,
   record: SteerRecord,
 ): string {
-  const key = steerRecordKey(environmentId, record.command_id);
-
-  storage.setItem(key, JSON.stringify(record));
-
-  return key;
+  return keyOrThrow(steers.save(storage, steerRecordKey(environmentId, record.command_id), record));
 }
 
 /* exact keys only: other tabs keep theirs */
 export function settleSteerRecord(storage: StorageLike, commandId: string): void {
-  keysWithPrefix(storage, PREFIX)
-    .filter((key) => key.endsWith(`:${commandId}`))
-    .forEach((key) => storage.removeItem(key));
+  for (const key of steers.keys(storage).filter((each) => each.endsWith(`:${commandId}`))) {
+    throwIfFailed(steers.remove(storage, key));
+  }
 }

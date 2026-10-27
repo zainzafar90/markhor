@@ -1,3 +1,5 @@
+import { createSubscribers } from "../state/store-subscribers.ts";
+
 /* an edit typed into a queued row, kept outside the row: another tab can unmount the row */
 export type HeldEdit =
   | { kind: "unsent"; text: string }
@@ -18,7 +20,7 @@ export type SendNowHold = {
 
 export function createSendNowHold(): SendNowHold {
   const held = new Map<string, HeldEdit>();
-  const listeners = new Set<() => void>();
+  const subscribers = createSubscribers();
 
   function put(commandId: string, next: HeldEdit | undefined): void {
     if (next === undefined) {
@@ -27,18 +29,12 @@ export function createSendNowHold(): SendNowHold {
       held.set(commandId, next);
     }
 
-    for (const listener of listeners) {
-      listener();
-    }
+    subscribers.notify();
   }
 
   return {
     read: (commandId) => held.get(commandId),
-    subscribe(listener) {
-      listeners.add(listener);
-
-      return () => listeners.delete(listener);
-    },
+    subscribe: subscribers.subscribe,
     track(commandId, edit) {
       const current = held.get(commandId);
 
