@@ -8,6 +8,7 @@ use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_controls::CONTROLS_DDL;
+use crate::store::schema_fence::FENCE_DDL;
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::HANDOFF_DDL;
 use crate::store::schema_harness::ACP_AGENT_DDL;
@@ -27,6 +28,7 @@ use crate::store::schema_schedule_operation::SCHEDULE_OPERATION_DDL;
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
+use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
@@ -80,6 +82,8 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         TRANSFER_DDL,
         SCHEDULE_OPERATION_DDL,
         PR_DRAFT_REVISION_DDL,
+        SHARED_OWNER_DDL,
+        FENCE_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

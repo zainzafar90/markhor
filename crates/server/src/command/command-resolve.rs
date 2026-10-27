@@ -11,6 +11,7 @@ use crate::command::receipt::parse_uuid;
 use crate::command::status::{parse_status, set_status};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
+use crate::queue::retire::retire_for_unknown_steer;
 use crate::queue::state::{COMMAND_RESOLVED, resume_queue};
 use crate::store::handle::Store;
 use crate::transfer::moves::refuse_if_leaving;
@@ -66,6 +67,7 @@ pub async fn resolve_command(
 
                 let at = now(tx)?;
 
+                retire_for_unknown_steer(tx, conversation_id, command_id)?;
                 set_status(tx, command_id, next)?;
                 tx.execute(
                     "UPDATE command_states SET resolution = ?2 WHERE command_id = ?1",

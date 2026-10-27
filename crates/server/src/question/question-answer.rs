@@ -1,12 +1,15 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use rusqlite::{Connection, OptionalExtension, params};
+use tokio::sync::oneshot;
 use zenro_contract::adapter::QuestionAnswer;
 use zenro_contract::ids::QuestionId;
 use zenro_contract::question::{
     AgentQuestion, AnswerItem, QuestionAnswerBody, QuestionReply, QuestionStatus,
 };
 
+use crate::dispatch::active_run_delivery::{Job, Settlement};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -26,20 +29,46 @@ enum Resolution {
     Replayed(QuestionStatus),
 }
 
-/* commit first; then tell the adapter */
+/* commit first; the answer queues in commit order, behind earlier steers */
 pub async fn answer_question(
     store: &Store,
-    active_runs: &ActiveRuns,
+    active_runs: &Arc<ActiveRuns>,
     question_id: QuestionId,
     body: QuestionAnswerBody,
 ) -> Result<QuestionReply, OpError> {
     let meta = store.meta();
+    let (ack, acked) = oneshot::channel();
+    let settlement = Arc::new(Settlement::default());
+    let owned = settlement.clone();
+    let runs = active_runs.clone();
     let resolution = store
-        .write(move |tx| resolve(tx, meta, question_id, &body))
+        .write_then(
+            move |tx| resolve(tx, meta, question_id, &body),
+            move |resolution: &Resolution| {
+                if let Resolution::Answered(scope, status) = resolution {
+                    let answer = QuestionAnswer {
+                        native_id: scope.native_id.clone(),
+                        answers: scope.answers.clone(),
+                        skipped: *status == QuestionStatus::Skipped,
+                    };
+
+                    runs.deliver(
+                        scope.run_id,
+                        Job::Answer {
+                            answer,
+                            ack,
+                            settlement: owned,
+                        },
+                    );
+                }
+            },
+        )
         .await?;
     let status = match resolution {
         Resolution::Replayed(status) => status,
-        Resolution::Answered(scope, status) => deliver(store, active_runs, scope, status).await?,
+        Resolution::Answered(scope, status) => {
+            expire_unless_taken(store, scope, status, (acked, settlement)).await?
+        }
     };
 
     Ok(QuestionReply {
@@ -111,33 +140,28 @@ fn read_question(
     )))
 }
 
-async fn deliver(
+async fn expire_unless_taken(
     store: &Store,
-    active_runs: &ActiveRuns,
     scope: QuestionScope,
     status: QuestionStatus,
+    (acked, settlement): (oneshot::Receiver<()>, Arc<Settlement>),
 ) -> Result<QuestionStatus, OpError> {
-    let message = QuestionAnswer {
-        native_id: scope.native_id.clone(),
-        answers: scope.answers.clone(),
-        skipped: status == QuestionStatus::Skipped,
-    };
-    let delivered = match active_runs.answers(scope.run_id) {
-        Some(sender) => matches!(
-            tokio::time::timeout(DELIVERY_TIMEOUT, sender.send(message)).await,
-            Ok(Ok(()))
-        ),
-        None => false,
-    };
+    if matches!(
+        tokio::time::timeout(DELIVERY_TIMEOUT, acked).await,
+        Ok(Ok(()))
+    ) {
+        return Ok(status);
+    }
 
-    if delivered {
+    /* the worker holds it: it will be sent, so it is not expired */
+    if !settlement.expire() {
         return Ok(status);
     }
 
     tracing::warn!(
         question_id = %scope.question_id,
         run_id = %scope.run_id,
-        "adapter gone before the answer reached it; expiring"
+        "the answer did not reach the agent in time; expiring"
     );
 
     let meta = store.meta();

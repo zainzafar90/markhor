@@ -2,6 +2,7 @@ use rusqlite::Connection;
 
 /* v41: runs have no operation id and one run per task second */
 pub fn undo_v42(conn: &Connection) {
+    crate::support::schema_undo_shared_owner::undo_v43(conn);
     conn.execute_batch(
         "DROP TABLE pr_draft_clock;
          ALTER TABLE pr_drafts DROP COLUMN revision;

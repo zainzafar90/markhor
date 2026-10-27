@@ -124,6 +124,8 @@ pub mod schema_undo_schedule;
 pub mod schema_undo_schedule_operation;
 #[path = "test-schema-undo-shared.rs"]
 pub mod schema_undo_shared;
+#[path = "test-schema-undo-shared-owner.rs"]
+pub mod schema_undo_shared_owner;
 #[path = "test-schema-undo-stash-restores.rs"]
 pub mod schema_undo_stash_restores;
 #[path = "test-schema-undo-terminal.rs"]

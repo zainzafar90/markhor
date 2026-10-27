@@ -19,7 +19,9 @@ use crate::command::wake::{Wake, wake};
 use crate::history::block_write::move_block_to_end;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
-use crate::queue::edit::{QueuedCommand, apply_edit, load_queued, require_queued};
+use crate::queue::edit::{
+    QueuedCommand, apply_edit, load_queued, require_queued, require_same_text,
+};
 use crate::store::open::EnvironmentMeta;
 
 /* Send now: one write, or nothing changes */
@@ -65,6 +67,8 @@ fn promote(
     let queued = load_queued(tx, command_id)?;
 
     if already_steering(tx, &queued, command_id, body.expected_run_id)? {
+        require_same_text(&queued, &body.text)?;
+
         return Ok(Wake::Nothing);
     }
 

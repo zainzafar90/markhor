@@ -6,11 +6,15 @@ import { MessageAttachments } from "../attachments/message-attachments.tsx";
 import type { Block } from "../contract/block-contract.ts";
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import { isSendNowEvent } from "../steer/queued-send-now.ts";
+import { sendNowHold } from "../steer/send-now-hold.ts";
+import { useHeldEdit } from "../steer/use-held-edit.ts";
 import { SendNowButton } from "../steer/send-now-button.tsx";
 import { useQueuedSteer } from "../steer/use-queued-steer.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import "../styles/queued-message.css";
 import { moveTarget, useQueueOrder } from "./queue-order.ts";
+import { QueuedActions } from "./queued-actions.tsx";
+import { QueuedEditForm } from "./queued-edit-form.tsx";
 
 type UserBlock = Extract<Block, { kind: "user_text" }>;
 
@@ -35,6 +39,7 @@ export function QueuedMessage(props: {
   const up = moveTarget(order, props.commandId, -1);
   const down = moveTarget(order, props.commandId, 1);
   const queuedSteer = useQueuedSteer(props.store, props.block, draft ?? props.block.text);
+  const mounted = useHeldEdit(props.commandId, draft, props.block.text);
 
   async function run(call: () => Promise<ApiResult<unknown>>, onDone?: () => void) {
     setAction({ kind: "working" });
@@ -52,9 +57,20 @@ export function QueuedMessage(props: {
 
   /* the row leaves only once the steer is stored */
   async function steer(): Promise<void> {
+    const text = draft ?? props.block.text;
+
     setAction({ kind: "working" });
+    sendNowHold.sending(props.commandId, text);
 
     const outcome = await queuedSteer.steer();
+
+    sendNowHold.settle(props.commandId, text, outcome);
+
+    /* a row still here shows its own failure; a gone one leaves the note */
+    if (!outcome.ok && mounted.current) {
+      sendNowHold.dismiss(props.commandId);
+      sendNowHold.track(props.commandId, text === props.block.text ? null : text);
+    }
 
     setAction(outcome.ok ? { kind: "idle" } : { kind: "failed", message: outcome.message });
   }
@@ -120,69 +136,27 @@ export function QueuedMessage(props: {
           {props.block.text}
         </div>
       ) : (
-        <form className="queued-edit" onSubmit={save}>
-          <textarea
-            className="queued-edit-input"
-            aria-label="Edit queued message"
-            value={draft}
-            autoFocus
-            onFocus={(event) => event.currentTarget.select()}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={onKeyDown}
-          />
-          <div className="queued-edit-bar">
-            <button type="button" className="button small quiet" onClick={() => setDraft(null)}>
-              Cancel
-            </button>
-            <button type="submit" className="button small primary" disabled={busy}>
-              Save
-            </button>
-          </div>
-        </form>
+        <QueuedEditForm
+          draft={draft}
+          busy={busy}
+          onChange={setDraft}
+          onCancel={() => setDraft(null)}
+          onSave={save}
+          onKeyDown={onKeyDown}
+        />
       )}
       <SendNowButton state={queuedSteer.state} busy={busy} onSend={() => void steer()} />
       <div className="message-meta">
         <span className="status-chip chip-queued">Queued</span>
       </div>
       {draft === null && (
-        <div className="message-actions">
-          <button
-            type="button"
-            className="button small"
-            disabled={busy}
-            onClick={() => setDraft(props.block.text)}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className="button small"
-            aria-label="Move up"
-            disabled={busy || !up}
-            onClick={() => move(up)}
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            className="button small"
-            aria-label="Move down"
-            disabled={busy || !down}
-            onClick={() => move(down)}
-          >
-            ↓
-          </button>
-          <button
-            type="button"
-            className="button small quiet"
-            disabled={busy}
-            onClick={() =>
-              void run(() => api.resolveCommand(props.commandId, { action: "cancel" }))
-            }
-          >
-            Remove
-          </button>
-        </div>
+        <QueuedActions
+          busy={busy}
+          onEdit={() => setDraft(props.block.text)}
+          onUp={up ? () => move(up) : null}
+          onDown={down ? () => move(down) : null}
+          onRemove={() => void run(() => api.resolveCommand(props.commandId, { action: "cancel" }))}
+        />
       )}
       {action.kind === "failed" && (
         <p className="message-error" role="alert">

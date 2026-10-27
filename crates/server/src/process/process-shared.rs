@@ -3,7 +3,7 @@ use zenro_contract::harness::Harness;
 
 use crate::op_error::OpError;
 
-/* one per key; a new owner replaces it */
+/* one row per process, never replaced */
 pub fn record_shared(
     conn: &Connection,
     key: &str,
@@ -11,8 +11,8 @@ pub fn record_shared(
     start_marker: &str,
 ) -> Result<(), OpError> {
     conn.execute(
-        "INSERT OR REPLACE INTO shared_processes (harness, process_group, start_marker)
-         VALUES (?1, ?2, ?3)",
+        "INSERT INTO shared_processes (harness, process_group, start_marker)
+         VALUES (?1, ?2, ?3) ON CONFLICT (process_group, start_marker) DO NOTHING",
         params![key, process_group, start_marker],
     )?;
 
@@ -26,7 +26,7 @@ pub fn update_key(harness: Harness) -> String {
 
 pub fn shared_groups(conn: &Connection) -> Result<Vec<(String, u32, String)>, OpError> {
     let mut statement = conn.prepare(
-        "SELECT harness, process_group, start_marker FROM shared_processes ORDER BY harness",
+        "SELECT harness, process_group, start_marker FROM shared_processes ORDER BY harness, process_group",
     )?;
     let rows = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
 
