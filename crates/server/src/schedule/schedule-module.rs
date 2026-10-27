@@ -20,6 +20,8 @@ pub mod ops;
 pub mod reads;
 #[path = "schedule-resume.rs"]
 pub mod resume;
+#[path = "schedule-run-now.rs"]
+pub mod run_now;
 #[path = "schedule-run-row.rs"]
 pub mod run_row;
 #[path = "schedule-send.rs"]
@@ -41,6 +43,9 @@ mod history_tests;
 #[cfg(test)]
 #[path = "schedule-rules-tests.rs"]
 mod rules_tests;
+#[cfg(test)]
+#[path = "schedule-run-now-tests.rs"]
+mod run_now_tests;
 #[cfg(test)]
 #[path = "schedule-test-rig.rs"]
 pub mod test_rig;

@@ -11,6 +11,9 @@ use crate::schedule::run_row::{RunRow, prune_runs, run_at, run_of_operation};
 use crate::schedule::task_row::{TaskRow, find_task};
 use crate::schedule::verdict::{Verdict, insert_run, verdict_for};
 
+/* clicks in one second that can each hold a run */
+const MANUAL_SLOTS: u32 = 120;
+
 #[derive(Clone)]
 pub struct Claim {
     pub task: TaskRow,
@@ -43,7 +46,7 @@ fn finish_claim(
         _ => None,
     };
 
-    prune_runs(conn, task.task_id)?;
+    prune_runs(conn, task.task_id, now)?;
 
     Ok(Some(Claim {
         task: task.clone(),
@@ -123,7 +126,7 @@ pub fn claim_timer(
     finish_claim(conn, &task, due, now, verdict, None)
 }
 
-/* the same operation, or a same-second repeat, replays; never resends */
+/* a retry of the same operation replays; another operation never aliases it */
 pub fn claim_manual(
     conn: &Connection,
     task_id: ScheduleTaskId,
@@ -141,15 +144,22 @@ pub fn claim_manual(
     }
 
     let verdict = verdict_for(conn, &task, now)?;
+    let mut due = now;
 
-    if let Some(claim) = finish_claim(conn, &task, now, now, verdict, Some(operation))? {
-        return Ok(claim);
+    /* the second is taken by a timer or another click: take the next */
+    for _ in 0..MANUAL_SLOTS {
+        let verdict = verdict.clone();
+
+        if let Some(claim) = finish_claim(conn, &task, due, now, verdict, Some(operation))? {
+            return Ok(claim);
+        }
+
+        due += 1;
     }
 
-    let run = run_at(conn, task_id, now)?
-        .ok_or_else(|| OpError::Persistence("replayed run vanished".to_owned()))?;
-
-    Ok(replayed(task, run))
+    Err(OpError::Persistence(
+        "no free second for a manual run".to_owned(),
+    ))
 }
 
 fn replayed(task: TaskRow, run: RunRow) -> Claim {
