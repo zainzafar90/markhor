@@ -159,3 +159,17 @@ test("an offline peer behind the hub keeps the send waiting on the same id", asy
   assert.equal(new Set(api.calls.map((call) => JSON.stringify(call))).size, 1);
   assert.equal(onlyState(outbox), "accepted");
 });
+
+test("a caller-chosen id still in flight is not posted a second time", async () => {
+  const api = scriptedApi([() => UNKNOWN, (body) => accepted(body, true)]);
+  const { outbox } = setup(api);
+  const id = "01920000-0000-7000-8000-0000000000aa";
+
+  outbox.send(CONVERSATION, "hello", ENVIRONMENT, null, undefined, id);
+  await settle();
+  outbox.send(CONVERSATION, "hello", ENVIRONMENT, null, undefined, id);
+  await settle();
+
+  assert.equal(api.calls.length, 1);
+  assert.equal(api.calls[0]?.command_id, id);
+});

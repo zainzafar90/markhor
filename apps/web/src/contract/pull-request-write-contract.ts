@@ -31,7 +31,13 @@ export type PrWrite =
   | { kind: "open"; open: boolean };
 
 /* a moved head is pr_head_moved */
-export type PrWriteRequest = { number: number; head: string; write: PrWrite };
+/* draft_revision: the saved draft this send is made of; only it is dropped */
+export type PrWriteRequest = {
+  number: number;
+  head: string;
+  write: PrWrite;
+  draft_revision?: number;
+};
 
 /* head: the host's head after the write */
 export type PrWriteReply = {

@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
 
+import type { ApiResult } from "../api/zenro-api.ts";
 import { ModalDialog } from "../shell/modal-dialog.tsx";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { RewindRequest } from "../contract/rewind-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import type { Choice } from "./rewind-choices.ts";
 import { REWIND_COPY, type RewindCopy } from "./rewind-copy.ts";
@@ -61,11 +63,13 @@ export function RewindDialog(props: {
   copy?: RewindCopy;
   prepared?: PreparedRewind;
   onRewound?(reply: RewindReply): void;
+  rewind?(request: RewindRequest): Promise<ApiResult<RewindReply>>;
 }): ReactElement {
   const copy = props.copy ?? REWIND_COPY;
   const state = useRewindDialog(props.store, props.blockId, props.onClose, {
     prepared: props.prepared,
     onRewound: props.onRewound,
+    rewind: props.rewind,
   });
   const { preview, choices } = state;
   const working = state.submit.kind === "working";

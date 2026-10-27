@@ -50,6 +50,8 @@ pub mod schema_limits;
 pub mod schema_marks;
 #[path = "store-schema-merge-methods.rs"]
 pub mod schema_merge_methods;
+#[path = "store-schema-pr-draft-revision.rs"]
+pub mod schema_pr_draft_revision;
 #[path = "store-schema-pr-drafts.rs"]
 pub mod schema_pr_drafts;
 #[path = "store-schema-push.rs"]
@@ -62,6 +64,8 @@ pub mod schema_rewinds;
 pub mod schema_runs;
 #[path = "store-schema-schedule.rs"]
 pub mod schema_schedule;
+#[path = "store-schema-schedule-operation.rs"]
+pub mod schema_schedule_operation;
 #[path = "store-schema-scripts.rs"]
 pub mod schema_scripts;
 #[path = "store-schema-settings.rs"]

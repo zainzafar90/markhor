@@ -1,5 +1,6 @@
 use rusqlite::Connection;
 use zenro_contract::agent_controls::PermissionMode;
+use zenro_contract::harness::Harness;
 use zenro_contract::schedule_plan::ScheduleTarget;
 use zenro_contract::write::ConversationMode;
 
@@ -42,6 +43,30 @@ impl Skip {
     }
 }
 
+/* only the agent's own start may run unattended in full access */
+pub fn over_unattended_cap(harness: Harness, mode: PermissionMode) -> bool {
+    mode == PermissionMode::FullAccess
+        && agent_controls(harness).native_mode != PermissionMode::FullAccess
+}
+
+/* checked again when dispatch claims the command */
+pub fn scheduled_over_cap(
+    conn: &Connection,
+    command_id: &str,
+    harness: Harness,
+    mode: PermissionMode,
+) -> Result<bool, OpError> {
+    if !over_unattended_cap(harness, mode) {
+        return Ok(false);
+    }
+
+    exists(
+        conn,
+        "SELECT 1 FROM schedule_runs WHERE command_id = ?1",
+        [command_id],
+    )
+}
+
 pub fn check_guards(conn: &Connection, task: &TaskRow, now: i64) -> Result<Option<Skip>, OpError> {
     let open = exists(
         conn,
@@ -66,9 +91,7 @@ pub fn check_guards(conn: &Connection, task: &TaskRow, now: i64) -> Result<Optio
             return Ok(Some(Skip::MovedOn));
         }
 
-        if mode == PermissionMode::FullAccess
-            && agent_controls(chat_harness).native_mode != PermissionMode::FullAccess
-        {
+        if over_unattended_cap(chat_harness, mode) {
             return Ok(Some(Skip::FullAccessChat));
         }
 

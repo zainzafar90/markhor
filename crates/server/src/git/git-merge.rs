@@ -17,6 +17,7 @@ use crate::git::progress::phase;
 use crate::git::reply::{action_reply, queued, with_pr};
 use crate::git::repo::current_branch;
 use crate::op_error::OpError;
+use crate::pull_request::repo::resolve_repo;
 use crate::pull_request::write_stop::require_head;
 use crate::store::handle::Store;
 use crate::worktree::row::{change_state, find_worktree};
@@ -27,7 +28,9 @@ pub async fn merge_options(store: &Store, id: ConversationId) -> Result<GitMerge
 
     require_gh(&dir).await?;
 
-    options_for(store, &dir).await
+    let repo = resolve_repo(&dir).await?;
+
+    options_for(store, &dir, &repo).await
 }
 
 /* the host merges, with a method the repo allows right now */
@@ -46,7 +49,8 @@ pub async fn merge_action(
 
     require_gh(&dir).await?;
 
-    let Some(target) = find_target(&dir, &branch).await? else {
+    let repo = resolve_repo(&dir).await?;
+    let Some(target) = find_target(&dir, &branch, &repo).await? else {
         return Err(no_pr_for_branch());
     };
 
@@ -71,9 +75,9 @@ pub async fn merge_action(
 
     require_head(&target.head, &body.head)?;
 
-    let repo = read_repo(&dir).await?;
-    let last = last_used(ctx.store, &repo.repo).await?;
-    let method = choose(&repo.allowed, body.method, last)?;
+    let methods = read_repo(&dir, &repo).await?;
+    let last = last_used(ctx.store, &methods.repo).await?;
+    let method = choose(&methods.allowed, body.method, last)?;
 
     if let Some(question) = checks_question(pr.checks) {
         require_confirmed(body.confirmed, question)?;
@@ -91,15 +95,17 @@ pub async fn merge_action(
                 flag(method),
                 "--match-head-commit",
                 &body.head,
+                "--repo",
+                &repo,
             ],
         )
         .await
     };
 
     phase(ctx.store, id, GitActionKind::Merge, GitPhase::Merge, merge).await?;
-    remember_method(ctx, &repo.repo, method).await;
+    remember_method(ctx, &methods.repo, method).await;
 
-    if !host_merged(&dir, &target.branch).await {
+    if !host_merged(&dir, &target.branch, &repo).await {
         return Ok(queued(reply(ctx, &chat, &branch, true, &pr)));
     }
 
@@ -109,8 +115,8 @@ pub async fn merge_action(
 }
 
 /* auto-merge and merge queues leave the PR open */
-async fn host_merged(dir: &std::path::Path, branch: &str) -> bool {
-    match find_target(dir, branch).await {
+async fn host_merged(dir: &std::path::Path, branch: &str, repo: &str) -> bool {
+    match find_target(dir, branch, repo).await {
         Ok(Some(target)) => target.summary.state == Some(PrState::Merged),
         Ok(None) => false,
         Err(error) => {

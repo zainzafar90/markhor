@@ -8,6 +8,11 @@ pub fn write_body(number: u64, head: &str, write: Value) -> Value {
     json!({ "number": number, "head": head, "write": write })
 }
 
+/* a send made of one saved draft revision */
+pub fn write_with_revision(number: u64, head: &str, write: Value, revision: u64) -> Value {
+    json!({ "number": number, "head": head, "write": write, "draft_revision": revision })
+}
+
 impl PrWorld {
     fn prs(&self, tail: &str) -> String {
         format!("/v1/projects/{}/prs{tail}", self.project())

@@ -14,19 +14,24 @@ fn number_of(number: u64) -> Result<i64, OpError> {
 
 fn rows(conn: &Connection, repo: &str, number: i64) -> Result<Vec<PrDraft>, OpError> {
     let mut statement = conn.prepare(
-        "SELECT updated_at, body FROM pr_drafts WHERE repo = ?1 AND number = ?2
+        "SELECT updated_at, revision, body FROM pr_drafts WHERE repo = ?1 AND number = ?2
          ORDER BY updated_at, kind, thread_id",
     )?;
     let found = statement.query_map(params![repo, number], |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, u64>(1)?,
+            row.get::<_, String>(2)?,
+        ))
     })?;
     let mut drafts = Vec::new();
 
     for each in found {
-        let (updated_at, body) = each?;
+        let (updated_at, revision, body) = each?;
 
         drafts.push(PrDraft {
             updated_at,
+            revision,
             draft: serde_json::from_str(&body)?,
         });
     }
@@ -82,12 +87,19 @@ pub async fn put_draft(
                 )));
             }
 
+            /* one clock for all drafts: a deleted row's revision is never handed out again */
+            tx.execute("UPDATE pr_draft_clock SET value = value + 1", [])?;
+
+            let revision: i64 =
+                tx.query_row("SELECT value FROM pr_draft_clock", [], |row| row.get(0))?;
+
             tx.execute(
-                "INSERT INTO pr_drafts (repo, number, kind, thread_id, updated_at, body)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                "INSERT INTO pr_drafts (repo, number, kind, thread_id, updated_at, body, revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
                  ON CONFLICT (repo, number, kind, thread_id)
-                 DO UPDATE SET updated_at = excluded.updated_at, body = excluded.body",
-                params![repo, number, kind, thread, now(tx)?, text],
+                 DO UPDATE SET updated_at = excluded.updated_at, body = excluded.body,
+                     revision = excluded.revision",
+                params![repo, number, kind, thread, now(tx)?, text, revision],
             )?;
 
             Ok(())
@@ -110,7 +122,7 @@ pub async fn discard_draft(
         .await
 }
 
-fn delete_draft(
+pub fn delete_draft(
     conn: &Connection,
     repo: &str,
     number: i64,

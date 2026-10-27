@@ -106,10 +106,18 @@ pub fn choose(
         .ok_or_else(|| OpError::invalid("this repo allows no merge method"))
 }
 
-pub async fn read_repo(dir: &Path) -> Result<RepoMethods, OpError> {
-    let out = step(Tool::Gh, dir, &["repo", "view", "--json", FIELDS]).await?;
+pub async fn read_repo(dir: &Path, repo: &str) -> Result<RepoMethods, OpError> {
+    let out = step(Tool::Gh, dir, &["repo", "view", repo, "--json", FIELDS]).await?;
+    let methods = parse_repo(&out.stdout)?;
 
-    parse_repo(&out.stdout)
+    if !methods.repo.eq_ignore_ascii_case(repo) {
+        return Err(OpError::rejected(
+            ErrorCode::GitFailed,
+            "gh answered for another repository",
+        ));
+    }
+
+    Ok(methods)
 }
 
 pub async fn last_used(store: &Store, repo: &str) -> Result<Option<MergeMethod>, OpError> {
@@ -145,8 +153,12 @@ pub async fn remember(store: &Store, repo: &str, method: MergeMethod) -> Result<
         .await
 }
 
-pub async fn options_for(store: &Store, dir: &Path) -> Result<GitMergeOptions, OpError> {
-    let repo = read_repo(dir).await?;
+pub async fn options_for(
+    store: &Store,
+    dir: &Path,
+    repo: &str,
+) -> Result<GitMergeOptions, OpError> {
+    let repo = read_repo(dir, repo).await?;
     let last = last_used(store, &repo.repo).await?;
     let default = choose(&repo.allowed, None, last)?;
 

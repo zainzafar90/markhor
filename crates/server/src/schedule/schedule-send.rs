@@ -17,7 +17,9 @@ use crate::journal::append::now as stamp_now;
 use crate::op_error::OpError;
 use crate::queue::state::{paused_reason, resume_queue};
 use crate::schedule::claim::Claim;
-use crate::schedule::ids::{run_command_id, run_conversation_id};
+use crate::schedule::ids::{
+    click_command_id, click_conversation_id, run_command_id, run_conversation_id,
+};
 use crate::schedule::notice::send_notice;
 use crate::schedule::settle::{fail_run, mark_queued};
 use crate::server_app::App;
@@ -78,7 +80,10 @@ async fn deliver(app: &Arc<App>, claim: &Claim) -> Result<(), OpError> {
         ScheduleTarget::Chat { conversation_id } => *conversation_id,
         ScheduleTarget::NewChat { .. } => make_chat(app, claim).await?,
     };
-    let command_id = run_command_id(task.task_id, claim.run.due_at);
+    let command_id = match claim.run.operation {
+        Some(operation) => click_command_id(task.task_id, operation),
+        None => run_command_id(task.task_id, claim.run.due_at),
+    };
     let body = text_command(command_id, CommandKind::QueueNext, task.prompt.clone());
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
@@ -116,7 +121,10 @@ async fn make_chat(app: &Arc<App>, claim: &Claim) -> Result<ConversationId, OpEr
     else {
         return Err(OpError::Persistence("task has no chat to make".to_owned()));
     };
-    let id = run_conversation_id(task.task_id, claim.run.due_at);
+    let id = match claim.run.operation {
+        Some(operation) => click_conversation_id(task.task_id, operation),
+        None => run_conversation_id(task.task_id, claim.run.due_at),
+    };
     let ctx = CreateContext {
         store: &app.store,
         data_dir: &app.data_dir,

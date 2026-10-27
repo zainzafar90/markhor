@@ -14,10 +14,15 @@ export function PrCommentForm(): ReactElement {
   const { scope, draft, writer, box } = usePrCompose({ kind: "comment", threadId: null });
 
   async function post(): Promise<void> {
-    const posted = await writer.send({ kind: "comment", body: box.text.trim() }, scope.head);
+    const mark = draft.mark();
+    const posted = await writer.send(
+      { kind: "comment", body: box.text.trim() },
+      scope.head,
+      draft.revision(),
+    );
 
     if (posted) {
-      await draft.discard();
+      await draft.afterSent(mark);
       writer.reset();
     }
   }
