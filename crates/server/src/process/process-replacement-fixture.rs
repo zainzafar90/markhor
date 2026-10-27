@@ -122,7 +122,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         .unwrap();
 
     let claim = store
-        .write(move |tx| claim_next(tx, conversation, RunId::new_v7()))
+        .write(move |tx| claim_next(tx, conversation, RunId::new_v7(), &[]))
         .await
         .unwrap()
         .unwrap();

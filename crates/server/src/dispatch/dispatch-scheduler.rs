@@ -79,10 +79,6 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
 
         let turn = ctx.agent_cli.admission_turn().await;
 
-        if ctx.agent_cli.is_updating(&chat.harness) {
-            continue;
-        }
-
         let run_id = RunId::new_v7();
         let interrupt = ctx.active_runs.register(run_id);
         let claim = claim_command(ctx, conversation_id, run_id);
