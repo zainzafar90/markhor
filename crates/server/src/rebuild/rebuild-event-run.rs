@@ -1,5 +1,5 @@
 use rusqlite::Connection;
-use zenro_contract::event::{Event, RunEndStatus};
+use zenro_contract::event::Event;
 
 use crate::handoff::start::{on_run_settled, run_delivered};
 use crate::op_error::OpError;
@@ -41,12 +41,10 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
             error,
             reason,
         } => {
-            let completed = status == RunEndStatus::Completed;
-
             set_command(conn, row, ended_status(status), None)?;
             end_block(conn, row, status, error, reason)?;
 
-            let delivered = run_delivered(conn, row.run()?, completed)?;
+            let delivered = run_delivered(conn, row.run()?, row.command()?)?;
 
             on_run_settled(conn, row.conversation_id, delivered)
         }

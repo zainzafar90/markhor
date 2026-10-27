@@ -1,5 +1,5 @@
 use rusqlite::{Connection, params};
-use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
+use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 
 use crate::handoff::sessions::{record_seen, record_started};
 use crate::op_error::OpError;
@@ -34,15 +34,12 @@ fn abandon_cut_owner(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
 }
 
 /* the agent answered, so it received the prompt and any brief with it */
-pub fn run_delivered(conn: &Connection, run: RunId, completed: bool) -> Result<bool, OpError> {
-    if completed {
-        return Ok(true);
-    }
-
+pub fn run_delivered(conn: &Connection, run: RunId, command: CommandId) -> Result<bool, OpError> {
     Ok(conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM blocks WHERE run_id = ?1 AND kind IN
-            ('assistant_text', 'reasoning', 'tool', 'approval', 'question'))",
-        params![run.to_string()],
+        "SELECT EXISTS (SELECT 1 FROM command_states WHERE command_id = ?2 AND status = 'completed')
+            OR EXISTS (SELECT 1 FROM blocks WHERE run_id = ?1 AND kind IN
+                ('assistant_text', 'reasoning', 'tool', 'approval', 'question'))",
+        params![run.to_string(), command.to_string()],
         |row| row.get(0),
     )?)
 }

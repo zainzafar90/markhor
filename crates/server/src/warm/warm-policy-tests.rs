@@ -1,6 +1,5 @@
 use std::time::{Duration, Instant};
 
-use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::agent_controls::{PermissionMode, PlanMode, TurnControls};
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::harness::Harness;
@@ -9,7 +8,7 @@ use zenro_contract::warm::{WarmCap, WarmChatsSettings};
 
 use super::*;
 
-fn request() -> TurnRequest {
+pub(super) fn request() -> TurnRequest {
     TurnRequest {
         run_id: RunId::new_v7(),
         conversation_id: ConversationId::new_v7(),
@@ -32,7 +31,7 @@ fn request() -> TurnRequest {
     }
 }
 
-fn entry(fingerprint: WarmFingerprint) -> WarmEntry {
+pub(super) fn entry(fingerprint: WarmFingerprint) -> WarmEntry {
     WarmEntry {
         fingerprint,
         parked_at: Instant::now(),
@@ -142,26 +141,6 @@ fn a_launch_setting_change_never_reuses_the_agent() {
 
     for changed in [cwd, permission, plan] {
         let next = WarmFingerprint::of(Harness::Claude, &changed);
-
-        assert!(!can_reuse(Some(&warm), &next, true), "{changed:?}");
-    }
-}
-
-#[test]
-fn another_acp_agent_or_a_fresh_session_never_reuses_the_agent() {
-    let mut base = request();
-
-    base.spawn.acp_agent = AcpAgentId::parse("hermes").ok();
-
-    let warm = entry(WarmFingerprint::of(Harness::Acp, &base));
-    let mut other_agent = base.clone();
-    let mut fresh = base.clone();
-
-    other_agent.spawn.acp_agent = AcpAgentId::parse("gemini").ok();
-    fresh.native_session_id = NativeSessionId("another".into());
-
-    for changed in [other_agent, fresh] {
-        let next = WarmFingerprint::of(Harness::Acp, &changed);
 
         assert!(!can_reuse(Some(&warm), &next, true), "{changed:?}");
     }
