@@ -12,6 +12,8 @@ export type ResendDeps = {
   chat: string;
   newestUserOrdinal(): number;
   onUnauthorized(): void;
+  /* Cancel was pressed: stop before any rewind */
+  cancelled(): boolean;
   /* id: the rewind command whose record carries the text */
   finish(text: string, id: string): ResendOutcome;
 };
@@ -19,7 +21,8 @@ export type ResendDeps = {
 export type ResendStart =
   | { kind: "confirm"; prepared: PreparedRewind }
   | { kind: "done"; outcome: ResendOutcome }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: string }
+  | { kind: "cancelled" };
 
 export async function startResend(
   deps: ResendDeps,
@@ -29,6 +32,10 @@ export async function startResend(
 ): Promise<ResendStart> {
   const expected = deps.newestUserOrdinal();
   const shown = await deps.api.previewRewind(deps.chat, blockId);
+
+  if (deps.cancelled()) {
+    return { kind: "cancelled" };
+  }
 
   if (shown.kind !== "ok") {
     return { kind: "failed", message: failureMessage(shown, deps.onUnauthorized) };

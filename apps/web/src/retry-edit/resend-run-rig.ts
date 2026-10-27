@@ -51,6 +51,7 @@ export function rig(options: {
   seen?: number[];
   ids?: string[];
   during?: Array<readonly Unsent[]>;
+  cancelled?: () => boolean;
 }): Rig {
   const calls: string[] = [];
   const sent: string[] = [];
@@ -74,6 +75,7 @@ export function rig(options: {
     chat: "c1",
     newestUserOrdinal: () => 7,
     onUnauthorized: () => assert.fail("unexpected 401"),
+    cancelled: options.cancelled ?? (() => false),
     finish: (text, id) =>
       finishResend(
         {

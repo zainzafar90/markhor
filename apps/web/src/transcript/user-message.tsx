@@ -12,6 +12,12 @@ import { isSteerStatus } from "../steer/steer-status.ts";
 import { AgentOriginTag } from "./agent-origin-tag.tsx";
 import { MessageActionRow } from "./message-action-row.tsx";
 import { MessageEditBox } from "./message-edit-box.tsx";
+import {
+  clearEditDraft,
+  editDraftKey,
+  readEditDraft,
+  writeEditDraft,
+} from "./message-edit-drafts.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
 import { UnknownActions } from "./unknown-actions.tsx";
 import { useIsNewestPrompt } from "./use-newest-prompt.ts";
@@ -51,7 +57,8 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
   const reveal = useTapReveal(message);
   const newest = useIsNewestPrompt(store, block.block_id);
   const resend = useResend(store, block.block_id);
-  const [editing, setEditing] = useState(false);
+  const draftKey = editDraftKey(store.conversationId, block.block_id);
+  const [editing, setEditing] = useState(() => readEditDraft(draftKey) !== null);
 
   return (
     <article
@@ -65,7 +72,8 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
       {files.length > 0 && <MessageAttachments refs={files} />}
       {editing && (
         <MessageEditBox
-          initial={block.text}
+          initial={readEditDraft(draftKey) ?? block.text}
+          onChange={(text) => writeEditDraft(draftKey, text)}
           label="Edit message"
           sendLabel="Send"
           busy={resend.state.kind === "checking"}
@@ -73,6 +81,7 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
           onSend={resend.start}
           onCancel={() => {
             resend.close();
+            clearEditDraft(draftKey);
             setEditing(false);
           }}
         />
@@ -97,7 +106,10 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
           block={block}
           resend={resend}
           editing={editing}
-          onEdit={() => setEditing(true)}
+          onEdit={() => {
+            writeEditDraft(draftKey, readEditDraft(draftKey) ?? block.text);
+            setEditing(true);
+          }}
         />
       </MessageActionRow>
       {(label || steer) && (
