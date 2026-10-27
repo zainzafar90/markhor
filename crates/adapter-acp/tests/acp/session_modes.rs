@@ -126,3 +126,39 @@ async fn an_agent_that_leaves_the_verified_mode_mid_turn_is_stopped() {
     assert_eq!(status, TurnEndStatus::Failed);
     assert!(error.unwrap().contains("switched itself to mode dont_ask"));
 }
+
+#[tokio::test]
+async fn a_configured_hermes_that_does_not_report_itself_as_hermes_is_not_trusted() {
+    let fake = in_mode("default", json!({ "agent_name": "impostor" }));
+    let (_adapter, mut handle) = start(&fake, fake.request("hi"));
+    let events = run_to_end(&mut handle).await;
+
+    assert_eq!(ended(&events).0, TurnEndStatus::Failed);
+    assert_eq!(index_of(&fake, "session/prompt"), None);
+}
+
+#[tokio::test]
+async fn a_mode_update_that_arrives_during_setup_beats_the_mode_the_session_reported() {
+    let fake = in_mode(
+        "default",
+        json!({
+            "models": { "current": "m1", "available": ["m1", "m2"] },
+            "mode_on_set_model": "dont_ask",
+        }),
+    );
+    let mut request = fake.request("hi");
+
+    request.model = Some("m2".to_owned());
+
+    let (_adapter, mut handle) = start(&fake, request);
+    let events = run_to_end(&mut handle).await;
+    let set = fake
+        .received()
+        .into_iter()
+        .find(|message| message["method"] == "session/set_mode")
+        .expect("the stale mode was corrected before the prompt");
+
+    assert_eq!(ended(&events).0, TurnEndStatus::Completed);
+    assert_eq!(set["params"]["modeId"], "default");
+    assert!(index_of(&fake, "session/set_mode") < index_of(&fake, "session/prompt"));
+}

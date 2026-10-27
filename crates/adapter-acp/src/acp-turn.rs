@@ -94,7 +94,12 @@ async fn drive(
         Err(end) => return Some(end),
     };
     let opened = match open_session(conn, &caps, request, &timeouts).await {
-        Ok(opened) => opened,
+        Ok(opened) => {
+            /* a load replays old mode updates; only newer ones count */
+            conn.watch.forget_mode();
+
+            opened
+        }
         Err(OpenError::Auth) => {
             let text = sign_in_message(&spec.label, &spec.command, &caps.auth_methods);
 
@@ -125,7 +130,7 @@ async fn drive(
     }
 
     let ceiling = request.controls.permission_mode;
-    let held = match apply_mode(conn, spec, ceiling, &opened, &timeouts).await {
+    let held = match apply_mode(conn, (spec, &caps), ceiling, &opened, &timeouts).await {
         Ok(held) => held,
         Err(message) => return Some(TurnEnd::failed(message)),
     };

@@ -58,7 +58,6 @@ impl FakeAcp {
         let path = root.path().join("scenario.json");
 
         std::fs::write(&path, scenario.to_string()).unwrap();
-        std::os::unix::fs::symlink(agent_script(), root.path().join("hermes")).unwrap();
 
         Self {
             root,
@@ -68,10 +67,10 @@ impl FakeAcp {
         }
     }
 
-    /* named hermes, so its modes count as verified */
+    /* configured as hermes; the scenario says whether it also reports so */
     pub fn spec(&self) -> AcpAgentSpec {
         AcpAgentSpec {
-            command: self.root.path().join("hermes"),
+            id: AcpAgentId::parse("hermes").unwrap(),
             ..self.unverified_spec()
         }
     }

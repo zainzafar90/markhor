@@ -49,6 +49,8 @@ mod acp_tool;
 mod acp_turn;
 #[path = "acp-update.rs"]
 mod acp_update;
+#[path = "acp-watch.rs"]
+mod acp_watch;
 #[path = "acp-wire.rs"]
 mod acp_wire;
 

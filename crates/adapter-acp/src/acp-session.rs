@@ -14,7 +14,7 @@ const NO_RESTORE_TEXT: &str = "This agent can't resume; the earlier conversation
 const NOT_FOUND: i64 = -32002;
 
 /* the agent's own session modes, as it reports them */
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Modes {
     pub current: Option<String>,
     pub available: Vec<String>,
