@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   ONBOARDING_KEY,
   readRecord,
+  runMode,
   writeRecord,
   type RecordStorage,
 } from "./onboarding-record.ts";
@@ -78,4 +79,30 @@ test("storage that refuses a write says so, so the caller can keep the step in m
 
   assert.equal(writeRecord(full, { kind: "done" }), false);
   assert.equal(writeRecord(null, { kind: "done" }), false);
+});
+
+test("an old running record without a mode reads as legacy, so it is never taken for automatic setup", () => {
+  const record = readRecord(memory('{"v":1,"state":"running","step":"agents"}'));
+
+  assert.deepEqual(record, { kind: "running", step: "agents" });
+});
+
+test("an automatic run keeps its mark across a reload, so it differs from a legacy record", () => {
+  const storage = memory();
+
+  writeRecord(storage, { kind: "running", step: "agents", auto: true });
+  assert.deepEqual(readRecord(storage), { kind: "running", step: "agents", auto: true });
+});
+
+test("a rerun keeps its mark across a reload", () => {
+  const storage = memory();
+
+  writeRecord(storage, { kind: "running", step: "agents", rerun: true });
+  assert.deepEqual(readRecord(storage), { kind: "running", step: "agents", rerun: true });
+});
+
+test("moving through a legacy run keeps it unmarked, so a later chat cannot finish it silently", () => {
+  assert.deepEqual(runMode({ kind: "running", step: "agents" }), {});
+  assert.deepEqual(runMode({ kind: "running", step: "agents", rerun: true }), { rerun: true });
+  assert.deepEqual(runMode({ kind: "none" }), { auto: true });
 });

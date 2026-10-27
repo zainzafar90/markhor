@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useState, type ReactElement } from 
 import type { ConversationCreator } from "../conversations/use-conversation-creator.ts";
 import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
 import { chatFacts, gateDecision } from "./onboarding-gate.ts";
+import { isAutomatic } from "./onboarding-record.ts";
 import { projectsOf, firstChatIds } from "./onboarding-index.ts";
 import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
 
@@ -39,13 +40,22 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
   }, [force]);
 
   useEffect(() => {
-    const latest = onboardingStore.get();
-    const automatic = latest.kind === "none" || (latest.kind === "running" && !latest.rerun);
-
-    if (decision.kind === "finish-silently" && automatic) {
+    if (decision.kind === "finish-silently" && isAutomatic(onboardingStore.get())) {
       onboardingStore.save({ kind: "done" });
     }
   }, [decision.kind]);
+
+  if (decision.kind === "offer-resume") {
+    return (
+      <button
+        type="button"
+        className="button primary onboarding-resume"
+        onClick={() => onboardingStore.save({ kind: "running", step: decision.step, rerun: true })}
+      >
+        Resume setup
+      </button>
+    );
+  }
 
   if (decision.kind !== "show") {
     return null;

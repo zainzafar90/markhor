@@ -15,6 +15,7 @@ export type GateDecision =
   | { kind: "wait" }
   | { kind: "hidden" }
   | { kind: "show"; step: StepId }
+  | { kind: "offer-resume"; step: StepId }
   | { kind: "finish-silently" };
 
 export function chatFacts(
@@ -29,7 +30,7 @@ export function chatFacts(
   };
 }
 
-/* setup shows only on chat-less servers or rerun */
+/* a known chat ends automatic setup, whatever the queries say */
 export function gateDecision(input: GateInput): GateDecision {
   const { record, chats } = input;
 
@@ -41,11 +42,22 @@ export function gateDecision(input: GateInput): GateDecision {
     return { kind: "hidden" };
   }
 
-  const step = record.kind === "running" ? record.step : "welcome";
-
-  if (chats.current !== "ready" || !chats.settled) {
-    return record.kind === "running" ? { kind: "show", step } : { kind: "wait" };
+  if (chats.anyChats) {
+    return record.kind === "running" && record.auto !== true
+      ? { kind: "offer-resume", step: record.step }
+      : { kind: "finish-silently" };
   }
 
-  return chats.anyChats ? { kind: "finish-silently" } : { kind: "show", step };
+  const step = record.kind === "running" ? record.step : "welcome";
+
+  if (chats.current === "pending" || (record.kind === "none" && !chats.settled)) {
+    return { kind: "wait" };
+  }
+
+  /* unknown chats must not block the app */
+  if (chats.current === "failed" || !chats.settled) {
+    return record.kind === "running" ? { kind: "offer-resume", step } : { kind: "wait" };
+  }
+
+  return { kind: "show", step };
 }
