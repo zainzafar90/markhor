@@ -31,8 +31,6 @@ import {
 
 export type FindOptions = FindSource & { debounceMs: number };
 
-const NO_VIEWPORT = (): ViewportStart | null => null;
-
 export function createFindStore(
   conversationId: string,
   blocks: BlockIndex,
@@ -47,7 +45,7 @@ export function createFindStore(
   let token = 0;
   let recountQueued = false;
   let stopBlocks: (() => void) | null = null;
-  let viewportStart = NO_VIEWPORT;
+  let viewportStart = (): ViewportStart | null => null;
   const requests = createFindRequest(options, conversationId, (outcome) => {
     settle(serverOf(outcome), statusOf(outcome));
   });
@@ -108,8 +106,10 @@ export function createFindStore(
       return;
     }
 
-    publish({ query, cut, status: { kind: "searching", loaded: loadedTotal(blocks, pattern) } });
-    requests.start(query.trim(), settleMs(query, options.debounceMs));
+    publish({ query, cut, status: { kind: "searching", loaded: 0 } });
+    requests.start(query.trim(), settleMs(query, options.debounceMs), () => {
+      publish({ status: { kind: "searching", loaded: loadedTotal(blocks, pattern) } });
+    });
   }
 
   function reveal(index: number): void {
