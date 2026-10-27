@@ -10,6 +10,8 @@ use crate::server_app::App;
 use crate::transfer::files::{FileName, staged_path, write_at};
 use crate::transfer::inbox::{Inbox, read_inbox, set_state, status_of};
 use crate::transfer::inbox_blocks::stage_rows;
+use zenro_adapter_fake::Point;
+
 use crate::transfer::patch_apply::apply_sealed;
 use crate::transfer::source_lock::transfer_dir;
 use crate::transfer::validate::validate_page;
@@ -84,6 +86,20 @@ pub async fn put_file(
         ));
     }
 
+    /* the patch is staged under the lock an apply holds, then checked again */
+    let held = match (name, &inbox.folder) {
+        (FileName::Patch, Some(folder)) => Some(
+            app.folder_locks
+                .acquire_or_busy(&folder.path, APPLY_WAIT)
+                .await?,
+        ),
+        _ => None,
+    };
+
+    if held.is_some() {
+        open_inbox(app, tid).await?;
+    }
+
     write_at(staged_path(&app.data_dir, tid, name), offset, bytes).await
 }
 
@@ -129,7 +145,7 @@ async fn take_staged(app: &App, tid: TransferId) -> Result<Take, OpError> {
 pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
     let env = app.environment_id();
     let Take::Staged(first) = take_staged(app, tid).await? else {
-        return take_done(app, tid).await;
+        return app.store.read(move |conn| status_of(conn, env, tid)).await;
     };
 
     /* one apply at a time: a second waits here, then finds the inbox applied */
@@ -160,6 +176,8 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
 
         let scratch = transfer_dir(&app.data_dir, tid).join("apply-git");
 
+        app.barriers.reach(Point::AfterPatchSeal).await;
+
         apply_sealed(Path::new(&folder.path), &scratch, sealed).await?;
     }
 
@@ -175,10 +193,4 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
             status_of(tx, env, tid)
         })
         .await
-}
-
-async fn take_done(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
-    let env = app.environment_id();
-
-    app.store.read(move |conn| status_of(conn, env, tid)).await
 }
