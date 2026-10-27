@@ -148,6 +148,7 @@ export function MainContent(props: MainContentProps): ReactElement {
           onOpenTab={props.panel.openTab}
           onCloseTab={props.panel.closeTab}
           onClose={props.panel.close}
+          inert={props.inert}
         />
       )}
     </>
