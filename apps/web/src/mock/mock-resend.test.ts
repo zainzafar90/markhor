@@ -6,8 +6,10 @@ import { createAppSession, type AppSession } from "../app/app-session.ts";
 import { sendChatMessage } from "../composer/composer-send.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { finishResend } from "../retry-edit/resend-finish.ts";
+import { resendRewind } from "../retry-edit/resend-rewind.ts";
 import { startResend, type ResendDeps } from "../retry-edit/resend-run.ts";
 import { createUnsentStore } from "../retry-edit/resend-unsent-store.ts";
+import { NO_EXTRAS } from "../send/send-entry.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
@@ -86,11 +88,19 @@ async function chatWithTurns(count: number, inProject: boolean): Promise<Rig> {
   const unsent = createUnsentStore(memoryStorage());
   const deps: ResendDeps = {
     api,
+    rewind: resendRewind({ api, unsent }, chat),
     chat,
     newestUserOrdinal: store.blocks.newestUserOrdinal,
     onUnauthorized: () => assert.fail("unexpected 401"),
     finish: (text) =>
-      finishResend({ unsent, send: (body) => sendChatMessage(app, store, body) }, chat, text),
+      finishResend(
+        {
+          unsent,
+          send: (body, commandId) => sendChatMessage(app, store, body, null, NO_EXTRAS, commandId),
+        },
+        chat,
+        text,
+      ),
   };
 
   return { api, app, chat, store, prompts, deps, unsent };

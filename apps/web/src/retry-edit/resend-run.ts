@@ -3,10 +3,12 @@ import { failureMessage } from "../api/zenro-api.ts";
 import type { RewindApi } from "../rewind/rewind-api.ts";
 import type { PreparedRewind } from "../rewind/rewind-preview.ts";
 import type { ResendOutcome } from "./resend-finish.ts";
+import type { ResendRewind } from "./resend-rewind.ts";
 import { resendRoute } from "./resend-route.ts";
 
 export type ResendDeps = {
-  api: Pick<RewindApi, "previewRewind" | "rewind">;
+  api: Pick<RewindApi, "previewRewind">;
+  rewind: ResendRewind;
   chat: string;
   newestUserOrdinal(): number;
   onUnauthorized(): void;
@@ -41,11 +43,7 @@ export async function startResend(
     return { kind: "confirm", prepared: { preview: shown.value, expected } };
   }
 
-  const result = await deps.api.rewind(deps.chat, {
-    command_id: uuidV7(),
-    block_id: blockId,
-    expected,
-  });
+  const result = await deps.rewind({ command_id: uuidV7(), block_id: blockId, expected }, edited);
 
   if (result.kind !== "ok") {
     return { kind: "failed", message: failureMessage(result, deps.onUnauthorized) };

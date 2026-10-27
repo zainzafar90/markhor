@@ -57,7 +57,7 @@ test("a send that fails after the rewind keeps the text and says it was not sent
 
 test("the text is stored before the send so a crash cannot lose it", () => {
   const unsent = createUnsentStore(storage());
-  let heldWhenSending: string | undefined;
+  let heldWhenSending: string | null | undefined;
 
   finishResend(
     {
@@ -72,4 +72,41 @@ test("the text is stored before the send so a crash cannot lose it", () => {
   );
 
   assert.equal(heldWhenSending, "again");
+});
+
+test("sending again reuses the command id so the server cannot get the text twice", () => {
+  const unsent = createUnsentStore(storage());
+  const ids: string[] = [];
+  const deps = {
+    unsent,
+    send: (_text: string, commandId: string): ChatSendResult => {
+      ids.push(commandId);
+
+      return { kind: "failed", message: "Not sent: still connecting." };
+    },
+  };
+
+  finishResend(deps, "c1", "again");
+  finishResend(deps, "c1", "again");
+
+  assert.equal(ids.length, 2);
+  assert.equal(ids[0], ids[1]);
+});
+
+test("changed text is a new message with its own command id", () => {
+  const unsent = createUnsentStore(storage());
+  const ids: string[] = [];
+  const deps = {
+    unsent,
+    send: (_text: string, commandId: string): ChatSendResult => {
+      ids.push(commandId);
+
+      return { kind: "failed", message: "Not sent: still connecting." };
+    },
+  };
+
+  finishResend(deps, "c1", "again");
+  finishResend(deps, "c1", "again, reworded");
+
+  assert.notEqual(ids[0], ids[1]);
 });
