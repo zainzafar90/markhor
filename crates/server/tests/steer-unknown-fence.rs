@@ -11,7 +11,7 @@ use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId};
 
 use support::control::{resolve, resume};
-use support::flow::{command_status, send_new, wait_status};
+use support::flow::{command_status, journal, of_type, send_new, wait_status};
 use support::server::TestServer;
 use support::steer::{started_run, steer};
 
@@ -87,4 +87,23 @@ async fn an_unknown_steer_fences_the_session_until_the_user_resolves_it() {
     assert_eq!(starts.len(), 2);
     assert!(!starts[1].resume);
     assert_ne!(starts[1].native_session_id, starts[0].native_session_id);
+
+    /* the new session is told what happened before, and the user sees the restart */
+    assert!(
+        starts[1].text.contains("Earlier conversation in this chat"),
+        "{}",
+        starts[1].text
+    );
+    assert!(starts[1].text.contains("original"), "{}", starts[1].text);
+    assert!(starts[1].text.ends_with("behind"), "{}", starts[1].text);
+
+    let events = journal(&client).await;
+    let divider = of_type(&events, "run.handoff");
+
+    assert_eq!(divider.len(), 1);
+    assert!(matches!(
+        &divider[0].event,
+        zenro_contract::event::Event::RunHandoff(handoff)
+            if handoff.facts.switch_kind == zenro_contract::handoff::SwitchKind::Fresh
+    ));
 }
