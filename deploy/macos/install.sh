@@ -65,9 +65,10 @@ ts="$(command -v tailscale || true)"
 [[ -n "$ts" || ! -x "$ts_app" ]] || ts="$ts_app"
 
 if [[ "$tailscale_https" == true ]]; then
-  [[ -n "$bind" ]] || bind="127.0.0.1:$port"
   [[ -n "$ts" ]] || fail "--tailscale-https needs the Tailscale app or CLI"
   command -v jq >/dev/null || fail "--tailscale-https needs jq"
+  "$ts" serve status >/dev/null 2>&1 ||
+    fail "tailscale serve is unavailable; sign in to Tailscale and turn on HTTPS Certificates, then rerun (nothing was changed)"
 fi
 
 join_flag() {
@@ -94,6 +95,10 @@ if [[ -f "$env_file" ]]; then
   [[ -z "$harness_args" ]] || settings="$(set_line "$settings" ZENRO_HARNESS_ARGS "$harness_args")"
   [[ -z "$peer_args" ]] || settings="$(set_line "$settings" ZENRO_PEER_ARGS "$peer_args")"
 else
+  if [[ -z "$bind" && "$tailscale_https" == true ]]; then
+    bind="127.0.0.1:$port"
+  fi
+
   if [[ -z "$bind" && -n "$ts" ]]; then
     tailnet_ip="$("$ts" ip -4 2>/dev/null | head -n1 || true)"
     [[ -z "$tailnet_ip" ]] || bind="$tailnet_ip:$port"
