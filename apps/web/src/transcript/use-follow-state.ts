@@ -8,7 +8,7 @@ export type FollowControl = {
   unstick(): void;
   /* the scroller is held until the pointer is released */
   press(): void;
-  read(reading: ScrollReading): void;
+  read(reading: ScrollReading, stop: () => void): void;
   /* a size change reported: the scroll that came with it was layout */
   layoutChanged(): void;
 };
@@ -36,7 +36,7 @@ export function useFollowState(): FollowControl {
   }, []);
 
   const read = useCallback(
-    (reading: ScrollReading) => {
+    (reading: ScrollReading, stop: () => void) => {
       const wasStuck = state.current.stuck;
       const stuck = keepsFollowing(state.current, reading);
       /* the browser clamps scrollTop when layout shrinks, with no input */
@@ -45,10 +45,10 @@ export function useFollowState(): FollowControl {
       state.current = { stuck: stuck || maybeLayout, lastTop: reading.scrollTop };
 
       if (maybeLayout) {
-        deferred.defer(unstick);
+        deferred.defer(stop);
       }
     },
-    [deferred, unstick],
+    [deferred],
   );
 
   return { state, unstick, press, read, layoutChanged: deferred.cancel };

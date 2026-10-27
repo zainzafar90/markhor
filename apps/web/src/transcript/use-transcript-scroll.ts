@@ -93,6 +93,12 @@ export function useTranscriptScroll(
     },
   });
 
+  /* the library's end-chase would pull a reader back down */
+  const stop = useCallback(() => {
+    unstick();
+    virtualizer.cancelScroll();
+  }, [unstick, virtualizer]);
+
   const saveAnchor = useCallback(() => {
     const element = viewport.current;
     const first = virtualizer
@@ -122,7 +128,7 @@ export function useTranscriptScroll(
       return;
     }
 
-    read(element);
+    read(element, stop);
 
     /* the server page replaces the snapshot in place */
     if (phase.kind === "syncing") {
@@ -137,7 +143,7 @@ export function useTranscriptScroll(
     ) {
       loadOlder();
     }
-  }, [loadOlder, read, saveAnchor, store]);
+  }, [loadOlder, read, saveAnchor, stop, store]);
 
   /* keep the reading position when older pages prepend */
   useLayoutEffect(() => {
@@ -157,8 +163,8 @@ export function useTranscriptScroll(
     }
   }, [rows, virtualizer]);
 
-  const focus = useTranscriptFocus(store, rows, virtualizer, { unstick, reveal });
-  const intent = useScrollIntent(unstick, press);
+  const focus = useTranscriptFocus(store, rows, virtualizer, { unstick: stop, reveal });
+  const intent = useScrollIntent(stop, press);
 
   /* content outside the canvas, or a shorter viewport */
   useLayoutEffect(() => {
