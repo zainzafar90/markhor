@@ -125,10 +125,10 @@ async fn drive(
     }
 
     let ceiling = request.controls.permission_mode;
-
-    if let Err(message) = apply_mode(conn, ceiling, &opened, &timeouts).await {
-        return Some(TurnEnd::failed(message));
-    }
+    let held = match apply_mode(conn, spec, ceiling, &opened, &timeouts).await {
+        Ok(held) => held,
+        Err(message) => return Some(TurnEnd::failed(message)),
+    };
 
     let blocks = match prompt_blocks(request, &caps) {
         Ok(blocks) => blocks,
@@ -138,7 +138,7 @@ async fn drive(
     let (prompt_id, mut flushed) = conn.request_tracked("session/prompt", &params);
     let mode = request.controls.permission_mode;
     let session = (opened.session_id.as_str(), spec.label.as_str());
-    let mut prompt = Prompt::new(conn, events, channels, session, mode, timeouts);
+    let mut prompt = Prompt::new(conn, events, channels, session, mode, timeouts).enforcing(held);
     let result = prompt.run(prompt_id).await;
 
     match result {
