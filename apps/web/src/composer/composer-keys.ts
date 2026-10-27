@@ -92,6 +92,10 @@ function menuIntent(input: KeyInput, plain: boolean): KeyIntent {
     return "menu-close";
   }
 
+  if (input.key === "Enter" && !input.shift) {
+    return "menu-pick";
+  }
+
   if (!plain) {
     return "none";
   }
