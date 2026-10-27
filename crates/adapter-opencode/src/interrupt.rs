@@ -47,6 +47,11 @@ impl Driver {
             .map(|(id, form)| (id, form.session))
             .collect();
         let children: Vec<String> = self.normalizer.children.iter().cloned().collect();
+        let known: Vec<String> = children
+            .iter()
+            .cloned()
+            .chain([api.session.clone()])
+            .collect();
 
         let limit = self.timeouts.interrupt_grace;
 
@@ -73,7 +78,7 @@ impl Driver {
                 Err(error) => tracing::warn!(%error, "opencode interrupt failed"),
             }
 
-            let children = stop_children(api, children).await;
+            let children = stop_children(&api, children).await && no_stray(&api, &known).await;
 
             result.map(|parent| Stopped { parent, children })
         }));
@@ -104,8 +109,25 @@ async fn child_stopped(api: &SessionApi, child: &str, interrupted: bool) -> bool
         .is_ok_and(|running| !running)
 }
 
+/* OpenCode lists no children, so a busy session we never saw may be one created around the stop */
+async fn no_stray(api: &SessionApi, known: &[String]) -> bool {
+    match api.busy_beyond(known).await {
+        Ok(strays) if strays.is_empty() => true,
+        Ok(strays) => {
+            tracing::warn!(?strays, "opencode has busy sessions the stop did not cover");
+
+            false
+        }
+        Err(error) => {
+            tracing::warn!(%error, "could not check for sub-agents created around the stop");
+
+            false
+        }
+    }
+}
+
 /* background sub-agents outlive their parent's stop */
-async fn stop_children(api: SessionApi, children: Vec<String>) -> bool {
+async fn stop_children(api: &SessionApi, children: Vec<String>) -> bool {
     let mut stops = JoinSet::new();
     let mut stopped = true;
 
