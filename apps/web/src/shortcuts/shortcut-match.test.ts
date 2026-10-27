@@ -130,3 +130,21 @@ test("findAction skips an unassigned action and finds the others", () => {
   assert.equal(findAction(event({ key: "f", metaKey: true }), bindings), null);
   assert.equal(findAction(event({ key: "k", metaKey: true }), bindings), "palette.open");
 });
+
+test("an IME composition key never matches, even through its physical code", () => {
+  const composing = event({ key: "Process", code: "KeyN", metaKey: true, keyCode: 229 });
+
+  assert.equal(matchesCombo(composing, combo("Mod+N")), false);
+});
+
+test("AltGr typing a character never matches a Ctrl+Alt binding", () => {
+  const altGr = event({
+    key: "@",
+    code: "KeyQ",
+    ctrlKey: true,
+    altKey: true,
+    getModifierState: (name) => name === "AltGraph",
+  });
+
+  assert.equal(matchesCombo(altGr, combo("Ctrl+Alt+Q")), false);
+});
