@@ -12,7 +12,7 @@ const HIDDEN: readonly (readonly [number, number])[] = [
   [0xfeff, 0xfeff],
   [0xe0000, 0xe007f],
 ];
-const LINK = /https?:\/\/[^\s<>()[\]"'`]+/g;
+const LINK = /https?:\/\/[^\s<>()[\]"'`]+/gi;
 const TRAILING = /[.,;:!?]+$/;
 
 export const LINK_REMOVED = "[link removed]";
@@ -78,11 +78,11 @@ function hostOf(url: string): string | null {
   }
 }
 
-/* exact host match; anything else is dropped */
+/* hidden characters go first, or they can split a scheme */
 export function keepOwnLinks(text: string, prUrl: string): string {
   const own = hostOf(prUrl);
 
-  return text.replaceAll(LINK, (found) => {
+  return sanitize(text).replaceAll(LINK, (found) => {
     const trail = TRAILING.exec(found)?.[0] ?? "";
     const link = trail === "" ? found : found.slice(0, -trail.length);
     const host = hostOf(link);
