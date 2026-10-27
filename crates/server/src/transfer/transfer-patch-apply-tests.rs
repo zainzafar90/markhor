@@ -123,3 +123,40 @@ async fn a_filter_the_target_configured_never_runs_over_the_senders_script() {
         "one\ntwo\n"
     );
 }
+
+fn edit_of(path: &str) -> String {
+    format!(
+        "diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n\
+         -old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n"
+    )
+}
+
+#[tokio::test]
+async fn a_mode_less_edit_of_an_existing_link_is_refused() {
+    let repo = repo();
+    let link = repo.path().join("link");
+
+    std::os::unix::fs::symlink("old", &link).unwrap();
+
+    let refused = apply(repo.path(), &edit_of("link")).await.unwrap_err();
+
+    assert!(refused.to_string().contains("link"), "{refused}");
+    assert_eq!(std::fs::read_link(&link).unwrap().to_str(), Some("old"));
+}
+
+#[tokio::test]
+async fn small_edits_to_files_that_add_up_past_the_cap_are_refused_before_git_runs() {
+    let repo = repo();
+    let mut patch = String::new();
+
+    for name in ["big1", "big2", "big3"] {
+        let file = std::fs::File::create(repo.path().join(name)).unwrap();
+
+        file.set_len(100 * 1024 * 1024).unwrap();
+        patch.push_str(&edit_of(name));
+    }
+
+    let refused = apply(repo.path(), &patch).await.unwrap_err();
+
+    assert!(refused.to_string().contains("200 MiB"), "{refused}");
+}

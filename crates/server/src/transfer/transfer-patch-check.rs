@@ -2,8 +2,8 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::op_error::OpError;
 
-/* binary hunks deflate: their expanded size is bounded apart from the file */
-const MAX_EXPANDED_BYTES: u64 = 200 * 1024 * 1024;
+/* what one move may write: literals, the patch and every file it touches */
+pub const MAX_OUTPUT_BYTES: u64 = 200 * 1024 * 1024;
 const KIND_MASK: u32 = 0o170_000;
 const SYMLINK: u32 = 0o120_000;
 const GITLINK: u32 = 0o160_000;
@@ -37,7 +37,7 @@ fn literal_size(line: &[u8]) -> Option<u64> {
 }
 
 /* every line, so a header git reads cannot hide; extra matches only refuse */
-pub fn scan_patch(patch: &[u8]) -> Result<(), OpError> {
+pub fn scan_patch(patch: &[u8]) -> Result<u64, OpError> {
     let mut expanded = 0_u64;
 
     for line in patch.split(|byte| *byte == b'\n') {
@@ -73,9 +73,9 @@ pub fn scan_patch(patch: &[u8]) -> Result<(), OpError> {
         expanded = expanded.saturating_add(literal_size(line).unwrap_or(0));
     }
 
-    match expanded > MAX_EXPANDED_BYTES {
+    match expanded > MAX_OUTPUT_BYTES {
         true => Err(refused("The uncommitted binary changes are too large")),
-        false => Ok(()),
+        false => Ok(expanded),
     }
 }
 
