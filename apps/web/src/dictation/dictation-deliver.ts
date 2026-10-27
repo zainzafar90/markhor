@@ -1,6 +1,6 @@
-import { insertIntoComposer } from "../composer/composer-insert.ts";
+import { updateComposer } from "../composer/composer-insert.ts";
 import { planInsert, type Anchor } from "./dictation-insert.ts";
-import { ADDED_AT_END, type Notice } from "./dictation-notice.ts";
+import { ADDED_AT_END, notSavedNotice, type Notice } from "./dictation-notice.ts";
 
 /* what a take remembers from when it began */
 export type TakeContext = { conversationId: string; anchor: Anchor };
@@ -13,6 +13,28 @@ export type DraftTarget = {
   focus(): void;
 };
 
+/* focus returns only if nothing else took it */
+export function mayRefocus(
+  active: EventTarget | null,
+  input: EventTarget | null,
+  body: EventTarget | null,
+): boolean {
+  return active === null || active === body || active === input;
+}
+
+/* the chat's own draft takes it at the captured spot */
+function saveToDraft(text: string, context: TakeContext): Notice | null {
+  try {
+    updateComposer(context.conversationId, (draft) => {
+      return planInsert(context.anchor, draft, text)?.text ?? draft;
+    });
+    return null;
+  } catch (error) {
+    console.error("zenro: dictated text not saved", error);
+    return notSavedNotice(text.trim());
+  }
+}
+
 /* gone composer falls back to saved draft */
 export function deliverSpeech(
   done: { text: string; context: TakeContext },
@@ -21,8 +43,7 @@ export function deliverSpeech(
   const { conversationId, anchor } = done.context;
 
   if (target === null || target.conversationId !== conversationId) {
-    insertIntoComposer(conversationId, done.text.trim());
-    return null;
+    return saveToDraft(done.text, done.context);
   }
 
   const plan = planInsert(anchor, target.read(), done.text);
