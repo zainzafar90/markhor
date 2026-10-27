@@ -6,7 +6,6 @@ use zenro_adapter_fake::{Barriers, Point};
 use zenro_contract::ids::RunId;
 
 use crate::adapter_select::Adapters;
-use crate::agent_cli::hold::without_updating;
 use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
@@ -63,20 +62,26 @@ pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<b
 
 async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
     let ready = ctx.store.read(|conn| ready_conversations(conn)).await?;
-    let ready = without_updating(&ctx.agent_cli, ready);
-
     if ready.is_empty() {
         return Ok(());
     }
 
     ctx.barriers.reach(Point::BeforeClaim).await;
 
-    for (conversation_id, folder) in ready {
+    for chat in ready {
+        let (conversation_id, folder) = (chat.id, chat.folder);
+
         if ctx.recovering.holds(conversation_id) {
             continue;
         }
 
         ctx.barriers.reach(Point::BeforeClaimAdmission).await;
+
+        let turn = ctx.agent_cli.admission_turn().await;
+
+        if ctx.agent_cli.is_updating(&chat.harness) {
+            continue;
+        }
 
         let run_id = RunId::new_v7();
         let interrupt = ctx.active_runs.register(run_id);
@@ -96,6 +101,7 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
             }
         };
 
+        drop(turn);
         ctx.barriers.reach(Point::AfterClaimAdmission).await;
 
         match claimed {
