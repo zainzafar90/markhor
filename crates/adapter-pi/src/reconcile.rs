@@ -36,7 +36,7 @@ pub fn reconcile_session(dirs: &PiDirs, request: &ReconcileRequest) -> Reconcile
 
     let path = match find_session(&dir, &request.native_session_id.0) {
         Ok(Some(path)) => path,
-        Ok(None) if request.resume => {
+        Ok(None) if request.resume || request.started => {
             return unknown("pi's history file for this session is missing");
         }
         Ok(None) => {

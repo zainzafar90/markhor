@@ -8,6 +8,7 @@ use crate::conversation::title::{title_source_text, titled_event};
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
+use crate::transfer::moves::refuse_if_leaving;
 
 const MAX_RENAME_CHARS: usize = 120;
 
@@ -22,6 +23,8 @@ pub async fn rename_conversation(
 
     store
         .write(move |tx| {
+            refuse_if_leaving(tx, conversation_id)?;
+
             let replayed = has_user_title(tx, conversation_id, &title)?;
 
             if !replayed {

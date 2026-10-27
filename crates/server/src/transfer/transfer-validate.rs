@@ -1,11 +1,26 @@
 use zenro_contract::event::RunEndStatus;
+use zenro_contract::reply::ErrorCode;
 use zenro_contract::run_end::EndReason;
 use zenro_contract::transfer_manifest::MovedBlock;
-use zenro_contract::transfer_steps::MAX_MOVED_BLOCKS;
+use zenro_contract::transfer_steps::{
+    FolderFacts, MAX_MOVED_BLOCKS, MAX_PATCH_BYTES, MAX_PATCH_FILES,
+};
 
 use crate::op_error::OpError;
 
 const BRANCH_MAX: usize = 200;
+
+/* the sender's numbers are claims; the receiver holds its own limits */
+pub fn validate_patch(folder: &FolderFacts) -> Result<(), OpError> {
+    if folder.patch_bytes > MAX_PATCH_BYTES || folder.uncommitted_files > MAX_PATCH_FILES {
+        return Err(OpError::rejected(
+            ErrorCode::MoveRefused,
+            "The uncommitted changes are over 50 MiB or 5,000 files",
+        ));
+    }
+
+    Ok(())
+}
 
 fn bad(what: &str) -> OpError {
     OpError::invalid(format!("moved chat is not valid: {what}"))

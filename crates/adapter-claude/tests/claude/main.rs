@@ -29,6 +29,8 @@ mod question_edge;
 mod reconcile;
 #[path = "reconcile-steer.rs"]
 mod reconcile_steer;
+#[path = "reconcile-started.rs"]
+mod reconcile_started;
 #[path = "recovered-text.rs"]
 mod recovered_text;
 mod reference;

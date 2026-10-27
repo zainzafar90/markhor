@@ -88,10 +88,7 @@ impl ChatAgent {
     /* the agent and controls the last turn ran with */
     pub fn baseline(&self) -> (AgentRef, ControlSet) {
         match &self.pending {
-            Some(pending) => (
-                pending.switch.from.clone(),
-                pending.switch.from_controls.clone(),
-            ),
+            Some(pending) => (pending.switch.from.clone(), pending.baseline_controls()),
             None => (self.agent_ref(), self.controls.clone()),
         }
     }

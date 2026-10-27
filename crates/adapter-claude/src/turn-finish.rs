@@ -40,7 +40,12 @@ pub async fn finish(
     };
 
     if matches!(outcome, Outcome::ModeDrift) && process.carry.busy() {
-        let parked = ParkedClaude::park(process, timeouts, replies);
+        let parked = ParkedClaude::park(
+            process,
+            request.native_session_id.clone(),
+            timeouts,
+            replies,
+        );
         let ended = AdapterEvent::Ended {
             status: TurnEndStatus::Failed,
             error: Some("Claude changed plan mode while background work remains active".into()),
@@ -60,7 +65,12 @@ pub async fn finish(
     let parkable = wanted && !driver.plan_switched && driver.steering.settled();
 
     if parkable && completed_by_agent(&outcome) && process.alive() {
-        let parked = ParkedClaude::park(process, timeouts, replies);
+        let parked = ParkedClaude::park(
+            process,
+            request.native_session_id.clone(),
+            timeouts,
+            replies,
+        );
         let end = AdapterEvent::Ended {
             status: TurnEndStatus::Completed,
             error: None,

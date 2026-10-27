@@ -48,10 +48,12 @@ pub struct ClaudeAdapter {
 }
 
 impl ClaudeAdapter {
-    fn warm_process(&self, conversation_id: ConversationId) -> Option<ParkedClaude> {
-        let mut parked = self.parking.take(conversation_id)?;
+    /* a fresh or other session ends the parked one instead of reusing it */
+    fn warm_process(&self, request: &TurnRequest) -> Option<ParkedClaude> {
+        let mut parked = self.parking.take(request.conversation_id)?;
 
-        parked.alive().then_some(parked)
+        (parked.alive() && parked.holds(&request.native_session_id, request.resume))
+            .then_some(parked)
     }
 }
 
@@ -74,7 +76,7 @@ impl Adapter for ClaudeAdapter {
         /* a parked agent remembers the dropped turns */
         let parked = match input.request.cut {
             Some(_) => None,
-            None => self.warm_process(input.request.conversation_id),
+            None => self.warm_process(&input.request),
         };
         let agent = match parked {
             Some(process) => Agent::Warm(process),

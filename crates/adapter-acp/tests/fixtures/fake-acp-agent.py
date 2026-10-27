@@ -2,12 +2,14 @@
 """A scripted ACP agent for tests. Reads its scenario from the JSON file named by argv[1]."""
 import json
 import os
+import subprocess
 import sys
 import time
 
 cfg = json.load(open(sys.argv[1]))
 log = open(cfg["log"], "a")
 cancelled = False
+mode = (cfg.get("modes") or {}).get("current")
 
 
 def send(obj):
@@ -67,8 +69,17 @@ def initialize(msg_id):
     if cfg.get("resume"):
         caps["sessionCapabilities"] = {"resume": {}}
     reply(msg_id, {"protocolVersion": cfg.get("protocol_version", 1),
+                   "agentInfo": {"name": cfg.get("agent_name", "hermes-agent"), "version": "1"},
                    "agentCapabilities": caps,
                    "authMethods": cfg.get("auth_methods", [])})
+
+
+def with_modes(result):
+    if cfg.get("modes"):
+        result["modes"] = {"currentModeId": mode,
+                           "availableModes": [{"id": m, "name": m}
+                                              for m in cfg["modes"]["available"]]}
+    return result
 
 
 def new_session(msg_id):
@@ -80,7 +91,7 @@ def new_session(msg_id):
         result["models"] = {"currentModelId": cfg["models"]["current"],
                             "availableModels": [{"modelId": m, "name": m}
                                                 for m in cfg["models"]["available"]]}
-    reply(msg_id, result)
+    reply(msg_id, with_modes(result))
     if "commands" in cfg:
         update(session, {"sessionUpdate": "available_commands_update",
                          "availableCommands": cfg["commands"]})
@@ -91,7 +102,7 @@ def restore(msg_id, params):
         return fail(msg_id, cfg["restore_error"]["code"], cfg["restore_error"]["message"])
     for payload in cfg.get("load_replay", []):
         update(params["sessionId"], payload)
-    reply(msg_id, {})
+    reply(msg_id, with_modes({}))
 
 
 def prompt(msg_id, params):
@@ -115,6 +126,13 @@ def prompt(msg_id, params):
             wait_for_response(901)
         elif "sleep" in step:
             time.sleep(step["sleep"])
+        elif "mode_update" in step:
+            update(session, {"sessionUpdate": "current_mode_update",
+                             "currentModeId": step["mode_update"]})
+        elif "orphan" in step:
+            child = subprocess.Popen(["sleep", "60"], stdin=subprocess.DEVNULL,
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            open(step["orphan"], "w").write(str(child.pid))
         elif "die" in step:
             os._exit(step["die"])
         elif "wait_cancel" in step:
@@ -145,7 +163,16 @@ while True:
     elif method in ("session/load", "session/resume"):
         restore(msg_id, msg["params"])
     elif method == "session/set_model":
+        if cfg.get("mode_on_set_model"):
+            update(msg["params"]["sessionId"], {"sessionUpdate": "current_mode_update",
+                                                "currentModeId": cfg["mode_on_set_model"]})
         reply(msg_id, {})
+    elif method == "session/set_mode":
+        if cfg.get("set_mode_error"):
+            fail(msg_id, -32000, "no such mode")
+        else:
+            mode = msg["params"]["modeId"]
+            reply(msg_id, {})
     elif method == "session/prompt":
         prompt(msg_id, msg["params"])
     elif method == "session/cancel":

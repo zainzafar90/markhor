@@ -13,6 +13,7 @@ use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
+use crate::transfer::moves::refuse_if_leaving;
 use crate::worktree::remove::{Rules, remove_worktree};
 use crate::worktree::row::{change_state, live_worktree_of};
 
@@ -27,6 +28,8 @@ pub async fn archive_conversation(
     let meta = store.meta();
     let changed = store
         .write(move |tx| {
+            refuse_if_leaving(tx, conversation_id)?;
+
             if archived_at(tx, conversation_id)?.is_some() {
                 return Ok(None);
             }
@@ -84,6 +87,8 @@ pub async fn unarchive_conversation(
 
     store
         .write(move |tx| {
+            refuse_if_leaving(tx, conversation_id)?;
+
             if archived_at(tx, conversation_id)?.is_none() {
                 return Ok(archive_reply(
                     meta.environment_id,

@@ -5,6 +5,7 @@ use crate::reconcile::{reconcile_as, request};
 #[tokio::test]
 async fn recovery_returns_only_the_text_the_chat_lacks() {
     let verdict = reconcile_as(Some("completed.jsonl"), |session| ReconcileRequest {
+        started: false,
         shown_text: "Let me look. ".to_owned(),
         config_dir: None,
         ..request(session, true)

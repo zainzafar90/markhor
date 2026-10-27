@@ -36,6 +36,10 @@ pub mod machines;
 pub mod moves;
 #[path = "transfer-patch.rs"]
 pub mod patch;
+#[path = "transfer-patch-apply.rs"]
+pub mod patch_apply;
+#[path = "transfer-patch-check.rs"]
+pub mod patch_check;
 #[path = "transfer-patch-diff.rs"]
 pub mod patch_diff;
 #[path = "transfer-peer-call.rs"]
