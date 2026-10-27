@@ -38,6 +38,13 @@ impl Tail {
 
         self.open.extend_from_slice(body);
 
+        /* a redrawn line shows only its last draw; a final CR may end CRLF */
+        let end = self.open.len().saturating_sub(1);
+
+        if let Some(redraw) = self.open[..end].iter().rposition(|byte| *byte == b'\r') {
+            self.open.drain(..=redraw);
+        }
+
         if self.open.len() > MAX_UPDATE_OUTPUT_BYTES {
             self.open.clear();
             self.skipping = true;
