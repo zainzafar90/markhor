@@ -80,7 +80,7 @@ async fn history_keeps_the_newest_thousand_ended_runs_and_every_open_one() {
                  VALUES ('open', ?1, 0, 'pending', 0)",
                 [id.to_string()],
             )?;
-            prune_runs(tx, id)?;
+            prune_runs(tx, id, NOW)?;
 
             Ok(())
         })

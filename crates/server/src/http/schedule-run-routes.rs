@@ -16,20 +16,25 @@ use crate::http::error::ApiError;
 use crate::http::query_number::empty_as_none;
 use crate::http::schedule_routes::{body_of, now, task_id};
 use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
-use crate::schedule::claim::claim_manual;
+use crate::op_error::OpError;
 use crate::schedule::reads::list_runs_view;
 use crate::schedule::resume::{create_resume, offer_for};
+use crate::schedule::run_now::claim_then_launch;
 use crate::schedule::run_row::run_view;
 use crate::schedule::timer::launch;
 use crate::server_app::App;
 
 const DEFAULT_RUNS: u32 = 100;
 
-/* one id per click, kept across its retries */
+/* one id per click, kept across its retries; absent: a tab from before this release */
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RunNowBody {
-    operation_id: Uuid,
+    operation_id: Option<Uuid>,
+}
+
+fn outdated_tab() -> OpError {
+    OpError::invalid("Zenro was updated. Reload this page, then run the task again.")
 }
 
 async fn post_run_now(
@@ -39,16 +44,19 @@ async fn post_run_now(
 ) -> Reply<ScheduleRunReply> {
     let env = app.environment_id();
     let (id, body) = (task_id(&app, &id)?, body_of(&app, body)?);
+    let operation = body
+        .operation_id
+        .ok_or_else(|| ApiError::from_op(env, outdated_tab()))?;
     let at = now(&app)?;
-    let claim = app
-        .store
-        .write(move |tx| claim_manual(tx, id, at, body.operation_id))
-        .await
-        .map_err(|error| ApiError::from_op(env, error))?;
+    let launcher = app.clone();
+    let claim = claim_then_launch(&app.store, id, at, operation, move |claim| {
+        launch(&launcher, claim.clone());
+    })
+    .await
+    .map_err(|error| ApiError::from_op(env, error))?;
     let run = run_view(&claim.run).map_err(|error| ApiError::from_op(env, error))?;
     let status = created_or_replayed(claim.replayed);
 
-    launch(&app, claim);
     tracing::info!(task_id = %id, "schedule task run now");
 
     Ok((

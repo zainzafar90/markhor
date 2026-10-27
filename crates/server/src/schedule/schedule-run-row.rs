@@ -143,13 +143,21 @@ pub fn list_runs(
     rows.map(|raw| into_row(raw?)).collect()
 }
 
+/* a retry can come days later: a click's run outlives the history */
+const RECEIPT_SECONDS: i64 = 30 * 86_400;
+
 /* open runs are never pruned */
-pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId) -> Result<(), OpError> {
+pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId, now: i64) -> Result<(), OpError> {
     conn.execute(
         "DELETE FROM schedule_runs WHERE task_id = ?1 AND ended_at IS NOT NULL
+         AND (operation_id IS NULL OR created_at < ?3)
          AND due_at < (SELECT due_at FROM schedule_runs WHERE task_id = ?1
                        ORDER BY due_at DESC LIMIT 1 OFFSET ?2)",
-        params![task_id.to_string(), MAX_RUNS_KEPT - 1],
+        params![
+            task_id.to_string(),
+            MAX_RUNS_KEPT - 1,
+            now - RECEIPT_SECONDS
+        ],
     )?;
 
     Ok(())

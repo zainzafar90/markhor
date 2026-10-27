@@ -8,6 +8,7 @@ use crate::op_error::OpError;
 use crate::schedule::guards::{Skip, check_guards};
 use crate::schedule::task_row::TaskRow;
 
+#[derive(Clone)]
 pub enum Verdict {
     Send,
     End(ScheduleRunState, String),
