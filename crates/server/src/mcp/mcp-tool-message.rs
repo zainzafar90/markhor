@@ -7,7 +7,7 @@ use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::wake;
 use crate::mcp::attach::require_tools_on;
-use crate::mcp::child_turn::active_run;
+use crate::command::active::active_run;
 use crate::mcp::children::{require_own_child, require_within_ceiling};
 use crate::mcp::failure::McpResult;
 use crate::mcp::ids::message_id;

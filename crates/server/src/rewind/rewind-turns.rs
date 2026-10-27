@@ -2,6 +2,7 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use zenro_contract::ids::{BlockId, CommandId, ConversationId, RunId};
 use zenro_contract::reply::ErrorCode;
 
+use crate::command::active::active_run;
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::{to_i64, to_u64};
 use crate::op_error::OpError;
@@ -137,14 +138,7 @@ pub fn last_shown_ordinal(conn: &Connection, chat: ConversationId) -> Result<u64
 }
 
 pub fn refuse_if_running(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
-    let running: bool = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM command_states WHERE conversation_id = ?1
-            AND status IN ('dispatching', 'running'))",
-        params![chat.to_string()],
-        |row| row.get(0),
-    )?;
-
-    if running {
+    if active_run(conn, chat)?.is_some() {
         return Err(OpError::rejected(
             ErrorCode::RunActive,
             "Stop the run first",

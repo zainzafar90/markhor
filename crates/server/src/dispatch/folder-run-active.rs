@@ -2,6 +2,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
+use crate::command::active::active_statuses;
 use crate::dispatch::folder_identity::folder_identity;
 use crate::op_error::OpError;
 
@@ -31,9 +32,12 @@ pub fn shares_folder(left: &Path, right: &Path) -> bool {
     left.starts_with(right) || right.starts_with(left)
 }
 
-const RUNNING_CWDS: &str = "SELECT DISTINCT c.cwd FROM command_states s
+const RUNNING_CWDS: &str = concat!(
+    "SELECT DISTINCT c.cwd FROM command_states s
      JOIN conversations c ON c.conversation_id = s.conversation_id
-     WHERE s.status IN ('dispatching', 'running')";
+     WHERE s.status IN ",
+    active_statuses!()
+);
 
 const WARM_CWDS: &str = "SELECT DISTINCT c.cwd FROM warm_processes w
      JOIN conversations c ON c.conversation_id = w.conversation_id";

@@ -1,13 +1,18 @@
 use rusqlite::{Connection, params};
 use zenro_contract::harness::Harness;
 
+use crate::command::active::active_statuses;
 use crate::op_error::OpError;
 
 pub fn chats_running(conn: &Connection, harness: Harness) -> Result<u32, OpError> {
     let count = conn.query_row(
-        "SELECT COUNT(DISTINCT s.conversation_id) FROM command_states s
+        concat!(
+            "SELECT COUNT(DISTINCT s.conversation_id) FROM command_states s
          JOIN conversations c ON c.conversation_id = s.conversation_id
-         WHERE s.status IN ('dispatching', 'running') AND c.harness = ?1",
+         WHERE s.status IN ",
+            active_statuses!(),
+            " AND c.harness = ?1"
+        ),
         params![harness.as_str()],
         |row| row.get(0),
     )?;
