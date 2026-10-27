@@ -63,7 +63,7 @@ export function samplePaintedFrames(options: PaintSampleOptions): Promise<PaintS
 
   const read = (): Reading => {
     const newest = view.querySelector(".transcript-canvas")?.lastElementChild;
-    const working = view.querySelector(".run-working");
+    const working = view.querySelector(".activity-line");
     const lastIndex = Number(view.dataset.loadedBlocks) - 1;
     const valid = newest?.getAttribute("data-index") === String(lastIndex);
     const anchor = rows().find((row) => row.getAttribute("data-block-id") === anchorKey);

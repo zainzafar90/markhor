@@ -1,5 +1,6 @@
 import { KIB, atMost, ms, once, type Gate } from "./bench-gate-builders.ts";
 import { plainGate, type ChunkSizes } from "./bench-gate-counts.ts";
+import { isolationVerdict, type Isolation } from "./bench-lazy-isolation.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 import type { VoiceResult } from "./scenario-voice.ts";
@@ -8,12 +9,14 @@ const SCENARIO = "S44";
 const DERIVE_MS = 5;
 const FIRST_WORD_MS = 400;
 const CHUNK_LIMIT_BYTES = 20 * KIB;
-const MAIN_GROWTH_BYTES = 512;
 
-/* entry chunk gzip bytes before voice */
-export const MAIN_GZIP_BASELINE = 234_941;
+/* literals only the lazy voice chunks carry */
+export const VOICE_MARKERS = [
+  "Pause that ends your turn",
+  "The rest of this reply is on screen.",
+] as const;
 
-export type VoiceMeasured = VoiceResult & { chunks: ChunkSizes };
+export type VoiceMeasured = VoiceResult & { chunks: ChunkSizes; isolation: Isolation };
 
 export function check(name: string, ok: boolean, good: string, bad: string): Gate {
   return {
@@ -37,7 +40,7 @@ const skipNoted = (pieces: readonly string[]): boolean =>
 export function voiceGates(result: VoiceMeasured): Gate[] {
   const idle = result.idle.speaks + result.idle.listeners;
   const { chunks } = result;
-  const growth = chunks.mainGzipBytes - MAIN_GZIP_BASELINE;
+  const isolation = isolationVerdict(result.isolation);
   /* few ms: a WebKit ratio is noise */
   const firstWord = percentile(result.firstWordMs, 0.95);
 
@@ -96,13 +99,11 @@ export function voiceGates(result: VoiceMeasured): Gate[] {
       chunks.gzipBytes / KIB,
       atMost(chunks.gzipBytes, CHUNK_LIMIT_BYTES),
     ),
-    once(
-      "S18",
-      "Main bundle growth from voice, gzip",
-      `≤ ${MAIN_GROWTH_BYTES} B over ${MAIN_GZIP_BASELINE} B`,
-      `${growth >= 0 ? "+" : ""}${growth} B`,
-      growth,
-      atMost(growth, MAIN_GROWTH_BYTES),
+    check(
+      "Voice code stays out of the first load",
+      isolation.ok,
+      "no voice string in the entry or its preloads",
+      isolation.said,
     ),
   ];
 }

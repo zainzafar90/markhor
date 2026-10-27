@@ -36,6 +36,8 @@ pub mod walk;
 pub mod write_facts;
 #[path = "folder-file-write-fd.rs"]
 pub mod write_fd;
+#[path = "folder-file-write-flush.rs"]
+pub mod write_flush;
 #[path = "folder-file-write-path.rs"]
 pub mod write_path;
 #[cfg(test)]

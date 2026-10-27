@@ -26,13 +26,15 @@ export function installFakeVoiceMode(): void {
   const speaks: FakeVoiceMode["speaks"] = [];
   const turnEnds: number[] = [];
   let said = "";
+  /* the page drops messages from a take the shell did not name */
+  let take = 0;
   const emit = (event: unknown): void => {
     if (typeof event === "object" && event !== null && Reflect.get(event, "kind") === "partial") {
       said = String(Reflect.get(event, "text"));
     }
 
     for (const listener of Array.from(recognizer)) {
-      listener(event);
+      listener({ take, ...(typeof event === "object" ? event : {}) });
     }
   };
 
@@ -52,10 +54,11 @@ export function installFakeVoiceMode(): void {
       dictation: {
         start() {
           calls.starts += 1;
+          take += 1;
           said = "";
           queueMicrotask(() => emit({ kind: "listening" }));
 
-          return Promise.resolve();
+          return Promise.resolve(take);
         },
         stop() {
           calls.stops += 1;
