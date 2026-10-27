@@ -5,7 +5,7 @@ use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
 /* unknown steer fences the session until resolved */
-pub const READY:&str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
+pub const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
     AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id
                     AND a.status IN ('dispatching', 'running'))
     AND NOT EXISTS (SELECT 1 FROM chat_moves m WHERE m.conversation_id = q.conversation_id

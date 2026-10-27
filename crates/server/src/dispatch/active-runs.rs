@@ -6,13 +6,14 @@ use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::RunId;
 
 use crate::command::decline::Declined;
+use crate::dispatch::active_run_delivery::{Delivery, ReplyChannels, spawn_delivery};
 use crate::sync::poison_lock::lock;
 
 struct ActiveRun {
     interrupt: watch::Sender<bool>,
     decisions: Option<mpsc::Sender<ApprovalDecision>>,
     answers: Option<mpsc::Sender<QuestionAnswer>>,
-    steers: Option<mpsc::Sender<SteerInput>>,
+    deliveries: Option<mpsc::UnboundedSender<Delivery>>,
 }
 
 /* registered before claim, removed after end */
@@ -28,7 +29,7 @@ impl ActiveRuns {
             interrupt,
             decisions: None,
             answers: None,
-            steers: None,
+            deliveries: None,
         };
 
         self.lock().insert(run_id, run);
@@ -45,9 +46,15 @@ impl ActiveRuns {
     ) {
         match self.lock().get_mut(&run_id) {
             Some(run) => {
+                let channels = ReplyChannels {
+                    decisions: decisions.clone(),
+                    answers: answers.clone(),
+                    steers,
+                };
+
                 run.decisions = Some(decisions);
                 run.answers = Some(answers);
-                run.steers = Some(steers);
+                run.deliveries = Some(spawn_delivery(run_id, channels));
             }
             None => tracing::warn!(%run_id, "replies for a run this process does not own"),
         }
@@ -72,33 +79,14 @@ impl ActiveRuns {
 
             return;
         };
+        let Some(deliveries) = run.deliveries.as_ref() else {
+            tracing::warn!(%run_id, %command_id, "steer not handed to the agent: no live turn");
 
-        for decision in declined.decisions {
-            let sent = run
-                .decisions
-                .as_ref()
-                .map(|decisions| decisions.try_send(decision));
-
-            if !matches!(sent, Some(Ok(()))) {
-                tracing::warn!(%run_id, %command_id, "declined approval not handed to the agent");
-            }
-        }
-
-        for answer in declined.answers {
-            let sent = run.answers.as_ref().map(|answers| answers.try_send(answer));
-
-            if !matches!(sent, Some(Ok(()))) {
-                tracing::warn!(%run_id, %command_id, "skipped question not handed to the agent");
-            }
-        }
-
-        let sent = match run.steers.as_ref() {
-            Some(steers) => steers.try_send(steer).map_err(|error| error.to_string()),
-            None => Err("no live turn in this process".to_owned()),
+            return;
         };
 
-        if let Err(reason) = sent {
-            tracing::warn!(%run_id, %command_id, %reason, "steer not handed to the agent");
+        if deliveries.send(Delivery { declined, steer }).is_err() {
+            tracing::warn!(%run_id, %command_id, "steer not handed to the agent: delivery stopped");
         }
     }
 
@@ -137,3 +125,7 @@ impl ActiveRuns {
         lock(&self.runs)
     }
 }
+
+#[cfg(test)]
+#[path = "active-runs-tests.rs"]
+mod tests;
