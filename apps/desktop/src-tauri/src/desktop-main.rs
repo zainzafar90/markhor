@@ -64,6 +64,8 @@ mod speech {
     pub mod languages;
     #[path = "speech-level.rs"]
     pub mod level;
+    #[path = "speech-lifecycle.rs"]
+    pub mod lifecycle;
     #[path = "speech-locale.rs"]
     pub mod locale;
     #[path = "speech-objc.rs"]
