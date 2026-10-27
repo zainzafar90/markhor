@@ -2,8 +2,9 @@
 @media (max-width: 640px) {
   .right-pane {
     position: fixed;
-    inset: 0;
+    inset: 0 0 auto;
     z-index: 35;
+    height: var(--app-height, 100dvh);
     flex-direction: column;
     justify-content: flex-end;
     border: 0;
@@ -22,7 +23,7 @@
   .right-pane .session-panel,
   .right-pane .diff-pane {
     flex: none;
-    max-height: 88dvh;
+    max-height: calc(var(--app-height, 100dvh) * 0.88);
     border-top: 1px solid var(--border);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     background: var(--bg-sidebar);
@@ -31,7 +32,7 @@
   }
 
   .right-pane .diff-pane {
-    height: 88dvh;
+    height: calc(var(--app-height, 100dvh) * 0.88);
   }
 
   .session-panel-body,
