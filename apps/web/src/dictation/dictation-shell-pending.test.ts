@@ -15,13 +15,13 @@ function delayedShell() {
 
       if (starts > 1) {
         active = true;
-        return Promise.resolve();
+        return Promise.resolve(1);
       }
 
       return new Promise((resolve) => {
         complete = () => {
           active = true;
-          resolve();
+          resolve(1);
         };
       });
     },

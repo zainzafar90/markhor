@@ -42,8 +42,16 @@ fn spawn_backstop(app: AppHandle, label: String, lease: Lease) -> JoinHandle<()>
         }
 
         let main = app.clone();
+        let ender = app.clone();
+        let owner = label.clone();
+        let stopping = on_main(&main, move || {
+            /* no open mic yet: end the lease so a late grant opens nothing */
+            if !stop_take(lease.id) {
+                force_end(&ender, &owner, lease);
+            }
+        });
 
-        if let Err(failure) = on_main(&main, move || stop_take(lease.id)) {
+        if let Err(failure) = stopping {
             log::warn!("backstop could not stop dictation: {}", failure.message);
         }
 
@@ -60,7 +68,7 @@ pub fn dictation_start(
     speech: State<'_, Speech>,
     shell: State<'_, Shell>,
     language: Option<String>,
-) -> Result<(), Failure> {
+) -> Result<u64, Failure> {
     if !from_server_page(&webview, &shell) {
         return Err(unavailable("Dictation is only for Zenro's own page"));
     }
@@ -90,7 +98,7 @@ pub fn dictation_start(
         }
     });
     speech.hold_backstop(id, spawn_backstop(app, webview.label().to_owned(), lease));
-    Ok(())
+    Ok(id)
 }
 
 #[tauri::command]
@@ -100,7 +108,9 @@ pub fn dictation_stop(
     speech: State<'_, Speech>,
 ) -> Result<(), Failure> {
     match speech.current_for(webview.label()) {
-        Some(id) => on_main(&app, move || stop_take(id)),
+        Some(id) => on_main(&app, move || {
+            stop_take(id);
+        }),
         None => Ok(()),
     }
 }
