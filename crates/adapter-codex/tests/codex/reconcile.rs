@@ -126,6 +126,7 @@ async fn interrupted_and_failed_turns_were_interrupted() {
             answer,
             Reconciled::Interrupted {
                 evidence: format!("codex turn ours {status}: usage limit"),
+                text: None,
             }
         );
     }

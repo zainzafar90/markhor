@@ -30,6 +30,8 @@ pub enum Reconciled {
     },
     Interrupted {
         evidence: String,
+        /* what the agent wrote before it stopped */
+        text: Option<String>,
     },
     Unknown {
         reason: String,

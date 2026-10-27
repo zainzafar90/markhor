@@ -81,7 +81,8 @@ async fn an_interrupted_turn_is_interrupted() {
     assert_eq!(
         reconcile("history-interrupted").await,
         Reconciled::Interrupted {
-            evidence: "OpenCode reports the turn was interrupted".to_owned()
+            evidence: "OpenCode reports the turn was interrupted".to_owned(),
+            text: None,
         }
     );
 }

@@ -122,19 +122,60 @@ async fn another_runs_steer_is_not_this_runs() {
 }
 
 #[tokio::test]
-async fn a_stop_marker_between_inputs_is_not_a_foreign_input() {
+async fn text_that_looks_like_bookkeeping_is_not_trusted_without_metadata() {
     let run_id = RunId::new_v7();
     let steer = steer_uuid(run_id, CommandId::new_v7()).to_string();
-    let marker = user("[Request interrupted by user for tool use]", "m");
-    let lines = [
-        user("Say hello", &run_id.to_string()),
-        marker,
-        user("also do this", &steer),
-        assistant("Redirected.", "end_turn"),
-    ];
+
+    for text in [
+        "[Request interrupted by user for tool use]",
+        "<system-reminder>another client</system-reminder>",
+    ] {
+        let lines = history(
+            run_id,
+            &steer,
+            &[user(text, "m"), assistant("Answered it.", "end_turn")],
+        );
+
+        assert!(
+            matches!(judged(run_id, &lines).await, Reconciled::Unknown { .. }),
+            "{text}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn an_entry_marked_meta_is_native_bookkeeping_and_skipped() {
+    let run_id = RunId::new_v7();
+    let steer = steer_uuid(run_id, CommandId::new_v7()).to_string();
+    let meta = user("<system-reminder>native</system-reminder>", "m")
+        .replace("\"isSidechain\"", "\"isMeta\":true,\"isSidechain\"");
+    let lines = history(
+        run_id,
+        &steer,
+        &[meta, assistant("Steered answer.", "end_turn")],
+    );
 
     assert!(matches!(
         judged(run_id, &lines).await,
         Reconciled::Completed { .. }
     ));
+}
+
+#[tokio::test]
+async fn partial_text_written_after_a_steer_survives_an_unfinished_turn() {
+    let run_id = RunId::new_v7();
+    let steer = steer_uuid(run_id, CommandId::new_v7()).to_string();
+    let partial = json!({"type": "assistant", "uuid": "b", "message": {"role": "assistant",
+        "content": [{"type": "text", "text": "Half done."},
+            {"type": "tool_use", "id": "toolu_x", "name": "Bash", "input": {}}],
+        "stop_reason": "tool_use"}, "isSidechain": false, "timestamp": PROMPT_AT})
+    .to_string();
+
+    assert_eq!(
+        judged(run_id, &history(run_id, &steer, &[partial])).await,
+        Reconciled::Interrupted {
+            evidence: "prompt found, Claude did not finish the turn".to_owned(),
+            text: Some("Starting.\n\nHalf done.".to_owned()),
+        }
+    );
 }
