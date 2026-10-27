@@ -13,7 +13,6 @@ use tokio::sync::OwnedSemaphorePermit;
 use crate::preview::gateway_enter::{enter, session_of};
 use crate::preview::gateway_forward::forward;
 use crate::preview::gateway_pages as pages;
-use crate::preview::listener_check::Verdict;
 use crate::preview::slot::SlotShared;
 
 const ENTER_PATH: &str = "/__zenro/enter";
@@ -118,20 +117,6 @@ async fn route(shared: &Arc<SlotShared>, request: Request<Incoming>) -> Response
 
     if shared.is_stopped() {
         return pages::stopped();
-    }
-
-    match shared.check.verify(shared.upstream).await {
-        Verdict::Holds => {}
-        Verdict::Lost => {
-            tracing::info!(
-                slot = shared.index,
-                "preview upstream process lost its port"
-            );
-            shared.mark_stopped();
-
-            return pages::stopped();
-        }
-        Verdict::Unreadable => return pages::unavailable(),
     }
 
     forward(shared, request, session).await

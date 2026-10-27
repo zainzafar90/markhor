@@ -71,6 +71,9 @@ mod gateway_limits_tests;
 #[path = "preview-gateway-tests.rs"]
 mod gateway_tests;
 #[cfg(test)]
+#[path = "preview-gateway-verify-tests.rs"]
+mod gateway_verify_tests;
+#[cfg(test)]
 #[path = "preview-registry-tests.rs"]
 mod registry_tests;
 #[cfg(test)]

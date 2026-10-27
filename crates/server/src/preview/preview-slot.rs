@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::{Semaphore, watch};
 
 use crate::preview::access::SlotAccess;
-use crate::preview::gateway_client::{UpstreamClient, upstream_client};
+use crate::preview::gateway_client::UpstreamPool;
 use crate::preview::listener_check::ListenerCheck;
 
 pub const MAX_BODY: u64 = 32 * 1024 * 1024;
@@ -38,7 +38,7 @@ pub struct SlotShared {
     pub upstream: SocketAddr,
     pub access: SlotAccess,
     pub limits: Limits,
-    pub client: UpstreamClient,
+    pub client: UpstreamPool,
     pub connections: Arc<Semaphore>,
     stopped: AtomicBool,
     /* nothing is forwarded until the listener is confirmed */
@@ -63,7 +63,7 @@ impl SlotShared {
             upstream,
             access: SlotAccess::default(),
             limits,
-            client: upstream_client(limits.connect),
+            client: UpstreamPool::new(limits.connect),
             connections: Arc::new(Semaphore::new(limits.connections)),
             stopped: AtomicBool::new(false),
             check,
