@@ -106,3 +106,10 @@ test("a rebound stash key stashes and the old key no longer does", () => {
 test("a stash key sent with its physical code still stashes", () => {
   assert.equal(keyIntent(press("s", { meta: true, code: "KeyS" }), closed()), "stash");
 });
+
+test("the same bindings object gives the same chords, a new one gives its own", () => {
+  const bindings = defaultBindings("mac");
+
+  assert.equal(composerChords(bindings), composerChords(bindings));
+  assert.notEqual(composerChords(defaultBindings("mac")), composerChords(bindings));
+});

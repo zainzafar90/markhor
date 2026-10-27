@@ -38,7 +38,24 @@ export type KeyContext = Chords & {
   canRecall(direction: "back" | "forward"): boolean;
 };
 
+const chordsCache = new WeakMap<Bindings, Chords>();
+
+/* bindings are replaced, never edited, so the object is the key */
 export function composerChords(bindings: Bindings): Chords {
+  const known = chordsCache.get(bindings);
+
+  if (known !== undefined) {
+    return known;
+  }
+
+  const chords = readChords(bindings);
+
+  chordsCache.set(bindings, chords);
+
+  return chords;
+}
+
+function readChords(bindings: Bindings): Chords {
   return {
     flip: bindings.get("composer.flip") ?? null,
     stash: bindings.get("composer.stash") ?? null,
