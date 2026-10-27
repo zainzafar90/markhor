@@ -73,6 +73,21 @@ fn opencode_with_an_empty_credentials_block_is_signed_out() {
     assert!(got.providers.is_empty());
 }
 
+const OPENCODE_TABLE: &str = "OpenCode Go       OpenCode Go 3     stored\nOpenCode Go       default           stored\nOpenCode Console  Default           stored\n";
+
+#[test]
+fn opencode_two_prints_a_plain_table_whose_providers_are_signed_in() {
+    let got = parse_opencode(OPENCODE_TABLE);
+    let names: Vec<&str> = got
+        .providers
+        .iter()
+        .map(|each| each.provider.as_str())
+        .collect();
+
+    assert_eq!(got.state, SignInState::SignedIn);
+    assert_eq!(names, ["OpenCode Go", "OpenCode Console"]);
+}
+
 #[test]
 fn opencode_output_without_a_credentials_block_is_unknown() {
     assert_eq!(parse_opencode("something new\n"), SignIn::unknown());

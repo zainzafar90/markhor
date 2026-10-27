@@ -150,7 +150,7 @@ fn with_version(spec: &CliSpec, found: AgentVersion, base: Facts) -> Facts {
         ),
         SignInState::Unknown => (
             AgentCliStatus::Unknown,
-            Some("Could not read the sign-in state; Refresh to check again.".to_owned()),
+            Some("Could not read the sign-in state; press Check again.".to_owned()),
         ),
     };
 
