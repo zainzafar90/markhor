@@ -13,6 +13,11 @@ export type ScrollReading = { scrollTop: number; scrollHeight: number; clientHei
 export function keepsFollowing(state: FollowState, reading: ScrollReading): boolean {
   const gap = reading.scrollHeight - reading.scrollTop - reading.clientHeight;
 
+  /* a late event of an earlier write: nothing scrolled */
+  if (state.lastTop === reading.scrollTop) {
+    return state.stuck;
+  }
+
   if (gap <= AT_BOTTOM_PX) {
     return true;
   }
