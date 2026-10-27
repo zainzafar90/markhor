@@ -6,7 +6,7 @@ export const MAX_LABEL = 120;
 const MASK_WINDOW = 400;
 
 const MAX_THOUGHT_LINE = 200;
-const SCAN_WINDOW = 4_096;
+const SCAN_WINDOW = 1_024;
 const HEADING = /^\s*\*\*(.+?)\*\*\s*:?\s*$/;
 const SENTENCE = /^(.+?[.!?]["'”’)]?)(?:\s|$)/s;
 const LINK = /!?\[([^\]]*)\]\([^)]*\)/g;
@@ -76,44 +76,39 @@ export function shortPath(path: string): string {
 }
 
 /* a key just before the cut still masks the value after it */
-const CONTEXT = 512;
+const CONTEXT = 256;
 const OPEN_VALUE = /[:=]\s*$/;
 
-/* a cut can start inside a value, so the first line is unreadable */
-function afterPartialLine(text: string): string {
+const LINE_HEAD = /^[^\n]*\n/;
+const WORD_HEAD = /^\S*\s+/;
+
+/* a cut can start inside a value, so its first line or word is unreadable */
+function afterPartial(text: string): string {
+  const head = text.includes("\n") ? LINE_HEAD : WORD_HEAD;
   let rest = text;
   let dropped = "";
 
   do {
-    const lineEnd = rest.indexOf("\n");
+    const next = head.exec(rest)?.[0];
 
-    if (lineEnd === -1) {
+    if (next === undefined) {
       return "";
     }
 
-    dropped = rest.slice(0, lineEnd);
-    rest = rest.slice(lineEnd + 1);
+    dropped = next;
+    rest = rest.slice(next.length);
   } while (OPEN_VALUE.test(dropped) || dropped.trim().length === 0);
 
   return rest;
 }
 
-let lastMasked: { text: string; tail: string } | null = null;
-
 /* secrets are masked before any cut, across line breaks */
 function maskedTail(text: string): string {
-  if (lastMasked?.text === text) {
-    return lastMasked.tail;
-  }
-
   const cutRaw = text.length > SCAN_WINDOW + CONTEXT;
   const masked = withoutSecrets(cutRaw ? text.slice(-(SCAN_WINDOW + CONTEXT)) : text);
   const tail = masked.length > SCAN_WINDOW ? masked.slice(-SCAN_WINDOW) : masked;
-  const readable = cutRaw ? afterPartialLine(tail) : tail;
 
-  lastMasked = { text, tail: readable };
-
-  return readable;
+  return cutRaw ? afterPartial(tail) : tail;
 }
 
 function lastHeading(lines: readonly string[]): string | null {
@@ -138,9 +133,11 @@ function lastParagraph(tail: string): string {
 export function thoughtLine(text: string): string | null {
   const tail = maskedTail(text);
   const heading = lastHeading(tail.split("\n"));
-  const flat = plain(heading ?? lastParagraph(tail))
-    .replace(/\s+/g, " ")
-    .trim();
+  const flat = withoutSecrets(
+    plain(heading ?? lastParagraph(tail))
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
 
   if (heading !== null) {
     return clampLabel(flat);
@@ -151,12 +148,15 @@ export function thoughtLine(text: string): string | null {
   return sentence.length > 0 ? clampLabel(sentence) : null;
 }
 
-/* the last non-blank lines of a thought */
+/* the last non-blank lines of a thought, masked again once plain */
 export function thoughtTail(text: string, lines: number): string[] {
-  return maskedTail(text)
+  const shown = maskedTail(text)
     .split("\n")
-    .map((line) => plain(line).trim())
+    .map((line) => plain(line).trim().slice(0, MASK_WINDOW))
     .filter((line) => line.length > 0)
-    .slice(-lines)
+    .slice(-lines);
+
+  return withoutSecrets(shown.join("\n"))
+    .split("\n")
     .map((line) => cut(line, MAX_THOUGHT_LINE));
 }
