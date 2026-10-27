@@ -79,14 +79,20 @@ pub async fn forward(
             return pages::bad_request();
         }
     };
-    let mut outbound = Request::new(Limited::new(body, shared.limits.body));
+    let mut outbound = Request::new(Limited::new(body, shared.limits.body, session.end.clone()));
 
     *outbound.method_mut() = parts.method;
     *outbound.version_mut() = Version::HTTP_11;
     *outbound.headers_mut() = headers;
     *outbound.uri_mut() = uri;
 
-    match send(shared, outbound).await {
+    /* a revoked session must not keep a request waiting on the dev server */
+    let sent = tokio::select! {
+        () = session.end.clone().ended() => return pages::signed_out(),
+        sent = send(shared, outbound) => sent,
+    };
+
+    match sent {
         Ok(response) => reply(shared, &session, &host, response, active, browser_upgrade),
         Err(failure) => failure.page(),
     }
