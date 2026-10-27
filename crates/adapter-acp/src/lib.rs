@@ -20,6 +20,8 @@ mod acp_init;
 mod acp_io;
 #[path = "acp-launch.rs"]
 mod acp_launch;
+#[path = "acp-mode.rs"]
+mod acp_mode;
 #[path = "acp-model.rs"]
 mod acp_model;
 #[path = "acp-permission.rs"]
