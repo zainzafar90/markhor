@@ -150,7 +150,10 @@ mod tests {
     fn the_count_is_what_the_pages_serve_past_the_cap() {
         assert_eq!(kept_blocks(500, 0, Some(3)), 500);
         assert_eq!(kept_blocks(20_000, 11_000, Some(3)), MAX_MOVED_BLOCKS);
-        assert_eq!(kept_blocks(20_000, 11_000, Some(12_000)), MAX_MOVED_BLOCKS - 1);
+        assert_eq!(
+            kept_blocks(20_000, 11_000, Some(12_000)),
+            MAX_MOVED_BLOCKS - 1
+        );
         assert_eq!(kept_blocks(20_000, 11_000, None), MAX_MOVED_BLOCKS - 1);
     }
 }

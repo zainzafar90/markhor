@@ -107,7 +107,9 @@ pub async fn write_at(path: PathBuf, offset: u64, bytes: Vec<u8>) -> Result<(), 
             .len();
 
         if offset > held {
-            return Err(OpError::invalid("the chunk starts past the end of the file"));
+            return Err(OpError::invalid(
+                "the chunk starts past the end of the file",
+            ));
         }
 
         file.write_all_at(&bytes, offset)
