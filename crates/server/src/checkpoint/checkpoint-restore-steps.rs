@@ -100,6 +100,11 @@ impl Checkpoints {
         let store = ProjectStore::new(&self.inner.root, project);
         let _store = self.store_lock(&store).read_owned().await;
 
+        barriers.reach(Point::AfterUndoHold).await;
+        self.inner
+            .store
+            .read(move |conn| refuse_if_leaving(conn, chat))
+            .await?;
         self.settle(&id, "undoing", None).await?;
 
         let undone = async {

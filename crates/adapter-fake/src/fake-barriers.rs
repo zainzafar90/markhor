@@ -19,6 +19,7 @@ pub enum Point {
     AfterSessionRead,
     MidRestore,
     AfterRestore,
+    AfterUndoHold,
     AfterScheduleClaim,
     AfterTransferBegin,
 }
