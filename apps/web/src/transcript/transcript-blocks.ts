@@ -22,6 +22,8 @@ export type BlockIndex = {
   newestPrompt(): Extract<Block, { kind: "user_text" }> | null;
   activity(runId: string | null): ActivityView;
   upsert(blocks: readonly Block[]): void;
+  /* upserts inside notify once, when the outermost batch ends */
+  batch<T>(apply: () => T): T;
   prepend(blocks: readonly Block[]): void;
   replaceAll(blocks: readonly Block[]): void;
   subscribeBlock(blockId: string, listener: Listener): () => void;
@@ -46,6 +48,8 @@ export function createBlockIndex(): BlockIndex {
   const activity = createActivityIndex();
   let order: string[] = [];
   let maxOrdinal = 0;
+  let depth = 0;
+  const held = { ids: new Set<string>(), reorder: false, touched: false };
 
   function notifyBlock(blockId: string): void {
     for (const listener of blockListeners.get(blockId) ?? []) {
@@ -65,6 +69,18 @@ export function createBlockIndex(): BlockIndex {
     for (const listener of anyListeners) {
       listener();
     }
+  }
+
+  function announce(ids: readonly string[], reorder: boolean): void {
+    for (const id of ids) {
+      notifyBlock(id);
+    }
+
+    if (reorder) {
+      notifyOrder();
+    }
+
+    notifyAny();
   }
 
   function remember(block: Block): void {
@@ -106,14 +122,36 @@ export function createBlockIndex(): BlockIndex {
         order = [...blocks.values()].toSorted(byPlacement).map((block) => block.block_id);
       }
 
-      for (const block of changed) {
-        notifyBlock(block.block_id);
+      if (depth > 0) {
+        changed.forEach((block) => held.ids.add(block.block_id));
+        held.reorder ||= reorder;
+        held.touched = true;
+        return;
       }
 
-      if (reorder) {
-        notifyOrder();
+      announce(
+        changed.map((block) => block.block_id),
+        reorder,
+      );
+    },
+    batch(apply) {
+      depth += 1;
+
+      try {
+        return apply();
+      } finally {
+        depth -= 1;
+
+        if (depth === 0 && held.touched) {
+          const ids = [...held.ids];
+          const reorder = held.reorder;
+
+          held.ids.clear();
+          held.reorder = false;
+          held.touched = false;
+          announce(ids, reorder);
+        }
       }
-      notifyAny();
     },
     prepend(older) {
       const fresh = older.filter((block) => !blocks.has(block.block_id)).toSorted(byOrdinal);

@@ -75,6 +75,17 @@ export function createSyncSession(options: SyncOptions) {
     }
   }
 
+  function batch<T>(apply: () => T): T {
+    const open = [...stores.values()];
+    const within = (index: number): T => {
+      const store = open[index];
+
+      return store === undefined ? apply() : store.blocks.batch(() => within(index + 1));
+    };
+
+    return within(0);
+  }
+
   function halt(): void {
     epoch += 1;
     stopStream?.();
@@ -117,6 +128,7 @@ export function createSyncSession(options: SyncOptions) {
     options.onConversationsChanged(null);
     stopStream = api.streamEvents(result.value.seq, {
       onEvent,
+      batch,
       onResync: (reason) => {
         console.info("zenro: resync required", { reason });
         void connect();

@@ -59,6 +59,8 @@ export type ConnectionState = "connected" | "reconnecting" | "offline";
 
 export type StreamHandlers = {
   onEvent(event: ZenroEvent): void;
+  /* events of one network chunk, so readers update once */
+  batch<T>(apply: () => T): T;
   onResync(reason: string): void;
   onConnection(state: ConnectionState): void;
   onUnauthorized(): void;

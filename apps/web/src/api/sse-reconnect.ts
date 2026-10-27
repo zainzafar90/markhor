@@ -15,6 +15,8 @@ export type SseLoop = {
   headers(): Headers;
   /* a non-null outcome ends this connection */
   onRecord(record: SseRecord): SseOutcome | null;
+  /* wraps the records of one chunk when there are several */
+  batch?(apply: () => SseOutcome | null): SseOutcome | null;
   /* non-null ends attempt before body */
   onStatus(status: number): SseOutcome | null;
   onState(state: ConnectionState): void;
@@ -29,6 +31,18 @@ function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
       resolve();
     });
   });
+}
+
+function applyRecords(records: readonly SseRecord[], loop: SseLoop): SseOutcome | null {
+  for (const record of records) {
+    const outcome = loop.onRecord(record);
+
+    if (outcome !== null) {
+      return outcome;
+    }
+  }
+
+  return null;
 }
 
 async function readBody(
@@ -52,12 +66,14 @@ async function readBody(
       clearTimeout(watchdog);
       watchdog = setTimeout(abort, HEARTBEAT_TIMEOUT_MS);
 
-      for (const record of parser.feed(decoder.decode(chunk.value, { stream: true }))) {
-        const outcome = loop.onRecord(record);
+      const records = parser.feed(decoder.decode(chunk.value, { stream: true }));
+      const outcome =
+        loop.batch !== undefined && records.length > 1
+          ? loop.batch(() => applyRecords(records, loop))
+          : applyRecords(records, loop);
 
-        if (outcome !== null) {
-          return outcome;
-        }
+      if (outcome !== null) {
+        return outcome;
       }
     }
   } catch {

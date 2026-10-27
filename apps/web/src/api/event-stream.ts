@@ -77,6 +77,7 @@ export function openEventStream(options: EventStreamOptions): StopStream {
     },
     headers: () => requestHeaders(options, cursor),
     onRecord: (record) => handleRecord(record, handlers, cursor),
+    batch: (apply) => handlers.batch(apply),
     onStatus: (status) => {
       if (status !== 401) {
         return null;
