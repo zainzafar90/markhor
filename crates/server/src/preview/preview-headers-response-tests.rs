@@ -91,6 +91,32 @@ fn only_the_ui_may_frame_the_page_and_the_dev_servers_own_rule_is_replaced() {
 }
 
 #[test]
+fn every_page_is_denied_capture_whatever_the_dev_server_says() {
+    let upstream = map(&[
+        ("permissions-policy", "microphone=*"),
+        ("feature-policy", "microphone *"),
+    ]);
+    let policy = frame_policy(None).unwrap();
+    let sent = response_headers(
+        &upstream,
+        &Returning {
+            upstream_port: 5173,
+            public_origin: "http://h:1",
+            frame_policy: &policy,
+            upgrade: false,
+        },
+    );
+    let policies: Vec<&str> = sent
+        .get_all("permissions-policy")
+        .iter()
+        .map(|value| value.to_str().unwrap())
+        .collect();
+
+    assert_eq!(policies, ["camera=(), microphone=(), display-capture=()"]);
+    assert!(sent.get("feature-policy").is_none());
+}
+
+#[test]
 fn without_a_known_ui_origin_nothing_may_frame_the_page() {
     assert_eq!(
         frame_policy(None).unwrap().to_str().unwrap(),
