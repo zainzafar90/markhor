@@ -75,8 +75,45 @@ export function shortPath(path: string): string {
   return parts.length > 3 ? `…/${parts.slice(-3).join("/")}` : path;
 }
 
-function scanTail(text: string): string {
-  return text.length > SCAN_WINDOW ? text.slice(-SCAN_WINDOW) : text;
+/* a key just before the cut still masks the value after it */
+const CONTEXT = 512;
+const OPEN_VALUE = /[:=]\s*$/;
+
+/* a cut can start inside a value, so the first line is unreadable */
+function afterPartialLine(text: string): string {
+  let rest = text;
+  let dropped = "";
+
+  do {
+    const lineEnd = rest.indexOf("\n");
+
+    if (lineEnd === -1) {
+      return "";
+    }
+
+    dropped = rest.slice(0, lineEnd);
+    rest = rest.slice(lineEnd + 1);
+  } while (OPEN_VALUE.test(dropped) || dropped.trim().length === 0);
+
+  return rest;
+}
+
+let lastMasked: { text: string; tail: string } | null = null;
+
+/* secrets are masked before any cut, across line breaks */
+function maskedTail(text: string): string {
+  if (lastMasked?.text === text) {
+    return lastMasked.tail;
+  }
+
+  const cutRaw = text.length > SCAN_WINDOW + CONTEXT;
+  const masked = withoutSecrets(cutRaw ? text.slice(-(SCAN_WINDOW + CONTEXT)) : text);
+  const tail = masked.length > SCAN_WINDOW ? masked.slice(-SCAN_WINDOW) : masked;
+  const readable = cutRaw ? afterPartialLine(tail) : tail;
+
+  lastMasked = { text, tail: readable };
+
+  return readable;
 }
 
 function lastHeading(lines: readonly string[]): string | null {
@@ -99,7 +136,7 @@ function lastParagraph(tail: string): string {
 
 /* last heading, else the first sentence of the last paragraph */
 export function thoughtLine(text: string): string | null {
-  const tail = scanTail(text);
+  const tail = maskedTail(text);
   const heading = lastHeading(tail.split("\n"));
   const flat = plain(heading ?? lastParagraph(tail))
     .replace(/\s+/g, " ")
@@ -116,10 +153,10 @@ export function thoughtLine(text: string): string | null {
 
 /* the last non-blank lines of a thought */
 export function thoughtTail(text: string, lines: number): string[] {
-  return scanTail(text)
+  return maskedTail(text)
     .split("\n")
     .map((line) => plain(line).trim())
     .filter((line) => line.length > 0)
     .slice(-lines)
-    .map((line) => cut(withoutSecrets(line.slice(0, MASK_WINDOW)), MAX_THOUGHT_LINE));
+    .map((line) => cut(line, MAX_THOUGHT_LINE));
 }

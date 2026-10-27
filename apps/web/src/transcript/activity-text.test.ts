@@ -110,3 +110,40 @@ test("thought tail returns the last lines and drops blanks", () => {
 
   assert.deepEqual(thoughtTail(text, 6), ["two", "three", "four", "five", "six", "seven"]);
 });
+
+const FILLER = "plain words about the build. ";
+
+test("thought line hides a value whose key the tail cut removed", () => {
+  const secret = "hunter2".repeat(600);
+
+  assert.equal(thoughtLine(`token=${secret}\n\nChecking the config.`), "Checking the config.");
+  assert.ok(!(thoughtLine(`token=${secret}`) ?? "").includes("hunter2"));
+});
+
+test("thought tail hides a value whose key the tail cut removed", () => {
+  const lines = thoughtTail(`password=${"hunter2 ".repeat(900)}\nnext`, 6);
+
+  assert.ok(!lines.join(" ").includes("hunter2"), lines.join());
+  assert.equal(lines.at(-1), "next");
+});
+
+test("thought tail hides a value on the line after its key", () => {
+  assert.deepEqual(thoughtTail("token=\nhunter2\nnext", 6), ["token=", "[hidden]", "next"]);
+});
+
+test("thought line hides a value after a blank line", () => {
+  assert.ok(!(thoughtLine("the token:\n\nhunter2") ?? "").includes("hunter2"));
+});
+
+test("thought tail hides a value cut right after its key", () => {
+  const cutAtKey = `${FILLER.repeat(150)}token=\n\nhunter2\nnext\n${FILLER.repeat(100)}`;
+  const shown = thoughtTail(cutAtKey, 400).join(" ");
+
+  assert.ok(!shown.includes("hunter2"), shown);
+});
+
+test("thought tail never starts inside a cut line", () => {
+  const lines = thoughtTail(`Authorization: Bearer ${"word ".repeat(2_000)}\nlast`, 6);
+
+  assert.deepEqual(lines, ["last"]);
+});
