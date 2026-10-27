@@ -43,8 +43,7 @@ pub struct Claim {
     pub refusal: Option<&'static str>,
 }
 
-/* dispatch step 1: claim and mark dispatching */
-/* held: agents being replaced; read with the claim, so a switch cannot slip past */
+/* step 1: claim; held agents, read with the chat, are skipped */
 pub fn claim_next(
     conn: &Connection,
     conversation_id: ConversationId,
