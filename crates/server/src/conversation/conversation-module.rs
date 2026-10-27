@@ -26,6 +26,8 @@ pub mod project;
 pub mod rename;
 #[path = "conversation-settings.rs"]
 pub mod settings;
+#[path = "settings-gated.rs"]
+pub mod settings_gated;
 #[path = "settings-picks.rs"]
 pub mod settings_picks;
 #[path = "settings-stored.rs"]
