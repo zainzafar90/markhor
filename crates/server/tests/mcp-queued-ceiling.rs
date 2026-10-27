@@ -105,3 +105,64 @@ async fn lowering_both_chats_after_the_claim_does_not_launch_the_claimed_full_ac
     wait_status(&world.client, child, command, CommandStatus::Failed).await;
     world.server.stop();
 }
+
+#[tokio::test]
+async fn lowering_the_parent_waits_while_a_checked_claim_is_being_launched() {
+    let world = McpWorld::start().await;
+    let lead = lead_in(&world, "full_access").await;
+
+    world.fake.push_script(
+        Script::new()
+            .session()
+            .text("working ")
+            .barrier(Point::MidStream)
+            .completed(),
+    );
+    world.fake.barriers().arm(Point::MidStream);
+
+    let made = lead.mcp.ok("create_chat", create("k1", "first job")).await;
+    let child = chat_id(made["chat_id"].as_str().unwrap());
+
+    world.fake.barriers().wait_reached(Point::MidStream).await;
+    world.set_mode(child, "full_access").await;
+
+    let queued = lead
+        .mcp
+        .ok(
+            "send_message",
+            json!({ "key": "m1", "chat_id": child, "text": "second job" }),
+        )
+        .await;
+    let command = CommandId(Uuid::from_str(queued["command_id"].as_str().unwrap()).unwrap());
+
+    world.fake.barriers().arm(Point::AfterCeilingCheck);
+    world.fake.barriers().release(Point::MidStream);
+    world
+        .fake
+        .barriers()
+        .wait_reached(Point::AfterCeilingCheck)
+        .await;
+
+    /* the check passed against full_access; lowering now must not slip in before the launch */
+    let lowering = tokio::spawn({
+        let client = world.client.clone();
+        let path = format!("/v1/conversations/{}/settings", lead.chat);
+
+        async move {
+            client
+                .post(&path, &json!({ "permission_mode": "ask" }))
+                .await
+        }
+    });
+
+    tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+    assert!(
+        !lowering.is_finished(),
+        "the lowering did not wait for the launch"
+    );
+
+    world.fake.barriers().release(Point::AfterCeilingCheck);
+    wait_status(&world.client, child, command, CommandStatus::Completed).await;
+    assert_eq!(lowering.await.unwrap().status, 200);
+    world.server.stop();
+}

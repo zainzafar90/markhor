@@ -67,18 +67,6 @@ async fn drive(
         return finish(ctx, scope, outcome).await;
     }
 
-    /* queued before the parent was lowered: it must not run above the ceiling now */
-    let chat = claim.conversation_id;
-    let launching = claim.controls.permission_mode;
-
-    if let Some(reason) = ctx
-        .store
-        .read(move |conn| queued_breach(conn, chat, launching))
-        .await?
-    {
-        return finish(ctx, scope, ended(RunEndStatus::Failed, reason)).await;
-    }
-
     let (text, references, images) = match prepare_input(ctx, scope, &mut claim).await? {
         Input::Ready(input) => input,
         Input::Stop(outcome) => return finish(ctx, scope, outcome).await,
@@ -88,6 +76,7 @@ async fn drive(
 
     let conversation_id = claim.conversation_id;
     let harness = claim.harness;
+    let claimed_mode = claim.controls.permission_mode;
     let mut spawn =
         turn_spawn(&ctx.mcp, &ctx.store, conversation_id, claim.run_id, harness).await?;
 
@@ -116,7 +105,25 @@ async fn drive(
     /* a parked agent would outlive its token */
     request.keep_warm = warmth.keep_warm && request.spawn.mcp.is_none();
 
+    /* the parent's mode is read and the agent started under one gate: lowering waits */
+    let gate = ctx.mcp.launching().await;
+    let breach = ctx
+        .store
+        .read(move |conn| queued_breach(conn, conversation_id, claimed_mode))
+        .await?;
+
+    if let Some(reason) = breach {
+        ctx.warm.start_failed(conversation_id, warmth).await;
+
+        return finish(ctx, scope, ended(RunEndStatus::Failed, reason)).await;
+    }
+
+    ctx.barriers.reach(Point::AfterCeilingCheck).await;
+
     let started = start_turn(ctx, harness, request).await;
+
+    drop(gate);
+
     let (handle, identity) = match started {
         Ok(started) => started,
         Err(outcome) => {
