@@ -103,9 +103,16 @@ export function withoutPairing(pairings: readonly Pairing[], url: string): Pairi
   return pairings.filter((pairing) => pairing.url !== url);
 }
 
+/* an IP's first part names nothing */
+function isIpHost(hostname: string): boolean {
+  return hostname.startsWith("[") || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
+}
+
 export function hostLabel(url: string): string {
   try {
-    return new URL(url).hostname.split(".")[0] ?? url;
+    const { hostname } = new URL(url);
+
+    return isIpHost(hostname) ? hostname : (hostname.split(".")[0] ?? url);
   } catch {
     return url;
   }
