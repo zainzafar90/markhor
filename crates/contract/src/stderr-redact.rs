@@ -7,7 +7,21 @@ const SECRET_NAMES: [&str; 6] = [
     "bearer",
     "authorization",
 ];
-const SECRET_PREFIXES: [&str; 6] = ["sk-", "eyJ", "ghp_", "gho_", "xox", "AKIA"];
+
+/* every redactor reads this one list */
+pub const CREDENTIAL_PREFIXES: [&str; 11] = [
+    "sk-",
+    "eyJ",
+    "ghp_",
+    "gho_",
+    "ghu_",
+    "ghs_",
+    "ghr_",
+    "github_pat_",
+    "glpat-",
+    "xox",
+    "AKIA",
+];
 
 #[derive(Clone, Copy)]
 pub enum Slot {
@@ -87,7 +101,7 @@ fn names_a_secret(word: &str) -> bool {
 fn looks_secret(word: &str) -> bool {
     let core = word.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | '(' | ')'));
 
-    if SECRET_PREFIXES
+    if CREDENTIAL_PREFIXES
         .iter()
         .any(|prefix| core.starts_with(prefix))
         && core.len() > 12
@@ -106,7 +120,7 @@ fn looks_secret(word: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Slot, redact_counted, redact_line};
+    use super::{CREDENTIAL_PREFIXES, Slot, redact_counted, redact_line};
 
     #[test]
     fn credentials_are_hidden_and_plain_text_kept() {
@@ -142,5 +156,14 @@ mod tests {
             redact_counted("password: hunter2 ok", Slot::Marked),
             ("password: [redacted] ok".to_owned(), 1)
         );
+    }
+
+    #[test]
+    fn every_listed_prefix_is_hidden_as_a_whole_word() {
+        for prefix in CREDENTIAL_PREFIXES {
+            let line = format!("got {prefix}abcdefghijklmnop now");
+
+            assert_eq!(redact_line(&line), "got [redacted] now", "{prefix}");
+        }
     }
 }

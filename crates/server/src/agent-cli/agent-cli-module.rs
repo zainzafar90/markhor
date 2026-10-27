@@ -6,6 +6,8 @@ mod busy;
 mod cache;
 #[path = "agent-cli-config.rs"]
 pub mod config;
+#[path = "agent-cli-escapes.rs"]
+pub mod escapes;
 #[path = "agent-cli-find.rs"]
 pub mod find;
 #[path = "agent-cli-hold.rs"]

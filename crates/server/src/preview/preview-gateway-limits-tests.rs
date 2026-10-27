@@ -27,6 +27,18 @@ async fn closed_within(socket: &mut TcpStream, limit: Duration) -> bool {
     }
 }
 
+async fn read_head(socket: &mut TcpStream) -> Vec<u8> {
+    let mut head = Vec::new();
+    let mut byte = [0; 1];
+
+    while !head.ends_with(b"\r\n\r\n") {
+        socket.read_exact(&mut byte).await.unwrap();
+        head.push(byte[0]);
+    }
+
+    head
+}
+
 #[tokio::test]
 async fn only_the_zenro_ui_may_frame_a_page_and_the_dev_servers_own_rules_are_replaced() {
     let up = Upstream::start(|_| {
@@ -87,13 +99,7 @@ async fn a_websocket_upgrade_is_tunnelled_both_ways_with_a_local_origin_for_the_
 
     socket.write_all(handshake.as_bytes()).await.unwrap();
 
-    let mut head = Vec::new();
-    let mut byte = [0; 1];
-
-    while !head.ends_with(b"\r\n\r\n") {
-        socket.read_exact(&mut byte).await.unwrap();
-        head.push(byte[0]);
-    }
+    let head = read_head(&mut socket).await;
 
     assert!(String::from_utf8_lossy(&head).starts_with("HTTP/1.1 101"));
 
@@ -149,4 +155,45 @@ async fn connections_past_the_slots_limit_are_dropped_until_one_frees() {
 
     assert_eq!(reply.status, 200);
     drop(second);
+}
+
+#[tokio::test]
+async fn an_open_websocket_tunnel_keeps_its_connection_slot() {
+    let up = Upstream::start(
+        |head| match head.to_lowercase().contains("upgrade: websocket") {
+            true => Reply::EchoUpgrade,
+            false => ok("", "x"),
+        },
+    )
+    .await;
+    let one = Limits {
+        connections: 1,
+        ..Limits::default()
+    };
+    let (_rig, port, cookie) = signed_in(one, &up).await;
+    let mut tunnel = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+    let handshake = format!(
+        "GET / HTTP/1.1\r\nhost: 100.64.0.9:9\r\ncookie: {cookie}\r\nconnection: Upgrade\r\n\
+         upgrade: websocket\r\norigin: http://100.64.0.9:9\r\nsec-websocket-key: k\r\n\r\n"
+    );
+
+    tunnel.write_all(handshake.as_bytes()).await.unwrap();
+    tunnel.write_all(b"ping").await.unwrap();
+
+    let mut seen = [0; 4];
+
+    read_head(&mut tunnel).await;
+    tunnel.read_exact(&mut seen).await.unwrap();
+    assert_eq!(&seen, b"ping");
+
+    let mut second = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+
+    assert!(
+        closed_within(&mut second, Duration::from_secs(2)).await,
+        "a tunnel outlived its slot in the limit"
+    );
+
+    drop(tunnel);
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(raw(port, &get("/", Some(&cookie))).await.status, 200);
 }

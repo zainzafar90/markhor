@@ -9,6 +9,7 @@ use hyper::{Request, Response};
 use crate::preview::access::Session;
 use crate::preview::gateway_body::{Guarded, Limited};
 use crate::preview::gateway_pages as pages;
+use crate::preview::gateway_tunnel::ConnectionHold;
 use crate::preview::gateway_upstream::{send, upstream_uri};
 use crate::preview::headers::{
     Outgoing, is_websocket, public_host, request_headers, websocket_origin_ok,
@@ -66,6 +67,7 @@ pub async fn forward(
         }
     };
     let active = shared.begin();
+    let hold = request.extensions().get::<ConnectionHold>().cloned();
     let (parts, body) = request.into_parts();
     let target = parts
         .uri
@@ -93,7 +95,14 @@ pub async fn forward(
     };
 
     match sent {
-        Ok(response) => reply(shared, &session, &host, response, active, browser_upgrade),
+        Ok(response) => reply(
+            shared,
+            &session,
+            &host,
+            response,
+            (active, hold),
+            browser_upgrade,
+        ),
         Err(failure) => failure.page(),
     }
 }
@@ -103,7 +112,7 @@ fn reply(
     session: &Session,
     host: &str,
     mut response: Response<Incoming>,
-    active: ActiveGuard,
+    (active, hold): (ActiveGuard, Option<ConnectionHold>),
     browser: Option<OnUpgrade>,
 ) -> Response<Body> {
     let policy = match frame_policy(session.ui_origin.as_deref()) {
@@ -134,6 +143,7 @@ fn reply(
             browser,
             upstream,
             active,
+            hold,
             session.end.clone(),
         ));
 

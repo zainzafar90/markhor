@@ -7,7 +7,7 @@ use axum::http::StatusCode;
 use zenro_contract::chat_settings::{ChatSettings, ChatSettingsReply};
 use zenro_contract::ids::ConversationId;
 
-use crate::conversation::settings::change_settings;
+use crate::conversation::settings_gated::change_settings_gated;
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, parse_id};
 use crate::server_app::App;
@@ -20,8 +20,7 @@ pub async fn post_settings(
     let env = app.environment_id();
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let _after_any_launch = app.mcp.lowering().await;
-    let result = change_settings(&app.store, conversation_id, body).await;
+    let result = change_settings_gated(&app.store, &app.mcp, conversation_id, body).await;
 
     match &result {
         Ok(reply) => tracing::info!(

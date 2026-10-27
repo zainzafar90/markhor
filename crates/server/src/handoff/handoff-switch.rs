@@ -1,4 +1,4 @@
-use rusqlite::{Connection, params};
+use rusqlite::Connection;
 use zenro_contract::event::Event;
 use zenro_contract::handoff::{AgentSwitched, SwitchAgentReply, SwitchAgentRequest};
 use zenro_contract::ids::{ConversationId, NativeSessionId};
@@ -6,6 +6,7 @@ use zenro_contract::reply::ErrorCode;
 
 use crate::account::store::require_active;
 use crate::adapter_select::Adapters;
+use crate::command::active::active_run;
 use crate::conversation::acp::acp_choice;
 use crate::conversation::controls::valid_effort;
 use crate::conversation::settings::valid_model_name;
@@ -25,14 +26,7 @@ use crate::transfer::moves::refuse_if_leaving;
 pub const RUNNING_TEXT: &str = "Wait for the turn to end, or Stop it";
 
 fn refuse_if_running(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
-    let running: bool = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM command_states WHERE conversation_id = ?1
-            AND status IN ('dispatching', 'running'))",
-        params![chat.to_string()],
-        |row| row.get(0),
-    )?;
-
-    if running {
+    if active_run(conn, chat)?.is_some() {
         return Err(OpError::rejected(ErrorCode::SwitchRunning, RUNNING_TEXT));
     }
 

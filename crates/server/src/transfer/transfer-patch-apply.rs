@@ -8,7 +8,8 @@ use crate::git::command::{PUBLISH_STEP, Tool, command, spawn_command};
 use crate::git::redact::redact;
 use crate::git::wait::wait_bounded;
 use crate::op_error::OpError;
-use crate::transfer::patch_check::{MAX_OUTPUT_BYTES, refused, scan_patch};
+use crate::transfer::patch_check::{MAX_OUTPUT_BYTES, scan_patch};
+use crate::transfer::refusal::refused;
 
 /* a repo of its own: no config, no filters, no hooks, whatever the target has */
 fn isolated(worktree: &Path, git_dir: &Path, args: &[&str]) -> tokio::process::Command {

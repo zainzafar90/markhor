@@ -6,13 +6,13 @@ use zenro_contract::chat_group::GroupPlacement;
 use zenro_contract::harness::Harness;
 
 use crate::fan_out::start::{StartContext, start_target};
-use crate::mcp::attach::require_tools_on;
 use crate::mcp::children::record_creation;
 use crate::mcp::create_check::{Checked, Fresh, Ids, Request, check};
 use crate::mcp::create_parts::{planned_target, prepare, synthetic_body};
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::ids::{child_chat_id, first_message_id};
 use crate::mcp::limits::Budget;
+use crate::mcp::scoped::{read_in_scope, write_in_scope};
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_args::{check_key, check_text, parse_args};
 use crate::mcp::tool_output::ToolOutput;
@@ -129,12 +129,7 @@ async fn start(
         })?;
 
     /* this call may have waited its turn across a switch-off: ask before making anything */
-    let sessions = app.mcp.clone();
-    let early = sessions.clone();
-
-    app.store
-        .read(move |conn| require_tools_on(conn, &early, scope))
-        .await?;
+    read_in_scope(&app.store, &app.mcp, scope, |_| Ok(())).await?;
 
     let added = prepare(request, ids, fresh).await?;
     let (meta, adapters) = (app.store.meta(), app.submit.adapters.clone());
@@ -142,33 +137,30 @@ async fn start(
     let leftover = added.clone();
     let project_folder = std::path::PathBuf::from(&fresh.project.path);
 
-    let made = app
-        .store
-        .write(move |tx| {
-            /* prepare took time: tools and the parent may have changed since */
-            require_tools_on(tx, &sessions, scope)?;
-            let current = match check(tx, &adapters, scope, &request, ids, now)? {
-                Checked::Replay => return Ok(Made::Replayed),
-                Checked::Fresh(current) => current,
-            };
-            let body = synthetic_body(&request, ids, &current.project);
-            let planned = planned_target(&body, &request, &current);
-            let cx = StartContext {
-                meta,
-                adapters: &adapters,
-                body: &body,
-                project: Some(&current.project),
-                data_dir: &data_dir,
-            };
-            let started = start_target(tx, &cx, &planned, added)?;
+    /* prepare took time: tools and the parent may have changed since */
+    let made = write_in_scope(&app.store, &app.mcp, scope, move |tx| {
+        let current = match check(tx, &adapters, scope, &request, ids, now)? {
+            Checked::Replay => return Ok(Made::Replayed),
+            Checked::Fresh(current) => current,
+        };
+        let body = synthetic_body(&request, ids, &current.project);
+        let planned = planned_target(&body, &request, &current);
+        let cx = StartContext {
+            meta,
+            adapters: &adapters,
+            body: &body,
+            project: Some(&current.project),
+            data_dir: &data_dir,
+        };
+        let started = start_target(tx, &cx, &planned, added)?;
 
-            record_creation(tx, &ids.chat.to_string(), parent, "chat", now)?;
+        record_creation(tx, &ids.chat.to_string(), parent, "chat", now)?;
 
-            Ok(Made::Started {
-                setup: started.setup,
-            })
+        Ok(Made::Started {
+            setup: started.setup,
         })
-        .await;
+    })
+    .await;
 
     match made {
         Ok(made) => Ok(made),

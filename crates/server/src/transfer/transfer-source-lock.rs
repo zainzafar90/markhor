@@ -14,6 +14,7 @@ use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::moves::{lock_chat, read_leaving, record_moved, unlock_chat};
+use crate::transfer::refusal::refused;
 use crate::transfer::source_plan::{Paths, plan_source};
 
 /* one folder per transfer holds its patch and attachments in flight */
@@ -83,7 +84,7 @@ async fn plan_and_manifest(
             .map(|refusal| refusal.message.as_str())
             .collect();
 
-        return Err(OpError::rejected(ErrorCode::MoveRefused, why.join("; ")));
+        return Err(refused(&why.join("; ")));
     }
 
     let manifest = planned.manifest;

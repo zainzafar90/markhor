@@ -8,6 +8,7 @@ use tokio::task::JoinHandle;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::preview::PreviewSlot;
 
+use crate::preview::listener_check::Reader;
 use crate::preview::scan::Scanner;
 use crate::preview::slot::{Limits, SlotShared};
 use crate::preview::target::Refusal;
@@ -52,6 +53,7 @@ pub(super) struct Inner {
     pub data_dir: PathBuf,
     pub limits: Limits,
     pub scanner: Scanner,
+    pub reader: Reader,
     pub table: Mutex<Vec<Option<Entry>>>,
     pub server_port: OnceLock<u16>,
     pub sweeping: AtomicBool,

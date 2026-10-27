@@ -1,8 +1,15 @@
-const TOKEN_PREFIXES: &[&str] = &["github_pat_", "ghp_", "gho_", "ghu_", "ghs_", "ghr_"];
+use zenro_contract::stderr_redact::CREDENTIAL_PREFIXES;
+
+/* these start ordinary words, so they need a word start and a long run */
+const WORD_LIKE: [&str; 4] = ["sk-", "eyJ", "xox", "AKIA"];
+const MIN_TOKEN: usize = 12;
 
 /* false: redact would change nothing */
 pub fn may_hold_credentials(text: &str) -> bool {
-    text.contains("://") || TOKEN_PREFIXES.iter().any(|prefix| text.contains(prefix))
+    text.contains("://")
+        || CREDENTIAL_PREFIXES
+            .iter()
+            .any(|prefix| text.contains(prefix))
 }
 
 /* drops user:token@ from any URL and bare host tokens */
@@ -39,18 +46,15 @@ fn redact_tokens(text: &str) -> String {
 
     while at < text.len() {
         let rest = &text[at..];
+        let after_word = text[..at]
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_ascii_alphanumeric());
+        let run = token_run(rest, after_word);
 
-        if let Some(prefix) = TOKEN_PREFIXES
-            .iter()
-            .find(|prefix| rest.starts_with(**prefix))
-        {
-            let body = &rest[prefix.len()..];
-            let end = body
-                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-                .unwrap_or(body.len());
-
+        if run > 0 {
             out.push_str("***");
-            at += prefix.len() + end;
+            at += run;
 
             continue;
         }
@@ -64,6 +68,27 @@ fn redact_tokens(text: &str) -> String {
     }
 
     out
+}
+
+/* the length of a token that starts here, else 0 */
+fn token_run(rest: &str, after_word: bool) -> usize {
+    let Some(prefix) = CREDENTIAL_PREFIXES
+        .iter()
+        .find(|prefix| rest.starts_with(**prefix))
+    else {
+        return 0;
+    };
+    let body = &rest[prefix.len()..];
+    let end = body
+        .find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '_' | '-')))
+        .unwrap_or(body.len());
+
+    let run = prefix.len() + end;
+
+    match WORD_LIKE.contains(prefix) && (after_word || run <= MIN_TOKEN) {
+        true => 0,
+        false => run,
+    }
 }
 
 #[cfg(test)]
@@ -88,6 +113,22 @@ mod tests {
         assert_eq!(
             redact("token ghp_abcDEF123456 was refused; github_pat_11AB_cd too."),
             "token *** was refused; *** too."
+        );
+    }
+
+    #[test]
+    fn redact_masks_every_listed_prefix_but_not_words_that_contain_one() {
+        assert_eq!(
+            redact("auth sk-ant-api03-abcdefghij glpat-abcdefghijkl1234 AKIAABCDEFGHIJKLMNOP end"),
+            "auth *** *** *** end"
+        );
+        assert_eq!(
+            redact("ghu_abcdefghijkl1234 ghs_abcdefghijkl1234"),
+            "*** ***"
+        );
+        assert_eq!(
+            redact("fatal: bad disk-usage flag; task-12345678901234567890 and sk-learn"),
+            "fatal: bad disk-usage flag; task-12345678901234567890 and sk-learn"
         );
     }
 }

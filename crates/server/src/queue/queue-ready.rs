@@ -1,19 +1,24 @@
 use rusqlite::Connection;
 use zenro_contract::ids::ConversationId;
 
+use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
 /* unknown steer fences until resolved; +run_id keeps the partial index */
-pub const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
+pub const READY: &str = concat!(
+    "q.status = 'queued' AND c.queue_paused_reason IS NULL
     AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id
-                    AND a.status IN ('dispatching', 'running'))
+                    AND a.status IN ",
+    active_statuses!(),
+    ")
     AND NOT EXISTS (SELECT 1 FROM chat_moves m WHERE m.conversation_id = q.conversation_id
                     AND m.direction = 'to')
     AND NOT EXISTS (SELECT 1 FROM command_states u JOIN receipts s ON s.command_id = u.command_id
                     WHERE u.conversation_id = q.conversation_id AND u.status = 'dispatch_unknown'
                     AND +u.run_id IS NULL
-                    AND COALESCE(u.steer_run_id, s.expected_run_id) IS NOT NULL)";
+                    AND COALESCE(u.steer_run_id, s.expected_run_id) IS NOT NULL)"
+);
 
 pub struct ReadyChat {
     pub id: ConversationId,

@@ -4,6 +4,7 @@ use zenro_contract::context_window::is_compact_command;
 use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorCode;
 
+use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
@@ -15,9 +16,12 @@ pub fn steerable_run(
 ) -> Result<RunId, OpError> {
     let active: Option<(Option<String>, String, String)> = conn
         .query_row(
-            "SELECT q.run_id, q.status, r.text FROM command_states q
+            concat!(
+                "SELECT q.run_id, q.status, r.text FROM command_states q
              JOIN receipts r ON r.command_id = q.command_id
-             WHERE q.conversation_id = ?1 AND q.status IN ('dispatching', 'running')",
+             WHERE q.conversation_id = ?1 AND q.status IN ",
+                active_statuses!()
+            ),
             params![conversation_id.to_string()],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )

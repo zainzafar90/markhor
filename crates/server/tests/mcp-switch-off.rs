@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use serde_json::json;
 use support::mcp::McpWorld;
 use support::mcp_chats::{child_of, create_in, lead_in, start_with_lead};
+use support::until::until;
 use support::workspace::home;
 use zenro_contract::harness::Harness;
 
@@ -27,12 +28,12 @@ fn hold_worktree_add(repo: &Path, marks: &Path) {
 }
 
 async fn started(marks: &Path) {
-    let deadline = Instant::now() + Duration::from_secs(10);
-
-    while !marks.join("started").exists() {
-        assert!(Instant::now() < deadline, "the worktree was never made");
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
+    until(
+        Duration::from_secs(10),
+        "the worktree was never made",
+        || marks.join("started").exists(),
+    )
+    .await;
 }
 
 fn hook_runs(marks: &Path) -> usize {

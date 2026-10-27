@@ -4,11 +4,12 @@ mod support;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use support::agent_cli::finished_update;
 use support::agent_update::{slow_success, start, world};
 use support::recovery::database;
+use support::until::until;
 
 fn rows(dir: &Path) -> i64 {
     database(dir)
@@ -43,19 +44,16 @@ fn alive(pid: &str) -> bool {
 
 async fn child_pid(world_dir: &Path) -> String {
     let file = world_dir.join("updater-child.pid");
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let pid_text = || std::fs::read_to_string(&file).map(|text| text.trim().to_owned());
 
-    while Instant::now() < deadline {
-        if let Ok(text) = std::fs::read_to_string(&file)
-            && !text.trim().is_empty()
-        {
-            return text.trim().to_owned();
-        }
+    until(
+        Duration::from_secs(10),
+        "the updater never started its helper",
+        || pid_text().is_ok_and(|text| !text.is_empty()),
+    )
+    .await;
 
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
-
-    panic!("the updater never started its helper");
+    pid_text().unwrap()
 }
 
 #[tokio::test]
@@ -65,11 +63,12 @@ async fn a_running_update_is_recorded_and_forgotten_when_it_ends() {
     let dir = world.server.data_dir.clone();
 
     assert_eq!(start(&client).await.status, 202);
-    let deadline = Instant::now() + Duration::from_secs(5);
-
-    while rows(&dir) == 0 && Instant::now() < deadline {
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
+    until(
+        Duration::from_secs(5),
+        "a crash would lose the updater",
+        || rows(&dir) != 0,
+    )
+    .await;
 
     assert_eq!(rows(&dir), 1, "a crash would lose the updater");
 
@@ -91,11 +90,12 @@ async fn a_server_stop_ends_the_updater_and_everything_it_started() {
     assert!(alive(&pid));
     world.server.stop();
 
-    let deadline = Instant::now() + Duration::from_secs(10);
-
-    while alive(&pid) && Instant::now() < deadline {
-        tokio::time::sleep(Duration::from_millis(50)).await;
-    }
+    until(
+        Duration::from_secs(10),
+        "the updater's helper outlived the server",
+        || !alive(&pid),
+    )
+    .await;
 
     assert!(!alive(&pid), "the updater's helper outlived the server");
     assert_eq!(rows(&dir), 0);
