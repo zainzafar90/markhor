@@ -141,7 +141,7 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
 
             Some(end)
         }
-        Outcome::InterruptTimedOut => Some(TurnEnd::new(TurnEndStatus::Interrupted, None)),
+        Outcome::InterruptTimedOut => Some(driver.interrupted_end().await),
         Outcome::AdapterGone => Some(adapter_gone()),
         Outcome::ConsumerGone => {
             driver.interrupt_native();
