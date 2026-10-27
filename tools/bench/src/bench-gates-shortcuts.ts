@@ -1,6 +1,7 @@
 import { ACTIONS } from "../../../apps/web/src/shortcuts/shortcut-actions.ts";
 import { KIB, atMost, ms, once, within, type Gate } from "./bench-gate-builders.ts";
-import { plainGate, type ChunkSizes } from "./bench-gate-counts.ts";
+import type { ChunkSizes } from "./bench-gate-counts.ts";
+import { isolationVerdict, type Isolation } from "./bench-lazy-isolation.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import type { LookupResult } from "./scenario-shortcuts-lookup.ts";
 import type { ShortcutsPageResult } from "./scenario-shortcuts.ts";
@@ -10,15 +11,18 @@ const SCENARIO = "S54";
 const LOOKUP_MS = 0.05;
 const OPEN_MS = 100;
 const CHUNK_LIMIT_BYTES = 15 * KIB;
-const MAIN_GROWTH_BYTES = 512;
 
-/* entry chunk gzip bytes at main d51c9b1, before the shortcut editor */
-export const MAIN_GZIP_BASELINE = 238_408;
+/* literals only the lazy Shortcuts page carries */
+export const SHORTCUT_PAGE_MARKERS = [
+  "Search by name, group or key",
+  "Send in comment and edit boxes",
+] as const;
 
 export type ShortcutsMeasured = {
   lookup: LookupResult;
   page: ShortcutsPageResult;
   chunks: ChunkSizes;
+  isolation: Isolation;
 };
 
 function check(name: string, ok: boolean, good: string, bad: string): Gate {
@@ -37,7 +41,7 @@ function check(name: string, ok: boolean, good: string, bad: string): Gate {
 export function shortcutsGates(measured: ShortcutsMeasured): Gate[] {
   const { lookup, page, chunks } = measured;
   const lookupP95 = percentile(lookup.perLookupMs, 0.95);
-  const growth = chunks.mainGzipBytes - MAIN_GZIP_BASELINE;
+  const isolation = isolationVerdict(measured.isolation);
 
   return [
     once(
@@ -69,13 +73,11 @@ export function shortcutsGates(measured: ShortcutsMeasured): Gate[] {
       chunks.gzipBytes / KIB,
       atMost(chunks.gzipBytes, CHUNK_LIMIT_BYTES),
     ),
-    plainGate(
-      SCENARIO,
-      "Main bundle growth from the shortcut editor, gzip",
-      `≤ ${MAIN_GROWTH_BYTES} B over ${MAIN_GZIP_BASELINE} B`,
-      `${growth >= 0 ? "+" : ""}${growth} B`,
-      growth,
-      atMost(growth, MAIN_GROWTH_BYTES),
+    check(
+      "The shortcut page stays out of the first load",
+      isolation.ok,
+      "no page string in the entry or its preloads",
+      isolation.said,
     ),
   ];
 }

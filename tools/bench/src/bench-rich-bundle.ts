@@ -38,9 +38,12 @@ export function firstLoadFiles(html: string): string[] {
   return [entry, ...preloads.filter((file) => file !== "" && file !== entry)];
 }
 
-export function leakedMarkers(contents: Readonly<Record<string, string>>): Leak[] {
+export function leakedMarkers(
+  contents: Readonly<Record<string, string>>,
+  markers: readonly string[] = LAZY_MARKERS,
+): Leak[] {
   return Object.entries(contents).flatMap(([file, text]) =>
-    LAZY_MARKERS.filter((marker) => text.includes(marker)).map((marker) => ({ file, marker })),
+    markers.filter((marker) => text.includes(marker)).map((marker) => ({ file, marker })),
   );
 }
 
