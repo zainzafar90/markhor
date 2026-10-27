@@ -1,4 +1,11 @@
-import { useMemo, useRef, type KeyboardEvent, type TouchEvent, type WheelEvent } from "react";
+import {
+  useMemo,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+  type TouchEvent,
+  type WheelEvent,
+} from "react";
 
 const UP_KEYS = new Set(["ArrowUp", "PageUp", "Home"]);
 
@@ -7,10 +14,11 @@ export type ScrollIntent = {
   onTouchStart(event: TouchEvent<HTMLDivElement>): void;
   onTouchMove(event: TouchEvent<HTMLDivElement>): void;
   onKeyDown(event: KeyboardEvent<HTMLDivElement>): void;
+  onPointerDown(event: PointerEvent<HTMLDivElement>): void;
 };
 
 /* input fires before scroll, so a follow write can't win */
-export function useScrollIntent(unstick: () => void): ScrollIntent {
+export function useScrollIntent(unstick: () => void, press: () => void): ScrollIntent {
   const touchY = useRef<number | null>(null);
 
   return useMemo(
@@ -37,7 +45,12 @@ export function useScrollIntent(unstick: () => void): ScrollIntent {
           unstick();
         }
       },
+      onPointerDown(event) {
+        if (event.target === event.currentTarget) {
+          press();
+        }
+      },
     }),
-    [unstick],
+    [press, unstick],
   );
 }
