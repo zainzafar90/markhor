@@ -8,6 +8,7 @@ import { useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import { blockReasonNow, newVoiceMode, type LiveVoice } from "./voice-mode-deps.ts";
 import type { VoiceController, VoiceState } from "./voice-mode-types.ts";
 import { useVoiceGuards, useVoiceShortcut } from "./use-voice-mode-guards.ts";
+import { voiceOnline } from "./voice-mode-rules.ts";
 import { useVoiceModeSettings } from "./use-voice-mode-settings.ts";
 import { useAbility } from "./voice-read-state.ts";
 
@@ -28,7 +29,7 @@ export function useVoiceMode(input: {
   const { store, model } = input;
   const live: LiveVoice = {
     send: (text) => sendChatMessage(session, store, text, model),
-    online: connection !== "offline",
+    online: voiceOnline(connection),
     browserSpeech: dictation.browserSpeech,
     language: dictation.language,
     silenceMs: mode.silenceMs,

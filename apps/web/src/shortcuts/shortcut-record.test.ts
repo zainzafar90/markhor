@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readRecordedKey } from "./shortcut-record.ts";
+import { isRecordingTarget, readRecordedKey } from "./shortcut-record.ts";
 import type { KeyEventLike } from "./shortcut-combo.ts";
 
 function key(init: Partial<KeyEventLike> & { key: string; code: string }): KeyEventLike {
@@ -52,4 +52,25 @@ test("Command Backspace is a combo, not a clear", () => {
     readRecordedKey(key({ key: "Backspace", code: "Backspace", metaKey: true })).kind,
     "combo",
   );
+});
+
+test("a key aimed at a chip that is recording is not for any shortcut", () => {
+  class FakeElement extends EventTarget {
+    recording: boolean;
+
+    constructor(recording: boolean) {
+      super();
+      this.recording = recording;
+    }
+
+    closest(selector: string): FakeElement | null {
+      return selector === '.shortcut-chip[aria-pressed="true"]' && this.recording ? this : null;
+    }
+  }
+
+  Object.assign(globalThis, { Element: FakeElement });
+
+  assert.equal(isRecordingTarget(new FakeElement(true)), true);
+  assert.equal(isRecordingTarget(new FakeElement(false)), false);
+  assert.equal(isRecordingTarget(null), false);
 });

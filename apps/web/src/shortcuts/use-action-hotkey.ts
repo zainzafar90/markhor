@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useLatest } from "../ui/use-latest.ts";
 import type { ActionId } from "./shortcut-actions.ts";
 import { matchesAction } from "./shortcut-match.ts";
+import { isRecordingTarget } from "./shortcut-record.ts";
 import { useShortcutBindings } from "./use-shortcut-bindings.ts";
 
 export type ActionHotkeyOptions = {
@@ -22,7 +23,11 @@ export function useActionHotkey(
 
   useEffect(() => {
     const listener = (event: KeyboardEvent): void => {
-      if (latest.current === null || !matchesAction(event, id, bindings)) {
+      if (
+        latest.current === null ||
+        isRecordingTarget(event.target) ||
+        !matchesAction(event, id, bindings)
+      ) {
         return;
       }
 
