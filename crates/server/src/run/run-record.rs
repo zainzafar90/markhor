@@ -193,5 +193,5 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
 
     let delivered = run_delivered(conn, scope.run_id, scope.command_id)?;
 
-    on_run_settled(conn, scope.conversation_id, delivered)
+    on_run_settled(conn, scope.conversation_id, scope.run_id, delivered)
 }

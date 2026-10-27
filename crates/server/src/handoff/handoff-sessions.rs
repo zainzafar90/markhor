@@ -1,5 +1,5 @@
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::ids::{ConversationId, NativeSessionId};
+use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
 
 use crate::handoff::key::AgentKey;
 use crate::journal::append::{to_i64, to_u64};
@@ -77,6 +77,29 @@ pub fn record_seen(conn: &Connection, chat: ConversationId) -> Result<(), OpErro
                SELECT harness, COALESCE(acp_agent, ''), COALESCE(account_id, '')
                FROM conversations WHERE conversation_id = ?1)",
         params![chat.to_string()],
+    )?;
+
+    Ok(())
+}
+
+/* a run that settled late: its own agent saw its turns, not the newer ones */
+pub fn record_seen_run(
+    conn: &Connection,
+    chat: ConversationId,
+    key: &AgentKey,
+    run: RunId,
+) -> Result<(), OpError> {
+    conn.execute(
+        "UPDATE chat_sessions SET last_ordinal = MAX(last_ordinal,
+             (SELECT COALESCE(MAX(ordinal), 0) FROM blocks WHERE run_id = ?2))
+         WHERE conversation_id = ?1 AND harness = ?3 AND acp_agent = ?4 AND account_id = ?5",
+        params![
+            chat.to_string(),
+            run.to_string(),
+            key.harness.as_str(),
+            key.acp_column(),
+            key.account_column()
+        ],
     )?;
 
     Ok(())

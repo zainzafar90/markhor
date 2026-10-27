@@ -172,7 +172,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             };
             let delivered = run_delivered(conn, run, row.command()?)?;
 
-            on_run_settled(conn, conversation, delivered)
+            on_run_settled(conn, conversation, run, delivered)
         }
         event @ (Event::RunText { .. }
         | Event::RunReasoning { .. }
