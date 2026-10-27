@@ -153,7 +153,7 @@ class Handler(JsonHandler):
         session, tail = parts[2], parts[3:]
         if session.startswith("ses_broken"):
             return self.reply(500, {"name": "UnknownError", "message": "database is locked"})
-        known = session in sessions or session.startswith("ses_existing")
+        known = session in sessions or session.startswith(("ses_existing", *(f"{s}_" for s in sessions)))
         if not known:
             return self.reply(404, {"_tag": "SessionNotFoundError", "sessionID": session, "message": "no session"})
         if not tail and method == "PATCH":

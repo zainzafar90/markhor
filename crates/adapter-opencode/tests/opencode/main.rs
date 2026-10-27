@@ -42,6 +42,8 @@ mod steer;
 mod steer_reconnect;
 #[path = "steer-retract.rs"]
 mod steer_retract;
+#[path = "stop-confirm.rs"]
+mod stop_confirm;
 mod subagents;
 mod tolerance;
 mod turn;

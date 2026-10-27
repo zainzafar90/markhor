@@ -73,9 +73,9 @@ impl Driver {
                 Err(error) => tracing::warn!(%error, "opencode interrupt failed"),
             }
 
-            let children_stopped = stop_children(api, children).await;
+            let children = stop_children(api, children).await;
 
-            result.map(|stopped| stopped && children_stopped)
+            result.map(|parent| Stopped { parent, children })
         }));
     }
 
@@ -86,6 +86,24 @@ impl Driver {
     }
 }
 
+/* what OpenCode confirmed; a parent already ended has nothing to stop */
+#[derive(Debug)]
+pub(crate) struct Stopped {
+    pub parent: bool,
+    pub children: bool,
+}
+
+/* a refusal counts only when the child is shown idle */
+async fn child_stopped(api: &SessionApi, child: &str, interrupted: bool) -> bool {
+    if interrupted {
+        return true;
+    }
+
+    api.session_running(child)
+        .await
+        .is_ok_and(|running| !running)
+}
+
 /* background sub-agents outlive their parent's stop */
 async fn stop_children(api: SessionApi, children: Vec<String>) -> bool {
     let mut stops = JoinSet::new();
@@ -94,13 +112,24 @@ async fn stop_children(api: SessionApi, children: Vec<String>) -> bool {
     for child in children {
         let api = api.clone();
 
-        stops.spawn(async move { (api.interrupt_session(&child).await, child) });
+        stops.spawn(async move {
+            let result = match api.interrupt_session(&child).await {
+                Ok(interrupted) => Ok(child_stopped(&api, &child, interrupted).await),
+                Err(error) => Err(error),
+            };
+
+            (result, child)
+        });
     }
 
     let all = async {
         while let Some(joined) = stops.join_next().await {
             match joined {
-                Ok((Ok(_), _)) => {}
+                Ok((Ok(true), _)) => {}
+                Ok((Ok(false), child)) => {
+                    tracing::warn!(%child, "opencode sub-agent stop is unconfirmed");
+                    stopped = false;
+                }
                 Ok((Err(error), child)) => {
                     tracing::debug!(%error, %child, "opencode sub-agent interrupt failed");
                     stopped = false;

@@ -10,7 +10,7 @@ impl Driver {
     pub async fn stop_retrying(&mut self, native: Native) -> TurnEnd {
         let end = native_end(native, self.facts.interrupted);
 
-        if self.cancellation_confirmed().await {
+        if self.cancellation_confirmed(false).await {
             return end;
         }
 
@@ -19,18 +19,24 @@ impl Driver {
 
     /* a stop is only Interrupted once OpenCode took it */
     pub async fn interrupted_end(&mut self) -> TurnEnd {
-        if self.cancellation_confirmed().await {
+        if self.cancellation_confirmed(false).await {
             return TurnEnd::new(TurnEndStatus::Interrupted, None);
         }
 
-        TurnEnd::new(
-            TurnEndStatus::Unknown,
-            Some("OpenCode did not confirm the stop".to_owned()),
-        )
+        unconfirmed_stop()
+    }
+
+    /* a stop's end, whichever way the turn ended: Interrupted needs proof */
+    pub async fn stop_confirmed(&mut self, end: TurnEnd, ended: bool) -> TurnEnd {
+        if !self.facts.interrupted || self.cancellation_confirmed(ended).await {
+            return end;
+        }
+
+        unconfirmed_stop()
     }
 
     /* true: nothing of this turn runs natively, or OpenCode said it stopped */
-    pub async fn cancellation_confirmed(&mut self) -> bool {
+    pub async fn cancellation_confirmed(&mut self, ended: bool) -> bool {
         self.resolve_prompt().await;
 
         if !self.facts.prompt_accepted || self.live.is_gone() {
@@ -46,7 +52,7 @@ impl Driver {
         let bound = self.timeouts.interrupt_grace + CHILD_STOP;
 
         match timeout(bound, &mut task).await {
-            Ok(Ok(Ok(true))) => true,
+            Ok(Ok(Ok(stopped))) => (stopped.parent || ended) && stopped.children,
             Err(_) => {
                 task.abort();
                 let _ = task.await;
@@ -56,6 +62,13 @@ impl Driver {
             _ => false,
         }
     }
+}
+
+fn unconfirmed_stop() -> TurnEnd {
+    TurnEnd::new(
+        TurnEndStatus::Unknown,
+        Some("OpenCode did not confirm the stop".to_owned()),
+    )
 }
 
 fn unconfirmed(end: TurnEnd) -> TurnEnd {
