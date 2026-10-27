@@ -69,7 +69,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         warm.clone(),
         scheduler.clone(),
     );
-    agent_cli.note_cut(&boot.interrupted_updates).await?;
+    agent_cli.note_cut(&boot).await?;
     let accounts = Accounts::new(&store, &config.data_dir, &config.agent_cli, &warm);
     let push = PushHub::open(&config.data_dir, store.clone())
         .await

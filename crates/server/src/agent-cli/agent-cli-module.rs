@@ -34,6 +34,8 @@ mod update_state;
 pub mod update_stop;
 #[path = "agent-cli-update-tail.rs"]
 mod update_tail;
+#[path = "agent-cli-watch.rs"]
+mod watch;
 
 #[cfg(test)]
 #[path = "agent-cli-test-rig.rs"]

@@ -146,6 +146,15 @@ impl Updates {
         lock(&self.runs).insert(harness, run);
     }
 
+    /* the old updater may still run: its agent stays closed until a restart confirms it gone */
+    pub fn unconfirmed(&self, harness: Harness, at: String) {
+        let run = Arc::new(Shared::new(None, at));
+
+        lock(&run.state).last_line =
+            Some("An older update may still be running. Restart Zenro to check.".to_owned());
+        lock(&self.runs).insert(harness, run);
+    }
+
     pub fn running_groups(&self) -> Vec<u32> {
         lock(&self.runs)
             .values()

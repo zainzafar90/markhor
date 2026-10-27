@@ -6,6 +6,7 @@ use tokio::io::AsyncReadExt;
 use tokio::process::Command;
 use tokio::time::{Instant, sleep_until, timeout};
 
+use crate::agent_cli::watch::watched as watched_command;
 use crate::process::group_run::group_command;
 use crate::process::stop::end_group;
 
@@ -26,15 +27,21 @@ pub enum Ended {
 }
 
 /* own group, fixed argv, no shell */
-fn command(program: &Path, args: &[&str], env: &[(&str, &Path)]) -> Command {
-    let mut command = group_command(program);
+fn command(program: &Path, args: &[&str], env: &[(&str, &Path)], watched: bool) -> Command {
+    let mut command = match watched {
+        true => watched_command(program, args),
+        false => group_command(program),
+    };
 
     for (key, value) in env {
         command.env(key, value);
     }
 
+    if !watched {
+        command.args(args);
+    }
+
     command
-        .args(args)
         .env("NO_COLOR", "1")
         .env("TERM", "dumb")
         .stdout(Stdio::piped())
@@ -49,13 +56,16 @@ pub async fn run_streaming(
     args: &[&str],
     env: &[(&str, &Path)],
     limit: Duration,
+    watched: bool,
     on_start: impl AsyncFnOnce(u32) -> Result<(), String>,
     mut on_chunk: impl FnMut(Stream, &[u8]),
 ) -> Result<Ended, String> {
-    let mut child = command(program, args, env)
+    let mut child = command(program, args, env, watched)
         .spawn()
         .map_err(|error| format!("cannot start {}: {error}", program.display()))?;
     let group = child.id();
+    /* held to the end: closing it is how a dead parent is noticed */
+    let _parent_life = child.stdin.take();
 
     /* an unowned group is ended, never left running */
     if let Some(id) = group
@@ -139,6 +149,7 @@ pub async fn run_capped(
         args,
         env,
         limit,
+        false,
         async |_| Ok(()),
         |_, chunk| {
             let room = cap.saturating_sub(kept.len());

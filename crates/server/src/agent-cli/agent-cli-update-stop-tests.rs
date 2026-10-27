@@ -49,3 +49,43 @@ fn an_interrupted_update_is_unknown_and_holds_no_queue() {
     assert_eq!(view.outcome, UpdateOutcome::Unknown);
     assert!(updates.running().is_empty());
 }
+
+#[test]
+fn an_updater_boot_could_not_confirm_gone_keeps_its_agent_closed() {
+    let updates = Updates::default();
+
+    updates.unconfirmed(Harness::Codex, "t0".to_owned());
+
+    assert_eq!(updates.running(), vec![Harness::Codex]);
+    assert!(updates.running_groups().is_empty());
+    assert_eq!(
+        updates.view(Harness::Codex).unwrap().outcome,
+        UpdateOutcome::Running
+    );
+}
+
+#[tokio::test]
+async fn a_group_whose_leader_is_gone_but_members_live_stays_recorded_after_the_sweep() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let mut leader = Command::new("sh")
+        .args(["-c", "sleep 60 & sleep 1"])
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let group = leader.id();
+    let marker = read_start_marker(group).unwrap().unwrap();
+    let key = update_key(Harness::Codex);
+
+    store
+        .write(move |tx| record_shared(tx, &key, group, &marker))
+        .await
+        .unwrap();
+    leader.wait().unwrap();
+    stop_leftover_processes(&store).await.unwrap();
+
+    let left = interrupted_updates(&store).await.unwrap();
+
+    unsafe { libc::killpg(group as i32, libc::SIGKILL) };
+    assert_eq!(left, vec![Harness::Codex], "the row was cleared");
+}
