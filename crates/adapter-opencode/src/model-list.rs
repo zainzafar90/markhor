@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -8,6 +9,7 @@ use zenro_contract::model_list::{ModelInfo, ModelSource, ProbedModels};
 
 use crate::api::success_json;
 use crate::http::Endpoint;
+use crate::model_list_cli::probe_cli_models;
 use crate::server::ServerSlot;
 
 pub const PROBE_LIMIT: Duration = Duration::from_secs(5);
@@ -106,15 +108,15 @@ pub(crate) fn model_id(item: &Value) -> Option<String> {
     Some(format!("{provider}/{id}"))
 }
 
-/* asks only a server that already runs; never starts one */
-pub fn probe_running_models(
+/* never starts a server: an idle one lists from the CLI */
+pub fn probe_models(
     server: &ServerSlot,
+    binary: &Path,
+    cwd: &Path,
     request_limit: Duration,
 ) -> ProbeReply<ProbedModels> {
     let Some(live) = server.running() else {
-        let idle = "no OpenCode server is running".to_owned();
-
-        return probe_answer(Err(ProbeError::Unavailable(idle)));
+        return probe_cli_models(binary, cwd, request_limit);
     };
     let Ok(runtime) = Handle::try_current() else {
         return probe_answer(Err(ProbeError::Failed("no tokio runtime".to_owned())));
