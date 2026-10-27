@@ -2,13 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
-import { planRestore, restoreEarlierSteer, type RestoreIo } from "./steer-restore.ts";
+import {
+  planRestore,
+  reconcileDrafts,
+  restoreEarlierSteer,
+  type RestoreIo,
+} from "./steer-restore.ts";
 
 const NOTE: ReplyComment = { id: "c1", quote: "a line", comment: "fix this", source: null };
 
-function io(persisted: string, tray: readonly ReplyComment[] = []) {
+function io(persisted: string, tray: readonly ReplyComment[] = [], visible = persisted) {
   const state = { persisted, tray, shown: null as string | null, cleared: false };
   const fake: RestoreIo = {
+    visible: () => visible,
     readPersisted: () => state.persisted,
     writePersisted: (text) => {
       state.persisted = text;
@@ -95,4 +101,24 @@ test("a storage error propagates so the saved steer is kept", () => {
   };
 
   assert.throws(() => restoreEarlierSteer(fake, "earlier"), /quota/);
+});
+
+test("unsaved text on screen is never replaced by another tab's saved draft", () => {
+  const { state, fake } = io("saved by tab two", [], "typed here, write failed");
+
+  restoreEarlierSteer(fake, "earlier");
+
+  assert.ok(state.persisted.startsWith("earlier\n\n"));
+  assert.ok(state.persisted.includes("typed here, write failed"));
+  assert.ok(state.persisted.includes("saved by tab two"));
+  assert.equal(state.shown, state.persisted);
+});
+
+test("reconciling keeps both drafts unless one holds the other", () => {
+  assert.equal(reconcileDrafts("same", "same"), "same");
+  assert.equal(reconcileDrafts("", "saved"), "saved");
+  assert.equal(reconcileDrafts("typed", ""), "typed");
+  assert.equal(reconcileDrafts("abc", "ab"), "abc");
+  assert.equal(reconcileDrafts("ab", "abc"), "abc");
+  assert.equal(reconcileDrafts("typed", "saved"), "saved\n\ntyped");
 });
