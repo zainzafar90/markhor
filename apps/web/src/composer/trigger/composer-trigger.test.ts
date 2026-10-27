@@ -29,6 +29,14 @@ test("text inside code fences or inline code never opens a menu", () => {
   assert.equal(at("done `x` @sr")?.kind, "mention");
 });
 
+test("tilde fences and double-backtick spans are code too", () => {
+  assert.equal(at("~~~\n@src"), null);
+  assert.equal(at("~~~\ncode\n~~~\n@src")?.kind, "mention");
+  assert.equal(at("````\n```\n/rev"), null);
+  assert.equal(at("``a ` @sr"), null);
+  assert.equal(at("``a ` b`` @sr")?.kind, "mention");
+});
+
 test("ime composition opens nothing even for a slash or at sign", () => {
   assert.equal(at("/", true), null);
   assert.equal(at("@", true), null);
@@ -55,4 +63,11 @@ test("the slash token after the caret is replaced too", () => {
   const found = findTrigger("/review now", 3, false);
 
   assert.deepEqual(found, { kind: "slash", query: "re", start: 0, end: 7, atStart: true });
+});
+
+test("the mention token after the caret is replaced too", () => {
+  const found = findTrigger("@src/app.ts now", 6, false);
+
+  assert.deepEqual(found, { kind: "mention", query: "src/a", start: 0, end: 11 });
+  assert.equal(findTrigger("@src@other", 4, false)?.end, 4);
 });

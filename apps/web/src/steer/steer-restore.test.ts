@@ -20,8 +20,8 @@ function io(persisted: string, tray: readonly ReplyComment[] = [], visible = per
       state.persisted = text;
     },
     tray: () => state.tray,
-    clearTray: () => {
-      state.cleared = true;
+    removeComments: (ids) => {
+      state.cleared = ids.length > 0;
     },
     show: (text) => {
       state.shown = text;
@@ -32,7 +32,7 @@ function io(persisted: string, tray: readonly ReplyComment[] = [], visible = per
 }
 
 test("an empty box gets the earlier steer", () => {
-  assert.deepEqual(planRestore("", [], "first"), { draft: "first", clearTray: false });
+  assert.deepEqual(planRestore("", [], "first"), { draft: "first", carried: [] });
 });
 
 test("newer text stays below the earlier steer", () => {
@@ -52,11 +52,11 @@ test("comments already inside the steer leave the tray, so they are not folded t
   const sent = foldComments("body", [NOTE]);
   const plan = planRestore("other", [NOTE], sent);
 
-  assert.deepEqual(plan, { draft: `${sent}\n\nother`, clearTray: true });
+  assert.deepEqual(plan, { draft: `${sent}\n\nother`, carried: ["c1"] });
 });
 
 test("a tray the steer did not carry stays", () => {
-  assert.equal(planRestore("", [NOTE], "plain steer")?.clearTray, false);
+  assert.deepEqual(planRestore("", [NOTE], "plain steer")?.carried, []);
 });
 
 test("restore builds on the latest saved draft, not the one in this tab", () => {

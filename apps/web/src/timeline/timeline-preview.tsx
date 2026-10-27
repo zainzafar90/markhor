@@ -4,8 +4,9 @@ import type { CSSProperties, ReactElement } from "react";
 import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { turnPreviewKey } from "../environments/env-query-keys.ts";
+import { previewStaleMs } from "./timeline-preview-stale.ts";
 
-export type PreviewSpot = { ordinal: number; top: number; turns: number };
+export type PreviewSpot = { ordinal: number; top: number; turns: number; latest: boolean };
 
 /* never catches the pointer, so text stays selectable */
 export function TimelinePreview(props: {
@@ -16,7 +17,7 @@ export function TimelinePreview(props: {
   const { conversationId, spot } = props;
   const preview = useQuery({
     queryKey: turnPreviewKey(session.environment.key, conversationId, spot.ordinal),
-    staleTime: Infinity,
+    staleTime: (query) => previewStaleMs(spot.latest, query.state.data),
     queryFn: () => apiValue(session, session.api.turnPreview(conversationId, spot.ordinal)),
   });
   const style: CSSProperties = { top: spot.top };

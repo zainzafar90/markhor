@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { ApiResult } from "../api/zenro-api.ts";
+import type { ChatFindResults } from "../contract/chat-find-contract.ts";
+import { createBlockIndex } from "../transcript/transcript-blocks.ts";
+import { createFindStore } from "./find-store.ts";
+
+const ENV = "01920000-0000-7000-8000-00000000e001";
+
+function found(): ApiResult<ChatFindResults> {
+  const value = {
+    environment_id: ENV,
+    query: "q",
+    ordinals: [10, 20],
+    counts: [1, 1],
+    newest_ordinal: 20,
+    truncated: false,
+  };
+
+  return { kind: "ok", status: 200, value };
+}
+
+const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+test("editing the query drops the old matches so Enter cannot step through them", async () => {
+  let answers: Promise<ApiResult<ChatFindResults>>[] = [Promise.resolve(found())];
+  const find = createFindStore("chat", createBlockIndex(), {
+    api: { findInChat: () => answers.shift() ?? new Promise(() => {}) },
+    onUnauthorized: () => assert.fail("unexpected 401"),
+    retryMs: 0,
+    debounceMs: 0,
+  });
+
+  find.open();
+  find.setQuery("first");
+
+  for (let turn = 0; turn < 10; turn += 1) {
+    await tick();
+  }
+
+  find.step(1);
+  assert.notEqual(find.target(), null, "the first query stepped");
+
+  answers = [];
+  find.setQuery("second");
+  find.step(1);
+
+  assert.equal(find.target(), null);
+  assert.equal(find.view().current, null);
+  assert.equal(find.view().list.total, 0);
+  find.dispose();
+});

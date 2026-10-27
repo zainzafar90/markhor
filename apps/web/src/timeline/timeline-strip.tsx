@@ -63,7 +63,12 @@ const Strip = memo(function Strip(props: StripProps): ReactElement {
   function show(group: TurnGroup, button: HTMLElement): void {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      setSpot({ ordinal: group.ordinal, top: button.offsetTop, turns: group.turns });
+      setSpot({
+        ordinal: group.ordinal,
+        top: button.offsetTop,
+        turns: group.turns,
+        latest: group.ordinal === groups.at(-1)?.ordinal,
+      });
     }, PREVIEW_DELAY_MS);
   }
 

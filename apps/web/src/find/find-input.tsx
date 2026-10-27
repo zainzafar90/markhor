@@ -1,10 +1,9 @@
 import { memo, useEffect, useRef, type KeyboardEvent, type ReactElement } from "react";
 
+import { isComposingKey } from "./find-keys.ts";
 import type { FindStore } from "./find-types.ts";
 
 export const FIND_INPUT_ID = "chat-find-input";
-
-const IME_KEY_CODE = 229;
 
 export function focusComposer(): void {
   document.querySelector<HTMLTextAreaElement>(".composer-input")?.focus();
@@ -23,20 +22,13 @@ export const FindInput = memo(function FindInput(props: {
   }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    /* Safari ends IME composition with keyCode 229 */
-    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === IME_KEY_CODE) {
+    if (isComposingKey(event.nativeEvent)) {
       return;
     }
 
     if (event.key === "Enter") {
       event.preventDefault();
       find.step(event.shiftKey ? -1 : 1);
-    }
-
-    if (event.key === "Escape") {
-      event.preventDefault();
-      find.close();
-      focusComposer();
     }
   }
 
