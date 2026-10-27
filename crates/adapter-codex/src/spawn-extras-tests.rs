@@ -80,6 +80,16 @@ fn with_tools_on_the_url_is_in_argv_and_the_token_only_in_the_environment() {
 }
 
 #[test]
+fn with_tools_on_codex_is_told_to_keep_the_token_out_of_the_commands_it_runs() {
+    let on = app_server_argv(app_server_args(Subagents::On), &spawn(None, true));
+    let off = app_server_argv(app_server_args(Subagents::On), &spawn(None, false));
+    let rule = "shell_environment_policy.exclude=[\"ZENRO_MCP_TOKEN\"]".to_owned();
+
+    assert!(on.contains(&rule), "{on:?}");
+    assert!(!off.iter().any(|arg| arg.contains("shell_environment_policy")));
+}
+
+#[test]
 fn an_account_folder_adds_only_codex_home_to_the_environment() {
     let none: [&str; 0] = [];
     let account = TurnSpawn {
