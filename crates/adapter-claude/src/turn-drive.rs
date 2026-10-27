@@ -44,6 +44,7 @@ pub(super) async fn drive_prompt(
 
     driver.warm = warm;
     driver.steering.inbox = inbox;
+    driver.steering.run_id = request.run_id;
     driver.carry = std::mem::take(&mut process.carry);
 
     if warm && driver.carry.wake_open {

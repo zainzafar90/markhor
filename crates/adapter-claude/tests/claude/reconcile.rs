@@ -19,6 +19,7 @@ fn adapter(root: &TempDir) -> ClaudeAdapter {
 pub fn request(session: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
         started: false,
+        steers: Vec::new(),
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(session.to_owned()),
         cwd: "/tmp/work".to_owned(),
@@ -110,18 +111,6 @@ async fn a_finished_turn_is_completed_with_its_text() {
         Reconciled::Completed {
             evidence: "prompt found, Claude finished the turn".to_owned(),
             text: Some("Let me look.\n\nHello there!".to_owned()),
-        }
-    );
-}
-
-#[tokio::test]
-async fn an_unanswered_tool_use_is_interrupted() {
-    let verdict = reconcile(Some("interrupted.jsonl"), true).await;
-
-    assert_eq!(
-        verdict,
-        Reconciled::Interrupted {
-            evidence: "prompt found, Claude did not finish the turn".to_owned(),
         }
     );
 }

@@ -74,3 +74,29 @@ async fn a_steer_post_that_never_answers_reports_the_steer_unknown() {
     assert_eq!(unknown(&events), [command_id]);
     assert!(reported_before_the_end(&events), "{events:?}");
 }
+
+#[tokio::test]
+async fn a_steer_stored_before_a_5xx_is_taken_back_not_left_to_run_twice() {
+    let (events, _, taken_back) = stranded(json!({"steer": "fail"}), hold(SHORT_HOLD)).await;
+
+    assert_eq!(taken_back, "deleted it\n", "the stored steer is retracted");
+    assert!(unknown(&events).is_empty(), "{events:?}");
+}
+
+#[tokio::test]
+async fn a_5xx_steer_that_cannot_be_taken_back_is_reported_unknown() {
+    let extra = json!({"steer": "fail", "cancel": "fail"});
+    let (events, command_id, _) = stranded(extra, hold(SHORT_HOLD)).await;
+
+    assert_eq!(unknown(&events), [command_id]);
+}
+
+#[tokio::test]
+async fn a_5xx_steer_that_then_runs_is_still_delivered_once() {
+    let fake = fake_with("held-steer-turn", json!({"steer": "fail"}));
+    let only = steer("runs anyway");
+    let (events, _) = steered(&fake, hold(SHORT_HOLD * 10), std::slice::from_ref(&only)).await;
+
+    assert_eq!(delivered(&events), [only.command_id], "{events:?}");
+    assert!(unknown(&events).is_empty(), "{events:?}");
+}

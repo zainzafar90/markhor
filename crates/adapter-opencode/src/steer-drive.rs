@@ -10,10 +10,7 @@ impl Driver {
     pub(crate) async fn on_steer_wake(&mut self, wake: SteerWake) -> Option<Outcome> {
         match wake {
             SteerWake::Received(Some(steer)) => {
-                if let Some(unsettled) = self.settle_queued_asks().await {
-                    return Some(unsettled);
-                }
-
+                self.settle_queued_asks().await;
                 self.on_steer(steer);
             }
             SteerWake::Received(None) => {}
@@ -40,7 +37,7 @@ impl Driver {
             }
         }
 
-        self.post_next_steer();
+        self.release_steers().await;
 
         None
     }
@@ -62,6 +59,7 @@ impl Driver {
         let can_post = self.prompt.is_none()
             && self.facts.prompt_accepted
             && !self.facts.interrupted
+            && self.unsettled.is_empty()
             && self.steering.held.is_none()
             && self.steering.posting.is_none();
 
@@ -108,7 +106,7 @@ impl Driver {
             }
             Some(SteerNote::Resumed) => {
                 self.steering.held = None;
-                self.post_next_steer();
+                self.release_steers().await;
             }
             None => {}
         }

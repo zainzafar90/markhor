@@ -94,6 +94,7 @@ fn verdict(turn: &Value, note: &str) -> Reconciled {
 
             Reconciled::Interrupted {
                 evidence: format!("codex turn {id} {status}{detail}{note}"),
+                text: None,
             }
         }
         _ => unknown(&format!("codex turn {id} is {status:?}{note}")),

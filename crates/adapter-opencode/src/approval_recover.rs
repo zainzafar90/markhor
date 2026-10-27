@@ -13,6 +13,8 @@ impl Driver {
             }
         }
 
+        self.release_steers().await;
+
         None
     }
 
@@ -30,6 +32,8 @@ impl Driver {
                     }
                 };
 
+                self.forget_gone(&session, kind, &items);
+
                 for item in items {
                     if let Some(frame) = parse_frame(&missed_frame(kind, item)) {
                         steps.push(self.normalizer.frame(frame));
@@ -39,6 +43,31 @@ impl Driver {
         }
 
         steps
+    }
+}
+
+impl Driver {
+    /* a listing that succeeds is the whole truth for its session and kind */
+    fn forget_gone(&mut self, session: &str, kind: &str, items: &[Value]) {
+        let listed: Vec<&str> = items
+            .iter()
+            .filter_map(|item| item.get("id").and_then(Value::as_str))
+            .collect();
+
+        let gone: Vec<String> = self
+            .unsettled
+            .iter()
+            .filter(|(id, (owner, listing))| {
+                owner == session && *listing == kind && !listed.contains(&id.as_str())
+            })
+            .map(|(id, _)| id.clone())
+            .collect();
+
+        for id in gone {
+            self.unsettled.remove(&id);
+            self.pending.remove(&id);
+            self.forms.remove(&id);
+        }
     }
 }
 
