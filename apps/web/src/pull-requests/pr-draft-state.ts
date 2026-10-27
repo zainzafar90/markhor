@@ -16,6 +16,7 @@ import {
   DRAFT_SAVE_MS,
   editsAfterSend,
   emptyDraft,
+  findRevision,
   findDraft,
   isEmptyDraft,
 } from "./pr-draft-model.ts";
@@ -47,6 +48,8 @@ export type PrDraftState = {
   update(patch: Partial<PrDraftBody>): void;
   discard(): Promise<boolean>;
   /* the server drops the row it sent; this only reads the list again */
+  /* the saved revision a send is made of, or null when nothing is saved */
+  revision(): number | null;
   /* count the edits now; give it to afterSent */
   mark(): number;
   afterSent(mark: number): Promise<void>;
@@ -149,6 +152,7 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
 
       return true;
     },
+    revision: () => (load?.kind === "ok" ? findRevision(load.list.drafts, kind, threadId) : null),
     mark: () => edits.current,
     async afterSent(mark) {
       if (!editsAfterSend(edits.current, mark)) {

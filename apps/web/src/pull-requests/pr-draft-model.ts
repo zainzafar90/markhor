@@ -24,6 +24,18 @@ export function findDraft(
   return found?.draft ?? null;
 }
 
+export function findRevision(
+  drafts: readonly PrDraft[],
+  kind: PrDraftKind,
+  threadId: string | null,
+): number | null {
+  const found = drafts.find(
+    (each) => each.draft.kind === kind && each.draft.thread_id === threadId,
+  );
+
+  return found?.revision ?? null;
+}
+
 /* one timer per draft; a new edit moves it, flush runs it now */
 export function createSaveTimer(
   save: () => void,

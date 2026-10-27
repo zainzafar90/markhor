@@ -15,7 +15,11 @@ export function PrCommentForm(): ReactElement {
 
   async function post(): Promise<void> {
     const mark = draft.mark();
-    const posted = await writer.send({ kind: "comment", body: box.text.trim() }, scope.head);
+    const posted = await writer.send(
+      { kind: "comment", body: box.text.trim() },
+      scope.head,
+      draft.revision(),
+    );
 
     if (posted) {
       await draft.afterSent(mark);

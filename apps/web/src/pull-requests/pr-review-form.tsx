@@ -34,7 +34,7 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
 
     const mark = review.mark();
 
-    if (!(await writer.send(reviewWrite(draft), scope.head))) {
+    if (!(await writer.send(reviewWrite(draft), scope.head, review.revision()))) {
       return;
     }
 
