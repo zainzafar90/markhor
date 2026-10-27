@@ -110,3 +110,66 @@ test("thought tail returns the last lines and drops blanks", () => {
 
   assert.deepEqual(thoughtTail(text, 6), ["two", "three", "four", "five", "six", "seven"]);
 });
+
+const FILLER = "plain words about the build. ";
+
+test("thought line hides a value whose key the tail cut removed", () => {
+  const secret = "hunter2".repeat(600);
+
+  assert.equal(thoughtLine(`token=${secret}\n\nChecking the config.`), "Checking the config.");
+  assert.ok(!(thoughtLine(`token=${secret}`) ?? "").includes("hunter2"));
+});
+
+test("thought tail hides a value whose key the tail cut removed", () => {
+  const lines = thoughtTail(`password=${"hunter2".repeat(900)}\nnext`, 6);
+
+  assert.ok(!lines.join(" ").includes("hunter2"), lines.join());
+  assert.equal(lines.at(-1), "next");
+});
+
+test("thought tail hides a value on the line after its key", () => {
+  assert.deepEqual(thoughtTail("token=\nhunter2\nnext", 6), ["token=", "[hidden]", "next"]);
+});
+
+test("thought line hides a value after a blank line", () => {
+  assert.ok(!(thoughtLine("the token:\n\nhunter2") ?? "").includes("hunter2"));
+});
+
+test("thought tail hides a value cut right after its key", () => {
+  const cutAtKey = `${FILLER.repeat(150)}token=\n\nhunter2\nnext\n${FILLER.repeat(100)}`;
+  const shown = thoughtTail(cutAtKey, 400).join(" ");
+
+  assert.ok(!shown.includes("hunter2"), shown);
+});
+
+test("thought tail never starts inside a cut line", () => {
+  const lines = thoughtTail(`Authorization: Bearer ${"word ".repeat(2_000)}\nlast`, 6);
+
+  assert.deepEqual(lines, ["last"]);
+});
+
+test("thought tail hides a key that Markdown marks were hiding", () => {
+  assert.deepEqual(thoughtTail("**token**=hunter2", 6), ["token=[hidden]"]);
+  assert.deepEqual(thoughtTail("`password`: hunter2", 6), ["password: [hidden]"]);
+  assert.ok(!thoughtTail("**token**=\nhunter2", 6).join(" ").includes("hunter2"));
+});
+
+test("thought line hides a value behind a marked key", () => {
+  assert.ok(!(thoughtLine("Setting **token**= hunter2 now.") ?? "").includes("hunter2"));
+});
+
+test("a quoted value whose key is outside the window stays hidden", () => {
+  const quoted = `password="${"hunter2 ".repeat(200)}"`;
+
+  assert.ok(!(thoughtLine(quoted) ?? "").includes("hunter2"));
+  assert.ok(!thoughtTail(quoted, 6).join(" ").includes("hunter2"));
+  assert.ok(!thoughtTail(`${quoted}\nnext`, 6).join(" ").includes("hunter2"));
+  assert.ok(!thoughtTail(`note\n${quoted}`, 6).join(" ").includes("hunter2"));
+});
+
+test("a long single line keeps a masked excerpt instead of vanishing", () => {
+  const long = "I am thinking about the build. ".repeat(180);
+
+  assert.ok((thoughtLine(long) ?? "").length > 0);
+  assert.ok(thoughtTail(long, 6).length > 0);
+});

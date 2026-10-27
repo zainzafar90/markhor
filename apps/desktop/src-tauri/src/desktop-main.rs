@@ -41,6 +41,8 @@ mod shell {
     pub mod connect;
     #[path = "deep-link.rs"]
     pub mod deep_link;
+    #[path = "bundle-entitlements.rs"]
+    pub mod entitlements;
     #[path = "own-server.rs"]
     pub mod own;
     #[path = "desktop-settings.rs"]
@@ -64,6 +66,8 @@ mod speech {
     pub mod languages;
     #[path = "speech-level.rs"]
     pub mod level;
+    #[path = "speech-lifecycle.rs"]
+    pub mod lifecycle;
     #[path = "speech-locale.rs"]
     pub mod locale;
     #[path = "speech-objc.rs"]
