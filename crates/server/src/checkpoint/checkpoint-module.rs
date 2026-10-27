@@ -62,6 +62,8 @@ mod restore_tree;
 mod rows;
 #[path = "checkpoint-scratch.rs"]
 mod scratch;
+#[path = "checkpoint-scratch-pin.rs"]
+mod scratch_pin;
 #[path = "checkpoint-service.rs"]
 mod service;
 #[path = "checkpoint-snapshot.rs"]

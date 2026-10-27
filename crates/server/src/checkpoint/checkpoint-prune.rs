@@ -8,7 +8,7 @@ use crate::checkpoint::prune_pin::{
 };
 use crate::checkpoint::prune_rows::{drop_oldest, project_path, trees_to_keep};
 use crate::checkpoint::rows::chat_project;
-use crate::checkpoint::scratch::trim_all;
+use crate::checkpoint::scratch::{GRACE, trim_all};
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
 use crate::op_error::OpError;
@@ -73,7 +73,7 @@ impl Checkpoints {
 
         let _store = self.store_lock(store).write_owned().await;
 
-        trim_all(store);
+        trim_all(store, GRACE);
 
         let mut round = 0;
 

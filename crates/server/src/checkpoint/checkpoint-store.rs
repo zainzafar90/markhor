@@ -94,7 +94,7 @@ fn write_if_changed(path: &Path, content: &str) -> io::Result<()> {
     fs::rename(&temp, path)
 }
 
-fn tree_size(dir: &Path) -> u64 {
+pub fn tree_size(dir: &Path) -> u64 {
     let Ok(entries) = fs::read_dir(dir) else {
         return 0;
     };
