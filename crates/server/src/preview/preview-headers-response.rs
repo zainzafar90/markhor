@@ -3,6 +3,8 @@ use axum::http::{HeaderMap, HeaderName, HeaderValue};
 use crate::preview::cookie::is_zenro_set_cookie;
 use crate::preview::headers::{is_hop, nominated, value};
 
+/* the engine refuses capture in every frame, whatever a script does */
+const NO_CAPTURE: &str = "camera=(), microphone=(), display-capture=()";
 const LOOPBACK_HOSTS: &[&str] = &["localhost", "127.0.0.1", "[::1]"];
 
 pub struct Returning<'a> {
@@ -51,7 +53,12 @@ pub fn response_headers(upstream: &HeaderMap, ctx: &Returning) -> HeaderMap {
             continue;
         }
 
-        if is_hop(key, &extra) || key == "x-frame-options" {
+        if is_hop(key, &extra)
+            || matches!(
+                key,
+                "x-frame-options" | "permissions-policy" | "feature-policy"
+            )
+        {
             continue;
         }
 
@@ -79,6 +86,10 @@ pub fn response_headers(upstream: &HeaderMap, ctx: &Returning) -> HeaderMap {
         out.append(
             HeaderName::from_static("content-security-policy"),
             ctx.frame_policy.clone(),
+        );
+        out.append(
+            HeaderName::from_static("permissions-policy"),
+            HeaderValue::from_static(NO_CAPTURE),
         );
     }
 
