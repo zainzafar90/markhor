@@ -37,7 +37,7 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
     }
 
     writer.reset();
-    await review.discard();
+    await review.afterSent();
     props.onDone();
   }
 

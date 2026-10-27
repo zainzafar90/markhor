@@ -53,6 +53,7 @@ export function PrReviewProvider(props: { children: ReactNode }): ReactElement {
     setSummary: (text) => state.update({ text }),
     setVerdict: (verdict) => state.update({ verdict }),
     discard: state.discard,
+    afterSent: state.afterSent,
   };
 
   return (

@@ -2,7 +2,6 @@ use std::sync::Arc;
 
 use zenro_contract::ids::EnvironmentId;
 use zenro_contract::pull_request_detail::PrHeader;
-use zenro_contract::pull_request_draft::PrDraftKind;
 use zenro_contract::pull_request_facts::PrPart;
 use zenro_contract::pull_request_write::{PrWrite, PrWriteReply, PrWriteRequest};
 
@@ -12,9 +11,9 @@ use crate::pull_request::read::Reader;
 use crate::pull_request::repo::Scope;
 use crate::pull_request::state::PrCaches;
 use crate::pull_request::write_check::check_write;
-use crate::pull_request::write_drafts::discard_draft;
 use crate::pull_request::write_rerun::{failing_runs, rerun_all};
 use crate::pull_request::write_send::{Target, send};
+use crate::pull_request::write_sent::discard_sent_draft;
 use crate::pull_request::write_stop::{WriteStop, require_head};
 use crate::store::handle::Store;
 
@@ -35,15 +34,6 @@ pub fn parts_of(write: &PrWrite) -> Vec<PrPart> {
             vec![PrPart::Header]
         }
         PrWrite::Rerun {} => vec![PrPart::Checks],
-    }
-}
-
-fn sent_draft(write: &PrWrite) -> Option<(PrDraftKind, Option<&str>)> {
-    match write {
-        PrWrite::Comment { .. } => Some((PrDraftKind::Comment, None)),
-        PrWrite::Reply { thread_id, .. } => Some((PrDraftKind::Reply, Some(thread_id.as_str()))),
-        PrWrite::Review { .. } => Some((PrDraftKind::Review, None)),
-        _ => None,
     }
 }
 
@@ -116,16 +106,15 @@ async fn settle(
         .caches
         .forget_parts(writer.scope, request.number, &changed);
 
-    if let Some((kind, thread)) = sent_draft(&request.write)
-        && let Err(error) = discard_draft(
-            writer.store,
-            writer.scope.repo,
-            request.number,
-            kind,
-            thread,
-        )
-        .await
-    {
+    let dropped = discard_sent_draft(
+        writer.store,
+        writer.scope.repo,
+        request.number,
+        &request.write,
+    )
+    .await;
+
+    if let Err(error) = dropped {
         tracing::warn!(number = request.number, %error, "could not drop a sent pr draft");
     }
 

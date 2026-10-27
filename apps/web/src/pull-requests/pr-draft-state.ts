@@ -44,8 +44,9 @@ export type PrDraftState = {
   /* a save failed; the edit stays here */
   saveError: string | null;
   update(patch: Partial<PrDraftBody>): void;
-  /* send already dropped the server row */
   discard(): Promise<boolean>;
+  /* the server drops the row it sent; this only reads the list again */
+  afterSent(): Promise<void>;
   flush(): void;
 };
 
@@ -142,6 +143,12 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
       client.setQueryData(listKey, fresh);
 
       return true;
+    },
+    async afterSent() {
+      timer.current?.cancel();
+      held.current = null;
+      setLocal(null);
+      await client.invalidateQueries({ queryKey: listKey });
     },
     flush: () => timer.current?.flush(),
   };

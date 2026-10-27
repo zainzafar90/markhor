@@ -17,7 +17,7 @@ export function PrCommentForm(): ReactElement {
     const posted = await writer.send({ kind: "comment", body: box.text.trim() }, scope.head);
 
     if (posted) {
-      await draft.discard();
+      await draft.afterSent();
       writer.reset();
     }
   }
