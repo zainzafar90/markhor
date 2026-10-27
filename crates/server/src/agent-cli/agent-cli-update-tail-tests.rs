@@ -99,6 +99,9 @@ fn an_oversized_line_never_shows_a_fragment() {
 
     let text = tail.text();
 
-    assert!(!text.contains("hunter2") && !text.contains("tail"), "{text}");
+    assert!(
+        !text.contains("hunter2") && !text.contains("tail"),
+        "{text}"
+    );
     assert!(text.ends_with("next"), "{text}");
 }
