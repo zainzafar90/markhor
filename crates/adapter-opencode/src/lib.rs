@@ -31,6 +31,8 @@ mod launch;
 mod listen;
 #[path = "model-list.rs"]
 mod model_list;
+#[path = "model-list-cli.rs"]
+mod model_list_cli;
 mod normalize;
 #[cfg(test)]
 mod normalize_tests;
