@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::sync::Semaphore;
@@ -10,7 +11,7 @@ use crate::git::command::Tool;
 use crate::git::repo::is_not_a_repo;
 use crate::op_error::OpError;
 use crate::project_search::args::{Mode, grep_args};
-use crate::project_search::bounds::{Bounded, oversized};
+use crate::project_search::bounds::{Bounded, SizeLimits, oversized};
 use crate::project_search::index_entry::MAX_FILE_BYTES;
 use crate::project_search::index_run::{Answer, INDEX_WAIT, indexed};
 use crate::project_search::index_store::IndexStore;
@@ -26,6 +27,12 @@ const LIMITS: Limits = Limits {
     max_bytes: MAX_BYTES,
     max_line: 64 * 1024,
     timeout: TIMEOUT,
+};
+
+const BOUNDS: SizeLimits = SizeLimits {
+    cap: MAX_FILE_BYTES,
+    max_skipped: 1000,
+    time: TIMEOUT,
 };
 
 /* a stale search dies on its client drop; one box, one user */
@@ -52,9 +59,10 @@ pub async fn search(
     request: &SearchRequest,
     store: &IndexStore,
 ) -> Result<Searched, OpError> {
-    let _slot = RUNNING
-        .try_acquire()
-        .map_err(|_| OpError::rejected(ErrorCode::RateLimited, "too many searches are running"))?;
+    let slot =
+        Arc::new(RUNNING.try_acquire().map_err(|_| {
+            OpError::rejected(ErrorCode::RateLimited, "too many searches are running")
+        })?);
 
     inside_root(root, request).await?;
 
@@ -63,17 +71,21 @@ pub async fn search(
         Answer::Indexing => true,
         Answer::Unavailable => false,
     };
-    let mut searched = git_search(root, request).await?;
+    let mut searched = git_search(root, request, slot).await?;
 
     searched.indexing = indexing;
 
     Ok(searched)
 }
 
-async fn git_search(root: &Path, request: &SearchRequest) -> Result<Searched, OpError> {
-    match pass(root, request, Mode::Repo).await? {
+async fn git_search<H: Send + Sync + 'static>(
+    root: &Path,
+    request: &SearchRequest,
+    slot: Arc<H>,
+) -> Result<Searched, OpError> {
+    match pass(root, request, Mode::Repo, slot.clone()).await? {
         Pass::Done(searched) => Ok(searched),
-        Pass::NotARepo => match pass(root, request, Mode::NoIndex).await? {
+        Pass::NotARepo => match pass(root, request, Mode::NoIndex, slot).await? {
             Pass::Done(searched) => Ok(searched),
             Pass::NotARepo => Err(OpError::rejected(
                 ErrorCode::NotAGitRepo,
@@ -114,8 +126,13 @@ fn unfinished() -> Searched {
     }
 }
 
-async fn pass(root: &Path, request: &SearchRequest, mode: Mode) -> Result<Pass, OpError> {
-    let skipped = match oversized(root, mode, MAX_FILE_BYTES, TIMEOUT).await? {
+async fn pass<H: Send + Sync + 'static>(
+    root: &Path,
+    request: &SearchRequest,
+    mode: Mode,
+    slot: Arc<H>,
+) -> Result<Pass, OpError> {
+    let skipped = match oversized(root, mode, request.within.as_deref(), BOUNDS, slot).await? {
         Bounded::Skip(skipped) => skipped,
         Bounded::NotARepo => return Ok(Pass::NotARepo),
         Bounded::TimedOut => return Ok(Pass::Done(unfinished())),

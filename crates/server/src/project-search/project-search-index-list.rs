@@ -46,12 +46,12 @@ struct Listed {
     stderr: String,
 }
 
-/* none: the folder is not a repo */
-pub async fn list_repo_paths(root: &Path) -> Result<Option<Vec<String>>, ListFailed> {
+/* none: the folder is not a repo; names are raw bytes, as the filesystem has them */
+pub async fn list_repo_bytes(root: &Path) -> Result<Option<Vec<Vec<u8>>>, ListFailed> {
     let listed = run(root, LS_FILES).await?;
 
     if listed.success {
-        return paths(&listed.stdout).map(Some);
+        return raw_paths(&listed.stdout).map(Some);
     }
 
     if !is_not_a_repo(&listed.stderr) {
@@ -62,8 +62,8 @@ pub async fn list_repo_paths(root: &Path) -> Result<Option<Vec<String>>, ListFai
 }
 
 pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
-    if let Some(listed) = list_repo_paths(root).await? {
-        return Ok(listed);
+    if let Some(listed) = list_repo_bytes(root).await? {
+        return Ok(utf8_sorted(listed));
     }
 
     let listed = run(root, NO_REPO).await?;
@@ -120,14 +120,25 @@ async fn run(root: &Path, args: &[&str]) -> Result<Listed, ListFailed> {
 }
 
 fn paths(stdout: &[u8]) -> Result<Vec<String>, ListFailed> {
+    raw_paths(stdout).map(utf8_sorted)
+}
+
+fn utf8_sorted(raw: Vec<Vec<u8>>) -> Vec<String> {
+    let mut kept: Vec<String> = raw
+        .into_iter()
+        .filter_map(|name| String::from_utf8(name).ok())
+        .collect();
+
+    kept.sort_unstable();
+
+    kept
+}
+
+fn raw_paths(stdout: &[u8]) -> Result<Vec<Vec<u8>>, ListFailed> {
     let mut kept = Vec::new();
 
     for raw in stdout.split(|byte| *byte == 0) {
-        let Ok(path) = std::str::from_utf8(raw) else {
-            continue;
-        };
-
-        if !keep(path) {
+        if !keep(&String::from_utf8_lossy(raw)) {
             continue;
         }
 
@@ -135,10 +146,8 @@ fn paths(stdout: &[u8]) -> Result<Vec<String>, ListFailed> {
             return Err(ListFailed::TooLarge);
         }
 
-        kept.push(path.to_owned());
+        kept.push(raw.to_vec());
     }
-
-    kept.sort_unstable();
 
     Ok(kept)
 }
