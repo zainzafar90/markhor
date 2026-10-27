@@ -20,6 +20,8 @@ mod interrupt;
 #[path = "lost-session.rs"]
 mod lost_session;
 mod model;
+#[path = "model-cli.rs"]
+mod model_cli;
 #[path = "nested-children.rs"]
 mod nested_children;
 #[path = "process-gone.rs"]
