@@ -7,7 +7,6 @@ use zenro_contract::transfer_manifest::MovedAttachment;
 
 use crate::journal::append::now;
 use crate::op_error::OpError;
-use crate::scripts::start::begin_setup;
 use crate::server_app::App;
 use crate::transfer::commit_blocks::{insert_attachment_rows, move_blocks};
 use crate::transfer::commit_chat::{Ctx, create_chat, mark_moved_in};
@@ -87,60 +86,47 @@ pub async fn commit_inbox(
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
     let data_dir = app.data_dir.clone();
-    let scripts = app.scripts.clone();
     let folder = inbox.folder;
 
-    let (status, _) = app
+    let status = app
         .store
-        .write_then(
-            move |tx| {
-                if staged_count(tx, tid)? != commit.expected_blocks {
-                    return Err(OpError::invalid(
-                        "the staged blocks are not the expected count",
-                    ));
-                }
+        .write(move |tx| {
+            if staged_count(tx, tid)? != commit.expected_blocks {
+                return Err(OpError::invalid(
+                    "the staged blocks are not the expected count",
+                ));
+            }
 
-                if !set_state(tx, tid, &[InboxState::Applied], InboxState::Committed)? {
-                    return Err(OpError::rejected(
-                        ErrorCode::TransferIdConflict,
-                        "this move was settled by another request",
-                    ));
-                }
+            if !set_state(tx, tid, &[InboxState::Applied], InboxState::Committed)? {
+                return Err(OpError::rejected(
+                    ErrorCode::TransferIdConflict,
+                    "this move was settled by another request",
+                ));
+            }
 
-                let ctx = Ctx {
-                    meta,
-                    tid,
-                    chat: begin.conversation_id,
-                    begin: &begin,
-                    folder: folder.as_ref(),
-                    data_dir: &data_dir,
-                    at: now(tx)?,
-                };
+            let ctx = Ctx {
+                meta,
+                tid,
+                chat: begin.conversation_id,
+                begin: &begin,
+                folder: folder.as_ref(),
+                data_dir: &data_dir,
+                at: now(tx)?,
+            };
 
-                create_chat(tx, &ctx)?;
-                insert_attachment_rows(tx, &ctx)?;
+            create_chat(tx, &ctx)?;
+            insert_attachment_rows(tx, &ctx)?;
 
-                let moved = move_blocks(tx, &ctx)?;
+            let moved = move_blocks(tx, &ctx)?;
 
-                move_queue(tx, &ctx, &adapters)?;
-                mark_moved_in(tx, &ctx, moved.total)?;
-                move_bookmarks(tx, &ctx, &moved)?;
-                move_marks(tx, &ctx)?;
-                clear_rows(tx, tid)?;
+            move_queue(tx, &ctx, &adapters)?;
+            mark_moved_in(tx, &ctx, moved.total)?;
+            move_bookmarks(tx, &ctx, &moved)?;
+            move_marks(tx, &ctx)?;
+            clear_rows(tx, tid)?;
 
-                let setup = match ctx.folder {
-                    Some(_) => begin_setup(tx, ctx.chat)?,
-                    None => None,
-                };
-
-                Ok((status_of(tx, meta.environment_id, tid)?, setup))
-            },
-            move |(_, setup)| {
-                if let Some(job) = setup {
-                    scripts.launch(job.clone());
-                }
-            },
-        )
+            status_of(tx, meta.environment_id, tid)
+        })
         .await?;
 
     remove_transfer_dir(&app.data_dir, tid).await?;
