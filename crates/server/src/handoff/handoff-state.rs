@@ -1,8 +1,10 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::agent_controls::PlanMode;
 use zenro_contract::handoff::{AgentRef, AgentSwitched, ControlSet, SwitchSession};
 use zenro_contract::ids::{ConversationId, NativeSessionId};
 
 use crate::conversation::controls::{parse_mode, parse_plan};
+use crate::handoff::controls::carry;
 use crate::handoff::key::AgentKey;
 use crate::handoff::pending::{StoredPending, decode};
 use crate::op_error::OpError;
@@ -90,10 +92,28 @@ impl ChatAgent {
         match &self.pending {
             Some(pending) => (
                 pending.switch.from.clone(),
-                pending.switch.from_controls.clone(),
+                self.capped(&pending.switch.from_controls),
             ),
             None => (self.agent_ref(), self.controls.clone()),
         }
+    }
+
+    /* what a hand-lowered mode or a plan turned on since the pick keeps */
+    fn capped(&self, from: &ControlSet) -> ControlSet {
+        let carried = carry(from, &self.key, None, false);
+        let expected = carried.map_or(from.permission_mode, |c| c.controls.permission_mode);
+        let chosen = self.controls.permission_mode;
+        let mut capped = from.clone();
+
+        if chosen != expected && chosen.rank() < from.permission_mode.rank() {
+            capped.permission_mode = chosen;
+        }
+
+        if self.controls.plan == PlanMode::On {
+            capped.plan = PlanMode::On;
+        }
+
+        capped
     }
 
     /* applying it again puts the chat back exactly here */
