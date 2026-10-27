@@ -32,6 +32,7 @@ pub fn history(turns: Vec<Value>) -> Value {
 pub fn request(fake: &FakeCodex, thread: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
         started: false,
+        steers: Vec::new(),
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(thread.to_owned()),
         cwd: fake.cwd.display().to_string(),

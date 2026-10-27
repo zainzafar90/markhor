@@ -5,18 +5,25 @@ use zenro_contract::ids::RunId;
 use zenro_contract::reconcile::Reconciled;
 
 use crate::history::{Entry, EntryKind};
-use crate::steer_uuid::is_steer_of;
+use crate::steer_uuid::steer_uuid;
 use crate::verdict::{Turn, capped, unknown};
 use crate::verdict_unseen::unseen;
 
-/* Claude's stop of a tool still running ends the turn; nothing after is ours */
-fn stopped_open_tool(text: &str, pending: &HashSet<&str>) -> bool {
-    !pending.is_empty() && text.starts_with("[Request interrupted by user")
+/* the native uuids of the steers this run recorded */
+fn sent_steers(turn: &Turn<'_>) -> HashSet<String> {
+    let Ok(run) = Uuid::parse_str(turn.uuid) else {
+        return HashSet::new();
+    };
+
+    turn.steers
+        .iter()
+        .map(|command| steer_uuid(RunId(run), *command).to_string())
+        .collect()
 }
 
 /* the entries after the prompt, with this run's steers inside the turn */
 pub fn judge_turn(after_prompt: &[Entry], turn: &Turn<'_>) -> Reconciled {
-    let run = Uuid::parse_str(turn.uuid).ok().map(RunId);
+    let sent = sent_steers(turn);
     let mut parts = Vec::new();
     let mut pending = HashSet::new();
     let mut last_stop: Option<&str> = None;
@@ -24,17 +31,11 @@ pub fn judge_turn(after_prompt: &[Entry], turn: &Turn<'_>) -> Reconciled {
 
     for entry in after_prompt {
         match &entry.kind {
-            EntryKind::User {
-                text: Some(text), ..
-            } => {
-                let ours = run
-                    .zip(entry.uuid.as_deref())
-                    .is_some_and(|(run, id)| is_steer_of(run, id));
+            EntryKind::User { text: Some(_), .. } => {
+                let ours = entry.uuid.as_deref().is_some_and(|id| sent.contains(id));
 
                 if ours {
                     steer_unanswered = true;
-                } else if stopped_open_tool(text, &pending) {
-                    break;
                 } else {
                     return unknown("an input Zenro did not send follows the turn");
                 }

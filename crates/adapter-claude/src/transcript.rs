@@ -61,6 +61,7 @@ pub fn reconcile_session(config_root: Option<&Path>, request: &ReconcileRequest)
                 prompt: &request.prompt,
                 compact,
                 shown: &request.shown_text,
+                steers: &request.steers,
             };
 
             judge_history(&bytes, truncated, &turn, window_start)
