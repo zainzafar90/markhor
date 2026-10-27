@@ -93,8 +93,8 @@ fn only_the_ui_may_frame_the_page_and_the_dev_servers_own_rule_is_replaced() {
 #[test]
 fn every_page_is_denied_capture_whatever_the_dev_server_says() {
     let upstream = map(&[
-        ("permissions-policy", "microphone=*"),
-        ("feature-policy", "microphone *"),
+        ("permissions-policy", "geolocation=(), microphone=*"),
+        ("feature-policy", "geolocation 'none'"),
     ]);
     let policy = frame_policy(None).unwrap();
     let sent = response_headers(
@@ -112,8 +112,14 @@ fn every_page_is_denied_capture_whatever_the_dev_server_says() {
         .map(|value| value.to_str().unwrap())
         .collect();
 
-    assert_eq!(policies, ["camera=(), microphone=(), display-capture=()"]);
-    assert!(sent.get("feature-policy").is_none());
+    assert_eq!(
+        policies,
+        ["geolocation=(), camera=(), microphone=(), display-capture=()"]
+    );
+    assert_eq!(
+        text(&sent, "feature-policy").as_deref(),
+        Some("geolocation 'none'")
+    );
 }
 
 #[test]
