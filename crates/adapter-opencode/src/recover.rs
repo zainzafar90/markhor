@@ -66,7 +66,7 @@ impl Driver {
             self.send_interrupt();
         }
 
-        self.post_next_steer();
+        self.release_steers().await;
 
         if !self.reconcile_pending {
             return None;

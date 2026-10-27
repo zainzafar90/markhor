@@ -1,6 +1,7 @@
 use std::future::pending;
 
 use tokio::sync::mpsc;
+use tokio::task::JoinError;
 use tokio::time::Instant;
 use zenro_contract::adapter::ApprovalDecision;
 
@@ -9,8 +10,20 @@ use crate::approval::Ask;
 use crate::approval_api::NO_QUESTIONS;
 use crate::drive::Driver;
 
+/* session and kind, so a listing can tell it is gone */
+pub(crate) type Unsettled = (String, &'static str);
+
+/* only these kinds can be listed */
+fn listed_kind(id: &str) -> &'static str {
+    match id {
+        id if id.starts_with("per_") => "permission",
+        id if id.starts_with("frm_") => "form",
+        _ => "",
+    }
+}
+
 impl Driver {
-    pub(crate) fn on_ask(&mut self, ask: Ask) {
+    pub(crate) async fn on_ask(&mut self, ask: Ask) {
         match ask {
             Ask::Permission { session, id } => {
                 self.pending.insert(id, session);
@@ -20,7 +33,7 @@ impl Driver {
                     self.last_activity = Instant::now();
                 }
 
-                self.delivered_ask(&id);
+                self.settled_ask(&id).await;
             }
             Ask::Form { id, form } => {
                 self.forms.insert(id, form);
@@ -28,15 +41,33 @@ impl Driver {
             Ask::Question { session, id } => {
                 let api = self.api.clone();
 
-                tokio::spawn(async move {
-                    cancel(&api, &session, &id, NO_QUESTIONS).await;
+                /* a steer waits until the cancel is known to have landed */
+                self.unsettled
+                    .insert(id.clone(), (session.clone(), listed_kind(&id)));
+                self.question_cancels.spawn(async move {
+                    let landed = cancel(&api, &session, &id, NO_QUESTIONS).await;
+
+                    (id, landed)
                 });
             }
         }
     }
 
+    pub(crate) async fn on_question_cancel(&mut self, done: Result<(String, bool), JoinError>) {
+        match done {
+            Ok((id, true)) => self.settled_ask(&id).await,
+            Ok((id, false)) => tracing::warn!(%id, "an unsupported opencode question stays open"),
+            Err(error) => tracing::warn!(%error, "opencode question cancel task failed"),
+        }
+    }
+
     /* answered inline: a later steer must follow */
     pub(crate) async fn on_decision(&mut self, decision: Option<ApprovalDecision>) {
+        self.decide(decision).await;
+        self.release_steers().await;
+    }
+
+    async fn decide(&mut self, decision: Option<ApprovalDecision>) {
         let Some(decision) = decision else {
             self.decisions = None;
 
@@ -57,17 +88,24 @@ impl Driver {
 
         if reply(&self.api, &session, &decision.native_id, decision.allow).await {
             self.pending.remove(&decision.native_id);
-            self.delivered_ask(&decision.native_id);
+            self.unsettled.remove(&decision.native_id);
         } else {
-            self.unsettled.insert(decision.native_id);
+            self.unsettled
+                .insert(decision.native_id, (session, "permission"));
         }
     }
 
-    /* the ask is settled, so a held steer may go */
-    pub(crate) fn delivered_ask(&mut self, id: &str) {
-        if self.unsettled.remove(id) {
-            self.post_next_steer();
+    /* the ask is gone, so a held steer may go */
+    pub(crate) async fn settled_ask(&mut self, id: &str) {
+        if self.unsettled.remove(id).is_some() {
+            self.release_steers().await;
         }
+    }
+
+    /* every release first lets the queued denials and skips land */
+    pub(crate) async fn release_steers(&mut self) {
+        self.settle_queued_asks().await;
+        self.post_next_steer();
     }
 
     /* a queued deny or skip precedes the steer */
@@ -77,7 +115,7 @@ impl Driver {
             .as_mut()
             .and_then(|queued| queued.try_recv().ok())
         {
-            self.on_decision(Some(decision)).await;
+            self.decide(Some(decision)).await;
         }
 
         while let Some(answer) = self
@@ -85,7 +123,7 @@ impl Driver {
             .as_mut()
             .and_then(|queued| queued.try_recv().ok())
         {
-            self.on_answer(Some(answer)).await;
+            self.answer(Some(answer)).await;
         }
     }
 }

@@ -37,7 +37,7 @@ impl Driver {
             }
         }
 
-        self.post_next_steer();
+        self.release_steers().await;
 
         None
     }
@@ -106,7 +106,7 @@ impl Driver {
             }
             Some(SteerNote::Resumed) => {
                 self.steering.held = None;
-                self.post_next_steer();
+                self.release_steers().await;
             }
             None => {}
         }

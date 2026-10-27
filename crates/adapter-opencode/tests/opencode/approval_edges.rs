@@ -171,7 +171,7 @@ async fn a_deny_opencode_never_received_holds_the_steer_back() {
 
 #[tokio::test]
 async fn a_deny_that_landed_despite_an_error_releases_the_steer() {
-    let extra = json!({"reply_fail": "permission", "reply_landed": true});
+    let extra = json!({"reply_fail": "permission", "reply_landed": ["per_1"]});
     let fake = fake_with("permission-slow-turn", extra);
     let (_adapter, mut handle) = fake.start(hold(Duration::from_millis(300)), fake.request());
 
