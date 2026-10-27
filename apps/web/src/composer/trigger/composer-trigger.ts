@@ -11,22 +11,52 @@ function isSpace(char: string | undefined): boolean {
   return char !== undefined && /\s/.test(char);
 }
 
-/* inside a ``` fence or an open `span` */
-export function inCode(text: string, caret: number): boolean {
-  const before = text.slice(0, caret);
-  let fences = 0;
+const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/;
 
-  for (let at = before.indexOf("```"); at !== -1; at = before.indexOf("```", at + 3)) {
-    fences += 1;
+/* the open fence after this line, or null */
+function fenceAfter(open: string | null, line: string): string | null {
+  if (open === null) {
+    return FENCE_OPEN.exec(line)?.[1] ?? null;
   }
 
-  if (fences % 2 === 1) {
+  const bare = line.trim();
+  const closes = bare.length >= open.length && bare === (open[0] ?? "").repeat(bare.length);
+
+  return closes ? null : open;
+}
+
+/* a span closes on a backtick run of the same length */
+function inlineOpen(line: string): boolean {
+  let open = 0;
+
+  for (const run of line.match(/`+/g) ?? []) {
+    if (open === 0) {
+      open = run.length;
+    } else if (run.length === open) {
+      open = 0;
+    }
+  }
+
+  return open !== 0;
+}
+
+/* inside a ``` or ~~~ fence or an open `span` */
+export function inCode(text: string, caret: number): boolean {
+  const lines = text.slice(0, caret).split("\n");
+  const current = lines.pop() ?? "";
+  let fence: string | null = null;
+
+  for (const line of lines) {
+    fence = fenceAfter(fence, line);
+  }
+
+  const now = fenceAfter(fence, current);
+
+  if (now !== null) {
     return true;
   }
 
-  const line = before.slice(before.lastIndexOf("\n") + 1).replaceAll("```", "");
-
-  return (line.split("`").length - 1) % 2 === 1;
+  return fence === null && inlineOpen(current);
 }
 
 function slashAt(text: string, caret: number): ComposerTrigger | null {
@@ -88,7 +118,10 @@ function mentionAt(text: string, caret: number): ComposerTrigger | null {
       return null;
     }
 
-    return { kind: "mention", query, start: at, end: caret };
+    /* pick replaces the whole token */
+    const rest = /^[^\s@]*/.exec(text.slice(caret))?.[0] ?? "";
+
+    return { kind: "mention", query, start: at, end: caret + rest.length };
   }
 
   return null;
