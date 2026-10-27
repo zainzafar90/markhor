@@ -28,6 +28,10 @@ async fn a_tab_from_before_the_operation_id_is_told_to_reload_and_nothing_runs()
         .await;
 
     assert_eq!(old_tab.status, 400, "{}", old_tab.body);
-    assert!(old_tab.body.contains("Reload this page"), "{}", old_tab.body);
+    assert!(
+        old_tab.body.contains("Reload this page"),
+        "{}",
+        old_tab.body
+    );
     assert!(adapter.starts().is_empty());
 }

@@ -13,31 +13,25 @@ pub const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
 pub struct ReadyChat {
     pub id: ConversationId,
     pub folder: String,
-    pub harness: String,
 }
 
 pub fn ready_conversations(conn: &Connection) -> Result<Vec<ReadyChat>, OpError> {
     let sql = format!(
-        "SELECT DISTINCT q.conversation_id, c.cwd, c.harness FROM command_states q
+        "SELECT DISTINCT q.conversation_id, c.cwd FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id WHERE {READY}"
     );
     let mut statement = conn.prepare_cached(&sql)?;
     let rows = statement.query_map([], |row| {
-        Ok((
-            row.get::<_, String>(0)?,
-            row.get::<_, String>(1)?,
-            row.get::<_, String>(2)?,
-        ))
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
     })?;
     let mut ready = Vec::new();
 
     for row in rows {
-        let (id, folder, harness) = row?;
+        let (id, folder) = row?;
 
         ready.push(ReadyChat {
             id: ConversationId(parse_uuid(&id)?),
             folder,
-            harness,
         });
     }
 
