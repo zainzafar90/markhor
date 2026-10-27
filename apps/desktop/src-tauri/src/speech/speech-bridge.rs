@@ -24,8 +24,8 @@ pub fn on_main(app: &AppHandle, job: impl FnOnce() + Send + 'static) -> Result<(
 }
 
 /* only the page the take started in may hear it */
-fn deliver(app: &AppHandle, label: &str, page: u64, event: &Event) {
-    if !app.state::<Speech>().in_page(label, page) {
+fn deliver(app: &AppHandle, label: &str, lease: Lease, event: &Event) {
+    if !app.state::<Speech>().in_page(label, lease.page) {
         log::info!("dropped a dictation message for a page that is gone");
         return;
     }
@@ -35,7 +35,7 @@ fn deliver(app: &AppHandle, label: &str, page: u64, event: &Event) {
         return;
     };
 
-    match page_call(event) {
+    match page_call(event, lease.id) {
         Ok(script) => {
             if let Err(error) = window.eval(script) {
                 log::warn!("cannot send dictation to the page: {error}");
@@ -61,7 +61,7 @@ pub fn sink_for(app: &AppHandle, label: String, lease: Lease) -> Sink {
             return;
         }
 
-        deliver(&app, &label, lease.page, &event);
+        deliver(&app, &label, lease, &event);
 
         if event.ends_take()
             && let Err(failure) = on_main(&app, move || drop_take(lease.id))
@@ -81,7 +81,7 @@ pub fn force_end(app: &AppHandle, label: &str, lease: Lease) {
 
     let failure = Failure::new(Reason::Unavailable, "Dictation timed out");
 
-    deliver(app, label, lease.page, &Event::Failed(failure));
+    deliver(app, label, lease, &Event::Failed(failure));
 
     if let Err(failure) = on_main(app, move || drop_take(lease.id)) {
         log::warn!("cannot release dictation: {}", failure.message);
@@ -101,14 +101,18 @@ pub fn drop_take(id: u64) {
     });
 }
 
-pub fn stop_take(id: u64) {
+/* false: nothing is open yet, e.g. permission is still pending */
+pub fn stop_take(id: u64) -> bool {
     TAKE.with(|slot| {
         if let Some((held, take)) = slot.borrow().as_ref()
             && *held == id
         {
             take.stop();
+            return true;
         }
-    });
+
+        false
+    })
 }
 
 /* main thread: a cancel or denial may have ended this take already */
@@ -120,5 +124,15 @@ pub fn open_take(app: &AppHandle, id: u64, language: Option<String>, sink: Sink)
     match open(language.as_deref(), Arc::clone(&sink)) {
         Ok(take) => TAKE.with(|slot| *slot.borrow_mut() = Some((id, take))),
         Err(failure) => sink(Event::Failed(failure)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stopping_with_no_open_take_says_so_so_the_deadline_can_end_the_lease() {
+        assert!(!stop_take(9));
     }
 }
