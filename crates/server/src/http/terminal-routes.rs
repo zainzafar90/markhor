@@ -50,7 +50,7 @@ pub fn terminal_router(app: Arc<App>) -> Router<Arc<App>> {
 
 fn access_reply(app: &App, owner: &DeviceOwner) -> Result<TerminalAccess, ApiError> {
     let env = app.environment_id();
-    let allowed = permission(local_only_gate(app).is_ok(), owner);
+    let allowed = permission(local_only_gate(app).is_ok(), owner.capabilities);
     let devices = match allowed {
         TerminalPermission::Allowed => list_devices(&app.data_dir).map_err(|error| {
             tracing::error!(%error, "cannot list devices");

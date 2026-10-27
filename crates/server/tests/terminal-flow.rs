@@ -8,13 +8,13 @@ use zenro_contract::reply::{ErrorCode, ErrorReply};
 use zenro_contract::terminal::TerminalReply;
 
 use support::terminal::{Shell, Watch, chat, list, open};
-use support::terminal_world::{server, terminal_client};
+use support::terminal_world::server;
 
 #[tokio::test]
 async fn a_terminal_starts_in_the_chats_folder_with_only_the_markers_zenro_sets() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = terminal_client(&server);
+    let client = server.client();
     let (chat_id, folder) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -38,7 +38,7 @@ async fn a_terminal_starts_in_the_chats_folder_with_only_the_markers_zenro_sets(
 async fn a_folder_shell_or_env_sent_by_the_client_is_refused_not_ignored() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = terminal_client(&server);
+    let client = server.client();
     let (chat_id, _) = chat(&client, &server, "site").await;
 
     for extra in [
@@ -62,7 +62,7 @@ async fn a_folder_shell_or_env_sent_by_the_client_is_refused_not_ignored() {
 async fn a_retried_open_replays_and_the_fifth_terminal_of_a_chat_is_refused_not_cut() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = terminal_client(&server);
+    let client = server.client();
     let (chat_id, _) = chat(&client, &server, "site").await;
     let first = TerminalId::new_v7();
 
@@ -91,7 +91,7 @@ async fn a_retried_open_replays_and_the_fifth_terminal_of_a_chat_is_refused_not_
 async fn the_server_wide_cap_refuses_a_thirteenth_terminal() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = terminal_client(&server);
+    let client = server.client();
 
     for name in ["a", "b", "c"] {
         let (chat_id, _) = chat(&client, &server, name).await;
@@ -114,7 +114,7 @@ async fn the_server_wide_cap_refuses_a_thirteenth_terminal() {
 async fn a_terminal_id_used_for_another_chat_conflicts() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = terminal_client(&server);
+    let client = server.client();
     let (one, _) = chat(&client, &server, "a").await;
     let (two, _) = chat(&client, &server, "b").await;
     let id = TerminalId::new_v7();
