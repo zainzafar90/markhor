@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { checkDrafts, MAX_SCRIPTS } from "./script-rules.ts";
+import { checkDrafts, editsAfterSave, MAX_SCRIPTS } from "./script-rules.ts";
+
+test("a save that finished clears the edits it sent, and keeps newer ones", () => {
+  const sent = [{ name: "a", command: "x", timeout: "600" }];
+  const newer = [{ name: "a", command: "y", timeout: "600" }];
+
+  assert.equal(editsAfterSave(sent, sent), null);
+  assert.equal(editsAfterSave(newer, sent), newer);
+});
 
 const draft = (name: string, command = "pnpm test", timeout = "600") => ({
   name,
