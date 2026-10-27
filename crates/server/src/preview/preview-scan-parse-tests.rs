@@ -6,10 +6,7 @@ const V6: IpAddr = IpAddr::V6(Ipv6Addr::LOCALHOST);
 #[test]
 fn proc_net_rows_decode_little_endian_loopback_and_wildcard() {
     assert_eq!(proc_net_row("0100007F:1435", false), Some((5173, vec![V4])));
-    assert_eq!(
-        proc_net_row("00000000:0BB8", false),
-        Some((3000, vec![V4, V6]))
-    );
+    assert_eq!(proc_net_row("00000000:0BB8", false), Some((3000, vec![V4])));
     assert_eq!(proc_net_row("0A00A8C0:0050", false), None);
 }
 
@@ -21,6 +18,32 @@ fn proc_net_ipv6_loopback_is_recognised() {
     assert_eq!(proc_net_row(loopback, true), Some((5173, vec![V6])));
     assert_eq!(proc_net_row(wildcard, true), Some((5173, vec![V4, V6])));
     assert_eq!(proc_net_row("short:1435", true), None);
+}
+
+#[test]
+fn an_ipv4_mapped_ipv6_listener_counts_as_the_ipv4_address_it_serves() {
+    let mapped_loopback = "0000000000000000FFFF00000100007F:1435";
+    let mapped_wildcard = "0000000000000000FFFF000000000000:1435";
+    let mapped_lan = "0000000000000000FFFF00000A00A8C0:1435";
+
+    assert_eq!(proc_net_row(mapped_loopback, true), Some((5173, vec![V4])));
+    assert_eq!(proc_net_row(mapped_wildcard, true), Some((5173, vec![V4])));
+    assert_eq!(proc_net_row(mapped_lan, true), None);
+}
+
+#[test]
+fn only_a_missing_listener_table_may_be_skipped() {
+    use std::io::{Error, ErrorKind};
+
+    let denied = Err(Error::from(ErrorKind::PermissionDenied));
+    let missing = Err(Error::from(ErrorKind::NotFound));
+
+    assert_eq!(
+        table_text("t", Ok("x".to_owned())),
+        Ok(Some("x".to_owned()))
+    );
+    assert_eq!(table_text("t", missing), Ok(None));
+    assert!(table_text("t", denied).is_err());
 }
 
 fn procargs(argc: i32, exec: &str, argv: &[&str], env: &[&str]) -> Vec<u8> {

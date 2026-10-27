@@ -47,14 +47,26 @@ impl Pty {
         }
     }
 
+    #[cfg(test)]
     pub async fn write_all(&self, bytes: &[u8]) -> Result<(), WriteError> {
-        match tokio::time::timeout(WRITE_DEADLINE, self.write_loop(bytes)).await {
+        self.write_counted(bytes, |_| {}).await
+    }
+
+    /* `took` runs right after each write, so a cancelled caller still knows the progress */
+    pub async fn write_counted(
+        &self,
+        bytes: &[u8],
+        mut took: impl FnMut(usize),
+    ) -> Result<(), WriteError> {
+        match tokio::time::timeout(WRITE_DEADLINE, self.write_loop(bytes, &mut took)).await {
             Ok(result) => result.map_err(WriteError::Io),
             Err(_) => Err(WriteError::Stalled),
         }
     }
 
-    async fn write_loop(&self, mut bytes: &[u8]) -> io::Result<()> {
+    async fn write_loop(&self, bytes: &[u8], took: &mut impl FnMut(usize)) -> io::Result<()> {
+        let mut bytes = bytes;
+
         while !bytes.is_empty() {
             let mut ready = self.master.writable().await?;
             let result = ready.try_io(|fd| {
@@ -65,8 +77,11 @@ impl Pty {
                 usize::try_from(count).map_err(|_| io::Error::last_os_error())
             });
 
-            if let Ok(written) = result {
-                bytes = &bytes[written?..];
+            if let Ok(count) = result {
+                let count = count?;
+
+                took(count);
+                bytes = &bytes[count..];
             }
         }
 

@@ -4,6 +4,7 @@ use serde_json::Value;
 use zenro_contract::agent_mcp::McpOutcome;
 use zenro_contract::ids::ConversationId;
 
+use crate::mcp::attach::require_tools_on;
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::journal::{call_of, record};
 use crate::mcp::limits::Budget;
@@ -35,7 +36,9 @@ pub async fn run_tool(app: &Arc<App>, scope: McpScope, name: &str, args: Value) 
 
             (McpOutcome::Refused, None, reply)
         }
-        Ok(()) => finished(dispatch(app, scope, name, args).await),
+        Ok(()) => {
+            finished(still_allowed(app, scope, name, dispatch(app, scope, name, args).await).await)
+        }
     };
     let reason = (outcome != McpOutcome::Ok).then(|| reply.text.clone());
     let call = call_of(name, outcome, reason.as_deref(), target);
@@ -45,6 +48,29 @@ pub async fn run_tool(app: &Arc<App>, scope: McpScope, name: &str, args: Value) 
     }
 
     reply
+}
+
+/* a read that outlived the switch-off must not hand its result over */
+async fn still_allowed(
+    app: &Arc<App>,
+    scope: McpScope,
+    name: &str,
+    result: McpResult<crate::mcp::tool_output::ToolOutput>,
+) -> McpResult<crate::mcp::tool_output::ToolOutput> {
+    let read_only = find_tool(name).is_some_and(|tool| tool.read_only);
+
+    if !read_only || result.is_err() {
+        return result;
+    }
+
+    let sessions = app.mcp.clone();
+
+    app.store
+        .read(move |conn| require_tools_on(conn, &sessions, scope))
+        .await
+        .map_err(McpFailure::from)?;
+
+    result
 }
 
 fn finished(

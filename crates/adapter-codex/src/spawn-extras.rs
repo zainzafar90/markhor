@@ -17,6 +17,12 @@ pub fn app_server_argv(base: &[&str], spawn: &TurnSpawn) -> Vec<String> {
             format!("mcp_servers.{MCP_SERVER_NAME}.url=\"{}\"", attach.url),
             "-c".to_owned(),
             format!("mcp_servers.{MCP_SERVER_NAME}.bearer_token_env_var=\"{MCP_TOKEN_ENV}\""),
+            /* one leaf keeps the user's policy; set also beats a snapshot */
+            "-c".to_owned(),
+            format!("shell_environment_policy.set.{MCP_TOKEN_ENV}=\"\""),
+            /* 0.146 snapshots inherited exports to a file; the token must not reach it */
+            "-c".to_owned(),
+            "features.shell_snapshot=false".to_owned(),
         ]);
     }
 

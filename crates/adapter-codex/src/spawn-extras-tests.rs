@@ -80,6 +80,26 @@ fn with_tools_on_the_url_is_in_argv_and_the_token_only_in_the_environment() {
 }
 
 #[test]
+fn with_tools_on_commands_get_an_empty_token_and_the_users_own_policy_is_left_alone() {
+    let on = app_server_argv(app_server_args(Subagents::On), &spawn(None, true));
+    let off = app_server_argv(app_server_args(Subagents::On), &spawn(None, false));
+    let leaf = "shell_environment_policy.set.ZENRO_MCP_TOKEN=\"\"".to_owned();
+    let policy: Vec<&String> = on
+        .iter()
+        .filter(|arg| arg.starts_with("shell_environment_policy"))
+        .collect();
+
+    assert_eq!(policy, [&leaf]);
+    /* 0.146 writes inherited exports, token included, to a snapshot file */
+    assert!(on.contains(&"features.shell_snapshot=false".to_owned()));
+    assert!(!off.iter().any(|arg| arg.contains("shell_snapshot")));
+    assert!(
+        !off.iter()
+            .any(|arg| arg.contains("shell_environment_policy"))
+    );
+}
+
+#[test]
 fn an_account_folder_adds_only_codex_home_to_the_environment() {
     let none: [&str; 0] = [];
     let account = TurnSpawn {
