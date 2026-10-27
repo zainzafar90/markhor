@@ -3,35 +3,20 @@ use std::collections::VecDeque;
 use zenro_contract::agent_cli::MAX_UPDATE_OUTPUT_BYTES;
 use zenro_contract::stderr_redact::redact_line;
 
+use crate::agent_cli::run::Stream;
+
 const TOO_LONG: &str = "[line too long]";
 
-/* lines are redacted whole, before any cut */
+/* one unfinished line of one stream */
 #[derive(Default)]
-pub struct Tail {
-    lines: VecDeque<String>,
-    kept: usize,
+struct Partial {
     open: Vec<u8>,
     /* an oversized line is dropped to its end */
     skipping: bool,
 }
 
-impl Tail {
-    pub fn push(&mut self, chunk: &[u8]) {
-        for piece in chunk.split_inclusive(|byte| *byte == b'\n') {
-            let (body, ended) = match piece.strip_suffix(b"\n") {
-                Some(body) => (body, true),
-                None => (piece, false),
-            };
-
-            self.extend_open(body);
-
-            if ended {
-                self.end_line();
-            }
-        }
-    }
-
-    fn extend_open(&mut self, body: &[u8]) {
+impl Partial {
+    fn extend(&mut self, body: &[u8]) {
         if self.skipping {
             return;
         }
@@ -51,14 +36,56 @@ impl Tail {
         }
     }
 
-    fn end_line(&mut self) {
-        let line = match self.skipping {
-            true => TOO_LONG.to_owned(),
-            false => clean_line(&self.open),
-        };
+    fn shown(&self) -> Option<String> {
+        match (self.skipping, self.open.is_empty()) {
+            (true, _) => Some(TOO_LONG.to_owned()),
+            (false, false) => Some(clean_line(&self.open)),
+            (false, true) => None,
+        }
+    }
+
+    fn finish(&mut self) -> String {
+        let line = self.shown().unwrap_or_default();
 
         self.skipping = false;
         self.open.clear();
+
+        line
+    }
+}
+
+/* lines are redacted whole, before any cut; each stream has its own partial line */
+#[derive(Default)]
+pub struct Tail {
+    lines: VecDeque<String>,
+    kept: usize,
+    out: Partial,
+    err: Partial,
+}
+
+impl Tail {
+    pub fn push(&mut self, stream: Stream, chunk: &[u8]) {
+        for piece in chunk.split_inclusive(|byte| *byte == b'\n') {
+            let (body, ended) = match piece.strip_suffix(b"\n") {
+                Some(body) => (body, true),
+                None => (piece, false),
+            };
+            let partial = match stream {
+                Stream::Out => &mut self.out,
+                Stream::Err => &mut self.err,
+            };
+
+            partial.extend(body);
+
+            if ended {
+                let line = partial.finish();
+
+                self.keep(line);
+            }
+        }
+    }
+
+    fn keep(&mut self, line: String) {
         self.kept += line.len() + 1;
         self.lines.push_back(line);
 
@@ -72,11 +99,8 @@ impl Tail {
     pub fn text(&self) -> String {
         let mut shown: Vec<String> = self.lines.iter().cloned().collect();
 
-        match (self.skipping, self.open.is_empty()) {
-            (true, _) => shown.push(TOO_LONG.to_owned()),
-            (false, false) => shown.push(clean_line(&self.open)),
-            (false, true) => {}
-        }
+        shown.extend(self.out.shown());
+        shown.extend(self.err.shown());
 
         let text = shown.join("\n");
         let mut from = text.len().saturating_sub(MAX_UPDATE_OUTPUT_BYTES);
