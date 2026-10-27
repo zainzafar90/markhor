@@ -20,9 +20,10 @@ export function UnsentResend(props: { store: TranscriptStore }): ReactElement | 
   }
 
   const { rewind } = unsent;
+  const shown = { sendId: unsent.sendId, text: unsent.text };
 
   function sendAgain(text: string): void {
-    finishResend(resendSendDeps(session, store), chat, text);
+    finishResend(resendSendDeps(session, store), chat, text, shown);
   }
 
   /* the same request again: the server replays it if it already ran */
@@ -39,7 +40,7 @@ export function UnsentResend(props: { store: TranscriptStore }): ReactElement | 
       return;
     }
 
-    finishResend(resendSendDeps(session, store), chat, text ?? result.value.text);
+    finishResend(resendSendDeps(session, store), chat, text ?? result.value.text, shown);
   }
 
   /* never discard: text would be lost */

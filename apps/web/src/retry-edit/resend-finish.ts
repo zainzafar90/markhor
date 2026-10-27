@@ -11,8 +11,9 @@ export function finishResend(
   },
   conversationId: string,
   text: string,
+  shown: { sendId: string; text: string | null } | null = null,
 ): ResendOutcome {
-  const { sendId } = deps.unsent.hold(conversationId, text);
+  const { sendId } = deps.unsent.hold(conversationId, text, null, shown);
   const sent = deps.send(text, sendId);
 
   if (sent.kind === "sent") {

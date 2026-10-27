@@ -1,4 +1,3 @@
-import { uuidV7 } from "../api/uuid-v7.ts";
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { RewindRequest } from "../contract/rewind-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
@@ -11,22 +10,33 @@ export type ResendRewind = (
   text: string | null,
 ) => Promise<ApiResult<RewindReply>>;
 
-/* the request is stored before it is sent, and a retry reuses its id */
+const NOT_KEPT =
+  "This browser could not keep your text safe, so nothing was changed. Free some space and try again.";
+
+/* the request is stored before it is sent; a retry of the same turn reuses its id */
 export function resendRewind(
   deps: { api: Pick<RewindApi, "rewind">; unsent: Pick<UnsentStore, "hold" | "clear" | "read"> },
   chat: string,
 ): ResendRewind {
   return async (request, text) => {
     const held = deps.unsent.read(chat)?.rewind;
-    const sameTurn = held !== null && held !== undefined && held.block_id === request.block_id;
-    const body = { ...request, command_id: sameTurn ? held.command_id : uuidV7() };
+    const body =
+      held?.block_id === request.block_id ? { ...request, command_id: held.command_id } : request;
 
-    deps.unsent.hold(chat, text, body);
+    /* no durable intent, no mutation */
+    if (deps.unsent.hold(chat, text, body).kind === "unsaved") {
+      deps.unsent.clear(chat);
+
+      return { kind: "unknown", reason: NOT_KEPT };
+    }
 
     const result = await deps.api.rewind(chat, body);
 
-    /* a refusal means nothing happened; anything else may have */
-    if (result.kind === "rejected") {
+    /* a refusal means nothing happened; only this intent's record goes */
+    if (
+      result.kind === "rejected" &&
+      deps.unsent.read(chat)?.rewind?.command_id === body.command_id
+    ) {
       deps.unsent.clear(chat);
     }
 

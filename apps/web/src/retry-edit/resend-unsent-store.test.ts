@@ -114,10 +114,29 @@ test("the send id survives a reload and a second hold of the same text", () => {
   assert.equal(createUnsentStore(storage).read("c1")?.sendId, first.sendId);
 });
 
-test("a record that cannot be read is reported and not guessed", () => {
+test("text saved by an earlier version is kept, shown and moved to the new format", () => {
   const storage = memory();
 
-  storage.setItem("zenro.resend-unsent:c1", "plain old text");
+  storage.setItem("zenro.resend-unsent:c1", "my old edit");
 
-  assert.equal(createUnsentStore(storage).read("c1"), null);
+  const first = createUnsentStore(storage).read("c1");
+  const again = createUnsentStore(storage).read("c1");
+
+  assert.equal(first?.text, "my old edit");
+  assert.equal(first?.rewind, null);
+  assert.equal(again?.sendId, first?.sendId);
+  assert.ok(storage.getItem("zenro.resend-unsent:c1")?.startsWith("{"));
+});
+
+test("a screen's send id survives another tab clearing the record", () => {
+  const store = createUnsentStore(memory());
+  const held = store.hold("c1", "one");
+
+  store.clear("c1");
+
+  const again = store.hold("c1", "one", null, { sendId: held.sendId, text: "one" });
+  const reworded = store.hold("c1", "two", null, { sendId: held.sendId, text: "one" });
+
+  assert.equal(again.sendId, held.sendId);
+  assert.notEqual(reworded.sendId, held.sendId);
 });
