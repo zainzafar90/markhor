@@ -31,6 +31,10 @@ function fresh(commandId: string, text: string) {
   };
 }
 
+function keeping(back: string[]): (text: string) => boolean {
+  return (text) => back.push(text) > 0;
+}
+
 async function steer(
   storage: ReturnType<typeof memoryStorage>,
   api: Pick<ScriptedApi, "submitCommand">,
@@ -98,12 +102,7 @@ test("an older steer ended by mismatch goes back in the box, not into the void",
   await steer(storage, scriptedApi([]), fresh(FIRST, "original"));
 
   const api = scriptedApi([() => rejected(409, "run_mismatch")]);
-  const outcome = await steer(
-    storage,
-    api,
-    fresh(SECOND, "new draft"),
-    (text) => !!back.push(text),
-  );
+  const outcome = await steer(storage, api, fresh(SECOND, "new draft"), keeping(back));
 
   assert.equal(outcome.kind, "mismatch");
   assert.deepEqual(back, ["original"]);
@@ -127,10 +126,9 @@ test("an older steer stays saved when it cannot be put back", async () => {
 });
 
 test("a fresh steer whose draft was replaced meanwhile still goes back in the box", async () => {
-  const back: string[] = [];
+  const [back, storage] = [[] as string[], memoryStorage()];
   const api = scriptedApi([() => rejected(409, "run_mismatch")]);
-  const storage = memoryStorage();
-  const outcome = await steer(storage, api, fresh(FIRST, "late"), (text) => !!back.push(text));
+  const outcome = await steer(storage, api, fresh(FIRST, "late"), keeping(back));
 
   assert.deepEqual(back, ["late"]);
   assert.ok(outcome.kind === "mismatch" && outcome.message.startsWith("Your steer is back"));
@@ -138,8 +136,7 @@ test("a fresh steer whose draft was replaced meanwhile still goes back in the bo
 });
 
 test("a refused steer the box still holds keeps its own message and is released", async () => {
-  const api = scriptedApi([() => rejected(422, "unsupported")]);
-  const storage = memoryStorage();
+  const [api, storage] = [scriptedApi([() => rejected(422, "unsupported")]), memoryStorage()];
   const outcome = await steer(storage, api, fresh(FIRST, "late"), () => false);
 
   assert.ok(outcome.kind === "refused" && outcome.message.startsWith("The agent cannot"));
