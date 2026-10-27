@@ -105,3 +105,16 @@ fn an_oversized_line_never_shows_a_fragment() {
     );
     assert!(text.ends_with("next"), "{text}");
 }
+
+#[test]
+fn a_long_progress_meter_is_a_redraw_not_an_oversized_line() {
+    let mut tail = Tail::default();
+
+    for _ in 0..20_000 {
+        tail.push(b"##### 50%\r");
+    }
+
+    tail.push(b"100% done\r\nnext\n");
+
+    assert_eq!(tail.text(), "100% done\nnext");
+}
