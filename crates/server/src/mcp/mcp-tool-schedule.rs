@@ -76,10 +76,11 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
         .now_unix()
         .map_err(|error| McpFailure::from(OpError::Persistence(error)))?;
     let adapters = app.submit.adapters.clone();
+    let sessions = app.mcp.clone();
     let (view, replayed) = app
         .store
         .write(move |tx| {
-            require_tools_on(tx, scope)?;
+            require_tools_on(tx, &sessions, scope)?;
 
             if find_task(tx, id)?.is_none()
                 && made_today(tx, parent, "task", now)? >= MAX_TASKS_PER_DAY

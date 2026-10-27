@@ -63,8 +63,10 @@ async fn still_allowed(
         return result;
     }
 
+    let sessions = app.mcp.clone();
+
     app.store
-        .read(move |conn| require_tools_on(conn, scope))
+        .read(move |conn| require_tools_on(conn, &sessions, scope))
         .await
         .map_err(McpFailure::from)?;
 

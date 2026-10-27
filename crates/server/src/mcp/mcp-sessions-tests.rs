@@ -9,6 +9,7 @@ fn scope(byte: u8) -> McpScope {
         conversation_id: ConversationId(Uuid::from_bytes([byte; 16])),
         run_id: RunId(Uuid::from_bytes([byte; 16])),
         project_id: ProjectId(Uuid::from_bytes([byte; 16])),
+        generation: 0,
     }
 }
 
@@ -108,6 +109,25 @@ fn a_mint_that_began_before_a_switch_off_gets_no_token() {
             .unwrap()
             .is_some()
     );
+}
+
+#[test]
+fn a_scope_from_before_a_switch_off_is_never_current_again() {
+    let sessions = open();
+    let before = McpScope {
+        generation: sessions.generation(scope(1).project_id),
+        ..scope(1)
+    };
+
+    assert!(sessions.is_current(before));
+
+    sessions.revoke_project(scope(1).project_id);
+
+    assert!(!sessions.is_current(before));
+    assert!(sessions.is_current(McpScope {
+        generation: sessions.generation(scope(1).project_id),
+        ..scope(1)
+    }));
 }
 
 #[test]
