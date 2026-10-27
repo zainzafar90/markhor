@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { closesFind } from "./find-keys.ts";
 import { defaultBindings } from "../shortcuts/shortcut-actions.ts";
 import { rebound } from "../shortcuts/shortcut-fixture.ts";
 import { matchesAction } from "../shortcuts/shortcut-match.ts";
@@ -35,4 +36,14 @@ test("an unassigned find key opens nothing", () => {
     matchesAction({ ...KEY, metaKey: true }, "find.chat", rebound("mac", "find.chat", null)),
     false,
   );
+});
+
+test("escape closes find unless composing or already handled", () => {
+  const esc = { key: "Escape", isComposing: false, keyCode: 27, defaultPrevented: false };
+
+  assert.equal(closesFind(esc), true);
+  assert.equal(closesFind({ ...esc, isComposing: true }), false);
+  assert.equal(closesFind({ ...esc, keyCode: 229 }), false);
+  assert.equal(closesFind({ ...esc, defaultPrevented: true }), false);
+  assert.equal(closesFind({ ...esc, key: "Enter" }), false);
 });
