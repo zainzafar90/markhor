@@ -1,6 +1,4 @@
-use zenro_contract::adapter::{
-    Adapter, AdapterEvent, CutError, SessionCut, TailQuery, TurnEndStatus,
-};
+use zenro_contract::adapter::{AdapterEvent, SessionCut, TurnEndStatus};
 use zenro_contract::ids::{NativeSessionId, RunId};
 
 use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fast_timeouts};
