@@ -28,13 +28,25 @@ impl AcpWorld {
         let work = root.path().join("work");
 
         std::fs::create_dir(&work).unwrap();
+        /* named hermes with its own modes, the one agent whose modes are verified */
+        if scenario.get("modes").is_none() {
+            scenario["modes"] = json!({
+                "current": "default",
+                "available": ["default", "accept_edits", "dont_ask"],
+            });
+        }
+
         scenario["log"] = json!(root.path().join("received.jsonl"));
         scenario["info"] = json!(root.path().join("info.json"));
 
         let path = root.path().join("scenario.json");
 
         std::fs::write(&path, scenario.to_string()).unwrap();
-        add_agent(data.path(), &path).await;
+
+        let command = root.path().join("hermes");
+
+        std::os::unix::fs::symlink(fake_agent(), &command).unwrap();
+        add_agent(data.path(), &command, &path).await;
 
         let server = spawn_zenro_with(data.path(), &["--harness", "fake"], &[]).await;
 
@@ -88,8 +100,7 @@ impl AcpWorld {
     }
 }
 
-async fn add_agent(data: &Path, scenario: &Path) {
-    let script = fake_agent();
+async fn add_agent(data: &Path, script: &Path, scenario: &Path) {
     let output = zenro_cli(&[
         "acp".as_ref(),
         "add".as_ref(),
