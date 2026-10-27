@@ -1,5 +1,6 @@
 use std::path::Path;
 use std::process::Command;
+use std::sync::Arc;
 
 use super::*;
 use crate::project_search::index_entry::MAX_FILE_BYTES;
@@ -49,7 +50,9 @@ async fn git_never_loads_a_file_past_the_index_size_cap_in_a_repo() {
 
     git(dir.path(), &["init", "-q"]);
 
-    let searched = git_search(dir.path(), &request("needle")).await.unwrap();
+    let searched = git_search(dir.path(), &request("needle"), Arc::new(()))
+        .await
+        .unwrap();
 
     assert_eq!(names(&searched), ["small.txt"]);
     assert!(!searched.partial);
@@ -58,7 +61,9 @@ async fn git_never_loads_a_file_past_the_index_size_cap_in_a_repo() {
 #[tokio::test]
 async fn git_never_loads_a_file_past_the_index_size_cap_outside_a_repo() {
     let dir = folder_with_a_huge_file();
-    let searched = git_search(dir.path(), &request("needle")).await.unwrap();
+    let searched = git_search(dir.path(), &request("needle"), Arc::new(()))
+        .await
+        .unwrap();
 
     assert_eq!(names(&searched), ["small.txt"]);
 }
