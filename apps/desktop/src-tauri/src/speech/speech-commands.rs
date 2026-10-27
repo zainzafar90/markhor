@@ -7,15 +7,20 @@ use tokio::sync::oneshot;
 
 use crate::server::origin::origin_of;
 use crate::shell::state::Shell;
-use crate::speech::bridge::{drop_take, on_main, open_take, sink_for, stop_take, unavailable};
+use crate::speech::bridge::{
+    drop_take, force_end, on_main, open_take, sink_for, stop_take, unavailable,
+};
 use crate::speech::event::{Event, Failure, Reason};
 use crate::speech::languages::on_device_languages;
 use crate::speech::locale::valid_tag;
 use crate::speech::permission::ensure;
-use crate::speech::session::Speech;
+use crate::speech::session::{Lease, Speech};
 
 /* the page also caps a take; this is the backstop */
 const BACKSTOP: Duration = Duration::from_secs(125);
+
+/* after the stop, a take that never finalizes is cut off */
+const GRACE: Duration = Duration::from_secs(5);
 
 /* only the chosen server's own page may listen */
 pub fn from_server_page(webview: &Webview, shell: &Shell) -> bool {
@@ -28,17 +33,22 @@ pub fn from_server_page(webview: &Webview, shell: &Shell) -> bool {
 }
 
 /* ends a take that outlived the page's own limit */
-fn spawn_backstop(app: AppHandle, id: u64) -> JoinHandle<()> {
+fn spawn_backstop(app: AppHandle, label: String, lease: Lease) -> JoinHandle<()> {
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(BACKSTOP).await;
 
-        if app.state::<Speech>().is_current(id) {
-            let main = app.clone();
-
-            if let Err(failure) = on_main(&main, move || stop_take(id)) {
-                log::warn!("backstop could not stop dictation: {}", failure.message);
-            }
+        if !app.state::<Speech>().is_current(lease.id) {
+            return;
         }
+
+        let main = app.clone();
+
+        if let Err(failure) = on_main(&main, move || stop_take(lease.id)) {
+            log::warn!("backstop could not stop dictation: {}", failure.message);
+        }
+
+        tokio::time::sleep(GRACE).await;
+        force_end(&app, &label, lease);
     })
 }
 
@@ -62,8 +72,9 @@ pub fn dictation_start(
         ));
     }
 
-    let id = speech.begin(webview.label())?;
-    let sink = sink_for(&app, webview.label().to_owned(), id);
+    let lease = speech.begin(webview.label())?;
+    let id = lease.id;
+    let sink = sink_for(&app, webview.label().to_owned(), lease);
     let opener = app.clone();
     let main = app.clone();
     let report = Arc::clone(&sink);
@@ -78,7 +89,7 @@ pub fn dictation_start(
             }
         }
     });
-    speech.hold_backstop(id, spawn_backstop(app, id));
+    speech.hold_backstop(id, spawn_backstop(app, webview.label().to_owned(), lease));
     Ok(())
 }
 

@@ -4,7 +4,7 @@ use std::sync::Arc;
 use tauri::{AppHandle, Manager};
 
 use crate::speech::event::{Event, Failure, Reason, page_call};
-use crate::speech::session::Speech;
+use crate::speech::session::{Lease, Speech};
 use crate::speech::take::{Sink, Take, open};
 
 thread_local! {
@@ -23,7 +23,13 @@ pub fn on_main(app: &AppHandle, job: impl FnOnce() + Send + 'static) -> Result<(
     })
 }
 
-fn deliver(app: &AppHandle, label: &str, event: &Event) {
+/* only the page the take started in may hear it */
+fn deliver(app: &AppHandle, label: &str, page: u64, event: &Event) {
+    if !app.state::<Speech>().in_page(label, page) {
+        log::info!("dropped a dictation message for a page that is gone");
+        return;
+    }
+
     let Some(window) = app.get_webview_window(label) else {
         log::warn!("dictation window {label} is gone");
         return;
@@ -40,29 +46,46 @@ fn deliver(app: &AppHandle, label: &str, event: &Event) {
 }
 
 /* the page hears only the current take, and one ending */
-pub fn sink_for(app: &AppHandle, label: String, id: u64) -> Sink {
+pub fn sink_for(app: &AppHandle, label: String, lease: Lease) -> Sink {
     let app = app.clone();
 
     Arc::new(move |event| {
         let speech = app.state::<Speech>();
         let live = if event.ends_take() {
-            speech.finish(id)
+            speech.finish(lease.id)
         } else {
-            speech.is_current(id)
+            speech.is_current(lease.id)
         };
 
         if !live {
             return;
         }
 
-        deliver(&app, &label, &event);
+        deliver(&app, &label, lease.page, &event);
 
         if event.ends_take()
-            && let Err(failure) = on_main(&app, move || drop_take(id))
+            && let Err(failure) = on_main(&app, move || drop_take(lease.id))
         {
             log::warn!("cannot release dictation: {}", failure.message);
         }
     })
+}
+
+/* the deadline: neither the mic nor the lease outlives it */
+pub fn force_end(app: &AppHandle, label: &str, lease: Lease) {
+    if !app.state::<Speech>().finish(lease.id) {
+        return;
+    }
+
+    log::warn!("dictation hit its deadline; closing the microphone");
+
+    let failure = Failure::new(Reason::Unavailable, "Dictation timed out");
+
+    deliver(app, label, lease.page, &Event::Failed(failure));
+
+    if let Err(failure) = on_main(app, move || drop_take(lease.id)) {
+        log::warn!("cannot release dictation: {}", failure.message);
+    }
 }
 
 /* main thread: closes the mic of this take, if it is still held */
