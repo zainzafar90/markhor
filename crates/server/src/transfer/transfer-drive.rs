@@ -1,15 +1,17 @@
 use zenro_contract::ids::TransferId;
 use zenro_contract::transfer::TransferState;
-use zenro_contract::transfer_inbox::{BeginInbox, CommitInbox, FinishMove, InboxState};
+use zenro_contract::transfer_inbox::{BeginInbox, CommitInbox, FinishMove};
 
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::copy::{copy_blocks, copy_files};
+use crate::transfer::endpoint::Endpoint;
 use crate::transfer::hub_state::{begin_release, set_transfer_state, touch_lock, touch_target};
 use crate::transfer::hub_store::{Transfer, find_transfer};
 use crate::transfer::machines::machines;
 use crate::transfer::preflight::preflight;
 use crate::transfer::release::release;
+use crate::transfer::resume::{Resume, resume_from};
 use crate::transfer::step_error::StepError;
 
 /* why a pass stopped: undo the move, or wait for a machine to answer */
@@ -67,10 +69,13 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         .await
         .map_err(|error| halt(error, transfer.state != TransferState::Preflight))?;
 
-    match settled.state {
-        InboxState::Committed => return finish(app, transfer).await,
-        InboxState::Aborted => return Err(Halt::Failed("the move was cancelled".to_owned())),
-        _ => {}
+    match resume_from(settled.state) {
+        Resume::Finish => return finish(app, transfer).await,
+        Resume::Cancelled => return Err(Halt::Failed("the move was cancelled".to_owned())),
+        Resume::Commit => {
+            return commit_applied(app, transfer, target, settled.staged_blocks).await;
+        }
+        Resume::Copy => {}
     }
 
     if transfer.state == TransferState::Preflight {
@@ -113,6 +118,18 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         .await
         .map_err(|error| halt(error, true))?;
     target.apply(tid).await.map_err(|error| halt(error, true))?;
+    commit_applied(app, transfer, target, blocks).await
+}
+
+/* the target holds the whole copy: note it, honour a cancel, commit, settle */
+async fn commit_applied(
+    app: &App,
+    transfer: &Transfer,
+    target: &Endpoint<'_>,
+    blocks: u64,
+) -> Result<(), Halt> {
+    let tid = transfer.transfer_id;
+
     recorded(app, tid, TransferState::Copied).await?;
 
     if cancelled(app, tid).await? {
