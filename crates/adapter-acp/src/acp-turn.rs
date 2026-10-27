@@ -13,6 +13,7 @@ use crate::acp_end::TurnEnd;
 use crate::acp_init::{AgentCaps, initialize_params, parse_init};
 use crate::acp_io::Conn;
 use crate::acp_launch::Pipes;
+use crate::acp_mode::apply_mode;
 use crate::acp_model::apply_model;
 use crate::acp_process::{Cleanup, ProcessGroup};
 use crate::acp_prompt::{Channels, Prompt, PromptResult};
@@ -120,6 +121,12 @@ async fn drive(
     }
 
     if let Err(message) = apply_model(conn, request.model.as_deref(), &opened, &timeouts).await {
+        return Some(TurnEnd::failed(message));
+    }
+
+    let ceiling = request.controls.permission_mode;
+
+    if let Err(message) = apply_mode(conn, ceiling, &opened, &timeouts).await {
         return Some(TurnEnd::failed(message));
     }
 
