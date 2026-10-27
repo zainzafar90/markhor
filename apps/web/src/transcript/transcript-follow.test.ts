@@ -47,6 +47,13 @@ test("content shrinking to the bottom keeps following", () => {
   assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 700, scrollHeight: 1_300 }), true);
 });
 
+test("a late scroll event from a follow write does not resume following", () => {
+  /* the reader's wheel already stopped it; the view has not moved yet */
+  const state = { stuck: false, lastTop: 800 };
+
+  assert.equal(keepsFollowing(state, { ...VIEW, scrollTop: 800, scrollHeight: 1_400 }), false);
+});
+
 test("far from the bottom without following stays put", () => {
   const state = { stuck: false, lastTop: 400 };
 
