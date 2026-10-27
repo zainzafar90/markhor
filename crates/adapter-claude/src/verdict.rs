@@ -1,3 +1,4 @@
+use zenro_contract::ids::CommandId;
 use zenro_contract::reconcile::Reconciled;
 
 use crate::history::{Entry, EntryKind};
@@ -59,6 +60,8 @@ pub struct Turn<'a> {
     pub compact: bool,
     /* recovery returns only text after this */
     pub shown: &'a str,
+    /* the steers the run was sent; no other input is explained */
+    pub steers: &'a [CommandId],
 }
 
 fn is_user(entry: &Entry) -> bool {

@@ -1,7 +1,7 @@
 use uuid::Uuid;
 use zenro_contract::ids::{CommandId, RunId};
 
-/* the run's tag: enough to tell its steers from any other run's */
+/* the run's tag keeps two runs' steers apart */
 const RUN_TAG: usize = 6;
 const VERSION_BYTE: usize = 6;
 const VARIANT_BYTE: usize = 8;
@@ -51,15 +51,6 @@ pub fn steer_uuid(run_id: RunId, command_id: CommandId) -> Uuid {
     Uuid::from_bytes(bytes)
 }
 
-/* a steer this run sent, whichever command it was */
-pub fn is_steer_of(run_id: RunId, uuid: &str) -> bool {
-    let Ok(uuid) = Uuid::parse_str(uuid) else {
-        return false;
-    };
-
-    uuid.get_version_num() == 8 && uuid.as_bytes()[..RUN_TAG] == run_tag(run_id)[..RUN_TAG]
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -69,17 +60,15 @@ mod tests {
     }
 
     #[test]
-    fn a_run_recognizes_only_its_own_steers() {
+    fn a_steer_is_not_the_prompt_nor_another_runs_steer() {
         let run = RunId::new_v7();
-        let steer = steer_uuid(run, CommandId::new_v7());
+        let command = CommandId::new_v7();
 
-        assert!(is_steer_of(run, &steer.to_string()));
-        assert!(!is_steer_of(RunId::new_v7(), &steer.to_string()));
-        assert!(
-            !is_steer_of(run, &run.to_string()),
-            "the prompt is not a steer"
+        assert_ne!(steer_uuid(run, command).as_u128(), run.0.as_u128());
+        assert_ne!(
+            steer_uuid(run, command),
+            steer_uuid(RunId::new_v7(), command)
         );
-        assert!(!is_steer_of(run, "not a uuid"));
     }
 
     #[test]
