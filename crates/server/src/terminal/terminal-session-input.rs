@@ -67,22 +67,23 @@ impl Session {
         let Some(rest) = state.log.remainder(client, bytes) else {
             return Err(InputError::Changed);
         };
-        let taken = bytes.len() - rest.len();
 
         if let Admission::Limited { retry_after_ms } = state.limit.admit(Instant::now(), rest.len())
         {
             return Err(InputError::Limited { retry_after_ms });
         }
 
-        if let Err(error) = self.pty.write_all(rest).await {
-            let (written, failure) = match error {
-                WriteError::Stalled { written } => (written, InputError::Stalled),
-                WriteError::Io { written, error } => (written, InputError::Io(error.to_string())),
-            };
+        let state = &mut *state;
+        let written = self
+            .pty
+            .write_counted(rest, |count| state.log.took(client, bytes, count))
+            .await;
 
-            state.log.partly_taken(client, &bytes[..taken + written]);
-
-            return Err(failure);
+        if let Err(error) = written {
+            return Err(match error {
+                WriteError::Stalled => InputError::Stalled,
+                WriteError::Io(error) => InputError::Io(error.to_string()),
+            });
         }
 
         state.log.applied(client);

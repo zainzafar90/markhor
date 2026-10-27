@@ -24,9 +24,8 @@ pub struct Pty {
 
 #[derive(Debug)]
 pub enum WriteError {
-    /* written bytes reached the shell before the stop */
-    Stalled { written: usize },
-    Io { written: usize, error: io::Error },
+    Stalled,
+    Io(io::Error),
 }
 
 impl Pty {
@@ -49,18 +48,22 @@ impl Pty {
     }
 
     pub async fn write_all(&self, bytes: &[u8]) -> Result<(), WriteError> {
-        let mut written = 0;
-        let outcome =
-            tokio::time::timeout(WRITE_DEADLINE, self.write_loop(bytes, &mut written)).await;
+        self.write_counted(bytes, |_| {}).await
+    }
 
-        match outcome {
-            Ok(result) => result.map_err(|error| WriteError::Io { written, error }),
-            Err(_) => Err(WriteError::Stalled { written }),
+    /* `took` runs right after each write, so a cancelled caller still knows the progress */
+    pub async fn write_counted(
+        &self,
+        bytes: &[u8],
+        mut took: impl FnMut(usize),
+    ) -> Result<(), WriteError> {
+        match tokio::time::timeout(WRITE_DEADLINE, self.write_loop(bytes, &mut took)).await {
+            Ok(result) => result.map_err(WriteError::Io),
+            Err(_) => Err(WriteError::Stalled),
         }
     }
 
-    /* progress is counted right after each write, so a cancel keeps it exact */
-    async fn write_loop(&self, bytes: &[u8], written: &mut usize) -> io::Result<()> {
+    async fn write_loop(&self, bytes: &[u8], took: &mut impl FnMut(usize)) -> io::Result<()> {
         let mut bytes = bytes;
 
         while !bytes.is_empty() {
@@ -76,7 +79,7 @@ impl Pty {
             if let Ok(count) = result {
                 let count = count?;
 
-                *written += count;
+                took(count);
                 bytes = &bytes[count..];
             }
         }
