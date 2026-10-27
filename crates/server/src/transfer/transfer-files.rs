@@ -85,7 +85,7 @@ pub async fn read_at(path: PathBuf, offset: u64, len: u64) -> Result<Vec<u8>, Op
     .map_err(|error| OpError::Persistence(format!("transfer read failed: {error}")))?
 }
 
-/* positional, so a resent chunk overwrites itself */
+/* positional, so a resent chunk overwrites itself; no gaps, so length means whole */
 pub async fn write_at(path: PathBuf, offset: u64, bytes: Vec<u8>) -> Result<(), OpError> {
     check_chunk(bytes.len() as u64)?;
 
@@ -101,6 +101,14 @@ pub async fn write_at(path: PathBuf, offset: u64, bytes: Vec<u8>) -> Result<(), 
             .write(true)
             .open(&path)
             .map_err(|error| OpError::Persistence(format!("transfer file: {error}")))?;
+        let held = file
+            .metadata()
+            .map_err(|error| OpError::Persistence(format!("transfer file: {error}")))?
+            .len();
+
+        if offset > held {
+            return Err(OpError::invalid("the chunk starts past the end of the file"));
+        }
 
         file.write_all_at(&bytes, offset)
             .and_then(|()| file.sync_data())
@@ -142,11 +150,24 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("in").join("patch");
 
-        write_at(path.clone(), 4, b"5678".to_vec()).await.unwrap();
         write_at(path.clone(), 0, b"1234".to_vec()).await.unwrap();
+        write_at(path.clone(), 4, b"5678".to_vec()).await.unwrap();
         write_at(path.clone(), 4, b"5678".to_vec()).await.unwrap();
 
         assert_eq!(read_at(path.clone(), 2, 100).await.unwrap(), b"345678");
         assert!(read_at(path, 100, 10).await.unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_chunk_past_the_end_is_refused_so_no_hole_can_pass_for_a_whole_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("in").join("patch");
+
+        assert!(write_at(path.clone(), 4, b"5678".to_vec()).await.is_err());
+
+        write_at(path.clone(), 0, b"1234".to_vec()).await.unwrap();
+
+        assert!(write_at(path.clone(), 5, b"6789".to_vec()).await.is_err());
+        assert_eq!(read_at(path, 0, 100).await.unwrap(), b"1234");
     }
 }
