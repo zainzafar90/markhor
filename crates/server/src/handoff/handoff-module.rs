@@ -24,6 +24,8 @@ pub mod preview;
 pub mod record;
 #[path = "handoff-replay.rs"]
 pub mod replay;
+#[path = "handoff-restart.rs"]
+pub mod restart;
 #[path = "handoff-rewind.rs"]
 pub mod rewind;
 #[path = "handoff-rewind-apply.rs"]

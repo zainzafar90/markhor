@@ -14,6 +14,7 @@ use crate::op_error::OpError;
 use crate::project::chat::touch_project;
 use crate::queue::edit::apply_edit;
 use crate::queue::reorder::apply_moves;
+use crate::queue::retire::retire_for_unknown_steer;
 use crate::rebuild::blocks::{EventRow, compaction_block, text_block};
 use crate::rebuild::commands::{
     replay_accepted, replay_delivered, replay_promoted, replay_requeued,
@@ -137,6 +138,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
                 ResolveAction::MarkDone => (CommandStatus::Completed, "mark_done"),
             };
 
+            retire_for_unknown_steer(conn, conversation, row.command()?)?;
             set_command(conn, &row, status, Some(resolution))
         }
         Event::QueuePaused { reason } => set_conversation(

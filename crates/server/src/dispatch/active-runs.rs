@@ -1,18 +1,19 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard};
 
-use tokio::sync::{mpsc, watch};
+use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::RunId;
 
 use crate::command::decline::Declined;
+use crate::dispatch::active_run_delivery::{Job, ReplyChannels, spawn_delivery};
 use crate::sync::poison_lock::lock;
 
 struct ActiveRun {
     interrupt: watch::Sender<bool>,
-    decisions: Option<mpsc::Sender<ApprovalDecision>>,
-    answers: Option<mpsc::Sender<QuestionAnswer>>,
-    steers: Option<mpsc::Sender<SteerInput>>,
+    deliveries: Option<mpsc::UnboundedSender<Job>>,
+    /* dropped with the run: stops its delivery task */
+    _ended: Option<oneshot::Sender<()>>,
 }
 
 /* registered before claim, removed after end */
@@ -26,9 +27,8 @@ impl ActiveRuns {
         let (interrupt, receiver) = watch::channel(false);
         let run = ActiveRun {
             interrupt,
-            decisions: None,
-            answers: None,
-            steers: None,
+            deliveries: None,
+            _ended: None,
         };
 
         self.lock().insert(run_id, run);
@@ -45,61 +45,42 @@ impl ActiveRuns {
     ) {
         match self.lock().get_mut(&run_id) {
             Some(run) => {
-                run.decisions = Some(decisions);
-                run.answers = Some(answers);
-                run.steers = Some(steers);
+                let channels = ReplyChannels {
+                    decisions,
+                    answers,
+                    steers,
+                };
+                let (ended, stop) = oneshot::channel();
+
+                run.deliveries = Some(spawn_delivery(run_id, channels, stop));
+                run._ended = Some(ended);
             }
             None => tracing::warn!(%run_id, "replies for a run this process does not own"),
         }
     }
 
-    pub fn decisions(&self, run_id: RunId) -> Option<mpsc::Sender<ApprovalDecision>> {
-        self.lock()
-            .get(&run_id)
-            .and_then(|run| run.decisions.clone())
-    }
-
-    pub fn answers(&self, run_id: RunId) -> Option<mpsc::Sender<QuestionAnswer>> {
-        self.lock().get(&run_id).and_then(|run| run.answers.clone())
-    }
-
-    /* never blocks; an unsent steer is requeued at end */
-    pub fn steer(&self, run_id: RunId, declined: Declined, steer: SteerInput) {
-        let command_id = steer.command_id;
+    /* never blocks; a job the agent never took is dropped with its ack */
+    pub fn deliver(&self, run_id: RunId, job: Job) {
         let runs = self.lock();
         let Some(run) = runs.get(&run_id) else {
-            tracing::warn!(%run_id, %command_id, "steer for a run this process does not own");
+            tracing::warn!(%run_id, "reply for a run this process does not own");
+
+            return;
+        };
+        let Some(deliveries) = run.deliveries.as_ref() else {
+            tracing::warn!(%run_id, "reply not handed to the agent: no live turn");
 
             return;
         };
 
-        for decision in declined.decisions {
-            let sent = run
-                .decisions
-                .as_ref()
-                .map(|decisions| decisions.try_send(decision));
-
-            if !matches!(sent, Some(Ok(()))) {
-                tracing::warn!(%run_id, %command_id, "declined approval not handed to the agent");
-            }
+        if deliveries.send(job).is_err() {
+            tracing::warn!(%run_id, "reply not handed to the agent: delivery stopped");
         }
+    }
 
-        for answer in declined.answers {
-            let sent = run.answers.as_ref().map(|answers| answers.try_send(answer));
-
-            if !matches!(sent, Some(Ok(()))) {
-                tracing::warn!(%run_id, %command_id, "skipped question not handed to the agent");
-            }
-        }
-
-        let sent = match run.steers.as_ref() {
-            Some(steers) => steers.try_send(steer).map_err(|error| error.to_string()),
-            None => Err("no live turn in this process".to_owned()),
-        };
-
-        if let Err(reason) = sent {
-            tracing::warn!(%run_id, %command_id, %reason, "steer not handed to the agent");
-        }
+    /* an unsent steer is requeued at end */
+    pub fn steer(&self, run_id: RunId, declined: Declined, steer: SteerInput) {
+        self.deliver(run_id, Job::Steer { declined, steer });
     }
 
     pub fn interrupt(&self, run_id: RunId) {
@@ -137,3 +118,11 @@ impl ActiveRuns {
         lock(&self.runs)
     }
 }
+
+#[cfg(test)]
+#[path = "active-runs-tests.rs"]
+mod tests;
+
+#[cfg(test)]
+#[path = "active-runs-order-tests.rs"]
+mod order_tests;

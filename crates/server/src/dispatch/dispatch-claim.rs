@@ -6,6 +6,7 @@ use zenro_contract::ids::{ConversationId, RunId};
 use crate::dispatch::outcome::ended;
 use crate::dispatch::run::finish;
 use crate::dispatch::scheduler::Dispatcher;
+use crate::handoff::restart::restart_if_retired;
 use crate::op_error::OpError;
 use crate::queue::claim::{Claim, claim_next};
 use crate::run::record::RunScope;
@@ -22,8 +23,13 @@ pub async fn claim_command(
     /* read inside the admission turn, where the claim runs */
     let held = ctx.agent_cli.updating_harnesses();
 
+    let meta = ctx.store.meta();
+
     ctx.store
-        .write(move |tx| claim_next(tx, conversation_id, run_id, &held))
+        .write(move |tx| {
+            restart_if_retired(tx, meta, conversation_id)?;
+            claim_next(tx, conversation_id, run_id, &held)
+        })
         .await
 }
 

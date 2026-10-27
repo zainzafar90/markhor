@@ -15,6 +15,8 @@ pub struct GitEnv {
     pub git_dir: PathBuf,
     pub work_tree: PathBuf,
     pub index: PathBuf,
+    /* where new objects go; none: the store's own */
+    pub objects: Option<PathBuf>,
 }
 
 /* one budget shared by every step of a capture */
@@ -50,12 +52,26 @@ impl GitEnv {
             git_dir: git_dir.to_path_buf(),
             work_tree: work_tree.to_path_buf(),
             index: index.to_path_buf(),
+            objects: None,
         }
+    }
+
+    /* new objects land there; the store's stay readable through its alternates */
+    pub fn with_objects(mut self, objects: PathBuf) -> Self {
+        self.objects = Some(objects);
+
+        self
     }
 
     /* reads only the store; no work tree involved */
     pub fn bare(store: &Path) -> Self {
         Self::new(store, store, &store.join("index/none"))
+    }
+
+    fn object_directory(&self) -> PathBuf {
+        self.objects
+            .clone()
+            .unwrap_or_else(|| self.git_dir.join("objects"))
     }
 
     /* aimed at the store and the user's files; stdout is a pipe */
@@ -65,7 +81,7 @@ impl GitEnv {
 
         git.env("GIT_DIR", &self.git_dir)
             .env("GIT_WORK_TREE", &self.work_tree)
-            .env("GIT_OBJECT_DIRECTORY", self.git_dir.join("objects"))
+            .env("GIT_OBJECT_DIRECTORY", self.object_directory())
             .env("GIT_INDEX_FILE", &self.index);
 
         if piped_stdin {

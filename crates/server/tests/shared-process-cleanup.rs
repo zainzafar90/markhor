@@ -85,3 +85,44 @@ async fn a_server_that_cannot_be_recorded_is_refused_not_dropped_silently() {
     assert!(matches!(acknowledged.await, Ok(Err(_))));
     assert_eq!(recorded(dir.path()), 0);
 }
+
+#[tokio::test]
+async fn two_overlapping_shared_servers_are_both_owned_and_both_stopped_at_boot() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let spawn = || {
+        Command::new("sleep")
+            .arg("60")
+            .process_group(0)
+            .spawn()
+            .unwrap()
+    };
+    let (mut old, mut replacement) = (spawn(), spawn());
+    let server = TestServer::start(dir.path(), adapter.clone());
+
+    for child in [&old, &replacement] {
+        let (receipt, acknowledged) = Recorded::pair();
+        let note = AdapterNote::SharedProcess {
+            process_group: child.id(),
+            recorded: receipt,
+        };
+
+        assert!(adapter.notes.send(note).await);
+        assert_eq!(acknowledged.await, Ok(Ok(())), "recording is acknowledged");
+    }
+
+    assert_eq!(recorded(dir.path()), 2, "the replaced server lost its row");
+    server.stop();
+
+    let _server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+
+    assert!(
+        exited(&mut old).await,
+        "boot left the replaced server running"
+    );
+    assert!(
+        exited(&mut replacement).await,
+        "boot left the new server running"
+    );
+    assert_eq!(recorded(dir.path()), 0);
+}

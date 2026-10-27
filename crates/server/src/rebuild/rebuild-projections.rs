@@ -25,7 +25,7 @@ DELETE FROM imported_sessions;
 DELETE FROM todo_lists;
 DELETE FROM message_bookmarks;
 UPDATE conversations SET revision = 0, next_queue_position = 1, next_ordinal = 1,
-    queue_paused_reason = NULL, resume_session_id = NULL;
+    queue_paused_reason = NULL, resume_session_id = NULL, retire_session = 0;
 ";
 
 #[derive(Debug)]

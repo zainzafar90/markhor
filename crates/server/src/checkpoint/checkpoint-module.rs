@@ -60,10 +60,16 @@ mod restore_steps;
 mod restore_tree;
 #[path = "checkpoint-rows.rs"]
 mod rows;
+#[path = "checkpoint-scratch.rs"]
+mod scratch;
+#[path = "checkpoint-scratch-pin.rs"]
+mod scratch_pin;
 #[path = "checkpoint-service.rs"]
 mod service;
 #[path = "checkpoint-snapshot.rs"]
 mod snapshot;
+#[path = "checkpoint-snapshot-index.rs"]
+mod snapshot_index;
 #[path = "checkpoint-snapshot-scope.rs"]
 mod snapshot_scope;
 #[path = "checkpoint-store.rs"]

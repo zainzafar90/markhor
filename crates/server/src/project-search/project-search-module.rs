@@ -1,5 +1,7 @@
 #[path = "project-search-args.rs"]
 pub mod args;
+#[path = "project-search-bounds.rs"]
+pub mod bounds;
 #[path = "project-search-index-build.rs"]
 pub mod index_build;
 #[path = "project-search-index-entry.rs"]
