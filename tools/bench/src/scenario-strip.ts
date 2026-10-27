@@ -84,6 +84,8 @@ export async function runStrip(
       /* S21: the newest prompt is mounted; mark it, then clear it */
       await page.reload();
       await page.locator('.transcript[data-phase="ready"] .message-row').last().waitFor();
+      /* a mark made while the first turns read is in flight is lost */
+      await page.locator(".timeline-mark").first().waitFor();
 
       const bookmarkMs: number[] = [];
 
