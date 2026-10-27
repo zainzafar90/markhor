@@ -1,9 +1,9 @@
 import { useVirtualizer, type Virtualizer } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
 
-import { keepsFollowing, type FollowState } from "./transcript-follow.ts";
 import { firstBlockId, rowIndexOf, type TranscriptRow } from "./transcript-rows.ts";
 import type { TranscriptStore } from "./transcript-store.ts";
+import { useFollowState } from "./use-follow-state.ts";
 import { useScrollIntent, type ScrollIntent } from "./use-scroll-intent.ts";
 import { useSettledOverscan } from "./use-settled-overscan.ts";
 import { useTranscriptFocus } from "./use-transcript-focus.ts";
@@ -51,19 +51,22 @@ export function useTranscriptScroll(
   reveal: (blockId: string) => void,
 ): TranscriptScroll {
   const viewport = useRef<HTMLDivElement | null>(null);
-  const follow = useRef<FollowState>({ stuck: true, lastTop: null });
+  const { state: follow, unstick, press, read, layoutChanged } = useFollowState();
   const anchor = useRef<Anchor | null>(null);
   const column = useRef<HTMLDivElement | null>(null);
   const totalSize = useRef(0);
   /* a command: drops the library's pending clamp retry */
-  const pin = useCallback((instance: Virtualizer<HTMLDivElement, Element>) => {
-    const element = viewport.current;
+  const pin = useCallback(
+    (instance: Virtualizer<HTMLDivElement, Element>) => {
+      const element = viewport.current;
 
-    if (element && follow.current.stuck) {
-      instance.scrollToEnd();
-      follow.current.lastTop = element.scrollTop;
-    }
-  }, []);
+      if (element && follow.current.stuck) {
+        instance.scrollToEnd();
+        follow.current.lastTop = element.scrollTop;
+      }
+    },
+    [follow],
+  );
   const overscan = useSettledOverscan();
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -89,6 +92,12 @@ export function useTranscriptScroll(
       pin(instance);
     },
   });
+
+  /* the library's end-chase would pull a reader back down */
+  const stop = useCallback(() => {
+    unstick();
+    virtualizer.cancelScroll();
+  }, [unstick, virtualizer]);
 
   const saveAnchor = useCallback(() => {
     const element = viewport.current;
@@ -119,10 +128,7 @@ export function useTranscriptScroll(
       return;
     }
 
-    follow.current = {
-      stuck: keepsFollowing(follow.current, element),
-      lastTop: element.scrollTop,
-    };
+    read(element, stop);
 
     /* the server page replaces the snapshot in place */
     if (phase.kind === "syncing") {
@@ -137,7 +143,7 @@ export function useTranscriptScroll(
     ) {
       loadOlder();
     }
-  }, [loadOlder, saveAnchor, store]);
+  }, [loadOlder, read, saveAnchor, stop, store]);
 
   /* keep the reading position when older pages prepend */
   useLayoutEffect(() => {
@@ -157,11 +163,8 @@ export function useTranscriptScroll(
     }
   }, [rows, virtualizer]);
 
-  const unstick = useCallback(() => {
-    follow.current.stuck = false;
-  }, []);
-  const focus = useTranscriptFocus(store, rows, virtualizer, { unstick, reveal });
-  const intent = useScrollIntent(unstick);
+  const focus = useTranscriptFocus(store, rows, virtualizer, { unstick: stop, reveal });
+  const intent = useScrollIntent(stop, press);
 
   /* content outside the canvas, or a shorter viewport */
   useLayoutEffect(() => {
@@ -172,13 +175,16 @@ export function useTranscriptScroll(
       return;
     }
 
-    const observer = new ResizeObserver(() => pin(virtualizer));
+    const observer = new ResizeObserver(() => {
+      layoutChanged();
+      pin(virtualizer);
+    });
 
     observer.observe(content);
     observer.observe(element);
 
     return () => observer.disconnect();
-  }, [pin, virtualizer]);
+  }, [layoutChanged, pin, virtualizer]);
 
   return {
     viewport,
