@@ -8,6 +8,7 @@ use crate::git::command::{PUBLISH_STEP, Tool, run, run_ok};
 use crate::git::repo::{branch_exists, current_branch};
 use crate::op_error::OpError;
 use crate::project::paths::path_text;
+use crate::transfer::patch_check::check_patch;
 use crate::transfer::target_plan::Matched;
 use crate::worktree::add::{branch_for, exclude_worktrees, folder_for};
 
@@ -79,6 +80,8 @@ pub async fn make_worktree(
 
 /* all or nothing: git applies every file or none */
 pub async fn apply_patch(worktree: &Path, patch: &Path) -> Result<(), OpError> {
+    check_patch(worktree, patch).await?;
+
     let patch = path_text(patch)?;
     let done = run(
         Tool::Git,
