@@ -1,5 +1,4 @@
 use std::path::PathBuf;
-use std::time::Duration;
 
 use rusqlite::{OptionalExtension, params};
 use zenro_contract::ids::TransferId;
@@ -10,10 +9,9 @@ use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::inbox::{InboxFolder, read_inbox, set_state, status_of, tombstone};
 use crate::transfer::inbox_blocks::clear_rows;
+use crate::transfer::refusal::FOLDER_WAIT;
 use crate::transfer::source_lock::remove_transfer_dir;
 use crate::transfer::target_worktree::drop_worktree;
-
-const FOLDER_WAIT: Duration = Duration::from_secs(30);
 
 async fn project_path(app: &App, folder: &InboxFolder) -> Result<Option<PathBuf>, OpError> {
     let id = folder.project_id.to_string();

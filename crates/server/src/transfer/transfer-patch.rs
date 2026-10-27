@@ -42,6 +42,14 @@ async fn output(git: Command, label: &str) -> Result<Vec<u8>, OpError> {
 }
 
 /* untracked, non-ignored paths join as intent-to-add entries */
+/* git -z output: NUL ends each path */
+fn count_nul_paths(output: &[u8]) -> u64 {
+    output
+        .split(|byte| *byte == 0)
+        .filter(|path| !path.is_empty())
+        .count() as u64
+}
+
 async fn track_untracked(dir: &Path, index: &Path, list: &Path) -> Result<Option<u64>, OpError> {
     let others = output(
         on_index(
@@ -52,10 +60,7 @@ async fn track_untracked(dir: &Path, index: &Path, list: &Path) -> Result<Option
         "git ls-files",
     )
     .await?;
-    let count = others
-        .split(|byte| *byte == 0)
-        .filter(|path| !path.is_empty())
-        .count() as u64;
+    let count = count_nul_paths(&others);
 
     if count > MAX_PATCH_FILES {
         return Ok(None);
@@ -104,10 +109,7 @@ pub async fn build_patch(dir: &Path, scratch: &Path, out: &Path) -> Result<Patch
         "git diff",
     )
     .await?;
-    let files = names
-        .split(|byte| *byte == 0)
-        .filter(|name| !name.is_empty())
-        .count() as u64;
+    let files = count_nul_paths(&names);
 
     Ok(match files > MAX_PATCH_FILES {
         true => Patch::TooBig,
