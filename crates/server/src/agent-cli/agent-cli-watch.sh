@@ -1,8 +1,9 @@
+IFS= read -r go || exit 1
 trap ':' TERM
 (
-    trap 'exit 0' TERM
-    IFS= read -r owner
     trap '' TERM HUP INT
+    IFS= read -r line
+    [ "$line" = done ] && exit 0
     kill -TERM -"$$"
     sleep "$2"
     kill -KILL -"$$"
