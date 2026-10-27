@@ -62,9 +62,9 @@ function adapt(synthesis: SpeechSynthesis): BrowserSpeech {
 }
 
 /* null where the browser has no speech synthesis */
-export function realBrowserSpeech(scope: object = window): BrowserSpeech | null {
-  const synthesis: unknown = Reflect.get(scope, "speechSynthesis");
-  const utterance: unknown = Reflect.get(scope, "SpeechSynthesisUtterance");
+export function realBrowserSpeech(): BrowserSpeech | null {
+  const synthesis: unknown = Reflect.get(window, "speechSynthesis");
+  const utterance: unknown = Reflect.get(window, "SpeechSynthesisUtterance");
 
   /* typeof is safe where the constructor is absent */
   return typeof SpeechSynthesis === "function" &&
