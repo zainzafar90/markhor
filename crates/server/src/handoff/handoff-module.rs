@@ -6,6 +6,8 @@ pub mod apply;
 pub mod brief;
 #[path = "handoff-build.rs"]
 pub mod build;
+#[path = "handoff-chosen.rs"]
+pub mod chosen;
 #[path = "handoff-controls.rs"]
 pub mod controls;
 #[path = "handoff-dispatch.rs"]

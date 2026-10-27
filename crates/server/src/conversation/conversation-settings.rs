@@ -12,6 +12,7 @@ use crate::conversation::settings_stored::{Stored, stored_settings};
 use crate::conversation::settings_values::{
     SettingValues, conflicting, merged, requested, values_at,
 };
+use crate::handoff::chosen::note_chosen;
 use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
@@ -147,6 +148,7 @@ pub fn apply_settings(
             &stored,
             &next,
         )?;
+        note_chosen(tx, conversation_id, next.permission_mode, next.plan)?;
         save(tx, conversation_id, &next)?;
 
         let event = Event::ConversationSettingsChanged {
