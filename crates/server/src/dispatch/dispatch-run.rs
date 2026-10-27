@@ -77,6 +77,7 @@ async fn drive(
     let conversation_id = claim.conversation_id;
     let harness = claim.harness;
     let claimed_mode = claim.controls.permission_mode;
+    let claim_parent = claim.parent;
     let mut spawn =
         turn_spawn(&ctx.mcp, &ctx.store, conversation_id, claim.run_id, harness).await?;
 
@@ -107,10 +108,14 @@ async fn drive(
 
     /* the parent's mode is read and the agent started under one gate: lowering waits */
     let gate = ctx.mcp.launching().await;
-    let breach = ctx
-        .store
-        .read(move |conn| queued_breach(conn, conversation_id, claimed_mode))
-        .await?;
+    let breach = match claim_parent {
+        Some(parent) => {
+            ctx.store
+                .read(move |conn| queued_breach(conn, parent, conversation_id, claimed_mode))
+                .await?
+        }
+        None => None,
+    };
 
     if let Some(reason) = breach {
         ctx.warm.start_failed(conversation_id, warmth).await;
