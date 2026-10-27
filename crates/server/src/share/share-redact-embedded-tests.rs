@@ -109,3 +109,21 @@ fn a_very_long_line_is_redacted_in_linear_time() {
         assert!(found.text.len() <= line.len() + 2_000_000);
     }
 }
+
+#[test]
+fn many_short_tokens_are_replaced_in_one_pass() {
+    let line = format!("x,{}", "ghp_,".repeat(160_000));
+    let started = std::time::Instant::now();
+    let found = redact_text(&line, "/Users/zain");
+
+    assert!(
+        found.text.starts_with("x,***,***,"),
+        "{}",
+        &found.text[..20]
+    );
+    assert!(
+        started.elapsed() < std::time::Duration::from_millis(500),
+        "took {:?}",
+        started.elapsed()
+    );
+}
