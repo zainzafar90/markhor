@@ -36,7 +36,7 @@ function EffortPicker(props: { harness: Harness; model: string; effort: ChatSett
   return (
     <ControlMenu
       label="Effort"
-      shown={props.effort.shown === DEFAULT_EFFORT ? "effort" : props.effort.shown}
+      shown={props.effort.shown === DEFAULT_EFFORT ? "Effort" : props.effort.shown}
       spoken={effortLabel(props.effort.shown)}
       items={items}
       busy={saving(props.effort)}
