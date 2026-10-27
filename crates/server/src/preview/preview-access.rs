@@ -2,11 +2,13 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
+use tokio::sync::watch;
 use zenro_contract::preview::TICKET_SECS;
 
 use crate::access::device_token::sha256_hex;
 use crate::access::token::random_hex;
 use crate::preview::cookie::SESSION_SECS;
+use crate::preview::session_end::SessionEnd;
 use crate::sync::poison_lock::lock;
 
 const TOKEN_BYTES: usize = 16;
@@ -21,10 +23,11 @@ pub struct Grant {
     pub ui_origin: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Session {
     pub owner: Option<String>,
     pub ui_origin: Option<String>,
+    pub end: SessionEnd,
 }
 
 pub struct Redeemed {
@@ -40,6 +43,8 @@ struct Pending {
 struct Live {
     session: Session,
     expires: Instant,
+    /* dropping this ends every tunnel and stream of the session */
+    _end: watch::Sender<()>,
 }
 
 #[derive(Default)]
@@ -114,14 +119,18 @@ impl SlotAccess {
             return Err(AccessError::Full);
         }
 
+        let (_end, end) = SessionEnd::new();
+
         state.sessions.insert(
             sha256_hex(&cookie_value),
             Live {
                 session: Session {
                     owner: pending.grant.owner,
                     ui_origin: pending.grant.ui_origin,
+                    end,
                 },
                 expires: now + Duration::from_secs(SESSION_SECS),
+                _end,
             },
         );
 
@@ -137,6 +146,11 @@ impl SlotAccess {
             .get(&sha256_hex(cookie_value))
             .filter(|live| live.expires > now)
             .map(|live| live.session.clone())
+    }
+
+    /* an expired session also ends what it still has open */
+    pub fn expire(&self, now: Instant) {
+        self.locked().sessions.retain(|_, live| live.expires > now);
     }
 
     /* the host (no owner) is never dropped */

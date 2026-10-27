@@ -1,13 +1,15 @@
 use std::collections::HashSet;
+use std::future::Future;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::access::device_store::list_devices;
 use crate::preview::registry::{Previews, retire};
 use crate::preview::registry_types::Entry;
+use crate::preview::scan_parse::SocketRow;
 use crate::preview::slot::SlotShared;
-use crate::process::marker::read_start_marker;
+use crate::preview::sweep_ports::{holds, listening_of, still_running};
 
 pub const SWEEP_EVERY: Duration = Duration::from_secs(2);
 
@@ -39,6 +41,16 @@ impl Previews {
     }
 
     pub async fn sweep(&self) -> bool {
+        self.sweep_with(|pids| async move { listening_of(&pids).await })
+            .await
+    }
+
+    /* sessions are cut first, so a slow listener read never delays a revocation */
+    pub(super) async fn sweep_with<F, Fut>(&self, read: F) -> bool
+    where
+        F: FnOnce(Vec<u32>) -> Fut,
+        Fut: Future<Output = Option<Vec<SocketRow>>>,
+    {
         let watched = self.watched().await;
         let devices = match watched.iter().any(|each| each.shared.access.has_owners()) {
             true => self.known_devices().await,
@@ -46,7 +58,21 @@ impl Previews {
         };
 
         for each in &watched {
-            self.sweep_one(each, devices.as_ref()).await;
+            cut_sessions(&each.shared, devices.as_ref());
+        }
+
+        let running: Vec<u32> = watched
+            .iter()
+            .filter(|each| !each.shared.is_stopped())
+            .map(|each| each.pid)
+            .collect();
+        let listening = match running.is_empty() {
+            true => None,
+            false => read(running).await,
+        };
+
+        for each in &watched {
+            self.sweep_one(each, listening.as_deref()).await;
         }
 
         let table = self.inner.table.lock().await;
@@ -88,7 +114,7 @@ impl Previews {
         }
     }
 
-    async fn sweep_one(&self, each: &Watched, devices: Option<&HashSet<String>>) {
+    async fn sweep_one(&self, each: &Watched, listening: Option<&[SocketRow]>) {
         let shared = &each.shared;
 
         if shared.idle_for() >= shared.limits.idle {
@@ -97,13 +123,27 @@ impl Previews {
             return;
         }
 
-        if !shared.is_stopped() && !still_running(each.pid, &each.started).await {
-            tracing::info!(slot = shared.index, "preview upstream process ended");
-            shared.mark_stopped();
+        if shared.is_stopped() {
+            return;
         }
 
-        if let Some(devices) = devices {
-            cut_revoked(shared, devices);
+        if !still_running(each.pid, &each.started).await {
+            tracing::info!(slot = shared.index, "preview upstream process ended");
+            shared.mark_stopped();
+
+            return;
+        }
+
+        match listening {
+            Some(rows) if holds(rows, each.pid, shared.upstream) => shared.set_unverified(false),
+            Some(_) => {
+                tracing::info!(
+                    slot = shared.index,
+                    "preview upstream process lost its port"
+                );
+                shared.mark_stopped();
+            }
+            None => shared.set_unverified(true),
         }
     }
 
@@ -129,28 +169,14 @@ fn watch_of(index: usize, entry: &Entry) -> Watched {
     }
 }
 
-fn cut_revoked(shared: &SlotShared, devices: &HashSet<String>) {
-    let cut = shared.access.drop_unknown(devices);
+fn cut_sessions(shared: &SlotShared, devices: Option<&HashSet<String>>) {
+    shared.access.expire(Instant::now());
 
-    if cut > 0 {
-        tracing::info!(slot = shared.index, cut, "revoked device cut from preview");
-    }
-}
+    if let Some(devices) = devices {
+        let cut = shared.access.drop_unknown(devices);
 
-/* a reused pid is not the same process */
-async fn still_running(pid: u32, started: &str) -> bool {
-    let read = tokio::task::spawn_blocking(move || read_start_marker(pid)).await;
-
-    match read {
-        Ok(Ok(Some(marker))) => marker == started,
-        Ok(Ok(None)) => false,
-        Ok(Err(error)) => {
-            tracing::warn!(%error, "cannot check the preview process; treating it as ended");
-            false
-        }
-        Err(error) => {
-            tracing::warn!(%error, "the process check stopped; treating it as ended");
-            false
+        if cut > 0 {
+            tracing::info!(slot = shared.index, cut, "revoked device cut from preview");
         }
     }
 }

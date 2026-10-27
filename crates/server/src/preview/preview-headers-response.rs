@@ -2,6 +2,7 @@ use axum::http::{HeaderMap, HeaderName, HeaderValue};
 
 use crate::preview::cookie::is_zenro_set_cookie;
 use crate::preview::headers::{is_hop, nominated, value};
+use crate::preview::permissions_policy::with_no_capture;
 
 const LOOPBACK_HOSTS: &[&str] = &["localhost", "127.0.0.1", "[::1]"];
 
@@ -51,7 +52,7 @@ pub fn response_headers(upstream: &HeaderMap, ctx: &Returning) -> HeaderMap {
             continue;
         }
 
-        if is_hop(key, &extra) || key == "x-frame-options" {
+        if is_hop(key, &extra) || matches!(key, "x-frame-options" | "permissions-policy") {
             continue;
         }
 
@@ -80,9 +81,22 @@ pub fn response_headers(upstream: &HeaderMap, ctx: &Returning) -> HeaderMap {
             HeaderName::from_static("content-security-policy"),
             ctx.frame_policy.clone(),
         );
+        append_permissions_policy(&mut out, upstream);
     }
 
     out
+}
+
+fn append_permissions_policy(out: &mut HeaderMap, upstream: &HeaderMap) {
+    let theirs: Vec<&str> = upstream
+        .get_all("permissions-policy")
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .collect();
+
+    if let Ok(merged) = HeaderValue::from_str(&with_no_capture(&theirs)) {
+        out.append(HeaderName::from_static("permissions-policy"), merged);
+    }
 }
 
 fn is_zenro_cookie(original: &HeaderValue) -> bool {

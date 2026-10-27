@@ -1,4 +1,5 @@
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -16,6 +17,10 @@ use crate::preview::test_raw::raw;
 
 pub enum Reply {
     Bytes(Vec<u8>),
+    /* sends these bytes, then keeps the connection open */
+    Hold(Vec<u8>),
+    /* never answers; counts every byte it is sent */
+    Count(Arc<AtomicUsize>),
     EchoUpgrade,
 }
 
@@ -79,6 +84,21 @@ impl Upstream {
 
                             let _ = socket.write_all(text.as_bytes()).await;
                             tokio::time::sleep(Duration::from_millis(50)).await;
+                        }
+                        Reply::Hold(bytes) => {
+                            let _ = socket.write_all(&bytes).await;
+                            tokio::time::sleep(Duration::from_secs(30)).await;
+                        }
+                        Reply::Count(total) => {
+                            let mut chunk = [0; 1024];
+
+                            while let Ok(count) = socket.read(&mut chunk).await {
+                                total.fetch_add(count, Ordering::SeqCst);
+
+                                if count == 0 {
+                                    return;
+                                }
+                            }
                         }
                         Reply::EchoUpgrade => echo(&mut socket).await,
                     }

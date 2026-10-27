@@ -122,6 +122,9 @@ fn input_error(env: EnvironmentId, error: InputError) -> ApiError {
             ApiError::invalid(env, "client_id must be 1 to 64 plain characters")
         }
         InputError::TooLarge => ApiError::invalid(env, "one write is at most 64 KiB"),
+        InputError::Changed => {
+            ApiError::invalid(env, "this write was partly typed; resend the same bytes")
+        }
         InputError::Limited { retry_after_ms } => ApiError::rate_limited(
             env,
             "terminal input is too fast",
