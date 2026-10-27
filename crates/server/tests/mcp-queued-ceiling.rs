@@ -64,3 +64,44 @@ async fn work_queued_before_the_parent_was_lowered_does_not_run_above_the_new_ce
     assert_eq!(runs, 1);
     world.server.stop();
 }
+
+#[tokio::test]
+async fn lowering_both_chats_after_the_claim_does_not_launch_the_claimed_full_access() {
+    let world = McpWorld::start().await;
+    let lead = lead_in(&world, "full_access").await;
+
+    world.fake.push_script(
+        Script::new()
+            .session()
+            .text("working ")
+            .barrier(Point::MidStream)
+            .completed(),
+    );
+    world.fake.barriers().arm(Point::MidStream);
+
+    let made = lead.mcp.ok("create_chat", create("k1", "first job")).await;
+    let child = chat_id(made["chat_id"].as_str().unwrap());
+
+    world.fake.barriers().wait_reached(Point::MidStream).await;
+    world.set_mode(child, "full_access").await;
+
+    let queued = lead
+        .mcp
+        .ok(
+            "send_message",
+            json!({ "key": "m1", "chat_id": child, "text": "second job" }),
+        )
+        .await;
+    let command = CommandId(Uuid::from_str(queued["command_id"].as_str().unwrap()).unwrap());
+
+    /* the claim reads the child's mode, then waits here while both chats are lowered */
+    world.fake.barriers().arm(Point::AfterClaim);
+    world.fake.barriers().release(Point::MidStream);
+    world.fake.barriers().wait_reached(Point::AfterClaim).await;
+    world.set_mode(child, "ask").await;
+    world.set_mode(lead.chat, "ask").await;
+    world.fake.barriers().release(Point::AfterClaim);
+
+    wait_status(&world.client, child, command, CommandStatus::Failed).await;
+    world.server.stop();
+}

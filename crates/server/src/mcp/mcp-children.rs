@@ -56,24 +56,30 @@ pub fn require_within_ceiling(
     parent: ConversationId,
     child: ConversationId,
 ) -> Result<(), OpError> {
-    match ceiling_breach(conn, parent, child)? {
+    match ceiling_breach(conn, parent, child, None)? {
         Some(reason) => Err(OpError::invalid(reason)),
         None => Ok(()),
     }
 }
 
-/* a chat an agent started runs nothing above its parent's mode as it is now */
-pub fn queued_breach(conn: &Connection, chat: ConversationId) -> Result<Option<String>, OpError> {
+/* the mode a claimed turn will launch with must fit the parent's mode as it is now */
+pub fn queued_breach(
+    conn: &Connection,
+    chat: ConversationId,
+    launching: PermissionMode,
+) -> Result<Option<String>, OpError> {
     match started_by(conn, chat)? {
-        Some(parent) => ceiling_breach(conn, parent, chat),
+        Some(parent) => ceiling_breach(conn, parent, chat, Some(launching)),
         None => Ok(None),
     }
 }
 
+/* `launching`: the child's mode when it is already fixed, else the stored one */
 fn ceiling_breach(
     conn: &Connection,
     parent: ConversationId,
     child: ConversationId,
+    launching: Option<PermissionMode>,
 ) -> Result<Option<String>, OpError> {
     let mode_of = |chat: ConversationId| -> Result<PermissionMode, OpError> {
         let text: String = conn.query_row(
@@ -90,11 +96,12 @@ fn ceiling_breach(
         |row| row.get(0),
     )?;
 
-    Ok(breach(
-        mode_of(parent)?,
-        mode_of(child)?,
-        own_folder.is_none(),
-    ))
+    let child_mode = match launching {
+        Some(mode) => mode,
+        None => mode_of(child)?,
+    };
+
+    Ok(breach(mode_of(parent)?, child_mode, own_folder.is_none()))
 }
 
 pub fn live_children(conn: &Connection, parent: ConversationId) -> Result<u32, OpError> {
