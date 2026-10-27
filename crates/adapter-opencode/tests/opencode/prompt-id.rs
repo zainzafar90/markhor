@@ -41,6 +41,7 @@ async fn reconcile_finds_the_turn_by_its_minted_id_when_the_text_differs() {
     let fake = fake_with("history-minted", json!({ "fill": { "minted": minted } }));
     let request = ReconcileRequest {
         started: false,
+        steers: Vec::new(),
         run_id,
         native_session_id: NativeSessionId("ses_existing1".to_owned()),
         cwd: fake.cwd.display().to_string(),

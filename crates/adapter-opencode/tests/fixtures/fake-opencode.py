@@ -2,7 +2,7 @@
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
 # error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500).
-# busy ({session, polls} for /api/session/active; active "fail": 500), reply_delay (ask replies).
+# busy ({session, polls} for /api/session/active, or "active_data" verbatim; active "fail": 500), reply_delay (ask replies).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
 import base64
@@ -17,7 +17,7 @@ from http.server import ThreadingHTTPServer
 from urllib.parse import unquote
 
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
-from fake_asks import held, hold, settle, signal  # noqa: E402
+from fake_asks import answer_ask, held, hold, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
 from fake_http import JsonHandler, fork_session, interrupt_reply, prompt_reply  # noqa: E402
 from fake_inbox import cancel_steer, inbox_step, steer_prompt  # noqa: E402
@@ -147,13 +147,13 @@ class Handler(JsonHandler):
         if parts == ["api", "session", "active"]:
             failed = conf.get("active") == "fail"
             status = 500 if failed else conf.get("busy_status", 200)
-            return self.reply(status, {"data": busy(conf.get("busy"))})
+            return self.reply(status, {"data": conf.get("active_data", busy(conf.get("busy")))})
         if len(parts) < 3 or parts[:2] != ["api", "session"]:
             return self.reply(404, {"name": "NotFound"})
         session, tail = parts[2], parts[3:]
         if session.startswith("ses_broken"):
             return self.reply(500, {"name": "UnknownError", "message": "database is locked"})
-        known = session in sessions or session.startswith("ses_existing")
+        known = session in sessions or session.startswith(("ses_existing", *(f"{s}_" for s in sessions)))
         if not known:
             return self.reply(404, {"_tag": "SessionNotFoundError", "sessionID": session, "message": "no session"})
         if not tail and method == "PATCH":
@@ -178,10 +178,7 @@ class Handler(JsonHandler):
         if asks and len(tail) == 1 and method == "GET":
             return self.reply(200, {"data": held(session, tail[0])})
         if asks and len(tail) in (2, 3) and method != "GET":
-            time.sleep(conf.get("reply_delay", 0))
-            settle(session, tail[0], tail[1])
-            note("order", f"{tail[0]}\n")
-            return self.reply(204, None)
+            return answer_ask(self, conf, session, tail, emit)
         if tail == ["prompt"] and (body or {}).get("delivery") == "steer":
             return steer_prompt(self, session, body, emit, conf)
         if tail[:1] == ["inbox"] and method == "DELETE":

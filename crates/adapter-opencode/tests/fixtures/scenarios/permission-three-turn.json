@@ -1,0 +1,46 @@
+{
+ "events": [
+  {
+   "emit": "session.execution.started",
+   "data": {
+    "sessionID": "{{session}}"
+   }
+  },
+  {
+   "emit": "permission.asked",
+   "data": {
+    "sessionID": "{{session}}",
+    "id": "per_1",
+    "action": "bash",
+    "resources": [
+     "x"
+    ]
+   }
+  },
+  {
+   "emit": "permission.asked",
+   "data": {
+    "sessionID": "{{session}}",
+    "id": "per_2",
+    "action": "bash",
+    "resources": [
+     "x"
+    ]
+   }
+  },
+  {
+   "emit": "permission.asked",
+   "data": {
+    "sessionID": "{{session}}",
+    "id": "per_3",
+    "action": "bash",
+    "resources": [
+     "x"
+    ]
+   }
+  },
+  {
+   "sleep": 8
+  }
+ ]
+}

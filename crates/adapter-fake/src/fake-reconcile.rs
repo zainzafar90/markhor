@@ -86,7 +86,10 @@ pub fn plan_from_body(body: &str) -> Option<ReconcilePlan> {
     let answer = match outcome {
         "not_started" => Reconciled::NotStarted { evidence },
         "completed" => Reconciled::Completed { evidence, text },
-        "interrupted" => Reconciled::Interrupted { evidence },
+        "interrupted" => Reconciled::Interrupted {
+            evidence,
+            text: None,
+        },
         "unknown" => Reconciled::Unknown { reason: evidence },
         "hang" => return Some(ReconcilePlan::Hang),
         _ => return None,

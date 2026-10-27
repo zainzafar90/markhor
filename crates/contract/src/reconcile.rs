@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use tokio::sync::oneshot;
 
-use crate::ids::{NativeSessionId, RunId};
+use crate::ids::{CommandId, NativeSessionId, RunId};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReconcileRequest {
@@ -15,6 +15,8 @@ pub struct ReconcileRequest {
     pub resume: bool,
     /* the agent reported this session, so history must exist */
     pub started: bool,
+    /* the steers this run was sent, delivered or not */
+    pub steers: Vec<CommandId>,
     /* the run's text the chat already shows */
     pub shown_text: String,
     /* the account's config folder; none: the Default account */
@@ -32,6 +34,8 @@ pub enum Reconciled {
     },
     Interrupted {
         evidence: String,
+        /* what the agent wrote before it stopped */
+        text: Option<String>,
     },
     Unknown {
         reason: String,

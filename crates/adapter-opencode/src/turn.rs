@@ -10,7 +10,7 @@ use crate::adapter::Timeouts;
 use crate::bus::Native;
 use crate::context_window::{context_window, fill_event};
 use crate::drive::{Driver, Outcome, became_true};
-use crate::ending::{TurnEnd, end_without_result, native_end};
+use crate::ending::{TurnEnd, native_end};
 use crate::model_list::PROBE_LIMIT;
 use crate::prompt_api::first_input;
 use crate::server::Starting;
@@ -123,25 +123,14 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
             if matches!(native, Native::GaveUp(_)) {
                 Some(driver.stop_retrying(native).await)
             } else {
-                Some(native_end(native, driver.facts.interrupted))
+                let end = native_end(native, driver.facts.interrupted);
+
+                Some(driver.stop_confirmed(end, true).await)
             }
         }
         Outcome::Rejected(reason) => Some(TurnEnd::new(TurnEndStatus::Failed, Some(reason))),
-        Outcome::NoResult(reason) => {
-            driver.resolve_prompt().await;
-            driver.interrupt_native();
-
-            let mut end = end_without_result(driver.facts, reason);
-
-            if driver.live.is_gone() {
-                end.error = end
-                    .error
-                    .map(|error| driver.live.diagnostics.explain(&error));
-            }
-
-            Some(end)
-        }
-        Outcome::InterruptTimedOut => Some(TurnEnd::new(TurnEndStatus::Interrupted, None)),
+        Outcome::NoResult(reason) => Some(driver.lost_end(reason).await),
+        Outcome::InterruptTimedOut => Some(driver.interrupted_end().await),
         Outcome::AdapterGone => Some(adapter_gone()),
         Outcome::ConsumerGone => {
             driver.interrupt_native();

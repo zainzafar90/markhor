@@ -7,7 +7,7 @@ use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
 use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::AdapterNote;
+use zenro_contract::adapter::{AdapterNote, Recorded};
 
 use support::recovery::database;
 use support::server::TestServer;
@@ -43,19 +43,17 @@ async fn a_shared_agent_server_left_by_a_crash_is_stopped_at_boot() {
         .process_group(0)
         .spawn()
         .unwrap();
+    let (receipt, acknowledged) = Recorded::pair();
     let note = AdapterNote::SharedProcess {
         process_group: server_process.id(),
+        recorded: receipt,
     };
     let server = TestServer::start(dir.path(), adapter.clone());
 
     assert!(adapter.notes.send(note).await);
 
-    let deadline = Instant::now() + Duration::from_secs(10);
-
-    while recorded(dir.path()) == 0 {
-        assert!(Instant::now() < deadline, "shared server never recorded");
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
+    assert_eq!(acknowledged.await, Ok(Ok(())), "recording is acknowledged");
+    assert_eq!(recorded(dir.path()), 1);
 
     server.stop();
     assert!(server_process.try_wait().unwrap().is_none());
@@ -63,5 +61,27 @@ async fn a_shared_agent_server_left_by_a_crash_is_stopped_at_boot() {
     let _server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
 
     assert!(exited(&mut server_process).await, "boot left it running");
+    assert_eq!(recorded(dir.path()), 0);
+}
+
+#[tokio::test]
+async fn a_server_that_cannot_be_recorded_is_refused_not_dropped_silently() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let mut finished = Command::new("true").process_group(0).spawn().unwrap();
+    let process_group = finished.id();
+
+    finished.wait().unwrap();
+
+    let (receipt, acknowledged) = Recorded::pair();
+    let note = AdapterNote::SharedProcess {
+        process_group,
+        recorded: receipt,
+    };
+    let _server = TestServer::start(dir.path(), adapter.clone());
+
+    assert!(adapter.notes.send(note).await);
+
+    assert!(matches!(acknowledged.await, Ok(Err(_))));
     assert_eq!(recorded(dir.path()), 0);
 }
