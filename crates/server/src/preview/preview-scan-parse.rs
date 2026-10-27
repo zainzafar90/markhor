@@ -51,6 +51,12 @@ pub fn table_text(file: &str, read: std::io::Result<String>) -> Result<Option<St
     }
 }
 
+/* IPv4 always exists, so a missing table means the listeners are not all seen */
+#[cfg(any(target_os = "linux", test))]
+pub fn required_table_text(file: &str, read: std::io::Result<String>) -> Result<String, String> {
+    table_text(file, read)?.ok_or_else(|| format!("cannot read {file}: missing"))
+}
+
 #[cfg(any(target_os = "linux", test))]
 fn proc_v6(host: &str) -> Option<Ipv6Addr> {
     if host.len() != 32 {

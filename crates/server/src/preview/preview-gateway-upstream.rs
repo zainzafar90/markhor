@@ -108,14 +108,14 @@ mod tests {
             41000,
             "127.0.0.1:5173".parse().unwrap(),
             Limits::default(),
-            ListenerCheck::new(0, system_reader),
+            ListenerCheck::new(0, String::new(), system_reader),
         );
         let v6 = SlotShared::new(
             1,
             41001,
             "[::1]:5174".parse().unwrap(),
             Limits::default(),
-            ListenerCheck::new(0, system_reader),
+            ListenerCheck::new(0, String::new(), system_reader),
         );
 
         assert_eq!(

@@ -54,7 +54,7 @@ impl Previews {
             .map_err(|error| OpenError::Failed(format!("cannot read the gateway port: {error}")))?
             .port();
         let index_u8 = u8::try_from(index).map_err(|_| OpenError::Limit)?;
-        let check = ListenerCheck::new(found.pid, self.inner.reader);
+        let check = ListenerCheck::new(found.pid, started.clone(), self.inner.reader);
         let shared = SlotShared::new(index_u8, gateway_port, found.addr, self.inner.limits, check);
         let serve = tokio::spawn(crate::preview::gateway::serve(listener, shared.clone()));
         let entry = Entry {
