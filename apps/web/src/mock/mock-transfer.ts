@@ -33,6 +33,10 @@ function resolve(hub: MockHub, local: MockJournal, transfer: MockTransfer): Tran
   if (ends.kind === "found") {
     const result = commitMockMove(ends, transfer);
 
+    if (result.kind === "failed") {
+      delete ends.chat.chatMove;
+    }
+
     settle(
       transfer,
       result.kind === "committed" ? "committed" : "failed",

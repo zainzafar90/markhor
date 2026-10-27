@@ -1,3 +1,4 @@
+import { PERMISSION_MODES, type PermissionMode } from "./agent-controls-contract.ts";
 import { AGENT_CLI_STATUSES, type AgentCliStatus } from "./agent-cli-contract.ts";
 import { fail, readExact, readTag, readUuid } from "./contract-reader.ts";
 import { HARNESSES, type Harness } from "./harness-contract.ts";
@@ -58,6 +59,7 @@ export type TransferPreview = {
   target_name: string;
   harness: Harness;
   model: string;
+  permission_mode: PermissionMode;
   moves: MoveCounts;
   folder: FolderPlan;
   target_agent: TargetAgent;
@@ -143,6 +145,7 @@ export function readTransferPreview(value: unknown): TransferPreview {
     "target_name",
     "harness",
     "model",
+    "permission_mode",
     "moves",
     "folder",
     "target_agent",
@@ -157,6 +160,7 @@ export function readTransferPreview(value: unknown): TransferPreview {
     target_name: preview.str("target_name"),
     harness: preview.oneOf("harness", HARNESSES),
     model: preview.str("model"),
+    permission_mode: preview.oneOf("permission_mode", PERMISSION_MODES),
     moves: readCounts(preview.raw("moves"), "transfer_preview.moves"),
     folder: readFolder(preview.raw("folder"), "transfer_preview.folder"),
     target_agent: readTargetAgent(preview.raw("target_agent"), "transfer_preview.target_agent"),

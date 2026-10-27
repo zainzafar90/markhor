@@ -6,7 +6,7 @@ use crate::server_app::App;
 use crate::transfer::files::{FileName, read_at};
 use crate::transfer::source_lock::transfer_dir;
 
-/* only a locked chat's own attachments leave, never another chat's */
+/* only a locked chat's own or linked attachments leave, never another chat's */
 async fn owns_attachment(
     app: &App,
     transfer: TransferId,
@@ -18,7 +18,11 @@ async fn owns_attachment(
                 "SELECT EXISTS (SELECT 1 FROM chat_moves m
                     JOIN attachments a ON a.conversation_id = m.conversation_id
                     WHERE m.transfer_id = ?1 AND m.direction = 'to' AND m.stage = 'moving'
-                      AND a.attachment_id = ?2 AND a.state = 'claimed')",
+                      AND a.attachment_id = ?2 AND a.state = 'claimed')
+                 OR EXISTS (SELECT 1 FROM chat_moves m
+                    JOIN attachment_links l ON l.conversation_id = m.conversation_id
+                    WHERE m.transfer_id = ?1 AND m.direction = 'to' AND m.stage = 'moving'
+                      AND l.attachment_id = ?2 AND l.command_id IS NOT NULL)",
                 params![transfer.to_string(), attachment.to_string()],
                 |row| row.get(0),
             )?)
