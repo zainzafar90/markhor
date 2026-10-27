@@ -47,6 +47,8 @@ pub async fn turn_spawn(
         });
     }
 
+    /* before the setting is read: a switch-off after this stops the mint */
+    let seen = sessions.revocations();
     let project = store
         .read(move |conn| tools_project(conn, conversation_id))
         .await?;
@@ -62,7 +64,7 @@ pub async fn turn_spawn(
         run_id,
         project_id,
     };
-    let mcp = sessions.mint(scope).map_err(OpError::Persistence)?;
+    let mcp = sessions.mint(scope, seen).map_err(OpError::Persistence)?;
 
     Ok(TurnSpawn {
         origin,

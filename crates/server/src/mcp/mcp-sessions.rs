@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use zenro_contract::agent_mcp::{McpAttach, McpToken};
@@ -26,6 +27,8 @@ pub struct McpScope {
 struct Inner {
     /* sha256 of the token; the token itself is never kept */
     sessions: Mutex<HashMap<String, McpScope>>,
+    /* project switch-offs so far */
+    revocations: AtomicU64,
     address: OnceLock<SocketAddr>,
     windows: CallWindows,
     /* one create at a time: caps are checked before and after */
@@ -54,14 +57,25 @@ impl McpSessions {
         self.inner.creating.lock().await
     }
 
-    /* none: the listener is not open, so the agent gets no tools */
-    pub fn mint(&self, scope: McpScope) -> Result<Option<McpAttach>, String> {
+    /* read before checking that tools are on; mint refuses if a switch-off came after */
+    pub fn revocations(&self) -> u64 {
+        self.inner.revocations.load(Ordering::Acquire)
+    }
+
+    /* none: the listener is not open or tools went off since `seen` */
+    pub fn mint(&self, scope: McpScope, seen: u64) -> Result<Option<McpAttach>, String> {
         let Some(address) = self.inner.address.get() else {
             return Ok(None);
         };
         let token = format!("{TOKEN_PREFIX}{}", random_hex(TOKEN_BYTES)?);
+        let mut sessions = lock(&self.inner.sessions);
 
-        lock(&self.inner.sessions).insert(sha256_hex(&token), scope);
+        if self.revocations() != seen {
+            return Ok(None);
+        }
+
+        sessions.insert(sha256_hex(&token), scope);
+        drop(sessions);
 
         Ok(Some(McpAttach {
             url: format!("http://127.0.0.1:{}/mcp", address.port()),
@@ -81,8 +95,12 @@ impl McpSessions {
         lock(&self.inner.sessions).retain(|_, scope| scope.run_id != run_id);
     }
 
+    /* counted under the token lock, so no mint slips between check and insert */
     pub fn revoke_project(&self, project_id: ProjectId) {
-        lock(&self.inner.sessions).retain(|_, scope| scope.project_id != project_id);
+        let mut sessions = lock(&self.inner.sessions);
+
+        self.inner.revocations.fetch_add(1, Ordering::AcqRel);
+        sessions.retain(|_, scope| scope.project_id != project_id);
     }
 
     pub fn revoke_chat(&self, conversation_id: ConversationId) {
