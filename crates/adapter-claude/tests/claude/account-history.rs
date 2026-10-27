@@ -33,6 +33,7 @@ fn write_history(account: &TempDir, name: &str) {
 
 fn ask(config_dir: Option<&TempDir>) -> ReconcileRequest {
     ReconcileRequest {
+        started: false,
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(SESSION.to_owned()),
         cwd: "/tmp/work".to_owned(),

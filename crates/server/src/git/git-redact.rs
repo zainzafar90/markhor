@@ -32,22 +32,35 @@ fn redact_urls(text: &str) -> String {
     out
 }
 
+/* one pass over the text, so a long line of tokens costs its length */
 fn redact_tokens(text: &str) -> String {
-    let mut out = text.to_owned();
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
 
-    for prefix in TOKEN_PREFIXES {
-        let mut from = 0;
+    while at < text.len() {
+        let rest = &text[at..];
 
-        while let Some(found) = out[from..].find(prefix) {
-            let start = from + found;
-            let body = start + prefix.len();
-            let end = out[body..]
+        if let Some(prefix) = TOKEN_PREFIXES
+            .iter()
+            .find(|prefix| rest.starts_with(**prefix))
+        {
+            let body = &rest[prefix.len()..];
+            let end = body
                 .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-                .map_or(out.len(), |offset| body + offset);
+                .unwrap_or(body.len());
 
-            out.replace_range(start..end, "***");
-            from = start + 3;
+            out.push_str("***");
+            at += prefix.len() + end;
+
+            continue;
         }
+
+        let Some(next) = rest.chars().next() else {
+            break;
+        };
+
+        out.push(next);
+        at += next.len_utf8();
     }
 
     out

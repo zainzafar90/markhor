@@ -8,7 +8,7 @@ use zenro_contract::warm::{WarmCap, WarmChatsSettings};
 
 use super::*;
 
-fn request() -> TurnRequest {
+pub(super) fn request() -> TurnRequest {
     TurnRequest {
         run_id: RunId::new_v7(),
         conversation_id: ConversationId::new_v7(),
@@ -31,7 +31,7 @@ fn request() -> TurnRequest {
     }
 }
 
-fn entry(fingerprint: WarmFingerprint) -> WarmEntry {
+pub(super) fn entry(fingerprint: WarmFingerprint) -> WarmEntry {
     WarmEntry {
         fingerprint,
         parked_at: Instant::now(),

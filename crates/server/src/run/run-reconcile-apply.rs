@@ -9,6 +9,7 @@ use crate::history::block_write::set_recovery;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::run::record::{DeltaKind, RunOutcome, RunScope, record_delta, record_end};
+use crate::transfer::moves::refuse_if_leaving;
 
 pub const NOT_STARTED_ERROR: &str = "never reached the agent (checked its history)";
 
@@ -21,6 +22,9 @@ pub fn apply_reconciled(
     if command_status(conn, scope.command_id)? != CommandStatus::DispatchUnknown {
         return Ok(false);
     }
+
+    /* the answer would add output to a chat that is leaving */
+    refuse_if_leaving(conn, scope.conversation_id)?;
 
     let at = now(conn)?;
     let outcome = answer.outcome();

@@ -55,7 +55,7 @@ pub fn plan(request: ReconcileRequest) -> Result<Plan, AdapterError> {
             .then(|| prompt_message_id(request.run_id)),
         prompt: request.prompt,
         since: (dispatched - CLOCK_SLACK_MS) as f64,
-        resume: request.resume,
+        resume: request.resume || request.started,
     }))
 }
 

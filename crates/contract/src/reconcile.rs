@@ -13,6 +13,8 @@ pub struct ReconcileRequest {
     pub prompt: String,
     pub dispatched_at: String,
     pub resume: bool,
+    /* the agent reported this session, so history must exist */
+    pub started: bool,
     /* the run's text the chat already shows */
     pub shown_text: String,
     /* the account's config folder; none: the Default account */

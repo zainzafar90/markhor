@@ -11,6 +11,7 @@ const DISPATCHED: &str = "2026-10-24T12:00:00.000Z";
 
 fn ask(fake: &FakeOpenCode, session: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
+        started: false,
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(session.to_owned()),
         cwd: fake.cwd.display().to_string(),
@@ -92,6 +93,7 @@ async fn a_finished_compact_is_completed_from_its_compaction_message_not_a_promp
     let fake = fake("history-compacted");
     let adapter = fake.adapter(fast_timeouts());
     let request = ReconcileRequest {
+        started: false,
         prompt: COMPACT_COMMAND.to_owned(),
         ..ask(&fake, "ses_existing1", true)
     };
