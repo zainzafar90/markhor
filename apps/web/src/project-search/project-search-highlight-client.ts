@@ -1,3 +1,4 @@
+import { createWatchedWorker } from "../workers/watched-worker-link.ts";
 import type { Span } from "./project-search-highlight.ts";
 import type { ParsedQuery } from "./project-search-query.ts";
 
@@ -33,82 +34,40 @@ export function createHighlightClient(options: {
   spawn(handlers: HighlightHandlers): HighlightLink;
   timeoutMs: number;
 }): HighlightClient {
-  const waiting = new Map<number, Waiting>();
   const hung = new Set<string>();
-  let link: HighlightLink | null = null;
-  let watchdog: ReturnType<typeof setTimeout> | null = null;
-  let nextId = 1;
+  const worker = createWatchedWorker<HighlightRequest, HighlightResponse, Waiting>({
+    spawn: (handlers) =>
+      options.spawn({
+        onResponse: handlers.onResponse,
+        onCrash: () => handlers.onCrash("search highlight worker crashed"),
+      }),
+    timeoutMs: options.timeoutMs,
+    stallReason: "search highlighting stopped answering",
+    onAnswer: (entry, response) => entry.settle(response.spans),
+    onLost(lost, _reason, cause) {
+      if (cause === "crashed") {
+        lost.forEach(({ entry }) => entry.settle(null));
+        return;
+      }
 
-  /* the deadline belongs to the request now running, the oldest */
-  function arm(): void {
-    if (watchdog !== null) {
-      clearTimeout(watchdog);
-      watchdog = null;
-    }
+      /* queued requests did nothing wrong; they restart on a new worker */
+      const [running, ...queued] = lost;
 
-    if (waiting.size > 0) {
-      watchdog = setTimeout(stall, options.timeoutMs);
-    }
-  }
+      if (running !== undefined) {
+        hung.add(running.entry.key);
+        running.entry.settle(null);
+      }
 
-  function dropWorker(): Waiting[] {
-    link?.terminate();
-    link = null;
-
-    const lost = [...waiting.values()];
-
-    waiting.clear();
-
-    return lost;
-  }
+      queued.forEach(({ entry }) => (hung.has(entry.key) ? entry.settle(null) : submit(entry)));
+    },
+  });
 
   function submit(entry: Waiting): void {
-    const id = nextId;
-
-    nextId += 1;
-    waiting.set(id, entry);
-
     try {
-      link ??= options.spawn({ onResponse, onCrash: crash });
-      link.send({ id, text: entry.text, query: entry.query });
+      worker.submit(entry, (id) => ({ id, text: entry.text, query: entry.query }));
     } catch (error) {
       console.warn("zenro: search highlighting could not start", error);
-      waiting.delete(id);
       entry.settle(null);
-      return;
-    }
-
-    if (watchdog === null) {
-      arm();
-    }
-  }
-
-  /* queued requests did nothing wrong; they restart on a new worker */
-  function stall(): void {
-    watchdog = null;
-
-    const [running, ...queued] = dropWorker();
-
-    if (running !== undefined) {
-      hung.add(running.key);
-      running.settle(null);
-    }
-
-    queued.forEach((entry) => (hung.has(entry.key) ? entry.settle(null) : submit(entry)));
-  }
-
-  function crash(): void {
-    dropWorker().forEach((entry) => entry.settle(null));
-    arm();
-  }
-
-  function onResponse(response: HighlightResponse): void {
-    const entry = waiting.get(response.id);
-
-    if (entry !== undefined) {
-      waiting.delete(response.id);
-      arm();
-      entry.settle(response.spans);
     }
   }
 

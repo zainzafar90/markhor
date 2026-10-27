@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { watchedPort } from "../workers/watched-worker-port.ts";
 import {
   createMarkdownClient,
   type MarkdownClient,
   type ParsedMarkdown,
 } from "./markdown-client.ts";
 import { sameInput } from "./markdown-cache.ts";
-import type { ParseInput, ParseResponse } from "./markdown-protocol.ts";
+import type { ParseInput, ParseRequest, ParseResponse } from "./markdown-protocol.ts";
 import { createWorkerLink, type WorkerHandlers, type WorkerPort } from "./markdown-worker-link.ts";
 import { singleDollarFlag, useFlag } from "./rich-flag-store.ts";
 
@@ -21,19 +22,7 @@ function spawnParseWorker(handlers: WorkerHandlers): WorkerPort {
     type: "module",
   });
 
-  worker.addEventListener("message", (event: MessageEvent<ParseResponse>) => {
-    handlers.onResponse(event.data);
-  });
-  worker.addEventListener("error", (event) => {
-    event.preventDefault();
-    handlers.onCrash(event.message || "worker error");
-  });
-  worker.addEventListener("messageerror", () => handlers.onCrash("unreadable worker message"));
-
-  return {
-    post: (request) => worker.postMessage(request, { transfer: [] }),
-    terminate: () => worker.terminate(),
-  };
+  return watchedPort<ParseRequest, ParseResponse>(worker, handlers, "markdown worker");
 }
 
 export function markdownClient(): MarkdownClient {
