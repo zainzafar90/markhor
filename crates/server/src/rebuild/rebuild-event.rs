@@ -164,7 +164,11 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         Event::RunDispatchUnknown { .. } => {
             set_command(conn, &row, CommandStatus::DispatchUnknown, None)?;
 
-            let delivered = run_delivered(conn, row.run()?, row.command()?)?;
+            /* a steer's unknown delivery has no run of its own */
+            let Some(run) = row.run_id else {
+                return Ok(());
+            };
+            let delivered = run_delivered(conn, run, row.command()?)?;
 
             on_run_settled(conn, conversation, delivered)
         }
