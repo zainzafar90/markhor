@@ -1,5 +1,6 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
@@ -48,20 +49,28 @@ fn counting_reader(pids: Vec<u32>) -> Rows {
     system_reader(pids)
 }
 
-/* serves two requests per connection, then closes it */
-async fn keep_alive_upstream(accepted: Arc<AtomicUsize>) -> Upstream {
+/* serves `requests` per connection, then closes it; counts connections it saw end */
+async fn keep_alive_upstream(
+    accepted: Arc<AtomicUsize>,
+    ended: Arc<AtomicUsize>,
+    requests: usize,
+) -> Upstream {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let task = tokio::spawn(async move {
         while let Ok((mut socket, _)) = listener.accept().await {
             accepted.fetch_add(1, Ordering::SeqCst);
 
+            let ended = ended.clone();
+
             tokio::spawn(async move {
                 let reply = "HTTP/1.1 200 OK\r\ncontent-length: 1\r\n\r\nx";
                 let mut chunk = [0; 4096];
 
-                for _ in 0..2 {
+                for _ in 0..requests {
                     if socket.read(&mut chunk).await.unwrap_or(0) == 0 {
+                        ended.fetch_add(1, Ordering::SeqCst);
+
                         return;
                     }
 
@@ -81,7 +90,7 @@ async fn keep_alive_upstream(accepted: Arc<AtomicUsize>) -> Upstream {
 #[tokio::test]
 async fn a_verified_connection_is_reused_and_a_new_one_is_verified_again() {
     let accepted = Arc::new(AtomicUsize::new(0));
-    let up = keep_alive_upstream(accepted.clone()).await;
+    let up = keep_alive_upstream(accepted.clone(), Arc::default(), 2).await;
     let rig = Rig::reading(Limits::default(), counting_reader);
     let slot = rig.open(&up).await;
     let cookie = rig.sign_in(&slot, None, "/").await;
@@ -109,5 +118,35 @@ async fn a_verified_connection_is_reused_and_a_new_one_is_verified_again() {
         READS.load(Ordering::SeqCst),
         2,
         "read again for the new one"
+    );
+}
+
+#[tokio::test]
+async fn an_unused_upstream_connection_is_closed_on_a_timer() {
+    let (accepted, ended) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+    let up = keep_alive_upstream(accepted.clone(), ended.clone(), 100).await;
+    let limits = Limits {
+        pool_idle: Duration::from_millis(150),
+        ..Limits::default()
+    };
+    let rig = Rig::with(limits);
+    let slot = rig.open(&up).await;
+    let cookie = rig.sign_in(&slot, None, "/").await;
+
+    assert_eq!(
+        raw(slot.gateway_port, &get("/", Some(&cookie)))
+            .await
+            .status,
+        200
+    );
+    assert_eq!(accepted.load(Ordering::SeqCst), 1);
+
+    /* no further request arrives to prune it */
+    tokio::time::sleep(Duration::from_secs(1)).await;
+
+    assert_eq!(
+        ended.load(Ordering::SeqCst),
+        1,
+        "the idle socket stayed open"
     );
 }

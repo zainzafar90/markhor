@@ -1,6 +1,7 @@
 use std::io;
 use std::net::SocketAddr;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use hyper::body::Incoming;
@@ -14,8 +15,6 @@ use crate::preview::gateway_body::Limited;
 use crate::preview::listener_check::{ListenerCheck, Verdict};
 use crate::sync::poison_lock::lock;
 
-/* below node's five second idle timeout */
-const POOL_IDLE: Duration = Duration::from_secs(4);
 const POOL_PER_HOST: usize = 8;
 
 #[derive(Debug)]
@@ -37,14 +36,19 @@ struct Kept {
 /* a connection is verified once, when it opens; requests on it reach that process */
 pub struct UpstreamPool {
     connect: Duration,
-    kept: Mutex<Vec<Kept>>,
+    /* below node's five second idle timeout */
+    idle: Duration,
+    kept: Arc<Mutex<Vec<Kept>>>,
+    reaping: Arc<AtomicBool>,
 }
 
 impl UpstreamPool {
-    pub fn new(connect: Duration) -> Self {
+    pub fn new(connect: Duration, idle: Duration) -> Self {
         Self {
             connect,
-            kept: Mutex::new(Vec::new()),
+            idle,
+            kept: Arc::default(),
+            reaping: Arc::default(),
         }
     }
 
@@ -119,10 +123,7 @@ impl UpstreamPool {
     fn take(&self) -> Option<SendRequest<Limited>> {
         let mut kept = lock(&self.kept);
 
-        kept.retain(|each| {
-            !each.sender.is_closed()
-                && !(each.sender.is_ready() && each.since.elapsed() > POOL_IDLE)
-        });
+        prune(&mut kept, self.idle);
 
         let index = kept.iter().position(|each| each.sender.is_ready())?;
 
@@ -140,7 +141,42 @@ impl UpstreamPool {
         if kept.len() > POOL_PER_HOST {
             kept.remove(0);
         }
+
+        drop(kept);
+        self.reap_later();
     }
+
+    /* idle sockets close on time, not only when the next request comes */
+    fn reap_later(&self) {
+        if self.reaping.swap(true, Ordering::AcqRel) {
+            return;
+        }
+
+        let (kept, reaping, idle) = (self.kept.clone(), self.reaping.clone(), self.idle);
+
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(idle).await;
+
+                let mut held = lock(&kept);
+
+                prune(&mut held, idle);
+
+                if held.is_empty() {
+                    reaping.store(false, Ordering::Release);
+
+                    return;
+                }
+            }
+        });
+    }
+}
+
+/* a busy connection stays; a closed or long-unused one goes */
+fn prune(kept: &mut Vec<Kept>, idle: Duration) {
+    kept.retain(|each| {
+        !each.sender.is_closed() && !(each.sender.is_ready() && each.since.elapsed() > idle)
+    });
 }
 
 /* the request line carries no authority */

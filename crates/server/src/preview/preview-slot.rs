@@ -17,6 +17,8 @@ pub struct Limits {
     pub header: Duration,
     pub connect: Duration,
     pub idle: Duration,
+    /* an unused upstream connection closes after this */
+    pub pool_idle: Duration,
     pub body: u64,
 }
 
@@ -27,6 +29,7 @@ impl Default for Limits {
             header: Duration::from_secs(15),
             connect: Duration::from_secs(5),
             idle: Duration::from_secs(30 * 60),
+            pool_idle: Duration::from_secs(4),
             body: MAX_BODY,
         }
     }
@@ -63,7 +66,7 @@ impl SlotShared {
             upstream,
             access: SlotAccess::default(),
             limits,
-            client: UpstreamPool::new(limits.connect),
+            client: UpstreamPool::new(limits.connect, limits.pool_idle),
             connections: Arc::new(Semaphore::new(limits.connections)),
             stopped: AtomicBool::new(false),
             check,
