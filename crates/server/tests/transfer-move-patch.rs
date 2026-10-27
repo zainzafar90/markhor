@@ -50,7 +50,7 @@ async fn a_patch_that_creates_a_symlink_is_refused_and_leaves_nothing_on_the_tar
     std::os::unix::fs::symlink("/etc", folder.join("outside")).unwrap();
 
     let (transfer, _) = start_move(&hub, chat, local(), peer("mac")).await;
-    let done = wait_move(&hub, transfer, &["committed", "failed", "unknown"]).await;
+    let done = wait_move(&hub, transfer, &["committed", "failed"]).await;
     let leftovers = world
         .mac_repo
         .join(".zenro-worktrees")

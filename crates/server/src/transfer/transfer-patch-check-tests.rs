@@ -66,6 +66,13 @@ fn binary_content_that_expands_past_the_cap_is_refused() {
     assert!(scan_patch(sane.as_bytes()).is_ok());
 }
 
+#[test]
+fn a_binary_delta_is_refused_because_its_result_size_is_hidden() {
+    let delta = "GIT binary patch\ndelta 12\nzcmV\n\ndelta 9\nHcmV\n";
+
+    assert!(scan_patch(delta.as_bytes()).is_err());
+}
+
 #[tokio::test]
 async fn more_files_than_the_limit_are_refused_before_git_applies_any() {
     let repo = repo();
