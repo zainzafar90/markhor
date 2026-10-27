@@ -4,7 +4,7 @@ use rusqlite::params;
 use uuid::Uuid;
 use zenro_contract::schedule_task::ScheduleCreator;
 
-use crate::schedule::claim::claim_manual;
+use crate::schedule::claim::{claim_manual, claim_timer};
 use crate::schedule::ops::create_task;
 use crate::schedule::run_now::claim_then_launch;
 use crate::schedule::run_row::prune_runs;
@@ -112,4 +112,30 @@ async fn the_launch_follows_the_commit_even_when_the_request_is_dropped() {
     let sent = tokio::time::timeout(Duration::from_secs(5), launched.recv()).await;
 
     assert!(matches!(sent, Ok(Some(true))), "the claim was stranded");
+}
+
+#[tokio::test]
+async fn clicks_just_before_a_timer_second_never_cost_the_timer_its_run() {
+    let (_dir, store, id) = task_in_a_rig().await;
+    let next: i64 = store
+        .read(move |conn| {
+            Ok(conn.query_row(
+                "SELECT next_due_at FROM schedule_tasks WHERE task_id = ?1",
+                [id.to_string()],
+                |row| row.get(0),
+            )?)
+        })
+        .await
+        .unwrap();
+    let timer = store
+        .write(move |tx| {
+            claim_manual(tx, id, next - 1, Uuid::now_v7())?;
+            claim_manual(tx, id, next - 1, Uuid::now_v7())?;
+
+            claim_timer(tx, id, next, next)
+        })
+        .await
+        .unwrap();
+
+    assert!(timer.is_some(), "the scheduled run was lost to a click");
 }

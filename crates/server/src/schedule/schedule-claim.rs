@@ -7,12 +7,9 @@ use crate::op_error::OpError;
 use crate::schedule::fire_plan::{Plan, plan_fire};
 use crate::schedule::notice::once_a_day;
 use crate::schedule::ops::WAITING_FOR_OK;
-use crate::schedule::run_row::{RunRow, prune_runs, run_at, run_of_operation};
+use crate::schedule::run_row::{RunRow, prune_runs, run_by_id, run_of_operation};
 use crate::schedule::task_row::{TaskRow, find_task};
 use crate::schedule::verdict::{Verdict, insert_run, verdict_for};
-
-/* clicks in one second that can each hold a run */
-const MANUAL_SLOTS: usize = 120;
 
 #[derive(Clone)]
 pub struct Claim {
@@ -33,11 +30,10 @@ fn finish_claim(
 ) -> Result<Option<Claim>, OpError> {
     let notify = operation.is_none();
 
-    if !insert_run(conn, task, due_at, now, &verdict, operation)? {
+    let Some(run_id) = insert_run(conn, task, due_at, now, &verdict, operation)? else {
         return Ok(None);
-    }
-
-    let run = run_at(conn, task.task_id, due_at)?
+    };
+    let run = run_by_id(conn, run_id)?
         .ok_or_else(|| OpError::Persistence("claimed run vanished".to_owned()))?;
     let notice = match &verdict {
         Verdict::End(state, reason) if notify => {
@@ -126,7 +122,7 @@ pub fn claim_timer(
     finish_claim(conn, &task, due, now, verdict, None)
 }
 
-/* a retry of the same operation replays; another operation never aliases it */
+/* a retry of the same operation replays; a click never takes a timer's second */
 pub fn claim_manual(
     conn: &Connection,
     task_id: ScheduleTaskId,
@@ -144,18 +140,9 @@ pub fn claim_manual(
     }
 
     let verdict = verdict_for(conn, &task, now)?;
-    /* the second is taken by a timer or another click: take the next */
-    for due in (now..).take(MANUAL_SLOTS) {
-        let verdict = verdict.clone();
 
-        if let Some(claim) = finish_claim(conn, &task, due, now, verdict, Some(operation))? {
-            return Ok(claim);
-        }
-    }
-
-    Err(OpError::Persistence(
-        "no free second for a manual run".to_owned(),
-    ))
+    finish_claim(conn, &task, now, now, verdict, Some(operation))?
+        .ok_or_else(|| OpError::Persistence("a manual run was not stored".to_owned()))
 }
 
 fn replayed(task: TaskRow, run: RunRow) -> Claim {

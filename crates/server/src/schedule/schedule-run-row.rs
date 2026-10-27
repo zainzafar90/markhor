@@ -9,7 +9,7 @@ use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
 const RUN_COLUMNS: &str =
-    "run_id, task_id, due_at, state, reason, conversation_id, command_id, ended_at";
+    "run_id, task_id, due_at, state, reason, conversation_id, command_id, ended_at, operation_id";
 
 #[derive(Debug, Clone)]
 pub struct RunRow {
@@ -21,6 +21,8 @@ pub struct RunRow {
     pub conversation_id: Option<ConversationId>,
     pub command_id: Option<CommandId>,
     pub ended_at: Option<i64>,
+    /* set: a Run now click, not a timer slot */
+    pub operation: Option<Uuid>,
 }
 
 type RawRun = (
@@ -32,6 +34,7 @@ type RawRun = (
     Option<String>,
     Option<String>,
     Option<i64>,
+    Option<String>,
 );
 
 fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawRun> {
@@ -44,11 +47,13 @@ fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawRun> {
         row.get(5)?,
         row.get(6)?,
         row.get(7)?,
+        row.get(8)?,
     ))
 }
 
 fn into_row(raw: RawRun) -> Result<RunRow, OpError> {
-    let (run_id, task_id, due_at, state, reason, conversation_id, command_id, ended_at) = raw;
+    let (run_id, task_id, due_at, state, reason, conversation_id, command_id, ended_at, operation) =
+        raw;
     let state = ScheduleRunState::parse(&state)
         .ok_or_else(|| OpError::Persistence(format!("stored run state {state} is unknown")))?;
 
@@ -65,6 +70,7 @@ fn into_row(raw: RawRun) -> Result<RunRow, OpError> {
             .map(|id| parse_uuid(&id).map(CommandId))
             .transpose()?,
         ended_at,
+        operation: operation.map(|id| parse_uuid(&id)).transpose()?,
     })
 }
 
@@ -97,14 +103,10 @@ pub fn last_run(conn: &Connection, task_id: ScheduleTaskId) -> Result<Option<Run
     raw.map(into_row).transpose()
 }
 
-pub fn run_at(
-    conn: &Connection,
-    task_id: ScheduleTaskId,
-    due_at: i64,
-) -> Result<Option<RunRow>, OpError> {
-    let sql = format!("SELECT {RUN_COLUMNS} FROM schedule_runs WHERE task_id = ?1 AND due_at = ?2");
+pub fn run_by_id(conn: &Connection, run_id: Uuid) -> Result<Option<RunRow>, OpError> {
+    let sql = format!("SELECT {RUN_COLUMNS} FROM schedule_runs WHERE run_id = ?1");
     let raw = conn
-        .query_row(&sql, params![task_id.to_string(), due_at], read_raw)
+        .query_row(&sql, params![run_id.to_string()], read_raw)
         .optional()?;
 
     raw.map(into_row).transpose()
