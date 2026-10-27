@@ -26,7 +26,7 @@ const PENDING: &[&str] = &[
 
 /* None only when gh says the branch has no PR; any other failure is an error */
 pub async fn find_pr(dir: &Path, branch: &str) -> Result<Option<PrSummary>, OpError> {
-    read_pr_text(dir, branch)
+    read_pr_text(dir, branch, None)
         .await?
         .map(|text| parse_pr(&text))
         .transpose()
