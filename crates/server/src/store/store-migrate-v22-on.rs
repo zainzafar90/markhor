@@ -7,6 +7,7 @@ use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoint_recovery::CHECKPOINT_RECOVERY_DDL;
 use crate::store::schema_checkpoint_safety::CHECKPOINT_SAFETY_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
+use crate::store::schema_fence::FENCE_DDL;
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::{HANDOFF_BACKFILL, HANDOFF_DDL};
 use crate::store::schema_harness::allow_acp_harness;
@@ -104,6 +105,7 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 42 {
         conn.execute_batch(SHARED_OWNER_DDL)?;
+        conn.execute_batch(FENCE_DDL)?;
     }
 
     Ok(())
