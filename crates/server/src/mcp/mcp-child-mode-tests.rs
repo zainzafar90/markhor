@@ -67,6 +67,25 @@ fn the_same_folder_needs_the_parent_and_the_child_both_in_ask() {
 }
 
 #[test]
+fn a_message_goes_only_to_a_child_at_or_below_the_parents_current_mode() {
+    for parent in PermissionMode::ALL {
+        for child in PermissionMode::ALL {
+            let sent = check_message(parent, child, false);
+
+            assert_eq!(sent.is_ok(), child.rank() <= parent.rank());
+        }
+    }
+}
+
+#[test]
+fn a_message_to_a_child_in_the_same_folder_needs_both_to_ask() {
+    assert!(check_message(Ask, Ask, true).is_ok());
+    assert!(check_message(AutoAcceptEdits, Ask, true).is_err());
+    assert!(check_message(Ask, AutoAcceptEdits, true).is_err());
+    assert!(check_message(FullAccess, FullAccess, true).is_err());
+}
+
+#[test]
 fn a_model_that_looks_like_a_flag_is_refused() {
     let refused = child_settings(
         Harness::Claude,

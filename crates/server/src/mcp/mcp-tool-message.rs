@@ -7,7 +7,7 @@ use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::wake;
 use crate::mcp::child_turn::active_run;
-use crate::mcp::children::require_own_child;
+use crate::mcp::children::{require_own_child, require_within_ceiling};
 use crate::mcp::failure::McpResult;
 use crate::mcp::ids::message_id;
 use crate::mcp::sessions::McpScope;
@@ -51,6 +51,7 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
         .write_then(
             move |tx| {
                 require_own_child(tx, parent, chat)?;
+                require_within_ceiling(tx, parent, chat)?;
 
                 accept(tx, meta, &adapters, chat, &body)
             },
