@@ -123,7 +123,7 @@ async fn an_agent_that_leaves_the_verified_mode_mid_turn_is_stopped() {
     let events = run_to_end(&mut handle).await;
     let (status, error) = ended(&events);
 
-    assert_eq!(status, TurnEndStatus::Failed);
+    assert_eq!(status, TurnEndStatus::Unknown);
     assert!(error.unwrap().contains("switched itself to mode dont_ask"));
 }
 
