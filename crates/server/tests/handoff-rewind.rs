@@ -193,6 +193,11 @@ async fn forking_from_a_turn_of_another_agent_forks_that_agents_session() {
         cut.drops_run, None,
         "the later turn is not in claude's session"
     );
-    assert_eq!(cut.keep_until, None);
+    assert_eq!(
+        cut.keep_until,
+        Some(format!("fake-tail:{}", agents.claude.starts()[0].run_id))
+    );
+    assert_eq!(agents.claude.cuts.tails().len(), 1);
+    assert!(agents.codex.cuts.tails().is_empty());
     server.stop();
 }

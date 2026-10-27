@@ -43,13 +43,14 @@ async fn the_first_send_in_a_fork_forks_the_source_session_at_the_next_turn() {
 }
 
 #[tokio::test]
-async fn forking_from_the_latest_turn_still_forks_the_whole_session_on_the_first_send() {
+async fn forking_from_the_latest_turn_forks_the_session_at_that_turns_tail() {
     let dir = tempfile::tempdir().unwrap();
     let adapter = FakeAdapter::new(Barriers::new());
     let server = TestServer::start(dir.path(), adapter.clone());
     let client = server.client();
     let (chat, commands) = chat_with_turns(&client, 2).await;
     let copy = ConversationId::new_v7();
+    let second_run = adapter.starts()[1].run_id;
 
     fork(&client, chat, copy, &block_id(commands[1])).await;
 
@@ -60,6 +61,6 @@ async fn forking_from_the_latest_turn_still_forks_the_whole_session_on_the_first
     let cut = adapter.starts().pop().unwrap().cut.unwrap();
 
     assert_eq!(cut.drops_run, None);
-    assert_eq!(cut.keep_until, None);
+    assert_eq!(cut.keep_until, Some(format!("fake-tail:{second_run}")));
     server.stop();
 }

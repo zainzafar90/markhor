@@ -64,6 +64,28 @@ async fn the_forked_thread_is_reported_as_the_new_session_and_the_turn_id_is_kep
 }
 
 #[tokio::test]
+async fn a_tail_pin_forks_through_the_pinned_turn_with_nothing_dropped() {
+    let fake = fake("turn", "text-turn.jsonl");
+    let mut request = forking(&fake, Some("turn-0"));
+
+    if let Some(cut) = request.cut.as_mut() {
+        cut.drops_run = None;
+    }
+
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), request);
+
+    collect(&mut handle).await;
+
+    let sent = fake.sent();
+    let fork = sent
+        .iter()
+        .find(|line| line["method"] == "thread/fork")
+        .unwrap();
+
+    assert_eq!(fork["params"]["lastTurnId"], "turn-0");
+}
+
+#[tokio::test]
 async fn a_whole_thread_fork_names_no_last_turn() {
     let fake = fake("turn", "text-turn.jsonl");
     let (_adapter, mut handle) = fake.start(fast_timeouts(), forking(&fake, None));
