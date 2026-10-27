@@ -1,11 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useRef } from "react";
+import { useCallback } from "react";
 
-import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
+import { deviceStorage } from "../settings/device-storage.ts";
 import { invalidateSchedule } from "./schedule-queries.ts";
+import { createRunOperations } from "./schedule-run-operation.ts";
 import { useScheduleCommand, type ScheduleCommand } from "./use-schedule-command.ts";
+
+const runOperations = createRunOperations(deviceStorage());
 
 export type ScheduleTaskActions = {
   command: ScheduleCommand;
@@ -33,17 +36,12 @@ export function useScheduleTaskActions(
     [client, envKey],
   );
 
-  const clickId = useRef<string | null>(null);
-
   const runNow = useCallback(async () => {
-    const operationId = clickId.current ?? uuidV7();
-
-    clickId.current = operationId;
-
+    const operationId = runOperations.current(taskId);
     const outcome = await run(() => session.api.runScheduleTaskNow(taskId, operationId));
 
     if (outcome.kind === "ok") {
-      clickId.current = null;
+      runOperations.settled(taskId);
     }
 
     return settle(outcome.kind === "ok");
