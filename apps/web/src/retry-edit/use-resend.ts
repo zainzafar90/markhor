@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useAppSession } from "../app/app-context.tsx";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import type { PreparedRewind } from "../rewind/rewind-preview.ts";
+import { clearEditDraft, editDraftKey } from "../transcript/message-edit-drafts.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { finishResend, type ResendOutcome } from "./resend-finish.ts";
 import { resendRewind, type ResendRewind } from "./resend-rewind.ts";
@@ -58,6 +59,7 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
     } else if (started.kind === "failed") {
       setState({ kind: "failed", message: started.message });
     } else {
+      clearEditDraft(editDraftKey(chat, blockId));
       setState({ kind: "idle" });
     }
   }
@@ -72,6 +74,7 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
     close: () => setState({ kind: "idle" }),
     afterRewind: (text) => (reply) => {
       if (rewound.current !== null) {
+        clearEditDraft(editDraftKey(chat, blockId));
         finish(text ?? reply.text, rewound.current);
       }
     },

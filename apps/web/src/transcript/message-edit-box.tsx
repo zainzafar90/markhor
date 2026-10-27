@@ -11,6 +11,7 @@ export function MessageEditBox(props: {
   cancelLabel?: string;
   busy: boolean;
   error: string | null;
+  onChange?(text: string): void;
   onSend(text: string): void;
   onCancel(): void;
 }): ReactElement {
@@ -57,7 +58,10 @@ export function MessageEditBox(props: {
 
           event.currentTarget.setSelectionRange(end, end);
         }}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => {
+          setText(event.target.value);
+          props.onChange?.(event.target.value);
+        }}
         onKeyDown={onKeyDown}
       />
       {props.error !== null && (
