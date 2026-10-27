@@ -6,6 +6,7 @@ use zenro_contract::chat_group::GroupPlacement;
 use zenro_contract::harness::Harness;
 
 use crate::fan_out::start::{StartContext, start_target};
+use crate::mcp::attach::require_tools_on;
 use crate::mcp::children::record_creation;
 use crate::mcp::create_check::{Checked, Fresh, Ids, Request, check};
 use crate::mcp::create_parts::{planned_target, prepare, synthetic_body};
@@ -18,6 +19,7 @@ use crate::mcp::tool_output::ToolOutput;
 use crate::op_error::OpError;
 use crate::scripts::process::ScriptJob;
 use crate::server_app::App;
+use crate::worktree::discard::discard_worktree;
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -79,7 +81,7 @@ pub async fn create_chat(app: &Arc<App>, scope: McpScope, args: Value) -> McpRes
         .await?;
     let made = match first {
         Checked::Replay => Made::Replayed,
-        Checked::Fresh(fresh) => start(app, scope, &request, ids, *fresh, now).await?,
+        Checked::Fresh(fresh) => start(app, scope, &request, ids, &fresh, now).await?,
     };
 
     if let Made::Started { setup: Some(job) } = &made {
@@ -111,7 +113,7 @@ async fn start(
     scope: McpScope,
     request: &Arc<Request>,
     ids: Ids,
-    fresh: Fresh,
+    fresh: &Fresh,
     now: i64,
 ) -> McpResult<Made> {
     let parent = scope.conversation_id;
@@ -126,27 +128,36 @@ async fn start(
             ))
         })?;
 
-    let added = prepare(request, ids, &fresh).await?;
+    /* this call may have waited its turn across a switch-off: ask before making anything */
+    let sessions = app.mcp.clone();
+    let early = sessions.clone();
+
+    app.store
+        .read(move |conn| require_tools_on(conn, &early, scope))
+        .await?;
+
+    let added = prepare(request, ids, fresh).await?;
     let (meta, adapters) = (app.store.meta(), app.submit.adapters.clone());
     let (data_dir, request) = (app.data_dir.clone(), request.clone());
-    let project = fresh.project.clone();
+    let leftover = added.clone();
+    let project_folder = std::path::PathBuf::from(&fresh.project.path);
 
     let made = app
         .store
         .write(move |tx| {
-            let again = check(tx, &adapters, scope, &request, ids, now)?;
-
-            if matches!(again, Checked::Replay) {
-                return Ok(Made::Replayed);
-            }
-
-            let body = synthetic_body(&request, ids, &project);
-            let planned = planned_target(&body, &request, &fresh);
+            /* prepare took time: tools and the parent may have changed since */
+            require_tools_on(tx, &sessions, scope)?;
+            let current = match check(tx, &adapters, scope, &request, ids, now)? {
+                Checked::Replay => return Ok(Made::Replayed),
+                Checked::Fresh(current) => current,
+            };
+            let body = synthetic_body(&request, ids, &current.project);
+            let planned = planned_target(&body, &request, &current);
             let cx = StartContext {
                 meta,
                 adapters: &adapters,
                 body: &body,
-                project: Some(&project),
+                project: Some(&current.project),
                 data_dir: &data_dir,
             };
             let started = start_target(tx, &cx, &planned, added)?;
@@ -157,7 +168,17 @@ async fn start(
                 setup: started.setup,
             })
         })
-        .await?;
+        .await;
 
-    Ok(made)
+    match made {
+        Ok(made) => Ok(made),
+        Err(error) => {
+            /* a refusal is final, so the folder this call made would be an orphan */
+            if let (Some(added), OpError::Rejected { .. }) = (leftover, &error) {
+                discard_worktree(&project_folder, &added).await;
+            }
+
+            Err(error.into())
+        }
+    }
 }

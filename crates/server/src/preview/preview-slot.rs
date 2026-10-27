@@ -40,6 +40,8 @@ pub struct SlotShared {
     pub client: UpstreamClient,
     pub connections: Arc<Semaphore>,
     stopped: AtomicBool,
+    /* the sweep could not confirm who listens; nothing is forwarded until it can */
+    unverified: AtomicBool,
     began: Instant,
     last_ms: AtomicU64,
     active: AtomicUsize,
@@ -57,6 +59,7 @@ impl SlotShared {
             client: upstream_client(limits.connect),
             connections: Arc::new(Semaphore::new(limits.connections)),
             stopped: AtomicBool::new(false),
+            unverified: AtomicBool::new(false),
             began: Instant::now(),
             last_ms: AtomicU64::new(0),
             active: AtomicUsize::new(0),
@@ -66,6 +69,14 @@ impl SlotShared {
 
     pub fn is_stopped(&self) -> bool {
         self.stopped.load(Ordering::Acquire)
+    }
+
+    pub fn is_unverified(&self) -> bool {
+        self.unverified.load(Ordering::Acquire)
+    }
+
+    pub fn set_unverified(&self, unverified: bool) {
+        self.unverified.store(unverified, Ordering::Release);
     }
 
     pub fn mark_stopped(&self) {

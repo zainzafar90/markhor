@@ -3,7 +3,7 @@ use std::fs;
 use std::net::IpAddr;
 use std::os::unix::fs::MetadataExt;
 
-use crate::preview::scan_parse::{SocketRow, proc_net_row};
+use crate::preview::scan_parse::{SocketRow, proc_net_row, table_text};
 use crate::preview::scan_table::{Process, Table};
 use crate::process::marker::read_start_marker;
 
@@ -12,7 +12,7 @@ fn listening_inodes() -> Result<HashMap<String, (u16, Vec<IpAddr>)>, String> {
     let mut tables = 0;
 
     for (file, ipv6) in [("/proc/net/tcp", false), ("/proc/net/tcp6", true)] {
-        let Ok(text) = fs::read_to_string(file) else {
+        let Some(text) = table_text(file, fs::read_to_string(file))? else {
             continue;
         };
 
@@ -37,21 +37,30 @@ fn listening_inodes() -> Result<HashMap<String, (u16, Vec<IpAddr>)>, String> {
     }
 }
 
+fn try_socket_inodes(pid_dir: &std::path::Path) -> std::io::Result<Vec<String>> {
+    let mut inodes = Vec::new();
+
+    for fd in fs::read_dir(pid_dir.join("fd"))? {
+        let link = match fs::read_link(fd?.path()) {
+            Ok(link) => link.to_string_lossy().into_owned(),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(error) => return Err(error),
+        };
+
+        if let Some(inode) = link
+            .strip_prefix("socket:[")
+            .and_then(|rest| rest.strip_suffix(']'))
+        {
+            inodes.push(inode.to_owned());
+        }
+    }
+
+    Ok(inodes)
+}
+
+/* discovery skips a process it cannot read */
 fn socket_inodes(pid_dir: &std::path::Path) -> Vec<String> {
-    let Ok(fds) = fs::read_dir(pid_dir.join("fd")) else {
-        return Vec::new();
-    };
-
-    fds.flatten()
-        .filter_map(|fd| fs::read_link(fd.path()).ok())
-        .filter_map(|link| {
-            let link = link.to_string_lossy().into_owned();
-
-            link.strip_prefix("socket:[")?
-                .strip_suffix(']')
-                .map(str::to_owned)
-        })
-        .collect()
+    try_socket_inodes(pid_dir).unwrap_or_default()
 }
 
 fn read_process(pid_dir: &std::path::Path, pid: u32) -> Option<Process> {
@@ -113,6 +122,38 @@ pub async fn read_table() -> Result<Table, String> {
     tokio::task::spawn_blocking(read_blocking)
         .await
         .map_err(|error| format!("the process scan stopped: {error}"))?
+}
+
+/* a pid we cannot inspect is an error, not "no listener"; a pid that is gone owns nothing */
+fn read_listening_blocking(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+    let listening = listening_inodes()?;
+    let mut owners: HashMap<String, u32> = HashMap::new();
+
+    for pid in pids {
+        match try_socket_inodes(&std::path::PathBuf::from(format!("/proc/{pid}"))) {
+            Ok(inodes) => owners.extend(inodes.into_iter().map(|inode| (inode, *pid))),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(format!("cannot inspect process {pid}: {error}")),
+        }
+    }
+
+    /* pid 0: a listener of some process we did not ask about */
+    Ok(listening
+        .into_iter()
+        .map(|(inode, (port, hosts))| SocketRow {
+            pid: owners.get(&inode).copied().unwrap_or(0),
+            port,
+            hosts,
+        })
+        .collect())
+}
+
+pub async fn read_listening(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+    let pids = pids.to_vec();
+
+    tokio::task::spawn_blocking(move || read_listening_blocking(&pids))
+        .await
+        .map_err(|error| format!("the socket scan stopped: {error}"))?
 }
 
 pub fn read_environment(pid: u32) -> Option<Vec<u8>> {

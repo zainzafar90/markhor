@@ -112,6 +112,20 @@ async fn a_websocket_upgrade_is_tunnelled_both_ways_with_a_local_origin_for_the_
 }
 
 #[tokio::test]
+async fn a_page_on_another_slot_cannot_open_a_websocket_with_this_slots_cookie() {
+    let up = Upstream::start(|_| Reply::EchoUpgrade).await;
+    let (_rig, port, cookie) = signed_in(Limits::default(), &up).await;
+    let handshake = format!(
+        "GET / HTTP/1.1\r\nhost: 100.64.0.9:9\r\ncookie: {cookie}\r\nconnection: Upgrade, close\r\n\
+         upgrade: websocket\r\norigin: http://100.64.0.9:10\r\nsec-websocket-key: k\r\n\r\n"
+    );
+    let reply = raw(port, &handshake).await;
+
+    assert_eq!(reply.status, 403);
+    assert!(up.heads().is_empty());
+}
+
+#[tokio::test]
 async fn connections_past_the_slots_limit_are_dropped_until_one_frees() {
     let up = Upstream::start(|_| ok("", "x")).await;
     let limits = Limits {

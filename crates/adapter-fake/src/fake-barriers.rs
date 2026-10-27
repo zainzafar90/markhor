@@ -11,6 +11,7 @@ pub enum Point {
     BeforeClaimAdmission,
     AfterClaimAdmission,
     AfterClaim,
+    AfterCeilingCheck,
     MidStream,
     AfterEnded,
     AfterWorktreeAdd,

@@ -3,7 +3,7 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use crate::preview::scan_netstat::parse_netstat;
-use crate::preview::scan_parse::{procargs_arguments, procargs_environment};
+use crate::preview::scan_parse::{SocketRow, procargs_arguments, procargs_environment};
 use crate::preview::scan_table::{Process, Table};
 use crate::process::bsd_info::bsd_info;
 use crate::process::group_run::group_command;
@@ -34,6 +34,11 @@ pub async fn read_table() -> Result<Table, String> {
     }
 
     Ok(Table { processes, sockets })
+}
+
+/* every listener, whoever owns it: a newcomer on the address must show */
+pub async fn read_listening(_pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+    parse_netstat(&netstat().await?)
 }
 
 /* ancestors keep only their parent link */
