@@ -7,6 +7,7 @@ use zenro_contract::schedule_task::ScheduleCreator;
 use crate::command::status::set_status;
 use crate::command::submit::accept;
 use crate::command::text::text_command;
+use crate::run::steer::mark_delivered;
 use crate::schedule::claim::claim_manual;
 use crate::schedule::guards::{Skip, check_guards};
 use crate::schedule::ops::create_task;
@@ -78,6 +79,26 @@ async fn resolving_an_unknown_delivery_settles_the_run() {
         .write(move |tx| {
             set_status(tx, command, CommandStatus::DispatchUnknown)?;
             set_status(tx, command, CommandStatus::Completed)?;
+
+            Ok(run_state(tx, command)?)
+        })
+        .await
+        .unwrap();
+
+    assert_eq!(state, "done");
+}
+
+#[tokio::test]
+async fn a_promoted_message_the_agent_takes_settles_its_schedule_run() {
+    let (_dir, store, _, command) = queued_run(false).await;
+
+    let state = store
+        .write(move |tx| {
+            tx.execute(
+                "UPDATE command_states SET status = 'steering' WHERE command_id = ?1",
+                [command.to_string()],
+            )?;
+            assert!(mark_delivered(tx, command)?);
 
             Ok(run_state(tx, command)?)
         })
