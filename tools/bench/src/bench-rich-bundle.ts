@@ -10,9 +10,6 @@ export const LAZY_MARKERS = [
   "Load image from",
 ] as const;
 
-/* entry chunk gzip bytes at main 581c2c5 */
-export const FIRST_CHUNK_GZIP_BASELINE = 207_928;
-
 const ENTRY = /<script[^>]*type="module"[^>]*\ssrc="\/([^"]+\.js)"/;
 
 const PRELOAD = /<link[^>]*rel="modulepreload"[^>]*\shref="\/([^"]+\.js)"/g;
