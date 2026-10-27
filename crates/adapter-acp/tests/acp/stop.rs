@@ -85,6 +85,27 @@ async fn an_agent_killed_mid_turn_ends_unknown_and_never_completed() {
 }
 
 #[tokio::test]
+async fn a_tool_process_left_behind_by_an_exited_leader_is_killed_with_the_group() {
+    let marker = tempfile::tempdir().unwrap();
+    let pid_file = marker.path().join("child.pid");
+    let fake = FakeAcp::new(json!({ "prompt": [{ "orphan": pid_file }, { "die": 0 }] }));
+    let (_adapter, mut handle) = start(&fake, fake.request("hi"));
+    let events = run_to_end(&mut handle).await;
+    let child: i32 = std::fs::read_to_string(&pid_file).unwrap().parse().unwrap();
+
+    assert_eq!(ended(&events).0, TurnEndStatus::Unknown);
+    assert!(
+        wait_until(|| process_is_gone(child)).await,
+        "the child kept running after its leader exited"
+    );
+}
+
+fn process_is_gone(pid: i32) -> bool {
+    /* SAFETY: signal 0 only probes */
+    unsafe { libc::kill(pid, 0) != 0 }
+}
+
+#[tokio::test]
 async fn dropping_the_adapter_stops_a_live_turn() {
     let fake = FakeAcp::new(json!({ "prompt": [{ "sleep": 60 }] }));
     let adapter = fake.adapter();
