@@ -1,11 +1,9 @@
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
-use tauri::{
-    AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
-};
+use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
-use crate::speech::lifecycle::end_for_window;
+use crate::speech::lifecycle::{end_for_window, end_when_destroyed};
 use crate::window::external::may_open_outside;
 
 const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
@@ -88,14 +86,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
     let window = builder
         .build()
         .map_err(|error| format!("cannot open a window: {error}"))?;
-    let closing_app = app.clone();
-    let closing_label = window.label().to_owned();
-
-    window.on_window_event(move |event| {
-        if matches!(event, WindowEvent::Destroyed) {
-            end_for_window(&closing_app, &closing_label);
-        }
-    });
+    end_when_destroyed(app, &window);
 
     let zoom = app.state::<Shell>().lock().zoom;
 
