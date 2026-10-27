@@ -10,6 +10,7 @@ use crate::journal::append::{NewEvent, append, now, to_i64, to_u64};
 use crate::op_error::OpError;
 use crate::queue::edit::{load_queued, require_queued};
 use crate::store::handle::Store;
+use crate::transfer::moves::refuse_if_leaving;
 
 /* one queued message: its turn and its row */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -132,6 +133,7 @@ pub async fn move_command(
         .write(move |tx| {
             let command = load_queued(tx, command_id)?;
 
+            refuse_if_leaving(tx, command.conversation_id)?;
             require_queued(&command)?;
 
             let places = queued_places(tx, command.conversation_id)?;

@@ -6,6 +6,7 @@ use zenro_contract::ids::ConversationId;
 use crate::journal::append::{append_quiet, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
+use crate::transfer::moves::refuse_if_leaving;
 
 const IS_USER_MESSAGE_SQL: &str = "SELECT EXISTS (SELECT 1 FROM blocks
     WHERE conversation_id = ?1 AND block_id = ?2 AND kind = 'user_text')";
@@ -49,6 +50,8 @@ pub async fn set_bookmark(
 
     store
         .write(move |tx| {
+            refuse_if_leaving(tx, conversation_id)?;
+
             let chat = conversation_id.to_string();
             let block = change.block_id.0.as_str();
             let is_message: bool =

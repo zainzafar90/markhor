@@ -19,6 +19,7 @@ use crate::transfer::ids::target_chat_id;
 use crate::transfer::inbox::{InboxFolder, insert_inbox, read_inbox, status_of};
 use crate::transfer::target_plan::{Matched, plan_target};
 use crate::transfer::target_worktree::make_worktree;
+use crate::transfer::validate::validate_patch;
 
 const FOLDER_WAIT: Duration = Duration::from_secs(30);
 
@@ -69,6 +70,8 @@ pub fn validate_begin(
             "The attachments are over 200 MiB",
         ));
     }
+
+    facts.folder.as_ref().map(validate_patch).transpose()?;
 
     if adapters.get(facts.harness).is_none() {
         return Err(OpError::rejected(

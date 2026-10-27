@@ -15,6 +15,7 @@ use crate::checkpoint::restore_safety::save_selected;
 use crate::checkpoint::restore_steps::apply;
 use crate::checkpoint::service::Checkpoints;
 use crate::op_error::OpError;
+use crate::transfer::moves::refuse_if_leaving;
 
 const SAFETY_BUDGET: std::time::Duration = std::time::Duration::from_secs(30);
 
@@ -60,7 +61,11 @@ impl Checkpoints {
         let (cwd, _) = self
             .inner
             .store
-            .read(move |conn| chat_place(conn, chat))
+            .read(move |conn| {
+                refuse_if_leaving(conn, chat)?;
+
+                chat_place(conn, chat)
+            })
             .await?;
         let folder = self.hold_folder(std::path::Path::new(&cwd)).await?;
         let plan = self.plan(chat, run).await?;

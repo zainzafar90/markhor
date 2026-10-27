@@ -7,6 +7,7 @@ mod permission_world;
 mod permissions;
 mod protocol;
 mod resume;
+mod session_modes;
 mod stop;
 mod turn;
 mod turn_options;

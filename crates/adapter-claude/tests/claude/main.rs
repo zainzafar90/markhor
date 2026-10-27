@@ -27,6 +27,8 @@ mod question;
 #[path = "question-edge.rs"]
 mod question_edge;
 mod reconcile;
+#[path = "reconcile-started.rs"]
+mod reconcile_started;
 #[path = "recovered-text.rs"]
 mod recovered_text;
 mod reference;

@@ -11,7 +11,9 @@ use zenro_contract::ids::{ConversationId, EnvironmentId, TransferId};
 use zenro_contract::transfer::MoveCounts;
 use zenro_contract::transfer_inbox::BeginInbox;
 use zenro_contract::transfer_manifest::Locked;
-use zenro_contract::transfer_steps::{ChatSettings, SourceFacts};
+use zenro_contract::transfer_steps::{
+    ChatSettings, FolderFacts, MAX_PATCH_BYTES, MAX_PATCH_FILES, SourceFacts,
+};
 
 use super::validate_begin;
 use crate::adapter_select::Adapters;
@@ -90,4 +92,36 @@ fn an_agent_that_is_not_enabled_here_is_refused() {
     codex.locked.facts.harness = Harness::Codex;
 
     assert!(validate_begin(&adapters(), tid, &codex).is_err());
+}
+
+fn with_patch(tid: TransferId, bytes: u64, files: u64) -> BeginInbox {
+    let mut moved = begin(tid, "opus", "high");
+
+    moved.locked.facts.folder = Some(FolderFacts {
+        project_name: "site".to_owned(),
+        remote_url: "https://example.com/a/b".to_owned(),
+        branch: "main".to_owned(),
+        head_commit: "a".repeat(40),
+        base_branch: "main".to_owned(),
+        base_commit: "a".repeat(40),
+        uncommitted_files: files,
+        patch_bytes: bytes,
+    });
+
+    moved
+}
+
+#[test]
+fn a_patch_over_the_size_or_file_limit_is_refused_by_the_receiver() {
+    let tid = TransferId::new_v7();
+    let fits = with_patch(tid, MAX_PATCH_BYTES, MAX_PATCH_FILES);
+
+    assert!(validate_begin(&adapters(), tid, &fits).is_ok());
+
+    for big in [
+        with_patch(tid, MAX_PATCH_BYTES + 1, 1),
+        with_patch(tid, 1, MAX_PATCH_FILES + 1),
+    ] {
+        assert!(validate_begin(&adapters(), tid, &big).is_err());
+    }
 }
