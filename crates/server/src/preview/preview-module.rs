@@ -70,6 +70,9 @@ mod gateway_tests;
 #[path = "preview-registry-tests.rs"]
 mod registry_tests;
 #[cfg(test)]
+#[path = "preview-sweep-cut-tests.rs"]
+mod sweep_cut_tests;
+#[cfg(test)]
 #[path = "preview-sweep-tests.rs"]
 mod sweep_tests;
 #[cfg(test)]
