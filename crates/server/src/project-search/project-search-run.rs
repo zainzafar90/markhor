@@ -10,6 +10,8 @@ use crate::git::command::Tool;
 use crate::git::repo::is_not_a_repo;
 use crate::op_error::OpError;
 use crate::project_search::args::{Mode, grep_args};
+use crate::project_search::bounds::{Bounded, oversized};
+use crate::project_search::index_entry::MAX_FILE_BYTES;
 use crate::project_search::index_run::{Answer, INDEX_WAIT, indexed};
 use crate::project_search::index_store::IndexStore;
 use crate::project_search::parse::{Collector, parse_record};
@@ -102,8 +104,23 @@ async fn inside_root(root: &Path, request: &SearchRequest) -> Result<(), OpError
     Ok(())
 }
 
+/* the listing itself ran out of time: nothing was searched */
+fn unfinished() -> Searched {
+    Searched {
+        files: Vec::new(),
+        capped: false,
+        partial: true,
+        indexing: false,
+    }
+}
+
 async fn pass(root: &Path, request: &SearchRequest, mode: Mode) -> Result<Pass, OpError> {
-    let args = grep_args(request, mode);
+    let skipped = match oversized(root, mode, MAX_FILE_BYTES, TIMEOUT).await? {
+        Bounded::Skip(skipped) => skipped,
+        Bounded::NotARepo => return Ok(Pass::NotARepo),
+        Bounded::TimedOut => return Ok(Pass::Done(unfinished())),
+    };
+    let args = grep_args(request, mode, &skipped);
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let mut collector = Collector::default();
     let mut sink = |line: &[u8]| match parse_record(line) {
@@ -140,3 +157,7 @@ async fn pass(root: &Path, request: &SearchRequest, mode: Mode) -> Result<Pass, 
         )),
     }
 }
+
+#[cfg(test)]
+#[path = "project-search-run-tests.rs"]
+mod tests;
