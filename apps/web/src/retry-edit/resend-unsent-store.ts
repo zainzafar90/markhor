@@ -1,6 +1,7 @@
 import type { RewindRequest } from "../contract/rewind-contract.ts";
 import { keysWithPrefix } from "../send/keys-with-prefix.ts";
 import type { StorageLike } from "../send/send-record.ts";
+import { upgradeLegacy } from "./resend-unsent-legacy.ts";
 import {
   decodeRecord,
   encodeRecord,
@@ -40,7 +41,8 @@ function keyOf(chat: string, id: string): string {
   return `${PREFIX}${chat}:${id}`;
 }
 
-export function createUnsentStore(storage: StorageLike) {
+/* durable: false when the browser blocks storage and only memory is left */
+export function createUnsentStore(storage: StorageLike, durable: boolean = true) {
   const reasons = new Map<string, string>();
   const memory = new Map<string, string>();
   const listeners = new Map<string, Set<() => void>>();
@@ -57,42 +59,6 @@ export function createUnsentStore(storage: StorageLike) {
     }
   }
 
-  /* an edit saved by an earlier version: kept, moved to its own record */
-  function upgradeLegacy(chat: string): void {
-    const legacyKey = PREFIX + chat;
-    let raw: string | null = null;
-
-    try {
-      raw = storage.getItem(legacyKey);
-    } catch {
-      return;
-    }
-
-    if (raw === null) {
-      return;
-    }
-
-    const record = legacySeen.get(raw) ?? {
-      ...newRecord({ text: raw, rewind: null }),
-      id: LEGACY_ID,
-    };
-
-    legacySeen.set(raw, record);
-
-    try {
-      if (storage.getItem(keyOf(chat, LEGACY_ID)) === null) {
-        storage.setItem(keyOf(chat, LEGACY_ID), encodeRecord(record));
-      }
-
-      if (storage.getItem(legacyKey) === raw) {
-        storage.removeItem(legacyKey);
-      }
-    } catch (failure) {
-      console.error("zenro: could not upgrade unsent text", failure);
-      memory.set(keyOf(chat, LEGACY_ID), encodeRecord(record));
-    }
-  }
-
   function keysOf(chat: string): string[] {
     const stored = keysWithPrefix(storage, `${PREFIX}${chat}:`);
     const held = [...memory.keys()].filter((key) => key.startsWith(`${PREFIX}${chat}:`));
@@ -101,7 +67,7 @@ export function createUnsentStore(storage: StorageLike) {
   }
 
   function list(chat: string): readonly Unsent[] {
-    upgradeLegacy(chat);
+    upgradeLegacy({ storage, memory, seen: legacySeen }, chat, keyOf(chat, LEGACY_ID));
 
     const found: Unsent[] = [];
 
@@ -157,7 +123,14 @@ export function createUnsentStore(storage: StorageLike) {
     list,
     /* a new operation: its own record, whatever else is stored */
     begin(chat: string, text: string | null, rewind: RewindRequest | null): UnsentHold {
-      return write(chat, newRecord({ text, rewind }));
+      const record = newRecord({ text, rewind });
+
+      /* an intent that dies with the page is no intent */
+      if (!durable && rewind !== null) {
+        return { kind: "unsaved", record, message: "This browser blocks storage." };
+      }
+
+      return write(chat, record);
     },
     /* the rewind is done, or the text is the thing to send: same record, same send id */
     settle(chat: string, id: string, text: string, shown: Shown | null = null): UnsentHold {

@@ -72,3 +72,12 @@ export function createSaveTimer(
 export function editsAfterSend(editsNow: number, editsAtSend: number): boolean {
   return editsNow !== editsAtSend;
 }
+
+/* a draft being edited names the revision it was built on, not what a refresh brought */
+export function displayedRevision(
+  editing: boolean,
+  builtOn: number | null,
+  saved: number | null,
+): number | null {
+  return editing ? builtOn : saved;
+}
