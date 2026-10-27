@@ -34,25 +34,34 @@ pub fn child_mode(harness: Harness, parent: PermissionMode) -> Result<Permission
         })
 }
 
-/* the parent's mode now, for work sent to a chat that already exists */
+/* why work for an existing child must not run under the parent's mode now */
+pub fn breach(
+    parent: PermissionMode,
+    child: PermissionMode,
+    shares_folder: bool,
+) -> Option<String> {
+    if shares_folder && (parent != PermissionMode::Ask || child != PermissionMode::Ask) {
+        return Some(ONE_FOLDER.to_owned());
+    }
+
+    (child.rank() > parent.rank()).then(|| {
+        format!(
+            "that chat runs with more access ({}) than this chat ({}); lower it or raise this chat first",
+            child.as_str(),
+            parent.as_str()
+        )
+    })
+}
+
 pub fn check_message(
     parent: PermissionMode,
     child: PermissionMode,
     shares_folder: bool,
 ) -> Result<(), OpError> {
-    if shares_folder && (parent != PermissionMode::Ask || child != PermissionMode::Ask) {
-        return Err(OpError::invalid(ONE_FOLDER));
+    match breach(parent, child, shares_folder) {
+        Some(reason) => Err(OpError::invalid(reason)),
+        None => Ok(()),
     }
-
-    if child.rank() > parent.rank() {
-        return Err(OpError::invalid(format!(
-            "that chat runs with more access ({}) than this chat ({}); lower it or raise this chat first",
-            child.as_str(),
-            parent.as_str()
-        )));
-    }
-
-    Ok(())
 }
 
 /* None: nothing differs from the agent's own start */

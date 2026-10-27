@@ -11,6 +11,7 @@ use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::pump_events;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::mcp::attach::turn_spawn;
+use crate::mcp::children::queued_breach;
 use crate::op_error::OpError;
 use crate::process::own::current_identity;
 use crate::queue::claim::Claim;
@@ -64,6 +65,17 @@ async fn drive(
         );
 
         return finish(ctx, scope, outcome).await;
+    }
+
+    /* queued before the parent was lowered: it must not run above the ceiling now */
+    let chat = claim.conversation_id;
+
+    if let Some(reason) = ctx
+        .store
+        .read(move |conn| queued_breach(conn, chat))
+        .await?
+    {
+        return finish(ctx, scope, ended(RunEndStatus::Failed, reason)).await;
     }
 
     let (text, references, images) = match prepare_input(ctx, scope, &mut claim).await? {
