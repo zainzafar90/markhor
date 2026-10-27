@@ -74,6 +74,15 @@ install_run --tailscale-https
 check "fresh https defaults to loopback" "grep -qx 'ZENRO_BIND=127.0.0.1:7420' $(env_file)"
 PATH="$original_path"
 
+new_sandbox; seed_env
+TS_STATUS_EXIT=1 install_run --tailscale-https --bind 127.0.0.1:7420 && status=0 || status=$?
+check "blocked serve fails the install" "[ $status -ne 0 ]"
+check "blocked serve names the operator fix" "grep -q 'sudo tailscale set --operator=' $tmp/out"
+check "blocked serve keeps the env" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $(env_file)"
+check "blocked serve installs no binary" "[ ! -e $HOME/.local/bin/zenro ]"
+check "blocked serve never restarts the service" "! grep -q systemctl $LOG"
+PATH="$original_path"
+
 if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1

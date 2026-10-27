@@ -33,6 +33,8 @@ command -v systemctl >/dev/null || fail "systemd is required"
 if [[ "$tailscale_https" == true ]]; then
   command -v tailscale >/dev/null || fail "--tailscale-https needs tailscale"
   command -v jq >/dev/null || fail "--tailscale-https needs jq (sudo apt install jq)"
+  tailscale serve status >/dev/null 2>&1 ||
+    fail "tailscale serve is not allowed for $USER; run once: sudo tailscale set --operator=$USER, then rerun (nothing was changed)"
 fi
 
 # shellcheck source=deploy/linux/install-env.sh
