@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Mutex;
 
 use tauri::async_runtime::JoinHandle;
@@ -14,8 +15,33 @@ pub struct Speech {
 #[derive(Default)]
 struct Inner {
     next: u64,
-    active: Option<u64>,
+    active: Option<Active>,
+    /* bumped whenever a window's page is replaced or gone */
+    pages: HashMap<String, u64>,
     backstop: Option<JoinHandle<()>>,
+}
+
+/* the window that asked; its label ends the take */
+struct Active {
+    id: u64,
+    owner: String,
+}
+
+/* what a take is tied to: its id and the page it started in */
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Lease {
+    pub id: u64,
+    pub page: u64,
+}
+
+impl Inner {
+    fn page_of(&self, owner: &str) -> u64 {
+        self.pages.get(owner).copied().unwrap_or_default()
+    }
+
+    fn holds(&self, id: u64) -> bool {
+        self.active.as_ref().is_some_and(|held| held.id == id)
+    }
 }
 
 impl Speech {
@@ -24,7 +50,7 @@ impl Speech {
     }
 
     /* the id that marks this take's events */
-    pub fn begin(&self) -> Result<u64, Failure> {
+    pub fn begin(&self, owner: &str) -> Result<Lease, Failure> {
         let mut inner = self.lock();
 
         if inner.active.is_some() {
@@ -32,24 +58,51 @@ impl Speech {
         }
 
         inner.next += 1;
-        inner.active = Some(inner.next);
-        Ok(inner.next)
+        inner.active = Some(Active {
+            id: inner.next,
+            owner: owner.to_owned(),
+        });
+        Ok(Lease {
+            id: inner.next,
+            page: inner.page_of(owner),
+        })
+    }
+
+    /* false once the window's page was replaced or closed */
+    pub fn in_page(&self, owner: &str, page: u64) -> bool {
+        self.lock().page_of(owner) == page
     }
 
     /* late events from an ended take are dropped */
     pub fn is_current(&self, id: u64) -> bool {
-        self.lock().active == Some(id)
+        self.lock().holds(id)
     }
 
-    pub fn current(&self) -> Option<u64> {
-        self.lock().active
+    /* a page can only touch the take it started */
+    pub fn current_for(&self, owner: &str) -> Option<u64> {
+        let inner = self.lock();
+
+        inner
+            .active
+            .as_ref()
+            .filter(|held| held.owner == owner)
+            .map(|held| held.id)
+    }
+
+    /* the window closed, left its page or lost its renderer */
+    pub fn end_for(&self, owner: &str) -> Option<u64> {
+        *self.lock().pages.entry(owner.to_owned()).or_default() += 1;
+
+        let id = self.current_for(owner)?;
+
+        self.finish(id).then_some(id)
     }
 
     /* a take that already ended needs no backstop */
     pub fn hold_backstop(&self, id: u64, backstop: JoinHandle<()>) {
         let mut inner = self.lock();
 
-        if inner.active == Some(id) {
+        if inner.holds(id) {
             inner.backstop = Some(backstop);
         } else {
             backstop.abort();
@@ -60,7 +113,7 @@ impl Speech {
     pub fn finish(&self, id: u64) -> bool {
         let mut inner = self.lock();
 
-        if inner.active == Some(id) {
+        if inner.holds(id) {
             inner.active = None;
 
             if let Some(backstop) = inner.backstop.take() {
@@ -75,97 +128,5 @@ impl Speech {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, Ordering};
-    use std::time::Duration;
-
-    use super::*;
-
-    #[test]
-    fn a_second_take_is_busy_until_the_first_ends() {
-        let speech = Speech::default();
-        let first = speech.begin().unwrap_or_default();
-        let second = speech.begin();
-
-        assert_eq!(second.map_err(|failure| failure.reason), Err(Reason::Busy));
-        assert!(speech.finish(first));
-        assert!(speech.begin().is_ok());
-    }
-
-    #[test]
-    fn events_from_an_older_take_are_not_current() {
-        let speech = Speech::default();
-        let first = speech.begin().unwrap_or_default();
-
-        speech.finish(first);
-
-        let second = speech.begin().unwrap_or_default();
-
-        assert!(!speech.is_current(first));
-        assert!(speech.is_current(second));
-        assert_eq!(speech.current(), Some(second));
-    }
-
-    struct Dropped(Arc<AtomicBool>);
-
-    impl Drop for Dropped {
-        fn drop(&mut self) {
-            self.0.store(true, Ordering::SeqCst);
-        }
-    }
-
-    fn waiting_task(flag: &Arc<AtomicBool>) -> JoinHandle<()> {
-        let guard = Dropped(Arc::clone(flag));
-
-        tauri::async_runtime::spawn(async move {
-            let _held = guard;
-
-            tokio::time::sleep(Duration::from_secs(60)).await;
-        })
-    }
-
-    fn dropped_within_two_seconds(flag: &AtomicBool) -> bool {
-        for _ in 0..200 {
-            if flag.load(Ordering::SeqCst) {
-                return true;
-            }
-
-            std::thread::sleep(Duration::from_millis(10));
-        }
-
-        false
-    }
-
-    #[test]
-    fn finishing_a_take_stops_its_backstop() {
-        let speech = Speech::default();
-        let id = speech.begin().unwrap_or_default();
-        let dropped = Arc::new(AtomicBool::new(false));
-
-        speech.hold_backstop(id, waiting_task(&dropped));
-        assert!(speech.finish(id));
-        assert!(dropped_within_two_seconds(&dropped));
-    }
-
-    #[test]
-    fn a_backstop_for_an_ended_take_is_stopped_at_once() {
-        let speech = Speech::default();
-        let id = speech.begin().unwrap_or_default();
-        let dropped = Arc::new(AtomicBool::new(false));
-
-        speech.finish(id);
-        speech.hold_backstop(id, waiting_task(&dropped));
-        assert!(dropped_within_two_seconds(&dropped));
-    }
-
-    #[test]
-    fn only_the_first_finish_of_a_take_counts() {
-        let speech = Speech::default();
-        let id = speech.begin().unwrap_or_default();
-
-        assert!(speech.finish(id));
-        assert!(!speech.finish(id));
-        assert_eq!(speech.current(), None);
-    }
-}
+#[path = "speech-session-tests.rs"]
+mod tests;
