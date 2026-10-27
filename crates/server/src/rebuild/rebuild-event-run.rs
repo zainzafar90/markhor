@@ -46,7 +46,7 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
 
             let delivered = run_delivered(conn, row.run()?, row.command()?)?;
 
-            on_run_settled(conn, row.conversation_id, delivered)
+            on_run_settled(conn, row.conversation_id, row.run()?, delivered)
         }
         Event::RunNotice {
             block_id,

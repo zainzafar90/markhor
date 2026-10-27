@@ -1,7 +1,9 @@
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
 
-use crate::handoff::sessions::{record_seen, record_started};
+use crate::handoff::key::AgentKey;
+use crate::handoff::sessions::{record_seen, record_seen_run, record_started};
+use crate::handoff::state::read_agent;
 use crate::op_error::OpError;
 
 /* the agent reported its session: it is the chat's, but holds nothing yet */
@@ -44,14 +46,63 @@ pub fn run_delivered(conn: &Connection, run: RunId, command: CommandId) -> Resul
     )?)
 }
 
-/* a delivered run: the agent has seen every turn so far, and the pick is spent */
+/* the agent and sessions a run was sent to, from its dispatch record */
+fn dispatched(conn: &Connection, run: RunId) -> Result<Option<(AgentKey, Vec<String>)>, OpError> {
+    type Row = (
+        String,
+        Option<String>,
+        Option<String>,
+        String,
+        Option<String>,
+    );
+
+    let row: Option<Row> = conn
+        .query_row(
+            "SELECT COALESCE(d.harness, r.harness), d.acp_agent, d.account_id, d.native_session_id,
+                (SELECT json_extract(j.envelope, '$.data.native_session_id') FROM journal j
+                 WHERE j.run_id = d.run_id AND j.type = 'run.started'
+                 ORDER BY j.seq DESC LIMIT 1)
+             FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
+             WHERE d.run_id = ?1",
+            params![run.to_string()],
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                ))
+            },
+        )
+        .optional()?;
+
+    row.map(|(harness, acp, account, native, reported)| {
+        let key = AgentKey::from_columns(&harness, acp, account)?;
+
+        Ok((key, std::iter::once(native).chain(reported).collect()))
+    })
+    .transpose()
+}
+
+/* a delivered run: its own agent has seen its turns; the chat's pick is spent only if it is the chat's */
 pub fn on_run_settled(
     conn: &Connection,
     chat: ConversationId,
+    run: RunId,
     delivered: bool,
 ) -> Result<(), OpError> {
-    if !delivered {
+    let Some((key, sessions)) = dispatched(conn, run).ok().flatten().filter(|_| delivered) else {
         return Ok(());
+    };
+    let now = read_agent(conn, chat)?;
+    let current = key == now.key
+        && sessions
+            .iter()
+            .any(|id| *id == now.native.0 || Some(id) == now.resume.as_ref().map(|r| &r.0));
+
+    if !current {
+        return record_seen_run(conn, chat, &key, run);
     }
 
     record_seen(conn, chat)?;
