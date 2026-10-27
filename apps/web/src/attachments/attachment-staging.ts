@@ -170,8 +170,8 @@ export function createAttachmentStaging(options: StagingOptions) {
       persist(conversationId);
     },
     /* after send: the outbox owns the ids now */
-    take(conversationId: string, ids?: readonly string[]): Tile[] {
-      const wanted = (id: string): boolean => ids === undefined || ids.includes(id);
+    take(conversationId: string, ids: readonly string[]): Tile[] {
+      const wanted = (id: string): boolean => ids.includes(id);
       const taken = (shown.get(conversationId) ?? []).filter((tile) => wanted(tile.id));
 
       taken.forEach((tile) => forget(tile.id));
