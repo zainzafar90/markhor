@@ -18,6 +18,7 @@ fn adapter(root: &TempDir) -> ClaudeAdapter {
 
 pub fn request(session: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
+        started: false,
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(session.to_owned()),
         cwd: "/tmp/work".to_owned(),
@@ -162,6 +163,7 @@ async fn a_non_uuid_session_is_rejected() {
 async fn the_turns_own_uuid_wins_over_differing_prompt_text() {
     let run_id = RunId(uuid::Uuid::parse_str("0190f0a0-0000-7000-8000-0000000000aa").unwrap());
     let verdict = reconcile_as(Some("uuid-match.jsonl"), |session| ReconcileRequest {
+        started: false,
         run_id,
         prompt: "text the transcript never stored".to_owned(),
         ..request(session, true)
@@ -180,6 +182,7 @@ async fn the_turns_own_uuid_wins_over_differing_prompt_text() {
 #[tokio::test]
 async fn a_compact_with_a_boundary_after_dispatch_is_completed_without_user_text() {
     let compact = |session: &str| ReconcileRequest {
+        started: false,
         prompt: COMPACT_COMMAND.to_owned(),
         ..request(session, true)
     };

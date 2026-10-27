@@ -41,6 +41,7 @@ async fn the_client_message_id_finds_a_turn_whose_text_differs() {
     ];
     let fake = fake_history(&history(vec![turn("ours", AT + 1, json!(said))]));
     let asked = ReconcileRequest {
+        started: false,
         cwd: fake.cwd.display().to_string(),
         ..asked
     };
@@ -59,6 +60,7 @@ async fn a_compaction_since_dispatch_completes_a_compact_run() {
     let compaction = json!([{ "type": "contextCompaction", "id": "c" }]);
     let fake = fake_history(&history(vec![turn("ours", AT + 2, compaction)]));
     let asked = ReconcileRequest {
+        started: false,
         prompt: COMPACT_COMMAND.to_owned(),
         ..request(&fake, FAKE_THREAD, true)
     };
@@ -94,6 +96,7 @@ async fn a_compaction_before_dispatch_cannot_prove_the_new_command_ran() {
     let compaction = json!([{ "type": "contextCompaction", "id": "old" }]);
     let fake = fake_history(&history(vec![turn("old", AT - 3, compaction)]));
     let asked = ReconcileRequest {
+        started: false,
         prompt: COMPACT_COMMAND.to_owned(),
         ..request(&fake, FAKE_THREAD, true)
     };
@@ -109,6 +112,7 @@ async fn second_precision_history_cannot_prove_a_compaction_after_fractional_dis
     let compaction = json!([{ "type": "contextCompaction", "id": "old" }]);
     let fake = fake_history(&history(vec![turn("old", AT, compaction)]));
     let asked = ReconcileRequest {
+        started: false,
         prompt: COMPACT_COMMAND.to_owned(),
         dispatched_at: "2026-10-24T12:00:00.900Z".into(),
         ..request(&fake, FAKE_THREAD, true)
