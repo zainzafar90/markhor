@@ -54,3 +54,5 @@ Not put to Zain separately; taken from the wave 4 index picks so wave 4 can buil
 | 30 | 4 | S30 PR post-to-shown target | 1,200 ms instead of 600 ms: keep the head pin (three sequential gh calls). Taken by Claude, review later |
 | 31 | 5 | Agent-made scheduled tasks | Saved paused until the user enables them (spec pick). Taken by Claude, review later |
 | 32 | 5 | Multi-model send limits | At most 4 targets, a worktree each; same folder only when every target is in Ask mode (spec pick). Taken by Claude, review later |
+| 33 | 5 | Host token and the terminal (fix round, PR #39) | The host token gets no terminal; a terminal needs a paired device with its switch on (`zenro device terminal <id> on`). OK'd by Zain, 2026-10-28, if checks and review pass |
+| 34 | 5 | Tauri 2.12.2 (wry 0.57) for the preview pop-out | Upgrade so the pop-out denies mic, camera and screen natively. OK'd by Zain, 2026-10-28, if checks and review pass |
