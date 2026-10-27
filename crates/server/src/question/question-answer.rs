@@ -9,7 +9,7 @@ use zenro_contract::question::{
     AgentQuestion, AnswerItem, QuestionAnswerBody, QuestionReply, QuestionStatus,
 };
 
-use crate::dispatch::active_run_delivery::Job;
+use crate::dispatch::active_run_delivery::{Job, Settlement};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -38,6 +38,8 @@ pub async fn answer_question(
 ) -> Result<QuestionReply, OpError> {
     let meta = store.meta();
     let (ack, acked) = oneshot::channel();
+    let settlement = Arc::new(Settlement::default());
+    let owned = settlement.clone();
     let runs = active_runs.clone();
     let resolution = store
         .write_then(
@@ -50,7 +52,14 @@ pub async fn answer_question(
                         skipped: *status == QuestionStatus::Skipped,
                     };
 
-                    runs.deliver(scope.run_id, Job::Answer { answer, ack });
+                    runs.deliver(
+                        scope.run_id,
+                        Job::Answer {
+                            answer,
+                            ack,
+                            settlement: owned,
+                        },
+                    );
                 }
             },
         )
@@ -58,7 +67,7 @@ pub async fn answer_question(
     let status = match resolution {
         Resolution::Replayed(status) => status,
         Resolution::Answered(scope, status) => {
-            expire_unless_taken(store, scope, status, acked).await?
+            expire_unless_taken(store, scope, status, (acked, settlement)).await?
         }
     };
 
@@ -135,12 +144,17 @@ async fn expire_unless_taken(
     store: &Store,
     scope: QuestionScope,
     status: QuestionStatus,
-    acked: oneshot::Receiver<()>,
+    (acked, settlement): (oneshot::Receiver<()>, Arc<Settlement>),
 ) -> Result<QuestionStatus, OpError> {
     if matches!(
         tokio::time::timeout(DELIVERY_TIMEOUT, acked).await,
         Ok(Ok(()))
     ) {
+        return Ok(status);
+    }
+
+    /* the worker holds it: it will be sent, so it is not expired */
+    if !settlement.expire() {
         return Ok(status);
     }
 
