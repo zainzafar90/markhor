@@ -123,15 +123,22 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
             if matches!(native, Native::GaveUp(_)) {
                 Some(driver.stop_retrying(native).await)
             } else {
-                Some(native_end(native, driver.facts.interrupted))
+                let end = native_end(native, driver.facts.interrupted);
+
+                Some(driver.stop_confirmed(end, true).await)
             }
         }
         Outcome::Rejected(reason) => Some(TurnEnd::new(TurnEndStatus::Failed, Some(reason))),
         Outcome::NoResult(reason) => {
             driver.resolve_prompt().await;
-            driver.interrupt_native();
+
+            if !driver.facts.interrupted {
+                driver.interrupt_native();
+            }
 
             let mut end = end_without_result(driver.facts, reason);
+
+            end = driver.stop_confirmed(end, false).await;
 
             if driver.live.is_gone() {
                 end.error = end

@@ -76,6 +76,8 @@ def prompt_reply(handler, conf, session, user, tail, run):
 def interrupt_reply(handler, conf, session, signal):
     time.sleep(conf.get("interrupt_delay", 0))
     interrupted = conf.get("interrupt_result", True)
+    if session.endswith(("_child", "_grand")):
+        interrupted = conf.get("child_interrupt_result", interrupted)
     if interrupted:
         signal(session, "interrupt").set()
     with open(os.path.join(conf["log"], "interrupt-result"), "w") as out:

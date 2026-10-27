@@ -12,6 +12,7 @@ use crate::bus::Native;
 use crate::ending::TurnFacts;
 use crate::form::PendingForm;
 use crate::http::{HttpError, Reply};
+use crate::interrupt::Stopped;
 use crate::normalize::Normalizer;
 use crate::recover::poll_prompt;
 use crate::server::Live;
@@ -61,7 +62,7 @@ pub struct Driver {
     pub reconcile_pending: bool,
     pub(crate) interrupt_open: bool,
     pub(crate) interrupt_sent: bool,
-    pub(crate) interrupt_task: Option<JoinHandle<Result<bool, String>>>,
+    pub(crate) interrupt_task: Option<JoinHandle<Result<Stopped, String>>>,
     pub(crate) interrupt_deadline: Option<Instant>,
     pub(crate) last_activity: Instant,
     pub(crate) quiet_checked: Instant,
