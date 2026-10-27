@@ -43,4 +43,4 @@ mod history_tests;
 mod rules_tests;
 #[cfg(test)]
 #[path = "schedule-test-rig.rs"]
-mod test_rig;
+pub mod test_rig;

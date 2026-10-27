@@ -44,10 +44,12 @@ pub struct Claim {
 }
 
 /* dispatch step 1: claim and mark dispatching */
+/* held: agents being replaced; read with the claim, so a switch cannot slip past */
 pub fn claim_next(
     conn: &Connection,
     conversation_id: ConversationId,
     run_id: RunId,
+    held: &[Harness],
 ) -> Result<Option<Claim>, OpError> {
     /* a pick ignores the old agent's cut */
     let sql = format!(
@@ -103,6 +105,11 @@ pub fn claim_next(
     };
 
     let harness_kind = parse_harness(&harness)?;
+
+    if held.contains(&harness_kind) {
+        return Ok(None);
+    }
+
     let controls = parse_controls(controls)?;
     let refusal = scheduled_over_cap(conn, &command_id, harness_kind, controls.permission_mode)?
         .then_some("A scheduled run does not start in full access; set the chat back first.");
@@ -188,3 +195,7 @@ fn session_for(
         ),
     })
 }
+
+#[cfg(test)]
+#[path = "queue-claim-tests.rs"]
+mod tests;

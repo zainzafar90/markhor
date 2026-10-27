@@ -19,8 +19,11 @@ pub async fn claim_command(
         return Ok(None);
     }
 
+    /* read inside the admission turn, where the claim runs */
+    let held = ctx.agent_cli.updating_harnesses();
+
     ctx.store
-        .write(move |tx| claim_next(tx, conversation_id, run_id))
+        .write(move |tx| claim_next(tx, conversation_id, run_id, &held))
         .await
 }
 

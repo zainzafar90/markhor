@@ -1,4 +1,5 @@
 use tokio::sync::MutexGuard;
+use zenro_contract::harness::Harness;
 
 use crate::agent_cli::state::AgentCli;
 
@@ -9,10 +10,7 @@ impl AgentCli {
     }
 
     /* queued until the update ends */
-    pub fn is_updating(&self, harness: &str) -> bool {
-        self.updates
-            .running()
-            .iter()
-            .any(|each| each.as_str() == harness)
+    pub fn updating_harnesses(&self) -> Vec<Harness> {
+        self.updates.running()
     }
 }
