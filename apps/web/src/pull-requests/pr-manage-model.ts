@@ -23,16 +23,31 @@ export function manageActions(state: PrState): ManageAction[] {
 
 export type EditChanges = { title: string | null; body: string | null };
 
-/* null leaves a field as it is on the host */
-export function editChanges(
-  header: { title: string; body: string },
-  title: string,
-  body: string,
-): EditChanges {
+export type EditFields = { title: string; body: string; body_cut: boolean };
+
+/* null leaves a field as it is on the host; compared to what the form opened with */
+export function editChanges(opened: EditFields, title: string, body: string): EditChanges {
   return {
-    title: title === header.title ? null : title,
-    body: body === header.body ? null : body,
+    title: title === opened.title ? null : title,
+    body: opened.body_cut || body === opened.body ? null : body,
   };
+}
+
+/* refuse to overwrite a field another device changed after the form opened */
+export function editConflict(
+  opened: EditFields,
+  latest: EditFields,
+  changes: EditChanges,
+): string | null {
+  if (changes.title !== null && latest.title !== opened.title) {
+    return "The title changed elsewhere. Close this and edit again.";
+  }
+
+  if (changes.body !== null && latest.body !== opened.body) {
+    return "The description changed elsewhere. Close this and edit again.";
+  }
+
+  return null;
 }
 
 export function editProblem(title: string): string | null {
