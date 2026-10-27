@@ -55,3 +55,8 @@ export function createSaveTimer(
     cancel,
   };
 }
+
+/* edits made after the send began are not the sent revision: they stay */
+export function editsAfterSend(editsNow: number, editsAtSend: number): boolean {
+  return editsNow !== editsAtSend;
+}

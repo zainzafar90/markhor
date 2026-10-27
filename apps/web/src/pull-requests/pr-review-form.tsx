@@ -32,12 +32,14 @@ export function PrReviewForm(props: { onDone(): void }): ReactElement {
   async function submit(): Promise<void> {
     setAsking(false);
 
+    const mark = review.mark();
+
     if (!(await writer.send(reviewWrite(draft), scope.head))) {
       return;
     }
 
     writer.reset();
-    await review.afterSent();
+    await review.afterSent(mark);
     props.onDone();
   }
 
