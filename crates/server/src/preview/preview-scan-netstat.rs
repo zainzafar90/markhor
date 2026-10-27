@@ -9,14 +9,23 @@ fn columns_after_pid(header: &str) -> Option<usize> {
     Some(tokens.len() - at - 1)
 }
 
-fn listen_address(text: &str) -> Option<(u16, Vec<IpAddr>)> {
+/* tcp4 and tcp6 are one family each; tcp46 serves both */
+fn wildcard_hosts(proto: &str) -> Vec<IpAddr> {
+    match proto {
+        "tcp4" => vec![IpAddr::V4(Ipv4Addr::LOCALHOST)],
+        "tcp6" => vec![IpAddr::V6(Ipv6Addr::LOCALHOST)],
+        _ => LOOPBACKS.to_vec(),
+    }
+}
+
+fn listen_address(proto: &str, text: &str) -> Option<(u16, Vec<IpAddr>)> {
     let (host, port) = text.rsplit_once('.')?;
     let port: u16 = port.parse().ok()?;
 
     match host {
-        "*" => Some((port, LOOPBACKS.to_vec())),
+        "*" => Some((port, wildcard_hosts(proto))),
         _ => match host.parse::<IpAddr>().ok()? {
-            ip if ip.is_unspecified() => Some((port, LOOPBACKS.to_vec())),
+            ip if ip.is_unspecified() => Some((port, wildcard_hosts(proto))),
             ip if ip == Ipv4Addr::LOCALHOST || ip == Ipv6Addr::LOCALHOST => Some((port, vec![ip])),
             _ => None,
         },
@@ -48,9 +57,11 @@ pub fn parse_netstat(output: &str) -> Result<Vec<SocketRow>, String> {
             continue;
         }
 
-        let found = trailing
-            .and_then(|count| pid_of(&tokens, count))
-            .zip(tokens.get(3).and_then(|local| listen_address(local)));
+        let found = trailing.and_then(|count| pid_of(&tokens, count)).zip(
+            tokens
+                .get(3)
+                .and_then(|local| listen_address(tokens[0], local)),
+        );
 
         if let Some((pid, (port, hosts))) = found {
             rows.push(SocketRow { pid, port, hosts });
@@ -104,11 +115,15 @@ mod tests {
     }
 
     #[test]
-    fn a_wildcard_listener_is_reachable_on_both_loopbacks() {
-        let found = rows(&[WILD6]);
+    fn a_wildcard_listener_is_reachable_only_on_its_own_families() {
+        let v6_only = rows(&[WILD6]);
+        let v4_only = rows(&[&WILD6.replace("tcp6", "tcp4")]);
+        let both = rows(&[&WILD6.replace("tcp6", "tcp46")]);
 
-        assert_eq!(found[0].port, 3000);
-        assert_eq!(found[0].hosts.len(), 2);
+        assert_eq!(v6_only[0].port, 3000);
+        assert_eq!(v6_only[0].hosts, [IpAddr::V6(Ipv6Addr::LOCALHOST)]);
+        assert_eq!(v4_only[0].hosts, [IpAddr::V4(Ipv4Addr::LOCALHOST)]);
+        assert_eq!(both[0].hosts.len(), 2);
     }
 
     #[test]
