@@ -93,5 +93,34 @@ async fn remote_url(cwd: &Path, branch: &str) -> Result<Result<String, String>, 
     };
     let url = git(cwd, &["remote", "get-url", &name]).await?;
 
-    Ok(Ok(redact(&url)))
+    Ok(Ok(shareable_url(&url)))
+}
+
+/* a query or fragment can carry a token; no remote needs one to name a repo */
+fn shareable_url(url: &str) -> String {
+    let redacted = redact(url);
+
+    match redacted.contains("://") {
+        true => redacted
+            .split(['?', '#'])
+            .next()
+            .unwrap_or_default()
+            .to_owned(),
+        false => redacted,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shareable_url;
+
+    #[test]
+    fn a_remote_url_leaves_without_userinfo_query_or_fragment() {
+        assert_eq!(
+            shareable_url("https://u:p@host.io/a/b.git?access_token=abc#frag"),
+            "https://host.io/a/b.git"
+        );
+        assert_eq!(shareable_url("git@host.io:a/b.git"), "git@host.io:a/b.git");
+        assert_eq!(shareable_url("/srv/repos/a?b"), "/srv/repos/a?b");
+    }
 }

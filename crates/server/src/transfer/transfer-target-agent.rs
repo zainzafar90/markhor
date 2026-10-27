@@ -1,11 +1,23 @@
+use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::agent_cli::AgentCliStatus;
 use zenro_contract::harness::Harness;
 use zenro_contract::transfer::{Refusal, RefusalReason};
 
+use crate::adapter_select::Adapters;
 use crate::agent_cli::spec::spec_of;
+use crate::conversation::acp::acp_choice;
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::target_plan::refusal;
+
+/* an ACP chat needs its own agent here, not just any ACP agent */
+pub fn agent_available(
+    adapters: &Adapters,
+    harness: Harness,
+    acp_agent: Option<&AcpAgentId>,
+) -> bool {
+    adapters.get(harness).is_some() && acp_choice(harness, acp_agent, adapters).is_ok()
+}
 
 /* an agent without a managed CLI has nothing to probe */
 pub async fn agent_status(app: &App, harness: Harness) -> Result<Option<AgentCliStatus>, OpError> {
@@ -40,3 +52,7 @@ pub fn agent_refusal(enabled: bool, status: Option<AgentCliStatus>) -> Option<Re
 
     Some(refusal(reason, message))
 }
+
+#[cfg(test)]
+#[path = "transfer-target-agent-tests.rs"]
+mod tests;

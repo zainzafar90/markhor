@@ -6,6 +6,7 @@
   "target_name": "mac",
   "harness": "codex",
   "model": "default",
+  "permission_mode": "ask",
   "moves": {
     "blocks": 42,
     "turns": 6,

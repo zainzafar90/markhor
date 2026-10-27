@@ -16,6 +16,7 @@ use crate::server_app::App;
 use crate::transfer::ids::target_chat_id;
 use crate::transfer::inbox::{InboxFolder, insert_inbox, read_inbox, status_of};
 use crate::transfer::refusal::{FOLDER_WAIT, refused};
+use crate::transfer::target_agent::agent_available;
 use crate::transfer::target_plan::{Matched, plan_target};
 use crate::transfer::target_worktree::make_worktree;
 use crate::transfer::validate::validate_patch;
@@ -67,7 +68,7 @@ pub fn validate_begin(
 
     facts.folder.as_ref().map(validate_patch).transpose()?;
 
-    if adapters.get(facts.harness).is_none() {
+    if !agent_available(adapters, facts.harness, facts.acp_agent.as_ref()) {
         return Err(refused("The agent is not enabled there"));
     }
 
