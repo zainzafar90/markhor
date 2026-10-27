@@ -58,6 +58,8 @@ pub mod release;
 pub mod remote;
 #[path = "transfer-replay.rs"]
 pub mod replay;
+#[path = "transfer-resume.rs"]
+pub mod resume;
 #[path = "transfer-running.rs"]
 pub mod running;
 #[path = "transfer-source-blocks.rs"]
