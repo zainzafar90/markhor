@@ -128,13 +128,18 @@ fn reply(
             browser,
             upstream,
             active,
+            session.end.clone(),
         ));
 
         return with(StatusCode::SWITCHING_PROTOCOLS, headers, Body::empty());
     }
 
     let (parts, body) = response.into_parts();
-    with(parts.status, headers, Body::new(Guarded::new(body, active)))
+    with(
+        parts.status,
+        headers,
+        Body::new(Guarded::new(body, active, session.end.clone())),
+    )
 }
 
 fn with(status: StatusCode, headers: axum::http::HeaderMap, body: Body) -> Response<Body> {

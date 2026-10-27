@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::access::device_store::list_devices;
 use crate::preview::registry::{Previews, retire};
@@ -124,6 +124,8 @@ impl Previews {
             );
             shared.mark_stopped();
         }
+
+        shared.access.expire(Instant::now());
 
         if let Some(devices) = devices {
             cut_revoked(shared, devices);

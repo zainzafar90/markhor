@@ -46,6 +46,8 @@ pub mod scan_origin;
 pub mod scan_parse;
 #[path = "preview-scan-table.rs"]
 pub mod scan_table;
+#[path = "preview-session-end.rs"]
+pub mod session_end;
 #[path = "preview-slot.rs"]
 pub mod slot;
 #[path = "preview-sweep.rs"]
