@@ -115,3 +115,33 @@ async fn a_send_that_names_no_revision_leaves_every_draft_alone() {
     assert_eq!(sent.status, 200, "{}", sent.body);
     assert_eq!(texts(&world).await, ["keep"]);
 }
+
+#[tokio::test]
+async fn a_recreated_draft_never_inherits_the_revision_of_the_one_deleted() {
+    let world = PrWorld::start().await;
+
+    world.seed(12);
+    world
+        .put_draft(12, &draft_body("comment", None, "first"))
+        .await;
+
+    let old = list(&world).await.drafts[0].revision;
+
+    world.discard_draft(12, &json!({ "kind": "comment" })).await;
+    world
+        .put_draft(12, &draft_body("comment", None, "replacement"))
+        .await;
+
+    let sent = world
+        .send_write(&write_with_revision(
+            12,
+            HEAD,
+            json!({ "kind": "comment", "body": "first" }),
+            old,
+        ))
+        .await;
+
+    assert_eq!(sent.status, 200, "{}", sent.body);
+    assert_eq!(texts(&world).await, ["replacement"]);
+    assert_ne!(list(&world).await.drafts[0].revision, old);
+}

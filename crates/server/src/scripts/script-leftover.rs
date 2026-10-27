@@ -18,7 +18,8 @@ const MEMBERS_GRACE: std::time::Duration = std::time::Duration::from_secs(6);
 pub fn stop_script_group(group: u32, marker: &str) -> Result<Leftover, String> {
     let outcome = stop_leftover(group, marker)?;
 
-    if outcome != Leftover::Terminated {
+    /* a KILL is sent, not yet seen: both ends are confirmed */
+    if !matches!(outcome, Leftover::Terminated | Leftover::Killed) {
         return Ok(outcome);
     }
 
