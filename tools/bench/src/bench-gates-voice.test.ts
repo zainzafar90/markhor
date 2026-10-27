@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { chunkSizes, isChunkOf } from "./bench-gate-counts.ts";
 
-import { MAIN_GZIP_BASELINE, voiceGates, type VoiceMeasured } from "./bench-gates-voice.ts";
+import { voiceGates, type VoiceMeasured } from "./bench-gates-voice.ts";
 
 function measured(overrides: Partial<VoiceMeasured> = {}): VoiceMeasured {
   return {
@@ -19,9 +19,10 @@ function measured(overrides: Partial<VoiceMeasured> = {}): VoiceMeasured {
     finishedCleanly: true,
     chunks: {
       gzipBytes: 6_000,
-      mainGzipBytes: MAIN_GZIP_BASELINE,
+      mainGzipBytes: 250_000,
       files: ["voice-read-aloud-button-a.js"],
     },
+    isolation: { leaks: [], unseen: [] },
     ...overrides,
   };
 }
@@ -84,16 +85,12 @@ describe("voice gates", () => {
     ]);
   });
 
-  it("fail when the lazy chunk passes 20 KiB or the main bundle grows past 512 B", () => {
-    const big = { gzipBytes: 21 * 1024, mainGzipBytes: MAIN_GZIP_BASELINE, files: ["v.js"] };
-    const grown = {
-      gzipBytes: 6_000,
-      mainGzipBytes: MAIN_GZIP_BASELINE + 513,
-      files: ["v.js"],
-    };
+  it("fail when the lazy chunk passes 20 KiB or a voice string is in the first load", () => {
+    const big = { gzipBytes: 21 * 1024, mainGzipBytes: 250_000, files: ["v.js"] };
+    const isolation = { leaks: [{ file: "assets/index-a.js", marker: "Pause" }], unseen: [] };
 
     assert.deepEqual(failing({ chunks: big }), ["Voice chunks, gzip"]);
-    assert.deepEqual(failing({ chunks: grown }), ["Main bundle growth from voice, gzip"]);
+    assert.deepEqual(failing({ isolation }), ["Voice code stays out of the first load"]);
   });
 });
 

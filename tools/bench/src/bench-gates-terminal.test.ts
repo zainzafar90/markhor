@@ -3,11 +3,7 @@ import { describe, it } from "node:test";
 
 import { MIB } from "./bench-gate-builders.ts";
 import { chunkSizes, isChunkOf } from "./bench-gate-counts.ts";
-import {
-  MAIN_GZIP_BASELINE,
-  terminalGates,
-  type TerminalMeasured,
-} from "./bench-gates-terminal.ts";
+import { terminalGates, type TerminalMeasured } from "./bench-gates-terminal.ts";
 
 function measured(overrides: Partial<TerminalMeasured> = {}): TerminalMeasured {
   return {
@@ -25,9 +21,10 @@ function measured(overrides: Partial<TerminalMeasured> = {}): TerminalMeasured {
     idle: { seconds: 5, cpuMs: 0, events: 0 },
     chunks: {
       gzipBytes: 90_000,
-      mainGzipBytes: MAIN_GZIP_BASELINE,
+      mainGzipBytes: 250_000,
       files: ["assets/terminal-pane-a.js"],
     },
+    isolation: { leaks: [], unseen: [] },
     ...overrides,
   };
 }
@@ -89,12 +86,10 @@ describe("S41 and S18 terminal gates", () => {
     assert.equal(failing({ chunks }).length, 1);
   });
 
-  it("a main bundle that grew by more than half a KiB fails, half a KiB passes", () => {
-    const grown = { ...measured().chunks, mainGzipBytes: MAIN_GZIP_BASELINE + 513 };
-    const allowed = { ...measured().chunks, mainGzipBytes: MAIN_GZIP_BASELINE + 512 };
+  it("a terminal string in the first load fails, however large the entry is", () => {
+    const isolation = { leaks: [{ file: "assets/index-a.js", marker: "A program" }], unseen: [] };
 
-    assert.equal(failing({ chunks: grown }).length, 1);
-    assert.deepEqual(failing({ chunks: allowed }), []);
+    assert.equal(failing({ isolation }).length, 1);
   });
 });
 
