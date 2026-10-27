@@ -6,9 +6,10 @@ use std::path::PathBuf;
 
 use support::accounts::{added, pick_account, say as say_on, start as start_accounts};
 use support::bookmark::block_id;
-use support::flow::create_conversation;
+use support::flow::{create_conversation, send_new, wait_status};
 use support::handoff::{pick, say, start};
 use support::rewind::{fork, rewind, shown};
+use zenro_contract::command::CommandStatus;
 use zenro_contract::ids::{CommandId, ConversationId};
 
 #[tokio::test]
@@ -77,7 +78,9 @@ async fn a_fork_reads_the_history_of_the_account_the_turn_ran_on() {
             .status,
         200
     );
-    say_on(&client, chat, "on work").await;
+    let first = send_new(&client, chat, "on work").await;
+
+    wait_status(&client, chat, first, CommandStatus::Completed).await;
     assert_eq!(
         pick_account(&client, chat, "claude", personal["account_id"].as_str())
             .await
@@ -86,10 +89,15 @@ async fn a_fork_reads_the_history_of_the_account_the_turn_ran_on() {
     );
     say_on(&client, chat, "on personal").await;
 
-    let copy = support::accounts::fork_first_turn(&client, chat).await;
+    let copy = ConversationId::new_v7();
+
+    assert_eq!(
+        fork(&client, chat, copy, &block_id(first)).await.status,
+        201
+    );
     let asked = world.claude.cuts.tails();
 
-    assert_ne!(copy, chat);
+    assert_eq!(asked[0].run_id, world.claude.starts()[0].run_id);
     assert_eq!(asked.len(), 1);
     assert_eq!(
         asked[0].config_dir,
