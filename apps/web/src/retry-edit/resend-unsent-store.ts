@@ -1,7 +1,7 @@
 import type { RewindRequest } from "../contract/rewind-contract.ts";
 import { keysWithPrefix } from "../send/keys-with-prefix.ts";
 import type { StorageLike } from "../send/send-record.ts";
-import { upgradeLegacy } from "./resend-unsent-legacy.ts";
+import { LEGACY_ID, upgradeLegacy } from "./resend-unsent-legacy.ts";
 import {
   decodeRecord,
   encodeRecord,
@@ -18,7 +18,6 @@ export type UnsentHold =
 export type Shown = { sendId: string; text: string | null };
 
 const PREFIX = "zenro.resend-unsent:";
-const LEGACY_ID = "legacy";
 
 function keptSendId(
   earlier: UnsentRecord | null,
@@ -46,7 +45,9 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
   const reasons = new Map<string, string>();
   const memory = new Map<string, string>();
   const listeners = new Map<string, Set<() => void>>();
-  const cache = new Map<string, { sig: string; list: readonly Unsent[] }>();
+  const versions = new Map<string, number>();
+  const cache = new Map<string, { version: number; list: readonly Unsent[] }>();
+  const upgraded = new Set<string>();
   const legacySeen = new Map<string, UnsentRecord>();
 
   function rawAt(key: string): string | null {
@@ -66,8 +67,22 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
     return [...new Set([...stored, ...held])].toSorted();
   }
 
+  function versionOf(chat: string): number {
+    return versions.get(chat) ?? 0;
+  }
+
   function list(chat: string): readonly Unsent[] {
-    upgradeLegacy({ storage, memory, seen: legacySeen }, chat, keyOf(chat, LEGACY_ID));
+    if (!upgraded.has(chat)) {
+      upgraded.add(chat);
+      upgradeLegacy({ storage, memory, seen: legacySeen }, chat, keyOf(chat, LEGACY_ID));
+      versions.set(chat, versionOf(chat) + 1);
+    }
+
+    const hit = cache.get(chat);
+
+    if (hit?.version === versionOf(chat)) {
+      return hit.list;
+    }
 
     const found: Unsent[] = [];
 
@@ -80,19 +95,14 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       }
     }
 
-    const sig = JSON.stringify(found);
-    const hit = cache.get(chat);
-
-    if (hit?.sig === sig) {
-      return hit.list;
-    }
-
-    cache.set(chat, { sig, list: found });
+    cache.set(chat, { version: versionOf(chat), list: found });
 
     return found;
   }
 
   function notify(chat: string): void {
+    versions.set(chat, versionOf(chat) + 1);
+
     for (const listener of listeners.get(chat) ?? []) {
       listener();
     }
@@ -156,6 +166,14 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       }
 
       notify(chat);
+    },
+    /* another tab wrote storage: every chat reads again */
+    refreshAll(): void {
+      upgraded.clear();
+
+      for (const chat of new Set([...cache.keys(), ...listeners.keys()])) {
+        notify(chat);
+      }
     },
     subscribe(chat: string, listener: () => void): () => void {
       const set = listeners.get(chat) ?? new Set();

@@ -15,6 +15,10 @@ const page = pageStorage();
 
 export const resendUnsent = createUnsentStore(page.storage, page.durable);
 
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", () => resendUnsent.refreshAll());
+}
+
 export function useUnsent(conversationId: string): readonly Unsent[] {
   return useSyncExternalStore(
     (listener) => resendUnsent.subscribe(conversationId, listener),
