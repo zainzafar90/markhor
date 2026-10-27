@@ -86,7 +86,10 @@ fn with_tools_on_codex_is_told_to_keep_the_token_out_of_the_commands_it_runs() {
     let rule = "shell_environment_policy.exclude=[\"ZENRO_MCP_TOKEN\"]".to_owned();
 
     assert!(on.contains(&rule), "{on:?}");
-    assert!(!off.iter().any(|arg| arg.contains("shell_environment_policy")));
+    assert!(
+        !off.iter()
+            .any(|arg| arg.contains("shell_environment_policy"))
+    );
 }
 
 #[test]
