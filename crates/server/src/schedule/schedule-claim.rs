@@ -12,7 +12,7 @@ use crate::schedule::task_row::{TaskRow, find_task};
 use crate::schedule::verdict::{Verdict, insert_run, verdict_for};
 
 /* clicks in one second that can each hold a run */
-const MANUAL_SLOTS: u32 = 120;
+const MANUAL_SLOTS: usize = 120;
 
 #[derive(Clone)]
 pub struct Claim {
@@ -144,17 +144,13 @@ pub fn claim_manual(
     }
 
     let verdict = verdict_for(conn, &task, now)?;
-    let mut due = now;
-
     /* the second is taken by a timer or another click: take the next */
-    for _ in 0..MANUAL_SLOTS {
+    for due in (now..).take(MANUAL_SLOTS) {
         let verdict = verdict.clone();
 
         if let Some(claim) = finish_claim(conn, &task, due, now, verdict, Some(operation))? {
             return Ok(claim);
         }
-
-        due += 1;
     }
 
     Err(OpError::Persistence(
