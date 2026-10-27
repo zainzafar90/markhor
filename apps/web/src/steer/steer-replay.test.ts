@@ -31,13 +31,18 @@ function fresh(commandId: string, text: string) {
   };
 }
 
+function keeping(back: string[]): (text: string) => boolean {
+  return (text) => back.push(text) > 0;
+}
+
 async function steer(
   storage: ReturnType<typeof memoryStorage>,
   api: Pick<ScriptedApi, "submitCommand">,
   record: ReturnType<typeof fresh> | null,
+  restore: (text: string) => boolean = () => false,
 ): Promise<ComposerSteerResult> {
   const clock = manualClock();
-  const deps = { api, clock, storage, onUnauthorized: () => undefined };
+  const deps = { api, clock, storage, restore, onUnauthorized: () => undefined };
   const pending = steerFromComposer(deps, ENVIRONMENT, CONVERSATION, record);
 
   for (let step = 0; step < 8; step += 1) {
@@ -87,6 +92,54 @@ test("a definitive refusal releases the saved steer", async () => {
   const api = scriptedApi([() => rejected(409, "run_mismatch")]);
 
   assert.equal((await steer(storage, api, fresh(FIRST, "late"))).kind, "mismatch");
+  assert.equal(storage.items.size, 0);
+});
+
+test("an older steer ended by mismatch goes back in the box, not into the void", async () => {
+  const storage = memoryStorage();
+  const back: string[] = [];
+
+  await steer(storage, scriptedApi([]), fresh(FIRST, "original"));
+
+  const api = scriptedApi([() => rejected(409, "run_mismatch")]);
+  const outcome = await steer(storage, api, fresh(SECOND, "new draft"), keeping(back));
+
+  assert.equal(outcome.kind, "mismatch");
+  assert.deepEqual(back, ["original"]);
+  assert.equal(api.calls[0]?.command_id, FIRST);
+  assert.equal(storage.items.size, 0);
+});
+
+test("an older steer stays saved when it cannot be put back", async () => {
+  const storage = memoryStorage();
+
+  await steer(storage, scriptedApi([]), fresh(FIRST, "original"));
+
+  const api = scriptedApi([() => rejected(409, "run_mismatch")]);
+  const outcome = await steer(storage, api, fresh(SECOND, "new draft"), () => {
+    throw new Error("draft locked");
+  });
+
+  assert.equal(outcome.kind, "unsaved");
+  assert.ok(outcome.kind === "unsaved" && outcome.message.includes("original"));
+  assert.equal(storage.items.size, 1);
+});
+
+test("a fresh steer whose draft was replaced meanwhile still goes back in the box", async () => {
+  const [back, storage] = [[] as string[], memoryStorage()];
+  const api = scriptedApi([() => rejected(409, "run_mismatch")]);
+  const outcome = await steer(storage, api, fresh(FIRST, "late"), keeping(back));
+
+  assert.deepEqual(back, ["late"]);
+  assert.ok(outcome.kind === "mismatch" && outcome.message.startsWith("Your steer is back"));
+  assert.equal(storage.items.size, 0);
+});
+
+test("a refused steer the box still holds keeps its own message and is released", async () => {
+  const [api, storage] = [scriptedApi([() => rejected(422, "unsupported")]), memoryStorage()];
+  const outcome = await steer(storage, api, fresh(FIRST, "late"), () => false);
+
+  assert.ok(outcome.kind === "refused" && outcome.message.startsWith("The agent cannot"));
   assert.equal(storage.items.size, 0);
 });
 

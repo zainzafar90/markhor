@@ -44,9 +44,15 @@ impl Event {
     }
 }
 
-/* the text is JSON, so it cannot break out of the call */
-pub fn page_call(event: &Event) -> Result<String, serde_json::Error> {
-    let json = serde_json::to_string(event)?;
+/* the text is JSON, so it cannot break out of the call; `take` lets the page drop strays */
+pub fn page_call(event: &Event, take: u64) -> Result<String, serde_json::Error> {
+    let mut message = serde_json::to_value(event)?;
+
+    if let Some(fields) = message.as_object_mut() {
+        fields.insert("take".to_owned(), take.into());
+    }
+
+    let json = serde_json::to_string(&message)?;
 
     Ok(format!("window.__zenroShell?.dictationEvent({json})"))
 }
@@ -55,8 +61,10 @@ pub fn page_call(event: &Event) -> Result<String, serde_json::Error> {
 mod tests {
     use super::*;
 
+    const TAKE: u64 = 4;
+
     fn call(event: &Event) -> String {
-        page_call(event).unwrap_or_default()
+        page_call(event, TAKE).unwrap_or_default()
     }
 
     #[test]
@@ -67,7 +75,7 @@ mod tests {
 
         assert_eq!(
             said,
-            r#"window.__zenroShell?.dictationEvent({"kind":"partial","text":"say \"hi\"\n"})"#
+            r#"window.__zenroShell?.dictationEvent({"kind":"partial","take":4,"text":"say \"hi\"\n"})"#
         );
     }
 
@@ -98,7 +106,7 @@ mod tests {
     fn listening_and_levels_carry_no_text() {
         assert_eq!(
             call(&Event::Listening),
-            r#"window.__zenroShell?.dictationEvent({"kind":"listening"})"#
+            r#"window.__zenroShell?.dictationEvent({"kind":"listening","take":4})"#
         );
         assert!(call(&Event::Level { level: 0.5 }).contains(r#""level":0.5"#));
     }
