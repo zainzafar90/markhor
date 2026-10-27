@@ -7,6 +7,7 @@ use tokio::sync::watch;
 use tokio::time::{Instant, sleep_until};
 use zenro_contract::ids::{ConversationId, Seq};
 
+use crate::mcp::attach::require_tools_on;
 use crate::mcp::child_output::marked;
 use crate::mcp::child_turn::{ChildTurn, child_turn, final_text};
 use crate::mcp::children::require_own_child;
@@ -73,6 +74,7 @@ async fn news(
     seen: &mut Seq,
 ) -> McpResult<bool> {
     let mut shutdown = app.shutdown.clone();
+    let mut switched_off = app.mcp.watch_switch_off();
     let earliest = Instant::now() + RECHECK;
 
     loop {
@@ -83,6 +85,7 @@ async fn news(
                 }
             }
             () = sleep_until(deadline) => return Ok(false),
+            _ = switched_off.changed() => return Ok(true),
             _ = shutdown.wait_for(|stop| *stop) => {
                 return Err(McpFailure::Failed("Zenro is stopping".to_owned()));
             }
@@ -122,6 +125,7 @@ async fn look(app: &App, scope: McpScope, chat: ConversationId) -> McpResult<Chi
     Ok(app
         .store
         .read(move |conn| {
+            require_tools_on(conn, scope)?;
             require_own_child(conn, parent, chat)?;
 
             child_turn(conn, chat)

@@ -6,6 +6,7 @@ use zenro_contract::schedule_task::{
 };
 use zenro_contract::write::ConversationMode;
 
+use crate::mcp::attach::require_tools_on;
 use crate::mcp::children::{MAX_TASKS_PER_DAY, made_today, record_creation};
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::ids::task_id;
@@ -78,6 +79,8 @@ pub async fn schedule_task(app: &App, scope: McpScope, args: Value) -> McpResult
     let (view, replayed) = app
         .store
         .write(move |tx| {
+            require_tools_on(tx, scope)?;
+
             if find_task(tx, id)?.is_none()
                 && made_today(tx, parent, "task", now)? >= MAX_TASKS_PER_DAY
             {

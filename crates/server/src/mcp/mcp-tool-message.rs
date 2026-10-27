@@ -6,6 +6,7 @@ use zenro_contract::ids::CommandId;
 use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::wake;
+use crate::mcp::attach::require_tools_on;
 use crate::mcp::child_turn::active_run;
 use crate::mcp::children::{require_own_child, require_within_ceiling};
 use crate::mcp::failure::McpResult;
@@ -50,6 +51,7 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
         .store
         .write_then(
             move |tx| {
+                require_tools_on(tx, scope)?;
                 require_own_child(tx, parent, chat)?;
                 require_within_ceiling(tx, parent, chat)?;
 
@@ -81,6 +83,7 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
     app.store
         .write_then(
             move |tx| {
+                require_tools_on(tx, scope)?;
                 require_own_child(tx, parent, chat)?;
 
                 let run = active_run(tx, chat)?
