@@ -68,10 +68,10 @@ export function useFanOutSend(session: AppSession, conversationId: string): FanO
   return {
     state,
     begin(body, onSent) {
-      try {
-        savePending(session.storage, conversationId, body);
-      } catch (failure) {
-        console.error("zenro: could not save the compare send before posting", failure);
+      const kept = savePending(session.storage, conversationId, body);
+
+      if (kept.kind === "failed") {
+        console.error("zenro: could not save the compare send before posting", kept.error);
         setState({ kind: "failed", message: UNSAVED, retryable: false });
         return;
       }
