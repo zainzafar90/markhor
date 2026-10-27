@@ -67,12 +67,21 @@ test("the moves column lists history, settings, marks, attachments with size, an
 
   assert.deepEqual(lines, [
     "42 messages and replies in 6 turns",
-    "Title, model (opus), effort, permission mode and sub-agent setting",
+    "Title, model (opus), effort, permission mode (Ask) and sub-agent setting",
     "1 bookmark, pins and snooze",
     "The to-do snapshot",
     "1 attachment, 2 KB in all",
     "1 queued message, paused on arrival",
   ]);
+});
+
+test("a Full access chat says so, and that nothing asks on the target", () => {
+  const lines = movesLines({ ...readyPreview(), permission_mode: "full_access" });
+
+  assert.equal(
+    lines[1],
+    "Title, model (opus), effort, permission mode (Full access, so nothing asks on mac) and sub-agent setting",
+  );
 });
 
 test("the stays column names the session, checkpoints, folder and terminals", () => {
