@@ -85,7 +85,9 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
                                 AND j.run_id = d.run_id
                               ORDER BY j.seq DESC LIMIT 1),
                              d.recovery_session_id),
-                    d.dispatched_at, d.resume, d.account_id
+                    d.dispatched_at, d.resume, d.account_id,
+                    EXISTS (SELECT 1 FROM journal j WHERE j.command_id = d.command_id
+                            AND j.type = 'run.started' AND j.run_id = d.run_id)
              FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
              LEFT JOIN run_inputs i ON i.run_id = d.run_id
              LEFT JOIN command_states q ON q.command_id = d.command_id
@@ -100,12 +102,13 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
                     row.get::<_, String>(4)?,
                     row.get::<_, bool>(5)?,
                     row.get::<_, Option<String>>(6)?,
+                    row.get::<_, bool>(7)?,
                 ))
             },
         )
         .optional()?;
 
-    let Some((harness, cwd, prompt, session, dispatched_at, resume, account)) = row else {
+    let Some((harness, cwd, prompt, session, dispatched_at, resume, account, started)) = row else {
         return Ok(Loaded::NoDispatch);
     };
     let Some(session) = session else {
@@ -128,6 +131,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
             prompt,
             dispatched_at,
             resume,
+            started,
             shown_text: shown_text(conn, scope)?,
             config_dir,
         },
