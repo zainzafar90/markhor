@@ -5,6 +5,7 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer_inbox::{BeginInbox, InboxState, InboxStatus, StageBlocks};
 
 use crate::op_error::OpError;
+const APPLY_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 use crate::server_app::App;
 use crate::transfer::files::{FileName, staged_path, write_at};
 use crate::transfer::inbox::{Inbox, read_inbox, set_state, status_of};
@@ -93,8 +94,13 @@ pub async fn staged_size(path: &Path) -> Result<u64, OpError> {
         .map_err(|error| OpError::Persistence(format!("staged file: {error}")))
 }
 
-/* the patch lands in the new worktree, or the move fails cleanly */
-pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
+enum Take {
+    Done(InboxStatus),
+    Staged(Box<Inbox>),
+}
+
+/* an inbox still waiting for data, or the status of one that no longer is */
+async fn take_staged(app: &App, tid: TransferId) -> Result<Take, OpError> {
     let env = app.environment_id();
     let inbox = app
         .store
@@ -104,17 +110,41 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
 
     match inbox.state {
         InboxState::Applied | InboxState::Committed => {
-            return app.store.read(move |conn| status_of(conn, env, tid)).await;
-        }
-        InboxState::Staged => {}
-        _ => {
-            return Err(OpError::rejected(
-                ErrorCode::TransferIdConflict,
-                "this move no longer takes data",
-            ));
-        }
-    }
+            let status = app
+                .store
+                .read(move |conn| status_of(conn, env, tid))
+                .await?;
 
+            Ok(Take::Done(status))
+        }
+        InboxState::Staged => Ok(Take::Staged(Box::new(inbox))),
+        _ => Err(OpError::rejected(
+            ErrorCode::TransferIdConflict,
+            "this move no longer takes data",
+        )),
+    }
+}
+
+/* the patch lands in the new worktree, or the move fails cleanly */
+pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
+    let env = app.environment_id();
+    let Take::Staged(first) = take_staged(app, tid).await? else {
+        return take_done(app, tid).await;
+    };
+
+    /* one apply at a time: a second waits here, then finds the inbox applied */
+    let _held = match &first.folder {
+        Some(folder) => Some(
+            app.folder_locks
+                .acquire_or_busy(&folder.path, APPLY_WAIT)
+                .await?,
+        ),
+        None => None,
+    };
+    let inbox = match take_staged(app, tid).await? {
+        Take::Staged(inbox) => *inbox,
+        Take::Done(status) => return Ok(status),
+    };
     let begin = inbox
         .begin
         .ok_or_else(|| OpError::not_found("this move has not begun here"))?;
@@ -135,9 +165,20 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
 
     app.store
         .write(move |tx| {
-            set_state(tx, tid, &[InboxState::Staged], InboxState::Applied)?;
+            if !set_state(tx, tid, &[InboxState::Staged], InboxState::Applied)? {
+                return Err(OpError::rejected(
+                    ErrorCode::TransferIdConflict,
+                    "this move was settled by another request",
+                ));
+            }
 
             status_of(tx, env, tid)
         })
         .await
+}
+
+async fn take_done(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
+    let env = app.environment_id();
+
+    app.store.read(move |conn| status_of(conn, env, tid)).await
 }
