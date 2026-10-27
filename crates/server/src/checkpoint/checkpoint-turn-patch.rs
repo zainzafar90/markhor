@@ -4,7 +4,7 @@ use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::turn_diff::{TurnPatchReply, TurnUntil};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
-use crate::checkpoint::scratch::kept_objects;
+use crate::checkpoint::scratch::{Pin, kept_objects};
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::turn_span::{SpanEnd, load_span};
@@ -62,16 +62,18 @@ async fn end_tree(
     end: &SpanEnd,
     tree: Option<String>,
     deadline: Deadline,
-) -> Result<(String, GitEnv), OpError> {
+) -> Result<(String, GitEnv, Option<Pin>), OpError> {
     match (end, tree) {
-        (SpanEnd::Tree { tree, .. }, None) => Ok((tree.clone(), GitEnv::bare(store.dir()))),
+        (SpanEnd::Tree { tree, .. }, None) => Ok((tree.clone(), GitEnv::bare(store.dir()), None)),
         (SpanEnd::Now, Some(tree)) => {
             for objects in kept_objects(store, chat) {
+                /* the snapshot stays while this patch reads it */
+                let pin = objects.parent().map(Pin::of);
                 let env = GitEnv::bare(store.dir()).with_objects(objects);
                 let out = env.run(&["cat-file", "-t", &tree], None, deadline).await?;
 
                 if out.success && out.stdout.trim_ascii() == b"tree" {
-                    return Ok((tree, env));
+                    return Ok((tree, env, pin));
                 }
             }
 
@@ -136,7 +138,7 @@ impl Checkpoints {
         let store = ProjectStore::new(&self.inner.root, span.project);
         let _store = self.store_lock(&store).read_owned().await;
         let deadline = Deadline::after(PATCH_BUDGET);
-        let (to, env) = end_tree(&store, chat, &span.end, ask.tree.clone(), deadline).await?;
+        let (to, env, _pin) = end_tree(&store, chat, &span.end, ask.tree.clone(), deadline).await?;
         let section = file_section(&env, &span.from_tree, &to, &ask)
             .await?
             .ok_or_else(|| OpError::not_found("that file is not in this diff"))?;
