@@ -96,8 +96,8 @@ impl Prompt<'_> {
 
         match (kind, now) {
             (Some("current_mode_update"), Some(now)) if now != wanted => {
-                Some(TurnEnd::failed(format!(
-                    "{} switched itself to mode {now}, outside the permission setting; the turn was stopped.",
+                Some(TurnEnd::unknown(format!(
+                    "{} switched itself to mode {now}, outside the permission setting; the turn was stopped and its work may have run.",
                     self.label
                 )))
             }

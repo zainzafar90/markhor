@@ -84,7 +84,7 @@ pub async fn apply_mode(
 
     match mode_plan((spec, caps.agent_name.as_deref()), ceiling, modes.as_ref()) {
         ModePlan::Free => Ok(None),
-        ModePlan::Hold(mode) => Ok(Some(mode)),
+        ModePlan::Hold(mode) => unchanged(conn, spec, mode),
         ModePlan::Refuse(why) => Err(why),
         ModePlan::Switch(mode) => {
             let params = json!({ "sessionId": opened.session_id, "modeId": mode });
@@ -94,14 +94,21 @@ pub async fn apply_mode(
                 .await
                 .map_err(|error| describe("session/set_mode", &error))?;
 
-            match conn.watch.take_mode() {
-                Some(seen) if seen != mode => Err(format!(
-                    "{} moved itself to mode {seen} while it was set; the turn was not started.",
-                    spec.label
-                )),
-                _ => Ok(Some(mode)),
-            }
+            unchanged(conn, spec, mode)
         }
+    }
+}
+
+/* the last check before the prompt: no update since may have left the mode */
+fn unchanged(conn: &mut Conn, spec: &AcpAgentSpec, mode: String) -> Result<Option<String>, String> {
+    conn.drain_notes();
+
+    match conn.watch.take_mode() {
+        Some(seen) if seen != mode => Err(format!(
+            "{} moved itself to mode {seen} before the turn started; nothing was sent.",
+            spec.label
+        )),
+        _ => Ok(Some(mode)),
     }
 }
 

@@ -12,7 +12,8 @@ pub struct Watch {
 }
 
 impl Watch {
-    pub fn note(&mut self, method: &str, params: &Value) {
+    /* true when it was a mode update: that one is consumed here */
+    pub fn note(&mut self, method: &str, params: &Value) -> bool {
         let update = params.get("update").unwrap_or(&Value::Null);
         let kind = update.get("sessionUpdate").and_then(Value::as_str);
 
@@ -21,12 +22,18 @@ impl Watch {
                 .get("currentModeId")
                 .and_then(Value::as_str)
                 .map(str::to_owned);
+
+            return true;
         }
+
+        false
     }
 
     pub fn read_ahead(&mut self, message: Incoming) {
-        if let Incoming::Notification { method, params } = &message {
-            self.note(method, params);
+        if let Incoming::Notification { method, params } = &message
+            && self.note(method, params)
+        {
+            return;
         }
 
         self.ahead.push_back(message);
@@ -44,3 +51,7 @@ impl Watch {
         self.seen_mode.take()
     }
 }
+
+#[cfg(test)]
+#[path = "acp-watch-tests.rs"]
+mod tests;
