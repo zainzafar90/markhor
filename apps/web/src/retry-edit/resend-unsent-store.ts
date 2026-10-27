@@ -1,5 +1,6 @@
 import type { RewindRequest } from "../contract/rewind-contract.ts";
 import type { StorageLike } from "../send/send-record.ts";
+import { createSubscribers, type Subscribers } from "../state/store-subscribers.ts";
 import { LEGACY_ID, upgradeLegacy } from "./resend-unsent-legacy.ts";
 import {
   encodeRecord,
@@ -41,7 +42,7 @@ function keyOf(chat: string, id: string): string {
 export function createUnsentStore(storage: StorageLike, durable: boolean = true) {
   const reasons = new Map<string, string>();
   const memory = new Map<string, string>();
-  const listeners = new Map<string, Set<() => void>>();
+  const channels = new Map<string, Subscribers>();
   const versions = new Map<string, number>();
   const cache = new Map<string, { version: number; list: readonly Unsent[] }>();
   const upgraded = new Set<string>();
@@ -100,9 +101,7 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
   function notify(chat: string): void {
     versions.set(chat, versionOf(chat) + 1);
 
-    for (const listener of listeners.get(chat) ?? []) {
-      listener();
-    }
+    channels.get(chat)?.notify();
   }
 
   function write(chat: string, record: UnsentRecord): UnsentHold {
@@ -168,19 +167,16 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
     refreshAll(): void {
       upgraded.clear();
 
-      for (const chat of new Set([...cache.keys(), ...listeners.keys()])) {
+      for (const chat of new Set([...cache.keys(), ...channels.keys()])) {
         notify(chat);
       }
     },
     subscribe(chat: string, listener: () => void): () => void {
-      const set = listeners.get(chat) ?? new Set();
+      const channel = channels.get(chat) ?? createSubscribers();
 
-      set.add(listener);
-      listeners.set(chat, set);
+      channels.set(chat, channel);
 
-      return () => {
-        set.delete(listener);
-      };
+      return channel.subscribe(listener);
     },
   };
 }
