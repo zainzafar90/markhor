@@ -2,8 +2,7 @@
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
 # error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500).
-# busy ({session, polls} for /api/session/active; active "fail": 500), reply_delay (ask replies),
-# reply_failure (ask replies answer 500 and settle nothing).
+# busy ({session, polls} for /api/session/active; active "fail": 500), reply_delay (ask replies), reply_failure (500).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
 import base64
@@ -11,8 +10,7 @@ import json
 import os
 import signal as sig
 import subprocess
-import sys
-import threading
+import sys, threading
 import time
 from http.server import ThreadingHTTPServer
 from urllib.parse import unquote
@@ -180,8 +178,7 @@ class Handler(JsonHandler):
             return self.reply(200, {"data": held(session, tail[0])})
         if asks and len(tail) in (2, 3) and method != "GET":
             time.sleep(conf.get("reply_delay", 0))
-            if conf.get("reply_failure"):
-                return self.reply(500, {"name": "UnknownError"})
+            if conf.get("reply_failure"): return self.reply(500, {"name": "UnknownError"})  # settles nothing
             settle(session, tail[0], tail[1])
             note("order", f"{tail[0]}\n")
             return self.reply(204, None)
