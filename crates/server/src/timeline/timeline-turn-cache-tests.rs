@@ -15,7 +15,7 @@ fn held(cache: &TurnCache, chat: ConversationId) -> Option<Vec<Turn>> {
 fn filled(cache: &TurnCache, ordinals: &[u64]) -> ConversationId {
     let id = chat();
 
-    assert!(cache.fill(id, turns(ordinals), cache.epoch()));
+    assert!(cache.fill(id, turns(ordinals), cache.epoch(id)));
 
     id
 }
@@ -41,12 +41,28 @@ fn the_oldest_opened_chat_goes_first_at_the_cap() {
 fn a_fill_from_before_a_change_is_refused() {
     let cache = TurnCache::default();
     let id = chat();
-    let started = cache.epoch();
+    let started = cache.epoch(id);
 
-    cache.apply(&[TurnChange::Dropped(chat())]);
+    cache.apply(&[TurnChange::Dropped(id)]);
 
     assert!(!cache.fill(id, turns(&[1, 3]), started));
     assert!(!cache.holds(id));
+}
+
+#[test]
+fn a_change_to_another_chat_does_not_refuse_a_fill() {
+    let cache = TurnCache::default();
+    let id = chat();
+    let started = cache.epoch(id);
+    let other = (0..)
+        .map(|_| chat())
+        .find(|other| stripe(*other) != stripe(id))
+        .unwrap();
+
+    cache.apply(&[TurnChange::Appended(other, 1)]);
+
+    assert!(cache.fill(id, turns(&[1, 3]), started));
+    assert!(cache.holds(id));
 }
 
 #[test]

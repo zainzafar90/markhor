@@ -42,7 +42,7 @@ pub fn reconcile_session(config_root: Option<&Path>, request: &ReconcileRequest)
 
     let path = match find_session_file(root, &request.native_session_id.0) {
         Ok(Some(path)) => path,
-        Ok(None) if request.resume || request.started => {
+        Ok(None) if request.history_expected() => {
             return unknown("Claude's history file for this session is missing");
         }
         Ok(None) => {

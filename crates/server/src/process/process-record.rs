@@ -1,6 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::ids::RunId;
 
+use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
@@ -14,10 +15,14 @@ pub struct OwnedProcess {
 /* only while the run is unfinished */
 pub fn record_process(conn: &Connection, owned: &OwnedProcess) -> Result<bool, OpError> {
     let recorded = conn.execute(
-        "INSERT INTO run_processes (run_id, process_group, start_marker)
+        concat!(
+            "INSERT INTO run_processes (run_id, process_group, start_marker)
          SELECT ?1, ?2, ?3 FROM command_states
-         WHERE run_id = ?1 AND status IN ('dispatching', 'running')
-         ON CONFLICT(run_id) DO NOTHING",
+         WHERE run_id = ?1 AND status IN ",
+            active_statuses!(),
+            "
+         ON CONFLICT(run_id) DO NOTHING"
+        ),
         params![
             owned.run_id.to_string(),
             owned.process_group,
@@ -30,11 +35,15 @@ pub fn record_process(conn: &Connection, owned: &OwnedProcess) -> Result<bool, O
 
 pub fn replace_process(conn: &Connection, owned: &OwnedProcess) -> Result<bool, OpError> {
     let recorded = conn.execute(
-        "INSERT INTO run_processes (run_id, process_group, start_marker)
+        concat!(
+            "INSERT INTO run_processes (run_id, process_group, start_marker)
          SELECT ?1, ?2, ?3 FROM command_states
-         WHERE run_id = ?1 AND status IN ('dispatching', 'running')
+         WHERE run_id = ?1 AND status IN ",
+            active_statuses!(),
+            "
          ON CONFLICT(run_id) DO UPDATE SET process_group = excluded.process_group,
-             start_marker = excluded.start_marker",
+             start_marker = excluded.start_marker"
+        ),
         params![
             owned.run_id.to_string(),
             owned.process_group,
@@ -71,11 +80,13 @@ pub fn clear_process(conn: &Connection, run_id: RunId) -> Result<(), OpError> {
 }
 
 pub fn unfinished_processes(conn: &Connection) -> Result<Vec<OwnedProcess>, OpError> {
-    let mut statement = conn.prepare(
+    let mut statement = conn.prepare(concat!(
         "SELECT p.run_id, p.process_group, p.start_marker FROM run_processes p
          JOIN command_states s ON s.run_id = p.run_id
-         WHERE s.status IN ('dispatching', 'running') ORDER BY p.run_id",
-    )?;
+         WHERE s.status IN ",
+        active_statuses!(),
+        " ORDER BY p.run_id"
+    ))?;
     let rows = statement.query_map([], |row| {
         Ok((
             row.get::<_, String>(0)?,

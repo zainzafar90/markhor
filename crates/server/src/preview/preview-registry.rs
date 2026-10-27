@@ -8,6 +8,7 @@ use zenro_contract::ids::ConversationId;
 use zenro_contract::preview::{GatewayState, MAX_SLOTS, PreviewServer, PreviewSlot, SlotState};
 
 use crate::preview::access::{AccessError, Grant};
+use crate::preview::listener_check::{Reader, system_reader};
 use crate::preview::registry_types::{Entry, Inner, Issued, TicketError};
 use crate::preview::scan::{Located, Scanner};
 use crate::preview::slot::Limits;
@@ -24,6 +25,16 @@ impl Previews {
         limits: Limits,
         shutdown: watch::Receiver<bool>,
     ) -> Self {
+        Self::reading(host, data_dir, limits, shutdown, system_reader)
+    }
+
+    pub(super) fn reading(
+        host: Option<IpAddr>,
+        data_dir: PathBuf,
+        limits: Limits,
+        shutdown: watch::Receiver<bool>,
+        reader: Reader,
+    ) -> Self {
         let table = (0..MAX_SLOTS).map(|_| None).collect();
         let previews = Self {
             inner: Arc::new(Inner {
@@ -31,6 +42,7 @@ impl Previews {
                 data_dir,
                 limits,
                 scanner: Scanner::default(),
+                reader,
                 table: Mutex::new(table),
                 server_port: OnceLock::new(),
                 sweeping: AtomicBool::new(false),

@@ -4,10 +4,11 @@ mod support;
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use support::mcp::McpWorld;
 use support::mcp_chats::{create_in, lead_in, summary};
+use support::until::until;
 use support::workspace::home;
 use zenro_contract::harness::Harness;
 
@@ -25,12 +26,12 @@ fn hold_worktree_add(repo: &Path, marks: &Path) {
 }
 
 async fn released_once_started(marks: &Path) {
-    let deadline = Instant::now() + Duration::from_secs(10);
-
-    while !marks.join("started").exists() {
-        assert!(Instant::now() < deadline, "the worktree was never made");
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
+    until(
+        Duration::from_secs(10),
+        "the worktree was never made",
+        || marks.join("started").exists(),
+    )
+    .await;
 }
 
 #[tokio::test]

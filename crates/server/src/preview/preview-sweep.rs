@@ -1,5 +1,4 @@
 use std::collections::HashSet;
-use std::future::Future;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -7,9 +6,8 @@ use std::time::{Duration, Instant};
 use crate::access::device_store::list_devices;
 use crate::preview::registry::{Previews, retire};
 use crate::preview::registry_types::Entry;
-use crate::preview::scan_parse::SocketRow;
 use crate::preview::slot::SlotShared;
-use crate::preview::sweep_ports::{holds, listening_of, still_running};
+use crate::preview::sweep_ports::still_running;
 
 pub const SWEEP_EVERY: Duration = Duration::from_secs(2);
 
@@ -40,17 +38,8 @@ impl Previews {
         });
     }
 
+    /* listeners are verified on the forward path */
     pub async fn sweep(&self) -> bool {
-        self.sweep_with(|pids| async move { listening_of(&pids).await })
-            .await
-    }
-
-    /* sessions are cut first, so a slow listener read never delays a revocation */
-    pub(super) async fn sweep_with<F, Fut>(&self, read: F) -> bool
-    where
-        F: FnOnce(Vec<u32>) -> Fut,
-        Fut: Future<Output = Option<Vec<SocketRow>>>,
-    {
         let watched = self.watched().await;
         let devices = match watched.iter().any(|each| each.shared.access.has_owners()) {
             true => self.known_devices().await,
@@ -61,18 +50,8 @@ impl Previews {
             cut_sessions(&each.shared, devices.as_ref());
         }
 
-        let running: Vec<u32> = watched
-            .iter()
-            .filter(|each| !each.shared.is_stopped())
-            .map(|each| each.pid)
-            .collect();
-        let listening = match running.is_empty() {
-            true => None,
-            false => read(running).await,
-        };
-
         for each in &watched {
-            self.sweep_one(each, listening.as_deref()).await;
+            self.sweep_one(each).await;
         }
 
         let table = self.inner.table.lock().await;
@@ -114,7 +93,7 @@ impl Previews {
         }
     }
 
-    async fn sweep_one(&self, each: &Watched, listening: Option<&[SocketRow]>) {
+    async fn sweep_one(&self, each: &Watched) {
         let shared = &each.shared;
 
         if shared.idle_for() >= shared.limits.idle {
@@ -130,20 +109,6 @@ impl Previews {
         if !still_running(each.pid, &each.started).await {
             tracing::info!(slot = shared.index, "preview upstream process ended");
             shared.mark_stopped();
-
-            return;
-        }
-
-        match listening {
-            Some(rows) if holds(rows, each.pid, shared.upstream) => shared.set_unverified(false),
-            Some(_) => {
-                tracing::info!(
-                    slot = shared.index,
-                    "preview upstream process lost its port"
-                );
-                shared.mark_stopped();
-            }
-            None => shared.set_unverified(true),
         }
     }
 

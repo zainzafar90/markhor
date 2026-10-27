@@ -4,6 +4,8 @@ use std::time::SystemTime;
 use zenro_contract::ids::{ConversationId, ProjectId};
 
 use super::*;
+use crate::checkpoint::scratch_expiry::{WATCHED, watch};
+use crate::sync::poison_lock::lock;
 
 fn store(root: &Path) -> ProjectStore {
     ProjectStore::new(root, ProjectId::new_v7())

@@ -3,6 +3,7 @@ use zenro_contract::ids::{ConversationId, TransferId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer_link::{ChatMove, MoveDirection, MoveStage};
 
+use crate::command::active::active_run;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
@@ -90,12 +91,7 @@ pub fn refuse_if_leaving(conn: &Connection, chat: ConversationId) -> Result<(), 
 }
 
 pub fn has_active_run(conn: &Connection, chat: ConversationId) -> Result<bool, OpError> {
-    Ok(conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM command_states WHERE conversation_id = ?1
-            AND status IN ('dispatching', 'running'))",
-        params![chat.to_string()],
-        |row| row.get(0),
-    )?)
+    Ok(active_run(conn, chat)?.is_some())
 }
 
 /* in the caller's transaction; the same transfer locks again harmlessly */

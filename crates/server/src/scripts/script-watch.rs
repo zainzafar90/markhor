@@ -5,7 +5,7 @@ use tokio::process::Child;
 use tokio::sync::watch;
 use zenro_contract::ids::ScriptRunId;
 
-use crate::process::marker::read_start_marker;
+use crate::process::marker::read_start_marker_async;
 use crate::process::stop::end_group;
 use crate::scripts::output::OutputTail;
 use crate::scripts::process::{Ending, ScriptJob, drain, terminate};
@@ -112,8 +112,7 @@ impl ScriptRunner {
         let Some(group) = group else {
             return;
         };
-        let marker = tokio::task::spawn_blocking(move || read_start_marker(group)).await;
-        let Ok(Ok(Some(marker))) = marker else {
+        let Ok(Some(marker)) = read_start_marker_async(group).await else {
             tracing::warn!(%run_id, group, "script group marker unreadable");
             return;
         };

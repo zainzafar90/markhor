@@ -1,6 +1,7 @@
 use zenro_contract::agent_cli::{ProviderSignIn, SignInState};
 
-use super::{SignIn, label, strip_ansi};
+use super::{SignIn, label};
+use crate::agent_cli::escapes::strip_escapes;
 
 const KINDS: [&str; 3] = ["oauth", "api", "wellknown"];
 
@@ -66,7 +67,7 @@ fn table_providers(text: &str) -> Option<Vec<String>> {
 }
 
 pub fn parse_opencode(text: &str) -> SignIn {
-    let text = strip_ansi(text);
+    let text = strip_escapes(text);
     let Some(providers) = boxed_providers(&text).or_else(|| table_providers(&text)) else {
         return SignIn::unknown();
     };

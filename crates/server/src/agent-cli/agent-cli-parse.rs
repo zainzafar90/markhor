@@ -2,6 +2,8 @@ use serde_json::Value;
 use zenro_contract::agent_cli::{ProviderSignIn, SignInState};
 use zenro_contract::stderr_redact::redact_line;
 
+use crate::agent_cli::escapes::strip_escapes;
+
 const LABEL_CHARS: usize = 80;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,24 +34,6 @@ fn label(text: &str) -> Option<String> {
     (!text.is_empty()).then(|| text.chars().take(LABEL_CHARS).collect())
 }
 
-pub fn strip_ansi(text: &str) -> String {
-    let mut kept = String::with_capacity(text.len());
-    let mut chars = text.chars().peekable();
-
-    while let Some(c) = chars.next() {
-        if c != '\u{1b}' {
-            kept.push(c);
-            continue;
-        }
-
-        if chars.peek() == Some(&'[') {
-            chars.by_ref().find(|c| c.is_ascii_alphabetic());
-        }
-    }
-
-    kept
-}
-
 fn json_object(text: &str) -> Option<Value> {
     let (start, end) = (text.find('{')?, text.rfind('}')?);
 
@@ -77,7 +61,7 @@ pub fn parse_claude(text: &str) -> SignIn {
 
 /* never reads the key line */
 pub fn parse_codex(text: &str) -> SignIn {
-    let text = strip_ansi(text).to_lowercase();
+    let text = strip_escapes(text).to_lowercase();
 
     if text.contains("not logged in") {
         return SignIn::of(SignInState::SignedOut, None);

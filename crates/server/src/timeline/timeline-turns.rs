@@ -56,7 +56,7 @@ pub async fn read_turns(
         return Ok(turns);
     }
 
-    let epoch = cache.epoch();
+    let epoch = cache.epoch(conversation_id);
     let turns = store
         .read(move |conn| {
             ensure_conversation(conn, conversation_id)?;

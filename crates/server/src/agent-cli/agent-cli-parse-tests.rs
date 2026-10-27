@@ -1,8 +1,7 @@
 use zenro_contract::agent_cli::{ProviderSignIn, SignInState};
 
-use super::{
-    SignIn, merge_pi, parse_claude, parse_codex, parse_opencode, parse_pi_provider, strip_ansi,
-};
+use super::{SignIn, merge_pi, parse_claude, parse_codex, parse_opencode, parse_pi_provider};
+use crate::agent_cli::escapes::strip_escapes;
 
 #[test]
 fn claude_logged_in_json_gives_the_email_as_the_label() {
@@ -133,7 +132,7 @@ fn pi_is_signed_in_with_one_ready_provider_and_unknown_when_a_failed_check_could
 
 #[test]
 fn colour_codes_are_removed_before_reading() {
-    assert_eq!(strip_ansi("\u{1b}[32mLogged in\u{1b}[0m"), "Logged in");
+    assert_eq!(strip_escapes("\u{1b}[32mLogged in\u{1b}[0m"), "Logged in");
 }
 
 #[test]

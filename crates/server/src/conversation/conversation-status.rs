@@ -1,3 +1,4 @@
+use crate::command::active::active_statuses;
 use rusqlite::Row;
 use zenro_contract::block::{AttentionKind, ConversationStatus};
 
@@ -55,9 +56,11 @@ pub fn attention_kind(
 }
 
 /* five columns; table aliased c */
-pub const STATUS_COLUMNS: &str =
+pub const STATUS_COLUMNS: &str = concat!(
     "EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
-                AND s.status IN ('dispatching', 'running')),
+                AND s.status IN ",
+    active_statuses!(),
+    "),
         EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
                 AND s.status = 'dispatch_unknown'),
         EXISTS (SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
@@ -65,7 +68,8 @@ pub const STATUS_COLUMNS: &str =
         EXISTS (SELECT 1 FROM approvals a WHERE a.conversation_id = c.conversation_id
                 AND a.status = 'pending'),
         EXISTS (SELECT 1 FROM questions q WHERE q.conversation_id = c.conversation_id
-                AND q.status = 'pending')";
+                AND q.status = 'pending')"
+);
 
 pub struct StatusColumns {
     pub running: bool,

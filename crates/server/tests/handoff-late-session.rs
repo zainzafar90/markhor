@@ -2,20 +2,19 @@
 
 mod support;
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use zenro_adapter_fake::Script;
 use zenro_contract::adapter::TurnEndStatus;
 use zenro_contract::block::{ConversationList, ConversationStatus};
 use zenro_contract::command::CommandStatus;
-use zenro_contract::harness::Harness;
 use zenro_contract::reconcile::Reconciled;
 
 use support::accounts::say;
 use support::flow::{create_conversation, send_new, wait_status};
-use support::handoff::{pick_fresh, start};
+use support::handoff::{pick_fresh, restart_unknown, start};
 use support::recovery::database;
-use support::server::TestServer;
+use support::until::{until, until_async};
 
 fn watermark(dir: &std::path::Path) -> i64 {
     database(dir)
@@ -51,53 +50,32 @@ async fn an_old_session_settling_late_does_not_move_a_fresh_sessions_watermark()
 
     assert_eq!(watermark(dir.path()), 0, "session B has seen nothing");
 
-    let db = database(dir.path());
-
-    db.execute(
+    let server = restart_unknown(
+        dir.path(),
+        &agents,
         "UPDATE command_states SET status = 'dispatch_unknown' WHERE command_id IN (
              SELECT command_id FROM receipts WHERE text LIKE '%session A%')",
-        [],
-    )
-    .unwrap();
-    db.execute(
         "DELETE FROM blocks WHERE kind = 'run_status' AND text IS NULL AND run_id IN (
              SELECT d.run_id FROM run_dispatches d JOIN receipts r ON r.command_id = d.command_id
              WHERE r.text LIKE '%session A%')",
-        [],
-    )
-    .unwrap();
-
-    let server = TestServer::start_harnesses(
-        dir.path(),
-        vec![
-            (Harness::Claude, agents.claude.clone()),
-            (Harness::Codex, agents.codex.clone()),
-            (Harness::Opencode, agents.opencode.clone()),
-        ],
     );
     let client = server.client();
-    let started = Instant::now();
-
-    while agents.claude.reconciles().is_empty() {
-        assert!(started.elapsed() < Duration::from_secs(15), "no reconcile");
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
+    until(Duration::from_secs(15), "no reconcile", || {
+        !agents.claude.reconciles().is_empty()
+    })
+    .await;
 
     agents.claude.answer_hanging(Reconciled::Completed {
         evidence: "late".to_owned(),
         text: Some("old answer".to_owned()),
     });
 
-    loop {
+    until_async(Duration::from_secs(15), "unsettled", || async {
         let list: ConversationList = client.get("/v1/conversations").await.json();
 
-        if list.conversations[0].status != ConversationStatus::NeedsAttention {
-            break;
-        }
-
-        assert!(started.elapsed() < Duration::from_secs(15), "unsettled");
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
+        list.conversations[0].status != ConversationStatus::NeedsAttention
+    })
+    .await;
 
     server.stop();
 

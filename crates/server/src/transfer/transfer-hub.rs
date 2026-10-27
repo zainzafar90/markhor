@@ -11,6 +11,7 @@ use crate::transfer::hub_state::begin_release;
 use crate::transfer::hub_store::{Transfer, find_transfer, insert_transfer, view_of};
 use crate::transfer::ids::target_chat_id;
 use crate::transfer::machines::endpoint_of;
+use crate::transfer::refusal::refused;
 
 /* runs the move in the background, so a closed phone does not stop it */
 pub fn spawn_drive(app: &Arc<App>, tid: TransferId) {
@@ -53,10 +54,7 @@ pub async fn start_transfer(
     request: StartTransfer,
 ) -> Result<TransferView, OpError> {
     if request.source == request.target {
-        return Err(OpError::rejected(
-            ErrorCode::MoveRefused,
-            "The chat is already on that machine",
-        ));
+        return Err(refused("The chat is already on that machine"));
     }
 
     endpoint_of(app, &request.source)?;
