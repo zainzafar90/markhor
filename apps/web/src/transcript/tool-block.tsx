@@ -49,7 +49,11 @@ function FullOutput(props: { blobId: string }): ReactElement {
     );
   }
 
-  return <pre className="tool-pre">{blob.data}</pre>;
+  return (
+    <pre className="tool-pre" data-find-text="">
+      {blob.data}
+    </pre>
+  );
 }
 
 export function ToolBlock(props: { block: ToolBlockData }): ReactElement {
