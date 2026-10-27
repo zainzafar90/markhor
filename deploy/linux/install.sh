@@ -30,27 +30,27 @@ command -v systemctl >/dev/null || fail "systemd is required"
 [[ -x target/release/zenro ]] || fail "missing target/release/zenro; build it first"
 [[ -f apps/web/dist/index.html ]] || fail "missing apps/web/dist; build the web UI first"
 
-if [[ -z "$bind" && "$tailscale_https" == true ]]; then
-  bind="127.0.0.1:$port"
-elif [[ -z "$bind" ]]; then
-  tailnet_ip="$(tailscale ip -4 2>/dev/null | head -n1 || true)"
-  bind="${tailnet_ip:-127.0.0.1}:$port"
-fi
-
 if [[ "$tailscale_https" == true ]]; then
   command -v tailscale >/dev/null || fail "--tailscale-https needs tailscale"
   command -v jq >/dev/null || fail "--tailscale-https needs jq (sudo apt install jq)"
 fi
 
-[[ ${#harnesses[@]} -gt 0 ]] || harnesses=(claude)
+# shellcheck source=deploy/linux/install-env.sh
+. "$(dirname "$0")/install-env.sh"
 
-peer_args=""
-for peer in "${peers[@]}"; do
+[[ -z "$bind" || "$bind" =~ ^([0-9.]+|\[[0-9a-f:.]+\]):[0-9]{1,5}$ ]] || fail "--bind $bind must be IP:PORT"
+
+for harness in ${harnesses[@]+"${harnesses[@]}"}; do
+  [[ "$harness" =~ ^[a-z]+$ ]] || fail "bad --harness: $harness"
+done
+
+for peer in ${peers[@]+"${peers[@]}"}; do
   [[ "$peer" =~ ^https?://([a-z0-9.-]+|\[[0-9a-f:.]+\])(:[0-9]{1,5})?$ ]] ||
     fail "--peer-origin $peer must be http(s)://host[:port], lowercase, no path"
-  peer_args+="--peer-origin $peer "
 done
-peer_args="${peer_args% }"
+
+harness_args="$(join_flag --harness ${harnesses[@]+"${harnesses[@]}"})"
+peer_args="$(join_flag --peer-origin ${peers[@]+"${peers[@]}"})"
 
 bin_dir="$HOME/.local/bin"
 share_dir="$HOME/.local/share/zenro"
@@ -72,32 +72,31 @@ rm -rf "$share_dir/web.old"
 
 env_file="$config_dir/zenro.env"
 
-if [[ ! -f "$env_file" ]]; then
-  harness_args=""
-  for harness in "${harnesses[@]}"; do harness_args+="--harness $harness "; done
-  umask 077
-  {
-    echo "ZENRO_BIND=$bind"
-    echo "ZENRO_HARNESS_ARGS=${harness_args% }"
-    echo "ZENRO_PEER_ARGS=$peer_args"
-    # agent CLIs must be on the service's PATH
-    echo "PATH=$PATH"
-  } > "$env_file"
-  echo "wrote $env_file (edit it to change the bind address or agents)"
+if [[ -f "$env_file" ]]; then
+  settings="$(cat "$env_file")"
+  echo "kept existing $env_file (flags you pass replace their line)"
+  [[ -z "$bind" ]] || settings="$(set_line "$settings" ZENRO_BIND "$bind")"
+  [[ -z "$harness_args" ]] || settings="$(set_line "$settings" ZENRO_HARNESS_ARGS "$harness_args")"
+  [[ -z "$peer_args" ]] || settings="$(set_line "$settings" ZENRO_PEER_ARGS "$peer_args")"
 else
-  echo "kept existing $env_file"
+  echo "new $env_file (edit it to change the bind address, agents or peers)"
 
-  if [[ "$tailscale_https" == true ]]; then
-    sed -i "s|^ZENRO_BIND=.*|ZENRO_BIND=$bind|" "$env_file"
-    echo "set ZENRO_BIND=$bind for HTTPS"
+  if [[ -z "$bind" && "$tailscale_https" == true ]]; then
+    bind="127.0.0.1:$port"
+  elif [[ -z "$bind" ]]; then
+    tailnet_ip="$(tailscale ip -4 2>/dev/null | head -n1 || true)"
+    bind="${tailnet_ip:-127.0.0.1}:$port"
   fi
 
-  if [[ -n "$peer_args" ]]; then
-    sed -i '/^ZENRO_PEER_ARGS=/d' "$env_file"
-    echo "ZENRO_PEER_ARGS=$peer_args" >> "$env_file"
-    echo "set ZENRO_PEER_ARGS=$peer_args"
-  fi
+  # agent CLIs must be on the service's PATH
+  settings="ZENRO_BIND=$bind
+ZENRO_HARNESS_ARGS=${harness_args:---harness claude}
+ZENRO_PEER_ARGS=$peer_args
+PATH=$PATH"
 fi
+
+(umask 077 && printf '%s\n' "$settings" > "$env_file.new")
+mv "$env_file.new" "$env_file"
 
 install -m 644 deploy/linux/zenro.service deploy/linux/zenro-backup.service \
   deploy/linux/zenro-backup.timer "$unit_dir/"
@@ -112,7 +111,7 @@ if ! loginctl show-user "$USER" --property=Linger 2>/dev/null | grep -q yes; the
     echo "run once so Zenro keeps running after you log out: sudo loginctl enable-linger $USER"
 fi
 
-configured_bind="$(sed -n 's/^ZENRO_BIND=//p' "$env_file")"
+configured_bind="$(setting "$settings" ZENRO_BIND)"
 
 for _ in $(seq 1 50); do
   [[ -f "$HOME/.zenro/token" ]] && break
@@ -123,9 +122,7 @@ done
   fail "Zenro did not start; see: journalctl --user -u zenro -n 50"
 
 if [[ "$tailscale_https" == true ]]; then
-  local_port="${configured_bind##*:}"
-
-  tailscale serve --bg --https=443 "http://127.0.0.1:$local_port" >/dev/null ||
+  tailscale serve --bg --https=443 "http://$configured_bind" >/dev/null ||
     fail "tailscale serve failed; run once: sudo tailscale set --operator=$USER, then rerun"
 
   dns_name="$(tailscale status --json | jq -r '.Self.DNSName' | sed 's/\.$//')"
