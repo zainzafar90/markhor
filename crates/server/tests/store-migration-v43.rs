@@ -10,7 +10,7 @@ use rusqlite::Connection;
 use support::recovery::database;
 use support::server::TestServer;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
-use zenro_contract::adapter::AdapterNote;
+use zenro_contract::adapter::{AdapterNote, Recorded};
 use zenro_server::SCHEMA_VERSION;
 
 fn rows(conn: &Connection) -> i64 {
@@ -43,18 +43,14 @@ async fn upgrading_v42_keeps_the_recorded_server_and_keys_rows_by_process() {
         .unwrap();
     let server = TestServer::start(dir.path(), adapter.clone());
     let (_, _) = support::bookmark::chat_with_turns(&server.client(), 1).await;
+    let (receipt, acknowledged) = Recorded::pair();
     let note = AdapterNote::SharedProcess {
         process_group: shared.id(),
+        recorded: receipt,
     };
 
     assert!(adapter.notes.send(note).await);
-
-    let deadline = Instant::now() + Duration::from_secs(10);
-
-    while rows(&database(dir.path())) == 0 {
-        assert!(Instant::now() < deadline, "shared server never recorded");
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
+    assert_eq!(acknowledged.await, Ok(Ok(())), "recording is acknowledged");
 
     server.stop();
 

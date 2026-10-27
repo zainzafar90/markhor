@@ -71,9 +71,11 @@ fn idle(message: &Value, turn: &[Value]) -> Reconciled {
         Some("succeeded") => completed("OpenCode finished the turn", turn),
         Some("failed") => Reconciled::Interrupted {
             evidence: format!("OpenCode reports the turn failed{failure}"),
+            text: None,
         },
         Some("interrupted") => Reconciled::Interrupted {
             evidence: "OpenCode reports the turn was interrupted".to_owned(),
+            text: None,
         },
         _ => unknown("OpenCode ended the turn with an unknown outcome"),
     }

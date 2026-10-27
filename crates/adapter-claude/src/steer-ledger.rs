@@ -1,13 +1,14 @@
 use std::collections::VecDeque;
 use std::time::Duration;
 
-use zenro_contract::ids::CommandId;
+use zenro_contract::ids::{CommandId, RunId};
 use zenro_contract::turn_input::SteerInput;
 use zenro_contract::usage::Usage;
 
 use crate::ending::TurnEnd;
 use crate::steer_held::{Ending, HeldEnd};
 use crate::steer_inbox::SteerInbox;
+use crate::steer_uuid::steer_uuid;
 use crate::wire::Frame;
 use crate::wire_control::steer_line;
 
@@ -29,8 +30,9 @@ pub struct Taken {
 }
 
 /* steers of one turn; dies with it */
-#[derive(Default)]
 pub struct SteerLedger {
+    /* every steer's native uuid derives from it */
+    pub run_id: RunId,
     pub inbox: SteerInbox,
     waiting: VecDeque<Waiting>,
     held: HeldEnd,
@@ -39,10 +41,23 @@ pub struct SteerLedger {
     abandoned: bool,
 }
 
+impl Default for SteerLedger {
+    fn default() -> Self {
+        Self {
+            run_id: RunId(uuid::Uuid::nil()),
+            inbox: SteerInbox::default(),
+            waiting: VecDeque::new(),
+            held: HeldEnd::default(),
+            delivered_any: false,
+            abandoned: false,
+        }
+    }
+}
+
 impl SteerLedger {
     /* now would abort a running tool */
     pub fn write(&mut self, steer: SteerInput, tools_idle: bool) -> String {
-        let uuid = uuid::Uuid::now_v7().to_string();
+        let uuid = steer_uuid(self.run_id, steer.command_id).to_string();
         let line = steer_line(&steer.text, &uuid, tools_idle);
 
         self.waiting.push_back(Waiting {

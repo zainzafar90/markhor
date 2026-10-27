@@ -1,11 +1,11 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::harness::Harness;
-use zenro_contract::ids::NativeSessionId;
+use zenro_contract::ids::{CommandId, NativeSessionId};
 use zenro_contract::reconcile::ReconcileRequest;
 
 use crate::account::spawn::config_dir;
 use crate::account::store::stored_account;
-use crate::command::receipt::parse_harness;
+use crate::command::receipt::{parse_harness, parse_uuid};
 use crate::op_error::OpError;
 use crate::run::record::RunScope;
 use crate::run::recovery::claimed_scope;
@@ -132,10 +132,32 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
             dispatched_at,
             resume,
             started,
+            steers: steers_of_run(conn, scope)?,
             shown_text: shown_text(conn, scope)?,
             config_dir,
         },
     })))
+}
+
+/* the steers the run was sent: only these may explain extra user input */
+fn steers_of_run(conn: &Connection, scope: &RunScope) -> Result<Vec<CommandId>, OpError> {
+    let mut statement = conn.prepare(
+        "SELECT q.command_id FROM command_states q JOIN receipts r ON r.command_id = q.command_id
+         WHERE q.command_id != ?2 AND COALESCE(q.steer_run_id, r.expected_run_id) = ?1
+           AND (q.steer_run_id IS NOT NULL OR r.kind = 'steer')
+         ORDER BY r.seq",
+    )?;
+    let rows = statement.query_map(
+        params![scope.run_id.to_string(), scope.command_id.to_string()],
+        |row| row.get::<_, String>(0),
+    )?;
+    let mut steers = Vec::new();
+
+    for row in rows {
+        steers.push(CommandId(parse_uuid(&row?)?));
+    }
+
+    Ok(steers)
 }
 
 /* recovery adds only what the chat lacks */

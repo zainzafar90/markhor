@@ -74,6 +74,16 @@ impl Rig {
 
     /* synthetic native history, timed at dispatch */
     fn write_history(&self, data: &Path, said: &str, uuid: Option<String>) {
+        let reply = json!({
+            "role": "assistant",
+            "content": [{ "type": "text", "text": "Recovered answer" }],
+            "stop_reason": "end_turn",
+        });
+
+        self.write_turn(data, said, uuid, reply);
+    }
+
+    fn write_turn(&self, data: &Path, said: &str, uuid: Option<String>, reply: Value) {
         let at = dispatched_at(data);
         let entry = |kind: &str, message: Value| {
             json!({ "type": kind, "message": message, "isSidechain": false, "timestamp": at,
@@ -81,14 +91,7 @@ impl Rig {
             .to_string()
         };
         let user = entry("user", json!({ "role": "user", "content": said }));
-        let reply = entry(
-            "assistant",
-            json!({
-                "role": "assistant",
-                "content": [{ "type": "text", "text": "Recovered answer" }],
-                "stop_reason": "end_turn",
-            }),
-        );
+        let reply = entry("assistant", reply);
         let file = self.path(&format!("config/projects/x/{}.jsonl", self.session()));
 
         std::fs::write(file, format!("{user}\n{reply}\n")).unwrap();
@@ -164,4 +167,33 @@ async fn claude_kill_9_finds_the_turn_by_its_uuid_when_the_stored_text_differs()
 
     assert_eq!(evidence, "prompt found, Claude finished the turn");
     assert_eq!(rig.prompts_received(), 1, "nothing re-sent");
+}
+
+#[tokio::test]
+async fn claude_kill_9_in_an_unfinished_turn_keeps_the_text_it_wrote() {
+    let rig = Rig::new();
+    let data = rig.data.path();
+    let partial = json!({
+        "role": "assistant",
+        "content": [
+            { "type": "text", "text": "Half way there" },
+            { "type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {} }
+        ],
+        "stop_reason": "tool_use",
+    });
+    let crash = crash_agent(&rig.run(), || {
+        rig.write_turn(data, PROMPT, None, partial.clone())
+    })
+    .await;
+    let evidence = assert_settled(&crash, CommandStatus::Interrupted, "interrupted", 1).await;
+
+    assert_eq!(evidence, "prompt found, Claude did not finish the turn");
+    assert_eq!(
+        recovered_text(&crash).await.as_deref(),
+        Some("Half way there")
+    );
+    assert_eq!(
+        run_end(&crash).await,
+        Some((RunEndStatus::Interrupted, None))
+    );
 }

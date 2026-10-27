@@ -1,5 +1,6 @@
 # Steer inbox for fake-opencode.py: a `delivery: "steer"` prompt is enqueued
-# (conf "steer": "reject" refuses it, "hang" never answers; "steer_delay" holds the reply);
+# (conf "steer": "reject" refuses it, "hang" never answers, "fail" stores it then answers 500;
+# "steer_delay" holds the reply);
 # step {steers: n} waits for n steer POSTs, {inbox: delivered|cancelled} settles the oldest
 # enqueued steer. DELETE takes back an enqueued steer (404 if absent, conf "cancel": "fail" 500)
 # and logs "deleted|missing <id>" to log/inbox.
@@ -38,7 +39,10 @@ def steer_prompt(handler, session, body, emit, conf):
         item = {"type": "user", "payload": {"text": body["text"]}, "delivery": "steer"}
         with cond:
             queued.setdefault(session, []).append(body["id"])
-        handler.reply(200, {"data": {**item, "id": body["id"], "sessionID": session}})
+        if conf.get("steer") == "fail":
+            handler.reply(500, {"name": "UnknownError", "message": "reply lost"})
+        else:
+            handler.reply(200, {"data": {**item, "id": body["id"], "sessionID": session}})
         emit("session.inbox.enqueued", {"sessionID": session, "inboxID": body["id"], "item": item})
     if not late:
         count(session)

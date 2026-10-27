@@ -1,4 +1,4 @@
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde_json::json;
 use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
@@ -58,6 +58,64 @@ async fn ignored_interrupt_still_ends_after_the_grace() {
         fake.calls("POST", "/api/session/ses_fake1/interrupt").len(),
         1
     );
+}
+
+async fn stopped(extra: serde_json::Value) -> (Vec<AdapterEvent>, usize) {
+    stopped_in("stubborn-turn", extra).await
+}
+
+async fn stopped_in(scenario: &str, extra: serde_json::Value) -> (Vec<AdapterEvent>, usize) {
+    let fake = fake_with(scenario, extra);
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+
+    wait_for_text(&mut handle).await;
+    handle.request_interrupt();
+
+    let events = collect(&mut handle).await;
+    let sent = fake.calls("POST", "/api/session/ses_fake1/interrupt").len();
+
+    (events, sent)
+}
+
+fn status(events: &[AdapterEvent]) -> TurnEndStatus {
+    match ended(events) {
+        AdapterEvent::Ended { status, .. } => *status,
+        other => panic!("not an end: {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn a_stop_during_an_unanswered_prompt_still_interrupts_natively() {
+    let (events, sent) = stopped(json!({"prompt_reply_delay": 3.0})).await;
+
+    assert_eq!(sent, 1, "Interrupted needs a sent interrupt");
+    assert_eq!(status(&events), TurnEndStatus::Interrupted);
+}
+
+#[tokio::test]
+async fn a_stop_during_a_5xx_prompt_that_opencode_stored_still_interrupts() {
+    let extra = json!({"prompt_reply_delay": 1.0, "prompt_failure": "taken"});
+    let (events, sent) = stopped_in("stubborn-stored-turn", extra).await;
+
+    assert_eq!(sent, 1, "the stored prompt is running natively");
+    assert_eq!(status(&events), TurnEndStatus::Interrupted);
+}
+
+#[tokio::test]
+async fn a_stop_opencode_does_not_confirm_ends_unknown() {
+    let (events, sent) = stopped(json!({"interrupt_result": false})).await;
+
+    assert_eq!(sent, 1);
+    assert_eq!(status(&events), TurnEndStatus::Unknown);
+}
+
+#[tokio::test]
+async fn a_stop_whose_interrupt_never_answers_ends_unknown_within_a_bound() {
+    let started = Instant::now();
+    let (events, _) = stopped(json!({"interrupt_delay": 30.0})).await;
+
+    assert_eq!(status(&events), TurnEndStatus::Unknown);
+    assert!(started.elapsed() < Duration::from_secs(10));
 }
 
 #[tokio::test]

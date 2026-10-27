@@ -91,6 +91,8 @@ mod steer_held;
 mod steer_inbox;
 #[path = "steer-ledger.rs"]
 mod steer_ledger;
+#[path = "steer-uuid.rs"]
+mod steer_uuid;
 #[path = "subagent-tasks.rs"]
 mod subagent_tasks;
 #[cfg(test)]
@@ -106,6 +108,8 @@ mod usage;
 #[path = "usage-segments.rs"]
 mod usage_segments;
 mod verdict;
+#[path = "verdict-turn.rs"]
+mod verdict_turn;
 #[path = "verdict-unseen.rs"]
 mod verdict_unseen;
 mod wire;
@@ -116,4 +120,5 @@ pub use adapter::{ClaudeAdapter, Timeouts};
 pub use claude_binary::BINARY_ENV;
 pub use cli_version::{MINIMUM_CLI as MINIMUM_VERSION, UPGRADE_HINT};
 pub use process_owner::ProcessOwner;
+pub use steer_uuid::steer_uuid;
 pub use transcript::default_config_root;

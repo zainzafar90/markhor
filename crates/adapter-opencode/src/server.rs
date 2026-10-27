@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use tokio::sync::{oneshot, watch};
-use zenro_contract::adapter::{AdapterNote, AdapterNotes};
+use zenro_contract::adapter::AdapterNotes;
 
 use crate::http::Endpoint;
 use crate::server_diagnostics::ServerDiagnostics;
@@ -37,11 +37,38 @@ pub struct ServerProcess {
     pub _stop: oneshot::Sender<()>,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum Fate {
+    Reuse,
+    /* suspect, but leased work would die with it */
+    Keep,
+    Retire,
+}
+
 impl ServerProcess {
-    fn usable(&self, binary: Option<&BinaryStamp>) -> bool {
+    /* one decision: health is read once, under the slot lock that owns leases */
+    fn fate(&self, binary: Option<&BinaryStamp>) -> Fate {
         let failed = matches!(&*self.ready.borrow(), Some(Err(_)));
 
-        !failed && !*self.exited.borrow() && !self.usage.hung() && !self.outdated(binary)
+        if failed || *self.exited.borrow() {
+            return Fate::Retire;
+        }
+
+        if self.usage.hung() {
+            return match self.usage.in_use() {
+                true => Fate::Keep,
+                false => Fate::Retire,
+            };
+        }
+
+        match self.outdated(binary) {
+            true => Fate::Retire,
+            false => Fate::Reuse,
+        }
+    }
+
+    fn usable(&self, binary: Option<&BinaryStamp>) -> bool {
+        self.fate(binary) == Fate::Reuse
     }
 
     /* a busy server keeps its old binary */
@@ -124,17 +151,25 @@ impl ServerSlot {
 
         let stamp = binary_stamp(binary);
 
-        if let Some(process) = current.as_ref()
-            && process.usable(stamp.as_ref())
-        {
-            process.usage.serves(cwd);
+        match current.as_ref().map(|process| process.fate(stamp.as_ref())) {
+            Some(Fate::Reuse) => {
+                if let Some(process) = current.as_ref() {
+                    process.usage.serves(cwd);
 
-            return Ok(process.starting());
+                    return Ok(process.starting());
+                }
+            }
+            Some(Fate::Keep) => {
+                return Err(
+                    "the OpenCode server stopped answering while other work holds it".to_owned(),
+                );
+            }
+            Some(Fate::Retire) | None => {}
         }
 
         *current = None;
 
-        let mut process = spawn_server(binary, cwd, self.start_limit)?;
+        let mut process = spawn_server(binary, cwd, self.start_limit, self.notes.get())?;
         let starting = process.starting();
         let idle = stop_when_idle(
             Arc::downgrade(&self.current),
@@ -145,23 +180,13 @@ impl ServerSlot {
 
         process.usage.serves(cwd);
         process.binary = stamp;
-        self.report(process.group);
         *current = Some(process);
         tokio::spawn(idle);
 
         Ok(starting)
     }
-
-    /* boot stops it if Zenro crashes */
-    fn report(&self, process_group: u32) {
-        let Some(notes) = self.notes.get() else {
-            tracing::debug!(process_group, "no notes attached for the opencode server");
-
-            return;
-        };
-
-        if let Err(error) = notes.try_send(AdapterNote::SharedProcess { process_group }) {
-            tracing::warn!(process_group, %error, "could not report the shared opencode server");
-        }
-    }
 }
+
+#[cfg(test)]
+#[path = "server-tests.rs"]
+mod tests;

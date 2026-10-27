@@ -56,6 +56,8 @@ mod server_diagnostics;
 mod server_idle;
 #[path = "server-lease.rs"]
 mod server_lease;
+#[path = "server-register.rs"]
+mod server_register;
 mod server_start;
 #[path = "session-busy.rs"]
 mod session_busy;
@@ -73,6 +75,8 @@ mod subagents;
 mod turn;
 #[path = "turn-controls.rs"]
 mod turn_controls;
+#[path = "turn-lost.rs"]
+mod turn_lost;
 mod wire;
 
 pub use adapter::{OpenCodeAdapter, Timeouts};
