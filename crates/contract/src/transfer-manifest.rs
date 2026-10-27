@@ -20,6 +20,9 @@ pub struct MovedQueued {
     pub text: String,
     pub model: Option<String>,
     pub attachments: Vec<AttachmentRef>,
+    /* absent from an older sender: images go natively */
+    #[serde(default)]
+    pub images_as_files: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

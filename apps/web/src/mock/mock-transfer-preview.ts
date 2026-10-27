@@ -90,6 +90,7 @@ export function previewMockMove(
     target_name: ends.targetName,
     harness: chat.harness,
     model: chat.defaultModel,
+    permission_mode: chat.controls.permission_mode,
     moves: moveCounts(chat),
     folder: plan.folder,
     target_agent: {
