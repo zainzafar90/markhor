@@ -69,6 +69,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         warm.clone(),
         scheduler.clone(),
     );
+    agent_cli.note_cut(&boot.interrupted_updates).await?;
     let accounts = Accounts::new(&store, &config.data_dir, &config.agent_cli, &warm);
     let push = PushHub::open(&config.data_dir, store.clone())
         .await
@@ -164,13 +165,12 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
         recovering: boot.recovering,
         folder_locks,
         warm: warm.clone(),
-        agent_cli,
+        agent_cli: agent_cli.clone(),
         attachments,
         checkpoints,
         mcp,
     });
     let scheduler_task = tokio::spawn(run_scheduler(dispatcher, shutdown_rx.clone()));
-
     let reaper = tokio::spawn(reap_warm_chats(warm.clone(), shutdown_rx));
 
     scheduler.notify_one();
@@ -193,6 +193,7 @@ pub async fn start_server(mut config: ServerConfig) -> Result<RunningServer, Sta
             terminals,
             reaper,
             warm,
+            agent_cli,
         }),
         _lock: lock,
     })

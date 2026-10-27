@@ -43,12 +43,23 @@ pub async fn run_streaming(
     args: &[&str],
     env: &[(&str, &Path)],
     limit: Duration,
+    on_start: impl AsyncFnOnce(u32) -> Result<(), String>,
     mut on_chunk: impl FnMut(&[u8]),
 ) -> Result<Ended, String> {
     let mut child = command(program, args, env)
         .spawn()
         .map_err(|error| format!("cannot start {}: {error}", program.display()))?;
     let group = child.id();
+
+    /* an unowned group is ended, never left running */
+    if let Some(id) = group
+        && let Err(why) = on_start(id).await
+    {
+        end_group(group).await?;
+
+        return Err(why);
+    }
+
     let (mut out, mut err) = match (child.stdout.take(), child.stderr.take()) {
         (Some(out), Some(err)) => (out, err),
         _ => return Err("the command's pipes are missing".to_owned()),
@@ -117,11 +128,18 @@ pub async fn run_capped(
     cap: usize,
 ) -> Result<Captured, String> {
     let mut kept: Vec<u8> = Vec::new();
-    let ended = run_streaming(program, args, env, limit, |chunk| {
-        let room = cap.saturating_sub(kept.len());
+    let ended = run_streaming(
+        program,
+        args,
+        env,
+        limit,
+        async |_| Ok(()),
+        |chunk| {
+            let room = cap.saturating_sub(kept.len());
 
-        kept.extend_from_slice(&chunk[..chunk.len().min(room)]);
-    })
+            kept.extend_from_slice(&chunk[..chunk.len().min(room)]);
+        },
+    )
     .await?;
 
     Ok(Captured {

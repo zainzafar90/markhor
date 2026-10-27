@@ -10,8 +10,8 @@ use zenro_contract::reply::{ErrorCode, ErrorReply};
 use zenro_contract::warm::WarmChatsReply;
 
 use support::agent_cli::{finished_update, new_chat};
-use support::control::reached;
 use support::agent_update::{slow_success, start, world};
+use support::control::reached;
 use support::flow::{command_status, send_new, wait_status};
 
 #[tokio::test]

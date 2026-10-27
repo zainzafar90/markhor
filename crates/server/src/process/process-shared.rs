@@ -3,20 +3,25 @@ use zenro_contract::harness::Harness;
 
 use crate::op_error::OpError;
 
-/* one per harness; a new server replaces it */
+/* one per key; a new owner replaces it */
 pub fn record_shared(
     conn: &Connection,
-    harness: Harness,
+    key: &str,
     process_group: u32,
     start_marker: &str,
 ) -> Result<(), OpError> {
     conn.execute(
         "INSERT OR REPLACE INTO shared_processes (harness, process_group, start_marker)
          VALUES (?1, ?2, ?3)",
-        params![harness.as_str(), process_group, start_marker],
+        params![key, process_group, start_marker],
     )?;
 
     Ok(())
+}
+
+/* the key an agent's updater is recorded under */
+pub fn update_key(harness: Harness) -> String {
+    format!("{} update", harness.as_str())
 }
 
 pub fn shared_groups(conn: &Connection) -> Result<Vec<(String, u32, String)>, OpError> {

@@ -10,6 +10,8 @@ use crate::agent_cli::state::AgentCli;
 use crate::agent_cli::update_outcome::{Finish, decide, needs_reprobe};
 use crate::agent_cli::update_state::Shared;
 use crate::journal::append::now;
+use crate::process::marker::read_start_marker;
+use crate::process::shared::{forget_shared, record_shared, update_key};
 
 pub struct UpdateJob {
     pub agent_cli: Arc<AgentCli>,
@@ -26,9 +28,12 @@ async fn run_update(job: &UpdateJob) {
         job.spec.update_args,
         &[],
         config.update_limit,
+        async |group| own_group(job, group).await,
         |chunk| job.shared.push(chunk),
     )
     .await;
+
+    forget_group(job).await;
     let after = match needs_reprobe(&ran) {
         true => Some(
             read_version(job.spec, config, &job.binary)
@@ -53,6 +58,43 @@ async fn run_update(job: &UpdateJob) {
     job.agent_cli.scheduler.notify_one();
 }
 
+/* a crash leaves this row for the boot sweep */
+async fn own_group(job: &UpdateJob, group: u32) -> Result<(), String> {
+    let marker = tokio::task::spawn_blocking(move || read_start_marker(group))
+        .await
+        .map_err(|error| format!("cannot read the updater's start time: {error}"))??;
+
+    /* already gone: nothing to own */
+    let Some(marker) = marker else {
+        return Ok(());
+    };
+    let (key, recorded) = (update_key(job.spec.harness), marker.clone());
+
+    job.agent_cli
+        .store
+        .write(move |tx| record_shared(tx, &key, group, &recorded))
+        .await
+        .map_err(|error| format!("cannot record the updater: {error}"))?;
+    job.shared.own(group, marker);
+
+    Ok(())
+}
+
+async fn forget_group(job: &UpdateJob) {
+    let Some((group, marker)) = job.shared.owned() else {
+        return;
+    };
+    let forgotten = job
+        .agent_cli
+        .store
+        .write(move |tx| forget_shared(tx, group, &marker))
+        .await;
+
+    if let Err(error) = forgotten {
+        tracing::error!(%error, group, "updater row kept; boot will clear it");
+    }
+}
+
 /* a dead task must release the queue */
 pub fn spawn_update(job: UpdateJob) {
     tokio::spawn(async move {
@@ -70,6 +112,7 @@ pub fn spawn_update(job: UpdateJob) {
                 },
                 None,
             );
+            forget_group(&job).await;
             job.agent_cli.scheduler.notify_one();
         }
     });
