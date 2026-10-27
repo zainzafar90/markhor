@@ -1,13 +1,11 @@
 import type { MathResult } from "./rich-math-engine.ts";
+import { createWatchedWorker, type WatchedHandlers } from "../workers/watched-worker-link.ts";
 import type { MathRequest, MathResponse } from "./rich-math-protocol.ts";
 
 /* failed: the engine crashed or hung; not cached */
 export type MathOutcome = MathResult | { kind: "failed"; message: string };
 
-export type MathHandlers = {
-  onResponse(response: MathResponse): void;
-  onCrash(reason: string): void;
-};
+export type MathHandlers = WatchedHandlers<MathResponse>;
 
 export type MathLink = { send(request: MathRequest): void; terminate(): void };
 
@@ -32,32 +30,23 @@ function keyOf(tex: string, display: boolean): string {
 export function createMathClient(options: MathClientOptions): MathClient {
   const cache = new Map<string, MathResult>();
   const inflight = new Map<string, Promise<MathOutcome>>();
-  const waiting = new Map<number, Waiting>();
-  let link: MathLink | null = null;
-  let watchdog: ReturnType<typeof setTimeout> | null = null;
-  let nextId = 1;
+  const worker = createWatchedWorker<MathRequest, MathResponse, Waiting>({
+    spawn: options.spawn,
+    timeoutMs: options.timeoutMs,
+    stallReason: "the math engine stopped answering",
+    onAnswer(entry, response) {
+      if ("failed" in response) {
+        entry.settle({ kind: "failed", message: response.failed });
+        return;
+      }
 
-  function arm(): void {
-    if (watchdog !== null) {
-      clearTimeout(watchdog);
-      watchdog = null;
-    }
-
-    if (waiting.size > 0) {
-      watchdog = setTimeout(() => crash("the math engine stopped answering"), options.timeoutMs);
-    }
-  }
-
-  function crash(reason: string): void {
-    link?.terminate();
-    link = null;
-
-    const lost = [...waiting.values()];
-
-    waiting.clear();
-    arm();
-    lost.forEach((entry) => entry.settle({ kind: "failed", message: reason }));
-  }
+      remember(entry.key, response.result);
+      entry.settle(response.result);
+    },
+    onLost(lost, reason) {
+      lost.forEach(({ entry }) => entry.settle({ kind: "failed", message: reason }));
+    },
+  });
 
   function remember(key: string, result: MathResult): void {
     cache.delete(key);
@@ -68,31 +57,6 @@ export function createMathClient(options: MathClientOptions): MathClient {
     if (cache.size > CACHE_ENTRIES && oldest.done !== true) {
       cache.delete(oldest.value);
     }
-  }
-
-  function onResponse(response: MathResponse): void {
-    const entry = waiting.get(response.id);
-
-    if (entry === undefined) {
-      return;
-    }
-
-    waiting.delete(response.id);
-    arm();
-
-    if ("failed" in response) {
-      entry.settle({ kind: "failed", message: response.failed });
-      return;
-    }
-
-    remember(entry.key, response.result);
-    entry.settle(response.result);
-  }
-
-  function connection(): MathLink {
-    link ??= options.spawn({ onResponse, onCrash: crash });
-
-    return link;
   }
 
   return {
@@ -116,29 +80,20 @@ export function createMathClient(options: MathClientOptions): MathClient {
       let finished = false;
 
       const pending = new Promise<MathOutcome>((resolve) => {
-        const id = nextId;
-
-        nextId += 1;
-
         const settle = (outcome: MathOutcome): void => {
           finished = true;
           inflight.delete(key);
           resolve(outcome);
         };
 
-        waiting.set(id, { key, settle });
-
         try {
-          connection().send({ id, tex, display });
+          worker.submit({ key, settle }, (id) => ({ id, tex, display }));
         } catch (error) {
-          waiting.delete(id);
           settle({
             kind: "failed",
             message: error instanceof Error ? error.message : String(error),
           });
         }
-
-        arm();
       });
 
       /* a start failure settles inside the executor */

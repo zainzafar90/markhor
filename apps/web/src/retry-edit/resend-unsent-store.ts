@@ -1,11 +1,11 @@
 import type { RewindRequest } from "../contract/rewind-contract.ts";
-import { keysWithPrefix } from "../send/keys-with-prefix.ts";
 import type { StorageLike } from "../send/send-record.ts";
-import { upgradeLegacy } from "./resend-unsent-legacy.ts";
+import { createSubscribers, type Subscribers } from "../state/store-subscribers.ts";
+import { LEGACY_ID, upgradeLegacy } from "./resend-unsent-legacy.ts";
 import {
-  decodeRecord,
   encodeRecord,
   newRecord,
+  unsentRecords,
   type UnsentRecord,
 } from "./resend-unsent-record.ts";
 
@@ -16,9 +16,6 @@ export type UnsentHold =
   | { kind: "unsaved"; record: UnsentRecord; message: string };
 
 export type Shown = { sendId: string; text: string | null };
-
-const PREFIX = "zenro.resend-unsent:";
-const LEGACY_ID = "legacy";
 
 function keptSendId(
   earlier: UnsentRecord | null,
@@ -38,15 +35,17 @@ function keptSendId(
 }
 
 function keyOf(chat: string, id: string): string {
-  return `${PREFIX}${chat}:${id}`;
+  return unsentRecords.key(chat, id);
 }
 
 /* durable: false when the browser blocks storage and only memory is left */
 export function createUnsentStore(storage: StorageLike, durable: boolean = true) {
   const reasons = new Map<string, string>();
   const memory = new Map<string, string>();
-  const listeners = new Map<string, Set<() => void>>();
-  const cache = new Map<string, { sig: string; list: readonly Unsent[] }>();
+  const channels = new Map<string, Subscribers>();
+  const versions = new Map<string, number>();
+  const cache = new Map<string, { version: number; list: readonly Unsent[] }>();
+  const upgraded = new Set<string>();
   const legacySeen = new Map<string, UnsentRecord>();
 
   function rawAt(key: string): string | null {
@@ -60,42 +59,49 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
   }
 
   function keysOf(chat: string): string[] {
-    const stored = keysWithPrefix(storage, `${PREFIX}${chat}:`);
-    const held = [...memory.keys()].filter((key) => key.startsWith(`${PREFIX}${chat}:`));
+    const stored = unsentRecords.keys(storage, chat);
+    const held = [...memory.keys()].filter((key) => key.startsWith(keyOf(chat, "")));
 
     return [...new Set([...stored, ...held])].toSorted();
   }
 
+  function versionOf(chat: string): number {
+    return versions.get(chat) ?? 0;
+  }
+
   function list(chat: string): readonly Unsent[] {
-    upgradeLegacy({ storage, memory, seen: legacySeen }, chat, keyOf(chat, LEGACY_ID));
+    if (!upgraded.has(chat)) {
+      upgraded.add(chat);
+      upgradeLegacy({ storage, memory, seen: legacySeen }, chat, keyOf(chat, LEGACY_ID));
+      versions.set(chat, versionOf(chat) + 1);
+    }
+
+    const hit = cache.get(chat);
+
+    if (hit?.version === versionOf(chat)) {
+      return hit.list;
+    }
 
     const found: Unsent[] = [];
 
     for (const key of keysOf(chat)) {
       const raw = rawAt(key);
-      const record = raw === null ? null : decodeRecord(raw);
+      const decoded = raw === null ? null : unsentRecords.decode(key, raw);
 
-      if (record !== null) {
-        found.push({ ...record, reason: reasons.get(key) ?? null });
+      if (decoded?.kind === "valid") {
+        found.push({ ...decoded.record, reason: reasons.get(key) ?? null });
       }
     }
 
-    const sig = JSON.stringify(found);
-    const hit = cache.get(chat);
-
-    if (hit?.sig === sig) {
-      return hit.list;
-    }
-
-    cache.set(chat, { sig, list: found });
+    cache.set(chat, { version: versionOf(chat), list: found });
 
     return found;
   }
 
   function notify(chat: string): void {
-    for (const listener of listeners.get(chat) ?? []) {
-      listener();
-    }
+    versions.set(chat, versionOf(chat) + 1);
+
+    channels.get(chat)?.notify();
   }
 
   function write(chat: string, record: UnsentRecord): UnsentHold {
@@ -104,10 +110,10 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
     reasons.delete(key);
     memory.delete(key);
 
-    try {
-      storage.setItem(key, encodeRecord(record));
-    } catch (failure) {
-      console.error("zenro: could not save unsent text", failure);
+    const saved = unsentRecords.save(storage, key, record);
+
+    if (saved.kind === "failed") {
+      console.error("zenro: could not save unsent text", saved.error);
       memory.set(key, encodeRecord(record));
       notify(chat);
 
@@ -149,23 +155,28 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       reasons.delete(key);
       memory.delete(key);
 
-      try {
-        storage.removeItem(key);
-      } catch (failure) {
-        console.error("zenro: could not clear unsent text", failure);
+      const removed = unsentRecords.remove(storage, key);
+
+      if (removed.kind === "failed") {
+        console.error("zenro: could not clear unsent text", removed.error);
       }
 
       notify(chat);
     },
+    /* another tab wrote storage: every chat reads again */
+    refreshAll(): void {
+      upgraded.clear();
+
+      for (const chat of new Set([...cache.keys(), ...channels.keys()])) {
+        notify(chat);
+      }
+    },
     subscribe(chat: string, listener: () => void): () => void {
-      const set = listeners.get(chat) ?? new Set();
+      const channel = channels.get(chat) ?? createSubscribers();
 
-      set.add(listener);
-      listeners.set(chat, set);
+      channels.set(chat, channel);
 
-      return () => {
-        set.delete(listener);
-      };
+      return channel.subscribe(listener);
     },
   };
 }

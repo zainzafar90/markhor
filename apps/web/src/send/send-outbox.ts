@@ -1,4 +1,5 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
+import { createSubscribers } from "../state/store-subscribers.ts";
 import { attemptSend, type OutboxOptions } from "./send-attempt.ts";
 import {
   commandExtras,
@@ -21,12 +22,12 @@ export function createOutbox(options: OutboxOptions) {
   const { storage, clock } = options;
   const entries = new Map<string, OutboxEntry>();
   const timers = new Map<string, unknown>();
-  const listeners = new Set<() => void>();
+  const subscribers = createSubscribers();
   let snapshot: readonly OutboxEntry[] = [];
 
   function publish(): void {
     snapshot = [...entries.values()];
-    listeners.forEach((listener) => listener());
+    subscribers.notify();
   }
 
   function put(entry: OutboxEntry, key: string): void {
@@ -102,10 +103,7 @@ export function createOutbox(options: OutboxOptions) {
     send,
     discard,
     entries: () => snapshot,
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe: subscribers.subscribe,
     /* the accepted event proves the server stored it */
     settle: discard,
     interrupt(conversationId: string, runId: string, environmentId: string): void {
