@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::agent_cli::AgentCliStatus;
+use crate::agent_controls::PermissionMode;
 use crate::harness::Harness;
 use crate::ids::{ConversationId, EnvironmentId, TransferId};
 
@@ -128,6 +129,8 @@ pub struct TransferPreview {
     pub target_name: String,
     pub harness: Harness,
     pub model: String,
+    /* carries over as is, Full access included */
+    pub permission_mode: PermissionMode,
     pub moves: MoveCounts,
     pub folder: FolderPlan,
     pub target_agent: TargetAgent,

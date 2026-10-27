@@ -7,12 +7,38 @@ use crate::transfer::endpoint::Endpoint;
 use crate::transfer::files::FileName;
 use crate::transfer::step_error::StepError;
 
+/* the next cursor, or none once the manifest count is met */
+fn after_page(
+    after: u64,
+    next_after: Option<u64>,
+    staged: u64,
+    expected: u64,
+) -> Result<Option<u64>, StepError> {
+    if staged > expected {
+        return Err(StepError::Broken(format!(
+            "the source sent more than the {expected} messages it listed"
+        )));
+    }
+
+    match next_after {
+        Some(next) if next <= after => Err(StepError::Broken(
+            "the source repeated a page of messages".to_owned(),
+        )),
+        Some(next) => Ok(Some(next)),
+        None if staged == expected => Ok(None),
+        None => Err(StepError::Broken(format!(
+            "the source sent {staged} of the {expected} messages it listed"
+        ))),
+    }
+}
+
 /* one page at a time: the hub never holds a whole chat */
 pub async fn copy_blocks(
     source: &Endpoint<'_>,
     target: &Endpoint<'_>,
     tid: TransferId,
     chat: ConversationId,
+    expected: u64,
 ) -> Result<u64, StepError> {
     let mut after = 0;
     let mut staged = 0_u64;
@@ -20,8 +46,10 @@ pub async fn copy_blocks(
     loop {
         let page = source.blocks(tid, chat, after).await?;
 
-        if !page.blocks.is_empty() {
-            let count = page.blocks.len() as u64;
+        let count = page.blocks.len() as u64;
+        let next = after_page(after, page.next_after, staged + count, expected)?;
+
+        if count > 0 {
             let stage = StageBlocks {
                 first: staged + 1,
                 blocks: page.blocks,
@@ -31,7 +59,7 @@ pub async fn copy_blocks(
             staged += count;
         }
 
-        match page.next_after {
+        match next {
             Some(next) => after = next,
             None => return Ok(staged),
         }
@@ -86,3 +114,7 @@ pub async fn copy_files(
 
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "transfer-copy-tests.rs"]
+mod tests;

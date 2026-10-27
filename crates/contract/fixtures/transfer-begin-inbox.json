@@ -50,7 +50,8 @@
         "command_id": "01920000-0000-7000-8000-00000000d009",
         "text": "Then run clippy.",
         "model": null,
-        "attachments": []
+        "attachments": [],
+        "images_as_files": false
       }
     ],
     "attachments": [
