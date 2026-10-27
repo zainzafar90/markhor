@@ -6,7 +6,7 @@ use zenro_contract::reconcile::RecoveryNote;
 
 use crate::conversation::marks_row::save_marks;
 use crate::handoff::replay::{replay_handoff_event, reset_agent};
-use crate::handoff::start::{on_run_settled, on_run_started};
+use crate::handoff::start::{on_run_settled, on_run_started, run_delivered};
 use crate::history::block_write::{move_block_to_end, set_recovery};
 use crate::import::write::{adopt_native_id, insert_imported_block, record_import};
 use crate::op_error::OpError;
@@ -163,7 +163,10 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
         }
         Event::RunDispatchUnknown { .. } => {
             set_command(conn, &row, CommandStatus::DispatchUnknown, None)?;
-            on_run_settled(conn, conversation)
+
+            let delivered = run_delivered(conn, row.run()?, false)?;
+
+            on_run_settled(conn, conversation, delivered)
         }
         event @ (Event::RunText { .. }
         | Event::RunReasoning { .. }
