@@ -2,7 +2,7 @@ import { memo, useSyncExternalStore, type ReactElement } from "react";
 
 import { CaretIcon, CloseIcon } from "../art/icon.tsx";
 import { FindInput, focusComposer } from "./find-input.tsx";
-import type { FindStore, FindView } from "./find-types.ts";
+import type { FindStatus, FindStore, FindView } from "./find-types.ts";
 
 export const FIND_BUTTON_ID = "chat-find-button";
 
@@ -43,17 +43,27 @@ function notes(view: FindView): string[] {
   return shown;
 }
 
+/* "12+": at least this many, the server is still counting */
+function searchingText(status: Extract<FindStatus, { kind: "searching" }>): string {
+  return status.loaded > 0 ? `${status.loaded}+` : "…";
+}
+
 function FindCount(props: { view: FindView }): ReactElement {
   const { view } = props;
-  const searching = view.status.kind === "searching";
+  const { status } = view;
+  const searching = status.kind === "searching";
   const total = view.list.total;
   const none = !searching && total === 0 && view.status.kind !== "empty";
 
   return (
     <output className="find-count" aria-live="polite" data-none={none || undefined}>
-      <span aria-hidden="true">{searching ? "…" : `${position(view)}/${total}`}</span>
+      <span aria-hidden="true">
+        {status.kind === "searching" ? searchingText(status) : `${position(view)}/${total}`}
+      </span>
       <span className="visually-hidden">
-        {searching ? "Searching" : `${position(view)} of ${total}`}
+        {status.kind === "searching"
+          ? `Searching, ${status.loaded} found so far`
+          : `${position(view)} of ${total}`}
       </span>
     </output>
   );
