@@ -12,7 +12,7 @@ use zenro_contract::terminal::{TerminalAccess, TerminalPermission};
 use support::hub::{Hub, dir, zenro};
 use support::server::TestServer;
 use support::terminal::{Shell, Watch, chat, list, open};
-use support::terminal_world::{device, server, stream_ends_within, switch, terminal_client};
+use support::terminal_world::{device, server, stream_ends_within, switch};
 
 #[tokio::test]
 async fn terminals_are_refused_even_to_the_host_when_a_public_bind_is_allowed() {
@@ -55,12 +55,7 @@ async fn the_hub_does_not_forward_terminal_routes_to_the_mac() {
 
     assert!(![201, 200].contains(&opened.status), "{}", opened.body);
     assert!(listed.status >= 400 && access.status >= 400);
-    assert!(
-        list(&terminal_client(&hub.mac), chat)
-            .await
-            .terminals
-            .is_empty()
-    );
+    assert!(list(&hub.mac.client(), chat).await.terminals.is_empty());
 }
 
 #[tokio::test]
@@ -88,10 +83,7 @@ async fn a_revoked_device_loses_its_terminal_stream_within_five_seconds_and_its_
 
     assert_eq!(refused.status, 401);
     assert!(stream_ends_within(&mut watch, Duration::from_secs(8)).await);
-    assert_eq!(
-        list(&terminal_client(&server), chat).await.terminals.len(),
-        1
-    );
+    assert_eq!(list(&server.client(), chat).await.terminals.len(), 1);
 }
 
 #[tokio::test]

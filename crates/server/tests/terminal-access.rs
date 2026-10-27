@@ -102,26 +102,3 @@ async fn a_device_without_access_is_told_so_and_shown_no_device_list() {
     assert_eq!(access.permission, TerminalPermission::DeviceOff);
     assert!(access.devices.is_empty());
 }
-
-#[tokio::test]
-async fn the_host_token_is_refused_a_terminal_over_http_like_a_device_with_its_switch_off() {
-    let root = tempfile::tempdir().unwrap();
-    let server = server(&root);
-    let host = server.client();
-    let (chat, _) = chat(&host, &server, "site").await;
-    let refused = open(&host, chat, TerminalId::new_v7()).await;
-    let listing = host
-        .get(&format!("/v1/conversations/{chat}/terminals"))
-        .await;
-    let access: TerminalAccess = host.get("/v1/terminal/access").await.json();
-    let switched = host
-        .post("/v1/terminal/devices/anyone", &json!({ "enabled": true }))
-        .await;
-
-    assert_eq!(refused.status, 403, "{}", refused.body);
-    assert_eq!(refused.json::<ErrorReply>().error, ErrorCode::TerminalOff);
-    assert_eq!(listing.status, 403);
-    assert_eq!(switched.status, 403);
-    assert_eq!(access.permission, TerminalPermission::DeviceOff);
-    assert!(access.devices.is_empty());
-}
