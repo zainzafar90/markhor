@@ -17,6 +17,7 @@ use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
 use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
+use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
 use crate::store::schema_stash::STASH_RESTORES_DDL;
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
@@ -99,6 +100,10 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 40 {
         conn.execute_batch(TRANSFER_DDL)?;
+    }
+
+    if from <= 42 {
+        conn.execute_batch(SHARED_OWNER_DDL)?;
     }
 
     Ok(())

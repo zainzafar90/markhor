@@ -65,3 +65,50 @@ async fn a_shared_agent_server_left_by_a_crash_is_stopped_at_boot() {
     assert!(exited(&mut server_process).await, "boot left it running");
     assert_eq!(recorded(dir.path()), 0);
 }
+
+#[tokio::test]
+async fn two_overlapping_shared_servers_are_both_owned_and_both_stopped_at_boot() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let spawn = || {
+        Command::new("sleep")
+            .arg("60")
+            .process_group(0)
+            .spawn()
+            .unwrap()
+    };
+    let (mut old, mut replacement) = (spawn(), spawn());
+    let server = TestServer::start(dir.path(), adapter.clone());
+
+    for child in [&old, &replacement] {
+        let note = AdapterNote::SharedProcess {
+            process_group: child.id(),
+        };
+
+        assert!(adapter.notes.send(note).await);
+    }
+
+    let deadline = Instant::now() + Duration::from_secs(10);
+
+    while recorded(dir.path()) < 2 {
+        assert!(
+            Instant::now() < deadline,
+            "the replaced server lost its row"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+
+    server.stop();
+
+    let _server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+
+    assert!(
+        exited(&mut old).await,
+        "boot left the replaced server running"
+    );
+    assert!(
+        exited(&mut replacement).await,
+        "boot left the new server running"
+    );
+    assert_eq!(recorded(dir.path()), 0);
+}

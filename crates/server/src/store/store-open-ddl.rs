@@ -25,6 +25,7 @@ use crate::store::schema_schedule::SCHEDULE_DDL;
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
+use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
@@ -76,6 +77,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         HANDOFF_DDL,
         ACCOUNTS_DDL,
         TRANSFER_DDL,
+        SHARED_OWNER_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

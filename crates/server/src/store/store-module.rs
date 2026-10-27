@@ -68,6 +68,8 @@ pub mod schema_scripts;
 pub mod schema_settings;
 #[path = "store-schema-shared.rs"]
 pub mod schema_shared;
+#[path = "store-schema-shared-owner.rs"]
+pub mod schema_shared_owner;
 #[path = "store-schema-stash.rs"]
 pub mod schema_stash;
 #[path = "store-schema-terminal.rs"]
