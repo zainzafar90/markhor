@@ -25,7 +25,10 @@ async fn a_file_a_fan_out_chat_only_links_to_still_moves_with_its_message() {
     let mac = world.hub.mac.client();
     let owner = create_conversation(&hub).await;
     let image = upload(&hub, owner, "shot.png", "image", "image/png", PNG).await;
-    let targets = [Target::new("fake").ask().adopting(owner), Target::new("fake").ask()];
+    let targets = [
+        Target::new("fake").ask().adopting(owner),
+        Target::new("fake").ask(),
+    ];
     let mut request = body(GroupId::new_v7(), None, "in_folder", &targets);
 
     request["attachments"] = json!([image]);
