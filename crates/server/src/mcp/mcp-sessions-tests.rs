@@ -24,14 +24,22 @@ fn open() -> McpSessions {
 fn nothing_is_minted_before_the_listener_is_open() {
     let sessions = McpSessions::default();
 
-    assert!(sessions.mint(scope(1)).unwrap().is_none());
+    assert!(
+        sessions
+            .mint(scope(1), sessions.revocations())
+            .unwrap()
+            .is_none()
+    );
     assert_eq!(sessions.live_tokens(), 0);
 }
 
 #[test]
 fn a_minted_token_names_its_chat_and_run_and_nothing_else() {
     let sessions = open();
-    let attach = sessions.mint(scope(1)).unwrap().unwrap();
+    let attach = sessions
+        .mint(scope(1), sessions.revocations())
+        .unwrap()
+        .unwrap();
 
     assert_eq!(sessions.resolve(attach.token.reveal()), Some(scope(1)));
     assert_eq!(sessions.resolve("zmcp_guess"), None);
@@ -41,8 +49,14 @@ fn a_minted_token_names_its_chat_and_run_and_nothing_else() {
 #[test]
 fn every_process_gets_its_own_token() {
     let sessions = open();
-    let first = sessions.mint(scope(1)).unwrap().unwrap();
-    let second = sessions.mint(scope(1)).unwrap().unwrap();
+    let first = sessions
+        .mint(scope(1), sessions.revocations())
+        .unwrap()
+        .unwrap();
+    let second = sessions
+        .mint(scope(1), sessions.revocations())
+        .unwrap()
+        .unwrap();
 
     assert_ne!(first.token.reveal(), second.token.reveal());
     assert!(first.token.reveal().starts_with("zmcp_"));
@@ -51,8 +65,14 @@ fn every_process_gets_its_own_token() {
 #[test]
 fn a_token_is_dead_once_its_run_is_revoked() {
     let sessions = open();
-    let ended = sessions.mint(scope(1)).unwrap().unwrap();
-    let other = sessions.mint(scope(2)).unwrap().unwrap();
+    let ended = sessions
+        .mint(scope(1), sessions.revocations())
+        .unwrap()
+        .unwrap();
+    let other = sessions
+        .mint(scope(2), sessions.revocations())
+        .unwrap()
+        .unwrap();
 
     sessions.revoke_run(scope(1).run_id);
 
@@ -63,7 +83,10 @@ fn a_token_is_dead_once_its_run_is_revoked() {
 #[test]
 fn revoking_a_chat_kills_all_its_tokens() {
     let sessions = open();
-    let token = sessions.mint(scope(1)).unwrap().unwrap();
+    let token = sessions
+        .mint(scope(1), sessions.revocations())
+        .unwrap()
+        .unwrap();
 
     sessions.revoke_chat(scope(1).conversation_id);
 
@@ -71,9 +94,29 @@ fn revoking_a_chat_kills_all_its_tokens() {
 }
 
 #[test]
+fn a_mint_that_began_before_a_switch_off_gets_no_token() {
+    let sessions = open();
+    let began = sessions.revocations();
+
+    sessions.revoke_project(scope(1).project_id);
+
+    assert!(sessions.mint(scope(1), began).unwrap().is_none());
+    assert_eq!(sessions.live_tokens(), 0);
+    assert!(
+        sessions
+            .mint(scope(1), sessions.revocations())
+            .unwrap()
+            .is_some()
+    );
+}
+
+#[test]
 fn only_a_hash_of_the_token_is_stored() {
     let sessions = open();
-    let attach = sessions.mint(scope(1)).unwrap().unwrap();
+    let attach = sessions
+        .mint(scope(1), sessions.revocations())
+        .unwrap()
+        .unwrap();
     let kept: Vec<String> = lock(&sessions.inner.sessions).keys().cloned().collect();
 
     assert_eq!(kept.len(), 1);
@@ -87,7 +130,10 @@ fn minting_a_token_takes_under_two_milliseconds_on_average() {
     let started = std::time::Instant::now();
 
     for _ in 0..200 {
-        sessions.mint(scope(1)).unwrap().unwrap();
+        sessions
+            .mint(scope(1), sessions.revocations())
+            .unwrap()
+            .unwrap();
     }
 
     assert!(started.elapsed() / 200 < std::time::Duration::from_millis(2));
