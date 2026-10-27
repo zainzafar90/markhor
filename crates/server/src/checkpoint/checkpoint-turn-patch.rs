@@ -4,6 +4,7 @@ use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::turn_diff::{TurnPatchReply, TurnUntil};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::scratch::kept_objects;
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::turn_span::{SpanEnd, load_span};
@@ -56,18 +57,22 @@ impl PatchAsk {
 
 /* a now diff reads the snapshot its list was made from, never the folder again */
 async fn end_tree(
-    env: &GitEnv,
+    store: &ProjectStore,
+    chat: ConversationId,
     end: &SpanEnd,
     tree: Option<String>,
     deadline: Deadline,
-) -> Result<String, OpError> {
+) -> Result<(String, GitEnv), OpError> {
     match (end, tree) {
-        (SpanEnd::Tree { tree, .. }, None) => Ok(tree.clone()),
+        (SpanEnd::Tree { tree, .. }, None) => Ok((tree.clone(), GitEnv::bare(store.dir()))),
         (SpanEnd::Now, Some(tree)) => {
-            let out = env.run(&["cat-file", "-t", &tree], None, deadline).await?;
+            for objects in kept_objects(store, chat) {
+                let env = GitEnv::bare(store.dir()).with_objects(objects);
+                let out = env.run(&["cat-file", "-t", &tree], None, deadline).await?;
 
-            if out.success && out.stdout.trim_ascii() == b"tree" {
-                return Ok(tree);
+                if out.success && out.stdout.trim_ascii() == b"tree" {
+                    return Ok((tree, env));
+                }
             }
 
             Err(OpError::not_found(
@@ -131,8 +136,7 @@ impl Checkpoints {
         let store = ProjectStore::new(&self.inner.root, span.project);
         let _store = self.store_lock(&store).read_owned().await;
         let deadline = Deadline::after(PATCH_BUDGET);
-        let env = GitEnv::bare(store.dir());
-        let to = end_tree(&env, &span.end, ask.tree.clone(), deadline).await?;
+        let (to, env) = end_tree(&store, chat, &span.end, ask.tree.clone(), deadline).await?;
         let section = file_section(&env, &span.from_tree, &to, &ask)
             .await?
             .ok_or_else(|| OpError::not_found("that file is not in this diff"))?;

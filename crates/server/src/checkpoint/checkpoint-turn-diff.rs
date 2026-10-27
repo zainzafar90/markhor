@@ -7,8 +7,9 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::turn_diff::{TurnDiffReply, TurnSummary, TurnUntil};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
+use crate::checkpoint::scratch::Scratch;
 use crate::checkpoint::service::Checkpoints;
-use crate::checkpoint::snapshot::{CaptureFail, Taken, capture};
+use crate::checkpoint::snapshot::{CaptureFail, Taken, capture_in};
 use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::summary::summarize;
 use crate::checkpoint::turn_files::turn_files;
@@ -26,6 +27,8 @@ struct Stop {
     stands_in: bool,
     skipped: Vec<String>,
     skipped_total: u64,
+    /* a now tree lives here, not in the durable store */
+    live: Option<Scratch>,
 }
 
 impl Checkpoints {
@@ -54,12 +57,21 @@ impl Checkpoints {
         let store = ProjectStore::new(&self.inner.root, span.project);
         let _store = self.store_lock(&store).read_owned().await;
         let deadline = Deadline::after(TURN_DIFF_BUDGET);
-        let stop = self.stop_of(chat, &span, &store, deadline).await?;
-        let env = GitEnv::bare(store.dir());
+        let mut stop = self.stop_of(chat, &span, &store, deadline).await?;
+        let live = stop.live.take();
+        let env = live.as_ref().map_or_else(
+            || GitEnv::bare(store.dir()),
+            |live| GitEnv::bare(store.dir()).with_objects(live.objects()),
+        );
         let summary = summarize(&env, &span.from_tree, &stop.tree, deadline).await?;
         let files = turn_files(&env, &span.from_tree, &stop.tree, &summary, deadline).await?;
         let additions = summary.changes.iter().map(|change| change.added).sum();
         let deletions = summary.changes.iter().map(|change| change.deleted).sum();
+
+        /* kept only once the list is whole; its patches read the tree */
+        if let Some(live) = live {
+            live.keep();
+        }
 
         Ok(TurnDiffReply {
             environment_id: self.inner.store.meta().environment_id,
@@ -97,23 +109,24 @@ impl Checkpoints {
                 stands_in: *stands_in,
                 skipped: span.skipped.clone(),
                 skipped_total: span.skipped_total,
+                live: None,
             }),
             SpanEnd::Now => {
-                let taken = self.read_now(chat, &span.cwd, store, deadline).await?;
+                let (taken, scratch) = self.read_now(chat, &span.cwd, store, deadline).await?;
 
-                Ok(now_stop(span, taken))
+                Ok(now_stop(span, taken, scratch))
             }
         }
     }
 
-    /* the folder read-only: a tree in the private store, nothing written to the checkout */
+    /* the folder read-only: a tree in a scratch store, nothing written to the checkout */
     async fn read_now(
         &self,
         chat: ConversationId,
         cwd: &str,
         store: &ProjectStore,
         deadline: Deadline,
-    ) -> Result<Taken, OpError> {
+    ) -> Result<(Taken, Scratch), OpError> {
         if !Path::new(cwd).is_dir() {
             return Err(OpError::rejected(
                 ErrorCode::PathNotFound,
@@ -123,14 +136,23 @@ impl Checkpoints {
 
         let lock = self.chat_lock(chat);
         let _held = lock.lock().await;
+        let made = {
+            let store = store.clone();
 
-        capture(store, chat, Path::new(cwd), deadline)
+            tokio::task::spawn_blocking(move || Scratch::create(&store, chat)).await
+        };
+        let scratch = made
+            .map_err(|error| OpError::Persistence(format!("scratch setup failed: {error}")))?
+            .map_err(|error| OpError::Persistence(format!("scratch setup failed: {error}")))?;
+        let taken = capture_in(store, chat, Path::new(cwd), deadline, Some(&scratch))
             .await
-            .map_err(capture_error)
+            .map_err(capture_error)?;
+
+        Ok((taken, scratch))
     }
 }
 
-fn now_stop(span: &Span, taken: Taken) -> Stop {
+fn now_stop(span: &Span, taken: Taken, scratch: Scratch) -> Stop {
     let mut skipped = span.skipped.clone();
 
     skipped.extend(taken.skipped.into_iter().map(|skip| skip.path));
@@ -144,6 +166,7 @@ fn now_stop(span: &Span, taken: Taken) -> Stop {
         stands_in: false,
         skipped,
         skipped_total: span.skipped_total.max(taken.skipped_total),
+        live: Some(scratch),
     }
 }
 

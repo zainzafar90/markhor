@@ -42,6 +42,14 @@ impl ProjectStore {
         self.dir.join("index").join(chat.to_string())
     }
 
+    pub fn live_root(&self) -> PathBuf {
+        self.dir.join("live")
+    }
+
+    pub fn live_dir(&self, chat: ConversationId) -> PathBuf {
+        self.live_root().join(chat.to_string())
+    }
+
     /* no process: a bare repo is a few files */
     pub fn prepare(&self, objects: &Path, user_exclude: &Path) -> io::Result<()> {
         for sub in [
@@ -109,6 +117,12 @@ pub fn sweep_leftovers(root: &Path) {
 
     for project in projects.flatten() {
         let dir = project.path();
+
+        if let Err(error) = fs::remove_dir_all(dir.join("live"))
+            && error.kind() != io::ErrorKind::NotFound
+        {
+            tracing::warn!(path = %dir.display(), %error, "scratch snapshots not removed");
+        }
 
         remove_children(&dir.join("tmp"), |_| true);
         remove_children(&dir.join("objects"), |name| name.starts_with("tmp_obj_"));
