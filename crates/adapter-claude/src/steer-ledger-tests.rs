@@ -122,6 +122,47 @@ fn an_abort_after_a_delivered_steer_is_swallowed_but_an_interrupt_ends() {
 }
 
 #[test]
+fn commands_that_share_their_last_bits_are_still_told_apart() {
+    let mut ledger = SteerLedger::default();
+    let ids = [
+        "018a0000-0002-7000-8000-0000deadbeef",
+        "018a0000-0003-7000-8000-0000deadbeef",
+    ]
+    .map(|id| CommandId(uuid::Uuid::parse_str(id).unwrap()));
+    let uuids = ids.map(|command_id| {
+        let line = ledger.write(
+            SteerInput {
+                command_id,
+                text: "steer".to_owned(),
+            },
+            true,
+        );
+
+        serde_json::from_str::<Value>(&line).unwrap()["uuid"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    });
+
+    assert_eq!(
+        lifecycle(&mut ledger, &uuids[0], "started").delivered,
+        [ids[0]]
+    );
+    assert!(
+        lifecycle(&mut ledger, &uuids[1], "queued")
+            .delivered
+            .is_empty()
+    );
+    assert!(
+        lifecycle(&mut ledger, &uuids[0], "completed")
+            .delivered
+            .is_empty(),
+        "the first steer's completion must not deliver the second"
+    );
+    assert!(!ledger.settled());
+}
+
+#[test]
 fn a_stop_abandons_waiting_steers() {
     let mut ledger = SteerLedger::default();
     let (_, uuid) = written(&mut ledger);
