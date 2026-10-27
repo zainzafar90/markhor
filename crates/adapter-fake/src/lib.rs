@@ -6,6 +6,8 @@ mod fake_barriers;
 mod fake_child;
 #[path = "fake-clock.rs"]
 mod fake_clock;
+#[path = "fake-construct.rs"]
+mod fake_construct;
 #[path = "fake-context.rs"]
 mod fake_context;
 #[path = "fake-cuts.rs"]

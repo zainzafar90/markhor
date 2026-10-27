@@ -80,6 +80,35 @@ async fn a_forked_turn_reports_the_session_id_it_was_given() {
 }
 
 #[tokio::test]
+async fn a_tail_pin_forks_at_the_kept_message_with_no_drop_guard() {
+    let fake = fake("replay", "text-turn.jsonl");
+    let mut request = fake.request(true, None);
+    let source = request.native_session_id.0.clone();
+    let mut pinned = cut(Some("5b2c8f0e-1d3a-4e6b-9c7d-8a9b0c1d2e3f"), false);
+    let fresh = pinned.new_session_id.0.clone();
+
+    pinned.drops_run = None;
+    request.cut = Some(pinned);
+
+    let args = run(&fake, request).await;
+
+    assert_eq!(
+        args,
+        expected(&[
+            "--resume",
+            &source,
+            "--fork-session",
+            "--session-id",
+            &fresh,
+            "--resume-session-at",
+            "5b2c8f0e-1d3a-4e6b-9c7d-8a9b0c1d2e3f",
+            "--model",
+            "default",
+        ])
+    );
+}
+
+#[tokio::test]
 async fn a_cut_on_a_first_turn_is_ignored_because_there_is_nothing_to_fork() {
     let fake = fake("replay", "text-turn.jsonl");
     let mut request = fake.request(false, None);

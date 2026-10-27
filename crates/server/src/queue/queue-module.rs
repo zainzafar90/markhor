@@ -1,5 +1,7 @@
 #[path = "queue-claim.rs"]
 pub mod claim;
+#[path = "queue-claim-session.rs"]
+pub mod claim_session;
 #[path = "queue-edit.rs"]
 pub mod edit;
 #[path = "queue-ready.rs"]
