@@ -51,11 +51,25 @@ const VERDICTS = {
   request_changes: "changes_requested",
 } as const;
 
+/* the server drops the draft that was sent */
+function dropDraft(
+  overlay: PrOverlay,
+  kind: string,
+  threadId: string | null,
+  revision: number | undefined,
+): void {
+  overlay.drafts = overlay.drafts.filter(
+    (each) =>
+      each.draft.kind !== kind || each.draft.thread_id !== threadId || each.revision !== revision,
+  );
+}
+
 /* the part list the server would report */
-function apply(write: PrWrite, overlay: PrOverlay): PrPart[] {
+function apply(write: PrWrite, overlay: PrOverlay, revision?: number): PrPart[] {
   switch (write.kind) {
     case "comment": {
       overlay.comments.push(commentOf(write.body));
+      dropDraft(overlay, "comment", null, revision);
 
       return ["conversation"];
     }
@@ -63,6 +77,7 @@ function apply(write: PrWrite, overlay: PrOverlay): PrPart[] {
       const replies = overlay.replies.get(write.thread_id) ?? [];
 
       overlay.replies.set(write.thread_id, [...replies, commentOf(write.body)]);
+      dropDraft(overlay, "reply", write.thread_id, revision);
 
       return ["conversation"];
     }
@@ -83,6 +98,7 @@ function apply(write: PrWrite, overlay: PrOverlay): PrPart[] {
         submitted_at: nowIso(),
       });
       overlay.threads.push(...write.comments.map(threadOf));
+      dropDraft(overlay, "review", null, revision);
 
       return ["header", "conversation"];
     }
@@ -133,7 +149,11 @@ export function mockPrWriteApi(journal: MockJournal, read: Run, write: Run): PrW
           );
         }
 
-        const changed = apply(request.write, overlayOf(journal, request.number));
+        const changed = apply(
+          request.write,
+          overlayOf(journal, request.number),
+          request.draft_revision,
+        );
 
         return ok(200, {
           environment_id: journal.environmentId,
@@ -149,9 +169,11 @@ export function mockPrWriteApi(journal: MockJournal, read: Run, write: Run): PrW
         const same = (each: (typeof overlay.drafts)[number]): boolean =>
           each.draft.kind === draft.kind && each.draft.thread_id === draft.thread_id;
 
+        const revision = (overlay.drafts.find(same)?.revision ?? 0) + 1;
+
         overlay.drafts = [
           ...overlay.drafts.filter((each) => !same(each)),
-          { updated_at: nowIso(), draft },
+          { updated_at: nowIso(), revision, draft },
         ];
 
         return ok(200, listOf(journal, number));

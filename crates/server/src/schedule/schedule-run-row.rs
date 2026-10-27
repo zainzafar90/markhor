@@ -1,4 +1,5 @@
 use rusqlite::{Connection, OptionalExtension, Row, params};
+use uuid::Uuid;
 use zenro_contract::ids::{CommandId, ConversationId, ScheduleRunId, ScheduleTaskId};
 use zenro_contract::schedule_run::{ScheduleRunState, ScheduleRunView};
 use zenro_contract::schedule_task::MAX_RUNS_KEPT;
@@ -8,7 +9,7 @@ use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
 const RUN_COLUMNS: &str =
-    "run_id, task_id, due_at, state, reason, conversation_id, command_id, ended_at";
+    "run_id, task_id, due_at, state, reason, conversation_id, command_id, ended_at, operation_id";
 
 #[derive(Debug, Clone)]
 pub struct RunRow {
@@ -20,6 +21,8 @@ pub struct RunRow {
     pub conversation_id: Option<ConversationId>,
     pub command_id: Option<CommandId>,
     pub ended_at: Option<i64>,
+    /* set: a Run now click, not a timer slot */
+    pub operation: Option<Uuid>,
 }
 
 type RawRun = (
@@ -31,6 +34,7 @@ type RawRun = (
     Option<String>,
     Option<String>,
     Option<i64>,
+    Option<String>,
 );
 
 fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawRun> {
@@ -43,11 +47,13 @@ fn read_raw(row: &Row<'_>) -> rusqlite::Result<RawRun> {
         row.get(5)?,
         row.get(6)?,
         row.get(7)?,
+        row.get(8)?,
     ))
 }
 
 fn into_row(raw: RawRun) -> Result<RunRow, OpError> {
-    let (run_id, task_id, due_at, state, reason, conversation_id, command_id, ended_at) = raw;
+    let (run_id, task_id, due_at, state, reason, conversation_id, command_id, ended_at, operation) =
+        raw;
     let state = ScheduleRunState::parse(&state)
         .ok_or_else(|| OpError::Persistence(format!("stored run state {state} is unknown")))?;
 
@@ -64,6 +70,7 @@ fn into_row(raw: RawRun) -> Result<RunRow, OpError> {
             .map(|id| parse_uuid(&id).map(CommandId))
             .transpose()?,
         ended_at,
+        operation: operation.map(|id| parse_uuid(&id)).transpose()?,
     })
 }
 
@@ -96,14 +103,28 @@ pub fn last_run(conn: &Connection, task_id: ScheduleTaskId) -> Result<Option<Run
     raw.map(into_row).transpose()
 }
 
-pub fn run_at(
+pub fn run_by_id(conn: &Connection, run_id: Uuid) -> Result<Option<RunRow>, OpError> {
+    let sql = format!("SELECT {RUN_COLUMNS} FROM schedule_runs WHERE run_id = ?1");
+    let raw = conn
+        .query_row(&sql, params![run_id.to_string()], read_raw)
+        .optional()?;
+
+    raw.map(into_row).transpose()
+}
+
+pub fn run_of_operation(
     conn: &Connection,
     task_id: ScheduleTaskId,
-    due_at: i64,
+    operation: Uuid,
 ) -> Result<Option<RunRow>, OpError> {
-    let sql = format!("SELECT {RUN_COLUMNS} FROM schedule_runs WHERE task_id = ?1 AND due_at = ?2");
+    let sql =
+        format!("SELECT {RUN_COLUMNS} FROM schedule_runs WHERE task_id = ?1 AND operation_id = ?2");
     let raw = conn
-        .query_row(&sql, params![task_id.to_string(), due_at], read_raw)
+        .query_row(
+            &sql,
+            params![task_id.to_string(), operation.to_string()],
+            read_raw,
+        )
         .optional()?;
 
     raw.map(into_row).transpose()
@@ -124,13 +145,21 @@ pub fn list_runs(
     rows.map(|raw| into_row(raw?)).collect()
 }
 
+/* a retry can come days later: a click's run outlives the history */
+const RECEIPT_SECONDS: i64 = 30 * 86_400;
+
 /* open runs are never pruned */
-pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId) -> Result<(), OpError> {
+pub fn prune_runs(conn: &Connection, task_id: ScheduleTaskId, now: i64) -> Result<(), OpError> {
     conn.execute(
         "DELETE FROM schedule_runs WHERE task_id = ?1 AND ended_at IS NOT NULL
+         AND (operation_id IS NULL OR created_at < ?3)
          AND due_at < (SELECT due_at FROM schedule_runs WHERE task_id = ?1
                        ORDER BY due_at DESC LIMIT 1 OFFSET ?2)",
-        params![task_id.to_string(), MAX_RUNS_KEPT - 1],
+        params![
+            task_id.to_string(),
+            MAX_RUNS_KEPT - 1,
+            now - RECEIPT_SECONDS
+        ],
     )?;
 
     Ok(())

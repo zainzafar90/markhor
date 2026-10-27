@@ -7,6 +7,7 @@ use zenro_contract::reply::ErrorCode;
 use crate::git::pr_query::read_pr_text;
 use crate::git::pr_read::{head_of, parse_pr};
 use crate::op_error::OpError;
+use crate::pull_request::view::repo_of_url;
 
 pub struct PrTarget {
     pub summary: PrSummary,
@@ -14,8 +15,13 @@ pub struct PrTarget {
     pub head: String,
 }
 
-pub async fn find_target(dir: &Path, branch: &str) -> Result<Option<PrTarget>, OpError> {
-    let Some(text) = read_pr_text(dir, branch).await? else {
+/* the answer must come from the repo asked, never gh's default */
+pub async fn find_target(
+    dir: &Path,
+    branch: &str,
+    repo: &str,
+) -> Result<Option<PrTarget>, OpError> {
+    let Some(text) = read_pr_text(dir, branch, Some(repo)).await? else {
         return Ok(None);
     };
     let summary = parse_pr(&text)?;
@@ -27,6 +33,15 @@ pub async fn find_target(dir: &Path, branch: &str) -> Result<Option<PrTarget>, O
             "gh pr view printed no valid head commit",
         )
     })?;
+    let answered = value["url"].as_str().and_then(repo_of_url);
+
+    if !answered.is_some_and(|answered| answered.eq_ignore_ascii_case(repo)) {
+        return Err(OpError::rejected(
+            ErrorCode::GitFailed,
+            "the pull request belongs to another repository",
+        ));
+    }
+
     let head_branch = value["headRefName"]
         .as_str()
         .filter(|name| *name == branch)

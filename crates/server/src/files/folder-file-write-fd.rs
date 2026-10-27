@@ -8,8 +8,8 @@ use std::path::{Component, Path, PathBuf};
 use crate::files::write_facts::Facts;
 
 pub struct Dir {
-    fd: OwnedFd,
-    path: PathBuf,
+    pub(super) fd: OwnedFd,
+    pub(super) path: PathBuf,
 }
 
 fn name_bytes(name: &OsStr) -> io::Result<CString> {

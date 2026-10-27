@@ -84,7 +84,7 @@ async fn record_shared_process(
         }
     };
     let recorded = store
-        .write(move |tx| record_shared(tx, harness, process_group, &marker))
+        .write(move |tx| record_shared(tx, harness.as_str(), process_group, &marker))
         .await;
 
     match recorded {
