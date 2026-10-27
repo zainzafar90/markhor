@@ -46,6 +46,17 @@ fn only_a_missing_listener_table_may_be_skipped() {
     assert!(table_text("t", denied).is_err());
 }
 
+#[test]
+fn the_ipv4_table_is_required_because_a_missing_one_hides_listeners() {
+    let missing = || Err(std::io::Error::from(std::io::ErrorKind::NotFound));
+
+    assert_eq!(
+        required_table_text("t", Ok("x".to_owned())),
+        Ok("x".to_owned())
+    );
+    assert!(required_table_text("t", missing()).is_err());
+}
+
 fn procargs(argc: i32, exec: &str, argv: &[&str], env: &[&str]) -> Vec<u8> {
     let mut buffer = argc.to_ne_bytes().to_vec();
 
