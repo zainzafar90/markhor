@@ -65,7 +65,7 @@ fn promote(
     let queued = load_queued(tx, command_id)?;
 
     if already_steering(tx, &queued, command_id, body.expected_run_id)? {
-        return Ok(Wake::Nothing);
+        return same_body_replay(&queued, body);
     }
 
     require_queued(&queued)?;
@@ -108,6 +108,18 @@ fn promote(
     };
 
     Ok(Wake::Steer(run_id, declined, steer))
+}
+
+/* another tab's different text must not read as success */
+fn same_body_replay(queued: &QueuedCommand, body: &SteerQueued) -> Result<Wake, OpError> {
+    if queued.text != body.text {
+        return Err(OpError::rejected(
+            ErrorCode::CommandIdConflict,
+            "this message was already sent now with different text",
+        ));
+    }
+
+    Ok(Wake::Nothing)
 }
 
 /* a replay for the same run changes nothing */

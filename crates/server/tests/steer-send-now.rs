@@ -123,3 +123,22 @@ async fn a_promoted_row_the_agent_missed_is_queued_again_once() {
         1
     );
 }
+
+#[tokio::test]
+async fn a_second_send_now_with_a_different_body_is_a_conflict_not_a_success() {
+    let dir = tempfile::tempdir().unwrap();
+    let live = live_turn(dir.path()).await;
+    let client = live.server.client();
+    let row = queued(&client, live.chat, "draft").await;
+
+    assert_eq!(send_now(&client, row, live.run, "tab a").await.status, 200);
+    wait_status(&client, live.chat, row, CommandStatus::Delivered).await;
+
+    let other = send_now(&client, row, live.run, "tab b").await;
+
+    assert_eq!(other.status, 409, "{}", other.body);
+    assert!(other.body.contains("command_id_conflict"), "{}", other.body);
+    assert_eq!(send_now(&client, row, live.run, "tab a").await.status, 200);
+    assert_eq!(live.adapter.steers().len(), 1);
+    assert_eq!(live.adapter.steers()[0].text, "tab a");
+}
