@@ -15,12 +15,7 @@ pub fn set_transfer_state(
     conn.execute(
         "UPDATE transfers SET state = ?2, reason = ?3, updated_at = ?4
          WHERE transfer_id = ?1 AND state NOT IN ('committed', 'failed')",
-        params![
-            id.to_string(),
-            state.as_str(),
-            reason,
-            now(conn)?
-        ],
+        params![id.to_string(), state.as_str(), reason, now(conn)?],
     )?;
 
     Ok(())
