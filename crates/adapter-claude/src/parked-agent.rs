@@ -4,6 +4,7 @@ use std::time::Instant;
 
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
+use zenro_contract::ids::NativeSessionId;
 use zenro_contract::warm::{WarmActivity, WarmRelease};
 
 use crate::adapter::Timeouts;
@@ -16,6 +17,7 @@ pub struct ParkedClaude {
     task: JoinHandle<Option<ClaudeProcess>>,
     watch: Arc<Watch>,
     leader: Option<u32>,
+    session: NativeSessionId,
 }
 
 #[derive(Default)]
@@ -26,7 +28,12 @@ struct Watch {
 }
 
 impl ParkedClaude {
-    pub fn park(process: ClaudeProcess, timeouts: Timeouts, replies: WakeReplies) -> Self {
+    pub fn park(
+        process: ClaudeProcess,
+        session: NativeSessionId,
+        timeouts: Timeouts,
+        replies: WakeReplies,
+    ) -> Self {
         let watch = Arc::new(Watch::default());
         let leader = process.child.id();
         let (resume, asked) = oneshot::channel();
@@ -45,7 +52,13 @@ impl ParkedClaude {
             task,
             watch,
             leader,
+            session,
         }
+    }
+
+    /* only a resumed turn of the session it holds may continue it */
+    pub fn holds(&self, session: &NativeSessionId, resume: bool) -> bool {
+        resume && self.session == *session
     }
 
     pub fn leader(&self) -> Option<u32> {

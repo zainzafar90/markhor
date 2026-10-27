@@ -5,6 +5,7 @@ fn opened(current: Option<&str>, offered: &[&str]) -> Opened {
         session_id: "s".to_owned(),
         current_model: current.map(str::to_owned),
         models: offered.iter().map(|model| (*model).to_owned()).collect(),
+        modes: None,
         lost: None,
     }
 }

@@ -14,6 +14,7 @@ use crate::rewind::rows::{RewindRow, find_rewind, latest_active, set_state, stat
 use crate::rewind::service::Rewinds;
 use crate::rewind::turns::refuse_if_running;
 use crate::search::read::ensure_conversation;
+use crate::transfer::moves::refuse_if_leaving;
 
 /* the one write; live undo and rebuild both end here */
 pub fn apply_undone(conn: &Connection, row: &RewindRow) -> Result<(), OpError> {
@@ -69,6 +70,7 @@ pub async fn undo(
     rewinds
         .store
         .write(move |tx| {
+            refuse_if_leaving(tx, chat)?;
             refuse_if_running(tx, chat)?;
             apply_undone(tx, &stored)?;
             append(

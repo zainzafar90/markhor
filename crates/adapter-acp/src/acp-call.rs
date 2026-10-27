@@ -54,7 +54,10 @@ pub async fn await_response(
                 Recv::Msg(Incoming::Request {
                     id: asked, method, ..
                 }) => refuse_request(conn, &asked, &method),
-                Recv::Msg(Incoming::Notification { method, params }) => aside(&method, &params),
+                Recv::Msg(Incoming::Notification { method, params }) => {
+                    conn.watch.note(&method, &params);
+                    aside(&method, &params);
+                }
             }
         }
     };

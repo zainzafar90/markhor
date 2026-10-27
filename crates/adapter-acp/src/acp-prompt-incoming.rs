@@ -70,6 +70,10 @@ impl Prompt<'_> {
 
         let update = params.get("update").unwrap_or(&Value::Null);
 
+        if let Some(end) = self.drift(update) {
+            return Some(PromptResult::End(end));
+        }
+
         match map_update(update, &mut self.updates) {
             Mapped::Events(events) => {
                 for event in events {
@@ -82,6 +86,23 @@ impl Prompt<'_> {
         }
 
         None
+    }
+
+    /* an agent that leaves the verified mode is stopped, not trusted */
+    fn drift(&self, update: &Value) -> Option<TurnEnd> {
+        let wanted = self.enforced_mode.as_deref()?;
+        let kind = update.get("sessionUpdate").and_then(Value::as_str);
+        let now = update.get("currentModeId").and_then(Value::as_str);
+
+        match (kind, now) {
+            (Some("current_mode_update"), Some(now)) if now != wanted => {
+                Some(TurnEnd::unknown(format!(
+                    "{} switched itself to mode {now}, outside the permission setting; the turn was stopped and its work may have run.",
+                    self.label
+                )))
+            }
+            _ => None,
+        }
     }
 
     pub(crate) async fn send(&self, event: AdapterEvent) -> Option<PromptResult> {

@@ -13,11 +13,19 @@ const NO_RESTORE_TEXT: &str = "This agent can't resume; the earlier conversation
 /* ACP's resource-not-found */
 const NOT_FOUND: i64 = -32002;
 
+/* the agent's own session modes, as it reports them */
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Modes {
+    pub current: Option<String>,
+    pub available: Vec<String>,
+}
+
 #[derive(Debug, PartialEq)]
 pub struct Opened {
     pub session_id: String,
     pub current_model: Option<String>,
     pub models: Vec<String>,
+    pub modes: Option<Modes>,
     pub lost: Option<RunNotice>,
 }
 
@@ -80,6 +88,23 @@ pub fn parse_models(response: &Value) -> (Option<String>, Vec<String>) {
     (current, offered)
 }
 
+/* present but unreadable still counts: it must not pass as no modes */
+pub fn parse_modes(response: &Value) -> Option<Modes> {
+    let modes = response.get("modes").filter(|modes| !modes.is_null())?;
+    let text = |value: &Value| value.as_str().map(str::to_owned);
+
+    Some(Modes {
+        current: modes.get("currentModeId").and_then(text),
+        available: modes
+            .get("availableModes")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|mode| mode.get("id").and_then(text))
+            .collect(),
+    })
+}
+
 fn opened(session_id: String, response: &Value, lost: Option<RunNotice>) -> Opened {
     let (current_model, models) = parse_models(response);
 
@@ -87,6 +112,7 @@ fn opened(session_id: String, response: &Value, lost: Option<RunNotice>) -> Open
         session_id,
         current_model,
         models,
+        modes: parse_modes(response),
         lost,
     }
 }

@@ -44,6 +44,8 @@ pub struct Prompt<'a> {
     pub(crate) stalled: bool,
     pub(crate) updates: UpdateState,
     pub(crate) ignored: HashMap<String, u32>,
+    /* the native mode the turn must stay in; none under full access */
+    pub(crate) enforced_mode: Option<String>,
     interrupt_open: bool,
 }
 
@@ -72,8 +74,15 @@ impl<'a> Prompt<'a> {
             stalled: false,
             updates: UpdateState::default(),
             ignored: HashMap::new(),
+            enforced_mode: None,
             interrupt_open: true,
         }
+    }
+
+    pub fn enforcing(mut self, mode: Option<String>) -> Self {
+        self.enforced_mode = mode;
+
+        self
     }
 
     pub async fn run(&mut self, prompt_id: u64) -> PromptResult {

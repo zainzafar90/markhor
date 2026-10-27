@@ -20,6 +20,8 @@ mod acp_init;
 mod acp_io;
 #[path = "acp-launch.rs"]
 mod acp_launch;
+#[path = "acp-mode.rs"]
+mod acp_mode;
 #[path = "acp-model.rs"]
 mod acp_model;
 #[path = "acp-permission.rs"]
@@ -47,6 +49,8 @@ mod acp_tool;
 mod acp_turn;
 #[path = "acp-update.rs"]
 mod acp_update;
+#[path = "acp-watch.rs"]
+mod acp_watch;
 #[path = "acp-wire.rs"]
 mod acp_wire;
 

@@ -16,6 +16,7 @@ use crate::rewind::service::Rewinds;
 use crate::rewind::settlement::{Settlement, commit_rewind};
 use crate::rewind::turns::refuse_if_running;
 use crate::search::read::ensure_conversation;
+use crate::transfer::moves::refuse_if_leaving;
 
 /* the one write; live commands and rebuild both end here */
 pub fn apply_rewound(
@@ -54,6 +55,7 @@ pub async fn rewind(
         .store
         .read(move |conn| {
             ensure_conversation(conn, chat)?;
+            refuse_if_leaving(conn, chat)?;
             refuse_if_running(conn, chat)?;
 
             read_facts(conn, chat, &block)
