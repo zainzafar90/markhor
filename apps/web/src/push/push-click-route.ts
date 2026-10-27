@@ -47,10 +47,12 @@ function heardBack(target: OpenTarget, conversationId: string, ms: number): Prom
   return new Promise<boolean>((resolve) => {
     const timer = setTimeout(() => resolve(false), ms);
 
-    channel.port1.onmessage = () => {
+    channel.port1.addEventListener("message", () => {
       clearTimeout(timer);
       resolve(true);
-    };
+    });
+    /* addEventListener ports stay paused until started */
+    channel.port1.start();
 
     target.postMessage({ type: OPEN_CHAT_MESSAGE, conversationId }, [channel.port2]);
   }).finally(() => channel.port1.close());

@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { chatPath, clickedChat, openInWindow, pickWindow, type OpenTarget } from "./push-click-route.ts";
+import {
+  chatPath,
+  clickedChat,
+  openInWindow,
+  pickWindow,
+  type OpenTarget,
+} from "./push-click-route.ts";
 import { FALLBACK_NOTICE, readPushNotice } from "./push-notice-read.ts";
 
 const CHAT = "01920000-0000-7000-8000-00000000c001";

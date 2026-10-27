@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { registerUpdater } from "../composer/composer-insert.ts";
-import { deliverSpeech, mayRefocus, type DraftTarget, type TakeContext } from "./dictation-deliver.ts";
+import {
+  deliverSpeech,
+  mayRefocus,
+  type DraftTarget,
+  type TakeContext,
+} from "./dictation-deliver.ts";
 import { ADDED_AT_END, notSavedNotice } from "./dictation-notice.ts";
 
 function target(draft: string): DraftTarget & { writes: [string, number][]; focused: number } {
