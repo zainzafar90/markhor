@@ -50,7 +50,7 @@ pub async fn fail_unidentified(
     Ok(())
 }
 
-async fn fail_claimed(ctx: Arc<Dispatcher>, claim: Claim, reason: String) {
+pub async fn fail_claimed(ctx: Arc<Dispatcher>, claim: Claim, reason: String) {
     let scope = RunScope {
         meta: ctx.store.meta(),
         conversation_id: claim.conversation_id,
