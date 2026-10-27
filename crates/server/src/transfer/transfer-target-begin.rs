@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use rusqlite::params;
 use zenro_adapter_fake::Point;
 use zenro_contract::attachment::NewAttachment;
@@ -17,11 +15,10 @@ use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::ids::target_chat_id;
 use crate::transfer::inbox::{InboxFolder, insert_inbox, read_inbox, status_of};
+use crate::transfer::refusal::{FOLDER_WAIT, refused};
 use crate::transfer::target_plan::{Matched, plan_target};
 use crate::transfer::target_worktree::make_worktree;
 use crate::transfer::validate::validate_patch;
-
-const FOLDER_WAIT: Duration = Duration::from_secs(30);
 
 pub fn moved_as_new(file: &MovedAttachment) -> NewAttachment {
     let reference = &file.reference;
@@ -65,19 +62,13 @@ pub fn validate_begin(
     }
 
     if bytes > MAX_ATTACHMENT_BYTES {
-        return Err(OpError::rejected(
-            ErrorCode::MoveRefused,
-            "The attachments are over 200 MiB",
-        ));
+        return Err(refused("The attachments are over 200 MiB"));
     }
 
     facts.folder.as_ref().map(validate_patch).transpose()?;
 
     if adapters.get(facts.harness).is_none() {
-        return Err(OpError::rejected(
-            ErrorCode::MoveRefused,
-            "The agent is not enabled there",
-        ));
+        return Err(refused("The agent is not enabled there"));
     }
 
     Ok(())
@@ -113,7 +104,7 @@ async fn prepare_folder(app: &App, begin: &BeginInbox) -> Result<Option<InboxFol
     if !target.refusals.is_empty() {
         let why: Vec<&str> = target.refusals.iter().map(|r| r.message.as_str()).collect();
 
-        return Err(OpError::rejected(ErrorCode::MoveRefused, why.join("; ")));
+        return Err(refused(&why.join("; ")));
     }
 
     let Some(Matched {
@@ -122,10 +113,7 @@ async fn prepare_folder(app: &App, begin: &BeginInbox) -> Result<Option<InboxFol
         remote,
     }) = matched
     else {
-        return Err(OpError::rejected(
-            ErrorCode::MoveRefused,
-            "Add this repo there first",
-        ));
+        return Err(refused("Add this repo there first"));
     };
     let found = Matched {
         project: project.clone(),

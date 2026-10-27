@@ -1,6 +1,5 @@
-use zenro_contract::reply::ErrorCode;
-
 use crate::op_error::OpError;
+use crate::transfer::refusal::refused;
 
 /* what one move may write: literals, the patch and every file it touches */
 pub const MAX_OUTPUT_BYTES: u64 = 200 * 1024 * 1024;
@@ -16,10 +15,6 @@ const DERIVING: [&[u8]; 6] = [
     b"similarity index ",
     b"dissimilarity index ",
 ];
-
-pub fn refused(why: &str) -> OpError {
-    OpError::rejected(ErrorCode::MoveRefused, why)
-}
 
 /* a mode git would write; links and submodules never arrive in a patch */
 fn plain_mode(text: &[u8]) -> bool {

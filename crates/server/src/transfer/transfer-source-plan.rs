@@ -1,5 +1,4 @@
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 use zenro_contract::ids::{ConversationId, TransferId};
 use zenro_contract::transfer::{MoveCounts, Refusal, RefusalReason};
@@ -8,11 +7,10 @@ use zenro_contract::transfer_steps::{MAX_ATTACHMENT_BYTES, SourceFacts};
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::patch::clear_scratch;
+use crate::transfer::refusal::FOLDER_WAIT;
 use crate::transfer::source_folder::{FolderRead, FolderRequest, read_folder};
 use crate::transfer::source_manifest::Manifest;
 use crate::transfer::source_read::{ChatRead, read_chat};
-
-const FOLDER_WAIT: Duration = Duration::from_secs(30);
 
 fn refusal(reason: RefusalReason, message: &str) -> Refusal {
     Refusal {

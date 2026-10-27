@@ -5,7 +5,6 @@ use zenro_contract::agent_controls::PlanMode;
 use zenro_contract::event::Event;
 use zenro_contract::handoff::{AgentRef, ControlSet, PendingSwitch, SwitchKind};
 use zenro_contract::ids::{ConversationId, TransferId};
-use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer_inbox::BeginInbox;
 use zenro_contract::transfer_link::MovedIn;
 use zenro_contract::worktree::{WorktreeFacts, WorktreeKind};
@@ -20,6 +19,7 @@ use crate::project::row::live_project;
 use crate::rebuild::state::set_controls;
 use crate::store::open::EnvironmentMeta;
 use crate::transfer::inbox::InboxFolder;
+use crate::transfer::refusal::refused;
 use crate::transfer::replay::apply_moved_in;
 use crate::worktree::row::insert_worktree;
 
@@ -34,10 +34,6 @@ pub struct Ctx<'a> {
     pub at: String,
 }
 
-fn refuse(message: &str) -> OpError {
-    OpError::rejected(ErrorCode::MoveRefused, message)
-}
-
 /* the chat row and its worktree, in the agent the source chat had */
 pub fn create_chat(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
     let facts = &ctx.begin.locked.facts;
@@ -48,7 +44,7 @@ pub fn create_chat(tx: &Connection, ctx: &Ctx<'_>) -> Result<(), OpError> {
     if !controls.modes.contains(&settings.permission_mode)
         || (settings.plan == PlanMode::On && !controls.plan)
     {
-        return Err(refuse("The agent cannot run in this chat's mode there"));
+        return Err(refused("The agent cannot run in this chat's mode there"));
     }
 
     let create = CreateConversation {
