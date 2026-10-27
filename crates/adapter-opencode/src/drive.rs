@@ -31,6 +31,8 @@ pub type Channels = (
 pub enum Outcome {
     Native(Native),
     Rejected(String),
+    /* a reply opencode refused: what it holds is unknown */
+    Unsettled(String),
     NoResult(Option<String>),
     InterruptTimedOut,
     AdapterGone,
@@ -150,7 +152,9 @@ impl Driver {
                     }
                 }
                 decision = next_from(&mut self.decisions), if self.decisions.is_some() => {
-                    self.on_decision(decision).await;
+                    if let Some(outcome) = self.on_decision(decision).await {
+                        return outcome;
+                    }
                 }
                 answer = next_from(&mut self.answers), if self.answers.is_some() => {
                     self.on_answer(answer).await;

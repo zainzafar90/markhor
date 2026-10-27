@@ -7,7 +7,7 @@ use zenro_contract::adapter::ApprovalDecision;
 use crate::api::SessionApi;
 use crate::approval::Ask;
 use crate::approval_api::NO_QUESTIONS;
-use crate::drive::Driver;
+use crate::drive::{Driver, Outcome};
 
 impl Driver {
     pub(crate) fn on_ask(&mut self, ask: Ask) {
@@ -33,12 +33,15 @@ impl Driver {
         }
     }
 
-    /* answered inline: a later steer must follow */
-    pub(crate) async fn on_decision(&mut self, decision: Option<ApprovalDecision>) {
+    /* answered inline: a later steer must follow; a refused reply ends the turn unknown */
+    pub(crate) async fn on_decision(
+        &mut self,
+        decision: Option<ApprovalDecision>,
+    ) -> Option<Outcome> {
         let Some(decision) = decision else {
             self.decisions = None;
 
-            return;
+            return None;
         };
 
         let Some(session) = self.pending.remove(&decision.native_id) else {
@@ -47,23 +50,30 @@ impl Driver {
                 "decision for no pending opencode permission"
             );
 
-            return;
+            return None;
         };
 
         /* the watchdog restarts after an answer */
         self.last_activity = Instant::now();
 
-        reply(&self.api, &session, &decision.native_id, decision.allow).await;
+        match reply(&self.api, &session, &decision.native_id, decision.allow).await {
+            Ok(()) => None,
+            Err(error) => Some(Outcome::Unsettled(format!(
+                "opencode did not take a permission reply: {error}"
+            ))),
+        }
     }
 
-    /* a queued deny or skip precedes the steer */
-    pub(crate) async fn settle_queued_asks(&mut self) {
+    /* a queued deny or skip precedes the steer; a failed one holds it */
+    pub(crate) async fn settle_queued_asks(&mut self) -> Option<Outcome> {
         while let Some(decision) = self
             .decisions
             .as_mut()
             .and_then(|queued| queued.try_recv().ok())
         {
-            self.on_decision(Some(decision)).await;
+            if let Some(unsettled) = self.on_decision(Some(decision)).await {
+                return Some(unsettled);
+            }
         }
 
         while let Some(answer) = self
@@ -73,13 +83,22 @@ impl Driver {
         {
             self.on_answer(Some(answer)).await;
         }
+
+        None
     }
 }
 
-pub async fn reply(api: &SessionApi, session: &str, permission: &str, allow: bool) {
-    if let Err(error) = api.reply_permission(session, permission, allow).await {
-        tracing::warn!(%error, allow, "could not answer an opencode permission");
-    }
+pub async fn reply(
+    api: &SessionApi,
+    session: &str,
+    permission: &str,
+    allow: bool,
+) -> Result<(), String> {
+    api.reply_permission(session, permission, allow)
+        .await
+        .inspect_err(
+            |error| tracing::warn!(%error, allow, "could not answer an opencode permission"),
+        )
 }
 
 pub async fn cancel(api: &SessionApi, session: &str, form: &str, message: &str) {

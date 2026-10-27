@@ -127,6 +127,7 @@ async fn finish(mut driver: Driver, outcome: Outcome, model: &str) {
             }
         }
         Outcome::Rejected(reason) => Some(TurnEnd::new(TurnEndStatus::Failed, Some(reason))),
+        Outcome::Unsettled(reason) => Some(TurnEnd::new(TurnEndStatus::Unknown, Some(reason))),
         Outcome::NoResult(reason) => {
             driver.resolve_prompt().await;
             driver.interrupt_native();
