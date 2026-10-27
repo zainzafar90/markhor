@@ -13,6 +13,8 @@ import {
 const NOTE: Record<NotifyState, string> = {
   on: "When a run finishes, fails or needs you while its chat is out of view.",
   off: "When a run finishes, fails or needs you while its chat is out of view.",
+  "needs-https":
+    "Needs a secure address. Open Zenro over Tailscale HTTPS (rerun the installer with --tailscale-https).",
   blocked: "Blocked in this browser's site settings.",
   unsupported: "This browser can't show notifications.",
 };
@@ -35,7 +37,7 @@ export function NotifyToggle(): ReactElement {
   const id = useId();
   const [enabled, setEnabled] = useState(() => readNotifyEnabled(deviceStorage()));
   const [permission, setPermission] = useState(browserPermission);
-  const state = notifyState(permission, enabled);
+  const state = notifyState(permission, enabled, window.isSecureContext);
 
   async function change(on: boolean): Promise<void> {
     const granted = on ? await permissionFor(permission) : permission;
@@ -57,7 +59,7 @@ export function NotifyToggle(): ReactElement {
           id={id}
           type="checkbox"
           checked={state === "on"}
-          disabled={state === "blocked" || state === "unsupported"}
+          disabled={state !== "on" && state !== "off"}
           aria-describedby={`${id}-note`}
           onChange={(event) => void change(event.target.checked)}
         />
