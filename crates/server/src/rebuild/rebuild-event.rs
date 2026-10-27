@@ -5,6 +5,7 @@ use zenro_contract::event::{CreatedFacts, Event, EventEnvelope, ResolveAction};
 use zenro_contract::reconcile::RecoveryNote;
 
 use crate::conversation::marks_row::save_marks;
+use crate::handoff::chosen::note_chosen;
 use crate::handoff::replay::{replay_handoff_event, reset_agent};
 use crate::handoff::start::{on_run_settled, on_run_started, run_delivered};
 use crate::history::block_write::{move_block_to_end, set_recovery};
@@ -108,6 +109,7 @@ pub fn replay_event(conn: &Connection, envelope: EventEnvelope) -> Result<(), Op
             plan,
             effort,
         } => {
+            note_chosen(conn, conversation, permission_mode, plan)?;
             set_settings(conn, conversation, subagents, &default_model)?;
             set_controls(conn, conversation, permission_mode, plan, &effort)
         }
