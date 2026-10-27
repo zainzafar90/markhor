@@ -1,3 +1,4 @@
+use crate::files::real_tempdir::real_tempdir;
 use std::os::unix::fs::PermissionsExt;
 
 use super::*;
@@ -37,7 +38,7 @@ pub(super) fn code(result: Result<Saved, OpError>) -> ErrorCode {
 
 #[test]
 fn a_matching_hash_saves_and_returns_the_hash_of_the_new_bytes() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let hash = put(dir.path(), "a.txt", b"old\n");
     let saved = save(dir.path(), "a.txt", "new\n", &hash).unwrap();
 
@@ -49,7 +50,7 @@ fn a_matching_hash_saves_and_returns_the_hash_of_the_new_bytes() {
 
 #[test]
 fn a_stale_hash_is_a_conflict_and_nothing_is_written() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let opened = hash_hex(b"old\n");
 
     put(dir.path(), "a.txt", b"agent changed it\n");
@@ -67,7 +68,7 @@ fn a_stale_hash_is_a_conflict_and_nothing_is_written() {
 
 #[test]
 fn a_confirmed_overwrite_replaces_a_changed_file() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     put(dir.path(), "a.txt", b"agent changed it\n");
 
@@ -85,7 +86,7 @@ fn a_confirmed_overwrite_replaces_a_changed_file() {
 
 #[test]
 fn a_change_landing_between_the_check_and_the_rename_is_still_a_conflict() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let hash = put(dir.path(), "a.txt", b"old\n");
     let file = dir.path().join("a.txt");
     let request = Save {
@@ -105,7 +106,7 @@ fn a_change_landing_between_the_check_and_the_rename_is_still_a_conflict() {
 
 #[test]
 fn the_mode_bits_of_the_file_survive_a_save() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let hash = put(dir.path(), "run.sh", b"#!/bin/sh\n");
     let file = dir.path().join("run.sh");
 
@@ -120,7 +121,7 @@ fn the_mode_bits_of_the_file_survive_a_save() {
 
 #[test]
 fn a_crlf_file_with_a_bom_round_trips_byte_for_byte_when_one_line_changes() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let disk = b"\xEF\xBB\xBFone\r\ntwo\r\nthree\r\n";
     let hash = put(dir.path(), "a.txt", disk);
 
@@ -134,7 +135,7 @@ fn a_crlf_file_with_a_bom_round_trips_byte_for_byte_when_one_line_changes() {
 
 #[test]
 fn a_save_sweeps_the_scratch_a_crashed_save_left_in_its_folder() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let hash = put(dir.path(), "a.txt", b"x");
 
     put(dir.path(), ".zenro-save-dead", b"half");

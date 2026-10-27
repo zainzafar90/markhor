@@ -1,18 +1,16 @@
-use zenro_contract::ids::ConversationId;
+use tokio::sync::MutexGuard;
+use zenro_contract::harness::Harness;
 
 use crate::agent_cli::state::AgentCli;
-use crate::queue::ready::ReadyChat;
 
-/* queued until the update ends */
-pub fn without_updating(
-    agent_cli: &AgentCli,
-    ready: Vec<ReadyChat>,
-) -> Vec<(ConversationId, String)> {
-    let held = agent_cli.updates.running();
+impl AgentCli {
+    /* update admission and claims take turns */
+    pub async fn admission_turn(&self) -> MutexGuard<'_, ()> {
+        self.admission.lock().await
+    }
 
-    ready
-        .into_iter()
-        .filter(|chat| !held.iter().any(|each| each.as_str() == chat.harness))
-        .map(|chat| (chat.id, chat.folder))
-        .collect()
+    /* queued until the update ends */
+    pub fn updating_harnesses(&self) -> Vec<Harness> {
+        self.updates.running()
+    }
 }

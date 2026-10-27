@@ -2,7 +2,7 @@ use rusqlite::Connection;
 
 /* v40: no transfers, chat locks or inbox */
 pub fn undo_v41(conn: &Connection) {
-    crate::support::schema_undo_shared_owner::undo_v43(conn);
+    crate::support::schema_undo_schedule_operation::undo_v42(conn);
     conn.execute_batch(
         "DROP TABLE transfer_inbox_blocks;
          DROP TABLE transfer_inbox;

@@ -35,7 +35,8 @@ export type ScheduleApi = {
     taskId: string,
     body: SetScheduleEnabled,
   ): Promise<ApiResult<ScheduleTaskReply>>;
-  runScheduleTaskNow(taskId: string): Promise<ApiResult<ScheduleRunReply>>;
+  /* the same id on every retry of one click */
+  runScheduleTaskNow(taskId: string, operationId: string): Promise<ApiResult<ScheduleRunReply>>;
   deleteScheduleTask(taskId: string): Promise<ApiResult<OkReply>>;
   listScheduleRuns(taskId: string, limit: number): Promise<ApiResult<ScheduleRunList>>;
   getResumeOffer(conversationId: string): Promise<ApiResult<ResumeOfferReply>>;
@@ -55,8 +56,10 @@ export function createHttpScheduleApi(call: HttpCall): ScheduleApi {
       call("POST", taskPath(taskId, "update"), json(readScheduleTaskReply), body),
     setScheduleEnabled: (taskId, body) =>
       call("POST", taskPath(taskId, "enabled"), json(readScheduleTaskReply), body),
-    runScheduleTaskNow: (taskId) =>
-      call("POST", taskPath(taskId, "run-now"), json(readScheduleRunReply), {}),
+    runScheduleTaskNow: (taskId, operationId) =>
+      call("POST", taskPath(taskId, "run-now"), json(readScheduleRunReply), {
+        operation_id: operationId,
+      }),
     deleteScheduleTask: (taskId) => call("POST", taskPath(taskId, "delete"), json(readOkReply), {}),
     listScheduleRuns: (taskId, limit) => {
       const query = queryString({ limit: String(limit) });

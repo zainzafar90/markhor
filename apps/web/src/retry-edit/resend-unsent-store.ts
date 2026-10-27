@@ -1,93 +1,167 @@
-import type { SettingStorage } from "../settings/device-storage.ts";
+import type { RewindRequest } from "../contract/rewind-contract.ts";
+import { keysWithPrefix } from "../send/keys-with-prefix.ts";
+import type { StorageLike } from "../send/send-record.ts";
+import { upgradeLegacy } from "./resend-unsent-legacy.ts";
+import {
+  decodeRecord,
+  encodeRecord,
+  newRecord,
+  type UnsentRecord,
+} from "./resend-unsent-record.ts";
 
-export type Unsent = { text: string; reason: string | null };
+export type Unsent = UnsentRecord & { reason: string | null };
 
-export type UnsentHold = { kind: "held" } | { kind: "unsaved"; message: string };
+export type UnsentHold =
+  | { kind: "held"; record: UnsentRecord }
+  | { kind: "unsaved"; record: UnsentRecord; message: string };
+
+export type Shown = { sendId: string; text: string | null };
 
 const PREFIX = "zenro.resend-unsent:";
+const LEGACY_ID = "legacy";
 
-export function createUnsentStore(storage: SettingStorage) {
-  const reasons = new Map<string, string>();
-  const memory = new Map<string, string>();
-  const cache = new Map<string, Unsent>();
-  const listeners = new Map<string, Set<() => void>>();
-
-  function read(conversationId: string): Unsent | null {
-    let text: string | null = null;
-
-    try {
-      text = storage.getItem(PREFIX + conversationId);
-    } catch (failure) {
-      console.error("zenro: could not read unsent text", failure);
-    }
-
-    text ??= memory.get(conversationId) ?? null;
-
-    if (text === null) {
-      cache.delete(conversationId);
-      return null;
-    }
-
-    const reason = reasons.get(conversationId) ?? null;
-    const hit = cache.get(conversationId);
-
-    if (hit && hit.text === text && hit.reason === reason) {
-      return hit;
-    }
-
-    const next = { text, reason };
-
-    cache.set(conversationId, next);
-    return next;
+function keptSendId(
+  earlier: UnsentRecord | null,
+  shown: Shown | null,
+  text: string,
+): string | undefined {
+  if (earlier !== null && (earlier.text === null || earlier.text === text)) {
+    return earlier.sendId;
   }
 
-  function notify(conversationId: string): void {
-    for (const listener of listeners.get(conversationId) ?? []) {
+  /* a null text was the rewind's own: whoever resolves it sends the same words */
+  if (shown !== null && (shown.text === null || shown.text === text)) {
+    return shown.sendId;
+  }
+
+  return undefined;
+}
+
+function keyOf(chat: string, id: string): string {
+  return `${PREFIX}${chat}:${id}`;
+}
+
+/* durable: false when the browser blocks storage and only memory is left */
+export function createUnsentStore(storage: StorageLike, durable: boolean = true) {
+  const reasons = new Map<string, string>();
+  const memory = new Map<string, string>();
+  const listeners = new Map<string, Set<() => void>>();
+  const cache = new Map<string, { sig: string; list: readonly Unsent[] }>();
+  const legacySeen = new Map<string, UnsentRecord>();
+
+  function rawAt(key: string): string | null {
+    try {
+      return storage.getItem(key) ?? memory.get(key) ?? null;
+    } catch (failure) {
+      console.error("zenro: could not read unsent text", failure);
+
+      return memory.get(key) ?? null;
+    }
+  }
+
+  function keysOf(chat: string): string[] {
+    const stored = keysWithPrefix(storage, `${PREFIX}${chat}:`);
+    const held = [...memory.keys()].filter((key) => key.startsWith(`${PREFIX}${chat}:`));
+
+    return [...new Set([...stored, ...held])].toSorted();
+  }
+
+  function list(chat: string): readonly Unsent[] {
+    upgradeLegacy({ storage, memory, seen: legacySeen }, chat, keyOf(chat, LEGACY_ID));
+
+    const found: Unsent[] = [];
+
+    for (const key of keysOf(chat)) {
+      const raw = rawAt(key);
+      const record = raw === null ? null : decodeRecord(raw);
+
+      if (record !== null) {
+        found.push({ ...record, reason: reasons.get(key) ?? null });
+      }
+    }
+
+    const sig = JSON.stringify(found);
+    const hit = cache.get(chat);
+
+    if (hit?.sig === sig) {
+      return hit.list;
+    }
+
+    cache.set(chat, { sig, list: found });
+
+    return found;
+  }
+
+  function notify(chat: string): void {
+    for (const listener of listeners.get(chat) ?? []) {
       listener();
     }
   }
 
+  function write(chat: string, record: UnsentRecord): UnsentHold {
+    const key = keyOf(chat, record.id);
+
+    reasons.delete(key);
+    memory.delete(key);
+
+    try {
+      storage.setItem(key, encodeRecord(record));
+    } catch (failure) {
+      console.error("zenro: could not save unsent text", failure);
+      memory.set(key, encodeRecord(record));
+      notify(chat);
+
+      return { kind: "unsaved", record, message: "This browser could not keep the text safe." };
+    }
+
+    notify(chat);
+
+    return { kind: "held", record };
+  }
+
   return {
-    read,
-    hold(conversationId: string, text: string): UnsentHold {
-      reasons.delete(conversationId);
-      memory.delete(conversationId);
+    list,
+    /* a new operation: its own record, whatever else is stored */
+    begin(chat: string, text: string | null, rewind: RewindRequest | null): UnsentHold {
+      const record = newRecord({ text, rewind });
 
-      try {
-        storage.setItem(PREFIX + conversationId, text);
-      } catch (failure) {
-        console.error("zenro: could not save unsent text", failure);
-        memory.set(conversationId, text);
-        notify(conversationId);
-
-        return { kind: "unsaved", message: "This browser could not keep the text safe." };
+      /* an intent that dies with the page is no intent */
+      if (!durable && rewind !== null) {
+        return { kind: "unsaved", record, message: "This browser blocks storage." };
       }
 
-      notify(conversationId);
-      return { kind: "held" };
+      return write(chat, record);
     },
-    fail(conversationId: string, reason: string): void {
-      reasons.set(conversationId, reason);
-      notify(conversationId);
+    /* the rewind is done, or the text is the thing to send: same record, same send id */
+    settle(chat: string, id: string, text: string, shown: Shown | null = null): UnsentHold {
+      const earlier = list(chat).find((each) => each.id === id) ?? null;
+      const sendId = keptSendId(earlier, shown, text);
+
+      return write(chat, { ...newRecord({ text, rewind: null }, sendId), id: earlier?.id ?? id });
     },
-    clear(conversationId: string): void {
-      reasons.delete(conversationId);
-      memory.delete(conversationId);
-      cache.delete(conversationId);
+    fail(chat: string, id: string, reason: string): void {
+      reasons.set(keyOf(chat, id), reason);
+      notify(chat);
+    },
+    remove(chat: string, id: string): void {
+      const key = keyOf(chat, id);
+
+      reasons.delete(key);
+      memory.delete(key);
 
       try {
-        storage.removeItem(PREFIX + conversationId);
+        storage.removeItem(key);
       } catch (failure) {
         console.error("zenro: could not clear unsent text", failure);
       }
 
-      notify(conversationId);
+      notify(chat);
     },
-    subscribe(conversationId: string, listener: () => void): () => void {
-      const set = listeners.get(conversationId) ?? new Set();
+    subscribe(chat: string, listener: () => void): () => void {
+      const set = listeners.get(chat) ?? new Set();
 
       set.add(listener);
-      listeners.set(conversationId, set);
+      listeners.set(chat, set);
 
       return () => {
         set.delete(listener);

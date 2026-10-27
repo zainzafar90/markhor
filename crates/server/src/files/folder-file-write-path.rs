@@ -69,19 +69,33 @@ pub fn descend_all(root: &Dir, parts: &[&OsStr], create: bool) -> io::Result<Opt
     Ok(dir)
 }
 
+pub fn duplicate(dir: &Dir) -> io::Result<Dir> {
+    Ok(Dir {
+        fd: dir.fd.try_clone()?,
+        path: dir.path.clone(),
+    })
+}
+
+/* a persisted root is canonical: a link in its place is refused */
 pub fn locate(root: &Path, relative: &str, create_parents: bool) -> io::Result<Located> {
+    locate_in(&Dir::open_pinned(root)?, relative, create_parents)
+}
+
+pub fn locate_in(root: &Dir, relative: &str, create_parents: bool) -> io::Result<Located> {
     let mut parts = plain_parts(relative)?;
     let Some(name) = parts.pop() else {
         return Err(refused(relative, "is not a plain relative path"));
     };
-    let root = Dir::open_root(root)?;
-    let inner = descend_all(&root, &parts, create_parents).map_err(|error| match error.kind() {
+    let inner = descend_all(root, &parts, create_parents).map_err(|error| match error.kind() {
         io::ErrorKind::InvalidInput => refused(relative, "goes through a symlink"),
         _ => error,
     })?;
 
     Ok(Located {
-        dir: inner.unwrap_or(root),
+        dir: match inner {
+            Some(inner) => inner,
+            None => duplicate(root)?,
+        },
         name: name.to_owned(),
     })
 }

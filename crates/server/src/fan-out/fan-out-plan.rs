@@ -23,7 +23,6 @@ pub struct PlannedTarget {
     pub target: GroupTarget,
     pub label: String,
     pub title: String,
-    /* None: nothing to change from the agent's start */
     pub settings: Option<ChatSettings>,
 }
 
@@ -148,9 +147,9 @@ fn settings_of(
 
     let model = target.model.as_deref().map(valid_model_name).transpose()?;
     let effort = target.effort.as_deref().map(valid_effort).transpose()?;
-    let lowered = (mode != native).then_some(mode);
 
-    Ok(settings_from_picks(model, effort, lowered))
+    /* an adopted chat keeps no earlier mode */
+    Ok(settings_from_picks(model, effort, Some(mode)))
 }
 
 fn fingerprint_of(body: &CreateChatGroup) -> Result<String, OpError> {

@@ -65,12 +65,14 @@ function readWrite(value: unknown, path: string): PrWrite {
 
 /* a client only sends this; tests read the fixtures */
 export function readPrWriteRequest(value: unknown): PrWriteRequest {
-  const request = readExact(value, "pr_write", ["number", "head", "write"]);
+  const request = readExact(value, "pr_write", ["number", "head", "write"], ["draft_revision"]);
+  const revision = request.raw("draft_revision");
 
   return {
     number: request.uint("number"),
     head: request.str("head"),
     write: readWrite(request.raw("write"), "pr_write.write"),
+    ...(revision !== undefined && { draft_revision: request.uint("draft_revision") }),
   };
 }
 

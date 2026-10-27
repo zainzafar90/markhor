@@ -5,6 +5,7 @@
   "drafts": [
     {
       "updated_at": "2026-10-26T08:50:00Z",
+      "revision": 1,
       "draft": {
         "kind": "reply",
         "thread_id": "PRRT_kwDOAAA1",
@@ -16,6 +17,7 @@
     },
     {
       "updated_at": "2026-10-26T08:55:00Z",
+      "revision": 2,
       "draft": {
         "kind": "review",
         "thread_id": null,

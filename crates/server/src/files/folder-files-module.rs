@@ -23,6 +23,9 @@ pub mod read;
 #[cfg(test)]
 #[path = "folder-file-read-reason-tests.rs"]
 mod read_reason_tests;
+#[cfg(test)]
+#[path = "folder-file-real-tempdir.rs"]
+pub mod real_tempdir;
 #[path = "folder-file-root.rs"]
 pub mod root;
 #[path = "folder-file-save.rs"]

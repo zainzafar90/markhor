@@ -72,3 +72,57 @@ test("a draft saved for a thread is listed again and gone after discard", async 
   assert.equal(saved.value.drafts[0]?.draft.text, "Agreed.");
   assert.equal(gone.value.drafts.length, 0);
 });
+
+test("the server drops the draft of a posted comment, as the real one does", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+  const draft: PrDraftBody = {
+    kind: "comment",
+    thread_id: null,
+    text: "Thanks.",
+    verdict: null,
+    head: null,
+    line_comments: [],
+  };
+
+  const saved = await api.putPrDraft(PROJECT, BUSY, draft);
+
+  assert.ok(saved.kind === "ok");
+  await api.writePr(PROJECT, {
+    number: BUSY,
+    head: HEAD,
+    write: { kind: "comment", body: "Thanks." },
+    draft_revision: saved.value.drafts[0]?.revision ?? 0,
+  });
+
+  const left = await api.getPrDrafts(PROJECT, BUSY);
+
+  assert.ok(left.kind === "ok");
+  assert.equal(left.value.drafts.length, 0);
+});
+
+test("a newer save of the same words survives the send of the older revision", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+  const draft: PrDraftBody = {
+    kind: "comment",
+    thread_id: null,
+    text: "Same.",
+    verdict: null,
+    head: null,
+    line_comments: [],
+  };
+  const first = await api.putPrDraft(PROJECT, BUSY, draft);
+
+  await api.putPrDraft(PROJECT, BUSY, draft);
+  assert.ok(first.kind === "ok");
+  await api.writePr(PROJECT, {
+    number: BUSY,
+    head: HEAD,
+    write: { kind: "comment", body: "Same." },
+    draft_revision: first.value.drafts[0]?.revision ?? 0,
+  });
+
+  const left = await api.getPrDrafts(PROJECT, BUSY);
+
+  assert.ok(left.kind === "ok");
+  assert.equal(left.value.drafts.length, 1);
+});

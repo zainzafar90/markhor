@@ -44,6 +44,7 @@ export function ResendButtons(props: {
   const chatGate = useChatGate(store, activeRun);
   const retry = resendGate(block, "retry");
   const edit = resendGate(block, "edit");
+  const confirming = resend.state.kind === "confirm" ? resend.state : null;
 
   if (retry.kind === "hidden") {
     return null;
@@ -95,14 +96,15 @@ export function ResendButtons(props: {
           {resend.state.message}
         </span>
       )}
-      {resend.state.kind === "confirm" &&
+      {confirming !== null &&
         createPortal(
           <RewindDialog
             store={store}
             blockId={block.block_id}
             copy={resendCopy(props.editing ? "Send the edited message" : "Retry this turn")}
-            prepared={resend.state.prepared}
-            onRewound={resend.afterRewind(resend.state.text)}
+            prepared={confirming.prepared}
+            onRewound={resend.afterRewind(confirming.text)}
+            rewind={(request) => resend.rewind(request, confirming.text)}
             onClose={resend.close}
           />,
           document.body,

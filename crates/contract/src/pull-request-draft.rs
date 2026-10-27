@@ -27,6 +27,8 @@ pub struct PrDraftBody {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PrDraft {
     pub updated_at: String,
+    /* grows with every save: a send names the one it went out with */
+    pub revision: u64,
     pub draft: PrDraftBody,
 }
 
