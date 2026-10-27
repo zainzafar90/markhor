@@ -1,6 +1,6 @@
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use tauri::webview::NewWindowResponse;
+use tauri::webview::{NewWindowResponse, PermissionKind, PermissionResponse};
 use tauri::{AppHandle, State, Url, Webview, WebviewUrl, WebviewWindowBuilder};
 
 use crate::shell::state::Shell;
@@ -43,6 +43,11 @@ pub fn check_preview_url(server_origin: &str, text: &str) -> Result<Url, String>
     Ok(url)
 }
 
+/* the native answer to every capture, location or notification request */
+fn refuse_permission(_kind: PermissionKind) -> PermissionResponse {
+    PermissionResponse::Deny
+}
+
 /* no bridge, no commands, no downloads */
 pub fn open_preview_window(app: &AppHandle, url: Url) -> Result<(), String> {
     let label = format!("preview-{}", OPENED.fetch_add(1, Ordering::Relaxed) + 1);
@@ -51,7 +56,8 @@ pub fn open_preview_window(app: &AppHandle, url: Url) -> Result<(), String> {
         .title("Zenro preview")
         .inner_size(1100.0, 800.0)
         .min_inner_size(360.0, 360.0)
-        .initialization_script(DENY_PERMISSIONS)
+        .initialization_script_for_all_frames(DENY_PERMISSIONS)
+        .on_permission_request(|_, kind| refuse_permission(kind))
         .on_navigation(|url| matches!(url.scheme(), "http" | "https"))
         .on_new_window(|url, _features| {
             open_outside(&url);
@@ -91,6 +97,20 @@ mod tests {
 
     fn check(text: &str) -> Result<Url, String> {
         check_preview_url(SERVER, text)
+    }
+
+    #[test]
+    fn the_native_delegate_refuses_every_kind_of_request() {
+        for kind in [
+            PermissionKind::Microphone,
+            PermissionKind::Camera,
+            PermissionKind::DisplayCapture,
+            PermissionKind::Geolocation,
+            PermissionKind::Notifications,
+            PermissionKind::Other,
+        ] {
+            assert_eq!(refuse_permission(kind), PermissionResponse::Deny);
+        }
     }
 
     #[test]

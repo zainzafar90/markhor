@@ -10,7 +10,9 @@ use crate::preview::access::Session;
 use crate::preview::gateway_body::{Guarded, Limited};
 use crate::preview::gateway_pages as pages;
 use crate::preview::gateway_upstream::{send, upstream_uri};
-use crate::preview::headers::{Outgoing, is_websocket, public_host, request_headers};
+use crate::preview::headers::{
+    Outgoing, is_websocket, public_host, request_headers, websocket_origin_ok,
+};
 use crate::preview::headers_response::{Returning, frame_policy, response_headers};
 use crate::preview::slot::{ActiveGuard, SlotShared};
 
@@ -42,6 +44,13 @@ pub async fn forward(
     }
 
     let websocket = is_websocket(request.headers());
+
+    if websocket && !websocket_origin_ok(request.headers(), &host) {
+        tracing::warn!(slot = shared.index, "preview websocket from another origin");
+
+        return pages::forbidden();
+    }
+
     let browser_upgrade = websocket.then(|| hyper::upgrade::on(&mut request));
     let outgoing = Outgoing {
         public_host: &host,
@@ -70,14 +79,20 @@ pub async fn forward(
             return pages::bad_request();
         }
     };
-    let mut outbound = Request::new(Limited::new(body, shared.limits.body));
+    let mut outbound = Request::new(Limited::new(body, shared.limits.body, session.end.clone()));
 
     *outbound.method_mut() = parts.method;
     *outbound.version_mut() = Version::HTTP_11;
     *outbound.headers_mut() = headers;
     *outbound.uri_mut() = uri;
 
-    match send(shared, outbound).await {
+    /* a revoked session must not keep a request waiting on the dev server */
+    let sent = tokio::select! {
+        () = session.end.clone().ended() => return pages::signed_out(),
+        sent = send(shared, outbound) => sent,
+    };
+
+    match sent {
         Ok(response) => reply(shared, &session, &host, response, active, browser_upgrade),
         Err(failure) => failure.page(),
     }
@@ -119,13 +134,18 @@ fn reply(
             browser,
             upstream,
             active,
+            session.end.clone(),
         ));
 
         return with(StatusCode::SWITCHING_PROTOCOLS, headers, Body::empty());
     }
 
     let (parts, body) = response.into_parts();
-    with(parts.status, headers, Body::new(Guarded::new(body, active)))
+    with(
+        parts.status,
+        headers,
+        Body::new(Guarded::new(body, active, session.end.clone())),
+    )
 }
 
 fn with(status: StatusCode, headers: axum::http::HeaderMap, body: Body) -> Response<Body> {
