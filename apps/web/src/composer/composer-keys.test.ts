@@ -61,7 +61,14 @@ test("mod enter does the other of queue and steer, on mac and elsewhere", () => 
   assert.equal(keyIntent(press("Enter", { meta: true }), closed()), "send-other");
   assert.equal(keyIntent(press("Enter", { ctrl: true }), closed(true, OTHER)), "send-other");
   assert.equal(keyIntent(press("Enter", { meta: true, shift: true }), closed()), "none");
-  assert.equal(keyIntent(press("Enter", { meta: true }), open), "send-other");
+});
+
+test("modified enter with the menu open picks and never sends", () => {
+  for (const modifier of ["meta", "ctrl", "alt"] as const) {
+    assert.equal(keyIntent(press("Enter", { [modifier]: true }), open), "menu-pick");
+  }
+
+  assert.equal(keyIntent(press("Enter", { shift: true }), open), "none");
 });
 
 test("a rebound flip key does the other send and the old key sends as usual", () => {
