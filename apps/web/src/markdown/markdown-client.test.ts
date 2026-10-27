@@ -185,9 +185,7 @@ test("a parse made under the old math setting is never shown after the setting c
   const { link, calls } = fakeLink();
   const client = createMarkdownClient({ link });
   const shown: Array<boolean | undefined> = [];
-  const deliver = (parsed: ParseInput): void => {
-    shown.push(parsed.singleDollar);
-  };
+  const deliver = (parsed: ParseInput): number => shown.push(parsed.singleDollar);
 
   client.render("txt:1", { text: "a $b$ c", streaming: false, singleDollar: false }, deliver);
   client.render("txt:1", { text: "a $b$ c", streaming: false, singleDollar: true }, deliver);
