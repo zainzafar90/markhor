@@ -2,6 +2,8 @@
 
 mod approval;
 mod approval_edges;
+#[path = "approval-failure.rs"]
+mod approval_failure;
 mod busy;
 mod compact;
 mod controls;

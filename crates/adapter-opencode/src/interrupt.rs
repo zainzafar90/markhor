@@ -55,7 +55,7 @@ impl Driver {
             }
 
             for (permission, session) in pending {
-                reply(&api, &session, &permission, false).await;
+                let _logged = reply(&api, &session, &permission, false).await;
             }
 
             let result = api.interrupt().await;

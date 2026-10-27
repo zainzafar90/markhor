@@ -10,7 +10,10 @@ impl Driver {
     pub(crate) async fn on_steer_wake(&mut self, wake: SteerWake) -> Option<Outcome> {
         match wake {
             SteerWake::Received(Some(steer)) => {
-                self.settle_queued_asks().await;
+                if let Some(unsettled) = self.settle_queued_asks().await {
+                    return Some(unsettled);
+                }
+
                 self.on_steer(steer);
             }
             SteerWake::Received(None) => {}
