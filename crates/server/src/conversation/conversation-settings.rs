@@ -16,6 +16,7 @@ use crate::journal::append::{append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
+use crate::transfer::moves::refuse_if_leaving;
 
 const MAX_MODEL_LEN: usize = 128;
 
@@ -116,7 +117,11 @@ pub async fn change_settings(
     let meta = store.meta();
 
     store
-        .write(move |tx| apply_settings(tx, meta, conversation_id, &body))
+        .write(move |tx| {
+            refuse_if_leaving(tx, conversation_id)?;
+
+            apply_settings(tx, meta, conversation_id, &body)
+        })
         .await
 }
 

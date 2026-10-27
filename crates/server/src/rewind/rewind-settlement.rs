@@ -12,6 +12,7 @@ use crate::rewind::rows::find_rewind;
 use crate::rewind::turns::{last_shown_ordinal, refuse_if_running};
 use crate::rewind::undo::apply_undone;
 use crate::store::open::EnvironmentMeta;
+use crate::transfer::moves::refuse_if_leaving;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Settlement {
@@ -29,6 +30,7 @@ pub fn commit_rewind(
         return Ok(());
     }
 
+    refuse_if_leaving(conn, chat)?;
     refuse_if_running(conn, chat)?;
 
     if last_shown_ordinal(conn, chat)? != settlement.expected {
