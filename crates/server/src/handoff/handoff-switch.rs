@@ -20,6 +20,7 @@ use crate::op_error::OpError;
 use crate::rewind::turns::last_shown_ordinal;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
+use crate::transfer::moves::refuse_if_leaving;
 
 pub const RUNNING_TEXT: &str = "Wait for the turn to end, or Stop it";
 
@@ -93,6 +94,7 @@ pub fn switch_in(
     chat: ConversationId,
     request: &SwitchAgentRequest,
 ) -> Result<Option<AgentSwitched>, OpError> {
+    refuse_if_leaving(tx, chat)?;
     refuse_if_running(tx, chat)?;
 
     if last_shown_ordinal(tx, chat)? != request.last_ordinal {

@@ -13,6 +13,7 @@ use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::queue::state::{COMMAND_RESOLVED, resume_queue};
 use crate::store::handle::Store;
+use crate::transfer::moves::refuse_if_leaving;
 
 enum Decision {
     Apply(CommandStatus),
@@ -56,6 +57,9 @@ pub async fn resolve_command(
         .write_then(
             move |tx| {
                 let (conversation_id, status, resolution) = load_state(tx, command_id)?;
+
+                refuse_if_leaving(tx, conversation_id)?;
+
                 let Decision::Apply(next) = decide(action, status, resolution.as_deref())? else {
                     return Ok(());
                 };
