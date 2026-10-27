@@ -105,7 +105,7 @@ pub async fn attempt(app: &App, transfer: &Transfer) -> Result<(), Halt> {
         .await
         .map_err(|error| halt(error, true))?;
 
-    let blocks = copy_blocks(source, target, tid, chat)
+    let blocks = copy_blocks(source, target, tid, chat, locked.facts.moves.blocks)
         .await
         .map_err(|error| halt(error, true))?;
 

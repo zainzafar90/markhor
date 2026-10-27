@@ -30,7 +30,6 @@ pub fn window(conn: &Connection, chat: ConversationId) -> Result<Window, OpError
         params![chat, i64::MAX],
         |row| row.get(0),
     )?;
-    let kept = to_u64(counted)?.min(MAX_MOVED_BLOCKS);
     let from = match to_u64(counted)? > MAX_MOVED_BLOCKS {
         true => conn
             .query_row(
@@ -49,8 +48,19 @@ pub fn window(conn: &Connection, chat: ConversationId) -> Result<Window, OpError
         chat,
         from,
         first_user,
-        total: kept,
+        total: kept_blocks(to_u64(counted)?, from, first_user),
     })
+}
+
+/* the rows `read_page` serves: past the cap, the newest plus the first message */
+fn kept_blocks(counted: u64, from: i64, first_user: Option<i64>) -> u64 {
+    if counted <= MAX_MOVED_BLOCKS {
+        return counted;
+    }
+
+    let first_outside = first_user.is_some_and(|ordinal| ordinal < from);
+
+    MAX_MOVED_BLOCKS - 1 + u64::from(first_outside)
 }
 
 const COLUMNS: &str = "ordinal, block_id, kind, text, tool_id, name, input_preview, is_error,
@@ -130,4 +140,17 @@ pub fn read_page(conn: &Connection, window: &Window, after: u64) -> Result<Block
         next_after: last.filter(|_| full),
         blocks,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_count_is_what_the_pages_serve_past_the_cap() {
+        assert_eq!(kept_blocks(500, 0, Some(3)), 500);
+        assert_eq!(kept_blocks(20_000, 11_000, Some(3)), MAX_MOVED_BLOCKS);
+        assert_eq!(kept_blocks(20_000, 11_000, Some(12_000)), MAX_MOVED_BLOCKS - 1);
+        assert_eq!(kept_blocks(20_000, 11_000, None), MAX_MOVED_BLOCKS - 1);
+    }
 }
