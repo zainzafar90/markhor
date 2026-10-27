@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime};
 
 use zenro_contract::ids::ConversationId;
 
-pub use crate::checkpoint::scratch_expiry::expire_later;
+pub use crate::checkpoint::scratch_expiry::keep_if_within_budget;
 pub use crate::checkpoint::scratch_pin::Pin;
 use crate::checkpoint::scratch_pin::pinned;
 use crate::checkpoint::scratch_sizes::{forget, mark_kept, size_of};

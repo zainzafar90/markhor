@@ -170,11 +170,7 @@ impl Rig {
     }
 
     pub async fn open(&self, upstream: &Upstream) -> PreviewSlot {
-        let found = Found {
-            addr: upstream.addr,
-            pid: std::process::id(),
-            label: "web",
-        };
+        let found = found(upstream, std::process::id());
 
         self.previews.open(self.chat, found).await.unwrap().slot
     }
