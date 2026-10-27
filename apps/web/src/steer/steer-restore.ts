@@ -1,6 +1,7 @@
 import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
 
-export type RestorePlan = { draft: string; clearTray: boolean };
+/* carried: ids of the tray comments the steer already holds */
+export type RestorePlan = { draft: string; carried: readonly string[] };
 
 export type RestoreIo = {
   /* what the composer shows now, saved or not */
@@ -10,13 +11,26 @@ export type RestoreIo = {
   /* throws when storage fails */
   writePersisted(text: string): void;
   tray(): readonly ReplyComment[];
-  clearTray(): void;
+  removeComments(ids: readonly string[]): void;
   show(text: string): void;
 };
 
 /* the tray as the steer carried it */
 function trayBlock(tray: readonly ReplyComment[]): string {
   return foldComments("x", tray).slice(1);
+}
+
+/* comments added after the send stay out: the steer holds a leading run */
+function carriedBy(tray: readonly ReplyComment[], steer: string): string[] {
+  for (let count = tray.length; count > 0; count -= 1) {
+    const sent = tray.slice(0, count);
+
+    if (steer.endsWith(trayBlock(sent))) {
+      return sent.map((comment) => comment.id);
+    }
+  }
+
+  return [];
 }
 
 /* both texts survive: the box can show text that never reached storage */
@@ -38,11 +52,9 @@ export function planRestore(
     return null;
   }
 
-  const carried = tray.length > 0 && steer.endsWith(trayBlock(tray));
-
   return {
     draft: persisted === "" ? steer : `${steer}\n\n${persisted}`,
-    clearTray: carried,
+    carried: carriedBy(tray, steer),
   };
 }
 
@@ -62,8 +74,8 @@ export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
 
   io.show(plan.draft);
 
-  if (plan.clearTray) {
-    io.clearTray();
+  if (plan.carried.length > 0) {
+    io.removeComments(plan.carried);
   }
 
   return true;
