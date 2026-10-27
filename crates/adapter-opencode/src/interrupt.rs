@@ -8,7 +8,7 @@ use crate::approval_api::SKIPPED;
 use crate::approval_drive::{cancel, reply};
 use crate::drive::Driver;
 
-const CHILD_STOP: Duration = Duration::from_secs(10);
+pub(crate) const CHILD_STOP: Duration = Duration::from_secs(10);
 
 impl Driver {
     pub(crate) fn on_interrupt_signal(&mut self, sender_alive: bool) {
@@ -48,14 +48,22 @@ impl Driver {
             .collect();
         let children: Vec<String> = self.normalizer.children.iter().cloned().collect();
 
-        /* pending asks are settled first */
-        self.interrupt_task = Some(tokio::spawn(async move {
-            for (form, session) in forms {
-                cancel(&api, &session, &form, SKIPPED).await;
-            }
+        let limit = self.timeouts.interrupt_grace;
 
-            for (permission, session) in pending {
-                reply(&api, &session, &permission, false).await;
+        /* pending asks are settled first, but never starve the interrupt */
+        self.interrupt_task = Some(tokio::spawn(async move {
+            let asks = async {
+                for (form, session) in forms {
+                    cancel(&api, &session, &form, SKIPPED).await;
+                }
+
+                for (permission, session) in pending {
+                    reply(&api, &session, &permission, false).await;
+                }
+            };
+
+            if timeout(limit, asks).await.is_err() {
+                tracing::warn!("opencode asks were not settled before the interrupt");
             }
 
             let result = api.interrupt().await;
@@ -65,9 +73,9 @@ impl Driver {
                 Err(error) => tracing::warn!(%error, "opencode interrupt failed"),
             }
 
-            tokio::spawn(stop_children(api, children));
+            let children_stopped = stop_children(api, children).await;
 
-            result
+            result.map(|stopped| stopped && children_stopped)
         }));
     }
 
@@ -79,8 +87,9 @@ impl Driver {
 }
 
 /* background sub-agents outlive their parent's stop */
-async fn stop_children(api: SessionApi, children: Vec<String>) {
+async fn stop_children(api: SessionApi, children: Vec<String>) -> bool {
     let mut stops = JoinSet::new();
+    let mut stopped = true;
 
     for child in children {
         let api = api.clone();
@@ -90,13 +99,22 @@ async fn stop_children(api: SessionApi, children: Vec<String>) {
 
     let all = async {
         while let Some(joined) = stops.join_next().await {
-            if let Ok((Err(error), child)) = joined {
-                tracing::debug!(%error, %child, "opencode sub-agent interrupt failed");
+            match joined {
+                Ok((Ok(_), _)) => {}
+                Ok((Err(error), child)) => {
+                    tracing::debug!(%error, %child, "opencode sub-agent interrupt failed");
+                    stopped = false;
+                }
+                Err(_) => stopped = false,
             }
         }
     };
 
     if timeout(CHILD_STOP, all).await.is_err() {
         tracing::warn!("stopping opencode sub-agents timed out");
+
+        return false;
     }
+
+    stopped
 }

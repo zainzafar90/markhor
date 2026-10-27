@@ -108,7 +108,11 @@ impl Driver {
         };
 
         match timeout(PROMPT_SETTLE, &mut task).await {
-            Ok(Ok(Ok(reply))) => self.facts.prompt_accepted = reply.is_success(),
+            Ok(Ok(Ok(reply))) => {
+                let stored = reply.status >= 500 && self.prompt_stored().await;
+
+                self.facts.prompt_accepted = reply.is_success() || stored;
+            }
             Ok(Ok(Err(HttpError::Unreachable(_)))) => self.facts.prompt_accepted = false,
             Err(_) => {
                 task.abort();
