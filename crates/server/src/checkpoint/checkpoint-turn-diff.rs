@@ -69,11 +69,24 @@ impl Checkpoints {
         let deletions = summary.changes.iter().map(|change| change.deleted).sum();
 
         /* kept only once the list is whole; its patches read the tree */
-        if let Some(live) = live
-            && live.admit(&store, LIVE_BUDGET)
-        {
-            live.keep();
-            expire_later(&store);
+        if let Some(live) = live {
+            let held = store.clone();
+            let kept = tokio::task::spawn_blocking(move || {
+                let fits = live.admit(&held, LIVE_BUDGET);
+
+                if fits {
+                    live.keep();
+                }
+
+                fits
+            })
+            .await;
+
+            match kept {
+                Ok(true) => expire_later(&store),
+                Ok(false) => {}
+                Err(error) => tracing::warn!(%error, "the scratch admission stopped"),
+            }
         }
 
         Ok(TurnDiffReply {
