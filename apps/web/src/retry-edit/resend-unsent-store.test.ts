@@ -88,3 +88,36 @@ test("a browser that cannot save says so instead of holding the text silently", 
 
   assert.equal(held.kind, "unsaved");
 });
+
+test("a rewind request held with the text survives a reload", () => {
+  const storage = memory();
+  const request = {
+    command_id: "01920000-0000-7000-8000-000000000001",
+    block_id: "cmd:a",
+    expected: 4,
+  };
+
+  createUnsentStore(storage).hold("c1", null, request);
+
+  const back = createUnsentStore(storage).read("c1");
+
+  assert.equal(back?.text, null);
+  assert.deepEqual(back?.rewind, request);
+});
+
+test("the send id survives a reload and a second hold of the same text", () => {
+  const storage = memory();
+  const first = createUnsentStore(storage).hold("c1", "one");
+  const second = createUnsentStore(storage).hold("c1", "one");
+
+  assert.equal(first.sendId, second.sendId);
+  assert.equal(createUnsentStore(storage).read("c1")?.sendId, first.sendId);
+});
+
+test("a record that cannot be read is reported and not guessed", () => {
+  const storage = memory();
+
+  storage.setItem("zenro.resend-unsent:c1", "plain old text");
+
+  assert.equal(createUnsentStore(storage).read("c1"), null);
+});

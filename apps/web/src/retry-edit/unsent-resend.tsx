@@ -1,11 +1,12 @@
 import type { ReactElement } from "react";
 
+import { describeFailure } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
-import { sendChatMessage } from "../composer/composer-send.ts";
 import { MessageEditBox } from "../transcript/message-edit-box.tsx";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { finishResend } from "./resend-finish.ts";
+import { resendSendDeps } from "./resend-send.ts";
 import { resendUnsent, useUnsent } from "./resend-unsent.ts";
 
 export function UnsentResend(props: { store: TranscriptStore }): ReactElement | null {
@@ -18,12 +19,27 @@ export function UnsentResend(props: { store: TranscriptStore }): ReactElement | 
     return null;
   }
 
+  const { rewind } = unsent;
+
   function sendAgain(text: string): void {
-    finishResend(
-      { unsent: resendUnsent, send: (body) => sendChatMessage(session, store, body) },
-      chat,
-      text,
-    );
+    finishResend(resendSendDeps(session, store), chat, text);
+  }
+
+  /* the same request again: the server replays it if it already ran */
+  async function finishRewind(text: string | null): Promise<void> {
+    if (rewind === null) {
+      return;
+    }
+
+    const result = await session.api.rewind(chat, rewind);
+
+    if (result.kind !== "ok") {
+      resendUnsent.fail(chat, describeFailure(result));
+
+      return;
+    }
+
+    finishResend(resendSendDeps(session, store), chat, text ?? result.value.text);
   }
 
   /* never discard: text would be lost */
@@ -35,18 +51,38 @@ export function UnsentResend(props: { store: TranscriptStore }): ReactElement | 
   return (
     <article className="user-message unsent-resend" aria-label="Message not sent">
       <p className="message-edit-note" role="status">
-        Not sent: send again.{unsent.reason === null ? "" : ` ${unsent.reason}`}
+        {rewind === null ? "Not sent: send again." : "Not sent: the rewind may not have finished."}
+        {unsent.reason === null ? "" : ` ${unsent.reason}`}
       </p>
-      <MessageEditBox
-        initial={unsent.text}
-        label="Message not sent"
-        sendLabel="Send again"
-        cancelLabel="Put in composer"
-        busy={false}
-        error={null}
-        onSend={sendAgain}
-        onCancel={toComposer}
-      />
+      {unsent.text === null ? (
+        <p>
+          <button
+            type="button"
+            className="button small primary"
+            onClick={() => void finishRewind(null)}
+          >
+            Finish
+          </button>
+          <button
+            type="button"
+            className="button small quiet"
+            onClick={() => resendUnsent.clear(chat)}
+          >
+            Discard
+          </button>
+        </p>
+      ) : (
+        <MessageEditBox
+          initial={unsent.text}
+          label="Message not sent"
+          sendLabel="Send again"
+          cancelLabel="Put in composer"
+          busy={false}
+          error={null}
+          onSend={rewind === null ? sendAgain : (text) => void finishRewind(text)}
+          onCancel={toComposer}
+        />
+      )}
     </article>
   );
 }

@@ -1,73 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { uuidV7 } from "../api/uuid-v7.ts";
-import type { ApiResult } from "../api/zenro-api.ts";
-import type { RewindPreview } from "../contract/rewind-contract.ts";
-import type { RewindReply } from "../contract/rewind-reply-contract.ts";
-import { startResend, type ResendDeps } from "./resend-run.ts";
-
-const ENV = "00000000-0000-7000-8000-000000000001";
-
-function preview(patch: Partial<RewindPreview> = {}): RewindPreview {
-  return {
-    environment_id: ENV,
-    run_id: "r",
-    ordinal: 3,
-    turns: 1,
-    chat: { state: "available" },
-    files: { state: "available", files: [], skipped: [] },
-    ...patch,
-  };
-}
-
-function ok<T>(value: T): ApiResult<T> {
-  return { kind: "ok", status: 200, value };
-}
-
-function reply(text: string): RewindReply {
-  return {
-    environment_id: ENV,
-    replayed: false,
-    state: { rewind_id: uuidV7(), from_ordinal: 3, turns: 1, files_restored: 0, undoable: true },
-    text,
-  };
-}
-
-type Rig = { deps: ResendDeps; calls: string[]; sent: string[] };
-
-function rig(options: {
-  preview?: ApiResult<RewindPreview>;
-  rewind?: ApiResult<RewindReply>;
-  sendFails?: boolean;
-}): Rig {
-  const calls: string[] = [];
-  const sent: string[] = [];
-  const deps: ResendDeps = {
-    api: {
-      previewRewind: async () => {
-        calls.push("preview");
-        return options.preview ?? ok(preview());
-      },
-      rewind: async (_chat, body) => {
-        calls.push(`rewind:${body.files === undefined ? "chat" : "files"}`);
-        return options.rewind ?? ok(reply("server text"));
-      },
-    },
-    chat: "c1",
-    newestUserOrdinal: () => 7,
-    onUnauthorized: () => assert.fail("unexpected 401"),
-    finish: (text) => {
-      sent.push(text);
-
-      return options.sendFails === true
-        ? { kind: "not_sent", message: "Not sent: still connecting." }
-        : { kind: "sent" };
-    },
-  };
-
-  return { deps, calls, sent };
-}
+import { ENV, ok, preview, rig } from "./resend-run-rig.ts";
+import { startResend } from "./resend-run.ts";
 
 test("retry on the latest turn rewinds then sends the server's text and never asks", async () => {
   const { deps, calls, sent } = rig({});
@@ -97,13 +32,7 @@ test("an earlier turn stops at the confirm and rewinds nothing yet", async () =>
 
 test("the rewind carries the ordinal the client shows so a stale view is refused", async () => {
   const seen: number[] = [];
-  const { deps } = rig({});
-
-  deps.api.rewind = async (_chat, body) => {
-    seen.push(body.expected);
-
-    return ok(reply("x"));
-  };
+  const { deps } = rig({ seen });
 
   await startResend(deps, "cmd:a", null);
 

@@ -1,8 +1,17 @@
+import type { RewindRequest } from "../contract/rewind-contract.ts";
 import type { SettingStorage } from "../settings/device-storage.ts";
+import {
+  decodeRecord,
+  encodeRecord,
+  newRecord,
+  type UnsentRecord,
+} from "./resend-unsent-record.ts";
 
-export type Unsent = { text: string; reason: string | null };
+export type Unsent = UnsentRecord & { reason: string | null };
 
-export type UnsentHold = { kind: "held" } | { kind: "unsaved"; message: string };
+export type UnsentHold =
+  | { kind: "held"; sendId: string }
+  | { kind: "unsaved"; sendId: string; message: string };
 
 const PREFIX = "zenro.resend-unsent:";
 
@@ -12,18 +21,24 @@ export function createUnsentStore(storage: SettingStorage) {
   const cache = new Map<string, Unsent>();
   const listeners = new Map<string, Set<() => void>>();
 
-  function read(conversationId: string): Unsent | null {
-    let text: string | null = null;
+  function stored(conversationId: string): UnsentRecord | null {
+    let raw: string | null = null;
 
     try {
-      text = storage.getItem(PREFIX + conversationId);
+      raw = storage.getItem(PREFIX + conversationId);
     } catch (failure) {
       console.error("zenro: could not read unsent text", failure);
     }
 
-    text ??= memory.get(conversationId) ?? null;
+    raw ??= memory.get(conversationId) ?? null;
 
-    if (text === null) {
+    return raw === null ? null : decodeRecord(raw);
+  }
+
+  function read(conversationId: string): Unsent | null {
+    const record = stored(conversationId);
+
+    if (record === null) {
       cache.delete(conversationId);
       return null;
     }
@@ -31,11 +46,11 @@ export function createUnsentStore(storage: SettingStorage) {
     const reason = reasons.get(conversationId) ?? null;
     const hit = cache.get(conversationId);
 
-    if (hit && hit.text === text && hit.reason === reason) {
+    if (hit && sameRecord(hit, record) && hit.reason === reason) {
       return hit;
     }
 
-    const next = { text, reason };
+    const next = { ...record, reason };
 
     cache.set(conversationId, next);
     return next;
@@ -49,22 +64,35 @@ export function createUnsentStore(storage: SettingStorage) {
 
   return {
     read,
-    hold(conversationId: string, text: string): UnsentHold {
+    /* the same text keeps its send id: a second send is the same command */
+    hold(
+      conversationId: string,
+      text: string | null,
+      rewind: RewindRequest | null = null,
+    ): UnsentHold {
+      const earlier = stored(conversationId);
+      const sendId = earlier?.text === text ? earlier.sendId : undefined;
+      const record = newRecord({ text, rewind }, sendId);
+
       reasons.delete(conversationId);
       memory.delete(conversationId);
 
       try {
-        storage.setItem(PREFIX + conversationId, text);
+        storage.setItem(PREFIX + conversationId, encodeRecord(record));
       } catch (failure) {
         console.error("zenro: could not save unsent text", failure);
-        memory.set(conversationId, text);
+        memory.set(conversationId, encodeRecord(record));
         notify(conversationId);
 
-        return { kind: "unsaved", message: "This browser could not keep the text safe." };
+        return {
+          kind: "unsaved",
+          sendId: record.sendId,
+          message: "This browser could not keep the text safe.",
+        };
       }
 
       notify(conversationId);
-      return { kind: "held" };
+      return { kind: "held", sendId: record.sendId };
     },
     fail(conversationId: string, reason: string): void {
       reasons.set(conversationId, reason);
@@ -94,6 +122,14 @@ export function createUnsentStore(storage: SettingStorage) {
       };
     },
   };
+}
+
+function sameRecord(a: UnsentRecord, b: UnsentRecord): boolean {
+  return (
+    a.text === b.text &&
+    a.sendId === b.sendId &&
+    JSON.stringify(a.rewind) === JSON.stringify(b.rewind)
+  );
 }
 
 export type UnsentStore = ReturnType<typeof createUnsentStore>;

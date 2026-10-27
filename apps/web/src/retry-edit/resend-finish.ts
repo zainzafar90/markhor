@@ -7,14 +7,13 @@ export type ResendOutcome = { kind: "sent" } | { kind: "not_sent"; message: stri
 export function finishResend(
   deps: {
     unsent: Pick<UnsentStore, "hold" | "fail" | "clear">;
-    send(text: string): ChatSendResult;
+    send(text: string, commandId: string): ChatSendResult;
   },
   conversationId: string,
   text: string,
 ): ResendOutcome {
-  deps.unsent.hold(conversationId, text);
-
-  const sent = deps.send(text);
+  const { sendId } = deps.unsent.hold(conversationId, text);
+  const sent = deps.send(text, sendId);
 
   if (sent.kind === "sent") {
     deps.unsent.clear(conversationId);
