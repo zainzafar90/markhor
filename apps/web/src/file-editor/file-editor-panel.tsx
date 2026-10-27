@@ -128,7 +128,7 @@ export function FileEditorPanel(props: FileEditorPanelProps): ReactElement {
         asking={asking !== null}
         onRestore={(text, fileChanged) => {
           model.dispatch({ type: "restored", text, fileChanged });
-          draft.dismiss();
+          draft.release();
         }}
         onDismissOffer={draft.dismiss}
         onSaveFirst={async () => {
