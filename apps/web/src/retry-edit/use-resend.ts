@@ -32,6 +32,7 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
   const chat = store.conversationId;
 
   const rewound = useRef<string | null>(null);
+  const attempt = useRef(0);
   const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
 
   function finish(text: string, id: string): ResendOutcome {
@@ -39,6 +40,10 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
   }
 
   async function start(text: string | null): Promise<void> {
+    attempt.current += 1;
+
+    const mine = attempt.current;
+
     setState({ kind: "checking" });
 
     const started = await startResend(
@@ -48,11 +53,16 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
         chat,
         newestUserOrdinal: store.blocks.newestUserOrdinal,
         onUnauthorized: session.reportUnauthorized,
+        cancelled: () => attempt.current !== mine,
         finish,
       },
       blockId,
       text,
     );
+
+    if (started.kind === "cancelled" || attempt.current !== mine) {
+      return;
+    }
 
     if (started.kind === "confirm") {
       setState({ kind: "confirm", prepared: started.prepared, text });
@@ -71,7 +81,10 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
         void start(text);
       }
     },
-    close: () => setState({ kind: "idle" }),
+    close: () => {
+      attempt.current += 1;
+      setState({ kind: "idle" });
+    },
     afterRewind: (text) => (reply) => {
       if (rewound.current !== null) {
         clearEditDraft(editDraftKey(chat, blockId));
