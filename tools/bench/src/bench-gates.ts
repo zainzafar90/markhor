@@ -92,7 +92,7 @@ function streamGates(stream: StreamResult): Gate[] {
 
   return [
     within("S3", "Event → paint p95, client A", a.paintMs, 20),
-    within("S3", "Event → paint p95, client B", b.paintMs, 50),
+    within("S3", "Event → paint p95, client B", b.paintMs, 20),
     rssGate("S3", "Server RSS, max", max(stream.rssKib)),
     ...heapGates("S3", "Client A", a.heapAfterWarmup, a.heapAtEnd),
     ...heapGates("S3", "Client B", b.heapAfterWarmup, b.heapAtEnd),

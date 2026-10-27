@@ -32,7 +32,7 @@ use crate::store::schema_shared_owner::SHARED_OWNER_DDL;
 use crate::store::schema_stash::{STASH_DDL, STASH_RESTORES_DDL};
 use crate::store::schema_terminal::TERMINAL_GROUPS_DDL;
 use crate::store::schema_transfer::TRANSFER_DDL;
-use crate::store::schema_turns::TURNS_DDL;
+use crate::store::schema_turns::{TURNS_COVERING_DDL, TURNS_DDL};
 use crate::store::schema_usage::USAGE_DDL;
 use crate::store::schema_warm::WARM_DDL;
 use crate::store::schema_workspace::WORKSPACE_DDL;
@@ -84,6 +84,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         PR_DRAFT_REVISION_DDL,
         SHARED_OWNER_DDL,
         FENCE_DDL,
+        TURNS_COVERING_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

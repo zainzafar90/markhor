@@ -83,6 +83,7 @@ test("reconnect sends Last-Event-ID and heartbeats are ignored", async () => {
     sleep: async () => {},
     handlers: {
       onEvent: (event) => events.push(event),
+      batch: (apply) => apply(),
       onResync: (reason) => resolveResync(reason),
       onConnection: (state) => states.push(state),
       onUnauthorized: () => assert.fail("unexpected 401"),
@@ -118,6 +119,7 @@ test("a 401 stream stops and reports unauthorized", async () => {
       sleep: async () => {},
       handlers: {
         onEvent: () => {},
+        batch: (apply) => apply(),
         onResync: () => {},
         onConnection: () => {},
         onUnauthorized: resolve,

@@ -1,5 +1,5 @@
-use rusqlite::params;
-use zenro_contract::ids::ConversationId;
+use rusqlite::{Connection, params};
+use zenro_contract::ids::{ConversationId, EnvironmentId};
 use zenro_contract::timeline::{TimelineTurns, TurnGroup};
 
 use crate::journal::append::to_u64;
@@ -41,37 +41,62 @@ pub fn group_turns(turns: &[Turn], slots: usize) -> Vec<TurnGroup> {
         .collect()
 }
 
+/* one chat's turn list, read from memory when its open view read it before */
 pub async fn read_turns(
     store: &Store,
     conversation_id: ConversationId,
     slots: usize,
 ) -> Result<TimelineTurns, OpError> {
-    let meta = store.meta();
+    let environment_id = store.meta().environment_id;
+    let cache = store.turn_cache();
 
-    store
+    if let Some(turns) = cache.read(conversation_id, |turns| {
+        summarize(environment_id, turns, slots)
+    }) {
+        return Ok(turns);
+    }
+
+    let epoch = cache.epoch();
+    let turns = store
         .read(move |conn| {
             ensure_conversation(conn, conversation_id)?;
 
-            let mut statement = conn.prepare_cached(TURNS_SQL)?;
-            let rows = statement.query_map(params![conversation_id.to_string()], |row| {
-                Ok((row.get::<_, i64>(0)?, row.get::<_, bool>(1)?))
-            })?;
-            let mut turns = Vec::new();
-
-            for row in rows {
-                let (ordinal, bookmarked) = row?;
-
-                turns.push((to_u64(ordinal)?, bookmarked));
-            }
-
-            Ok(TimelineTurns {
-                environment_id: meta.environment_id,
-                turns: turns.len() as u64,
-                last_ordinal: turns.last().map_or(0, |&(ordinal, _)| ordinal),
-                groups: group_turns(&turns, slots),
-            })
+            read_turn_rows(conn, conversation_id)
         })
-        .await
+        .await?;
+    let summary = summarize(environment_id, &turns, slots);
+
+    cache.fill(conversation_id, turns, epoch);
+
+    Ok(summary)
+}
+
+fn read_turn_rows(
+    conn: &Connection,
+    conversation_id: ConversationId,
+) -> Result<Vec<Turn>, OpError> {
+    let mut statement = conn.prepare_cached(TURNS_SQL)?;
+    let rows = statement.query_map(params![conversation_id.to_string()], |row| {
+        Ok((row.get::<_, i64>(0)?, row.get::<_, bool>(1)?))
+    })?;
+    let mut turns = Vec::new();
+
+    for row in rows {
+        let (ordinal, bookmarked) = row?;
+
+        turns.push((to_u64(ordinal)?, bookmarked));
+    }
+
+    Ok(turns)
+}
+
+fn summarize(environment_id: EnvironmentId, turns: &[Turn], slots: usize) -> TimelineTurns {
+    TimelineTurns {
+        environment_id,
+        turns: turns.len() as u64,
+        last_ordinal: turns.last().map_or(0, |&(ordinal, _)| ordinal),
+        groups: group_turns(turns, slots),
+    }
 }
 
 #[cfg(test)]
