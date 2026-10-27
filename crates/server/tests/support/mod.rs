@@ -120,6 +120,8 @@ pub mod schema_undo_rewind_settlement;
 pub mod schema_undo_rewinds;
 #[path = "test-schema-undo-schedule.rs"]
 pub mod schema_undo_schedule;
+#[path = "test-schema-undo-schedule-operation.rs"]
+pub mod schema_undo_schedule_operation;
 #[path = "test-schema-undo-shared.rs"]
 pub mod schema_undo_shared;
 #[path = "test-schema-undo-stash-restores.rs"]

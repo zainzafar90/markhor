@@ -137,13 +137,26 @@ async fn run_now_sends_the_prompt_once_and_reports_done_after_the_turn() {
     create_task(&client, &every_body(TASK, chat_target(chat), 15)).await;
 
     let path = format!("/v1/schedule/tasks/{TASK}/run-now");
-    let first = client.post(&path, &serde_json::json!({})).await;
+    let operation = serde_json::json!({ "operation_id": uuid::Uuid::now_v7() });
+    let first = client.post(&path, &operation).await;
 
     assert_eq!(first.status, 201, "{}", first.body);
 
     wait_runs(&client, TASK, 1).await;
     wait_state(&client, TASK, "done").await;
+    tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
 
-    assert_eq!(adapter.starts().len(), 1);
+    let retry = client.post(&path, &operation).await;
+
+    assert_eq!(retry.status, 200, "{}", retry.body);
+    assert_eq!(
+        retry.value()["run"]["run_id"],
+        first.value()["run"]["run_id"]
+    );
+    assert_eq!(
+        adapter.starts().len(),
+        1,
+        "a retry after the run ended resent"
+    );
     assert!(task(&client, TASK).await["last_run"]["state"] == "done");
 }

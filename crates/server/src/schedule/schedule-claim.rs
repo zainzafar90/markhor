@@ -1,4 +1,5 @@
 use rusqlite::{Connection, params};
+use uuid::Uuid;
 use zenro_contract::ids::ScheduleTaskId;
 use zenro_contract::schedule_run::ScheduleRunState;
 
@@ -6,7 +7,7 @@ use crate::op_error::OpError;
 use crate::schedule::fire_plan::{Plan, plan_fire};
 use crate::schedule::notice::once_a_day;
 use crate::schedule::ops::WAITING_FOR_OK;
-use crate::schedule::run_row::{RunRow, prune_runs, run_at};
+use crate::schedule::run_row::{RunRow, prune_runs, run_at, run_of_operation};
 use crate::schedule::task_row::{TaskRow, find_task};
 use crate::schedule::verdict::{Verdict, insert_run, verdict_for};
 
@@ -25,9 +26,11 @@ fn finish_claim(
     due_at: i64,
     now: i64,
     verdict: Verdict,
-    notify: bool,
+    operation: Option<Uuid>,
 ) -> Result<Option<Claim>, OpError> {
-    if !insert_run(conn, task, due_at, now, &verdict)? {
+    let notify = operation.is_none();
+
+    if !insert_run(conn, task, due_at, now, &verdict, operation)? {
         return Ok(None);
     }
 
@@ -117,14 +120,15 @@ pub fn claim_timer(
         None => verdict_for(conn, &task, now)?,
     };
 
-    finish_claim(conn, &task, due, now, verdict, true)
+    finish_claim(conn, &task, due, now, verdict, None)
 }
 
-/* same-second repeat replays, never resends */
+/* the same operation, or a same-second repeat, replays; never resends */
 pub fn claim_manual(
     conn: &Connection,
     task_id: ScheduleTaskId,
     now: i64,
+    operation: Uuid,
 ) -> Result<Claim, OpError> {
     let task = find_task(conn, task_id)?.ok_or_else(|| OpError::not_found("task not found"))?;
 
@@ -132,20 +136,28 @@ pub fn claim_manual(
         return Err(OpError::invalid("enable this task before running it"));
     }
 
+    if let Some(run) = run_of_operation(conn, task_id, operation)? {
+        return Ok(replayed(task, run));
+    }
+
     let verdict = verdict_for(conn, &task, now)?;
 
-    if let Some(claim) = finish_claim(conn, &task, now, now, verdict, false)? {
+    if let Some(claim) = finish_claim(conn, &task, now, now, verdict, Some(operation))? {
         return Ok(claim);
     }
 
     let run = run_at(conn, task_id, now)?
         .ok_or_else(|| OpError::Persistence("replayed run vanished".to_owned()))?;
 
-    Ok(Claim {
+    Ok(replayed(task, run))
+}
+
+fn replayed(task: TaskRow, run: RunRow) -> Claim {
+    Claim {
         task,
         run,
         send: false,
         replayed: true,
         notice: None,
-    })
+    }
 }

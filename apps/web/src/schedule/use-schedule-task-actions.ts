@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 
+import { uuidV7 } from "../api/uuid-v7.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
 import { invalidateSchedule } from "./schedule-queries.ts";
@@ -32,10 +33,21 @@ export function useScheduleTaskActions(
     [client, envKey],
   );
 
-  const runNow = useCallback(
-    async () => settle((await run(() => session.api.runScheduleTaskNow(taskId))).kind === "ok"),
-    [run, settle, session, taskId],
-  );
+  const clickId = useRef<string | null>(null);
+
+  const runNow = useCallback(async () => {
+    const operationId = clickId.current ?? uuidV7();
+
+    clickId.current = operationId;
+
+    const outcome = await run(() => session.api.runScheduleTaskNow(taskId, operationId));
+
+    if (outcome.kind === "ok") {
+      clickId.current = null;
+    }
+
+    return settle(outcome.kind === "ok");
+  }, [run, settle, session, taskId]);
 
   const setEnabled = useCallback(
     async (enabled: boolean) =>

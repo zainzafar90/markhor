@@ -62,6 +62,8 @@ pub mod schema_rewinds;
 pub mod schema_runs;
 #[path = "store-schema-schedule.rs"]
 pub mod schema_schedule;
+#[path = "store-schema-schedule-operation.rs"]
+pub mod schema_schedule_operation;
 #[path = "store-schema-scripts.rs"]
 pub mod schema_scripts;
 #[path = "store-schema-settings.rs"]

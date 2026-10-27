@@ -5,6 +5,7 @@ use axum::extract::{Path, Query, State};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
+use uuid::Uuid;
 use zenro_contract::ids::ConversationId;
 use zenro_contract::schedule_run::{ScheduleRunList, ScheduleRunReply};
 use zenro_contract::schedule_task::{
@@ -14,7 +15,7 @@ use zenro_contract::schedule_task::{
 use crate::http::error::ApiError;
 use crate::http::query_number::empty_as_none;
 use crate::http::schedule_routes::{body_of, now, task_id};
-use crate::http::write_routes::{Reply, ResumeBody, created_or_replayed, parse_id};
+use crate::http::write_routes::{Reply, created_or_replayed, parse_id};
 use crate::schedule::claim::claim_manual;
 use crate::schedule::reads::list_runs_view;
 use crate::schedule::resume::{create_resume, offer_for};
@@ -24,17 +25,24 @@ use crate::server_app::App;
 
 const DEFAULT_RUNS: u32 = 100;
 
+/* one id per click, kept across its retries */
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RunNowBody {
+    operation_id: Uuid,
+}
+
 async fn post_run_now(
     State(app): State<Arc<App>>,
     Path(id): Path<String>,
-    body: Result<Json<ResumeBody>, JsonRejection>,
+    body: Result<Json<RunNowBody>, JsonRejection>,
 ) -> Reply<ScheduleRunReply> {
     let env = app.environment_id();
-    let (id, _) = (task_id(&app, &id)?, body_of(&app, body)?);
+    let (id, body) = (task_id(&app, &id)?, body_of(&app, body)?);
     let at = now(&app)?;
     let claim = app
         .store
-        .write(move |tx| claim_manual(tx, id, at))
+        .write(move |tx| claim_manual(tx, id, at, body.operation_id))
         .await
         .map_err(|error| ApiError::from_op(env, error))?;
     let run = run_view(&claim.run).map_err(|error| ApiError::from_op(env, error))?;

@@ -19,6 +19,7 @@ pub fn insert_run(
     due_at: i64,
     now: i64,
     verdict: &Verdict,
+    operation: Option<Uuid>,
 ) -> Result<bool, OpError> {
     let (state, reason, ended) = match verdict {
         Verdict::Send => (ScheduleRunState::Pending, None, None),
@@ -30,8 +31,8 @@ pub fn insert_run(
     };
     let inserted = conn.execute(
         "INSERT INTO schedule_runs (run_id, task_id, due_at, state, reason, conversation_id,
-             created_at, ended_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+             created_at, ended_at, operation_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
          ON CONFLICT (task_id, due_at) DO NOTHING",
         params![
             Uuid::now_v7().to_string(),
@@ -41,7 +42,8 @@ pub fn insert_run(
             reason,
             chat,
             now,
-            ended
+            ended,
+            operation.map(|id| id.to_string())
         ],
     )?;
 
