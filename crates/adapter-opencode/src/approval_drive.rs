@@ -108,21 +108,27 @@ impl Driver {
         self.post_next_steer();
     }
 
-    /* a queued deny or skip precedes the steer */
+    /* a queued deny or skip precedes the steer; one that lands while another is delivered counts too */
     pub(crate) async fn settle_queued_asks(&mut self) {
-        while let Some(decision) = self
-            .decisions
-            .as_mut()
-            .and_then(|queued| queued.try_recv().ok())
-        {
-            self.decide(Some(decision)).await;
-        }
+        loop {
+            if let Some(decision) = self
+                .decisions
+                .as_mut()
+                .and_then(|queued| queued.try_recv().ok())
+            {
+                self.decide(Some(decision)).await;
 
-        while let Some(answer) = self
-            .answers
-            .as_mut()
-            .and_then(|queued| queued.try_recv().ok())
-        {
+                continue;
+            }
+
+            let Some(answer) = self
+                .answers
+                .as_mut()
+                .and_then(|queued| queued.try_recv().ok())
+            else {
+                return;
+            };
+
             self.answer(Some(answer)).await;
         }
     }

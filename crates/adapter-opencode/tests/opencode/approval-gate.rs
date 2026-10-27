@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use serde_json::json;
-use zenro_contract::adapter::ApprovalDecision;
+use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer};
 
 use crate::approval::wait_for_approval;
 use crate::fake_opencode::{FakeOpenCode, collect, fake_with};
@@ -11,6 +11,14 @@ fn deny(id: &str) -> ApprovalDecision {
     ApprovalDecision {
         native_id: id.into(),
         allow: false,
+    }
+}
+
+fn skip(id: &str) -> QuestionAnswer {
+    QuestionAnswer {
+        native_id: id.into(),
+        answers: Vec::new(),
+        skipped: true,
     }
 }
 
@@ -61,6 +69,42 @@ async fn a_late_confirmation_does_not_release_a_steer_past_a_queued_denial() {
             "steer passed per_2's denial: {posted}"
         );
     }
+}
+
+/* a denial arriving while a skip is being delivered must land before the steer */
+#[tokio::test]
+async fn a_denial_arriving_during_a_skip_is_drained_before_the_steer() {
+    let extra = json!({
+        "reply_fail": "permission", "reply_fail_ids": ["per_2"], "reply_fail_once": ["per_1"],
+        "reply_delay": 0.4
+    });
+    let fake = fake_with("ask-mix-turn", extra);
+    let (_adapter, mut handle) = fake.start(hold(Duration::from_secs(1)), fake.request());
+    let pause = |millis| tokio::time::sleep(Duration::from_millis(millis));
+
+    wait_for_approval(&mut handle).await;
+    pause(300).await;
+    handle.decisions.try_send(deny("per_1")).unwrap();
+    pause(500).await;
+    handle.steers.try_send(steer("do this instead")).unwrap();
+    pause(100).await;
+    handle.decisions.try_send(deny("per_3")).unwrap();
+    pause(100).await;
+    handle.decisions.try_send(deny("per_1")).unwrap();
+    handle.answers.try_send(skip("frm_1")).unwrap();
+    pause(850).await;
+    handle.decisions.try_send(deny("per_2")).unwrap();
+    pause(1500).await;
+
+    let posted = order_log(&fake);
+
+    handle.request_interrupt();
+    collect(&mut handle).await;
+
+    assert!(
+        !posted.contains("steer"),
+        "steer passed per_2's denial: {posted}"
+    );
 }
 
 #[tokio::test]
