@@ -71,6 +71,8 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
     }
 
     virtualizer.scrollToOffset(viewport.scrollTop + delta);
+    /* mounts the new rows now, not in the frame */
+    viewport.dispatchEvent(new Event("scroll"));
     schedule();
   }
 
