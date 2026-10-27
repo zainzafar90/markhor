@@ -6,6 +6,17 @@
 
 Effort: **S** = a day or two, **M** = about a week, **L** = weeks.
 
+## Next features (Zain, 2026-10-28)
+
+After the P2/P3 pass, first: T3-style worktrees, all four:
+
+1. Auto-cleanup of worktrees for idle chats and chats whose PR merged (keep Zenro's safety checks; T3 once deleted dirty worktrees, #23866). T3 `apps/server/src/storageCleanup.ts:118`.
+2. Merge a worktree chat back into its source chat/branch. T3 `t3_thread_merge_back`, `ThreadRelationshipsControl.tsx:626`.
+3. One-click move a chat into a worktree or back (handoff). T3 `t3_worktree_handoff`.
+4. Choose the base branch or start from the remote when creating a worktree chat. T3 `workspaceStrategy` (`baseRef`, `startFromOrigin`).
+
+Then: the native iOS app (Zeron route, SwiftUI, iOS only, focused phone scope), pending Zain's go.
+
 ## Borrow from T3 and Zeron
 
 Sorted by value, then effort. Dropped by decision and not counted: spaces (15), sharing beyond export (14),
