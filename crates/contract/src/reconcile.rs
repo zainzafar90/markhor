@@ -23,6 +23,13 @@ pub struct ReconcileRequest {
     pub config_dir: Option<std::path::PathBuf>,
 }
 
+impl ReconcileRequest {
+    /* the agent's own history must hold this session */
+    pub fn history_expected(&self) -> bool {
+        self.resume || self.started
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Reconciled {
     NotStarted {
