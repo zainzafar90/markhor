@@ -11,6 +11,11 @@ use crate::op_error::OpError;
 const ONE_FOLDER: &str =
     "a chat in the same folder works only while this chat and the child both ask before acting";
 
+/* a shared folder works only while both chats ask before acting */
+pub fn one_folder_refusal(parent: PermissionMode, child: PermissionMode) -> Option<&'static str> {
+    (parent != PermissionMode::Ask || child != PermissionMode::Ask).then_some(ONE_FOLDER)
+}
+
 /* the parent's mode is the ceiling */
 pub fn child_mode(harness: Harness, parent: PermissionMode) -> Result<PermissionMode, OpError> {
     let controls = agent_controls(harness);
@@ -40,8 +45,8 @@ pub fn breach(
     child: PermissionMode,
     shares_folder: bool,
 ) -> Option<String> {
-    if shares_folder && (parent != PermissionMode::Ask || child != PermissionMode::Ask) {
-        return Some(ONE_FOLDER.to_owned());
+    if let Some(reason) = one_folder_refusal(parent, child).filter(|_| shares_folder) {
+        return Some(reason.to_owned());
     }
 
     (child.rank() > parent.rank()).then(|| {
@@ -63,10 +68,10 @@ pub fn child_settings(
 ) -> Result<Option<ChatSettings>, OpError> {
     let mode = child_mode(harness, parent)?;
 
-    if placement == GroupPlacement::InFolder
-        && (parent != PermissionMode::Ask || mode != PermissionMode::Ask)
+    if let Some(reason) =
+        one_folder_refusal(parent, mode).filter(|_| placement == GroupPlacement::InFolder)
     {
-        return Err(OpError::invalid(ONE_FOLDER));
+        return Err(OpError::invalid(reason));
     }
 
     let model = model.map(valid_model_name).transpose()?;
