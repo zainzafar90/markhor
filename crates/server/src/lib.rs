@@ -134,6 +134,10 @@ mod timeline {
     pub mod bookmark_list;
     #[path = "timeline-preview.rs"]
     pub mod preview;
+    #[path = "timeline-turn-cache.rs"]
+    pub mod turn_cache;
+    #[path = "timeline-turn-changes.rs"]
+    pub mod turn_changes;
     #[path = "timeline-turns.rs"]
     pub mod turns;
 }
