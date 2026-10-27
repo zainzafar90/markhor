@@ -21,7 +21,7 @@ export type PrDraftBody = {
   line_comments: PrLineComment[];
 };
 
-export type PrDraft = { updated_at: string; draft: PrDraftBody };
+export type PrDraft = { updated_at: string; revision: number; draft: PrDraftBody };
 
 /* kept on the server per PR */
 export type PrDraftList = {
@@ -62,10 +62,11 @@ export function readPrDraftList(value: unknown): PrDraftList {
     number: list.uint("number"),
     drafts: list.list("drafts").map((item, index) => {
       const path = `pr_drafts.drafts[${index}]`;
-      const draft = readExact(item, path, ["updated_at", "draft"]);
+      const draft = readExact(item, path, ["updated_at", "revision", "draft"]);
 
       return {
         updated_at: draft.str("updated_at"),
+        revision: draft.uint("revision"),
         draft: readPrDraftBody(draft.raw("draft"), `${path}.draft`),
       };
     }),

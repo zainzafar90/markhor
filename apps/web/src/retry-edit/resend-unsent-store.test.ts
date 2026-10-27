@@ -1,90 +1,136 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { SettingStorage } from "../settings/device-storage.ts";
+import { memoryStorage } from "../send/send-test-kit.ts";
 import { createUnsentStore } from "./resend-unsent-store.ts";
 
-function memory(): SettingStorage & { data: Map<string, string> } {
-  const data = new Map<string, string>();
-
-  return {
-    data,
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => void data.set(key, value),
-    removeItem: (key) => void data.delete(key),
-  };
-}
+const REQUEST = {
+  command_id: "01920000-0000-7000-8000-000000000001",
+  block_id: "cmd:a",
+  expected: 4,
+};
 
 test("text held after a rewind survives a reload because it lives in storage", () => {
-  const storage = memory();
+  const storage = memoryStorage();
 
-  createUnsentStore(storage).hold("c1", "fix the build");
+  createUnsentStore(storage).begin("c1", "fix the build", null);
 
-  assert.equal(createUnsentStore(storage).read("c1")?.text, "fix the build");
+  assert.equal(createUnsentStore(storage).list("c1")[0]?.text, "fix the build");
 });
 
-test("each chat keeps its own unsent text", () => {
-  const store = createUnsentStore(memory());
+test("each chat keeps its own records", () => {
+  const store = createUnsentStore(memoryStorage());
 
-  store.hold("c1", "one");
+  store.begin("c1", "one", null);
 
-  assert.equal(store.read("c2"), null);
+  assert.deepEqual(store.list("c2"), []);
+});
+
+test("two operations in one chat keep two records and one can go without the other", () => {
+  const store = createUnsentStore(memoryStorage());
+  const first = store.begin("c1", "one", null).record;
+  const second = store.begin("c1", "two", null).record;
+
+  store.remove("c1", first.id);
+
+  assert.deepEqual(
+    store.list("c1").map((each) => each.id),
+    [second.id],
+  );
 });
 
 test("reading twice gives the same value so React does not re-render", () => {
-  const store = createUnsentStore(memory());
+  const store = createUnsentStore(memoryStorage());
 
-  store.hold("c1", "one");
+  store.begin("c1", "one", null);
 
-  assert.equal(store.read("c1"), store.read("c1"));
-});
-
-test("clearing removes the text and the storage key", () => {
-  const storage = memory();
-  const store = createUnsentStore(storage);
-
-  store.hold("c1", "one");
-  store.clear("c1");
-
-  assert.equal(store.read("c1"), null);
-  assert.equal(storage.data.size, 0);
+  assert.equal(store.list("c1"), store.list("c1"));
 });
 
 test("a failure reason is shown but is not stored", () => {
-  const storage = memory();
+  const storage = memoryStorage();
   const store = createUnsentStore(storage);
+  const held = store.begin("c1", "one", null).record;
 
-  store.hold("c1", "one");
-  store.fail("c1", "still connecting");
+  store.fail("c1", held.id, "still connecting");
 
-  assert.equal(store.read("c1")?.reason, "still connecting");
-  assert.equal(createUnsentStore(storage).read("c1")?.reason, null);
+  assert.equal(store.list("c1")[0]?.reason, "still connecting");
+  assert.equal(createUnsentStore(storage).list("c1")[0]?.reason, null);
 });
 
-test("listeners hear a hold and a clear", () => {
-  const store = createUnsentStore(memory());
+test("listeners hear a begin and a remove", () => {
+  const store = createUnsentStore(memoryStorage());
   let heard = 0;
   const stop = store.subscribe("c1", () => {
     heard += 1;
   });
+  const held = store.begin("c1", "one", null).record;
 
-  store.hold("c1", "one");
-  store.clear("c1");
+  store.remove("c1", held.id);
   stop();
-  store.hold("c1", "two");
+  store.begin("c1", "two", null);
 
   assert.equal(heard, 2);
 });
 
 test("a browser that cannot save says so instead of holding the text silently", () => {
-  const storage: SettingStorage = {
-    getItem: () => null,
+  const base = memoryStorage();
+  const storage = {
+    ...base,
     setItem: () => {
       throw new Error("quota");
     },
-    removeItem: () => {},
   };
-  const held = createUnsentStore(storage).hold("c1", "one");
 
-  assert.equal(held.kind, "unsaved");
+  assert.equal(createUnsentStore(storage).begin("c1", "one", null).kind, "unsaved");
+});
+
+test("a rewind request held with the text survives a reload under its own id", () => {
+  const storage = memoryStorage();
+
+  createUnsentStore(storage).begin("c1", null, REQUEST);
+
+  const back = createUnsentStore(storage).list("c1");
+
+  assert.equal(back[0]?.id, REQUEST.command_id);
+  assert.equal(back[0]?.text, null);
+  assert.deepEqual(back[0]?.rewind, REQUEST);
+});
+
+test("settling keeps the send id for the same words and starts a new one for changed words", () => {
+  const store = createUnsentStore(memoryStorage());
+  const held = store.begin("c1", "one", null).record;
+  const same = store.settle("c1", held.id, "one").record;
+  const reworded = store.settle("c1", held.id, "two").record;
+
+  assert.equal(same.sendId, held.sendId);
+  assert.notEqual(reworded.sendId, held.sendId);
+});
+
+test("text saved by an earlier version is kept, shown and moved to its own record", () => {
+  const storage = memoryStorage();
+
+  storage.setItem("zenro.resend-unsent:c1", "my old edit");
+
+  const first = createUnsentStore(storage).list("c1");
+  const again = createUnsentStore(storage).list("c1");
+
+  assert.equal(first[0]?.text, "my old edit");
+  assert.equal(again.length, 1);
+  assert.equal(again[0]?.sendId, first[0]?.sendId);
+  assert.equal(storage.getItem("zenro.resend-unsent:c1"), null);
+});
+
+test("an upgrade never touches an intent another tab stored meanwhile", () => {
+  const storage = memoryStorage();
+
+  storage.setItem("zenro.resend-unsent:c1", "my old edit");
+  createUnsentStore(storage).begin("c1", "new edit", REQUEST);
+
+  const ids = createUnsentStore(storage)
+    .list("c1")
+    .map((each) => each.id)
+    .toSorted();
+
+  assert.deepEqual(ids, [REQUEST.command_id, "legacy"]);
 });

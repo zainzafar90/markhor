@@ -58,5 +58,7 @@ pub mod write_rerun;
 pub mod write_run;
 #[path = "pull-request-write-send.rs"]
 pub mod write_send;
+#[path = "pull-request-write-sent.rs"]
+pub mod write_sent;
 #[path = "pull-request-write-stop.rs"]
 pub mod write_stop;

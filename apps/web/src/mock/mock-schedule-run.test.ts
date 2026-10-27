@@ -9,7 +9,7 @@ test("run now adds a run that goes queued, then running, then done", async () =>
 
   await api.createScheduleTask(createBody(chat));
 
-  const started = await api.runScheduleTaskNow(TASK);
+  const started = await api.runScheduleTaskNow(TASK, "op");
 
   assert.ok(started.kind === "ok");
   assert.equal(started.value.run.state, "queued");
@@ -26,9 +26,9 @@ test("run now while a run is open is skipped as still running, not stacked", asy
   const { api, chat } = scheduleSetup();
 
   await api.createScheduleTask(createBody(chat));
-  await api.runScheduleTaskNow(TASK);
+  await api.runScheduleTaskNow(TASK, "op");
 
-  const second = await api.runScheduleTaskNow(TASK);
+  const second = await api.runScheduleTaskNow(TASK, "op");
 
   assert.ok(second.kind === "ok");
   assert.equal(second.value.run.state, "skipped");
@@ -39,9 +39,9 @@ test("run history lists newest first and a deleted task has none", async () => {
   const { api, chat } = scheduleSetup();
 
   await api.createScheduleTask(createBody(chat));
-  await api.runScheduleTaskNow(TASK);
+  await api.runScheduleTaskNow(TASK, "op");
   await later(500);
-  await api.runScheduleTaskNow(TASK);
+  await api.runScheduleTaskNow(TASK, "op");
 
   const runs = await api.listScheduleRuns(TASK, 20);
 

@@ -3,29 +3,113 @@ use std::collections::VecDeque;
 use zenro_contract::agent_cli::MAX_UPDATE_OUTPUT_BYTES;
 use zenro_contract::stderr_redact::redact_line;
 
-/* redacted when read, not when kept */
+use crate::agent_cli::run::Stream;
+
+const TOO_LONG: &str = "[line too long]";
+
+/* one unfinished line of one stream */
+#[derive(Default)]
+struct Partial {
+    open: Vec<u8>,
+    /* an oversized line is dropped to its end */
+    skipping: bool,
+}
+
+impl Partial {
+    fn extend(&mut self, body: &[u8]) {
+        if self.skipping {
+            return;
+        }
+
+        self.open.extend_from_slice(body);
+
+        /* a redrawn line shows only its last draw; a final CR may end CRLF */
+        let end = self.open.len().saturating_sub(1);
+
+        if let Some(redraw) = self.open[..end].iter().rposition(|byte| *byte == b'\r') {
+            self.open.drain(..=redraw);
+        }
+
+        if self.open.len() > MAX_UPDATE_OUTPUT_BYTES {
+            self.open.clear();
+            self.skipping = true;
+        }
+    }
+
+    fn shown(&self) -> Option<String> {
+        match (self.skipping, self.open.is_empty()) {
+            (true, _) => Some(TOO_LONG.to_owned()),
+            (false, false) => Some(clean_line(&self.open)),
+            (false, true) => None,
+        }
+    }
+
+    fn finish(&mut self) -> String {
+        let line = self.shown().unwrap_or_default();
+
+        self.skipping = false;
+        self.open.clear();
+
+        line
+    }
+}
+
+/* lines are redacted whole, before any cut; each stream has its own partial line */
 #[derive(Default)]
 pub struct Tail {
-    bytes: VecDeque<u8>,
+    lines: VecDeque<String>,
+    kept: usize,
+    out: Partial,
+    err: Partial,
 }
 
 impl Tail {
-    pub fn push(&mut self, chunk: &[u8]) {
-        let chunk = &chunk[chunk.len().saturating_sub(MAX_UPDATE_OUTPUT_BYTES)..];
-        let overflow = (self.bytes.len() + chunk.len()).saturating_sub(MAX_UPDATE_OUTPUT_BYTES);
+    pub fn push(&mut self, stream: Stream, chunk: &[u8]) {
+        for piece in chunk.split_inclusive(|byte| *byte == b'\n') {
+            let (body, ended) = match piece.strip_suffix(b"\n") {
+                Some(body) => (body, true),
+                None => (piece, false),
+            };
+            let partial = match stream {
+                Stream::Out => &mut self.out,
+                Stream::Err => &mut self.err,
+            };
 
-        self.bytes.drain(..overflow);
-        self.bytes.extend(chunk);
+            partial.extend(body);
+
+            if ended {
+                let line = partial.finish();
+
+                self.keep(line);
+            }
+        }
+    }
+
+    fn keep(&mut self, line: String) {
+        self.kept += line.len() + 1;
+        self.lines.push_back(line);
+
+        while self.kept > MAX_UPDATE_OUTPUT_BYTES
+            && let Some(old) = self.lines.pop_front()
+        {
+            self.kept -= old.len() + 1;
+        }
     }
 
     pub fn text(&self) -> String {
-        let raw: Vec<u8> = self.bytes.iter().copied().collect();
-        let text = String::from_utf8_lossy(&raw);
+        let mut shown: Vec<String> = self.lines.iter().cloned().collect();
 
-        text.lines()
-            .map(|line| redact_line(&plain(line)))
-            .collect::<Vec<_>>()
-            .join("\n")
+        shown.extend(self.out.shown());
+        shown.extend(self.err.shown());
+
+        let text = shown.join("\n");
+        let mut from = text.len().saturating_sub(MAX_UPDATE_OUTPUT_BYTES);
+
+        while !text.is_char_boundary(from) {
+            from += 1;
+        }
+
+        text[from..].to_owned()
     }
 
     pub fn last_line(&self) -> Option<String> {
@@ -38,70 +122,70 @@ impl Tail {
 }
 
 /* escapes would redraw the page log */
-fn plain(line: &str) -> String {
-    let line = line.rsplit('\r').next().unwrap_or(line);
-
-    line.chars()
+fn clean_line(raw: &[u8]) -> String {
+    let text = String::from_utf8_lossy(raw);
+    let text = strip_escapes(&text);
+    let text = text.strip_suffix('\r').unwrap_or(&text);
+    let text = text.rsplit('\r').next().unwrap_or(text);
+    let plain: String = text
+        .chars()
         .map(|c| if c.is_control() && c != '\t' { ' ' } else { c })
-        .collect()
+        .collect();
+
+    redact_line(&plain)
+}
+
+/* whole CSI, OSC and two-byte sequences */
+fn strip_escapes(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+
+    while let Some(c) = chars.next() {
+        match c {
+            '\u{1b}' => skip_escape(&mut chars),
+            '\u{9b}' => skip_csi(&mut chars),
+            _ => out.push(c),
+        }
+    }
+
+    out
+}
+
+fn skip_escape(chars: &mut std::iter::Peekable<std::str::Chars<'_>>) {
+    match chars.next() {
+        Some('[') => skip_csi(chars),
+        Some(']') => skip_string(chars),
+        /* ESC ( B and the like take one more byte */
+        Some('(' | ')' | '*' | '+' | '#' | '%') => {
+            chars.next();
+        }
+        _ => {}
+    }
+}
+
+fn skip_csi(chars: &mut std::iter::Peekable<std::str::Chars<'_>>) {
+    for c in chars.by_ref() {
+        if ('\u{40}'..='\u{7e}').contains(&c) {
+            return;
+        }
+    }
+}
+
+/* ends at BEL or ESC backslash */
+fn skip_string(chars: &mut std::iter::Peekable<std::str::Chars<'_>>) {
+    while let Some(c) = chars.next() {
+        match c {
+            '\u{7}' => return,
+            '\u{1b}' if chars.peek() == Some(&'\\') => {
+                chars.next();
+
+                return;
+            }
+            _ => {}
+        }
+    }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn only_the_last_32_kib_is_kept() {
-        let mut tail = Tail::default();
-
-        tail.push(&vec![b'a'; MAX_UPDATE_OUTPUT_BYTES]);
-        tail.push(b"\nend");
-
-        let text = tail.text();
-
-        assert!(text.len() <= MAX_UPDATE_OUTPUT_BYTES);
-        assert!(text.ends_with("end"));
-    }
-
-    #[test]
-    fn one_huge_chunk_keeps_its_end() {
-        let mut tail = Tail::default();
-        let mut chunk = vec![b'x'; MAX_UPDATE_OUTPUT_BYTES * 3];
-
-        chunk.extend_from_slice(b"\nlast words");
-        tail.push(&chunk);
-
-        assert!(tail.text().ends_with("last words"));
-        assert!(tail.text().len() <= MAX_UPDATE_OUTPUT_BYTES);
-    }
-
-    #[test]
-    fn a_secret_looking_value_is_redacted_in_the_tail() {
-        let mut tail = Tail::default();
-
-        tail.push(b"using token sk-live-0123456789abcdefghij now\n");
-
-        assert!(!tail.text().contains("sk-live"), "{}", tail.text());
-    }
-
-    #[test]
-    fn a_progress_line_shows_its_final_redraw_only() {
-        let mut tail = Tail::default();
-
-        tail.push(b"10%\r50%\r100% done\n");
-
-        assert_eq!(tail.text(), "100% done");
-    }
-
-    #[test]
-    fn the_last_line_skips_trailing_blank_lines() {
-        let mut tail = Tail::default();
-
-        tail.push(b"first\nEACCES: permission denied\n\n\n");
-
-        assert_eq!(
-            tail.last_line().as_deref(),
-            Some("EACCES: permission denied")
-        );
-    }
-}
+#[path = "agent-cli-update-tail-tests.rs"]
+mod tests;
