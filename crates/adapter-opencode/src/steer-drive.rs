@@ -59,6 +59,7 @@ impl Driver {
         let can_post = self.prompt.is_none()
             && self.facts.prompt_accepted
             && !self.facts.interrupted
+            && self.unsettled.is_empty()
             && self.steering.held.is_none()
             && self.steering.posting.is_none();
 

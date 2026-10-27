@@ -19,6 +19,8 @@ impl Driver {
                 if self.pending.remove(&id).is_some() {
                     self.last_activity = Instant::now();
                 }
+
+                self.delivered_ask(&id);
             }
             Ask::Form { id, form } => {
                 self.forms.insert(id, form);
@@ -41,7 +43,7 @@ impl Driver {
             return;
         };
 
-        let Some(session) = self.pending.remove(&decision.native_id) else {
+        let Some(session) = self.pending.get(&decision.native_id).cloned() else {
             tracing::warn!(
                 native_id = %format!("{:.40}", decision.native_id),
                 "decision for no pending opencode permission"
@@ -53,7 +55,19 @@ impl Driver {
         /* the watchdog restarts after an answer */
         self.last_activity = Instant::now();
 
-        reply(&self.api, &session, &decision.native_id, decision.allow).await;
+        if reply(&self.api, &session, &decision.native_id, decision.allow).await {
+            self.pending.remove(&decision.native_id);
+            self.delivered_ask(&decision.native_id);
+        } else {
+            self.unsettled.insert(decision.native_id);
+        }
+    }
+
+    /* the ask is settled, so a held steer may go */
+    pub(crate) fn delivered_ask(&mut self, id: &str) {
+        if self.unsettled.remove(id) {
+            self.post_next_steer();
+        }
     }
 
     /* a queued deny or skip precedes the steer */
@@ -76,16 +90,25 @@ impl Driver {
     }
 }
 
-pub async fn reply(api: &SessionApi, session: &str, permission: &str, allow: bool) {
-    if let Err(error) = api.reply_permission(session, permission, allow).await {
-        tracing::warn!(%error, allow, "could not answer an opencode permission");
-    }
+/* false: OpenCode may still be waiting on it */
+pub async fn reply(api: &SessionApi, session: &str, permission: &str, allow: bool) -> bool {
+    let Err(error) = api.reply_permission(session, permission, allow).await else {
+        return true;
+    };
+
+    tracing::warn!(%error, allow, "could not answer an opencode permission");
+
+    false
 }
 
-pub async fn cancel(api: &SessionApi, session: &str, form: &str, message: &str) {
-    if let Err(error) = api.cancel_form(session, form, message).await {
-        tracing::warn!(%error, message, "could not cancel an opencode form");
-    }
+pub async fn cancel(api: &SessionApi, session: &str, form: &str, message: &str) -> bool {
+    let Err(error) = api.cancel_form(session, form, message).await else {
+        return true;
+    };
+
+    tracing::warn!(%error, message, "could not cancel an opencode form");
+
+    false
 }
 
 pub async fn next_from<T>(receiver: &mut Option<mpsc::Receiver<T>>) -> Option<T> {

@@ -9,9 +9,12 @@ use crate::form::PendingForm;
 use crate::form_answer::reply_body;
 
 impl Driver {
-    /* pauses the silence watchdog */
+    /* pauses the silence watchdog; an unanswered ask is not the user's */
     pub(crate) fn waiting(&self) -> bool {
-        !self.pending.is_empty() || !self.forms.is_empty()
+        self.pending
+            .keys()
+            .chain(self.forms.keys())
+            .any(|id| !self.unsettled.contains(id))
     }
 
     pub(crate) fn watchdog_armed(&self) -> bool {
@@ -37,11 +40,16 @@ impl Driver {
         /* the watchdog restarts after an answer */
         self.last_activity = Instant::now();
 
-        submit(&self.api, &answer, &form).await;
+        if submit(&self.api, &answer, &form).await {
+            self.delivered_ask(&answer.native_id);
+        } else {
+            self.forms.insert(answer.native_id.clone(), form);
+            self.unsettled.insert(answer.native_id);
+        }
     }
 }
 
-async fn submit(api: &SessionApi, answer: &QuestionAnswer, form: &PendingForm) {
+async fn submit(api: &SessionApi, answer: &QuestionAnswer, form: &PendingForm) -> bool {
     let id = &answer.native_id;
 
     if answer.skipped {
@@ -54,8 +62,11 @@ async fn submit(api: &SessionApi, answer: &QuestionAnswer, form: &PendingForm) {
     };
 
     /* a stuck form blocks the agent */
-    if let Err(error) = replied {
-        tracing::warn!(%error, "could not answer an opencode form; cancelling it");
-        cancel(api, &form.session, id, NO_QUESTIONS).await;
-    }
+    let Err(error) = replied else {
+        return true;
+    };
+
+    tracing::warn!(%error, "could not answer an opencode form; cancelling it");
+
+    cancel(api, &form.session, id, NO_QUESTIONS).await
 }
