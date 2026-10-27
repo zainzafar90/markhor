@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2016
+# Dry-runs deploy/macos/install.sh --tailscale-https against a stub tailscale.
+#   bash deploy/macos/install-https.test.sh
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+failures=0
+
+check() {
+  if ! eval "$2"; then
+    echo "FAIL: $1"
+    failures=$((failures + 1))
+  fi
+}
+
+new_sandbox() {
+  tmp="$(mktemp -d)"
+  export HOME="$tmp/home"
+  mkdir -p "$HOME/.config/zenro" "$tmp/bin" "$tmp/repo/deploy" "$tmp/repo/target/release" "$tmp/repo/apps/web/dist"
+  touch "$tmp/repo/apps/web/dist/index.html" "$tmp/repo/target/release/zenro"
+  chmod +x "$tmp/repo/target/release/zenro"
+  cp -R "$root/deploy/macos" "$tmp/repo/deploy/macos"
+  stub uname 'echo Darwin'
+  stub tailscale 'case "$1 $2" in
+  "ip -4") echo 100.64.0.9 ;;
+  "serve status") exit "${TS_STATUS_EXIT:-0}" ;;
+esac'
+  export PATH="$tmp/bin:$PATH"
+}
+
+stub() { printf '#!/bin/sh\n%s\n' "$2" > "$tmp/bin/$1"; chmod +x "$tmp/bin/$1"; }
+
+dry_run() { (cd "$tmp/repo" && bash deploy/macos/install.sh --dry-run "$@") > "$tmp/out" 2>&1; }
+
+command -v jq >/dev/null || { echo "skip: jq is needed"; exit 0; }
+original_path="$PATH"
+
+new_sandbox
+printf 'ZENRO_BIND=100.64.0.1:7420\nZENRO_HARNESS_ARGS=--harness claude\nZENRO_PEER_ARGS=\n' > "$HOME/.config/zenro/zenro.env"
+dry_run --tailscale-https
+check "https keeps the existing bind" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $tmp/out"
+check "https does not force loopback" "! grep -q '127.0.0.1' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
+dry_run --tailscale-https
+check "fresh https defaults to loopback" "grep -qx 'ZENRO_BIND=127.0.0.1:7420' $tmp/out"
+PATH="$original_path"
+
+new_sandbox
+TS_STATUS_EXIT=1 dry_run --tailscale-https || true
+check "blocked serve is reported" "grep -q 'nothing was changed' $tmp/out"
+check "blocked serve changes nothing" "! grep -q 'would write\|^+' $tmp/out"
+PATH="$original_path"
+
+if [[ "$failures" -gt 0 ]]; then
+  echo "$failures check(s) failed"
+  exit 1
+fi
+
+echo "macos installer checks passed"
