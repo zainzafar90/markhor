@@ -3,6 +3,7 @@ import { useRef, type ReactElement } from "react";
 
 import { CRACKED_GARDEN, StateArt, ZEN_GARDEN } from "../art/state-art.tsx";
 import type { ChatsLoad } from "../shell/use-workspace-index.ts";
+import { showsChatsHeading } from "./sidebar-chats-heading.ts";
 import { SidebarItemView } from "./sidebar-item-view.tsx";
 import type { SidebarItem } from "./sidebar-items.ts";
 import "../styles/sidebar-agent-child.css";
@@ -95,20 +96,29 @@ function ChatsState(props: { load: ChatsLoad; empty: boolean }): ReactElement | 
   ) : null;
 }
 
+function shown(item: SidebarItem, load: ChatsLoad, empty: boolean): boolean {
+  return (
+    item.kind !== "heading" ||
+    item.section !== "chats" ||
+    showsChatsHeading({ count: item.count, load: load.kind, empty })
+  );
+}
+
 export function ConversationList(props: {
   items: readonly SidebarItem[];
   load: ChatsLoad;
 }): ReactElement {
   const empty = !props.items.some((item) => item.kind === "row");
   const noProjects = !props.items.some((item) => item.kind === "project");
+  const items = props.items.filter((item) => shown(item, props.load, empty));
 
-  if (props.items.length > VIRTUALIZE_AFTER) {
-    return <VirtualItems items={props.items} />;
+  if (items.length > VIRTUALIZE_AFTER) {
+    return <VirtualItems items={items} />;
   }
 
   return (
     <ul className="conversation-list">
-      {props.items.map((item) => (
+      {items.map((item) => (
         <li key={item.key} className={itemClass(item)}>
           <SidebarItemView item={item} />
           {item.kind === "heading" && item.section === "chats" && (
