@@ -69,6 +69,13 @@ pub fn descend_all(root: &Dir, parts: &[&OsStr], create: bool) -> io::Result<Opt
     Ok(dir)
 }
 
+pub fn duplicate(dir: &Dir) -> io::Result<Dir> {
+    Ok(Dir {
+        fd: dir.fd.try_clone()?,
+        path: dir.path.clone(),
+    })
+}
+
 /* a persisted root is canonical: a link in its place is refused */
 pub fn locate(root: &Path, relative: &str, create_parents: bool) -> io::Result<Located> {
     locate_in(&Dir::open_pinned(root)?, relative, create_parents)
@@ -87,7 +94,7 @@ pub fn locate_in(root: &Dir, relative: &str, create_parents: bool) -> io::Result
     Ok(Located {
         dir: match inner {
             Some(inner) => inner,
-            None => root.duplicate()?,
+            None => duplicate(root)?,
         },
         name: name.to_owned(),
     })

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use crate::files::write_facts::Kind;
 use crate::files::write_fd::Dir;
-use crate::files::write_path::{locate_in, plain_parts};
+use crate::files::write_path::{duplicate, locate_in, plain_parts};
 use crate::files::write_safe::{Purpose, SAVE_PREFIX};
 
 fn is_scratch_name(name: &str) -> bool {
@@ -44,7 +44,7 @@ fn is_occupied(error: &io::Error) -> bool {
 
 fn prune_empty(root: &Dir, folders: &[&OsStr]) -> io::Result<()> {
     for depth in (1..=folders.len()).rev() {
-        let mut parent = root.duplicate()?;
+        let mut parent = duplicate(root)?;
 
         for part in &folders[..depth - 1] {
             parent = parent.descend(part, false)?;
