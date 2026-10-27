@@ -2,7 +2,7 @@
 # Fake `opencode serve` (v2 /api shapes); reads ./fake-opencode.json: log dir, scenario
 # {events, messages}, start "hang", grandchild, prefix (new session ids), existing sessions' permissions, agent,
 # error (fills an "{{error}}" field), fill ({{key}} values for messages), prompt_failure (taken|lost: 500).
-# busy ({session, polls} for /api/session/active; active "fail": 500), reply_delay (ask replies).
+# busy ({session, polls} for /api/session/active, or "active_data" verbatim; active "fail": 500), reply_delay (ask replies).
 # Steps: {emit, data} | {pending, kind?} | {sleep} | {drop} | {wait} | {stop} | {exit};
 # pending asks: fake_asks.py. History: fake_history.py. Steers: fake_inbox.py.
 import base64
@@ -147,7 +147,7 @@ class Handler(JsonHandler):
         if parts == ["api", "session", "active"]:
             failed = conf.get("active") == "fail"
             status = 500 if failed else conf.get("busy_status", 200)
-            return self.reply(status, {"data": busy(conf.get("busy"))})
+            return self.reply(status, {"data": conf.get("active_data", busy(conf.get("busy")))})
         if len(parts) < 3 or parts[:2] != ["api", "session"]:
             return self.reply(404, {"name": "NotFound"})
         session, tail = parts[2], parts[3:]

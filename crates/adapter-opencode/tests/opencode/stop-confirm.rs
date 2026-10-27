@@ -38,6 +38,26 @@ async fn a_child_that_refuses_the_stop_while_busy_leaves_the_stop_unknown() {
 }
 
 #[tokio::test]
+async fn an_activity_listing_of_the_wrong_shape_is_no_proof_that_a_child_is_idle() {
+    let extra = json!({"child_interrupt_result": false, "active_data": null});
+
+    assert_eq!(
+        stopped_with_a_refusing_child(extra).await,
+        TurnEndStatus::Unknown
+    );
+}
+
+#[tokio::test]
+async fn a_busy_session_the_stop_never_saw_leaves_the_stop_unknown() {
+    let extra = json!({"busy": {"session": "ses_created_around_stop", "polls": 50}});
+
+    assert_eq!(
+        stopped_with_a_refusing_child(extra).await,
+        TurnEndStatus::Unknown
+    );
+}
+
+#[tokio::test]
 async fn a_child_that_refuses_the_stop_because_it_is_idle_is_stopped() {
     let extra = json!({"child_interrupt_result": false});
 
