@@ -31,7 +31,10 @@ fn the_tail_is_the_turn_the_run_sent_not_a_newer_one() {
 
 #[test]
 fn a_run_no_turn_carries_has_no_tail() {
-    assert_eq!(turn_sent_by_run(&turns(&[("t2", false), ("t1", false)])), None);
+    assert_eq!(
+        turn_sent_by_run(&turns(&[("t2", false), ("t1", false)])),
+        None
+    );
 }
 
 #[test]

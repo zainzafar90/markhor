@@ -1,4 +1,4 @@
-use zenro_contract::adapter::{CutQuery, SessionCut};
+use zenro_contract::adapter::{CutQuery, SessionCut, TailQuery};
 use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::session_cut::StoredCut;
@@ -113,8 +113,8 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
     };
     let session = session.ok_or_else(|| unsupported("this chat has no agent session yet"))?;
     let new_session_id = NativeSessionId(uuid::Uuid::now_v7().to_string());
-    let cut = match source.next_run {
-        Some(drops_run) => {
+    let cut = match (source.next_run, facts.pending.as_ref()) {
+        (Some(drops_run), _) => {
             let query = CutQuery {
                 cwd: facts.cwd.clone(),
                 native_session_id: session.clone(),
@@ -134,27 +134,34 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
                 single: source.only_next,
             }
         }
-        None => inherited_cut(facts.pending.as_ref(), new_session_id),
+        (None, Some(StoredCut::Fork { cut, .. })) => SessionCut {
+            new_session_id,
+            ..cut.clone()
+        },
+        (None, _) => {
+            let query = TailQuery {
+                cwd: facts.cwd.clone(),
+                native_session_id: session.clone(),
+                run_id: facts.turn.run_id,
+                kept_ref: source.kept_ref.clone(),
+                config_dir: facts.config_dir.clone(),
+            };
+            let found = tokio::task::spawn_blocking(move || adapter.resolve_tail(query)).await;
+            let tail = found
+                .map_err(|join| unsupported(format!("the tail check failed: {join}")))?
+                .map_err(|error| unsupported(error.to_string()))?;
+
+            SessionCut {
+                drops_run: None,
+                keep_until: Some(tail),
+                new_session_id,
+                single: false,
+            }
+        }
     };
 
     Ok(StoredCut::Fork {
         source_session_id: session,
         cut,
     })
-}
-
-/* the source is itself rewound and unsent: its cut carries over */
-fn inherited_cut(pending: Option<&StoredCut>, new_session_id: NativeSessionId) -> SessionCut {
-    match pending {
-        Some(StoredCut::Fork { cut, .. }) => SessionCut {
-            new_session_id,
-            ..cut.clone()
-        },
-        _ => SessionCut {
-            drops_run: None,
-            keep_until: None,
-            new_session_id,
-            single: false,
-        },
-    }
 }

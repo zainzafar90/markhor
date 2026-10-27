@@ -1,4 +1,6 @@
-use zenro_contract::adapter::{Adapter, AdapterEvent, CutError, SessionCut, TailQuery, TurnEndStatus};
+use zenro_contract::adapter::{
+    Adapter, AdapterEvent, CutError, SessionCut, TailQuery, TurnEndStatus,
+};
 use zenro_contract::ids::{NativeSessionId, RunId};
 
 use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fast_timeouts};
@@ -130,7 +132,10 @@ async fn a_fork_with_no_boundary_fails_instead_of_copying_the_whole_session() {
             ..
         }
     ));
-    assert!(fake.calls("POST", "/api/session/ses_existing1/fork").is_empty());
+    assert!(
+        fake.calls("POST", "/api/session/ses_existing1/fork")
+            .is_empty()
+    );
     assert!(fake.calls("POST", "/api/session").is_empty());
 }
 
