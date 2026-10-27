@@ -4,7 +4,7 @@ use std::sync::{Arc, OnceLock};
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
-    TurnHandle, TurnRequest, probe_answer,
+    TailQuery, TurnHandle, TurnRequest, probe_answer,
 };
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
@@ -24,6 +24,7 @@ use crate::process_owner::ProcessOwner;
 use crate::reconcile_start::start_reconcile;
 use crate::session_lost::Respawn;
 use crate::session_store::ClaudeSessions;
+use crate::tail::resolve_tail;
 pub use crate::timeouts::Timeouts;
 use crate::turn::{TurnSetup, run_turn};
 use crate::turn_input::turn_input;
@@ -122,6 +123,13 @@ impl Adapter for ClaudeAdapter {
 
     fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
         resolve_cut(
+            query.config_dir.as_deref().or(self.config_root.as_deref()),
+            &query,
+        )
+    }
+
+    fn resolve_tail(&self, query: TailQuery) -> Result<String, CutError> {
+        resolve_tail(
             query.config_dir.as_deref().or(self.config_root.as_deref()),
             &query,
         )

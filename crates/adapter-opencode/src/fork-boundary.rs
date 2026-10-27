@@ -1,0 +1,115 @@
+use std::time::Duration;
+
+use serde_json::Value;
+use zenro_contract::adapter::{CutError, SessionCut, TailQuery};
+
+use crate::api::{SessionApi, SessionInfo};
+use crate::prompt_id::prompt_message_id;
+use crate::server::Starting;
+
+fn id_of(message: &Value) -> Option<&str> {
+    message.get("id").and_then(Value::as_str)
+}
+
+fn position(messages: &[Value], id: &str) -> Option<usize> {
+    messages
+        .iter()
+        .position(|message| id_of(message) == Some(id))
+}
+
+/* history order, not id order: OpenCode sorts by sequence */
+pub fn successor(messages: &[Value], pin: &str) -> Result<Option<String>, String> {
+    let at = position(messages, pin)
+        .ok_or("the fork point is no longer in OpenCode's history for the source chat")?;
+
+    Ok(messages.get(at + 1).and_then(id_of).map(str::to_owned))
+}
+
+/* the turn's last message: before the next run's prompt, else the newest */
+pub fn turn_tail(messages: &[Value], prompt: &str, later: &[String]) -> Result<String, String> {
+    let start = position(messages, prompt).ok_or("that turn is not in OpenCode's history")?;
+    let end = messages
+        .iter()
+        .enumerate()
+        .skip(start + 1)
+        .find(|(_, message)| id_of(message).is_some_and(|id| later.iter().any(|l| l == id)))
+        .map_or(messages.len(), |(at, _)| at);
+
+    messages
+        .get(end - 1)
+        .and_then(id_of)
+        .map(str::to_owned)
+        .ok_or_else(|| "OpenCode lists no messages for that turn".to_owned())
+}
+
+/* a cut with no boundary never copies the whole session */
+pub async fn fork_from(
+    source: &SessionApi,
+    cut: Option<&SessionCut>,
+) -> Result<SessionInfo, String> {
+    let cut = cut.ok_or("this fork has no cut")?;
+
+    match (cut.drops_run, cut.keep_until.as_deref()) {
+        (Some(_), before) => source.fork(before).await,
+        (None, Some(pin)) => fork_after(source, pin).await,
+        (None, None) => {
+            Err("this fork has no boundary, so it would copy later messages".to_owned())
+        }
+    }
+}
+
+/* nothing after the pin has no cut: a read after the fork proves none came */
+async fn fork_after(source: &SessionApi, pin: &str) -> Result<SessionInfo, String> {
+    let before = successor(&source.history_back_to(pin).await?, pin)?;
+
+    if before.is_some() {
+        return source.fork(before.as_deref()).await;
+    }
+
+    let forked = source.fork(None).await?;
+
+    if successor(&source.history_back_to(pin).await?, pin)?.is_some() {
+        return Err("The source chat changed while this fork was made. Send again.".to_owned());
+    }
+
+    Ok(forked)
+}
+
+/* read-only: the turn's last message, once it has ended */
+pub async fn session_tail(
+    server: Starting,
+    query: &TailQuery,
+    limit: Duration,
+) -> Result<String, CutError> {
+    let live = server.live().await.map_err(CutError::Unreadable)?;
+    let api = SessionApi {
+        endpoint: live.endpoint.clone(),
+        session: query.native_session_id.0.clone(),
+        directory: query.cwd.clone(),
+        limit,
+    };
+    let held = api.info().await.map_err(CutError::Unreadable)?;
+
+    if held.is_none() {
+        return Err(CutError::NotFound(
+            "OpenCode no longer has this chat's session".to_owned(),
+        ));
+    }
+
+    let prompt = prompt_message_id(query.run_id);
+    let later: Vec<String> = query
+        .later_runs
+        .iter()
+        .map(|run| prompt_message_id(*run))
+        .collect();
+    let messages = api
+        .history_back_to(&prompt)
+        .await
+        .map_err(CutError::Unreadable)?;
+
+    turn_tail(&messages, &prompt, &later).map_err(CutError::NotFound)
+}
+
+#[cfg(test)]
+#[path = "fork-boundary-tests.rs"]
+mod tests;

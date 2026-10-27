@@ -14,7 +14,7 @@ use crate::ids::{ConversationId, NativeSessionId, RunId};
 use crate::model_list::ProbedModels;
 use crate::project::ReferenceDir;
 use crate::reconcile::{ReconcileRequest, Reconciled, unsupported};
-pub use crate::session_cut::{CutError, CutPoint, CutQuery, SessionCut};
+pub use crate::session_cut::{CutError, CutPoint, CutQuery, SessionCut, TailQuery};
 use crate::session_store::SessionStore;
 pub use crate::turn_input::{ApprovalDecision, QuestionAnswer, SteerInput, TurnImage};
 use crate::usage_limits::{LimitsSource, ObservedLimits};
@@ -149,6 +149,11 @@ pub trait Adapter: Send + Sync {
 
     /* read-only: where a fork would cut; checked at rewind time */
     fn resolve_cut(&self, _query: CutQuery) -> Result<CutPoint, CutError> {
+        Err(CutError::Unsupported)
+    }
+
+    /* read-only: the point a fork of this turn keeps, inclusive */
+    fn resolve_tail(&self, _query: TailQuery) -> Result<String, CutError> {
         Err(CutError::Unsupported)
     }
 
