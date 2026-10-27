@@ -1,6 +1,6 @@
 import type { Block } from "../contract/block-contract.ts";
 import type { BlockIndex } from "../transcript/transcript-blocks.ts";
-import { countMatches } from "./find-match.ts";
+import { countMatches, isBroad } from "./find-match.ts";
 
 /* what the server indexes; thinking is left out */
 export function searchableText(block: Block): string | null {
@@ -84,8 +84,12 @@ export function sameCounts(
 }
 
 /* matches in every loaded row, before the server has answered */
-export function loadedTotal(blocks: BlockIndex, pattern: RegExp | null): number {
+export function loadedTotal(blocks: BlockIndex, pattern: RegExp | null, query: string): number {
   let total = 0;
+
+  if (isBroad(query)) {
+    return total;
+  }
 
   for (const count of localCounts(blocks, pattern, 0).values()) {
     total += count;

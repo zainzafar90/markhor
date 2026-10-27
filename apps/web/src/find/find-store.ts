@@ -108,7 +108,7 @@ export function createFindStore(
 
     publish({ query, cut, status: { kind: "searching", loaded: 0 } });
     requests.start(query.trim(), settleMs(query, options.debounceMs), () => {
-      publish({ status: { kind: "searching", loaded: loadedTotal(blocks, pattern) } });
+      publish({ status: { kind: "searching", loaded: loadedTotal(blocks, pattern, query) } });
     });
   }
 
