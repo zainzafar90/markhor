@@ -31,14 +31,23 @@ const ANSWER: ApiResult<ChatFindResults> = {
   },
 };
 
-test("loaded rows are counted once, when the request leaves, not on each keystroke", async () => {
+const wait = (ms: number): Promise<unknown> => new Promise((resolve) => setTimeout(resolve, ms));
+
+test("loaded rows are counted once, after a short pause, before the request leaves", async () => {
   const blocks = createBlockIndex();
   const answers = Promise.withResolvers<ApiResult<ChatFindResults>>();
+  const sent: string[] = [];
   const find = createFindStore("chat", blocks, {
-    api: { findInChat: () => answers.promise },
+    api: {
+      findInChat: (_id, query) => {
+        sent.push(query);
+
+        return answers.promise;
+      },
+    },
     onUnauthorized: () => assert.fail("unexpected 401"),
     retryMs: 0,
-    debounceMs: 5,
+    debounceMs: 120,
   });
 
   blocks.replaceAll([reply(90, "old queue"), reply(100, "queue and queue")]);
@@ -47,11 +56,36 @@ test("loaded rows are counted once, when the request leaves, not on each keystro
   find.setQuery("queue");
   assert.deepEqual(find.view().status, { kind: "searching", loaded: 0 });
 
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await wait(60);
   assert.deepEqual(find.view().status, { kind: "searching", loaded: 3 });
+  assert.deepEqual(sent, []);
+
+  await wait(120);
+  assert.deepEqual(sent, ["queue"]);
 
   answers.resolve(ANSWER);
-  await new Promise((resolve) => setTimeout(resolve, 10));
+  await wait(10);
   assert.equal(find.view().status.kind, "ready");
+  find.dispose();
+});
+
+test("a new key before the pause ends discards the pending count", async () => {
+  const blocks = createBlockIndex();
+  const find = createFindStore("chat", blocks, {
+    api: { findInChat: () => new Promise(() => {}) },
+    onUnauthorized: () => assert.fail("unexpected 401"),
+    retryMs: 0,
+    debounceMs: 120,
+  });
+
+  blocks.replaceAll([reply(100, "queue and queue")]);
+  find.open();
+  find.setQuery("que");
+  await wait(5);
+  find.setQuery("queue");
+  await wait(10);
+  assert.deepEqual(find.view().status, { kind: "searching", loaded: 0 });
+  await wait(40);
+  assert.deepEqual(find.view().status, { kind: "searching", loaded: 2 });
   find.dispose();
 });
