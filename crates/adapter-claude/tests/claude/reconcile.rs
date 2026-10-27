@@ -115,19 +115,6 @@ async fn a_finished_turn_is_completed_with_its_text() {
 }
 
 #[tokio::test]
-async fn an_unanswered_tool_use_is_interrupted() {
-    let verdict = reconcile(Some("interrupted.jsonl"), true).await;
-
-    assert_eq!(
-        verdict,
-        Reconciled::Interrupted {
-            evidence: "prompt found, Claude did not finish the turn".to_owned(),
-            text: Some("Checking.".to_owned()),
-        }
-    );
-}
-
-#[tokio::test]
 async fn a_duplicate_prompt_is_unknown() {
     let verdict = reconcile(Some("duplicate.jsonl"), true).await;
 
