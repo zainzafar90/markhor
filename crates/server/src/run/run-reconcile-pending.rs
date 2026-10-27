@@ -22,6 +22,7 @@ enum Loaded {
     Ready(Box<PendingReconcile>),
     NoDispatch,
     SessionUnknown,
+    AccountFolderGone,
 }
 
 /* runs claimed before v4 lack dispatch facts */
@@ -41,6 +42,10 @@ pub fn pending_reconciles(
             Loaded::SessionUnknown => tracing::warn!(
                 run_id = %scope.run_id,
                 "recovery session unknown; left dispatch_unknown for the user"
+            ),
+            Loaded::AccountFolderGone => tracing::warn!(
+                run_id = %scope.run_id,
+                "account folder unavailable; left dispatch_unknown for the user"
             ),
         }
     }
@@ -73,7 +78,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
     /* the agent may assign its own session id */
     let row = conn
         .query_row(
-            "SELECT r.harness, r.cwd, COALESCE(i.sent_text, q.edited_text, r.text),
+            "SELECT COALESCE(d.harness, r.harness), r.cwd, COALESCE(i.sent_text, q.edited_text, r.text),
                     COALESCE((SELECT json_extract(j.envelope, '$.data.native_session_id')
                               FROM journal j
                               WHERE j.command_id = d.command_id AND j.type = 'run.started'
@@ -106,6 +111,12 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
     let Some(session) = session else {
         return Ok(Loaded::SessionUnknown);
     };
+    let config_dir = config_dir(conn, stored_account(account)?)?;
+
+    /* a missing folder reads as no history, which would prove never started */
+    if config_dir.as_ref().is_some_and(|dir| !dir.is_dir()) {
+        return Ok(Loaded::AccountFolderGone);
+    }
 
     Ok(Loaded::Ready(Box::new(PendingReconcile {
         scope: *scope,
@@ -118,7 +129,7 @@ fn load_request(conn: &Connection, scope: &RunScope) -> Result<Loaded, OpError> 
             dispatched_at,
             resume,
             shown_text: shown_text(conn, scope)?,
-            config_dir: config_dir(conn, stored_account(account)?)?,
+            config_dir,
         },
     })))
 }
