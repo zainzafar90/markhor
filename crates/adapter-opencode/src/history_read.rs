@@ -5,7 +5,9 @@ use crate::http::encode_directory;
 
 const PAGE: &str = "200";
 /* ponytail: one page; longer turns reconcile partially */
-const RECONCILE_PAGE: &str = "200";
+const MESSAGE_WINDOW: usize = 200;
+/* ponytail: caps a fork-point search at 10,000 messages */
+const HISTORY_PAGES: usize = 50;
 const MAX_PAGES: usize = 5;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -24,7 +26,7 @@ impl SessionApi {
     pub async fn messages(&self) -> Result<Vec<Value>, String> {
         let path = self.path(
             &self.session,
-            &format!("/message?order=desc&limit={RECONCILE_PAGE}"),
+            &format!("/message?order=desc&limit={MESSAGE_WINDOW}"),
         );
 
         let reply = self
@@ -43,6 +45,45 @@ impl SessionApi {
         messages.reverse();
 
         Ok(messages)
+    }
+
+    /* oldest first, paged back until the message `id` is in */
+    pub async fn history_back_to(&self, id: &str) -> Result<Vec<Value>, String> {
+        let mut query = format!("order=desc&limit={MESSAGE_WINDOW}");
+        let mut newest_first = Vec::new();
+
+        for _ in 0..HISTORY_PAGES {
+            let path = self.path(&self.session, &format!("/message?{query}"));
+            let reply = self
+                .call("GET", &path, None)
+                .await
+                .map_err(|error| format!("could not read OpenCode history: {error}"))?;
+            let value = success_json(&reply, "message list")?;
+            let messages = value
+                .get("data")
+                .and_then(Value::as_array)
+                .ok_or("OpenCode message list has no data")?;
+            let found = messages
+                .iter()
+                .any(|message| message.get("id").and_then(Value::as_str) == Some(id));
+
+            newest_first.extend(messages.iter().cloned());
+
+            match value.pointer("/cursor/next").and_then(Value::as_str) {
+                Some(cursor) if !found => {
+                    query = format!("cursor={}&limit={MESSAGE_WINDOW}", encode_directory(cursor));
+                }
+                _ => {
+                    newest_first.reverse();
+
+                    return Ok(newest_first);
+                }
+            }
+        }
+
+        Err(format!(
+            "OpenCode history is longer than {HISTORY_PAGES} pages"
+        ))
     }
 
     pub async fn holds_message(&self, id: &str) -> Result<bool, String> {

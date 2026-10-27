@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, ApprovalDecision, Capabilities, CutError, CutPoint,
-    CutQuery, ProbeReply, QuestionAnswer, TurnHandle, TurnRequest,
+    CutQuery, ProbeReply, QuestionAnswer, TailQuery, TurnHandle, TurnRequest,
 };
 use zenro_contract::agent_commands::AgentCommand;
 use zenro_contract::ids::ConversationId;
@@ -23,7 +23,7 @@ use crate::fake_mcp::leave_attach;
 use crate::fake_notes::FakeNotes;
 use crate::fake_plans::Plan;
 use crate::fake_probe::FakeProbes;
-use crate::fake_reconcile::{ReconcilePlan, env_plan};
+use crate::fake_reconcile::ReconcilePlan;
 use crate::fake_script::Script;
 use crate::fake_sessions::FakeSessions;
 use crate::fake_steer::FakeSteers;
@@ -48,38 +48,6 @@ pub struct FakeAdapter {
     pub sessions: FakeSessions,
     pub notes: FakeNotes,
     pub cuts: FakeCuts,
-}
-
-impl FakeAdapter {
-    pub fn new(barriers: Arc<Barriers>) -> Arc<Self> {
-        Arc::new(Self::with_override(barriers, None))
-    }
-
-    /* the env answer beats each prompt's directive */
-    pub fn from_env(barriers: Arc<Barriers>) -> Result<Arc<Self>, String> {
-        Ok(Arc::new(Self::with_override(barriers, env_plan()?)))
-    }
-
-    fn with_override(barriers: Arc<Barriers>, reconcile_override: Option<ReconcilePlan>) -> Self {
-        Self {
-            plans: Mutex::new(VecDeque::new()),
-            starts: Mutex::new(Vec::new()),
-            warm_starts: Mutex::new(Vec::new()),
-            parking: Arc::default(),
-            release_hangs: AtomicBool::new(false),
-            decisions: Arc::new(Mutex::new(Vec::new())),
-            answers: Arc::new(Mutex::new(Vec::new())),
-            reconciles: Mutex::new(Vec::new()),
-            hanging: Mutex::new(Vec::new()),
-            reconcile_override,
-            barriers,
-            probes: FakeProbes::default(),
-            steering: FakeSteers::default(),
-            sessions: FakeSessions::default(),
-            notes: FakeNotes::default(),
-            cuts: FakeCuts::default(),
-        }
-    }
 }
 
 impl Adapter for FakeAdapter {
@@ -160,6 +128,10 @@ impl Adapter for FakeAdapter {
 
     fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
         self.cuts.answer(query)
+    }
+
+    fn resolve_tail(&self, query: TailQuery) -> Result<String, CutError> {
+        self.cuts.tail(query)
     }
 
     fn attach_notes(&self, notes: AdapterNotes) {

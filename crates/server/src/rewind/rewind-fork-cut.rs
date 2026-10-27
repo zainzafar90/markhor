@@ -5,12 +5,14 @@ use zenro_contract::session_cut::StoredCut;
 
 use rusqlite::{Connection, params};
 
+use crate::account::spawn::config_dir;
 use crate::handoff::rewind::{TurnAgent, agent_of_run};
 use crate::handoff::rewind_fork::later_runs_of;
 use crate::handoff::sessions::find_entry;
 use crate::handoff::state::read_agent;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
+use crate::rewind::fork_tail::{later_run_ids, resolve_tail};
 use crate::rewind::plan::{Facts, read_facts};
 use crate::rewind::service::Rewinds;
 use crate::rewind::turns::{native_turn_ref, next_turn, refuse_if_running, require_fork_turn};
@@ -28,6 +30,8 @@ pub struct Source {
     /* the last source block the copy takes */
     pub up_to: u64,
     pub kept_ref: Option<String>,
+    /* every later run of the chat, hidden or not */
+    pub later_runs: Vec<RunId>,
 }
 
 pub fn read_source(
@@ -55,6 +59,8 @@ pub fn read_source(
         facts.pending = None;
     }
 
+    facts.config_dir = config_dir(conn, turn_agent.key.account)?;
+
     let later = later_runs_of(conn, chat, facts.turn.ordinal, &turn_agent.key)?;
 
     let next = next_turn(conn, chat, facts.turn.ordinal)?;
@@ -75,6 +81,7 @@ pub fn read_source(
         agent: foreign.then_some(turn_agent),
         up_to,
         kept_ref: native_turn_ref(conn, facts.turn.run_id)?,
+        later_runs: later_run_ids(conn, chat, facts.turn.ordinal)?,
         facts,
     })
 }
@@ -113,8 +120,8 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
     };
     let session = session.ok_or_else(|| unsupported("this chat has no agent session yet"))?;
     let new_session_id = NativeSessionId(uuid::Uuid::now_v7().to_string());
-    let cut = match source.next_run {
-        Some(drops_run) => {
+    let cut = match (source.next_run, facts.pending.as_ref()) {
+        (Some(drops_run), _) => {
             let query = CutQuery {
                 cwd: facts.cwd.clone(),
                 native_session_id: session.clone(),
@@ -134,27 +141,26 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
                 single: source.only_next,
             }
         }
-        None => inherited_cut(facts.pending.as_ref(), new_session_id),
+        (None, Some(StoredCut::Fork { cut, .. })) => SessionCut {
+            new_session_id,
+            ..cut.clone()
+        },
+        (None, _) => {
+            let tail = resolve_tail(rewinds, source, session.clone())
+                .await
+                .map_err(unsupported)?;
+
+            SessionCut {
+                drops_run: None,
+                keep_until: Some(tail),
+                new_session_id,
+                single: false,
+            }
+        }
     };
 
     Ok(StoredCut::Fork {
         source_session_id: session,
         cut,
     })
-}
-
-/* the source is itself rewound and unsent: its cut carries over */
-fn inherited_cut(pending: Option<&StoredCut>, new_session_id: NativeSessionId) -> SessionCut {
-    match pending {
-        Some(StoredCut::Fork { cut, .. }) => SessionCut {
-            new_session_id,
-            ..cut.clone()
-        },
-        _ => SessionCut {
-            drops_run: None,
-            keep_until: None,
-            new_session_id,
-            single: false,
-        },
-    }
 }

@@ -12,6 +12,8 @@ mod exit;
 mod failures;
 mod fake_opencode;
 mod fork;
+#[path = "fork-tail.rs"]
+mod fork_tail;
 mod form;
 mod form_edges;
 mod interrupt;

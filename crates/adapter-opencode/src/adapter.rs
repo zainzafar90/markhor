@@ -5,12 +5,13 @@ use tokio::runtime::Handle;
 use tokio::sync::{mpsc, oneshot, watch};
 use zenro_contract::adapter::{
     Adapter, AdapterError, AdapterNotes, Capabilities, CutError, CutPoint, CutQuery, ProbeReply,
-    TurnHandle, TurnRequest, probe_answer,
+    TailQuery, TurnHandle, TurnRequest, probe_answer,
 };
 use zenro_contract::agent_commands::{AgentCommand, compact_command};
 use zenro_contract::model_list::ProbedModels;
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
+use crate::fork_boundary::session_tail;
 use crate::history::{Plan, answered, plan, reconcile};
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
 use crate::model_list::probe_running_models;
@@ -105,6 +106,15 @@ impl Adapter for OpenCodeAdapter {
     /* the cut is exclusive: before the dropped turn's own message */
     fn resolve_cut(&self, query: CutQuery) -> Result<CutPoint, CutError> {
         Ok(Some(prompt_message_id(query.drops_run)))
+    }
+
+    /* the newest message: later ones are cut at first send */
+    fn resolve_tail(&self, query: TailQuery) -> Result<String, CutError> {
+        let (runtime, server) = self
+            .server_for(&query.cwd)
+            .map_err(|error| CutError::Unreadable(error.to_string()))?;
+
+        runtime.block_on(session_tail(server, &query, self.timeouts.request))
     }
 
     fn start_turn(&self, request: TurnRequest) -> Result<TurnHandle, AdapterError> {
