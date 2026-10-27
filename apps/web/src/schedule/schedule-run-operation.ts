@@ -1,41 +1,62 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import type { SettingStorage } from "../settings/device-storage.ts";
+import { keysWithPrefix } from "../send/keys-with-prefix.ts";
+import type { StorageLike } from "../send/send-record.ts";
 
 const PREFIX = "zenro.schedule-run-now:";
 
-/* one id per click, kept until the server answers, even across a reload */
-export function createRunOperations(storage: SettingStorage | null) {
-  const memory = new Map<string, string>();
+/* shorter than the server's 30-day receipt, so a retry never outlives it */
+export const OPERATION_DAYS = 7;
+
+export type RunOperation = { kind: "ready"; id: string } | { kind: "unsaved" };
+
+/* one record per click, kept until the server answers that click, even across a reload */
+export function createRunOperations(storage: StorageLike | null, now: () => number = Date.now) {
+  const expired = (stamp: number): boolean => now() - stamp > OPERATION_DAYS * 86_400_000;
 
   return {
-    current(taskId: string): string {
-      let kept: string | null = null;
-
-      try {
-        kept = storage?.getItem(PREFIX + taskId) ?? null;
-      } catch (failure) {
-        console.error("zenro: could not read the pending run", failure);
+    /* the oldest click the server has not answered, or a new one that is safely kept */
+    begin(taskId: string): RunOperation {
+      if (storage === null) {
+        return { kind: "unsaved" };
       }
 
-      const operation = kept ?? memory.get(taskId) ?? uuidV7();
+      const prefix = `${PREFIX}${taskId}:`;
+      const open: Array<{ id: string; at: number }> = [];
 
-      memory.set(taskId, operation);
+      for (const key of keysWithPrefix(storage, prefix)) {
+        const at = Number(storage.getItem(key));
 
-      try {
-        storage?.setItem(PREFIX + taskId, operation);
-      } catch (failure) {
-        console.error("zenro: could not keep the pending run", failure);
+        if (Number.isFinite(at) && !expired(at)) {
+          open.push({ id: key.slice(prefix.length), at });
+        } else {
+          storage.removeItem(key);
+        }
       }
 
-      return operation;
+      const oldest = open.toSorted((a, b) => a.at - b.at)[0];
+
+      if (oldest !== undefined) {
+        return { kind: "ready", id: oldest.id };
+      }
+
+      const id = uuidV7();
+
+      try {
+        storage.setItem(prefix + id, String(now()));
+      } catch (failure) {
+        console.error("zenro: could not keep the run", failure);
+
+        return { kind: "unsaved" };
+      }
+
+      return { kind: "ready", id };
     },
-    settled(taskId: string): void {
-      memory.delete(taskId);
-
+    /* only the answered click's record goes */
+    settled(taskId: string, id: string): void {
       try {
-        storage?.removeItem(PREFIX + taskId);
+        storage?.removeItem(`${PREFIX}${taskId}:${id}`);
       } catch (failure) {
-        console.error("zenro: could not clear the pending run", failure);
+        console.error("zenro: could not clear the run", failure);
       }
     },
   };

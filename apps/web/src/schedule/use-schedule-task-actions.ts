@@ -1,14 +1,30 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
+import type { ApiResult } from "../api/zenro-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
-import { deviceStorage } from "../settings/device-storage.ts";
+import type { StorageLike } from "../send/send-record.ts";
 import { invalidateSchedule } from "./schedule-queries.ts";
 import { createRunOperations } from "./schedule-run-operation.ts";
 import { useScheduleCommand, type ScheduleCommand } from "./use-schedule-command.ts";
 
-const runOperations = createRunOperations(deviceStorage());
+function pageStorage(): StorageLike | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const runOperations = createRunOperations(pageStorage());
+
+/* without a kept id a lost reply could run the task twice */
+const NOT_KEPT: ApiResult<never> = {
+  kind: "unknown",
+  reason:
+    "This browser could not keep the run safe, so it was not started. Free some space and try again.",
+};
 
 export type ScheduleTaskActions = {
   command: ScheduleCommand;
@@ -37,11 +53,16 @@ export function useScheduleTaskActions(
   );
 
   const runNow = useCallback(async () => {
-    const operationId = runOperations.current(taskId);
-    const outcome = await run(() => session.api.runScheduleTaskNow(taskId, operationId));
+    const operation = runOperations.begin(taskId);
+
+    if (operation.kind === "unsaved") {
+      return settle((await run(() => Promise.resolve(NOT_KEPT))).kind === "ok");
+    }
+
+    const outcome = await run(() => session.api.runScheduleTaskNow(taskId, operation.id));
 
     if (outcome.kind === "ok") {
-      runOperations.settled(taskId);
+      runOperations.settled(taskId, operation.id);
     }
 
     return settle(outcome.kind === "ok");
