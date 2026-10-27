@@ -1,9 +1,11 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use zenro_contract::ids::ConversationId;
 
 use crate::checkpoint::git::{Deadline, GitEnv, GitOut};
 use crate::checkpoint::locate::{Located, locate};
+use crate::checkpoint::scratch::Scratch;
+use crate::checkpoint::snapshot_index::prepare;
 use crate::checkpoint::store::ProjectStore;
 use crate::checkpoint::untracked::{Skipped, Unit, UntrackedPlan, plan_untracked, size_on_disk};
 use crate::checkpoint::untracked_list::gather;
@@ -47,9 +49,29 @@ pub async fn capture(
     cwd: &Path,
     deadline: Deadline,
 ) -> Result<Taken, CaptureFail> {
+    capture_in(store, chat, cwd, deadline, None).await
+}
+
+/* a scratch keeps the objects and the index out of the durable store */
+pub async fn capture_in(
+    store: &ProjectStore,
+    chat: ConversationId,
+    cwd: &Path,
+    deadline: Deadline,
+    scratch: Option<&Scratch>,
+) -> Result<Taken, CaptureFail> {
     let at = locate(cwd, deadline).await?;
-    let (index, borrowed) = prepare(store, chat, &at).await?;
-    let env = GitEnv::new(store.dir(), &at.toplevel, &index);
+    let (index, warm) = match scratch {
+        Some(scratch) => (scratch.index(), Some(store.index_of(chat))),
+        None => (store.index_of(chat), None),
+    };
+    let borrowed = prepare(store, &index, warm, &at).await?;
+    let mut env = GitEnv::new(store.dir(), &at.toplevel, &index);
+
+    if let Some(scratch) = scratch {
+        env = env.with_objects(scratch.objects());
+    }
+
     let mut round = refresh(&env, deadline).await;
 
     /* a split index points at files only the checkout has */
@@ -141,40 +163,6 @@ async fn untracked_plan(root: &Path, units: Vec<Unit>) -> Result<UntrackedPlan, 
     tokio::task::spawn_blocking(move || plan_untracked(units, &|path| size_on_disk(&root, path)))
         .await
         .map_err(|error| CaptureFail::Failed(format!("untracked scan failed: {error}")))
-}
-
-/* store files, and the chat's index; true when it was just borrowed */
-async fn prepare(
-    store: &ProjectStore,
-    chat: ConversationId,
-    at: &Located,
-) -> Result<(PathBuf, bool), CaptureFail> {
-    let (store, at) = (store.clone(), at.clone());
-    let index = store.index_of(chat);
-    let seeded = index.clone();
-
-    let borrowed = tokio::task::spawn_blocking(move || {
-        store.prepare(
-            &at.common_dir.join("objects"),
-            &at.common_dir.join("info/exclude"),
-        )?;
-
-        if seeded.exists() || !at.user_index.is_file() {
-            return Ok::<bool, std::io::Error>(false);
-        }
-
-        let part = seeded.with_extension("part");
-
-        std::fs::copy(&at.user_index, &part)?;
-        std::fs::rename(&part, &seeded)?;
-
-        Ok(true)
-    })
-    .await
-    .map_err(|error| CaptureFail::Failed(format!("store setup failed: {error}")))?
-    .map_err(|error| CaptureFail::Failed(format!("store setup failed: {error}")))?;
-
-    Ok((index, borrowed))
 }
 
 fn tree_id(out: &[u8]) -> Result<String, CaptureFail> {
