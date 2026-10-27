@@ -10,7 +10,17 @@ use crate::preview::slot::{ActiveGuard, SlotShared};
 
 /* the connection's slot in the limit stays taken while an upgrade is open */
 #[derive(Clone)]
-pub struct ConnectionHold(pub Arc<OwnedSemaphorePermit>);
+pub struct ConnectionHold {
+    _permit: Arc<OwnedSemaphorePermit>,
+}
+
+impl ConnectionHold {
+    pub fn new(permit: OwnedSemaphorePermit) -> Self {
+        Self {
+            _permit: Arc::new(permit),
+        }
+    }
+}
 
 pub async fn tunnel(
     shared: Arc<SlotShared>,

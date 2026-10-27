@@ -27,6 +27,18 @@ async fn closed_within(socket: &mut TcpStream, limit: Duration) -> bool {
     }
 }
 
+async fn read_head(socket: &mut TcpStream) -> Vec<u8> {
+    let mut head = Vec::new();
+    let mut byte = [0; 1];
+
+    while !head.ends_with(b"\r\n\r\n") {
+        socket.read_exact(&mut byte).await.unwrap();
+        head.push(byte[0]);
+    }
+
+    head
+}
+
 #[tokio::test]
 async fn only_the_zenro_ui_may_frame_a_page_and_the_dev_servers_own_rules_are_replaced() {
     let up = Upstream::start(|_| {
@@ -87,13 +99,7 @@ async fn a_websocket_upgrade_is_tunnelled_both_ways_with_a_local_origin_for_the_
 
     socket.write_all(handshake.as_bytes()).await.unwrap();
 
-    let mut head = Vec::new();
-    let mut byte = [0; 1];
-
-    while !head.ends_with(b"\r\n\r\n") {
-        socket.read_exact(&mut byte).await.unwrap();
-        head.push(byte[0]);
-    }
+    let head = read_head(&mut socket).await;
 
     assert!(String::from_utf8_lossy(&head).starts_with("HTTP/1.1 101"));
 
@@ -160,11 +166,11 @@ async fn an_open_websocket_tunnel_keeps_its_connection_slot() {
         },
     )
     .await;
-    let limits = Limits {
+    let one = Limits {
         connections: 1,
         ..Limits::default()
     };
-    let (_rig, port, cookie) = signed_in(limits, &up).await;
+    let (_rig, port, cookie) = signed_in(one, &up).await;
     let mut tunnel = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
     let handshake = format!(
         "GET / HTTP/1.1\r\nhost: 100.64.0.9:9\r\ncookie: {cookie}\r\nconnection: Upgrade\r\n\
@@ -175,15 +181,8 @@ async fn an_open_websocket_tunnel_keeps_its_connection_slot() {
     tunnel.write_all(b"ping").await.unwrap();
 
     let mut seen = [0; 4];
-    let mut head = Vec::new();
 
-    while !head.ends_with(b"\r\n\r\n") {
-        let mut byte = [0; 1];
-
-        tunnel.read_exact(&mut byte).await.unwrap();
-        head.push(byte[0]);
-    }
-
+    read_head(&mut tunnel).await;
     tunnel.read_exact(&mut seen).await.unwrap();
     assert_eq!(&seen, b"ping");
 
@@ -196,8 +195,5 @@ async fn an_open_websocket_tunnel_keeps_its_connection_slot() {
 
     drop(tunnel);
     tokio::time::sleep(Duration::from_millis(300)).await;
-
-    let reply = raw(port, &get("/", Some(&cookie))).await;
-
-    assert_eq!(reply.status, 200);
+    assert_eq!(raw(port, &get("/", Some(&cookie))).await.status, 200);
 }
