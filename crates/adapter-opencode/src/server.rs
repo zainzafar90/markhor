@@ -37,11 +37,38 @@ pub struct ServerProcess {
     pub _stop: oneshot::Sender<()>,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+enum Fate {
+    Reuse,
+    /* suspect, but leased work would die with it */
+    Keep,
+    Retire,
+}
+
 impl ServerProcess {
-    fn usable(&self, binary: Option<&BinaryStamp>) -> bool {
+    /* one decision: health is read once, under the slot lock that owns leases */
+    fn fate(&self, binary: Option<&BinaryStamp>) -> Fate {
         let failed = matches!(&*self.ready.borrow(), Some(Err(_)));
 
-        !failed && !*self.exited.borrow() && !self.usage.hung() && !self.outdated(binary)
+        if failed || *self.exited.borrow() {
+            return Fate::Retire;
+        }
+
+        if self.usage.hung() {
+            return match self.usage.in_use() {
+                true => Fate::Keep,
+                false => Fate::Retire,
+            };
+        }
+
+        match self.outdated(binary) {
+            true => Fate::Retire,
+            false => Fate::Reuse,
+        }
+    }
+
+    fn usable(&self, binary: Option<&BinaryStamp>) -> bool {
+        self.fate(binary) == Fate::Reuse
     }
 
     /* a busy server keeps its old binary */
@@ -49,11 +76,6 @@ impl ServerProcess {
         let changed = matches!((&self.binary, binary), (Some(was), Some(now)) if was != now);
 
         changed && self.usage.quiet()
-    }
-
-    /* killing it would take down leased work */
-    fn suspect_but_leased(&self) -> bool {
-        self.usage.hung() && self.usage.in_use() && !*self.exited.borrow()
     }
 
     fn starting(&self) -> Starting {
@@ -129,21 +151,20 @@ impl ServerSlot {
 
         let stamp = binary_stamp(binary);
 
-        if let Some(process) = current.as_ref()
-            && process.usable(stamp.as_ref())
-        {
-            process.usage.serves(cwd);
+        match current.as_ref().map(|process| process.fate(stamp.as_ref())) {
+            Some(Fate::Reuse) => {
+                if let Some(process) = current.as_ref() {
+                    process.usage.serves(cwd);
 
-            return Ok(process.starting());
-        }
-
-        if current
-            .as_ref()
-            .is_some_and(ServerProcess::suspect_but_leased)
-        {
-            return Err(
-                "the OpenCode server stopped answering while other work holds it".to_owned(),
-            );
+                    return Ok(process.starting());
+                }
+            }
+            Some(Fate::Keep) => {
+                return Err(
+                    "the OpenCode server stopped answering while other work holds it".to_owned(),
+                );
+            }
+            Some(Fate::Retire) | None => {}
         }
 
         *current = None;
