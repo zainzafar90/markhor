@@ -3,12 +3,7 @@ import { useState, useSyncExternalStore } from "react";
 import type { Block } from "../../contract/block-contract.ts";
 import type { TranscriptStore } from "../../transcript/transcript-store.ts";
 import { caretEdges } from "./caret-line.ts";
-import {
-  recallStep,
-  sentPrompts,
-  stillRecalled,
-  type HistoryCursor,
-} from "./prompt-history.ts";
+import { recallStep, sentPrompts, stillRecalled, type HistoryCursor } from "./prompt-history.ts";
 
 export type PromptHistory = {
   /* a recalled prompt is on screen, unedited */
