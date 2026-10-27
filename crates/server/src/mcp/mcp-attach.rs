@@ -13,21 +13,50 @@ pub fn harness_takes_tools(harness: Harness) -> bool {
     matches!(harness, Harness::Claude | Harness::Codex | Harness::Fake)
 }
 
-pub fn tools_project(
+fn conversation_project(
     conn: &Connection,
     conversation_id: ConversationId,
 ) -> Result<Option<ProjectId>, OpError> {
-    let project: Option<String> = conn
+    let project: Option<Option<String>> = conn
         .query_row(
-            "SELECT c.project_id FROM conversations c
-             JOIN project_agent_tools t ON t.project_id = c.project_id
-             WHERE c.conversation_id = ?1 AND t.enabled = 1",
+            "SELECT project_id FROM conversations WHERE conversation_id = ?1",
             [conversation_id.to_string()],
             |row| row.get(0),
         )
         .optional()?;
 
-    project.map(|id| parse_uuid(&id).map(ProjectId)).transpose()
+    project
+        .flatten()
+        .map(|id| parse_uuid(&id).map(ProjectId))
+        .transpose()
+}
+
+fn tools_on(conn: &Connection, project: ProjectId) -> Result<bool, OpError> {
+    let enabled: Option<bool> = conn
+        .query_row(
+            "SELECT enabled FROM project_agent_tools WHERE project_id = ?1",
+            [project.to_string()],
+            |row| row.get(0),
+        )
+        .optional()?;
+
+    Ok(enabled.unwrap_or(false))
+}
+
+/* a call that was let in must still be allowed when its effect commits or its result leaves */
+pub fn require_tools_on(conn: &Connection, scope: McpScope) -> Result<(), OpError> {
+    let live: bool = conn.query_row(
+        "SELECT archived_at IS NULL FROM conversations WHERE conversation_id = ?1",
+        [scope.conversation_id.to_string()],
+        |row| row.get(0),
+    )?;
+
+    match live && tools_on(conn, scope.project_id)? {
+        true => Ok(()),
+        false => Err(OpError::invalid(
+            "agent tools were turned off or this chat was archived",
+        )),
+    }
 }
 
 pub async fn turn_spawn(
@@ -47,12 +76,19 @@ pub async fn turn_spawn(
         });
     }
 
-    /* before the setting is read: a switch-off after this stops the mint */
-    let seen = sessions.revocations();
+    /* the generation is read before the setting: a switch-off after it stops the mint */
+    let reader = sessions.clone();
     let project = store
-        .read(move |conn| tools_project(conn, conversation_id))
+        .read(move |conn| {
+            let Some(project) = conversation_project(conn, conversation_id)? else {
+                return Ok(None);
+            };
+            let seen = reader.generation(project);
+
+            Ok(tools_on(conn, project)?.then_some((project, seen)))
+        })
         .await?;
-    let Some(project_id) = project else {
+    let Some((project_id, seen)) = project else {
         return Ok(TurnSpawn {
             origin,
             mcp: None,

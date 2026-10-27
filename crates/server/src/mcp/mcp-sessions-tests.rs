@@ -26,7 +26,7 @@ fn nothing_is_minted_before_the_listener_is_open() {
 
     assert!(
         sessions
-            .mint(scope(1), sessions.revocations())
+            .mint(scope(1), sessions.generation(scope(1).project_id))
             .unwrap()
             .is_none()
     );
@@ -37,7 +37,7 @@ fn nothing_is_minted_before_the_listener_is_open() {
 fn a_minted_token_names_its_chat_and_run_and_nothing_else() {
     let sessions = open();
     let attach = sessions
-        .mint(scope(1), sessions.revocations())
+        .mint(scope(1), sessions.generation(scope(1).project_id))
         .unwrap()
         .unwrap();
 
@@ -50,11 +50,11 @@ fn a_minted_token_names_its_chat_and_run_and_nothing_else() {
 fn every_process_gets_its_own_token() {
     let sessions = open();
     let first = sessions
-        .mint(scope(1), sessions.revocations())
+        .mint(scope(1), sessions.generation(scope(1).project_id))
         .unwrap()
         .unwrap();
     let second = sessions
-        .mint(scope(1), sessions.revocations())
+        .mint(scope(1), sessions.generation(scope(1).project_id))
         .unwrap()
         .unwrap();
 
@@ -66,11 +66,11 @@ fn every_process_gets_its_own_token() {
 fn a_token_is_dead_once_its_run_is_revoked() {
     let sessions = open();
     let ended = sessions
-        .mint(scope(1), sessions.revocations())
+        .mint(scope(1), sessions.generation(scope(1).project_id))
         .unwrap()
         .unwrap();
     let other = sessions
-        .mint(scope(2), sessions.revocations())
+        .mint(scope(2), sessions.generation(scope(2).project_id))
         .unwrap()
         .unwrap();
 
@@ -84,7 +84,7 @@ fn a_token_is_dead_once_its_run_is_revoked() {
 fn revoking_a_chat_kills_all_its_tokens() {
     let sessions = open();
     let token = sessions
-        .mint(scope(1), sessions.revocations())
+        .mint(scope(1), sessions.generation(scope(1).project_id))
         .unwrap()
         .unwrap();
 
@@ -96,7 +96,7 @@ fn revoking_a_chat_kills_all_its_tokens() {
 #[test]
 fn a_mint_that_began_before_a_switch_off_gets_no_token() {
     let sessions = open();
-    let began = sessions.revocations();
+    let began = sessions.generation(scope(1).project_id);
 
     sessions.revoke_project(scope(1).project_id);
 
@@ -104,17 +104,27 @@ fn a_mint_that_began_before_a_switch_off_gets_no_token() {
     assert_eq!(sessions.live_tokens(), 0);
     assert!(
         sessions
-            .mint(scope(1), sessions.revocations())
+            .mint(scope(1), sessions.generation(scope(1).project_id))
             .unwrap()
             .is_some()
     );
 }
 
 #[test]
+fn another_projects_switch_off_does_not_stop_this_projects_mint() {
+    let sessions = open();
+    let began = sessions.generation(scope(1).project_id);
+
+    sessions.revoke_project(scope(2).project_id);
+
+    assert!(sessions.mint(scope(1), began).unwrap().is_some());
+}
+
+#[test]
 fn only_a_hash_of_the_token_is_stored() {
     let sessions = open();
     let attach = sessions
-        .mint(scope(1), sessions.revocations())
+        .mint(scope(1), sessions.generation(scope(1).project_id))
         .unwrap()
         .unwrap();
     let kept: Vec<String> = lock(&sessions.inner.sessions).keys().cloned().collect();
@@ -131,7 +141,7 @@ fn minting_a_token_takes_under_two_milliseconds_on_average() {
 
     for _ in 0..200 {
         sessions
-            .mint(scope(1), sessions.revocations())
+            .mint(scope(1), sessions.generation(scope(1).project_id))
             .unwrap()
             .unwrap();
     }

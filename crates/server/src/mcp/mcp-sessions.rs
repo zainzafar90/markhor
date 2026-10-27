@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::net::SocketAddr;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
+use tokio::sync::watch;
 use zenro_contract::agent_mcp::{McpAttach, McpToken};
 use zenro_contract::ids::{ConversationId, ProjectId, RunId};
 
@@ -27,8 +27,9 @@ pub struct McpScope {
 struct Inner {
     /* sha256 of the token; the token itself is never kept */
     sessions: Mutex<HashMap<String, McpScope>>,
-    /* project switch-offs so far */
-    revocations: AtomicU64,
+    /* per project, how many times its tools were switched off */
+    generations: Mutex<HashMap<ProjectId, u64>>,
+    switched_off: watch::Sender<()>,
     address: OnceLock<SocketAddr>,
     windows: CallWindows,
     /* one create at a time: caps are checked before and after */
@@ -58,11 +59,19 @@ impl McpSessions {
     }
 
     /* read before checking that tools are on; mint refuses if a switch-off came after */
-    pub fn revocations(&self) -> u64 {
-        self.inner.revocations.load(Ordering::Acquire)
+    pub fn generation(&self, project: ProjectId) -> u64 {
+        lock(&self.inner.generations)
+            .get(&project)
+            .copied()
+            .unwrap_or(0)
     }
 
-    /* none: the listener is not open or tools went off since `seen` */
+    /* wakes on any project's switch-off; waiters recheck their own */
+    pub fn watch_switch_off(&self) -> watch::Receiver<()> {
+        self.inner.switched_off.subscribe()
+    }
+
+    /* none: the listener is not open or this project's tools went off since `seen` */
     pub fn mint(&self, scope: McpScope, seen: u64) -> Result<Option<McpAttach>, String> {
         let Some(address) = self.inner.address.get() else {
             return Ok(None);
@@ -70,7 +79,7 @@ impl McpSessions {
         let token = format!("{TOKEN_PREFIX}{}", random_hex(TOKEN_BYTES)?);
         let mut sessions = lock(&self.inner.sessions);
 
-        if self.revocations() != seen {
+        if self.generation(scope.project_id) != seen {
             return Ok(None);
         }
 
@@ -99,8 +108,10 @@ impl McpSessions {
     pub fn revoke_project(&self, project_id: ProjectId) {
         let mut sessions = lock(&self.inner.sessions);
 
-        self.inner.revocations.fetch_add(1, Ordering::AcqRel);
+        *lock(&self.inner.generations).entry(project_id).or_insert(0) += 1;
         sessions.retain(|_, scope| scope.project_id != project_id);
+        drop(sessions);
+        self.inner.switched_off.send_replace(());
     }
 
     pub fn revoke_chat(&self, conversation_id: ConversationId) {

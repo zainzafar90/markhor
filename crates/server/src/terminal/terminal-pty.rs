@@ -47,6 +47,7 @@ impl Pty {
         }
     }
 
+    #[cfg(test)]
     pub async fn write_all(&self, bytes: &[u8]) -> Result<(), WriteError> {
         self.write_counted(bytes, |_| {}).await
     }

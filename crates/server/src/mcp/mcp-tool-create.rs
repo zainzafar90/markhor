@@ -6,6 +6,7 @@ use zenro_contract::chat_group::GroupPlacement;
 use zenro_contract::harness::Harness;
 
 use crate::fan_out::start::{StartContext, start_target};
+use crate::mcp::attach::require_tools_on;
 use crate::mcp::children::record_creation;
 use crate::mcp::create_check::{Checked, Fresh, Ids, Request, check};
 use crate::mcp::create_parts::{planned_target, prepare, synthetic_body};
@@ -133,7 +134,8 @@ async fn start(
     let made = app
         .store
         .write(move |tx| {
-            /* the parent may have changed during prepare; only this read counts */
+            /* prepare took time: tools and the parent may have changed since */
+            require_tools_on(tx, scope)?;
             let current = match check(tx, &adapters, scope, &request, ids, now)? {
                 Checked::Replay => return Ok(Made::Replayed),
                 Checked::Fresh(current) => current,
