@@ -1,17 +1,6 @@
+use zenro_contract::stderr_redact::CREDENTIAL_PREFIXES;
+
 const REDACTED: &str = "[redacted]";
-const PREFIXES: [&str; 11] = [
-    "sk-",
-    "eyJ",
-    "ghp_",
-    "gho_",
-    "ghu_",
-    "ghs_",
-    "ghr_",
-    "github_pat_",
-    "glpat-",
-    "xox",
-    "AKIA",
-];
 const PARAM_NAMES: [&str; 7] = [
     "token",
     "secret",
@@ -41,7 +30,9 @@ fn hide_prefixed(line: &str) -> (String, u32) {
         }
 
         let rest = &line[at..];
-        let starts = PREFIXES.iter().any(|prefix| rest.starts_with(prefix))
+        let starts = CREDENTIAL_PREFIXES
+            .iter()
+            .any(|prefix| rest.starts_with(prefix))
             && !line[..at]
                 .chars()
                 .next_back()
