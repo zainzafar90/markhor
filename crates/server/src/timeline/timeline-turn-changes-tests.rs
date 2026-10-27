@@ -36,7 +36,7 @@ async fn held_chat() -> (TempDir, Store, ConversationId) {
     store.turn_cache().fill(
         chat,
         TURNS.map(|o| (o, false)).to_vec(),
-        store.turn_cache().epoch(),
+        store.turn_cache().epoch(chat),
     );
 
     (dir, store, chat)
@@ -63,7 +63,7 @@ async fn a_user_turn_row_inserted_extends_the_held_list() {
 #[tokio::test]
 async fn a_row_that_is_not_a_user_turn_leaves_the_list_alone() {
     let (_dir, store, chat) = held_chat().await;
-    let epoch = store.turn_cache().epoch();
+    let epoch = store.turn_cache().epoch(chat);
 
     run(&store, "INSERT INTO blocks (conversation_id, ordinal, block_id, kind, text) SELECT conversation_id, 6, 'a6', 'assistant_text', 'x' FROM conversations").await;
     run(
@@ -73,7 +73,7 @@ async fn a_row_that_is_not_a_user_turn_leaves_the_list_alone() {
     .await;
 
     assert!(store.turn_cache().holds(chat));
-    assert_eq!(store.turn_cache().epoch(), epoch);
+    assert_eq!(store.turn_cache().epoch(chat), epoch);
 }
 
 #[tokio::test]
