@@ -3,6 +3,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 import {
   decodeRecord,
   encodeRecord,
+  legacyRecord,
   newRecord,
   type UnsentRecord,
 } from "./resend-unsent-record.ts";
@@ -20,6 +21,23 @@ export function createUnsentStore(storage: SettingStorage) {
   const memory = new Map<string, string>();
   const cache = new Map<string, Unsent>();
   const listeners = new Map<string, Set<() => void>>();
+  const legacy = new Map<string, { raw: string; record: UnsentRecord }>();
+
+  /* an edit saved by an earlier version is kept, moved to the new format */
+  function upgraded(conversationId: string, raw: string): UnsentRecord {
+    const seen = legacy.get(conversationId);
+    const record = seen?.raw === raw ? seen.record : legacyRecord(raw);
+
+    legacy.set(conversationId, { raw, record });
+
+    try {
+      storage.setItem(PREFIX + conversationId, encodeRecord(record));
+    } catch (failure) {
+      console.error("zenro: could not upgrade unsent text", failure);
+    }
+
+    return record;
+  }
 
   function stored(conversationId: string): UnsentRecord | null {
     let raw: string | null = null;
@@ -32,7 +50,11 @@ export function createUnsentStore(storage: SettingStorage) {
 
     raw ??= memory.get(conversationId) ?? null;
 
-    return raw === null ? null : decodeRecord(raw);
+    if (raw === null) {
+      return null;
+    }
+
+    return decodeRecord(raw) ?? upgraded(conversationId, raw);
   }
 
   function read(conversationId: string): Unsent | null {
@@ -69,9 +91,11 @@ export function createUnsentStore(storage: SettingStorage) {
       conversationId: string,
       text: string | null,
       rewind: RewindRequest | null = null,
+      /* the record a screen was showing: its send survives another tab's settlement */
+      shown: { sendId: string; text: string | null } | null = null,
     ): UnsentHold {
       const earlier = stored(conversationId);
-      const sendId = earlier?.text === text ? earlier.sendId : undefined;
+      const sendId = keptSendId(earlier, shown, text);
       const record = newRecord({ text, rewind }, sendId);
 
       reasons.delete(conversationId);
@@ -122,6 +146,18 @@ export function createUnsentStore(storage: SettingStorage) {
       };
     },
   };
+}
+
+function keptSendId(
+  earlier: UnsentRecord | null,
+  shown: { sendId: string; text: string | null } | null,
+  text: string | null,
+): string | undefined {
+  if (earlier?.text === text) {
+    return earlier.sendId;
+  }
+
+  return shown?.text === text ? shown.sendId : undefined;
 }
 
 function sameRecord(a: UnsentRecord, b: UnsentRecord): boolean {

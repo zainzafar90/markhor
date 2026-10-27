@@ -33,15 +33,14 @@ function readRecord(value: unknown): UnsentRecord {
   };
 }
 
-/* null: unreadable, so it is reported and not guessed */
+/* null: not this format */
 export function decodeRecord(raw: string): UnsentRecord | null {
   const parsed = parseJsonText(readRecord, raw);
 
-  if (!parsed.ok) {
-    console.error("zenro: unsent text is unreadable", parsed.error);
+  return parsed.ok ? parsed.value : null;
+}
 
-    return null;
-  }
-
-  return parsed.value;
+/* before the send id, the stored value was the text itself */
+export function legacyRecord(raw: string): UnsentRecord {
+  return newRecord({ text: raw, rewind: null });
 }
