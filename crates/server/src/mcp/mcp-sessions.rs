@@ -34,6 +34,8 @@ struct Inner {
     switched_off: watch::Sender<()>,
     address: OnceLock<SocketAddr>,
     windows: CallWindows,
+    /* launches read it; a change of any chat's mode writes it, so none lands mid-launch */
+    launch_gate: tokio::sync::RwLock<()>,
     /* one create at a time: caps are checked before and after */
     creating: tokio::sync::Mutex<()>,
 }
@@ -54,6 +56,14 @@ impl McpSessions {
 
     pub fn windows(&self) -> &CallWindows {
         &self.inner.windows
+    }
+
+    pub async fn launching(&self) -> tokio::sync::RwLockReadGuard<'_, ()> {
+        self.inner.launch_gate.read().await
+    }
+
+    pub async fn lowering(&self) -> tokio::sync::RwLockWriteGuard<'_, ()> {
+        self.inner.launch_gate.write().await
     }
 
     pub async fn creating(&self) -> tokio::sync::MutexGuard<'_, ()> {
