@@ -52,7 +52,7 @@ impl Pty {
         self.write_counted(bytes, |_| {}).await
     }
 
-    /* `took` runs right after each write, so a cancelled caller still knows the progress */
+    /* partial progress is reported before a cancel can land */
     pub async fn write_counted(
         &self,
         bytes: &[u8],
@@ -80,7 +80,10 @@ impl Pty {
             if let Ok(count) = result {
                 let count = count?;
 
-                took(count);
+                if count < bytes.len() {
+                    took(count);
+                }
+
                 bytes = &bytes[count..];
             }
         }
