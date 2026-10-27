@@ -1,11 +1,10 @@
 import type { RewindRequest } from "../contract/rewind-contract.ts";
-import { keysWithPrefix } from "../send/keys-with-prefix.ts";
 import type { StorageLike } from "../send/send-record.ts";
 import { LEGACY_ID, upgradeLegacy } from "./resend-unsent-legacy.ts";
 import {
-  decodeRecord,
   encodeRecord,
   newRecord,
+  unsentRecords,
   type UnsentRecord,
 } from "./resend-unsent-record.ts";
 
@@ -16,8 +15,6 @@ export type UnsentHold =
   | { kind: "unsaved"; record: UnsentRecord; message: string };
 
 export type Shown = { sendId: string; text: string | null };
-
-const PREFIX = "zenro.resend-unsent:";
 
 function keptSendId(
   earlier: UnsentRecord | null,
@@ -37,7 +34,7 @@ function keptSendId(
 }
 
 function keyOf(chat: string, id: string): string {
-  return `${PREFIX}${chat}:${id}`;
+  return unsentRecords.key(chat, id);
 }
 
 /* durable: false when the browser blocks storage and only memory is left */
@@ -61,8 +58,8 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
   }
 
   function keysOf(chat: string): string[] {
-    const stored = keysWithPrefix(storage, `${PREFIX}${chat}:`);
-    const held = [...memory.keys()].filter((key) => key.startsWith(`${PREFIX}${chat}:`));
+    const stored = unsentRecords.keys(storage, chat);
+    const held = [...memory.keys()].filter((key) => key.startsWith(keyOf(chat, "")));
 
     return [...new Set([...stored, ...held])].toSorted();
   }
@@ -88,10 +85,10 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
 
     for (const key of keysOf(chat)) {
       const raw = rawAt(key);
-      const record = raw === null ? null : decodeRecord(raw);
+      const decoded = raw === null ? null : unsentRecords.decode(key, raw);
 
-      if (record !== null) {
-        found.push({ ...record, reason: reasons.get(key) ?? null });
+      if (decoded?.kind === "valid") {
+        found.push({ ...decoded.record, reason: reasons.get(key) ?? null });
       }
     }
 
@@ -114,10 +111,10 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
     reasons.delete(key);
     memory.delete(key);
 
-    try {
-      storage.setItem(key, encodeRecord(record));
-    } catch (failure) {
-      console.error("zenro: could not save unsent text", failure);
+    const saved = unsentRecords.save(storage, key, record);
+
+    if (saved.kind === "failed") {
+      console.error("zenro: could not save unsent text", saved.error);
       memory.set(key, encodeRecord(record));
       notify(chat);
 
@@ -159,10 +156,10 @@ export function createUnsentStore(storage: StorageLike, durable: boolean = true)
       reasons.delete(key);
       memory.delete(key);
 
-      try {
-        storage.removeItem(key);
-      } catch (failure) {
-        console.error("zenro: could not clear unsent text", failure);
+      const removed = unsentRecords.remove(storage, key);
+
+      if (removed.kind === "failed") {
+        console.error("zenro: could not clear unsent text", removed.error);
       }
 
       notify(chat);

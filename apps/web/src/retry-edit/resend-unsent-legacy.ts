@@ -1,8 +1,13 @@
 import type { StorageLike } from "../send/send-record.ts";
-import { encodeRecord, newRecord, type UnsentRecord } from "./resend-unsent-record.ts";
+import {
+  encodeRecord,
+  newRecord,
+  UNSENT_PREFIX,
+  type UnsentRecord,
+} from "./resend-unsent-record.ts";
 
 export const LEGACY_ID = "legacy";
-export const LEGACY_PREFIX = "zenro.resend-unsent:";
+export const LEGACY_PREFIX = UNSENT_PREFIX;
 
 /* an edit saved by an earlier version: kept, moved to its own record */
 export function upgradeLegacy(
