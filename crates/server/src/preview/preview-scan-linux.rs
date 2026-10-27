@@ -3,6 +3,8 @@ use std::fs;
 use std::net::IpAddr;
 use std::os::unix::fs::MetadataExt;
 
+use tokio::sync::OwnedSemaphorePermit;
+
 use crate::preview::scan_parse::{SocketRow, proc_net_row, required_table_text, table_text};
 use crate::preview::scan_table::{Process, Table};
 use crate::process::marker::read_start_marker;
@@ -146,12 +148,19 @@ fn read_listening_blocking(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
         .collect())
 }
 
-pub async fn read_listening(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+pub async fn read_listening(
+    pids: &[u32],
+    scan: OwnedSemaphorePermit,
+) -> Result<Vec<SocketRow>, String> {
     let pids = pids.to_vec();
 
-    tokio::task::spawn_blocking(move || read_listening_blocking(&pids))
-        .await
-        .map_err(|error| format!("the socket scan stopped: {error}"))?
+    tokio::task::spawn_blocking(move || {
+        let _scan = scan;
+
+        read_listening_blocking(&pids)
+    })
+    .await
+    .map_err(|error| format!("the socket scan stopped: {error}"))?
 }
 
 pub fn read_environment(pid: u32) -> Option<Vec<u8>> {
