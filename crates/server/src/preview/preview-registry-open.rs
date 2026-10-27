@@ -7,7 +7,7 @@ use crate::preview::registry_types::{Entry, OpenError, Opened};
 use crate::preview::scan::Found;
 use crate::preview::slot::SlotShared;
 use crate::preview::target::check_upstream;
-use crate::process::marker::read_start_marker;
+use crate::process::marker::read_start_marker_async;
 
 impl Previews {
     fn reserved(&self, table: &[Option<Entry>]) -> Vec<u16> {
@@ -86,11 +86,7 @@ fn position(table: &[Option<Entry>], chat: ConversationId, port: u16) -> Option<
 }
 
 async fn start_marker(pid: u32) -> Result<String, OpenError> {
-    let read = tokio::task::spawn_blocking(move || read_start_marker(pid))
-        .await
-        .map_err(|error| OpenError::Failed(format!("the process check stopped: {error}")))?;
-
-    match read {
+    match read_start_marker_async(pid).await {
         Ok(Some(marker)) => Ok(marker),
         Ok(None) => Err(OpenError::Gone),
         Err(error) => Err(OpenError::Failed(error)),

@@ -10,7 +10,7 @@ use crate::agent_cli::state::AgentCli;
 use crate::agent_cli::update_outcome::{Finish, decide, needs_reprobe};
 use crate::agent_cli::update_state::Shared;
 use crate::journal::append::now;
-use crate::process::marker::read_start_marker;
+use crate::process::marker::read_start_marker_async;
 use crate::process::shared::{forget_shared, record_shared, update_key};
 
 pub struct UpdateJob {
@@ -61,9 +61,9 @@ async fn run_update(job: &UpdateJob) {
 
 /* a crash leaves this row for the boot sweep */
 async fn own_group(job: &UpdateJob, group: u32) -> Result<(), String> {
-    let marker = tokio::task::spawn_blocking(move || read_start_marker(group))
+    let marker = read_start_marker_async(group)
         .await
-        .map_err(|error| format!("cannot read the updater's start time: {error}"))??;
+        .map_err(|error| format!("cannot read the updater's start time: {error}"))?;
 
     /* already gone: nothing to own */
     let Some(marker) = marker else {
