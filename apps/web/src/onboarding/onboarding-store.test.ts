@@ -5,8 +5,13 @@ import { ONBOARDING_KEY, type RecordStorage } from "./onboarding-record.ts";
 import { createOnboardingStore } from "./onboarding-store.ts";
 
 /* the shared store listens for other tabs on window */
+const heardOnWindow = new Set<() => void>();
+
 Object.assign(globalThis, {
-  window: { addEventListener: () => undefined, removeEventListener: () => undefined },
+  window: {
+    addEventListener: (_: string, listener: () => void) => heardOnWindow.add(listener),
+    removeEventListener: (_: string, listener: () => void) => heardOnWindow.delete(listener),
+  },
 });
 
 function memory(): RecordStorage & { raw(): string | null } {
@@ -76,4 +81,17 @@ test("storage that refuses writes still moves the flow within this page", () => 
   store.save({ kind: "running", step: "project" });
 
   assert.deepEqual(store.get(), { kind: "running", step: "project" });
+});
+
+test("a tab that stayed open hears another tab finish setup", () => {
+  const storage = memory();
+  const open = createOnboardingStore(storage);
+  const other = createOnboardingStore(storage);
+
+  open.subscribe(() => undefined);
+  open.save({ kind: "running", step: "agents" });
+  other.save({ kind: "done" });
+  heardOnWindow.forEach((listener) => listener());
+
+  assert.deepEqual(open.get(), { kind: "done" });
 });
