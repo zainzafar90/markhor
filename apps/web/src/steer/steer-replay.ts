@@ -10,7 +10,13 @@ export type ComposerSteerResult =
   | { kind: "broken"; key: string; message: string }
   | { kind: "unsaved"; message: string };
 
-export type ComposerSteerDeps = SteerDeps & { storage: StorageLike };
+export type ComposerSteerDeps = SteerDeps & {
+  storage: StorageLike;
+  /* true: put back and saved; false: the box held it; throws: not saved */
+  restore(text: string): boolean;
+};
+
+type Ended = Extract<SteerOutcome, { kind: "mismatch" | "refused" }>;
 
 type Picked =
   | { kind: "send"; key: string; record: SteerRecord }
@@ -46,6 +52,29 @@ function pick(
   return { kind: "send", key: saveSteerRecord(storage, environmentId, fresh), record: fresh };
 }
 
+/* the saved record goes only after its text is safe in the box */
+function putBack(
+  deps: ComposerSteerDeps,
+  key: string,
+  record: SteerRecord,
+  outcome: Ended,
+): ComposerSteerResult {
+  let restored: boolean;
+
+  try {
+    restored = deps.restore(record.text);
+    deps.storage.removeItem(key);
+  } catch (error) {
+    const message = `Your steer was not sent and may not be saved in the box (${reason(error)}). Its text: ${record.text}`;
+
+    return { kind: "unsaved", message };
+  }
+
+  return restored
+    ? { ...outcome, message: `Your steer is back in the box. ${outcome.message}` }
+    : outcome;
+}
+
 /* fresh null: only replay a saved steer */
 export async function steerFromComposer(
   deps: ComposerSteerDeps,
@@ -76,6 +105,10 @@ export async function steerFromComposer(
     environmentId,
   });
   const outcome = await submitSteer(deps, record.conversation_id, command);
+
+  if (outcome.kind === "mismatch" || outcome.kind === "refused") {
+    return putBack(deps, key, record, outcome);
+  }
 
   if (outcome.kind !== "unconfirmed") {
     deps.storage.removeItem(key);

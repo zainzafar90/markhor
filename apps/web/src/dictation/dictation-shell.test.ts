@@ -35,16 +35,19 @@ test("an unreadable shell message is a visible failure, not silence", () => {
   }
 });
 
+const TAKE = 7;
+const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
 function fakeShell(): ShellDictation & { calls: string[]; send(event: unknown): void } {
   let listener: ((event: unknown) => void) | null = null;
   const calls: string[] = [];
 
   return {
     calls,
-    send: (event) => listener?.(event),
+    send: (event) => listener?.({ take: TAKE, ...(event as object) }),
     start: (language) => {
       calls.push(`start:${language}`);
-      return Promise.resolve();
+      return Promise.resolve(TAKE);
     },
     stop: () => {
       calls.push("stop");
@@ -71,6 +74,7 @@ test("a take streams shell events and lets go of the listener on the final resul
   const seen: RecognizerEvent[] = [];
   const take = shellRecognizer(shell).start({ language: "en-GB" }, (event) => seen.push(event));
 
+  await tick();
   shell.send({ kind: "listening" });
   shell.send({ kind: "partial", text: "one" });
   shell.send({ kind: "final", text: "one two" });
@@ -105,4 +109,50 @@ test("cancel tells the shell and stops listening to it", async () => {
   assert.ok(shell.calls.includes("unsubscribe"));
   await closing;
   assert.ok(shell.calls.includes("cancel"));
+});
+
+test("a message from another take is dropped, early or late", async () => {
+  const shell = fakeShell();
+  const seen: RecognizerEvent[] = [];
+  const raw = (event: object): void => shell.send({ ...event, take: 3 });
+
+  shellRecognizer(shell).start({ language: null }, (event) => seen.push(event));
+  raw({ kind: "final", text: "stale, before the start answered" });
+  await tick();
+  shell.send({ kind: "listening" });
+  raw({ kind: "final", text: "stale, after" });
+  shell.send({ kind: "partial", text: "mine" });
+
+  assert.deepEqual(
+    seen.map((event) => event.kind),
+    ["listening", "partial"],
+  );
+});
+
+test("messages that came before the start answered are replayed for this take", async () => {
+  const shell = fakeShell();
+  const seen: RecognizerEvent[] = [];
+
+  shellRecognizer(shell).start({ language: null }, (event) => seen.push(event));
+  shell.send({ kind: "listening" });
+  assert.equal(seen.length, 0);
+  await tick();
+  assert.deepEqual(
+    seen.map((event) => event.kind),
+    ["listening"],
+  );
+});
+
+test("a start that names no take is a visible failure", async () => {
+  const shell = fakeShell();
+  const seen: RecognizerEvent[] = [];
+
+  shell.start = () => Promise.resolve(undefined as never);
+  shellRecognizer(shell).start({ language: null }, (event) => seen.push(event));
+  await tick();
+
+  assert.deepEqual(
+    seen.map((event) => event.kind),
+    ["failed"],
+  );
 });
