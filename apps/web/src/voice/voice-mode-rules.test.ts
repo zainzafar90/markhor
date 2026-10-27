@@ -7,6 +7,7 @@ import {
   IDLE_MS,
   listenVerdict,
   SILENCE_MS,
+  voiceOnline,
   SPEAK_CAP_SECONDS,
 } from "./voice-mode-rules.ts";
 import { REST_ON_SCREEN, type Segment } from "./voice-speakable.ts";
@@ -75,4 +76,11 @@ test("an empty reply stays empty and gets no on-screen note", () => {
 
 test("the cap is ninety seconds", () => {
   assert.equal(SPEAK_CAP_SECONDS, 90);
+});
+
+test("only a live connection counts as online, so a reconnecting send is warned about", () => {
+  assert.equal(voiceOnline("connected"), true);
+  assert.equal(voiceOnline("reconnecting"), false);
+  assert.equal(voiceOnline("connecting"), false);
+  assert.equal(voiceOnline("offline"), false);
 });

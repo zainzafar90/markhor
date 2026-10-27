@@ -11,17 +11,29 @@ export type ShortcutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem"
 /* only changed actions; null is unassigned */
 export type Saved = Record<string, string | null>;
 
-export type Read = { kind: "saved"; saved: Saved } | { kind: "bad"; reason: string };
+export type Read =
+  | { kind: "saved"; saved: Saved; invalid: string[] }
+  | { kind: "bad"; reason: string };
 
 export type Written = { ok: true } | { ok: false; reason: string };
 
-function isSaved(value: unknown): value is Saved {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.values(value).every((each) => each === null || typeof each === "string")
-  );
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function splitSaved(record: Record<string, unknown>): { saved: Saved; invalid: string[] } {
+  const saved: Saved = {};
+  const invalid: string[] = [];
+
+  for (const [id, value] of Object.entries(record)) {
+    if (value === null || typeof value === "string") {
+      saved[id] = value;
+    } else {
+      invalid.push(id);
+    }
+  }
+
+  return { saved, invalid };
 }
 
 export function readSaved(storage: ShortcutStorage | null): Read {
@@ -29,12 +41,14 @@ export function readSaved(storage: ShortcutStorage | null): Read {
     const raw = storage?.getItem(SHORTCUTS_KEY) ?? null;
 
     if (raw === null) {
-      return { kind: "saved", saved: {} };
+      return { kind: "saved", saved: {}, invalid: [] };
     }
 
     const parsed: unknown = JSON.parse(raw);
 
-    return isSaved(parsed) ? { kind: "saved", saved: parsed } : { kind: "bad", reason: UNREADABLE };
+    return isRecord(parsed)
+      ? { kind: "saved", ...splitSaved(parsed) }
+      : { kind: "bad", reason: UNREADABLE };
   } catch (error) {
     console.warn("zenro: shortcuts unreadable", error);
     return { kind: "bad", reason: UNREADABLE };

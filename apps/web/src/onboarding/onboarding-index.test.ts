@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { firstChatIds, projectsOf, type EnvFacts } from "./onboarding-index.ts";
+import { firstChatIds, projectsKnown, projectsOf, type EnvFacts } from "./onboarding-index.ts";
 
 function env(key: string, patch: Partial<EnvFacts> = {}): EnvFacts {
   return { key, label: key.toUpperCase(), projects: null, chats: null, ...patch };
@@ -22,6 +22,11 @@ test("projects from every machine are listed with where they live", () => {
 
 test("a machine whose projects are not loaded adds none, rather than an empty entry", () => {
   assert.deepEqual(projectsOf([env("vps")]), []);
+});
+
+test("projects are known only once every machine has answered", () => {
+  assert.equal(projectsKnown([env("vps", { projects: [] }), env("mac", { projects: [] })]), true);
+  assert.equal(projectsKnown([env("vps", { projects: [] }), env("down")]), false);
 });
 
 test("each machine's first chat is kept, so Sign in can open a terminal there", () => {

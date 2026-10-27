@@ -4,7 +4,7 @@ import type { ConversationCreator } from "../conversations/use-conversation-crea
 import type { WorkspaceIndex } from "../shell/use-workspace-index.ts";
 import { chatFacts, gateDecision } from "./onboarding-gate.ts";
 import { isAutomatic } from "./onboarding-record.ts";
-import { projectsOf, firstChatIds } from "./onboarding-index.ts";
+import { projectsOf, firstChatIds, projectsKnown } from "./onboarding-index.ts";
 import { onboardingStore, useOnboardingRecord } from "./use-onboarding-record.ts";
 
 const OnboardingFlow = lazy(() =>
@@ -78,6 +78,7 @@ export function OnboardingHost(props: OnboardingHostProps): ReactElement | null 
       <OnboardingFlow
         step={decision.step}
         projects={projects}
+        projectsKnown={projectsKnown(index.envs)}
         chatIds={chatIds}
         onShowTerminal={(chatId) => {
           setAway(true);

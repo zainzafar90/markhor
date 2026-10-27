@@ -27,6 +27,10 @@ function statusOf(view: AgentCliView): string {
     return `Too old (${view.version ?? "unknown"}, needs ${view.minimum_version})`;
   }
 
+  if (view.status === "ready" && !view.enabled) {
+    return "Ready, but not enabled on this server";
+  }
+
   return statusFacts(view).label;
 }
 
@@ -39,7 +43,8 @@ function actionOf(view: AgentCliView): RowAction {
       return { kind: "update" };
     }
     case "not_installed": {
-      return view.install_command === null
+      /* off PATH: fix note shows repair */
+      return view.install_command === null || view.off_path_at !== null
         ? NONE
         : { kind: "install", command: view.install_command };
     }
@@ -56,7 +61,7 @@ export function rowOf(view: AgentCliView): AgentRow {
 
 export function readyAgents(machine: Machine): readonly AgentCliView[] {
   return machine.scan.kind === "found"
-    ? machine.scan.agents.filter((view) => view.status === "ready")
+    ? machine.scan.agents.filter((view) => view.status === "ready" && view.enabled)
     : [];
 }
 

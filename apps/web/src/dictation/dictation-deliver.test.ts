@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { registerInserter } from "../composer/composer-insert.ts";
-import { deliverSpeech, type DraftTarget, type TakeContext } from "./dictation-deliver.ts";
-import { ADDED_AT_END } from "./dictation-notice.ts";
+import { registerUpdater } from "../composer/composer-insert.ts";
+import {
+  deliverSpeech,
+  mayRefocus,
+  type DraftTarget,
+  type TakeContext,
+} from "./dictation-deliver.ts";
+import { ADDED_AT_END, notSavedNotice } from "./dictation-notice.ts";
 
 function target(draft: string): DraftTarget & { writes: [string, number][]; focused: number } {
   const writes: [string, number][] = [];
@@ -46,27 +51,71 @@ test("a draft that changed during the take gets the speech at the end with a not
   assert.deepEqual(box.writes, [["fix bug now please", 18]]);
 });
 
-test("speech with a closed composer lands in the saved draft instead of being lost", () => {
-  const got: string[] = [];
-  const stop = registerInserter("chat-a", (snippet) => got.push(snippet));
-  const note = deliverSpeech({ text: "still here", context: context("old", 3) }, null);
+/* the saved draft of a chat with no open composer */
+function savedDrafts(initial: Record<string, string>, full = false): Map<string, string> {
+  const data = new Map(Object.entries(initial));
 
-  stop();
+  Object.assign(globalThis, {
+    localStorage: {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        if (full) {
+          throw new Error("quota");
+        }
+
+        data.set(key, value);
+      },
+      removeItem: (key: string) => void data.delete(key),
+    },
+  });
+
+  return data;
+}
+
+test("speech with a closed composer lands in the saved draft at the captured spot", () => {
+  const drafts = savedDrafts({ "zenro.draft:chat-a": "fix bug" });
+  const note = deliverSpeech({ text: "the", context: context("fix bug", 3) }, null);
 
   assert.equal(note, null);
-  assert.deepEqual(got, ["still here"]);
+  assert.equal(drafts.get("zenro.draft:chat-a"), "fix the bug");
+});
+
+test("a saved draft that moved on gets the speech at the end", () => {
+  const drafts = savedDrafts({ "zenro.draft:chat-a": "fix bug now" });
+
+  deliverSpeech({ text: "please", context: context("fix bug", 3) }, null);
+
+  assert.equal(drafts.get("zenro.draft:chat-a"), "fix bug now please");
 });
 
 test("speech for a chat the composer has left goes to that chat's draft", () => {
   const got: string[] = [];
-  const stop = registerInserter("chat-a", (snippet) => got.push(snippet));
+  const stop = registerUpdater("chat-a", (change) => got.push(change("old")));
   const other: DraftTarget = { ...target("elsewhere"), conversationId: "chat-b" };
   const note = deliverSpeech({ text: "for chat a", context: context("old", 3) }, other);
 
   stop();
 
   assert.equal(note, null);
-  assert.deepEqual(got, ["for chat a"]);
+  assert.deepEqual(got, ["old for chat a"]);
+});
+
+test("speech that cannot be saved is handed back in a notice, never dropped", () => {
+  savedDrafts({}, true);
+
+  const note = deliverSpeech({ text: " keep me ", context: context("", 0) }, null);
+
+  assert.deepEqual(note, notSavedNotice("keep me"));
+});
+
+test("focus returns only when nothing else holds it", () => {
+  const input = new EventTarget();
+  const body = new EventTarget();
+
+  assert.equal(mayRefocus(null, input, body), true);
+  assert.equal(mayRefocus(body, input, body), true);
+  assert.equal(mayRefocus(input, input, body), true);
+  assert.equal(mayRefocus(new EventTarget(), input, body), false);
 });
 
 test("a result of only spaces changes nothing", () => {
