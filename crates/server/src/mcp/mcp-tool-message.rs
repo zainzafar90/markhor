@@ -6,8 +6,9 @@ use zenro_contract::ids::CommandId;
 use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::wake;
+use crate::mcp::attach::require_tools_on;
 use crate::mcp::child_turn::active_run;
-use crate::mcp::children::require_own_child;
+use crate::mcp::children::{require_own_child, require_within_ceiling};
 use crate::mcp::failure::McpResult;
 use crate::mcp::ids::message_id;
 use crate::mcp::sessions::McpScope;
@@ -45,12 +46,15 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     );
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
+    let sessions = app.mcp.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
     let accepted = app
         .store
         .write_then(
             move |tx| {
+                require_tools_on(tx, &sessions, scope)?;
                 require_own_child(tx, parent, chat)?;
+                require_within_ceiling(tx, parent, chat)?;
 
                 accept(tx, meta, &adapters, chat, &body)
             },
@@ -75,11 +79,13 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
     let parent = scope.conversation_id;
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
+    let sessions = app.mcp.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
 
     app.store
         .write_then(
             move |tx| {
+                require_tools_on(tx, &sessions, scope)?;
                 require_own_child(tx, parent, chat)?;
 
                 let run = active_run(tx, chat)?

@@ -51,7 +51,7 @@ pub fn open_preview_window(app: &AppHandle, url: Url) -> Result<(), String> {
         .title("Zenro preview")
         .inner_size(1100.0, 800.0)
         .min_inner_size(360.0, 360.0)
-        .initialization_script(DENY_PERMISSIONS)
+        .initialization_script_for_all_frames(DENY_PERMISSIONS)
         .on_navigation(|url| matches!(url.scheme(), "http" | "https"))
         .on_new_window(|url, _features| {
             open_outside(&url);

@@ -9,7 +9,7 @@ use crate::conversation::settings_picks::settings_from_picks;
 use crate::op_error::OpError;
 
 const ONE_FOLDER: &str =
-    "same_folder works only while this chat and the child both ask before acting";
+    "a chat in the same folder works only while this chat and the child both ask before acting";
 
 /* the parent's mode is the ceiling */
 pub fn child_mode(harness: Harness, parent: PermissionMode) -> Result<PermissionMode, OpError> {
@@ -32,6 +32,25 @@ pub fn child_mode(harness: Harness, parent: PermissionMode) -> Result<Permission
                 parent.as_str()
             ))
         })
+}
+
+/* why work for an existing child must not run under the parent's mode now */
+pub fn breach(
+    parent: PermissionMode,
+    child: PermissionMode,
+    shares_folder: bool,
+) -> Option<String> {
+    if shares_folder && (parent != PermissionMode::Ask || child != PermissionMode::Ask) {
+        return Some(ONE_FOLDER.to_owned());
+    }
+
+    (child.rank() > parent.rank()).then(|| {
+        format!(
+            "that chat runs with more access ({}) than this chat ({}); lower it or raise this chat first",
+            child.as_str(),
+            parent.as_str()
+        )
+    })
 }
 
 /* None: nothing differs from the agent's own start */

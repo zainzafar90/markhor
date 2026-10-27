@@ -4,6 +4,8 @@ pub mod add;
 pub mod cleanup;
 #[path = "worktree-dependents.rs"]
 pub mod dependents;
+#[path = "worktree-discard.rs"]
+pub mod discard;
 #[path = "worktree-list.rs"]
 pub mod list;
 #[path = "worktree-reconcile.rs"]

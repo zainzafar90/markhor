@@ -20,6 +20,7 @@ pub async fn post_settings(
     let env = app.environment_id();
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
+    let _after_any_launch = app.mcp.lowering().await;
     let result = change_settings(&app.store, conversation_id, body).await;
 
     match &result {

@@ -26,6 +26,8 @@ pub mod headers;
 pub mod headers_response;
 #[path = "preview-landing.rs"]
 pub mod landing;
+#[path = "preview-permissions-policy.rs"]
+pub mod permissions_policy;
 #[path = "preview-probe.rs"]
 pub mod probe;
 #[path = "preview-probe-cache.rs"]
@@ -46,10 +48,14 @@ pub mod scan_origin;
 pub mod scan_parse;
 #[path = "preview-scan-table.rs"]
 pub mod scan_table;
+#[path = "preview-session-end.rs"]
+pub mod session_end;
 #[path = "preview-slot.rs"]
 pub mod slot;
 #[path = "preview-sweep.rs"]
 pub mod sweep;
+#[path = "preview-sweep-ports.rs"]
+mod sweep_ports;
 #[path = "preview-target.rs"]
 pub mod target;
 
@@ -65,6 +71,9 @@ mod gateway_tests;
 #[cfg(test)]
 #[path = "preview-registry-tests.rs"]
 mod registry_tests;
+#[cfg(test)]
+#[path = "preview-sweep-cut-tests.rs"]
+mod sweep_cut_tests;
 #[cfg(test)]
 #[path = "preview-sweep-tests.rs"]
 mod sweep_tests;

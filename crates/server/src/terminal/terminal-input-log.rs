@@ -12,15 +12,27 @@ pub enum Admit {
     TooManyClients,
 }
 
+/* a write the shell took only in part: the whole write and how far it got */
+struct Partial {
+    payload: Vec<u8>,
+    taken: usize,
+}
+
+#[derive(Default)]
+struct ClientLog {
+    next: u64,
+    partial: Option<Partial>,
+}
+
 /* per client, the next write number to type */
 #[derive(Default)]
 pub struct InputLog {
-    next: HashMap<String, u64>,
+    clients: HashMap<String, ClientLog>,
 }
 
 impl InputLog {
     pub fn admit(&self, client: &str, seq: u64) -> Admit {
-        let Some(next) = self.next.get(client).copied() else {
+        let Some(next) = self.clients.get(client).map(|log| log.next) else {
             return self.admit_new(seq);
         };
 
@@ -32,7 +44,7 @@ impl InputLog {
     }
 
     fn admit_new(&self, seq: u64) -> Admit {
-        if self.next.len() >= MAX_CLIENTS {
+        if self.clients.len() >= MAX_CLIENTS {
             return Admit::TooManyClients;
         }
 
@@ -42,9 +54,36 @@ impl InputLog {
         }
     }
 
+    /* what is left of a write the shell took in part; None unless it is the same write */
+    pub fn remainder<'a>(&self, client: &str, bytes: &'a [u8]) -> Option<&'a [u8]> {
+        let Some(partial) = self
+            .clients
+            .get(client)
+            .and_then(|log| log.partial.as_ref())
+        else {
+            return Some(bytes);
+        };
+
+        (partial.payload == bytes).then(|| &bytes[partial.taken..])
+    }
+
+    /* `count` bytes of `bytes` reached the shell; a retry skips them */
+    pub fn took(&mut self, client: &str, bytes: &[u8], count: usize) {
+        let log = self.clients.entry(client.to_owned()).or_default();
+        let partial = log.partial.get_or_insert_with(|| Partial {
+            payload: bytes.to_vec(),
+            taken: 0,
+        });
+
+        partial.taken += count;
+    }
+
     /* call once the bytes reached the shell */
     pub fn applied(&mut self, client: &str) {
-        *self.next.entry(client.to_owned()).or_insert(0) += 1;
+        let log = self.clients.entry(client.to_owned()).or_default();
+
+        log.next += 1;
+        log.partial = None;
     }
 }
 
@@ -110,6 +149,44 @@ mod tests {
 
         assert_eq!(log.admit("late", 0), Admit::TooManyClients);
         assert_eq!(log.admit("c0", 1), Admit::Apply);
+    }
+
+    #[test]
+    fn a_retry_of_a_partly_taken_write_skips_what_the_shell_took() {
+        let mut log = InputLog::default();
+        let write = b"echo hi\n";
+
+        log.took("phone", write, 5);
+
+        assert_eq!(log.admit("phone", 0), Admit::Apply);
+        assert_eq!(log.remainder("phone", write), Some(&b"hi\n"[..]));
+
+        log.took("phone", write, 1);
+
+        assert_eq!(log.remainder("phone", write), Some(&b"i\n"[..]));
+
+        log.applied("phone");
+
+        assert_eq!(log.remainder("phone", write), Some(&write[..]));
+        assert_eq!(log.admit("phone", 1), Admit::Apply);
+    }
+
+    #[test]
+    fn only_the_whole_original_write_may_be_retried() {
+        let mut log = InputLog::default();
+
+        log.took("phone", b"echo safe\n", 5);
+
+        assert_eq!(log.remainder("phone", b"echo unsafe\n"), None);
+        assert_eq!(log.remainder("phone", b"echo "), None);
+        assert_eq!(log.remainder("phone", b"echo safe\n"), Some(&b"safe\n"[..]));
+    }
+
+    #[test]
+    fn a_client_with_nothing_taken_gets_its_whole_write() {
+        let log = InputLog::default();
+
+        assert_eq!(log.remainder("phone", b"ls\n"), Some(&b"ls\n"[..]));
     }
 
     #[test]
