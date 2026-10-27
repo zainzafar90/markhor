@@ -2,12 +2,14 @@
 
 mod support;
 
+use serde_json::json;
 use zenro_adapter_fake::{Barriers, FakeAdapter};
 use zenro_contract::ids::GroupId;
 
+use support::controls_flow::set_controls;
 use support::groups::{Target, body, chat_count, post_group, states};
 use support::server::TestServer;
-use support::workspace::{home, make_repo, open_project};
+use support::workspace::{home, make_repo, new_chat, open_project};
 
 #[tokio::test]
 async fn one_folder_is_refused_unless_every_target_is_in_ask_mode() {
@@ -102,5 +104,40 @@ async fn a_worktree_group_never_raises_a_mode_above_the_agents_start() {
 
     assert_eq!(reply.status, 400, "{}", reply.body);
     assert!(reply.body.contains("never raises"));
+    server.stop();
+}
+
+#[tokio::test]
+async fn an_open_chat_set_to_full_access_joins_a_shared_folder_in_ask_mode() {
+    let dir = tempfile::tempdir().unwrap();
+    let server = TestServer::start(dir.path(), FakeAdapter::new(Barriers::new()));
+    let client = server.client();
+    let repo = make_repo(&home(&server).join("site"));
+    let project = open_project(&client, &repo).await;
+    let (open, _) = new_chat(&client, project, "in_folder").await;
+
+    assert_eq!(
+        set_controls(&client, open, json!({ "permission_mode": "full_access" })).await,
+        200
+    );
+
+    let targets = [
+        Target::new("fake").ask().adopting(open),
+        Target::new("fake").ask(),
+    ];
+    let reply = post_group(
+        &client,
+        &body(GroupId::new_v7(), Some(project), "in_folder", &targets),
+    )
+    .await;
+
+    assert_eq!(reply.status, 201, "{}", reply.body);
+
+    let list = client.get("/v1/conversations").await.value();
+
+    for chat in list["conversations"].as_array().unwrap() {
+        assert_eq!(chat["permission_mode"], "ask", "{chat}");
+    }
+
     server.stop();
 }
