@@ -101,6 +101,19 @@ test("resolving an unknown move once the target answers commits it", async () =>
   assert.equal(rig.mac.server.journal.conversations.has(resolved.target_conversation_id), true);
 });
 
+test("resolving an unknown move whose commit fails unlocks the source", async () => {
+  const rig = startRig("Fix the parser /move-unknown-then-ok");
+  const started = await start(rig, uuidV7());
+
+  await waitForState(rig.vps, started.transfer_id, ["unknown"]);
+  rig.mac.server.journal.harnesses = ["codex"];
+
+  const resolved = okValue(await rig.vps.resolveMove(started.transfer_id));
+
+  assert.equal(resolved.state, "failed");
+  assert.equal(chatMoveOf(rig.vps, rig.chat), undefined);
+});
+
 test("cancel after commit changes nothing", async () => {
   const rig = startRig();
   const started = await start(rig, uuidV7());
