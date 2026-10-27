@@ -7,7 +7,7 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::turn_diff::{TurnDiffReply, TurnSummary, TurnUntil};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
-use crate::checkpoint::scratch::{LIVE_BUDGET, Scratch, expire_later};
+use crate::checkpoint::scratch::{Scratch, keep_if_within_budget};
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::snapshot::{CaptureFail, Taken, capture_in};
 use crate::checkpoint::store::ProjectStore;
@@ -70,23 +70,7 @@ impl Checkpoints {
 
         /* kept only once the list is whole; its patches read the tree */
         if let Some(live) = live {
-            let held = store.clone();
-            let kept = tokio::task::spawn_blocking(move || {
-                let fits = live.admit(&held, LIVE_BUDGET);
-
-                if fits {
-                    live.keep();
-                }
-
-                fits
-            })
-            .await;
-
-            match kept {
-                Ok(true) => expire_later(&store),
-                Ok(false) => {}
-                Err(error) => tracing::warn!(%error, "the scratch admission stopped"),
-            }
+            keep_if_within_budget(live, &store).await;
         }
 
         Ok(TurnDiffReply {
