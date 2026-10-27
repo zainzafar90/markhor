@@ -15,7 +15,11 @@ export function restoreIntoComposer(
       readPersisted: () => readSavedDraft(conversationId),
       writePersisted: (text) => persistDraft(conversationId, text),
       tray: () => replyTray.read(conversationId),
-      clearTray: () => replyTray.clear(conversationId),
+      removeComments: (ids) => {
+        for (const id of ids) {
+          replyTray.remove(conversationId, id);
+        }
+      },
       show: (text) => draft.restoreText(text),
     },
     steer,

@@ -1,4 +1,5 @@
 import { openDetailsAround } from "../markdown/rich-details-open.ts";
+import { appendAll } from "./find-append.ts";
 import { matchSpans } from "./find-match.ts";
 
 const ALL = "zenro-find";
@@ -134,7 +135,7 @@ export function paintMatches(
       current = ranges.splice(Math.min(target.k, ranges.length - 1), 1)[0] ?? null;
     }
 
-    all.push(...ranges);
+    appendAll(all, ranges);
   }
 
   /* closed details hides the hit until opened */
@@ -143,7 +144,13 @@ export function paintMatches(
   const highlights = registry();
 
   if (highlights !== null && typeof Highlight === "function") {
-    highlights.set(ALL, new Highlight(...all));
+    const everything = new Highlight();
+
+    for (const range of all) {
+      everything.add(range);
+    }
+
+    highlights.set(ALL, everything);
     highlights.set(CURRENT, current ? new Highlight(current) : new Highlight());
   }
 

@@ -2,6 +2,7 @@ import { memo, useSyncExternalStore, type ReactElement } from "react";
 
 import { CaretIcon, CloseIcon } from "../art/icon.tsx";
 import { FindInput, focusComposer } from "./find-input.tsx";
+import { closesFind } from "./find-keys.ts";
 import type { FindStatus, FindStore, FindView } from "./find-types.ts";
 
 export const FIND_BUTTON_ID = "chat-find-button";
@@ -79,7 +80,18 @@ export const FindBar = memo(function FindBar(props: { find: FindStore }): ReactE
   }
 
   return (
-    <div className="find-bar" role="search" aria-label="Find in chat">
+    <div
+      className="find-bar"
+      role="search"
+      aria-label="Find in chat"
+      onKeyDown={(event) => {
+        if (closesFind(event.nativeEvent)) {
+          event.preventDefault();
+          find.close();
+          focusComposer();
+        }
+      }}
+    >
       <FindInput find={find} query={view.query} />
       <FindCount view={view} />
       <button

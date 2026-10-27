@@ -82,3 +82,23 @@ test("a preview that cannot load fails without rewinding", async () => {
   assert.deepEqual(started, { kind: "failed", message: "network down" });
   assert.deepEqual(calls, ["preview"]);
 });
+
+test("cancelling during a slow preview rewinds and sends nothing", async () => {
+  let cancelled = false;
+  const { deps, calls, sent } = rig({ cancelled: () => cancelled });
+  const slow = deps.api.previewRewind;
+
+  deps.api.previewRewind = async (chat, block) => {
+    const shown = await slow(chat, block);
+
+    cancelled = true;
+
+    return shown;
+  };
+
+  const started = await startResend(deps, "cmd:a", "edited");
+
+  assert.deepEqual(started, { kind: "cancelled" });
+  assert.deepEqual(calls, ["preview"]);
+  assert.deepEqual(sent, []);
+});
