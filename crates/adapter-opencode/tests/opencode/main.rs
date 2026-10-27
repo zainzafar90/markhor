@@ -32,6 +32,8 @@ mod retry_stop;
 mod server_idle;
 #[path = "server-life.rs"]
 mod server_life;
+#[path = "server-owner.rs"]
+mod server_owner;
 mod shared;
 mod steer;
 #[path = "steer-reconnect.rs"]

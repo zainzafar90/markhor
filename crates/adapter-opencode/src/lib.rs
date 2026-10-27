@@ -56,6 +56,8 @@ mod server_diagnostics;
 mod server_idle;
 #[path = "server-lease.rs"]
 mod server_lease;
+#[path = "server-register.rs"]
+mod server_register;
 mod server_start;
 #[path = "session-busy.rs"]
 mod session_busy;

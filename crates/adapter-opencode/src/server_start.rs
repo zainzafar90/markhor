@@ -6,6 +6,7 @@ use std::time::Duration;
 use tokio::process::{Child, ChildStdout};
 use tokio::sync::{oneshot, watch};
 use tokio::time::{Instant, timeout};
+use zenro_contract::adapter::AdapterNotes;
 
 use crate::auth::{basic_authorization, new_password};
 use crate::group::ProcessGroup;
@@ -16,10 +17,17 @@ use crate::ready::wait_ready;
 use crate::server::{Live, ServerProcess};
 use crate::server_diagnostics::ServerDiagnostics;
 use crate::server_lease::Usage;
+use crate::server_register::{Receipt, announce, recorded};
 
 const EXIT_SETTLE: Duration = Duration::from_millis(500);
 
-pub fn spawn_server(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerProcess, String> {
+/* with notes, the server is only exposed once it is recorded */
+pub fn spawn_server(
+    binary: &Path,
+    cwd: &str,
+    limit: Duration,
+    notes: Option<&AdapterNotes>,
+) -> Result<ServerProcess, String> {
     let password = new_password();
 
     let mut child = serve_command(binary, &password, cwd)
@@ -38,6 +46,9 @@ pub fn spawn_server(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerP
             return Err("opencode process group unavailable".to_owned());
         }
     };
+
+    /* an unreported group is dropped here, which kills it */
+    let receipt = notes.map(|notes| announce(notes, leader)).transpose()?;
 
     let diagnostics = ServerDiagnostics::default();
 
@@ -71,7 +82,7 @@ pub fn spawn_server(binary: &Path, cwd: &str, limit: Duration) -> Result<ServerP
         usage: usage.clone(),
     };
 
-    tokio::spawn(report_ready(startup, ready_tx, abort_tx));
+    tokio::spawn(report_ready(startup, receipt, ready_tx, abort_tx));
 
     Ok(ServerProcess {
         group: leader,
@@ -101,12 +112,16 @@ struct Reaper {
 
 async fn report_ready(
     startup: Startup,
+    receipt: Option<Receipt>,
     ready: watch::Sender<Option<Result<Live, String>>>,
     abort: oneshot::Sender<()>,
 ) {
     let diagnostics = startup.diagnostics.clone();
     let mut exited = startup.exited.clone();
-    let result = connect(startup).await;
+    let result = match connect(startup).await {
+        Ok(live) => recorded(receipt).await.map(|()| live),
+        Err(error) => Err(error),
+    };
 
     if result.is_err() {
         /* a dying server's status explains the failure */

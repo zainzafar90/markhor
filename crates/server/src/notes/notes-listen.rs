@@ -31,8 +31,13 @@ async fn drain_notes(store: Store, harness: Harness, mut notes: mpsc::Receiver<A
 
 async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
     match note {
-        AdapterNote::SharedProcess { process_group } => {
-            record_shared_process(store, harness, process_group).await
+        AdapterNote::SharedProcess {
+            process_group,
+            recorded,
+        } => {
+            let result = record_shared_process(store, harness, process_group).await;
+
+            recorded.settle(result);
         }
         AdapterNote::ParkedReply {
             conversation_id,
@@ -51,7 +56,11 @@ async fn apply_note(store: &Store, harness: Harness, note: AdapterNote) {
     }
 }
 
-async fn record_shared_process(store: &Store, harness: Harness, process_group: u32) {
+async fn record_shared_process(
+    store: &Store,
+    harness: Harness,
+    process_group: u32,
+) -> Result<(), String> {
     let marker = tokio::task::spawn_blocking(move || read_start_marker(process_group)).await;
     let marker = match marker {
         Ok(Ok(Some(marker))) => marker,
@@ -61,17 +70,17 @@ async fn record_shared_process(store: &Store, harness: Harness, process_group: u
                 "shared agent server ended before it was recorded"
             );
 
-            return;
+            return Err("the server ended before it was recorded".to_owned());
         }
         Ok(Err(error)) => {
             tracing::error!(process_group, %error, "cannot read shared server start marker");
 
-            return;
+            return Err("the server's start marker is unreadable".to_owned());
         }
         Err(join) => {
             tracing::error!(process_group, %join, "start marker read failed");
 
-            return;
+            return Err("reading the server's start marker failed".to_owned());
         }
     };
     let recorded = store
@@ -79,7 +88,15 @@ async fn record_shared_process(store: &Store, harness: Harness, process_group: u
         .await;
 
     match recorded {
-        Ok(()) => tracing::info!(process_group, "recorded shared agent server"),
-        Err(error) => tracing::error!(process_group, %error, "shared agent server not recorded"),
+        Ok(()) => {
+            tracing::info!(process_group, "recorded shared agent server");
+
+            Ok(())
+        }
+        Err(error) => {
+            tracing::error!(process_group, %error, "shared agent server not recorded");
+
+            Err("the server could not be recorded".to_owned())
+        }
     }
 }
