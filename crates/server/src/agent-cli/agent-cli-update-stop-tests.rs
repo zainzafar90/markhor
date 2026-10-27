@@ -126,3 +126,33 @@ async fn a_leader_that_ends_on_term_while_a_resistant_member_lives_is_not_confir
     reaper.join().unwrap().unwrap();
     assert_eq!(left, vec![Harness::Codex], "a live member was called gone");
 }
+
+#[tokio::test]
+async fn a_stubborn_updater_is_forced_down_and_confirmed_gone_before_its_row_goes() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let mut child = Command::new("sh")
+        .args(["-c", "trap '' TERM HUP; while :; do sleep 1; done"])
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let group = child.id();
+
+    std::thread::sleep(std::time::Duration::from_millis(300));
+
+    let marker = read_start_marker(group).unwrap().unwrap();
+    let key = update_key(Harness::Codex);
+
+    store
+        .write(move |tx| record_shared(tx, &key, group, &marker))
+        .await
+        .unwrap();
+
+    let reaper = std::thread::spawn(move || child.wait());
+
+    stop_leftover_processes(&store).await.unwrap();
+    reaper.join().unwrap().unwrap();
+
+    assert!(interrupted_updates(&store).await.unwrap().is_empty());
+    assert!(!crate::process::stop::group_alive(group as i32).unwrap());
+}

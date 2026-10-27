@@ -87,13 +87,19 @@ pub async fn put_draft(
                 )));
             }
 
+            /* one clock for all drafts: a deleted row's revision is never handed out again */
+            tx.execute("UPDATE pr_draft_clock SET value = value + 1", [])?;
+
+            let revision: i64 =
+                tx.query_row("SELECT value FROM pr_draft_clock", [], |row| row.get(0))?;
+
             tx.execute(
-                "INSERT INTO pr_drafts (repo, number, kind, thread_id, updated_at, body)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                "INSERT INTO pr_drafts (repo, number, kind, thread_id, updated_at, body, revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
                  ON CONFLICT (repo, number, kind, thread_id)
                  DO UPDATE SET updated_at = excluded.updated_at, body = excluded.body,
-                     revision = pr_drafts.revision + 1",
-                params![repo, number, kind, thread, now(tx)?, text],
+                     revision = excluded.revision",
+                params![repo, number, kind, thread, now(tx)?, text, revision],
             )?;
 
             Ok(())
