@@ -14,7 +14,7 @@ export function writeFailure(failure: Failure, context: CopyContext): WriteFailu
     return { kind: "failed", message: UNKNOWN_OUTCOME, unknown: true };
   }
 
-  if (failure.error.error === "gh_timeout") {
+  if (failure.error.error === "gh_timeout" || failure.error.error === "peer_no_reply") {
     return { kind: "failed", message: UNKNOWN_OUTCOME, unknown: true };
   }
 

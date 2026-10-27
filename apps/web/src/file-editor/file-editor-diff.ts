@@ -121,6 +121,16 @@ export function compactRows(all: readonly DiffRow[], context: number): CompactRo
   return skipped > 0 ? [...out, { kind: "skip", count: skipped }] : out;
 }
 
+/* the coarse fallback can yield a million rows; mount a bounded few */
+export const MAX_SHOWN_ROWS = 2_000;
+
+export function capRows(
+  all: readonly CompactRow[],
+  max: number,
+): { shown: readonly CompactRow[]; hidden: number } {
+  return { shown: all.slice(0, max), hidden: Math.max(0, all.length - max) };
+}
+
 export function diffLines(before: string, after: string): DiffRow[] {
   const left = linesOf(before);
   const right = linesOf(after);

@@ -64,6 +64,15 @@ test("link, include, html and macro-loop commands are refused, so TeX cannot rea
   }
 });
 
+test("a huge rule or space is capped, not drawn at its asked size", () => {
+  for (const tex of ["\\rule{1000000em}{1000000em}", "\\hspace{99999pt}x", "\\kern 9999em x"]) {
+    const result = renderTex(tex, false);
+
+    assert.ok(result.kind === "ok", tex);
+    assert.ok(!JSON.stringify(result.root).match(/\d{4,}(em|pt)/), tex);
+  }
+});
+
 test("a deeply nested formula is refused fast instead of hanging", () => {
   const started = Date.now();
   const result = renderTex(`${"{".repeat(3_000)}x${"}".repeat(3_000)}`, false);

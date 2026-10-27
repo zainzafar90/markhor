@@ -1,13 +1,18 @@
+import type { RootId } from "../contract/folder-files-contract.ts";
+import { fromFolder } from "./file-link-folder.ts";
+
 /* a file in the chat folder, with an optional position */
 export type FileRef = {
+  /* absent or null: the chat folder */
+  rootId?: RootId;
   path: string;
   line: number | null;
   endLine: number | null;
   column: number | null;
 };
 
-/* paths are relative to root; built once per file list */
-export type FileIndex = { rootPrefix: string; paths: ReadonlySet<string> };
+/* paths are relative to root; folder is where typed names start */
+export type FileIndex = { rootPrefix: string; paths: ReadonlySet<string>; folder?: string };
 
 export type ScanPart = { kind: "text"; text: string } | { kind: "ref"; text: string; ref: FileRef };
 
@@ -74,8 +79,18 @@ function listedPath(raw: string, index: FileIndex): string | null {
 
   if (path.startsWith(index.rootPrefix)) {
     path = path.slice(index.rootPrefix.length);
-  } else if (path.startsWith("./")) {
-    path = path.slice(2);
+  } else {
+    path = path.startsWith("./") ? path.slice(2) : path;
+
+    if (index.folder) {
+      const climbed = fromFolder(index.folder, path);
+
+      if (climbed === null) {
+        return null;
+      }
+
+      path = climbed;
+    }
   }
 
   if (!index.paths.has(path)) {
