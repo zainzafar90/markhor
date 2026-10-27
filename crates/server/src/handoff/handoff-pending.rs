@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
-use zenro_contract::handoff::PendingSwitch;
+use zenro_contract::agent_controls::{PermissionMode, PlanMode};
+use zenro_contract::handoff::{ControlSet, PendingSwitch};
 
 use crate::op_error::OpError;
 
@@ -10,6 +11,11 @@ pub struct StoredPending {
     pub switch: PendingSwitch,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub divider: Option<String>,
+    /* set by hand since the pick; caps what a later pick restores */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen_mode: Option<PermissionMode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen_plan: Option<PlanMode>,
 }
 
 impl StoredPending {
@@ -17,7 +23,27 @@ impl StoredPending {
         Self {
             switch,
             divider: None,
+            chosen_mode: None,
+            chosen_plan: None,
         }
+    }
+
+    /* the controls the last turn ran with, under what the person lowered since */
+    pub fn baseline_controls(&self) -> ControlSet {
+        let mut controls = self.switch.from_controls.clone();
+
+        if let Some(chosen) = self
+            .chosen_mode
+            .filter(|mode| mode.rank() < controls.permission_mode.rank())
+        {
+            controls.permission_mode = chosen;
+        }
+
+        if self.chosen_plan == Some(PlanMode::On) {
+            controls.plan = PlanMode::On;
+        }
+
+        controls
     }
 }
 

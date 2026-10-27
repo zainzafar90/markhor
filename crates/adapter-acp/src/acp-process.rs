@@ -2,7 +2,7 @@ use std::io;
 use std::process::ExitStatus;
 use std::time::Duration;
 
-use crate::acp_exit::leader_exited;
+use crate::acp_exit::{leader_exited, peek_exit};
 use tokio::process::Child;
 use tokio::time::timeout;
 
@@ -28,26 +28,9 @@ impl ProcessGroup {
         self.id.unsigned_abs()
     }
 
-    pub fn alive(&mut self) -> bool {
-        if !self.owned {
-            return false;
-        }
-
-        match self.child.try_wait() {
-            Ok(None) => true,
-            Ok(Some(status)) => {
-                /* reaped here, so the group id is free */
-                self.owned = false;
-                self.exit = Some(status);
-
-                false
-            }
-            Err(error) => {
-                tracing::warn!(%error, "cannot tell whether the agent is alive");
-
-                false
-            }
-        }
+    /* never reaps: the zombie leader keeps its group killable */
+    pub fn alive(&self) -> bool {
+        self.owned && matches!(peek_exit(self.id), Ok(false))
     }
 
     pub fn exit_status(&self) -> Option<ExitStatus> {

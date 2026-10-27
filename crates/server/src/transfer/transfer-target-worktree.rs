@@ -1,10 +1,9 @@
 use std::path::Path;
 
 use zenro_contract::ids::ConversationId;
-use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer_steps::FolderFacts;
 
-use crate::git::command::{PUBLISH_STEP, Tool, run, run_ok};
+use crate::git::command::{PUBLISH_STEP, Tool, run_ok};
 use crate::git::repo::{branch_exists, current_branch};
 use crate::op_error::OpError;
 use crate::project::paths::path_text;
@@ -60,7 +59,16 @@ pub async fn make_worktree(
             run_ok(
                 Tool::Git,
                 project,
-                &["worktree", "add", "-b", &local, &text, &start],
+                &[
+                    "-c",
+                    "core.hooksPath=/dev/null",
+                    "worktree",
+                    "add",
+                    "-b",
+                    &local,
+                    &text,
+                    &start,
+                ],
                 PUBLISH_STEP,
             )
             .await?;
@@ -75,29 +83,6 @@ pub async fn make_worktree(
         path: path_text(&path)?,
         branch,
     })
-}
-
-/* all or nothing: git applies every file or none */
-pub async fn apply_patch(worktree: &Path, patch: &Path) -> Result<(), OpError> {
-    let patch = path_text(patch)?;
-    let done = run(
-        Tool::Git,
-        worktree,
-        &["apply", "--binary", "--whitespace=nowarn", &patch],
-        PUBLISH_STEP,
-    )
-    .await?;
-
-    match done.success {
-        true => Ok(()),
-        false => Err(OpError::rejected(
-            ErrorCode::MoveRefused,
-            format!(
-                "The uncommitted changes do not apply there: {}",
-                done.stderr
-            ),
-        )),
-    }
 }
 
 /* a failed move leaves no worktree and no branch behind */

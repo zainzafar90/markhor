@@ -18,7 +18,7 @@ pub async fn leader_exited(pid: libc::pid_t) {
     }
 }
 
-fn peek_exit(pid: libc::pid_t) -> io::Result<bool> {
+pub fn peek_exit(pid: libc::pid_t) -> io::Result<bool> {
     let id = libc::id_t::try_from(pid)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "pid out of range"))?;
 

@@ -4,6 +4,7 @@ use tokio::process::{ChildStdin, ChildStdout};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinSet;
 
+use crate::acp_watch::Watch;
 use crate::acp_wire::{Incoming, notification_line, parse_line, request_line, result_line};
 
 /* cap one frame; memory guard */
@@ -30,6 +31,7 @@ pub struct Conn {
     input: mpsc::Receiver<Inbound>,
     next_id: u64,
     bad_lines: u32,
+    pub watch: Watch,
     _tasks: JoinSet<()>,
 }
 
@@ -47,7 +49,15 @@ impl Conn {
             input,
             next_id: 1,
             bad_lines: 0,
+            watch: Watch::default(),
             _tasks: tasks,
+        }
+    }
+
+    /* what already arrived: a mode update must not wait for the prompt */
+    pub fn drain_notes(&mut self) {
+        while let Ok(Inbound::Msg(message)) = self.input.try_recv() {
+            self.watch.read_ahead(message);
         }
     }
 
@@ -92,6 +102,10 @@ impl Conn {
     }
 
     pub async fn recv(&mut self) -> Recv {
+        if let Some(message) = self.watch.next_ahead() {
+            return Recv::Msg(message);
+        }
+
         loop {
             match self.input.recv().await {
                 Some(Inbound::Msg(message)) => return Recv::Msg(message),

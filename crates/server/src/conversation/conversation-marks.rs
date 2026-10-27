@@ -12,6 +12,7 @@ use crate::journal::read::journal_head;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::store::schema_marks::OUTPUT_SEQ;
+use crate::transfer::moves::refuse_if_leaving;
 
 /* the same marks again journal nothing */
 pub async fn mark_conversation(
@@ -23,6 +24,11 @@ pub async fn mark_conversation(
 
     store
         .write(move |tx| {
+            /* only pins and snoozes travel */
+            if !matches!(change, MarkChange::Seen { .. }) {
+                refuse_if_leaving(tx, conversation_id)?;
+            }
+
             let at = now(tx)?;
             let (current, output_seq) = read_marks(tx, conversation_id)?;
             let facts = MarkFacts {
