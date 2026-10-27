@@ -1,10 +1,12 @@
 use jiff::Timestamp;
-use rusqlite::{Connection, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension, params};
 use zenro_contract::agent_controls::PermissionMode;
 use zenro_contract::harness::Harness;
+use zenro_contract::ids::AccountId;
 use zenro_contract::schedule_plan::ScheduleTarget;
 use zenro_contract::schedule_task::MAX_RUNS_PER_DAY;
 
+use crate::account::store::stored_account;
 use crate::command::receipt::parse_harness;
 use crate::conversation::controls::parse_mode;
 use crate::op_error::OpError;
@@ -26,22 +28,27 @@ pub fn exists(
         .is_some())
 }
 
+pub type Whose = (Harness, Option<AccountId>);
+
 pub fn chat_facts(
     conn: &Connection,
     task: &TaskRow,
     chat: &str,
-) -> Result<Option<(Harness, PermissionMode)>, OpError> {
-    let row: Option<(Option<String>, String, String)> = conn
+) -> Result<Option<(Whose, PermissionMode)>, OpError> {
+    let row: Option<(Option<String>, String, String, Option<String>)> = conn
         .query_row(
-            "SELECT archived_at, harness, permission_mode FROM conversations
+            "SELECT archived_at, harness, permission_mode, account_id FROM conversations
              WHERE conversation_id = ?1",
             [chat],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
         )
         .optional()?;
 
     match row {
-        Some((None, harness, mode)) => Ok(Some((parse_harness(&harness)?, parse_mode(&mode)?))),
+        Some((None, harness, mode, account)) => Ok(Some((
+            (parse_harness(&harness)?, stored_account(account)?),
+            parse_mode(&mode)?,
+        ))),
         _ => {
             tracing::info!(task_id = %task.task_id, "scheduled chat is gone");
 
@@ -50,14 +57,21 @@ pub fn chat_facts(
     }
 }
 
-pub fn last_ended_signed_out(conn: &Connection, harness: Harness) -> Result<bool, OpError> {
+pub fn last_ended_signed_out(
+    conn: &Connection,
+    (harness, account): Whose,
+) -> Result<bool, OpError> {
     let reason: Option<Option<String>> = conn
         .query_row(
             "SELECT json_extract(envelope, '$.data.reason') FROM journal WHERE seq =
                 (SELECT MAX(j.seq) FROM journal j
                  JOIN conversations c ON c.conversation_id = j.conversation_id
-                 WHERE j.type = 'run.ended' AND c.harness = ?1)",
-            [harness.as_str()],
+                 WHERE j.type = 'run.ended' AND c.harness = ?1
+                   AND COALESCE(c.account_id, '') = ?2)",
+            params![
+                harness.as_str(),
+                account.map(|id| id.to_string()).unwrap_or_default()
+            ],
             |row| row.get(0),
         )
         .optional()?;
@@ -68,11 +82,11 @@ pub fn last_ended_signed_out(conn: &Connection, harness: Harness) -> Result<bool
 /* a reset window no longer counts */
 pub fn limit_nearly_used(
     conn: &Connection,
-    harness: Harness,
+    whose: Whose,
     percent: u32,
     now: i64,
 ) -> Result<bool, OpError> {
-    let Some(limits) = stored_limits(conn, (harness, None))? else {
+    let Some(limits) = stored_limits(conn, whose)? else {
         return Ok(false);
     };
     let threshold = f64::from(percent) / 100.0;

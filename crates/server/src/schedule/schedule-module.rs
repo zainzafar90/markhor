@@ -38,6 +38,9 @@ pub mod timer;
 pub mod verdict;
 
 #[cfg(test)]
+#[path = "schedule-guard-account-tests.rs"]
+mod guard_account_tests;
+#[cfg(test)]
 #[path = "schedule-history-tests.rs"]
 mod history_tests;
 #[cfg(test)]
