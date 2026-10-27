@@ -82,24 +82,29 @@ pub fn record_seen(conn: &Connection, chat: ConversationId) -> Result<(), OpErro
     Ok(())
 }
 
-/* a late run: its own agent saw up to its prompt, not the turns after it */
+/* a late run: its own session saw up to its prompt, not the turns after it;
+a fresh session of the same agent is another session and stays put */
 pub fn record_seen_through(
     conn: &Connection,
     chat: ConversationId,
-    key: &AgentKey,
+    (key, sessions): (&AgentKey, &[String]),
     ordinal: i64,
 ) -> Result<(), OpError> {
-    conn.execute(
-        "UPDATE chat_sessions SET last_ordinal = MAX(last_ordinal, ?2)
-         WHERE conversation_id = ?1 AND harness = ?3 AND acp_agent = ?4 AND account_id = ?5",
-        params![
-            chat.to_string(),
-            ordinal,
-            key.harness.as_str(),
-            key.acp_column(),
-            key.account_column()
-        ],
-    )?;
+    for session in sessions {
+        conn.execute(
+            "UPDATE chat_sessions SET last_ordinal = MAX(last_ordinal, ?2)
+             WHERE conversation_id = ?1 AND harness = ?3 AND acp_agent = ?4
+               AND account_id = ?5 AND native_session_id = ?6",
+            params![
+                chat.to_string(),
+                ordinal,
+                key.harness.as_str(),
+                key.acp_column(),
+                key.account_column(),
+                session
+            ],
+        )?;
+    }
 
     Ok(())
 }
