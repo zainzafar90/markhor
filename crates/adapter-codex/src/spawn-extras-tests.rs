@@ -80,12 +80,16 @@ fn with_tools_on_the_url_is_in_argv_and_the_token_only_in_the_environment() {
 }
 
 #[test]
-fn with_tools_on_codex_is_told_to_keep_the_token_out_of_the_commands_it_runs() {
+fn with_tools_on_commands_get_an_empty_token_and_the_users_own_policy_is_left_alone() {
     let on = app_server_argv(app_server_args(Subagents::On), &spawn(None, true));
     let off = app_server_argv(app_server_args(Subagents::On), &spawn(None, false));
-    let rule = "shell_environment_policy.exclude=[\"ZENRO_MCP_TOKEN\"]".to_owned();
+    let leaf = "shell_environment_policy.set.ZENRO_MCP_TOKEN=\"\"".to_owned();
+    let policy: Vec<&String> = on
+        .iter()
+        .filter(|arg| arg.starts_with("shell_environment_policy"))
+        .collect();
 
-    assert!(on.contains(&rule), "{on:?}");
+    assert_eq!(policy, [&leaf]);
     assert!(
         !off.iter()
             .any(|arg| arg.contains("shell_environment_policy"))

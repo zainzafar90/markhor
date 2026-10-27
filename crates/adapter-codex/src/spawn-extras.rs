@@ -17,9 +17,9 @@ pub fn app_server_argv(base: &[&str], spawn: &TurnSpawn) -> Vec<String> {
             format!("mcp_servers.{MCP_SERVER_NAME}.url=\"{}\"", attach.url),
             "-c".to_owned(),
             format!("mcp_servers.{MCP_SERVER_NAME}.bearer_token_env_var=\"{MCP_TOKEN_ENV}\""),
-            /* codex keeps this var for itself; the commands it runs never get it */
+            /* one leaf keeps the user's policy; set also beats a snapshot */
             "-c".to_owned(),
-            format!("shell_environment_policy.exclude=[\"{MCP_TOKEN_ENV}\"]"),
+            format!("shell_environment_policy.set.{MCP_TOKEN_ENV}=\"\""),
         ]);
     }
 
