@@ -45,7 +45,7 @@ pub fn find_entry(
     .transpose()
 }
 
-/* the chat's current agent now holds this session */
+/* the current agent holds this session; what it saw waits for delivery */
 pub fn record_started(
     conn: &Connection,
     chat: ConversationId,
@@ -55,11 +55,12 @@ pub fn record_started(
         "INSERT INTO chat_sessions (conversation_id, harness, acp_agent, account_id,
              native_session_id, last_ordinal, stale)
          SELECT conversation_id, harness, COALESCE(acp_agent, ''), COALESCE(account_id, ''), ?2,
-             next_ordinal - 1, 0
+             0, 0
          FROM conversations WHERE conversation_id = ?1
          ON CONFLICT (conversation_id, harness, acp_agent, account_id) DO UPDATE SET
-             native_session_id = excluded.native_session_id,
-             last_ordinal = excluded.last_ordinal, stale = 0",
+             last_ordinal = CASE WHEN chat_sessions.native_session_id = excluded.native_session_id
+                 THEN chat_sessions.last_ordinal ELSE 0 END,
+             native_session_id = excluded.native_session_id, stale = 0",
         params![chat.to_string(), session.0],
     )?;
 

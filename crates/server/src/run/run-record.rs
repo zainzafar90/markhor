@@ -7,7 +7,7 @@ use zenro_contract::run_end::EndReason;
 
 use crate::approval::expire::expire_run_approvals;
 use crate::command::status::set_status;
-use crate::handoff::start::{on_run_settled, on_run_started};
+use crate::handoff::start::{on_run_settled, on_run_started, run_delivered};
 use crate::history::block_write::{BlockRow, append_block_text, insert_block, move_block_to_end};
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
@@ -144,6 +144,14 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
     clear_process(conn, scope.run_id)?;
     settle_missed_steers(conn, scope, &at, &outcome)?;
 
+    let completed = matches!(
+        &outcome,
+        RunOutcome::Ended {
+            status: RunEndStatus::Completed,
+            ..
+        }
+    );
+
     match outcome {
         RunOutcome::Ended {
             status,
@@ -191,5 +199,7 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
         }
     }
 
-    on_run_settled(conn, scope.conversation_id)
+    let delivered = run_delivered(conn, scope.run_id, completed)?;
+
+    on_run_settled(conn, scope.conversation_id, delivered)
 }

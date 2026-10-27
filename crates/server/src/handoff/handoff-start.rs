@@ -1,23 +1,18 @@
 use rusqlite::{Connection, params};
-use zenro_contract::ids::{ConversationId, NativeSessionId};
+use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
 
 use crate::handoff::sessions::{record_seen, record_started};
 use crate::op_error::OpError;
 
-/* the agent reported its session: it is the chat's, and the pick is spent */
+/* the agent reported its session: it is the chat's, but holds nothing yet */
 pub fn on_run_started(
     conn: &Connection,
     chat: ConversationId,
     session: &NativeSessionId,
 ) -> Result<(), OpError> {
     abandon_cut_owner(conn, chat)?;
-    record_started(conn, chat, session)?;
-    conn.execute(
-        "UPDATE conversations SET pending_switch = NULL WHERE conversation_id = ?1",
-        params![chat.to_string()],
-    )?;
 
-    Ok(())
+    record_started(conn, chat, session)
 }
 
 /* an unspent cut left the old agent's session holding rewound turns */
@@ -38,7 +33,35 @@ fn abandon_cut_owner(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
     Ok(())
 }
 
-/* a finished run: the agent has seen every turn so far */
-pub fn on_run_settled(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
-    record_seen(conn, chat)
+/* the agent answered, so it received the prompt and any brief with it */
+pub fn run_delivered(conn: &Connection, run: RunId, completed: bool) -> Result<bool, OpError> {
+    if completed {
+        return Ok(true);
+    }
+
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM blocks WHERE run_id = ?1 AND kind IN
+            ('assistant_text', 'reasoning', 'tool', 'approval', 'question'))",
+        params![run.to_string()],
+        |row| row.get(0),
+    )?)
+}
+
+/* a delivered run: the agent has seen every turn so far, and the pick is spent */
+pub fn on_run_settled(
+    conn: &Connection,
+    chat: ConversationId,
+    delivered: bool,
+) -> Result<(), OpError> {
+    if !delivered {
+        return Ok(());
+    }
+
+    record_seen(conn, chat)?;
+    conn.execute(
+        "UPDATE conversations SET pending_switch = NULL WHERE conversation_id = ?1",
+        params![chat.to_string()],
+    )?;
+
+    Ok(())
 }
