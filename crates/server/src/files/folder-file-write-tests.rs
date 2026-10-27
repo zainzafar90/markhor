@@ -1,3 +1,4 @@
+use crate::files::write_fd::real_tempdir;
 use std::ffi::OsStr;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
@@ -29,8 +30,8 @@ fn names(dir: &Path) -> Vec<String> {
 
 #[test]
 fn a_folder_swapped_for_a_link_after_it_was_opened_cannot_redirect_the_write() {
-    let outside = tempfile::tempdir().unwrap();
-    let root = tempfile::tempdir().unwrap();
+    let outside = real_tempdir();
+    let root = real_tempdir();
 
     std::fs::create_dir(root.path().join("sub")).unwrap();
 
@@ -49,7 +50,7 @@ fn a_folder_swapped_for_a_link_after_it_was_opened_cannot_redirect_the_write() {
 
 #[test]
 fn the_mode_of_the_replaced_file_is_kept() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     for mode in [0o755, 0o640, 0o444] {
         let file = root.path().join(format!("m{mode:o}"));
@@ -72,7 +73,7 @@ fn the_mode_of_the_replaced_file_is_kept() {
 
 #[test]
 fn an_exact_mode_wins_over_the_replaced_file() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
     let file = root.path().join("a");
 
     std::fs::write(&file, "old").unwrap();
@@ -97,7 +98,7 @@ fn an_exact_mode_wins_over_the_replaced_file() {
 
 #[test]
 fn a_new_file_is_not_executable_unless_asked() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     put(&locate(root.path(), "n.txt", false).unwrap(), "x").unwrap();
 
@@ -111,8 +112,8 @@ fn a_new_file_is_not_executable_unless_asked() {
 
 #[test]
 fn a_final_symlink_is_replaced_and_never_followed() {
-    let outside = tempfile::tempdir().unwrap();
-    let root = tempfile::tempdir().unwrap();
+    let outside = real_tempdir();
+    let root = real_tempdir();
 
     std::fs::write(outside.path().join("secret"), "keep").unwrap();
     symlink(outside.path().join("secret"), root.path().join("link")).unwrap();
@@ -131,7 +132,7 @@ fn a_final_symlink_is_replaced_and_never_followed() {
 
 #[test]
 fn a_discarded_write_leaves_the_target_and_no_scratch() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     std::fs::write(root.path().join("a"), "old").unwrap();
 
@@ -151,7 +152,7 @@ fn a_discarded_write_leaves_the_target_and_no_scratch() {
 
 #[test]
 fn a_dropped_write_cleans_its_scratch_up() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
     let at = locate(root.path(), "a", false).unwrap();
 
     drop(Staged::file(&at, b"new", Purpose::Save, KEEP).unwrap());
@@ -161,7 +162,7 @@ fn a_dropped_write_cleans_its_scratch_up() {
 
 #[test]
 fn scratch_sits_beside_the_target_until_the_rename() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
     let at = locate(root.path(), "a", false).unwrap();
     let staged = Staged::file(&at, b"new", Purpose::Save, KEEP).unwrap();
 
@@ -175,7 +176,7 @@ fn scratch_sits_beside_the_target_until_the_rename() {
 
 #[test]
 fn a_symlink_can_be_staged_and_replaces_the_target() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
     let at = locate(root.path(), "l", false).unwrap();
 
     Staged::symlink(&at, OsStr::new("elsewhere"), Purpose::Restore)

@@ -1,3 +1,4 @@
+use crate::files::write_fd::real_tempdir;
 use std::os::unix::fs::PermissionsExt;
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -55,7 +56,7 @@ fn kill_nine_mid_save_leaves_the_old_or_the_new_file_with_its_mode() {
         .ok()
         .and_then(|text| text.parse().ok())
         .unwrap_or(DEFAULT_TRIES);
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let target = dir.path().join("target.txt");
     let (old, new) = (version(b'A'), version(b'B'));
     let mut torn = 0;
