@@ -75,26 +75,39 @@ pub struct Paths {
     pub patch: PathBuf,
 }
 
-/* reads only; the folder lock keeps git actions out while the patch builds */
+/* reads only; the folder lock keeps git actions and an undo out while the chat is read */
 pub async fn plan_source(
     app: &App,
     chat: ConversationId,
     own: Option<TransferId>,
     paths: &Paths,
 ) -> Result<Planned, OpError> {
-    let read = app
+    let first = app
         .store
         .read(move |conn| read_chat(conn, chat, own))
         .await?;
+    let held = match &first.project_name {
+        Some(_) => Some(
+            app.folder_locks
+                .acquire_or_busy(&first.cwd, FOLDER_WAIT)
+                .await?,
+        ),
+        None => None,
+    };
+    /* read again under the lock: an undo that held it has finished */
+    let read = match held {
+        Some(_) => {
+            app.store
+                .read(move |conn| read_chat(conn, chat, own))
+                .await?
+        }
+        None => first,
+    };
     let moves = counts(&read);
     let mut refusals = chat_refusals(&read, &moves);
     let folder = match &read.project_name {
         None => None,
         Some(name) => {
-            let _held = app
-                .folder_locks
-                .acquire_or_busy(&read.cwd, FOLDER_WAIT)
-                .await?;
             let request = FolderRequest {
                 cwd: Path::new(&read.cwd),
                 project_name: name.clone(),

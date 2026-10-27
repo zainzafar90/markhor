@@ -20,6 +20,7 @@ pub enum Point {
     MidRestore,
     AfterRestore,
     AfterUndoHold,
+    AfterUndoCheck,
     AfterPatchSeal,
     AfterScheduleClaim,
     AfterTransferBegin,
