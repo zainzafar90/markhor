@@ -50,7 +50,7 @@ export async function pinnedThroughShorterWindow(
   height: number,
 ): Promise<number> {
   await page.evaluate(closePanel);
-  await page.locator(".run-working").waitFor({ state: "detached", timeout: RUN_END_TIMEOUT_MS });
+  await page.locator(".activity-line").waitFor({ state: "detached", timeout: RUN_END_TIMEOUT_MS });
   await sleep(STEP_MS);
 
   const sampling = page.evaluate(samplePaintedFrames, {

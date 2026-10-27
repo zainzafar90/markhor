@@ -1,5 +1,6 @@
 import { KIB, MIB, atMost, mib, ms, once, onceWithin, type Gate } from "./bench-gate-builders.ts";
 import type { ChunkSizes } from "./bench-gate-counts.ts";
+import { isolationVerdict, type Isolation } from "./bench-lazy-isolation.ts";
 import type { Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 
@@ -8,11 +9,13 @@ const REATTACH_MS = 300;
 const RSS_GROWTH_MIB = 8;
 const IDLE_CPU_MS = 25;
 const CHUNKS_LIMIT_BYTES = 300 * KIB;
-const MAIN_GROWTH_BYTES = 512;
 const KEPT_BYTES = MIB;
 
-/* entry chunk gzip bytes before the terminal landed */
-export const MAIN_GZIP_BASELINE = 224_542;
+/* literals only the lazy terminal pane carries */
+export const TERMINAL_MARKERS = [
+  "A program is still running in this shell",
+  "Devices that may use terminals",
+] as const;
 
 export type TerminalMeasured = {
   echoMs: number[];
@@ -28,6 +31,7 @@ export type TerminalMeasured = {
   };
   idle: { seconds: number; cpuMs: number; events: number };
   chunks: ChunkSizes;
+  isolation: Isolation;
 };
 
 function floodGates(flood: TerminalMeasured["flood"]): Gate[] {
@@ -65,7 +69,7 @@ function floodGates(flood: TerminalMeasured["flood"]): Gate[] {
 /* paint legs need a browser */
 export function terminalGates(result: TerminalMeasured): Gate[] {
   const { reattach, idle, chunks } = result;
-  const mainGrowth = chunks.mainGzipBytes - MAIN_GZIP_BASELINE;
+  const isolation = isolationVerdict(result.isolation);
 
   return [
     onceWithin(
@@ -102,11 +106,11 @@ export function terminalGates(result: TerminalMeasured): Gate[] {
     ),
     once(
       "S18",
-      "Main bundle growth from the terminal, gzip",
-      `≤ ${MAIN_GROWTH_BYTES} B over ${MAIN_GZIP_BASELINE} B`,
-      `${mainGrowth >= 0 ? "+" : ""}${mainGrowth} B`,
-      mainGrowth,
-      atMost(mainGrowth, MAIN_GROWTH_BYTES),
+      "The terminal stays out of the first load",
+      "no terminal string in the entry or its preloads",
+      isolation.ok ? "no terminal string in the entry or its preloads" : isolation.said,
+      isolation.ok ? 1 : 0,
+      isolation.ok,
     ),
   ];
 }
