@@ -33,9 +33,9 @@ const ANSWER: ApiResult<ChatFindResults> = {
 
 test("loaded rows are counted once, when the request leaves, not on each keystroke", async () => {
   const blocks = createBlockIndex();
-  let release: (answer: ApiResult<ChatFindResults>) => void = () => {};
+  const answers = Promise.withResolvers<ApiResult<ChatFindResults>>();
   const find = createFindStore("chat", blocks, {
-    api: { findInChat: () => new Promise((resolve) => (release = resolve)) },
+    api: { findInChat: () => answers.promise },
     onUnauthorized: () => assert.fail("unexpected 401"),
     retryMs: 0,
     debounceMs: 5,
@@ -50,7 +50,7 @@ test("loaded rows are counted once, when the request leaves, not on each keystro
   await new Promise((resolve) => setTimeout(resolve, 30));
   assert.deepEqual(find.view().status, { kind: "searching", loaded: 3 });
 
-  release(ANSWER);
+  answers.resolve(ANSWER);
   await new Promise((resolve) => setTimeout(resolve, 10));
   assert.equal(find.view().status.kind, "ready");
   find.dispose();

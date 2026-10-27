@@ -14,12 +14,12 @@ import { clipQuery, findWords, phrasePattern, settleMs } from "./find-match.ts";
 import {
   firstFrom,
   indexOf,
+  NO_VIEWPORT,
   refAt,
   stepIndex,
   withLocal,
   withoutBlock,
   type MatchList,
-  type ViewportStart,
 } from "./find-matches.ts";
 import {
   CLOSED,
@@ -45,7 +45,7 @@ export function createFindStore(
   let token = 0;
   let recountQueued = false;
   let stopBlocks: (() => void) | null = null;
-  let viewportStart = (): ViewportStart | null => null;
+  let viewportStart = NO_VIEWPORT;
   const requests = createFindRequest(options, conversationId, (outcome) => {
     settle(serverOf(outcome), statusOf(outcome));
   });
