@@ -26,8 +26,8 @@ fn plain_mode(text: &[u8]) -> bool {
     parsed.is_some_and(|mode| !matches!(mode & KIND_MASK, SYMLINK | GITLINK))
 }
 
-fn declared_size(line: &[u8], prefix: &[u8]) -> Option<u64> {
-    let digits = line.strip_prefix(prefix)?;
+fn literal_size(line: &[u8]) -> Option<u64> {
+    let digits = line.strip_prefix(b"literal ")?;
 
     std::str::from_utf8(digits).ok()?.trim_end().parse().ok()
 }
@@ -53,9 +53,14 @@ pub fn scan_patch(patch: &[u8]) -> Result<(), OpError> {
             ));
         }
 
-        let size = declared_size(line, b"literal ").or_else(|| declared_size(line, b"delta "));
+        /* a delta's result size hides inside its deflated stream */
+        if line.starts_with(b"delta ") {
+            return Err(refused(
+                "A changed binary file travels as a delta there; commit it first",
+            ));
+        }
 
-        expanded = expanded.saturating_add(size.unwrap_or(0));
+        expanded = expanded.saturating_add(literal_size(line).unwrap_or(0));
     }
 
     match expanded > MAX_EXPANDED_BYTES {
