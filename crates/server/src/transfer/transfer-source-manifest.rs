@@ -6,6 +6,7 @@ use zenro_contract::attachment::AttachmentRef;
 use zenro_contract::ids::{AttachmentId, CommandId, ConversationId};
 use zenro_contract::transfer_manifest::{MovedAttachment, MovedQueued, MovedSnooze, MovedTodo};
 
+use crate::attachment::link::linked_claimed_by;
 use crate::attachment::row::claimed_by;
 use crate::command::receipt::parse_uuid;
 use crate::history::block_user::stored_attachments;
@@ -39,7 +40,11 @@ fn queued_messages(conn: &Connection, chat: &str) -> Result<Vec<MovedQueued>, Op
 
     for row in rows {
         let (command_id, text, model) = row?;
-        let claimed = claimed_by(conn, CommandId(parse_uuid(&command_id)?))?;
+        let command = CommandId(parse_uuid(&command_id)?);
+        let mut claimed = claimed_by(conn, command)?;
+
+        claimed.extend(linked_claimed_by(conn, command)?);
+
         let images_as_files = claimed.iter().any(|row| row.as_file);
         let attachments = claimed.into_iter().map(|row| row.reference).collect();
 
@@ -82,8 +87,40 @@ fn referenced(
     Ok(refs)
 }
 
+/* the command that sent it here, and its thumbnail; a fan-out file is linked, not owned */
+fn sent_here(
+    conn: &Connection,
+    chat: &str,
+    id: AttachmentId,
+) -> Result<Option<(String, Option<Vec<u8>>)>, OpError> {
+    let owned = conn
+        .query_row(
+            "SELECT command_id, thumbnail FROM attachments
+             WHERE attachment_id = ?1 AND conversation_id = ?2 AND state = 'claimed'
+               AND command_id IS NOT NULL",
+            params![id.to_string(), chat],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+
+    if owned.is_some() {
+        return Ok(owned);
+    }
+
+    Ok(conn
+        .query_row(
+            "SELECT l.command_id, a.thumbnail FROM attachment_links l
+             JOIN attachments a ON a.attachment_id = l.attachment_id
+             WHERE l.attachment_id = ?1 AND l.conversation_id = ?2 AND l.command_id IS NOT NULL",
+            params![id.to_string(), chat],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?)
+}
+
 fn moved_attachments(
     conn: &Connection,
+    chat: &str,
     refs: Vec<AttachmentRef>,
 ) -> Result<Vec<MovedAttachment>, OpError> {
     let unique: BTreeMap<AttachmentId, AttachmentRef> = refs
@@ -93,15 +130,7 @@ fn moved_attachments(
     let mut moved = Vec::new();
 
     for (id, reference) in unique {
-        let stored: Option<(Option<String>, Option<Vec<u8>>)> = conn
-            .query_row(
-                "SELECT command_id, thumbnail FROM attachments
-                 WHERE attachment_id = ?1 AND state = 'claimed'",
-                params![id.to_string()],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        let Some((Some(command), thumbnail)) = stored else {
+        let Some((command, thumbnail)) = sent_here(conn, chat, id)? else {
             tracing::warn!(attachment = %id, "a moved message names an attachment that is gone");
 
             continue;
@@ -149,6 +178,6 @@ pub fn read_manifest(conn: &Connection, chat: ConversationId) -> Result<Manifest
         bookmarks,
         todos,
         queued,
-        attachments: moved_attachments(conn, refs)?,
+        attachments: moved_attachments(conn, &id, refs)?,
     })
 }
