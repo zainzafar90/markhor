@@ -67,6 +67,8 @@ export function useComposerSteer(input: {
   staged: number;
   /* the server stored this text */
   onStored(text: string): void;
+  /* an earlier saved steer ended unsent: its text must not vanish */
+  onRestore(text: string): void;
 }): ComposerSteer {
   const session = useAppSession();
   const { environment, connection } = useSyncSnapshot();
@@ -105,6 +107,7 @@ export function useComposerSteer(input: {
         api: session.api,
         clock: steerClock,
         storage: session.storage,
+        restore: input.onRestore,
         onUnauthorized: session.reportUnauthorized,
       },
       serverId,
