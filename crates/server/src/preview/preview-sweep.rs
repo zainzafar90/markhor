@@ -9,8 +9,7 @@ use crate::preview::registry::{Previews, retire};
 use crate::preview::registry_types::Entry;
 use crate::preview::scan_parse::SocketRow;
 use crate::preview::slot::SlotShared;
-use crate::preview::sweep_ports::{holds, listening_of};
-use crate::process::marker::read_start_marker;
+use crate::preview::sweep_ports::{holds, listening_of, still_running};
 
 pub const SWEEP_EVERY: Duration = Duration::from_secs(2);
 
@@ -178,24 +177,6 @@ fn cut_sessions(shared: &SlotShared, devices: Option<&HashSet<String>>) {
 
         if cut > 0 {
             tracing::info!(slot = shared.index, cut, "revoked device cut from preview");
-        }
-    }
-}
-
-/* a reused pid is not the same process */
-async fn still_running(pid: u32, started: &str) -> bool {
-    let read = tokio::task::spawn_blocking(move || read_start_marker(pid)).await;
-
-    match read {
-        Ok(Ok(Some(marker))) => marker == started,
-        Ok(Ok(None)) => false,
-        Ok(Err(error)) => {
-            tracing::warn!(%error, "cannot check the preview process; treating it as ended");
-            false
-        }
-        Err(error) => {
-            tracing::warn!(%error, "the process check stopped; treating it as ended");
-            false
         }
     }
 }
