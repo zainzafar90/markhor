@@ -89,3 +89,20 @@ test("a new key before the pause ends discards the pending count", async () => {
   assert.deepEqual(find.view().status, { kind: "searching", loaded: 2 });
   find.dispose();
 });
+
+test("one letter is not counted ahead of the server", async () => {
+  const blocks = createBlockIndex();
+  const find = createFindStore("chat", blocks, {
+    api: { findInChat: () => new Promise(() => {}) },
+    onUnauthorized: () => assert.fail("unexpected 401"),
+    retryMs: 0,
+    debounceMs: 120,
+  });
+
+  blocks.replaceAll([reply(100, "queue and queue")]);
+  find.open();
+  find.setQuery("q");
+  await wait(60);
+  assert.deepEqual(find.view().status, { kind: "searching", loaded: 0 });
+  find.dispose();
+});

@@ -10,8 +10,12 @@ const SEPARATORS = /[^\p{Alphabetic}\p{N}]+/u;
 export type MatchSpan = { start: number; end: number };
 
 /* one letter matches nearly everything; wait for more */
+export function isBroad(query: string): boolean {
+  return [...query.trim()].length === 1;
+}
+
 export function settleMs(query: string, debounceMs: number): number {
-  return [...query.trim()].length === 1 ? debounceMs * 4 : debounceMs;
+  return isBroad(query) ? debounceMs * 4 : debounceMs;
 }
 
 /* a longer paste is cut, and the bar says so */
