@@ -22,6 +22,7 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
   let frame = 0;
   const centring = createFindCentering();
   let watching = false;
+  let stepToken: number | null = null;
   const cache: RowCache = new WeakMap();
   const observer = new MutationObserver((records) => {
     let relevant = false;
@@ -83,7 +84,11 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
     const target = find.target();
     const { open } = find.view();
 
-    centring.sync(open ? (target?.token ?? null) : null);
+    const token = open ? (target?.token ?? null) : null;
+    const stepped = token !== null && token !== stepToken;
+
+    stepToken = token;
+    centring.sync(token);
 
     if (open !== watching) {
       watching = open;
@@ -93,6 +98,13 @@ function watchFind({ find, store, viewport, canvas, virtualizer }: Painted): () 
       } else {
         observer.disconnect();
       }
+    }
+
+    if (stepped) {
+      /* a step paints in the key's own frame, not the next */
+      cancelAnimationFrame(frame);
+      paint();
+      return;
     }
 
     schedule();
