@@ -7,7 +7,6 @@ use zenro_contract::agent_controls::TurnControls;
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, NativeSessionId, RunId};
-use zenro_contract::session_cut::StoredCut;
 
 use crate::account::spawn::config_dir;
 use crate::account::store::stored_account;
@@ -18,6 +17,7 @@ use crate::conversation::create::DEFAULT_MODEL;
 use crate::conversation::settings::parse_subagents;
 use crate::journal::append::now;
 use crate::op_error::OpError;
+use crate::queue::claim_session::{UNBOUNDED_FORK, is_unbounded, session_for};
 use crate::queue::ready::READY;
 use crate::schedule::guards::scheduled_over_cap;
 
@@ -113,6 +113,7 @@ pub fn claim_next(
     let refusal = scheduled_over_cap(conn, &command_id, harness_kind, controls.permission_mode)?
         .then_some("A scheduled run does not start in full access; set the chat back first.");
     let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut)?;
+    let refusal = refusal.or_else(|| is_unbounded(cut.as_ref()).then_some(UNBOUNDED_FORK));
     let config_dir = config_dir(conn, stored_account(account.clone())?)?;
 
     let claimed = conn.execute(
@@ -167,31 +168,6 @@ fn parse_controls([mode, plan, effort]: [String; 3]) -> Result<TurnControls, OpE
         permission_mode: parse_mode(&mode)?,
         plan: parse_plan(&plan)?,
         effort: effort_arg(effort),
-    })
-}
-
-/* a stored cut decides the session: a fresh start, or a fork of the old one */
-fn session_for(
-    generated: String,
-    reported: Option<String>,
-    stored_cut: Option<String>,
-) -> Result<(String, bool, Option<SessionCut>), OpError> {
-    let cut: Option<StoredCut> = stored_cut
-        .as_deref()
-        .map(serde_json::from_str)
-        .transpose()?;
-
-    Ok(match cut {
-        Some(StoredCut::Fresh { new_session_id }) => (new_session_id.0, false, None),
-        Some(StoredCut::Fork {
-            source_session_id,
-            cut,
-        }) => (source_session_id.0, true, Some(cut)),
-        None => (
-            reported.clone().unwrap_or(generated),
-            reported.is_some(),
-            None,
-        ),
     })
 }
 

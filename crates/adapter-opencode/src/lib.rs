@@ -16,6 +16,8 @@ mod drive_quiet;
 mod drive_step;
 mod ending;
 mod failure;
+#[path = "fork-boundary.rs"]
+mod fork_boundary;
 mod form;
 mod form_answer;
 mod form_drive;
