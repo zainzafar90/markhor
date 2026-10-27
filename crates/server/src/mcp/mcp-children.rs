@@ -1,7 +1,10 @@
 use rusqlite::{Connection, OptionalExtension, params};
+use zenro_contract::agent_controls::PermissionMode;
 use zenro_contract::ids::ConversationId;
 
 use crate::command::receipt::parse_uuid;
+use crate::conversation::controls::parse_mode;
+use crate::mcp::child_mode::check_message;
 use crate::op_error::OpError;
 
 pub const MAX_LIVE_CHILDREN: u32 = 4;
@@ -45,6 +48,30 @@ pub fn require_own_child(
         Some(owner) if owner == parent => Ok(()),
         _ => Err(OpError::not_found("that is not a chat you started")),
     }
+}
+
+/* the live ceiling, read in the same transaction that accepts the message */
+pub fn require_within_ceiling(
+    conn: &Connection,
+    parent: ConversationId,
+    child: ConversationId,
+) -> Result<(), OpError> {
+    let mode_of = |chat: ConversationId| -> Result<PermissionMode, OpError> {
+        let text: String = conn.query_row(
+            "SELECT permission_mode FROM conversations WHERE conversation_id = ?1",
+            [chat.to_string()],
+            |row| row.get(0),
+        )?;
+
+        parse_mode(&text)
+    };
+    let own_folder: Option<String> = conn.query_row(
+        "SELECT worktree_id FROM conversations WHERE conversation_id = ?1",
+        [child.to_string()],
+        |row| row.get(0),
+    )?;
+
+    check_message(mode_of(parent)?, mode_of(child)?, own_folder.is_none())
 }
 
 pub fn live_children(conn: &Connection, parent: ConversationId) -> Result<u32, OpError> {
