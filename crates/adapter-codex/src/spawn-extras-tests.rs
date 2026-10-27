@@ -90,6 +90,9 @@ fn with_tools_on_commands_get_an_empty_token_and_the_users_own_policy_is_left_al
         .collect();
 
     assert_eq!(policy, [&leaf]);
+    /* 0.146 writes inherited exports, token included, to a snapshot file */
+    assert!(on.contains(&"features.shell_snapshot=false".to_owned()));
+    assert!(!off.iter().any(|arg| arg.contains("shell_snapshot")));
     assert!(
         !off.iter()
             .any(|arg| arg.contains("shell_environment_policy"))

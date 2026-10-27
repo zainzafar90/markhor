@@ -20,6 +20,9 @@ pub fn app_server_argv(base: &[&str], spawn: &TurnSpawn) -> Vec<String> {
             /* one leaf keeps the user's policy; set also beats a snapshot */
             "-c".to_owned(),
             format!("shell_environment_policy.set.{MCP_TOKEN_ENV}=\"\""),
+            /* 0.146 snapshots inherited exports to a file; the token must not reach it */
+            "-c".to_owned(),
+            "features.shell_snapshot=false".to_owned(),
         ]);
     }
 
