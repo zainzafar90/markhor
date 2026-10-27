@@ -80,39 +80,14 @@ async fn a_live_process_that_no_longer_holds_the_port_stops_the_slot() {
         .await
         .unwrap();
     let cookie = rig.sign_in(&opened.slot, None, "/").await;
-
-    rig.previews.sweep().await;
-
-    let slots = rig.previews.list(rig.chat).await;
     let reply = raw(opened.slot.gateway_port, &get("/", Some(&cookie))).await;
+    let slots = rig.previews.list(rig.chat).await;
 
     child.kill().unwrap();
     child.wait().unwrap();
     assert_eq!(slots[0].state, SlotState::Stopped);
     assert_eq!(reply.status, 502);
     assert!(up.heads().is_empty());
-}
-
-#[tokio::test]
-async fn an_unreadable_listener_table_refuses_forwarding_until_it_reads_again() {
-    let up = Upstream::start(|_| ok("", "x")).await;
-    let rig = Rig::new();
-    let slot = rig.open(&up).await;
-    let cookie = rig.sign_in(&slot, None, "/").await;
-    let status = || async {
-        raw(slot.gateway_port, &get("/", Some(&cookie)))
-            .await
-            .status
-    };
-
-    rig.previews.sweep_with(|_| async { None }).await;
-
-    assert_eq!(status().await, 503);
-    assert!(up.heads().is_empty());
-
-    rig.previews.sweep().await;
-
-    assert_eq!(status().await, 200);
 }
 
 #[tokio::test]

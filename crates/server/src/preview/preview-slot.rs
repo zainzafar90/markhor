@@ -6,7 +6,8 @@ use std::time::{Duration, Instant};
 use tokio::sync::{Semaphore, watch};
 
 use crate::preview::access::SlotAccess;
-use crate::preview::gateway_client::{UpstreamClient, upstream_client};
+use crate::preview::gateway_client::UpstreamPool;
+use crate::preview::listener_check::ListenerCheck;
 
 pub const MAX_BODY: u64 = 32 * 1024 * 1024;
 
@@ -16,6 +17,8 @@ pub struct Limits {
     pub header: Duration,
     pub connect: Duration,
     pub idle: Duration,
+    /* an unused upstream connection closes after this */
+    pub pool_idle: Duration,
     pub body: u64,
 }
 
@@ -26,6 +29,7 @@ impl Default for Limits {
             header: Duration::from_secs(15),
             connect: Duration::from_secs(5),
             idle: Duration::from_secs(30 * 60),
+            pool_idle: Duration::from_secs(4),
             body: MAX_BODY,
         }
     }
@@ -37,11 +41,11 @@ pub struct SlotShared {
     pub upstream: SocketAddr,
     pub access: SlotAccess,
     pub limits: Limits,
-    pub client: UpstreamClient,
+    pub client: UpstreamPool,
     pub connections: Arc<Semaphore>,
     stopped: AtomicBool,
-    /* the sweep could not confirm who listens; nothing is forwarded until it can */
-    unverified: AtomicBool,
+    /* nothing is forwarded until the listener is confirmed */
+    pub check: ListenerCheck,
     began: Instant,
     last_ms: AtomicU64,
     active: AtomicUsize,
@@ -49,17 +53,23 @@ pub struct SlotShared {
 }
 
 impl SlotShared {
-    pub fn new(index: u8, gateway_port: u16, upstream: SocketAddr, limits: Limits) -> Arc<Self> {
+    pub fn new(
+        index: u8,
+        gateway_port: u16,
+        upstream: SocketAddr,
+        limits: Limits,
+        check: ListenerCheck,
+    ) -> Arc<Self> {
         Arc::new(Self {
             index,
             gateway_port,
             upstream,
             access: SlotAccess::default(),
             limits,
-            client: upstream_client(limits.connect),
+            client: UpstreamPool::new(limits.connect, limits.pool_idle),
             connections: Arc::new(Semaphore::new(limits.connections)),
             stopped: AtomicBool::new(false),
-            unverified: AtomicBool::new(false),
+            check,
             began: Instant::now(),
             last_ms: AtomicU64::new(0),
             active: AtomicUsize::new(0),
@@ -69,14 +79,6 @@ impl SlotShared {
 
     pub fn is_stopped(&self) -> bool {
         self.stopped.load(Ordering::Acquire)
-    }
-
-    pub fn is_unverified(&self) -> bool {
-        self.unverified.load(Ordering::Acquire)
-    }
-
-    pub fn set_unverified(&self, unverified: bool) {
-        self.unverified.store(unverified, Ordering::Release);
     }
 
     pub fn mark_stopped(&self) {
@@ -136,6 +138,7 @@ impl Drop for ActiveGuard {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::preview::listener_check::system_reader;
 
     fn shared() -> Arc<SlotShared> {
         SlotShared::new(
@@ -143,6 +146,7 @@ mod tests {
             41000,
             "127.0.0.1:5173".parse().unwrap(),
             Limits::default(),
+            ListenerCheck::new(0, String::new(), system_reader),
         )
     }
 

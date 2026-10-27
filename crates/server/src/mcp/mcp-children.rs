@@ -65,13 +65,21 @@ pub fn require_within_ceiling(
 /* the mode a claimed turn will launch with must fit the parent's mode as it is now */
 pub fn queued_breach(
     conn: &Connection,
+    parent: ConversationId,
     chat: ConversationId,
     launching: PermissionMode,
 ) -> Result<Option<String>, OpError> {
-    match started_by(conn, chat)? {
-        Some(parent) => ceiling_breach(conn, parent, chat, Some(launching)),
-        None => Ok(None),
-    }
+    ceiling_breach(conn, parent, chat, Some(launching))
+}
+
+pub fn chat_mode(conn: &Connection, chat: ConversationId) -> Result<PermissionMode, OpError> {
+    let text: String = conn.query_row(
+        "SELECT permission_mode FROM conversations WHERE conversation_id = ?1",
+        [chat.to_string()],
+        |row| row.get(0),
+    )?;
+
+    parse_mode(&text)
 }
 
 /* `launching`: the child's mode when it is already fixed, else the stored one */
@@ -81,15 +89,6 @@ fn ceiling_breach(
     child: ConversationId,
     launching: Option<PermissionMode>,
 ) -> Result<Option<String>, OpError> {
-    let mode_of = |chat: ConversationId| -> Result<PermissionMode, OpError> {
-        let text: String = conn.query_row(
-            "SELECT permission_mode FROM conversations WHERE conversation_id = ?1",
-            [chat.to_string()],
-            |row| row.get(0),
-        )?;
-
-        parse_mode(&text)
-    };
     let own_folder: Option<String> = conn.query_row(
         "SELECT worktree_id FROM conversations WHERE conversation_id = ?1",
         [child.to_string()],
@@ -98,10 +97,14 @@ fn ceiling_breach(
 
     let child_mode = match launching {
         Some(mode) => mode,
-        None => mode_of(child)?,
+        None => chat_mode(conn, child)?,
     };
 
-    Ok(breach(mode_of(parent)?, child_mode, own_folder.is_none()))
+    Ok(breach(
+        chat_mode(conn, parent)?,
+        child_mode,
+        own_folder.is_none(),
+    ))
 }
 
 pub fn live_children(conn: &Connection, parent: ConversationId) -> Result<u32, OpError> {

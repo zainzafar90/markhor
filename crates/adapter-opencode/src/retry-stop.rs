@@ -10,29 +10,36 @@ impl Driver {
     pub async fn stop_retrying(&mut self, native: Native) -> TurnEnd {
         let end = native_end(native, self.facts.interrupted);
 
-        if self.cancellation_confirmed(false).await {
-            return end;
-        }
-
-        unconfirmed(end)
+        self.confirm_or(false, end, unconfirmed).await
     }
 
     /* a stop is only Interrupted once OpenCode took it */
     pub async fn interrupted_end(&mut self) -> TurnEnd {
-        if self.cancellation_confirmed(false).await {
-            return TurnEnd::new(TurnEndStatus::Interrupted, None);
-        }
+        let interrupted = TurnEnd::new(TurnEndStatus::Interrupted, None);
 
-        unconfirmed_stop()
+        self.confirm_or(false, interrupted, unconfirmed_stop).await
     }
 
     /* a stop's end, whichever way the turn ended: Interrupted needs proof */
     pub async fn stop_confirmed(&mut self, end: TurnEnd, ended: bool) -> TurnEnd {
-        if !self.facts.interrupted || self.cancellation_confirmed(ended).await {
+        if !self.facts.interrupted {
             return end;
         }
 
-        unconfirmed_stop()
+        self.confirm_or(ended, end, unconfirmed_stop).await
+    }
+
+    /* `end` stands only once the stop is confirmed */
+    async fn confirm_or(
+        &mut self,
+        ended: bool,
+        end: TurnEnd,
+        otherwise: fn(TurnEnd) -> TurnEnd,
+    ) -> TurnEnd {
+        match self.cancellation_confirmed(ended).await {
+            true => end,
+            false => otherwise(end),
+        }
     }
 
     /* true: nothing of this turn runs natively, or OpenCode said it stopped */
@@ -64,7 +71,7 @@ impl Driver {
     }
 }
 
-fn unconfirmed_stop() -> TurnEnd {
+fn unconfirmed_stop(_: TurnEnd) -> TurnEnd {
     TurnEnd::new(
         TurnEndStatus::Unknown,
         Some("OpenCode did not confirm the stop".to_owned()),

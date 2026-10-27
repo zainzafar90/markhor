@@ -50,6 +50,8 @@ pub mod preflight;
 pub mod preview;
 #[path = "transfer-recover.rs"]
 pub mod recover;
+#[path = "transfer-refusal.rs"]
+pub mod refusal;
 #[path = "transfer-release.rs"]
 pub mod release;
 #[path = "transfer-remote.rs"]

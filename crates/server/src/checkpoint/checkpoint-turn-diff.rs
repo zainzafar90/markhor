@@ -7,7 +7,7 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::turn_diff::{TurnDiffReply, TurnSummary, TurnUntil};
 
 use crate::checkpoint::git::{Deadline, GitEnv};
-use crate::checkpoint::scratch::{LIVE_BUDGET, Scratch, expire_later};
+use crate::checkpoint::scratch::{Scratch, keep_if_within_budget};
 use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::snapshot::{CaptureFail, Taken, capture_in};
 use crate::checkpoint::store::ProjectStore;
@@ -69,11 +69,8 @@ impl Checkpoints {
         let deletions = summary.changes.iter().map(|change| change.deleted).sum();
 
         /* kept only once the list is whole; its patches read the tree */
-        if let Some(live) = live
-            && live.admit(&store, LIVE_BUDGET)
-        {
-            live.keep();
-            expire_later(&store);
+        if let Some(live) = live {
+            keep_if_within_budget(live, &store).await;
         }
 
         Ok(TurnDiffReply {

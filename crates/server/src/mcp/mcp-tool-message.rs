@@ -3,14 +3,14 @@ use serde_json::{Value, json};
 use zenro_contract::command::{CommandKind, SubmitCommand};
 use zenro_contract::ids::CommandId;
 
+use crate::command::active::active_run;
 use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::wake;
-use crate::mcp::attach::require_tools_on;
-use crate::mcp::child_turn::active_run;
 use crate::mcp::children::{require_own_child, require_within_ceiling};
 use crate::mcp::failure::McpResult;
 use crate::mcp::ids::message_id;
+use crate::mcp::scoped::write_in_scope_then;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_args::{check_key, check_text, parse_args, parse_chat};
 use crate::mcp::tool_output::ToolOutput;
@@ -46,21 +46,20 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     );
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
-    let sessions = app.mcp.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
-    let accepted = app
-        .store
-        .write_then(
-            move |tx| {
-                require_tools_on(tx, &sessions, scope)?;
-                require_own_child(tx, parent, chat)?;
-                require_within_ceiling(tx, parent, chat)?;
+    let accepted = write_in_scope_then(
+        &app.store,
+        &app.mcp,
+        scope,
+        move |tx| {
+            require_own_child(tx, parent, chat)?;
+            require_within_ceiling(tx, parent, chat)?;
 
-                accept(tx, meta, &adapters, chat, &body)
-            },
-            move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
-        )
-        .await?;
+            accept(tx, meta, &adapters, chat, &body)
+        },
+        move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
+    )
+    .await?;
 
     Ok(ToolOutput::on(
         json!({
@@ -79,31 +78,31 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
     let parent = scope.conversation_id;
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
-    let sessions = app.mcp.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
 
-    app.store
-        .write_then(
-            move |tx| {
-                require_tools_on(tx, &sessions, scope)?;
-                require_own_child(tx, parent, chat)?;
+    write_in_scope_then(
+        &app.store,
+        &app.mcp,
+        scope,
+        move |tx| {
+            require_own_child(tx, parent, chat)?;
 
-                let run = active_run(tx, chat)?
-                    .ok_or_else(|| OpError::invalid("nothing is running in that chat"))?;
-                let body = SubmitCommand {
-                    expected_run_id: Some(run),
-                    ..text_command(
-                        CommandId(uuid::Uuid::now_v7()),
-                        CommandKind::Interrupt,
-                        String::new(),
-                    )
-                };
+            let run = active_run(tx, chat)?
+                .ok_or_else(|| OpError::invalid("nothing is running in that chat"))?;
+            let body = SubmitCommand {
+                expected_run_id: Some(run),
+                ..text_command(
+                    CommandId(uuid::Uuid::now_v7()),
+                    CommandKind::Interrupt,
+                    String::new(),
+                )
+            };
 
-                accept(tx, meta, &adapters, chat, &body)
-            },
-            move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
-        )
-        .await?;
+            accept(tx, meta, &adapters, chat, &body)
+        },
+        move |accepted| wake(&accepted.wake, &scheduler, &active_runs),
+    )
+    .await?;
 
     Ok(ToolOutput::on(
         json!({ "chat_id": chat, "stopping": true }),

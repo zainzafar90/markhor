@@ -44,7 +44,7 @@ pub fn replay_run_event(conn: &Connection, row: &EventRow, event: Event) -> Resu
             set_command(conn, row, ended_status(status), None)?;
             end_block(conn, row, status, error, reason)?;
 
-            let delivered = run_delivered(conn, row.run()?, row.command()?)?;
+            let delivered = run_delivered(conn, row.conversation_id, row.run()?, row.command()?)?;
 
             on_run_settled(conn, row.conversation_id, row.run()?, delivered)
         }

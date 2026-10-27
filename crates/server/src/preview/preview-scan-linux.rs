@@ -3,37 +3,37 @@ use std::fs;
 use std::net::IpAddr;
 use std::os::unix::fs::MetadataExt;
 
-use crate::preview::scan_parse::{SocketRow, proc_net_row, table_text};
+use tokio::sync::OwnedSemaphorePermit;
+
+use crate::preview::scan_parse::{SocketRow, proc_net_row, required_table_text, table_text};
 use crate::preview::scan_table::{Process, Table};
 use crate::process::marker::read_start_marker;
 
 fn listening_inodes() -> Result<HashMap<String, (u16, Vec<IpAddr>)>, String> {
     let mut found = HashMap::new();
-    let mut tables = 0;
+    let v4 = required_table_text("/proc/net/tcp", fs::read_to_string("/proc/net/tcp"))?;
 
-    for (file, ipv6) in [("/proc/net/tcp", false), ("/proc/net/tcp6", true)] {
-        let Some(text) = table_text(file, fs::read_to_string(file))? else {
-            continue;
-        };
+    add_listeners(&mut found, &v4, false);
 
-        tables += 1;
-
-        for line in text.lines().skip(1) {
-            let columns: Vec<&str> = line.split_whitespace().collect();
-
-            if columns.len() <= 9 || columns[3] != "0A" {
-                continue;
-            }
-
-            if let Some(row) = proc_net_row(columns[1], ipv6) {
-                found.insert(columns[9].to_owned(), row);
-            }
-        }
+    /* only a kernel without IPv6 lacks this one */
+    if let Some(v6) = table_text("/proc/net/tcp6", fs::read_to_string("/proc/net/tcp6"))? {
+        add_listeners(&mut found, &v6, true);
     }
 
-    match tables {
-        0 => Err("cannot read /proc/net/tcp".to_owned()),
-        _ => Ok(found),
+    Ok(found)
+}
+
+fn add_listeners(found: &mut HashMap<String, (u16, Vec<IpAddr>)>, text: &str, ipv6: bool) {
+    for line in text.lines().skip(1) {
+        let columns: Vec<&str> = line.split_whitespace().collect();
+
+        if columns.len() <= 9 || columns[3] != "0A" {
+            continue;
+        }
+
+        if let Some(row) = proc_net_row(columns[1], ipv6) {
+            found.insert(columns[9].to_owned(), row);
+        }
     }
 }
 
@@ -148,12 +148,19 @@ fn read_listening_blocking(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
         .collect())
 }
 
-pub async fn read_listening(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+pub async fn read_listening(
+    pids: &[u32],
+    scan: OwnedSemaphorePermit,
+) -> Result<Vec<SocketRow>, String> {
     let pids = pids.to_vec();
 
-    tokio::task::spawn_blocking(move || read_listening_blocking(&pids))
-        .await
-        .map_err(|error| format!("the socket scan stopped: {error}"))?
+    tokio::task::spawn_blocking(move || {
+        let _scan = scan;
+
+        read_listening_blocking(&pids)
+    })
+    .await
+    .map_err(|error| format!("the socket scan stopped: {error}"))?
 }
 
 pub fn read_environment(pid: u32) -> Option<Vec<u8>> {

@@ -10,6 +10,7 @@ use zenro_contract::ids::{CommandId, ConversationId};
 
 use crate::support::client::{Client, HttpReply};
 use crate::support::flow::{create_conversation, page, send_new, wait_status};
+use crate::support::recovery::database;
 use crate::support::rewind::shown;
 use crate::support::server::TestServer;
 
@@ -142,4 +143,21 @@ pub async fn handoff_flow(client: &Client) {
     say(client, chat, "first").await;
     assert_eq!(pick_fresh(client, chat, "fake").await.status, 200);
     say(client, chat, "second").await;
+}
+
+/* the stopped server's runs matching `unknown` go back to unknown, then it starts again */
+pub fn restart_unknown(dir: &Path, agents: &Agents, unknown: &str, unseen: &str) -> TestServer {
+    let db = database(dir);
+
+    db.execute(unknown, []).unwrap();
+    db.execute(unseen, []).unwrap();
+
+    TestServer::start_harnesses(
+        dir,
+        vec![
+            (Harness::Claude, agents.claude.clone()),
+            (Harness::Codex, agents.codex.clone()),
+            (Harness::Opencode, agents.opencode.clone()),
+        ],
+    )
 }
