@@ -121,11 +121,12 @@ fn touched(conn: &Connection, since: Seq, chats: [ConversationId; 2]) -> Result<
 
 async fn look(app: &App, scope: McpScope, chat: ConversationId) -> McpResult<ChildTurn> {
     let parent = scope.conversation_id;
+    let sessions = app.mcp.clone();
 
     Ok(app
         .store
         .read(move |conn| {
-            require_tools_on(conn, scope)?;
+            require_tools_on(conn, &sessions, scope)?;
             require_own_child(conn, parent, chat)?;
 
             child_turn(conn, chat)

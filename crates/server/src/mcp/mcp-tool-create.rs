@@ -19,6 +19,7 @@ use crate::mcp::tool_output::ToolOutput;
 use crate::op_error::OpError;
 use crate::scripts::process::ScriptJob;
 use crate::server_app::App;
+use crate::worktree::discard::discard_worktree;
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -127,15 +128,25 @@ async fn start(
             ))
         })?;
 
+    /* this call may have waited its turn across a switch-off: ask before making anything */
+    let sessions = app.mcp.clone();
+    let early = sessions.clone();
+
+    app.store
+        .read(move |conn| require_tools_on(conn, &early, scope))
+        .await?;
+
     let added = prepare(request, ids, fresh).await?;
     let (meta, adapters) = (app.store.meta(), app.submit.adapters.clone());
     let (data_dir, request) = (app.data_dir.clone(), request.clone());
+    let leftover = added.clone();
+    let project_folder = std::path::PathBuf::from(&fresh.project.path);
 
     let made = app
         .store
         .write(move |tx| {
             /* prepare took time: tools and the parent may have changed since */
-            require_tools_on(tx, scope)?;
+            require_tools_on(tx, &sessions, scope)?;
             let current = match check(tx, &adapters, scope, &request, ids, now)? {
                 Checked::Replay => return Ok(Made::Replayed),
                 Checked::Fresh(current) => current,
@@ -157,7 +168,17 @@ async fn start(
                 setup: started.setup,
             })
         })
-        .await?;
+        .await;
 
-    Ok(made)
+    match made {
+        Ok(made) => Ok(made),
+        Err(error) => {
+            /* a refusal is final, so the folder this call made would be an orphan */
+            if let (Some(added), OpError::Rejected { .. }) = (leftover, &error) {
+                discard_worktree(&project_folder, &added).await;
+            }
+
+            Err(error.into())
+        }
+    }
 }

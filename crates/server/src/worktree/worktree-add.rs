@@ -11,6 +11,7 @@ use crate::project::paths::{WORKTREES_DIR, path_text};
 
 const EXCLUDE_LINE: &str = ".zenro-worktrees/";
 
+#[derive(Clone)]
 pub struct AddedWorktree {
     pub folder: String,
     pub branch: String,

@@ -21,6 +21,8 @@ pub struct McpScope {
     pub conversation_id: ConversationId,
     pub run_id: RunId,
     pub project_id: ProjectId,
+    /* the project's switch-off count when this token was minted */
+    pub generation: u64,
 }
 
 #[derive(Default)]
@@ -64,6 +66,11 @@ impl McpSessions {
             .get(&project)
             .copied()
             .unwrap_or(0)
+    }
+
+    /* false once the project was switched off after this token was minted, on again or not */
+    pub fn is_current(&self, scope: McpScope) -> bool {
+        self.generation(scope.project_id) == scope.generation
     }
 
     /* wakes on any project's switch-off; waiters recheck their own */

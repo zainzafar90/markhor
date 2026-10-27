@@ -46,12 +46,13 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     );
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
+    let sessions = app.mcp.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
     let accepted = app
         .store
         .write_then(
             move |tx| {
-                require_tools_on(tx, scope)?;
+                require_tools_on(tx, &sessions, scope)?;
                 require_own_child(tx, parent, chat)?;
                 require_within_ceiling(tx, parent, chat)?;
 
@@ -78,12 +79,13 @@ pub async fn stop_chat(app: &App, scope: McpScope, args: Value) -> McpResult<Too
     let parent = scope.conversation_id;
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
+    let sessions = app.mcp.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
 
     app.store
         .write_then(
             move |tx| {
-                require_tools_on(tx, scope)?;
+                require_tools_on(tx, &sessions, scope)?;
                 require_own_child(tx, parent, chat)?;
 
                 let run = active_run(tx, chat)?

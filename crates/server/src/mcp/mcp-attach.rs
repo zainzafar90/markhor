@@ -44,14 +44,18 @@ fn tools_on(conn: &Connection, project: ProjectId) -> Result<bool, OpError> {
 }
 
 /* a call that was let in must still be allowed when its effect commits or its result leaves */
-pub fn require_tools_on(conn: &Connection, scope: McpScope) -> Result<(), OpError> {
+pub fn require_tools_on(
+    conn: &Connection,
+    sessions: &McpSessions,
+    scope: McpScope,
+) -> Result<(), OpError> {
     let live: bool = conn.query_row(
         "SELECT archived_at IS NULL FROM conversations WHERE conversation_id = ?1",
         [scope.conversation_id.to_string()],
         |row| row.get(0),
     )?;
 
-    match live && tools_on(conn, scope.project_id)? {
+    match live && sessions.is_current(scope) && tools_on(conn, scope.project_id)? {
         true => Ok(()),
         false => Err(OpError::invalid(
             "agent tools were turned off or this chat was archived",
@@ -99,6 +103,7 @@ pub async fn turn_spawn(
         conversation_id,
         run_id,
         project_id,
+        generation: seen,
     };
     let mcp = sessions.mint(scope, seen).map_err(OpError::Persistence)?;
 
