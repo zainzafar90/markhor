@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::path::{Component, Path};
 use std::process::Stdio;
 
 use tokio::io::AsyncWriteExt;
@@ -8,7 +8,7 @@ use crate::git::command::{PUBLISH_STEP, Tool, command, spawn_command};
 use crate::git::redact::redact;
 use crate::git::wait::wait_bounded;
 use crate::op_error::OpError;
-use crate::transfer::patch_check::{refused, scan_patch};
+use crate::transfer::patch_check::{MAX_OUTPUT_BYTES, refused, scan_patch};
 
 /* a repo of its own: no config, no filters, no hooks, whatever the target has */
 fn isolated(worktree: &Path, git_dir: &Path, args: &[&str]) -> tokio::process::Command {
@@ -79,8 +79,8 @@ fn rejected(done: &Done, what: &str) -> OpError {
     refused(&format!("{what}: {}", done.stderr))
 }
 
-/* git's own count of the files it would touch */
-async fn count_files(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<u64, OpError> {
+/* git's own list of the files it would touch */
+async fn touched(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<Vec<String>, OpError> {
     let args = ["apply", "--numstat", "-z", "-"];
     let done = run_on(isolated(worktree, git_dir, &args), patch).await?;
 
@@ -93,18 +93,58 @@ async fn count_files(worktree: &Path, git_dir: &Path, patch: &[u8]) -> Result<u6
 
     Ok(String::from_utf8_lossy(&done.stdout)
         .split('\0')
-        .filter(|entry| entry.splitn(3, '\t').count() == 3)
-        .count() as u64)
+        .filter_map(|entry| entry.splitn(3, '\t').nth(2))
+        .map(str::to_owned)
+        .collect())
+}
+
+/* existing files grow and links are followed by git, so both are checked */
+fn check_targets(worktree: &Path, paths: &[String], fixed: u64) -> Result<(), OpError> {
+    let mut total = fixed;
+
+    for path in paths {
+        let relative = Path::new(path);
+
+        if relative.is_absolute()
+            || relative
+                .components()
+                .any(|part| part == Component::ParentDir)
+        {
+            continue;
+        }
+
+        let Ok(found) = std::fs::symlink_metadata(worktree.join(relative)) else {
+            continue;
+        };
+
+        if found.file_type().is_symlink() {
+            return Err(refused(
+                "The uncommitted changes edit a link, which a move does not carry",
+            ));
+        }
+
+        total = total.saturating_add(found.len());
+    }
+
+    match total > MAX_OUTPUT_BYTES {
+        true => Err(refused("The uncommitted changes would write over 200 MiB")),
+        false => Ok(()),
+    }
 }
 
 /* all or nothing: scanned, counted and applied from the same bytes */
 pub async fn apply_sealed(worktree: &Path, scratch: &Path, patch: Vec<u8>) -> Result<(), OpError> {
-    scan_patch(&patch)?;
+    let literals = scan_patch(&patch)?;
+
     clean_git_dir(scratch).await?;
 
-    if count_files(worktree, scratch, &patch).await? > MAX_PATCH_FILES {
+    let paths = touched(worktree, scratch, &patch).await?;
+
+    if paths.len() as u64 > MAX_PATCH_FILES {
         return Err(refused("The uncommitted changes touch too many files"));
     }
+
+    check_targets(worktree, &paths, literals + patch.len() as u64)?;
 
     let args = ["apply", "--binary", "--whitespace=nowarn", "-"];
     let done = run_on(isolated(worktree, scratch, &args), &patch).await?;
