@@ -1,8 +1,42 @@
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU8, Ordering};
+
 use tokio::sync::{mpsc, oneshot};
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::RunId;
 
 use crate::command::decline::Declined;
+
+const PENDING: u8 = 0;
+const CLAIMED: u8 = 1;
+const EXPIRED: u8 = 2;
+const FAILED: u8 = 3;
+
+/* who owns a decision: the worker that sends it, or the caller that expires it */
+#[derive(Default)]
+pub struct Settlement(AtomicU8);
+
+impl Settlement {
+    /* the worker, just before it sends; false: the caller already expired it */
+    pub fn claim(&self) -> bool {
+        self.0
+            .compare_exchange(PENDING, CLAIMED, Ordering::SeqCst, Ordering::SeqCst)
+            .is_ok()
+    }
+
+    fn fail(&self) {
+        self.0.store(FAILED, Ordering::SeqCst);
+    }
+
+    /* the caller; false: the worker owns it and will send it */
+    pub fn expire(&self) -> bool {
+        [PENDING, FAILED].into_iter().any(|from| {
+            self.0
+                .compare_exchange(from, EXPIRED, Ordering::SeqCst, Ordering::SeqCst)
+                .is_ok()
+        })
+    }
+}
 
 /* committed decisions and steers, in commit order */
 pub enum Job {
@@ -10,14 +44,16 @@ pub enum Job {
         declined: Declined,
         steer: SteerInput,
     },
-    /* the caller waits on the ack; dropping it cancels the job */
+    /* the caller waits on the ack, then expires the row unless the worker holds it */
     Decision {
         decision: ApprovalDecision,
         ack: oneshot::Sender<()>,
+        settlement: Arc<Settlement>,
     },
     Answer {
         answer: QuestionAnswer,
         ack: oneshot::Sender<()>,
+        settlement: Arc<Settlement>,
     },
 }
 
@@ -77,10 +113,34 @@ async fn deliver(
 
             hand_over(&channels.steers, steer, "steer", ended).await
         }
-        Job::Decision { decision, ack } => {
-            acked(&channels.decisions, decision, "decision", ack, ended).await
+        Job::Decision {
+            decision,
+            ack,
+            settlement,
+        } => {
+            acked(
+                &channels.decisions,
+                decision,
+                "decision",
+                (ack, settlement),
+                ended,
+            )
+            .await
         }
-        Job::Answer { answer, ack } => acked(&channels.answers, answer, "answer", ack, ended).await,
+        Job::Answer {
+            answer,
+            ack,
+            settlement,
+        } => {
+            acked(
+                &channels.answers,
+                answer,
+                "answer",
+                (ack, settlement),
+                ended,
+            )
+            .await
+        }
     }
 }
 
@@ -96,22 +156,25 @@ async fn hand_over<T>(
     }
 }
 
-/* a caller that gave up skips the job; the send is cancelled whole */
+/* once claimed it is sent even if the caller left: the decision is committed */
 async fn acked<T>(
     channel: &mpsc::Sender<T>,
     message: T,
     what: &'static str,
-    mut ack: oneshot::Sender<()>,
+    (ack, settlement): (oneshot::Sender<()>, Arc<Settlement>),
     ended: &mut oneshot::Receiver<()>,
 ) -> Result<(), Failure> {
-    tokio::select! {
-        sent = hand_over(channel, message, what, ended) => {
-            sent?;
-
-            let _ = ack.send(());
-
-            Ok(())
-        }
-        _ = ack.closed() => Ok(()),
+    if !settlement.claim() {
+        return Ok(());
     }
+
+    if let Err(failure) = hand_over(channel, message, what, ended).await {
+        settlement.fail();
+
+        return Err(failure);
+    }
+
+    let _ = ack.send(());
+
+    Ok(())
 }

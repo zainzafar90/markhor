@@ -13,7 +13,7 @@ use crate::approval::row::{
     ApprovalScope, SCOPE_COLUMNS, into_scope, journal_resolved, read_scope,
 };
 use crate::approval::status::{decided_status, parse_approval_status, settled_reply, status_text};
-use crate::dispatch::active_run_delivery::Job;
+use crate::dispatch::active_run_delivery::{Job, Settlement};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -36,6 +36,8 @@ pub async fn decide_approval(
 ) -> Result<ApprovalReply, OpError> {
     let meta = store.meta();
     let (ack, acked) = oneshot::channel();
+    let settlement = Arc::new(Settlement::default());
+    let owned = settlement.clone();
     let runs = active_runs.clone();
     let resolution = store
         .write_then(
@@ -47,7 +49,14 @@ pub async fn decide_approval(
                         allow: decision == Decision::Allow,
                     };
 
-                    runs.deliver(scope.run_id, Job::Decision { decision, ack });
+                    runs.deliver(
+                        scope.run_id,
+                        Job::Decision {
+                            decision,
+                            ack,
+                            settlement: owned,
+                        },
+                    );
                 }
             },
         )
@@ -55,7 +64,7 @@ pub async fn decide_approval(
     let status = match resolution {
         Resolution::Replayed(status) => status,
         Resolution::Resolved(scope, status) => {
-            expire_unless_taken(store, scope, status, acked).await?
+            expire_unless_taken(store, scope, status, (acked, settlement)).await?
         }
     };
 
@@ -111,12 +120,17 @@ async fn expire_unless_taken(
     store: &Store,
     scope: ApprovalScope,
     status: ApprovalStatus,
-    acked: oneshot::Receiver<()>,
+    (acked, settlement): (oneshot::Receiver<()>, Arc<Settlement>),
 ) -> Result<ApprovalStatus, OpError> {
     if matches!(
         tokio::time::timeout(DELIVERY_TIMEOUT, acked).await,
         Ok(Ok(()))
     ) {
+        return Ok(status);
+    }
+
+    /* the worker holds it: it will be sent, so it is not expired */
+    if !settlement.expire() {
         return Ok(status);
     }
 

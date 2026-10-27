@@ -6,7 +6,6 @@ use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::{CommandId, RunId};
 
 use super::*;
-use crate::dispatch::active_run_delivery::Job;
 
 type Log = Arc<Mutex<Vec<String>>>;
 
@@ -155,39 +154,4 @@ async fn a_reader_slower_than_any_timeout_still_gets_every_decline() {
 
     assert_eq!(seen.iter().filter(|text| *text != "steer").count(), 3);
     assert!(seen.contains(&"steer".to_owned()), "{seen:?}");
-}
-
-#[tokio::test]
-async fn an_ordinary_decision_queued_before_a_steer_is_handed_over_before_it() {
-    let runs = ActiveRuns::default();
-    let run_id = RunId::new_v7();
-    let _interrupt = runs.register(run_id);
-    let (decisions, mut decisions_rx) = mpsc::channel::<ApprovalDecision>(1);
-    let (answers, _answers_rx) = mpsc::channel::<QuestionAnswer>(1);
-    let (steers, mut steers_rx) = mpsc::channel::<SteerInput>(1);
-
-    /* the agent has not read its one slot yet */
-    decisions.send(decision("filler")).await.unwrap();
-    runs.attach_replies(run_id, decisions, answers, steers);
-
-    let (ack, acked) = tokio::sync::oneshot::channel();
-
-    runs.deliver(
-        run_id,
-        Job::Decision {
-            decision: decision("earlier"),
-            ack,
-        },
-    );
-    runs.steer(run_id, Declined::default(), steer_input("later"));
-    tokio::time::sleep(Duration::from_millis(200)).await;
-
-    assert!(
-        steers_rx.try_recv().is_err(),
-        "the steer overtook a decision"
-    );
-    assert_eq!(decisions_rx.recv().await.unwrap().native_id, "filler");
-    acked.await.unwrap();
-    assert_eq!(decisions_rx.recv().await.unwrap().native_id, "earlier");
-    assert_eq!(steers_rx.recv().await.unwrap().text, "later");
 }
