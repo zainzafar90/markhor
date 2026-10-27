@@ -87,12 +87,11 @@ fn referenced(
     Ok(refs)
 }
 
+/* the sending command and the thumbnail */
+type SentFile = (String, Option<Vec<u8>>);
+
 /* the command that sent it here, and its thumbnail; a fan-out file is linked, not owned */
-fn sent_here(
-    conn: &Connection,
-    chat: &str,
-    id: AttachmentId,
-) -> Result<Option<(String, Option<Vec<u8>>)>, OpError> {
+fn sent_here(conn: &Connection, chat: &str, id: AttachmentId) -> Result<Option<SentFile>, OpError> {
     let owned = conn
         .query_row(
             "SELECT command_id, thumbnail FROM attachments
