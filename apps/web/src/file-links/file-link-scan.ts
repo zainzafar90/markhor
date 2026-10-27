@@ -1,4 +1,5 @@
 import type { RootId } from "../contract/folder-files-contract.ts";
+import { fromFolder } from "./file-link-folder.ts";
 
 /* a file in the chat folder, with an optional position */
 export type FileRef = {
@@ -70,21 +71,6 @@ function trimmedSpan(token: string): { start: number; end: number } {
   }
 
   return { start, end };
-}
-
-/* climbs with ".." from the folder; null when it leaves the root */
-function fromFolder(folder: string, name: string): string | null {
-  const parts = folder.split("/");
-
-  for (const part of name.split("/")) {
-    if (part !== "..") {
-      parts.push(part);
-    } else if (parts.pop() === undefined) {
-      return null;
-    }
-  }
-
-  return parts.join("/");
 }
 
 /* a listed file, never through dot segments */
