@@ -39,6 +39,10 @@ pub fn write_cut(
 pub fn settle_on_start(conn: &Connection, chat: ConversationId) -> Result<(), OpError> {
     write_cut(conn, chat, None)?;
     conn.execute(
+        "UPDATE conversations SET retire_session = 0 WHERE conversation_id = ?1",
+        params![chat.to_string()],
+    )?;
+    conn.execute(
         "UPDATE rewinds SET state = 'sealed' WHERE conversation_id = ?1 AND state = 'active'",
         params![chat.to_string()],
     )?;

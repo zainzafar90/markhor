@@ -53,7 +53,7 @@ pub fn claim_next(
                 r.cwd, c.native_session_id, c.resume_session_id, c.harness, c.subagents,
                 c.permission_mode, c.plan, c.effort,
                 CASE WHEN c.pending_switch IS NULL THEN c.cut END, c.acp_agent,
-                c.pending_switch IS NOT NULL, c.account_id
+                c.pending_switch IS NOT NULL, c.account_id, c.retire_session
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -76,6 +76,7 @@ pub fn claim_next(
                 row.get::<_, Option<String>>(12)?,
                 row.get::<_, bool>(13)?,
                 row.get::<_, Option<String>>(14)?,
+                row.get::<_, bool>(15)?,
             ))
         })
         .optional()?;
@@ -94,12 +95,13 @@ pub fn claim_next(
         acp_agent,
         switching,
         account,
+        retire,
     )) = next
     else {
         return Ok(None);
     };
 
-    let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut)?;
+    let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut, retire)?;
     let config_dir = config_dir(conn, stored_account(account.clone())?)?;
 
     let claimed = conn.execute(
@@ -156,11 +158,12 @@ fn parse_controls([mode, plan, effort]: [String; 3]) -> Result<TurnControls, OpE
     })
 }
 
-/* a stored cut decides the session: a fresh start, or a fork of the old one */
+/* a cut or a retirement decides the session */
 fn session_for(
     generated: String,
     reported: Option<String>,
     stored_cut: Option<String>,
+    retire: bool,
 ) -> Result<(String, bool, Option<SessionCut>), OpError> {
     let cut: Option<StoredCut> = stored_cut
         .as_deref()
@@ -173,6 +176,7 @@ fn session_for(
             source_session_id,
             cut,
         }) => (source_session_id.0, true, Some(cut)),
+        None if retire => (uuid::Uuid::now_v7().to_string(), false, None),
         None => (
             reported.clone().unwrap_or(generated),
             reported.is_some(),

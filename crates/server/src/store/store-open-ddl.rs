@@ -8,6 +8,7 @@ use crate::store::schema_attachments::ATTACHMENTS_DDL;
 use crate::store::schema_bookmarks::BOOKMARKS_DDL;
 use crate::store::schema_checkpoints::CHECKPOINTS_DDL;
 use crate::store::schema_controls::CONTROLS_DDL;
+use crate::store::schema_fence::FENCE_DDL;
 use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::HANDOFF_DDL;
 use crate::store::schema_harness::ACP_AGENT_DDL;
@@ -78,6 +79,7 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         ACCOUNTS_DDL,
         TRANSFER_DDL,
         SHARED_OWNER_DDL,
+        FENCE_DDL,
     ] {
         tx.execute_batch(ddl)?;
     }

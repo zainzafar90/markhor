@@ -4,7 +4,7 @@ use zenro_contract::ids::ConversationId;
 use crate::command::receipt::parse_uuid;
 use crate::op_error::OpError;
 
-/* unknown steer fences the session until resolved */
+/* unknown steer fences until resolved; +run_id keeps the partial index */
 pub const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
     AND NOT EXISTS (SELECT 1 FROM command_states a WHERE a.conversation_id = q.conversation_id
                     AND a.status IN ('dispatching', 'running'))
@@ -12,6 +12,7 @@ pub const READY: &str = "q.status = 'queued' AND c.queue_paused_reason IS NULL
                     AND m.direction = 'to')
     AND NOT EXISTS (SELECT 1 FROM command_states u JOIN receipts s ON s.command_id = u.command_id
                     WHERE u.conversation_id = q.conversation_id AND u.status = 'dispatch_unknown'
+                    AND +u.run_id IS NULL
                     AND COALESCE(u.steer_run_id, s.expected_run_id) IS NOT NULL)";
 
 pub struct ReadyChat {
@@ -47,3 +48,7 @@ pub fn ready_conversations(conn: &Connection) -> Result<Vec<ReadyChat>, OpError>
 
     Ok(ready)
 }
+
+#[cfg(test)]
+#[path = "queue-ready-tests.rs"]
+mod tests;
