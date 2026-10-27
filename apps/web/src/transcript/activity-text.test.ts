@@ -121,7 +121,7 @@ test("thought line hides a value whose key the tail cut removed", () => {
 });
 
 test("thought tail hides a value whose key the tail cut removed", () => {
-  const lines = thoughtTail(`password=${"hunter2 ".repeat(900)}\nnext`, 6);
+  const lines = thoughtTail(`password=${"hunter2".repeat(900)}\nnext`, 6);
 
   assert.ok(!lines.join(" ").includes("hunter2"), lines.join());
   assert.equal(lines.at(-1), "next");
@@ -156,6 +156,15 @@ test("thought tail hides a key that Markdown marks were hiding", () => {
 
 test("thought line hides a value behind a marked key", () => {
   assert.ok(!(thoughtLine("Setting **token**= hunter2 now.") ?? "").includes("hunter2"));
+});
+
+test("a quoted value whose key is outside the window stays hidden", () => {
+  const quoted = `password="${"hunter2 ".repeat(200)}"`;
+
+  assert.ok(!(thoughtLine(quoted) ?? "").includes("hunter2"));
+  assert.ok(!thoughtTail(quoted, 6).join(" ").includes("hunter2"));
+  assert.ok(!thoughtTail(`${quoted}\nnext`, 6).join(" ").includes("hunter2"));
+  assert.ok(!thoughtTail(`note\n${quoted}`, 6).join(" ").includes("hunter2"));
 });
 
 test("a long single line keeps a masked excerpt instead of vanishing", () => {
