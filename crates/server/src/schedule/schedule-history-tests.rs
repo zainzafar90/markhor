@@ -1,4 +1,5 @@
 use rusqlite::params;
+use uuid::Uuid;
 use zenro_contract::ids::CommandId;
 use zenro_contract::schedule_task::ScheduleCreator;
 
@@ -25,7 +26,7 @@ async fn a_run_commands_task_names_its_push_and_an_unknown_command_names_nothing
 
     store
         .write(move |tx| {
-            let claim = claim_manual(tx, id, NOW)?;
+            let claim = claim_manual(tx, id, NOW, Uuid::now_v7())?;
 
             tx.execute(
                 "UPDATE schedule_runs SET command_id = ?2 WHERE run_id = ?1",

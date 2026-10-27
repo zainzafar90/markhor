@@ -1,3 +1,4 @@
+use uuid::Uuid;
 use zenro_contract::schedule_run::ScheduleRunState;
 use zenro_contract::schedule_task::{ScheduleCreator, SetScheduleEnabled};
 
@@ -42,7 +43,9 @@ async fn an_agent_made_task_cannot_run_or_be_claimed_until_a_person_enables_it()
         .write(move |tx| claim_timer(tx, id, NOW + 900, NOW + 901))
         .await
         .unwrap();
-    let manual = store.write(move |tx| claim_manual(tx, id, NOW + 901)).await;
+    let manual = store
+        .write(move |tx| claim_manual(tx, id, NOW + 901, Uuid::now_v7()))
+        .await;
 
     assert!(claimed.is_none(), "a paused task has no timer");
     assert!(manual.is_err(), "run now needs the person's OK first");
@@ -56,7 +59,7 @@ async fn an_agent_made_task_cannot_run_or_be_claimed_until_a_person_enables_it()
     assert!(enabled.enabled && enabled.paused_reason.is_none());
     assert!(
         store
-            .write(move |tx| claim_manual(tx, id, NOW + 5))
+            .write(move |tx| claim_manual(tx, id, NOW + 5, Uuid::now_v7()))
             .await
             .is_ok()
     );
@@ -140,10 +143,56 @@ async fn run_now_never_pings_the_person_who_just_pressed_it() {
         .unwrap();
 
     let claim = store
-        .write(move |tx| claim_manual(tx, id, NOW + 5))
+        .write(move |tx| claim_manual(tx, id, NOW + 5, Uuid::now_v7()))
         .await
         .unwrap();
 
     assert_eq!(claim.run.state, ScheduleRunState::Skipped);
     assert!(claim.notice.is_none());
+}
+
+#[tokio::test]
+async fn a_run_now_retry_replays_after_the_run_ended_and_a_new_click_sends_again() {
+    let (_dir, store, adapters, chat) = rig().await;
+    let (view, _) = create_task(
+        &store,
+        adapters,
+        body(chat, true),
+        ScheduleCreator::Person,
+        NOW,
+    )
+    .await
+    .unwrap();
+    let id = view.task_id;
+    let (click, other) = (Uuid::now_v7(), Uuid::now_v7());
+    let first = store
+        .write(move |tx| claim_manual(tx, id, NOW + 5, click))
+        .await
+        .unwrap();
+
+    store
+        .write(move |tx| {
+            tx.execute(
+                "UPDATE schedule_runs SET state = 'done', ended_at = ?1",
+                [NOW + 6],
+            )?;
+
+            Ok(())
+        })
+        .await
+        .unwrap();
+
+    let retry = store
+        .write(move |tx| claim_manual(tx, id, NOW + 60, click))
+        .await
+        .unwrap();
+    let next = store
+        .write(move |tx| claim_manual(tx, id, NOW + 120, other))
+        .await
+        .unwrap();
+
+    assert!(first.send && !first.replayed);
+    assert!(retry.replayed && !retry.send);
+    assert_eq!(retry.run.run_id, first.run.run_id);
+    assert!(next.send && next.run.run_id != first.run.run_id);
 }

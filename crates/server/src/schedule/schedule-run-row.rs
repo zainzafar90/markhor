@@ -1,4 +1,5 @@
 use rusqlite::{Connection, OptionalExtension, Row, params};
+use uuid::Uuid;
 use zenro_contract::ids::{CommandId, ConversationId, ScheduleRunId, ScheduleTaskId};
 use zenro_contract::schedule_run::{ScheduleRunState, ScheduleRunView};
 use zenro_contract::schedule_task::MAX_RUNS_KEPT;
@@ -104,6 +105,24 @@ pub fn run_at(
     let sql = format!("SELECT {RUN_COLUMNS} FROM schedule_runs WHERE task_id = ?1 AND due_at = ?2");
     let raw = conn
         .query_row(&sql, params![task_id.to_string(), due_at], read_raw)
+        .optional()?;
+
+    raw.map(into_row).transpose()
+}
+
+pub fn run_of_operation(
+    conn: &Connection,
+    task_id: ScheduleTaskId,
+    operation: Uuid,
+) -> Result<Option<RunRow>, OpError> {
+    let sql =
+        format!("SELECT {RUN_COLUMNS} FROM schedule_runs WHERE task_id = ?1 AND operation_id = ?2");
+    let raw = conn
+        .query_row(
+            &sql,
+            params![task_id.to_string(), operation.to_string()],
+            read_raw,
+        )
         .optional()?;
 
     raw.map(into_row).transpose()
