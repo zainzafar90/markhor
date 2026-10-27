@@ -39,16 +39,16 @@ fn queued_messages(conn: &Connection, chat: &str) -> Result<Vec<MovedQueued>, Op
 
     for row in rows {
         let (command_id, text, model) = row?;
-        let attachments = claimed_by(conn, CommandId(parse_uuid(&command_id)?))?
-            .into_iter()
-            .map(|row| row.reference)
-            .collect();
+        let claimed = claimed_by(conn, CommandId(parse_uuid(&command_id)?))?;
+        let images_as_files = claimed.iter().any(|row| row.as_file);
+        let attachments = claimed.into_iter().map(|row| row.reference).collect();
 
         queued.push(MovedQueued {
             command_id,
             text,
             model,
             attachments,
+            images_as_files,
         });
     }
 
