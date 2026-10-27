@@ -1,9 +1,10 @@
 import { NO_MATCHES, type MatchList, type MatchRef, type ViewportStart } from "./find-matches.ts";
 
+/* searching: loaded is the count in loaded rows while the server counts */
 /* loaded-only: the server is unreachable, loaded rows only */
 export type FindStatus =
   | { kind: "empty" }
-  | { kind: "searching" }
+  | { kind: "searching"; loaded: number }
   | { kind: "ready" }
   | { kind: "loaded-only"; message: string }
   | { kind: "rejected"; message: string };

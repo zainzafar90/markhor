@@ -82,3 +82,14 @@ export function sameCounts(
 
   return true;
 }
+
+/* matches in every loaded row, before the server has answered */
+export function loadedTotal(blocks: BlockIndex, pattern: RegExp | null): number {
+  let total = 0;
+
+  for (const count of localCounts(blocks, pattern, 0).values()) {
+    total += count;
+  }
+
+  return total;
+}

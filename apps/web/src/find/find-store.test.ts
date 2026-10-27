@@ -67,7 +67,8 @@ test("the count covers the whole chat, and next starts from the viewport", async
 
   find.setViewportStart(() => ({ ordinal: 40, skip: 0 }));
   find.setQuery("  Queue ");
-  assert.equal(find.view().status.kind, "searching");
+  assert.deepEqual(find.view().status, { kind: "searching", loaded: 3 });
+  assert.equal(find.view().list.total, 0, "the list waits for the server");
   await settle();
 
   assert.deepEqual(asked, ["Queue"]);

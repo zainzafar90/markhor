@@ -1,6 +1,8 @@
 export type FindProbe = {
   lastInput: number;
   countMs: number | null;
+  /* the "12+" count of loaded rows, before the server's */
+  partialMs: number | null;
   stepStart: number;
   stepMs: number | null;
   stepLoaded: boolean;
@@ -26,6 +28,7 @@ export function armCountInPage(expected: string): void {
   const probe: FindProbe = {
     lastInput: 0,
     countMs: null,
+    partialMs: null,
     stepStart: 0,
     stepMs: null,
     stepLoaded: true,
@@ -39,6 +42,13 @@ export function armCountInPage(expected: string): void {
 
   const observer = new MutationObserver(() => {
     const shown = count.querySelector('[aria-hidden="true"]')?.textContent ?? "";
+
+    if (/^\d+\+$/.test(shown) && probe.partialMs === null && probe.lastInput !== 0) {
+      probe.partialMs = -1;
+      void bench.paint().then(({ end }) => {
+        probe.partialMs = end - probe.lastInput;
+      });
+    }
 
     if (input.value !== expected || probe.lastInput === 0 || !/^\d+\/[1-9]\d*$/.test(shown)) {
       return;

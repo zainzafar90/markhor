@@ -21,6 +21,8 @@ function oldTurn(run: number): string {
 
 export type FindResult = {
   countMs: number[];
+  /* typing stops → loaded-rows count painted; NaN when none showed */
+  partialMs: number[];
   stressCountMs: number[];
   firstReplyBytes: number;
   total: string;
@@ -88,6 +90,7 @@ export async function runFind(
   const { page } = client;
   const result: FindResult = {
     countMs: [],
+    partialMs: [],
     stressCountMs: [],
     firstReplyBytes: 0,
     total: "",
@@ -111,6 +114,7 @@ export async function runFind(
     const [ms, bytes] = await typeQuery(client, COUNT_QUERY);
 
     result.countMs.push(ms);
+    result.partialMs.push(await page.evaluate(() => window.zenroFind?.partialMs ?? Number.NaN));
     result.firstReplyBytes = Math.max(result.firstReplyBytes, bytes);
   }
 
