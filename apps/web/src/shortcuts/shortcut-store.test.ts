@@ -96,7 +96,7 @@ test("saved text that is not JSON is reported, not silently dropped", () => {
 
 test("reset removes only that action's saved key and leaves the others", () => {
   const storage = memory(JSON.stringify({ "dictation.hold": "Mod+Alt+D", "find.chat": "Mod+G" }));
-  const result = resetBinding(storage, "dictation.hold");
+  const result = resetBinding(storage, "dictation.hold", ENV);
 
   assert.deepEqual(result, { ok: true });
   assert.equal(textOf(storage, "dictation.hold"), "Mod+Shift+Space");
@@ -106,7 +106,7 @@ test("reset removes only that action's saved key and leaves the others", () => {
 test("reset with nothing saved is fine and writes nothing", () => {
   const storage = memory();
 
-  assert.deepEqual(resetBinding(storage, "dictation.hold"), { ok: true });
+  assert.deepEqual(resetBinding(storage, "dictation.hold", ENV), { ok: true });
   assert.equal(storage.getItem("zenro.shortcuts"), null);
 });
 
@@ -134,4 +134,28 @@ test("storage that throws is a failed save with a reason", () => {
 
   assert.equal(result.ok, false);
   assert.equal(loadBindings(broken, ENV).problems.length, 1);
+});
+
+test("reset is refused when the default key now belongs to another action", () => {
+  const saved = JSON.stringify({ "chat.new": "Mod+K", "palette.open": "Mod+N" });
+  const storage = memory(saved);
+  const result = resetBinding(storage, "chat.new", ENV);
+
+  assert.equal(result.ok, false);
+  assert.equal(storage.getItem("zenro.shortcuts"), saved);
+  assert.equal(textOf(storage, "palette.open"), "Mod+N");
+});
+
+test("one corrupt value is reported alone and the valid bindings are kept", () => {
+  const loaded = loadBindings(
+    memory(JSON.stringify({ "find.chat": "Mod+G", "chat.new": 42 })),
+    ENV,
+  );
+
+  assert.equal(textIn(loaded.bindings, "find.chat"), "Mod+G");
+  assert.equal(textIn(loaded.bindings, "chat.new"), "Mod+N");
+  assert.deepEqual(
+    loaded.problems.map((problem) => problem.id),
+    ["chat.new"],
+  );
 });

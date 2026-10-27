@@ -14,7 +14,7 @@ export function buildResolveConflicts(header: PrHeader): string {
     [],
     [
       "Bring the base branch into the head branch (merge or rebase), fix the conflicts, then run the tests. Do not force-push.",
-      readFullPr(header.number),
+      readFullPr(header),
     ],
   );
 }

@@ -142,6 +142,29 @@ test("the agents line for a machine with no installed agent says none were found
   assert.equal(agentsLine(machine(scan)), "No agents found on VPS.");
 });
 
+test("an agent found outside the server's PATH shows the PATH fix, not an install command", () => {
+  const row = rowOf(
+    view({
+      status: "not_installed",
+      off_path_at: "/home/me/.local/bin/claude",
+      install_command: "npm i -g x",
+      fix: "Add /home/me/.local/bin to PATH",
+    }),
+  );
+
+  assert.deepEqual(row.action, { kind: "none" });
+});
+
+test("an agent the server has not enabled is not called Ready", () => {
+  assert.equal(rowOf(view({ enabled: false })).status, "Ready, but not enabled on this server");
+});
+
+test("only a disabled agent that is installed still means no usable agent", () => {
+  const model = continueModel([machine(found(view({ enabled: false })))]);
+
+  assert.equal(model.label, "Continue without an agent");
+});
+
 test("the agents line names an unreachable or asleep machine without scanning it", () => {
   assert.equal(agentsLine(machine({ kind: "unreachable", message: "x" })), "Can't reach VPS.");
   assert.equal(

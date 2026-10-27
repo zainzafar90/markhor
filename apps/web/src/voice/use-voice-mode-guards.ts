@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
+import { isRecordingTarget } from "../shortcuts/shortcut-record.ts";
 import { isEndKey, voiceShortcutAction } from "./voice-mode-keys.ts";
 import type { VoiceController } from "./voice-mode-types.ts";
 
@@ -23,7 +24,7 @@ export function useVoiceShortcut(voice: VoiceController): void {
     const onKeyDown = (event: KeyboardEvent): void => {
       const action = voiceShortcutAction(event, combo);
 
-      if (action === "none") {
+      if (action === "none" || isRecordingTarget(event.target)) {
         return;
       }
 

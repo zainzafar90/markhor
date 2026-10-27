@@ -2,7 +2,7 @@ import { actionById, type ActionId } from "./shortcut-actions.ts";
 import { checkCollision, type CollisionEnv } from "./shortcut-collision.ts";
 import { parseCombo, serializeCombo } from "./shortcut-combo.ts";
 import { readSaved, writeSaved, type ShortcutStorage } from "./shortcut-storage.ts";
-import { loadBindings, type SaveResult } from "./shortcut-store.ts";
+import { brokenBy, loadBindings, type SaveResult } from "./shortcut-store.ts";
 
 /* the owner of text moves to this action's previous key, in one write */
 export function swapBinding(
@@ -40,10 +40,17 @@ export function swapBinding(
   }
 
   const read = readSaved(storage);
-  const saved = read.kind === "saved" ? read.saved : {};
+  const before = read.kind === "saved" ? read.saved : {};
+  const saved = { ...before };
 
   saved[id] = serializeCombo(parsed.combo, env.platform);
   saved[verdict.by] = previous && serializeCombo(previous, env.platform);
+
+  const broken = brokenBy(before, saved, env);
+
+  if (broken !== null) {
+    return { ok: false, reason: `Another action also uses this key: ${broken.reason}` };
+  }
 
   return writeSaved(storage, saved);
 }

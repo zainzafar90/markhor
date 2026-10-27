@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { joinInFolder, folderIndex, viewerKind } from "./file-viewer-kind.ts";
+import { resolveFileRef } from "../file-links/file-link-scan.ts";
+import { folderIndex, viewerKind } from "./file-viewer-kind.ts";
 
 test("image names open as images, whatever their case", () => {
   for (const path of ["a.png", "b/C.JPG", "d.jpeg", "e.gif", "f.webp", "g.avif", "h.svg"]) {
@@ -20,23 +21,38 @@ test("everything else, and dotfiles that look like extensions, open as text", ()
   assert.equal(viewerKind("Makefile"), "text");
 });
 
-test("a relative image path resolves against the markdown file's folder", () => {
-  assert.equal(joinInFolder("docs", "img/a.png"), "docs/img/a.png");
-  assert.equal(joinInFolder("", "img/a.png"), "img/a.png");
+test("a link in a nested markdown file resolves to its root-relative path", () => {
+  const files = ["README.md", "docs/a.md", "docs/guide.md", "docs/img/a.png", "assets/x.png"];
+  const index = folderIndex("/repo", files, "docs");
+
+  assert.equal(resolveFileRef("guide.md", index)?.path, "docs/guide.md");
+  assert.equal(resolveFileRef("./img/a.png", index)?.path, "docs/img/a.png");
+  assert.equal(resolveFileRef("../README.md:4", index)?.path, "README.md");
 });
 
-test("the folder's index lists its files by the names the markdown uses", () => {
-  const files = ["README.md", "docs/a.md", "docs/img/a.png", "other/b.png"];
-  const scoped = folderIndex("/repo", files, "docs");
+test("a parent-relative image resolves against the markdown file's folder", () => {
+  const index = folderIndex("/repo", ["docs/a.md", "assets/x.png"], "docs");
 
-  assert.equal(scoped.paths.has("img/a.png"), true);
-  assert.equal(scoped.paths.has("other/b.png"), false);
-  assert.equal(scoped.paths.has("docs/img/a.png"), false);
+  assert.equal(resolveFileRef("../assets/x.png", index)?.path, "assets/x.png");
+});
+
+test("a link cannot climb out of the root or reach an unlisted file", () => {
+  const index = folderIndex("/repo", ["docs/a.md", "x.png"], "docs");
+
+  assert.equal(resolveFileRef("../../x.png", index), null);
+  assert.equal(resolveFileRef("../missing.png", index), null);
+  assert.equal(resolveFileRef("docs/a.md", index), null);
+});
+
+test("an absolute path under the root still means the root-relative file", () => {
+  const index = folderIndex("/repo", ["docs/a.md", "x.png"], "docs");
+
+  assert.equal(resolveFileRef("/repo/x.png", index)?.path, "x.png");
 });
 
 test("a markdown file at the root sees every file by its listed name", () => {
   const index = folderIndex("/repo/", ["README.md", "docs/a.md"], "");
 
-  assert.equal(index.paths.has("docs/a.md"), true);
+  assert.equal(resolveFileRef("docs/a.md", index)?.path, "docs/a.md");
   assert.equal(index.rootPrefix, "/repo/");
 });

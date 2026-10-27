@@ -26,6 +26,13 @@ test("a gh timeout is an unknown outcome, not a clear failure", () => {
   assert.equal(writeFailure(rejected("gh_timeout"), CONTEXT).unknown, true);
 });
 
+test("a peer that never answered is an unknown outcome, never safe to retry", () => {
+  const failure = writeFailure(rejected("peer_no_reply"), CONTEXT);
+
+  assert.equal(failure.unknown, true);
+  assert.equal(failure.message, UNKNOWN_OUTCOME);
+});
+
 test("a moved head is a clear failure that keeps the draft and names the cause", () => {
   const failure = writeFailure(rejected("pr_head_moved"), CONTEXT);
 

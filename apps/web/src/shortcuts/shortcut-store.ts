@@ -10,6 +10,8 @@ import {
   type ShortcutStorage,
 } from "./shortcut-storage.ts";
 
+const UNREADABLE_VALUE = "Saved value could not be read";
+
 /* id * means whole file unusable */
 export type Problem = { id: string; reason: string };
 
@@ -48,6 +50,14 @@ function parseSaved(saved: Saved, env: CollisionEnv, problems: Problem[]): Candi
   return out;
 }
 
+export function settleSaved(saved: Saved, env: CollisionEnv): Loaded {
+  const problems: Problem[] = [];
+  const candidates = parseSaved(saved, env, problems);
+  const { bindings, refused } = settleBindings(candidates, env);
+
+  return { bindings, problems: [...problems, ...refused] };
+}
+
 export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv): Loaded {
   const read = readSaved(storage);
 
@@ -58,16 +68,27 @@ export function loadBindings(storage: ShortcutStorage | null, env: CollisionEnv)
     };
   }
 
-  const problems: Problem[] = [];
-  const candidates = parseSaved(read.saved, env, problems);
+  const loaded = settleSaved(read.saved, env);
+  const unread = read.invalid.map((id) => ({ id, reason: UNREADABLE_VALUE }));
 
-  const { bindings, refused } = settleBindings(candidates, env);
+  return { ...loaded, problems: [...unread, ...loaded.problems] };
+}
 
-  return { bindings, problems: [...problems, ...refused] };
+/* the first action a write would push back to default */
+export function brokenBy(before: Saved, after: Saved, env: CollisionEnv): Problem | null {
+  const was = settleSaved(before, env).problems;
+
+  return (
+    settleSaved(after, env).problems.find((now) => !was.some((old) => old.id === now.id)) ?? null
+  );
 }
 
 /* puts one action back to its default, leaving the rest */
-export function resetBinding(storage: ShortcutStorage | null, id: ActionId): SaveResult {
+export function resetBinding(
+  storage: ShortcutStorage | null,
+  id: ActionId,
+  env: CollisionEnv,
+): SaveResult {
   const read = readSaved(storage);
 
   if (storage === null || read.kind === "bad") {
@@ -81,6 +102,12 @@ export function resetBinding(storage: ShortcutStorage | null, id: ActionId): Sav
   const saved = { ...read.saved };
 
   delete saved[id];
+
+  const broken = brokenBy(read.saved, saved, env);
+
+  if (broken !== null) {
+    return { ok: false, reason: `The default key is taken: ${broken.reason}` };
+  }
 
   return writeSaved(storage, saved);
 }

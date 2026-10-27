@@ -86,6 +86,20 @@ function toneContent(
   );
 }
 
+export function TruncationNote(props: { file: FileText }): ReactElement | null {
+  const { file } = props;
+
+  if (!file.truncated) {
+    return null;
+  }
+
+  return (
+    <p className="panel-muted file-viewer-note">
+      Showing the first {file.text.length.toLocaleString()} of {file.size.toLocaleString()} bytes.
+    </p>
+  );
+}
+
 export function FileBody(props: {
   file: FileText;
   line: number | null;
@@ -105,12 +119,7 @@ export function FileBody(props: {
 
   return (
     <>
-      {file.truncated && (
-        <p className="panel-muted file-viewer-note">
-          Showing the first {file.text.length.toLocaleString()} of {file.size.toLocaleString()}{" "}
-          bytes.
-        </p>
-      )}
+      <TruncationNote file={file} />
       {note !== null && (
         <p className="panel-muted file-viewer-note" role="status">
           {note}

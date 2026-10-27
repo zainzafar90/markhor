@@ -53,6 +53,10 @@ again (`--bind`, `--harness`, `--peer-origin`, `--tailscale-https`) replaces its
 
 Open each environment's link once in every browser you use (Mac and phone). The browser remembers both.
 
+**Phone:** an iPhone home-screen app keeps its own storage, so pairing in Safari does not carry over. Open the app
+and paste the link into its "Pairing link or token" box. A link tapped inside another app's in-app browser pairs
+that browser, not Safari; open it in Safari (or paste it into the home-screen app) instead. Each link works once.
+
 The web app you open comes from one server and calls the other, so each server must allow the other's web
 address. That address is the link without the `/#token=…` part: `http://100.x.y.z:7420` or
 `https://<host>.<tailnet>.ts.net`. On the Mac, allow the VPS:

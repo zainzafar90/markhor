@@ -15,6 +15,14 @@ export function draftOf(script: ProjectScript): ScriptDraft {
   return { name: script.name, command: script.command, timeout: String(script.timeout_secs) };
 }
 
+/* edits made while saving are kept, not cleared */
+export function editsAfterSave(
+  current: ScriptDraft[] | null,
+  sent: ScriptDraft[] | null,
+): ScriptDraft[] | null {
+  return current === sent ? null : current;
+}
+
 export function scriptProblem(draft: ScriptDraft): string | null {
   if (!NAME.test(draft.name) || draft.name.length > MAX_NAME_LENGTH) {
     return `Names are 1 to ${MAX_NAME_LENGTH} of a-z, 0-9 and -.`;

@@ -6,7 +6,7 @@ import { useAppSession } from "../app/app-context.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
 import type { ModelFavourite } from "../contract/model-favourites-contract.ts";
 import { envRootKey } from "../environments/env-query-keys.ts";
-import { withFavourite } from "./model-favourites.ts";
+import { createInflight, withFavourite } from "./model-favourites.ts";
 
 export type ModelFavouritesState = {
   list: readonly ModelFavourite[];
@@ -22,6 +22,7 @@ export function useModelFavourites(wanted: boolean): ModelFavouritesState {
   const session = useAppSession();
   const client = useQueryClient();
   const [problem, setProblem] = useState<string | null>(null);
+  const [inflight] = useState(createInflight);
   const queryKey = [...envRootKey(session.environment.key), "model-favourites"];
   const query = useQuery({
     queryKey,
@@ -43,11 +44,16 @@ export function useModelFavourites(wanted: boolean): ModelFavouritesState {
 
     setProblem(null);
     client.setQueryData<ModelFavourite[]>(queryKey, (list) => withFavourite(list ?? [], change));
+    inflight.start();
 
     const result = await session.api.setFavourite(change);
+    const newest = inflight.settle();
 
     if (result.kind === "ok") {
-      client.setQueryData(queryKey, result.value.favourites);
+      if (newest) {
+        client.setQueryData(queryKey, result.value.favourites);
+      }
+
       return;
     }
 

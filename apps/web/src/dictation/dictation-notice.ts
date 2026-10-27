@@ -14,6 +14,11 @@ function info(text: string): Notice {
 export const HINT = info("Hold to talk, or tap to start");
 export const ADDED_AT_END = info("Added at the end");
 export const NO_SPEECH = info("No speech heard");
+/* the words come back so they can be copied */
+export function notSavedNotice(text: string): Notice {
+  return { kind: "error", text: `Could not save what you said: ${text}`, action: null };
+}
+
 export const CAPPED = info("Stopped at the 2 minute limit");
 
 const DENIED_APP =
