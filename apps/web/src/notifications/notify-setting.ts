@@ -2,7 +2,7 @@ import type { SettingStorage } from "../settings/device-storage.ts";
 
 const ENABLED_KEY = "zenro.notify.runs";
 
-export type NotifyState = "unsupported" | "blocked" | "off" | "on";
+export type NotifyState = "unsupported" | "needs-https" | "blocked" | "off" | "on";
 
 /* null: this browser has no Notification API */
 export type Permission = NotificationPermission | null;
@@ -11,9 +11,18 @@ export function browserPermission(): Permission {
   return typeof Notification === "undefined" ? null : Notification.permission;
 }
 
-export function notifyState(permission: Permission, enabled: boolean): NotifyState {
+/* browsers deny notifications on http pages */
+export function notifyState(
+  permission: Permission,
+  enabled: boolean,
+  secure: boolean,
+): NotifyState {
   if (permission === null) {
     return "unsupported";
+  }
+
+  if (!secure) {
+    return "needs-https";
   }
 
   if (permission === "denied") {
