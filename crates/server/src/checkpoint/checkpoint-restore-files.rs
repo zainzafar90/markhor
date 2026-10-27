@@ -8,6 +8,7 @@ use crate::checkpoint::git::GitEnv;
 use crate::checkpoint::restore_place::place;
 use crate::checkpoint::restore_tree::Entry;
 use crate::files::write_facts::Facts;
+use crate::files::write_flush::sync_folders;
 use crate::files::write_path::{Located, locate};
 use crate::git::command::kill_group;
 
@@ -62,7 +63,12 @@ pub async fn write_blobs(store: &GitEnv, root: &Path, items: &[(String, Entry)])
 
     child.wait().await?;
 
-    copied.map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "writing saved files timed out"))?
+    copied
+        .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "writing saved files timed out"))??;
+
+    let placed: Vec<&str> = items.iter().map(|(path, _)| path.as_str()).collect();
+
+    sync_folders(root, &placed)
 }
 
 async fn copy_one(
