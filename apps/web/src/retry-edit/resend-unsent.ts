@@ -1,19 +1,12 @@
 import { useSyncExternalStore } from "react";
 
-import { memoryStorage, type StorageLike } from "../send/send-record.ts";
+import { memoryStorage } from "../send/send-record.ts";
+import { deviceStorageLike } from "../settings/device-storage.ts";
 import { createUnsentStore, type Unsent } from "./resend-unsent-store.ts";
 
-function pageStorage(): { storage: StorageLike; durable: boolean } {
-  try {
-    return { storage: window.localStorage, durable: true };
-  } catch {
-    return { storage: memoryStorage(), durable: false };
-  }
-}
+const page = deviceStorageLike();
 
-const page = pageStorage();
-
-export const resendUnsent = createUnsentStore(page.storage, page.durable);
+export const resendUnsent = createUnsentStore(page ?? memoryStorage(), page !== null);
 
 if (typeof window !== "undefined") {
   window.addEventListener("storage", () => resendUnsent.refreshAll());
