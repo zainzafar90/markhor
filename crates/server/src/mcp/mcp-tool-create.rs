@@ -79,7 +79,7 @@ pub async fn create_chat(app: &Arc<App>, scope: McpScope, args: Value) -> McpRes
         .await?;
     let made = match first {
         Checked::Replay => Made::Replayed,
-        Checked::Fresh(fresh) => start(app, scope, &request, ids, *fresh, now).await?,
+        Checked::Fresh(fresh) => start(app, scope, &request, ids, &fresh, now).await?,
     };
 
     if let Made::Started { setup: Some(job) } = &made {
@@ -111,7 +111,7 @@ async fn start(
     scope: McpScope,
     request: &Arc<Request>,
     ids: Ids,
-    fresh: Fresh,
+    fresh: &Fresh,
     now: i64,
 ) -> McpResult<Made> {
     let parent = scope.conversation_id;
@@ -126,27 +126,25 @@ async fn start(
             ))
         })?;
 
-    let added = prepare(request, ids, &fresh).await?;
+    let added = prepare(request, ids, fresh).await?;
     let (meta, adapters) = (app.store.meta(), app.submit.adapters.clone());
     let (data_dir, request) = (app.data_dir.clone(), request.clone());
-    let project = fresh.project.clone();
 
     let made = app
         .store
         .write(move |tx| {
-            let again = check(tx, &adapters, scope, &request, ids, now)?;
-
-            if matches!(again, Checked::Replay) {
-                return Ok(Made::Replayed);
-            }
-
-            let body = synthetic_body(&request, ids, &project);
-            let planned = planned_target(&body, &request, &fresh);
+            /* the parent may have changed during prepare; only this read counts */
+            let current = match check(tx, &adapters, scope, &request, ids, now)? {
+                Checked::Replay => return Ok(Made::Replayed),
+                Checked::Fresh(current) => current,
+            };
+            let body = synthetic_body(&request, ids, &current.project);
+            let planned = planned_target(&body, &request, &current);
             let cx = StartContext {
                 meta,
                 adapters: &adapters,
                 body: &body,
-                project: Some(&project),
+                project: Some(&current.project),
                 data_dir: &data_dir,
             };
             let started = start_target(tx, &cx, &planned, added)?;
