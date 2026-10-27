@@ -1,13 +1,17 @@
+import type { RootId } from "../contract/folder-files-contract.ts";
+
 /* a file in the chat folder, with an optional position */
 export type FileRef = {
+  /* absent or null: the chat folder */
+  rootId?: RootId;
   path: string;
   line: number | null;
   endLine: number | null;
   column: number | null;
 };
 
-/* paths are relative to root; built once per file list */
-export type FileIndex = { rootPrefix: string; paths: ReadonlySet<string> };
+/* paths are relative to root; folder is where typed names start */
+export type FileIndex = { rootPrefix: string; paths: ReadonlySet<string>; folder?: string };
 
 export type ScanPart = { kind: "text"; text: string } | { kind: "ref"; text: string; ref: FileRef };
 
@@ -68,14 +72,39 @@ function trimmedSpan(token: string): { start: number; end: number } {
   return { start, end };
 }
 
+/* climbs with ".." from the folder; null when it leaves the root */
+function fromFolder(folder: string, name: string): string | null {
+  const parts = folder.split("/");
+
+  for (const part of name.split("/")) {
+    if (part !== "..") {
+      parts.push(part);
+    } else if (parts.pop() === undefined) {
+      return null;
+    }
+  }
+
+  return parts.join("/");
+}
+
 /* a listed file, never through dot segments */
 function listedPath(raw: string, index: FileIndex): string | null {
   let path = raw;
 
   if (path.startsWith(index.rootPrefix)) {
     path = path.slice(index.rootPrefix.length);
-  } else if (path.startsWith("./")) {
-    path = path.slice(2);
+  } else {
+    path = path.startsWith("./") ? path.slice(2) : path;
+
+    if (index.folder) {
+      const climbed = fromFolder(index.folder, path);
+
+      if (climbed === null) {
+        return null;
+      }
+
+      path = climbed;
+    }
   }
 
   if (!index.paths.has(path)) {
