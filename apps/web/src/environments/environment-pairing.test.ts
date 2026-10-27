@@ -36,6 +36,12 @@ test("a pairing link gives the origin and token", () => {
   assert.equal(hostLabel("https://mac.tail.ts.net:7420"), "mac");
 });
 
+test("a machine reached by IP keeps its whole address, since the first part names nothing", () => {
+  assert.equal(hostLabel("http://100.88.140.26:7420"), "100.88.140.26");
+  assert.equal(hostLabel("http://[fd7a:115c::1]:7420"), "[fd7a:115c::1]");
+  assert.equal(hostLabel("https://mac.tail.ts.net:7420"), "mac");
+});
+
 test("pairings survive storage; junk and blocked storage read as unreadable", () => {
   const storage = memoryStorage();
   const one = { url: "https://mac:1", token: "a" };

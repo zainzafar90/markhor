@@ -98,58 +98,9 @@ pub fn parse_codex(text: &str) -> SignIn {
     SignIn::of(SignInState::SignedIn, how)
 }
 
-const KINDS: [&str; 3] = ["oauth", "api", "wellknown"];
-
-fn provider_of(line: &str) -> Option<String> {
-    let rest = line.trim_start_matches(['│', '●', ' ']).trim();
-    let mut words: Vec<&str> = rest.split_whitespace().collect();
-
-    if words.last().is_some_and(|word| KINDS.contains(word)) {
-        words.pop();
-    }
-
-    label(&words.join(" "))
-}
-
-pub fn parse_opencode(text: &str) -> SignIn {
-    let text = strip_ansi(text);
-    let mut in_credentials = false;
-    let mut seen_block = false;
-    let mut providers = Vec::new();
-
-    for line in text.lines() {
-        let plain = line.trim_start_matches(['│', '┌', '└', ' ']);
-
-        if plain.starts_with("Credentials") {
-            (in_credentials, seen_block) = (true, true);
-        } else if plain.starts_with("Environment") {
-            in_credentials = false;
-        } else if in_credentials && line.trim_start().starts_with('●') {
-            providers.extend(provider_of(line));
-        }
-    }
-
-    if !seen_block {
-        return SignIn::unknown();
-    }
-
-    let state = match providers.is_empty() {
-        true => SignInState::SignedOut,
-        false => SignInState::SignedIn,
-    };
-
-    SignIn {
-        state,
-        account: None,
-        providers: providers
-            .into_iter()
-            .map(|provider| ProviderSignIn {
-                provider,
-                state: SignInState::SignedIn,
-            })
-            .collect(),
-    }
-}
+#[path = "agent-cli-parse-opencode.rs"]
+mod opencode;
+pub use opencode::parse_opencode;
 
 pub fn parse_pi_provider(provider: &str, text: &str) -> ProviderSignIn {
     let state = match json_object(text)
