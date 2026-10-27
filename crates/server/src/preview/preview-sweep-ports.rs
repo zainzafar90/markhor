@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use crate::preview::scan_parse::SocketRow;
 use crate::preview::scan_table::read_listening;
+use crate::process::marker::read_start_marker;
 
 const SCAN_LIMIT: Duration = Duration::from_secs(2);
 
@@ -29,6 +30,24 @@ pub(super) fn holds(rows: &[SocketRow], pid: u32, upstream: SocketAddr) -> bool 
         .peekable();
 
     covering.peek().is_some() && covering.all(|row| row.pid == pid)
+}
+
+/* a reused pid is not the same process */
+pub(super) async fn still_running(pid: u32, started: &str) -> bool {
+    let read = tokio::task::spawn_blocking(move || read_start_marker(pid)).await;
+
+    match read {
+        Ok(Ok(Some(marker))) => marker == started,
+        Ok(Ok(None)) => false,
+        Ok(Err(error)) => {
+            tracing::warn!(%error, "cannot check the preview process; treating it as ended");
+            false
+        }
+        Err(error) => {
+            tracing::warn!(%error, "the process check stopped; treating it as ended");
+            false
+        }
+    }
 }
 
 #[cfg(test)]
