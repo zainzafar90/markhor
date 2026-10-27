@@ -7,6 +7,8 @@ use zenro_contract::adapter::Adapter;
 use zenro_contract::ids::{CommandId, NativeSessionId, RunId};
 use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 
+use crate::reconcile::{reconcile_as, request};
+
 const PROMPT_AT: &str = "2026-10-24T10:00:01.000Z";
 
 fn user(text: &str, uuid: &str) -> String {
@@ -177,6 +179,19 @@ async fn partial_text_written_after_a_steer_survives_an_unfinished_turn() {
         Reconciled::Interrupted {
             evidence: "prompt found, Claude did not finish the turn".to_owned(),
             text: Some("Starting.\n\nHalf done.".to_owned()),
+        }
+    );
+}
+
+#[tokio::test]
+async fn an_unanswered_tool_use_is_interrupted() {
+    let verdict = reconcile_as(Some("interrupted.jsonl"), |session| request(session, true)).await;
+
+    assert_eq!(
+        verdict,
+        Reconciled::Interrupted {
+            evidence: "prompt found, Claude did not finish the turn".to_owned(),
+            text: Some("Checking.".to_owned()),
         }
     );
 }
