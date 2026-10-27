@@ -1,5 +1,6 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { parseJsonText, readExact, readUuid } from "../contract/contract-reader.ts";
+import { readExact, readUuid } from "../contract/contract-reader.ts";
+import { createKeyedRecords } from "../send/keyed-record-store.ts";
 import { readRewindRequest, type RewindRequest } from "../contract/rewind-contract.ts";
 
 /* what survives a crash between a rewind and its send; one record per operation */
@@ -42,9 +43,12 @@ function readRecord(value: unknown): UnsentRecord {
   };
 }
 
-/* null: not this format */
-export function decodeRecord(raw: string): UnsentRecord | null {
-  const parsed = parseJsonText(readRecord, raw);
+export const UNSENT_PREFIX = "zenro.resend-unsent:";
 
-  return parsed.ok ? parsed.value : null;
-}
+/* one record per key; a value in another shape is broken, not ours */
+export const unsentRecords = createKeyedRecords<UnsentRecord>({
+  prefix: UNSENT_PREFIX,
+  read: readRecord,
+  encode: encodeRecord,
+  idOf: (record) => record.id,
+});

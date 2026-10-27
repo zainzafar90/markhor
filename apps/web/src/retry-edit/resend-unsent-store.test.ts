@@ -134,3 +134,46 @@ test("an upgrade never touches an intent another tab stored meanwhile", () => {
 
   assert.deepEqual(ids, [REQUEST.command_id, "legacy"]);
 });
+
+test("a change made behind the store shows after refreshAll and not before", () => {
+  const storage = memoryStorage();
+  const store = createUnsentStore(storage);
+  const seen = store.list("c1");
+
+  createUnsentStore(storage).begin("c1", "from another tab", null);
+
+  assert.equal(store.list("c1"), seen);
+
+  store.refreshAll();
+
+  assert.equal(store.list("c1")[0]?.text, "from another tab");
+});
+
+test("reading does not scan storage again until something changes", () => {
+  const base = memoryStorage();
+  let scans = 0;
+  const storage = {
+    getItem: base.getItem,
+    setItem: base.setItem,
+    removeItem: base.removeItem,
+    get length() {
+      return base.length;
+    },
+    key: (index: number) => {
+      scans += 1;
+
+      return base.key(index);
+    },
+  };
+  const store = createUnsentStore(storage);
+
+  store.begin("c1", "one", null);
+  store.list("c1");
+
+  const after = scans;
+
+  store.list("c1");
+  store.list("c1");
+
+  assert.equal(scans, after);
+});

@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { check, once, type Gate } from "./bench-gate-builders.ts";
 import { isChunkOf } from "./bench-gate-counts.ts";
 import { firstLoadFiles, leakedMarkers, type Leak } from "./bench-rich-bundle.ts";
 
@@ -59,4 +60,21 @@ export function isolationVerdict(isolation: Isolation): { ok: boolean; said: str
   ].join("; ");
 
   return { ok: said === "", said };
+}
+
+/* a lazy feature must stay out of the first load; server-once when the scenario is server side */
+export function isolationGate(
+  scenario: string,
+  name: string,
+  good: string,
+  isolation: Isolation,
+  kind: "check" | "server-once" = "check",
+): Gate {
+  const { ok, said } = isolationVerdict(isolation);
+
+  if (kind === "check") {
+    return check(scenario, name, ok, good, said);
+  }
+
+  return once(scenario, name, good, ok ? good : said, ok ? 1 : 0, ok);
 }

@@ -1,13 +1,34 @@
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { keysWithPrefix } from "../send/keys-with-prefix.ts";
+import { ContractViolation } from "../contract/contract-reader.ts";
+import { createKeyedRecords } from "../send/keyed-record-store.ts";
 import type { StorageLike } from "../send/send-record.ts";
 
-const PREFIX = "zenro.schedule-run-now:";
+/* the click's time in ms */
+const stamps = createKeyedRecords<number>({
+  prefix: "zenro.schedule-run-now:",
+  read(value) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new ContractViolation("run stamp is not a number");
+    }
+
+    return value;
+  },
+  encode: String,
+});
 
 /* shorter than the server's 30-day receipt, so a retry never outlives it */
 export const OPERATION_DAYS = 7;
 
 export type RunOperation = { kind: "ready"; id: string } | { kind: "unsaved" };
+
+/* a stale record that stays is skipped again next time */
+function dropStale(storage: StorageLike, key: string): void {
+  const removed = stamps.remove(storage, key);
+
+  if (removed.kind === "failed") {
+    console.error("zenro: could not drop an old run", removed.error);
+  }
+}
 
 /* one record per click, kept until the server answers that click, even across a reload */
 export function createRunOperations(storage: StorageLike | null, now: () => number = Date.now) {
@@ -20,16 +41,14 @@ export function createRunOperations(storage: StorageLike | null, now: () => numb
         return { kind: "unsaved" };
       }
 
-      const prefix = `${PREFIX}${taskId}:`;
+      const idStart = stamps.key(taskId, "").length;
       const open: Array<{ id: string; at: number }> = [];
 
-      for (const key of keysWithPrefix(storage, prefix)) {
-        const at = Number(storage.getItem(key));
-
-        if (Number.isFinite(at) && !expired(at)) {
-          open.push({ id: key.slice(prefix.length), at });
+      for (const stored of stamps.list(storage, taskId)) {
+        if (stored.kind === "valid" && !expired(stored.record)) {
+          open.push({ id: stored.key.slice(idStart), at: stored.record });
         } else {
-          storage.removeItem(key);
+          dropStale(storage, stored.key);
         }
       }
 
@@ -40,11 +59,10 @@ export function createRunOperations(storage: StorageLike | null, now: () => numb
       }
 
       const id = uuidV7();
+      const saved = stamps.save(storage, stamps.key(taskId, id), now());
 
-      try {
-        storage.setItem(prefix + id, String(now()));
-      } catch (failure) {
-        console.error("zenro: could not keep the run", failure);
+      if (saved.kind === "failed") {
+        console.error("zenro: could not keep the run", saved.error);
 
         return { kind: "unsaved" };
       }
@@ -53,10 +71,10 @@ export function createRunOperations(storage: StorageLike | null, now: () => numb
     },
     /* only the answered click's record goes */
     settled(taskId: string, id: string): void {
-      try {
-        storage?.removeItem(`${PREFIX}${taskId}:${id}`);
-      } catch (failure) {
-        console.error("zenro: could not clear the run", failure);
+      const removed = storage === null ? null : stamps.remove(storage, stamps.key(taskId, id));
+
+      if (removed?.kind === "failed") {
+        console.error("zenro: could not clear the run", removed.error);
       }
     },
   };

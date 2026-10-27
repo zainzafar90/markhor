@@ -1,20 +1,17 @@
 import { useSyncExternalStore } from "react";
 
+import { createSubscribers } from "../state/store-subscribers.ts";
+
 /* runs this device sent Stop for */
 const stopped = new Set<string>();
 
-const listeners = new Set<() => void>();
+const subscribers = createSubscribers();
 
 export function markStopping(runId: string): void {
   stopped.add(runId);
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  subscribers.notify();
 }
 
 export function useStopping(runId: string | null): boolean {
-  return useSyncExternalStore(subscribe, () => runId !== null && stopped.has(runId));
+  return useSyncExternalStore(subscribers.subscribe, () => runId !== null && stopped.has(runId));
 }

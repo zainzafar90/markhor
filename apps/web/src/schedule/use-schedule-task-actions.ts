@@ -4,20 +4,12 @@ import { useCallback } from "react";
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { ScheduleTaskView } from "../contract/schedule-task-contract.ts";
-import type { StorageLike } from "../send/send-record.ts";
+import { deviceStorageLike } from "../settings/device-storage.ts";
 import { invalidateSchedule } from "./schedule-queries.ts";
 import { createRunOperations } from "./schedule-run-operation.ts";
 import { useScheduleCommand, type ScheduleCommand } from "./use-schedule-command.ts";
 
-function pageStorage(): StorageLike | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-const runOperations = createRunOperations(pageStorage());
+const runOperations = createRunOperations(deviceStorageLike());
 
 /* without a kept id a lost reply could run the task twice */
 const NOT_KEPT: ApiResult<never> = {
