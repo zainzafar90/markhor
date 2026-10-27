@@ -17,7 +17,7 @@ from http.server import ThreadingHTTPServer
 from urllib.parse import unquote
 
 sys.dont_write_bytecode = True  # keep tests/fixtures clean
-from fake_asks import held, hold, settle, signal  # noqa: E402
+from fake_asks import answer_ask, held, hold, signal  # noqa: E402
 from fake_history import fill, page  # noqa: E402
 from fake_http import JsonHandler, fork_session, interrupt_reply, prompt_reply  # noqa: E402
 from fake_inbox import cancel_steer, inbox_step, steer_prompt  # noqa: E402
@@ -178,10 +178,7 @@ class Handler(JsonHandler):
         if asks and len(tail) == 1 and method == "GET":
             return self.reply(200, {"data": held(session, tail[0])})
         if asks and len(tail) in (2, 3) and method != "GET":
-            time.sleep(conf.get("reply_delay", 0))
-            settle(session, tail[0], tail[1])
-            note("order", f"{tail[0]}\n")
-            return self.reply(204, None)
+            return answer_ask(self, conf, session, tail, emit)
         if tail == ["prompt"] and (body or {}).get("delivery") == "steer":
             return steer_prompt(self, session, body, emit, conf)
         if tail[:1] == ["inbox"] and method == "DELETE":

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
@@ -50,6 +50,8 @@ pub struct Driver {
     pub(crate) pending: HashMap<String, String>,
     pub(crate) answers: Option<mpsc::Receiver<QuestionAnswer>>,
     pub(crate) forms: HashMap<String, PendingForm>,
+    /* answers OpenCode may not have received */
+    pub(crate) unsettled: HashSet<String>,
     pub timeouts: Timeouts,
     pub prompt: Option<PromptTask>,
     pub(crate) steering: Steering,
@@ -91,6 +93,7 @@ impl Driver {
             pending: HashMap::new(),
             answers: Some(answers),
             forms: HashMap::new(),
+            unsettled: HashSet::new(),
             timeouts,
             prompt: Some(prompt),
             steering,

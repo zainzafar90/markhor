@@ -1,10 +1,12 @@
 use std::time::Duration;
 
+use serde_json::json;
 use zenro_contract::adapter::{AdapterEvent, TurnEndStatus};
 
 use crate::approval::{assert_completed, calls_eventually};
-use crate::fake_opencode::{collect, ended, fake, fast_timeouts};
+use crate::fake_opencode::{collect, ended, fake, fake_with, fast_timeouts};
 use crate::form::{SKIP, answer, questions, reply_bodies, wait_for_question};
+use crate::steer::steer;
 
 const LIST: &str = "/api/session/ses_fake1/form";
 
@@ -80,4 +82,22 @@ async fn a_form_sent_while_the_stream_was_down_is_recovered() {
     answer(&handle, false).await;
     assert_completed(&collect(&mut handle).await);
     assert_eq!(reply_bodies(&fake).len(), 1);
+}
+
+#[tokio::test]
+async fn a_skip_opencode_never_received_holds_the_steer_back() {
+    let fake = fake_with("form-turn", json!({"reply_fail": "form"}));
+    let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request());
+
+    wait_for_question(&mut handle).await;
+    answer(&handle, true).await;
+    handle.steers.send(steer("do this instead")).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(800)).await;
+
+    let posted = std::fs::read_to_string(fake.log.join("order")).unwrap_or_default();
+
+    assert!(!posted.contains("steer"), "{posted}");
+
+    handle.request_interrupt();
+    collect(&mut handle).await;
 }

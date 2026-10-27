@@ -4,7 +4,7 @@ use serde_json::json;
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, TurnEndStatus};
 
 use crate::approval::{REPLY, assert_completed, calls_eventually, decide, wait_for_approval};
-use crate::fake_opencode::{collect, ended, fake, fake_with, fast_timeouts};
+use crate::fake_opencode::{FakeOpenCode, collect, ended, fake, fake_with, fast_timeouts};
 use crate::form::questions;
 use crate::steer::{hold, steer};
 
@@ -140,6 +140,49 @@ async fn a_queued_deny_reaches_opencode_before_the_steer() {
 
     assert_completed(&events);
     assert_eq!(fake.logged("order"), "permission\nsteer\n");
+}
+
+fn order_log(fake: &FakeOpenCode) -> String {
+    std::fs::read_to_string(fake.log.join("order")).unwrap_or_default()
+}
+
+#[tokio::test]
+async fn a_deny_opencode_never_received_holds_the_steer_back() {
+    let fake = fake_with("permission-turn", json!({"reply_fail": "permission"}));
+    let (_adapter, mut handle) = fake.start(hold(Duration::from_secs(1)), fake.request());
+
+    wait_for_approval(&mut handle).await;
+    handle.decisions.try_send(deny()).unwrap();
+    handle.steers.try_send(steer("do this instead")).unwrap();
+    tokio::time::sleep(Duration::from_millis(800)).await;
+
+    assert_eq!(
+        order_log(&fake),
+        "",
+        "no steer while the deny is undelivered"
+    );
+
+    handle.request_interrupt();
+
+    let events = collect(&mut handle).await;
+
+    assert!(!order_log(&fake).contains("steer"), "{events:?}");
+}
+
+#[tokio::test]
+async fn a_deny_that_landed_despite_an_error_releases_the_steer() {
+    let extra = json!({"reply_fail": "permission", "reply_landed": true});
+    let fake = fake_with("permission-slow-turn", extra);
+    let (_adapter, mut handle) = fake.start(hold(Duration::from_millis(300)), fake.request());
+
+    wait_for_approval(&mut handle).await;
+    handle.decisions.try_send(deny()).unwrap();
+    handle.steers.try_send(steer("do this instead")).unwrap();
+
+    let events = collect(&mut handle).await;
+
+    assert_completed(&events);
+    assert!(order_log(&fake).ends_with("steer\n"), "{events:?}");
 }
 
 fn deny() -> ApprovalDecision {
