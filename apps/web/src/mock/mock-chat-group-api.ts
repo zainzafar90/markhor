@@ -1,17 +1,14 @@
-import type { ApiResult } from "../api/zenro-api.ts";
 import type { ChatGroupApi } from "../fan-out/fan-out-api.ts";
 import { createMockGroup } from "./mock-chat-group-create.ts";
 import { keepMockGroupChat } from "./mock-chat-group-keep.ts";
 import { groupStateOf, openGroups } from "./mock-chat-group-state.ts";
 import type { MockConversation, MockJournal } from "./mock-journal.ts";
-import { ok } from "./mock-reply.ts";
-
-type Run = <T>(run: () => ApiResult<T> | Promise<ApiResult<T>>) => Promise<ApiResult<T>>;
+import { ok, type RunAsync } from "./mock-reply.ts";
 
 export function mockChatGroupApi(
   journal: MockJournal,
-  read: Run,
-  write: Run,
+  read: RunAsync,
+  write: RunAsync,
   drain: (conversation: MockConversation) => void,
 ): ChatGroupApi {
   const state = groupStateOf(journal);

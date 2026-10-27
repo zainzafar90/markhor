@@ -4,6 +4,10 @@ import type { MockJournal } from "./mock-journal.ts";
 
 export type Run = <T>(run: () => ApiResult<T>) => Promise<ApiResult<T>>;
 
+export type RunAsync = <T>(
+  run: () => ApiResult<T> | Promise<ApiResult<T>>,
+) => Promise<ApiResult<T>>;
+
 const STATUS: Record<ErrorCode, number> = {
   invalid: 400,
   unauthorized: 401,

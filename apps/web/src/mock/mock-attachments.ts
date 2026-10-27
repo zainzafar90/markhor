@@ -9,10 +9,8 @@ import {
   type NewAttachment,
 } from "../contract/attachment-contract.ts";
 import type { MockJournal, MockUpload } from "./mock-journal.ts";
-import { ok, rejection } from "./mock-reply.ts";
+import { ok, rejection, type RunAsync } from "./mock-reply.ts";
 import { sniffImage } from "./mock-sniff.ts";
-
-type Run = <T>(run: () => ApiResult<T> | Promise<ApiResult<T>>) => Promise<ApiResult<T>>;
 
 function statusOf(journal: MockJournal, upload: MockUpload): ApiResult<AttachmentStatus> {
   const { ref, received, state } = upload;
@@ -136,7 +134,11 @@ export function claimMockAttachments(
   return { ok: true, refs: usable.map((upload) => upload.ref) };
 }
 
-export function mockAttachmentApi(journal: MockJournal, read: Run, write: Run): AttachmentApi {
+export function mockAttachmentApi(
+  journal: MockJournal,
+  read: RunAsync,
+  write: RunAsync,
+): AttachmentApi {
   const find = (id: string) => journal.uploads.get(id);
 
   return {
