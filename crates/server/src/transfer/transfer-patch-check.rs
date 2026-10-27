@@ -1,19 +1,23 @@
-use std::path::Path;
-
 use zenro_contract::reply::ErrorCode;
-use zenro_contract::transfer_steps::MAX_PATCH_FILES;
 
-use crate::git::command::{PUBLISH_STEP, Tool, run};
 use crate::op_error::OpError;
-use crate::project::paths::path_text;
 
 /* binary hunks deflate: their expanded size is bounded apart from the file */
 const MAX_EXPANDED_BYTES: u64 = 200 * 1024 * 1024;
 const KIND_MASK: u32 = 0o170_000;
 const SYMLINK: u32 = 0o120_000;
 const GITLINK: u32 = 0o160_000;
+/* the sender never renames or copies, so any of these makes new output from old files */
+const DERIVING: [&[u8]; 6] = [
+    b"rename from ",
+    b"rename to ",
+    b"copy from ",
+    b"copy to ",
+    b"similarity index ",
+    b"dissimilarity index ",
+];
 
-fn refused(why: &str) -> OpError {
+pub fn refused(why: &str) -> OpError {
     OpError::rejected(ErrorCode::MoveRefused, why)
 }
 
@@ -53,6 +57,12 @@ pub fn scan_patch(patch: &[u8]) -> Result<(), OpError> {
             ));
         }
 
+        if DERIVING.iter().any(|header| line.starts_with(header)) {
+            return Err(refused(
+                "The uncommitted changes copy or rename a file, which a move does not carry",
+            ));
+        }
+
         /* a delta's result size hides inside its deflated stream */
         if line.starts_with(b"delta ") {
             return Err(refused(
@@ -67,45 +77,6 @@ pub fn scan_patch(patch: &[u8]) -> Result<(), OpError> {
         true => Err(refused("The uncommitted binary changes are too large")),
         false => Ok(()),
     }
-}
-
-/* git's own count of the files it would touch */
-async fn count_files(worktree: &Path, patch: &str) -> Result<u64, OpError> {
-    let done = run(
-        Tool::Git,
-        worktree,
-        &["apply", "--numstat", "-z", patch],
-        PUBLISH_STEP,
-    )
-    .await?;
-
-    if !done.success {
-        return Err(refused(&format!(
-            "The uncommitted changes are not a valid patch: {}",
-            done.stderr
-        )));
-    }
-
-    Ok(done
-        .stdout
-        .split('\0')
-        .filter(|entry| entry.splitn(3, '\t').count() == 3)
-        .count() as u64)
-}
-
-/* nothing runs and nothing is written until the patch passes */
-pub async fn check_patch(worktree: &Path, patch: &Path) -> Result<(), OpError> {
-    let bytes = tokio::fs::read(patch)
-        .await
-        .map_err(|error| OpError::Persistence(format!("staged patch: {error}")))?;
-
-    scan_patch(&bytes)?;
-
-    if count_files(worktree, &path_text(patch)?).await? > MAX_PATCH_FILES {
-        return Err(refused("The uncommitted changes touch too many files"));
-    }
-
-    Ok(())
 }
 
 #[cfg(test)]
