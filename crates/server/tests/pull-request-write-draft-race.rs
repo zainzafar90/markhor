@@ -64,3 +64,27 @@ async fn the_draft_that_was_sent_is_dropped_by_the_server() {
     assert_eq!(sent.status, 200, "{}", sent.body);
     assert!(texts(&world).await.is_empty());
 }
+
+#[tokio::test]
+async fn a_newer_save_of_the_same_words_is_not_the_draft_that_was_sent() {
+    let world = PrWorld::start().await;
+
+    world.seed(12);
+    world.write("write-latency", "1.5");
+    world
+        .put_draft(12, &draft_body("comment", None, "same words"))
+        .await;
+
+    let request = write_body(12, HEAD, json!({ "kind": "comment", "body": "same words" }));
+    let send = world.send_write(&request);
+    let other_device = async {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        world
+            .put_draft(12, &draft_body("comment", None, "same words"))
+            .await
+    };
+    let (sent, _) = tokio::join!(send, other_device);
+
+    assert_eq!(sent.status, 200, "{}", sent.body);
+    assert_eq!(texts(&world).await, ["same words"]);
+}
