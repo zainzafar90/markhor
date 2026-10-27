@@ -2,7 +2,7 @@
 # stay listed (GET .../permission, .../form) until replied or cancelled; conf "reply_delay"
 # slows a reply; "reply_fail" (a kind) answers it 500, settling the ids in "reply_landed" first
 # (announced after "reply_event_delay" seconds, never when "reply_quiet"); "reply_fail_ids" narrows
-# the failing replies to those ids.
+# the failing replies to those ids; "reply_fail_once" ids fail only their first reply.
 import os
 import threading
 import time
@@ -10,6 +10,7 @@ import time
 lock = threading.Lock()
 signals = {}
 pending = {}
+tried = set()
 
 
 def signal(session, kind):
@@ -35,7 +36,10 @@ def settle(session, kind, ask):
 
 def answer_ask(handler, conf, session, tail, emit):
     time.sleep(conf.get("reply_delay", 0))
-    if conf.get("reply_fail") == tail[0] and tail[1] in conf.get("reply_fail_ids", [tail[1]]):
+    first = tail[1] not in tried
+    tried.add(tail[1])
+    once = first and tail[1] in conf.get("reply_fail_once", [])
+    if once or (conf.get("reply_fail") == tail[0] and tail[1] in conf.get("reply_fail_ids", [tail[1]])):
         if tail[1] in conf.get("reply_landed", []):
             settle(session, tail[0], tail[1])
             if not conf.get("reply_quiet"):
