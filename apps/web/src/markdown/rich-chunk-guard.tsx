@@ -1,6 +1,6 @@
 import {
   Component,
-  createElement,
+  lazy,
   memo,
   Suspense,
   type ComponentType,
@@ -8,36 +8,17 @@ import {
   type ReactNode,
 } from "react";
 
-import { retryableChunk } from "./rich-chunk-retry.ts";
+import { reportingLoad } from "./rich-chunk-failure.ts";
 
-type BoundaryProps = { plain: ReactNode; renew(): void; children: ReactNode };
+type BoundaryProps = { plain: ReactNode; children: ReactNode };
 
-/* a failed chunk shows the plain content; reconnecting tries again */
+/* a failed chunk shows the plain content; the notice offers a reload */
 class ChunkBoundary extends Component<BoundaryProps, { failed: boolean }> {
   override state = { failed: false };
 
   static getDerivedStateFromError(): { failed: boolean } {
     return { failed: true };
   }
-
-  override componentDidMount(): void {
-    window.addEventListener("online", this.retry);
-  }
-
-  override componentWillUnmount(): void {
-    window.removeEventListener("online", this.retry);
-  }
-
-  override componentDidCatch(error: unknown): void {
-    console.warn("zenro: a rich view could not load; showing the plain content", error);
-    this.props.renew();
-  }
-
-  retry = (): void => {
-    if (this.state.failed) {
-      this.setState({ failed: false });
-    }
-  };
 
   override render(): ReactNode {
     return this.state.failed ? this.props.plain : this.props.children;
@@ -50,12 +31,11 @@ export function guardedLazy<M, P extends object>(
   pick: (module: M) => ComponentType<P>,
   plain: (props: P) => ReactNode,
 ): ComponentType<P> {
-  const chunk = retryableChunk<P>(() => load().then((module) => ({ default: pick(module) })));
-  const Loaded = (props: P): ReactElement => createElement(chunk.component(), props);
+  const Loaded = lazy(reportingLoad(() => load().then((module) => ({ default: pick(module) }))));
 
   return memo(function Guarded(props: P): ReactElement {
     return (
-      <ChunkBoundary plain={plain(props)} renew={chunk.renew}>
+      <ChunkBoundary plain={plain(props)}>
         <Suspense fallback={plain(props)}>
           <Loaded {...props} />
         </Suspense>

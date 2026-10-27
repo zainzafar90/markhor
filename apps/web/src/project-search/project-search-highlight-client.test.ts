@@ -73,3 +73,49 @@ test("a worker that fails to start leaves the line plain", async () => {
 
   assert.equal(await client.spans("a", query), null);
 });
+
+test("a stalled pattern does not discard a later, safe pattern's highlights", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+
+  const h = harness(1000);
+  const stalled = h.client.spans("aaaa!", query);
+  const safe = h.client.spans("bbb", other);
+
+  context.mock.timers.tick(1000);
+  assert.equal(await stalled, null);
+  assert.equal(h.state.spawned, 2);
+  assert.equal(h.sent.at(-1)?.text, "bbb", "the safe request moves to the new worker");
+
+  h.state.answer(h.sent.at(-1)?.id ?? -1);
+  assert.deepEqual(await safe, MARKED);
+});
+
+test("new requests do not extend a stalled worker's deadline", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+
+  const h = harness(1000);
+  const stalled = h.client.spans("aaaa!", query);
+
+  context.mock.timers.tick(600);
+  void h.client.spans("bbb", other);
+  context.mock.timers.tick(400);
+
+  assert.equal(await stalled, null);
+  assert.equal(h.state.terminated, 1, "cut off one second after it started");
+});
+
+test("a queued request gets its own full deadline once it starts running", async (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+
+  const h = harness(1000);
+  const first = h.client.spans("aaaa", other);
+  const second = h.client.spans("bbbb", query);
+
+  context.mock.timers.tick(900);
+  h.state.answer(h.sent[0]?.id ?? -1);
+  assert.deepEqual(await first, MARKED);
+  context.mock.timers.tick(900);
+  assert.equal(h.state.terminated, 0, "the second request has had 900ms, not 1800ms");
+  context.mock.timers.tick(100);
+  assert.equal(await second, null);
+});

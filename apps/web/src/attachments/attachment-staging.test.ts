@@ -111,7 +111,12 @@ test("the outbox waits for a taken upload and learns when it is ready", async ()
 
   staging.add(CONVERSATION, [text("notes.txt")]);
 
-  const ids = staging.take(CONVERSATION).map((tile) => tile.id);
+  const ids = staging
+    .take(
+      CONVERSATION,
+      staging.tiles(CONVERSATION).map((tile) => tile.id),
+    )
+    .map((tile) => tile.id);
   const waited = staging.wait(ids);
 
   assert.equal(staging.tiles(CONVERSATION).length, 0);

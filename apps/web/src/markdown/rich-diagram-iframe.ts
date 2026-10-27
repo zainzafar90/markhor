@@ -1,5 +1,6 @@
 import type { FrameEvents, FramePort } from "./rich-diagram-frame-types.ts";
 import { frameDocument } from "./rich-diagram-frame.ts";
+import { frameNonce } from "./rich-diagram-nonce.ts";
 import { parseFrameReply } from "./rich-diagram-protocol.ts";
 
 const FRAME_TAG = "iframe";
@@ -16,7 +17,7 @@ export function openDiagramFrame(doc: Document, engineUrl: string, events: Frame
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
   frame.style.cssText = FRAME_STYLE;
-  frame.srcdoc = frameDocument(engineUrl, crypto.randomUUID());
+  frame.srcdoc = frameDocument(engineUrl, frameNonce());
 
   const onMessage = (event: MessageEvent<unknown>): void => {
     if (event.source !== frame.contentWindow) {
