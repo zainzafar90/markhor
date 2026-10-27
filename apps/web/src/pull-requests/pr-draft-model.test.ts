@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   createSaveTimer,
+  displayedRevision,
   editsAfterSend,
   emptyDraft,
   findDraft,
@@ -61,4 +62,10 @@ test("flush saves a pending edit now and a second flush saves nothing", () => {
 test("edits made after the send began are kept, none means the draft can clear", () => {
   assert.equal(editsAfterSend(4, 4), false);
   assert.equal(editsAfterSend(5, 4), true);
+});
+
+test("a draft being edited names the revision it was built on, not a newer refresh", () => {
+  assert.equal(displayedRevision(true, 3, 7), 3);
+  assert.equal(displayedRevision(false, 3, 7), 7);
+  assert.equal(displayedRevision(true, null, 7), null);
 });

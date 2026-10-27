@@ -14,6 +14,7 @@ import type { PrSession } from "./pr-queries.ts";
 import {
   createSaveTimer,
   DRAFT_SAVE_MS,
+  displayedRevision,
   editsAfterSend,
   emptyDraft,
   findRevision,
@@ -73,10 +74,12 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
   const [saveError, setSaveError] = useState<string | null>(null);
   const held = useRef<PrDraftBody | null>(null);
   const edits = useRef(0);
+  const builtOn = useRef<number | null>(null);
   const timer = useRef<ReturnType<typeof createSaveTimer> | null>(null);
   const listKey = prDraftsKey(session.environment.key, projectId, number);
   const load = query.data;
   const server = load?.kind === "ok" ? findDraft(load.list.drafts, kind, threadId) : null;
+  const savedRevision = load?.kind === "ok" ? findRevision(load.list.drafts, kind, threadId) : null;
 
   async function save(): Promise<void> {
     const body = held.current;
@@ -99,6 +102,7 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
     const fresh: PrDraftsLoad = { kind: "ok", list: result.value };
 
     client.setQueryData(listKey, fresh);
+    builtOn.current = findRevision(result.value.drafts, kind, threadId);
 
     if (held.current === body) {
       held.current = null;
@@ -124,6 +128,10 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
     saveError,
     update(patch) {
       const next = { ...(local ?? server ?? emptyDraft(kind, threadId)), ...patch };
+
+      if (local === null) {
+        builtOn.current = savedRevision;
+      }
 
       held.current = next;
       edits.current += 1;
@@ -152,7 +160,7 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
 
       return true;
     },
-    revision: () => (load?.kind === "ok" ? findRevision(load.list.drafts, kind, threadId) : null),
+    revision: () => displayedRevision(local !== null, builtOn.current, savedRevision),
     mark: () => edits.current,
     async afterSent(mark) {
       if (!editsAfterSend(edits.current, mark)) {

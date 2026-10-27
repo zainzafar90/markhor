@@ -115,3 +115,20 @@ test("a new rewind uses the id its caller made", async () => {
 
   assert.deepEqual(seen, [A]);
 });
+
+test("blocked storage keeps memory only, and a rewind is not sent on memory", async () => {
+  const unsent = createUnsentStore(memoryStorage(), false);
+  let sent = 0;
+  const api = {
+    rewind: async (): Promise<ApiResult<RewindReply>> => {
+      sent += 1;
+
+      return refused(409);
+    },
+  };
+  const result = await resendRewind({ api, unsent }, "c1")(request(A, "cmd:one"), "edit");
+
+  assert.equal(result.kind, "unknown");
+  assert.equal(sent, 0);
+  assert.equal(unsent.list("c1").length, 0);
+});
