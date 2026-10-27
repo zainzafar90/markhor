@@ -102,13 +102,36 @@ function afterPartial(text: string): string {
   return rest;
 }
 
+/* values end with their line, so a line's key must be in view */
+const LINE_CAP = 3_072;
+
+function maskStart(text: string): { start: number; whole: boolean } {
+  const cutAt = text.length - (SCAN_WINDOW + CONTEXT);
+
+  if (cutAt <= 0) {
+    return { start: 0, whole: true };
+  }
+
+  const base = Math.max(0, cutAt - LINE_CAP);
+  const found = text.slice(base, cutAt).lastIndexOf("\n");
+
+  if (found === -1 && base > 0) {
+    return { start: cutAt, whole: false };
+  }
+
+  const lineStart = found === -1 ? 0 : base + found + 1;
+
+  return { start: Math.max(0, lineStart - CONTEXT), whole: true };
+}
+
 /* secrets are masked before any cut, across line breaks */
 function maskedTail(text: string): string {
-  const cutRaw = text.length > SCAN_WINDOW + CONTEXT;
-  const masked = withoutSecrets(cutRaw ? text.slice(-(SCAN_WINDOW + CONTEXT)) : text);
+  const { start, whole } = maskStart(text);
+  const masked = withoutSecrets(start > 0 ? text.slice(start) : text);
   const tail = masked.length > SCAN_WINDOW ? masked.slice(-SCAN_WINDOW) : masked;
+  const unsafe = start > 0 && (!whole || masked.length <= SCAN_WINDOW);
 
-  return cutRaw ? afterPartial(tail) : tail;
+  return unsafe ? afterPartial(tail) : tail;
 }
 
 function lastHeading(lines: readonly string[]): string | null {
