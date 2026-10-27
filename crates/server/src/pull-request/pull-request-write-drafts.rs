@@ -110,7 +110,7 @@ pub async fn discard_draft(
         .await
 }
 
-fn delete_draft(
+pub fn delete_draft(
     conn: &Connection,
     repo: &str,
     number: i64,

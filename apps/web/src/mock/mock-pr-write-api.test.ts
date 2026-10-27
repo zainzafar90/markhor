@@ -72,3 +72,27 @@ test("a draft saved for a thread is listed again and gone after discard", async 
   assert.equal(saved.value.drafts[0]?.draft.text, "Agreed.");
   assert.equal(gone.value.drafts.length, 0);
 });
+
+test("the server drops the draft of a posted comment, as the real one does", async () => {
+  const api = createMockApi({ stepDelayMs: 0 });
+  const draft: PrDraftBody = {
+    kind: "comment",
+    thread_id: null,
+    text: "Thanks.",
+    verdict: null,
+    head: null,
+    line_comments: [],
+  };
+
+  await api.putPrDraft(PROJECT, BUSY, draft);
+  await api.writePr(PROJECT, {
+    number: BUSY,
+    head: HEAD,
+    write: { kind: "comment", body: "Thanks." },
+  });
+
+  const left = await api.getPrDrafts(PROJECT, BUSY);
+
+  assert.ok(left.kind === "ok");
+  assert.equal(left.value.drafts.length, 0);
+});

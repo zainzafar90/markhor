@@ -51,11 +51,19 @@ const VERDICTS = {
   request_changes: "changes_requested",
 } as const;
 
+/* the server drops the draft that was sent */
+function dropDraft(overlay: PrOverlay, kind: string, threadId: string | null): void {
+  overlay.drafts = overlay.drafts.filter(
+    (each) => each.draft.kind !== kind || each.draft.thread_id !== threadId,
+  );
+}
+
 /* the part list the server would report */
 function apply(write: PrWrite, overlay: PrOverlay): PrPart[] {
   switch (write.kind) {
     case "comment": {
       overlay.comments.push(commentOf(write.body));
+      dropDraft(overlay, "comment", null);
 
       return ["conversation"];
     }
@@ -63,6 +71,7 @@ function apply(write: PrWrite, overlay: PrOverlay): PrPart[] {
       const replies = overlay.replies.get(write.thread_id) ?? [];
 
       overlay.replies.set(write.thread_id, [...replies, commentOf(write.body)]);
+      dropDraft(overlay, "reply", write.thread_id);
 
       return ["conversation"];
     }
@@ -83,6 +92,7 @@ function apply(write: PrWrite, overlay: PrOverlay): PrPart[] {
         submitted_at: nowIso(),
       });
       overlay.threads.push(...write.comments.map(threadOf));
+      dropDraft(overlay, "review", null);
 
       return ["header", "conversation"];
     }

@@ -13,7 +13,7 @@ export function PrThreadReply(props: { threadId: string; onClose(): void }): Rea
     const posted = await writer.send(write, scope.head);
 
     if (posted) {
-      await draft.discard();
+      await draft.afterSent();
       props.onClose();
     }
   }

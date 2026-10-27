@@ -15,6 +15,7 @@ export type PrReview = {
   setSummary(text: string): void;
   setVerdict(verdict: PrVerdict | null): void;
   discard(): Promise<boolean>;
+  afterSent(): Promise<void>;
 };
 
 export const PrReviewContext = createContext<PrReview | null>(null);
