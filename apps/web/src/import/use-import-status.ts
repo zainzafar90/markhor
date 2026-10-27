@@ -22,6 +22,7 @@ export function useImportStatus(conversationId: string): ImportInfo | null {
 
       return result.value;
     },
+    staleTime: RECHECK_MS,
     refetchInterval: (current) => (current.state.data?.import ? RECHECK_MS : false),
     refetchOnWindowFocus: true,
   });

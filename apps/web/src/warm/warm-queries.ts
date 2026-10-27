@@ -23,6 +23,7 @@ export function warmChatsQuery(session: AppSession) {
   return {
     queryKey: warmChatsKey(session.environment.key),
     queryFn: (): Promise<WarmChatsReply> => warmValue(session, session.api.getWarmChats()),
+    staleTime: WARM_REFRESH_MS,
     refetchInterval: WARM_REFRESH_MS,
   };
 }
