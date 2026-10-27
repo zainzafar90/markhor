@@ -4,7 +4,6 @@ import { test } from "node:test";
 import type { ApiResult } from "../api/zenro-api.ts";
 import type { RewindRequest } from "../contract/rewind-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
-import type { SettingStorage } from "../settings/device-storage.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
 import { resendRewind } from "./resend-rewind.ts";
 import { createUnsentStore } from "./resend-unsent-store.ts";
@@ -16,14 +15,16 @@ function request(commandId: string, block: string): RewindRequest {
   return { command_id: commandId, block_id: block, expected: 3 };
 }
 
-const REFUSED: ApiResult<RewindReply> = {
-  kind: "rejected",
-  status: 409,
-  error: { environment_id: A, error: "rewind_stale", message: "This chat changed." },
-  retryAfterMs: null,
-};
+function refused(status: number): ApiResult<RewindReply> {
+  return {
+    kind: "rejected",
+    status,
+    error: { environment_id: A, error: "rewind_stale", message: "This chat changed." },
+    retryAfterMs: null,
+  };
+}
 
-test("an old refusal does not delete the newer intent another tab stored", async () => {
+test("an old refusal removes its own record and never the newer intent", async () => {
   const unsent = createUnsentStore(memoryStorage());
   const refusal = Promise.withResolvers<ApiResult<RewindReply>>();
   const api = {
@@ -34,35 +35,69 @@ test("an old refusal does not delete the newer intent another tab stored", async
   const first = rewind(request(A, "cmd:one"), "edit one");
 
   void rewind(request(B, "cmd:two"), "edit two");
-  refusal.resolve(REFUSED);
+  refusal.resolve(refused(409));
   await first;
 
-  assert.equal(unsent.read("c1")?.rewind?.command_id, B);
-  assert.equal(unsent.read("c1")?.text, "edit two");
+  const left = unsent.list("c1");
+
+  assert.equal(left.length, 1);
+  assert.equal(left[0]?.rewind?.command_id, B);
+  assert.equal(left[0]?.text, "edit two");
 });
 
-test("a rewind is never sent when its intent could not be kept", async () => {
-  const full: SettingStorage = {
-    getItem: () => null,
-    setItem: () => {
-      throw new Error("quota");
+test("a failed save leaves the intents already stored alone and sends nothing", async () => {
+  const base = memoryStorage();
+  let full = false;
+  const storage = {
+    ...base,
+    get length() {
+      return base.length;
     },
-    removeItem: () => {},
+    setItem: (key: string, value: string) => {
+      if (full) {
+        throw new Error("quota");
+      }
+
+      base.setItem(key, value);
+    },
   };
-  const unsent = createUnsentStore(full);
+  const unsent = createUnsentStore(storage);
   let sent = 0;
   const api = {
-    rewind: async (): Promise<ApiResult<RewindReply>> => {
+    rewind: (): Promise<ApiResult<RewindReply>> => {
       sent += 1;
 
-      return REFUSED;
+      return new Promise(() => {});
     },
   };
-  const result = await resendRewind({ api, unsent }, "c1")(request(A, "cmd:one"), "edit");
+  const rewind = resendRewind({ api, unsent }, "c1");
 
-  assert.equal(sent, 0);
-  assert.equal(result.kind, "unknown");
-  assert.equal(unsent.read("c1"), null);
+  void rewind(request(A, "cmd:one"), "edit one");
+  full = true;
+
+  const second = await rewind(request(B, "cmd:two"), "edit two");
+
+  assert.equal(second.kind, "unknown");
+  assert.equal(sent, 1);
+  assert.deepEqual(
+    unsent.list("c1").map((each) => each.rewind?.command_id),
+    [A],
+  );
+});
+
+test("a server fault or a lost reply keeps the record; a 4xx refusal drops it", async () => {
+  for (const [result, kept] of [
+    [refused(500), 1],
+    [{ kind: "unknown", reason: "network down" } as const, 1],
+    [refused(409), 0],
+  ] as const) {
+    const unsent = createUnsentStore(memoryStorage());
+    const api = { rewind: async (): Promise<ApiResult<RewindReply>> => result };
+
+    await resendRewind({ api, unsent }, "c1")(request(A, "cmd:one"), "edit");
+
+    assert.equal(unsent.list("c1").length, kept);
+  }
 });
 
 test("a new rewind uses the id its caller made", async () => {
@@ -72,7 +107,7 @@ test("a new rewind uses the id its caller made", async () => {
     rewind: async (_chat: string, body: RewindRequest): Promise<ApiResult<RewindReply>> => {
       seen.push(body.command_id);
 
-      return REFUSED;
+      return refused(409);
     },
   };
 

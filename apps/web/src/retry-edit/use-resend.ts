@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
@@ -30,8 +30,11 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
   const [state, setState] = useState<ResendState>({ kind: "idle" });
   const chat = store.conversationId;
 
-  function finish(text: string): ResendOutcome {
-    return finishResend(resendSendDeps(session, store), chat, text);
+  const rewound = useRef<string | null>(null);
+  const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
+
+  function finish(text: string, id: string): ResendOutcome {
+    return finishResend(resendSendDeps(session, store), chat, id, text);
   }
 
   async function start(text: string | null): Promise<void> {
@@ -40,7 +43,7 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
     const started = await startResend(
       {
         api: session.api,
-        rewind: resendRewind({ api: session.api, unsent: resendUnsent }, chat),
+        rewind: keeping,
         chat,
         newestUserOrdinal: store.blocks.newestUserOrdinal,
         onUnauthorized: session.reportUnauthorized,
@@ -68,8 +71,14 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
     },
     close: () => setState({ kind: "idle" }),
     afterRewind: (text) => (reply) => {
-      finish(text ?? reply.text);
+      if (rewound.current !== null) {
+        finish(text ?? reply.text, rewound.current);
+      }
     },
-    rewind: resendRewind({ api: session.api, unsent: resendUnsent }, chat),
+    rewind: (request, text) => {
+      rewound.current = request.command_id;
+
+      return keeping(request, text);
+    },
   };
 }

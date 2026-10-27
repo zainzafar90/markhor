@@ -92,13 +92,14 @@ async function chatWithTurns(count: number, inProject: boolean): Promise<Rig> {
     chat,
     newestUserOrdinal: store.blocks.newestUserOrdinal,
     onUnauthorized: () => assert.fail("unexpected 401"),
-    finish: (text) =>
+    finish: (text, id) =>
       finishResend(
         {
           unsent,
           send: (body, commandId) => sendChatMessage(app, store, body, null, NO_EXTRAS, commandId),
         },
         chat,
+        id,
         text,
       ),
   };
@@ -128,7 +129,7 @@ test("retry on the newest turn folds it and runs the same text as a new turn", a
   assert.deepEqual(started, { kind: "done", outcome: { kind: "sent" } });
   await waitFor(() => settled(rig, 3) && foldedCount(rig.store) === 1, "the retried turn");
   assert.deepEqual(shownPrompts(rig.store), ["prompt 0", "prompt 1"]);
-  assert.equal(rig.unsent.read(rig.chat), null);
+  assert.equal(rig.unsent.list(rig.chat).length, 0);
 });
 
 test("edit folds the turn and runs the edited text, not the old one", async () => {

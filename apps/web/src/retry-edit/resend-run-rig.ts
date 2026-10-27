@@ -5,6 +5,7 @@ import type { ApiResult } from "../api/zenro-api.ts";
 import type { RewindPreview, RewindRequest } from "../contract/rewind-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
+import { finishResend } from "./resend-finish.ts";
 import { resendRewind } from "./resend-rewind.ts";
 import type { ResendDeps } from "./resend-run.ts";
 import { createUnsentStore, type Unsent } from "./resend-unsent-store.ts";
@@ -49,7 +50,7 @@ export function rig(options: {
   sendFails?: boolean;
   seen?: number[];
   ids?: string[];
-  during?: Array<Unsent | null>;
+  during?: Array<readonly Unsent[]>;
 }): Rig {
   const calls: string[] = [];
   const sent: string[] = [];
@@ -62,7 +63,7 @@ export function rig(options: {
     rewind: async (_chat: string, body: RewindRequest) => {
       options.seen?.push(body.expected);
       options.ids?.push(body.command_id);
-      options.during?.push(unsent.read("c1"));
+      options.during?.push(unsent.list("c1"));
       calls.push(`rewind:${body.files === undefined ? "chat" : "files"}`);
       return options.rewind ?? ok(reply("server text"));
     },
@@ -73,13 +74,22 @@ export function rig(options: {
     chat: "c1",
     newestUserOrdinal: () => 7,
     onUnauthorized: () => assert.fail("unexpected 401"),
-    finish: (text) => {
-      sent.push(text);
+    finish: (text, id) =>
+      finishResend(
+        {
+          unsent,
+          send: () => {
+            sent.push(text);
 
-      return options.sendFails === true
-        ? { kind: "not_sent", message: "Not sent: still connecting." }
-        : { kind: "sent" };
-    },
+            return options.sendFails === true
+              ? { kind: "failed", message: "Not sent: still connecting." }
+              : { kind: "sent" };
+          },
+        },
+        "c1",
+        id,
+        text,
+      ),
   };
 
   return { deps, calls, sent, unsent };

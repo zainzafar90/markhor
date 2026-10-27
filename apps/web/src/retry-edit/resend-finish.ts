@@ -1,28 +1,29 @@
 import type { ChatSendResult } from "../composer/composer-send.ts";
-import type { UnsentStore } from "./resend-unsent-store.ts";
+import type { Shown, UnsentStore } from "./resend-unsent-store.ts";
 
 export type ResendOutcome = { kind: "sent" } | { kind: "not_sent"; message: string };
 
-/* hold text before sending, never after */
+/* hold text before sending, never after; only this operation's record changes */
 export function finishResend(
   deps: {
-    unsent: Pick<UnsentStore, "hold" | "fail" | "clear">;
+    unsent: Pick<UnsentStore, "settle" | "fail" | "remove">;
     send(text: string, commandId: string): ChatSendResult;
   },
-  conversationId: string,
+  chat: string,
+  id: string,
   text: string,
-  shown: { sendId: string; text: string | null } | null = null,
+  shown: Shown | null = null,
 ): ResendOutcome {
-  const { sendId } = deps.unsent.hold(conversationId, text, null, shown);
-  const sent = deps.send(text, sendId);
+  const held = deps.unsent.settle(chat, id, text, shown);
+  const sent = deps.send(text, held.record.sendId);
 
   if (sent.kind === "sent") {
-    deps.unsent.clear(conversationId);
+    deps.unsent.remove(chat, id);
 
     return { kind: "sent" };
   }
 
-  deps.unsent.fail(conversationId, sent.message);
+  deps.unsent.fail(chat, id, sent.message);
 
   return { kind: "not_sent", message: sent.message };
 }

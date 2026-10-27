@@ -6,24 +6,37 @@ import { insertIntoComposer } from "../composer/composer-insert.ts";
 import { MessageEditBox } from "../transcript/message-edit-box.tsx";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { finishResend } from "./resend-finish.ts";
+import { surelyNotDone } from "./resend-rewind.ts";
 import { resendSendDeps } from "./resend-send.ts";
 import { resendUnsent, useUnsent } from "./resend-unsent.ts";
+import type { Unsent } from "./resend-unsent-store.ts";
 
+/* one article per operation that did not finish */
 export function UnsentResend(props: { store: TranscriptStore }): ReactElement | null {
-  const { store } = props;
-  const session = useAppSession();
-  const chat = store.conversationId;
-  const unsent = useUnsent(chat);
+  const unsent = useUnsent(props.store.conversationId);
 
-  if (unsent === null) {
+  if (unsent.length === 0) {
     return null;
   }
 
+  return (
+    <>
+      {unsent.map((each) => (
+        <UnsentOne key={each.id} store={props.store} unsent={each} />
+      ))}
+    </>
+  );
+}
+
+function UnsentOne(props: { store: TranscriptStore; unsent: Unsent }): ReactElement {
+  const { store, unsent } = props;
+  const session = useAppSession();
+  const chat = store.conversationId;
   const { rewind } = unsent;
   const shown = { sendId: unsent.sendId, text: unsent.text };
 
   function sendAgain(text: string): void {
-    finishResend(resendSendDeps(session, store), chat, text, shown);
+    finishResend(resendSendDeps(session, store), chat, unsent.id, text, shown);
   }
 
   /* the same request again: the server replays it if it already ran */
@@ -35,18 +48,26 @@ export function UnsentResend(props: { store: TranscriptStore }): ReactElement | 
     const result = await session.api.rewind(chat, rewind);
 
     if (result.kind !== "ok") {
-      resendUnsent.fail(chat, describeFailure(result));
+      resendUnsent.fail(chat, unsent.id, describeFailure(result));
+
+      if (surelyNotDone(result) && text === null) {
+        resendUnsent.fail(
+          chat,
+          unsent.id,
+          `${describeFailure(result)} Discard this and try again.`,
+        );
+      }
 
       return;
     }
 
-    finishResend(resendSendDeps(session, store), chat, text ?? result.value.text, shown);
+    finishResend(resendSendDeps(session, store), chat, unsent.id, text ?? result.value.text, shown);
   }
 
   /* never discard: text would be lost */
   function toComposer(): void {
-    insertIntoComposer(chat, unsent?.text ?? "");
-    resendUnsent.clear(chat);
+    insertIntoComposer(chat, unsent.text ?? "");
+    resendUnsent.remove(chat, unsent.id);
   }
 
   return (
@@ -67,7 +88,7 @@ export function UnsentResend(props: { store: TranscriptStore }): ReactElement | 
           <button
             type="button"
             className="button small quiet"
-            onClick={() => resendUnsent.clear(chat)}
+            onClick={() => resendUnsent.remove(chat, unsent.id)}
           >
             Discard
           </button>

@@ -13,31 +13,30 @@ export type ResendRewind = (
 const NOT_KEPT =
   "This browser could not keep your text safe, so nothing was changed. Free some space and try again.";
 
-/* the request is stored before it is sent; a retry of the same turn reuses its id */
+/* a server fault or a lost reply may still have run it: keep the record */
+export function surelyNotDone(result: ApiResult<RewindReply>): boolean {
+  return result.kind === "rejected" && result.status < 500;
+}
+
+/* the request is stored, in its own record, before it is sent */
 export function resendRewind(
-  deps: { api: Pick<RewindApi, "rewind">; unsent: Pick<UnsentStore, "hold" | "clear" | "read"> },
+  deps: { api: Pick<RewindApi, "rewind">; unsent: Pick<UnsentStore, "begin" | "remove"> },
   chat: string,
 ): ResendRewind {
   return async (request, text) => {
-    const held = deps.unsent.read(chat)?.rewind;
-    const body =
-      held?.block_id === request.block_id ? { ...request, command_id: held.command_id } : request;
+    const held = deps.unsent.begin(chat, text, request);
 
     /* no durable intent, no mutation */
-    if (deps.unsent.hold(chat, text, body).kind === "unsaved") {
-      deps.unsent.clear(chat);
+    if (held.kind === "unsaved") {
+      deps.unsent.remove(chat, held.record.id);
 
       return { kind: "unknown", reason: NOT_KEPT };
     }
 
-    const result = await deps.api.rewind(chat, body);
+    const result = await deps.api.rewind(chat, request);
 
-    /* a refusal means nothing happened; only this intent's record goes */
-    if (
-      result.kind === "rejected" &&
-      deps.unsent.read(chat)?.rewind?.command_id === body.command_id
-    ) {
-      deps.unsent.clear(chat);
+    if (surelyNotDone(result)) {
+      deps.unsent.remove(chat, held.record.id);
     }
 
     return result;
