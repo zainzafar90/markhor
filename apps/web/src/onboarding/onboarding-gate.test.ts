@@ -87,13 +87,22 @@ test("a run started by the user resumes even when chats exist, because they aske
   assert.deepEqual(gateDecision(input), { kind: "show", step: "agents" });
 });
 
-test("a mid-flow device resumes before the chat lists load, since they cannot change its answer", () => {
+test("a mid-flow device waits for the chat lists, since a chat there finishes automatic setup", () => {
   const input: GateInput = {
     record: { kind: "running", step: "project" },
     chats: { current: "pending", settled: false, anyChats: false },
   };
 
-  assert.deepEqual(gateDecision(input), { kind: "show", step: "project" });
+  assert.deepEqual(gateDecision(input), { kind: "wait" });
+});
+
+test("a failed chat list with nothing cached offers a resume instead of a blocking modal", () => {
+  const input: GateInput = {
+    record: { kind: "running", step: "agents", auto: true },
+    chats: { current: "failed", settled: true, anyChats: false },
+  };
+
+  assert.deepEqual(gateDecision(input), { kind: "offer-resume", step: "agents" });
 });
 
 test("an unreadable record hides setup instead of guessing, so a blocked storage cannot trap a user in it", () => {

@@ -9,7 +9,7 @@ Setup is in [vps.md](vps.md); problems and fixes are in [vps-troubleshooting.md]
 | Status and logs | `systemctl --user status zenro` · `journalctl --user -u zenro -f` |
 | Pair a new device | `zenro pair --data-dir ~/.zenro --host <tailscale-ip>:7420 --name phone` (link works once, 10 min) |
 | Devices | `zenro device list --data-dir ~/.zenro` · `zenro device revoke <id> --data-dir ~/.zenro` |
-| Reach the Mac through this box | Here: `ssh <mac-user>@<mac-address> 'zenro device add vps-hub --data-dir ~/.zenro' \| zenro peer add mac http://<mac-tailscale-ip>:7420 --data-dir ~/.zenro` (the token goes over SSH into `peer add`'s stdin; no file) |
+| Reach the Mac through this box | On the Mac: `~/.local/bin/zenro device add vps-hub --data-dir ~/.zenro \| ssh zain@zenro '~/.local/bin/zenro peer add mac http://<mac-tailscale-ip>:7420 --data-dir ~/.zenro'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
 | Peers | `zenro peer list --data-dir ~/.zenro` · `zenro peer remove mac --data-dir ~/.zenro` |
 | Restart | `systemctl --user restart zenro` (running turns end as "outcome unknown"; nothing is re-sent) |
 | Backup now | `zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |
