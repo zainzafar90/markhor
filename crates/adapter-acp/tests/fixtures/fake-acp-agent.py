@@ -69,6 +69,7 @@ def initialize(msg_id):
     if cfg.get("resume"):
         caps["sessionCapabilities"] = {"resume": {}}
     reply(msg_id, {"protocolVersion": cfg.get("protocol_version", 1),
+                   "agentInfo": {"name": cfg.get("agent_name", "hermes-agent"), "version": "1"},
                    "agentCapabilities": caps,
                    "authMethods": cfg.get("auth_methods", [])})
 
@@ -162,6 +163,9 @@ while True:
     elif method in ("session/load", "session/resume"):
         restore(msg_id, msg["params"])
     elif method == "session/set_model":
+        if cfg.get("mode_on_set_model"):
+            update(msg["params"]["sessionId"], {"sessionUpdate": "current_mode_update",
+                                                "currentModeId": cfg["mode_on_set_model"]})
         reply(msg_id, {})
     elif method == "session/set_mode":
         if cfg.get("set_mode_error"):

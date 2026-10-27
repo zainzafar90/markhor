@@ -42,11 +42,7 @@ impl AcpWorld {
         let path = root.path().join("scenario.json");
 
         std::fs::write(&path, scenario.to_string()).unwrap();
-
-        let command = root.path().join("hermes");
-
-        std::os::unix::fs::symlink(fake_agent(), &command).unwrap();
-        add_agent(data.path(), &command, &path).await;
+        add_agent(data.path(), &fake_agent(), &path).await;
 
         let server = spawn_zenro_with(data.path(), &["--harness", "fake"], &[]).await;
 
@@ -65,7 +61,7 @@ impl AcpWorld {
     pub async fn chat(&self, extra: Value) -> ConversationId {
         let id = ConversationId::new_v7();
         let mut body = json!({
-            "conversation_id": id, "harness": "acp", "acp_agent": "fake",
+            "conversation_id": id, "harness": "acp", "acp_agent": "hermes",
             "cwd": self.work.to_str().unwrap(),
         });
 
@@ -104,7 +100,7 @@ async fn add_agent(data: &Path, script: &Path, scenario: &Path) {
     let output = zenro_cli(&[
         "acp".as_ref(),
         "add".as_ref(),
-        "fake".as_ref(),
+        "hermes".as_ref(),
         "--label".as_ref(),
         "Fake".as_ref(),
         "--command".as_ref(),

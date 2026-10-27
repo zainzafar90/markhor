@@ -36,7 +36,7 @@ async fn the_environment_lists_the_configured_acp_agent_and_never_its_command() 
 
     assert!(info.harnesses.contains(&Harness::Acp));
     assert_eq!(info.acp_agents.len(), 1);
-    assert_eq!(info.acp_agents[0].id.as_str(), "fake");
+    assert_eq!(info.acp_agents[0].id.as_str(), "hermes");
     assert_eq!(info.acp_agents[0].label, "Fake");
     assert!(!reply.body.contains("fake-acp-agent"), "{}", reply.body);
 }
@@ -103,7 +103,7 @@ async fn the_chat_list_says_which_acp_agent_a_chat_runs() {
     assert_eq!(summary.harness, Harness::Acp);
     assert_eq!(
         summary.acp_agent.as_ref().map(|id| id.as_str()),
-        Some("fake")
+        Some("hermes")
     );
 }
 
@@ -131,7 +131,7 @@ async fn an_acp_chat_must_name_a_configured_agent_and_no_other_chat_may() {
         400
     );
     assert_eq!(
-        create(json!({ "harness": "fake", "acp_agent": "fake" }))
+        create(json!({ "harness": "fake", "acp_agent": "hermes" }))
             .await
             .status,
         400
@@ -143,7 +143,7 @@ async fn an_acp_chat_must_name_a_configured_agent_and_no_other_chat_may() {
         400
     );
     assert_eq!(
-        create(json!({ "harness": "acp", "acp_agent": "fake" }))
+        create(json!({ "harness": "acp", "acp_agent": "hermes" }))
             .await
             .status,
         201
