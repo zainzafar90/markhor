@@ -1,6 +1,7 @@
 use tokio::net::TcpListener;
 use zenro_contract::ids::ConversationId;
 
+use crate::preview::listener_check::ListenerCheck;
 use crate::preview::registry::{Previews, describe, retire};
 use crate::preview::registry_types::{Entry, OpenError, Opened};
 use crate::preview::scan::Found;
@@ -53,7 +54,8 @@ impl Previews {
             .map_err(|error| OpenError::Failed(format!("cannot read the gateway port: {error}")))?
             .port();
         let index_u8 = u8::try_from(index).map_err(|_| OpenError::Limit)?;
-        let shared = SlotShared::new(index_u8, gateway_port, found.addr, self.inner.limits);
+        let check = ListenerCheck::new(found.pid, self.inner.reader);
+        let shared = SlotShared::new(index_u8, gateway_port, found.addr, self.inner.limits, check);
         let serve = tokio::spawn(crate::preview::gateway::serve(listener, shared.clone()));
         let entry = Entry {
             chat,

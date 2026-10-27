@@ -7,6 +7,7 @@ use tokio::sync::{Semaphore, watch};
 
 use crate::preview::access::SlotAccess;
 use crate::preview::gateway_client::{UpstreamClient, upstream_client};
+use crate::preview::listener_check::ListenerCheck;
 
 pub const MAX_BODY: u64 = 32 * 1024 * 1024;
 
@@ -40,8 +41,8 @@ pub struct SlotShared {
     pub client: UpstreamClient,
     pub connections: Arc<Semaphore>,
     stopped: AtomicBool,
-    /* the sweep could not confirm who listens; nothing is forwarded until it can */
-    unverified: AtomicBool,
+    /* nothing is forwarded until the listener is confirmed */
+    pub check: ListenerCheck,
     began: Instant,
     last_ms: AtomicU64,
     active: AtomicUsize,
@@ -49,7 +50,13 @@ pub struct SlotShared {
 }
 
 impl SlotShared {
-    pub fn new(index: u8, gateway_port: u16, upstream: SocketAddr, limits: Limits) -> Arc<Self> {
+    pub fn new(
+        index: u8,
+        gateway_port: u16,
+        upstream: SocketAddr,
+        limits: Limits,
+        check: ListenerCheck,
+    ) -> Arc<Self> {
         Arc::new(Self {
             index,
             gateway_port,
@@ -59,7 +66,7 @@ impl SlotShared {
             client: upstream_client(limits.connect),
             connections: Arc::new(Semaphore::new(limits.connections)),
             stopped: AtomicBool::new(false),
-            unverified: AtomicBool::new(false),
+            check,
             began: Instant::now(),
             last_ms: AtomicU64::new(0),
             active: AtomicUsize::new(0),
@@ -69,14 +76,6 @@ impl SlotShared {
 
     pub fn is_stopped(&self) -> bool {
         self.stopped.load(Ordering::Acquire)
-    }
-
-    pub fn is_unverified(&self) -> bool {
-        self.unverified.load(Ordering::Acquire)
-    }
-
-    pub fn set_unverified(&self, unverified: bool) {
-        self.unverified.store(unverified, Ordering::Release);
     }
 
     pub fn mark_stopped(&self) {
@@ -136,6 +135,7 @@ impl Drop for ActiveGuard {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::preview::listener_check::system_reader;
 
     fn shared() -> Arc<SlotShared> {
         SlotShared::new(
@@ -143,6 +143,7 @@ mod tests {
             41000,
             "127.0.0.1:5173".parse().unwrap(),
             Limits::default(),
+            ListenerCheck::new(0, system_reader),
         )
     }
 
