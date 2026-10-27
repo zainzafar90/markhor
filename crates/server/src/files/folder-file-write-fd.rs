@@ -8,8 +8,8 @@ use std::path::{Component, Path, PathBuf};
 use crate::files::write_facts::Facts;
 
 pub struct Dir {
-    fd: OwnedFd,
-    path: PathBuf,
+    pub(super) fd: OwnedFd,
+    pub(super) path: PathBuf,
 }
 
 fn name_bytes(name: &OsStr) -> io::Result<CString> {
@@ -112,13 +112,6 @@ impl Dir {
         Ok(dir)
     }
 
-    pub fn duplicate(&self) -> io::Result<Dir> {
-        Ok(Dir {
-            fd: self.fd.try_clone()?,
-            path: self.path.clone(),
-        })
-    }
-
     /* names only; never resolved again to write */
     pub fn path(&self) -> &Path {
         &self.path
@@ -203,12 +196,4 @@ impl Dir {
     pub fn sync(&self) -> io::Result<()> {
         self.fd.try_clone().map(File::from)?.sync_all()
     }
-}
-
-/* roots are canonical in production; a temp folder may sit behind a link */
-#[cfg(test)]
-pub fn real_tempdir() -> tempfile::TempDir {
-    let base = std::fs::canonicalize(std::env::temp_dir()).unwrap();
-
-    tempfile::tempdir_in(base).unwrap()
 }
