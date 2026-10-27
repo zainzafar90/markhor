@@ -12,7 +12,8 @@ export type ResendDeps = {
   chat: string;
   newestUserOrdinal(): number;
   onUnauthorized(): void;
-  finish(text: string): ResendOutcome;
+  /* id: the rewind command whose record carries the text */
+  finish(text: string, id: string): ResendOutcome;
 };
 
 export type ResendStart =
@@ -43,11 +44,12 @@ export async function startResend(
     return { kind: "confirm", prepared: { preview: shown.value, expected } };
   }
 
-  const result = await deps.rewind({ command_id: uuidV7(), block_id: blockId, expected }, edited);
+  const commandId = uuidV7();
+  const result = await deps.rewind({ command_id: commandId, block_id: blockId, expected }, edited);
 
   if (result.kind !== "ok") {
     return { kind: "failed", message: failureMessage(result, deps.onUnauthorized) };
   }
 
-  return { kind: "done", outcome: deps.finish(edited ?? result.value.text) };
+  return { kind: "done", outcome: deps.finish(edited ?? result.value.text, commandId) };
 }

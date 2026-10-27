@@ -5,35 +5,39 @@ import { ENV, rig } from "./resend-run-rig.ts";
 import { startResend } from "./resend-run.ts";
 import type { Unsent } from "./resend-unsent-store.ts";
 
+const FAULT = {
+  kind: "rejected",
+  status: 500,
+  error: { environment_id: ENV, error: "persistence_failed", message: "retry with the same id" },
+  retryAfterMs: null,
+} as const;
+
 test("the request is stored with the edited text before the rewind is sent", async () => {
-  const during: Array<Unsent | null> = [];
+  const during: Array<readonly Unsent[]> = [];
   const { deps } = rig({ during });
 
   await startResend(deps, "cmd:a", "my edit");
 
-  assert.equal(during[0]?.text, "my edit");
-  assert.equal(during[0]?.rewind?.block_id, "cmd:a");
+  assert.equal(during[0]?.[0]?.text, "my edit");
+  assert.equal(during[0]?.[0]?.rewind?.block_id, "cmd:a");
 });
 
 test("a rewind whose reply is lost keeps the edit and its request for a retry", async () => {
   const { deps, unsent } = rig({ rewind: { kind: "unknown", reason: "network down" } });
   const started = await startResend(deps, "cmd:a", "my edit");
-  const kept = unsent.read("c1");
+  const kept = unsent.list("c1");
 
   assert.equal(started.kind, "failed");
-  assert.equal(kept?.text, "my edit");
-  assert.equal(kept?.rewind?.block_id, "cmd:a");
+  assert.equal(kept[0]?.text, "my edit");
+  assert.equal(kept[0]?.rewind?.block_id, "cmd:a");
 });
 
-test("a retry of the same turn reuses the stored rewind command id", async () => {
-  const ids: string[] = [];
-  const { deps } = rig({ rewind: { kind: "unknown", reason: "network down" }, ids });
+test("a server fault may still have run the rewind, so its record stays", async () => {
+  const { deps, unsent } = rig({ rewind: FAULT });
 
   await startResend(deps, "cmd:a", "my edit");
-  await startResend(deps, "cmd:a", "my edit");
 
-  assert.equal(ids.length, 2);
-  assert.equal(ids[0], ids[1]);
+  assert.equal(unsent.list("c1").length, 1);
 });
 
 test("a refused rewind leaves nothing stored", async () => {
@@ -48,5 +52,14 @@ test("a refused rewind leaves nothing stored", async () => {
 
   await startResend(deps, "cmd:a", "my edit");
 
-  assert.equal(unsent.read("c1"), null);
+  assert.equal(unsent.list("c1").length, 0);
+});
+
+test("a finished resend leaves no record behind", async () => {
+  const { deps, unsent, sent } = rig({});
+
+  await startResend(deps, "cmd:a", "my edit");
+
+  assert.deepEqual(sent, ["my edit"]);
+  assert.equal(unsent.list("c1").length, 0);
 });

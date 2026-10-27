@@ -1,9 +1,9 @@
 import type { RewindRequest } from "../contract/rewind-contract.ts";
-import type { SettingStorage } from "../settings/device-storage.ts";
+import { keysWithPrefix } from "../send/keys-with-prefix.ts";
+import type { StorageLike } from "../send/send-record.ts";
 import {
   decodeRecord,
   encodeRecord,
-  legacyRecord,
   newRecord,
   type UnsentRecord,
 } from "./resend-unsent-record.ts";
@@ -11,161 +11,193 @@ import {
 export type Unsent = UnsentRecord & { reason: string | null };
 
 export type UnsentHold =
-  | { kind: "held"; sendId: string }
-  | { kind: "unsaved"; sendId: string; message: string };
+  | { kind: "held"; record: UnsentRecord }
+  | { kind: "unsaved"; record: UnsentRecord; message: string };
+
+/* the record a screen was showing: its send survives another tab's settlement */
+export type Shown = { sendId: string; text: string | null };
 
 const PREFIX = "zenro.resend-unsent:";
+const LEGACY_ID = "legacy";
 
-export function createUnsentStore(storage: SettingStorage) {
-  const reasons = new Map<string, string>();
-  const memory = new Map<string, string>();
-  const cache = new Map<string, Unsent>();
-  const listeners = new Map<string, Set<() => void>>();
-  const legacy = new Map<string, { raw: string; record: UnsentRecord }>();
-
-  /* an edit saved by an earlier version is kept, moved to the new format */
-  function upgraded(conversationId: string, raw: string): UnsentRecord {
-    const seen = legacy.get(conversationId);
-    const record = seen?.raw === raw ? seen.record : legacyRecord(raw);
-
-    legacy.set(conversationId, { raw, record });
-
-    try {
-      storage.setItem(PREFIX + conversationId, encodeRecord(record));
-    } catch (failure) {
-      console.error("zenro: could not upgrade unsent text", failure);
-    }
-
-    return record;
+function keptSendId(
+  earlier: UnsentRecord | null,
+  shown: Shown | null,
+  text: string,
+): string | undefined {
+  if (earlier !== null && (earlier.text === null || earlier.text === text)) {
+    return earlier.sendId;
   }
 
-  function stored(conversationId: string): UnsentRecord | null {
+  /* a null text was the rewind's own: whoever resolves it sends the same words */
+  if (shown !== null && (shown.text === null || shown.text === text)) {
+    return shown.sendId;
+  }
+
+  return undefined;
+}
+
+function keyOf(chat: string, id: string): string {
+  return `${PREFIX}${chat}:${id}`;
+}
+
+export function createUnsentStore(storage: StorageLike) {
+  const reasons = new Map<string, string>();
+  const memory = new Map<string, string>();
+  const listeners = new Map<string, Set<() => void>>();
+  const cache = new Map<string, { sig: string; list: readonly Unsent[] }>();
+  const legacySeen = new Map<string, UnsentRecord>();
+
+  function rawAt(key: string): string | null {
+    try {
+      return storage.getItem(key) ?? memory.get(key) ?? null;
+    } catch (failure) {
+      console.error("zenro: could not read unsent text", failure);
+
+      return memory.get(key) ?? null;
+    }
+  }
+
+  /* an edit saved by an earlier version: kept, moved to its own record */
+  function upgradeLegacy(chat: string): void {
+    const legacyKey = PREFIX + chat;
     let raw: string | null = null;
 
     try {
-      raw = storage.getItem(PREFIX + conversationId);
-    } catch (failure) {
-      console.error("zenro: could not read unsent text", failure);
+      raw = storage.getItem(legacyKey);
+    } catch {
+      return;
     }
-
-    raw ??= memory.get(conversationId) ?? null;
 
     if (raw === null) {
-      return null;
+      return;
     }
 
-    return decodeRecord(raw) ?? upgraded(conversationId, raw);
+    const record = legacySeen.get(raw) ?? {
+      ...newRecord({ text: raw, rewind: null }),
+      id: LEGACY_ID,
+    };
+
+    legacySeen.set(raw, record);
+
+    try {
+      if (storage.getItem(keyOf(chat, LEGACY_ID)) === null) {
+        storage.setItem(keyOf(chat, LEGACY_ID), encodeRecord(record));
+      }
+
+      if (storage.getItem(legacyKey) === raw) {
+        storage.removeItem(legacyKey);
+      }
+    } catch (failure) {
+      console.error("zenro: could not upgrade unsent text", failure);
+      memory.set(keyOf(chat, LEGACY_ID), encodeRecord(record));
+    }
   }
 
-  function read(conversationId: string): Unsent | null {
-    const record = stored(conversationId);
+  function keysOf(chat: string): string[] {
+    const stored = keysWithPrefix(storage, `${PREFIX}${chat}:`);
+    const held = [...memory.keys()].filter((key) => key.startsWith(`${PREFIX}${chat}:`));
 
-    if (record === null) {
-      cache.delete(conversationId);
-      return null;
-    }
-
-    const reason = reasons.get(conversationId) ?? null;
-    const hit = cache.get(conversationId);
-
-    if (hit && sameRecord(hit, record) && hit.reason === reason) {
-      return hit;
-    }
-
-    const next = { ...record, reason };
-
-    cache.set(conversationId, next);
-    return next;
+    return [...new Set([...stored, ...held])].toSorted();
   }
 
-  function notify(conversationId: string): void {
-    for (const listener of listeners.get(conversationId) ?? []) {
+  function list(chat: string): readonly Unsent[] {
+    upgradeLegacy(chat);
+
+    const found: Unsent[] = [];
+
+    for (const key of keysOf(chat)) {
+      const raw = rawAt(key);
+      const record = raw === null ? null : decodeRecord(raw);
+
+      if (record !== null) {
+        found.push({ ...record, reason: reasons.get(key) ?? null });
+      }
+    }
+
+    const sig = JSON.stringify(found);
+    const hit = cache.get(chat);
+
+    if (hit?.sig === sig) {
+      return hit.list;
+    }
+
+    cache.set(chat, { sig, list: found });
+
+    return found;
+  }
+
+  function notify(chat: string): void {
+    for (const listener of listeners.get(chat) ?? []) {
       listener();
     }
   }
 
+  function write(chat: string, record: UnsentRecord): UnsentHold {
+    const key = keyOf(chat, record.id);
+
+    reasons.delete(key);
+    memory.delete(key);
+
+    try {
+      storage.setItem(key, encodeRecord(record));
+    } catch (failure) {
+      console.error("zenro: could not save unsent text", failure);
+      memory.set(key, encodeRecord(record));
+      notify(chat);
+
+      return { kind: "unsaved", record, message: "This browser could not keep the text safe." };
+    }
+
+    notify(chat);
+
+    return { kind: "held", record };
+  }
+
   return {
-    read,
-    /* the same text keeps its send id: a second send is the same command */
-    hold(
-      conversationId: string,
-      text: string | null,
-      rewind: RewindRequest | null = null,
-      /* the record a screen was showing: its send survives another tab's settlement */
-      shown: { sendId: string; text: string | null } | null = null,
-    ): UnsentHold {
-      const earlier = stored(conversationId);
+    list,
+    get: (chat: string, id: string): Unsent | null =>
+      list(chat).find((each) => each.id === id) ?? null,
+    /* a new operation: its own record, whatever else is stored */
+    begin(chat: string, text: string | null, rewind: RewindRequest | null): UnsentHold {
+      return write(chat, newRecord({ text, rewind }));
+    },
+    /* the rewind is done, or the text is the thing to send: same record, same send id */
+    settle(chat: string, id: string, text: string, shown: Shown | null = null): UnsentHold {
+      const earlier = list(chat).find((each) => each.id === id) ?? null;
       const sendId = keptSendId(earlier, shown, text);
-      const record = newRecord({ text, rewind }, sendId);
 
-      reasons.delete(conversationId);
-      memory.delete(conversationId);
+      return write(chat, { ...newRecord({ text, rewind: null }, sendId), id: earlier?.id ?? id });
+    },
+    fail(chat: string, id: string, reason: string): void {
+      reasons.set(keyOf(chat, id), reason);
+      notify(chat);
+    },
+    remove(chat: string, id: string): void {
+      const key = keyOf(chat, id);
+
+      reasons.delete(key);
+      memory.delete(key);
 
       try {
-        storage.setItem(PREFIX + conversationId, encodeRecord(record));
-      } catch (failure) {
-        console.error("zenro: could not save unsent text", failure);
-        memory.set(conversationId, encodeRecord(record));
-        notify(conversationId);
-
-        return {
-          kind: "unsaved",
-          sendId: record.sendId,
-          message: "This browser could not keep the text safe.",
-        };
-      }
-
-      notify(conversationId);
-      return { kind: "held", sendId: record.sendId };
-    },
-    fail(conversationId: string, reason: string): void {
-      reasons.set(conversationId, reason);
-      notify(conversationId);
-    },
-    clear(conversationId: string): void {
-      reasons.delete(conversationId);
-      memory.delete(conversationId);
-      cache.delete(conversationId);
-
-      try {
-        storage.removeItem(PREFIX + conversationId);
+        storage.removeItem(key);
       } catch (failure) {
         console.error("zenro: could not clear unsent text", failure);
       }
 
-      notify(conversationId);
+      notify(chat);
     },
-    subscribe(conversationId: string, listener: () => void): () => void {
-      const set = listeners.get(conversationId) ?? new Set();
+    subscribe(chat: string, listener: () => void): () => void {
+      const set = listeners.get(chat) ?? new Set();
 
       set.add(listener);
-      listeners.set(conversationId, set);
+      listeners.set(chat, set);
 
       return () => {
         set.delete(listener);
       };
     },
   };
-}
-
-function keptSendId(
-  earlier: UnsentRecord | null,
-  shown: { sendId: string; text: string | null } | null,
-  text: string | null,
-): string | undefined {
-  if (earlier?.text === text) {
-    return earlier.sendId;
-  }
-
-  return shown?.text === text ? shown.sendId : undefined;
-}
-
-function sameRecord(a: UnsentRecord, b: UnsentRecord): boolean {
-  return (
-    a.text === b.text &&
-    a.sendId === b.sendId &&
-    JSON.stringify(a.rewind) === JSON.stringify(b.rewind)
-  );
 }
 
 export type UnsentStore = ReturnType<typeof createUnsentStore>;

@@ -1,16 +1,21 @@
 import { useSyncExternalStore } from "react";
 
+import { memoryStorage, type StorageLike } from "../send/send-record.ts";
 import { createUnsentStore, type Unsent } from "./resend-unsent-store.ts";
 
-export const resendUnsent = createUnsentStore({
-  getItem: (key) => localStorage.getItem(key),
-  setItem: (key, value) => localStorage.setItem(key, value),
-  removeItem: (key) => localStorage.removeItem(key),
-});
+function pageStorage(): StorageLike {
+  try {
+    return window.localStorage;
+  } catch {
+    return memoryStorage();
+  }
+}
 
-export function useUnsent(conversationId: string): Unsent | null {
+export const resendUnsent = createUnsentStore(pageStorage());
+
+export function useUnsent(conversationId: string): readonly Unsent[] {
   return useSyncExternalStore(
     (listener) => resendUnsent.subscribe(conversationId, listener),
-    () => resendUnsent.read(conversationId),
+    () => resendUnsent.list(conversationId),
   );
 }

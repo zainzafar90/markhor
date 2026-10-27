@@ -2,111 +2,88 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ChatSendResult } from "../composer/composer-send.ts";
+import { memoryStorage } from "../send/send-test-kit.ts";
 import { finishResend } from "./resend-finish.ts";
-import type { SettingStorage } from "../settings/device-storage.ts";
 import { createUnsentStore } from "./resend-unsent-store.ts";
 
-function storage(): SettingStorage {
-  const data = new Map<string, string>();
-
-  return {
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => void data.set(key, value),
-    removeItem: (key) => void data.delete(key),
-  };
-}
-
 function rig(result: ChatSendResult) {
-  const sent: string[] = [];
-  const unsent = createUnsentStore(storage());
-
-  return {
-    sent,
+  const sent: Array<{ text: string; id: string }> = [];
+  const unsent = createUnsentStore(memoryStorage());
+  const deps = {
     unsent,
-    finish: (text: string) =>
-      finishResend(
-        {
-          unsent,
-          send: (body) => {
-            sent.push(body);
-            return result;
-          },
-        },
-        "c1",
-        text,
-      ),
+    send: (text: string, id: string): ChatSendResult => {
+      sent.push({ text, id });
+
+      return result;
+    },
   };
+
+  return { sent, unsent, deps };
 }
 
 test("a rewound turn is sent once and nothing is left to send again", () => {
-  const { finish, sent, unsent } = rig({ kind: "sent" });
+  const { deps, sent, unsent } = rig({ kind: "sent" });
+  const id = unsent.begin("c1", "again", null).record.id;
 
-  assert.deepEqual(finish("again"), { kind: "sent" });
-  assert.deepEqual(sent, ["again"]);
-  assert.equal(unsent.read("c1"), null);
+  assert.deepEqual(finishResend(deps, "c1", id, "again"), { kind: "sent" });
+  assert.equal(sent.length, 1);
+  assert.equal(unsent.list("c1").length, 0);
 });
 
 test("a send that fails after the rewind keeps the text and says it was not sent", () => {
-  const { finish, sent, unsent } = rig({ kind: "failed", message: "Not sent: still connecting." });
+  const { deps, unsent } = rig({ kind: "failed", message: "Not sent: still connecting." });
+  const id = unsent.begin("c1", "again", null).record.id;
+  const outcome = finishResend(deps, "c1", id, "again");
 
-  assert.deepEqual(finish("again"), { kind: "not_sent", message: "Not sent: still connecting." });
-  assert.deepEqual(sent, ["again"]);
-  assert.equal(unsent.read("c1")?.text, "again");
-  assert.equal(unsent.read("c1")?.reason, "Not sent: still connecting.");
+  assert.deepEqual(outcome, { kind: "not_sent", message: "Not sent: still connecting." });
+  assert.equal(unsent.list("c1")[0]?.text, "again");
+  assert.equal(unsent.list("c1")[0]?.reason, "Not sent: still connecting.");
 });
 
 test("the text is stored before the send so a crash cannot lose it", () => {
-  const unsent = createUnsentStore(storage());
+  const unsent = createUnsentStore(memoryStorage());
   let heldWhenSending: string | null | undefined;
+  const deps = {
+    unsent,
+    send: (): ChatSendResult => {
+      heldWhenSending = unsent.list("c1")[0]?.text;
 
-  finishResend(
-    {
-      unsent,
-      send: () => {
-        heldWhenSending = unsent.read("c1")?.text;
-        return { kind: "sent" };
-      },
+      return { kind: "sent" };
     },
-    "c1",
-    "again",
-  );
+  };
+
+  finishResend(deps, "c1", "some-id", "again");
 
   assert.equal(heldWhenSending, "again");
 });
 
 test("sending again reuses the command id so the server cannot get the text twice", () => {
-  const unsent = createUnsentStore(storage());
-  const ids: string[] = [];
-  const deps = {
-    unsent,
-    send: (_text: string, commandId: string): ChatSendResult => {
-      ids.push(commandId);
+  const { deps, sent, unsent } = rig({ kind: "failed", message: "Not sent." });
+  const id = unsent.begin("c1", "again", null).record.id;
 
-      return { kind: "failed", message: "Not sent: still connecting." };
-    },
-  };
+  finishResend(deps, "c1", id, "again");
+  finishResend(deps, "c1", id, "again");
 
-  finishResend(deps, "c1", "again");
-  finishResend(deps, "c1", "again");
-
-  assert.equal(ids.length, 2);
-  assert.equal(ids[0], ids[1]);
+  assert.equal(sent[0]?.id, sent[1]?.id);
 });
 
 test("changed text is a new message with its own command id", () => {
-  const unsent = createUnsentStore(storage());
-  const ids: string[] = [];
-  const deps = {
-    unsent,
-    send: (_text: string, commandId: string): ChatSendResult => {
-      ids.push(commandId);
+  const { deps, sent, unsent } = rig({ kind: "failed", message: "Not sent." });
+  const id = unsent.begin("c1", "again", null).record.id;
 
-      return { kind: "failed", message: "Not sent: still connecting." };
-    },
-  };
+  finishResend(deps, "c1", id, "again");
+  finishResend(deps, "c1", id, "again, reworded");
 
-  finishResend(deps, "c1", "again");
-  finishResend(deps, "c1", "again, reworded");
+  assert.notEqual(sent[0]?.id, sent[1]?.id);
+});
 
-  assert.notEqual(ids[0], ids[1]);
+test("two tabs finishing the same recovery send one command, even after one settled", () => {
+  const { deps, sent, unsent } = rig({ kind: "sent" });
+  const held = unsent.begin("c1", null, null).record;
+  const shown = { sendId: held.sendId, text: null };
+
+  finishResend(deps, "c1", held.id, "the server text", shown);
+  finishResend(deps, "c1", held.id, "the server text", shown);
+
+  assert.equal(sent[0]?.id, sent[1]?.id);
 });
