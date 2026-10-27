@@ -4,13 +4,14 @@ mod support;
 
 use std::time::Duration;
 
-use zenro_adapter_fake::HANG_DIRECTIVE;
+use zenro_adapter_fake::{HANG_DIRECTIVE, Point};
 use zenro_contract::command::CommandStatus;
 use zenro_contract::reply::{ErrorCode, ErrorReply};
 use zenro_contract::warm::WarmChatsReply;
 
 use support::agent_cli::{finished_update, new_chat};
 use support::agent_update::{slow_success, start, world};
+use support::control::reached;
 use support::flow::{command_status, send_new, wait_status};
 
 #[tokio::test]
@@ -80,4 +81,31 @@ async fn an_update_ends_the_parked_agents_of_that_agent_first() {
         after.warm.is_empty(),
         "a parked agent still holds the old binary"
     );
+}
+
+#[tokio::test]
+async fn a_pass_that_cleared_the_hold_cannot_claim_after_the_update_admits() {
+    let world = world(slow_success, Duration::from_secs(30));
+    let client = world.server.client();
+    let chat = new_chat(&client, "codex").await;
+
+    world.barriers.arm(Point::BeforeClaim);
+
+    let waiting = send_new(&client, chat, "slips past the hold").await;
+
+    reached(&world.barriers, Point::BeforeClaim).await;
+
+    assert_eq!(start(&client).await.status, 202);
+
+    world.barriers.release(Point::BeforeClaim);
+    tokio::time::sleep(Duration::from_millis(700)).await;
+
+    assert_eq!(
+        command_status(&client, chat, waiting).await,
+        CommandStatus::Queued,
+        "a run claimed while the agent was being replaced"
+    );
+
+    finished_update(&client, "codex").await;
+    wait_status(&client, chat, waiting, CommandStatus::Completed).await;
 }

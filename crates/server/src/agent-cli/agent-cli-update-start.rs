@@ -28,7 +28,8 @@ impl AgentCli {
         let from = version_before(spec, self, &binary).await;
         let started_at = self.store.read(|conn| now(conn)).await?;
 
-        /* hold first, then check for runs */
+        /* hold first, then check for runs; claims wait their turn */
+        let turn = self.admission_turn().await;
         let (run, previous) = match self.updates.begin(harness, from.clone(), started_at) {
             Begin::Already(live) => {
                 return Ok(Started {
@@ -45,6 +46,7 @@ impl AgentCli {
             return Err(error);
         }
 
+        drop(turn);
         self.warm.release_harness(harness).await;
         spawn_update(UpdateJob {
             agent_cli: self.clone(),

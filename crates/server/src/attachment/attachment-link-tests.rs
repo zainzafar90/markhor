@@ -5,7 +5,7 @@ use zenro_contract::ids::{AttachmentId, CommandId, ConversationId};
 
 use crate::attachment::claim::claim_attachments;
 use crate::attachment::link::{link_attachments, linked_claimed_by};
-use crate::attachment::row::{claimed_by, insert_new, mark_ready};
+use crate::attachment::row::{claimed_by, delete_unclaimed, insert_new, mark_ready};
 use crate::store::handle::Store;
 
 async fn rig() -> (tempfile::TempDir, Store) {
@@ -158,6 +158,35 @@ async fn linking_a_file_from_the_wrong_chat_is_refused() {
             let refused = link_attachments(tx, &[file], second, third).unwrap_err();
 
             assert!(refused.to_string().contains("belongs to another chat"));
+
+            Ok(())
+        })
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
+async fn a_file_a_linked_chat_already_sent_is_never_deleted_with_the_owner_unsent() {
+    let (_dir, store) = rig().await;
+    let (first, second) = (ConversationId::new_v7(), ConversationId::new_v7());
+
+    store
+        .write(move |tx| {
+            chat(tx, first);
+            chat(tx, second);
+
+            let file = ready_file(tx, first);
+
+            link_attachments(tx, &[file], first, second).unwrap();
+            claim_attachments(tx, second, &send(&[file])).unwrap();
+
+            assert!(!delete_unclaimed(tx, file).unwrap());
+
+            let stored: i64 = tx
+                .query_row("SELECT COUNT(*) FROM attachments", [], |row| row.get(0))
+                .unwrap();
+
+            assert_eq!(stored, 1);
 
             Ok(())
         })

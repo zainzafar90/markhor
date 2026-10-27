@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use tokio::sync::Notify;
+use tokio::sync::{Mutex as AsyncMutex, Notify};
 use zenro_contract::agent_cli::AgentCliView;
 use zenro_contract::harness::Harness;
 
@@ -19,6 +19,7 @@ pub struct AgentCli {
     pub(super) config: AgentCliConfig,
     pub(super) cache: ProbeCache,
     pub updates: Updates,
+    pub(super) admission: AsyncMutex<()>,
     pub(super) store: Store,
     pub(super) adapters: Arc<Adapters>,
     pub(super) warm: Arc<WarmChats>,
@@ -37,6 +38,7 @@ impl AgentCli {
             config,
             cache: ProbeCache::default(),
             updates: Updates::default(),
+            admission: AsyncMutex::new(()),
             store,
             adapters,
             warm,

@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { sendChatMessage } from "../composer/composer-send.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import type { PreparedRewind } from "../rewind/rewind-preview.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { finishResend, type ResendOutcome } from "./resend-finish.ts";
+import { resendRewind, type ResendRewind } from "./resend-rewind.ts";
+import { resendSendDeps } from "./resend-send.ts";
 import { startResend } from "./resend-run.ts";
 import { resendUnsent } from "./resend-unsent.ts";
 
@@ -20,6 +21,8 @@ export type Resend = {
   start(text: string | null): void;
   close(): void;
   afterRewind(text: string | null): (reply: RewindReply) => void;
+  /* the dialog's own rewind, stored before it is sent */
+  rewind: ResendRewind;
 };
 
 export function useResend(store: TranscriptStore, blockId: string): Resend {
@@ -27,12 +30,11 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
   const [state, setState] = useState<ResendState>({ kind: "idle" });
   const chat = store.conversationId;
 
-  function finish(text: string): ResendOutcome {
-    return finishResend(
-      { unsent: resendUnsent, send: (body) => sendChatMessage(session, store, body) },
-      chat,
-      text,
-    );
+  const rewound = useRef<string | null>(null);
+  const keeping = resendRewind({ api: session.api, unsent: resendUnsent }, chat);
+
+  function finish(text: string, id: string): ResendOutcome {
+    return finishResend(resendSendDeps(session, store), chat, id, text);
   }
 
   async function start(text: string | null): Promise<void> {
@@ -41,6 +43,7 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
     const started = await startResend(
       {
         api: session.api,
+        rewind: keeping,
         chat,
         newestUserOrdinal: store.blocks.newestUserOrdinal,
         onUnauthorized: session.reportUnauthorized,
@@ -68,7 +71,14 @@ export function useResend(store: TranscriptStore, blockId: string): Resend {
     },
     close: () => setState({ kind: "idle" }),
     afterRewind: (text) => (reply) => {
-      finish(text ?? reply.text);
+      if (rewound.current !== null) {
+        finish(text ?? reply.text, rewound.current);
+      }
+    },
+    rewind: (request, text) => {
+      rewound.current = request.command_id;
+
+      return keeping(request, text);
     },
   };
 }

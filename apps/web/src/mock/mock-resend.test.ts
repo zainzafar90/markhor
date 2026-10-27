@@ -6,8 +6,10 @@ import { createAppSession, type AppSession } from "../app/app-session.ts";
 import { sendChatMessage } from "../composer/composer-send.ts";
 import { createConversation } from "../conversations/conversation-create.ts";
 import { finishResend } from "../retry-edit/resend-finish.ts";
+import { resendRewind } from "../retry-edit/resend-rewind.ts";
 import { startResend, type ResendDeps } from "../retry-edit/resend-run.ts";
 import { createUnsentStore } from "../retry-edit/resend-unsent-store.ts";
+import { NO_EXTRAS } from "../send/send-entry.ts";
 import { memoryStorage } from "../send/send-test-kit.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { createMockApi, type MockApi } from "./mock-api.ts";
@@ -86,11 +88,20 @@ async function chatWithTurns(count: number, inProject: boolean): Promise<Rig> {
   const unsent = createUnsentStore(memoryStorage());
   const deps: ResendDeps = {
     api,
+    rewind: resendRewind({ api, unsent }, chat),
     chat,
     newestUserOrdinal: store.blocks.newestUserOrdinal,
     onUnauthorized: () => assert.fail("unexpected 401"),
-    finish: (text) =>
-      finishResend({ unsent, send: (body) => sendChatMessage(app, store, body) }, chat, text),
+    finish: (text, id) =>
+      finishResend(
+        {
+          unsent,
+          send: (body, commandId) => sendChatMessage(app, store, body, null, NO_EXTRAS, commandId),
+        },
+        chat,
+        id,
+        text,
+      ),
   };
 
   return { api, app, chat, store, prompts, deps, unsent };
@@ -118,7 +129,7 @@ test("retry on the newest turn folds it and runs the same text as a new turn", a
   assert.deepEqual(started, { kind: "done", outcome: { kind: "sent" } });
   await waitFor(() => settled(rig, 3) && foldedCount(rig.store) === 1, "the retried turn");
   assert.deepEqual(shownPrompts(rig.store), ["prompt 0", "prompt 1"]);
-  assert.equal(rig.unsent.read(rig.chat), null);
+  assert.equal(rig.unsent.list(rig.chat).length, 0);
 });
 
 test("edit folds the turn and runs the edited text, not the old one", async () => {

@@ -19,6 +19,7 @@ use crate::conversation::settings::parse_subagents;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::queue::ready::READY;
+use crate::schedule::guards::scheduled_over_cap;
 
 #[derive(Debug, Clone)]
 pub struct Claim {
@@ -38,13 +39,16 @@ pub struct Claim {
     /* the account's config folder; none: the Default account */
     pub config_dir: Option<PathBuf>,
     pub switching: bool,
+    /* set: end the command instead of running it */
+    pub refusal: Option<&'static str>,
 }
 
-/* dispatch step 1: claim and mark dispatching */
+/* step 1: claim; held agents, read with the chat, are skipped */
 pub fn claim_next(
     conn: &Connection,
     conversation_id: ConversationId,
     run_id: RunId,
+    held: &[Harness],
 ) -> Result<Option<Claim>, OpError> {
     /* a pick ignores the old agent's cut */
     let sql = format!(
@@ -99,6 +103,15 @@ pub fn claim_next(
         return Ok(None);
     };
 
+    let harness_kind = parse_harness(&harness)?;
+
+    if held.contains(&harness_kind) {
+        return Ok(None);
+    }
+
+    let controls = parse_controls(controls)?;
+    let refusal = scheduled_over_cap(conn, &command_id, harness_kind, controls.permission_mode)?
+        .then_some("A scheduled run does not start in full access; set the chat back first.");
     let (native_session_id, resume, cut) = session_for(generated, reported, stored_cut)?;
     let config_dir = config_dir(conn, stored_account(account.clone())?)?;
 
@@ -133,18 +146,19 @@ pub fn claim_next(
         conversation_id,
         command_id: CommandId(parse_uuid(&command_id)?),
         run_id,
-        harness: parse_harness(&harness)?,
+        harness: harness_kind,
         text,
         model: (model != DEFAULT_MODEL).then_some(model),
         cwd,
         native_session_id: NativeSessionId(native_session_id),
         resume,
         subagents: parse_subagents(&subagents)?,
-        controls: parse_controls(controls)?,
+        controls,
         cut,
         acp_agent: stored_acp_agent(acp_agent)?,
         config_dir,
         switching,
+        refusal,
     }))
 }
 
@@ -180,3 +194,7 @@ fn session_for(
         ),
     })
 }
+
+#[cfg(test)]
+#[path = "queue-claim-tests.rs"]
+mod tests;
