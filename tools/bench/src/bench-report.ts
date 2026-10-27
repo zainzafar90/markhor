@@ -1,6 +1,7 @@
 import type { Row } from "./bench-engine-compare.ts";
 import type { NoteRow } from "./bench-engine-runs.ts";
 import type { Engine } from "./bench-engine.ts";
+import { loadLines } from "./bench-load.ts";
 import type { MachineInfo } from "./bench-machine.ts";
 import type { BenchOptions } from "./bench-options.ts";
 import {
@@ -63,6 +64,7 @@ export function renderMarkdown(report: Report): string {
       `\`${commandLine(options)}\`. ${verdictCounts(report.rows)}.`,
     "",
     ...engineLines(machine),
+    ...loadLines(machine.load),
     ...failures,
     "",
     sizesLine(report.options),

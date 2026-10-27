@@ -2,6 +2,8 @@ import { execFile } from "node:child_process";
 import { cpus, platform, release, totalmem } from "node:os";
 import { promisify } from "node:util";
 
+import { readLoad, type LoadReading } from "./bench-load.ts";
+
 const run = promisify(execFile);
 
 export type MachineInfo = {
@@ -13,6 +15,7 @@ export type MachineInfo = {
   webkit: string | null;
   node: string;
   commit: string;
+  load: LoadReading;
 };
 
 async function read(command: string, args: string[], fallback: string): Promise<string> {
@@ -42,6 +45,14 @@ export async function machineInfo(
       ? await read("sysctl", ["-n", "machdep.cpu.brand_string"], "unknown")
       : (cpus()[0]?.model ?? "unknown");
 
+  const load = readLoad();
+
+  if (load.noisy) {
+    console.error(
+      `bench: load average ${load.oneMinute.toFixed(2)} on ${load.cores} cores; the run is flagged noisy`,
+    );
+  }
+
   const dirty = (await read("git", ["-C", root, "status", "--porcelain"], "")) !== "";
 
   return {
@@ -51,6 +62,7 @@ export async function machineInfo(
     chromium,
     webkit,
     node: process.version,
+    load,
     commit: `${await read("git", ["-C", root, "rev-parse", "--short", "HEAD"], "unknown")}${dirty ? "+dirty" : ""}`,
   };
 }
