@@ -44,6 +44,7 @@ async fn judged(run_id: RunId, lines: &[String]) -> Reconciled {
             prompt: "Say hello".to_owned(),
             dispatched_at: "2026-10-24T10:00:00.000Z".to_owned(),
             resume: true,
+            started: false,
             shown_text: String::new(),
             config_dir: None,
         })
