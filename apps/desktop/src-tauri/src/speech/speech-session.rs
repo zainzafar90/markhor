@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Mutex;
 
 use tauri::async_runtime::JoinHandle;
@@ -15,6 +16,8 @@ pub struct Speech {
 struct Inner {
     next: u64,
     active: Option<Active>,
+    /* bumped whenever a window's page is replaced or gone */
+    pages: HashMap<String, u64>,
     backstop: Option<JoinHandle<()>>,
 }
 
@@ -24,7 +27,18 @@ struct Active {
     owner: String,
 }
 
+/* what a take is tied to: its id and the page it started in */
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Lease {
+    pub id: u64,
+    pub page: u64,
+}
+
 impl Inner {
+    fn page_of(&self, owner: &str) -> u64 {
+        self.pages.get(owner).copied().unwrap_or_default()
+    }
+
     fn holds(&self, id: u64) -> bool {
         self.active.as_ref().is_some_and(|held| held.id == id)
     }
@@ -36,7 +50,7 @@ impl Speech {
     }
 
     /* the id that marks this take's events */
-    pub fn begin(&self, owner: &str) -> Result<u64, Failure> {
+    pub fn begin(&self, owner: &str) -> Result<Lease, Failure> {
         let mut inner = self.lock();
 
         if inner.active.is_some() {
@@ -48,7 +62,15 @@ impl Speech {
             id: inner.next,
             owner: owner.to_owned(),
         });
-        Ok(inner.next)
+        Ok(Lease {
+            id: inner.next,
+            page: inner.page_of(owner),
+        })
+    }
+
+    /* false once the window's page was replaced or closed */
+    pub fn in_page(&self, owner: &str, page: u64) -> bool {
+        self.lock().page_of(owner) == page
     }
 
     /* late events from an ended take are dropped */
@@ -69,6 +91,8 @@ impl Speech {
 
     /* the window closed, left its page or lost its renderer */
     pub fn end_for(&self, owner: &str) -> Option<u64> {
+        *self.lock().pages.entry(owner.to_owned()).or_default() += 1;
+
         let id = self.current_for(owner)?;
 
         self.finish(id).then_some(id)
