@@ -1,14 +1,19 @@
 use zenro_contract::terminal::TerminalPermission;
 
-use crate::access::device_capability::{Capabilities, Capability};
+use crate::access::auth::DeviceOwner;
+use crate::access::device_capability::Capability;
 
-/* a public bind refuses even the host */
-pub fn permission(local_only: bool, capabilities: Capabilities) -> TerminalPermission {
+/* a public bind refuses even the host; the host token has no device switch */
+pub fn permission(local_only: bool, owner: &DeviceOwner) -> TerminalPermission {
     if !local_only {
         return TerminalPermission::PublicBind;
     }
 
-    match capabilities.has(Capability::Terminal) {
+    if owner.id.is_none() {
+        return TerminalPermission::DeviceOff;
+    }
+
+    match owner.capabilities.has(Capability::Terminal) {
         true => TerminalPermission::Allowed,
         false => TerminalPermission::DeviceOff,
     }
@@ -26,43 +31,45 @@ pub fn refusal(permission: TerminalPermission) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::access::device_capability::Capabilities;
 
-    fn with_terminal(on: bool) -> Capabilities {
-        let mut set = Capabilities::default();
+    fn device(on: bool) -> DeviceOwner {
+        let mut capabilities = Capabilities::default();
 
-        set.set(Capability::Terminal, on);
+        capabilities.set(Capability::Terminal, on);
 
-        set
+        DeviceOwner {
+            id: Some("phone".to_owned()),
+            capabilities,
+        }
+    }
+
+    fn host() -> DeviceOwner {
+        DeviceOwner {
+            id: None,
+            capabilities: Capabilities::ALL,
+        }
     }
 
     #[test]
     fn a_public_bind_refuses_even_the_host() {
+        assert_eq!(permission(false, &host()), TerminalPermission::PublicBind);
         assert_eq!(
-            permission(false, Capabilities::ALL),
-            TerminalPermission::PublicBind
-        );
-        assert_eq!(
-            permission(false, with_terminal(true)),
+            permission(false, &device(true)),
             TerminalPermission::PublicBind
         );
     }
 
     #[test]
-    fn the_host_is_allowed() {
-        assert_eq!(
-            permission(true, Capabilities::ALL),
-            TerminalPermission::Allowed
-        );
+    fn the_host_token_has_no_switch_so_it_is_refused() {
+        assert_eq!(permission(true, &host()), TerminalPermission::DeviceOff);
     }
 
     #[test]
     fn a_device_is_allowed_only_with_its_own_switch_on() {
+        assert_eq!(permission(true, &device(true)), TerminalPermission::Allowed);
         assert_eq!(
-            permission(true, with_terminal(true)),
-            TerminalPermission::Allowed
-        );
-        assert_eq!(
-            permission(true, with_terminal(false)),
+            permission(true, &device(false)),
             TerminalPermission::DeviceOff
         );
     }

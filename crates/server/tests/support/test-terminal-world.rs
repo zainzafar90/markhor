@@ -44,6 +44,15 @@ pub fn device(server: &TestServer, name: &str) -> Device {
     }
 }
 
+/* a device with its terminal switch on; the host token has none */
+pub fn terminal_client(server: &TestServer) -> Client {
+    let allowed = device(server, "terminal");
+
+    switch(server, &allowed, "on");
+
+    allowed.client
+}
+
 pub fn switch(server: &TestServer, device: &Device, state: &str) {
     let data_dir = dir(&server.data_dir);
 
