@@ -87,6 +87,11 @@ impl Usage {
         self.hung.store(true, Ordering::SeqCst);
     }
 
+    /* the server answered after all */
+    pub fn clear_hung(&self) {
+        self.hung.store(false, Ordering::SeqCst);
+    }
+
     pub fn serves(&self, directory: &str) {
         locked(&self.directories).insert(directory.to_owned());
     }

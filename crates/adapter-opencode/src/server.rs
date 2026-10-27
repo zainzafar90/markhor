@@ -51,6 +51,11 @@ impl ServerProcess {
         changed && self.usage.quiet()
     }
 
+    /* killing it would take down leased work */
+    fn suspect_but_leased(&self) -> bool {
+        self.usage.hung() && self.usage.in_use() && !*self.exited.borrow()
+    }
+
     fn starting(&self) -> Starting {
         Starting {
             group: self.group,
@@ -132,6 +137,15 @@ impl ServerSlot {
             return Ok(process.starting());
         }
 
+        if current
+            .as_ref()
+            .is_some_and(ServerProcess::suspect_but_leased)
+        {
+            return Err(
+                "the OpenCode server stopped answering while other work holds it".to_owned(),
+            );
+        }
+
         *current = None;
 
         let mut process = spawn_server(binary, cwd, self.start_limit)?;
@@ -165,3 +179,7 @@ impl ServerSlot {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "server-tests.rs"]
+mod tests;
