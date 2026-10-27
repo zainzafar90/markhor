@@ -2,7 +2,7 @@ use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 
-use tokio::io::AsyncReadExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
 use tokio::time::{Instant, sleep_until, timeout};
 
@@ -65,11 +65,11 @@ pub async fn run_streaming(
         .map_err(|error| format!("cannot start {}: {error}", program.display()))?;
     let group = child.id();
     /* held to the end: closing it is how a dead parent is noticed */
-    let _parent_life = child.stdin.take();
+    let mut parent_life = child.stdin.take();
 
-    /* an unowned group is ended, never left running */
+    /* owned before it runs; an unowned group is ended, never left running */
     if let Some(id) = group
-        && let Err(why) = on_start(id).await
+        && let Err(why) = start_watched(id, &mut parent_life, on_start).await
     {
         end_group(group).await?;
 
@@ -121,6 +121,12 @@ pub async fn run_streaming(
         }
     };
 
+    /* a finished command needs no watching: its watchdog stands down first */
+    if let Some(stdin) = parent_life.as_mut() {
+        let _ = stdin.write_all(b"done\n").await;
+    }
+
+    drop(parent_life);
     end_group(group).await?;
 
     if timeout(REAP_LIMIT, child.wait()).await.is_err() {
@@ -128,6 +134,24 @@ pub async fn run_streaming(
     }
 
     Ok(ended)
+}
+
+/* the watchdog holds the command back until the group is recorded */
+async fn start_watched(
+    group: u32,
+    stdin: &mut Option<tokio::process::ChildStdin>,
+    on_start: impl AsyncFnOnce(u32) -> Result<(), String>,
+) -> Result<(), String> {
+    on_start(group).await?;
+
+    if let Some(stdin) = stdin.as_mut() {
+        stdin
+            .write_all(b"go\n")
+            .await
+            .map_err(|error| format!("cannot release the command: {error}"))?;
+    }
+
+    Ok(())
 }
 
 pub struct Captured {

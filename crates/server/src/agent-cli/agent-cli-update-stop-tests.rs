@@ -30,11 +30,16 @@ async fn an_updater_a_crash_left_is_stopped_at_boot_and_reads_as_unknown() {
         .unwrap();
 
     let interrupted = interrupted_updates(&store).await.unwrap();
+    /* as init would: the dead leader is reaped */
+    let reaper = std::thread::spawn(move || child.wait());
 
     stop_leftover_processes(&store).await.unwrap();
 
     assert_eq!(interrupted, vec![Harness::Codex]);
-    assert!(!child.wait().unwrap().success(), "the updater kept running");
+    assert!(
+        !reaper.join().unwrap().unwrap().success(),
+        "the updater kept running"
+    );
     assert!(interrupted_updates(&store).await.unwrap().is_empty());
 }
 
@@ -88,4 +93,36 @@ async fn a_group_whose_leader_is_gone_but_members_live_stays_recorded_after_the_
 
     unsafe { libc::killpg(group as i32, libc::SIGKILL) };
     assert_eq!(left, vec![Harness::Codex], "the row was cleared");
+}
+
+#[tokio::test]
+async fn a_leader_that_ends_on_term_while_a_resistant_member_lives_is_not_confirmed_gone() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let mut child = Command::new("sh")
+        .args(["-c", "(trap '' TERM; sleep 60) & wait"])
+        .process_group(0)
+        .spawn()
+        .unwrap();
+    let group = child.id();
+
+    std::thread::sleep(std::time::Duration::from_millis(300));
+
+    let marker = read_start_marker(group).unwrap().unwrap();
+    let key = update_key(Harness::Codex);
+
+    store
+        .write(move |tx| record_shared(tx, &key, group, &marker))
+        .await
+        .unwrap();
+
+    let reaper = std::thread::spawn(move || child.wait());
+
+    stop_leftover_processes(&store).await.unwrap();
+
+    let left = interrupted_updates(&store).await.unwrap();
+
+    unsafe { libc::killpg(group as i32, libc::SIGKILL) };
+    reaper.join().unwrap().unwrap();
+    assert_eq!(left, vec![Harness::Codex], "a live member was called gone");
 }

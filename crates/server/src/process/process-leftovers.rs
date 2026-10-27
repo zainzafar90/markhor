@@ -31,7 +31,15 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
     let scripts = store.read(|conn| leftover_groups(conn)).await?;
     let shared = store.read(|conn| shared_groups(conn)).await?;
     let terminals = store.read(|conn| terminal_groups(conn)).await?;
-    let script_groups = scripts.clone();
+    let script_groups: Vec<(u32, String)> = scripts
+        .iter()
+        .cloned()
+        .chain(
+            shared
+                .iter()
+                .map(|(_, group, marker)| (*group, marker.clone())),
+        )
+        .collect();
     let owned: Vec<Owned> = running
         .into_iter()
         .map(|owned| Owned {

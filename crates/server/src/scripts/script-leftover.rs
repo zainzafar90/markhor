@@ -1,4 +1,7 @@
-use crate::process::stop::{Leftover, signal_group, stop_leftover};
+use crate::process::stop::{Leftover, group_alive, stop_leftover};
+
+/* longer than a watchdog's own grace before it kills the group */
+const MEMBERS_GRACE: std::time::Duration = std::time::Duration::from_secs(6);
 
 pub fn stop_script_group(group: u32, marker: &str) -> Result<Leftover, String> {
     let outcome = stop_leftover(group, marker)?;
@@ -8,9 +11,15 @@ pub fn stop_script_group(group: u32, marker: &str) -> Result<Leftover, String> {
     }
 
     let pgid = libc::pid_t::try_from(group).map_err(|error| error.to_string())?;
+    let deadline = std::time::Instant::now() + MEMBERS_GRACE;
 
-    if signal_group(pgid, 0)? {
-        return Ok(Leftover::Orphaned);
+    /* a watchdog may still be ending the members */
+    while group_alive(pgid)? {
+        if std::time::Instant::now() >= deadline {
+            return Ok(Leftover::Orphaned);
+        }
+
+        std::thread::sleep(std::time::Duration::from_millis(100));
     }
 
     Ok(outcome)
