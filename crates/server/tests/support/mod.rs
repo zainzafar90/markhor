@@ -132,6 +132,8 @@ pub mod schema_undo_stash_restores;
 pub mod schema_undo_terminal;
 #[path = "test-schema-undo-transfer.rs"]
 pub mod schema_undo_transfer;
+#[path = "test-schema-undo-turns-covering.rs"]
+pub mod schema_undo_turns_covering;
 #[path = "test-script-flow.rs"]
 pub mod script_flow;
 #[path = "test-seed.rs"]
