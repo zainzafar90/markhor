@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use super::{newest_id, successor};
+use super::{successor, turn_tail};
 
 fn listed(ids: &[&str]) -> Vec<Value> {
     ids.iter()
@@ -8,13 +8,17 @@ fn listed(ids: &[&str]) -> Vec<Value> {
         .collect()
 }
 
+fn ids(ids: &[&str]) -> Vec<String> {
+    ids.iter().map(|id| (*id).to_owned()).collect()
+}
+
 #[test]
-fn the_cut_is_the_first_message_after_the_pinned_tail() {
-    let messages = listed(&["msg_a", "msg_b", "msg_c", "msg_d"]);
+fn the_cut_is_the_next_message_in_history_order_not_the_next_id() {
+    let messages = listed(&["msg_a", "msg_x2", "msg_x1", "msg_x3"]);
 
     assert_eq!(
-        successor(&messages, "msg_b", 200),
-        Ok(Some("msg_c".to_owned()))
+        successor(&messages, "msg_x2"),
+        Ok(Some("msg_x1".to_owned()))
     );
 }
 
@@ -22,31 +26,46 @@ fn the_cut_is_the_first_message_after_the_pinned_tail() {
 fn a_tail_that_is_still_the_newest_message_cuts_nothing() {
     let messages = listed(&["msg_a", "msg_b"]);
 
-    assert_eq!(successor(&messages, "msg_b", 200), Ok(None));
+    assert_eq!(successor(&messages, "msg_b"), Ok(None));
 }
 
 #[test]
-fn a_tail_opencode_no_longer_lists_still_cuts_at_the_next_id_in_order() {
+fn a_pin_missing_from_history_cannot_be_cut_at() {
     let messages = listed(&["msg_a", "msg_c"]);
 
+    assert!(successor(&messages, "msg_b").is_err());
+}
+
+#[test]
+fn a_turn_ends_before_the_next_runs_prompt_even_when_ids_do_not_sort() {
+    let messages = listed(&["p1", "a1", "idle1", "p2", "a2"]);
+
     assert_eq!(
-        successor(&messages, "msg_b", 200),
-        Ok(Some("msg_c".to_owned()))
+        turn_tail(&messages, "p1", &ids(&["p2"])),
+        Ok("idle1".to_owned())
     );
 }
 
 #[test]
-fn a_full_window_that_starts_after_the_tail_cannot_say_where_to_cut() {
-    let messages = listed(&["msg_x", "msg_y", "msg_z"]);
+fn later_runs_the_history_never_received_do_not_end_the_turn() {
+    let messages = listed(&["p1", "a1", "p3", "a3"]);
 
-    assert!(successor(&messages, "msg_b", 3).is_err());
+    assert_eq!(
+        turn_tail(&messages, "p1", &ids(&["p2", "p3"])),
+        Ok("a1".to_owned())
+    );
 }
 
 #[test]
-fn the_newest_id_is_the_last_listed_and_an_empty_session_has_none() {
-    assert_eq!(
-        newest_id(&listed(&["msg_a", "msg_b"])),
-        Ok("msg_b".to_owned())
-    );
-    assert!(newest_id(&[]).is_err());
+fn the_last_turn_ends_at_the_newest_message() {
+    let messages = listed(&["p1", "a1", "p2", "a2"]);
+
+    assert_eq!(turn_tail(&messages, "p2", &[]), Ok("a2".to_owned()));
+}
+
+#[test]
+fn a_run_whose_prompt_never_reached_opencode_has_no_tail() {
+    let messages = listed(&["p1", "a1"]);
+
+    assert!(turn_tail(&messages, "p2", &[]).is_err());
 }

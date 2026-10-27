@@ -17,6 +17,7 @@ fn query(kept_ref: Option<&str>) -> TailQuery {
         cwd: "/w".to_owned(),
         native_session_id: NativeSessionId("thread-1".to_owned()),
         run_id: RunId::new_v7(),
+        later_runs: Vec::new(),
         kept_ref: kept_ref.map(str::to_owned),
         config_dir: None,
     }
