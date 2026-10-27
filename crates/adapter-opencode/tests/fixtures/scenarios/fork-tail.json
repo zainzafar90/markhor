@@ -4,10 +4,10 @@
   {"emit": "session.execution.succeeded", "data": {"sessionID": "{{session}}"}}
 ],
  "messages": [
-  {"type": "user", "id": "msg_t1", "time": {"created": 1792843196000}, "text": "first"},
+  {"type": "user", "id": "{{p1}}", "time": {"created": 1792843196000}, "text": "first"},
   {"type": "assistant", "id": "msg_t2", "time": {"created": 1792843197000}},
   {"type": "idle", "id": "msg_t3", "time": {"created": 1792843198000}},
-  {"type": "user", "id": "msg_t4", "time": {"created": 1792843199000}, "text": "later in the source"},
+  {"type": "user", "id": "{{p2}}", "time": {"created": 1792843199000}, "text": "later in the source"},
   {"type": "assistant", "id": "msg_t5", "time": {"created": 1792843200000}}
 ]
 }

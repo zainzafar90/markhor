@@ -1,16 +1,18 @@
-use zenro_contract::adapter::{CutQuery, SessionCut, TailQuery};
+use zenro_contract::adapter::{CutQuery, SessionCut};
 use zenro_contract::ids::{ConversationId, NativeSessionId, RunId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::session_cut::StoredCut;
 
 use rusqlite::{Connection, params};
 
+use crate::account::spawn::config_dir;
 use crate::handoff::rewind::{TurnAgent, agent_of_run};
 use crate::handoff::rewind_fork::later_runs_of;
 use crate::handoff::sessions::find_entry;
 use crate::handoff::state::read_agent;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
+use crate::rewind::fork_tail::{later_run_ids, resolve_tail};
 use crate::rewind::plan::{Facts, read_facts};
 use crate::rewind::service::Rewinds;
 use crate::rewind::turns::{native_turn_ref, next_turn, refuse_if_running, require_fork_turn};
@@ -28,6 +30,8 @@ pub struct Source {
     /* the last source block the copy takes */
     pub up_to: u64,
     pub kept_ref: Option<String>,
+    /* every later run of the chat, hidden or not */
+    pub later_runs: Vec<RunId>,
 }
 
 pub fn read_source(
@@ -55,6 +59,8 @@ pub fn read_source(
         facts.pending = None;
     }
 
+    facts.config_dir = config_dir(conn, turn_agent.key.account)?;
+
     let later = later_runs_of(conn, chat, facts.turn.ordinal, &turn_agent.key)?;
 
     let next = next_turn(conn, chat, facts.turn.ordinal)?;
@@ -75,6 +81,7 @@ pub fn read_source(
         agent: foreign.then_some(turn_agent),
         up_to,
         kept_ref: native_turn_ref(conn, facts.turn.run_id)?,
+        later_runs: later_run_ids(conn, chat, facts.turn.ordinal)?,
         facts,
     })
 }
@@ -139,17 +146,9 @@ pub async fn fork_cut(rewinds: &Rewinds, source: &Source) -> Result<StoredCut, O
             ..cut.clone()
         },
         (None, _) => {
-            let query = TailQuery {
-                cwd: facts.cwd.clone(),
-                native_session_id: session.clone(),
-                run_id: facts.turn.run_id,
-                kept_ref: source.kept_ref.clone(),
-                config_dir: facts.config_dir.clone(),
-            };
-            let found = tokio::task::spawn_blocking(move || adapter.resolve_tail(query)).await;
-            let tail = found
-                .map_err(|join| unsupported(format!("the tail check failed: {join}")))?
-                .map_err(|error| unsupported(error.to_string()))?;
+            let tail = resolve_tail(rewinds, source, session.clone())
+                .await
+                .map_err(unsupported)?;
 
             SessionCut {
                 drops_run: None,

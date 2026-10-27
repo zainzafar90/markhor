@@ -24,6 +24,7 @@ fn pi_cannot_pin_a_tail_so_a_latest_turn_fork_fails_closed() {
         cwd: "/w".to_owned(),
         native_session_id: NativeSessionId("s".to_owned()),
         run_id: RunId::new_v7(),
+        later_runs: Vec::new(),
         kept_ref: None,
         config_dir: None,
     };

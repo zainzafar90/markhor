@@ -10,6 +10,8 @@ pub mod fork_copy;
 pub mod fork_cut;
 #[path = "rewind-fork-replay.rs"]
 pub mod fork_replay;
+#[path = "rewind-fork-tail.rs"]
+pub mod fork_tail;
 #[path = "rewind-hide.rs"]
 pub mod hide;
 #[path = "rewind-native.rs"]

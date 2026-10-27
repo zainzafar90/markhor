@@ -50,6 +50,8 @@ pub struct TailQuery {
     /* the session the turn lives in now */
     pub native_session_id: NativeSessionId,
     pub run_id: RunId,
+    /* every later run of the chat, hidden or not */
+    pub later_runs: Vec<RunId>,
     /* the native ref stored for this turn, when known */
     pub kept_ref: Option<String>,
     pub config_dir: Option<std::path::PathBuf>,

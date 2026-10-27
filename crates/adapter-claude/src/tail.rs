@@ -4,7 +4,9 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 use serde::Deserialize;
+use serde_json::Value;
 use zenro_contract::adapter::{CutError, TailQuery};
+use zenro_contract::ids::RunId;
 
 use crate::transcript::find_session_file;
 
@@ -33,11 +35,17 @@ pub fn resolve_tail(config_root: Option<&Path>, query: &TailQuery) -> Result<Str
     let file = File::open(&path).map_err(|error| {
         CutError::Unreadable(format!("Claude's history is unreadable: {error}"))
     })?;
+    let later: Vec<String> = query.later_runs.iter().map(RunId::to_string).collect();
 
-    find_tail(BufReader::new(file), &query.run_id.to_string())
+    find_tail(BufReader::new(file), &query.run_id.to_string(), &later)
 }
 
-fn find_tail(reader: impl BufRead, prompt_uuid: &str) -> Result<String, CutError> {
+/* the turn ends before the first later run's prompt the file holds */
+fn find_tail(
+    reader: impl BufRead,
+    prompt_uuid: &str,
+    later: &[String],
+) -> Result<String, CutError> {
     let mut parents: HashMap<String, Option<String>> = HashMap::new();
     let mut messages: Vec<String> = Vec::new();
     let mut found = false;
@@ -45,16 +53,31 @@ fn find_tail(reader: impl BufRead, prompt_uuid: &str) -> Result<String, CutError
 
     for line in reader.lines() {
         let line = line.map_err(|error| CutError::Unreadable(error.to_string()))?;
-        let Ok(entry) = serde_json::from_str::<Slim>(&line) else {
+
+        if line.trim().is_empty() {
             continue;
+        }
+
+        let entry = match serde_json::from_str::<Slim>(&line) {
+            Ok(entry) => entry,
+            Err(error) if found && serde_json::from_str::<Value>(&line).is_err() => {
+                return Err(CutError::Unreadable(format!(
+                    "Claude's history has an unreadable record: {error}"
+                )));
+            }
+            Err(_) => continue,
         };
         let Some(uuid) = entry.uuid.clone() else {
             continue;
         };
+        let top_level = entry.kind == "user" && !entry.sidechain;
         let message = !entry.sidechain && MESSAGE_KINDS.contains(&entry.kind.as_str());
-        let prompt = uuid == prompt_uuid && line.contains(&marker);
 
-        if prompt && entry.kind == "user" && !entry.sidechain {
+        if found && top_level && later.contains(&uuid) {
+            break;
+        }
+
+        if uuid == prompt_uuid && line.contains(&marker) && top_level {
             found = true;
         }
 
