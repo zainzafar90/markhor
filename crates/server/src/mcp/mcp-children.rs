@@ -4,7 +4,7 @@ use zenro_contract::ids::ConversationId;
 
 use crate::command::receipt::parse_uuid;
 use crate::conversation::controls::parse_mode;
-use crate::mcp::child_mode::check_message;
+use crate::mcp::child_mode::breach;
 use crate::op_error::OpError;
 
 pub const MAX_LIVE_CHILDREN: u32 = 4;
@@ -56,6 +56,25 @@ pub fn require_within_ceiling(
     parent: ConversationId,
     child: ConversationId,
 ) -> Result<(), OpError> {
+    match ceiling_breach(conn, parent, child)? {
+        Some(reason) => Err(OpError::invalid(reason)),
+        None => Ok(()),
+    }
+}
+
+/* a chat an agent started runs nothing above its parent's mode as it is now */
+pub fn queued_breach(conn: &Connection, chat: ConversationId) -> Result<Option<String>, OpError> {
+    match started_by(conn, chat)? {
+        Some(parent) => ceiling_breach(conn, parent, chat),
+        None => Ok(None),
+    }
+}
+
+fn ceiling_breach(
+    conn: &Connection,
+    parent: ConversationId,
+    child: ConversationId,
+) -> Result<Option<String>, OpError> {
     let mode_of = |chat: ConversationId| -> Result<PermissionMode, OpError> {
         let text: String = conn.query_row(
             "SELECT permission_mode FROM conversations WHERE conversation_id = ?1",
@@ -71,7 +90,11 @@ pub fn require_within_ceiling(
         |row| row.get(0),
     )?;
 
-    check_message(mode_of(parent)?, mode_of(child)?, own_folder.is_none())
+    Ok(breach(
+        mode_of(parent)?,
+        mode_of(child)?,
+        own_folder.is_none(),
+    ))
 }
 
 pub fn live_children(conn: &Connection, parent: ConversationId) -> Result<u32, OpError> {
