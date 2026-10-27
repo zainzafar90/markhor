@@ -27,8 +27,8 @@ test("replies to two threads are two drafts found by their own thread", () => {
   const a = { ...emptyDraft("reply", "T1"), text: "one" };
   const b = { ...emptyDraft("reply", "T2"), text: "two" };
   const drafts = [
-    { updated_at: "x", draft: a },
-    { updated_at: "x", draft: b },
+    { updated_at: "x", revision: 1, draft: a },
+    { updated_at: "x", revision: 1, draft: b },
   ];
 
   assert.equal(findDraft(drafts, "reply", "T2")?.text, "two");

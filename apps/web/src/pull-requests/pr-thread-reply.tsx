@@ -11,7 +11,7 @@ export function PrThreadReply(props: { threadId: string; onClose(): void }): Rea
   async function post(): Promise<void> {
     const write: PrWrite = { kind: "reply", thread_id: props.threadId, body: box.text.trim() };
     const mark = draft.mark();
-    const posted = await writer.send(write, scope.head);
+    const posted = await writer.send(write, scope.head, draft.revision());
 
     if (posted) {
       await draft.afterSent(mark);

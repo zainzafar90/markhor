@@ -15,6 +15,7 @@ export type PrReview = {
   setSummary(text: string): void;
   setVerdict(verdict: PrVerdict | null): void;
   discard(): Promise<boolean>;
+  revision(): number | null;
   mark(): number;
   afterSent(mark: number): Promise<void>;
 };
