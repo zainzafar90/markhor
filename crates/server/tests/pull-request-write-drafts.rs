@@ -5,7 +5,7 @@ mod support;
 use serde_json::json;
 use zenro_contract::pull_request_draft::{PrDraftKind, PrDraftList};
 
-use support::pr_writes::{draft_body, write_body};
+use support::pr_writes::{draft_body, write_body, write_with_revision};
 use support::pull_requests::{HEAD, PrWorld};
 
 async fn list(world: &PrWorld) -> PrDraftList {
@@ -115,11 +115,13 @@ async fn a_sent_comment_drops_its_draft_and_other_drafts_stay() {
         .put_draft(12, &draft_body("reply", Some("PRRT_1"), "y"))
         .await;
 
+    let revision = list(&world).await.drafts[0].revision;
     let sent = world
-        .send_write(&write_body(
+        .send_write(&write_with_revision(
             12,
             HEAD,
             json!({ "kind": "comment", "body": "x" }),
+            revision,
         ))
         .await;
     let drafts = list(&world).await.drafts;

@@ -11,6 +11,7 @@ use crate::store::schema_groups::GROUPS_DDL;
 use crate::store::schema_handoff::{HANDOFF_BACKFILL, HANDOFF_DDL};
 use crate::store::schema_harness::allow_acp_harness;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
+use crate::store::schema_pr_draft_revision::PR_DRAFT_REVISION_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
 use crate::store::schema_push::PUSH_OWNERS_DDL;
 use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
@@ -104,6 +105,7 @@ pub fn migrate_from_v22(conn: &Connection, from: i64) -> Result<(), OpError> {
 
     if from <= 41 {
         conn.execute_batch(SCHEDULE_OPERATION_DDL)?;
+        conn.execute_batch(PR_DRAFT_REVISION_DDL)?;
     }
 
     Ok(())

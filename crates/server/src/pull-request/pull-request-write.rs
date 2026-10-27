@@ -13,7 +13,7 @@ use crate::pull_request::state::PrCaches;
 use crate::pull_request::write_check::check_write;
 use crate::pull_request::write_rerun::{failing_runs, rerun_all};
 use crate::pull_request::write_send::{Target, send};
-use crate::pull_request::write_sent::{Revision, discard_sent_draft, revision_sent};
+use crate::pull_request::write_sent::discard_sent_draft;
 use crate::pull_request::write_stop::{WriteStop, require_head};
 use crate::store::handle::Store;
 
@@ -62,22 +62,9 @@ pub async fn write_pr(
         head: &request.head,
     };
 
-    let revision = revision_sent(
-        writer.store,
-        writer.scope.repo,
-        request.number,
-        &request.write,
-    )
-    .await
-    .unwrap_or_else(|error| {
-        tracing::warn!(%error, "could not read the draft being sent; it stays");
-
-        None
-    });
-
     send(&target, &request.write).await?;
 
-    Ok(settle(writer, &header, request, revision).await)
+    Ok(settle(writer, &header, request).await)
 }
 
 async fn rerun(
@@ -100,7 +87,7 @@ async fn rerun(
     }
 
     /* started runs are announced despite later failures */
-    let reply = settle(writer, header, request, None).await;
+    let reply = settle(writer, header, request).await;
 
     result?;
 
@@ -112,7 +99,6 @@ async fn settle(
     writer: &Writer<'_>,
     header: &Arc<PrHeader>,
     request: &PrWriteRequest,
-    revision: Option<Revision>,
 ) -> PrWriteReply {
     let changed = parts_of(&request.write);
 
@@ -125,7 +111,7 @@ async fn settle(
         writer.scope.repo,
         request.number,
         &request.write,
-        revision,
+        request.draft_revision,
     )
     .await;
 
