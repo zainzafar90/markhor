@@ -47,5 +47,8 @@ mod rules_tests;
 #[path = "schedule-run-now-tests.rs"]
 mod run_now_tests;
 #[cfg(test)]
+#[path = "schedule-settle-tests.rs"]
+mod settle_tests;
+#[cfg(test)]
 #[path = "schedule-test-rig.rs"]
 pub mod test_rig;
