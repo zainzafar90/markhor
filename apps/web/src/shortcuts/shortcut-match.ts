@@ -5,10 +5,22 @@ import { comboFromEvent, sameCombo, type Combo, type KeyEventLike } from "./shor
 export type MatchEvent = Omit<KeyEventLike, "code"> & {
   code?: string;
   isComposing?: boolean;
+  keyCode?: number;
+  getModifierState?(key: string): boolean;
 };
 
+/* IME 229 and AltGr type text */
+function typesText(event: MatchEvent): boolean {
+  return (
+    event.isComposing === true ||
+    event.keyCode === 229 ||
+    event.key === "Process" ||
+    event.getModifierState?.("AltGraph") === true
+  );
+}
+
 function comboOf(event: MatchEvent): Combo | null {
-  if (event.isComposing === true) {
+  if (typesText(event)) {
     return null;
   }
 

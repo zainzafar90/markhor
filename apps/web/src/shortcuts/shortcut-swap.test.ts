@@ -120,3 +120,12 @@ test("reset all on a browser that will not write says so", () => {
     reason: "Shortcuts cannot be saved here",
   });
 });
+
+test("swap is refused when another action also holds the key", () => {
+  const storage = memory();
+  const result = swapBinding(storage, "chat.new", "Mod+S", ENV);
+
+  assert.equal(result.ok, false);
+  assert.equal(storage.writes, 0);
+  assert.equal(textOf(storage, "editor.save"), "Mod+S");
+});
