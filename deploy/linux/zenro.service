@@ -16,6 +16,8 @@ TimeoutStopSec=20
 NoNewPrivileges=yes
 # stdout carries the token; keep it out of journald
 StandardOutput=null
+# server logs go to stderr and carry no token
+StandardError=journal
 
 [Install]
 WantedBy=default.target

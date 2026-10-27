@@ -43,10 +43,11 @@ Setup is in [vps.md](vps.md).
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| `journalctl --user -u zenro` is empty | You can't read the journal, or it isn't stored on disk | See "Logs" in [vps-operations.md](vps-operations.md) |
 | The installer ends with "Zenro did not start" | The service failed at startup | `journalctl --user -u zenro -n 50` |
 | Zenro won't start: "…the access token would travel unencrypted" | `--bind` was a public address | Use the Tailscale IP (the installer picks it via `tailscale ip -4`); edit `ZENRO_BIND` in `zenro.env` |
 | "another zenro server already owns the data folder" | A second server, or `zenro restore` while it runs | `systemctl --user stop zenro` first |
-| `--tailscale-https` says "tailscale serve failed" | Your user may not control Tailscale | `sudo tailscale set --operator=$USER`, then rerun the installer |
+| `--tailscale-https` says "tailscale serve is not allowed" | Your user may not control Tailscale | `sudo tailscale set --operator=$USER`, then rerun the installer; nothing was changed |
 | `--tailscale-https` says "no MagicDNS name" | MagicDNS or HTTPS certificates are off for the tailnet | Turn both on in the Tailscale admin console (DNS page), then rerun |
 | The first `https://…ts.net` visit takes a few seconds | Tailscale is fetching the certificate | Wait once; later visits are instant |
 | Zenro stops when you log out | User lingering is off | `sudo loginctl enable-linger zain` |

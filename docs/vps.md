@@ -132,7 +132,8 @@ deploy/linux/install.sh --harness claude --harness codex --harness opencode
 
 It binds to the box's Tailscale IP, enables the `zenro` service and the daily backup, and prints
 `http://<tailscale-ip>:7420/#token=…`. Open that link on the Mac and on the phone (Tailscale on); each browser
-keeps the token. If it says so, run `sudo loginctl enable-linger zain` once.
+keeps the token. If it says so, run `sudo loginctl enable-linger zain` once. Logs: `journalctl --user -u zenro -f`.
+Passing `--bind`, `--harness` or `--peer-origin` again replaces that line in `~/.config/zenro/zenro.env`.
 
 **Optional: HTTPS.** In the Tailscale admin console, turn on **MagicDNS** and **HTTPS Certificates** (DNS page), run
 `sudo tailscale set --operator=$USER` once on the box, then rerun the installer with `--tailscale-https`. Zenro
