@@ -53,17 +53,6 @@ pub fn breach(
     })
 }
 
-pub fn check_message(
-    parent: PermissionMode,
-    child: PermissionMode,
-    shares_folder: bool,
-) -> Result<(), OpError> {
-    match breach(parent, child, shares_folder) {
-        Some(reason) => Err(OpError::invalid(reason)),
-        None => Ok(()),
-    }
-}
-
 /* None: nothing differs from the agent's own start */
 pub fn child_settings(
     harness: Harness,
