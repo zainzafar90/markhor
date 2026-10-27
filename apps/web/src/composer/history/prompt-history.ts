@@ -1,7 +1,10 @@
 import type { Block } from "../../contract/block-contract.ts";
 
-/* index into the prompts; shown detects an edit */
-export type HistoryCursor = { index: number; shown: string };
+/* newest block of a run of repeats: stable when older pages load */
+export type SentPrompt = { id: string; text: string };
+
+/* block id keeps its place when older prompts prepend; shown detects an edit */
+export type HistoryCursor = { id: string; shown: string };
 
 export type HistoryStep =
   | { kind: "show"; cursor: HistoryCursor }
@@ -9,43 +12,71 @@ export type HistoryStep =
   | { kind: "stay" };
 
 /* oldest first; a repeat in a row counts once */
-export function sentPrompts(blocks: Iterable<Block>): string[] {
-  const prompts: string[] = [];
+export function sentPrompts(blocks: Iterable<Block>): SentPrompt[] {
+  const prompts: SentPrompt[] = [];
 
   for (const block of blocks) {
     if (block.kind !== "user_text" || block.text.trim() === "") {
       continue;
     }
 
-    if (prompts.at(-1) !== block.text) {
-      prompts.push(block.text);
+    if (prompts.at(-1)?.text === block.text) {
+      prompts[prompts.length - 1] = { id: block.block_id, text: block.text };
+    } else {
+      prompts.push({ id: block.block_id, text: block.text });
     }
   }
 
   return prompts;
 }
 
-function show(prompts: readonly string[], index: number): HistoryStep {
-  const text = prompts[index];
+function show(prompts: readonly SentPrompt[], index: number): HistoryStep {
+  const prompt = prompts[index];
 
-  return text === undefined ? { kind: "stay" } : { kind: "show", cursor: { index, shown: text } };
+  return prompt === undefined
+    ? { kind: "stay" }
+    : { kind: "show", cursor: { id: prompt.id, shown: prompt.text } };
 }
 
-export function stepBack(prompts: readonly string[], cursor: HistoryCursor | null): HistoryStep {
-  if (cursor === null) {
+export function stepBack(
+  prompts: readonly SentPrompt[],
+  cursor: HistoryCursor | null,
+): HistoryStep {
+  const at = cursor === null ? -1 : prompts.findIndex((prompt) => prompt.id === cursor.id);
+
+  if (at === -1) {
     return show(prompts, prompts.length - 1);
   }
 
-  return cursor.index === 0 ? { kind: "stay" } : show(prompts, cursor.index - 1);
+  return at === 0 ? { kind: "stay" } : show(prompts, at - 1);
 }
 
 /* past the newest clears the box */
-export function stepForward(prompts: readonly string[], cursor: HistoryCursor | null): HistoryStep {
-  if (cursor === null) {
+export function stepForward(
+  prompts: readonly SentPrompt[],
+  cursor: HistoryCursor | null,
+): HistoryStep {
+  const at = cursor === null ? -1 : prompts.findIndex((prompt) => prompt.id === cursor.id);
+
+  if (at === -1) {
     return { kind: "stay" };
   }
 
-  return cursor.index + 1 >= prompts.length ? { kind: "clear" } : show(prompts, cursor.index + 1);
+  return at + 1 >= prompts.length ? { kind: "clear" } : show(prompts, at + 1);
+}
+
+/* one gate for keys and the phone button: a pending question blocks recall */
+export function recallStep(
+  prompts: readonly SentPrompt[],
+  cursor: HistoryCursor | null,
+  direction: "back" | "forward",
+  awaitingAnswer: boolean,
+): HistoryStep {
+  if (awaitingAnswer) {
+    return { kind: "stay" };
+  }
+
+  return direction === "back" ? stepBack(prompts, cursor) : stepForward(prompts, cursor);
 }
 
 /* any edit leaves history mode */

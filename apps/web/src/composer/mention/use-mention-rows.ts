@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 
-import { useFolderListing, type FilesLoad } from "../../files/use-folder-files.ts";
+import { useFolderListing } from "../../files/use-folder-files.ts";
 import {
   mentionIndex,
   rankMentions,
   type MentionEntry,
   type MentionRanked,
 } from "./mention-index.ts";
+import { cutNote, loadNote } from "./mention-notes.ts";
 
 /* waiting: the popover fades in after 150 ms (CSS) */
 export type MentionRows = {
@@ -34,34 +35,6 @@ function ranked(index: readonly MentionEntry[], query: string): MentionRanked {
   }
 
   return found;
-}
-
-function loadNote(load: FilesLoad, offline: boolean): string | null {
-  if (load.kind === "loading") {
-    return "Listing files…";
-  }
-
-  if (load.kind === "failed") {
-    return offline ? "Offline: files can't be listed" : `Couldn't list files: ${load.message}`;
-  }
-
-  return null;
-}
-
-function cutNote(load: FilesLoad, found: MentionRanked, query: string): string | null {
-  if (load.kind !== "ready") {
-    return null;
-  }
-
-  if (found.entries.length === 0) {
-    return /\s/.test(query) ? null : "No matching files";
-  }
-
-  if (load.truncated) {
-    return `Searching the first ${load.count.toLocaleString()} files only`;
-  }
-
-  return found.more ? "More matches: keep typing" : null;
 }
 
 /* query null: no @ is open; the first @ fetches */

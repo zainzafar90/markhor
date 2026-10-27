@@ -92,6 +92,7 @@ async function chatWithTurns(count: number, inProject: boolean): Promise<Rig> {
     chat,
     newestUserOrdinal: store.blocks.newestUserOrdinal,
     onUnauthorized: () => assert.fail("unexpected 401"),
+    cancelled: () => false,
     finish: (text, id) =>
       finishResend(
         {

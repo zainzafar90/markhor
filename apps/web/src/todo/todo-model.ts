@@ -1,4 +1,4 @@
-import type { TodoItem } from "../contract/todo-contract.ts";
+import type { TodoItem, TodoListReply } from "../contract/todo-contract.ts";
 
 /* longer lists fold around the current item */
 export const FOLD_ABOVE = 6;
@@ -83,3 +83,11 @@ export function todoLabel(items: readonly TodoItem[], summary: TodoSummary): str
 
 /* segment strips only fit short lists */
 export const MAX_SEGMENTS = 10;
+
+/* an event that landed while the GET was out may be newer */
+export function newerTodos(
+  current: TodoListReply | undefined,
+  fetched: TodoListReply,
+): TodoListReply {
+  return current !== undefined && current.seq > fetched.seq ? current : fetched;
+}
