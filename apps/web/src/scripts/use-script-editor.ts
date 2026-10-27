@@ -1,9 +1,15 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { failureMessage } from "../api/zenro-api.ts";
 import type { AppSession } from "../app/app-session.ts";
-import { checkDrafts, DEFAULT_TIMEOUT_SECS, draftOf, type ScriptDraft } from "./script-rules.ts";
+import {
+  checkDrafts,
+  DEFAULT_TIMEOUT_SECS,
+  draftOf,
+  editsAfterSave,
+  type ScriptDraft,
+} from "./script-rules.ts";
 import { projectScriptsQuery, scriptsKey } from "./script-queries.ts";
 
 export type SaveState =
@@ -29,8 +35,10 @@ export function useScriptEditor(session: AppSession, projectId: string): ScriptE
   const stored = useQuery(projectScriptsQuery(session, projectId));
   const [edited, setEdited] = useState<ScriptDraft[] | null>(null);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
+  const latest = useRef(edited);
   const drafts = edited ?? stored.data?.map(draftOf) ?? null;
   const edit = (next: ScriptDraft[]): void => {
+    latest.current = next;
     setEdited(next);
     setSave({ kind: "idle" });
   };
@@ -53,8 +61,12 @@ export function useScriptEditor(session: AppSession, projectId: string): ScriptE
     }
 
     client.setQueryData(scriptsKey(session.environment.key, projectId), result.value.scripts);
-    setEdited(null);
-    setSave({ kind: "saved" });
+
+    const rest = editsAfterSave(latest.current, edited);
+
+    latest.current = rest;
+    setEdited(rest);
+    setSave(rest === null ? { kind: "saved" } : { kind: "idle" });
   }
 
   return {

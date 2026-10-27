@@ -30,7 +30,7 @@ export function useShortcutBindings(): Loaded {
 }
 
 export function resetShortcut(id: ActionId): SaveResult {
-  const result = resetBinding(deviceStorage(), id);
+  const result = resetBinding(deviceStorage(), id, currentShortcutEnv());
 
   if (result.ok) {
     store.refresh();

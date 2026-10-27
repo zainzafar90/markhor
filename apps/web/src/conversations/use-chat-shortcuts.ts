@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import type { Bindings } from "../shortcuts/shortcut-actions.ts";
+import { isRecordingTarget } from "../shortcuts/shortcut-record.ts";
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import {
   cycleRecent,
@@ -57,7 +58,7 @@ export function useChatShortcuts(
     const onKeyDown = (event: KeyboardEvent): void => {
       const shortcut = readChatShortcut(event, latest.current.bindings);
 
-      if (shortcut === null) {
+      if (shortcut === null || isRecordingTarget(event.target)) {
         return;
       }
 

@@ -48,6 +48,6 @@ export function agentsSummary(machines: readonly Machine[]): string {
   return parts.length === 0 ? "None ready yet" : parts.join("; ");
 }
 
-export function projectSummary(names: readonly string[]): string {
-  return names[0] ?? "None yet";
+export function projectSummary(names: readonly string[], known: boolean): string {
+  return names[0] ?? (known ? "None yet" : "Not checked yet");
 }

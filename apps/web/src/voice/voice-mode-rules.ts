@@ -1,3 +1,4 @@
+import type { SyncConnection } from "../sync/sync-session.ts";
 import { REST_ON_SCREEN, type Segment } from "./voice-speakable.ts";
 
 export const SILENCE_MS = 1_200;
@@ -9,6 +10,10 @@ export const IDLE_MS = 120_000;
 export const SPEAK_CAP_SECONDS = 90;
 
 const WORDS_PER_SECOND = 2.5;
+
+export function voiceOnline(connection: SyncConnection): boolean {
+  return connection === "connected";
+}
 
 export type ListenVerdict = "continue" | "end-of-speech" | "idle" | "cap";
 

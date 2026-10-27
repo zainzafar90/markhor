@@ -17,11 +17,18 @@ export function onboardingSummary(input: {
   infos: readonly MachineInfo[];
   machines: readonly Machine[];
   projects: readonly OnboardingProjectItem[];
+  projectsKnown: boolean;
 }): SummaryLine[] {
   return [
     { label: "Look", value: lookSummary(input.choice, input.themes) },
     { label: "Machines", value: machinesSummary(input.infos) },
     { label: "Agents", value: agentsSummary(input.machines) },
-    { label: "Project", value: projectSummary(input.projects.map((project) => project.name)) },
+    {
+      label: "Project",
+      value: projectSummary(
+        input.projects.map((project) => project.name),
+        input.projectsKnown,
+      ),
+    },
   ];
 }
