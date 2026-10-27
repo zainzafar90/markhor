@@ -3,7 +3,8 @@ use rusqlite::Connection;
 /* v41: runs have no operation id and one run per task second */
 pub fn undo_v42(conn: &Connection) {
     conn.execute_batch(
-        "ALTER TABLE schedule_runs RENAME TO schedule_runs_v42;
+        "ALTER TABLE pr_drafts DROP COLUMN revision;
+         ALTER TABLE schedule_runs RENAME TO schedule_runs_v42;
          CREATE TABLE schedule_runs (
              run_id TEXT PRIMARY KEY,
              task_id TEXT NOT NULL REFERENCES schedule_tasks (task_id),
