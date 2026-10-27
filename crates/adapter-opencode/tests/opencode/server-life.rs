@@ -2,12 +2,12 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use tokio::sync::mpsc;
 use zenro_adapter_opencode::{OpenCodeAdapter, Timeouts};
-use zenro_contract::adapter::{Adapter, AdapterEvent, AdapterNote, TurnEndStatus};
+use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
 
 use crate::fake_opencode::{collect, ended, fake, fast_timeouts, process_gone, text_of};
 use crate::server_idle::checked_after_turn;
+use crate::server_owner::recorder;
 
 pub fn write_wrapper(path: &Path, target: &Path, stamp: SystemTime) {
     let script = format!("#!/bin/sh\nexec \"{}\" \"$@\"\n", target.display());
@@ -89,25 +89,20 @@ async fn every_spawned_server_is_reported_as_a_shared_process() {
     let dying = fake("silent-turn");
     let healthy = fake("text-turn");
     let adapter = dying.adapter(fast_timeouts());
-    let (notes, mut noted) = mpsc::channel(8);
-
-    adapter.attach_notes(notes);
+    let groups = recorder(&adapter, Duration::ZERO, Ok(()));
 
     for fake in [&dying, &healthy, &healthy] {
         collect(&mut adapter.start_turn(fake.request()).unwrap()).await;
     }
 
-    for fake in [&dying, &healthy] {
-        let process_group = u32::try_from(fake.logged_pid("pid")).unwrap();
+    let expected: Vec<u32> = [&dying, &healthy]
+        .iter()
+        .map(|fake| u32::try_from(fake.logged_pid("pid")).unwrap())
+        .collect();
 
-        assert_eq!(
-            noted.try_recv(),
-            Ok(AdapterNote::SharedProcess { process_group })
-        );
-    }
-
-    assert!(
-        noted.try_recv().is_err(),
+    assert_eq!(
+        *groups.lock().unwrap(),
+        expected,
         "a reused server is not reported again"
     );
 }

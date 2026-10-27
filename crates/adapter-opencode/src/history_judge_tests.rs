@@ -68,7 +68,8 @@ fn a_failed_idle_names_its_error() {
     assert_eq!(
         judge(&[user("go", 1_500.0), idle], "go", SINCE),
         Reconciled::Interrupted {
-            evidence: "OpenCode reports the turn failed: Bad key".to_owned()
+            evidence: "OpenCode reports the turn failed: Bad key".to_owned(),
+            text: None,
         }
     );
 }

@@ -94,6 +94,11 @@ async fn recovering_the_original_run_does_not_resolve_a_steers_individual_delive
 
     wait_status(&client, chat, first, CommandStatus::Completed).await;
     assert_eq!(
+        adapter.reconciles()[0].steers,
+        [id],
+        "recovery is told which steers the run was sent"
+    );
+    assert_eq!(
         command_status(&client, chat, id).await,
         CommandStatus::DispatchUnknown
     );

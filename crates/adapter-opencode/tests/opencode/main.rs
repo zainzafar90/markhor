@@ -2,6 +2,8 @@
 
 mod approval;
 mod approval_edges;
+#[path = "approval-gate.rs"]
+mod approval_gate;
 mod busy;
 mod compact;
 mod controls;
@@ -32,12 +34,16 @@ mod retry_stop;
 mod server_idle;
 #[path = "server-life.rs"]
 mod server_life;
+#[path = "server-owner.rs"]
+mod server_owner;
 mod shared;
 mod steer;
 #[path = "steer-reconnect.rs"]
 mod steer_reconnect;
 #[path = "steer-retract.rs"]
 mod steer_retract;
+#[path = "stop-confirm.rs"]
+mod stop_confirm;
 mod subagents;
 mod tolerance;
 mod turn;

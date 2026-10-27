@@ -8,7 +8,7 @@ use crate::approval_api::SKIPPED;
 use crate::approval_drive::{cancel, reply};
 use crate::drive::Driver;
 
-const CHILD_STOP: Duration = Duration::from_secs(10);
+pub(crate) const CHILD_STOP: Duration = Duration::from_secs(10);
 
 impl Driver {
     pub(crate) fn on_interrupt_signal(&mut self, sender_alive: bool) {
@@ -47,15 +47,28 @@ impl Driver {
             .map(|(id, form)| (id, form.session))
             .collect();
         let children: Vec<String> = self.normalizer.children.iter().cloned().collect();
+        let known: Vec<String> = children
+            .iter()
+            .cloned()
+            .chain([api.session.clone()])
+            .collect();
 
-        /* pending asks are settled first */
+        let limit = self.timeouts.interrupt_grace;
+
+        /* pending asks are settled first, but never starve the interrupt */
         self.interrupt_task = Some(tokio::spawn(async move {
-            for (form, session) in forms {
-                cancel(&api, &session, &form, SKIPPED).await;
-            }
+            let asks = async {
+                for (form, session) in forms {
+                    cancel(&api, &session, &form, SKIPPED).await;
+                }
 
-            for (permission, session) in pending {
-                reply(&api, &session, &permission, false).await;
+                for (permission, session) in pending {
+                    reply(&api, &session, &permission, false).await;
+                }
+            };
+
+            if timeout(limit, asks).await.is_err() {
+                tracing::warn!("opencode asks were not settled before the interrupt");
             }
 
             let result = api.interrupt().await;
@@ -65,9 +78,9 @@ impl Driver {
                 Err(error) => tracing::warn!(%error, "opencode interrupt failed"),
             }
 
-            tokio::spawn(stop_children(api, children));
+            let children = stop_children(&api, children).await && no_stray(&api, &known).await;
 
-            result
+            result.map(|parent| Stopped { parent, children })
         }));
     }
 
@@ -78,25 +91,81 @@ impl Driver {
     }
 }
 
+/* what OpenCode confirmed; a parent already ended has nothing to stop */
+#[derive(Debug)]
+pub(crate) struct Stopped {
+    pub parent: bool,
+    pub children: bool,
+}
+
+/* a refusal counts only when the child is shown idle */
+async fn child_stopped(api: &SessionApi, child: &str, interrupted: bool) -> bool {
+    if interrupted {
+        return true;
+    }
+
+    api.session_running(child)
+        .await
+        .is_ok_and(|running| !running)
+}
+
+/* OpenCode lists no children, so a busy session we never saw may be one created around the stop */
+async fn no_stray(api: &SessionApi, known: &[String]) -> bool {
+    match api.busy_beyond(known).await {
+        Ok(strays) if strays.is_empty() => true,
+        Ok(strays) => {
+            tracing::warn!(?strays, "opencode has busy sessions the stop did not cover");
+
+            false
+        }
+        Err(error) => {
+            tracing::warn!(%error, "could not check for sub-agents created around the stop");
+
+            false
+        }
+    }
+}
+
 /* background sub-agents outlive their parent's stop */
-async fn stop_children(api: SessionApi, children: Vec<String>) {
+async fn stop_children(api: &SessionApi, children: Vec<String>) -> bool {
     let mut stops = JoinSet::new();
+    let mut stopped = true;
 
     for child in children {
         let api = api.clone();
 
-        stops.spawn(async move { (api.interrupt_session(&child).await, child) });
+        stops.spawn(async move {
+            let result = match api.interrupt_session(&child).await {
+                Ok(interrupted) => Ok(child_stopped(&api, &child, interrupted).await),
+                Err(error) => Err(error),
+            };
+
+            (result, child)
+        });
     }
 
     let all = async {
         while let Some(joined) = stops.join_next().await {
-            if let Ok((Err(error), child)) = joined {
-                tracing::debug!(%error, %child, "opencode sub-agent interrupt failed");
+            match joined {
+                Ok((Ok(true), _)) => {}
+                Ok((Ok(false), child)) => {
+                    tracing::warn!(%child, "opencode sub-agent stop is unconfirmed");
+                    stopped = false;
+                }
+                Ok((Err(error), child)) => {
+                    tracing::debug!(%error, %child, "opencode sub-agent interrupt failed");
+                    stopped = false;
+                }
+                Err(_) => stopped = false,
             }
         }
     };
 
     if timeout(CHILD_STOP, all).await.is_err() {
         tracing::warn!("stopping opencode sub-agents timed out");
+
+        return false;
     }
+
+    stopped
 }

@@ -37,7 +37,7 @@ impl Driver {
             }
         }
 
-        self.post_next_steer();
+        self.release_steers().await;
 
         None
     }
@@ -59,6 +59,7 @@ impl Driver {
         let can_post = self.prompt.is_none()
             && self.facts.prompt_accepted
             && !self.facts.interrupted
+            && self.unsettled.is_empty()
             && self.steering.held.is_none()
             && self.steering.posting.is_none();
 
@@ -105,7 +106,7 @@ impl Driver {
             }
             Some(SteerNote::Resumed) => {
                 self.steering.held = None;
-                self.post_next_steer();
+                self.release_steers().await;
             }
             None => {}
         }

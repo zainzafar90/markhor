@@ -1,17 +1,18 @@
 use std::collections::HashMap;
 
 use tokio::sync::{mpsc, watch};
-use tokio::task::JoinHandle;
+use tokio::task::{JoinHandle, JoinSet};
 use tokio::time::{Instant, sleep_until};
 use zenro_contract::adapter::{AdapterEvent, ApprovalDecision, QuestionAnswer};
 
 use crate::adapter::Timeouts;
 use crate::api::SessionApi;
-use crate::approval_drive::next_from;
+use crate::approval_drive::{Unsettled, next_from};
 use crate::bus::Native;
 use crate::ending::TurnFacts;
 use crate::form::PendingForm;
 use crate::http::{HttpError, Reply};
+use crate::interrupt::Stopped;
 use crate::normalize::Normalizer;
 use crate::recover::poll_prompt;
 use crate::server::Live;
@@ -50,6 +51,9 @@ pub struct Driver {
     pub(crate) pending: HashMap<String, String>,
     pub(crate) answers: Option<mpsc::Receiver<QuestionAnswer>>,
     pub(crate) forms: HashMap<String, PendingForm>,
+    /* answers OpenCode may not have received */
+    pub(crate) unsettled: HashMap<String, Unsettled>,
+    pub(crate) question_cancels: JoinSet<(String, bool)>,
     pub timeouts: Timeouts,
     pub prompt: Option<PromptTask>,
     pub(crate) steering: Steering,
@@ -58,7 +62,7 @@ pub struct Driver {
     pub reconcile_pending: bool,
     pub(crate) interrupt_open: bool,
     pub(crate) interrupt_sent: bool,
-    pub(crate) interrupt_task: Option<JoinHandle<Result<bool, String>>>,
+    pub(crate) interrupt_task: Option<JoinHandle<Result<Stopped, String>>>,
     pub(crate) interrupt_deadline: Option<Instant>,
     pub(crate) last_activity: Instant,
     pub(crate) quiet_checked: Instant,
@@ -91,6 +95,8 @@ impl Driver {
             pending: HashMap::new(),
             answers: Some(answers),
             forms: HashMap::new(),
+            unsettled: HashMap::new(),
+            question_cancels: JoinSet::new(),
             timeouts,
             prompt: Some(prompt),
             steering,
@@ -154,6 +160,9 @@ impl Driver {
                 }
                 answer = next_from(&mut self.answers), if self.answers.is_some() => {
                     self.on_answer(answer).await;
+                }
+                Some(done) = self.question_cancels.join_next(), if !self.question_cancels.is_empty() => {
+                    self.on_question_cancel(done).await;
                 }
                 changed = self.interrupt.changed(), if self.interrupt_open && !self.facts.interrupted => {
                     self.on_interrupt_signal(changed.is_ok());

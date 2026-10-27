@@ -8,6 +8,7 @@ use crate::reconcile::reconcile_as;
 async fn a_compaction_before_dispatch_cannot_prove_the_new_command_ran() {
     let verdict = reconcile_as(Some("compacted.jsonl"), |session| ReconcileRequest {
         started: false,
+        steers: Vec::new(),
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(session.to_owned()),
         cwd: "/tmp/work".to_owned(),
@@ -27,6 +28,7 @@ async fn an_automatic_boundary_cannot_complete_an_unsent_compact_command() {
     let verdict = reconcile_as(Some("compact-automatic.jsonl"), |session| {
         ReconcileRequest {
             started: false,
+            steers: Vec::new(),
             run_id: RunId::new_v7(),
             native_session_id: NativeSessionId(session.to_owned()),
             cwd: "/tmp/work".to_owned(),

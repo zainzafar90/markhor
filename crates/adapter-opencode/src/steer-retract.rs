@@ -32,6 +32,12 @@ impl PostOutcome {
 pub fn post_outcome(command_id: CommandId, joined: Posted) -> PostOutcome {
     match joined {
         Ok(Ok(reply)) if reply.is_success() => PostOutcome::Taken,
+        /* a 5xx can follow a stored steer */
+        Ok(Ok(reply)) if !(400..500).contains(&reply.status) => {
+            tracing::warn!(%command_id, reply = %reply.excerpt(), "opencode steer may be stored");
+
+            PostOutcome::Taken
+        }
         Ok(Ok(reply)) => {
             tracing::warn!(%command_id, reply = %reply.excerpt(), "opencode refused a steer");
 

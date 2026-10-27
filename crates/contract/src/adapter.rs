@@ -1,7 +1,7 @@
 use tokio::sync::{mpsc, oneshot, watch};
 
 pub use crate::adapter_event::AdapterEvent;
-pub use crate::adapter_notes::{AdapterNote, AdapterNotes};
+pub use crate::adapter_notes::{AdapterNote, AdapterNotes, Recorded, RecordedResult};
 pub use crate::adapter_probe::{ProbeError, ProbeReply, probe_answer};
 use crate::agent_commands::AgentCommand;
 use crate::agent_controls::TurnControls;

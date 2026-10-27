@@ -23,6 +23,7 @@ impl Driver {
 
         if answers(&self.live.endpoint).await {
             self.quiet_checked = Instant::now();
+            self.live.usage.clear_hung();
 
             return None;
         }
