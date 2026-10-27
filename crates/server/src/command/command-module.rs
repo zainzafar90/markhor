@@ -1,3 +1,5 @@
+#[path = "command-active.rs"]
+pub mod active;
 #[path = "command-decline.rs"]
 pub mod decline;
 #[path = "command-derived-id.rs"]

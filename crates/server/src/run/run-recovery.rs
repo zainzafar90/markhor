@@ -1,6 +1,7 @@
 use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
 use crate::approval::expire::expire_all_pending;
+use crate::command::active::active_statuses;
 use crate::command::receipt::parse_uuid;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -19,10 +20,12 @@ pub async fn recover_unconfirmed_runs(store: &Store) -> Result<Vec<RunScope>, Op
 
     store
         .write(move |tx| {
-            let mut statement = tx.prepare(
+            let mut statement = tx.prepare(concat!(
                 "SELECT command_id, conversation_id, run_id FROM command_states
-                 WHERE status IN ('dispatching', 'running') ORDER BY queue_position",
-            )?;
+                 WHERE status IN ",
+                active_statuses!(),
+                " ORDER BY queue_position"
+            ))?;
             let rows = statement.query_map([], |row| {
                 Ok((
                     row.get::<_, String>(0)?,

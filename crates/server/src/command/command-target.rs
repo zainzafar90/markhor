@@ -5,7 +5,8 @@ use zenro_contract::ids::{ConversationId, RunId};
 use zenro_contract::reply::ErrorCode;
 
 use crate::adapter_select::Adapters;
-use crate::command::receipt::{parse_harness, parse_uuid};
+use crate::command::active::active_run;
+use crate::command::receipt::parse_harness;
 use crate::command::steer::validate_steer_shape;
 use crate::conversation::settings::valid_model_name;
 use crate::journal::append::to_u64;
@@ -122,17 +123,7 @@ pub fn active_run_matching(
     conversation_id: ConversationId,
     body: &SubmitCommand,
 ) -> Result<RunId, OpError> {
-    let active: Option<String> = conn
-        .query_row(
-            "SELECT run_id FROM command_states WHERE conversation_id = ?1
-             AND status IN ('dispatching', 'running')",
-            params![conversation_id.to_string()],
-            |row| row.get(0),
-        )
-        .optional()?
-        .flatten();
-
-    let active = active.map(|id| parse_uuid(&id).map(RunId)).transpose()?;
+    let active = active_run(conn, conversation_id)?;
 
     match (active, body.expected_run_id) {
         (Some(active), Some(expected)) if active == expected => Ok(active),
