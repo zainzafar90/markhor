@@ -81,7 +81,7 @@ fn hide_params(url: &str) -> (String, u32) {
 
     for piece in params.split_inclusive(['?', '#', '&', ';']) {
         let (body, mark) = match piece.char_indices().last() {
-            Some((at, c)) if matches!(c, '?' | '#' | '&' | ';') => (&piece[..at], &piece[at..]),
+            Some((at, '?' | '#' | '&' | ';')) => (&piece[..at], &piece[at..]),
             _ => (piece, ""),
         };
 
