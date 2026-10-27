@@ -75,6 +75,8 @@ mod subagents;
 mod turn;
 #[path = "turn-controls.rs"]
 mod turn_controls;
+#[path = "turn-lost.rs"]
+mod turn_lost;
 mod wire;
 
 pub use adapter::{OpenCodeAdapter, Timeouts};
