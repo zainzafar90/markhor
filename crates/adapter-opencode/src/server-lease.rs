@@ -13,6 +13,9 @@ use crate::server::ServerProcess;
 pub struct Usage {
     turns: AtomicUsize,
     hung: AtomicBool,
+    /* a probe answering right after the first read */
+    #[cfg(test)]
+    pub(crate) clear_after_read: AtomicBool,
     life: Mutex<Life>,
     /* the last turn let go */
     pub ended: Notify,
@@ -48,6 +51,8 @@ impl Default for Usage {
         Self {
             turns: AtomicUsize::new(0),
             hung: AtomicBool::new(false),
+            #[cfg(test)]
+            clear_after_read: AtomicBool::new(false),
             life: Mutex::new(Life {
                 idle_since: Instant::now(),
                 epoch: 0,
@@ -79,7 +84,14 @@ impl Usage {
     }
 
     pub fn hung(&self) -> bool {
-        self.hung.load(Ordering::SeqCst)
+        let hung = self.hung.load(Ordering::SeqCst);
+
+        #[cfg(test)]
+        if hung && self.clear_after_read.swap(false, Ordering::SeqCst) {
+            self.hung.store(false, Ordering::SeqCst);
+        }
+
+        hung
     }
 
     /* a turn saw the server stop answering */

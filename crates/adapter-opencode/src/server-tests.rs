@@ -1,5 +1,6 @@
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use tokio::sync::{oneshot, watch};
@@ -62,6 +63,20 @@ async fn a_suspect_server_is_replaced_once_its_leases_are_gone() {
 
     assert!(slot.ensure(Path::new(TRUE), "/tmp").is_ok());
     assert!(stopped.await.is_err(), "the old server was dropped");
+}
+
+#[tokio::test]
+async fn a_probe_clearing_the_suspicion_mid_decision_never_retires_a_leased_server() {
+    let usage = Arc::new(Usage::default());
+    let _lease = usage.lease();
+    let (process, mut stopped) = parked(usage.clone());
+    let slot = slot_with(process);
+
+    usage.mark_hung();
+    usage.clear_after_read.store(true, Ordering::SeqCst);
+
+    assert!(slot.ensure(Path::new(TRUE), "/tmp").is_err());
+    assert!(stopped.try_recv().is_err(), "a leased server was retired");
 }
 
 #[test]
