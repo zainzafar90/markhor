@@ -8,6 +8,7 @@ use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::process::shared::{shared_groups, update_key};
 use crate::process::stop::end_group;
+use crate::run::boot::BootRecovery;
 use crate::store::handle::Store;
 
 const POLL: Duration = Duration::from_millis(50);
@@ -21,21 +22,26 @@ impl AgentCli {
             }
         }
 
-        while !self.updates.running().is_empty() {
+        while !self.updates.running_groups().is_empty() {
             tokio::time::sleep(POLL).await;
         }
     }
 
     /* boot: what the sweep stopped reads as unknown */
-    pub async fn note_cut(&self, harnesses: &[Harness]) -> Result<(), OpError> {
-        if harnesses.is_empty() {
+    pub async fn note_cut(&self, boot: &BootRecovery) -> Result<(), OpError> {
+        let (cut, unconfirmed) = (&boot.interrupted_updates, &boot.unconfirmed_updates);
+
+        if cut.is_empty() {
             return Ok(());
         }
 
         let at = self.store.read(|conn| now(conn)).await?;
 
-        for harness in harnesses {
-            self.updates.interrupted(*harness, at.clone());
+        for harness in cut {
+            match unconfirmed.contains(harness) {
+                true => self.updates.unconfirmed(*harness, at.clone()),
+                false => self.updates.interrupted(*harness, at.clone()),
+            }
         }
 
         Ok(())

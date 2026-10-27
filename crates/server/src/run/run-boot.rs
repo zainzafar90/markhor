@@ -18,12 +18,15 @@ pub struct BootRecovery {
     pub recovering: Arc<Recovering>,
     pub asked: Vec<Asked>,
     pub interrupted_updates: Vec<Harness>,
+    /* still recorded after the sweep: not confirmed gone */
+    pub unconfirmed_updates: Vec<Harness>,
 }
 
 /* kill, then mark, then hold for reconciliation */
 pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootRecovery, OpError> {
-    let interrupted_updates = interrupted_updates(store).await?;
+    let cut_updates = interrupted_updates(store).await?;
     let stopped = stop_leftover_processes(store).await?;
+    let unconfirmed_updates = interrupted_updates(store).await?;
     let scripts = store.write(|tx| mark_unknown(tx)).await?;
     let recovered = recover_unconfirmed_runs(store).await?;
 
@@ -65,6 +68,7 @@ pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootR
         recovered: recovered.len(),
         recovering,
         asked,
-        interrupted_updates,
+        interrupted_updates: cut_updates,
+        unconfirmed_updates,
     })
 }
