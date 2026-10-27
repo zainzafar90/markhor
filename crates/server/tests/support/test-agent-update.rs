@@ -1,7 +1,9 @@
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::json;
+use zenro_adapter_fake::Barriers;
 use zenro_contract::harness::Harness;
 
 use crate::support::agent_cli::{Fakes, fake, server};
@@ -30,6 +32,7 @@ pub async fn start(client: &Client) -> HttpReply {
 pub struct World {
     _root: tempfile::TempDir,
     pub fakes: Fakes,
+    pub barriers: Arc<Barriers>,
     pub server: TestServer,
 }
 
@@ -45,11 +48,14 @@ pub fn world(update: impl Fn(&Path) -> String, update_limit: Duration) -> World 
 
     config.update_limit = update_limit;
 
-    let server = server(root.path(), &[fake(Harness::Codex)], config);
+    let codex = fake(Harness::Codex);
+    let barriers = codex.1.barriers();
+    let server = server(root.path(), &[codex], config);
 
     World {
         _root: root,
         fakes,
+        barriers,
         server,
     }
 }
