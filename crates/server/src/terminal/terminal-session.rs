@@ -129,5 +129,8 @@ impl Session {
 }
 
 #[cfg(test)]
+#[path = "terminal-session-stall-tests.rs"]
+mod stall_tests;
+#[cfg(test)]
 #[path = "terminal-session-tests.rs"]
 mod tests;
