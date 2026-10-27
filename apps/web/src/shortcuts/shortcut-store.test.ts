@@ -147,7 +147,10 @@ test("reset is refused when the default key now belongs to another action", () =
 });
 
 test("one corrupt value is reported alone and the valid bindings are kept", () => {
-  const loaded = loadBindings(memory(JSON.stringify({ "find.chat": "Mod+G", "chat.new": 42 })), ENV);
+  const loaded = loadBindings(
+    memory(JSON.stringify({ "find.chat": "Mod+G", "chat.new": 42 })),
+    ENV,
+  );
 
   assert.equal(textIn(loaded.bindings, "find.chat"), "Mod+G");
   assert.equal(textIn(loaded.bindings, "chat.new"), "Mod+N");

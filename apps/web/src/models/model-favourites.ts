@@ -42,14 +42,12 @@ export function favouritesFirst(
 ): ModelChoice[] {
   const starred = (choice: ModelChoice): boolean => isFavourite(list, harness, choice.id);
   const unlisted = list
-    .filter((each) => each.harness === harness && !choices.some((choice) => choice.id === each.model))
+    .filter(
+      (each) => each.harness === harness && !choices.some((choice) => choice.id === each.model),
+    )
     .map((each): ModelChoice => ({ id: each.model, label: each.model, hint: null }));
 
-  return [
-    ...choices.filter(starred),
-    ...unlisted,
-    ...choices.filter((choice) => !starred(choice)),
-  ];
+  return [...choices.filter(starred), ...unlisted, ...choices.filter((choice) => !starred(choice))];
 }
 
 /* only the newest reply may replace the list */
