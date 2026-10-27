@@ -69,10 +69,11 @@ async fn drive(
 
     /* queued before the parent was lowered: it must not run above the ceiling now */
     let chat = claim.conversation_id;
+    let launching = claim.controls.permission_mode;
 
     if let Some(reason) = ctx
         .store
-        .read(move |conn| queued_breach(conn, chat))
+        .read(move |conn| queued_breach(conn, chat, launching))
         .await?
     {
         return finish(ctx, scope, ended(RunEndStatus::Failed, reason)).await;
