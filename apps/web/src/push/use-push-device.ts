@@ -52,6 +52,7 @@ export function usePushDevice(enabled: boolean): void {
 
       if (chat !== null) {
         selectConversation(chat);
+        event.ports[0]?.postMessage("opened");
       }
     }
 

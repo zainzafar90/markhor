@@ -1,6 +1,6 @@
 /* service worker entry; built to /push-worker.js */
 
-import { OPEN_CHAT_MESSAGE, chatPath, clickedChat, pickWindow } from "./push-click-route.ts";
+import { chatPath, clickedChat, openInWindow, pickWindow } from "./push-click-route.ts";
 import { FALLBACK_NOTICE, readPushNotice } from "./push-notice-read.ts";
 
 /* DOM lib lacks worker types; guards instead */
@@ -12,6 +12,7 @@ type WorkerWindow = {
   visibilityState: string;
   focus(): Promise<unknown>;
   postMessage(message: unknown, transfer: Transferable[]): void;
+  navigate(url: string): Promise<unknown>;
 };
 type WorkerScope = {
   registration: ServiceWorkerRegistration;
@@ -58,10 +59,11 @@ async function openChat(scope: WorkerScope, conversationId: string | null): Prom
     return;
   }
 
-  await target.focus();
-
-  if (conversationId !== null) {
-    target.postMessage({ type: OPEN_CHAT_MESSAGE, conversationId }, []);
+  try {
+    await openInWindow(target, conversationId);
+  } catch (error) {
+    console.error("zenro: notification click could not reach a window", error);
+    await scope.clients.openWindow(chatPath(conversationId));
   }
 }
 
