@@ -61,16 +61,24 @@ fn insert_turn(
              '2026-10-24T00:00:00Z', 'fake', 'default', '/tmp')",
         params![command, turn.conversation, text, position, turn.seq],
     )?;
+    let run = rewindable.then(|| uuid::Uuid::now_v7().to_string());
+
     tx.execute(
         "INSERT INTO command_states (command_id, conversation_id, queue_position, status, run_id)
          VALUES (?1, ?2, ?3, 'completed', ?4)",
-        params![
-            command,
-            turn.conversation,
-            position,
-            rewindable.then(|| uuid::Uuid::now_v7().to_string())
-        ],
+        params![command, turn.conversation, position, run],
     )?;
+
+    if let Some(run) = &run {
+        /* rewind reads each kept turn's agent from its dispatch */
+        tx.execute(
+            "INSERT INTO run_dispatches (run_id, command_id, native_session_id, resume,
+                 dispatched_at)
+             VALUES (?1, ?2, ?3, 0, '2026-10-24T00:00:00Z')",
+            params![run, command, uuid::Uuid::now_v7().to_string()],
+        )?;
+    }
+
     insert_block(
         tx,
         turn,

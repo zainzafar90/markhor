@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use crate::files::write_facts::Kind;
 use crate::files::write_fd::Dir;
+use crate::files::write_flush as flush;
 use crate::files::write_path::Located;
 
 #[derive(Debug, Clone, Copy)]
@@ -22,6 +23,11 @@ impl Purpose {
             Self::Restore => ".zenro-restore-",
         }
     }
+
+    /* a restore flushes its folders once, after the batch */
+    const fn batched(self) -> bool {
+        matches!(self, Self::Restore)
+    }
 }
 
 pub const SAVE_PREFIX: &str = ".zenro-save-";
@@ -36,6 +42,7 @@ pub struct Access {
 pub struct Staged<'a> {
     target: &'a Located,
     temp: OsString,
+    purpose: Purpose,
     live: bool,
 }
 
@@ -62,6 +69,7 @@ fn fill(
     content: &[u8],
     known: Option<u32>,
     created: u32,
+    batched: bool,
 ) -> io::Result<()> {
     let mut file = dir.create_new(temp, known.map_or(created, |_| 0o600))?;
     let access = match known {
@@ -72,6 +80,11 @@ fn fill(
     file.set_permissions(Permissions::from_mode(0o600))?;
     file.write_all(content)?;
     file.set_permissions(Permissions::from_mode(access))?;
+
+    if batched {
+        return flush::fsync(&file);
+    }
+
     file.sync_all()
 }
 
@@ -86,10 +99,18 @@ impl<'a> Staged<'a> {
         let staged = Self {
             target,
             temp: scratch(purpose),
+            purpose,
             live: true,
         };
 
-        match fill(&target.dir, &staged.temp, content, known, access.created) {
+        match fill(
+            &target.dir,
+            &staged.temp,
+            content,
+            known,
+            access.created,
+            purpose.batched(),
+        ) {
             Ok(()) => Ok(staged),
             Err(error) => staged.fail(error),
         }
@@ -99,6 +120,7 @@ impl<'a> Staged<'a> {
         let staged = Self {
             target,
             temp: scratch(purpose),
+            purpose,
             live: true,
         };
 
@@ -112,10 +134,16 @@ impl<'a> Staged<'a> {
     pub fn commit(mut self) -> io::Result<()> {
         let dir = &self.target.dir;
 
-        match dir
-            .rename(&self.temp, &self.target.name)
-            .and_then(|()| dir.sync())
-        {
+        let batched = self.purpose.batched();
+        let placed = dir.rename(&self.temp, &self.target.name).and_then(|()| {
+            if batched {
+                return Ok(());
+            }
+
+            dir.sync()
+        });
+
+        match placed {
             Ok(()) => {
                 self.live = false;
 

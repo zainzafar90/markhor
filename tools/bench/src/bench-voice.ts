@@ -1,7 +1,8 @@
 import { readChunkSizes } from "./bench-chunk-read.ts";
 import { runOf, type Run } from "./bench-composer.ts";
 import { eachEngine, type PerEngine } from "./bench-engine.ts";
-import { voiceGates, voiceNotes } from "./bench-gates-voice.ts";
+import { VOICE_MARKERS, voiceGates, voiceNotes } from "./bench-gates-voice.ts";
+import { readIsolation } from "./bench-lazy-isolation.ts";
 import { voiceModeGates, voiceModeNotes } from "./bench-gates-voice-mode.ts";
 import type { GroupContext } from "./bench-group-context.ts";
 import { runVoice } from "./scenario-voice.ts";
@@ -24,6 +25,7 @@ export async function voiceRun({
 
   const derive = runVoiceDerive();
   const chunks = await readChunkSizes("voice", artifacts.webDir);
+  const isolation = await readIsolation("voice", artifacts.webDir, VOICE_MARKERS);
   const outcomes = await eachEngine(lanes, async (browser) => ({
     read: await runVoice(browser, live, quick ? READS_QUICK : READS_FULL),
     mode: await runVoiceMode(browser, live, quick ? LOOPS_QUICK : LOOPS_FULL),
@@ -37,7 +39,7 @@ export async function voiceRun({
     }
 
     const { read, mode } = outcome.value;
-    const measured = { ...read, derive, chunks };
+    const measured = { ...read, derive, chunks, isolation };
 
     runs.set(engine, {
       ok: true,

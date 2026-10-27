@@ -20,13 +20,15 @@ export function installFakeSpeech(): void {
   const ticks = new Set<number>();
   const calls = { starts: 0, stops: 0, cancels: 0, languages: 0 };
   let said = "";
+  /* the shell names each take, and the page drops other takes' messages */
+  let take = 0;
   const emit = (event: unknown): void => {
     if (typeof event === "object" && event !== null && Reflect.get(event, "kind") === "partial") {
       said = String(Reflect.get(event, "text"));
     }
 
     for (const listener of listeners) {
-      listener(event);
+      listener({ take, ...(typeof event === "object" ? event : {}) });
     }
   };
   const nativeSet = window.setInterval.bind(window);
@@ -64,9 +66,10 @@ export function installFakeSpeech(): void {
       dictation: {
         start() {
           calls.starts += 1;
+          take += 1;
           said = "";
           queueMicrotask(() => emit({ kind: "listening" }));
-          return Promise.resolve();
+          return Promise.resolve(take);
         },
         stop() {
           calls.stops += 1;

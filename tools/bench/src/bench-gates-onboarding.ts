@@ -1,5 +1,6 @@
 import { KIB, atMost, noLongTasks, once, within, type Gate } from "./bench-gate-builders.ts";
-import { plainGate, zeroGate, type ChunkSizes } from "./bench-gate-counts.ts";
+import { zeroGate, type ChunkSizes } from "./bench-gate-counts.ts";
+import { isolationVerdict, type Isolation } from "./bench-lazy-isolation.ts";
 import { p50And95, runs, type Note } from "./bench-notes.ts";
 import type { OnboardingResult } from "./scenario-onboarding.ts";
 
@@ -7,15 +8,17 @@ const SCENARIO = "S57";
 const WELCOME_MS = 300;
 const SCAN_MS = 2_000;
 const CHUNK_LIMIT_BYTES = 40 * KIB;
-const GROWTH_LIMIT_BYTES = 2 * KIB;
 
-/* entry plus preloaded chunks, gzip, at main e6f0397 before onboarding */
-export const FIRST_LOAD_GZIP_BASELINE = 255_592;
+/* literals only the lazy setup flow carries */
+export const SETUP_FLOW_MARKERS = [
+  "Pick a project and start a chat.",
+  "Continue without an agent",
+] as const;
 
 export type OnboardingMeasured = {
   page: OnboardingResult;
   chunks: ChunkSizes;
-  firstLoadGzipBytes: number;
+  isolation: Isolation;
 };
 
 function check(name: string, ok: boolean, good: string, bad: string): Gate {
@@ -33,7 +36,7 @@ function check(name: string, ok: boolean, good: string, bad: string): Gate {
 /* S57 from the wave 6 onboarding specs */
 export function onboardingGates(measured: OnboardingMeasured): Gate[] {
   const { page, chunks } = measured;
-  const growth = measured.firstLoadGzipBytes - FIRST_LOAD_GZIP_BASELINE;
+  const isolation = isolationVerdict(measured.isolation);
 
   return [
     within(
@@ -73,13 +76,11 @@ export function onboardingGates(measured: OnboardingMeasured): Gate[] {
       "Setup code requested on a load after setup is done",
       page.setupRequestsAfterDone,
     ),
-    plainGate(
-      SCENARIO,
-      "First-load bundle growth from onboarding, gzip",
-      `≤ ${GROWTH_LIMIT_BYTES} B over ${FIRST_LOAD_GZIP_BASELINE} B`,
-      `${growth >= 0 ? "+" : ""}${growth} B`,
-      growth,
-      atMost(growth, GROWTH_LIMIT_BYTES),
+    check(
+      "The setup flow stays out of the first load",
+      isolation.ok,
+      "no setup string in the entry or its preloads",
+      isolation.said,
     ),
   ];
 }

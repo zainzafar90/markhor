@@ -2,11 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { KIB } from "./bench-gate-builders.ts";
-import {
-  FIRST_LOAD_GZIP_BASELINE,
-  onboardingGates,
-  type OnboardingMeasured,
-} from "./bench-gates-onboarding.ts";
+import { onboardingGates, type OnboardingMeasured } from "./bench-gates-onboarding.ts";
 
 function measured(over: Partial<OnboardingMeasured> = {}): OnboardingMeasured {
   return {
@@ -20,7 +16,7 @@ function measured(over: Partial<OnboardingMeasured> = {}): OnboardingMeasured {
       setupRequestsAfterDone: 0,
     },
     chunks: { gzipBytes: 9 * KIB, mainGzipBytes: 235_000, files: ["a.js", "a.css"] },
-    firstLoadGzipBytes: FIRST_LOAD_GZIP_BASELINE,
+    isolation: { leaks: [], unseen: [] },
     ...over,
   };
 }
@@ -77,9 +73,8 @@ test("setup code fetched after setup is done fails", () => {
   assert.match(failing({ page }).join(), /after setup is done/);
 });
 
-test("more than 2 KiB of first-load growth fails", () => {
-  assert.match(
-    failing({ firstLoadGzipBytes: FIRST_LOAD_GZIP_BASELINE + 2 * KIB + 1 }).join(),
-    /First-load bundle growth/,
-  );
+test("a setup string in the first load fails", () => {
+  const isolation = { leaks: [{ file: "assets/index-a.js", marker: "Continue" }], unseen: [] };
+
+  assert.match(failing({ isolation }).join(), /stays out of the first load/);
 });

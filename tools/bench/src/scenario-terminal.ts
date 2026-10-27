@@ -13,7 +13,7 @@ const KEPT_PRINT_BYTES = 3_000_000;
 const FLOOD_WAIT_MS = 120_000;
 const RSS_EVERY_MS = 200;
 
-export type TerminalRun = Omit<TerminalMeasured, "chunks">;
+export type TerminalRun = Omit<TerminalMeasured, "chunks" | "isolation">;
 
 /* a printed line of x or y, then a sum only the shell can compute */
 function printCommand(bytes: number, letter: string, marker: string): string {

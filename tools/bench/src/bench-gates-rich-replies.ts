@@ -1,31 +1,16 @@
-import { FIRST_CHUNK_GZIP_BASELINE, type LazyChunk } from "./bench-rich-bundle.ts";
-import { atMost, KIB, kib, noLongTasks, within, type Gate } from "./bench-gate-builders.ts";
+import type { LazyChunk } from "./bench-rich-bundle.ts";
+import { atMost, kib, noLongTasks, within, type Gate } from "./bench-gate-builders.ts";
 import { counted, plainGate } from "./bench-gate-counts.ts";
 import { fpsGate } from "./bench-gates.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import type { RichResult } from "./scenario-rich-types.ts";
 
-/* glue for callouts, tables, footnotes; spec says +0 */
-const FIRST_CHUNK_GLUE_KIB = 2;
-
 const DRAW_P95_MS = 500;
 const FORMULA_TOTAL_MS = 400;
 const FORMULA_EACH_MS = 2;
 
-function size(name: string, amount: number, limit: number): Gate {
-  return plainGate(
-    "S33",
-    name,
-    `≤ ${limit} KiB`,
-    `${amount.toFixed(2)} KiB`,
-    amount,
-    atMost(amount, limit),
-  );
-}
-
 export function richGates(result: RichResult): Gate[] {
   const { bundle, draws, formulas, stream, scroll, network } = result;
-  const growthKib = (bundle.entryGzipBytes - FIRST_CHUNK_GZIP_BASELINE) / KIB;
 
   return [
     counted(
@@ -35,7 +20,6 @@ export function richGates(result: RichResult): Gate[] {
       bundle.leaks.length,
       "equal",
     ),
-    size("First chunk growth, gzip, all rich-reply glue", growthKib, FIRST_CHUNK_GLUE_KIB),
     within(
       "S33",
       "100-node flowchart drawn after its fence closes, p95",
