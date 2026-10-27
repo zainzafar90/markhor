@@ -105,6 +105,7 @@ impl Checkpoints {
             .store
             .read(move |conn| refuse_if_leaving(conn, chat))
             .await?;
+        barriers.reach(Point::AfterUndoCheck).await;
         self.settle(&id, "undoing", None).await?;
 
         let undone = async {
