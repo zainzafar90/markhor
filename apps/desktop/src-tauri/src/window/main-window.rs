@@ -1,8 +1,11 @@
-use tauri::webview::NewWindowResponse;
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::webview::{NewWindowResponse, PageLoadEvent};
+use tauri::{
+    AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+};
 
 use crate::server::origin::{chat_url, origin_of};
 use crate::shell::state::Shell;
+use crate::speech::lifecycle::end_for_window;
 use crate::window::external::may_open_outside;
 
 const PAGE_BRIDGE: &str = include_str!("page-bridge.js");
@@ -53,6 +56,7 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
         format!("main-{}", inner.windows_opened)
     };
     let navigation_app = app.clone();
+    let page_app = app.clone();
     let mut builder = WebviewWindowBuilder::new(app, label, url)
         .title("Zenro")
         .inner_size(1200.0, 800.0)
@@ -67,6 +71,11 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
 
             allow
         })
+        .on_page_load(move |window, payload| {
+            if payload.event() == PageLoadEvent::Started {
+                end_for_window(&page_app, window.label());
+            }
+        })
         .on_new_window(|url, _features| {
             open_outside(&url);
             NewWindowResponse::Deny
@@ -79,6 +88,15 @@ pub fn open_window(app: &AppHandle, url: WebviewUrl) -> Result<WebviewWindow, St
     let window = builder
         .build()
         .map_err(|error| format!("cannot open a window: {error}"))?;
+    let closing_app = app.clone();
+    let closing_label = window.label().to_owned();
+
+    window.on_window_event(move |event| {
+        if matches!(event, WindowEvent::Destroyed) {
+            end_for_window(&closing_app, &closing_label);
+        }
+    });
+
     let zoom = app.state::<Shell>().lock().zoom;
 
     if zoom != 1.0 {

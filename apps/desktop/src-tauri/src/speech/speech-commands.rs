@@ -62,7 +62,7 @@ pub fn dictation_start(
         ));
     }
 
-    let id = speech.begin()?;
+    let id = speech.begin(webview.label())?;
     let sink = sink_for(&app, webview.label().to_owned(), id);
     let opener = app.clone();
     let main = app.clone();
@@ -83,8 +83,12 @@ pub fn dictation_start(
 }
 
 #[tauri::command]
-pub fn dictation_stop(app: AppHandle, speech: State<'_, Speech>) -> Result<(), Failure> {
-    match speech.current() {
+pub fn dictation_stop(
+    app: AppHandle,
+    webview: Webview,
+    speech: State<'_, Speech>,
+) -> Result<(), Failure> {
+    match speech.current_for(webview.label()) {
         Some(id) => on_main(&app, move || stop_take(id)),
         None => Ok(()),
     }
@@ -92,8 +96,12 @@ pub fn dictation_stop(app: AppHandle, speech: State<'_, Speech>) -> Result<(), F
 
 /* nothing more reaches the page after this */
 #[tauri::command]
-pub fn dictation_cancel(app: AppHandle, speech: State<'_, Speech>) -> Result<(), Failure> {
-    match speech.current() {
+pub fn dictation_cancel(
+    app: AppHandle,
+    webview: Webview,
+    speech: State<'_, Speech>,
+) -> Result<(), Failure> {
+    match speech.current_for(webview.label()) {
         Some(id) => {
             speech.finish(id);
             on_main(&app, move || drop_take(id))
