@@ -14,7 +14,6 @@ export type UnsentHold =
   | { kind: "held"; record: UnsentRecord }
   | { kind: "unsaved"; record: UnsentRecord; message: string };
 
-/* the record a screen was showing: its send survives another tab's settlement */
 export type Shown = { sendId: string; text: string | null };
 
 const PREFIX = "zenro.resend-unsent:";
@@ -156,8 +155,6 @@ export function createUnsentStore(storage: StorageLike) {
 
   return {
     list,
-    get: (chat: string, id: string): Unsent | null =>
-      list(chat).find((each) => each.id === id) ?? null,
     /* a new operation: its own record, whatever else is stored */
     begin(chat: string, text: string | null, rewind: RewindRequest | null): UnsentHold {
       return write(chat, newRecord({ text, rewind }));

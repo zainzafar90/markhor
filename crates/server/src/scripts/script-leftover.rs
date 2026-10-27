@@ -1,5 +1,17 @@
 use crate::process::stop::{Leftover, group_alive, stop_leftover};
 
+/* groups that must be wholly gone before their row is forgotten */
+pub fn groups_to_confirm(
+    scripts: &[(u32, String)],
+    shared: &[(String, u32, String)],
+) -> Vec<(u32, String)> {
+    let shared = shared
+        .iter()
+        .map(|(_, group, marker)| (*group, marker.clone()));
+
+    scripts.iter().cloned().chain(shared).collect()
+}
+
 /* longer than a watchdog's own grace before it kills the group */
 const MEMBERS_GRACE: std::time::Duration = std::time::Duration::from_secs(6);
 
