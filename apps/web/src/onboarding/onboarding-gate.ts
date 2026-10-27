@@ -50,8 +50,13 @@ export function gateDecision(input: GateInput): GateDecision {
 
   const step = record.kind === "running" ? record.step : "welcome";
 
-  if (chats.current !== "ready" || !chats.settled) {
-    return record.kind === "running" ? { kind: "show", step } : { kind: "wait" };
+  if (chats.current === "pending" || (record.kind === "none" && !chats.settled)) {
+    return { kind: "wait" };
+  }
+
+  /* unknown chats must not block the app */
+  if (chats.current === "failed" || !chats.settled) {
+    return record.kind === "running" ? { kind: "offer-resume", step } : { kind: "wait" };
   }
 
   return { kind: "show", step };

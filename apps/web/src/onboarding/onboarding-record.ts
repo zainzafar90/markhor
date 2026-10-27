@@ -15,6 +15,19 @@ export type OnboardingRecord =
   | { kind: "done" }
   | { kind: "unreadable" };
 
+/* a legacy run stays unmarked until resumed */
+export function runMode(record: OnboardingRecord): { rerun?: true; auto?: true } {
+  if (record.kind !== "running") {
+    return { auto: true };
+  }
+
+  if (record.rerun === true) {
+    return { rerun: true };
+  }
+
+  return record.auto === true ? { auto: true } : {};
+}
+
 export type SavedRecord = Exclude<OnboardingRecord, { kind: "none" | "unreadable" }>;
 
 function parseRecord(raw: string): OnboardingRecord {
