@@ -56,6 +56,10 @@ pub async fn read_listening(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
     platform::read_listening(pids, permit).await
 }
 
+pub fn read_environment(pid: u32) -> Option<Vec<u8>> {
+    platform::read_environment(pid)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,8 +75,4 @@ mod tests {
 
         assert!(admit_scan(&gate, Duration::from_millis(50)).await.is_ok());
     }
-}
-
-pub fn read_environment(pid: u32) -> Option<Vec<u8>> {
-    platform::read_environment(pid)
 }

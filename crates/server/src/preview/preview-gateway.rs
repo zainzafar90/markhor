@@ -56,7 +56,7 @@ pub async fn serve(listener: TcpListener, shared: Arc<SlotShared>) {
 }
 
 async fn connection(shared: Arc<SlotShared>, socket: TcpStream, permit: OwnedSemaphorePermit) {
-    let hold = ConnectionHold(Arc::new(permit));
+    let hold = ConnectionHold::new(permit);
     let service = {
         let shared = shared.clone();
 
