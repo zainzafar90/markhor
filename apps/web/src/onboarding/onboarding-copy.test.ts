@@ -3,22 +3,52 @@ import { test } from "node:test";
 
 import { ADD_MACHINE_STEPS } from "./onboarding-copy.ts";
 
-const commands = ADD_MACHINE_STEPS.map((each) => each.command);
+function words(text: string): string[] {
+  return text.match(/'[^']*'|\S+/g) ?? [];
+}
 
-test("the token file is created private, so no other user can read the credential", () => {
-  const minting = commands.filter((command) => command.includes("> hub.token"));
+function pipeline(): { mint: string[]; ssh: string[]; add: string[] } {
+  assert.equal(ADD_MACHINE_STEPS.length, 1);
 
-  assert.equal(minting.length, 1);
-  assert.match(minting[0] ?? "", /umask 077/);
+  const stages = (ADD_MACHINE_STEPS[0]?.command ?? "").split(" | ");
+
+  assert.equal(stages.length, 2);
+
+  const ssh = words(stages[1] ?? "");
+
+  return {
+    mint: words(stages[0] ?? ""),
+    ssh,
+    add: words((ssh.at(2) ?? "").replaceAll("'", "")),
+  };
+}
+
+test("the new machine mints its own token and sends it over the ssh it already has to the hub", () => {
+  const { mint, ssh } = pipeline();
+
+  assert.deepEqual(mint.slice(0, 3), ["~/.local/bin/zenro", "device", "add"]);
+  assert.equal(ssh[0], "ssh");
+  assert.equal(ssh.length, 3);
 });
 
-test("the token reaches the hub over a private channel, not a shared folder", () => {
-  assert.ok(commands.some((command) => command.startsWith("scp hub.token ")));
+test("the remote command is quoted, so the hub expands its own home and installed path", () => {
+  const { ssh } = pipeline();
+
+  assert.match(ssh[2] ?? "", /^'~\/\.local\/bin\/zenro peer add .*--data-dir ~\/\.zenro'$/);
 });
 
-test("the steps end by deleting the token file, since it stays valid until revoked", () => {
-  const last = ADD_MACHINE_STEPS.at(-1);
+test("the hub reads the token from stdin, so no token file is ever created, copied or left behind", () => {
+  const { add } = pipeline();
+  const command = ADD_MACHINE_STEPS.map((each) => each.command).join("\n");
 
-  assert.match(last?.command ?? "", /^rm hub\.token$/);
-  assert.match(last?.label ?? "", /both/i);
+  assert.deepEqual(add.slice(0, 3), ["~/.local/bin/zenro", "peer", "add"]);
+  assert.ok(!add.includes("--token-file"));
+  assert.doesNotMatch(command, / > |scp|rm |\.token|umask/);
+});
+
+test("the peer name and address are left for the user to fill in", () => {
+  const { add } = pipeline();
+
+  assert.equal(add[3], "<name>");
+  assert.equal(add[4], "http://<this-machine-tailscale-ip>:7420");
 });
