@@ -21,8 +21,8 @@ const PARAM_NAMES: [&str; 7] = [
     "auth",
     "signature",
 ];
-/* markdown and prose that can trail a value */
-const VALUE_END: [char; 9] = [')', ']', '>', '"', '\'', '`', '<', ',', '*'];
+/* markdown and prose that close a link, never part of what is hidden */
+const CLOSERS: [char; 8] = [')', ']', '>', '"', '\'', '`', ',', '.'];
 const MIN_SECRET: usize = 12;
 
 fn token_char(c: char) -> bool {
@@ -46,9 +46,14 @@ fn hide_prefixed(line: &str) -> (String, u32) {
                 .chars()
                 .next_back()
                 .is_some_and(|c| c.is_ascii_alphanumeric());
-        let run = rest.find(|c: char| !token_char(c)).unwrap_or(rest.len());
 
-        if starts && run > MIN_SECRET {
+        /* the run is measured only where a prefix starts, so the scan stays linear */
+        let run = match starts {
+            true => rest.find(|c: char| !token_char(c)).unwrap_or(rest.len()),
+            false => 0,
+        };
+
+        if run > MIN_SECRET {
             out.push_str(&line[copied..at]);
             out.push_str(REDACTED);
             hidden += 1;
@@ -64,10 +69,56 @@ fn hide_prefixed(line: &str) -> (String, u32) {
     (out, hidden)
 }
 
+fn hex(byte: u8) -> Option<u8> {
+    (byte as char).to_digit(16).map(|digit| digit as u8)
+}
+
+/* %74oken is token; a bad escape stays as written */
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+
+    while at < bytes.len() {
+        let pair = bytes.get(at + 1).zip(bytes.get(at + 2));
+        let decoded = match (bytes[at], pair) {
+            (b'%', Some((high, low))) => hex(*high).zip(hex(*low)).map(|(h, l)| h * 16 + l),
+            _ => None,
+        };
+
+        match decoded {
+            Some(byte) => {
+                out.push(byte);
+                at += 3;
+            }
+            None => {
+                out.push(bytes[at]);
+                at += 1;
+            }
+        }
+    }
+
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 fn names_secret(name: &str) -> bool {
     let name = name.to_ascii_lowercase();
 
     name == "sig" || name.ends_with("key") || PARAM_NAMES.iter().any(|secret| name.contains(secret))
+}
+
+/* the whole value goes, whatever it holds; only closing punctuation stays */
+fn secret_param(body: &str) -> Option<String> {
+    let decoded = percent_decode(body);
+    let (name, value) = decoded.split_once('=')?;
+
+    if value.is_empty() || !names_secret(name) {
+        return None;
+    }
+
+    let trail = &body[body.trim_end_matches(CLOSERS).len()..];
+
+    Some(format!("{name}={REDACTED}{trail}"))
 }
 
 /* name=value pieces of one URL's query and fragment */
@@ -79,20 +130,19 @@ fn hide_params(url: &str) -> (String, u32) {
     let mut out = head.to_owned();
     let mut hidden = 0;
 
-    for piece in params.split_inclusive(['?', '#', '&', ';']) {
+    for piece in params.split_inclusive(['?', '#', '&']) {
         let (body, mark) = match piece.char_indices().last() {
-            Some((at, '?' | '#' | '&' | ';')) => (&piece[..at], &piece[at..]),
+            Some((at, '?' | '#' | '&')) => (&piece[..at], &piece[at..]),
             _ => (piece, ""),
         };
 
-        match body.split_once('=') {
-            Some((name, value)) if names_secret(name) && !value.is_empty() => {
-                let tail = value.find(VALUE_END).map_or("", |end| &value[end..]);
-
-                out.push_str(&format!("{name}={REDACTED}{tail}{mark}"));
+        match secret_param(body) {
+            Some(shown) => {
+                out.push_str(&shown);
+                out.push_str(mark);
                 hidden += 1;
             }
-            _ => out.push_str(piece),
+            None => out.push_str(piece),
         }
     }
 
