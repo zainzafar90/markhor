@@ -7,6 +7,7 @@ import { QueuedMessage } from "../queue/queued-message.tsx";
 import { ResendButtons } from "../retry-edit/resend-buttons.tsx";
 import { useResend } from "../retry-edit/use-resend.ts";
 import { UserBubbleText } from "../reply-comments/reply-comment-list.tsx";
+import { HeldEditNote } from "../steer/held-edit-note.tsx";
 import { isSteerStatus } from "../steer/steer-status.ts";
 import { AgentOriginTag } from "./agent-origin-tag.tsx";
 import { MessageActionRow } from "./message-action-row.tsx";
@@ -114,6 +115,7 @@ function SentMessage(props: { store: TranscriptStore; block: UserBlock }): React
           />
         </Suspense>
       )}
+      {block.command_id && <HeldEditNote commandId={block.command_id} />}
       {canResolve && block.command_id && (
         <UnknownActions
           block={block}
