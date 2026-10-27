@@ -1,7 +1,7 @@
 import { ACTIONS } from "../../../apps/web/src/shortcuts/shortcut-actions.ts";
-import { KIB, atMost, ms, once, within, type Gate } from "./bench-gate-builders.ts";
+import { KIB, atMost, check, ms, once, within, type Gate } from "./bench-gate-builders.ts";
 import type { ChunkSizes } from "./bench-gate-counts.ts";
-import { isolationVerdict, type Isolation } from "./bench-lazy-isolation.ts";
+import { isolationGate, type Isolation } from "./bench-lazy-isolation.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import type { LookupResult } from "./scenario-shortcuts-lookup.ts";
 import type { ShortcutsPageResult } from "./scenario-shortcuts.ts";
@@ -25,23 +25,10 @@ export type ShortcutsMeasured = {
   isolation: Isolation;
 };
 
-function check(name: string, ok: boolean, good: string, bad: string): Gate {
-  return {
-    scenario: SCENARIO,
-    name,
-    target: good,
-    measured: ok ? good : bad,
-    value: ok ? 1 : 0,
-    kind: "check",
-    pass: ok,
-  };
-}
-
 /* S54 from the wave 6 shortcut editor spec */
 export function shortcutsGates(measured: ShortcutsMeasured): Gate[] {
   const { lookup, page, chunks } = measured;
   const lookupP95 = percentile(lookup.perLookupMs, 0.95);
-  const isolation = isolationVerdict(measured.isolation);
 
   return [
     once(
@@ -59,12 +46,19 @@ export function shortcutsGates(measured: ShortcutsMeasured): Gate[] {
       OPEN_MS,
     ),
     check(
+      SCENARIO,
       "Every action has a row in the page",
       page.rows === ACTIONS.length,
       `${ACTIONS.length} rows`,
       `${page.rows} rows`,
     ),
-    check("The page leaves no dialog behind when closed", page.closedClean, "closed", "left open"),
+    check(
+      SCENARIO,
+      "The page leaves no dialog behind when closed",
+      page.closedClean,
+      "closed",
+      "left open",
+    ),
     once(
       SCENARIO,
       "Shortcuts page chunk, gzip",
@@ -73,11 +67,11 @@ export function shortcutsGates(measured: ShortcutsMeasured): Gate[] {
       chunks.gzipBytes / KIB,
       atMost(chunks.gzipBytes, CHUNK_LIMIT_BYTES),
     ),
-    check(
+    isolationGate(
+      SCENARIO,
       "The shortcut page stays out of the first load",
-      isolation.ok,
       "no page string in the entry or its preloads",
-      isolation.said,
+      measured.isolation,
     ),
   ];
 }

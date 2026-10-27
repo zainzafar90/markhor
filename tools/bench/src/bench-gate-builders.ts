@@ -118,6 +118,25 @@ export function noLongTasks(
   };
 }
 
+/* a yes-or-no row, judged the same on both engines */
+export function check(
+  scenario: string,
+  name: string,
+  ok: boolean,
+  good: string,
+  bad: string,
+): Gate {
+  return {
+    scenario,
+    name,
+    target: good,
+    measured: ok ? good : bad,
+    value: ok ? 1 : 0,
+    kind: "check",
+    pass: ok,
+  };
+}
+
 /* a server-only row: judged once, the same for both engines */
 export function once(
   scenario: string,
