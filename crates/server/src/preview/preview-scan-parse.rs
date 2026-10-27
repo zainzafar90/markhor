@@ -19,7 +19,12 @@ pub fn proc_net_row(field: &str, ipv6: bool) -> Option<(u16, Vec<IpAddr>)> {
     let (host, port) = field.split_once(':')?;
     let port = u16::from_str_radix(port, 16).ok()?;
     let ip = match ipv6 {
-        true => IpAddr::V6(proc_v6(host)?),
+        /* a v4-mapped listener serves that v4 address, and must be seen doing so */
+        true => {
+            let v6 = proc_v6(host)?;
+
+            v6.to_ipv4_mapped().map_or(IpAddr::V6(v6), IpAddr::V4)
+        }
         false => IpAddr::V4(Ipv4Addr::from(
             u32::from_str_radix(host, 16).ok()?.to_le_bytes(),
         )),
@@ -33,6 +38,16 @@ pub fn proc_net_row(field: &str, ipv6: bool) -> Option<(u16, Vec<IpAddr>)> {
         ip if ip.is_unspecified() => Some((port, LOOPBACKS.to_vec())),
         ip if ip == Ipv4Addr::LOCALHOST || ip == Ipv6Addr::LOCALHOST => Some((port, vec![ip])),
         _ => None,
+    }
+}
+
+/* only a missing table (no IPv6) may be skipped; a half-read table hides listeners */
+#[cfg(any(target_os = "linux", test))]
+pub fn table_text(file: &str, read: std::io::Result<String>) -> Result<Option<String>, String> {
+    match read {
+        Ok(text) => Ok(Some(text)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(format!("cannot read {file}: {error}")),
     }
 }
 

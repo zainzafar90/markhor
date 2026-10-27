@@ -20,6 +20,32 @@ fn proc_net_ipv6_loopback_is_recognised() {
     assert_eq!(proc_net_row("short:1435", true), None);
 }
 
+#[test]
+fn an_ipv4_mapped_ipv6_listener_counts_as_the_ipv4_address_it_serves() {
+    let mapped_loopback = "0000000000000000FFFF00000100007F:1435";
+    let mapped_wildcard = "0000000000000000FFFF000000000000:1435";
+    let mapped_lan = "0000000000000000FFFF00000A00A8C0:1435";
+
+    assert_eq!(proc_net_row(mapped_loopback, true), Some((5173, vec![V4])));
+    assert_eq!(proc_net_row(mapped_wildcard, true), Some((5173, vec![V4])));
+    assert_eq!(proc_net_row(mapped_lan, true), None);
+}
+
+#[test]
+fn only_a_missing_listener_table_may_be_skipped() {
+    use std::io::{Error, ErrorKind};
+
+    let denied = Err(Error::from(ErrorKind::PermissionDenied));
+    let missing = Err(Error::from(ErrorKind::NotFound));
+
+    assert_eq!(
+        table_text("t", Ok("x".to_owned())),
+        Ok(Some("x".to_owned()))
+    );
+    assert_eq!(table_text("t", missing), Ok(None));
+    assert!(table_text("t", denied).is_err());
+}
+
 fn procargs(argc: i32, exec: &str, argv: &[&str], env: &[&str]) -> Vec<u8> {
     let mut buffer = argc.to_ne_bytes().to_vec();
 

@@ -3,7 +3,7 @@ use std::fs;
 use std::net::IpAddr;
 use std::os::unix::fs::MetadataExt;
 
-use crate::preview::scan_parse::{SocketRow, proc_net_row};
+use crate::preview::scan_parse::{SocketRow, proc_net_row, table_text};
 use crate::preview::scan_table::{Process, Table};
 use crate::process::marker::read_start_marker;
 
@@ -12,7 +12,7 @@ fn listening_inodes() -> Result<HashMap<String, (u16, Vec<IpAddr>)>, String> {
     let mut tables = 0;
 
     for (file, ipv6) in [("/proc/net/tcp", false), ("/proc/net/tcp6", true)] {
-        let Ok(text) = fs::read_to_string(file) else {
+        let Some(text) = table_text(file, fs::read_to_string(file))? else {
             continue;
         };
 
