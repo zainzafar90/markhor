@@ -147,3 +147,20 @@ test("thought tail never starts inside a cut line", () => {
 
   assert.deepEqual(lines, ["last"]);
 });
+
+test("thought tail hides a key that Markdown marks were hiding", () => {
+  assert.deepEqual(thoughtTail("**token**=hunter2", 6), ["token=[hidden]"]);
+  assert.deepEqual(thoughtTail("`password`: hunter2", 6), ["password: [hidden]"]);
+  assert.ok(!thoughtTail("**token**=\nhunter2", 6).join(" ").includes("hunter2"));
+});
+
+test("thought line hides a value behind a marked key", () => {
+  assert.ok(!(thoughtLine("Setting **token**= hunter2 now.") ?? "").includes("hunter2"));
+});
+
+test("a long single line keeps a masked excerpt instead of vanishing", () => {
+  const long = "I am thinking about the build. ".repeat(180);
+
+  assert.ok((thoughtLine(long) ?? "").length > 0);
+  assert.ok(thoughtTail(long, 6).length > 0);
+});
