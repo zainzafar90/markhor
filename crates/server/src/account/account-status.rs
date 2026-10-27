@@ -35,12 +35,6 @@ impl StatusCache {
     }
 }
 
-/* signing out ends a parked agent that holds the old login */
-pub fn signed_out_now(before: Option<&AccountStatus>, after: &AccountStatus) -> bool {
-    after.sign_in == SignInState::SignedOut
-        && before.is_none_or(|before| before.sign_in != SignInState::SignedOut)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -51,19 +45,6 @@ mod tests {
             signed_in_as: None,
             checked_at: "2026-10-26T00:00:00.000Z".to_owned(),
         }
-    }
-
-    #[test]
-    fn only_a_change_to_signed_out_releases_parked_agents() {
-        let out = status(SignInState::SignedOut);
-        let signed_in = status(SignInState::SignedIn);
-        let unknown = status(SignInState::Unknown);
-
-        assert!(signed_out_now(Some(&signed_in), &out));
-        assert!(signed_out_now(None, &out));
-        assert!(!signed_out_now(Some(&out), &out));
-        assert!(!signed_out_now(Some(&signed_in), &unknown));
-        assert!(!signed_out_now(Some(&unknown), &signed_in));
     }
 
     #[test]
