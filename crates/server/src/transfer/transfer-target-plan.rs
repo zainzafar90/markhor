@@ -11,7 +11,7 @@ use crate::git::repo::git;
 use crate::op_error::OpError;
 use crate::server_app::App;
 use crate::transfer::remote::remote_key;
-use crate::transfer::target_agent::{agent_refusal, agent_status};
+use crate::transfer::target_agent::{agent_available, agent_refusal, agent_status};
 use crate::transfer::validate::{validate_branch, validate_commit};
 
 const FETCH: Duration = Duration::from_secs(60);
@@ -150,7 +150,11 @@ pub async fn plan_target(
     app: &App,
     query: &TargetQuery,
 ) -> Result<(TargetFacts, Option<Matched>), OpError> {
-    let enabled = app.submit.adapters.get(query.harness).is_some();
+    let enabled = agent_available(
+        &app.submit.adapters,
+        query.harness,
+        query.acp_agent.as_ref(),
+    );
     let status = agent_status(app, query.harness).await?;
     let mut refusals: Vec<Refusal> = agent_refusal(enabled, status).into_iter().collect();
     let mut matched = None;
