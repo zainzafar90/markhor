@@ -13,6 +13,7 @@ use tokio::sync::OwnedSemaphorePermit;
 use crate::preview::gateway_enter::{enter, session_of};
 use crate::preview::gateway_forward::forward;
 use crate::preview::gateway_pages as pages;
+use crate::preview::gateway_tunnel::ConnectionHold;
 use crate::preview::slot::SlotShared;
 
 const ENTER_PATH: &str = "/__zenro/enter";
@@ -54,11 +55,16 @@ pub async fn serve(listener: TcpListener, shared: Arc<SlotShared>) {
     }
 }
 
-async fn connection(shared: Arc<SlotShared>, socket: TcpStream, _permit: OwnedSemaphorePermit) {
+async fn connection(shared: Arc<SlotShared>, socket: TcpStream, permit: OwnedSemaphorePermit) {
+    let hold = ConnectionHold(Arc::new(permit));
     let service = {
         let shared = shared.clone();
 
-        service_fn(move |request| handle(shared.clone(), request))
+        service_fn(move |mut request| {
+            request.extensions_mut().insert(hold.clone());
+
+            handle(shared.clone(), request)
+        })
     };
     let mut builder = hyper::server::conn::http1::Builder::new();
 
