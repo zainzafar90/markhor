@@ -2,11 +2,12 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use zenro_contract::acp_agent::AcpAgentId;
 use zenro_contract::adapter::TurnRequest;
 use zenro_contract::agent_controls::{PermissionMode, PlanMode};
 use zenro_contract::chat_settings::Subagents;
 use zenro_contract::harness::Harness;
-use zenro_contract::ids::ConversationId;
+use zenro_contract::ids::{ConversationId, NativeSessionId};
 use zenro_contract::project::ReferenceDir;
 use zenro_contract::warm::WarmChatsSettings;
 
@@ -31,6 +32,10 @@ pub struct WarmFingerprint {
     tools: bool,
     /* another account's folder is another login */
     config_dir: Option<PathBuf>,
+    /* another ACP agent is another program */
+    acp_agent: Option<AcpAgentId>,
+    /* a fresh session must not continue the parked one */
+    session: NativeSessionId,
 }
 
 impl WarmFingerprint {
@@ -46,6 +51,8 @@ impl WarmFingerprint {
             effort: request.controls.effort.clone(),
             tools: request.spawn.mcp.is_some(),
             config_dir: request.spawn.config_dir.clone(),
+            acp_agent: request.spawn.acp_agent.clone(),
+            session: request.native_session_id.clone(),
         }
     }
 
@@ -154,6 +161,9 @@ pub fn idle_past(candidates: &[WarmCandidate], now: Instant) -> Vec<Victim> {
         .collect()
 }
 
+#[cfg(test)]
+#[path = "warm-fingerprint-tests.rs"]
+mod fingerprint_tests;
 #[cfg(test)]
 #[path = "warm-policy-tests.rs"]
 mod tests;

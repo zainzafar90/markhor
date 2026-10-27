@@ -29,7 +29,8 @@ fn restore_abilities_come_from_what_the_agent_advertises() {
             load_session: true,
             resume: true,
             image: true,
-            auth_methods: Vec::new()
+            auth_methods: Vec::new(),
+            agent_name: None,
         })
     );
     assert_eq!(neither, Ok(AgentCaps::default()));

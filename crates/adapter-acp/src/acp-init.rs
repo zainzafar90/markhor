@@ -28,6 +28,8 @@ pub struct AgentCaps {
     pub resume: bool,
     pub image: bool,
     pub auth_methods: Vec<AuthMethod>,
+    /* agentInfo.name, as the agent reports itself */
+    pub agent_name: Option<String>,
 }
 
 pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
@@ -50,6 +52,10 @@ pub fn parse_init(result: &Value) -> Result<AgentCaps, String> {
             .is_some_and(|resume| !resume.is_null()),
         image: flag(caps.pointer("/promptCapabilities/image")),
         auth_methods: auth_methods(result),
+        agent_name: result
+            .pointer("/agentInfo/name")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
     })
 }
 

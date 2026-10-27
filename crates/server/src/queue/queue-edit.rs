@@ -11,6 +11,7 @@ use crate::command::status::parse_status;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
 use crate::store::handle::Store;
+use crate::transfer::moves::refuse_if_leaving;
 
 pub struct QueuedCommand {
     pub conversation_id: ConversationId,
@@ -85,6 +86,8 @@ pub async fn edit_command(
     store
         .write(move |tx| {
             let command = load_queued(tx, command_id)?;
+
+            refuse_if_leaving(tx, command.conversation_id)?;
 
             if command.text == body.text {
                 return Ok(());

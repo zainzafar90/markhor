@@ -66,7 +66,7 @@ pub fn judge(outcome: Result<Value, String>, request: &ReconcileRequest) -> Reco
 
 /* a bare "not found" can be any I/O error */
 fn read_failed(error: &str, request: &ReconcileRequest) -> Reconciled {
-    if thread_missing(error) && !request.resume {
+    if thread_missing(error) && !(request.resume || request.started) {
         return Reconciled::NotStarted {
             evidence: format!("codex has no such thread: {error}"),
         };

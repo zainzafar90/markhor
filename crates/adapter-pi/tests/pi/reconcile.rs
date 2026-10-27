@@ -13,6 +13,7 @@ const SESSION: &str = "0190f0a0-0000-7000-8000-0000000000aa";
 
 fn request(fake: &FakePi, prompt: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
+        started: false,
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(SESSION.into()),
         cwd: fake.cwd.display().to_string(),

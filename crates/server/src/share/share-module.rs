@@ -15,6 +15,8 @@ pub mod options;
 pub mod read;
 #[path = "share-redact.rs"]
 pub mod redact;
+#[path = "share-redact-embedded.rs"]
+pub mod redact_embedded;
 #[path = "share-redact-items.rs"]
 pub mod redact_items;
 #[path = "share-select.rs"]

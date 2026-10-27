@@ -10,6 +10,7 @@ use crate::command::steer::validate_steer_shape;
 use crate::conversation::settings::valid_model_name;
 use crate::journal::append::to_u64;
 use crate::op_error::OpError;
+use crate::transfer::moves::refuse_if_leaving;
 
 pub fn validate_shape(body: &SubmitCommand) -> Result<(), OpError> {
     if let Some(model) = &body.settings.model {
@@ -104,6 +105,8 @@ pub fn load_conversation(
             "conversation not found; nothing was stored",
         ));
     };
+
+    refuse_if_leaving(conn, id)?;
 
     Ok(ConversationRow {
         harness: parse_harness(&harness)?,

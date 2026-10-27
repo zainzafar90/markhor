@@ -5,11 +5,15 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer_inbox::{BeginInbox, InboxState, InboxStatus, StageBlocks};
 
 use crate::op_error::OpError;
+const APPLY_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 use crate::server_app::App;
 use crate::transfer::files::{FileName, staged_path, write_at};
 use crate::transfer::inbox::{Inbox, read_inbox, set_state, status_of};
 use crate::transfer::inbox_blocks::stage_rows;
-use crate::transfer::target_worktree::apply_patch;
+use zenro_adapter_fake::Point;
+
+use crate::transfer::patch_apply::apply_sealed;
+use crate::transfer::source_lock::transfer_dir;
 use crate::transfer::validate::validate_page;
 
 /* a step only runs while the inbox waits for data */
@@ -82,6 +86,20 @@ pub async fn put_file(
         ));
     }
 
+    /* the patch is staged under the lock an apply holds, then checked again */
+    let held = match (name, &inbox.folder) {
+        (FileName::Patch, Some(folder)) => Some(
+            app.folder_locks
+                .acquire_or_busy(&folder.path, APPLY_WAIT)
+                .await?,
+        ),
+        _ => None,
+    };
+
+    if held.is_some() {
+        open_inbox(app, tid).await?;
+    }
+
     write_at(staged_path(&app.data_dir, tid, name), offset, bytes).await
 }
 
@@ -92,8 +110,13 @@ pub async fn staged_size(path: &Path) -> Result<u64, OpError> {
         .map_err(|error| OpError::Persistence(format!("staged file: {error}")))
 }
 
-/* the patch lands in the new worktree, or the move fails cleanly */
-pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
+enum Take {
+    Done(InboxStatus),
+    Staged(Box<Inbox>),
+}
+
+/* an inbox still waiting for data, or the status of one that no longer is */
+async fn take_staged(app: &App, tid: TransferId) -> Result<Take, OpError> {
     let env = app.environment_id();
     let inbox = app
         .store
@@ -103,35 +126,69 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
 
     match inbox.state {
         InboxState::Applied | InboxState::Committed => {
-            return app.store.read(move |conn| status_of(conn, env, tid)).await;
-        }
-        InboxState::Staged => {}
-        _ => {
-            return Err(OpError::rejected(
-                ErrorCode::TransferIdConflict,
-                "this move no longer takes data",
-            ));
-        }
-    }
+            let status = app
+                .store
+                .read(move |conn| status_of(conn, env, tid))
+                .await?;
 
+            Ok(Take::Done(status))
+        }
+        InboxState::Staged => Ok(Take::Staged(Box::new(inbox))),
+        _ => Err(OpError::rejected(
+            ErrorCode::TransferIdConflict,
+            "this move no longer takes data",
+        )),
+    }
+}
+
+/* the patch lands in the new worktree, or the move fails cleanly */
+pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpError> {
+    let env = app.environment_id();
+    let Take::Staged(first) = take_staged(app, tid).await? else {
+        return app.store.read(move |conn| status_of(conn, env, tid)).await;
+    };
+
+    /* one apply at a time: a second waits here, then finds the inbox applied */
+    let _held = match &first.folder {
+        Some(folder) => Some(
+            app.folder_locks
+                .acquire_or_busy(&folder.path, APPLY_WAIT)
+                .await?,
+        ),
+        None => None,
+    };
+    let inbox = match take_staged(app, tid).await? {
+        Take::Staged(inbox) => *inbox,
+        Take::Done(status) => return Ok(status),
+    };
     let begin = inbox
         .begin
         .ok_or_else(|| OpError::not_found("this move has not begun here"))?;
     let wanted = declared_size(&begin, FileName::Patch).unwrap_or(0);
 
     if let (true, Some(folder)) = (wanted > 0, &inbox.folder) {
-        let patch = staged_path(&app.data_dir, tid, FileName::Patch);
+        let path = staged_path(&app.data_dir, tid, FileName::Patch);
+        let sealed = tokio::fs::read(&path).await.unwrap_or_default();
 
-        if staged_size(&patch).await.unwrap_or(0) != wanted {
+        if sealed.len() as u64 != wanted {
             return Err(OpError::invalid("the patch did not arrive whole"));
         }
 
-        apply_patch(Path::new(&folder.path), &patch).await?;
+        let scratch = transfer_dir(&app.data_dir, tid).join("apply-git");
+
+        app.barriers.reach(Point::AfterPatchSeal).await;
+
+        apply_sealed(Path::new(&folder.path), &scratch, sealed).await?;
     }
 
     app.store
         .write(move |tx| {
-            set_state(tx, tid, &[InboxState::Staged], InboxState::Applied)?;
+            if !set_state(tx, tid, &[InboxState::Staged], InboxState::Applied)? {
+                return Err(OpError::rejected(
+                    ErrorCode::TransferIdConflict,
+                    "this move was settled by another request",
+                ));
+            }
 
             status_of(tx, env, tid)
         })

@@ -1,5 +1,6 @@
 use serde_json::Value;
 use zenro_contract::adapter::{Adapter, AdapterEvent, TurnEndStatus};
+use zenro_contract::ids::NativeSessionId;
 
 use crate::fake_claude::{FakeClaude, ended, fake, fast_timeouts, fixtures};
 use crate::warm::{next_turn, parked_then_completed, run, spawns, warm_request};
@@ -162,4 +163,30 @@ async fn a_refused_model_change_fails_the_turn_and_ends_the_process() {
         }
     ));
     assert!(adapter.warm_chats().is_empty());
+}
+
+#[tokio::test]
+async fn a_fresh_session_or_another_session_never_continues_the_parked_process() {
+    let fake = fake("warm", "text-turn.jsonl");
+    let adapter = fake.adapter(fast_timeouts());
+    let first = warm_request(&fake);
+
+    let (_, parked) = run(&adapter, first.clone()).await;
+
+    assert!(parked_then_completed(&parked), "{parked:?}");
+
+    let mut fresh = next_turn(&first, "New session");
+
+    fresh.resume = false;
+    fresh.native_session_id = NativeSessionId(uuid::Uuid::now_v7().to_string());
+    run(&adapter, fresh).await;
+
+    assert_eq!(spawns(&fake), 2, "the old session's process was reused");
+
+    let mut other = next_turn(&first, "Other session");
+
+    other.native_session_id = NativeSessionId(uuid::Uuid::now_v7().to_string());
+    run(&adapter, other).await;
+
+    assert_eq!(spawns(&fake), 3, "a resume of another session was reused");
 }

@@ -18,6 +18,7 @@ fn adapter(root: &TempDir) -> ClaudeAdapter {
 
 pub fn request(session: &str, resume: bool) -> ReconcileRequest {
     ReconcileRequest {
+        started: false,
         run_id: RunId::new_v7(),
         native_session_id: NativeSessionId(session.to_owned()),
         cwd: "/tmp/work".to_owned(),

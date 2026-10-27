@@ -19,6 +19,7 @@ use crate::checkpoint::service::Checkpoints;
 use crate::checkpoint::store::ProjectStore;
 use crate::files::write_remove::remove_file;
 use crate::op_error::OpError;
+use crate::transfer::moves::refuse_if_leaving;
 
 pub(super) const PUT_BACK_BUDGET: Duration = Duration::from_secs(30);
 
@@ -62,7 +63,11 @@ impl Checkpoints {
         let (cwd, project) = self
             .inner
             .store
-            .read(move |conn| chat_place(conn, chat))
+            .read(move |conn| {
+                refuse_if_leaving(conn, chat)?;
+
+                chat_place(conn, chat)
+            })
             .await?;
         let root = PathBuf::from(cwd);
         let folder = self.hold_folder(&root).await?;
@@ -95,6 +100,12 @@ impl Checkpoints {
         let store = ProjectStore::new(&self.inner.root, project);
         let _store = self.store_lock(&store).read_owned().await;
 
+        barriers.reach(Point::AfterUndoHold).await;
+        self.inner
+            .store
+            .read(move |conn| refuse_if_leaving(conn, chat))
+            .await?;
+        barriers.reach(Point::AfterUndoCheck).await;
         self.settle(&id, "undoing", None).await?;
 
         let undone = async {

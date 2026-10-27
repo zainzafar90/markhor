@@ -13,6 +13,7 @@ use crate::acp_end::TurnEnd;
 use crate::acp_init::{AgentCaps, initialize_params, parse_init};
 use crate::acp_io::Conn;
 use crate::acp_launch::Pipes;
+use crate::acp_mode::apply_mode;
 use crate::acp_model::apply_model;
 use crate::acp_process::{Cleanup, ProcessGroup};
 use crate::acp_prompt::{Channels, Prompt, PromptResult};
@@ -93,7 +94,12 @@ async fn drive(
         Err(end) => return Some(end),
     };
     let opened = match open_session(conn, &caps, request, &timeouts).await {
-        Ok(opened) => opened,
+        Ok(opened) => {
+            /* a load replays old mode updates; only newer ones count */
+            conn.watch.forget_mode();
+
+            opened
+        }
         Err(OpenError::Auth) => {
             let text = sign_in_message(&spec.label, &spec.command, &caps.auth_methods);
 
@@ -123,6 +129,12 @@ async fn drive(
         return Some(TurnEnd::failed(message));
     }
 
+    let ceiling = request.controls.permission_mode;
+    let held = match apply_mode(conn, (spec, &caps), ceiling, &opened, &timeouts).await {
+        Ok(held) => held,
+        Err(message) => return Some(TurnEnd::failed(message)),
+    };
+
     let blocks = match prompt_blocks(request, &caps) {
         Ok(blocks) => blocks,
         Err(message) => return Some(TurnEnd::failed(message)),
@@ -131,7 +143,7 @@ async fn drive(
     let (prompt_id, mut flushed) = conn.request_tracked("session/prompt", &params);
     let mode = request.controls.permission_mode;
     let session = (opened.session_id.as_str(), spec.label.as_str());
-    let mut prompt = Prompt::new(conn, events, channels, session, mode, timeouts);
+    let mut prompt = Prompt::new(conn, events, channels, session, mode, timeouts).enforcing(held);
     let result = prompt.run(prompt_id).await;
 
     match result {
