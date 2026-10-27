@@ -102,6 +102,7 @@ pub async fn preview(app: &App, request: PreviewTransfer) -> Result<TransferPrev
         target_name: target.name().to_owned(),
         harness: facts.harness,
         model: facts.settings.model.clone(),
+        permission_mode: facts.settings.permission_mode,
         moves: facts.moves.clone(),
         folder: folder_plan(&facts, &answer),
         target_agent: TargetAgent {
