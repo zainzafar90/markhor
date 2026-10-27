@@ -144,14 +144,6 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
     clear_process(conn, scope.run_id)?;
     settle_missed_steers(conn, scope, &at, &outcome)?;
 
-    let completed = matches!(
-        &outcome,
-        RunOutcome::Ended {
-            status: RunEndStatus::Completed,
-            ..
-        }
-    );
-
     match outcome {
         RunOutcome::Ended {
             status,
@@ -199,7 +191,7 @@ pub fn record_end(conn: &Connection, scope: &RunScope, outcome: RunOutcome) -> R
         }
     }
 
-    let delivered = run_delivered(conn, scope.run_id, completed)?;
+    let delivered = run_delivered(conn, scope.run_id, scope.command_id)?;
 
     on_run_settled(conn, scope.conversation_id, delivered)
 }

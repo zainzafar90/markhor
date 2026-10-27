@@ -7,9 +7,7 @@ use zenro_contract::ids::{TransferId, WorktreeId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer_inbox::{BeginInbox, InboxState, InboxStatus};
 use zenro_contract::transfer_manifest::MovedAttachment;
-use zenro_contract::transfer_steps::{
-    FolderFacts, MAX_ATTACHMENT_BYTES, MAX_PATCH_BYTES, MAX_PATCH_FILES, TargetQuery,
-};
+use zenro_contract::transfer_steps::{MAX_ATTACHMENT_BYTES, TargetQuery};
 
 use crate::adapter_select::Adapters;
 use crate::attachment::input::validate_new;
@@ -21,6 +19,7 @@ use crate::transfer::ids::target_chat_id;
 use crate::transfer::inbox::{InboxFolder, insert_inbox, read_inbox, status_of};
 use crate::transfer::target_plan::{Matched, plan_target};
 use crate::transfer::target_worktree::make_worktree;
+use crate::transfer::validate::validate_patch;
 
 const FOLDER_WAIT: Duration = Duration::from_secs(30);
 
@@ -72,26 +71,12 @@ pub fn validate_begin(
         ));
     }
 
-    if let Some(folder) = &facts.folder {
-        validate_patch(folder)?;
-    }
+    facts.folder.as_ref().map(validate_patch).transpose()?;
 
     if adapters.get(facts.harness).is_none() {
         return Err(OpError::rejected(
             ErrorCode::MoveRefused,
             "The agent is not enabled there",
-        ));
-    }
-
-    Ok(())
-}
-
-/* the sender's numbers are claims; the receiver holds its own limits */
-fn validate_patch(folder: &FolderFacts) -> Result<(), OpError> {
-    if folder.patch_bytes > MAX_PATCH_BYTES || folder.uncommitted_files > MAX_PATCH_FILES {
-        return Err(OpError::rejected(
-            ErrorCode::MoveRefused,
-            "The uncommitted changes are over 50 MiB or 5,000 files",
         ));
     }
 
