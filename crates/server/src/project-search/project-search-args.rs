@@ -1,7 +1,7 @@
 use crate::project::paths::WORKTREES_DIR;
 use crate::project_search::request::SearchRequest;
 
-/* -z: NUL after the path; -I: no binaries; per-file cap bounds output */
+/* -z: NUL after the path; -I: no binaries; caps bound output and workers */
 const FIXED: &[&str] = &[
     "grep",
     "-I",
@@ -10,6 +10,7 @@ const FIXED: &[&str] = &[
     "-z",
     "--no-color",
     "--max-count=200",
+    "--threads=2",
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,7 +20,7 @@ pub enum Mode {
 }
 
 /* the query follows -e and every path follows --, so neither is an option */
-pub fn grep_args(request: &SearchRequest, mode: Mode) -> Vec<String> {
+pub fn grep_args(request: &SearchRequest, mode: Mode, oversized: &[String]) -> Vec<String> {
     let mut args: Vec<String> = FIXED.iter().map(|flag| (*flag).to_owned()).collect();
 
     args.push(if request.regex { "-E" } else { "-F" }.to_owned());
@@ -40,6 +41,11 @@ pub fn grep_args(request: &SearchRequest, mode: Mode) -> Vec<String> {
     args.extend(["-e".to_owned(), request.text.clone(), "--".to_owned()]);
     args.push(scope(request));
     args.push(format!(":(exclude){WORKTREES_DIR}"));
+    args.extend(
+        oversized
+            .iter()
+            .map(|path| format!(":(exclude,literal){path}")),
+    );
 
     args
 }
@@ -74,7 +80,7 @@ mod tests {
     #[test]
     fn the_query_is_data_after_e_and_paths_come_after_the_separator() {
         for text in ["-rf", "--open-files-in-pager=sh", "$(id)"] {
-            let args = grep_args(&request(text), Mode::Repo);
+            let args = grep_args(&request(text), Mode::Repo, &[]);
             let flag = position(&args, "-e");
 
             assert_eq!(args[flag + 1], text);
@@ -85,7 +91,7 @@ mod tests {
 
     #[test]
     fn the_default_is_fixed_string_and_case_insensitive() {
-        let args = grep_args(&request("x"), Mode::Repo);
+        let args = grep_args(&request("x"), Mode::Repo, &[]);
 
         assert!(args.contains(&"-F".to_owned()) && args.contains(&"-i".to_owned()));
         assert!(!args.contains(&"-w".to_owned()) && !args.contains(&"-E".to_owned()));
@@ -99,7 +105,7 @@ mod tests {
         toggled.whole_word = true;
         toggled.regex = true;
 
-        let args = grep_args(&toggled, Mode::Repo);
+        let args = grep_args(&toggled, Mode::Repo, &[]);
 
         assert!(args.contains(&"-w".to_owned()) && args.contains(&"-E".to_owned()));
         assert!(!args.contains(&"-i".to_owned()) && !args.contains(&"-F".to_owned()));
@@ -107,8 +113,8 @@ mod tests {
 
     #[test]
     fn a_repo_adds_untracked_files_and_a_plain_folder_skips_the_index() {
-        let repo = grep_args(&request("x"), Mode::Repo);
-        let plain = grep_args(&request("x"), Mode::NoIndex);
+        let repo = grep_args(&request("x"), Mode::Repo, &[]);
+        let plain = grep_args(&request("x"), Mode::NoIndex, &[]);
 
         assert!(repo.contains(&"--untracked".to_owned()));
         assert!(repo.contains(&"--exclude-standard".to_owned()));
@@ -122,20 +128,20 @@ mod tests {
 
         filtered.within = Some(PathBuf::from(":(top)src"));
 
-        let args = grep_args(&filtered, Mode::Repo);
+        let args = grep_args(&filtered, Mode::Repo, &[]);
         let tail = &args[position(&args, "--") + 1..];
 
         assert_eq!(tail, [":(literal):(top)src", ":(exclude).zenro-worktrees"]);
         assert_eq!(
-            &grep_args(&request("x"), Mode::Repo)
-                [position(&grep_args(&request("x"), Mode::Repo), "--") + 1..],
+            &grep_args(&request("x"), Mode::Repo, &[])
+                [position(&grep_args(&request("x"), Mode::Repo, &[]), "--") + 1..],
             [".", ":(exclude).zenro-worktrees"]
         );
     }
 
     #[test]
     fn the_fixed_flags_skip_binaries_and_cap_each_file() {
-        let args = grep_args(&request("x"), Mode::Repo);
+        let args = grep_args(&request("x"), Mode::Repo, &[]);
 
         for flag in [
             "-I",
@@ -144,10 +150,23 @@ mod tests {
             "-z",
             "--no-color",
             "--max-count=200",
+            "--threads=2",
         ] {
             assert!(args.contains(&flag.to_owned()), "{flag}");
         }
 
         assert_eq!(args[0], "grep");
+    }
+
+    #[test]
+    fn oversized_files_are_excluded_as_literal_paths_after_the_separator() {
+        let big = ["a/big.bin".to_owned(), ":(top)odd".to_owned()];
+        let args = grep_args(&request("x"), Mode::Repo, &big);
+        let tail = &args[position(&args, "--") + 1..];
+
+        assert_eq!(
+            tail[2..],
+            [":(exclude,literal)a/big.bin", ":(exclude,literal):(top)odd"]
+        );
     }
 }

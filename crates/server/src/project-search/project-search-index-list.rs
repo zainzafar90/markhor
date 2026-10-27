@@ -46,15 +46,24 @@ struct Listed {
     stderr: String,
 }
 
-pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
+/* none: the folder is not a repo */
+pub async fn list_repo_paths(root: &Path) -> Result<Option<Vec<String>>, ListFailed> {
     let listed = run(root, LS_FILES).await?;
 
     if listed.success {
-        return paths(&listed.stdout);
+        return paths(&listed.stdout).map(Some);
     }
 
     if !is_not_a_repo(&listed.stderr) {
         return Err(ListFailed::Tool(format!("git failed: {}", listed.stderr)));
+    }
+
+    Ok(None)
+}
+
+pub async fn list_paths(root: &Path) -> Result<Vec<String>, ListFailed> {
+    if let Some(listed) = list_repo_paths(root).await? {
+        return Ok(listed);
     }
 
     let listed = run(root, NO_REPO).await?;
