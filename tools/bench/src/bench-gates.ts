@@ -45,7 +45,7 @@ function openGates(open: OpenResult): Gate[] {
   const kib = open.firstPageBytes / KIB;
 
   return [
-    timing("S1", "Warm switch p95", p95, 100),
+    timing("S1", "Warm switch p95", p95, 20),
     {
       scenario: "S1",
       name: "First page blocks",
@@ -91,7 +91,7 @@ function streamGates(stream: StreamResult): Gate[] {
   const { a, b } = stream.clients;
 
   return [
-    within("S3", "Event → paint p95, client A", a.paintMs, 50),
+    within("S3", "Event → paint p95, client A", a.paintMs, 20),
     within("S3", "Event → paint p95, client B", b.paintMs, 50),
     rssGate("S3", "Server RSS, max", max(stream.rssKib)),
     ...heapGates("S3", "Client A", a.heapAfterWarmup, a.heapAtEnd),
