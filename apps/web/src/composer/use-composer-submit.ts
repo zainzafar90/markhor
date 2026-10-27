@@ -13,7 +13,7 @@ import {
 } from "../reply-comments/use-reply-comments.ts";
 import { chooseSend, defaultMode, type SteerMode } from "../steer/steer-gate.ts";
 import { useSteerMode } from "../steer/steer-mode.ts";
-import { restoreEarlierSteer } from "../steer/steer-restore.ts";
+import { restoreIntoComposer } from "../steer/steer-restore-composer.ts";
 import { useComposerSteer, type ComposerSteer } from "../steer/use-composer-steer.ts";
 import { useActiveRunId, useNewestAwaiting } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
@@ -77,7 +77,7 @@ export function useComposerSubmit(input: {
         replyTray.clear(conversationId);
       }
     },
-    onRestore: (earlier) => restoreEarlierSteer(draft, earlier),
+    onRestore: (earlier) => restoreIntoComposer(draft, conversationId, earlier),
   });
   const hasContent = draft.text.trim() !== "" || comments.length > 0 || sendable.length > 0;
   const { fanOut } = input;

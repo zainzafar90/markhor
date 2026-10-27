@@ -1,14 +1,59 @@
-import type { ComposerText } from "../composer/use-composer-text.ts";
+import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
 
-/* earlier steer first; the newer text stays below it */
-export function mergeEarlierSteer(now: string, earlier: string): string {
-  if (now === earlier) {
-    return now;
-  }
+export type RestorePlan = { draft: string; clearTray: boolean };
 
-  return now === "" ? earlier : `${earlier}\n\n${now}`;
+export type RestoreIo = {
+  /* the latest saved draft; throws when storage fails */
+  readPersisted(): string;
+  /* throws when storage fails */
+  writePersisted(text: string): void;
+  tray(): readonly ReplyComment[];
+  clearTray(): void;
+  show(text: string): void;
+};
+
+/* the tray as the steer carried it */
+function trayBlock(tray: readonly ReplyComment[]): string {
+  return foldComments("x", tray).slice(1);
 }
 
-export function restoreEarlierSteer(draft: ComposerText, earlier: string): void {
-  draft.restoreText(mergeEarlierSteer(draft.read(), earlier));
+/* null: the box already holds the steer's text */
+export function planRestore(
+  persisted: string,
+  tray: readonly ReplyComment[],
+  steer: string,
+): RestorePlan | null {
+  if (foldComments(persisted, tray) === steer || persisted.includes(steer)) {
+    return null;
+  }
+
+  const carried = tray.length > 0 && steer.endsWith(trayBlock(tray));
+
+  return {
+    draft: persisted === "" ? steer : `${steer}\n\n${persisted}`,
+    clearTray: carried,
+  };
+}
+
+/* true: put back and saved; throws when it could not be saved */
+export function restoreEarlierSteer(io: RestoreIo, steer: string): boolean {
+  const plan = planRestore(io.readPersisted(), io.tray(), steer);
+
+  if (plan === null) {
+    return false;
+  }
+
+  io.writePersisted(plan.draft);
+
+  if (io.readPersisted() !== plan.draft) {
+    throw new Error("the draft was not saved");
+  }
+
+  io.show(plan.draft);
+
+  if (plan.clearTray) {
+    io.clearTray();
+  }
+
+  return true;
 }
