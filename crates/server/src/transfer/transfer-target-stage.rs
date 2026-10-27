@@ -9,7 +9,8 @@ use crate::server_app::App;
 use crate::transfer::files::{FileName, staged_path, write_at};
 use crate::transfer::inbox::{Inbox, read_inbox, set_state, status_of};
 use crate::transfer::inbox_blocks::stage_rows;
-use crate::transfer::target_worktree::apply_patch;
+use crate::transfer::patch_apply::apply_sealed;
+use crate::transfer::source_lock::transfer_dir;
 use crate::transfer::validate::validate_page;
 
 /* a step only runs while the inbox waits for data */
@@ -120,13 +121,16 @@ pub async fn apply_inbox(app: &App, tid: TransferId) -> Result<InboxStatus, OpEr
     let wanted = declared_size(&begin, FileName::Patch).unwrap_or(0);
 
     if let (true, Some(folder)) = (wanted > 0, &inbox.folder) {
-        let patch = staged_path(&app.data_dir, tid, FileName::Patch);
+        let path = staged_path(&app.data_dir, tid, FileName::Patch);
+        let sealed = tokio::fs::read(&path).await.unwrap_or_default();
 
-        if staged_size(&patch).await.unwrap_or(0) != wanted {
+        if sealed.len() as u64 != wanted {
             return Err(OpError::invalid("the patch did not arrive whole"));
         }
 
-        apply_patch(Path::new(&folder.path), &patch).await?;
+        let scratch = transfer_dir(&app.data_dir, tid).join("apply-git");
+
+        apply_sealed(Path::new(&folder.path), &scratch, sealed).await?;
     }
 
     app.store
