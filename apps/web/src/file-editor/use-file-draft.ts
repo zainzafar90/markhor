@@ -20,16 +20,27 @@ function report(action: string, error: unknown): void {
   console.warn(`zenro: unsaved-text copy not ${action}`, error);
 }
 
-function writeCopy(port: DraftPort, key: string, held: EditorState): void {
+function writeCopy(
+  port: DraftPort,
+  key: string,
+  held: EditorState,
+  wrote: { current: boolean },
+): void {
   const draft = { text: held.draft, baseHash: held.base.hash, savedAt: Date.now() };
+  const mayRemove = wrote.current;
 
-  keepDraft(port, key, draft, held.base).catch((error: unknown) => report("written", error));
+  wrote.current ||= draft.text !== held.base.text;
+  keepDraft(port, key, draft, held.base, mayRemove).catch((error: unknown) =>
+    report("written", error),
+  );
 }
 
 export type FileDraft = {
   offer: DraftOffer | null;
   dismiss(): void;
   discard(): void;
+  /* the restored text replaces the stored copy when next written */
+  release(): void;
 };
 
 export function useFileDraft(key: string, state: EditorState): FileDraft {
@@ -40,6 +51,7 @@ export function useFileDraft(key: string, state: EditorState): FileDraft {
   const latest = useLatest(state);
   const asking = useLatest(offer);
   const discarded = useRef(false);
+  const wrote = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -75,7 +87,7 @@ export function useFileDraft(key: string, state: EditorState): FileDraft {
       return;
     }
 
-    const timer = window.setTimeout(() => writeCopy(port, key, state), KEEP_DELAY_MS);
+    const timer = window.setTimeout(() => writeCopy(port, key, state, wrote), KEEP_DELAY_MS);
 
     return () => window.clearTimeout(timer);
   }, [port, checked, offer, key, state]);
@@ -83,7 +95,7 @@ export function useFileDraft(key: string, state: EditorState): FileDraft {
   useEffect(
     () => () => {
       if (port !== null && checked && asking.current === null && !discarded.current) {
-        writeCopy(port, key, latest.current);
+        writeCopy(port, key, latest.current, wrote);
       }
     },
     [port, checked, key, asking, latest],
@@ -101,6 +113,7 @@ export function useFileDraft(key: string, state: EditorState): FileDraft {
       setOffer(null);
       remove();
     },
+    release: () => setOffer(null),
     discard: () => {
       discarded.current = true;
       remove();

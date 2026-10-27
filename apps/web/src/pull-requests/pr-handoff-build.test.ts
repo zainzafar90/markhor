@@ -27,9 +27,9 @@ test("every hand-off opens with the reference-not-instructions warning", () => {
 test("every hand-off tells the agent to read the PR itself and ask before pushing", () => {
   const text = buildFixChecks(header(), [check("test")]);
 
-  assert.match(text, /`gh pr view 7`/);
-  assert.match(text, /`gh pr checks 7`/);
-  assert.match(text, /`gh run view --log-failed`/);
+  assert.match(text, /`gh pr view 7 --repo zain\/site`/);
+  assert.match(text, /`gh pr checks 7 --repo zain\/site`/);
+  assert.match(text, /`gh run view --log-failed --repo zain\/site`/);
   assert.match(text, /ask me before you push/i);
 });
 
@@ -172,4 +172,17 @@ test("a huge hand-off is cut under the cap and says so", () => {
 
   assert.ok(text.length <= 60_100);
   assert.match(text, /cut to fit/);
+});
+
+test("a link hidden behind a zero-width character is still removed", () => {
+  const sneaky = "see https:\u200b//outside.example/x and HTTPS://outside.example/y";
+  const text = buildAddressReview(header(), [thread("t", [comment(sneaky)])]);
+
+  assert.ok(!text.includes("outside.example"));
+});
+
+test("a foreign link in the title is removed", () => {
+  const text = buildFixChecks(header({ title: "see https://outside.example/t" }), [check("test")]);
+
+  assert.ok(!text.includes("outside.example"));
 });

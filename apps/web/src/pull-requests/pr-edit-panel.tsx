@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactElement } from "react";
 
-import { editChanges, editProblem } from "./pr-manage-model.ts";
+import { editChanges, editConflict, editProblem } from "./pr-manage-model.ts";
 import { usePrScope } from "./pr-scope.ts";
 import type { PrWriter } from "./pr-write-state.ts";
 
@@ -8,6 +8,7 @@ export function PrEditPanel(props: { writer: PrWriter; onClose(): void }): React
   const scope = usePrScope();
   const { header } = scope.detail;
   const { writer } = props;
+  const [opened] = useState(header);
   const [title, setTitle] = useState(header.title);
   const [body, setBody] = useState(header.body);
   const [problem, setProblem] = useState<string | null>(null);
@@ -15,15 +16,14 @@ export function PrEditPanel(props: { writer: PrWriter; onClose(): void }): React
   const locked = sending || !scope.online;
 
   async function save(): Promise<void> {
-    const refused = editProblem(title);
+    const changes = editChanges(opened, title, body);
+    const refused = editProblem(title) ?? editConflict(opened, header, changes);
 
     setProblem(refused);
 
     if (refused !== null) {
       return;
     }
-
-    const changes = editChanges(header, title, body);
 
     if (changes.title === null && changes.body === null) {
       props.onClose();
@@ -74,9 +74,13 @@ export function PrEditPanel(props: { writer: PrWriter; onClose(): void }): React
           rows={8}
           value={body}
           disabled={locked}
+          readOnly={opened.body_cut}
           onChange={(event) => setBody(event.target.value)}
         />
       </label>
+      {opened.body_cut && (
+        <p className="message-hint">The description is too long to edit here. Edit it on GitHub.</p>
+      )}
       {problem !== null && (
         <p role="alert" className="message-error">
           {problem}

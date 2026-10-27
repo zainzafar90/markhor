@@ -73,6 +73,13 @@ test("a range over the whole file adds no separator", () => {
   assert.deepEqual(hitSeparators(3, { first: 0, last: 2 }), { before: false, after: false });
 });
 
+test("a link from a reference root opens the viewer on that root", () => {
+  const ref: FileRef = { path: "a.md", line: null, endLine: null, column: null, rootId: "ref-1" };
+
+  assert.equal(viewerProps(ref).rootId, "ref-1");
+  assert.equal(viewerProps({ ...ref, rootId: undefined }).rootId, null);
+});
+
 test("the column survives from the link to the viewer to the editor", () => {
   const ref: FileRef = { path: "src/a.ts", line: 12, endLine: null, column: 5 };
 

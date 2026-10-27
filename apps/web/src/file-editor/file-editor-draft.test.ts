@@ -36,11 +36,21 @@ test("a draft key names the server, the chat and the path", () => {
 test("unsaved text is kept and a clean editor removes the stored draft", async () => {
   const port = memory();
 
-  await keepDraft(port, KEY, { text: "two\n", baseHash: BASE.hash, savedAt: 5 }, BASE);
+  await keepDraft(port, KEY, { text: "two\n", baseHash: BASE.hash, savedAt: 5 }, BASE, false);
   assert.equal(port.held.get(KEY)?.text, "two\n");
 
-  await keepDraft(port, KEY, { text: BASE.text, baseHash: BASE.hash, savedAt: 6 }, BASE);
+  await keepDraft(port, KEY, { text: BASE.text, baseHash: BASE.hash, savedAt: 6 }, BASE, true);
   assert.equal(port.held.has(KEY), false);
+});
+
+test("a clean editor that never wrote leaves another tab's draft alone", async () => {
+  const port = memory();
+  const theirs: Draft = { text: "two\n", baseHash: BASE.hash, savedAt: 5 };
+
+  port.held.set(KEY, theirs);
+  await keepDraft(port, KEY, { text: BASE.text, baseHash: BASE.hash, savedAt: 6 }, BASE, false);
+
+  assert.deepEqual(port.held.get(KEY), theirs);
 });
 
 test("a stored draft that differs from disk is offered", () => {

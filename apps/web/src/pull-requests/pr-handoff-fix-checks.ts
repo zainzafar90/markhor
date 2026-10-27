@@ -33,6 +33,6 @@ export function buildFixChecks(header: PrHeader, checks: readonly PrCheck[]): st
 
   return assemble("fix-checks", head, listed, [
     ...(extra > 0 ? [left(extra, "failing check")] : []),
-    readFullPr(header.number),
+    readFullPr(header),
   ]);
 }

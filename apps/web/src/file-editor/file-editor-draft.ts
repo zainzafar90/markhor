@@ -19,9 +19,13 @@ export async function keepDraft(
   key: string,
   draft: Draft,
   base: SaveBase,
+  wrote: boolean,
 ): Promise<void> {
   if (draft.text === base.text) {
-    await port.remove(key);
+    /* a clean tab must not erase another tab's draft */
+    if (wrote) {
+      await port.remove(key);
+    }
 
     return;
   }

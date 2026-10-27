@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { compactRows, diffLines, MAX_DIFF_CELLS, type DiffRow } from "./file-editor-diff.ts";
+import {
+  capRows,
+  compactRows,
+  diffLines,
+  MAX_DIFF_CELLS,
+  type CompactRow,
+  type DiffRow,
+} from "./file-editor-diff.ts";
 
 const MARK = { same: " ", add: "+", del: "-" } as const;
 
@@ -68,4 +75,14 @@ test("compacting identical text folds everything into one skip", () => {
   const all = diffLines("a\nb\nc\n", "a\nb\nc\n");
 
   assert.deepEqual(compactRows(all, 2), [{ kind: "skip", count: 3 }]);
+});
+
+test("a huge diff shows only the first rows and counts the rest", () => {
+  const rows: CompactRow[] = Array.from({ length: 5 }, (_, at) => ({
+    kind: "add",
+    text: `r${at}`,
+  }));
+
+  assert.deepEqual(capRows(rows, 3), { shown: rows.slice(0, 3), hidden: 2 });
+  assert.deepEqual(capRows(rows, 9), { shown: rows, hidden: 0 });
 });
