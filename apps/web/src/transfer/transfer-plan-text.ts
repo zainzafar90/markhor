@@ -1,10 +1,20 @@
 import type { AgentCliStatus } from "../contract/agent-cli-contract.ts";
 import type { TransferPreview } from "../contract/transfer-preview-contract.ts";
+import { MODE_LABEL } from "../controls/agent-controls.ts";
 import { formatBytes } from "../attachments/attachment-limits.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 
 function count(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/* Full access is the one mode a person must see before it lands on another machine */
+function modeText(preview: TransferPreview): string {
+  const label = MODE_LABEL[preview.permission_mode];
+
+  return preview.permission_mode === "full_access"
+    ? `${label}, so nothing asks on ${preview.target_name}`
+    : label;
 }
 
 /* what travels; the rest stays on the source */
@@ -17,7 +27,7 @@ export function movesLines(preview: TransferPreview): string[] {
 
   return [
     `${count(moves.blocks, "message or reply", "messages and replies")} in ${count(moves.turns, "turn", "turns")}`,
-    `Title, model (${preview.model}), effort, permission mode and sub-agent setting`,
+    `Title, model (${preview.model}), effort, permission mode (${modeText(preview)}) and sub-agent setting`,
     `${count(moves.bookmarks, "bookmark", "bookmarks")}, pins and snooze`,
     "The to-do snapshot",
     files,

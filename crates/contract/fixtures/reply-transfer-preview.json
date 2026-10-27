@@ -6,6 +6,7 @@
   "target_name": "mac",
   "harness": "claude",
   "model": "opus",
+  "permission_mode": "ask",
   "moves": {
     "blocks": 42,
     "turns": 6,
