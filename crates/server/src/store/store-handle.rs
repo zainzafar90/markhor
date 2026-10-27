@@ -9,6 +9,8 @@ use zenro_contract::ids::Seq;
 use crate::journal::read::journal_head;
 use crate::op_error::OpError;
 use crate::store::open::{EnvironmentMeta, open_writer, validate_existing};
+use crate::timeline::turn_cache::TurnCache;
+use crate::timeline::turn_changes::{take_turn_changes, watch_turns};
 
 const OP_TIMEOUT: Duration = Duration::from_secs(10);
 const READER_POOL_SIZE: usize = 4;
@@ -23,6 +25,7 @@ pub struct Store {
     readers: Arc<Mutex<Vec<Connection>>>,
     read_slots: Arc<Semaphore>,
     head: Arc<watch::Sender<Seq>>,
+    turns: Arc<TurnCache>,
     path: PathBuf,
     meta: EnvironmentMeta,
 }
@@ -37,11 +40,14 @@ impl Store {
             let (writer, meta) = open_writer(&path)?;
             let head = journal_head(&writer)?;
 
+            watch_turns(&writer)?;
+
             Ok(Self {
                 writer: Arc::new(Mutex::new(writer)),
                 readers: Arc::new(Mutex::new(Vec::new())),
                 read_slots: Arc::new(Semaphore::new(READER_POOL_SIZE)),
                 head: Arc::new(watch::channel(head).0),
+                turns: Arc::new(TurnCache::default()),
                 path,
                 meta,
             })
@@ -51,6 +57,10 @@ impl Store {
 
     pub fn meta(&self) -> EnvironmentMeta {
         self.meta
+    }
+
+    pub fn turn_cache(&self) -> &TurnCache {
+        &self.turns
     }
 
     pub fn subscribe_head(&self) -> watch::Receiver<Seq> {
@@ -74,14 +84,17 @@ impl Store {
     {
         let writer = self.writer.clone();
         let head = self.head.clone();
+        let turns = self.turns.clone();
 
         run_blocking(move || {
             let mut conn = lock_store(&writer)?;
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
             let value = op(&tx)?;
             let seq = journal_head(&tx)?;
+            let changes = take_turn_changes(&tx)?;
 
             tx.commit()?;
+            turns.apply(&changes);
 
             head.send_if_modified(|current| advance(current, seq));
             after_commit(&value);
