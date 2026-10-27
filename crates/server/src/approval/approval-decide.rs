@@ -1,6 +1,8 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use rusqlite::{Connection, OptionalExtension, params};
+use tokio::sync::oneshot;
 use zenro_contract::adapter::ApprovalDecision;
 use zenro_contract::event::ApprovalStatus;
 use zenro_contract::ids::ApprovalId;
@@ -11,6 +13,7 @@ use crate::approval::row::{
     ApprovalScope, SCOPE_COLUMNS, into_scope, journal_resolved, read_scope,
 };
 use crate::approval::status::{decided_status, parse_approval_status, settled_reply, status_text};
+use crate::dispatch::active_run_delivery::Job;
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -24,21 +27,35 @@ enum Resolution {
     Replayed(ApprovalStatus),
 }
 
-/* commit first; then tell the adapter */
+/* commit first; the decision queues in commit order, behind earlier steers */
 pub async fn decide_approval(
     store: &Store,
-    active_runs: &ActiveRuns,
+    active_runs: &Arc<ActiveRuns>,
     approval_id: ApprovalId,
     decision: Decision,
 ) -> Result<ApprovalReply, OpError> {
     let meta = store.meta();
+    let (ack, acked) = oneshot::channel();
+    let runs = active_runs.clone();
     let resolution = store
-        .write(move |tx| resolve(tx, meta, approval_id, decision))
+        .write_then(
+            move |tx| resolve(tx, meta, approval_id, decision),
+            move |resolution: &Resolution| {
+                if let Resolution::Resolved(scope, _) = resolution {
+                    let decision = ApprovalDecision {
+                        native_id: scope.native_id.clone(),
+                        allow: decision == Decision::Allow,
+                    };
+
+                    runs.deliver(scope.run_id, Job::Decision { decision, ack });
+                }
+            },
+        )
         .await?;
     let status = match resolution {
         Resolution::Replayed(status) => status,
         Resolution::Resolved(scope, status) => {
-            deliver(store, active_runs, scope, status, decision).await?
+            expire_unless_taken(store, scope, status, acked).await?
         }
     };
 
@@ -90,33 +107,23 @@ fn resolve(
     settled_reply(parse_approval_status(&stored)?, decision).map(Resolution::Replayed)
 }
 
-async fn deliver(
+async fn expire_unless_taken(
     store: &Store,
-    active_runs: &ActiveRuns,
     scope: ApprovalScope,
     status: ApprovalStatus,
-    decision: Decision,
+    acked: oneshot::Receiver<()>,
 ) -> Result<ApprovalStatus, OpError> {
-    let message = ApprovalDecision {
-        native_id: scope.native_id.clone(),
-        allow: decision == Decision::Allow,
-    };
-    let delivered = match active_runs.decisions(scope.run_id) {
-        Some(sender) => matches!(
-            tokio::time::timeout(DELIVERY_TIMEOUT, sender.send(message)).await,
-            Ok(Ok(()))
-        ),
-        None => false,
-    };
-
-    if delivered {
+    if matches!(
+        tokio::time::timeout(DELIVERY_TIMEOUT, acked).await,
+        Ok(Ok(()))
+    ) {
         return Ok(status);
     }
 
     tracing::warn!(
         approval_id = %scope.approval_id,
         run_id = %scope.run_id,
-        "adapter gone before the decision reached it; expiring"
+        "the decision did not reach the agent in time; expiring"
     );
 
     let meta = store.meta();
