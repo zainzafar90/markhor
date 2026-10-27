@@ -6,7 +6,7 @@ import type { ShellDictation } from "./dictation-shell.ts";
 import { chooseRecognizer, type SourceEnv } from "./dictation-source.ts";
 
 const shell: ShellDictation = {
-  start: () => Promise.resolve(),
+  start: () => Promise.resolve(1),
   stop: () => Promise.resolve(),
   cancel: () => Promise.resolve(),
   languages: () => Promise.resolve([]),

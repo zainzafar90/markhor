@@ -1,8 +1,9 @@
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use tauri::{Webview, Wry};
+use tauri::{Manager, Webview, Wry};
 
+use crate::speech::lifecycle::end_for_window;
 use crate::sync::poison_lock::lock;
 
 const WINDOW: Duration = Duration::from_secs(60);
@@ -23,6 +24,9 @@ pub fn may_reload(recent: &mut Vec<Instant>, now: Instant) -> bool {
 
 /* a dead WebContent leaves a blank window */
 pub fn on_renderer_crash(webview: &Webview<Wry>) {
+    /* the dead page's mic must close whether or not it reloads */
+    end_for_window(webview.app_handle(), webview.label());
+
     let allowed = {
         let mut recent = lock(&RECENT);
 
