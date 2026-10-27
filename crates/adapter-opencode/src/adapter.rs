@@ -14,7 +14,7 @@ use zenro_contract::reconcile::{ReconcileRequest, Reconciled};
 use crate::fork_boundary::session_tail;
 use crate::history::{Plan, answered, plan, reconcile};
 use crate::launch::{BINARY_ENV, configured_binary, resolve_binary, validate_request};
-use crate::model_list::probe_running_models;
+use crate::model_list::probe_models;
 use crate::prompt_files::image_files;
 use crate::prompt_id::prompt_message_id;
 use crate::reference::reference_rules;
@@ -188,8 +188,8 @@ impl Adapter for OpenCodeAdapter {
         probe_answer(Ok(vec![compact_command()]))
     }
 
-    /* only asks a server that already runs */
-    fn probe_models(&self, _cwd: &Path) -> ProbeReply<ProbedModels> {
-        probe_running_models(&self.server, self.timeouts.request)
+    /* a running server, else the CLI; never starts a server */
+    fn probe_models(&self, cwd: &Path) -> ProbeReply<ProbedModels> {
+        probe_models(&self.server, &self.binary, cwd, self.timeouts.request)
     }
 }
