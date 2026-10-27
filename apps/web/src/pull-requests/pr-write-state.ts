@@ -13,7 +13,7 @@ export type PrWriteState = { kind: "idle" } | { kind: "sending" } | { kind: "don
 export type PrWriter = {
   state: PrWriteState;
   /* true only when the host took it; a failure never retries by itself */
-  send(write: PrWrite, head: string): Promise<boolean>;
+  send(write: PrWrite, head: string, draftRevision?: number | null): Promise<boolean>;
   reset(): void;
 };
 
@@ -25,7 +25,11 @@ export function usePrWriter(): PrWriter {
   const [state, setState] = useState<PrWriteState>({ kind: "idle" });
   const busy = useRef(false);
 
-  async function send(write: PrWrite, head: string): Promise<boolean> {
+  async function send(
+    write: PrWrite,
+    head: string,
+    draftRevision: number | null = null,
+  ): Promise<boolean> {
     if (busy.current) {
       return false;
     }
@@ -34,7 +38,12 @@ export function usePrWriter(): PrWriter {
     setState({ kind: "sending" });
 
     try {
-      const result = await session.api.writePr(projectId, { number, head, write });
+      const result = await session.api.writePr(projectId, {
+        number,
+        head,
+        write,
+        ...(draftRevision !== null && { draft_revision: draftRevision }),
+      });
 
       if (result.kind !== "ok") {
         if (result.kind === "rejected" && result.status === 401) {

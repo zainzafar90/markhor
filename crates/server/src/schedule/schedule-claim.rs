@@ -1,4 +1,5 @@
 use rusqlite::{Connection, params};
+use uuid::Uuid;
 use zenro_contract::ids::ScheduleTaskId;
 use zenro_contract::schedule_run::ScheduleRunState;
 
@@ -6,7 +7,7 @@ use crate::op_error::OpError;
 use crate::schedule::fire_plan::{Plan, plan_fire};
 use crate::schedule::notice::once_a_day;
 use crate::schedule::ops::WAITING_FOR_OK;
-use crate::schedule::run_row::{RunRow, prune_runs, run_at};
+use crate::schedule::run_row::{RunRow, prune_runs, run_by_id, run_of_operation};
 use crate::schedule::task_row::{TaskRow, find_task};
 use crate::schedule::verdict::{Verdict, insert_run, verdict_for};
 
@@ -25,13 +26,14 @@ fn finish_claim(
     due_at: i64,
     now: i64,
     verdict: Verdict,
-    notify: bool,
+    operation: Option<Uuid>,
 ) -> Result<Option<Claim>, OpError> {
-    if !insert_run(conn, task, due_at, now, &verdict)? {
-        return Ok(None);
-    }
+    let notify = operation.is_none();
 
-    let run = run_at(conn, task.task_id, due_at)?
+    let Some(run_id) = insert_run(conn, task, due_at, now, &verdict, operation)? else {
+        return Ok(None);
+    };
+    let run = run_by_id(conn, run_id)?
         .ok_or_else(|| OpError::Persistence("claimed run vanished".to_owned()))?;
     let notice = match &verdict {
         Verdict::End(state, reason) if notify => {
@@ -40,7 +42,7 @@ fn finish_claim(
         _ => None,
     };
 
-    prune_runs(conn, task.task_id)?;
+    prune_runs(conn, task.task_id, now)?;
 
     Ok(Some(Claim {
         task: task.clone(),
@@ -117,14 +119,15 @@ pub fn claim_timer(
         None => verdict_for(conn, &task, now)?,
     };
 
-    finish_claim(conn, &task, due, now, verdict, true)
+    finish_claim(conn, &task, due, now, verdict, None)
 }
 
-/* same-second repeat replays, never resends */
+/* a retry of the same operation replays; a click never takes a timer's second */
 pub fn claim_manual(
     conn: &Connection,
     task_id: ScheduleTaskId,
     now: i64,
+    operation: Uuid,
 ) -> Result<Claim, OpError> {
     let task = find_task(conn, task_id)?.ok_or_else(|| OpError::not_found("task not found"))?;
 
@@ -132,20 +135,22 @@ pub fn claim_manual(
         return Err(OpError::invalid("enable this task before running it"));
     }
 
-    let verdict = verdict_for(conn, &task, now)?;
-
-    if let Some(claim) = finish_claim(conn, &task, now, now, verdict, false)? {
-        return Ok(claim);
+    if let Some(run) = run_of_operation(conn, task_id, operation)? {
+        return Ok(replayed(task, run));
     }
 
-    let run = run_at(conn, task_id, now)?
-        .ok_or_else(|| OpError::Persistence("replayed run vanished".to_owned()))?;
+    let verdict = verdict_for(conn, &task, now)?;
 
-    Ok(Claim {
+    finish_claim(conn, &task, now, now, verdict, Some(operation))?
+        .ok_or_else(|| OpError::Persistence("a manual run was not stored".to_owned()))
+}
+
+fn replayed(task: TaskRow, run: RunRow) -> Claim {
+    Claim {
         task,
         run,
         send: false,
         replayed: true,
         notice: None,
-    })
+    }
 }

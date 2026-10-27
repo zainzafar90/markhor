@@ -6,7 +6,7 @@ use crate::op_error::OpError;
 use crate::process::record::unfinished_processes;
 use crate::process::shared::{forget_shared, shared_groups};
 use crate::process::stop::{Leftover, stop_leftover};
-use crate::scripts::leftover::stop_script_group;
+use crate::scripts::leftover::{groups_to_confirm, stop_script_group};
 use crate::scripts::run_row::{forget_group, leftover_groups};
 use crate::store::handle::Store;
 use crate::terminal::groups::{forget_group as forget_terminal, terminal_groups};
@@ -31,7 +31,7 @@ pub async fn stop_leftover_processes(store: &Store) -> Result<usize, OpError> {
     let scripts = store.read(|conn| leftover_groups(conn)).await?;
     let shared = store.read(|conn| shared_groups(conn)).await?;
     let terminals = store.read(|conn| terminal_groups(conn)).await?;
-    let script_groups = scripts.clone();
+    let script_groups = groups_to_confirm(&scripts, &shared);
     let owned: Vec<Owned> = running
         .into_iter()
         .map(|owned| Owned {

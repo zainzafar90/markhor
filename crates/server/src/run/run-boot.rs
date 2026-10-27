@@ -1,6 +1,9 @@
 use std::sync::Arc;
 
+use zenro_contract::harness::Harness;
+
 use crate::adapter_select::Adapters;
+use crate::agent_cli::update_stop::interrupted_updates;
 use crate::dispatch::recovering::Recovering;
 use crate::op_error::OpError;
 use crate::process::leftovers::stop_leftover_processes;
@@ -14,11 +17,16 @@ pub struct BootRecovery {
     pub recovered: usize,
     pub recovering: Arc<Recovering>,
     pub asked: Vec<Asked>,
+    pub interrupted_updates: Vec<Harness>,
+    /* still recorded after the sweep: not confirmed gone */
+    pub unconfirmed_updates: Vec<Harness>,
 }
 
 /* kill, then mark, then hold for reconciliation */
 pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootRecovery, OpError> {
+    let cut_updates = interrupted_updates(store).await?;
     let stopped = stop_leftover_processes(store).await?;
+    let unconfirmed_updates = interrupted_updates(store).await?;
     let scripts = store.write(|tx| mark_unknown(tx)).await?;
     let recovered = recover_unconfirmed_runs(store).await?;
 
@@ -60,5 +68,7 @@ pub async fn recover_at_boot(store: &Store, adapters: &Adapters) -> Result<BootR
         recovered: recovered.len(),
         recovering,
         asked,
+        interrupted_updates: cut_updates,
+        unconfirmed_updates,
     })
 }

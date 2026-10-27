@@ -76,8 +76,15 @@ export function createOutbox(options: OutboxOptions) {
     environmentId: string,
     model: string | null = null,
     extras: SendExtras = NO_EXTRAS,
+    commandId: string = uuidV7(),
   ): PendingSend {
-    const commandId = uuidV7();
+    const queued = entries.get(commandId);
+
+    /* a caller-chosen id already in flight is not sent twice */
+    if (queued?.kind === "pending") {
+      return queued;
+    }
+
     const storageKey = saveSendRecord(storage, environmentId, {
       command_id: commandId,
       conversation_id: conversationId,

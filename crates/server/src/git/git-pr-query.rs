@@ -9,14 +9,26 @@ use crate::op_error::OpError;
 
 const FIELDS: &str = "number,url,state,isDraft,statusCheckRollup,headRefName,headRefOid";
 
-pub async fn read_pr_text(dir: &Path, branch: &str) -> Result<Option<String>, OpError> {
+/* repo: a merge names it; the status read leaves it to gh */
+pub async fn read_pr_text(
+    dir: &Path,
+    branch: &str,
+    repo: Option<&str>,
+) -> Result<Option<String>, OpError> {
+    let scope: &[&str] = match repo {
+        Some(repo) => &["--repo", repo],
+        None => &[],
+    };
     let numeric = !branch.is_empty() && branch.bytes().all(|byte| byte.is_ascii_digit());
 
     if numeric {
         for state in ["open", "all"] {
-            let args = [
+            let mut args = vec![
                 "pr", "list", "--head", branch, "--state", state, "--limit", "1", "--json", FIELDS,
             ];
+
+            args.extend_from_slice(scope);
+
             let Some(text) = query(dir, &args).await? else {
                 continue;
             };
@@ -32,7 +44,10 @@ pub async fn read_pr_text(dir: &Path, branch: &str) -> Result<Option<String>, Op
         return Ok(None);
     }
 
-    query(dir, &["pr", "view", branch, "--json", FIELDS]).await
+    let mut args = vec!["pr", "view", branch, "--json", FIELDS];
+
+    args.extend_from_slice(scope);
+    query(dir, &args).await
 }
 
 async fn query(dir: &Path, args: &[&str]) -> Result<Option<String>, OpError> {

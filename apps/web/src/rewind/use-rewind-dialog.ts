@@ -3,12 +3,12 @@ import { useState } from "react";
 
 import { apiValue } from "../api/api-value.ts";
 import { uuidV7 } from "../api/uuid-v7.ts";
-import { describeFailure } from "../api/zenro-api.ts";
+import { describeFailure, type ApiResult } from "../api/zenro-api.ts";
 import { useAppSession } from "../app/app-context.tsx";
 import { insertIntoComposer } from "../composer/composer-insert.ts";
 import { useOfflineReason } from "../connection/use-offline-reason.ts";
 import { rewindPreviewKey } from "../environments/env-query-keys.ts";
-import type { RewindPreview } from "../contract/rewind-contract.ts";
+import type { RewindPreview, RewindRequest } from "../contract/rewind-contract.ts";
 import type { RewindReply } from "../contract/rewind-reply-contract.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { rewindChoices, type RewindChoices } from "./rewind-choices.ts";
@@ -40,6 +40,8 @@ export type RewindDialogOptions = {
   prepared?: PreparedRewind | undefined;
   /* instead of filling the composer */
   onRewound?: ((reply: RewindReply) => void) | undefined;
+  /* instead of calling the api, so the caller can keep the request first */
+  rewind?: ((request: RewindRequest) => Promise<ApiResult<RewindReply>>) | undefined;
 };
 
 /* the preview decides what is offered; the server decides what happens */
@@ -110,12 +112,13 @@ export function useRewindDialog(
       return restored.kind === "ok" ? null : describeFailure(restored);
     }
 
-    const result = await session.api.rewind(chat, {
+    const request = {
       command_id: uuidV7(),
       block_id: blockId,
       expected: ready.expected,
       ...(paths !== undefined && { files }),
-    });
+    };
+    const result = await (options.rewind ?? ((body) => session.api.rewind(chat, body)))(request);
 
     if (result.kind !== "ok") {
       return describeFailure(result);

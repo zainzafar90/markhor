@@ -6,12 +6,11 @@ use zenro_adapter_fake::{Barriers, Point};
 use zenro_contract::ids::RunId;
 
 use crate::adapter_select::Adapters;
-use crate::agent_cli::hold::without_updating;
 use crate::agent_cli::state::AgentCli;
 use crate::attachment::files::AttachmentDir;
 use crate::checkpoint::Checkpoints;
 use crate::dispatch::active_runs::ActiveRuns;
-use crate::dispatch::claim::{claim_command, fail_unidentified};
+use crate::dispatch::claim::{claim_command, fail_claimed, fail_unidentified};
 use crate::dispatch::folder_locks::FolderLocks;
 use crate::dispatch::recovering::Recovering;
 use crate::dispatch::run::run_claimed;
@@ -63,20 +62,22 @@ pub async fn run_scheduler(ctx: Arc<Dispatcher>, mut shutdown: watch::Receiver<b
 
 async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
     let ready = ctx.store.read(|conn| ready_conversations(conn)).await?;
-    let ready = without_updating(&ctx.agent_cli, ready);
-
     if ready.is_empty() {
         return Ok(());
     }
 
     ctx.barriers.reach(Point::BeforeClaim).await;
 
-    for (conversation_id, folder) in ready {
+    for chat in ready {
+        let (conversation_id, folder) = (chat.id, chat.folder);
+
         if ctx.recovering.holds(conversation_id) {
             continue;
         }
 
         ctx.barriers.reach(Point::BeforeClaimAdmission).await;
+
+        let turn = ctx.agent_cli.admission_turn().await;
 
         let run_id = RunId::new_v7();
         let interrupt = ctx.active_runs.register(run_id);
@@ -96,6 +97,7 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
             }
         };
 
+        drop(turn);
         ctx.barriers.reach(Point::AfterClaimAdmission).await;
 
         match claimed {
@@ -104,9 +106,18 @@ async fn dispatch_ready(ctx: &Arc<Dispatcher>) -> Result<(), OpError> {
                     %conversation_id,
                     command_id = %claim.command_id,
                     %run_id,
+                    refused = claim.refusal.is_some(),
                     "claimed command"
                 );
-                tokio::spawn(run_claimed(ctx.clone(), claim, interrupt));
+
+                match claim.refusal {
+                    Some(reason) => {
+                        tokio::spawn(fail_claimed(ctx.clone(), claim, reason.to_owned()));
+                    }
+                    None => {
+                        tokio::spawn(run_claimed(ctx.clone(), claim, interrupt));
+                    }
+                }
             }
             Ok(None) => ctx.active_runs.remove(run_id),
             Err(error) => {

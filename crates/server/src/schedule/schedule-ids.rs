@@ -15,6 +15,26 @@ fn derive(purpose: &str, task_id: ScheduleTaskId, due_at: i64) -> Uuid {
     )
 }
 
+/* a click has no timer second: its operation names it */
+fn derive_click(purpose: &str, task_id: ScheduleTaskId, operation: Uuid) -> Uuid {
+    uuid_from_digest(
+        b"zenro.schedule.click.v1",
+        &[
+            purpose.as_bytes(),
+            task_id.0.as_bytes(),
+            operation.as_bytes(),
+        ],
+    )
+}
+
+pub fn click_command_id(task_id: ScheduleTaskId, operation: Uuid) -> CommandId {
+    CommandId(derive_click("command", task_id, operation))
+}
+
+pub fn click_conversation_id(task_id: ScheduleTaskId, operation: Uuid) -> ConversationId {
+    ConversationId(derive_click("conversation", task_id, operation))
+}
+
 pub fn run_command_id(task_id: ScheduleTaskId, due_at: i64) -> CommandId {
     CommandId(derive("command", task_id, due_at))
 }

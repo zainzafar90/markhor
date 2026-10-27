@@ -17,12 +17,14 @@ use crate::store::schema_inputs::INPUTS_DDL;
 use crate::store::schema_limits::LIMITS_DDL;
 use crate::store::schema_marks::MARKS_DDL;
 use crate::store::schema_merge_methods::MERGE_METHODS_DDL;
+use crate::store::schema_pr_draft_revision::PR_DRAFT_REVISION_DDL;
 use crate::store::schema_pr_drafts::PR_DRAFTS_DDL;
 use crate::store::schema_push::{PUSH_DDL, PUSH_OWNERS_DDL};
 use crate::store::schema_rewind_settlement::REWIND_SETTLEMENT_DDL;
 use crate::store::schema_rewinds::REWINDS_DDL;
 use crate::store::schema_runs::{QUESTIONS_DDL, RECOVERY_DDL, RUNS_DDL};
 use crate::store::schema_schedule::SCHEDULE_DDL;
+use crate::store::schema_schedule_operation::SCHEDULE_OPERATION_DDL;
 use crate::store::schema_scripts::SCRIPTS_DDL;
 use crate::store::schema_settings::{SETTINGS_DDL, SETTINGS_REVISION_DDL};
 use crate::store::schema_shared::{SHARED_PROCESSES_DDL, STEER_RUN_DDL};
@@ -78,6 +80,8 @@ pub fn create_schema(tx: &Transaction) -> Result<(), OpError> {
         HANDOFF_DDL,
         ACCOUNTS_DDL,
         TRANSFER_DDL,
+        SCHEDULE_OPERATION_DDL,
+        PR_DRAFT_REVISION_DDL,
         SHARED_OWNER_DDL,
         FENCE_DDL,
     ] {

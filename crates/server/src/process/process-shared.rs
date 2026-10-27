@@ -6,17 +6,22 @@ use crate::op_error::OpError;
 /* one row per process, never replaced */
 pub fn record_shared(
     conn: &Connection,
-    harness: Harness,
+    key: &str,
     process_group: u32,
     start_marker: &str,
 ) -> Result<(), OpError> {
     conn.execute(
         "INSERT INTO shared_processes (harness, process_group, start_marker)
          VALUES (?1, ?2, ?3) ON CONFLICT (process_group, start_marker) DO NOTHING",
-        params![harness.as_str(), process_group, start_marker],
+        params![key, process_group, start_marker],
     )?;
 
     Ok(())
+}
+
+/* the key an agent's updater is recorded under */
+pub fn update_key(harness: Harness) -> String {
+    format!("{} update", harness.as_str())
 }
 
 pub fn shared_groups(conn: &Connection) -> Result<Vec<(String, u32, String)>, OpError> {

@@ -107,10 +107,12 @@ pub fn claim(
     Ok(changed == 1)
 }
 
-/* claimed rows belong to a message and stay */
+/* a file a linked chat sent stays, whoever owns it */
 pub fn delete_unclaimed(conn: &Connection, id: AttachmentId) -> Result<bool, OpError> {
     let changed = conn.execute(
-        "DELETE FROM attachments WHERE attachment_id = ?1 AND state <> 'claimed'",
+        "DELETE FROM attachments WHERE attachment_id = ?1 AND state <> 'claimed'
+         AND NOT EXISTS (SELECT 1 FROM attachment_links l
+                         WHERE l.attachment_id = ?1 AND l.command_id IS NOT NULL)",
         params![id.to_string()],
     )?;
 

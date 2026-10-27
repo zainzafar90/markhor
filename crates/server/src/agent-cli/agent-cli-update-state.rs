@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use zenro_contract::agent_cli::{AgentUpdateView, UpdateOutcome};
 use zenro_contract::harness::Harness;
 
+use crate::agent_cli::run::Stream;
 use crate::agent_cli::update_outcome::Finish;
 use crate::agent_cli::update_tail::Tail;
 use crate::sync::poison_lock::lock;
@@ -17,6 +18,8 @@ struct State {
     tail: Tail,
     started_at: String,
     ended_at: Option<String>,
+    /* process group and start marker, once running */
+    owned: Option<(u32, String)>,
 }
 
 pub struct Shared {
@@ -35,12 +38,13 @@ impl Shared {
                 tail: Tail::default(),
                 started_at,
                 ended_at: None,
+                owned: None,
             }),
         }
     }
 
-    pub fn push(&self, chunk: &[u8]) {
-        lock(&self.state).tail.push(chunk);
+    pub fn push(&self, stream: Stream, chunk: &[u8]) {
+        lock(&self.state).tail.push(stream, chunk);
     }
 
     pub fn tail_last_line(&self) -> Option<String> {
@@ -55,6 +59,14 @@ impl Shared {
         state.exit_code = done.exit_code;
         state.last_line = done.last_line;
         state.ended_at = ended_at;
+    }
+
+    pub fn own(&self, group: u32, marker: String) {
+        lock(&self.state).owned = Some((group, marker));
+    }
+
+    pub fn owned(&self) -> Option<(u32, String)> {
+        lock(&self.state).owned.clone()
     }
 
     pub fn is_running(&self) -> bool {
@@ -116,6 +128,39 @@ impl Updates {
 
     pub fn view(&self, harness: Harness) -> Option<AgentUpdateView> {
         lock(&self.runs).get(&harness).map(|run| run.view())
+    }
+
+    /* an updater a restart cut off: the result is not known */
+    pub fn interrupted(&self, harness: Harness, at: String) {
+        let run = Arc::new(Shared::new(None, at.clone()));
+
+        run.finish(
+            Finish {
+                outcome: UpdateOutcome::Unknown,
+                to_version: None,
+                exit_code: None,
+                last_line: Some("Zenro restarted during the update; Refresh to check.".to_owned()),
+            },
+            Some(at),
+        );
+        lock(&self.runs).insert(harness, run);
+    }
+
+    /* the old updater may still run: its agent stays closed until a restart confirms it gone */
+    pub fn unconfirmed(&self, harness: Harness, at: String) {
+        let run = Arc::new(Shared::new(None, at));
+
+        lock(&run.state).last_line =
+            Some("An older update may still be running. Restart Zenro to check.".to_owned());
+        lock(&self.runs).insert(harness, run);
+    }
+
+    pub fn running_groups(&self) -> Vec<u32> {
+        lock(&self.runs)
+            .values()
+            .filter(|run| run.is_running())
+            .filter_map(|run| run.owned().map(|(group, _)| group))
+            .collect()
     }
 
     pub fn running(&self) -> Vec<Harness> {

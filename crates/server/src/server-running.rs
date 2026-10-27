@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use tokio::task::JoinHandle;
 
+use crate::agent_cli::state::AgentCli;
 use crate::scripts::runner::ScriptRunner;
 use crate::server_drains::Drains;
 use crate::server_start::RunningServer;
@@ -14,6 +15,7 @@ const HTTP_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
 const WARM_DRAIN_TIMEOUT: Duration = Duration::from_secs(15);
 const SCRIPT_DRAIN_TIMEOUT: Duration = Duration::from_secs(30);
 const TERMINAL_DRAIN_TIMEOUT: Duration = Duration::from_secs(20);
+const UPDATE_DRAIN_TIMEOUT: Duration = Duration::from_secs(20);
 
 /* every task shutdown waits for or stops */
 pub struct ServerTasks {
@@ -27,10 +29,12 @@ pub struct ServerTasks {
     pub terminals: Terminals,
     pub reaper: JoinHandle<()>,
     pub warm: Arc<WarmChats>,
+    pub agent_cli: Arc<AgentCli>,
 }
 
 pub fn shutdown_drains(tasks: ServerTasks) -> Drains {
     let (scripts, terminals, warm) = (tasks.scripts, tasks.terminals, tasks.warm);
+    let agent_cli = tasks.agent_cli;
 
     Drains::default()
         .drain_task("http connections", HTTP_DRAIN_TIMEOUT, tasks.serve)
@@ -52,6 +56,11 @@ pub fn shutdown_drains(tasks: ServerTasks) -> Drains {
             "terminals; boot sweeps their groups",
             TERMINAL_DRAIN_TIMEOUT,
             async move { terminals.drain().await },
+        )
+        .drain(
+            "agent updates; boot sweeps survivors",
+            UPDATE_DRAIN_TIMEOUT,
+            async move { agent_cli.stop_updates().await },
         )
         .drain_task("warm reaper", WARM_DRAIN_TIMEOUT, tasks.reaper)
         .drain(

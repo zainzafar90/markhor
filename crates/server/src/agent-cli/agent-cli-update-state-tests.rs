@@ -2,6 +2,7 @@ use zenro_contract::agent_cli::UpdateOutcome;
 use zenro_contract::harness::Harness;
 
 use super::{Begin, Updates};
+use crate::agent_cli::run::Stream;
 use crate::agent_cli::update_outcome::Finish;
 
 fn begun(updates: &Updates, harness: Harness) -> Begin {
@@ -15,7 +16,7 @@ fn a_second_start_while_one_runs_follows_the_first() {
         panic!("first start must run");
     };
 
-    run.push(b"working\n");
+    run.push(Stream::Out, b"working\n");
 
     let Begin::Already(live) = begun(&updates, Harness::Codex) else {
         panic!("second start must follow the first");
