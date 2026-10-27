@@ -36,12 +36,17 @@ fn abandon_cut_owner(conn: &Connection, chat: ConversationId) -> Result<(), OpEr
 }
 
 /* the agent answered, so it received the prompt and any brief with it */
-pub fn run_delivered(conn: &Connection, run: RunId, command: CommandId) -> Result<bool, OpError> {
+pub fn run_delivered(
+    conn: &Connection,
+    chat: ConversationId,
+    run: RunId,
+    command: CommandId,
+) -> Result<bool, OpError> {
     Ok(conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM command_states WHERE command_id = ?2 AND status = 'completed')
-            OR EXISTS (SELECT 1 FROM blocks WHERE run_id = ?1 AND kind IN
+            OR EXISTS (SELECT 1 FROM blocks WHERE conversation_id = ?3 AND run_id = ?1 AND kind IN
                 ('assistant_text', 'reasoning', 'tool', 'approval', 'question'))",
-        params![run.to_string(), command.to_string()],
+        params![run.to_string(), command.to_string(), chat.to_string()],
         |row| row.get(0),
     )?)
 }
@@ -118,7 +123,11 @@ pub fn on_run_settled(
     run: RunId,
     delivered: bool,
 ) -> Result<(), OpError> {
-    let Some(sent) = dispatched(conn, run)?.filter(|_| delivered) else {
+    if !delivered {
+        return Ok(());
+    }
+
+    let Some(sent) = dispatched(conn, run)? else {
         return Ok(());
     };
     let chat_agent = read_agent(conn, chat)?;
