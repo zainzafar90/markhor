@@ -9,6 +9,9 @@ const MAX_MESSAGE = 160;
 /* loops fail instead of spinning */
 const MAX_EXPAND = 1_000;
 
+/* em and pt ceilings for any size a formula asks for */
+const MAX_SIZE: [number, number] = [50, 500];
+
 function shortMessage(message: string): string {
   const first = message.split("\n")[0]?.trim() ?? "";
 
@@ -23,6 +26,7 @@ function markup(tex: string, display: boolean): string {
     trust: false,
     strict: false,
     maxExpand: MAX_EXPAND,
+    maxSize: MAX_SIZE,
   });
 }
 

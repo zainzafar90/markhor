@@ -68,6 +68,6 @@ export function buildAddressReview(header: PrHeader, threads: readonly PrThread[
 
   return assemble("address-review", head, listed, [
     ...(extra > 0 ? [left(extra, "unresolved thread")] : []),
-    readFullPr(header.number),
+    readFullPr(header),
   ]);
 }

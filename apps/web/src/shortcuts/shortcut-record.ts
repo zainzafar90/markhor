@@ -30,3 +30,12 @@ export function readRecordedKey(event: KeyEventLike): Recorded {
 
   return combo === null ? { kind: "keep-listening" } : { kind: "combo", combo };
 }
+
+/* the chip that is recording owns every key */
+export function isRecordingTarget(target: EventTarget | null): boolean {
+  return (
+    typeof Element !== "undefined" &&
+    target instanceof Element &&
+    target.closest('.shortcut-chip[aria-pressed="true"]') !== null
+  );
+}

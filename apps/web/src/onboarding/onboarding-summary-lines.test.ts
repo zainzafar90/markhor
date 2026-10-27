@@ -10,6 +10,7 @@ test("the summary has one row per area, in the order of the flow", () => {
     infos: [{ key: "vps", label: "VPS", current: true, status: "online" }],
     machines: [{ key: "vps", label: "VPS", scan: { kind: "asleep" } }],
     projects: [{ envKey: "vps", envLabel: "VPS", projectId: "p1", name: "zenro" }],
+    projectsKnown: true,
   });
 
   assert.deepEqual(lines, [
@@ -27,7 +28,21 @@ test("without a project the last row says None yet", () => {
     infos: [],
     machines: [],
     projects: [],
+    projectsKnown: true,
   });
 
   assert.equal(lines.at(-1)?.value, "None yet");
+});
+
+test("projects not read yet are never reported as none", () => {
+  const lines = onboardingSummary({
+    choice: { kind: "system" },
+    themes: [],
+    infos: [],
+    machines: [],
+    projects: [],
+    projectsKnown: false,
+  });
+
+  assert.equal(lines.at(-1)?.value, "Not checked yet");
 });

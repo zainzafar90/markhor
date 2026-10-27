@@ -34,6 +34,7 @@ import "../styles/onboarding-detail.css";
 export type OnboardingFlowProps = {
   step: StepId;
   projects: readonly OnboardingProjectItem[];
+  projectsKnown: boolean;
   chatIds: ReadonlyMap<string, string>;
   onShowTerminal(chatId: string): void;
   onStartChat(project: OnboardingProjectItem): void;
@@ -140,6 +141,7 @@ export function OnboardingFlow(props: OnboardingFlowProps): ReactElement {
     infos,
     machines: scan.machines,
     projects: props.projects,
+    projectsKnown: props.projectsKnown,
   });
 
   return (

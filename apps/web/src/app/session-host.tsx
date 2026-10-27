@@ -142,6 +142,7 @@ export function SessionHost(props: {
           storeToken(value);
           setToken({ kind: "present" });
         }}
+        onCode={(code) => setToken({ kind: "claiming", code })}
       />
     );
   }

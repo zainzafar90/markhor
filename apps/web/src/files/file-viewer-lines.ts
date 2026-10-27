@@ -1,3 +1,4 @@
+import type { RootId } from "../contract/folder-files-contract.ts";
 import type { FileRef } from "../file-links/file-link-scan.ts";
 
 export type HitRange = { first: number; last: number };
@@ -24,13 +25,20 @@ export function hitSeparators(total: number, range: HitRange): { before: boolean
 
 export type ViewerTarget = {
   path: string;
+  rootId?: RootId;
   line?: number | null;
   endLine?: number | null;
   column?: number | null;
 };
 
 export function viewerProps(ref: FileRef): Required<ViewerTarget> {
-  return { path: ref.path, line: ref.line, endLine: ref.endLine, column: ref.column };
+  return {
+    path: ref.path,
+    rootId: ref.rootId ?? null,
+    line: ref.line,
+    endLine: ref.endLine,
+    column: ref.column,
+  };
 }
 
 export function editorRef(target: ViewerTarget): FileRef {

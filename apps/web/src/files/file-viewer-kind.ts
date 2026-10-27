@@ -22,26 +22,9 @@ export function viewerKind(path: string): ViewerKind {
   return "text";
 }
 
-export function joinInFolder(folder: string, relative: string): string {
-  return folder === "" ? relative : `${folder}/${relative}`;
-}
-
-/* names as a file in that folder writes them */
+/* every root file; typed names start at the markdown file's folder */
 export function folderIndex(root: string, files: readonly string[], folder: string): FileIndex {
   const rootPrefix = root.endsWith("/") ? root : `${root}/`;
 
-  if (folder === "") {
-    return { rootPrefix, paths: new Set(files) };
-  }
-
-  const prefix = `${folder}/`;
-  const paths = new Set<string>();
-
-  for (const path of files) {
-    if (path.startsWith(prefix)) {
-      paths.add(path.slice(prefix.length));
-    }
-  }
-
-  return { rootPrefix, paths };
+  return { rootPrefix, paths: new Set(files), folder };
 }

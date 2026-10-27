@@ -52,6 +52,7 @@ function Words(props: { text: string; onEdit(): void }): ReactElement {
         className="voice-mode-words"
         data-testid="voice-mode-words"
         aria-label={`Sending: ${props.text}. Tap to edit instead`}
+        onPointerDown={props.onEdit}
         onClick={props.onEdit}
       >
         {props.text}
