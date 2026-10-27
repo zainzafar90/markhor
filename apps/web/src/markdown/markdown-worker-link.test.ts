@@ -38,7 +38,7 @@ function fakeSpawn(): { spawn: WorkerLinkOptions["spawn"]; workers: FakeWorker[]
       workers.push(worker);
 
       return {
-        post: (request) => worker.posted.push(request),
+        send: (request) => worker.posted.push(request),
         terminate: () => {
           worker.terminated = true;
         },

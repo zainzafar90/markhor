@@ -34,9 +34,11 @@ export function guardedLazy<M, P extends object>(
   const Loaded = lazy(reportingLoad(() => load().then((module) => ({ default: pick(module) }))));
 
   return memo(function Guarded(props: P): ReactElement {
+    const standIn = plain(props);
+
     return (
-      <ChunkBoundary plain={plain(props)}>
-        <Suspense fallback={plain(props)}>
+      <ChunkBoundary plain={standIn}>
+        <Suspense fallback={standIn}>
           <Loaded {...props} />
         </Suspense>
       </ChunkBoundary>

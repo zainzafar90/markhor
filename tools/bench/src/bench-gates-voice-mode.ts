@@ -1,6 +1,5 @@
-import { atMost, ms, type Gate } from "./bench-gate-builders.ts";
+import { atMost, check, ms, type Gate } from "./bench-gate-builders.ts";
 import { plainGate, zeroGate } from "./bench-gate-counts.ts";
-import { check } from "./bench-gates-voice.ts";
 import { p50And95, type Note } from "./bench-notes.ts";
 import { percentile } from "./bench-stats.ts";
 import type { VoiceModeResult } from "./scenario-voice-mode.ts";
@@ -33,19 +32,28 @@ export function voiceModeGates(result: VoiceModeResult): Gate[] {
     ),
     zeroGate(SCENARIO, "Voice mode off: mic starts, speech calls and listeners", idle),
     check(
+      SCENARIO,
       "A spoken turn is sent, read aloud, then the mic opens again",
       result.loopClosed,
       "looped",
       "did not loop",
     ),
-    check("Words that keep coming are not sent", result.talkingNotSent, "held", "sent early"),
     check(
+      SCENARIO,
+      "Words that keep coming are not sent",
+      result.talkingNotSent,
+      "held",
+      "sent early",
+    ),
+    check(
+      SCENARIO,
       "Escape ends voice mode and closes the mic",
       result.escapeClosedMic,
       "closed",
       "mic stayed open",
     ),
     check(
+      SCENARIO,
       "Hiding the page closes the mic and ends voice mode",
       result.hiddenClosedMic,
       "closed",

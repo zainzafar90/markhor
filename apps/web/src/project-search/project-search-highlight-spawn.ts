@@ -1,8 +1,10 @@
+import { watchedPort } from "../workers/watched-worker-port.ts";
 import {
   createHighlightClient,
   type HighlightClient,
   type HighlightHandlers,
   type HighlightLink,
+  type HighlightRequest,
   type HighlightResponse,
 } from "./project-search-highlight-client.ts";
 
@@ -13,19 +15,11 @@ function spawnHighlightWorker(handlers: HighlightHandlers): HighlightLink {
     type: "module",
   });
 
-  worker.addEventListener("message", (event: MessageEvent<HighlightResponse>) => {
-    handlers.onResponse(event.data);
-  });
-  worker.addEventListener("error", (event) => {
-    event.preventDefault();
-    console.warn("zenro: search highlight worker crashed", event.message);
-    handlers.onCrash();
-  });
-
-  return {
-    send: (request) => worker.postMessage(request, { transfer: [] }),
-    terminate: () => worker.terminate(),
-  };
+  return watchedPort<HighlightRequest, HighlightResponse>(
+    worker,
+    { onResponse: handlers.onResponse, onCrash: () => handlers.onCrash() },
+    "search highlight worker",
+  );
 }
 
 let shared: HighlightClient | null = null;

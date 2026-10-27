@@ -1,6 +1,6 @@
 import { readOptionalFlag, readOptionalIds } from "../contract/attachment-contract.ts";
-import { parseJsonText, readExact, readUuid } from "../contract/contract-reader.ts";
-import { keysWithPrefix } from "./keys-with-prefix.ts";
+import { readExact, readUuid } from "../contract/contract-reader.ts";
+import { createKeyedRecords, keyOrThrow } from "./keyed-record-store.ts";
 
 /* ids only: the bytes are already on the server */
 export type SendRecord = {
@@ -22,7 +22,7 @@ export type StoredSend =
 const PREFIX = "zenro.send.v1:";
 
 export function sendStorageKey(environmentId: string, commandId: string): string {
-  return `${PREFIX}${environmentId}:${commandId}`;
+  return sends.key(environmentId, commandId);
 }
 
 /* records saved before attachments lack the two fields */
@@ -45,23 +45,29 @@ function readRecord(value: unknown): SendRecord {
   };
 }
 
-function parseStored(storageKey: string, raw: string): StoredSend {
-  const [environmentId = "", commandId = ""] = storageKey.slice(PREFIX.length).split(":");
-  const parsed = parseJsonText(readRecord, raw);
+const sends = createKeyedRecords<SendRecord>({
+  prefix: PREFIX,
+  read: readRecord,
+  idOf: (record) => record.command_id,
+});
 
-  if (!parsed.ok) {
-    return { kind: "broken", storageKey, raw, reason: parsed.error };
-  }
-
-  if (parsed.value.command_id !== commandId || environmentId === "") {
-    return { kind: "broken", storageKey, raw, reason: "storage key does not match the record" };
-  }
-
-  return { kind: "valid", storageKey, environmentId, record: parsed.value };
+function environmentOf(key: string): string {
+  return key.slice(PREFIX.length).split(":")[0] ?? "";
 }
 
 export function listStoredSends(storage: StorageLike): StoredSend[] {
-  return keysWithPrefix(storage, PREFIX).map((key) => parseStored(key, storage.getItem(key) ?? ""));
+  return sends.list(storage).map((each) => {
+    if (each.kind === "broken") {
+      return { kind: "broken", storageKey: each.key, raw: each.raw, reason: each.reason };
+    }
+
+    return {
+      kind: "valid",
+      storageKey: each.key,
+      environmentId: environmentOf(each.key),
+      record: each.record,
+    };
+  });
 }
 
 /* throws when storage is full or blocked */
@@ -70,11 +76,7 @@ export function saveSendRecord(
   environmentId: string,
   record: SendRecord,
 ): string {
-  const key = sendStorageKey(environmentId, record.command_id);
-
-  storage.setItem(key, JSON.stringify(record));
-
-  return key;
+  return keyOrThrow(sends.save(storage, sendStorageKey(environmentId, record.command_id), record));
 }
 
 /* used by mock mode and tests */

@@ -77,6 +77,8 @@ export function indexOf(list: MatchList, ref: MatchRef): number | null {
 /* skip: matches of the top block already above it */
 export type ViewportStart = { ordinal: number; skip: number };
 
+export const NO_VIEWPORT = (): ViewportStart | null => null;
+
 /* first match at or below the viewport top, wrapping */
 export function firstFrom(list: MatchList, start: ViewportStart | null): number | null {
   if (list.total === 0) {

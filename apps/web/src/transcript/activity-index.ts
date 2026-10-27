@@ -40,19 +40,44 @@ function isActivity(block: Block): block is ActivityBlock | Reply {
   return block.kind === "tool" || block.kind === "reasoning" || block.kind === "assistant_text";
 }
 
-function build(tracked: Tracked): ActivityView {
+/* a streaming thought only grows, so id and length name its text */
+function createThoughtMemo(): (newest: Block | null) => readonly string[] {
+  let last: { id: string; length: number; lines: readonly string[] } | null = null;
+
+  return (newest) => {
+    if (newest?.kind !== "reasoning") {
+      return [];
+    }
+
+    if (last?.id !== newest.block_id || last.length !== newest.text.length) {
+      last = {
+        id: newest.block_id,
+        length: newest.text.length,
+        lines: thoughtTail(newest.text, THOUGHT_LINES),
+      };
+    }
+
+    return last.lines;
+  };
+}
+
+function build(
+  tracked: Tracked,
+  thoughtOf: (newest: Block | null) => readonly string[],
+): ActivityView {
   const running = [...tracked.running.values()].toSorted((a, b) => a.ordinal - b.ordinal);
   const { newest } = tracked;
 
   return {
     label: activityLabel(running, newest),
     items: activityItems(tracked.recent, newest),
-    thought: newest?.kind === "reasoning" ? thoughtTail(newest.text, THOUGHT_LINES) : [],
+    thought: thoughtOf(newest),
   };
 }
 
 /* tracks only the newest run; reads cost the same at any length */
 export function createActivityIndex(): ActivityIndex {
+  const thoughtOf = createThoughtMemo();
   let tracked = fresh(null);
   let version = 0;
   let cached: { version: number; view: ActivityView } | null = null;
@@ -99,7 +124,7 @@ export function createActivityIndex(): ActivityIndex {
       }
 
       if (cached?.version !== version) {
-        cached = { version, view: build(tracked) };
+        cached = { version, view: build(tracked, thoughtOf) };
       }
 
       return cached.view;
