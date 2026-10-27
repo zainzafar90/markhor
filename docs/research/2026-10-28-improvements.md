@@ -41,6 +41,40 @@ GitLab and other hosts (5).
 My pick for after the MVP fix round, in order: 1, 7, 6, 9, 8 (five S items, about a week together), then 2,
 5, 4, 3 (the four high M items, about a month).
 
-## Wave 6 simplify findings
+## Speed
 
-See the simplify PRs for what was applied. Larger refactors left for later are listed in `docs/debt.md`.
+Gates exist for every wave 4-6 budget except S56 (spaces, dropped). Findings from reading code, not profiling.
+
+| Finding | Where | Value | Effort |
+|---|---|---|---|
+| Every new block re-sorts all loaded blocks (O(n log n) per tool call); add a push fast path when the ordinal is past the last | `web/transcript/transcript-blocks.ts:101`, `transcript-block-order.ts:19` | high | S |
+| WebKit gate covers only S3, S4, S6; the iPhone budgets of waves 4-6 (e.g. S32 keypress ≤33 ms) never run on WebKit | `tools/bench/src/bench-gates-webkit.ts:44` | med | M |
+| Journal append serialises each event twice and runs MAX(seq), an UPDATE and a strftime SELECT per delta | `srv/journal/journal-append.rs:133`, `run/run-record.rs:104` | med | M |
+| Each SSE client does its own SQLite read per head change; read once and broadcast | `srv/http/event-stream.rs:148` | med | L |
+| `text = text || chunk` rewrites the whole block per delta (quadratic on long replies) | `srv/history/block-write.rs:80` | low | M |
+
+## Code health
+
+No file is over 200 lines; about 80 sit at 190-200.
+
+| Finding | Where | Value | Effort |
+|---|---|---|---|
+| Process-group code copied in 4 adapters plus ACP (`group.rs`, `signal_warning` verbatim twice); one shared crate | `crates/adapter-*/src/group.rs` | high | M |
+| `resolve_binary` / `is_executable` and `on_interrupt_signal` copied across adapters | `crates/adapter-*/src/launch.rs:21` | med | S |
+| No tests of their own: web `app/`, `connection/`, `settings/device-storage.ts`; server `journal/`, `notes/`, `timeline/` | | med | M |
+| `formatBytes` three times, `formatElapsed` twice | `web/attachments/attachment-limits.ts:13` and others | low | S |
+
+## Rough spots in the app
+
+| Finding | Where | Value | Effort |
+|---|---|---|---|
+| Raw error text ("Failed to fetch") in wave 4-6 views; route them through `errors/workspace-error-copy.ts` | `web/schedule/schedule-run-history.tsx:24`, `handoff/handoff-brief-view.tsx:49`, `terminal/terminal-pane.tsx:33`, `transcript/transcript-view.tsx:52` | high | M |
+| Script Run and Stop have no pending state; a double tap starts two runs | `web/scripts/scripts-card.tsx:29` | med | S |
+| Wave 4-6 styles (PR, diff, ship bar, agents, accounts, share, preview, file tree) have no phone rules or 44 px tap targets | `web/styles/*.css` | med | M |
+| Fixed-column grids with no narrow rule; empty onboarding agent list renders a bare list | `web/styles/diff.css:126`, `onboarding/onboarding-agents.tsx:64` | low | S |
+
+## My picks for the first week after the MVP
+
+1. Raw errors to plain copy, script button pending state, block push fast path (S/M, high value, no new features).
+2. Borrow list 1, 7, 6, 9, 8: always-allow approvals, notification sounds, discard changes, diff options, auto-archive.
+3. One shared adapter process crate (removes the most duplicated code).
