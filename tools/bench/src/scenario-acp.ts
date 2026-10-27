@@ -51,6 +51,13 @@ async function chatOf(server: ZenroServer, cwd: string, agent: ChatAgent): Promi
 
   await call(server, "POST", "/v1/conversations", { conversation_id: id, cwd, ...agent });
 
+  /* the stub reports no mode Zenro can verify, so only full access runs it */
+  if (agent.harness === "acp") {
+    await call(server, "POST", `/v1/conversations/${id}/settings`, {
+      permission_mode: "full_access",
+    });
+  }
+
   return id;
 }
 

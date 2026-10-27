@@ -100,7 +100,7 @@ export async function runResizeSweep(
       .nth(PRIOR_TURNS - 1)
       .waitFor({ timeout: FIRST_REPLY_TIMEOUT_MS * PRIOR_TURNS });
     await sendText(server, id, `Follow ${LONG_MESSAGE}[fake:stream=10@200]`);
-    await page.locator(".run-working").first().waitFor({ timeout: FIRST_REPLY_TIMEOUT_MS });
+    await page.locator(".activity-line").first().waitFor({ timeout: FIRST_REPLY_TIMEOUT_MS });
     await sleep(1_000);
 
     const sampleMs = (STEPS + 1) * (STEP_MS * 3);

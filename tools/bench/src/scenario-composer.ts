@@ -48,6 +48,20 @@ async function loadAll(client: BenchClient): Promise<number> {
   }
 }
 
+/* Mod+S: the page reads the Mac user agent on both engines */
+const STASH_KEY = "ControlOrMeta+s";
+const STASH_LOAD_TIMEOUT_MS = 10_000;
+
+/* a save needs the stash list loaded, and opening it once loads it */
+async function loadStashList(page: Page, box: string): Promise<void> {
+  await page.fill(box, "open the stash");
+  await page.keyboard.press(STASH_KEY);
+  await page
+    .getByText("Loading stashed drafts…")
+    .waitFor({ state: "detached", timeout: STASH_LOAD_TIMEOUT_MS });
+  await page.keyboard.press("Escape");
+}
+
 /* S11: typing, / menu, ArrowUp recall and stash in a long chat */
 export async function runComposer(
   client: BenchClient,
@@ -82,11 +96,13 @@ export async function runComposer(
       page.keyboard.press("ArrowUp"),
     );
   });
+  await loadStashList(page, box);
+
   const stash = await repeat(STASH_RUNS, async () => {
     await page.fill(box, `stash me ${Date.now()}`);
 
     return timeKey(page, { wait: { kind: "value", equals: "" }, endsOn: "keydown" }, () =>
-      page.keyboard.press("Control+s"),
+      page.keyboard.press(STASH_KEY),
     );
   });
 

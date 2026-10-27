@@ -3,11 +3,7 @@ import { test } from "node:test";
 
 import { ACTIONS } from "../../../apps/web/src/shortcuts/shortcut-actions.ts";
 import { KIB } from "./bench-gate-builders.ts";
-import {
-  MAIN_GZIP_BASELINE,
-  shortcutsGates,
-  type ShortcutsMeasured,
-} from "./bench-gates-shortcuts.ts";
+import { shortcutsGates, type ShortcutsMeasured } from "./bench-gates-shortcuts.ts";
 import { runShortcutLookup } from "./scenario-shortcuts-lookup.ts";
 
 function measured(over: Partial<ShortcutsMeasured> = {}): ShortcutsMeasured {
@@ -19,7 +15,8 @@ function measured(over: Partial<ShortcutsMeasured> = {}): ShortcutsMeasured {
       rows: ACTIONS.length,
       closedClean: true,
     },
-    chunks: { gzipBytes: 2 * KIB, mainGzipBytes: MAIN_GZIP_BASELINE, files: ["a.js", "a.css"] },
+    chunks: { gzipBytes: 2 * KIB, mainGzipBytes: 250_000, files: ["a.js", "a.css"] },
+    isolation: { leaks: [], unseen: [] },
     ...over,
   };
 }
@@ -51,15 +48,21 @@ test("an action with no row fails", () => {
 });
 
 test("a lazy chunk over 15 KiB gzip fails", () => {
-  const chunks = { gzipBytes: 16 * KIB, mainGzipBytes: MAIN_GZIP_BASELINE, files: ["a.js"] };
+  const chunks = { gzipBytes: 16 * KIB, mainGzipBytes: 250_000, files: ["a.js"] };
 
   assert.match(failing({ chunks }).join(), /chunk, gzip/);
 });
 
-test("more than 512 bytes of main bundle growth fails", () => {
-  const chunks = { gzipBytes: KIB, mainGzipBytes: MAIN_GZIP_BASELINE + 513, files: ["a.js"] };
+test("a page string in the first load fails, however large the entry is", () => {
+  const isolation = { leaks: [{ file: "assets/index-a.js", marker: "Search" }], unseen: [] };
 
-  assert.match(failing({ chunks }).join(), /Main bundle growth/);
+  assert.match(failing({ isolation }).join(), /stays out of the first load/);
+});
+
+test("a marker the lazy chunk no longer carries fails, so the check cannot pass on nothing", () => {
+  const isolation = { leaks: [], unseen: ["Search"] };
+
+  assert.match(failing({ isolation }).join(), /stays out of the first load/);
 });
 
 test("the lookup bench scans 40 bindings, hits the bound keys and misses typing", () => {

@@ -1,7 +1,12 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
 import { call, uuidV7 } from "./bench-api.ts";
 import { openChat, openProject } from "./bench-project-api.ts";
 import type { Artifacts, ZenroServer } from "./bench-server.ts";
 import { seedReadmeRepo, withHomeServer } from "./bench-world.ts";
+
+const run = promisify(execFile);
 
 export type Typer = { send(text: string): Promise<void> };
 
@@ -36,6 +41,30 @@ function typerFor(server: ZenroServer, terminal: string): Typer {
   };
 }
 
+/* the host token has no terminal switch; a paired device with it on does */
+async function terminalDevice(
+  artifacts: Artifacts,
+  dataDir: string,
+  server: ZenroServer,
+): Promise<ZenroServer> {
+  const zenro = (args: readonly string[]) =>
+    run(artifacts.zenro, [...args, "--data-dir", dataDir]).then((done) => done.stdout.trim());
+  const token = await zenro(["device", "add", "bench-terminal"]);
+  const listed = await zenro(["device", "list"]);
+  const id = listed
+    .split("\n")
+    .find((line) => line.includes("\tbench-terminal\t"))
+    ?.split("\t")[0];
+
+  if (id === undefined) {
+    throw new Error(`device list has no bench-terminal: ${listed}`);
+  }
+
+  await zenro(["device", "terminal", id, "on"]);
+
+  return { ...server, token };
+}
+
 /* /bin/sh keeps rc files out of timings */
 export function withTerminalWorld<T>(
   artifacts: Artifacts,
@@ -47,7 +76,8 @@ export function withTerminalWorld<T>(
       seed: ({ repo }) => seedReadmeRepo(repo),
       env: () => ({ SHELL: "/bin/sh" }),
     },
-    async ({ server, repo }) => {
+    async ({ server: host, repo, dataDir }) => {
+      const server = await terminalDevice(artifacts, dataDir, host);
       const chat = await openChat(server, await openProject(server, repo));
 
       return use({
