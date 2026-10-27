@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::future::Future;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -41,22 +42,38 @@ impl Previews {
     }
 
     pub async fn sweep(&self) -> bool {
+        self.sweep_with(|pids| async move { listening_of(&pids).await })
+            .await
+    }
+
+    /* sessions are cut first, so a slow listener read never delays a revocation */
+    pub(super) async fn sweep_with<F, Fut>(&self, read: F) -> bool
+    where
+        F: FnOnce(Vec<u32>) -> Fut,
+        Fut: Future<Output = Option<Vec<SocketRow>>>,
+    {
         let watched = self.watched().await;
         let devices = match watched.iter().any(|each| each.shared.access.has_owners()) {
             true => self.known_devices().await,
             false => None,
         };
 
+        for each in &watched {
+            cut_sessions(&each.shared, devices.as_ref());
+        }
+
         let running: Vec<u32> = watched
             .iter()
             .filter(|each| !each.shared.is_stopped())
             .map(|each| each.pid)
             .collect();
-        let listening = listening_of(&running).await;
+        let listening = match running.is_empty() {
+            true => None,
+            false => read(running).await,
+        };
 
         for each in &watched {
-            self.sweep_one(each, devices.as_ref(), listening.as_deref())
-                .await;
+            self.sweep_one(each, listening.as_deref()).await;
         }
 
         let table = self.inner.table.lock().await;
@@ -98,12 +115,7 @@ impl Previews {
         }
     }
 
-    async fn sweep_one(
-        &self,
-        each: &Watched,
-        devices: Option<&HashSet<String>>,
-        listening: Option<&[SocketRow]>,
-    ) {
+    async fn sweep_one(&self, each: &Watched, listening: Option<&[SocketRow]>) {
         let shared = &each.shared;
 
         if shared.idle_for() >= shared.limits.idle {
@@ -112,23 +124,27 @@ impl Previews {
             return;
         }
 
-        if !shared.is_stopped() && !still_running(each.pid, &each.started).await {
+        if shared.is_stopped() {
+            return;
+        }
+
+        if !still_running(each.pid, &each.started).await {
             tracing::info!(slot = shared.index, "preview upstream process ended");
             shared.mark_stopped();
+
+            return;
         }
 
-        if !shared.is_stopped() && listening.is_some_and(|rows| !holds(rows, each.pid, shared)) {
-            tracing::info!(
-                slot = shared.index,
-                "preview upstream process lost its port"
-            );
-            shared.mark_stopped();
-        }
-
-        shared.access.expire(Instant::now());
-
-        if let Some(devices) = devices {
-            cut_revoked(shared, devices);
+        match listening {
+            Some(rows) if holds(rows, each.pid, shared.upstream) => shared.set_unverified(false),
+            Some(_) => {
+                tracing::info!(
+                    slot = shared.index,
+                    "preview upstream process lost its port"
+                );
+                shared.mark_stopped();
+            }
+            None => shared.set_unverified(true),
         }
     }
 
@@ -154,11 +170,15 @@ fn watch_of(index: usize, entry: &Entry) -> Watched {
     }
 }
 
-fn cut_revoked(shared: &SlotShared, devices: &HashSet<String>) {
-    let cut = shared.access.drop_unknown(devices);
+fn cut_sessions(shared: &SlotShared, devices: Option<&HashSet<String>>) {
+    shared.access.expire(Instant::now());
 
-    if cut > 0 {
-        tracing::info!(slot = shared.index, cut, "revoked device cut from preview");
+    if let Some(devices) = devices {
+        let cut = shared.access.drop_unknown(devices);
+
+        if cut > 0 {
+            tracing::info!(slot = shared.index, cut, "revoked device cut from preview");
+        }
     }
 }
 

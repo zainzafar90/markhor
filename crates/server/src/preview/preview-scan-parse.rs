@@ -26,6 +26,10 @@ pub fn proc_net_row(field: &str, ipv6: bool) -> Option<(u16, Vec<IpAddr>)> {
     };
 
     match ip {
+        /* tcp6 cannot say whether a wildcard is v6-only; sweeps check who else listens */
+        IpAddr::V4(ip) if ip.is_unspecified() => {
+            Some((port, vec![IpAddr::V4(Ipv4Addr::LOCALHOST)]))
+        }
         ip if ip.is_unspecified() => Some((port, LOOPBACKS.to_vec())),
         ip if ip == Ipv4Addr::LOCALHOST || ip == Ipv6Addr::LOCALHOST => Some((port, vec![ip])),
         _ => None,

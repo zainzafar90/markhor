@@ -6,10 +6,7 @@ const V6: IpAddr = IpAddr::V6(Ipv6Addr::LOCALHOST);
 #[test]
 fn proc_net_rows_decode_little_endian_loopback_and_wildcard() {
     assert_eq!(proc_net_row("0100007F:1435", false), Some((5173, vec![V4])));
-    assert_eq!(
-        proc_net_row("00000000:0BB8", false),
-        Some((3000, vec![V4, V6]))
-    );
+    assert_eq!(proc_net_row("00000000:0BB8", false), Some((3000, vec![V4])));
     assert_eq!(proc_net_row("0A00A8C0:0050", false), None);
 }
 

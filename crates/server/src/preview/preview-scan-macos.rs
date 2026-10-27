@@ -36,12 +36,9 @@ pub async fn read_table() -> Result<Table, String> {
     Ok(Table { processes, sockets })
 }
 
-pub async fn read_listening(pids: &[u32]) -> Result<Vec<SocketRow>, String> {
-    let mut rows = parse_netstat(&netstat().await?)?;
-
-    rows.retain(|row| pids.contains(&row.pid));
-
-    Ok(rows)
+/* every listener, whoever owns it: a newcomer on the address must show */
+pub async fn read_listening(_pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+    parse_netstat(&netstat().await?)
 }
 
 /* ancestors keep only their parent link */
