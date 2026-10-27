@@ -1,3 +1,4 @@
+use crate::files::write_fd::real_tempdir;
 use std::os::unix::fs::symlink;
 
 use super::tests::{code, put, save};
@@ -5,7 +6,7 @@ use super::*;
 
 #[test]
 fn dot_git_in_any_case_is_refused_and_nothing_is_written() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
 
     std::fs::create_dir(dir.path().join(".git")).unwrap();
 
@@ -26,8 +27,8 @@ fn dot_git_in_any_case_is_refused_and_nothing_is_written() {
 
 #[test]
 fn a_symlinked_folder_a_final_symlink_and_a_hard_link_are_refused() {
-    let outside = tempfile::tempdir().unwrap();
-    let dir = tempfile::tempdir().unwrap();
+    let outside = real_tempdir();
+    let dir = real_tempdir();
     let root = dir.path();
     let hash = put(outside.path(), "f.txt", b"outside\n");
 
@@ -56,7 +57,7 @@ fn a_symlinked_folder_a_final_symlink_and_a_hard_link_are_refused() {
 
 #[test]
 fn escapes_oversize_text_bad_hashes_and_missing_files_are_refused() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = real_tempdir();
     let hash = put(dir.path(), "a.txt", b"x");
     let big = "a".repeat(usize::try_from(MAX_READ_BYTES).unwrap() + 1);
 

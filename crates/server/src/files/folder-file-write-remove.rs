@@ -4,7 +4,7 @@ use std::path::Path;
 
 use crate::files::write_facts::Kind;
 use crate::files::write_fd::Dir;
-use crate::files::write_path::{locate, plain_parts};
+use crate::files::write_path::{locate_in, plain_parts};
 use crate::files::write_safe::{Purpose, SAVE_PREFIX};
 
 fn is_scratch_name(name: &str) -> bool {
@@ -17,8 +17,14 @@ pub fn is_scratch_path(path: &str) -> bool {
     path.rsplit('/').next().is_some_and(is_scratch_name)
 }
 
+/* a folder already pruned is a deletion already done */
 pub fn remove_file(root: &Path, relative: &str) -> io::Result<()> {
-    let target = locate(root, relative, false)?;
+    let root = Dir::open_pinned(root)?;
+    let target = match locate_in(&root, relative, false) {
+        Ok(target) => target,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
 
     match target.dir.unlink(&target.name, false) {
         Ok(()) => {}
@@ -29,16 +35,16 @@ pub fn remove_file(root: &Path, relative: &str) -> io::Result<()> {
     let mut folders = plain_parts(relative)?;
 
     folders.pop();
-    prune_empty(root, &folders)
+    prune_empty(&root, &folders)
 }
 
 fn is_occupied(error: &io::Error) -> bool {
     matches!(error.raw_os_error(), Some(libc::ENOTEMPTY | libc::EEXIST))
 }
 
-fn prune_empty(root: &Path, folders: &[&OsStr]) -> io::Result<()> {
+fn prune_empty(root: &Dir, folders: &[&OsStr]) -> io::Result<()> {
     for depth in (1..=folders.len()).rev() {
-        let mut parent = Dir::open_root(root)?;
+        let mut parent = root.duplicate()?;
 
         for part in &folders[..depth - 1] {
             parent = parent.descend(part, false)?;

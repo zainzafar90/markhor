@@ -1,3 +1,4 @@
+use crate::files::write_fd::real_tempdir;
 use std::io::ErrorKind;
 use std::os::unix::fs::symlink;
 use std::path::Path;
@@ -28,8 +29,8 @@ fn names(dir: &Path) -> Vec<String> {
 
 #[test]
 fn a_symlinked_parent_folder_is_refused() {
-    let outside = tempfile::tempdir().unwrap();
-    let root = tempfile::tempdir().unwrap();
+    let outside = real_tempdir();
+    let root = real_tempdir();
 
     symlink(outside.path(), root.path().join("sub")).unwrap();
 
@@ -41,7 +42,7 @@ fn a_symlinked_parent_folder_is_refused() {
 
 #[test]
 fn a_git_part_is_refused_in_any_case() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     for path in [".git/config", "a/.GIT/x", ".Git", "a/.git"] {
         let error = locate(root.path(), path, true).err().unwrap();
@@ -52,7 +53,7 @@ fn a_git_part_is_refused_in_any_case() {
 
 #[test]
 fn absolute_parent_and_empty_paths_are_refused() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     for path in ["", "/etc/passwd", "../x", "a/../../b"] {
         let error = locate(root.path(), path, true).err().unwrap();
@@ -63,7 +64,7 @@ fn absolute_parent_and_empty_paths_are_refused() {
 
 #[test]
 fn missing_folders_are_made_only_when_asked() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     assert_eq!(
         locate(root.path(), "a/b/c.txt", false)
@@ -83,7 +84,7 @@ fn missing_folders_are_made_only_when_asked() {
 
 #[test]
 fn a_crashed_saves_scratch_is_swept_from_that_folder_only() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     std::fs::create_dir(root.path().join("sub")).unwrap();
     std::fs::write(root.path().join("a.txt"), "x").unwrap();
@@ -100,7 +101,7 @@ fn a_crashed_saves_scratch_is_swept_from_that_folder_only() {
 
 #[test]
 fn removing_a_file_prunes_only_the_folders_it_empties() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     std::fs::create_dir_all(root.path().join("a/b/c")).unwrap();
     std::fs::write(root.path().join("a/b/c/f"), "x").unwrap();
@@ -114,7 +115,7 @@ fn removing_a_file_prunes_only_the_folders_it_empties() {
 
 #[test]
 fn removing_a_missing_file_is_not_an_error() {
-    let root = tempfile::tempdir().unwrap();
+    let root = real_tempdir();
 
     std::fs::create_dir(root.path().join("a")).unwrap();
 
@@ -125,8 +126,8 @@ fn removing_a_missing_file_is_not_an_error() {
 
 #[test]
 fn removing_through_a_symlinked_folder_is_refused() {
-    let outside = tempfile::tempdir().unwrap();
-    let root = tempfile::tempdir().unwrap();
+    let outside = real_tempdir();
+    let root = real_tempdir();
 
     std::fs::write(outside.path().join("f"), "keep").unwrap();
     symlink(outside.path(), root.path().join("sub")).unwrap();
@@ -141,4 +142,34 @@ fn only_scratch_names_are_hidden_from_the_tree() {
     assert!(is_scratch_path(".zenro-restore-0192"));
     assert!(!is_scratch_path("src/.zenro-save/real.rs"));
     assert!(!is_scratch_path("src/save.rs"));
+}
+
+#[test]
+fn a_chat_folder_replaced_by_a_link_is_refused_for_writes_and_removals() {
+    let outside = real_tempdir();
+    let parent = real_tempdir();
+    let chat = parent.path().join("chat");
+
+    std::fs::create_dir(&chat).unwrap();
+    std::fs::write(outside.path().join("f"), "keep").unwrap();
+    std::fs::rename(&chat, parent.path().join("moved")).unwrap();
+    symlink(outside.path(), &chat).unwrap();
+
+    let error = locate(&chat, "a.txt", true).err().unwrap();
+
+    assert_eq!(error.kind(), ErrorKind::InvalidInput);
+    assert_eq!(
+        remove_file(&chat, "f").unwrap_err().kind(),
+        ErrorKind::InvalidInput
+    );
+    assert_eq!(names(outside.path()), ["f"]);
+}
+
+#[test]
+fn removing_a_file_whose_folders_were_already_pruned_is_a_finished_removal() {
+    let root = real_tempdir();
+
+    remove_file(root.path(), "new/sub/file").unwrap();
+
+    assert!(names(root.path()).is_empty());
 }
