@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tokio::sync::watch;
@@ -35,6 +36,8 @@ struct Gate {
 #[derive(Default)]
 pub struct Barriers {
     gates: Mutex<HashMap<Point, Arc<Gate>>>,
+    /* unarmed reach skips the lock */
+    armed: AtomicBool,
     clock: ClockSkew,
 }
 
@@ -56,6 +59,7 @@ impl Barriers {
         self.with_gates(|gates| {
             gates.insert(point, gate);
         });
+        self.armed.store(true, Ordering::Release);
     }
 
     pub async fn reach(&self, point: Point) {
@@ -101,6 +105,10 @@ impl Barriers {
     }
 
     fn gate(&self, point: Point) -> Option<Arc<Gate>> {
+        if !self.armed.load(Ordering::Acquire) {
+            return None;
+        }
+
         self.with_gates(|gates| gates.get(&point).cloned())
     }
 

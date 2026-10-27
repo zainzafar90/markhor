@@ -6,6 +6,7 @@ use zenro_contract::session_import::{ImportInfo, ImportStatusReply};
 use zenro_contract::session_lines::modified_ms;
 use zenro_contract::session_store::OPEN_WINDOW_MS;
 
+use crate::command::active::active_statuses;
 use crate::command::receipt::parse_harness;
 use crate::import::list::now_ms;
 use crate::journal::append::to_u64;
@@ -43,14 +44,14 @@ pub async fn import_status(
         .store
         .read(move |conn| {
             let row = conn.query_row(
-                "SELECT i.harness, i.native_session_id, i.shown, i.total, i.imported_at,
+                concat!("SELECT i.harness, i.native_session_id, i.shown, i.total, i.imported_at,
                      i.source_path,
                      CAST((julianday(c.last_activity_at) - 2440587.5) * 86400000 AS INTEGER),
                      EXISTS (SELECT 1 FROM command_states q WHERE q.conversation_id = c.conversation_id
-                             AND q.status IN ('dispatching', 'running'))
+                             AND q.status IN ", active_statuses!(), ")
                  FROM conversations c
                  LEFT JOIN imported_sessions i ON i.conversation_id = c.conversation_id
-                 WHERE c.conversation_id = ?1",
+                 WHERE c.conversation_id = ?1"),
                 params![conversation_id.to_string()],
                 |row| {
                     Ok((

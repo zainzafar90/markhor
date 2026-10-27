@@ -4,10 +4,10 @@ use serde_json::Value;
 use zenro_contract::agent_mcp::McpOutcome;
 use zenro_contract::ids::ConversationId;
 
-use crate::mcp::attach::require_tools_on;
 use crate::mcp::failure::{McpFailure, McpResult};
 use crate::mcp::journal::{call_of, record};
 use crate::mcp::limits::Budget;
+use crate::mcp::scoped::read_in_scope;
 use crate::mcp::sessions::McpScope;
 use crate::mcp::tool_catalog::find_tool;
 use crate::mcp::tool_dispatch::dispatch;
@@ -63,10 +63,7 @@ async fn still_allowed(
         return result;
     }
 
-    let sessions = app.mcp.clone();
-
-    app.store
-        .read(move |conn| require_tools_on(conn, &sessions, scope))
+    read_in_scope(&app.store, &app.mcp, scope, |_| Ok(()))
         .await
         .map_err(McpFailure::from)?;
 
@@ -117,23 +114,9 @@ async fn admit(app: &Arc<App>, scope: McpScope, name: &str) -> Result<(), Turned
         return Err(refuse("this chat has no run in progress"));
     }
 
-    let chat = scope.conversation_id;
-    let live = app
-        .store
-        .read(move |conn| chat_is_live(conn, chat))
-        .await
-        .map_err(|error| Turned {
-            failure: McpFailure::from(error),
-            journal: false,
-        })?;
-
-    if !live {
-        return Err(refuse("this chat is archived"));
-    }
-
     app.mcp
         .windows()
-        .admit(chat, Budget::Calls)
+        .admit(scope.conversation_id, Budget::Calls)
         .map_err(|limited| Turned {
             failure: McpFailure::refused(format!(
                 "too many {}; retry in {} seconds",
@@ -142,17 +125,4 @@ async fn admit(app: &Arc<App>, scope: McpScope, name: &str) -> Result<(), Turned
             )),
             journal: limited.first,
         })
-}
-
-fn chat_is_live(
-    conn: &rusqlite::Connection,
-    chat: ConversationId,
-) -> Result<bool, crate::op_error::OpError> {
-    let live: bool = conn.query_row(
-        "SELECT archived_at IS NULL FROM conversations WHERE conversation_id = ?1",
-        [chat.to_string()],
-        |row| row.get(0),
-    )?;
-
-    Ok(live)
 }

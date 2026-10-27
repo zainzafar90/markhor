@@ -1,5 +1,4 @@
 use rusqlite::Connection;
-use zenro_contract::agent_controls::PermissionMode;
 use zenro_contract::chat_group::GroupPlacement;
 use zenro_contract::chat_settings::ChatSettings;
 use zenro_contract::command::{CommandKind, SubmitCommand};
@@ -11,12 +10,11 @@ use crate::adapter_select::Adapters;
 use crate::command::receipt::find_receipt;
 use crate::command::text::text_command;
 use crate::conversation::acp::refuse_bare_acp;
-use crate::conversation::controls::parse_mode;
 use crate::conversation::existing::find_existing;
 use crate::mcp::child_mode::child_settings;
 use crate::mcp::children::{
-    MAX_CHILDREN_PER_DAY, MAX_LIVE_CHILDREN, MAX_LIVE_CHILDREN_PER_SERVER, live_children,
-    live_children_on_server, made_today, started_by,
+    MAX_CHILDREN_PER_DAY, MAX_LIVE_CHILDREN, MAX_LIVE_CHILDREN_PER_SERVER, chat_mode,
+    live_children, live_children_on_server, made_today, started_by,
 };
 use crate::mcp::sessions::McpScope;
 use crate::op_error::OpError;
@@ -48,16 +46,6 @@ pub enum Checked {
 
 pub fn first_message(request: &Request, ids: Ids) -> SubmitCommand {
     text_command(ids.command, CommandKind::QueueNext, request.prompt.clone())
-}
-
-fn parent_mode(conn: &Connection, parent: ConversationId) -> Result<PermissionMode, OpError> {
-    let text: String = conn.query_row(
-        "SELECT permission_mode FROM conversations WHERE conversation_id = ?1",
-        [parent.to_string()],
-        |row| row.get(0),
-    )?;
-
-    parse_mode(&text)
 }
 
 fn conflict() -> OpError {
@@ -99,7 +87,7 @@ pub fn check(
     let project = live_project(conn, scope.project_id)?;
     let settings = child_settings(
         request.harness,
-        parent_mode(conn, parent)?,
+        chat_mode(conn, parent)?,
         request.model.as_deref(),
         request.effort.as_deref(),
         request.placement,

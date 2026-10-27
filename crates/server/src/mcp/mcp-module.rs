@@ -34,6 +34,8 @@ pub mod project_setting;
 pub mod protocol;
 #[path = "mcp-rpc.rs"]
 pub mod rpc;
+#[path = "mcp-scoped.rs"]
+pub mod scoped;
 #[path = "mcp-sessions.rs"]
 pub mod sessions;
 #[path = "mcp-tool-args.rs"]

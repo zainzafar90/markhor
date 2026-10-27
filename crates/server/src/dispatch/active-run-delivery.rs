@@ -1,11 +1,15 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
+use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot};
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::RunId;
 
 use crate::command::decline::Declined;
+
+/* how long a committed decision waits for the agent to take it */
+pub const DELIVERY_TIMEOUT: Duration = Duration::from_secs(5);
 
 const PENDING: u8 = 0;
 const CLAIMED: u8 = 1;
@@ -28,6 +32,16 @@ impl Settlement {
         self.0.store(FAILED, Ordering::SeqCst);
     }
 
+    /* true: the agent took it, or the worker holds it and will send it; false: expired here */
+    pub async fn delivered_within(&self, acked: oneshot::Receiver<()>) -> bool {
+        let taken = matches!(
+            tokio::time::timeout(DELIVERY_TIMEOUT, acked).await,
+            Ok(Ok(()))
+        );
+
+        taken || !self.expire()
+    }
+
     /* the caller; false: the worker owns it and will send it */
     pub fn expire(&self) -> bool {
         [PENDING, FAILED].into_iter().any(|from| {
@@ -38,23 +52,21 @@ impl Settlement {
     }
 }
 
+/* the caller waits on the ack, then expires the row unless the worker holds it */
+pub struct Acked<T> {
+    pub message: T,
+    pub ack: oneshot::Sender<()>,
+    pub settlement: Arc<Settlement>,
+}
+
 /* committed decisions and steers, in commit order */
 pub enum Job {
     Steer {
         declined: Declined,
         steer: SteerInput,
     },
-    /* the caller waits on the ack, then expires the row unless the worker holds it */
-    Decision {
-        decision: ApprovalDecision,
-        ack: oneshot::Sender<()>,
-        settlement: Arc<Settlement>,
-    },
-    Answer {
-        answer: QuestionAnswer,
-        ack: oneshot::Sender<()>,
-        settlement: Arc<Settlement>,
-    },
+    Decision(Acked<ApprovalDecision>),
+    Answer(Acked<QuestionAnswer>),
 }
 
 /* the adapter's channels, owned by the one delivery task */
@@ -113,34 +125,8 @@ async fn deliver(
 
             hand_over(&channels.steers, steer, "steer", ended).await
         }
-        Job::Decision {
-            decision,
-            ack,
-            settlement,
-        } => {
-            acked(
-                &channels.decisions,
-                decision,
-                "decision",
-                (ack, settlement),
-                ended,
-            )
-            .await
-        }
-        Job::Answer {
-            answer,
-            ack,
-            settlement,
-        } => {
-            acked(
-                &channels.answers,
-                answer,
-                "answer",
-                (ack, settlement),
-                ended,
-            )
-            .await
-        }
+        Job::Decision(job) => acked(&channels.decisions, job, "decision", ended).await,
+        Job::Answer(job) => acked(&channels.answers, job, "answer", ended).await,
     }
 }
 
@@ -159,9 +145,12 @@ async fn hand_over<T>(
 /* once claimed it is sent even if the caller left: the decision is committed */
 async fn acked<T>(
     channel: &mpsc::Sender<T>,
-    message: T,
+    Acked {
+        message,
+        ack,
+        settlement,
+    }: Acked<T>,
     what: &'static str,
-    (ack, settlement): (oneshot::Sender<()>, Arc<Settlement>),
     ended: &mut oneshot::Receiver<()>,
 ) -> Result<(), Failure> {
     if !settlement.claim() {

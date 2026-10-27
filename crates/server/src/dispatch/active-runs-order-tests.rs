@@ -6,7 +6,7 @@ use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::{CommandId, RunId};
 
 use super::*;
-use crate::dispatch::active_run_delivery::{Job, Settlement};
+use crate::dispatch::active_run_delivery::{Acked, Job, Settlement};
 
 fn decision(native_id: &str) -> ApprovalDecision {
     ApprovalDecision {
@@ -39,11 +39,11 @@ async fn an_ordinary_decision_queued_before_a_steer_is_handed_over_before_it() {
 
     runs.deliver(
         run_id,
-        Job::Decision {
-            decision: decision("earlier"),
+        Job::Decision(Acked {
+            message: decision("earlier"),
             ack,
             settlement: Arc::default(),
-        },
+        }),
     );
     runs.steer(run_id, Declined::default(), steer_input("later"));
     tokio::time::sleep(Duration::from_millis(200)).await;
@@ -77,14 +77,14 @@ async fn a_decision_the_caller_expired_is_never_sent_when_the_worker_reaches_it(
 
     runs.deliver(
         run_id,
-        Job::Decision {
-            decision: ApprovalDecision {
+        Job::Decision(Acked {
+            message: ApprovalDecision {
                 native_id: "late".to_owned(),
                 allow: true,
             },
             ack,
             settlement: settlement.clone(),
-        },
+        }),
     );
     tokio::time::sleep(Duration::from_millis(100)).await;
 

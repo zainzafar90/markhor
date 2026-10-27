@@ -39,6 +39,8 @@ pub struct Claim {
     /* the account's config folder; none: the Default account */
     pub config_dir: Option<PathBuf>,
     pub switching: bool,
+    /* the chat whose agent started this one */
+    pub parent: Option<ConversationId>,
     /* set: end the command instead of running it */
     pub refusal: Option<&'static str>,
 }
@@ -57,7 +59,9 @@ pub fn claim_next(
                 r.cwd, c.native_session_id, c.resume_session_id, c.harness, c.subagents,
                 c.permission_mode, c.plan, c.effort,
                 CASE WHEN c.pending_switch IS NULL THEN c.cut END, c.acp_agent,
-                c.pending_switch IS NOT NULL, c.account_id
+                c.pending_switch IS NOT NULL, c.account_id,
+                (SELECT a.parent_conversation_id FROM agent_creations a
+                 WHERE a.result_id = c.conversation_id AND a.kind = 'chat')
          FROM command_states q
          JOIN conversations c ON c.conversation_id = q.conversation_id
          JOIN receipts r ON r.command_id = q.command_id
@@ -80,6 +84,7 @@ pub fn claim_next(
                 row.get::<_, Option<String>>(12)?,
                 row.get::<_, bool>(13)?,
                 row.get::<_, Option<String>>(14)?,
+                row.get::<_, Option<String>>(15)?,
             ))
         })
         .optional()?;
@@ -98,6 +103,7 @@ pub fn claim_next(
         acp_agent,
         switching,
         account,
+        parent,
     )) = next
     else {
         return Ok(None);
@@ -159,6 +165,9 @@ pub fn claim_next(
         acp_agent: stored_acp_agent(acp_agent)?,
         config_dir,
         switching,
+        parent: parent
+            .map(|id| parse_uuid(&id).map(ConversationId))
+            .transpose()?,
         refusal,
     }))
 }

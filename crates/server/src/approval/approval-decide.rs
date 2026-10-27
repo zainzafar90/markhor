@@ -1,5 +1,4 @@
 use std::sync::Arc;
-use std::time::Duration;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::oneshot;
@@ -13,14 +12,12 @@ use crate::approval::row::{
     ApprovalScope, SCOPE_COLUMNS, into_scope, journal_resolved, read_scope,
 };
 use crate::approval::status::{decided_status, parse_approval_status, settled_reply, status_text};
-use crate::dispatch::active_run_delivery::{Job, Settlement};
+use crate::dispatch::active_run_delivery::{Acked, Job, Settlement};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::now;
 use crate::op_error::OpError;
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
-
-const DELIVERY_TIMEOUT: Duration = Duration::from_secs(5);
 
 enum Resolution {
     Resolved(ApprovalScope, ApprovalStatus),
@@ -51,11 +48,11 @@ pub async fn decide_approval(
 
                     runs.deliver(
                         scope.run_id,
-                        Job::Decision {
-                            decision,
+                        Job::Decision(Acked {
+                            message: decision,
                             ack,
                             settlement: owned,
-                        },
+                        }),
                     );
                 }
             },
@@ -122,15 +119,7 @@ async fn expire_unless_taken(
     status: ApprovalStatus,
     (acked, settlement): (oneshot::Receiver<()>, Arc<Settlement>),
 ) -> Result<ApprovalStatus, OpError> {
-    if matches!(
-        tokio::time::timeout(DELIVERY_TIMEOUT, acked).await,
-        Ok(Ok(()))
-    ) {
-        return Ok(status);
-    }
-
-    /* the worker holds it: it will be sent, so it is not expired */
-    if !settlement.expire() {
+    if settlement.delivered_within(acked).await {
         return Ok(status);
     }
 

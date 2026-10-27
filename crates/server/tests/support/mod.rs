@@ -164,6 +164,8 @@ pub mod transfer_moves;
 pub mod transfer_world;
 #[path = "test-turn-diff.rs"]
 pub mod turn_diff;
+#[path = "test-until.rs"]
+pub mod until;
 #[path = "test-usage-flow.rs"]
 pub mod usage_flow;
 #[path = "test-workspace.rs"]

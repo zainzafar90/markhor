@@ -1,16 +1,15 @@
-use std::collections::HashSet;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, SystemTime};
 
 use zenro_contract::ids::ConversationId;
 
+pub use crate::checkpoint::scratch_expiry::keep_if_within_budget;
 pub use crate::checkpoint::scratch_pin::Pin;
 use crate::checkpoint::scratch_pin::pinned;
-use crate::checkpoint::store::{ProjectStore, tree_size};
-use crate::sync::poison_lock::lock;
+use crate::checkpoint::scratch_sizes::{forget, mark_kept, size_of};
+use crate::checkpoint::store::ProjectStore;
 
 /* a read in flight ends well inside this */
 pub const GRACE: Duration = Duration::from_secs(60);
@@ -19,9 +18,6 @@ const MAX_KEPT: usize = 8;
 
 /* all chats of a project together */
 pub const LIVE_BUDGET: u64 = 256 * 1024 * 1024;
-
-/* stores with an expiry timer running */
-static WATCHED: LazyLock<Mutex<HashSet<PathBuf>>> = LazyLock::new(Mutex::default);
 
 /* one "so far" read's objects and index; removed unless kept */
 pub struct Scratch {
@@ -76,14 +72,14 @@ impl Scratch {
 
         all.sort_by_key(|dir| dir.file_name().map(ToOwned::to_owned));
 
-        let mut total: u64 = all.iter().map(|dir| tree_size(dir)).sum();
+        let mut total: u64 = all.iter().map(|dir| size_of(dir)).sum();
 
         for dir in all.iter().filter(|dir| !pinned(dir)) {
             if total <= budget {
                 break;
             }
 
-            total = total.saturating_sub(tree_size(dir));
+            total = total.saturating_sub(size_of(dir));
             remove(dir);
         }
 
@@ -92,14 +88,25 @@ impl Scratch {
 
     /* the tree stays readable for its file patches */
     pub fn keep(mut self) {
+        mark_kept(&self.dir);
         self.kept = true;
     }
 }
 
 impl Drop for Scratch {
     fn drop(&mut self) {
-        if !self.kept {
-            remove(&self.dir);
+        if self.kept {
+            return;
+        }
+
+        let dir = std::mem::take(&mut self.dir);
+
+        /* never walk a tree on an async worker */
+        match tokio::runtime::Handle::try_current() {
+            Ok(runtime) => {
+                runtime.spawn_blocking(move || remove(&dir));
+            }
+            Err(_) => remove(&dir),
         }
     }
 }
@@ -127,37 +134,6 @@ pub fn trim_all(store: &ProjectStore, grace: Duration) {
     }
 }
 
-/* snapshots go once old; a timer ends the lifetime when reads stop */
-pub fn expire_later(store: &ProjectStore) {
-    watch(store, GRACE, GRACE);
-}
-
-fn watch(store: &ProjectStore, every: Duration, grace: Duration) {
-    if !lock(&WATCHED).insert(store.dir().to_owned()) {
-        return;
-    }
-
-    let store = store.clone();
-
-    tokio::spawn(async move {
-        loop {
-            tokio::time::sleep(every).await;
-
-            let swept = store.clone();
-            let _ = tokio::task::spawn_blocking(move || trim_all(&swept, grace)).await;
-            let mut watched = lock(&WATCHED);
-
-            if fs::read_dir(store.live_root()).is_ok_and(|mut left| left.next().is_some()) {
-                continue;
-            }
-
-            watched.remove(store.dir());
-
-            return;
-        }
-    });
-}
-
 /* the newest few stay; others go once old, or past the cap; pinned never */
 fn trim(chat_dir: &Path, newest: usize, grace: Duration) {
     let mut found = generations(chat_dir);
@@ -183,7 +159,9 @@ fn generations(chat_dir: &Path) -> Vec<PathBuf> {
         .unwrap_or_default()
 }
 
-fn remove(dir: &Path) {
+pub(super) fn remove(dir: &Path) {
+    forget(dir);
+
     if let Err(error) = fs::remove_dir_all(dir)
         && error.kind() != io::ErrorKind::NotFound
     {

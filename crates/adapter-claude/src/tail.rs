@@ -54,7 +54,7 @@ fn find_tail(
     for line in reader.lines() {
         let line = line.map_err(|error| CutError::Unreadable(error.to_string()))?;
 
-        if line.trim().is_empty() {
+        if line.trim().is_empty() || (!found && !line.contains(&marker)) {
             continue;
         }
 
@@ -81,9 +81,13 @@ fn find_tail(
             found = true;
         }
 
+        if !found {
+            continue;
+        }
+
         parents.insert(uuid.clone(), entry.parent);
 
-        if found && message {
+        if message {
             messages.push(uuid);
         }
     }

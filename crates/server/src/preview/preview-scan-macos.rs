@@ -2,6 +2,8 @@ use std::collections::HashMap;
 use std::process::Stdio;
 use std::time::Duration;
 
+use tokio::sync::OwnedSemaphorePermit;
+
 use crate::preview::scan_netstat::parse_netstat;
 use crate::preview::scan_parse::{SocketRow, procargs_arguments, procargs_environment};
 use crate::preview::scan_table::{Process, Table};
@@ -37,7 +39,10 @@ pub async fn read_table() -> Result<Table, String> {
 }
 
 /* every listener, whoever owns it: a newcomer on the address must show */
-pub async fn read_listening(_pids: &[u32]) -> Result<Vec<SocketRow>, String> {
+pub async fn read_listening(
+    _pids: &[u32],
+    _scan: OwnedSemaphorePermit,
+) -> Result<Vec<SocketRow>, String> {
     parse_netstat(&netstat().await?)
 }
 

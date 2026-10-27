@@ -1,7 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
-use zenro_contract::ids::{ConversationId, RunId};
+use zenro_contract::ids::ConversationId;
 
-use crate::command::receipt::parse_uuid;
+use crate::command::active::active_statuses;
 
 use crate::op_error::OpError;
 
@@ -20,13 +20,17 @@ const PENDING_ASK: &str =
     "SELECT EXISTS (SELECT 1 FROM approvals WHERE conversation_id = ?1 AND status = 'pending')
     OR EXISTS (SELECT 1 FROM questions WHERE conversation_id = ?1 AND status = 'pending')";
 
-const COMMAND_STATE: &str = "SELECT
+const COMMAND_STATE: &str = concat!(
+    "SELECT
     EXISTS (SELECT 1 FROM command_states WHERE conversation_id = ?1
-            AND status IN ('dispatching', 'running')),
+            AND status IN ",
+    active_statuses!(),
+    "),
     EXISTS (SELECT 1 FROM command_states WHERE conversation_id = ?1 AND status = 'queued'),
     EXISTS (SELECT 1 FROM command_states WHERE conversation_id = ?1
             AND status = 'dispatch_unknown'),
-    (SELECT queue_paused_reason IS NOT NULL FROM conversations WHERE conversation_id = ?1)";
+    (SELECT queue_paused_reason IS NOT NULL FROM conversations WHERE conversation_id = ?1)"
+);
 
 pub fn child_turn(conn: &Connection, chat: ConversationId) -> Result<ChildTurn, OpError> {
     let id = chat.to_string();
@@ -114,18 +118,4 @@ pub fn final_text(
         .optional()?;
 
     Ok(text.flatten().unwrap_or_default())
-}
-
-/* the run an interrupt must name */
-pub fn active_run(conn: &Connection, chat: ConversationId) -> Result<Option<RunId>, OpError> {
-    let run: Option<String> = conn
-        .query_row(
-            "SELECT run_id FROM command_states WHERE conversation_id = ?1
-             AND status IN ('dispatching', 'running') AND run_id IS NOT NULL",
-            [chat.to_string()],
-            |row| row.get(0),
-        )
-        .optional()?;
-
-    run.map(|id| parse_uuid(&id).map(RunId)).transpose()
 }

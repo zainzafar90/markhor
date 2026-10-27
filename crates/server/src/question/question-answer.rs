@@ -1,5 +1,4 @@
 use std::sync::Arc;
-use std::time::Duration;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use tokio::sync::oneshot;
@@ -9,7 +8,7 @@ use zenro_contract::question::{
     AgentQuestion, AnswerItem, QuestionAnswerBody, QuestionReply, QuestionStatus,
 };
 
-use crate::dispatch::active_run_delivery::{Job, Settlement};
+use crate::dispatch::active_run_delivery::{Acked, Job, Settlement};
 use crate::dispatch::active_runs::ActiveRuns;
 use crate::journal::append::now;
 use crate::op_error::OpError;
@@ -21,8 +20,6 @@ use crate::question::row::{
 use crate::question::validate::{settled_reply, validated_status};
 use crate::store::handle::Store;
 use crate::store::open::EnvironmentMeta;
-
-const DELIVERY_TIMEOUT: Duration = Duration::from_secs(5);
 
 enum Resolution {
     Answered(QuestionScope, QuestionStatus),
@@ -54,11 +51,11 @@ pub async fn answer_question(
 
                     runs.deliver(
                         scope.run_id,
-                        Job::Answer {
-                            answer,
+                        Job::Answer(Acked {
+                            message: answer,
                             ack,
                             settlement: owned,
-                        },
+                        }),
                     );
                 }
             },
@@ -146,15 +143,7 @@ async fn expire_unless_taken(
     status: QuestionStatus,
     (acked, settlement): (oneshot::Receiver<()>, Arc<Settlement>),
 ) -> Result<QuestionStatus, OpError> {
-    if matches!(
-        tokio::time::timeout(DELIVERY_TIMEOUT, acked).await,
-        Ok(Ok(()))
-    ) {
-        return Ok(status);
-    }
-
-    /* the worker holds it: it will be sent, so it is not expired */
-    if !settlement.expire() {
+    if settlement.delivered_within(acked).await {
         return Ok(status);
     }
 

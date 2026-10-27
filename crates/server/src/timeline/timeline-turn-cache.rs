@@ -15,12 +15,35 @@ pub enum TurnChange {
     Dropped(ConversationId),
 }
 
-#[derive(Default)]
+/* chats share epochs by stripe; a clash only costs a fill */
+const STRIPES: usize = 64;
+
 struct Inner {
-    /* bumped by every change; a read that began earlier must not fill */
-    epoch: u64,
+    /* bumped by every change to a chat in the stripe; an earlier read must not fill */
+    epochs: [u64; STRIPES],
     /* least recently opened first */
     chats: Vec<(ConversationId, Vec<Turn>)>,
+}
+
+impl Default for Inner {
+    fn default() -> Self {
+        Self {
+            epochs: [0; STRIPES],
+            chats: Vec::new(),
+        }
+    }
+}
+
+fn stripe(chat: ConversationId) -> usize {
+    (chat.0.as_u128() % STRIPES as u128) as usize
+}
+
+fn change_chat(change: &TurnChange) -> ConversationId {
+    match *change {
+        TurnChange::Appended(chat, _)
+        | TurnChange::Bookmarked(chat, _, _)
+        | TurnChange::Dropped(chat) => chat,
+    }
 }
 
 #[derive(Default)]
@@ -29,8 +52,8 @@ pub struct TurnCache {
 }
 
 impl TurnCache {
-    pub fn epoch(&self) -> u64 {
-        self.lock().epoch
+    pub fn epoch(&self, chat: ConversationId) -> u64 {
+        self.lock().epochs[stripe(chat)]
     }
 
     /* a hit also marks the chat as the most recently opened */
@@ -45,11 +68,11 @@ impl TurnCache {
         Some(result)
     }
 
-    /* false when a change landed since `epoch` was read */
+    /* false when a change to this chat landed since `epoch` was read */
     pub fn fill(&self, chat: ConversationId, mut turns: Vec<Turn>, epoch: u64) -> bool {
         let mut inner = self.lock();
 
-        if inner.epoch != epoch {
+        if inner.epochs[stripe(chat)] != epoch {
             return false;
         }
 
@@ -72,9 +95,8 @@ impl TurnCache {
 
         let mut inner = self.lock();
 
-        inner.epoch += 1;
-
         for change in changes {
+            inner.epochs[stripe(change_chat(change))] += 1;
             apply_one(&mut inner.chats, change);
         }
     }
@@ -90,7 +112,7 @@ impl TurnCache {
             let mut inner = poisoned.into_inner();
 
             inner.chats.clear();
-            inner.epoch += 1;
+            inner.epochs.iter_mut().for_each(|epoch| *epoch += 1);
             self.inner.clear_poison();
 
             inner
