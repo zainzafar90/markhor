@@ -120,8 +120,8 @@ async fn an_unanswered_tool_use_is_interrupted() {
     assert_eq!(
         verdict,
         Reconciled::Interrupted {
+            evidence: "prompt found, Claude did not finish the turn".to_owned(),
             text: Some("Checking.".to_owned()),
-            text: None,
         }
     );
 }
