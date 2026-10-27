@@ -19,6 +19,11 @@ export function projectsOf(envs: readonly EnvFacts[]): OnboardingProjectItem[] {
   );
 }
 
+/* a null list is unread, not empty */
+export function projectsKnown(envs: readonly EnvFacts[]): boolean {
+  return envs.every((env) => env.projects !== null);
+}
+
 /* a terminal belongs to a chat, so Sign in needs one on that machine */
 export function firstChatIds(envs: readonly EnvFacts[]): ReadonlyMap<string, string> {
   return new Map(
