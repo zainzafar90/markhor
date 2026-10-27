@@ -42,6 +42,7 @@ mod registry_open;
 pub mod registry_types;
 #[path = "preview-scan.rs"]
 pub mod scan;
+#[cfg(any(target_os = "macos", test))]
 #[path = "preview-scan-netstat.rs"]
 pub mod scan_netstat;
 #[path = "preview-scan-origin.rs"]

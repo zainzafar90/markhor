@@ -6,13 +6,19 @@ Setup is in [vps.md](vps.md); problems and fixes are in [vps-troubleshooting.md]
 
 | Task | Command |
 |---|---|
-| Status and logs | `systemctl --user status zenro` · `journalctl --user -u zenro -f` |
+| Status | `systemctl --user status zenro` |
+| Logs | `journalctl --user -u zenro -f` (follow) · `journalctl --user -u zenro --since "1 hour ago"` · `journalctl --user -u zenro -p warning` (warnings and errors) |
 | Pair a new device | `zenro pair --data-dir ~/.zenro --host <tailscale-ip>:7420 --name phone` (link works once, 10 min) |
 | Devices | `zenro device list --data-dir ~/.zenro` · `zenro device revoke <id> --data-dir ~/.zenro` |
 | Reach the Mac through this box | On the Mac: `~/.local/bin/zenro device add vps-hub --data-dir ~/.zenro \| ssh zain@zenro '~/.local/bin/zenro peer add mac http://<mac-tailscale-ip>:7420 --data-dir ~/.zenro'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
 | Peers | `zenro peer list --data-dir ~/.zenro` · `zenro peer remove mac --data-dir ~/.zenro` |
 | Restart | `systemctl --user restart zenro` (running turns end as "outcome unknown"; nothing is re-sent) |
 | Backup now | `zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |
+
+The service logs go to the journal. The pairing link and token go to stdout, which is discarded, so the journal
+never holds a token. If `journalctl --user` shows nothing, you may not be in the `systemd-journal` group
+(`sudo usermod -aG systemd-journal $USER`, then log in again), or the journal is not stored on disk
+(`sudo mkdir -p /var/log/journal && sudo systemctl restart systemd-journald`).
 
 Backups run daily into `~/.zenro/backups` and are kept for 14 days. They stay on the same box; add the
 off-site copy below so losing the box doesn't lose your history.

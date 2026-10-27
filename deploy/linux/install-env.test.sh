@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2016
+# Runs deploy/linux/install.sh against stub systemctl/tailscale in a temp HOME.
+#   bash deploy/linux/install-env.test.sh
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+failures=0
+
+check() {
+  if ! eval "$2"; then
+    echo "FAIL: $1"
+    failures=$((failures + 1))
+  fi
+}
+
+new_sandbox() {
+  tmp="$(mktemp -d)"
+  export HOME="$tmp/home"
+  mkdir -p "$HOME/.zenro" "$HOME/.config/zenro" "$tmp/bin" "$tmp/repo/deploy" "$tmp/repo/target/release" "$tmp/repo/apps/web/dist"
+  touch "$HOME/.zenro/token" "$tmp/repo/apps/web/dist/index.html"
+  cp -R "$root/deploy/linux" "$tmp/repo/deploy/linux"
+  printf '#!/bin/sh\necho "pair $*"\n' > "$tmp/repo/target/release/zenro"
+  chmod +x "$tmp/repo/target/release/zenro"
+  stub uname 'echo Linux'
+  stub systemctl 'echo "systemctl $*" >> "$LOG"'
+  stub loginctl 'echo Linger=yes'
+  stub tailscale 'echo "tailscale $*" >> "$LOG"
+case "$1 $2" in
+  "ip -4") echo 100.64.0.9 ;;
+  "serve status") exit "${TS_STATUS_EXIT:-0}" ;;
+  "status --json") echo "{\"Self\":{\"DNSName\":\"box.tn.ts.net.\"}}" ;;
+esac'
+  export LOG="$tmp/calls.log"
+  : > "$LOG"
+  export PATH="$tmp/bin:$PATH"
+}
+
+stub() { printf '#!/bin/sh\n%s\n' "$2" > "$tmp/bin/$1"; chmod +x "$tmp/bin/$1"; }
+
+install_run() { (cd "$tmp/repo" && bash deploy/linux/install.sh "$@") > "$tmp/out" 2>&1; }
+
+env_file() { echo "$HOME/.config/zenro/zenro.env"; }
+
+seed_env() {
+  printf 'ZENRO_BIND=100.64.0.1:7420\nZENRO_HARNESS_ARGS=--harness claude\nZENRO_PEER_ARGS=\nPATH=/x\n' > "$(env_file)"
+}
+
+command -v jq >/dev/null || { echo "skip: jq is needed"; exit 0; }
+original_path="$PATH"
+
+new_sandbox; seed_env
+install_run --bind 100.64.0.2:7421 --harness codex --harness opencode --peer-origin https://a.ts.net
+check "bind replaces ZENRO_BIND" "grep -qx 'ZENRO_BIND=100.64.0.2:7421' $(env_file)"
+check "harness replaces its line" "grep -qx 'ZENRO_HARNESS_ARGS=--harness codex --harness opencode' $(env_file)"
+check "peer replaces its line" "grep -qx 'ZENRO_PEER_ARGS=--peer-origin https://a.ts.net' $(env_file)"
+check "other lines kept" "grep -qx 'PATH=/x' $(env_file)"
+check "one bind line only" "[ \"\$(grep -c '^ZENRO_BIND=' $(env_file))\" = 1 ]"
+PATH="$original_path"
+
+new_sandbox; seed_env
+install_run
+check "no flags leave the env untouched" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $(env_file)"
+PATH="$original_path"
+
+new_sandbox; seed_env
+install_run --tailscale-https
+check "https keeps the existing bind" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $(env_file)"
+check "serve points at the existing bind" "grep -q 'tailscale serve --bg --https=443 http://100.64.0.1:7420' $LOG"
+PATH="$original_path"
+
+new_sandbox
+install_run --tailscale-https
+check "fresh https defaults to loopback" "grep -qx 'ZENRO_BIND=127.0.0.1:7420' $(env_file)"
+PATH="$original_path"
+
+new_sandbox; seed_env
+TS_STATUS_EXIT=1 install_run --tailscale-https --bind 127.0.0.1:7420 && status=0 || status=$?
+check "blocked serve fails the install" "[ $status -ne 0 ]"
+check "blocked serve names the operator fix" "grep -q 'sudo tailscale set --operator=' $tmp/out"
+check "blocked serve keeps the env" "grep -qx 'ZENRO_BIND=100.64.0.1:7420' $(env_file)"
+check "blocked serve installs no binary" "[ ! -e $HOME/.local/bin/zenro ]"
+check "blocked serve never restarts the service" "! grep -q systemctl $LOG"
+PATH="$original_path"
+
+if [[ "$failures" -gt 0 ]]; then
+  echo "$failures check(s) failed"
+  exit 1
+fi
+
+echo "linux installer checks passed"
