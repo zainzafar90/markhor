@@ -65,6 +65,12 @@ async fn a_running_update_is_recorded_and_forgotten_when_it_ends() {
     let dir = world.server.data_dir.clone();
 
     assert_eq!(start(&client).await.status, 202);
+    let deadline = Instant::now() + Duration::from_secs(5);
+
+    while rows(&dir) == 0 && Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+
     assert_eq!(rows(&dir), 1, "a crash would lose the updater");
 
     finished_update(&client, "codex").await;
