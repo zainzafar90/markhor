@@ -17,6 +17,13 @@ pub enum ReconcilePlan {
 }
 
 impl FakeAdapter {
+    /* answers every reconcile that hangs, late */
+    pub fn answer_hanging(&self, answer: Reconciled) {
+        for sender in lock(&self.hanging).drain(..) {
+            let _ = sender.send(answer.clone());
+        }
+    }
+
     /* the prompt scripts the answer */
     pub(crate) fn answer_reconcile(
         &self,
