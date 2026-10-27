@@ -15,14 +15,13 @@ export type OnboardingStore = {
   restart(): void;
 };
 
-/* memory leads: a refused write still moves this page */
+/* memory leads only after a refused write */
 export function createOnboardingStore(storage: RecordStorage | null): OnboardingStore {
   let held: SavedRecord | null = null;
   const store = createDeviceStore<OnboardingRecord>(() => held ?? readRecord(storage));
 
   function save(record: SavedRecord): void {
-    held = record;
-    writeRecord(storage, record);
+    held = writeRecord(storage, record) ? null : record;
     store.refresh();
   }
 
