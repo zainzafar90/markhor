@@ -149,7 +149,7 @@ pub fn on_run_settled(
     }
 
     match prompt {
-        Some(prompt) => record_seen_through(conn, chat, &sent.key, prompt),
+        Some(prompt) => record_seen_through(conn, chat, (&sent.key, &sent.sessions), prompt),
         None => Ok(()),
     }
 }
