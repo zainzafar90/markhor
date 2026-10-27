@@ -1,12 +1,14 @@
+import {
+  createWatchedWorker,
+  type WatchedHandlers,
+  type WatchedPort,
+} from "../workers/watched-worker-link.ts";
 import type { ParseInput, ParseRequest, ParseResponse } from "./markdown-protocol.ts";
 import type { MdDocument } from "./markdown-tree.ts";
 
-export type WorkerPort = { post(request: ParseRequest): void; terminate(): void };
+export type WorkerPort = WatchedPort<ParseRequest>;
 
-export type WorkerHandlers = {
-  onResponse(response: ParseResponse): void;
-  onCrash(reason: string): void;
-};
+export type WorkerHandlers = WatchedHandlers<ParseResponse>;
 
 export type SpawnWorker = (handlers: WorkerHandlers) => WorkerPort;
 
@@ -30,102 +32,41 @@ type Pending = { input: ParseInput; attempts: number; done(outcome: ParseOutcome
 
 /* one worker; a crash or hang restarts it */
 export function createWorkerLink(options: WorkerLinkOptions): WorkerLink {
-  const pending = new Map<number, Pending>();
-  let port: WorkerPort | null = null;
-  let watchdog: ReturnType<typeof setTimeout> | null = null;
-  let nextId = 1;
   let restarts = 0;
-
-  function armWatchdog(): void {
-    if (watchdog !== null) {
-      clearTimeout(watchdog);
-      watchdog = null;
-    }
-
-    if (pending.size > 0) {
-      watchdog = setTimeout(() => crash(port, "worker timed out"), options.timeoutMs);
-    }
-  }
-
-  function connect(): WorkerPort {
-    const spawned: WorkerPort = options.spawn({
-      onResponse: (response) => {
-        if (spawned === port) {
-          answer(response);
-        }
-      },
-      onCrash: (reason) => crash(spawned, reason),
-    });
-
-    port = spawned;
-
-    return spawned;
-  }
-
-  function answer(response: ParseResponse): void {
-    const request = pending.get(response.id);
-
-    if (!request) {
-      return;
-    }
-
-    pending.delete(response.id);
-    armWatchdog();
-
-    if (response.kind === "parsed") {
-      request.done({ kind: "parsed", doc: response.doc, bytes: response.bytes });
-      return;
-    }
-
-    options.onIssue(
-      `markdown parse failed (${request.input.text.length} chars): ${response.message}`,
-    );
-    request.done({ kind: "failed", message: response.message });
-  }
-
-  function crash(crashed: WorkerPort | null, reason: string): void {
-    if (crashed === null || crashed !== port) {
-      return;
-    }
-
-    crashed.terminate();
-    port = null;
-    restarts += 1;
-    options.onIssue(`markdown worker restarted: ${reason}`);
-
-    const retry = [...pending].filter(([id, request]) => {
-      request.attempts += 1;
-
-      if (request.attempts <= options.maxAttempts) {
-        return true;
+  const worker = createWatchedWorker<ParseRequest, ParseResponse, Pending>({
+    spawn: options.spawn,
+    timeoutMs: options.timeoutMs,
+    stallReason: "worker timed out",
+    onAnswer(request, response) {
+      if (response.kind === "parsed") {
+        request.done({ kind: "parsed", doc: response.doc, bytes: response.bytes });
+        return;
       }
 
-      pending.delete(id);
-      request.done({ kind: "failed", message: `markdown worker gave up: ${reason}` });
+      options.onIssue(
+        `markdown parse failed (${request.input.text.length} chars): ${response.message}`,
+      );
+      request.done({ kind: "failed", message: response.message });
+    },
+    onLost(lost, reason) {
+      restarts += 1;
+      options.onIssue(`markdown worker restarted: ${reason}`);
 
-      return false;
-    });
+      for (const { id, entry } of lost) {
+        entry.attempts += 1;
 
-    if (retry.length > 0) {
-      const fresh = connect();
-
-      retry.forEach(([id, request]) => fresh.post({ id, ...request.input }));
-    }
-
-    armWatchdog();
-  }
+        if (entry.attempts <= options.maxAttempts) {
+          worker.resubmit(id, entry, { id, ...entry.input });
+        } else {
+          entry.done({ kind: "failed", message: `markdown worker gave up: ${reason}` });
+        }
+      }
+    },
+  });
 
   return {
     parse(input, done) {
-      const id = nextId;
-
-      nextId += 1;
-      pending.set(id, { input, attempts: 1, done });
-      (port ?? connect()).post({ id, ...input });
-
-      if (pending.size === 1) {
-        armWatchdog();
-      }
+      worker.submit({ input, attempts: 1, done }, (id) => ({ id, ...input }));
     },
     restarts: () => restarts,
   };
