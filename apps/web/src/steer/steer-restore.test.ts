@@ -1,16 +1,98 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { mergeEarlierSteer } from "./steer-restore.ts";
+import { foldComments, type ReplyComment } from "../reply-comments/reply-comment-format.ts";
+import { planRestore, restoreEarlierSteer, type RestoreIo } from "./steer-restore.ts";
+
+const NOTE: ReplyComment = { id: "c1", quote: "a line", comment: "fix this", source: null };
+
+function io(persisted: string, tray: readonly ReplyComment[] = []) {
+  const state = { persisted, tray, shown: null as string | null, cleared: false };
+  const fake: RestoreIo = {
+    readPersisted: () => state.persisted,
+    writePersisted: (text) => {
+      state.persisted = text;
+    },
+    tray: () => state.tray,
+    clearTray: () => {
+      state.cleared = true;
+    },
+    show: (text) => {
+      state.shown = text;
+    },
+  };
+
+  return { state, fake };
+}
 
 test("an empty box gets the earlier steer", () => {
-  assert.equal(mergeEarlierSteer("", "first"), "first");
+  assert.deepEqual(planRestore("", [], "first"), { draft: "first", clearTray: false });
 });
 
 test("newer text stays below the earlier steer", () => {
-  assert.equal(mergeEarlierSteer("second", "first"), "first\n\nsecond");
+  assert.equal(planRestore("second", [], "first")?.draft, "first\n\nsecond");
 });
 
-test("the same text is not doubled", () => {
-  assert.equal(mergeEarlierSteer("first", "first"), "first");
+test("a box that already holds the steer needs nothing", () => {
+  assert.equal(planRestore("first", [], "first"), null);
+  assert.equal(planRestore("a first b", [], "first"), null);
+
+  const sent = foldComments("body", [NOTE]);
+
+  assert.equal(planRestore("body", [NOTE], sent), null);
+});
+
+test("comments already inside the steer leave the tray, so they are not folded twice", () => {
+  const sent = foldComments("body", [NOTE]);
+  const plan = planRestore("other", [NOTE], sent);
+
+  assert.deepEqual(plan, { draft: `${sent}\n\nother`, clearTray: true });
+});
+
+test("a tray the steer did not carry stays", () => {
+  assert.equal(planRestore("", [NOTE], "plain steer")?.clearTray, false);
+});
+
+test("restore builds on the latest saved draft, not the one in this tab", () => {
+  const { state, fake } = io("newer edits from the second tab");
+
+  assert.equal(restoreEarlierSteer(fake, "earlier"), true);
+  assert.equal(state.persisted, "earlier\n\nnewer edits from the second tab");
+  assert.equal(state.shown, state.persisted);
+});
+
+test("restore reports false and writes nothing when the box holds the steer", () => {
+  const { state, fake } = io("same");
+
+  assert.equal(restoreEarlierSteer(fake, "same"), false);
+  assert.equal(state.shown, null);
+});
+
+test("restore clears the tray only after the draft is saved", () => {
+  const sent = foldComments("body", [NOTE]);
+  const { state, fake } = io("other", [NOTE]);
+
+  restoreEarlierSteer(fake, sent);
+
+  assert.equal(state.cleared, true);
+});
+
+test("a draft that did not stick is an error, and the tray stays", () => {
+  const { state, fake } = io("other", [NOTE]);
+
+  fake.writePersisted = () => undefined;
+
+  assert.throws(() => restoreEarlierSteer(fake, foldComments("body", [NOTE])), /not saved/);
+  assert.equal(state.cleared, false);
+  assert.equal(state.shown, null);
+});
+
+test("a storage error propagates so the saved steer is kept", () => {
+  const { fake } = io("other");
+
+  fake.writePersisted = () => {
+    throw new Error("quota exceeded");
+  };
+
+  assert.throws(() => restoreEarlierSteer(fake, "earlier"), /quota/);
 });
