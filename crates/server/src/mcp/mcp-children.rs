@@ -65,13 +65,11 @@ pub fn require_within_ceiling(
 /* the mode a claimed turn will launch with must fit the parent's mode as it is now */
 pub fn queued_breach(
     conn: &Connection,
+    parent: ConversationId,
     chat: ConversationId,
     launching: PermissionMode,
 ) -> Result<Option<String>, OpError> {
-    match started_by(conn, chat)? {
-        Some(parent) => ceiling_breach(conn, parent, chat, Some(launching)),
-        None => Ok(None),
-    }
+    ceiling_breach(conn, parent, chat, Some(launching))
 }
 
 /* `launching`: the child's mode when it is already fixed, else the stored one */
