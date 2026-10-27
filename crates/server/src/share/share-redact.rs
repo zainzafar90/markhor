@@ -1,6 +1,7 @@
 use zenro_contract::stderr_redact::{Slot, redact_counted};
 
 use crate::git::redact::{may_hold_credentials, redact as redact_url};
+use crate::share::redact_embedded::hide_embedded;
 
 pub struct Redacted {
     pub text: String,
@@ -13,8 +14,9 @@ pub fn redact_text(text: &str, home: &str) -> Redacted {
         .split('\n')
         .map(|line| {
             let (line, found) = redact_counted(line, Slot::Marked);
+            let (line, embedded) = hide_embedded(&line);
 
-            hidden += found;
+            hidden += found + embedded;
 
             if !may_hold_credentials(&line) {
                 return line;
