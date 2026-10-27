@@ -87,13 +87,15 @@ export function inline(node: MdastNode, context: ParseContext, depth: number): M
       return [{ kind: "break" }];
     }
     case "link": {
-      const href = safeLinkHref(node.url);
+      const href = safeLinkHref(restoreMath(node.url, context.math));
       const children = inlines(node.children, context, depth);
 
       return href === null ? children : [{ kind: "link", href, children }];
     }
     case "image": {
-      return [imageNode(node.url, restoreMath(node.alt ?? "", context.math))];
+      const alt = restoreMath(node.alt ?? "", context.math);
+
+      return [imageNode(restoreMath(node.url, context.math), alt)];
     }
     case "imageReference": {
       return [{ kind: "image", href: null, alt: restoreMath(node.alt ?? "", context.math) }];

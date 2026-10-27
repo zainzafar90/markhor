@@ -147,3 +147,14 @@ test("the tree is plain JSON", () => {
 
   assert.deepEqual(JSON.parse(JSON.stringify(doc)), doc);
 });
+
+test("a formula marker inside a link or image address is the address again", () => {
+  const address = "https://host.example/s?q=$$x$$";
+  const link = inlinesOf(`[go](${address})`);
+  const image = inlinesOf(`![a](${address})`);
+
+  assert.deepEqual(link, [
+    { kind: "link", href: address, children: [{ kind: "text", text: "go" }] },
+  ]);
+  assert.equal(image[0]?.kind === "image" ? image[0].href : "", address);
+});

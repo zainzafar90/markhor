@@ -178,3 +178,24 @@ test("a finished block parses again unmended, then replaces the streamed tree", 
   assert.ok(client.peek(finished));
   assert.equal(client.peek(streamed("Log [INFO]")), undefined, "the mended tree is dropped");
 });
+
+test("a parse made under the old math setting is never shown after the setting changes", (context) => {
+  context.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+
+  const { link, calls } = fakeLink();
+  const client = createMarkdownClient({ link });
+  const shown: Array<boolean | undefined> = [];
+  const deliver = (parsed: ParseInput): void => {
+    shown.push(parsed.singleDollar);
+  };
+
+  client.render("txt:1", { text: "a $b$ c", streaming: false, singleDollar: false }, deliver);
+  client.render("txt:1", { text: "a $b$ c", streaming: false, singleDollar: true }, deliver);
+  answer(calls[0]);
+
+  assert.deepEqual(shown, [], "the old setting's result is stale");
+
+  context.mock.timers.tick(STREAM_THROTTLE_MS);
+  answer(calls[1]);
+  assert.deepEqual(shown, [true]);
+});

@@ -42,6 +42,10 @@ function isStale(slot: Slot, input: ParseInput): boolean {
     return true;
   }
 
+  if ((slot.latest.singleDollar ?? false) !== (input.singleDollar ?? false)) {
+    return true;
+  }
+
   return slot.shown !== null && rank(slot.shown) >= rank(input);
 }
 
