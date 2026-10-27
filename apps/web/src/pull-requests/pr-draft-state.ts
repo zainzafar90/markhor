@@ -14,6 +14,7 @@ import type { PrSession } from "./pr-queries.ts";
 import {
   createSaveTimer,
   DRAFT_SAVE_MS,
+  editsAfterSend,
   emptyDraft,
   findDraft,
   isEmptyDraft,
@@ -46,7 +47,9 @@ export type PrDraftState = {
   update(patch: Partial<PrDraftBody>): void;
   discard(): Promise<boolean>;
   /* the server drops the row it sent; this only reads the list again */
-  afterSent(): Promise<void>;
+  /* count the edits now; give it to afterSent */
+  mark(): number;
+  afterSent(mark: number): Promise<void>;
   flush(): void;
 };
 
@@ -66,6 +69,7 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
   const [local, setLocal] = useState<PrDraftBody | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const held = useRef<PrDraftBody | null>(null);
+  const edits = useRef(0);
   const timer = useRef<ReturnType<typeof createSaveTimer> | null>(null);
   const listKey = prDraftsKey(session.environment.key, projectId, number);
   const load = query.data;
@@ -119,6 +123,7 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
       const next = { ...(local ?? server ?? emptyDraft(kind, threadId)), ...patch };
 
       held.current = next;
+      edits.current += 1;
       setLocal(next);
       timer.current?.touch();
     },
@@ -144,10 +149,14 @@ export function usePrDraft(key: PrDraftKey): PrDraftState {
 
       return true;
     },
-    async afterSent() {
-      timer.current?.cancel();
-      held.current = null;
-      setLocal(null);
+    mark: () => edits.current,
+    async afterSent(mark) {
+      if (!editsAfterSend(edits.current, mark)) {
+        timer.current?.cancel();
+        held.current = null;
+        setLocal(null);
+      }
+
       await client.invalidateQueries({ queryKey: listKey });
     },
     flush: () => timer.current?.flush(),

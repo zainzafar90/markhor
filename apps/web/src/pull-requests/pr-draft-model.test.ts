@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createSaveTimer, emptyDraft, findDraft, isEmptyDraft } from "./pr-draft-model.ts";
+import {
+  createSaveTimer,
+  editsAfterSend,
+  emptyDraft,
+  findDraft,
+  isEmptyDraft,
+} from "./pr-draft-model.ts";
 
 test("a draft with only spaces is empty, so it is dropped instead of saved", () => {
   assert.equal(isEmptyDraft({ ...emptyDraft("comment", null), text: "  \n" }), true);
@@ -50,4 +56,9 @@ test("flush saves a pending edit now and a second flush saves nothing", () => {
   timer.flush();
 
   assert.equal(saves, 1);
+});
+
+test("edits made after the send began are kept, none means the draft can clear", () => {
+  assert.equal(editsAfterSend(4, 4), false);
+  assert.equal(editsAfterSend(5, 4), true);
 });
