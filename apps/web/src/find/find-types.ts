@@ -52,3 +52,12 @@ export const CLOSED: FindView = {
   index: null,
   shown: false,
 };
+
+/* a new query shows no old matches while the server counts */
+export const SEARCHING: Partial<FindView> = {
+  status: { kind: "searching", loaded: 0 },
+  list: NO_MATCHES,
+  truncated: false,
+  current: null,
+  shown: false,
+};
