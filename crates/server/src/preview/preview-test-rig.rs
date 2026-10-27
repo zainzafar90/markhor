@@ -10,6 +10,7 @@ use zenro_contract::ids::ConversationId;
 use zenro_contract::preview::PreviewSlot;
 
 use crate::preview::access::Grant;
+use crate::preview::listener_check::{Reader, system_reader};
 use crate::preview::registry::Previews;
 use crate::preview::scan::Found;
 use crate::preview::slot::Limits;
@@ -147,10 +148,14 @@ pub struct Rig {
 
 impl Rig {
     pub fn with(limits: Limits) -> Self {
+        Self::reading(limits, system_reader)
+    }
+
+    pub fn reading(limits: Limits, reader: Reader) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let (stop, shutdown) = watch::channel(false);
         let host = Some("127.0.0.1".parse().unwrap());
-        let previews = Previews::new(host, dir.path().to_path_buf(), limits, shutdown);
+        let previews = Previews::reading(host, dir.path().to_path_buf(), limits, shutdown, reader);
 
         Self {
             previews,

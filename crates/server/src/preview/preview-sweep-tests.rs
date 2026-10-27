@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use zenro_contract::preview::SlotState;
@@ -5,6 +6,7 @@ use zenro_contract::preview::SlotState;
 use super::test_raw::*;
 use super::test_rig::*;
 use crate::access::device_store::{mint_device, revoke_device};
+use crate::preview::listener_check::{Rows, system_reader};
 use crate::preview::slot::Limits;
 
 #[tokio::test]
@@ -80,11 +82,8 @@ async fn a_live_process_that_no_longer_holds_the_port_stops_the_slot() {
         .await
         .unwrap();
     let cookie = rig.sign_in(&opened.slot, None, "/").await;
-
-    rig.previews.sweep().await;
-
-    let slots = rig.previews.list(rig.chat).await;
     let reply = raw(opened.slot.gateway_port, &get("/", Some(&cookie))).await;
+    let slots = rig.previews.list(rig.chat).await;
 
     child.kill().unwrap();
     child.wait().unwrap();
@@ -93,10 +92,22 @@ async fn a_live_process_that_no_longer_holds_the_port_stops_the_slot() {
     assert!(up.heads().is_empty());
 }
 
+static UNREADABLE: AtomicBool = AtomicBool::new(false);
+static READS: AtomicUsize = AtomicUsize::new(0);
+
+fn flaky_reader(pids: Vec<u32>) -> Rows {
+    READS.fetch_add(1, Ordering::SeqCst);
+
+    match UNREADABLE.load(Ordering::SeqCst) {
+        true => Box::pin(async { None }),
+        false => system_reader(pids),
+    }
+}
+
 #[tokio::test]
 async fn an_unreadable_listener_table_refuses_forwarding_until_it_reads_again() {
     let up = Upstream::start(|_| ok("", "x")).await;
-    let rig = Rig::new();
+    let rig = Rig::reading(Limits::default(), flaky_reader);
     let slot = rig.open(&up).await;
     let cookie = rig.sign_in(&slot, None, "/").await;
     let status = || async {
@@ -105,14 +116,17 @@ async fn an_unreadable_listener_table_refuses_forwarding_until_it_reads_again() 
             .status
     };
 
-    rig.previews.sweep_with(|_| async { None }).await;
+    UNREADABLE.store(true, Ordering::SeqCst);
 
     assert_eq!(status().await, 503);
     assert!(up.heads().is_empty());
 
-    rig.previews.sweep().await;
+    UNREADABLE.store(false, Ordering::SeqCst);
+    READS.store(0, Ordering::SeqCst);
 
     assert_eq!(status().await, 200);
+    assert_eq!(status().await, 200);
+    assert_eq!(READS.load(Ordering::SeqCst), 1);
 }
 
 #[tokio::test]

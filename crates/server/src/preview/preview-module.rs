@@ -26,6 +26,8 @@ pub mod headers;
 pub mod headers_response;
 #[path = "preview-landing.rs"]
 pub mod landing;
+#[path = "preview-listener-check.rs"]
+pub mod listener_check;
 #[path = "preview-permissions-policy.rs"]
 pub mod permissions_policy;
 #[path = "preview-probe.rs"]

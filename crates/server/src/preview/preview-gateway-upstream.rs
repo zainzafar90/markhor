@@ -89,6 +89,7 @@ pub async fn send(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::preview::listener_check::{ListenerCheck, system_reader};
     use crate::preview::slot::Limits;
 
     #[test]
@@ -98,8 +99,15 @@ mod tests {
             41000,
             "127.0.0.1:5173".parse().unwrap(),
             Limits::default(),
+            ListenerCheck::new(0, system_reader),
         );
-        let v6 = SlotShared::new(1, 41001, "[::1]:5174".parse().unwrap(), Limits::default());
+        let v6 = SlotShared::new(
+            1,
+            41001,
+            "[::1]:5174".parse().unwrap(),
+            Limits::default(),
+            ListenerCheck::new(0, system_reader),
+        );
 
         assert_eq!(
             upstream_uri(&v4, "/a?b=1").unwrap().to_string(),
