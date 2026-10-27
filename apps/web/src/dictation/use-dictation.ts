@@ -12,6 +12,7 @@ import type { Combo } from "../shortcuts/shortcut-combo.ts";
 import { useShortcutBindings } from "../shortcuts/use-shortcut-bindings.ts";
 import { micClaims } from "../voice/voice-mode-mic.ts";
 import { newTake } from "./dictation-composer-take.ts";
+import { mayRefocus } from "./dictation-deliver.ts";
 import { claimingMic } from "./dictation-mic-claim.ts";
 import { holdKeyAction } from "./dictation-hold-key.ts";
 import type { Recognizer } from "./dictation-recognizer.ts";
@@ -84,7 +85,13 @@ export function useDictation(draft: ComposerText, conversationId: string): Dicta
         conversationId,
         read: draft.read,
         set: draft.set,
-        focus: () => draft.input.current?.focus(),
+        focus() {
+          const input = draft.input.current;
+
+          if (mayRefocus(document.activeElement, input, document.body)) {
+            input?.focus();
+          }
+        },
       },
     }),
   );
