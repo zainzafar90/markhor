@@ -19,7 +19,9 @@ use crate::command::wake::{Wake, wake};
 use crate::history::block_write::move_block_to_end;
 use crate::journal::append::{NewEvent, append, now};
 use crate::op_error::OpError;
-use crate::queue::edit::{QueuedCommand, apply_edit, load_queued, require_queued};
+use crate::queue::edit::{
+    QueuedCommand, apply_edit, load_queued, require_queued, require_same_text,
+};
 use crate::store::open::EnvironmentMeta;
 
 /* Send now: one write, or nothing changes */
@@ -65,7 +67,9 @@ fn promote(
     let queued = load_queued(tx, command_id)?;
 
     if already_steering(tx, &queued, command_id, body.expected_run_id)? {
-        return same_body_replay(&queued, body);
+        require_same_text(&queued, &body.text)?;
+
+        return Ok(Wake::Nothing);
     }
 
     require_queued(&queued)?;
@@ -108,18 +112,6 @@ fn promote(
     };
 
     Ok(Wake::Steer(run_id, declined, steer))
-}
-
-/* another tab's different text must not read as success */
-fn same_body_replay(queued: &QueuedCommand, body: &SteerQueued) -> Result<Wake, OpError> {
-    if queued.text != body.text {
-        return Err(OpError::rejected(
-            ErrorCode::CommandIdConflict,
-            "this message was already sent now with different text",
-        ));
-    }
-
-    Ok(Wake::Nothing)
 }
 
 /* a replay for the same run changes nothing */

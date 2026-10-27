@@ -4,6 +4,7 @@ use zenro_contract::command::CommandStatus;
 use zenro_contract::event::Event;
 use zenro_contract::ids::{CommandId, ConversationId};
 use zenro_contract::queue_edit::EditCommand;
+use zenro_contract::reply::ErrorCode;
 use zenro_contract::write::OkReply;
 
 use crate::command::receipt::parse_uuid;
@@ -51,6 +52,18 @@ pub fn require_queued(command: &QueuedCommand) -> Result<(), OpError> {
     if command.status != CommandStatus::Queued {
         return Err(OpError::invalid(
             "only a queued message can change; this one already started",
+        ));
+    }
+
+    Ok(())
+}
+
+/* another tab's different text must not read as success */
+pub fn require_same_text(command: &QueuedCommand, text: &str) -> Result<(), OpError> {
+    if command.text != text {
+        return Err(OpError::rejected(
+            ErrorCode::CommandIdConflict,
+            "this message was already sent now with different text",
         ));
     }
 
