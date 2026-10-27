@@ -9,6 +9,8 @@ import { archivedKey, conversationsKey } from "../environments/env-query-keys.ts
 export function conversationsQuery(session: AppSession) {
   return {
     queryKey: conversationsKey(session.environment.key),
+    /* events refresh it; a chat switch must not refetch */
+    staleTime: Infinity,
     queryFn: async (): Promise<ConversationSummary[]> => {
       const result = await session.api.listConversations();
 
