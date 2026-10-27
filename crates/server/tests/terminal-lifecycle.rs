@@ -10,13 +10,13 @@ use zenro_contract::terminal::{EndReason, TerminalEnd, TerminalReply};
 use zenro_contract::ids::TerminalId;
 
 use support::terminal::{Shell, Watch, chat, list, open};
-use support::terminal_world::{gone, server, start_job};
+use support::terminal_world::{gone, server, start_job, terminal_client};
 
 #[tokio::test]
 async fn close_ends_a_background_job_and_the_stream_says_closed() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -43,7 +43,7 @@ async fn close_ends_a_background_job_and_the_stream_says_closed() {
 async fn a_shell_running_a_command_is_listed_busy_and_an_idle_one_is_not() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -67,7 +67,7 @@ async fn a_shell_running_a_command_is_listed_busy_and_an_idle_one_is_not() {
 async fn a_shell_that_exits_stays_listed_as_ended_with_no_content_until_dismissed() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -95,7 +95,7 @@ async fn a_shell_that_exits_stays_listed_as_ended_with_no_content_until_dismisse
 async fn archiving_the_chat_ends_its_terminals_and_their_jobs() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -116,7 +116,7 @@ async fn archiving_the_chat_ends_its_terminals_and_their_jobs() {
 async fn a_graceful_server_stop_ends_every_shell_and_its_jobs() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -131,7 +131,7 @@ async fn a_graceful_server_stop_ends_every_shell_and_its_jobs() {
 async fn a_chat_whose_folder_is_gone_refuses_a_new_terminal_but_keeps_the_live_one() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, folder) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
