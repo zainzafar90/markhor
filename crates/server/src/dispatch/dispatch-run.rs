@@ -11,6 +11,7 @@ use crate::dispatch::outcome::ended;
 use crate::dispatch::pump::pump_events;
 use crate::dispatch::scheduler::Dispatcher;
 use crate::mcp::attach::turn_spawn;
+use crate::mcp::children::queued_breach;
 use crate::op_error::OpError;
 use crate::process::own::current_identity;
 use crate::queue::claim::Claim;
@@ -75,6 +76,7 @@ async fn drive(
 
     let conversation_id = claim.conversation_id;
     let harness = claim.harness;
+    let claimed_mode = claim.controls.permission_mode;
     let mut spawn =
         turn_spawn(&ctx.mcp, &ctx.store, conversation_id, claim.run_id, harness).await?;
 
@@ -103,7 +105,25 @@ async fn drive(
     /* a parked agent would outlive its token */
     request.keep_warm = warmth.keep_warm && request.spawn.mcp.is_none();
 
+    /* the parent's mode is read and the agent started under one gate: lowering waits */
+    let gate = ctx.mcp.launching().await;
+    let breach = ctx
+        .store
+        .read(move |conn| queued_breach(conn, conversation_id, claimed_mode))
+        .await?;
+
+    if let Some(reason) = breach {
+        ctx.warm.start_failed(conversation_id, warmth).await;
+
+        return finish(ctx, scope, ended(RunEndStatus::Failed, reason)).await;
+    }
+
+    ctx.barriers.reach(Point::AfterCeilingCheck).await;
+
     let started = start_turn(ctx, harness, request).await;
+
+    drop(gate);
+
     let (handle, identity) = match started {
         Ok(started) => started,
         Err(outcome) => {

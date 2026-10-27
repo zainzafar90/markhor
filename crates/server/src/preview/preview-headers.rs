@@ -35,6 +35,17 @@ pub fn is_websocket(headers: &HeaderMap) -> bool {
     upgrade && nominated(headers).iter().any(|name| name == "upgrade")
 }
 
+/* the gateway swaps in a local Origin, so the page's own is checked first */
+pub fn websocket_origin_ok(headers: &HeaderMap, public_host: &str) -> bool {
+    let own = format!("http://{public_host}");
+
+    headers.get_all(header::ORIGIN).iter().all(|origin| {
+        origin
+            .to_str()
+            .is_ok_and(|origin| origin.eq_ignore_ascii_case(&own))
+    })
+}
+
 pub(super) fn nominated(headers: &HeaderMap) -> Vec<String> {
     headers
         .get_all(header::CONNECTION)

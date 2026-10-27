@@ -7,13 +7,13 @@ use zenro_contract::reply::{ErrorCode, ErrorReply};
 use zenro_contract::terminal::TerminalInputReply;
 
 use support::terminal::{Shell, Watch, chat};
-use support::terminal_world::server;
+use support::terminal_world::{server, terminal_client};
 
 #[tokio::test]
 async fn a_viewer_resumes_from_its_offset_and_a_late_one_gets_a_snapshot() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut first = Watch::open(&client, shell.id, None).await;
@@ -40,7 +40,7 @@ async fn a_viewer_resumes_from_its_offset_and_a_late_one_gets_a_snapshot() {
 async fn a_viewer_behind_the_kept_output_gets_a_snapshot_marked_dropped() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut first = Watch::open(&client, shell.id, None).await;
@@ -64,7 +64,7 @@ async fn a_viewer_behind_the_kept_output_gets_a_snapshot_marked_dropped() {
 async fn a_retried_input_batch_types_once() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -88,7 +88,7 @@ async fn a_retried_input_batch_types_once() {
 async fn input_over_64_kib_or_not_base64_is_refused_and_the_shell_still_works() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let big = shell.send_raw(&client, 0, &vec![b'a'; 64 * 1024 + 1]).await;
@@ -108,7 +108,7 @@ async fn input_over_64_kib_or_not_base64_is_refused_and_the_shell_still_works() 
 async fn a_resize_reaches_the_shell() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut watch = Watch::open(&client, shell.id, None).await;
@@ -137,7 +137,7 @@ async fn a_resize_reaches_the_shell() {
 async fn input_has_its_own_limit_and_is_not_held_to_120_posts_a_minute() {
     let root = tempfile::tempdir().unwrap();
     let server = server(&root);
-    let client = server.client();
+    let client = terminal_client(&server);
     let (chat_id, _) = chat(&client, &server, "site").await;
     let mut shell = Shell::start(&client, chat_id).await;
     let mut limited = None;

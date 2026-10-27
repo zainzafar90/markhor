@@ -119,5 +119,9 @@ async fn route(shared: &Arc<SlotShared>, request: Request<Incoming>) -> Response
         return pages::stopped();
     }
 
+    if shared.is_unverified() {
+        return pages::unavailable();
+    }
+
     forward(shared, request, session).await
 }

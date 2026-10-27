@@ -11,11 +11,14 @@ use crate::project::paths::{WORKTREES_DIR, path_text};
 
 const EXCLUDE_LINE: &str = ".zenro-worktrees/";
 
+#[derive(Clone)]
 pub struct AddedWorktree {
     pub folder: String,
     pub branch: String,
     pub base_branch: String,
     pub base_commit: String,
+    /* false: an earlier attempt made the folder and this call only reused it */
+    pub created: bool,
 }
 
 pub fn branch_for(conversation_id: ConversationId) -> String {
@@ -54,7 +57,9 @@ pub async fn add_worktree(
 
     exclude_worktrees(project).await?;
 
-    if folder.exists() {
+    let created = !folder.exists();
+
+    if !created {
         if !adoptable(&folder, &branch).await {
             return Err(OpError::rejected(
                 ErrorCode::GitFailed,
@@ -83,6 +88,7 @@ pub async fn add_worktree(
         branch,
         base_branch,
         base_commit,
+        created,
     })
 }
 
