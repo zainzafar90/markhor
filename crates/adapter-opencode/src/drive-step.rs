@@ -18,7 +18,7 @@ impl Driver {
         }
 
         if let Some(ask) = step.ask.take() {
-            self.on_ask(ask);
+            self.on_ask(ask).await;
         }
 
         for event in step.events {

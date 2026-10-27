@@ -14,7 +14,7 @@ impl Driver {
         self.pending
             .keys()
             .chain(self.forms.keys())
-            .any(|id| !self.unsettled.contains(id))
+            .any(|id| !self.unsettled.contains_key(id))
     }
 
     pub(crate) fn watchdog_armed(&self) -> bool {
@@ -22,6 +22,11 @@ impl Driver {
     }
 
     pub(crate) async fn on_answer(&mut self, answer: Option<QuestionAnswer>) {
+        self.answer(answer).await;
+        self.release_steers().await;
+    }
+
+    pub(super) async fn answer(&mut self, answer: Option<QuestionAnswer>) {
         let Some(answer) = answer else {
             self.answers = None;
 
@@ -41,10 +46,12 @@ impl Driver {
         self.last_activity = Instant::now();
 
         if submit(&self.api, &answer, &form).await {
-            self.delivered_ask(&answer.native_id);
+            self.unsettled.remove(&answer.native_id);
         } else {
+            let session = form.session.clone();
+
             self.forms.insert(answer.native_id.clone(), form);
-            self.unsettled.insert(answer.native_id);
+            self.unsettled.insert(answer.native_id, (session, "form"));
         }
     }
 }

@@ -2,6 +2,8 @@
 
 mod approval;
 mod approval_edges;
+#[path = "approval-gate.rs"]
+mod approval_gate;
 mod busy;
 mod compact;
 mod controls;
