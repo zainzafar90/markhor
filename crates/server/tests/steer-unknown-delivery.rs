@@ -51,8 +51,8 @@ async fn an_unknown_run_does_not_make_an_unconfirmed_steer_executable_again() {
     let behind = send_new(&client, chat, "later").await;
 
     assert_eq!(resolve(&client, first, "mark_done").await.0, 200);
-    wait_status(&client, chat, behind, CommandStatus::Completed).await;
     assert_eq!(resolve(&client, id, "cancel").await.0, 200);
+    wait_status(&client, chat, behind, CommandStatus::Completed).await;
 
     let events = journal(&client).await;
 
@@ -101,8 +101,12 @@ async fn recovering_the_original_run_does_not_resolve_a_steers_individual_delive
 
     let behind = send_new(&client, chat, "later").await;
 
-    wait_status(&client, chat, behind, CommandStatus::Completed).await;
-    assert_eq!(adapter.starts().len(), 1);
+    tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+    assert_eq!(
+        command_status(&client, chat, behind).await,
+        CommandStatus::Queued
+    );
+    assert!(adapter.starts().is_empty());
     server.stop();
 
     let args: [&OsStr; 3] = [
@@ -123,9 +127,10 @@ async fn recovering_the_original_run_does_not_resolve_a_steers_individual_delive
         CommandStatus::DispatchUnknown
     );
     assert_eq!(resolve(&client, id, "mark_done").await.0, 200);
+    wait_status(&client, chat, behind, CommandStatus::Completed).await;
     assert_eq!(
         for_command(&journal(&client).await, "command.requeued", id),
         0
     );
-    assert!(adapter.starts().is_empty());
+    assert_eq!(adapter.starts().len(), 1);
 }
