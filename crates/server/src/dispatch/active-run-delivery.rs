@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::time::Duration;
 
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{Notify, mpsc, oneshot};
 use zenro_contract::adapter::{ApprovalDecision, QuestionAnswer, SteerInput};
 use zenro_contract::ids::RunId;
 
@@ -18,26 +18,48 @@ const FAILED: u8 = 3;
 
 /* who owns a decision: the worker that sends it, or the caller that expires it */
 #[derive(Default)]
-pub struct Settlement(AtomicU8);
+pub struct Settlement {
+    state: AtomicU8,
+    claimed: Notify,
+}
 
 impl Settlement {
     /* the worker, just before it sends; false: the caller already expired it */
     pub fn claim(&self) -> bool {
-        self.0
+        let won = self
+            .state
             .compare_exchange(PENDING, CLAIMED, Ordering::SeqCst, Ordering::SeqCst)
-            .is_ok()
+            .is_ok();
+
+        if won {
+            self.claimed.notify_one();
+        }
+
+        won
     }
 
     fn fail(&self) {
-        self.0.store(FAILED, Ordering::SeqCst);
+        self.state.store(FAILED, Ordering::SeqCst);
     }
 
     /* true: the agent took it, or the worker holds it and will send it; false: expired here */
     pub async fn delivered_within(&self, acked: oneshot::Receiver<()>) -> bool {
-        let taken = matches!(
-            tokio::time::timeout(DELIVERY_TIMEOUT, acked).await,
-            Ok(Ok(()))
-        );
+        self.delivered_within_for(DELIVERY_TIMEOUT, acked).await
+    }
+
+    /* the clock starts when the worker claims it, not while it queues */
+    async fn delivered_within_for(
+        &self,
+        limit: Duration,
+        mut acked: oneshot::Receiver<()>,
+    ) -> bool {
+        let taken = tokio::select! {
+            answered = &mut acked => matches!(answered, Ok(())),
+            _ = self.claimed.notified() => matches!(
+                tokio::time::timeout(limit, &mut acked).await,
+                Ok(Ok(()))
+            ),
+        };
 
         taken || !self.expire()
     }
@@ -45,7 +67,7 @@ impl Settlement {
     /* the caller; false: the worker owns it and will send it */
     pub fn expire(&self) -> bool {
         [PENDING, FAILED].into_iter().any(|from| {
-            self.0
+            self.state
                 .compare_exchange(from, EXPIRED, Ordering::SeqCst, Ordering::SeqCst)
                 .is_ok()
         })
@@ -167,3 +189,7 @@ async fn acked<T>(
 
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "active-run-delivery-tests.rs"]
+mod tests;
