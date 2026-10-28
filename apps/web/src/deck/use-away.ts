@@ -5,7 +5,7 @@ import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { changedChats, noteReturns } from "./away-changes.ts";
 import { comeBack, hide, startClock, type AwayClock } from "./away-clock.ts";
-import { showAway } from "./away-store.ts";
+import { reconcileAway } from "./away-store.ts";
 
 const INPUT_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel"] as const;
 
@@ -26,14 +26,15 @@ function wake(
   backAt: Map<string, number>,
   since: number,
   now: number,
+  before: readonly ChatRow[] = [],
 ): boolean {
-  const entries = changedChats(rows, since, backAt);
+  const entries = changedChats(rows, since, backAt, now, before);
 
   if (entries.length === 0) {
     return false;
   }
 
-  showAway(since, now, entries);
+  reconcileAway(since, now, entries);
 
   return true;
 }
@@ -44,10 +45,19 @@ export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
   const backAt = useRef(new Map<string, number>());
   const shelved = useRef<ReadonlySet<string>>(new Set());
   const faked = useRef(false);
+  const clock = useRef<AwayClock | null>(null);
+  const activeRows = useRef(rows);
+  const breakRows = useRef(rows);
 
   useEffect(() => {
     shelved.current = noteReturns(shelved.current, rows, Date.now(), backAt.current);
-  }, [rows]);
+
+    const interval = clock.current?.interval;
+
+    if (shown && interval !== null && interval !== undefined) {
+      wake(rows, backAt.current, interval.since, interval.until, breakRows.current);
+    }
+  }, [rows, shown]);
 
   useEffect(() => {
     const minutes = fakeAwayMinutes();
@@ -66,22 +76,30 @@ export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
       return;
     }
 
-    let clock: AwayClock = startClock(Date.now());
+    clock.current = startClock(Date.now());
+    activeRows.current = latest.current;
 
     function end(): void {
-      const now = Date.now();
-      const back = comeBack(clock, now);
+      if (clock.current === null || document.visibilityState === "hidden") {
+        return;
+      }
 
-      clock = back.clock;
+      const now = Date.now();
+      const back = comeBack(clock.current, now);
+
+      clock.current = back.clock;
 
       if (back.since !== null) {
-        wake(latest.current, backAt.current, back.since, now);
+        breakRows.current = activeRows.current;
+        wake(latest.current, backAt.current, back.since, now, breakRows.current);
       }
+
+      activeRows.current = latest.current;
     }
 
     function onVisibility(): void {
-      if (document.visibilityState === "hidden") {
-        clock = hide(clock, Date.now());
+      if (document.visibilityState === "hidden" && clock.current !== null) {
+        clock.current = hide(clock.current, Date.now());
         return;
       }
 
@@ -94,6 +112,7 @@ export function useAwayWatch(rows: readonly ChatRow[], shown: boolean): void {
     return () => {
       INPUT_EVENTS.forEach((name) => window.removeEventListener(name, end));
       document.removeEventListener("visibilitychange", onVisibility);
+      clock.current = null;
     };
   }, [shown, latest]);
 }

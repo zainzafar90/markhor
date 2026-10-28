@@ -28,7 +28,7 @@ test("input after 30 minutes with no input records the last input as the start",
 });
 
 test("hidden for 30 minutes counts even with recent input", () => {
-  const clock = { lastInputAt: T0 + 20 * 60_000, hiddenAt: T0 };
+  const clock = { ...startClock(T0), lastInputAt: T0 + 20 * 60_000, hiddenAt: T0 };
   const back = comeBack(clock, T0 + AWAY_AFTER_MS + 5 * 60_000);
 
   assert.equal(back.since, T0);
@@ -57,6 +57,14 @@ test("coming back resets both timers so one break shows once", () => {
 
   assert.equal(back.clock.hiddenAt, null);
   assert.equal(comeBack(back.clock, back.clock.lastInputAt + 1000).since, null);
+});
+
+test("the break interval survives further input while refreshed rows arrive", () => {
+  const until = T0 + AWAY_AFTER_MS;
+  const back = comeBack(startClock(T0), until);
+
+  assert.deepEqual(back.clock.interval, { since: T0, until });
+  assert.deepEqual(comeBack(back.clock, until + 1000).clock.interval, { since: T0, until });
 });
 
 test("labels", () => {

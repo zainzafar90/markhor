@@ -90,7 +90,9 @@ function TileBody(props: WallTileProps): ReactElement {
       className="wall-tile"
       data-selected={props.selected ? "true" : undefined}
       data-status={chatStatus(row)}
+      tabIndex={props.selected ? 0 : -1}
       onClick={props.onSelect}
+      onFocus={props.onSelect}
     >
       <header className="wall-tile-head">
         <DeckProjectIcon projectId={row.projectId} name={row.projectName} />

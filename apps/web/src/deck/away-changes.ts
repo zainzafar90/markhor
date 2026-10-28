@@ -22,12 +22,15 @@ export function changedChats(
   rows: readonly ChatRow[],
   since: number,
   backAt: BackTimes,
+  until: number = Infinity,
+  before: readonly ChatRow[] = [],
 ): AwayEntry[] {
   const found: Array<{ entry: AwayEntry; at: number }> = [];
+  const outputBefore = new Map(before.map((row) => [slotKey(row), row.outputSeq ?? 0]));
 
   for (const row of rows) {
     const key = slotKey(row);
-    const reason = reasonOf(row, since, backAt.get(key));
+    const reason = reasonOf(row, since, backAt.get(key), until, outputBefore.get(key));
 
     if (reason !== null) {
       found.push({ entry: { key, id: row.id, envKey: row.envKey, reason }, at: activityOf(row) });

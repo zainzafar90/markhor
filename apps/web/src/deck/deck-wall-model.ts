@@ -3,6 +3,7 @@ import { chatStatus } from "../status/chat-status.ts";
 import { changeLine } from "./away-summary-model.ts";
 import { DEFAULT_DECK_CAP } from "./deck-model.ts";
 import type { PeekData } from "./deck-peek-query.ts";
+import type { DeckKey } from "./deck-key-model.ts";
 
 export const WALL_COLUMNS = 3;
 
@@ -17,6 +18,63 @@ const STEP: Record<WallKey, number> = {
 
 export function isWallKey(key: string): key is WallKey {
   return key in STEP;
+}
+
+export function wallAction(
+  event: DeckKey,
+  scope: { tile: boolean; typing: boolean },
+): WallKey | "reply" | "open" | "close" | null {
+  if (event.defaultPrevented || event.isComposing) {
+    return null;
+  }
+
+  if (event.key === "Escape") {
+    return "close";
+  }
+
+  const mod = event.metaKey || event.ctrlKey;
+
+  if (mod && event.key.toLowerCase() === "o") {
+    return "open";
+  }
+
+  if (scope.typing || mod || event.altKey) {
+    return null;
+  }
+
+  if (isWallKey(event.key)) {
+    return event.key;
+  }
+
+  return event.key === "Enter" && scope.tile ? "reply" : null;
+}
+
+export type WallSelection = { key: string | null; order: readonly string[] };
+
+export function selectWall(order: readonly string[], previous: WallSelection): WallSelection {
+  if (
+    order.length === previous.order.length &&
+    order.every((key, at) => key === previous.order[at])
+  ) {
+    return previous;
+  }
+
+  if (previous.key !== null && order.includes(previous.key)) {
+    return { key: previous.key, order };
+  }
+
+  const at = previous.order.indexOf(previous.key ?? "");
+
+  for (let distance = 1; distance < previous.order.length; distance += 1) {
+    const neighbours = [previous.order[at + distance], previous.order[at - distance]];
+    const survivor = neighbours.find((key) => key !== undefined && order.includes(key));
+
+    if (survivor !== undefined) {
+      return { key: survivor, order };
+    }
+  }
+
+  return { key: order[0] ?? null, order };
 }
 
 /* a move onto an empty slot or off the grid stays put */
