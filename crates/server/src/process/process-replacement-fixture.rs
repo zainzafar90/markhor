@@ -9,6 +9,7 @@ use zenro_contract::chat_settings::Subagents;
 use zenro_contract::harness::Harness;
 use zenro_contract::ids::{CommandId, ConversationId, RunId};
 
+use crate::account::service::Accounts;
 use crate::adapter_select::Adapters;
 use crate::agent_cli::config::AgentCliConfig;
 use crate::agent_cli::state::AgentCli;
@@ -138,6 +139,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         warm.clone(),
         scheduler.clone(),
     );
+    let accounts = Accounts::new(&store, root.path(), &AgentCliConfig::from_process(), &warm);
     let context = Arc::new(Dispatcher {
         store,
         adapters,
@@ -145,6 +147,7 @@ pub async fn fixture(mode: &str) -> Fixture {
         scheduler,
         warm,
         agent_cli,
+        accounts,
         barriers: Barriers::new(),
         recovering: Arc::new(Recovering::default()),
         folder_locks,
