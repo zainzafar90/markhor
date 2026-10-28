@@ -1,12 +1,15 @@
 use std::path::Path;
 
+use rusqlite::Connection;
 use zenro_contract::chat_group::{CreateChatGroup, GroupPlacement, GroupTarget};
-use zenro_contract::ids::GroupId;
+use zenro_contract::ids::{ConversationId, GroupId};
+use zenro_contract::project::Project;
 
 use crate::conversation::title::auto_title;
 use crate::fan_out::plan::PlannedTarget;
 use crate::mcp::create_check::{Fresh, Ids, Request};
 use crate::mcp::failure::{McpFailure, McpResult};
+use crate::op_error::OpError;
 use crate::worktree::add::{AddedWorktree, add_worktree};
 
 const FALLBACK_TITLE: &str = "Agent task";
@@ -32,12 +35,35 @@ pub async fn prepare(
     }
 }
 
-/* the one-chat shape the group start path already understands */
-pub fn synthetic_body(
+/* a same-folder child runs where its caller runs, not at the project root */
+pub fn folder_project(
+    conn: &Connection,
+    parent: ConversationId,
     request: &Request,
-    ids: Ids,
-    project: &zenro_contract::project::Project,
-) -> CreateChatGroup {
+    project: &Project,
+) -> Result<Project, OpError> {
+    if request.placement != GroupPlacement::InFolder {
+        return Ok(project.clone());
+    }
+
+    let cwd: String = conn.query_row(
+        "SELECT cwd FROM conversations WHERE conversation_id = ?1",
+        [parent.to_string()],
+        |row| row.get(0),
+    )?;
+
+    if !Path::new(&cwd).starts_with(&project.path) {
+        return Err(OpError::invalid("your folder is outside this project"));
+    }
+
+    Ok(Project {
+        path: cwd,
+        ..project.clone()
+    })
+}
+
+/* the one-chat shape the group start path already understands */
+pub fn synthetic_body(request: &Request, ids: Ids, project: &Project) -> CreateChatGroup {
     CreateChatGroup {
         group_id: GroupId(uuid::Uuid::nil()),
         text: request.prompt.clone(),
