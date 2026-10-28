@@ -62,3 +62,5 @@ pub mod write_send;
 pub mod write_sent;
 #[path = "pull-request-write-stop.rs"]
 pub mod write_stop;
+#[path = "pull-request-write-thread.rs"]
+pub mod write_thread;

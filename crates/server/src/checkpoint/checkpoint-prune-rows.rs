@@ -34,7 +34,7 @@ pub fn drop_oldest(conn: &Connection, project: ProjectId, turns: usize) -> Resul
     )?)
 }
 
-/* every tree that must survive a sweep: kept turns, and open restores */
+/* every tree that must survive a sweep: kept turns, open restores, and the undo still offered */
 pub fn trees_to_keep(conn: &Connection, project: ProjectId) -> Result<Vec<String>, OpError> {
     let mut statement = conn.prepare_cached(
         "SELECT k.tree_id FROM checkpoints k
@@ -43,7 +43,11 @@ pub fn trees_to_keep(conn: &Connection, project: ProjectId) -> Result<Vec<String
          UNION
          SELECT r.safety_tree FROM checkpoint_restores r
          JOIN conversations c ON c.conversation_id = r.conversation_id
-         WHERE c.project_id = ?1 AND r.state IN ('started', 'undoing', 'done')",
+         WHERE c.project_id = ?1 AND (
+            r.state IN ('started', 'undoing')
+            OR (r.state = 'done' AND r.after_checkpoint = (
+                SELECT COALESCE(MAX(k.checkpoint_id), 0) FROM checkpoints k
+                WHERE k.conversation_id = r.conversation_id)))",
     )?;
 
     Ok(statement

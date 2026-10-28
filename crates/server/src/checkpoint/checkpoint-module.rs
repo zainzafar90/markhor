@@ -62,6 +62,8 @@ mod restore_tree;
 mod rows;
 #[path = "checkpoint-scratch.rs"]
 mod scratch;
+#[path = "checkpoint-scratch-dirs.rs"]
+mod scratch_dirs;
 #[path = "checkpoint-scratch-expiry.rs"]
 mod scratch_expiry;
 #[path = "checkpoint-scratch-pin.rs"]
@@ -72,6 +74,8 @@ mod scratch_sizes;
 mod service;
 #[path = "checkpoint-snapshot.rs"]
 mod snapshot;
+#[path = "checkpoint-snapshot-guard.rs"]
+mod snapshot_guard;
 #[path = "checkpoint-snapshot-index.rs"]
 mod snapshot_index;
 #[path = "checkpoint-snapshot-scope.rs"]
