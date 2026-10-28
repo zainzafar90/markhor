@@ -23,17 +23,16 @@ pub const BLOCKED: &[&str] = &["projects/open", "projects/clone"];
 /* shells and previews stay off the hub */
 pub const SHELL_SEGMENTS: &[&str] = &["terminal", "terminals", "preview"];
 
-/* a move's plan, lock, begin, apply and commit copy rows and run repo commands */
-pub fn is_slow_transfer_step(segments: &[&str]) -> bool {
+/* the hub drives a move's steps itself; a browser must not reach them */
+pub fn is_transfer_step(segments: &[&str]) -> bool {
     matches!(
         segments,
         ["transfers", "target-plan"]
-            | ["transfers", _, "source", _, "plan" | "lock"]
             | [
                 "transfers",
                 _,
-                "target",
-                "begin" | "apply" | "commit" | "abort"
+                "source" | "target" | "source-file" | "target-file",
+                ..
             ]
     )
 }

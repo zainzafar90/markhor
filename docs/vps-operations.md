@@ -10,7 +10,8 @@ Setup is in [vps.md](vps.md); problems and fixes are in [vps-troubleshooting.md]
 | Logs | `journalctl --user -u zenro -f` (follow) · `journalctl --user -u zenro --since "1 hour ago"` · `journalctl --user -u zenro -p warning` (warnings and errors) |
 | Pair a new device | `zenro pair --data-dir ~/.zenro --host <tailscale-ip>:7420 --name phone` (link works once, 10 min) |
 | Devices | `zenro device list --data-dir ~/.zenro` · `zenro device revoke <id> --data-dir ~/.zenro` |
-| Reach the Mac through this box | On the Mac: `~/.local/bin/zenro device add vps-hub --data-dir ~/.zenro \| ssh zain@zenro '~/.local/bin/zenro peer add mac http://<mac-tailscale-ip>:7420 --data-dir ~/.zenro'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
+| Reach the Mac through this box | On the Mac: `~/.local/bin/zenro device add vps-hub --hub --data-dir ~/.zenro \| ssh zain@zenro '~/.local/bin/zenro peer add mac http://<mac-tailscale-ip>:7420 --data-dir ~/.zenro'` (the token goes through the pipe into `peer add`'s stdin; the hub keeps it in `peers.json`, mode 600) |
+| Mark an already-paired hub token as the hub | On the Mac: `~/.local/bin/zenro device hub <id> on --data-dir ~/.zenro` (`<id>` from `device list`); only a hub token (or the host token) may lock, unlock or finish a move on that machine, a phone or browser gets 403. Run it once on each machine you paired before this change; a move to or from a machine that has not been marked stops and prints this command |
 | Peers | `zenro peer list --data-dir ~/.zenro` · `zenro peer remove mac --data-dir ~/.zenro` |
 | Restart | `systemctl --user restart zenro` (running turns end as "outcome unknown"; nothing is re-sent) |
 | Backup now | `zenro backup --data-dir ~/.zenro --to ~/zenro-now.db` |

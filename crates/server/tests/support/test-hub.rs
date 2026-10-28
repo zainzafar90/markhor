@@ -44,7 +44,14 @@ impl Hub {
 
 /* teaches the hub a machine's address and a fresh token, e.g. after a restart */
 pub fn pair_peer(root: &Path, hub: &TestServer, name: &str, server: &TestServer) {
-    let args = ["device", "add", "hub", "--data-dir", dir(&server.data_dir)];
+    let args = [
+        "device",
+        "add",
+        "hub",
+        "--hub",
+        "--data-dir",
+        dir(&server.data_dir),
+    ];
     let token = zenro(&args).unwrap();
 
     add_peer(root, hub, name, &format!("http://{}", server.addr), &token);

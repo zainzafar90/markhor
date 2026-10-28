@@ -5,11 +5,14 @@ use axum::Router;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
+use axum::middleware::from_fn_with_state;
 use axum::routing::{get, post};
 use zenro_contract::ids::{EnvironmentId, TransferId};
 use zenro_contract::reply::ErrorCode;
 use zenro_contract::transfer::{PreviewTransfer, StartTransfer, TransferPreview, TransferView};
 
+use crate::access::device_capability::Capability;
+use crate::http::capability_gate::{Gate, require_capability};
 use crate::http::error::ApiError;
 use crate::http::input::json_body;
 use crate::http::transfer_source_routes::source_router;
@@ -112,13 +115,21 @@ async fn post_cancel(
         .map_err(|error| ApiError::from_op(env, error))
 }
 
-pub fn transfer_router() -> Router<Arc<App>> {
+pub fn transfer_router(app: Arc<App>) -> Router<Arc<App>> {
+    let gate = Gate {
+        app,
+        capability: Capability::Hub,
+    };
+    let steps = Router::new()
+        .merge(source_router())
+        .merge(target_router())
+        .route_layer(from_fn_with_state(gate, require_capability));
+
     Router::new()
         .route("/transfers/preview", post(post_preview))
         .route("/transfers", post(post_transfer))
         .route("/transfers/{id}", get(get_one))
         .route("/transfers/{id}/resolve", post(post_resolve))
         .route("/transfers/{id}/cancel", post(post_cancel))
-        .merge(source_router())
-        .merge(target_router())
+        .merge(steps)
 }

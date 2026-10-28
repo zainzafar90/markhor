@@ -22,6 +22,8 @@ struct DeviceWire {
     token_sha256: String,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     terminal: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    hub: bool,
 }
 
 impl From<DeviceWire> for Device {
@@ -29,6 +31,7 @@ impl From<DeviceWire> for Device {
         let mut capabilities = Capabilities::default();
 
         capabilities.set(Capability::Terminal, wire.terminal);
+        capabilities.set(Capability::Hub, wire.hub);
 
         Self {
             device_id: wire.device_id,
@@ -44,6 +47,7 @@ impl From<Device> for DeviceWire {
     fn from(device: Device) -> Self {
         Self {
             terminal: device.capabilities.has(Capability::Terminal),
+            hub: device.capabilities.has(Capability::Hub),
             device_id: device.device_id,
             name: device.name,
             created_at_unix: device.created_at_unix,

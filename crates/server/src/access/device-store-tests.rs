@@ -1,4 +1,5 @@
 use super::*;
+use crate::access::device_hub::mint_hub_device;
 
 fn device_is_active(dir: &Path, token: &str) -> Result<bool, String> {
     Ok(device_state(dir, token)?.is_some())
@@ -123,4 +124,38 @@ fn a_file_with_the_legacy_terminal_key_is_rewritten_byte_for_byte() {
 
     assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
     assert_eq!(before.matches("\"terminal\"").count(), 1);
+}
+
+#[test]
+fn a_hub_token_is_minted_with_the_hub_capability_and_a_user_device_without() {
+    let dir = tempfile::tempdir().unwrap();
+    let hub = mint_hub_device(dir.path(), "vps-hub").unwrap();
+    let phone = mint_device(dir.path(), "phone").unwrap();
+    let state = |token: &str| device_state(dir.path(), token).unwrap().unwrap();
+
+    assert!(state(&hub.token).capabilities.has(Capability::Hub));
+    assert!(!state(&phone.token).capabilities.has(Capability::Hub));
+}
+
+#[test]
+fn an_existing_device_can_be_marked_and_unmarked_as_the_hub() {
+    let dir = tempfile::tempdir().unwrap();
+    let old = mint_device(dir.path(), "vps-hub").unwrap();
+
+    assert!(set_device_capability(dir.path(), &old.device_id, Capability::Hub, true).unwrap());
+    assert!(
+        device_state(dir.path(), &old.token)
+            .unwrap()
+            .unwrap()
+            .capabilities
+            .has(Capability::Hub)
+    );
+    assert!(set_device_capability(dir.path(), &old.device_id, Capability::Hub, false).unwrap());
+    assert!(
+        !device_state(dir.path(), &old.token)
+            .unwrap()
+            .unwrap()
+            .capabilities
+            .has(Capability::Hub)
+    );
 }

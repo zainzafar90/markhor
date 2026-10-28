@@ -66,6 +66,7 @@ export const ERROR_CODES = [
   "chat_moving",
   "move_refused",
   "transfer_id_conflict",
+  "hub_only",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

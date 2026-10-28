@@ -111,7 +111,8 @@ export function decideSendReply(
     case "handoff_too_long":
     case "chat_moving":
     case "move_refused":
-    case "transfer_id_conflict": {
+    case "transfer_id_conflict":
+    case "hub_only": {
       return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
     }
   }

@@ -20,6 +20,6 @@ export const ADD_MACHINE_STEPS: readonly { label: string; command: string }[] = 
     label:
       "On the new machine, add it to the hub over SSH. The token goes through the pipe, not a file you handle",
     command:
-      "~/.local/bin/zenro device add vps-hub --data-dir ~/.zenro | ssh <user>@<hub-address> '~/.local/bin/zenro peer add <name> http://<this-machine-tailscale-ip>:7420 --data-dir ~/.zenro'",
+      "~/.local/bin/zenro device add vps-hub --hub --data-dir ~/.zenro | ssh <user>@<hub-address> '~/.local/bin/zenro peer add <name> http://<this-machine-tailscale-ip>:7420 --data-dir ~/.zenro'",
   },
 ];

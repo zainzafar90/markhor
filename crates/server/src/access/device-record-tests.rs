@@ -25,6 +25,17 @@ fn the_legacy_terminal_key_is_the_terminal_capability() {
 }
 
 #[test]
+fn the_hub_key_is_the_hub_capability_and_stays_off_when_absent() {
+    let text = ON.replace('}', r#","hub":true}"#);
+    let hub: Device = serde_json::from_str(&text).unwrap();
+    let plain: Device = serde_json::from_str(ON).unwrap();
+
+    assert!(hub.capabilities.has(Capability::Hub));
+    assert!(!plain.capabilities.has(Capability::Hub));
+    assert_eq!(serde_json::to_string(&hub).unwrap(), text);
+}
+
+#[test]
 fn an_unknown_key_is_still_refused() {
     let text = OFF.replace('}', r#","capabilities":[]}"#);
 
