@@ -16,6 +16,7 @@ use crate::project_search::index_entry::MAX_FILE_BYTES;
 use crate::project_search::index_run::{Answer, INDEX_WAIT, indexed};
 use crate::project_search::index_store::IndexStore;
 use crate::project_search::parse::{Collector, parse_record};
+use crate::project_search::record_join::NameJoiner;
 use crate::project_search::request::SearchRequest;
 
 pub const TIMEOUT: Duration = Duration::from_secs(5);
@@ -140,9 +141,16 @@ async fn pass<H: Send + Sync + 'static>(
     let args = grep_args(request, mode, &skipped);
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let mut collector = Collector::default();
-    let mut sink = |line: &[u8]| match parse_record(line) {
-        Some(record) => collector.accept(record),
-        None => Flow::Continue,
+    let mut names = NameJoiner::default();
+    let mut sink = |line: &[u8]| {
+        let Some(whole) = names.push(line) else {
+            return Flow::Continue;
+        };
+
+        match parse_record(&whole) {
+            Some(record) => collector.accept(record),
+            None => Flow::Continue,
+        }
     };
     let ended = run_lines(Tool::Git, root, &args, LIMITS, &mut sink).await?;
     let (files, capped) = collector.finish();
