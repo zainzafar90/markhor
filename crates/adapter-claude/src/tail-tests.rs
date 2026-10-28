@@ -110,6 +110,18 @@ fn a_broken_record_inside_the_turn_is_an_error_not_an_earlier_tail() {
 }
 
 #[test]
+fn a_valid_record_with_a_numeric_uuid_inside_the_turn_is_an_error() {
+    let lines = [
+        entry("user", RUN, None),
+        entry("assistant", "a2", Some(RUN)),
+        "{\"type\":\"assistant\",\"uuid\":7,\"parentUuid\":\"a2\",\"isSidechain\":false}"
+            .to_owned(),
+    ];
+
+    assert!(matches!(tail(&lines, &[]), Err(CutError::Unreadable(_))));
+}
+
+#[test]
 fn a_prompt_missing_from_history_says_so() {
     let lines = [entry("user", "u1", None)];
 
