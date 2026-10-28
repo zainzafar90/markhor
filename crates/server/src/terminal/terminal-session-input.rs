@@ -26,6 +26,8 @@ pub enum InputError {
     /* a retry of a partly typed write must carry the same bytes */
     Changed,
     Ended,
+    /* the caller lost access while this write waited its turn */
+    Revoked,
     /* the shell is not reading; the outcome is unknown */
     Stalled,
     Io(String),
@@ -37,6 +39,7 @@ impl Session {
         client: &str,
         seq: u64,
         bytes: &[u8],
+        still_allowed: impl FnOnce() -> bool,
     ) -> Result<InputOutcome, InputError> {
         if !valid_client_id(client) {
             return Err(InputError::BadClient);
@@ -47,7 +50,19 @@ impl Session {
         }
 
         /* held across the write so numbers and bytes stay in order */
-        let mut state = self.input.lock().await;
+        let mut state = match self.input.try_lock() {
+            Ok(state) => state,
+            Err(_) => {
+                let state = self.input.lock().await;
+
+                /* access may have ended while this waited behind another write */
+                if !still_allowed() {
+                    return Err(InputError::Revoked);
+                }
+
+                state
+            }
+        };
 
         if self.shared.ended.borrow().is_some() {
             return Err(InputError::Ended);

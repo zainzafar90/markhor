@@ -1,7 +1,10 @@
+use std::path::Path;
+
 use zenro_contract::terminal::TerminalPermission;
 
 use crate::access::auth::DeviceOwner;
 use crate::access::device_capability::Capability;
+use crate::access::device_store::list_devices;
 
 /* a public bind refuses even the host; the host token has no device switch */
 pub fn permission(local_only: bool, owner: &DeviceOwner) -> TerminalPermission {
@@ -16,6 +19,24 @@ pub fn permission(local_only: bool, owner: &DeviceOwner) -> TerminalPermission {
     match owner.capabilities.has(Capability::Terminal) {
         true => TerminalPermission::Allowed,
         false => TerminalPermission::DeviceOff,
+    }
+}
+
+/* read fresh: a revoke or switch-off must stop a write that waited */
+pub fn device_may_type(data_dir: &Path, owner: &DeviceOwner) -> bool {
+    let Some(id) = owner.id.as_deref() else {
+        return false;
+    };
+
+    match list_devices(data_dir) {
+        Ok(devices) => devices
+            .iter()
+            .any(|device| device.device_id == id && device.capabilities.has(Capability::Terminal)),
+        Err(error) => {
+            tracing::warn!(%error, "cannot recheck a device; its queued input is refused");
+
+            false
+        }
     }
 }
 
@@ -49,6 +70,35 @@ mod tests {
             id: None,
             capabilities: Capabilities::ALL,
         }
+    }
+
+    #[test]
+    fn a_device_may_type_only_while_it_exists_with_its_switch_on() {
+        use crate::access::device_store::{mint_device, revoke_device, set_device_capability};
+
+        let dir = tempfile::tempdir().unwrap();
+        let minted = mint_device(dir.path(), "phone").unwrap();
+        let owner = DeviceOwner {
+            id: Some(minted.device_id.clone()),
+            capabilities: Capabilities::ALL,
+        };
+        let on = |enabled| {
+            set_device_capability(dir.path(), &minted.device_id, Capability::Terminal, enabled)
+                .unwrap();
+        };
+
+        assert!(!device_may_type(dir.path(), &owner));
+
+        on(true);
+        assert!(device_may_type(dir.path(), &owner));
+
+        on(false);
+        assert!(!device_may_type(dir.path(), &owner));
+
+        on(true);
+        revoke_device(dir.path(), &minted.device_id).unwrap();
+        assert!(!device_may_type(dir.path(), &owner));
+        assert!(!device_may_type(dir.path(), &host()));
     }
 
     #[test]

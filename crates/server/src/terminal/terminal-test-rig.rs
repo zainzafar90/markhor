@@ -72,5 +72,8 @@ pub async fn output_has(session: &Session, needle: &str) -> String {
 }
 
 pub async fn type_line(session: &Session, client: &str, seq: u64, line: &str) -> InputOutcome {
-    session.input(client, seq, line.as_bytes()).await.unwrap()
+    session
+        .input(client, seq, line.as_bytes(), || true)
+        .await
+        .unwrap()
 }

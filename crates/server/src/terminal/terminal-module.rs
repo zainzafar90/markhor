@@ -42,6 +42,9 @@ pub mod stream;
 pub mod supervise;
 
 #[cfg(test)]
+#[path = "terminal-registry-open-tests.rs"]
+mod registry_open_tests;
+#[cfg(test)]
 #[path = "terminal-sweep-tests.rs"]
 mod sweep_tests;
 

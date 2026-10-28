@@ -5,9 +5,15 @@ const CAPTURE_NAMES: [&str; 3] = ["camera", "microphone", "display-capture"];
 /* top-level commas only; None when quotes or parentheses do not close */
 fn members(header: &str) -> Option<Vec<&str>> {
     let (mut found, mut depth, mut quoted, mut from) = (Vec::new(), 0_u32, false, 0);
+    let mut escaped = false;
 
     for (at, byte) in header.bytes().enumerate() {
+        if std::mem::take(&mut escaped) {
+            continue;
+        }
+
         match byte {
+            b'\\' if quoted => escaped = true,
             b'"' => quoted = !quoted,
             b'(' if !quoted => depth += 1,
             b')' if !quoted => depth = depth.checked_sub(1)?,
@@ -34,7 +40,7 @@ fn is_item(item: &str) -> bool {
     let quoted = item.len() >= 2 && item.starts_with('"') && item.ends_with('"');
 
     match quoted {
-        true => !item[1..item.len() - 1].contains('"'),
+        true => is_string(&item[1..item.len() - 1]),
         false => {
             !item.is_empty()
                 && item.chars().all(|c| {
@@ -44,12 +50,38 @@ fn is_item(item: &str) -> bool {
     }
 }
 
+/* printable ASCII; only \" and \\ may be escaped */
+fn is_string(body: &str) -> bool {
+    let mut escaped = false;
+
+    for byte in body.bytes() {
+        if !(0x20..=0x7e).contains(&byte) {
+            return false;
+        }
+
+        match (escaped, byte) {
+            (true, b'"' | b'\\') => escaped = false,
+            (true, _) | (false, b'"') => return false,
+            (false, b'\\') => escaped = true,
+            (false, _) => {}
+        }
+    }
+
+    !escaped
+}
+
 /* a quoted item may hold spaces, so split on spaces outside quotes */
 fn items(inner: &str) -> Vec<&str> {
     let (mut found, mut quoted, mut from) = (Vec::new(), false, 0);
+    let mut escaped = false;
 
     for (at, byte) in inner.bytes().enumerate() {
+        if std::mem::take(&mut escaped) {
+            continue;
+        }
+
         match byte {
+            b'\\' if quoted => escaped = true,
             b'"' => quoted = !quoted,
             b' ' if !quoted => {
                 found.push(&inner[from..at]);
@@ -117,54 +149,5 @@ pub fn with_no_capture(upstream: &[&str]) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const DENIAL: &str = "camera=(), microphone=(), display-capture=()";
-
-    #[test]
-    fn unrelated_directives_survive_and_capture_ones_are_replaced() {
-        assert_eq!(
-            with_no_capture(&["geolocation=(), microphone=*", "payment=(self)"]),
-            format!("geolocation=(), payment=(self), {DENIAL}")
-        );
-    }
-
-    #[test]
-    fn a_comma_inside_parentheses_or_quotes_does_not_split_a_member() {
-        assert_eq!(
-            with_no_capture(&[r#"geolocation=(self "https://a.example,b"), camera=*"#]),
-            format!(r#"geolocation=(self "https://a.example,b"), {DENIAL}"#)
-        );
-    }
-
-    #[test]
-    fn no_upstream_header_gives_just_the_capture_denial() {
-        assert_eq!(with_no_capture(&[]), DENIAL);
-    }
-
-    #[test]
-    fn a_policy_that_does_not_parse_is_dropped_so_the_denial_stays_valid() {
-        for bad in [
-            "geolocation=(",
-            "geolocation=)",
-            r#"geolocation=("a"#,
-            "Camera=*",
-            "geolocation",
-            "geolocation=(self))",
-            "=()",
-            "payment=(self), , x y=()",
-            "x=(self \"a\"b)",
-        ] {
-            assert_eq!(with_no_capture(&[bad]), DENIAL, "{bad}");
-        }
-    }
-
-    #[test]
-    fn one_bad_header_drops_every_upstream_directive_not_just_itself() {
-        assert_eq!(
-            with_no_capture(&["payment=(self)", "geolocation=("]),
-            DENIAL
-        );
-    }
-}
+#[path = "preview-permissions-policy-tests.rs"]
+mod tests;

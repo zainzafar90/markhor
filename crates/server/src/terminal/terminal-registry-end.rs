@@ -16,14 +16,16 @@ const MAX_ENDED_PER_CHAT: usize = 8;
 type Recorded = Option<(u32, String)>;
 
 impl Terminals {
-    pub(super) fn launch_supervisor(&self, session: Arc<Session>, running: Running) {
+    pub(super) fn launch_supervisor(
+        &self,
+        session: Arc<Session>,
+        running: Running,
+        recorded: (u32, String),
+    ) {
         let terminals = self.clone();
         let shutdown = self.inner.shutdown.clone();
         let task = tokio::spawn(async move {
-            let (recorded, end) = tokio::join!(
-                terminals.remember_group(&session),
-                supervise(running, shutdown)
-            );
+            let end = supervise(running, shutdown).await;
 
             terminals.finish(&session, end, recorded).await;
         });
@@ -33,8 +35,8 @@ impl Terminals {
         tasks.push(task);
     }
 
-    /* a failure only loses crash cleanup */
-    async fn remember_group(&self, session: &Session) -> Recorded {
+    /* None: crash cleanup cannot find this shell, so it must not run */
+    pub(super) async fn remember_group(&self, session: &Session) -> Recorded {
         let group = session.group();
         let Ok(Some(marker)) = read_start_marker_async(group).await else {
             tracing::warn!(terminal_id = %session.id, group, "terminal group marker unreadable");
@@ -58,13 +60,14 @@ impl Terminals {
         }
     }
 
-    async fn finish(&self, session: &Session, end: TerminalEnd, recorded: Recorded) {
-        if let Some((group, marker)) = recorded
-            && let Err(error) = self
-                .inner
-                .store
-                .write(move |tx| forget_group(tx, group, &marker))
-                .await
+    async fn finish(&self, session: &Session, end: TerminalEnd, recorded: (u32, String)) {
+        let (group, marker) = recorded;
+
+        if let Err(error) = self
+            .inner
+            .store
+            .write(move |tx| forget_group(tx, group, &marker))
+            .await
         {
             tracing::warn!(terminal_id = %session.id, %error, "terminal group row kept");
         }

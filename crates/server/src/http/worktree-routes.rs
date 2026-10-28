@@ -9,7 +9,7 @@ use zenro_contract::ids::{ConversationId, ProjectId, WorktreeId};
 use zenro_contract::worktree::{RemoveWorktreeReply, WorktreeList};
 use zenro_contract::write::{ArchiveConversation, ArchiveReply};
 
-use crate::conversation::archive::{archive_conversation, unarchive_conversation};
+use crate::conversation::archive::{commit_archive, finish_archive, unarchive_conversation};
 use crate::http::error::ApiError;
 use crate::http::write_routes::{Reply, parse_id};
 use crate::server_app::App;
@@ -79,19 +79,19 @@ pub async fn post_archive(
     let env = app.environment_id();
     let conversation_id = ConversationId(parse_id(env, &conversation_id)?);
     let Json(body) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let reply = archive_conversation(
-        &app.store,
-        &app.barriers,
-        &app.folder_locks,
-        conversation_id,
-        body,
-    )
-    .await
-    .map_err(|error| ApiError::from_op(env, error))?;
+    let archived = commit_archive(&app.store, conversation_id)
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
 
+    /* before the fallible worktree cleanup */
     app.warm.release(conversation_id, None).await;
     app.terminals.end_chat(conversation_id);
     app.mcp.revoke_chat(conversation_id);
+
+    let reply = finish_archive(&app.store, &app.barriers, &app.folder_locks, archived, body)
+        .await
+        .map_err(|error| ApiError::from_op(env, error))?;
+
     tracing::info!(%conversation_id, replayed = reply.replayed, "conversation archived");
 
     Ok((StatusCode::OK, Json(reply)))
