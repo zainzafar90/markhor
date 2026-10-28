@@ -18,9 +18,9 @@ test("CSS and JS draw the same width lines, or the drawer and panel memory disag
   const drawer = css("sidebar-drawer.css");
   const pane = css("right-pane-layout.css");
 
-  assert.ok(drawer.includes(`(min-width: ${PHONE_MAX_PX + 1}px)`));
-  assert.ok(drawer.includes(`(max-width: ${SIDEBAR_COLUMN_MIN_PX - 1}px)`));
-  assert.ok(pane.includes(`(min-width: ${PHONE_MAX_PX + 1}px)`));
+  assert.ok(drawer.includes(`(width > ${PHONE_MAX_PX}px)`));
+  assert.ok(drawer.includes(`(width < ${SIDEBAR_COLUMN_MIN_PX}px)`));
+  assert.ok(pane.includes(`(width > ${PHONE_MAX_PX}px)`));
   assert.ok(pane.includes(`(min-width: ${PANEL_COLUMN_MIN_PX}px)`));
   assert.ok(pane.includes(`(min-width: ${DIFF_COLUMN_MIN_PX}px)`));
   assert.ok(css("shell.css").includes(`(max-width: ${PHONE_MAX_PX}px)`));
