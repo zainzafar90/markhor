@@ -10,6 +10,8 @@ pub mod child_output;
 pub mod child_turn;
 #[path = "mcp-children.rs"]
 pub mod children;
+#[path = "mcp-children-room.rs"]
+pub mod children_room;
 #[path = "mcp-create-check.rs"]
 pub mod create_check;
 #[path = "mcp-create-parts.rs"]
