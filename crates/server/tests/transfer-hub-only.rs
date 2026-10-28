@@ -93,26 +93,52 @@ async fn a_user_device_is_refused_every_move_step_and_told_what_makes_it_the_hub
 }
 
 #[tokio::test]
-async fn the_hub_and_the_host_token_are_not_refused_the_move_steps() {
+async fn the_hub_token_is_not_refused_the_move_steps() {
     let world = move_world().await;
     let mac = &world.hub.mac;
     let chat = create_conversation(&mac.client()).await;
     let hub = device_client(mac, &mint(mac, "vps-hub", &["--hub"]));
+    let id = TransferId::new_v7();
     let body = json!({ "target_name": "mac" });
+    let locked = hub
+        .post(&format!("/v1/transfers/{id}/source/{chat}/lock"), &body)
+        .await;
 
-    for client in [&hub, &mac.client()] {
-        let id = TransferId::new_v7();
-        let locked = client
-            .post(&format!("/v1/transfers/{id}/source/{chat}/lock"), &body)
-            .await;
+    assert_eq!(locked.status, 200, "{}", locked.body);
 
-        assert_eq!(locked.status, 200, "{}", locked.body);
+    let unlock = format!("/v1/transfers/{id}/source/{chat}/unlock");
+    let unlocked = hub.post(&unlock, &json!({})).await;
 
-        let unlock = format!("/v1/transfers/{id}/source/{chat}/unlock");
-        let unlocked = client.post(&unlock, &json!({})).await;
+    assert_eq!(unlocked.status, 200, "{}", unlocked.body);
+}
 
-        assert_eq!(unlocked.status, 200, "{}", unlocked.body);
+#[tokio::test]
+async fn the_host_token_is_refused_every_move_step_and_the_chat_stays_unlocked() {
+    let world = move_world().await;
+    let mac = &world.hub.mac;
+    let host = mac.client();
+    let chat = create_conversation(&host).await;
+
+    for (path, status, body) in step_replies(&host, chat).await {
+        assert_eq!(status, 403, "{path}");
+        assert_eq!(body["error"], "hub_only", "{path}");
     }
+
+    let read = format!(
+        "/v1/transfers/{}/source-file/patch?offset=0&len=1",
+        TransferId::new_v7()
+    );
+
+    assert_eq!(host.get(&read).await.status, 403);
+
+    let renamed = host
+        .post(
+            &format!("/v1/conversations/{chat}/title"),
+            &json!({ "title": "still mine" }),
+        )
+        .await;
+
+    assert_eq!(renamed.status, 200, "{}", renamed.body);
 }
 
 #[tokio::test]

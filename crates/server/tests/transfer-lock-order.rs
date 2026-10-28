@@ -11,6 +11,7 @@ use zenro_contract::ids::{CommandId, TransferId};
 use support::checkpoint::{rig, two_turns};
 use support::control::reached;
 use support::flow::page;
+use support::hub::hub_client;
 use support::rewind::{rewind, shown, undo};
 use support::workspace::git;
 
@@ -61,10 +62,11 @@ async fn a_move_that_locks_during_an_undo_reads_the_chat_only_after_the_undo_fin
     let transfer = TransferId::new_v7();
     let lock_path = format!("/v1/transfers/{transfer}/source/{}/lock", rig.chat);
     let body = serde_json::json!({ "target_name": "mac" });
+    let hub = hub_client(&rig.server, "hub");
     let moving = async {
         reached(&rig.barriers, Point::AfterUndoCheck).await;
 
-        let mut locking = Box::pin(rig.client.post(&lock_path, &body));
+        let mut locking = Box::pin(hub.post(&lock_path, &body));
 
         tokio::select! {
             _ = &mut locking => panic!("the move read the chat while the undo still held it"),

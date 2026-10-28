@@ -42,6 +42,23 @@ impl Hub {
     }
 }
 
+/* a client holding a fresh hub-marked device token, as a hub's calls do */
+pub fn hub_client(server: &TestServer, name: &str) -> Client {
+    let args = [
+        "device",
+        "add",
+        name,
+        "--hub",
+        "--data-dir",
+        dir(&server.data_dir),
+    ];
+
+    Client {
+        token: Some(zenro(&args).unwrap()),
+        ..server.client()
+    }
+}
+
 /* teaches the hub a machine's address and a fresh token, e.g. after a restart */
 pub fn pair_peer(root: &Path, hub: &TestServer, name: &str, server: &TestServer) {
     let args = [

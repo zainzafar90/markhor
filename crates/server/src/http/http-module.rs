@@ -40,6 +40,8 @@ pub mod git_action_routes;
 pub mod git_routes;
 #[path = "handoff-routes.rs"]
 pub mod handoff_routes;
+#[path = "hub-gate.rs"]
+pub mod hub_gate;
 #[path = "import-routes.rs"]
 pub mod import_routes;
 #[path = "http-input.rs"]
