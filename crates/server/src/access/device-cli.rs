@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use clap::{Args, Subcommand, ValueEnum};
 
+use crate::access::device_admin::{Outcome, set_owner};
 use crate::access::device_capability::Capability;
 use crate::access::device_hub::mint_hub_device;
 use crate::access::device_rename::rename_device;
@@ -24,6 +25,10 @@ pub enum DeviceCommand {
     Terminal(DeviceSwitchArgs),
     #[command(about = "Mark a device as the hub that drives chat moves (off by default)")]
     Hub(DeviceSwitchArgs),
+    #[command(
+        about = "Let a device change devices and make pairing links (zenro pair devices are)"
+    )]
+    Owner(DeviceSwitchArgs),
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -87,12 +92,13 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
                 .iter()
                 .map(|device| {
                     format!(
-                        "{}\t{}\tsince {}\tterminal {}\thub {}",
+                        "{}\t{}\tsince {}\tterminal {}\thub {}\towner {}",
                         device.device_id,
                         device.name,
                         device.created_at_unix,
                         switch_word(device.capabilities.has(Capability::Terminal)),
-                        switch_word(device.capabilities.has(Capability::Hub))
+                        switch_word(device.capabilities.has(Capability::Hub)),
+                        switch_word(device.owner)
                     )
                 })
                 .collect();
@@ -105,6 +111,7 @@ pub fn run_device(command: DeviceCommand) -> Result<String, String> {
         }
         DeviceCommand::Terminal(args) => switch_capability(args, Capability::Terminal, "terminal"),
         DeviceCommand::Hub(args) => switch_capability(args, Capability::Hub, "hub"),
+        DeviceCommand::Owner(args) => owner_command(args),
         DeviceCommand::Rename(args) => rename_command(args),
         DeviceCommand::Revoke(args) => {
             if revoke_device(&resolve_data_dir(args.data_dir)?, &args.device_id)? {
@@ -127,6 +134,24 @@ fn rename_command(args: DeviceRenameArgs) -> Result<String, String> {
         ))
     } else {
         Err(format!("no device with id {}", args.device_id))
+    }
+}
+
+fn owner_command(args: DeviceSwitchArgs) -> Result<String, String> {
+    let enabled = matches!(args.state, Switch::On);
+    let data_dir = resolve_data_dir(args.data_dir)?;
+
+    match set_owner(&data_dir, &args.device_id, enabled)? {
+        Outcome::Done => Ok(format!(
+            "owner {} for device {}",
+            switch_word(enabled),
+            args.device_id
+        )),
+        Outcome::NotFound => Err(format!("no device with id {}", args.device_id)),
+        Outcome::LastOwner => Err(format!(
+            "device {} is the last owner; make another device an owner first",
+            args.device_id
+        )),
     }
 }
 

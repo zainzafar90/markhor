@@ -112,7 +112,9 @@ export function decideSendReply(
     case "chat_moving":
     case "move_refused":
     case "transfer_id_conflict":
-    case "hub_only": {
+    case "hub_only":
+    case "owner_only":
+    case "last_owner": {
       return { kind: "rejected", code: error, message, refresh: REJECT_REFRESH[error] ?? "none" };
     }
   }

@@ -3,10 +3,13 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::State;
 use axum::extract::rejection::JsonRejection;
+use axum::http::{HeaderMap, header};
 use zenro_contract::device::{PairClaim, PairedDevice};
 use zenro_contract::reply::ErrorCode;
 
-use crate::access::device_store::{claim_pairing, now_unix};
+use crate::access::device_kind::kind_from_user_agent;
+use crate::access::device_pairing::claim_pairing;
+use crate::access::device_store::now_unix;
 use crate::access::rate_limit::Admission;
 use crate::http::error::ApiError;
 use crate::server_app::App;
@@ -14,6 +17,7 @@ use crate::server_app::App;
 /* no bearer here: the one-use code is the credential */
 pub async fn post_pair(
     State(app): State<Arc<App>>,
+    headers: HeaderMap,
     body: Result<Json<PairClaim>, JsonRejection>,
 ) -> Result<Json<PairedDevice>, ApiError> {
     let env = app.environment_id();
@@ -27,7 +31,11 @@ pub async fn post_pair(
     }
 
     let Json(claim) = body.map_err(|error| ApiError::invalid(env, error.body_text()))?;
-    let claimed = now_unix().and_then(|now| claim_pairing(&app.data_dir, &claim.code, now));
+    let kind = headers
+        .get(header::USER_AGENT)
+        .and_then(|value| value.to_str().ok())
+        .and_then(kind_from_user_agent);
+    let claimed = now_unix().and_then(|now| claim_pairing(&app.data_dir, &claim.code, now, kind));
 
     match claimed {
         Ok(Some(minted)) => {

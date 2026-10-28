@@ -1,5 +1,6 @@
 use super::*;
 use crate::access::device_hub::mint_hub_device;
+use crate::access::device_pairing::{PAIRING_TTL_SECS, claim_pairing, start_pairing};
 
 fn device_is_active(dir: &Path, token: &str) -> Result<bool, String> {
     Ok(device_state(dir, token)?.is_some())
@@ -18,14 +19,20 @@ fn device_terminal_enabled(dir: &Path, id: &str) -> Result<bool, String> {
 #[test]
 fn pairing_code_works_once_and_never_after_expiry() {
     let dir = tempfile::tempdir().unwrap();
-    let code = start_pairing(dir.path(), "phone", 1_000).unwrap();
-    let late = start_pairing(dir.path(), "tablet", 1_000).unwrap();
-    let minted = claim_pairing(dir.path(), &code, 1_001).unwrap().unwrap();
+    let code = start_pairing(dir.path(), "phone", 1_000, true).unwrap();
+    let late = start_pairing(dir.path(), "tablet", 1_000, true).unwrap();
+    let minted = claim_pairing(dir.path(), &code, 1_001, None)
+        .unwrap()
+        .unwrap();
 
     assert!(device_is_active(dir.path(), &minted.token).unwrap());
-    assert!(claim_pairing(dir.path(), &code, 1_002).unwrap().is_none());
     assert!(
-        claim_pairing(dir.path(), &late, 1_000 + PAIRING_TTL_SECS)
+        claim_pairing(dir.path(), &code, 1_002, None)
+            .unwrap()
+            .is_none()
+    );
+    assert!(
+        claim_pairing(dir.path(), &late, 1_000 + PAIRING_TTL_SECS, None)
             .unwrap()
             .is_none()
     );

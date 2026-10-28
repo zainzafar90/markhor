@@ -10,7 +10,7 @@ pub fn mint_hub_device(data_dir: &Path, name: &str) -> Result<Minted, String> {
     let now = now_unix()?;
 
     change(data_dir, |file| {
-        let minted = add_device(file, name, now)?;
+        let minted = add_device(file, name, now, false, None)?;
 
         file.devices
             .iter_mut()

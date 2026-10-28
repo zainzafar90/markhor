@@ -82,6 +82,10 @@ pub enum ErrorCode {
     TransferIdConflict,
     /* a user device called a route only the hub may call */
     HubOnly,
+    /* only an owner device may change devices */
+    OwnerOnly,
+    /* every device change keeps one owner */
+    LastOwner,
 }
 
 impl ErrorCode {
@@ -89,7 +93,11 @@ impl ErrorCode {
         match self {
             Self::Invalid => 400,
             Self::Unauthorized => 401,
-            Self::PathOutsideHome | Self::TerminalOff | Self::PreviewOff | Self::HubOnly => 403,
+            Self::PathOutsideHome
+            | Self::TerminalOff
+            | Self::PreviewOff
+            | Self::HubOnly
+            | Self::OwnerOnly => 403,
             Self::NotFound | Self::PathNotFound | Self::PrNotFound => 404,
             Self::CommandIdConflict
             | Self::ConversationIdConflict
@@ -121,7 +129,8 @@ impl ErrorCode {
             | Self::AccountInUse
             | Self::AccountExists
             | Self::ChatMoving
-            | Self::TransferIdConflict => 409,
+            | Self::TransferIdConflict
+            | Self::LastOwner => 409,
             Self::Unsupported
             | Self::NotAGitRepo
             | Self::GhMissing

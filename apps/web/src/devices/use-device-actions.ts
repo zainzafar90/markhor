@@ -1,0 +1,70 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+
+import type { ApiResult } from "../api/zenro-api.ts";
+import type { AppSession } from "../app/app-session.ts";
+import type { DeviceInfo, DeviceList } from "../contract/device-contract.ts";
+import { devicesKey } from "../environments/env-query-keys.ts";
+import { deviceValue } from "./devices-queries.ts";
+
+export type DeviceActions = {
+  /* the device id being changed, or null */
+  busy: string | null;
+  problem: string | null;
+  rename(device: DeviceInfo, name: string): Promise<boolean>;
+  switchTerminal(device: DeviceInfo, enabled: boolean): Promise<boolean>;
+  switchHub(device: DeviceInfo, enabled: boolean): Promise<boolean>;
+  revoke(device: DeviceInfo): Promise<boolean>;
+};
+
+/* one change at a time; each reply is the list as it now stands */
+export function useDeviceActions(session: AppSession): DeviceActions {
+  const client = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function change(
+    device: DeviceInfo,
+    call: () => Promise<ApiResult<DeviceList>>,
+  ): Promise<boolean> {
+    setBusy(device.device_id);
+    setProblem(null);
+
+    try {
+      const list = await deviceValue(session, call());
+
+      client.setQueryData(devicesKey(session.environment.key), list);
+
+      return true;
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : String(error));
+
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const { api } = session;
+
+  return {
+    busy,
+    problem,
+    rename: (device, name) => change(device, () => api.renameDevice(device.device_id, { name })),
+    switchTerminal: (device, enabled) =>
+      change(device, () => api.switchDeviceTerminal(device.device_id, { enabled })),
+    switchHub: (device, enabled) =>
+      change(device, () => api.switchDeviceHub(device.device_id, { enabled })),
+    async revoke(device) {
+      const done = await change(device, () =>
+        api.revokeDevice(device.device_id, { confirm_self: device.current }),
+      );
+
+      if (done && device.current) {
+        session.reportUnauthorized();
+      }
+
+      return done;
+    },
+  };
+}

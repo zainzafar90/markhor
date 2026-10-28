@@ -7,7 +7,8 @@ use axum::response::{IntoResponse, Response};
 use zenro_contract::reply::ErrorCode;
 
 use crate::access::device_capability::{Capabilities, Capability};
-use crate::access::device_store::device_state;
+use crate::access::device_seen::{seen_is_stale, touch_last_seen};
+use crate::access::device_store::{device_state, now_unix};
 use crate::access::rate_limit::Admission;
 use crate::access::revoke_cut::end_stream_on_revoke;
 use crate::http::error::ApiError;
@@ -21,6 +22,7 @@ enum Caller {
         token: String,
         device_id: String,
         capabilities: Capabilities,
+        is_owner: bool,
     },
 }
 
@@ -29,6 +31,8 @@ enum Caller {
 pub struct DeviceOwner {
     pub id: Option<String>,
     pub capabilities: Capabilities,
+    /* read live each request; the host token is one */
+    pub is_owner: bool,
 }
 
 impl DeviceOwner {
@@ -89,14 +93,17 @@ pub async fn guard_api(State(app): State<Arc<App>>, mut request: Request, next: 
         Caller::Master => DeviceOwner {
             id: None,
             capabilities: Capabilities::ALL,
+            is_owner: true,
         },
         Caller::Device {
             device_id,
             capabilities,
+            is_owner,
             ..
         } => DeviceOwner {
             id: Some(device_id.clone()),
             capabilities: *capabilities,
+            is_owner: *is_owner,
         },
     };
 
@@ -123,11 +130,28 @@ fn identify(app: &App, presented: Option<String>) -> Result<Option<Caller>, Stri
         return Ok(Some(Caller::Master));
     }
 
-    Ok(
-        device_state(&app.data_dir, &token)?.map(|state| Caller::Device {
-            token,
-            device_id: state.device_id,
-            capabilities: state.capabilities,
-        }),
-    )
+    let Some(state) = device_state(&app.data_dir, &token)? else {
+        return Ok(None);
+    };
+
+    note_seen(app, &state.device_id, state.last_seen_unix);
+
+    Ok(Some(Caller::Device {
+        token,
+        device_id: state.device_id,
+        capabilities: state.capabilities,
+        is_owner: state.owner,
+    }))
+}
+
+/* a failed note never fails the request */
+fn note_seen(app: &App, device_id: &str, last_seen_unix: Option<u64>) {
+    let noted = now_unix().and_then(|now| match seen_is_stale(last_seen_unix, now) {
+        true => touch_last_seen(&app.data_dir, device_id, now),
+        false => Ok(()),
+    });
+
+    if let Err(error) = noted {
+        tracing::warn!(%error, device = device_id, "cannot note when a device was seen");
+    }
 }

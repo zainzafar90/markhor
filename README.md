@@ -70,9 +70,10 @@ Every paired phone, browser or hub is a device. Add `--data-dir ~/.zenro` to eac
 | Remove one; its requests stop | `zenro device revoke <id>` |
 | Shell in the browser (off by default) | `zenro device terminal <id> on` · `off` |
 | Mark the hub that drives chat moves | `zenro device hub <id> on` · `off` |
+| Let a device change devices and make pairing links (devices paired by `zenro pair` already are owners; the last owner cannot be turned off) | `zenro device owner <id> on` · `off` |
 | Mint a hub token for the VPS | `zenro device add vps-hub --hub \| ssh zain@zenro '~/.local/bin/zenro peer add mac http://<mac-ip>:7420 --data-dir ~/.zenro'` |
 
-`<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart; a row you don't
+The same list, rename, revoke, shell and hub switches, and one-use pairing links (with a QR code) are in Settings, under Devices paired to this server. Only owner devices can change anything there; other devices see the list read-only. `<id>` is the first column of `device list`. Pair with `--name` so rows are easy to tell apart; a row you don't
 recognise should be revoked.
 
 ### Mac and VPS are separate servers

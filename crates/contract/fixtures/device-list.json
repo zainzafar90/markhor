@@ -1,0 +1,27 @@
+{
+  "environment_id": "01920000-0000-7000-8000-00000000e001",
+  "can_manage": true,
+  "devices": [
+    {
+      "device_id": "a1b2c3d4e5f6",
+      "name": "macbook",
+      "kind": "computer",
+      "paired_at_unix": 1790000000,
+      "last_seen_unix": 1790003600,
+      "terminal": true,
+      "hub": false,
+      "owner": true,
+      "current": true
+    },
+    {
+      "device_id": "0f1e2d3c4b5a",
+      "name": "iphone",
+      "kind": "phone",
+      "paired_at_unix": 1790001000,
+      "terminal": false,
+      "hub": false,
+      "owner": false,
+      "current": false
+    }
+  ]
+}
