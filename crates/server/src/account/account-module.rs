@@ -13,6 +13,8 @@ pub mod folder;
 pub mod label;
 #[path = "account-login.rs"]
 pub mod login;
+#[path = "account-run-signed-out.rs"]
+mod run_signed_out;
 #[path = "account-service.rs"]
 pub mod service;
 #[path = "account-spawn.rs"]

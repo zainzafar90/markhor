@@ -44,11 +44,9 @@ async fn native_session_is_stable_and_resume_starts_after_session_started() {
 
     assert_eq!(resumes, vec![false, false, true]);
     assert!(uuid::Uuid::parse_str(&starts[0].native_session_id.0).is_ok());
-    assert!(
-        starts
-            .iter()
-            .all(|start| start.native_session_id == starts[0].native_session_id)
-    );
+    /* the crashed attempt's id is spent; the next one then stays stable */
+    assert_ne!(starts[0].native_session_id, starts[1].native_session_id);
+    assert_eq!(starts[1].native_session_id, starts[2].native_session_id);
     assert!(
         starts.iter().all(|start| start.model.is_none()),
         "default model is the harness default"
