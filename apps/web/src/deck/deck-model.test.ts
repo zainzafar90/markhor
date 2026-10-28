@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
-import { buildDeck, slotKey } from "./deck-model.ts";
+import { buildDeck } from "./deck-model.ts";
 
 const NOW = Date.parse("2026-10-29T12:00:00Z");
 const MINUTE = 60_000;
@@ -66,16 +66,56 @@ test("an unread chat stays however quiet it is", () => {
   assert.deepEqual(ids(deck.cards), ["a"]);
 });
 
-test("pinned first, then saved slots, then newest; status never reorders", () => {
+test("saved slots stay authoritative when activity and pinning change", () => {
   const rows = [
     row("new", { lastActivityAt: ago(1) }),
     row("b", { status: "needs_attention", attention: "approval" }),
     row("a"),
     row("pin", { pinned: true, lastActivityAt: ago(50) }),
   ];
-  const deck = buildDeck(rows, [slotKey(rows[2]!), slotKey(rows[1]!)], NOW);
+  const slots = ["mac:a", "mac:b", "mac:pin", "mac:new"];
+  const deck = buildDeck(rows, slots, NOW);
 
-  assert.deepEqual(ids(deck.cards), ["pin", "a", "b", "new"]);
+  assert.notDeepEqual(ids(deck.cards), ["pin", "a", "b", "new"]);
+  assert.deepEqual(ids(deck.cards), ["a", "b", "pin", "new"]);
+  assert.deepEqual(
+    ids(
+      buildDeck(
+        rows.toReversed().map((item) => ({ ...item, pinned: true })),
+        slots,
+        NOW,
+      ).cards,
+    ),
+    ["a", "b", "pin", "new"],
+  );
+});
+
+test("a due shelf return beats the quiet and settled rules", () => {
+  const quiet = { status: "idle", lastActivityAt: ago(5_000) } as const;
+  const deck = buildDeck(
+    [
+      row("due", { ...quiet, returnAt: ago(0) }),
+      row("future", { ...quiet, returnAt: ago(-1), snoozed: true }),
+      row("quiet", quiet),
+    ],
+    [],
+    NOW,
+  );
+
+  assert.deepEqual(ids(deck.cards), ["due"]);
+  assert.deepEqual(ids(deck.shelf).toSorted(), ["future", "quiet"]);
+});
+
+test("a quiet shelf return makes room on a full deck", () => {
+  const rows = [
+    row("due", { status: "idle", lastActivityAt: ago(5_000), returnAt: ago(0) }),
+    row("read", { status: "idle", lastActivityAt: ago(100) }),
+    row("work"),
+  ];
+  const deck = buildDeck(rows, [], NOW, 2);
+
+  assert.deepEqual(ids(deck.cards).toSorted(), ["due", "work"]);
+  assert.deepEqual(ids(deck.shelf), ["read"]);
 });
 
 test("a full deck shelves the oldest read card to make room", () => {

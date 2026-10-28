@@ -3,6 +3,7 @@ import { useState, type ReactElement } from "react";
 import { BackIcon } from "../art/icon.tsx";
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
+import { ChatsState } from "../conversations/conversation-list.tsx";
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
 import { SidebarSettings } from "../conversations/sidebar-settings.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
@@ -53,9 +54,11 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
   return (
     <nav className="deck" aria-label="Deck">
       <DeckHeader onSearch={sidebar.onSearch} onCreate={sidebar.onCreate} />
-      {sidebar.mode === "settings" ? (
-        <Settings sidebar={sidebar} />
-      ) : (
+      {sidebar.mode === "settings" && <Settings sidebar={sidebar} />}
+      {sidebar.mode !== "settings" && sidebar.load.kind !== "ready" && (
+        <ChatsState load={sidebar.load} empty={false} />
+      )}
+      {sidebar.mode !== "settings" && sidebar.load.kind === "ready" && (
         <>
           <DeckViewPills
             view={view}

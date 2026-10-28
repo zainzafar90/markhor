@@ -71,7 +71,7 @@ function VirtualItems(props: { items: readonly SidebarItem[] }): ReactElement {
   );
 }
 
-function ChatsState(props: { load: ChatsLoad; empty: boolean }): ReactElement | null {
+export function ChatsState(props: { load: ChatsLoad; empty: boolean }): ReactElement | null {
   if (props.load.kind === "pending") {
     return <p className="sidebar-note">Loading chats…</p>;
   }

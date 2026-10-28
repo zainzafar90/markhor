@@ -13,7 +13,7 @@ import { DeckCardAsk } from "./deck-card-ask.tsx";
 import { slotKey } from "./deck-model.ts";
 import { DeckProjectIcon } from "./deck-project-icon.tsx";
 import { DeckStepsBar } from "./deck-steps-bar.tsx";
-import "./deck.css";
+import "./deck-card.css";
 
 export type DeckCardHandlers = {
   onOpen(): void;

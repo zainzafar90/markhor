@@ -35,6 +35,7 @@ export type ChatRow = SidebarRow & {
   acpAgent?: string;
   pinned: boolean;
   snoozed: boolean;
+  returnAt?: string | null;
   /* the chat whose agent started this one; absent: a person did */
   startedBy?: string;
 };
@@ -63,6 +64,7 @@ export function summaryRows(env: EnvSnapshot, now: number): ChatRow[] {
       ...(item.acp_agent === undefined ? {} : { acpAgent: item.acp_agent }),
       pinned: item.marks.pinned,
       snoozed: isSnoozed(item.marks, item.output_seq, now),
+      returnAt: item.marks.snooze?.until ?? null,
       ...(item.started_by === undefined ? {} : { startedBy: item.started_by }),
     };
   });

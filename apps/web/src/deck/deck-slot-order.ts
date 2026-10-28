@@ -26,3 +26,17 @@ export function moveBy(keys: readonly string[], key: string, step: 1 | -1): stri
 
   return next;
 }
+
+export function reorderSlots(saved: readonly string[], shown: readonly string[]): string[] {
+  const moving = new Set(shown);
+  let at = 0;
+  const next = saved.map((key) => {
+    if (!moving.has(key)) {
+      return key;
+    }
+
+    return shown[at++]!;
+  });
+
+  return [...next, ...shown.slice(at)];
+}

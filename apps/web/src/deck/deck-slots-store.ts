@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { createDeviceStore, readKey, writeKey } from "../settings/device-setting-store.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
+import { reorderSlots } from "./deck-slot-order.ts";
 
 const KEY = "zenro.deck-slots";
 
@@ -20,14 +21,32 @@ export function parseSlots(raw: string | null): string[] {
   }
 }
 
-const store = createDeviceStore(() => parseSlots(readKey(deviceStorage(), KEY)));
+let unsaved: readonly string[] | null = null;
 
-export function saveDeckSlots(slots: readonly string[]): void {
+const store = createDeviceStore(() => unsaved ?? parseSlots(readKey(deviceStorage(), KEY)));
+
+function writeSlots(slots: readonly string[]): void {
   if (!writeKey(deviceStorage(), KEY, JSON.stringify(slots))) {
+    unsaved = slots;
     console.warn("zenro: deck order not saved");
+  } else {
+    unsaved = null;
   }
 
   store.refresh();
+}
+
+export function saveDeckSlots(slots: readonly string[]): void {
+  writeSlots(reorderSlots(store.get(), slots));
+}
+
+export function rememberDeckSlots(keys: readonly string[]): void {
+  const saved = store.get();
+  const next = [...new Set([...saved, ...keys])];
+
+  if (next.length !== saved.length) {
+    writeSlots(next);
+  }
 }
 
 export function useDeckSlots(): readonly string[] {

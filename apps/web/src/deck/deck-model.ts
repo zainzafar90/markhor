@@ -21,6 +21,10 @@ function newestFirst(left: ChatRow, right: ChatRow): number {
   return timeOf(right) - timeOf(left);
 }
 
+function returnDue(row: ChatRow, now: number): boolean {
+  return row.returnAt != null && Date.parse(row.returnAt) <= now;
+}
+
 /* a read, idle chat quiet for over two hours */
 function wentQuiet(row: ChatRow, now: number): boolean {
   if (row.pinned || row.unread || row.status !== "idle" || row.attention !== null) {
@@ -35,11 +39,15 @@ function isLive(row: ChatRow, now: number): boolean {
     return false;
   }
 
+  if (returnDue(row, now)) {
+    return true;
+  }
+
   return row.pinned || (!isSettled(row, now) && !wentQuiet(row, now));
 }
 
 /* lower leaves first when the deck is full */
-function keepRank(row: ChatRow): number {
+function keepRank(row: ChatRow, now: number): number {
   if (row.pinned) {
     return 4;
   }
@@ -50,31 +58,32 @@ function keepRank(row: ChatRow): number {
     return 3;
   }
 
-  if (row.unread) {
+  if (row.unread || returnDue(row, now)) {
     return 2;
   }
 
   return status === "idle" ? 0 : 1;
 }
 
-function leavesFirst(left: ChatRow, right: ChatRow): number {
-  return keepRank(left) - keepRank(right) || timeOf(left) - timeOf(right);
+function leavesFirst(left: ChatRow, right: ChatRow, now: number): number {
+  return keepRank(left, now) - keepRank(right, now) || timeOf(left) - timeOf(right);
 }
 
 /* the oldest read card makes room first */
-function makeRoom(live: readonly ChatRow[], cap: number): ChatRow[] {
+function makeRoom(live: readonly ChatRow[], cap: number, now: number): ChatRow[] {
   const extra = live.length - cap;
 
   if (extra <= 0) {
     return [...live];
   }
 
-  const leaving = new Set(live.toSorted(leavesFirst).slice(0, extra));
+  const leaving = new Set(
+    live.toSorted((left, right) => leavesFirst(left, right, now)).slice(0, extra),
+  );
 
   return live.filter((row) => !leaving.has(row));
 }
 
-/* pinned first, then saved slots, then newest */
 function bySlots(slots: readonly string[]): (left: ChatRow, right: ChatRow) => number {
   const position = (row: ChatRow): number => {
     const index = slots.indexOf(slotKey(row));
@@ -82,10 +91,7 @@ function bySlots(slots: readonly string[]): (left: ChatRow, right: ChatRow) => n
     return index === -1 ? Number.MAX_SAFE_INTEGER : index;
   };
 
-  return (left, right) =>
-    Number(right.pinned) - Number(left.pinned) ||
-    position(left) - position(right) ||
-    newestFirst(left, right);
+  return (left, right) => position(left) - position(right) || newestFirst(left, right);
 }
 
 export function buildDeck(
@@ -95,7 +101,7 @@ export function buildDeck(
   cap: number = DEFAULT_DECK_CAP,
 ): Deck {
   const live = rows.filter((row) => isLive(row, now));
-  const kept = new Set(makeRoom(live, cap));
+  const kept = new Set(makeRoom(live, cap, now));
 
   return {
     cards: rows.filter((row) => kept.has(row)).toSorted(bySlots(slots)),

@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useDeckAsk, useDeckDecision } from "./use-deck-ask.ts";
@@ -6,12 +6,59 @@ import { useDeckAsk, useDeckDecision } from "./use-deck-ask.ts";
 function Decision(props: { row: ChatRow; approvalId: string }): ReactElement {
   const { state, decide } = useDeckDecision(props.row, props.approvalId);
   const busy = state.kind === "sending";
+  const root = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const card = root.current?.closest<HTMLElement>(".deck-card");
+
+    if (!card || busy) {
+      return;
+    }
+
+    const listener = (event: KeyboardEvent): void => {
+      const target = event.target;
+
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+
+      if (key !== "y" && key !== "n") {
+        return;
+      }
+
+      event.preventDefault();
+      decide(key === "y" ? "allow" : "deny");
+    };
+
+    card.addEventListener("keydown", listener);
+
+    return () => card.removeEventListener("keydown", listener);
+  }, [busy, decide]);
 
   return (
     <>
       <button
+        ref={root}
         type="button"
         className="deck-ask-button"
+        aria-keyshortcuts="Y"
         disabled={busy}
         onClick={() => decide("allow")}
       >
@@ -20,6 +67,7 @@ function Decision(props: { row: ChatRow; approvalId: string }): ReactElement {
       <button
         type="button"
         className="deck-ask-button"
+        aria-keyshortcuts="N"
         disabled={busy}
         onClick={() => decide("deny")}
       >
