@@ -108,6 +108,31 @@ async fn an_outside_write_after_import_reads_as_an_open_terminal() {
     assert_eq!(after["import"]["terminal_active"], true);
 }
 
+#[tokio::test]
+async fn an_uppercase_session_id_opens_the_chat_the_lowercase_one_made() {
+    let dir = tempfile::tempdir().unwrap();
+    let adapter = FakeAdapter::new(Barriers::new());
+    let server = TestServer::start(dir.path(), adapter.clone());
+    let client = server.client();
+    let (project, repo) = project_at(&client, &home(&server), "app").await;
+    let (first, second) = (ConversationId::new_v7(), ConversationId::new_v7());
+
+    adapter.sessions.add(fake_session(&repo, SESSION, 1_000, 4));
+
+    let one = import(&client, project, "fake", SESSION, first).await;
+    let two = import(&client, project, "fake", &SESSION.to_uppercase(), second).await;
+    let chats = client.get("/v1/conversations").await.value();
+
+    assert_eq!(one.status, 201);
+    assert_eq!(
+        (two.status, two.value()["conversation_id"].clone()),
+        (200, json!(first)),
+        "{}",
+        two.body
+    );
+    assert_eq!(chats["conversations"].as_array().unwrap().len(), 1);
+}
+
 /* seconds from now; negative is the past */
 fn set_age(path: &std::path::Path, seconds: i64) {
     let now = SystemTime::now();
