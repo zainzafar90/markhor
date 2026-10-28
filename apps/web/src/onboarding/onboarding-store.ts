@@ -9,6 +9,7 @@ import {
 
 export type OnboardingStore = {
   get(): OnboardingRecord;
+  unsaved(): boolean;
   subscribe(listener: () => void): () => void;
   save(record: SavedRecord): void;
   /* run setup again, from welcome */
@@ -27,6 +28,7 @@ export function createOnboardingStore(storage: RecordStorage | null): Onboarding
 
   return {
     get: store.get,
+    unsaved: () => held !== null,
     subscribe: store.subscribe,
     save,
     restart: () => save({ kind: "running", step: "welcome", rerun: true }),

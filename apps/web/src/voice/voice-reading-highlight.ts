@@ -8,14 +8,21 @@ function clear(root: ParentNode): void {
 
 /* the paragraph being read; not on screen means nothing to mark */
 export function highlightReading(state: ReadState, root: ParentNode = document): void {
-  clear(root);
-
   if (state.kind !== "reading" || state.segment.blockIndex < 0) {
+    clear(root);
     return;
   }
 
   const { blockId, blockIndex } = state.segment;
   const body = root.querySelector(`[data-block-id="${CSS.escape(blockId)}"] .markdown`);
 
-  body?.children.item(blockIndex)?.setAttribute(MARK, "");
+  const paragraph = body?.children.item(blockIndex);
+
+  if (paragraph?.hasAttribute(MARK)) {
+    return;
+  }
+
+  clear(root);
+  paragraph?.setAttribute(MARK, "");
+  paragraph?.scrollIntoView({ block: "nearest", behavior: "instant" });
 }

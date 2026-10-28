@@ -10,7 +10,11 @@ const PHASE_TEXT: Record<Exclude<TakeView["phase"], "idle">, string> = {
   finishing: "Finishing…",
 };
 
-function Listening(props: { view: Extract<TakeView, { phase: "listening" }>; levels: boolean }) {
+function Listening(props: {
+  view: Extract<TakeView, { phase: "listening" }>;
+  levels: boolean;
+  escapeHint: string;
+}) {
   const { shown, left } = props.view;
 
   return (
@@ -26,10 +30,15 @@ function Listening(props: { view: Extract<TakeView, { phase: "listening" }>; lev
       )}
       <span className="dictation-time">{formatElapsed(shown.seconds)}</span>
       {left !== null && <span className="dictation-left">Stops in {left} s</span>}
-      <span className="dictation-partial" data-testid="dictation-partial">
+      <span
+        className="dictation-partial"
+        data-testid="dictation-partial"
+        role="status"
+        aria-atomic="true"
+      >
         {shown.partial}
       </span>
-      <span className="dictation-hint">Esc cancels</span>
+      <span className="dictation-hint">{props.escapeHint}</span>
     </>
   );
 }
@@ -65,6 +74,7 @@ function NoticeLine(props: {
 export function DictationStrip(props: {
   state: TakeState;
   levels: boolean;
+  escapeHint?: string;
   onOpenSettings(): void;
   onDismiss(): void;
 }): ReactElement {
@@ -76,7 +86,13 @@ export function DictationStrip(props: {
         <div className="dictation-strip" data-testid="dictation-strip" data-phase={view.phase}>
           <span className="dictation-dot" aria-hidden="true" />
           <span className="dictation-state">{PHASE_TEXT[view.phase]}</span>
-          {view.phase === "listening" && <Listening view={view} levels={props.levels} />}
+          {view.phase === "listening" && (
+            <Listening
+              view={view}
+              levels={props.levels}
+              escapeHint={props.escapeHint ?? "Esc cancels"}
+            />
+          )}
         </div>
       )}
       <div role="status" className="dictation-status">

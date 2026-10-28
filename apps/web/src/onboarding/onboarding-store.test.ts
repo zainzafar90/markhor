@@ -95,3 +95,28 @@ test("a tab that stayed open hears another tab finish setup", () => {
 
   assert.deepEqual(open.get(), { kind: "done" });
 });
+
+test("a refused done write is exposed until a later save succeeds", () => {
+  const storage = memory();
+  let refuse = true;
+  const store = createOnboardingStore({
+    ...storage,
+    setItem(key, value) {
+      if (refuse) {
+        throw new Error("quota");
+      }
+
+      storage.setItem(key, value);
+    },
+  });
+
+  store.save({ kind: "done" });
+
+  assert.equal(store.unsaved(), true);
+  assert.deepEqual(store.get(), { kind: "done" });
+
+  refuse = false;
+  store.save({ kind: "done" });
+
+  assert.equal(store.unsaved(), false);
+});

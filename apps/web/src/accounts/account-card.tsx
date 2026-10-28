@@ -1,12 +1,12 @@
 import { useId, useState, type ReactElement } from "react";
 
 import type { TerminalAnswer } from "../agents/agent-card-model.ts";
-import { useAgentTerminal } from "../agents/use-agent-terminal.ts";
 import type { AppSession } from "../app/app-session.ts";
 import type { AccountView } from "../contract/account-contract.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { accountSignInPlan, chatsLine, signInLabel, signInTone } from "./accounts-model.ts";
 import { useAccountCard } from "./use-account-card.ts";
+import { useAccountLoginTerminal } from "./use-account-login-terminal.ts";
 
 function RenameForm(props: {
   label: string;
@@ -79,10 +79,9 @@ export function AccountCard(props: {
   const { account } = props;
   const control = useAccountCard(props.session, account, props.onRemoved);
   const plan = accountSignInPlan(account, props.permission, props.chatId);
-  const signing = useAgentTerminal(
+  const signing = useAccountLoginTerminal(
     props.session,
     plan.kind === "terminal" ? plan : null,
-    true,
     props.onShowTerminal,
   );
   const [renaming, setRenaming] = useState(false);

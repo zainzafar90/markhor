@@ -33,7 +33,7 @@ test("a chat on a hub peer alone counts, because the device reaches that server 
   );
 });
 
-test("while the chat lists are still loading nothing shows, so a returning user never sees a flash of setup", () => {
+test("the current list waits, while a slow peer offers nonblocking setup", () => {
   const pending: GateInput = {
     ...FRESH,
     chats: { current: "pending", settled: false, anyChats: false },
@@ -44,7 +44,7 @@ test("while the chat lists are still loading nothing shows, so a returning user 
   };
 
   assert.deepEqual(gateDecision(pending), { kind: "wait" });
-  assert.deepEqual(gateDecision(slowPeer), { kind: "wait" });
+  assert.deepEqual(gateDecision(slowPeer), { kind: "offer-resume", step: "welcome" });
 });
 
 test("when this server's chat list failed nothing shows, because 'no chats' cannot be told from 'unknown'", () => {

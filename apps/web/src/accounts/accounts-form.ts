@@ -1,11 +1,28 @@
 import {
   MAX_ACCOUNT_LABEL_CHARS,
+  ACCOUNT_HARNESSES,
+  type FoundFolder,
   type AccountHarness,
   type AddAccountRequest,
 } from "../contract/account-contract.ts";
 import type { Harness } from "../contract/harness-contract.ts";
 
 export type AddForm = { harness: AccountHarness; label: string; folder: string };
+
+export function foundAccountForm(found: FoundFolder): AddForm | null {
+  const harness = ACCOUNT_HARNESSES.find((each) => each === found.harness);
+
+  if (harness === undefined) {
+    return null;
+  }
+
+  const label = (found.folder.split("/").filter(Boolean).at(-1) ?? harness).slice(
+    0,
+    MAX_ACCOUNT_LABEL_CHARS,
+  );
+
+  return { harness, folder: found.folder, label };
+}
 
 export function labelProblem(label: string): string | null {
   const trimmed = label.trim();

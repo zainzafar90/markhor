@@ -12,6 +12,12 @@ const HIDDEN: readonly (readonly [number, number])[] = [
   [0xfeff, 0xfeff],
   [0xe0000, 0xe007f],
 ];
+
+const HIDDEN_PATTERN = new RegExp(
+  `[${HIDDEN.map(([from, to]) => `\\u{${from.toString(16)}}-\\u{${to.toString(16)}}`).join("")}]`,
+  "gu",
+);
+
 const LINK = /https?:\/\/[^\s<>()[\]"'`]+/gi;
 const TRAILING = /[.,;:!?]+$/;
 
@@ -21,13 +27,7 @@ export const LINK_REMOVED = "[link removed]";
 export function sanitize(text: string): string {
   const plain = text.replaceAll(/\r\n?/g, "\n").replaceAll("\t", " ");
 
-  return Array.from(plain)
-    .filter((char) => !isHidden(char.codePointAt(0) ?? 0))
-    .join("");
-}
-
-function isHidden(point: number): boolean {
-  return HIDDEN.some(([from, to]) => point >= from && point <= to);
+  return plain.replaceAll(HIDDEN_PATTERN, "");
 }
 
 export function oneLine(text: string): string {

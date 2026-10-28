@@ -1,4 +1,5 @@
 import { writeKey } from "../settings/device-setting-store.ts";
+import { ACTIONS } from "./shortcut-actions.ts";
 
 export const SHORTCUTS_KEY = "zenro.shortcuts";
 
@@ -12,7 +13,7 @@ export type ShortcutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem"
 export type Saved = Record<string, string | null>;
 
 export type Read =
-  | { kind: "saved"; saved: Saved; invalid: string[] }
+  | { kind: "saved"; saved: Saved; invalid: string[]; knownActions?: string[] }
   | { kind: "bad"; reason: string };
 
 export type Written = { ok: true } | { ok: false; reason: string };
@@ -46,9 +47,25 @@ export function readSaved(storage: ShortcutStorage | null): Read {
 
     const parsed: unknown = JSON.parse(raw);
 
-    return isRecord(parsed)
-      ? { kind: "saved", ...splitSaved(parsed) }
-      : { kind: "bad", reason: UNREADABLE };
+    if (!isRecord(parsed)) {
+      return { kind: "bad", reason: UNREADABLE };
+    }
+
+    if ("bindings" in parsed) {
+      const { bindings, knownActions } = parsed;
+
+      if (
+        !isRecord(bindings) ||
+        !Array.isArray(knownActions) ||
+        !knownActions.every((id): id is string => typeof id === "string")
+      ) {
+        return { kind: "bad", reason: UNREADABLE };
+      }
+
+      return { kind: "saved", ...splitSaved(bindings), knownActions };
+    }
+
+    return { kind: "saved", ...splitSaved(parsed) };
   } catch (error) {
     console.warn("zenro: shortcuts unreadable", error);
     return { kind: "bad", reason: UNREADABLE };
@@ -57,7 +74,13 @@ export function readSaved(storage: ShortcutStorage | null): Read {
 
 /* an empty set removes the key */
 export function writeSaved(storage: ShortcutStorage, saved: Saved): Written {
-  const value = Object.keys(saved).length === 0 ? null : JSON.stringify(saved);
+  const value =
+    Object.keys(saved).length === 0
+      ? null
+      : JSON.stringify({
+          bindings: saved,
+          knownActions: ACTIONS.map((action) => action.id),
+        });
 
   return writeKey(storage, SHORTCUTS_KEY, value) ? { ok: true } : { ok: false, reason: NOT_SAVED };
 }

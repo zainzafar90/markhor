@@ -4,17 +4,16 @@ import { pickVoiceRecognizer } from "../dictation/dictation-source.ts";
 import { browserMaker } from "../dictation/dictation-browser.ts";
 import { shellDictation } from "../dictation/dictation-shell.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
+import type { TranscriptSource } from "../transcript/transcript-store-types.ts";
 import { voiceBlockReason } from "./voice-mode-block.ts";
 import { createVoiceMode } from "./voice-mode-controller.ts";
 import { micClaims } from "./voice-mode-mic.ts";
-import { capSegments } from "./voice-mode-rules.ts";
 import { speakerOn } from "./voice-mode-speaker.ts";
 import { browserToneContext, openTones, type Tones } from "./voice-mode-tones.ts";
 import type { SendOutcome, VoiceController, VoiceDeps } from "./voice-mode-types.ts";
 import { browserWakeLock, holdScreen } from "./voice-mode-wake-lock.ts";
 import { reader, replySegments } from "./voice-read-aloud.ts";
 import { synthAbility } from "./voice-read-state.ts";
-import { currentSpeed } from "./voice-speed-store.ts";
 
 export type LiveVoice = {
   send(text: string): SendOutcome;
@@ -35,7 +34,11 @@ export function blockReasonNow(live: LiveVoice, awaiting: boolean): string | nul
   });
 }
 
-export function realVoiceDeps(store: TranscriptStore, live: () => LiveVoice): VoiceDeps {
+export function realVoiceDeps(
+  store: TranscriptStore,
+  live: () => LiveVoice,
+  source: TranscriptSource,
+): VoiceDeps {
   let tones: Tones | null = null;
   const awaiting = (): boolean => store.blocks.newestAwaiting() !== null;
 
@@ -54,7 +57,7 @@ export function realVoiceDeps(store: TranscriptStore, live: () => LiveVoice): Vo
     send: (text) => live().send(text),
     keep: (text) => insertIntoComposer(store.conversationId, text),
     online: () => live().online,
-    reply: async (runId) => capSegments(await replySegments(store, runId), currentSpeed()),
+    reply: (runId) => replySegments(store, runId, source),
     say: (lines, done) => speakerOn(reader)(store.conversationId, lines, done),
     tone: (kind) => tones?.play(kind),
     claim: () => micClaims.claim("voice"),
@@ -78,7 +81,7 @@ export type ChatVoice = {
   attach(live: LiveVoice): void;
 };
 
-export function newVoiceMode(store: TranscriptStore): ChatVoice {
+export function newVoiceMode(store: TranscriptStore, source: TranscriptSource): ChatVoice {
   let current: LiveVoice | null = null;
   const read = (): LiveVoice => {
     if (current === null) {
@@ -88,7 +91,7 @@ export function newVoiceMode(store: TranscriptStore): ChatVoice {
     return current;
   };
 
-  const voice = createVoiceMode(realVoiceDeps(store, read));
+  const voice = createVoiceMode(realVoiceDeps(store, read, source));
 
   return {
     voice,

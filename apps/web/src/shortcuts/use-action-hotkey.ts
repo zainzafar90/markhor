@@ -4,6 +4,7 @@ import { useLatest } from "../ui/use-latest.ts";
 import type { ActionId } from "./shortcut-actions.ts";
 import { matchesAction } from "./shortcut-match.ts";
 import { isRecordingTarget } from "./shortcut-record.ts";
+import { actionInScope } from "./shortcut-scope.ts";
 import { useShortcutBindings } from "./use-shortcut-bindings.ts";
 
 export type ActionHotkeyOptions = {
@@ -25,6 +26,8 @@ export function useActionHotkey(
     const listener = (event: KeyboardEvent): void => {
       if (
         latest.current === null ||
+        event.defaultPrevented ||
+        !actionInScope(id, event.target) ||
         isRecordingTarget(event.target) ||
         !matchesAction(event, id, bindings)
       ) {
