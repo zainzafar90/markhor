@@ -1,7 +1,13 @@
-import { fail, parseJsonText, readExact } from "../contract/contract-reader.ts";
+import {
+  fail,
+  parseJsonText,
+  readExact,
+  readOptionalFlag,
+  readOptionalStr,
+} from "../contract/contract-reader.ts";
 
-/* another server this browser has paired with */
-export type Pairing = { url: string; token: string };
+/* name and off are this device's own; off is only ever true or absent */
+export type Pairing = { url: string; token: string; name?: string; off?: boolean };
 
 /* claim: a one-use code still to trade for a token */
 export type PairingParse =
@@ -14,9 +20,15 @@ const STORAGE_KEY = "zenro.environments.v1";
 type StorageGetter = () => Pick<Storage, "getItem" | "setItem">;
 
 function readPairing(value: unknown, path: string): Pairing {
-  const pairing = readExact(value, path, ["url", "token"]);
+  const pairing = readExact(value, path, ["url", "token"], ["name", "off"]);
+  const name = readOptionalStr(pairing, "name");
 
-  return { url: pairing.str("url"), token: pairing.str("token") };
+  return {
+    url: pairing.str("url"),
+    token: pairing.str("token"),
+    ...(name === null ? {} : { name }),
+    ...(readOptionalFlag(pairing, "off") ? { off: true } : {}),
+  };
 }
 
 function readPairings(value: unknown): Pairing[] {
@@ -94,9 +106,12 @@ export function parsePairingLink(text: string, currentOrigin: string): PairingPa
     : { kind: "claim", url: url.origin, code };
 }
 
-/* same origin replaces the old token */
+/* same origin replaces the old token, keeps its label, and turns it on */
 export function withPairing(pairings: readonly Pairing[], next: Pairing): Pairing[] {
-  return [...pairings.filter((pairing) => pairing.url !== next.url), next];
+  const name = pairings.find((pairing) => pairing.url === next.url)?.name;
+  const kept = name === undefined ? next : { ...next, name };
+
+  return [...pairings.filter((pairing) => pairing.url !== next.url), kept];
 }
 
 export function withoutPairing(pairings: readonly Pairing[], url: string): Pairing[] {

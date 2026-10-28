@@ -11,6 +11,7 @@ export type ActionId =
   | "usage"
   | "schedule"
   | "agents"
+  | "connections"
   | "prs"
   | "settings"
   | "toggle-panel"
@@ -22,7 +23,7 @@ export type ActionId =
   | "move-chat"
   | "project-search";
 
-export type SettingId = "theme" | "agent" | "environments" | "worktrees";
+export type SettingId = "theme" | "agent" | "worktrees";
 
 export type PaletteTarget =
   | { kind: "action"; action: ActionId }

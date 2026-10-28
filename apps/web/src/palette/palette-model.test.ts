@@ -175,3 +175,21 @@ test("the active row settles onto an enabled row as the list changes", () => {
   assert.equal(settleActive(1, [false, false]), 1);
   assert.equal(settleActive(0, []), -1);
 });
+
+test("typing 'servers' or 'pair' finds Connections, which opens without a chat", () => {
+  for (const query of ["servers", "pair", "connections"]) {
+    const found = flatItems(paletteSections("root", query, sources([]), CONTEXT)).find(
+      (item) => item.key === "action:connections",
+    );
+
+    assert.equal(found?.disabled, false, query);
+    assert.deepEqual(found?.target, { kind: "action", action: "connections" }, query);
+  }
+});
+
+test("the old Environments setting is gone, since Connections replaces it", () => {
+  assert.equal(
+    SETTING_ITEMS.some((item) => item.key === "setting:environments"),
+    false,
+  );
+});

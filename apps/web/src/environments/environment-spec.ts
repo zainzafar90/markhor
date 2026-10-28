@@ -6,6 +6,7 @@ import type { StorageLike } from "../send/send-record.ts";
 import { createSnapshotCache, snapshotScope, type SnapshotCache } from "../sync/snapshot-cache.ts";
 import { openSnapshotPort } from "../sync/snapshot-idb.ts";
 import { hostLabel, type Pairing } from "./environment-pairing.ts";
+import { pairingName } from "./pairing-edit.ts";
 import { namespacedStorage } from "./namespaced-storage.ts";
 
 /* everything needed to open one environment's session */
@@ -56,7 +57,7 @@ export function pairedSpec(pairing: Pairing): EnvironmentSpec {
   const token = (): string => pairing.token;
 
   return {
-    ref: { key: pairing.url, label: hostLabel(pairing.url), current: false },
+    ref: { key: pairing.url, label: pairingName(pairing), current: false },
     api: createHttpApi({ baseUrl: pairing.url, token }),
     storage: namespacedStorage(window.localStorage, pairing.url),
     snapshots: browserSnapshots(pairing.url, token),

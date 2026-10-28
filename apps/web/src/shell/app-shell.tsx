@@ -132,8 +132,6 @@ export function AppShell(props: {
             showView({ kind: "archived" });
           },
           onCreate: createChat,
-          onOpenWorktrees: (envKey) =>
-            actions.openView({ kind: "worktrees", envKey, projectId: null }),
         }}
       />
       <MainContent
@@ -146,6 +144,7 @@ export function AppShell(props: {
         inert={drawer.open}
         onCreate={createChat}
         onOpen={open}
+        onOpenView={actions.openView}
         onOpenDrawer={drawerScope === "phone" ? () => drawer.setOpen(true) : null}
         onSearchProject={searchProject}
       />
