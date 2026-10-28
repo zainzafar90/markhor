@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::access::device_token::{device_id_of, new_device_token};
+use crate::access::device_token::device_id_of;
 use crate::access::pair_url::parse_pair_host;
 use crate::access::private_file::{lock_private, read_private_json, write_private_json};
 
@@ -131,6 +131,7 @@ fn peers_path(data_dir: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::access::device_token::new_device_token;
 
     #[test]
     fn peer_urls_are_plain_http_host_and_port_only() {

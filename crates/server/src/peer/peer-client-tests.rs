@@ -18,7 +18,7 @@ async fn keep_alive_server() -> (String, oneshot::Receiver<()>) {
         let (mut socket, _) = listener.accept().await.unwrap();
         let mut buffer = [0_u8; 1024];
 
-        socket.read(&mut buffer).await.unwrap();
+        assert!(socket.read(&mut buffer).await.unwrap() > 0);
         socket
             .write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 0\r\n\r\n")
             .await
