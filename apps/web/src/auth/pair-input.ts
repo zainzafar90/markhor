@@ -3,6 +3,14 @@ export type PairInput =
   | { kind: "token"; token: string }
   | { kind: "invalid"; reason: string };
 
+export const OTHER_SERVER_REASON = "That link is for another server. Open it there instead.";
+
+export const SWITCH_HINT = "Use Zenro › Switch Server › Add Server… to pair another server.";
+
+export function reasonHint(reason: string | null, desktop: boolean): string | null {
+  return desktop && reason === OTHER_SERVER_REASON ? SWITCH_HINT : null;
+}
+
 /* a pasted link or a raw token */
 export function readPairInput(text: string, currentOrigin: string): PairInput {
   const trimmed = text.trim();
@@ -20,7 +28,7 @@ export function readPairInput(text: string, currentOrigin: string): PairInput {
   }
 
   if (url.origin !== currentOrigin) {
-    return { kind: "invalid", reason: "That link is for another server. Open it there instead." };
+    return { kind: "invalid", reason: OTHER_SERVER_REASON };
   }
 
   const fragment = new URLSearchParams(url.hash.slice(1));

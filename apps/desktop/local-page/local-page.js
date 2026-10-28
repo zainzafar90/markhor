@@ -47,6 +47,7 @@ function render(state) {
 
   byId("tried").hidden = true;
   startRow.hidden = true;
+  byId("retry").textContent = state.phase === "add_server" ? "Back" : "Retry";
 
   switch (state.phase) {
     case "no_server": {
@@ -68,6 +69,11 @@ function render(state) {
     case "starting":
       title.textContent = "Starting Zenro…";
       detail.textContent = "";
+      break;
+    case "add_server":
+      title.textContent = "Add a server";
+      detail.textContent =
+        "Paste its address or a pairing link. Back returns to the server you were using.";
       break;
     case "failed":
       title.textContent = "Zenro could not connect";
@@ -129,7 +135,9 @@ byId("connect").addEventListener("submit", async (event) => {
   byId("error").textContent = "";
 
   try {
-    await invoke("local_connect", { address: byId("address").value });
+    const name = byId("name").value.trim();
+
+    await invoke("local_connect", { address: byId("address").value, name: name || null });
   } catch (error) {
     byId("error").textContent = String(error);
   }
