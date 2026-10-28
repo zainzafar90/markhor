@@ -13,7 +13,7 @@ use crate::store::handle::Store;
 use crate::sync::poison_lock::lock;
 use crate::terminal::config::TerminalConfig;
 use crate::terminal::pty::Launch;
-use crate::terminal::registry_rules::{check_caps, known_terminal};
+use crate::terminal::registry_rules::{Started, check_caps, known_terminal};
 use crate::terminal::session::{Session, StartArgs};
 
 const CLOSE_WAIT: Duration = Duration::from_secs(15);
@@ -71,14 +71,40 @@ impl Terminals {
         &self.inner.config
     }
 
-    pub fn open(&self, spec: OpenSpec) -> Result<Opened, OpError> {
+    /* the shell is reported only once its group is recorded for the crash sweep */
+    pub async fn open(&self, spec: OpenSpec) -> Result<Opened, OpError> {
+        let id = spec.id;
+        let running = match self.start_shell(spec)? {
+            Started::Known(opened) => return Ok(opened),
+            Started::New(running) => running,
+        };
+        let session = running.session.clone();
+        let Some(recorded) = self.remember_group(&session).await else {
+            lock(&self.inner.state).live.remove(&id);
+
+            /* dropping the last handles ends the shell and its jobs */
+            return Err(OpError::Persistence(
+                "the terminal could not be recorded for cleanup".to_owned(),
+            ));
+        };
+        let info = session.info();
+
+        self.launch_supervisor(session, running, recorded);
+
+        Ok(Opened {
+            info,
+            replayed: false,
+        })
+    }
+
+    fn start_shell(&self, spec: OpenSpec) -> Result<Started, OpError> {
         let mut state = lock(&self.inner.state);
 
         if let Some(known) = known_terminal(&state, &spec)? {
-            return Ok(Opened {
+            return Ok(Started::Known(Opened {
                 info: known,
                 replayed: true,
-            });
+            }));
         }
 
         check_caps(&state, spec.conversation)?;
@@ -99,17 +125,10 @@ impl Terminals {
             idle_limit: IDLE_LIMIT,
         })
         .map_err(OpError::Persistence)?;
-        let session = running.session.clone();
-        let info = session.info();
 
-        state.live.insert(spec.id, session.clone());
-        drop(state);
-        self.launch_supervisor(session, running);
+        state.live.insert(spec.id, running.session.clone());
 
-        Ok(Opened {
-            info,
-            replayed: false,
-        })
+        Ok(Started::New(running))
     }
 
     pub fn get(&self, id: TerminalId) -> Option<Arc<Session>> {
@@ -121,22 +140,29 @@ impl Terminals {
         lock(&self.inner.state).ended.get(&id).cloned()
     }
 
-    pub fn list(&self, conversation: ConversationId) -> Vec<TerminalInfo> {
-        let state = lock(&self.inner.state);
-        let mut found: Vec<TerminalInfo> = state
-            .live
-            .values()
-            .filter(|session| session.conversation == conversation)
-            .map(|session| session.info())
-            .chain(
+    pub async fn list(&self, conversation: ConversationId) -> Vec<TerminalInfo> {
+        let (live, ended): (Vec<_>, Vec<_>) = {
+            let state = lock(&self.inner.state);
+
+            (
+                state
+                    .live
+                    .values()
+                    .filter(|session| session.conversation == conversation)
+                    .cloned()
+                    .collect(),
                 state
                     .ended
                     .values()
                     .filter(|info| info.conversation_id == conversation)
-                    .cloned(),
+                    .cloned()
+                    .collect(),
             )
-            .collect();
+        };
+        let mut found =
+            futures::future::join_all(live.iter().map(|session| session.info_now())).await;
 
+        found.extend(ended);
         found.sort_by(|a, b| a.started_at.cmp(&b.started_at));
 
         found

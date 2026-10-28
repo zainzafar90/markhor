@@ -43,6 +43,24 @@ async fn a_revoked_device_loses_its_preview_cookie_at_the_next_sweep_but_the_hos
 }
 
 #[tokio::test]
+async fn an_unreadable_device_list_cuts_device_cookies_but_not_the_hosts() {
+    let up = Upstream::start(|_| ok("", "x")).await;
+    let rig = Rig::new();
+    let phone = mint_device(rig.dir.path(), "phone").unwrap();
+    let slot = rig.open(&up).await;
+    let phone_cookie = rig.sign_in(&slot, Some(&phone.device_id), "/").await;
+    let host_cookie = rig.sign_in(&slot, None, "/").await;
+    let port = slot.gateway_port;
+    let status = |cookie: String| async move { raw(port, &get("/", Some(&cookie))).await.status };
+
+    std::fs::write(rig.dir.path().join("devices.json"), "{ not json").unwrap();
+    rig.previews.sweep().await;
+
+    assert_eq!(status(phone_cookie).await, 401);
+    assert_eq!(status(host_cookie).await, 200);
+}
+
+#[tokio::test]
 async fn a_dev_server_process_that_exits_marks_its_slot_stopped() {
     let up = Upstream::start(|_| ok("", "x")).await;
     let rig = Rig::new();

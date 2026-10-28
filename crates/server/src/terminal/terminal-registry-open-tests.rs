@@ -1,0 +1,95 @@
+use std::ffi::OsString;
+use std::path::Path;
+
+use tokio::sync::watch;
+use zenro_contract::ids::{ConversationId, TerminalId};
+
+use crate::op_error::OpError;
+use crate::store::handle::Store;
+use crate::terminal::config::TerminalConfig;
+use crate::terminal::groups::terminal_groups;
+use crate::terminal::pty::Launch;
+use crate::terminal::registry::{OpenSpec, Terminals};
+
+struct World {
+    terminals: Terminals,
+    store: Store,
+    dir: tempfile::TempDir,
+    _stop: watch::Sender<bool>,
+}
+
+async fn world() -> World {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("zenro.db")).await.unwrap();
+    let (_stop, shutdown) = watch::channel(false);
+    let config = TerminalConfig {
+        shell: "/bin/sh".into(),
+        env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
+        public_bind: false,
+    };
+
+    World {
+        terminals: Terminals::new(store.clone(), shutdown, config),
+        store,
+        dir,
+        _stop,
+    }
+}
+
+fn spec(id: TerminalId, folder: &Path) -> OpenSpec {
+    OpenSpec {
+        id,
+        conversation: ConversationId::new_v7(),
+        owner: "test".to_owned(),
+        started_at: "2026-10-28T09:00:00.000Z".to_owned(),
+        launch: Launch {
+            shell: "/bin/sh".into(),
+            folder: folder.to_path_buf(),
+            env: vec![(OsString::from("PATH"), OsString::from("/usr/bin:/bin"))],
+            cols: 80,
+            rows: 24,
+        },
+    }
+}
+
+#[tokio::test]
+async fn an_opened_shell_is_already_recorded_for_the_crash_sweep() {
+    let world = world().await;
+    let id = TerminalId::new_v7();
+
+    world
+        .terminals
+        .open(spec(id, world.dir.path()))
+        .await
+        .unwrap();
+
+    let recorded = world
+        .store
+        .read(|conn| terminal_groups(conn))
+        .await
+        .unwrap();
+
+    world.terminals.close(id).await.unwrap();
+    assert_eq!(recorded.len(), 1);
+}
+
+#[tokio::test]
+async fn a_shell_whose_group_cannot_be_recorded_is_refused_and_not_left_running() {
+    let world = world().await;
+    let id = TerminalId::new_v7();
+
+    world
+        .store
+        .write(|tx| {
+            tx.execute_batch("DROP TABLE terminal_groups")?;
+
+            Ok(())
+        })
+        .await
+        .unwrap();
+
+    let refused = world.terminals.open(spec(id, world.dir.path())).await;
+
+    assert!(matches!(refused, Err(OpError::Persistence(_))));
+    assert!(world.terminals.get(id).is_none());
+}
