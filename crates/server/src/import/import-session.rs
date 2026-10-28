@@ -13,11 +13,14 @@ use crate::server_app::App;
 pub async fn import_session(
     app: &App,
     project_id: ProjectId,
-    body: ImportSession,
+    mut body: ImportSession,
 ) -> Result<SessionImportedReply, OpError> {
     if !is_uuid(&body.native_session_id.0) {
         return Err(OpError::invalid("session ids are UUIDs"));
     }
+
+    /* one identity per session, whatever the casing */
+    body.native_session_id.0.make_ascii_lowercase();
 
     let meta = app.store.meta();
     let lookup = body.clone();
