@@ -85,7 +85,7 @@ export async function sendText(
   conversation: string,
   text: string,
   attachments: readonly string[] = [],
-) {
+): Promise<void> {
   await call(server, "POST", `/v1/conversations/${conversation}/commands`, {
     command_id: uuidV7(),
     kind: "queue_next",
@@ -100,7 +100,7 @@ export async function steerRun(
   conversation: string,
   runId: string,
   text: string,
-) {
+): Promise<void> {
   await call(server, "POST", `/v1/conversations/${conversation}/commands`, {
     command_id: uuidV7(),
     kind: "steer",

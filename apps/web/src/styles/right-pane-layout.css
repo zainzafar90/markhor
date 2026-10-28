@@ -17,7 +17,7 @@
 }
 
 /* above phones: a sheet over the chat; chat keeps its width */
-@media (min-width: 641px) {
+@media (width > 640px) {
   .right-pane {
     z-index: 25;
     grid-area: chat;

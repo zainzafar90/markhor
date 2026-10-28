@@ -36,3 +36,8 @@ test("the Files button in the session panel calls the opener and the PR chip is 
   assert.match(SESSION, /onOpenPr=\{props\.onOpenPr\}/);
   assert.match(CARD, /onOpenPr=\{props\.onOpenPr\}/);
 });
+
+test("an open drawer makes the right pane inert, not only the main view", () => {
+  assert.match(MAIN, /<RightPane[\s\S]*?inert=\{props\.inert\}/);
+  assert.match(PANE, /className="right-pane"[\s\S]*?inert=\{props\.inert\}/);
+});

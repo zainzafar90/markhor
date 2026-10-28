@@ -77,6 +77,7 @@ export function RightPane(props: {
   onOpenTab(tab: PanelTab): void;
   onCloseTab(tab: PanelTab): void;
   onClose(): void;
+  inert: boolean;
   onSearchProject: (() => void) | null;
 }): ReactElement {
   const root = useFocusReturn();
@@ -96,6 +97,7 @@ export function RightPane(props: {
       ref={root}
       className="right-pane"
       data-pane={props.pane}
+      inert={props.inert}
       onKeyDown={(event) => closeSheetOnEscape(event, props.onClose)}
     >
       <button
