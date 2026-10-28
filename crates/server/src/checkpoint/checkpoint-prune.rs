@@ -4,7 +4,7 @@ use zenro_contract::ids::ProjectId;
 
 use crate::checkpoint::git::{Deadline, GitEnv};
 use crate::checkpoint::prune_pin::{
-    SWEEP_BUDGET, due, index_trees, pin_refs, touch_marker, unreachable,
+    SWEEP_BUDGET, clear_pins, due, index_trees, pin_refs, touch_marker, unreachable,
 };
 use crate::checkpoint::prune_rows::{drop_oldest, project_path, trees_to_keep};
 use crate::checkpoint::rows::chat_project;
@@ -116,6 +116,8 @@ impl Checkpoints {
 
         let env = GitEnv::bare(store.dir());
         let deadline = Deadline::after(SWEEP_BUDGET);
+
+        clear_pins(&env, deadline).await.map_err(unreachable)?;
 
         pin_refs(&env, &keep, "update", deadline)
             .await
