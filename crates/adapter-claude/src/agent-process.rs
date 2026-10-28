@@ -1,11 +1,11 @@
 use std::time::Duration;
 
 use tokio::process::{Child, ChildStdout};
-use tokio::task::JoinHandle;
 use tokio::time::timeout;
 use zenro_contract::adapter::{TurnEndStatus, TurnRequest};
 use zenro_contract::agent_stdout_lines::AgentLines;
-use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
+use zenro_contract::stderr_drain::StderrDrain;
+use zenro_contract::stderr_tail::StderrTail;
 
 use crate::adapter::Timeouts;
 use crate::ending::TurnEnd;
@@ -63,7 +63,7 @@ pub struct ClaudeProcess {
     pub guard: ReferenceGuard,
     pub carry: Carry,
     pub stderr: StderrTail,
-    pub stderr_drain: Option<JoinHandle<()>>,
+    pub stderr_drain: Option<StderrDrain>,
 }
 
 impl ClaudeProcess {
@@ -75,13 +75,11 @@ impl ClaudeProcess {
 /* the tail after EOF or the grace */
 pub async fn settled_stderr(
     tail: &StderrTail,
-    drain: Option<JoinHandle<()>>,
+    drain: Option<StderrDrain>,
     grace: Duration,
 ) -> StderrTail {
-    if let Some(drain) = drain
-        && timeout(grace, drain).await.is_err()
-    {
-        tracing::debug!("claude stderr still open; using what arrived");
+    if let Some(mut drain) = drain {
+        drain.settle(grace).await;
     }
 
     tail.clone()
@@ -125,7 +123,7 @@ impl Agent {
         let stderr_drain = child
             .stderr
             .take()
-            .map(|stderr| tokio::spawn(drain_stderr(stderr, tail.clone(), "claude")));
+            .map(|stderr| StderrDrain::start(stderr, tail.clone(), "claude"));
 
         let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
             group.kill();
