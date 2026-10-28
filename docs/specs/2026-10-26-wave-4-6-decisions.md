@@ -56,3 +56,7 @@ Not put to Zain separately; taken from the wave 4 index picks so wave 4 can buil
 | 32 | 5 | Multi-model send limits | At most 4 targets, a worktree each; same folder only when every target is in Ask mode (spec pick). Taken by Claude, review later |
 | 33 | 5 | Host token and the terminal (fix round, PR #39) | The host token gets no terminal; a terminal needs a paired device with its switch on (`zenro device terminal <id> on`). OK'd by Zain, 2026-10-28, if checks and review pass |
 | 34 | 5 | Tauri 2.12.2 (wry 0.57) for the preview pop-out | Upgrade so the pop-out denies mic, camera and screen natively. OK'd by Zain, 2026-10-28, if checks and review pass |
+| 35 | 6 | Who can lock a chat for a move | Hub only: user devices are refused lock, unlock and finish (Zain, 2026-10-28) |
+| 36 | 6 | Symlinked account folders | Keep following them; your own machine and folders (Zain, 2026-10-28) |
+| 37 | 5 | Preview idle timeout | Stays fixed at 30 minutes; it only closes an unused preview (Zain, 2026-10-28) |
+| 38 | 4 | Uploads in flight | One server-wide budget of 512 MiB across concurrent uploads (Zain, 2026-10-28) |
