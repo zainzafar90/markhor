@@ -1,0 +1,145 @@
+{"type":"agent_start"}
+{"type":"auto_retry_start","attempt":9,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":10,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":11,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":12,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":13,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":14,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":15,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":16,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":17,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":18,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":19,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":20,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":21,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":22,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":23,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":24,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":25,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":26,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":27,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":28,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":29,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":30,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":31,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":32,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":33,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":34,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":35,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":36,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":37,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":38,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":39,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":40,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":41,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":42,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":43,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
+{"type":"auto_retry_start","attempt":44,"maxAttempts":99,"delayMs":200,"errorMessage":"429 too many requests"}
+{"type":"message_start","message":{"role":"assistant","content":[]}}
+{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"error","errorMessage":"429 too many requests"}}
+SLEEP 0.2
