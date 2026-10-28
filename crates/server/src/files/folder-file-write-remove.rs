@@ -2,6 +2,8 @@ use std::ffi::OsStr;
 use std::io;
 use std::path::Path;
 
+use uuid::Uuid;
+
 use crate::files::write_facts::Kind;
 use crate::files::write_fd::Dir;
 use crate::files::write_path::{duplicate, locate_in, plain_parts};
@@ -64,13 +66,20 @@ fn prune_empty(root: &Dir, folders: &[&OsStr]) -> io::Result<()> {
     Ok(())
 }
 
-pub fn sweep_save_scratch(dir: &Dir) -> io::Result<usize> {
+/* our scratch is the prefix plus a uuid */
+fn is_save_scratch(name: &OsStr) -> bool {
+    name.to_str()
+        .and_then(|name| name.strip_prefix(SAVE_PREFIX))
+        .is_some_and(|rest| Uuid::try_parse(rest).is_ok())
+}
+
+pub fn sweep_save_scratch(dir: &Dir, saving: &OsStr) -> io::Result<usize> {
     let mut removed = 0;
 
     for entry in std::fs::read_dir(dir.path())? {
         let name = entry?.file_name();
 
-        if !name.to_string_lossy().starts_with(SAVE_PREFIX) {
+        if name == saving || !is_save_scratch(&name) {
             continue;
         }
 
