@@ -161,7 +161,7 @@ mod tests {
     fn discovery_keeps_the_newest_and_says_it_dropped_the_rest() {
         let home = three_sessions();
         let (found, truncated) =
-            candidates_within(&home.root, &[home.project.clone()], 100, 1).unwrap();
+            candidates_within(&home.root, std::slice::from_ref(&home.project), 100, 1).unwrap();
 
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].id, IDS[0]);
@@ -172,7 +172,7 @@ mod tests {
     fn discovery_stops_reading_entries_at_its_budget() {
         let home = three_sessions();
         let (found, truncated) =
-            candidates_within(&home.root, &[home.project.clone()], 2, 10).unwrap();
+            candidates_within(&home.root, std::slice::from_ref(&home.project), 2, 10).unwrap();
 
         assert_eq!(found.len(), 2);
         assert!(truncated);
@@ -182,7 +182,7 @@ mod tests {
     fn a_folder_inside_the_budget_is_not_marked_truncated() {
         let home = three_sessions();
         let (found, truncated) =
-            candidates_within(&home.root, &[home.project.clone()], 100, 10).unwrap();
+            candidates_within(&home.root, std::slice::from_ref(&home.project), 100, 10).unwrap();
 
         assert_eq!(found.len(), 3);
         assert!(!truncated);
