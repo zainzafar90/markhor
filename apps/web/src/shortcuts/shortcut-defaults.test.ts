@@ -16,6 +16,7 @@ const TODAY: ReadonlyArray<readonly [ActionId, string, string]> = [
   ["chat.jump.9", "⌘9", "Ctrl+9"],
   ["chat.above", "⌘↑", "Ctrl+↑"],
   ["chat.below", "⌘↓", "Ctrl+↓"],
+  ["chat.next-up", "⌘J", "Ctrl+J"],
   ["chat.recent.next", "⌃Tab", "Ctrl+Tab"],
   ["chat.recent.previous", "⌃⇧Tab", "Ctrl+Shift+Tab"],
   ["composer.flip", "⌘↵", "Ctrl+Enter"],

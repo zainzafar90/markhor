@@ -1,0 +1,74 @@
+.status-ring {
+  --ring-cut: var(--bg-raised);
+
+  flex: none;
+  color: var(--text-faint);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.status-ring[data-status="working"] {
+  color: var(--tone-blue);
+}
+
+.status-ring[data-status="needs_you"] {
+  color: var(--tone-amber);
+}
+
+.status-ring[data-status="done"] {
+  color: var(--tone-green);
+}
+
+.status-ring[data-status="failed"] {
+  color: var(--tone-red);
+}
+
+.status-ring .ring-pie {
+  fill: none;
+}
+
+.status-ring .ring-dot,
+.status-ring .ring-solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.status-ring .ring-cut {
+  stroke: var(--ring-cut);
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.status-ring .ring-shelved {
+  stroke-dasharray: 0.1 3;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.status-ring .ring-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-turn 6s linear infinite;
+}
+
+@keyframes ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-ring .ring-spin {
+    animation: none;
+  }
+}
+
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}

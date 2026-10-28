@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, type ReactElement, type RefObject } from "reac
 
 import { ConversationSidebar, type SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { SidebarActionsContext, type SidebarActions } from "../conversations/sidebar-actions.ts";
+import { Deck } from "../deck/deck.tsx";
+import type { DeckState } from "../deck/use-deck-state.ts";
 import type { useDrawer } from "./use-drawer.ts";
 import type { DrawerScope } from "./use-shell-width.ts";
 
@@ -41,6 +43,8 @@ export function ShellSidebar(props: {
   drawer: ReturnType<typeof useDrawer>;
   actions: SidebarActions;
   sidebar: SidebarProps;
+  /* set where the list is a column: the deck replaces it */
+  deck: DeckState | null;
 }): ReactElement {
   const { drawer, scope } = props;
   const wrap = useRef<HTMLDivElement>(null);
@@ -51,7 +55,11 @@ export function ShellSidebar(props: {
     <>
       <div ref={wrap} className="sidebar-wrap" inert={scope === "phone" && !drawer.open}>
         <SidebarActionsContext.Provider value={props.actions}>
-          <ConversationSidebar {...props.sidebar} />
+          {props.deck === null ? (
+            <ConversationSidebar {...props.sidebar} />
+          ) : (
+            <Deck state={props.deck} sidebar={props.sidebar} />
+          )}
         </SidebarActionsContext.Provider>
       </div>
       {drawer.open && (
