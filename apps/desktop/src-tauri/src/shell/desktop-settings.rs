@@ -1,12 +1,14 @@
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 
 use crate::server::origin::origin_of;
 
 pub const SETTINGS_FILE: &str = "desktop-settings.json";
+static PARTIALS: AtomicU64 = AtomicU64::new(0);
 const SETTINGS_ENV: &str = "ZENRO_DESKTOP_SETTINGS";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -136,10 +138,17 @@ pub fn save(path: &Path, settings: &DesktopSettings) -> Result<(), String> {
             .map_err(|error| format!("cannot create {}: {error}", dir.display()))?;
     }
 
-    let partial = path.with_extension("json.new");
+    let partial = path.with_extension(format!(
+        "json.{}.{}.new",
+        std::process::id(),
+        PARTIALS.fetch_add(1, Ordering::Relaxed)
+    ));
 
     fs::write(&partial, text)
         .and_then(|()| fs::rename(&partial, path))
+        .inspect_err(|_| {
+            let _ = fs::remove_file(&partial);
+        })
         .map_err(|error| format!("cannot write {}: {error}", path.display()))
 }
 

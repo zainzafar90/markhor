@@ -18,19 +18,35 @@ pub fn origin_of(text: &str) -> Result<String, String> {
     Ok(url.origin().ascii_serialization())
 }
 
-/* a pair link carries #token=; never echo it */
-fn shown(text: &str) -> &str {
-    text.split('#').next().unwrap_or_default()
+/* errors and logs never carry secrets */
+fn shown(text: &str) -> String {
+    let trimmed = text.trim();
+    let bare = trimmed.split(['#', '?']).next().unwrap_or_default();
+
+    match bare.split_once("://") {
+        Some((scheme, rest)) => {
+            let (authority, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+            let host = authority.rsplit('@').next().unwrap_or_default();
+
+            format!("{scheme}://{host}{path}")
+        }
+        None => bare.to_owned(),
+    }
 }
 
+/* fragment keys in any order */
 pub fn has_pair_token(text: &str) -> bool {
     Url::parse(text.trim())
         .ok()
-        .and_then(|url| {
-            url.fragment()
-                .map(|fragment| fragment.starts_with("token="))
-        })
+        .and_then(|url| url.fragment().map(fragment_has_credential))
         .unwrap_or(false)
+}
+
+fn fragment_has_credential(fragment: &str) -> bool {
+    fragment.split('&').any(|part| {
+        part.split_once('=')
+            .is_some_and(|(key, value)| matches!(key, "token" | "pair") && !value.trim().is_empty())
+    })
 }
 
 /* the server URL plus an optional open chat */
@@ -71,8 +87,35 @@ mod tests {
     }
 
     #[test]
+    fn errors_hide_user_info_and_query_strings() {
+        let error = origin_of("https://me:hunter2@host.ts.net/x?key=hunter3#pair=hunter4")
+            .err()
+            .unwrap_or_default();
+
+        for secret in ["hunter2", "hunter3", "hunter4", "me:"] {
+            assert!(!error.contains(secret), "{error}");
+        }
+        assert!(error.contains("host.ts.net"));
+        assert_eq!(shown("nope?a=b"), "nope");
+    }
+
+    #[test]
     fn spots_pair_links() {
         assert!(has_pair_token("http://100.1.2.3:7420/#token=abc"));
         assert!(!has_pair_token("http://100.1.2.3:7420/"));
+    }
+
+    #[test]
+    fn spots_pair_params_in_any_order() {
+        assert!(has_pair_token("https://box.ts.net/#x=1&pair=c0de"));
+        assert!(has_pair_token("https://box.ts.net/#x=1&token=abc&y=2"));
+        assert!(!has_pair_token("https://box.ts.net/#x=1&paired=c0de"));
+        assert!(!has_pair_token("https://box.ts.net/#pair="));
+    }
+
+    #[test]
+    fn spots_one_use_code_links_because_zenro_pair_prints_them() {
+        assert!(has_pair_token("https://box.ts.net/#pair=c0de"));
+        assert!(!has_pair_token("https://box.ts.net/#paired=c0de"));
     }
 }
