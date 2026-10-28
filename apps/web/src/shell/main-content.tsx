@@ -147,6 +147,12 @@ export function MainContent(props: MainContentProps): ReactElement {
           lookupDone={props.allChatsSettled}
           panelOpen={props.panel.pane !== "closed"}
           onTogglePanel={props.panel.togglePanel}
+          onOpenSession={() => {
+            if (props.panel.pane !== "panel") {
+              props.panel.togglePanel();
+            }
+          }}
+          onOpenTab={props.panel.openTab}
           onRetryCreate={props.creator.retry}
           onCreate={props.onCreate}
           onOpenDrawer={props.onOpenDrawer}

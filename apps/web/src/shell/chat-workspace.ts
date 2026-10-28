@@ -12,7 +12,17 @@ export type ChatWorkspace = {
   summary: ConversationSummary | null;
   project: Project | null;
   worktree: WorktreeStatus | null;
+  /* chats an agent in this chat started that are still running */
+  runningAgents: number;
 };
+
+export function countRunningAgents(
+  chats: readonly Pick<ConversationSummary, "started_by" | "status">[],
+  conversationId: string,
+): number {
+  return chats.filter((chat) => chat.started_by === conversationId && chat.status === "running")
+    .length;
+}
 
 /* chats being created resolve to their target environment */
 export function chatWorkspace(
@@ -33,5 +43,6 @@ export function chatWorkspace(
     summary,
     project: summary?.project_id ? index.project(envKey, summary.project_id) : null,
     worktree: summary?.worktree_id ? index.worktree(envKey, summary.worktree_id) : null,
+    runningAgents: countRunningAgents(env?.chats ?? [], conversationId),
   };
 }

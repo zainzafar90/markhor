@@ -1,0 +1,52 @@
+/* desktop: panels float inset from the window on the sidebar ground */
+@media (width >= 1024px) {
+  .app:has(.deck) {
+    --rail-width: 0px;
+    --sidebar-width: var(--deck-width);
+
+    background: var(--bg-sidebar);
+  }
+
+  .app:has(.deck) .sidebar-wrap {
+    border-right: 0;
+  }
+
+  .app:has(.deck) .main,
+  .app:has(.deck) .right-pane {
+    margin: var(--space-2) var(--space-2) var(--space-2) 0;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+  }
+
+  .app:has(.deck) .main {
+    border: var(--hairline) solid var(--border);
+    background: var(--bg);
+  }
+}
+
+/* a column pane is a second panel; a sheet stays an overlay */
+@media (width >= 1120px) {
+  .app:has(.deck)[data-pane="panel"] .right-pane {
+    border: var(--hairline) solid var(--border);
+    background: var(--bg);
+  }
+
+  .app:has(.deck)[data-pane="panel"] .right-pane > :not(.sheet-backdrop) {
+    border-left: 0;
+    background: transparent;
+  }
+}
+
+@media (width >= 1280px) {
+  .app:has(.deck):is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"]) .right-pane {
+    border: var(--hairline) solid var(--border);
+    background: var(--bg);
+  }
+
+  .app:has(.deck):is([data-pane="diff"], [data-pane="files"], [data-pane="terminal"])
+    .right-pane
+    > :not(.sheet-backdrop) {
+    border-left: 0;
+    background: transparent;
+  }
+}

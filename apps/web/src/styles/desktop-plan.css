@@ -1,0 +1,28 @@
+@media (width >= 1024px) {
+  .todo-panel {
+    border-radius: var(--radius-card);
+    background: var(--bg-raised);
+  }
+
+  .todo-panel .todo-title {
+    color: var(--text);
+  }
+
+  .todo-spacer {
+    flex: 1;
+  }
+
+  .todo-elapsed {
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .todo-panel .todo-item {
+    align-items: center;
+  }
+
+  .todo-item[data-status="in_progress"] .todo-text {
+    color: var(--accent-tint);
+  }
+}

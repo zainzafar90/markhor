@@ -50,6 +50,7 @@ import "./styles/merge-split.css";
 import "./styles/diff.css";
 import "./styles/turn-diff.css";
 import "./styles/right-pane-sheet.css";
+import "./styles/desktop-panels.css";
 import "./styles/modal.css";
 import "./styles/theme.css";
 import "./styles/palette.css";

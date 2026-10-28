@@ -5,6 +5,7 @@ import type { Harness } from "../contract/harness-contract.ts";
 import { useFanOutContext } from "../fan-out/fan-out-context.tsx";
 import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
+import { HarnessMark } from "../harness/harness-mark.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
 import { DEFAULT_MODEL, listNote, modelChoices, modelLabel } from "./model-choices.ts";
 import { ModelCustomInput } from "./model-custom-input.tsx";
@@ -95,6 +96,7 @@ export function ModelPicker(props: {
           setOpen(true);
         }}
       >
+        <HarnessMark harness={props.harness} />
         <span className="model-trigger-label">{label}</span>
         <CaretIcon size={11} />
       </button>

@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactElement } from "react";
 
 import { CloseIcon } from "../art/icon.tsx";
 import type { TodoItem } from "../contract/todo-contract.ts";
+import { useDrawerScope } from "../shell/use-shell-width.ts";
 import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { useTodoDismissal } from "./todo-dismiss.ts";
@@ -13,9 +14,11 @@ import {
   todoSummary,
   type OpenFolds,
 } from "./todo-model.ts";
+import { PlanHead } from "./todo-plan-head.tsx";
 import { TodoRows, TodoSegments } from "./todo-rows.tsx";
 import { useTodoList } from "./use-todo-list.ts";
 import "../styles/todo-panel.css";
+import "../styles/desktop-plan.css";
 
 const CLOSED: OpenFolds = { earlier: false, later: false };
 
@@ -29,20 +32,33 @@ export function TodoPanel(props: {
   store: TranscriptStore;
 }): ReactElement | null {
   const items = useTodoList(props.conversationId);
-  const live = useActiveRunId(props.store) !== null;
+  const runId = useActiveRunId(props.store);
   const signature = useMemo(() => todoSignature(items), [items]);
   const [dismissed, dismiss] = useTodoDismissal(props.conversationId, signature);
+  const desktop = useDrawerScope() === null;
 
   if (items.length === 0 || dismissed) {
     return null;
   }
 
-  return <ShownPanel items={items} live={live} onDismiss={dismiss} />;
+  const startedAt = runId === null ? null : (props.store.runClock.timing(runId)?.startedAt ?? null);
+
+  return (
+    <ShownPanel
+      items={items}
+      live={runId !== null}
+      startedAt={startedAt}
+      desktop={desktop}
+      onDismiss={dismiss}
+    />
+  );
 }
 
 function ShownPanel(props: {
   items: readonly TodoItem[];
   live: boolean;
+  startedAt: number | null;
+  desktop: boolean;
   onDismiss(): void;
 }): ReactElement {
   const { items, live } = props;
@@ -78,12 +94,18 @@ function ShownPanel(props: {
           aria-label={todoLabel(items, summary)}
           onClick={() => setExpanded(!expanded)}
         >
-          <span className="todo-title">Tasks</span>
-          <span className="todo-current">{current?.text ?? "All done"}</span>
-          {items.length > 1 && items.length <= MAX_SEGMENTS && <TodoSegments items={items} />}
-          <span className="todo-count tabular">
-            {summary.done}/{summary.total}
-          </span>
+          {props.desktop ? (
+            <PlanHead summary={summary} live={live} startedAt={props.startedAt} />
+          ) : (
+            <>
+              <span className="todo-title">Tasks</span>
+              <span className="todo-current">{current?.text ?? "All done"}</span>
+              {items.length > 1 && items.length <= MAX_SEGMENTS && <TodoSegments items={items} />}
+              <span className="todo-count tabular">
+                {summary.done}/{summary.total}
+              </span>
+            </>
+          )}
         </button>
         <button
           type="button"
@@ -96,7 +118,11 @@ function ShownPanel(props: {
       </div>
       {expanded && (
         <div className="todo-body">
-          <TodoRows rows={rows} onOpen={(side) => setOpen({ ...open, [side]: true })} />
+          <TodoRows
+            rows={rows}
+            rings={props.desktop}
+            onOpen={(side) => setOpen({ ...open, [side]: true })}
+          />
         </div>
       )}
     </section>
