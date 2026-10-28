@@ -27,21 +27,23 @@ export function DetailsContext(props: { conversationId: string; listed: boolean 
   }
 
   return (
-    <DetailsSection title="Context">
-      <div className="details-big">
+    <DetailsSection
+      title="Context"
+      aside={
         <span className="details-percent tabular">
           {meter.kind === "filled" ? `${meter.percent}%` : "—"}
         </span>
-        <ContextBar meter={meter} />
-        {meter.kind === "filled" && (
-          <span className="details-faint tabular">
-            {formatTokens(meter.used)} of {formatTokens(meter.window)}
-          </span>
-        )}
-        {meter.kind === "used" && (
-          <span className="details-faint tabular">{formatTokens(meter.used)} used</span>
-        )}
-      </div>
+      }
+    >
+      <ContextBar meter={meter} />
+      {meter.kind === "filled" && (
+        <p className="details-faint tabular">
+          {formatTokens(meter.used)} of {formatTokens(meter.window)}
+        </p>
+      )}
+      {meter.kind === "used" && (
+        <p className="details-faint tabular">{formatTokens(meter.used)} used</p>
+      )}
       {context.failed && <p className="details-faint">Couldn't load context use</p>}
       <div className="details-actions">
         <button

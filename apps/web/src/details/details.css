@@ -1,12 +1,12 @@
 .details-section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-1);
+  gap: 10px;
+  padding: var(--space-4);
   border-bottom: var(--hairline) solid var(--border);
 }
 
-.details-section:last-child {
+.details-panel .details-section:last-child {
   border-bottom: 0;
 }
 
@@ -21,6 +21,9 @@
 }
 
 .details-aside {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
   color: var(--text-faint);
   font-family: var(--font-mono);
@@ -36,10 +39,8 @@
   font-weight: 600;
 }
 
-.details-big {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.details-panel .details-title {
+  flex: none;
 }
 
 .details-percent {
@@ -49,8 +50,159 @@
   line-height: 1.2;
 }
 
-.details-big .context-bar {
-  flex: 1;
+.details-panel .context-bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-strong);
+}
+
+.details-name {
+  flex: none;
+  max-width: 55%;
+  font-weight: 500;
+}
+
+.details-time {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.details-panel .details-aside .details-mono {
+  color: var(--text-faint);
+  font-size: 11.5px;
+}
+
+.details-quiet,
+.details-accent {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  transition: color var(--motion-quick) var(--ease-standard);
+}
+
+.details-quiet {
+  margin-left: 4px;
+  color: var(--text-muted);
+}
+
+.details-quiet:hover {
+  color: var(--text);
+}
+
+.details-accent {
+  color: var(--accent-tint);
+  font-weight: 500;
+}
+
+.details-accent:hover {
+  filter: brightness(1.15);
+}
+
+.details-panel .session-panel-head {
+  height: 52px;
+  padding: 0 12px 0 16px;
+}
+
+.details-kbd {
+  margin-right: auto;
+  padding: 0 4px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 16px;
+}
+
+.details-panel .session-panel-body {
+  gap: 0;
+  padding: 0;
+}
+
+.details-panel .details-row[data-status="in_progress"] .status-ring {
+  color: var(--accent-tint);
+}
+
+.details-panel .details-row[data-status="in_progress"] .ring-spin {
+  animation: none;
+}
+
+.details-panel .details-row[data-status="pending"] .status-ring {
+  color: var(--border-strong);
+}
+
+.details-fold-head {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--motion-quick) var(--ease-standard);
+}
+
+.details-fold-head:hover {
+  color: var(--text);
+}
+
+.details-chevron {
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-right: 1.5px solid var(--text-faint);
+  border-bottom: 1.5px solid var(--text-faint);
+  transform: rotate(-45deg);
+  transition: transform 180ms ease-out;
+}
+
+.details-fold[data-open="true"] .details-chevron {
+  transform: rotate(45deg);
+}
+
+.details-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fade-in 180ms ease-out;
+}
+
+/* the old session cards read as plain sections here */
+.details-fold .panel-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.details-fold .panel-card-head {
+  min-height: 0;
+  padding: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.details-fold .panel-card[open] .panel-card-head {
+  border-bottom: 0;
+}
+
+.details-fold .panel-card-body {
+  padding: 0;
+}
+
+.details-fold .label {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.details-fold .button {
+  border-radius: 999px;
 }
 
 .details-faint {
@@ -98,7 +250,7 @@
 }
 
 .details-row[data-status="completed"] .details-row-text {
-  color: var(--text-muted);
+  color: var(--text-faint);
 }
 
 .details-file {
@@ -126,4 +278,17 @@
   flex: none;
   border-radius: 50%;
   background: var(--tone-green, #6fcb98);
+}
+
+@keyframes details-in {
+  from {
+    opacity: 0;
+    translate: 8px 0;
+  }
+}
+
+@media (min-width: 1120px) {
+  .app:has(.deck) .right-pane[data-pane="panel"] {
+    animation: details-in var(--motion-pane) var(--ease-pane);
+  }
 }

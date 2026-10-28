@@ -20,17 +20,30 @@ export function DetailsDevServer(props: {
   }
 
   return (
-    <DetailsSection title="Dev server">
-      <div className="details-row">
-        <span className="details-dot" aria-hidden="true" />
-        <span className="details-row-text details-mono">localhost:{server.port}</span>
-        <button type="button" className="button small" onClick={() => props.onOpenTab("terminal")}>
-          Logs
-        </button>
-        <button type="button" className="button small" onClick={() => props.onOpenTab("preview")}>
-          Open
-        </button>
-      </div>
+    <DetailsSection
+      title="Dev server"
+      aside={
+        <>
+          <span className="details-dot" aria-hidden="true" />
+          <span className="details-mono">:{server.port}</span>
+          <button
+            type="button"
+            className="details-quiet"
+            onClick={() => props.onOpenTab("terminal")}
+          >
+            Logs
+          </button>
+          <button
+            type="button"
+            className="details-accent"
+            onClick={() => props.onOpenTab("preview")}
+          >
+            Open
+          </button>
+        </>
+      }
+    >
+      {null}
     </DetailsSection>
   );
 }

@@ -19,7 +19,7 @@ export function DetailsTodos(props: { conversationId: string }): ReactElement | 
       <ol className="details-list">
         {items.map((item, index) => (
           <li key={item.id ?? index} className="details-row" data-status={item.status}>
-            <StatusRing status={todoRingStatus(item.status)} progress={0.5} />
+            <StatusRing status={todoRingStatus(item.status)} decorative />
             <span className="details-row-text">{item.text}</span>
           </li>
         ))}
