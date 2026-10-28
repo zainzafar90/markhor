@@ -71,6 +71,8 @@ pub struct Driver {
     pub timeouts: Timeouts,
     pub started: Instant,
     pub last_output: Instant,
+    /* set past the retry limit; only auto_retry_end clears it */
+    pub retry_storm: bool,
     pub escalation: Option<Escalation>,
     pub exited: bool,
     /* pi's own run, begun while parked */
@@ -122,6 +124,7 @@ impl Driver {
             timeouts,
             started: now,
             last_output: now,
+            retry_storm: false,
             escalation: None,
             exited: false,
             wake_open: false,

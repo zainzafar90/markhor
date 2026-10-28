@@ -29,6 +29,21 @@ async fn a_long_running_tool_is_not_mistaken_for_silence() {
 }
 
 #[tokio::test]
+async fn a_tool_quiet_for_longer_than_any_silence_multiple_is_not_killed() {
+    let fake = fake("turn", "tool-wait-long-turn.jsonl");
+    let (_adapter, mut handle) = fake.start(quick(400), fake.request(false, None));
+    let events = collect(&mut handle).await;
+
+    assert_eq!(
+        *ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Completed,
+            error: None,
+        }
+    );
+}
+
+#[tokio::test]
 async fn provider_retries_show_one_notice_and_the_turn_still_completes() {
     let fake = fake("turn", "retry-turn.jsonl");
     let (_adapter, mut handle) = fake.start(fast_timeouts(), fake.request(false, None));
@@ -56,6 +71,23 @@ async fn provider_retries_show_one_notice_and_the_turn_still_completes() {
 #[tokio::test]
 async fn endless_retry_chatter_does_not_keep_the_turn_alive() {
     let fake = fake("stubborn", "retry-storm.jsonl");
+    let started = Instant::now();
+    let (_adapter, mut handle) = fake.start(quick(1000), fake.request(false, None));
+    let events = collect(&mut handle).await;
+
+    assert_eq!(
+        *ended(&events),
+        AdapterEvent::Ended {
+            status: TurnEndStatus::Failed,
+            error: Some("no output for 1s".into()),
+        }
+    );
+    assert!(started.elapsed() < Duration::from_secs(4), "retries ran on");
+}
+
+#[tokio::test]
+async fn retry_chatter_mixed_with_message_frames_does_not_keep_the_turn_alive() {
+    let fake = fake("stubborn", "retry-storm-interleaved.jsonl");
     let started = Instant::now();
     let (_adapter, mut handle) = fake.start(quick(1000), fake.request(false, None));
     let events = collect(&mut handle).await;
