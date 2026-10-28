@@ -1,7 +1,7 @@
 import type { TodoStatus } from "../contract/todo-contract.ts";
 import type { ChatStatus } from "../status/chat-status.ts";
 import type { RingProgress } from "../status/status-ring.tsx";
-import { formatElapsed } from "../transcript/transcript-run-clock.ts";
+import { formatRunClock } from "../deck/deck-run-clock.ts";
 import type { TodoSummary } from "./todo-model.ts";
 
 export type StepRing = { status: ChatStatus; progress: RingProgress };
@@ -35,5 +35,5 @@ export function planRing(summary: TodoSummary, live: boolean): StepRing {
 }
 
 export function planElapsed(startedAt: number, now: number): string {
-  return formatElapsed(now - startedAt);
+  return formatRunClock(now - startedAt);
 }

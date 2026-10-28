@@ -31,20 +31,50 @@ export function seedLive(api: MockApi, live: Live): MockConversation {
   const turn: SeedTurn = { prompt: live.title, reply: live.reply };
   const id = seedConversation(api, live.title, [turn], live.harness, live.place);
 
-  return chatOf(api, id);
+  const chat = chatOf(api, id);
+
+  emit(api.server.journal, chat, NO_RUN, {
+    type: "run.context",
+    data: { used_tokens: 122_000, window_tokens: 200_000 },
+  });
+
+  if (live.harness === "claude") {
+    chat.controls = { ...chat.controls, effort: "high", permission_mode: "auto" };
+    chat.defaultModel = "opus";
+  }
+
+  return chat;
 }
 
 /* a run that never ends, so the card keeps working */
-export function runForever(chat: MockConversation): void {
+export function runForever(chat: MockConversation, minutesIn = 1): void {
+  const runId = uuidV7();
+  const prompt = chat.blocks.findLast((block) => block.kind === "user_text");
+
+  /* the composer finds a run through its running prompt block */
+  if (prompt?.kind === "user_text") {
+    prompt.status = "running";
+    prompt.run_id = runId;
+  }
+
+  chat.blocks = chat.blocks.filter((block) => block.kind !== "run_status");
   chat.activeRun = {
-    runId: uuidV7(),
-    startedAt: new Date().toISOString(),
-    commandId: uuidV7(),
+    runId,
+    startedAt: new Date(Date.now() - minutesIn * MINUTE_MS).toISOString(),
+    commandId: prompt?.command_id ?? uuidV7(),
     stop: () => {
       chat.activeRun = null;
     },
     steer: () => undefined,
   };
+}
+
+function stepStatus(index: number, done: number): TodoStatus {
+  if (index < done) {
+    return "completed";
+  }
+
+  return index === done ? "in_progress" : "pending";
 }
 
 export function plan(
@@ -56,7 +86,7 @@ export function plan(
   const items = texts.map((text, index) => ({
     id: null,
     text,
-    status: (index < done ? "completed" : "pending") as TodoStatus,
+    status: stepStatus(index, done),
   }));
 
   emit(api.server.journal, chat, NO_RUN, { type: "run.todos", data: { items } });

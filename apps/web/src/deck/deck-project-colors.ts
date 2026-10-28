@@ -1,8 +1,8 @@
 export const PROJECT_COLORS: readonly string[] = [
-  "#a48af5",
   "#45c2a8",
-  "#7aa7f7",
   "#f09a5b",
+  "#a48af5",
+  "#7aa7f7",
   "#e98bb5",
   "#e8b04e",
 ];

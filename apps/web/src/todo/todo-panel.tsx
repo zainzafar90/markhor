@@ -7,6 +7,7 @@ import { useActiveRunId } from "../transcript/transcript-hooks.ts";
 import type { TranscriptStore } from "../transcript/transcript-store.ts";
 import { useTodoDismissal } from "./todo-dismiss.ts";
 import {
+  DESKTOP_FOLD_ABOVE,
   MAX_SEGMENTS,
   todoLabel,
   todoRows,
@@ -67,7 +68,10 @@ function ShownPanel(props: {
   const [expanded, setExpanded] = useState(() => !summary.finished && !narrowScreen());
   const [open, setOpen] = useState<OpenFolds>(CLOSED);
   const [wasSettled, setWasSettled] = useState(settled);
-  const rows = useMemo(() => todoRows(items, summary, open), [items, summary, open]);
+  const rows = useMemo(
+    () => todoRows(items, summary, open, props.desktop ? DESKTOP_FOLD_ABOVE : undefined),
+    [items, summary, open, props.desktop],
+  );
   const current = summary.current === null ? null : items[summary.current];
 
   /* a list that just finished folds once */

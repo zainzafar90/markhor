@@ -7,7 +7,7 @@ import { compareMenuItems } from "../fan-out/fan-out-model-items.ts";
 import { HARNESS_LABEL } from "../harness/harness-choice.ts";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { Menu, type MenuItem } from "../ui/menu.tsx";
-import { DEFAULT_MODEL, listNote, modelChoices, modelLabel } from "./model-choices.ts";
+import { chipLabel, DEFAULT_MODEL, listNote, modelChoices } from "./model-choices.ts";
 import { ModelCustomInput } from "./model-custom-input.tsx";
 import { modelMenuItems } from "./model-menu-items.ts";
 import { useModelFavourites } from "./use-model-favourites.ts";
@@ -36,11 +36,12 @@ export function ModelPicker(props: {
   const { chat } = props;
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [wanted, setWanted] = useState(false);
+  /* the desktop chip names its model, so it needs the list */
+  const [wanted, setWanted] = useState(props.onSwitchAgent !== undefined);
   const [custom, setCustom] = useState(false);
   const { list, refresh } = useModelList(props.harness, wanted);
   const choices = modelChoices(list, chat.shown);
-  const label = modelLabel(choices, chat.shown);
+  const label = chipLabel(list, choices, chat.shown);
   const note = listNote(list);
   const saving = chat.change.kind === "saving";
   const favourites = useModelFavourites(wanted);

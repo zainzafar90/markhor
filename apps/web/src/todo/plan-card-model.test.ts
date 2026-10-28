@@ -23,5 +23,5 @@ test("the header ring fills with steps done while live", () => {
 });
 
 test("elapsed reads as minutes and seconds", () => {
-  assert.equal(planElapsed(1_000, 1_000 + 95_000), "1m 35s");
+  assert.equal(planElapsed(1_000, 1_000 + 95_000), "01:35");
 });

@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
+import { insideTauri } from "./deck-host.ts";
 import { DeckPlusIcon, DeckSearchIcon } from "./deck-icons.tsx";
 
 const PALETTE_CAP = "⌘K";
@@ -12,6 +13,7 @@ export function DeckHeader(props: { onSearch(): void; onCreate(): void }): React
 
   return (
     <header className="deck-header">
+      {insideTauri() && <span className="deck-traffic" aria-hidden="true" />}
       <Tooltip label="Search" keycap={palette?.cap}>
         <button
           type="button"

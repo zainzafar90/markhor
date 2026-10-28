@@ -16,7 +16,7 @@ const LISTED: Partial<Record<Harness, ModelInfo[]>> = {
   claude: [
     model("default", "Default", true),
     model("fable", "Fable"),
-    model("opus", "Opus"),
+    model("opus", "Opus 5.5"),
     model("sonnet", "Sonnet"),
     model("haiku", "Haiku"),
     model("opus[1m]", "Opus, 1M context"),

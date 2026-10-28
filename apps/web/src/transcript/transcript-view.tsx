@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from "react";
+import { useMemo, type ReactElement, type ReactNode } from "react";
 
 import { ApprovalChip } from "../approvals/approval-chip.tsx";
 import { UnsentResend } from "../retry-edit/unsent-resend.tsx";
@@ -88,6 +88,8 @@ function TranscriptEdge(props: {
 export function TranscriptView(props: {
   store: TranscriptStore;
   find: FindStore | null;
+  /* desktop: after the last block, inside the column */
+  trailing?: ReactNode;
 }): ReactElement {
   const { store, find } = props;
   const order = useBlockOrder(store);
@@ -163,6 +165,7 @@ export function TranscriptView(props: {
               })}
             </div>
           </CodeRunContext>
+          {props.trailing}
           <TranscriptTail
             store={store}
             order={order}

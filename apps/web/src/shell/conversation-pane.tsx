@@ -114,7 +114,13 @@ function ConversationView(props: {
       <FindContext value={find}>
         <ChatHarnessContext value={summary?.harness ?? null}>
           <ShareStartContext value={startShare}>
-            <TranscriptView store={store} find={find} />
+            <TranscriptView
+              store={store}
+              find={find}
+              trailing={
+                desktop ? <TodoPanel conversationId={props.conversationId} store={store} /> : null
+              }
+            />
           </ShareStartContext>
           <ReplyCommentPopover store={store} />
         </ChatHarnessContext>
@@ -131,7 +137,7 @@ function ConversationView(props: {
         </Suspense>
       )}
       <TerminalWarning conversationId={props.conversationId} />
-      <TodoPanel conversationId={props.conversationId} store={store} />
+      {!desktop && <TodoPanel conversationId={props.conversationId} store={store} />}
       {desktop && (
         <ChatChipsRow
           conversationId={props.conversationId}

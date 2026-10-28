@@ -53,6 +53,22 @@ export function modelLabel(choices: readonly ModelChoice[], current: string): st
   return choices.find((choice) => choice.id === current)?.label ?? current;
 }
 
+/* the chip names the model Default runs, else says so */
+export function chipLabel(
+  list: ModelList,
+  choices: readonly ModelChoice[],
+  current: string,
+): string {
+  if (current !== DEFAULT_MODEL) {
+    return modelLabel(choices, current);
+  }
+
+  const models = list.kind === "listed" ? (list.agent.models ?? []) : [];
+  const pick = models.find((model) => model.is_default && model.id !== DEFAULT_MODEL);
+
+  return pick?.label ?? "Default model";
+}
+
 /* why the list is short; null: complete */
 export function listNote(list: ModelList): string | null {
   switch (list.kind) {

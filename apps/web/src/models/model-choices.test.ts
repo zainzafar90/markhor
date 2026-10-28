@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { AgentModels, ModelInfo } from "../contract/model-list-contract.ts";
 import { changeFailure, sendModel, shownModel } from "./model-change.ts";
 import {
+  chipLabel,
   listNote,
   modelChoices,
   modelIdProblem,
@@ -117,4 +118,13 @@ test("an unknown outcome says the change may have landed", () => {
     message: "Model may not have changed (timeout). Try again.",
   });
   assert.deepEqual(rejected, { kind: "failed", message: "Model not changed: invalid: bad model" });
+});
+
+test("the chip names the model Default runs, else says Default model", () => {
+  const named = listed([model("default", "Default", false), model("opus", "Opus 5.5", true)]);
+  const bare = listed([model("default", "Default", false)]);
+
+  assert.equal(chipLabel(named, modelChoices(named, "default"), "default"), "Opus 5.5");
+  assert.equal(chipLabel(bare, modelChoices(bare, "default"), "default"), "Default model");
+  assert.equal(chipLabel(named, modelChoices(named, "opus"), "opus"), "Opus 5.5");
 });

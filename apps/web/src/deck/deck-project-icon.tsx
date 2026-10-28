@@ -10,11 +10,7 @@ export function DeckProjectIcon(props: {
   const color = projectColor(props.projectId);
 
   return (
-    <span
-      className="deck-project-icon"
-      style={{ color, background: `color-mix(in srgb, ${color} 14%, transparent)` }}
-      aria-hidden="true"
-    >
+    <span className="deck-project-icon" style={{ background: color }} aria-hidden="true">
       {monogram(props.name)}
     </span>
   );

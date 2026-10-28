@@ -29,6 +29,12 @@
   padding: 0 var(--space-4);
 }
 
+/* room for the native window buttons */
+.deck-traffic {
+  flex: 1;
+  height: 44px;
+}
+
 .deck-ghost {
   display: inline-flex;
   align-items: center;

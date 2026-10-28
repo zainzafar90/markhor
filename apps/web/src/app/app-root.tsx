@@ -27,13 +27,13 @@ function initialApi(): ApiState {
   return { kind: "ready", current: currentOriginSpec(), extras: [], mock: null, mockExtras: [] };
 }
 
-function mockSpec(api: MockApi, label: string, current: boolean): EnvironmentSpec {
+function mockSpec(api: MockApi, id: string, current: boolean, label: string): EnvironmentSpec {
   return {
     ref: {
-      key: `mock-${label}`,
+      key: `mock-${id}`,
       label,
       current,
-      machine: current ? { kind: "local" } : { kind: "peer", peer_id: label },
+      machine: current ? { kind: "local" } : { kind: "peer", peer_id: id },
     },
     api,
     storage: memoryStorage(),
@@ -68,8 +68,8 @@ export function AppRoot(): ReactElement {
 
         setApi({
           kind: "ready",
-          current: mockSpec(vps, "vps", true),
-          extras: mac ? [mockSpec(mac, "mac", false)] : [],
+          current: mockSpec(vps, "vps", true, "Mac"),
+          extras: mac ? [mockSpec(mac, "mac", false, "VPS")] : [],
           mock: vps,
           mockExtras: mac ? [mac] : [],
         });
