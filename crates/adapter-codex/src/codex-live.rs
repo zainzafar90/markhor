@@ -3,7 +3,8 @@ use std::path::Path;
 use tokio::process::{Child, ChildStdout};
 use zenro_contract::adapter::{AdapterError, TurnEndStatus, TurnRequest};
 use zenro_contract::agent_stdout_lines::AgentLines;
-use zenro_contract::stderr_tail::{StderrTail, drain_stderr};
+use zenro_contract::stderr_drain::StderrDrain;
+use zenro_contract::stderr_tail::StderrTail;
 use zenro_contract::warm::Parking;
 
 use crate::adapter::Timeouts;
@@ -26,6 +27,8 @@ pub struct LiveCodex {
     pub stdin: StdinLink,
     pub lines: StdoutLines,
     pub stderr: StderrTail,
+    /* aborts the reader when the process is done */
+    pub drain: Option<StderrDrain>,
 }
 
 pub enum Agent {
@@ -65,9 +68,10 @@ pub async fn attach(
 ) -> Option<LiveCodex> {
     let tail = StderrTail::default();
 
-    if let Some(stderr) = child.stderr.take() {
-        tokio::spawn(drain_stderr(stderr, tail.clone(), "codex"));
-    }
+    let drain = child
+        .stderr
+        .take()
+        .map(|stderr| StderrDrain::start(stderr, tail.clone(), "codex"));
 
     let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
         group.kill();
@@ -82,6 +86,7 @@ pub async fn attach(
         stdin: spawn_writer(stdin),
         lines: AgentLines::new(stdout),
         stderr: tail,
+        drain,
     })
 }
 

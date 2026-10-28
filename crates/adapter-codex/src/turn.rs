@@ -78,6 +78,7 @@ pub async fn run_turn(setup: TurnSetup) {
         stdin,
         mut lines,
         stderr,
+        drain,
     } = live;
     let (keep_warm, chat) = (request.keep_warm, request.conversation_id);
     let session = match thread {
@@ -109,6 +110,7 @@ pub async fn run_turn(setup: TurnSetup) {
             stdin: driver.stdin,
             lines,
             stderr,
+            drain,
         };
 
         let parked = ParkedCodex::park(live, thread, timeouts);
