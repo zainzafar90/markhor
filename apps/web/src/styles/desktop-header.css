@@ -5,6 +5,8 @@
 }
 
 .pane-header[data-desk] .pane-crumb {
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 24%;
   color: var(--text-muted);
   font-size: var(--text-md);
@@ -99,6 +101,18 @@
 
 @container (width < 760px) {
   .header-chip-name {
+    display: none;
+  }
+
+  .header-desk {
+    gap: var(--space-1);
+  }
+
+  .header-desk .header-chip {
+    padding: 0 6px;
+  }
+
+  .header-desk .header-chip > span {
     display: none;
   }
 }

@@ -20,6 +20,7 @@ const SEEDS: readonly ThemeSeed[] = [
     ground: ["#171923", "#12131a", "#1c1e29"],
     ink: ["#e6e7ef", "#a7aabd", "#8e92a6"],
     accent: "#a596f7",
+    button: { fill: "#12131a", text: "#e6e7ef" },
     tones: ["#8fb2ff", "#f0c06a", "#f68f86", "#74d0a0"],
     syntax: ["#a596f7", "#8fd9ae", "#f2a96f", "#8e92a6", "#8fb2ff", "#f0c06a", "#d7a3ec"],
   },

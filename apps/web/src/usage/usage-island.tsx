@@ -1,14 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from "react";
 
 import { useAppSession } from "../app/app-context.tsx";
-import { useChatContext } from "../context/use-chat-context.ts";
+import { contextMeter } from "../context/context-meter-model.ts";
+import { conversationsQuery } from "../conversations/use-conversations.ts";
 import { useNow } from "../conversations/use-now.ts";
+import { useEnvironments } from "../environments/environments-context.tsx";
 import { HarnessMark } from "../harness/harness-mark.tsx";
 import { useActionHotkey } from "../shortcuts/use-action-hotkey.ts";
 import { IslandBar, IslandCard } from "./usage-island-card.tsx";
 import { islandView, resetShort } from "./usage-island-model.ts";
-import { usageLimitsQuery } from "./usage-queries.ts";
+import { islandChatSession } from "./usage-island-session.ts";
+import { chatUsageQuery, usageLimitsQuery } from "./usage-queries.ts";
 import "./usage-island.css";
 
 /* closes on Escape or a press outside */
@@ -48,7 +51,18 @@ export function UsageIsland(props: { chatId: string | null }): ReactElement | nu
   const session = useAppSession();
   const limits = useQuery(usageLimitsQuery(session));
   const now = useNow();
-  const { meter } = useChatContext(props.chatId ?? "", props.chatId !== null);
+  const { sessions } = useEnvironments();
+  const chats = useQueries({ queries: sessions.map(conversationsQuery) });
+  const owner = islandChatSession(
+    sessions,
+    chats.map((query) => query.data),
+    props.chatId,
+  );
+  const context = useQuery({
+    ...chatUsageQuery(owner ?? session, props.chatId ?? ""),
+    enabled: owner !== null,
+  });
+  const meter = contextMeter(owner === null ? null : (context.data?.context ?? null));
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const view = limits.data === undefined ? null : islandView(limits.data.agents, now);

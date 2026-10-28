@@ -41,3 +41,13 @@ for (const theme of [...BUILT_IN_THEMES, ...namedThemes()]) {
     assert.deepEqual(failures, []);
   });
 }
+
+test("Dusk uses light text on a dark primary button and keeps its violet accent", () => {
+  const dusk = namedThemes().find((theme) => theme.name === "dusk");
+
+  assert.ok(dusk);
+  assert.equal(dusk.colors.accent, "#12131a");
+  assert.equal(dusk.colors["accent-text"], "#e6e7ef");
+  assert.equal(dusk.colors["accent-tint"], "#a596f7");
+  assert.ok((contrastRatio(dusk.colors["accent-text"], dusk.colors.accent) ?? 0) >= 4.5);
+});

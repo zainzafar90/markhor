@@ -19,28 +19,37 @@ export function parseRoundness(raw: string | null): Roundness {
 /* a blocked store still changes for this session */
 let unsaved: Roundness | null = null;
 
-const store = createDeviceStore(
-  () => unsaved ?? parseRoundness(readKey(deviceStorage(), ROUNDNESS_KEY)),
-);
+const store = createDeviceStore(() => ({
+  value: unsaved ?? parseRoundness(readKey(deviceStorage(), ROUNDNESS_KEY)),
+  unsaved: unsaved !== null,
+}));
+
+let following = false;
 
 function applyRoundness(value: Roundness): void {
   document.documentElement.setAttribute("data-roundness", value);
 }
 
 export function applySavedRoundness(): void {
-  applyRoundness(store.get());
+  if (!following) {
+    following = true;
+    store.subscribe(() => applyRoundness(store.get().value));
+  }
+
+  applyRoundness(store.get().value);
 }
+
+export const roundnessState = store.get;
 
 export function setRoundness(next: Roundness): boolean {
   const saved = writeKey(deviceStorage(), ROUNDNESS_KEY, next);
 
   unsaved = saved ? null : next;
   store.refresh();
-  applyRoundness(next);
 
   return saved;
 }
 
-export function useRoundness(): Roundness {
-  return useSyncExternalStore(store.subscribe, store.get, store.get);
+export function useRoundnessState(): { value: Roundness; unsaved: boolean } {
+  return useSyncExternalStore(store.subscribe, roundnessState, roundnessState);
 }

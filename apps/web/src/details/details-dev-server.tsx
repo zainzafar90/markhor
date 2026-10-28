@@ -1,14 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
-import { apiValue } from "../api/api-value.ts";
 import { useAppSession } from "../app/app-context.tsx";
-import { chatKey } from "../environments/env-query-keys.ts";
+import { previewServersQuery } from "../preview/preview-queries.ts";
 import type { PanelTab } from "../shell/panel-memory.ts";
 import { DetailsSection } from "./details-section.tsx";
-
-const serversKey = chatKey("details-servers");
-const REFRESH_MS = 15_000;
 
 /* ponytail: no latest-preview thumbnail until previews are stored */
 export function DetailsDevServer(props: {
@@ -16,11 +12,7 @@ export function DetailsDevServer(props: {
   onOpenTab(tab: PanelTab): void;
 }): ReactElement | null {
   const session = useAppSession();
-  const query = useQuery({
-    queryKey: serversKey(session.environment.key, props.conversationId),
-    queryFn: () => apiValue(session, session.api.listPreviewServers(props.conversationId)),
-    refetchInterval: REFRESH_MS,
-  });
+  const query = useQuery(previewServersQuery(session, props.conversationId));
   const server = query.data?.servers[0];
 
   if (server === undefined) {

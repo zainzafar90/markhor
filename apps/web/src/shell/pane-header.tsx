@@ -2,16 +2,12 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "
 
 import { TitleEditor } from "../conversations/title-editor.tsx";
 import type { Harness } from "../contract/harness-contract.ts";
-import { FolderSearchIcon, PanelIcon, ShareIcon } from "../art/icon.tsx";
-import { SearchIcon } from "../conversations/sidebar-rail.tsx";
-import { FIND_BUTTON_ID } from "../find/find-bar.tsx";
+import { PanelIcon } from "../art/icon.tsx";
 import { HarnessBadge } from "../harness/harness-badge.tsx";
-import { SHARE_BUTTON_ID } from "../share/share-open.ts";
-import { withHint } from "../shortcuts/shortcut-hint.ts";
-import { useShortcutHint } from "../shortcuts/use-shortcut-hint.ts";
 import { Tooltip } from "../ui/tooltip.tsx";
 import { DeckProjectIcon } from "../deck/deck-project-icon.tsx";
 import type { ChatWorkspace } from "./chat-workspace.ts";
+import { HeaderActions } from "./pane-header-actions.tsx";
 import { DeskHeaderTools } from "./pane-header-desk.tsx";
 import type { PanelTab } from "./panel-memory.ts";
 
@@ -94,9 +90,6 @@ export function PaneHeader(props: {
   /* small status controls, before the actions */
   children?: ReactNode;
 }): ReactElement {
-  const findHint = useShortcutHint("find.chat");
-  const searchHint = useShortcutHint("search.project");
-
   return (
     <header className="pane-header" data-desk={props.desk === undefined ? undefined : "true"}>
       {props.onOpenDrawer && (
@@ -132,48 +125,14 @@ export function PaneHeader(props: {
           onOpenSession={() => props.panel?.openSession()}
         />
       )}
-      {props.children}
-      {props.onFind && (
-        <Tooltip label={withHint("Find in chat", findHint)}>
-          <button
-            id={FIND_BUTTON_ID}
-            type="button"
-            className="icon-button"
-            aria-label="Find in chat"
-            aria-keyshortcuts={findHint?.aria}
-            onClick={props.onFind}
-          >
-            <SearchIcon />
-          </button>
-        </Tooltip>
-      )}
-      {props.onSearchProject && (
-        <Tooltip label={withHint("Search the project", searchHint)}>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Search the project"
-            aria-keyshortcuts={searchHint?.aria}
-            onClick={props.onSearchProject}
-          >
-            <FolderSearchIcon />
-          </button>
-        </Tooltip>
-      )}
-      {props.onShare && (
-        <Tooltip label="Share…">
-          <button
-            id={SHARE_BUTTON_ID}
-            type="button"
-            className="icon-button"
-            aria-label="Share…"
-            aria-haspopup="dialog"
-            onClick={props.onShare}
-          >
-            <ShareIcon />
-          </button>
-        </Tooltip>
-      )}
+      <HeaderActions
+        desktop={props.desk !== undefined}
+        onFind={props.onFind}
+        onSearchProject={props.onSearchProject}
+        onShare={props.onShare}
+      >
+        {props.children}
+      </HeaderActions>
       {props.panel && (
         <Tooltip label="Session panel">
           <button
