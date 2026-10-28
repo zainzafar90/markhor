@@ -3,7 +3,14 @@ use zenro_contract::reply::ErrorCode;
 use zenro_contract::terminal::{MAX_PER_CHAT, MAX_PER_SERVER, TerminalInfo};
 
 use crate::op_error::OpError;
-use crate::terminal::registry::{OpenSpec, State};
+use crate::terminal::registry::{OpenSpec, Opened, State};
+use crate::terminal::session::Running;
+
+/* a replayed open, or a shell that is running but not yet recorded */
+pub(super) enum Started {
+    Known(Opened),
+    New(Running),
+}
 
 pub(super) fn known_terminal(
     state: &State,
