@@ -1,4 +1,3 @@
-use serde::Serialize;
 use tauri::Url;
 
 use crate::server::choice::{Candidate, candidates};
@@ -8,13 +7,11 @@ use crate::shell::settings::{DesktopSettings, SavedServer};
 
 const NAME_MAX_CHARS: usize = 40;
 
-/* what the pairing box offers */
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Offer {
     Current,
     Known { name: String },
-    New { default_name: String },
+    New,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -24,28 +21,17 @@ pub struct MenuEntry {
     pub checked: bool,
 }
 
-pub fn host_port(origin: &str) -> String {
-    let Ok(url) = Url::parse(origin) else {
-        return origin.to_owned();
-    };
-    let Some(host) = url.host_str() else {
-        return origin.to_owned();
-    };
-
-    match url.port() {
-        Some(port) => format!("{host}:{port}"),
-        None => host.to_owned(),
-    }
-}
-
+/* host may exceed the name limit */
 pub fn default_name(origin: &str) -> String {
     Url::parse(origin)
         .ok()
         .and_then(|url| url.host_str().map(str::to_owned))
         .unwrap_or_else(|| origin.to_owned())
+        .chars()
+        .take(NAME_MAX_CHARS)
+        .collect()
 }
 
-/* saved servers plus the launchd one, no duplicates */
 pub fn known_servers(settings: &DesktopSettings, launchd: Option<String>) -> Vec<Candidate> {
     candidates(None, launchd, &settings.servers)
 }
@@ -68,7 +54,7 @@ pub fn menu_entries(known: &[Candidate], current: Option<&Candidate>) -> Vec<Men
     list.into_iter()
         .map(|item| MenuEntry {
             origin: item.origin.clone(),
-            label: format!("{} ({})", item.name, host_port(&item.origin)),
+            label: format!("{} ({})", item.name, item.origin),
             checked: current.is_some_and(|current| current.origin == item.origin),
         })
         .collect()
@@ -83,13 +69,11 @@ pub fn offer(known: &[Candidate], current: Option<&str>, origin: &str) -> Offer 
         Some(item) => Offer::Known {
             name: item.name.clone(),
         },
-        None => Offer::New {
-            default_name: default_name(origin),
-        },
+        None => Offer::New,
     }
 }
 
-/* names reach menus and JSON; refuse rather than clip */
+/* refuse long names rather than clip */
 pub fn clean_name(raw: Option<&str>, origin: &str) -> Result<String, String> {
     let name = raw.map(str::trim).filter(|name| !name.is_empty());
 
@@ -110,7 +94,6 @@ pub fn clean_name(raw: Option<&str>, origin: &str) -> Result<String, String> {
     Ok(name.to_owned())
 }
 
-/* a known origin keeps its name */
 pub fn add_server(
     settings: &mut DesktopSettings,
     address: &str,

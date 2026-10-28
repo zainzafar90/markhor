@@ -17,7 +17,6 @@ use crate::shell::deep_link::{DeepLink, parse};
 use crate::shell::settings::{self, settings_path};
 use crate::shell::state::Shell;
 use crate::shell::switch::on_server_menu_event;
-use crate::shell::switch_commands as switching;
 use crate::shell::tracker_link::tracker_publish;
 use crate::speech::commands as dictation;
 use crate::speech::session::Speech;
@@ -143,8 +142,6 @@ pub fn run() -> tauri::Result<()> {
             commands::local_retry,
             commands::local_start,
             commands::local_connect,
-            switching::shell_server_offer,
-            switching::shell_switch_server,
             dictation::dictation_start,
             dictation::dictation_stop,
             dictation::dictation_cancel,

@@ -7,10 +7,16 @@ use crate::shell::own::start_own;
 use crate::shell::state::{Phase, Shell};
 use crate::shell::switch::connect_address;
 use crate::window::main::PROBE_ENV;
+use crate::window::nav::load_followers;
 
 /* tokens only from the server's own page */
 #[tauri::command]
-pub fn shell_page_token(webview: Webview, shell: State<'_, Shell>, token: Option<String>) {
+pub fn shell_page_token(
+    app: AppHandle,
+    webview: Webview,
+    shell: State<'_, Shell>,
+    token: Option<String>,
+) {
     let page = webview
         .url()
         .ok()
@@ -31,6 +37,8 @@ pub fn shell_page_token(webview: Webview, shell: State<'_, Shell>, token: Option
         keychain::store(&origin, token);
     }
 
+    let stored = token.is_some();
+
     shell.tracker.set(|input| {
         let unchanged = input.token == token && input.token_missing == token.is_none();
 
@@ -42,6 +50,10 @@ pub fn shell_page_token(webview: Webview, shell: State<'_, Shell>, token: Option
         input.token = token;
         true
     });
+
+    if stored {
+        load_followers(&app, &origin);
+    }
 }
 
 #[tauri::command]
@@ -66,12 +78,12 @@ pub fn local_start(app: AppHandle, port: Option<u16>) {
     tauri::async_runtime::spawn(start_own(app, port));
 }
 
-/* a pasted server address or pairing link */
+/* the trusted local page; never a server page */
 #[tauri::command]
 pub async fn local_connect(
     app: AppHandle,
     address: String,
     name: Option<String>,
 ) -> Result<(), String> {
-    connect_address(&app, &address, name.as_deref(), false).await
+    connect_address(&app, &address, name.as_deref()).await
 }

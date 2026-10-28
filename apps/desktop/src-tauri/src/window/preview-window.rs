@@ -168,7 +168,7 @@ mod tests {
         let bridge = include_str!("page-bridge.js");
         let build = include_str!("../../build.rs");
         let app = include_str!("../desktop-app.rs");
-        let connect = include_str!("../shell/connect-flow.rs");
+        let connect = include_str!("../shell/server-attach.rs");
 
         assert!(bridge.contains("\"preview_pop_out\""));
         assert!(build.contains("\"preview_pop_out\""));

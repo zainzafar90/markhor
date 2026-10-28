@@ -2,7 +2,7 @@ use std::path::Path;
 
 use tauri::{AppHandle, Manager};
 
-use crate::shell::settings;
+use crate::shell::settings_update::update;
 use crate::shell::state::Shell;
 
 pub fn remember(app: &AppHandle, origin: &str) {
@@ -14,19 +14,16 @@ pub fn remember(app: &AppHandle, origin: &str) {
 }
 
 fn save_last(path: &Path, origin: &str) -> Result<(), String> {
-    let mut loaded = settings::load(path)?;
-
-    if loaded.last_server.as_deref() == Some(origin) {
-        return Ok(());
-    }
-
-    loaded.last_server = Some(origin.to_owned());
-    settings::save(path, &loaded)
+    update(path, |loaded| {
+        loaded.last_server = Some(origin.to_owned());
+        Ok(())
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shell::settings;
 
     #[test]
     fn the_chosen_origin_is_saved_and_other_settings_stay() {
