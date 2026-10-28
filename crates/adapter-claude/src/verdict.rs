@@ -105,9 +105,10 @@ fn judge_compact(entries: &[Entry], uuid: &str, window_start: i64) -> Reconciled
     }
 }
 
-pub(crate) fn capped(mut text: String) -> String {
+/* true: the tail past the cap was dropped */
+pub(crate) fn capped(mut text: String) -> (String, bool) {
     if text.len() <= MAX_TEXT_BYTES {
-        return text;
+        return (text, false);
     }
 
     let mut end = MAX_TEXT_BYTES;
@@ -118,8 +119,10 @@ pub(crate) fn capped(mut text: String) -> String {
 
     text.truncate(end);
 
-    text
+    (text, true)
 }
+
+pub(crate) const CUT_NOTE: &str = "; the recovered text was cut at 64 KiB";
 
 pub fn unknown(reason: &str) -> Reconciled {
     Reconciled::Unknown {
@@ -129,13 +132,55 @@ pub fn unknown(reason: &str) -> Reconciled {
 
 #[cfg(test)]
 mod tests {
-    use super::{MAX_TEXT_BYTES, capped};
+    use zenro_contract::reconcile::Reconciled;
+
+    use super::{MAX_TEXT_BYTES, Turn, capped};
+    use crate::history::{Entry, EntryKind};
+    use crate::verdict_turn::judge_turn;
+
+    fn finished(text: String) -> Vec<Entry> {
+        vec![Entry {
+            at: None,
+            uuid: None,
+            kind: EntryKind::Assistant {
+                text,
+                tool_uses: Vec::new(),
+                stop_reason: Some("end_turn".to_owned()),
+            },
+        }]
+    }
+
+    #[test]
+    fn recovered_text_cut_at_the_cap_says_so_in_its_evidence() {
+        let turn = Turn {
+            uuid: "u",
+            prompt: "p",
+            compact: false,
+            shown: "",
+            steers: &[],
+        };
+        let long = judge_turn(&finished("a".repeat(MAX_TEXT_BYTES + 1)), &turn);
+        let short = judge_turn(&finished("a".repeat(MAX_TEXT_BYTES)), &turn);
+
+        let Reconciled::Completed { evidence, text } = long else {
+            panic!("expected completed");
+        };
+
+        assert_eq!(text.map(|text| text.len()), Some(MAX_TEXT_BYTES));
+        assert!(evidence.contains("cut at 64 KiB"), "{evidence}");
+
+        let Reconciled::Completed { evidence, .. } = short else {
+            panic!("expected completed");
+        };
+
+        assert!(!evidence.contains("cut"), "{evidence}");
+    }
 
     #[test]
     fn caps_text_on_a_char_boundary() {
         let text = format!("{}é", "a".repeat(MAX_TEXT_BYTES - 1));
 
-        assert_eq!(capped(text).len(), MAX_TEXT_BYTES - 1);
-        assert_eq!(capped("short".to_owned()), "short");
+        assert_eq!(capped(text), ("a".repeat(MAX_TEXT_BYTES - 1), true));
+        assert_eq!(capped("short".to_owned()), ("short".to_owned(), false));
     }
 }
