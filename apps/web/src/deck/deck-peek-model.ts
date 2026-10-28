@@ -6,13 +6,21 @@ export const PEEK_CLOSE_MS = 300;
 export type PeekState =
   | { kind: "closed" }
   | { kind: "pending"; id: string }
-  | { kind: "open"; id: string; via: "hover" | "key"; leaving: boolean };
+  | {
+      kind: "open";
+      id: string;
+      via: "hover" | "key";
+      leaving: boolean;
+      focused: boolean;
+      draft: boolean;
+    };
 
 export type PeekEvent =
   | { type: "enter"; id: string }
   | { type: "leave" }
   | { type: "key"; id: string }
   | { type: "close" }
+  | { type: "retain"; focused?: boolean; draft?: boolean }
   | { type: "timer" };
 
 /* timer: ms until a "timer" event; null: cancel any */
@@ -21,12 +29,12 @@ export type PeekStep = { state: PeekState; timer: number | null };
 const CLOSED: PeekStep = { state: { kind: "closed" }, timer: null };
 
 function entered(state: PeekState, id: string): PeekStep {
-  if (state.kind === "open" && state.via === "key") {
-    return { state, timer: null };
+  if (state.kind === "open" && (state.via === "key" || state.focused || state.draft)) {
+    return { state: state.id === id ? { ...state, leaving: false } : state, timer: null };
   }
 
   if (state.kind === "open") {
-    return { state: { kind: "open", id, via: "hover", leaving: false }, timer: null };
+    return { state: { ...state, id, leaving: false }, timer: null };
   }
 
   return { state: { kind: "pending", id }, timer: PEEK_OPEN_MS };
@@ -34,7 +42,10 @@ function entered(state: PeekState, id: string): PeekStep {
 
 function left(state: PeekState): PeekStep {
   if (state.kind === "open" && state.via === "hover") {
-    return { state: { ...state, leaving: true }, timer: PEEK_CLOSE_MS };
+    return {
+      state: { ...state, leaving: true },
+      timer: state.focused || state.draft ? null : PEEK_CLOSE_MS,
+    };
   }
 
   if (state.kind === "pending") {
@@ -46,10 +57,20 @@ function left(state: PeekState): PeekStep {
 
 function fired(state: PeekState): PeekStep {
   if (state.kind === "pending") {
-    return { state: { kind: "open", id: state.id, via: "hover", leaving: false }, timer: null };
+    return {
+      state: {
+        kind: "open",
+        id: state.id,
+        via: "hover",
+        leaving: false,
+        focused: false,
+        draft: false,
+      },
+      timer: null,
+    };
   }
 
-  if (state.kind === "open" && state.leaving) {
+  if (state.kind === "open" && state.leaving && !state.focused && !state.draft) {
     return CLOSED;
   }
 
@@ -65,7 +86,31 @@ export function peekStep(state: PeekState, event: PeekEvent): PeekStep {
       return left(state);
     }
     case "key": {
-      return { state: { kind: "open", id: event.id, via: "key", leaving: false }, timer: null };
+      return {
+        state: {
+          kind: "open",
+          id: event.id,
+          via: "key",
+          leaving: false,
+          focused: false,
+          draft: false,
+        },
+        timer: null,
+      };
+    }
+    case "retain": {
+      if (state.kind !== "open") {
+        return { state, timer: null };
+      }
+
+      const next = {
+        ...state,
+        focused: event.focused ?? state.focused,
+        draft: event.draft ?? state.draft,
+      };
+      const closing = next.via === "hover" && next.leaving && !next.focused && !next.draft;
+
+      return { state: next, timer: closing ? PEEK_CLOSE_MS : null };
     }
     case "close": {
       return CLOSED;
@@ -89,7 +134,7 @@ function newestText(blocks: readonly Block[], kind: "user_text" | "assistant_tex
   const texts = blocks
     .filter((block) => block.rewound === undefined)
     .toSorted((first, second) => second.ordinal - first.ordinal)
-    .flatMap((block) => (block.kind === kind ? [block.text] : []));
+    .flatMap((block) => (block.kind === kind && block.text.trim() !== "" ? [block.text] : []));
 
   return texts[0] ?? null;
 }

@@ -6,6 +6,7 @@ import type { SidebarProps } from "../conversations/conversation-sidebar.tsx";
 import { ChatsState } from "../conversations/conversation-list.tsx";
 import { useSidebarActions } from "../conversations/sidebar-actions.ts";
 import { SidebarSettings } from "../conversations/sidebar-settings.tsx";
+import { deckContent } from "./deck-content-model.ts";
 import { DeckAwayBox } from "./deck-away-box.tsx";
 import { DeckFooter } from "./deck-footer.tsx";
 import { DeckHeader } from "./deck-header.tsx";
@@ -56,37 +57,41 @@ export function Deck(props: { state: DeckState; sidebar: SidebarProps }): ReactE
     <nav className="deck" aria-label="Deck">
       <DeckHeader onSearch={sidebar.onSearch} onCreate={sidebar.onCreate} />
       {sidebar.mode === "settings" && <Settings sidebar={sidebar} />}
-      {sidebar.mode !== "settings" && sidebar.load.kind !== "ready" && (
-        <ChatsState load={sidebar.load} empty={false} />
-      )}
-      {sidebar.mode !== "settings" && sidebar.load.kind === "ready" && (
-        <>
-          <DeckViewPills
-            view={view}
-            deckCount={cards.length}
-            shelfCount={shelf.length}
-            options={options}
-            pick={pick}
-            onView={setView}
-            onPick={setPick}
-          />
-          <DeckAwayBox selected={actions.selected} onOpen={actions.select} />
-          <div className="deck-body">
-            {view === "deck" ? (
-              <DeckList
-                all={cards}
-                shown={inProject(cards, pick)}
-                selected={actions.selected}
-                now={actions.now}
-                onOpen={actions.select}
-                onShelve={shelve}
-                peek={peek}
-              />
-            ) : (
-              <DeckShelf rows={inProject(shelf, pick)} />
-            )}
-          </div>
-        </>
+      {deckContent(
+        sidebar.mode,
+        sidebar.load,
+        (load) => (
+          <ChatsState load={load} empty={false} />
+        ),
+        () => (
+          <>
+            <DeckViewPills
+              view={view}
+              deckCount={cards.length}
+              shelfCount={shelf.length}
+              options={options}
+              pick={pick}
+              onView={setView}
+              onPick={setPick}
+            />
+            <DeckAwayBox selected={actions.selected} onOpen={actions.select} />
+            <div className="deck-body">
+              {view === "deck" ? (
+                <DeckList
+                  all={cards}
+                  shown={inProject(cards, pick)}
+                  selected={actions.selected}
+                  now={actions.now}
+                  onOpen={actions.select}
+                  onShelve={shelve}
+                  peek={peek}
+                />
+              ) : (
+                <DeckShelf rows={inProject(shelf, pick)} />
+              )}
+            </div>
+          </>
+        ),
       )}
       <DeckFooter
         shelfCount={shelf.length}

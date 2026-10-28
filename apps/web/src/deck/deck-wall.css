@@ -63,7 +63,8 @@
 .wall-grid {
   display: grid;
   flex: 1;
-  grid-auto-rows: minmax(190px, 1fr);
+  align-content: start;
+  align-items: start;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
   padding: 0;

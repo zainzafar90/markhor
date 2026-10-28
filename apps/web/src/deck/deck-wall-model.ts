@@ -1,6 +1,8 @@
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { chatStatus } from "../status/chat-status.ts";
+import { changeLine } from "./away-summary-model.ts";
 import { DEFAULT_DECK_CAP } from "./deck-model.ts";
+import type { PeekData } from "./deck-peek-query.ts";
 
 export const WALL_COLUMNS = 3;
 
@@ -46,4 +48,12 @@ export function wallCounts(cards: readonly ChatRow[]): string {
   const noun = cards.length === 1 ? "chat" : "chats";
 
   return `${cards.length} ${noun} · ${need} ${need === 1 ? "needs" : "need"} you · ${failed} failed`;
+}
+
+export function wallAgentLine(data: PeekData | undefined, error: Error | null): string {
+  if (data === undefined) {
+    return error === null ? "Reading the chat…" : "Couldn't read this chat.";
+  }
+
+  return changeLine(data.exchange.agent) ?? "No words from the agent yet.";
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactElement } from "react";
 
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useDeckAsk, useDeckDecision } from "./use-deck-ask.ts";
+import { cardDecision } from "./deck-key-model.ts";
 
 export function Decision(props: { row: ChatRow; approvalId: string }): ReactElement {
   const { state, decide } = useDeckDecision(props.row, props.approvalId);
@@ -18,33 +19,21 @@ export function Decision(props: { row: ChatRow; approvalId: string }): ReactElem
     const listener = (event: KeyboardEvent): void => {
       const target = event.target;
 
-      if (
-        event.defaultPrevented ||
-        event.repeat ||
-        event.isComposing ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.shiftKey
-      ) {
-        return;
-      }
-
-      if (
+      const typing =
         target instanceof HTMLElement &&
-        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
-      ) {
-        return;
-      }
+        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      const decision = cardDecision(event, {
+        focused: card.contains(document.activeElement),
+        typing,
+        busy,
+      });
 
-      const key = event.key.toLowerCase();
-
-      if (key !== "y" && key !== "n") {
+      if (decision === null) {
         return;
       }
 
       event.preventDefault();
-      decide(key === "y" ? "allow" : "deny");
+      decide(decision);
     };
 
     card.addEventListener("keydown", listener);

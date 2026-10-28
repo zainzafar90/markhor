@@ -27,7 +27,7 @@ function Body(props: {
 }): ReactElement {
   const { item, machine, now } = props;
   const { row, entry } = item;
-  const data = usePeekData(row);
+  const { data } = usePeekData(row);
   const summary = todoSummary(useTodoList(row.id));
   const changed = changeLine(data?.exchange.agent ?? null);
   const at = row.lastActivityAt === null ? null : Date.parse(row.lastActivityAt);

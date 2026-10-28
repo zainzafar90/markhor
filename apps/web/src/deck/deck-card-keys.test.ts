@@ -1,124 +1,87 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createElement, type ComponentType } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { cardDecision, peekAction, type DeckKey } from "./deck-key-model.ts";
 
-import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
-import { chat, env, NOW } from "../conversations/sidebar-groups-fixture.ts";
-import { summaryRows } from "../conversations/sidebar-chat-rows.ts";
-import { deckTestRuntime } from "./deck-test-runtime.ts";
-
-class CardElement extends EventTarget {
-  tagName = "BUTTON";
-  isContentEditable = false;
-}
-
-function key(card: CardElement, letter: string, over: Record<string, unknown> = {}): Event {
-  const event = new Event("keydown", { cancelable: true });
-
-  Object.assign(event, {
+function key(letter: string, over: Partial<DeckKey> = {}): DeckKey {
+  return {
     key: letter,
+    defaultPrevented: false,
+    repeat: false,
+    isComposing: false,
     ctrlKey: false,
     altKey: false,
     metaKey: false,
     shiftKey: false,
-    repeat: false,
-    isComposing: false,
     ...over,
-  });
-  card.dispatchEvent(event);
-
-  return event;
+  };
 }
 
-test("focused card Y and N use the button decisions, ignoring typing and busy keys", async () => {
-  const runtime = await deckTestRuntime({
-    react: `
-      export const refs = [], effects = [];
-      export function useRef(current) { const ref = {current}; refs.push(ref); return ref; }
-      export function useEffect(effect) { effects.push(effect); }
-    `,
-    "./use-deck-ask.ts": `
-      export const calls = [], state = {kind: 'idle'};
-      export const useDeckAsk = () => ({kind: 'approval', approvalId: 'approval', summary: 'Continue?'});
-      export const useDeckDecision = () => ({state, decide: value => calls.push(value)});
-    `,
-  });
-  const original = Object.getOwnPropertyDescriptor(globalThis, "HTMLElement");
+test("focused card Y and N use the button decisions, ignoring typing and busy keys", () => {
+  assert.equal(cardDecision(key("y"), { focused: false, typing: false, busy: false }), null);
+  assert.equal(cardDecision(key("Y"), { focused: true, typing: false, busy: false }), "allow");
+  assert.equal(cardDecision(key("n"), { focused: true, typing: false, busy: false }), "deny");
+  assert.equal(cardDecision(key("x"), { focused: true, typing: false, busy: false }), null);
+  assert.equal(cardDecision(key("y"), { focused: true, typing: true, busy: false }), null);
+  assert.equal(cardDecision(key("y"), { focused: true, typing: false, busy: true }), null);
 
-  Object.defineProperty(globalThis, "HTMLElement", { configurable: true, value: CardElement });
+  for (const over of [
+    { repeat: true },
+    { isComposing: true },
+    { ctrlKey: true },
+    { metaKey: true },
+    { altKey: true },
+    { shiftKey: true },
+    { defaultPrevented: true },
+  ]) {
+    assert.equal(cardDecision(key("y", over), { focused: true, typing: false, busy: false }), null);
+  }
+});
 
-  try {
-    const { DeckCardAsk } = await runtime.load<{
-      DeckCardAsk: ComponentType<{ row: ChatRow; onOpen(): void }>;
-    }>("./deck-card-ask.tsx");
-    const hooks = await runtime.load<{
-      refs: { current: unknown }[];
-      effects: (() => (() => void) | void)[];
-    }>("react");
-    const decisions = await runtime.load<{ calls: string[]; state: { kind: string } }>(
-      "./use-deck-ask.ts",
-    );
-    const row = summaryRows(
-      env({
-        chats: [{ ...chat("ask", null, new Date(NOW).toISOString()), attention: "approval" }],
-      }),
-      NOW,
-    )[0]!;
-    const card = new CardElement();
-    const mount = (): (() => void)[] => {
-      hooks.refs.length = 0;
-      hooks.effects.length = 0;
-      renderToStaticMarkup(createElement(DeckCardAsk, { row, onOpen() {} }));
-      hooks.refs.forEach((ref) => {
-        ref.current = { closest: () => card };
-      });
+test("peek modifier keys require focus in the peek or its own card and the exact platform modifier", () => {
+  for (const mac of [true, false]) {
+    const modifier = mac ? { metaKey: true } : { ctrlKey: true };
+    const other = mac ? { ctrlKey: true } : { metaKey: true };
 
-      return hooks.effects.map((effect) => effect()).filter((cleanup) => cleanup !== undefined);
-    };
-    const cleanup = mount();
-
-    assert.equal(key(card, "Y").defaultPrevented, true);
-    assert.equal(key(card, "n").defaultPrevented, true);
-    assert.deepEqual(decisions.calls, ["allow", "deny"]);
-    assert.equal(key(new CardElement(), "y").defaultPrevented, false);
-    assert.equal(key(card, "x").defaultPrevented, false);
-
-    for (const over of [
-      { repeat: true },
-      { isComposing: true },
-      { ctrlKey: true },
-      { metaKey: true },
-      { altKey: true },
+    for (const [letter, action] of [
+      ["e", "shelve"],
+      ["o", "open"],
+      ["\\", "beside"],
     ]) {
-      assert.equal(key(card, "y", over).defaultPrevented, false);
-    }
+      const event = key(letter!, modifier);
 
-    for (const tag of ["INPUT", "TEXTAREA", "SELECT"]) {
-      card.tagName = tag;
-      assert.equal(key(card, "y").defaultPrevented, false);
-    }
+      assert.equal(peekAction(event, mac, { peek: false, card: false, typing: true }), null);
+      assert.equal(peekAction(event, mac, { peek: true, card: false, typing: true }), action);
+      assert.equal(peekAction(event, mac, { peek: false, card: true, typing: false }), action);
+      assert.equal(
+        peekAction(key(letter!, other), mac, { peek: true, card: false, typing: false }),
+        null,
+      );
 
-    card.tagName = "SPAN";
-    card.isContentEditable = true;
-    assert.equal(key(card, "n").defaultPrevented, false);
-    assert.deepEqual(decisions.calls, ["allow", "deny"]);
-    cleanup.forEach((dispose) => dispose());
-    card.isContentEditable = false;
-    decisions.state.kind = "sending";
-    const busyCleanup = mount();
-
-    assert.equal(key(card, "y").defaultPrevented, false);
-    assert.deepEqual(decisions.calls, ["allow", "deny"]);
-    busyCleanup.forEach((dispose) => dispose());
-  } finally {
-    await runtime.close();
-
-    if (original) {
-      Object.defineProperty(globalThis, "HTMLElement", original);
-    } else {
-      Reflect.deleteProperty(globalThis, "HTMLElement");
+      for (const over of [
+        { metaKey: true, ctrlKey: true },
+        { ...modifier, altKey: true },
+        { ...modifier, shiftKey: true },
+        { ...modifier, repeat: true },
+        { ...modifier, isComposing: true },
+        { ...modifier, defaultPrevented: true },
+      ]) {
+        assert.equal(
+          peekAction(key(letter!, over), mac, { peek: true, card: false, typing: false }),
+          null,
+        );
+      }
     }
   }
+});
+
+test("plain peek keys stay inside their focus scope and ignore editors", () => {
+  const inside = { peek: true, card: false, typing: false };
+
+  assert.equal(peekAction(key("Y"), true, inside), "yes");
+  assert.equal(peekAction(key("n"), true, inside), "no");
+  assert.equal(peekAction(key("y"), true, { ...inside, typing: true }), null);
+  assert.equal(peekAction(key("y"), true, { peek: false, card: true, typing: false }), null);
+  assert.equal(peekAction(key("Escape"), true, inside), "close");
+  assert.equal(peekAction(key("Escape"), true, { peek: false, card: false, typing: true }), null);
 });

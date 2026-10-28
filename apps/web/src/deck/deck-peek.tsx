@@ -66,7 +66,7 @@ function PeekCard(props: {
   const { row, controls } = props;
   const root = useRef<HTMLElement>(null);
   const [top, setTop] = useState(props.anchor.top);
-  const data = usePeekData(row);
+  const { data } = usePeekData(row);
   const { state: decision, decide } = useDeckDecision(
     row,
     data?.ask?.kind === "approval" ? data.ask.approvalId : "",
@@ -97,7 +97,7 @@ function PeekCard(props: {
     }
   }, [props.focusIn]);
 
-  usePeekKeys(root, {
+  usePeekKeys(root, controls.card, {
     onOpen: props.actions.onOpen,
     /* ponytail: no split view yet, so beside opens the chat */
     onBeside: props.actions.onOpen,
@@ -117,6 +117,12 @@ function PeekCard(props: {
       style={{ top, left: props.anchor.left }}
       onMouseEnter={() => controls.enter(row.id)}
       onMouseLeave={controls.leave}
+      onFocusCapture={() => controls.retain({ focused: true })}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          controls.retain({ focused: false });
+        }
+      }}
     >
       <header className="peek-head">
         <DeckProjectIcon projectId={row.projectId} name={row.projectName} />
@@ -129,10 +135,11 @@ function PeekCard(props: {
       <Meta row={row} machine={props.machine} />
       <DeckPeekBody
         conversationId={row.id}
-        data={data}
+        data={data ?? null}
         decision={decision}
         onYes={() => decide("allow")}
         onNo={() => decide("deny")}
+        onDraftChange={(draft) => controls.retain({ draft })}
       />
       <Footer />
     </section>

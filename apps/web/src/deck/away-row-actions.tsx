@@ -5,7 +5,7 @@ import { useGitStatus } from "../git/use-git-status.ts";
 import type { AwayReason } from "./away-reason.ts";
 import { Decision } from "./deck-card-ask.tsx";
 import type { DeckAsk } from "./deck-ask.ts";
-import { usePeekReply } from "./use-deck-peek-data.ts";
+import { usePeekReply } from "./use-peek-reply.ts";
 
 export function CommitAndPush(props: { row: ChatRow }): ReactElement | null {
   const { status } = useGitStatus(props.row.id, true);
