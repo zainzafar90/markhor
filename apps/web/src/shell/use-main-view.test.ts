@@ -41,3 +41,7 @@ test("a compare link names its server and group, so one without either opens cha
   assert.deepEqual(parseMainView("compare\nmac\n\n"), { kind: "chat" });
   assert.deepEqual(parseMainView("compare\n\n\ngroup-1"), { kind: "chat" });
 });
+
+test("the away summary needs no server", () => {
+  assert.deepEqual(parseMainView("away\n\n"), { kind: "away" });
+});

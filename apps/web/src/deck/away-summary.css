@@ -1,0 +1,117 @@
+.away-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 760px;
+}
+
+.away-view-sub {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-md);
+}
+
+.away-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.away-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 14px;
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-card, var(--radius-md));
+  background: var(--bg-raised);
+}
+
+.away-row-text {
+  min-width: 0;
+}
+
+.away-row-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.away-row-changed {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.away-row-meta {
+  margin: 2px 0 0;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.away-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.away-view-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.away-view-start,
+.away-view-dismiss {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 16px;
+  border: var(--hairline) solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.away-view-start {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.away-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 4px var(--space-4);
+  margin: 0;
+  color: var(--accent-tint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.away-banner-rule {
+  flex: 1;
+  height: var(--hairline);
+  background: var(--accent-tint);
+  opacity: 0.4;
+}
+
+.away-view-start kbd,
+.away-view-dismiss kbd {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}

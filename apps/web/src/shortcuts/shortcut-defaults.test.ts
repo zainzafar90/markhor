@@ -26,6 +26,7 @@ const TODAY: ReadonlyArray<readonly [ActionId, string, string]> = [
   ["voice.mode", "⇧⌘U", "Ctrl+Shift+U"],
   ["panel.details", "⌘I", "Ctrl+I"],
   ["usage.island", "⌘U", "Ctrl+U"],
+  ["deck.wall", "⇧⌘D", "Ctrl+Shift+D"],
 ];
 
 function labelOf(id: ActionId, platform: Platform): string | undefined {

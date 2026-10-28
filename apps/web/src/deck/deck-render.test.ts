@@ -20,6 +20,7 @@ before(async () => {
     "../conversations/chat-row-line.tsx": "export const ChatRowLine = () => 'shelf row';",
     "../conversations/sidebar-settings.tsx": "export const SidebarSettings = () => null;",
     "./deck-header.tsx": "export const DeckHeader = () => null;",
+    "./deck-away-box.tsx": "export const DeckAwayBox = () => null;",
     "./deck-footer.tsx": "export const DeckFooter = () => null;",
     "./deck-list.tsx": "export const DeckList = () => 'Nothing live';",
     "./deck-view-pills.tsx": "export const DeckViewPills = () => null;",

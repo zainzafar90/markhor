@@ -9,6 +9,7 @@ export type MainView =
   | { kind: "compare"; envKey: string; groupId: string }
   | { kind: "prs"; envKey: string; projectId: string }
   | { kind: "archived" }
+  | { kind: "away" }
   | { kind: "connections" };
 
 const ENV_VIEWS = ["usage", "schedule", "agents"] as const;
@@ -50,6 +51,10 @@ export function parseMainView(joined: string): MainView {
 
   if (view === "connections") {
     return { kind: "connections" };
+  }
+
+  if (view === "away") {
+    return { kind: "away" };
   }
 
   return view === "archived" ? { kind: "archived" } : { kind: "chat" };

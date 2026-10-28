@@ -52,7 +52,7 @@ function Question(props: {
   );
 }
 
-function ReplyField(props: { conversationId: string }): ReactElement {
+export function ReplyField(props: { conversationId: string }): ReactElement {
   const { state, send } = usePeekReply(props.conversationId);
   const [text, setText] = useState("");
 

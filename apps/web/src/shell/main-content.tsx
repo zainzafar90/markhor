@@ -8,6 +8,7 @@ import { sessionFor, useEnvironments } from "../environments/environments-contex
 import { FileLinksProvider } from "../file-links/file-links-provider.tsx";
 import { TurnDiffLinkProvider } from "../git/turn-diff-link.tsx";
 import { BrokenSends } from "../send/broken-sends.tsx";
+import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import type { ChatWorkspace } from "./chat-workspace.ts";
 import { ConversationPane } from "./conversation-pane.tsx";
 import { RightPane } from "./right-pane.tsx";
@@ -43,6 +44,12 @@ const ArchivedView = lazy(() =>
   import("../archive/archived-view.tsx").then((module) => ({ default: module.ArchivedView })),
 );
 
+const AwaySummaryView = lazy(() =>
+  import("../deck/away-summary-view.tsx").then((module) => ({
+    default: module.AwaySummaryView,
+  })),
+);
+
 export type MainContentProps = {
   view: MainView;
   selected: string | null;
@@ -51,6 +58,8 @@ export type MainContentProps = {
   allChatsSettled: boolean;
   panel: PanelControls;
   inert: boolean;
+  /* the deck's chats, for the away summary */
+  awayRows: readonly ChatRow[];
   onCreate(): void;
   onOpen(id: string): void;
   onOpenView(view: MainView): void;
@@ -114,6 +123,13 @@ function OtherView(props: MainContentProps & { view: Exclude<MainView, { kind: "
             onOpenDrawer={props.onOpenDrawer}
             onOpenView={props.onOpenView}
             devices={<DevicesSection session={current} serverUrl={window.location.origin} />}
+          />
+        )}
+        {view.kind === "away" && (
+          <AwaySummaryView
+            rows={props.awayRows}
+            onOpenDrawer={props.onOpenDrawer}
+            onOpen={props.onOpen}
           />
         )}
         {view.kind === "archived" && (

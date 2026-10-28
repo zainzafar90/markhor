@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import type { ChatRow } from "../conversations/sidebar-chat-rows.ts";
 import { useEnvironments } from "../environments/environments-context.tsx";
+import { useAway } from "./away-store.ts";
 import { DeckCard } from "./deck-card.tsx";
 import { slotKey } from "./deck-model.ts";
 import type { DeckPeekControls } from "./use-deck-peek.ts";
@@ -19,6 +20,10 @@ export function DeckList(props: {
 }): ReactElement {
   const { sessions } = useEnvironments();
   const reorder = deckReorder(props.all);
+  const away = useAway();
+  const reasons = new Map(
+    away.kind === "away" ? away.entries.map((entry) => [entry.key, entry.reason]) : [],
+  );
   const remoteLabel = (envKey: string): string | null => {
     const session = sessions.find((each) => each.environment.key === envKey);
 
@@ -41,6 +46,7 @@ export function DeckList(props: {
             current={row.id === props.selected}
             now={props.now}
             remote={remoteLabel(row.envKey)}
+            away={reasons.get(key) ?? null}
             onOpen={() => props.onOpen(row.id)}
             onShelve={() => props.onShelve(row)}
             onMove={(step) => reorder.move(key, step)}

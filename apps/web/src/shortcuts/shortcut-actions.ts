@@ -23,7 +23,8 @@ export type ActionId =
   | "dictation.hold"
   | "voice.mode"
   | "panel.details"
-  | "usage.island";
+  | "usage.island"
+  | "deck.wall";
 
 export type Action = {
   id: ActionId;
@@ -71,6 +72,7 @@ export const ACTIONS: readonly Action[] = [
   press("voice.mode", "Voice mode", "Voice", "global", "Mod+Shift+U"),
   press("panel.details", "Details panel", "Panels", "global", "Mod+I"),
   press("usage.island", "Usage island", "Panels", "global", "Mod+U"),
+  press("deck.wall", "Deck wall", "Panels", "global", "Mod+Shift+D"),
 ];
 
 /* global reaches every scope */

@@ -9,6 +9,8 @@ import { chatStatus } from "../status/chat-status.ts";
 import { StatusLabel } from "../status/status-ring.tsx";
 import { todoSummary } from "../todo/todo-model.ts";
 import { useTodoList } from "../todo/use-todo-list.ts";
+import { AwayTag } from "./deck-away-tag.tsx";
+import type { AwayReason } from "./away-reason.ts";
 import { DeckCardAsk } from "./deck-card-ask.tsx";
 import { slotKey } from "./deck-model.ts";
 import { DeckProjectIcon } from "./deck-project-icon.tsx";
@@ -33,6 +35,8 @@ export type DeckCardProps = DeckCardHandlers & {
   now: number;
   /* set when the chat lives on another machine */
   remote: string | null;
+  /* why it changed while you were away; null: it did not */
+  away: AwayReason | null;
 };
 
 function moveStep(event: KeyboardEvent): 1 | -1 | null {
@@ -91,6 +95,7 @@ function CardBody(props: DeckCardProps): ReactElement {
           {row.projectName ?? "No project"}
           {props.remote !== null && <span className="deck-remote"> · {props.remote}</span>}
         </span>
+        {props.away !== null && <AwayTag reason={props.away} />}
         {time !== null && <time className="deck-time tabular">{time}</time>}
       </span>
       <span className="deck-title">{row.title}</span>
