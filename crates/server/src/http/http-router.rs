@@ -13,7 +13,7 @@ use zenro_contract::reply::ErrorCode;
 use crate::access::auth::guard_api;
 use crate::access::cors::cors_layer;
 use crate::http::agent_command_routes::get_agent_commands;
-use crate::http::attachment_budget_gate::reserve_upload;
+use crate::http::attachment_budget_gate::{UploadGate, reserve_upload};
 use crate::http::attachment_routes::{
     get_attachment, get_attachment_content, get_attachment_thumbnail, post_attachment,
     post_attachment_remove, put_attachment_content,
@@ -91,7 +91,10 @@ pub fn build_router(app: Arc<App>, web_dir: Option<&Path>, dev_origins: &[Header
         .route(
             "/attachments/{id}/content",
             get(get_attachment_content)
-                .put(put_attachment_content.layer(from_fn_with_state(app.clone(), reserve_upload)))
+                .put(put_attachment_content.layer(from_fn_with_state(
+                    UploadGate::new(app.uploads.budget.clone(), env),
+                    reserve_upload,
+                )))
                 .layer(DefaultBodyLimit::max(MAX_CHUNK_BYTES)),
         )
         .route("/attachments/{id}/thumbnail", get(get_attachment_thumbnail))

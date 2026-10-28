@@ -15,9 +15,10 @@ pub struct UploadBudget {
     wait: Duration,
 }
 
-/* dropping it, even mid-upload, gives the bytes back */
+/* the bytes return when the last clone drops, i.e. when the chunk is gone */
+#[derive(Clone)]
 pub struct Reserved {
-    _permit: OwnedSemaphorePermit,
+    _permit: Arc<OwnedSemaphorePermit>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -43,7 +44,9 @@ impl UploadBudget {
             tokio::time::timeout(self.wait, self.bytes.clone().acquire_many_owned(wanted)).await;
 
         match acquired {
-            Ok(Ok(permit)) => Ok(Reserved { _permit: permit }),
+            Ok(Ok(permit)) => Ok(Reserved {
+                _permit: Arc::new(permit),
+            }),
             Ok(Err(_)) | Err(_) => Err(BudgetFull),
         }
     }
