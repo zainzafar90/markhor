@@ -15,7 +15,7 @@ pub const MAX_TASKS_PER_DAY: u32 = 5;
 const DAY_SECONDS: i64 = 86_400;
 
 /* a chat with work queued or running; an archived one is done */
-const LIVE_CHILD: &str = "c.archived_at IS NULL AND EXISTS (
+pub const LIVE_CHILD: &str = "c.archived_at IS NULL AND EXISTS (
     SELECT 1 FROM command_states s WHERE s.conversation_id = c.conversation_id
     AND s.status IN ('queued', 'dispatching', 'running'))";
 

@@ -8,6 +8,7 @@ use crate::command::submit::accept;
 use crate::command::text::text_command;
 use crate::command::wake::wake;
 use crate::mcp::children::{require_own_child, require_within_ceiling};
+use crate::mcp::children_room::require_room_to_wake;
 use crate::mcp::failure::McpResult;
 use crate::mcp::ids::message_id;
 use crate::mcp::scoped::write_in_scope_then;
@@ -39,11 +40,8 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
     check_text("text", &args.text)?;
 
     let parent = scope.conversation_id;
-    let body = text_command(
-        message_id(parent, chat, &args.key),
-        CommandKind::QueueNext,
-        args.text,
-    );
+    let command = message_id(parent, chat, &args.key);
+    let body = text_command(command, CommandKind::QueueNext, args.text);
     let meta = app.store.meta();
     let adapters = app.submit.adapters.clone();
     let (scheduler, active_runs) = (app.submit.scheduler.clone(), app.submit.active_runs.clone());
@@ -54,6 +52,7 @@ pub async fn send_message(app: &App, scope: McpScope, args: Value) -> McpResult<
         move |tx| {
             require_own_child(tx, parent, chat)?;
             require_within_ceiling(tx, parent, chat)?;
+            require_room_to_wake(tx, parent, chat, command)?;
 
             accept(tx, meta, &adapters, chat, &body)
         },

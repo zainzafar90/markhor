@@ -147,3 +147,27 @@ async fn a_message_sent_with_the_same_key_twice_queues_once() {
     assert_eq!(again["replayed"], json!(true));
     world.server.stop();
 }
+
+#[tokio::test]
+async fn a_message_cannot_wake_a_finished_child_past_the_live_cap() {
+    let (world, lead) = start_with_lead().await;
+    let done = child_of(&lead, "done", "quick one").await;
+
+    wait_idle(&lead, &done).await;
+
+    for index in 0..4 {
+        child_of(&lead, &format!("k{index}"), "[fake:hang] hold").await;
+    }
+
+    let refused = lead
+        .mcp
+        .call(
+            "send_message",
+            json!({ "key": "m1", "chat_id": done, "text": "again" }),
+        )
+        .await;
+
+    assert!(refused.is_error);
+    assert!(refused.text.contains("at most 4"), "{}", refused.text);
+    world.server.stop();
+}

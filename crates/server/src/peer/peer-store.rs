@@ -3,12 +3,12 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::access::device_token::device_id_of;
 use crate::access::pair_url::parse_pair_host;
 use crate::access::private_file::{lock_private, read_private_json, write_private_json};
 
 const PEERS_FILE: &str = "peers.json";
 const NAME_MAX: usize = 32;
-const TOKEN_MAX: usize = 200;
 
 /* token was minted by the peer for this hub */
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,14 +98,12 @@ pub fn peer_url(text: &str) -> Result<String, String> {
     parse_pair_host(host).map(|host| format!("http://{host}"))
 }
 
+/* the shape `zenro device add` prints; anything else is stray output */
 fn peer_token(text: &str) -> Result<String, String> {
     let token = text.trim();
-    let valid = !token.is_empty()
-        && token.len() <= TOKEN_MAX
-        && token.bytes().all(|byte| byte.is_ascii_graphic());
 
-    if !valid {
-        return Err("the peer token is empty or malformed".to_owned());
+    if device_id_of(token).is_none() {
+        return Err("the peer token is not a token from `zenro device add`".to_owned());
     }
 
     Ok(token.to_owned())
@@ -133,6 +131,7 @@ fn peers_path(data_dir: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::access::device_token::new_device_token;
 
     #[test]
     fn peer_urls_are_plain_http_host_and_port_only() {
@@ -165,14 +164,17 @@ mod tests {
     fn adding_a_peer_twice_replaces_it_and_debug_hides_the_token() {
         let dir = tempfile::tempdir().unwrap();
 
-        add_peer(dir.path(), "mac", "http://mac:7420", "old-token").unwrap();
-        add_peer(dir.path(), "mac", "http://mac:7421", "new-token").unwrap();
+        let old = new_device_token().unwrap().token;
+        let new = new_device_token().unwrap().token;
+
+        add_peer(dir.path(), "mac", "http://mac:7420", &old).unwrap();
+        add_peer(dir.path(), "mac", "http://mac:7421", &new).unwrap();
 
         let peers = load_peers(dir.path()).unwrap();
 
         assert_eq!(peers.len(), 1);
         assert_eq!(peers[0].url, "http://mac:7421");
-        assert!(!format!("{:?}", peers[0]).contains("new-token"));
+        assert!(!format!("{:?}", peers[0]).contains(&new));
         assert!(remove_peer(dir.path(), "mac").unwrap());
         assert!(find_peer(dir.path(), "mac").unwrap().is_none());
     }

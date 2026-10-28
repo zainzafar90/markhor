@@ -9,11 +9,22 @@ fn provider_of(line: &str) -> Option<String> {
     let rest = line.trim_start_matches(['│', '●', ' ']).trim();
     let mut words: Vec<&str> = rest.split_whitespace().collect();
 
-    if words.last().is_some_and(|word| KINDS.contains(word)) {
+    if words
+        .last()
+        .is_some_and(|word| KINDS.contains(word) || is_variable_name(word))
+    {
         words.pop();
     }
 
     label(&words.join(" "))
+}
+
+/* the Environment block names the variable, never its value */
+fn is_variable_name(word: &str) -> bool {
+    word.contains('_')
+        && word
+            .chars()
+            .all(|char| char.is_ascii_uppercase() || char.is_ascii_digit() || char == '_')
 }
 
 /* opencode 2 prints provider, account, state columns */
@@ -33,19 +44,23 @@ fn table_provider(line: &str) -> Option<String> {
 }
 
 fn boxed_providers(text: &str) -> Option<Vec<String>> {
-    let mut in_credentials = false;
+    let mut listing = false;
     let mut seen_block = false;
-    let mut providers = Vec::new();
+    let mut providers: Vec<String> = Vec::new();
 
     for line in text.lines() {
         let plain = line.trim_start_matches(['│', '┌', '└', ' ']);
 
         if plain.starts_with("Credentials") {
-            (in_credentials, seen_block) = (true, true);
+            (listing, seen_block) = (true, true);
         } else if plain.starts_with("Environment") {
-            in_credentials = false;
-        } else if in_credentials && line.trim_start().starts_with('●') {
-            providers.extend(provider_of(line));
+            listing = true;
+        } else if listing && line.trim_start().starts_with('●') {
+            let provider = provider_of(line);
+
+            if let Some(provider) = provider.filter(|name| !providers.contains(name)) {
+                providers.push(provider);
+            }
         }
     }
 
