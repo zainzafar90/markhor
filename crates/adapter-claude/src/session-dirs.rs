@@ -31,33 +31,83 @@ fn dir_matches(name: &str, encoded: &[String]) -> bool {
     })
 }
 
+/* entries read per listing; the newest are kept */
+const ENTRY_BUDGET: usize = 100_000;
+
+struct Gather {
+    found: Vec<Candidate>,
+    entries_left: usize,
+    keep: usize,
+    cut: bool,
+}
+
+impl Gather {
+    fn newest_first(&mut self) {
+        self.found
+            .sort_by(|a, b| (b.modified_ms, &b.id).cmp(&(a.modified_ms, &a.id)));
+    }
+
+    /* memory stays under twice the kept count */
+    fn add(&mut self, candidate: Candidate) {
+        self.found.push(candidate);
+
+        if self.found.len() >= self.keep * 2 {
+            self.newest_first();
+            self.found.truncate(self.keep);
+            self.cut = true;
+        }
+    }
+}
+
 /* stat only; newest first */
 pub fn candidates(root: &Path, folders: &[PathBuf]) -> io::Result<(Vec<Candidate>, bool)> {
+    candidates_within(root, folders, ENTRY_BUDGET, SOURCE_FILE_CAP)
+}
+
+fn candidates_within(
+    root: &Path,
+    folders: &[PathBuf],
+    entries: usize,
+    keep: usize,
+) -> io::Result<(Vec<Candidate>, bool)> {
     let encoded: Vec<String> = folders.iter().map(|folder| encode_folder(folder)).collect();
     let projects = match std::fs::read_dir(root.join("projects")) {
         Ok(projects) => projects,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok((Vec::new(), false)),
         Err(error) => return Err(error),
     };
-    let mut found = Vec::new();
+    let mut gather = Gather {
+        found: Vec::new(),
+        entries_left: entries,
+        keep,
+        cut: false,
+    };
 
     for project in projects.flatten() {
         if dir_matches(&project.file_name().to_string_lossy(), &encoded) {
-            collect_dir(&project.path(), &mut found)?;
+            collect_dir(&project.path(), &mut gather)?;
         }
     }
 
-    found.sort_by(|a, b| (b.modified_ms, &b.id).cmp(&(a.modified_ms, &a.id)));
+    gather.newest_first();
 
-    let truncated = found.len() > SOURCE_FILE_CAP;
+    let truncated = gather.cut || gather.found.len() > keep;
 
-    found.truncate(SOURCE_FILE_CAP);
+    gather.found.truncate(keep);
 
-    Ok((found, truncated))
+    Ok((gather.found, truncated))
 }
 
-fn collect_dir(dir: &Path, found: &mut Vec<Candidate>) -> io::Result<()> {
+fn collect_dir(dir: &Path, gather: &mut Gather) -> io::Result<()> {
     for entry in std::fs::read_dir(dir)?.flatten() {
+        if gather.entries_left == 0 {
+            gather.cut = true;
+
+            return Ok(());
+        }
+
+        gather.entries_left -= 1;
+
         let path = entry.path();
         let Some(id) = session_id(&path) else {
             continue;
@@ -67,7 +117,7 @@ fn collect_dir(dir: &Path, found: &mut Vec<Candidate>) -> io::Result<()> {
         };
 
         if metadata.is_file() {
-            found.push(Candidate {
+            gather.add(Candidate {
                 path,
                 id,
                 modified_ms: modified_ms(&metadata),
@@ -88,4 +138,53 @@ fn session_id(path: &Path) -> Option<String> {
     let stem = path.file_stem()?.to_str()?;
 
     is_uuid(stem).then(|| stem.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+    use crate::session_test_home::{FIXTURE, IDS, home, write_session};
+
+    fn three_sessions() -> crate::session_test_home::Home {
+        let home = home();
+
+        for (at, id) in IDS.iter().enumerate() {
+            write_session(&home, &home.project, id, FIXTURE, 10 * (at as u64 + 1));
+        }
+
+        home
+    }
+
+    #[test]
+    fn discovery_keeps_the_newest_and_says_it_dropped_the_rest() {
+        let home = three_sessions();
+        let (found, truncated) =
+            candidates_within(&home.root, &[home.project.clone()], 100, 1).unwrap();
+
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].id, IDS[0]);
+        assert!(truncated);
+    }
+
+    #[test]
+    fn discovery_stops_reading_entries_at_its_budget() {
+        let home = three_sessions();
+        let (found, truncated) =
+            candidates_within(&home.root, &[home.project.clone()], 2, 10).unwrap();
+
+        assert_eq!(found.len(), 2);
+        assert!(truncated);
+    }
+
+    #[test]
+    fn a_folder_inside_the_budget_is_not_marked_truncated() {
+        let home = three_sessions();
+        let (found, truncated) =
+            candidates_within(&home.root, &[home.project.clone()], 100, 10).unwrap();
+
+        assert_eq!(found.len(), 3);
+        assert!(!truncated);
+    }
 }
