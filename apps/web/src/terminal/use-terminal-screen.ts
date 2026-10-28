@@ -6,6 +6,7 @@ import type { TerminalEnd } from "../contract/terminal-contract.ts";
 import { deviceStorage } from "../settings/device-storage.ts";
 import { useLatest } from "../ui/use-latest.ts";
 import { GONE_END } from "./terminal-copy.ts";
+import { waitForTerminalFont } from "./terminal-font.ts";
 import { createInputPump, type InputPump } from "./terminal-input-pump.ts";
 import { modifiedText, type Mods } from "./terminal-keys.ts";
 import { watchPinch } from "./terminal-pinch.ts";
@@ -88,12 +89,17 @@ export function useTerminalScreen(props: ScreenProps): TerminalScreenHandle {
       return;
     }
 
-    void import("./terminal-xterm.ts").then(({ createScreen }) => {
+    const font = { size: loadFont(deviceStorage()) };
+    const family = getComputedStyle(document.body).getPropertyValue("--font-mono");
+
+    void Promise.all([
+      import("./terminal-xterm.ts"),
+      waitForTerminalFont(document.fonts, `${font.size}px ${family}`),
+    ]).then(([{ createScreen }]) => {
       if (cancelled) {
         return;
       }
 
-      const font = { size: loadFont(deviceStorage()) };
       const screen = createScreen(host, {
         fontSize: font.size,
         links: (line) => latest.current.links.links(line),

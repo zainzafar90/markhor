@@ -19,6 +19,7 @@ export type ThemeSeed = {
   /* text, muted, faint */
   ink: readonly [string, string, string];
   accent: string;
+  button?: { fill: string; text: string };
   /* blue, amber, red, green */
   tones: readonly [string, string, string, string];
   /* keyword, string, number, comment, title, type, attr */
@@ -73,8 +74,8 @@ function action(seed: ThemeSeed, dark: boolean) {
   );
 
   return {
-    accent: seed.accent,
-    "accent-text": onAccent[0] ?? text,
+    accent: seed.button?.fill ?? seed.accent,
+    "accent-text": seed.button?.text ?? onAccent[0] ?? text,
     "accent-tint": seed.accent,
     focus: seed.accent,
     selection: withAlpha(seed.accent, 0.3),
